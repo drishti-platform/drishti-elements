@@ -76,6 +76,9 @@ export function errorWords(body, status, fallback) {
  * @property {string} [base=''] put before every path that does not start with http(s):// or /
  * @property {(string|function(): ?string)} [asOf] the as-of date sent with every call (a function: asked at each call)
  * @property {string} [asOfHeader='X-Drishti-As-Of'] the name of the header that carries the as-of date
+ * @property {function((string|Object)): Object<string, string>} [asOfHeaders] when asOf gives an as-of value ("live" or {date, instant,
+ *   position}, see drishti_asof.js) the host names the headers it becomes (asOfHeaders(value, names) in drishti_asof.js does it); without
+ *   it an object value sends its date under asOfHeader
  * @property {Object<string, string>} [headers] sent with every call
  * @property {string} [credentials='same-origin'] the fetch credentials: the browser's session
  * @property {number} [retries=2] how many more tries a GET gets after a network failure or 502, 503, 504
@@ -84,6 +87,9 @@ export function errorWords(body, status, fallback) {
  * @property {function(ApiError): void} [onUnauthorized] told of a 401 (the session ended)
  * @property {function(string, Object): Promise<Response>} [fetch] the fetch to use (default: globalThis.fetch)
  * @property {string} [unreachable] the words when the server cannot be reached
+ * @property {function(*, number): ({code: ?string, detail: ?string, issues: ?Array}|string|null|undefined)} [errorFrom] reads an error answer in
+ *   the server's own shape: given the body and the status it returns {code, detail, issues?} (or just the words as a string); null or
+ *   undefined leaves the answer to the two shapes errorWords knows. For an engine or a module that answers errors in its own way
  */
 
 /**
@@ -125,7 +131,10 @@ export class ApiClient {
     const h = Object.assign({ Accept: 'application/json' }, this.o.headers, c.headers);
     if (body !== undefined && !(typeof FormData !== 'undefined' && body instanceof FormData)) { h['Content-Type'] = h['Content-Type'] || 'application/json'; }
     const asOf = c.asOf !== undefined ? c.asOf : typeof this.o.asOf === 'function' ? this.o.asOf() : this.o.asOf;
-    if (asOf) { h[this.o.asOfHeader || AS_OF_HEADER] = String(asOf); }
+    if (asOf && typeof asOf === 'object' && this.o.asOfHeaders) { Object.assign(h, this.o.asOfHeaders(asOf)); }
+    else if (asOf === 'live') { /* the present: no header */ }
+    else if (asOf && typeof asOf === 'object') { if (asOf.date) { h[this.o.asOfHeader || AS_OF_HEADER] = String(asOf.date); } }
+    else if (asOf) { h[this.o.asOfHeader || AS_OF_HEADER] = String(asOf); }
     return h;
   }
 
@@ -182,8 +191,10 @@ export class ApiClient {
       let body = null;
       try { body = t ? JSON.parse(t) : {}; } catch (e) { body = r.ok ? t : { detail: null }; }
       if (r.ok) { return body; }
-      const w = errorWords(body, r.status, c.fallback);
-      const e = new ApiError(w.message, { status: r.status, code: w.code, detail: w.detail, body: body, issues: body && body.issues });
+      const own = this.o.errorFrom ? this.o.errorFrom(body, r.status) : null;
+      const w = own ? errorWords(typeof own === 'string' ? { detail: own } : { code: own.code, detail: own.detail }, r.status, c.fallback) : errorWords(body, r.status, c.fallback);
+      const issues = own && own.issues ? own.issues : body && body.issues;
+      const e = new ApiError(w.message, { status: r.status, code: w.code, detail: w.detail, body: body, issues: issues });
       if (r.status === 502 || r.status === 503 || r.status === 504) { e.retry = true; }
       if (r.status === 401 && this.o.onUnauthorized) { this.o.onUnauthorized(e); }
       throw e;

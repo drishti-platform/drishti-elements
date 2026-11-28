@@ -145,7 +145,7 @@ export class ToastTray {
       return null;
     }
     const el = this.doc.createElement(t.href ? 'a' : 'div');
-    if (t.className) { el.className = t.className; }
+    el.className = t.className || 'drishti-toast';
     if (t.href) { el.href = t.href; }
     Object.keys(t.attrs || {}).forEach((k) => el.setAttribute(k, t.attrs[k]));
     if (t.html !== undefined) { el.innerHTML = t.html; } else if (t.action) {

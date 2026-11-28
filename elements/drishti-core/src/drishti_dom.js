@@ -76,6 +76,19 @@ export function h(doc, tag, p, children) {
 }
 
 /**
+ * The plain button of drishti-core's own parts (the shell, the as-of control, the command line), which cannot use drishti-inputs' Button:
+ * a <button type="button"> made through h.
+ * @param {Document} doc
+ * @param {Object} [p] as for h (the type attribute is set)
+ * @param {Array<(Node|string|null)>} [children]
+ * @returns {HTMLButtonElement}
+ */
+export function buttonEl(doc, p, children) {
+  const tag = 'button';
+  return h(doc, tag, Object.assign({}, p, { attrs: Object.assign({ type: 'button' }, p && p.attrs) }), children);
+}
+
+/**
  * Keeps a floating element inside the window: at (x, y), moved left or up when it would leave it.
  * @param {HTMLElement} el
  * @param {number} x

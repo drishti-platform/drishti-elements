@@ -92,6 +92,14 @@ word>)" or "Restricted"; the value itself was never sent, so no figure can leak 
 (`aggregate`), with the reason when they share one. The state kit's fifth state, `restricted`, is the same words for a whole block. A component
 never edits, sorts, filters or groups on what it cannot see; it says so in words.
 
+**One key registry, one command line, one shell, one as-of value.** Every key a page binds is registered in `Keys` with its scope (dialog,
+panel, screen, global) and area, so a clash is found when it is registered (it throws, naming both ids), the most specific scope wins and one
+`list()` feeds the keys sheet and the palette. `CommandLine` takes the host's mnemonics (`{word, arg, title, go}`) and its own suggestions;
+`AppShell` draws the frame from options (bar, sub-bar, link tabs, footer, notifications) and keeps the page's state in one query parameter
+(`routeState`). A past view is one value, `"live"` or `{date?, instant?, position?}`, shown by one control and announced as one bus event,
+`asof.changed`, whose `actionsDisabled` tells a screen to stop what writes; the host names the headers a call sends (`asOfHeaders`). None of
+them names a product, a page or a mnemonic: the host's hooks do. A figure tile (`figure`) shows one value with its delta told in words.
+
 **One notice slot.** The facts about a panel's whole scope ("Partial data: 2 of 5 answered", "As of 10:04") are `notices: [{id, text, tone?}]`
 (tone: info, good, warn, bad). `NoticeSlot` is the one drawing: a polite status region in the card chrome, hidden when empty; a notice with a
 new id, or new words under its id, is drawn in place and announced once; an unchanged notice is not touched. A library puts the slot's element

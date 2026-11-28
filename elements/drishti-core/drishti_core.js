@@ -298,7 +298,10 @@
         const h = Object.assign({ Accept: 'application/json' }, this.o.headers, c.headers);
         if (body !== undefined && !(typeof FormData !== 'undefined' && body instanceof FormData)) { h['Content-Type'] = h['Content-Type'] || 'application/json'; }
         const asOf = c.asOf !== undefined ? c.asOf : typeof this.o.asOf === 'function' ? this.o.asOf() : this.o.asOf;
-        if (asOf) { h[this.o.asOfHeader || AS_OF_HEADER] = String(asOf); }
+        if (asOf && typeof asOf === 'object' && this.o.asOfHeaders) { Object.assign(h, this.o.asOfHeaders(asOf)); }
+        else if (asOf === 'live') { /* the present: no header */ }
+        else if (asOf && typeof asOf === 'object') { if (asOf.date) { h[this.o.asOfHeader || AS_OF_HEADER] = String(asOf.date); } }
+        else if (asOf) { h[this.o.asOfHeader || AS_OF_HEADER] = String(asOf); }
         return h;
       }
       request(method, path, body, c) {
@@ -344,8 +347,10 @@
           let body = null;
           try { body = t ? JSON.parse(t) : {}; } catch (e) { body = r.ok ? t : { detail: null }; }
           if (r.ok) { return body; }
-          const w = errorWords(body, r.status, c.fallback);
-          const e = new ApiError(w.message, { status: r.status, code: w.code, detail: w.detail, body: body, issues: body && body.issues });
+          const own = this.o.errorFrom ? this.o.errorFrom(body, r.status) : null;
+          const w = own ? errorWords(typeof own === 'string' ? { detail: own } : { code: own.code, detail: own.detail }, r.status, c.fallback) : errorWords(body, r.status, c.fallback);
+          const issues = own && own.issues ? own.issues : body && body.issues;
+          const e = new ApiError(w.message, { status: r.status, code: w.code, detail: w.detail, body: body, issues: issues });
           if (r.status === 502 || r.status === 503 || r.status === 504) { e.retry = true; }
           if (r.status === 401 && this.o.onUnauthorized) { this.o.onUnauthorized(e); }
           throw e;
@@ -396,6 +401,10 @@
       (children || []).forEach((c) => { if (c !== null && c !== undefined) { el.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c); } });
       return el;
     }
+    function buttonEl(doc, p, children) {
+      const tag = 'button';
+      return h(doc, tag, Object.assign({}, p, { attrs: Object.assign({ type: 'button' }, p && p.attrs) }), children);
+    }
     function placeAt(el, x, y) {
       const win = el.ownerDocument.defaultView, r = el.getBoundingClientRect();
       el.style.left = Math.max(4, Math.min(x, win.innerWidth - r.width - 8)) + 'px';
@@ -409,7 +418,731 @@
       const below = a.bottom + gap + r.height <= win.innerHeight - 4 || a.top - gap - r.height < 4;
       placeAt(el, a.left, below ? a.bottom + gap : a.top - gap - r.height);
     }
-    return { "escapeHtml": escapeHtml, "attrAllowed": attrAllowed, "safeUrl": safeUrl, "h": h, "placeAt": placeAt, "placeUnder": placeUnder };
+    return { "escapeHtml": escapeHtml, "attrAllowed": attrAllowed, "safeUrl": safeUrl, "h": h, "buttonEl": buttonEl, "placeAt": placeAt, "placeUnder": placeUnder };
+  })();
+  /* ---- src/drishti_overlay.js ---- */
+  __m["src/drishti_overlay.js"] = (function () {
+    var trapFocus = __m["src/drishti_a11y.js"].trapFocus;
+    const FIELD = 'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])';
+    function openDialog(dialog, o) {
+      o = o || {};
+      const before = dialog.ownerDocument.activeElement;
+      if (!dialog.open) {
+        dialog.showModal();
+        if (before && before.focus) {
+          dialog.addEventListener('close', () => { if (dialog.ownerDocument.contains(before)) { before.focus(); } }, { once: true });
+        }
+      }
+      const f = typeof o.focus === 'string' ? dialog.querySelector(o.focus) : o.focus || (o.within || dialog).querySelector(FIELD);
+      if (f && f.focus) { f.focus(); }
+      return dialog;
+    }
+    function closeDialog(dialog, value) { if (dialog && dialog.open) { dialog.close(value); } }
+    function openDrawer(el, o) {
+      o = o || {};
+      if (el.__drishtiDrawer) { return el.__drishtiDrawer; }
+      const doc = el.ownerDocument;
+      el.hidden = false;
+      el.setAttribute('data-open', '');
+      el.setAttribute('aria-hidden', 'false');
+      const release = trapFocus(el, { initial: o.initial });
+      const onKey = (e) => { if (e.key === 'Escape' && o.escape !== false) { e.preventDefault(); close(); } };
+      doc.addEventListener('keydown', onKey);
+      function close() {
+        if (!el.__drishtiDrawer) { return; }
+        el.__drishtiDrawer = null;
+        doc.removeEventListener('keydown', onKey);
+        el.removeAttribute('data-open');
+        el.setAttribute('aria-hidden', 'true');
+        el.hidden = true;
+        release();
+        if (o.onClose) { o.onClose(); }
+      }
+      el.__drishtiDrawer = close;
+      return close;
+    }
+    class ToastTray {
+      constructor(o) {
+        this.o = Object.assign({ className: 'drishti-toasts', max: 3, timeout: 9000, single: false, bare: false }, o);
+        this.doc = this.o.document || (this.o.parent && this.o.parent.ownerDocument) || document;
+        this.moreEl = null;
+        this.moreCount = 0;
+        this.shown = [];
+        if (this.o.bare) { this.tray = this.o.parent || this.doc.body; } else {
+          this.tray = this.doc.createElement('div');
+          this.tray.className = this.o.className;
+          this.tray.setAttribute('role', 'status');
+          this.tray.setAttribute('aria-live', 'polite');
+          (this.o.parent || this.doc.body).appendChild(this.tray);
+        }
+      }
+      show(t) {
+        if (this.o.single) { this.shown.slice().forEach((s) => s.close()); }
+        this.shown = this.shown.filter((s) => s.element.isConnected);
+        if (!this.o.single && this.o.more && this.shown.length >= this.o.max) {
+          this.moreCount++;
+          const m = this.o.more;
+          if (!this.moreEl) {
+            this.moreEl = this.doc.createElement(m.href ? 'a' : 'div');
+            this.moreEl.className = m.className || '';
+            if (m.href) { this.moreEl.href = m.href; }
+            this.tray.appendChild(this.moreEl);
+            setTimeout(() => { if (this.moreEl) { this.moreEl.remove(); this.moreEl = null; this.moreCount = 0; } }, m.timeout || this.o.timeout);
+          }
+          this.moreEl.innerHTML = m.html ? m.html(this.moreCount) : '<b>+' + this.moreCount + '</b> more';
+          return null;
+        }
+        const el = this.doc.createElement(t.href ? 'a' : 'div');
+        el.className = t.className || 'drishti-toast';
+        if (t.href) { el.href = t.href; }
+        Object.keys(t.attrs || {}).forEach((k) => el.setAttribute(k, t.attrs[k]));
+        if (t.html !== undefined) { el.innerHTML = t.html; } else if (t.action) {
+          const s = this.doc.createElement('span'); s.textContent = t.text || ''; el.appendChild(s);
+        } else { el.textContent = t.text || ''; }
+        let timer = 0;
+        const entry = { element: el, close: () => { clearTimeout(timer); el.remove(); this.shown = this.shown.filter((x) => x !== entry); } };
+        if (t.action) {
+          const b = this.doc.createElement('button');
+          b.type = 'button';
+          if (t.action.className) { b.className = t.action.className; }
+          b.textContent = t.action.label;
+          b.addEventListener('click', () => { entry.close(); t.action.run(); });
+          el.appendChild(b);
+        }
+        this.tray.insertBefore(el, this.o.bare ? null : this.moreEl);
+        this.shown.push(entry);
+        const ms = t.timeout !== undefined ? t.timeout : this.o.timeout;
+        if (ms) { timer = setTimeout(entry.close, ms); }
+        return entry;
+      }
+    }
+    let shared = null;
+    function toast(t) {
+      if (!shared || !shared.tray.isConnected) { shared = new ToastTray(); }
+      return shared.show(typeof t === 'string' ? { text: t } : t);
+    }
+    return { "openDialog": openDialog, "closeDialog": closeDialog, "openDrawer": openDrawer, "ToastTray": ToastTray, "toast": toast };
+  })();
+  /* ---- src/drishti_route-state.js ---- */
+  __m["src/drishti_route-state.js"] = (function () {
+    const ROUTE_MAX = 2000;
+    function toBase64(bytes) {
+      let s = '';
+      for (let i = 0; i < bytes.length; i++) { s += String.fromCharCode(bytes[i]); }
+      return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function fromBase64(t) {
+      const s = atob(t.replace(/-/g, '+').replace(/_/g, '/'));
+      const out = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) { out[i] = s.charCodeAt(i); }
+      return out;
+    }
+    function serializeRoute(state) {
+      if (state === null || typeof state !== 'object' || Array.isArray(state)) { throw new Error('routeState: the state is an object'); }
+      if (!Object.keys(state).length) { return ''; }
+      const out = toBase64(new TextEncoder().encode(JSON.stringify(state)));
+      if (out.length > ROUTE_MAX) { throw new Error('routeState: the state is ' + out.length + ' characters; an address carries at most ' + ROUTE_MAX); }
+      return out;
+    }
+    function restoreRoute(text) {
+      if (!text || typeof text !== 'string' || text.length > ROUTE_MAX) { return null; }
+      try {
+        const v = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(fromBase64(text)));
+        return v && typeof v === 'object' && !Array.isArray(v) ? v : null;
+      } catch (e) { return null; }
+    }
+    class RouteState {
+      constructor(win, o) {
+        this.win = win;
+        this.o = Object.assign({ param: 's', push: false }, o);
+        this.offs = [];
+      }
+      read() { return restoreRoute(new URL(this.win.location.href).searchParams.get(this.o.param)); }
+      write(state, w) {
+        const u = new URL(this.win.location.href), s = serializeRoute(state);
+        if (s) { u.searchParams.set(this.o.param, s); } else { u.searchParams.delete(this.o.param); }
+        const push = w && w.push !== undefined ? w.push : this.o.push;
+        this.win.history[push ? 'pushState' : 'replaceState'](null, '', u.pathname + u.search + u.hash);
+        return u.href;
+      }
+      onChange(fn) {
+        const f = () => fn(this.read());
+        this.win.addEventListener('popstate', f);
+        const off = () => this.win.removeEventListener('popstate', f);
+        this.offs.push(off);
+        return off;
+      }
+      destroy() { this.offs.splice(0).forEach((f) => f()); }
+    }
+    function routeState(win, o) { return new RouteState(win, o); }
+    return { "ROUTE_MAX": ROUTE_MAX, "serializeRoute": serializeRoute, "restoreRoute": restoreRoute, "RouteState": RouteState, "routeState": routeState };
+  })();
+  /* ---- src/drishti_command-line.js ---- */
+  __m["src/drishti_command-line.js"] = (function () {
+    var h = __m["src/drishti_dom.js"].h, buttonEl = __m["src/drishti_dom.js"].buttonEl;
+    var announce = __m["src/drishti_a11y.js"].announce;
+    let seq = 0;
+    const WORD = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+    function parseCommandLine(text) {
+      const t = String(text || '').trim(), i = t.search(/\s/);
+      return i < 0 ? { word: t, arg: '' } : { word: t.slice(0, i), arg: t.slice(i + 1).trim() };
+    }
+    class CommandLine {
+      constructor(doc, o) {
+        this.doc = doc;
+        this.o = Object.assign({ historyLimit: 20, limit: 8, label: 'Command line', placeholder: 'Type a command', goLabel: 'Go' }, o);
+        this.words = new Map();
+        this.hist = (this.o.history || []).slice(0, this.o.historyLimit);
+        this.shown = [];
+        this.active = -1;
+        this.token = 0;
+        this.id = 'drishti-cmdline-' + (++seq);
+        this.input = h(doc, 'input', { cls: 'drishti-cmdline-input', attrs: { type: 'text', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': this.id + '-list',
+          'aria-autocomplete': 'list', 'aria-label': this.o.label, placeholder: this.o.placeholder, autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'go' },
+          on: { input: () => this.refresh(), keydown: (e) => this.key(e), focus: () => this.refresh(), blur: () => this.close() } });
+        this.list = h(doc, 'ul', { cls: 'drishti-cmdline-list', attrs: { role: 'listbox', id: this.id + '-list', 'aria-label': this.o.label + ' suggestions', hidden: '' } });
+        this.status = h(doc, 'span', { cls: 'drishti-cmdline-status', attrs: { role: 'status', 'aria-live': 'polite' } });
+        this.go = buttonEl(doc, { cls: 'drishti-cmdline-go', text: this.o.goLabel, attrs: { type: 'button' },
+          on: { mousedown: (e) => e.preventDefault(), click: () => this.submit() } });
+        this.el = h(doc, 'div', { cls: 'drishti-cmdline', attrs: { role: 'search', 'aria-label': this.o.label } }, [this.input, this.go, this.list, this.status]);
+        (this.o.mnemonics || []).forEach((m) => this.register(m));
+      }
+      register(m) {
+        if (!m || !WORD.test(String(m.word || ''))) { throw new Error('commandLine: a mnemonic needs a word of letters and digits'); }
+        if (typeof m.go !== 'function') { throw new Error('commandLine: the mnemonic ' + m.word + ' needs go'); }
+        const key = m.word.toUpperCase();
+        if (this.words.has(key)) { throw new Error('commandLine: the mnemonic ' + m.word + ' is registered already (as ' + this.words.get(key).word + ')'); }
+        const rec = Object.assign({}, m, { arg: typeof m.arg === 'string' ? { name: m.arg, required: false } : m.arg || null });
+        this.words.set(key, rec);
+        return () => { if (this.words.get(key) === rec) { this.words.delete(key); } };
+      }
+      mnemonics() { return Array.from(this.words.values()).map((m) => ({ word: m.word, arg: m.arg, title: m.title })).sort((a, b) => a.word.localeCompare(b.word)); }
+      history() { return this.hist.slice(); }
+      focus() { this.input.focus(); }
+      run(text) {
+        const t = String(text === undefined ? this.input.value : text).trim();
+        if (!t) { return Promise.resolve({ ok: false, kind: 'empty', message: null }); }
+        const p = parseCommandLine(t), m = this.words.get(p.word.toUpperCase());
+        if (m) {
+          if (m.arg && m.arg.required && !p.arg) { return this.say('missing', m.word.toUpperCase() + ' needs ' + m.arg.name + ': ' + m.word.toUpperCase() + ' <' + m.arg.name + '>'); }
+          return this.done(t, 'mnemonic', () => m.go(p.arg, { mnemonic: m.word, text: t }));
+        }
+        if (this.o.fallback) { return this.done(t, 'fallback', () => this.o.fallback(t)); }
+        return this.say('unknown', typeof this.o.unknown === 'function' ? this.o.unknown(p.word) : this.o.unknown || ('No command ' + p.word.toUpperCase() + '.'));
+      }
+      say(kind, message) {
+        this.status.textContent = message;
+        this.input.setAttribute('aria-invalid', 'true');
+        return Promise.resolve({ ok: false, kind: kind, message: message });
+      }
+      done(text, kind, fn) {
+        this.input.removeAttribute('aria-invalid');
+        this.status.textContent = '';
+        this.hist = [text].concat(this.hist.filter((x) => x !== text)).slice(0, this.o.historyLimit);
+        if (this.o.onHistory) { this.o.onHistory(this.hist.slice()); }
+        this.input.value = '';
+        this.close();
+        return Promise.resolve().then(fn).then(() => ({ ok: true, kind: kind, message: null }));
+      }
+      submit() {
+        const s = this.shown[this.active];
+        if (s && this.input.getAttribute('aria-activedescendant')) { return this.choose(s); }
+        return this.run();
+      }
+      choose(s) {
+        if (s.history) { this.input.value = s.history; this.refresh(); return this.run(s.history); }
+        if (s.mnemonic) {
+          const m = s.mnemonic;
+          if (m.arg) { this.input.value = m.word.toUpperCase() + ' '; this.refresh(); this.input.focus(); return Promise.resolve({ ok: false, kind: 'arg', message: null }); }
+          return this.run(m.word);
+        }
+        return this.done(this.input.value.trim() || s.title, 'suggestion', () => s.go());
+      }
+      refresh() {
+        const t = this.input.value, p = parseCommandLine(t), me = ++this.token;
+        this.input.removeAttribute('aria-invalid');
+        this.status.textContent = '';
+        let rows = [];
+        if (!t.trim()) { rows = this.hist.slice(0, this.o.limit).map((x) => ({ title: x, detail: 'Recent', history: x })); }
+        else if (!/\s/.test(t.trim()) || !this.words.has(p.word.toUpperCase())) {
+          const w = p.word.toUpperCase();
+          rows = Array.from(this.words.values()).filter((m) => m.word.toUpperCase().indexOf(w) === 0).sort((a, b) => a.word.length - b.word.length || a.word.localeCompare(b.word))
+            .slice(0, this.o.limit).map((m) => ({ title: m.word.toUpperCase() + (m.arg ? ' <' + m.arg.name + '>' : ''), detail: m.title, mnemonic: m }));
+        } else {
+          const m = this.words.get(p.word.toUpperCase());
+          rows = [{ title: m.word.toUpperCase() + (m.arg ? ' ' + (p.arg || '<' + m.arg.name + '>') : ''), detail: m.title, mnemonic: Object.assign({}, m, { arg: null }) }];
+        }
+        this.render(rows);
+        if (this.o.suggest && t.trim()) {
+          Promise.resolve(this.o.suggest(t)).then((more) => {
+            if (me !== this.token || !Array.isArray(more)) { return; }
+            this.render(rows.concat(more.slice(0, this.o.limit)));
+          }, () => {});
+        }
+      }
+      render(rows) {
+        const doc = this.doc;
+        this.shown = rows.slice(0, this.o.limit * 2);
+        while (this.list.firstChild) { this.list.removeChild(this.list.firstChild); }
+        this.shown.forEach((s, i) => {
+          this.list.appendChild(h(doc, 'li', { cls: 'drishti-cmdline-item', attrs: { role: 'option', id: this.id + '-o' + i, 'aria-selected': 'false' },
+            on: { mousedown: (e) => e.preventDefault(), click: () => this.choose(s) } },
+            [h(doc, 'span', { cls: 'drishti-cmdline-title', text: s.title }), s.detail ? h(doc, 'span', { cls: 'drishti-cmdline-detail', text: s.detail }) : null]));
+        });
+        this.active = -1;
+        this.input.removeAttribute('aria-activedescendant');
+        const open = this.shown.length > 0 && this.doc.activeElement === this.input;
+        this.list.hidden = !open;
+        this.input.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) { announce(this.shown.length + (this.shown.length === 1 ? ' suggestion' : ' suggestions'), { document: doc }); }
+      }
+      close() {
+        this.list.hidden = true;
+        this.input.setAttribute('aria-expanded', 'false');
+        this.input.removeAttribute('aria-activedescendant');
+        this.active = -1;
+      }
+      mark(i) {
+        const items = this.list.querySelectorAll('[role="option"]');
+        if (!items.length) { return; }
+        this.active = (i + items.length) % items.length;
+        items.forEach((el, k) => { el.setAttribute('aria-selected', k === this.active ? 'true' : 'false'); });
+        this.input.setAttribute('aria-activedescendant', items[this.active].id);
+      }
+      key(e) {
+        const k = e.key;
+        if (k === 'ArrowDown') { e.preventDefault(); if (this.list.hidden) { this.refresh(); } this.mark(this.active + 1); }
+        else if (k === 'ArrowUp') { e.preventDefault(); this.mark(this.active < 0 ? -1 : this.active - 1); }
+        else if (k === 'Enter') { e.preventDefault(); this.submit(); }
+        else if (k === 'Escape') { if (!this.list.hidden) { e.preventDefault(); this.close(); } else if (this.input.value) { e.preventDefault(); this.input.value = ''; this.refresh(); } }
+        else if (k === 'Tab' && !this.list.hidden) {
+          const s = this.shown[this.active >= 0 ? this.active : 0];
+          if (s && s.mnemonic) { e.preventDefault(); this.input.value = s.mnemonic.word.toUpperCase() + ' '; this.refresh(); }
+        }
+      }
+      destroy() { this.token++; this.el.remove(); }
+    }
+    function commandLine(doc, o) { return new CommandLine(doc, o); }
+    return { "parseCommandLine": parseCommandLine, "CommandLine": CommandLine, "commandLine": commandLine };
+  })();
+  /* ---- src/drishti_topics.js ---- */
+  __m["src/drishti_topics.js"] = (function () {
+    const MAX_TOPIC_SEGMENTS = 16;
+    const MAX_TOPIC_LENGTH = 255;
+    const SEGMENT = /^[A-Za-z0-9_:~-]+$/;
+    const SAFE = /[A-Za-z0-9_:-]/;
+    function isTopic(topic) {
+      if (typeof topic !== 'string' || !topic || topic.length > MAX_TOPIC_LENGTH) { return false; }
+      const s = topic.split('.');
+      return s.length <= MAX_TOPIC_SEGMENTS && s.every((x) => SEGMENT.test(x));
+    }
+    function isPattern(pattern) {
+      if (typeof pattern !== 'string' || !pattern || pattern.length > MAX_TOPIC_LENGTH) { return false; }
+      const s = pattern.split('.');
+      return s.length <= MAX_TOPIC_SEGMENTS && s.every((x, i) => x === '*' || (x === '>' && i === s.length - 1) || SEGMENT.test(x));
+    }
+    function hasWildcard(name) {
+      if (typeof name !== 'string') { return false; }
+      if (name === '>') { return true; }
+      return name.indexOf('.') >= 0 && name.split('.').some((x) => x === '*' || x === '>');
+    }
+    function topicMatches(pattern, topic) {
+      const p = pattern.split('.'), t = topic.split('.');
+      for (let i = 0; i < p.length; i++) {
+        if (p[i] === '>') { return i === p.length - 1 && t.length > i; }
+        if (i >= t.length) { return false; }
+        if (p[i] !== '*' && p[i] !== t[i]) { return false; }
+      }
+      return p.length === t.length;
+    }
+    function segment(text) {
+      const s = String(text == null ? '' : text);
+      if (!s) { return '~'; }
+      let out = '';
+      for (const b of new TextEncoder().encode(s)) {
+        const c = String.fromCharCode(b);
+        out += b < 128 && SAFE.test(c) ? c : '~' + (b < 16 ? '0' : '') + b.toString(16).toUpperCase();
+      }
+      return out;
+    }
+    function unsegment(seg) {
+      if (seg === '~') { return ''; }
+      const bytes = [];
+      for (let i = 0; i < seg.length; i++) {
+        if (seg[i] === '~' && /^[0-9A-Fa-f]{2}$/.test(seg.substr(i + 1, 2))) { bytes.push(parseInt(seg.substr(i + 1, 2), 16)); i += 2; }
+        else { bytes.push(seg.charCodeAt(i)); }
+      }
+      return new TextDecoder().decode(new Uint8Array(bytes));
+    }
+    const DEFAULT_FILTER_CHANNEL = 'default';
+    function selectionTopic(channel) { return 'ui.selection.' + segment(channel); }
+    function filterTopic(channel) { return 'ui.filter.' + segment(channel == null ? DEFAULT_FILTER_CHANNEL : channel); }
+    return { "MAX_TOPIC_SEGMENTS": MAX_TOPIC_SEGMENTS, "MAX_TOPIC_LENGTH": MAX_TOPIC_LENGTH, "isTopic": isTopic, "isPattern": isPattern, "hasWildcard": hasWildcard, "topicMatches": topicMatches, "segment": segment, "unsegment": unsegment, "DEFAULT_FILTER_CHANNEL": DEFAULT_FILTER_CHANNEL, "selectionTopic": selectionTopic, "filterTopic": filterTopic };
+  })();
+  /* ---- src/drishti_events.js ---- */
+  __m["src/drishti_events.js"] = (function () {
+    var hasWildcard = __m["src/drishti_topics.js"].hasWildcard, topicMatches = __m["src/drishti_topics.js"].topicMatches;
+    class EventBus {
+      constructor(o) {
+        /** @private */ this._on = new Map();
+        /** @private the names that are patterns */ this._pat = new Set();
+        /** @private */ this._onError = (o && o.onError) || ((e, type) => { if (typeof console !== 'undefined') { console.error('drishti bus: a listener of ' + type + ' failed', e); } });
+      }
+      on(type, fn) {
+        if (typeof fn !== 'function') { throw new TypeError('EventBus.on: a listener is a function'); }
+        if (!this._on.has(type)) { this._on.set(type, []); if (hasWildcard(type)) { this._pat.add(type); } }
+        this._on.get(type).push(fn);
+        return () => this.off(type, fn);
+      }
+      once(type, fn) {
+        const off = this.on(type, (p, t) => { off(); fn(p, t); });
+        return off;
+      }
+      off(type, fn) {
+        if (!fn) { this._on.delete(type); this._pat.delete(type); return; }
+        const l = this._on.get(type);
+        if (!l) { return; }
+        const i = l.indexOf(fn);
+        if (i >= 0) { l.splice(i, 1); }
+        if (!l.length) { this._on.delete(type); this._pat.delete(type); }
+      }
+      emit(type, payload) {
+        let l = (this._on.get(type) || []).slice();
+        if (this._pat.size && type !== '*' && !hasWildcard(type)) {
+          this._pat.forEach((pat) => { if (pat !== type && topicMatches(pat, type)) { l = l.concat(this._on.get(pat)); } });
+        }
+        if (type !== '*') { l = l.concat(this._on.get('*') || []); }
+        l.forEach((fn) => { try { fn(payload, type); } catch (e) { this._onError(e, type); } });
+        return l.length;
+      }
+      count(type) { return (this._on.get(type) || []).length; }
+      clear() { this._on.clear(); this._pat.clear(); }
+    }
+    function createBus(o) { return new EventBus(o); }
+    const bus = new EventBus();
+    return { "EventBus": EventBus, "createBus": createBus, "bus": bus };
+  })();
+  /* ---- src/drishti_asof.js ---- */
+  __m["src/drishti_asof.js"] = (function () {
+    var h = __m["src/drishti_dom.js"].h, buttonEl = __m["src/drishti_dom.js"].buttonEl;
+    var announce = __m["src/drishti_a11y.js"].announce;
+    var defaultBus = __m["src/drishti_events.js"].bus;
+    const ASOF_TOPIC = 'asof.changed';
+    const LIVE = 'live';
+    const DATE = /^\d{4}-\d{2}-\d{2}$/;
+    const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?Z$/;
+    const DAY = 86400000;
+    function normalizeAsOf(v) {
+      if (v === null || v === undefined || v === LIVE || v === '') { return LIVE; }
+      if (typeof v === 'string') { return normalizeAsOf(DATE.test(v) ? { date: v } : { instant: v }); }
+      if (typeof v !== 'object') { throw new Error('asOf: a value is "live" or {date, instant, position}'); }
+      const out = {};
+      Object.keys(v).forEach((k) => {
+        if (v[k] === undefined || v[k] === null || v[k] === '') { return; }
+        if (k !== 'date' && k !== 'instant' && k !== 'position') { throw new Error('asOf: no key ' + k + ' (the keys are date, instant, position)'); }
+        out[k] = String(v[k]);
+      });
+      if (out.date && (!DATE.test(out.date) || isNaN(Date.parse(out.date + 'T00:00:00Z')))) { throw new Error('asOf: the date ' + out.date + ' is not YYYY-MM-DD'); }
+      if (out.instant && (!INSTANT.test(out.instant) || isNaN(Date.parse(out.instant)))) { throw new Error('asOf: the instant ' + out.instant + ' is not an ISO UTC time (2026-11-27T16:00:00Z)'); }
+      return Object.keys(out).length ? out : LIVE;
+    }
+    function isHistorical(v) { return normalizeAsOf(v) !== LIVE; }
+    function asOfEquals(a, b) { return JSON.stringify(normalizeAsOf(a)) === JSON.stringify(normalizeAsOf(b)); }
+    function asOfLabel(v) {
+      const n = normalizeAsOf(v);
+      if (n === LIVE) { return 'Live'; }
+      const parts = [];
+      if (n.date) { parts.push(n.date); }
+      if (n.instant) { parts.push(n.instant.replace('T', ' ').replace(/(:\d{2})(?::\d{2}(?:\.\d+)?)?Z$/, '$1 UTC')); }
+      if (n.position) { parts.push('position ' + n.position); }
+      return 'As of ' + parts.join(' and ');
+    }
+    function asOfHeaders(v, names) {
+      const n = normalizeAsOf(v), out = {};
+      if (n === LIVE) { return out; }
+      Object.keys(n).forEach((k) => { if (names && names[k]) { out[names[k]] = n[k]; } });
+      return out;
+    }
+    function toInstant(ms) { return new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z'); }
+    function fieldText(kind, v) { return kind === 'instant' ? v.instant.slice(0, 16) : v.date; }
+    const STEP_MS = { day: DAY, hour: 3600000, minute: 60000 };
+    let seq = 0;
+    class AsOf {
+      constructor(doc, o) {
+        this.doc = doc;
+        this.o = Object.assign({ kind: 'date', step: 'day', playMs: 1000, label: 'As of' }, o);
+        if (['date', 'instant', 'position'].indexOf(this.o.kind) < 0) { throw new Error('asOf: kind is date, instant or position'); }
+        if (this.o.kind === 'position' && !(this.o.positions && this.o.positions.length)) { throw new Error('asOf: kind position needs positions'); }
+        this.bus = this.o.bus || defaultBus;
+        this.id = 'drishti-asof-' + (++seq);
+        this.value = normalizeAsOf(this.o.value);
+        this.timer = 0;
+        this.offs = [];
+        this.build();
+        this.draw();
+      }
+      stepMs() { return this.o.kind === 'date' ? DAY : typeof this.o.step === 'number' ? this.o.step : STEP_MS[this.o.step] || DAY; }
+      grid() {
+        const o = this.o;
+        if (o.kind === 'position') { return { n: o.positions.length, at: (i) => ({ position: o.positions[i].id }), index: (v) => o.positions.findIndex((p) => p.id === v.position) }; }
+        const lo = Date.parse(o.min || '1970-01-01'), hi = Date.parse(o.max || o.min || '1970-01-01'), s = this.stepMs();
+        const n = Math.max(1, Math.floor((hi - lo) / s) + 1);
+        const at = (i) => { const ms = lo + i * s; return o.kind === 'date' ? { date: new Date(ms).toISOString().slice(0, 10) } : { instant: toInstant(ms) }; };
+        const index = (v) => { const t = Date.parse(o.kind === 'date' ? v.date : v.instant); return isNaN(t) ? -1 : Math.min(n - 1, Math.max(0, Math.round((t - lo) / s))); };
+        return { n: n, at: at, index: index };
+      }
+      build() {
+        const doc = this.doc, o = this.o, g = this.grid();
+        this.live = buttonEl(doc, { cls: 'drishti-asof-live', text: 'Live', attrs: { type: 'button', 'aria-pressed': 'true' }, on: { click: () => this.set(this.value === LIVE ? this.lastPast() : LIVE, 'live') } });
+        const fieldType = o.kind === 'date' ? 'date' : o.kind === 'instant' ? 'datetime-local' : 'text';
+        this.field = o.kind === 'position' ? h(doc, 'select', { cls: 'drishti-asof-field', attrs: { 'aria-label': o.label + ' position' },
+          on: { change: () => this.set({ position: this.field.value }, 'field') } }, o.positions.map((p) => h(doc, 'option', { text: p.label, attrs: { value: p.id } })))
+          : h(doc, 'input', { cls: 'drishti-asof-field', attrs: { type: fieldType, 'aria-label': o.label + (o.kind === 'instant' ? ' (UTC)' : ' date'), min: o.min ? fieldText(o.kind, o.kind === 'date' ? { date: o.min } : { instant: o.min }) : null,
+            max: o.max ? fieldText(o.kind, o.kind === 'date' ? { date: o.max } : { instant: o.max }) : null }, on: { change: () => this.fromField() } });
+        this.slider = h(doc, 'input', { cls: 'drishti-asof-slider', attrs: { type: 'range', min: 0, max: g.n - 1, step: 1, value: g.n - 1, 'aria-label': o.label + ' slider', list: this.id + '-marks' },
+          on: { input: () => this.set(this.grid().at(Number(this.slider.value)), 'slider') } });
+        this.marks = h(doc, 'datalist', { attrs: { id: this.id + '-marks' } });
+        (o.markers || []).forEach((m) => {
+          const v = o.kind === 'position' ? { position: m.at } : o.kind === 'date' ? { date: m.at } : { instant: m.at };
+          const i = g.index(v);
+          if (i >= 0) { this.marks.appendChild(h(doc, 'option', { attrs: { value: i, label: m.label } })); }
+        });
+        const btn = (cls, text, label, fn) => buttonEl(doc, { cls: 'drishti-asof-btn ' + cls, text: text, attrs: { type: 'button', 'aria-label': label, title: label }, on: { click: fn } });
+        this.back = btn('drishti-asof-back', '◀', 'One step back', () => this.step(-1));
+        this.fwd = btn('drishti-asof-fwd', '▶', 'One step forward', () => this.step(1));
+        this.playBtn = buttonEl(doc, { cls: 'drishti-asof-btn drishti-asof-play', text: 'Play', attrs: { type: 'button', 'aria-pressed': 'false' }, on: { click: () => this.toggle() } });
+        this.words = h(doc, 'span', { cls: 'drishti-asof-words', attrs: { role: 'status', 'aria-live': 'polite' } });
+        this.el = h(doc, 'div', { cls: 'drishti-asof', attrs: { role: 'group', 'aria-label': o.label }, data: { kind: o.kind } },
+          [this.live, this.back, this.field, this.fwd, this.slider, this.marks, this.playBtn, this.words]);
+      }
+      lastPast() { return this.past || this.grid().at(this.grid().n - 1); }
+      fromField() {
+        const t = this.field.value;
+        if (!t) { return; }
+        try { this.set(this.o.kind === 'date' ? { date: t } : { instant: t.length === 16 ? t + ':00Z' : t.replace(/Z?$/, 'Z') }, 'field'); } catch (e) { this.words.textContent = e.message; }
+      }
+      draw() {
+        const live = this.value === LIVE, g = this.grid();
+        this.live.setAttribute('aria-pressed', live ? 'true' : 'false');
+        this.el.setAttribute('data-live', live ? 'true' : 'false');
+        [this.field, this.slider, this.back, this.fwd].forEach((c) => { c.disabled = false; });
+        const shown = live ? this.lastPast() : this.value;
+        if (this.o.kind === 'position') { this.field.value = shown.position || ''; }
+        else { this.field.value = fieldText(this.o.kind, shown[this.o.kind] ? shown : g.at(g.n - 1)); }
+        const i = g.index(shown);
+        this.slider.value = String(i < 0 ? g.n - 1 : i);
+        this.slider.setAttribute('aria-valuetext', asOfLabel(live ? LIVE : this.value));
+        this.words.textContent = asOfLabel(this.value);
+        this.playBtn.disabled = live && g.n < 2;
+      }
+      get() { return this.value; }
+      get historical() { return this.value !== LIVE; }
+      set(v, source) {
+        let n = normalizeAsOf(v);
+        if (n !== LIVE && this.o.snap) { n = normalizeAsOf(this.o.snap(n)); }
+        if (n !== LIVE) { this.past = n; }
+        if (asOfEquals(n, this.value)) { this.draw(); return false; }
+        const previous = this.value;
+        this.value = n;
+        this.draw();
+        const payload = { value: n, previous: previous, live: n === LIVE, historical: n !== LIVE, actionsDisabled: n !== LIVE, source: source || 'api' };
+        announce(asOfLabel(n), { document: this.doc });
+        this.bus.emit(ASOF_TOPIC, payload);
+        if (this.o.onChange) { this.o.onChange(payload); }
+        return true;
+      }
+      step(n) {
+        const g = this.grid(), cur = this.value === LIVE ? g.n - 1 : g.index(this.value), i = Math.min(g.n - 1, Math.max(0, (cur < 0 ? g.n - 1 : cur) + n));
+        if (this.value === LIVE && n > 0) { return false; }
+        return this.set(g.at(i), 'step');
+      }
+      play() {
+        if (this.timer) { return; }
+        const g = this.grid();
+        if (this.value === LIVE || g.index(this.value) >= g.n - 1) { this.set(g.at(0), 'play'); }
+        this.playBtn.setAttribute('aria-pressed', 'true');
+        this.playBtn.textContent = 'Pause';
+        this.timer = setInterval(() => {
+          if (g.index(this.value) >= g.n - 1) { this.pause(); return; }
+          this.set(g.at(g.index(this.value) + 1), 'play');
+        }, this.o.playMs);
+      }
+      pause() {
+        clearInterval(this.timer);
+        this.timer = 0;
+        this.playBtn.setAttribute('aria-pressed', 'false');
+        this.playBtn.textContent = 'Play';
+      }
+      toggle() { if (this.timer) { this.pause(); } else { this.play(); } }
+      bindKeys(keys, k) {
+        k = Object.assign({ back: 'Alt+ArrowLeft', forward: 'Alt+ArrowRight', live: 'Alt+L', scope: 'global', group: 'As of' }, k);
+        const mk = (id, key, description, run) => ({ id: this.id + '.' + id, keys: [key], scope: k.scope, group: k.group, description: description, run: (e) => { if (e && e.preventDefault) { e.preventDefault(); } run(); } });
+        const offs = [keys.register(mk('back', k.back, 'As of: one step back', () => this.step(-1))), keys.register(mk('forward', k.forward, 'As of: one step forward', () => this.step(1))),
+          keys.register(mk('live', k.live, 'As of: back to live', () => this.set(LIVE, 'keys')))];
+        const off = () => offs.forEach((f) => f());
+        this.offs.push(off);
+        return off;
+      }
+      mark(root) {
+        const put = () => { if (this.historical) { root.setAttribute('data-asof-historical', ''); } else { root.removeAttribute('data-asof-historical'); } };
+        put();
+        const off = this.bus.on(ASOF_TOPIC, put);
+        this.offs.push(off);
+        return off;
+      }
+      destroy() { this.pause(); this.offs.splice(0).forEach((f) => f()); this.el.remove(); }
+    }
+    function asOfControl(doc, o) { return new AsOf(doc, o); }
+    return { "ASOF_TOPIC": ASOF_TOPIC, "LIVE": LIVE, "normalizeAsOf": normalizeAsOf, "isHistorical": isHistorical, "asOfEquals": asOfEquals, "asOfLabel": asOfLabel, "asOfHeaders": asOfHeaders, "AsOf": AsOf, "asOfControl": asOfControl };
+  })();
+  /* ---- src/drishti_app-shell.js ---- */
+  __m["src/drishti_app-shell.js"] = (function () {
+    var h = __m["src/drishti_dom.js"].h, safeUrl = __m["src/drishti_dom.js"].safeUrl, buttonEl = __m["src/drishti_dom.js"].buttonEl;
+    var announce = __m["src/drishti_a11y.js"].announce;
+    var ToastTray = __m["src/drishti_overlay.js"].ToastTray;
+    var RouteState = __m["src/drishti_route-state.js"].RouteState;
+    var CommandLine = __m["src/drishti_command-line.js"].CommandLine;
+    var AsOf = __m["src/drishti_asof.js"].AsOf;
+    let seq = 0;
+    class AppShell {
+      constructor(doc, o) {
+        this.doc = doc;
+        this.o = Object.assign({ navLabel: 'Primary', skipLabel: 'Skip to content', toastMs: 9000 }, o);
+        this.id = 'drishti-shell-' + (++seq);
+        this.hear = new Map();
+        this.state = Object.assign({}, this.o.state || (this.o.route && this.o.route.read()) || {});
+        this.items = [];
+        this.tabs = [];
+        this.skip = h(doc, 'a', { cls: 'drishti-shell-skip', text: this.o.skipLabel, attrs: { href: '#' + this.id + '-main' },
+          on: { click: (e) => { e.preventDefault(); this.main.focus(); } } });
+        this.brand = h(doc, 'a', { cls: 'drishti-shell-brand', attrs: { href: (this.o.brand && safeUrl(this.o.brand.href)) || '/' }, text: (this.o.brand && this.o.brand.text) || '' });
+        if (this.o.brand && this.o.brand.label) { this.brand.setAttribute('aria-label', this.o.brand.label); }
+        const part = (v, Make) => (!v ? null : v instanceof Make ? v : v.nodeType ? v : new Make(doc, v));
+        const cl = part(this.o.commandLine, CommandLine), ao = part(this.o.asOf, AsOf);
+        this.commandLine = cl && cl.el ? cl : null;
+        this.asOf = ao && ao.el ? ao : null;
+        this.cmd = h(doc, 'div', { cls: 'drishti-shell-cmd' }, [cl && cl.el ? cl.el : cl]);
+        this.asOfSlot = h(doc, 'div', { cls: 'drishti-shell-asof' }, [ao && ao.el ? ao.el : ao]);
+        this.iconRow = h(doc, 'ul', { cls: 'drishti-shell-icons', attrs: { role: 'list' } });
+        this.nav = h(doc, 'nav', { cls: 'drishti-shell-nav', attrs: { 'aria-label': this.o.navLabel } }, [this.iconRow]);
+        this.top = h(doc, 'header', { cls: 'drishti-shell-bar', attrs: { role: 'banner' } }, [this.brand, this.cmd, this.asOfSlot, this.nav]);
+        this.sub = h(doc, 'div', { cls: 'drishti-shell-sub', attrs: { role: 'region', hidden: '' } });
+        this.tabBar = h(doc, 'nav', { cls: 'drishti-shell-tabs', attrs: { 'aria-label': 'Sections', hidden: '' } });
+        this.main = h(doc, 'main', { cls: 'drishti-shell-main', attrs: { id: this.id + '-main', tabindex: '-1' } }, [this.o.main]);
+        this.foot = h(doc, 'footer', { cls: 'drishti-shell-foot', attrs: { role: 'contentinfo', hidden: '' } });
+        this.toasts = new ToastTray({ document: doc, className: 'drishti-shell-toasts', timeout: this.o.toastMs, max: 4, parent: null });
+        this.el = h(doc, 'div', { cls: 'drishti-shell', attrs: { id: this.id } }, [this.skip, this.top, this.sub, this.tabBar, this.main, this.foot, this.toasts.tray]);
+        this.setBar(this.o.bar || []);
+        if (this.o.subBar) { this.setSubBar(this.o.subBar); }
+        if (this.o.tabs) { this.setTabs(this.o.tabs, this.o.current); }
+        if (this.o.footer) { this.setFooter(this.o.footer); }
+        if (this.o.route) { this.stop = this.o.route.onChange((s) => { this.state = s || {}; this.emit('state', { state: this.get() }); }); }
+      }
+      on(type, fn) {
+        if (!this.hear.has(type)) { this.hear.set(type, []); }
+        this.hear.get(type).push(fn);
+        return () => { this.hear.set(type, this.hear.get(type).filter((f) => f !== fn)); };
+      }
+      emit(type, payload) { (this.hear.get(type) || []).slice().forEach((f) => f(payload)); }
+      icon(i) {
+        if (!i) { return null; }
+        if (typeof i === 'function') { return i(this.doc); }
+        if (typeof i === 'string') { return h(this.doc, 'span', { cls: 'drishti-shell-glyph', text: i, attrs: { 'aria-hidden': 'true' } }); }
+        return i;
+      }
+      inner(it, withLabel) {
+        const n = it.count > 0 ? h(this.doc, 'span', { cls: 'drishti-shell-count' + (it.tone ? ' drishti-shell-count-' + it.tone : ''), text: it.count > 99 ? '99+' : String(it.count), attrs: { 'aria-hidden': 'true' } }) : null;
+        return [this.icon(it.icon), withLabel || !it.icon ? h(this.doc, 'span', { cls: 'drishti-shell-label', text: it.label }) : h(this.doc, 'span', { cls: 'drishti-visually-hidden', text: it.label }), n];
+      }
+      setBar(items) {
+        this.items = items.slice();
+        while (this.iconRow.firstChild) { this.iconRow.removeChild(this.iconRow.firstChild); }
+        this.items.forEach((it) => {
+          const href = it.href ? safeUrl(it.href) : null;
+          const common = { cls: 'drishti-shell-item', data: { id: it.id }, attrs: { title: it.label, 'aria-label': it.count > 0 ? it.label + ', ' + it.count : it.label } };
+          const el = href ? h(this.doc, 'a', Object.assign({}, common, { attrs: Object.assign({ href: href }, common.attrs), on: { click: () => this.emit('bar', { id: it.id }) } }), this.inner(it))
+            : buttonEl(this.doc, Object.assign({}, common, { attrs: Object.assign({ type: 'button' }, common.attrs), on: { click: () => { this.emit('bar', { id: it.id }); if (it.run) { it.run(it); } } } }), this.inner(it));
+          this.iconRow.appendChild(h(this.doc, 'li', {}, [el]));
+        });
+        return this;
+      }
+      setCount(id, count) {
+        const it = this.items.find((x) => x.id === id);
+        if (!it) { return this; }
+        const grew = count > (it.count || 0);
+        it.count = count;
+        this.setBar(this.items);
+        if (grew) { announce(it.label + ': ' + count, { document: this.doc }); }
+        return this;
+      }
+      setSubBar(sub) {
+        while (this.sub.firstChild) { this.sub.removeChild(this.sub.firstChild); }
+        this.sub.hidden = !sub;
+        if (!sub) { return this; }
+        const d = this.doc;
+        if (sub.title) { this.sub.setAttribute('aria-label', sub.title); this.sub.appendChild(h(d, 'h1', { cls: 'drishti-shell-title', text: sub.title })); }
+        if (sub.facts && sub.facts.length) {
+          const dl = h(d, 'dl', { cls: 'drishti-shell-facts' });
+          sub.facts.forEach((f) => { dl.appendChild(h(d, 'div', { cls: 'drishti-shell-fact' + (f.tone ? ' drishti-shell-fact-' + f.tone : '') }, [h(d, 'dt', { text: f.label }), h(d, 'dd', { text: f.value })])); });
+          this.sub.appendChild(dl);
+        }
+        const acts = h(d, 'div', { cls: 'drishti-shell-actions', attrs: { role: 'toolbar', 'aria-label': (sub.title || 'Page') + ' actions' } });
+        (sub.actions || []).forEach((a) => {
+          const href = a.href ? safeUrl(a.href) : null;
+          const el = href && !a.disabled ? h(d, 'a', { cls: 'drishti-shell-action', text: a.label, attrs: { href: href }, data: { id: a.id }, on: { click: () => this.emit('action', { id: a.id }) } })
+            : buttonEl(d, { cls: 'drishti-shell-action', text: a.label, attrs: { type: 'button', disabled: !!a.disabled }, data: { id: a.id }, on: { click: () => { this.emit('action', { id: a.id }); if (a.run) { a.run(a); } } } });
+          acts.appendChild(el);
+        });
+        if (acts.firstChild) { this.sub.appendChild(acts); }
+        return this;
+      }
+      disableActions(disabled, ids) {
+        this.sub.querySelectorAll('.drishti-shell-action').forEach((el) => {
+          if (!ids || ids.indexOf(el.dataset.id) >= 0) { if (el.tagName === 'BUTTON') { el.disabled = !!disabled; } else if (disabled) { el.setAttribute('aria-disabled', 'true'); } else { el.removeAttribute('aria-disabled'); } }
+        });
+        return this;
+      }
+      setTabs(tabs, current) {
+        this.tabs = tabs.slice();
+        this.current = current !== undefined ? current : this.current;
+        while (this.tabBar.firstChild) { this.tabBar.removeChild(this.tabBar.firstChild); }
+        this.tabBar.hidden = !tabs.length;
+        tabs.forEach((t) => {
+          const href = (t.href && safeUrl(t.href)) || '#';
+          const a = h(this.doc, 'a', { cls: 'drishti-shell-tab', attrs: { href: href, 'aria-current': t.id === this.current ? 'page' : null }, data: { id: t.id },
+            on: { click: (e) => { if (href === '#') { e.preventDefault(); } this.emit('tab', { id: t.id }); } } },
+            [t.label, t.count > 0 ? h(this.doc, 'span', { cls: 'drishti-shell-count', text: String(t.count) }) : null]);
+          this.tabBar.appendChild(a);
+        });
+        return this;
+      }
+      setCurrent(id) { return this.setTabs(this.tabs, id); }
+      setFooter(f) {
+        while (this.foot.firstChild) { this.foot.removeChild(this.foot.firstChild); }
+        this.foot.hidden = !f;
+        if (!f) { return this; }
+        if (f.text) { this.foot.appendChild(h(this.doc, 'span', { cls: 'drishti-shell-foot-text', text: f.text })); }
+        (f.items || []).forEach((i) => {
+          const href = i.href ? safeUrl(i.href) : null;
+          this.foot.appendChild(href ? h(this.doc, 'a', { cls: 'drishti-shell-foot-item', text: i.text, attrs: { href: href } }) : h(this.doc, 'span', { cls: 'drishti-shell-foot-item', text: i.text }));
+        });
+        return this;
+      }
+      notify(n) {
+        return this.toasts.show({ text: n.text, href: n.href ? safeUrl(n.href) || undefined : undefined, action: n.action ? { label: n.action.label, run: n.action.run, className: 'drishti-shell-toast-action' } : undefined,
+          timeout: n.timeout, className: 'drishti-shell-toast' + (n.tone ? ' drishti-shell-toast-' + n.tone : '') });
+      }
+      get() { return Object.assign({}, this.state); }
+      setState(patch, w) {
+        Object.keys(patch).forEach((k) => { if (patch[k] === null || patch[k] === undefined) { delete this.state[k]; } else { this.state[k] = patch[k]; } });
+        if (this.o.route) { this.o.route.write(this.state, w); }
+        this.emit('state', { state: this.get() });
+        return this.get();
+      }
+      destroy() { if (this.stop) { this.stop(); } if (this.commandLine) { this.commandLine.destroy(); } if (this.asOf) { this.asOf.destroy(); } this.el.remove(); }
+    }
+    function appShell(doc, o) { return new AppShell(doc, o); }
+    return { "AppShell": AppShell, "appShell": appShell };
   })();
   /* ---- src/drishti_chips.js ---- */
   __m["src/drishti_chips.js"] = (function () {
@@ -528,7 +1261,7 @@
       return scored.sort((a, b) => b.s - a.s || a.i - b.i).slice(0, limit || 50).map((x) => x.c);
     }
     function keymapCommands(registry, doc) {
-      return registry.list().filter((r) => r.description && r.keys && r.keys.length && r.id.indexOf('palette') < 0).map((r) => ({
+      return registry.list().filter((r) => r.description && r.keys && r.keys.length && r.keys[0].indexOf(' ') < 0 && r.id.indexOf('palette') < 0).map((r) => ({
         id: 'key:' + r.id, title: r.description, group: r.group || 'Keys', keys: r.keys.slice(0, 2),
         run: () => {
           const parts = r.keys[0].split('+'), key = parts.pop();
@@ -580,7 +1313,13 @@
       destroy() { this.close(); this.dialog.remove(); }
       render() {
         const doc = this.doc, q = this.input.value;
-        this.shown = rankCommands(this.all || this.commands, q, this.o.limit);
+        let found = rankCommands(this.all || this.commands, q, this.o.limit);
+        const order = this.o.groupOrder;
+        if (!q.trim() && order && order.length) {
+          const rank = (c) => { const i = order.indexOf(c.group || 'Commands'); return i < 0 ? order.length : i; };
+          found = found.map((c, i) => ({ c: c, i: i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map((x) => x.c);
+        }
+        this.shown = found;
         this.active = 0;
         while (this.list.firstChild) { this.list.removeChild(this.list.firstChild); }
         let group = null;
@@ -1189,103 +1928,6 @@
     }
     return { "DockModel": DockModel, "workspaceStore": workspaceStore, "Dock": Dock };
   })();
-  /* ---- src/drishti_topics.js ---- */
-  __m["src/drishti_topics.js"] = (function () {
-    const MAX_TOPIC_SEGMENTS = 16;
-    const MAX_TOPIC_LENGTH = 255;
-    const SEGMENT = /^[A-Za-z0-9_:~-]+$/;
-    const SAFE = /[A-Za-z0-9_:-]/;
-    function isTopic(topic) {
-      if (typeof topic !== 'string' || !topic || topic.length > MAX_TOPIC_LENGTH) { return false; }
-      const s = topic.split('.');
-      return s.length <= MAX_TOPIC_SEGMENTS && s.every((x) => SEGMENT.test(x));
-    }
-    function isPattern(pattern) {
-      if (typeof pattern !== 'string' || !pattern || pattern.length > MAX_TOPIC_LENGTH) { return false; }
-      const s = pattern.split('.');
-      return s.length <= MAX_TOPIC_SEGMENTS && s.every((x, i) => x === '*' || (x === '>' && i === s.length - 1) || SEGMENT.test(x));
-    }
-    function hasWildcard(name) {
-      if (typeof name !== 'string') { return false; }
-      if (name === '>') { return true; }
-      return name.indexOf('.') >= 0 && name.split('.').some((x) => x === '*' || x === '>');
-    }
-    function topicMatches(pattern, topic) {
-      const p = pattern.split('.'), t = topic.split('.');
-      for (let i = 0; i < p.length; i++) {
-        if (p[i] === '>') { return i === p.length - 1 && t.length > i; }
-        if (i >= t.length) { return false; }
-        if (p[i] !== '*' && p[i] !== t[i]) { return false; }
-      }
-      return p.length === t.length;
-    }
-    function segment(text) {
-      const s = String(text == null ? '' : text);
-      if (!s) { return '~'; }
-      let out = '';
-      for (const b of new TextEncoder().encode(s)) {
-        const c = String.fromCharCode(b);
-        out += b < 128 && SAFE.test(c) ? c : '~' + (b < 16 ? '0' : '') + b.toString(16).toUpperCase();
-      }
-      return out;
-    }
-    function unsegment(seg) {
-      if (seg === '~') { return ''; }
-      const bytes = [];
-      for (let i = 0; i < seg.length; i++) {
-        if (seg[i] === '~' && /^[0-9A-Fa-f]{2}$/.test(seg.substr(i + 1, 2))) { bytes.push(parseInt(seg.substr(i + 1, 2), 16)); i += 2; }
-        else { bytes.push(seg.charCodeAt(i)); }
-      }
-      return new TextDecoder().decode(new Uint8Array(bytes));
-    }
-    const DEFAULT_FILTER_CHANNEL = 'default';
-    function selectionTopic(channel) { return 'ui.selection.' + segment(channel); }
-    function filterTopic(channel) { return 'ui.filter.' + segment(channel == null ? DEFAULT_FILTER_CHANNEL : channel); }
-    return { "MAX_TOPIC_SEGMENTS": MAX_TOPIC_SEGMENTS, "MAX_TOPIC_LENGTH": MAX_TOPIC_LENGTH, "isTopic": isTopic, "isPattern": isPattern, "hasWildcard": hasWildcard, "topicMatches": topicMatches, "segment": segment, "unsegment": unsegment, "DEFAULT_FILTER_CHANNEL": DEFAULT_FILTER_CHANNEL, "selectionTopic": selectionTopic, "filterTopic": filterTopic };
-  })();
-  /* ---- src/drishti_events.js ---- */
-  __m["src/drishti_events.js"] = (function () {
-    var hasWildcard = __m["src/drishti_topics.js"].hasWildcard, topicMatches = __m["src/drishti_topics.js"].topicMatches;
-    class EventBus {
-      constructor(o) {
-        /** @private */ this._on = new Map();
-        /** @private the names that are patterns */ this._pat = new Set();
-        /** @private */ this._onError = (o && o.onError) || ((e, type) => { if (typeof console !== 'undefined') { console.error('drishti bus: a listener of ' + type + ' failed', e); } });
-      }
-      on(type, fn) {
-        if (typeof fn !== 'function') { throw new TypeError('EventBus.on: a listener is a function'); }
-        if (!this._on.has(type)) { this._on.set(type, []); if (hasWildcard(type)) { this._pat.add(type); } }
-        this._on.get(type).push(fn);
-        return () => this.off(type, fn);
-      }
-      once(type, fn) {
-        const off = this.on(type, (p, t) => { off(); fn(p, t); });
-        return off;
-      }
-      off(type, fn) {
-        if (!fn) { this._on.delete(type); this._pat.delete(type); return; }
-        const l = this._on.get(type);
-        if (!l) { return; }
-        const i = l.indexOf(fn);
-        if (i >= 0) { l.splice(i, 1); }
-        if (!l.length) { this._on.delete(type); this._pat.delete(type); }
-      }
-      emit(type, payload) {
-        let l = (this._on.get(type) || []).slice();
-        if (this._pat.size && type !== '*' && !hasWildcard(type)) {
-          this._pat.forEach((pat) => { if (pat !== type && topicMatches(pat, type)) { l = l.concat(this._on.get(pat)); } });
-        }
-        if (type !== '*') { l = l.concat(this._on.get('*') || []); }
-        l.forEach((fn) => { try { fn(payload, type); } catch (e) { this._onError(e, type); } });
-        return l.length;
-      }
-      count(type) { return (this._on.get(type) || []).length; }
-      clear() { this._on.clear(); this._pat.clear(); }
-    }
-    function createBus(o) { return new EventBus(o); }
-    const bus = new EventBus();
-    return { "EventBus": EventBus, "createBus": createBus, "bus": bus };
-  })();
   /* ---- src/drishti_explain.js ---- */
   __m["src/drishti_explain.js"] = (function () {
     var h = __m["src/drishti_dom.js"].h;
@@ -1711,6 +2353,116 @@
     }
     return { "MINUS": MINUS, "EMPTY": EMPTY, "MASK": MASK, "plainDigits": plainDigits, "roundHalfUp": roundHalfUp, "group": group, "formatNumber": formatNumber, "formatCount": formatCount, "formatPercent": formatPercent, "formatBasisPoints": formatBasisPoints, "formatCurrency": formatCurrency, "COMPACT_UNITS": COMPACT_UNITS, "formatCompact": formatCompact, "defineFormats": defineFormats, "hasFormat": hasFormat, "namedFormat": namedFormat, "formatNames": formatNames, "formatSpec": formatSpec, "formatNamed": formatNamed, "formatter": formatter, "columnScale": columnScale, "formatScaled": formatScaled, "BYTE_UNITS": BYTE_UNITS, "formatBytes": formatBytes, "formatDuration": formatDuration, "formatPythonFloat": formatPythonFloat };
   })();
+  /* ---- src/drishti_restricted.js ---- */
+  __m["src/drishti_restricted.js"] = (function () {
+    var h = __m["src/drishti_dom.js"].h;
+    var isMasked = __m["src/drishti_aggregate.js"].isMasked;
+    var MASK = __m["src/drishti_format.js"].MASK;
+    const REASONS = new Map();
+    function registerMaskReasons(table) {
+      Object.keys(table || {}).forEach((k) => { if (k && typeof table[k] === 'string' && table[k]) { REASONS.set(k, table[k]); } });
+    }
+    function maskReasons() { const o = {}; REASONS.forEach((v, k) => { o[k] = v; }); return o; }
+    function clearMaskReasons() { REASONS.clear(); }
+    function restrictedValue(reason) { return reason ? { $masked: true, reason: String(reason) } : { $masked: true }; }
+    function maskReason(v) { return isMasked(v) && typeof v.reason === 'string' ? v.reason : ''; }
+    function maskWords(v) { const r = maskReason(v); return r && REASONS.has(r) ? REASONS.get(r) : ''; }
+    function maskLabel(v) { const w = maskWords(v); return w ? 'Restricted: ' + w : 'Restricted'; }
+    function maskText(v) { const r = maskReason(v); return r && REASONS.has(r) ? 'Restricted (' + r + ')' : 'Restricted'; }
+    function maskChip(doc, value, o) {
+      o = o || {};
+      const label = maskLabel(value), words = maskWords(value);
+      const chip = h(doc, 'span', { cls: 'drishti-mask' + (o.compact ? ' drishti-mask-compact' : ''), attrs: { role: 'img', 'aria-label': label, title: label },
+        data: { masked: 'true' } });
+      const r = maskReason(value);
+      if (words) { chip.setAttribute('data-reason', r); }
+      chip.appendChild(h(doc, 'span', { cls: 'drishti-mask-dots', text: MASK, attrs: { 'aria-hidden': 'true' } }));
+      if (words && o.words) { chip.appendChild(h(doc, 'span', { cls: 'drishti-mask-words', text: words })); }
+      return chip;
+    }
+    const NOTICE_TONES = Object.freeze(['info', 'good', 'warn', 'bad']);
+    function normalizeNotices(list) {
+      const out = new Map();
+      (Array.isArray(list) ? list : []).forEach((n) => {
+        if (!n || typeof n !== 'object' || n.id === undefined || n.id === null || n.id === '' || typeof n.text !== 'string' || !n.text) { return; }
+        out.set(String(n.id), { id: String(n.id), text: n.text, tone: NOTICE_TONES.indexOf(n.tone) >= 0 ? n.tone : 'info' });
+      });
+      return Array.from(out.values());
+    }
+    function noticeLine(list) { return normalizeNotices(list).map((n) => n.text).join('; '); }
+    class NoticeSlot {
+      constructor(doc, o) {
+        this.doc = doc;
+        this.items = new Map();
+        this.el = h(doc, 'div', { cls: 'drishti-notices', attrs: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false', 'aria-label': (o && o.label) || 'Notices', hidden: '' } });
+      }
+      set(list) {
+        const next = normalizeNotices(list), keep = new Set(next.map((n) => n.id));
+        this.items.forEach((rec, id) => { if (!keep.has(id)) { this.el.removeChild(rec.el); this.items.delete(id); } });
+        next.forEach((n, i) => {
+          let rec = this.items.get(n.id);
+          if (rec && rec.text === n.text && rec.tone === n.tone) { return; }
+          const el = h(this.doc, 'div', { cls: 'drishti-notice drishti-notice-' + n.tone, text: n.text, data: { notice: n.id } });
+          if (rec) { this.el.replaceChild(el, rec.el); } else { this.el.insertBefore(el, this.el.children[i] || null); }
+          this.items.set(n.id, { el: el, text: n.text, tone: n.tone });
+        });
+        this.el.hidden = this.items.size === 0;
+        return this;
+      }
+      list() { return Array.from(this.items.entries()).map(([id, r]) => ({ id: id, text: r.text, tone: r.tone })); }
+      clear() { return this.set([]); }
+    }
+    function noticeSlot(doc, list) { return new NoticeSlot(doc).set(list || []); }
+    return { "registerMaskReasons": registerMaskReasons, "maskReasons": maskReasons, "clearMaskReasons": clearMaskReasons, "restrictedValue": restrictedValue, "maskReason": maskReason, "maskWords": maskWords, "maskLabel": maskLabel, "maskText": maskText, "maskChip": maskChip, "NOTICE_TONES": NOTICE_TONES, "normalizeNotices": normalizeNotices, "noticeLine": noticeLine, "NoticeSlot": NoticeSlot, "noticeSlot": noticeSlot };
+  })();
+  /* ---- src/drishti_figure.js ---- */
+  __m["src/drishti_figure.js"] = (function () {
+    var h = __m["src/drishti_dom.js"].h;
+    var isMasked = __m["src/drishti_aggregate.js"].isMasked;
+    var maskChip = __m["src/drishti_restricted.js"].maskChip, noticeSlot = __m["src/drishti_restricted.js"].noticeSlot;
+    var sparkline = __m["src/drishti_explain.js"].sparkline;
+    const ARROW = { up: '▲', down: '▼', flat: '▬' };
+    const WORD = { up: 'up', down: 'down', flat: 'unchanged' };
+    function deltaTone(d) {
+      const n = typeof d.value === 'number' ? d.value : parseFloat(String(d.value).replace(/[^0-9eE.+-]/g, ''));
+      const direction = d.direction || (isNaN(n) || n === 0 ? 'flat' : n > 0 ? 'up' : 'down');
+      const good = d.goodWhen || 'up';
+      const tone = d.tone || (direction === 'flat' ? 'neutral' : direction === good ? 'good' : 'bad');
+      return { tone: tone, direction: direction };
+    }
+    function figure(doc, o) {
+      if (!o || !o.label) { throw new Error('figure: a tile needs a label'); }
+      const tag = o.href ? 'a' : o.onClick ? 'button' : 'div';
+      const attrs = { role: tag === 'div' ? 'group' : null, 'aria-label': tag === 'div' ? o.label : null, href: o.href || null, type: tag === 'button' ? 'button' : null };
+      const kids = [h(doc, 'span', { cls: 'drishti-figure-label', text: o.label })];
+      const masked = isMasked(o.value);
+      const value = h(doc, 'span', { cls: 'drishti-figure-value' }, [masked ? maskChip(doc, o.value, { words: true }) : String(o.value === undefined || o.value === null ? '' : o.value)]);
+      if (o.unit) { value.appendChild(h(doc, 'span', { cls: 'drishti-figure-unit', text: ' ' + o.unit })); }
+      kids.push(value);
+      if (o.delta && !masked) {
+        const t = deltaTone(o.delta), shown = o.delta.text || String(o.delta.value);
+        kids.push(h(doc, 'span', { cls: 'drishti-figure-delta drishti-figure-' + t.tone, data: { direction: t.direction } }, [
+          h(doc, 'span', { cls: 'drishti-figure-arrow', text: ARROW[t.direction], attrs: { 'aria-hidden': 'true' } }),
+          h(doc, 'span', { text: shown }),
+          h(doc, 'span', { cls: 'drishti-visually-hidden', text: ' (' + WORD[t.direction] + (o.delta.label ? ' against ' + o.delta.label : '') + ')' }),
+          o.delta.label ? h(doc, 'span', { cls: 'drishti-figure-against', text: ' ' + o.delta.label, attrs: { 'aria-hidden': 'true' } }) : null]));
+      }
+      if (!masked) {
+        if (o.spark && o.spark.length) { kids.push(h(doc, 'span', { cls: 'drishti-figure-visual' }, [sparkline(doc, o.spark, undefined, 'drishti-figure')])); }
+        if (o.meter) {
+          const m = o.meter;
+          kids.push(h(doc, 'span', { cls: 'drishti-figure-visual' }, [h(doc, 'meter', { cls: 'drishti-figure-meter', attrs: { min: 0, max: m.limit, high: m.limit * 0.9, optimum: 0, value: m.value,
+            'aria-label': m.label || (o.label + ' against its limit'), title: m.value + ' of ' + m.limit } })]));
+        }
+        if (o.visual) { kids.push(h(doc, 'span', { cls: 'drishti-figure-visual' }, [typeof o.visual === 'function' ? o.visual(doc) : o.visual])); }
+      }
+      if (o.notices && o.notices.length) { kids.push(noticeSlot(doc, o.notices).el); }
+      const el = h(doc, tag, { cls: 'drishti-figure' + (masked ? ' drishti-figure-restricted' : ''), attrs: attrs, data: o.id ? { figure: o.id } : null,
+        on: o.onClick ? { click: o.onClick } : null }, kids);
+      return el;
+    }
+    return { "deltaTone": deltaTone, "figure": figure };
+  })();
   /* ---- src/drishti_files.js ---- */
   __m["src/drishti_files.js"] = (function () {
     var formatNamed = __m["src/drishti_format.js"].formatNamed, hasFormat = __m["src/drishti_format.js"].hasFormat;
@@ -1975,7 +2727,102 @@
       Object.keys(bindings).forEach((k) => { m[normalizeKey(k, o)] = bindings[k]; });
       return (e) => m[keyName(e)];
     }
-    return { "WORKBENCH": WORKBENCH, "LAYOUT": LAYOUT, "interpretPanelKey": interpretPanelKey, "GridKeys": GridKeys, "keyName": keyName, "normalizeKey": normalizeKey, "keymap": keymap };
+    const KEY_SCOPES = Object.freeze(['dialog', 'panel', 'screen', 'global']);
+    const TYPING = /^(INPUT|TEXTAREA|SELECT)$/;
+    function typingIn(t) { return !!t && (TYPING.test(t.tagName || '') || t.isContentEditable === true || (t.getAttribute && t.getAttribute('contenteditable') === 'true')); }
+    function ancestorAttr(t, attr) {
+      const out = [];
+      for (let n = t; n && n.getAttribute; n = n.parentNode) { const v = n.getAttribute(attr); if (v) { out.push(...v.split(/\s+/)); } }
+      return out;
+    }
+    class Keys {
+      constructor(o) {
+        this.o = Object.assign({ mac: false, timeout: 1000, scopes: KEY_SCOPES.slice() }, o);
+        this.items = [];
+        this.on = new Set();          // scopes entered with enter()
+        this.pending = [];            // the chords of a sequence pressed so far
+        this.timer = 0;
+        this.removers = [];
+      }
+      register(b) {
+        if (!b || !b.id || typeof b.run !== 'function') { throw new Error('keys: a binding needs an id and a run function'); }
+        if (this.items.some((x) => x.id === b.id)) { throw new Error('keys: the binding ' + b.id + ' is registered already'); }
+        const scope = b.scope || 'global', area = b.area || '';
+        if (this.o.scopes.indexOf(scope) < 0) { throw new Error('keys: ' + b.id + ' names the scope ' + scope + ', which is not one of ' + this.o.scopes.join(', ')); }
+        const raw = Array.isArray(b.keys) ? b.keys : [b.keys];
+        if (!raw.length || raw.some((k) => !k)) { throw new Error('keys: ' + b.id + ' needs at least one key'); }
+        const seqs = raw.map((k) => String(k).trim().split(/\s+/).map((c) => normalizeKey(c, this.o)));
+        const rec = { id: b.id, def: b, scope: scope, area: area, seqs: seqs, names: seqs.map((s) => s.join(' ')) };
+        this.items.forEach((x) => {
+          if (x.scope !== scope || x.area !== area) { return; }
+          x.seqs.forEach((xs) => seqs.forEach((s) => {
+            const n = Math.min(xs.length, s.length);
+            if (xs.slice(0, n).join(' ') === s.slice(0, n).join(' ')) {
+              throw new Error('keys: ' + b.id + ' and ' + x.id + ' both claim ' + (xs.length === s.length ? s.join(' ') : xs.length < s.length ? xs.join(' ') + ' (the start of ' + s.join(' ') + ')' : s.join(' ') + ' (the start of ' + xs.join(' ') + ')')
+                + ' in the ' + scope + ' scope' + (area ? ', area ' + area : ''));
+            }
+          }));
+        });
+        this.items.push(rec);
+        return () => { this.items = this.items.filter((x) => x !== rec); };
+      }
+      list() {
+        return this.items.map((x) => ({ id: x.id, keys: x.names.map((n) => n.split(' ').join(' then ')), scope: x.scope, area: x.area, group: x.def.group || '',
+          description: x.def.description || '', typing: !!x.def.typing }));
+      }
+      enter(scope) { this.on.add(scope); return () => { this.on.delete(scope); }; }
+      handle(e, capturing) {
+        const name = keyName(e);
+        if (/^(Control|Alt|Shift|Meta)$/.test(e.key || '')) { return false; }
+        const typing = typingIn(e.target), scopes = this.o.scopes, last = scopes[scopes.length - 1];
+        const inScopes = ancestorAttr(e.target, 'data-keys-scope');
+        const area = this.o.areaOf ? this.o.areaOf(e) : (ancestorAttr(e.target, 'data-keys-area')[0] || '');
+        const seq = this.pending.concat([name]);
+        const fits = (x) => (!x.def.capture) === !capturing && (x.area === '' || x.area === area) && (!typing || x.def.typing)
+          && (x.scope === last || this.on.has(x.scope) || inScopes.indexOf(x.scope) >= 0);
+        const hits = [], more = [];
+        this.items.forEach((x) => {
+          if (!fits(x)) { return; }
+          x.seqs.forEach((s) => {
+            if (s.length < seq.length || s.slice(0, seq.length).join(' ') !== seq.join(' ')) { return; }
+            (s.length === seq.length ? hits : more).push(x);
+          });
+        });
+        const order = (x) => scopes.indexOf(x.scope);
+        hits.sort((a, b) => order(a) - order(b));
+        const winner = hits.find((x) => !x.def.when || x.def.when(e));
+        if (winner) {
+          this.reset();
+          winner.def.run(e);
+          return true;
+        }
+        if (more.length) {
+          this.pending = seq;
+          clearTimeout(this.timer);
+          this.timer = setTimeout(() => this.reset(), this.o.timeout);
+          if (e.preventDefault) { e.preventDefault(); }
+          return true;
+        }
+        if (this.pending.length) {
+          this.reset();
+          return this.handle(e, capturing);
+        }
+        return false;
+      }
+      reset() { this.pending = []; clearTimeout(this.timer); this.timer = 0; }
+      install(target) {
+        const cap = (e) => { this.handle(e, true); };
+        const bub = (e) => { if (!e.defaultPrevented) { this.handle(e, false); } };
+        target.addEventListener('keydown', cap, true);
+        target.addEventListener('keydown', bub, false);
+        const off = () => { target.removeEventListener('keydown', cap, true); target.removeEventListener('keydown', bub, false); this.reset(); };
+        this.removers.push(off);
+        return off;
+      }
+      dispose() { this.removers.splice(0).forEach((f) => f()); this.items = []; this.on.clear(); this.reset(); }
+    }
+    function createKeys(o) { return new Keys(o); }
+    return { "WORKBENCH": WORKBENCH, "LAYOUT": LAYOUT, "interpretPanelKey": interpretPanelKey, "GridKeys": GridKeys, "keyName": keyName, "normalizeKey": normalizeKey, "keymap": keymap, "KEY_SCOPES": KEY_SCOPES, "Keys": Keys, "createKeys": createKeys };
   })();
   /* ---- src/drishti_manifest.js ---- */
   __m["src/drishti_manifest.js"] = (function () {
@@ -1994,7 +2841,11 @@
             "css/drishti_chips.css",
             "css/drishti_states.css",
             "css/drishti_command-palette.css",
-            "css/drishti_dock.css"
+            "css/drishti_dock.css",
+            "css/drishti_shell.css",
+            "css/drishti_asof.css",
+            "css/drishti_figure.css",
+            "css/drishti_toast.css"
           ],
           "scripts": [],
           "module": "core"
@@ -2893,68 +3744,6 @@
     }
     return { "trackPointer": trackPointer };
   })();
-  /* ---- src/drishti_restricted.js ---- */
-  __m["src/drishti_restricted.js"] = (function () {
-    var h = __m["src/drishti_dom.js"].h;
-    var isMasked = __m["src/drishti_aggregate.js"].isMasked;
-    var MASK = __m["src/drishti_format.js"].MASK;
-    const REASONS = new Map();
-    function registerMaskReasons(table) {
-      Object.keys(table || {}).forEach((k) => { if (k && typeof table[k] === 'string' && table[k]) { REASONS.set(k, table[k]); } });
-    }
-    function maskReasons() { const o = {}; REASONS.forEach((v, k) => { o[k] = v; }); return o; }
-    function clearMaskReasons() { REASONS.clear(); }
-    function restrictedValue(reason) { return reason ? { $masked: true, reason: String(reason) } : { $masked: true }; }
-    function maskReason(v) { return isMasked(v) && typeof v.reason === 'string' ? v.reason : ''; }
-    function maskWords(v) { const r = maskReason(v); return r && REASONS.has(r) ? REASONS.get(r) : ''; }
-    function maskLabel(v) { const w = maskWords(v); return w ? 'Restricted: ' + w : 'Restricted'; }
-    function maskText(v) { const r = maskReason(v); return r && REASONS.has(r) ? 'Restricted (' + r + ')' : 'Restricted'; }
-    function maskChip(doc, value, o) {
-      o = o || {};
-      const label = maskLabel(value), words = maskWords(value);
-      const chip = h(doc, 'span', { cls: 'drishti-mask' + (o.compact ? ' drishti-mask-compact' : ''), attrs: { role: 'img', 'aria-label': label, title: label },
-        data: { masked: 'true' } });
-      const r = maskReason(value);
-      if (words) { chip.setAttribute('data-reason', r); }
-      chip.appendChild(h(doc, 'span', { cls: 'drishti-mask-dots', text: MASK, attrs: { 'aria-hidden': 'true' } }));
-      if (words && o.words) { chip.appendChild(h(doc, 'span', { cls: 'drishti-mask-words', text: words })); }
-      return chip;
-    }
-    const NOTICE_TONES = Object.freeze(['info', 'good', 'warn', 'bad']);
-    function normalizeNotices(list) {
-      const out = new Map();
-      (Array.isArray(list) ? list : []).forEach((n) => {
-        if (!n || typeof n !== 'object' || n.id === undefined || n.id === null || n.id === '' || typeof n.text !== 'string' || !n.text) { return; }
-        out.set(String(n.id), { id: String(n.id), text: n.text, tone: NOTICE_TONES.indexOf(n.tone) >= 0 ? n.tone : 'info' });
-      });
-      return Array.from(out.values());
-    }
-    function noticeLine(list) { return normalizeNotices(list).map((n) => n.text).join('; '); }
-    class NoticeSlot {
-      constructor(doc, o) {
-        this.doc = doc;
-        this.items = new Map();
-        this.el = h(doc, 'div', { cls: 'drishti-notices', attrs: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'false', 'aria-label': (o && o.label) || 'Notices', hidden: '' } });
-      }
-      set(list) {
-        const next = normalizeNotices(list), keep = new Set(next.map((n) => n.id));
-        this.items.forEach((rec, id) => { if (!keep.has(id)) { this.el.removeChild(rec.el); this.items.delete(id); } });
-        next.forEach((n, i) => {
-          let rec = this.items.get(n.id);
-          if (rec && rec.text === n.text && rec.tone === n.tone) { return; }
-          const el = h(this.doc, 'div', { cls: 'drishti-notice drishti-notice-' + n.tone, text: n.text, data: { notice: n.id } });
-          if (rec) { this.el.replaceChild(el, rec.el); } else { this.el.insertBefore(el, this.el.children[i] || null); }
-          this.items.set(n.id, { el: el, text: n.text, tone: n.tone });
-        });
-        this.el.hidden = this.items.size === 0;
-        return this;
-      }
-      list() { return Array.from(this.items.entries()).map(([id, r]) => ({ id: id, text: r.text, tone: r.tone })); }
-      clear() { return this.set([]); }
-    }
-    function noticeSlot(doc, list) { return new NoticeSlot(doc).set(list || []); }
-    return { "registerMaskReasons": registerMaskReasons, "maskReasons": maskReasons, "clearMaskReasons": clearMaskReasons, "restrictedValue": restrictedValue, "maskReason": maskReason, "maskWords": maskWords, "maskLabel": maskLabel, "maskText": maskText, "maskChip": maskChip, "NOTICE_TONES": NOTICE_TONES, "normalizeNotices": normalizeNotices, "noticeLine": noticeLine, "NoticeSlot": NoticeSlot, "noticeSlot": noticeSlot };
-  })();
   /* ---- src/drishti_states.js ---- */
   __m["src/drishti_states.js"] = (function () {
     var h = __m["src/drishti_dom.js"].h;
@@ -3045,109 +3834,6 @@
       destroy() { this.off(); this.el.remove(); }
     }
     return { "SelectionHistory": SelectionHistory, "SelectionChip": SelectionChip };
-  })();
-  /* ---- src/drishti_overlay.js ---- */
-  __m["src/drishti_overlay.js"] = (function () {
-    var trapFocus = __m["src/drishti_a11y.js"].trapFocus;
-    const FIELD = 'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])';
-    function openDialog(dialog, o) {
-      o = o || {};
-      const before = dialog.ownerDocument.activeElement;
-      if (!dialog.open) {
-        dialog.showModal();
-        if (before && before.focus) {
-          dialog.addEventListener('close', () => { if (dialog.ownerDocument.contains(before)) { before.focus(); } }, { once: true });
-        }
-      }
-      const f = typeof o.focus === 'string' ? dialog.querySelector(o.focus) : o.focus || (o.within || dialog).querySelector(FIELD);
-      if (f && f.focus) { f.focus(); }
-      return dialog;
-    }
-    function closeDialog(dialog, value) { if (dialog && dialog.open) { dialog.close(value); } }
-    function openDrawer(el, o) {
-      o = o || {};
-      if (el.__drishtiDrawer) { return el.__drishtiDrawer; }
-      const doc = el.ownerDocument;
-      el.hidden = false;
-      el.setAttribute('data-open', '');
-      el.setAttribute('aria-hidden', 'false');
-      const release = trapFocus(el, { initial: o.initial });
-      const onKey = (e) => { if (e.key === 'Escape' && o.escape !== false) { e.preventDefault(); close(); } };
-      doc.addEventListener('keydown', onKey);
-      function close() {
-        if (!el.__drishtiDrawer) { return; }
-        el.__drishtiDrawer = null;
-        doc.removeEventListener('keydown', onKey);
-        el.removeAttribute('data-open');
-        el.setAttribute('aria-hidden', 'true');
-        el.hidden = true;
-        release();
-        if (o.onClose) { o.onClose(); }
-      }
-      el.__drishtiDrawer = close;
-      return close;
-    }
-    class ToastTray {
-      constructor(o) {
-        this.o = Object.assign({ className: 'drishti-toasts', max: 3, timeout: 9000, single: false, bare: false }, o);
-        this.doc = this.o.document || (this.o.parent && this.o.parent.ownerDocument) || document;
-        this.moreEl = null;
-        this.moreCount = 0;
-        this.shown = [];
-        if (this.o.bare) { this.tray = this.o.parent || this.doc.body; } else {
-          this.tray = this.doc.createElement('div');
-          this.tray.className = this.o.className;
-          this.tray.setAttribute('role', 'status');
-          this.tray.setAttribute('aria-live', 'polite');
-          (this.o.parent || this.doc.body).appendChild(this.tray);
-        }
-      }
-      show(t) {
-        if (this.o.single) { this.shown.slice().forEach((s) => s.close()); }
-        this.shown = this.shown.filter((s) => s.element.isConnected);
-        if (!this.o.single && this.o.more && this.shown.length >= this.o.max) {
-          this.moreCount++;
-          const m = this.o.more;
-          if (!this.moreEl) {
-            this.moreEl = this.doc.createElement(m.href ? 'a' : 'div');
-            this.moreEl.className = m.className || '';
-            if (m.href) { this.moreEl.href = m.href; }
-            this.tray.appendChild(this.moreEl);
-            setTimeout(() => { if (this.moreEl) { this.moreEl.remove(); this.moreEl = null; this.moreCount = 0; } }, m.timeout || this.o.timeout);
-          }
-          this.moreEl.innerHTML = m.html ? m.html(this.moreCount) : '<b>+' + this.moreCount + '</b> more';
-          return null;
-        }
-        const el = this.doc.createElement(t.href ? 'a' : 'div');
-        if (t.className) { el.className = t.className; }
-        if (t.href) { el.href = t.href; }
-        Object.keys(t.attrs || {}).forEach((k) => el.setAttribute(k, t.attrs[k]));
-        if (t.html !== undefined) { el.innerHTML = t.html; } else if (t.action) {
-          const s = this.doc.createElement('span'); s.textContent = t.text || ''; el.appendChild(s);
-        } else { el.textContent = t.text || ''; }
-        let timer = 0;
-        const entry = { element: el, close: () => { clearTimeout(timer); el.remove(); this.shown = this.shown.filter((x) => x !== entry); } };
-        if (t.action) {
-          const b = this.doc.createElement('button');
-          b.type = 'button';
-          if (t.action.className) { b.className = t.action.className; }
-          b.textContent = t.action.label;
-          b.addEventListener('click', () => { entry.close(); t.action.run(); });
-          el.appendChild(b);
-        }
-        this.tray.insertBefore(el, this.o.bare ? null : this.moreEl);
-        this.shown.push(entry);
-        const ms = t.timeout !== undefined ? t.timeout : this.o.timeout;
-        if (ms) { timer = setTimeout(entry.close, ms); }
-        return entry;
-      }
-    }
-    let shared = null;
-    function toast(t) {
-      if (!shared || !shared.tray.isConnected) { shared = new ToastTray(); }
-      return shared.show(typeof t === 'string' ? { text: t } : t);
-    }
-    return { "openDialog": openDialog, "closeDialog": closeDialog, "openDrawer": openDrawer, "ToastTray": ToastTray, "toast": toast };
   })();
   /* ---- src/drishti_parse.js ---- */
   __m["src/drishti_parse.js"] = (function () {
@@ -3307,7 +3993,7 @@
       D.elements.load = load;
       if (root.document && root.requestAnimationFrame) { installResize(root); }
     }
-    return { "install": install, "MINUS": __m["src/drishti_format.js"].MINUS, "EMPTY": __m["src/drishti_format.js"].EMPTY, "MASK": __m["src/drishti_format.js"].MASK, "COMPACT_UNITS": __m["src/drishti_format.js"].COMPACT_UNITS, "plainDigits": __m["src/drishti_format.js"].plainDigits, "roundHalfUp": __m["src/drishti_format.js"].roundHalfUp, "group": __m["src/drishti_format.js"].group, "formatNumber": __m["src/drishti_format.js"].formatNumber, "formatCount": __m["src/drishti_format.js"].formatCount, "formatPercent": __m["src/drishti_format.js"].formatPercent, "formatBasisPoints": __m["src/drishti_format.js"].formatBasisPoints, "formatCurrency": __m["src/drishti_format.js"].formatCurrency, "formatCompact": __m["src/drishti_format.js"].formatCompact, "defineFormats": __m["src/drishti_format.js"].defineFormats, "hasFormat": __m["src/drishti_format.js"].hasFormat, "namedFormat": __m["src/drishti_format.js"].namedFormat, "formatNames": __m["src/drishti_format.js"].formatNames, "formatSpec": __m["src/drishti_format.js"].formatSpec, "formatNamed": __m["src/drishti_format.js"].formatNamed, "formatter": __m["src/drishti_format.js"].formatter, "formatPythonFloat": __m["src/drishti_format.js"].formatPythonFloat, "BYTE_UNITS": __m["src/drishti_format.js"].BYTE_UNITS, "formatBytes": __m["src/drishti_format.js"].formatBytes, "formatDuration": __m["src/drishti_format.js"].formatDuration, "columnScale": __m["src/drishti_format.js"].columnScale, "formatScaled": __m["src/drishti_format.js"].formatScaled, "parseDate": __m["src/drishti_dates.js"].parseDate, "daysInMonth": __m["src/drishti_dates.js"].daysInMonth, "isoDate": __m["src/drishti_dates.js"].isoDate, "today": __m["src/drishti_dates.js"].today, "formatDate": __m["src/drishti_dates.js"].formatDate, "formatDateRange": __m["src/drishti_dates.js"].formatDateRange, "isBusinessDay": __m["src/drishti_dates.js"].isBusinessDay, "addBusinessDays": __m["src/drishti_dates.js"].addBusinessDays, "previousBusinessDay": __m["src/drishti_dates.js"].previousBusinessDay, "businessDaysBetween": __m["src/drishti_dates.js"].businessDaysBetween, "DEFAULT_THEME": __m["src/drishti_theme.js"].DEFAULT_THEME, "THEME_STORAGE_KEY": __m["src/drishti_theme.js"].THEME_STORAGE_KEY, "TEXT_TOKENS": __m["src/drishti_theme.js"].TEXT_TOKENS, "GROUND_TOKENS": __m["src/drishti_theme.js"].GROUND_TOKENS, "themes": __m["src/drishti_theme.js"].themes, "scheme": __m["src/drishti_theme.js"].scheme, "currentTheme": __m["src/drishti_theme.js"].currentTheme, "setTheme": __m["src/drishti_theme.js"].setTheme, "token": __m["src/drishti_theme.js"].token, "tokens": __m["src/drishti_theme.js"].tokens, "parseColor": __m["src/drishti_theme.js"].parseColor, "luminance": __m["src/drishti_theme.js"].luminance, "contrastRatio": __m["src/drishti_theme.js"].contrastRatio, "readableOn": __m["src/drishti_theme.js"].readableOn, "contrastProblems": __m["src/drishti_theme.js"].contrastProblems, "basePath": __m["src/drishti_base.js"].basePath, "setBase": __m["src/drishti_base.js"].setBase, "url": __m["src/drishti_base.js"].url, "routePath": __m["src/drishti_base.js"].routePath, "installBase": __m["src/drishti_base.js"].installBase, "AS_OF_HEADER": __m["src/drishti_api.js"].AS_OF_HEADER, "ApiError": __m["src/drishti_api.js"].ApiError, "errorWords": __m["src/drishti_api.js"].errorWords, "ApiClient": __m["src/drishti_api.js"].ApiClient, "createClient": __m["src/drishti_api.js"].createClient, "api": __m["src/drishti_api.js"].api, "call": __m["src/drishti_api.js"].call, "EventBus": __m["src/drishti_events.js"].EventBus, "createBus": __m["src/drishti_events.js"].createBus, "bus": __m["src/drishti_events.js"].bus, "MAX_TOPIC_SEGMENTS": __m["src/drishti_topics.js"].MAX_TOPIC_SEGMENTS, "MAX_TOPIC_LENGTH": __m["src/drishti_topics.js"].MAX_TOPIC_LENGTH, "isTopic": __m["src/drishti_topics.js"].isTopic, "isPattern": __m["src/drishti_topics.js"].isPattern, "hasWildcard": __m["src/drishti_topics.js"].hasWildcard, "topicMatches": __m["src/drishti_topics.js"].topicMatches, "segment": __m["src/drishti_topics.js"].segment, "unsegment": __m["src/drishti_topics.js"].unsegment, "DEFAULT_FILTER_CHANNEL": __m["src/drishti_topics.js"].DEFAULT_FILTER_CHANNEL, "selectionTopic": __m["src/drishti_topics.js"].selectionTopic, "filterTopic": __m["src/drishti_topics.js"].filterTopic, "linkGrid": __m["src/drishti_link.js"].linkGrid, "publishSelection": __m["src/drishti_link.js"].publishSelection, "FOCUSABLE": __m["src/drishti_a11y.js"].FOCUSABLE, "focusable": __m["src/drishti_a11y.js"].focusable, "trapFocus": __m["src/drishti_a11y.js"].trapFocus, "announce": __m["src/drishti_a11y.js"].announce, "rovingIndex": __m["src/drishti_a11y.js"].rovingIndex, "rovingTabindex": __m["src/drishti_a11y.js"].rovingTabindex, "installResize": __m["src/drishti_resize.js"].installResize, "scanResize": __m["src/drishti_resize.js"].scanResize, "resizeHandle": __m["src/drishti_resize.js"].resizeHandle, "resetResize": __m["src/drishti_resize.js"].resetResize, "trackPointer": __m["src/drishti_pointer.js"].trackPointer, "Chips": __m["src/drishti_chips.js"].Chips, "chipList": __m["src/drishti_chips.js"].chipList, "listValues": __m["src/drishti_chips.js"].listValues, "isListValue": __m["src/drishti_chips.js"].isListValue, "upgradeChips": __m["src/drishti_chips.js"].upgradeChips, "WORKBENCH": __m["src/drishti_keys.js"].WORKBENCH, "LAYOUT": __m["src/drishti_keys.js"].LAYOUT, "interpretPanelKey": __m["src/drishti_keys.js"].interpretPanelKey, "GridKeys": __m["src/drishti_keys.js"].GridKeys, "keyName": __m["src/drishti_keys.js"].keyName, "normalizeKey": __m["src/drishti_keys.js"].normalizeKey, "keymap": __m["src/drishti_keys.js"].keymap, "STATES": __m["src/drishti_states.js"].STATES, "skeleton": __m["src/drishti_states.js"].skeleton, "showState": __m["src/drishti_states.js"].showState, "stateBlock": __m["src/drishti_states.js"].stateBlock, "clearState": __m["src/drishti_states.js"].clearState, "fuzzyScore": __m["src/drishti_command-palette.js"].fuzzyScore, "rankCommands": __m["src/drishti_command-palette.js"].rankCommands, "keymapCommands": __m["src/drishti_command-palette.js"].keymapCommands, "CommandPalette": __m["src/drishti_command-palette.js"].CommandPalette, "bindPaletteKey": __m["src/drishti_command-palette.js"].bindPaletteKey, "DockModel": __m["src/drishti_dock.js"].DockModel, "Dock": __m["src/drishti_dock.js"].Dock, "workspaceStore": __m["src/drishti_dock.js"].workspaceStore, "SelectionHistory": __m["src/drishti_selection-chip.js"].SelectionHistory, "SelectionChip": __m["src/drishti_selection-chip.js"].SelectionChip, "openDialog": __m["src/drishti_overlay.js"].openDialog, "closeDialog": __m["src/drishti_overlay.js"].closeDialog, "openDrawer": __m["src/drishti_overlay.js"].openDrawer, "ToastTray": __m["src/drishti_overlay.js"].ToastTray, "toast": __m["src/drishti_overlay.js"].toast, "configure": __m["src/drishti_loader.js"].configure, "endpoint": __m["src/drishti_loader.js"].endpoint, "register": __m["src/drishti_loader.js"].register, "manifest": __m["src/drishti_loader.js"].manifest, "ELEMENTS_VERSION": __m["src/drishti_loader.js"].ELEMENTS_VERSION, "libraryVersion": __m["src/drishti_loader.js"].libraryVersion, "requirements": __m["src/drishti_loader.js"].requirements, "loaded": __m["src/drishti_loader.js"].loaded, "load": __m["src/drishti_loader.js"].load, "loadPart": __m["src/drishti_loader.js"].loadPart, "refused": __m["src/drishti_loader.js"].refused, "staticUrl": __m["src/drishti_loader.js"].staticUrl, "loadScript": __m["src/drishti_loader.js"].loadScript, "loadStyle": __m["src/drishti_loader.js"].loadStyle, "isBlank": __m["src/drishti_filters.js"].isBlank, "searchWords": __m["src/drishti_filters.js"].searchWords, "hasWords": __m["src/drishti_filters.js"].hasWords, "compareValues": __m["src/drishti_filters.js"].compareValues, "compareRows": __m["src/drishti_filters.js"].compareRows, "cycleSort": __m["src/drishti_filters.js"].cycleSort, "passes": __m["src/drishti_filters.js"].passes, "rowFilter": __m["src/drishti_filters.js"].rowFilter, "filterWords": __m["src/drishti_filters.js"].filterWords, "filterRows": __m["src/drishti_filters.js"].filterRows, "textSortKey": __m["src/drishti_filters.js"].textSortKey, "compareTextKeys": __m["src/drishti_filters.js"].compareTextKeys, "AGG_FUNCS": __m["src/drishti_aggregate.js"].AGG_FUNCS, "aggFunc": __m["src/drishti_aggregate.js"].aggFunc, "registerAggFunc": __m["src/drishti_aggregate.js"].registerAggFunc, "unregisterAggFunc": __m["src/drishti_aggregate.js"].unregisterAggFunc, "aggregate": __m["src/drishti_aggregate.js"].aggregate, "isMasked": __m["src/drishti_aggregate.js"].isMasked, "mergeMasks": __m["src/drishti_aggregate.js"].mergeMasks, "registerMaskReasons": __m["src/drishti_restricted.js"].registerMaskReasons, "maskReasons": __m["src/drishti_restricted.js"].maskReasons, "clearMaskReasons": __m["src/drishti_restricted.js"].clearMaskReasons, "restrictedValue": __m["src/drishti_restricted.js"].restrictedValue, "maskReason": __m["src/drishti_restricted.js"].maskReason, "maskWords": __m["src/drishti_restricted.js"].maskWords, "maskLabel": __m["src/drishti_restricted.js"].maskLabel, "maskText": __m["src/drishti_restricted.js"].maskText, "maskChip": __m["src/drishti_restricted.js"].maskChip, "NOTICE_TONES": __m["src/drishti_restricted.js"].NOTICE_TONES, "normalizeNotices": __m["src/drishti_restricted.js"].normalizeNotices, "noticeLine": __m["src/drishti_restricted.js"].noticeLine, "NoticeSlot": __m["src/drishti_restricted.js"].NoticeSlot, "noticeSlot": __m["src/drishti_restricted.js"].noticeSlot, "isObject": __m["src/drishti_util.js"].isObject, "clamp": __m["src/drishti_util.js"].clamp, "pad": __m["src/drishti_util.js"].pad, "copyText": __m["src/drishti_util.js"].copyText, "fetcher": __m["src/drishti_util.js"].fetcher, "now": __m["src/drishti_util.js"].now, "h": __m["src/drishti_dom.js"].h, "escapeHtml": __m["src/drishti_dom.js"].escapeHtml, "placeAt": __m["src/drishti_dom.js"].placeAt, "placeUnder": __m["src/drishti_dom.js"].placeUnder, "attrAllowed": __m["src/drishti_dom.js"].attrAllowed, "safeUrl": __m["src/drishti_dom.js"].safeUrl, "parseNumberText": __m["src/drishti_parse.js"].parseNumberText, "numberEditText": __m["src/drishti_parse.js"].numberEditText, "toCsv": __m["src/drishti_files.js"].toCsv, "download": __m["src/drishti_files.js"].download, "sparkline": __m["src/drishti_explain.js"].sparkline, "renderExplain": __m["src/drishti_explain.js"].renderExplain, "Tour": __m["src/drishti_tour.js"].Tour, "DENSITIES": __m["src/drishti_visual.js"].DENSITIES, "blend": __m["src/drishti_visual.js"].blend, "alpha": __m["src/drishti_visual.js"].alpha, "visualTheme": __m["src/drishti_visual.js"].visualTheme, "toneColour": __m["src/drishti_visual.js"].toneColour, "rampColour": __m["src/drishti_visual.js"].rampColour, "formatterFor": __m["src/drishti_visual.js"].formatterFor };
+    return { "install": install, "MINUS": __m["src/drishti_format.js"].MINUS, "EMPTY": __m["src/drishti_format.js"].EMPTY, "MASK": __m["src/drishti_format.js"].MASK, "COMPACT_UNITS": __m["src/drishti_format.js"].COMPACT_UNITS, "plainDigits": __m["src/drishti_format.js"].plainDigits, "roundHalfUp": __m["src/drishti_format.js"].roundHalfUp, "group": __m["src/drishti_format.js"].group, "formatNumber": __m["src/drishti_format.js"].formatNumber, "formatCount": __m["src/drishti_format.js"].formatCount, "formatPercent": __m["src/drishti_format.js"].formatPercent, "formatBasisPoints": __m["src/drishti_format.js"].formatBasisPoints, "formatCurrency": __m["src/drishti_format.js"].formatCurrency, "formatCompact": __m["src/drishti_format.js"].formatCompact, "defineFormats": __m["src/drishti_format.js"].defineFormats, "hasFormat": __m["src/drishti_format.js"].hasFormat, "namedFormat": __m["src/drishti_format.js"].namedFormat, "formatNames": __m["src/drishti_format.js"].formatNames, "formatSpec": __m["src/drishti_format.js"].formatSpec, "formatNamed": __m["src/drishti_format.js"].formatNamed, "formatter": __m["src/drishti_format.js"].formatter, "formatPythonFloat": __m["src/drishti_format.js"].formatPythonFloat, "BYTE_UNITS": __m["src/drishti_format.js"].BYTE_UNITS, "formatBytes": __m["src/drishti_format.js"].formatBytes, "formatDuration": __m["src/drishti_format.js"].formatDuration, "columnScale": __m["src/drishti_format.js"].columnScale, "formatScaled": __m["src/drishti_format.js"].formatScaled, "parseDate": __m["src/drishti_dates.js"].parseDate, "daysInMonth": __m["src/drishti_dates.js"].daysInMonth, "isoDate": __m["src/drishti_dates.js"].isoDate, "today": __m["src/drishti_dates.js"].today, "formatDate": __m["src/drishti_dates.js"].formatDate, "formatDateRange": __m["src/drishti_dates.js"].formatDateRange, "isBusinessDay": __m["src/drishti_dates.js"].isBusinessDay, "addBusinessDays": __m["src/drishti_dates.js"].addBusinessDays, "previousBusinessDay": __m["src/drishti_dates.js"].previousBusinessDay, "businessDaysBetween": __m["src/drishti_dates.js"].businessDaysBetween, "DEFAULT_THEME": __m["src/drishti_theme.js"].DEFAULT_THEME, "THEME_STORAGE_KEY": __m["src/drishti_theme.js"].THEME_STORAGE_KEY, "TEXT_TOKENS": __m["src/drishti_theme.js"].TEXT_TOKENS, "GROUND_TOKENS": __m["src/drishti_theme.js"].GROUND_TOKENS, "themes": __m["src/drishti_theme.js"].themes, "scheme": __m["src/drishti_theme.js"].scheme, "currentTheme": __m["src/drishti_theme.js"].currentTheme, "setTheme": __m["src/drishti_theme.js"].setTheme, "token": __m["src/drishti_theme.js"].token, "tokens": __m["src/drishti_theme.js"].tokens, "parseColor": __m["src/drishti_theme.js"].parseColor, "luminance": __m["src/drishti_theme.js"].luminance, "contrastRatio": __m["src/drishti_theme.js"].contrastRatio, "readableOn": __m["src/drishti_theme.js"].readableOn, "contrastProblems": __m["src/drishti_theme.js"].contrastProblems, "basePath": __m["src/drishti_base.js"].basePath, "setBase": __m["src/drishti_base.js"].setBase, "url": __m["src/drishti_base.js"].url, "routePath": __m["src/drishti_base.js"].routePath, "installBase": __m["src/drishti_base.js"].installBase, "AS_OF_HEADER": __m["src/drishti_api.js"].AS_OF_HEADER, "ApiError": __m["src/drishti_api.js"].ApiError, "errorWords": __m["src/drishti_api.js"].errorWords, "ApiClient": __m["src/drishti_api.js"].ApiClient, "createClient": __m["src/drishti_api.js"].createClient, "api": __m["src/drishti_api.js"].api, "call": __m["src/drishti_api.js"].call, "EventBus": __m["src/drishti_events.js"].EventBus, "createBus": __m["src/drishti_events.js"].createBus, "bus": __m["src/drishti_events.js"].bus, "MAX_TOPIC_SEGMENTS": __m["src/drishti_topics.js"].MAX_TOPIC_SEGMENTS, "MAX_TOPIC_LENGTH": __m["src/drishti_topics.js"].MAX_TOPIC_LENGTH, "isTopic": __m["src/drishti_topics.js"].isTopic, "isPattern": __m["src/drishti_topics.js"].isPattern, "hasWildcard": __m["src/drishti_topics.js"].hasWildcard, "topicMatches": __m["src/drishti_topics.js"].topicMatches, "segment": __m["src/drishti_topics.js"].segment, "unsegment": __m["src/drishti_topics.js"].unsegment, "DEFAULT_FILTER_CHANNEL": __m["src/drishti_topics.js"].DEFAULT_FILTER_CHANNEL, "selectionTopic": __m["src/drishti_topics.js"].selectionTopic, "filterTopic": __m["src/drishti_topics.js"].filterTopic, "linkGrid": __m["src/drishti_link.js"].linkGrid, "publishSelection": __m["src/drishti_link.js"].publishSelection, "FOCUSABLE": __m["src/drishti_a11y.js"].FOCUSABLE, "focusable": __m["src/drishti_a11y.js"].focusable, "trapFocus": __m["src/drishti_a11y.js"].trapFocus, "announce": __m["src/drishti_a11y.js"].announce, "rovingIndex": __m["src/drishti_a11y.js"].rovingIndex, "rovingTabindex": __m["src/drishti_a11y.js"].rovingTabindex, "installResize": __m["src/drishti_resize.js"].installResize, "scanResize": __m["src/drishti_resize.js"].scanResize, "resizeHandle": __m["src/drishti_resize.js"].resizeHandle, "resetResize": __m["src/drishti_resize.js"].resetResize, "trackPointer": __m["src/drishti_pointer.js"].trackPointer, "Chips": __m["src/drishti_chips.js"].Chips, "chipList": __m["src/drishti_chips.js"].chipList, "listValues": __m["src/drishti_chips.js"].listValues, "isListValue": __m["src/drishti_chips.js"].isListValue, "upgradeChips": __m["src/drishti_chips.js"].upgradeChips, "WORKBENCH": __m["src/drishti_keys.js"].WORKBENCH, "LAYOUT": __m["src/drishti_keys.js"].LAYOUT, "interpretPanelKey": __m["src/drishti_keys.js"].interpretPanelKey, "GridKeys": __m["src/drishti_keys.js"].GridKeys, "keyName": __m["src/drishti_keys.js"].keyName, "normalizeKey": __m["src/drishti_keys.js"].normalizeKey, "keymap": __m["src/drishti_keys.js"].keymap, "KEY_SCOPES": __m["src/drishti_keys.js"].KEY_SCOPES, "Keys": __m["src/drishti_keys.js"].Keys, "createKeys": __m["src/drishti_keys.js"].createKeys, "STATES": __m["src/drishti_states.js"].STATES, "skeleton": __m["src/drishti_states.js"].skeleton, "showState": __m["src/drishti_states.js"].showState, "stateBlock": __m["src/drishti_states.js"].stateBlock, "clearState": __m["src/drishti_states.js"].clearState, "ROUTE_MAX": __m["src/drishti_route-state.js"].ROUTE_MAX, "serializeRoute": __m["src/drishti_route-state.js"].serializeRoute, "restoreRoute": __m["src/drishti_route-state.js"].restoreRoute, "RouteState": __m["src/drishti_route-state.js"].RouteState, "routeState": __m["src/drishti_route-state.js"].routeState, "parseCommandLine": __m["src/drishti_command-line.js"].parseCommandLine, "CommandLine": __m["src/drishti_command-line.js"].CommandLine, "commandLine": __m["src/drishti_command-line.js"].commandLine, "ASOF_TOPIC": __m["src/drishti_asof.js"].ASOF_TOPIC, "LIVE": __m["src/drishti_asof.js"].LIVE, "normalizeAsOf": __m["src/drishti_asof.js"].normalizeAsOf, "isHistorical": __m["src/drishti_asof.js"].isHistorical, "asOfEquals": __m["src/drishti_asof.js"].asOfEquals, "asOfLabel": __m["src/drishti_asof.js"].asOfLabel, "asOfHeaders": __m["src/drishti_asof.js"].asOfHeaders, "AsOf": __m["src/drishti_asof.js"].AsOf, "asOfControl": __m["src/drishti_asof.js"].asOfControl, "deltaTone": __m["src/drishti_figure.js"].deltaTone, "figure": __m["src/drishti_figure.js"].figure, "AppShell": __m["src/drishti_app-shell.js"].AppShell, "appShell": __m["src/drishti_app-shell.js"].appShell, "fuzzyScore": __m["src/drishti_command-palette.js"].fuzzyScore, "rankCommands": __m["src/drishti_command-palette.js"].rankCommands, "keymapCommands": __m["src/drishti_command-palette.js"].keymapCommands, "CommandPalette": __m["src/drishti_command-palette.js"].CommandPalette, "bindPaletteKey": __m["src/drishti_command-palette.js"].bindPaletteKey, "DockModel": __m["src/drishti_dock.js"].DockModel, "Dock": __m["src/drishti_dock.js"].Dock, "workspaceStore": __m["src/drishti_dock.js"].workspaceStore, "SelectionHistory": __m["src/drishti_selection-chip.js"].SelectionHistory, "SelectionChip": __m["src/drishti_selection-chip.js"].SelectionChip, "openDialog": __m["src/drishti_overlay.js"].openDialog, "closeDialog": __m["src/drishti_overlay.js"].closeDialog, "openDrawer": __m["src/drishti_overlay.js"].openDrawer, "ToastTray": __m["src/drishti_overlay.js"].ToastTray, "toast": __m["src/drishti_overlay.js"].toast, "configure": __m["src/drishti_loader.js"].configure, "endpoint": __m["src/drishti_loader.js"].endpoint, "register": __m["src/drishti_loader.js"].register, "manifest": __m["src/drishti_loader.js"].manifest, "ELEMENTS_VERSION": __m["src/drishti_loader.js"].ELEMENTS_VERSION, "libraryVersion": __m["src/drishti_loader.js"].libraryVersion, "requirements": __m["src/drishti_loader.js"].requirements, "loaded": __m["src/drishti_loader.js"].loaded, "load": __m["src/drishti_loader.js"].load, "loadPart": __m["src/drishti_loader.js"].loadPart, "refused": __m["src/drishti_loader.js"].refused, "staticUrl": __m["src/drishti_loader.js"].staticUrl, "loadScript": __m["src/drishti_loader.js"].loadScript, "loadStyle": __m["src/drishti_loader.js"].loadStyle, "isBlank": __m["src/drishti_filters.js"].isBlank, "searchWords": __m["src/drishti_filters.js"].searchWords, "hasWords": __m["src/drishti_filters.js"].hasWords, "compareValues": __m["src/drishti_filters.js"].compareValues, "compareRows": __m["src/drishti_filters.js"].compareRows, "cycleSort": __m["src/drishti_filters.js"].cycleSort, "passes": __m["src/drishti_filters.js"].passes, "rowFilter": __m["src/drishti_filters.js"].rowFilter, "filterWords": __m["src/drishti_filters.js"].filterWords, "filterRows": __m["src/drishti_filters.js"].filterRows, "textSortKey": __m["src/drishti_filters.js"].textSortKey, "compareTextKeys": __m["src/drishti_filters.js"].compareTextKeys, "AGG_FUNCS": __m["src/drishti_aggregate.js"].AGG_FUNCS, "aggFunc": __m["src/drishti_aggregate.js"].aggFunc, "registerAggFunc": __m["src/drishti_aggregate.js"].registerAggFunc, "unregisterAggFunc": __m["src/drishti_aggregate.js"].unregisterAggFunc, "aggregate": __m["src/drishti_aggregate.js"].aggregate, "isMasked": __m["src/drishti_aggregate.js"].isMasked, "mergeMasks": __m["src/drishti_aggregate.js"].mergeMasks, "registerMaskReasons": __m["src/drishti_restricted.js"].registerMaskReasons, "maskReasons": __m["src/drishti_restricted.js"].maskReasons, "clearMaskReasons": __m["src/drishti_restricted.js"].clearMaskReasons, "restrictedValue": __m["src/drishti_restricted.js"].restrictedValue, "maskReason": __m["src/drishti_restricted.js"].maskReason, "maskWords": __m["src/drishti_restricted.js"].maskWords, "maskLabel": __m["src/drishti_restricted.js"].maskLabel, "maskText": __m["src/drishti_restricted.js"].maskText, "maskChip": __m["src/drishti_restricted.js"].maskChip, "NOTICE_TONES": __m["src/drishti_restricted.js"].NOTICE_TONES, "normalizeNotices": __m["src/drishti_restricted.js"].normalizeNotices, "noticeLine": __m["src/drishti_restricted.js"].noticeLine, "NoticeSlot": __m["src/drishti_restricted.js"].NoticeSlot, "noticeSlot": __m["src/drishti_restricted.js"].noticeSlot, "isObject": __m["src/drishti_util.js"].isObject, "clamp": __m["src/drishti_util.js"].clamp, "pad": __m["src/drishti_util.js"].pad, "copyText": __m["src/drishti_util.js"].copyText, "fetcher": __m["src/drishti_util.js"].fetcher, "now": __m["src/drishti_util.js"].now, "h": __m["src/drishti_dom.js"].h, "buttonEl": __m["src/drishti_dom.js"].buttonEl, "escapeHtml": __m["src/drishti_dom.js"].escapeHtml, "placeAt": __m["src/drishti_dom.js"].placeAt, "placeUnder": __m["src/drishti_dom.js"].placeUnder, "attrAllowed": __m["src/drishti_dom.js"].attrAllowed, "safeUrl": __m["src/drishti_dom.js"].safeUrl, "parseNumberText": __m["src/drishti_parse.js"].parseNumberText, "numberEditText": __m["src/drishti_parse.js"].numberEditText, "toCsv": __m["src/drishti_files.js"].toCsv, "download": __m["src/drishti_files.js"].download, "sparkline": __m["src/drishti_explain.js"].sparkline, "renderExplain": __m["src/drishti_explain.js"].renderExplain, "Tour": __m["src/drishti_tour.js"].Tour, "DENSITIES": __m["src/drishti_visual.js"].DENSITIES, "blend": __m["src/drishti_visual.js"].blend, "alpha": __m["src/drishti_visual.js"].alpha, "visualTheme": __m["src/drishti_visual.js"].visualTheme, "toneColour": __m["src/drishti_visual.js"].toneColour, "rampColour": __m["src/drishti_visual.js"].rampColour, "formatterFor": __m["src/drishti_visual.js"].formatterFor };
   })();
   return Object.freeze(Object.assign({ library: "drishti-core", version: "3.4.0-SNAPSHOT" }, __m["src/drishti_index.js"]));
 });

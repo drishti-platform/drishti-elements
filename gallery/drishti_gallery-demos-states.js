@@ -267,4 +267,68 @@
     },
     code: () => ({ js: "import { Chart } from '/elements/drishti-chart/src/drishti_index.js';   // the library (new Chart(el, spec)); it registers <drishti-chart> too\nconst chart = document.getElementById('chart');\nconst spec = { kind: 'map', level: 'continents', place: 'code', data: { rows: byContinent },   // rows from the server, grouped by the same world-regions.yaml\n  metrics: [{ field: 'ead', format: 'money' }] };\nchart.spec = spec;\nchart.options = { placeData: (level) => fetch('/api/exposure?by=' + level).then((r) => r.json()) };", element: '<drishti-chart id="chart"></drishti-chart>' })
   }));
+  demos.push(fn({
+    id: 'app-shell', title: 'Application shell, command line and keys', about: 'drishti_app-shell.js', types: ['ShellOptions', 'ShellBarItem', 'Mnemonic', 'KeyBinding'],
+    summary: 'The frame of a screen from options: a skip link, the top bar (brand, command line with the host\'s mnemonics, as-of slot, icon row with counts), a sub-bar of facts and actions, link tabs, a footer and notifications. The page\'s state travels in one query parameter. Keys come from one registry: a second claim of a chord in the same scope throws, naming both ids. Try: type VAR rates, press Tab, press Enter; press ? with the focus outside a field.',
+    extra: [{ name: 'tab', control: { kind: 'select', values: ['summary', 'risk', 'limits'] }, desc: 'The current tab (aria-current).' }, { name: 'alerts', control: { kind: 'number' }, desc: 'The count beside the Alerts icon.' }],
+    values: { tab: 'risk', alerts: 3 },
+    examples: [{ title: 'Risk tab, 3 alerts', values: {} }, { title: 'No alerts', values: { alerts: 0, tab: 'summary' } }],
+    mount: function (host, values, ctx) {
+      const C = ctx.E.core, doc = host.ownerDocument;
+      const keys = C.createKeys();
+      const shell = C.appShell(doc, { brand: { text: 'Example', href: '#' },
+        commandLine: { mnemonics: [{ word: 'VAR', arg: 'desk', title: 'Open the VaR of a desk', go: (a) => { shell.notify({ text: 'Opening the VaR of ' + (a || 'all desks'), tone: 'good' }); } },
+          { word: 'HOME', title: 'Go home', go: () => ctx.log('go', 'home') }] },
+        asOf: { kind: 'date', min: '2026-11-23', max: '2026-11-27' },
+        bar: [{ id: 'alerts', label: 'Alerts', icon: '●', count: Number(values.alerts) || 0, tone: 'bad', run: () => ctx.log('bar', 'alerts') }, { id: 'help', label: 'Help', icon: '?', run: () => ctx.log('bar', 'help') }],
+        subBar: { title: 'Rates desk', facts: [{ label: 'Trades', value: '1,204' }, { label: 'Status', value: 'Late', tone: 'warn' }], actions: [{ id: 'export', label: 'Export', run: () => shell.notify({ text: 'Exported' }) }] },
+        tabs: [{ id: 'summary', label: 'Summary', href: '#summary' }, { id: 'risk', label: 'Risk', href: '#risk' }, { id: 'limits', label: 'Limits', href: '#limits' }], current: values.tab,
+        footer: { text: 'Example 2026', items: [{ text: 'Privacy', href: '#privacy' }] }, main: Object.assign(doc.createElement('p'), { textContent: 'The page goes here.' }) });
+      shell.on('tab', (e) => { shell.setCurrent(e.id); shell.setState({ tab: e.id }); ctx.log('tab', e.id); });
+      shell.asOf.bindKeys(keys, { scope: 'global' });
+      keys.register({ id: 'cmd.focus', keys: ['/'], group: 'Go', description: 'Focus the command line', run: (e) => { e.preventDefault(); shell.commandLine.focus(); } });
+      const off = keys.install(doc);
+      host.appendChild(shell.el);
+      return { target: shell.el, element: shell.el, ready: Promise.resolve(), destroy: () => { off(); keys.dispose(); shell.destroy(); } };
+    },
+    code: () => ({ js: "const core = Drishti.elements.core;\nconst keys = core.createKeys();\nconst shell = core.appShell(document, {\n  brand: { text: 'Example', href: '/' },\n  commandLine: { mnemonics: [{ word: 'VAR', arg: 'desk', title: 'Open the VaR of a desk', go: (desk) => open(desk) }] },\n  asOf: { kind: 'date', min: '2026-11-23', max: '2026-11-27' },\n  bar: [{ id: 'alerts', label: 'Alerts', icon: '\\u25CF', count: 3 }],\n  tabs: [{ id: 'risk', label: 'Risk', href: '/risk' }], current: 'risk',\n  route: core.routeState(window)            // the page's state in one query parameter\n});\nkeys.register({ id: 'cmd.focus', keys: ['/'], description: 'Focus the command line', run: () => shell.commandLine.focus() });\nkeys.install(document);   // a second claim of a chord in one scope throws, naming both ids\nhost.appendChild(shell.el);", element: '<!-- any host element -->' })
+  }));
+
+  demos.push(fn({
+    id: 'as-of', title: 'As-of control', about: 'drishti_asof.js', types: ['AsOfOptions'],
+    summary: 'One as-of value ("live" or {date, instant, position}) and one control: a Live toggle, a field, a slider with markers, step buttons and keys, Play. Every change is one bus event, asof.changed, with actionsDisabled true for a past view; the host names the headers a call sends.',
+    extra: [{ name: 'kind', control: { kind: 'select', values: ['date', 'instant', 'position'] }, desc: 'What the control moves.' }],
+    values: { kind: 'date' },
+    examples: [{ title: 'Business dates', values: {} }, { title: 'Instants by the hour', values: { kind: 'instant' } }, { title: 'Host positions', values: { kind: 'position' } }],
+    mount: function (host, values, ctx) {
+      const C = ctx.E.core, doc = host.ownerDocument, bus = C.createBus();
+      const o = values.kind === 'instant' ? { kind: 'instant', min: '2026-11-27T08:00:00Z', max: '2026-11-27T17:00:00Z', step: 'hour' }
+        : values.kind === 'position' ? { kind: 'position', positions: [{ id: 'p1', label: 'Open' }, { id: 'p2', label: 'Noon' }, { id: 'p3', label: 'Close' }] }
+          : { kind: 'date', min: '2026-11-23', max: '2026-11-27', markers: [{ at: '2026-11-25', label: 'Month end' }] };
+      const asOf = C.asOfControl(doc, Object.assign({ bus: bus }, o));
+      const out = doc.createElement('p');
+      bus.on(C.ASOF_TOPIC, (p) => { out.textContent = C.asOfLabel(p.value) + (p.actionsDisabled ? ' (read only)' : ''); ctx.log('asof.changed', JSON.stringify(p.value)); });
+      host.appendChild(asOf.el); host.appendChild(out);
+      return { target: asOf.el, element: asOf.el, ready: Promise.resolve(), destroy: () => { asOf.destroy(); out.remove(); } };
+    },
+    code: () => ({ js: "const core = Drishti.elements.core;\nconst asOf = core.asOfControl(document, { kind: 'date', min: '2026-11-23', max: '2026-11-27' });\ncore.bus.on('asof.changed', (p) => {\n  reload(p.value);                   // 'live' or { date }\n  setWritesDisabled(p.actionsDisabled);\n});\nconst api = new core.ApiClient({ asOf: () => asOf.get(), asOfHeaders: (v) => core.asOfHeaders(v, { date: 'X-As-Of' }) });\nhost.appendChild(asOf.el);", element: '<!-- any host element -->' })
+  }));
+
+  demos.push(fn({
+    id: 'figure', title: 'Figure tile', about: 'drishti_figure.js', types: ['FigureOptions', 'FigureDelta'],
+    summary: 'A KPI tile: label, value, a delta told in an arrow and in words as well as a colour, and optionally a sparkline, a meter against a limit or a visual the host draws. A restricted value is the one chip.',
+    extra: [{ name: 'restricted', control: { kind: 'switch' }, desc: 'The value is restricted.' }, { name: 'down', control: { kind: 'switch' }, desc: 'The change is down (good when down, as for a risk figure).' }],
+    values: { restricted: false, down: true },
+    examples: [{ title: 'A risk figure that fell', values: {} }, { title: 'Restricted', values: { restricted: true } }],
+    mount: function (host, values, ctx) {
+      const C = ctx.E.core, doc = host.ownerDocument;
+      C.registerMaskReasons({ desk: 'your desk may not see this' });
+      const el = C.figure(doc, { label: 'VaR 99% 1d', value: values.restricted ? C.restrictedValue('desk') : '82.4', unit: 'USD m',
+        delta: { value: values.down ? -2.1 : 2.1, text: values.down ? '-2.1' : '+2.1', label: 'prior day', goodWhen: 'down' }, spark: [90, 88, 91, 87, 84, 82], meter: { value: 82, limit: 100 },
+        notices: [{ id: 'asof', text: 'As of 10:04' }] });
+      host.appendChild(el);
+      return done(el);
+    },
+    code: () => ({ js: "const core = Drishti.elements.core;\nhost.appendChild(core.figure(document, {\n  label: 'VaR 99% 1d', value: '82.4', unit: 'USD m',\n  delta: { value: -2.1, label: 'prior day', goodWhen: 'down' },\n  spark: [90, 88, 91, 87, 84, 82], meter: { value: 82, limit: 100 }\n}));", element: '<!-- any host element -->' })
+  }));
 }(typeof window !== 'undefined' ? window : null));
