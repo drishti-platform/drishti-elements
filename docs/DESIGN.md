@@ -122,6 +122,20 @@ them names a product, a page or a mnemonic: the host's hooks do. A figure tile (
 new id, or new words under its id, is drawn in place and announced once; an unchanged notice is not touched. A library puts the slot's element
 in its chrome and feeds it its panel's notices; it never draws its own line for the same thing.
 
+**The guarded action** (drishti-inputs, `guardedAction(options)`) is the one way to change something that matters. A modal dialog shows a
+preview (each change, with what it blocks), takes the fields the action needs (a `Form` from a schema), asks for a reason (`required`,
+`optional` or `none`), can ask for a typed word before the main action (`typedConfirm`), and expires (`expiresAt`: after it every action
+is refused and the dialog says so). The answer is one value: `{ok, action, values, reason, hash, result}`, or `{ok: false, why:
+'cancelled' | 'expired'}`. The `hash` is an opaque string the host gives with the preview and the dialog returns unchanged, so the host can
+tell that what was approved is what was shown. The actions are named (the first is the main one); `fourEyes` makes the main action file a
+proposal. A `Form` takes named submit actions too (`submits: [{id, label, tone?, primary?}]`: `onSubmit(values, id)`, the `submitted`
+event and a proposal carry the id). Nothing here knows what is being changed.
+
+**Inert content and the past view** (drishti-views). The inert renderer (`<drishti-inert>`, `inertContent`, `markupNodes(doc, text, {inert:
+true})`) is the one drawing for words from an untrusted source: nodes only, a link as words and a target in text, an image a placeholder,
+hidden characters as visible tokens, a length cap; nothing it draws can run or load. A view that follows an as-of bus has the historical
+state beside the frozen one: marked, read only when the value says so, a write refused with the `blocked` event.
+
 ## 6. drishti-grid
 
 **Three layouts of one component**, chosen with `layout` (they share the grid, the pivot model, the menus, the status bar and Explain):

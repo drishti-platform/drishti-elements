@@ -273,4 +273,33 @@
     },
     code: () => ({ js: "import { ArrowClient, fromJson } from '/elements/drishti-data/src/drishti_index.js';\n\nconst frame = await new ArrowClient({}).read({ url: '/api/v1/rows.arrow' });   // or fromJson(answer)\nconst { columns, rows, getRowId } = frame.toGrid({ id: 'ID' });" })
   }));
+
+  demos.push({
+    id: 'guarded-action', library: 'drishti-inputs', kind: 'function', title: 'Guarded action', about: 'drishti_guarded-action.js', types: ['GuardedActionOptions', 'PreviewItem'],
+    events: [], keys: [], ag: false, sutra: () => null,
+    summary: 'The careful way to change something that matters: a dialog shows what will happen and what each change blocks, takes the fields the action needs, asks for a reason, can ask for a typed word, expires, and hands the host one answer with the hash it gave. The host owns the words and the hook that applies it.',
+    extra: [{ name: 'reason', control: { kind: 'select', values: ['required', 'optional', 'none'] }, desc: 'Whether a reason is asked.' },
+      { name: 'typed', control: { kind: 'switch' }, desc: 'Ask the person to type APPLY before the main action.' },
+      { name: 'expires', control: { kind: 'select', values: ['never', '5 minutes', 'already'] }, desc: 'When the preview stops being good.' },
+      { name: 'secondary', control: { kind: 'switch' }, desc: 'A second named action (Reject).' }],
+    values: { reason: 'required', typed: false, expires: 'never', secondary: true },
+    examples: [{ title: 'A reason, then apply', values: {} }, { title: 'Typed word', values: { typed: true } }, { title: 'An expired preview', values: { expires: 'already' } }],
+    mount: function (host, values, ctx) {
+      const doc = host.ownerDocument, out = doc.createElement('p');
+      const open = ctx.E.inputs.button(doc, { label: 'Review 2 changes…', onClick: () => {
+        const at = values.expires === '5 minutes' ? Date.now() + 300000 : values.expires === 'already' ? Date.now() - 1000 : undefined;
+        ctx.E.inputs.guardedAction({
+          title: 'Switch off 2 engines', intro: 'Each stops running everywhere at the next minute.',
+          preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run', 'the credit dashboard'], tone: 'warn' }, { id: 'esg', text: 'Switch off the ESG engine' }],
+          form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads', default: true } } },
+          reason: values.reason, typedConfirm: values.typed ? 'APPLY' : undefined, expiresAt: at, hash: 'sha256:9f2c…',
+          actions: [{ id: 'apply', label: 'Apply' }].concat(values.secondary ? [{ id: 'reject', label: 'Reject', tone: 'bad' }] : []),
+          run: (a) => { ctx.log('run', JSON.stringify({ action: a.action, reason: a.reason, hash: a.hash, values: a.values })); }
+        }).then((r) => { out.textContent = r.ok ? 'Answered: ' + r.action + (r.reason ? ' (' + r.reason + ')' : '') : 'Walked away: ' + r.why; });
+      } });
+      host.append(open, out);
+      return { target: host, element: open, ready: Promise.resolve(), destroy: () => { open.remove(); out.remove(); } };
+    },
+    code: () => ({ js: "const answer = await Drishti.elements.inputs.guardedAction({\n  title: 'Switch off 2 engines',\n  preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],\n  form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },\n  reason: 'required', typedConfirm: 'APPLY', expiresAt: preview.expiresAt, hash: preview.hash,\n  actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],\n  run: (a) => api.post('/switches', { ...a.values, reason: a.reason, hash: a.hash })   // the hash goes back unchanged\n});\nif (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }", element: '<!-- any host element; the dialog is placed in the body -->' })
+  });
 }(typeof window !== 'undefined' ? window : globalThis));

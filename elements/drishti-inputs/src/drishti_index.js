@@ -41,6 +41,7 @@ export { FileDrop, acceptedName } from './drishti_file-drop.js';
 export { Switch } from './drishti_switch.js';
 export { Button, ButtonGroup, button } from './drishti_button.js';
 export { Form } from './drishti_form.js';
+export { GuardedAction, guardedAction } from './drishti_guarded-action.js';
 export { WhatIf } from './drishti_what-if.js';
 export { QUERY_OPS, queryText, parseQuery, QueryBuilder } from './drishti_query-builder.js';
 export { FORM_HOST_SELECTOR, formOf, upgradeForms } from './drishti_form-host.js';

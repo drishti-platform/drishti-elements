@@ -18,7 +18,7 @@
    words), a wire that waits on an event (its words), a computed source's state (computing, stale, failed, refused; over the last result
    when there is one), empty (the kind's own words), and only then the kind's painter. A painter that throws leaves that panel in an
    error state and the rest of the view drawn. Never a blank panel. */
-import { h, showState, stateBlock } from '../../drishti-core/src/drishti_index.js';
+import { h, showState, stateBlock, noticeSlot } from '../../drishti-core/src/drishti_index.js';
 import { kindOf } from './drishti_views-kinds.js';
 import { say } from './drishti_views-cells.js';
 import { drawActions } from './drishti_views-forms.js';
@@ -51,9 +51,10 @@ export class PanelFrame {
     this.tags = h(doc, 'span', { cls: 'dv-panel-tags' });
     this.acts = h(doc, 'span', { cls: 'dv-panel-acts', attrs: { hidden: '' } });
     this.head = h(doc, 'header', { cls: 'dv-panel-h' }, [this.title, this.tags, this.acts]);
+    this.notices = noticeSlot(doc, []);          // the facts about the panel's whole scope ("partial data"): one status line under the header
     this.body = h(doc, 'div', { cls: 'dv-panel-b', attrs: { id: ctx.uid('b-' + this.id) } });
     this.element = h(doc, 'section', { cls: 'dv-panel', attrs: { role: 'group', 'aria-labelledby': hid, tabindex: '-1', 'data-panel': this.id, id: ctx.uid('p-' + this.id) } },
-      [this.head, this.body]);
+      [this.head, this.notices.el, this.body]);
     this.instance = null;
     this.panel = null;
     this.draw(panel);
@@ -74,6 +75,7 @@ export class PanelFrame {
     this.title.textContent = typeof panel.title === 'string' && panel.title ? panel.title : this.id;
     this.headTags(panel);
     drawActions(ctx, panel, this.acts);
+    this.notices.set(panel.notices);
     if (panel.span && Number.isInteger(panel.span)) { el.style.setProperty('--dv-span', String(Math.max(1, Math.min(12, panel.span)))); } else { el.style.removeProperty('--dv-span'); }
     if (panel.height && Number.isInteger(panel.height)) { el.style.setProperty('--dv-rows', String(Math.max(1, Math.min(48, panel.height)))); } else { el.style.removeProperty('--dv-rows'); }
     if (same && this.instance && typeof this.instance.update === 'function') {

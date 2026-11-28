@@ -21,6 +21,7 @@ import { h, formatCount } from '../../drishti-core/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
 import { drawCell, updateCell, linkTo, safeHref, toneClass, say } from './drishti_views-cells.js';
 import { marksOf, clickable } from './drishti_views-state.js';
+import { inertText, inertLink } from './drishti_views-inert-text.js';
 
 /** The words of the link statuses (a status outside them is drawn as its own word). */
 export const LINK_STATUS = Object.freeze({ resolved: 'resolved', pending: 'pending', missing: 'missing', denied: 'no access', inactive: 'inactive' });
@@ -89,25 +90,29 @@ const metric = {
 
 /* ---- markdown: a basic markup drawn as nodes ---- */
 const INLINE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*]+\*|_[^_]+_)|(\[[^\]]+\]\([^)\s]+\))/;
+const INLINE_INERT = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*]+\*|_[^_]+_)|(\[[^\]]+\]\([^)\s]+\))|(!\[[^\]]*\]\([^)\s]+\))/;
 
 /**
  * The inline parts of a line: code, strong, emphasis and links (an address an href may carry: http, https, mailto or relative;
  * anything else is drawn as text).
  * @param {Document} doc
  * @param {string} text
+ * @param {{inert?: boolean}} [o] inert: nothing can act (see drishti_views-inert.js): a link is words and its target as text, an image a placeholder, a hidden character a token
  * @returns {Node[]}
  */
-export function inlineNodes(doc, text) {
+export function inlineNodes(doc, text, o) {
+  const inert = !!(o && o.inert), re = inert ? INLINE_INERT : INLINE, txt = inert ? (t) => inertText(doc, t) : (t) => [doc.createTextNode(t)];
   const out = [];
   let rest = String(text);
   for (let guard = 0; rest && guard < 10000; guard++) {
-    const m = INLINE.exec(rest);
-    if (!m) { out.push(doc.createTextNode(rest)); break; }
-    if (m.index) { out.push(doc.createTextNode(rest.slice(0, m.index))); }
+    const m = re.exec(rest);
+    if (!m) { txt(rest).forEach((n) => out.push(n)); break; }
+    if (m.index) { txt(rest.slice(0, m.index)).forEach((n) => out.push(n)); }
     const t = m[0];
-    if (m[1]) { out.push(h(doc, 'code', { text: t.slice(1, -1) })); }
-    else if (m[2]) { out.push(h(doc, 'strong', {}, inlineNodes(doc, t.slice(2, -2)))); }
-    else if (m[3]) { out.push(h(doc, 'em', {}, inlineNodes(doc, t.slice(1, -1)))); }
+    if (m[1]) { out.push(h(doc, 'code', {}, inert ? inertText(doc, t.slice(1, -1)) : [doc.createTextNode(t.slice(1, -1))])); }
+    else if (m[2]) { out.push(h(doc, 'strong', {}, inlineNodes(doc, t.slice(2, -2), o))); }
+    else if (m[3]) { out.push(h(doc, 'em', {}, inlineNodes(doc, t.slice(1, -1), o))); }
+    else if (inert) { out.push(inertLink(doc, t, !!m[5])); }
     else {
       const k = t.indexOf('](');
       const label = t.slice(1, k), href = safeHref(t.slice(k + 2, -1));
@@ -123,32 +128,34 @@ export function inlineNodes(doc, text) {
  * blocks, and the inline parts. No HTML is read: a tag in the text is text.
  * @param {Document} doc
  * @param {string} text
+ * @param {{inert?: boolean}} [o] inert: as inlineNodes
  * @returns {DocumentFragment}
  */
-export function markupNodes(doc, text) {
+export function markupNodes(doc, text, o) {
+  const inert = !!(o && o.inert), code_ = (lines) => h(doc, 'pre', { cls: 'dv-md-code' }, [h(doc, 'code', {}, inert ? inertText(doc, lines.join('\n')) : [doc.createTextNode(lines.join('\n'))])]);
   const frag = doc.createDocumentFragment(), lines = String(text).replace(/\r\n?/g, '\n').split('\n');
   let para = [], listEl = null, code = null;
-  const flush = () => { if (para.length) { frag.appendChild(h(doc, 'p', {}, inlineNodes(doc, para.join(' ')))); para = []; } };
+  const flush = () => { if (para.length) { frag.appendChild(h(doc, 'p', {}, inlineNodes(doc, para.join(' '), o))); para = []; } };
   for (const line of lines) {
     if (code) {
-      if (/^```/.test(line)) { frag.appendChild(h(doc, 'pre', { cls: 'dv-md-code' }, [h(doc, 'code', { text: code.join('\n') })])); code = null; } else { code.push(line); }
+      if (/^```/.test(line)) { frag.appendChild(code_(code)); code = null; } else { code.push(line); }
       continue;
     }
     if (/^```/.test(line)) { flush(); listEl = null; code = []; continue; }
     const head = /^(#{1,3})\s+(.*)$/.exec(line), bullet = /^\s*[-*]\s+(.*)$/.exec(line), num = /^\s*\d+[.)]\s+(.*)$/.exec(line);
-    if (head) { flush(); listEl = null; frag.appendChild(h(doc, 'h' + (head[1].length + 3), { cls: 'dv-md-h' }, inlineNodes(doc, head[2]))); continue; }
+    if (head) { flush(); listEl = null; frag.appendChild(h(doc, 'h' + (head[1].length + 3), { cls: 'dv-md-h' }, inlineNodes(doc, head[2], o))); continue; }
     if (bullet || num) {
       flush();
       const tag = bullet ? 'ul' : 'ol';
       if (!listEl || listEl.tagName.toLowerCase() !== tag) { listEl = h(doc, tag, { cls: 'dv-md-list' }); frag.appendChild(listEl); }
-      listEl.appendChild(h(doc, 'li', {}, inlineNodes(doc, (bullet || num)[1])));
+      listEl.appendChild(h(doc, 'li', {}, inlineNodes(doc, (bullet || num)[1], o)));
       continue;
     }
     if (!line.trim()) { flush(); listEl = null; continue; }
     listEl = null;
     para.push(line.trim());
   }
-  if (code) { frag.appendChild(h(doc, 'pre', { cls: 'dv-md-code' }, [h(doc, 'code', { text: code.join('\n') })])); }
+  if (code) { frag.appendChild(code_(code)); }
   flush();
   return frag;
 }
@@ -156,7 +163,7 @@ export function markupNodes(doc, text) {
 const markdown = {
   paint(body, panel, ctx) {
     const box = h(ctx.doc, 'div', { cls: 'dv-md' });
-    box.appendChild(markupNodes(ctx.doc, typeof panel.data.text === 'string' ? panel.data.text : ''));
+    box.appendChild(markupNodes(ctx.doc, typeof panel.data.text === 'string' ? panel.data.text : '', { inert: panel.data.inert === true }));
     body.appendChild(box);
     return { dispose() { box.remove(); } };
   }

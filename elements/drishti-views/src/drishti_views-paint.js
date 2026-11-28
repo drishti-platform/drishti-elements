@@ -32,13 +32,14 @@ import { LiveLink } from './drishti_views-live.js';
 import { datasetsOf } from './drishti_views-data.js';
 import { StateStore, resolveFire, resolveWire, requestText } from './drishti_views-state.js';
 import { ask } from './drishti_views-forms.js';
+import { Historical } from './drishti_views-historical.js';
 import { Controls, controlValues, controlQuery } from './drishti_views-controls.js';
 
 /** The contract majors this painter draws. */
 export const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
 
 const HANDLES = new WeakMap();
-const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change'];
+const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked'];
 const CANCELABLE = { link: true, key: true };
 let counter = 0;
 
@@ -80,6 +81,9 @@ let counter = 0;
  *   stands), params the same as state.<id> request parameters; it answers the new ViewModel (or a promise of one), of which only the panels the changed
  *   states' reads name are drawn again (req.panels names them, null for the whole view: a host may ask its server for only those). Without bind
  *   the values are kept and nothing is drawn again (a control's change re-reads a view given by its address). where is {panel, trigger, mark}.
+ * @property {(boolean|Object)} [asOf] the view follows an as-of control: true (the page's shared bus) or a bus (or {bus}) that carries asof.changed; a
+ *   past value marks the view historical (dv-historical, a banner line, the historical event) and, when it says actionsDisabled, refuses what writes (the
+ *   blocked event); handle.past is the state (set(on, {value, actionsDisabled}) by hand). A ViewModel with historical: true starts so
  * @property {import('./drishti_views-live.js').LiveOptions} [live] the view's live stream over drishti-events (subscribed after the first paint)
  * @property {(string|Object<string, *>|boolean)} [controls] the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components
  *   (in the bar under the title line, a side bar or a panel's header); a query text ("legs=2&ctl.when=2026-01-01..") or an object gives the values the
@@ -113,6 +117,7 @@ export class ViewHandle {
     this.prefix = 'dv' + (++counter) + '-';
     this.ctx = this.context();
     this.patcher = new Patcher(this);
+    this.past = new Historical(this);
     this.host = this.mountRoot();
     this.root = h(this.ctx.doc, 'div', { cls: 'dv-view', attrs: { role: 'region', 'data-density': this.options.density || null } });
     this.root.addEventListener('keydown', (e) => this.onKey(e));
@@ -147,6 +152,7 @@ export class ViewHandle {
       tools: Object.assign({ filters: false, chart: false }, o.tableTools || {}),
       chartTable: (table, opener) => self.chartTable(table, opener),
       styles: (name) => self.styles(name),
+      readOnly: () => !!(self.past && self.past.readOnly),
       fire: (id, trigger, mark) => self.fire(id, trigger, mark).catch(() => null),
       root: self.root,
       checkForm: (id, values) => self.checkForm(id, values),
@@ -313,6 +319,7 @@ export class ViewHandle {
     this.layout.fit(this.width || 1280);
     this.layout.mounted();
     this.markPicked();
+    if (vm.historical === true && !this.past.on) { this.past.set(true, { value: vm.asOf, actionsDisabled: true }); } else { this.past.apply(); }
   }
 
   /** @private */
@@ -514,6 +521,7 @@ export class ViewHandle {
    * @returns {Promise<{effects: Object[], problems: Object[], state: Object<string, *>}>} effects as run; problems: RCH-5001 for a panel, trigger or mark the screen does not have (nothing runs)
    */
   fire(panel, trigger, mark, values, checked) {
+    if (this.past.blocks(panel, trigger)) { return Promise.resolve({ effects: [], problems: [], state: this.state.values() }); }
     const job = this.firing.then(() => this.runFire(panel, trigger, mark, values, checked));
     this.firing = job.catch(() => null);
     return job;
@@ -858,6 +866,7 @@ export class ViewHandle {
     if (this.panelCharts) { this.panelCharts.dispose(); }
     if (this.ro) { this.ro.disconnect(); }
     this.patcher.stop();
+    this.past.stop();
     if (this.liveLink) { this.liveLink.stop(); }
     this.disposed = true;
     this.emit('dispose', {});
