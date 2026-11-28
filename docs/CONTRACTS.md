@@ -263,3 +263,13 @@ or the session). `err` with `retry: false` when trying again cannot help.
 `kindOf`). A raw connection only listens: publishing and requests need the protocol. To resume, the server reads the last id from
 `Last-Event-ID` or, on a fresh `EventSource`, from `lastEventId=` in the address; with `share: true` a tab that takes over the shared
 connection resumes from the id the tabs last heard.
+
+## The Data Protocol client (drishti-data)
+
+`rdpSource` speaks Rachana Data Protocol v1 (the specification is drishti-rachana's `spec/1/PROTOCOL.md`; this client adds no word to it). What it
+sends: `POST {base}/tables/{name}/query` with `filter` (a syntax tree: `col`, `lit`, `list`, `op`), `sort` (`[{col, dir}]`), `limit`, `offset` or `cursor`,
+`group` (`by`, `values`) and `asOf`; the table's `can` decides what it may use, and a table that lacks a capability is told so in words, never sent
+the part. What it reads: the base document's `maskReasons`, the schema's `columns` (`masked`, `maskReason`), `key`, `can` and `version`, an answer's
+`rows` or `columns` and `values`, `total`, `next`, `notices` and `historical`, and the change stream's `msg` and `gap` frames (`data` with `add`,
+`update` and `remove`; a key in `remove` is a list). A written filter never holds text a host could interpret: a text comparison is a `lower` of the
+column against a lower-cased literal, a date a `lit` of type `date`.

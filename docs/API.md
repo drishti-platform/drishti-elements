@@ -7258,6 +7258,28 @@ A column definition with every default filled in.
 
 Returns `Object`.
 
+#### `flexWidths(list, available)`
+
+The widths of the columns when some have a flex share: the fixed ones keep theirs, the rest of `available` is shared by flex within each column's minWidth and maxWidth (a column that hits its limit gives its surplus or shortfall to the others).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `list` | `Array&lt;{col: Object, width: number}&gt;` | the shown columns with their widths |
+| `available` | `number` | px |
+
+Returns `number[]`: the widths, in order.
+
+#### `restrictedWords(col, what)`
+
+What a restricted column is refused, in words: "Cannot sort by Notional: it is restricted for you (no entitlement to this desk)." The reason words are the host's (registerMaskReasons); a reason it did not register, or none, leaves the plain sentence.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `col` | `Object` | a normalized column |
+| `what` | `('sort'\|'filter'\|'group'\|'pivot'\|'value')` |  |
+
+Returns `string`.
+
 #### `getValue(row, col)`
 
 A column's value in a row.
@@ -8909,6 +8931,29 @@ Sorts by a sort model.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `model` | `Array&lt;{colId: string, sort: string}&gt;` |  |
+
+Returns `void`.
+
+##### `GridModel.allowed(what, list, idOf)`
+
+What a restricted column is refused: the entries of a sort, filter or group request that name one are dropped, and one `refused` event says so in words ({what, columns, words}); a call that names nothing restricted passes unchanged.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `what` | `('sort'\|'filter'\|'group')` |  |
+| `list` | `Array` | the request's entries |
+| `idOf` | `function(*): string` | the entry's column id |
+
+Returns `Array`: the entries left.
+
+##### `GridModel.refuse(what, cols)`
+
+A restricted column asked to sort, filter or group: refused, in words, on the `refused` event (the view says it).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `what` | `('sort'\|'filter'\|'group')` |  |
+| `cols` | `Object\|Object[]` | the normalized column or columns |
 
 Returns `void`.
 
@@ -12766,6 +12811,11 @@ A row as the grid sees it at a display index.
 | `[unit]` | `string` | money, rate, pct, count: a rate or a percentage is never summed |
 | `[cellClass]` | `(string\|function(*, Object): (string\|string[]))` | classes on a row's cell (letters, digits, - and _ only; others are dropped): a name, or a function of the value and the row |
 | `[cellStyle]` | `(Object\|function(*, Object): Object)` | a row's cell's style, limited to colour, background, font weight and style, text alignment and decoration (anything else is dropped): an object, or a function of the value and the row |
+| `[link]` | `(string\|function(Object): string)` | a leaf's text as a link: an address with {FIELD} replaced by the row's value (encoded), or a function of the row (only http, https, mailto and relative addresses are drawn as links; others stay text); opens in the same page |
+| `[chips]` | `Object&lt;string, string&gt;` | a leaf's text as a chip, its tone by value ({OPEN: 'good', LATE: 'bad'}: good, warn, bad or info) |
+| `[flex]` | `number` | a share of the width the other columns leave (a column with flex 2 takes twice what flex 1 takes), within its minWidth and maxWidth; the grid's own width follows its element. A person who drags its edge gives it a width of its own. |
+| `[wrap=false]` | `boolean` | its text wraps and the row grows to fit it (measured as rows are drawn; a long table stays virtual) |
+| `[restricted=false]` | `(boolean\|string)` | the reader may not see this column (true, or the reason word the host registered): it is never sorted, filtered, grouped, pivoted or summed, and a try is refused in words (restrictedWords); its cells are the restricted chip |
 | `[system=false]` | `boolean` | a column the grid adds (the AG Grid-style adapter's group column): never in the field list |
 | `[cellRenderer]` | `function({value: *, text: string, row: Object, doc: Document}): (Node\|string\|null)` | a leaf's cell content drawn by the host (a link, a button); null keeps the formatted text. Copy, export and sort still use the value and its text. |
 
@@ -12908,6 +12958,7 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[drillThrough]` | `function(Object): (Promise&lt;Object[]&gt;\|Object[])` | the rows behind a cell (default: the rows in the page that match the cell's members) |
 | `[members]` | `function(string): (Promise&lt;Array&lt;{text: string, count: number}&gt;&gt;\|Array)` | a field's members for its filter (default: the rows in the page) |
 | `[phoneWidth=640]` | `number` | below this width the grid is drawn for a phone |
+| `[autoHeight]` | `(boolean\|number)` | the host as tall as its rows (a number: up to that many, default 40, then it scrolls), wrapped rows counted at their own height: a short table on a page needs no hand-set height |
 | `[fitRows]` | `number` | the host as tall as its rows, up to this many (then it scrolls): a screen's small table |
 | `[pinnedTopRows]` | `Object[]` | rows kept under the headings as the others scroll (a spreadsheet's header rows): drawn by the columns' formats, classes and renderers, not sorted, filtered or counted; a click is pinnedCellClicked |
 | `[getRowClass]` | `function(Object): ?string` | more classes for a leaf's row from its data |
@@ -17682,6 +17733,125 @@ Every row a request matches, a page at a time up to a limit (what a chart reads 
 | `[o]` | `{pageSize: number, limit: number}` | pageSize default 5,000; limit default 100,000 rows |
 
 Returns `Promise&lt;{rows: Object[], rowCount: number, truncated: boolean}&gt;`.
+
+### drishti_rdp.js
+
+#### class `RdpError`
+
+A Data Protocol error: the code (rdp.*), the HTTP status and the host's error object.
+
+##### `new RdpError(status, error)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `status` | `number` | the HTTP status (0: raised here) |
+| `[error]` | `Object` | the host's error object (code, message, ...) |
+
+#### `rdpRows(page)`
+
+The rows of a page as objects, from either JSON form (columnar-by-row or objects).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `page` | `Object` | the host's page |
+
+Returns `Object[]`.
+
+#### `toRdpFilter(model, o)`
+
+The grid's filter model (and quick filter) as the protocol's filter tree, or null when nothing filters.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `model` | `Object&lt;string, Object&gt;` | column id to its filter (drishti-core's ColumnFilter) |
+| `[o]` | `{quickFilter: string, quickColumns: string[], kinds: Object&lt;string, string&gt;}` | quickFilter: words, each of which must be in one of quickColumns (text columns); kinds: a column's type when its filter does not name one |
+
+Returns `?Object`.
+
+#### `toRdpSort(sortModel)`
+
+The sort model as the query's sort list.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `sortModel` | `Array&lt;{colId: string, sort: string}&gt;` |  |
+
+Returns `Array&lt;{col: string, dir: string}&gt;`.
+
+#### `rdpKeyId(key, row)`
+
+A row's key as text: the key values in key order (the id a grid and a remove patch agree on).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `string[]` | the schema's key columns |
+| `row` | `Object` |  |
+
+Returns `string`.
+
+#### `rdpSource(o)`
+
+A table of a Data Protocol host as a data source.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` |  |
+| `o.base` | `string` | the host's base address |
+| `o.table` | `string` | the table's name |
+| `[o.query]` | `Object` | a fixed part of every query (columns, filter, sort, params): the grid's own is added to it |
+| `[o.asOf]` | `string` | read as of a date, a timestamp or a host position (needs `asof`) |
+| `[o.live]` | `boolean` | follow the table's changes in subscribe (needs `changes`) |
+| `[o.fetch]` | `Function` | the host's fetch |
+| `[o.headers]` | `Object` | extra request headers (a token) |
+| `[o.onNotices]` | `function(Object[]): void` | each answer's notices |
+| `[o.onRefused]` | `function(string): void` | a refusal in words (a restricted column asked to sort, filter or group) |
+| `[o.csrf]` | `string\|function(): string` | sent as X-Rachana-CSRF with a write |
+
+Returns `Object`: a DataSource with schema(), baseDocument(), notices(), historical(), restrictedColumns(), setAsOf(v), write(change), subscribe(fn) and the capabilities the table declares.
+
+#### `isRdpSource(s)`
+
+Whether a source is a Data Protocol source (it answers schema and notices).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `s` | `*` |  |
+
+Returns `boolean`.
+
+#### `ulid(now)`
+
+A ULID, the id of a change (time, then 80 random bits): sending a change again with its id answers the first answer.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[now]` | `number` | the time in ms (default: now) |
+
+Returns `string`.
+
+### drishti_rdp-live.js
+
+#### `rdpSpec(schema, o)`
+
+The declaration LiveSetGrid draws, from a table's schema.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `schema` | `Object` | the table's schema document |
+| `[o]` | `{title: string}` |  |
+
+Returns `Object`.
+
+#### `rdpLiveSet(source, o)`
+
+A Data Protocol source as the three things LiveSetGrid takes.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `source` | `Object` | an rdpSource (live: true to follow its changes) |
+| `[o]` | `{title: string, snapshotRows: number}` |  |
+
+Returns `Promise&lt;{spec: Object, api: Object, channel: Object, source: Object}&gt;`.
 
 ### Types of drishti-data
 

@@ -1,0 +1,164 @@
+/*
+ * Drishti Elements
+ *
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+ * All rights reserved.
+ *
+ * PROPRIETARY.
+ *
+ * This file is the proprietary property of Ashutosh Sinha.
+ * Copying, use, modification or distribution of this file, via any medium,
+ * is not permitted except with the express prior written permission of the
+ * copyright holder.
+ *
+ * See the LICENSE file in the root of this repository.
+ */
+/* The Data Protocol client (drishti-data's rdpSource): the filter model as a filter tree, rows by offset and by cursor, groups, restricted
+   columns refused in words, notices, as-of and historical answers, mask reasons registered, keyed patches in order with a resync on a gap,
+   writes with an id. A fake host answers over fetch. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as D from '../../elements/drishti-data/src/drishti_index.js';
+import * as C from '../../elements/drishti-core/src/drishti_index.js';
+
+const SCHEMA = { name: 'sales', key: ['id'], can: ['sort', 'filter', 'group', 'offset', 'count', 'changes', 'asof', 'write'], version: { epoch: 'e1', seq: 5 },
+  columns: [{ name: 'id', type: 'string' }, { name: 'region', type: 'string' }, { name: 'rev', type: 'decimal' }, { name: 'secret', type: 'string', masked: true, maskReason: 'entitlement' }] };
+
+/** A fake host: records every request; answers by the table's rows. */
+function host(opts) {
+  opts = opts || {};
+  const calls = [];
+  const rows = Array.from({ length: 25 }, (_, i) => ({ id: 'T' + i, region: ['N', 'S'][i % 2], rev: i }));
+  const json = (status, body) => ({ status: status, text: () => Promise.resolve(JSON.stringify(body)) });
+  const fetch = (url, init) => {
+    const path = url.replace('http://h/rdp', ''), body = init.body ? JSON.parse(init.body) : null;
+    calls.push({ path: path, method: init.method, body: body, headers: init.headers });
+    if (path === '') return Promise.resolve(json(200, { protocol: 'rdp', v: 1, maskReasons: { entitlement: 'no entitlement to this desk' } }));
+    if (path === '/tables/sales') return Promise.resolve(json(200, Object.assign({}, SCHEMA, opts.schema)));
+    if (path === '/tables/sales/query') {
+      if (body.group) return Promise.resolve(json(200, { table: 'sales', columns: ['region', 'childCount'], values: [['N', 13], ['S', 12]] }));
+      const off = body.offset || 0;
+      if (opts.cursor) {
+        const at = body.cursor ? Number(body.cursor) : 0, page = rows.slice(at, at + body.limit);
+        return Promise.resolve(json(200, { table: 'sales', rows: page, next: at + body.limit < 25 ? String(at + body.limit) : undefined }));
+      }
+      return Promise.resolve(json(200, { table: 'sales', columns: ['id', 'region', 'rev', 'secret'], values: rows.slice(off, off + body.limit).map((r) => [r.id, r.region, r.rev, { $masked: true, reason: 'entitlement' }]),
+        total: 25, version: { epoch: 'e1', seq: 5 }, historical: !!body.asOf, notices: [{ id: 'scope', text: 'Counts only the desks you may see.', tone: 'muted' }] }));
+    }
+    if (path === '/tables/sales/write') return Promise.resolve(json(body.set.rev < 0 ? 422 : 200, body.set.rev < 0 ? { error: { code: 'rdp.write.invalid', message: 'no' } } : { change: body.id, state: 'applied' }));
+    return Promise.resolve(json(404, { error: { code: 'rdp.table.unknown' } }));
+  };
+  return { fetch, calls, rows };
+}
+
+test('toRdpFilter: the grid filter model becomes the protocol filter tree, never text', () => {
+  assert.equal(D.toRdpFilter({}), null);
+  const t = D.toRdpFilter({ region: { type: 'set', values: ['N', 'S'] }, rev: { type: 'number', op: 'between', value: 2, valueTo: 9 }, id: { op: 'startsWith', value: 'T1' } });
+  assert.equal(t.op, '&&');
+  assert.deepEqual(t.args[0], { op: 'in', args: [{ col: 'region' }, { list: [{ lit: 'N' }, { lit: 'S' }] }] });
+  assert.deepEqual(t.args[1], { op: '&&', args: [{ op: '>=', args: [{ col: 'rev' }, { lit: 2 }] }, { op: '<=', args: [{ col: 'rev' }, { lit: 9 }] }] });
+  assert.deepEqual(t.args[2], { op: 'starts_with', args: [{ op: 'lower', args: [{ col: 'id' }] }, { lit: 't1' }] });
+  assert.deepEqual(D.toRdpFilter({ d: { type: 'date', op: 'gte', value: '2026-01-05T00:00' } }), { op: '>=', args: [{ col: 'd' }, { lit: '2026-01-05', type: 'date' }] });
+  const ex = D.toRdpFilter({ r: { type: 'set', excluded: ['N', null] } });
+  assert.equal(ex.op, '&&');
+  const q = D.toRdpFilter({}, { quickFilter: 'fx new', quickColumns: ['a', 'b'] });
+  assert.equal(q.op, '&&');
+  assert.equal(q.args[0].op, '||');
+  assert.throws(() => D.toRdpFilter({ x: { type: 'number', op: 'weird', value: 1 } }), (e) => e.code === 'rdp.query.unsupported');
+  assert.deepEqual(D.toRdpSort([{ colId: 'rev', sort: 'desc' }, { colId: 'id', sort: 'asc' }]), [{ col: 'rev', dir: 'desc' }, { col: 'id', dir: 'asc' }]);
+});
+
+test('rdpSource: offset windows, push-down, restricted values and reasons, notices, capabilities from can', async () => {
+  C.clearMaskReasons();
+  const h = host(), seen = [];
+  const s = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: h.fetch, onNotices: (n) => seen.push(n) });
+  const a = await s.getRows({ startRow: 10, endRow: 15, sortModel: [{ colId: 'rev', sort: 'desc' }], filterModel: { region: { type: 'set', values: ['N'] } } });
+  assert.equal(a.rows.length, 5);
+  assert.equal(a.rowCount, 25);
+  assert.deepEqual(s.capabilities, { sort: true, filter: true, group: true, pivot: false, live: false });
+  const q = h.calls.find((c) => c.path.endsWith('/query')).body;
+  assert.equal(q.offset, 10);
+  assert.equal(q.limit, 5);
+  assert.deepEqual(q.sort, [{ col: 'rev', dir: 'desc' }]);
+  assert.equal(q.filter.op, 'in');
+  assert.equal(C.isMasked(a.rows[0].secret), true);
+  assert.equal(C.maskReason(a.rows[0].secret), 'entitlement');
+  assert.equal(C.maskWords(a.rows[0].secret), 'no entitlement to this desk', 'the host\'s reason words are registered');
+  assert.deepEqual(s.notices(), [{ id: 'scope', text: 'Counts only the desks you may see.', tone: 'info' }]);
+  assert.equal(seen.length, 1);
+  assert.equal(s.historical(), false);
+  assert.deepEqual(await s.restrictedColumns(), ['secret']);
+});
+
+test('rdpSource: a restricted column is refused for sort, filter and group in words, before the host is asked', async () => {
+  const h = host(), said = [];
+  const s = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: h.fetch, onRefused: (w) => said.push(w) });
+  await s.schema();
+  const n = h.calls.length;
+  await assert.rejects(s.getRows({ sortModel: [{ colId: 'secret', sort: 'asc' }] }), (e) => e.code === 'rdp.forbidden' && /Cannot sort by secret: the column is restricted/.test(e.message));
+  await assert.rejects(s.getRows({ filterModel: { secret: { op: 'equals', value: 'x' } } }), (e) => /Cannot filter on secret/.test(e.message));
+  await assert.rejects(s.getRows({ rowGroupCols: ['secret'] }), (e) => /Cannot group by secret/.test(e.message));
+  assert.equal(h.calls.length, n, 'no request left');
+  assert.equal(said.length, 3);
+});
+
+test('rdpSource: a table without a capability says so; one without offset is paged by cursors; groups push down', async () => {
+  const h = host({ cursor: true, schema: { can: ['page', 'group'] } });
+  const s = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: h.fetch });
+  const a = await s.getRows({ startRow: 12, endRow: 16 });
+  assert.deepEqual(a.rows.map((r) => r.id), ['T12', 'T13', 'T14', 'T15']);
+  const b = await s.getRows({ startRow: 16, endRow: 20 });
+  assert.deepEqual(b.rows.map((r) => r.id), ['T16', 'T17', 'T18', 'T19']);
+  await assert.rejects(s.getRows({ sortModel: [{ colId: 'rev', sort: 'asc' }] }), (e) => e.code === 'rdp.query.unsupported' && e.error.operation === 'sort');
+  const g = await s.getRows({ rowGroupCols: ['region'], valueCols: [{ colId: 'rev', aggFunc: 'sum' }] });
+  assert.deepEqual(g.rows.map((r) => r.region), ['N', 'S']);
+  const gq = h.calls.filter((c) => c.body && c.body.group).pop().body.group;
+  assert.deepEqual(gq.by, ['region']);
+  assert.deepEqual(gq.values[1], { name: 'rev', agg: 'sum', col: 'rev' });
+});
+
+test('rdpSource: as of a date is a historical answer: not followed, not written', async () => {
+  const h = host();
+  const s = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: h.fetch, asOf: '2026-01-31', live: true });
+  const a = await s.getRows({ startRow: 0, endRow: 3 });
+  assert.equal(h.calls.find((c) => c.path.endsWith('/query')).body.asOf, '2026-01-31');
+  assert.equal(a.historical, true);
+  assert.equal(s.capabilities.live, false);
+  const ev = [];
+  s.subscribe((m) => ev.push(m));
+  assert.equal(ev[0].error.code, 'rdp.asof.live');
+  await assert.rejects(s.write({ key: ['T1'], basedOn: 1, set: { rev: 1 } }), (e) => e.code === 'rdp.write.forbidden');
+});
+
+function stream(frames) {
+  const enc = new TextEncoder(), text = frames.map((f) => 'event: msg\ndata: ' + JSON.stringify(f) + '\n\n').join('');
+  let done = false;
+  return { status: 200, body: { getReader: () => ({ read: () => (done ? Promise.resolve({ done: true }) : (done = true, Promise.resolve({ done: false, value: enc.encode(text) }))) }) } };
+}
+
+test('rdpSource.subscribe: patches in order, a duplicate dropped, a seq jump or another epoch resyncs', async () => {
+  const h = host();
+  const base = h.fetch;
+  const frames = [{ t: 'msg', epoch: 'e1', seq: 6, data: { update: [{ id: 'T1', rev: 99 }] } }, { t: 'msg', epoch: 'e1', seq: 6, data: { update: [] } }, { t: 'msg', epoch: 'e1', seq: 7, data: { add: [{ id: 'N' }], remove: [['T2']] } }, { t: 'msg', epoch: 'e1', seq: 9, data: {} }];
+  const f = (url, init) => (url.endsWith('/changes') ? Promise.resolve(stream(frames)) : base(url, init));
+  const s = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: f, live: true });
+  await s.getRows({ startRow: 0, endRow: 3 });
+  const ev = [];
+  await new Promise((resolve) => { s.subscribe((m) => { ev.push(m); if (m.type === 'resync') resolve(); }); });
+  assert.deepEqual(ev.map((m) => m.type), ['patch', 'patch', 'resync']);
+  assert.equal(ev[0].update[0].rev, 99);
+  assert.deepEqual(ev[1].remove, [['T2']]);
+  assert.equal(ev[2].reason, 'missed changes');
+  assert.equal(D.rdpKeyId(['id'], { id: 'T2' }), 'T2');
+});
+
+test('rdpSource.write: an id is made (a ULID), the CSRF token goes along, a refusal rejects with the host\'s code', async () => {
+  const h = host();
+  const s = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: h.fetch, csrf: () => 'tok' });
+  const ok = await s.write({ key: ['T1'], basedOn: 1, set: { rev: 5 } });
+  assert.equal(ok.state, 'applied');
+  const c = h.calls.find((x) => x.path.endsWith('/write'));
+  assert.match(c.body.id, /^[0-9A-HJKMNP-TV-Z]{26}$/);
+  assert.equal(c.headers['X-Rachana-CSRF'], 'tok');
+  await assert.rejects(s.write({ key: ['T1'], basedOn: 1, set: { rev: -1 } }), (e) => e instanceof D.RdpError && e.code === 'rdp.write.invalid' && e.status === 422);
+});

@@ -24,7 +24,7 @@
    Value filters (keep the members of a level whose figure passes, "Desk where Notional > 1m") are the browser's: locally the figures
    are recomputed without the members left out; on a server answer the rows are hidden and the totals say they include them. */
 import { aggFunc, parseMeasure, isServerMeasure } from './drishti_aggregate.js';
-import { passes } from '../../drishti-core/src/drishti_index.js';
+import { passes, isMasked, maskText } from '../../drishti-core/src/drishti_index.js';
 
 /** The unit separator joining a path's values in a key. */
 export const SEP = '\u001f';
@@ -42,6 +42,7 @@ export function memberText(v) {
   if (typeof v === 'number') { return !isFinite(v) ? BLANK : v === 0 ? '0' : PLAIN ? PLAIN.format(v) : String(Number(v.toPrecision(15))); }
   if (typeof v === 'boolean') { return v ? 'true' : 'false'; }
   if (v instanceof Date) { return v.toISOString().slice(0, 10); }
+  if (isMasked(v)) { return maskText(v); }                       // a restricted member: one label ("Restricted (reason)"), never an object
   return String(v);
 }
 

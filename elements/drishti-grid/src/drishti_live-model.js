@@ -58,6 +58,7 @@ export function gridColumns(spec) {
       const n = /^[a-z]+(\d)$/.exec(String(c.format));
       if (hasFormat(c.format)) { col.format = c.format; } else if (n) { col.format = { decimals: +n[1] }; }
     }
+    if (c.restricted) { col.restricted = c.restricted; }                // the reader may not see the column: the one chip, never sorted, filtered or grouped
     if (c.type === 'id') { col.pinned = 'left'; }
     if (String(c.field).indexOf('.') > 0) { col.valueGetter = (row) => digValue(row, c.field); }   // a nested field (counterparty.name) of the record
     if (c.type === 'list') { col.valueGetter = (row) => (Array.isArray(row[c.field]) ? nestedText(row[c.field]) : row[c.field]); }

@@ -325,6 +325,7 @@ export function runAction(v, id, at) {
     case 'drill': return drill(v, at);
     case 'group': {
       if (m.pivotMode) { const w = v.activeWells(), cs = w.state.columns; if (cs.length) { const d = cs[cs.length - 1]; w.drop(d, 'rows'); v.wellsChanged('Rows grouped by ' + v.headerOf(d)); } return null; }
+      if (col && col.restricted) { m.refuse('group', col); return null; }
       if (col && col.enableRowGroup) { const g = (m.rowModel.groupBy || []).concat([col.id]); m.setRowGroups(g); v.say('Rows grouped by ' + col.header); }
       return null;
     }

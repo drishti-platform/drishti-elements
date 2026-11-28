@@ -16,7 +16,7 @@
 /* Columns: what each column is (its field, type, format, width, pinning, what it may be used for in a pivot, whether its figures add
    up), their order, and the field list a person searches to build a view. Values are read the same way everywhere (getValue) and
    shown the same way (formatValue: the server's named formats through drishti-core). */
-import { formatNamed, hasFormat, formatNumber, formatDate, EventBus, searchWords, isMasked, maskText } from '../../drishti-core/src/drishti_index.js';
+import { formatNamed, hasFormat, formatNumber, formatDate, EventBus, searchWords, isMasked, maskText, maskWords, restrictedValue, h, safeUrl } from '../../drishti-core/src/drishti_index.js';
 
 /** Aggregation functions the browser computes from members (never from other totals). */
 export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
@@ -64,10 +64,36 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  *   dropped): a name, or a function of the value and the row
  * @property {(Object|function(*, Object): Object)} [cellStyle] a row's cell's style, limited to colour, background, font weight and style,
  *   text alignment and decoration (anything else is dropped): an object, or a function of the value and the row
+ * @property {(string|function(Object): string)} [link] a leaf's text as a link: an address with {FIELD} replaced by the row's value (encoded), or a
+ *   function of the row (only http, https, mailto and relative addresses are drawn as links; others stay text); opens in the same page
+ * @property {Object<string, string>} [chips] a leaf's text as a chip, its tone by value ({OPEN: 'good', LATE: 'bad'}: good, warn, bad or info)
+ * @property {number} [flex] a share of the width the other columns leave (a column with flex 2 takes twice what flex 1 takes), within its
+ *   minWidth and maxWidth; the grid's own width follows its element. A person who drags its edge gives it a width of its own.
+ * @property {boolean} [wrap=false] its text wraps and the row grows to fit it (measured as rows are drawn; a long table stays virtual)
+ * @property {(boolean|string)} [restricted=false] the reader may not see this column (true, or the reason word the host registered): it is
+ *   never sorted, filtered, grouped, pivoted or summed, and a try is refused in words (restrictedWords); its cells are the restricted chip
  * @property {boolean} [system=false] a column the grid adds (the AG Grid-style adapter's group column): never in the field list
  * @property {function({value: *, text: string, row: Object, doc: Document}): (Node|string|null)} [cellRenderer] a leaf's cell content
  *   drawn by the host (a link, a button); null keeps the formatted text. Copy, export and sort still use the value and its text.
  */
+
+/** @private a link cell: the text as an anchor when the address is a safe one */
+function linkRenderer(spec) {
+  return (c) => {
+    const raw = typeof spec === 'function' ? spec(c.row) : String(spec).replace(/\{([A-Za-z0-9_.]+)\}/g, (m, f) => encodeURIComponent(c.row && c.row[f] !== undefined && c.row[f] !== null ? c.row[f] : ''));
+    const href = safeUrl(raw);
+    return href && c.text ? h(c.doc, 'a', { cls: 'dg-link dg-text', text: c.text, attrs: { href: href, rel: 'noopener' } }) : null;
+  };
+}
+
+/** @private a chip cell: the text as a chip whose tone follows the value */
+function chipRenderer(tones) {
+  return (c) => {
+    if (!c.text) { return null; }
+    const tone = tones[c.value] || tones[c.text] || '';
+    return h(c.doc, 'span', { cls: 'drishti-chip dg-chip', text: c.text, data: tone ? { tone: /^(good|warn|bad|info)$/.test(tone) ? tone : 'info' } : {} });
+  };
+}
 
 /**
  * A column definition with every default filled in.
@@ -80,12 +106,54 @@ export function normalizeColumn(def, index) {
   if (!id) { throw new Error('column ' + (index || 0) + ': give it an id or a field'); }
   const type = def.type || 'text';
   const num = type === 'number';
+  const drawn = !def.cellRenderer && (def.link || def.chips) ? { cellRenderer: def.link ? linkRenderer(def.link) : chipRenderer(def.chips) } : null;
+  const shut = def.restricted ? { sortable: false, filterable: false, enableRowGroup: false, enablePivot: false, enableValue: false, editable: false, aggFunc: null } : null;
   return Object.assign({
     id: id, field: def.field || id, header: def.header || def.field || id, type: type, width: 120, minWidth: 40, maxWidth: null,
     pinned: null, hidden: false, sortable: true, filterable: true, resizable: true, editable: false, aggFunc: num ? 'sum' : null,
     additive: num, enableRowGroup: !num, enablePivot: !num, enableValue: num, group: null, description: '', format: null,
     valueGetter: null, comparator: null, measure: null, cellClass: null, cellStyle: null, cellRenderer: null, system: false
-  }, def, { id: id, type: type }, def.aggregate === 'server' ? { additive: false } : {});
+  }, def, { id: id, type: type }, def.aggregate === 'server' ? { additive: false } : {}, drawn, shut);
+}
+
+/**
+ * The widths of the columns when some have a flex share: the fixed ones keep theirs, the rest of `available` is shared by flex within each
+ * column's minWidth and maxWidth (a column that hits its limit gives its surplus or shortfall to the others).
+ * @param {Array<{col: Object, width: number}>} list the shown columns with their widths
+ * @param {number} available px
+ * @returns {number[]} the widths, in order
+ */
+export function flexWidths(list, available) {
+  const out = list.map((d) => d.width);
+  let open = list.map((d, i) => (d.col.flex > 0 ? i : -1)).filter((i) => i >= 0);
+  if (!open.length || !(available > 0)) { return out; }
+  let free = available - list.reduce((a, d, i) => a + (open.indexOf(i) < 0 ? d.width : 0), 0);
+  for (let pass = 0; pass < 4 && open.length; pass++) {
+    const total = open.reduce((a, i) => a + list[i].col.flex, 0), stuck = [];
+    open.forEach((i) => {
+      const col = list[i].col, w = free * col.flex / total, lo = col.minWidth || 40, hi = col.maxWidth || Infinity;
+      out[i] = Math.max(lo, Math.min(hi, Math.floor(w)));
+      if (out[i] !== Math.floor(w)) { stuck.push(i); }
+    });
+    if (!stuck.length) { break; }
+    stuck.forEach((i) => { free -= out[i]; });
+    open = open.filter((i) => stuck.indexOf(i) < 0);
+    if (!open.length) { break; }
+  }
+  return out;
+}
+
+/**
+ * What a restricted column is refused, in words: "Cannot sort by Notional: it is restricted for you (no entitlement to this desk)." The
+ * reason words are the host's (registerMaskReasons); a reason it did not register, or none, leaves the plain sentence.
+ * @param {Object} col a normalized column
+ * @param {('sort'|'filter'|'group'|'pivot'|'value')} what
+ * @returns {string}
+ */
+export function restrictedWords(col, what) {
+  const verb = { sort: 'sort by', filter: 'filter on', group: 'group by', pivot: 'pivot on', value: 'total' }[what] || what;
+  const words = typeof col.restricted === 'string' ? maskWords({ $masked: true, reason: col.restricted }) : '';
+  return 'Cannot ' + verb + ' ' + (col.header || col.id) + ': it is restricted for you' + (words ? ' (' + words + ')' : '') + '.';
 }
 
 /**
@@ -96,6 +164,7 @@ export function normalizeColumn(def, index) {
  */
 export function getValue(row, col) {
   if (!row) { return undefined; }
+  if (col.restricted) { return restrictedValue(typeof col.restricted === 'string' ? col.restricted : ''); }   // the whole column is restricted: every cell is the one value
   return col.valueGetter ? col.valueGetter(row) : row[col.field];
 }
 
@@ -215,6 +284,7 @@ export class ColumnModel {
   setWidth(id, width) {
     const c = this.need(id);
     c.width = Math.max(c.minWidth, c.maxWidth ? Math.min(c.maxWidth, width) : width);
+    if (c.flex) { c.flex = null; }                                       // a width of the person's own ends the share
     this.changed('width', id);
     return c.width;
   }

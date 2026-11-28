@@ -159,14 +159,36 @@ measure. Two row models: **server-side** (the grid sends the view and the window
 computed: non-additive measures are right at every level) and **client-side** (rows in memory, built-in aggregations sum, count, average, min, max, first,
 last, distinct count and the host's registered functions; a measure marked `aggregate: 'server'` shows no client total).
 
+**Wide and tall as the page needs.** A column with `flex` takes a share of the width the other columns leave (within its `minWidth` and `maxWidth`),
+and follows the element's width; a person who drags its edge gives it a width of its own. A column with `wrap` breaks its words and its row grows to
+fit, measured from the drawn text for the rows in view only (a long table stays virtual: the scrolled height settles as rows are measured).
+`autoHeight` (true, or the most rows to show before it scrolls; default 40) makes the element as tall as its rows, wrapped rows counted at their own
+height. A column with `link` draws its text as an anchor (an address with `{FIELD}` placeholders, or a function of the row; only http, https, mailto and
+relative addresses are drawn as links), and a column with `chips` draws it as a chip whose tone follows the value.
+
+**A restricted column.** A column with `restricted` (true, or the reason word the host registered) is every cell the one restricted chip. It is never
+sorted, filtered, grouped, pivoted or summed: a try (a header click, a menu, a drop in a well, `setSortModel`, `setFilterModel`, `setRowGroups`) drops that
+part of the request and says why in words ("Cannot sort by Amount: it is restricted for you (no entitlement to this desk)."), on the `refused` event
+and in the grid's status line. A restricted member in a pivot is one label, "Restricted (<reason word>)".
+
 **The live-set mode.** `LiveSetGrid` draws a live result set of a server (a blotter, a form or query result): the snapshot, then the changes the server
 streams, ticking cells, a record panel beside the grid and the person's tray. It decides nothing: rights, masks, versions and four eyes are the server's.
+`rdpLiveSet(source)` (drishti-data) gives it the snapshot, the keyed patches and the resync of a Data Protocol table from the one client below.
 
 **The AG Grid-style adapter.** `createGridFromAgOptions(el, gridOptions)` takes the option shapes of AG Grid Enterprise's row grouping, pivoting,
 server-side row model and tree data and builds a drishti-grid. Drishti Elements never uses AG Grid: no code, package, CSS or look; the adapter was written
 from AG Grid's public documentation of its option and API shapes only. Every option not taken in full is named once in the browser's console and by
 `reportUnsupported()`. The mapping's one home is the code (`AG_MAPPING` in `drishti_grid-ag-map.js`); the gallery's tab and
 [MOVING_FROM_AG_GRID.md](MOVING_FROM_AG_GRID.md) are generated from it.
+
+**The Data Protocol client.** `rdpSource({base, table})` (drishti-data) is the one client of the Rachana Data Protocol v1 and a data source like the others:
+the grid's block request goes out as a query document (`toRdpFilter` writes the filter model as the protocol's filter tree, never text; sort, one level of
+grouping and offset windows are pushed down where the table's `can` says so, a table without offset is paged by its cursors), and the answer's rows come
+back with their restricted values. It reads the host's base document and registers its mask reasons, so every component says why a value is restricted;
+it refuses a sort, filter or group on a restricted column in words before it asks; it keeps each answer's notices (`notices()`, `onNotices`; the
+protocol's `muted` and `ok` tones are `info` and `good`); an `asOf` reading says it is historical and is never followed or written; `subscribe` follows
+the keyed patches in order of `seq` and ends with a resync on a gap, another epoch or a missed message; `write` sends a change with its id (a ULID).
+Rows are JSON (columnar or objects); Arrow tables are read by `arrowSource`, and the in-process bridge is a host's.
 
 ## 7. drishti-chart
 

@@ -203,11 +203,12 @@ export class GridBody extends GridPointer {
    * @private the option fitRows: the host as tall as its rows (up to fitRows of them, then it scrolls), the chrome kept; a small table
    * on a screen takes the room it needs and no more
    */
-  fit(headH, rh, W) {
+  fit(headH, rh, W, limit) {
     const host = this.view.host, sc = this.scroller;
-    const n = Math.max(1, Math.min(this.model.rowCount(), this.view.o.fitRows));
+    const n = Math.max(1, Math.min(this.model.rowCount(), limit));
+    const rowsH = this.model.viewport.rowTop(n);                       // the first n rows at their own heights (a wrapped row is taller)
     const bar = W > sc.clientWidth + 1 ? sc.offsetHeight - sc.clientHeight || 12 : 0;
-    const want = Math.ceil(host.offsetHeight - sc.clientHeight + headH + n * rh + bar + 2);
+    const want = Math.ceil(host.offsetHeight - sc.clientHeight + headH + rowsH + bar + 2);
     if (want > 0 && Math.abs(host.offsetHeight - want) > 1) { host.style.height = want + 'px'; }
   }
 
@@ -229,7 +230,8 @@ export class GridBody extends GridPointer {
     const pinned = v.o.pinnedTopRows || [];
     const headH = sp.levels * hrh + pinned.length * rh;
     const W = disp.leftW + disp.centerW + disp.rightW;
-    if (v.o.fitRows) { this.fit(headH, rh, W); }
+    const fitN = v.o.fitRows || (v.o.autoHeight ? (typeof v.o.autoHeight === 'number' ? v.o.autoHeight : 40) : 0);
+    if (fitN) { this.fit(headH, rh, W, fitN); }
     vp.resize(Math.max(1, this.scroller.clientWidth), Math.max(rh, this.scroller.clientHeight - headH));
     vp.setRowCount(m.rowCount());
     vp.scrollTo(this.scroller.scrollTop, this.scroller.scrollLeft);
@@ -269,6 +271,7 @@ export class GridBody extends GridPointer {
       this.rows.appendChild(this.rowEl(r, x, disp, centerShown, lead, trail, focus, flash, sp.levels));
     }
     flash.settle();
+    if (!this.wrapping && this.measureWrapped(rows)) { this.wrapping = true; try { this.render(); } finally { this.wrapping = false; } return; }
     if (flash.active()) { this.view.doc.defaultView.setTimeout(() => this.schedule(), 120); }
     // the grid's names for a reader
     const s = this.scroller;
@@ -403,6 +406,26 @@ export class GridBody extends GridPointer {
     return row;
   }
 
+  /**
+   * @private the rows drawn that have a wrapping column take the height their text needs (a wrapped row is taller than its density's):
+   * measured from the drawn text, so a long table stays virtual and only the rows in view are measured.
+   * @returns {boolean} whether any row's height changed (the caller draws again with the new heights)
+   */
+  measureWrapped(rows) {
+    if (this.model.pivotMode || !this.model.columns.visible().some((c) => c.wrap)) { return false; }
+    const vp = this.model.viewport;
+    let changed = false;
+    for (let r = rows.first; r <= rows.last; r++) {
+      if (this.openLists.size && Array.from(this.openLists.keys()).some((k) => +k.split(':')[0] === r)) { continue; }
+      const cells = this.rows.querySelectorAll('.dg-cell.dg-wrap[data-r="' + r + '"]');
+      if (!cells.length) { continue; }
+      let need = 0;
+      cells.forEach((cell) => { const t = cell.querySelector('.dg-text') || cell.firstElementChild; if (t) { need = Math.max(need, t.offsetHeight + 8); } });
+      if (vp.setExtra(r, Math.max(0, need - vp.rowHeight))) { changed = true; }
+    }
+    return changed;
+  }
+
   /** @private a cell's element */
   cellEl(r, x, d, k, disp) {
     const doc = this.doc, m = this.model, col = d.col, c = d.i;
@@ -418,6 +441,7 @@ export class GridBody extends GridPointer {
     let cls = 'dg-cell dg-' + d.pane + (num ? ' dg-num' : '') + (typeof value === 'number' && value < 0 ? ' dg-neg' : '') + (total ? ' dg-total' : '');
     if (total && col.additive === false && !pending) { cls += ' dg-nadd'; }
     if (pending) { cls += ' dg-pending'; }
+    if (col.wrap && x.kind === 'leaf') { cls += ' dg-wrap'; }
     if (loading) { cls += ' dg-loading'; }
     if (d.pane === 'right' && disp.right[0] === d) { cls += ' dg-edge'; }
     if (m.selection.inRange(r, c)) { cls += ' dg-in-range'; }
