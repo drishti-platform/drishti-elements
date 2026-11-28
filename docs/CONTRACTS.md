@@ -52,6 +52,14 @@ grid draws no Pivot link.
 client POSTs `{ ticket }` to `doGet` and reads an Arrow stream; otherwise it reads Arrow over HTTP (`Accept: application/vnd.apache.arrow.stream`), then
 JSON. With no address at all it uses Arrow or JSON over HTTP only.
 
+## Restricted values and notices (every library)
+
+A value the reader may not see travels as `{"$masked": true}` with an optional `"reason": "<word>"`; a table answer may name a restricted
+column and its reason in `meta`: `{"masked": ["pnl"], "maskReasons": {"pnl": "<word>"}}`. The server never sends the value. The reason words
+are a vocabulary between the server and the host page (the page registers their wording with `registerMaskReasons`); an unregistered word is
+drawn as the plain mask. A panel's or an answer's whole-scope facts are `notices: [{"id": "<stable id>", "text": "<words>", "tone":
+"info|good|warn|bad"}]`, derived from the scope, never from rows; a client that does not know the field ignores it.
+
 ## Explain
 
 A component that offers Explain takes an option `explain` (a function from what was clicked to a promise of the answer). The answer is drishti-core's
@@ -99,8 +107,8 @@ painter reads them through raw mode (`live: { url, raw: true }`), and every reco
 **Datasets (contract 1.1).** A view may carry `datasets: {name: Dataset}`; the panels `grid`, `tree` and `chart` read one by name, two
 panels may read the same one, and the frame op `rows` (`{op: 'rows', dataset, reset?, remove?, update?, add?}`, applied in that order, by
 key; a compound key's fields joined by U+001F) reaches every panel that reads it. A dataset's values are **raw** and printed by the
-painter with the field's `fmt` (drishti-core's named formats); a value the reader may not see is `{"$masked": true}` and prints as the
-mask. Exactly one source, and the painter reads an address only when it is the page's origin, the view's own origin or one the host
+painter with the field's `fmt` (drishti-core's named formats); a value the reader may not see is `{"$masked": true, "reason": "<word>"}` (the reason optional) and is drawn as drishti-core's
+mask chip, with the words the host registered for the reason. Exactly one source, and the painter reads an address only when it is the page's origin, the view's own origin or one the host
 allowed (`options.data.allow`: origins, or `'any-https'`):
 
 | Form | The rows | What the server answers |

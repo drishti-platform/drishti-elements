@@ -13,7 +13,8 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The state kit (drishti-core drishti_states.js): empty, loading skeleton, error with a fix, stale. Tokens only, so every theme works in
+/* The state kit (drishti-core drishti_states.js): empty, loading skeleton, error with a fix, stale, restricted; the mask chip and the notice
+   slot (drishti_restricted.js). Tokens only, so every theme works in
    dark and light. The shimmer (--drishti-skeleton-bg, drishti-shimmer) is shared by every skeleton, a grid cell's too. */
 
 :root { --drishti-skeleton-bg: linear-gradient(90deg, var(--d-bg-2), var(--d-highlight), var(--d-bg-2)); }
@@ -39,6 +40,21 @@
   animation: drishti-shimmer var(--d-dur-shimmer) linear infinite; }
 .drishti-skeleton-short { width: 60%; }
 .drishti-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.drishti-state-restricted { color: var(--d-muted); }
+/* the mask chip: dots for the eye, the words in the label; the border and the muted ink keep 4.5:1 against the surface in every theme */
+.drishti-mask { display: inline-flex; align-items: center; gap: var(--d-sp-4); max-width: 100%; padding: 0 var(--d-sp-5); border: 1px solid var(--d-border);
+  border-radius: var(--d-radius-pill); background: var(--d-bg-2); color: var(--d-muted); font-size: var(--d-fs-12); line-height: 1.5; cursor: help; vertical-align: baseline; }
+.drishti-mask-compact { border-color: transparent; background: transparent; padding: 0; }
+.drishti-mask-dots { letter-spacing: 0.08em; }
+.drishti-mask-words { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drishti-mask:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
+/* the notice slot: one status line under a card's title */
+.drishti-notices { display: flex; flex-direction: column; gap: var(--d-sp-2); padding: var(--d-sp-2) var(--d-sp-6); font-size: var(--d-fs-12); }
+.drishti-notices[hidden] { display: none; }
+.drishti-notice { color: var(--d-muted); padding-left: var(--d-sp-6); border-left: 3px solid var(--d-border); }
+.drishti-notice-good { border-left-color: var(--d-ok); }
+.drishti-notice-warn { border-left-color: var(--d-warn); }
+.drishti-notice-bad { border-left-color: var(--d-bad); }
 @media (prefers-reduced-motion: reduce) { .drishti-skeleton-bar { animation: none; background: var(--d-bg-2); } }
-@media (forced-colors: active) { .drishti-skeleton-bar { background: GrayText; } .drishti-state-error { border: 1px solid Mark; } .drishti-state-fix { border-color: LinkText; color: LinkText; } }
+@media (forced-colors: active) { .drishti-mask { border-color: CanvasText; color: CanvasText; } .drishti-notice { border-left-color: CanvasText; } .drishti-skeleton-bar { background: GrayText; } .drishti-state-error { border: 1px solid Mark; } .drishti-state-fix { border-color: LinkText; color: LinkText; } }
 @media print { .drishti-skeleton-bar { animation: none; } .drishti-state-fix { display: none; } }

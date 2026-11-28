@@ -14,7 +14,7 @@
   See the LICENSE file in the root of this repository.
 -->
 
-# Drishti Elements 3.3.2: the API reference
+# Drishti Elements 3.4.0-SNAPSHOT: the API reference
 
 Generated from the libraries' typed JSDoc by `python3 tools/docs/elements_api.py` (do not edit; `--check` refuses a stale copy or a
 public symbol without a typed comment). Every library is ES modules under `elements/<library>/src/` and
@@ -1217,7 +1217,7 @@ const act = keymap({'Mod+A': 'selectAll'}); act({key: 'a', ctrlKey: true})   // 
 
 #### `STATES`
 
-The four states, in the order a component moves through them.
+The five states, in the order a component moves through them.
 
 #### `skeleton(doc, lines)`
 
@@ -1237,7 +1237,7 @@ Fills a block in place with one of the states (the element is kept, so a compone
 | Parameter | Type | Meaning |
 |---|---|---|
 | `el` | `HTMLElement` |  |
-| `kind` | `('empty'\|'loading'\|'error'\|'stale')` |  |
+| `kind` | `('empty'\|'loading'\|'error'\|'stale'\|'restricted')` |  |
 | `[o]` | `StateOptions` |  |
 
 Returns `HTMLElement`.
@@ -1249,7 +1249,7 @@ A new block in one of the states.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `doc` | `Document` |  |
-| `kind` | `('empty'\|'loading'\|'error'\|'stale')` |  |
+| `kind` | `('empty'\|'loading'\|'error'\|'stale'\|'restricted')` |  |
 | `[o]` | `StateOptions` |  |
 
 Returns `HTMLElement`.
@@ -2018,6 +2018,170 @@ Whether a value is the Data Protocol's mask ({"$masked": true}): a value the rea
 
 Returns `boolean`.
 
+#### `mergeMasks(values)`
+
+The aggregate of restricted values: {"$masked": true}, with a reason only when every restricted member names the same one.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `values` | `Iterable&lt;*&gt;` | (members that are not restricted are ignored) |
+
+Returns `{$masked: true, reason?: string}`.
+
+### drishti_restricted.js
+
+#### `registerMaskReasons(table)`
+
+Registers the words each reason word is shown as ("entitlement" shows "your entitlements do not include this"). A later registration of the same word replaces the earlier. Words are plain text; nothing in a library names a reason.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `Object&lt;string, string&gt;` | reason word to the words a reader sees |
+
+Returns `void`.
+
+#### `maskReasons()`
+
+The reasons registered, as a copy.
+
+Returns `Object&lt;string, string&gt;`.
+
+#### `clearMaskReasons()`
+
+Forgets every registered reason (a page that swaps its host's words, a test).
+
+Returns `void`.
+
+#### `restrictedValue(reason)`
+
+A restricted value: {"$masked": true} with the reason when there is one.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[reason]` | `string` | a reason word |
+
+Returns `{$masked: true, reason?: string}`.
+
+#### `maskReason(v)`
+
+The reason word of a restricted value, or '' (not restricted, or no reason given).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+#### `maskWords(v)`
+
+The words a reader sees for a restricted value: the registered words of its reason, else '' (an unknown reason is the plain mask: the word itself is never shown, it may be a host's internal name).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+#### `maskLabel(v)`
+
+The text of a restricted value for a screen reader and a tooltip: "Restricted" or "Restricted: &lt;words&gt;".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+#### `maskText(v)`
+
+The text of a restricted value in a copy or an export: "Restricted (&lt;reason word&gt;)" for a registered reason, else "Restricted". The value itself was never sent, so nothing else can be written.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+#### `maskChip(doc, value, o)`
+
+The one drawing of a restricted value: a chip of dots whose text alternative is "Restricted: &lt;words&gt;". Never throws for a value that is not restricted (it draws the plain mask).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `value` | `*` | the restricted value ({"$masked": true, "reason": "..."}) |
+| `[o]` | `MaskChipOptions` |  |
+
+Returns `HTMLElement`.
+
+#### `NOTICE_TONES`
+
+The tones a notice may have.
+
+#### `normalizeNotices(list)`
+
+A list of notices cleaned: entries without an id or words dropped, a repeated id keeps its last, an unknown tone is info.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `list` | `*` |  |
+
+Returns `Notice[]`.
+
+#### `noticeLine(list)`
+
+The notices as one line of text (a tooltip, an export header, a log).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `list` | `Notice[]` |  |
+
+Returns `string`.
+
+#### class `NoticeSlot`
+
+A panel's notice slot: one status line (a polite live region) the host puts in the card chrome. set() replaces the list; a notice is drawn in place and announced once, when its id first appears or its words change; an unchanged notice is left alone.
+
+##### `new NoticeSlot(doc, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `[o]` | `{label?: string}` | label: the region's name for a screen reader (default "Notices") |
+
+##### `NoticeSlot.set(list)`
+
+Replaces the notices.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `list` | `Notice[]` |  |
+
+Returns `NoticeSlot`.
+
+##### `NoticeSlot.list()`
+
+The notices now shown.
+
+Returns `Notice[]`.
+
+##### `NoticeSlot.clear()`
+
+Takes every notice off (the slot hides).
+
+Returns `NoticeSlot`.
+
+#### `noticeSlot(doc, list)`
+
+A new notice slot with its notices.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `[list]` | `Notice[]` |  |
+
+Returns `NoticeSlot`.
+
 ### drishti_util.js
 
 #### `isObject(v)`
@@ -2573,6 +2737,21 @@ A table to export.
 | `move` | `function(PointerEvent): void` |  |
 | `end` | `function(PointerEvent, boolean, boolean): void` | (event, committed, moved): committed is false after Escape or a cancel |
 
+#### `MaskChipOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[compact]` | `boolean` | dots only, for a narrow cell (the words stay in the label and the tooltip) |
+| `[words]` | `boolean` | show the registered words beside the dots (a record panel, a form field) |
+
+#### `Notice` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` | the notice's identity (the same id is the same notice: announced once, replaced in place) |
+| `text` | `string` | the words, a fact about the whole scope ("Partial data: 2 of 5 desks answered") |
+| `[tone='info']` | `('info'\|'good'\|'warn'\|'bad')` |  |
+
 #### `ChipOptions` : `Object`
 
 | Name | Type | Meaning |
@@ -2593,6 +2772,7 @@ A table to export.
 | `[overlay]` | `boolean` | laid over its host's content (absolute, the host is positioned): a grid's empty message, a chart's loading |
 | `[lines=3]` | `number` | loading: the skeleton's bars |
 | `[role]` | `string` | the ARIA role (default: alert for an error, status otherwise; "presentation" inside a listbox) |
+| `[reason]` | `string` | restricted: the reason word the host registered (registerMaskReasons); an unknown or no reason is the plain "Restricted" |
 | `[since]` | `string` | stale: when the figures were fresh, as the page shows it ("12:04", "3 min ago") |
 
 #### `TourOptions` : `Object`
@@ -18460,7 +18640,7 @@ An answer read into helpers: the index of a column by name, the rows, whether a 
 |---|---|---|
 | `res` | `{columns: Array&lt;{name: string}&gt;, rows: Array&lt;Array&lt;*&gt;&gt;, meta: Object}` |  |
 
-Returns `{names: string[], rows: Array&lt;Array&lt;*&gt;&gt;, masked: Set&lt;string&gt;, at: function(string): number, isMasked: function(string): boolean}`.
+Returns `{names: string[], rows: Array&lt;Array&lt;*&gt;&gt;, masked: Set&lt;string&gt;, at: function(string): number, isMasked: function(string): boolean, restricted: function(string): string}`.
 
 #### `reportSeries(spec, res, other)`
 

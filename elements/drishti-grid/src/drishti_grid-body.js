@@ -19,7 +19,7 @@
    (total, ◆ non-additive total, pending server figure, loading block), the range, the focus, conditional formats and the flash of a
    live change. Pointer work: click and Shift+click, drag a range, the context menu, header sort, the column menu, a group's toggle,
    resize and autosize by the handle, the row checkboxes. */
-import { h, stateBlock, showState, chipList, isListValue } from '../../drishti-core/src/drishti_index.js';
+import { h, stateBlock, showState, chipList, isListValue, isMasked, maskChip } from '../../drishti-core/src/drishti_index.js';
 import { GridPointer } from './drishti_grid-pointer.js';
 import { DENSITIES } from './drishti_grid-model-base.js';
 import { getValue, formatValue } from './drishti_columns.js';
@@ -489,6 +489,8 @@ export class GridBody extends GridPointer {
       const box = h(doc, 'span', { cls: 'dg-text' });
       box.appendChild(deco.content);
       cell.appendChild(box);
+    } else if (isMasked(value)) {                                           // a restricted value: the one chip, its words as the label
+      cell.appendChild(maskChip(doc, value, { compact: true }));
     } else if (drawn !== null && drawn !== undefined && drawn !== '') {
       cell.appendChild(typeof drawn === 'string' ? h(doc, 'span', { cls: 'dg-text', text: drawn }) : drawn);
     } else if (leafRow && (col.type === 'list' || isListValue(value))) {

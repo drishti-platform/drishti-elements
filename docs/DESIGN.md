@@ -79,9 +79,23 @@ Everything that belongs to the host is an option:
 
 Formats (numbers, money, percentages, dates, durations, "3 min ago", with half-up rounding), the themes and the switch, the API client (cancellation,
 retries, an error in words), a typed event bus, accessibility helpers (live region, focus trap, roving tab index), the one resize component, the keymap
-(one registry, conflicts refused), dialogs, menus, toasts and popovers, the state kit (loading, empty, error, offline blocks), chips for list
+(one registry, conflicts refused), dialogs, menus, toasts and popovers, the state kit (loading, empty, error, stale, restricted blocks), the restricted value and its chip, the notice slot, chips for list
 attributes ("+N more"), the command palette, the dock, the CSV writer, typed number reading, and the loader that loads other libraries with their sheets and
 engines once each.
+
+**One restricted value.** A value the reader may not see is `{"$masked": true, "reason": "<word>"}`; the reason is optional. The host registers
+the words of each reason (`registerMaskReasons`); no library names a reason, and a reason that is not registered draws the plain mask (the word
+may be the host's internal name). `maskChip(doc, value, {compact, words})` is the only drawing of it, in every library: a pill of dots
+(`aria-hidden`), `role="img"` with the label "Restricted: <words>" and the same words as the tooltip, drawn in the muted ink on the second
+ground (4.5:1 in every theme), classes and tokens only, no style attribute. What is copied or exported is `maskText`, "Restricted (<reason
+word>)" or "Restricted"; the value itself was never sent, so no figure can leak through a copy. A total over restricted members is restricted
+(`aggregate`), with the reason when they share one. The state kit's fifth state, `restricted`, is the same words for a whole block. A component
+never edits, sorts, filters or groups on what it cannot see; it says so in words.
+
+**One notice slot.** The facts about a panel's whole scope ("Partial data: 2 of 5 answered", "As of 10:04") are `notices: [{id, text, tone?}]`
+(tone: info, good, warn, bad). `NoticeSlot` is the one drawing: a polite status region in the card chrome, hidden when empty; a notice with a
+new id, or new words under its id, is drawn in place and announced once; an unchanged notice is not touched. A library puts the slot's element
+in its chrome and feeds it its panel's notices; it never draws its own line for the same thing.
 
 ## 6. drishti-grid
 

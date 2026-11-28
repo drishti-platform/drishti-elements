@@ -24,8 +24,8 @@
 
   demos.push(fn({
     id: 'states', title: 'States: empty, loading, error, stale', about: 'drishti_states.js', types: ['StateOptions'],
-    summary: 'The four states every component shows in place of its content, drawn one way: empty (and why), a loading skeleton, an error with a fix, stale figures with their age. Reduced motion stills the skeleton.',
-    extra: [{ name: 'state', control: { kind: 'select', values: ['empty', 'loading', 'error', 'stale'] }, desc: 'The state shown.' },
+    summary: 'The five states every component shows in place of its content, drawn one way: empty (and why), a loading skeleton, an error with a fix, stale figures with their age, restricted (the reader may not see it). Reduced motion stills the skeleton.',
+    extra: [{ name: 'state', control: { kind: 'select', values: ['empty', 'loading', 'error', 'stale', 'restricted'] }, desc: 'The state shown.' },
       { name: 'compact', control: { kind: 'switch' }, desc: 'A row in a list or a cell, not a panel.' }],
     values: { state: 'error', compact: false, text: 'The VaR could not be computed.' },
     examples: [{ title: 'Error with a fix', values: {} }, { title: 'Loading skeleton', values: { state: 'loading' } }, { title: 'Stale', values: { state: 'stale', text: 'These figures are old.' } },
@@ -38,6 +38,31 @@
       return done(el);
     },
     code: () => ({ js: "const block = Drishti.elements.core.stateBlock(document, 'error', {\n  text: 'The VaR could not be computed.',\n  fix: { label: 'Retry', run: () => reload() }\n});\nhost.appendChild(block);", element: '<!-- any host element -->' })
+  }));
+
+  demos.push(fn({
+    id: 'restricted', title: 'Restricted values and notices', about: 'drishti_restricted.js', types: ['MaskChipOptions', 'Notice'],
+    summary: 'A value the reader may not see is {"$masked": true, "reason": "..."}: the host registers the words of each reason, and every component draws the same chip (dots for the eye, "Restricted: <words>" for a screen reader, "Restricted (<word>)" in a copy). A panel shows the facts about its whole scope as notices: one status line, each announced once.',
+    extra: [{ name: 'reason', control: { kind: 'select', values: ['desk', 'role', 'unregistered', ''] }, desc: 'The reason word of the restricted value (the first two are registered by this demo; an unknown one draws the plain mask).' },
+      { name: 'words', control: { kind: 'switch' }, desc: 'Show the registered words beside the dots.' },
+      { name: 'partial', control: { kind: 'switch' }, desc: 'A notice for the whole panel: partial data.' }],
+    values: { reason: 'desk', words: true, partial: true },
+    examples: [{ title: 'A registered reason', values: {} }, { title: 'An unknown reason: the plain mask', values: { reason: 'unregistered', words: false } }, { title: 'No notice', values: { partial: false } }],
+    mount: function (host, values, ctx) {
+      const C = ctx.E.core, doc = host.ownerDocument;
+      C.registerMaskReasons({ desk: 'your desk may not see this', role: 'your role may not see this' });
+      const box = doc.createElement('div');
+      const slot = C.noticeSlot(doc, values.partial ? [{ id: 'partial', text: 'Partial data: 2 of 5 desks answered', tone: 'warn' }, { id: 'asof', text: 'As of 10:04' }] : []);
+      const line = doc.createElement('p');
+      line.appendChild(doc.createTextNode('Amount: '));
+      line.appendChild(C.maskChip(doc, C.restrictedValue(values.reason || undefined), { words: !!values.words }));
+      const copy = doc.createElement('p');
+      copy.textContent = 'In a copy or an export: ' + C.maskText(C.restrictedValue(values.reason || undefined));
+      box.appendChild(slot.el); box.appendChild(line); box.appendChild(copy);
+      host.appendChild(box);
+      return done(box);
+    },
+    code: () => ({ js: "const core = Drishti.elements.core;\ncore.registerMaskReasons({ desk: 'your desk may not see this' });   // the host's words\nconst chip = core.maskChip(document, { $masked: true, reason: 'desk' }, { words: true });\nconst notices = core.noticeSlot(document, [{ id: 'partial', text: 'Partial data: 2 of 5 desks answered', tone: 'warn' }]);\nhost.append(notices.el, chip);\ncore.maskText({ $masked: true, reason: 'desk' });   // 'Restricted (desk)' in a copy", element: '<!-- any host element -->' })
   }));
 
   demos.push(fn({

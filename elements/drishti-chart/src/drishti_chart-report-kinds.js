@@ -20,6 +20,7 @@
    heatmap, scatter and bubble, gauge, funnel, histogram (bins from the server), box plot (figures from the server), the rolling line of a
    live visual and a card's sparkline. Every number is the server's; the host formats it (env.fmt). Moved here from Drishti's BI
    (drishti_bi-visuals.js, drishti_bi-visuals-format.js, drishti_bi-multiples.js), series for series. */
+import { maskText, restrictedValue } from '../../drishti-core/src/drishti_index.js';
 
 /**
  * The host's adapter: how the report's page reads, formats and colours what a chart draws.
@@ -45,12 +46,14 @@ export const REPORT_NO_DATA = 'No data for this selection. If you expected rows:
 /**
  * An answer read into helpers: the index of a column by name, the rows, whether a column is masked.
  * @param {{columns: Array<{name: string}>, rows: Array<Array<*>>, meta: Object}} res
- * @returns {{names: string[], rows: Array<Array<*>>, masked: Set<string>, at: function(string): number, isMasked: function(string): boolean}}
+ * @returns {{names: string[], rows: Array<Array<*>>, masked: Set<string>, at: function(string): number, isMasked: function(string): boolean, restricted: function(string): string}}
  */
 export function reportTable(res) {
   const names = res.columns.map((c) => c.name);
   const masked = new Set((res.meta && res.meta.masked) || []);
-  return { names, rows: res.rows, masked, at: (n) => names.indexOf(n), isMasked: (n) => masked.has(n) };
+  const reasons = (res.meta && res.meta.maskReasons) || {};            // column name to the reason word the host registered
+  return { names, rows: res.rows, masked, at: (n) => names.indexOf(n), isMasked: (n) => masked.has(n),
+    restricted: (n) => maskText(restrictedValue(reasons[n])) };       // "Restricted (<word>)": what a tooltip and the text alternative say
 }
 
 /* ---- the format's chart parts --------------------------------------------------------------------------------------------- */
@@ -218,7 +221,7 @@ export function reportSeries(spec, res, other) {
 export function reportMarks(field, s, env) {
   const items = s.cats.map((v, i) => ({
     value: v, label: s.labels[i],
-    text: s.labels[i] + ': ' + s.series.map((x) => (s.series.length > 1 ? x.name + ' ' : '') + env.fmt(x.values[i], env.numFmt(x.measure), s.tb.isMasked(x.measure))).join(', ')
+    text: s.labels[i] + ': ' + s.series.map((x) => (s.series.length > 1 ? x.name + ' ' : '') + (s.tb.isMasked(x.measure) ? s.tb.restricted(x.measure) : env.fmt(x.values[i], env.numFmt(x.measure)))).join(', ')
   }));
   return { field, items, byName: (n) => items.find((m) => m.label === n) };
 }
@@ -229,7 +232,8 @@ function tip(env, s) {
     const list = Array.isArray(p) ? p : [p];
     const lines = list.filter((x) => x.seriesName !== '__highlight').map((x) => {
       const sr = s.series.find((q) => q.name === x.seriesName) || s.series[0];
-      return x.seriesName + ': ' + env.fmt(typeof x.value === 'number' ? x.value : x.value && x.value[1], env.numFmt(sr.measure), s.tb.isMasked(sr.measure));
+      if (s.tb.isMasked(sr.measure)) { return x.seriesName + ': ' + s.tb.restricted(sr.measure); }
+      return x.seriesName + ': ' + env.fmt(typeof x.value === 'number' ? x.value : x.value && x.value[1], env.numFmt(sr.measure));
     });
     return list[0].name + '\n' + lines.join('\n');
   };

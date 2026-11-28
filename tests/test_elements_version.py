@@ -28,13 +28,13 @@ MANIFEST = ROOT / "elements" / "drishti_elements.json"
 RAW = json.loads(MANIFEST.read_text(encoding="utf-8"))
 VERSION = RAW["elements"]
 LIBS = "core|inputs|grid|chart|data|designer|graph|tree|events|views"
-NAMED = re.compile(r"\bdrishti-(?:%s) (\d+\.\d+\.\d+(?:-rc\.\d+)?)" % LIBS)
+NAMED = re.compile(r"\bdrishti-(?:%s) (\d+\.\d+\.\d+(?:-rc\.\d+|-SNAPSHOT)?)" % LIBS)
 SCANNED = ("elements", "gallery", "tools", "tests", "docs", "css", "README.md", "CHANGELOG.md")
 SKIPPED = ("tests/test_elements_version.py", "node_modules", "/vendor/", ".venv", "dist/", "gallery/drishti_catalogue.js", "docs/API.md", "CHANGELOG.md")
 
 
 def test_the_version_is_one_semver_and_no_library_has_its_own():
-    assert re.fullmatch(r"\d+\.\d+\.\d+(?:-rc\.\d+)?", VERSION), VERSION        # a release, or a release candidate
+    assert re.fullmatch(r"\d+\.\d+\.\d+(?:-rc\.\d+|-SNAPSHOT)?", VERSION), VERSION        # a release, or a release candidate
     assert [n for n, spec in RAW["libraries"].items() if "version" in spec] == []
 
 
@@ -50,7 +50,7 @@ def test_every_bundle_and_the_generated_manifest_carry_that_version():
 def test_the_reference_the_catalogue_and_the_changelog_say_it():
     assert (ROOT / "docs/API.md").read_text(encoding="utf-8").count(f"# Drishti Elements {VERSION}: the API reference") == 1
     assert f'"elements":"{VERSION}"' in (ROOT / "gallery" / "drishti_catalogue.js").read_text(encoding="utf-8").replace(" ", "")
-    assert re.search(r"^## " + re.escape(VERSION) + r"\b", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
+    assert re.search(r"^## " + re.escape(VERSION.replace("-SNAPSHOT", "")) + r"\b", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
 
 
 def _texts():

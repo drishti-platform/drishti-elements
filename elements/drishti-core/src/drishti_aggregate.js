@@ -101,6 +101,21 @@ export function unregisterAggFunc(name) { return CUSTOM.delete(name); }
 export function isMasked(v) { return v !== null && typeof v === 'object' && v.$masked === true; }
 
 /**
+ * The aggregate of restricted values: {"$masked": true}, with a reason only when every restricted member names the same one.
+ * @param {Iterable<*>} values (members that are not restricted are ignored)
+ * @returns {{$masked: true, reason?: string}}
+ */
+export function mergeMasks(values) {
+  let reason = '', first = true;
+  for (const v of values) {
+    if (!isMasked(v)) { continue; }
+    const r = typeof v.reason === 'string' ? v.reason : '';
+    if (first) { reason = r; first = false; } else if (reason !== r) { reason = ''; }
+  }
+  return reason ? { $masked: true, reason: reason } : { $masked: true };
+}
+
+/**
  * The aggregate of some values by a function (a one-off: a selection's figure, a group's, a chart's category). The mask is never summed:
  * a masked member makes every numeric aggregation (sum, min, max, avg) masked, and a distinct count counts all masks as one value.
  * @param {Iterable<*>} values
@@ -111,8 +126,9 @@ export function aggregate(values, func) {
   const f = aggFunc(func);
   if (!f) { throw new Error('the browser does not compute ' + func + ': ask the server'); }
   let st = f.init(), masked = false;
-  for (const v of values) {
+  const all = Array.isArray(values) ? values : Array.from(values);
+  for (const v of all) {
     if (isMasked(v)) { masked = true; st = f.add(st, f.name === 'count_distinct' ? '\u2022' : v); } else { st = f.add(st, v); }
   }
-  return masked && f.numeric ? { $masked: true } : f.result(st);
+  return masked && f.numeric ? mergeMasks(all) : f.result(st);
 }

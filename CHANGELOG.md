@@ -17,6 +17,20 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 3.4.0 (unreleased)
+
+- **One restricted value and one chip** (drishti-core): a value the reader may not see is `{"$masked": true, "reason": "<word>"}` (the reason is
+  optional). `registerMaskReasons({word: words})` is how a host gives each reason word its words (a library names none); `maskChip(doc, value,
+  {compact, words})` is the only drawing (dots for the eye, `aria-label` "Restricted: <words>", a tooltip, tokens only, no style attribute); an
+  unknown reason draws the plain mask; `maskText` is the copy and export text, "Restricted (<word>)"; `restrictedValue`, `maskReason`,
+  `maskWords`, `maskLabel`, `maskReasons`, `clearMaskReasons`. `aggregate` keeps a reason on a masked total when every masked member names the
+  same one (`mergeMasks`). The state kit has a fifth state, `restricted`.
+- **A notice slot** (drishti-core): `notices: [{id, text, tone?}]` as `NoticeSlot` / `noticeSlot(doc, list)`, `normalizeNotices`, `noticeLine`:
+  one status line in a card's chrome, a notice announced once (when its id appears or its words change), tones info, good, warn, bad.
+- drishti-grid: a restricted cell draws the chip, and its copy and export text (`formatValue`) is "Restricted (<word>)". drishti-chart: a
+  report's tooltip and mark text say "Restricted (<word>)" for a masked measure (`meta.maskReasons`: column to reason word).
+- The version is 3.4.0-SNAPSHOT; the bundle budget of drishti-core is raised to 200,000 and the state sheet's to 6,000 (the chip, the slot).
+
 ## 3.3.3 (unreleased)
 
 * drishti-views: `ViewModel.selects` restored: a click or Enter on a table row (its `pick`) or a bar (its label) in a panel a `selects` entry names sets that entry's control (the same value again clears it), through the control's `change` (effects, bind, `control-change`); the rows and bars whose pick is the control's value are marked (`aria-selected`, `.dv-picked`); the status region says what was set.

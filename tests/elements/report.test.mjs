@@ -21,6 +21,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../../elements/drishti-chart/src/drishti_chart-report.js';
+import { registerMaskReasons, clearMaskReasons } from '../../elements/drishti-core/src/drishti_index.js';
 
 const T = { ink: '#111111', muted: '#777777', border: '#dddddd', surface: '#ffffff', 'surface-2': '#f4f4f4', link: '#1f5fbf', pos: '#2e8b57', neg: '#c62828', mono: 'monospace',
   accent: '#d9822b', ok: '#2ca02c', warn: '#9467bd', bad: '#8c564b', faint: '#cccccc' };
@@ -183,4 +184,16 @@ test('Chart any table: two value axes, stacks, a pie, decals and dashes past the
   assert.equal(m.series[10].itemStyle.color, T.faint);
   const allowed = new Set(Object.values(T));
   [c, st, pie, m].forEach((x) => { const found = colours(x, []); assert.ok(found.length && found.every((v) => allowed.has(v)), found.filter((v) => !allowed.has(v)).join(',')); });
+});
+
+test('a masked measure reads "Restricted (<word>)" in a mark\'s words and in the tooltip, with the host\'s reason (meta.maskReasons); no reason is "Restricted"', () => {
+  registerMaskReasons({ desk: 'your desk may not see this' });
+  const masked = answer(['desk', 'pnl', 'var'], [['FX', null, 3], ['Rates', null, 2]], { masked: ['pnl'], maskReasons: { pnl: 'desk' } });
+  assert.equal(R.reportTable(masked).restricted('pnl'), 'Restricted (desk)');
+  assert.equal(R.reportTable(answer(['pnl'], [], { masked: ['pnl'] })).restricted('pnl'), 'Restricted');
+  const b = R.reportOption({ id: 'v', type: 'column', wells: { axis: ['desk'], values: ['pnl', 'var'] } }, masked, env());
+  assert.equal(b.marks.items[0].text, 'FX: pnl Restricted (desk), var 3');
+  const tip = b.option.tooltip.formatter([{ name: 'FX', seriesName: 'pnl', value: null }, { name: 'FX', seriesName: 'var', value: 3 }]);
+  assert.equal(tip, 'FX\npnl: Restricted (desk)\nvar: 3');
+  clearMaskReasons();
 });
