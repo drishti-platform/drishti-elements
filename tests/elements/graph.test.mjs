@@ -251,3 +251,32 @@ test('the bundle registers drishti-graph with the modes, events and layouts', ()
   assert.deepEqual(Array.from(B.LAYOUTS), Array.from(G.LAYOUTS));
   assert.equal(typeof B.Graph, 'function');
 });
+
+test('a group shows the count the host gave (a map by value or id, or a function), else the members loaded', () => {
+  const m = new G.GraphModel(DATA());
+  const plain = G.visibleGraph(m, { groupBy: 'country' }, MEASURES).nodes.filter((n) => n._group);
+  assert.deepEqual(plain.map((n) => n.count), plain.map((n) => n.members.length));
+  const byValue = G.visibleGraph(m, { groupBy: 'country', groupCounts: { GB: 120 } }, MEASURES).nodes.filter((n) => n._group);
+  assert.equal(byValue.find((n) => n.country === 'GB').label, 'GB (120)');
+  assert.equal(byValue.find((n) => n.country === 'US').count, byValue.find((n) => n.country === 'US').members.length);
+  const byFn = G.visibleGraph(m, { groupBy: 'country', groupCounts: (v) => (v === 'US' ? 7 : null) }, MEASURES).nodes.filter((n) => n._group);
+  assert.equal(byFn.find((n) => n.country === 'US').label, 'US (7)');
+  const bad = G.visibleGraph(m, { groupBy: 'country', groupCounts: { GB: -3, US: 'x' } }, MEASURES).nodes.filter((n) => n._group);
+  assert.equal(bad.find((n) => n.country === 'GB').count, bad.find((n) => n.country === 'GB').members.length);
+});
+
+test('an edge given by an id that exists is an upsert in a transaction; a restricted label is kept as the restricted value and read as words', () => {
+  const m = new G.GraphModel({ nodes: [{ id: 'a' }, { id: 'b', label: { $masked: true, reason: 'entitlement' } }], edges: [{ id: 'e1', source: 'a', target: 'b', label: 'x' }] });
+  const r = m.applyTransaction({ addEdges: [{ id: 'e1', source: 'a', target: 'b', label: { $masked: true }, weight: 3 }, { id: 'e2', source: 'b', target: 'a' }] });
+  assert.deepEqual(r.addedEdges, ['e2']);
+  assert.equal(r.updated, 1);
+  assert.equal(m.edges.size, 2);
+  assert.equal(m.edges.get('e1').weight, 3);
+  assert.equal(m.edges.get('e1').label, 'Restricted');
+  assert.deepEqual(m.edges.get('e1').restricted, { $masked: true });
+  assert.equal(m.node('b').label, 'Restricted');
+  assert.equal(m.node('b').restricted.reason, 'entitlement');
+  m.applyTransaction({ updateNodes: [{ id: 'b', label: 'Plain' }] });
+  assert.equal(m.node('b').label, 'Plain');
+  assert.equal(m.node('b').restricted, undefined);
+});

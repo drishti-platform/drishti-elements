@@ -120,7 +120,8 @@ export function shapePath(ctx, shape, x, y, r) {
  * @property {Object} theme drishti-core's VisualTheme
  * @property {number} labelSize
  * @property {?Array<{x: number, y: number}>} lasso screen points
- * @property {?Set<string>} [highlight] nodes a search matched: the others dimmed
+ * @property {?Set<string>} [highlight] nodes a search or a host marked: each drawn with a ring, the others dimmed unless dim is false
+ * @property {boolean} [dim=true] false: the highlight rings its nodes and dims nothing
  */
 
 /** The tones of a status badge. */
@@ -161,11 +162,11 @@ export class CanvasRenderer {
     ctx.clearRect(0, 0, w, h);
     const X = (p) => p.x * k + t.tx, Y = (p) => p.y * k + t.ty, pad = 40;
     const onScreen = (p, r) => { const x = X(p), y = Y(p); return x > -pad - r && y > -pad - r && x < w + pad + r && y < h + pad + r; };
-    const focusing = f.selected.size > 0 || !!f.path || !!f.highlight;
+    const dimming = !!f.highlight && f.dim !== false, focusing = f.selected.size > 0 || !!f.path || dimming;
     const near = new Set();
     if (f.selected.size && !f.path) { f.edges.forEach((e) => { if (f.selected.has(e.source)) { near.add(e.target); } if (f.selected.has(e.target)) { near.add(e.source); } }); }
     const marked = (id) => f.selected.has(id) || near.has(id) || (f.path && f.path.nodes.has(id));
-    const lit = (id) => !focusing || (f.highlight ? f.highlight.has(id) || f.selected.has(id) : marked(id));
+    const lit = (id) => !focusing || (dimming ? f.highlight.has(id) || f.selected.has(id) : marked(id));
     // group frames
     ctx.font = '600 ' + Math.max(9, Math.min(13, 11 * Math.sqrt(k))) + 'px ' + th.font;
     (f.frames || []).forEach((fr) => {
@@ -239,6 +240,7 @@ export class CanvasRenderer {
       ctx.strokeStyle = sel || onP ? th.tones.accent : n.id === f.focus ? th.tones.link : th.surface;
       ctx.stroke();
       if (n.id === f.focus) { ctx.setLineDash([3, 2]); ctx.lineWidth = 1.5; ctx.strokeStyle = th.tones.link; shapePath(ctx, L.shape, x, y, r + 4); ctx.stroke(); ctx.setLineDash([]); }
+      if (f.highlight && f.highlight.has(n.id)) { ctx.setLineDash([]); ctx.lineWidth = 2; ctx.strokeStyle = th.tones.accent; shapePath(ctx, L.shape, x, y, r + 5); ctx.stroke(); }   // the ring: a mark a host set, solid (the focus is dashed)
       if (n.pinned) { ctx.fillStyle = th.ink; ctx.beginPath(); ctx.arc(x + r * 0.75, y - r * 0.75, 2.4, 0, Math.PI * 2); ctx.fill(); }
       if (n.status && STATUS[n.status]) { ctx.fillStyle = th.tones[STATUS[n.status]]; ctx.strokeStyle = th.surface; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x + r * 0.85, y + r * 0.7, Math.max(3, r * 0.38), 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
       drawnN++;
@@ -250,7 +252,7 @@ export class CanvasRenderer {
     f.nodes.forEach((n) => {
       const p = f.pos.get(n.id), L = f.look.get(n.id);
       if (!p || !L) { return; }
-      const special = f.selected.has(n.id) || n.id === f.hover || n.id === f.focus || (f.path && f.path.nodes.has(n.id)) || n._group;
+      const special = f.selected.has(n.id) || n.id === f.hover || n.id === f.focus || (f.path && f.path.nodes.has(n.id)) || (f.highlight && f.highlight.has(n.id)) || n._group;
       if (!special && (many ? room < 1.6 : room < 0.55)) { return; }
       if (!special && focusing && !lit(n.id)) { return; }
       if (!onScreen(p, 0)) { return; }

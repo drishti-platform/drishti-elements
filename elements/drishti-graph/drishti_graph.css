@@ -172,3 +172,6 @@
 
 /* print and PDF: the drawing whole on a page, without its toolbar */
 @media print { .dn-tools, .dn-insp { display: none; } .dn-canvas { break-inside: avoid; } }
+
+/* the toolbar floating over the canvas (toolbar: 'overlay') */
+.dn-tb-overlay { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 4; background: color-mix(in srgb, var(--d-surface) 92%, transparent); border: 1px solid var(--d-border); border-radius: 8px; }

@@ -165,7 +165,7 @@
   })();
   /* ---- src/drishti_graph-model.js ---- */
   __m["src/drishti_graph-model.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus;
+    var EventBus = __lib("drishti-core").EventBus, isMasked = __lib("drishti-core").isMasked, maskText = __lib("drishti-core").maskText;
     const OWN = new Set(['id', 'label', 'type', 'group', 'link', 'status', 'x', 'y', 'pinned', 'focus']);
     class GraphModel {
       constructor(data, o) {
@@ -191,7 +191,7 @@
         if (old && !merge) { throw new Error('two nodes have the id ' + id); }
         const node = old ? Object.assign(old, n, { id: id }) : Object.assign({}, n, { id: id });
         if (node.label === undefined || node.label === null || node.label === '') { node.label = id; }
-        node.label = String(node.label);
+        if (isMasked(node.label)) { node.restricted = node.label; node.label = maskText(node.label); } else { node.label = String(node.label); delete node.restricted; }
         if (!old) { this.nodes.set(id, node); this.outE.set(id, new Set()); this.inE.set(id, new Set()); }
         return node;
       }
@@ -204,6 +204,7 @@
         if (old && !merge) { throw new Error('two edges have the id ' + id); }
         const edge = Object.assign(old || {}, e, { id: id, source: s, target: t });
         delete edge.from; delete edge.to;
+        if (isMasked(edge.label)) { edge.restricted = edge.label; edge.label = maskText(edge.label); }
         edge.weight = typeof edge.weight === 'number' && isFinite(edge.weight) ? edge.weight : 1;
         if (old && (old.source !== s || old.target !== t)) { this.unindex(old); }
         this.edges.set(id, edge);
@@ -223,7 +224,9 @@
         });
         (tx.addNodes || []).forEach((n) => { if (this.nodes.has(String(n.id))) { this.putNode(n, true); out.updated++; } else { out.addedNodes.push(this.putNode(n, false).id); } });
         (tx.updateNodes || []).forEach((n) => { if (this.nodes.has(String(n.id))) { this.putNode(n, true); out.updated++; } });
-        (tx.addEdges || []).forEach((e) => { out.addedEdges.push(this.putEdge(e, false).id); });
+        (tx.addEdges || []).forEach((e) => {
+          if (e.id !== undefined && e.id !== null && this.edges.has(String(e.id))) { this.putEdge(e, true); out.updated++; } else { out.addedEdges.push(this.putEdge(e, false).id); }   // an edge given by an id that exists is an upsert, like a node
+        });
         (tx.updateEdges || []).forEach((e) => { if (e.id !== undefined && this.edges.has(String(e.id))) { this.putEdge(e, true); out.updated++; } });
         this.changed({ transaction: out });
         return out;
@@ -317,7 +320,7 @@
       const nodes = [];
       keep.forEach((id) => { if (!memberOf.has(id)) { nodes.push(model.nodes.get(id)); } });
       groups.forEach((ids, g) => {
-        const value = g.slice(g.indexOf('=') + 1), first = model.nodes.get(ids[0]), node = { id: g, label: value + ' (' + ids.length + ')', type: by === 'type' ? first.type : 'group', members: ids, _group: true };
+        const value = g.slice(g.indexOf('=') + 1), hostCount = hostCountOf(st.groupCounts, g, value), count = hostCount === null ? ids.length : hostCount, first = model.nodes.get(ids[0]), node = { id: g, label: value + ' (' + count + ')', count: count, type: by === 'type' ? first.type : 'group', members: ids, _group: true };
         node[by] = value;
         Object.keys(measures || {}).forEach((f) => {
           if (measures[f].additive === false) { return; }
@@ -339,6 +342,11 @@
       });
       merged.forEach((m) => edges.push(m));
       return { nodes, edges, groups, memberOf };
+    }
+    function hostCountOf(given, gid, value) {
+      if (!given) { return null; }
+      const v = typeof given === 'function' ? given(value, gid) : (given[gid] !== undefined ? given[gid] : given[value]);
+      return typeof v === 'number' && isFinite(v) && v >= 0 ? v : null;
     }
     function valuesOf(nodes, f) { const out = []; nodes.forEach((n) => { if (typeof n[f] === 'number' && isFinite(n[f])) { out.push(n[f]); } }); return out; }
     function encode(vis, st, o) {
@@ -706,11 +714,11 @@
         ctx.clearRect(0, 0, w, h);
         const X = (p) => p.x * k + t.tx, Y = (p) => p.y * k + t.ty, pad = 40;
         const onScreen = (p, r) => { const x = X(p), y = Y(p); return x > -pad - r && y > -pad - r && x < w + pad + r && y < h + pad + r; };
-        const focusing = f.selected.size > 0 || !!f.path || !!f.highlight;
+        const dimming = !!f.highlight && f.dim !== false, focusing = f.selected.size > 0 || !!f.path || dimming;
         const near = new Set();
         if (f.selected.size && !f.path) { f.edges.forEach((e) => { if (f.selected.has(e.source)) { near.add(e.target); } if (f.selected.has(e.target)) { near.add(e.source); } }); }
         const marked = (id) => f.selected.has(id) || near.has(id) || (f.path && f.path.nodes.has(id));
-        const lit = (id) => !focusing || (f.highlight ? f.highlight.has(id) || f.selected.has(id) : marked(id));
+        const lit = (id) => !focusing || (dimming ? f.highlight.has(id) || f.selected.has(id) : marked(id));
         ctx.font = '600 ' + Math.max(9, Math.min(13, 11 * Math.sqrt(k))) + 'px ' + th.font;
         (f.frames || []).forEach((fr) => {
           ctx.fillStyle = th.ground; ctx.strokeStyle = th.border; ctx.lineWidth = 1;
@@ -780,6 +788,7 @@
           ctx.strokeStyle = sel || onP ? th.tones.accent : n.id === f.focus ? th.tones.link : th.surface;
           ctx.stroke();
           if (n.id === f.focus) { ctx.setLineDash([3, 2]); ctx.lineWidth = 1.5; ctx.strokeStyle = th.tones.link; shapePath(ctx, L.shape, x, y, r + 4); ctx.stroke(); ctx.setLineDash([]); }
+          if (f.highlight && f.highlight.has(n.id)) { ctx.setLineDash([]); ctx.lineWidth = 2; ctx.strokeStyle = th.tones.accent; shapePath(ctx, L.shape, x, y, r + 5); ctx.stroke(); }   // the ring: a mark a host set, solid (the focus is dashed)
           if (n.pinned) { ctx.fillStyle = th.ink; ctx.beginPath(); ctx.arc(x + r * 0.75, y - r * 0.75, 2.4, 0, Math.PI * 2); ctx.fill(); }
           if (n.status && STATUS[n.status]) { ctx.fillStyle = th.tones[STATUS[n.status]]; ctx.strokeStyle = th.surface; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x + r * 0.85, y + r * 0.7, Math.max(3, r * 0.38), 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
           drawnN++;
@@ -790,7 +799,7 @@
         f.nodes.forEach((n) => {
           const p = f.pos.get(n.id), L = f.look.get(n.id);
           if (!p || !L) { return; }
-          const special = f.selected.has(n.id) || n.id === f.hover || n.id === f.focus || (f.path && f.path.nodes.has(n.id)) || n._group;
+          const special = f.selected.has(n.id) || n.id === f.hover || n.id === f.focus || (f.path && f.path.nodes.has(n.id)) || (f.highlight && f.highlight.has(n.id)) || n._group;
           if (!special && (many ? room < 1.6 : room < 0.55)) { return; }
           if (!special && focusing && !lit(n.id)) { return; }
           if (!onScreen(p, 0)) { return; }
@@ -927,7 +936,7 @@
   })();
   /* ---- src/drishti_graph-chrome.js ---- */
   __m["src/drishti_graph-chrome.js"] = (function () {
-    var h = __lib("drishti-core").h, stateBlock = __lib("drishti-core").stateBlock, formatNumber = __lib("drishti-core").formatNumber;
+    var h = __lib("drishti-core").h, stateBlock = __lib("drishti-core").stateBlock, formatNumber = __lib("drishti-core").formatNumber, maskChip = __lib("drishti-core").maskChip;
     var FUNCTION_KEYS = __m["src/drishti_graph-terminal.js"].FUNCTION_KEYS;
     var selectElement = __lib("drishti-inputs").selectElement;
     const GRAPH_MODES = Object.freeze(['inspector', 'table', 'terminal']);
@@ -999,6 +1008,8 @@
           h(doc, 'button', { cls: 'dn-fk-b', attrs: { type: 'button', 'data-fk': k }, on: { click: () => G.functionKey(k) } }, [h(doc, 'b', { text: k === 'Escape' ? 'Esc' : k }), ' ' + FUNCTION_KEYS[k]])));
         P.shell = h(doc, 'div', { cls: 'dn-shell dn-shell-c' }, [P.cmd, P.cv, P.out, P.tableHost, P.fk, P.adj, P.status]);
       }
+      P.toolbar.hidden = G.o.toolbar === 'none';
+      if (G.o.toolbar === 'overlay') { P.cv.appendChild(P.toolbar); P.toolbar.classList.add('dn-tb-overlay'); }
       return P;
     }
     function renderRail(G, P) {
@@ -1056,8 +1067,8 @@
       G.fields().attributes.filter((a) => a !== 'type' && n[a] !== undefined && n[a] !== null && n[a] !== '').forEach((a) => kv.push(h(doc, 'span', { cls: 'dn-k', text: a }), h(doc, 'span', { cls: 'dn-v', text: String(n[a]) })));
       const look = G.lookOf(n.id) || {};
       return h(doc, 'div', {}, [
-        h(doc, 'div', { cls: 'dn-ttl' }, [swatch(doc, look.colour, look.shape), h(doc, 'span', { text: n.label }), h(doc, 'span', { cls: 'dn-ty', text: G.typeLabel(n.type) })]),
-        h(doc, 'div', { cls: 'dn-sub', text: n.id + (n.pinned ? ' · pinned' : '') + (n.members ? ' · a group of ' + n.members.length : '') }),
+        h(doc, 'div', { cls: 'dn-ttl' }, [swatch(doc, look.colour, look.shape), n.restricted ? maskChip(doc, n.restricted, { words: true }) : h(doc, 'span', { text: n.label }), h(doc, 'span', { cls: 'dn-ty', text: G.typeLabel(n.type) })]),
+        h(doc, 'div', { cls: 'dn-sub', text: n.id + (n.pinned ? ' · pinned' : '') + (n.members ? ' · a group of ' + (n.count !== undefined ? n.count : n.members.length) : '') }),
         h(doc, 'div', { cls: 'dn-kv' }, kv),
         h(doc, 'div', { cls: 'dn-acts' }, n.members ? [act('open', 'Open the group', () => G.openGroup(n.id), true)] : [
           act('explain', 'Explain', () => G.explain(n.id), true), act('expand', 'Expand', () => G.expand(n.id)), act('collapse', 'Collapse', () => G.collapse(n.id)),
@@ -1076,7 +1087,8 @@
         h(doc, 'span', { text: 'layout ' + st.layout + (s.layoutMs !== null ? ' in ' + s.layoutMs + ' ms' : '') }),
         h(doc, 'span', { text: 'frame ' + s.frameMs + ' ms' }),
         G.selection().length ? h(doc, 'span', { text: G.selection().length + ' selected' }) : null,
-        s.path ? h(doc, 'span', { cls: 'dn-warn', text: 'path: ' + s.path + ' hops' }) : null,
+        s.path ? h(doc, 'span', { cls: 'dn-warn', text: (G.path && G.path.label ? G.path.label + ': ' : 'path: ') + s.path + ' hops' }) : null,
+        G.highlighted && G.highlightLabel ? h(doc, 'span', { cls: 'dn-warn', text: G.highlightLabel + ': ' + G.highlighted.size + ' marked' }) : null,
         st.groupBy ? h(doc, 'span', { cls: 'dn-warn', text: 'grouped by ' + st.groupBy }) : null,
         s.hidden ? h(doc, 'span', { text: s.hidden + ' not drawn' }) : null];
       P.status.replaceChildren(...parts.filter(Boolean));
@@ -1367,7 +1379,7 @@
   })();
   /* ---- src/drishti_graph-base.js ---- */
   __m["src/drishti_graph-base.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus, visualTheme = __lib("drishti-core").visualTheme, formatterFor = __lib("drishti-core").formatterFor, DENSITIES = __lib("drishti-core").DENSITIES;
+    var EventBus = __lib("drishti-core").EventBus, visualTheme = __lib("drishti-core").visualTheme, formatterFor = __lib("drishti-core").formatterFor, maskChip = __lib("drishti-core").maskChip, DENSITIES = __lib("drishti-core").DENSITIES;
     var GraphModel = __m["src/drishti_graph-model.js"].GraphModel;
     var visibleGraph = __m["src/drishti_graph-scene.js"].visibleGraph, encode = __m["src/drishti_graph-scene.js"].encode;
     var LAYOUTS = __m["src/drishti_graph-layout.js"].LAYOUTS, runLayout = __m["src/drishti_graph-layout.js"].layout, bounds = __m["src/drishti_graph-layout.js"].bounds;
@@ -1394,7 +1406,7 @@
         this.measures = {};
         (o.measures || []).forEach((m) => { this.measures[m.field] = m; });
         this.st = { mode: o.mode, density: DENSITIES.includes(o.density) ? o.density : 'compact', layout: o.layout, groupBy: o.groupBy || null, sizeBy: o.sizeBy || null,
-          colourBy: o.colourBy || 'type', typesOff: new Set(o.typesOff || []), hidden: new Set(), collapsed: new Set(), openGroups: new Set() };
+          colourBy: o.colourBy || 'type', typesOff: new Set(o.typesOff || []), hidden: new Set(), collapsed: new Set(), openGroups: new Set(), groupCounts: o.groupCounts || null };
         this.selected = new Set(); this.path = null; this.pos = new Map(); this.frames = []; this.t = { k: 1, tx: 0, ty: 0 }; this.size = { w: 800, h: 500 };
         this.focusId = null; this.hoverId = null; this.lassoOn = false; this.lassoPts = null; this.layoutMs = null; this.fitted = false; this.raf = 0; this.run = 0;
         this.build();
@@ -1526,7 +1538,7 @@
         const th = this.theme();
         return { nodes: this.vis.nodes, edges: this.vis.edges, pos: this.pos, look: this.enc.nodes, edgeLook: this.enc.edges, frames: this.frames, selected: this.selected,
           path: this.path ? { nodes: new Set(this.path.nodes), edges: new Set(this.path.edges) } : null, hover: this.hoverId, focus: this.focusId,
-          directed: this.model.directed, highlight: this.highlighted || null, theme: th, labelSize: this.st.density === 'comfortable' ? 12 : this.st.density === 'terminal' ? 10.5 : 11, lasso: this.lassoPts };
+          directed: this.model.directed, highlight: this.highlighted || null, dim: this.highlightDim !== false, theme: th, labelSize: this.st.density === 'comfortable' ? 12 : this.st.density === 'terminal' ? 10.5 : 11, lasso: this.lassoPts };
       }
       drawNow() {
         if (!this.renderer || !this.vis) { return; }
@@ -1571,7 +1583,7 @@
         if (!id) { tip.hidden = true; this.draw(); return; }
         const n = this.byId.get(id), ms = this.measureList().filter((m) => typeof n[m.field] === 'number').slice(0, 3);
         tip.replaceChildren(this.doc.createElement('b'), ' ' + this.typeLabel(n.type) + ms.map((m) => ' · ' + (m.label || m.field) + ' ' + this.formatMeasure(m.field, n[m.field])).join(''));
-        tip.firstChild.textContent = n.label;
+        if (n.restricted) { tip.firstChild.replaceWith(maskChip(this.doc, n.restricted)); } else { tip.firstChild.textContent = n.label; }
         tip.hidden = false;
         this.placeTip(x, y);
         this.draw();
@@ -1685,7 +1697,13 @@
         this.emit('focusChanged', { id });
         this.draw();
       }
-      highlight(ids) { this.highlighted = ids ? new Set(ids) : null; this.draw(); }
+      highlight(ids, o) {
+        this.highlighted = ids && ids.length !== 0 ? new Set(ids) : null;
+        this.highlightDim = !(o && o.dim === false);
+        this.highlightLabel = this.highlighted && o && o.label ? String(o.label) : '';
+        if (this.highlighted && this.highlightLabel) { announce(this.highlightLabel + ': ' + this.highlighted.size + ' nodes'); }
+        this.draw();
+      }
       findAndShow(words) { const n = this.model.find(words, 1)[0]; if (!n || !this.byId.has(n.id)) { announce('No node matches ' + words); return null; } this.select([n.id]); this.centerOn(n.id); this.setFocus(n.id); return n.id; }
       findPath(from, to) {
         const p = shortestPath({ nodes: this.vis.nodes, edges: this.vis.edges }, from, to, { directed: false, cost: this.o.weightedPath ? (e) => 1 / Math.max(1e-9, e.weight) : null });
@@ -1695,6 +1713,24 @@
         if (p) { this.fit(p.nodes); this.emit('pathFound', Object.assign({ from, to }, p)); announce('Path of ' + (p.nodes.length - 1) + ' hops: ' + p.nodes.map((id) => this.nodeOrGroup(id).label).join(', ')); }
         else { announce('No path between them'); this.emit('pathFound', { from, to, nodes: [], edges: [], cost: null }); }
         return p;
+      }
+      showPath(p) {
+        const nodes = ((p && p.nodes) || []).map(String).filter((id) => this.byId.has(id));
+        if (!nodes.length) { this.path = null; this.draw(); return null; }
+        let edges = ((p && p.edges) || []).map(String);
+        if (!edges.length) {
+          const seen = new Set();
+          nodes.forEach((a, i) => { const b = nodes[i + 1]; if (b === undefined) { return; } this.vis.edges.forEach((e) => { if ((e.source === a && e.target === b) || (e.source === b && e.target === a)) { seen.add(e.id); } }); });
+          edges = Array.from(seen);
+        }
+        const label = p && p.label ? String(p.label) : '';
+        this.path = { nodes, edges, cost: null, label, host: true };
+        if (this.tables) { this.tables.refresh(false); }
+        this.draw();
+        this.fit(nodes);
+        this.emit('pathFound', { from: nodes[0], to: nodes[nodes.length - 1], nodes, edges, cost: null, label, host: true });
+        announce((label ? label + ': ' : 'Path: ') + nodes.length + ' nodes');
+        return this.path;
       }
       pathFromInputs() {
         const a = this.model.find(this.P.from.value, 1)[0], b = this.model.find(this.P.to.value, 1)[0];
@@ -1723,6 +1759,7 @@
       collapse(id) { this.st.collapsed.add(id); this.emit('collapsed', { id }); return this.recompute(true); }
       setGroupBy(attr) { this.st.groupBy = attr || null; this.st.openGroups = new Set(); this.clearPath(); this.emit('groupChanged', { groupBy: this.st.groupBy }); return this.recompute(true); }
       openGroup(gid) { this.st.openGroups.add(gid); this.selected.delete(gid); this.emit('groupChanged', { groupBy: this.st.groupBy, opened: gid }); return this.recompute(true); }
+      setGroupCounts(counts) { this.st.groupCounts = counts || null; return this.recompute(false); }
       pin(ids) { (ids || []).forEach((id) => { const n = this.model.node(id); if (n) { n.pinned = true; } }); this.renderParts(); this.draw(); this.emit('pinned', { ids }); }
       unpin(ids) { (ids || []).forEach((id) => { const n = this.model.node(id); if (n) { n.pinned = false; } }); this.renderParts(); this.draw(); this.emit('unpinned', { ids }); }
       hide(ids) { (ids || []).forEach((id) => this.st.hidden.add(id)); this.emit('hidden', { ids }); return this.recompute(true); }

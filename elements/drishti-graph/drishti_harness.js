@@ -76,7 +76,7 @@
   }, 20));
   const download = (name, content, type) => H.downloads.push({ name, type, size: typeof content === 'string' ? content.length : 0 });
   const stage = document.getElementById('hx-stage');
-  const base = { density, types: TYPES, measures: MEASURES, explain, expand, download, title: 'Counterparty network (synthetic)', sizeBy: 'exposure' };
+  const base = { density, types: TYPES, measures: MEASURES, explain, expand, download, title: 'Counterparty network (synthetic)', sizeBy: 'exposure', toolbar: q.get('toolbar') || 'top' };
 
   function mount(id, options, cls) {
     const el = document.createElement('div');

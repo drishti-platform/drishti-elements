@@ -20804,13 +20804,14 @@ The keyboard's node (announced, outlined).
 
 Returns `void`.
 
-##### `Graph.highlight(ids)`
+##### `Graph.highlight(ids, o)`
 
-Marks the nodes a search matched: the others are dimmed (null: none marked). The selection is kept.
+Marks nodes: each is drawn with a ring and the others are dimmed unless dim is false (null or empty: none marked). The selection is kept.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `ids` | `?string[]` |  |
+| `[o]` | `{label?: string, dim?: boolean}` | label: the words for the mark (shown in the status line, announced); dim false: ring only, nothing dimmed |
 
 Returns `void`.
 
@@ -20824,6 +20825,16 @@ The shortest path between two visible nodes, highlighted (the fewest hops, or th
 | `to` | `string` |  |
 
 Returns `?{nodes: string[], edges: string[], cost: number}`.
+
+##### `Graph.showPath(p)`
+
+Shows a path a host knows (a lineage, a chain of ownership): its nodes and edges drawn as the found path is, the view fitted to it. The edges are optional (the edges between consecutive nodes are used); nodes not drawn are left out.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `p` | `{nodes: string[], edges?: string[], label?: string}` |  |
+
+Returns `?{nodes: string[], edges: string[], cost: null, label: string}`: null when no node of it is drawn.
 
 ##### `Graph.pathNow()`
 
@@ -20874,6 +20885,16 @@ Opens a group: its members drawn.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `gid` | `string` |  |
+
+Returns `Promise&lt;void&gt;`.
+
+##### `Graph.setGroupCounts(counts)`
+
+Sets the size of each group when its members are not all loaded (see GraphOptions.groupCounts); null goes back to counting the members loaded.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `counts` | `?(Object&lt;string, number&gt;\|function(string, string): ?number)` |  |
 
 Returns `Promise&lt;void&gt;`.
 
@@ -21169,6 +21190,8 @@ The graph's options.
 | `[types]` | `Object&lt;string, import('./drishti_graph-scene.js').GraphType&gt;` | each type's label, shape and colour |
 | `[measures]` | `import('./drishti_graph-scene.js').GraphMeasure[]` | the measures the nodes carry (their words, format, additivity) |
 | `[groupBy]` | `?string` | fold the nodes into groups by this attribute |
+| `[groupCounts]` | `?(Object&lt;string, number&gt;\|function(string, string): ?number)` | the size of each group when its members are not all loaded: a map by group value (or group id), or a function (value, id) to a count; a group without one shows the members loaded |
+| `[toolbar='top']` | `('top'\|'overlay'\|'none')` | the toolbar above the canvas, floating over it, or left out (a host draws its own and calls the API) |
 | `[sizeBy]` | `?string` | node size by this measure |
 | `[colourBy='type']` | `?string` | node colour by an attribute or a measure |
 | `[typesOff]` | `string[]` | types not drawn at first |
@@ -21217,7 +21240,8 @@ What one frame draws.
 | `theme` | `Object` | drishti-core's VisualTheme |
 | `labelSize` | `number` |  |
 | `lasso` | `?Array&lt;{x: number, y: number}&gt;` | screen points |
-| `[highlight]` | `?Set&lt;string&gt;` | nodes a search matched: the others dimmed |
+| `[highlight]` | `?Set&lt;string&gt;` | nodes a search or a host marked: each drawn with a ring, the others dimmed unless dim is false |
+| `[dim=true]` | `boolean` | false: the highlight rings its nodes and dims nothing |
 
 #### `LayoutOptions` : `Object`
 

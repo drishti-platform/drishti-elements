@@ -124,11 +124,18 @@ export class Graph extends GraphBase {
   }
 
   /**
-   * Marks the nodes a search matched: the others are dimmed (null: none marked). The selection is kept.
+   * Marks nodes: each is drawn with a ring and the others are dimmed unless dim is false (null or empty: none marked). The selection is kept.
    * @param {?string[]} ids
+   * @param {{label?: string, dim?: boolean}} [o] label: the words for the mark (shown in the status line, announced); dim false: ring only, nothing dimmed
    * @returns {void}
    */
-  highlight(ids) { this.highlighted = ids ? new Set(ids) : null; this.draw(); }
+  highlight(ids, o) {
+    this.highlighted = ids && ids.length !== 0 ? new Set(ids) : null;
+    this.highlightDim = !(o && o.dim === false);
+    this.highlightLabel = this.highlighted && o && o.label ? String(o.label) : '';
+    if (this.highlighted && this.highlightLabel) { announce(this.highlightLabel + ': ' + this.highlighted.size + ' nodes'); }
+    this.draw();
+  }
 
   /** @private the toolbar's Find */
   findAndShow(words) { const n = this.model.find(words, 1)[0]; if (!n || !this.byId.has(n.id)) { announce('No node matches ' + words); return null; } this.select([n.id]); this.centerOn(n.id); this.setFocus(n.id); return n.id; }
@@ -148,6 +155,31 @@ export class Graph extends GraphBase {
     if (p) { this.fit(p.nodes); this.emit('pathFound', Object.assign({ from, to }, p)); announce('Path of ' + (p.nodes.length - 1) + ' hops: ' + p.nodes.map((id) => this.nodeOrGroup(id).label).join(', ')); }
     else { announce('No path between them'); this.emit('pathFound', { from, to, nodes: [], edges: [], cost: null }); }
     return p;
+  }
+
+  /**
+   * Shows a path a host knows (a lineage, a chain of ownership): its nodes and edges drawn as the found path is, the view fitted to it. The edges are
+   * optional (the edges between consecutive nodes are used); nodes not drawn are left out.
+   * @param {{nodes: string[], edges?: string[], label?: string}} p
+   * @returns {?{nodes: string[], edges: string[], cost: null, label: string}} null when no node of it is drawn
+   */
+  showPath(p) {
+    const nodes = ((p && p.nodes) || []).map(String).filter((id) => this.byId.has(id));
+    if (!nodes.length) { this.path = null; this.draw(); return null; }
+    let edges = ((p && p.edges) || []).map(String);
+    if (!edges.length) {
+      const seen = new Set();
+      nodes.forEach((a, i) => { const b = nodes[i + 1]; if (b === undefined) { return; } this.vis.edges.forEach((e) => { if ((e.source === a && e.target === b) || (e.source === b && e.target === a)) { seen.add(e.id); } }); });
+      edges = Array.from(seen);
+    }
+    const label = p && p.label ? String(p.label) : '';
+    this.path = { nodes, edges, cost: null, label, host: true };
+    if (this.tables) { this.tables.refresh(false); }
+    this.draw();
+    this.fit(nodes);
+    this.emit('pathFound', { from: nodes[0], to: nodes[nodes.length - 1], nodes, edges, cost: null, label, host: true });
+    announce((label ? label + ': ' : 'Path: ') + nodes.length + ' nodes');
+    return this.path;
   }
 
   /** @private the toolbar's Path: the two ends by id or words */
@@ -206,6 +238,13 @@ export class Graph extends GraphBase {
 
   /** Opens a group: its members drawn. @param {string} gid @returns {Promise<void>} */
   openGroup(gid) { this.st.openGroups.add(gid); this.selected.delete(gid); this.emit('groupChanged', { groupBy: this.st.groupBy, opened: gid }); return this.recompute(true); }
+
+  /**
+   * Sets the size of each group when its members are not all loaded (see GraphOptions.groupCounts); null goes back to counting the members loaded.
+   * @param {?(Object<string, number>|function(string, string): ?number)} counts
+   * @returns {Promise<void>}
+   */
+  setGroupCounts(counts) { this.st.groupCounts = counts || null; return this.recompute(false); }
 
   /** Pins nodes where they are (every layout keeps them). @param {string[]} ids @returns {void} */
   pin(ids) { (ids || []).forEach((id) => { const n = this.model.node(id); if (n) { n.pinned = true; } }); this.renderParts(); this.draw(); this.emit('pinned', { ids }); }
