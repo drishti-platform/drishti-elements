@@ -125,6 +125,9 @@ def test_the_playground_draws_every_component_with_clean_aria_and_its_code(brows
             tag = ".gx-ag-grid.dg" if d["id"] == "ag-adapter" else tag                       # the adapter draws into a plain element
             if tag and d["kind"] == "element":
                 assert await pg.locator(".gx-stage " + tag).count() >= 1, d["id"]
+            if d["id"] == "graph-marks":                                                       # the host's path, mark and restricted label are drawn
+                await pg.wait_for_function("() => document.querySelector('.gx-stage .dn-status').textContent.includes('Given path')", timeout=10000)
+                await pg.wait_for_function("() => document.querySelector('.gx-stage .dn-status').textContent.includes('Marked by the host: 2 marked')", timeout=10000)
             await pg.click(".gx-codebox [data-tab=element]")
     run(browsers, body)
 

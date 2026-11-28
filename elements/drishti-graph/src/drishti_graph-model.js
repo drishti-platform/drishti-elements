@@ -17,7 +17,7 @@
    adjacency index both ways. Changes come as transactions ({add, update, remove} of nodes and of edges, like drishti-grid's rows); an
    edge whose end is not a node is refused in words, a node removed takes its edges with it. Every change is an event on the model's
    bus (nodesChanged), so the view, the tables and a host follow. No drawing here: it runs under Node. */
-import { EventBus } from '../../drishti-core/src/drishti_index.js';
+import { EventBus, isMasked, maskText } from '../../drishti-core/src/drishti_index.js';
 
 /**
  * A node as given: any object with an id; label, type and group are read by name (or by the field names in GraphDataOptions), every other
@@ -109,7 +109,7 @@ export class GraphModel {
     if (old && !merge) { throw new Error('two nodes have the id ' + id); }
     const node = old ? Object.assign(old, n, { id: id }) : Object.assign({}, n, { id: id });
     if (node.label === undefined || node.label === null || node.label === '') { node.label = id; }
-    node.label = String(node.label);
+    if (isMasked(node.label)) { node.restricted = node.label; node.label = maskText(node.label); } else { node.label = String(node.label); delete node.restricted; }
     if (!old) { this.nodes.set(id, node); this.outE.set(id, new Set()); this.inE.set(id, new Set()); }
     return node;
   }
@@ -124,6 +124,7 @@ export class GraphModel {
     if (old && !merge) { throw new Error('two edges have the id ' + id); }
     const edge = Object.assign(old || {}, e, { id: id, source: s, target: t });
     delete edge.from; delete edge.to;
+    if (isMasked(edge.label)) { edge.restricted = edge.label; edge.label = maskText(edge.label); }
     edge.weight = typeof edge.weight === 'number' && isFinite(edge.weight) ? edge.weight : 1;
     if (old && (old.source !== s || old.target !== t)) { this.unindex(old); }
     this.edges.set(id, edge);
@@ -153,7 +154,9 @@ export class GraphModel {
     });
     (tx.addNodes || []).forEach((n) => { if (this.nodes.has(String(n.id))) { this.putNode(n, true); out.updated++; } else { out.addedNodes.push(this.putNode(n, false).id); } });
     (tx.updateNodes || []).forEach((n) => { if (this.nodes.has(String(n.id))) { this.putNode(n, true); out.updated++; } });
-    (tx.addEdges || []).forEach((e) => { out.addedEdges.push(this.putEdge(e, false).id); });
+    (tx.addEdges || []).forEach((e) => {
+      if (e.id !== undefined && e.id !== null && this.edges.has(String(e.id))) { this.putEdge(e, true); out.updated++; } else { out.addedEdges.push(this.putEdge(e, false).id); }   // an edge given by an id that exists is an upsert, like a node
+    });
     (tx.updateEdges || []).forEach((e) => { if (e.id !== undefined && this.edges.has(String(e.id))) { this.putEdge(e, true); out.updated++; } });
     this.changed({ transaction: out });
     return out;

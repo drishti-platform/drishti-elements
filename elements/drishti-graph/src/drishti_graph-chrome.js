@@ -19,7 +19,7 @@
    right; table (B) floats the controls on the canvas and puts a card at the node, with the Nodes, Edges and Path tables under it;
    terminal (C) puts the GRAPH> line above and the answers and function keys below. Built with drishti-core's h (no markup strings, a
    strict CSP holds); the drawing of the parts that change (rail, legend, inspector, status, answers) is here too. */
-import { h, stateBlock, formatNumber } from '../../drishti-core/src/drishti_index.js';
+import { h, stateBlock, formatNumber, maskChip } from '../../drishti-core/src/drishti_index.js';
 import { FUNCTION_KEYS } from './drishti_graph-terminal.js';
 import { selectElement } from '../../drishti-inputs/src/drishti_index.js';
 
@@ -105,6 +105,9 @@ export function buildShell(G) {
       h(doc, 'button', { cls: 'dn-fk-b', attrs: { type: 'button', 'data-fk': k }, on: { click: () => G.functionKey(k) } }, [h(doc, 'b', { text: k === 'Escape' ? 'Esc' : k }), ' ' + FUNCTION_KEYS[k]])));
     P.shell = h(doc, 'div', { cls: 'dn-shell dn-shell-c' }, [P.cmd, P.cv, P.out, P.tableHost, P.fk, P.adj, P.status]);
   }
+  // the toolbar's place: above the canvas (the default), floating over it, or left out (the host calls the API)
+  P.toolbar.hidden = G.o.toolbar === 'none';
+  if (G.o.toolbar === 'overlay') { P.cv.appendChild(P.toolbar); P.toolbar.classList.add('dn-tb-overlay'); }
   return P;
 }
 
@@ -176,8 +179,8 @@ export function inspectorContent(G) {
   G.fields().attributes.filter((a) => a !== 'type' && n[a] !== undefined && n[a] !== null && n[a] !== '').forEach((a) => kv.push(h(doc, 'span', { cls: 'dn-k', text: a }), h(doc, 'span', { cls: 'dn-v', text: String(n[a]) })));
   const look = G.lookOf(n.id) || {};
   return h(doc, 'div', {}, [
-    h(doc, 'div', { cls: 'dn-ttl' }, [swatch(doc, look.colour, look.shape), h(doc, 'span', { text: n.label }), h(doc, 'span', { cls: 'dn-ty', text: G.typeLabel(n.type) })]),
-    h(doc, 'div', { cls: 'dn-sub', text: n.id + (n.pinned ? ' · pinned' : '') + (n.members ? ' · a group of ' + n.members.length : '') }),
+    h(doc, 'div', { cls: 'dn-ttl' }, [swatch(doc, look.colour, look.shape), n.restricted ? maskChip(doc, n.restricted, { words: true }) : h(doc, 'span', { text: n.label }), h(doc, 'span', { cls: 'dn-ty', text: G.typeLabel(n.type) })]),
+    h(doc, 'div', { cls: 'dn-sub', text: n.id + (n.pinned ? ' · pinned' : '') + (n.members ? ' · a group of ' + (n.count !== undefined ? n.count : n.members.length) : '') }),
     h(doc, 'div', { cls: 'dn-kv' }, kv),
     h(doc, 'div', { cls: 'dn-acts' }, n.members ? [act('open', 'Open the group', () => G.openGroup(n.id), true)] : [
       act('explain', 'Explain', () => G.explain(n.id), true), act('expand', 'Expand', () => G.expand(n.id)), act('collapse', 'Collapse', () => G.collapse(n.id)),
@@ -198,7 +201,8 @@ export function renderStatus(G, P) {
     h(doc, 'span', { text: 'layout ' + st.layout + (s.layoutMs !== null ? ' in ' + s.layoutMs + ' ms' : '') }),
     h(doc, 'span', { text: 'frame ' + s.frameMs + ' ms' }),
     G.selection().length ? h(doc, 'span', { text: G.selection().length + ' selected' }) : null,
-    s.path ? h(doc, 'span', { cls: 'dn-warn', text: 'path: ' + s.path + ' hops' }) : null,
+    s.path ? h(doc, 'span', { cls: 'dn-warn', text: (G.path && G.path.label ? G.path.label + ': ' : 'path: ') + s.path + ' hops' }) : null,
+    G.highlighted && G.highlightLabel ? h(doc, 'span', { cls: 'dn-warn', text: G.highlightLabel + ': ' + G.highlighted.size + ' marked' }) : null,
     st.groupBy ? h(doc, 'span', { cls: 'dn-warn', text: 'grouped by ' + st.groupBy }) : null,
     s.hidden ? h(doc, 'span', { text: s.hidden + ' not drawn' }) : null];
   P.status.replaceChildren(...parts.filter(Boolean));

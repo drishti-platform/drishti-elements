@@ -174,6 +174,14 @@ insets) and Canada, a conic fitted to the country otherwise. The grouping of cou
 | `trace3d` kind | `x`, `y`, `z`, `order`, `colour`, `selected`, `turn` (none with reduced motion), `fallback: 'flat'\|'table'`: points joined in order on the vendored ECharts GL, loaded on first use; where WebGL is off, drawn flat or its table shown | a path or a trajectory |
 | drishti-core **`Tour`** | marks `data-tour-say`, `data-tour-steps`, controls `data-tour="back\|at\|next"`; `go`, `next`, `back`, `destroy` | a guided first visit of any board |
 
+### drishti-graph: what a host knows
+
+A graph shows what it was given and never computes what the host knows better. A folded group shows the host's count (`groupCounts`) when the
+members are not all loaded, else the members loaded. A path the host computed is given whole (`showPath`) and drawn as a found path is; marks
+are rings (`highlight`), dimming the rest only when asked. The toolbar is above the canvas, over it or absent (`toolbar`); every action of it is
+an API call. A restricted label (`{"$masked": true}`) is kept as given: the canvas and the export read "Restricted", the inspector and the
+tooltip draw drishti-core's chip.
+
 ## 8. drishti-events
 
 One event model for the page, its tabs and a server; the one home of every connection to a server: outside drishti-events no library

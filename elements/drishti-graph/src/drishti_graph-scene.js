@@ -99,7 +99,7 @@ export function visibleGraph(model, st, measures) {
   const nodes = [];
   keep.forEach((id) => { if (!memberOf.has(id)) { nodes.push(model.nodes.get(id)); } });
   groups.forEach((ids, g) => {
-    const value = g.slice(g.indexOf('=') + 1), first = model.nodes.get(ids[0]), node = { id: g, label: value + ' (' + ids.length + ')', type: by === 'type' ? first.type : 'group', members: ids, _group: true };
+    const value = g.slice(g.indexOf('=') + 1), hostCount = hostCountOf(st.groupCounts, g, value), count = hostCount === null ? ids.length : hostCount, first = model.nodes.get(ids[0]), node = { id: g, label: value + ' (' + count + ')', count: count, type: by === 'type' ? first.type : 'group', members: ids, _group: true };
     node[by] = value;
     Object.keys(measures || {}).forEach((f) => {
       if (measures[f].additive === false) { return; }
@@ -121,6 +121,13 @@ export function visibleGraph(model, st, measures) {
   });
   merged.forEach((m) => edges.push(m));
   return { nodes, edges, groups, memberOf };
+}
+
+/** The count a host gave for a group (by the group id or its value; a map or a function), or null when it gave none (the members loaded are counted). */
+function hostCountOf(given, gid, value) {
+  if (!given) { return null; }
+  const v = typeof given === 'function' ? given(value, gid) : (given[gid] !== undefined ? given[gid] : given[value]);
+  return typeof v === 'number' && isFinite(v) && v >= 0 ? v : null;
 }
 
 /** The finite numbers of a field over nodes. */
