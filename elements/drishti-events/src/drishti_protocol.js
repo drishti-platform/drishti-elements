@@ -30,7 +30,7 @@ export const SUBPROTOCOL = 'events.v1';
 export const CLIENT_FRAMES = Object.freeze(['hello', 'sub', 'unsub', 'pub', 'req', 'cancel', 'replay', 'auth', 'ping', 'bye']);
 
 /** The frames a server sends. */
-export const SERVER_FRAMES = Object.freeze(['welcome', 'subd', 'msg', 'ok', 'res', 'err', 'gap', 'auth', 'pong', 'bye']);
+export const SERVER_FRAMES = Object.freeze(['welcome', 'subd', 'msg', 'ok', 'res', 'err', 'gap', 'auth', 'pong', 'bye', 'fidelity']);
 
 /** The protocol's own error codes (a server may send any other code of its own). */
 export const ERROR_CODES = Object.freeze(['auth.required', 'auth.expired', 'forbidden', 'topic.invalid', 'topic.unknown', 'limit.subs',
@@ -102,8 +102,74 @@ export function checkFrame(f) {
     case 'welcome': return typeof f.v === 'number' ? true : 'a welcome frame has no version';
     case 'err': case 'bye': return typeof f.code === 'string' ? true : 'an ' + f.t + ' frame has no code';
     case 'gap': return typeof f.stream === 'string' ? true : 'a gap frame names no stream';
+    case 'fidelity':
+      if (!id(f.id)) { return 'a fidelity frame has no id'; }
+      return typeof f.mode === 'string' && f.mode.length > 0 && f.mode.length <= 32 ? true : 'a fidelity frame names no mode';
     default: return true;
   }
+}
+
+/** @private an hlc as sent: a string of at most 64 characters or a finite number; anything else is ignored */
+function validHlc(v) {
+  if (typeof v === 'number' && isFinite(v)) { return v; }
+  return typeof v === 'string' && v.length > 0 && v.length <= 64 ? v : undefined;
+}
+
+/**
+ * The wall-clock part of a server's hybrid logical clock value, in ms since 1970, or null when it cannot be read. Read: a number (ms), a
+ * string of digits with an optional counter and node after it ('1794000000123', '1794000000123-0004', '1794000000123:4:node-a'), or an
+ * ISO 8601 date-time ('2026-11-28T10:15:00.123Z', with an optional counter after a '#').
+ * @param {(string|number|undefined|null)} hlc
+ * @returns {?number}
+ */
+export function hlcWall(hlc) {
+  if (typeof hlc === 'number') { return isFinite(hlc) ? hlc : null; }
+  if (typeof hlc !== 'string') { return null; }
+  let m = /^(\d{9,16})(?:[-:.#].*)?$/.exec(hlc);
+  if (m) { return Number(m[1]); }
+  m = /^(\d{4}-\d\d-\d\dT[^#]+)(?:#.*)?$/.exec(hlc);
+  if (m) { const t = Date.parse(m[1]); return isNaN(t) ? null : t; }
+  return null;
+}
+
+/**
+ * The logical counter of an hlc (the decimal digits after the wall clock), or 0 when there is none.
+ * @param {(string|number|undefined|null)} hlc
+ * @returns {number}
+ */
+export function hlcCounter(hlc) {
+  if (typeof hlc !== 'string') { return 0; }
+  const m = /^\d{9,16}[-:.](\d+)/.exec(hlc) || /#(\d+)/.exec(hlc);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+/**
+ * Orders two hlc values: negative when a is earlier, 0 when equal, positive when later (wall clock first, then counter). A value that
+ * cannot be read orders before one that can.
+ * @param {(string|number)} a
+ * @param {(string|number)} b
+ * @returns {number}
+ */
+export function compareHlc(a, b) {
+  const x = hlcWall(a), y = hlcWall(b);
+  if (x === null || y === null) { return x === y ? 0 : x === null ? -1 : 1; }
+  return x !== y ? x - y : hlcCounter(a) - hlcCounter(b);
+}
+
+/**
+ * How long a message took from the server's clock to this page's: receivedAt minus the wall part of its hlc (its time when it has no
+ * hlc), in ms, never negative. With `offset` (the heartbeat's estimate of the server's clock minus this page's, metrics().server.offset)
+ * the page's clock is corrected first. Null when the message carries neither.
+ * @param {Object} msg a Message
+ * @param {number} [offset] ms the server's clock is ahead of this page's (default 0)
+ * @returns {?number}
+ */
+export function latencyFrom(msg, offset) {
+  if (!msg || typeof msg.receivedAt !== 'number') { return null; }
+  const wall = msg.hlc !== undefined ? hlcWall(msg.hlc) : null;
+  const sent = wall !== null ? wall : (typeof msg.time === 'number' ? msg.time : null);
+  if (sent === null) { return null; }
+  return Math.max(0, msg.receivedAt + (typeof offset === 'number' && isFinite(offset) ? offset : 0) - sent);
 }
 
 /**
@@ -115,7 +181,7 @@ export function checkFrame(f) {
 export function messageOf(f, now) {
   return makeMessage({ id: String(f.id), topic: f.topic, data: f.data === undefined ? null : f.data, time: typeof f.time === 'number' ? f.time : now,
     source: typeof f.source === 'string' ? f.source : 'server', seq: f.seq, stream: f.stream !== undefined ? String(f.stream) : undefined,
-    key: f.key != null ? String(f.key) : undefined,
+    key: f.key != null ? String(f.key) : undefined, hlc: validHlc(f.hlc),
     kind: typeof f.kind === 'string' ? f.kind : undefined, re: f.re, meta: f.meta && typeof f.meta === 'object' ? f.meta : undefined,
     retained: f.retained ? true : undefined, replayed: f.replayed ? true : undefined, scope: 'server', receivedAt: now });
 }

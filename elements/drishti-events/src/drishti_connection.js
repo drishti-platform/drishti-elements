@@ -116,7 +116,8 @@ class ConnectionSequencer {
     this.seq = new Sequencer({ clock: conn.clock, gapWaitMs: conn.o.gapWaitMs, maxHeld: conn.o.maxHeld,
       onReplay: (r) => { conn._send([{ t: 'replay', stream: r.stream, epoch: r.epoch, from: r.from, to: r.to }]); },
       onGap: (g) => { conn.events._emitOwn('$events.gap', { stream: g.stream, from: g.from, to: g.to, recoverable: g.recoverable }); },
-      onResync: (r) => { this._resync([r.stream], r.reason); },
+      onResync: (r) => { this._resync([r.stream], r.reason, r.at); },
+      onHealed: (h) => { conn.events._emitOwn('$events.healed', { stream: h.stream, from: h.from, to: h.to, at: h.at === undefined ? null : h.at }); },
       onRelease: (list) => { list.forEach((m) => this._out(m)); } });
   }
 
@@ -127,16 +128,18 @@ class ConnectionSequencer {
   _can() { this.seq.o.canReplay = this.conn.can.indexOf('replay') >= 0; }
 
   /** @private the subscriptions that hear a stream enter `recovering`, are told by a resync notice (to that subscription only), and are active again */
-  _resync(streams, reason) {
+  _resync(streams, reason, at) {
+    const when = at === undefined || at === null ? undefined : at;
+    this.conn.events._emitOwn('$events.resync', { streams: streams, reason: reason, at: when === undefined ? null : when });
     this.conn.subs.forEach((s) => {
       // the streams the server named when it answered, or (a stream born after the subscription) the streams its pattern hears
       const hears = (x) => (s.streams && Object.prototype.hasOwnProperty.call(s.streams, x)) || (isTopic(x) && matches(s.sub.pattern, x));
       if (!streams.some(hears)) { return; }
       s.sub._setState('recovering');
       const now = this.conn.clock.now();
-      s.sub._accept(makeMessage({ id: this.conn.events.ids.next(), topic: streams[0], data: { streams: streams, reason: reason },
+      s.sub._accept(makeMessage({ id: this.conn.events.ids.next(), topic: streams[0], data: when === undefined ? { streams: streams, reason: reason } : { streams: streams, reason: reason, at: when },
         time: now, source: 'server', kind: 'resync', scope: 'server', receivedAt: now }));
-      s.sub._setState('active');
+      s.sub._setState(s.sub.fidelity && s.sub.fidelity.mode !== 'full' ? 'coalesced' : 'active');
     });
   }
 
@@ -459,7 +462,13 @@ export class Connection {
         if (!s) { return; }
         s.streams = f.streams || {};
         if (this.sequencer) { this.sequencer.subscribed(s.sub, f); }
+        if (s.sub.fidelity) { s.sub._setFidelity('full'); }            // a new answer starts at full detail; the server says again when it reduces
         if (s.sub.state !== 'recovering') { s.sub._setState('active'); }
+        break;
+      }
+      case 'fidelity': {
+        const s = this.subs.get(Number(f.id)) || this.subs.get(f.id);
+        if (s) { s.sub._setFidelity(f.mode, f.since); }
         break;
       }
       case 'msg': this._deliver(messageOf(f, this.clock.now())); break;

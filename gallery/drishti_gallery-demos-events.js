@@ -328,6 +328,37 @@
     code: () => ({ js: IMPORT + MOCK + "\nconst server = new MockServer();\nconst events = connect(server);\nevents.on('counter.>', (m) => show(m.seq, m.data, m.replayed));\nevents.on('$events.gap', (m) => note(m.data));\nserver.lose(3);      // a gap: the client asks for a replay\nserver.duplicate(3); // each delivered once\nserver.restart();    // a new epoch: the client resyncs" })
   }));
 
+  /* ---------------- Live state: healed gaps, catching up, reduced detail ---------------- */
+  demos.push(ev({
+    id: 'events-live-state', title: 'Live state', about: 'drishti_status.js',
+    summary: 'What the badge says about a live stream, in exact words. Lose 3 leaves a gap the client fills by replay: "Gap healed at 10:15:00 UTC", the time from the server\'s own clock (hlc). Restart the server and the stream is read again from the server\'s position: "Caught up at ...". Slow client: the server sends the latest value per item, the subscription is `coalesced` and the badge says "Reduced detail" with a notice; Full detail ends it. Each message shows its delivery latency (latencyFrom).',
+    values: {}, examples: [{ title: 'Heal, catch up, reduce', values: {} }],
+    mount: function (host, values, ctx) {
+      return later(host, ctx, (box, M) => {
+        const doc = box.ownerDocument, h = ctx.h, EV = ctx.E.events;
+        const server = new M.MockServer({ address: null });
+        const events = EV.connect(server, { bus: new ctx.E.core.EventBus(), backoff: { baseMs: 200, maxMs: 1000 } });
+        const notice = h(doc, 'div', { cls: 'gx-ev-notice', attrs: { 'data-notice': '', role: 'status' } });
+        const badge = h(doc, 'span', { cls: 'gx-ev-badge', attrs: { 'data-badge': '' } });
+        const stopBadge = EV.statusBadge(badge, events, { onNotice: (n) => { notice.textContent = n ? n.text : ''; notice.setAttribute('data-tone', n ? n.tone : ''); } });
+        let k = 0;
+        const stop = server.every(400, () => { k++; server.publish('counter.value', { n: k }, { stream: 'counter', key: 'value' }); });
+        const got = lines(ctx, doc, 'Arrived', 8);
+        const sub = events.subscribe('counter.>', (m) => {
+          if (m.kind === 'resync') { got.add('read again' + (m.data.at ? ' at ' + EV.timeWords(m.data.at) : '')); return; }
+          const ms = EV.latencyFrom(m);
+          got.add('seq ' + m.seq + ': ' + m.data.n + (ms === null ? '' : ' (' + ms + ' ms)') + (m.replayed ? ' (replayed)' : ''), m.replayed ? 'gx-ev-replayed' : null);
+        });
+        const fault = (label, fn) => () => { fn(); ctx.log('live-state', label); };
+        box.append(h(doc, 'div', { cls: 'gx-demo-bar gx-ev-chrome' }, [badge]), notice,
+          toolbar(ctx, doc, 'Live state', [['Lose 3', 'lose', fault('lose 3', () => server.lose(3))], ['Restart the server', 'restart', fault('restart', () => { server.restart(); k = 0; })],
+            ['Slow client', 'reduce', fault('coalesced', () => server.fidelity('coalesced'))], ['Full detail', 'full', fault('full', () => server.fidelity('full'))]]), got.el);
+        return { ready: sub.ready, destroy: () => { stop(); sub.off(); stopBadge(); events.destroy(); server.close(); box.replaceChildren(); } };
+      });
+    },
+    code: () => ({ js: IMPORT + MOCK + "\nconst events = connect('wss://example.org/events');\nstatusBadge(document.getElementById('badge'), events, { onNotice: (n) => showNotice(n) });   // \"Gap healed at 10:15:00 UTC\", \"Caught up at ...\", \"Reduced detail\"\nevents.on('$events.healed', (m) => log(m.data));      // { stream, from, to, at }\nevents.on('$events.resync', (m) => log(m.data));      // { streams, reason, at }\nconst sub = events.subscribe('counter.>', (m) => show(m.seq, latencyFrom(m)));   // ms since the server's clock (m.hlc)\nevents.on('$events.fidelity', (m) => log(m.data));    // { pattern, mode: 'coalesced' | 'full', since }; sub.state === 'coalesced'" })
+  }));
+
   /* ---------------- Why: a message that never arrives ---------------- */
   demos.push(ev({
     id: 'events-why', title: 'Why', about: 'drishti_trace.js',

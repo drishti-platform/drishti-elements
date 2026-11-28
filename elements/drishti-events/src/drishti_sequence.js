@@ -39,7 +39,10 @@ export const SEQUENCE_LIMITS = Object.freeze({ streams: 5000, held: 5000, ids: 2
  * @property {boolean} [canReplay=true] whether the server offers replay (welcome.can); without it a gap resyncs at once
  * @property {function({stream: string, epoch: ?string, from: number, to: number}): void} [onReplay] asks the server to send a range again
  * @property {function({stream: string, from: number, to: number, recoverable: boolean}): void} [onGap] a range that will not arrive
- * @property {function({stream: string, reason: string}): void} [onResync] the stream's state must be asked for again
+ * @property {function({stream: string, reason: string, at: (string|number|undefined)}): void} [onResync] the stream's state must be asked for again (at: the
+ *   server's position in its own clock, when its subd gave one)
+ * @property {function({stream: string, from: number, to: number, at: (string|number|undefined)}): void} [onHealed] a range that was missing has arrived and
+ *   the stream is whole again (at: the hlc, else the time, of the last message that closed it)
  * @property {function(Object[]): void} [onRelease] messages released later than the call that held them (a replay arrived, or the wait ended)
  * @property {function({stream: string, quietMs: number}): void} [onStale] a watched stream was quiet for too long
  * @property {function(): void} [onFresh] a stale stream spoke again
@@ -94,7 +97,7 @@ export class Sequencer {
     s.at = this.clock.now();
     if (s.last === null) { s.last = m.seq; return [m]; }                                         // the first heard: where the stream begins for us
     if (m.seq <= s.last) { this.stats.repeats++; return []; }
-    if (m.seq === s.last + 1) { s.last = m.seq; return [m].concat(this.drain(stream, s)); }
+    if (m.seq === s.last + 1) { s.last = m.seq; return this.drain(stream, s, [m]); }
     if (s.held.has(m.seq)) { this.stats.repeats++; return []; }
     s.held.set(m.seq, m);                                                                         // a gap: hold it and ask
     if (s.held.size > this.o.maxHeld) { return this.giveUp(stream, s, 'overflow'); }
@@ -113,16 +116,25 @@ export class Sequencer {
   }
 
   /** @private the contiguous held messages after last, delivered in order */
-  drain(stream, s) {
-    const out = [];
+  drain(stream, s, lead) {
+    const out = lead ? lead.slice() : [];
     while (s.held.has(s.last + 1)) { s.last++; out.push(s.held.get(s.last)); s.held.delete(s.last); }
-    if (!s.held.size) { this.stopTimer(s); s.asked = null; }
+    if (!s.held.size) {
+      const healed = s.asked !== null || s.hole !== undefined;
+      this.stopTimer(s); s.asked = null;
+      if (healed && out.length && this.o.onHealed) {
+        const from = s.hole !== undefined ? s.hole : out[0].seq, last = out[out.length - 1];
+        this.o.onHealed({ stream: stream, from: from, to: s.last, at: last.hlc !== undefined ? last.hlc : last.time });
+      }
+      s.hole = undefined;
+    }
     return out;
   }
 
   /** @private asks for the missing range once, and starts the wait */
   ask(stream, s) {
     const first = Math.min(...s.held.keys());
+    if (s.hole === undefined) { s.hole = s.last + 1; }
     if (s.asked === null || first < s.asked) {
       s.asked = first;
       if (this.o.onReplay) { this.o.onReplay({ stream: stream, epoch: s.epoch, from: s.last + 1, to: first - 1 }); }
@@ -140,7 +152,7 @@ export class Sequencer {
       out.push(s.held.get(seq));
     });
     s.held.clear();
-    s.asked = null;
+    s.asked = null; s.hole = undefined;
     if (this.o.onResync) { this.o.onResync({ stream: stream, reason: reason }); }
     return out;
   }
@@ -170,10 +182,12 @@ export class Sequencer {
   serverGap(g) {
     const s = this.state(g.stream);
     if (g.recoverable && this.o.canReplay) {
+      if (s.hole === undefined) { s.hole = g.from; }
       if (this.o.onReplay) { this.o.onReplay({ stream: g.stream, epoch: s.epoch, from: g.from, to: g.to }); }
       if (s.timer == null && s.held.size) { s.timer = this.clock.setTimeout(() => { s.timer = null; this.release(this.giveUp(g.stream, s, 'timeout')); }, this.o.gapWaitMs); }
       return [];
     }
+    s.hole = undefined;                                           // lost for good: nothing will be healed
     if (s.last !== null && g.to > s.last) {
       this.lose(g.stream, Math.max(g.from, s.last + 1), g.to, false);
       s.last = g.to;
@@ -184,11 +198,16 @@ export class Sequencer {
 
   /**
    * Where each stream was: the `after` of a `sub` after a reconnect.
-   * @returns {Object<string, {epoch: ?string, seq: number}>}
+   * @returns {Object<string, {epoch: ?string, seq: number, token: (string|undefined)}>} token: the server's resume token for the position, when it gave one
+   *   and nothing newer has been heard since
    */
   positions() {
     const out = {};
-    this.streams.forEach((s, k) => { if (s.last !== null) { out[k] = { epoch: s.epoch, seq: s.last }; } });
+    this.streams.forEach((s, k) => {
+      if (s.last === null) { return; }
+      out[k] = { epoch: s.epoch, seq: s.last };
+      if (s.token != null && s.tokenSeq === s.last) { out[k].token = s.token; }          // a token names a position: valid only while nothing newer was heard
+    });
     return out;
   }
 
@@ -207,9 +226,10 @@ export class Sequencer {
       if (fresh || !recovered) {
         s.held.clear(); this.stopTimer(s); s.asked = null;
         s.last = now.seq;
-        if (s.epoch != null || !recovered) { resync.push(name); if (this.o.onResync) { this.o.onResync({ stream: name, reason: recovered ? 'epoch' : 'unrecovered' }); } }
+        if (s.epoch != null || !recovered) { resync.push(name); if (this.o.onResync) { this.o.onResync(now.at != null ? { stream: name, reason: recovered ? 'epoch' : 'unrecovered', at: now.at } : { stream: name, reason: recovered ? 'epoch' : 'unrecovered' }); } }
       }
       s.epoch = now.epoch;
+      if (now.token != null && (typeof now.token === 'string' || typeof now.token === 'number') && String(now.token).length <= 512) { s.token = String(now.token); s.tokenSeq = s.last; } else { s.token = null; }
     });
     return resync;
   }

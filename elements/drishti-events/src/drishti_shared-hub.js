@@ -36,7 +36,9 @@ import { wireOf, messageFromWire, broadcastChannelOf, locksOf, Leader } from './
 export const HUB_TIMING = Object.freeze({ aliveMs: 5000, forgetMs: 15000, authMs: 10000 });
 
 const HUB_FRAMES = ['join', 'sub', 'unsub', 'pub', 'req', 'cancel', 'auth', 'alive', 'bye', 'reconnect', 'close', 'flush', 'clearOutbox', 'signout', 'metrics'];
-const CLIENT_FRAMES_IN = ['hello', 'leader', 'state', 'msg', 'substate', 'ok', 'err', 'res', 'auth?', 'gap', 'metrics', 'done'];
+const CLIENT_FRAMES_IN = ['hello', 'leader', 'state', 'msg', 'substate', 'ok', 'err', 'res', 'auth?', 'gap', 'own', 'metrics', 'done'];
+/** the library's own topics a hub passes on to its tabs besides state and gap */
+const RELAYED_OWN = ['$events.healed', '$events.resync', '$events.fidelity'];
 
 /** @private options that cannot travel to a SharedWorker (functions other than auth and headers, which a tab answers) */
 function travels(o) {
@@ -82,6 +84,7 @@ export class HubHost {
     if (this.conn.protocol === 'raw' && typeof o.lastEventId === 'string' && o.lastEventId.length <= MAX_ID_LENGTH) { this.conn.lastEventId = o.lastEventId; }
     this.events.on('$events.state', (m) => { this.lastState = m.data; this._all({ t: 'state', d: plain(m.data) }); });
     this.events.on('$events.gap', (m) => this._all({ t: 'gap', d: plain(m.data) }));
+    RELAYED_OWN.forEach((topic) => this.events.on(topic, (m) => this._all({ t: 'own', topic: topic, d: plain(m.data) })));
     this.events.on('$events.subscription', (m) => this._subState(m.data));
     this.sweep = o.clock.setTimeout(() => this._sweep(), HUB_TIMING.forgetMs);
   }
@@ -335,13 +338,14 @@ export class HubClient {
             else if (p.epoch != null) { this.positions[k].epoch = String(p.epoch); }
           });
         }
-        if (['active', 'recovering', 'refused', 'pending'].indexOf(f.state) >= 0) { s.sub._setState(f.state, f.reason || undefined); }
+        if (['active', 'coalesced', 'recovering', 'refused', 'pending'].indexOf(f.state) >= 0) { s.sub._setState(f.state, f.reason || undefined); }
         if (f.state === 'refused') { this._forget(s.sub); }
         break;
       }
       case 'ok': case 'err': case 'res': case 'done': case 'metrics': this._answer(f); break;
       case 'auth?': this._auth(f); break;
       case 'gap': if (f.d && typeof f.d === 'object') { this.events._emitOwn('$events.gap', f.d); } break;
+      case 'own': if (RELAYED_OWN.indexOf(f.topic) >= 0 && f.d && typeof f.d === 'object') { this.events._emitOwn(f.topic, f.d); } break;
       default: break;
     }
   }

@@ -67,6 +67,7 @@ export class AbortError extends EventError {
  * @property {string} source who published: a server's name, 'page', or 'tab:<id>'
  * @property {number} [seq] the position in its stream (a server's messages)
  * @property {string} [stream] the stream the seq counts in (default: the topic)
+ * @property {(string|number)} [hlc] the server's hybrid logical clock value when it published (read it with hlcWall, order with compareHlc)
  * @property {string} [key] what a later message replaces (conflation)
  * @property {string} [kind] the name of the data's shape ('tick', 'rows')
  * @property {string} [re] the id of the request this answers
