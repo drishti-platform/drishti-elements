@@ -81,7 +81,7 @@ export function rankCommands(commands, query, limit) {
  * @returns {PaletteCommand[]}
  */
 export function keymapCommands(registry, doc) {
-  return registry.list().filter((r) => r.description && r.keys && r.keys.length && r.id.indexOf('palette') < 0).map((r) => ({
+  return registry.list().filter((r) => r.description && r.keys && r.keys.length && r.keys[0].indexOf(' ') < 0 && r.id.indexOf('palette') < 0).map((r) => ({
     id: 'key:' + r.id, title: r.description, group: r.group || 'Keys', keys: r.keys.slice(0, 2),
     run: () => {
       const parts = r.keys[0].split('+'), key = parts.pop();
@@ -98,8 +98,9 @@ let seq = 0;
 export class CommandPalette {
   /**
    * @param {Document} doc
-   * @param {{placeholder: string, label: string, empty: string, limit: number, source: function(): PaletteCommand[], onRun: function(PaletteCommand): void}} [o]
-   *   source: more commands asked for each time it opens (the page's current state)
+   * @param {{placeholder: string, label: string, empty: string, limit: number, source: function(): PaletteCommand[], onRun: function(PaletteCommand): void, groupOrder: string[]}} [o]
+   *   source: more commands asked for each time it opens (the page's current state); groupOrder: the groups' names in the order the empty
+   *   query lists them (a group not named follows, in the order its first command was registered)
    */
   constructor(doc, o) {
     this.doc = doc;
@@ -174,7 +175,13 @@ export class CommandPalette {
   /** @private the list for the query now in the box */
   render() {
     const doc = this.doc, q = this.input.value;
-    this.shown = rankCommands(this.all || this.commands, q, this.o.limit);
+    let found = rankCommands(this.all || this.commands, q, this.o.limit);
+    const order = this.o.groupOrder;
+    if (!q.trim() && order && order.length) {
+      const rank = (c) => { const i = order.indexOf(c.group || 'Commands'); return i < 0 ? order.length : i; };
+      found = found.map((c, i) => ({ c: c, i: i })).sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i).map((x) => x.c);
+    }
+    this.shown = found;
     this.active = 0;
     while (this.list.firstChild) { this.list.removeChild(this.list.firstChild); }
     let group = null;

@@ -35,7 +35,11 @@ export const MANIFEST = Object.freeze({
         "css/drishti_chips.css",
         "css/drishti_states.css",
         "css/drishti_command-palette.css",
-        "css/drishti_dock.css"
+        "css/drishti_dock.css",
+        "css/drishti_shell.css",
+        "css/drishti_asof.css",
+        "css/drishti_figure.css",
+        "css/drishti_toast.css"
       ],
       "scripts": [],
       "module": "core"

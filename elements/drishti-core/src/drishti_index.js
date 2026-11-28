@@ -39,8 +39,13 @@ export { FOCUSABLE, focusable, trapFocus, announce, rovingIndex, rovingTabindex 
 export { installResize, scanResize, resizeHandle, resetResize } from './drishti_resize.js';
 export { trackPointer } from './drishti_pointer.js';
 export { Chips, chipList, listValues, isListValue, upgradeChips } from './drishti_chips.js';
-export { WORKBENCH, LAYOUT, interpretPanelKey, GridKeys, keyName, normalizeKey, keymap } from './drishti_keys.js';
+export { WORKBENCH, LAYOUT, interpretPanelKey, GridKeys, keyName, normalizeKey, keymap, KEY_SCOPES, Keys, createKeys } from './drishti_keys.js';
 export { STATES, skeleton, showState, stateBlock, clearState } from './drishti_states.js';
+export { ROUTE_MAX, serializeRoute, restoreRoute, RouteState, routeState } from './drishti_route-state.js';
+export { parseCommandLine, CommandLine, commandLine } from './drishti_command-line.js';
+export { ASOF_TOPIC, LIVE, normalizeAsOf, isHistorical, asOfEquals, asOfLabel, asOfHeaders, AsOf, asOfControl } from './drishti_asof.js';
+export { deltaTone, figure } from './drishti_figure.js';
+export { AppShell, appShell } from './drishti_app-shell.js';
 export { fuzzyScore, rankCommands, keymapCommands, CommandPalette, bindPaletteKey } from './drishti_command-palette.js';
 export { DockModel, Dock, workspaceStore } from './drishti_dock.js';
 export { SelectionHistory, SelectionChip } from './drishti_selection-chip.js';
@@ -52,7 +57,7 @@ export { AGG_FUNCS, aggFunc, registerAggFunc, unregisterAggFunc, aggregate, isMa
 export { registerMaskReasons, maskReasons, clearMaskReasons, restrictedValue, maskReason, maskWords, maskLabel, maskText, maskChip, NOTICE_TONES,
   normalizeNotices, noticeLine, NoticeSlot, noticeSlot } from './drishti_restricted.js';
 export { isObject, clamp, pad, copyText, fetcher, now } from './drishti_util.js';
-export { h, escapeHtml, placeAt, placeUnder, attrAllowed, safeUrl } from './drishti_dom.js';
+export { h, buttonEl, escapeHtml, placeAt, placeUnder, attrAllowed, safeUrl } from './drishti_dom.js';
 export { parseNumberText, numberEditText } from './drishti_parse.js';
 export { toCsv, download } from './drishti_files.js';
 export { sparkline, renderExplain } from './drishti_explain.js';

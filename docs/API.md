@@ -1213,6 +1213,89 @@ Returns `function(KeyboardEvent): *`.
 const act = keymap({'Mod+A': 'selectAll'}); act({key: 'a', ctrlKey: true})   // 'selectAll'
 ```
 
+#### `KEY_SCOPES`
+
+The scopes of a key registry, most specific first: a dialog's keys beat a panel's, a panel's a screen's, a screen's the page's.
+
+#### class `Keys`
+
+The key registry: every key a page, a panel or a dialog binds is registered here with its scope, so a clash is found at once (a second claim of a chord in one scope and area throws, naming both ids), the most specific scope wins, and one list() feeds a keys sheet and the command palette. Chords and sequences ("G P") with a time-out between presses. It looks at the key events it is given; install() lends it a document's. Nothing here names a host's keys.
+
+##### `new Keys(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `{mac: boolean, timeout: number, scopes: string[], areaOf: function(Event): string}` | mac: Mod is Meta; timeout: ms between the presses of a sequence (default 1000); scopes: the scope names, most specific first (default KEY_SCOPES; the last is always active); areaOf: the area an event is in (default: the nearest data-keys-area above its target) |
+
+##### `Keys.register(b)`
+
+Registers a binding; the function returned unregisters it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `b` | `KeyBinding` |  |
+
+Returns `function(): void`.
+
+##### `Keys.list()`
+
+What is registered, for a keys sheet and the palette: one row per binding in registration order ({id, keys (as written: "Ctrl+K", "G then P"), scope, area, group, description, typing}).
+
+Returns `Array&lt;{id: string, keys: string[], scope: string, area: string, group: string, description: string, typing: boolean}&gt;`.
+
+##### `Keys.enter(scope)`
+
+Makes a scope active (a dialog opened, a panel focused); the function returned leaves it. The last scope (global) is always active; a scope is also active for an event whose target sits inside an element with data-keys-scope="&lt;scope&gt;".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `scope` | `string` |  |
+
+Returns `function(): void`.
+
+##### `Keys.handle(e, capturing)`
+
+Gives a key event to the registry; true when a binding ran (or a sequence is waiting for its next press).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `e` | `KeyboardEvent` |  |
+| `[capturing]` | `boolean` | the event is in the capture phase (only bindings that asked for capture run) or the bubble phase |
+
+Returns `boolean`.
+
+##### `Keys.reset()`
+
+Forgets a half-pressed sequence.
+
+Returns `void`.
+
+##### `Keys.install(target)`
+
+Listens to a document's key presses (bindings that asked for capture before the page's handlers, the others after, unless a handler already called preventDefault); the function returned stops.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `target` | `(Document\|Window\|Element)` |  |
+
+Returns `function(): void`.
+
+##### `Keys.dispose()`
+
+Stops listening everywhere and forgets every binding.
+
+Returns `void`.
+
+#### `createKeys(o)`
+
+A new key registry.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `Object` | see Keys |
+
+Returns `Keys`.
+
 ### drishti_states.js
 
 #### `STATES`
@@ -1264,6 +1347,496 @@ Takes the state off a block (it keeps its element, empty).
 
 Returns `void`.
 
+### drishti_route-state.js
+
+#### `ROUTE_MAX`
+
+The longest serialized state (characters) an address may carry.
+
+#### `serializeRoute(state)`
+
+A state as one short string of URL-safe characters.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `state` | `Object` | plain JSON (an object) |
+
+Returns `string`: '' for an empty state.
+
+#### `restoreRoute(text)`
+
+The state a string stands for, or null when it is empty, damaged or not an object (a link somebody edited opens the screen as new).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `?string` |  |
+
+Returns `?Object`.
+
+#### class `RouteState`
+
+The route state of a window: one query parameter of its address.
+
+##### `new RouteState(win, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `win` | `Window` |  |
+| `[o]` | `{param: string, push: boolean}` | param: the query parameter (default "s"); push: write adds a history entry (default: replaces the current one, so the back button leaves the screen) |
+
+##### `RouteState.read()`
+
+The state in the address now (null when none or damaged).
+
+Returns `?Object`.
+
+##### `RouteState.write(state, w)`
+
+Writes the state into the address (an empty state takes the parameter off); other parameters stay.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `state` | `Object` |  |
+| `[w]` | `{push: boolean}` |  |
+
+Returns `string`: the address now.
+
+##### `RouteState.onChange(fn)`
+
+Hears the back and forward buttons: fn gets the state of the address then.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fn` | `function(?Object): void` |  |
+
+Returns `function(): void`: stops.
+
+##### `RouteState.destroy()`
+
+Stops listening.
+
+Returns `void`.
+
+#### `routeState(win, o)`
+
+A route state for a window.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `win` | `Window` |  |
+| `[o]` | `Object` | see RouteState |
+
+Returns `RouteState`.
+
+### drishti_command-line.js
+
+#### `parseCommandLine(text)`
+
+Splits what was typed into its first word and the rest.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+
+Returns `{word: string, arg: string}`.
+
+#### class `CommandLine`
+
+The command line.
+
+##### `new CommandLine(doc, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `[o]` | `Object` |  |
+| `[o.mnemonics]` | `Mnemonic[]` | registered at once |
+| `[o.suggest]` | `function(string): (Promise&lt;Suggestion[]&gt;\|Suggestion[])` | the host's own suggestions for the text now (a search) |
+| `[o.fallback]` | `function(string): *` | what Enter does with words that are no mnemonic and no suggestion was chosen |
+| `[o.history]` | `string[]` | words run before, newest first |
+| `[o.historyLimit=20]` | `number` |  |
+| `[o.onHistory]` | `function(string[]): void` | told when the history changes (a host that keeps it) |
+| `[o.limit=8]` | `number` | suggestions shown |
+| `[o.label='Command line']` | `string` | the input's name for a screen reader |
+| `[o.placeholder='Type a command']` | `string` |  |
+| `[o.goLabel='Go']` | `string` | the GO button's words |
+| `[o.unknown]` | `string` | the words for an unknown mnemonic with no fallback (a function of the word is allowed) |
+
+##### `CommandLine.register(m)`
+
+Registers a mnemonic; the function returned takes it off.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `m` | `Mnemonic` |  |
+
+Returns `function(): void`.
+
+##### `CommandLine.mnemonics()`
+
+The mnemonics, by word.
+
+Returns `Array&lt;{word: string, arg: ?{name: string, required: boolean}, title: string}&gt;`.
+
+##### `CommandLine.history()`
+
+The words run before, newest first.
+
+Returns `string[]`.
+
+##### `CommandLine.focus()`
+
+Puts the focus in the line.
+
+Returns `void`.
+
+##### `CommandLine.run(text)`
+
+Runs what was typed (the GO key): a mnemonic with its argument, else the host's fallback.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[text]` | `string` | default: the input's text |
+
+Returns `Promise&lt;{ok: boolean, kind: string, message: ?string}&gt;`: kind: mnemonic, suggestion, fallback, unknown, missing.
+
+##### `CommandLine.destroy()`
+
+Takes the line out of the page.
+
+Returns `void`.
+
+#### `commandLine(doc, o)`
+
+A new command line.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `[o]` | `Object` | see CommandLine |
+
+Returns `CommandLine`.
+
+### drishti_asof.js
+
+#### `ASOF_TOPIC`
+
+The topic the control publishes on.
+
+#### `LIVE`
+
+The value of the present.
+
+#### `normalizeAsOf(v)`
+
+The one form of an as-of value: "live", or an object with the keys it has (date, instant, position). A date string or an instant string stands for itself; null, undefined and an empty object mean live.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `(string\|{date: string, instant: string, position: string})`.
+
+#### `isHistorical(v)`
+
+Whether the value is a past view (anything but live).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `boolean`.
+
+#### `asOfEquals(a, b)`
+
+Whether two values are the same.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `*` |  |
+| `b` | `*` |  |
+
+Returns `boolean`.
+
+#### `asOfLabel(v)`
+
+The value in words: "Live", "As of 2026-11-27", "As of 2026-11-27 16:00 UTC", "As of position 4812" (more than one key: joined by "and").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+#### `asOfHeaders(v, names)`
+
+The headers a call carries for a value, named by the host: {date: 'X-As-Of', instant: 'X-Known-At', position: 'X-Position'}. A key the value lacks, or the host did not name, sends nothing; live sends nothing.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+| `names` | `{date: string, instant: string, position: string}` |  |
+
+Returns `Object&lt;string, string&gt;`.
+
+#### class `AsOf`
+
+The as-of control.
+
+##### `new AsOf(doc, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `[o]` | `AsOfOptions` |  |
+
+##### `AsOf.get()`
+
+The value now.
+
+Returns `(string\|Object)`.
+
+##### `AsOf.set(v, source)`
+
+Sets the value; one asof.changed when it differs.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | "live" or {date, instant, position} |
+| `[source='api']` | `string` | who changed it (live, field, slider, step, play, keys, api), carried in the event |
+
+Returns `boolean`: whether it changed.
+
+##### `AsOf.step(n)`
+
+Moves by steps (negative: back); from live it starts at the newest place. At either end it stays.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `number` |  |
+
+Returns `boolean`.
+
+##### `AsOf.play()`
+
+Starts Play: one step forward each playMs until the newest place, then it stops.
+
+Returns `void`.
+
+##### `AsOf.pause()`
+
+Stops Play.
+
+Returns `void`.
+
+##### `AsOf.toggle()`
+
+Plays when stopped, pauses when playing.
+
+Returns `void`.
+
+##### `AsOf.bindKeys(keys, k)`
+
+Registers the step keys with a key registry (ELM-002): {back, forward, live} are key names (default Alt+ArrowLeft, Alt+ArrowRight, Alt+L); a clash with another binding throws there. Returns a function that takes them off.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `keys` | `{register: function(Object): function(): void}` |  |
+| `[k]` | `{back: string, forward: string, live: string, scope: string, group: string}` |  |
+
+Returns `function(): void`.
+
+##### `AsOf.mark(root)`
+
+Marks a root element as a past view while the value is not live (data-asof-historical), for a host's styling, and keeps it so. Returns a function that stops.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Element` |  |
+
+Returns `function(): void`.
+
+##### `AsOf.destroy()`
+
+Stops Play and the key bindings and takes the control out of the page.
+
+Returns `void`.
+
+#### `asOfControl(doc, o)`
+
+A new as-of control.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `[o]` | `AsOfOptions` |  |
+
+Returns `AsOf`.
+
+### drishti_figure.js
+
+#### `deltaTone(d)`
+
+The tone and direction a delta has, from its own fields or its number's sign.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `d` | `FigureDelta` |  |
+
+Returns `{tone: string, direction: string}`.
+
+#### `figure(doc, o)`
+
+Draws a figure tile.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `o` | `FigureOptions` |  |
+
+Returns `HTMLElement`.
+
+### drishti_app-shell.js
+
+#### class `AppShell`
+
+The application shell.
+
+##### `new AppShell(doc, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `[o]` | `ShellOptions` |  |
+
+##### `AppShell.on(type, fn)`
+
+Hears an event: tab {id}, bar {id}, action {id}, state {state}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `type` | `('tab'\|'bar'\|'action'\|'state')` |  |
+| `fn` | `function(Object): void` |  |
+
+Returns `function(): void`.
+
+##### `AppShell.setBar(items)`
+
+Replaces the icon row.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `items` | `ShellBarItem[]` |  |
+
+Returns `AppShell`.
+
+##### `AppShell.setCount(id, count)`
+
+Sets the count of one bar item (the bell, the inbox); announced when it grows.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `count` | `number` |  |
+
+Returns `AppShell`.
+
+##### `AppShell.setSubBar(sub)`
+
+Replaces the sub-bar: the facts about the page and its actions.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `sub` | `?Object` | {title, facts: [{label, value, tone}], actions: [{id, label, href, run, disabled}]}; null hides it |
+
+Returns `AppShell`.
+
+##### `AppShell.disableActions(disabled, ids)`
+
+Disables or enables the sub-bar's actions that write (a past view is read only): every action with write: true, or all when ids is null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `disabled` | `boolean` |  |
+| `[ids]` | `?string[]` |  |
+
+Returns `AppShell`.
+
+##### `AppShell.setTabs(tabs, current)`
+
+Replaces the link tabs; the current one carries aria-current="page".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `tabs` | `Array&lt;{id: string, label: string, href: string, count: number}&gt;` |  |
+| `[current]` | `string` |  |
+
+Returns `AppShell`.
+
+##### `AppShell.setCurrent(id)`
+
+Marks a tab current.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `AppShell`.
+
+##### `AppShell.setFooter(f)`
+
+Replaces the footer.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `?{text: string, items: Array&lt;{text: string, href: string}&gt;}` | null hides it |
+
+Returns `AppShell`.
+
+##### `AppShell.notify(n)`
+
+Shows a notification in the shell's tray (announced politely; it goes by itself).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `{text: string, tone: string, action: {label: string, run: function(): void}, timeout: number, href: string}` |  |
+
+Returns `?{element: HTMLElement, close: function(): void}`.
+
+##### `AppShell.get()`
+
+The page's state (a copy).
+
+Returns `Object`.
+
+##### `AppShell.setState(patch, w)`
+
+Merges keys into the page's state and writes it to the address (a key set to null leaves it); one state event.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `patch` | `Object` |  |
+| `[w]` | `{push: boolean}` |  |
+
+Returns `Object`: the state now.
+
+##### `AppShell.destroy()`
+
+Takes the shell out of the page.
+
+Returns `void`.
+
+#### `appShell(doc, o)`
+
+A new application shell.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `[o]` | `ShellOptions` |  |
+
+Returns `AppShell`.
+
 ### drishti_command-palette.js
 
 #### `fuzzyScore(query, text)`
@@ -1309,7 +1882,7 @@ The palette: a dialog with a search box and a list, over a page's registered com
 | Parameter | Type | Meaning |
 |---|---|---|
 | `doc` | `Document` |  |
-| `[o]` | `{placeholder: string, label: string, empty: string, limit: number, source: function(): PaletteCommand[], onRun: function(PaletteCommand): void}` | source: more commands asked for each time it opens (the page's current state) |
+| `[o]` | `{placeholder: string, label: string, empty: string, limit: number, source: function(): PaletteCommand[], onRun: function(PaletteCommand): void, groupOrder: string[]}` | source: more commands asked for each time it opens (the page's current state); groupOrder: the groups' names in the order the empty query lists them (a group not named follows, in the order its first command was registered) |
 
 ##### `CommandPalette.register(commands)`
 
@@ -2260,6 +2833,18 @@ Makes an element: classes, text, attributes, data, CSSOM styles (never a style a
 
 Returns `HTMLElement`.
 
+#### `buttonEl(doc, p, children)`
+
+The plain button of drishti-core's own parts (the shell, the as-of control, the command line), which cannot use drishti-inputs' Button: a &lt;button type="button"&gt; made through h.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `[p]` | `Object` | as for h (the type attribute is set) |
+| `[children]` | `Array&lt;(Node\|string\|null)&gt;` |  |
+
+Returns `HTMLButtonElement`.
+
 #### `escapeHtml(s)`
 
 The one HTML escape of Drishti Elements: text made safe for an element's text and for a quoted attribute value (double or single quotes), and for XML text too (SVG, SpreadsheetML). Escapes & &lt; &gt; " ' ; null and undefined are the empty string.
@@ -2540,6 +3125,7 @@ Returns `void`.
 | `[base='']` | `string` | put before every path that does not start with http(s):// or / |
 | `[asOf]` | `(string\|function(): ?string)` | the as-of date sent with every call (a function: asked at each call) |
 | `[asOfHeader='X-Drishti-As-Of']` | `string` | the name of the header that carries the as-of date |
+| `[asOfHeaders]` | `function((string\|Object)): Object&lt;string, string&gt;` | when asOf gives an as-of value ("live" or {date, instant, position}, see drishti_asof.js) the host names the headers it becomes (asOfHeaders(value, names) in drishti_asof.js does it); without it an object value sends its date under asOfHeader |
 | `[headers]` | `Object&lt;string, string&gt;` | sent with every call |
 | `[credentials='same-origin']` | `string` | the fetch credentials: the browser's session |
 | `[retries=2]` | `number` | how many more tries a GET gets after a network failure or 502, 503, 504 |
@@ -2548,6 +3134,7 @@ Returns `void`.
 | `[onUnauthorized]` | `function(ApiError): void` | told of a 401 (the session ended) |
 | `[fetch]` | `function(string, Object): Promise&lt;Response&gt;` | the fetch to use (default: globalThis.fetch) |
 | `[unreachable]` | `string` | the words when the server cannot be reached |
+| `[errorFrom]` | `function(*, number): ({code: ?string, detail: ?string, issues: ?Array}\|string\|null\|undefined)` | reads an error answer in the server's own shape: given the body and the status it returns {code, detail, issues?} (or just the words as a string); null or undefined leaves the answer to the two shapes errorWords knows. For an engine or a module that answers errors in its own way |
 
 #### `CallOptions` : `Object`
 
@@ -2570,6 +3157,54 @@ Returns `void`.
 | `body` | `*` | the JSON answer ({} when there was none); on a failure {detail} at least |
 | `error` | `?ApiError` |  |
 
+#### `ShellBarItem` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` | what it is, in words (the text alternative of an icon) |
+| `[icon]` | `(string\|Node\|function(Document): Node)` | a glyph, or the host's own drawing; without one the label shows |
+| `[count]` | `number` | a count beside it ("3"); 0 and undefined show none |
+| `[href]` | `string` | a link (a safe address only) |
+| `[run]` | `function(ShellBarItem): void` | or a button's action |
+| `[tone]` | `string` | good, warn or bad: the count's tone |
+
+#### `ShellOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[brand]` | `{text: string, href: string, label: string}` | the product's name and where it goes (the host's, from its config) |
+| `[commandLine]` | `(CommandLine\|Object\|Node)` | a CommandLine, the options of one (the shell makes it: mnemonics, suggest, ...), or any node the host puts in the middle of the bar |
+| `[asOf]` | `(AsOf\|Object\|Node)` | an AsOf control, the options of one, or any node for the as-of slot |
+| `[bar]` | `ShellBarItem[]` | the icon row |
+| `[subBar]` | `{facts: Array&lt;{label: string, value: string, tone: string}&gt;, actions: Array&lt;{id: string, label: string, href: string, run: function(): void, disabled: boolean}&gt;, title: string}` |  |
+| `[tabs]` | `Array&lt;{id: string, label: string, href: string, count: number}&gt;` |  |
+| `[current]` | `string` | the id of the current tab |
+| `[footer]` | `{text: string, items: Array&lt;{text: string, href: string}&gt;}` |  |
+| `[main]` | `Node` | the content |
+| `[route]` | `RouteState` | the page's state in the address |
+| `[state]` | `Object` | the state to start with (default: the address's) |
+| `[navLabel='Primary']` | `string` | names the bar's navigation for a screen reader |
+| `[skipLabel='Skip to content']` | `string` |  |
+| `[toastMs=9000]` | `number` |  |
+
+#### `AsOfOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[kind='date']` | `('date'\|'instant'\|'position')` | what the control moves: a business date, an instant, or a host position |
+| `[value='live']` | `*` | the value to start with |
+| `[min]` | `string` | the earliest (a date or an instant, by kind) |
+| `[max]` | `string` | the latest |
+| `[step='day']` | `(string\|number)` | the step: day, hour, minute or a number of milliseconds (kind instant); days for date are always 1 |
+| `[positions]` | `Array&lt;{id: string, label: string}&gt;` | kind position: the host's positions, oldest first |
+| `[markers]` | `Array&lt;{at: string, label: string}&gt;` | marks on the slider: at is a date, an instant or a position id by kind |
+| `[playMs=1000]` | `number` | the pause between steps of Play |
+| `[bus]` | `EventBus` | where asof.changed is published (default: the page's shared bus) |
+| `[onChange]` | `function(Object): void` | also told of a change, with the same payload |
+| `[snap]` | `function((string\|Object)): (string\|Object)` | the host moves a value to one it has (the previous business day) |
+| `[label='As of']` | `string` | the group's name for a screen reader |
+
 #### `ChipsOptions` : `Object`
 
 | Name | Type | Meaning |
@@ -2579,6 +3214,23 @@ Returns `void`.
 | `[compact]` | `boolean` | a grid cell's form: the first chip and a count badge |
 | `[expanded]` | `boolean` | start expanded |
 | `[label]` | `string` | what the list is, for screen readers ("Tags") |
+
+#### `Mnemonic` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `word` | `string` | the short word typed first ("VAR"); letters and digits, any case |
+| `[arg]` | `(string\|{name: string, required: boolean})` | the argument it takes: its name ("desk"), or {name, required} |
+| `title` | `string` | what it does, in words ("Open the VaR of a desk") |
+| `go` | `function(string, Object): *` | does it; given the argument text ('' when none) and {mnemonic, text} |
+
+#### `Suggestion` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `title` | `string` |  |
+| `[detail]` | `string` |  |
+| `go` | `function(): *` |  |
 
 #### `PaletteCommand` : `Object`
 
@@ -2659,6 +3311,33 @@ A listener: the event's payload and its name.
 | `result` | `?(ExplainResult\|string\|Node)` |  |
 | `error` | `?Error` |  |
 
+#### `FigureDelta` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `value` | `(number\|string)` | the change ("+2.1", 2.1, "1.4%") |
+| `[text]` | `string` | the change as shown, when value is not the words ("+2.1 bp") |
+| `[label]` | `string` | against what ("prior day") |
+| `[tone]` | `('good'\|'bad'\|'neutral')` | by default from the sign of a number: up good, down bad (goodWhen 'down' flips it) |
+| `[direction]` | `('up'\|'down'\|'flat')` | by default from the sign |
+| `[goodWhen='up']` | `('up'\|'down')` | which direction is good |
+
+#### `FigureOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `label` | `string` | what the figure is ("VaR 99% 1d") |
+| `value` | `*` | the figure (text, a number already shown as text, or a restricted value) |
+| `[unit]` | `string` | shown small after the value ("USD m") |
+| `[delta]` | `FigureDelta` |  |
+| `[spark]` | `number[]` | a trend, drawn as a sparkline |
+| `[meter]` | `{value: number, limit: number, label: string}` | the figure against a limit, drawn as a native meter |
+| `[visual]` | `(Node\|function(Document): Node)` | a visual the host draws (a bullet bar from drishti-chart) |
+| `[notices]` | `Array&lt;{id: string, text: string, tone: string}&gt;` | the facts about the whole figure ("as of 10:04") |
+| `[href]` | `string` | the tile is a link |
+| `[onClick]` | `function(Event): void` | the tile is a button |
+| `[id]` | `string` |  |
+
 #### `ExportTable` : `Object`
 
 A table to export.
@@ -2716,6 +3395,21 @@ A table to export.
 | `[minus='−']` | `string` |  |
 | `[prefix='']` | `string` | before the digits ("$") |
 | `[empty='—']` | `string` |  |
+
+#### `KeyBinding` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` | the binding's name, unique in the registry ("palette.open") |
+| `keys` | `(string\|string[])` | one or more key names; a name is a chord ("Mod+K", "Shift+ArrowLeft") or a sequence of chords separated by spaces ("G P": press G, then P) |
+| `[scope='global']` | `string` | dialog, panel, screen or global (the registry's own list): the most specific active scope wins |
+| `[area='']` | `string` | a part of the page the binding belongs to; it fires only where the event's target sits inside an element with data-keys-area="&lt;area&gt;" (or where the host's areaOf says so). No area: everywhere |
+| `[group]` | `string` | the heading of its row in a keys sheet and a palette |
+| `[description]` | `string` | what it does, in words (a binding without one is not listed to a person) |
+| `[when]` | `function(KeyboardEvent): boolean` | a condition; false lets the next binding or the browser have the key |
+| `run` | `function(KeyboardEvent): void` | what it does |
+| `[typing=false]` | `boolean` | fires while a text field has the focus (by default a key typed into a field is the field's) |
+| `[capture=false]` | `boolean` | heard before the page's own handlers |
 
 #### `ToastOptions` : `Object`
 
