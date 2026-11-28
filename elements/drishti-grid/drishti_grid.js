@@ -7911,7 +7911,7 @@
   })();
   /* ---- src/drishti_live-edit.js ---- */
   __m["src/drishti_live-edit.js"] = (function () {
-    var h = __lib("drishti-core").h, announce = __lib("drishti-core").announce;
+    var h = __lib("drishti-core").h, announce = __lib("drishti-core").announce, noticeSlot = __lib("drishti-core").noticeSlot;
     var Form = __lib("drishti-inputs").Form;
     var editorFor = __m["src/drishti_live-edit-model.js"].editorFor, checkRule = __m["src/drishti_live-edit-model.js"].checkRule, checkChange = __m["src/drishti_live-edit-model.js"].checkChange, buildChange = __m["src/drishti_live-edit-model.js"].buildChange, mayEdit = __m["src/drishti_live-edit-model.js"].mayEdit, outcome = __m["src/drishti_live-edit-model.js"].outcome, changedWords = __m["src/drishti_live-edit-model.js"].changedWords, reasonMode = __m["src/drishti_live-edit-model.js"].reasonMode, PendingChanges = __m["src/drishti_live-edit-model.js"].PendingChanges;
     const show = (v) => (v === null || v === undefined || v === '' ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v));
@@ -8205,15 +8205,17 @@
         this.o = o;
         this.fresh = 0;
         const d = this.doc;
-        this.banner = h(d, 'p', { cls: 'dg-le-banner', attrs: { role: 'status', hidden: true }, data: { liveBanner: '' } });
+        this.slot = noticeSlot(d, []);     // the one notice lane: the paused and stale words are a notice of the slot, announced once
+        this.banner = this.slot.el;
+        this.banner.className += ' dg-le-banner';
+        this.banner.setAttribute('data-live-banner', '');
         this.news = h(d, 'button', { cls: 'dg-le-new', attrs: { type: 'button', hidden: true }, data: { liveNew: '' }, on: { click: () => this.top() } });
         host.append(this.banner, this.news);
       }
       state(schema) {
         const st = schema && schema.live && schema.live.state, why = schema && schema.live && schema.live.reason;
         const text = st === 'paused' ? 'Live updates are paused' + (why ? ': ' + why : '') + '. The rows are as they were.' : st === 'stale' ? 'The rows may be out of date' + (why ? ': ' + why : '') + '.' : '';
-        this.banner.hidden = !text;
-        this.banner.textContent = text;
+        this.slot.set(text ? [{ id: 'live-state', text: text, tone: st === 'paused' ? 'warn' : 'info' }] : []);
         if (text) { this.banner.setAttribute('data-state', st); } else { this.banner.removeAttribute('data-state'); }
       }
       arrived(n, scrolled) {

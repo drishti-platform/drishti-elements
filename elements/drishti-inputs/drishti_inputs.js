@@ -3342,11 +3342,21 @@
       actions() {
         const bar = this.el('div', { cls: 'di-form-actions' });
         this.submitBtn = null;
+        this.submitBtns = [];
         if (this.state !== 'editing' || this.o.live || this.o.actions === false) { bar.hidden = true; return bar; }
         const steps = this.o.steps || [], last = !steps.length || this.at >= steps.length - 1;
         if (steps.length && this.at > 0) { bar.appendChild(this.el('button', { cls: 'di-btn', text: 'Back', attrs: { type: 'button' }, data: { act: 'back' }, on: { click: () => this.goTo(this.at - 1) } })); }
         if (!last) { bar.appendChild(this.el('button', { cls: 'di-btn di-primary', text: 'Next', attrs: { type: 'button' }, data: { act: 'next' }, on: { click: () => this.next() } })); }
-        else {
+        else if (Array.isArray(this.o.submits) && this.o.submits.length) {
+          const list = this.o.submits.filter((a) => a && a.id && a.label), main = Math.max(0, list.findIndex((a) => a.primary));
+          list.forEach((a, i) => {
+            const b = this.el('button', { cls: 'di-btn' + (i === main ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), text: String(a.label), attrs: { type: i === main ? 'submit' : 'button' }, data: { act: 'submit', submit: String(a.id) },
+              on: { click: (e) => { e.preventDefault(); this.submit(String(a.id)); } } });
+            if (i === main) { this.submitBtn = b; }
+            this.submitBtns.push(b);
+            bar.appendChild(b);
+          });
+        } else {
           this.submitBtn = this.el('button', { cls: 'di-btn di-primary', text: this.o.fourEyes ? 'Submit for approval' : (this.o.submitLabel || 'Save'), attrs: { type: 'submit' }, data: { act: 'submit' } });
           if (this.o.submitHook) { this.submitBtn.setAttribute('data-' + this.o.submitHook, ''); }
           bar.appendChild(this.submitBtn);
@@ -3476,7 +3486,7 @@
         Object.keys(this.errors).forEach((p) => { if (!this.parts.has(p) || this.shown(p)) { errors[p] = this.errors[p]; } });
         return { ok: !Object.keys(errors).length, errors: errors };
       }
-      submit() {
+      submit(action) {
         if (this.state !== 'editing') { return Promise.resolve(false); }
         const res = this.validate();
         if (!res.ok && this.o.steps && this.o.steps.length) {           // the first problem's step comes forward
@@ -3488,18 +3498,18 @@
         this.busy(true);
         return Promise.resolve(this.o.check ? this.o.check(values) : null).then((server) => {
           if (server && Object.keys(server).length) { this.server = server; this.busy(false); this.refresh(); this.emit('invalid', { errors: server }); this.summary.focus(); return false; }
-          if (this.o.fourEyes) { this.busy(false); return this.propose(values); }
-          return Promise.resolve(this.o.onSubmit ? this.o.onSubmit(values) : null).then((result) => {
+          if (this.o.fourEyes) { this.busy(false); return this.propose(values, action); }
+          return Promise.resolve(this.o.onSubmit ? this.o.onSubmit(values, action) : null).then((result) => {
             this.busy(false);
             this.initial = JSON.parse(JSON.stringify(this.values));
             const done = this.o.doneText === undefined ? 'Saved' : this.o.doneText;
             if (done) { this.say(done, 'ok'); }
-            this.emit('submitted', { values: values, result: result });
+            this.emit('submitted', { values: values, result: result, action: action });
             return true;
           });
         }).catch((err) => { this.busy(false); this.say('Could not save: ' + (err && err.message ? err.message : err), 'bad'); return false; });
       }
-      propose(values) {
+      propose(values, action) {
         const fe = this.o.fourEyes, diff = changes(visibleValue(this.schema, this.initial), values);
         return new Promise((resolve) => {
           const dlg = this.el('dialog', { cls: 'di-dialog di-four-eyes', attrs: { 'aria-label': 'Submit for approval' } });
@@ -3513,6 +3523,7 @@
           const send = () => {
             if (fe.requireComment !== false && !comment.value.trim()) { msg.textContent = 'Say why: the approver reads it'; comment.setAttribute('aria-invalid', 'true'); comment.focus(); return; }
             const proposal = { values: values, changes: diff, comment: comment.value.trim(), approver: approver && approver.getValue() ? approver.getValue().value : null };
+            if (action !== undefined) { proposal.action = action; }
             msg.textContent = 'Filing…';
             Promise.resolve(fe.submit(proposal)).then((result) => {
               this.state = 'proposed';
@@ -3541,7 +3552,7 @@
         this.render();
         this.say(decision === 'approved' ? 'Approved' + (note ? ': ' + note : '') : 'Rejected' + (note ? ': ' + note : '') + '; the values are back as they were', decision === 'approved' ? 'ok' : 'bad');
       }
-      busy(on) { if (this.submitBtn) { this.submitBtn.disabled = on; } this.form.setAttribute('aria-busy', String(on)); }
+      busy(on) { (this.submitBtns && this.submitBtns.length ? this.submitBtns : [this.submitBtn]).forEach((b) => { if (b) { b.disabled = on; } }); this.form.setAttribute('aria-busy', String(on)); }
       setField(path, value) {
         this.values = setPath(this.values, path, value);
         const p = this.parts.get(path), active = this.doc.activeElement;
@@ -3601,6 +3612,142 @@
       return Array.from(root.querySelectorAll(FORM_HOST_SELECTOR)).map((h) => formOf(h)).filter(Boolean);
     }
     return { "FORM_HOST_SELECTOR": FORM_HOST_SELECTOR, "formOf": formOf, "upgradeForms": upgradeForms };
+  })();
+  /* ---- src/drishti_guarded-action.js ---- */
+  __m["src/drishti_guarded-action.js"] = (function () {
+    var announce = __lib("drishti-core").announce;
+    var InputBase = __m["src/drishti_inputs-dom.js"].InputBase;
+    var Form = __m["src/drishti_form.js"].Form;
+    class GuardedAction extends InputBase {
+      constructor(options) {
+        const place = options.host || options.document.body, holder = place.ownerDocument.createElement('div');   // the dialog's own holder: the page's body is never classed or emptied
+        place.appendChild(holder);
+        super(holder, options, 'di-guarded');
+        if (!this.o.title) { throw new Error('a guarded action needs a title'); }
+        this.now = this.o.now || (() => Date.now());
+        this.acts = (Array.isArray(this.o.actions) && this.o.actions.length ? this.o.actions : [{ id: 'apply', label: 'Apply' }]).filter((a) => a && a.id && a.label);
+        this.expired = false;
+        this.settle = null;
+        this.done = new Promise((resolve) => { this.settle = resolve; });
+        this.build();
+      }
+      expiry() { const e = this.o.expiresAt; if (e === undefined || e === null || e === '') { return null; } const n = typeof e === 'number' ? e : Date.parse(e); return isNaN(n) ? null : n; }
+      build() {
+        const o = this.o, d = this.doc;
+        this.dlg = this.el('dialog', { cls: 'di-dialog di-guarded', attrs: { 'aria-label': o.title }, data: { guarded: '' } });
+        const kids = [this.el('h3', { text: o.title })];
+        if (o.intro) { kids.push(this.el('p', { cls: 'di-help', text: o.intro })); }
+        if (o.preview) { kids.push(this.preview(o.preview)); }
+        this.expiryEl = this.el('p', { cls: 'di-guarded-expiry', attrs: { role: 'status', hidden: '' } });
+        kids.push(this.expiryEl);
+        if (o.form) {
+          this.formHost = this.el('div', { cls: 'di-guarded-form' });
+          kids.push(this.formHost);
+          this.form = new Form(this.formHost, { schema: o.form, value: o.value, actions: false, label: o.title });
+        }
+        const rid = this.id = 'di-guarded-' + Math.random().toString(36).slice(2, 8);
+        if (o.reason !== 'none') {
+          this.reasonBox = this.el('textarea', { cls: 'di-field', attrs: { rows: '3', id: rid + '-reason', 'aria-describedby': rid + '-msg' }, data: { guarded: 'reason' } });
+          kids.push(this.el('label', { cls: 'di-label', text: (o.reasonLabel || 'Reason') + (o.reason === 'required' ? ' (required)' : ''), attrs: { for: rid + '-reason' } }), this.reasonBox);
+        }
+        if (o.typedConfirm) {
+          this.typed = this.el('input', { cls: 'di-field', attrs: { type: 'text', id: rid + '-typed', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': rid + '-msg' }, data: { guarded: 'typed' },
+            on: { input: () => this.refresh() } });
+          kids.push(this.el('label', { cls: 'di-label', text: 'Type ' + o.typedConfirm + ' to go on', attrs: { for: rid + '-typed' } }), this.typed);
+        }
+        this.msg = this.el('div', { cls: 'di-msg', attrs: { id: rid + '-msg', 'aria-live': 'polite' } });
+        kids.push(this.msg);
+        this.buttons = this.acts.map((a, i) => this.el('button', { cls: 'di-btn' + (i === 0 ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), text: a.label, attrs: { type: 'button' }, data: { act: 'guarded', action: a.id },
+          on: { click: () => this.choose(a, i === 0) } }));
+        this.cancelBtn = this.el('button', { cls: 'di-btn', text: o.cancelLabel || 'Cancel', attrs: { type: 'button' }, data: { act: 'cancel' }, on: { click: () => this.cancel() } });
+        kids.push(this.el('div', { cls: 'di-form-actions' }, this.buttons.concat([this.cancelBtn])));
+        kids.forEach((k) => { if (k) { this.dlg.appendChild(k); } });
+        this.dlg.addEventListener('cancel', (e) => { e.preventDefault(); this.cancel(); });
+        this.host.appendChild(this.dlg);
+        this.refresh();
+        this.dlg.showModal();
+        const first = this.dlg.querySelector('input, textarea, select') || this.cancelBtn;
+        if (first && first.focus) { first.focus(); }
+        const at = this.expiry();
+        if (at !== null) {
+          const left = at - this.now();
+          if (left <= 0) { this.expire(); } else { this.timer = this.win.setTimeout(() => this.expire(), Math.min(left, 2147483647)); this.expiryEl.hidden = false; this.expiryEl.textContent = 'This review is good until ' + new Date(at).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'; }
+        }
+      }
+      preview(p) {
+        if (p && p.nodeType) { return this.el('div', { cls: 'di-guarded-preview' }, [p]); }
+        const ul = this.el('ul', { cls: 'di-guarded-preview', attrs: { 'aria-label': 'What will change' } });
+        (Array.isArray(p) ? p : []).forEach((it) => {
+          if (!it || !it.text) { return; }
+          const kids = [this.el('span', { cls: 'di-guarded-text', text: String(it.text) })];
+          if (it.detail) { kids.push(this.el('span', { cls: 'di-help', text: ' ' + it.detail })); }
+          (Array.isArray(it.blocks) ? it.blocks : []).forEach((b) => kids.push(this.el('span', { cls: 'di-guarded-blocks', text: 'Blocks: ' + b })));
+          ul.appendChild(this.el('li', { cls: 'di-guarded-item' + (it.tone ? ' di-t-' + it.tone : ''), data: { item: String(it.id === undefined ? '' : it.id) } }, kids));
+        });
+        return ul;
+      }
+      refresh() {
+        const ok = !this.expired && (!this.o.typedConfirm || (this.typed && this.typed.value === this.o.typedConfirm));
+        this.buttons.forEach((b, i) => { b.disabled = this.expired || (i === 0 && !ok); });
+      }
+      expire() {
+        if (this.expired || this.closed) { return; }
+        this.expired = true;
+        this.expiryEl.hidden = false;
+        this.expiryEl.textContent = 'This review expired: close it and open it again to see what changed.';
+        this.refresh();
+        announce('This review expired');
+        this.emit('expired', { hash: this.o.hash });
+      }
+      problem(words, el) { this.msg.textContent = words; if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); } announce(words); }
+      choose(a, main) {
+        const o = this.o;
+        if (this.expired) { return this.done; }
+        if (this.reasonBox) { this.reasonBox.removeAttribute('aria-invalid'); }
+        if (this.typed) { this.typed.removeAttribute('aria-invalid'); }
+        const needReason = o.reason === 'required' && (main !== false || a.needsReason);
+        const reason = this.reasonBox ? this.reasonBox.value.trim() : '';
+        if (main !== false && this.form) { const r = this.form.validate(); if (!r.ok) { this.msg.textContent = ''; this.form.focusField(Object.keys(r.errors)[0]); announce(Object.keys(r.errors).length + ' problems'); return this.done; } }
+        if (needReason && !reason) { this.problem('Say why: it is kept with the action', this.reasonBox); return this.done; }
+        if (main && o.typedConfirm && (!this.typed || this.typed.value !== o.typedConfirm)) { this.problem('Type ' + o.typedConfirm + ' to go on', this.typed); return this.done; }
+        const answer = { ok: true, action: a.id, values: this.form ? this.form.getValue() : {}, reason: reason, hash: o.hash };
+        this.buttons.forEach((b) => { b.disabled = true; });
+        this.msg.textContent = 'Working…';
+        const fe = o.fourEyes && main !== false ? o.fourEyes : null;
+        const run = fe ? Promise.resolve(fe.submit({ values: answer.values, changes: [], comment: reason, approver: null, action: a.id, hash: o.hash })) : Promise.resolve(o.run ? o.run(answer) : null);
+        run.then((result) => { answer.result = result; this.finish(answer); }, (err) => { this.msg.textContent = 'Could not do it: ' + (err && err.message ? err.message : err); this.refresh(); });
+        return this.done;
+      }
+      finish(answer) {
+        this.emit('answered', { answer: answer });
+        this.close();
+        this.settle(answer);
+      }
+      cancel() {
+        if (this.closed) { return this.done; }
+        this.emit('cancelled', {});
+        this.close();
+        this.settle({ ok: false, why: this.expired ? 'expired' : 'cancelled', hash: this.o.hash });
+        return this.done;
+      }
+      close() {
+        if (this.closed) { return; }
+        this.closed = true;
+        if (this.timer) { this.win.clearTimeout(this.timer); }
+        if (this.form) { this.form.destroy(); }
+        if (this.dlg.open) { this.dlg.close(); }
+        this.dlg.remove();
+        this.host.remove();
+      }
+      destroy() { this.cancel(); this.events.clear(); }
+      answer() { return this.done; }
+    }
+    function guardedAction(options) {
+      const o = Object.assign({}, options);
+      if (!o.host && typeof document !== 'undefined') { o.document = document; }
+      return new GuardedAction(o).answer();
+    }
+    return { "GuardedAction": GuardedAction, "guardedAction": guardedAction };
   })();
   /* ---- src/drishti_switch.js ---- */
   __m["src/drishti_switch.js"] = (function () {
@@ -4381,7 +4528,7 @@
       if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', go); } else { go(); }
       if (root.MutationObserver) { new root.MutationObserver(() => { if (doc.querySelector(CODE_AREA_SELECTOR)) { go(); } }).observe(doc.documentElement, { childList: true, subtree: true }); }
     }
-    return { "install": install, "CALENDAR_RULES": __m["src/drishti_calendar.js"].CALENDAR_RULES, "easterSunday": __m["src/drishti_calendar.js"].easterSunday, "ruleDate": __m["src/drishti_calendar.js"].ruleDate, "HolidayCalendar": __m["src/drishti_calendar.js"].HolidayCalendar, "defineCalendar": __m["src/drishti_calendar.js"].defineCalendar, "calendar": __m["src/drishti_calendar.js"].calendar, "DATE_PRESETS": __m["src/drishti_calendar.js"].DATE_PRESETS, "resolvePreset": __m["src/drishti_calendar.js"].resolvePreset, "parseDateInput": __m["src/drishti_calendar.js"].parseDateInput, "monthGrid": __m["src/drishti_calendar.js"].monthGrid, "shiftDate": __m["src/drishti_calendar.js"].shiftDate, "uid": __m["src/drishti_inputs-dom.js"].uid, "debounce": __m["src/drishti_inputs-dom.js"].debounce, "InputBase": __m["src/drishti_inputs-dom.js"].InputBase, "Popover": __m["src/drishti_inputs-dom.js"].Popover, "Listbox": __m["src/drishti_inputs-dom.js"].Listbox, "normalizeOptions": __m["src/drishti_inputs-dom.js"].normalizeOptions, "searchOptions": __m["src/drishti_inputs-dom.js"].searchOptions, "CalendarView": __m["src/drishti_date-picker.js"].CalendarView, "DatePicker": __m["src/drishti_date-picker.js"].DatePicker, "DateRangePicker": __m["src/drishti_date-range.js"].DateRangePicker, "parseTime": __m["src/drishti_time-picker.js"].parseTime, "parseDateTime": __m["src/drishti_time-picker.js"].parseDateTime, "timeSlots": __m["src/drishti_time-picker.js"].timeSlots, "TimePicker": __m["src/drishti_time-picker.js"].TimePicker, "DateTimePicker": __m["src/drishti_time-picker.js"].DateTimePicker, "TreeModel": __m["src/drishti_tree.js"].TreeModel, "TreePicker": __m["src/drishti_tree-picker.js"].TreePicker, "FieldPicker": __m["src/drishti_field-picker.js"].FieldPicker, "MultiSelect": __m["src/drishti_multiselect.js"].MultiSelect, "TypeAhead": __m["src/drishti_combobox.js"].TypeAhead, "Combobox": __m["src/drishti_combobox.js"].Combobox, "Select": __m["src/drishti_select.js"].Select, "selectElement": __m["src/drishti_select.js"].selectElement, "selectProperties": __m["src/drishti_select.js"].selectProperties, "SplitPane": __m["src/drishti_split-pane.js"].SplitPane, "Tabs": __m["src/drishti_tabs.js"].Tabs, "NavList": __m["src/drishti_nav-list.js"].NavList, "ColumnMap": __m["src/drishti_column-map.js"].ColumnMap, "identityMap": __m["src/drishti_column-map-rules.js"].identityMap, "mapProblems": __m["src/drishti_column-map-rules.js"].mapProblems, "typesFit": __m["src/drishti_column-map-rules.js"].typesFit, "words": __m["src/drishti_schema.js"].words, "pathParts": __m["src/drishti_schema.js"].pathParts, "getPath": __m["src/drishti_schema.js"].getPath, "setPath": __m["src/drishti_schema.js"].setPath, "conditionHolds": __m["src/drishti_schema.js"].conditionHolds, "fieldsOf": __m["src/drishti_schema.js"].fieldsOf, "defaults": __m["src/drishti_schema.js"].defaults, "fieldProblem": __m["src/drishti_schema.js"].fieldProblem, "validate": __m["src/drishti_schema.js"].validate, "visibleValue": __m["src/drishti_schema.js"].visibleValue, "changes": __m["src/drishti_schema.js"].changes, "parseField": __m["src/drishti_schema.js"].parseField, "currencyOf": __m["src/drishti_schema.js"].currencyOf, "offeredValues": __m["src/drishti_schema.js"].offeredValues, "FileDrop": __m["src/drishti_file-drop.js"].FileDrop, "acceptedName": __m["src/drishti_file-drop.js"].acceptedName, "Switch": __m["src/drishti_switch.js"].Switch, "Button": __m["src/drishti_button.js"].Button, "ButtonGroup": __m["src/drishti_button.js"].ButtonGroup, "button": __m["src/drishti_button.js"].button, "Form": __m["src/drishti_form.js"].Form, "WhatIf": __m["src/drishti_what-if.js"].WhatIf, "QUERY_OPS": __m["src/drishti_query-builder.js"].QUERY_OPS, "queryText": __m["src/drishti_query-builder.js"].queryText, "parseQuery": __m["src/drishti_query-builder.js"].parseQuery, "QueryBuilder": __m["src/drishti_query-builder.js"].QueryBuilder, "FORM_HOST_SELECTOR": __m["src/drishti_form-host.js"].FORM_HOST_SELECTOR, "formOf": __m["src/drishti_form-host.js"].formOf, "upgradeForms": __m["src/drishti_form-host.js"].upgradeForms, "defineWidget": __m["src/drishti_form-fields.js"].defineWidget, "defaultWidget": __m["src/drishti_form-fields.js"].defaultWidget, "applyHook": __m["src/drishti_form-fields.js"].applyHook, "FilterModelBar": __m["src/drishti_filter-bar.js"].FilterModelBar, "FilterBar": __m["src/drishti_filter-bar.js"].FilterBar, "upgradeDateInput": __m["src/drishti_native.js"].upgradeDateInput, "upgradeTimeInput": __m["src/drishti_native.js"].upgradeTimeInput, "upgradeDateTimeInput": __m["src/drishti_native.js"].upgradeDateTimeInput, "upgradeCheckboxes": __m["src/drishti_native.js"].upgradeCheckboxes, "upgradeFields": __m["src/drishti_native.js"].upgradeFields, "rachanaMode": __m["src/drishti_code-modes.js"].rachanaMode, "yamlMode": __m["src/drishti_code-modes.js"].yamlMode, "MODES": __m["src/drishti_code-modes.js"].MODES, "defineModes": __m["src/drishti_code-modes.js"].defineModes, "MiniStream": __m["src/drishti_code-modes.js"].MiniStream, "tokens": __m["src/drishti_code-modes.js"].tokens, "wordAt": __m["src/drishti_code-text.js"].wordAt, "completions": __m["src/drishti_code-text.js"].completions, "insertText": __m["src/drishti_code-text.js"].insertText, "lineDiff": __m["src/drishti_code-text.js"].lineDiff, "sideBySide": __m["src/drishti_code-text.js"].sideBySide, "diffStats": __m["src/drishti_code-text.js"].diffStats, "ensureCodeMirror": __m["src/drishti_code-editor.js"].ensureCodeMirror, "yamlIndentAfter": __m["src/drishti_code-editor.js"].yamlIndentAfter, "CodeEditor": __m["src/drishti_code-editor.js"].CodeEditor, "CodeDiff": __m["src/drishti_code-editor.js"].CodeDiff, "upgradeCodeArea": __m["src/drishti_code-upgrade.js"].upgradeCodeArea, "upgradeCodeAreas": __m["src/drishti_code-upgrade.js"].upgradeCodeAreas, "CODE_AREA_SELECTOR": __m["src/drishti_code-upgrade.js"].CODE_AREA_SELECTOR, "INPUT_ELEMENTS": __m["src/drishti_inputs-element.js"].INPUT_ELEMENTS, "defineInputElements": __m["src/drishti_inputs-element.js"].defineInputElements };
+    return { "install": install, "CALENDAR_RULES": __m["src/drishti_calendar.js"].CALENDAR_RULES, "easterSunday": __m["src/drishti_calendar.js"].easterSunday, "ruleDate": __m["src/drishti_calendar.js"].ruleDate, "HolidayCalendar": __m["src/drishti_calendar.js"].HolidayCalendar, "defineCalendar": __m["src/drishti_calendar.js"].defineCalendar, "calendar": __m["src/drishti_calendar.js"].calendar, "DATE_PRESETS": __m["src/drishti_calendar.js"].DATE_PRESETS, "resolvePreset": __m["src/drishti_calendar.js"].resolvePreset, "parseDateInput": __m["src/drishti_calendar.js"].parseDateInput, "monthGrid": __m["src/drishti_calendar.js"].monthGrid, "shiftDate": __m["src/drishti_calendar.js"].shiftDate, "uid": __m["src/drishti_inputs-dom.js"].uid, "debounce": __m["src/drishti_inputs-dom.js"].debounce, "InputBase": __m["src/drishti_inputs-dom.js"].InputBase, "Popover": __m["src/drishti_inputs-dom.js"].Popover, "Listbox": __m["src/drishti_inputs-dom.js"].Listbox, "normalizeOptions": __m["src/drishti_inputs-dom.js"].normalizeOptions, "searchOptions": __m["src/drishti_inputs-dom.js"].searchOptions, "CalendarView": __m["src/drishti_date-picker.js"].CalendarView, "DatePicker": __m["src/drishti_date-picker.js"].DatePicker, "DateRangePicker": __m["src/drishti_date-range.js"].DateRangePicker, "parseTime": __m["src/drishti_time-picker.js"].parseTime, "parseDateTime": __m["src/drishti_time-picker.js"].parseDateTime, "timeSlots": __m["src/drishti_time-picker.js"].timeSlots, "TimePicker": __m["src/drishti_time-picker.js"].TimePicker, "DateTimePicker": __m["src/drishti_time-picker.js"].DateTimePicker, "TreeModel": __m["src/drishti_tree.js"].TreeModel, "TreePicker": __m["src/drishti_tree-picker.js"].TreePicker, "FieldPicker": __m["src/drishti_field-picker.js"].FieldPicker, "MultiSelect": __m["src/drishti_multiselect.js"].MultiSelect, "TypeAhead": __m["src/drishti_combobox.js"].TypeAhead, "Combobox": __m["src/drishti_combobox.js"].Combobox, "Select": __m["src/drishti_select.js"].Select, "selectElement": __m["src/drishti_select.js"].selectElement, "selectProperties": __m["src/drishti_select.js"].selectProperties, "SplitPane": __m["src/drishti_split-pane.js"].SplitPane, "Tabs": __m["src/drishti_tabs.js"].Tabs, "NavList": __m["src/drishti_nav-list.js"].NavList, "ColumnMap": __m["src/drishti_column-map.js"].ColumnMap, "identityMap": __m["src/drishti_column-map-rules.js"].identityMap, "mapProblems": __m["src/drishti_column-map-rules.js"].mapProblems, "typesFit": __m["src/drishti_column-map-rules.js"].typesFit, "words": __m["src/drishti_schema.js"].words, "pathParts": __m["src/drishti_schema.js"].pathParts, "getPath": __m["src/drishti_schema.js"].getPath, "setPath": __m["src/drishti_schema.js"].setPath, "conditionHolds": __m["src/drishti_schema.js"].conditionHolds, "fieldsOf": __m["src/drishti_schema.js"].fieldsOf, "defaults": __m["src/drishti_schema.js"].defaults, "fieldProblem": __m["src/drishti_schema.js"].fieldProblem, "validate": __m["src/drishti_schema.js"].validate, "visibleValue": __m["src/drishti_schema.js"].visibleValue, "changes": __m["src/drishti_schema.js"].changes, "parseField": __m["src/drishti_schema.js"].parseField, "currencyOf": __m["src/drishti_schema.js"].currencyOf, "offeredValues": __m["src/drishti_schema.js"].offeredValues, "FileDrop": __m["src/drishti_file-drop.js"].FileDrop, "acceptedName": __m["src/drishti_file-drop.js"].acceptedName, "Switch": __m["src/drishti_switch.js"].Switch, "Button": __m["src/drishti_button.js"].Button, "ButtonGroup": __m["src/drishti_button.js"].ButtonGroup, "button": __m["src/drishti_button.js"].button, "Form": __m["src/drishti_form.js"].Form, "GuardedAction": __m["src/drishti_guarded-action.js"].GuardedAction, "guardedAction": __m["src/drishti_guarded-action.js"].guardedAction, "WhatIf": __m["src/drishti_what-if.js"].WhatIf, "QUERY_OPS": __m["src/drishti_query-builder.js"].QUERY_OPS, "queryText": __m["src/drishti_query-builder.js"].queryText, "parseQuery": __m["src/drishti_query-builder.js"].parseQuery, "QueryBuilder": __m["src/drishti_query-builder.js"].QueryBuilder, "FORM_HOST_SELECTOR": __m["src/drishti_form-host.js"].FORM_HOST_SELECTOR, "formOf": __m["src/drishti_form-host.js"].formOf, "upgradeForms": __m["src/drishti_form-host.js"].upgradeForms, "defineWidget": __m["src/drishti_form-fields.js"].defineWidget, "defaultWidget": __m["src/drishti_form-fields.js"].defaultWidget, "applyHook": __m["src/drishti_form-fields.js"].applyHook, "FilterModelBar": __m["src/drishti_filter-bar.js"].FilterModelBar, "FilterBar": __m["src/drishti_filter-bar.js"].FilterBar, "upgradeDateInput": __m["src/drishti_native.js"].upgradeDateInput, "upgradeTimeInput": __m["src/drishti_native.js"].upgradeTimeInput, "upgradeDateTimeInput": __m["src/drishti_native.js"].upgradeDateTimeInput, "upgradeCheckboxes": __m["src/drishti_native.js"].upgradeCheckboxes, "upgradeFields": __m["src/drishti_native.js"].upgradeFields, "rachanaMode": __m["src/drishti_code-modes.js"].rachanaMode, "yamlMode": __m["src/drishti_code-modes.js"].yamlMode, "MODES": __m["src/drishti_code-modes.js"].MODES, "defineModes": __m["src/drishti_code-modes.js"].defineModes, "MiniStream": __m["src/drishti_code-modes.js"].MiniStream, "tokens": __m["src/drishti_code-modes.js"].tokens, "wordAt": __m["src/drishti_code-text.js"].wordAt, "completions": __m["src/drishti_code-text.js"].completions, "insertText": __m["src/drishti_code-text.js"].insertText, "lineDiff": __m["src/drishti_code-text.js"].lineDiff, "sideBySide": __m["src/drishti_code-text.js"].sideBySide, "diffStats": __m["src/drishti_code-text.js"].diffStats, "ensureCodeMirror": __m["src/drishti_code-editor.js"].ensureCodeMirror, "yamlIndentAfter": __m["src/drishti_code-editor.js"].yamlIndentAfter, "CodeEditor": __m["src/drishti_code-editor.js"].CodeEditor, "CodeDiff": __m["src/drishti_code-editor.js"].CodeDiff, "upgradeCodeArea": __m["src/drishti_code-upgrade.js"].upgradeCodeArea, "upgradeCodeAreas": __m["src/drishti_code-upgrade.js"].upgradeCodeAreas, "CODE_AREA_SELECTOR": __m["src/drishti_code-upgrade.js"].CODE_AREA_SELECTOR, "INPUT_ELEMENTS": __m["src/drishti_inputs-element.js"].INPUT_ELEMENTS, "defineInputElements": __m["src/drishti_inputs-element.js"].defineInputElements };
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs", version: "3.4.0-SNAPSHOT" }, __m["src/drishti_index.js"]));
 });

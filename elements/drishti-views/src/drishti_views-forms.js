@@ -143,8 +143,8 @@ export function drawActions(ctx, panel, into) {
   const acts = list(panel.actions).filter(isObject);
   into.hidden = !acts.length;
   acts.forEach((a, i) => {
-    const allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
-    const b = h(doc, 'button', { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { type: 'button', 'data-action': String(a.id), disabled: allowed ? null : '' } });
+    const past = !!(ctx.readOnly && ctx.readOnly()), allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
+    const b = h(doc, 'button', { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { type: 'button', 'data-action': String(a.id), disabled: allowed && !past ? null : '', 'data-historical-off': allowed && past ? '' : null } });
     b.addEventListener('click', () => {
       const go = () => ctx.fire(String(panel.id), 'action', i);
       if (a.confirm === true || (typeof a.confirm === 'string' && a.confirm)) { ctx.ask(typeof a.confirm === 'string' ? a.confirm : say(ctx.messages, 'sure', { label: String(a.label) })).then((ok) => { if (ok) { go(); } }); } else { go(); }

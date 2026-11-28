@@ -5606,7 +5606,7 @@ Returns `HTMLButtonElement`: the button; its Button is on .component.
 
 #### class `Form`
 
-A form from a schema. Events: change {path, value, values}, invalid {errors}, submitted {values, result}, proposed {proposal, result}, reset, cancel {values}, step {index, id}.
+A form from a schema. Events: change {path, value, values}, invalid {errors}, submitted {values, result, action}, proposed {proposal, result}, reset, cancel {values}, step {index, id}.
 
 ##### `new Form(host, options)`
 
@@ -5665,9 +5665,13 @@ Validates every shown field (and shows every problem).
 
 Returns `{ok: boolean, errors: Object&lt;string, string&gt;}`.
 
-##### `Form.submit()`
+##### `Form.submit(action)`
 
 Submits: validates, asks the server's checks, then hands the value to onSubmit, or files a proposal when the form has four eyes.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[action]` | `string` | the named submit action (see the submits option); onSubmit and the events carry it |
 
 Returns `Promise&lt;boolean&gt;`: whether it was submitted (or proposed).
 
@@ -5766,6 +5770,57 @@ Problems from elsewhere shown at once, without marking every field tried (a live
 | `errors` | `Object&lt;string, string&gt;` |  |
 
 Returns `void`.
+
+### drishti_guarded-action.js
+
+#### class `GuardedAction`
+
+A guarded action's dialog. Events (host element, drishti:&lt;kebab&gt;): expired {hash}, answered {answer}, cancelled {}.
+
+##### `new GuardedAction(options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `options` | `GuardedActionOptions` |  |
+
+##### `GuardedAction.choose(a, main)`
+
+Chooses an action as the person would: checks the fields, the reason and the typed word, then asks the host's hook.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `{id: string, needsReason?: boolean}` |  |
+| `[main]` | `boolean` | the main action (the typed word is asked) |
+
+Returns `Promise&lt;GuardedAnswer&gt;`.
+
+##### `GuardedAction.cancel()`
+
+The person walks away.
+
+Returns `Promise&lt;GuardedAnswer&gt;`.
+
+##### `GuardedAction.destroy()`
+
+Takes the dialog away without an answer.
+
+Returns `void`.
+
+##### `GuardedAction.answer()`
+
+The dialog's answer, once.
+
+Returns `Promise&lt;GuardedAnswer&gt;`.
+
+#### `guardedAction(options)`
+
+Opens a guarded action and answers when the person has chosen or walked away.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `options` | `GuardedActionOptions` |  |
+
+Returns `Promise&lt;GuardedAnswer&gt;`.
 
 ### drishti_what-if.js
 
@@ -6857,6 +6912,52 @@ A custom widget: draws a field's control. Returns its element and, as it can, se
 | `[resetButton=true]` | `boolean` | the Reset button |
 | `[cancelLabel]` | `string` | a Cancel button with these words (after Submit; no checks, no validation): it emits cancel {values} and calls onCancel with the values as they are |
 | `[onCancel]` | `function(Object): *` |  |
+| `[submits]` | `Array&lt;{id: string, label: string, tone?: string, primary?: boolean}&gt;` | named submit actions in place of the one button (Approve, Reject, Save draft): each is a button that validates and submits as that action; the primary one (default: the first) is what Enter does; onSubmit(values, id) and the submitted event carry the id |
+
+#### `PreviewItem` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `text` | `string` | what changes ("Switch off the CVA engine") |
+| `[detail]` | `string` | more words |
+| `[blocks]` | `string[]` | what it stops or breaks ("Blocks the nightly CVA run") |
+| `[tone]` | `('info'\|'good'\|'warn'\|'bad')` |  |
+
+#### `GuardedActionOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `title` | `string` |  |
+| `[intro]` | `string` | a line under the title |
+| `[preview]` | `(PreviewItem[]\|Node)` | the changes, or the host's own node |
+| `[form]` | `import('./drishti_schema.js').FieldSchema` | an object schema of the fields the action needs |
+| `[value]` | `Object` | the form's starting values |
+| `[reason='optional']` | `('required'\|'optional'\|'none')` | whether a reason is asked |
+| `[reasonLabel='Reason']` | `string` |  |
+| `[typedConfirm]` | `string` | a word the person types before the main action is allowed (compared exactly) |
+| `[expiresAt]` | `(number\|string)` | when the preview stops being good (ms since the epoch or an ISO time) |
+| `[hash]` | `string` | an opaque string given with the preview, sent back unchanged |
+| `[actions]` | `Array&lt;{id: string, label: string, tone?: string, needsReason?: boolean}&gt;` | the named actions, the first the main one (default: one, "Apply"); a secondary action skips the typed word and, unless needsReason, the reason |
+| `[cancelLabel='Cancel']` | `string` |  |
+| `[fourEyes]` | `import('./drishti_form.js').FourEyes` | the main action files a proposal instead |
+| `[host]` | `HTMLElement` | where the dialog is placed (default: the page's body) |
+| `[now]` | `function(): number` | the clock, in ms (default Date.now), for a test |
+| `[run]` | `function(Object): (Promise&lt;*&gt;\|*)` | the host's hook: called with the answer; its result is the answer's result; a throw keeps the dialog open with the words |
+
+#### `GuardedAnswer` : `Object`
+
+The answer: ok with what was chosen, or not ok with why.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `ok` | `boolean` |  |
+| `[why]` | `string` | "cancelled" or "expired" when not ok |
+| `[action]` | `string` |  |
+| `[values]` | `Object` |  |
+| `[reason]` | `string` |  |
+| `[hash]` | `string` |  |
+| `[result]` | `*` |  |
 
 #### `MultiSelectOptions` : `Object`
 
@@ -24292,11 +24393,101 @@ Where each problem the host answered belongs in the form: a rule's message at th
 
 Returns `Object&lt;string, string&gt;`: field id to message.
 
+### drishti_views-historical.js
+
+#### class `Historical`
+
+One view's historical state.
+
+##### `new Historical(view)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `view` | `Object` | the ViewHandle |
+
+##### `Historical.set(on, o)`
+
+Sets the state.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `on` | `boolean` |  |
+| `[o]` | `{value?: *, actionsDisabled?: boolean}` | actionsDisabled default true |
+
+Returns `boolean`: whether it changed.
+
+##### `Historical.apply()`
+
+Paints the state on the view (after each build, and when it changes).
+
+Returns `void`.
+
+##### `Historical.blocks(panel, trigger)`
+
+Whether a trigger is refused now (and says so as an event).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `panel` | `?string` |  |
+| `trigger` | `string` |  |
+
+Returns `boolean`.
+
+##### `Historical.stop()`
+
+Stops listening.
+
+Returns `void`.
+
+#### `WRITING_TRIGGERS`
+
+The triggers that write (refused in a read-only past view).
+
 ### drishti_views-words.js
 
-#### `inlineNodes(doc, text)`
+#### `inlineNodes(doc, text, o)`
 
 The inline parts of a line: code, strong, emphasis and links (an address an href may carry: http, https, mailto or relative; anything else is drawn as text).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `text` | `string` |  |
+| `[o]` | `{inert?: boolean}` | inert: nothing can act (see drishti_views-inert.js): a link is words and its target as text, an image a placeholder, a hidden character a token |
+
+Returns `Node[]`.
+
+#### `markupNodes(doc, text, o)`
+
+Text in the basic markup as nodes: # headings (drawn one level under the panel's title), paragraphs, - and 1. lists, ``` code blocks, and the inline parts. No HTML is read: a tag in the text is text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `text` | `string` |  |
+| `[o]` | `{inert?: boolean}` | inert: as inlineNodes |
+
+Returns `DocumentFragment`.
+
+#### `LINK_STATUS`
+
+The words of the link statuses (a status outside them is drawn as its own word).
+
+### drishti_views-inert-text.js
+
+#### `hiddenToken(ch)`
+
+The code point of an invisible character as the words of its token: "U+202E RLO".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ch` | `string` |  |
+
+Returns `string`.
+
+#### `inertText(doc, text)`
+
+Text as nodes with each invisible character shown as a token (a span of the class dv-inert-mark, its words the token).
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -24305,20 +24496,49 @@ The inline parts of a line: code, strong, emphasis and links (an address an href
 
 Returns `Node[]`.
 
-#### `markupNodes(doc, text)`
+#### `inertLink(doc, src, image)`
 
-Text in the basic markup as nodes: # headings (drawn one level under the panel's title), paragraphs, - and 1. lists, ``` code blocks, and the inline parts. No HTML is read: a tag in the text is text.
+A markup link or image as inert nodes: a link is "words (target)" with the target in its own span; an image is "[image: words]" and its target. Both are spans of text, nothing to follow or load.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `src` | `string` | a markup link or image: brackets, then the address in parentheses (an image has a bang before them) |
+| `image` | `boolean` |  |
+
+Returns `HTMLElement`.
+
+### drishti_views-inert.js
+
+#### `INERT_ELEMENT`
+
+The element's tag.
+
+#### `INERT_MAX`
+
+The default length cap, in characters.
+
+#### `inertContent(doc, text, o)`
+
+Untrusted text as inert nodes, capped.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `doc` | `Document` |  |
 | `text` | `string` |  |
+| `[o]` | `InertOptions` |  |
 
-Returns `DocumentFragment`.
+Returns `{nodes: DocumentFragment, truncated: boolean, length: number, shown: number}`.
 
-#### `LINK_STATUS`
+#### `defineInert(o)`
 
-The words of the link statuses (a status outside them is drawn as its own word).
+Registers &lt;drishti-inert&gt; (or another tag); nothing when the window has none or the tag is taken.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `{tag?: string, window?: Object}` |  |
+
+Returns `boolean`: whether it was registered now.
 
 ### drishti_views-tables.js
 
@@ -25068,6 +25288,13 @@ Returns `void`.
 
 ### Types of drishti-views
 
+#### `InertOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[markup='basic']` | `('basic'\|'plain')` | basic: headings, paragraphs, lists, code, emphasis; plain: the words as they are, lines kept |
+| `[max=20000]` | `number` | the length cap in characters |
+
 #### `KindPainter` : `Object`
 
 | Name | Type | Meaning |
@@ -25110,6 +25337,7 @@ Returns `void`.
 | `[mapsBase]` | `string` | the folder of the map shapes for the default helper (default: the static root's vendor/echarts/maps/) |
 | `[gl]` | `function(): Promise&lt;void&gt;` | loads the 3D engine for a surface's 3D view |
 | `[host]` | `{notify: ?function(Object, Object): void, run: ?function(Object, Object): void, bind: ?function(Object): *}` | the host's hooks for the screen's state and effects (contract 1.2). notify(effect, where) shows a notify effect {do, text, tone}; run(effect, where) runs a host effect {do, action, with} (Elements never runs one); bind({state, params}) is the next bind after a click wrote state: state is every value as text (null: cleared, its default stands), params the same as state.&lt;id&gt; request parameters; it answers the new ViewModel (or a promise of one), of which only the panels the changed states' reads name are drawn again (req.panels names them, null for the whole view: a host may ask its server for only those). Without bind the values are kept and nothing is drawn again (a control's change re-reads a view given by its address). where is {panel, trigger, mark}. |
+| `[asOf]` | `(boolean\|Object)` | the view follows an as-of control: true (the page's shared bus) or a bus (or {bus}) that carries asof.changed; a past value marks the view historical (dv-historical, a banner line, the historical event) and, when it says actionsDisabled, refuses what writes (the blocked event); handle.past is the state (set(on, {value, actionsDisabled}) by hand). A ViewModel with historical: true starts so |
 | `[live]` | `import('./drishti_views-live.js').LiveOptions` | the view's live stream over drishti-events (subscribed after the first paint) |
 | `[controls]` | `(string\|Object&lt;string, *&gt;\|boolean)` | the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components (in the bar under the title line, a side bar or a panel's header); a query text ("legs=2&ctl.when=2026-01-01..") or an object gives the values the reader had set (sent with every bind and added to a view's address); false: none drawn (the host draws its own and calls change()). A pick runs the control's change effects, then the host's bind with every value the reader set (ctl.&lt;id&gt;); without bind, a view given by its address is read again with them. The control-change event {control, value, values, query} tells the host first. |
 

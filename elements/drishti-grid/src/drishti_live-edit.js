@@ -22,7 +22,7 @@
    gets no edit control. The held-changes tray (the column `state`: released or rejected) is decided the same way; a rejection asks its reason.
    LiveNotices is the other half of the live panel: the paused and stale banners from the schema and "N new" when rows arrive while the page
    is scrolled down. */
-import { h, announce } from '../../drishti-core/src/drishti_index.js';
+import { h, announce, noticeSlot } from '../../drishti-core/src/drishti_index.js';
 import { Form } from '../../drishti-inputs/src/drishti_index.js';
 import { editorFor, checkRule, checkChange, buildChange, mayEdit, outcome, changedWords, reasonMode, PendingChanges } from './drishti_live-edit-model.js';
 
@@ -461,7 +461,10 @@ export class LiveNotices {
     this.o = o;
     this.fresh = 0;
     const d = this.doc;
-    this.banner = h(d, 'p', { cls: 'dg-le-banner', attrs: { role: 'status', hidden: true }, data: { liveBanner: '' } });
+    this.slot = noticeSlot(d, []);     // the one notice lane: the paused and stale words are a notice of the slot, announced once
+    this.banner = this.slot.el;
+    this.banner.className += ' dg-le-banner';
+    this.banner.setAttribute('data-live-banner', '');
     this.news = h(d, 'button', { cls: 'dg-le-new', attrs: { type: 'button', hidden: true }, data: { liveNew: '' }, on: { click: () => this.top() } });
     host.append(this.banner, this.news);
   }
@@ -474,8 +477,7 @@ export class LiveNotices {
   state(schema) {
     const st = schema && schema.live && schema.live.state, why = schema && schema.live && schema.live.reason;
     const text = st === 'paused' ? 'Live updates are paused' + (why ? ': ' + why : '') + '. The rows are as they were.' : st === 'stale' ? 'The rows may be out of date' + (why ? ': ' + why : '') + '.' : '';
-    this.banner.hidden = !text;
-    this.banner.textContent = text;
+    this.slot.set(text ? [{ id: 'live-state', text: text, tone: st === 'paused' ? 'warn' : 'info' }] : []);
     if (text) { this.banner.setAttribute('data-state', st); } else { this.banner.removeAttribute('data-state'); }
   }
 

@@ -65,10 +65,13 @@ import { drawField, defaultWidget, writeNames } from './drishti_form-fields.js';
  * @property {string} [cancelLabel] a Cancel button with these words (after Submit; no checks, no validation): it emits cancel {values} and
  *   calls onCancel with the values as they are
  * @property {function(Object): *} [onCancel]
+ * @property {Array<{id: string, label: string, tone?: string, primary?: boolean}>} [submits] named submit actions in place of the one button
+ *   (Approve, Reject, Save draft): each is a button that validates and submits as that action; the primary one (default: the first) is what
+ *   Enter does; onSubmit(values, id) and the submitted event carry the id
  */
 
 /**
- * A form from a schema. Events: change {path, value, values}, invalid {errors}, submitted {values, result}, proposed {proposal, result},
+ * A form from a schema. Events: change {path, value, values}, invalid {errors}, submitted {values, result, action}, proposed {proposal, result},
  * reset, cancel {values}, step {index, id}.
  */
 export class Form extends InputBase {
@@ -128,11 +131,21 @@ export class Form extends InputBase {
   actions() {
     const bar = this.el('div', { cls: 'di-form-actions' });
     this.submitBtn = null;
+    this.submitBtns = [];
     if (this.state !== 'editing' || this.o.live || this.o.actions === false) { bar.hidden = true; return bar; }
     const steps = this.o.steps || [], last = !steps.length || this.at >= steps.length - 1;
     if (steps.length && this.at > 0) { bar.appendChild(this.el('button', { cls: 'di-btn', text: 'Back', attrs: { type: 'button' }, data: { act: 'back' }, on: { click: () => this.goTo(this.at - 1) } })); }
     if (!last) { bar.appendChild(this.el('button', { cls: 'di-btn di-primary', text: 'Next', attrs: { type: 'button' }, data: { act: 'next' }, on: { click: () => this.next() } })); }
-    else {
+    else if (Array.isArray(this.o.submits) && this.o.submits.length) {
+      const list = this.o.submits.filter((a) => a && a.id && a.label), main = Math.max(0, list.findIndex((a) => a.primary));
+      list.forEach((a, i) => {
+        const b = this.el('button', { cls: 'di-btn' + (i === main ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), text: String(a.label), attrs: { type: i === main ? 'submit' : 'button' }, data: { act: 'submit', submit: String(a.id) },
+          on: { click: (e) => { e.preventDefault(); this.submit(String(a.id)); } } });
+        if (i === main) { this.submitBtn = b; }
+        this.submitBtns.push(b);
+        bar.appendChild(b);
+      });
+    } else {
       this.submitBtn = this.el('button', { cls: 'di-btn di-primary', text: this.o.fourEyes ? 'Submit for approval' : (this.o.submitLabel || 'Save'), attrs: { type: 'submit' }, data: { act: 'submit' } });
       if (this.o.submitHook) { this.submitBtn.setAttribute('data-' + this.o.submitHook, ''); }
       bar.appendChild(this.submitBtn);
@@ -322,9 +335,10 @@ export class Form extends InputBase {
 
   /**
    * Submits: validates, asks the server's checks, then hands the value to onSubmit, or files a proposal when the form has four eyes.
+   * @param {string} [action] the named submit action (see the submits option); onSubmit and the events carry it
    * @returns {Promise<boolean>} whether it was submitted (or proposed)
    */
-  submit() {
+  submit(action) {
     if (this.state !== 'editing') { return Promise.resolve(false); }
     const res = this.validate();
     if (!res.ok && this.o.steps && this.o.steps.length) {           // the first problem's step comes forward
@@ -336,20 +350,20 @@ export class Form extends InputBase {
     this.busy(true);
     return Promise.resolve(this.o.check ? this.o.check(values) : null).then((server) => {
       if (server && Object.keys(server).length) { this.server = server; this.busy(false); this.refresh(); this.emit('invalid', { errors: server }); this.summary.focus(); return false; }
-      if (this.o.fourEyes) { this.busy(false); return this.propose(values); }
-      return Promise.resolve(this.o.onSubmit ? this.o.onSubmit(values) : null).then((result) => {
+      if (this.o.fourEyes) { this.busy(false); return this.propose(values, action); }
+      return Promise.resolve(this.o.onSubmit ? this.o.onSubmit(values, action) : null).then((result) => {
         this.busy(false);
         this.initial = JSON.parse(JSON.stringify(this.values));
         const done = this.o.doneText === undefined ? 'Saved' : this.o.doneText;
         if (done) { this.say(done, 'ok'); }
-        this.emit('submitted', { values: values, result: result });
+        this.emit('submitted', { values: values, result: result, action: action });
         return true;
       });
     }).catch((err) => { this.busy(false); this.say('Could not save: ' + (err && err.message ? err.message : err), 'bad'); return false; });
   }
 
   /** @private the four-eyes step: what changed, a comment, an approver */
-  propose(values) {
+  propose(values, action) {
     const fe = this.o.fourEyes, diff = changes(visibleValue(this.schema, this.initial), values);
     return new Promise((resolve) => {
       const dlg = this.el('dialog', { cls: 'di-dialog di-four-eyes', attrs: { 'aria-label': 'Submit for approval' } });
@@ -363,6 +377,7 @@ export class Form extends InputBase {
       const send = () => {
         if (fe.requireComment !== false && !comment.value.trim()) { msg.textContent = 'Say why: the approver reads it'; comment.setAttribute('aria-invalid', 'true'); comment.focus(); return; }
         const proposal = { values: values, changes: diff, comment: comment.value.trim(), approver: approver && approver.getValue() ? approver.getValue().value : null };
+        if (action !== undefined) { proposal.action = action; }
         msg.textContent = 'Filing…';
         Promise.resolve(fe.submit(proposal)).then((result) => {
           this.state = 'proposed';
@@ -401,7 +416,7 @@ export class Form extends InputBase {
   }
 
   /** @private */
-  busy(on) { if (this.submitBtn) { this.submitBtn.disabled = on; } this.form.setAttribute('aria-busy', String(on)); }
+  busy(on) { (this.submitBtns && this.submitBtns.length ? this.submitBtns : [this.submitBtn]).forEach((b) => { if (b) { b.disabled = on; } }); this.form.setAttribute('aria-busy', String(on)); }
 
   /**
    * One field's value set from outside (a page's own control, a server's answer); the field is drawn again.

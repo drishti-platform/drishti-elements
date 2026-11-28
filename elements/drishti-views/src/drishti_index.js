@@ -28,7 +28,11 @@ export { kinds } from './drishti_views-kinds.js';
 export { StateStore, marksOf, effectsOf, hasEffects, triggerFor, requestText, resolveFire, resolveWire, pickEvent, formFields } from './drishti_views-state.js';
 import { defineKind } from './drishti_views-kinds.js';
 export { formSchema, formValues, problemsByField } from './drishti_views-forms.js';
+export { Historical, WRITING_TRIGGERS } from './drishti_views-historical.js';
 export { inlineNodes, markupNodes, LINK_STATUS } from './drishti_views-words.js';
+export { hiddenToken, inertText, inertLink } from './drishti_views-inert-text.js';
+export { INERT_ELEMENT, INERT_MAX, inertContent, defineInert } from './drishti_views-inert.js';
+import { defineInert as defineInertElement } from './drishti_views-inert.js';
 export { PAGE_ROWS, numberOfText, parseCondition } from './drishti_views-tables.js';
 export { MAX_NESTING } from './drishti_views-tabs.js';
 export { CHART_KINDS, chartTable } from './drishti_views-charts.js';
@@ -54,5 +58,5 @@ import { define as defineElement } from './drishti_views-element.js';
  * @param {Object} root the page's window
  * @returns {void}
  */
-export function install(root) { if (root && root.customElements && root.HTMLElement) { defineElement({ window: root }); } }
+export function install(root) { if (root && root.customElements && root.HTMLElement) { defineElement({ window: root }); defineInertElement({ window: root }); } }
 export { KIND_DATA, stampOf, ViewError, complete, ViewBuilder, view, FrameBuilder, frame, sse } from './drishti_views-build.js';

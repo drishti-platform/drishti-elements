@@ -401,3 +401,11 @@ input[data-di-code-upgraded][hidden], textarea[data-di-code-upgraded][hidden] { 
 .di-colmap-tools { display: flex; justify-content: flex-end; margin-bottom: 4px; }
 .di-colmap-table tr.di-invalid .di-select-control { border-color: var(--d-bad); }
 .di-colmap-summary.di-colmap-ok { color: var(--d-muted); }
+.di-guarded-preview { list-style: none; margin: 0 0 var(--d-sp-8, 8px); padding: 0; display: flex; flex-direction: column; gap: var(--d-sp-4, 4px); }
+.di-guarded-item { padding-left: var(--d-sp-8, 8px); border-left: 3px solid var(--d-border); }
+.di-guarded-item.di-t-warn { border-left-color: var(--d-warn); } .di-guarded-item.di-t-bad { border-left-color: var(--d-bad); } .di-guarded-item.di-t-good { border-left-color: var(--d-ok); }
+.di-guarded-blocks { display: block; color: var(--d-warn); font-size: var(--d-fs-12, 12px); }
+.di-guarded-expiry { color: var(--d-muted); font-size: var(--d-fs-12, 12px); margin: 0 0 var(--d-sp-8, 8px); }
+.di-guarded-expiry[hidden] { display: none; }
+.di-guarded .di-label { display: block; margin-top: var(--d-sp-8, 8px); }
+.di-btn.di-t-bad { color: var(--d-bad); border-color: currentColor; } .di-btn.di-t-warn { color: var(--d-warn); border-color: currentColor; }

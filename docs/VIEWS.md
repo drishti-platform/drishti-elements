@@ -118,6 +118,28 @@ stream.view(vm); stream.frame(frame(1).strip(0, { label: 'Booked', text: '18,432
 
 `validate(view, { strict })` checks any ViewModel; `registerKind(name, { paint })` adds a host's own kind.
 
+## Untrusted words, notices and a past view
+
+**Inert content.** Words from a source nobody here trusts (an assistant's answer, a comment, a news body, streamed output) are drawn by the
+inert renderer, so that nothing in them can act. `<drishti-inert label="From the assistant" max="20000">` (property `text`) draws them in a
+framed block with a label and a length cap; `inertContent(doc, text, { markup: 'basic' | 'plain', max })` answers the nodes for a host's own
+frame; a `markdown` panel with `data.inert: true` draws the same way. Only nodes are built, never HTML. A link is its words and its target
+as text (`the report (https://x.example/r)`, nothing to follow), an image a placeholder naming it (`[image: chart] (https://...)`), a tag or
+a `javascript:` address plain text, and a bidi control, a zero-width mark or a control code a visible token with its code point
+(`‹U+202E RLO›`). Past the cap the words stop and a line says how many were left out (the event `drishti:inert-truncated {length, shown}`).
+No script, handler, anchor or image is ever made, so a strict content security policy is untouched.
+
+**Notices.** A panel's `notices: [{id, text, tone?}]` are drawn by drishti-core's notice slot, one polite status line under the panel's
+header, each notice announced once; the live table's paused and stale words use the same slot.
+
+**A past view.** `paint(el, view, { asOf: true })` makes the view follow an as-of control: `asOf` is the page's shared bus, or a bus (or
+`{bus}`) that carries `asof.changed {value, historical, actionsDisabled}` (drishti-core's `AsOf`). A past value marks the view
+(`dv-historical`, `data-historical`, a line in the banner naming the moment) and the event `historical {historical, value, actionsDisabled}`
+fires. When the value is read only (`actionsDisabled`), the panels' action buttons and form submits are disabled and a trigger that would
+write (`action`, `submit`) is refused with the event `blocked {panel, trigger, why: 'historical'}`; reading, marks and controls go on. A
+ViewModel with `historical: true` starts so. The view asks nothing of the past: the host reads it (the view's address, its bind) and paints.
+`handle.past.set(on, {value, actionsDisabled})` sets the state by hand.
+
 ## Maps
 
 Maps come with Elements: the world's countries (Natural Earth 1:110m, the small ones as points) and every country's first-level regions

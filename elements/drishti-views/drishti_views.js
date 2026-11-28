@@ -46,6 +46,554 @@
     function kinds() { return Array.from(KINDS.keys()); }
     return { "defineKind": defineKind, "kindOf": kindOf, "kinds": kinds };
   })();
+  /* ---- src/drishti_views-cells.js ---- */
+  __m["src/drishti_views-cells.js"] = (function () {
+    var h = __lib("drishti-core").h, safeUrl = __lib("drishti-core").safeUrl;
+    const MESSAGES = Object.freeze({
+      noData: 'No data available',
+      submit: 'Submit',
+      cancel: 'Cancel',
+      yes: 'Yes',
+      no: 'No',
+      sure: '{label}: are you sure?',
+      noLinks: 'No linked entities',
+      denied: 'No access',
+      error: 'This panel could not be filled',
+      notDrawn: 'This drishti-views does not draw the kind "{kind}"',
+      painterFailed: 'This panel could not be drawn',
+      waiting: 'Waiting',
+      computing: 'Computing…',
+      stalePanel: 'Stale',
+      failed: 'The computation failed',
+      refused: 'The computation was refused',
+      loading: 'Loading…',
+      viewInvalid: 'This view could not be drawn',
+      viewVersion: 'This view needs a newer drishti-views ({major}.x)',
+      viewFetch: 'The view could not be read',
+      retry: 'Retry',
+      back: 'Back',
+      stale: 'stale',
+      live: 'live',
+      partial: 'Part of this view did not answer',
+      masked: '{count} values hidden',
+      deleted: 'This was deleted',
+      updated: 'updated {at}',
+      businessDate: 'business date {date}',
+      inferred: 'inferred',
+      fold: 'Fold {title}',
+      unfold: 'Open {title}',
+      keys: 'Function keys',
+      divider: 'Divider between {a} and {b}: drag, or use the arrow keys',
+      moreEvents: '{count} more events',
+      moreRows: '{count} more rows',
+      showMore: 'Show {count} more',
+      filterRows: 'Filter the rows',
+      filterColumn: 'Filter {label}',
+      clearFilters: 'Clear filters',
+      searchValues: 'Search the values',
+      selectAll: 'Select all',
+      blankValue: '(Blanks)',
+      conditionHint: 'A condition, e.g. > 1m',
+      conditionLabel: 'A condition on {label}',
+      conditionBad: 'Write a number, or a comparison and a number: > 1m, <= 250k, = 0',
+      ok: 'OK',
+      clear: 'Clear',
+      cancel: 'Cancel',
+      chartTable: 'Chart',
+      chartTableTitle: 'Chart this table',
+      rowsMatch: '{count} rows match',
+      sortBy: 'Sort by {label}',
+      expandRow: 'Open {label}',
+      collapseRow: 'Close {label}',
+      total: 'Total',
+      tooDeep: 'Panels nest at most four deep',
+      dataTable: 'Data table',
+      noDataset: 'The dataset "{name}" is not in this view',
+      dataFailed: 'The rows could not be read',
+      rowsLeft: '{count} more rows were not sent',
+      liveRows: '{shown} of {total} rows, live',
+      legend: 'Legend',
+      noTables: 'The page handed no live tables (options.tables) for "{name}"',
+      noCharts: 'Charts are not available on this page',
+      noMaps: 'Maps are turned off on this page',
+      linkConnecting: 'connecting',
+      linkReconnecting: 'reconnecting',
+      linkOffline: 'offline',
+      linkRefused: 'the live stream was refused',
+      linkClosed: 'disconnected',
+      ctlBar: 'View controls',
+      ctlSide: 'Filters',
+      ctlPanel: 'Controls of this panel',
+      ctlAll: '(all)',
+      ctlSearch: 'contains…',
+      ctlFrom: '{label} from',
+      ctlTo: '{label} to',
+      ctlFirst: 'first {count} shown',
+      ctlUpdated: '{panels} updated.',
+      ctlUpdatedAll: 'Updated.',
+      ctlSet: '{label} set to {value}.',
+      ctlCleared: '{label} cleared.',
+      ctlFailed: 'The panels could not be updated: {detail}'
+    });
+    const TONES = Object.freeze(['pos', 'neg', 'link', 'accent', 'ok', 'warn', 'bad', 'muted', 'inactive']);
+    const DASH = '—';
+    function say(messages, key, vars) {
+      const text = (messages && typeof messages[key] === 'string') ? messages[key] : (MESSAGES[key] || key);
+      return vars ? text.replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined || vars[k] === null ? '' : String(vars[k]))) : text;
+    }
+    function toneClass(tone) { return TONES.indexOf(tone) >= 0 ? 'dv-t-' + tone : ''; }
+    function linkTo(ctx, link, content, label) {
+      const doc = ctx.doc, href = ctx.hrefOf(link);
+      const attrs = { 'aria-label': label || null };
+      if (href) {
+        const a = h(doc, 'a', { cls: 'dv-link', attrs: Object.assign({ href: href }, attrs) }, [content]);
+        a.addEventListener('click', (e) => { if (!ctx.open(link, { follow: false })) { e.preventDefault(); } });
+        return a;
+      }
+      return h(doc, 'button', { cls: 'dv-link dv-link-button', attrs: Object.assign({ type: 'button' }, attrs), on: { click: () => ctx.open(link) } }, [content]);
+    }
+    function drawCell(ctx, cell, tag) {
+      cell = cell || {};
+      const text = typeof cell.text === 'string' && cell.text !== '' ? cell.text : DASH;
+      const cls = ['dv-cell', toneClass(cell.tone), cell.emphasis ? 'dv-emph' : ''].filter(Boolean).join(' ');
+      const inner = cell.link && typeof cell.link === 'object' ? linkTo(ctx, cell.link, text) : text;
+      return h(ctx.doc, tag || 'span', { cls: cls }, [inner]);
+    }
+    function updateCell(ctx, node, cell) {
+      cell = cell || {};
+      const hadLink = !!node.querySelector('.dv-link'), hasLink = !!(cell.link && typeof cell.link === 'object');
+      if (hadLink || hasLink) {
+        const fresh = drawCell(ctx, cell, node.tagName.toLowerCase());
+        node.replaceWith(fresh);
+        return fresh;
+      }
+      const text = typeof cell.text === 'string' && cell.text !== '' ? cell.text : DASH;
+      if (node.firstChild && node.firstChild.nodeType === 3) { if (node.firstChild.data !== text) { node.firstChild.data = text; } } else { node.textContent = text; }
+      node.className = ['dv-cell', toneClass(cell.tone), cell.emphasis ? 'dv-emph' : ''].filter(Boolean).join(' ');
+      return node;
+    }
+    function safeHref(u) { return typeof u === 'string' ? safeUrl(u) : null; }
+    return { "MESSAGES": MESSAGES, "TONES": TONES, "DASH": DASH, "say": say, "toneClass": toneClass, "linkTo": linkTo, "drawCell": drawCell, "updateCell": updateCell, "safeHref": safeHref };
+  })();
+  /* ---- src/drishti_views-state.js ---- */
+  __m["src/drishti_views-state.js"] = (function () {
+    var isObject = __lib("drishti-core").isObject;
+    const list = (x) => (Array.isArray(x) ? x : []);
+    function triggerOf(kind) {
+      return kind === 'table' || kind === 'ladder' ? 'row-click' : kind === 'hbar' ? 'bar-click' : null;
+    }
+    const POINT_KINDS = Object.freeze(['line', 'area', 'scatter', 'waterfall', 'timeline', 'candlestick', 'metric', 'gauge', 'kv', 'status', 'treemap', 'pivot', 'surface']);
+    function triggerFor(kind) { return triggerOf(kind) || (POINT_KINDS.indexOf(kind) >= 0 ? 'point-click' : null); }
+    function rowsDepthFirst(rows, out) {
+      list(rows).forEach((r) => { if (isObject(r)) { out.push(r); rowsDepthFirst(r.children, out); } });
+      return out;
+    }
+    function marksOf(panel) {
+      const d = panel && isObject(panel.data) ? panel.data : {}, k = panel && panel.kind;
+      if (k === 'table' || k === 'ladder') { return rowsDepthFirst(d.rows, []); }
+      if (k === 'hbar') { return list(d.bars).filter(isObject); }
+      if (k === 'waterfall') { return list(d.steps).filter(isObject); }
+      if (k === 'scatter') { return list(d.points).filter(isObject); }
+      if (k === 'timeline') { return list(d.events).filter(isObject); }
+      if (k === 'candlestick') { return list(d.candles).filter(isObject); }
+      if (k === 'treemap') { return list(d.cells).filter(isObject); }
+      if (k === 'pivot') { const out = []; list(d.rows).forEach((r) => list(r && r.cells).forEach((c) => out.push(isObject(c) ? c : {}))); return out; }   // row by row
+      if (k === 'surface') { return surfaceMarks(d); }
+      if (k === 'line' || k === 'area') {
+        return list(d.x).map((x, i) => ({ set: list(d.set)[i] || null, on: list(d.on)[i] || null, ev: list(d.ev)[i] }));
+      }
+      if (k === 'metric' || k === 'gauge' || k === 'kv' || k === 'status') { return [d]; }
+      return [];
+    }
+    function surfaceMarks(d) {
+      const at = (m, j, i) => { const r = list(m)[j]; return Array.isArray(r) && r[i] !== undefined ? r[i] : null; };
+      const out = [];
+      list(d && d.z).forEach((row, j) => list(row).forEach((v, i) => out.push({ set: at(d.set, j, i), on: at(d.on, j, i), ev: at(d.ev, j, i) })));
+      return out;
+    }
+    function effectsOf(mark, trigger) {
+      if (!isObject(mark)) { return []; }
+      if (isObject(mark.on) && Array.isArray(mark.on[trigger])) { return mark.on[trigger].filter(isObject); }
+      if (isObject(mark.set)) { return Object.keys(mark.set).map((id) => ({ do: 'set', state: id, value: mark.set[id] })); }
+      return [];
+    }
+    function hasEffects(mark) { return isObject(mark) && (isObject(mark.set) || isObject(mark.on)); }
+    function requestText(v) {
+      if (v === null || v === undefined) { return null; }
+      return Array.isArray(v) ? v.map(String).join(',') : String(v);
+    }
+    function pickEvent(event, path) {
+      let v = event;
+      if (path === '') { return v === undefined ? null : v; }
+      for (const k of String(path).split('.')) { v = isObject(v) && Object.prototype.hasOwnProperty.call(v, k) ? v[k] : null; }
+      return v === undefined ? null : v;
+    }
+    class StateStore {
+      constructor() { this.entries = new Map(); }
+      load(states) {
+        this.entries.clear();
+        list(states).forEach((s) => { if (isObject(s) && typeof s.id === 'string') { this.entries.set(s.id, { value: s.value === undefined ? null : s.value, url: s.url === true, reads: Array.isArray(s.reads) ? s.reads.slice() : null }); } });
+      }
+      get(id) { const e = this.entries.get(id); return e ? e.value : null; }
+      values() {
+        const out = {};
+        this.entries.forEach((e, id) => { if (e.value !== null) { out[id] = e.value; } });
+        return out;
+      }
+      request() {
+        const out = {};
+        this.entries.forEach((e, id) => { const t = requestText(e.value); if (t !== null) { out[id] = t; } });
+        return out;
+      }
+      readers(ids) {
+        const out = [];
+        for (const id of ids) {
+          const e = this.entries.get(id);
+          if (!e || !e.reads) { return null; }
+          e.reads.forEach((r) => { if (out.indexOf(r) < 0) { out.push(r); } });
+        }
+        return out;
+      }
+      run(effects, event) {
+        const ran = [], changed = [], given = arguments.length > 1;
+        const touch = (id) => { if (changed.indexOf(id) < 0) { changed.push(id); } };
+        list(effects).forEach((e) => {
+          if (e.do === 'set' && typeof e.state === 'string') {
+            this.write(e.state, given && typeof e.event === 'string' ? pickEvent(event, e.event) : e.value === undefined ? null : e.value);
+            ran.push({ do: 'set', state: e.state, value: this.get(e.state) });
+            touch(e.state);
+          } else if (e.do === 'toggle' && typeof e.state === 'string') {
+            const now = this.get(e.state) !== true;
+            this.write(e.state, now);
+            ran.push({ do: 'toggle', state: e.state, value: now });
+            touch(e.state);
+          } else if (e.do === 'clear' && typeof e.state === 'string') {
+            this.write(e.state, null);
+            ran.push({ do: 'clear', state: e.state, value: null });
+            touch(e.state);
+          } else if (e.do === 'notify') {
+            ran.push(Object.assign({}, e));
+          } else if (e.do === 'host') {
+            const out = Object.assign({}, e), wired = isObject(e.withEvent) ? e.withEvent : null;
+            delete out.withEvent;
+            if (wired && given) {
+              out.with = Object.assign({}, isObject(e.with) ? e.with : {});
+              Object.keys(wired).forEach((k) => { out.with[k] = pickEvent(event, wired[k]); });
+            }
+            ran.push(out);
+          }
+        });
+        return { ran: ran, changed: changed };
+      }
+      write(id, value) {
+        const e = this.entries.get(id);
+        if (e) { e.value = value; } else { this.entries.set(id, { value: value, url: false, reads: null }); }
+      }
+    }
+    function resolveFire(panel, id, trigger, mark) {
+      const refuse = (message) => ({ problems: [{ code: 'RCH-5001', message: message }], effects: [] });
+      if (!panel) { return refuse("no panel '" + id + "' on the screen"); }
+      const fires = triggerFor(panel.kind);
+      if (fires !== trigger) { return refuse("panel '" + id + "' (" + panel.kind + ') does not fire ' + trigger); }
+      const marks = marksOf(panel), ix = mark === undefined || mark === null ? 0 : mark;
+      if (!Number.isInteger(ix) || ix < 0 || ix >= marks.length) { return refuse("panel '" + id + "' shows no mark " + ix + ' (it shows ' + marks.length + ')'); }
+      return { problems: [], effects: effectsOf(marks[ix], trigger) };
+    }
+    function resolveWire(panel, id, trigger, o) {
+      o = o || {};
+      const refuse = (message) => ({ problems: [{ code: 'RCH-5001', message: message }], effects: [] });
+      if (trigger === 'change') {
+        if (!o.control) { return refuse("no control '" + id + "' on the screen"); }
+        const on = isObject(o.control.on) && Array.isArray(o.control.on.change) ? o.control.on.change.filter(isObject) : [];
+        return { problems: [], effects: on, event: o.value === undefined ? null : o.value };
+      }
+      if (!panel) { return refuse("no panel '" + id + "' on the screen"); }
+      if (trigger === 'action') {
+        const acts = Array.isArray(panel.actions) ? panel.actions.filter(isObject) : [], ix = o.mark === undefined || o.mark === null ? 0 : o.mark;
+        if (!Number.isInteger(ix) || ix < 0 || ix >= acts.length) { return refuse("panel '" + id + "' has no action " + ix + ' (it has ' + acts.length + ')'); }
+        return { problems: [], effects: list(acts[ix].effects).filter(isObject), event: null };
+      }
+      if (panel.kind !== 'form') { return refuse("panel '" + id + "' (" + panel.kind + ') does not fire ' + trigger); }
+      const values = isObject(o.values) ? o.values : {};
+      if (trigger === 'submit') {
+        const known = formFields(panel).map((f) => f.id), extra = Object.keys(values).filter((k) => known.indexOf(k) < 0);
+        if (extra.length) { return refuse("the form of panel '" + id + "' has no field '" + extra[0] + "'"); }
+      }
+      const on = panel.data && isObject(panel.data.on) && Array.isArray(panel.data.on[trigger]) ? panel.data.on[trigger].filter(isObject) : [];
+      return { problems: [], effects: on, event: values };
+    }
+    function formFields(panel) { return panel && isObject(panel.form) ? list(panel.form.fields).filter((f) => isObject(f) && typeof f.id === 'string') : []; }
+    function clickable(ctx, el, panel, trigger, ix, mark) {
+      if (!hasEffects(mark)) { return false; }
+      el.classList.add('dv-pick');
+      el.setAttribute('data-mark', String(ix));
+      if (!el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '0'); }
+      if (!el.hasAttribute('role') && el.tagName !== 'LI' && el.tagName !== 'TR') { el.setAttribute('role', 'button'); }
+      const go = () => ctx.fire(String(panel.id), trigger, ix);
+      el.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('a, button') && e.target.closest('a, button') !== el) { return; } go(); });
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+      return true;
+    }
+    return { "triggerOf": triggerOf, "POINT_KINDS": POINT_KINDS, "triggerFor": triggerFor, "marksOf": marksOf, "surfaceMarks": surfaceMarks, "effectsOf": effectsOf, "hasEffects": hasEffects, "requestText": requestText, "pickEvent": pickEvent, "StateStore": StateStore, "resolveFire": resolveFire, "resolveWire": resolveWire, "formFields": formFields, "clickable": clickable };
+  })();
+  /* ---- src/drishti_views-inert-text.js ---- */
+  __m["src/drishti_views-inert-text.js"] = (function () {
+    var h = __lib("drishti-core").h;
+    const HIDDEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F­؜᠎​-‏‪-‮⁠-⁤⁦-⁯﻿￹-￻]/;
+    const HIDDEN_ALL = new RegExp(HIDDEN.source, 'g');
+    const NAMES = { '202A': 'LRE', '202B': 'RLE', '202C': 'PDF', '202D': 'LRO', '202E': 'RLO', '2066': 'LRI', '2067': 'RLI', '2068': 'FSI', '2069': 'PDI', '200E': 'LRM', '200F': 'RLM',
+      '061C': 'ALM', '200B': 'ZWSP', '200C': 'ZWNJ', '200D': 'ZWJ', '2060': 'WJ', 'FEFF': 'BOM', '00AD': 'SHY' };
+    function hiddenToken(ch) {
+      const hex = ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0');
+      return 'U+' + hex + (NAMES[hex] ? ' ' + NAMES[hex] : '');
+    }
+    function inertText(doc, text) {
+      const s = String(text), out = [];
+      let at = 0;
+      s.replace(HIDDEN_ALL, (ch, i) => {
+        if (i > at) { out.push(doc.createTextNode(s.slice(at, i))); }
+        out.push(h(doc, 'span', { cls: 'dv-inert-mark', text: '‹' + hiddenToken(ch) + '›', attrs: { title: 'Hidden character ' + hiddenToken(ch) } }));
+        at = i + ch.length;
+        return ch;
+      });
+      if (at < s.length) { out.push(doc.createTextNode(s.slice(at))); }
+      return out;
+    }
+    function inertLink(doc, src, image) {
+      const k = src.indexOf(']('), label = src.slice(image ? 2 : 1, k), target = src.slice(k + 2, -1);
+      const kids = [];
+      if (image) { kids.push(h(doc, 'span', { cls: 'dv-inert-image' }, [doc.createTextNode('[image'), ...(label ? [doc.createTextNode(': '), ...inertText(doc, label)] : []), doc.createTextNode(']')])); }
+      else if (label !== target) { kids.push(...inertText(doc, label)); }
+      kids.push(doc.createTextNode(' ('), h(doc, 'span', { cls: 'dv-inert-target' }, inertText(doc, target)), doc.createTextNode(')'));
+      return h(doc, 'span', { cls: image ? 'dv-inert-img' : 'dv-inert-link', data: { inert: image ? 'image' : 'link' } }, kids);
+    }
+    return { "hiddenToken": hiddenToken, "inertText": inertText, "inertLink": inertLink };
+  })();
+  /* ---- src/drishti_views-words.js ---- */
+  __m["src/drishti_views-words.js"] = (function () {
+    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount;
+    var defineKind = __m["src/drishti_views-kinds.js"].defineKind;
+    var drawCell = __m["src/drishti_views-cells.js"].drawCell, updateCell = __m["src/drishti_views-cells.js"].updateCell, linkTo = __m["src/drishti_views-cells.js"].linkTo, safeHref = __m["src/drishti_views-cells.js"].safeHref, toneClass = __m["src/drishti_views-cells.js"].toneClass, say = __m["src/drishti_views-cells.js"].say;
+    var marksOf = __m["src/drishti_views-state.js"].marksOf, clickable = __m["src/drishti_views-state.js"].clickable;
+    var inertText = __m["src/drishti_views-inert-text.js"].inertText, inertLink = __m["src/drishti_views-inert-text.js"].inertLink;
+    const LINK_STATUS = Object.freeze({ resolved: 'resolved', pending: 'pending', missing: 'missing', denied: 'no access', inactive: 'inactive' });
+    const list = (x) => (Array.isArray(x) ? x : []);
+    function fieldsKind(chips) {
+      return {
+        paint(body, panel, ctx) {
+          const doc = ctx.doc, dl = h(doc, 'dl', { cls: 'dv-kv' + (chips ? ' dv-kv-status' : '') });
+          let nodes = [];
+          const draw = (fields) => {
+            while (dl.firstChild) { dl.removeChild(dl.firstChild); }
+            nodes = fields.map((c) => {
+              const dd = h(doc, 'dd', {}, [drawCell(ctx, c, 'span')]);
+              if (chips) { dd.firstChild.classList.add('dv-chip'); }
+              dl.append(h(doc, 'dt', { text: c && typeof c.label === 'string' ? c.label : '' }), dd);
+              return dd.firstChild;
+            });
+          };
+          draw(list(panel.data.fields));
+          body.appendChild(dl);
+          clickable(ctx, dl, panel, 'point-click', 0, marksOf(panel)[0]);            // the record is one mark (contract 1.2)
+          return {
+            update(p) {
+              const fields = list(p.data && p.data.fields);
+              const same = fields.length === nodes.length && fields.every((c, i) => (c && c.label) === dl.children[i * 2].textContent);
+              if (!same) { draw(fields); return; }
+              nodes = nodes.map((n, i) => { const m = updateCell(ctx, n, fields[i]); if (chips) { m.classList.add('dv-chip'); } return m; });
+            },
+            dispose() { dl.remove(); }
+          };
+        }
+      };
+    }
+    const metric = {
+      paint(body, panel, ctx) {
+        const doc = ctx.doc, d = panel.data;
+        const box = h(doc, 'div', { cls: 'dv-metric' });
+        const draw = (m) => {
+          while (box.firstChild) { box.removeChild(box.firstChild); }
+          const value = drawCell(ctx, m.value, 'span');
+          value.classList.add('dv-metric-value');
+          const line = h(doc, 'div', { cls: 'dv-metric-line' }, [value, typeof m.unit === 'string' && m.unit ? h(doc, 'span', { cls: 'dv-metric-unit', text: m.unit }) : null]);
+          box.append(line);
+          if (m.delta) { const dl = drawCell(ctx, m.delta, 'span'); dl.classList.add('dv-metric-delta'); box.append(dl); }
+          if (typeof m.caption === 'string' && m.caption) { box.append(h(doc, 'div', { cls: 'dv-metric-caption', text: m.caption })); }
+        };
+        draw(d);
+        body.appendChild(box);
+        clickable(ctx, box, panel, 'point-click', 0, marksOf(panel)[0]);            // the figure is one mark (contract 1.2)
+        return {
+          update(p) {
+            const m = p.data || {}, v = box.querySelector('.dv-metric-value'), dl = box.querySelector('.dv-metric-delta');
+            if (!v || !!m.delta !== !!dl) { draw(m); return; }
+            updateCell(ctx, v, m.value).classList.add('dv-metric-value');
+            if (dl) { updateCell(ctx, dl, m.delta).classList.add('dv-metric-delta'); }
+          },
+          dispose() { box.remove(); }
+        };
+      }
+    };
+    const INLINE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*]+\*|_[^_]+_)|(\[[^\]]+\]\([^)\s]+\))/;
+    const INLINE_INERT = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*]+\*|_[^_]+_)|(\[[^\]]+\]\([^)\s]+\))|(!\[[^\]]*\]\([^)\s]+\))/;
+    function inlineNodes(doc, text, o) {
+      const inert = !!(o && o.inert), re = inert ? INLINE_INERT : INLINE, txt = inert ? (t) => inertText(doc, t) : (t) => [doc.createTextNode(t)];
+      const out = [];
+      let rest = String(text);
+      for (let guard = 0; rest && guard < 10000; guard++) {
+        const m = re.exec(rest);
+        if (!m) { txt(rest).forEach((n) => out.push(n)); break; }
+        if (m.index) { txt(rest.slice(0, m.index)).forEach((n) => out.push(n)); }
+        const t = m[0];
+        if (m[1]) { out.push(h(doc, 'code', {}, inert ? inertText(doc, t.slice(1, -1)) : [doc.createTextNode(t.slice(1, -1))])); }
+        else if (m[2]) { out.push(h(doc, 'strong', {}, inlineNodes(doc, t.slice(2, -2), o))); }
+        else if (m[3]) { out.push(h(doc, 'em', {}, inlineNodes(doc, t.slice(1, -1), o))); }
+        else if (inert) { out.push(inertLink(doc, t, !!m[5])); }
+        else {
+          const k = t.indexOf('](');
+          const label = t.slice(1, k), href = safeHref(t.slice(k + 2, -1));
+          out.push(href ? h(doc, 'a', { cls: 'dv-link', attrs: { href: href, rel: 'noopener noreferrer' } }, inlineNodes(doc, label)) : doc.createTextNode(label));
+        }
+        rest = rest.slice(m.index + t.length);
+      }
+      return out;
+    }
+    function markupNodes(doc, text, o) {
+      const inert = !!(o && o.inert), code_ = (lines) => h(doc, 'pre', { cls: 'dv-md-code' }, [h(doc, 'code', {}, inert ? inertText(doc, lines.join('\n')) : [doc.createTextNode(lines.join('\n'))])]);
+      const frag = doc.createDocumentFragment(), lines = String(text).replace(/\r\n?/g, '\n').split('\n');
+      let para = [], listEl = null, code = null;
+      const flush = () => { if (para.length) { frag.appendChild(h(doc, 'p', {}, inlineNodes(doc, para.join(' '), o))); para = []; } };
+      for (const line of lines) {
+        if (code) {
+          if (/^```/.test(line)) { frag.appendChild(code_(code)); code = null; } else { code.push(line); }
+          continue;
+        }
+        if (/^```/.test(line)) { flush(); listEl = null; code = []; continue; }
+        const head = /^(#{1,3})\s+(.*)$/.exec(line), bullet = /^\s*[-*]\s+(.*)$/.exec(line), num = /^\s*\d+[.)]\s+(.*)$/.exec(line);
+        if (head) { flush(); listEl = null; frag.appendChild(h(doc, 'h' + (head[1].length + 3), { cls: 'dv-md-h' }, inlineNodes(doc, head[2], o))); continue; }
+        if (bullet || num) {
+          flush();
+          const tag = bullet ? 'ul' : 'ol';
+          if (!listEl || listEl.tagName.toLowerCase() !== tag) { listEl = h(doc, tag, { cls: 'dv-md-list' }); frag.appendChild(listEl); }
+          listEl.appendChild(h(doc, 'li', {}, inlineNodes(doc, (bullet || num)[1], o)));
+          continue;
+        }
+        if (!line.trim()) { flush(); listEl = null; continue; }
+        listEl = null;
+        para.push(line.trim());
+      }
+      if (code) { frag.appendChild(code_(code)); }
+      flush();
+      return frag;
+    }
+    const markdown = {
+      paint(body, panel, ctx) {
+        const box = h(ctx.doc, 'div', { cls: 'dv-md' });
+        box.appendChild(markupNodes(ctx.doc, typeof panel.data.text === 'string' ? panel.data.text : '', { inert: panel.data.inert === true }));
+        body.appendChild(box);
+        return { dispose() { box.remove(); } };
+      }
+    };
+    const links = {
+      paint(body, panel, ctx) {
+        const doc = ctx.doc, ul = h(doc, 'ul', { cls: 'dv-links' });
+        list(panel.data.links).forEach((it) => {          // a denied target is never a link; a missing one is (its chip says so: it may be found when opened)
+          it = it || {};
+          const label = typeof it.label === 'string' ? it.label : '', text = typeof it.text === 'string' && it.text ? it.text : label;
+          const name = it.link && typeof it.link === 'object' && it.status !== 'denied' ? linkTo(ctx, it.link, text) : h(doc, 'span', { cls: 'dv-links-text', text: text });
+          const st = typeof it.status === 'string' && it.status && it.status !== 'resolved' ? h(doc, 'span', { cls: 'dv-chip dv-links-st dv-st-' + it.status, text: LINK_STATUS[it.status] || it.status }) : null;
+          const badge = typeof it.badge === 'string' && it.badge ? h(doc, 'span', { cls: 'dv-tag', text: it.badge }) : null;
+          ul.appendChild(h(doc, 'li', { cls: it.status ? 'dv-st-' + it.status : null }, [label && label !== text ? h(doc, 'span', { cls: 'dv-links-label', text: label }) : null, name, badge, st]));
+        });
+        if (!ul.children.length) { ul.appendChild(h(doc, 'li', { cls: 'dv-muted', text: say(ctx.messages, 'noLinks') })); }
+        body.appendChild(ul);
+        return { dispose() { ul.remove(); } };
+      }
+    };
+    const timeline = {
+      paint(body, panel, ctx) {
+        const doc = ctx.doc, ol = h(doc, 'ol', { cls: 'dv-timeline' });
+        const events = list(panel.data.events).slice().sort((a, b) => String((a && a.date) || '').localeCompare(String((b && b.date) || ''))), marks = marksOf(panel);
+        events.forEach((e) => {
+          e = e || {};
+          const li = h(doc, 'li', { cls: ['dv-tl-item', toneClass(e.tone)].filter(Boolean).join(' ') }, [
+            h(doc, 'time', { cls: 'dv-tl-date', text: typeof e.date === 'string' ? e.date : '', attrs: { datetime: typeof e.date === 'string' ? e.date : null } }),
+            h(doc, 'span', { cls: 'dv-tl-label', text: typeof e.label === 'string' ? e.label : '' }),
+            typeof e.status === 'string' && e.status ? h(doc, 'span', { cls: 'dv-chip ' + toneClass(e.tone), text: e.status }) : null,
+            typeof e.detail === 'string' && e.detail ? h(doc, 'span', { cls: 'dv-tl-detail', text: e.detail }) : null]);
+          clickable(ctx, li, panel, 'point-click', marks.indexOf(e), e);                 // an event that carries effects (contract 1.2)
+          ol.appendChild(li);
+        });
+        body.appendChild(ol);
+        if (Number.isInteger(panel.data.more) && panel.data.more > 0) { body.appendChild(h(doc, 'p', { cls: 'dv-more', text: say(ctx.messages, 'moreEvents', { count: formatCount(panel.data.more) }) })); }
+        return { dispose() { while (body.firstChild) { body.removeChild(body.firstChild); } } };
+      }
+    };
+    defineKind('kv', fieldsKind(false));
+    defineKind('provenance', fieldsKind(false));
+    defineKind('status', fieldsKind(true));
+    defineKind('metric', metric);
+    defineKind('markdown', markdown);
+    defineKind('links', links);
+    defineKind('timeline', timeline);
+    return { "LINK_STATUS": LINK_STATUS, "inlineNodes": inlineNodes, "markupNodes": markupNodes };
+  })();
+  /* ---- src/drishti_views-inert.js ---- */
+  __m["src/drishti_views-inert.js"] = (function () {
+    var h = __lib("drishti-core").h;
+    var markupNodes = __m["src/drishti_views-words.js"].markupNodes;
+    var inertText = __m["src/drishti_views-inert-text.js"].inertText;
+    const INERT_ELEMENT = 'drishti-inert';
+    const INERT_MAX = 20000;
+    function inertContent(doc, text, o) {
+      o = o || {};
+      const s = typeof text === 'string' ? text : (text === null || text === undefined ? '' : String(text)), max = Number.isInteger(o.max) && o.max > 0 ? o.max : INERT_MAX;
+      const cut = s.length > max, shown = cut ? s.slice(0, max) : s;
+      const frag = doc.createDocumentFragment();
+      if (o.markup === 'plain') { frag.appendChild(h(doc, 'p', { cls: 'dv-inert-plain' }, inertText(doc, shown))); } else { frag.appendChild(markupNodes(doc, shown, { inert: true })); }
+      if (cut) { frag.appendChild(h(doc, 'p', { cls: 'dv-inert-cut', text: '… ' + (s.length - max) + ' more characters not shown' })); }
+      return { nodes: frag, truncated: cut, length: s.length, shown: shown.length };
+    }
+    function defineInert(o) {
+      o = o || {};
+      const w = o.window || (typeof window !== 'undefined' ? window : null), tag = o.tag || INERT_ELEMENT;
+      if (!w || !w.customElements || !w.HTMLElement || w.customElements.get(tag)) { return false; }
+      class DrishtiInert extends w.HTMLElement {
+        static get observedAttributes() { return ['text', 'label', 'markup', 'max']; }
+        constructor() { super(); this._text = null; this.truncated = false; this.labelEl = null; this.bodyEl = null; }
+        connectedCallback() { this.build(); }
+        attributeChangedCallback(name, old, value) { if (old !== value && this.bodyEl) { this.draw(); } }
+        set text(v) { this._text = v === null || v === undefined ? '' : String(v); if (this.bodyEl) { this.draw(); } }
+        get text() { return this._text !== null ? this._text : (this.getAttribute('text') || ''); }
+        build() {
+          if (this.bodyEl) { return; }
+          const doc = this.ownerDocument, first = this._text === null && !this.hasAttribute('text') ? this.textContent : null;
+          if (first) { this._text = first; }
+          this.textContent = '';
+          this.classList.add('dv-inert');
+          if (!this.hasAttribute('role')) { this.setAttribute('role', 'group'); }
+          this.labelEl = h(doc, 'div', { cls: 'dv-inert-label' });
+          this.bodyEl = h(doc, 'div', { cls: 'dv-inert-body' });
+          this.append(this.labelEl, this.bodyEl);
+          this.draw();
+        }
+        draw() {
+          const doc = this.ownerDocument, label = this.getAttribute('label');
+          if (label !== null && !this.labelEl.children.length) { this.labelEl.textContent = label; }
+          this.labelEl.hidden = !this.labelEl.firstChild;
+          this.setAttribute('aria-label', label || 'Untrusted content');
+          const max = parseInt(this.getAttribute('max') || '', 10), r = inertContent(doc, this.text, { markup: this.getAttribute('markup') === 'plain' ? 'plain' : 'basic', max: max > 0 ? max : INERT_MAX });
+          this.bodyEl.textContent = '';
+          this.bodyEl.appendChild(r.nodes);
+          this.truncated = r.truncated;
+          if (r.truncated) { this.dispatchEvent(new w.CustomEvent('drishti:inert-truncated', { bubbles: true, detail: { length: r.length, shown: r.shown } })); }
+        }
+      }
+      w.customElements.define(tag, DrishtiInert);
+      return true;
+    }
+    return { "INERT_ELEMENT": INERT_ELEMENT, "INERT_MAX": INERT_MAX, "inertContent": inertContent, "defineInert": defineInert };
+  })();
   /* ---- src/drishti_views-schema.js ---- */
   __m["src/drishti_views-schema.js"] = (function () {
     const CONTRACT = "1.2";
@@ -512,296 +1060,6 @@
     }
     return { "KIND_DATA": KIND_DATA, "stampOf": stampOf, "ViewError": ViewError, "complete": complete, "ViewBuilder": ViewBuilder, "view": view, "FrameBuilder": FrameBuilder, "frame": frame, "sse": sse };
   })();
-  /* ---- src/drishti_views-cells.js ---- */
-  __m["src/drishti_views-cells.js"] = (function () {
-    var h = __lib("drishti-core").h, safeUrl = __lib("drishti-core").safeUrl;
-    const MESSAGES = Object.freeze({
-      noData: 'No data available',
-      submit: 'Submit',
-      cancel: 'Cancel',
-      yes: 'Yes',
-      no: 'No',
-      sure: '{label}: are you sure?',
-      noLinks: 'No linked entities',
-      denied: 'No access',
-      error: 'This panel could not be filled',
-      notDrawn: 'This drishti-views does not draw the kind "{kind}"',
-      painterFailed: 'This panel could not be drawn',
-      waiting: 'Waiting',
-      computing: 'Computing…',
-      stalePanel: 'Stale',
-      failed: 'The computation failed',
-      refused: 'The computation was refused',
-      loading: 'Loading…',
-      viewInvalid: 'This view could not be drawn',
-      viewVersion: 'This view needs a newer drishti-views ({major}.x)',
-      viewFetch: 'The view could not be read',
-      retry: 'Retry',
-      back: 'Back',
-      stale: 'stale',
-      live: 'live',
-      partial: 'Part of this view did not answer',
-      masked: '{count} values hidden',
-      deleted: 'This was deleted',
-      updated: 'updated {at}',
-      businessDate: 'business date {date}',
-      inferred: 'inferred',
-      fold: 'Fold {title}',
-      unfold: 'Open {title}',
-      keys: 'Function keys',
-      divider: 'Divider between {a} and {b}: drag, or use the arrow keys',
-      moreEvents: '{count} more events',
-      moreRows: '{count} more rows',
-      showMore: 'Show {count} more',
-      filterRows: 'Filter the rows',
-      filterColumn: 'Filter {label}',
-      clearFilters: 'Clear filters',
-      searchValues: 'Search the values',
-      selectAll: 'Select all',
-      blankValue: '(Blanks)',
-      conditionHint: 'A condition, e.g. > 1m',
-      conditionLabel: 'A condition on {label}',
-      conditionBad: 'Write a number, or a comparison and a number: > 1m, <= 250k, = 0',
-      ok: 'OK',
-      clear: 'Clear',
-      cancel: 'Cancel',
-      chartTable: 'Chart',
-      chartTableTitle: 'Chart this table',
-      rowsMatch: '{count} rows match',
-      sortBy: 'Sort by {label}',
-      expandRow: 'Open {label}',
-      collapseRow: 'Close {label}',
-      total: 'Total',
-      tooDeep: 'Panels nest at most four deep',
-      dataTable: 'Data table',
-      noDataset: 'The dataset "{name}" is not in this view',
-      dataFailed: 'The rows could not be read',
-      rowsLeft: '{count} more rows were not sent',
-      liveRows: '{shown} of {total} rows, live',
-      legend: 'Legend',
-      noTables: 'The page handed no live tables (options.tables) for "{name}"',
-      noCharts: 'Charts are not available on this page',
-      noMaps: 'Maps are turned off on this page',
-      linkConnecting: 'connecting',
-      linkReconnecting: 'reconnecting',
-      linkOffline: 'offline',
-      linkRefused: 'the live stream was refused',
-      linkClosed: 'disconnected',
-      ctlBar: 'View controls',
-      ctlSide: 'Filters',
-      ctlPanel: 'Controls of this panel',
-      ctlAll: '(all)',
-      ctlSearch: 'contains…',
-      ctlFrom: '{label} from',
-      ctlTo: '{label} to',
-      ctlFirst: 'first {count} shown',
-      ctlUpdated: '{panels} updated.',
-      ctlUpdatedAll: 'Updated.',
-      ctlSet: '{label} set to {value}.',
-      ctlCleared: '{label} cleared.',
-      ctlFailed: 'The panels could not be updated: {detail}'
-    });
-    const TONES = Object.freeze(['pos', 'neg', 'link', 'accent', 'ok', 'warn', 'bad', 'muted', 'inactive']);
-    const DASH = '—';
-    function say(messages, key, vars) {
-      const text = (messages && typeof messages[key] === 'string') ? messages[key] : (MESSAGES[key] || key);
-      return vars ? text.replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined || vars[k] === null ? '' : String(vars[k]))) : text;
-    }
-    function toneClass(tone) { return TONES.indexOf(tone) >= 0 ? 'dv-t-' + tone : ''; }
-    function linkTo(ctx, link, content, label) {
-      const doc = ctx.doc, href = ctx.hrefOf(link);
-      const attrs = { 'aria-label': label || null };
-      if (href) {
-        const a = h(doc, 'a', { cls: 'dv-link', attrs: Object.assign({ href: href }, attrs) }, [content]);
-        a.addEventListener('click', (e) => { if (!ctx.open(link, { follow: false })) { e.preventDefault(); } });
-        return a;
-      }
-      return h(doc, 'button', { cls: 'dv-link dv-link-button', attrs: Object.assign({ type: 'button' }, attrs), on: { click: () => ctx.open(link) } }, [content]);
-    }
-    function drawCell(ctx, cell, tag) {
-      cell = cell || {};
-      const text = typeof cell.text === 'string' && cell.text !== '' ? cell.text : DASH;
-      const cls = ['dv-cell', toneClass(cell.tone), cell.emphasis ? 'dv-emph' : ''].filter(Boolean).join(' ');
-      const inner = cell.link && typeof cell.link === 'object' ? linkTo(ctx, cell.link, text) : text;
-      return h(ctx.doc, tag || 'span', { cls: cls }, [inner]);
-    }
-    function updateCell(ctx, node, cell) {
-      cell = cell || {};
-      const hadLink = !!node.querySelector('.dv-link'), hasLink = !!(cell.link && typeof cell.link === 'object');
-      if (hadLink || hasLink) {
-        const fresh = drawCell(ctx, cell, node.tagName.toLowerCase());
-        node.replaceWith(fresh);
-        return fresh;
-      }
-      const text = typeof cell.text === 'string' && cell.text !== '' ? cell.text : DASH;
-      if (node.firstChild && node.firstChild.nodeType === 3) { if (node.firstChild.data !== text) { node.firstChild.data = text; } } else { node.textContent = text; }
-      node.className = ['dv-cell', toneClass(cell.tone), cell.emphasis ? 'dv-emph' : ''].filter(Boolean).join(' ');
-      return node;
-    }
-    function safeHref(u) { return typeof u === 'string' ? safeUrl(u) : null; }
-    return { "MESSAGES": MESSAGES, "TONES": TONES, "DASH": DASH, "say": say, "toneClass": toneClass, "linkTo": linkTo, "drawCell": drawCell, "updateCell": updateCell, "safeHref": safeHref };
-  })();
-  /* ---- src/drishti_views-state.js ---- */
-  __m["src/drishti_views-state.js"] = (function () {
-    var isObject = __lib("drishti-core").isObject;
-    const list = (x) => (Array.isArray(x) ? x : []);
-    function triggerOf(kind) {
-      return kind === 'table' || kind === 'ladder' ? 'row-click' : kind === 'hbar' ? 'bar-click' : null;
-    }
-    const POINT_KINDS = Object.freeze(['line', 'area', 'scatter', 'waterfall', 'timeline', 'candlestick', 'metric', 'gauge', 'kv', 'status', 'treemap', 'pivot', 'surface']);
-    function triggerFor(kind) { return triggerOf(kind) || (POINT_KINDS.indexOf(kind) >= 0 ? 'point-click' : null); }
-    function rowsDepthFirst(rows, out) {
-      list(rows).forEach((r) => { if (isObject(r)) { out.push(r); rowsDepthFirst(r.children, out); } });
-      return out;
-    }
-    function marksOf(panel) {
-      const d = panel && isObject(panel.data) ? panel.data : {}, k = panel && panel.kind;
-      if (k === 'table' || k === 'ladder') { return rowsDepthFirst(d.rows, []); }
-      if (k === 'hbar') { return list(d.bars).filter(isObject); }
-      if (k === 'waterfall') { return list(d.steps).filter(isObject); }
-      if (k === 'scatter') { return list(d.points).filter(isObject); }
-      if (k === 'timeline') { return list(d.events).filter(isObject); }
-      if (k === 'candlestick') { return list(d.candles).filter(isObject); }
-      if (k === 'treemap') { return list(d.cells).filter(isObject); }
-      if (k === 'pivot') { const out = []; list(d.rows).forEach((r) => list(r && r.cells).forEach((c) => out.push(isObject(c) ? c : {}))); return out; }   // row by row
-      if (k === 'surface') { return surfaceMarks(d); }
-      if (k === 'line' || k === 'area') {
-        return list(d.x).map((x, i) => ({ set: list(d.set)[i] || null, on: list(d.on)[i] || null, ev: list(d.ev)[i] }));
-      }
-      if (k === 'metric' || k === 'gauge' || k === 'kv' || k === 'status') { return [d]; }
-      return [];
-    }
-    function surfaceMarks(d) {
-      const at = (m, j, i) => { const r = list(m)[j]; return Array.isArray(r) && r[i] !== undefined ? r[i] : null; };
-      const out = [];
-      list(d && d.z).forEach((row, j) => list(row).forEach((v, i) => out.push({ set: at(d.set, j, i), on: at(d.on, j, i), ev: at(d.ev, j, i) })));
-      return out;
-    }
-    function effectsOf(mark, trigger) {
-      if (!isObject(mark)) { return []; }
-      if (isObject(mark.on) && Array.isArray(mark.on[trigger])) { return mark.on[trigger].filter(isObject); }
-      if (isObject(mark.set)) { return Object.keys(mark.set).map((id) => ({ do: 'set', state: id, value: mark.set[id] })); }
-      return [];
-    }
-    function hasEffects(mark) { return isObject(mark) && (isObject(mark.set) || isObject(mark.on)); }
-    function requestText(v) {
-      if (v === null || v === undefined) { return null; }
-      return Array.isArray(v) ? v.map(String).join(',') : String(v);
-    }
-    function pickEvent(event, path) {
-      let v = event;
-      if (path === '') { return v === undefined ? null : v; }
-      for (const k of String(path).split('.')) { v = isObject(v) && Object.prototype.hasOwnProperty.call(v, k) ? v[k] : null; }
-      return v === undefined ? null : v;
-    }
-    class StateStore {
-      constructor() { this.entries = new Map(); }
-      load(states) {
-        this.entries.clear();
-        list(states).forEach((s) => { if (isObject(s) && typeof s.id === 'string') { this.entries.set(s.id, { value: s.value === undefined ? null : s.value, url: s.url === true, reads: Array.isArray(s.reads) ? s.reads.slice() : null }); } });
-      }
-      get(id) { const e = this.entries.get(id); return e ? e.value : null; }
-      values() {
-        const out = {};
-        this.entries.forEach((e, id) => { if (e.value !== null) { out[id] = e.value; } });
-        return out;
-      }
-      request() {
-        const out = {};
-        this.entries.forEach((e, id) => { const t = requestText(e.value); if (t !== null) { out[id] = t; } });
-        return out;
-      }
-      readers(ids) {
-        const out = [];
-        for (const id of ids) {
-          const e = this.entries.get(id);
-          if (!e || !e.reads) { return null; }
-          e.reads.forEach((r) => { if (out.indexOf(r) < 0) { out.push(r); } });
-        }
-        return out;
-      }
-      run(effects, event) {
-        const ran = [], changed = [], given = arguments.length > 1;
-        const touch = (id) => { if (changed.indexOf(id) < 0) { changed.push(id); } };
-        list(effects).forEach((e) => {
-          if (e.do === 'set' && typeof e.state === 'string') {
-            this.write(e.state, given && typeof e.event === 'string' ? pickEvent(event, e.event) : e.value === undefined ? null : e.value);
-            ran.push({ do: 'set', state: e.state, value: this.get(e.state) });
-            touch(e.state);
-          } else if (e.do === 'toggle' && typeof e.state === 'string') {
-            const now = this.get(e.state) !== true;
-            this.write(e.state, now);
-            ran.push({ do: 'toggle', state: e.state, value: now });
-            touch(e.state);
-          } else if (e.do === 'clear' && typeof e.state === 'string') {
-            this.write(e.state, null);
-            ran.push({ do: 'clear', state: e.state, value: null });
-            touch(e.state);
-          } else if (e.do === 'notify') {
-            ran.push(Object.assign({}, e));
-          } else if (e.do === 'host') {
-            const out = Object.assign({}, e), wired = isObject(e.withEvent) ? e.withEvent : null;
-            delete out.withEvent;
-            if (wired && given) {
-              out.with = Object.assign({}, isObject(e.with) ? e.with : {});
-              Object.keys(wired).forEach((k) => { out.with[k] = pickEvent(event, wired[k]); });
-            }
-            ran.push(out);
-          }
-        });
-        return { ran: ran, changed: changed };
-      }
-      write(id, value) {
-        const e = this.entries.get(id);
-        if (e) { e.value = value; } else { this.entries.set(id, { value: value, url: false, reads: null }); }
-      }
-    }
-    function resolveFire(panel, id, trigger, mark) {
-      const refuse = (message) => ({ problems: [{ code: 'RCH-5001', message: message }], effects: [] });
-      if (!panel) { return refuse("no panel '" + id + "' on the screen"); }
-      const fires = triggerFor(panel.kind);
-      if (fires !== trigger) { return refuse("panel '" + id + "' (" + panel.kind + ') does not fire ' + trigger); }
-      const marks = marksOf(panel), ix = mark === undefined || mark === null ? 0 : mark;
-      if (!Number.isInteger(ix) || ix < 0 || ix >= marks.length) { return refuse("panel '" + id + "' shows no mark " + ix + ' (it shows ' + marks.length + ')'); }
-      return { problems: [], effects: effectsOf(marks[ix], trigger) };
-    }
-    function resolveWire(panel, id, trigger, o) {
-      o = o || {};
-      const refuse = (message) => ({ problems: [{ code: 'RCH-5001', message: message }], effects: [] });
-      if (trigger === 'change') {
-        if (!o.control) { return refuse("no control '" + id + "' on the screen"); }
-        const on = isObject(o.control.on) && Array.isArray(o.control.on.change) ? o.control.on.change.filter(isObject) : [];
-        return { problems: [], effects: on, event: o.value === undefined ? null : o.value };
-      }
-      if (!panel) { return refuse("no panel '" + id + "' on the screen"); }
-      if (trigger === 'action') {
-        const acts = Array.isArray(panel.actions) ? panel.actions.filter(isObject) : [], ix = o.mark === undefined || o.mark === null ? 0 : o.mark;
-        if (!Number.isInteger(ix) || ix < 0 || ix >= acts.length) { return refuse("panel '" + id + "' has no action " + ix + ' (it has ' + acts.length + ')'); }
-        return { problems: [], effects: list(acts[ix].effects).filter(isObject), event: null };
-      }
-      if (panel.kind !== 'form') { return refuse("panel '" + id + "' (" + panel.kind + ') does not fire ' + trigger); }
-      const values = isObject(o.values) ? o.values : {};
-      if (trigger === 'submit') {
-        const known = formFields(panel).map((f) => f.id), extra = Object.keys(values).filter((k) => known.indexOf(k) < 0);
-        if (extra.length) { return refuse("the form of panel '" + id + "' has no field '" + extra[0] + "'"); }
-      }
-      const on = panel.data && isObject(panel.data.on) && Array.isArray(panel.data.on[trigger]) ? panel.data.on[trigger].filter(isObject) : [];
-      return { problems: [], effects: on, event: values };
-    }
-    function formFields(panel) { return panel && isObject(panel.form) ? list(panel.form.fields).filter((f) => isObject(f) && typeof f.id === 'string') : []; }
-    function clickable(ctx, el, panel, trigger, ix, mark) {
-      if (!hasEffects(mark)) { return false; }
-      el.classList.add('dv-pick');
-      el.setAttribute('data-mark', String(ix));
-      if (!el.hasAttribute('tabindex')) { el.setAttribute('tabindex', '0'); }
-      if (!el.hasAttribute('role') && el.tagName !== 'LI' && el.tagName !== 'TR') { el.setAttribute('role', 'button'); }
-      const go = () => ctx.fire(String(panel.id), trigger, ix);
-      el.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('a, button') && e.target.closest('a, button') !== el) { return; } go(); });
-      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-      return true;
-    }
-    return { "triggerOf": triggerOf, "POINT_KINDS": POINT_KINDS, "triggerFor": triggerFor, "marksOf": marksOf, "surfaceMarks": surfaceMarks, "effectsOf": effectsOf, "hasEffects": hasEffects, "requestText": requestText, "pickEvent": pickEvent, "StateStore": StateStore, "resolveFire": resolveFire, "resolveWire": resolveWire, "formFields": formFields, "clickable": clickable };
-  })();
   /* ---- src/drishti_views-forms.js ---- */
   __m["src/drishti_views-forms.js"] = (function () {
     var h = __lib("drishti-core").h, openDialog = __lib("drishti-core").openDialog, closeDialog = __lib("drishti-core").closeDialog, isObject = __lib("drishti-core").isObject;
@@ -888,8 +1146,8 @@
       const acts = list(panel.actions).filter(isObject);
       into.hidden = !acts.length;
       acts.forEach((a, i) => {
-        const allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
-        const b = h(doc, 'button', { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { type: 'button', 'data-action': String(a.id), disabled: allowed ? null : '' } });
+        const past = !!(ctx.readOnly && ctx.readOnly()), allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
+        const b = h(doc, 'button', { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { type: 'button', 'data-action': String(a.id), disabled: allowed && !past ? null : '', 'data-historical-off': allowed && past ? '' : null } });
         b.addEventListener('click', () => {
           const go = () => ctx.fire(String(panel.id), 'action', i);
           if (a.confirm === true || (typeof a.confirm === 'string' && a.confirm)) { ctx.ask(typeof a.confirm === 'string' ? a.confirm : say(ctx.messages, 'sure', { label: String(a.label) })).then((ok) => { if (ok) { go(); } }); } else { go(); }
@@ -901,7 +1159,7 @@
   })();
   /* ---- src/drishti_views-panels.js ---- */
   __m["src/drishti_views-panels.js"] = (function () {
-    var h = __lib("drishti-core").h, showState = __lib("drishti-core").showState, stateBlock = __lib("drishti-core").stateBlock;
+    var h = __lib("drishti-core").h, showState = __lib("drishti-core").showState, stateBlock = __lib("drishti-core").stateBlock, noticeSlot = __lib("drishti-core").noticeSlot;
     var kindOf = __m["src/drishti_views-kinds.js"].kindOf;
     var say = __m["src/drishti_views-cells.js"].say;
     var drawActions = __m["src/drishti_views-forms.js"].drawActions;
@@ -925,9 +1183,10 @@
         this.tags = h(doc, 'span', { cls: 'dv-panel-tags' });
         this.acts = h(doc, 'span', { cls: 'dv-panel-acts', attrs: { hidden: '' } });
         this.head = h(doc, 'header', { cls: 'dv-panel-h' }, [this.title, this.tags, this.acts]);
+        this.notices = noticeSlot(doc, []);          // the facts about the panel's whole scope ("partial data"): one status line under the header
         this.body = h(doc, 'div', { cls: 'dv-panel-b', attrs: { id: ctx.uid('b-' + this.id) } });
         this.element = h(doc, 'section', { cls: 'dv-panel', attrs: { role: 'group', 'aria-labelledby': hid, tabindex: '-1', 'data-panel': this.id, id: ctx.uid('p-' + this.id) } },
-          [this.head, this.body]);
+          [this.head, this.notices.el, this.body]);
         this.instance = null;
         this.panel = null;
         this.draw(panel);
@@ -942,6 +1201,7 @@
         this.title.textContent = typeof panel.title === 'string' && panel.title ? panel.title : this.id;
         this.headTags(panel);
         drawActions(ctx, panel, this.acts);
+        this.notices.set(panel.notices);
         if (panel.span && Number.isInteger(panel.span)) { el.style.setProperty('--dv-span', String(Math.max(1, Math.min(12, panel.span)))); } else { el.style.removeProperty('--dv-span'); }
         if (panel.height && Number.isInteger(panel.height)) { el.style.setProperty('--dv-rows', String(Math.max(1, Math.min(48, panel.height)))); } else { el.style.removeProperty('--dv-rows'); }
         if (same && this.instance && typeof this.instance.update === 'function') {
@@ -1761,6 +2021,62 @@
     }
     return { "AGGS": AGGS, "engineAgg": engineAgg, "aggregate": aggregate, "DATASET_FORMS": DATASET_FORMS, "READ_LIMIT": READ_LIMIT, "valueText": valueText, "rowKey": rowKey, "inferFields": inferFields, "derive": derive, "allowedAddress": allowedAddress, "Dataset": Dataset, "datasetsOf": datasetsOf };
   })();
+  /* ---- src/drishti_views-historical.js ---- */
+  __m["src/drishti_views-historical.js"] = (function () {
+    var h = __lib("drishti-core").h;
+    var ASOF_TOPIC = __lib("drishti-core").ASOF_TOPIC, asOfLabel = __lib("drishti-core").asOfLabel, sharedBus = __lib("drishti-core").bus;
+    const WRITING_TRIGGERS = Object.freeze(['action', 'submit']);
+    class Historical {
+      constructor(view) {
+        this.view = view;
+        this.on = false;
+        this.readOnly = false;
+        this.value = null;
+        this.off = null;
+        const a = view.options.asOf;
+        if (a) { this.listen(a === true ? sharedBus : (a.bus || a)); }
+      }
+      listen(bus) {
+        if (!bus || typeof bus.on !== 'function') { return; }
+        this.off = bus.on(ASOF_TOPIC, (e) => { const p = e && e.detail ? e.detail : e; if (p && typeof p === 'object') { this.set(!!p.historical, { value: p.value, actionsDisabled: p.actionsDisabled !== false }); } });
+      }
+      set(on, o) {
+        o = o || {};
+        const ro = !!on && o.actionsDisabled !== false, same = this.on === !!on && this.readOnly === ro && JSON.stringify(this.value) === JSON.stringify(o.value === undefined ? null : o.value);
+        this.on = !!on;
+        this.readOnly = ro;
+        this.value = on && o.value !== undefined ? o.value : null;
+        if (same) { return false; }
+        this.apply();
+        this.view.emit('historical', { historical: this.on, value: this.value, actionsDisabled: this.readOnly });
+        return true;
+      }
+      apply() {
+        const v = this.view, root = v.root, ctx = v.ctx;
+        root.classList.toggle('dv-historical', this.on);
+        if (this.on) { root.setAttribute('data-historical', 'true'); } else { root.removeAttribute('data-historical'); }
+        if (v.screen && v.screen.banner) {
+          const old = v.screen.banner.querySelector('.dv-asof');
+          if (old) { old.remove(); }
+          if (this.on) {
+            let words = 'A past view';
+            try { if (this.value !== null && this.value !== undefined) { words = 'A past view · ' + asOfLabel(this.value); } } catch (e) { /* an unreadable value: the plain words */ }
+            v.screen.banner.insertBefore(h(ctx.doc, 'div', { cls: 'dv-banner dv-asof dv-t-warn', attrs: { role: 'status' } }, [words + (this.readOnly ? ' · read only' : '')]), v.screen.banner.firstChild);
+          }
+        }
+        root.querySelectorAll('.dv-panel-acts button, .dv-form button[type="submit"]').forEach((b) => {
+          if (this.readOnly) { if (!b.disabled) { b.disabled = true; b.setAttribute('data-historical-off', ''); } } else if (b.hasAttribute('data-historical-off')) { b.disabled = false; b.removeAttribute('data-historical-off'); }
+        });
+      }
+      blocks(panel, trigger) {
+        if (!this.readOnly || WRITING_TRIGGERS.indexOf(trigger) < 0) { return false; }
+        this.view.emit('blocked', { panel: panel === null || panel === undefined ? null : String(panel), trigger: trigger, why: 'historical' });
+        return true;
+      }
+      stop() { if (this.off) { this.off(); this.off = null; } }
+    }
+    return { "WRITING_TRIGGERS": WRITING_TRIGGERS, "Historical": Historical };
+  })();
   /* ---- src/drishti_views-controls.js ---- */
   __m["src/drishti_views-controls.js"] = (function () {
     var h = __lib("drishti-core").h;
@@ -2005,10 +2321,11 @@
     var datasetsOf = __m["src/drishti_views-data.js"].datasetsOf;
     var StateStore = __m["src/drishti_views-state.js"].StateStore, resolveFire = __m["src/drishti_views-state.js"].resolveFire, resolveWire = __m["src/drishti_views-state.js"].resolveWire, requestText = __m["src/drishti_views-state.js"].requestText;
     var ask = __m["src/drishti_views-forms.js"].ask;
+    var Historical = __m["src/drishti_views-historical.js"].Historical;
     var Controls = __m["src/drishti_views-controls.js"].Controls, controlValues = __m["src/drishti_views-controls.js"].controlValues, controlQuery = __m["src/drishti_views-controls.js"].controlQuery;
     const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
     const HANDLES = new WeakMap();
-    const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change'];
+    const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked'];
     const CANCELABLE = { link: true, key: true };
     let counter = 0;
     function isView(v) { return v !== null && typeof v === 'object' && !Array.isArray(v) && typeof v.then !== 'function' && !(typeof Response !== 'undefined' && v instanceof Response); }
@@ -2029,6 +2346,7 @@
         this.prefix = 'dv' + (++counter) + '-';
         this.ctx = this.context();
         this.patcher = new Patcher(this);
+        this.past = new Historical(this);
         this.host = this.mountRoot();
         this.root = h(this.ctx.doc, 'div', { cls: 'dv-view', attrs: { role: 'region', 'data-density': this.options.density || null } });
         this.root.addEventListener('keydown', (e) => this.onKey(e));
@@ -2060,6 +2378,7 @@
           tools: Object.assign({ filters: false, chart: false }, o.tableTools || {}),
           chartTable: (table, opener) => self.chartTable(table, opener),
           styles: (name) => self.styles(name),
+          readOnly: () => !!(self.past && self.past.readOnly),
           fire: (id, trigger, mark) => self.fire(id, trigger, mark).catch(() => null),
           root: self.root,
           checkForm: (id, values) => self.checkForm(id, values),
@@ -2206,6 +2525,7 @@
         this.layout.fit(this.width || 1280);
         this.layout.mounted();
         this.markPicked();
+        if (vm.historical === true && !this.past.on) { this.past.set(true, { value: vm.asOf, actionsDisabled: true }); } else { this.past.apply(); }
       }
       card(o) {
         this.clear();
@@ -2326,6 +2646,7 @@
       }
       get stateValues() { return this.state.values(); }
       fire(panel, trigger, mark, values, checked) {
+        if (this.past.blocks(panel, trigger)) { return Promise.resolve({ effects: [], problems: [], state: this.state.values() }); }
         const job = this.firing.then(() => this.runFire(panel, trigger, mark, values, checked));
         this.firing = job.catch(() => null);
         return job;
@@ -2562,6 +2883,7 @@
         if (this.panelCharts) { this.panelCharts.dispose(); }
         if (this.ro) { this.ro.disconnect(); }
         this.patcher.stop();
+        this.past.stop();
         if (this.liveLink) { this.liveLink.stop(); }
         this.disposed = true;
         this.emit('dispose', {});
@@ -2639,170 +2961,6 @@
       return true;
     }
     return { "VIEW_ELEMENT": VIEW_ELEMENT, "VIEW_ATTRIBUTES": VIEW_ATTRIBUTES, "define": define };
-  })();
-  /* ---- src/drishti_views-words.js ---- */
-  __m["src/drishti_views-words.js"] = (function () {
-    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount;
-    var defineKind = __m["src/drishti_views-kinds.js"].defineKind;
-    var drawCell = __m["src/drishti_views-cells.js"].drawCell, updateCell = __m["src/drishti_views-cells.js"].updateCell, linkTo = __m["src/drishti_views-cells.js"].linkTo, safeHref = __m["src/drishti_views-cells.js"].safeHref, toneClass = __m["src/drishti_views-cells.js"].toneClass, say = __m["src/drishti_views-cells.js"].say;
-    var marksOf = __m["src/drishti_views-state.js"].marksOf, clickable = __m["src/drishti_views-state.js"].clickable;
-    const LINK_STATUS = Object.freeze({ resolved: 'resolved', pending: 'pending', missing: 'missing', denied: 'no access', inactive: 'inactive' });
-    const list = (x) => (Array.isArray(x) ? x : []);
-    function fieldsKind(chips) {
-      return {
-        paint(body, panel, ctx) {
-          const doc = ctx.doc, dl = h(doc, 'dl', { cls: 'dv-kv' + (chips ? ' dv-kv-status' : '') });
-          let nodes = [];
-          const draw = (fields) => {
-            while (dl.firstChild) { dl.removeChild(dl.firstChild); }
-            nodes = fields.map((c) => {
-              const dd = h(doc, 'dd', {}, [drawCell(ctx, c, 'span')]);
-              if (chips) { dd.firstChild.classList.add('dv-chip'); }
-              dl.append(h(doc, 'dt', { text: c && typeof c.label === 'string' ? c.label : '' }), dd);
-              return dd.firstChild;
-            });
-          };
-          draw(list(panel.data.fields));
-          body.appendChild(dl);
-          clickable(ctx, dl, panel, 'point-click', 0, marksOf(panel)[0]);            // the record is one mark (contract 1.2)
-          return {
-            update(p) {
-              const fields = list(p.data && p.data.fields);
-              const same = fields.length === nodes.length && fields.every((c, i) => (c && c.label) === dl.children[i * 2].textContent);
-              if (!same) { draw(fields); return; }
-              nodes = nodes.map((n, i) => { const m = updateCell(ctx, n, fields[i]); if (chips) { m.classList.add('dv-chip'); } return m; });
-            },
-            dispose() { dl.remove(); }
-          };
-        }
-      };
-    }
-    const metric = {
-      paint(body, panel, ctx) {
-        const doc = ctx.doc, d = panel.data;
-        const box = h(doc, 'div', { cls: 'dv-metric' });
-        const draw = (m) => {
-          while (box.firstChild) { box.removeChild(box.firstChild); }
-          const value = drawCell(ctx, m.value, 'span');
-          value.classList.add('dv-metric-value');
-          const line = h(doc, 'div', { cls: 'dv-metric-line' }, [value, typeof m.unit === 'string' && m.unit ? h(doc, 'span', { cls: 'dv-metric-unit', text: m.unit }) : null]);
-          box.append(line);
-          if (m.delta) { const dl = drawCell(ctx, m.delta, 'span'); dl.classList.add('dv-metric-delta'); box.append(dl); }
-          if (typeof m.caption === 'string' && m.caption) { box.append(h(doc, 'div', { cls: 'dv-metric-caption', text: m.caption })); }
-        };
-        draw(d);
-        body.appendChild(box);
-        clickable(ctx, box, panel, 'point-click', 0, marksOf(panel)[0]);            // the figure is one mark (contract 1.2)
-        return {
-          update(p) {
-            const m = p.data || {}, v = box.querySelector('.dv-metric-value'), dl = box.querySelector('.dv-metric-delta');
-            if (!v || !!m.delta !== !!dl) { draw(m); return; }
-            updateCell(ctx, v, m.value).classList.add('dv-metric-value');
-            if (dl) { updateCell(ctx, dl, m.delta).classList.add('dv-metric-delta'); }
-          },
-          dispose() { box.remove(); }
-        };
-      }
-    };
-    const INLINE = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*]+\*|_[^_]+_)|(\[[^\]]+\]\([^)\s]+\))/;
-    function inlineNodes(doc, text) {
-      const out = [];
-      let rest = String(text);
-      for (let guard = 0; rest && guard < 10000; guard++) {
-        const m = INLINE.exec(rest);
-        if (!m) { out.push(doc.createTextNode(rest)); break; }
-        if (m.index) { out.push(doc.createTextNode(rest.slice(0, m.index))); }
-        const t = m[0];
-        if (m[1]) { out.push(h(doc, 'code', { text: t.slice(1, -1) })); }
-        else if (m[2]) { out.push(h(doc, 'strong', {}, inlineNodes(doc, t.slice(2, -2)))); }
-        else if (m[3]) { out.push(h(doc, 'em', {}, inlineNodes(doc, t.slice(1, -1)))); }
-        else {
-          const k = t.indexOf('](');
-          const label = t.slice(1, k), href = safeHref(t.slice(k + 2, -1));
-          out.push(href ? h(doc, 'a', { cls: 'dv-link', attrs: { href: href, rel: 'noopener noreferrer' } }, inlineNodes(doc, label)) : doc.createTextNode(label));
-        }
-        rest = rest.slice(m.index + t.length);
-      }
-      return out;
-    }
-    function markupNodes(doc, text) {
-      const frag = doc.createDocumentFragment(), lines = String(text).replace(/\r\n?/g, '\n').split('\n');
-      let para = [], listEl = null, code = null;
-      const flush = () => { if (para.length) { frag.appendChild(h(doc, 'p', {}, inlineNodes(doc, para.join(' ')))); para = []; } };
-      for (const line of lines) {
-        if (code) {
-          if (/^```/.test(line)) { frag.appendChild(h(doc, 'pre', { cls: 'dv-md-code' }, [h(doc, 'code', { text: code.join('\n') })])); code = null; } else { code.push(line); }
-          continue;
-        }
-        if (/^```/.test(line)) { flush(); listEl = null; code = []; continue; }
-        const head = /^(#{1,3})\s+(.*)$/.exec(line), bullet = /^\s*[-*]\s+(.*)$/.exec(line), num = /^\s*\d+[.)]\s+(.*)$/.exec(line);
-        if (head) { flush(); listEl = null; frag.appendChild(h(doc, 'h' + (head[1].length + 3), { cls: 'dv-md-h' }, inlineNodes(doc, head[2]))); continue; }
-        if (bullet || num) {
-          flush();
-          const tag = bullet ? 'ul' : 'ol';
-          if (!listEl || listEl.tagName.toLowerCase() !== tag) { listEl = h(doc, tag, { cls: 'dv-md-list' }); frag.appendChild(listEl); }
-          listEl.appendChild(h(doc, 'li', {}, inlineNodes(doc, (bullet || num)[1])));
-          continue;
-        }
-        if (!line.trim()) { flush(); listEl = null; continue; }
-        listEl = null;
-        para.push(line.trim());
-      }
-      if (code) { frag.appendChild(h(doc, 'pre', { cls: 'dv-md-code' }, [h(doc, 'code', { text: code.join('\n') })])); }
-      flush();
-      return frag;
-    }
-    const markdown = {
-      paint(body, panel, ctx) {
-        const box = h(ctx.doc, 'div', { cls: 'dv-md' });
-        box.appendChild(markupNodes(ctx.doc, typeof panel.data.text === 'string' ? panel.data.text : ''));
-        body.appendChild(box);
-        return { dispose() { box.remove(); } };
-      }
-    };
-    const links = {
-      paint(body, panel, ctx) {
-        const doc = ctx.doc, ul = h(doc, 'ul', { cls: 'dv-links' });
-        list(panel.data.links).forEach((it) => {          // a denied target is never a link; a missing one is (its chip says so: it may be found when opened)
-          it = it || {};
-          const label = typeof it.label === 'string' ? it.label : '', text = typeof it.text === 'string' && it.text ? it.text : label;
-          const name = it.link && typeof it.link === 'object' && it.status !== 'denied' ? linkTo(ctx, it.link, text) : h(doc, 'span', { cls: 'dv-links-text', text: text });
-          const st = typeof it.status === 'string' && it.status && it.status !== 'resolved' ? h(doc, 'span', { cls: 'dv-chip dv-links-st dv-st-' + it.status, text: LINK_STATUS[it.status] || it.status }) : null;
-          const badge = typeof it.badge === 'string' && it.badge ? h(doc, 'span', { cls: 'dv-tag', text: it.badge }) : null;
-          ul.appendChild(h(doc, 'li', { cls: it.status ? 'dv-st-' + it.status : null }, [label && label !== text ? h(doc, 'span', { cls: 'dv-links-label', text: label }) : null, name, badge, st]));
-        });
-        if (!ul.children.length) { ul.appendChild(h(doc, 'li', { cls: 'dv-muted', text: say(ctx.messages, 'noLinks') })); }
-        body.appendChild(ul);
-        return { dispose() { ul.remove(); } };
-      }
-    };
-    const timeline = {
-      paint(body, panel, ctx) {
-        const doc = ctx.doc, ol = h(doc, 'ol', { cls: 'dv-timeline' });
-        const events = list(panel.data.events).slice().sort((a, b) => String((a && a.date) || '').localeCompare(String((b && b.date) || ''))), marks = marksOf(panel);
-        events.forEach((e) => {
-          e = e || {};
-          const li = h(doc, 'li', { cls: ['dv-tl-item', toneClass(e.tone)].filter(Boolean).join(' ') }, [
-            h(doc, 'time', { cls: 'dv-tl-date', text: typeof e.date === 'string' ? e.date : '', attrs: { datetime: typeof e.date === 'string' ? e.date : null } }),
-            h(doc, 'span', { cls: 'dv-tl-label', text: typeof e.label === 'string' ? e.label : '' }),
-            typeof e.status === 'string' && e.status ? h(doc, 'span', { cls: 'dv-chip ' + toneClass(e.tone), text: e.status }) : null,
-            typeof e.detail === 'string' && e.detail ? h(doc, 'span', { cls: 'dv-tl-detail', text: e.detail }) : null]);
-          clickable(ctx, li, panel, 'point-click', marks.indexOf(e), e);                 // an event that carries effects (contract 1.2)
-          ol.appendChild(li);
-        });
-        body.appendChild(ol);
-        if (Number.isInteger(panel.data.more) && panel.data.more > 0) { body.appendChild(h(doc, 'p', { cls: 'dv-more', text: say(ctx.messages, 'moreEvents', { count: formatCount(panel.data.more) }) })); }
-        return { dispose() { while (body.firstChild) { body.removeChild(body.firstChild); } } };
-      }
-    };
-    defineKind('kv', fieldsKind(false));
-    defineKind('provenance', fieldsKind(false));
-    defineKind('status', fieldsKind(true));
-    defineKind('metric', metric);
-    defineKind('markdown', markdown);
-    defineKind('links', links);
-    defineKind('timeline', timeline);
-    return { "LINK_STATUS": LINK_STATUS, "inlineNodes": inlineNodes, "markupNodes": markupNodes };
   })();
   /* ---- src/drishti_views-tables.js ---- */
   __m["src/drishti_views-tables.js"] = (function () {
@@ -3674,10 +3832,11 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var defineKind = __m["src/drishti_views-kinds.js"].defineKind;
+    var defineInertElement = __m["src/drishti_views-inert.js"].defineInert;
     var defineElement = __m["src/drishti_views-element.js"].define;
     function registerKind(name, def) { defineKind(name, def); }
-    function install(root) { if (root && root.customElements && root.HTMLElement) { defineElement({ window: root }); } }
-    return { "registerKind": registerKind, "install": install, "CONTRACT": __m["src/drishti_views-schema.js"].CONTRACT, "SCHEMA_SHA256": __m["src/drishti_views-schema.js"].SCHEMA_SHA256, "LIMITS": __m["src/drishti_views-validate.js"].LIMITS, "FORBIDDEN_KEYS": __m["src/drishti_views-validate.js"].FORBIDDEN_KEYS, "validate": __m["src/drishti_views-validate.js"].validate, "formatIssue": __m["src/drishti_views-validate.js"].formatIssue, "MESSAGES": __m["src/drishti_views-cells.js"].MESSAGES, "TONES": __m["src/drishti_views-cells.js"].TONES, "PANEL_STATES": __m["src/drishti_views-panels.js"].PANEL_STATES, "WIDTHS": __m["src/drishti_views-layout.js"].WIDTHS, "arrange": __m["src/drishti_views-layout.js"].arrange, "OPS": __m["src/drishti_views-patch.js"].OPS, "conflate": __m["src/drishti_views-patch.js"].conflate, "SPECS": __m["src/drishti_views-paint.js"].SPECS, "ViewHandle": __m["src/drishti_views-paint.js"].ViewHandle, "paint": __m["src/drishti_views-paint.js"].paint, "kinds": __m["src/drishti_views-kinds.js"].kinds, "StateStore": __m["src/drishti_views-state.js"].StateStore, "marksOf": __m["src/drishti_views-state.js"].marksOf, "effectsOf": __m["src/drishti_views-state.js"].effectsOf, "hasEffects": __m["src/drishti_views-state.js"].hasEffects, "triggerFor": __m["src/drishti_views-state.js"].triggerFor, "requestText": __m["src/drishti_views-state.js"].requestText, "resolveFire": __m["src/drishti_views-state.js"].resolveFire, "resolveWire": __m["src/drishti_views-state.js"].resolveWire, "pickEvent": __m["src/drishti_views-state.js"].pickEvent, "formFields": __m["src/drishti_views-state.js"].formFields, "formSchema": __m["src/drishti_views-forms.js"].formSchema, "formValues": __m["src/drishti_views-forms.js"].formValues, "problemsByField": __m["src/drishti_views-forms.js"].problemsByField, "inlineNodes": __m["src/drishti_views-words.js"].inlineNodes, "markupNodes": __m["src/drishti_views-words.js"].markupNodes, "LINK_STATUS": __m["src/drishti_views-words.js"].LINK_STATUS, "PAGE_ROWS": __m["src/drishti_views-tables.js"].PAGE_ROWS, "numberOfText": __m["src/drishti_views-tables.js"].numberOfText, "parseCondition": __m["src/drishti_views-tables.js"].parseCondition, "MAX_NESTING": __m["src/drishti_views-tabs.js"].MAX_NESTING, "CHART_KINDS": __m["src/drishti_views-charts.js"].CHART_KINDS, "chartTable": __m["src/drishti_views-charts.js"].chartTable, "AGGS": __m["src/drishti_views-data.js"].AGGS, "engineAgg": __m["src/drishti_views-data.js"].engineAgg, "aggregate": __m["src/drishti_views-data.js"].aggregate, "DATASET_FORMS": __m["src/drishti_views-data.js"].DATASET_FORMS, "READ_LIMIT": __m["src/drishti_views-data.js"].READ_LIMIT, "valueText": __m["src/drishti_views-data.js"].valueText, "rowKey": __m["src/drishti_views-data.js"].rowKey, "inferFields": __m["src/drishti_views-data.js"].inferFields, "derive": __m["src/drishti_views-data.js"].derive, "allowedAddress": __m["src/drishti_views-data.js"].allowedAddress, "Dataset": __m["src/drishti_views-data.js"].Dataset, "datasetsOf": __m["src/drishti_views-data.js"].datasetsOf, "isMasked": __lib("drishti-core").isMasked, "DATASET_KINDS": __m["src/drishti_views-datakinds.js"].DATASET_KINDS, "gridColumns": __m["src/drishti_views-datakinds.js"].gridColumns, "chartSpec": __m["src/drishti_views-datakinds.js"].chartSpec, "gridChart": __m["src/drishti_views-datakinds.js"].gridChart, "LIVE_KINDS": __m["src/drishti_views-live.js"].LIVE_KINDS, "LiveLink": __m["src/drishti_views-live.js"].LiveLink, "CONTROL_KINDS": __m["src/drishti_views-controls.js"].CONTROL_KINDS, "TYPING_PAUSE_MS": __m["src/drishti_views-controls.js"].TYPING_PAUSE_MS, "Controls": __m["src/drishti_views-controls.js"].Controls, "controlValues": __m["src/drishti_views-controls.js"].controlValues, "controlQuery": __m["src/drishti_views-controls.js"].controlQuery, "controlText": __m["src/drishti_views-controls.js"].controlText, "VIEW_ELEMENT": __m["src/drishti_views-element.js"].VIEW_ELEMENT, "VIEW_ATTRIBUTES": __m["src/drishti_views-element.js"].VIEW_ATTRIBUTES, "define": __m["src/drishti_views-element.js"].define, "KIND_DATA": __m["src/drishti_views-build.js"].KIND_DATA, "stampOf": __m["src/drishti_views-build.js"].stampOf, "ViewError": __m["src/drishti_views-build.js"].ViewError, "complete": __m["src/drishti_views-build.js"].complete, "ViewBuilder": __m["src/drishti_views-build.js"].ViewBuilder, "view": __m["src/drishti_views-build.js"].view, "FrameBuilder": __m["src/drishti_views-build.js"].FrameBuilder, "frame": __m["src/drishti_views-build.js"].frame, "sse": __m["src/drishti_views-build.js"].sse };
+    function install(root) { if (root && root.customElements && root.HTMLElement) { defineElement({ window: root }); defineInertElement({ window: root }); } }
+    return { "registerKind": registerKind, "install": install, "CONTRACT": __m["src/drishti_views-schema.js"].CONTRACT, "SCHEMA_SHA256": __m["src/drishti_views-schema.js"].SCHEMA_SHA256, "LIMITS": __m["src/drishti_views-validate.js"].LIMITS, "FORBIDDEN_KEYS": __m["src/drishti_views-validate.js"].FORBIDDEN_KEYS, "validate": __m["src/drishti_views-validate.js"].validate, "formatIssue": __m["src/drishti_views-validate.js"].formatIssue, "MESSAGES": __m["src/drishti_views-cells.js"].MESSAGES, "TONES": __m["src/drishti_views-cells.js"].TONES, "PANEL_STATES": __m["src/drishti_views-panels.js"].PANEL_STATES, "WIDTHS": __m["src/drishti_views-layout.js"].WIDTHS, "arrange": __m["src/drishti_views-layout.js"].arrange, "OPS": __m["src/drishti_views-patch.js"].OPS, "conflate": __m["src/drishti_views-patch.js"].conflate, "SPECS": __m["src/drishti_views-paint.js"].SPECS, "ViewHandle": __m["src/drishti_views-paint.js"].ViewHandle, "paint": __m["src/drishti_views-paint.js"].paint, "kinds": __m["src/drishti_views-kinds.js"].kinds, "StateStore": __m["src/drishti_views-state.js"].StateStore, "marksOf": __m["src/drishti_views-state.js"].marksOf, "effectsOf": __m["src/drishti_views-state.js"].effectsOf, "hasEffects": __m["src/drishti_views-state.js"].hasEffects, "triggerFor": __m["src/drishti_views-state.js"].triggerFor, "requestText": __m["src/drishti_views-state.js"].requestText, "resolveFire": __m["src/drishti_views-state.js"].resolveFire, "resolveWire": __m["src/drishti_views-state.js"].resolveWire, "pickEvent": __m["src/drishti_views-state.js"].pickEvent, "formFields": __m["src/drishti_views-state.js"].formFields, "formSchema": __m["src/drishti_views-forms.js"].formSchema, "formValues": __m["src/drishti_views-forms.js"].formValues, "problemsByField": __m["src/drishti_views-forms.js"].problemsByField, "Historical": __m["src/drishti_views-historical.js"].Historical, "WRITING_TRIGGERS": __m["src/drishti_views-historical.js"].WRITING_TRIGGERS, "inlineNodes": __m["src/drishti_views-words.js"].inlineNodes, "markupNodes": __m["src/drishti_views-words.js"].markupNodes, "LINK_STATUS": __m["src/drishti_views-words.js"].LINK_STATUS, "hiddenToken": __m["src/drishti_views-inert-text.js"].hiddenToken, "inertText": __m["src/drishti_views-inert-text.js"].inertText, "inertLink": __m["src/drishti_views-inert-text.js"].inertLink, "INERT_ELEMENT": __m["src/drishti_views-inert.js"].INERT_ELEMENT, "INERT_MAX": __m["src/drishti_views-inert.js"].INERT_MAX, "inertContent": __m["src/drishti_views-inert.js"].inertContent, "defineInert": __m["src/drishti_views-inert.js"].defineInert, "PAGE_ROWS": __m["src/drishti_views-tables.js"].PAGE_ROWS, "numberOfText": __m["src/drishti_views-tables.js"].numberOfText, "parseCondition": __m["src/drishti_views-tables.js"].parseCondition, "MAX_NESTING": __m["src/drishti_views-tabs.js"].MAX_NESTING, "CHART_KINDS": __m["src/drishti_views-charts.js"].CHART_KINDS, "chartTable": __m["src/drishti_views-charts.js"].chartTable, "AGGS": __m["src/drishti_views-data.js"].AGGS, "engineAgg": __m["src/drishti_views-data.js"].engineAgg, "aggregate": __m["src/drishti_views-data.js"].aggregate, "DATASET_FORMS": __m["src/drishti_views-data.js"].DATASET_FORMS, "READ_LIMIT": __m["src/drishti_views-data.js"].READ_LIMIT, "valueText": __m["src/drishti_views-data.js"].valueText, "rowKey": __m["src/drishti_views-data.js"].rowKey, "inferFields": __m["src/drishti_views-data.js"].inferFields, "derive": __m["src/drishti_views-data.js"].derive, "allowedAddress": __m["src/drishti_views-data.js"].allowedAddress, "Dataset": __m["src/drishti_views-data.js"].Dataset, "datasetsOf": __m["src/drishti_views-data.js"].datasetsOf, "isMasked": __lib("drishti-core").isMasked, "DATASET_KINDS": __m["src/drishti_views-datakinds.js"].DATASET_KINDS, "gridColumns": __m["src/drishti_views-datakinds.js"].gridColumns, "chartSpec": __m["src/drishti_views-datakinds.js"].chartSpec, "gridChart": __m["src/drishti_views-datakinds.js"].gridChart, "LIVE_KINDS": __m["src/drishti_views-live.js"].LIVE_KINDS, "LiveLink": __m["src/drishti_views-live.js"].LiveLink, "CONTROL_KINDS": __m["src/drishti_views-controls.js"].CONTROL_KINDS, "TYPING_PAUSE_MS": __m["src/drishti_views-controls.js"].TYPING_PAUSE_MS, "Controls": __m["src/drishti_views-controls.js"].Controls, "controlValues": __m["src/drishti_views-controls.js"].controlValues, "controlQuery": __m["src/drishti_views-controls.js"].controlQuery, "controlText": __m["src/drishti_views-controls.js"].controlText, "VIEW_ELEMENT": __m["src/drishti_views-element.js"].VIEW_ELEMENT, "VIEW_ATTRIBUTES": __m["src/drishti_views-element.js"].VIEW_ATTRIBUTES, "define": __m["src/drishti_views-element.js"].define, "KIND_DATA": __m["src/drishti_views-build.js"].KIND_DATA, "stampOf": __m["src/drishti_views-build.js"].stampOf, "ViewError": __m["src/drishti_views-build.js"].ViewError, "complete": __m["src/drishti_views-build.js"].complete, "ViewBuilder": __m["src/drishti_views-build.js"].ViewBuilder, "view": __m["src/drishti_views-build.js"].view, "FrameBuilder": __m["src/drishti_views-build.js"].FrameBuilder, "frame": __m["src/drishti_views-build.js"].frame, "sse": __m["src/drishti_views-build.js"].sse };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views", version: "3.4.0-SNAPSHOT" }, __m["src/drishti_index.js"]));
 });
