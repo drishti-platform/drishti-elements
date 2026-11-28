@@ -276,7 +276,7 @@
     const PROTOCOL_VERSION = 1;
     const SUBPROTOCOL = 'events.v1';
     const CLIENT_FRAMES = Object.freeze(['hello', 'sub', 'unsub', 'pub', 'req', 'cancel', 'replay', 'auth', 'ping', 'bye']);
-    const SERVER_FRAMES = Object.freeze(['welcome', 'subd', 'msg', 'ok', 'res', 'err', 'gap', 'auth', 'pong', 'bye']);
+    const SERVER_FRAMES = Object.freeze(['welcome', 'subd', 'msg', 'ok', 'res', 'err', 'gap', 'auth', 'pong', 'bye', 'fidelity']);
     const ERROR_CODES = Object.freeze(['auth.required', 'auth.expired', 'forbidden', 'topic.invalid', 'topic.unknown', 'limit.subs',
       'limit.rate', 'limit.size', 'timeout', 'no.responder', 'replay.unavailable', 'version', 'slow', 'restart', 'internal']);
     const CLOSE_CODES = Object.freeze({ badFrame: 4400, unauthenticated: 4401, forbidden: 4403, noHello: 4408, tooFast: 4429, serverFault: 4500 });
@@ -318,13 +318,46 @@
         case 'welcome': return typeof f.v === 'number' ? true : 'a welcome frame has no version';
         case 'err': case 'bye': return typeof f.code === 'string' ? true : 'an ' + f.t + ' frame has no code';
         case 'gap': return typeof f.stream === 'string' ? true : 'a gap frame names no stream';
+        case 'fidelity':
+          if (!id(f.id)) { return 'a fidelity frame has no id'; }
+          return typeof f.mode === 'string' && f.mode.length > 0 && f.mode.length <= 32 ? true : 'a fidelity frame names no mode';
         default: return true;
       }
+    }
+    function validHlc(v) {
+      if (typeof v === 'number' && isFinite(v)) { return v; }
+      return typeof v === 'string' && v.length > 0 && v.length <= 64 ? v : undefined;
+    }
+    function hlcWall(hlc) {
+      if (typeof hlc === 'number') { return isFinite(hlc) ? hlc : null; }
+      if (typeof hlc !== 'string') { return null; }
+      let m = /^(\d{9,16})(?:[-:.#].*)?$/.exec(hlc);
+      if (m) { return Number(m[1]); }
+      m = /^(\d{4}-\d\d-\d\dT[^#]+)(?:#.*)?$/.exec(hlc);
+      if (m) { const t = Date.parse(m[1]); return isNaN(t) ? null : t; }
+      return null;
+    }
+    function hlcCounter(hlc) {
+      if (typeof hlc !== 'string') { return 0; }
+      const m = /^\d{9,16}[-:.](\d+)/.exec(hlc) || /#(\d+)/.exec(hlc);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+    function compareHlc(a, b) {
+      const x = hlcWall(a), y = hlcWall(b);
+      if (x === null || y === null) { return x === y ? 0 : x === null ? -1 : 1; }
+      return x !== y ? x - y : hlcCounter(a) - hlcCounter(b);
+    }
+    function latencyFrom(msg, offset) {
+      if (!msg || typeof msg.receivedAt !== 'number') { return null; }
+      const wall = msg.hlc !== undefined ? hlcWall(msg.hlc) : null;
+      const sent = wall !== null ? wall : (typeof msg.time === 'number' ? msg.time : null);
+      if (sent === null) { return null; }
+      return Math.max(0, msg.receivedAt + (typeof offset === 'number' && isFinite(offset) ? offset : 0) - sent);
     }
     function messageOf(f, now) {
       return makeMessage({ id: String(f.id), topic: f.topic, data: f.data === undefined ? null : f.data, time: typeof f.time === 'number' ? f.time : now,
         source: typeof f.source === 'string' ? f.source : 'server', seq: f.seq, stream: f.stream !== undefined ? String(f.stream) : undefined,
-        key: f.key != null ? String(f.key) : undefined,
+        key: f.key != null ? String(f.key) : undefined, hlc: validHlc(f.hlc),
         kind: typeof f.kind === 'string' ? f.kind : undefined, re: f.re, meta: f.meta && typeof f.meta === 'object' ? f.meta : undefined,
         retained: f.retained ? true : undefined, replayed: f.replayed ? true : undefined, scope: 'server', receivedAt: now });
     }
@@ -338,7 +371,7 @@
       return makeMessage({ id: id !== undefined ? String(id) : newId(), topic: topic, data: value === undefined ? null : value, time: now,
         source: 'server', seq: seq, key: key != null ? String(key) : undefined, kind: kind, scope: 'server', receivedAt: now });
     }
-    return { "PROTOCOL_VERSION": PROTOCOL_VERSION, "SUBPROTOCOL": SUBPROTOCOL, "CLIENT_FRAMES": CLIENT_FRAMES, "SERVER_FRAMES": SERVER_FRAMES, "ERROR_CODES": ERROR_CODES, "CLOSE_CODES": CLOSE_CODES, "encodeFrames": encodeFrames, "byteLength": byteLength, "decodeFrames": decodeFrames, "checkFrame": checkFrame, "messageOf": messageOf, "rawMessage": rawMessage };
+    return { "PROTOCOL_VERSION": PROTOCOL_VERSION, "SUBPROTOCOL": SUBPROTOCOL, "CLIENT_FRAMES": CLIENT_FRAMES, "SERVER_FRAMES": SERVER_FRAMES, "ERROR_CODES": ERROR_CODES, "CLOSE_CODES": CLOSE_CODES, "encodeFrames": encodeFrames, "byteLength": byteLength, "decodeFrames": decodeFrames, "checkFrame": checkFrame, "hlcWall": hlcWall, "hlcCounter": hlcCounter, "compareHlc": compareHlc, "latencyFrom": latencyFrom, "messageOf": messageOf, "rawMessage": rawMessage };
   })();
   /* ---- src/drishti_transport-ws.js ---- */
   __m["src/drishti_transport-ws.js"] = (function () {
@@ -603,7 +636,7 @@
         s.at = this.clock.now();
         if (s.last === null) { s.last = m.seq; return [m]; }                                         // the first heard: where the stream begins for us
         if (m.seq <= s.last) { this.stats.repeats++; return []; }
-        if (m.seq === s.last + 1) { s.last = m.seq; return [m].concat(this.drain(stream, s)); }
+        if (m.seq === s.last + 1) { s.last = m.seq; return this.drain(stream, s, [m]); }
         if (s.held.has(m.seq)) { this.stats.repeats++; return []; }
         s.held.set(m.seq, m);                                                                         // a gap: hold it and ask
         if (s.held.size > this.o.maxHeld) { return this.giveUp(stream, s, 'overflow'); }
@@ -618,14 +651,23 @@
         while (this.ids.size > this.o.idWindow) { this.ids.delete(this.ids.keys().next().value); }
         return [m];
       }
-      drain(stream, s) {
-        const out = [];
+      drain(stream, s, lead) {
+        const out = lead ? lead.slice() : [];
         while (s.held.has(s.last + 1)) { s.last++; out.push(s.held.get(s.last)); s.held.delete(s.last); }
-        if (!s.held.size) { this.stopTimer(s); s.asked = null; }
+        if (!s.held.size) {
+          const healed = s.asked !== null || s.hole !== undefined;
+          this.stopTimer(s); s.asked = null;
+          if (healed && out.length && this.o.onHealed) {
+            const from = s.hole !== undefined ? s.hole : out[0].seq, last = out[out.length - 1];
+            this.o.onHealed({ stream: stream, from: from, to: s.last, at: last.hlc !== undefined ? last.hlc : last.time });
+          }
+          s.hole = undefined;
+        }
         return out;
       }
       ask(stream, s) {
         const first = Math.min(...s.held.keys());
+        if (s.hole === undefined) { s.hole = s.last + 1; }
         if (s.asked === null || first < s.asked) {
           s.asked = first;
           if (this.o.onReplay) { this.o.onReplay({ stream: stream, epoch: s.epoch, from: s.last + 1, to: first - 1 }); }
@@ -641,7 +683,7 @@
           out.push(s.held.get(seq));
         });
         s.held.clear();
-        s.asked = null;
+        s.asked = null; s.hole = undefined;
         if (this.o.onResync) { this.o.onResync({ stream: stream, reason: reason }); }
         return out;
       }
@@ -658,10 +700,12 @@
       serverGap(g) {
         const s = this.state(g.stream);
         if (g.recoverable && this.o.canReplay) {
+          if (s.hole === undefined) { s.hole = g.from; }
           if (this.o.onReplay) { this.o.onReplay({ stream: g.stream, epoch: s.epoch, from: g.from, to: g.to }); }
           if (s.timer == null && s.held.size) { s.timer = this.clock.setTimeout(() => { s.timer = null; this.release(this.giveUp(g.stream, s, 'timeout')); }, this.o.gapWaitMs); }
           return [];
         }
+        s.hole = undefined;                                           // lost for good: nothing will be healed
         if (s.last !== null && g.to > s.last) {
           this.lose(g.stream, Math.max(g.from, s.last + 1), g.to, false);
           s.last = g.to;
@@ -671,7 +715,11 @@
       }
       positions() {
         const out = {};
-        this.streams.forEach((s, k) => { if (s.last !== null) { out[k] = { epoch: s.epoch, seq: s.last }; } });
+        this.streams.forEach((s, k) => {
+          if (s.last === null) { return; }
+          out[k] = { epoch: s.epoch, seq: s.last };
+          if (s.token != null && s.tokenSeq === s.last) { out[k].token = s.token; }          // a token names a position: valid only while nothing newer was heard
+        });
         return out;
       }
       resumed(streams, recovered) {
@@ -682,9 +730,10 @@
           if (fresh || !recovered) {
             s.held.clear(); this.stopTimer(s); s.asked = null;
             s.last = now.seq;
-            if (s.epoch != null || !recovered) { resync.push(name); if (this.o.onResync) { this.o.onResync({ stream: name, reason: recovered ? 'epoch' : 'unrecovered' }); } }
+            if (s.epoch != null || !recovered) { resync.push(name); if (this.o.onResync) { this.o.onResync(now.at != null ? { stream: name, reason: recovered ? 'epoch' : 'unrecovered', at: now.at } : { stream: name, reason: recovered ? 'epoch' : 'unrecovered' }); } }
           }
           s.epoch = now.epoch;
+          if (now.token != null && (typeof now.token === 'string' || typeof now.token === 'number') && String(now.token).length <= 512) { s.token = String(now.token); s.tokenSeq = s.last; } else { s.token = null; }
         });
         return resync;
       }
@@ -900,20 +949,23 @@
         this.seq = new Sequencer({ clock: conn.clock, gapWaitMs: conn.o.gapWaitMs, maxHeld: conn.o.maxHeld,
           onReplay: (r) => { conn._send([{ t: 'replay', stream: r.stream, epoch: r.epoch, from: r.from, to: r.to }]); },
           onGap: (g) => { conn.events._emitOwn('$events.gap', { stream: g.stream, from: g.from, to: g.to, recoverable: g.recoverable }); },
-          onResync: (r) => { this._resync([r.stream], r.reason); },
+          onResync: (r) => { this._resync([r.stream], r.reason, r.at); },
+          onHealed: (h) => { conn.events._emitOwn('$events.healed', { stream: h.stream, from: h.from, to: h.to, at: h.at === undefined ? null : h.at }); },
           onRelease: (list) => { list.forEach((m) => this._out(m)); } });
       }
       _out(m) { if (this.deliver) { this.deliver(m); } }
       _can() { this.seq.o.canReplay = this.conn.can.indexOf('replay') >= 0; }
-      _resync(streams, reason) {
+      _resync(streams, reason, at) {
+        const when = at === undefined || at === null ? undefined : at;
+        this.conn.events._emitOwn('$events.resync', { streams: streams, reason: reason, at: when === undefined ? null : when });
         this.conn.subs.forEach((s) => {
           const hears = (x) => (s.streams && Object.prototype.hasOwnProperty.call(s.streams, x)) || (isTopic(x) && matches(s.sub.pattern, x));
           if (!streams.some(hears)) { return; }
           s.sub._setState('recovering');
           const now = this.conn.clock.now();
-          s.sub._accept(makeMessage({ id: this.conn.events.ids.next(), topic: streams[0], data: { streams: streams, reason: reason },
+          s.sub._accept(makeMessage({ id: this.conn.events.ids.next(), topic: streams[0], data: when === undefined ? { streams: streams, reason: reason } : { streams: streams, reason: reason, at: when },
             time: now, source: 'server', kind: 'resync', scope: 'server', receivedAt: now }));
-          s.sub._setState('active');
+          s.sub._setState(s.sub.fidelity && s.sub.fidelity.mode !== 'full' ? 'coalesced' : 'active');
         });
       }
       accept(m, deliver) { this.deliver = deliver; this._can(); this.seq.accept(m).forEach(deliver); }
@@ -1176,7 +1228,13 @@
             if (!s) { return; }
             s.streams = f.streams || {};
             if (this.sequencer) { this.sequencer.subscribed(s.sub, f); }
+            if (s.sub.fidelity) { s.sub._setFidelity('full'); }            // a new answer starts at full detail; the server says again when it reduces
             if (s.sub.state !== 'recovering') { s.sub._setState('active'); }
+            break;
+          }
+          case 'fidelity': {
+            const s = this.subs.get(Number(f.id)) || this.subs.get(f.id);
+            if (s) { s.sub._setFidelity(f.mode, f.since); }
             break;
           }
           case 'msg': this._deliver(messageOf(f, this.clock.now())); break;
@@ -1734,7 +1792,7 @@
     var EventError = __m["src/drishti_envelope.js"].EventError, AbortError = __m["src/drishti_envelope.js"].AbortError, makeMessage = __m["src/drishti_envelope.js"].makeMessage, isMessage = __m["src/drishti_envelope.js"].isMessage, isOwnTopic = __m["src/drishti_envelope.js"].isOwnTopic, matches = __m["src/drishti_envelope.js"].matches;
     var createFlow = __m["src/drishti_flow.js"].createFlow, GridSink = __m["src/drishti_flow.js"].GridSink;
     var now = __lib("drishti-core").now;
-    const SUBSCRIPTION_STATES = Object.freeze(['pending', 'active', 'recovering', 'refused', 'closed']);
+    const SUBSCRIPTION_STATES = Object.freeze(['pending', 'active', 'coalesced', 'recovering', 'refused', 'closed']);
     class Subscription {
       constructor(events, pattern, fn, o) {
         this.events = events;
@@ -1744,6 +1802,7 @@
         this.state = 'pending';
         this.stats = { received: 0, delivered: 0, dropped: 0, drops: {}, lastAt: 0 };
         /** @type {?string} why it was refused (in words) */ this.reason = null;
+        /** @type {?{mode: string, since: ?number}} what the server last said about the detail it sends (null: nothing said, full detail) */ this.fidelity = null;
         /** @private */ this._fns = fn ? [fn] : [];
         /** @private */ this._latest = new Map();
         /** @private */ this._last = null;
@@ -1805,11 +1864,21 @@
         const was = this.state;
         this.state = state;
         if (reason) { this.reason = reason; }
-        if (state === 'active') { this._ok(this); }
+        if (state === 'active' || state === 'coalesced') { this._ok(this); }
         if (state === 'refused') { this._ko(new EventError('refused', 'the subscription to ' + this.pattern + ' was refused: ' + (reason || 'no reason given'))); }
         if (state === 'closed') { this._ko(new AbortError('the subscription to ' + this.pattern + ' was closed before it was ready')); }
         if (!isOwnTopic(this.pattern)) {
           this.events._emitOwn('$events.subscription', { pattern: this.pattern, state: state, was: was, reason: reason || null });
+        }
+      }
+      _setFidelity(mode, since) {
+        const full = mode === 'full';
+        const was = this.fidelity ? this.fidelity.mode : 'full';
+        if (was === mode && (full || (this.fidelity && this.fidelity.since === (typeof since === 'number' ? since : null)))) { return; }
+        this.fidelity = full ? null : { mode: String(mode), since: typeof since === 'number' && isFinite(since) ? since : null };
+        if (this.state === 'active' && !full) { this._setState('coalesced'); } else if (this.state === 'coalesced' && full) { this._setState('active'); }
+        if (!isOwnTopic(this.pattern)) {
+          this.events._emitOwn('$events.fidelity', { pattern: this.pattern, mode: full ? 'full' : String(mode), was: was, since: this.fidelity ? this.fidelity.since : null });
         }
       }
       _accept(m) {
@@ -2322,7 +2391,7 @@
     var Recorder = __m["src/drishti_trace.js"].Recorder, explainWhy = __m["src/drishti_trace.js"].explainWhy;
     const SCOPES = Object.freeze(['page', 'tabs', 'server']);
     const OWN_TOPICS = Object.freeze(['$events.state', '$events.error', '$events.gap', '$events.drop', '$events.subscription',
-      '$events.auth', '$events.metrics']);
+      '$events.auth', '$events.metrics', '$events.healed', '$events.resync', '$events.fidelity']);
     const DEFAULT_LIMITS = Object.freeze({ undelivered: 10000, heldPerGap: 5000, streams: 5000, ids: 2048, outboxMessages: 1000,
       outboxBytes: 1048576, outboxAgeMs: 86400000, recorder: 5000, pendingRequests: 1000, frameBytes: 1048576 });
     const PAGE_REPLIERS = [];
@@ -2749,7 +2818,8 @@
     var wireOf = __m["src/drishti_tabs.js"].wireOf, messageFromWire = __m["src/drishti_tabs.js"].messageFromWire, broadcastChannelOf = __m["src/drishti_tabs.js"].broadcastChannelOf, locksOf = __m["src/drishti_tabs.js"].locksOf, Leader = __m["src/drishti_tabs.js"].Leader;
     const HUB_TIMING = Object.freeze({ aliveMs: 5000, forgetMs: 15000, authMs: 10000 });
     const HUB_FRAMES = ['join', 'sub', 'unsub', 'pub', 'req', 'cancel', 'auth', 'alive', 'bye', 'reconnect', 'close', 'flush', 'clearOutbox', 'signout', 'metrics'];
-    const CLIENT_FRAMES_IN = ['hello', 'leader', 'state', 'msg', 'substate', 'ok', 'err', 'res', 'auth?', 'gap', 'metrics', 'done'];
+    const CLIENT_FRAMES_IN = ['hello', 'leader', 'state', 'msg', 'substate', 'ok', 'err', 'res', 'auth?', 'gap', 'own', 'metrics', 'done'];
+    const RELAYED_OWN = ['$events.healed', '$events.resync', '$events.fidelity'];
     function travels(o) {
       return Object.keys(o).every((k) => ['auth', 'headers', 'env', 'clock', 'signal', 'bus', 'onError', 'worker', 'routes', 'share', 'namespace'].indexOf(k) >= 0 || typeof o[k] !== 'function');
     }
@@ -2782,6 +2852,7 @@
         if (this.conn.protocol === 'raw' && typeof o.lastEventId === 'string' && o.lastEventId.length <= MAX_ID_LENGTH) { this.conn.lastEventId = o.lastEventId; }
         this.events.on('$events.state', (m) => { this.lastState = m.data; this._all({ t: 'state', d: plain(m.data) }); });
         this.events.on('$events.gap', (m) => this._all({ t: 'gap', d: plain(m.data) }));
+        RELAYED_OWN.forEach((topic) => this.events.on(topic, (m) => this._all({ t: 'own', topic: topic, d: plain(m.data) })));
         this.events.on('$events.subscription', (m) => this._subState(m.data));
         this.sweep = o.clock.setTimeout(() => this._sweep(), HUB_TIMING.forgetMs);
       }
@@ -2982,13 +3053,14 @@
                 else if (p.epoch != null) { this.positions[k].epoch = String(p.epoch); }
               });
             }
-            if (['active', 'recovering', 'refused', 'pending'].indexOf(f.state) >= 0) { s.sub._setState(f.state, f.reason || undefined); }
+            if (['active', 'coalesced', 'recovering', 'refused', 'pending'].indexOf(f.state) >= 0) { s.sub._setState(f.state, f.reason || undefined); }
             if (f.state === 'refused') { this._forget(s.sub); }
             break;
           }
           case 'ok': case 'err': case 'res': case 'done': case 'metrics': this._answer(f); break;
           case 'auth?': this._auth(f); break;
           case 'gap': if (f.d && typeof f.d === 'object') { this.events._emitOwn('$events.gap', f.d); } break;
+          case 'own': if (RELAYED_OWN.indexOf(f.topic) >= 0 && f.d && typeof f.d === 'object') { this.events._emitOwn(f.topic, f.d); } break;
           default: break;
         }
       }
@@ -3209,7 +3281,20 @@
   /* ---- src/drishti_status.js ---- */
   __m["src/drishti_status.js"] = (function () {
     var h = __lib("drishti-core").h, showState = __lib("drishti-core").showState, formatCount = __lib("drishti-core").formatCount;
+    var hlcWall = __m["src/drishti_protocol.js"].hlcWall;
     const ANNOUNCE_EVERY_MS = 5000;
+    const NOTE_SHOWN_MS = 8000;
+    function timeWords(at) {
+      const ms = typeof at === 'number' && isFinite(at) ? at : hlcWall(at);
+      return ms === null ? null : new Date(ms).toISOString().slice(11, 19) + ' UTC';
+    }
+    function healedWords(at, fmt) { const t = (fmt || timeWords)(at); return t ? 'Gap healed at ' + t : 'Gap healed'; }
+    function caughtUpWords(at, fmt) { const t = (fmt || timeWords)(at); return t ? 'Caught up at ' + t : 'Caught up'; }
+    function fidelityNotice(reduced, fmt) {
+      if (!reduced || !reduced.count) { return null; }
+      const t = reduced.since != null ? (fmt || timeWords)(reduced.since) : null;
+      return { id: 'events.fidelity', text: 'Reduced detail: the latest value per item, not every change' + (t ? ' (since ' + t + ')' : ''), tone: 'warn' };
+    }
     function badgeView(st, f) {
       const s = (st && st.state) || 'idle';
       const waiting = f.waiting ? ': ' + f.waiting + (f.waiting === 1 ? ' change waiting' : ' changes waiting') : '';
@@ -3223,13 +3308,20 @@
       if (s === 'closed') { return { kind: 'stale', text: st.suspended ? 'Paused' + waiting : 'Closed' + waiting, detail: null, fix: 'reconnect', tone: 'muted' }; }
       if (s === 'connecting' || s === 'idle') { return { kind: 'empty', text: 'Connecting' + waiting, detail: null, fix: null, tone: 'muted' }; }
       if (f.missed) { return { kind: 'stale', text: 'Missed ' + formatCount(f.missed) + (f.missed === 1 ? ' update' : ' updates'), detail: null, fix: 'refresh', tone: 'warn' }; }
+      if (f.reduced && f.reduced.count) {
+        const t = f.reduced.since != null ? timeWords(f.reduced.since) : null;
+        return { kind: 'stale', text: 'Reduced detail' + waiting, detail: t ? 'Since ' + t : null, fix: null, tone: 'warn' };
+      }
+      if (f.note) { return { kind: 'empty', text: f.note.text + waiting, detail: null, fix: null, tone: 'good' }; }
       return { kind: 'empty', text: 'Live' + waiting, detail: null, fix: null, tone: 'good' };
     }
     function statusBadge(el, events, o) {
-      const opts = Object.assign({ tickMs: 1000 }, o);
+      const opts = Object.assign({ tickMs: 1000, noteMs: NOTE_SHOWN_MS }, o);
       const doc = el.ownerDocument, clock = events.clock;
       let st = { state: events.state, at: clock.now(), waitMs: null, reason: null };
-      let missed = 0, spoken = '', lastSpoke = -Infinity, pending = null, timer = null, stopped = false;
+      let missed = 0, note = null, noticeKey = null;
+      const reducedBy = new Map();
+      let spoken = '', lastSpoke = -Infinity, pending = null, timer = null, stopped = false;
       el.classList.add('drishti-events-badge');
       const box = h(doc, 'span', { cls: 'drishti-events-badge-state' });
       const voice = h(doc, 'span', { cls: 'drishti-visually-hidden', attrs: { role: 'status', 'aria-live': 'polite' } });
@@ -3244,7 +3336,13 @@
       const waitingNow = () => { const m = events.metrics(); return (m.outbox && m.outbox.count) || 0; };
       const draw = () => {
         if (stopped) { return; }
-        const v = badgeView(st, { missed: missed, waiting: waitingNow(), now: clock.now(), server: !!events._adapter('server') });
+        if (note && clock.now() >= note.until) { note = null; }
+        let since = null;
+        reducedBy.forEach((v) => { if (v !== null && (since === null || v < since)) { since = v; } });
+        const reduced = { count: reducedBy.size, since: since };
+        const notice = fidelityNotice(reduced), key = notice ? notice.text : null;
+        if (key !== noticeKey) { noticeKey = key; if (opts.onNotice) { opts.onNotice(notice); } }
+        const v = badgeView(st, { missed: missed, waiting: waitingNow(), now: clock.now(), server: !!events._adapter('server'), reduced: reduced, note: note });
         const fix = v.fix === 'reconnect' ? { label: 'Reconnect now', run: () => events.reconnect() }
           : v.fix === 'refresh' ? { label: 'Refresh', run: () => { missed = 0; if (opts.refresh) { opts.refresh(); } draw(); } } : undefined;
         showState(box, v.kind, { text: v.text, detail: v.detail || undefined, fix: fix, compact: true, role: 'presentation' });
@@ -3255,7 +3353,14 @@
       };
       const offs = [
         events.on('$events.state', (m) => { st = Object.assign({ at: clock.now() }, m.data); draw(); }),
-        events.on('$events.gap', (m) => { const g = m.data; if (!g.recoverable) { missed += Math.max(0, (g.to - g.from + 1) || 0); draw(); } })
+        events.on('$events.gap', (m) => { const g = m.data; if (!g.recoverable) { missed += Math.max(0, (g.to - g.from + 1) || 0); draw(); } }),
+        events.on('$events.healed', (m) => { note = { text: healedWords(m.data.at), until: clock.now() + opts.noteMs }; draw(); }),
+        events.on('$events.resync', (m) => { if (m.data.at != null) { note = { text: caughtUpWords(m.data.at), until: clock.now() + opts.noteMs }; draw(); } }),
+        events.on('$events.fidelity', (m) => {
+          const d = m.data;
+          if (d.mode === 'full') { reducedBy.delete(d.pattern); } else { reducedBy.set(d.pattern, d.since == null ? null : d.since); }
+          draw();
+        })
       ];
       const tick = () => { timer = clock.setTimeout(() => { draw(); tick(); }, opts.tickMs); };
       tick();
@@ -3269,7 +3374,7 @@
         el.classList.remove('drishti-events-badge');
       };
     }
-    return { "ANNOUNCE_EVERY_MS": ANNOUNCE_EVERY_MS, "badgeView": badgeView, "statusBadge": statusBadge };
+    return { "ANNOUNCE_EVERY_MS": ANNOUNCE_EVERY_MS, "NOTE_SHOWN_MS": NOTE_SHOWN_MS, "timeWords": timeWords, "healedWords": healedWords, "caughtUpWords": caughtUpWords, "fidelityNotice": fidelityNotice, "badgeView": badgeView, "statusBadge": statusBadge };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
@@ -3302,7 +3407,7 @@
       }
       return events;
     }
-    return { "registerMock": registerMock, "segment": segment, "connect": connect, "SCOPES": __m["src/drishti_events-hub.js"].SCOPES, "OWN_TOPICS": __m["src/drishti_events-hub.js"].OWN_TOPICS, "DEFAULT_LIMITS": __m["src/drishti_events-hub.js"].DEFAULT_LIMITS, "Events": __m["src/drishti_events-hub.js"].Events, "ScopedEvents": __m["src/drishti_events-hub.js"].ScopedEvents, "Topic": __m["src/drishti_events-hub.js"].Topic, "createEvents": __m["src/drishti_events-hub.js"].createEvents, "covers": __m["src/drishti_events-hub.js"].covers, "SUBSCRIPTION_STATES": __m["src/drishti_subscription.js"].SUBSCRIPTION_STATES, "Subscription": __m["src/drishti_subscription.js"].Subscription, "EventError": __m["src/drishti_envelope.js"].EventError, "TimeoutError": __m["src/drishti_envelope.js"].TimeoutError, "AbortError": __m["src/drishti_envelope.js"].AbortError, "MAX_ID_LENGTH": __m["src/drishti_envelope.js"].MAX_ID_LENGTH, "isMessage": __m["src/drishti_envelope.js"].isMessage, "checkTopic": __m["src/drishti_envelope.js"].checkTopic, "checkPattern": __m["src/drishti_envelope.js"].checkPattern, "matches": __m["src/drishti_envelope.js"].matches, "patternsOverlap": __m["src/drishti_envelope.js"].patternsOverlap, "shape": __m["src/drishti_envelope.js"].shape, "systemClock": __m["src/drishti_timing.js"].systemClock, "testClock": __m["src/drishti_timing.js"].testClock, "seededRandom": __m["src/drishti_timing.js"].seededRandom, "Backoff": __m["src/drishti_timing.js"].Backoff, "Heartbeat": __m["src/drishti_timing.js"].Heartbeat, "CONNECTION_STATES": __m["src/drishti_connection.js"].CONNECTION_STATES, "SECRET_PARAMS": __m["src/drishti_connection.js"].SECRET_PARAMS, "Connection": __m["src/drishti_connection.js"].Connection, "checkAddress": __m["src/drishti_connection.js"].checkAddress, "base64url": __m["src/drishti_connection.js"].base64url, "PROTOCOL_VERSION": __m["src/drishti_protocol.js"].PROTOCOL_VERSION, "SUBPROTOCOL": __m["src/drishti_protocol.js"].SUBPROTOCOL, "CLIENT_FRAMES": __m["src/drishti_protocol.js"].CLIENT_FRAMES, "SERVER_FRAMES": __m["src/drishti_protocol.js"].SERVER_FRAMES, "ERROR_CODES": __m["src/drishti_protocol.js"].ERROR_CODES, "CLOSE_CODES": __m["src/drishti_protocol.js"].CLOSE_CODES, "encodeFrames": __m["src/drishti_protocol.js"].encodeFrames, "decodeFrames": __m["src/drishti_protocol.js"].decodeFrames, "checkFrame": __m["src/drishti_protocol.js"].checkFrame, "SEQUENCE_LIMITS": __m["src/drishti_sequence.js"].SEQUENCE_LIMITS, "Sequencer": __m["src/drishti_sequence.js"].Sequencer, "parseSse": __m["src/drishti_transport-sse.js"].parseSse, "readSse": __m["src/drishti_transport-sse.js"].readSse, "OVERFLOW_RULES": __m["src/drishti_flow.js"].OVERFLOW_RULES, "HIDDEN_DELIVERY_MS": __m["src/drishti_flow.js"].HIDDEN_DELIVERY_MS, "Conflater": __m["src/drishti_flow.js"].Conflater, "GridSink": __m["src/drishti_flow.js"].GridSink, "OUTBOX_DEFAULTS": __m["src/drishti_outbox.js"].OUTBOX_DEFAULTS, "Outbox": __m["src/drishti_outbox.js"].Outbox, "memoryStore": __m["src/drishti_outbox.js"].memoryStore, "indexedDbStore": __m["src/drishti_outbox.js"].indexedDbStore, "TABS_VERSION": __m["src/drishti_tabs.js"].TABS_VERSION, "TabsScope": __m["src/drishti_tabs.js"].TabsScope, "Leader": __m["src/drishti_tabs.js"].Leader, "HUB_TIMING": __m["src/drishti_shared-hub.js"].HUB_TIMING, "HubHost": __m["src/drishti_shared-hub.js"].HubHost, "HubClient": __m["src/drishti_shared-hub.js"].HubClient, "serveSharedWorker": __m["src/drishti_shared-hub.js"].serveSharedWorker, "workerAddress": __m["src/drishti_shared-hub.js"].workerAddress, "BUCKETS": __m["src/drishti_metrics.js"].BUCKETS, "Histogram": __m["src/drishti_metrics.js"].Histogram, "Rate": __m["src/drishti_metrics.js"].Rate, "Recorder": __m["src/drishti_trace.js"].Recorder, "explainWhy": __m["src/drishti_trace.js"].explainWhy, "ANNOUNCE_EVERY_MS": __m["src/drishti_status.js"].ANNOUNCE_EVERY_MS, "badgeView": __m["src/drishti_status.js"].badgeView, "statusBadge": __m["src/drishti_status.js"].statusBadge };
+    return { "registerMock": registerMock, "segment": segment, "connect": connect, "SCOPES": __m["src/drishti_events-hub.js"].SCOPES, "OWN_TOPICS": __m["src/drishti_events-hub.js"].OWN_TOPICS, "DEFAULT_LIMITS": __m["src/drishti_events-hub.js"].DEFAULT_LIMITS, "Events": __m["src/drishti_events-hub.js"].Events, "ScopedEvents": __m["src/drishti_events-hub.js"].ScopedEvents, "Topic": __m["src/drishti_events-hub.js"].Topic, "createEvents": __m["src/drishti_events-hub.js"].createEvents, "covers": __m["src/drishti_events-hub.js"].covers, "SUBSCRIPTION_STATES": __m["src/drishti_subscription.js"].SUBSCRIPTION_STATES, "Subscription": __m["src/drishti_subscription.js"].Subscription, "EventError": __m["src/drishti_envelope.js"].EventError, "TimeoutError": __m["src/drishti_envelope.js"].TimeoutError, "AbortError": __m["src/drishti_envelope.js"].AbortError, "MAX_ID_LENGTH": __m["src/drishti_envelope.js"].MAX_ID_LENGTH, "isMessage": __m["src/drishti_envelope.js"].isMessage, "checkTopic": __m["src/drishti_envelope.js"].checkTopic, "checkPattern": __m["src/drishti_envelope.js"].checkPattern, "matches": __m["src/drishti_envelope.js"].matches, "patternsOverlap": __m["src/drishti_envelope.js"].patternsOverlap, "shape": __m["src/drishti_envelope.js"].shape, "systemClock": __m["src/drishti_timing.js"].systemClock, "testClock": __m["src/drishti_timing.js"].testClock, "seededRandom": __m["src/drishti_timing.js"].seededRandom, "Backoff": __m["src/drishti_timing.js"].Backoff, "Heartbeat": __m["src/drishti_timing.js"].Heartbeat, "CONNECTION_STATES": __m["src/drishti_connection.js"].CONNECTION_STATES, "SECRET_PARAMS": __m["src/drishti_connection.js"].SECRET_PARAMS, "Connection": __m["src/drishti_connection.js"].Connection, "checkAddress": __m["src/drishti_connection.js"].checkAddress, "base64url": __m["src/drishti_connection.js"].base64url, "PROTOCOL_VERSION": __m["src/drishti_protocol.js"].PROTOCOL_VERSION, "SUBPROTOCOL": __m["src/drishti_protocol.js"].SUBPROTOCOL, "CLIENT_FRAMES": __m["src/drishti_protocol.js"].CLIENT_FRAMES, "SERVER_FRAMES": __m["src/drishti_protocol.js"].SERVER_FRAMES, "ERROR_CODES": __m["src/drishti_protocol.js"].ERROR_CODES, "CLOSE_CODES": __m["src/drishti_protocol.js"].CLOSE_CODES, "encodeFrames": __m["src/drishti_protocol.js"].encodeFrames, "decodeFrames": __m["src/drishti_protocol.js"].decodeFrames, "checkFrame": __m["src/drishti_protocol.js"].checkFrame, "hlcWall": __m["src/drishti_protocol.js"].hlcWall, "hlcCounter": __m["src/drishti_protocol.js"].hlcCounter, "compareHlc": __m["src/drishti_protocol.js"].compareHlc, "latencyFrom": __m["src/drishti_protocol.js"].latencyFrom, "SEQUENCE_LIMITS": __m["src/drishti_sequence.js"].SEQUENCE_LIMITS, "Sequencer": __m["src/drishti_sequence.js"].Sequencer, "parseSse": __m["src/drishti_transport-sse.js"].parseSse, "readSse": __m["src/drishti_transport-sse.js"].readSse, "OVERFLOW_RULES": __m["src/drishti_flow.js"].OVERFLOW_RULES, "HIDDEN_DELIVERY_MS": __m["src/drishti_flow.js"].HIDDEN_DELIVERY_MS, "Conflater": __m["src/drishti_flow.js"].Conflater, "GridSink": __m["src/drishti_flow.js"].GridSink, "OUTBOX_DEFAULTS": __m["src/drishti_outbox.js"].OUTBOX_DEFAULTS, "Outbox": __m["src/drishti_outbox.js"].Outbox, "memoryStore": __m["src/drishti_outbox.js"].memoryStore, "indexedDbStore": __m["src/drishti_outbox.js"].indexedDbStore, "TABS_VERSION": __m["src/drishti_tabs.js"].TABS_VERSION, "TabsScope": __m["src/drishti_tabs.js"].TabsScope, "Leader": __m["src/drishti_tabs.js"].Leader, "HUB_TIMING": __m["src/drishti_shared-hub.js"].HUB_TIMING, "HubHost": __m["src/drishti_shared-hub.js"].HubHost, "HubClient": __m["src/drishti_shared-hub.js"].HubClient, "serveSharedWorker": __m["src/drishti_shared-hub.js"].serveSharedWorker, "workerAddress": __m["src/drishti_shared-hub.js"].workerAddress, "BUCKETS": __m["src/drishti_metrics.js"].BUCKETS, "Histogram": __m["src/drishti_metrics.js"].Histogram, "Rate": __m["src/drishti_metrics.js"].Rate, "Recorder": __m["src/drishti_trace.js"].Recorder, "explainWhy": __m["src/drishti_trace.js"].explainWhy, "ANNOUNCE_EVERY_MS": __m["src/drishti_status.js"].ANNOUNCE_EVERY_MS, "NOTE_SHOWN_MS": __m["src/drishti_status.js"].NOTE_SHOWN_MS, "timeWords": __m["src/drishti_status.js"].timeWords, "healedWords": __m["src/drishti_status.js"].healedWords, "caughtUpWords": __m["src/drishti_status.js"].caughtUpWords, "fidelityNotice": __m["src/drishti_status.js"].fidelityNotice, "badgeView": __m["src/drishti_status.js"].badgeView, "statusBadge": __m["src/drishti_status.js"].statusBadge };
   })();
   return Object.freeze(Object.assign({ library: "drishti-events", version: "3.4.0-SNAPSHOT" }, __m["src/drishti_index.js"]));
 });

@@ -28,7 +28,7 @@ export { SUBSCRIPTION_STATES, Subscription } from './drishti_subscription.js';
 export { EventError, TimeoutError, AbortError, MAX_ID_LENGTH, isMessage, checkTopic, checkPattern, matches, patternsOverlap, shape } from './drishti_envelope.js';
 export { systemClock, testClock, seededRandom, Backoff, Heartbeat } from './drishti_timing.js';
 export { CONNECTION_STATES, SECRET_PARAMS, Connection, checkAddress, base64url } from './drishti_connection.js';
-export { PROTOCOL_VERSION, SUBPROTOCOL, CLIENT_FRAMES, SERVER_FRAMES, ERROR_CODES, CLOSE_CODES, encodeFrames, decodeFrames, checkFrame } from './drishti_protocol.js';
+export { PROTOCOL_VERSION, SUBPROTOCOL, CLIENT_FRAMES, SERVER_FRAMES, ERROR_CODES, CLOSE_CODES, encodeFrames, decodeFrames, checkFrame, hlcWall, hlcCounter, compareHlc, latencyFrom } from './drishti_protocol.js';
 export { SEQUENCE_LIMITS, Sequencer } from './drishti_sequence.js';
 export { parseSse, readSse } from './drishti_transport-sse.js';
 export { OVERFLOW_RULES, HIDDEN_DELIVERY_MS, Conflater, GridSink } from './drishti_flow.js';
@@ -37,7 +37,7 @@ export { TABS_VERSION, TabsScope, Leader } from './drishti_tabs.js';
 export { HUB_TIMING, HubHost, HubClient, serveSharedWorker, workerAddress } from './drishti_shared-hub.js';
 export { BUCKETS, Histogram, Rate } from './drishti_metrics.js';
 export { Recorder, explainWhy } from './drishti_trace.js';
-export { ANNOUNCE_EVERY_MS, badgeView, statusBadge } from './drishti_status.js';
+export { ANNOUNCE_EVERY_MS, NOTE_SHOWN_MS, timeWords, healedWords, caughtUpWords, fidelityNotice, badgeView, statusBadge } from './drishti_status.js';
 
 /** @private the mock servers of this page by address (connect('mock:') finds one) */
 const MOCKS = new Map();

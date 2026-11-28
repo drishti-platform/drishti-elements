@@ -21808,7 +21808,7 @@ Returns `boolean`.
 
 #### `SUBSCRIPTION_STATES`
 
-A subscription's states.
+A subscription's states. `coalesced`: live, but the server sends the latest value per key, not every change (a slow client).
 
 #### class `Subscription`
 
@@ -22260,6 +22260,48 @@ Checks a server's frame before use: true, or what is wrong in words.
 
 Returns `(true\|string)`.
 
+#### `hlcWall(hlc)`
+
+The wall-clock part of a server's hybrid logical clock value, in ms since 1970, or null when it cannot be read. Read: a number (ms), a string of digits with an optional counter and node after it ('1794000000123', '1794000000123-0004', '1794000000123:4:node-a'), or an ISO 8601 date-time ('2026-11-28T10:15:00.123Z', with an optional counter after a '#').
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `hlc` | `(string\|number\|undefined\|null)` |  |
+
+Returns `?number`.
+
+#### `hlcCounter(hlc)`
+
+The logical counter of an hlc (the decimal digits after the wall clock), or 0 when there is none.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `hlc` | `(string\|number\|undefined\|null)` |  |
+
+Returns `number`.
+
+#### `compareHlc(a, b)`
+
+Orders two hlc values: negative when a is earlier, 0 when equal, positive when later (wall clock first, then counter). A value that cannot be read orders before one that can.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `(string\|number)` |  |
+| `b` | `(string\|number)` |  |
+
+Returns `number`.
+
+#### `latencyFrom(msg, offset)`
+
+How long a message took from the server's clock to this page's: receivedAt minus the wall part of its hlc (its time when it has no hlc), in ms, never negative. With `offset` (the heartbeat's estimate of the server's clock minus this page's, metrics().server.offset) the page's clock is corrected first. Null when the message carries neither.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `msg` | `Object` | a Message |
+| `[offset]` | `number` | ms the server's clock is ahead of this page's (default 0) |
+
+Returns `?number`.
+
 ### drishti_sequence.js
 
 #### `SEQUENCE_LIMITS`
@@ -22300,7 +22342,7 @@ Returns `Object[]`: messages to deliver now.
 
 Where each stream was: the `after` of a `sub` after a reconnect.
 
-Returns `Object&lt;string, {epoch: ?string, seq: number}&gt;`.
+Returns `Object&lt;string, {epoch: ?string, seq: number, token: (string\|undefined)}&gt;`: token: the server's resume token for the position, when it gave one and nothing newer has been heard since.
 
 ##### `Sequencer.resumed(streams, recovered)`
 
@@ -23027,6 +23069,53 @@ Returns `import('../../drishti-core/src/drishti_explain.js').ExplainResult`: wit
 
 How often the badge may speak, in milliseconds.
 
+#### `NOTE_SHOWN_MS`
+
+How long the badge keeps "Gap healed at ..." and "Caught up at ..." on show, in milliseconds.
+
+#### `timeWords(at)`
+
+A server position (an hlc, or a time in ms) as the time of day in UTC: '10:15:00 UTC'. Null when it cannot be read.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `at` | `(string\|number\|undefined\|null)` |  |
+
+Returns `?string`.
+
+#### `healedWords(at, fmt)`
+
+The words for a healed gap: 'Gap healed at 10:15:00 UTC' (no time: 'Gap healed').
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `at` | `(string\|number\|undefined\|null)` |  |
+| `[fmt]` | `function((string\|number)): ?string` | how a position is written (default timeWords) |
+
+Returns `string`.
+
+#### `caughtUpWords(at, fmt)`
+
+The words for a stream read again from the server's position: 'Caught up at 10:15:00 UTC' (no time: 'Caught up').
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `at` | `(string\|number\|undefined\|null)` |  |
+| `[fmt]` | `function((string\|number)): ?string` |  |
+
+Returns `string`.
+
+#### `fidelityNotice(reduced, fmt)`
+
+The notice (the shape of drishti-core's notices: {id, text, tone}) for subscriptions that receive reduced detail, or null when none does.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `reduced` | `{count: number, since: ?number}` | how many subscriptions are reduced, and the earliest start the server gave |
+| `[fmt]` | `function((string\|number)): ?string` |  |
+
+Returns `?{id: string, text: string, tone: string}`.
+
 #### `badgeView(st, f)`
 
 What the badge shows for a connection and its feeds: the state kit's kind, the words, and the button (pure: the tests read it).
@@ -23034,7 +23123,7 @@ What the badge shows for a connection and its feeds: the state kit's kind, the w
 | Parameter | Type | Meaning |
 |---|---|---|
 | `st` | `{state: string, waitMs: ?number, at: number, reason: ?string, suspended: boolean}` | the last $events.state (at: when) |
-| `f` | `{missed: number, waiting: number, now: number, server: boolean}` | missed: updates lost since the last Refresh; waiting: unsent publishes |
+| `f` | `{missed: number, waiting: number, now: number, server: boolean, reduced: ({count: number, since: ?number}\|undefined), note: ({text: string}\|undefined)}` | missed: updates lost since the last Refresh; waiting: unsent publishes; reduced: subscriptions on reduced detail; note: words shown for a moment |
 
 Returns `{kind: string, text: string, detail: ?string, fix: ?string, tone: string}`: fix: 'reconnect', 'refresh' or null.
 
@@ -23046,7 +23135,7 @@ Draws the connection's and the feeds' state into an element, and keeps it curren
 |---|---|---|
 | `el` | `HTMLElement` |  |
 | `events` | `Object` | an Events |
-| `[o]` | `{refresh: function(): void, tickMs: number}` | refresh: what Refresh does after missed updates (default: forget the count) |
+| `[o]` | `{refresh: function(): void, tickMs: number, noteMs: number, onNotice: function(?Object): void}` | refresh: what Refresh does after missed updates (default: forget the count); noteMs: how long 'Gap healed at ...' stays (default NOTE_SHOWN_MS); onNotice: told the fidelityNotice (or null) whenever it changes |
 
 Returns `function(): void`: stops it.
 
@@ -23274,6 +23363,17 @@ The next n messages are dropped for every client as a slow client's would be; th
 
 Returns `void`.
 
+##### `MockServer.fidelity(mode, pattern)`
+
+Says every subscription that hears `pattern` (default: all) how much detail it now gets: 'full', or 'coalesced' (what a slow client gets). The frame is the protocol's `fidelity`; the mock does not itself reduce what it sends.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `mode` | `string` |  |
+| `[pattern]` | `string` |  |
+
+Returns `void`.
+
 ##### `MockServer.close()`
 
 Stops every timer and connection; the address is free again.
@@ -23446,6 +23546,7 @@ A message.
 | `source` | `string` | who published: a server's name, 'page', or 'tab:&lt;id&gt;' |
 | `[seq]` | `number` | the position in its stream (a server's messages) |
 | `[stream]` | `string` | the stream the seq counts in (default: the topic) |
+| `[hlc]` | `(string\|number)` | the server's hybrid logical clock value when it published (read it with hlcWall, order with compareHlc) |
 | `[key]` | `string` | what a later message replaces (conflation) |
 | `[kind]` | `string` | the name of the data's shape ('tick', 'rows') |
 | `[re]` | `string` | the id of the request this answers |
@@ -23620,7 +23721,8 @@ How raw mode turns a server's own JSON into messages.
 | `[canReplay=true]` | `boolean` | whether the server offers replay (welcome.can); without it a gap resyncs at once |
 | `[onReplay]` | `function({stream: string, epoch: ?string, from: number, to: number}): void` | asks the server to send a range again |
 | `[onGap]` | `function({stream: string, from: number, to: number, recoverable: boolean}): void` | a range that will not arrive |
-| `[onResync]` | `function({stream: string, reason: string}): void` | the stream's state must be asked for again |
+| `[onResync]` | `function({stream: string, reason: string, at: (string\|number\|undefined)}): void` | the stream's state must be asked for again (at: the server's position in its own clock, when its subd gave one) |
+| `[onHealed]` | `function({stream: string, from: number, to: number, at: (string\|number\|undefined)}): void` | a range that was missing has arrived and the stream is whole again (at: the hlc, else the time, of the last message that closed it) |
 | `[onRelease]` | `function(Object[]): void` | messages released later than the call that held them (a replay arrived, or the wait ended) |
 | `[onStale]` | `function({stream: string, quietMs: number}): void` | a watched stream was quiet for too long |
 | `[onFresh]` | `function(): void` | a stale stream spoke again |

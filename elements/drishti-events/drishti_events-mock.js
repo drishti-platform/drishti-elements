@@ -147,7 +147,7 @@
       return [a, b];
     }
     function clone(v) { return v === undefined ? undefined : (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v))); }
-    const MOCK_CAN = Object.freeze(['replay', 'retained', 'conflate', 'request', 'publish', 'batch']);
+    const MOCK_CAN = Object.freeze(['replay', 'retained', 'conflate', 'request', 'publish', 'batch', 'hlc', 'fidelity']);
     class MockServer {
       constructor(o) {
         this.o = Object.assign({ address: 'mock:', heartbeatMs: 15000, logSize: 10000, dedupeMs: 120000, can: MOCK_CAN, name: 'mock' }, o);
@@ -263,7 +263,7 @@
         c.subs.set(id, { pattern: f.topic, retained: !!f.retained });
         const streams = {}, out = [];
         let recovered = true;
-        this.streams.forEach((s, name) => { if (this._streamMatches(name, f.topic)) { streams[name] = { epoch: this.epoch, seq: s.seq }; } });
+        this.streams.forEach((s, name) => { if (this._streamMatches(name, f.topic)) { streams[name] = { epoch: this.epoch, seq: s.seq }; if (this.o.can.indexOf('hlc') >= 0) { streams[name].at = this._hlc(); } } });
         if (f.after && typeof f.after === 'object') {
           Object.keys(f.after).forEach((name) => {
             const a = f.after[name], s = this.streams.get(name);
@@ -276,6 +276,12 @@
         const frames = [{ t: 'subd', id: f.id, streams: streams, recovered: recovered }];
         if (f.retained) { this.retainedValues.forEach((m) => { if (matches(f.topic, m.topic)) { frames.push(Object.assign({}, m, { retained: true })); } }); }
         this._send(c, frames.concat(out));
+      }
+      _hlc() {
+        const wall = this.clock.now();
+        this.hlcCounter = wall === this.hlcWall ? this.hlcCounter + 1 : 0;
+        this.hlcWall = wall;
+        return wall + '-' + String(this.hlcCounter).padStart(4, '0');
       }
       _streamMatches(name, pattern) { try { return matches(pattern, name); } catch (e) { return false; } }
       _pub(c, f) {
@@ -320,6 +326,7 @@
         const name = opts.stream || topic, s = this._stream(name);
         const m = { t: 'msg', id: opts.id || 'm-' + this.generation + '-' + (++this.n).toString(36), topic: topic, stream: name, seq: ++s.seq,
           data: data === undefined ? null : data, time: typeof opts.time === 'number' ? opts.time : this.clock.now(), source: opts.source || this.o.name };
+        if (this.o.can.indexOf('hlc') >= 0) { m.hlc = this._hlc(); }
         if (opts.key != null) { m.key = String(opts.key); }
         if (opts.kind) { m.kind = String(opts.kind); }
         if (opts.meta) { m.meta = opts.meta; }
@@ -392,6 +399,13 @@
         Array.from(this.conns).forEach((c) => { this._send(c, [{ t: 'bye', code: 'restart', detail: 'the server restarts', reconnect: { afterMs: 0 } }]); this._close(c, 1012, 'restart'); });
       }
       slow(n) { this.faults.slow = Math.max(1, n || 5); this.faults.slowFrom = 0; }
+      fidelity(mode, pattern) {
+        const since = this.clock.now();
+        this.conns.forEach((c) => {
+          if (!c.hello) { return; }
+          c.subs.forEach((s, id) => { if (!pattern || s.pattern === pattern) { this._send(c, [{ t: 'fidelity', id: isNaN(Number(id)) ? id : Number(id), mode: mode, since: since }]); } });
+        });
+      }
       close() {
         this.timers.forEach((id) => this.clock.clearTimeout(id));
         this.timers.clear();

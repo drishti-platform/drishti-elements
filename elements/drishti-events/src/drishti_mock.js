@@ -180,7 +180,7 @@ function ports(mock) {
 function clone(v) { return v === undefined ? undefined : (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v))); }
 
 /** What a MockServer offers in its welcome. */
-export const MOCK_CAN = Object.freeze(['replay', 'retained', 'conflate', 'request', 'publish', 'batch']);
+export const MOCK_CAN = Object.freeze(['replay', 'retained', 'conflate', 'request', 'publish', 'batch', 'hlc', 'fidelity']);
 
 /**
  * The options of a MockServer.
@@ -342,7 +342,7 @@ export class MockServer {
     c.subs.set(id, { pattern: f.topic, retained: !!f.retained });
     const streams = {}, out = [];
     let recovered = true;
-    this.streams.forEach((s, name) => { if (this._streamMatches(name, f.topic)) { streams[name] = { epoch: this.epoch, seq: s.seq }; } });
+    this.streams.forEach((s, name) => { if (this._streamMatches(name, f.topic)) { streams[name] = { epoch: this.epoch, seq: s.seq }; if (this.o.can.indexOf('hlc') >= 0) { streams[name].at = this._hlc(); } } });
     if (f.after && typeof f.after === 'object') {
       Object.keys(f.after).forEach((name) => {
         const a = f.after[name], s = this.streams.get(name);
@@ -355,6 +355,14 @@ export class MockServer {
     const frames = [{ t: 'subd', id: f.id, streams: streams, recovered: recovered }];
     if (f.retained) { this.retainedValues.forEach((m) => { if (matches(f.topic, m.topic)) { frames.push(Object.assign({}, m, { retained: true })); } }); }
     this._send(c, frames.concat(out));
+  }
+
+  /** @private the next hybrid logical clock value: the wall clock, then a counter that grows while the wall clock stands still */
+  _hlc() {
+    const wall = this.clock.now();
+    this.hlcCounter = wall === this.hlcWall ? this.hlcCounter + 1 : 0;
+    this.hlcWall = wall;
+    return wall + '-' + String(this.hlcCounter).padStart(4, '0');
   }
 
   /** @private a stream belongs to a pattern when a topic of that name matches (a stream is a topic by default) */
@@ -419,6 +427,7 @@ export class MockServer {
     const name = opts.stream || topic, s = this._stream(name);
     const m = { t: 'msg', id: opts.id || 'm-' + this.generation + '-' + (++this.n).toString(36), topic: topic, stream: name, seq: ++s.seq,
       data: data === undefined ? null : data, time: typeof opts.time === 'number' ? opts.time : this.clock.now(), source: opts.source || this.o.name };
+    if (this.o.can.indexOf('hlc') >= 0) { m.hlc = this._hlc(); }
     if (opts.key != null) { m.key = String(opts.key); }
     if (opts.kind) { m.kind = String(opts.kind); }
     if (opts.meta) { m.meta = opts.meta; }
@@ -572,6 +581,21 @@ export class MockServer {
    * @returns {void}
    */
   slow(n) { this.faults.slow = Math.max(1, n || 5); this.faults.slowFrom = 0; }
+
+  /**
+   * Says every subscription that hears `pattern` (default: all) how much detail it now gets: 'full', or 'coalesced' (what a slow client gets).
+   * The frame is the protocol's `fidelity`; the mock does not itself reduce what it sends.
+   * @param {string} mode
+   * @param {string} [pattern]
+   * @returns {void}
+   */
+  fidelity(mode, pattern) {
+    const since = this.clock.now();
+    this.conns.forEach((c) => {
+      if (!c.hello) { return; }
+      c.subs.forEach((s, id) => { if (!pattern || s.pattern === pattern) { this._send(c, [{ t: 'fidelity', id: isNaN(Number(id)) ? id : Number(id), mode: mode, since: since }]); } });
+    });
+  }
 
   /**
    * Stops every timer and connection; the address is free again.
