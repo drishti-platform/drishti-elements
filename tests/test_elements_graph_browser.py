@@ -273,6 +273,50 @@ def test_inspector_explain_expand_collapse_hide_path_groups_encodings_and_types(
     run(browsers, body, "view=inspector")
 
 
+def test_host_counts_path_highlight_ring_toolbar_and_restricted_labels(browsers):
+    async def body(pg):
+        G = "window.__harness.graphs.inspector"
+        # a group shows the host's count when its members are not all loaded
+        await pg.evaluate(f"() => {G}.setGroupBy('country')")
+        await pg.wait_for_function(f"() => {G}.groupCount() >= 6")
+        country = await pg.evaluate(f"() => {G}.visibleNodes().find((n) => n.members).country")
+        await pg.evaluate(f"([c]) => {G}.setGroupCounts({{ [c]: 12345 }})", [country])
+        await pg.wait_for_function(f"([c]) => {G}.visibleNodes().some((n) => n.members && n.label === c + ' (12345)')", arg=[country])
+        await pg.evaluate(f"() => {G}.setGroupBy(null)")
+        # a path the host knows: drawn as the found path, labelled in the status line, edges taken from the picture
+        nodes = await pg.evaluate(f"() => {{ const e = {G}.model.edgeList()[0]; return [e.source, e.target]; }}")
+        shown = await pg.evaluate(f"(n) => {G}.showPath({{ nodes: n, label: 'Given lineage' }})", nodes)
+        assert shown["nodes"] == nodes and len(shown["edges"]) >= 1 and shown["label"] == "Given lineage", shown
+        await pg.wait_for_function("() => document.querySelector('#g-inspector .dn-status').textContent.includes('Given lineage')", timeout=10000)
+        assert await pg.evaluate(f"() => {G}.pathNow().nodes.length") == 2
+        await pg.evaluate(f"() => {G}.clearPath()")
+        # highlight with a label, without dimming; the ring is a mark, the status line says what was marked
+        await pg.evaluate(f"(n) => {G}.highlight(n, {{ label: 'Chain', dim: false }})", nodes)
+        await pg.wait_for_function("() => document.querySelector('#g-inspector .dn-status').textContent.includes('Chain: 2 marked')", timeout=10000)
+        assert await pg.evaluate(f"() => {G}.highlightDim") is False
+        await pg.evaluate(f"() => {G}.highlight(null)")
+        # a restricted label: words in the canvas and the export, the chip in the inspector
+        await pg.evaluate(f"([id]) => {G}.applyTransaction({{ updateNodes: [{{ id, label: {{ $masked: true, reason: 'entitlement' }} }}] }})", [nodes[0]])
+        await pg.wait_for_function(f"([id]) => {G}.model.node(id).label === 'Restricted'", arg=[nodes[0]])
+        await pg.evaluate(f"([id]) => {G}.select([id])", [nodes[0]])
+        assert await pg.locator(".dn-insp .dn-ttl .drishti-mask[role='img']").count() == 1
+        assert "Restricted" in await pg.get_attribute(".dn-insp .dn-ttl .drishti-mask", "aria-label")
+        await shot(pg, "drishti-graph-host-marks.png")
+    run(browsers, body, "view=inspector")
+
+
+def test_toolbar_overlay_and_none(browsers):
+    async def overlay(pg):
+        assert await pg.locator("#g-inspector .dn-cv > .dn-tb.dn-tb-overlay").count() == 1
+        assert await pg.locator("#g-inspector .dn-tb [data-ctl='find']").is_visible()
+    run(browsers, overlay, "view=inspector&toolbar=overlay")
+
+    async def none(pg):
+        assert await pg.locator("#g-inspector .dn-tb").is_hidden()
+        assert await pg.evaluate("() => window.__harness.graphs.inspector.stats().drawnNodes") > 0   # the API still works with no toolbar
+    run(browsers, none, "view=inspector&toolbar=none")
+
+
 def test_table_mode_tables_linked_both_ways_and_the_terminal(browsers):
     async def body(pg):
         G = "window.__harness.graphs.table"

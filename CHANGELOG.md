@@ -35,6 +35,11 @@ Each release lists what changed, by library. One version for every library: the 
   `fidelityNotice(...)`. The mock server offers `hlc` and `fidelity` (`server.fidelity(mode)`).
 - drishti-grid: a restricted cell draws the chip, and its copy and export text (`formatValue`) is "Restricted (<word>)". drishti-chart: a
   report's tooltip and mark text say "Restricted (<word>)" for a masked measure (`meta.maskReasons`: column to reason word).
+- drishti-graph: `groupCounts` (option, `setGroupCounts`) gives a folded group the size the host knows when its members are not all loaded
+  (a map by group value or id, or a function); `showPath({nodes, edges?, label?})` draws a path the host computed as the found path is;
+  `highlight(ids, {label, dim})` rings its nodes (dim false: nothing dimmed) and names the mark in the status line; `toolbar: 'top' | 'overlay' | 'none'`;
+  an edge given by an id that exists is an upsert in `applyTransaction`; a restricted node or edge label is read as "Restricted" in the canvas and
+  the export and drawn as the shared chip in the inspector and the tooltip.
 - The version is 3.4.0-SNAPSHOT; the bundle budget of drishti-core is raised to 200,000 and the state sheet's to 6,000 (the chip, the slot).
 
 ## 3.3.3 (unreleased)

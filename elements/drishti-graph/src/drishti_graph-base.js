@@ -18,7 +18,7 @@
    layouts animated (neither when motion is reduced), the transform (zoom, pan, fit, centre), drawing once a frame, the minimap, the
    tooltip, the theme followed (a change of the page's data-theme redraws) and the size followed. Events go on the component's bus and,
    as drishti:<name> DOM events, on its host. */
-import { EventBus, visualTheme, formatterFor, DENSITIES } from '../../drishti-core/src/drishti_index.js';
+import { EventBus, visualTheme, formatterFor, maskChip, DENSITIES } from '../../drishti-core/src/drishti_index.js';
 import { GraphModel } from './drishti_graph-model.js';
 import { visibleGraph, encode } from './drishti_graph-scene.js';
 import { LAYOUTS, layout as runLayout, bounds } from './drishti_graph-layout.js';
@@ -45,6 +45,9 @@ export const GRAPH_EVENTS = Object.freeze(['nodeClicked', 'nodeDoubleClicked', '
  * @property {Object<string, import('./drishti_graph-scene.js').GraphType>} [types] each type's label, shape and colour
  * @property {import('./drishti_graph-scene.js').GraphMeasure[]} [measures] the measures the nodes carry (their words, format, additivity)
  * @property {?string} [groupBy] fold the nodes into groups by this attribute
+ * @property {?(Object<string, number>|function(string, string): ?number)} [groupCounts] the size of each group when its members are not all loaded: a map by group value (or
+ *   group id), or a function (value, id) to a count; a group without one shows the members loaded
+ * @property {('top'|'overlay'|'none')} [toolbar='top'] the toolbar above the canvas, floating over it, or left out (a host draws its own and calls the API)
  * @property {?string} [sizeBy] node size by this measure
  * @property {?string} [colourBy='type'] node colour by an attribute or a measure
  * @property {string[]} [typesOff] types not drawn at first
@@ -89,7 +92,7 @@ export class GraphBase {
     this.measures = {};
     (o.measures || []).forEach((m) => { this.measures[m.field] = m; });
     this.st = { mode: o.mode, density: DENSITIES.includes(o.density) ? o.density : 'compact', layout: o.layout, groupBy: o.groupBy || null, sizeBy: o.sizeBy || null,
-      colourBy: o.colourBy || 'type', typesOff: new Set(o.typesOff || []), hidden: new Set(), collapsed: new Set(), openGroups: new Set() };
+      colourBy: o.colourBy || 'type', typesOff: new Set(o.typesOff || []), hidden: new Set(), collapsed: new Set(), openGroups: new Set(), groupCounts: o.groupCounts || null };
     this.selected = new Set(); this.path = null; this.pos = new Map(); this.frames = []; this.t = { k: 1, tx: 0, ty: 0 }; this.size = { w: 800, h: 500 };
     this.focusId = null; this.hoverId = null; this.lassoOn = false; this.lassoPts = null; this.layoutMs = null; this.fitted = false; this.raf = 0; this.run = 0;
     this.build();
@@ -255,7 +258,7 @@ export class GraphBase {
     const th = this.theme();
     return { nodes: this.vis.nodes, edges: this.vis.edges, pos: this.pos, look: this.enc.nodes, edgeLook: this.enc.edges, frames: this.frames, selected: this.selected,
       path: this.path ? { nodes: new Set(this.path.nodes), edges: new Set(this.path.edges) } : null, hover: this.hoverId, focus: this.focusId,
-      directed: this.model.directed, highlight: this.highlighted || null, theme: th, labelSize: this.st.density === 'comfortable' ? 12 : this.st.density === 'terminal' ? 10.5 : 11, lasso: this.lassoPts };
+      directed: this.model.directed, highlight: this.highlighted || null, dim: this.highlightDim !== false, theme: th, labelSize: this.st.density === 'comfortable' ? 12 : this.st.density === 'terminal' ? 10.5 : 11, lasso: this.lassoPts };
   }
 
   /**
@@ -368,7 +371,7 @@ export class GraphBase {
     if (!id) { tip.hidden = true; this.draw(); return; }
     const n = this.byId.get(id), ms = this.measureList().filter((m) => typeof n[m.field] === 'number').slice(0, 3);
     tip.replaceChildren(this.doc.createElement('b'), ' ' + this.typeLabel(n.type) + ms.map((m) => ' · ' + (m.label || m.field) + ' ' + this.formatMeasure(m.field, n[m.field])).join(''));
-    tip.firstChild.textContent = n.label;
+    if (n.restricted) { tip.firstChild.replaceWith(maskChip(this.doc, n.restricted)); } else { tip.firstChild.textContent = n.label; }
     tip.hidden = false;
     this.placeTip(x, y);
     this.draw();

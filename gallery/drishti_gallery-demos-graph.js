@@ -22,7 +22,7 @@
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   const demos = (GAL.demos = GAL.demos || []);
-  const SCALARS = ['mode', 'density', 'layout', 'title', 'groupBy', 'sizeBy', 'colourBy', 'minimap', 'animate', 'height'];
+  const SCALARS = ['mode', 'density', 'layout', 'title', 'groupBy', 'sizeBy', 'colourBy', 'minimap', 'animate', 'toolbar', 'height'];
 
   function typed(values, names) {
     const o = {};
@@ -151,4 +151,29 @@
       return c;
     }
   }));
+  demos.push(graphDemo({
+    id: 'graph-marks', title: 'Graph: counts, a given path, marks', about: 'drishti_graph-view.js', summary: 'What a host knows and the graph does not: the size of each folded group when its members are not all loaded (groupCounts), a path the host computed (showPath), nodes to ring with or without dimming the rest (highlight), and a restricted label drawn as the shared chip.',
+    values: { mode: 'inspector', density: 'compact', groupBy: 'team', title: 'Services (synthetic)', toolbar: 'top', height: 460 },
+    examples: [{ title: 'Folded groups with the host\'s counts', values: {} }, { title: 'The toolbar over the canvas', values: { toolbar: 'overlay' } }, { title: 'No toolbar: the host draws its own', values: { toolbar: 'none' } }],
+    build: function (values, ctx) {
+      return servicesBuild(values, ctx, { groupCounts: { Accounts: 1200, Search: 5400, Payments: 860, Catalogue: 20300, Delivery: 410, Identity: 95 } });
+    },
+    mount: function (host, values, ctx) {
+      const m = mountGraph(host, this.build(values, ctx));
+      const g = m.element.graph;   // the element mounts when its options are set
+      g.openGroup('group:team=Payments').then(() => {
+        g.showPath({ nodes: ['gw-2', 'svc-2-0', 'db-2-0'], label: 'Given path' });
+        g.highlight(['svc-2-1', 'svc-2-2'], { label: 'Marked by the host', dim: false });
+        g.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, reason: 'entitlement' } }] });
+      });
+      return m;
+    },
+    code: function (values, ctx) {
+      const c = ctx.code.elementCode(this.build(values, ctx));
+      const calls = "\n\n// what the host knows\ngraph.setGroupCounts({ Accounts: 1200, Search: 5400 });   // or the groupCounts option\ngraph.showPath({ nodes: ['gw-2', 'svc-2-0', 'db-2-0'], label: 'Given path' });\ngraph.highlight(['svc-2-1', 'svc-2-2'], { label: 'Marked by the host', dim: false });   // a ring, nothing dimmed\ngraph.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, reason: 'entitlement' } }] });   // drawn as the restricted chip";
+      c.js = c.js + calls;
+      return c;
+    }
+  }));
+
 }(typeof window !== 'undefined' ? window : globalThis));
