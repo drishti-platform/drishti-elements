@@ -53,6 +53,8 @@ let seq = 0;
  * @property {function(string): (Promise<Array<{text: string, count: number}>>|Array)} [members] a field's members for its filter (default:
  *   the rows in the page)
  * @property {number} [phoneWidth=640] below this width the grid is drawn for a phone
+ * @property {(boolean|number)} [autoHeight] the host as tall as its rows (a number: up to that many, default 40, then it scrolls), wrapped
+ *   rows counted at their own height: a short table on a page needs no hand-set height
  * @property {number} [fitRows] the host as tall as its rows, up to this many (then it scrolls): a screen's small table
  * @property {Object[]} [pinnedTopRows] rows kept under the headings as the others scroll (a spreadsheet's header rows): drawn by the
  *   columns' formats, classes and renderers, not sorted, filtered or counted; a click is pinnedCellClicked
@@ -142,6 +144,7 @@ export class Grid extends GridBase {
     });
     on('rowDataUpdated', () => { this.flash.arm(); this.body.invalidate(); this.body.schedule(); });
     on('serverTotalsUpdated', () => { this.flash.arm(); this.body.invalidate(); this.body.schedule(); });
+    on('refused', (p) => this.say(p.words));
     on('pivotError', (p) => this.say('The pivot could not be computed: ' + (p.error && p.error.message ? p.error.message : p.error)));
     on('sortChanged', (p) => announce(p.sortModel.length ? 'Sorted by ' + p.sortModel.map((s) => this.headerOf(s.colId) + ' ' + (s.sort === 'asc' ? 'ascending' : 'descending')).join(', ') : 'Sort cleared'));
     on('filterChanged', () => announce('Filter changed: ' + m.rowCount() + ' rows'));
@@ -167,7 +170,9 @@ export class Grid extends GridBase {
         this._disp = null;
         this.emitView('phoneChanged', { phone: phone, width: w });
         this.refresh();
-      } else { this.body.schedule(); }
+      } else if (w !== this.lastWidth && this.model.columns.all().some((c) => c.flex > 0)) { this._disp = null; this.body.schedule(); }   // flex columns follow the width
+      else { this.body.schedule(); }
+      this.lastWidth = w;
     };
     if (win.ResizeObserver) { this.ro = new win.ResizeObserver(check); this.ro.observe(this.host); }
     else { this.onResize = check; win.addEventListener('resize', check); }

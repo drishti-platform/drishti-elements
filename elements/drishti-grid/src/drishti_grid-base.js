@@ -17,7 +17,7 @@
    phone's subset), the order and width of a column, the wells' changes (deferred in the panel layout), the pivot's options, the value
    filters and the phone's measure switcher. */
 import { WellsModel } from './drishti_wells.js';
-import { formatValue } from './drishti_columns.js';
+import { formatValue, flexWidths } from './drishti_columns.js';
 import { phoneColumns, pivotMeasures, figureRange } from './drishti_grid-ui.js';
 
 /**
@@ -43,6 +43,11 @@ export class GridBase {
       list = phoneColumns(list, piv, ui.phoneMeasure);
       const room = Math.max(160, (this.host.clientWidth || 360) * 0.5);
       list = list.map((d) => (d.pin === 'left' ? Object.assign({}, d, { width: Math.min(d.width, room) }) : d));
+    }
+    if (!piv && list.some((d) => d.col.flex > 0)) {                       // flex columns share what the others leave of the element's width
+      const room = (this.body && this.body.scroller ? this.body.scroller.clientWidth : 0) || this.host.clientWidth || 0;
+      const ws = flexWidths(list, room);
+      list = list.map((d, i) => Object.assign({}, d, { width: ws[i] }));
     }
     const out = { all: [], left: [], center: [], right: [], byIndex: {}, leftOffset: {}, rightOffset: {} };
     list.forEach((d) => { d.pane = d.pin === 'left' ? 'left' : d.pin === 'right' ? 'right' : 'center'; out[d.pane].push(d); out.byIndex[d.i] = d; });
@@ -234,6 +239,7 @@ export class GridBase {
    */
   sortColumn(c, multi) {
     const m = this.model, col = m.shownColumns()[c];
+    if (col && col.restricted) { m.refuse('sort', col); return; }
     if (!col || col.sortable === false) { return; }
     if (!m.pivotMode) { m.toggleSort(col.id, multi); return; }
     const dims = m.answer ? m.answer.rowDimensions : [], cur = this.sortOf({ col: col });

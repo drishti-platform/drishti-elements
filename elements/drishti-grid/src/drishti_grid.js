@@ -18,7 +18,7 @@
    always the server's), selection, keyboard focus, the viewport, export, copy and the Explain hook. It knows nothing of the DOM or of
    the layout: wells, panel and terminal are shells over the same state (getState carries the layout's name only to give it back). */
 import { EventBus } from '../../drishti-core/src/drishti_index.js';
-import { ColumnModel, getValue, formatValue } from './drishti_columns.js';
+import { ColumnModel, getValue, formatValue, restrictedWords } from './drishti_columns.js';
 import { Viewport } from './drishti_viewport.js';
 import { SelectionModel, rangeStats, toTsv, rangeCells } from './drishti_selection.js';
 import { GridNavigator } from './drishti_keyboard.js';
@@ -239,7 +239,34 @@ export class GridModel extends GridModelBase {
    * @param {Array<{colId: string, sort: string}>} model
    * @returns {void}
    */
-  setSortModel(model) { this.sortModel = (model || []).slice(); this.rowModel.setSortModel(this.sortModel); this.live.emit('sortChanged', { sortModel: this.sortModel.slice() }); }
+  setSortModel(model) { this.sortModel = this.allowed('sort', model || [], (s) => s.colId);
+    this.rowModel.setSortModel(this.sortModel); this.live.emit('sortChanged', { sortModel: this.sortModel.slice() }); }
+
+  /**
+   * What a restricted column is refused: the entries of a sort, filter or group request that name one are dropped, and one `refused` event
+   * says so in words ({what, columns, words}); a call that names nothing restricted passes unchanged.
+   * @param {('sort'|'filter'|'group')} what
+   * @param {Array} list the request's entries
+   * @param {function(*): string} idOf the entry's column id
+   * @returns {Array} the entries left
+   */
+  allowed(what, list, idOf) {
+    const shut = list.map(idOf).map((id) => this.columns.get(id)).filter((c) => c && c.restricted);
+    if (!shut.length) { return list.slice(); }
+    this.refuse(what, shut);
+    return list.filter((e) => !shut.some((c) => c.id === idOf(e)));
+  }
+
+  /**
+   * A restricted column asked to sort, filter or group: refused, in words, on the `refused` event (the view says it).
+   * @param {('sort'|'filter'|'group')} what
+   * @param {Object|Object[]} cols the normalized column or columns
+   * @returns {void}
+   */
+  refuse(what, cols) {
+    cols = (Array.isArray(cols) ? cols : [cols]).filter(Boolean);
+    this.live.emit('refused', { what: what, columns: cols.map((c) => c.id), words: cols.map((c) => restrictedWords(c, what)).join(' ') });
+  }
 
   /**
    * A header click: none, ascending, descending (Shift: adds to the sort).
@@ -255,7 +282,10 @@ export class GridModel extends GridModelBase {
    * @returns {void}
    */
   setFilterModel(model) {
-    this.filterModel = Object.assign({}, model);
+    const keep = Object.keys(model || {}).filter((k) => !(this.columns.get(k) || {}).restricted);
+    if (keep.length !== Object.keys(model || {}).length) { this.refuse('filter', Object.keys(model).filter((k) => keep.indexOf(k) < 0).map((k) => this.columns.get(k))); }
+    this.filterModel = {};
+    keep.forEach((k) => { this.filterModel[k] = model[k]; });
     this.rowModel.setFilterModel(this.filterModel);
     this.live.emit('filterChanged', { filterModel: Object.assign({}, this.filterModel) });
     if (this.pivotMode) { this.runPivot(); }
@@ -293,6 +323,7 @@ export class GridModel extends GridModelBase {
    * @returns {void}
    */
   setRowGroups(colIds) {
+    colIds = this.allowed('group', colIds || [], (id) => id);
     if (this.serverSide) { this.rowModel.setGrouping({ rowGroupCols: colIds, valueCols: this.columns.all().filter((c) => c.enableValue).map((c) => ({ colId: c.id, aggFunc: c.aggFunc })) }); }
     else {
       this.rowModel.setGroupBy(colIds);

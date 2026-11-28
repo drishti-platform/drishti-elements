@@ -144,6 +144,8 @@
 .dg-cell.dg-num { justify-content: flex-end; }
 .dg-cell.dg-list-open { align-items: flex-start; white-space: normal; padding-top: 3px; padding-bottom: 3px; }   /* an expanded list: the row is taller, the chips sit in the cell */
 .dg-text { overflow: hidden; text-overflow: ellipsis; }
+.dg-cell.dg-wrap { align-items: flex-start; white-space: normal; padding-top: 4px; padding-bottom: 4px; }   /* a wrapping column: its words break, the row grows (measureWrapped) */
+.dg-cell.dg-wrap .dg-text { overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .dg-row:hover .dg-cell { box-shadow: inset 0 0 0 9999px var(--d-highlight); }
 .dg-k-group .dg-cell, .dg-parent .dg-cell, .dg-k-total .dg-cell { background-color: color-mix(in srgb, var(--d-surface-2) 70%, var(--d-bg-2)); font-weight: 600; }
 .dg-k-header .dg-cell { color: var(--d-muted); font-weight: 600; }
@@ -442,3 +444,10 @@
 .dg-dt:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 1px; }
 .dg-detail { position: absolute; left: 0; right: 0; overflow: auto; box-sizing: border-box; padding: var(--d-sp-8) var(--d-sp-12); background: var(--d-surface-2); border-top: 1px solid var(--d-border); border-bottom: 1px solid var(--d-border); color: var(--d-ink); }
 @media print { .dg-dt { display: none; } }
+
+/* link and chip cells (a column's link, chips) */
+.dg-link { color: var(--d-link); text-decoration: underline; overflow: hidden; text-overflow: ellipsis; }
+.dg-link:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 1px; }
+.dg-chip[data-tone="good"] { border-color: var(--d-ok); }
+.dg-chip[data-tone="warn"] { border-color: var(--d-warn); }
+.dg-chip[data-tone="bad"] { border-color: var(--d-bad); }

@@ -22,6 +22,7 @@
    or takes away its next level. The wells make the pivot view. */
 import { EventBus } from '../../drishti-core/src/drishti_index.js';
 import { aggFunc } from './drishti_aggregate.js';
+import { restrictedWords } from './drishti_columns.js';
 
 /** The wells, in the ribbon's order. */
 export const WELLS = Object.freeze(['rows', 'columns', 'values', 'filters']);
@@ -235,6 +236,7 @@ export class WellsModel {
     const c = this.columns.get(colId);
     if (!c) { return { ok: false, why: 'there is no field ' + colId }; }
     if (WELLS.indexOf(well) < 0) { return { ok: false, why: 'there is no well ' + well }; }
+    if (c.restricted) { return { ok: false, why: restrictedWords(c, well === 'values' ? 'value' : well === 'filters' ? 'filter' : 'pivot') }; }
     if (well === 'rows' && !c.enableRowGroup) { return { ok: false, why: c.header + ' cannot group rows (a figure goes in Values)' }; }
     if (well === 'columns' && !c.enablePivot) { return { ok: false, why: c.header + ' cannot make columns (a figure goes in Values)' }; }
     if (well === 'values' && !c.enableValue && c.type !== 'number' && !c.enableRowGroup) { return { ok: false, why: c.header + ' is not a figure' }; }
