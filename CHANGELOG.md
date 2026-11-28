@@ -40,7 +40,43 @@ Each release lists what changed, by library. One version for every library: the 
   `highlight(ids, {label, dim})` rings its nodes (dim false: nothing dimmed) and names the mark in the status line; `toolbar: 'top' | 'overlay' | 'none'`;
   an edge given by an id that exists is an upsert in `applyTransaction`; a restricted node or edge label is read as "Restricted" in the canvas and
   the export and drawn as the shared chip in the inspector and the tooltip.
-- The version is 3.4.0-SNAPSHOT; the bundle budget of drishti-core is raised to 200,000 and the state sheet's to 6,000 (the chip, the slot).
+- The version is 3.4.0-SNAPSHOT; the bundle budget of drishti-core is raised to 240,000 and the state sheet's to 6,000 (the chip, the slot).
+- **One key registry** (drishti-core): `Keys` / `createKeys(options)`: `register({id, keys, scope, area, group, description, when, run, typing, capture})`
+  returns the unregister function; chords ("Mod+K") and sequences ("G P") with a time-out; the most specific active scope wins (dialog, panel,
+  screen, global; `enter(scope)` or `data-keys-scope`); an area is `data-keys-area`; a second claim of a chord in one scope and area throws and
+  names both ids; keys typed into a text field stay the field's unless `typing`; `list()` feeds a keys sheet and the palette; `install(target)`,
+  `dispose()`. The palette skips sequences when it lists keys.
+- **ApiClient `errorFrom(body, status)`**: an engine or module that answers errors in its own shape returns `{code, detail, issues?}` (or words);
+  null leaves the answer to the two shapes `errorWords` knows. `asOf` may now give an as-of value and `asOfHeaders(value)` names the headers.
+- **Command line, application shell and route state**: `CommandLine` (mnemonic registry `{word, arg, title, go}`, host `suggest` and `fallback`,
+  history, the GO key, an ARIA combobox), `AppShell` (skip link, bar with brand, command line, as-of slot and an icon row with counts, sub-bar of
+  facts and actions, link tabs, footer, notifications; `setBar`, `setCount`, `setSubBar`, `setTabs`, `setFooter`, `notify`, `setState`, typed events
+  tab, bar, action, state), `routeState` (`serializeRoute`, `restoreRoute`, `RouteState`: one query parameter, a damaged link restores to null).
+  `buttonEl` is core's own plain button. Stylesheet `css/drishti_shell.css`.
+- **One as-of value and its control** (ELM-007): the value is `"live"` or `{date?, instant?, position?}` (`normalizeAsOf`, `isHistorical`,
+  `asOfEquals`, `asOfLabel`, `asOfHeaders`); `AsOf` / `asOfControl` is the Live toggle, field, slider with markers, step buttons and keys
+  (`bindKeys` on the registry), Play; every change is one `asof.changed` bus event `{value, previous, live, historical, actionsDisabled, source}`;
+  `mark(root)` sets `data-asof-historical`. Stylesheet `css/drishti_asof.css`.
+- **Figure tile**: `figure(doc, {label, value, unit, delta, spark, meter, visual, notices, href})`; a delta is an arrow and words as well as a tone
+  (`deltaTone`); a restricted value is the chip. Stylesheet `css/drishti_figure.css`.
+- L12: `css/drishti_toast.css` styles the default toast tray and toast (`toast()` gives a toast the class `drishti-toast` when none is named).
+  L13: `CommandPalette` option `groupOrder` orders the groups of the empty query.
+- Budgets: drishti-core 240,000 bytes; drishti-tree 170,000; drishti-inputs 320,000; drishti-views 288,000; drishti-data 52,000. Gallery pages: "Application shell, command line and keys", "As-of control", "Figure tile".
+- **drishti-tree: the spans component (ELM-006).** One time-axis component for a trace, a Gantt chart and a timeline: rows `{id, parent, label, kind, start, end, status, after, markers, values}` on a shared axis, three modes by configuration (`tree`, `gantt` with dependency links, `timeline`), open spans that grow to the clock, markers, figures (a non-additive one marked and never summed), zoom, pan, a cut line that says what was running, `applyTransaction` for a live trace, a virtual treegrid of names, a table of every span as the text alternative, and a restricted label or figure drawn by the one mask chip. `Spans`, `SpansModel`, `<drishti-spans>`, `SPANS_EVENTS`; a gallery page with the code that drives it. The tree bundle budget is 170,000 bytes (145,000 before).
+- **drishti-chart: the remaining literal mask text goes.** The report kinds (axis labels of a masked axis, the gauge, the histogram and the heatmap-style empty answers) say "Restricted (<word>)" through `maskText` instead of the dots.
+- **Inert content renderer** (drishti-views): `<drishti-inert>`, `inertContent(doc, text, {markup, max})`, `markupNodes`/`inlineNodes` with `{inert: true}` and a
+  `markdown` panel with `data.inert`: untrusted words drawn so nothing can act. A link is words plus its target as text, an image a placeholder, a tag or a
+  `javascript:` address plain text, a bidi or zero-width character a visible token (`‹U+202E RLO›`); a length cap says how many characters it left out.
+  No anchor, image, script or handler is ever made.
+- **Notices on panels** (drishti-views): a panel's `notices` are drawn by drishti-core's notice slot under the header; the live table's paused and stale
+  words (`LiveNotices`, drishti-grid) now use the same slot (the `data-live-banner` hook is kept).
+- **Guarded action** (drishti-inputs): `guardedAction({title, preview, form, reason, typedConfirm, expiresAt, hash, actions, fourEyes, run})` answers
+  `{ok, action, values, reason, hash, result}` or `{ok: false, why}`; `Form` takes named submit actions (`submits`), and `onSubmit(values, id)`, the
+  `submitted` event and a proposal carry the id.
+- **The historical state** (drishti-views): `paint(el, view, {asOf})` follows `asof.changed`: the view is marked (`dv-historical`, a banner line), its buttons
+  and form submits are disabled when the past is read only, a write is refused with the `blocked` event, and the `historical` event tells the host.
+- drishti-data: `rdpSource({base, table, query?, asOf?, live?, fetch?, headers?, csrf?, onNotices?, onRefused?})`, the one Rachana Data Protocol client, as a data source for the grid (sort, filter, one level of grouping and offset or cursor windows pushed down by the table's `can`); `toRdpFilter(filterModel, {quickFilter, quickColumns, kinds})` and `toRdpSort`; the host's mask reasons registered from its base document; each answer's notices and its `historical` flag; `subscribe` (keyed patches in order, a resync on a gap, another epoch or a missed message) and `write` (a ULID id, CSRF token); `RdpError`, `rdpRows`, `rdpKeyId`, `ulid`. `rdpLiveSet(source)` and `rdpSpec(schema)` give `LiveSetGrid` its spec, api and channel from the same source. Data bundle budget 42,000 to 52,000 bytes.
+- drishti-grid: column options `flex` (a share of the free width), `wrap` (the row grows to its text, measured for the rows in view), `link` and `chips` (anchor and chip cells), `restricted` (every cell the restricted chip; sort, filter, group, pivot and sum refused in words on the new `refused` event and in the status line; `restrictedWords`); grid option `autoHeight` (true or a row cap); a restricted pivot member is one label; `flexWidths` exported; `LiveSetGrid` columns take `restricted`.
 
 ## 3.3.3 (unreleased)
 
