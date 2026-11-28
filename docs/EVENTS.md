@@ -74,6 +74,22 @@ events.publish('notes.edit', { text: 'edit 1' }, { queue: 'persist' });   // wai
 Drishti.elements.events.statusBadge(document.getElementById('badge'), events);   // "Live", "Reconnecting in 4 s", "Offline: 5 changes waiting"
 ```
 
+**6. Gaps healed, catching up, reduced detail**
+
+```js
+const events = connect('/events');
+Drishti.elements.events.statusBadge(badge, events, { onNotice: (n) => notices.set(n) });   // "Gap healed at 10:15:00 UTC", "Caught up at ...", "Reduced detail"
+events.on('$events.healed', (m) => log(m.data));         // { stream, from, to, at }: a missing range arrived by replay
+events.on('$events.resync', (m) => log(m.data));         // { streams, reason, at }: read the rows again; at is the server's position
+events.on('$events.fidelity', (m) => log(m.data));       // { pattern, mode: 'coalesced' | 'full', since }
+const sub = events.subscribe('prices.>', (m) => latency.add(Drishti.elements.events.latencyFrom(m)));   // ms from the server's clock (m.hlc)
+sub.state;                                               // 'coalesced' while the server sends the latest value per key
+```
+
+A server that stamps messages with its clock (`hlc`) lets the page say exactly when a gap was healed and where a stream was read again; times
+are written in UTC. `hlcWall`, `hlcCounter` and `compareHlc` read and order the stamps. When a server reduces what it sends (a slow client),
+the subscription is `coalesced` and the badge and a notice say so; `fidelityNotice` gives the notice in the shape of drishti-core's notice slot.
+
 Reference: [API.md](API.md#drishti-events) (every call and option), the wire protocol for a server in
 [CONTRACTS.md](CONTRACTS.md#the-events-contract-drishti-events-protocol-version-1), and how it is built in [DESIGN.md](DESIGN.md#8-drishti-events).
 The gallery's Eventing pages run every example on the mock server.

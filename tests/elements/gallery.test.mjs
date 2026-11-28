@@ -177,7 +177,7 @@ test('every demo names what the catalogue holds: its library, typedefs, events a
   ['drishti-core', 'drishti-grid', 'drishti-chart', 'drishti-graph', 'drishti-tree', 'drishti-events'].forEach((l) => assert.ok(demos.some((d) => d.library === l), l + ' has demos'));
   // the Eventing section: the design's seven pages
   assert.deepEqual(demos.filter((d) => d.library === 'drishti-events').map((d) => d.title),
-    ['Connection (a live feed)', 'Ticker', 'Chat', 'Across tabs', 'Offline', 'Unreliable network', 'Why', 'Inspector']);
+    ['Connection (a live feed)', 'Ticker', 'Chat', 'Across tabs', 'Offline', 'Unreliable network', 'Live state', 'Why', 'Inspector']);
   assert.ok(shown >= 20);
 });
 

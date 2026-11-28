@@ -178,13 +178,14 @@ server with raw WebSocket clients (never the library's own), skipping a vector w
 
 | `t` | Fields | Meaning |
 |---|---|---|
-| `welcome` | `v`, `session`, `time`, `heartbeatMs`, `can`, `limits`, `tokenExpiresAt?`, `resumed` | `can`: any of `replay`, `retained`, `conflate`, `request`, `publish`, `batch`; `limits`: `frameBytes`, `subs`, `publishPerSecond` |
-| `subd` | `id`, `streams`, `recovered` | accepted; `streams`: `{ "<stream>": { "epoch", "seq" } }` now; `recovered`: whether everything after `after` will follow |
-| `msg` | `id`, `topic`, `data`, `time`, `source`, `stream?`, `seq?`, `key?`, `kind?`, `re?`, `meta?`, `retained?`, `replayed?` | a message (its fields are `Message` in [API.md](API.md#drishti-events)) |
+| `welcome` | `v`, `session`, `time`, `heartbeatMs`, `can`, `limits`, `tokenExpiresAt?`, `resumed` | `can`: any of `replay`, `retained`, `conflate`, `request`, `publish`, `batch`, `hlc`, `fidelity`; `limits`: `frameBytes`, `subs`, `publishPerSecond` |
+| `subd` | `id`, `streams`, `recovered` | accepted; `streams`: `{ "<stream>": { "epoch", "seq", "token?", "at?" } }` now (`token`: an opaque resume token for that position; `at`: the position in the server's own clock, an hlc); `recovered`: whether everything after `after` will follow |
+| `msg` | `id`, `topic`, `data`, `time`, `source`, `stream?`, `seq?`, `key?`, `kind?`, `re?`, `meta?`, `retained?`, `replayed?`, `hlc?` | a message (`hlc`: the server's hybrid logical clock when it published, a string of at most 64 characters or a number; its wall-clock part is the time in ms, optionally followed by `-`, `:` or `.` and a counter, or an ISO 8601 date-time) (its fields are `Message` in [API.md](API.md#drishti-events)) |
 | `ok` | `id` | a `pub` was accepted (or had been already) |
 | `res` | `re`, `data` or `error` | the answer to a `req` |
 | `err` | `id?`, `code`, `detail`, `retry?` | a `sub`, `pub`, `req` or `replay` failed; with no `id`, the connection's problem |
 | `gap` | `stream`, `from`, `to`, `recoverable` | the server did not send these (a slow client, a trimmed log) |
+| `fidelity` | `id`, `mode`, `since?` | the detail this subscription now gets: `full` (every change) or `coalesced` (the latest value per key; a slow client); `since`: when it began (ms) |
 | `auth` | `expiresAt` or `need: true` | the token was accepted, or a fresh one is wanted |
 | `pong` | `ts`, `time` | the client's `ts` back and the server's time |
 | `bye` | `code`, `detail`, `reconnect?` | the server is closing; `reconnect`: `{ "afterMs": 2000 }` or `false` |
@@ -247,6 +248,8 @@ data: {"t":"msg","id":"m1","topic":"prices.fx.USDCAD","stream":"prices.fx","seq"
 - `recovered: true` only when every message after `after` will be sent; otherwise `false`, and the client resyncs.
 - A server that cannot `replay` or retain says so in `can`; the client then resyncs on a gap instead of asking.
 - A server that drops for a slow client sends `gap`.
+- A server that conflates for a slow client (offers `fidelity` in `can`) says so with `fidelity` (`coalesced`), and `full` when it stops. A new `subd` starts at `full`.
+- A server that offers `hlc` stamps each `msg` and may give `at` per stream in `subd`; the client reads them as "Gap healed at ..." and "Caught up at ..." and measures delivery latency from the hlc. A `token` in a `subd` stream is sent back in `after` (`{ "epoch", "seq", "token" }`) while the client has heard nothing newer on that stream.
 
 ### What a server owes a publisher
 

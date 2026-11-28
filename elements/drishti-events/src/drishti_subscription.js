@@ -21,8 +21,8 @@ import { EventError, AbortError, makeMessage, isMessage, isOwnTopic, matches } f
 import { createFlow, GridSink } from './drishti_flow.js';
 import { now } from '../../drishti-core/src/drishti_index.js';
 
-/** A subscription's states. */
-export const SUBSCRIPTION_STATES = Object.freeze(['pending', 'active', 'recovering', 'refused', 'closed']);
+/** A subscription's states. `coalesced`: live, but the server sends the latest value per key, not every change (a slow client). */
+export const SUBSCRIPTION_STATES = Object.freeze(['pending', 'active', 'coalesced', 'recovering', 'refused', 'closed']);
 
 /**
  * A subscription to a pattern.
@@ -39,11 +39,12 @@ export class Subscription {
     /** @type {string} */ this.pattern = pattern;
     this.fn = fn || null;
     this.o = o;
-    /** @type {string} pending, active, recovering, refused, closed */
+    /** @type {string} pending, active, coalesced, recovering, refused, closed */
     this.state = 'pending';
     /** @type {{received: number, delivered: number, dropped: number, drops: Object<string, number>, lastAt: number}} */
     this.stats = { received: 0, delivered: 0, dropped: 0, drops: {}, lastAt: 0 };
     /** @type {?string} why it was refused (in words) */ this.reason = null;
+    /** @type {?{mode: string, since: ?number}} what the server last said about the detail it sends (null: nothing said, full detail) */ this.fidelity = null;
     /** @private */ this._fns = fn ? [fn] : [];
     /** @private */ this._latest = new Map();
     /** @private */ this._last = null;
@@ -127,11 +128,30 @@ export class Subscription {
     const was = this.state;
     this.state = state;
     if (reason) { this.reason = reason; }
-    if (state === 'active') { this._ok(this); }
+    if (state === 'active' || state === 'coalesced') { this._ok(this); }
     if (state === 'refused') { this._ko(new EventError('refused', 'the subscription to ' + this.pattern + ' was refused: ' + (reason || 'no reason given'))); }
     if (state === 'closed') { this._ko(new AbortError('the subscription to ' + this.pattern + ' was closed before it was ready')); }
     if (!isOwnTopic(this.pattern)) {
       this.events._emitOwn('$events.subscription', { pattern: this.pattern, state: state, was: was, reason: reason || null });
+    }
+  }
+
+  /**
+   * The server says how much detail it sends this subscription: 'full' (every change) or another word ('coalesced': the latest value per
+   * key). A reduced mode moves a live subscription to `coalesced`, full moves it back; `$events.fidelity` tells whoever listens.
+   * @param {string} mode
+   * @param {number} [since] when the server began (its clock, ms)
+   * @returns {void}
+   * @private
+   */
+  _setFidelity(mode, since) {
+    const full = mode === 'full';
+    const was = this.fidelity ? this.fidelity.mode : 'full';
+    if (was === mode && (full || (this.fidelity && this.fidelity.since === (typeof since === 'number' ? since : null)))) { return; }
+    this.fidelity = full ? null : { mode: String(mode), since: typeof since === 'number' && isFinite(since) ? since : null };
+    if (this.state === 'active' && !full) { this._setState('coalesced'); } else if (this.state === 'coalesced' && full) { this._setState('active'); }
+    if (!isOwnTopic(this.pattern)) {
+      this.events._emitOwn('$events.fidelity', { pattern: this.pattern, mode: full ? 'full' : String(mode), was: was, since: this.fidelity ? this.fidelity.since : null });
     }
   }
 

@@ -119,6 +119,18 @@
         { "d": "expect", "frame": { "t": "subd", "id": 1, "recovered": true } },
         { "d": "expect", "frame": { "t": "msg", "data": 2, "replayed": true } }
       ]
+    },
+    {
+      "name": "a message may carry the server's hybrid logical clock (hlc), and a subscription's answer the position it was read at",
+      "requires": ["publish", "hlc"],
+      "steps": [
+        { "a": "send", "frame": { "t": "hello", "v": 1, "client": "conformance/1" } },
+        { "a": "expect", "frame": { "t": "welcome" } },
+        { "a": "send", "frame": { "t": "sub", "id": 1, "topic": "conformance.<run>.clock" } },
+        { "a": "expect", "frame": { "t": "subd", "id": 1 } },
+        { "a": "send", "frame": { "t": "pub", "id": "<run>-h1", "topic": "conformance.<run>.clock", "data": 1, "time": 1794000000000 } },
+        { "a": "expect", "frame": { "t": "msg", "data": 1, "hlc": "<any>" } }
+      ]
     }
   ]
 }

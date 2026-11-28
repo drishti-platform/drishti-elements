@@ -34,7 +34,7 @@ export const SCOPES = Object.freeze(['page', 'tabs', 'server']);
 
 /** The library's own topics. */
 export const OWN_TOPICS = Object.freeze(['$events.state', '$events.error', '$events.gap', '$events.drop', '$events.subscription',
-  '$events.auth', '$events.metrics']);
+  '$events.auth', '$events.metrics', '$events.healed', '$events.resync', '$events.fidelity']);
 
 /** The ceilings of every store, and their defaults (section 3.8 of the design); `limits` changes any of them. */
 export const DEFAULT_LIMITS = Object.freeze({ undelivered: 10000, heldPerGap: 5000, streams: 5000, ids: 2048, outboxMessages: 1000,

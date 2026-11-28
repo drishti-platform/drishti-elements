@@ -18,14 +18,57 @@
    with Refresh. Speaks changes of state and counts through a polite live region, at most one announcement in five seconds, never
    individual messages; nothing steals focus. */
 import { h, showState, formatCount } from '../../drishti-core/src/drishti_index.js';
+import { hlcWall } from './drishti_protocol.js';
 
 /** How often the badge may speak, in milliseconds. */
 export const ANNOUNCE_EVERY_MS = 5000;
 
+/** How long the badge keeps "Gap healed at ..." and "Caught up at ..." on show, in milliseconds. */
+export const NOTE_SHOWN_MS = 8000;
+
+/**
+ * A server position (an hlc, or a time in ms) as the time of day in UTC: '10:15:00 UTC'. Null when it cannot be read.
+ * @param {(string|number|undefined|null)} at
+ * @returns {?string}
+ */
+export function timeWords(at) {
+  const ms = typeof at === 'number' && isFinite(at) ? at : hlcWall(at);
+  return ms === null ? null : new Date(ms).toISOString().slice(11, 19) + ' UTC';
+}
+
+/**
+ * The words for a healed gap: 'Gap healed at 10:15:00 UTC' (no time: 'Gap healed').
+ * @param {(string|number|undefined|null)} at
+ * @param {function((string|number)): ?string} [fmt] how a position is written (default timeWords)
+ * @returns {string}
+ */
+export function healedWords(at, fmt) { const t = (fmt || timeWords)(at); return t ? 'Gap healed at ' + t : 'Gap healed'; }
+
+/**
+ * The words for a stream read again from the server's position: 'Caught up at 10:15:00 UTC' (no time: 'Caught up').
+ * @param {(string|number|undefined|null)} at
+ * @param {function((string|number)): ?string} [fmt]
+ * @returns {string}
+ */
+export function caughtUpWords(at, fmt) { const t = (fmt || timeWords)(at); return t ? 'Caught up at ' + t : 'Caught up'; }
+
+/**
+ * The notice (the shape of drishti-core's notices: {id, text, tone}) for subscriptions that receive reduced detail, or null when none does.
+ * @param {{count: number, since: ?number}} reduced how many subscriptions are reduced, and the earliest start the server gave
+ * @param {function((string|number)): ?string} [fmt]
+ * @returns {?{id: string, text: string, tone: string}}
+ */
+export function fidelityNotice(reduced, fmt) {
+  if (!reduced || !reduced.count) { return null; }
+  const t = reduced.since != null ? (fmt || timeWords)(reduced.since) : null;
+  return { id: 'events.fidelity', text: 'Reduced detail: the latest value per item, not every change' + (t ? ' (since ' + t + ')' : ''), tone: 'warn' };
+}
+
 /**
  * What the badge shows for a connection and its feeds: the state kit's kind, the words, and the button (pure: the tests read it).
  * @param {{state: string, waitMs: ?number, at: number, reason: ?string, suspended: boolean}} st the last $events.state (at: when)
- * @param {{missed: number, waiting: number, now: number, server: boolean}} f missed: updates lost since the last Refresh; waiting: unsent publishes
+ * @param {{missed: number, waiting: number, now: number, server: boolean, reduced: ({count: number, since: ?number}|undefined), note: ({text: string}|undefined)}} f
+ *   missed: updates lost since the last Refresh; waiting: unsent publishes; reduced: subscriptions on reduced detail; note: words shown for a moment
  * @returns {{kind: string, text: string, detail: ?string, fix: ?string, tone: string}} fix: 'reconnect', 'refresh' or null
  */
 export function badgeView(st, f) {
@@ -41,6 +84,11 @@ export function badgeView(st, f) {
   if (s === 'closed') { return { kind: 'stale', text: st.suspended ? 'Paused' + waiting : 'Closed' + waiting, detail: null, fix: 'reconnect', tone: 'muted' }; }
   if (s === 'connecting' || s === 'idle') { return { kind: 'empty', text: 'Connecting' + waiting, detail: null, fix: null, tone: 'muted' }; }
   if (f.missed) { return { kind: 'stale', text: 'Missed ' + formatCount(f.missed) + (f.missed === 1 ? ' update' : ' updates'), detail: null, fix: 'refresh', tone: 'warn' }; }
+  if (f.reduced && f.reduced.count) {
+    const t = f.reduced.since != null ? timeWords(f.reduced.since) : null;
+    return { kind: 'stale', text: 'Reduced detail' + waiting, detail: t ? 'Since ' + t : null, fix: null, tone: 'warn' };
+  }
+  if (f.note) { return { kind: 'empty', text: f.note.text + waiting, detail: null, fix: null, tone: 'good' }; }
   return { kind: 'empty', text: 'Live' + waiting, detail: null, fix: null, tone: 'good' };
 }
 
@@ -48,14 +96,17 @@ export function badgeView(st, f) {
  * Draws the connection's and the feeds' state into an element, and keeps it current.
  * @param {HTMLElement} el
  * @param {Object} events an Events
- * @param {{refresh: function(): void, tickMs: number}} [o] refresh: what Refresh does after missed updates (default: forget the count)
+ * @param {{refresh: function(): void, tickMs: number, noteMs: number, onNotice: function(?Object): void}} [o] refresh: what Refresh does after missed updates
+ *   (default: forget the count); noteMs: how long 'Gap healed at ...' stays (default NOTE_SHOWN_MS); onNotice: told the fidelityNotice (or null) whenever it changes
  * @returns {function(): void} stops it
  */
 export function statusBadge(el, events, o) {
-  const opts = Object.assign({ tickMs: 1000 }, o);
+  const opts = Object.assign({ tickMs: 1000, noteMs: NOTE_SHOWN_MS }, o);
   const doc = el.ownerDocument, clock = events.clock;
   let st = { state: events.state, at: clock.now(), waitMs: null, reason: null };
-  let missed = 0, spoken = '', lastSpoke = -Infinity, pending = null, timer = null, stopped = false;
+  let missed = 0, note = null, noticeKey = null;
+  const reducedBy = new Map();
+  let spoken = '', lastSpoke = -Infinity, pending = null, timer = null, stopped = false;
   el.classList.add('drishti-events-badge');
   const box = h(doc, 'span', { cls: 'drishti-events-badge-state' });
   const voice = h(doc, 'span', { cls: 'drishti-visually-hidden', attrs: { role: 'status', 'aria-live': 'polite' } });
@@ -70,7 +121,13 @@ export function statusBadge(el, events, o) {
   const waitingNow = () => { const m = events.metrics(); return (m.outbox && m.outbox.count) || 0; };
   const draw = () => {
     if (stopped) { return; }
-    const v = badgeView(st, { missed: missed, waiting: waitingNow(), now: clock.now(), server: !!events._adapter('server') });
+    if (note && clock.now() >= note.until) { note = null; }
+    let since = null;
+    reducedBy.forEach((v) => { if (v !== null && (since === null || v < since)) { since = v; } });
+    const reduced = { count: reducedBy.size, since: since };
+    const notice = fidelityNotice(reduced), key = notice ? notice.text : null;
+    if (key !== noticeKey) { noticeKey = key; if (opts.onNotice) { opts.onNotice(notice); } }
+    const v = badgeView(st, { missed: missed, waiting: waitingNow(), now: clock.now(), server: !!events._adapter('server'), reduced: reduced, note: note });
     const fix = v.fix === 'reconnect' ? { label: 'Reconnect now', run: () => events.reconnect() }
       : v.fix === 'refresh' ? { label: 'Refresh', run: () => { missed = 0; if (opts.refresh) { opts.refresh(); } draw(); } } : undefined;
     showState(box, v.kind, { text: v.text, detail: v.detail || undefined, fix: fix, compact: true, role: 'presentation' });
@@ -81,7 +138,14 @@ export function statusBadge(el, events, o) {
   };
   const offs = [
     events.on('$events.state', (m) => { st = Object.assign({ at: clock.now() }, m.data); draw(); }),
-    events.on('$events.gap', (m) => { const g = m.data; if (!g.recoverable) { missed += Math.max(0, (g.to - g.from + 1) || 0); draw(); } })
+    events.on('$events.gap', (m) => { const g = m.data; if (!g.recoverable) { missed += Math.max(0, (g.to - g.from + 1) || 0); draw(); } }),
+    events.on('$events.healed', (m) => { note = { text: healedWords(m.data.at), until: clock.now() + opts.noteMs }; draw(); }),
+    events.on('$events.resync', (m) => { if (m.data.at != null) { note = { text: caughtUpWords(m.data.at), until: clock.now() + opts.noteMs }; draw(); } }),
+    events.on('$events.fidelity', (m) => {
+      const d = m.data;
+      if (d.mode === 'full') { reducedBy.delete(d.pattern); } else { reducedBy.set(d.pattern, d.since == null ? null : d.since); }
+      draw();
+    })
   ];
   const tick = () => { timer = clock.setTimeout(() => { draw(); tick(); }, opts.tickMs); };
   tick();

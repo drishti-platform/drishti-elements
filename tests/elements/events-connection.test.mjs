@@ -507,5 +507,5 @@ test('the codec: one frame or a batch; sizes in bytes; frames checked before use
   assert.equal(E.decodeFrames('"é"'.repeat(1), { maxBytes: 3 }).error, 'too-large');
   assert.equal(E.checkFrame({ t: 'msg', id: 'x'.repeat(65), topic: 'a' }), 'a msg frame has no id (or one longer than 64)');
   assert.equal(E.checkFrame({ t: 'res', re: 'r1' }), true);
-  assert.deepEqual(E.SERVER_FRAMES.length + E.CLIENT_FRAMES.length, 20);
+  assert.deepEqual(E.SERVER_FRAMES.length + E.CLIENT_FRAMES.length, 21);
 });
