@@ -189,7 +189,7 @@ export function reportSeries(spec, res, other) {
   const ai = tb.at(axis);
   const cats = [], labels = [];
   const seen = new Map();
-  tb.rows.forEach((r) => { const k = String(r[ai]); if (!seen.has(k)) { seen.set(k, cats.length); cats.push(r[ai]); labels.push(r[ai] == null ? '–' : tb.isMasked(axis) ? '•••' : String(r[ai])); } });
+  tb.rows.forEach((r) => { const k = String(r[ai]); if (!seen.has(k)) { seen.set(k, cats.length); cats.push(r[ai]); labels.push(r[ai] == null ? '–' : tb.isMasked(axis) ? tb.restricted(axis) : String(r[ai])); } });
   const series = [];
   if (legend && tb.at(legend) >= 0) {
     const li = tb.at(legend), mi = tb.at(measures[0]);
@@ -483,7 +483,7 @@ function gauge(spec, res, env) {
   const tm = (spec.wells.target || [])[0];
   const target = tm ? row[tb.at(tm)] : null;
   const f = spec.format || {};
-  if (typeof value !== 'number') { return empty(tb.isMasked(m) ? '•••' : 'No value.'); }
+  if (typeof value !== 'number') { return empty(tb.isMasked(m) ? tb.restricted(m) : 'No value.'); }
   const max = typeof f.max === 'number' ? f.max : typeof target === 'number' ? target * 1.25 : Math.max(Math.abs(value) * 1.25, 1);
   const min = typeof f.min === 'number' ? f.min : 0;
   const t = env.t;
@@ -557,7 +557,8 @@ function histogram(spec, res, env) {
   const tb = reportTable(res);
   const bi = tb.at('bin'), ci = tb.at('count');
   const measure = (spec.wells.values || [])[0];
-  if (tb.isMasked('count') || (res.meta && (res.meta.masked || []).indexOf(measure) >= 0)) { return empty('•••'); }
+  if (tb.isMasked('count')) { return empty(tb.restricted('count')); }
+  if (res.meta && (res.meta.masked || []).indexOf(measure) >= 0) { return empty(tb.restricted(measure)); }
   if (!tb.rows.length) { return empty(); }
   const t = env.t;
   const f = spec.format || {};
@@ -582,7 +583,7 @@ function box(spec, res, env) {
   const tb = reportTable(res);
   const measure = (spec.wells.values || [])[0];
   const field = (spec.wells.axis || [])[0] || null;
-  if (res.meta && (res.meta.masked || []).indexOf(measure) >= 0) { return empty('•••'); }
+  if (res.meta && (res.meta.masked || []).indexOf(measure) >= 0) { return empty(tb.restricted(measure)); }
   if (!tb.rows.length) { return empty(); }
   const t = env.t;
   const nf = env.numFmt(measure), F = (v) => env.fmt(v, nf);

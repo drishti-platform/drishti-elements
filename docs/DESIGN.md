@@ -34,13 +34,30 @@ a second copy from growing beside them (section 10).
 | **drishti-grid** | the grid and its pivot in three layouts, tree data, ranges, cell editing, the live-set mode, export, the AG Grid-style adapter | core, inputs, chart |
 | **drishti-data** | one data-source contract (memory, REST pages, server-side rows, Arrow, live), the Arrow client | core |
 | **drishti-events** | events in the page, across tabs and with a server (WebSocket, Server-Sent Events): topics with wildcards, publish and subscribe, request and reply, streams, routes, reconnect and resume; the one home of every connection to a server | core |
-| **drishti-tree** | hierarchies in four modes of one component: the tree grid, the org chart, the sunburst, the icicle; measures with non-additive ones asked of the host; an edit mode that proposes moves; the outline of an authoring screen | core, inputs, grid |
+| **drishti-tree** | hierarchies in four modes of one component: the tree grid, the org chart, the sunburst, the icicle; measures with non-additive ones asked of the host; an edit mode that proposes moves; the outline of an authoring screen; and the spans component, one time axis for a trace, a Gantt chart and a timeline | core, inputs, grid |
 | **drishti-graph** | networks on a canvas for thousands of nodes: force, layered, radial, circular and grouped layouts, paths, groups, selection, an adjacency table | core, inputs, grid |
 | **drishti-designer** | the designer kit: the layout canvas over a layout model, palette, inspector, outline, YAML pane, undo and redo on one command stack, the designer shell | core, inputs, tree |
 | **drishti-views** | whole screens from a ViewModel: the specification's validator (contract 1.x, a pinned copy of drishti-rachana's schema), the painter (the screen, the panels' frames and states, the layout, every kind of contract 1, the frames of the live stream conflated, a live stream over drishti-events), the datasets of contract 1.1 (inline, by name, Arrow, pages, a server-side row model; rows patches by key) and the kinds that read them (`grid` on drishti-grid, `tree` on drishti-tree, `chart` on drishti-chart over a derived read), map points as bubbles, `<elements-view>`, the builders of views and frames and `sse()`, and the registry of panel kinds; a library (drishti-grid, drishti-tree, drishti-chart, drishti-graph, drishti-data) is loaded only for a view that needs it | core |
 
 A library that draws a choice draws it with drishti-inputs' `Select`, so the grid, the chart, the graph and the tree require inputs. Nothing
 depends on a host: a library names no host route and needs no host page (section 4).
+
+### The spans component (drishti-tree)
+
+One component draws everything that is a row with a start and an end on a shared time axis. A span is `{id, parent, label, kind, start, end,
+status, after, markers, values}`; the host's words (kind, status) are never named by the library, a status word becomes a tone through
+`options.tones`. **One implementation, three modes by configuration:** `tree` (a trace: parents above their children), `gantt` (the same rows
+plus dependencies, `after: [ids]`, drawn as links from the end of what a span waits for), `timeline` (the parents ignored: a flat list in start
+order). A span with no end is open and grows to the clock's now (`options.now`, drawn again every `liveMs`). The engine (`SpansModel`) is pure:
+the open state, the window (zoom, pan, reset), the cut line (and what was running at it), figures (an additive one sums the children when a parent
+has none of its own; a non-additive one, marked with a lozenge, is never summed), `applyTransaction({add, update, remove})` for a live trace, the
+layout of a window in pixels, and `table()`. The view (`Spans`, `<drishti-spans>`) draws a virtual treegrid of names (only the rows in view are
+made), the axis as one SVG, the toolbar and a table of the same spans in a disclosure as the text alternative. Keys: arrows walk, Right and Left
+open, close and go up, Enter selects, `+` and `-` zoom, `c` cuts at the span's start, `x` removes the cut, Shift+PageUp and Shift+PageDown pan; a
+drag on the axis pans, a click puts the cut line, Ctrl+wheel zooms. A restricted label or figure is drawn by drishti-core's `maskChip` and written
+as "Restricted (<word>)" in the table. Events: `select`, `openChanged`, `modeChanged`, `windowChanged`, `cutChanged` (DOM events
+`drishti:spans-<name>`). Colours are tokens, positions go through CSSOM: nothing is inline, so a strict CSP holds. Run compare and the registered
+views kind come after this (ELM-025, RCH-008).
 
 ## 3. The rules every library keeps
 

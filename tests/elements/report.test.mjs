@@ -111,7 +111,7 @@ test('waterfall steps to a total; gauge to a target; no rows say so; a masked fi
   assert.equal(g.option.series[0].max, 3.75);
   assert.equal(g.alt, 'Use: 10 of target 3');
   assert.deepEqual(R.reportOption({ id: 'e', type: 'line', wells: { axis: ['desk'], values: ['pnl'] } }, answer(['desk', 'pnl'], []), env()), { empty: R.REPORT_NO_DATA });
-  assert.deepEqual(R.reportOption({ id: 'g', type: 'gauge', wells: { values: ['pnl'] } }, answer(['pnl'], [[null]], { masked: ['pnl'] }), env()), { empty: '•••' });
+  assert.deepEqual(R.reportOption({ id: 'g', type: 'gauge', wells: { values: ['pnl'] } }, answer(['pnl'], [[null]], { masked: ['pnl'] }), env()), { empty: 'Restricted' });
   assert.equal(R.reportOption({ id: 'x', type: 'table', wells: {} }, DESKS, env()), null);
 });
 

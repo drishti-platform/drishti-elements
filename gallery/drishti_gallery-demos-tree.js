@@ -140,4 +140,44 @@
       return { tag: 'drishti-tree', ctor: 'Tree', library: 'drishti-tree', attrs: { mode: values.mode, density: values.density }, options: o, jsOptions: typed(values, ['mode', 'density']), names: names, given: Array.from(new Set(names.values())) };
     }
   }));
+  /** A synthetic load run as a trace: a job, its steps and calls, one still running, markers on the way; figures with a non-additive p99. */
+  function loadRun(ctx) {
+    return ctx.memo('spans-run', () => {
+      const rows = [{ id: 'run', label: 'Nightly load (synthetic)', kind: 'job', start: 0, end: 9200, status: 'ok', values: { rows: 1180000, p99: 41 } }];
+      const step = (id, label, start, end, rowsN, p99, extra) => rows.push(Object.assign({ id: id, parent: 'run', label: label, kind: 'step', start: start, end: end, status: 'ok', values: { rows: rowsN, p99: p99 } }, extra || {}));
+      step('read', 'Read files', 0, 2400, 1180000, 12, { markers: [{ at: 1500, label: 'slow disk', tone: 'warn' }] });
+      step('parse', 'Parse', 2400, 5200, 1180000, 33, { after: ['read'] });
+      step('write', 'Write the table', 5200, 8700, 1180000, 41, { after: ['parse'], status: 'warn' });
+      step('index', 'Build the index', 5200, null, 0, 9, { after: ['parse'] });
+      [['c1', 'part 1', 5200, 6400], ['c2', 'part 2', 6400, 7600], ['c3', 'part 3', 7600, 8700]].forEach((c, i) => rows.push({ id: c[0], parent: 'write', label: c[1], kind: 'call', start: c[2], end: c[3],
+        status: i === 1 ? 'failed' : 'ok', after: i ? ['c' + i] : [], values: { rows: 393000 + i * 1000, p99: 30 + i * 6 }, markers: i === 1 ? [{ at: 7000, label: 'retry after a timeout', tone: 'bad' }] : [] }));
+      rows.push({ id: 'audit', parent: 'run', label: { $masked: true, reason: 'audit' }, kind: 'step', start: 8700, end: 9200, status: 'ok', after: ['write'], values: { rows: { $masked: true, reason: 'audit' }, p99: 3 } });
+      return rows;
+    });
+  }
+
+  demos.push(treeDemo({
+    id: 'spans', title: 'Spans: trace, Gantt, timeline', about: 'drishti_spans-view.js', types: ['SpansOptions', 'Span', 'SpanMeasure'], events: ['SPANS_EVENTS'], keys: [],
+    summary: 'One time-axis component, three modes by configuration: a trace (parents above children on a shared axis), a Gantt chart (the same rows with dependencies) and a timeline (parents ignored). A span with no end is open and grows with the clock; markers, figures (the non-additive one marked, never summed), zoom, pan, a cut line that says what was running, and a table of every span as the text alternative.',
+    extra: [{ name: 'mode', control: { kind: 'select', values: ['tree', 'gantt', 'timeline'] }, desc: 'How the same rows are drawn.' }, { name: 'density', control: { kind: 'select', values: ['comfortable', 'compact', 'terminal'] }, desc: 'Row height and type size.' },
+      { name: 'openDepth', control: { kind: 'number' }, desc: 'Spans open down to this depth at the start (-1: all).' }],
+    values: { mode: 'tree', density: 'compact', openDepth: 1 },
+    examples: [{ title: 'A trace', values: {} }, { title: 'A Gantt chart: the dependencies drawn', values: { mode: 'gantt', openDepth: -1 } }, { title: 'A timeline: parents ignored', values: { mode: 'timeline' } },
+      { title: 'Terminal density, everything open', values: { density: 'terminal', openDepth: -1 } }],
+    build: function (values, ctx) {
+      const rows = loadRun(ctx), measures = [{ field: 'rows', label: 'Rows', format: (v) => Number(v).toLocaleString('en-US') }, { field: 'p99', label: 'p99 ms', additive: false }];
+      const o = Object.assign({ rows: rows, measures: measures, label: 'A nightly load', height: 320, liveMs: 0, now: () => 9800, tones: { warn: 'warn' } }, typed(values, ['openDepth', 'density', 'mode']));
+      const names = new Map([[rows, 'rows'], [measures, 'measures']]);
+      return { tag: 'drishti-spans', ctor: 'Spans', library: 'drishti-tree', attrs: { mode: values.mode, density: values.density }, options: o, jsOptions: typed(values, ['mode', 'density']),
+        names: names, given: Array.from(new Set(names.values())) };
+    },
+    mount: function (host, values, ctx) {
+      ctx.E.core.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
+      const el = host.ownerDocument.createElement('drishti-spans'), b = this.build(values, ctx);
+      Object.keys(b.attrs).forEach((k) => { if (b.attrs[k]) { el.setAttribute(k, String(b.attrs[k])); } });
+      host.appendChild(el);
+      el.options = b.options;
+      return { target: el, element: el, ready: Promise.resolve(), destroy: () => el.remove() };
+    }
+  }));
 }(typeof window !== 'undefined' ? window : globalThis));
