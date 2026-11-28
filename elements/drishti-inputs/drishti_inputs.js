@@ -3296,6 +3296,7 @@
     var fieldsOf = __m["src/drishti_schema.js"].fieldsOf, defaults = __m["src/drishti_schema.js"].defaults, getPath = __m["src/drishti_schema.js"].getPath, setPath = __m["src/drishti_schema.js"].setPath, conditionHolds = __m["src/drishti_schema.js"].conditionHolds, validate = __m["src/drishti_schema.js"].validate, visibleValue = __m["src/drishti_schema.js"].visibleValue, changes = __m["src/drishti_schema.js"].changes, currencyOf = __m["src/drishti_schema.js"].currencyOf, offeredValues = __m["src/drishti_schema.js"].offeredValues;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, uid = __m["src/drishti_inputs-dom.js"].uid;
     var Combobox = __m["src/drishti_combobox.js"].Combobox;
+    var button = __m["src/drishti_button.js"].button;
     var drawField = __m["src/drishti_form-fields.js"].drawField, defaultWidget = __m["src/drishti_form-fields.js"].defaultWidget, writeNames = __m["src/drishti_form-fields.js"].writeNames;
     class Form extends InputBase {
       constructor(host, options) {
@@ -3350,8 +3351,8 @@
         else if (Array.isArray(this.o.submits) && this.o.submits.length) {
           const list = this.o.submits.filter((a) => a && a.id && a.label), main = Math.max(0, list.findIndex((a) => a.primary));
           list.forEach((a, i) => {
-            const b = this.el('button', { cls: 'di-btn' + (i === main ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), text: String(a.label), attrs: { type: i === main ? 'submit' : 'button' }, data: { act: 'submit', submit: String(a.id) },
-              on: { click: (e) => { e.preventDefault(); this.submit(String(a.id)); } } });
+            const b = button(this.doc, { variant: 'bare', cls: 'di-btn' + (i === main ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), label: String(a.label), attrs: { type: i === main ? 'submit' : 'button' }, data: { act: 'submit', submit: String(a.id) },
+              onClick: (e) => { e.preventDefault(); this.submit(String(a.id)); } });
             if (i === main) { this.submitBtn = b; }
             this.submitBtns.push(b);
             bar.appendChild(b);
@@ -3618,6 +3619,7 @@
     var announce = __lib("drishti-core").announce;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase;
     var Form = __m["src/drishti_form.js"].Form;
+    var button = __m["src/drishti_button.js"].button;
     class GuardedAction extends InputBase {
       constructor(options) {
         const place = options.host || options.document.body, holder = place.ownerDocument.createElement('div');   // the dialog's own holder: the page's body is never classed or emptied
@@ -3657,9 +3659,9 @@
         }
         this.msg = this.el('div', { cls: 'di-msg', attrs: { id: rid + '-msg', 'aria-live': 'polite' } });
         kids.push(this.msg);
-        this.buttons = this.acts.map((a, i) => this.el('button', { cls: 'di-btn' + (i === 0 ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), text: a.label, attrs: { type: 'button' }, data: { act: 'guarded', action: a.id },
-          on: { click: () => this.choose(a, i === 0) } }));
-        this.cancelBtn = this.el('button', { cls: 'di-btn', text: o.cancelLabel || 'Cancel', attrs: { type: 'button' }, data: { act: 'cancel' }, on: { click: () => this.cancel() } });
+        this.buttons = this.acts.map((a, i) => button(this.doc, { variant: 'bare', cls: 'di-btn' + (i === 0 ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), label: a.label, data: { act: 'guarded', action: a.id },
+          onClick: () => this.choose(a, i === 0) }));
+        this.cancelBtn = button(this.doc, { variant: 'bare', cls: 'di-btn', label: o.cancelLabel || 'Cancel', data: { act: 'cancel' }, onClick: () => this.cancel() });
         kids.push(this.el('div', { cls: 'di-form-actions' }, this.buttons.concat([this.cancelBtn])));
         kids.forEach((k) => { if (k) { this.dlg.appendChild(k); } });
         this.dlg.addEventListener('cancel', (e) => { e.preventDefault(); this.cancel(); });

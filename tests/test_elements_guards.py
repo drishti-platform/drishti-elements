@@ -179,7 +179,7 @@ def test_no_hand_written_html_escape_outside_drishti_core():
 # the count only falls (lower HAND_MADE_IN_LIBRARIES when one moves onto Button) and a new one fails.
 HAND_BUTTON = re.compile(r"\bh\(\s*[\w.]+,\s*'button'|\bel\(\s*'button'|createElement\(\s*'button'\s*\)|\bmake\(\s*\w+,\s*'button'|<button\b")
 SCREENS = ["gallery/*.js", "elements/drishti-chart/src/drishti_chart-studio.js"]
-HAND_MADE_IN_LIBRARIES = 168   # 3.4.0 integration: the spans toolbar and mode buttons and the guarded-action buttons (e4, e5) are counted; they move onto Button in a later pass
+HAND_MADE_IN_LIBRARIES = 164   # the count only falls: spans (drishti_spans-view.js), guarded action and form (drishti_guarded-action.js, drishti_form.js) and views forms (drishti_views-forms.js) use Button / buttonEl
 
 
 def _hand_buttons(path):
@@ -197,8 +197,10 @@ def test_the_gallery_and_the_chart_studio_make_no_button_by_hand():
 
 
 def test_the_libraries_hand_made_buttons_only_fall():
-    n = sum(len(_hand_buttons(p)) for p in sorted((ROOT / "elements").glob("*/src/*.js")) if p.name != "drishti_button.js")
-    assert n <= HAND_MADE_IN_LIBRARIES, f"{n} hand-made buttons in the libraries, at most {HAND_MADE_IN_LIBRARIES}: use Button"
+    per = {p: _hand_buttons(p) for p in sorted((ROOT / "elements").glob("*/src/*.js")) if p.name != "drishti_button.js"}
+    n = sum(len(v) for v in per.values())
+    files = ", ".join(f"{p.relative_to(ROOT)} ({len(v)})" for p, v in per.items() if v)
+    assert n <= HAND_MADE_IN_LIBRARIES, f"{n} hand-made buttons in the libraries, at most {HAND_MADE_IN_LIBRARIES}: use Button (drishti-inputs) or buttonEl (drishti-core) for the new one. Files holding them: {files}"
 
 
 def test_the_hand_made_button_check_sees_each_form():

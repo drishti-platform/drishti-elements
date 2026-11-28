@@ -18,7 +18,7 @@
    Cancel. Submit hands the values to the painter's fire (a refused submit shows the messages the host's check hook answered, each at its
    field; nothing is evaluated here: the rules are the Rachana runtime's), Cancel runs the cancel effects without checks. An action button
    fires its place in the panel's list; confirm asks first; a requires is enabled only when the host's allowed hook answers true (no hook, or any other answer: disabled). */
-import { h, openDialog, closeDialog, isObject } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, openDialog, closeDialog, isObject } from '../../drishti-core/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
 import { say } from './drishti_views-cells.js';
 import { formFields } from './drishti_views-state.js';
@@ -144,7 +144,7 @@ export function drawActions(ctx, panel, into) {
   into.hidden = !acts.length;
   acts.forEach((a, i) => {
     const past = !!(ctx.readOnly && ctx.readOnly()), allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
-    const b = h(doc, 'button', { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { type: 'button', 'data-action': String(a.id), disabled: allowed && !past ? null : '', 'data-historical-off': allowed && past ? '' : null } });
+    const b = buttonEl(doc, { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { 'data-action': String(a.id), disabled: allowed && !past ? null : '', 'data-historical-off': allowed && past ? '' : null } });
     b.addEventListener('click', () => {
       const go = () => ctx.fire(String(panel.id), 'action', i);
       if (a.confirm === true || (typeof a.confirm === 'string' && a.confirm)) { ctx.ask(typeof a.confirm === 'string' ? a.confirm : say(ctx.messages, 'sure', { label: String(a.label) })).then((ok) => { if (ok) { go(); } }); } else { go(); }

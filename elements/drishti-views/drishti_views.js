@@ -1062,7 +1062,7 @@
   })();
   /* ---- src/drishti_views-forms.js ---- */
   __m["src/drishti_views-forms.js"] = (function () {
-    var h = __lib("drishti-core").h, openDialog = __lib("drishti-core").openDialog, closeDialog = __lib("drishti-core").closeDialog, isObject = __lib("drishti-core").isObject;
+    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, openDialog = __lib("drishti-core").openDialog, closeDialog = __lib("drishti-core").closeDialog, isObject = __lib("drishti-core").isObject;
     var defineKind = __m["src/drishti_views-kinds.js"].defineKind;
     var say = __m["src/drishti_views-cells.js"].say;
     var formFields = __m["src/drishti_views-state.js"].formFields;
@@ -1147,7 +1147,7 @@
       into.hidden = !acts.length;
       acts.forEach((a, i) => {
         const past = !!(ctx.readOnly && ctx.readOnly()), allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
-        const b = h(doc, 'button', { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { type: 'button', 'data-action': String(a.id), disabled: allowed && !past ? null : '', 'data-historical-off': allowed && past ? '' : null } });
+        const b = buttonEl(doc, { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { 'data-action': String(a.id), disabled: allowed && !past ? null : '', 'data-historical-off': allowed && past ? '' : null } });
         b.addEventListener('click', () => {
           const go = () => ctx.fire(String(panel.id), 'action', i);
           if (a.confirm === true || (typeof a.confirm === 'string' && a.confirm)) { ctx.ask(typeof a.confirm === 'string' ? a.confirm : say(ctx.messages, 'sure', { label: String(a.label) })).then((ok) => { if (ok) { go(); } }); } else { go(); }

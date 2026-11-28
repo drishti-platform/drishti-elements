@@ -24,6 +24,7 @@
 import { announce } from '../../drishti-core/src/drishti_index.js';
 import { InputBase } from './drishti_inputs-dom.js';
 import { Form } from './drishti_form.js';
+import { button } from './drishti_button.js';
 
 /**
  * @typedef {Object} PreviewItem
@@ -114,9 +115,9 @@ export class GuardedAction extends InputBase {
     }
     this.msg = this.el('div', { cls: 'di-msg', attrs: { id: rid + '-msg', 'aria-live': 'polite' } });
     kids.push(this.msg);
-    this.buttons = this.acts.map((a, i) => this.el('button', { cls: 'di-btn' + (i === 0 ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), text: a.label, attrs: { type: 'button' }, data: { act: 'guarded', action: a.id },
-      on: { click: () => this.choose(a, i === 0) } }));
-    this.cancelBtn = this.el('button', { cls: 'di-btn', text: o.cancelLabel || 'Cancel', attrs: { type: 'button' }, data: { act: 'cancel' }, on: { click: () => this.cancel() } });
+    this.buttons = this.acts.map((a, i) => button(this.doc, { variant: 'bare', cls: 'di-btn' + (i === 0 ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), label: a.label, data: { act: 'guarded', action: a.id },
+      onClick: () => this.choose(a, i === 0) }));
+    this.cancelBtn = button(this.doc, { variant: 'bare', cls: 'di-btn', label: o.cancelLabel || 'Cancel', data: { act: 'cancel' }, onClick: () => this.cancel() });
     kids.push(this.el('div', { cls: 'di-form-actions' }, this.buttons.concat([this.cancelBtn])));
     kids.forEach((k) => { if (k) { this.dlg.appendChild(k); } });
     this.dlg.addEventListener('cancel', (e) => { e.preventDefault(); this.cancel(); });

@@ -1535,7 +1535,7 @@
   })();
   /* ---- src/drishti_spans-view.js ---- */
   __m["src/drishti_spans-view.js"] = (function () {
-    var h = __lib("drishti-core").h, announce = __lib("drishti-core").announce, formatDuration = __lib("drishti-core").formatDuration, isMasked = __lib("drishti-core").isMasked, maskChip = __lib("drishti-core").maskChip, maskText = __lib("drishti-core").maskText, EventBus = __lib("drishti-core").EventBus, DENSITIES = __lib("drishti-core").DENSITIES;
+    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, announce = __lib("drishti-core").announce, formatDuration = __lib("drishti-core").formatDuration, isMasked = __lib("drishti-core").isMasked, maskChip = __lib("drishti-core").maskChip, maskText = __lib("drishti-core").maskText, EventBus = __lib("drishti-core").EventBus, DENSITIES = __lib("drishti-core").DENSITIES;
     var SpansModel = __m["src/drishti_spans-model.js"].SpansModel, SPAN_MODES = __m["src/drishti_spans-model.js"].SPAN_MODES, axisTicks = __m["src/drishti_spans-model.js"].axisTicks;
     var svg = __m["src/drishti_tree-draw.js"].svg;
     const SPANS_EVENTS = Object.freeze(['select', 'openChanged', 'modeChanged', 'windowChanged', 'cutChanged']);
@@ -1600,11 +1600,11 @@
       }
       toolbar() {
         const d = this.doc, modes = (this.o.modes || SPAN_MODES).filter((m) => SPAN_MODES.indexOf(m) >= 0);
-        const btn = (act, text, title) => h(d, 'button', { cls: 'dt-btn', text: text, attrs: { type: 'button', 'data-act': act, title: title, 'aria-label': title } });
+        const btn = (act, text, title) => buttonEl(d, { cls: 'dt-btn', text: text, attrs: { 'data-act': act, title: title, 'aria-label': title } });
         const bar = h(d, 'div', { cls: 'ds-tb', attrs: { role: 'toolbar', 'aria-label': 'Spans controls' } });
         if (modes.length > 1) {
           const seg = h(d, 'div', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': 'View' } });
-          modes.forEach((m) => seg.appendChild(h(d, 'button', { text: MODE_NAMES[m], attrs: { type: 'button', 'data-mode': m, 'aria-pressed': String(m === this.model.mode) },
+          modes.forEach((m) => seg.appendChild(buttonEl(d, { text: MODE_NAMES[m], attrs: { 'data-mode': m, 'aria-pressed': String(m === this.model.mode) },
             on: { click: () => this.setMode(m) } })));
           bar.appendChild(seg);
         }

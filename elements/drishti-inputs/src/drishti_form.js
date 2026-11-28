@@ -27,6 +27,7 @@ import { announce } from '../../drishti-core/src/drishti_index.js';
 import { fieldsOf, defaults, getPath, setPath, conditionHolds, validate, visibleValue, changes, currencyOf, offeredValues } from './drishti_schema.js';
 import { InputBase, uid } from './drishti_inputs-dom.js';
 import { Combobox } from './drishti_combobox.js';
+import { button } from './drishti_button.js';
 import { drawField, defaultWidget, writeNames } from './drishti_form-fields.js';
 
 /**
@@ -139,8 +140,8 @@ export class Form extends InputBase {
     else if (Array.isArray(this.o.submits) && this.o.submits.length) {
       const list = this.o.submits.filter((a) => a && a.id && a.label), main = Math.max(0, list.findIndex((a) => a.primary));
       list.forEach((a, i) => {
-        const b = this.el('button', { cls: 'di-btn' + (i === main ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), text: String(a.label), attrs: { type: i === main ? 'submit' : 'button' }, data: { act: 'submit', submit: String(a.id) },
-          on: { click: (e) => { e.preventDefault(); this.submit(String(a.id)); } } });
+        const b = button(this.doc, { variant: 'bare', cls: 'di-btn' + (i === main ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), label: String(a.label), attrs: { type: i === main ? 'submit' : 'button' }, data: { act: 'submit', submit: String(a.id) },
+          onClick: (e) => { e.preventDefault(); this.submit(String(a.id)); } });
         if (i === main) { this.submitBtn = b; }
         this.submitBtns.push(b);
         bar.appendChild(b);

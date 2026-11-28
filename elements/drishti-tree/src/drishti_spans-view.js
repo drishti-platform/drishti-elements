@@ -19,7 +19,7 @@
    disclosure, made when opened). One drawing for a trace, a Gantt and a timeline: the mode only changes which rows are shown and whether
    links are drawn. Colours are tokens (classes in drishti_tree.css), heights and positions go through CSSOM, nothing is inline. A
    restricted label or figure is the one restricted chip, and "Restricted (<word>)" in the table. */
-import { h, announce, formatDuration, isMasked, maskChip, maskText, EventBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, announce, formatDuration, isMasked, maskChip, maskText, EventBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
 import { SpansModel, SPAN_MODES, axisTicks } from './drishti_spans-model.js';
 import { svg } from './drishti_tree-draw.js';
 
@@ -121,11 +121,11 @@ export class Spans {
   /** @private */
   toolbar() {
     const d = this.doc, modes = (this.o.modes || SPAN_MODES).filter((m) => SPAN_MODES.indexOf(m) >= 0);
-    const btn = (act, text, title) => h(d, 'button', { cls: 'dt-btn', text: text, attrs: { type: 'button', 'data-act': act, title: title, 'aria-label': title } });
+    const btn = (act, text, title) => buttonEl(d, { cls: 'dt-btn', text: text, attrs: { 'data-act': act, title: title, 'aria-label': title } });
     const bar = h(d, 'div', { cls: 'ds-tb', attrs: { role: 'toolbar', 'aria-label': 'Spans controls' } });
     if (modes.length > 1) {
       const seg = h(d, 'div', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': 'View' } });
-      modes.forEach((m) => seg.appendChild(h(d, 'button', { text: MODE_NAMES[m], attrs: { type: 'button', 'data-mode': m, 'aria-pressed': String(m === this.model.mode) },
+      modes.forEach((m) => seg.appendChild(buttonEl(d, { text: MODE_NAMES[m], attrs: { 'data-mode': m, 'aria-pressed': String(m === this.model.mode) },
         on: { click: () => this.setMode(m) } })));
       bar.appendChild(seg);
     }
