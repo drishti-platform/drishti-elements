@@ -31,7 +31,8 @@ CSS = Path(__file__).resolve().parent.parent / "css"
 # core raised to 190,000 (185,217 with the aggregation engine and the shared helpers folded in from the grid, views, chart and others; the other bundles shrank);
 # the chart again for the generic kinds (segmented scatter, matrix, lollipop, 3D trace, heatmap tracks)
 BUNDLES = {"drishti-core": 240_000, "drishti-inputs": 320_000, "drishti-grid": 610_000, "drishti-tree": 170_000, "drishti-designer": 170_000,
-           "drishti-data": 52_000, "drishti-chart": 320_000, "drishti-graph": 165_000,
+           "drishti-data": 64_000,   # data raised to 64,000 for the Data Protocol wire: Arrow and NDJSON pages, the bridge, filtered and windowed follow (60,472 with it; 52,000 before)
+            "drishti-chart": 320_000, "drishti-graph": 165_000,
            "drishti-views": 288_000,   # drishti-views: 277,948 with the inert renderer, the historical state and the panel notices (3.4.0), plus about 3%; 276,000 before: 263,045 with the controls drawn by the painter (drishti_views-controls.js, 3.3.2), plus about 5%; 255,000 before: 243,056 with the table tools (column funnels, Chart any table), the host's sheets and the engine loading (3.2.1), plus about 5%; 232,000 before: 225,026 with the form panel, the actions and the control change (forms.js), 210,615 before; 210,615 with contract 1.2 (state, effects, marks that fire; the live kind, bullet, the series legend, the point event; was 182,651 with 1.1), plus about 5%
            "drishti-events": 200_000}  # drishti-events: 190,414 when 3.0.0 was made ready, plus about 5% (the design's 110,000 assumed far
 #                                     less JSDoc and no shared hub, metrics, recorder or badge; a part of its own is the way to grow further)

@@ -27,22 +27,18 @@
      changes                               subscribe(fn): keyed patches in order of seq, resync on a gap, another epoch or a seq jump
      write                                 a change to a live table with its id (a ULID), answered applied, queued, held or refused
 
-   Transport: fetch only (the host's own: cookies and headers are the host's; the client adds none but the ones given), JSON rows. Arrow
-   pages and the in-process bridge are not in this client; Arrow tables are read by arrowSource. */
+   form                                  rows as JSON (default), Arrow IPC pages (a table whose can has arrow; the vendored Arrow JS, loaded on
+                                         the first page) or NDJSON pages, all read into the same page
+     bridge                                the in-process bridge (PROTOCOL 12) instead of fetch: requests and changes as bridge messages
+     follow options                        filter (only matching rows), everyMs (conflated), window({keys, top}) with setWindow(keys, top)
+                                         (PROTOCOL 16), a host's own `subscribe`; a read as of a time is never followed
+
+   Transport: fetch (the host's own: cookies and headers are the host's; the client adds none but the ones given) or the bridge. The wire
+   (Arrow and NDJSON pages, the bridge, the change stream) is drishti_rdp-wire.js, the one implementation Rachana's runtime uses too. */
 import { registerMaskReasons, normalizeNotices, fetcher } from '../../drishti-core/src/drishti_index.js';
 import { rowRequest } from './drishti_sources.js';
-
-/** A Data Protocol error: the code (rdp.*), the HTTP status and the host's error object. */
-export class RdpError extends Error {
-  /** @param {number} status the HTTP status (0: raised here) @param {Object} [error] the host's error object (code, message, ...) */
-  constructor(status, error) {
-    super((error && error.message) || ('the host answered ' + status));
-    this.name = 'RdpError';
-    this.status = status;
-    this.code = (error && error.code) || 'rdp.internal';
-    this.error = error || {};
-  }
-}
+import { arrowLib } from './drishti_arrow.js';
+import { RdpError, RdpBridge, rdpArrowPage, rdpNdjsonPage, rdpFollow } from './drishti_rdp-wire.js';
 
 /**
  * The rows of a page as objects, from either JSON form (columnar-by-row or objects).
@@ -127,6 +123,7 @@ export function toRdpSort(sortModel) {
 }
 
 const AGG = { sum: 'sum', min: 'min', max: 'max', avg: 'avg', count: 'count', distinct: 'distinct', median: 'median' };
+const ARROW = 'application/vnd.apache.arrow.stream';
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 /**
@@ -165,16 +162,25 @@ export function rdpKeyId(key, row) { return (key || []).map((k) => String(row[k]
  * @param {function(Object[]): void} [o.onNotices] each answer's notices
  * @param {function(string): void} [o.onRefused] a refusal in words (a restricted column asked to sort, filter or group)
  * @param {string|function(): string} [o.csrf] sent as X-Rachana-CSRF with a write
+ * @param {string} [o.form] the row form asked: 'json' (default), 'arrow' (a table whose can has arrow; JSON otherwise) or 'ndjson'
+ * @param {Object} [o.arrow] the Arrow JS module (default: the page's, else the vendored one, loaded on the first Arrow page)
+ * @param {{post: function(Object), listen: function(function): function}} [o.bridge] the in-process bridge (PROTOCOL 12) instead of fetch
+ * @param {Object} [o.filter] (live) a filter tree for the change stream: only the matching rows (needs changes.filter)
+ * @param {number} [o.everyMs] (live) conflate the change stream to at most one message per everyMs (PROTOCOL 8.4)
+ * @param {{keys: Array, top: boolean}} [o.window] (live) a windowed stream: only the patches of the keys the page shows (needs changes.window)
+ * @param {function} [o.subscribe] a host's own change stream: (table, after, onFrame, onError, {filter, everyMs, window}) => stop
  * @returns {Object} a DataSource with schema(), baseDocument(), notices(), historical(), restrictedColumns(), setAsOf(v), write(change),
  *   subscribe(fn) and the capabilities the table declares
  */
 export function rdpSource(o) {
-  if (!o || !o.base || !o.table) { throw new Error('rdpSource needs a base address and a table'); }
-  const base = String(o.base).replace(/\/$/, ''), f = fetcher(o.fetch), table = encodeURIComponent(o.table);
+  if (!o || !(o.base || o.bridge) || !o.table) { throw new Error('rdpSource needs a base address (or a bridge) and a table'); }
+  const base = String(o.base || '').replace(/\/$/, ''), f = fetcher(o.fetch), table = encodeURIComponent(o.table);
+  const bridge = o.bridge ? new RdpBridge(o.bridge) : null, form = o.form || 'json';
+  let subId = null;                    // the windowed stream's subscription (its subd frame)
   let asOf = o.asOf || null, schemaP = null, baseP = null, notices = [], historical = false, version = null;
   const cursors = new Map();            // a table without offset: the cursor that starts each offset, per query
   const state = { cursorKey: '' };
-  const send = (method, path, body, ok) => f(base + path, { method: method, credentials: 'same-origin',
+  const send = (method, path, body, ok) => bridge ? (path === '' ? Promise.resolve(null) : bridge.request(method, path, body)) : f(base + path, { method: method, credentials: 'same-origin',
     headers: Object.assign({ Accept: 'application/json' }, body !== undefined ? { 'Content-Type': 'application/json' } : {}, o.headers), body: body === undefined ? undefined : JSON.stringify(body) })
     .then((r) => r.text().then((t) => {
       let doc = null;
@@ -182,6 +188,23 @@ export function rdpSource(o) {
       if (r.status !== 200 && !(ok && ok.includes(r.status))) { throw new RdpError(r.status, doc && doc.error); }
       return doc;
     }));
+  /** One page in the row form asked (Arrow only of a table whose can has arrow), read into the JSON page. */
+  const rowsOf = (query) => {
+    if (form === 'json') { return send('POST', '/tables/' + table + '/query', query); }
+    return self.schema().then((s) => {
+      if (form === 'arrow' && !(s.can || []).includes('arrow')) { return send('POST', '/tables/' + table + '/query', query); }
+      if (form === 'arrow') {
+        const read = (bytes) => arrowLib(o.arrow).then((A) => rdpArrowPage(A, bytes));
+        if (bridge) { return bridge.request('POST', '/tables/' + table + '/query', query, 'arrow').then(read); }
+        return f(base + '/tables/' + table + '/query', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: ARROW, 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) })
+          .then((r) => (r.status === 200 ? r.arrayBuffer().then((b) => read(new Uint8Array(b))) : failed(r)));
+      }
+      if (bridge) { return send('POST', '/tables/' + table + '/query', query); }
+      return f(base + '/tables/' + table + '/query', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/x-ndjson', 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) })
+        .then((r) => (r.status === 200 ? r.text().then(rdpNdjsonPage) : failed(r)));
+    });
+  };
+  const failed = (r) => r.text().then((t) => { throw new RdpError(r.status, t ? (JSON.parse(t).error || null) : null); });
   const self = {
     capabilities: { sort: false, filter: false, group: false, pivot: false, live: false },
     /** The host's base document; its maskReasons are registered so every component says why a value is restricted. */
@@ -208,7 +231,8 @@ export function rdpSource(o) {
     restrictedColumns() { return schemaP ? schemaP.then((s) => (s.columns || []).filter((c) => c.masked).map((c) => c.name)) : self.schema().then(() => self.restrictedColumns()); },
     /** One page of the query document as the host answers it (rows as objects, version, total, next, notices, historical). */
     page(query) {
-      return send('POST', '/tables/' + table + '/query', query).then((p) => {
+      if (asOf && !(query && query.asOf)) { query = Object.assign({}, query, { asOf: asOf }); }
+      return rowsOf(query).then((p) => {
         notices = normalizeNotices((Array.isArray(p.notices) ? p.notices : []).map((n) => (n && Object.assign({}, n, { tone: n.tone === 'muted' ? 'info' : n.tone === 'ok' ? 'good' : n.tone }))));
         historical = !!p.historical;
         if (p.version) { version = p.version; }
@@ -288,12 +312,12 @@ export function rdpSource(o) {
      */
     subscribe(fn) {
       if (asOf || historical) { fn({ type: 'error', error: new RdpError(422, { code: 'rdp.asof.live', message: 'A historical read has no live changes.' }) }); return () => {}; }
-      let stopped = false, ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, last = null;
+      let stopped = false, last = null, stopHook = () => {};
       self.schema().then((s) => {
         if (stopped) { return; }
         if (!(s.can || []).includes('changes')) { fn({ type: 'error', error: new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table has no live changes.', operation: 'changes' }) }); return; }
         last = version || s.version || { epoch: '', seq: 0 };
-        const resync = (reason) => { if (!stopped) { stopped = true; if (ctl) { ctl.abort(); } fn({ type: 'resync', reason: reason }); } };
+        const resync = (reason) => { if (!stopped) { stopped = true; stopHook(); fn({ type: 'resync', reason: reason }); } };
         const handle = (fr) => {
           if (fr.t === 'gap') { resync('gap'); return; }
           if (fr.t !== 'msg') { return; }
@@ -305,26 +329,21 @@ export function rdpSource(o) {
           if (Array.isArray(d.reset)) { resync('reset'); return; }
           fn({ type: 'patch', add: d.add || [], update: d.update || [], remove: d.remove || [], total: d.total, version: last });
         };
-        f(base + '/changes', { method: 'POST', credentials: 'same-origin', signal: ctl && ctl.signal, headers: Object.assign({ Accept: 'text/event-stream', 'Content-Type': 'application/json' }, o.headers),
-          body: JSON.stringify({ table: o.table, after: last.epoch + ':' + last.seq }) }).then((r) => {
-          if (r.status !== 200) { return r.text().then((t) => { throw new RdpError(r.status, t ? (JSON.parse(t).error || null) : null); }); }
-          const reader = r.body.getReader(), dec = new TextDecoder();
-          let buf = '';
-          const pump = () => reader.read().then((x) => {
-            if (x.done) { if (!stopped) { resync('the stream ended'); } return undefined; }
-            buf += dec.decode(x.value, { stream: true });
-            let i;
-            while ((i = buf.indexOf('\n\n')) >= 0) {
-              const ev = buf.slice(0, i); buf = buf.slice(i + 2);
-              const data = ev.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('\n');
-              if (data) { handle(JSON.parse(data)); }
-            }
-            return pump();
-          });
-          return pump();
-        }).catch((e) => { if (!stopped) { fn({ type: 'error', error: e }); } });
+        const opts = { fetch: f, base: base, headers: o.headers, table: o.table, after: last, filter: o.filter, everyMs: o.everyMs, window: o.window, bridge: bridge, subscribe: o.subscribe,
+          onFrame: (fr) => { if (fr.t === 'subd') { subId = fr.sub; return; } handle(fr); },
+          onError: (e) => { if (!stopped) { fn({ type: 'error', error: e }); } },
+          onEnd: () => { if (!stopped) { resync('the stream ended'); } } };
+        const stopFollow = rdpFollow(opts);
+        stopHook = () => { stopFollow(); };
       }, (e) => { if (!stopped) { fn({ type: 'error', error: e }); } });
-      return () => { stopped = true; if (ctl) { ctl.abort(); } };
+      return () => { stopped = true; subId = null; stopHook(); };
+    },
+    /** Moves the window of a windowed stream (the keys the page shows now, whether it starts at the table's top); after the stream's `subd` frame. */
+    setWindow(keys, top) {
+      if (!subId) { return Promise.resolve(); }
+      if (bridge) { return bridge.window(subId, keys, top); }
+      return f(base + '/changes/' + encodeURIComponent(subId) + '/window', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/json', 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify({ keys: keys || [], top: !!top }) })
+        .then((r) => (r.status === 200 || r.status === 204 ? undefined : failed(r)));
     },
     /**
      * A change to a live table: {key, basedOn, set, reason?, op?, id?} (an id is made). Resolves to {change, state, message, version?}
@@ -337,6 +356,7 @@ export function rdpSource(o) {
       if (!body.id) { body.id = ulid(); }
       const token = typeof o.csrf === 'function' ? o.csrf() : o.csrf;
       const oo = Object.assign({}, o, { headers: Object.assign({}, o.headers, token ? { 'X-Rachana-CSRF': token } : {}) });
+      if (bridge) { return bridge.write(o.table, body); }
       return f(base + '/tables/' + table + '/write', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/json', 'Content-Type': 'application/json' }, oo.headers), body: JSON.stringify(body) })
         .then((r) => r.text().then((t) => { const doc = t ? JSON.parse(t) : null; if (r.status !== 200) { throw new RdpError(r.status, doc && doc.error); } return doc; }));
     }

@@ -17736,17 +17736,6 @@ Returns `Promise&lt;{rows: Object[], rowCount: number, truncated: boolean}&gt;`.
 
 ### drishti_rdp.js
 
-#### class `RdpError`
-
-A Data Protocol error: the code (rdp.*), the HTTP status and the host's error object.
-
-##### `new RdpError(status, error)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `status` | `number` | the HTTP status (0: raised here) |
-| `[error]` | `Object` | the host's error object (code, message, ...) |
-
 #### `rdpRows(page)`
 
 The rows of a page as objects, from either JSON form (columnar-by-row or objects).
@@ -17806,6 +17795,13 @@ A table of a Data Protocol host as a data source.
 | `[o.onNotices]` | `function(Object[]): void` | each answer's notices |
 | `[o.onRefused]` | `function(string): void` | a refusal in words (a restricted column asked to sort, filter or group) |
 | `[o.csrf]` | `string\|function(): string` | sent as X-Rachana-CSRF with a write |
+| `[o.form]` | `string` | the row form asked: 'json' (default), 'arrow' (a table whose can has arrow; JSON otherwise) or 'ndjson' |
+| `[o.arrow]` | `Object` | the Arrow JS module (default: the page's, else the vendored one, loaded on the first Arrow page) |
+| `[o.bridge]` | `{post: function(Object), listen: function(function): function}` | the in-process bridge (PROTOCOL 12) instead of fetch |
+| `[o.filter]` | `Object` | (live) a filter tree for the change stream: only the matching rows (needs changes.filter) |
+| `[o.everyMs]` | `number` | (live) conflate the change stream to at most one message per everyMs (PROTOCOL 8.4) |
+| `[o.window]` | `{keys: Array, top: boolean}` | (live) a windowed stream: only the patches of the keys the page shows (needs changes.window) |
+| `[o.subscribe]` | `function` | a host's own change stream: (table, after, onFrame, onError, {filter, everyMs, window}) =&gt; stop |
 
 Returns `Object`: a DataSource with schema(), baseDocument(), notices(), historical(), restrictedColumns(), setAsOf(v), write(change), subscribe(fn) and the capabilities the table declares.
 
@@ -17828,6 +17824,112 @@ A ULID, the id of a change (time, then 80 random bits): sending a change again w
 | `[now]` | `number` | the time in ms (default: now) |
 
 Returns `string`.
+
+### drishti_rdp-wire.js
+
+#### class `RdpError`
+
+A Data Protocol error: the code (rdp.*), the HTTP status and the host's error object.
+
+##### `new RdpError(status, error)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `status` | `number` | the HTTP status (0: raised here) |
+| `[error]` | `Object` | the host's error object (code, message, ...) |
+
+#### class `RdpBridge`
+
+The view's end of the in-process bridge (PROTOCOL 12; a desktop host's web view channel): requests as bridge messages, each answered once by `res` (or `res.arrow`); subscriptions as `sub` / `unsub`, the host's `msg` frames routed by their `sub` id. Only messages from the given channel are read.
+
+##### `new RdpBridge(ch)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ch` | `{post: function(Object), listen: function(function): function}` |  |
+
+##### `RdpBridge.request(method, path, body, accept)`
+
+An HTTP-shaped request as its bridge message (tables, a table's schema, its query).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `method` | `string` | the HTTP method it stands for |
+| `path` | `string` | /tables, /tables/{name} or /tables/{name}/query |
+| `[body]` | `Object` | the query document |
+| `[accept]` | `string` | 'arrow' for an Arrow answer |
+
+Returns `Promise&lt;*&gt;`: the body of the answer (Arrow: its bytes).
+
+##### `RdpBridge.subscribe(table, after, filter, everyMs, onFrame, onError, window)`
+
+Follows a table: frames as the HTTP stream gives them (msg, gap; a `subd` first when windowed).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `string` | the table |
+| `after` | `{epoch: string, seq: number}` | the position to follow from |
+| `filter` | `?Object` | a filter tree or null |
+| `everyMs` | `number` | conflation (0: none) |
+| `onFrame` | `function(Object): void` | each frame |
+| `onError` | `function(Error): void` | a failure |
+| `[window]` | `{keys: Array, top: boolean}` | a windowed stream |
+
+Returns `function(): void`: stops.
+
+##### `RdpBridge.write(table, change)`
+
+A write (PROTOCOL 12 `write`, 16): answered by res whose body is {change, state, message, version?}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `string` | the table |
+| `change` | `Object` | the change |
+
+Returns `Promise&lt;Object&gt;`: the answer.
+
+##### `RdpBridge.window(sub, keys, top)`
+
+A windowed subscription's window changed (PROTOCOL 16 `win`).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `sub` | `string` | the subscription (its subd frame) |
+| `keys` | `Array` | the keys the page shows |
+| `top` | `boolean` | whether it starts at the table's top |
+
+Returns `Promise&lt;void&gt;`.
+
+#### `rdpArrowPage(A, bytes)`
+
+An Arrow IPC stream (PROTOCOL 5.2) as the columnar-by-row JSON page the host would have answered. Masked cells come back as {$masked: true} from their &lt;name&gt;$masked column.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `A` | `Object` | the Apache Arrow JS module (vendored; drishti-data's arrowLib) |
+| `bytes` | `Uint8Array` |  |
+
+Returns `Object`.
+
+#### `rdpNdjsonPage(text)`
+
+NDJSON text (PROTOCOL 5.3: a header object, then one array of cells per line) as the columnar-by-row JSON page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+
+Returns `Object`.
+
+#### `rdpFollow(o)`
+
+The change stream of a table after a position, the frames (`msg`, `gap`, and `subd` of a windowed stream) parsed, in the minimal SSE form (PROTOCOL 8.2) read with fetch, through a host's own subscription, or over the bridge. Filter (only the matching rows), everyMs (conflated: at most one message per everyMs) and window ({keys, top}: only the patches of the keys the page shows, PROTOCOL 16) are asked in the request's body.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | {fetch, base, headers, table, after: {epoch, seq}, filter, everyMs, window, bridge, subscribe, onFrame, onError} |
+
+Returns `function(): void`: stops.
 
 ### drishti_rdp-live.js
 

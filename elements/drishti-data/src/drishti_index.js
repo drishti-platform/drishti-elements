@@ -21,5 +21,6 @@ export { ARROW_MEDIA, ARROW_VENDOR, arrowLib, readColumn, DataFrame, fromArrow, 
 export { binCounts } from './drishti_data-compute.js';
 export { DATA_WORKER, frameFromWorker, DataWorker } from './drishti_data-worker-client.js';
 export { rowRequest, memorySource, restSource, serverSideSource, arrowSource, liveSource, readAll } from './drishti_sources.js';
-export { RdpError, rdpRows, toRdpFilter, toRdpSort, rdpKeyId, rdpSource, isRdpSource, ulid } from './drishti_rdp.js';
+export { rdpRows, toRdpFilter, toRdpSort, rdpKeyId, rdpSource, isRdpSource, ulid } from './drishti_rdp.js';
+export { RdpError, RdpBridge, rdpArrowPage, rdpNdjsonPage, rdpFollow } from './drishti_rdp-wire.js';
 export { rdpSpec, rdpLiveSet } from './drishti_rdp-live.js';

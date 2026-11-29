@@ -421,10 +421,8 @@
     }
     return { "rowRequest": rowRequest, "memorySource": memorySource, "restSource": restSource, "serverSideSource": serverSideSource, "arrowSource": arrowSource, "liveSource": liveSource, "readAll": readAll };
   })();
-  /* ---- src/drishti_rdp.js ---- */
-  __m["src/drishti_rdp.js"] = (function () {
-    var registerMaskReasons = __lib("drishti-core").registerMaskReasons, normalizeNotices = __lib("drishti-core").normalizeNotices, fetcher = __lib("drishti-core").fetcher;
-    var rowRequest = __m["src/drishti_sources.js"].rowRequest;
+  /* ---- src/drishti_rdp-wire.js ---- */
+  __m["src/drishti_rdp-wire.js"] = (function () {
     class RdpError extends Error {
       constructor(status, error) {
         super((error && error.message) || ('the host answered ' + status));
@@ -434,6 +432,135 @@
         this.error = error || {};
       }
     }
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const MAX = 9007199254740992n;
+    function arrowCell(A, field, x) {
+      if (x === null || x === undefined) { return null; }
+      const type = field.metadata.get('rachana.type');
+      switch (field.typeId) {
+        case A.Type.Int: { const b = BigInt(x); return (b > MAX || b < -MAX) ? b.toString() : Number(b); }
+        case A.Type.Decimal: {
+          const u = A.util.bigNumToBigInt(x), neg = u < 0n, digits = (neg ? -u : u).toString(), sc = field.type.scale;
+          if (type === 'integer') { return (u > MAX || u < -MAX) ? u.toString() : Number(u); }
+          if (sc <= 0) { return (neg ? '-' : '') + digits; }
+          const d = digits.padStart(sc + 1, '0');
+          return (neg ? '-' : '') + d.slice(0, d.length - sc) + '.' + d.slice(d.length - sc);
+        }
+        case A.Type.Date: return new Date(x).toISOString().slice(0, 10);
+        case A.Type.Timestamp: return new Date(x).toISOString();
+        case A.Type.Time: {
+          const ms = Number(x), s = Math.floor(ms / 1000), f = ms % 1000;
+          const t = pad2(Math.floor(s / 3600)) + ':' + pad2(Math.floor(s / 60) % 60) + ':' + pad2(s % 60);
+          return f ? t + '.' + String(f).padStart(3, '0') : t;
+        }
+        case A.Type.Utf8: return type === 'list' || type === 'object' ? JSON.parse(x) : x;
+        default: return typeof x === 'bigint' ? Number(x) : x;
+      }
+    }
+    function rdpArrowPage(A, bytes) {
+      const t = A.tableFromIPC(bytes), meta = t.schema.metadata, page = { table: meta.get('rachana.table') || '' };
+      if (meta.has('rachana.epoch')) { page.version = { epoch: meta.get('rachana.epoch'), seq: Number(meta.get('rachana.seq') || 0) }; }
+      const fields = t.schema.fields.filter((f) => !f.metadata.has('rachana.masked'));
+      const masks = new Map(t.schema.fields.filter((f) => f.metadata.has('rachana.masked')).map((f) => [f.metadata.get('rachana.masked'), t.getChild(f.name)]));
+      const vecs = fields.map((f) => t.getChild(f.name));
+      page.columns = fields.map((f) => f.name);
+      page.values = [];
+      for (let i = 0; i < t.numRows; i++) {
+        page.values.push(fields.map((f, c) => { const m = masks.get(f.name); return m && m.get(i) === true ? { $masked: true } : arrowCell(A, f, vecs[c].get(i)); }));
+      }
+      if (meta.has('rachana.total')) { page.total = Number(meta.get('rachana.total')); }
+      if (meta.has('rachana.next')) { page.next = meta.get('rachana.next'); }
+      if (meta.has('rachana.totals')) { page.totals = JSON.parse(meta.get('rachana.totals')); }
+      if (meta.has('rachana.schema')) { page.schema = JSON.parse(meta.get('rachana.schema')); }
+      return page;
+    }
+    function rdpNdjsonPage(text) {
+      const lines = text.split('\n').filter((l) => l.trim());
+      const head = lines.length ? JSON.parse(lines[0]) : {}, page = {};
+      Object.keys(head).forEach((k) => { page[k] = head[k]; if (k === 'columns') { page.values = []; } });
+      if (!page.values) { page.values = []; }
+      lines.slice(1).forEach((l) => { page.values.push(JSON.parse(l)); });
+      return page;
+    }
+    function bytesOf(buffer) {
+      if (typeof buffer !== 'string') { return buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer); }
+      if (typeof atob === 'function') { const b = atob(buffer), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) { u[i] = b.charCodeAt(i); } return u; }
+      return new Uint8Array(Buffer.from(buffer, 'base64'));
+    }
+    class RdpBridge {
+      constructor(ch) {
+        this.ch = ch; this.n = 0; this.waiting = new Map(); this.subs = new Map();
+        this.stop = ch.listen((m) => this.receive(typeof m === 'string' ? JSON.parse(m) : m));
+        ch.post({ rdp: 1, t: 'hello', client: 'drishti-elements', v: 1 });
+      }
+      receive(m) {
+        if (!m || m.rdp !== 1) { return; }
+        if (m.t === 'res' || m.t === 'res.arrow') {
+          const w = this.waiting.get(m.re);
+          if (!w) { return; }
+          this.waiting.delete(m.re);
+          if (m.error) { w.fail(new RdpError(0, m.error)); } else { w.ok(m.t === 'res.arrow' ? bytesOf(m.buffer) : m.body); }
+        } else if ((m.t === 'msg' || m.t === 'gap') && this.subs.has(m.sub)) { this.subs.get(m.sub)(m); }
+      }
+      send(message) {
+        const id = 'r' + (++this.n);
+        return new Promise((ok, fail) => { this.waiting.set(id, { ok: ok, fail: fail }); this.ch.post(Object.assign({ rdp: 1, id: id }, message(id))); });
+      }
+      request(method, path, body, accept) {
+        const m = /^\/tables(?:\/([^/]+)(?:\/(rows|query))?)?$/.exec(path);
+        if (!m) { return Promise.reject(new RdpError(0, { code: 'rdp.query.invalid', message: 'no bridge request for ' + path })); }
+        const table = m[1] ? decodeURIComponent(m[1]) : undefined, t = !m[1] ? 'tables' : m[2] || 'schema';
+        return this.send(() => ({ t: t, table: table, body: body, accept: accept }));
+      }
+      subscribe(table, after, filter, everyMs, onFrame, onError, window) {
+        let id = null, live = true;
+        this.send((rid) => {
+          id = rid;
+          this.subs.set(rid, (msg) => onFrame(msg.t === 'gap' ? { t: 'gap', epoch: msg.epoch, seq: msg.seq, recoverable: false } : { t: 'msg', epoch: msg.epoch, seq: msg.seq, first: msg.first, data: msg.data }));
+          return { t: 'sub', table: table, after: after, filter: filter || undefined, conflate: everyMs ? { everyMs: everyMs } : undefined, window: window };
+        }).then((body) => {
+          if (!live) { return; }
+          if (body && body.recovered === false) { onFrame({ t: 'gap', recoverable: false }); } else if (window) { onFrame({ t: 'subd', sub: id, table: table }); }
+        }, (e) => { if (onError) { onError(e); } });
+        return () => { live = false; if (id) { this.subs.delete(id); this.ch.post({ rdp: 1, t: 'unsub', id: id }); } };
+      }
+      write(table, change) { return this.send(() => ({ t: 'write', table: table, body: change })); }
+      window(sub, keys, top) { return this.send(() => ({ t: 'win', sub: sub, keys: keys || [], top: !!top })).then(() => undefined); }
+    }
+    function rdpFollow(o) {
+      const win = o.window ? { keys: o.window.keys || [], top: !!o.window.top } : undefined;
+      if (o.subscribe) { return o.subscribe(o.table, o.after, o.onFrame, o.onError, { filter: o.filter || null, everyMs: o.everyMs || 0, window: win }); }
+      if (o.bridge) { return o.bridge.subscribe(o.table, o.after, o.filter || null, o.everyMs || 0, o.onFrame, o.onError, win); }
+      const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const body = { table: o.table, after: o.after.epoch + ':' + o.after.seq, filter: o.filter || undefined, conflate: o.everyMs ? { everyMs: o.everyMs } : undefined, window: win };
+      o.fetch(o.base + '/changes', { method: 'POST', credentials: 'same-origin', signal: ctl && ctl.signal,
+        headers: Object.assign({ Accept: 'text/event-stream', 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(body) }).then((r) => {
+        if (r.status !== 200) { return r.text().then((t) => { throw new RdpError(r.status, t ? (JSON.parse(t).error || null) : null); }); }
+        const reader = r.body.getReader(), dec = new TextDecoder();
+        let buf = '';
+        const pump = () => reader.read().then((x) => {
+          if (x.done) { if (o.onEnd) { o.onEnd(); } return undefined; }
+          buf += dec.decode(x.value, { stream: true });
+          let i;
+          while ((i = buf.indexOf('\n\n')) >= 0) {
+            const ev = buf.slice(0, i); buf = buf.slice(i + 2);
+            const data = ev.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('\n');
+            if (data) { o.onFrame(JSON.parse(data)); }
+          }
+          return pump();
+        });
+        return pump();
+      }).catch((e) => { if (!(ctl && ctl.signal.aborted) && o.onError) { o.onError(e); } });
+      return () => { if (ctl) { ctl.abort(); } };
+    }
+    return { "RdpError": RdpError, "rdpArrowPage": rdpArrowPage, "rdpNdjsonPage": rdpNdjsonPage, "RdpBridge": RdpBridge, "rdpFollow": rdpFollow };
+  })();
+  /* ---- src/drishti_rdp.js ---- */
+  __m["src/drishti_rdp.js"] = (function () {
+    var registerMaskReasons = __lib("drishti-core").registerMaskReasons, normalizeNotices = __lib("drishti-core").normalizeNotices, fetcher = __lib("drishti-core").fetcher;
+    var rowRequest = __m["src/drishti_sources.js"].rowRequest;
+    var arrowLib = __m["src/drishti_arrow.js"].arrowLib;
+    var RdpError = __m["src/drishti_rdp-wire.js"].RdpError, RdpBridge = __m["src/drishti_rdp-wire.js"].RdpBridge, rdpArrowPage = __m["src/drishti_rdp-wire.js"].rdpArrowPage, rdpNdjsonPage = __m["src/drishti_rdp-wire.js"].rdpNdjsonPage, rdpFollow = __m["src/drishti_rdp-wire.js"].rdpFollow;
     function rdpRows(page) {
       if (Array.isArray(page.rows)) { return page.rows; }
       const cols = page.columns || [], out = [];
@@ -494,6 +621,7 @@
       return (sortModel || []).map((s) => ({ col: s.colId, dir: s.sort === 'desc' ? 'desc' : 'asc' }));
     }
     const AGG = { sum: 'sum', min: 'min', max: 'max', avg: 'avg', count: 'count', distinct: 'distinct', median: 'median' };
+    const ARROW = 'application/vnd.apache.arrow.stream';
     const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
     function ulid(now) {
       let t = typeof now === 'number' ? now : Date.now(), head = '';
@@ -506,12 +634,14 @@
     }
     function rdpKeyId(key, row) { return (key || []).map((k) => String(row[k])).join('|'); }
     function rdpSource(o) {
-      if (!o || !o.base || !o.table) { throw new Error('rdpSource needs a base address and a table'); }
-      const base = String(o.base).replace(/\/$/, ''), f = fetcher(o.fetch), table = encodeURIComponent(o.table);
+      if (!o || !(o.base || o.bridge) || !o.table) { throw new Error('rdpSource needs a base address (or a bridge) and a table'); }
+      const base = String(o.base || '').replace(/\/$/, ''), f = fetcher(o.fetch), table = encodeURIComponent(o.table);
+      const bridge = o.bridge ? new RdpBridge(o.bridge) : null, form = o.form || 'json';
+      let subId = null;                    // the windowed stream's subscription (its subd frame)
       let asOf = o.asOf || null, schemaP = null, baseP = null, notices = [], historical = false, version = null;
       const cursors = new Map();            // a table without offset: the cursor that starts each offset, per query
       const state = { cursorKey: '' };
-      const send = (method, path, body, ok) => f(base + path, { method: method, credentials: 'same-origin',
+      const send = (method, path, body, ok) => bridge ? (path === '' ? Promise.resolve(null) : bridge.request(method, path, body)) : f(base + path, { method: method, credentials: 'same-origin',
         headers: Object.assign({ Accept: 'application/json' }, body !== undefined ? { 'Content-Type': 'application/json' } : {}, o.headers), body: body === undefined ? undefined : JSON.stringify(body) })
         .then((r) => r.text().then((t) => {
           let doc = null;
@@ -519,6 +649,22 @@
           if (r.status !== 200 && !(ok && ok.includes(r.status))) { throw new RdpError(r.status, doc && doc.error); }
           return doc;
         }));
+      const rowsOf = (query) => {
+        if (form === 'json') { return send('POST', '/tables/' + table + '/query', query); }
+        return self.schema().then((s) => {
+          if (form === 'arrow' && !(s.can || []).includes('arrow')) { return send('POST', '/tables/' + table + '/query', query); }
+          if (form === 'arrow') {
+            const read = (bytes) => arrowLib(o.arrow).then((A) => rdpArrowPage(A, bytes));
+            if (bridge) { return bridge.request('POST', '/tables/' + table + '/query', query, 'arrow').then(read); }
+            return f(base + '/tables/' + table + '/query', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: ARROW, 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) })
+              .then((r) => (r.status === 200 ? r.arrayBuffer().then((b) => read(new Uint8Array(b))) : failed(r)));
+          }
+          if (bridge) { return send('POST', '/tables/' + table + '/query', query); }
+          return f(base + '/tables/' + table + '/query', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/x-ndjson', 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) })
+            .then((r) => (r.status === 200 ? r.text().then(rdpNdjsonPage) : failed(r)));
+        });
+      };
+      const failed = (r) => r.text().then((t) => { throw new RdpError(r.status, t ? (JSON.parse(t).error || null) : null); });
       const self = {
         capabilities: { sort: false, filter: false, group: false, pivot: false, live: false },
         baseDocument() {
@@ -537,7 +683,8 @@
         setAsOf(v) { asOf = v || null; cursors.clear(); if (schemaP) { schemaP = null; return self.schema().then(() => undefined); } return Promise.resolve(); },
         restrictedColumns() { return schemaP ? schemaP.then((s) => (s.columns || []).filter((c) => c.masked).map((c) => c.name)) : self.schema().then(() => self.restrictedColumns()); },
         page(query) {
-          return send('POST', '/tables/' + table + '/query', query).then((p) => {
+          if (asOf && !(query && query.asOf)) { query = Object.assign({}, query, { asOf: asOf }); }
+          return rowsOf(query).then((p) => {
             notices = normalizeNotices((Array.isArray(p.notices) ? p.notices : []).map((n) => (n && Object.assign({}, n, { tone: n.tone === 'muted' ? 'info' : n.tone === 'ok' ? 'good' : n.tone }))));
             historical = !!p.historical;
             if (p.version) { version = p.version; }
@@ -610,12 +757,12 @@
         },
         subscribe(fn) {
           if (asOf || historical) { fn({ type: 'error', error: new RdpError(422, { code: 'rdp.asof.live', message: 'A historical read has no live changes.' }) }); return () => {}; }
-          let stopped = false, ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, last = null;
+          let stopped = false, last = null, stopHook = () => {};
           self.schema().then((s) => {
             if (stopped) { return; }
             if (!(s.can || []).includes('changes')) { fn({ type: 'error', error: new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table has no live changes.', operation: 'changes' }) }); return; }
             last = version || s.version || { epoch: '', seq: 0 };
-            const resync = (reason) => { if (!stopped) { stopped = true; if (ctl) { ctl.abort(); } fn({ type: 'resync', reason: reason }); } };
+            const resync = (reason) => { if (!stopped) { stopped = true; stopHook(); fn({ type: 'resync', reason: reason }); } };
             const handle = (fr) => {
               if (fr.t === 'gap') { resync('gap'); return; }
               if (fr.t !== 'msg') { return; }
@@ -627,26 +774,20 @@
               if (Array.isArray(d.reset)) { resync('reset'); return; }
               fn({ type: 'patch', add: d.add || [], update: d.update || [], remove: d.remove || [], total: d.total, version: last });
             };
-            f(base + '/changes', { method: 'POST', credentials: 'same-origin', signal: ctl && ctl.signal, headers: Object.assign({ Accept: 'text/event-stream', 'Content-Type': 'application/json' }, o.headers),
-              body: JSON.stringify({ table: o.table, after: last.epoch + ':' + last.seq }) }).then((r) => {
-              if (r.status !== 200) { return r.text().then((t) => { throw new RdpError(r.status, t ? (JSON.parse(t).error || null) : null); }); }
-              const reader = r.body.getReader(), dec = new TextDecoder();
-              let buf = '';
-              const pump = () => reader.read().then((x) => {
-                if (x.done) { if (!stopped) { resync('the stream ended'); } return undefined; }
-                buf += dec.decode(x.value, { stream: true });
-                let i;
-                while ((i = buf.indexOf('\n\n')) >= 0) {
-                  const ev = buf.slice(0, i); buf = buf.slice(i + 2);
-                  const data = ev.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('\n');
-                  if (data) { handle(JSON.parse(data)); }
-                }
-                return pump();
-              });
-              return pump();
-            }).catch((e) => { if (!stopped) { fn({ type: 'error', error: e }); } });
+            const opts = { fetch: f, base: base, headers: o.headers, table: o.table, after: last, filter: o.filter, everyMs: o.everyMs, window: o.window, bridge: bridge, subscribe: o.subscribe,
+              onFrame: (fr) => { if (fr.t === 'subd') { subId = fr.sub; return; } handle(fr); },
+              onError: (e) => { if (!stopped) { fn({ type: 'error', error: e }); } },
+              onEnd: () => { if (!stopped) { resync('the stream ended'); } } };
+            const stopFollow = rdpFollow(opts);
+            stopHook = () => { stopFollow(); };
           }, (e) => { if (!stopped) { fn({ type: 'error', error: e }); } });
-          return () => { stopped = true; if (ctl) { ctl.abort(); } };
+          return () => { stopped = true; subId = null; stopHook(); };
+        },
+        setWindow(keys, top) {
+          if (!subId) { return Promise.resolve(); }
+          if (bridge) { return bridge.window(subId, keys, top); }
+          return f(base + '/changes/' + encodeURIComponent(subId) + '/window', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/json', 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify({ keys: keys || [], top: !!top }) })
+            .then((r) => (r.status === 200 || r.status === 204 ? undefined : failed(r)));
         },
         write(change) {
           if (asOf || historical) { return Promise.reject(new RdpError(0, { code: 'rdp.write.forbidden', message: 'A historical read cannot be changed.' })); }
@@ -654,6 +795,7 @@
           if (!body.id) { body.id = ulid(); }
           const token = typeof o.csrf === 'function' ? o.csrf() : o.csrf;
           const oo = Object.assign({}, o, { headers: Object.assign({}, o.headers, token ? { 'X-Rachana-CSRF': token } : {}) });
+          if (bridge) { return bridge.write(o.table, body); }
           return f(base + '/tables/' + table + '/write', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/json', 'Content-Type': 'application/json' }, oo.headers), body: JSON.stringify(body) })
             .then((r) => r.text().then((t) => { const doc = t ? JSON.parse(t) : null; if (r.status !== 200) { throw new RdpError(r.status, doc && doc.error); } return doc; }));
         }
@@ -661,7 +803,7 @@
       return self;
     }
     function isRdpSource(s) { return !!s && typeof s.baseDocument === 'function' && typeof s.notices === 'function'; }
-    return { "RdpError": RdpError, "rdpRows": rdpRows, "toRdpFilter": toRdpFilter, "toRdpSort": toRdpSort, "ulid": ulid, "rdpKeyId": rdpKeyId, "rdpSource": rdpSource, "isRdpSource": isRdpSource };
+    return { "rdpRows": rdpRows, "toRdpFilter": toRdpFilter, "toRdpSort": toRdpSort, "ulid": ulid, "rdpKeyId": rdpKeyId, "rdpSource": rdpSource, "isRdpSource": isRdpSource };
   })();
   /* ---- src/drishti_rdp-live.js ---- */
   __m["src/drishti_rdp-live.js"] = (function () {
@@ -728,7 +870,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "ARROW_MEDIA": __m["src/drishti_arrow.js"].ARROW_MEDIA, "ARROW_VENDOR": __m["src/drishti_arrow.js"].ARROW_VENDOR, "arrowLib": __m["src/drishti_arrow.js"].arrowLib, "readColumn": __m["src/drishti_arrow.js"].readColumn, "DataFrame": __m["src/drishti_arrow.js"].DataFrame, "fromArrow": __m["src/drishti_arrow.js"].fromArrow, "fromArrowTable": __m["src/drishti_arrow.js"].fromArrowTable, "fromJson": __m["src/drishti_arrow.js"].fromJson, "readResponse": __m["src/drishti_arrow.js"].readResponse, "fetchFrame": __m["src/drishti_arrow.js"].fetchFrame, "ArrowClient": __m["src/drishti_arrow.js"].ArrowClient, "binCounts": __m["src/drishti_data-compute.js"].binCounts, "DATA_WORKER": __m["src/drishti_data-worker-client.js"].DATA_WORKER, "frameFromWorker": __m["src/drishti_data-worker-client.js"].frameFromWorker, "DataWorker": __m["src/drishti_data-worker-client.js"].DataWorker, "rowRequest": __m["src/drishti_sources.js"].rowRequest, "memorySource": __m["src/drishti_sources.js"].memorySource, "restSource": __m["src/drishti_sources.js"].restSource, "serverSideSource": __m["src/drishti_sources.js"].serverSideSource, "arrowSource": __m["src/drishti_sources.js"].arrowSource, "liveSource": __m["src/drishti_sources.js"].liveSource, "readAll": __m["src/drishti_sources.js"].readAll, "RdpError": __m["src/drishti_rdp.js"].RdpError, "rdpRows": __m["src/drishti_rdp.js"].rdpRows, "toRdpFilter": __m["src/drishti_rdp.js"].toRdpFilter, "toRdpSort": __m["src/drishti_rdp.js"].toRdpSort, "rdpKeyId": __m["src/drishti_rdp.js"].rdpKeyId, "rdpSource": __m["src/drishti_rdp.js"].rdpSource, "isRdpSource": __m["src/drishti_rdp.js"].isRdpSource, "ulid": __m["src/drishti_rdp.js"].ulid, "rdpSpec": __m["src/drishti_rdp-live.js"].rdpSpec, "rdpLiveSet": __m["src/drishti_rdp-live.js"].rdpLiveSet };
+    return { "ARROW_MEDIA": __m["src/drishti_arrow.js"].ARROW_MEDIA, "ARROW_VENDOR": __m["src/drishti_arrow.js"].ARROW_VENDOR, "arrowLib": __m["src/drishti_arrow.js"].arrowLib, "readColumn": __m["src/drishti_arrow.js"].readColumn, "DataFrame": __m["src/drishti_arrow.js"].DataFrame, "fromArrow": __m["src/drishti_arrow.js"].fromArrow, "fromArrowTable": __m["src/drishti_arrow.js"].fromArrowTable, "fromJson": __m["src/drishti_arrow.js"].fromJson, "readResponse": __m["src/drishti_arrow.js"].readResponse, "fetchFrame": __m["src/drishti_arrow.js"].fetchFrame, "ArrowClient": __m["src/drishti_arrow.js"].ArrowClient, "binCounts": __m["src/drishti_data-compute.js"].binCounts, "DATA_WORKER": __m["src/drishti_data-worker-client.js"].DATA_WORKER, "frameFromWorker": __m["src/drishti_data-worker-client.js"].frameFromWorker, "DataWorker": __m["src/drishti_data-worker-client.js"].DataWorker, "rowRequest": __m["src/drishti_sources.js"].rowRequest, "memorySource": __m["src/drishti_sources.js"].memorySource, "restSource": __m["src/drishti_sources.js"].restSource, "serverSideSource": __m["src/drishti_sources.js"].serverSideSource, "arrowSource": __m["src/drishti_sources.js"].arrowSource, "liveSource": __m["src/drishti_sources.js"].liveSource, "readAll": __m["src/drishti_sources.js"].readAll, "rdpRows": __m["src/drishti_rdp.js"].rdpRows, "toRdpFilter": __m["src/drishti_rdp.js"].toRdpFilter, "toRdpSort": __m["src/drishti_rdp.js"].toRdpSort, "rdpKeyId": __m["src/drishti_rdp.js"].rdpKeyId, "rdpSource": __m["src/drishti_rdp.js"].rdpSource, "isRdpSource": __m["src/drishti_rdp.js"].isRdpSource, "ulid": __m["src/drishti_rdp.js"].ulid, "RdpError": __m["src/drishti_rdp-wire.js"].RdpError, "RdpBridge": __m["src/drishti_rdp-wire.js"].RdpBridge, "rdpArrowPage": __m["src/drishti_rdp-wire.js"].rdpArrowPage, "rdpNdjsonPage": __m["src/drishti_rdp-wire.js"].rdpNdjsonPage, "rdpFollow": __m["src/drishti_rdp-wire.js"].rdpFollow, "rdpSpec": __m["src/drishti_rdp-live.js"].rdpSpec, "rdpLiveSet": __m["src/drishti_rdp-live.js"].rdpLiveSet };
   })();
   return Object.freeze(Object.assign({ library: "drishti-data", version: "3.4.0-SNAPSHOT" }, __m["src/drishti_index.js"]));
 });
