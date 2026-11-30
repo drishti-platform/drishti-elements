@@ -58,25 +58,42 @@ function arrowCell(A, field, x) {
 }
 
 /**
- * An Arrow IPC stream (PROTOCOL 5.2) as the columnar-by-row JSON page the host would have answered. Masked cells come back as
- * {$masked: true} from their <name>$masked column.
+ * An Arrow IPC stream (PROTOCOL 5.2) as the columnar-by-row JSON page the host would have answered (PROTOCOL 5.1), every protocol fact
+ * of the schema metadata kept (page.json `arrowSchemaMetadata`): version {epoch, seq, at?}, historical, total, next, notices.
+ * A masked cell is {$masked: true}, with its reason when the host gave one (PROTOCOL 3.2: the `<name>$masked` and `<name>$reason`
+ * columns are read, never returned as data columns).
  * @param {Object} A the Apache Arrow JS module (vendored; drishti-data's arrowLib)
  * @param {Uint8Array} bytes
  * @returns {Object}
  */
 export function rdpArrowPage(A, bytes) {
   const t = A.tableFromIPC(bytes), meta = t.schema.metadata, page = { table: meta.get('rachana.table') || '' };
-  if (meta.has('rachana.epoch')) { page.version = { epoch: meta.get('rachana.epoch'), seq: Number(meta.get('rachana.seq') || 0) }; }
-  const fields = t.schema.fields.filter((f) => !f.metadata.has('rachana.masked'));
-  const masks = new Map(t.schema.fields.filter((f) => f.metadata.has('rachana.masked')).map((f) => [f.metadata.get('rachana.masked'), t.getChild(f.name)]));
+  // PROTOCOL 2 / 6.4: version is {epoch, seq, at?}; `at` names the point of the host's history the answer read (a position to send back)
+  if (meta.has('rachana.epoch') || meta.has('rachana.at')) {
+    page.version = { epoch: meta.get('rachana.epoch') || '', seq: Number(meta.get('rachana.seq') || 0) };
+    if (meta.has('rachana.at')) { page.version.at = meta.get('rachana.at'); }
+  }
+  // PROTOCOL 3.2: field metadata rachana.masked = <name> marks the boolean mask column, rachana.reason = <name> the reason column
+  const side = (f) => f.metadata.has('rachana.masked') || f.metadata.has('rachana.reason');
+  const fields = t.schema.fields.filter((f) => !side(f));
+  const by = (k) => new Map(t.schema.fields.filter((f) => f.metadata.has(k)).map((f) => [f.metadata.get(k), t.getChild(f.name)]));
+  const masks = by('rachana.masked'), reasons = by('rachana.reason');
   const vecs = fields.map((f) => t.getChild(f.name));
+  const masked = (name, i) => {
+    const r = reasons.get(name), why = r ? r.get(i) : null;      // the reason where the cell is masked with one, null elsewhere
+    return why !== null && why !== undefined && why !== '' ? { $masked: true, reason: String(why) } : { $masked: true };
+  };
   page.columns = fields.map((f) => f.name);
   page.values = [];
   for (let i = 0; i < t.numRows; i++) {
-    page.values.push(fields.map((f, c) => { const m = masks.get(f.name); return m && m.get(i) === true ? { $masked: true } : arrowCell(A, f, vecs[c].get(i)); }));
+    page.values.push(fields.map((f, c) => { const m = masks.get(f.name); return m && m.get(i) === true ? masked(f.name, i) : arrowCell(A, f, vecs[c].get(i)); }));
   }
   if (meta.has('rachana.total')) { page.total = Number(meta.get('rachana.total')); }
   if (meta.has('rachana.next')) { page.next = meta.get('rachana.next'); }
+  if (meta.get('rachana.historical') === 'true') { page.historical = true; }     // page.json: the const "true", present only when historical
+  if (meta.has('rachana.notices')) {                                              // JSON text of the list (PROTOCOL 5.2, 11)
+    try { const n = JSON.parse(meta.get('rachana.notices')); if (Array.isArray(n)) { page.notices = n; } } catch (e) { /* not a list: no notices */ }
+  }
   if (meta.has('rachana.totals')) { page.totals = JSON.parse(meta.get('rachana.totals')); }
   if (meta.has('rachana.schema')) { page.schema = JSON.parse(meta.get('rachana.schema')); }
   return page;
@@ -103,33 +120,58 @@ function bytesOf(buffer) {
   return new Uint8Array(Buffer.from(buffer, 'base64'));
 }
 
+let bridges = 0;                       // request ids are unique per view (PROTOCOL 12), also with two sources on one channel
+
 /**
- * The view's end of the in-process bridge (PROTOCOL 12; a desktop host's web view channel): requests as bridge messages, each answered
- * once by `res` (or `res.arrow`); subscriptions as `sub` / `unsub`, the host's `msg` frames routed by their `sub` id. Only messages
- * from the given channel are read.
+ * The view's end of the in-process bridge (PROTOCOL 12; a desktop host's web view channel): `hello` first, the host's `welcome` kept
+ * (its maskReasons, can and limits: the bridge's base document); requests as bridge messages, each answered once by `res` (or
+ * `res.arrow`); subscriptions as `sub` / `unsub`, the host's `msg` frames routed by their `sub` id; `ping` answered by `pong`. Only
+ * messages from the given channel are read; a message type not known here is ignored (PROTOCOL 14).
  */
 export class RdpBridge {
   /** @param {{post: function(Object), listen: function(function): function}} ch */
   constructor(ch) {
-    this.ch = ch; this.n = 0; this.waiting = new Map(); this.subs = new Map();
+    this.ch = ch; this.n = 0; this.tag = 'v' + (++bridges) + '.'; this.waiting = new Map(); this.subs = new Map();
+    this.hello = null; this.welcomeWaiters = [];
     this.stop = ch.listen((m) => this.receive(typeof m === 'string' ? JSON.parse(m) : m));
     ch.post({ rdp: 1, t: 'hello', client: 'drishti-elements', v: 1 });
+  }
+
+  /**
+   * The host's `welcome` (PROTOCOL 12: {v, can?, limits?, maskReasons?}), or null when none came within ms.
+   * @param {number} [ms] how long to wait for it (default 2000)
+   * @returns {Promise<?Object>}
+   */
+  welcome(ms) {
+    if (this.hello) { return Promise.resolve(this.hello); }
+    return new Promise((ok) => {
+      const timer = setTimeout(() => { this.welcomeWaiters = this.welcomeWaiters.filter((w) => w !== done); ok(null); }, typeof ms === 'number' ? ms : 2000);
+      const done = (w) => { clearTimeout(timer); ok(w); };
+      this.welcomeWaiters.push(done);
+    });
   }
 
   /** @private one message of the host */
   receive(m) {
     if (!m || m.rdp !== 1) { return; }
-    if (m.t === 'res' || m.t === 'res.arrow') {
+    if (m.t === 'welcome') {
+      // the base document's facts over the bridge (PROTOCOL 12 welcome; 3.2 maskReasons)
+      this.hello = { protocol: 'rdp', v: m.v, can: m.can, limits: m.limits, maskReasons: m.maskReasons };
+      const w = this.welcomeWaiters; this.welcomeWaiters = [];
+      w.forEach((f) => f(this.hello));
+    } else if (m.t === 'ping') {
+      this.ch.post({ rdp: 1, t: 'pong', ts: m.ts });                 // PROTOCOL 12: liveness, `pong` returns the `ts`
+    } else if (m.t === 'res' || m.t === 'res.arrow') {
       const w = this.waiting.get(m.re);
       if (!w) { return; }
       this.waiting.delete(m.re);
       if (m.error) { w.fail(new RdpError(0, m.error)); } else { w.ok(m.t === 'res.arrow' ? bytesOf(m.buffer) : m.body); }
-    } else if ((m.t === 'msg' || m.t === 'gap') && this.subs.has(m.sub)) { this.subs.get(m.sub)(m); }
+    } else if ((m.t === 'msg' || m.t === 'gap') && this.subs.has(m.sub)) { this.subs.get(m.sub)(m); }   // gap: not in bridge.json; read if a host sends it
   }
 
   /** @private a request message made from its id */
   send(message) {
-    const id = 'r' + (++this.n);
+    const id = this.tag + (++this.n);
     return new Promise((ok, fail) => { this.waiting.set(id, { ok: ok, fail: fail }); this.ch.post(Object.assign({ rdp: 1, id: id }, message(id))); });
   }
 
@@ -163,7 +205,7 @@ export class RdpBridge {
     let id = null, live = true;
     this.send((rid) => {
       id = rid;
-      this.subs.set(rid, (msg) => onFrame(msg.t === 'gap' ? { t: 'gap', epoch: msg.epoch, seq: msg.seq, recoverable: false } : { t: 'msg', epoch: msg.epoch, seq: msg.seq, first: msg.first, data: msg.data }));
+      this.subs.set(rid, (msg) => onFrame(msg.t === 'gap' ? { t: 'gap', epoch: msg.epoch, seq: msg.seq, recoverable: false, expired: msg.expired === true } : { t: 'msg', epoch: msg.epoch, seq: msg.seq, first: msg.first, data: msg.data }));
       return { t: 'sub', table: table, after: after, filter: filter || undefined, conflate: everyMs ? { everyMs: everyMs } : undefined, window: window };
     }).then((body) => {
       if (!live) { return; }
@@ -191,11 +233,35 @@ export class RdpBridge {
 }
 
 /**
+ * The frames of an SSE body as they arrive: events end at a blank line, lines end at CR LF, LF or CR (the SSE grammar), `data:` lines
+ * joined; each event's data parsed as JSON. A CR LF split between two chunks is one line end.
+ * @param {function(Object): void} onFrame each parsed frame
+ * @returns {{push: function(string): void}}
+ */
+export function sseFrames(onFrame) {
+  let buf = '', cr = false;
+  return {
+    push(text) {
+      if (cr && text.charAt(0) === '\n') { text = text.slice(1); }      // the LF of a CR LF split between two chunks
+      if (text) { cr = text.endsWith('\r'); }
+      buf += text.replace(/\r\n?/g, '\n');
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const ev = buf.slice(0, i); buf = buf.slice(i + 2);
+        const data = ev.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(l.charAt(5) === ' ' ? 6 : 5)).join('\n');
+        if (data) { onFrame(JSON.parse(data)); }
+      }
+    }
+  };
+}
+
+/**
  * The change stream of a table after a position, the frames (`msg`, `gap`, and `subd` of a windowed stream) parsed, in the minimal
- * SSE form (PROTOCOL 8.2) read with fetch, through a host's own subscription, or over the bridge. Filter (only the matching rows),
- * everyMs (conflated: at most one message per everyMs) and window ({keys, top}: only the patches of the keys the page shows, PROTOCOL 16)
- * are asked in the request's body.
- * @param {Object} o {fetch, base, headers, table, after: {epoch, seq}, filter, everyMs, window, bridge, subscribe, onFrame, onError}
+ * SSE form (PROTOCOL 8.2) read with fetch, through a host's own subscription, or over the bridge. The plain stream is
+ * `GET {base}/changes?table=&after=<epoch>:<seq>` (the form every host with `changes` offers); a filtered (only the matching rows),
+ * conflated (at most one message per everyMs, 8.4) or windowed ({keys, top}: only the patches of the keys the page shows, 16) stream
+ * is `POST {base}/changes` with those in the body. Which of them the table declares is the caller's check (rdpSource).
+ * @param {Object} o {fetch, base, headers, table, after: {epoch, seq}, filter, everyMs, window, bridge, subscribe, onFrame, onError, onEnd}
  * @returns {function(): void} stops
  */
 export function rdpFollow(o) {
@@ -203,21 +269,18 @@ export function rdpFollow(o) {
   if (o.subscribe) { return o.subscribe(o.table, o.after, o.onFrame, o.onError, { filter: o.filter || null, everyMs: o.everyMs || 0, window: win }); }
   if (o.bridge) { return o.bridge.subscribe(o.table, o.after, o.filter || null, o.everyMs || 0, o.onFrame, o.onError, win); }
   const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const body = { table: o.table, after: o.after.epoch + ':' + o.after.seq, filter: o.filter || undefined, conflate: o.everyMs ? { everyMs: o.everyMs } : undefined, window: win };
-  o.fetch(o.base + '/changes', { method: 'POST', credentials: 'same-origin', signal: ctl && ctl.signal,
-    headers: Object.assign({ Accept: 'text/event-stream', 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(body) }).then((r) => {
-    if (r.status !== 200) { return r.text().then((t) => { throw new RdpError(r.status, t ? (JSON.parse(t).error || null) : null); }); }
-    const reader = r.body.getReader(), dec = new TextDecoder();
-    let buf = '';
+  const after = o.after.epoch + ':' + o.after.seq, post = !!(o.filter || o.everyMs || win);
+  const init = post
+    ? { method: 'POST', headers: Object.assign({ Accept: 'text/event-stream', 'Content-Type': 'application/json' }, o.headers),
+      body: JSON.stringify({ table: o.table, after: after, filter: o.filter || undefined, conflate: o.everyMs ? { everyMs: o.everyMs } : undefined, window: win }) }
+    : { method: 'GET', headers: Object.assign({ Accept: 'text/event-stream' }, o.headers) };
+  const url = post ? o.base + '/changes' : o.base + '/changes?table=' + encodeURIComponent(o.table) + '&after=' + encodeURIComponent(after);
+  o.fetch(url, Object.assign(init, { credentials: 'same-origin', signal: ctl && ctl.signal })).then((r) => {
+    if (r.status !== 200) { return r.text().then((t) => { let doc = null; try { doc = t ? JSON.parse(t) : null; } catch (e) { doc = null; } throw new RdpError(r.status, doc && doc.error); }); }
+    const reader = r.body.getReader(), dec = new TextDecoder(), sse = sseFrames(o.onFrame);
     const pump = () => reader.read().then((x) => {
       if (x.done) { if (o.onEnd) { o.onEnd(); } return undefined; }
-      buf += dec.decode(x.value, { stream: true });
-      let i;
-      while ((i = buf.indexOf('\n\n')) >= 0) {
-        const ev = buf.slice(0, i); buf = buf.slice(i + 2);
-        const data = ev.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('\n');
-        if (data) { o.onFrame(JSON.parse(data)); }
-      }
+      sse.push(dec.decode(x.value, { stream: true }));
       return pump();
     });
     return pump();

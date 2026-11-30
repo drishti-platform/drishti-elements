@@ -106,7 +106,7 @@ function host(frames) {
     if (path === '/tables/sales') return Promise.resolve(json(200, SCHEMA));
     if (path === '/tables/sales/query') return Promise.resolve(json(200, { table: 'sales', columns: ['id', 'desk', 'pnl', 'secret'], total: 12, version: { epoch: 'e1', seq: 5 },
       values: rows.slice(body.offset || 0, (body.offset || 0) + body.limit).map((r) => [r.id, r.desk, r.pnl, { $masked: true, reason: 'entitlement' }]) }));
-    if (path === '/changes') {
+    if (path.startsWith('/changes')) {
       const enc = new TextEncoder(), text = frames.map((f) => 'event: msg\ndata: ' + JSON.stringify(f) + '\n\n').join('');
       let done = false;
       return Promise.resolve({ status: 200, body: { getReader: () => ({ read: () => (done ? new Promise(() => {}) : (done = true, Promise.resolve({ done: false, value: enc.encode(text) }))) }) } });
@@ -118,7 +118,7 @@ function host(frames) {
 
 test('the server-side row model takes an rdpSource as its datasource: windows from the host, restricted cells kept', async () => {
   const h = host([]);
-  const src = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: h.fetch });
+  const src = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: h.fetch });
   const m = new G.ServerRowModel({ datasource: src, blockSize: 5 });
   const done = new Promise((r) => m.events.on('blockLoaded', r));
   m.rowAt(0);
@@ -132,7 +132,7 @@ test('the server-side row model takes an rdpSource as its datasource: windows fr
 test('rdpLiveSet: the spec marks a restricted column, the snapshot is the host\'s page, patches merge into whole rows, a gap asks for the snapshot again', async () => {
   const frames = [{ t: 'msg', epoch: 'e1', seq: 6, data: { update: [{ id: 'T1', pnl: 99 }], add: [{ id: 'N1', desk: 'FX', pnl: 1 }] } }, { t: 'msg', epoch: 'e1', seq: 8, data: {} }];
   const h = host(frames);
-  const src = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: h.fetch, live: true });
+  const src = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: h.fetch, live: true });
   const live = await D.rdpLiveSet(src, { title: 'Sales' });
   assert.equal(live.spec.columns.find((c) => c.field === 'secret').restricted, 'entitlement');
   assert.equal(live.spec.columns.find((c) => c.field === 'pnl').type, 'number');

@@ -112,6 +112,8 @@ test('notices: cleaned, one line, tones; a bad entry is dropped, a repeated id k
   assert.deepEqual(C.normalizeNotices([{ id: 'a', text: 'One' }, { id: 'b' }, null, { text: 'no id' }, { id: 'a', text: 'Two', tone: 'warn' }, { id: 'c', text: 'Three', tone: 'loud' }]),
     [{ id: 'a', text: 'Two', tone: 'warn' }, { id: 'c', text: 'Three', tone: 'info' }]);
   assert.deepEqual(C.normalizeNotices('nope'), []);
+  assert.deepEqual(C.normalizeNotices([{ id: 'm', text: 'Muted', tone: 'muted' }, { id: 'k', text: 'Fine', tone: 'ok' }]).map((n) => n.tone), ['info', 'good'],
+    'the protocol\'s and contract 1.3\'s muted and ok are info and good');
   assert.equal(C.noticeLine([{ id: 'a', text: 'Partial data' }, { id: 'b', text: 'As of 10:04' }]), 'Partial data; As of 10:04');
 });
 

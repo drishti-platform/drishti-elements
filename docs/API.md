@@ -2693,7 +2693,7 @@ The tones a notice may have.
 
 #### `normalizeNotices(list)`
 
-A list of notices cleaned: entries without an id or words dropped, a repeated id keeps its last, an unknown tone is info.
+A list of notices cleaned: entries without an id or words dropped, a repeated id keeps its last, the protocol's and the contract's tones muted and ok are info and good, an unknown tone is info.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -17753,7 +17753,7 @@ The grid's filter model (and quick filter) as the protocol's filter tree, or nul
 | Parameter | Type | Meaning |
 |---|---|---|
 | `model` | `Object&lt;string, Object&gt;` | column id to its filter (drishti-core's ColumnFilter) |
-| `[o]` | `{quickFilter: string, quickColumns: string[], kinds: Object&lt;string, string&gt;}` | quickFilter: words, each of which must be in one of quickColumns (text columns); kinds: a column's type when its filter does not name one |
+| `[o]` | `{quickFilter: string, quickColumns: string[], kinds: Object&lt;string, string&gt;}` | quickFilter: words, each of which must be in one of quickColumns (text columns); kinds: a column's type when its filter does not name one (text, number, decimal, date, list; a decimal column's values travel as exact text) |
 
 Returns `?Object`.
 
@@ -17788,7 +17788,10 @@ A table of a Data Protocol host as a data source.
 | `o.base` | `string` | the host's base address |
 | `o.table` | `string` | the table's name |
 | `[o.query]` | `Object` | a fixed part of every query (columns, filter, sort, params): the grid's own is added to it |
-| `[o.asOf]` | `string` | read as of a date, a timestamp or a host position (needs `asof`) |
+| `[o.asOf]` | `string\|{epoch: string, seq: number}` | read as of a date, a timestamp or a host position (text: needs `asof`, the answer is historical), or the snapshot of a version again (needs `snapshot`: consistent paging, not historical) |
+| `[o.origin]` | `string` | the page's origin (default location.origin; outside a page the base's origin must be given here or in allow) |
+| `[o.allow]` | `string[]` | other origins the base may be on (PROTOCOL 9: default none, the page's own origin only) |
+| `[o.welcomeMs]` | `number` | (bridge) how long baseDocument() waits for the host's welcome (default 2000) |
 | `[o.live]` | `boolean` | follow the table's changes in subscribe (needs `changes`) |
 | `[o.fetch]` | `Function` | the host's fetch |
 | `[o.headers]` | `Object` | extra request headers (a token) |
@@ -17840,13 +17843,23 @@ A Data Protocol error: the code (rdp.*), the HTTP status and the host's error ob
 
 #### class `RdpBridge`
 
-The view's end of the in-process bridge (PROTOCOL 12; a desktop host's web view channel): requests as bridge messages, each answered once by `res` (or `res.arrow`); subscriptions as `sub` / `unsub`, the host's `msg` frames routed by their `sub` id. Only messages from the given channel are read.
+The view's end of the in-process bridge (PROTOCOL 12; a desktop host's web view channel): `hello` first, the host's `welcome` kept (its maskReasons, can and limits: the bridge's base document); requests as bridge messages, each answered once by `res` (or `res.arrow`); subscriptions as `sub` / `unsub`, the host's `msg` frames routed by their `sub` id; `ping` answered by `pong`. Only messages from the given channel are read; a message type not known here is ignored (PROTOCOL 14).
 
 ##### `new RdpBridge(ch)`
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `ch` | `{post: function(Object), listen: function(function): function}` |  |
+
+##### `RdpBridge.welcome(ms)`
+
+The host's `welcome` (PROTOCOL 12: {v, can?, limits?, maskReasons?}), or null when none came within ms.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[ms]` | `number` | how long to wait for it (default 2000) |
+
+Returns `Promise&lt;?Object&gt;`.
 
 ##### `RdpBridge.request(method, path, body, accept)`
 
@@ -17902,7 +17915,7 @@ Returns `Promise&lt;void&gt;`.
 
 #### `rdpArrowPage(A, bytes)`
 
-An Arrow IPC stream (PROTOCOL 5.2) as the columnar-by-row JSON page the host would have answered. Masked cells come back as {$masked: true} from their &lt;name&gt;$masked column.
+An Arrow IPC stream (PROTOCOL 5.2) as the columnar-by-row JSON page the host would have answered (PROTOCOL 5.1), every protocol fact of the schema metadata kept (page.json `arrowSchemaMetadata`): version {epoch, seq, at?}, historical, total, next, notices. A masked cell is {$masked: true}, with its reason when the host gave one (PROTOCOL 3.2: the `&lt;name&gt;$masked` and `&lt;name&gt;$reason` columns are read, never returned as data columns).
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -17923,13 +17936,23 @@ Returns `Object`.
 
 #### `rdpFollow(o)`
 
-The change stream of a table after a position, the frames (`msg`, `gap`, and `subd` of a windowed stream) parsed, in the minimal SSE form (PROTOCOL 8.2) read with fetch, through a host's own subscription, or over the bridge. Filter (only the matching rows), everyMs (conflated: at most one message per everyMs) and window ({keys, top}: only the patches of the keys the page shows, PROTOCOL 16) are asked in the request's body.
+The change stream of a table after a position, the frames (`msg`, `gap`, and `subd` of a windowed stream) parsed, in the minimal SSE form (PROTOCOL 8.2) read with fetch, through a host's own subscription, or over the bridge. The plain stream is `GET {base}/changes?table=&after=&lt;epoch&gt;:&lt;seq&gt;` (the form every host with `changes` offers); a filtered (only the matching rows), conflated (at most one message per everyMs, 8.4) or windowed ({keys, top}: only the patches of the keys the page shows, 16) stream is `POST {base}/changes` with those in the body. Which of them the table declares is the caller's check (rdpSource).
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `o` | `Object` | {fetch, base, headers, table, after: {epoch, seq}, filter, everyMs, window, bridge, subscribe, onFrame, onError} |
+| `o` | `Object` | {fetch, base, headers, table, after: {epoch, seq}, filter, everyMs, window, bridge, subscribe, onFrame, onError, onEnd} |
 
 Returns `function(): void`: stops.
+
+#### `sseFrames(onFrame)`
+
+The frames of an SSE body as they arrive: events end at a blank line, lines end at CR LF, LF or CR (the SSE grammar), `data:` lines joined; each event's data parsed as JSON. A CR LF split between two chunks is one line end.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `onFrame` | `function(Object): void` | each parsed frame |
+
+Returns `{push: function(string): void}`.
 
 ### drishti_rdp-live.js
 

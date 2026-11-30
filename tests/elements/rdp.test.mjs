@@ -71,7 +71,7 @@ test('toRdpFilter: the grid filter model becomes the protocol filter tree, never
 test('rdpSource: offset windows, push-down, restricted values and reasons, notices, capabilities from can', async () => {
   C.clearMaskReasons();
   const h = host(), seen = [];
-  const s = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: h.fetch, onNotices: (n) => seen.push(n) });
+  const s = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: h.fetch, onNotices: (n) => seen.push(n) });
   const a = await s.getRows({ startRow: 10, endRow: 15, sortModel: [{ colId: 'rev', sort: 'desc' }], filterModel: { region: { type: 'set', values: ['N'] } } });
   assert.equal(a.rows.length, 5);
   assert.equal(a.rowCount, 25);
@@ -92,7 +92,7 @@ test('rdpSource: offset windows, push-down, restricted values and reasons, notic
 
 test('rdpSource: a restricted column is refused for sort, filter and group in words, before the host is asked', async () => {
   const h = host(), said = [];
-  const s = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: h.fetch, onRefused: (w) => said.push(w) });
+  const s = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: h.fetch, onRefused: (w) => said.push(w) });
   await s.schema();
   const n = h.calls.length;
   await assert.rejects(s.getRows({ sortModel: [{ colId: 'secret', sort: 'asc' }] }), (e) => e.code === 'rdp.forbidden' && /Cannot sort by secret: the column is restricted/.test(e.message));
@@ -104,7 +104,7 @@ test('rdpSource: a restricted column is refused for sort, filter and group in wo
 
 test('rdpSource: a table without a capability says so; one without offset is paged by cursors; groups push down', async () => {
   const h = host({ cursor: true, schema: { can: ['page', 'group'] } });
-  const s = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: h.fetch });
+  const s = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: h.fetch });
   const a = await s.getRows({ startRow: 12, endRow: 16 });
   assert.deepEqual(a.rows.map((r) => r.id), ['T12', 'T13', 'T14', 'T15']);
   const b = await s.getRows({ startRow: 16, endRow: 20 });
@@ -119,7 +119,7 @@ test('rdpSource: a table without a capability says so; one without offset is pag
 
 test('rdpSource: as of a date is a historical answer: not followed, not written', async () => {
   const h = host();
-  const s = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: h.fetch, asOf: '2026-01-31', live: true });
+  const s = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: h.fetch, asOf: '2026-01-31', live: true });
   const a = await s.getRows({ startRow: 0, endRow: 3 });
   assert.equal(h.calls.find((c) => c.path.endsWith('/query')).body.asOf, '2026-01-31');
   assert.equal(a.historical, true);
@@ -140,8 +140,8 @@ test('rdpSource.subscribe: patches in order, a duplicate dropped, a seq jump or 
   const h = host();
   const base = h.fetch;
   const frames = [{ t: 'msg', epoch: 'e1', seq: 6, data: { update: [{ id: 'T1', rev: 99 }] } }, { t: 'msg', epoch: 'e1', seq: 6, data: { update: [] } }, { t: 'msg', epoch: 'e1', seq: 7, data: { add: [{ id: 'N' }], remove: [['T2']] } }, { t: 'msg', epoch: 'e1', seq: 9, data: {} }];
-  const f = (url, init) => (url.endsWith('/changes') ? Promise.resolve(stream(frames)) : base(url, init));
-  const s = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: f, live: true });
+  const f = (url, init) => (url.includes('/changes?') ? Promise.resolve(stream(frames)) : base(url, init));
+  const s = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: f, live: true });
   await s.getRows({ startRow: 0, endRow: 3 });
   const ev = [];
   await new Promise((resolve) => { s.subscribe((m) => { ev.push(m); if (m.type === 'resync') resolve(); }); });
@@ -154,11 +154,35 @@ test('rdpSource.subscribe: patches in order, a duplicate dropped, a seq jump or 
 
 test('rdpSource.write: an id is made (a ULID), the CSRF token goes along, a refusal rejects with the host\'s code', async () => {
   const h = host();
-  const s = D.rdpSource({ base: 'http://h/rdp', table: 'sales', fetch: h.fetch, csrf: () => 'tok' });
+  const s = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: h.fetch, csrf: () => 'tok' });
   const ok = await s.write({ key: ['T1'], basedOn: 1, set: { rev: 5 } });
   assert.equal(ok.state, 'applied');
   const c = h.calls.find((x) => x.path.endsWith('/write'));
   assert.match(c.body.id, /^[0-9A-HJKMNP-TV-Z]{26}$/);
   assert.equal(c.headers['X-Rachana-CSRF'], 'tok');
   await assert.rejects(s.write({ key: ['T1'], basedOn: 1, set: { rev: -1 } }), (e) => e instanceof D.RdpError && e.code === 'rdp.write.invalid' && e.status === 422);
+});
+
+test('rdpSource: a decimal filter is exact text (type decimal), a null group key is is-null, an expired cursor starts the walk again (PROTOCOL 6.2, 7)', async () => {
+  assert.deepEqual(D.toRdpFilter({ rev: { op: 'gte', value: '1250.50' } }, { kinds: { rev: 'decimal' } }), { op: '>=', args: [{ col: 'rev' }, { lit: '1250.50', type: 'decimal' }] });
+  assert.deepEqual(D.toRdpFilter({ rev: { type: 'number', op: 'lt', value: 3 } }), { op: '<', args: [{ col: 'rev' }, { lit: 3 }] }, 'a number column stays a number');
+  const h = host({ schema: { can: ['sort', 'filter', 'group', 'offset', 'count'] } });
+  const s = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: h.fetch });
+  await s.getRows({ startRow: 0, endRow: 5, filterModel: { rev: { op: 'gt', value: '0.10' } } });
+  assert.deepEqual(h.calls.filter((c) => c.path.endsWith('/query')).pop().body.filter, { op: '>', args: [{ col: 'rev' }, { lit: '0.10', type: 'decimal' }] }, 'the schema says rev is decimal');
+  await s.getRows({ startRow: 0, endRow: 5, rowGroupCols: ['region', 'id'], groupKeys: [null] });
+  assert.deepEqual(h.calls.filter((c) => c.path.endsWith('/query')).pop().body.filter, { op: 'is-null', args: [{ col: 'region' }] });
+  // cursors: the second ask resumes from a held cursor the host no longer knows (410), and the walk starts again from the first page
+  const c = host({ cursor: true, schema: { can: ['page'] } });
+  let expire = false;
+  const f = (url, init) => {
+    const body = init.body ? JSON.parse(init.body) : null;
+    if (expire && body && body.cursor) { expire = false; return Promise.resolve({ status: 410, text: () => Promise.resolve(JSON.stringify({ error: { code: 'rdp.cursor.invalid', message: 'expired' } })) }); }
+    return c.fetch(url, init);
+  };
+  const cs = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: f });
+  await cs.getRows({ startRow: 8, endRow: 12 });
+  expire = true;
+  const again = await cs.getRows({ startRow: 12, endRow: 16 });
+  assert.deepEqual(again.rows.map((r) => r.id), ['T12', 'T13', 'T14', 'T15']);
 });

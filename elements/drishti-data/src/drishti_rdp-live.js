@@ -50,17 +50,23 @@ export function rdpLiveSet(source, o) {
     const follow = () => {
       if (stop || !handlers || !source.capabilities.live) { return; }
       stop = source.subscribe((m) => {
-        if (m.type === 'resync') { stop = null; if (handlers && handlers.resync) { handlers.resync({ reason: m.reason }); } return; }
+        if (m.type === 'resync') { stop = null; if (handlers && handlers.resync) { handlers.resync(Object.assign({ reason: m.reason }, m.expired ? { expired: true } : {})); } return; }
         if (m.type === 'error') { stop = null; if (handlers && handlers.error) { handlers.error(m.error); } return; }
         seq = m.version ? m.version.seq : seq + 1;
         const upserts = [], removes = [];
+        if (Array.isArray(m.reset)) {                                     // PROTOCOL 8.1: reset replaces every row, then remove, update, add
+          const keep = new Set(m.reset.map(idOf));
+          Array.from(held.keys()).forEach((id) => { if (!keep.has(id)) { removes.push(id); } });
+          held.clear();
+          m.reset.forEach((r) => { const id = idOf(r); held.set(id, r); upserts.push({ id: id, version: ++counter, seq: seq, doc: r }); });
+        }
         (m.update || []).concat(m.add || []).forEach((r) => {
           const id = idOf(r), doc = Object.assign({}, held.get(id) || {}, r);
           held.set(id, doc);
           upserts.push({ id: id, version: ++counter, seq: seq, doc: doc });
         });
         (m.remove || []).forEach((k) => { const id = (Array.isArray(k) ? k : [k]).join('|'); if (held.delete(id)) { removes.push(id); } });
-        if (handlers && handlers.rows) { handlers.rows({ upserts: upserts, removes: removes, total: m.total, seq: seq }); }
+        if (handlers && handlers.rows) { handlers.rows(Object.assign({ upserts: upserts, removes: removes, total: m.total, seq: seq }, m.top ? { top: m.top.map((k) => (Array.isArray(k) ? k : [k]).join('|')) } : {})); }
       });
     };
     const none = () => Promise.resolve({ changes: [] });

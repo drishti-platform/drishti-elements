@@ -120,8 +120,12 @@ export const NOTICE_TONES = Object.freeze(['info', 'good', 'warn', 'bad']);
  * @property {('info'|'good'|'warn'|'bad')} [tone='info']
  */
 
+/** The tones of the Data Protocol and of ViewModel contract 1.3 (muted, ok, warn, bad) as the slot's own. */
+const WIRE_TONES = { muted: 'info', ok: 'good' };
+
 /**
- * A list of notices cleaned: entries without an id or words dropped, a repeated id keeps its last, an unknown tone is info.
+ * A list of notices cleaned: entries without an id or words dropped, a repeated id keeps its last, the protocol's and the contract's
+ * tones muted and ok are info and good, an unknown tone is info.
  * @param {*} list
  * @returns {Notice[]}
  */
@@ -129,7 +133,8 @@ export function normalizeNotices(list) {
   const out = new Map();
   (Array.isArray(list) ? list : []).forEach((n) => {
     if (!n || typeof n !== 'object' || n.id === undefined || n.id === null || n.id === '' || typeof n.text !== 'string' || !n.text) { return; }
-    out.set(String(n.id), { id: String(n.id), text: n.text, tone: NOTICE_TONES.indexOf(n.tone) >= 0 ? n.tone : 'info' });
+    const tone = Object.prototype.hasOwnProperty.call(WIRE_TONES, n.tone) ? WIRE_TONES[n.tone] : n.tone;
+    out.set(String(n.id), { id: String(n.id), text: n.text, tone: NOTICE_TONES.indexOf(tone) >= 0 ? tone : 'info' });
   });
   return Array.from(out.values());
 }

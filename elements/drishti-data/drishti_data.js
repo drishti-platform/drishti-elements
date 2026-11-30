@@ -459,17 +459,30 @@
     }
     function rdpArrowPage(A, bytes) {
       const t = A.tableFromIPC(bytes), meta = t.schema.metadata, page = { table: meta.get('rachana.table') || '' };
-      if (meta.has('rachana.epoch')) { page.version = { epoch: meta.get('rachana.epoch'), seq: Number(meta.get('rachana.seq') || 0) }; }
-      const fields = t.schema.fields.filter((f) => !f.metadata.has('rachana.masked'));
-      const masks = new Map(t.schema.fields.filter((f) => f.metadata.has('rachana.masked')).map((f) => [f.metadata.get('rachana.masked'), t.getChild(f.name)]));
+      if (meta.has('rachana.epoch') || meta.has('rachana.at')) {
+        page.version = { epoch: meta.get('rachana.epoch') || '', seq: Number(meta.get('rachana.seq') || 0) };
+        if (meta.has('rachana.at')) { page.version.at = meta.get('rachana.at'); }
+      }
+      const side = (f) => f.metadata.has('rachana.masked') || f.metadata.has('rachana.reason');
+      const fields = t.schema.fields.filter((f) => !side(f));
+      const by = (k) => new Map(t.schema.fields.filter((f) => f.metadata.has(k)).map((f) => [f.metadata.get(k), t.getChild(f.name)]));
+      const masks = by('rachana.masked'), reasons = by('rachana.reason');
       const vecs = fields.map((f) => t.getChild(f.name));
+      const masked = (name, i) => {
+        const r = reasons.get(name), why = r ? r.get(i) : null;      // the reason where the cell is masked with one, null elsewhere
+        return why !== null && why !== undefined && why !== '' ? { $masked: true, reason: String(why) } : { $masked: true };
+      };
       page.columns = fields.map((f) => f.name);
       page.values = [];
       for (let i = 0; i < t.numRows; i++) {
-        page.values.push(fields.map((f, c) => { const m = masks.get(f.name); return m && m.get(i) === true ? { $masked: true } : arrowCell(A, f, vecs[c].get(i)); }));
+        page.values.push(fields.map((f, c) => { const m = masks.get(f.name); return m && m.get(i) === true ? masked(f.name, i) : arrowCell(A, f, vecs[c].get(i)); }));
       }
       if (meta.has('rachana.total')) { page.total = Number(meta.get('rachana.total')); }
       if (meta.has('rachana.next')) { page.next = meta.get('rachana.next'); }
+      if (meta.get('rachana.historical') === 'true') { page.historical = true; }     // page.json: the const "true", present only when historical
+      if (meta.has('rachana.notices')) {                                              // JSON text of the list (PROTOCOL 5.2, 11)
+        try { const n = JSON.parse(meta.get('rachana.notices')); if (Array.isArray(n)) { page.notices = n; } } catch (e) { /* not a list: no notices */ }
+      }
       if (meta.has('rachana.totals')) { page.totals = JSON.parse(meta.get('rachana.totals')); }
       if (meta.has('rachana.schema')) { page.schema = JSON.parse(meta.get('rachana.schema')); }
       return page;
@@ -487,23 +500,39 @@
       if (typeof atob === 'function') { const b = atob(buffer), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) { u[i] = b.charCodeAt(i); } return u; }
       return new Uint8Array(Buffer.from(buffer, 'base64'));
     }
+    let bridges = 0;                       // request ids are unique per view (PROTOCOL 12), also with two sources on one channel
     class RdpBridge {
       constructor(ch) {
-        this.ch = ch; this.n = 0; this.waiting = new Map(); this.subs = new Map();
+        this.ch = ch; this.n = 0; this.tag = 'v' + (++bridges) + '.'; this.waiting = new Map(); this.subs = new Map();
+        this.hello = null; this.welcomeWaiters = [];
         this.stop = ch.listen((m) => this.receive(typeof m === 'string' ? JSON.parse(m) : m));
         ch.post({ rdp: 1, t: 'hello', client: 'drishti-elements', v: 1 });
       }
+      welcome(ms) {
+        if (this.hello) { return Promise.resolve(this.hello); }
+        return new Promise((ok) => {
+          const timer = setTimeout(() => { this.welcomeWaiters = this.welcomeWaiters.filter((w) => w !== done); ok(null); }, typeof ms === 'number' ? ms : 2000);
+          const done = (w) => { clearTimeout(timer); ok(w); };
+          this.welcomeWaiters.push(done);
+        });
+      }
       receive(m) {
         if (!m || m.rdp !== 1) { return; }
-        if (m.t === 'res' || m.t === 'res.arrow') {
+        if (m.t === 'welcome') {
+          this.hello = { protocol: 'rdp', v: m.v, can: m.can, limits: m.limits, maskReasons: m.maskReasons };
+          const w = this.welcomeWaiters; this.welcomeWaiters = [];
+          w.forEach((f) => f(this.hello));
+        } else if (m.t === 'ping') {
+          this.ch.post({ rdp: 1, t: 'pong', ts: m.ts });                 // PROTOCOL 12: liveness, `pong` returns the `ts`
+        } else if (m.t === 'res' || m.t === 'res.arrow') {
           const w = this.waiting.get(m.re);
           if (!w) { return; }
           this.waiting.delete(m.re);
           if (m.error) { w.fail(new RdpError(0, m.error)); } else { w.ok(m.t === 'res.arrow' ? bytesOf(m.buffer) : m.body); }
-        } else if ((m.t === 'msg' || m.t === 'gap') && this.subs.has(m.sub)) { this.subs.get(m.sub)(m); }
+        } else if ((m.t === 'msg' || m.t === 'gap') && this.subs.has(m.sub)) { this.subs.get(m.sub)(m); }   // gap: not in bridge.json; read if a host sends it
       }
       send(message) {
-        const id = 'r' + (++this.n);
+        const id = this.tag + (++this.n);
         return new Promise((ok, fail) => { this.waiting.set(id, { ok: ok, fail: fail }); this.ch.post(Object.assign({ rdp: 1, id: id }, message(id))); });
       }
       request(method, path, body, accept) {
@@ -516,7 +545,7 @@
         let id = null, live = true;
         this.send((rid) => {
           id = rid;
-          this.subs.set(rid, (msg) => onFrame(msg.t === 'gap' ? { t: 'gap', epoch: msg.epoch, seq: msg.seq, recoverable: false } : { t: 'msg', epoch: msg.epoch, seq: msg.seq, first: msg.first, data: msg.data }));
+          this.subs.set(rid, (msg) => onFrame(msg.t === 'gap' ? { t: 'gap', epoch: msg.epoch, seq: msg.seq, recoverable: false, expired: msg.expired === true } : { t: 'msg', epoch: msg.epoch, seq: msg.seq, first: msg.first, data: msg.data }));
           return { t: 'sub', table: table, after: after, filter: filter || undefined, conflate: everyMs ? { everyMs: everyMs } : undefined, window: window };
         }).then((body) => {
           if (!live) { return; }
@@ -527,33 +556,46 @@
       write(table, change) { return this.send(() => ({ t: 'write', table: table, body: change })); }
       window(sub, keys, top) { return this.send(() => ({ t: 'win', sub: sub, keys: keys || [], top: !!top })).then(() => undefined); }
     }
+    function sseFrames(onFrame) {
+      let buf = '', cr = false;
+      return {
+        push(text) {
+          if (cr && text.charAt(0) === '\n') { text = text.slice(1); }      // the LF of a CR LF split between two chunks
+          if (text) { cr = text.endsWith('\r'); }
+          buf += text.replace(/\r\n?/g, '\n');
+          let i;
+          while ((i = buf.indexOf('\n\n')) >= 0) {
+            const ev = buf.slice(0, i); buf = buf.slice(i + 2);
+            const data = ev.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(l.charAt(5) === ' ' ? 6 : 5)).join('\n');
+            if (data) { onFrame(JSON.parse(data)); }
+          }
+        }
+      };
+    }
     function rdpFollow(o) {
       const win = o.window ? { keys: o.window.keys || [], top: !!o.window.top } : undefined;
       if (o.subscribe) { return o.subscribe(o.table, o.after, o.onFrame, o.onError, { filter: o.filter || null, everyMs: o.everyMs || 0, window: win }); }
       if (o.bridge) { return o.bridge.subscribe(o.table, o.after, o.filter || null, o.everyMs || 0, o.onFrame, o.onError, win); }
       const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const body = { table: o.table, after: o.after.epoch + ':' + o.after.seq, filter: o.filter || undefined, conflate: o.everyMs ? { everyMs: o.everyMs } : undefined, window: win };
-      o.fetch(o.base + '/changes', { method: 'POST', credentials: 'same-origin', signal: ctl && ctl.signal,
-        headers: Object.assign({ Accept: 'text/event-stream', 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(body) }).then((r) => {
-        if (r.status !== 200) { return r.text().then((t) => { throw new RdpError(r.status, t ? (JSON.parse(t).error || null) : null); }); }
-        const reader = r.body.getReader(), dec = new TextDecoder();
-        let buf = '';
+      const after = o.after.epoch + ':' + o.after.seq, post = !!(o.filter || o.everyMs || win);
+      const init = post
+        ? { method: 'POST', headers: Object.assign({ Accept: 'text/event-stream', 'Content-Type': 'application/json' }, o.headers),
+          body: JSON.stringify({ table: o.table, after: after, filter: o.filter || undefined, conflate: o.everyMs ? { everyMs: o.everyMs } : undefined, window: win }) }
+        : { method: 'GET', headers: Object.assign({ Accept: 'text/event-stream' }, o.headers) };
+      const url = post ? o.base + '/changes' : o.base + '/changes?table=' + encodeURIComponent(o.table) + '&after=' + encodeURIComponent(after);
+      o.fetch(url, Object.assign(init, { credentials: 'same-origin', signal: ctl && ctl.signal })).then((r) => {
+        if (r.status !== 200) { return r.text().then((t) => { let doc = null; try { doc = t ? JSON.parse(t) : null; } catch (e) { doc = null; } throw new RdpError(r.status, doc && doc.error); }); }
+        const reader = r.body.getReader(), dec = new TextDecoder(), sse = sseFrames(o.onFrame);
         const pump = () => reader.read().then((x) => {
           if (x.done) { if (o.onEnd) { o.onEnd(); } return undefined; }
-          buf += dec.decode(x.value, { stream: true });
-          let i;
-          while ((i = buf.indexOf('\n\n')) >= 0) {
-            const ev = buf.slice(0, i); buf = buf.slice(i + 2);
-            const data = ev.split('\n').filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim()).join('\n');
-            if (data) { o.onFrame(JSON.parse(data)); }
-          }
+          sse.push(dec.decode(x.value, { stream: true }));
           return pump();
         });
         return pump();
       }).catch((e) => { if (!(ctl && ctl.signal.aborted) && o.onError) { o.onError(e); } });
       return () => { if (ctl) { ctl.abort(); } };
     }
-    return { "RdpError": RdpError, "rdpArrowPage": rdpArrowPage, "rdpNdjsonPage": rdpNdjsonPage, "RdpBridge": RdpBridge, "rdpFollow": rdpFollow };
+    return { "RdpError": RdpError, "rdpArrowPage": rdpArrowPage, "rdpNdjsonPage": rdpNdjsonPage, "RdpBridge": RdpBridge, "sseFrames": sseFrames, "rdpFollow": rdpFollow };
   })();
   /* ---- src/drishti_rdp.js ---- */
   __m["src/drishti_rdp.js"] = (function () {
@@ -574,6 +616,7 @@
     const blank = (c) => op('||', op('is-null', c), op('==', c, lit('')));
     const lower = (c) => op('lower', c);
     const TEXT = { contains: 'contains', startsWith: 'starts_with', endsWith: 'ends_with' };
+    const DECIMAL = /^-?[0-9]+(\.[0-9]+)?$/;
     const CMP = { equals: '==', notEquals: '!=', lt: '<', lte: '<=', gt: '>', gte: '>=' };
     function nodeOf(id, f, kind) {
       const c = col(id), t = f.type || kind || 'text', o = f.op;
@@ -593,8 +636,8 @@
         if (o === 'anyOf') { return op('any_of', c, { list: vs.map((x) => lit(x)) }); }
         return op('has', c, lit(vs[0]));
       }
-      if (t === 'number' || t === 'date') {
-        const v = (x) => (t === 'number' ? lit(Number(x)) : lit(String(x).slice(0, 10), 'date'));
+      if (t === 'number' || t === 'date' || t === 'decimal') {
+        const v = (x) => (t === 'date' ? lit(String(x).slice(0, 10), 'date') : t === 'decimal' && DECIMAL.test(String(x).trim()) ? lit(String(x).trim(), 'decimal') : lit(Number(x)));
         if ((o || 'equals') === 'between') { return op('&&', op('>=', c, v(f.value)), op('<=', c, v(f.valueTo))); }
         if (!CMP[o || 'equals']) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'no filter "' + o + '" for a ' + t + ' column', operation: String(o) }); }
         return op(CMP[o || 'equals'], c, v(f.value));
@@ -633,10 +676,27 @@
       return head + tail;
     }
     function rdpKeyId(key, row) { return (key || []).map((k) => String(row[k])).join('|'); }
+    function allowedBase(o) {
+      const origin = o.origin || (typeof location !== 'undefined' && location && location.origin && location.origin !== 'null' ? location.origin : null);
+      let url = null;
+      try { url = new URL(String(o.base), origin || undefined); } catch (e) { url = null; }
+      const allowed = [origin].concat(o.allow || []).filter(Boolean);
+      if (!url || allowed.indexOf(url.origin) < 0) {
+        throw new RdpError(0, { code: 'rdp.forbidden', message: 'The data address ' + (url ? url.origin : String(o.base)) + ' is not on the host\'s allow-list.' });
+      }
+      return url.href.replace(/\/$/, '');
+    }
+    function asOfAllowed(s, v) {
+      const can = s.can || [], cap = typeof v === 'string' ? 'asof' : 'snapshot';
+      if (!can.includes(cap)) {
+        throw new RdpError(0, { code: 'rdp.query.unsupported', message: cap === 'asof' ? 'This table cannot be read as of an earlier time.' : 'This table cannot read one snapshot again.', operation: cap });
+      }
+    }
     function rdpSource(o) {
       if (!o || !(o.base || o.bridge) || !o.table) { throw new Error('rdpSource needs a base address (or a bridge) and a table'); }
-      const base = String(o.base || '').replace(/\/$/, ''), f = fetcher(o.fetch), table = encodeURIComponent(o.table);
+      const base = o.bridge ? '' : allowedBase(o), f = fetcher(o.fetch), table = encodeURIComponent(o.table);
       const bridge = o.bridge ? new RdpBridge(o.bridge) : null, form = o.form || 'json';
+      const past = (v) => typeof v === 'string' && v !== '';             // PROTOCOL 6.4: text is a time or a position; an object a version
       let subId = null;                    // the windowed stream's subscription (its subd frame)
       let asOf = o.asOf || null, schemaP = null, baseP = null, notices = [], historical = false, version = null;
       const cursors = new Map();            // a table without offset: the cursor that starts each offset, per query
@@ -668,24 +728,27 @@
       const self = {
         capabilities: { sort: false, filter: false, group: false, pivot: false, live: false },
         baseDocument() {
-          return baseP || (baseP = send('GET', '').then((d) => { if (d && d.maskReasons) { registerMaskReasons(d.maskReasons); } return d; }));
+          const doc = bridge ? bridge.welcome(o.welcomeMs) : send('GET', '');
+          return baseP || (baseP = doc.then((d) => { if (d && d.maskReasons) { registerMaskReasons(d.maskReasons); } return d; }));
         },
         schema() {
           return schemaP || (schemaP = Promise.all([self.baseDocument().catch(() => null), send('GET', '/tables/' + table)]).then((a) => {
             const s = a[1], can = s.can || [];
-            self.capabilities = { sort: can.includes('sort'), filter: can.includes('filter'), group: can.includes('group'), pivot: false, live: !!o.live && can.includes('changes') && !asOf };
+            self.capabilities = { sort: can.includes('sort'), filter: can.includes('filter'), group: can.includes('group'), pivot: false, live: !!o.live && can.includes('changes') && !past(asOf) };
             return s;
           }));
         },
         notices() { return notices.slice(); },
         historical() { return historical; },
+        can() { return schemaP ? schemaP.then((s) => (s.can || []).slice()) : self.schema().then(() => self.can()); },
         version() { return version; },
         setAsOf(v) { asOf = v || null; cursors.clear(); if (schemaP) { schemaP = null; return self.schema().then(() => undefined); } return Promise.resolve(); },
         restrictedColumns() { return schemaP ? schemaP.then((s) => (s.columns || []).filter((c) => c.masked).map((c) => c.name)) : self.schema().then(() => self.restrictedColumns()); },
         page(query) {
           if (asOf && !(query && query.asOf)) { query = Object.assign({}, query, { asOf: asOf }); }
-          return rowsOf(query).then((p) => {
-            notices = normalizeNotices((Array.isArray(p.notices) ? p.notices : []).map((n) => (n && Object.assign({}, n, { tone: n.tone === 'muted' ? 'info' : n.tone === 'ok' ? 'good' : n.tone }))));
+          const ask = query && query.asOf ? self.schema().then((s) => { asOfAllowed(s, query.asOf); return rowsOf(query); }) : rowsOf(query);
+          return ask.then((p) => {
+            notices = normalizeNotices(Array.isArray(p.notices) ? p.notices : []);     // the protocol's muted and ok are the slot's info and good
             historical = !!p.historical;
             if (p.version) { version = p.version; }
             if (o.onNotices) { o.onNotices(notices.slice()); }
@@ -710,7 +773,7 @@
             const need = (cap, why) => { if (!can.includes(cap)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot ' + why + '.', operation: cap }); } };
             if (req.sortModel.length) { need('sort', 'sort'); }
             const kinds = {};
-            (s.columns || []).forEach((c) => { kinds[c.name] = /^(int|integer|decimal|number|float|double|long)/.test(c.type) ? 'number' : /^(date|timestamp)/.test(c.type) ? 'date' : c.type === 'list' ? 'list' : 'text'; });
+            (s.columns || []).forEach((c) => { kinds[c.name] = /^decimal/.test(c.type) ? 'decimal' : /^(int|integer|number|float|double|long)/.test(c.type) ? 'number' : /^(date|timestamp)/.test(c.type) ? 'date' : c.type === 'list' ? 'list' : 'text'; });
             const quickColumns = (s.columns || []).filter((c) => c.type === 'string' && !c.masked).map((c) => c.name);
             let filter = toRdpFilter(req.filterModel, { quickFilter: req.quickFilter, quickColumns: quickColumns, kinds: kinds });
             if (filter) { need('filter', 'filter'); }
@@ -718,12 +781,12 @@
             const level = req.groupKeys.length;
             const grouped = req.rowGroupCols.length > level;
             if (req.rowGroupCols.length && level) {
-              const eq = req.groupKeys.map((k, i) => op('==', col(req.rowGroupCols[i]), lit(k)));
+              const eq = req.groupKeys.map((k, i) => (k === null || k === undefined ? op('is-null', col(req.rowGroupCols[i])) : op('==', col(req.rowGroupCols[i]), lit(k))));
               filter = filter ? op('&&', filter, ...eq) : all(eq);
             }
             if (filter) { q.filter = q.filter ? op('&&', q.filter, filter) : filter; }
             if (req.sortModel.length) { q.sort = toRdpSort(req.sortModel); }
-            if (asOf) { q.asOf = asOf; }
+            if (asOf) { asOfAllowed(s, asOf); q.asOf = asOf; }
             if (grouped) {
               need('group', 'group');
               const g = req.rowGroupCols[level];
@@ -741,6 +804,7 @@
             if (state.cursorKey !== key) { cursors.clear(); state.cursorKey = key; }
             let from = 0;
             cursors.forEach((c, at) => { if (at <= req.startRow && at >= from) { from = at; } });
+            let restarted = false;
             const walk = (at, cursor) => {
               const doc = Object.assign({}, q, { limit: Math.max(q.limit, 1) });
               if (cursor) { doc.cursor = cursor; }
@@ -750,29 +814,39 @@
                 if (next <= req.startRow && p.next) { return walk(next, p.next); }
                 const rows = p.rows.slice(Math.max(0, req.startRow - at));
                 return { rows: rows, rowCount: p.total !== null ? p.total : (p.next ? undefined : next), notices: p.notices, historical: p.historical };
+              }, (e) => {
+                if (!cursor || restarted || !(e && e.code === 'rdp.cursor.invalid')) { throw e; }
+                restarted = true; cursors.clear();
+                return walk(0, null);
               });
             };
             return walk(from, from ? cursors.get(from) : null);
           });
         },
         subscribe(fn) {
-          if (asOf || historical) { fn({ type: 'error', error: new RdpError(422, { code: 'rdp.asof.live', message: 'A historical read has no live changes.' }) }); return () => {}; }
+          if (past(asOf) || historical) { fn({ type: 'error', error: new RdpError(422, { code: 'rdp.asof.live', message: 'A historical read has no live changes.' }) }); return () => {}; }
           let stopped = false, last = null, stopHook = () => {};
           self.schema().then((s) => {
             if (stopped) { return; }
-            if (!(s.can || []).includes('changes')) { fn({ type: 'error', error: new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table has no live changes.', operation: 'changes' }) }); return; }
+            const can = s.can || [];
+            const lacks = !can.includes('changes') ? ['changes', 'This table has no live changes.']
+              : o.filter && !can.includes('changes.filter') ? ['changes.filter', 'This table cannot filter its changes.']        // PROTOCOL 8.2
+                : o.window && !can.includes('changes.window') ? ['changes.window', 'This table cannot follow a window of its rows.'] : null;   // 16
+            if (lacks) { fn({ type: 'error', error: new RdpError(0, { code: 'rdp.query.unsupported', message: lacks[1], operation: lacks[0] }) }); return; }
             last = version || s.version || { epoch: '', seq: 0 };
-            const resync = (reason) => { if (!stopped) { stopped = true; stopHook(); fn({ type: 'resync', reason: reason }); } };
+            const resync = (reason, expired) => { if (!stopped) { stopped = true; stopHook(); fn(Object.assign({ type: 'resync', reason: reason }, expired ? { expired: true } : {})); } };
             const handle = (fr) => {
-              if (fr.t === 'gap') { resync('gap'); return; }
+              if (fr.t === 'gap') { resync('gap', fr.expired === true); return; }
               if (fr.t !== 'msg') { return; }
               if (fr.epoch !== last.epoch) { resync('another epoch'); return; }
               if (fr.seq <= last.seq) { return; }
               if ((fr.first || fr.seq) !== last.seq + 1) { resync('missed changes'); return; }
               last = { epoch: fr.epoch, seq: fr.seq };
               const d = fr.data || {};
-              if (Array.isArray(d.reset)) { resync('reset'); return; }
-              fn({ type: 'patch', add: d.add || [], update: d.update || [], remove: d.remove || [], total: d.total, version: last });
+              const m = { type: 'patch', add: d.add || [], update: d.update || [], remove: d.remove || [], total: d.total, version: last };
+              if (Array.isArray(d.reset)) { m.reset = d.reset; }                         // PROTOCOL 8.1: applied first, replaces every row
+              if (Array.isArray(d.top)) { m.top = d.top; }                               // PROTOCOL 16: keys to insert first
+              fn(m);
             };
             const opts = { fetch: f, base: base, headers: o.headers, table: o.table, after: last, filter: o.filter, everyMs: o.everyMs, window: o.window, bridge: bridge, subscribe: o.subscribe,
               onFrame: (fr) => { if (fr.t === 'subd') { subId = fr.sub; return; } handle(fr); },
@@ -790,14 +864,17 @@
             .then((r) => (r.status === 200 || r.status === 204 ? undefined : failed(r)));
         },
         write(change) {
-          if (asOf || historical) { return Promise.reject(new RdpError(0, { code: 'rdp.write.forbidden', message: 'A historical read cannot be changed.' })); }
+          if (past(asOf) || historical) { return Promise.reject(new RdpError(0, { code: 'rdp.write.forbidden', message: 'A historical read cannot be changed.' })); }
           const body = Object.assign({ op: 'update' }, change || {});
           if (!body.id) { body.id = ulid(); }
-          const token = typeof o.csrf === 'function' ? o.csrf() : o.csrf;
-          const oo = Object.assign({}, o, { headers: Object.assign({}, o.headers, token ? { 'X-Rachana-CSRF': token } : {}) });
-          if (bridge) { return bridge.write(o.table, body); }
-          return f(base + '/tables/' + table + '/write', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/json', 'Content-Type': 'application/json' }, oo.headers), body: JSON.stringify(body) })
-            .then((r) => r.text().then((t) => { const doc = t ? JSON.parse(t) : null; if (r.status !== 200) { throw new RdpError(r.status, doc && doc.error); } return doc; }));
+          return self.schema().then((s) => {
+            if (!(s.can || []).includes('write')) { throw new RdpError(0, { code: 'rdp.write.unsupported', message: 'This table takes no changes.' }); }
+            const token = typeof o.csrf === 'function' ? o.csrf() : o.csrf;
+            const headers = Object.assign({}, o.headers, token ? { 'X-Rachana-CSRF': token } : {});
+            if (bridge) { return bridge.write(o.table, body); }
+            return f(base + '/tables/' + table + '/write', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/json', 'Content-Type': 'application/json' }, headers), body: JSON.stringify(body) })
+              .then((r) => r.text().then((t) => { let doc = null; try { doc = t ? JSON.parse(t) : null; } catch (e) { doc = null; } if (r.status !== 200) { throw new RdpError(r.status, doc && doc.error); } return doc; }));
+          });
         }
       };
       return self;
@@ -825,17 +902,23 @@
         const follow = () => {
           if (stop || !handlers || !source.capabilities.live) { return; }
           stop = source.subscribe((m) => {
-            if (m.type === 'resync') { stop = null; if (handlers && handlers.resync) { handlers.resync({ reason: m.reason }); } return; }
+            if (m.type === 'resync') { stop = null; if (handlers && handlers.resync) { handlers.resync(Object.assign({ reason: m.reason }, m.expired ? { expired: true } : {})); } return; }
             if (m.type === 'error') { stop = null; if (handlers && handlers.error) { handlers.error(m.error); } return; }
             seq = m.version ? m.version.seq : seq + 1;
             const upserts = [], removes = [];
+            if (Array.isArray(m.reset)) {                                     // PROTOCOL 8.1: reset replaces every row, then remove, update, add
+              const keep = new Set(m.reset.map(idOf));
+              Array.from(held.keys()).forEach((id) => { if (!keep.has(id)) { removes.push(id); } });
+              held.clear();
+              m.reset.forEach((r) => { const id = idOf(r); held.set(id, r); upserts.push({ id: id, version: ++counter, seq: seq, doc: r }); });
+            }
             (m.update || []).concat(m.add || []).forEach((r) => {
               const id = idOf(r), doc = Object.assign({}, held.get(id) || {}, r);
               held.set(id, doc);
               upserts.push({ id: id, version: ++counter, seq: seq, doc: doc });
             });
             (m.remove || []).forEach((k) => { const id = (Array.isArray(k) ? k : [k]).join('|'); if (held.delete(id)) { removes.push(id); } });
-            if (handlers && handlers.rows) { handlers.rows({ upserts: upserts, removes: removes, total: m.total, seq: seq }); }
+            if (handlers && handlers.rows) { handlers.rows(Object.assign({ upserts: upserts, removes: removes, total: m.total, seq: seq }, m.top ? { top: m.top.map((k) => (Array.isArray(k) ? k : [k]).join('|')) } : {})); }
           });
         };
         const none = () => Promise.resolve({ changes: [] });
@@ -870,7 +953,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "ARROW_MEDIA": __m["src/drishti_arrow.js"].ARROW_MEDIA, "ARROW_VENDOR": __m["src/drishti_arrow.js"].ARROW_VENDOR, "arrowLib": __m["src/drishti_arrow.js"].arrowLib, "readColumn": __m["src/drishti_arrow.js"].readColumn, "DataFrame": __m["src/drishti_arrow.js"].DataFrame, "fromArrow": __m["src/drishti_arrow.js"].fromArrow, "fromArrowTable": __m["src/drishti_arrow.js"].fromArrowTable, "fromJson": __m["src/drishti_arrow.js"].fromJson, "readResponse": __m["src/drishti_arrow.js"].readResponse, "fetchFrame": __m["src/drishti_arrow.js"].fetchFrame, "ArrowClient": __m["src/drishti_arrow.js"].ArrowClient, "binCounts": __m["src/drishti_data-compute.js"].binCounts, "DATA_WORKER": __m["src/drishti_data-worker-client.js"].DATA_WORKER, "frameFromWorker": __m["src/drishti_data-worker-client.js"].frameFromWorker, "DataWorker": __m["src/drishti_data-worker-client.js"].DataWorker, "rowRequest": __m["src/drishti_sources.js"].rowRequest, "memorySource": __m["src/drishti_sources.js"].memorySource, "restSource": __m["src/drishti_sources.js"].restSource, "serverSideSource": __m["src/drishti_sources.js"].serverSideSource, "arrowSource": __m["src/drishti_sources.js"].arrowSource, "liveSource": __m["src/drishti_sources.js"].liveSource, "readAll": __m["src/drishti_sources.js"].readAll, "rdpRows": __m["src/drishti_rdp.js"].rdpRows, "toRdpFilter": __m["src/drishti_rdp.js"].toRdpFilter, "toRdpSort": __m["src/drishti_rdp.js"].toRdpSort, "rdpKeyId": __m["src/drishti_rdp.js"].rdpKeyId, "rdpSource": __m["src/drishti_rdp.js"].rdpSource, "isRdpSource": __m["src/drishti_rdp.js"].isRdpSource, "ulid": __m["src/drishti_rdp.js"].ulid, "RdpError": __m["src/drishti_rdp-wire.js"].RdpError, "RdpBridge": __m["src/drishti_rdp-wire.js"].RdpBridge, "rdpArrowPage": __m["src/drishti_rdp-wire.js"].rdpArrowPage, "rdpNdjsonPage": __m["src/drishti_rdp-wire.js"].rdpNdjsonPage, "rdpFollow": __m["src/drishti_rdp-wire.js"].rdpFollow, "rdpSpec": __m["src/drishti_rdp-live.js"].rdpSpec, "rdpLiveSet": __m["src/drishti_rdp-live.js"].rdpLiveSet };
+    return { "ARROW_MEDIA": __m["src/drishti_arrow.js"].ARROW_MEDIA, "ARROW_VENDOR": __m["src/drishti_arrow.js"].ARROW_VENDOR, "arrowLib": __m["src/drishti_arrow.js"].arrowLib, "readColumn": __m["src/drishti_arrow.js"].readColumn, "DataFrame": __m["src/drishti_arrow.js"].DataFrame, "fromArrow": __m["src/drishti_arrow.js"].fromArrow, "fromArrowTable": __m["src/drishti_arrow.js"].fromArrowTable, "fromJson": __m["src/drishti_arrow.js"].fromJson, "readResponse": __m["src/drishti_arrow.js"].readResponse, "fetchFrame": __m["src/drishti_arrow.js"].fetchFrame, "ArrowClient": __m["src/drishti_arrow.js"].ArrowClient, "binCounts": __m["src/drishti_data-compute.js"].binCounts, "DATA_WORKER": __m["src/drishti_data-worker-client.js"].DATA_WORKER, "frameFromWorker": __m["src/drishti_data-worker-client.js"].frameFromWorker, "DataWorker": __m["src/drishti_data-worker-client.js"].DataWorker, "rowRequest": __m["src/drishti_sources.js"].rowRequest, "memorySource": __m["src/drishti_sources.js"].memorySource, "restSource": __m["src/drishti_sources.js"].restSource, "serverSideSource": __m["src/drishti_sources.js"].serverSideSource, "arrowSource": __m["src/drishti_sources.js"].arrowSource, "liveSource": __m["src/drishti_sources.js"].liveSource, "readAll": __m["src/drishti_sources.js"].readAll, "rdpRows": __m["src/drishti_rdp.js"].rdpRows, "toRdpFilter": __m["src/drishti_rdp.js"].toRdpFilter, "toRdpSort": __m["src/drishti_rdp.js"].toRdpSort, "rdpKeyId": __m["src/drishti_rdp.js"].rdpKeyId, "rdpSource": __m["src/drishti_rdp.js"].rdpSource, "isRdpSource": __m["src/drishti_rdp.js"].isRdpSource, "ulid": __m["src/drishti_rdp.js"].ulid, "RdpError": __m["src/drishti_rdp-wire.js"].RdpError, "RdpBridge": __m["src/drishti_rdp-wire.js"].RdpBridge, "rdpArrowPage": __m["src/drishti_rdp-wire.js"].rdpArrowPage, "rdpNdjsonPage": __m["src/drishti_rdp-wire.js"].rdpNdjsonPage, "rdpFollow": __m["src/drishti_rdp-wire.js"].rdpFollow, "sseFrames": __m["src/drishti_rdp-wire.js"].sseFrames, "rdpSpec": __m["src/drishti_rdp-live.js"].rdpSpec, "rdpLiveSet": __m["src/drishti_rdp-live.js"].rdpLiveSet };
   })();
   return Object.freeze(Object.assign({ library: "drishti-data", version: "3.4.0-SNAPSHOT" }, __m["src/drishti_index.js"]));
 });

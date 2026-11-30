@@ -2381,11 +2381,13 @@
       return chip;
     }
     const NOTICE_TONES = Object.freeze(['info', 'good', 'warn', 'bad']);
+    const WIRE_TONES = { muted: 'info', ok: 'good' };
     function normalizeNotices(list) {
       const out = new Map();
       (Array.isArray(list) ? list : []).forEach((n) => {
         if (!n || typeof n !== 'object' || n.id === undefined || n.id === null || n.id === '' || typeof n.text !== 'string' || !n.text) { return; }
-        out.set(String(n.id), { id: String(n.id), text: n.text, tone: NOTICE_TONES.indexOf(n.tone) >= 0 ? n.tone : 'info' });
+        const tone = Object.prototype.hasOwnProperty.call(WIRE_TONES, n.tone) ? WIRE_TONES[n.tone] : n.tone;
+        out.set(String(n.id), { id: String(n.id), text: n.text, tone: NOTICE_TONES.indexOf(tone) >= 0 ? tone : 'info' });
       });
       return Array.from(out.values());
     }

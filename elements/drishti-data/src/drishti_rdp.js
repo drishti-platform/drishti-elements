@@ -12,6 +12,7 @@
  * copyright holder.
  *
  * See the LICENSE file in the root of this repository.
+ */
 /* The Rachana Data Protocol client, the one in Elements (protocol v1: spec/1/PROTOCOL.md of Drishti Rachana). rdpSource({base, table})
    is a data source (drishti_sources.js): the grid's block request goes out as a query document (the filter model as the protocol's
    filter tree, never text), the answer's rows come back with their restricted values and the page's notices. What it carries:
@@ -23,7 +24,11 @@
      restricted columns                    a column the reader may not see is refused for sort, filter and group in words, before the host
                                            is asked (the host refuses too: rdp.forbidden)
      notices                               each answer's notices (facts about the reader's scope), kept in notices() and sent to onNotices
-     asOf, historical                      a time or a position read; an answer that says historical is never followed or written
+     asOf, historical                      a time or a position read (needs asof), or a version {epoch, seq} read again (needs snapshot,
+                                           consistent paging: not historical); an answer that says historical is never followed or written
+     capabilities                          a capability the table does not declare is never used (PROTOCOL 2): asof, snapshot, sort,
+                                           filter, group, offset, changes, changes.filter, changes.window, write
+     addresses                             only the configured base, on the page's origin or one in `allow` (PROTOCOL 9; rdp.forbidden)
      changes                               subscribe(fn): keyed patches in order of seq, resync on a gap, another epoch or a seq jump
      write                                 a change to a live table with its id (a ULID), answered applied, queued, held or refused
 
@@ -59,6 +64,7 @@ const all = (list, name) => (list.length === 1 ? list[0] : op(name || '&&', ...l
 const blank = (c) => op('||', op('is-null', c), op('==', c, lit('')));
 const lower = (c) => op('lower', c);
 const TEXT = { contains: 'contains', startsWith: 'starts_with', endsWith: 'ends_with' };
+const DECIMAL = /^-?[0-9]+(\.[0-9]+)?$/;
 const CMP = { equals: '==', notEquals: '!=', lt: '<', lte: '<=', gt: '>', gte: '>=' };
 
 /** One column's filter (the grid's filter model entry) as a filter tree node. */
@@ -80,8 +86,10 @@ function nodeOf(id, f, kind) {
     if (o === 'anyOf') { return op('any_of', c, { list: vs.map((x) => lit(x)) }); }
     return op('has', c, lit(vs[0]));
   }
-  if (t === 'number' || t === 'date') {
-    const v = (x) => (t === 'number' ? lit(Number(x)) : lit(String(x).slice(0, 10), 'date'));
+  if (t === 'number' || t === 'date' || t === 'decimal') {
+    // PROTOCOL 7: an exact decimal travels as text with type decimal (digits, an optional - and fraction, no exponent), never rounded
+    // through a JSON number; a value that is not such text goes as a number
+    const v = (x) => (t === 'date' ? lit(String(x).slice(0, 10), 'date') : t === 'decimal' && DECIMAL.test(String(x).trim()) ? lit(String(x).trim(), 'decimal') : lit(Number(x)));
     if ((o || 'equals') === 'between') { return op('&&', op('>=', c, v(f.value)), op('<=', c, v(f.valueTo))); }
     if (!CMP[o || 'equals']) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'no filter "' + o + '" for a ' + t + ' column', operation: String(o) }); }
     return op(CMP[o || 'equals'], c, v(f.value));
@@ -100,7 +108,8 @@ function nodeOf(id, f, kind) {
  * The grid's filter model (and quick filter) as the protocol's filter tree, or null when nothing filters.
  * @param {Object<string, Object>} model column id to its filter (drishti-core's ColumnFilter)
  * @param {{quickFilter: string, quickColumns: string[], kinds: Object<string, string>}} [o] quickFilter: words, each of which must be
- *   in one of quickColumns (text columns); kinds: a column's type when its filter does not name one
+ *   in one of quickColumns (text columns); kinds: a column's type when its filter does not name one (text, number, decimal, date, list;
+ *   a decimal column's values travel as exact text)
  * @returns {?Object}
  */
 export function toRdpFilter(model, o) {
@@ -150,12 +159,47 @@ export function ulid(now) {
 export function rdpKeyId(key, row) { return (key || []).map((k) => String(row[k])).join('|'); }
 
 /**
+ * The base address, resolved against the page's origin, when it is on that origin or one the host allows (PROTOCOL 9: a runtime calls only
+ * its configured base and the host's allow-list, default the same origin); otherwise rdp.forbidden, before anything is asked.
+ * @param {{base: string, origin?: string, allow?: string[]}} o
+ * @returns {string} the absolute base, without a trailing slash
+ */
+function allowedBase(o) {
+  const origin = o.origin || (typeof location !== 'undefined' && location && location.origin && location.origin !== 'null' ? location.origin : null);
+  let url = null;
+  try { url = new URL(String(o.base), origin || undefined); } catch (e) { url = null; }
+  const allowed = [origin].concat(o.allow || []).filter(Boolean);
+  if (!url || allowed.indexOf(url.origin) < 0) {
+    throw new RdpError(0, { code: 'rdp.forbidden', message: 'The data address ' + (url ? url.origin : String(o.base)) + ' is not on the host\'s allow-list.' });
+  }
+  return url.href.replace(/\/$/, '');
+}
+
+/**
+ * Refuses an asOf the table cannot read (PROTOCOL 6.4, 2: a reader MUST NOT use a capability the table does not declare): text (a date, a
+ * timestamp or a position) needs `asof`; a version {epoch, seq} needs `snapshot`.
+ * @param {Object} s the schema document
+ * @param {*} v the asOf
+ * @returns {void}
+ */
+function asOfAllowed(s, v) {
+  const can = s.can || [], cap = typeof v === 'string' ? 'asof' : 'snapshot';
+  if (!can.includes(cap)) {
+    throw new RdpError(0, { code: 'rdp.query.unsupported', message: cap === 'asof' ? 'This table cannot be read as of an earlier time.' : 'This table cannot read one snapshot again.', operation: cap });
+  }
+}
+
+/**
  * A table of a Data Protocol host as a data source.
  * @param {Object} o
  * @param {string} o.base the host's base address
  * @param {string} o.table the table's name
  * @param {Object} [o.query] a fixed part of every query (columns, filter, sort, params): the grid's own is added to it
- * @param {string} [o.asOf] read as of a date, a timestamp or a host position (needs `asof`)
+ * @param {string|{epoch: string, seq: number}} [o.asOf] read as of a date, a timestamp or a host position (text: needs `asof`, the
+ *   answer is historical), or the snapshot of a version again (needs `snapshot`: consistent paging, not historical)
+ * @param {string} [o.origin] the page's origin (default location.origin; outside a page the base's origin must be given here or in allow)
+ * @param {string[]} [o.allow] other origins the base may be on (PROTOCOL 9: default none, the page's own origin only)
+ * @param {number} [o.welcomeMs] (bridge) how long baseDocument() waits for the host's welcome (default 2000)
  * @param {boolean} [o.live] follow the table's changes in subscribe (needs `changes`)
  * @param {Function} [o.fetch] the host's fetch
  * @param {Object} [o.headers] extra request headers (a token)
@@ -174,8 +218,9 @@ export function rdpKeyId(key, row) { return (key || []).map((k) => String(row[k]
  */
 export function rdpSource(o) {
   if (!o || !(o.base || o.bridge) || !o.table) { throw new Error('rdpSource needs a base address (or a bridge) and a table'); }
-  const base = String(o.base || '').replace(/\/$/, ''), f = fetcher(o.fetch), table = encodeURIComponent(o.table);
+  const base = o.bridge ? '' : allowedBase(o), f = fetcher(o.fetch), table = encodeURIComponent(o.table);
   const bridge = o.bridge ? new RdpBridge(o.bridge) : null, form = o.form || 'json';
+  const past = (v) => typeof v === 'string' && v !== '';             // PROTOCOL 6.4: text is a time or a position; an object a version
   let subId = null;                    // the windowed stream's subscription (its subd frame)
   let asOf = o.asOf || null, schemaP = null, baseP = null, notices = [], historical = false, version = null;
   const cursors = new Map();            // a table without offset: the cursor that starts each offset, per query
@@ -209,13 +254,15 @@ export function rdpSource(o) {
     capabilities: { sort: false, filter: false, group: false, pivot: false, live: false },
     /** The host's base document; its maskReasons are registered so every component says why a value is restricted. */
     baseDocument() {
-      return baseP || (baseP = send('GET', '').then((d) => { if (d && d.maskReasons) { registerMaskReasons(d.maskReasons); } return d; }));
+      // over the bridge the base document's facts come in the host's `welcome` (PROTOCOL 12), answered to the `hello`
+      const doc = bridge ? bridge.welcome(o.welcomeMs) : send('GET', '');
+      return baseP || (baseP = doc.then((d) => { if (d && d.maskReasons) { registerMaskReasons(d.maskReasons); } return d; }));
     },
     /** The table's schema document (columns, key, can); the capabilities of the source follow it. */
     schema() {
       return schemaP || (schemaP = Promise.all([self.baseDocument().catch(() => null), send('GET', '/tables/' + table)]).then((a) => {
         const s = a[1], can = s.can || [];
-        self.capabilities = { sort: can.includes('sort'), filter: can.includes('filter'), group: can.includes('group'), pivot: false, live: !!o.live && can.includes('changes') && !asOf };
+        self.capabilities = { sort: can.includes('sort'), filter: can.includes('filter'), group: can.includes('group'), pivot: false, live: !!o.live && can.includes('changes') && !past(asOf) };
         return s;
       }));
     },
@@ -223,6 +270,8 @@ export function rdpSource(o) {
     notices() { return notices.slice(); },
     /** Whether the last answer read an earlier point (a historical answer is never followed and never written). */
     historical() { return historical; },
+    /** The capabilities (can) of the table, once its schema was read. */
+    can() { return schemaP ? schemaP.then((s) => (s.can || []).slice()) : self.schema().then(() => self.can()); },
     /** The version {epoch, seq} the last answer was a snapshot of. */
     version() { return version; },
     /** Reads as of a date, a timestamp or a host position (null: now). Held rows must be asked again by the caller. */
@@ -232,8 +281,9 @@ export function rdpSource(o) {
     /** One page of the query document as the host answers it (rows as objects, version, total, next, notices, historical). */
     page(query) {
       if (asOf && !(query && query.asOf)) { query = Object.assign({}, query, { asOf: asOf }); }
-      return rowsOf(query).then((p) => {
-        notices = normalizeNotices((Array.isArray(p.notices) ? p.notices : []).map((n) => (n && Object.assign({}, n, { tone: n.tone === 'muted' ? 'info' : n.tone === 'ok' ? 'good' : n.tone }))));
+      const ask = query && query.asOf ? self.schema().then((s) => { asOfAllowed(s, query.asOf); return rowsOf(query); }) : rowsOf(query);
+      return ask.then((p) => {
+        notices = normalizeNotices(Array.isArray(p.notices) ? p.notices : []);     // the protocol's muted and ok are the slot's info and good
         historical = !!p.historical;
         if (p.version) { version = p.version; }
         if (o.onNotices) { o.onNotices(notices.slice()); }
@@ -259,7 +309,7 @@ export function rdpSource(o) {
         const need = (cap, why) => { if (!can.includes(cap)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot ' + why + '.', operation: cap }); } };
         if (req.sortModel.length) { need('sort', 'sort'); }
         const kinds = {};
-        (s.columns || []).forEach((c) => { kinds[c.name] = /^(int|integer|decimal|number|float|double|long)/.test(c.type) ? 'number' : /^(date|timestamp)/.test(c.type) ? 'date' : c.type === 'list' ? 'list' : 'text'; });
+        (s.columns || []).forEach((c) => { kinds[c.name] = /^decimal/.test(c.type) ? 'decimal' : /^(int|integer|number|float|double|long)/.test(c.type) ? 'number' : /^(date|timestamp)/.test(c.type) ? 'date' : c.type === 'list' ? 'list' : 'text'; });
         const quickColumns = (s.columns || []).filter((c) => c.type === 'string' && !c.masked).map((c) => c.name);
         let filter = toRdpFilter(req.filterModel, { quickFilter: req.quickFilter, quickColumns: quickColumns, kinds: kinds });
         if (filter) { need('filter', 'filter'); }
@@ -267,12 +317,13 @@ export function rdpSource(o) {
         const level = req.groupKeys.length;
         const grouped = req.rowGroupCols.length > level;
         if (req.rowGroupCols.length && level) {
-          const eq = req.groupKeys.map((k, i) => op('==', col(req.rowGroupCols[i]), lit(k)));
+          // PROTOCOL 7: `x == null` is written is-null (a null group's key)
+          const eq = req.groupKeys.map((k, i) => (k === null || k === undefined ? op('is-null', col(req.rowGroupCols[i])) : op('==', col(req.rowGroupCols[i]), lit(k))));
           filter = filter ? op('&&', filter, ...eq) : all(eq);
         }
         if (filter) { q.filter = q.filter ? op('&&', q.filter, filter) : filter; }
         if (req.sortModel.length) { q.sort = toRdpSort(req.sortModel); }
-        if (asOf) { q.asOf = asOf; }
+        if (asOf) { asOfAllowed(s, asOf); q.asOf = asOf; }
         if (grouped) {
           need('group', 'group');
           const g = req.rowGroupCols[level];
@@ -291,6 +342,7 @@ export function rdpSource(o) {
         if (state.cursorKey !== key) { cursors.clear(); state.cursorKey = key; }
         let from = 0;
         cursors.forEach((c, at) => { if (at <= req.startRow && at >= from) { from = at; } });
+        let restarted = false;
         const walk = (at, cursor) => {
           const doc = Object.assign({}, q, { limit: Math.max(q.limit, 1) });
           if (cursor) { doc.cursor = cursor; }
@@ -300,34 +352,48 @@ export function rdpSource(o) {
             if (next <= req.startRow && p.next) { return walk(next, p.next); }
             const rows = p.rows.slice(Math.max(0, req.startRow - at));
             return { rows: rows, rowCount: p.total !== null ? p.total : (p.next ? undefined : next), notices: p.notices, historical: p.historical };
+          }, (e) => {
+            // PROTOCOL 6.2: an expired cursor (or one of another query) is rdp.cursor.invalid, 410; the reader starts again from the first page
+            if (!cursor || restarted || !(e && e.code === 'rdp.cursor.invalid')) { throw e; }
+            restarted = true; cursors.clear();
+            return walk(0, null);
           });
         };
         return walk(from, from ? cursors.get(from) : null);
       });
     },
     /**
-     * Follows the table's keyed patches after the version of the last answer. fn receives {type: 'patch', add, update, remove, version}
-     * in order of seq, {type: 'resync', reason} on a gap, another epoch, a seq jump or a stream that cannot replay (the caller reads the rows
-     * again), and {type: 'error', error}. A historical read is not followed. Returns the function that stops.
+     * Follows the table's keyed patches after the version of the last answer. fn receives {type: 'patch', reset?, add, update, remove,
+     * total?, top?, version} in order of seq (PROTOCOL 8.1 and 16: reset replaces every row held; top lists the keys to insert first),
+     * {type: 'resync', reason, expired?} on a gap, another epoch, a seq jump or a stream that cannot replay (the caller reads the rows
+     * again; expired: the host took the table away, reading again answers rdp.table.unknown), and {type: 'error', error}. A historical read
+     * is not followed; a filter or a window the table does not declare (changes.filter, changes.window) is refused. Returns the function that stops.
      */
     subscribe(fn) {
-      if (asOf || historical) { fn({ type: 'error', error: new RdpError(422, { code: 'rdp.asof.live', message: 'A historical read has no live changes.' }) }); return () => {}; }
+      if (past(asOf) || historical) { fn({ type: 'error', error: new RdpError(422, { code: 'rdp.asof.live', message: 'A historical read has no live changes.' }) }); return () => {}; }
       let stopped = false, last = null, stopHook = () => {};
       self.schema().then((s) => {
         if (stopped) { return; }
-        if (!(s.can || []).includes('changes')) { fn({ type: 'error', error: new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table has no live changes.', operation: 'changes' }) }); return; }
+        const can = s.can || [];
+        const lacks = !can.includes('changes') ? ['changes', 'This table has no live changes.']
+          : o.filter && !can.includes('changes.filter') ? ['changes.filter', 'This table cannot filter its changes.']        // PROTOCOL 8.2
+            : o.window && !can.includes('changes.window') ? ['changes.window', 'This table cannot follow a window of its rows.'] : null;   // 16
+        // conflation (everyMs) has no can value: a reader MAY ask for it (PROTOCOL 8.4)
+        if (lacks) { fn({ type: 'error', error: new RdpError(0, { code: 'rdp.query.unsupported', message: lacks[1], operation: lacks[0] }) }); return; }
         last = version || s.version || { epoch: '', seq: 0 };
-        const resync = (reason) => { if (!stopped) { stopped = true; stopHook(); fn({ type: 'resync', reason: reason }); } };
+        const resync = (reason, expired) => { if (!stopped) { stopped = true; stopHook(); fn(Object.assign({ type: 'resync', reason: reason }, expired ? { expired: true } : {})); } };
         const handle = (fr) => {
-          if (fr.t === 'gap') { resync('gap'); return; }
+          if (fr.t === 'gap') { resync('gap', fr.expired === true); return; }
           if (fr.t !== 'msg') { return; }
           if (fr.epoch !== last.epoch) { resync('another epoch'); return; }
           if (fr.seq <= last.seq) { return; }
           if ((fr.first || fr.seq) !== last.seq + 1) { resync('missed changes'); return; }
           last = { epoch: fr.epoch, seq: fr.seq };
           const d = fr.data || {};
-          if (Array.isArray(d.reset)) { resync('reset'); return; }
-          fn({ type: 'patch', add: d.add || [], update: d.update || [], remove: d.remove || [], total: d.total, version: last });
+          const m = { type: 'patch', add: d.add || [], update: d.update || [], remove: d.remove || [], total: d.total, version: last };
+          if (Array.isArray(d.reset)) { m.reset = d.reset; }                         // PROTOCOL 8.1: applied first, replaces every row
+          if (Array.isArray(d.top)) { m.top = d.top; }                               // PROTOCOL 16: keys to insert first
+          fn(m);
         };
         const opts = { fetch: f, base: base, headers: o.headers, table: o.table, after: last, filter: o.filter, everyMs: o.everyMs, window: o.window, bridge: bridge, subscribe: o.subscribe,
           onFrame: (fr) => { if (fr.t === 'subd') { subId = fr.sub; return; } handle(fr); },
@@ -348,17 +414,20 @@ export function rdpSource(o) {
     /**
      * A change to a live table: {key, basedOn, set, reason?, op?, id?} (an id is made). Resolves to {change, state, message, version?}
      * (applied, queued, held, refused); a refusal rejects with an RdpError (rdp.write.forbidden, .conflict, .invalid, .unsupported). A
-     * historical read is never written to.
+     * historical read is never written to; a table whose can has no write is refused here (rdp.write.unsupported, PROTOCOL 16).
      */
     write(change) {
-      if (asOf || historical) { return Promise.reject(new RdpError(0, { code: 'rdp.write.forbidden', message: 'A historical read cannot be changed.' })); }
+      if (past(asOf) || historical) { return Promise.reject(new RdpError(0, { code: 'rdp.write.forbidden', message: 'A historical read cannot be changed.' })); }
       const body = Object.assign({ op: 'update' }, change || {});
       if (!body.id) { body.id = ulid(); }
-      const token = typeof o.csrf === 'function' ? o.csrf() : o.csrf;
-      const oo = Object.assign({}, o, { headers: Object.assign({}, o.headers, token ? { 'X-Rachana-CSRF': token } : {}) });
-      if (bridge) { return bridge.write(o.table, body); }
-      return f(base + '/tables/' + table + '/write', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/json', 'Content-Type': 'application/json' }, oo.headers), body: JSON.stringify(body) })
-        .then((r) => r.text().then((t) => { const doc = t ? JSON.parse(t) : null; if (r.status !== 200) { throw new RdpError(r.status, doc && doc.error); } return doc; }));
+      return self.schema().then((s) => {
+        if (!(s.can || []).includes('write')) { throw new RdpError(0, { code: 'rdp.write.unsupported', message: 'This table takes no changes.' }); }
+        const token = typeof o.csrf === 'function' ? o.csrf() : o.csrf;
+        const headers = Object.assign({}, o.headers, token ? { 'X-Rachana-CSRF': token } : {});
+        if (bridge) { return bridge.write(o.table, body); }
+        return f(base + '/tables/' + table + '/write', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/json', 'Content-Type': 'application/json' }, headers), body: JSON.stringify(body) })
+          .then((r) => r.text().then((t) => { let doc = null; try { doc = t ? JSON.parse(t) : null; } catch (e) { doc = null; } if (r.status !== 200) { throw new RdpError(r.status, doc && doc.error); } return doc; }));
+      });
     }
   };
   return self;
