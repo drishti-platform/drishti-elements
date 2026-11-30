@@ -17,7 +17,15 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## 3.4.0 (unreleased)
+## 3.4.0 (2026-11-30)
+
+Folds in 3.3.3 (never tagged: `ViewModel.selects` and `ControlView.remember` restored, below). Not in 3.4.0 and carried to a later release
+(release review I9_ER_WAVE1, findings 13 to 16; the owner may still choose to build some before the tag): `rdpSource` reads rows only by `POST /tables/{name}/query` (never `GET
+/tables/{name}/rows`) and follows changes by the minimal SSE form, the bridge or a host's `subscribe` (not by drishti-events `rdp.<table>`
+topics); the tree `loadChildren` adapter (the grid's `ServerRowModel` takes an `rdpSource` as it is), the views dataset form `{rdp: ...}` and `spans` as a views kind are not
+built; L15 (the `when` shape check in `Form`) and L16 (a status chip on tree nodes) are not built; the mask chip in drishti-inputs' read-only
+fields and the notice option on grid, chart, graph and tree card chrome are not built (core's slot, views panels and the live lane have them);
+Rachana's `data_client.js` is still a second copy of the wire until Rachana moves `<rachana-view>` onto `rdpSource`.
 
 - **One restricted value and one chip** (drishti-core): a value the reader may not see is `{"$masked": true, "reason": "<word>"}` (the reason is
   optional). `registerMaskReasons({word: words})` is how a host gives each reason word its words (a library names none); `maskChip(doc, value,
@@ -40,7 +48,7 @@ Each release lists what changed, by library. One version for every library: the 
   `highlight(ids, {label, dim})` rings its nodes (dim false: nothing dimmed) and names the mark in the status line; `toolbar: 'top' | 'overlay' | 'none'`;
   an edge given by an id that exists is an upsert in `applyTransaction`; a restricted node or edge label is read as "Restricted" in the canvas and
   the export and drawn as the shared chip in the inspector and the tooltip.
-- The version is 3.4.0-SNAPSHOT; the bundle budget of drishti-core is raised to 240,000 and the state sheet's to 6,000 (the chip, the slot).
+- The bundle budget of drishti-core is raised to 240,000 and the state sheet's to 6,000 (the chip, the slot).
 - **One key registry** (drishti-core): `Keys` / `createKeys(options)`: `register({id, keys, scope, area, group, description, when, run, typing, capture})`
   returns the unregister function; chords ("Mod+K") and sequences ("G P") with a time-out; the most specific active scope wins (dialog, panel,
   screen, global; `enter(scope)` or `data-keys-scope`); an area is `data-keys-area`; a second claim of a chord in one scope and area throws and
@@ -93,11 +101,8 @@ Each release lists what changed, by library. One version for every library: the 
   `Notice`, `AsOf`; `ViewModel.maskReasons`, `asOf`, `historical`; `Cell.masked`; `PanelView.notices`). The painter registers a view's
   `maskReasons` and draws a `Cell.masked` as the mask chip (class `dv-masked`; a live update in place draws it too); a 1.2 view is drawn as before.
 - drishti-grid: column options `flex` (a share of the free width), `wrap` (the row grows to its text, measured for the rows in view), `link` and `chips` (anchor and chip cells), `restricted` (every cell the restricted chip; sort, filter, group, pivot and sum refused in words on the new `refused` event and in the status line; `restrictedWords`); grid option `autoHeight` (true or a row cap); a restricted pivot member is one label; `flexWidths` exported; `LiveSetGrid` columns take `restricted`.
-
-## 3.3.3 (unreleased)
-
-* drishti-views: `ViewModel.selects` restored: a click or Enter on a table row (its `pick`) or a bar (its label) in a panel a `selects` entry names sets that entry's control (the same value again clears it), through the control's `change` (effects, bind, `control-change`); the rows and bars whose pick is the control's value are marked (`aria-selected`, `.dv-picked`); the status region says what was set.
-* drishti-views: `ControlView.remember` restored: a control that says `remember` keeps the reader's value through `options.remember` `{get(key), set(key, value)}` (key `drishti.ctl.<scope>.<id>`, scope `options.scope` or the view's `ref.kind`), else the browser's local storage (a throwing storage is tolerated); the remembered values the reader has not overridden are applied together with one request.
+- drishti-views (3.3.3): `ViewModel.selects` restored: a click or Enter on a table row (its `pick`) or a bar (its label) in a panel a `selects` entry names sets that entry's control (the same value again clears it), through the control's `change` (effects, bind, `control-change`); the rows and bars whose pick is the control's value are marked (`aria-selected`, `.dv-picked`); the status region says what was set.
+- drishti-views (3.3.3): `ControlView.remember` restored: a control that says `remember` keeps the reader's value through `options.remember` `{get(key), set(key, value)}` (key `drishti.ctl.<scope>.<id>`, scope `options.scope` or the view's `ref.kind`), else the browser's local storage (a throwing storage is tolerated); the remembered values the reader has not overridden are applied together with one request.
 
 ## 3.3.2 (2026-11-22)
 
