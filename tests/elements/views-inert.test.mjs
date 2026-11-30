@@ -94,3 +94,27 @@ test('the live table\'s paused words are one notice of the shared slot, announce
   assert.equal(n.banner.hidden, true);
   assert.equal(n.slot.list().length, 0);
 });
+
+test('contract 1.3: a masked Cell is the one mask chip with its reason\'s words; a 1.2 Cell is drawn as before; ok is a good notice', async () => {
+  const { drawCell, updateCell } = await import('../../elements/drishti-views/src/drishti_views-cells.js');
+  const doc = docOf(), ctx = { doc: doc };
+  C.clearMaskReasons();
+  const old = drawCell(ctx, { label: 'Limit', text: '•••' });
+  assert.equal(old.className, 'dv-cell');
+  assert.equal(old.textContent, '•••');
+  assert.equal(old.querySelector('.drishti-mask'), null, 'a 1.2 Cell without masked keeps its text');
+  C.registerMaskReasons({ desk: 'not your desk' });
+  const cell = drawCell(ctx, { label: 'Limit', text: '•••', masked: { $masked: true, reason: 'desk' } });
+  assert.match(cell.className, /dv-masked/);
+  const chip = cell.querySelector('.drishti-mask');
+  assert.equal(chip.getAttribute('aria-label'), 'Restricted: not your desk');
+  const plain = drawCell(ctx, { text: '•••', masked: { $masked: true, reason: 'unknown-word' } }).querySelector('.drishti-mask');
+  assert.equal(plain.getAttribute('aria-label'), 'Restricted', 'an unknown reason is the plain mask');
+  assert.deepEqual(C.normalizeNotices([{ id: 'scope', text: 'Only your desks', tone: 'ok' }])[0].tone, 'good');
+  const host = doc.createElement('div');
+  host.appendChild(old);
+  old.replaceWith = (n) => { host.replaceChild(n, old); };
+  const now = updateCell(ctx, old, { text: '•••', masked: { $masked: true, reason: 'desk' } });
+  assert.ok(now.querySelector('.drishti-mask'), 'a live update to a masked Cell draws the chip');
+  C.clearMaskReasons();
+});

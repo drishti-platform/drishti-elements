@@ -19,7 +19,7 @@
    That first paint needs no engine. Then ready. A view is drawn inside a shadow root by default, so a ViewModel's names can neither
    collide with the page nor be styled by it; the theme's tokens still reach it (custom properties inherit).
    The painter computes nothing: every figure arrives as the producer's text. */
-import { h, manifest, staticUrl, loadStyle, loadScript, load, loaded, loadPart, now, fetcher } from '../../drishti-core/src/drishti_index.js';
+import { h, manifest, staticUrl, loadStyle, loadScript, load, loaded, loadPart, now, fetcher, registerMaskReasons } from '../../drishti-core/src/drishti_index.js';
 import { CONTRACT } from './drishti_views-schema.js';
 import { validate, formatIssue } from './drishti_views-validate.js';
 import { complete } from './drishti_views-build.js';
@@ -299,6 +299,8 @@ export class ViewHandle {
     this.clear();
     this.vm = vm;
     this.state.load(vm.state);
+    // contract 1.3: the host's reason words (the Data Protocol's maskReasons) for every mask chip the view draws; a 1.2 view has none
+    if (vm.maskReasons && typeof vm.maskReasons === 'object' && !Array.isArray(vm.maskReasons)) { registerMaskReasons(vm.maskReasons); }
     const o = this.options, doc = this.el.ownerDocument, given = o.data && typeof o.data === 'object' ? o.data : {};
     this.datasets = datasetsOf(vm, { library: (n) => this.library(n), data: given, fetch: o.fetch,
       where: { page: (doc.defaultView && doc.defaultView.location && doc.defaultView.location.href) || doc.baseURI || 'http://localhost/', view: this.src || null,

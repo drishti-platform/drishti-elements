@@ -94,7 +94,10 @@ is `major.minor`: the painter draws major 1, ignores what a newer minor adds (an
 as a titled panel that says so) and refuses another major in words. A live view's frames are `{seq, generation, patches}` with the ops
 `strip`, `panel`, `provenance`, `deleted` and `restored`; frames are applied in `seq` order and an older one is dropped. The
 conformance vectors (`elements/drishti-views/spec/drishti_vectors.json`) say what a validator answers for valid and invalid views and
-frames.
+frames. Contract 1.3 (the painter's) adds a mask's reason and the host's reason words: `ViewModel.maskReasons` (`{word: words}`) is registered
+for every chip the view draws, and a `Cell.masked` (`{"$masked": true, "reason"?}`) is drawn as drishti-core's mask chip ("Restricted: <words>",
+the plain mask for a reason the view does not list); `PanelView.notices` (tones `muted`, `ok`, `warn`, `bad`) are the panel's status line, and
+`asOf` with `historical` the past view. A 1.2 view has none of these and is drawn as before.
 
 **A view's live stream.** A painter with the option `live` subscribes the view's topic (`live.topic`, default `views.<ref.id>`) through
 drishti-events. Each message's `kind` says what it carries: `view` (a whole ViewModel, painted again), `view.frame` (a frame) or
@@ -271,5 +274,11 @@ sends: `POST {base}/tables/{name}/query` with `filter` (a syntax tree: `col`, `l
 `group` (`by`, `values`) and `asOf`; the table's `can` decides what it may use, and a table that lacks a capability is told so in words, never sent
 the part. What it reads: the base document's `maskReasons`, the schema's `columns` (`masked`, `maskReason`), `key`, `can` and `version`, an answer's
 `rows` or `columns` and `values`, `total`, `next`, `notices` and `historical`, and the change stream's `msg` and `gap` frames (`data` with `add`,
-`update` and `remove`; a key in `remove` is a list). A written filter never holds text a host could interpret: a text comparison is a `lower` of the
-column against a lower-cased literal, a date a `lit` of type `date`.
+`update` and `remove`; a key in `remove` is a list; `reset`, `top` and `total`; a gap's `expired`). An Arrow page is read into the same answer: the
+`<name>$masked` and `<name>$reason` columns give a cell its mask and reason, and the schema metadata `rachana.at`, `rachana.historical` and
+`rachana.notices` its `version.at`, `historical` and notices. A written filter never holds text a host could interpret: a text comparison is a `lower`
+of the column against a lower-cased literal, a date a `lit` of type `date`, a decimal a `lit` of type `decimal` (exact text), a null key `is-null`.
+The plain change stream is `GET {base}/changes?table=&after=<epoch>:<seq>`; a filtered, conflated or windowed one `POST {base}/changes`. A capability
+the table does not declare is never used: a text `asOf` needs `asof`, a version `asOf` `snapshot`, a filtered or windowed stream `changes.filter`
+or `changes.window`, a write `write`. Over the bridge the host's `welcome` stands for the base document and a `ping` is answered. Only the base on the
+page's origin, or on an origin the host lists in `allow`, is called; any other is `rdp.forbidden` before a request is made.

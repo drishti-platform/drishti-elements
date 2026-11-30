@@ -92,6 +92,33 @@ def test_panel_notices_and_the_historical_state(browsers):
     browsers.run(go(), timeout=120)
 
 
+VM13 = """{ contract: '1.3', ref: { kind: 'book', id: 'RATES' }, title: { pill: 'Book', id: 'RATES' }, strip: [], keys: [], timings: {},
+  maskReasons: { desk: 'not your desk' },
+  provenance: { layout: 'made-up', fingerprint: null, source: 's', generation: 1, fetchedAt: '2026-11-19T09:30:00Z', live: false, businessDate: '2026-11-19', updatedAt: null, staleAfter: null, stale: false, sutra: null, masked: 1, maskedPanels: [] },
+  panels: [{ id: 'sum', kind: 'kv', title: 'Summary', area: 'main', inferred: false, empty: false,
+    data: { fields: [{ label: 'Book', text: 'RATES' }, { label: 'Limit', text: '\u2022\u2022\u2022', masked: { $masked: true, reason: 'desk' } }, { label: 'Old', text: '\u2022\u2022\u2022' }] },
+    notices: [{ id: 'scope', text: 'Only the desks you may see', tone: 'ok' }] }] }"""
+
+
+def test_contract_1_3_mask_reasons_and_a_masked_cell(browsers):
+    """A 1.3 ViewModel's maskReasons give a masked Cell's chip its words; a Cell without masked is drawn as contract 1.2 drew it; a notice
+    of tone ok is drawn good."""
+    async def go():
+        async with browsers.page(1200, 900, route=router()) as pg:
+            await pg.goto(ORIGIN + PAGE + "?view=V001&shadow=0")
+            await pg.wait_for_function(READY, timeout=30000)
+            await pg.evaluate("""async () => { window.Drishti.elements.core.clearMaskReasons(); await window.__harness.paint(%s, { shadow: false }); }""" % VM13)
+            await frame(pg)
+            chips = pg.locator("[data-panel=sum] .dv-masked .drishti-mask")
+            assert await chips.count() == 1
+            assert await chips.first.get_attribute("aria-label") == "Restricted: not your desk"
+            assert await pg.locator("[data-panel=sum] .dv-cell:not(.dv-masked)", has_text="\u2022\u2022\u2022").count() == 1
+            assert await pg.locator("[data-panel=sum] .drishti-notices .drishti-notice-good").text_content() == "Only the desks you may see"
+            assert pg.errors == [], pg.errors
+            assert await pg.evaluate("window.__csp") == []
+    browsers.run(go(), timeout=120)
+
+
 OPEN = """() => {
   const I = window.Drishti.elements.inputs;
   window.__answer = null;

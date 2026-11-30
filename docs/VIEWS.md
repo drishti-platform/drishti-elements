@@ -138,6 +138,10 @@ No script, handler, anchor or image is ever made, so a strict content security p
 **Notices.** A panel's `notices: [{id, text, tone?}]` are drawn by drishti-core's notice slot, one polite status line under the panel's
 header, each notice announced once; the live table's paused and stale words use the same slot.
 
+**A restricted value** (contract 1.3). A view's `maskReasons` (`{word: words}`, the host's reason words) are registered when it is painted;
+a Cell with `masked: {"$masked": true, "reason"?}` is drishti-core's mask chip, whose label is "Restricted: <words>" for a listed reason and
+"Restricted" otherwise. A notice's tone `ok` is drawn good and `muted` as info. A Cell without `masked` (every 1.2 view) is drawn as before.
+
 **A past view.** `paint(el, view, { asOf: true })` makes the view follow an as-of control: `asOf` is the page's shared bus, or a bus (or
 `{bus}`) that carries `asof.changed {value, historical, actionsDisabled}` (drishti-core's `AsOf`). A past value marks the view
 (`dv-historical`, `data-historical`, a line in the banner naming the moment) and the event `historical {historical, value, actionsDisabled}`

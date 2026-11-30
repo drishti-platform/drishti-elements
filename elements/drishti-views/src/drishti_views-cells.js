@@ -15,8 +15,10 @@
  */
 /* What every part of a painted view shares: the painter's own words (English bundled, a host's options.messages over them), a Cell
    drawn as text (the producer's formatted text, never formatted here), a tone as a class the theme colours, and a Link drawn as an
-   address the host resolves or as a button that asks the host. Every string goes in as text: no innerHTML anywhere in the painter. */
-import { h, safeUrl } from '../../drishti-core/src/drishti_index.js';
+   address the host resolves or as a button that asks the host. A Cell the reader may not see (contract 1.3: Cell.masked, with the host's
+   reason when it gave one) is drishti-core's one mask chip, its words from the view's maskReasons; a Cell without masked is drawn as
+   contract 1.2 drew it. Every string goes in as text: no innerHTML anywhere in the painter. */
+import { h, safeUrl, isMasked, maskChip, maskLabel } from '../../drishti-core/src/drishti_index.js';
 
 /** The painter's own words; a host's options.messages replaces any of them ({name} is filled in as text). */
 export const MESSAGES = Object.freeze({
@@ -152,8 +154,16 @@ export function linkTo(ctx, link, content, label) {
 }
 
 /**
- * Draws a Cell: its text as the producer wrote it (a dash when it has none), its tone, emphasis and link. The label is not drawn
- * here: a strip or a list of fields places it.
+ * The mask of a Cell (contract 1.3 Cell.masked: {"$masked": true, "reason"?}), or null for a Cell the reader may see.
+ * @param {*} cell
+ * @returns {?Object}
+ */
+export function cellMask(cell) { return cell && isMasked(cell.masked) ? cell.masked : null; }
+
+/**
+ * Draws a Cell: its text as the producer wrote it (a dash when it has none), its tone, emphasis and link; a masked Cell (contract 1.3)
+ * is the mask chip, whose label says why when the view's maskReasons name its reason. The label is not drawn here: a strip or a list of
+ * fields places it.
  * @param {Object} ctx the paint's context
  * @param {Object} cell the specification's Cell
  * @param {string} [tag='span']
@@ -161,9 +171,10 @@ export function linkTo(ctx, link, content, label) {
  */
 export function drawCell(ctx, cell, tag) {
   cell = cell || {};
-  const text = typeof cell.text === 'string' && cell.text !== '' ? cell.text : DASH;
-  const cls = ['dv-cell', toneClass(cell.tone), cell.emphasis ? 'dv-emph' : ''].filter(Boolean).join(' ');
-  const inner = cell.link && typeof cell.link === 'object' ? linkTo(ctx, cell.link, text) : text;
+  const text = typeof cell.text === 'string' && cell.text !== '' ? cell.text : DASH, mask = cellMask(cell);
+  const cls = ['dv-cell', toneClass(cell.tone), cell.emphasis ? 'dv-emph' : '', mask ? 'dv-masked' : ''].filter(Boolean).join(' ');
+  const content = mask ? maskChip(ctx.doc, mask, { compact: true }) : text;
+  const inner = cell.link && typeof cell.link === 'object' ? linkTo(ctx, cell.link, content, mask ? maskLabel(mask) : undefined) : content;
   return h(ctx.doc, tag || 'span', { cls: cls }, [inner]);
 }
 
@@ -177,7 +188,7 @@ export function drawCell(ctx, cell, tag) {
 export function updateCell(ctx, node, cell) {
   cell = cell || {};
   const hadLink = !!node.querySelector('.dv-link'), hasLink = !!(cell.link && typeof cell.link === 'object');
-  if (hadLink || hasLink) {
+  if (hadLink || hasLink || cellMask(cell) || /(^|\s)dv-masked(\s|$)/.test(node.className)) {      // a link or a mask, before or now: drawn again
     const fresh = drawCell(ctx, cell, node.tagName.toLowerCase());
     node.replaceWith(fresh);
     return fresh;

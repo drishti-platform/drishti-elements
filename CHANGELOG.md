@@ -89,6 +89,9 @@ Each release lists what changed, by library. One version for every library: the 
   `expired`); `rdp.cursor.invalid` starts the cursor walk again from the first page (6.2); a decimal filter value travels as exact text with
   `type: decimal` and a null group key as `is-null` (7). drishti-core: `normalizeNotices` reads the protocol's and contract 1.3's tones `muted`
   and `ok` as `info` and `good`, so a panel notice of tone `ok` is drawn good.
+- **drishti-views on ViewModel contract 1.3** (review finding 4): the specification copy is drishti-rachana's at fa1ea325 (`CONTRACT` 1.3: `Masked`,
+  `Notice`, `AsOf`; `ViewModel.maskReasons`, `asOf`, `historical`; `Cell.masked`; `PanelView.notices`). The painter registers a view's
+  `maskReasons` and draws a `Cell.masked` as the mask chip (class `dv-masked`; a live update in place draws it too); a 1.2 view is drawn as before.
 - drishti-grid: column options `flex` (a share of the free width), `wrap` (the row grows to its text, measured for the rows in view), `link` and `chips` (anchor and chip cells), `restricted` (every cell the restricted chip; sort, filter, group, pivot and sum refused in words on the new `refused` event and in the status line; `restrictedWords`); grid option `autoHeight` (true or a row cap); a restricted pivot member is one label; `flexWidths` exported; `LiveSetGrid` columns take `restricted`.
 
 ## 3.3.3 (unreleased)
