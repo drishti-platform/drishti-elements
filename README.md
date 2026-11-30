@@ -65,7 +65,20 @@ Serve a copy of the release tree (`python3 tools/elements/cli.py dist`) from you
 </script>
 ```
 
-More in [docs/USING.md](docs/USING.md) (the widgets), [docs/VIEWS.md](docs/VIEWS.md) (the painter), [docs/EVENTS.md](docs/EVENTS.md) and four runnable [tutorials](docs/TUTORIALS.md).
+More in [docs/USING.md](docs/USING.md) (the widgets), [docs/VIEWS.md](docs/VIEWS.md) (the painter), [docs/EVENTS.md](docs/EVENTS.md) and four runnable [tutorials](docs/TUTORIALS.md); the whole map is under [Documentation](#documentation).
+
+## The release tree
+
+The one form Elements is handed over in is the release tree, `drishti-elements-<version>/` and its zip, built from a tag, offline and reproducible:
+
+```bash
+python3 tools/elements/cli.py dist --out dist            # dist/drishti-elements-<version>/ and dist/drishti-elements-<version>.zip
+python3 tools/elements/cli.py pack --libs grid,chart --theme dark --out web/vendor/drishti    # or: two files with exactly the libraries you pick
+```
+
+It holds `elements/<library>/` (the ES modules, the bundle, the style sheet and the `.d.ts`), `css/` and `themes/`, `vendor/` (the engines and map shapes, each
+with its licence), `gallery/`, `data/`, `config/`, `brand/`, `LICENSE`, `README.md`, `CHANGELOG.md` and `drishti-elements.json` (every file's bytes and SHA-384 hash).
+The guides under `docs/` stay in the repository. [docs/USING.md](docs/USING.md#install-the-release-tree) shows the layout and how to serve it.
 
 ## The gallery
 
@@ -86,32 +99,74 @@ changed is in [CHANGELOG.md](CHANGELOG.md).
 
 The current and previous major versions of Chrome, Edge, Firefox and Safari. No build step and no framework are needed. CI tests Chromium.
 
-## Build and test
+## Where it fits the Drishti platform
+
+Elements is the screen layer of the platform: Drishti Rachana paints its ViewModels with it, and Drishti serves its libraries to the console.
+It is JavaScript and Python only, so it is **not** a Maven artefact, and the platform's `build_all.py` (IntelliJ launcher `platform-clean-install`)
+does not build it: the Maven products build in the order Drishti Tools, Drishti Rachana, Drishti Lake, Drishti, and they take the Elements
+release tree as vendored files (`js/vendor/` in Rachana, `static/vendor/` in Drishti). Elements itself needs no Java and nothing in `~/.m2`.
+
+## Requirements
+
+| Need | Version | For |
+|---|---|---|
+| Python | 3.13 | the build, the checks, the test runner (Linux and macOS `python3`, Windows `py -3.13`) |
+| Node | 20 or later | the Node tests |
+| Playwright with Chromium | pinned in `tests/requirements.txt` | the browser tests |
+
+Drishti never makes a virtual environment: install the test requirements into the Python you choose, once:
 
 ```bash
-python3 tools/elements/build.py --check && python3 tools/docs/elements_api.py --check && python3 tools/license_headers.py
-python3 tools/run_tests.py               # the standard test command: parallel run, then the budget tests alone, serially; fails on any skip
-                                         # needs: pip install -r tests/requirements.txt && python3 -m playwright install chromium (pinned: Playwright 1.64.0)
+python3 -m pip install -r tests/requirements.txt && python3 -m playwright install chromium       # Windows: py -3.13 -m pip ... and py -3.13 -m playwright ...
 ```
 
-The performance-budget tests (a rate or a time limit: pytest marker `budget`, Node tests named `budget: ...`) never run beside other work:
-`tools/run_tests.py` runs everything else in parallel (`node tools/node_tests.mjs tests/elements`, then `pytest -n 8 -m "not budget"`), then the
-budget tests one at a time. The browsers are required: a missing Playwright or Chromium fails the run with the install command, and so does any skipped test.
+## Build and test on its own
 
-`python3 tools/elements/build.py` rewrites the bundles after a change to a module (offline, Python only).
+| | Linux / macOS | Windows |
+|---|---|---|
+| rewrite the bundles after a module changed (offline) | `python3 tools/elements/build.py` | `py -3.13 tools\elements\build.py` |
+| the checks: bundles, API docs, licence headers | `python3 tools/elements/build.py --check && python3 tools/docs/elements_api.py --check && python3 tools/license_headers.py` | the same with `py -3.13` and backslashes |
+| the release tree | `python3 tools/elements/cli.py dist --out dist` | `py -3.13 tools\elements\cli.py dist --out dist` |
+| every test (the standard command) | `python3 tools/run_tests.py` | `py -3.13 tools\run_tests.py` |
+| the Node tests alone | `node tools/node_tests.mjs tests/elements` | the same |
+| one test file | `python3 -m pytest tests/<file>.py` | `py -3.13 -m pytest tests\<file>.py` |
+
+`tools/run_tests.py` runs everything in parallel (Node tests, then `pytest -n 8 -m "not budget"`), then the performance-budget tests (marker `budget`;
+a rate or a time limit) one at a time, never beside other work. A missing Playwright or Chromium fails the run with the install command, and so does any skipped test.
 
 ## Build and run in the IDE
 
-No Java here: Python and Node only. The launchers are checked in and visible.
+The launchers are checked in under `run-configs/` at the repository root (`*.run.xml`, named `Elements: <verb> <what>`), visible files with no bash.
+Open the **repository root**; there is no Java here.
 
-| IDE | What runs what |
+| IDE | Opens | Launcher groups |
+|---|---|---|
+| **PyCharm** | the repository root, a Python 3.13 interpreter you choose | **PyCharm-elements-build** (build all, build dist), **PyCharm-elements-check** (check bundles, check API docs, check licence headers), **PyCharm-elements-test** (test, test static, test one file) |
+| **IntelliJ IDEA** (Community has no Python or Node support) | the repository root, `pom.xml` (exec-maven-plugin; Node and Python on the PATH, or `-Dnode=` / `-Dpython=` on the goals) | **IntelliJ-elements-test** (test Node), **IntelliJ-elements-run** (run gallery server) |
+| **VS Code** | `drishti-elements.code-workspace` (File, Open Workspace from File) | tasks (checks, build, dist, Node and pytest suites, gallery server) and Run and Debug configurations; recommended extensions: Python and Pylance, ESLint, YAML |
+
+## Documentation
+
+Ten documents, each with one job. Every other fact has one home and is linked, not repeated.
+
+| Document | What it holds |
 |---|---|
-| **PyCharm** (open this folder) | `run-configs/`, folder **Elements**, names `Elements: <verb> <what>`: build all, build dist, check bundles / API docs / licence headers, test, test static, test one file, and the Maven launchers (`pom.xml`, exec-maven-plugin) `test Node` and `run gallery server` |
-| **IntelliJ IDEA Community** | no Python and no Node/JavaScript support: the two Maven launchers (`Elements: test Node`, `Elements: run gallery server`; Node and Python on the PATH, no bash), PyCharm or VS Code for the rest |
-| **VS Code** | **File, Open Workspace from File**, `drishti-elements.code-workspace`: tasks (checks, build, dist, Node and pytest suites, gallery server) and Run and Debug configurations; recommended extensions: Python and Pylance, ESLint, YAML |
+| [README.md](README.md) | this page: what Elements is, the libraries, the release tree, building and testing, the documentation map |
+| [CHANGELOG.md](CHANGELOG.md) | what changed when, release by release; the only home of history (breaking changes and their replacements included) |
+| [docs/USING.md](docs/USING.md) | the widgets: installing the release tree, a first page, picking libraries, packing two files, theming, connecting to a server, integrity and CSP, and moving an AG Grid application |
+| [docs/VIEWS.md](docs/VIEWS.md) | the painter: paint a ViewModel, `<elements-view>`, live frames, datasets, the builders, the handle, options and events, states, what a view may do, maps |
+| [docs/EVENTS.md](docs/EVENTS.md) | drishti-events: topics, publish and subscribe, a server, tabs, the inspector, a persistent queue |
+| [docs/CONTRACTS.md](docs/CONTRACTS.md) | the shapes a host's server answers in: errors, live sets, data capabilities, Explain, pivots, the ViewModel and its live stream, the events protocol |
+| [docs/TUTORIALS.md](docs/TUTORIALS.md) | four hands-on tutorials with commands: the gallery, a grid and a whole screen, events, a two-file pack |
+| [docs/DESIGN.md](docs/DESIGN.md) | the ten libraries and the rules each keeps; how drishti-events keeps its promises; how drishti-views is built |
+| [docs/API.md](docs/API.md) | every library's functions, classes, options and events, generated from the typed JSDoc (never edited by hand) |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | designed but not built: what drishti-views may add next |
 
 Prepare once: `pip install -r tests/requirements.txt` and `playwright install chromium`. Windows: use `python` for `python3`; the Maven launchers need no bash (name the programs with `-Dnode=` / `-Dpython=` when they are not on the PATH). Elements needs no Java and no `~/.m2` artefact itself. The family's install order is Rachana (tag), then the tools, then Lake (tag), then Drishti; the Rachana and Lake jars land in
 `~/.m2/repository/com/ash/{rachana,lake}/` (Windows `C:\Users\<user>\.m2\repository`) (Elements itself is not a Maven artefact). The installation order, JDK 21 and the local Maven repository are described once, in [Drishti Rachana's java/README](https://github.com/drishti-platform/drishti-rachana/blob/g2/integration/java/README.md#build-and-run-in-the-ide).
+
+The gallery (`gallery/drishti_gallery.html`) shows every component live. The release tree carries this README and the CHANGELOG only;
+the documents under `docs/` are in the source repository at the release's tag.
 
 ## Licence
 
@@ -122,8 +177,3 @@ their own licences, listed in [vendor/VENDOR.md](vendor/VENDOR.md). Contribution
 ## Ownership and contact
 
 The copyright holder is Ashutosh Sinha. For permission or questions, contact the copyright holder through the GitHub profile `ajsinha`.
-
-## Documentation
-
-[docs/README.md](docs/README.md) is the index: [USING](docs/USING.md), [VIEWS](docs/VIEWS.md), [EVENTS](docs/EVENTS.md), [TUTORIALS](docs/TUTORIALS.md), [DESIGN](docs/DESIGN.md), [API](docs/API.md), [CONTRACTS](docs/CONTRACTS.md),
-[THEMING](docs/THEMING.md), [MOVING_FROM_AG_GRID](docs/MOVING_FROM_AG_GRID.md).
