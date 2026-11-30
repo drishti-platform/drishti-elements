@@ -724,12 +724,12 @@
             .then((r) => (r.status === 200 ? r.text().then(rdpNdjsonPage) : failed(r)));
         });
       };
-      const failed = (r) => r.text().then((t) => { throw new RdpError(r.status, t ? (JSON.parse(t).error || null) : null); });
+      const failed = (r) => r.text().then((t) => { let doc = null; try { doc = t ? JSON.parse(t) : null; } catch (e) { doc = null; } throw new RdpError(r.status, (doc && doc.error) || null); });
       const self = {
         capabilities: { sort: false, filter: false, group: false, pivot: false, live: false },
         baseDocument() {
-          const doc = bridge ? bridge.welcome(o.welcomeMs) : send('GET', '');
-          return baseP || (baseP = doc.then((d) => { if (d && d.maskReasons) { registerMaskReasons(d.maskReasons); } return d; }));
+          if (!baseP) { baseP = (bridge ? bridge.welcome(o.welcomeMs) : send('GET', '')).then((d) => { if (d && d.maskReasons) { registerMaskReasons(d.maskReasons); } return d; }); }
+          return baseP;
         },
         schema() {
           return schemaP || (schemaP = Promise.all([self.baseDocument().catch(() => null), send('GET', '/tables/' + table)]).then((a) => {

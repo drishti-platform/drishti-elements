@@ -249,14 +249,14 @@ export function rdpSource(o) {
         .then((r) => (r.status === 200 ? r.text().then(rdpNdjsonPage) : failed(r)));
     });
   };
-  const failed = (r) => r.text().then((t) => { throw new RdpError(r.status, t ? (JSON.parse(t).error || null) : null); });
+  const failed = (r) => r.text().then((t) => { let doc = null; try { doc = t ? JSON.parse(t) : null; } catch (e) { doc = null; } throw new RdpError(r.status, (doc && doc.error) || null); });
   const self = {
     capabilities: { sort: false, filter: false, group: false, pivot: false, live: false },
     /** The host's base document; its maskReasons are registered so every component says why a value is restricted. */
     baseDocument() {
       // over the bridge the base document's facts come in the host's `welcome` (PROTOCOL 12), answered to the `hello`
-      const doc = bridge ? bridge.welcome(o.welcomeMs) : send('GET', '');
-      return baseP || (baseP = doc.then((d) => { if (d && d.maskReasons) { registerMaskReasons(d.maskReasons); } return d; }));
+      if (!baseP) { baseP = (bridge ? bridge.welcome(o.welcomeMs) : send('GET', '')).then((d) => { if (d && d.maskReasons) { registerMaskReasons(d.maskReasons); } return d; }); }
+      return baseP;
     },
     /** The table's schema document (columns, key, can); the capabilities of the source follow it. */
     schema() {

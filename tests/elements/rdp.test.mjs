@@ -186,3 +186,10 @@ test('rdpSource: a decimal filter is exact text (type decimal), a null group key
   const again = await cs.getRows({ startRow: 12, endRow: 16 });
   assert.deepEqual(again.rows.map((r) => r.id), ['T12', 'T13', 'T14', 'T15']);
 });
+
+test('rdpSource.baseDocument: read once, however often it is asked', async () => {
+  const h = host();
+  const s = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: h.fetch });
+  await s.baseDocument(); await s.baseDocument(); await s.schema();
+  assert.equal(h.calls.filter((c) => c.path === '').length, 1);
+});
