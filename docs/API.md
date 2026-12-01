@@ -14,7 +14,7 @@
   See the LICENSE file in the root of this repository.
 -->
 
-# Drishti Elements 3.5.0: the API reference
+# Drishti Elements 3.5.0-dev: the API reference
 
 Generated from the libraries' typed JSDoc by `python3 tools/docs/elements_api.py` (do not edit; `--check` refuses a stale copy or a
 public symbol without a typed comment). Every library is ES modules under `elements/<library>/src/` and
@@ -6621,6 +6621,12 @@ Starts drishti-inputs in a page (the bundle calls it when it loads; nothing happ
 | `root` | `Window` |  |
 
 Returns `void`.
+
+### drishti_approval.js
+
+#### `APPROVAL_PART`
+
+The part's name.
 
 ### Types of drishti-inputs
 
@@ -14774,6 +14780,28 @@ Starts drishti-tree in a page (the bundle calls it when it loads): defines &lt;d
 
 Returns `void`.
 
+### drishti_sequence.js
+
+#### `SEQUENCE_PART`
+
+The part's name.
+
+#### `SEQUENCE_EVENTS`
+
+The events a Sequence emits.
+
+#### `SEQUENCE_LINES`
+
+Line styles of a status (line style and glyph, never colour alone).
+
+#### `SEQUENCE_ENDS`
+
+Arrow ends of a status.
+
+#### `SEQUENCE_ELEMENT`
+
+The custom element's tag.
+
 ### Types of drishti-tree
 
 #### `DecompositionAnswer` : `Object`
@@ -14801,6 +14829,56 @@ The options of a decomposition tree.
 | `load` | `function({split: ?string, path: Array&lt;{field: string, value: string}&gt;}): Promise&lt;DecompositionAnswer&gt;` | one node's answer, asked of the host |
 | `[first]` | `string[]` | the dimensions the columns start with (default: none open, the reader picks) |
 | `[format]` | `function(?number, string): string` | a figure in words, given the value and the unit (default: compact) |
+
+#### `SequenceParticipant` : `Object`
+
+One participant (a lifeline). Order given is left to right; absent, derived from the events in first-seen order.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `[group]` | `string` | participants with the same group fold into one lifeline when `groups: 'folded'` |
+
+#### `SequenceEvent` : `Object`
+
+One event (an arrow between two lifelines, or a self event when `to` is absent or equals `from`).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `from` | `string` | participant id |
+| `[to]` | `string` |  |
+| `at` | `number` | time (epoch ms) or an ordinal; ties keep input order |
+| `[kind]` | `string` | a host word, a key of `kinds` |
+| `label` | `string` | may be a restricted value |
+| `[status]` | `string` | a host word, a key of `statuses` |
+| `[tone]` | `string` | a SPAN_TONES member |
+| `[link]` | `string` |  |
+| `[values]` | `Object&lt;string, *&gt;` |  |
+
+#### `SequenceOptions` : `Object`
+
+The options of `new Sequence(host, options)` (contract C2 of the wave-2 specs; lane T builds it, drishti-views' `sequence` kind calls it). Host words (kinds, statuses, tones) are data: the library holds no domain vocabulary.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[participants]` | `SequenceParticipant[]` |  |
+| `events` | `SequenceEvent[]` |  |
+| `[axis]` | `'time'\|'ordinal'` | default 'ordinal' (equal steps in `at` order) |
+| `[kinds]` | `Object&lt;string, {label: string, glyph?: 'arrow'\|'open'\|'dot'\|'square'\|'none'}&gt;` | default one kind, arrow |
+| `[statuses]` | `Object&lt;string, {label: string, tone?: string, line?: 'solid'\|'dashed'\|'dotted', end?: 'arrow'\|'cross'\|'none'}&gt;` |  |
+| `[critical]` | `string[]` | event ids drawn emphasised and listed first in the table alternative |
+| `[groups]` | `'open'\|'folded'` |  |
+| `[now]` | `function(): number` |  |
+| `[unit]` | `string` |  |
+| `[density]` | `string` |  |
+| `[live]` | `{throttleMs: number}` | default 200 |
+| `[height]` | `number` |  |
+
+#### `SequenceContract` : `Object`
+
+The class lane T builds (methods: select(id\|null, {silent}), step(+1\|-1), setAxis(a), foldGroup(group, folded), zoom(f, about), pan(fraction), reset(), applyTransaction({add, update, remove}), destroy(), on(name, fn)). It shares `spanTime` and `axisTicks` with spans through drishti-tree's index (no second tick or time parser). `select` events carry {id, event, link}.
 
 #### `Span` : `Object`
 
@@ -26131,7 +26209,92 @@ Registers &lt;elements-view&gt; in a page (the bundle calls it when it loads); n
 
 Returns `void`.
 
+### drishti_threads.js
+
+#### `THREADS_PART`
+
+The part's name.
+
+### drishti_board.js
+
+#### `BOARD_PART`
+
+The part's name.
+
 ### Types of drishti-views
+
+#### `BoardData` : `Object`
+
+The `panel.data` of a `board` panel (ViewModel contract 1.4); `columns` and `counts` are literal, the rest are field names.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `dataset` | `string` |  |
+| `id` | `string` |  |
+| `column` | `string` |  |
+| `title` | `string` |  |
+| `columns` | `Array&lt;{value: string, label: string}&gt;` | literal, in order |
+| `[lane]` | `string` |  |
+| `[chips]` | `string[]` |  |
+| `[measure]` | `string` |  |
+| `[fmt]` | `string` |  |
+| `[counts]` | `{dataset: string, column: string, count: string, lane?: string}` | the host's column counts when not every card is sent |
+
+#### `SpansKindData` : `Object`
+
+The `panel.data` of a `spans` panel (carried kind; registered with the three new ones in one views module, one loader helper).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `dataset` | `string` |  |
+| `id` | `string` |  |
+| `start` | `string` |  |
+| `[end]` | `string` |  |
+| `[parent]` | `string` |  |
+| `label` | `string` |  |
+| `[status]` | `string` |  |
+| `[kind]` | `string` |  |
+| `[after]` | `string` |  |
+| `[mode]` | `'tree'\|'gantt'\|'timeline'` |  |
+| `[measures]` | `Array&lt;{field: string, label?: string, fmt?: string, additive?: boolean}&gt;` |  |
+| `[tones]` | `Object&lt;string, string&gt;` |  |
+
+#### `SequenceKindData` : `Object`
+
+The `panel.data` of a `sequence` panel (`critical` is a boolean field).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `dataset` | `string` |  |
+| `id` | `string` |  |
+| `from` | `string` |  |
+| `[to]` | `string` |  |
+| `at` | `string` |  |
+| `label` | `string` |  |
+| `[kind]` | `string` |  |
+| `[status]` | `string` |  |
+| `[critical]` | `string` |  |
+| `[axis]` | `'time'\|'ordinal'` |  |
+| `[participants]` | `{dataset: string, id: string, label: string, group?: string}` |  |
+| `[statuses]` | `Object&lt;string, {label: string, tone?: string, line?: string, end?: string}&gt;` |  |
+
+#### `ThreadData` : `Object`
+
+The `panel.data` of a `thread` panel, a dataset kind like `grid` (ViewModel contract 1.4); every value except `markup` and `states` is a field name of the dataset. A row click fires the panel's row event exactly as `grid` does. Bodies are drawn by `inertContent` (no second Markdown code).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `dataset` | `string` |  |
+| `id` | `string` |  |
+| `author` | `string` |  |
+| `at` | `string` |  |
+| `body` | `string` |  |
+| `[thread]` | `string` | the field messages group by |
+| `[role]` | `string` |  |
+| `[state]` | `string` |  |
+| `[labels]` | `string` | a list field |
+| `[markup]` | `'plain'\|'basic'` |  |
+| `[states]` | `Object&lt;string, {label: string, tone?: string}&gt;` |  |
 
 #### `InertOptions` : `Object`
 

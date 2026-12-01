@@ -282,3 +282,21 @@ The plain change stream is `GET {base}/changes?table=&after=<epoch>:<seq>`; a fi
 the table does not declare is never used: a text `asOf` needs `asof`, a version `asOf` `snapshot`, a filtered or windowed stream `changes.filter`
 or `changes.window`, a write `write`. Over the bridge the host's `welcome` stands for the base document and a `ping` is answered. Only the base on the
 page's origin, or on an origin the host lists in `allow`, is called; any other is `rdp.forbidden` before a request is made.
+
+## Wave 2 shared contracts (3.5)
+
+Fixed by the lead so the lanes run apart; a lane fills them and never changes them. The typed shapes live in the part stubs.
+
+* **The `Sequence` API** (`drishti-tree`, part `sequence`, `loadPart('drishti-tree', 'sequence')`): `SequenceOptions`, `SequenceEvent`,
+  `SequenceParticipant` in `drishti-tree/src/drishti_sequence.js`; methods `select`, `step`, `setAxis`, `foldGroup`, `zoom`, `pan`, `reset`,
+  `applyTransaction`, `destroy`, `on`; events `SEQUENCE_EVENTS`; element `<drishti-sequence>` mirroring `<drishti-spans>`.
+* **ViewModel contract 1.4 kind records** (`drishti-views`): the `panel.data` of `spans`, `sequence`, `thread` and `board` (typedefs `SpansKindData`,
+  `SequenceKindData`, `ThreadData`, `BoardData` in `drishti_board.js` and `drishti_threads.js`). Every value is a field name of the dataset unless
+  said; a row click fires the panel's row event as `grid` does. Also 1.4: `PanelView.load: "visible"`, `PanelView.select: "multi"`, `ActionView.bulk`.
+* **Data Protocol v1 additions** (`can: sample, around, distinct`; `drishti-data`'s `rdpSource` is the only client):
+  * `sample`: `{top: 1..pageRows, by: <numeric column>, keep?: <filter tree>}` on a graph's edges table; the answer carries `hidden`;
+    `cursor`, `offset`, `group`, `sort`, `limit` with it are `rdp.query.invalid`.
+  * `around`: `{node, hops?: 1..3, dir?: "both"|"out"|"in"}`; an unknown or hidden node answers empty rows, 200. May combine with `sample`.
+  * `distinct`: `{col, limit?: 1..1000, search?, counts?}`; the answer has `col` (and `count`) ascending, null last, and `more: true` when cut;
+    every other query field but `filter`, `asOf`, `params` is `rdp.query.invalid`.
+  * A graph is two tables `<name>.nodes` and `<name>.edges` (`source`, `target`); a reader never sends a word the table does not declare.

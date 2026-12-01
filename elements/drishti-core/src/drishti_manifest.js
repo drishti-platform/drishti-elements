@@ -21,7 +21,7 @@
  *  A library's parts (files beside its bundle, loaded by loadPart) are named with their file and style sheets.
  *  @type {{elements: string, libraries: Object<string, {title: string, bundle: string, entry: string, global: string, requires: string[], css: string[], scripts: string[], module: string, parts: Object<string, {file: string, css: string[]}>}>}} */
 export const MANIFEST = Object.freeze({
-  "elements": "3.5.0",
+  "elements": "3.5.0-dev",
   "libraries": {
     "drishti-core": {
       "title": "Formats, theme, API client, events, accessibility, resize, keys, dialogs, drawers and toasts, the filter model every library shares, the element maker and placements, Explain's drawing, chips for list attributes, the CSV writer, reading typed numbers, loading vendored engines",
@@ -56,7 +56,15 @@ export const MANIFEST = Object.freeze({
         "elements/drishti-inputs/drishti_inputs.css"
       ],
       "scripts": [],
-      "module": "core"
+      "module": "core",
+      "parts": {
+        "approval": {
+          "file": "drishti-inputs/drishti_inputs-approval.js",
+          "css": [
+            "elements/drishti-inputs/drishti_inputs-approval.css"
+          ]
+        }
+      }
     },
     "drishti-grid": {
       "title": "The grid: its engine (columns, row models, virtual scrolling, pivot, selection, export, keyboard) and its look (Grid and <drishti-grid> in three layouts and three densities), cell editing with undo, paste, write-back and four eyes, and the AG Grid-style adapter (createGridFromAgOptions)",
@@ -90,7 +98,15 @@ export const MANIFEST = Object.freeze({
         "elements/drishti-grid/drishti_grid.css"
       ],
       "scripts": [],
-      "module": "core"
+      "module": "core",
+      "parts": {
+        "sequence": {
+          "file": "drishti-tree/drishti_tree-sequence.js",
+          "css": [
+            "elements/drishti-tree/drishti_tree-sequence.css"
+          ]
+        }
+      }
     },
     "drishti-designer": {
       "title": "The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review)",
@@ -206,7 +222,21 @@ export const MANIFEST = Object.freeze({
         "elements/drishti-views/drishti_views.css"
       ],
       "scripts": [],
-      "module": "core"
+      "module": "core",
+      "parts": {
+        "threads": {
+          "file": "drishti-views/drishti_views-threads.js",
+          "css": [
+            "elements/drishti-views/drishti_views-threads.css"
+          ]
+        },
+        "board": {
+          "file": "drishti-views/drishti_views-board.js",
+          "css": [
+            "elements/drishti-views/drishti_views-board.css"
+          ]
+        }
+      }
     }
   }
 });

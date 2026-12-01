@@ -1,5 +1,5 @@
 {
-  "elements": "3.5.0",
+  "elements": "3.5.0-dev",
   "about": "Drishti Elements: reusable JavaScript libraries. Each library: ES modules under src/ and one bundled file written by tools/elements/build.py. css and scripts (a vendored engine) paths are relative to the root of the release tree; module: the host's own grouping of libraries (a host may allow only some modules); assets: folders under that root a library reads at run time (map shapes, the code editor's engine), shipped with it by the distribution (tools/elements/dist.py).",
   "libraries": {
     "drishti-core": {
@@ -32,7 +32,16 @@
       ],
       "assets": [
         "vendor/codemirror/"
-      ]
+      ],
+      "parts": {
+        "approval": {
+          "file": "drishti_inputs-approval.js",
+          "entry": "src/drishti_approval.js",
+          "css": [
+            "elements/drishti-inputs/drishti_inputs-approval.css"
+          ]
+        }
+      }
     },
     "drishti-grid": {
       "title": "The grid: its engine (columns, row models, virtual scrolling, pivot, selection, export, keyboard) and its look (Grid and <drishti-grid> in three layouts and three densities), cell editing with undo, paste, write-back and four eyes, and the AG Grid-style adapter (createGridFromAgOptions)",
@@ -60,7 +69,16 @@
       "css": [
         "elements/drishti-tree/drishti_tree.css",
         "elements/drishti-grid/drishti_grid.css"
-      ]
+      ],
+      "parts": {
+        "sequence": {
+          "file": "drishti_tree-sequence.js",
+          "entry": "src/drishti_sequence.js",
+          "css": [
+            "elements/drishti-tree/drishti_tree-sequence.css"
+          ]
+        }
+      }
     },
     "drishti-designer": {
       "title": "The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review)",
@@ -168,7 +186,23 @@
       ],
       "css": [
         "elements/drishti-views/drishti_views.css"
-      ]
+      ],
+      "parts": {
+        "threads": {
+          "file": "drishti_views-threads.js",
+          "entry": "src/drishti_threads.js",
+          "css": [
+            "elements/drishti-views/drishti_views-threads.css"
+          ]
+        },
+        "board": {
+          "file": "drishti_views-board.js",
+          "entry": "src/drishti_board.js",
+          "css": [
+            "elements/drishti-views/drishti_views-board.css"
+          ]
+        }
+      }
     }
   }
 }
