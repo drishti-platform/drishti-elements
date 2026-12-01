@@ -53,7 +53,9 @@ export function toSvg(f, box, o) {
     if (!a || !b) { return; }
     const hot = (f.path && f.path.edges.has(e.id)) || f.selected.has(e.source) || f.selected.has(e.target);
     const r = ((f.look.get(e.target) || {}).r || 6) + 2, d = Math.hypot(b.x - a.x, b.y - a.y) || 1, ex = b.x - ((b.x - a.x) / d) * r, ey = b.y - ((b.y - a.y) / d) * r;
-    out.push('<line x1="' + n2(a.x + dx) + '" y1="' + n2(a.y + dy) + '" x2="' + n2(ex + dx) + '" y2="' + n2(ey + dy) + '" stroke="' + esc(hot ? th.tones.accent : th.muted) + '" stroke-opacity="' + (hot ? 1 : 0.45) + '" stroke-width="' + n2((f.edgeLook.get(e.id) || {}).width || 1) + '"' + (f.directed ? ' marker-end="url(#arrow)"' : '') + '><title>' + esc(e.source + ' → ' + e.target + (e.label ? ' · ' + e.label : '')) + '</title></line>');
+    const L = f.edgeLook.get(e.id) || {}, dash = L.line === 'dashed' ? ' stroke-dasharray="6 4"' : L.line === 'dotted' ? ' stroke-dasharray="2 3"' : '', own = !hot && L.colour ? L.colour : null;
+    out.push('<line x1="' + n2(a.x + dx) + '" y1="' + n2(a.y + dy) + '" x2="' + n2(ex + dx) + '" y2="' + n2(ey + dy) + '" stroke="' + esc(hot ? th.tones.accent : own || th.muted) + '" stroke-opacity="' + (hot ? 1 : 0.45) + '" stroke-width="' + n2(L.width || 1) + '"' + dash + (f.directed && L.end !== 'none' && L.end !== 'cross' ? ' marker-end="url(#arrow)"' : '') + '><title>' + esc(e.source + ' → ' + e.target + (e.label ? ' · ' + e.label : '') + (L.word ? ' · ' + L.word : '')) + '</title></line>');
+    if (L.end === 'cross') { const cx = n2(ex + dx), cy = n2(ey + dy); out.push('<path d="M' + (cx - 4) + ',' + (cy - 4) + 'L' + (cx + 4) + ',' + (cy + 4) + 'M' + (cx - 4) + ',' + (cy + 4) + 'L' + (cx + 4) + ',' + (cy - 4) + '" stroke="' + esc(own || th.muted) + '" stroke-width="1.6"/>'); }
   });
   out.push('</g><g>');
   f.nodes.forEach((n) => {
@@ -81,12 +83,13 @@ export function nodesTable(nodes, columns) {
  * The edges as a table: source, target, label, type, weight.
  * @param {Object[]} edges
  * @param {function(string): string} [labelOf] a node's label by id
+ * @param {function(Object): string} [wordsOf] an edge's type words (the host's labels of its status and type; default its type)
  * @returns {import('../../drishti-core/src/drishti_files.js').ExportTable}
  */
-export function edgesTable(edges, labelOf) {
-  const L = labelOf || ((id) => id);
+export function edgesTable(edges, labelOf, wordsOf) {
+  const L = labelOf || ((id) => id), W = wordsOf || ((e) => e.type || null);
   return { columns: [{ header: 'Source', type: 'text' }, { header: 'Target', type: 'text' }, { header: 'Label', type: 'text' }, { header: 'Type', type: 'text' }, { header: 'Weight', type: 'number' }],
-    rows: edges.map((e) => [L(e.source), L(e.target), e.label || null, e.type || null, e.weight]) };
+    rows: edges.map((e) => [L(e.source), L(e.target), e.label || null, W(e) || null, e.weight]) };
 }
 
 /**
@@ -94,11 +97,12 @@ export function edgesTable(edges, labelOf) {
  * @param {Object[]} nodes
  * @param {Object[]} edges
  * @param {Array<{field: string, header: string, type: string, format: *}>} columns the node columns
+ * @param {function(Object): string} [wordsOf] an edge's type words
  * @returns {string}
  */
-export function graphCsv(nodes, edges, columns) {
+export function graphCsv(nodes, edges, columns, wordsOf) {
   const byId = new Map(nodes.map((n) => [n.id, n.label]));
-  return toCsv(nodesTable(nodes, columns)) + '\r\n' + toCsv(edgesTable(edges, (id) => byId.get(id) || id), { bom: false });
+  return toCsv(nodesTable(nodes, columns)) + '\r\n' + toCsv(edgesTable(edges, (id) => byId.get(id) || id, wordsOf), { bom: false });
 }
 
 /**
@@ -107,11 +111,12 @@ export function graphCsv(nodes, edges, columns) {
  * @param {Object[]} nodes
  * @param {Object[]} edges
  * @param {boolean} directed false: one list of neighbours
+ * @param {function(Object): string} [wordsOf] an edge's type words, added after its label
  * @returns {Array<{id: string, label: string, type: string, out: string[], in: string[], degree: number}>}
  */
-export function adjacencyRows(nodes, edges, directed) {
+export function adjacencyRows(nodes, edges, directed, wordsOf) {
   const byId = new Map(nodes.map((n) => [n.id, { id: n.id, label: n.label, type: n.type || '', out: [], in: [], degree: 0 }]));
-  const name = (id, e) => (byId.has(id) ? byId.get(id).label : id) + (e.label ? ' (' + e.label + ')' : '') + (e.count > 1 ? ' ×' + e.count : '');
+  const name = (id, e) => (byId.has(id) ? byId.get(id).label : id) + (e.label ? ' (' + e.label + ')' : '') + (wordsOf && wordsOf(e) ? ' · ' + wordsOf(e) : '') + (e.count > 1 ? ' ×' + e.count : '');
   edges.forEach((e) => {
     const a = byId.get(e.source), b = byId.get(e.target);
     if (!a || !b) { return; }

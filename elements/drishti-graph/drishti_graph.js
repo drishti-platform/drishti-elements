@@ -289,6 +289,8 @@
   __m["src/drishti_graph-scene.js"] = (function () {
     var toneColour = __lib("drishti-core").toneColour, rampColour = __lib("drishti-core").rampColour;
     const SHAPES = Object.freeze(['circle', 'square', 'diamond', 'triangle', 'hexagon']);
+    const EDGE_LINES = Object.freeze(['solid', 'dashed', 'dotted']);
+    const EDGE_ENDS = Object.freeze(['arrow', 'cross', 'none']);
     function groupId(attr, value) { return 'group:' + attr + '=' + value; }
     function visibleGraph(model, st, measures) {
       const typesOff = st.typesOff || new Set(), hidden = st.hidden || new Set(), collapsed = st.collapsed || new Set();
@@ -353,7 +355,7 @@
       const th = o.theme, types = o.types || {}, order = o.typeOrder || [], [r0, r1] = o.radius || [5, 18];
       const shapeOf = (t) => (types[t] && types[t].shape) || SHAPES[Math.max(0, order.indexOf(t)) % SHAPES.length];
       const typeColour = (t, i) => (types[t] && types[t].colour ? toneColour(th, types[t].colour) : th.palette[i % th.palette.length]);
-      const nodes = new Map(), edges = new Map(), legend = { colour: null, size: null, types: [] };
+      const nodes = new Map(), edges = new Map(), legend = { colour: null, size: null, types: [], edges: [] };
       const sizeVals = st.sizeBy ? valuesOf(vis.nodes, st.sizeBy).map(Math.abs) : [];
       const smax = sizeVals.length ? Math.max(...sizeVals) : 0;
       const radius = (n) => {
@@ -384,10 +386,17 @@
       }
       vis.nodes.forEach((n) => nodes.set(n.id, { r: radius(n), colour: colourOf(n), shape: n._group ? 'hexagon' : shapeOf(n.type || '') }));
       const ws = vis.edges.map((e) => e.weight), wlo = ws.length ? Math.min(...ws) : 1, whi = ws.length ? Math.max(...ws) : 1;
-      vis.edges.forEach((e) => edges.set(e.id, { width: whi > wlo ? 0.8 + 3.2 * Math.sqrt((e.weight - wlo) / (whi - wlo)) : 1.1 }));
+      const kinds = o.edgeTypes || {}, used = new Map();
+      vis.edges.forEach((e) => {
+        const word = e.status !== undefined && e.status !== null && kinds[e.status] ? String(e.status) : e.type !== undefined && e.type !== null && kinds[e.type] ? String(e.type) : null, k = word ? kinds[word] : {};
+        const line = EDGE_LINES.includes(k.line) ? k.line : 'solid', end = EDGE_ENDS.includes(k.end) ? k.end : 'arrow', colour = k.tone ? toneColour(th, k.tone) : null;
+        edges.set(e.id, { width: whi > wlo ? 0.8 + 3.2 * Math.sqrt((e.weight - wlo) / (whi - wlo)) : 1.1, colour, line, end, flow: k.flow === true, word });
+        if (word) { const u = used.get(word) || { colour, line, end, count: 0 }; u.count += e.count || 1; used.set(word, u); }
+      });
+      legend.edges = Array.from(used, ([key, v]) => ({ key, label: kinds[key].label || key, colour: v.colour, line: v.line, end: v.end, count: v.count }));
       return { nodes, edges, legend };
     }
-    return { "SHAPES": SHAPES, "groupId": groupId, "visibleGraph": visibleGraph, "encode": encode };
+    return { "SHAPES": SHAPES, "EDGE_LINES": EDGE_LINES, "EDGE_ENDS": EDGE_ENDS, "groupId": groupId, "visibleGraph": visibleGraph, "encode": encode };
   })();
   /* ---- src/drishti_graph-force.js ---- */
   __m["src/drishti_graph-force.js"] = (function () {
@@ -699,9 +708,10 @@
         default: ctx.arc(x, y, r, 0, Math.PI * 2);
       }
     }
+    const MARK_TONE = { added: 'good', removed: 'bad', changed: 'warn' }, MARK_GLYPH = { added: '+', removed: '\u2212', changed: '~' };
     const STATUS = { ok: 'good', good: 'good', warn: 'warn', stale: 'warn', bad: 'bad', failed: 'bad', error: 'bad', running: 'link' };
     class CanvasRenderer {
-      constructor(canvas) { this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.stats = { nodes: 0, edges: 0, labels: 0, ms: 0 }; }
+      constructor(canvas) { this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.stats = { nodes: 0, edges: 0, labels: 0, ms: 0, flow: 0 }; }
       resize(w, h, ratio) {
         const r = ratio || 1;
         this.w = w; this.h = h; this.ratio = r;
@@ -727,40 +737,61 @@
         });
         let drawnE = 0;
         const arrows = f.directed && k > 0.45 && f.edges.length < 4000;
-        const batch = (filter, colour, alpha, wmul) => {
-          const byWidth = new Map();
+        const DASH = { solid: [], dashed: [6, 4], dotted: [2, 3] };
+        let flowDrawn = 0;
+        const batch = (filter, colour, alpha, wmul, own) => {
+          const groups = new Map();
           f.edges.forEach((e) => {
             if (!filter(e)) { return; }
             const a = f.pos.get(e.source), b = f.pos.get(e.target);
             if (!a || !b) { return; }
             const ax = X(a), ay = Y(a), bx = X(b), by = Y(b);
             if ((ax < -pad && bx < -pad) || (ay < -pad && by < -pad) || (ax > w + pad && bx > w + pad) || (ay > h + pad && by > h + pad)) { return; }
-            const lw = Math.max(0.5, Math.min(6, ((f.edgeLook.get(e.id) || {}).width || 1) * wmul * Math.min(1.6, Math.max(0.5, k))));
-            const key = Math.round(lw * 4) / 4;
-            if (!byWidth.has(key)) { byWidth.set(key, []); }
-            byWidth.get(key).push([ax, ay, bx, by, e]);
+            const mark = own && f.marks ? f.marks.edges.get(e.id) : null, L0 = f.edgeLook.get(e.id) || {}, L = mark === 'removed' ? Object.assign({}, L0, { line: 'dashed', flow: false }) : L0;
+            const lw = Math.max(0.5, Math.min(6, (L.width || 1) * (mark ? 1.5 : 1) * wmul * Math.min(1.6, Math.max(0.5, k)))), tone = mark ? th.tones[MARK_TONE[mark]] : own && L.colour ? L.colour : '';
+            const key = Math.round(lw * 4) / 4 + '|' + tone + '|' + (L.line || 'solid') + '|' + (L.flow ? 1 : 0) + '|' + (mark === 'removed' ? 1 : mark ? 2 : 0);
+            if (!groups.has(key)) { groups.set(key, { lw: Math.round(lw * 4) / 4, colour: tone || colour, line: L.line || 'solid', flow: !!L.flow, ghost: mark === 'removed', marked: !!mark, segs: [] }); }
+            groups.get(key).segs.push([ax, ay, bx, by, e, L]);
           });
-          ctx.globalAlpha = alpha; ctx.strokeStyle = colour; ctx.fillStyle = colour;
-          byWidth.forEach((segs, lw) => {
-            ctx.lineWidth = lw; ctx.beginPath();
-            segs.forEach(([ax, ay, bx, by]) => { ctx.moveTo(ax, ay); ctx.lineTo(bx, by); });
-            ctx.stroke(); drawnE += segs.length;
-            if (arrows) {
+          ctx.globalAlpha = alpha;
+          groups.forEach((g) => {
+            ctx.globalAlpha = g.ghost ? alpha * 0.35 : g.marked ? Math.max(alpha, 0.9) : alpha;
+            ctx.strokeStyle = g.colour; ctx.fillStyle = g.colour; ctx.lineWidth = g.lw;
+            ctx.setLineDash(DASH[g.line] || []); ctx.lineDashOffset = g.flow ? -(f.phase || 0) : 0;
+            ctx.beginPath();
+            g.segs.forEach(([ax, ay, bx, by]) => { ctx.moveTo(ax, ay); ctx.lineTo(bx, by); });
+            ctx.stroke(); drawnE += g.segs.length;
+            if (g.flow) { flowDrawn += g.segs.length; }
+            ctx.setLineDash([]); ctx.lineDashOffset = 0;                // the dash is reset after every batch and before the nodes
+            const ends = g.segs.filter((sg) => sg[5].end !== 'none');
+            if (arrows && ends.length) {
               ctx.beginPath();
-              segs.forEach(([ax, ay, bx, by, e]) => {
+              ends.forEach(([ax, ay, bx, by, e, L]) => {
+                if (L.end === 'cross') { return; }
                 const r = ((f.look.get(e.target) || {}).r || 6) * Math.min(1.4, Math.max(0.6, k)) + 2, d = Math.hypot(bx - ax, by - ay);
                 if (d < r * 2.5) { return; }
-                const ux = (bx - ax) / d, uy = (by - ay) / d, tx = bx - ux * r, ty = by - uy * r, s = 4 + lw;
+                const ux = (bx - ax) / d, uy = (by - ay) / d, tx = bx - ux * r, ty = by - uy * r, s = 4 + g.lw;
                 ctx.moveTo(tx, ty); ctx.lineTo(tx - ux * s - uy * s * 0.55, ty - uy * s + ux * s * 0.55); ctx.lineTo(tx - ux * s + uy * s * 0.55, ty - uy * s - ux * s * 0.55); ctx.closePath();
               });
               ctx.fill();
+            }
+            const crosses = g.segs.filter((sg) => sg[5].end === 'cross');
+            if (crosses.length) {                                       // a cross at the target end (a refused or blocked link), drawn solid
+              ctx.beginPath();
+              crosses.forEach(([ax, ay, bx, by, e]) => {
+                const r = ((f.look.get(e.target) || {}).r || 6) * Math.min(1.4, Math.max(0.6, k)) + 3, d = Math.hypot(bx - ax, by - ay) || 1;
+                if (d < r * 2.5) { return; }
+                const ux = (bx - ax) / d, uy = (by - ay) / d, cx = bx - ux * r, cy = by - uy * r, s = 3 + g.lw;
+                ctx.moveTo(cx - s, cy - s); ctx.lineTo(cx + s, cy + s); ctx.moveTo(cx - s, cy + s); ctx.lineTo(cx + s, cy - s);
+              });
+              ctx.lineWidth = Math.max(1.4, g.lw); ctx.stroke();
             }
           });
           ctx.globalAlpha = 1;
         };
         const onPath = (e) => f.path && f.path.edges.has(e.id);
         const touches = (e) => !f.path && (f.selected.has(e.source) || f.selected.has(e.target));
-        batch((e) => !onPath(e) && !touches(e), th.muted, focusing ? 0.12 : (f.edges.length > 3000 ? 0.22 : 0.42), 1);
+        batch((e) => !onPath(e) && !touches(e), th.muted, focusing ? 0.12 : (f.edges.length > 3000 ? 0.22 : 0.42), 1, true);
         batch(touches, th.tones.accent, 0.85, 1.3);
         batch(onPath, th.tones.accent, 1, 2.2);
         if (f.edges.length <= 80 && k > 0.5) {
@@ -780,13 +811,19 @@
           const r = L.r * scale;
           if (!onScreen(p, r)) { return; }
           const x = X(p), y = Y(p);
-          ctx.globalAlpha = lit(n.id) ? 1 : 0.22;
+          const mark = f.marks ? f.marks.nodes.get(n.id) : null;
+          ctx.globalAlpha = (lit(n.id) ? 1 : 0.22) * (mark === 'removed' ? 0.35 : 1);
           shapePath(ctx, L.shape, x, y, r);
           ctx.fillStyle = L.colour; ctx.fill();
           const sel = f.selected.has(n.id), onP = f.path && f.path.nodes.has(n.id);
           ctx.lineWidth = sel || onP ? 2.5 : n._group ? 1.6 : 1;
           ctx.strokeStyle = sel || onP ? th.tones.accent : n.id === f.focus ? th.tones.link : th.surface;
-          ctx.stroke();
+          if (mark === 'removed') { ctx.setLineDash([4, 3]); ctx.strokeStyle = th.tones.bad; }
+          ctx.stroke(); ctx.setLineDash([]);
+          if (mark) {                                                  // the mark: a glyph beside the node, so it is not colour alone
+            ctx.fillStyle = th.tones[MARK_TONE[mark]]; ctx.font = '700 ' + Math.round(Math.max(11, r * 1.3)) + 'px ' + th.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.lineWidth = 3; ctx.strokeStyle = th.surface; ctx.strokeText(MARK_GLYPH[mark], x - r - 7, y - r); ctx.fillText(MARK_GLYPH[mark], x - r - 7, y - r);
+          }
           if (n.id === f.focus) { ctx.setLineDash([3, 2]); ctx.lineWidth = 1.5; ctx.strokeStyle = th.tones.link; shapePath(ctx, L.shape, x, y, r + 4); ctx.stroke(); ctx.setLineDash([]); }
           if (f.highlight && f.highlight.has(n.id)) { ctx.setLineDash([]); ctx.lineWidth = 2; ctx.strokeStyle = th.tones.accent; shapePath(ctx, L.shape, x, y, r + 5); ctx.stroke(); }   // the ring: a mark a host set, solid (the focus is dashed)
           if (n.pinned) { ctx.fillStyle = th.ink; ctx.beginPath(); ctx.arc(x + r * 0.75, y - r * 0.75, 2.4, 0, Math.PI * 2); ctx.fill(); }
@@ -813,7 +850,7 @@
           ctx.beginPath(); f.lasso.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.stroke();
           ctx.globalAlpha = 0.08; ctx.fill(); ctx.globalAlpha = 1; ctx.setLineDash([]);
         }
-        this.stats = { nodes: drawnN, edges: drawnE, labels, ms: Date.now() - t0 };
+        this.stats = { nodes: drawnN, edges: drawnE, labels, ms: Date.now() - t0, flow: flowDrawn };
       }
       drawMinimap(f, box, view, viewSize) {
         const ctx = this.ctx, w = this.w, h = this.h, ratio = this.ratio || 1, th = f.theme;
@@ -936,7 +973,7 @@
   })();
   /* ---- src/drishti_graph-chrome.js ---- */
   __m["src/drishti_graph-chrome.js"] = (function () {
-    var h = __lib("drishti-core").h, stateBlock = __lib("drishti-core").stateBlock, formatNumber = __lib("drishti-core").formatNumber, maskChip = __lib("drishti-core").maskChip;
+    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, stateBlock = __lib("drishti-core").stateBlock, formatNumber = __lib("drishti-core").formatNumber, maskChip = __lib("drishti-core").maskChip, noticeSlot = __lib("drishti-core").noticeSlot;
     var FUNCTION_KEYS = __m["src/drishti_graph-terminal.js"].FUNCTION_KEYS;
     var selectElement = __lib("drishti-inputs").selectElement;
     const GRAPH_MODES = Object.freeze(['inspector', 'table', 'terminal']);
@@ -1008,9 +1045,17 @@
           h(doc, 'button', { cls: 'dn-fk-b', attrs: { type: 'button', 'data-fk': k }, on: { click: () => G.functionKey(k) } }, [h(doc, 'b', { text: k === 'Escape' ? 'Esc' : k }), ' ' + FUNCTION_KEYS[k]])));
         P.shell = h(doc, 'div', { cls: 'dn-shell dn-shell-c' }, [P.cmd, P.cv, P.out, P.tableHost, P.fk, P.adj, P.status]);
       }
+      P.caption = h(doc, 'div', { cls: 'dn-caption', attrs: { role: 'status', hidden: '' } });
+      G.notices = noticeSlot(doc, G.notices ? G.notices.list() : G.o.notices || []);
+      P.cv.after(P.caption, G.notices.el);
       P.toolbar.hidden = G.o.toolbar === 'none';
       if (G.o.toolbar === 'overlay') { P.cv.appendChild(P.toolbar); P.toolbar.classList.add('dn-tb-overlay'); }
       return P;
+    }
+    function renderCaption(G, P) {
+      if (!P.caption) { return; }
+      const t = G.captionText();
+      P.caption.textContent = t; P.caption.hidden = !t;
     }
     function renderRail(G, P) {
       if (!P.rail) { return; }
@@ -1036,6 +1081,17 @@
         parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Colour: ' + c.label }), bar, h(doc, 'div', { cls: 'dn-ends' }, [h(doc, 'span', { text: c.loText }), h(doc, 'span', { text: c.hiText })]));
       } else if (c) {
         parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Colour: ' + c.label }), h(doc, 'ul', { cls: 'dn-keys' }, c.items.map((it) => h(doc, 'li', {}, [swatch(doc, it.colour, it.shape), it.label]))));
+      }
+      if (leg.edges && leg.edges.length) {
+        parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Links' }), h(doc, 'ul', { cls: 'dn-keys dn-edge-keys' }, leg.edges.map((e) => {
+          const line = h(doc, 'i', { cls: 'dn-eline dn-eline-' + e.line, attrs: { 'aria-hidden': 'true' } }), end = h(doc, 'i', { cls: 'dn-eend dn-eend-' + e.end, text: e.end === 'cross' ? '✕' : e.end === 'arrow' ? '▸' : '', attrs: { 'aria-hidden': 'true' } });
+          if (e.colour) { line.style.setProperty('color', e.colour); end.style.setProperty('color', e.colour); }
+          return h(doc, 'li', { attrs: { 'data-edge': e.key } }, [h(doc, 'span', { cls: 'dn-esample' }, [line, end]), e.label + ' (' + e.count + ')']);
+        })));
+      }
+      if (leg.changes) {
+        const ch = leg.changes, mk = (k, glyph) => h(doc, 'li', { attrs: { 'data-change': k } }, [h(doc, 'b', { cls: 'dn-glyph dn-glyph-' + k, text: glyph, attrs: { 'aria-hidden': 'true' } }), ch[k] + ' ' + k]);
+        parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Changes' + (ch.label ? ': ' + ch.label : '') }), h(doc, 'ul', { cls: 'dn-keys dn-change-keys' }, [mk('added', '+'), mk('removed', '\u2212'), mk('changed', '~')]));
       }
       if (leg.size) {
         parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Size: ' + leg.size.label }), h(doc, 'div', { cls: 'dn-sizes' }, leg.size.samples.map((s) => {
@@ -1071,7 +1127,7 @@
         h(doc, 'div', { cls: 'dn-sub', text: n.id + (n.pinned ? ' · pinned' : '') + (n.members ? ' · a group of ' + (n.count !== undefined ? n.count : n.members.length) : '') }),
         h(doc, 'div', { cls: 'dn-kv' }, kv),
         h(doc, 'div', { cls: 'dn-acts' }, n.members ? [act('open', 'Open the group', () => G.openGroup(n.id), true)] : [
-          act('explain', 'Explain', () => G.explain(n.id), true), act('expand', 'Expand', () => G.expand(n.id)), act('collapse', 'Collapse', () => G.collapse(n.id)),
+          act('explain', 'Explain', () => G.explain(n.id), true), act('expand', 'Expand', () => G.expand(n.id)), G.o.expand ? act('expandaround', 'Expand around', () => G.expandAround(n.id)) : null, act('collapse', 'Collapse', () => G.collapse(n.id)),
           act('pin', n.pinned ? 'Unpin' : 'Pin', () => (n.pinned ? G.unpin([n.id]) : G.pin([n.id]))), act('hide', 'Hide', () => G.hide([n.id])),
           act('pathfrom', 'Path from here', () => G.setPathEnd('from', n.id)), n.link ? act('open', 'Open', () => G.openLink(n)) : null]),
         G.explainBox = h(doc, 'div', { cls: 'dn-explain', attrs: { hidden: true } }),
@@ -1099,7 +1155,122 @@
       if (line.node) { return h(doc, 'div', { cls: 'dn-ln dn-' + (line.tone || 'plain') }, [h(doc, 'button', { cls: 'dn-ln-a', text: line.text, attrs: { type: 'button', 'data-node': line.node }, on: { click: () => { G.select([line.node]); G.centerOn(line.node); } } })]); }
       return h(doc, 'div', { cls: 'dn-ln dn-' + (line.tone || 'plain'), text: line.text });
     }
-    return { "GRAPH_MODES": GRAPH_MODES, "pickers": pickers, "buildShell": buildShell, "renderRail": renderRail, "typeList": typeList, "legendEl": legendEl, "inspectorContent": inspectorContent, "renderStatus": renderStatus, "answerLine": answerLine };
+    return { "GRAPH_MODES": GRAPH_MODES, "pickers": pickers, "buildShell": buildShell, "renderCaption": renderCaption, "renderRail": renderRail, "typeList": typeList, "legendEl": legendEl, "inspectorContent": inspectorContent, "renderStatus": renderStatus, "answerLine": answerLine };
+  })();
+  /* ---- src/drishti_graph-diff.js ---- */
+  __m["src/drishti_graph-diff.js"] = (function () {
+    const DIFF_MARKS = Object.freeze({ added: { tone: 'good', glyph: '+' }, removed: { tone: 'bad', glyph: '\u2212' }, changed: { tone: 'warn', glyph: '~' } });
+    function addedEdgeId(e) {
+      if (e.id !== undefined && e.id !== null && e.id !== '') { return String(e.id); }
+      return String(e.source !== undefined ? e.source : e.from) + '\u2192' + String(e.target !== undefined ? e.target : e.to);
+    }
+    function diffMarks(model, d) {
+      const nodes = new Map(), edges = new Map(), rows = [], unknown = [], D = d || {};
+      const labelOf = (what, id, given) => {
+        if (what === 'node') { const n = model.node(id); return n ? n.label : given || id; }
+        const e = model.edges.get(id); if (!e) { return given || id; }
+        const a = model.node(e.source), b = model.node(e.target);
+        return (a ? a.label : e.source) + ' \u2192 ' + (b ? b.label : e.target) + (e.label ? ' (' + e.label + ')' : '');
+      };
+      const put = (what, map, id, change, fields, given) => { id = String(id); map.set(id, change); rows.push({ what, id, label: labelOf(what, id, given), change, fields: (fields || []).join(', ') }); };
+      ((D.added && D.added.nodes) || []).forEach((n) => put('node', nodes, n.id, 'added', [], n.label));
+      ((D.added && D.added.edges) || []).forEach((e) => put('edge', edges, addedEdgeId(e), 'added', [], e.label));
+      const known = (what, id) => (what === 'node' ? model.nodes.has(String(id)) : model.edges.has(String(id)));
+      ((D.removed && D.removed.nodes) || []).forEach((id) => { if (known('node', id)) { put('node', nodes, id, 'removed'); } else { unknown.push(String(id)); } });
+      ((D.removed && D.removed.edges) || []).forEach((id) => { if (known('edge', id)) { put('edge', edges, id, 'removed'); } else { unknown.push(String(id)); } });
+      ((D.changed && D.changed.nodes) || []).forEach((c) => { if (c && known('node', c.id)) { put('node', nodes, c.id, 'changed', c.fields); } else if (c) { unknown.push(String(c.id)); } });
+      ((D.changed && D.changed.edges) || []).forEach((c) => { if (c && known('edge', c.id)) { put('edge', edges, c.id, 'changed', c.fields); } else if (c) { unknown.push(String(c.id)); } });
+      return { nodes, edges, rows, unknown };
+    }
+    function diffCounts(marks) {
+      const out = { added: 0, removed: 0, changed: 0 };
+      [marks.nodes, marks.edges].forEach((m) => m.forEach((v) => { out[v]++; }));
+      return out;
+    }
+    function quietNodes(model, marks) {
+      const touched = new Set();
+      marks.edges.forEach((_, id) => { const e = model.edges.get(id); if (e) { touched.add(e.source); touched.add(e.target); } });
+      const out = [];
+      model.nodes.forEach((n, id) => { if (!marks.nodes.has(id) && !touched.has(id)) { out.push(id); } });
+      return out;
+    }
+    return { "DIFF_MARKS": DIFF_MARKS, "addedEdgeId": addedEdgeId, "diffMarks": diffMarks, "diffCounts": diffCounts, "quietNodes": quietNodes };
+  })();
+  /* ---- src/drishti_graph-layout-solve.js ---- */
+  __m["src/drishti_graph-layout-solve.js"] = (function () {
+    var layout = __m["src/drishti_graph-layout.js"].layout;
+    function packLayoutRequest(name, g, lo) {
+      lo = lo || {};
+      const by = lo.groupBy, rank = typeof lo.rank === 'function' ? lo.rank : null;
+      const nodes = g.nodes.map((n) => {
+        const o = { id: n.id, label: n.label, type: n.type, group: n.group, pinned: !!n.pinned, x: n.x, y: n.y };
+        if (by && by !== 'type' && by !== 'group') { o[by] = n[by]; }
+        if (rank) { const r = rank(n); o.rank = typeof r === 'number' && isFinite(r) ? r : undefined; }
+        return o;
+      });
+      const options = {};
+      Object.keys(lo).forEach((k) => { const v = lo[k]; if (k !== 'fixed' && k !== 'start' && k !== 'rank' && typeof v !== 'function' && v !== undefined) { options[k] = v; } });
+      if (lo.fixed) { options.fixed = Array.from(lo.fixed, ([id, p]) => [id, { x: p.x, y: p.y }]); }
+      if (lo.start) { options.start = Array.from(lo.start, ([id, p]) => [id, { x: p.x, y: p.y }]); }
+      if (rank) { options.hasRank = true; }
+      return { name, nodes, edges: g.edges.map((e) => ({ id: e.id, source: e.source, target: e.target, weight: e.weight })), options };
+    }
+    function solveLayout(m) {
+      const o = Object.assign({}, m.options);
+      if (o.fixed) { o.fixed = new Map(o.fixed); }
+      if (o.start) { o.start = new Map(o.start); }
+      if (o.hasRank) { o.rank = (n) => n.rank; }
+      delete o.hasRank;
+      const r = layout(m.name, { nodes: m.nodes, edges: m.edges }, o);
+      return { id: m.id, ok: true, positions: Array.from(r.positions, ([id, p]) => [id, p.x, p.y]), frames: r.frames || [] };
+    }
+    function positionsFromList(list) {
+      const out = new Map();
+      list.forEach(([id, x, y]) => out.set(id, { x, y }));
+      return out;
+    }
+    return { "packLayoutRequest": packLayoutRequest, "solveLayout": solveLayout, "positionsFromList": positionsFromList };
+  })();
+  /* ---- src/drishti_graph-layout-client.js ---- */
+  __m["src/drishti_graph-layout-client.js"] = (function () {
+    var staticUrl = __lib("drishti-core").staticUrl;
+    var packLayoutRequest = __m["src/drishti_graph-layout-solve.js"].packLayoutRequest, positionsFromList = __m["src/drishti_graph-layout-solve.js"].positionsFromList;
+    const GRAPH_LAYOUT_WORKER = 'elements/drishti-graph/drishti_graph-layout-worker.js';
+    const LAYOUT_WORKER_THRESHOLD = 3000;
+    class LayoutClient {
+      constructor(o) {
+        this.o = o || {};
+        this.next = 1; this.latest = 0; this.waiting = new Map(); this.w = null; this.failed = false;
+      }
+      start() {
+        if (this.w || this.failed) { return this.w; }
+        const W = this.o.Worker || (typeof Worker !== 'undefined' ? Worker : null);
+        if (!W) { this.failed = true; return null; }
+        try {
+          this.w = new W(this.o.url || staticUrl(GRAPH_LAYOUT_WORKER), { type: 'module' });
+          this.w.onmessage = (e) => {
+            const p = this.waiting.get(e.data.id);
+            if (!p) { return; }
+            this.waiting.delete(e.data.id);
+            if (e.data.id !== this.latest) { p.resolve(null); } else if (e.data.ok) { p.resolve({ positions: positionsFromList(e.data.positions), frames: e.data.frames || [] }); } else { p.reject(new Error(e.data.error)); }
+          };
+          this.w.onerror = () => this.fail(new Error('the layout worker stopped'));
+        } catch (e) { this.w = null; this.failed = true; }
+        return this.w;
+      }
+      fail(err) { this.failed = true; this.waiting.forEach((p) => p.reject(err)); this.waiting.clear(); if (this.w) { try { this.w.terminate(); } catch (e) { /* gone already */ } this.w = null; } }
+      usable() { return !this.failed && (!!this.w || !!this.o.Worker || typeof Worker !== 'undefined'); }
+      run(name, g, lo) {
+        const w = this.start();
+        if (!w) { return Promise.reject(new Error('no layout worker')); }
+        const id = this.latest = this.next++;
+        this.waiting.forEach((p, k) => { if (k !== id) { p.resolve(null); } });
+        this.waiting.clear();
+        return new Promise((resolve, reject) => { this.waiting.set(id, { resolve, reject }); w.postMessage(Object.assign({ id }, packLayoutRequest(name, g, lo))); });
+      }
+      destroy() { this.fail(new Error('the layout worker was destroyed')); }
+    }
+    return { "GRAPH_LAYOUT_WORKER": GRAPH_LAYOUT_WORKER, "LAYOUT_WORKER_THRESHOLD": LAYOUT_WORKER_THRESHOLD, "LayoutClient": LayoutClient };
   })();
   /* ---- src/drishti_graph-export.js ---- */
   __m["src/drishti_graph-export.js"] = (function () {
@@ -1128,7 +1299,9 @@
         if (!a || !b) { return; }
         const hot = (f.path && f.path.edges.has(e.id)) || f.selected.has(e.source) || f.selected.has(e.target);
         const r = ((f.look.get(e.target) || {}).r || 6) + 2, d = Math.hypot(b.x - a.x, b.y - a.y) || 1, ex = b.x - ((b.x - a.x) / d) * r, ey = b.y - ((b.y - a.y) / d) * r;
-        out.push('<line x1="' + n2(a.x + dx) + '" y1="' + n2(a.y + dy) + '" x2="' + n2(ex + dx) + '" y2="' + n2(ey + dy) + '" stroke="' + esc(hot ? th.tones.accent : th.muted) + '" stroke-opacity="' + (hot ? 1 : 0.45) + '" stroke-width="' + n2((f.edgeLook.get(e.id) || {}).width || 1) + '"' + (f.directed ? ' marker-end="url(#arrow)"' : '') + '><title>' + esc(e.source + ' → ' + e.target + (e.label ? ' · ' + e.label : '')) + '</title></line>');
+        const L = f.edgeLook.get(e.id) || {}, dash = L.line === 'dashed' ? ' stroke-dasharray="6 4"' : L.line === 'dotted' ? ' stroke-dasharray="2 3"' : '', own = !hot && L.colour ? L.colour : null;
+        out.push('<line x1="' + n2(a.x + dx) + '" y1="' + n2(a.y + dy) + '" x2="' + n2(ex + dx) + '" y2="' + n2(ey + dy) + '" stroke="' + esc(hot ? th.tones.accent : own || th.muted) + '" stroke-opacity="' + (hot ? 1 : 0.45) + '" stroke-width="' + n2(L.width || 1) + '"' + dash + (f.directed && L.end !== 'none' && L.end !== 'cross' ? ' marker-end="url(#arrow)"' : '') + '><title>' + esc(e.source + ' → ' + e.target + (e.label ? ' · ' + e.label : '') + (L.word ? ' · ' + L.word : '')) + '</title></line>');
+        if (L.end === 'cross') { const cx = n2(ex + dx), cy = n2(ey + dy); out.push('<path d="M' + (cx - 4) + ',' + (cy - 4) + 'L' + (cx + 4) + ',' + (cy + 4) + 'M' + (cx - 4) + ',' + (cy + 4) + 'L' + (cx + 4) + ',' + (cy - 4) + '" stroke="' + esc(own || th.muted) + '" stroke-width="1.6"/>'); }
       });
       out.push('</g><g>');
       f.nodes.forEach((n) => {
@@ -1144,18 +1317,18 @@
     function nodesTable(nodes, columns) {
       return { columns: columns.map((c) => ({ header: c.header || c.field, type: c.type || 'text', format: c.format })), rows: nodes.map((n) => columns.map((c) => (n[c.field] === undefined ? null : n[c.field]))) };
     }
-    function edgesTable(edges, labelOf) {
-      const L = labelOf || ((id) => id);
+    function edgesTable(edges, labelOf, wordsOf) {
+      const L = labelOf || ((id) => id), W = wordsOf || ((e) => e.type || null);
       return { columns: [{ header: 'Source', type: 'text' }, { header: 'Target', type: 'text' }, { header: 'Label', type: 'text' }, { header: 'Type', type: 'text' }, { header: 'Weight', type: 'number' }],
-        rows: edges.map((e) => [L(e.source), L(e.target), e.label || null, e.type || null, e.weight]) };
+        rows: edges.map((e) => [L(e.source), L(e.target), e.label || null, W(e) || null, e.weight]) };
     }
-    function graphCsv(nodes, edges, columns) {
+    function graphCsv(nodes, edges, columns, wordsOf) {
       const byId = new Map(nodes.map((n) => [n.id, n.label]));
-      return toCsv(nodesTable(nodes, columns)) + '\r\n' + toCsv(edgesTable(edges, (id) => byId.get(id) || id), { bom: false });
+      return toCsv(nodesTable(nodes, columns)) + '\r\n' + toCsv(edgesTable(edges, (id) => byId.get(id) || id, wordsOf), { bom: false });
     }
-    function adjacencyRows(nodes, edges, directed) {
+    function adjacencyRows(nodes, edges, directed, wordsOf) {
       const byId = new Map(nodes.map((n) => [n.id, { id: n.id, label: n.label, type: n.type || '', out: [], in: [], degree: 0 }]));
-      const name = (id, e) => (byId.has(id) ? byId.get(id).label : id) + (e.label ? ' (' + e.label + ')' : '') + (e.count > 1 ? ' ×' + e.count : '');
+      const name = (id, e) => (byId.has(id) ? byId.get(id).label : id) + (e.label ? ' (' + e.label + ')' : '') + (wordsOf && wordsOf(e) ? ' · ' + wordsOf(e) : '') + (e.count > 1 ? ' ×' + e.count : '');
       edges.forEach((e) => {
         const a = byId.get(e.source), b = byId.get(e.target);
         if (!a || !b) { return; }
@@ -1178,7 +1351,8 @@
         .concat([{ field: '_degree', header: 'Degree', type: 'number', format: 'integer', width: 80 }]);
     }
     const EDGE_COLUMNS = [{ field: 'from', header: 'From', width: 200 }, { field: 'to', header: 'To', width: 200 }, { field: 'label', header: 'Label', width: 140 },
-      { field: 'type', header: 'Type', width: 110 }, { field: 'weight', header: 'Weight', type: 'number', format: 'compact', width: 100 }, { field: 'count', header: 'Links', type: 'number', format: 'integer', width: 70 }];
+      { field: 'type', header: 'Type', width: 130 }, { field: 'weight', header: 'Weight', type: 'number', format: 'compact', width: 100 }, { field: 'count', header: 'Links', type: 'number', format: 'integer', width: 70 }];
+    const CHANGE_COLUMNS = [{ field: 'what', header: 'What', width: 70 }, { field: 'label', header: 'Item', width: 280 }, { field: 'id', header: 'Id', width: 160 }, { field: 'change', header: 'Change', width: 90 }, { field: 'fields', header: 'Fields', width: 220 }];
     const ADJ_COLUMNS = [{ field: 'label', header: 'Node', width: 200 }, { field: 'type', header: 'Type', width: 110 }, { field: 'outText', header: 'Points to', width: 320 },
       { field: 'inText', header: 'Pointed to by', width: 320 }, { field: 'degree', header: 'Edges', type: 'number', format: 'integer', width: 70 }];
     class GraphTables {
@@ -1210,6 +1384,7 @@
       }
       makeTabs() {
         const doc = this.doc, tabs = this.mode === 'table' ? [['nodes', 'Nodes'], ['edges', 'Edges'], ['path', 'Path']] : [['selection', 'Selection']];
+        if (this.G.diffState) { tabs.push(['changes', 'Changes']); } else if (this.tab === 'changes') { this.tab = this.mode === 'table' ? 'nodes' : 'selection'; }
         const parts = tabs.map(([id, text]) => h(doc, 'button', { cls: 'dn-tab' + (this.tab === id ? ' dn-on' : ''), text, attrs: { type: 'button', role: 'tab', 'aria-selected': String(this.tab === id), 'data-tab': id },
           on: { click: () => { this.tab = id; this.makeTabs(); this.refresh(true); } } }));
         parts.push(h(doc, 'span', { cls: 'dn-sp' }));
@@ -1229,12 +1404,16 @@
         for (let i = 0; i < m.rowCount(); i++) { const id = m.idAt(i); if (id !== null) { ids.push(this.tab === 'edges' ? null : id); } }
         this.G.select(ids.filter(Boolean));
       }
+      diffChanged() { this.makeTabs(); this.refresh(true); }
       refresh(columnsToo) {
         const G = this.G, sel = new Set(G.selection()), label = (id) => { const n = G.nodeOrGroup(id); return n ? n.label : id; };
         let rows, cols;
         if (this.tab === 'edges') {
           cols = EDGE_COLUMNS;
-          rows = G.visibleEdges().filter((e) => !this.selOnly || sel.has(e.source) || sel.has(e.target)).map((e) => ({ id: e.id, source: e.source, target: e.target, from: label(e.source), to: label(e.target), label: e.label || '', type: e.type || '', weight: e.weight, count: e.count || 1 }));
+          rows = G.visibleEdges().filter((e) => !this.selOnly || sel.has(e.source) || sel.has(e.target)).map((e) => ({ id: e.id, source: e.source, target: e.target, from: label(e.source), to: label(e.target), label: e.label || '', type: G.edgeWords(e), weight: e.weight, count: e.count || 1 }));
+        } else if (this.tab === 'changes') {
+          cols = CHANGE_COLUMNS;
+          rows = G.diffNow().rows.map((r, i) => Object.assign({}, r, { id: 'c' + i, what: r.what === 'node' ? 'Node' : 'Edge' }));
         } else if (this.tab === 'path') {
           cols = [{ field: 'step', header: '#', type: 'number', format: 'integer', width: 50 }, { field: 'label', header: 'Node', width: 220 }, { field: 'type', header: 'Type', width: 120 }, { field: 'via', header: 'Via', width: 200 }];
           const p = G.pathNow();
@@ -1248,7 +1427,7 @@
         this.grid.setRows(rows);
         this.syncSelection();
         this.P.tableHost.setAttribute('data-tab', this.tab);
-        this.P.tableHost.setAttribute('aria-label', this.tab === 'selection' ? 'The selected nodes' : 'The ' + this.tab);
+        this.P.tableHost.setAttribute('aria-label', this.tab === 'selection' ? 'The selected nodes' : this.tab === 'changes' ? 'The changes' : 'The ' + this.tab);
         if (this.adj && !this.P.adj.hidden) { this.refreshAdjacency(); }
       }
       syncSelection() {
@@ -1268,7 +1447,7 @@
       }
       refreshAdjacency() {
         const G = this.G;
-        this.adj.setRows(adjacencyRows(G.visibleNodes(), G.visibleEdges(), G.model.directed).map((r) => Object.assign(r, { type: G.typeLabel(r.type), outText: r.out.join(', '), inText: r.in.join(', ') })));
+        this.adj.setRows(adjacencyRows(G.visibleNodes(), G.visibleEdges(), G.model.directed, (e) => G.edgeWords(e)).map((r) => Object.assign(r, { type: G.typeLabel(r.type), outText: r.out.join(', '), inText: r.in.join(', ') })));
       }
       setDensity(d) { this.grid.setDensity(d); if (this.adj) { this.adj.setDensity(d); } }
       destroy() { this.offs.forEach((f) => f()); this.grid.destroy(); if (this.adj) { this.adj.destroy(); } }
@@ -1369,7 +1548,7 @@
       }
       const act = {
         Enter: () => (f ? G.select([f], { add: e.shiftKey }) : null), ' ': () => (f ? G.select([f], { add: true }) : null),
-        e: () => f && G.explain(f), E: () => f && G.explain(f), F2: () => f && G.explain(f), x: () => f && G.expand(f), c: () => f && G.collapse(f),
+        e: () => f && G.explain(f), E: () => f && (G.o.expand ? G.expandAround(f) : G.explain(f)), F2: () => f && G.explain(f), x: () => f && G.expand(f), c: () => f && G.collapse(f),
         p: () => f && (G.model.node(f) && G.model.node(f).pinned ? G.unpin([f]) : G.pin([f])), Delete: () => f && G.hide([f]),
         '+': () => G.zoomBy(1.3), '=': () => G.zoomBy(1.3), '-': () => G.zoomBy(1 / 1.3), 0: () => G.fit(), Escape: () => { G.clearPath(); G.clearSelection(); }
       }[k];
@@ -1385,12 +1564,14 @@
     var LAYOUTS = __m["src/drishti_graph-layout.js"].LAYOUTS, runLayout = __m["src/drishti_graph-layout.js"].layout, bounds = __m["src/drishti_graph-layout.js"].bounds;
     var forceSteps = __m["src/drishti_graph-force.js"].forceSteps;
     var CanvasRenderer = __m["src/drishti_graph-canvas.js"].CanvasRenderer, HitIndex = __m["src/drishti_graph-canvas.js"].HitIndex;
-    var GRAPH_MODES = __m["src/drishti_graph-chrome.js"].GRAPH_MODES, buildShell = __m["src/drishti_graph-chrome.js"].buildShell, renderRail = __m["src/drishti_graph-chrome.js"].renderRail, renderStatus = __m["src/drishti_graph-chrome.js"].renderStatus, inspectorContent = __m["src/drishti_graph-chrome.js"].inspectorContent, typeList = __m["src/drishti_graph-chrome.js"].typeList;
+    var GRAPH_MODES = __m["src/drishti_graph-chrome.js"].GRAPH_MODES, buildShell = __m["src/drishti_graph-chrome.js"].buildShell, renderRail = __m["src/drishti_graph-chrome.js"].renderRail, renderStatus = __m["src/drishti_graph-chrome.js"].renderStatus, renderCaption = __m["src/drishti_graph-chrome.js"].renderCaption, inspectorContent = __m["src/drishti_graph-chrome.js"].inspectorContent, typeList = __m["src/drishti_graph-chrome.js"].typeList;
+    var diffCounts = __m["src/drishti_graph-diff.js"].diffCounts;
+    var LayoutClient = __m["src/drishti_graph-layout-client.js"].LayoutClient, LAYOUT_WORKER_THRESHOLD = __m["src/drishti_graph-layout-client.js"].LAYOUT_WORKER_THRESHOLD;
     var GraphTables = __m["src/drishti_graph-tables.js"].GraphTables;
     var installPointer = __m["src/drishti_graph-pointer.js"].installPointer;
     const GRAPH_EVENTS = Object.freeze(['nodeClicked', 'nodeDoubleClicked', 'selectionChanged', 'focusChanged', 'pathFound', 'pathCleared', 'layoutChanged', 'layoutDone',
       'modeChanged', 'densityChanged', 'groupChanged', 'encodingChanged', 'filterChanged', 'expanded', 'collapsed', 'pinned', 'unpinned', 'hidden', 'explainOpened',
-      'explainShown', 'nodesChanged', 'exported', 'linkOpened', 'command', 'error']);
+      'explainShown', 'nodesChanged', 'exported', 'linkOpened', 'command', 'diffChanged', 'error']);
     const kebab = (s) => s.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
     class GraphBase {
       constructor(host, options) {
@@ -1408,7 +1589,8 @@
         this.st = { mode: o.mode, density: DENSITIES.includes(o.density) ? o.density : 'compact', layout: o.layout, groupBy: o.groupBy || null, sizeBy: o.sizeBy || null,
           colourBy: o.colourBy || 'type', typesOff: new Set(o.typesOff || []), hidden: new Set(), collapsed: new Set(), openGroups: new Set(), groupCounts: o.groupCounts || null };
         this.selected = new Set(); this.path = null; this.pos = new Map(); this.frames = []; this.t = { k: 1, tx: 0, ty: 0 }; this.size = { w: 800, h: 500 };
-        this.focusId = null; this.hoverId = null; this.lassoOn = false; this.lassoPts = null; this.layoutMs = null; this.fitted = false; this.raf = 0; this.run = 0;
+        this.flowTimer = 0; this.flowPhase = 0; this.focusId = null; this.hoverId = null; this.lassoOn = false; this.lassoPts = null; this.layoutMs = null; this.fitted = false; this.raf = 0; this.run = 0;
+        this.caption = o.caption && (o.caption.text || o.caption.hidden > 0) ? { hidden: o.caption.hidden || 0, text: o.caption.text || '' } : null;
         this.build();
         this.recompute(true);
       }
@@ -1446,7 +1628,7 @@
       recompute(relayout) {
         this.vis = visibleGraph(this.model, this.st, this.measures);
         const radius = this.st.density === 'comfortable' ? [6, 22] : this.st.density === 'terminal' ? [4, 15] : [5, 18];
-        this.enc = encode(this.vis, this.st, { theme: this.theme(), types: this.o.types, typeOrder: this.typeOrder(), radius, measures: this.measures, format: (f, v) => this.formatMeasure(f, v) });
+        this.enc = encode(this.vis, this.st, { theme: this.theme(), types: this.o.types, typeOrder: this.typeOrder(), radius, measures: this.measures, format: (f, v) => this.formatMeasure(f, v), edgeTypes: this.o.edgeTypes || {} });
         this.byId = new Map(this.vis.nodes.map((n) => [n.id, n]));
         if (this.path && !this.path.nodes.every((id) => this.byId.has(id))) { this.path = null; }
         [...this.selected].forEach((id) => { if (!this.byId.has(id)) { this.selected.delete(id); } });
@@ -1458,6 +1640,7 @@
       }
       renderParts() {
         renderRail(this, this.P);
+        renderCaption(this, this.P);
         if (this.P.insp) { this.P.insp.replaceChildren(inspectorContent(this)); }
         if (this.P.typePills) { this.P.typePills.replaceChildren(typeList(this, this.legend())); }
         if (this.tables) { this.tables.refresh(true); }
@@ -1486,6 +1669,23 @@
           finish();
           return undefined;
         };
+        const onPage = () => this.layoutOnPage(name, g, lo, run, done);
+        const lw = this.layoutWorker(g);
+        if (lw) {                                                    // a large graph: off the page's thread, the same functions, the same picture
+          this.P.badge.textContent = 'laying out…';
+          return lw.run(name, g, lo).then((r) => (r ? done(r.positions, r.frames) : undefined), () => (run === this.run ? onPage() : undefined));
+        }
+        return onPage();
+      }
+      layoutWorker(g) {
+        const o = this.o.layoutWorker;
+        if (o === false) { return null; }
+        const threshold = (o && typeof o.threshold === 'number') ? o.threshold : LAYOUT_WORKER_THRESHOLD;
+        if (g.nodes.length + g.edges.length < threshold) { return null; }
+        if (!this.lw) { this.lw = new LayoutClient(o && typeof o === 'object' ? { url: o.url, Worker: o.Worker || this.win.Worker } : { Worker: this.win.Worker }); }
+        return this.lw.usable() ? this.lw : null;
+      }
+      layoutOnPage(name, g, lo, run, done) {
         if (name !== 'force') { const r = runLayout(name, g, lo); return Promise.resolve(done(r.positions, r.frames)); }
         const steps = forceSteps(g, Object.assign({ seed: 7 }, lo));
         const R = this.win.requestAnimationFrame;
@@ -1538,7 +1738,7 @@
         const th = this.theme();
         return { nodes: this.vis.nodes, edges: this.vis.edges, pos: this.pos, look: this.enc.nodes, edgeLook: this.enc.edges, frames: this.frames, selected: this.selected,
           path: this.path ? { nodes: new Set(this.path.nodes), edges: new Set(this.path.edges) } : null, hover: this.hoverId, focus: this.focusId,
-          directed: this.model.directed, highlight: this.highlighted || null, dim: this.highlightDim !== false, theme: th, labelSize: this.st.density === 'comfortable' ? 12 : this.st.density === 'terminal' ? 10.5 : 11, lasso: this.lassoPts };
+          marks: this.diffState ? this.diffState.marks : null, directed: this.model.directed, phase: this.flowPhase || 0, highlight: this.highlighted || null, dim: this.highlightDim !== false, theme: th, labelSize: this.st.density === 'comfortable' ? 12 : this.st.density === 'terminal' ? 10.5 : 11, lasso: this.lassoPts };
       }
       drawNow() {
         if (!this.renderer || !this.vis) { return; }
@@ -1546,8 +1746,14 @@
         this.renderer.draw(f, this.t);
         if (this.o.minimap !== false && this.box) { this.miniT = this.miniRenderer.drawMinimap(f, this.box, this.t, this.size); }
         renderStatus(this, this.P);
+        this.flowing(this.renderer.stats.flow);
         this.P.canvas.setAttribute('aria-label', (this.o.title ? this.o.title + ': ' : '') + 'a graph of ' + this.vis.nodes.length + ' nodes and ' + this.vis.edges.length +
           ' edges, ' + this.st.layout + ' layout' + (this.selected.size ? ', ' + this.selected.size + ' selected' : '') + '. Arrows move between neighbours; the ▦ button gives the adjacency table.');
+      }
+      flowing(n) {
+        const on = n > 0 && n < 500 && this.moving() && !!this.win.setInterval;
+        if (on && !this.flowTimer) { this.flowTimer = this.win.setInterval(() => { this.flowPhase = (this.flowPhase + 1.5) % 1000; this.drawNow(); }, 60); }
+        if (!on && this.flowTimer) { this.win.clearInterval(this.flowTimer); this.flowTimer = 0; }
       }
       stats() {
         const s = this.renderer ? this.renderer.stats : { nodes: 0, edges: 0, labels: 0, ms: 0 };
@@ -1609,6 +1815,7 @@
           return { type: t.type, label: this.typeLabel(t.type), count: t.count, shown: shown.get(t.type) || 0, off: this.st.typesOff.has(t.type),
             shape: T.shape || ['circle', 'square', 'diamond', 'triangle', 'hexagon'][i % 5], colour: (this.st.colourBy === 'type' && leg.colour && leg.colour.items && (leg.colour.items.find((x) => x.value === t.type) || {}).colour) || th.palette[i % th.palette.length] };
         });
+        if (this.diffState) { leg.changes = Object.assign({ label: this.diffState.label }, diffCounts(this.diffState.marks)); }
         return leg;
       }
       neighbourList(id) {
@@ -1620,6 +1827,11 @@
         return out;
       }
       groupCount() { return this.vis ? this.vis.groups.size : 0; }
+      edgeWords(e) {
+        const T = this.o.edgeTypes || {}, words = [];
+        [e.type, e.status].forEach((w) => { if (w !== undefined && w !== null && w !== '') { const t = (T[w] && T[w].label) || String(w); if (!words.includes(t)) { words.push(t); } } });
+        return words.join(' · ');
+      }
       edgeLabel(id) { const e = this.vis.edges.find((x) => x.id === id) || this.model.edges.get(id); return e ? e.label || e.type || '' : ''; }
       on(name, fn) { return this.events.on(name, fn); }
       emit(name, detail) {
@@ -1631,12 +1843,13 @@
   })();
   /* ---- src/drishti_graph-view.js ---- */
   __m["src/drishti_graph-view.js"] = (function () {
-    var h = __lib("drishti-core").h, renderExplain = __lib("drishti-core").renderExplain, announce = __lib("drishti-core").announce, saveFile = __lib("drishti-core").download, selectionTopic = __lib("drishti-core").selectionTopic, sharedBus = __lib("drishti-core").bus, DENSITIES = __lib("drishti-core").DENSITIES;
+    var h = __lib("drishti-core").h, renderExplain = __lib("drishti-core").renderExplain, announce = __lib("drishti-core").announce, normalizeNotices = __lib("drishti-core").normalizeNotices, saveFile = __lib("drishti-core").download, selectionTopic = __lib("drishti-core").selectionTopic, sharedBus = __lib("drishti-core").bus, DENSITIES = __lib("drishti-core").DENSITIES;
     var GraphBase = __m["src/drishti_graph-base.js"].GraphBase;
-    var GRAPH_MODES = __m["src/drishti_graph-chrome.js"].GRAPH_MODES, answerLine = __m["src/drishti_graph-chrome.js"].answerLine, inspectorContent = __m["src/drishti_graph-chrome.js"].inspectorContent;
+    var GRAPH_MODES = __m["src/drishti_graph-chrome.js"].GRAPH_MODES, answerLine = __m["src/drishti_graph-chrome.js"].answerLine, inspectorContent = __m["src/drishti_graph-chrome.js"].inspectorContent, renderCaption = __m["src/drishti_graph-chrome.js"].renderCaption;
     var shortestPath = __m["src/drishti_graph-algo.js"].shortestPath;
     var LAYOUTS = __m["src/drishti_graph-layout.js"].LAYOUTS;
     var toSvg = __m["src/drishti_graph-export.js"].toSvg, graphCsv = __m["src/drishti_graph-export.js"].graphCsv;
+    var diffMarks = __m["src/drishti_graph-diff.js"].diffMarks, diffCounts = __m["src/drishti_graph-diff.js"].diffCounts, quietNodes = __m["src/drishti_graph-diff.js"].quietNodes, addedEdgeId = __m["src/drishti_graph-diff.js"].addedEdgeId;
     var nodeColumns = __m["src/drishti_graph-tables.js"].nodeColumns;
     var runCommand = __m["src/drishti_graph-terminal.js"].runCommand, complete = __m["src/drishti_graph-terminal.js"].complete, FUNCTION_KEYS = __m["src/drishti_graph-terminal.js"].FUNCTION_KEYS;
     class Graph extends GraphBase {
@@ -1747,14 +1960,83 @@
         this.model.neighbours(id).forEach((x) => { if (this.st.hidden.delete(x)) { added++; } });
         if (this.o.expand) {
           try {
-            const got = (await this.o.expand(n)) || {};
+            const got = (await this.o.expand(Object.assign({}, n, { node: n }))) || {};
             const nodes = (got.nodes || []).filter((x) => !this.model.node(x.id)), edges = (got.edges || []).filter((e) => !this.model.edges.has(String(e.id)) && !this.model.edgesOf(String(e.source || e.from), 'out').some((y) => y.target === String(e.target || e.to)));
             if (nodes.length || edges.length) { this.model.applyTransaction({ addNodes: nodes, addEdges: edges }); added += nodes.length; }
+            if (typeof got.hidden === 'number') { this.setCaption({ hidden: got.hidden }, { silent: true }); }
+            this.lastExpand = { id, nodes: nodes.length, edges: edges.length, hidden: typeof got.hidden === 'number' ? got.hidden : null };
           } catch (e) { this.emit('error', { action: 'expand', id, error: e }); announce('Could not expand ' + n.label); }
         }
         await this.recompute(true);
         this.emit('expanded', { id, added });
         return { added };
+      }
+      async expandAround(id) {
+        const n = this.model.node(id);
+        if (!n || !this.o.expand) { return { added: 0, hidden: null }; }
+        this.lastExpand = null;
+        const r = await this.expand(id), x = this.lastExpand || { nodes: 0, edges: 0, hidden: null };
+        announce('Expanded around ' + n.label + ': ' + x.nodes + ' nodes and ' + x.edges + ' edges added' + (x.hidden ? '; ' + x.hidden + ' edges still hidden' : ''));
+        return { added: r.added, hidden: x.hidden };
+      }
+      setCaption(c, o) {
+        this.caption = c && (typeof c.text === 'string' && c.text || (typeof c.hidden === 'number' && c.hidden > 0)) ? { hidden: typeof c.hidden === 'number' ? c.hidden : 0, text: typeof c.text === 'string' ? c.text : '' } : null;
+        const now = this.captionText();
+        renderCaption(this, this.P);
+        if (now !== this.captionSaid) { this.captionSaid = now; if (now && !(o && o.silent)) { announce(now); } }
+      }
+      captionText() {
+        const c = this.caption;
+        if (!c) { return ''; }
+        if (c.text) { return c.text; }
+        const shown = this.vis ? this.vis.edges.reduce((k, e) => k + (e.count || 1), 0) : 0;
+        return shown + ' of ' + (shown + c.hidden) + ' edges shown; ' + c.hidden + ' hidden';
+      }
+      setNotices(list) {
+        const before = new Map(this.notices.list().map((x) => [x.id, x.text]));
+        this.notices.set(list);
+        normalizeNotices(list).forEach((x) => { if (before.get(x.id) !== x.text) { announce(x.text); } });
+      }
+      diff(d, o) {
+        this.clearDiff(true);
+        const A = (d && d.added) || {}, nodes = (A.nodes || []).filter((n) => n && !this.model.nodes.has(String(n.id)));
+        const edges = (A.edges || []).map((e) => Object.assign({}, e, { id: addedEdgeId(e) })).filter((e) => !this.model.edges.has(e.id));
+        const tx = this.model.applyTransaction({ addNodes: nodes, addEdges: edges });
+        const marks = diffMarks(this.model, Object.assign({}, d, { added: { nodes, edges } }));
+        this.diffState = { marks, tx, label: (o && o.label) || '', changesOnly: false, hidden: [], unknown: marks.unknown };
+        return this.diffSettled();
+      }
+      diffSettled() {
+        this.recompute(this.diffState && this.diffState.tx && (this.diffState.tx.addedNodes.length || this.diffState.tx.removedNodes.length) ? true : false);
+        if (this.tables) { this.tables.diffChanged(); }
+        const now = this.diffNow();
+        this.emit('diffChanged', { active: !!this.diffState, added: now.added, removed: now.removed, changed: now.changed });
+        return now;
+      }
+      diffNow() {
+        const D = this.diffState;
+        if (!D) { return { active: false, label: '', added: 0, removed: 0, changed: 0, rows: [], unknown: [], changesOnly: false }; }
+        return Object.assign({ active: true, label: D.label, rows: D.marks.rows.slice(), unknown: D.unknown.slice(), changesOnly: D.changesOnly }, diffCounts(D.marks));
+      }
+      clearDiff(quiet) {
+        const D = this.diffState;
+        if (!D) { return; }
+        D.hidden.forEach((id) => this.st.hidden.delete(id));
+        this.diffState = null;
+        this.model.applyTransaction({ removeEdges: D.tx.addedEdges, removeNodes: D.tx.addedNodes });
+        if (quiet) { return; }
+        this.recompute(true);
+        if (this.tables) { this.tables.diffChanged(); }
+        this.emit('diffChanged', { active: false, added: 0, removed: 0, changed: 0 });
+      }
+      setChangesOnly(on) {
+        const D = this.diffState;
+        if (!D || !!on === D.changesOnly) { return; }
+        D.changesOnly = !!on;
+        if (on) { D.hidden = quietNodes(this.model, D.marks).filter((id) => !this.st.hidden.has(id)); D.hidden.forEach((id) => this.st.hidden.add(id)); }
+        else { D.hidden.forEach((id) => this.st.hidden.delete(id)); D.hidden = []; }
+        this.recompute(true);
+        this.emit('diffChanged', Object.assign({ active: true }, this.diffNow()));
       }
       collapse(id) { this.st.collapsed.add(id); this.emit('collapsed', { id }); return this.recompute(true); }
       setGroupBy(attr) { this.st.groupBy = attr || null; this.st.openGroups = new Set(); this.clearPath(); this.emit('groupChanged', { groupBy: this.st.groupBy }); return this.recompute(true); }
@@ -1805,7 +2087,7 @@
         const base = (this.o.title || 'graph').replace(/[^\w.-]+/g, '-').toLowerCase(), f = this.frame();
         let out;
         if (kind === 'svg') { out = { name: base + '.svg', content: toSvg(f, this.box, { title: this.o.title }), type: 'image/svg+xml' }; }
-        else if (kind === 'csv') { out = { name: base + '.csv', content: graphCsv(this.vis.nodes.map((n) => Object.assign({}, n, { _degree: this.model.degree(n.id) })), this.vis.edges, nodeColumns(this)), type: 'text/csv' }; }
+        else if (kind === 'csv') { out = { name: base + '.csv', content: graphCsv(this.vis.nodes.map((n) => Object.assign({}, n, { _degree: this.model.degree(n.id) })), this.vis.edges, nodeColumns(this), (e) => this.edgeWords(e)), type: 'text/csv' }; }
         else if (kind === 'json') { out = { name: base + '.json', content: JSON.stringify(this.model.toData(), null, 1), type: 'application/json' }; }
         else if (kind === 'png') {
           const c = this.doc.createElement('canvas'), R = new (this.renderer.constructor)(c);
@@ -1899,6 +2181,8 @@
         if (this.ro) { this.ro.disconnect(); }
         if (this.mo) { this.mo.disconnect(); }
         if (this.flushTimer) { this.win.clearTimeout(this.flushTimer); }
+        if (this.lw) { this.lw.destroy(); this.lw = null; }
+        if (this.flowTimer) { this.win.clearInterval(this.flowTimer); this.flowTimer = 0; }
         this.host.replaceChildren();
         this.host.classList.remove('dn');
         this.renderer = null;
@@ -2003,7 +2287,7 @@
   __m["src/drishti_index.js"] = (function () {
     var defineGraphElement = __m["src/drishti_graph-element.js"].defineGraphElement;
     function install(root) { if (root && root.document && root.customElements) { defineGraphElement(root.customElements, root); } }
-    return { "install": install, "GraphModel": __m["src/drishti_graph-model.js"].GraphModel, "adjacency": __m["src/drishti_graph-algo.js"].adjacency, "shortestPath": __m["src/drishti_graph-algo.js"].shortestPath, "rings": __m["src/drishti_graph-algo.js"].rings, "components": __m["src/drishti_graph-algo.js"].components, "layers": __m["src/drishti_graph-algo.js"].layers, "topBy": __m["src/drishti_graph-algo.js"].topBy, "seededRandom": __m["src/drishti_graph-force.js"].seededRandom, "forceLayout": __m["src/drishti_graph-force.js"].forceLayout, "forceSteps": __m["src/drishti_graph-force.js"].forceSteps, "LAYOUTS": __m["src/drishti_graph-layout.js"].LAYOUTS, "layout": __m["src/drishti_graph-layout.js"].layout, "layeredLayout": __m["src/drishti_graph-layout.js"].layeredLayout, "radialLayout": __m["src/drishti_graph-layout.js"].radialLayout, "circularLayout": __m["src/drishti_graph-layout.js"].circularLayout, "groupedLayout": __m["src/drishti_graph-layout.js"].groupedLayout, "presetLayout": __m["src/drishti_graph-layout.js"].presetLayout, "bounds": __m["src/drishti_graph-layout.js"].bounds, "SHAPES": __m["src/drishti_graph-scene.js"].SHAPES, "groupId": __m["src/drishti_graph-scene.js"].groupId, "visibleGraph": __m["src/drishti_graph-scene.js"].visibleGraph, "encode": __m["src/drishti_graph-scene.js"].encode, "pointInPolygon": __m["src/drishti_graph-canvas.js"].pointInPolygon, "HitIndex": __m["src/drishti_graph-canvas.js"].HitIndex, "shapePath": __m["src/drishti_graph-canvas.js"].shapePath, "CanvasRenderer": __m["src/drishti_graph-canvas.js"].CanvasRenderer, "toSvg": __m["src/drishti_graph-export.js"].toSvg, "nodesTable": __m["src/drishti_graph-export.js"].nodesTable, "edgesTable": __m["src/drishti_graph-export.js"].edgesTable, "graphCsv": __m["src/drishti_graph-export.js"].graphCsv, "adjacencyRows": __m["src/drishti_graph-export.js"].adjacencyRows, "COMMANDS": __m["src/drishti_graph-terminal.js"].COMMANDS, "FUNCTION_KEYS": __m["src/drishti_graph-terminal.js"].FUNCTION_KEYS, "words": __m["src/drishti_graph-terminal.js"].words, "runCommand": __m["src/drishti_graph-terminal.js"].runCommand, "complete": __m["src/drishti_graph-terminal.js"].complete, "GRAPH_MODES": __m["src/drishti_graph-chrome.js"].GRAPH_MODES, "GRAPH_EVENTS": __m["src/drishti_graph-base.js"].GRAPH_EVENTS, "GraphBase": __m["src/drishti_graph-base.js"].GraphBase, "neighbourInDirection": __m["src/drishti_graph-pointer.js"].neighbourInDirection, "Graph": __m["src/drishti_graph-view.js"].Graph, "LINEAGE_STAGES": __m["src/drishti_graph-lineage.js"].LINEAGE_STAGES, "lineageOptions": __m["src/drishti_graph-lineage.js"].lineageOptions, "lineageHealth": __m["src/drishti_graph-lineage.js"].lineageHealth, "panelGraphOptions": __m["src/drishti_graph-panel.js"].panelGraphOptions, "drawGraphPanel": __m["src/drishti_graph-panel.js"].drawGraphPanel, "GRAPH_ELEMENT": __m["src/drishti_graph-element.js"].GRAPH_ELEMENT, "defineGraphElement": __m["src/drishti_graph-element.js"].defineGraphElement };
+    return { "install": install, "GraphModel": __m["src/drishti_graph-model.js"].GraphModel, "adjacency": __m["src/drishti_graph-algo.js"].adjacency, "shortestPath": __m["src/drishti_graph-algo.js"].shortestPath, "rings": __m["src/drishti_graph-algo.js"].rings, "components": __m["src/drishti_graph-algo.js"].components, "layers": __m["src/drishti_graph-algo.js"].layers, "topBy": __m["src/drishti_graph-algo.js"].topBy, "seededRandom": __m["src/drishti_graph-force.js"].seededRandom, "forceLayout": __m["src/drishti_graph-force.js"].forceLayout, "forceSteps": __m["src/drishti_graph-force.js"].forceSteps, "packLayoutRequest": __m["src/drishti_graph-layout-solve.js"].packLayoutRequest, "solveLayout": __m["src/drishti_graph-layout-solve.js"].solveLayout, "positionsFromList": __m["src/drishti_graph-layout-solve.js"].positionsFromList, "GRAPH_LAYOUT_WORKER": __m["src/drishti_graph-layout-client.js"].GRAPH_LAYOUT_WORKER, "LAYOUT_WORKER_THRESHOLD": __m["src/drishti_graph-layout-client.js"].LAYOUT_WORKER_THRESHOLD, "LayoutClient": __m["src/drishti_graph-layout-client.js"].LayoutClient, "LAYOUTS": __m["src/drishti_graph-layout.js"].LAYOUTS, "layout": __m["src/drishti_graph-layout.js"].layout, "layeredLayout": __m["src/drishti_graph-layout.js"].layeredLayout, "radialLayout": __m["src/drishti_graph-layout.js"].radialLayout, "circularLayout": __m["src/drishti_graph-layout.js"].circularLayout, "groupedLayout": __m["src/drishti_graph-layout.js"].groupedLayout, "presetLayout": __m["src/drishti_graph-layout.js"].presetLayout, "bounds": __m["src/drishti_graph-layout.js"].bounds, "SHAPES": __m["src/drishti_graph-scene.js"].SHAPES, "EDGE_LINES": __m["src/drishti_graph-scene.js"].EDGE_LINES, "EDGE_ENDS": __m["src/drishti_graph-scene.js"].EDGE_ENDS, "groupId": __m["src/drishti_graph-scene.js"].groupId, "visibleGraph": __m["src/drishti_graph-scene.js"].visibleGraph, "encode": __m["src/drishti_graph-scene.js"].encode, "pointInPolygon": __m["src/drishti_graph-canvas.js"].pointInPolygon, "HitIndex": __m["src/drishti_graph-canvas.js"].HitIndex, "shapePath": __m["src/drishti_graph-canvas.js"].shapePath, "CanvasRenderer": __m["src/drishti_graph-canvas.js"].CanvasRenderer, "toSvg": __m["src/drishti_graph-export.js"].toSvg, "nodesTable": __m["src/drishti_graph-export.js"].nodesTable, "edgesTable": __m["src/drishti_graph-export.js"].edgesTable, "graphCsv": __m["src/drishti_graph-export.js"].graphCsv, "adjacencyRows": __m["src/drishti_graph-export.js"].adjacencyRows, "COMMANDS": __m["src/drishti_graph-terminal.js"].COMMANDS, "FUNCTION_KEYS": __m["src/drishti_graph-terminal.js"].FUNCTION_KEYS, "words": __m["src/drishti_graph-terminal.js"].words, "runCommand": __m["src/drishti_graph-terminal.js"].runCommand, "complete": __m["src/drishti_graph-terminal.js"].complete, "DIFF_MARKS": __m["src/drishti_graph-diff.js"].DIFF_MARKS, "addedEdgeId": __m["src/drishti_graph-diff.js"].addedEdgeId, "diffMarks": __m["src/drishti_graph-diff.js"].diffMarks, "diffCounts": __m["src/drishti_graph-diff.js"].diffCounts, "quietNodes": __m["src/drishti_graph-diff.js"].quietNodes, "GRAPH_MODES": __m["src/drishti_graph-chrome.js"].GRAPH_MODES, "GRAPH_EVENTS": __m["src/drishti_graph-base.js"].GRAPH_EVENTS, "GraphBase": __m["src/drishti_graph-base.js"].GraphBase, "neighbourInDirection": __m["src/drishti_graph-pointer.js"].neighbourInDirection, "Graph": __m["src/drishti_graph-view.js"].Graph, "LINEAGE_STAGES": __m["src/drishti_graph-lineage.js"].LINEAGE_STAGES, "lineageOptions": __m["src/drishti_graph-lineage.js"].lineageOptions, "lineageHealth": __m["src/drishti_graph-lineage.js"].lineageHealth, "panelGraphOptions": __m["src/drishti_graph-panel.js"].panelGraphOptions, "drawGraphPanel": __m["src/drishti_graph-panel.js"].drawGraphPanel, "GRAPH_ELEMENT": __m["src/drishti_graph-element.js"].GRAPH_ELEMENT, "defineGraphElement": __m["src/drishti_graph-element.js"].defineGraphElement };
   })();
   return Object.freeze(Object.assign({ library: "drishti-graph", version: "3.5.0-dev" }, __m["src/drishti_index.js"]));
 });

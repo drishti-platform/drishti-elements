@@ -19,12 +19,13 @@
    types drawn or not, the encodings, the layout, the mode and the density, Explain (the host's hook, drawn by drishti-core's
    renderExplain), export (PNG, SVG, CSV, JSON), the adjacency table, live changes drawn at most once a throttle window, the terminal's
    command line, and the state for a host to keep. */
-import { h, renderExplain, announce, download as saveFile, selectionTopic, bus as sharedBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
+import { h, renderExplain, announce, normalizeNotices, download as saveFile, selectionTopic, bus as sharedBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
 import { GraphBase } from './drishti_graph-base.js';
-import { GRAPH_MODES, answerLine, inspectorContent } from './drishti_graph-chrome.js';
+import { GRAPH_MODES, answerLine, inspectorContent, renderCaption } from './drishti_graph-chrome.js';
 import { shortestPath } from './drishti_graph-algo.js';
 import { LAYOUTS } from './drishti_graph-layout.js';
 import { toSvg, graphCsv } from './drishti_graph-export.js';
+import { diffMarks, diffCounts, quietNodes, addedEdgeId } from './drishti_graph-diff.js';
 import { nodeColumns } from './drishti_graph-tables.js';
 import { runCommand, complete, FUNCTION_KEYS } from './drishti_graph-terminal.js';
 
@@ -212,14 +213,136 @@ export class Graph extends GraphBase {
     this.model.neighbours(id).forEach((x) => { if (this.st.hidden.delete(x)) { added++; } });
     if (this.o.expand) {
       try {
-        const got = (await this.o.expand(n)) || {};
+        const got = (await this.o.expand(Object.assign({}, n, { node: n }))) || {};
         const nodes = (got.nodes || []).filter((x) => !this.model.node(x.id)), edges = (got.edges || []).filter((e) => !this.model.edges.has(String(e.id)) && !this.model.edgesOf(String(e.source || e.from), 'out').some((y) => y.target === String(e.target || e.to)));
         if (nodes.length || edges.length) { this.model.applyTransaction({ addNodes: nodes, addEdges: edges }); added += nodes.length; }
+        if (typeof got.hidden === 'number') { this.setCaption({ hidden: got.hidden }, { silent: true }); }
+        this.lastExpand = { id, nodes: nodes.length, edges: edges.length, hidden: typeof got.hidden === 'number' ? got.hidden : null };
       } catch (e) { this.emit('error', { action: 'expand', id, error: e }); announce('Could not expand ' + n.label); }
     }
     await this.recompute(true);
     this.emit('expanded', { id, added });
     return { added };
+  }
+
+  /**
+   * Expands around a node by the host's `expand` option (the call gets {id, node, ...the node}); what comes back is added by one transaction,
+   * and an answer that carries `hidden` (the host's count of edges it did not send) sets the caption. Announced once. Without the option
+   * nothing is asked (the quiet `expand` brings back what was hidden).
+   * @param {string} id
+   * @returns {Promise<{added: number, hidden: ?number}>}
+   */
+  async expandAround(id) {
+    const n = this.model.node(id);
+    if (!n || !this.o.expand) { return { added: 0, hidden: null }; }
+    this.lastExpand = null;
+    const r = await this.expand(id), x = this.lastExpand || { nodes: 0, edges: 0, hidden: null };
+    announce('Expanded around ' + n.label + ': ' + x.nodes + ' nodes and ' + x.edges + ' edges added' + (x.hidden ? '; ' + x.hidden + ' edges still hidden' : ''));
+    return { added: r.added, hidden: x.hidden };
+  }
+
+  /**
+   * Sets the caption under the canvas: the host's own text, or its count of edges it did not send ("12 of 40 edges shown; 28 hidden"). The
+   * number is the host's: the library never counts what it was not sent. null clears it. The words are announced when they change.
+   * @param {?{hidden: ?number, text: ?string}} c
+   * @param {{silent: boolean}} [o] silent: not announced
+   * @returns {void}
+   */
+  setCaption(c, o) {
+    this.caption = c && (typeof c.text === 'string' && c.text || (typeof c.hidden === 'number' && c.hidden > 0)) ? { hidden: typeof c.hidden === 'number' ? c.hidden : 0, text: typeof c.text === 'string' ? c.text : '' } : null;
+    const now = this.captionText();
+    renderCaption(this, this.P);
+    if (now !== this.captionSaid) { this.captionSaid = now; if (now && !(o && o.silent)) { announce(now); } }
+  }
+
+  /** The caption's words now, or an empty text. @returns {string} */
+  captionText() {
+    const c = this.caption;
+    if (!c) { return ''; }
+    if (c.text) { return c.text; }
+    const shown = this.vis ? this.vis.edges.reduce((k, e) => k + (e.count || 1), 0) : 0;
+    return shown + ' of ' + (shown + c.hidden) + ' edges shown; ' + c.hidden + ' hidden';
+  }
+
+  /**
+   * Sets the notices on the card: [{id, text, tone}] (tone ok is good); each is announced once, when its id first appears or its words change.
+   * @param {Array<{id: string, text: string, tone: ?string}>} list
+   * @returns {void}
+   */
+  setNotices(list) {
+    const before = new Map(this.notices.list().map((x) => [x.id, x.text]));
+    this.notices.set(list);
+    normalizeNotices(list).forEach((x) => { if (before.get(x.id) !== x.text) { announce(x.text); } });
+  }
+
+  // ---- the diff -----------------------------------------------------------------------------------------------------------------
+  /**
+   * Shows what changed between two states (the host computed it): added nodes and edges join the picture (one transaction the diff owns),
+   * removed ones stay drawn ghosted, changed ones are marked, each with a glyph (+ - ~) and a tone; the legend counts them and a Changes table lists them.
+   * An earlier diff is cleared first. Ids the model does not have are left out and reported by diffNow().unknown.
+   * @param {import('./drishti_graph-diff.js').GraphDiff} d
+   * @param {{label: string}} [o] words for the status line
+   * @returns {{added: number, removed: number, changed: number, unknown: string[]}}
+   */
+  diff(d, o) {
+    this.clearDiff(true);
+    const A = (d && d.added) || {}, nodes = (A.nodes || []).filter((n) => n && !this.model.nodes.has(String(n.id)));
+    const edges = (A.edges || []).map((e) => Object.assign({}, e, { id: addedEdgeId(e) })).filter((e) => !this.model.edges.has(e.id));
+    const tx = this.model.applyTransaction({ addNodes: nodes, addEdges: edges });
+    const marks = diffMarks(this.model, Object.assign({}, d, { added: { nodes, edges } }));
+    this.diffState = { marks, tx, label: (o && o.label) || '', changesOnly: false, hidden: [], unknown: marks.unknown };
+    return this.diffSettled();
+  }
+
+  /** @private redraws after a change of the diff */
+  diffSettled() {
+    this.recompute(this.diffState && this.diffState.tx && (this.diffState.tx.addedNodes.length || this.diffState.tx.removedNodes.length) ? true : false);
+    if (this.tables) { this.tables.diffChanged(); }
+    const now = this.diffNow();
+    this.emit('diffChanged', { active: !!this.diffState, added: now.added, removed: now.removed, changed: now.changed });
+    return now;
+  }
+
+  /**
+   * The diff now: its counts, the rows of the change table and the ids it named that the graph does not have.
+   * @returns {{active: boolean, label: string, added: number, removed: number, changed: number, rows: Object[], unknown: string[], changesOnly: boolean}}
+   */
+  diffNow() {
+    const D = this.diffState;
+    if (!D) { return { active: false, label: '', added: 0, removed: 0, changed: 0, rows: [], unknown: [], changesOnly: false }; }
+    return Object.assign({ active: true, label: D.label, rows: D.marks.rows.slice(), unknown: D.unknown.slice(), changesOnly: D.changesOnly }, diffCounts(D.marks));
+  }
+
+  /**
+   * Takes the diff off: what it added leaves (exactly that), the ghosts and marks go, "changes only" is undone. The data is as it was before.
+   * @param {boolean} [quiet] no event (a new diff follows)
+   * @returns {void}
+   */
+  clearDiff(quiet) {
+    const D = this.diffState;
+    if (!D) { return; }
+    D.hidden.forEach((id) => this.st.hidden.delete(id));
+    this.diffState = null;
+    this.model.applyTransaction({ removeEdges: D.tx.addedEdges, removeNodes: D.tx.addedNodes });
+    if (quiet) { return; }
+    this.recompute(true);
+    if (this.tables) { this.tables.diffChanged(); }
+    this.emit('diffChanged', { active: false, added: 0, removed: 0, changed: 0 });
+  }
+
+  /**
+   * Draws only what changed: the unmarked nodes that touch no marked edge are left out (through the hidden set; undone with false).
+   * @param {boolean} on
+   * @returns {void}
+   */
+  setChangesOnly(on) {
+    const D = this.diffState;
+    if (!D || !!on === D.changesOnly) { return; }
+    D.changesOnly = !!on;
+    if (on) { D.hidden = quietNodes(this.model, D.marks).filter((id) => !this.st.hidden.has(id)); D.hidden.forEach((id) => this.st.hidden.add(id)); }
+    else { D.hidden.forEach((id) => this.st.hidden.delete(id)); D.hidden = []; }
+    this.recompute(true);
+    this.emit('diffChanged', Object.assign({ active: true }, this.diffNow()));
   }
 
   /**
@@ -331,7 +454,7 @@ export class Graph extends GraphBase {
     const base = (this.o.title || 'graph').replace(/[^\w.-]+/g, '-').toLowerCase(), f = this.frame();
     let out;
     if (kind === 'svg') { out = { name: base + '.svg', content: toSvg(f, this.box, { title: this.o.title }), type: 'image/svg+xml' }; }
-    else if (kind === 'csv') { out = { name: base + '.csv', content: graphCsv(this.vis.nodes.map((n) => Object.assign({}, n, { _degree: this.model.degree(n.id) })), this.vis.edges, nodeColumns(this)), type: 'text/csv' }; }
+    else if (kind === 'csv') { out = { name: base + '.csv', content: graphCsv(this.vis.nodes.map((n) => Object.assign({}, n, { _degree: this.model.degree(n.id) })), this.vis.edges, nodeColumns(this), (e) => this.edgeWords(e)), type: 'text/csv' }; }
     else if (kind === 'json') { out = { name: base + '.json', content: JSON.stringify(this.model.toData(), null, 1), type: 'application/json' }; }
     else if (kind === 'png') {
       const c = this.doc.createElement('canvas'), R = new (this.renderer.constructor)(c);
@@ -467,6 +590,8 @@ export class Graph extends GraphBase {
     if (this.ro) { this.ro.disconnect(); }
     if (this.mo) { this.mo.disconnect(); }
     if (this.flushTimer) { this.win.clearTimeout(this.flushTimer); }
+    if (this.lw) { this.lw.destroy(); this.lw = null; }
+    if (this.flowTimer) { this.win.clearInterval(this.flowTimer); this.flowTimer = 0; }
     this.host.replaceChildren();
     this.host.classList.remove('dn');
     this.renderer = null;

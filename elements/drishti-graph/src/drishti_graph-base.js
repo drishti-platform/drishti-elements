@@ -24,14 +24,16 @@ import { visibleGraph, encode } from './drishti_graph-scene.js';
 import { LAYOUTS, layout as runLayout, bounds } from './drishti_graph-layout.js';
 import { forceSteps } from './drishti_graph-force.js';
 import { CanvasRenderer, HitIndex } from './drishti_graph-canvas.js';
-import { GRAPH_MODES, buildShell, renderRail, renderStatus, inspectorContent, typeList } from './drishti_graph-chrome.js';
+import { GRAPH_MODES, buildShell, renderRail, renderStatus, renderCaption, inspectorContent, typeList } from './drishti_graph-chrome.js';
+import { diffCounts } from './drishti_graph-diff.js';
+import { LayoutClient, LAYOUT_WORKER_THRESHOLD } from './drishti_graph-layout-client.js';
 import { GraphTables } from './drishti_graph-tables.js';
 import { installPointer } from './drishti_graph-pointer.js';
 
 /** The events of the graph, on its bus and as drishti:<kebab-name> DOM events on its host. */
 export const GRAPH_EVENTS = Object.freeze(['nodeClicked', 'nodeDoubleClicked', 'selectionChanged', 'focusChanged', 'pathFound', 'pathCleared', 'layoutChanged', 'layoutDone',
   'modeChanged', 'densityChanged', 'groupChanged', 'encodingChanged', 'filterChanged', 'expanded', 'collapsed', 'pinned', 'unpinned', 'hidden', 'explainOpened',
-  'explainShown', 'nodesChanged', 'exported', 'linkOpened', 'command', 'error']);
+  'explainShown', 'nodesChanged', 'exported', 'linkOpened', 'command', 'diffChanged', 'error']);
 
 /**
  * The graph's options.
@@ -56,6 +58,10 @@ export const GRAPH_EVENTS = Object.freeze(['nodeClicked', 'nodeDoubleClicked', '
  *   explanation (drishti-core's ExplainResult); a host's hook
  * @property {function(Object): Promise<{nodes: Object[], edges: Object[]}>} [expand] the neighbours of a node, asked on demand (lazy)
  * @property {function(Object, Object): void} [onLink] a node that names an entity ({kind, id}) was opened
+ * @property {Object<string, import('./drishti_graph-scene.js').GraphEdgeType>} [edgeTypes] the look of an edge by its status word, else by its type word: label, tone, line (solid, dashed, dotted), end (arrow, cross, none), flow
+ * @property {(boolean|{threshold: number, url: string, Worker: function})} [layoutWorker] lay a graph of threshold (default 3,000) nodes plus edges out in a module worker (needs worker-src 'self'); false: always on the page
+ * @property {{hidden: ?number, text: ?string}} [caption] the status line under the canvas: the host's own text, or its count of edges not sent (the library never counts what it was not sent)
+ * @property {Array<{id: string, text: string, tone: ?string}>} [notices] lines the host wants shown on the card, each announced once
  * @property {{throttleMs: number}} [live] changes by applyTransaction are drawn at most once a window (default 200 ms)
  * @property {boolean} [minimap=true]
  * @property {boolean} [animate=true] false (or the page's reduced motion): no animated layout
@@ -94,7 +100,8 @@ export class GraphBase {
     this.st = { mode: o.mode, density: DENSITIES.includes(o.density) ? o.density : 'compact', layout: o.layout, groupBy: o.groupBy || null, sizeBy: o.sizeBy || null,
       colourBy: o.colourBy || 'type', typesOff: new Set(o.typesOff || []), hidden: new Set(), collapsed: new Set(), openGroups: new Set(), groupCounts: o.groupCounts || null };
     this.selected = new Set(); this.path = null; this.pos = new Map(); this.frames = []; this.t = { k: 1, tx: 0, ty: 0 }; this.size = { w: 800, h: 500 };
-    this.focusId = null; this.hoverId = null; this.lassoOn = false; this.lassoPts = null; this.layoutMs = null; this.fitted = false; this.raf = 0; this.run = 0;
+    this.flowTimer = 0; this.flowPhase = 0; this.focusId = null; this.hoverId = null; this.lassoOn = false; this.lassoPts = null; this.layoutMs = null; this.fitted = false; this.raf = 0; this.run = 0;
+    this.caption = o.caption && (o.caption.text || o.caption.hidden > 0) ? { hidden: o.caption.hidden || 0, text: o.caption.text || '' } : null;
     this.build();
     this.recompute(true);
   }
@@ -148,7 +155,7 @@ export class GraphBase {
   recompute(relayout) {
     this.vis = visibleGraph(this.model, this.st, this.measures);
     const radius = this.st.density === 'comfortable' ? [6, 22] : this.st.density === 'terminal' ? [4, 15] : [5, 18];
-    this.enc = encode(this.vis, this.st, { theme: this.theme(), types: this.o.types, typeOrder: this.typeOrder(), radius, measures: this.measures, format: (f, v) => this.formatMeasure(f, v) });
+    this.enc = encode(this.vis, this.st, { theme: this.theme(), types: this.o.types, typeOrder: this.typeOrder(), radius, measures: this.measures, format: (f, v) => this.formatMeasure(f, v), edgeTypes: this.o.edgeTypes || {} });
     this.byId = new Map(this.vis.nodes.map((n) => [n.id, n]));
     if (this.path && !this.path.nodes.every((id) => this.byId.has(id))) { this.path = null; }
     [...this.selected].forEach((id) => { if (!this.byId.has(id)) { this.selected.delete(id); } });
@@ -162,6 +169,7 @@ export class GraphBase {
   /** @private the rail, the inspector and the tables after a change */
   renderParts() {
     renderRail(this, this.P);
+    renderCaption(this, this.P);
     if (this.P.insp) { this.P.insp.replaceChildren(inspectorContent(this)); }
     if (this.P.typePills) { this.P.typePills.replaceChildren(typeList(this, this.legend())); }
     if (this.tables) { this.tables.refresh(true); }
@@ -192,6 +200,27 @@ export class GraphBase {
       finish();
       return undefined;
     };
+    const onPage = () => this.layoutOnPage(name, g, lo, run, done);
+    const lw = this.layoutWorker(g);
+    if (lw) {                                                    // a large graph: off the page's thread, the same functions, the same picture
+      this.P.badge.textContent = 'laying out…';
+      return lw.run(name, g, lo).then((r) => (r ? done(r.positions, r.frames) : undefined), () => (run === this.run ? onPage() : undefined));
+    }
+    return onPage();
+  }
+
+  /** @private the client of the layout worker when this graph goes to it (null: the page lays it out): the option, the size, a worker that exists and has not failed */
+  layoutWorker(g) {
+    const o = this.o.layoutWorker;
+    if (o === false) { return null; }
+    const threshold = (o && typeof o.threshold === 'number') ? o.threshold : LAYOUT_WORKER_THRESHOLD;
+    if (g.nodes.length + g.edges.length < threshold) { return null; }
+    if (!this.lw) { this.lw = new LayoutClient(o && typeof o === 'object' ? { url: o.url, Worker: o.Worker || this.win.Worker } : { Worker: this.win.Worker }); }
+    return this.lw.usable() ? this.lw : null;
+  }
+
+  /** @private lays out on the page: force a few steps a frame, the others at once */
+  layoutOnPage(name, g, lo, run, done) {
     if (name !== 'force') { const r = runLayout(name, g, lo); return Promise.resolve(done(r.positions, r.frames)); }
     const steps = forceSteps(g, Object.assign({ seed: 7 }, lo));
     const R = this.win.requestAnimationFrame;
@@ -258,7 +287,7 @@ export class GraphBase {
     const th = this.theme();
     return { nodes: this.vis.nodes, edges: this.vis.edges, pos: this.pos, look: this.enc.nodes, edgeLook: this.enc.edges, frames: this.frames, selected: this.selected,
       path: this.path ? { nodes: new Set(this.path.nodes), edges: new Set(this.path.edges) } : null, hover: this.hoverId, focus: this.focusId,
-      directed: this.model.directed, highlight: this.highlighted || null, dim: this.highlightDim !== false, theme: th, labelSize: this.st.density === 'comfortable' ? 12 : this.st.density === 'terminal' ? 10.5 : 11, lasso: this.lassoPts };
+      marks: this.diffState ? this.diffState.marks : null, directed: this.model.directed, phase: this.flowPhase || 0, highlight: this.highlighted || null, dim: this.highlightDim !== false, theme: th, labelSize: this.st.density === 'comfortable' ? 12 : this.st.density === 'terminal' ? 10.5 : 11, lasso: this.lassoPts };
   }
 
   /**
@@ -271,8 +300,16 @@ export class GraphBase {
     this.renderer.draw(f, this.t);
     if (this.o.minimap !== false && this.box) { this.miniT = this.miniRenderer.drawMinimap(f, this.box, this.t, this.size); }
     renderStatus(this, this.P);
+    this.flowing(this.renderer.stats.flow);
     this.P.canvas.setAttribute('aria-label', (this.o.title ? this.o.title + ': ' : '') + 'a graph of ' + this.vis.nodes.length + ' nodes and ' + this.vis.edges.length +
       ' edges, ' + this.st.layout + ' layout' + (this.selected.size ? ', ' + this.selected.size + ' selected' : '') + '. Arrows move between neighbours; the ▦ button gives the adjacency table.');
+  }
+
+  /** @private runs the dash of flowing edges on a 60 ms timer: only while the view moves and fewer than 500 such edges are drawn; reduced motion draws them still */
+  flowing(n) {
+    const on = n > 0 && n < 500 && this.moving() && !!this.win.setInterval;
+    if (on && !this.flowTimer) { this.flowTimer = this.win.setInterval(() => { this.flowPhase = (this.flowPhase + 1.5) % 1000; this.drawNow(); }, 60); }
+    if (!on && this.flowTimer) { this.win.clearInterval(this.flowTimer); this.flowTimer = 0; }
   }
 
   /**
@@ -426,6 +463,7 @@ export class GraphBase {
       return { type: t.type, label: this.typeLabel(t.type), count: t.count, shown: shown.get(t.type) || 0, off: this.st.typesOff.has(t.type),
         shape: T.shape || ['circle', 'square', 'diamond', 'triangle', 'hexagon'][i % 5], colour: (this.st.colourBy === 'type' && leg.colour && leg.colour.items && (leg.colour.items.find((x) => x.value === t.type) || {}).colour) || th.palette[i % th.palette.length] };
     });
+    if (this.diffState) { leg.changes = Object.assign({ label: this.diffState.label }, diffCounts(this.diffState.marks)); }
     return leg;
   }
 
@@ -441,6 +479,13 @@ export class GraphBase {
 
   /** The groups drawn. @returns {number} */
   groupCount() { return this.vis ? this.vis.groups.size : 0; }
+
+  /** An edge's type words for the tables and the exports: the host's label of its status or type word, else the words themselves (status first). @param {Object} e @returns {string} */
+  edgeWords(e) {
+    const T = this.o.edgeTypes || {}, words = [];
+    [e.type, e.status].forEach((w) => { if (w !== undefined && w !== null && w !== '') { const t = (T[w] && T[w].label) || String(w); if (!words.includes(t)) { words.push(t); } } });
+    return words.join(' · ');
+  }
 
   /** An edge's label. @param {string} id @returns {string} */
   edgeLabel(id) { const e = this.vis.edges.find((x) => x.id === id) || this.model.edges.get(id); return e ? e.label || e.type || '' : ''; }

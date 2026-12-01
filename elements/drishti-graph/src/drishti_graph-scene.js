@@ -33,6 +33,21 @@ export const SHAPES = Object.freeze(['circle', 'square', 'diamond', 'triangle', 
  * @property {boolean} [additive=true] false: a group's or a selection's figure is never a sum (the host's hook gives it, or none is shown)
  */
 
+/** The line styles of an edge. */
+export const EDGE_LINES = Object.freeze(['solid', 'dashed', 'dotted']);
+/** The ends an edge can have at its target. */
+export const EDGE_ENDS = Object.freeze(['arrow', 'cross', 'none']);
+
+/**
+ * An edge type's (or status word's) look: the host's words, never the library's.
+ * @typedef {Object} GraphEdgeType
+ * @property {string} [label]
+ * @property {string} [tone] a tone (accent, good, bad ...); none: the muted colour
+ * @property {('solid'|'dashed'|'dotted')} [line='solid']
+ * @property {('arrow'|'cross'|'none')} [end='arrow'] the end at the target
+ * @property {boolean} [flow=false] a moving dash while the view animates
+ */
+
 /**
  * A node type's look and words.
  * @typedef {Object} GraphType
@@ -138,14 +153,14 @@ function valuesOf(nodes, f) { const out = []; nodes.forEach((n) => { if (typeof 
  * @param {{nodes: Object[], edges: Object[]}} vis from visibleGraph
  * @param {SceneState} st
  * @param {{theme: import('../../drishti-core/src/drishti_visual.js').VisualTheme, types: Object<string, GraphType>, typeOrder: string[], radius: number[],
- *   measures: Object<string, GraphMeasure>, format: function(string, *): string}} o radius: [smallest, largest] in pixels at zoom 1
- * @returns {{nodes: Map<string, {r: number, colour: string, shape: string}>, edges: Map<string, {width: number}>, legend: GraphLegend}}
+ *   measures: Object<string, GraphMeasure>, format: function(string, *): string, edgeTypes: Object<string, GraphEdgeType>}} o radius: [smallest, largest] in pixels at zoom 1
+ * @returns {{nodes: Map<string, {r: number, colour: string, shape: string}>, edges: Map<string, {width: number, colour: ?string, line: string, end: string, flow: boolean, word: ?string}>, legend: GraphLegend}}
  */
 export function encode(vis, st, o) {
   const th = o.theme, types = o.types || {}, order = o.typeOrder || [], [r0, r1] = o.radius || [5, 18];
   const shapeOf = (t) => (types[t] && types[t].shape) || SHAPES[Math.max(0, order.indexOf(t)) % SHAPES.length];
   const typeColour = (t, i) => (types[t] && types[t].colour ? toneColour(th, types[t].colour) : th.palette[i % th.palette.length]);
-  const nodes = new Map(), edges = new Map(), legend = { colour: null, size: null, types: [] };
+  const nodes = new Map(), edges = new Map(), legend = { colour: null, size: null, types: [], edges: [] };
   // size
   const sizeVals = st.sizeBy ? valuesOf(vis.nodes, st.sizeBy).map(Math.abs) : [];
   const smax = sizeVals.length ? Math.max(...sizeVals) : 0;
@@ -179,7 +194,14 @@ export function encode(vis, st, o) {
   vis.nodes.forEach((n) => nodes.set(n.id, { r: radius(n), colour: colourOf(n), shape: n._group ? 'hexagon' : shapeOf(n.type || '') }));
   // edges
   const ws = vis.edges.map((e) => e.weight), wlo = ws.length ? Math.min(...ws) : 1, whi = ws.length ? Math.max(...ws) : 1;
-  vis.edges.forEach((e) => edges.set(e.id, { width: whi > wlo ? 0.8 + 3.2 * Math.sqrt((e.weight - wlo) / (whi - wlo)) : 1.1 }));
+  const kinds = o.edgeTypes || {}, used = new Map();
+  vis.edges.forEach((e) => {
+    const word = e.status !== undefined && e.status !== null && kinds[e.status] ? String(e.status) : e.type !== undefined && e.type !== null && kinds[e.type] ? String(e.type) : null, k = word ? kinds[word] : {};
+    const line = EDGE_LINES.includes(k.line) ? k.line : 'solid', end = EDGE_ENDS.includes(k.end) ? k.end : 'arrow', colour = k.tone ? toneColour(th, k.tone) : null;
+    edges.set(e.id, { width: whi > wlo ? 0.8 + 3.2 * Math.sqrt((e.weight - wlo) / (whi - wlo)) : 1.1, colour, line, end, flow: k.flow === true, word });
+    if (word) { const u = used.get(word) || { colour, line, end, count: 0 }; u.count += e.count || 1; used.set(word, u); }
+  });
+  legend.edges = Array.from(used, ([key, v]) => ({ key, label: kinds[key].label || key, colour: v.colour, line: v.line, end: v.end, count: v.count }));
   return { nodes, edges, legend };
 }
 
@@ -189,4 +211,6 @@ export function encode(vis, st, o) {
  * @property {?{kind: string, field: string, label: string, items: Array<{value: string, label: string, colour: string, shape: string}>, lo: number, hi: number, loText: string, hiText: string, colours: string[]}} colour
  * @property {?{field: string, label: string, samples: Array<{value: number, text: string, r: number}>}} size
  * @property {Array<{type: string, label: string, count: number, shown: number, off: boolean, shape: string, colour: string}>} types
+ * @property {?{label: string, added: number, removed: number, changed: number}} [changes] the diff's counts, while one is shown
+ * @property {Array<{key: string, label: string, colour: ?string, line: string, end: string, count: number}>} edges the edge words in use, each with its line and end
  */

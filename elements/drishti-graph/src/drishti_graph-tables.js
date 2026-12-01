@@ -29,7 +29,9 @@ export function nodeColumns(G) {
 }
 
 const EDGE_COLUMNS = [{ field: 'from', header: 'From', width: 200 }, { field: 'to', header: 'To', width: 200 }, { field: 'label', header: 'Label', width: 140 },
-  { field: 'type', header: 'Type', width: 110 }, { field: 'weight', header: 'Weight', type: 'number', format: 'compact', width: 100 }, { field: 'count', header: 'Links', type: 'number', format: 'integer', width: 70 }];
+  { field: 'type', header: 'Type', width: 130 }, { field: 'weight', header: 'Weight', type: 'number', format: 'compact', width: 100 }, { field: 'count', header: 'Links', type: 'number', format: 'integer', width: 70 }];
+
+const CHANGE_COLUMNS = [{ field: 'what', header: 'What', width: 70 }, { field: 'label', header: 'Item', width: 280 }, { field: 'id', header: 'Id', width: 160 }, { field: 'change', header: 'Change', width: 90 }, { field: 'fields', header: 'Fields', width: 220 }];
 
 const ADJ_COLUMNS = [{ field: 'label', header: 'Node', width: 200 }, { field: 'type', header: 'Type', width: 110 }, { field: 'outText', header: 'Points to', width: 320 },
   { field: 'inText', header: 'Pointed to by', width: 320 }, { field: 'degree', header: 'Edges', type: 'number', format: 'integer', width: 70 }];
@@ -74,6 +76,7 @@ export class GraphTables {
   /** @private the tabs, and the table mode's filter */
   makeTabs() {
     const doc = this.doc, tabs = this.mode === 'table' ? [['nodes', 'Nodes'], ['edges', 'Edges'], ['path', 'Path']] : [['selection', 'Selection']];
+    if (this.G.diffState) { tabs.push(['changes', 'Changes']); } else if (this.tab === 'changes') { this.tab = this.mode === 'table' ? 'nodes' : 'selection'; }
     const parts = tabs.map(([id, text]) => h(doc, 'button', { cls: 'dn-tab' + (this.tab === id ? ' dn-on' : ''), text, attrs: { type: 'button', role: 'tab', 'aria-selected': String(this.tab === id), 'data-tab': id },
       on: { click: () => { this.tab = id; this.makeTabs(); this.refresh(true); } } }));
     parts.push(h(doc, 'span', { cls: 'dn-sp' }));
@@ -96,6 +99,9 @@ export class GraphTables {
     this.G.select(ids.filter(Boolean));
   }
 
+  /** The diff was set, changed or cleared: the Changes tab appears or goes. */
+  diffChanged() { this.makeTabs(); this.refresh(true); }
+
   /**
    * Draws the current tab's rows again (after a change of the graph or of the selection).
    * @param {boolean} [columnsToo] the tab changed: its columns too
@@ -106,7 +112,10 @@ export class GraphTables {
     let rows, cols;
     if (this.tab === 'edges') {
       cols = EDGE_COLUMNS;
-      rows = G.visibleEdges().filter((e) => !this.selOnly || sel.has(e.source) || sel.has(e.target)).map((e) => ({ id: e.id, source: e.source, target: e.target, from: label(e.source), to: label(e.target), label: e.label || '', type: e.type || '', weight: e.weight, count: e.count || 1 }));
+      rows = G.visibleEdges().filter((e) => !this.selOnly || sel.has(e.source) || sel.has(e.target)).map((e) => ({ id: e.id, source: e.source, target: e.target, from: label(e.source), to: label(e.target), label: e.label || '', type: G.edgeWords(e), weight: e.weight, count: e.count || 1 }));
+    } else if (this.tab === 'changes') {
+      cols = CHANGE_COLUMNS;
+      rows = G.diffNow().rows.map((r, i) => Object.assign({}, r, { id: 'c' + i, what: r.what === 'node' ? 'Node' : 'Edge' }));
     } else if (this.tab === 'path') {
       cols = [{ field: 'step', header: '#', type: 'number', format: 'integer', width: 50 }, { field: 'label', header: 'Node', width: 220 }, { field: 'type', header: 'Type', width: 120 }, { field: 'via', header: 'Via', width: 200 }];
       const p = G.pathNow();
@@ -120,7 +129,7 @@ export class GraphTables {
     this.grid.setRows(rows);
     this.syncSelection();
     this.P.tableHost.setAttribute('data-tab', this.tab);
-    this.P.tableHost.setAttribute('aria-label', this.tab === 'selection' ? 'The selected nodes' : 'The ' + this.tab);
+    this.P.tableHost.setAttribute('aria-label', this.tab === 'selection' ? 'The selected nodes' : this.tab === 'changes' ? 'The changes' : 'The ' + this.tab);
     if (this.adj && !this.P.adj.hidden) { this.refreshAdjacency(); }
   }
 
@@ -150,7 +159,7 @@ export class GraphTables {
   /** @private */
   refreshAdjacency() {
     const G = this.G;
-    this.adj.setRows(adjacencyRows(G.visibleNodes(), G.visibleEdges(), G.model.directed).map((r) => Object.assign(r, { type: G.typeLabel(r.type), outText: r.out.join(', '), inText: r.in.join(', ') })));
+    this.adj.setRows(adjacencyRows(G.visibleNodes(), G.visibleEdges(), G.model.directed, (e) => G.edgeWords(e)).map((r) => Object.assign(r, { type: G.typeLabel(r.type), outText: r.out.join(', '), inText: r.in.join(', ') })));
   }
 
   /**

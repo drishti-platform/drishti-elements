@@ -16,7 +16,7 @@
 /* The graph's pointer and keys. Pointer: the wheel zooms at the pointer, a drag on the background pans, a drag on a node moves it and
    pins it, a click selects (Shift or Ctrl adds), a double-click expands, Alt-drag (or the lasso tool) draws a lasso that selects what it
    rounds, hovering shows the tooltip; the minimap moves the view. Keys on the canvas: the arrows move to the neighbour that lies in that
-   direction (or the nearest node when nothing has the focus), Enter selects, Shift+Enter adds, E or F2 explains, X expands, C collapses,
+   direction (or the nearest node when nothing has the focus), Enter selects, Shift+Enter adds, e or F2 explains, Shift+E expands around (the host's expand option; else explains), X expands, C collapses,
    P pins or unpins, Delete hides, + and − zoom, 0 fits, Escape clears; each move is announced. */
 import { announce } from '../../drishti-core/src/drishti_index.js';
 import { pointInPolygon } from './drishti_graph-canvas.js';
@@ -130,7 +130,7 @@ function keys(G, e) {
   }
   const act = {
     Enter: () => (f ? G.select([f], { add: e.shiftKey }) : null), ' ': () => (f ? G.select([f], { add: true }) : null),
-    e: () => f && G.explain(f), E: () => f && G.explain(f), F2: () => f && G.explain(f), x: () => f && G.expand(f), c: () => f && G.collapse(f),
+    e: () => f && G.explain(f), E: () => f && (G.o.expand ? G.expandAround(f) : G.explain(f)), F2: () => f && G.explain(f), x: () => f && G.expand(f), c: () => f && G.collapse(f),
     p: () => f && (G.model.node(f) && G.model.node(f).pinned ? G.unpin([f]) : G.pin([f])), Delete: () => f && G.hide([f]),
     '+': () => G.zoomBy(1.3), '=': () => G.zoomBy(1.3), '-': () => G.zoomBy(1 / 1.3), 0: () => G.fit(), Escape: () => { G.clearPath(); G.clearSelection(); }
   }[k];

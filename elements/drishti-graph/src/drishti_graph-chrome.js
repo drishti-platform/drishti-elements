@@ -19,7 +19,7 @@
    right; table (B) floats the controls on the canvas and puts a card at the node, with the Nodes, Edges and Path tables under it;
    terminal (C) puts the GRAPH> line above and the answers and function keys below. Built with drishti-core's h (no markup strings, a
    strict CSP holds); the drawing of the parts that change (rail, legend, inspector, status, answers) is here too. */
-import { h, stateBlock, formatNumber, maskChip } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, stateBlock, formatNumber, maskChip, noticeSlot } from '../../drishti-core/src/drishti_index.js';
 import { FUNCTION_KEYS } from './drishti_graph-terminal.js';
 import { selectElement } from '../../drishti-inputs/src/drishti_index.js';
 
@@ -105,10 +105,21 @@ export function buildShell(G) {
       h(doc, 'button', { cls: 'dn-fk-b', attrs: { type: 'button', 'data-fk': k }, on: { click: () => G.functionKey(k) } }, [h(doc, 'b', { text: k === 'Escape' ? 'Esc' : k }), ' ' + FUNCTION_KEYS[k]])));
     P.shell = h(doc, 'div', { cls: 'dn-shell dn-shell-c' }, [P.cmd, P.cv, P.out, P.tableHost, P.fk, P.adj, P.status]);
   }
+  // the caption (the host's count of edges it did not send) and the notices: status lines under the canvas
+  P.caption = h(doc, 'div', { cls: 'dn-caption', attrs: { role: 'status', hidden: '' } });
+  G.notices = noticeSlot(doc, G.notices ? G.notices.list() : G.o.notices || []);
+  P.cv.after(P.caption, G.notices.el);
   // the toolbar's place: above the canvas (the default), floating over it, or left out (the host calls the API)
   P.toolbar.hidden = G.o.toolbar === 'none';
   if (G.o.toolbar === 'overlay') { P.cv.appendChild(P.toolbar); P.toolbar.classList.add('dn-tb-overlay'); }
   return P;
+}
+
+/** The caption line under the canvas: the host's words or its count of edges not sent. */
+export function renderCaption(G, P) {
+  if (!P.caption) { return; }
+  const t = G.captionText();
+  P.caption.textContent = t; P.caption.hidden = !t;
 }
 
 /** The rail of the inspector mode: the types with their counts (a click draws or leaves out), the pickers and the legend. */
@@ -141,6 +152,17 @@ export function legendEl(G, leg) {
     parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Colour: ' + c.label }), bar, h(doc, 'div', { cls: 'dn-ends' }, [h(doc, 'span', { text: c.loText }), h(doc, 'span', { text: c.hiText })]));
   } else if (c) {
     parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Colour: ' + c.label }), h(doc, 'ul', { cls: 'dn-keys' }, c.items.map((it) => h(doc, 'li', {}, [swatch(doc, it.colour, it.shape), it.label]))));
+  }
+  if (leg.edges && leg.edges.length) {
+    parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Links' }), h(doc, 'ul', { cls: 'dn-keys dn-edge-keys' }, leg.edges.map((e) => {
+      const line = h(doc, 'i', { cls: 'dn-eline dn-eline-' + e.line, attrs: { 'aria-hidden': 'true' } }), end = h(doc, 'i', { cls: 'dn-eend dn-eend-' + e.end, text: e.end === 'cross' ? '✕' : e.end === 'arrow' ? '▸' : '', attrs: { 'aria-hidden': 'true' } });
+      if (e.colour) { line.style.setProperty('color', e.colour); end.style.setProperty('color', e.colour); }
+      return h(doc, 'li', { attrs: { 'data-edge': e.key } }, [h(doc, 'span', { cls: 'dn-esample' }, [line, end]), e.label + ' (' + e.count + ')']);
+    })));
+  }
+  if (leg.changes) {
+    const ch = leg.changes, mk = (k, glyph) => h(doc, 'li', { attrs: { 'data-change': k } }, [h(doc, 'b', { cls: 'dn-glyph dn-glyph-' + k, text: glyph, attrs: { 'aria-hidden': 'true' } }), ch[k] + ' ' + k]);
+    parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Changes' + (ch.label ? ': ' + ch.label : '') }), h(doc, 'ul', { cls: 'dn-keys dn-change-keys' }, [mk('added', '+'), mk('removed', '\u2212'), mk('changed', '~')]));
   }
   if (leg.size) {
     parts.push(h(doc, 'div', { cls: 'dn-lg-t', text: 'Size: ' + leg.size.label }), h(doc, 'div', { cls: 'dn-sizes' }, leg.size.samples.map((s) => {
@@ -183,7 +205,7 @@ export function inspectorContent(G) {
     h(doc, 'div', { cls: 'dn-sub', text: n.id + (n.pinned ? ' · pinned' : '') + (n.members ? ' · a group of ' + (n.count !== undefined ? n.count : n.members.length) : '') }),
     h(doc, 'div', { cls: 'dn-kv' }, kv),
     h(doc, 'div', { cls: 'dn-acts' }, n.members ? [act('open', 'Open the group', () => G.openGroup(n.id), true)] : [
-      act('explain', 'Explain', () => G.explain(n.id), true), act('expand', 'Expand', () => G.expand(n.id)), act('collapse', 'Collapse', () => G.collapse(n.id)),
+      act('explain', 'Explain', () => G.explain(n.id), true), act('expand', 'Expand', () => G.expand(n.id)), G.o.expand ? act('expandaround', 'Expand around', () => G.expandAround(n.id)) : null, act('collapse', 'Collapse', () => G.collapse(n.id)),
       act('pin', n.pinned ? 'Unpin' : 'Pin', () => (n.pinned ? G.unpin([n.id]) : G.pin([n.id]))), act('hide', 'Hide', () => G.hide([n.id])),
       act('pathfrom', 'Path from here', () => G.setPathEnd('from', n.id)), n.link ? act('open', 'Open', () => G.openLink(n)) : null]),
     G.explainBox = h(doc, 'div', { cls: 'dn-explain', attrs: { hidden: true } }),

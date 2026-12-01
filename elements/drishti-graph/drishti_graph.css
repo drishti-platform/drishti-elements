@@ -175,3 +175,23 @@
 
 /* the toolbar floating over the canvas (toolbar: 'overlay') */
 .dn-tb-overlay { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 4; background: color-mix(in srgb, var(--d-surface) 92%, transparent); border: 1px solid var(--d-border); border-radius: 8px; }
+
+/* edge words: the legend's line samples (the dash and the end are the information; colour is only a help) and the caption */
+.dn-edge-keys li { display: flex; align-items: center; gap: 6px; }
+.dn-esample { display: inline-flex; align-items: center; width: 40px; flex: none; color: var(--d-muted); }
+.dn-eline { display: inline-block; flex: 1; height: 0; border-top: 2px solid currentColor; }
+.dn-eline-dashed { border-top-style: dashed; }
+.dn-eline-dotted { border-top-style: dotted; }
+.dn-eend { font-style: normal; font-size: 11px; line-height: 1; margin-left: 1px; color: inherit; }
+.dn-caption { padding: 4px 12px; color: var(--d-muted); font-size: 0.92em; border-top: 1px solid var(--d-border); background: var(--d-surface-2); }
+.dn-caption[hidden] { display: none; }
+@media (forced-colors: active) {
+  .dn-eline { border-top-color: CanvasText; }
+  .dn-eend { color: CanvasText; forced-color-adjust: none; }
+}
+
+/* the diff: a glyph with each count (the mark is never colour alone) */
+.dn-glyph { display: inline-block; width: 14px; text-align: center; font-style: normal; }
+.dn-glyph-added { color: var(--d-ok); }
+.dn-glyph-removed { color: var(--d-bad); }
+.dn-glyph-changed { color: var(--d-warn); }

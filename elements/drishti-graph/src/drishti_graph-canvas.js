@@ -110,7 +110,7 @@ export function shapePath(ctx, shape, x, y, r) {
  * @property {Object[]} edges the visible edges (id, source, target, label)
  * @property {Map<string, {x: number, y: number}>} pos
  * @property {Map<string, {r: number, colour: string, shape: string}>} look
- * @property {Map<string, {width: number}>} edgeLook
+ * @property {Map<string, {width: number, colour: ?string, line: string, end: string, flow: boolean}>} edgeLook
  * @property {Array<{id: string, label: string, x: number, y: number, w: number, h: number}>} frames group frames
  * @property {Set<string>} selected
  * @property {?{nodes: Set<string>, edges: Set<string>}} path
@@ -122,7 +122,12 @@ export function shapePath(ctx, shape, x, y, r) {
  * @property {?Array<{x: number, y: number}>} lasso screen points
  * @property {?Set<string>} [highlight] nodes a search or a host marked: each drawn with a ring, the others dimmed unless dim is false
  * @property {boolean} [dim=true] false: the highlight rings its nodes and dims nothing
+ * @property {?{nodes: Map<string, string>, edges: Map<string, string>}} [marks] a diff's marks (added, removed, changed)
+ * @property {number} [phase=0] the dash offset of the edges that flow
  */
+
+/** The tone of each diff mark. */
+const MARK_TONE = { added: 'good', removed: 'bad', changed: 'warn' }, MARK_GLYPH = { added: '+', removed: '\u2212', changed: '~' };
 
 /** The tones of a status badge. */
 const STATUS = { ok: 'good', good: 'good', warn: 'warn', stale: 'warn', bad: 'bad', failed: 'bad', error: 'bad', running: 'link' };
@@ -134,7 +139,7 @@ export class CanvasRenderer {
   /**
    * @param {HTMLCanvasElement} canvas
    */
-  constructor(canvas) { this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.stats = { nodes: 0, edges: 0, labels: 0, ms: 0 }; }
+  constructor(canvas) { this.canvas = canvas; this.ctx = canvas.getContext('2d'); this.stats = { nodes: 0, edges: 0, labels: 0, ms: 0, flow: 0 }; }
 
   /**
    * Sizes the canvas to its box (and the screen's pixel ratio).
@@ -177,40 +182,61 @@ export class CanvasRenderer {
     // edges: batched by state
     let drawnE = 0;
     const arrows = f.directed && k > 0.45 && f.edges.length < 4000;
-    const batch = (filter, colour, alpha, wmul) => {
-      const byWidth = new Map();
+    const DASH = { solid: [], dashed: [6, 4], dotted: [2, 3] };
+    let flowDrawn = 0;
+    const batch = (filter, colour, alpha, wmul, own) => {
+      const groups = new Map();
       f.edges.forEach((e) => {
         if (!filter(e)) { return; }
         const a = f.pos.get(e.source), b = f.pos.get(e.target);
         if (!a || !b) { return; }
         const ax = X(a), ay = Y(a), bx = X(b), by = Y(b);
         if ((ax < -pad && bx < -pad) || (ay < -pad && by < -pad) || (ax > w + pad && bx > w + pad) || (ay > h + pad && by > h + pad)) { return; }
-        const lw = Math.max(0.5, Math.min(6, ((f.edgeLook.get(e.id) || {}).width || 1) * wmul * Math.min(1.6, Math.max(0.5, k))));
-        const key = Math.round(lw * 4) / 4;
-        if (!byWidth.has(key)) { byWidth.set(key, []); }
-        byWidth.get(key).push([ax, ay, bx, by, e]);
+        const mark = own && f.marks ? f.marks.edges.get(e.id) : null, L0 = f.edgeLook.get(e.id) || {}, L = mark === 'removed' ? Object.assign({}, L0, { line: 'dashed', flow: false }) : L0;
+        const lw = Math.max(0.5, Math.min(6, (L.width || 1) * (mark ? 1.5 : 1) * wmul * Math.min(1.6, Math.max(0.5, k)))), tone = mark ? th.tones[MARK_TONE[mark]] : own && L.colour ? L.colour : '';
+        const key = Math.round(lw * 4) / 4 + '|' + tone + '|' + (L.line || 'solid') + '|' + (L.flow ? 1 : 0) + '|' + (mark === 'removed' ? 1 : mark ? 2 : 0);
+        if (!groups.has(key)) { groups.set(key, { lw: Math.round(lw * 4) / 4, colour: tone || colour, line: L.line || 'solid', flow: !!L.flow, ghost: mark === 'removed', marked: !!mark, segs: [] }); }
+        groups.get(key).segs.push([ax, ay, bx, by, e, L]);
       });
-      ctx.globalAlpha = alpha; ctx.strokeStyle = colour; ctx.fillStyle = colour;
-      byWidth.forEach((segs, lw) => {
-        ctx.lineWidth = lw; ctx.beginPath();
-        segs.forEach(([ax, ay, bx, by]) => { ctx.moveTo(ax, ay); ctx.lineTo(bx, by); });
-        ctx.stroke(); drawnE += segs.length;
-        if (arrows) {
+      ctx.globalAlpha = alpha;
+      groups.forEach((g) => {
+        ctx.globalAlpha = g.ghost ? alpha * 0.35 : g.marked ? Math.max(alpha, 0.9) : alpha;
+        ctx.strokeStyle = g.colour; ctx.fillStyle = g.colour; ctx.lineWidth = g.lw;
+        ctx.setLineDash(DASH[g.line] || []); ctx.lineDashOffset = g.flow ? -(f.phase || 0) : 0;
+        ctx.beginPath();
+        g.segs.forEach(([ax, ay, bx, by]) => { ctx.moveTo(ax, ay); ctx.lineTo(bx, by); });
+        ctx.stroke(); drawnE += g.segs.length;
+        if (g.flow) { flowDrawn += g.segs.length; }
+        ctx.setLineDash([]); ctx.lineDashOffset = 0;                // the dash is reset after every batch and before the nodes
+        const ends = g.segs.filter((sg) => sg[5].end !== 'none');
+        if (arrows && ends.length) {
           ctx.beginPath();
-          segs.forEach(([ax, ay, bx, by, e]) => {
+          ends.forEach(([ax, ay, bx, by, e, L]) => {
+            if (L.end === 'cross') { return; }
             const r = ((f.look.get(e.target) || {}).r || 6) * Math.min(1.4, Math.max(0.6, k)) + 2, d = Math.hypot(bx - ax, by - ay);
             if (d < r * 2.5) { return; }
-            const ux = (bx - ax) / d, uy = (by - ay) / d, tx = bx - ux * r, ty = by - uy * r, s = 4 + lw;
+            const ux = (bx - ax) / d, uy = (by - ay) / d, tx = bx - ux * r, ty = by - uy * r, s = 4 + g.lw;
             ctx.moveTo(tx, ty); ctx.lineTo(tx - ux * s - uy * s * 0.55, ty - uy * s + ux * s * 0.55); ctx.lineTo(tx - ux * s + uy * s * 0.55, ty - uy * s - ux * s * 0.55); ctx.closePath();
           });
           ctx.fill();
+        }
+        const crosses = g.segs.filter((sg) => sg[5].end === 'cross');
+        if (crosses.length) {                                       // a cross at the target end (a refused or blocked link), drawn solid
+          ctx.beginPath();
+          crosses.forEach(([ax, ay, bx, by, e]) => {
+            const r = ((f.look.get(e.target) || {}).r || 6) * Math.min(1.4, Math.max(0.6, k)) + 3, d = Math.hypot(bx - ax, by - ay) || 1;
+            if (d < r * 2.5) { return; }
+            const ux = (bx - ax) / d, uy = (by - ay) / d, cx = bx - ux * r, cy = by - uy * r, s = 3 + g.lw;
+            ctx.moveTo(cx - s, cy - s); ctx.lineTo(cx + s, cy + s); ctx.moveTo(cx - s, cy + s); ctx.lineTo(cx + s, cy - s);
+          });
+          ctx.lineWidth = Math.max(1.4, g.lw); ctx.stroke();
         }
       });
       ctx.globalAlpha = 1;
     };
     const onPath = (e) => f.path && f.path.edges.has(e.id);
     const touches = (e) => !f.path && (f.selected.has(e.source) || f.selected.has(e.target));
-    batch((e) => !onPath(e) && !touches(e), th.muted, focusing ? 0.12 : (f.edges.length > 3000 ? 0.22 : 0.42), 1);
+    batch((e) => !onPath(e) && !touches(e), th.muted, focusing ? 0.12 : (f.edges.length > 3000 ? 0.22 : 0.42), 1, true);
     batch(touches, th.tones.accent, 0.85, 1.3);
     batch(onPath, th.tones.accent, 1, 2.2);
     // edge labels, where there are few edges and room for them
@@ -232,13 +258,19 @@ export class CanvasRenderer {
       const r = L.r * scale;
       if (!onScreen(p, r)) { return; }
       const x = X(p), y = Y(p);
-      ctx.globalAlpha = lit(n.id) ? 1 : 0.22;
+      const mark = f.marks ? f.marks.nodes.get(n.id) : null;
+      ctx.globalAlpha = (lit(n.id) ? 1 : 0.22) * (mark === 'removed' ? 0.35 : 1);
       shapePath(ctx, L.shape, x, y, r);
       ctx.fillStyle = L.colour; ctx.fill();
       const sel = f.selected.has(n.id), onP = f.path && f.path.nodes.has(n.id);
       ctx.lineWidth = sel || onP ? 2.5 : n._group ? 1.6 : 1;
       ctx.strokeStyle = sel || onP ? th.tones.accent : n.id === f.focus ? th.tones.link : th.surface;
-      ctx.stroke();
+      if (mark === 'removed') { ctx.setLineDash([4, 3]); ctx.strokeStyle = th.tones.bad; }
+      ctx.stroke(); ctx.setLineDash([]);
+      if (mark) {                                                  // the mark: a glyph beside the node, so it is not colour alone
+        ctx.fillStyle = th.tones[MARK_TONE[mark]]; ctx.font = '700 ' + Math.round(Math.max(11, r * 1.3)) + 'px ' + th.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 3; ctx.strokeStyle = th.surface; ctx.strokeText(MARK_GLYPH[mark], x - r - 7, y - r); ctx.fillText(MARK_GLYPH[mark], x - r - 7, y - r);
+      }
       if (n.id === f.focus) { ctx.setLineDash([3, 2]); ctx.lineWidth = 1.5; ctx.strokeStyle = th.tones.link; shapePath(ctx, L.shape, x, y, r + 4); ctx.stroke(); ctx.setLineDash([]); }
       if (f.highlight && f.highlight.has(n.id)) { ctx.setLineDash([]); ctx.lineWidth = 2; ctx.strokeStyle = th.tones.accent; shapePath(ctx, L.shape, x, y, r + 5); ctx.stroke(); }   // the ring: a mark a host set, solid (the focus is dashed)
       if (n.pinned) { ctx.fillStyle = th.ink; ctx.beginPath(); ctx.arc(x + r * 0.75, y - r * 0.75, 2.4, 0, Math.PI * 2); ctx.fill(); }
@@ -266,7 +298,7 @@ export class CanvasRenderer {
       ctx.beginPath(); f.lasso.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.stroke();
       ctx.globalAlpha = 0.08; ctx.fill(); ctx.globalAlpha = 1; ctx.setLineDash([]);
     }
-    this.stats = { nodes: drawnN, edges: drawnE, labels, ms: Date.now() - t0 };
+    this.stats = { nodes: drawnN, edges: drawnE, labels, ms: Date.now() - t0, flow: flowDrawn };
   }
 
   /**

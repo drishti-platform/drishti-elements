@@ -21076,6 +21076,84 @@ The force layout step by step (a generator), for a view that lays out a large gr
 
 Returns `Generator&lt;{step: number, steps: number, positions: function(): Map&lt;string, {x: number, y: number}&gt;}, Map&lt;string, {x: number, y: number}&gt;&gt;`.
 
+### drishti_graph-layout-solve.js
+
+#### `packLayoutRequest(name, g, lo)`
+
+Reduces the page's graph and options to a request's plain data. The rank function is evaluated here, on each node, into a number; the order of the nodes and edges is kept (the layout depends on it).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `g` | `{nodes: Object[], edges: Object[]}` |  |
+| `[lo]` | `Object` | the layout's options |
+
+Returns `{name: string, nodes: Object[], edges: Object[], options: Object}`.
+
+#### `solveLayout(m)`
+
+Runs a request: the layout of its graph. Positions come back as [id, x, y] lists (a Map of objects does not cross a worker's boundary as itself).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `m` | `LayoutRequest` |  |
+
+Returns `{id: number, ok: boolean, positions: Array&lt;Array&lt;*&gt;&gt;, frames: Object[]}`.
+
+#### `positionsFromList(list)`
+
+Positions from a worker's answer.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `list` | `Array&lt;Array&lt;*&gt;&gt;` | [id, x, y] lists |
+
+Returns `Map&lt;string, {x: number, y: number}&gt;`.
+
+### drishti_graph-layout-client.js
+
+#### `GRAPH_LAYOUT_WORKER`
+
+The worker's file, relative to the static root.
+
+#### `LAYOUT_WORKER_THRESHOLD`
+
+The size (nodes plus edges) from which a layout goes to the worker, unless the option says otherwise.
+
+#### class `LayoutClient`
+
+Lays graphs out off the page's thread.
+
+##### `new LayoutClient(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `{url: string, Worker: function}` | url: the worker's address (default: the static one); Worker: the class to start (default the page's) |
+
+##### `LayoutClient.usable()`
+
+Whether a worker can take a request (one exists and has not failed).
+
+Returns `boolean`.
+
+##### `LayoutClient.run(name, g, lo)`
+
+Lays a graph out in the worker. Resolves with the positions (a Map) and frames, with null when a newer request superseded this one, and rejects when the worker failed (the caller then lays out on the page).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `g` | `{nodes: Object[], edges: Object[]}` |  |
+| `[lo]` | `Object` | the layout's options |
+
+Returns `Promise&lt;?{positions: Map&lt;string, {x: number, y: number}&gt;, frames: Object[]}&gt;`.
+
+##### `LayoutClient.destroy()`
+
+Ends the worker.
+
+Returns `void`.
+
 ### drishti_graph-layout.js
 
 #### `LAYOUTS`
@@ -21164,6 +21242,14 @@ Returns `{x: number, y: number, w: number, h: number}`.
 
 The node shapes, in the order types take them.
 
+#### `EDGE_LINES`
+
+The line styles of an edge.
+
+#### `EDGE_ENDS`
+
+The ends an edge can have at its target.
+
 #### `groupId(attr, value)`
 
 The id of a group's node.
@@ -21195,9 +21281,9 @@ The encodings of a visible graph: each node's radius, colour and shape, each edg
 |---|---|---|
 | `vis` | `{nodes: Object[], edges: Object[]}` | from visibleGraph |
 | `st` | `SceneState` |  |
-| `o` | `{theme: import('../../drishti-core/src/drishti_visual.js').VisualTheme, types: Object&lt;string, GraphType&gt;, typeOrder: string[], radius: number[], measures: Object&lt;string, GraphMeasure&gt;, format: function(string, *): string}` | radius: [smallest, largest] in pixels at zoom 1 |
+| `o` | `{theme: import('../../drishti-core/src/drishti_visual.js').VisualTheme, types: Object&lt;string, GraphType&gt;, typeOrder: string[], radius: number[], measures: Object&lt;string, GraphMeasure&gt;, format: function(string, *): string, edgeTypes: Object&lt;string, GraphEdgeType&gt;}` | radius: [smallest, largest] in pixels at zoom 1 |
 
-Returns `{nodes: Map&lt;string, {r: number, colour: string, shape: string}&gt;, edges: Map&lt;string, {width: number}&gt;, legend: GraphLegend}`.
+Returns `{nodes: Map&lt;string, {r: number, colour: string, shape: string}&gt;, edges: Map&lt;string, {width: number, colour: ?string, line: string, end: string, flow: boolean, word: ?string}&gt;, legend: GraphLegend}`.
 
 ### drishti_graph-canvas.js
 
@@ -21321,7 +21407,7 @@ The nodes as a table (the fields given, each with its header), for CSV, Excel or
 
 Returns `import('../../drishti-core/src/drishti_files.js').ExportTable`.
 
-#### `edgesTable(edges, labelOf)`
+#### `edgesTable(edges, labelOf, wordsOf)`
 
 The edges as a table: source, target, label, type, weight.
 
@@ -21329,10 +21415,11 @@ The edges as a table: source, target, label, type, weight.
 |---|---|---|
 | `edges` | `Object[]` |  |
 | `[labelOf]` | `function(string): string` | a node's label by id |
+| `[wordsOf]` | `function(Object): string` | an edge's type words (the host's labels of its status and type; default its type) |
 
 Returns `import('../../drishti-core/src/drishti_files.js').ExportTable`.
 
-#### `graphCsv(nodes, edges, columns)`
+#### `graphCsv(nodes, edges, columns, wordsOf)`
 
 The nodes and edges as CSV (two sections in one file: the nodes, a blank line, the edges).
 
@@ -21341,10 +21428,11 @@ The nodes and edges as CSV (two sections in one file: the nodes, a blank line, t
 | `nodes` | `Object[]` |  |
 | `edges` | `Object[]` |  |
 | `columns` | `Array&lt;{field: string, header: string, type: string, format: *}&gt;` | the node columns |
+| `[wordsOf]` | `function(Object): string` | an edge's type words |
 
 Returns `string`.
 
-#### `adjacencyRows(nodes, edges, directed)`
+#### `adjacencyRows(nodes, edges, directed, wordsOf)`
 
 The adjacency table, the graph's text alternative: one row per node with its type, what it points to and what points to it (each by label, with the edge's label), its degree. Sorted by label.
 
@@ -21353,6 +21441,7 @@ The adjacency table, the graph's text alternative: one row per node with its typ
 | `nodes` | `Object[]` |  |
 | `edges` | `Object[]` |  |
 | `directed` | `boolean` | false: one list of neighbours |
+| `[wordsOf]` | `function(Object): string` | an edge's type words, added after its label |
 
 Returns `Array&lt;{id: string, label: string, type: string, out: string[], in: string[], degree: number}&gt;`.
 
@@ -21397,6 +21486,54 @@ Completes the last word of a line (Tab): the command words first, then what the 
 | `line` | `string` |  |
 
 Returns `string[]`: the candidates for the last word, best first (at most 12).
+
+### drishti_graph-diff.js
+
+#### `DIFF_MARKS`
+
+The marks of a diff, and the tone and glyph each draws with.
+
+#### `addedEdgeId(e)`
+
+The id an added edge will have: its own, else source then an arrow then target.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `e` | `Object` |  |
+
+Returns `string`.
+
+#### `diffMarks(model, d)`
+
+The marks of a diff against the model: a Map of node ids and a Map of edge ids to 'added', 'removed' or 'changed', the rows of the change table (what, id, label, change, fields) and the ids named that the model does not have (left out of the marks, reported).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `model` | `import('./drishti_graph-model.js').GraphModel` |  |
+| `d` | `GraphDiff` |  |
+
+Returns `{nodes: Map&lt;string, string&gt;, edges: Map&lt;string, string&gt;, rows: Array&lt;{what: string, id: string, label: string, change: string, fields: string}&gt;, unknown: string[]}`.
+
+#### `diffCounts(marks)`
+
+How many of each mark a diff has (nodes and edges together).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `marks` | `{nodes: Map&lt;string, string&gt;, edges: Map&lt;string, string&gt;}` |  |
+
+Returns `{added: number, removed: number, changed: number}`.
+
+#### `quietNodes(model, marks)`
+
+The nodes a "changes only" view leaves out: those that carry no mark and touch no marked edge.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `model` | `import('./drishti_graph-model.js').GraphModel` |  |
+| `marks` | `{nodes: Map&lt;string, string&gt;, edges: Map&lt;string, string&gt;}` |  |
+
+Returns `string[]`.
 
 ### drishti_graph-chrome.js
 
@@ -21647,6 +21784,16 @@ The groups drawn.
 
 Returns `number`.
 
+##### `GraphBase.edgeWords(e)`
+
+An edge's type words for the tables and the exports: the host's label of its status or type word, else the words themselves (status first).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `e` | `Object` |  |
+
+Returns `string`.
+
 ##### `GraphBase.edgeLabel(id)`
 
 An edge's label.
@@ -21782,6 +21929,80 @@ Shows a node's neighbours: the host's lazy hook (expand option) adds them; witho
 | `id` | `string` |  |
 
 Returns `Promise&lt;{added: number}&gt;`.
+
+##### `Graph.expandAround(id)`
+
+Expands around a node by the host's `expand` option (the call gets {id, node, ...the node}); what comes back is added by one transaction, and an answer that carries `hidden` (the host's count of edges it did not send) sets the caption. Announced once. Without the option nothing is asked (the quiet `expand` brings back what was hidden).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `Promise&lt;{added: number, hidden: ?number}&gt;`.
+
+##### `Graph.setCaption(c, o)`
+
+Sets the caption under the canvas: the host's own text, or its count of edges it did not send ("12 of 40 edges shown; 28 hidden"). The number is the host's: the library never counts what it was not sent. null clears it. The words are announced when they change.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `c` | `?{hidden: ?number, text: ?string}` |  |
+| `[o]` | `{silent: boolean}` | silent: not announced |
+
+Returns `void`.
+
+##### `Graph.captionText()`
+
+The caption's words now, or an empty text.
+
+Returns `string`.
+
+##### `Graph.setNotices(list)`
+
+Sets the notices on the card: [{id, text, tone}] (tone ok is good); each is announced once, when its id first appears or its words change.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `list` | `Array&lt;{id: string, text: string, tone: ?string}&gt;` |  |
+
+Returns `void`.
+
+##### `Graph.diff(d, o)`
+
+Shows what changed between two states (the host computed it): added nodes and edges join the picture (one transaction the diff owns), removed ones stay drawn ghosted, changed ones are marked, each with a glyph (+ - ~) and a tone; the legend counts them and a Changes table lists them. An earlier diff is cleared first. Ids the model does not have are left out and reported by diffNow().unknown.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `d` | `import('./drishti_graph-diff.js').GraphDiff` |  |
+| `[o]` | `{label: string}` | words for the status line |
+
+Returns `{added: number, removed: number, changed: number, unknown: string[]}`.
+
+##### `Graph.diffNow()`
+
+The diff now: its counts, the rows of the change table and the ids it named that the graph does not have.
+
+Returns `{active: boolean, label: string, added: number, removed: number, changed: number, rows: Object[], unknown: string[], changesOnly: boolean}`.
+
+##### `Graph.clearDiff(quiet)`
+
+Takes the diff off: what it added leaves (exactly that), the ghosts and marks go, "changes only" is undone. The data is as it was before.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[quiet]` | `boolean` | no event (a new diff follows) |
+
+Returns `void`.
+
+##### `Graph.setChangesOnly(on)`
+
+Draws only what changed: the unmarked nodes that touch no marked edge are left out (through the hidden set; undone with false).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `on` | `boolean` |  |
+
+Returns `void`.
 
 ##### `Graph.collapse(id)`
 
@@ -22124,6 +22345,10 @@ The graph's options.
 | `[explain]` | `function(Object): Promise&lt;*&gt;` | the Explain hook: a node's context ({kind: 'node', id, label, type, node, members}) to an explanation (drishti-core's ExplainResult); a host's hook |
 | `[expand]` | `function(Object): Promise&lt;{nodes: Object[], edges: Object[]}&gt;` | the neighbours of a node, asked on demand (lazy) |
 | `[onLink]` | `function(Object, Object): void` | a node that names an entity ({kind, id}) was opened |
+| `[edgeTypes]` | `Object&lt;string, import('./drishti_graph-scene.js').GraphEdgeType&gt;` | the look of an edge by its status word, else by its type word: label, tone, line (solid, dashed, dotted), end (arrow, cross, none), flow |
+| `[layoutWorker]` | `(boolean\|{threshold: number, url: string, Worker: function})` | lay a graph of threshold (default 3,000) nodes plus edges out in a module worker (needs worker-src 'self'); false: always on the page |
+| `[caption]` | `{hidden: ?number, text: ?string}` | the status line under the canvas: the host's own text, or its count of edges not sent (the library never counts what it was not sent) |
+| `[notices]` | `Array&lt;{id: string, text: string, tone: ?string}&gt;` | lines the host wants shown on the card, each announced once |
 | `[live]` | `{throttleMs: number}` | changes by applyTransaction are drawn at most once a window (default 200 ms) |
 | `[minimap=true]` | `boolean` |  |
 | `[animate=true]` | `boolean` | false (or the page's reduced motion): no animated layout |
@@ -22155,7 +22380,7 @@ What one frame draws.
 | `edges` | `Object[]` | the visible edges (id, source, target, label) |
 | `pos` | `Map&lt;string, {x: number, y: number}&gt;` |  |
 | `look` | `Map&lt;string, {r: number, colour: string, shape: string}&gt;` |  |
-| `edgeLook` | `Map&lt;string, {width: number}&gt;` |  |
+| `edgeLook` | `Map&lt;string, {width: number, colour: ?string, line: string, end: string, flow: boolean}&gt;` |  |
 | `frames` | `Array&lt;{id: string, label: string, x: number, y: number, w: number, h: number}&gt;` | group frames |
 | `selected` | `Set&lt;string&gt;` |  |
 | `path` | `?{nodes: Set&lt;string&gt;, edges: Set&lt;string&gt;}` |  |
@@ -22167,6 +22392,30 @@ What one frame draws.
 | `lasso` | `?Array&lt;{x: number, y: number}&gt;` | screen points |
 | `[highlight]` | `?Set&lt;string&gt;` | nodes a search or a host marked: each drawn with a ring, the others dimmed unless dim is false |
 | `[dim=true]` | `boolean` | false: the highlight rings its nodes and dims nothing |
+| `[marks]` | `?{nodes: Map&lt;string, string&gt;, edges: Map&lt;string, string&gt;}` | a diff's marks (added, removed, changed) |
+| `[phase=0]` | `number` | the dash offset of the edges that flow |
+
+#### `GraphDiff` : `Object`
+
+The diff a host computed: what is new, what is gone, what changed (by id, with the names of the fields that changed).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[added]` | `{nodes: ?import('./drishti_graph-model.js').GraphNodeInput[], edges: ?import('./drishti_graph-model.js').GraphEdgeInput[]}` |  |
+| `[removed]` | `{nodes: ?string[], edges: ?string[]}` |  |
+| `[changed]` | `{nodes: ?Array&lt;{id: string, fields: ?string[]}&gt;, edges: ?Array&lt;{id: string, fields: ?string[]}&gt;}` |  |
+
+#### `LayoutRequest` : `Object`
+
+What a layout request carries.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `number` |  |
+| `name` | `string` | the layout |
+| `nodes` | `Object[]` | {id, label, type, group, pinned, x, y, rank, &lt;the grouped attribute&gt;} |
+| `edges` | `Object[]` | {source, target, weight} |
+| `options` | `Object` | the layout's options with fixed and start as [id, {x, y}] lists and rank as hasRank |
 
 #### `LayoutOptions` : `Object`
 
@@ -22262,6 +22511,18 @@ A measure the nodes carry: its words, format and whether it adds up.
 | `[format]` | `*` | a drishti-core format name (money, compact, pct2 ...) |
 | `[additive=true]` | `boolean` | false: a group's or a selection's figure is never a sum (the host's hook gives it, or none is shown) |
 
+#### `GraphEdgeType` : `Object`
+
+An edge type's (or status word's) look: the host's words, never the library's.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[label]` | `string` |  |
+| `[tone]` | `string` | a tone (accent, good, bad ...); none: the muted colour |
+| `[line='solid']` | `('solid'\|'dashed'\|'dotted')` |  |
+| `[end='arrow']` | `('arrow'\|'cross'\|'none')` | the end at the target |
+| `[flow=false]` | `boolean` | a moving dash while the view animates |
+
 #### `GraphType` : `Object`
 
 A node type's look and words.
@@ -22295,6 +22556,8 @@ The legend of a scene.
 | `colour` | `?{kind: string, field: string, label: string, items: Array&lt;{value: string, label: string, colour: string, shape: string}&gt;, lo: number, hi: number, loText: string, hiText: string, colours: string[]}` |  |
 | `size` | `?{field: string, label: string, samples: Array&lt;{value: number, text: string, r: number}&gt;}` |  |
 | `types` | `Array&lt;{type: string, label: string, count: number, shown: number, off: boolean, shape: string, colour: string}&gt;` |  |
+| `[changes]` | `?{label: string, added: number, removed: number, changed: number}` | the diff's counts, while one is shown |
+| `edges` | `Array&lt;{key: string, label: string, colour: ?string, line: string, end: string, count: number}&gt;` | the edge words in use, each with its line and end |
 
 #### `TerminalLine` : `Object`
 
