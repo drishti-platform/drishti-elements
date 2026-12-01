@@ -20,7 +20,8 @@
    or unified, highlighted by the same languages, without CodeMirror). Until CodeMirror is on the page the text sits in a plain text
    area, so the value is never lost. */
 import { staticUrl, loadScript, loadStyle, announce, h } from '../../drishti-core/src/drishti_index.js';
-import { MODES, defineModes, tokens } from './drishti_code-modes.js';
+import { modes, defineModes, tokens } from './drishti_code-modes.js';
+import { jsonComplete, jsonLint } from './drishti_code-json.js';
 import { wordAt, completions, insertText, lineDiff, sideBySide, diffStats } from './drishti_code-text.js';
 import { InputBase, Listbox, Popover, debounce } from './drishti_inputs-dom.js';
 
@@ -73,7 +74,7 @@ export function ensureCodeMirror(given) {
 /**
  * @typedef {Object} CodeEditorOptions
  * @property {string} [value]
- * @property {('rachana'|'yaml'|'python'|'text')} [mode='rachana']
+ * @property {('rachana'|'yaml'|'json'|'python'|'javascript'|'html'|'text')} [mode='rachana'] a built-in language, or the name of one the host added with registerMode
  * @property {boolean} [readOnly=false]
  * @property {boolean} [lineNumbers=true]
  * @property {(number|'auto')} [height=200] px, or 'auto': the editor grows with its text (a formula bar), between minHeight and maxHeight
@@ -82,7 +83,8 @@ export function ensureCodeMirror(given) {
  * @property {import('./drishti_code-text.js').CatalogueEntry[]} [catalogue] the functions completion offers
  * @property {function({word: string, line: string, ch: number, mode: string}): (Promise<Array>|Array)} [complete] the completion hook
  *   (the server's catalogue); answers CatalogueEntry objects
- * @property {function(string): (Promise<LintProblem[]>|LintProblem[])} [lint] the lint hook
+ * @property {function(string): (Promise<LintProblem[]>|LintProblem[])} [lint] the lint hook (mode json without one: parse errors, and with jsonSchema the schema's problems)
+ * @property {Object} [jsonSchema] a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched
  * @property {number} [lintDelay=400] ms after typing stops
  * @property {string} [label]
  * @property {number} [indentUnit=2] spaces an indent is (Python: 4)
@@ -110,7 +112,11 @@ export class CodeEditor extends InputBase {
     super(host, options, 'di-code');
     const o = this.o = Object.assign({ mode: 'rachana', lineNumbers: true, height: 200, lintDelay: 400, value: '', indentUnit: 2 }, this.o);
     if (o.singleLine) { o.value = oneLine(o.value); }
-    if (!MODES[o.mode]) { throw new Error('no code mode ' + o.mode + ' (' + Object.keys(MODES).join(', ') + ')'); }
+    if (!modes()[o.mode]) { throw new Error('no code mode ' + o.mode + ' (' + Object.keys(modes()).join(', ') + ')'); }
+    if (o.mode === 'json') {                                                           // the schema's help, unless the host gave its own hooks
+      if (!o.lint) { o.lint = (text) => jsonLint(o.jsonSchema, text); }
+      if (!o.complete && o.jsonSchema) { o.complete = (ctx) => { const ls = ctx.text.split('\n'); let off = ctx.ch; for (let i = 0; i < ctx.lineNo; i++) { off += ls[i].length + 1; } return jsonComplete(o.jsonSchema, ctx.text, off); }; }
+    }
     this.value = String(o.value || '');
     this.problems = [];
     this.marks = [];
@@ -137,8 +143,9 @@ export class CodeEditor extends InputBase {
   /** @private CodeMirror in place of the text area */
   mount(CM) {
     if (!this.host.isConnected && !this.box.isConnected) { return null; }
-    const o = this.o, mode = MODES[o.mode];
+    const o = this.o, mode = modes()[o.mode];
     const go = () => {
+      defineModes(CM);                                                                   // a language registered after CodeMirror loaded
       this.area.remove();
       const cm = this.cm = CM(this.box, { value: this.value, mode: mode.cm, readOnly: o.readOnly ? true : false, lineNumbers: o.lineNumbers, gutters: ['di-lint-gutter', 'CodeMirror-linenumbers'],
         indentUnit: o.indentUnit, tabSize: o.indentUnit, indentWithTabs: false, lineWrapping: !!o.lineWrapping, screenReaderLabel: o.label || 'Code', extraKeys: this.extraKeys(),

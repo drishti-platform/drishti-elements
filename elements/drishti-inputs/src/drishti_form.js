@@ -23,8 +23,8 @@
    Live (no <form> of its own, no buttons: a change per field, for property panes and parts of a server form), steps (a field's step;
    Back and Next check the step's fields), named fields a surrounding server form submits, dependent lists, and custom widgets: the
    drawing is drishti_form-fields.js. */
-import { announce } from '../../drishti-core/src/drishti_index.js';
-import { fieldsOf, defaults, getPath, setPath, conditionHolds, validate, visibleValue, changes, currencyOf, offeredValues } from './drishti_schema.js';
+import { announce, isMasked } from '../../drishti-core/src/drishti_index.js';
+import { fieldsOf, defaults, getPath, setPath, conditionHolds, conditionProblems, validate, visibleValue, changes, currencyOf, offeredValues } from './drishti_schema.js';
 import { InputBase, uid } from './drishti_inputs-dom.js';
 import { Combobox } from './drishti_combobox.js';
 import { button } from './drishti_button.js';
@@ -84,6 +84,8 @@ export class Form extends InputBase {
     super(host, options, 'di-form');
     if (!this.o.schema || this.o.schema.type !== 'object') { throw new Error('a form needs an object schema'); }
     this.schema = this.o.schema;
+    /** @type {Array<{path: string, field: string, message: string}>} what is wrong with the schema's `when` conditions (also drawn at the top of the form) */
+    this.schemaProblems = conditionProblems(this.schema);
     this.initial = this.o.value ? JSON.parse(JSON.stringify(this.o.value)) : defaults(this.schema);
     this.values = JSON.parse(JSON.stringify(this.initial));
     this.touched = new Set();
@@ -119,6 +121,10 @@ export class Form extends InputBase {
     this.summary = this.el('div', { cls: 'di-form-summary', attrs: { role: 'alert', hidden: true, tabindex: '-1' } });
     this.banner = this.el('div', { cls: 'di-form-banner', attrs: { role: 'status', hidden: true } });
     this.form.append(this.summary, this.banner);
+    if (this.schemaProblems.length) {                                              // a condition that cannot be read: said, never a silently hidden field
+      this.form.appendChild(this.el('div', { cls: 'di-form-schema', attrs: { role: 'alert' } }, [this.el('b', { text: 'The form has ' + (this.schemaProblems.length === 1 ? 'a condition' : this.schemaProblems.length + ' conditions') + ' it cannot read:' }),
+        this.el('ul', {}, this.schemaProblems.map((p) => this.el('li', { text: p.message, data: { path: p.path } })))]));
+    }
     if (this.o.steps && this.o.steps.length) { this.form.appendChild(this.stepBar()); }
     const body = this.el('div', { cls: 'di-form-body' });
     fieldsOf(this.schema, '').forEach((f) => body.appendChild(this.field(f)));
@@ -233,6 +239,7 @@ export class Form extends InputBase {
   // ---- state ----------------------------------------------------------------------------------------------------------------------------
   /** @private a field's value changed */
   change(path, value, redraw) {
+    if (isMasked(getPath(this.values, path))) { return; }          // a restricted value cannot be edited
     this.values = setPath(this.values, path, value);
     delete this.server[path];
     const dependents = this.narrow(path);                   // a dependent list follows what was chosen here: only it is drawn again

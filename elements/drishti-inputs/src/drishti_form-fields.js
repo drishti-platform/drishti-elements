@@ -20,7 +20,7 @@
    objects) or by a custom widget a page defines (defineWidget, or the form's widgets option). A field with a name is submitted by a
    surrounding server form: a native control carries the name, a picker writes hidden inputs. A field's hook puts data attributes on its
    control, so tutorials and tests find it. */
-import { formatNumber } from '../../drishti-core/src/drishti_index.js';
+import { formatNumber, isMasked, maskChip } from '../../drishti-core/src/drishti_index.js';
 import { fieldsOf, getPath, parseField, words, currencyOf, offeredValues } from './drishti_schema.js';
 import { DatePicker } from './drishti_date-picker.js';
 import { DateRangePicker } from './drishti_date-range.js';
@@ -112,6 +112,12 @@ export function drawField(form, f) {
   const set = (val) => form.change(f.path, val);
   const touch = () => { form.touched.add(f.path); form.refresh(); };
   const named = (el) => { if (fs.name && el) { el.setAttribute('name', fs.name); } return el; };
+  if (isMasked(v) && fs.type !== 'object' && !(fs.type === 'array' && fs.items && fs.items.type === 'object')) {   // a restricted value: the chip, never an input
+    part.masked = true;
+    const chip = maskChip(form.doc, v, { words: true });
+    wrap.append(label(null), form.el('span', { cls: 'di-form-masked' }, [chip]), help || '', msg);
+    return wrap;
+  }
   if (fs.type === 'object') {
     const box = form.el('fieldset', { cls: 'di-fieldset' }, [form.el('legend', { text: f.label })]);
     if (help) { box.appendChild(help); }

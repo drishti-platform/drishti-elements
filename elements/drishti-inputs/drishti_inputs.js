@@ -488,8 +488,190 @@
     }
     return { "CALENDAR_RULES": CALENDAR_RULES, "easterSunday": easterSunday, "ruleDate": ruleDate, "HolidayCalendar": HolidayCalendar, "defineCalendar": defineCalendar, "calendar": calendar, "DATE_PRESETS": DATE_PRESETS, "resolvePreset": resolvePreset, "parseDateInput": parseDateInput, "monthGrid": monthGrid, "shiftDate": shiftDate };
   })();
+  /* ---- src/drishti_code-json.js ---- */
+  __m["src/drishti_code-json.js"] = (function () {
+    function jsonMode() {
+      return {
+        startState: () => ({}),
+        token: (stream) => {
+          if (stream.eatSpace()) { return null; }
+          if (stream.match(/^"(?:[^"\\]|\\.)*"?/)) { return stream.match(/^\s*:/, false) ? 'property' : 'string'; }
+          if (stream.match(/^-?\d+(\.\d+)?([eE][-+]?\d+)?/)) { return 'number'; }
+          if (stream.match(/^(true|false|null)\b/)) { return 'atom'; }
+          if (stream.match(/^[{}[\]]/)) { return 'bracket'; }
+          if (stream.match(/^[,:]/)) { return null; }
+          stream.next();
+          return 'error';
+        }
+      };
+    }
+    function resolve(root, s) {
+      for (let n = 0; s && typeof s === 'object' && typeof s.$ref === 'string' && n < 20; n++) {
+        if (s.$ref.indexOf('#/') !== 0) { return null; }
+        s = s.$ref.slice(2).split('/').reduce((o, k) => (o && typeof o === 'object' ? o[k.replace(/~1/g, '/').replace(/~0/g, '~')] : undefined), root);
+      }
+      return s && typeof s === 'object' ? s : null;
+    }
+    function schemaAt(root, parts) {
+      let s = resolve(root, root);
+      for (const p of parts) {
+        if (!s) { return null; }
+        if (typeof p === 'number') { s = resolve(root, Array.isArray(s.items) ? s.items[p] : s.items); } else { s = resolve(root, s.properties && s.properties[p] !== undefined ? s.properties[p] : typeof s.additionalProperties === 'object' ? s.additionalProperties : null); }
+      }
+      return s;
+    }
+    function jsonContext(text, offset) {
+      const stack = [];
+      const top = () => stack[stack.length - 1];
+      const partOf = (f) => (f.t === 'a' ? f.idx : f.key);
+      let i = 0;
+      const scalarDone = () => { const f = top(); if (f) { f.state = 'after'; } };
+      while (i < offset) {
+        const c = text.charAt(i), f = top();
+        if (c === ' ' || c === '\n' || c === '\t' || c === '\r') { i++; continue; }
+        if (c === '"') {
+          let j = i + 1;
+          while (j < text.length && text.charAt(j) !== '"' && text.charAt(j) !== '\n') { j += text.charAt(j) === '\\' ? 2 : 1; }
+          if (j >= offset) { return finish(stack, text, offset, i + 1, true); }
+          const s = text.slice(i + 1, j);
+          if (f && f.t === 'o' && f.state === 'key') { f.key = s; f.state = 'colon'; } else { scalarDone(); }
+          i = j + 1; continue;
+        }
+        if (c === ':') { if (f && f.t === 'o') { f.state = 'value'; } i++; continue; }
+        if (c === ',') { if (f) { if (f.t === 'o') { if (f.key !== null) { f.seen.push(f.key); } f.key = null; f.state = 'key'; } else { f.idx++; f.state = 'value'; } } i++; continue; }
+        if (c === '{' || c === '[') { stack.push({ t: c === '{' ? 'o' : 'a', state: c === '{' ? 'key' : 'value', key: null, idx: 0, seen: [] }); i++; continue; }
+        if (c === '}' || c === ']') { stack.pop(); scalarDone(); i++; continue; }
+        let j = i; while (j < offset && !/[\s,:{}[\]"]/.test(text.charAt(j))) { j++; }
+        if (j >= offset) { return finish(stack, text, offset, i, false); }
+        scalarDone(); i = j > i ? j : i + 1;
+      }
+      return finish(stack, text, offset, offset, false);
+      function finish(st, tx, off, from, inString) {
+        const f = st[st.length - 1], path = st.slice(0, -1).map(partOf);
+        const closed = inString && tx.charAt(off) === '"';
+        if (!f) { return { path: [], expect: 'value', key: null, seen: [], word: tx.slice(from, off), from: from, inString: inString, closed: closed }; }
+        const key = f.t === 'o' && f.state === 'value' ? f.key : null;
+        return { path: path, expect: f.t === 'o' && f.state === 'key' ? 'key' : 'value', key: key, idx: f.t === 'a' ? f.idx : null, container: f.t, seen: f.seen.slice(), word: tx.slice(from, off), from: from, inString: inString, closed: closed };
+      }
+    }
+    function jsonComplete(schema, text, offset) {
+      if (!schema) { return []; }
+      const c = jsonContext(text, offset), lineStart = text.lastIndexOf('\n', offset - 1) + 1, from = c.from - lineStart, to = offset - lineStart;
+      const word = c.word.toLowerCase();
+      if (c.expect === 'key') {
+        const s = schemaAt(schema, c.path);
+        if (!s || !s.properties) { return []; }
+        return Object.keys(s.properties).filter((k) => c.seen.indexOf(k) < 0 && k.toLowerCase().indexOf(word) === 0).map((k) => {
+          const d = resolve(schema, s.properties[k]);
+          return { name: k, kind: 'property', description: d && d.description ? String(d.description) : (d && d.type ? String(d.type) : ''), insert: c.inString ? k + (c.closed ? '' : '"') : JSON.stringify(k), from: from, to: to };
+        });
+      }
+      const parts = c.key !== null ? c.path.concat([c.key]) : c.container === 'a' ? c.path.concat([c.idx]) : null;
+      const s = parts ? schemaAt(schema, parts) : schemaAt(schema, []);
+      if (!s || !Array.isArray(s.enum)) { return []; }
+      return s.enum.filter((v) => String(v).toLowerCase().indexOf(word.replace(/^"/, '')) === 0 || !word).map((v) => {
+        const str = typeof v === 'string';
+        return { name: String(v), kind: 'value', description: s.description ? String(s.description) : '', insert: str ? (c.inString ? v + (c.closed ? '' : '"') : JSON.stringify(v)) : JSON.stringify(v), from: from, to: to };
+      });
+    }
+    function parseJson(text) {
+      const pos = new Map();
+      let i = 0, depth = 0;
+      const fail = (m, at) => { const e = new Error(m); e.offset = at === undefined ? i : at; throw e; };
+      const ws = () => { while (i < text.length && /\s/.test(text.charAt(i))) { i++; } };
+      const key = (p) => JSON.stringify(p);
+      const value = (p) => {
+        ws();
+        const start = i, c = text.charAt(i);
+        let v;
+        if (++depth > 200) { fail('Too deeply nested'); }
+        if (c === '{') {
+          i++; v = {}; ws();
+          if (text.charAt(i) === '}') { i++; } else {
+            for (;;) {
+              ws();
+              if (text.charAt(i) !== '"') { fail('A property name in double quotes is expected'); }
+              const ks = i, k = str(); ws();
+              if (text.charAt(i) !== ':') { fail('A colon is expected after the property name'); }
+              i++;
+              const cp = p.concat([k]);
+              pos.set(key(cp) + '#key', { start: ks, end: ks + JSON.stringify(k).length });
+              v[k] = value(cp); ws();
+              if (text.charAt(i) === ',') { i++; continue; }
+              if (text.charAt(i) === '}') { i++; break; }
+              fail('A comma or a closing brace is expected');
+            }
+          }
+        } else if (c === '[') {
+          i++; v = []; ws();
+          if (text.charAt(i) === ']') { i++; } else {
+            for (;;) {
+              v.push(value(p.concat([v.length]))); ws();
+              if (text.charAt(i) === ',') { i++; continue; }
+              if (text.charAt(i) === ']') { i++; break; }
+              fail('A comma or a closing bracket is expected');
+            }
+          }
+        } else if (c === '"') { v = str(); } else {
+          const m = /^(-?\d+(\.\d+)?([eE][-+]?\d+)?|true|false|null)/.exec(text.slice(i));
+          if (!m) { fail(i >= text.length ? 'The text ends too soon' : 'A value is expected here'); }
+          v = JSON.parse(m[0]); i += m[0].length;
+        }
+        depth--;
+        pos.set(key(p), { start: start, end: i });
+        return v;
+      };
+      const str = () => {
+        const s = i; i++;
+        while (i < text.length && text.charAt(i) !== '"') { if (text.charAt(i) === '\n') { fail('A string cannot run over a line', s); } i += text.charAt(i) === '\\' ? 2 : 1; }
+        if (i >= text.length) { fail('A string is not closed', s); }
+        i++;
+        try { return JSON.parse(text.slice(s, i)); } catch (e) { return fail('A bad escape in a string', s); }
+      };
+      try {
+        const v = value([]); ws();
+        if (i < text.length) { fail('Text after the end of the value'); }
+        return { ok: true, value: v, pos: pos, key: key };
+      } catch (e) { return { ok: false, error: { message: e.message, offset: e.offset === undefined ? i : e.offset } }; }
+    }
+    function place(text, start, end) {
+      const before = text.slice(0, start), line = before.split('\n').length, ls = before.lastIndexOf('\n') + 1, le = text.indexOf('\n', start), lineEnd = le < 0 ? text.length : le;
+      return { line: line, from: start - ls, to: Math.max(start - ls + 1, Math.min(end, lineEnd) - ls) };
+    }
+    const typeOf = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v === 'number' ? (Number.isInteger(v) ? 'integer' : 'number') : typeof v);
+    function jsonLint(schema, text) {
+      if (!String(text).trim()) { return []; }
+      const r = parseJson(String(text));
+      if (!r.ok) { const p = place(text, Math.min(r.error.offset, text.length), r.error.offset + 1); return [{ line: p.line, from: p.from, to: p.to, severity: 'error', message: r.error.message }]; }
+      if (!schema) { return []; }
+      const out = [], at = (parts, sub) => r.pos.get(r.key(parts) + (sub || '')) || r.pos.get(r.key([])) || { start: 0, end: 1 };
+      const say = (parts, message, sub) => { if (out.length < 200) { const a = at(parts, sub), p = place(text, a.start, a.end); out.push({ line: p.line, from: p.from, to: p.to, severity: 'error', message: message }); } };
+      const name = (parts) => (parts.length ? parts.map((k, n) => (typeof k === 'number' ? '[' + k + ']' : (n ? '.' : '') + k)).join('') : 'the root');
+      const walk = (s, v, parts) => {
+        s = resolve(schema, s);
+        if (!s || out.length >= 200) { return; }
+        const actual = typeOf(v);
+        if (s.type !== undefined) {
+          const want = [].concat(s.type);
+          if (want.indexOf(actual) < 0 && !(actual === 'integer' && want.indexOf('number') >= 0)) { say(parts, name(parts) + ' must be ' + want.join(' or ') + ', not ' + actual); return; }
+        }
+        if (Array.isArray(s.enum) && !s.enum.some((e) => JSON.stringify(e) === JSON.stringify(v))) { say(parts, name(parts) + ' must be one of ' + s.enum.map((e) => JSON.stringify(e)).join(', ')); }
+        if (actual === 'object') {
+          (Array.isArray(s.required) ? s.required : []).forEach((k) => { if (!Object.prototype.hasOwnProperty.call(v, k)) { say(parts, name(parts) + ' needs "' + k + '"'); } });
+          Object.keys(v).forEach((k) => {
+            const own = s.properties && Object.prototype.hasOwnProperty.call(s.properties, k);
+            if (own) { walk(s.properties[k], v[k], parts.concat([k])); } else if (s.additionalProperties === false) { say(parts.concat([k]), '"' + k + '" is not allowed in ' + name(parts), '#key'); } else if (s.additionalProperties && typeof s.additionalProperties === 'object') { walk(s.additionalProperties, v[k], parts.concat([k])); }
+          });
+        } else if (actual === 'array' && s.items) { v.forEach((x, n) => walk(Array.isArray(s.items) ? s.items[n] : s.items, x, parts.concat([n]))); }
+      };
+      walk(schema, r.value, []);
+      return out;
+    }
+    return { "jsonMode": jsonMode, "jsonContext": jsonContext, "jsonComplete": jsonComplete, "jsonLint": jsonLint };
+  })();
   /* ---- src/drishti_code-modes.js ---- */
   __m["src/drishti_code-modes.js"] = (function () {
+    var jsonMode = __m["src/drishti_code-json.js"].jsonMode;
     const RACHANA_WORDS = /^(and|or|not|if|then|else|in|is|between|case|when|end)\b/i;
     const ATOMS = /^(true|false|null)\b/i;
     function rachanaMode() {
@@ -566,13 +748,28 @@
     const MODES = Object.freeze({
       rachana: { cm: 'drishti-rachana', ours: rachanaMode },
       yaml: { cm: 'rachana-yaml', ours: yamlMode },
+      json: { cm: 'drishti-json', ours: jsonMode },
       python: { cm: 'python', vendor: 'vendor/codemirror/mode/python/python.js' },
       javascript: { cm: 'drishti-script', ours: scriptMode },
       html: { cm: 'drishti-script', ours: scriptMode },
       text: { cm: null }
     });
+    const EXTRA = new Map();
+    function registerMode(name, def) {
+      if (!/^[a-z][a-z0-9-]*$/.test(String(name))) { throw new Error('registerMode: "' + name + '" is not a language name (lower-case letters, digits and dashes)'); }
+      if (Object.prototype.hasOwnProperty.call(MODES, name)) { throw new Error('registerMode: ' + name + ' is a built-in language and cannot be taken'); }
+      if (!def || typeof def.cm !== 'string' || !def.cm || (typeof def.ours !== 'function' && typeof def.vendor !== 'string')) { throw new Error('registerMode: ' + name + ' needs cm (a mode name) and ours (a function) or vendor (a path)'); }
+      EXTRA.set(name, Object.freeze({ cm: def.cm, ours: def.ours, vendor: def.vendor, label: def.label || name }));
+      return () => { EXTRA.delete(name); };
+    }
+    function modes() {
+      const out = Object.assign({}, MODES);
+      EXTRA.forEach((v, k) => { out[k] = v; });
+      return out;
+    }
     function defineModes(CM) {
-      Object.keys(MODES).forEach((k) => { const m = MODES[k]; if (m.ours && !(CM.modes && CM.modes[m.cm] && CM.modes[m.cm].drishti)) { const f = () => m.ours(); f.drishti = true; CM.defineMode(m.cm, f); CM.modes[m.cm].drishti = true; } });
+      const all = modes();
+      Object.keys(all).forEach((k) => { const m = all[k]; if (m.ours && !(CM.modes && CM.modes[m.cm] && CM.modes[m.cm].drishti)) { const f = () => m.ours(); f.drishti = true; CM.defineMode(m.cm, f); CM.modes[m.cm].drishti = true; } });
     }
     class MiniStream {
       constructor(line) { this.string = line; this.pos = 0; this.start = 0; }
@@ -596,7 +793,7 @@
       current() { return this.string.slice(this.start, this.pos); }
     }
     function tokens(lang, text) {
-      const m = MODES[lang] && MODES[lang].ours ? MODES[lang].ours() : null;
+      const def = modes()[lang], m = def && def.ours ? def.ours() : null;
       const state = m ? m.startState() : null;
       return String(text).split('\n').map((line) => {
         if (!m) { return [{ text: line, style: null }]; }
@@ -612,7 +809,7 @@
         return out;
       });
     }
-    return { "rachanaMode": rachanaMode, "yamlMode": yamlMode, "scriptMode": scriptMode, "MODES": MODES, "defineModes": defineModes, "MiniStream": MiniStream, "tokens": tokens };
+    return { "rachanaMode": rachanaMode, "yamlMode": yamlMode, "scriptMode": scriptMode, "MODES": MODES, "registerMode": registerMode, "modes": modes, "defineModes": defineModes, "MiniStream": MiniStream, "tokens": tokens };
   })();
   /* ---- src/drishti_code-text.js ---- */
   __m["src/drishti_code-text.js"] = (function () {
@@ -694,7 +891,8 @@
   /* ---- src/drishti_code-editor.js ---- */
   __m["src/drishti_code-editor.js"] = (function () {
     var staticUrl = __lib("drishti-core").staticUrl, loadScript = __lib("drishti-core").loadScript, loadStyle = __lib("drishti-core").loadStyle, announce = __lib("drishti-core").announce, h = __lib("drishti-core").h;
-    var MODES = __m["src/drishti_code-modes.js"].MODES, defineModes = __m["src/drishti_code-modes.js"].defineModes, tokens = __m["src/drishti_code-modes.js"].tokens;
+    var modes = __m["src/drishti_code-modes.js"].modes, defineModes = __m["src/drishti_code-modes.js"].defineModes, tokens = __m["src/drishti_code-modes.js"].tokens;
+    var jsonComplete = __m["src/drishti_code-json.js"].jsonComplete, jsonLint = __m["src/drishti_code-json.js"].jsonLint;
     var wordAt = __m["src/drishti_code-text.js"].wordAt, completions = __m["src/drishti_code-text.js"].completions, insertText = __m["src/drishti_code-text.js"].insertText, lineDiff = __m["src/drishti_code-text.js"].lineDiff, sideBySide = __m["src/drishti_code-text.js"].sideBySide, diffStats = __m["src/drishti_code-text.js"].diffStats;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Listbox = __m["src/drishti_inputs-dom.js"].Listbox, Popover = __m["src/drishti_inputs-dom.js"].Popover, debounce = __m["src/drishti_inputs-dom.js"].debounce;
     let cmReady = null;
@@ -722,7 +920,11 @@
         super(host, options, 'di-code');
         const o = this.o = Object.assign({ mode: 'rachana', lineNumbers: true, height: 200, lintDelay: 400, value: '', indentUnit: 2 }, this.o);
         if (o.singleLine) { o.value = oneLine(o.value); }
-        if (!MODES[o.mode]) { throw new Error('no code mode ' + o.mode + ' (' + Object.keys(MODES).join(', ') + ')'); }
+        if (!modes()[o.mode]) { throw new Error('no code mode ' + o.mode + ' (' + Object.keys(modes()).join(', ') + ')'); }
+        if (o.mode === 'json') {                                                           // the schema's help, unless the host gave its own hooks
+          if (!o.lint) { o.lint = (text) => jsonLint(o.jsonSchema, text); }
+          if (!o.complete && o.jsonSchema) { o.complete = (ctx) => { const ls = ctx.text.split('\n'); let off = ctx.ch; for (let i = 0; i < ctx.lineNo; i++) { off += ls[i].length + 1; } return jsonComplete(o.jsonSchema, ctx.text, off); }; }
+        }
         this.value = String(o.value || '');
         this.problems = [];
         this.marks = [];
@@ -747,8 +949,9 @@
       }
       mount(CM) {
         if (!this.host.isConnected && !this.box.isConnected) { return null; }
-        const o = this.o, mode = MODES[o.mode];
+        const o = this.o, mode = modes()[o.mode];
         const go = () => {
+          defineModes(CM);                                                                   // a language registered after CodeMirror loaded
           this.area.remove();
           const cm = this.cm = CM(this.box, { value: this.value, mode: mode.cm, readOnly: o.readOnly ? true : false, lineNumbers: o.lineNumbers, gutters: ['di-lint-gutter', 'CodeMirror-linenumbers'],
             indentUnit: o.indentUnit, tabSize: o.indentUnit, indentWithTabs: false, lineWrapping: !!o.lineWrapping, screenReaderLabel: o.label || 'Code', extraKeys: this.extraKeys(),
@@ -2406,7 +2609,7 @@
   })();
   /* ---- src/drishti_schema.js ---- */
   __m["src/drishti_schema.js"] = (function () {
-    var formatNumber = __lib("drishti-core").formatNumber, formatDate = __lib("drishti-core").formatDate, isoDate = __lib("drishti-core").isoDate, parseNumberText = __lib("drishti-core").parseNumberText, isObject = __lib("drishti-core").isObject;
+    var formatNumber = __lib("drishti-core").formatNumber, formatDate = __lib("drishti-core").formatDate, isoDate = __lib("drishti-core").isoDate, parseNumberText = __lib("drishti-core").parseNumberText, isObject = __lib("drishti-core").isObject, isMasked = __lib("drishti-core").isMasked;
     var parseTime = __m["src/drishti_time-picker.js"].parseTime, parseDateTime = __m["src/drishti_time-picker.js"].parseDateTime;
     var identityMap = __m["src/drishti_column-map-rules.js"].identityMap, mapProblems = __m["src/drishti_column-map-rules.js"].mapProblems;
     function words(key) {
@@ -2439,6 +2642,7 @@
       if (cond.all) { return cond.all.every((c) => conditionHolds(c, values, path)); }
       if (cond.any) { return cond.any.some((c) => conditionHolds(c, values, path)); }
       if (cond.not) { return !conditionHolds(cond.not, values, path); }
+      if (typeof cond.field !== 'string' || !cond.field) { return true; }
       const v = getPath(values, sibling(path, cond.field));
       if ('equals' in cond) { return v === cond.equals; }
       if ('notEquals' in cond) { return v !== cond.notEquals; }
@@ -2451,7 +2655,36 @@
       if (cond.truthy) { return !!v && !(Array.isArray(v) && !v.length); }
       if (cond.falsy) { return !v || (Array.isArray(v) && !v.length); }
       if (cond.empty) { return v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length); }
-      throw new Error('a condition needs equals, notEquals, in, notIn, gt, gte, lt, lte, truthy, falsy or empty: ' + JSON.stringify(cond));
+      return true;                                                  // a condition that cannot be read never hides a field (conditionProblems says what is wrong with it)
+    }
+    const CONDITION_WORDS = Object.freeze(['equals', 'notEquals', 'in', 'notIn', 'gt', 'gte', 'lt', 'lte', 'truthy', 'falsy', 'empty']);
+    function conditionProblems(schema) {
+      const known = new Set(), asked = [];
+      const walk = (sch, base) => fieldsOf(sch, base).forEach((f) => {
+        known.add(f.path);
+        if (f.field.when !== undefined) { asked.push(f); }
+        if (f.field.type === 'object') { walk(f.field, f.path); }
+        if (f.field.type === 'array' && f.field.items && f.field.items.type === 'object') { known.add(f.path + '[]'); walk(f.field.items, f.path + '[]'); }
+      });
+      walk(schema, '');
+      const out = [];
+      const flat = (p) => String(p).replace(/\[\d+\]/g, '[]');
+      const check = (c, f) => {
+        const say = (m) => out.push({ path: f.path, field: f.label, message: f.label + ': ' + m });
+        if (!c || typeof c !== 'object' || Array.isArray(c)) { say('its "when" must be an object such as {field, equals}'); return; }
+        if (c.all !== undefined || c.any !== undefined) {
+          ['all', 'any'].forEach((k) => { if (c[k] !== undefined) { if (Array.isArray(c[k])) { c[k].forEach((x) => check(x, f)); } else { say('"' + k + '" in its "when" must be a list of conditions'); } } });
+          return;
+        }
+        if (c.not !== undefined) { check(c.not, f); return; }
+        const word = CONDITION_WORDS.filter((w) => w in c);
+        if (!word.length) { const bad = Object.keys(c).filter((k) => k !== 'field'); say('its "when" has ' + (bad.length ? 'no known test ("' + bad.join('", "') + '" is not one)' : 'no test') + '; use ' + CONDITION_WORDS.join(', ')); }
+        if (typeof c.field !== 'string' || !c.field) { say('its "when" names no field to look at'); return; }
+        const target = flat(c.field.charAt(0) === '/' ? c.field.slice(1) : sibling(f.path, c.field));
+        if (!known.has(target)) { say('its "when" looks at "' + c.field + '", which is not a field of this form'); }
+      };
+      asked.forEach((f) => check(f.field.when, f));
+      return out;
     }
     function fieldsOf(schema, base) {
       const props = schema.properties || {}, req = schema.required || [];
@@ -2569,6 +2802,7 @@
           labels[f.path] = f.label;
           if (!conditionHolds(f.field.when, values, f.path)) { return; }
           const v = getPath(values, f.path);
+          if (isMasked(v)) { return; }                                  // a restricted value is not the person's to fix: nothing to validate
           const why = fieldProblem(f.field, v, { label: f.label, required: f.required, values: values, path: f.path, labelOf: label });
           if (why) { errors[f.path] = why; }
           if (f.field.type === 'object' && v) { visit(f.field, f.path); }
@@ -2586,7 +2820,7 @@
         if (!v || typeof v !== 'object') { return v; }
         const out = {};
         fieldsOf(sch, base).forEach((f) => {
-          if (!conditionHolds(f.field.when, values, f.path) || v[f.key] === undefined) { return; }
+          if (!conditionHolds(f.field.when, values, f.path) || v[f.key] === undefined || isMasked(v[f.key])) { return; }   // a restricted value is never submitted
           const x = v[f.key];
           if (f.field.type === 'object') { out[f.key] = strip(f.field, x, f.path); }
           else if (f.field.type === 'array' && f.field.items && f.field.items.type === 'object' && Array.isArray(x)) { out[f.key] = x.map((it, i) => strip(f.field.items, it, f.path + '[' + i + ']')); }
@@ -2598,6 +2832,7 @@
     }
     function changes(before, after, base) {
       const out = [], p = base || '';
+      if (isMasked(before) || isMasked(after)) { return out; }                                // a restricted value was never the person's: no change to show
       if (isObject(before) || isObject(after)) {
         const keys = new Set(Object.keys(before || {}).concat(Object.keys(after || {})));
         keys.forEach((k) => out.push.apply(out, changes((before || {})[k], (after || {})[k], p ? p + '.' + k : k)));
@@ -2620,7 +2855,7 @@
       if (field.type === 'datetime') { const x = parseDateTime(t); return x ? { value: x, error: null } : { value: undefined, error: L + ' must be a date and a time such as 2026-12-31 17:00' }; }
       return { value: t, error: null };
     }
-    return { "words": words, "pathParts": pathParts, "getPath": getPath, "setPath": setPath, "conditionHolds": conditionHolds, "fieldsOf": fieldsOf, "defaults": defaults, "fieldProblem": fieldProblem, "currencyOf": currencyOf, "offeredValues": offeredValues, "validate": validate, "visibleValue": visibleValue, "changes": changes, "parseField": parseField };
+    return { "words": words, "pathParts": pathParts, "getPath": getPath, "setPath": setPath, "conditionHolds": conditionHolds, "conditionProblems": conditionProblems, "fieldsOf": fieldsOf, "defaults": defaults, "fieldProblem": fieldProblem, "currencyOf": currencyOf, "offeredValues": offeredValues, "validate": validate, "visibleValue": visibleValue, "changes": changes, "parseField": parseField };
   })();
   /* ---- src/drishti_multiselect.js ---- */
   __m["src/drishti_multiselect.js"] = (function () {
@@ -3034,7 +3269,7 @@
   })();
   /* ---- src/drishti_form-fields.js ---- */
   __m["src/drishti_form-fields.js"] = (function () {
-    var formatNumber = __lib("drishti-core").formatNumber;
+    var formatNumber = __lib("drishti-core").formatNumber, isMasked = __lib("drishti-core").isMasked, maskChip = __lib("drishti-core").maskChip;
     var fieldsOf = __m["src/drishti_schema.js"].fieldsOf, getPath = __m["src/drishti_schema.js"].getPath, parseField = __m["src/drishti_schema.js"].parseField, words = __m["src/drishti_schema.js"].words, currencyOf = __m["src/drishti_schema.js"].currencyOf, offeredValues = __m["src/drishti_schema.js"].offeredValues;
     var DatePicker = __m["src/drishti_date-picker.js"].DatePicker;
     var DateRangePicker = __m["src/drishti_date-range.js"].DateRangePicker;
@@ -3076,6 +3311,12 @@
       const set = (val) => form.change(f.path, val);
       const touch = () => { form.touched.add(f.path); form.refresh(); };
       const named = (el) => { if (fs.name && el) { el.setAttribute('name', fs.name); } return el; };
+      if (isMasked(v) && fs.type !== 'object' && !(fs.type === 'array' && fs.items && fs.items.type === 'object')) {   // a restricted value: the chip, never an input
+        part.masked = true;
+        const chip = maskChip(form.doc, v, { words: true });
+        wrap.append(label(null), form.el('span', { cls: 'di-form-masked' }, [chip]), help || '', msg);
+        return wrap;
+      }
       if (fs.type === 'object') {
         const box = form.el('fieldset', { cls: 'di-fieldset' }, [form.el('legend', { text: f.label })]);
         if (help) { box.appendChild(help); }
@@ -3292,8 +3533,8 @@
   })();
   /* ---- src/drishti_form.js ---- */
   __m["src/drishti_form.js"] = (function () {
-    var announce = __lib("drishti-core").announce;
-    var fieldsOf = __m["src/drishti_schema.js"].fieldsOf, defaults = __m["src/drishti_schema.js"].defaults, getPath = __m["src/drishti_schema.js"].getPath, setPath = __m["src/drishti_schema.js"].setPath, conditionHolds = __m["src/drishti_schema.js"].conditionHolds, validate = __m["src/drishti_schema.js"].validate, visibleValue = __m["src/drishti_schema.js"].visibleValue, changes = __m["src/drishti_schema.js"].changes, currencyOf = __m["src/drishti_schema.js"].currencyOf, offeredValues = __m["src/drishti_schema.js"].offeredValues;
+    var announce = __lib("drishti-core").announce, isMasked = __lib("drishti-core").isMasked;
+    var fieldsOf = __m["src/drishti_schema.js"].fieldsOf, defaults = __m["src/drishti_schema.js"].defaults, getPath = __m["src/drishti_schema.js"].getPath, setPath = __m["src/drishti_schema.js"].setPath, conditionHolds = __m["src/drishti_schema.js"].conditionHolds, conditionProblems = __m["src/drishti_schema.js"].conditionProblems, validate = __m["src/drishti_schema.js"].validate, visibleValue = __m["src/drishti_schema.js"].visibleValue, changes = __m["src/drishti_schema.js"].changes, currencyOf = __m["src/drishti_schema.js"].currencyOf, offeredValues = __m["src/drishti_schema.js"].offeredValues;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, uid = __m["src/drishti_inputs-dom.js"].uid;
     var Combobox = __m["src/drishti_combobox.js"].Combobox;
     var button = __m["src/drishti_button.js"].button;
@@ -3303,6 +3544,7 @@
         super(host, options, 'di-form');
         if (!this.o.schema || this.o.schema.type !== 'object') { throw new Error('a form needs an object schema'); }
         this.schema = this.o.schema;
+        this.schemaProblems = conditionProblems(this.schema);
         this.initial = this.o.value ? JSON.parse(JSON.stringify(this.o.value)) : defaults(this.schema);
         this.values = JSON.parse(JSON.stringify(this.initial));
         this.touched = new Set();
@@ -3332,6 +3574,10 @@
         this.summary = this.el('div', { cls: 'di-form-summary', attrs: { role: 'alert', hidden: true, tabindex: '-1' } });
         this.banner = this.el('div', { cls: 'di-form-banner', attrs: { role: 'status', hidden: true } });
         this.form.append(this.summary, this.banner);
+        if (this.schemaProblems.length) {                                              // a condition that cannot be read: said, never a silently hidden field
+          this.form.appendChild(this.el('div', { cls: 'di-form-schema', attrs: { role: 'alert' } }, [this.el('b', { text: 'The form has ' + (this.schemaProblems.length === 1 ? 'a condition' : this.schemaProblems.length + ' conditions') + ' it cannot read:' }),
+            this.el('ul', {}, this.schemaProblems.map((p) => this.el('li', { text: p.message, data: { path: p.path } })))]));
+        }
         if (this.o.steps && this.o.steps.length) { this.form.appendChild(this.stepBar()); }
         const body = this.el('div', { cls: 'di-form-body' });
         fieldsOf(this.schema, '').forEach((f) => body.appendChild(this.field(f)));
@@ -3411,6 +3657,7 @@
       removeItem(path, i) { const list = (getPath(this.values, path) || []).slice(); list.splice(i, 1); this.change(path, list, true); announce('Removed; ' + list.length + ' left'); }
       moveItem(path, i, d) { const list = (getPath(this.values, path) || []).slice(), x = list[i]; list.splice(i, 1); list.splice(i + d, 0, x); this.change(path, list, true); }
       change(path, value, redraw) {
+        if (isMasked(getPath(this.values, path))) { return; }          // a restricted value cannot be edited
         this.values = setPath(this.values, path, value);
         delete this.server[path];
         const dependents = this.narrow(path);                   // a dependent list follows what was chosen here: only it is drawn again
@@ -4530,7 +4777,7 @@
       if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', go); } else { go(); }
       if (root.MutationObserver) { new root.MutationObserver(() => { if (doc.querySelector(CODE_AREA_SELECTOR)) { go(); } }).observe(doc.documentElement, { childList: true, subtree: true }); }
     }
-    return { "install": install, "CALENDAR_RULES": __m["src/drishti_calendar.js"].CALENDAR_RULES, "easterSunday": __m["src/drishti_calendar.js"].easterSunday, "ruleDate": __m["src/drishti_calendar.js"].ruleDate, "HolidayCalendar": __m["src/drishti_calendar.js"].HolidayCalendar, "defineCalendar": __m["src/drishti_calendar.js"].defineCalendar, "calendar": __m["src/drishti_calendar.js"].calendar, "DATE_PRESETS": __m["src/drishti_calendar.js"].DATE_PRESETS, "resolvePreset": __m["src/drishti_calendar.js"].resolvePreset, "parseDateInput": __m["src/drishti_calendar.js"].parseDateInput, "monthGrid": __m["src/drishti_calendar.js"].monthGrid, "shiftDate": __m["src/drishti_calendar.js"].shiftDate, "uid": __m["src/drishti_inputs-dom.js"].uid, "debounce": __m["src/drishti_inputs-dom.js"].debounce, "InputBase": __m["src/drishti_inputs-dom.js"].InputBase, "Popover": __m["src/drishti_inputs-dom.js"].Popover, "Listbox": __m["src/drishti_inputs-dom.js"].Listbox, "normalizeOptions": __m["src/drishti_inputs-dom.js"].normalizeOptions, "searchOptions": __m["src/drishti_inputs-dom.js"].searchOptions, "CalendarView": __m["src/drishti_date-picker.js"].CalendarView, "DatePicker": __m["src/drishti_date-picker.js"].DatePicker, "DateRangePicker": __m["src/drishti_date-range.js"].DateRangePicker, "parseTime": __m["src/drishti_time-picker.js"].parseTime, "parseDateTime": __m["src/drishti_time-picker.js"].parseDateTime, "timeSlots": __m["src/drishti_time-picker.js"].timeSlots, "TimePicker": __m["src/drishti_time-picker.js"].TimePicker, "DateTimePicker": __m["src/drishti_time-picker.js"].DateTimePicker, "TreeModel": __m["src/drishti_tree.js"].TreeModel, "TreePicker": __m["src/drishti_tree-picker.js"].TreePicker, "FieldPicker": __m["src/drishti_field-picker.js"].FieldPicker, "MultiSelect": __m["src/drishti_multiselect.js"].MultiSelect, "TypeAhead": __m["src/drishti_combobox.js"].TypeAhead, "Combobox": __m["src/drishti_combobox.js"].Combobox, "Select": __m["src/drishti_select.js"].Select, "selectElement": __m["src/drishti_select.js"].selectElement, "selectProperties": __m["src/drishti_select.js"].selectProperties, "SplitPane": __m["src/drishti_split-pane.js"].SplitPane, "Tabs": __m["src/drishti_tabs.js"].Tabs, "NavList": __m["src/drishti_nav-list.js"].NavList, "ColumnMap": __m["src/drishti_column-map.js"].ColumnMap, "identityMap": __m["src/drishti_column-map-rules.js"].identityMap, "mapProblems": __m["src/drishti_column-map-rules.js"].mapProblems, "typesFit": __m["src/drishti_column-map-rules.js"].typesFit, "words": __m["src/drishti_schema.js"].words, "pathParts": __m["src/drishti_schema.js"].pathParts, "getPath": __m["src/drishti_schema.js"].getPath, "setPath": __m["src/drishti_schema.js"].setPath, "conditionHolds": __m["src/drishti_schema.js"].conditionHolds, "fieldsOf": __m["src/drishti_schema.js"].fieldsOf, "defaults": __m["src/drishti_schema.js"].defaults, "fieldProblem": __m["src/drishti_schema.js"].fieldProblem, "validate": __m["src/drishti_schema.js"].validate, "visibleValue": __m["src/drishti_schema.js"].visibleValue, "changes": __m["src/drishti_schema.js"].changes, "parseField": __m["src/drishti_schema.js"].parseField, "currencyOf": __m["src/drishti_schema.js"].currencyOf, "offeredValues": __m["src/drishti_schema.js"].offeredValues, "FileDrop": __m["src/drishti_file-drop.js"].FileDrop, "acceptedName": __m["src/drishti_file-drop.js"].acceptedName, "Switch": __m["src/drishti_switch.js"].Switch, "Button": __m["src/drishti_button.js"].Button, "ButtonGroup": __m["src/drishti_button.js"].ButtonGroup, "button": __m["src/drishti_button.js"].button, "Form": __m["src/drishti_form.js"].Form, "GuardedAction": __m["src/drishti_guarded-action.js"].GuardedAction, "guardedAction": __m["src/drishti_guarded-action.js"].guardedAction, "WhatIf": __m["src/drishti_what-if.js"].WhatIf, "QUERY_OPS": __m["src/drishti_query-builder.js"].QUERY_OPS, "queryText": __m["src/drishti_query-builder.js"].queryText, "parseQuery": __m["src/drishti_query-builder.js"].parseQuery, "QueryBuilder": __m["src/drishti_query-builder.js"].QueryBuilder, "FORM_HOST_SELECTOR": __m["src/drishti_form-host.js"].FORM_HOST_SELECTOR, "formOf": __m["src/drishti_form-host.js"].formOf, "upgradeForms": __m["src/drishti_form-host.js"].upgradeForms, "defineWidget": __m["src/drishti_form-fields.js"].defineWidget, "defaultWidget": __m["src/drishti_form-fields.js"].defaultWidget, "applyHook": __m["src/drishti_form-fields.js"].applyHook, "FilterModelBar": __m["src/drishti_filter-bar.js"].FilterModelBar, "FilterBar": __m["src/drishti_filter-bar.js"].FilterBar, "upgradeDateInput": __m["src/drishti_native.js"].upgradeDateInput, "upgradeTimeInput": __m["src/drishti_native.js"].upgradeTimeInput, "upgradeDateTimeInput": __m["src/drishti_native.js"].upgradeDateTimeInput, "upgradeCheckboxes": __m["src/drishti_native.js"].upgradeCheckboxes, "upgradeFields": __m["src/drishti_native.js"].upgradeFields, "rachanaMode": __m["src/drishti_code-modes.js"].rachanaMode, "yamlMode": __m["src/drishti_code-modes.js"].yamlMode, "MODES": __m["src/drishti_code-modes.js"].MODES, "defineModes": __m["src/drishti_code-modes.js"].defineModes, "MiniStream": __m["src/drishti_code-modes.js"].MiniStream, "tokens": __m["src/drishti_code-modes.js"].tokens, "wordAt": __m["src/drishti_code-text.js"].wordAt, "completions": __m["src/drishti_code-text.js"].completions, "insertText": __m["src/drishti_code-text.js"].insertText, "lineDiff": __m["src/drishti_code-text.js"].lineDiff, "sideBySide": __m["src/drishti_code-text.js"].sideBySide, "diffStats": __m["src/drishti_code-text.js"].diffStats, "ensureCodeMirror": __m["src/drishti_code-editor.js"].ensureCodeMirror, "yamlIndentAfter": __m["src/drishti_code-editor.js"].yamlIndentAfter, "CodeEditor": __m["src/drishti_code-editor.js"].CodeEditor, "CodeDiff": __m["src/drishti_code-editor.js"].CodeDiff, "upgradeCodeArea": __m["src/drishti_code-upgrade.js"].upgradeCodeArea, "upgradeCodeAreas": __m["src/drishti_code-upgrade.js"].upgradeCodeAreas, "CODE_AREA_SELECTOR": __m["src/drishti_code-upgrade.js"].CODE_AREA_SELECTOR, "INPUT_ELEMENTS": __m["src/drishti_inputs-element.js"].INPUT_ELEMENTS, "defineInputElements": __m["src/drishti_inputs-element.js"].defineInputElements };
+    return { "install": install, "CALENDAR_RULES": __m["src/drishti_calendar.js"].CALENDAR_RULES, "easterSunday": __m["src/drishti_calendar.js"].easterSunday, "ruleDate": __m["src/drishti_calendar.js"].ruleDate, "HolidayCalendar": __m["src/drishti_calendar.js"].HolidayCalendar, "defineCalendar": __m["src/drishti_calendar.js"].defineCalendar, "calendar": __m["src/drishti_calendar.js"].calendar, "DATE_PRESETS": __m["src/drishti_calendar.js"].DATE_PRESETS, "resolvePreset": __m["src/drishti_calendar.js"].resolvePreset, "parseDateInput": __m["src/drishti_calendar.js"].parseDateInput, "monthGrid": __m["src/drishti_calendar.js"].monthGrid, "shiftDate": __m["src/drishti_calendar.js"].shiftDate, "uid": __m["src/drishti_inputs-dom.js"].uid, "debounce": __m["src/drishti_inputs-dom.js"].debounce, "InputBase": __m["src/drishti_inputs-dom.js"].InputBase, "Popover": __m["src/drishti_inputs-dom.js"].Popover, "Listbox": __m["src/drishti_inputs-dom.js"].Listbox, "normalizeOptions": __m["src/drishti_inputs-dom.js"].normalizeOptions, "searchOptions": __m["src/drishti_inputs-dom.js"].searchOptions, "CalendarView": __m["src/drishti_date-picker.js"].CalendarView, "DatePicker": __m["src/drishti_date-picker.js"].DatePicker, "DateRangePicker": __m["src/drishti_date-range.js"].DateRangePicker, "parseTime": __m["src/drishti_time-picker.js"].parseTime, "parseDateTime": __m["src/drishti_time-picker.js"].parseDateTime, "timeSlots": __m["src/drishti_time-picker.js"].timeSlots, "TimePicker": __m["src/drishti_time-picker.js"].TimePicker, "DateTimePicker": __m["src/drishti_time-picker.js"].DateTimePicker, "TreeModel": __m["src/drishti_tree.js"].TreeModel, "TreePicker": __m["src/drishti_tree-picker.js"].TreePicker, "FieldPicker": __m["src/drishti_field-picker.js"].FieldPicker, "MultiSelect": __m["src/drishti_multiselect.js"].MultiSelect, "TypeAhead": __m["src/drishti_combobox.js"].TypeAhead, "Combobox": __m["src/drishti_combobox.js"].Combobox, "Select": __m["src/drishti_select.js"].Select, "selectElement": __m["src/drishti_select.js"].selectElement, "selectProperties": __m["src/drishti_select.js"].selectProperties, "SplitPane": __m["src/drishti_split-pane.js"].SplitPane, "Tabs": __m["src/drishti_tabs.js"].Tabs, "NavList": __m["src/drishti_nav-list.js"].NavList, "ColumnMap": __m["src/drishti_column-map.js"].ColumnMap, "identityMap": __m["src/drishti_column-map-rules.js"].identityMap, "mapProblems": __m["src/drishti_column-map-rules.js"].mapProblems, "typesFit": __m["src/drishti_column-map-rules.js"].typesFit, "words": __m["src/drishti_schema.js"].words, "pathParts": __m["src/drishti_schema.js"].pathParts, "getPath": __m["src/drishti_schema.js"].getPath, "setPath": __m["src/drishti_schema.js"].setPath, "conditionHolds": __m["src/drishti_schema.js"].conditionHolds, "conditionProblems": __m["src/drishti_schema.js"].conditionProblems, "fieldsOf": __m["src/drishti_schema.js"].fieldsOf, "defaults": __m["src/drishti_schema.js"].defaults, "fieldProblem": __m["src/drishti_schema.js"].fieldProblem, "validate": __m["src/drishti_schema.js"].validate, "visibleValue": __m["src/drishti_schema.js"].visibleValue, "changes": __m["src/drishti_schema.js"].changes, "parseField": __m["src/drishti_schema.js"].parseField, "currencyOf": __m["src/drishti_schema.js"].currencyOf, "offeredValues": __m["src/drishti_schema.js"].offeredValues, "FileDrop": __m["src/drishti_file-drop.js"].FileDrop, "acceptedName": __m["src/drishti_file-drop.js"].acceptedName, "Switch": __m["src/drishti_switch.js"].Switch, "Button": __m["src/drishti_button.js"].Button, "ButtonGroup": __m["src/drishti_button.js"].ButtonGroup, "button": __m["src/drishti_button.js"].button, "Form": __m["src/drishti_form.js"].Form, "GuardedAction": __m["src/drishti_guarded-action.js"].GuardedAction, "guardedAction": __m["src/drishti_guarded-action.js"].guardedAction, "WhatIf": __m["src/drishti_what-if.js"].WhatIf, "QUERY_OPS": __m["src/drishti_query-builder.js"].QUERY_OPS, "queryText": __m["src/drishti_query-builder.js"].queryText, "parseQuery": __m["src/drishti_query-builder.js"].parseQuery, "QueryBuilder": __m["src/drishti_query-builder.js"].QueryBuilder, "FORM_HOST_SELECTOR": __m["src/drishti_form-host.js"].FORM_HOST_SELECTOR, "formOf": __m["src/drishti_form-host.js"].formOf, "upgradeForms": __m["src/drishti_form-host.js"].upgradeForms, "defineWidget": __m["src/drishti_form-fields.js"].defineWidget, "defaultWidget": __m["src/drishti_form-fields.js"].defaultWidget, "applyHook": __m["src/drishti_form-fields.js"].applyHook, "FilterModelBar": __m["src/drishti_filter-bar.js"].FilterModelBar, "FilterBar": __m["src/drishti_filter-bar.js"].FilterBar, "upgradeDateInput": __m["src/drishti_native.js"].upgradeDateInput, "upgradeTimeInput": __m["src/drishti_native.js"].upgradeTimeInput, "upgradeDateTimeInput": __m["src/drishti_native.js"].upgradeDateTimeInput, "upgradeCheckboxes": __m["src/drishti_native.js"].upgradeCheckboxes, "upgradeFields": __m["src/drishti_native.js"].upgradeFields, "rachanaMode": __m["src/drishti_code-modes.js"].rachanaMode, "yamlMode": __m["src/drishti_code-modes.js"].yamlMode, "MODES": __m["src/drishti_code-modes.js"].MODES, "registerMode": __m["src/drishti_code-modes.js"].registerMode, "modes": __m["src/drishti_code-modes.js"].modes, "defineModes": __m["src/drishti_code-modes.js"].defineModes, "MiniStream": __m["src/drishti_code-modes.js"].MiniStream, "tokens": __m["src/drishti_code-modes.js"].tokens, "jsonMode": __m["src/drishti_code-json.js"].jsonMode, "jsonContext": __m["src/drishti_code-json.js"].jsonContext, "jsonComplete": __m["src/drishti_code-json.js"].jsonComplete, "jsonLint": __m["src/drishti_code-json.js"].jsonLint, "wordAt": __m["src/drishti_code-text.js"].wordAt, "completions": __m["src/drishti_code-text.js"].completions, "insertText": __m["src/drishti_code-text.js"].insertText, "lineDiff": __m["src/drishti_code-text.js"].lineDiff, "sideBySide": __m["src/drishti_code-text.js"].sideBySide, "diffStats": __m["src/drishti_code-text.js"].diffStats, "ensureCodeMirror": __m["src/drishti_code-editor.js"].ensureCodeMirror, "yamlIndentAfter": __m["src/drishti_code-editor.js"].yamlIndentAfter, "CodeEditor": __m["src/drishti_code-editor.js"].CodeEditor, "CodeDiff": __m["src/drishti_code-editor.js"].CodeDiff, "upgradeCodeArea": __m["src/drishti_code-upgrade.js"].upgradeCodeArea, "upgradeCodeAreas": __m["src/drishti_code-upgrade.js"].upgradeCodeAreas, "CODE_AREA_SELECTOR": __m["src/drishti_code-upgrade.js"].CODE_AREA_SELECTOR, "INPUT_ELEMENTS": __m["src/drishti_inputs-element.js"].INPUT_ELEMENTS, "defineInputElements": __m["src/drishti_inputs-element.js"].defineInputElements };
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs", version: "3.5.0-dev" }, __m["src/drishti_index.js"]));
 });

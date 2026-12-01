@@ -24,7 +24,7 @@
    carries its node's own row's fields, so a host's columns read them as they would in a plain grid. */
 import { h, toneColour } from '../../drishti-core/src/drishti_index.js';
 import { Grid } from '../../drishti-grid/src/drishti_index.js';
-import { statusTone } from './drishti_tree-layout.js';
+import { statusTone, nodeStatus } from './drishti_tree-layout.js';
 
 const LABEL = '__label';
 const WAIT = '\u0000wait:';
@@ -74,7 +74,7 @@ export class TreeGrid {
     this.data = gridRows(model, o);
     const lc = hk.labelColumn || {};
     const cols = [Object.assign({ id: LABEL, field: LABEL, header: o.title || 'Node', width: o.labelWidth || 300, sortable: true }, lc, { id: LABEL, field: LABEL,
-      cellRenderer: (p) => (p.row && p.row.__wait ? h(p.doc, 'span', { cls: 'dg-text dt-wait' + (p.row.__error ? ' dt-failed' : ''), text: p.row.__label }) : lc.cellRenderer ? lc.cellRenderer(p) : null) })];
+      cellRenderer: (p) => (p.row && p.row.__wait ? h(p.doc, 'span', { cls: 'dg-text dt-wait' + (p.row.__error ? ' dt-failed' : ''), text: p.row.__label }) : lc.cellRenderer ? lc.cellRenderer(p) : this.statusLabel(p, tree)) })];
     model.measures.forEach((m) => {
       const mc = m.column || {};
       cols.push(waitless(Object.assign({ id: m.field, field: m.field, header: m.label, type: 'number', additive: m.additive !== false, width: m.bar ? 150 : 112,
@@ -106,6 +106,14 @@ export class TreeGrid {
     this.onUp = (e) => this.dragEnd(e);
     host.addEventListener('pointerdown', this.onDown);
     host.addEventListener('pointerup', this.onUp);
+  }
+
+  /** @private a node's label with its status chip (the word, in its tone's colour), or null: the grid draws the label as it does */
+  statusLabel(p, tree) {
+    const n = p.row && p.row.__id ? tree.model.node(p.row.__id) : null, st = n ? nodeStatus(n, tree.o.statusField, tree.o.statusTones) : null;
+    if (!st) { return null; }
+    return h(p.doc, 'span', { cls: 'dg-text dt-statusline' }, [h(p.doc, 'span', { cls: 'dt-oname dt-plain', text: n.label }),
+      h(p.doc, 'span', { cls: 'dt-mark dt-badge dt-tone-' + (st.tone || 'muted'), text: st.word, attrs: { title: 'Status: ' + st.word } })]);
   }
 
   /** @private a measure's cell: "…" while the host's figure waits, a bar for a ratio */

@@ -141,3 +141,19 @@ export function statusTone(n, bar) {
   const v = n.values && n.values[bar.status] !== undefined && n.values[bar.status] !== null ? n.values[bar.status] : n.data ? n.data[bar.status] : null;
   return v === undefined || v === null ? null : (Object.prototype.hasOwnProperty.call(bar.tones, v) ? bar.tones[v] : null);
 }
+
+/**
+ * The status word of a node (its own, the host's word: within, open, failed ...) and the tone the host's `tones` give it, for the chip drawn
+ * beside its label (the word is always shown: never the tone alone). The tree never makes a status; a node without one has no chip.
+ * @param {?Object} n a TreeNode (its values first, else the row it was read from)
+ * @param {string} [field='status'] the node's field holding the word
+ * @param {Object<string, string>} [tones] word to tone (good, warn, bad, info, muted ...); a word not named has no tone (muted)
+ * @returns {?{word: string, tone: ?string}}
+ */
+export function nodeStatus(n, field, tones) {
+  if (!n) { return null; }
+  const f = field || 'status', v = n.values && n.values[f] !== undefined && n.values[f] !== null ? n.values[f] : n.data ? n.data[f] : null;
+  if (v === undefined || v === null || v === '' || typeof v === 'object') { return null; }
+  const word = String(v), t = tones && Object.prototype.hasOwnProperty.call(tones, word) ? tones[word] : null;
+  return { word: word, tone: t };
+}

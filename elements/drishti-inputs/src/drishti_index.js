@@ -35,7 +35,7 @@ export { Tabs } from './drishti_tabs.js';
 export { NavList } from './drishti_nav-list.js';
 export { ColumnMap } from './drishti_column-map.js';
 export { identityMap, mapProblems, typesFit } from './drishti_column-map-rules.js';
-export { words, pathParts, getPath, setPath, conditionHolds, fieldsOf, defaults, fieldProblem, validate, visibleValue, changes,
+export { words, pathParts, getPath, setPath, conditionHolds, conditionProblems, fieldsOf, defaults, fieldProblem, validate, visibleValue, changes,
   parseField, currencyOf, offeredValues } from './drishti_schema.js';
 export { FileDrop, acceptedName } from './drishti_file-drop.js';
 export { Switch } from './drishti_switch.js';
@@ -48,7 +48,8 @@ export { FORM_HOST_SELECTOR, formOf, upgradeForms } from './drishti_form-host.js
 export { defineWidget, defaultWidget, applyHook } from './drishti_form-fields.js';
 export { FilterModelBar, FilterBar } from './drishti_filter-bar.js';
 export { upgradeDateInput, upgradeTimeInput, upgradeDateTimeInput, upgradeCheckboxes, upgradeFields } from './drishti_native.js';
-export { rachanaMode, yamlMode, MODES, defineModes, MiniStream, tokens } from './drishti_code-modes.js';
+export { rachanaMode, yamlMode, MODES, registerMode, modes, defineModes, MiniStream, tokens } from './drishti_code-modes.js';
+export { jsonMode, jsonContext, jsonComplete, jsonLint } from './drishti_code-json.js';
 export { wordAt, completions, insertText, lineDiff, sideBySide, diffStats } from './drishti_code-text.js';
 export { ensureCodeMirror, yamlIndentAfter, CodeEditor, CodeDiff } from './drishti_code-editor.js';
 export { upgradeCodeArea, upgradeCodeAreas, CODE_AREA_SELECTOR } from './drishti_code-upgrade.js';

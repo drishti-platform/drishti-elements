@@ -18,7 +18,7 @@
    is true; all, any, not), and validation with messages in words ("Notional must be at least 1,000", "Pick at most 3 desks", "Maturity
    must be after the trade date"). A field that is hidden is neither validated nor part of the value. Changes between two values (the
    four-eyes proposal's diff) are listed by path. Paths read "legs[1].notional". */
-import { formatNumber, formatDate, isoDate, parseNumberText, isObject } from '../../drishti-core/src/drishti_index.js';
+import { formatNumber, formatDate, isoDate, parseNumberText, isObject, isMasked } from '../../drishti-core/src/drishti_index.js';
 import { parseTime, parseDateTime } from './drishti_time-picker.js';
 import { identityMap, mapProblems } from './drishti_column-map-rules.js';
 
@@ -142,6 +142,7 @@ export function conditionHolds(cond, values, path) {
   if (cond.all) { return cond.all.every((c) => conditionHolds(c, values, path)); }
   if (cond.any) { return cond.any.some((c) => conditionHolds(c, values, path)); }
   if (cond.not) { return !conditionHolds(cond.not, values, path); }
+  if (typeof cond.field !== 'string' || !cond.field) { return true; }
   const v = getPath(values, sibling(path, cond.field));
   if ('equals' in cond) { return v === cond.equals; }
   if ('notEquals' in cond) { return v !== cond.notEquals; }
@@ -154,7 +155,46 @@ export function conditionHolds(cond, values, path) {
   if (cond.truthy) { return !!v && !(Array.isArray(v) && !v.length); }
   if (cond.falsy) { return !v || (Array.isArray(v) && !v.length); }
   if (cond.empty) { return v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length); }
-  throw new Error('a condition needs equals, notEquals, in, notIn, gt, gte, lt, lte, truthy, falsy or empty: ' + JSON.stringify(cond));
+  return true;                                                  // a condition that cannot be read never hides a field (conditionProblems says what is wrong with it)
+}
+
+const CONDITION_WORDS = Object.freeze(['equals', 'notEquals', 'in', 'notIn', 'gt', 'gte', 'lt', 'lte', 'truthy', 'falsy', 'empty']);
+
+/**
+ * What is wrong with the `when` conditions of a schema, read once with the schema: a condition that is not an object, a test that is none of
+ * equals, notEquals, in, notIn, gt, gte, lt, lte, truthy, falsy or empty (or all, any, not around others), a missing or non-text `field`, a
+ * `field` that is not a field of the form (a name is a sibling of the field; "/a.b" is from the root), `all` and `any` that are not lists.
+ * Each problem names the field and says why: a field with such a condition is shown (never silently hidden) and the form lists it.
+ * @param {FieldSchema} schema an object schema
+ * @returns {Array<{path: string, field: string, message: string}>}
+ */
+export function conditionProblems(schema) {
+  const known = new Set(), asked = [];
+  const walk = (sch, base) => fieldsOf(sch, base).forEach((f) => {
+    known.add(f.path);
+    if (f.field.when !== undefined) { asked.push(f); }
+    if (f.field.type === 'object') { walk(f.field, f.path); }
+    if (f.field.type === 'array' && f.field.items && f.field.items.type === 'object') { known.add(f.path + '[]'); walk(f.field.items, f.path + '[]'); }
+  });
+  walk(schema, '');
+  const out = [];
+  const flat = (p) => String(p).replace(/\[\d+\]/g, '[]');
+  const check = (c, f) => {
+    const say = (m) => out.push({ path: f.path, field: f.label, message: f.label + ': ' + m });
+    if (!c || typeof c !== 'object' || Array.isArray(c)) { say('its "when" must be an object such as {field, equals}'); return; }
+    if (c.all !== undefined || c.any !== undefined) {
+      ['all', 'any'].forEach((k) => { if (c[k] !== undefined) { if (Array.isArray(c[k])) { c[k].forEach((x) => check(x, f)); } else { say('"' + k + '" in its "when" must be a list of conditions'); } } });
+      return;
+    }
+    if (c.not !== undefined) { check(c.not, f); return; }
+    const word = CONDITION_WORDS.filter((w) => w in c);
+    if (!word.length) { const bad = Object.keys(c).filter((k) => k !== 'field'); say('its "when" has ' + (bad.length ? 'no known test ("' + bad.join('", "') + '" is not one)' : 'no test') + '; use ' + CONDITION_WORDS.join(', ')); }
+    if (typeof c.field !== 'string' || !c.field) { say('its "when" names no field to look at'); return; }
+    const target = flat(c.field.charAt(0) === '/' ? c.field.slice(1) : sibling(f.path, c.field));
+    if (!known.has(target)) { say('its "when" looks at "' + c.field + '", which is not a field of this form'); }
+  };
+  asked.forEach((f) => check(f.field.when, f));
+  return out;
 }
 
 /**
@@ -317,6 +357,7 @@ export function validate(schema, values) {
       labels[f.path] = f.label;
       if (!conditionHolds(f.field.when, values, f.path)) { return; }
       const v = getPath(values, f.path);
+      if (isMasked(v)) { return; }                                  // a restricted value is not the person's to fix: nothing to validate
       const why = fieldProblem(f.field, v, { label: f.label, required: f.required, values: values, path: f.path, labelOf: label });
       if (why) { errors[f.path] = why; }
       if (f.field.type === 'object' && v) { visit(f.field, f.path); }
@@ -341,7 +382,7 @@ export function visibleValue(schema, values) {
     if (!v || typeof v !== 'object') { return v; }
     const out = {};
     fieldsOf(sch, base).forEach((f) => {
-      if (!conditionHolds(f.field.when, values, f.path) || v[f.key] === undefined) { return; }
+      if (!conditionHolds(f.field.when, values, f.path) || v[f.key] === undefined || isMasked(v[f.key])) { return; }   // a restricted value is never submitted
       const x = v[f.key];
       if (f.field.type === 'object') { out[f.key] = strip(f.field, x, f.path); }
       else if (f.field.type === 'array' && f.field.items && f.field.items.type === 'object' && Array.isArray(x)) { out[f.key] = x.map((it, i) => strip(f.field.items, it, f.path + '[' + i + ']')); }
@@ -353,7 +394,7 @@ export function visibleValue(schema, values) {
 }
 
 /**
- * What changed between two values, leaf by leaf (a four-eyes proposal's diff).
+ * What changed between two values, leaf by leaf (a four-eyes proposal's diff); a restricted value on either side is left out.
  * @param {*} before
  * @param {*} after
  * @param {string} [base]
@@ -361,6 +402,7 @@ export function visibleValue(schema, values) {
  */
 export function changes(before, after, base) {
   const out = [], p = base || '';
+  if (isMasked(before) || isMasked(after)) { return out; }                                // a restricted value was never the person's: no change to show
   if (isObject(before) || isObject(after)) {
     const keys = new Set(Object.keys(before || {}).concat(Object.keys(after || {})));
     keys.forEach((k) => out.push.apply(out, changes((before || {})[k], (after || {})[k], p ? p + '.' + k : k)));

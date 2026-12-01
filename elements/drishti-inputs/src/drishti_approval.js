@@ -13,7 +13,11 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-inputs's approval part (the approval panel for a proposed change (lane T)); loaded beside the bundle by loadPart('drishti-inputs', 'approval') only when a page draws it. S0 stub: its lane fills it. */
+/* drishti-inputs's approval part (the approval panel for a proposed change (lane T)); loaded beside the bundle by loadPart('drishti-inputs', 'approval') only when a page draws it. */
+import { ApprovalPanel, APPROVAL_EVENTS } from './drishti_approval-view.js';
+
+export { ApprovalPanel, APPROVAL_EVENTS };
+export { APPROVAL_STATES, riskyFields, payloadRows, approvalRows, actionKeys, amendment, deadlineMs } from './drishti_approval-model.js';
 
 /** The part's name. */
 export const APPROVAL_PART = 'approval';

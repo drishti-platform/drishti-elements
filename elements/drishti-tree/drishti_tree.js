@@ -521,12 +521,19 @@
       const v = n.values && n.values[bar.status] !== undefined && n.values[bar.status] !== null ? n.values[bar.status] : n.data ? n.data[bar.status] : null;
       return v === undefined || v === null ? null : (Object.prototype.hasOwnProperty.call(bar.tones, v) ? bar.tones[v] : null);
     }
-    return { "orgLayout": orgLayout, "partition": partition, "arcPath": arcPath, "statusTone": statusTone };
+    function nodeStatus(n, field, tones) {
+      if (!n) { return null; }
+      const f = field || 'status', v = n.values && n.values[f] !== undefined && n.values[f] !== null ? n.values[f] : n.data ? n.data[f] : null;
+      if (v === undefined || v === null || v === '' || typeof v === 'object') { return null; }
+      const word = String(v), t = tones && Object.prototype.hasOwnProperty.call(tones, word) ? tones[word] : null;
+      return { word: word, tone: t };
+    }
+    return { "orgLayout": orgLayout, "partition": partition, "arcPath": arcPath, "statusTone": statusTone, "nodeStatus": nodeStatus };
   })();
   /* ---- src/drishti_tree-draw.js ---- */
   __m["src/drishti_tree-draw.js"] = (function () {
     var h = __lib("drishti-core").h, toneColour = __lib("drishti-core").toneColour;
-    var orgLayout = __m["src/drishti_tree-layout.js"].orgLayout, partition = __m["src/drishti_tree-layout.js"].partition, arcPath = __m["src/drishti_tree-layout.js"].arcPath, statusTone = __m["src/drishti_tree-layout.js"].statusTone;
+    var orgLayout = __m["src/drishti_tree-layout.js"].orgLayout, partition = __m["src/drishti_tree-layout.js"].partition, arcPath = __m["src/drishti_tree-layout.js"].arcPath, statusTone = __m["src/drishti_tree-layout.js"].statusTone, nodeStatus = __m["src/drishti_tree-layout.js"].nodeStatus;
     const NS = 'http://www.w3.org/2000/svg';
     function svg(doc, tag, attrs, kids) {
       const el = doc.createElementNS(NS, tag);
@@ -554,13 +561,19 @@
       const bar = c.model.measures.find((m) => m.bar);
       L.boxes.forEach((b) => {
         const n = c.model.node(b.id), open = c.model.isOpen(n.id), kids = n.children.length;
+        const st = nodeStatus(n, c.status && c.status.field, c.status && c.status.tones);
         const g = svg(doc, 'g', { class: stateClass(c, n, 'dt-box'), transform: 'translate(' + b.x + ',' + b.y + ')', role: 'treeitem', tabindex: '-1', 'data-id': n.id,
           'aria-level': n.depth + 1, 'aria-expanded': kids ? String(open) : null, 'aria-selected': String(c.selected === n.id),
-          'aria-label': n.label + (n.kind ? ', ' + n.kind : '') + c.shown.map((f) => { const m = c.model.measure(f), v = n.values[f]; return v === undefined || v === null ? '' : ', ' + m.label + ' ' + c.text(f, v); }).join('') });
+          'aria-label': n.label + (n.kind ? ', ' + n.kind : '') + (st ? ', ' + st.word : '') + c.shown.map((f) => { const m = c.model.measure(f), v = n.values[f]; return v === undefined || v === null ? '' : ', ' + m.label + ' ' + c.text(f, v); }).join('') });
         g.appendChild(svg(doc, 'rect', { class: 'dt-b', width: b.w, height: b.h, rx: 7, fill: t.surface, stroke: t.border }));
         g.appendChild(svg(doc, 'rect', { class: 'dt-kindbar', width: 4, height: b.h, rx: 2, fill: nodeColour(c, n) }));
         g.appendChild(svg(doc, 'text', { class: 'dt-kd', x: 12, y: 15, fill: t.faint }, [cut((n.kind || '').toUpperCase(), 26)]));
         g.appendChild(svg(doc, 'text', { class: 'dt-nm', x: 12, y: 31, fill: t.ink }, [cut(n.label, 24)]));
+        if (st) {                                                                       // the status chip: the word in an outline, in the tone's colour
+          const word = cut(st.word, 10), w = Math.min(b.w - 20, 14 + word.length * 6), col = st.tone ? toneColour(t, st.tone) : t.muted;
+          g.appendChild(svg(doc, 'rect', { class: 'dt-chip', x: b.w - w - 8, y: 4, width: w, height: 15, rx: 7.5, fill: 'none', stroke: col }));
+          g.appendChild(svg(doc, 'text', { class: 'dt-chip-t', x: b.w - w / 2 - 8, y: 15, 'text-anchor': 'middle', fill: col }, [word]));
+        }
         c.shown.slice(0, 2).forEach((f, i) => {
           const m = c.model.measure(f), v = n.values[f];
           const words = m.label + ' ' + (v === undefined || v === null ? (c.model.isPending(n.id, f) ? '…' : '–') : c.text(f, v)) + (m.additive === false ? ' ◆' : '');
@@ -632,7 +645,7 @@
   __m["src/drishti_tree-grid.js"] = (function () {
     var h = __lib("drishti-core").h, toneColour = __lib("drishti-core").toneColour;
     var Grid = __lib("drishti-grid").Grid;
-    var statusTone = __m["src/drishti_tree-layout.js"].statusTone;
+    var statusTone = __m["src/drishti_tree-layout.js"].statusTone, nodeStatus = __m["src/drishti_tree-layout.js"].nodeStatus;
     const LABEL = '__label';
     const WAIT = '\u0000wait:';
     function gridRows(model, o) {
@@ -665,7 +678,7 @@
         this.data = gridRows(model, o);
         const lc = hk.labelColumn || {};
         const cols = [Object.assign({ id: LABEL, field: LABEL, header: o.title || 'Node', width: o.labelWidth || 300, sortable: true }, lc, { id: LABEL, field: LABEL,
-          cellRenderer: (p) => (p.row && p.row.__wait ? h(p.doc, 'span', { cls: 'dg-text dt-wait' + (p.row.__error ? ' dt-failed' : ''), text: p.row.__label }) : lc.cellRenderer ? lc.cellRenderer(p) : null) })];
+          cellRenderer: (p) => (p.row && p.row.__wait ? h(p.doc, 'span', { cls: 'dg-text dt-wait' + (p.row.__error ? ' dt-failed' : ''), text: p.row.__label }) : lc.cellRenderer ? lc.cellRenderer(p) : this.statusLabel(p, tree)) })];
         model.measures.forEach((m) => {
           const mc = m.column || {};
           cols.push(waitless(Object.assign({ id: m.field, field: m.field, header: m.label, type: 'number', additive: m.additive !== false, width: m.bar ? 150 : 112,
@@ -697,6 +710,12 @@
         this.onUp = (e) => this.dragEnd(e);
         host.addEventListener('pointerdown', this.onDown);
         host.addEventListener('pointerup', this.onUp);
+      }
+      statusLabel(p, tree) {
+        const n = p.row && p.row.__id ? tree.model.node(p.row.__id) : null, st = n ? nodeStatus(n, tree.o.statusField, tree.o.statusTones) : null;
+        if (!st) { return null; }
+        return h(p.doc, 'span', { cls: 'dg-text dt-statusline' }, [h(p.doc, 'span', { cls: 'dt-oname dt-plain', text: n.label }),
+          h(p.doc, 'span', { cls: 'dt-mark dt-badge dt-tone-' + (st.tone || 'muted'), text: st.word, attrs: { title: 'Status: ' + st.word } })]);
       }
       cell(m, p) {
         const doc = p.doc, row = p.row;
@@ -961,7 +980,7 @@
   })();
   /* ---- src/drishti_tree-view.js ---- */
   __m["src/drishti_tree-view.js"] = (function () {
-    var h = __lib("drishti-core").h, stateBlock = __lib("drishti-core").stateBlock, EventBus = __lib("drishti-core").EventBus, sharedBus = __lib("drishti-core").bus, selectionTopic = __lib("drishti-core").selectionTopic, visualTheme = __lib("drishti-core").visualTheme, formatterFor = __lib("drishti-core").formatterFor, renderExplain = __lib("drishti-core").renderExplain, announce = __lib("drishti-core").announce, DENSITIES = __lib("drishti-core").DENSITIES;
+    var h = __lib("drishti-core").h, stateBlock = __lib("drishti-core").stateBlock, EventBus = __lib("drishti-core").EventBus, sharedBus = __lib("drishti-core").bus, selectionTopic = __lib("drishti-core").selectionTopic, visualTheme = __lib("drishti-core").visualTheme, formatterFor = __lib("drishti-core").formatterFor, renderExplain = __lib("drishti-core").renderExplain, announce = __lib("drishti-core").announce, noticeSlot = __lib("drishti-core").noticeSlot, DENSITIES = __lib("drishti-core").DENSITIES;
     var HierarchyModel = __m["src/drishti_tree-model.js"].HierarchyModel;
     var drawOrg = __m["src/drishti_tree-draw.js"].drawOrg, drawPartition = __m["src/drishti_tree-draw.js"].drawPartition, partitionTable = __m["src/drishti_tree-draw.js"].partitionTable;
     var TreeGrid = __m["src/drishti_tree-grid.js"].TreeGrid;
@@ -1015,6 +1034,7 @@
         this.host.dispatchEvent(new this.win.CustomEvent('drishti:' + name.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), { detail: detail || {}, bubbles: true, composed: true }));
       }
       on(name, fn) { return this.events.on(name, fn); }
+      setNotices(list) { this.notices.set(list || []); }
       build() {
         const doc = this.doc, o = this.o, b = (act, text, title) => h(doc, 'button', { cls: 'dt-btn', text: text, attrs: { type: 'button', title: title || null }, data: { act: act } });
         this.host.classList.add('dt');
@@ -1040,7 +1060,8 @@
         this.side = h(doc, 'aside', { cls: 'dt-side', attrs: { 'aria-label': 'The selected node' } });
         this.explainBox = h(doc, 'div', { cls: 'dt-explain', attrs: { hidden: true, 'aria-live': 'polite' } });
         this.status = h(doc, 'div', { cls: 'dt-status', attrs: { role: 'status' } });
-        this.shell = h(doc, 'div', { cls: 'dt-shell' }, [this.toolbar, this.editBar, this.crumbs, h(doc, 'div', { cls: 'dt-body' }, [this.view, this.side]), this.status]);
+        this.notices = noticeSlot(doc, o.notices || []);
+        this.shell = h(doc, 'div', { cls: 'dt-shell' }, [this.toolbar, this.editBar, this.crumbs, this.notices.el, h(doc, 'div', { cls: 'dt-body' }, [this.view, this.side]), this.status]);
         this.host.appendChild(this.shell);
         this.host.addEventListener('click', (e) => this.clicked(e));
         this.host.addEventListener('change', (e) => this.changed(e));
@@ -1076,7 +1097,7 @@
         }
         if (this.grid) { this.grid.destroy(); this.grid = null; }
         const doc = this.doc, c = { model: this.model, theme: this.theme, text: (f, v) => this.text(f, v), selected: this.selected, hits: this.hits, colourBy: this.colourBy,
-          shown: this.shown, sizeBy: this.sizeBy, focus: this.focus, editing: this.editing };
+          shown: this.shown, sizeBy: this.sizeBy, focus: this.focus, editing: this.editing, status: { field: this.o.statusField || 'status', tones: this.o.statusTones || {} } };
         this.view.textContent = '';
         try {
           if (this.mode === 'org') {
@@ -1857,6 +1878,35 @@
     }
     return { "SPANS_ELEMENT": SPANS_ELEMENT, "defineSpansElement": defineSpansElement };
   })();
+  /* ---- src/drishti_tree-rdp.js ---- */
+  __m["src/drishti_tree-rdp.js"] = (function () {
+    function rdpChildren(source, options) {
+      if (!source || typeof source.getRows !== 'function') { throw new Error('rdpChildren needs a source with getRows (an rdpSource)'); }
+      const o = Object.assign({ pageRows: 500, maxPages: 100 }, options);
+      if (!o.parent) { throw new Error('rdpChildren needs the parent column'); }
+      const ask = (filter) => {
+        const out = [];
+        const page = (n) => source.getRows({ startRow: n * o.pageRows, endRow: (n + 1) * o.pageRows, filterModel: { [o.parent]: filter } }).then((a) => {
+          const rows = (a && a.rows) || [];
+          rows.forEach((r) => out.push(r));
+          const total = a && typeof a.rowCount === 'number' ? a.rowCount : null;
+          if (rows.length < o.pageRows || (total !== null && out.length >= total)) { return out; }
+          if (n + 1 >= o.maxPages) { throw new Error('more children than ' + (o.maxPages * o.pageRows) + ': the list is cut'); }
+          return page(n + 1);
+        });
+        return page(0);
+      };
+      const hook = (req) => {
+        if (!req) { return ask({ type: 'blank' }); }
+        const id = o.key ? (req.data ? req.data[o.key] : undefined) : req.id;
+        if (id === undefined || id === null) { return Promise.resolve([]); }
+        return ask({ type: 'set', values: [id] });
+      };
+      hook.root = () => ask({ type: 'blank' });
+      return hook;
+    }
+    return { "rdpChildren": rdpChildren };
+  })();
   /* ---- src/drishti_tree-panel.js ---- */
   __m["src/drishti_tree-panel.js"] = (function () {
     var h = __lib("drishti-core").h, visualTheme = __lib("drishti-core").visualTheme, announce = __lib("drishti-core").announce, textSortKey = __lib("drishti-core").textSortKey, searchWords = __lib("drishti-core").searchWords;
@@ -2150,6 +2200,7 @@
     var h = __lib("drishti-core").h, announce = __lib("drishti-core").announce, EventBus = __lib("drishti-core").EventBus, trackPointer = __lib("drishti-core").trackPointer, drishtiUrl = __lib("drishti-core").url, searchWords = __lib("drishti-core").searchWords;
     var HierarchyModel = __m["src/drishti_tree-model.js"].HierarchyModel;
     var keyMove = __m["src/drishti_tree-io.js"].keyMove;
+    var nodeStatus = __m["src/drishti_tree-layout.js"].nodeStatus;
     var Tree = __m["src/drishti_tree-view.js"].Tree;
     var nodesSource = __m["src/drishti_tree-nodes.js"].nodesSource, rowDataset = __m["src/drishti_tree-nodes.js"].rowDataset;
     const OUTLINE_TONES = Object.freeze(['muted', 'accent', 'link', 'good', 'warn', 'bad']);
@@ -2265,7 +2316,8 @@
       labelCell(p) {
         const n = p.row ? this.full.node(p.row.__id) : null;
         if (!n) { return null; }
-        const o = this.o, doc = p.doc, marks = (o.marks ? o.marks(n) || [] : []).slice();
+        const o = this.o, doc = p.doc, marks = (o.marks ? o.marks(n) || [] : []).slice(), st = nodeStatus(n, o.statusField, o.statusTones);
+        if (st) { marks.unshift({ text: st.word, badge: true, tone: st.tone || 'muted', title: 'Status: ' + st.word }); }          // the status chip: the word, beside the label
         if (n.data.detail) { marks.push({ text: n.data.detail, detail: true }); }                 // a nested node's detail: a muted mark
         const mark = (m) => h(doc, m.href ? 'a' : 'span', {
           cls: 'dt-mark dt-tone-' + (OUTLINE_TONES.indexOf(m.tone) >= 0 ? m.tone : m.href ? 'link' : 'muted') + (m.badge ? ' dt-badge' : '') + (m.mono ? ' dt-mono' : '') + (m.clip ? ' dt-clip' : '') + (m.detail ? ' dt-odetail' : ''),
@@ -2433,7 +2485,7 @@
     var defineTreeElement = __m["src/drishti_tree-element.js"].defineTreeElement;
     var defineSpansElement = __m["src/drishti_spans-element.js"].defineSpansElement;
     function install(root) { if (root && root.document && root.customElements) { defineTreeElement(root.customElements, root); defineSpansElement(root.customElements, root); } }
-    return { "install": install, "PATH_SEP": __m["src/drishti_tree-model.js"].PATH_SEP, "HierarchyModel": __m["src/drishti_tree-model.js"].HierarchyModel, "orgLayout": __m["src/drishti_tree-layout.js"].orgLayout, "partition": __m["src/drishti_tree-layout.js"].partition, "arcPath": __m["src/drishti_tree-layout.js"].arcPath, "statusTone": __m["src/drishti_tree-layout.js"].statusTone, "svg": __m["src/drishti_tree-draw.js"].svg, "nodeColour": __m["src/drishti_tree-draw.js"].nodeColour, "drawOrg": __m["src/drishti_tree-draw.js"].drawOrg, "drawPartition": __m["src/drishti_tree-draw.js"].drawPartition, "partitionTable": __m["src/drishti_tree-draw.js"].partitionTable, "gridRows": __m["src/drishti_tree-grid.js"].gridRows, "TreeGrid": __m["src/drishti_tree-grid.js"].TreeGrid, "loadOpenChildren": __m["src/drishti_tree-hooks.js"].loadOpenChildren, "sideContent": __m["src/drishti_tree-side.js"].sideContent, "statusParts": __m["src/drishti_tree-side.js"].statusParts, "TREE_EXPORTS": __m["src/drishti_tree-io.js"].TREE_EXPORTS, "svgText": __m["src/drishti_tree-io.js"].svgText, "pngOf": __m["src/drishti_tree-io.js"].pngOf, "dataText": __m["src/drishti_tree-io.js"].dataText, "keyMove": __m["src/drishti_tree-io.js"].keyMove, "exportTree": __m["src/drishti_tree-io.js"].exportTree, "TREE_MODES": __m["src/drishti_tree-view.js"].TREE_MODES, "TREE_EVENTS": __m["src/drishti_tree-view.js"].TREE_EVENTS, "Tree": __m["src/drishti_tree-view.js"].Tree, "PANEL_MODES": __m["src/drishti_tree-panel.js"].PANEL_MODES, "readTableTree": __m["src/drishti_tree-panel.js"].readTableTree, "isChain": __m["src/drishti_tree-panel.js"].isChain, "TreePanel": __m["src/drishti_tree-panel.js"].TreePanel, "treeTables": __m["src/drishti_tree-panel.js"].treeTables, "flattenTree": __m["src/drishti_tree-nodes.js"].flattenTree, "findNode": __m["src/drishti_tree-nodes.js"].findNode, "isWithin": __m["src/drishti_tree-nodes.js"].isWithin, "moveNode": __m["src/drishti_tree-nodes.js"].moveNode, "nodesSource": __m["src/drishti_tree-nodes.js"].nodesSource, "OUTLINE_TONES": __m["src/drishti_tree-outline.js"].OUTLINE_TONES, "outlineFilter": __m["src/drishti_tree-outline.js"].outlineFilter, "outlineKey": __m["src/drishti_tree-outline.js"].outlineKey, "TreeOutline": __m["src/drishti_tree-outline.js"].TreeOutline, "TREE_ELEMENT": __m["src/drishti_tree-element.js"].TREE_ELEMENT, "defineTreeElement": __m["src/drishti_tree-element.js"].defineTreeElement, "SPAN_MODES": __m["src/drishti_spans-model.js"].SPAN_MODES, "SPAN_TONES": __m["src/drishti_spans-model.js"].SPAN_TONES, "SpansModel": __m["src/drishti_spans-model.js"].SpansModel, "spanTime": __m["src/drishti_spans-model.js"].spanTime, "axisTicks": __m["src/drishti_spans-model.js"].axisTicks, "SPANS_EVENTS": __m["src/drishti_spans-view.js"].SPANS_EVENTS, "Spans": __m["src/drishti_spans-view.js"].Spans, "SPANS_ELEMENT": __m["src/drishti_spans-element.js"].SPANS_ELEMENT, "defineSpansElement": __m["src/drishti_spans-element.js"].defineSpansElement, "Decomposition": __m["src/drishti_decomposition.js"].Decomposition };
+    return { "install": install, "PATH_SEP": __m["src/drishti_tree-model.js"].PATH_SEP, "HierarchyModel": __m["src/drishti_tree-model.js"].HierarchyModel, "orgLayout": __m["src/drishti_tree-layout.js"].orgLayout, "partition": __m["src/drishti_tree-layout.js"].partition, "arcPath": __m["src/drishti_tree-layout.js"].arcPath, "statusTone": __m["src/drishti_tree-layout.js"].statusTone, "nodeStatus": __m["src/drishti_tree-layout.js"].nodeStatus, "svg": __m["src/drishti_tree-draw.js"].svg, "nodeColour": __m["src/drishti_tree-draw.js"].nodeColour, "drawOrg": __m["src/drishti_tree-draw.js"].drawOrg, "drawPartition": __m["src/drishti_tree-draw.js"].drawPartition, "partitionTable": __m["src/drishti_tree-draw.js"].partitionTable, "gridRows": __m["src/drishti_tree-grid.js"].gridRows, "TreeGrid": __m["src/drishti_tree-grid.js"].TreeGrid, "loadOpenChildren": __m["src/drishti_tree-hooks.js"].loadOpenChildren, "rdpChildren": __m["src/drishti_tree-rdp.js"].rdpChildren, "sideContent": __m["src/drishti_tree-side.js"].sideContent, "statusParts": __m["src/drishti_tree-side.js"].statusParts, "TREE_EXPORTS": __m["src/drishti_tree-io.js"].TREE_EXPORTS, "svgText": __m["src/drishti_tree-io.js"].svgText, "pngOf": __m["src/drishti_tree-io.js"].pngOf, "dataText": __m["src/drishti_tree-io.js"].dataText, "keyMove": __m["src/drishti_tree-io.js"].keyMove, "exportTree": __m["src/drishti_tree-io.js"].exportTree, "TREE_MODES": __m["src/drishti_tree-view.js"].TREE_MODES, "TREE_EVENTS": __m["src/drishti_tree-view.js"].TREE_EVENTS, "Tree": __m["src/drishti_tree-view.js"].Tree, "PANEL_MODES": __m["src/drishti_tree-panel.js"].PANEL_MODES, "readTableTree": __m["src/drishti_tree-panel.js"].readTableTree, "isChain": __m["src/drishti_tree-panel.js"].isChain, "TreePanel": __m["src/drishti_tree-panel.js"].TreePanel, "treeTables": __m["src/drishti_tree-panel.js"].treeTables, "flattenTree": __m["src/drishti_tree-nodes.js"].flattenTree, "findNode": __m["src/drishti_tree-nodes.js"].findNode, "isWithin": __m["src/drishti_tree-nodes.js"].isWithin, "moveNode": __m["src/drishti_tree-nodes.js"].moveNode, "nodesSource": __m["src/drishti_tree-nodes.js"].nodesSource, "OUTLINE_TONES": __m["src/drishti_tree-outline.js"].OUTLINE_TONES, "outlineFilter": __m["src/drishti_tree-outline.js"].outlineFilter, "outlineKey": __m["src/drishti_tree-outline.js"].outlineKey, "TreeOutline": __m["src/drishti_tree-outline.js"].TreeOutline, "TREE_ELEMENT": __m["src/drishti_tree-element.js"].TREE_ELEMENT, "defineTreeElement": __m["src/drishti_tree-element.js"].defineTreeElement, "SPAN_MODES": __m["src/drishti_spans-model.js"].SPAN_MODES, "SPAN_TONES": __m["src/drishti_spans-model.js"].SPAN_TONES, "SpansModel": __m["src/drishti_spans-model.js"].SpansModel, "spanTime": __m["src/drishti_spans-model.js"].spanTime, "axisTicks": __m["src/drishti_spans-model.js"].axisTicks, "SPANS_EVENTS": __m["src/drishti_spans-view.js"].SPANS_EVENTS, "Spans": __m["src/drishti_spans-view.js"].Spans, "SPANS_ELEMENT": __m["src/drishti_spans-element.js"].SPANS_ELEMENT, "defineSpansElement": __m["src/drishti_spans-element.js"].defineSpansElement, "Decomposition": __m["src/drishti_decomposition.js"].Decomposition };
   })();
   return Object.freeze(Object.assign({ library: "drishti-tree", version: "3.5.0-dev" }, __m["src/drishti_index.js"]));
 });

@@ -176,6 +176,9 @@
 .di-form-actions { display: flex; align-items: center; gap: 8px; }
 .di-form-summary { border: 1px solid var(--d-bad); border-radius: 8px; padding: 8px 12px; color: var(--d-bad); background: color-mix(in srgb, var(--d-bad) 8%, var(--d-surface)); }
 .di-form-summary[hidden], .di-form-banner[hidden] { display: none; }
+.di-form-schema { border: 1px solid var(--d-warn); border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
+.di-form-masked { display: inline-block; padding: 4px 0; }
+.di-form-schema ul { margin: 4px 0 0; padding-inline-start: 18px; }
 .di-form-summary ul { margin: 4px 0 0; padding-left: 18px; }
 .di-form-summary a { color: inherit; }
 .di-form-banner { border-radius: 8px; padding: 6px 12px; border: 1px solid var(--d-border); }
@@ -231,6 +234,7 @@
 .di-complete-anchor { position: fixed; width: 1px; pointer-events: none; }
 .di-complete-pop { padding: 4px; min-width: 280px; }
 .cm-keyword { color: var(--d-accent); }
+.cm-property { color: var(--d-link); }
 .cm-builtin, .cm-def { color: var(--d-link); }
 .cm-string { color: var(--d-ok); }
 .cm-number, .cm-atom { color: var(--d-warn); }

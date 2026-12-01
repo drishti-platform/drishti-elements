@@ -22,10 +22,11 @@ import { defineTreeElement } from './drishti_tree-element.js';
 import { defineSpansElement } from './drishti_spans-element.js';
 
 export { PATH_SEP, HierarchyModel } from './drishti_tree-model.js';
-export { orgLayout, partition, arcPath, statusTone } from './drishti_tree-layout.js';
+export { orgLayout, partition, arcPath, statusTone, nodeStatus } from './drishti_tree-layout.js';
 export { svg, nodeColour, drawOrg, drawPartition, partitionTable } from './drishti_tree-draw.js';
 export { gridRows, TreeGrid } from './drishti_tree-grid.js';
 export { loadOpenChildren } from './drishti_tree-hooks.js';
+export { rdpChildren } from './drishti_tree-rdp.js';
 export { sideContent, statusParts } from './drishti_tree-side.js';
 export { TREE_EXPORTS, svgText, pngOf, dataText, keyMove, exportTree } from './drishti_tree-io.js';
 export { TREE_MODES, TREE_EVENTS, Tree } from './drishti_tree-view.js';

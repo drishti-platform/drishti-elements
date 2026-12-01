@@ -5209,6 +5209,16 @@ Whether a condition holds for a field at a path: {field, equals \| notEquals \| 
 
 Returns `boolean`.
 
+#### `conditionProblems(schema)`
+
+What is wrong with the `when` conditions of a schema, read once with the schema: a condition that is not an object, a test that is none of equals, notEquals, in, notIn, gt, gte, lt, lte, truthy, falsy or empty (or all, any, not around others), a missing or non-text `field`, a `field` that is not a field of the form (a name is a sibling of the field; "/a.b" is from the root), `all` and `any` that are not lists. Each problem names the field and says why: a field with such a condition is shown (never silently hidden) and the form lists it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `schema` | `FieldSchema` | an object schema |
+
+Returns `Array&lt;{path: string, field: string, message: string}&gt;`.
+
 #### `fieldsOf(schema, base)`
 
 The fields of an object schema in order, each with its key, path, label and whether it is required.
@@ -5266,7 +5276,7 @@ Returns `Object`.
 
 #### `changes(before, after, base)`
 
-What changed between two values, leaf by leaf (a four-eyes proposal's diff).
+What changed between two values, leaf by leaf (a four-eyes proposal's diff); a restricted value on either side is left out.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -6208,11 +6218,32 @@ Returns `{startState: function(): Object, token: function(Object, Object): ?stri
 
 #### `MODES`
 
-The languages by name: the CodeMirror mode each is, and whether it is ours (defined here) or vendored (loaded).
+The built-in languages by name: the CodeMirror mode each is, and whether it is ours (defined here) or vendored (loaded). Frozen: a host's own languages are added by registerMode and read with modes().
+
+#### `registerMode(name, def)`
+
+A language of the host's, added beside the built-in ones: a name, the CodeMirror mode name it is (`cm`), and either `ours` (a function that makes a CodeMirror 5 mode object: startState and token over a StringStream, so tokens() and the diff view highlight it too) or `vendor` (a path under vendor/ of a mode file the host serves). The library knows no language but its own built-ins: a host's language (a policy language, a query language) is registered here, never built in. A built-in name cannot be taken.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | lower-case letters, digits and dashes, starting with a letter |
+| `def` | `{cm: string, ours: (function(): Object), vendor: string, label: string}` |  |
+
+Returns `function(): void`: takes the language away again.
+
+```js
+// A small policy language of the host's: keywords permit, forbid, when and unless. registerMode('policy', { cm: 'host-policy', label: 'Policy', ours: () => ({ startState: () => ({}), token: (stream) => { if (stream.eatSpace()) { return null; } if (stream.match(/^(permit|forbid|when|unless)\b/)) { return 'keyword'; } if (stream.match('//')) { stream.skipToEnd(); return 'comment'; } stream.next(); return null; } }) }); new CodeEditor(host, { mode: 'policy', value: 'permit (principal, action, resource);' });
+```
+
+#### `modes()`
+
+Every language now: the built-in ones and the host's registered ones (a fresh object each time).
+
+Returns `Object&lt;string, {cm: ?string, ours: (function(): Object\|undefined), vendor: (string\|undefined), label: (string\|undefined)}&gt;`.
 
 #### `defineModes(CM)`
 
-Defines our modes on a CodeMirror (once each).
+Defines our modes on a CodeMirror (once each), the host's registered ones too.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -6289,10 +6320,52 @@ Text as tokens by one of our modes, line by line: [{text, style}] per line (styl
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `lang` | `string` | rachana or yaml (python and text come back plain) |
+| `lang` | `string` | a built-in or registered language with a mode of ours (python and text come back plain) |
 | `text` | `string` |  |
 
 Returns `Array&lt;Array&lt;{text: string, style: ?string}&gt;&gt;`.
+
+### drishti_code-json.js
+
+#### `jsonMode()`
+
+The JSON mode: a CodeMirror 5 mode object (startState and token over a StringStream).
+
+Returns `{startState: function(): Object, token: function(Object, Object): ?string}`.
+
+#### `jsonContext(text, offset)`
+
+Where a cursor is in JSON text: the path to the container it is in, whether a key or a value is expected, the word typed so far and whether that is inside a string. Tolerant: it reads unfinished text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+| `offset` | `number` |  |
+
+Returns `{path: Array&lt;(string\|number)&gt;, expect: ('key'\|'value'), key: ?string, seen: string[], word: string, from: number, inString: boolean, closed: boolean}`.
+
+#### `jsonComplete(schema, text, offset)`
+
+Completion at an offset of JSON text, by a schema: the property names valid there (not those already present), or the enum values of the property the cursor is the value of. Entries are CatalogueEntry-shaped ({name, kind, description, insert}) with `from` and `to` (columns of the cursor's line) saying what they replace.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `schema` | `Object` | a JSON Schema (the words read are listed in this file's header) |
+| `text` | `string` |  |
+| `offset` | `number` | the cursor's offset in text |
+
+Returns `Array&lt;{name: string, kind: string, description: string, insert: string, from: number, to: number}&gt;`.
+
+#### `jsonLint(schema, text)`
+
+The problems of JSON text: a parse error (with its line), then, when a schema is given, type, required, enum and additionalProperties: false, each with its line. Blank text has none. Shaped as the editor's LintProblem.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `schema` | `?Object` | a JSON Schema, or none (a parse check only) |
+| `text` | `string` |  |
+
+Returns `Array&lt;{line: number, from: number, to: number, severity: string, message: string}&gt;`.
 
 ### drishti_code-text.js
 
@@ -6622,6 +6695,77 @@ Starts drishti-inputs in a page (the bundle calls it when it loads; nothing happ
 
 Returns `void`.
 
+### drishti_approval-model.js
+
+#### `APPROVAL_STATES`
+
+The states an earlier approval may be in.
+
+#### `riskyFields(payload, paths)`
+
+Each risky path with its value, or "not in the request" when the payload has nothing there.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `payload` | `*` |  |
+| `paths` | `string[]` |  |
+
+Returns `Array&lt;{path: string, present: boolean, value: *}&gt;`.
+
+#### `payloadRows(payload, risky)`
+
+The payload as rows of a tree (every object and array a row with its children after it), each marked when its path is risky.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `payload` | `*` |  |
+| `[risky]` | `string[]` |  |
+
+Returns `Array&lt;{path: string, key: string, depth: number, value: *, branch: boolean, risky: boolean, size: number}&gt;`.
+
+#### `approvalRows(list, amended)`
+
+The approvals as the panel lists them: a void one says "void: &lt;reason&gt;", an amended request voids every earlier one on screen only.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `list` | `ApprovalEntry[]` |  |
+| `[amended]` | `boolean` | the person edited the request here: every earlier approval is void: amended |
+
+Returns `Array&lt;{who: string, at: *, state: string, text: string, void: boolean}&gt;`.
+
+#### `actionKeys(actions, taken)`
+
+The letter that triggers each action (the first letter of its label when unique among the actions and not one of the panel's own keys).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `actions` | `Array&lt;{id: string, label: string}&gt;` |  |
+| `[taken]` | `string[]` | letters the panel uses (E, J, K) |
+
+Returns `Object&lt;string, string&gt;`: action id to a lower-case letter.
+
+#### `amendment(before, after)`
+
+What an amendment changed: the leaf changes and the two JSON texts (for a diff).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `before` | `*` |  |
+| `after` | `*` |  |
+
+Returns `{rows: Array&lt;{path: string, old: *, value: *}&gt;, before: string, after: string}`.
+
+#### `deadlineMs(v)`
+
+A time as milliseconds, or null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `?number`.
+
 ### drishti_approval.js
 
 #### `APPROVAL_PART`
@@ -6629,6 +6773,48 @@ Returns `void`.
 The part's name.
 
 ### Types of drishti-inputs
+
+#### `ApprovalEntry` : `Object`
+
+One earlier decision on the request.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `who` | `string` |  |
+| `[at]` | `(number\|string)` |  |
+| `state` | `('approved'\|'void'\|'rejected')` |  |
+| `[reason]` | `string` |  |
+
+#### `ApprovalRequest` : `Object`
+
+A request put to someone to decide.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `subject` | `string` | what is being decided, in words |
+| `payload` | `*` | the whole proposal (JSON) |
+| `[schema]` | `import('./drishti_schema.js').FieldSchema` | when given (and the panel has `check`), the person may edit the payload |
+| `hash` | `string` | an opaque string given by the host (a digest of what is shown), sent back unchanged with the decision |
+| `[risky]` | `string[]` | paths into the payload to check first ("legs[1].notional") |
+| `[context]` | `Array&lt;{label: string, text: string, tone?: string}&gt;` | further cells |
+| `[deadline]` | `(number\|string)` | ISO text or milliseconds since the epoch |
+| `[approvals]` | `ApprovalEntry[]` |  |
+| `[mayApproveOwnEdit]` | `boolean` | true: the person who edited may also take the main action (default false) |
+
+#### `ApprovalOptions` : `Object`
+
+The options of the approval panel.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `request` | `import('./drishti_approval-model.js').ApprovalRequest` |  |
+| `decide` | `function({decision: string, hash: string, reason: string, amended: (Object\|undefined)}): (Promise&lt;*&gt;\|*)` | the host's hook; a rejection that is stale (see staleCode) makes the panel ask for a reload |
+| `[check]` | `function(*): Promise&lt;{hash: string, problems: (Array&lt;{path: string, message: string}&gt;\|undefined)}&gt;` | the host re-hashes an amendment (Edit is offered only when this and request.schema are both given) |
+| `[actions]` | `Array&lt;{id: string, label: string, tone: string, needsReason: boolean}&gt;` | the decisions, the first the main one (default Approve and Reject) |
+| `[reason='optional']` | `('required'\|'optional'\|'none')` |  |
+| `[keys=true]` | `(boolean\|{register: function(Object): function(): void})` | true: the panel's own key registry; a host's registry (its KeysSheet lists them); false: none |
+| `[now]` | `function(): number` | the clock in ms (default Date.now), for a test |
+| `[staleCode]` | `string` | the error code that means the request changed (default: any error with stale: true) |
 
 #### `ButtonOptions` : `Object`
 
@@ -6693,7 +6879,7 @@ A lint problem.
 | Name | Type | Meaning |
 |---|---|---|
 | `[value]` | `string` |  |
-| `[mode='rachana']` | `('rachana'\|'yaml'\|'python'\|'text')` |  |
+| `[mode='rachana']` | `('rachana'\|'yaml'\|'json'\|'python'\|'javascript'\|'html'\|'text')` | a built-in language, or the name of one the host added with registerMode |
 | `[readOnly=false]` | `boolean` |  |
 | `[lineNumbers=true]` | `boolean` |  |
 | `[height=200]` | `(number\|'auto')` | px, or 'auto': the editor grows with its text (a formula bar), between minHeight and maxHeight |
@@ -6701,7 +6887,8 @@ A lint problem.
 | `[maxHeight]` | `number` | px, with height 'auto' (past it the editor scrolls) |
 | `[catalogue]` | `import('./drishti_code-text.js').CatalogueEntry[]` | the functions completion offers |
 | `[complete]` | `function({word: string, line: string, ch: number, mode: string}): (Promise&lt;Array&gt;\|Array)` | the completion hook (the server's catalogue); answers CatalogueEntry objects |
-| `[lint]` | `function(string): (Promise&lt;LintProblem[]&gt;\|LintProblem[])` | the lint hook |
+| `[lint]` | `function(string): (Promise&lt;LintProblem[]&gt;\|LintProblem[])` | the lint hook (mode json without one: parse errors, and with jsonSchema the schema's problems) |
+| `[jsonSchema]` | `Object` | a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched |
 | `[lintDelay=400]` | `number` | ms after typing stops |
 | `[label]` | `string` |  |
 | `[indentUnit=2]` | `number` | spaces an indent is (Python: 4) |
@@ -13551,6 +13738,18 @@ The tone of a node's bar: its status (the field `bar.status` of the node, a word
 
 Returns `?string`: the tone's name, or null without a status (or one the tones do not name).
 
+#### `nodeStatus(n, field, tones)`
+
+The status word of a node (its own, the host's word: within, open, failed ...) and the tone the host's `tones` give it, for the chip drawn beside its label (the word is always shown: never the tone alone). The tree never makes a status; a node without one has no chip.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `?Object` | a TreeNode (its values first, else the row it was read from) |
+| `[field='status']` | `string` | the node's field holding the word |
+| `[tones]` | `Object&lt;string, string&gt;` | word to tone (good, warn, bad, info, muted ...); a word not named has no tone (muted) |
+
+Returns `?{word: string, tone: ?string}`.
+
 ### drishti_tree-draw.js
 
 #### `svg(doc, tag, attrs, kids)`
@@ -13703,6 +13902,19 @@ Asks the host for the children of every open lazy node not asked yet (TreeOption
 
 Returns `number`: how many were asked now.
 
+### drishti_tree-rdp.js
+
+#### `rdpChildren(source, options)`
+
+A `loadChildren` for a Tree, over an rdpSource (any object with getRows; the answer {rows, rowCount}). Called with no node (`fn.root()`) it reads the top level.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `source` | `{getRows: function(Object): Promise&lt;{rows: Object[], rowCount: ?number}&gt;}` |  |
+| `options` | `RdpChildrenOptions` |  |
+
+Returns `(function(import('./drishti_tree-hooks.js').TreeChildrenRequest): Promise&lt;Object[]&gt;)`: the hook; .root() reads the top level.
+
 ### drishti_tree-side.js
 
 #### `sideContent(t)`
@@ -13831,6 +14043,16 @@ Listens to an event of TREE_EVENTS.
 | `fn` | `function(Object): void` |  |
 
 Returns `function(): void`: stops listening.
+
+##### `Tree.setNotices(list)`
+
+Replaces the notices of the card chrome (facts about the whole tree).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `list` | `Array&lt;{id: string, text: string, tone: string}&gt;` |  |
+
+Returns `void`.
 
 ##### `Tree.askNow()`
 
@@ -14998,6 +15220,7 @@ What a drawing needs: the model, the theme, the formatter of each measure, the v
 | `sizeBy` | `?string` | the additive measure of the partition |
 | `focus` | `?string` | the partition's centre |
 | `editing` | `boolean` |  |
+| `[status]` | `{field: string, tones: Object&lt;string, string&gt;}` | where a node's status word is and its tones (the chip beside the label) |
 | `[sizes]` | `Object` | OrgSizes |
 
 #### `TreeGridHooks` : `Object`
@@ -15224,6 +15447,17 @@ A host's page address for its table trees' filters (treeTables' options.address)
 | `read` | `function(string): ?string` | the filter's words in the address for a panel id (null: none) |
 | `write` | `function(string, string): void` | the panel's filter's words into the address ('' takes them out) |
 
+#### `RdpChildrenOptions` : `Object`
+
+How the tree asks a table for children.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `parent` | `string` | the column holding the parent's id |
+| `[key]` | `string` | the node's field its children name in `parent` (default: the node's id; a node's own row has it as data[key]) |
+| `[pageRows=500]` | `number` | rows asked at a time (every page is read, up to maxPages) |
+| `[maxPages=100]` | `number` | the most pages read for one node (a node with more children than that is cut, and says so) |
+
 #### `TreeOptions` : `Object`
 
 The options of a tree.
@@ -15247,6 +15481,9 @@ The options of a tree.
 | `[shown]` | `string[]` | the measures an org chart box shows (default: the first two) |
 | `[openDepth=1]` | `number` | nodes open down to this depth at the start (-1: all) |
 | `[status]` | `string[]` | more words for the status line (the business date) |
+| `[statusField='status']` | `string` | the node's field holding its status word, drawn as a chip beside the label in the grid, the org chart and the outline (the word is always shown) |
+| `[statusTones]` | `Object&lt;string, string&gt;` | the host's status words to tones (good, warn, bad, info, muted): a word not named is drawn muted |
+| `[notices]` | `Array&lt;{id: string, text: string, tone: string}&gt;` | facts about the whole tree ("partial data", "as of 10:04"), one status line in the card chrome, announced once (setNotices changes them) |
 | `[emptyText]` | `string` | the side panel's words when nothing is selected |
 | `[download]` | `function(string, (string\|Blob), string): void` | saves an export (default: drishti-core's download) |
 | `[chrome=true]` | `boolean` | false: the view alone (no toolbar, breadcrumbs, side panel or status line), for a screen with its own |

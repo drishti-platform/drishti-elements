@@ -20,7 +20,7 @@
    line. A non-additive figure is asked of the host (serverMeasures, debounced) and never summed; a selection is shared on drishti-core's
    bus (link); the edit mode collects moves into one proposal the host submits for four eyes (proposal, then applyProposal or
    discardProposal). Every event is on the tree's bus and a DOM event on the host (drishti:selection-changed ...). */
-import { h, stateBlock, EventBus, bus as sharedBus, selectionTopic, visualTheme, formatterFor, renderExplain, announce, DENSITIES } from '../../drishti-core/src/drishti_index.js';
+import { h, stateBlock, EventBus, bus as sharedBus, selectionTopic, visualTheme, formatterFor, renderExplain, announce, noticeSlot, DENSITIES } from '../../drishti-core/src/drishti_index.js';
 import { HierarchyModel } from './drishti_tree-model.js';
 import { drawOrg, drawPartition, partitionTable } from './drishti_tree-draw.js';
 import { TreeGrid } from './drishti_tree-grid.js';
@@ -60,6 +60,9 @@ const MODE_NAMES = { grid: 'Tree grid', org: 'Org chart', sunburst: 'Sunburst', 
  * @property {string[]} [shown] the measures an org chart box shows (default: the first two)
  * @property {number} [openDepth=1] nodes open down to this depth at the start (-1: all)
  * @property {string[]} [status] more words for the status line (the business date)
+ * @property {string} [statusField='status'] the node's field holding its status word, drawn as a chip beside the label in the grid, the org chart and the outline (the word is always shown)
+ * @property {Object<string, string>} [statusTones] the host's status words to tones (good, warn, bad, info, muted): a word not named is drawn muted
+ * @property {Array<{id: string, text: string, tone: string}>} [notices] facts about the whole tree ("partial data", "as of 10:04"), one status line in the card chrome, announced once (setNotices changes them)
  * @property {string} [emptyText] the side panel's words when nothing is selected
  * @property {function(string, (string|Blob), string): void} [download] saves an export (default: drishti-core's download)
  * @property {boolean} [chrome=true] false: the view alone (no toolbar, breadcrumbs, side panel or status line), for a screen with its own
@@ -132,6 +135,13 @@ export class Tree {
 
   // ---- the chrome -----------------------------------------------------------------------------------------------------------------------
 
+  /**
+   * Replaces the notices of the card chrome (facts about the whole tree).
+   * @param {Array<{id: string, text: string, tone: string}>} list
+   * @returns {void}
+   */
+  setNotices(list) { this.notices.set(list || []); }
+
   /** @private */
   build() {
     const doc = this.doc, o = this.o, b = (act, text, title) => h(doc, 'button', { cls: 'dt-btn', text: text, attrs: { type: 'button', title: title || null }, data: { act: act } });
@@ -158,7 +168,8 @@ export class Tree {
     this.side = h(doc, 'aside', { cls: 'dt-side', attrs: { 'aria-label': 'The selected node' } });
     this.explainBox = h(doc, 'div', { cls: 'dt-explain', attrs: { hidden: true, 'aria-live': 'polite' } });
     this.status = h(doc, 'div', { cls: 'dt-status', attrs: { role: 'status' } });
-    this.shell = h(doc, 'div', { cls: 'dt-shell' }, [this.toolbar, this.editBar, this.crumbs, h(doc, 'div', { cls: 'dt-body' }, [this.view, this.side]), this.status]);
+    this.notices = noticeSlot(doc, o.notices || []);
+    this.shell = h(doc, 'div', { cls: 'dt-shell' }, [this.toolbar, this.editBar, this.crumbs, this.notices.el, h(doc, 'div', { cls: 'dt-body' }, [this.view, this.side]), this.status]);
     this.host.appendChild(this.shell);
     this.host.addEventListener('click', (e) => this.clicked(e));
     this.host.addEventListener('change', (e) => this.changed(e));
@@ -198,7 +209,7 @@ export class Tree {
     }
     if (this.grid) { this.grid.destroy(); this.grid = null; }
     const doc = this.doc, c = { model: this.model, theme: this.theme, text: (f, v) => this.text(f, v), selected: this.selected, hits: this.hits, colourBy: this.colourBy,
-      shown: this.shown, sizeBy: this.sizeBy, focus: this.focus, editing: this.editing };
+      shown: this.shown, sizeBy: this.sizeBy, focus: this.focus, editing: this.editing, status: { field: this.o.statusField || 'status', tones: this.o.statusTones || {} } };
     this.view.textContent = '';
     try {
       if (this.mode === 'org') {

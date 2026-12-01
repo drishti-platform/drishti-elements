@@ -309,3 +309,8 @@ Fixed by the lead so the lanes run apart; a lane fills them and never changes th
   * `distinct`: `{col, limit?: 1..1000, search?, counts?}`; the answer has `col` (and `count`) ascending, null last, and `more: true` when cut;
     every other query field but `filter`, `asOf`, `params` is `rdp.query.invalid`.
   * A graph is two tables `<name>.nodes` and `<name>.edges` (`source`, `target`); a reader never sends a word the table does not declare.
+
+* **As built, lane T:** `Sequence` takes `{participants, events, axis, kinds, statuses, critical, groups, formatTime, unit, density, live, height, label}`; a kind marks
+  an activation with `opens` / `closes` and a head with `glyph`; `select` carries `{id, event, link}` (`event` is the record the host gave); `on(name, fn)` listens;
+  the DOM events are `drishti:sequence-<kebab>`. The part defines `<drishti-sequence>` itself when it loads in a page. `ApprovalPanel` (`drishti-inputs`, part
+  `approval`): `decide({decision, hash, reason, amended})` is given the hash as shown; Edit needs `request.schema` and `check`.

@@ -19,6 +19,8 @@
    StringStream); MiniStream is a stream of one line with the same methods, so tokens() highlights text without CodeMirror (the diff
    view, a read-only snippet) and the modes are tested in Node. */
 
+import { jsonMode } from './drishti_code-json.js';
+
 const RACHANA_WORDS = /^(and|or|not|if|then|else|in|is|between|case|when|end)\b/i;
 const ATOMS = /^(true|false|null)\b/i;
 
@@ -108,23 +110,63 @@ export function scriptMode() {
   };
 }
 
-/** The languages by name: the CodeMirror mode each is, and whether it is ours (defined here) or vendored (loaded). */
+/** The built-in languages by name: the CodeMirror mode each is, and whether it is ours (defined here) or vendored (loaded). Frozen: a host's own languages are added by registerMode and read with modes(). */
 export const MODES = Object.freeze({
   rachana: { cm: 'drishti-rachana', ours: rachanaMode },
   yaml: { cm: 'rachana-yaml', ours: yamlMode },
+  json: { cm: 'drishti-json', ours: jsonMode },
   python: { cm: 'python', vendor: 'vendor/codemirror/mode/python/python.js' },
   javascript: { cm: 'drishti-script', ours: scriptMode },
   html: { cm: 'drishti-script', ours: scriptMode },
   text: { cm: null }
 });
 
+const EXTRA = new Map();
+
 /**
- * Defines our modes on a CodeMirror (once each).
+ * A language of the host's, added beside the built-in ones: a name, the CodeMirror mode name it is (`cm`), and either `ours` (a function
+ * that makes a CodeMirror 5 mode object: startState and token over a StringStream, so tokens() and the diff view highlight it too) or
+ * `vendor` (a path under vendor/ of a mode file the host serves). The library knows no language but its own built-ins: a host's language
+ * (a policy language, a query language) is registered here, never built in. A built-in name cannot be taken.
+ * @param {string} name lower-case letters, digits and dashes, starting with a letter
+ * @param {{cm: string, ours: (function(): Object), vendor: string, label: string}} def
+ * @returns {function(): void} takes the language away again
+ * @throws {Error} when the name is a built-in one or not a name, or the definition has no `cm` and no `ours`
+ * @example
+ * // A small policy language of the host's: keywords permit, forbid, when and unless.
+ * registerMode('policy', { cm: 'host-policy', label: 'Policy', ours: () => ({
+ *   startState: () => ({}),
+ *   token: (stream) => { if (stream.eatSpace()) { return null; } if (stream.match(/^(permit|forbid|when|unless)\b/)) { return 'keyword'; }
+ *     if (stream.match('//')) { stream.skipToEnd(); return 'comment'; } stream.next(); return null; }
+ * }) });
+ * new CodeEditor(host, { mode: 'policy', value: 'permit (principal, action, resource);' });
+ */
+export function registerMode(name, def) {
+  if (!/^[a-z][a-z0-9-]*$/.test(String(name))) { throw new Error('registerMode: "' + name + '" is not a language name (lower-case letters, digits and dashes)'); }
+  if (Object.prototype.hasOwnProperty.call(MODES, name)) { throw new Error('registerMode: ' + name + ' is a built-in language and cannot be taken'); }
+  if (!def || typeof def.cm !== 'string' || !def.cm || (typeof def.ours !== 'function' && typeof def.vendor !== 'string')) { throw new Error('registerMode: ' + name + ' needs cm (a mode name) and ours (a function) or vendor (a path)'); }
+  EXTRA.set(name, Object.freeze({ cm: def.cm, ours: def.ours, vendor: def.vendor, label: def.label || name }));
+  return () => { EXTRA.delete(name); };
+}
+
+/**
+ * Every language now: the built-in ones and the host's registered ones (a fresh object each time).
+ * @returns {Object<string, {cm: ?string, ours: (function(): Object|undefined), vendor: (string|undefined), label: (string|undefined)}>}
+ */
+export function modes() {
+  const out = Object.assign({}, MODES);
+  EXTRA.forEach((v, k) => { out[k] = v; });
+  return out;
+}
+
+/**
+ * Defines our modes on a CodeMirror (once each), the host's registered ones too.
  * @param {Object} CM the CodeMirror global
  * @returns {void}
  */
 export function defineModes(CM) {
-  Object.keys(MODES).forEach((k) => { const m = MODES[k]; if (m.ours && !(CM.modes && CM.modes[m.cm] && CM.modes[m.cm].drishti)) { const f = () => m.ours(); f.drishti = true; CM.defineMode(m.cm, f); CM.modes[m.cm].drishti = true; } });
+  const all = modes();
+  Object.keys(all).forEach((k) => { const m = all[k]; if (m.ours && !(CM.modes && CM.modes[m.cm] && CM.modes[m.cm].drishti)) { const f = () => m.ours(); f.drishti = true; CM.defineMode(m.cm, f); CM.modes[m.cm].drishti = true; } });
 }
 
 /**
@@ -199,12 +241,12 @@ export class MiniStream {
 
 /**
  * Text as tokens by one of our modes, line by line: [{text, style}] per line (style null for plain text).
- * @param {string} lang rachana or yaml (python and text come back plain)
+ * @param {string} lang a built-in or registered language with a mode of ours (python and text come back plain)
  * @param {string} text
  * @returns {Array<Array<{text: string, style: ?string}>>}
  */
 export function tokens(lang, text) {
-  const m = MODES[lang] && MODES[lang].ours ? MODES[lang].ours() : null;
+  const def = modes()[lang], m = def && def.ours ? def.ours() : null;
   const state = m ? m.startState() : null;
   return String(text).split('\n').map((line) => {
     if (!m) { return [{ text: line, style: null }]; }

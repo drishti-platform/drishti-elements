@@ -33,6 +33,7 @@
 import { h, announce, EventBus, trackPointer, url as drishtiUrl, searchWords } from '../../drishti-core/src/drishti_index.js';
 import { HierarchyModel } from './drishti_tree-model.js';
 import { keyMove } from './drishti_tree-io.js';
+import { nodeStatus } from './drishti_tree-layout.js';
 import { Tree } from './drishti_tree-view.js';
 import { nodesSource, rowDataset } from './drishti_tree-nodes.js';
 
@@ -271,7 +272,8 @@ export class TreeOutline {
   labelCell(p) {
     const n = p.row ? this.full.node(p.row.__id) : null;
     if (!n) { return null; }
-    const o = this.o, doc = p.doc, marks = (o.marks ? o.marks(n) || [] : []).slice();
+    const o = this.o, doc = p.doc, marks = (o.marks ? o.marks(n) || [] : []).slice(), st = nodeStatus(n, o.statusField, o.statusTones);
+    if (st) { marks.unshift({ text: st.word, badge: true, tone: st.tone || 'muted', title: 'Status: ' + st.word }); }          // the status chip: the word, beside the label
     if (n.data.detail) { marks.push({ text: n.data.detail, detail: true }); }                 // a nested node's detail: a muted mark
     const mark = (m) => h(doc, m.href ? 'a' : 'span', {
       cls: 'dt-mark dt-tone-' + (OUTLINE_TONES.indexOf(m.tone) >= 0 ? m.tone : m.href ? 'link' : 'muted') + (m.badge ? ' dt-badge' : '') + (m.mono ? ' dt-mono' : '') + (m.clip ? ' dt-clip' : '') + (m.detail ? ' dt-odetail' : ''),

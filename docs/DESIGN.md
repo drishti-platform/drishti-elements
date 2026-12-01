@@ -75,6 +75,12 @@ carries `{id, event, link}`), `C` the next critical event, `+` and `-` zoom, `T`
 `live.throttleMs`; a reader at the bottom follows, any other gets an "N new" button and no jump. Events: `select`, `axisChanged`, `groupChanged`,
 `windowChanged` (DOM events `drishti:sequence-<name>`). Class prefix `dq-`.
 
+**Tree: status chips, notices, children over a table** (drishti-tree). A node's status word (the node's `status` field, or `statusField`; the host's word) is drawn
+as a chip beside its label in the tree grid, the org chart and the outline: the word is always shown, its tone comes from `statusTones` (a word not named is
+muted), and a node without one has no chip (`nodeStatus`). `notices` is the card chrome's one polite status line (`setNotices` replaces them). `rdpChildren(source,
+{parent, key?})` is a `loadChildren` over a Data Protocol table: children are the rows whose parent column holds the node's id (an exact set filter), the top
+level (`.root()`) the rows whose parent column is blank; the source is passed in and drishti-tree imports nothing of drishti-data.
+
 ## 3. The rules every library keeps
 
 - **No framework required.** Each component is a **web component** (`<drishti-grid>`, `<drishti-chart>`, ...) and a **plain JavaScript class** with the
@@ -146,6 +152,33 @@ is refused and the dialog says so). The answer is one value: `{ok, action, value
 tell that what was approved is what was shown. The actions are named (the first is the main one); `fourEyes` makes the main action file a
 proposal. A `Form` takes named submit actions too (`submits: [{id, label, tone?, primary?}]`: `onSubmit(values, id)`, the `submitted`
 event and a proposal carry the id). Nothing here knows what is being changed.
+
+**The approval panel** (drishti-inputs, part `approval`: `loadPart('drishti-inputs', 'approval')` gives `ApprovalPanel`) is the page a person reads before
+deciding on a proposed change; `GuardedAction` is the proposer's side. In the order a screen reader should hear it (and so the DOM has it): the subject
+and the deadline; the fields to check (each `risky` path with its value, in the warn tone and with the word "Check"; a path that is not in the request
+says "not in the request"); the whole payload as a read-only tree; context cells; the hash in full, monospace, with a Copy button; the earlier approvals
+(a void one struck through and suffixed "void: <reason>"); the reason; the actions. **The hash sent is the hash shown:** `decide({decision, hash, reason,
+amended})` gets `panel.shownHash`, a field set only where the hash text is written, and the hash is an opaque string given by the host (as in the guarded
+action). Edit is offered when the request carries a `schema` and the host gave `check(amended)`: a `Form` on the schema, then the host re-hashes the
+amendment, the shown hash is replaced, every earlier approval reads "void: amended" on screen only (the server's answer is the truth), the amendment is
+shown as `changes()` rows and a `CodeDiff`, the words "You edited this request: another person must approve it" appear, and the editor's own main action
+(the first) stays disabled unless the request says `mayApproveOwnEdit`. A `decide` that fails as stale (`err.stale`, or `err.code === staleCode`) disables
+the actions and asks for a reload (the Reload button emits `stale`); a passed deadline disables them. Keys (scope `panel`, so never while typing): the first
+letter of an action when unique, `E` edit, `J` and `K` emit `next` and `previous`; `keys: true` uses the panel's own registry, a host's registry lists them in
+its KeysSheet. Events: `decided`, `stale`, `edited`, `cancelled`, `next`, `previous`. Class prefix `di-approval`.
+
+**Editor languages** (drishti-inputs). `MODES` is the frozen table of the built-in languages (rachana, yaml, json, python, javascript, html, text); a host's
+own language is added with `registerMode(name, {cm, ours | vendor, label})` and read with `modes()`; `tokens()`, the editor and the diff view read both. A
+built-in name cannot be taken. The library knows no host language: a policy language is the documented example of `registerMode` (see its JSDoc), shipped
+nowhere. The JSON mode (`jsonMode()`: property, string, number, atom, bracket, error) with `CodeEditorOptions.jsonSchema` completes the property names valid at
+the cursor's path (the schema's `description` as the detail, those already present left out) and enum values after a colon, and lints, when the host gave no
+`lint`, a parse error and then `type`, `required`, `enum` and `additionalProperties: false`, each with its line. The schema words read are `type`, `properties`,
+`required`, `enum`, `items`, `additionalProperties`, `description` and a local `$ref` (`#/$defs/name`); anything else is ignored and a remote `$ref` is never fetched.
+
+**Forms: conditions and restricted values** (drishti-inputs). A field's `when` is checked for its shape when the schema is read (`conditionProblems`): an unknown
+test, a missing field name or a field that is not in the form is listed at the top of the form by field and reason, and the field stays shown, never silently
+hidden. A field whose value is restricted is drawn as the one restricted chip (`maskChip`, with its words), never an input; it is left out of `getValue()`, of
+`changes()` and of validation, and `change()` refuses it.
 
 **Inert content and the past view** (drishti-views). The inert renderer (`<drishti-inert>`, `inertContent`, `markupNodes(doc, text, {inert:
 true})`) is the one drawing for words from an untrusted source: nodes only, a link as words and a target in text, an image a placeholder,

@@ -252,3 +252,39 @@ def test_on_a_touch_screen_the_twisty_is_a_finger_sized_target(browsers):
         await settle(pg)
         assert await pg.evaluate("window.__harness.tree.grid.grid.model.rowCount()") != n0
     run(browsers, body, "view=grid", width=390, height=844)
+
+
+def test_a_nodes_status_word_is_a_chip_beside_its_label_in_the_grid_the_org_chart_and_the_outline_and_the_card_shows_notices(browsers):
+    async def body(pg):
+        made = await pg.evaluate("""() => {
+          const T = window.Drishti.elements.tree, doc = document;
+          const host = (id) => { const d = doc.createElement('div'); d.id = id; doc.body.appendChild(d); return d; };
+          const rows = [{ id: 'r', label: 'Root', kind: 'node' }, { id: 'a', parent: 'r', label: 'Alpha', kind: 'node', status: 'near' }, { id: 'b', parent: 'r', label: 'Beta', kind: 'node', status: 'odd' }, { id: 'c', parent: 'r', label: 'Gamma', kind: 'node' }];
+          const common = { data: { rows: rows }, statusTones: { near: 'warn' }, notices: [{ id: 'p', text: 'Partial data: 3 of 4 answered', tone: 'warn' }], openDepth: -1, chrome: true };
+          window.__g = new T.Tree(host('t-grid'), Object.assign({ mode: 'grid', modes: ['grid', 'org'] }, common));
+          window.__o = new T.Tree(host('t-org'), Object.assign({ mode: 'org', modes: ['org'] }, common));
+          window.__ol = new T.TreeOutline(host('t-outline'), { data: { rows: rows }, statusTones: { near: 'warn' } });
+          return true;
+        }""")
+        await settle(pg)
+        # the grid: the word in a chip, tone from the host, an unknown word muted, no status no chip
+        chips = await pg.eval_on_selector_all("#t-grid .dt-statusline .dt-badge", "els => els.map((e) => [e.textContent, e.className])")
+        assert [c[0] for c in chips] == ["near", "odd"], chips
+        assert "dt-tone-warn" in chips[0][1] and "dt-tone-muted" in chips[1][1]
+        # the org chart: a chip with the word in each box that has one, in the box's accessible name too
+        words = await pg.eval_on_selector_all("#t-org .dt-chip-t", "els => els.map((e) => e.textContent)")
+        assert sorted(words) == ["near", "odd"]
+        names = await pg.eval_on_selector_all("#t-org [role=treeitem]", "els => els.map((e) => e.getAttribute('aria-label'))")
+        assert any("near" in n for n in names) and not any("near" in n for n in names if "Gamma" in n)
+        # the outline: the chip is a mark before the label's other marks
+        marks = await pg.eval_on_selector_all("#t-outline .dt-badge", "els => els.map((e) => e.textContent)")
+        assert "near" in marks
+        # the card chrome shows the notices in one polite status line, announced once; setNotices replaces them
+        assert await pg.text_content("#t-grid .drishti-notices") == "Partial data: 3 of 4 answered"
+        assert await pg.get_attribute("#t-grid .drishti-notices", "role") == "status"
+        await pg.evaluate("window.__g.setNotices([{ id: 'asof', text: 'As of 10:04', tone: 'info' }])")
+        assert await pg.text_content("#t-grid .drishti-notices") == "As of 10:04"
+        await pg.evaluate("window.__g.setNotices([])")
+        assert await pg.get_attribute("#t-grid .drishti-notices", "hidden") is not None
+        assert made
+    run(browsers, body, "mode=grid")

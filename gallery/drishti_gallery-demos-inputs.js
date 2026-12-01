@@ -217,15 +217,17 @@
 
   demos.push(inputDemo({
     id: 'code-editor', title: 'Code editor', about: 'drishti_code-editor.js', types: ['CodeEditorOptions'],
-    summary: 'The vendored CodeMirror with Rachana, YAML and Python modes, completion from the function catalogue (Ctrl+Space), lint in words, read-only.',
+    summary: 'The vendored CodeMirror with Rachana, YAML, JSON and Python modes, completion from the function catalogue (Ctrl+Space), lint in words, read-only. A JSON editor given a JSON Schema completes the property names valid at the cursor (and enum values after a colon) and lints type, required, enum and additionalProperties. A host\'s own language is added with registerMode.',
     values: { mode: 'rachana', height: 140, label: 'Limit rule' },
-    examples: [{ title: 'A Rachana rule with lint', values: {} }, { title: 'YAML, read-only', values: { mode: 'yaml', readOnly: true } }],
+    examples: [{ title: 'A Rachana rule with lint', values: {} }, { title: 'YAML, read-only', values: { mode: 'yaml', readOnly: true } }, { title: 'JSON with a schema: completion and lint', values: { mode: 'json' } }],
     build: function (values, ctx) {
       const catalogue = ctx.memo('code-cat', () => [{ name: 'sum', signature: 'sum(measure)', description: 'adds the members' }, { name: 'var', signature: 'var(confidence, horizon)', description: 'value at risk, not additive' },
         { name: 'es', signature: 'es(confidence, horizon)' }, { name: 'round', signature: 'round(x, digits)' }, { name: 'if', signature: 'if(test, then, else)' }]);
       const lint = ctx.memo('code-lint', () => (text) => later(text.split('\n').map((line, i) => { let depth = 0; for (const ch of line) { if (ch === '(') { depth++; } if (ch === ')') { depth--; } } return depth ? { line: i + 1, severity: 'error', message: depth > 0 ? 'a "(" is not closed' : 'a ")" has no "("' } : null; }).filter(Boolean), 5));
-      const value = values.mode === 'yaml' ? 'kind: view\ntitle: Desk risk\npanels:\n  - grid: $positions\n' : values.mode === 'python' ? 'def var(pnl, q=0.99):\n    return -sorted(pnl)[int(len(pnl) * (1 - q))]\n' : 'if(var(99, 1d) > 1.5m, "breach", "ok")\nround(sum(NOTIONAL) / 1e6, 2)';
-      return build('drishti-code', 'CodeEditor', Object.assign({ value: value, catalogue: catalogue, lint: lint }, typed(values, ['mode', 'readOnly', 'lineNumbers', 'height', 'lintDelay', 'label'])), new Map([[catalogue, 'catalogue'], [lint, 'lint']]));
+      const schema = ctx.memo('code-json-schema', () => ({ type: 'object', required: ['name'], additionalProperties: false, properties: { name: { type: 'string', description: 'What the limit is called' }, mode: { enum: ['hard', 'soft'], description: 'Whether a breach blocks' }, amount: { type: 'number', description: 'The limit, in the currency' }, currency: { type: 'string' } } }));
+      const json = values.mode === 'json';
+      const value = json ? '{\n  "mode": "strict",\n  "amount": "big",\n  "extra": 1\n}' : values.mode === 'yaml' ? 'kind: view\ntitle: Desk risk\npanels:\n  - grid: $positions\n' : values.mode === 'python' ? 'def var(pnl, q=0.99):\n    return -sorted(pnl)[int(len(pnl) * (1 - q))]\n' : 'if(var(99, 1d) > 1.5m, "breach", "ok")\nround(sum(NOTIONAL) / 1e6, 2)';
+      return build('drishti-code', 'CodeEditor', Object.assign({ value: value, catalogue: catalogue }, json ? { jsonSchema: schema } : { lint: lint }, typed(values, ['mode', 'readOnly', 'lineNumbers', 'height', 'lintDelay', 'label'])), json ? new Map([[schema, 'jsonSchema']]) : new Map([[catalogue, 'catalogue'], [lint, 'lint']]));
     }
   }));
 
@@ -301,5 +303,42 @@
       return { target: host, element: open, ready: Promise.resolve(), destroy: () => { open.remove(); out.remove(); } };
     },
     code: () => ({ js: "const answer = await Drishti.elements.inputs.guardedAction({\n  title: 'Switch off 2 engines',\n  preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],\n  form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },\n  reason: 'required', typedConfirm: 'APPLY', expiresAt: preview.expiresAt, hash: preview.hash,\n  actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],\n  run: (a) => api.post('/switches', { ...a.values, reason: a.reason, hash: a.hash })   // the hash goes back unchanged\n});\nif (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }", element: '<!-- any host element; the dialog is placed in the body -->' })
+  });
+
+  /** A synthetic change request: a limit raised on a desk, with the figure and the date to check. */
+  function limitRequest(values) {
+    const day = 86400000, at = values.deadline === 'passed' ? Date.now() - 3600000 : values.deadline === 'in 5 minutes' ? Date.now() + 300000 : undefined;
+    return {
+      subject: 'Raise the limit of the Rates desk', hash: 'sha256:9f2c61d0a47be83c5a1f0d2e7b94c6a83e51d7f0b2a4c96e8d13f57a0c2b9e44', deadline: at,
+      payload: { desk: 'Rates', limit: { amount: 5000000, currency: 'USD' }, effective: '2026-12-02', owner: 'A. Rao', review: { cadence: 'monthly', next: '2027-01-02' }, note: 'Seasonal increase' },
+      schema: { type: 'object', properties: { desk: { type: 'string', title: 'Desk' }, limit: { type: 'object', title: 'Limit', properties: { amount: { type: 'money', title: 'Amount' }, currency: { type: 'string', title: 'Currency' } } },
+        effective: { type: 'string', title: 'Effective' }, owner: { type: 'string', title: 'Owner' }, note: { type: 'string', title: 'Note' } } },
+      risky: ['limit.amount', 'effective', 'limit.hedge'],
+      context: [{ label: 'Current limit', text: '3,500,000 USD' }, { label: 'Used today', text: '82%', tone: 'warn' }],
+      approvals: [{ who: 'M. Chen', at: Date.now() - day, state: 'approved', reason: 'within appetite' }, { who: 'J. Smith', at: Date.now() - day / 2, state: 'void', reason: 'the amount changed' }]
+    };
+  }
+
+  demos.push({
+    id: 'approval', library: 'drishti-inputs', kind: 'function', title: 'Approval panel', about: 'drishti_approval.js', types: ['ApprovalOptions', 'ApprovalRequest', 'ApprovalEntry'], events: ['APPROVAL_EVENTS'], keys: [], ag: false, sutra: () => null,
+    summary: 'The page a person reads before deciding on a proposed change: the fields to check first (marked by the word, not only the colour), the whole request as a read-only tree, the hash in full with a Copy button, the earlier approvals (a void one struck through and said), a reason, and the decisions. The hash sent back is the hash shown. An edit is a form; the host re-hashes it, earlier approvals read void on screen, and another person must approve. A change under the person is caught (a stale answer asks for a reload). A part of drishti-inputs, loaded when a page draws it.',
+    extra: [{ name: 'reason', control: { kind: 'select', values: ['required', 'optional', 'none'] }, desc: 'Whether a reason is asked.' },
+      { name: 'deadline', control: { kind: 'select', values: ['none', 'in 5 minutes', 'passed'] }, desc: 'When the request stops being open.' },
+      { name: 'stale', control: { kind: 'switch' }, desc: 'The host answers "this request changed" to the decision.' }],
+    values: { reason: 'optional', deadline: 'none', stale: false },
+    examples: [{ title: 'Optional reason', values: {} }, { title: 'A reason is required', values: { reason: 'required' } }, { title: 'Past its deadline', values: { deadline: 'passed' } }, { title: 'The request changed under the person', values: { stale: true } }],
+    mount: function (host, values, ctx) {
+      const doc = host.ownerDocument, el = doc.createElement('div');
+      host.appendChild(el);
+      let panel = null;
+      const ready = ctx.E.core.loadPart('drishti-inputs', 'approval').then((AP) => {
+        panel = new AP.ApprovalPanel(el, { request: limitRequest(values), reason: values.reason, keys: true,
+          decide: (d) => { ctx.log('decide', JSON.stringify({ decision: d.decision, hash: d.hash.slice(0, 14) + '…', reason: d.reason, amended: !!d.amended })); return values.stale ? Promise.reject(Object.assign(new Error('changed'), { stale: true })) : Promise.resolve(); },
+          check: (amended) => Promise.resolve({ hash: 'sha256:' + Array.from(JSON.stringify(amended)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(16).padStart(8, '0') + '7d1e0c93b5a2468f' }) });
+        return panel;
+      });
+      return { target: el, element: el, ready: ready.then(() => {}), destroy: () => { if (panel) { panel.destroy(); } el.remove(); } };
+    },
+    code: () => ({ js: "const AP = await Drishti.elements.core.loadPart('drishti-inputs', 'approval');\nconst panel = new AP.ApprovalPanel(host, {\n  request: { subject, payload, schema, hash, risky: ['limit.amount'], approvals },\n  decide: ({ decision, hash, reason, amended }) => api.post('/decisions', { decision, hash, reason, amended }),   // the hash goes back unchanged\n  check: (amended) => api.post('/rehash', amended)                                                              // the server re-hashes an amendment\n});\npanel.on('decided', (d) => next());", element: '<!-- any host element; the panel fills it -->' })
   });
 }(typeof window !== 'undefined' ? window : globalThis));

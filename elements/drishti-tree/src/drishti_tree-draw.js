@@ -19,7 +19,7 @@
    exported as SVG keeps them; states (selected, found, proposed, a drop target) are classes the style sheet draws. Each node is a
    focusable treeitem (org) or a labelled slice; the sunburst and icicle also give a table of the same figures (the text alternative). */
 import { h, toneColour } from '../../drishti-core/src/drishti_index.js';
-import { orgLayout, partition, arcPath, statusTone } from './drishti_tree-layout.js';
+import { orgLayout, partition, arcPath, statusTone, nodeStatus } from './drishti_tree-layout.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -51,6 +51,7 @@ export function svg(doc, tag, attrs, kids) {
  * @property {?string} sizeBy the additive measure of the partition
  * @property {?string} focus the partition's centre
  * @property {boolean} editing
+ * @property {{field: string, tones: Object<string, string>}} [status] where a node's status word is and its tones (the chip beside the label)
  * @property {Object} [sizes] OrgSizes
  */
 
@@ -89,13 +90,19 @@ export function drawOrg(doc, c) {
   const bar = c.model.measures.find((m) => m.bar);
   L.boxes.forEach((b) => {
     const n = c.model.node(b.id), open = c.model.isOpen(n.id), kids = n.children.length;
+    const st = nodeStatus(n, c.status && c.status.field, c.status && c.status.tones);
     const g = svg(doc, 'g', { class: stateClass(c, n, 'dt-box'), transform: 'translate(' + b.x + ',' + b.y + ')', role: 'treeitem', tabindex: '-1', 'data-id': n.id,
       'aria-level': n.depth + 1, 'aria-expanded': kids ? String(open) : null, 'aria-selected': String(c.selected === n.id),
-      'aria-label': n.label + (n.kind ? ', ' + n.kind : '') + c.shown.map((f) => { const m = c.model.measure(f), v = n.values[f]; return v === undefined || v === null ? '' : ', ' + m.label + ' ' + c.text(f, v); }).join('') });
+      'aria-label': n.label + (n.kind ? ', ' + n.kind : '') + (st ? ', ' + st.word : '') + c.shown.map((f) => { const m = c.model.measure(f), v = n.values[f]; return v === undefined || v === null ? '' : ', ' + m.label + ' ' + c.text(f, v); }).join('') });
     g.appendChild(svg(doc, 'rect', { class: 'dt-b', width: b.w, height: b.h, rx: 7, fill: t.surface, stroke: t.border }));
     g.appendChild(svg(doc, 'rect', { class: 'dt-kindbar', width: 4, height: b.h, rx: 2, fill: nodeColour(c, n) }));
     g.appendChild(svg(doc, 'text', { class: 'dt-kd', x: 12, y: 15, fill: t.faint }, [cut((n.kind || '').toUpperCase(), 26)]));
     g.appendChild(svg(doc, 'text', { class: 'dt-nm', x: 12, y: 31, fill: t.ink }, [cut(n.label, 24)]));
+    if (st) {                                                                       // the status chip: the word in an outline, in the tone's colour
+      const word = cut(st.word, 10), w = Math.min(b.w - 20, 14 + word.length * 6), col = st.tone ? toneColour(t, st.tone) : t.muted;
+      g.appendChild(svg(doc, 'rect', { class: 'dt-chip', x: b.w - w - 8, y: 4, width: w, height: 15, rx: 7.5, fill: 'none', stroke: col }));
+      g.appendChild(svg(doc, 'text', { class: 'dt-chip-t', x: b.w - w / 2 - 8, y: 15, 'text-anchor': 'middle', fill: col }, [word]));
+    }
     c.shown.slice(0, 2).forEach((f, i) => {
       const m = c.model.measure(f), v = n.values[f];
       const words = m.label + ' ' + (v === undefined || v === null ? (c.model.isPending(n.id, f) ? '…' : '–') : c.text(f, v)) + (m.additive === false ? ' ◆' : '');

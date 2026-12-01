@@ -640,3 +640,60 @@ def test_the_studio_widgets_split_pane_tabs_navigator_list_and_column_mapping(br
         await pg.click(".di-select-pop [role=option]:has-text('qty')")
         assert (await h(pg, "window.__harness.colform.validate()"))["errors"].get("map") is None
     run(browsers, body)
+
+
+def test_the_json_mode_completes_from_a_schema_and_lints_with_lines_and_the_problems_are_reachable_by_keyboard(browsers):
+    async def body(pg):
+        await pg.evaluate("""() => {
+          const I = window.Drishti.elements.inputs, host = document.createElement('div'); host.id = 'json-ed'; document.body.appendChild(host);
+          const schema = { type: 'object', required: ['name'], additionalProperties: false, properties: { name: { type: 'string', description: 'What it is called' }, mode: { enum: ['fast', 'safe'], description: 'How it runs' } } };
+          window.__json = new I.CodeEditor(host, { mode: 'json', jsonSchema: schema, value: '{\\n  "mode": "slow",\\n  "extra": 1\\n}', height: 160, lintDelay: 50 });
+        }""")
+        await pg.wait_for_selector("#json-ed .CodeMirror")
+        await pg.wait_for_function("() => document.querySelectorAll('#json-ed .di-problem').length >= 3")
+        problems = await pg.eval_on_selector_all("#json-ed .di-problem", "els => els.map((e) => e.textContent)")
+        assert any("Line 2" in p and "mode must be one of" in p for p in problems) and any("Line 3" in p and "not allowed" in p for p in problems) and any("needs \"name\"" in p for p in problems), problems
+        assert await pg.locator("#json-ed .cm-property").count() >= 2 and await pg.locator("#json-ed .cm-string").count() >= 1       # the JSON mode's tokens
+        # the problems are buttons: reachable by Tab, Enter puts the cursor on the line
+        await pg.focus("#json-ed .di-problem button >> nth=1")
+        assert await pg.evaluate("document.activeElement.tagName") == "BUTTON"
+        await pg.keyboard.press("Enter")
+        assert await pg.evaluate("window.__json.cm.getCursor().line") in (1, 2)
+        # completion: the property names valid here, with the schema's description, not those present
+        await pg.evaluate("window.__json.setValue ? window.__json.setValue('{\\n  \"name\": \"x\",\\n  \"') : window.__json.cm.setValue('{\\n  \"name\": \"x\",\\n  \"')")
+        await pg.evaluate("window.__json.cm.focus(); window.__json.cm.setCursor({ line: 2, ch: 3 })")
+        await pg.keyboard.press("Control+Space")
+        await pg.wait_for_selector(".di-complete-pop .di-option")
+        text = await pg.text_content(".di-complete-pop")
+        assert "mode" in text and "How it runs" in text and "name" not in text.replace("What it is called", "")
+        await pg.keyboard.press("Enter")
+        assert '"mode"' in await pg.evaluate("window.__json.cm.getValue()")
+    run(browsers, body)
+
+
+def test_a_form_says_which_condition_it_cannot_read_and_draws_a_restricted_value_as_the_chip_never_an_input(browsers):
+    async def body(pg):
+        res = await pg.evaluate("""() => {
+          const I = window.Drishti.elements.inputs, host = document.createElement('div'); host.id = 'form-ed'; document.body.appendChild(host);
+          const schema = { type: 'object', properties: { kind: { type: 'string', title: 'Kind' }, rate: { type: 'number', title: 'Rate', when: { field: 'kind', equal: 'a' } },
+            ghost: { type: 'string', title: 'Ghost', when: { field: 'nowhere', equals: 1 } }, salary: { type: 'number', title: 'Salary' }, city: { type: 'string', title: 'City' } } };
+          const f = new I.Form(host, { schema: schema, value: { kind: 'z', salary: { $masked: true, reason: 'hr' }, city: 'X' }, actions: false });
+          window.__form = f;
+          return f.schemaProblems.length;
+        }""")
+        assert res == 2
+        items = await pg.eval_on_selector_all("#form-ed .di-form-schema li", "els => els.map((e) => e.textContent)")
+        assert any(i.startswith("Rate: its \"when\" has no known test") for i in items) and any("looks at \"nowhere\"" in i for i in items), items
+        assert await pg.get_attribute("#form-ed .di-form-schema", "role") == "alert"
+        # the fields with unreadable conditions are shown, never silently hidden
+        assert await pg.locator("#form-ed [data-path=rate] input").count() == 1 and await pg.locator("#form-ed [data-path=ghost] input").count() == 1
+        # the restricted value is the chip, not an input; nothing to type in
+        assert await pg.locator("#form-ed [data-path=salary] input").count() == 0
+        chip = pg.locator("#form-ed [data-path=salary] .drishti-mask")
+        assert await chip.count() == 1 and "Restricted" in (await chip.get_attribute("aria-label"))
+        assert await pg.locator("#form-ed [data-path=salary] .di-label").count() == 1
+        value = await pg.evaluate("window.__form.getValue()")
+        assert "salary" not in value and value["city"] == "X"
+        await pg.evaluate("window.__form.change('salary', 5)")                                      # not editable even by code
+        assert "salary" not in await pg.evaluate("window.__form.getValue()")
+    run(browsers, body)
