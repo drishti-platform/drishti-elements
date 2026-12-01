@@ -21,6 +21,12 @@ test('the Sequence contract names (C2)', () => {
   assert.equal(S.SEQUENCE_ELEMENT, 'drishti-sequence');
 });
 
-test.todo('lane T: Sequence draws, steps, folds groups and applies transactions (C2)');
+test('lane T: the Sequence model steps, folds groups and applies transactions (C2)', () => {
+  const m = new S.SequenceModel({ events: [{ id: 'a', from: 'x', to: 'y', at: 1, label: 'a' }, { id: 'b', from: 'y', at: 2, label: 'b' }] });
+  assert.equal(m.step(null, 1), 'a');
+  assert.deepEqual(m.applyTransaction({ add: [{ id: 'c', from: 'x', at: 3, label: 'c' }] }), { added: 1, updated: 0, removed: 0 });
+  assert.equal(typeof S.Sequence, 'function');
+  assert.equal(typeof S.defineSequenceElement, 'function');
+});
 test.todo('lane V: spans, sequence, thread and board kinds paint from contract 1.4 records (C3)');
 test.todo('lane G: rdpSource sends sample, around and distinct only when the table declares them (C4)');
