@@ -22,7 +22,7 @@
    search, Select all, and on a number column a condition such as "> 1m" or "<= 250k"; the filters combine across columns and with the
    filter box, and a parent row stays when a child passes); chart opens the rows as shown (filtered, sorted) as a chart in a dialog beside
    the table (drishti-chart's TableChart). */
-import { h, formatCount, passes, textSortKey, compareTextKeys } from '../../drishti-core/src/drishti_index.js';
+import { h, formatCount, passes, isMasked, maskLabel, textSortKey, compareTextKeys } from '../../drishti-core/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
 import { drawCell, say } from './drishti_views-cells.js';
 import { marksOf, hasEffects, clickable } from './drishti_views-state.js';
@@ -35,7 +35,10 @@ export const PAGE_ROWS = 100;
 const list = (x) => (Array.isArray(x) ? x : []);
 /** The tables' one button maker (type button; the caller's class, words, attributes and listeners). */
 const tbtn = (doc, o) => h(doc, 'button', Object.assign({}, o, { attrs: Object.assign({ type: 'button' }, o.attrs || {}) }));
-const textOf = (c) => (c && typeof c.text === 'string' ? c.text : '');
+/** The text of a cell for sort, search, condition and chart: a masked cell (contract 1.3) reads as '' whatever text the producer sent. */
+export const textOf = (c) => (c && !isMasked(c.masked) && typeof c.text === 'string' ? c.text : '');
+/** What a cell is called where a person reads it (a funnel value, a row's aria-label): the mask's words for a masked cell, else its text. */
+export const labelOf = (c) => (c && isMasked(c.masked) ? maskLabel(c.masked) : textOf(c));
 
 /**
  * The number a formatted text shows ("1,234.5", "-4.2%", "(1,200)", "12.3m"), or NaN: the order of a numeric column.
@@ -71,10 +74,10 @@ export function parseCondition(t) {
 }
 
 /** A column's filter (tableTools.filters): the values kept (a set of texts, BLANK for an empty cell), a number condition, or both. */
-function cellPasses(text, numeric, f) {
+export function cellPasses(text, numeric, f, shown) {
   if (!f) { return true; }
   const t = String(text || '').trim();
-  if (f.keep && !f.keep.has(t || BLANK)) { return false; }
+  if (f.keep && !f.keep.has((shown === undefined ? t : String(shown).trim()) || BLANK)) { return false; }
   if (f.cond) { const n = numeric ? numberOfText(t) : NaN; return !isNaN(n) && passes(n, f.cond); }
   return true;
 }
@@ -184,7 +187,7 @@ class TableView {
     if (!this.query && !this.cf.size) { return true; }
     const cells = list(r.cells);
     const own = (!this.query || cells.some((c) => textOf(c).toLowerCase().indexOf(this.query) >= 0))
-      && Array.from(this.cf).every(([i, f]) => cellPasses(textOf(cells[i]), !!this.numeric[i], f));
+      && Array.from(this.cf).every(([i, f]) => cellPasses(textOf(cells[i]), !!this.numeric[i], f, labelOf(cells[i])));
     return own || list(r.children).some((k) => this.matches(k));
   }
 
@@ -204,7 +207,7 @@ class TableView {
     const ctx = this.ctx, doc = ctx.doc, m = ctx.messages, label = this.columns[col] || '';
     if (this.popup) { this.popup.close(); }
     const counts = new Map();
-    this.allRows().forEach((r) => { const t = textOf(list(r.cells)[col]).trim() || BLANK; counts.set(t, (counts.get(t) || 0) + 1); });
+    this.allRows().forEach((r) => { const t = labelOf(list(r.cells)[col]).trim() || BLANK; counts.set(t, (counts.get(t) || 0) + 1); });
     const values = Array.from(counts.keys()).sort((a, b) => (a === BLANK) - (b === BLANK) || compareTextKeys(textSortKey(a), textSortKey(b)));
     const cur = this.cf.get(col), kept = new Set(cur && cur.keep ? cur.keep : values);
     const search = h(doc, 'input', { cls: 'dv-filter dv-cf-search', attrs: { type: 'search', placeholder: say(m, 'searchValues'), 'aria-label': say(m, 'searchValues') } });
@@ -313,7 +316,7 @@ class TableView {
     if (this.multi) {                                               // the first column: a core-styled checkbox with a 44 px hit area
       const td = h(doc, 'td', { cls: 'dv-sel' });
       if (key !== undefined) {
-        const label = textOf(cells[0]), on = this.chosen.has(key);
+        const label = labelOf(cells[0]), on = this.chosen.has(key);
         const box = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': say(this.ctx.messages, 'selectRow', { label: label }), 'data-select-row': key, checked: on ? '' : null },
           on: { change: () => this.choose(key, box.checked) } });
         box.checked = on;
@@ -325,7 +328,7 @@ class TableView {
     for (let i = 0; i < n; i++) {
       const td = h(doc, i === 0 && tag === 'th' ? 'th' : 'td', { cls: this.numeric[i] ? 'dv-num' : null, attrs: i === 0 && tag === 'th' ? { scope: 'row' } : null });
       if (i === 0 && tree) {
-        const label = textOf(cells[0]);
+        const label = labelOf(cells[0]);
         td.appendChild(tbtn(doc, { cls: 'dv-twisty', text: tree.open ? '▾' : '▸',
           attrs: { type: 'button', 'aria-expanded': tree.open ? 'true' : 'false', 'aria-label': say(this.ctx.messages, tree.open ? 'collapseRow' : 'expandRow', { label: label }) },
           on: { click: (e) => { e.stopPropagation(); this.open.set(tree.id, !tree.open); this.drawRows(); } } }));
