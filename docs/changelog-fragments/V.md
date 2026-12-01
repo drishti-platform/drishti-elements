@@ -1,0 +1,1 @@
+* drishti-views, new lazy parts `threads` (`Threads`, `<drishti-threads>`: threaded discussion, inert bodies, streamed drafts, host counts) and `board` (`Board`, `<drishti-board>`: cards in columns and lanes, host counts, `move` raised only), each with a gallery page and a table alternative; `toneClass` is exported from the views entry.

@@ -15,8 +15,20 @@
  */
 /* drishti-views's threads part (threaded discussion over a dataset (lane V)); loaded beside the bundle by loadPart('drishti-views', 'threads') only when a page draws it. S0 stub: its lane fills it. */
 
+import { Threads, THREADS_EVENTS, THREADS_WORDS } from './drishti_threads-view.js';
+import { ThreadsModel, THREAD_ROW, timeOf } from './drishti_threads-model.js';
+import { THREADS_ELEMENT, defineThreadsElement } from './drishti_threads-element.js';
+export { Threads, THREADS_EVENTS, THREADS_WORDS, ThreadsModel, THREAD_ROW, timeOf, THREADS_ELEMENT, defineThreadsElement };
+
 /** The part's name. */
 export const THREADS_PART = 'threads';
+
+/**
+ * Registers <drishti-threads> in a page (the part calls it when it loads); nothing under Node.
+ * @param {Object} root the page's window
+ * @returns {void}
+ */
+export function install(root) { if (root && root.customElements && root.HTMLElement) { defineThreadsElement(root.customElements, root); } }
 
 /**
  * The `panel.data` of a `thread` panel, a dataset kind like `grid` (ViewModel contract 1.4); every value except `markup` and `states` is

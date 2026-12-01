@@ -25451,6 +25451,16 @@ The painter's own words; a host's options.messages replaces any of them ({name} 
 
 The tones of the specification; a word outside it is drawn untoned.
 
+#### `toneClass(tone)`
+
+The class of a tone, or '' for a word the specification does not name.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `tone` | `*` |  |
+
+Returns `string`.
+
 ### drishti_views-panels.js
 
 #### `PANEL_STATES`
@@ -26842,13 +26852,62 @@ Returns `void`.
 
 The part's name.
 
+#### `install(root)`
+
+Registers &lt;drishti-threads&gt; in a page (the part calls it when it loads); nothing under Node.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Object` | the page's window |
+
+Returns `void`.
+
 ### drishti_board.js
 
 #### `BOARD_PART`
 
 The part's name.
 
+#### `install(root)`
+
+Registers &lt;drishti-board&gt; in a page (the part calls it when it loads); nothing under Node.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Object` | the page's window |
+
+Returns `void`.
+
 ### Types of drishti-views
+
+#### `BoardColumns` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `field` | `string` | the row's field that names its column |
+| `order` | `string[]` | the column values, left to right |
+| `[labels]` | `Object&lt;string, string&gt;` | the words of a column value |
+| `[other='show']` | `('show'\|'hide')` | rows whose value is not in `order`: an "Other" column, or left out and counted |
+
+#### `BoardOptions` : `Object`
+
+The options of the board component.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` | the cards' rows |
+| `[key='id']` | `string` | the field that identifies a row |
+| `columns` | `import('./drishti_board-model.js').BoardColumns` |  |
+| `[lanes]` | `{field: string, order?: string[], labels?: Object&lt;string, string&gt;}` | horizontal bands |
+| `card` | `{title: string, chips?: Array&lt;(string\|{field: string, tone?: string})&gt;, measure?: {field: string, format?: function(*): string}, link?: string}` | which fields draw a card |
+| `[counts]` | `(Object&lt;string, (number\|Object&lt;string, number&gt;)&gt;\|function(string, ?string): ?number)` | the host's counts per column (or per lane then column) |
+| `[paged=false]` | `boolean` | the rows arrive in pages: a count the host did not give is said to be "loaded" |
+| `[move=false]` | `boolean` | the keyboard and a drag raise `move` |
+| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
+| `[height=360]` | `number` | the height of a column's scroll window in pixels |
+| `[words]` | `Object&lt;string, string&gt;` | the board's words over BOARD_WORDS |
+| `[label]` | `string` | the name for a screen reader (default "Board") |
+| `[now]` | `function(): number` | the clock (the announcements' pace) |
 
 #### `BoardData` : `Object`
 
@@ -26904,6 +26963,42 @@ The `panel.data` of a `sequence` panel (`critical` is a boolean field).
 | `[axis]` | `'time'\|'ordinal'` |  |
 | `[participants]` | `{dataset: string, id: string, label: string, group?: string}` |  |
 | `[statuses]` | `Object&lt;string, {label: string, tone?: string, line?: string, end?: string}&gt;` |  |
+
+#### `ThreadMessage` : `Object`
+
+One message of a thread, as the component holds it.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `[thread]` | `string` | the thread it belongs to (absent: the one unnamed thread) |
+| `author` | `*` | text, or a restricted value |
+| `[role]` | `string` |  |
+| `at` | `(number\|string\|Date)` |  |
+| `body` | `*` | text (untrusted), or a restricted value |
+| `[state]` | `string` | a host word, a key of `states` |
+| `[labels]` | `string[]` |  |
+| `[link]` | `string` |  |
+
+#### `ThreadsOptions` : `Object`
+
+The options of the threads component.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `messages` | `import('./drishti_threads-model.js').ThreadMessage[]` |  |
+| `[states]` | `Object&lt;string, {label: string, tone?: string, glyph?: string}&gt;` | the host's message states (words are the host's) |
+| `[markup='basic']` | `('plain'\|'basic')` | how a body is read (always inert) |
+| `[counts]` | `(Object&lt;string, number&gt;\|function(string): ?number)` | the host's message count per thread; without it a thread shows the messages held and says "loaded" |
+| `[threadTitle]` | `function(string): string` | a thread's title from its value |
+| `[composer]` | `(HTMLElement\|function(HTMLElement): void)` | the host's own composer, put under the threads (the component never posts) |
+| `[open='all']` | `('all'\|'last'\|string[])` | which threads are open at the start |
+| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
+| `[height=420]` | `number` | the scroll window's height in pixels |
+| `[bodyMax=2000]` | `number` | characters of a body drawn before "Show all" |
+| `[words]` | `Object&lt;string, string&gt;` | the component's words over THREADS_WORDS |
+| `[label]` | `string` | the name for a screen reader (default "Messages") |
+| `[now]` | `function(): number` | the clock (the announcement's pace) |
 
 #### `ThreadData` : `Object`
 

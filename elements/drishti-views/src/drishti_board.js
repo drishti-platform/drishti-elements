@@ -15,8 +15,20 @@
  */
 /* drishti-views's board part (a board of cards in columns and lanes (lane V)); loaded beside the bundle by loadPart('drishti-views', 'board') only when a page draws it. S0 stub: its lane fills it. */
 
+import { Board, BOARD_EVENTS, BOARD_WORDS } from './drishti_board-view.js';
+import { BoardModel, OTHER } from './drishti_board-model.js';
+import { BOARD_ELEMENT, defineBoardElement } from './drishti_board-element.js';
+export { Board, BOARD_EVENTS, BOARD_WORDS, BoardModel, OTHER, BOARD_ELEMENT, defineBoardElement };
+
 /** The part's name. */
 export const BOARD_PART = 'board';
+
+/**
+ * Registers <drishti-board> in a page (the part calls it when it loads); nothing under Node.
+ * @param {Object} root the page's window
+ * @returns {void}
+ */
+export function install(root) { if (root && root.customElements && root.HTMLElement) { defineBoardElement(root.customElements, root); } }
 
 /**
  * The `panel.data` of a `board` panel (ViewModel contract 1.4); `columns` and `counts` are literal, the rest are field names.

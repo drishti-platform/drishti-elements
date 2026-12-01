@@ -104,4 +104,75 @@
     },
     code: () => ({ js: "const core = Drishti.elements.core, views = Drishti.elements.views;\nconst view = views.paint(el, '/views/book.json', { asOf: true });   // true: the page's shared bus, or any bus\nview.on('blocked', (e) => say('Read only: this is a past view'));\nconst asof = new core.AsOf(document, { kind: 'date', value: 'live' });   // publishes asof.changed\n// the host reads the past (the view's address, its bind) and paints; the view marks itself and refuses writes", element: '<div id="book"></div>' })
   });
+
+  /* Threads and the board are lazy parts of drishti-views: the page loads them when it draws one (loadPart). Made-up people and words. */
+  const THREAD_MESSAGES = [
+    { id: 'm1', thread: 'Pricing review', author: 'Ana Ortiz', role: 'analyst', at: '2026-12-01T09:02:00Z', body: 'The **curve** moved 4 bp overnight. See [the note](https://intranet.example/note) and ![chart](https://tracker.example/pixel.png).', state: 'open', labels: ['curve'] },
+    { id: 'm2', thread: 'Pricing review', author: 'Ben Hale', role: 'reviewer', at: '2026-12-01T09:10:00Z', body: 'Agreed. Please attach the source.\n\n- snapshot time\n- the curve id', state: 'open' },
+    { id: 'm3', thread: 'Pricing review', author: { $masked: true, reason: 'desk' }, role: 'desk', at: '2026-12-01T09:14:00Z', body: { $masked: true, reason: 'desk' }, state: 'hold' },
+    { id: 'm4', thread: 'Limit breach', author: 'Chi Wu', role: 'risk', at: '2026-12-01T08:30:00Z', body: '<img src=x onerror=alert(1)> <script>steal()</script> [open it](javascript:alert(1))', state: 'done', labels: ['urgent', 'desk 4'] },
+    { id: 'm5', thread: 'Limit breach', author: 'Dee Park', role: 'desk', at: '2026-12-01T08:41:00Z', body: Array(12).join('A long comment that keeps going. '), state: 'open' }
+  ];
+  const THREAD_STATES = { open: { label: 'Open', tone: 'accent', glyph: '●' }, hold: { label: 'On hold', tone: 'warn', glyph: '⏸' }, done: { label: 'Done', tone: 'ok', glyph: '✓' } };
+  demos.push({
+    id: 'threads', library: 'drishti-views', kind: 'function', title: 'Threads (a discussion)', about: 'drishti_threads-view.js', types: ['ThreadsOptions', 'ThreadMessage'], events: ['THREADS_EVENTS'], keys: [], ag: false, sutra: () => null,
+    summary: 'Messages grouped by thread, in order, each body drawn by the inert renderer (nothing in it can act). A thread opens and closes; the count is the host\'s when given, else the messages held and the word "loaded". A message being written (a streamed answer) says "Draft", is never in a live region and is announced "is writing" at most every five seconds. A restricted author or body is the one restricted chip; the table below lists every message. The component posts nothing: a composer is the host\'s own element in a slot.',
+    extra: [{ name: 'density', control: { kind: 'select', values: ['comfortable', 'compact', 'terminal'] }, desc: 'Row height and type size.' },
+      { name: 'open', control: { kind: 'select', values: ['all', 'last'] }, desc: 'Which threads are open at the start.' },
+      { name: 'hostCounts', control: { kind: 'switch' }, desc: 'The host gives the counts (250 and 12), not the messages held.' },
+      { name: 'stream', control: { kind: 'switch' }, desc: 'A provisional message is being written, then committed.' }],
+    values: { density: 'compact', open: 'all', hostCounts: false, stream: false },
+    examples: [{ title: 'Two threads', values: {} }, { title: 'Host counts', values: { hostCounts: true } }, { title: 'A message being written', values: { stream: true } }, { title: 'Only the last thread open', values: { open: 'last' } }],
+    mount: function (host, values, ctx) {
+      const doc = host.ownerDocument, box = ctx.h(doc, 'div', { cls: 'gx-fn' });
+      host.appendChild(box);
+      ctx.E.core.registerMaskReasons({ desk: 'this desk is restricted to its members' });
+      let threads = null, timer = 0, gone = false;
+      const ready = ctx.E.core.loadPart('drishti-views', 'threads').then((P) => {
+        if (gone) { return; }
+        threads = new P.Threads(box, { messages: THREAD_MESSAGES, states: THREAD_STATES, density: values.density, open: values.open, label: 'Pricing discussion', height: 360,
+          counts: values.hostCounts ? { 'Pricing review': 250, 'Limit breach': 12 } : undefined });
+        ['select', 'threadOpened', 'streamCommitted', 'streamAborted'].forEach((n) => threads.on(n, (e) => ctx.log(n, JSON.stringify(e.id || e))));
+        if (values.stream) {
+          const s = threads.stream('s1', { author: 'Assistant', role: 'assistant', thread: 'Pricing review' }), words = 'The source is the 09:00 snapshot; I will attach the curve id next.'.split(' ');
+          let i = 0;
+          timer = setInterval(() => { if (i < words.length) { s.append((i ? ' ' : '') + words[i++]); } else { clearInterval(timer); s.commit({ ref: 'm-assistant-1' }); } }, 400);
+        }
+      });
+      return { target: box, element: box, ready: ready, destroy: () => { gone = true; if (timer) { clearInterval(timer); } if (threads) { threads.destroy(); } box.remove(); } };
+    },
+    code: () => ({ js: "const P = await Drishti.elements.core.loadPart('drishti-views', 'threads');\nconst threads = new P.Threads(el, { messages: rows, states: { open: { label: 'Open', tone: 'accent', glyph: '●' } }, counts: { 'Pricing review': 250 } });\nconst s = threads.stream('s1', { author: 'Assistant' });   // a message being written\ns.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')\nthreads.on('select', (e) => open(e.link));" })
+  });
+
+  const BOARD_ROWS = [['c1', 'Fix the curve', 'todo', 'rates', 'P1', 3], ['c2', 'Add the source', 'todo', 'rates', 'P2', 1], ['c3', 'Review limits', 'doing', 'risk', 'P1', 5], ['c4', 'Close the audit', 'doing', 'risk', 'P3', 2],
+    ['c5', 'Publish the report', 'done', 'rates', 'P2', 2], ['c6', 'Restricted item', 'todo', 'risk', 'P1', 8], ['c7', 'Old ticket', 'parked', 'rates', 'P3', 1]]
+    .map((r) => ({ id: r[0], title: r[1], status: r[2], team: r[3], prio: r[4], pts: r[5] }));
+  demos.push({
+    id: 'board', library: 'drishti-views', kind: 'function', title: 'Board (cards in columns)', about: 'drishti_board-view.js', types: ['BoardOptions', 'BoardColumns'], events: ['BOARD_EVENTS'], keys: [], ag: false, sutra: () => null,
+    summary: 'Cards in columns, optionally in lanes, each column a scroll window (10,000 cards are a dozen nodes). A header count is the host\'s when it gave one; a value that is not a listed column goes to "Other". The board changes nothing itself: a move (M, the arrows, Enter, or a drag) raises `move` and the card stays until the host\'s transaction. A restricted title is the one restricted chip; the table below lists every card.',
+    extra: [{ name: 'density', control: { kind: 'select', values: ['comfortable', 'compact', 'terminal'] }, desc: 'Card height and type size.' },
+      { name: 'lanes', control: { kind: 'switch' }, desc: 'Horizontal bands by team.' },
+      { name: 'move', control: { kind: 'switch' }, desc: 'The keyboard and a drag raise move; this demo, as the host, applies it.' },
+      { name: 'hostCounts', control: { kind: 'switch' }, desc: 'The host gives the column counts (the board holds only some cards).' }],
+    values: { density: 'compact', lanes: false, move: true, hostCounts: false },
+    examples: [{ title: 'Columns', values: {} }, { title: 'Lanes by team', values: { lanes: true } }, { title: 'Host counts', values: { hostCounts: true } }],
+    mount: function (host, values, ctx) {
+      const doc = host.ownerDocument, box = ctx.h(doc, 'div', { cls: 'gx-fn' });
+      host.appendChild(box);
+      ctx.E.core.registerMaskReasons({ desk: 'this card is restricted to its desk' });
+      let board = null, gone = false;
+      const rows = BOARD_ROWS.map((r) => (r.id === 'c6' ? Object.assign({}, r, { title: { $masked: true, reason: 'desk' } }) : r));
+      const ready = ctx.E.core.loadPart('drishti-views', 'board').then((P) => {
+        if (gone) { return; }
+        board = new P.Board(box, { rows: rows, columns: { field: 'status', order: ['todo', 'doing', 'done'], labels: { todo: 'To do', doing: 'Doing', done: 'Done' } },
+          lanes: values.lanes ? { field: 'team', order: ['rates', 'risk'], labels: { rates: 'Rates', risk: 'Risk' } } : undefined,
+          card: { title: 'title', chips: [{ field: 'prio', tone: 'warn' }, 'team'], measure: { field: 'pts', format: (v) => v + ' pts' } },
+          counts: values.hostCounts ? { todo: 140, doing: 31, done: 902, Other: 4 } : undefined, move: !!values.move, density: values.density, label: 'Work board', height: 280 });
+        board.on('select', (e) => ctx.log('select', e.id));
+        board.on('move', (e) => { ctx.log('move', JSON.stringify(e)); board.applyTransaction({ update: [{ id: e.id, status: e.to.column === '\u0000other' ? 'parked' : e.to.column, team: e.to.lane || undefined }] }); });
+      });
+      return { target: box, element: box, ready: ready, destroy: () => { gone = true; if (board) { board.destroy(); } box.remove(); } };
+    },
+    code: () => ({ js: "const P = await Drishti.elements.core.loadPart('drishti-views', 'board');\nconst board = new P.Board(el, { rows: cards, columns: { field: 'status', order: ['todo', 'doing', 'done'] },\n  card: { title: 'title', chips: ['prio'] }, counts: { todo: 140 }, move: true });\nboard.on('move', (e) => host.move(e.id, e.to));   // the board changes nothing: answer with a transaction\nboard.applyTransaction({ update: [{ id: 'c1', status: 'doing' }] });" })
+  });
 }(typeof window !== 'undefined' ? window : null));

@@ -19,7 +19,7 @@
    every figure is the producer's text. */
 export { CONTRACT, SCHEMA_SHA256 } from './drishti_views-schema.js';
 export { LIMITS, FORBIDDEN_KEYS, validate, formatIssue } from './drishti_views-validate.js';
-export { MESSAGES, TONES } from './drishti_views-cells.js';
+export { MESSAGES, TONES, toneClass } from './drishti_views-cells.js';
 export { PANEL_STATES } from './drishti_views-panels.js';
 export { WIDTHS, arrange, fitMode } from './drishti_views-layout.js';
 export { DRAWS, DRAW_TONES, parseSpark, parseBullet, parseStrip, parseChip, stripWords, drawsOf } from './drishti_views-drawn.js';
