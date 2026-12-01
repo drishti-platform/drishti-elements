@@ -13,7 +13,12 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-tree's sequence part (a sequence diagram (participants, lifelines, events, statuses; lane T)); loaded beside the bundle by loadPart('drishti-tree', 'sequence') only when a page draws it. S0 stub: its lane fills it. */
+/* drishti-tree's sequence part (a sequence diagram (participants, lifelines, events, statuses; lane T)); loaded beside the bundle by loadPart('drishti-tree', 'sequence') only when a page draws it. */
+import { Sequence } from './drishti_sequence-view.js';
+import { SequenceModel } from './drishti_sequence-model.js';
+import { defineSequenceElement } from './drishti_sequence-element.js';
+
+export { SequenceModel, Sequence, defineSequenceElement };
 
 /** The part's name. */
 export const SEQUENCE_PART = 'sequence';
@@ -54,13 +59,9 @@ export const SEQUENCE_PART = 'sequence';
  * @property {string} [unit]
  * @property {string} [density]
  * @property {{throttleMs: number}} [live] default 200
- * @property {number} [height]
- */
-/**
- * The class lane T builds (methods: select(id|null, {silent}), step(+1|-1), setAxis(a), foldGroup(group, folded), zoom(f, about),
- * pan(fraction), reset(), applyTransaction({add, update, remove}), destroy(), on(name, fn)). It shares `spanTime` and `axisTicks` with
- * spans through drishti-tree's index (no second tick or time parser). `select` events carry {id, event, link}.
- * @typedef {Object} SequenceContract
+ * @property {number} [height] the view's height in pixels (default 420)
+ * @property {string} [label] the name of the list for a screen reader (default "Sequence diagram")
+ * @property {function(number): string} [formatTime] a time as text (default: the unit, an ISO time for epoch milliseconds, else the number)
  */
 /** The events a Sequence emits. */
 export const SEQUENCE_EVENTS = Object.freeze(['select', 'axisChanged', 'groupChanged', 'windowChanged']);
@@ -70,3 +71,12 @@ export const SEQUENCE_LINES = Object.freeze(['solid', 'dashed', 'dotted']);
 export const SEQUENCE_ENDS = Object.freeze(['arrow', 'cross', 'none']);
 /** The custom element's tag. */
 export const SEQUENCE_ELEMENT = 'drishti-sequence';
+
+/**
+ * Defines <drishti-sequence> in a page (a part has no install hook: this runs when the part loads in a window).
+ * @param {Window} root
+ * @returns {void}
+ */
+export function install(root) { if (root && root.document && root.customElements) { defineSequenceElement(root.customElements, root); } }
+
+if (typeof window !== 'undefined' && window.customElements) { install(window); }

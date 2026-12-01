@@ -1,0 +1,1 @@
+- drishti-tree, part `sequence` (ELM-014): `Sequence` and `<drishti-sequence>` (participants, events, statuses by line style and end glyph, activation bars from the host's kinds, folded groups, ordinal and time axes, a windowed layout for 20,000 events by 500 participants, a list and a table as text alternatives, keys, a throttled live feed with "N new"); gallery page `sequence`.

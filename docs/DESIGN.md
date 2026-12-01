@@ -59,6 +59,22 @@ as "Restricted (<word>)" in the table. Events: `select`, `openChanged`, `modeCha
 `drishti:spans-<name>`). Colours are tokens, positions go through CSSOM: nothing is inline, so a strict CSP holds. Run compare and the registered
 views kind come after this (ELM-025, RCH-008).
 
+### The sequence component (drishti-tree, part `sequence`)
+
+A sequence diagram of participants (lifelines) and events (an arrow from one to another, or on itself), as a lazy part of drishti-tree:
+`loadPart('drishti-tree', 'sequence')` gives `Sequence`, `SequenceModel` and defines `<drishti-sequence>`. It shares spans' `spanTime` and
+`axisTicks` (no second time parser). Words are the host's: `kinds` (`label`, the head `glyph`, and `opens` / `closes` which mark an activation
+bar: never inferred from words) and `statuses` (`label`, `tone`, `line` solid / dashed / dotted, `end` arrow / cross / none): a status is drawn by
+line style and end, never by colour alone, and survives forced colours. `axis: 'ordinal'` gives equal steps in time order (ties by input order);
+`'time'` gives proportional time with a minimum gap of one row (the gutter then shows a break mark). `groups: 'folded'` makes participants of one
+group one lifeline (a button head folds and unfolds it; events inside become self events counted in a badge). `layout()` returns only the lifelines
+and rows in view, in both directions: 500 participants by 20,000 events are a screenful of nodes. The events are also a `role="list"` in time
+order (each item focusable, named "<at> <from> to <to>: <label>, <status>"; a restricted label reads its words) and a table behind a toolbar
+toggle, the critical ones first. Keys: Up and Down step, Home and End, Left and Right go to the other end's lifeline head, Enter selects (`select`
+carries `{id, event, link}`), `C` the next critical event, `+` and `-` zoom, `T` the table. A live `applyTransaction` is applied at most every
+`live.throttleMs`; a reader at the bottom follows, any other gets an "N new" button and no jump. Events: `select`, `axisChanged`, `groupChanged`,
+`windowChanged` (DOM events `drishti:sequence-<name>`). Class prefix `dq-`.
+
 ## 3. The rules every library keeps
 
 - **No framework required.** Each component is a **web component** (`<drishti-grid>`, `<drishti-chart>`, ...) and a **plain JavaScript class** with the

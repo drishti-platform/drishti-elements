@@ -180,4 +180,42 @@
       return { target: el, element: el, ready: Promise.resolve(), destroy: () => el.remove() };
     }
   }));
+
+  /** A synthetic request through a few services: calls and replies, a denied one, a late one, a self event and a folded group of workers. */
+  function requestRun(ctx) {
+    return ctx.memo('sequence-run', () => {
+      const participants = [{ id: 'web', label: 'Web page' }, { id: 'api', label: 'API' }, { id: 'cache', label: 'Cache' }, { id: 'w1', label: 'Worker 1', group: 'Workers' },
+        { id: 'w2', label: 'Worker 2', group: 'Workers' }, { id: 'store', label: 'Store' }];
+      const E = (id, from, to, at, label, kind, status) => ({ id: id, from: from, to: to, at: at, label: label, kind: kind, status: status, link: 'event/' + id });
+      const events = [E('e1', 'web', 'api', 0, 'GET /report', 'call'), E('e2', 'api', 'cache', 12, 'lookup', 'call'), E('e3', 'cache', 'api', 15, 'miss', 'reply', 'late'),
+        E('e4', 'api', 'w1', 20, 'build part 1', 'call'), E('e5', 'api', 'w2', 21, 'build part 2', 'call'), E('e6', 'w1', 'store', 40, 'read', 'call'), E('e7', 'w2', 'store', 41, 'read', 'call', 'denied'),
+        E('e8', 'store', 'w1', 90, 'rows', 'reply'), E('e9', 'w2', 'api', 95, 'refused', 'reply', 'denied'), E('e10', 'w1', 'w2', 96, 'hand over', 'note'), E('e11', 'api', null, 98, 'merge', 'note'),
+        E('e12', 'w1', 'api', 100, 'part 1', 'reply'), E('e13', 'api', 'web', 120, 'partial report', 'reply', 'late')];
+      return { participants: participants, events: events };
+    });
+  }
+
+  demos.push(treeDemo({
+    id: 'sequence', title: 'Sequence diagram', about: 'drishti_sequence.js', types: ['SequenceOptions', 'SequenceEvent', 'SequenceParticipant'], events: ['SEQUENCE_EVENTS'], keys: [], kind: 'function',
+    summary: 'Participants as lifelines, events as arrows between them. A status is drawn by its line style and its end (dashed, dotted, a cross), never by colour alone; the host marks the kinds that open and close an activation; a group folds into one lifeline; the axis is steps or proportional time. Only the lifelines and rows in view are made, so a long trace stays light. The events are also a list in time order (each one focusable) and a table. A part of drishti-tree, loaded when a page draws it.',
+    extra: [{ name: 'axis', control: { kind: 'select', values: ['ordinal', 'time'] }, desc: 'Equal steps in time order, or proportional to time (never overlapping).' },
+      { name: 'groups', control: { kind: 'select', values: ['open', 'folded'] }, desc: 'Whether a group of participants is one lifeline.' },
+      { name: 'density', control: { kind: 'select', values: ['comfortable', 'compact', 'terminal'] }, desc: 'Row height and type size.' }],
+    values: { axis: 'ordinal', groups: 'open', density: 'compact' },
+    examples: [{ title: 'Steps', values: {} }, { title: 'Proportional time', values: { axis: 'time' } }, { title: 'The workers folded into one lifeline', values: { groups: 'folded' } }, { title: 'Terminal density', values: { density: 'terminal' } }],
+    build: function (values, ctx) {
+      const run = requestRun(ctx), statuses = { late: { label: 'Late', tone: 'warn', line: 'dotted' }, denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' } };
+      const kinds = { call: { label: 'Call', opens: true }, reply: { label: 'Reply', closes: true, glyph: 'open' }, note: { label: 'Note', glyph: 'dot' } };
+      const o = Object.assign({ participants: run.participants, events: run.events, statuses: statuses, kinds: kinds, critical: ['e7', 'e9'], label: 'A report request', height: 360, unit: 'ms' }, typed(values, ['axis', 'groups', 'density']));
+      const names = new Map([[run.participants, 'participants'], [run.events, 'events'], [statuses, 'statuses'], [kinds, 'kinds']]);
+      return { tag: 'drishti-sequence', ctor: 'Sequence', library: 'drishti-tree', attrs: { axis: values.axis, density: values.density }, options: o, jsOptions: typed(values, ['axis', 'groups', 'density']), names: names, given: Array.from(new Set(names.values())) };
+    },
+    mount: function (host, values, ctx) {
+      const doc = host.ownerDocument, el = doc.createElement('drishti-sequence'), b = this.build(values, ctx), E = ctx.E.core;
+      Object.keys(b.attrs).forEach((k) => { if (b.attrs[k]) { el.setAttribute(k, String(b.attrs[k])); } });
+      host.appendChild(el);
+      const ready = E.loadPart('drishti-tree', 'sequence').then(() => { el.options = b.options; });
+      return { target: el, element: el, ready: ready, destroy: () => el.remove() };
+    }
+  }));
 }(typeof window !== 'undefined' ? window : globalThis));

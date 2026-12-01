@@ -14802,6 +14802,16 @@ Arrow ends of a status.
 
 The custom element's tag.
 
+#### `install(root)`
+
+Defines &lt;drishti-sequence&gt; in a page (a part has no install hook: this runs when the part loads in a window).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Window` |  |
+
+Returns `void`.
+
 ### Types of drishti-tree
 
 #### `DecompositionAnswer` : `Object`
@@ -14829,6 +14839,39 @@ The options of a decomposition tree.
 | `load` | `function({split: ?string, path: Array&lt;{field: string, value: string}&gt;}): Promise&lt;DecompositionAnswer&gt;` | one node's answer, asked of the host |
 | `[first]` | `string[]` | the dimensions the columns start with (default: none open, the reader picks) |
 | `[format]` | `function(?number, string): string` | a figure in words, given the value and the unit (default: compact) |
+
+#### `SequenceLifeline` : `Object`
+
+One lifeline as laid out.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` | the participant's id, or "group:&lt;name&gt;" for a folded group |
+| `x` | `number` | its centre in pixels |
+| `label` | `string` |  |
+| `folded` | `boolean` | a group drawn as one lifeline |
+| `group` | `?string` | the group the participant is in |
+| `badge` | `number` | events inside a folded group (between its own members) |
+
+#### `SequenceRow` : `Object`
+
+One event row as laid out.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `y` | `number` | top of its row in pixels |
+| `fromX` | `number` |  |
+| `toX` | `number` |  |
+| `self` | `boolean` | an arrow on its own lifeline |
+| `line` | `string` | 'solid', 'dashed' or 'dotted' |
+| `end` | `string` | 'arrow', 'cross' or 'none' |
+| `glyph` | `string` | the arrow head of the kind ('arrow', 'open', 'dot', 'square', 'none') |
+| `tone` | `?string` |  |
+| `label` | `*` | a text or a restricted value |
+| `critical` | `boolean` |  |
+| `selected` | `boolean` |  |
+| `broken` | `boolean` | the time axis was pushed down here to keep two events apart |
 
 #### `SequenceParticipant` : `Object`
 
@@ -14874,11 +14917,9 @@ The options of `new Sequence(host, options)` (contract C2 of the wave-2 specs; l
 | `[unit]` | `string` |  |
 | `[density]` | `string` |  |
 | `[live]` | `{throttleMs: number}` | default 200 |
-| `[height]` | `number` |  |
-
-#### `SequenceContract` : `Object`
-
-The class lane T builds (methods: select(id\|null, {silent}), step(+1\|-1), setAxis(a), foldGroup(group, folded), zoom(f, about), pan(fraction), reset(), applyTransaction({add, update, remove}), destroy(), on(name, fn)). It shares `spanTime` and `axisTicks` with spans through drishti-tree's index (no second tick or time parser). `select` events carry {id, event, link}.
+| `[height]` | `number` | the view's height in pixels (default 420) |
+| `[label]` | `string` | the name of the list for a screen reader (default "Sequence diagram") |
+| `[formatTime]` | `function(number): string` | a time as text (default: the unit, an ISO time for epoch milliseconds, else the number) |
 
 #### `Span` : `Object`
 
