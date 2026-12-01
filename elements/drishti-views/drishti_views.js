@@ -2358,6 +2358,7 @@
     var say = __m["src/drishti_views-cells.js"].say;
     var requestText = __m["src/drishti_views-state.js"].requestText;
     const CONTROL_KINDS = Object.freeze(['dropdown', 'cascading', 'top-n', 'multi-select', 'toggle', 'segmented', 'date', 'date-range', 'number-range', 'slider', 'search']);
+    const rng = (d) => { const a = parseFloat(d.min), b = parseFloat(d.max); return isFinite(a) && isFinite(b) && b > a; };
     const TYPING_PAUSE_MS = 250;
     const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
     function controlValues(given) {
@@ -2448,6 +2449,7 @@
         const label = h(this.doc, 'span', { cls: 'dv-ctl-l', text: typeof d.label === 'string' && d.label ? d.label : d.id, attrs: { id: id + '-l' } });
         const slot = h(this.doc, 'span', { cls: 'dv-ctl-w' });
         const wrap = h(this.doc, 'div', { cls: 'dv-ctl dv-ctl-' + kind, attrs: { 'data-ctl': d.id, 'data-kind': kind, role: 'group', 'aria-labelledby': id + '-l' } }, [label, slot]);
+        (kind === 'slider' && rng(d)) && wrap.classList.add('dv-ctl-own-label');
         const u = { wrap: wrap, slot: slot, id: id, kind: kind, set: () => {}, focus: () => {}, destroy: () => {}, sig: sigOf(d) };
         this.ui.set(d.id, u);
         return u;
@@ -2507,14 +2509,13 @@
           focusEl = comp.button;
           set = () => comp.setValue(span());
           u.slot.appendChild(el);
-        } else if (kind === 'slider' && isFinite(parseFloat(d.min)) && isFinite(parseFloat(d.max)) && parseFloat(d.max) > parseFloat(d.min)) {
+        } else if (kind === 'slider' && rng(d)) {
           const el = host(), lo = parseFloat(d.min), hi = parseFloat(d.max), step = parseFloat(d.step) > 0 ? parseFloat(d.step) : 1;
           const now = () => { const p = cur().split('..'), a = parseFloat(p[0]), b = parseFloat(p[1]); return d.range ? [isFinite(a) ? a : lo, isFinite(b) ? b : hi] : (isFinite(a) ? a : lo); };
           comp = new I.WhatIf(el, { mode: d.range ? 'range' : 'slider', label: label, min: lo, max: hi, step: step, value: now(), debounce: TYPING_PAUSE_MS });
           comp.on('change', (e) => put(Array.isArray(e.value) ? e.value[0] + '..' + e.value[1] : String(e.value)));
           focusEl = (comp.inputs || [])[0] || null;
           set = () => comp.setValue(now());
-          u.wrap.classList.add('dv-ctl-own-label');           // the slider names itself
           u.slot.appendChild(el);
         } else if (kind === 'number-range' || kind === 'slider') {
           const field = (end) => h(doc, 'input', { cls: 'di-field dv-ctl-num', attrs: { type: 'number', step: 'any', id: end === 'from' ? u.id : null, 'data-end': end,

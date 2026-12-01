@@ -151,6 +151,7 @@ SETUP = """async (o) => {
   };
   const poll = async () => {
     if (!window.__hold) { try { const r = await fetch('/api/_test/bridge/out'); const l = await r.json(); l.forEach((m) => handlers.forEach((h) => h(m))); } catch (e) { /* ends with the page */ } }
+    window.__polls = (window.__polls || 0) + 1;                                                 // a round of the poll has ended (one that was under way when __hold was set has delivered its messages)
     setTimeout(poll, 40);
   };
   const client = new mod.DataClient({ bridge: { post, listen: (h) => { handlers.push(h); return () => undefined; } } });
@@ -288,13 +289,8 @@ def test_tab_moves_to_the_next_editable_cell_and_every_editor_has_a_name(browser
         assert "Qty" in (await inp.first.get_attribute("aria-label"))
         await pg.keyboard.press("Tab")                                                        # nothing changed: no write; the next editable cell is status
         await pg.wait_for_function("() => { const R = document.getElementById('hx-view'); const s = (R.shadowRoot || R).querySelector('[data-panel=t] .dg-scroll'); return /-r0-c3$/.test(s.getAttribute('aria-activedescendant') || ''); }", timeout=5000)
-        for _ in range(8):                                                                    # Enter once the grid has the focus back: a pick list (drishti-inputs' Select)
-            await pg.keyboard.press("Enter")
-            try:
-                await pg.locator("[data-panel=t] .dg-editor.dg-editor-select").wait_for(state="attached", timeout=1500)
-                break
-            except Exception:  # noqa: BLE001 - the focus was not back yet
-                pass
+        await pg.wait_for_function("() => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) { a = a.shadowRoot.activeElement; } return !!a && a.classList.contains('dg-scroll'); }", timeout=10000)     # the grid has the focus back
+        await pg.keyboard.press("Enter")                                                      # one Enter: a pick list (drishti-inputs' Select)
         await pg.locator("[data-panel=t] .dg-editor.dg-editor-select").wait_for(timeout=10000)
         assert "Status" in (await pg.locator("[data-panel=t] .dg-editor [aria-label]").first.get_attribute("aria-label"))
         await pg.keyboard.press("Escape")                                                     # the open list's own, then the editor's
@@ -308,7 +304,8 @@ def test_a_409_says_who_changed_the_row_and_offers_to_edit_again(browsers, host)
     host.load()
 
     async def body(pg):
-        await pg.evaluate("() => { window.__hold = true; }")                                 # the page misses the other person's change
+        await pg.evaluate("() => { window.__hold = true; window.__polls0 = window.__polls || 0; }")   # the page misses the other person's change
+        await pg.wait_for_function("() => (window.__polls || 0) >= window.__polls0 + 2", timeout=10000)   # a poll already under way has ended: nothing of the next message can reach the page
         host.stream({"upsert": [{"id": "a", "v": 2, "book": "A", "qty": 10, "status": "NEW", "by": "carol", "at": "2026-11-21T10:00:00Z"}]})
         await edit_cell(pg, 1, 3, "7")
         await pg.wait_for_selector("[data-panel=t] [data-live-edit-alert][data-kind=conflict]", timeout=30000)
