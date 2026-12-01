@@ -20,9 +20,10 @@ they require, for a page that wants two files and no loader (docs/USING.md, Pick
   ``Drishti.elements`` and defines the web components; ``Drishti.elements.base`` is set to ``<the file's folder>/elements/`` so what a
   library loads later (CodeMirror, the map shapes) is read from beside the file;
 * the style sheet: the design tokens (every theme, or with ``--theme`` one theme on :root) and each library's component sheet;
-* beside them, only when a packed library reads them at run time: ``vendor/codemirror/`` (drishti-inputs' code editor) and, with
-  ``--maps``, ``vendor/echarts/maps/`` (drishti-chart's maps, whose geo part, the map helper of view map panels, is then packed after
-  the bundles); and ``drishti-elements-pack.json``: what is inside, with SRI hashes.
+* beside them, from the manifest's one list (``dist.runtime_files``, the list ``dist`` ships too): each library's parts (``elements/<lib>/<file>``,
+  loaded by ``loadPart``; their style sheets are in the one sheet), hand-written workers with the files they import, fixtures, and
+  only when a packed library reads them at run time: ``vendor/codemirror/`` (drishti-inputs' code editor) and, with
+  ``--maps``, ``vendor/echarts/maps/`` (drishti-chart's maps); and ``drishti-elements-pack.json``: what is inside, with SRI hashes.
 """
 from __future__ import annotations
 
@@ -78,29 +79,24 @@ def pack(libs: list[str], out: Path, theme: str | None = None, engines: bool = T
                     engine_names.append(s)
                     js.append(f"/* ---- {s} (vendored, its licence: {Path(s).parent.as_posix()}/LICENSE) ---- */\n")
                     js.append((dist.ROOT / s).read_text(encoding="utf-8").rstrip("\n") + "\n;\n")
-        for a in spec.get("assets") or []:
-            if a.startswith("vendor/echarts/maps") and not maps:
-                continue
-            extra.update(dist.folder_files(a.rstrip("/")))          # a vendored folder carries its own LICENSE
+        extra.update(dist.runtime_files(train, n, maps=maps))       # workers, parts, fixtures, assets: the manifest's one list, as dist ships them
     js[1] = js[1].replace("{engines}", ", ".join(engine_names) or "none needed")
     for n in names:
         js.append(f"/* ---- {n} {version} ---- */\n")
         js.append(body((dist.ELEMENTS / n / dist.bundle_name(n)).read_text(encoding="utf-8")))
-    if maps and "drishti-chart" in names:                               # the maps' helper (view map panels) rides with the shapes it reads
-        geo = train.libs["drishti-chart"]["parts"]["geo"]["file"]
-        js.append(f"/* ---- drishti-chart:geo {version} ---- */\n")
-        js.append(body((dist.ELEMENTS / "drishti-chart" / geo).read_text(encoding="utf-8")))
     tokens = dist.theme_css(chosen, table) if chosen else (dist.ROOT / dist.TOKENS).read_text(encoding="utf-8")
     css_parts.append(f"/* {words}\n   Theme: " + (f"{chosen} only, on :root" if chosen else "every theme (data-theme on <html>; the default without one)")
                      + ". Override a token after this sheet: :root { --d-accent: #0a6; } */\n")
     css_parts.append("/* ---- the design tokens ---- */\n" + body(tokens))
     seen = {dist.TOKENS}
-    for n in names:
-        for c in train.libs[n].get("css") or []:
+    for n in names:                                              # a part's sheet rides in the one sheet (the loader skips a sheet a pack has)
+        for c in (train.libs[n].get("css") or []) + [c for p in (train.libs[n].get("parts") or {}).values() for c in p.get("css") or []]:
             if c not in seen:
                 seen.add(c)
                 css_parts.append(f"/* ---- {c} ({n}) ---- */\n" + body((dist.ROOT / c).read_text(encoding="utf-8")))
     files = {JS_NAME: "".join(js).encode("utf-8"), CSS_NAME: (dist.HEADER_CSS + "".join(css_parts)).encode("utf-8")}
+    for c in [c for c in extra if c.endswith(".css") and c.startswith("elements/")]:
+        extra.pop(c)                                             # folded into the sheet above
     files.update(extra)
     if data:
         for t in DATA_FILES:

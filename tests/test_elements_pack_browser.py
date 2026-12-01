@@ -157,3 +157,63 @@ def test_a_page_from_the_release_tree_runs_the_layout_worker(browsers, tmp_path)
     browsers.run(go(), timeout=120)
     assert "elements/drishti-graph/drishti_graph-layout-worker.js" in fetched and "elements/drishti-graph/src/drishti_graph-layout-solve.js" in fetched, fetched
     assert all(not f.endswith(" 404") for f in fetched), fetched
+
+
+# -- 3.5.1: a page that loads from a pack gets every lazy part and the layout worker ---------------------------------------------------------
+PARTS_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pack parts</title>
+<link rel="stylesheet" href="vendor/drishti/drishti-elements.css">
+<script src="vendor/drishti/drishti-elements.js"></script>
+<script src="app.js" defer></script>
+</head><body><div id="g" style="height:400px"></div></body></html>
+"""
+PARTS_APP = """(function () {
+  var E = window.Drishti.elements, N = 2500, nodes = [], edges = [];
+  window.__p = { parts: {}, ready: false };
+  var parts = [['drishti-tree', 'sequence'], ['drishti-views', 'threads'], ['drishti-views', 'board'], ['drishti-inputs', 'approval'],
+               ['drishti-chart', 'geo'], ['drishti-chart', 'report']];
+  Promise.all(parts.map(function (p) {
+    return E.core.loadPart(p[0], p[1]).then(function (api) { window.__p.parts[p.join(':')] = !!api; }, function (e) { window.__p.parts[p.join(':')] = String(e); });
+  })).then(function () {
+    for (var i = 0; i < N; i++) { nodes.push({ id: 'n' + i, label: 'N' + i }); if (i) { edges.push({ source: 'n' + Math.floor(i / 2), target: 'n' + i }); } }
+    var g = new E.graph.Graph(document.getElementById('g'), { data: { directed: true, nodes: nodes, edges: edges }, layout: 'layered', tables: false });
+    g.on('layoutDone', function () { window.__p.worker = !!g.lw && g.lw.usable(); window.__p.ready = true; });
+  }).catch(function (e) { window.__p.error = String((e && e.stack) || e); window.__p.ready = true; });
+})();
+"""
+
+
+def test_a_page_loading_from_a_pack_loads_every_lazy_part_and_runs_the_layout_worker(browsers, tmp_path):
+    site = tmp_path / "site"
+    rec = pack.pack(["views", "tree", "inputs", "graph", "chart"], site / "vendor" / "drishti", theme="light")
+    assert "fixtures/fire_cases.json" in rec["files"]
+    (site / "index.html").write_text(PARTS_PAGE, encoding="utf-8")
+    (site / "app.js").write_text(PARTS_APP, encoding="utf-8")
+    fetched: list[str] = []
+
+    async def route(r):
+        path = r.request.url[len(ORIGIN):].split("?")[0].lstrip("/") or "index.html"
+        f = site / path
+        if not f.is_file() and (site / "vendor" / "drishti" / path).is_file():
+            f = site / "vendor" / "drishti" / path                 # the pack's folder stands for the static root
+        if f.is_file():
+            fetched.append(path)
+            headers = {"content-type": TYPES.get(f.suffix, "application/octet-stream")}
+            if f.suffix == ".html":
+                headers["content-security-policy"] = CSP + "; worker-src 'self'"
+            return await r.fulfill(status=200, body=f.read_bytes(), headers=headers)
+        fetched.append(path + " 404")
+        return await r.fulfill(status=404, body="")
+
+    async def go():
+        async with browsers.page(1100, 900, route=route) as pg:
+            await pg.goto(ORIGIN + "/index.html")
+            await pg.wait_for_function("() => window.__p && window.__p.ready", timeout=60000)
+            assert await pg.evaluate("window.__p.error || null") is None
+            assert await pg.evaluate("window.__p.parts") == {k: True for k in (
+                "drishti-tree:sequence", "drishti-views:threads", "drishti-views:board", "drishti-inputs:approval", "drishti-chart:geo", "drishti-chart:report")}
+            assert await pg.evaluate("window.__p.worker") is True
+            assert pg.errors == [], pg.errors
+
+    browsers.run(go(), timeout=120)
+    assert all(not f.endswith(" 404") for f in fetched), fetched

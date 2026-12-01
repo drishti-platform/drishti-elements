@@ -17,6 +17,10 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 3.5.1 (2026-12-01)
+
+* pack (tools/elements/cli.py pack) ships the lazy parts and the workers: drishti-tree `sequence`, drishti-views `threads` and `board`, drishti-inputs `approval` (and the existing parts: chart `geo` and `report`, events `worker`, `mock`, `inspector`), the hand-written workers (`drishti_data-worker.js`, `drishti_graph-layout-worker.js`) with the modules they import, and the painter-vector fixture `fixtures/fire_cases.json`, so those kinds load from a pack. The parts' style sheets are in the pack's one sheet. `pack` and `dist` take these files from ONE list, the manifest (`parts`, `workers`, `fixtures`, `assets`; `fixtures` is new, on drishti-views), so they cannot differ again; the map helper (chart `geo`) is now a file like every part, shipped with or without `--maps` (the map shapes still need it).
+
 ## 3.5.0 (2026-12-01)
 
 * Budgets (policy in `tests/test_elements_budget.py`: at a release, shipped size + 2%, rounded up to 1,000; the headroom is for patch fixes only, and a feature that needs more splits a lazy part): views 329,000, data 78,000, inputs 336,000, core 243,000, events 203,000, graph 180,000, tree 170,000 (unchanged), the `drishti_tree-sequence.css` sheet 6,500. Four lazy parts: drishti-tree `sequence`, drishti-views `threads` and `board`, drishti-inputs `approval`; one module worker for graph layouts. The shared contracts (the Sequence API, the contract 1.4 kind records, the protocol words `sample`, `around`, `distinct`) are documented in [CONTRACTS.md](docs/CONTRACTS.md).

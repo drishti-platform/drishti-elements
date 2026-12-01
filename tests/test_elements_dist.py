@@ -50,6 +50,13 @@ def built(tmp_path_factory):
     return out
 
 
+# what only the release tree holds, and why: the ES modules and bundles (the pack is ONE bundled file), declarations and the per-library
+# and per-theme sheets (the pack folds them into its one sheet), the gallery and the project's own files
+DIST_ONLY = re.compile(r"^(elements/drishti-[\w-]+/(src/(?!drishti_graph-layout-solve|drishti_data-compute|drishti_arrow)[^/]+|drishti_\w+\.js|[^/]+\.d\.ts|[^/]+\.css)"
+                       r"|elements/drishti_elements\.json|css/.*|themes/.*|gallery/.*|config/.*|brand/.*|data/.*|tools/.*|drishti-elements\.json"
+                       r"|LICENSE|README\.md|CHANGELOG\.md|vendor/VENDOR\.md|vendor/echarts/(echarts[^/]*|LICENSE|NOTICE))$")
+
+
 def zip_files(path: Path) -> dict[str, bytes]:
     with zipfile.ZipFile(path) as z:
         top = f"drishti-elements-{TRAIN.version}/"
@@ -136,15 +143,39 @@ def test_the_pack_names_what_it_holds_and_carries_one_theme(tmp_path, capsys):
     assert rec["libraries"] == {n: TRAIN.version for n in ("drishti-core", "drishti-inputs", "drishti-chart", "drishti-grid")}
     assert rec["files"][pack.JS_NAME]["integrity"] == sri((tmp_path / pack.JS_NAME).read_bytes())
     assert sorted(p.name for p in (tmp_path / "vendor").iterdir()) == ["codemirror", "echarts-gl"]         # the assets: the code editor's engine, the 3D trace's
-    assert "drishti-chart:geo" not in js                                                                     # no maps, no map helper
+    assert not (tmp_path / "vendor" / "echarts" / "maps").exists()                                           # no maps without --maps
 
 
-def test_a_pack_with_maps_carries_the_shapes_and_the_map_helper(tmp_path):
+def test_a_pack_with_maps_carries_the_shapes(tmp_path):
     assert cli.main(["pack", "--libs", "chart", "--maps", "--out", str(tmp_path), "--no-engines"]) == 0
-    js = (tmp_path / pack.JS_NAME).read_text(encoding="utf-8")
-    assert js.index("/* ---- drishti-chart " + TRAIN.version) < js.index("/* ---- drishti-chart:geo " + TRAIN.version)   # after its library
-    assert "libs[\"drishti-chart:geo\"]" in js
     assert (tmp_path / "vendor" / "echarts" / "maps" / "regions" / "USA.json").is_file() and (tmp_path / "vendor" / "echarts" / "maps" / "world-countries.json").is_file()
+    assert (tmp_path / "elements" / "drishti-chart" / "drishti_chart-geohelper.js").is_file()                # the map helper is a part, a file like every part
+
+
+def test_pack_and_dist_ship_from_one_list_the_manifest(built, tmp_path):
+    """3.5.1: ``pack`` once left out the lazy parts, the hand-written workers and the fixture that ``dist`` shipped, so those kinds could not load
+    from a pack. Both take them from ``dist.runtime_files`` (the manifest's ``parts``, ``workers``, ``fixtures``, ``assets``). A pack of every
+    library holds exactly the dist files minus what only a release holds (``DIST_ONLY``): nothing else may be missing, nothing extra."""
+    out = tmp_path / "pack"
+    assert cli.main(["pack", "--libs", "all", "--maps", "--data", "--out", str(out)]) == 0
+    packed = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
+    shipped = set(zip_files(built / f"drishti-elements-{TRAIN.version}.zip"))
+    only_pack = {pack.JS_NAME, pack.CSS_NAME, pack.RECORD}
+    assert packed - only_pack <= shipped, sorted(packed - only_pack - shipped)
+    dist_only = {p for p in shipped - packed if DIST_ONLY.match(p)}                    # the release's own files, each with its reason in DIST_ONLY
+    assert not (shipped - packed - dist_only), sorted(shipped - packed - dist_only)[:20]
+    for lib, spec in TRAIN.libs.items():
+        for name, part in (spec.get("parts") or {}).items():
+            assert f"elements/{lib}/{part['file']}" in packed, (lib, name)
+        for w in spec.get("workers") or []:
+            assert f"elements/{lib}/{w}" in packed, (lib, w)
+        for dest in spec.get("fixtures") or {}:
+            assert dest in packed, dest
+    assert "elements/drishti-graph/src/drishti_graph-layout-solve.js" in packed and "elements/drishti-data/src/drishti_data-compute.js" in packed
+    assert "fixtures/fire_cases.json" in packed and "elements/drishti-inputs/drishti_inputs-approval.js" in packed
+    css = (out / pack.CSS_NAME).read_text(encoding="utf-8")
+    for part_css in ("drishti_tree-sequence.css", "drishti_views-threads.css", "drishti_views-board.css", "drishti_inputs-approval.css"):
+        assert part_css in css, part_css                                                  # a part's sheet is in the one sheet
 
 
 def test_themes_aliases_and_a_theme_sheet_carries_every_token():

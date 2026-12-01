@@ -1,5 +1,5 @@
 {
-  "elements": "3.5.0",
+  "elements": "3.5.1",
   "about": "Drishti Elements: reusable JavaScript libraries. Each library: ES modules under src/ and one bundled file written by tools/elements/build.py. css and scripts (a vendored engine) paths are relative to the root of the release tree; module: the host's own grouping of libraries (a host may allow only some modules); assets: folders under that root a library reads at run time (map shapes, the code editor's engine), shipped with it by the distribution (tools/elements/dist.py); workers: hand-written module-worker files beside a library's bundle (not generated: a page starts them by address), shipped by the distribution next to the bundle.",
   "libraries": {
     "drishti-core": {
@@ -187,6 +187,9 @@
       "title": "Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the <elements-view> element; the fluent builders of views and frames; the registry of panel kinds",
       "summary": "Whole screens from a ViewModel: the specification and its validator, the painter and every kind (tables, dense screens, threads and board, select: multi), live frames, <elements-view>, the builders",
       "entry": "src/drishti_index.js",
+      "fixtures": {
+        "fixtures/fire_cases.json": "tests/support/fire_cases.json"
+      },
       "requires": [
         "drishti-core"
       ],

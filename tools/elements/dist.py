@@ -219,6 +219,61 @@ def folder_files(rel_dir: str) -> dict[str, bytes]:
     return {f.relative_to(ROOT).as_posix(): f.read_bytes() for f in sorted(base.rglob("*")) if f.is_file()}
 
 
+RELATIVE_IMPORT = re.compile(r"""(?:\bimport\b[^'"`;]*?\bfrom\s*|\bimport\s*)['"](\.[^'"]+)['"]""")
+IMPORT_SCRIPTS = re.compile(r"importScripts\(([^)]*)\)")
+
+
+def worker_needs(path: Path, seen: set[Path] | None = None) -> set[Path]:
+    """The files a worker file reads by relative address: its ES imports (followed) and the ``importScripts`` it names."""
+    seen = seen if seen is not None else set()
+    text = path.read_text(encoding="utf-8")
+    found = [path.parent / m for m in RELATIVE_IMPORT.findall(text)]
+    for group in IMPORT_SCRIPTS.findall(text):
+        found += [path.parent / m for m in re.findall(r"['\"]([^'\"]+)['\"]", group)]
+    for f in found:
+        f = f.resolve()
+        if f.is_file() and f not in seen:
+            seen.add(f)
+            if f.suffix == ".js":
+                worker_needs(f, seen)
+    return seen
+
+
+def runtime_files(train: Train, lib: str, maps: bool = True) -> dict[str, bytes]:
+    """What a library reads at run time beside its bundle, from the manifest ALONE (``workers``, ``parts``, ``fixtures``, ``assets``): the one
+    list that ``dist`` and ``pack`` both ship, so a kind loaded from either finds its lazy part, its worker and its fixture. A worker's own
+    imports ride with it; a part's style sheets are listed too (``pack`` folds them into its one sheet). ``maps`` False leaves the map shapes out."""
+    spec = train.libs[lib]
+    out: dict[str, bytes] = {}
+
+    def add(f: Path) -> None:
+        f = f.resolve()
+        out[f.relative_to(ROOT).as_posix()] = f.read_bytes()
+
+    workers = [ELEMENTS / lib / w for w in spec.get("workers") or []]            # a hand-written module worker: not generated, a page starts it by address
+    for w in workers:
+        if not w.is_file():
+            raise DistError(f"{lib}: the worker {w.name} is missing")
+    for part in (spec.get("parts") or {}).values():                              # its parts: files beside the bundle (a worker, an inspector)
+        workers.append(ELEMENTS / lib / part["file"]) if part.get("worker") else add(ELEMENTS / lib / part["file"])
+        for c in part.get("css") or []:
+            add(ROOT / c)
+    for w in workers:
+        add(w)
+        for f in worker_needs(w):
+            add(f)
+    for dest, src in (spec.get("fixtures") or {}).items():                       # a data file a host's check reads (served at dest)
+        if not (ROOT / src).is_file():
+            raise DistError(f"{lib}: the fixture {src} is missing")
+        out[dest] = (ROOT / src).read_bytes()
+    for a in spec.get("assets") or []:
+        if a.startswith("vendor/echarts/maps") and not maps:
+            continue
+        out.update(folder_files(a.rstrip("/")))                                  # a vendored folder carries its own LICENSE
+    return out
+
+
+
 def library_tree(train: Train, lib: str) -> dict[str, bytes]:
     """One library's files: its ES modules, bundle, style sheets (its own), vendored engine and assets with their licences and its
     declarations; drishti-core also the token sheet and every theme."""
@@ -226,14 +281,7 @@ def library_tree(train: Train, lib: str) -> dict[str, bytes]:
     out: dict[str, bytes] = {}
     out.update(folder_files(f"elements/{lib}/src"))
     out[f"elements/{lib}/{bundle_name(lib)}"] = (ELEMENTS / lib / bundle_name(lib)).read_bytes()
-    for w in spec.get("workers") or []:                                   # a hand-written module worker: not generated, a page starts it by address
-        if not (ELEMENTS / lib / w).is_file():
-            raise DistError(f"{lib}: the worker {w} is missing")
-        out[f"elements/{lib}/{w}"] = (ELEMENTS / lib / w).read_bytes()
-    for part in (spec.get("parts") or {}).values():                       # its parts: files beside the bundle (a worker, an inspector)
-        out[f"elements/{lib}/{part['file']}"] = (ELEMENTS / lib / part["file"]).read_bytes()
-        for c in part.get("css") or []:
-            out[c] = (ROOT / c).read_bytes()
+    out.update(runtime_files(train, lib))                               # workers, parts, fixtures, assets: the ONE list, shared with pack
     for c in spec.get("css") or []:
         if owner(c) in (None, lib):
             out[c] = (ROOT / c).read_bytes()
@@ -243,8 +291,6 @@ def library_tree(train: Train, lib: str) -> dict[str, bytes]:
             p = ROOT / Path(s).parent / lic
             if p.is_file():
                 out[(Path(s).parent / lic).as_posix()] = p.read_bytes()
-    for a in spec.get("assets") or []:
-        out.update(folder_files(a.rstrip("/")))
     if lib == "drishti-core":
         table = themes()
         for t in theme_names(table):
