@@ -14,7 +14,7 @@
 """A restricted Cell (contract 1.3 Cell.masked) is the one mask chip on every path drishti-views draws a cell: the strip, the title's related
 entity, kv and status fields, a metric's value and delta, table cells (plain and with a draw hint), and a live patch that makes a cell
 restricted or readable again; its text alternative is "Restricted: <the host's words>" and the producer's text, if any, is never drawn.
-(Gaps in the homes lane's presentations, tiles, line and chips, are listed in docs/changelog-fragments/V.md for the lead.)"""
+The presentations (tiles, line, chips) and drawn cells are the same chip, with producer text present."""
 import pytest
 
 from test_views_browser import ROOT, ev, frame
@@ -63,5 +63,32 @@ def test_a_restricted_cell_is_the_chip_on_every_cell_path_and_its_text_is_never_
         await frame(pg)
         assert await ev(pg, "R.querySelectorAll('.dv-strip .drishti-mask').length") == 1
         assert await ev(pg, "R.querySelector('.dv-strip').textContent.includes('14')")
+        await pg.evaluate("window.__harness.handle.dispose()")
+    run_with(browsers, body)
+
+def present_vm():
+    def tbl(pid, cols):
+        return {"id": pid, "kind": "table", "title": pid, "data": {"columns": cols, "numeric": [False] * len(cols), "rows": [{"cells": [{"text": "SECRET-" + pid + str(i), "masked": M} for i in range(len(cols))] + [], "highlight": False, "path": pid}]}}
+    v = view([tbl("tiles", ["A", "B", "C", "D", "E"]), tbl("line", ["A", "B", "C"]), tbl("chips", ["A", "B"]), tbl("drawn", ["A", "Spark", "Bul", "Strip", "Chip"])], {})
+    v["contract"] = "1.3"
+    v["maskReasons"] = {"desk": "restricted to the desk"}
+    v["layout"] = {"place": {"tiles": {"present": "tiles", "draw": {"E": "spark"}}, "line": {"present": "line"}, "chips": {"present": "chips"},
+                             "drawn": {"draw": {"Spark": "spark", "Bul": "bullet", "Strip": "strip", "Chip": "chip"}}}}
+    del v["datasets"]
+    return v
+
+
+def test_presentations_and_drawn_cells_draw_the_one_chip_even_with_producer_text(browsers):
+    async def body(pg):
+        await pg.evaluate("(v) => window.__harness.paint(v)", present_vm())
+        await pg.wait_for_function("() => " + ROOT + ".querySelector('[data-panel=tiles] .dv-tile')", timeout=30000)
+        await frame(pg)
+        got = await ev(pg, """{ all: R.textContent, dash: ['tiles', 'line', 'chips'].map((p) => R.querySelector('[data-panel=' + p + ']').textContent.includes('\u2014')),
+          per: ['tiles', 'line', 'chips', 'drawn'].map((p) => R.querySelectorAll('[data-panel=' + p + '] .drishti-mask').length),
+          drawn: R.querySelectorAll('[data-panel=drawn] [data-draw]').length }""")
+        assert "SECRET" not in got["all"]
+        assert got["dash"] == [False, False, False]
+        assert got["per"] == [5, 3, 1, 5]            # every restricted cell, none skipped; chips show the first column's chip
+        assert got["drawn"] == 0                        # a restricted cell is never drawn as a spark, bullet, strip or chip
         await pg.evaluate("window.__harness.handle.dispose()")
     run_with(browsers, body)

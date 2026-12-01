@@ -19,7 +19,7 @@
    chip: "<text> [tone]" as a chip; toned: "<text> [tone]" as text in that tone. The text is the server's: it is read defensively, never
    throws, and a text that does not read is printed as it is. Nothing here computes a figure beyond the drawing's geometry. */
 import { h, sparkline } from '../../drishti-core/src/drishti_index.js';
-import { drawCell, linkTo, toneClass, DASH } from './drishti_views-cells.js';
+import { drawCell, cellMask, linkTo, toneClass, DASH } from './drishti_views-cells.js';
 
 /** The ways a cell can be drawn. */
 export const DRAWS = Object.freeze(['spark', 'bullet', 'strip', 'chip', 'toned']);
@@ -113,6 +113,7 @@ function spark(doc, values, raw, where) {
  */
 export function drawnCell(ctx, cell, how, where) {
   cell = cell || {};
+  if (cellMask(cell)) { return drawCell(ctx, cell, 'span'); }                      // a restricted cell is the one chip, never the producer's text
   const doc = ctx.doc, text = typeof cell.text === 'string' ? cell.text : '';
   let inner = null, tone = cell.tone;
   try {

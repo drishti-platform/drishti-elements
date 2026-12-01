@@ -1163,7 +1163,7 @@
   /* ---- src/drishti_views-drawn.js ---- */
   __m["src/drishti_views-drawn.js"] = (function () {
     var h = __lib("drishti-core").h, sparkline = __lib("drishti-core").sparkline;
-    var drawCell = __m["src/drishti_views-cells.js"].drawCell, linkTo = __m["src/drishti_views-cells.js"].linkTo, toneClass = __m["src/drishti_views-cells.js"].toneClass, DASH = __m["src/drishti_views-cells.js"].DASH;
+    var drawCell = __m["src/drishti_views-cells.js"].drawCell, cellMask = __m["src/drishti_views-cells.js"].cellMask, linkTo = __m["src/drishti_views-cells.js"].linkTo, toneClass = __m["src/drishti_views-cells.js"].toneClass, DASH = __m["src/drishti_views-cells.js"].DASH;
     const DRAWS = Object.freeze(['spark', 'bullet', 'strip', 'chip', 'toned']);
     const DRAW_TONES = Object.freeze(['ok', 'warn', 'bad', 'accent', 'muted', 'pos', 'neg']);
     const STRIP_WORDS = ['ok', 'warn', 'bad', 'muted', 'none'];
@@ -1210,6 +1210,7 @@
     }
     function drawnCell(ctx, cell, how, where) {
       cell = cell || {};
+      if (cellMask(cell)) { return drawCell(ctx, cell, 'span'); }                      // a restricted cell is the one chip, never the producer's text
       const doc = ctx.doc, text = typeof cell.text === 'string' ? cell.text : '';
       let inner = null, tone = cell.tone;
       try {
@@ -1260,12 +1261,13 @@
   /* ---- src/drishti_views-present.js ---- */
   __m["src/drishti_views-present.js"] = (function () {
     var h = __lib("drishti-core").h;
-    var drawCell = __m["src/drishti_views-cells.js"].drawCell, say = __m["src/drishti_views-cells.js"].say;
+    var drawCell = __m["src/drishti_views-cells.js"].drawCell, cellMask = __m["src/drishti_views-cells.js"].cellMask, say = __m["src/drishti_views-cells.js"].say;
     var drawnCell = __m["src/drishti_views-drawn.js"].drawnCell, drawsOf = __m["src/drishti_views-drawn.js"].drawsOf;
     var marksOf = __m["src/drishti_views-state.js"].marksOf, hasEffects = __m["src/drishti_views-state.js"].hasEffects;
     const PRESENTS = Object.freeze(['tiles', 'line', 'chips']);
     const list = (x) => (Array.isArray(x) ? x : []);
     const textOf = (c) => (c && typeof c.text === 'string' ? c.text.trim() : '');
+    const shown = (c) => !!cellMask(c) || !!textOf(c);
     class PresentView {
       constructor(body, panel, ctx, how) {
         this.ctx = ctx;
@@ -1292,8 +1294,8 @@
         const doc = this.ctx.doc, cells = list(r.cells), n = Math.max(cells.length, this.columns.length);
         const foot = [], caption = [];
         for (let i = 3; i < n; i++) {
-          if (!textOf(cells[i])) { continue; }
-          if (this.draws[i]) { foot.push(this.cell(cells, i, 'tile')); } else { caption.push(textOf(cells[i])); }
+          if (!shown(cells[i])) { continue; }
+          if (this.draws[i] || cellMask(cells[i])) { foot.push(this.cell(cells, i, 'tile')); } else { caption.push(textOf(cells[i])); }
         }
         const tile = h(doc, 'div', { cls: 'dv-tile' }, [
           h(doc, 'div', { cls: 'dv-tile-l' }, [this.cell(cells, 0, 'tile')]),
@@ -1305,7 +1307,7 @@
       line(r) {
         const doc = this.ctx.doc, cells = list(r.cells), n = Math.max(cells.length, this.columns.length), parts = [];
         for (let i = 0; i < n; i++) {
-          if (i >= 2 && !textOf(cells[i])) { continue; }
+          if (i >= 2 && !shown(cells[i])) { continue; }
           const el = this.cell(cells, i, 'line');
           if (i === 0) { el.classList.add('dv-line-l'); } else if (i >= 2 && !this.draws[i]) { el.classList.add('dv-line-x'); }
           parts.push(el);
@@ -1315,7 +1317,8 @@
         return item;
       }
       chips(r) {
-        const chip = h(this.ctx.doc, 'span', { cls: 'dv-lchip', text: textOf(list(r.cells)[0]) || '—', attrs: { title: typeof r.crumb === 'string' ? r.crumb : null } });
+        const first = list(r.cells)[0], mask = cellMask(first);
+        const chip = h(this.ctx.doc, 'span', { cls: 'dv-lchip', text: mask ? '' : textOf(first) || '—', attrs: { title: typeof r.crumb === 'string' ? r.crumb : null } }, mask ? [drawCell(this.ctx, first, 'span')] : null);
         this.act(chip, r);
         return chip;
       }

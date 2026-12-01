@@ -28,6 +28,7 @@ export class El {
   set hidden(v) { this._hidden = !!v; if (v) { this.attrs.hidden = ''; } else { delete this.attrs.hidden; } }
   get id() { return this.attrs.id || ''; }
   get isConnected() { let n = this; while (n.parentNode) { n = n.parentNode; } return n === this.ownerDocument.documentElement || n === this.ownerDocument.body; }
+  get classList() { const el = this, get = () => (el.className || '').split(/\s+/).filter(Boolean); return { add(...c) { el.className = get().concat(c.filter((x) => get().indexOf(x) < 0)).join(' '); }, remove(...c) { el.className = get().filter((x) => c.indexOf(x) < 0).join(' '); }, contains(c) { return get().indexOf(c) >= 0; } }; }
   get firstChild() { return this.children[0] || null; }
   get nodeType() { return 1; }
   setAttribute(k, v) { this.attrs[k] = String(v); if (k === 'hidden') { this._hidden = true; } if (k === 'value') { this.value = String(v); } }

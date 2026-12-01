@@ -97,3 +97,34 @@ test('the arrangement for a container width: narrow, medium, wide, and large onl
   assert.equal(V.fitMode(1600, true), 'large');
   assert.equal(V.fitMode(2400, false), 'wide');
 });
+
+test('a restricted cell is the one mask chip in a drawn cell, producer text or not, and never the producer text', async () => {
+  const { makeDoc } = await import('../support/fake_dom.mjs');
+  const { drawnCell } = await import('../../elements/drishti-views/src/drishti_views-drawn.js');
+  const doc = makeDoc(), ctx = { doc, messages: {} }, masked = { $masked: true, reason: 'desk' };
+  const all = (n, out) => { out = out || [n]; (n.children || []).forEach((c) => { out.push(c); all(c, out); }); return out; };
+  for (const how of ['spark', 'bullet', 'strip', 'chip', 'toned']) {
+    const el = drawnCell(ctx, { text: how === 'spark' ? '1 2 3 SECRET' : '0.9 SECRET', masked }, how, 'tile');
+    assert.ok(!/SECRET/.test(el.textContent), how);
+    assert.ok(all(el).some((n) => /drishti-mask/.test(n.className || '')), how + ' draws the chip');
+    assert.ok(!all(el).some((n) => /dv-draw-/.test(n.className || '')), how + ' is not drawn as ' + how);
+  }
+});
+
+test('tiles, line and chips draw a restricted cell as the chip: not skipped, not a dash, not the producer text', async () => {
+  const { makeDoc } = await import('../support/fake_dom.mjs');
+  const { PresentView } = await import('../../elements/drishti-views/src/drishti_views-present.js');
+  const doc = makeDoc(), masked = { $masked: true, reason: 'desk' };
+  const all = (n, out) => { out = out || [n]; (n.children || []).forEach((c) => { out.push(c); all(c, out); }); return out; };
+  const chips = (n) => all(n).filter((x) => /(^|\s)drishti-mask(\s|$)/.test(x.className || '')).length;
+  for (const how of ['tiles', 'line', 'chips']) {
+    const panel = { id: 'p', title: 'T', data: { columns: ['A', 'B', 'C', 'D'], rows: [{ cells: [{ text: 'SECRET-A', masked }, { text: 'SECRET-B', masked }, { text: 'SECRET-C', masked }, { text: 'SECRET-D', masked }] }] } };
+    const body = doc.createElement('div');
+    new PresentView(body, panel, { doc, messages: {}, place: () => null }, how);
+    assert.ok(!/SECRET/.test(body.textContent), how);
+    assert.ok(!/—/.test(body.textContent), how + ' prints no dash');
+    assert.ok(chips(body) >= 1, how);
+    if (how === 'tiles') { assert.equal(chips(body), 4, 'every restricted cell, the caption one too'); }
+    if (how === 'line') { assert.equal(chips(body), 4); }
+  }
+});

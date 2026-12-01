@@ -18,7 +18,7 @@
    the panel's title, a launch bar). The frame is bare (panels.js); the rows' click effects and picks work as a table row's do (a click,
    Enter or Space). Every figure is the producer's text; the draw hints apply as in a table. */
 import { h } from '../../drishti-core/src/drishti_index.js';
-import { drawCell, say } from './drishti_views-cells.js';
+import { drawCell, cellMask, say } from './drishti_views-cells.js';
 import { drawnCell, drawsOf } from './drishti_views-drawn.js';
 import { marksOf, hasEffects } from './drishti_views-state.js';
 
@@ -27,6 +27,8 @@ export const PRESENTS = Object.freeze(['tiles', 'line', 'chips']);
 
 const list = (x) => (Array.isArray(x) ? x : []);
 const textOf = (c) => (c && typeof c.text === 'string' ? c.text.trim() : '');
+/** a cell with something to draw: its words, or the one mask chip (a restricted cell is never skipped and never a dash) */
+const shown = (c) => !!cellMask(c) || !!textOf(c);
 
 /** One table panel drawn as tiles, a line or chips; drawn again whole on an update. */
 export class PresentView {
@@ -66,8 +68,8 @@ export class PresentView {
     const doc = this.ctx.doc, cells = list(r.cells), n = Math.max(cells.length, this.columns.length);
     const foot = [], caption = [];
     for (let i = 3; i < n; i++) {
-      if (!textOf(cells[i])) { continue; }
-      if (this.draws[i]) { foot.push(this.cell(cells, i, 'tile')); } else { caption.push(textOf(cells[i])); }
+      if (!shown(cells[i])) { continue; }
+      if (this.draws[i] || cellMask(cells[i])) { foot.push(this.cell(cells, i, 'tile')); } else { caption.push(textOf(cells[i])); }
     }
     const tile = h(doc, 'div', { cls: 'dv-tile' }, [
       h(doc, 'div', { cls: 'dv-tile-l' }, [this.cell(cells, 0, 'tile')]),
@@ -81,7 +83,7 @@ export class PresentView {
   line(r) {
     const doc = this.ctx.doc, cells = list(r.cells), n = Math.max(cells.length, this.columns.length), parts = [];
     for (let i = 0; i < n; i++) {
-      if (i >= 2 && !textOf(cells[i])) { continue; }
+      if (i >= 2 && !shown(cells[i])) { continue; }
       const el = this.cell(cells, i, 'line');
       if (i === 0) { el.classList.add('dv-line-l'); } else if (i >= 2 && !this.draws[i]) { el.classList.add('dv-line-x'); }
       parts.push(el);
@@ -93,7 +95,8 @@ export class PresentView {
 
   /** @private a row as a chip (its first column's words) */
   chips(r) {
-    const chip = h(this.ctx.doc, 'span', { cls: 'dv-lchip', text: textOf(list(r.cells)[0]) || '—', attrs: { title: typeof r.crumb === 'string' ? r.crumb : null } });
+    const first = list(r.cells)[0], mask = cellMask(first);
+    const chip = h(this.ctx.doc, 'span', { cls: 'dv-lchip', text: mask ? '' : textOf(first) || '—', attrs: { title: typeof r.crumb === 'string' ? r.crumb : null } }, mask ? [drawCell(this.ctx, first, 'span')] : null);
     this.act(chip, r);
     return chip;
   }
