@@ -59,7 +59,7 @@ def test_flex_wrap_autoheight_chips_links_and_a_restricted_column(browsers):
             await pg.evaluate("() => document.getElementById('shut-grid').grid.model.toggleSort('AMT', false)")
             await pg.wait_for_timeout(100)
             assert await pg.evaluate("() => document.getElementById('shut-grid').grid.model.sortModel.length") == 0
-            said = await pg.evaluate("() => document.querySelector('#shut-grid .dg-notes, #shut-grid [aria-live]') ? document.querySelector('#shut-grid .dg-notes, #shut-grid [aria-live]').textContent : ''")
+            said = await pg.evaluate("() => Array.from(document.querySelectorAll('#shut-grid .dg-notes, #shut-grid [aria-live]')).map((e) => e.textContent).join(' ')")     # 3.5: the card's notice slot is a live region too, and comes first
             assert "Cannot sort by Amount" in said and "no entitlement to this desk" in said, said
             assert pg.errors == [], pg.errors
             assert await pg.evaluate("window.__csp") == []

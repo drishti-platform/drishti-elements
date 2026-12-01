@@ -226,6 +226,10 @@ def library_tree(train: Train, lib: str) -> dict[str, bytes]:
     out: dict[str, bytes] = {}
     out.update(folder_files(f"elements/{lib}/src"))
     out[f"elements/{lib}/{bundle_name(lib)}"] = (ELEMENTS / lib / bundle_name(lib)).read_bytes()
+    for w in spec.get("workers") or []:                                   # a hand-written module worker: not generated, a page starts it by address
+        if not (ELEMENTS / lib / w).is_file():
+            raise DistError(f"{lib}: the worker {w} is missing")
+        out[f"elements/{lib}/{w}"] = (ELEMENTS / lib / w).read_bytes()
     for part in (spec.get("parts") or {}).values():                       # its parts: files beside the bundle (a worker, an inspector)
         out[f"elements/{lib}/{part['file']}"] = (ELEMENTS / lib / part["file"]).read_bytes()
         for c in part.get("css") or []:

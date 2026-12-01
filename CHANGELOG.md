@@ -23,6 +23,42 @@ Each release lists what changed, by library. One version for every library: the 
 
 * drishti-views: dense screens, read from the ViewModel's free `layout` object ([VIEWS.md](docs/VIEWS.md), 6): `layout.density: "compact"` (`.dv-dense` on the view's root: 6 px gutters, slim panel headers, rows of about 21 px, mono figures, an empty table as one line); `layout.large: {areas, columns}` (a second picture from 1,600 px of container width, `WIDTHS.large`, `fitMode`; an area only it names takes panels, drawn under the picture below 1,600 px; a `large` that leaves out an area with panels is not used); and in `layout.place[<panel>]`: `present` (`tiles`, `line`, `chips`: a table panel as figure tiles, a slim line or a launch bar, in a bare frame, rows clickable as a table row), `draw` (a column by its header label drawn as `spark`, `bullet`, `strip`, `chip` or `toned`; exports `DRAWS`, `parseSpark`, `parseBullet`, `parseStrip`, `parseChip`, `stripWords`, `drawsOf`, `PRESENTS`, `presentOf`) and `rows` (at most n rows, then the table scrolls inside). Views without these keys draw as before. The bundle's budget is 290,000 bytes (282,702 with them).
 
+* graph: edge types and status words (`edgeTypes`: label, tone, line, end, flow) drawn with dash and end glyph, listed in the legend with counts, in the tables, the CSV and the SVG; a flowing dash only while the view animates and fewer than 500 such edges are drawn.
+
+* graph: a caption under the canvas with the host's count of edges it did not send (`caption`, `setCaption`), `expandAround` (button, Shift+E, the terminal's `expand`) that applies the host's answer and carries its `hidden`.
+
+* graph: `diff` / `clearDiff` / `diffNow` / `setChangesOnly`: added, removed (ghosted) and changed marks with a glyph and a tone, a Changes legend block and table; `clearDiff` restores the data exactly.
+
+* graph: layout in a module worker from 3,000 nodes plus edges (`layoutWorker`, needs `worker-src 'self'`); the same functions, the same picture; a failing worker falls back to the page once.
+
+* chart: interval marks (`series[].interval {low, high, label}`): a stem and a cap at the bounds the row gives, one-sided without a guess, never summed, worded in the tooltip, the labels and the data table; `notes` on a built chart; `notices` and `setNotices` on the card.
+
+* data: `rdpSource.sample`, `.distinct` and `rdpGraph` (a graph over the Data Protocol: the heaviest edges, their nodes, expand around a node), `hidden` and `more` read from JSON and Arrow pages; the plain read is `GET rows`; `rdpSource({events})` follows a table on a drishti-events hub (duck-typed), a reduced fidelity as a notice.
+
+* grid: `notices` and `grid.setNotices` on the card chrome.
+
+* drishti-tree, part `sequence` (ELM-014): `Sequence` and `<drishti-sequence>` (participants, events, statuses by line style and end glyph, activation bars from the host's kinds, folded groups, ordinal and time axes, a windowed layout for 20,000 events by 500 participants, a list and a table as text alternatives, keys, a throttled live feed with "N new"); gallery page `sequence`.
+
+* drishti-inputs, part `approval` (ELM-020): `ApprovalPanel` (fields to check marked by word, the payload as a read-only tree, the hash in full with Copy, earlier approvals with void ones said, a reason, actions; Edit through a Form and the host's `check`, the new hash shown, earlier approvals void on screen, the editor cannot approve; stale and deadline handling; panel-scoped keys); gallery page `approval`.
+
+* drishti-inputs editor (ELM-021): `registerMode` and `modes()` (a host's language beside the built-ins), the JSON mode, `jsonSchema` (completion of property names and enum values, lint with lines: type, required, enum, additionalProperties false, local `$ref`).
+
+* drishti-inputs forms: a `when` that cannot be read is said by field and reason and never hides its field (L15); a restricted value is drawn as the chip, left out of values, changes and validation (ELM-003).
+
+* drishti-tree: the node status chip in the grid, the org chart and the outline (L16, `statusField`, `statusTones`, `nodeStatus`); `notices` and `setNotices` in the card chrome (ELM-004); `rdpChildren` (ELM-011).
+
+* drishti-views, new lazy parts `threads` (`Threads`, `<drishti-threads>`: threaded discussion, inert bodies, streamed drafts, host counts) and `board` (`Board`, `<drishti-board>`: cards in columns and lanes, host counts, `move` raised only), each with a gallery page and a table alternative; `toneClass` is exported from the views entry.
+
+* drishti-views, contract 1.4 kinds `spans`, `sequence`, `thread` and `board` (one module, `drishti_views-flowkinds.js`); dataset form `{rdp: {table, query?, base?}}` through the page's `options.rdp`; lazy panels (`load: "visible"`, one bind per frame, each id once, the `lazy` event); a library's part can be named `"lib:part"` by `ctx.library` and `ctx.styles`.
+
+* drishti-views (security): a restricted cell is the one mask chip in tiles, line, chips and in every drawn cell (`drawnCell` routes `cellMask(cell)` to `drawCell` first); no skip, no dash, never the producer's text.
+
+* drishti-views, `select: "multi"` and bulk actions (contract 1.4, the painter's half of RCH-009, built to the SPEC text of Rachana 1.3 R0): a checkbox column and a "select all loaded" box on a table, the grid's own selection on a grid and a live table, a bulk bar (count + the actions with `bulk: true`), keys in `where.keys` and `event.keys` through the existing action path (confirm once, `requires`, historical-disabled unchanged), the `select` event with the panel's selection, no checkboxes or bar in a past view, a rebind that drops rows drops their selection; gallery page `bulk`.
+
+* drishti-views, contract 1.4: `CONTRACT` is "1.4" against drishti-rachana's `viewmodel.schema.json` at commit b78c3b90 (R2 and R3: `PanelView.select` and `load`, `ActionView.bulk`, `Dataset.rdp` and the four kinds), the copy and its pin synced (`tools/views/gen.py --sync`); the painter's fire vectors are regenerated at that commit, with the five `fire/flow-kinds` cases (spans, sequence, thread, board, a bulk action) run through the painter. Drift fixed: a bulk action fired by code with nothing selected now runs with empty `keys` (the reference's `fire` does) instead of doing nothing; the bar's buttons stay disabled until rows are selected.
+
+* Distribution: the manifest names a library's hand-written module workers (`workers`), and the release tree ships them beside the bundle (`drishti_data-worker.js`, `drishti_graph-layout-worker.js`); before, a page served from the release tree started no worker and used the page's thread. A test serves the release tree and checks that the layout worker ran.
+
 ## 3.4.0 (2026-11-30)
 
 Folds in 3.3.3 (never tagged: `ViewModel.selects` and `ControlView.remember` restored, below). Not in 3.4.0 and carried to a later release

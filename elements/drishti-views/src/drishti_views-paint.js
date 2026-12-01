@@ -608,9 +608,9 @@ export class ViewHandle {
       found = resolveWire(panel, String(id), trigger, { mark: mark, values: values });
       where = { panel: String(id), trigger: trigger, mark: mark || 0 };
       const act = trigger === 'action' && panel && Array.isArray(panel.actions) ? panel.actions.filter(isObject)[mark || 0] : null;
-      if (act && act.bulk === true && !found.problems.length) {        // a bulk action acts on the selection: its request carries the keys
+      if (act && act.bulk === true && !found.problems.length) {        // bulk: the request carries the keys
         const keys = (this.picks.get(String(id)) || []).slice();
-        if (panel.select !== 'multi' || !keys.length) { return { effects: [], problems: [], state: this.state.values() }; }
+        if (panel.select !== 'multi') { return { effects: [], problems: [], state: this.state.values() }; }
         where.keys = keys;
         found.event = { keys: keys.slice() };
       }

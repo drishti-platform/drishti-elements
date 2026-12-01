@@ -1,6 +1,6 @@
 {
   "elements": "3.5.0-dev",
-  "about": "Drishti Elements: reusable JavaScript libraries. Each library: ES modules under src/ and one bundled file written by tools/elements/build.py. css and scripts (a vendored engine) paths are relative to the root of the release tree; module: the host's own grouping of libraries (a host may allow only some modules); assets: folders under that root a library reads at run time (map shapes, the code editor's engine), shipped with it by the distribution (tools/elements/dist.py).",
+  "about": "Drishti Elements: reusable JavaScript libraries. Each library: ES modules under src/ and one bundled file written by tools/elements/build.py. css and scripts (a vendored engine) paths are relative to the root of the release tree; module: the host's own grouping of libraries (a host may allow only some modules); assets: folders under that root a library reads at run time (map shapes, the code editor's engine), shipped with it by the distribution (tools/elements/dist.py); workers: hand-written module-worker files beside a library's bundle (not generated: a page starts them by address), shipped by the distribution next to the bundle.",
   "libraries": {
     "drishti-core": {
       "title": "Formats, theme, API client, events, accessibility, resize, keys, dialogs, drawers and toasts, the filter model every library shares, the element maker and placements, Explain's drawing, chips for list attributes, the CSV writer, reading typed numbers, loading vendored engines",
@@ -96,6 +96,9 @@
     "drishti-data": {
       "title": "Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), backpressure into a grid, and the Arrow client",
       "summary": "One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client",
+      "workers": [
+        "drishti_data-worker.js"
+      ],
       "entry": "src/drishti_index.js",
       "requires": [
         "drishti-core"
@@ -137,6 +140,9 @@
     "drishti-graph": {
       "title": "The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel",
       "summary": "Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table",
+      "workers": [
+        "drishti_graph-layout-worker.js"
+      ],
       "entry": "src/drishti_index.js",
       "requires": [
         "drishti-core",

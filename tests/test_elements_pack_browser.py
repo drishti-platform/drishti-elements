@@ -99,3 +99,61 @@ def test_a_static_page_with_only_the_packed_files_draws_a_grid_and_a_chart(brows
     browsers.run(go(), timeout=90)
     assert all(not f.endswith(" 404") for f in fetched), fetched
     assert set(fetched) == {"index.html", "app.css", "app.js", "vendor/drishti/drishti-elements.css", "vendor/drishti/drishti-elements.js"}, fetched
+
+
+# -- 3.5 (F1): a page served from the release tree runs the layout worker, not the on-page fallback --------------------------------------
+WORKER_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Dist workers</title>
+<link rel="stylesheet" href="themes/drishti-theme-light.css">
+<link rel="stylesheet" href="elements/drishti-graph/drishti_graph.css">
+<script src="elements/drishti-core/drishti_core.js"></script>
+<script src="elements/drishti-inputs/drishti_inputs.js"></script>
+<script src="elements/drishti-chart/drishti_chart.js"></script>
+<script src="elements/drishti-grid/drishti_grid.js"></script>
+<script src="elements/drishti-graph/drishti_graph.js"></script>
+<script src="app.js" defer></script>
+</head><body><div id="g" style="height:500px"></div></body></html>
+"""
+WORKER_APP = """(function () {
+  var E = window.Drishti.elements, N = 2500, nodes = [], edges = [];
+  for (var i = 0; i < N; i++) { nodes.push({ id: 'n' + i, label: 'N' + i }); if (i) { edges.push({ source: 'n' + Math.floor(i / 2), target: 'n' + i }); } }
+  window.__w = { ready: false };
+  try {
+    var g = new E.graph.Graph(document.getElementById('g'), { data: { directed: true, nodes: nodes, edges: edges }, layout: 'layered', tables: false });
+    g.on('layoutDone', function () { window.__w.ready = true; window.__w.worker = !!g.lw && g.lw.usable(); });
+  } catch (e) { window.__w = { ready: true, error: String((e && e.stack) || e) }; }
+})();
+"""
+
+
+def test_a_page_from_the_release_tree_runs_the_layout_worker(browsers, tmp_path):
+    out = tmp_path / "dist"
+    dist.build_all(out)
+    site = out / f"drishti-elements-{dist.Train().version}"
+    (site / "index.html").write_text(WORKER_PAGE, encoding="utf-8")
+    (site / "app.js").write_text(WORKER_APP, encoding="utf-8")
+    fetched: list[str] = []
+
+    async def route(r):
+        path = r.request.url[len(ORIGIN):].split("?")[0].lstrip("/") or "index.html"
+        f = site / path
+        if f.is_file():
+            fetched.append(path)
+            headers = {"content-type": TYPES.get(f.suffix, "application/octet-stream")}
+            if f.suffix == ".html":
+                headers["content-security-policy"] = CSP + "; worker-src 'self'"
+            return await r.fulfill(status=200, body=f.read_bytes(), headers=headers)
+        fetched.append(path + " 404")
+        return await r.fulfill(status=404, body="")
+
+    async def go():
+        async with browsers.page(1100, 900, route=route) as pg:
+            await pg.goto(ORIGIN + "/index.html")
+            await pg.wait_for_function("() => window.__w && window.__w.ready", timeout=60000)
+            assert await pg.evaluate("window.__w.error || null") is None
+            assert await pg.evaluate("window.__w.worker") is True               # the worker laid it out, not the page
+            assert pg.errors == [], pg.errors
+
+    browsers.run(go(), timeout=120)
+    assert "elements/drishti-graph/drishti_graph-layout-worker.js" in fetched and "elements/drishti-graph/src/drishti_graph-layout-solve.js" in fetched, fetched
+    assert all(not f.endswith(" 404") for f in fetched), fetched

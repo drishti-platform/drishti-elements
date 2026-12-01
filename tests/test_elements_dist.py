@@ -83,6 +83,23 @@ def test_the_zip_holds_every_library_with_matching_hashes(built):
     assert not any("drishti_harness" in p or p.startswith("tests/") for p in files)            # harness pages and tests are not shipped
 
 
+def test_the_hand_written_workers_ship_beside_their_bundles(built):
+    """3.5 (F1): a module worker is not generated, so the manifest names it (``workers``) and the release ships it; a dist install otherwise fell
+    back to the page's thread. Every worker file under elements/ is declared (a part, a ``workers`` entry) so none is forgotten again."""
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    declared = set()
+    for lib, spec in TRAIN.libs.items():
+        for w in spec.get("workers") or []:
+            declared.add(f"elements/{lib}/{w}")
+            assert files[f"elements/{lib}/{w}"] == (dist.ELEMENTS / lib / w).read_bytes(), w
+        declared |= {f"elements/{lib}/{p['file']}" for p in (spec.get("parts") or {}).values() if p.get("worker")}
+    assert {"elements/drishti-data/drishti_data-worker.js", "elements/drishti-graph/drishti_graph-layout-worker.js"} <= declared
+    on_disk = {p.relative_to(dist.ROOT).as_posix() for p in (dist.ELEMENTS).glob("drishti-*/*worker*.js")}
+    assert on_disk == declared, on_disk ^ declared
+    # the worker's own imports (the src/ modules) ship too
+    assert "elements/drishti-graph/src/drishti_graph-layout-solve.js" in files and "elements/drishti-data/src/drishti_data-compute.js" in files
+
+
 def test_the_tree_and_the_zip_are_the_same_bytes_and_reproducible(built, tmp_path):
     files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
     tree = built / f"drishti-elements-{TRAIN.version}"

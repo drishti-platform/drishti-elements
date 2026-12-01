@@ -314,3 +314,14 @@ Fixed by the lead so the lanes run apart; a lane fills them and never changes th
   an activation with `opens` / `closes` and a head with `glyph`; `select` carries `{id, event, link}` (`event` is the record the host gave); `on(name, fn)` listens;
   the DOM events are `drishti:sequence-<kebab>`. The part defines `<drishti-sequence>` itself when it loads in a page. `ApprovalPanel` (`drishti-inputs`, part
   `approval`): `decide({decision, hash, reason, amended})` is given the hash as shown; Edit needs `request.schema` and `check`.
+
+* **As built, lane G:** the key that expands around the focused node is **Shift+E** (`E` alone is Explain, as before); with no `expand` option it explains.
+  There is no `announce()` call for notices and changes: the notice slot of drishti-core is itself a live region (`role="status"`, `aria-live="polite"`),
+  which says a notice once per id and wording. `rdpSource({events})` takes a hub with `subscribe(topic, fn, options)` (and `on(topic, fn)`). `rdpGraph`'s
+  `load` and `expand` answer `{nodes, edges, hidden, dropped}`: `dropped` counts edges left out for want of a node the reader may not see (there is no `have`).
+  `setNotices(list)` is a method of `Graph`, `Chart` and the tree; the grid card gets `grid.setNotices` from `drishti_grid-shell.js` (the shell wraps the grid).
+* **As built, contract 1.4 in drishti-views:** `CONTRACT` is `"1.4"`, pinned to drishti-rachana's `spec/1/viewmodel.schema.json` at commit b78c3b90 (the copy,
+  its SHA-256 pin and the compact form `drishti_views-schema.js` come from `tools/views/gen.py --sync`). `PanelView.select: "multi"` (table, grid and live panels:
+  checkboxes or the grid's selection, a bulk bar), `ActionView.bulk: true` (the action's request carries the selected row keys as `keys`; the bar's button is disabled with none selected, and a bulk
+  action fired by code with none selected runs with empty `keys`, as the reference runtime's `fire` does), `PanelView.load: "visible"`, `Dataset.rdp {table, query?, base?}` (read through the page's `options.rdp`) and the four kinds are validated by the
+  pinned schema and painted; the painter's fire vectors (`tests/support/fire_cases.json`) include the five `fire/flow-kinds` cases.
