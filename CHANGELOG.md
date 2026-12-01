@@ -17,6 +17,10 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 3.5.0 (unreleased)
+
+* drishti-views: dense screens, read from the ViewModel's free `layout` object ([VIEWS.md](docs/VIEWS.md), 6): `layout.density: "compact"` (`.dv-dense` on the view's root: 6 px gutters, slim panel headers, rows of about 21 px, mono figures, an empty table as one line); `layout.large: {areas, columns}` (a second picture from 1,600 px of container width, `WIDTHS.large`, `fitMode`; an area only it names takes panels, drawn under the picture below 1,600 px; a `large` that leaves out an area with panels is not used); and in `layout.place[<panel>]`: `present` (`tiles`, `line`, `chips`: a table panel as figure tiles, a slim line or a launch bar, in a bare frame, rows clickable as a table row), `draw` (a column by its header label drawn as `spark`, `bullet`, `strip`, `chip` or `toned`; exports `DRAWS`, `parseSpark`, `parseBullet`, `parseStrip`, `parseChip`, `stripWords`, `drawsOf`, `PRESENTS`, `presentOf`) and `rows` (at most n rows, then the table scrolls inside). Views without these keys draw as before. The bundle's budget is 290,000 bytes (282,702 with them).
+
 ## 3.4.0 (2026-11-30)
 
 Folds in 3.3.3 (never tagged: `ViewModel.selects` and `ControlView.remember` restored, below). Not in 3.4.0 and carried to a later release

@@ -26,6 +26,8 @@ import { h, formatCount, passes, textSortKey, compareTextKeys } from '../../dris
 import { defineKind } from './drishti_views-kinds.js';
 import { drawCell, say } from './drishti_views-cells.js';
 import { marksOf, hasEffects, clickable } from './drishti_views-state.js';
+import { drawnCell, drawsOf } from './drishti_views-drawn.js';
+import { PresentView, PRESENTS } from './drishti_views-present.js';
 
 /** Rows drawn at first, and added by each "Show more". */
 export const PAGE_ROWS = 100;
@@ -119,6 +121,11 @@ class TableView {
     marksOf(panel).forEach((m, i) => { if (hasEffects(m)) { this.marks.set(m, i); } });
     this.columns = list(d.columns).length ? list(d.columns).map(String) : (list(d.levels)[0] && list(list(d.levels)[0].columns)) || [];
     this.numeric = list(d.numeric);
+    const place = this.ctx.place ? this.ctx.place(panel.id) : null;
+    this.draws = drawsOf(place, this.columns);                    // layout.place draw hints: a column's cells drawn (spark, bullet, strip, chip, toned)
+    const cap = place && Number.isInteger(place.rows) && place.rows > 0 ? place.rows : 0;
+    this.scroll.classList.toggle('dv-rows-cap', cap > 0);         // layout.place rows: at most that many rows in the box, then it scrolls inside
+    if (cap) { this.scroll.style.setProperty('--dv-show-rows', String(cap)); } else { this.scroll.style.removeProperty('--dv-show-rows'); }
     this.expandDepth = Number.isInteger(d.expand) ? d.expand : 0;
     this.filter.hidden = d.search !== true;
     this.chartBtn.hidden = !(this.ctx.tools || {}).chart;
@@ -272,6 +279,7 @@ class TableView {
     walk(list(this.d.rows), 0, '');
     while (this.tbody.firstChild) { this.tbody.removeChild(this.tbody.firstChild); }
     out.forEach((tr) => this.tbody.appendChild(tr));
+    this.box.classList.toggle('dv-tbl-none', !count);
     if (!count) { this.tbody.appendChild(h(doc, 'tr', { cls: 'dv-empty-row' }, [h(doc, 'td', { text: this.d.emptyLabel || say(this.ctx.messages, 'noData'), attrs: { colspan: String(Math.max(1, this.columns.length)) } })])); }
     const left = all - Math.min(all, this.shown);
     this.more.hidden = left <= 0;
@@ -300,7 +308,7 @@ class TableView {
           attrs: { type: 'button', 'aria-expanded': tree.open ? 'true' : 'false', 'aria-label': say(this.ctx.messages, tree.open ? 'collapseRow' : 'expandRow', { label: label }) },
           on: { click: (e) => { e.stopPropagation(); this.open.set(tree.id, !tree.open); this.drawRows(); } } }));
       }
-      td.appendChild(drawCell(this.ctx, cells[i], 'span'));
+      td.appendChild(this.draws && this.draws[i] && tag === 'td' ? drawnCell(this.ctx, cells[i], this.draws[i], 'table') : drawCell(this.ctx, cells[i], 'span'));
       tr.appendChild(td);
     }
     return tr;
@@ -316,7 +324,21 @@ class TableView {
   dispose() { if (this.popup) { this.popup.close(); } this.box.remove(); }
 }
 
-const tableKind = (ladder) => ({ paint: (body, panel, ctx) => new TableView(body, panel, ctx, { ladder: ladder }) });
+/**
+ * The presentation layout.place asks of a table panel (tiles, line, chips), or null: drawn as a table.
+ * @param {Object} ctx the paint's context (its place)
+ * @param {Object} panel the specification's PanelView
+ * @returns {?string}
+ */
+export function presentOf(ctx, panel) {
+  const at = ctx && ctx.place ? ctx.place(panel.id) : null;
+  return panel && panel.kind === 'table' && at && PRESENTS.indexOf(at.present) >= 0 ? at.present : null;
+}
+
+const tableKind = (ladder) => ({ paint: (body, panel, ctx) => {
+  const how = ladder ? null : presentOf(ctx, panel);
+  return how ? new PresentView(body, panel, ctx, how) : new TableView(body, panel, ctx, { ladder: ladder });
+} });
 
 /* ---- pivot: rows nested by their path, totals, heat ---- */
 class PivotView {

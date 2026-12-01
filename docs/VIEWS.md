@@ -259,6 +259,49 @@ code, load code, style the page, or reach an address the host did not allow.
   style and no `unsafe-eval` (the sheets are constructable and adopted).
 - Who may see what is the producer's job: a value a reader may not see is absent or masked before it is sent; the painter has no way to unmask one.
 
+**6. Dense screens: layout.density, layout.large and place hints**
+
+A home screen as dense as a launchpad is written in the ViewModel's free `layout` object; nothing else in the contract changes, and a
+view without these keys draws as before.
+
+```js
+layout: {
+  density: 'compact',                                            // the dense look: 6 px gutters, slim panel headers, rows of about 21 px
+  areas: ['kpi kpi', 'var exc', 'go go'], columns: [2, 1],         // the picture, as before
+  large: { areas: ['kpi kpi kpi', 'var exc bt', 'go go go'], columns: [2, 1, 1] },   // the picture from 1,600 px of container width on
+  place: {
+    kpi: { area: 'kpi', present: 'tiles', draw: { Trend: 'spark', Change: 'toned', Use: 'bullet' } },
+    var: { area: 'var', rows: 8, draw: { '30d': 'spark', Use: 'bullet', State: 'chip', Days: 'strip' } },
+    bt:  { area: 'bt', draw: { '250 days': 'strip' } },
+    go:  { area: 'go', present: 'chips' } } }
+```
+
+* `density: "compact"` puts `.dv-dense` on the view's root: narrow gutters and padding, a 22 px panel header (the title in small capitals,
+  its tags on the same line), table rows of about 21 px in 11.5 px type, figures in the mono face; light and dark from the theme's tokens.
+  An empty table is one line of its `emptyLabel` under the header. The paint option `density` stays what it was (`data-density`).
+* `large: {areas, columns}` is a second picture, drawn when the container is at least `WIDTHS.large` (1,600 px) wide: the same rules as
+  `areas` (rows of names, equal rows, columns as weights). An area only `large` names takes the panels placed in it; below 1,600 px those
+  panels are drawn under the picture across its width. A `large` that leaves out an area with panels is not used.
+* `place[<panel>].present` draws a `table` panel another way, in a bare frame (its title stays its accessible name): `tiles` (each row a
+  tile, up to ten across: column 0 the label, 1 the value, 2 the change, a `spark` or `bullet` column under them, the other columns one
+  caption joined by " · "), `line` (each row an inline "label value" in one slim line that wraps; a `chip` column is a tone dot and its
+  words) or `chips` (the panel's title, then each row's first column as a chip: a launch bar). A row with a `row-click` effect or a `pick`
+  is clickable (Enter and Space too) exactly as a table row is.
+* `place[<panel>].draw` maps a column's header label to how its cells are drawn; the text is the server's, and a text that does not read
+  is printed as it is:
+
+  | draw | the cell's text | drawn as |
+  |---|---|---|
+  | `spark` | numbers, oldest first: `"40 41 39 42"` | a sparkline (drishti-core's), read "from 40 to 42" |
+  | `bullet` | a ratio of a limit and an optional tone: `"0.94 warn"` | a 56 px bar filled to the ratio (a mark when over 1) and `94%` |
+  | `strip` | tone words (`ok warn bad muted none`) or `0`/`1` | a row of ticks (`1` a tall bad one), ten-pixel squares when 31 or fewer; read "3 of 250 bad" |
+  | `chip` | words and an optional trailing tone: `"Breach bad"` | a chip in that tone (else the cell's tone) |
+  | `toned` | the same: `"+6.2m pos"` | the words as plain text in that tone |
+
+  The tones are `ok warn bad accent muted pos neg`.
+* `place[<panel>].rows: n` shows at most n rows in the table's box, which then scrolls inside (the heading row stays).
+
+
 ## Maps
 
 Maps come with Elements: the world's countries (Natural Earth 1:110m, the small ones as points) and every country's first-level regions
