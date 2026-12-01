@@ -39,7 +39,7 @@ import { Controls, controlValues, controlQuery } from './drishti_views-controls.
 export const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
 
 const HANDLES = new WeakMap();
-const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked'];
+const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy'];
 const CANCELABLE = { link: true, key: true };
 let counter = 0;
 
@@ -81,6 +81,8 @@ let counter = 0;
  *   stands), params the same as state.<id> request parameters; it answers the new ViewModel (or a promise of one), of which only the panels the changed
  *   states' reads name are drawn again (req.panels names them, null for the whole view: a host may ask its server for only those). Without bind
  *   the values are kept and nothing is drawn again (a control's change re-reads a view given by its address). where is {panel, trigger, mark}.
+ * @property {function({table: string, query?: Object, base?: string}, {asOf: *}): Object} [rdp] the page's source of a Data Protocol table for a dataset `{rdp: {table, query?, base?}}`: makes
+ *   the drishti-data rdpSource (the view's as-of value is given while it reads the past); drishti-views imports nothing of drishti-data. Without it such a dataset's panels say so
  * @property {(boolean|Object)} [asOf] the view follows an as-of control: true (the page's shared bus) or a bus (or {bus}) that carries asof.changed; a
  *   past value marks the view historical (dv-historical, a banner line, the historical event) and, when it says actionsDisabled, refuses what writes (the
  *   blocked event); handle.past is the state (set(on, {value, actionsDisabled}) by hand). A ViewModel with historical: true starts so
@@ -114,6 +116,7 @@ export class ViewHandle {
     this.ctl = { values: given, touched: new Set(Object.keys(given)) };
     this.firing = Promise.resolve();
     this.disposed = false;
+    this.lazyAsked = new Set(); this.lazyPending = []; this.lazyScheduled = false; this.lazyIO = null;
     this.prefix = 'dv' + (++counter) + '-';
     this.ctx = this.context();
     this.patcher = new Patcher(this);
@@ -152,6 +155,7 @@ export class ViewHandle {
       tools: Object.assign({ filters: false, chart: false }, o.tableTools || {}),
       chartTable: (table, opener) => self.chartTable(table, opener),
       styles: (name) => self.styles(name),
+      lazy: (id, el) => self.watchLazy(id, el),
       readOnly: () => !!(self.past && self.past.readOnly),
       fire: (id, trigger, mark) => self.fire(id, trigger, mark).catch(() => null),
       root: self.root,
@@ -304,6 +308,7 @@ export class ViewHandle {
     if (vm.maskReasons && typeof vm.maskReasons === 'object' && !Array.isArray(vm.maskReasons)) { registerMaskReasons(vm.maskReasons); }
     const o = this.options, doc = this.el.ownerDocument, given = o.data && typeof o.data === 'object' ? o.data : {};
     this.datasets = datasetsOf(vm, { library: (n) => this.library(n), data: given, fetch: o.fetch,
+      rdp: typeof o.rdp === 'function' ? (ref) => o.rdp(ref, { asOf: this.past && this.past.on ? this.past.value : null }) : null,
       where: { page: (doc.defaultView && doc.defaultView.location && doc.defaultView.location.href) || doc.baseURI || 'http://localhost/', view: this.src || null,
         allow: Array.isArray(given.allow) ? given.allow : [] } });
     const ctx = this.ctx, only = Array.isArray(this.options.panels) ? this.options.panels.map(String) : null;
@@ -347,6 +352,7 @@ export class ViewHandle {
 
   /** @private */
   clear() {
+    this.dropLazy();
     if (this.controls) { this.controls.dispose(); this.controls = null; }
     this.frames.forEach((f) => f.dispose());
     this.frames.clear();
@@ -607,15 +613,15 @@ export class ViewHandle {
   }
 
   /** @private sends the state back to the host and draws what the changed states' reads name */
-  async rebind(changed, controls) {
+  async rebind(changed, controls, only) {
     controls = controls || [];
     let bind = this.options.host && this.options.host.bind;
     if (typeof bind !== 'function') {                   // no bind: a view given by its address is read again with the controls' values
-      if (!controls.length || typeof this.src !== 'string') { return; }
+      if ((!controls.length && !only) || typeof this.src !== 'string') { return false; }
       bind = (req) => this.reread(req);
     }
-    let readers = [];           // the panels the changed states and controls read (null: one of them does not say, so the whole view)
-    const add = (names) => { if (readers === null) { return; } if (!Array.isArray(names)) { readers = null; return; } names.forEach((r) => { if (readers.indexOf(r) < 0) { readers.push(r); } }); };
+    let readers = only ? only.slice() : [];           // the panels the changed states and controls read (null: one of them does not say, so the whole view)
+    const add = (names) => { if (only || readers === null) { return; } if (!Array.isArray(names)) { readers = null; return; } names.forEach((r) => { if (readers.indexOf(r) < 0) { readers.push(r); } }); };
     if (changed.length) { add(this.state.readers(changed)); }
     controls.forEach((c) => { const v = (Array.isArray(this.vm && this.vm.controls) ? this.vm.controls : []).find((x) => x && String(x.id) === c.id); add(v ? v.reads : null); });
     const state = this.state.request(), params = {}, ctl = {};
@@ -626,17 +632,65 @@ export class ViewHandle {
     if (controls.length) { req.controls = ctl; }
     const busy = (on) => (readers === null ? Array.from(this.frames.keys()) : readers).map((r) => this.frames.get(String(r))).filter(Boolean).map((f) => f.element)
       .forEach((el) => { if (on) { el.setAttribute('aria-busy', 'true'); } else { el.removeAttribute('aria-busy'); } });
-    if (controls.length) { busy(true); }
+    if (controls.length || only) { busy(true); }
     let next;
     try { next = await bind(req); } catch (e) {
       busy(false);
       if (this.controls && controls.length) { this.controls.say(say(this.ctx.messages, 'ctlFailed', { detail: String((e && e.message) || e) })); }
-      this.emit('error', { code: 'view.bind', error: e }); return;
+      this.emit('error', { code: 'view.bind', error: e }); return true;
     }
     busy(false);
-    if (this.disposed || !isView(next)) { return; }
+    if (this.disposed || !isView(next)) { return true; }
     if (this.options.complete) { next = complete(JSON.parse(JSON.stringify(next)), 'ViewModel'); }
     this.adopt(next, readers);
+    return true;
+  }
+
+  /**
+   * A panel with load: "visible" and no data (contract 1.4) is drawn when it is near the viewport (200 px beyond it): the view's scroller is the
+   * viewport. Panels that come near in the same frame go in one bind with panels: [ids], each id once. No IntersectionObserver, a print or
+   * options.eager: all at once.
+   * @private
+   * @param {string} id
+   * @param {HTMLElement} el the panel's frame
+   * @returns {void}
+   */
+  watchLazy(id, el) {
+    if (this.disposed || this.lazyAsked.has(id)) { return; }
+    const win = this.el.ownerDocument.defaultView;
+    const printing = !!(win && win.matchMedia && win.matchMedia('print').matches);
+    if (this.options.eager === true || printing || !win || typeof win.IntersectionObserver !== 'function') { this.queueLazy(id); return; }
+    if (!this.lazyIO) {
+      this.lazyIO = new win.IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { const pid = e.target.getAttribute('data-panel'); this.lazyIO.unobserve(e.target); this.queueLazy(pid); } });
+      }, { rootMargin: '200px' });
+      this.lazyPrint = () => { this.lazyIO.disconnect(); Array.from(this.frames.keys()).forEach((k) => { const f = this.frames.get(k); if (f && f.element.getAttribute('data-state') === 'lazy') { this.queueLazy(k); } }); };
+      win.addEventListener('beforeprint', this.lazyPrint);
+    }
+    this.lazyIO.observe(el);
+  }
+
+  /** @private stops watching the panels near the viewport (a new build, or the end) */
+  dropLazy() {
+    if (this.lazyIO) { this.lazyIO.disconnect(); const w = this.el.ownerDocument.defaultView; if (w) { w.removeEventListener('beforeprint', this.lazyPrint); } this.lazyIO = null; }
+    this.lazyAsked.clear(); this.lazyPending.length = 0;
+  }
+
+  /** @private */
+  queueLazy(id) {
+    if (this.lazyAsked.has(id)) { return; }
+    this.lazyAsked.add(id); this.lazyPending.push(id);
+    if (this.lazyScheduled) { return; }
+    this.lazyScheduled = true;
+    this.raf(() => {
+      this.lazyScheduled = false;
+      const ids = this.lazyPending.splice(0);
+      if (this.disposed || !ids.length) { return; }
+      this.rebind([], [], ids).then((did) => {
+        if (did === false) { ids.forEach((i) => { const f = this.frames.get(i); if (f && f.panel) { f.draw(Object.assign({}, f.panel, { empty: true })); } }); }   // nothing to ask: the panel says so
+        this.emit('lazy', { panels: ids });
+      });
+    });
   }
 
   /** @private the ViewModel a bind answered: the named panels (and the strip) drawn again, else the whole view */
@@ -736,7 +790,10 @@ export class ViewHandle {
    * @returns {Promise<void>}
    */
   styles(name) {
-    const libs = manifest().libraries, css = (libs[name] && libs[name].css) || [];
+    const libs = manifest().libraries, cut = name.indexOf(':'), lib = cut > 0 ? name.slice(0, cut) : name, part = cut > 0 ? name.slice(cut + 1) : null;
+    // a part ("drishti-tree:sequence"): its library's sheets (the painter already holds views' and core's) and the part's own
+    const own = (libs[lib] && libs[lib].css) || [], pcss = part && libs[lib] && libs[lib].parts && libs[lib].parts[part] ? libs[lib].parts[part].css || [] : [];
+    const css = part ? (lib === 'drishti-views' || lib === 'drishti-core' ? [] : own).concat(pcss) : own;
     if (this.hostSheets()) { return Promise.resolve(); }                  // the host's sheets hold every rule
     if (this.host === this.el) { css.forEach((c) => loadStyle(staticUrl(c))); return Promise.resolve(); }
     this.styled = this.styled || new Set();
@@ -773,7 +830,7 @@ export class ViewHandle {
   dataset(name) { return this.datasets ? this.datasets.get(String(name)) || null : null; }
 
   /**
-   * A library a kind draws with: the host's own (options.libraries), one already on the page, or loaded now by drishti-core's loader.
+   * A library (or a part, "drishti-tree:sequence") a kind draws with: the host's own (options.libraries), one already on the page, or loaded now by drishti-core's loader.
    * @private
    * @param {string} name
    * @returns {Promise<Object>}
@@ -781,8 +838,9 @@ export class ViewHandle {
   library(name) {
     const given = this.options.libraries && this.options.libraries[name];
     if (given) { return Promise.resolve(given); }
-    const have = loaded(name);
-    return have ? Promise.resolve(have) : load(name);
+    const have = loaded(name), cut = name.indexOf(':');
+    if (have) { return Promise.resolve(have); }
+    return cut > 0 ? loadPart(name.slice(0, cut), name.slice(cut + 1)) : load(name);       // "drishti-tree:sequence": a lazy part of a library
   }
 
   /**
@@ -869,6 +927,7 @@ export class ViewHandle {
     this.clear();
     if (this.panelCharts) { this.panelCharts.dispose(); }
     if (this.ro) { this.ro.disconnect(); }
+    this.dropLazy();
     this.patcher.stop();
     this.past.stop();
     if (this.liveLink) { this.liveLink.stop(); }

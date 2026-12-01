@@ -16,7 +16,8 @@
 /* Datasets (contract 1.1): the rows a view's grid, tree and chart panels read, by name, shared. A dataset is ONE
    of: values (rows as lists in the order of its fields: what drishti-rachana writes), rows (objects), name (rows, Arrow bytes or a
    drishti-data source the page hands the painter: options.data[name]), arrow ({url} or {base64}), pages (REST pages read a window at a
-   time as the reader scrolls), server (a server-side row model) or live (contract 1.2: a live table of the Data Protocol, read a window
+   time as the reader scrolls), server (a server-side row model), rdp ({table, query?, base?}: a table of the Data Protocol read through the page's own
+   rdpSource, options.rdp(ref), so views imports nothing of drishti-data) or live (contract 1.2: a live table of the Data Protocol, read a window
    at a time through options.tables and followed by key: the live kind's alone). Inline rows are held here and turned into objects once; the forms by
    address become drishti-data sources (loaded only then), so a grid of a million server rows holds only the rows in view. Every
    address passes the data allow-list: the page's origin, the view's own origin and options.data.allow. A rows patch (contract 1.1)
@@ -41,7 +42,7 @@ export function engineAgg(name) { return name === 'distinct' ? 'count_distinct' 
  */
 export function aggregate(values, name) { return coreAggregate(values, engineAgg(name)); }
 /** The forms a dataset's rows come in. */
-export const DATASET_FORMS = Object.freeze(['values', 'rows', 'name', 'arrow', 'pages', 'server', 'live']);
+export const DATASET_FORMS = Object.freeze(['values', 'rows', 'name', 'arrow', 'pages', 'server', 'live', 'rdp']);
 /** How many rows a chart or a tree reads from a source by address at most. */
 export const READ_LIMIT = 100000;
 
@@ -188,10 +189,10 @@ export class Dataset {
   }
 
   /** Whether the rows are read a window at a time (pages, a server). */
-  get windowed() { return this.form === 'pages' || this.form === 'server' || this.form === 'live' || (this.form === 'arrow' && !!(this.def.arrow && this.def.arrow.paged)); }
+  get windowed() { return this.form === 'pages' || this.form === 'server' || this.form === 'live' || this.form === 'rdp' || (this.form === 'arrow' && !!(this.def.arrow && this.def.arrow.paged)); }
 
   /** How many rows the producer left out. */
-  get more() { return Number(this.def.more) || 0; }
+  get more() { return Number(this.def.more) || (this.cut ? this.cut.total - this.cut.shown : 0); }
 
   /**
    * A field by name.
@@ -210,6 +211,7 @@ export class Dataset {
       if (Array.isArray(src)) { return src; }
       return this.env.library('drishti-data').then((D) => D.readAll(src, {}, { limit: READ_LIMIT })).then((a) => {
         if (!this.fields) { this.fields = inferFields(a.rows); }
+        if (this.form === 'rdp' && a.truncated) { this.cut = { shown: a.rows.length, total: a.rowCount }; }
         return a.rows;
       });
     });
@@ -244,6 +246,15 @@ export class Dataset {
         const p = d.pages || {}, url = addr(p.url);
         return env.library('drishti-data').then((D) => D.restSource(url, { method: 'GET', fetch: env.fetch,
           map: (b) => ({ rows: b.rows || b.items || [], rowCount: b.total !== undefined ? b.total : (b.rowCount !== undefined ? b.rowCount : p.total || undefined) }) }));
+      }
+      if (this.form === 'rdp') {
+        const r = d.rdp || {};
+        if (typeof r.table !== 'string' || !r.table) { throw new Error('the rdp dataset names no table'); }
+        if (r.base !== undefined && !allowedAddress(r.base, env.where)) { throw new Error('the address ' + r.base + ' is not an allowed data origin (options.data.allow)'); }
+        if (typeof env.rdp !== 'function') { throw new Error('the page handed no options.rdp (a function that makes the rdpSource of ' + r.table + ')'); }
+        const src = env.rdp(r);
+        if (!src || typeof src.getRows !== 'function') { throw new Error('options.rdp answered no source for the table ' + r.table); }
+        return src;
       }
       if (this.form === 'server') {
         const url = addr((d.server || {}).url);

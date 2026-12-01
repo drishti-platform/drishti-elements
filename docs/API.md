@@ -26358,6 +26358,16 @@ Chart any table on a grid (the host's tableTools.chart): the grid's "Chart the r
 
 Returns `?function(Object): void`: drishti-grid's chart option.
 
+### drishti_views-flowkinds.js
+
+#### `FLOW_KINDS`
+
+The kinds this module registers (contract 1.4).
+
+#### `FLOW_REQUIRED`
+
+The fields each kind must name (a field of the dataset).
+
 ### drishti_views-live.js
 
 #### `LIVE_KINDS`
@@ -27067,6 +27077,7 @@ The `panel.data` of a `thread` panel, a dataset kind like `grid` (ViewModel cont
 | `[mapsBase]` | `string` | the folder of the map shapes for the default helper (default: the static root's vendor/echarts/maps/) |
 | `[gl]` | `function(): Promise&lt;void&gt;` | loads the 3D engine for a surface's 3D view |
 | `[host]` | `{notify: ?function(Object, Object): void, run: ?function(Object, Object): void, bind: ?function(Object): *}` | the host's hooks for the screen's state and effects (contract 1.2). notify(effect, where) shows a notify effect {do, text, tone}; run(effect, where) runs a host effect {do, action, with} (Elements never runs one); bind({state, params}) is the next bind after a click wrote state: state is every value as text (null: cleared, its default stands), params the same as state.&lt;id&gt; request parameters; it answers the new ViewModel (or a promise of one), of which only the panels the changed states' reads name are drawn again (req.panels names them, null for the whole view: a host may ask its server for only those). Without bind the values are kept and nothing is drawn again (a control's change re-reads a view given by its address). where is {panel, trigger, mark}. |
+| `[rdp]` | `function({table: string, query?: Object, base?: string}, {asOf: *}): Object` | the page's source of a Data Protocol table for a dataset `{rdp: {table, query?, base?}}`: makes the drishti-data rdpSource (the view's as-of value is given while it reads the past); drishti-views imports nothing of drishti-data. Without it such a dataset's panels say so |
 | `[asOf]` | `(boolean\|Object)` | the view follows an as-of control: true (the page's shared bus) or a bus (or {bus}) that carries asof.changed; a past value marks the view historical (dv-historical, a banner line, the historical event) and, when it says actionsDisabled, refuses what writes (the blocked event); handle.past is the state (set(on, {value, actionsDisabled}) by hand). A ViewModel with historical: true starts so |
 | `[live]` | `import('./drishti_views-live.js').LiveOptions` | the view's live stream over drishti-events (subscribed after the first paint) |
 | `[controls]` | `(string\|Object&lt;string, *&gt;\|boolean)` | the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components (in the bar under the title line, a side bar or a panel's header); a query text ("legs=2&ctl.when=2026-01-01..") or an object gives the values the reader had set (sent with every bind and added to a view's address); false: none drawn (the host draws its own and calls change()). A pick runs the control's change effects, then the host's bind with every value the reader set (ctl.&lt;id&gt;); without bind, a view given by its address is read again with them. The control-change event {control, value, values, query} tells the host first. |

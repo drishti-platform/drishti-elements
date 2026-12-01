@@ -403,3 +403,41 @@ def test_a_treemap_and_bullets_draw_and_a_cell_hands_back_its_row(browsers):
         pts = await pg.evaluate("window.__harness.events.filter((e) => e.type === 'point').map((e) => e.detail)")
         assert pts and pts[-1]["panel"] == "tm" and pts[-1]["ev"] in ("0", "1", "2"), pts   # a cell, not a group
     run_with(browsers, body)
+
+
+RDP_SOURCE = """(total) => { const asked = []; const rowOf = (i) => ({ id: 'T-' + i, desk: ['Rates', 'FX', 'Credit'][i % 3], notional: (i % 50 + 1) * 1000 });
+  const source = { getRows: (req) => { const a = req.startRow || 0, b = Math.min(req.endRow || a + 100, total); asked.push([a, b]); const rows = []; for (let i = a; i < b; i++) { rows.push(rowOf(i)); } return Promise.resolve({ rows: rows, rowCount: total }); } };
+  window.__rdp = { asked: asked, refs: [], opts: [] };
+  return (ref, o) => { window.__rdp.refs.push(ref); window.__rdp.opts.push(o); return source; }; }"""
+
+
+def test_an_rdp_dataset_pages_a_grid_feeds_a_chart_and_says_when_the_table_has_more(browsers):
+    fields = [{"name": "id", "type": "string"}, {"name": "desk", "type": "string"}, {"name": "notional", "type": "number", "fmt": "amount0"}]
+    vm = view([
+        {"id": "paged", "kind": "grid", "title": "Table", "span": 6, "data": {"dataset": "t", "columns": [{"field": "id"}, {"field": "desk"}, {"field": "notional"}]}},
+        {"id": "pie", "kind": "chart", "title": "By desk", "span": 6, "data": {"dataset": "t", "type": "pie", "x": "desk", "y": [{"field": "notional", "agg": "sum"}]}}],
+        {"t": {"key": ["id"], "fields": fields, "rdp": {"table": "trades"}}})
+
+    async def body(pg):
+        await pg.evaluate("(a) => { const f = (" + RDP_SOURCE + ")(a[1]); window.__harness.paint(a[0], { rdp: f }); }", [vm, 150000])
+        await pg.wait_for_function(DRAWN, arg=["paged", "pie"], timeout=60000)
+        await pg.wait_for_function("() => " + ROOT + ".querySelectorAll('[data-panel=paged] .dg-row').length > 0", timeout=30000)
+        await frame(pg)
+        got = await ev(pg, """{ rows: R.querySelectorAll('[data-panel=paged] .dg-row').length, pie: window.echarts.getInstanceByDom(R.querySelector('[data-panel=pie] .dc-canvas')).getOption().series[0].data.length,
+            note: [...R.querySelectorAll('[data-panel=pie] .dv-rdp-limit, [data-panel=paged] .dv-rdp-limit')].map((e) => e.textContent), refs: window.__rdp.refs, opts: window.__rdp.opts }""")
+        assert got["rows"] > 0 and got["pie"] == 3
+        assert got["note"] == ["First 100,000 of 150,000 rows."]            # the chart read the limit and says so; the grid pages the whole table
+        assert got["refs"][0] == {"table": "trades"} and got["opts"][0] == {"asOf": None}
+        await pg.evaluate("window.__harness.handle.dispose()")
+    run_with(browsers, body)
+
+
+def test_an_rdp_dataset_without_the_pages_hook_says_which_hook_is_missing(browsers):
+    vm = view([{"id": "g", "kind": "grid", "title": "Table", "span": 12, "data": {"dataset": "t"}}], {"t": {"fields": [{"name": "id", "type": "string"}], "rdp": {"table": "trades"}}})
+
+    async def body(pg):
+        await pg.evaluate("(v) => window.__harness.paint(v)", vm)
+        await pg.wait_for_function("() => " + ROOT + ".querySelector('[data-panel=g]').textContent.includes('options.rdp')", timeout=30000)
+        assert "The rows could not be read" in await ev(pg, "R.querySelector('[data-panel=g]').textContent")
+        await pg.evaluate("window.__harness.handle.dispose()")
+    run_with(browsers, body)

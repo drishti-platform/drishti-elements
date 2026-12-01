@@ -124,6 +124,33 @@ stream.view(vm); stream.frame(frame(1).strip(0, { label: 'Booked', text: '18,432
 
 `validate(view, { strict })` checks any ViewModel; `registerKind(name, { paint })` adds a host's own kind.
 
+## Flow kinds, Data Protocol datasets and lazy panels (contract 1.4)
+
+Four kinds read a dataset the way `grid` does, every value of `panel.data` being a **field name** of the dataset; a row click fires the panel's row
+event (`select`: `{panel, dataset, keys}`); a rows patch reaches the component by transaction (no new mount, focus kept); a restricted value is the
+one chip; a panel that names a field its dataset lacks says which one. Each loads its library or lazy part and adopts its sheet into the shadow root.
+
+```js
+{ id: 'trace', kind: 'spans',    data: { dataset: 'sp',    id: 'id', start: 's', end: 'e', parent: 'p', label: 'label', status: 'st', mode: 'gantt', after: 'deps' } }
+{ id: 'seq',   kind: 'sequence', data: { dataset: 'ev',    id: 'id', from: 'a', to: 'b', at: 'at', label: 'label', status: 'st', critical: 'crit',
+                                        participants: { dataset: 'who', id: 'id', label: 'name', group: 'team' }, statuses: { denied: { label: 'Denied', line: 'dashed', end: 'cross' } } } }
+{ id: 'talk',  kind: 'thread',   data: { dataset: 'msgs',  id: 'id', author: 'who', at: 'at', body: 'body', thread: 'topic', state: 'st', states: { open: { label: 'Open', tone: 'accent' } } } }
+{ id: 'kan',   kind: 'board',    data: { dataset: 'cards', id: 'id', column: 'col', title: 'title', lane: 'team', chips: ['prio'],
+                                        columns: [{ value: 'todo', label: 'To do' }, { value: 'done', label: 'Done' }], counts: { dataset: 'n', column: 'col', count: 'n' } } }
+```
+
+`board.counts` names a second dataset of the host's own column counts (shown as the header number instead of the cards held). A sequence's critical
+list is read when it is drawn.
+
+**A table of the Data Protocol as a dataset.** `datasets: { trades: { fields, rdp: { table: 'trades', base?: '/data' } } }`: the page makes the source,
+`paint(el, vm, { rdp: (ref, { asOf }) => rdpSource({ base: ref.base || '/data', table: ref.table, asOf: asOf || undefined }) })`. A grid pages it through
+its server row model; a chart, a tree and the flow kinds read up to 100,000 rows and say "First 100,000 of N rows." when the table has more. `base` passes
+the data allow-list; without `options.rdp` the panel says so.
+
+**Lazy panels.** A panel with `load: "visible"` and no data draws its frame with "Loading" and is bound (`host.bind({panels: [ids], ...})`, or the view's
+address read again) the first time it is within 200 px of the viewport; panels near together go in one call, each id once; `options.eager`, a print and
+a browser without IntersectionObserver bind them all at once. The event `lazy` ({panels}) follows each bind.
+
 ## Untrusted words, notices and a past view
 
 **Inert content.** Words from a source nobody here trusts (an assistant's answer, a comment, a news body, streamed output) are drawn by the

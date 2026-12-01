@@ -93,7 +93,7 @@ function words(body, ctx, key, vars, detail) {
  * @param {string} lib the library
  * @param {function(Object, HTMLElement, Object, Object, Object): Object} make (lib, box, panel, ds, ctx) => {change(c), destroy()}
  */
-function datasetKind(lib, make) {
+export function datasetKind(lib, make) {
   return {
     paint(body, panel, ctx) {
       const d = panel.data || {}, ds = ctx.dataset(d.dataset);
@@ -103,14 +103,21 @@ function datasetKind(lib, make) {
       const host = h(doc, 'div', { cls: 'dv-ds-host' });          // the library's own element (a grid makes its host .dg, height 100%)
       box.appendChild(host);
       body.appendChild(box);
-      const note = ds.more > 0 ? h(doc, 'p', { cls: 'dv-more', text: say(ctx.messages, 'rowsLeft', { count: formatCount(ds.more) }) }) : null;
+      let note = ds.more > 0 ? h(doc, 'p', { cls: 'dv-more', text: say(ctx.messages, 'rowsLeft', { count: formatCount(ds.more) }) }) : null;
       if (note) { body.appendChild(note); }
+      const cutNote = () => {       // an rdp table with more rows than the read limit: the notice says how many were read
+        if (!ds.cut) { return; }
+        if (note) { note.remove(); }
+        note = h(doc, 'p', { cls: 'dv-more dv-rdp-limit', attrs: { role: 'status' }, text: say(ctx.messages, 'rdpLimit', { shown: formatCount(ds.cut.shown), total: formatCount(ds.cut.total) }) });
+        body.appendChild(note);
+      };
       let drawn = null, gone = false, off = null;
       Promise.all([ctx.library(lib), ctx.styles(lib)]).then(([L]) => {
         if (gone) { return null; }
         return Promise.resolve(make(L, host, panel, ds, ctx)).then((inst) => {
           if (gone) { if (inst && inst.destroy) { inst.destroy(); } return; }
           drawn = inst;
+          cutNote();
           off = ds.on((c) => { if (drawn && drawn.change) { drawn.change(c); } });
           box.setAttribute('data-drawn', '');
           ctx.emit('drawn', { panel: panel.id, kind: panel.kind });

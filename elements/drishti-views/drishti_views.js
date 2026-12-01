@@ -111,6 +111,7 @@
       noDataset: 'The dataset "{name}" is not in this view',
       dataFailed: 'The rows could not be read',
       rowsLeft: '{count} more rows were not sent',
+      rdpLimit: 'First {shown} of {total} rows.',
       liveRows: '{shown} of {total} rows, live',
       legend: 'Legend',
       noTables: 'The page handed no live tables (options.tables) for "{name}"',
@@ -1345,7 +1346,7 @@
     var say = __m["src/drishti_views-cells.js"].say;
     var drawActions = __m["src/drishti_views-forms.js"].drawActions;
     var PRESENTS = __m["src/drishti_views-present.js"].PRESENTS;
-    const PANEL_STATES = Object.freeze(['ready', 'error', 'denied', 'waiting', 'computing', 'stale', 'failed', 'empty', 'unknown-kind']);
+    const PANEL_STATES = Object.freeze(['ready', 'error', 'denied', 'waiting', 'computing', 'stale', 'failed', 'empty', 'unknown-kind', 'lazy']);
     function stateOf(p) {
       if (typeof p.error === 'string' && p.error) { return 'error'; }
       if (typeof p.denied === 'string' && p.denied) { return 'denied'; }
@@ -1353,6 +1354,7 @@
       const c = p.compute && typeof p.compute === 'object' ? p.compute.state : null;
       if (c === 'failed' || c === 'refused') { return 'failed'; }
       if (c === 'computing' && !(p.compute.hasResult && p.data)) { return 'computing'; }
+      if (p.load === 'visible' && p.empty !== true && (p.data === null || p.data === undefined)) { return 'lazy'; }       // contract 1.4: drawn when near the viewport
       if (p.empty === true || p.data === null || p.data === undefined) { return 'empty'; }
       return kindOf(p.kind) ? 'ready' : 'unknown-kind';
     }
@@ -1407,6 +1409,9 @@
           this.body.appendChild(stateBlock(doc, 'loading', { text: panel.compute.message || say(m, 'computing') }));
         } else if (state === 'failed') {
           this.body.appendChild(stateBlock(doc, 'error', { text: say(m, panel.compute.state), detail: panel.compute.message || null }));
+        } else if (state === 'lazy') {
+          this.body.appendChild(stateBlock(doc, 'loading', { text: say(m, 'loading') }));
+          if (ctx.lazy) { ctx.lazy(this.id, el); }
         } else if (state === 'empty') {
           const words = panel.kind === 'links' ? say(m, 'noLinks') : (panel.data && typeof panel.data.emptyLabel === 'string' && panel.data.emptyLabel ? panel.data.emptyLabel : say(m, 'noData'));
           this.body.appendChild(stateBlock(doc, 'empty', { text: words }));
@@ -2057,7 +2062,7 @@
     const AGGS = Object.freeze(['sum', 'count', 'min', 'max', 'avg', 'first', 'last', 'distinct']);
     function engineAgg(name) { return name === 'distinct' ? 'count_distinct' : name; }
     function aggregate(values, name) { return coreAggregate(values, engineAgg(name)); }
-    const DATASET_FORMS = Object.freeze(['values', 'rows', 'name', 'arrow', 'pages', 'server', 'live']);
+    const DATASET_FORMS = Object.freeze(['values', 'rows', 'name', 'arrow', 'pages', 'server', 'live', 'rdp']);
     const READ_LIMIT = 100000;
     const SEP = '\u001f';
     const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
@@ -2152,8 +2157,8 @@
         this.index = new Map(rows.map((r, i) => [rowKey(r, this.key, i), r]));
         this.next = rows.length;
       }
-      get windowed() { return this.form === 'pages' || this.form === 'server' || this.form === 'live' || (this.form === 'arrow' && !!(this.def.arrow && this.def.arrow.paged)); }
-      get more() { return Number(this.def.more) || 0; }
+      get windowed() { return this.form === 'pages' || this.form === 'server' || this.form === 'live' || this.form === 'rdp' || (this.form === 'arrow' && !!(this.def.arrow && this.def.arrow.paged)); }
+      get more() { return Number(this.def.more) || (this.cut ? this.cut.total - this.cut.shown : 0); }
       field(name) { return (this.fields || []).find((f) => f.name === name) || null; }
       rows() {
         if (this.held) { return Promise.resolve(this.held); }
@@ -2161,6 +2166,7 @@
           if (Array.isArray(src)) { return src; }
           return this.env.library('drishti-data').then((D) => D.readAll(src, {}, { limit: READ_LIMIT })).then((a) => {
             if (!this.fields) { this.fields = inferFields(a.rows); }
+            if (this.form === 'rdp' && a.truncated) { this.cut = { shown: a.rows.length, total: a.rowCount }; }
             return a.rows;
           });
         });
@@ -2190,6 +2196,15 @@
             const p = d.pages || {}, url = addr(p.url);
             return env.library('drishti-data').then((D) => D.restSource(url, { method: 'GET', fetch: env.fetch,
               map: (b) => ({ rows: b.rows || b.items || [], rowCount: b.total !== undefined ? b.total : (b.rowCount !== undefined ? b.rowCount : p.total || undefined) }) }));
+          }
+          if (this.form === 'rdp') {
+            const r = d.rdp || {};
+            if (typeof r.table !== 'string' || !r.table) { throw new Error('the rdp dataset names no table'); }
+            if (r.base !== undefined && !allowedAddress(r.base, env.where)) { throw new Error('the address ' + r.base + ' is not an allowed data origin (options.data.allow)'); }
+            if (typeof env.rdp !== 'function') { throw new Error('the page handed no options.rdp (a function that makes the rdpSource of ' + r.table + ')'); }
+            const src = env.rdp(r);
+            if (!src || typeof src.getRows !== 'function') { throw new Error('options.rdp answered no source for the table ' + r.table); }
+            return src;
           }
           if (this.form === 'server') {
             const url = addr((d.server || {}).url);
@@ -2547,7 +2562,7 @@
     var Controls = __m["src/drishti_views-controls.js"].Controls, controlValues = __m["src/drishti_views-controls.js"].controlValues, controlQuery = __m["src/drishti_views-controls.js"].controlQuery;
     const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
     const HANDLES = new WeakMap();
-    const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked'];
+    const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy'];
     const CANCELABLE = { link: true, key: true };
     let counter = 0;
     function isView(v) { return v !== null && typeof v === 'object' && !Array.isArray(v) && typeof v.then !== 'function' && !(typeof Response !== 'undefined' && v instanceof Response); }
@@ -2565,6 +2580,7 @@
         this.ctl = { values: given, touched: new Set(Object.keys(given)) };
         this.firing = Promise.resolve();
         this.disposed = false;
+        this.lazyAsked = new Set(); this.lazyPending = []; this.lazyScheduled = false; this.lazyIO = null;
         this.prefix = 'dv' + (++counter) + '-';
         this.ctx = this.context();
         this.patcher = new Patcher(this);
@@ -2600,6 +2616,7 @@
           tools: Object.assign({ filters: false, chart: false }, o.tableTools || {}),
           chartTable: (table, opener) => self.chartTable(table, opener),
           styles: (name) => self.styles(name),
+          lazy: (id, el) => self.watchLazy(id, el),
           readOnly: () => !!(self.past && self.past.readOnly),
           fire: (id, trigger, mark) => self.fire(id, trigger, mark).catch(() => null),
           root: self.root,
@@ -2731,6 +2748,7 @@
         if (vm.maskReasons && typeof vm.maskReasons === 'object' && !Array.isArray(vm.maskReasons)) { registerMaskReasons(vm.maskReasons); }
         const o = this.options, doc = this.el.ownerDocument, given = o.data && typeof o.data === 'object' ? o.data : {};
         this.datasets = datasetsOf(vm, { library: (n) => this.library(n), data: given, fetch: o.fetch,
+          rdp: typeof o.rdp === 'function' ? (ref) => o.rdp(ref, { asOf: this.past && this.past.on ? this.past.value : null }) : null,
           where: { page: (doc.defaultView && doc.defaultView.location && doc.defaultView.location.href) || doc.baseURI || 'http://localhost/', view: this.src || null,
             allow: Array.isArray(given.allow) ? given.allow : [] } });
         const ctx = this.ctx, only = Array.isArray(this.options.panels) ? this.options.panels.map(String) : null;
@@ -2768,6 +2786,7 @@
         return this;
       }
       clear() {
+        this.dropLazy();
         if (this.controls) { this.controls.dispose(); this.controls = null; }
         this.frames.forEach((f) => f.dispose());
         this.frames.clear();
@@ -2931,15 +2950,15 @@
         }
         return { effects: done.ran, problems: [], state: this.state.values() };
       }
-      async rebind(changed, controls) {
+      async rebind(changed, controls, only) {
         controls = controls || [];
         let bind = this.options.host && this.options.host.bind;
         if (typeof bind !== 'function') {                   // no bind: a view given by its address is read again with the controls' values
-          if (!controls.length || typeof this.src !== 'string') { return; }
+          if ((!controls.length && !only) || typeof this.src !== 'string') { return false; }
           bind = (req) => this.reread(req);
         }
-        let readers = [];           // the panels the changed states and controls read (null: one of them does not say, so the whole view)
-        const add = (names) => { if (readers === null) { return; } if (!Array.isArray(names)) { readers = null; return; } names.forEach((r) => { if (readers.indexOf(r) < 0) { readers.push(r); } }); };
+        let readers = only ? only.slice() : [];           // the panels the changed states and controls read (null: one of them does not say, so the whole view)
+        const add = (names) => { if (only || readers === null) { return; } if (!Array.isArray(names)) { readers = null; return; } names.forEach((r) => { if (readers.indexOf(r) < 0) { readers.push(r); } }); };
         if (changed.length) { add(this.state.readers(changed)); }
         controls.forEach((c) => { const v = (Array.isArray(this.vm && this.vm.controls) ? this.vm.controls : []).find((x) => x && String(x.id) === c.id); add(v ? v.reads : null); });
         const state = this.state.request(), params = {}, ctl = {};
@@ -2950,17 +2969,51 @@
         if (controls.length) { req.controls = ctl; }
         const busy = (on) => (readers === null ? Array.from(this.frames.keys()) : readers).map((r) => this.frames.get(String(r))).filter(Boolean).map((f) => f.element)
           .forEach((el) => { if (on) { el.setAttribute('aria-busy', 'true'); } else { el.removeAttribute('aria-busy'); } });
-        if (controls.length) { busy(true); }
+        if (controls.length || only) { busy(true); }
         let next;
         try { next = await bind(req); } catch (e) {
           busy(false);
           if (this.controls && controls.length) { this.controls.say(say(this.ctx.messages, 'ctlFailed', { detail: String((e && e.message) || e) })); }
-          this.emit('error', { code: 'view.bind', error: e }); return;
+          this.emit('error', { code: 'view.bind', error: e }); return true;
         }
         busy(false);
-        if (this.disposed || !isView(next)) { return; }
+        if (this.disposed || !isView(next)) { return true; }
         if (this.options.complete) { next = complete(JSON.parse(JSON.stringify(next)), 'ViewModel'); }
         this.adopt(next, readers);
+        return true;
+      }
+      watchLazy(id, el) {
+        if (this.disposed || this.lazyAsked.has(id)) { return; }
+        const win = this.el.ownerDocument.defaultView;
+        const printing = !!(win && win.matchMedia && win.matchMedia('print').matches);
+        if (this.options.eager === true || printing || !win || typeof win.IntersectionObserver !== 'function') { this.queueLazy(id); return; }
+        if (!this.lazyIO) {
+          this.lazyIO = new win.IntersectionObserver((entries) => {
+            entries.forEach((e) => { if (e.isIntersecting) { const pid = e.target.getAttribute('data-panel'); this.lazyIO.unobserve(e.target); this.queueLazy(pid); } });
+          }, { rootMargin: '200px' });
+          this.lazyPrint = () => { this.lazyIO.disconnect(); Array.from(this.frames.keys()).forEach((k) => { const f = this.frames.get(k); if (f && f.element.getAttribute('data-state') === 'lazy') { this.queueLazy(k); } }); };
+          win.addEventListener('beforeprint', this.lazyPrint);
+        }
+        this.lazyIO.observe(el);
+      }
+      dropLazy() {
+        if (this.lazyIO) { this.lazyIO.disconnect(); const w = this.el.ownerDocument.defaultView; if (w) { w.removeEventListener('beforeprint', this.lazyPrint); } this.lazyIO = null; }
+        this.lazyAsked.clear(); this.lazyPending.length = 0;
+      }
+      queueLazy(id) {
+        if (this.lazyAsked.has(id)) { return; }
+        this.lazyAsked.add(id); this.lazyPending.push(id);
+        if (this.lazyScheduled) { return; }
+        this.lazyScheduled = true;
+        this.raf(() => {
+          this.lazyScheduled = false;
+          const ids = this.lazyPending.splice(0);
+          if (this.disposed || !ids.length) { return; }
+          this.rebind([], [], ids).then((did) => {
+            if (did === false) { ids.forEach((i) => { const f = this.frames.get(i); if (f && f.panel) { f.draw(Object.assign({}, f.panel, { empty: true })); } }); }   // nothing to ask: the panel says so
+            this.emit('lazy', { panels: ids });
+          });
+        });
       }
       adopt(next, readers) {
         const vm = this.vm, ids = (v) => (Array.isArray(v.panels) ? v.panels.map((p) => String(p && p.id)) : []);
@@ -3025,7 +3078,9 @@
         return l && l.href ? l : null;
       }
       styles(name) {
-        const libs = manifest().libraries, css = (libs[name] && libs[name].css) || [];
+        const libs = manifest().libraries, cut = name.indexOf(':'), lib = cut > 0 ? name.slice(0, cut) : name, part = cut > 0 ? name.slice(cut + 1) : null;
+        const own = (libs[lib] && libs[lib].css) || [], pcss = part && libs[lib] && libs[lib].parts && libs[lib].parts[part] ? libs[lib].parts[part].css || [] : [];
+        const css = part ? (lib === 'drishti-views' || lib === 'drishti-core' ? [] : own).concat(pcss) : own;
         if (this.hostSheets()) { return Promise.resolve(); }                  // the host's sheets hold every rule
         if (this.host === this.el) { css.forEach((c) => loadStyle(staticUrl(c))); return Promise.resolve(); }
         this.styled = this.styled || new Set();
@@ -3057,8 +3112,9 @@
       library(name) {
         const given = this.options.libraries && this.options.libraries[name];
         if (given) { return Promise.resolve(given); }
-        const have = loaded(name);
-        return have ? Promise.resolve(have) : load(name);
+        const have = loaded(name), cut = name.indexOf(':');
+        if (have) { return Promise.resolve(have); }
+        return cut > 0 ? loadPart(name.slice(0, cut), name.slice(cut + 1)) : load(name);       // "drishti-tree:sequence": a lazy part of a library
       }
       charts() {
         if (!this.chartsP) {
@@ -3107,6 +3163,7 @@
         this.clear();
         if (this.panelCharts) { this.panelCharts.dispose(); }
         if (this.ro) { this.ro.disconnect(); }
+        this.dropLazy();
         this.patcher.stop();
         this.past.stop();
         if (this.liveLink) { this.liveLink.stop(); }
@@ -3867,14 +3924,21 @@
           const host = h(doc, 'div', { cls: 'dv-ds-host' });          // the library's own element (a grid makes its host .dg, height 100%)
           box.appendChild(host);
           body.appendChild(box);
-          const note = ds.more > 0 ? h(doc, 'p', { cls: 'dv-more', text: say(ctx.messages, 'rowsLeft', { count: formatCount(ds.more) }) }) : null;
+          let note = ds.more > 0 ? h(doc, 'p', { cls: 'dv-more', text: say(ctx.messages, 'rowsLeft', { count: formatCount(ds.more) }) }) : null;
           if (note) { body.appendChild(note); }
+          const cutNote = () => {       // an rdp table with more rows than the read limit: the notice says how many were read
+            if (!ds.cut) { return; }
+            if (note) { note.remove(); }
+            note = h(doc, 'p', { cls: 'dv-more dv-rdp-limit', attrs: { role: 'status' }, text: say(ctx.messages, 'rdpLimit', { shown: formatCount(ds.cut.shown), total: formatCount(ds.cut.total) }) });
+            body.appendChild(note);
+          };
           let drawn = null, gone = false, off = null;
           Promise.all([ctx.library(lib), ctx.styles(lib)]).then(([L]) => {
             if (gone) { return null; }
             return Promise.resolve(make(L, host, panel, ds, ctx)).then((inst) => {
               if (gone) { if (inst && inst.destroy) { inst.destroy(); } return; }
               drawn = inst;
+              cutNote();
               off = ds.on((c) => { if (drawn && drawn.change) { drawn.change(c); } });
               box.setAttribute('data-drawn', '');
               ctx.emit('drawn', { panel: panel.id, kind: panel.kind });
@@ -4067,7 +4131,115 @@
     defineKind('live', live);
     defineKind('tree', tree);
     defineKind('chart', chart);
-    return { "DATASET_KINDS": DATASET_KINDS, "gridColumns": gridColumns, "chartSpec": chartSpec, "gridChart": gridChart };
+    return { "DATASET_KINDS": DATASET_KINDS, "gridColumns": gridColumns, "chartSpec": chartSpec, "datasetKind": datasetKind, "gridChart": gridChart };
+  })();
+  /* ---- src/drishti_views-flowkinds.js ---- */
+  __m["src/drishti_views-flowkinds.js"] = (function () {
+    var defineKind = __m["src/drishti_views-kinds.js"].defineKind;
+    var datasetKind = __m["src/drishti_views-datakinds.js"].datasetKind;
+    var valueText = __m["src/drishti_views-data.js"].valueText;
+    const FLOW_KINDS = Object.freeze(['spans', 'sequence', 'thread', 'board']);
+    const FLOW_REQUIRED = Object.freeze({ spans: ['id', 'start', 'label'], sequence: ['id', 'from', 'at', 'label'], thread: ['id', 'author', 'at', 'body'], board: ['id', 'column', 'title'] });
+    const list = (x) => (Array.isArray(x) ? x : []);
+    const FIELD_KEYS = ['id', 'start', 'end', 'parent', 'label', 'status', 'kind', 'after', 'from', 'to', 'at', 'critical', 'author', 'thread', 'role', 'state', 'labels', 'body', 'column', 'title', 'lane', 'measure'];
+    function need(kind, d, ds) {
+      const missing = FLOW_REQUIRED[kind].filter((k) => typeof d[k] !== 'string' || !d[k]);
+      if (missing.length) { throw new Error('a ' + kind + ' panel needs ' + missing.map((k) => '"' + k + '"').join(', ') + ' (field names of its dataset)'); }
+      const names = ds.fields ? ds.fields.map((f) => f.name) : [];
+      const bad = names.length ? FIELD_KEYS.filter((k) => typeof d[k] === 'string' && d[k] && names.indexOf(d[k]) < 0) : [];
+      if (bad.length) { throw new Error('the dataset "' + ds.name + '" has no field "' + d[bad[0]] + '" (named by ' + bad[0] + ')'); }
+    }
+    function follow(rowsOf, tx, remount) {
+      return (c) => {
+        if (c.reset) { remount(); return; }
+        tx({ add: list(c.add).map(rowsOf), update: list(c.update).map(rowsOf), remove: list(c.remove) });
+      };
+    }
+    function flow(kind, lib, make) {
+      return datasetKind(lib, (L, box, panel, ds, ctx) => ds.rows().then((rows) => {
+        const d = panel.data || {};
+        need(kind, d, ds);
+        const raise = (id) => { ctx.emit('select', { panel: panel.id, dataset: ds.name, keys: [String(id)] }); };
+        return make(L, box, panel, ds, ctx, d, raise);
+      }));
+    }
+    const asList = (v) => (Array.isArray(v) ? v : (typeof v === 'string' && v ? v.split(',').map((x) => x.trim()).filter(Boolean) : []));
+    const other = (ctx, name) => { const o = ctx.dataset(name); return o ? o.rows().then((r) => o.held || r) : Promise.reject(new Error('the dataset "' + name + '" is not in the view')); };
+    const spans = flow('spans', 'drishti-tree', (T, box, panel, ds, ctx, d, raise) => {
+      const measures = list(d.measures).filter((m) => m && m.field).map((m) => {
+        const f = ds.field(m.field) || {}, fmt = m.fmt || f.fmt;
+        return { field: m.field, label: m.label || f.label || m.field, additive: m.additive !== false, format: (v) => valueText(v, fmt, 'number') };
+      });
+      const row = (r) => ({ id: String(r[d.id]), label: r[d.label], start: r[d.start], end: d.end ? (r[d.end] === undefined ? null : r[d.end]) : null, parent: d.parent && r[d.parent] !== null && r[d.parent] !== undefined && r[d.parent] !== '' ? String(r[d.parent]) : undefined,
+        status: d.status ? r[d.status] : undefined, kind: d.kind ? r[d.kind] : undefined, after: d.after ? asList(r[d.after]) : undefined, values: Object.assign({}, ...measures.map((m) => ({ [m.field]: r[m.field] }))) });
+      let sp = null;
+      const mount = () => {
+        if (sp) { sp.destroy(); }
+        box.textContent = '';
+        sp = new T.Spans(box, { rows: (ds.held || []).map(row), mode: d.mode || 'tree', measures: measures, tones: d.tones || undefined, label: panel.title || panel.id, density: ctx.density || 'compact', liveMs: 0 });
+        sp.events.on('select', (e) => raise(e && (e.id !== undefined ? e.id : e.span && e.span.id)));
+      };
+      mount();
+      return { get component() { return sp; }, change: follow(row, (t) => sp.applyTransaction(t), mount), destroy() { if (sp) { sp.destroy(); } } };
+    });
+    const sequence = flow('sequence', 'drishti-tree:sequence', (S, box, panel, ds, ctx, d, raise) => {
+      const row = (r) => ({ id: String(r[d.id]), from: String(r[d.from]), to: d.to && r[d.to] !== null && r[d.to] !== undefined && r[d.to] !== '' ? String(r[d.to]) : undefined, at: r[d.at], label: r[d.label],
+        kind: d.kind ? r[d.kind] : undefined, status: d.status ? r[d.status] : undefined });
+      const people = d.participants ? other(ctx, d.participants.dataset) : Promise.resolve(null);
+      let q = null;
+      const mount = (parts) => {
+        if (q) { q.destroy(); }
+        box.textContent = '';
+        const o = { events: (ds.held || []).map(row), axis: d.axis || 'ordinal', statuses: d.statuses || undefined, density: ctx.density || 'compact' };
+        if (d.critical) { o.critical = (ds.held || []).filter((r) => r[d.critical] === true).map((r) => String(r[d.id])); }
+        if (parts) { const p = d.participants; o.participants = parts.map((r) => ({ id: String(r[p.id]), label: r[p.label], group: p.group && r[p.group] !== null && r[p.group] !== undefined ? String(r[p.group]) : undefined })); }
+        q = new S.Sequence(box, o);
+        q.on('select', (e) => { if (e && e.id !== undefined && e.id !== null) { raise(e.id); } });
+      };
+      return people.then((parts) => {
+        mount(parts);
+        return { get component() { return q; }, change: follow(row, (t) => q.applyTransaction(t), () => mount(parts)), destroy() { if (q) { q.destroy(); } } };
+      });
+    });
+    const thread = flow('thread', 'drishti-views:threads', (P, box, panel, ds, ctx, d, raise) => {
+      const row = (r) => ({ id: String(r[d.id]), thread: d.thread ? r[d.thread] : undefined, author: r[d.author], role: d.role ? r[d.role] : undefined, at: r[d.at], body: r[d.body], state: d.state ? r[d.state] : undefined, labels: d.labels ? asList(r[d.labels]) : undefined });
+      let t = null;
+      const mount = () => {
+        if (t) { t.destroy(); }
+        box.textContent = '';
+        t = new P.Threads(box, { messages: (ds.held || []).map(row), states: d.states || undefined, markup: d.markup === 'plain' ? 'plain' : 'basic', label: panel.title || panel.id, density: ctx.density || 'compact', open: 'all' });
+        t.on('select', (e) => raise(e.id));
+      };
+      mount();
+      return { get component() { return t; }, change: follow(row, (x) => t.applyTransaction(x), mount), destroy() { if (t) { t.destroy(); } } };
+    });
+    const board = flow('board', 'drishti-views:board', (P, box, panel, ds, ctx, d, raise) => {
+      if (!Array.isArray(d.columns) || !d.columns.length) { throw new Error('a board panel needs "columns": a list of {value, label}'); }
+      const f = ds.field(d.measure) || {}, fmt = d.fmt || f.fmt;
+      const counts = d.counts ? other(ctx, d.counts.dataset).then((rs) => {
+        const c = d.counts, out = {};
+        rs.forEach((r) => { const n = Number(r[c.count]); if (c.lane) { const l = String(r[c.lane]); (out[l] = out[l] || {})[String(r[c.column])] = n; } else { out[String(r[c.column])] = n; } });
+        return out;
+      }) : Promise.resolve(undefined);
+      let b = null;
+      const mount = (cnt) => {
+        if (b) { b.destroy(); }
+        box.textContent = '';
+        b = new P.Board(box, { rows: (ds.held || []).map((r) => Object.assign({}, r)), key: d.id, columns: { field: d.column, order: d.columns.map((c) => String(c.value)), labels: Object.assign({}, ...d.columns.map((c) => ({ [String(c.value)]: c.label }))) },
+          lanes: d.lane ? { field: d.lane } : undefined, card: { title: d.title, chips: list(d.chips), measure: d.measure ? { field: d.measure, format: (v) => valueText(v, fmt, 'number') } : undefined },
+          counts: cnt, label: panel.title || panel.id, density: ctx.density || 'compact', paged: !!ds.windowed });
+        b.on('select', (e) => raise(e.id));
+      };
+      return counts.then((cnt) => {
+        mount(cnt);
+        return { get component() { return b; }, change: follow((r) => Object.assign({}, r), (t) => b.applyTransaction(t), () => mount(cnt)), destroy() { if (b) { b.destroy(); } } };
+      });
+    });
+    defineKind('spans', spans);
+    defineKind('sequence', sequence);
+    defineKind('thread', thread);
+    defineKind('board', board);
+    return { "FLOW_KINDS": FLOW_KINDS, "FLOW_REQUIRED": FLOW_REQUIRED };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
@@ -4076,7 +4248,7 @@
     var defineElement = __m["src/drishti_views-element.js"].define;
     function registerKind(name, def) { defineKind(name, def); }
     function install(root) { if (root && root.customElements && root.HTMLElement) { defineElement({ window: root }); defineInertElement({ window: root }); } }
-    return { "registerKind": registerKind, "install": install, "CONTRACT": __m["src/drishti_views-schema.js"].CONTRACT, "SCHEMA_SHA256": __m["src/drishti_views-schema.js"].SCHEMA_SHA256, "LIMITS": __m["src/drishti_views-validate.js"].LIMITS, "FORBIDDEN_KEYS": __m["src/drishti_views-validate.js"].FORBIDDEN_KEYS, "validate": __m["src/drishti_views-validate.js"].validate, "formatIssue": __m["src/drishti_views-validate.js"].formatIssue, "MESSAGES": __m["src/drishti_views-cells.js"].MESSAGES, "TONES": __m["src/drishti_views-cells.js"].TONES, "toneClass": __m["src/drishti_views-cells.js"].toneClass, "PANEL_STATES": __m["src/drishti_views-panels.js"].PANEL_STATES, "WIDTHS": __m["src/drishti_views-layout.js"].WIDTHS, "arrange": __m["src/drishti_views-layout.js"].arrange, "fitMode": __m["src/drishti_views-layout.js"].fitMode, "DRAWS": __m["src/drishti_views-drawn.js"].DRAWS, "DRAW_TONES": __m["src/drishti_views-drawn.js"].DRAW_TONES, "parseSpark": __m["src/drishti_views-drawn.js"].parseSpark, "parseBullet": __m["src/drishti_views-drawn.js"].parseBullet, "parseStrip": __m["src/drishti_views-drawn.js"].parseStrip, "parseChip": __m["src/drishti_views-drawn.js"].parseChip, "stripWords": __m["src/drishti_views-drawn.js"].stripWords, "drawsOf": __m["src/drishti_views-drawn.js"].drawsOf, "PRESENTS": __m["src/drishti_views-present.js"].PRESENTS, "OPS": __m["src/drishti_views-patch.js"].OPS, "conflate": __m["src/drishti_views-patch.js"].conflate, "SPECS": __m["src/drishti_views-paint.js"].SPECS, "ViewHandle": __m["src/drishti_views-paint.js"].ViewHandle, "paint": __m["src/drishti_views-paint.js"].paint, "kinds": __m["src/drishti_views-kinds.js"].kinds, "StateStore": __m["src/drishti_views-state.js"].StateStore, "marksOf": __m["src/drishti_views-state.js"].marksOf, "effectsOf": __m["src/drishti_views-state.js"].effectsOf, "hasEffects": __m["src/drishti_views-state.js"].hasEffects, "triggerFor": __m["src/drishti_views-state.js"].triggerFor, "requestText": __m["src/drishti_views-state.js"].requestText, "resolveFire": __m["src/drishti_views-state.js"].resolveFire, "resolveWire": __m["src/drishti_views-state.js"].resolveWire, "pickEvent": __m["src/drishti_views-state.js"].pickEvent, "formFields": __m["src/drishti_views-state.js"].formFields, "formSchema": __m["src/drishti_views-forms.js"].formSchema, "formValues": __m["src/drishti_views-forms.js"].formValues, "problemsByField": __m["src/drishti_views-forms.js"].problemsByField, "Historical": __m["src/drishti_views-historical.js"].Historical, "WRITING_TRIGGERS": __m["src/drishti_views-historical.js"].WRITING_TRIGGERS, "inlineNodes": __m["src/drishti_views-words.js"].inlineNodes, "markupNodes": __m["src/drishti_views-words.js"].markupNodes, "LINK_STATUS": __m["src/drishti_views-words.js"].LINK_STATUS, "hiddenToken": __m["src/drishti_views-inert-text.js"].hiddenToken, "inertText": __m["src/drishti_views-inert-text.js"].inertText, "inertLink": __m["src/drishti_views-inert-text.js"].inertLink, "INERT_ELEMENT": __m["src/drishti_views-inert.js"].INERT_ELEMENT, "INERT_MAX": __m["src/drishti_views-inert.js"].INERT_MAX, "inertContent": __m["src/drishti_views-inert.js"].inertContent, "defineInert": __m["src/drishti_views-inert.js"].defineInert, "PAGE_ROWS": __m["src/drishti_views-tables.js"].PAGE_ROWS, "numberOfText": __m["src/drishti_views-tables.js"].numberOfText, "parseCondition": __m["src/drishti_views-tables.js"].parseCondition, "presentOf": __m["src/drishti_views-tables.js"].presentOf, "MAX_NESTING": __m["src/drishti_views-tabs.js"].MAX_NESTING, "CHART_KINDS": __m["src/drishti_views-charts.js"].CHART_KINDS, "chartTable": __m["src/drishti_views-charts.js"].chartTable, "AGGS": __m["src/drishti_views-data.js"].AGGS, "engineAgg": __m["src/drishti_views-data.js"].engineAgg, "aggregate": __m["src/drishti_views-data.js"].aggregate, "DATASET_FORMS": __m["src/drishti_views-data.js"].DATASET_FORMS, "READ_LIMIT": __m["src/drishti_views-data.js"].READ_LIMIT, "valueText": __m["src/drishti_views-data.js"].valueText, "rowKey": __m["src/drishti_views-data.js"].rowKey, "inferFields": __m["src/drishti_views-data.js"].inferFields, "derive": __m["src/drishti_views-data.js"].derive, "allowedAddress": __m["src/drishti_views-data.js"].allowedAddress, "Dataset": __m["src/drishti_views-data.js"].Dataset, "datasetsOf": __m["src/drishti_views-data.js"].datasetsOf, "isMasked": __lib("drishti-core").isMasked, "DATASET_KINDS": __m["src/drishti_views-datakinds.js"].DATASET_KINDS, "gridColumns": __m["src/drishti_views-datakinds.js"].gridColumns, "chartSpec": __m["src/drishti_views-datakinds.js"].chartSpec, "gridChart": __m["src/drishti_views-datakinds.js"].gridChart, "LIVE_KINDS": __m["src/drishti_views-live.js"].LIVE_KINDS, "LiveLink": __m["src/drishti_views-live.js"].LiveLink, "CONTROL_KINDS": __m["src/drishti_views-controls.js"].CONTROL_KINDS, "TYPING_PAUSE_MS": __m["src/drishti_views-controls.js"].TYPING_PAUSE_MS, "Controls": __m["src/drishti_views-controls.js"].Controls, "controlValues": __m["src/drishti_views-controls.js"].controlValues, "controlQuery": __m["src/drishti_views-controls.js"].controlQuery, "controlText": __m["src/drishti_views-controls.js"].controlText, "VIEW_ELEMENT": __m["src/drishti_views-element.js"].VIEW_ELEMENT, "VIEW_ATTRIBUTES": __m["src/drishti_views-element.js"].VIEW_ATTRIBUTES, "define": __m["src/drishti_views-element.js"].define, "KIND_DATA": __m["src/drishti_views-build.js"].KIND_DATA, "stampOf": __m["src/drishti_views-build.js"].stampOf, "ViewError": __m["src/drishti_views-build.js"].ViewError, "complete": __m["src/drishti_views-build.js"].complete, "ViewBuilder": __m["src/drishti_views-build.js"].ViewBuilder, "view": __m["src/drishti_views-build.js"].view, "FrameBuilder": __m["src/drishti_views-build.js"].FrameBuilder, "frame": __m["src/drishti_views-build.js"].frame, "sse": __m["src/drishti_views-build.js"].sse };
+    return { "registerKind": registerKind, "install": install, "CONTRACT": __m["src/drishti_views-schema.js"].CONTRACT, "SCHEMA_SHA256": __m["src/drishti_views-schema.js"].SCHEMA_SHA256, "LIMITS": __m["src/drishti_views-validate.js"].LIMITS, "FORBIDDEN_KEYS": __m["src/drishti_views-validate.js"].FORBIDDEN_KEYS, "validate": __m["src/drishti_views-validate.js"].validate, "formatIssue": __m["src/drishti_views-validate.js"].formatIssue, "MESSAGES": __m["src/drishti_views-cells.js"].MESSAGES, "TONES": __m["src/drishti_views-cells.js"].TONES, "toneClass": __m["src/drishti_views-cells.js"].toneClass, "PANEL_STATES": __m["src/drishti_views-panels.js"].PANEL_STATES, "WIDTHS": __m["src/drishti_views-layout.js"].WIDTHS, "arrange": __m["src/drishti_views-layout.js"].arrange, "fitMode": __m["src/drishti_views-layout.js"].fitMode, "DRAWS": __m["src/drishti_views-drawn.js"].DRAWS, "DRAW_TONES": __m["src/drishti_views-drawn.js"].DRAW_TONES, "parseSpark": __m["src/drishti_views-drawn.js"].parseSpark, "parseBullet": __m["src/drishti_views-drawn.js"].parseBullet, "parseStrip": __m["src/drishti_views-drawn.js"].parseStrip, "parseChip": __m["src/drishti_views-drawn.js"].parseChip, "stripWords": __m["src/drishti_views-drawn.js"].stripWords, "drawsOf": __m["src/drishti_views-drawn.js"].drawsOf, "PRESENTS": __m["src/drishti_views-present.js"].PRESENTS, "OPS": __m["src/drishti_views-patch.js"].OPS, "conflate": __m["src/drishti_views-patch.js"].conflate, "SPECS": __m["src/drishti_views-paint.js"].SPECS, "ViewHandle": __m["src/drishti_views-paint.js"].ViewHandle, "paint": __m["src/drishti_views-paint.js"].paint, "kinds": __m["src/drishti_views-kinds.js"].kinds, "StateStore": __m["src/drishti_views-state.js"].StateStore, "marksOf": __m["src/drishti_views-state.js"].marksOf, "effectsOf": __m["src/drishti_views-state.js"].effectsOf, "hasEffects": __m["src/drishti_views-state.js"].hasEffects, "triggerFor": __m["src/drishti_views-state.js"].triggerFor, "requestText": __m["src/drishti_views-state.js"].requestText, "resolveFire": __m["src/drishti_views-state.js"].resolveFire, "resolveWire": __m["src/drishti_views-state.js"].resolveWire, "pickEvent": __m["src/drishti_views-state.js"].pickEvent, "formFields": __m["src/drishti_views-state.js"].formFields, "formSchema": __m["src/drishti_views-forms.js"].formSchema, "formValues": __m["src/drishti_views-forms.js"].formValues, "problemsByField": __m["src/drishti_views-forms.js"].problemsByField, "Historical": __m["src/drishti_views-historical.js"].Historical, "WRITING_TRIGGERS": __m["src/drishti_views-historical.js"].WRITING_TRIGGERS, "inlineNodes": __m["src/drishti_views-words.js"].inlineNodes, "markupNodes": __m["src/drishti_views-words.js"].markupNodes, "LINK_STATUS": __m["src/drishti_views-words.js"].LINK_STATUS, "hiddenToken": __m["src/drishti_views-inert-text.js"].hiddenToken, "inertText": __m["src/drishti_views-inert-text.js"].inertText, "inertLink": __m["src/drishti_views-inert-text.js"].inertLink, "INERT_ELEMENT": __m["src/drishti_views-inert.js"].INERT_ELEMENT, "INERT_MAX": __m["src/drishti_views-inert.js"].INERT_MAX, "inertContent": __m["src/drishti_views-inert.js"].inertContent, "defineInert": __m["src/drishti_views-inert.js"].defineInert, "PAGE_ROWS": __m["src/drishti_views-tables.js"].PAGE_ROWS, "numberOfText": __m["src/drishti_views-tables.js"].numberOfText, "parseCondition": __m["src/drishti_views-tables.js"].parseCondition, "presentOf": __m["src/drishti_views-tables.js"].presentOf, "MAX_NESTING": __m["src/drishti_views-tabs.js"].MAX_NESTING, "CHART_KINDS": __m["src/drishti_views-charts.js"].CHART_KINDS, "chartTable": __m["src/drishti_views-charts.js"].chartTable, "AGGS": __m["src/drishti_views-data.js"].AGGS, "engineAgg": __m["src/drishti_views-data.js"].engineAgg, "aggregate": __m["src/drishti_views-data.js"].aggregate, "DATASET_FORMS": __m["src/drishti_views-data.js"].DATASET_FORMS, "READ_LIMIT": __m["src/drishti_views-data.js"].READ_LIMIT, "valueText": __m["src/drishti_views-data.js"].valueText, "rowKey": __m["src/drishti_views-data.js"].rowKey, "inferFields": __m["src/drishti_views-data.js"].inferFields, "derive": __m["src/drishti_views-data.js"].derive, "allowedAddress": __m["src/drishti_views-data.js"].allowedAddress, "Dataset": __m["src/drishti_views-data.js"].Dataset, "datasetsOf": __m["src/drishti_views-data.js"].datasetsOf, "isMasked": __lib("drishti-core").isMasked, "DATASET_KINDS": __m["src/drishti_views-datakinds.js"].DATASET_KINDS, "gridColumns": __m["src/drishti_views-datakinds.js"].gridColumns, "chartSpec": __m["src/drishti_views-datakinds.js"].chartSpec, "gridChart": __m["src/drishti_views-datakinds.js"].gridChart, "FLOW_KINDS": __m["src/drishti_views-flowkinds.js"].FLOW_KINDS, "FLOW_REQUIRED": __m["src/drishti_views-flowkinds.js"].FLOW_REQUIRED, "LIVE_KINDS": __m["src/drishti_views-live.js"].LIVE_KINDS, "LiveLink": __m["src/drishti_views-live.js"].LiveLink, "CONTROL_KINDS": __m["src/drishti_views-controls.js"].CONTROL_KINDS, "TYPING_PAUSE_MS": __m["src/drishti_views-controls.js"].TYPING_PAUSE_MS, "Controls": __m["src/drishti_views-controls.js"].Controls, "controlValues": __m["src/drishti_views-controls.js"].controlValues, "controlQuery": __m["src/drishti_views-controls.js"].controlQuery, "controlText": __m["src/drishti_views-controls.js"].controlText, "VIEW_ELEMENT": __m["src/drishti_views-element.js"].VIEW_ELEMENT, "VIEW_ATTRIBUTES": __m["src/drishti_views-element.js"].VIEW_ATTRIBUTES, "define": __m["src/drishti_views-element.js"].define, "KIND_DATA": __m["src/drishti_views-build.js"].KIND_DATA, "stampOf": __m["src/drishti_views-build.js"].stampOf, "ViewError": __m["src/drishti_views-build.js"].ViewError, "complete": __m["src/drishti_views-build.js"].complete, "ViewBuilder": __m["src/drishti_views-build.js"].ViewBuilder, "view": __m["src/drishti_views-build.js"].view, "FrameBuilder": __m["src/drishti_views-build.js"].FrameBuilder, "frame": __m["src/drishti_views-build.js"].frame, "sse": __m["src/drishti_views-build.js"].sse };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views", version: "3.5.0-dev" }, __m["src/drishti_index.js"]));
 });

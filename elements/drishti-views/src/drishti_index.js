@@ -41,6 +41,7 @@ export { CHART_KINDS, chartTable } from './drishti_views-charts.js';
 export { AGGS, engineAgg, aggregate, DATASET_FORMS, READ_LIMIT, valueText, rowKey, inferFields, derive, allowedAddress, Dataset, datasetsOf } from './drishti_views-data.js';
 export { isMasked } from '../../drishti-core/src/drishti_index.js';
 export { DATASET_KINDS, gridColumns, chartSpec, gridChart } from './drishti_views-datakinds.js';
+export { FLOW_KINDS, FLOW_REQUIRED } from './drishti_views-flowkinds.js';
 export { LIVE_KINDS, LiveLink } from './drishti_views-live.js';
 export { CONTROL_KINDS, TYPING_PAUSE_MS, Controls, controlValues, controlQuery, controlText } from './drishti_views-controls.js';
 

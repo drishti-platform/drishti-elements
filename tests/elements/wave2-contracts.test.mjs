@@ -28,7 +28,16 @@ test('lane T: the Sequence model steps, folds groups and applies transactions (C
   assert.equal(typeof S.Sequence, 'function');
   assert.equal(typeof S.defineSequenceElement, 'function');
 });
-test.todo('lane V: spans, sequence, thread and board kinds paint from contract 1.4 records (C3)');
+test('lane V: the four flow kinds are registered and name their required fields (C3)', async () => {
+  const V = await import('../../elements/drishti-views/src/drishti_index.js');
+  assert.deepEqual([...V.FLOW_KINDS], ['spans', 'sequence', 'thread', 'board']);
+  V.FLOW_KINDS.forEach((k) => assert.ok(V.kinds().includes(k), k));
+  assert.deepEqual(V.FLOW_REQUIRED.thread, ['id', 'author', 'at', 'body']);
+  assert.ok(Array.isArray(V.DATASET_FORMS ? [...V.DATASET_FORMS] : []) && V.DATASET_FORMS.includes('rdp'));
+  assert.equal(typeof new TH.ThreadsModel({ messages: [] }).stream, 'undefined');   // the stream is the view's (it announces); the model begins, appends, commits, aborts
+  assert.equal(typeof new TH.ThreadsModel({ messages: [] }).begin, 'function');
+  assert.equal(new BD.BoardModel({ rows: [], columns: { field: 'c', order: ['a'] } }).columns().length, 1);
+});
 test('lane G: rdpSource sends sample, around and distinct only when the table declares them (C4)', async () => {
   const D = await import('../../elements/drishti-data/src/drishti_index.js');
   const asked = [];

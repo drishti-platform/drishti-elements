@@ -25,7 +25,7 @@ import { drawActions } from './drishti_views-forms.js';
 import { PRESENTS } from './drishti_views-present.js';
 
 /** The states a panel's frame is drawn in (data-state on the frame). */
-export const PANEL_STATES = Object.freeze(['ready', 'error', 'denied', 'waiting', 'computing', 'stale', 'failed', 'empty', 'unknown-kind']);
+export const PANEL_STATES = Object.freeze(['ready', 'error', 'denied', 'waiting', 'computing', 'stale', 'failed', 'empty', 'unknown-kind', 'lazy']);
 
 function stateOf(p) {
   if (typeof p.error === 'string' && p.error) { return 'error'; }
@@ -34,6 +34,7 @@ function stateOf(p) {
   const c = p.compute && typeof p.compute === 'object' ? p.compute.state : null;
   if (c === 'failed' || c === 'refused') { return 'failed'; }
   if (c === 'computing' && !(p.compute.hasResult && p.data)) { return 'computing'; }
+  if (p.load === 'visible' && p.empty !== true && (p.data === null || p.data === undefined)) { return 'lazy'; }       // contract 1.4: drawn when near the viewport
   if (p.empty === true || p.data === null || p.data === undefined) { return 'empty'; }
   return kindOf(p.kind) ? 'ready' : 'unknown-kind';
 }
@@ -100,6 +101,9 @@ export class PanelFrame {
       this.body.appendChild(stateBlock(doc, 'loading', { text: panel.compute.message || say(m, 'computing') }));
     } else if (state === 'failed') {
       this.body.appendChild(stateBlock(doc, 'error', { text: say(m, panel.compute.state), detail: panel.compute.message || null }));
+    } else if (state === 'lazy') {
+      this.body.appendChild(stateBlock(doc, 'loading', { text: say(m, 'loading') }));
+      if (ctx.lazy) { ctx.lazy(this.id, el); }
     } else if (state === 'empty') {
       const words = panel.kind === 'links' ? say(m, 'noLinks') : (panel.data && typeof panel.data.emptyLabel === 'string' && panel.data.emptyLabel ? panel.data.emptyLabel : say(m, 'noData'));
       this.body.appendChild(stateBlock(doc, 'empty', { text: words }));
