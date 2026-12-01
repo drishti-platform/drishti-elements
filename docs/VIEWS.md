@@ -151,6 +151,14 @@ the data allow-list; without `options.rdp` the panel says so.
 address read again) the first time it is within 200 px of the viewport; panels near together go in one call, each id once; `options.eager`, a print and
 a browser without IntersectionObserver bind them all at once. The event `lazy` ({panels}) follows each bind.
 
+**Select several rows and bulk actions.** `select: "multi"` on a `table`, `grid` or `live` panel draws a checkbox column (a table: a first column with a
+"select all loaded" box in the header, the rows the filter lets through; a grid or live table: the grid's own selection) and a bulk bar above the
+panel with the count selected and the panel's actions marked `bulk: true` (those are not in the header). A bulk action is disabled while nothing is
+selected; running it asks its `confirm` once, then runs its effects once with the selected keys (a table row's key is its `path`, else its place; a
+grid's is its row id): the host's `run` hook receives them as `where.keys` and the effects see `event.keys`. `requires` is checked as for any action.
+The painter reports the selection as the `select` event (`{panel, keys}`, keys in the order shown). A rebind that drops rows drops their selection.
+A past view (read only) shows no checkboxes and no bar. The selection is kept by the painter, never written to the view's state.
+
 ## Untrusted words, notices and a past view
 
 **Inert content.** Words from a source nobody here trusts (an assistant's answer, a comment, a news body, streamed output) are drawn by the

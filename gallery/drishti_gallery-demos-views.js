@@ -105,6 +105,32 @@
     code: () => ({ js: "const core = Drishti.elements.core, views = Drishti.elements.views;\nconst view = views.paint(el, '/views/book.json', { asOf: true });   // true: the page's shared bus, or any bus\nview.on('blocked', (e) => say('Read only: this is a past view'));\nconst asof = new core.AsOf(document, { kind: 'date', value: 'live' });   // publishes asof.changed\n// the host reads the past (the view's address, its bind) and paints; the view marks itself and refuses writes", element: '<div id="book"></div>' })
   });
 
+  /* select: multi and bulk actions (contract 1.4): made-up orders. */
+  const bulkView = () => ({
+    contract: '1.4', ref: { kind: 'book', id: 'RATES' }, title: { pill: 'Book · Rates', id: 'RATES' }, strip: [], keys: [], timings: {},
+    provenance: { layout: null, fingerprint: null, source: 'made up', generation: 1, fetchedAt: null, live: false, businessDate: '2026-12-01', updatedAt: null, staleAfter: null, stale: false, sutra: null, masked: 0, maskedPanels: null },
+    panels: [{ id: 'orders', kind: 'table', title: 'Orders', area: 'main', inferred: false, empty: false, select: 'multi',
+      actions: [{ id: 'approve', label: 'Approve', bulk: true, requires: 'approve' }, { id: 'cancel', label: 'Cancel', bulk: true, confirm: 'Cancel the selected orders?' }, { id: 'export', label: 'Export all' }],
+      data: { columns: ['Order', 'Desk', 'Qty'], numeric: [false, false, true], rows: ['O-1001', 'O-1002', 'O-1003', 'O-1004', 'O-1005', 'O-1006'].map((id, i) => ({ cells: [{ text: id }, { text: ['Rates', 'FX', 'Credit'][i % 3] }, { text: String(1000 * (i + 1)) }], highlight: false, path: id })) } }]
+  });
+  demos.push({
+    id: 'bulk', library: 'drishti-views', kind: 'function', title: 'Select several rows (bulk actions)', about: 'drishti_views-tables.js', types: [],
+    events: [], keys: [], ag: false, sutra: () => null,
+    summary: 'A panel with select: multi (a table, a grid or a live table) gets a checkbox column, a "select all loaded" box and a bulk bar that counts the rows selected and lists the actions marked bulk. Running one sends the selected keys once, after one confirm; the host decides what it does. A past view shows no checkboxes.',
+    extra: [{ name: 'past', control: { kind: 'switch' }, desc: 'The as-of value is a past date: no checkboxes, no bar.' }],
+    values: { past: false },
+    examples: [{ title: 'Live: select and approve', values: {} }, { title: 'A past date', values: { past: true } }],
+    mount: function (host, values, ctx) {
+      const doc = host.ownerDocument, box = ctx.h(doc, 'div', { cls: 'gx-fn' }), bus = ctx.E.core.createBus();
+      host.appendChild(box);
+      const handle = ctx.E.views.paint(box, bulkView(), { shadow: false, asOf: bus, host: { allowed: () => true, run: (e, where) => ctx.log('run', e.action + ' ' + JSON.stringify(where.keys || [])) } });
+      handle.on('select', (e) => ctx.log('select', JSON.stringify(e.detail.keys)));
+      if (values.past) { handle.ready.then(() => bus.emit('asof.changed', { value: { date: '2026-11-27' }, live: false, historical: true, actionsDisabled: true })); }
+      return { target: box, element: box, ready: handle.ready, destroy: () => { handle.dispose(); box.remove(); } };
+    },
+    code: () => ({ js: "const view = Drishti.elements.views.paint(el, '/views/orders.json', { host: { allowed: () => true, run: (effect, where) => send(effect.action, where.keys) } });\nview.on('select', (e) => say(e.detail.panel + ': ' + e.detail.keys.length + ' selected'));   // the panel's selection, in the order shown", element: '<div id="orders"></div>' })
+  });
+
   /* Threads and the board are lazy parts of drishti-views: the page loads them when it draws one (loadPart). Made-up people and words. */
   const THREAD_MESSAGES = [
     { id: 'm1', thread: 'Pricing review', author: 'Ana Ortiz', role: 'analyst', at: '2026-12-01T09:02:00Z', body: 'The **curve** moved 4 bp overnight. See [the note](https://intranet.example/note) and ![chart](https://tracker.example/pixel.png).', state: 'open', labels: ['curve'] },

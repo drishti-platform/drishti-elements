@@ -19,7 +19,7 @@
    That first paint needs no engine. Then ready. A view is drawn inside a shadow root by default, so a ViewModel's names can neither
    collide with the page nor be styled by it; the theme's tokens still reach it (custom properties inherit).
    The painter computes nothing: every figure arrives as the producer's text. */
-import { h, manifest, staticUrl, loadStyle, loadScript, load, loaded, loadPart, now, fetcher, registerMaskReasons } from '../../drishti-core/src/drishti_index.js';
+import { h, isObject, manifest, staticUrl, loadStyle, loadScript, load, loaded, loadPart, now, fetcher, registerMaskReasons } from '../../drishti-core/src/drishti_index.js';
 import { CONTRACT } from './drishti_views-schema.js';
 import { validate, formatIssue } from './drishti_views-validate.js';
 import { complete } from './drishti_views-build.js';
@@ -109,6 +109,7 @@ export class ViewHandle {
     this.stats = { paints: 0, patches: 0, ignored: 0, dropped: 0 };
     this.history = [];
     this.frames = new Map();
+    this.picks = new Map();                                       // a select: multi panel's selected row keys (contract 1.4)
     this.vm = null;
     this.state = new StateStore();
     const given = controlValues(this.options.controls);
@@ -157,6 +158,8 @@ export class ViewHandle {
       styles: (name) => self.styles(name),
       lazy: (id, el) => self.watchLazy(id, el),
       readOnly: () => !!(self.past && self.past.readOnly),
+      selected: (id) => (self.picks.get(String(id)) || []).slice(),
+      setSelection: (id, keys, extra) => self.setSelection(id, keys, extra),
       fire: (id, trigger, mark) => self.fire(id, trigger, mark).catch(() => null),
       root: self.root,
       checkForm: (id, values) => self.checkForm(id, values),
@@ -356,6 +359,7 @@ export class ViewHandle {
     if (this.controls) { this.controls.dispose(); this.controls = null; }
     this.frames.forEach((f) => f.dispose());
     this.frames.clear();
+    this.picks.clear();
     this.layout = null;
     this.screen = null;
     this.patcher.queue.length = 0;
@@ -573,6 +577,23 @@ export class ViewHandle {
     return problems;
   }
 
+  /**
+   * A panel's selected row keys (the painter's `selection` of the panel, in the order shown), reported by its kind; the bulk bar follows.
+   * @param {string} id the panel's id
+   * @param {Array} keys
+   * @param {Object} [extra] more words for the select event (the dataset)
+   * @returns {void}
+   */
+  setSelection(id, keys, extra) {
+    id = String(id);
+    keys = (Array.isArray(keys) ? keys : []).map((k) => (typeof k === 'number' ? k : String(k)));
+    const was = this.picks.get(id) || [];
+    if (!keys.length) { this.picks.delete(id); } else { this.picks.set(id, keys); }
+    const frame = this.frames.get(id);
+    if (frame && typeof frame.selected === 'function') { frame.selected(keys.length); }
+    if (keys.length || was.length) { this.emit('select', Object.assign({ panel: id }, extra || {}, { keys: keys.slice() })); }
+  }
+
   /** @private */
   async runFire(id, trigger, mark, values, checked, control, value) {
     const hostHooks = this.options.host || {};
@@ -586,6 +607,13 @@ export class ViewHandle {
       const frame = this.frames.get(String(id)), panel = frame ? frame.panel : null;
       found = resolveWire(panel, String(id), trigger, { mark: mark, values: values });
       where = { panel: String(id), trigger: trigger, mark: mark || 0 };
+      const act = trigger === 'action' && panel && Array.isArray(panel.actions) ? panel.actions.filter(isObject)[mark || 0] : null;
+      if (act && act.bulk === true && !found.problems.length) {        // a bulk action acts on the selection: its request carries the keys
+        const keys = (this.picks.get(String(id)) || []).slice();
+        if (panel.select !== 'multi' || !keys.length) { return { effects: [], problems: [], state: this.state.values() }; }
+        where.keys = keys;
+        found.event = { keys: keys.slice() };
+      }
       if (!found.problems.length && trigger === 'submit' && !checked) { found = { problems: await this.checkForm(id, values || {}), effects: found.effects, event: found.event }; }
     } else {
       const frame = this.frames.get(String(id));
@@ -596,7 +624,7 @@ export class ViewHandle {
       return { effects: [], problems: found.problems, state: this.state.values() };
     }
     if (trigger === 'change') { this.takeControl(String(control), value); }
-    const done = trigger === 'change' || trigger === 'submit' || trigger === 'cancel' ? this.state.run(found.effects, found.event) : trigger === 'action' ? this.state.run(found.effects, null) : this.state.run(found.effects);
+    const done = trigger === 'change' || trigger === 'submit' || trigger === 'cancel' ? this.state.run(found.effects, found.event) : trigger === 'action' ? this.state.run(found.effects, found.event || null) : this.state.run(found.effects);
     done.ran.forEach((e) => {
       const hook = e.do === 'notify' ? hostHooks.notify : e.do === 'host' ? hostHooks.run : null;
       if (e.do === 'notify' || e.do === 'host') {

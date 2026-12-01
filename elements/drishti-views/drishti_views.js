@@ -92,6 +92,10 @@
       clearFilters: 'Clear filters',
       searchValues: 'Search the values',
       selectAll: 'Select all',
+      selectAllLoaded: 'Select all loaded rows',
+      selectRow: 'Select {label}',
+      selectedCount: '{count} selected',
+      bulkBar: 'Actions for the selected rows',
       blankValue: '(Blanks)',
       conditionHint: 'A condition, e.g. > 1m',
       conditionLabel: 'A condition on {label}',
@@ -1147,8 +1151,9 @@
       const doc = ctx.doc;
       while (into.firstChild) { into.removeChild(into.firstChild); }
       const acts = list(panel.actions).filter(isObject);
-      into.hidden = !acts.length;
+      into.hidden = !acts.some((a) => a.bulk !== true);
       acts.forEach((a, i) => {
+        if (a.bulk === true) { return; }                          // a bulk action lives in the bulk bar of a select: multi panel (drawBulk)
         const past = !!(ctx.readOnly && ctx.readOnly()), allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
         const b = buttonEl(doc, { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { 'data-action': String(a.id), disabled: allowed && !past ? null : '', 'data-historical-off': allowed && past ? '' : null } });
         b.addEventListener('click', () => {
@@ -1158,7 +1163,32 @@
         into.appendChild(b);
       });
     }
-    return { "formSchema": formSchema, "formValues": formValues, "problemsByField": problemsByField, "ask": ask, "drawActions": drawActions };
+    function drawBulk(ctx, panel, into) {
+      const doc = ctx.doc;
+      while (into.firstChild) { into.removeChild(into.firstChild); }
+      const multi = panel.select === 'multi' && ['table', 'grid', 'live'].indexOf(panel.kind) >= 0, past = !!(ctx.readOnly && ctx.readOnly());
+      into.hidden = !multi || past;
+      if (into.hidden) { return; }
+      const count = h(doc, 'span', { cls: 'dv-bulk-n', attrs: { 'aria-live': 'polite', 'data-bulk-count': '' } });
+      into.appendChild(count);
+      list(panel.actions).filter(isObject).forEach((a, i) => {
+        if (a.bulk !== true) { return; }
+        const allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
+        const b = buttonEl(doc, { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { 'data-action': String(a.id), 'data-bulk': '', 'data-denied': allowed ? null : '' } });
+        b.addEventListener('click', () => {
+          const go = () => ctx.fire(String(panel.id), 'action', i);
+          if (a.confirm === true || (typeof a.confirm === 'string' && a.confirm)) { ctx.ask(typeof a.confirm === 'string' ? a.confirm : say(ctx.messages, 'sure', { label: String(a.label) })).then((ok) => { if (ok) { go(); } }); } else { go(); }
+        });
+        into.appendChild(b);
+      });
+      bulkCount(ctx, into, ctx.selected ? ctx.selected(String(panel.id)).length : 0);
+    }
+    function bulkCount(ctx, into, n) {
+      const c = into.querySelector ? into.querySelector('[data-bulk-count]') : null;
+      if (c) { c.textContent = say(ctx.messages, 'selectedCount', { count: String(n) }); }
+      (into.querySelectorAll ? Array.from(into.querySelectorAll('[data-bulk]')) : []).forEach((b) => { b.disabled = n < 1 || b.hasAttribute('data-denied'); });
+    }
+    return { "formSchema": formSchema, "formValues": formValues, "problemsByField": problemsByField, "ask": ask, "drawActions": drawActions, "drawBulk": drawBulk, "bulkCount": bulkCount };
   })();
   /* ---- src/drishti_views-drawn.js ---- */
   __m["src/drishti_views-drawn.js"] = (function () {
@@ -1347,7 +1377,7 @@
     var h = __lib("drishti-core").h, showState = __lib("drishti-core").showState, stateBlock = __lib("drishti-core").stateBlock, noticeSlot = __lib("drishti-core").noticeSlot;
     var kindOf = __m["src/drishti_views-kinds.js"].kindOf;
     var say = __m["src/drishti_views-cells.js"].say;
-    var drawActions = __m["src/drishti_views-forms.js"].drawActions;
+    var drawActions = __m["src/drishti_views-forms.js"].drawActions, drawBulk = __m["src/drishti_views-forms.js"].drawBulk, bulkCount = __m["src/drishti_views-forms.js"].bulkCount;
     var PRESENTS = __m["src/drishti_views-present.js"].PRESENTS;
     const PANEL_STATES = Object.freeze(['ready', 'error', 'denied', 'waiting', 'computing', 'stale', 'failed', 'empty', 'unknown-kind', 'lazy']);
     function stateOf(p) {
@@ -1371,17 +1401,20 @@
         this.acts = h(doc, 'span', { cls: 'dv-panel-acts', attrs: { hidden: '' } });
         this.head = h(doc, 'header', { cls: 'dv-panel-h' }, [this.title, this.tags, this.acts]);
         this.notices = noticeSlot(doc, []);          // the facts about the panel's whole scope ("partial data"): one status line under the header
+        this.bulk = h(doc, 'div', { cls: 'dv-bulk', attrs: { role: 'toolbar', 'aria-label': say(ctx.messages, 'bulkBar'), hidden: '' } });   // select: multi (contract 1.4)
         this.body = h(doc, 'div', { cls: 'dv-panel-b', attrs: { id: ctx.uid('b-' + this.id) } });
         this.element = h(doc, 'section', { cls: 'dv-panel', attrs: { role: 'group', 'aria-labelledby': hid, tabindex: '-1', 'data-panel': this.id, id: ctx.uid('p-' + this.id) } },
-          [this.head, this.notices.el, this.body]);
+          [this.head, this.notices.el, this.bulk, this.body]);
         this.instance = null;
         this.panel = null;
         this.draw(panel);
       }
+      selected(n) { bulkCount(this.ctx, this.bulk, n); }
       draw(panel) {
         const ctx = this.ctx, doc = ctx.doc, el = this.element, state = stateOf(panel);
         const same = this.panel && this.panel.kind === panel.kind && el.getAttribute('data-state') === 'ready' && state === 'ready';
         this.panel = panel;
+        this.past = !!(ctx.readOnly && ctx.readOnly());
         el.setAttribute('data-kind', String(panel.kind));
         el.setAttribute('data-state', state);
         el.classList.toggle('dv-has-title', !!panel.title);
@@ -1392,6 +1425,7 @@
         this.title.textContent = typeof panel.title === 'string' && panel.title ? panel.title : this.id;
         this.headTags(panel);
         drawActions(ctx, panel, this.acts);
+        drawBulk(ctx, panel, this.bulk);
         this.notices.set(panel.notices);
         if (panel.span && Number.isInteger(panel.span)) { el.style.setProperty('--dv-span', String(Math.max(1, Math.min(12, panel.span)))); } else { el.style.removeProperty('--dv-span'); }
         if (panel.height && Number.isInteger(panel.height)) { el.style.setProperty('--dv-rows', String(Math.max(1, Math.min(48, panel.height)))); } else { el.style.removeProperty('--dv-rows'); }
@@ -2304,6 +2338,7 @@
             v.screen.banner.insertBefore(h(ctx.doc, 'div', { cls: 'dv-banner dv-asof dv-t-warn', attrs: { role: 'status' } }, [words + (this.readOnly ? ' · read only' : '')]), v.screen.banner.firstChild);
           }
         }
+        if (v.frames) { v.frames.forEach((f) => { if (f.panel && f.panel.select === 'multi' && f.past !== this.readOnly) { f.draw(f.panel); } }); }     // select: multi: no checkboxes and no bulk bar in a past view
         root.querySelectorAll('.dv-panel-acts button, .dv-form button[type="submit"]').forEach((b) => {
           if (this.readOnly) { if (!b.disabled) { b.disabled = true; b.setAttribute('data-historical-off', ''); } } else if (b.hasAttribute('data-historical-off')) { b.disabled = false; b.removeAttribute('data-historical-off'); }
         });
@@ -2548,7 +2583,7 @@
   })();
   /* ---- src/drishti_views-paint.js ---- */
   __m["src/drishti_views-paint.js"] = (function () {
-    var h = __lib("drishti-core").h, manifest = __lib("drishti-core").manifest, staticUrl = __lib("drishti-core").staticUrl, loadStyle = __lib("drishti-core").loadStyle, loadScript = __lib("drishti-core").loadScript, load = __lib("drishti-core").load, loaded = __lib("drishti-core").loaded, loadPart = __lib("drishti-core").loadPart, now = __lib("drishti-core").now, fetcher = __lib("drishti-core").fetcher, registerMaskReasons = __lib("drishti-core").registerMaskReasons;
+    var h = __lib("drishti-core").h, isObject = __lib("drishti-core").isObject, manifest = __lib("drishti-core").manifest, staticUrl = __lib("drishti-core").staticUrl, loadStyle = __lib("drishti-core").loadStyle, loadScript = __lib("drishti-core").loadScript, load = __lib("drishti-core").load, loaded = __lib("drishti-core").loaded, loadPart = __lib("drishti-core").loadPart, now = __lib("drishti-core").now, fetcher = __lib("drishti-core").fetcher, registerMaskReasons = __lib("drishti-core").registerMaskReasons;
     var CONTRACT = __m["src/drishti_views-schema.js"].CONTRACT;
     var validate = __m["src/drishti_views-validate.js"].validate, formatIssue = __m["src/drishti_views-validate.js"].formatIssue;
     var complete = __m["src/drishti_views-build.js"].complete;
@@ -2577,6 +2612,7 @@
         this.stats = { paints: 0, patches: 0, ignored: 0, dropped: 0 };
         this.history = [];
         this.frames = new Map();
+        this.picks = new Map();                                       // a select: multi panel's selected row keys (contract 1.4)
         this.vm = null;
         this.state = new StateStore();
         const given = controlValues(this.options.controls);
@@ -2621,6 +2657,8 @@
           styles: (name) => self.styles(name),
           lazy: (id, el) => self.watchLazy(id, el),
           readOnly: () => !!(self.past && self.past.readOnly),
+          selected: (id) => (self.picks.get(String(id)) || []).slice(),
+          setSelection: (id, keys, extra) => self.setSelection(id, keys, extra),
           fire: (id, trigger, mark) => self.fire(id, trigger, mark).catch(() => null),
           root: self.root,
           checkForm: (id, values) => self.checkForm(id, values),
@@ -2793,6 +2831,7 @@
         if (this.controls) { this.controls.dispose(); this.controls = null; }
         this.frames.forEach((f) => f.dispose());
         this.frames.clear();
+        this.picks.clear();
         this.layout = null;
         this.screen = null;
         this.patcher.queue.length = 0;
@@ -2916,6 +2955,15 @@
         if (problems.length) { this.emit('refused', { panel: String(id), problems: problems }); }
         return problems;
       }
+      setSelection(id, keys, extra) {
+        id = String(id);
+        keys = (Array.isArray(keys) ? keys : []).map((k) => (typeof k === 'number' ? k : String(k)));
+        const was = this.picks.get(id) || [];
+        if (!keys.length) { this.picks.delete(id); } else { this.picks.set(id, keys); }
+        const frame = this.frames.get(id);
+        if (frame && typeof frame.selected === 'function') { frame.selected(keys.length); }
+        if (keys.length || was.length) { this.emit('select', Object.assign({ panel: id }, extra || {}, { keys: keys.slice() })); }
+      }
       async runFire(id, trigger, mark, values, checked, control, value) {
         const hostHooks = this.options.host || {};
         let found, where;
@@ -2928,6 +2976,13 @@
           const frame = this.frames.get(String(id)), panel = frame ? frame.panel : null;
           found = resolveWire(panel, String(id), trigger, { mark: mark, values: values });
           where = { panel: String(id), trigger: trigger, mark: mark || 0 };
+          const act = trigger === 'action' && panel && Array.isArray(panel.actions) ? panel.actions.filter(isObject)[mark || 0] : null;
+          if (act && act.bulk === true && !found.problems.length) {        // a bulk action acts on the selection: its request carries the keys
+            const keys = (this.picks.get(String(id)) || []).slice();
+            if (panel.select !== 'multi' || !keys.length) { return { effects: [], problems: [], state: this.state.values() }; }
+            where.keys = keys;
+            found.event = { keys: keys.slice() };
+          }
           if (!found.problems.length && trigger === 'submit' && !checked) { found = { problems: await this.checkForm(id, values || {}), effects: found.effects, event: found.event }; }
         } else {
           const frame = this.frames.get(String(id));
@@ -2938,7 +2993,7 @@
           return { effects: [], problems: found.problems, state: this.state.values() };
         }
         if (trigger === 'change') { this.takeControl(String(control), value); }
-        const done = trigger === 'change' || trigger === 'submit' || trigger === 'cancel' ? this.state.run(found.effects, found.event) : trigger === 'action' ? this.state.run(found.effects, null) : this.state.run(found.effects);
+        const done = trigger === 'change' || trigger === 'submit' || trigger === 'cancel' ? this.state.run(found.effects, found.event) : trigger === 'action' ? this.state.run(found.effects, found.event || null) : this.state.run(found.effects);
         done.ran.forEach((e) => {
           const hook = e.do === 'notify' ? hostHooks.notify : e.do === 'host' ? hostHooks.run : null;
           if (e.do === 'notify' || e.do === 'host') {
@@ -3294,6 +3349,7 @@
         this.query = '';
         this.open = new Map();
         this.shown = PAGE_ROWS;
+        this.chosen = new Set();                                     // select: multi (contract 1.4): the keys of the rows ticked
         this.cf = new Map();                                         // a column's index to its filter (tableTools.filters), kept through patches
         const doc = ctx.doc;
         this.box = h(doc, 'div', { cls: 'dv-table' + (o.ladder ? ' dv-ladder' : '') });
@@ -3322,6 +3378,7 @@
         this.panel = panel;
         const d = panel.data || {};
         this.d = d;
+        this.multi = panel.select === 'multi' && !(this.ctx.readOnly && this.ctx.readOnly());      // a past view shows no checkboxes
         this.marks = new Map();                                      // a row that carries effects (contract 1.2) to its place among the marks
         marksOf(panel).forEach((m, i) => { if (hasEffects(m)) { this.marks.set(m, i); } });
         this.columns = list(d.columns).length ? list(d.columns).map(String) : (list(d.levels)[0] && list(list(d.levels)[0].columns)) || [];
@@ -3335,8 +3392,11 @@
         this.filter.hidden = d.search !== true;
         this.chartBtn.hidden = !(this.ctx.tools || {}).chart;
         this.cf.forEach((f, i) => { if (i >= this.columns.length) { this.cf.delete(i); } });
+        if (this.multi) { const known = new Set(this.rowKeys(true)); this.chosen.forEach((k) => { if (!known.has(k)) { this.chosen.delete(k); } }); }   // a rebind that drops rows drops their ticks
+        else { this.chosen.clear(); }
         this.drawHead();
         this.drawRows();
+        this.report();
         while (this.tfoot.firstChild) { this.tfoot.removeChild(this.tfoot.firstChild); }
         if (d.total && typeof d.total === 'object') { this.tfoot.appendChild(this.row(d.total, 0, 'dv-total', 'th')); }
         this.note.textContent = typeof d.more === 'string' ? d.more : '';
@@ -3344,6 +3404,10 @@
       }
       drawHead() {
         const doc = this.ctx.doc, tr = h(doc, 'tr');
+        if (this.multi) {
+          this.all = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': say(this.ctx.messages, 'selectAllLoaded'), 'data-select-all': '' }, on: { change: () => this.chooseAll(this.all.checked) } });
+          tr.appendChild(h(doc, 'th', { cls: 'dv-sel', attrs: { scope: 'col' } }, [h(doc, 'label', { cls: 'dv-sel-hit' }, [this.all])]));
+        }
         this.columns.forEach((c, i) => {
           const dir = this.sort && this.sort.col === i ? this.sort.dir : null;
           const btn = tbtn(doc, { cls: 'dv-sort', text: c, attrs: { type: 'button', title: say(this.ctx.messages, 'sortBy', { label: c }) },
@@ -3457,7 +3521,7 @@
             const id = typeof r.path === 'string' && r.path ? r.path : prefix + i;
             const kids = list(r.children);
             const open = kids.length && (this.query ? true : (this.open.has(id) ? this.open.get(id) : depth < this.expandDepth));
-            out.push(this.row(r, depth, null, 'td', kids.length ? { id: id, open: open } : null));
+            out.push(this.row(r, depth, null, 'td', kids.length ? { id: id, open: open } : null, id));
             if (open) {
               const lv = list(this.d.levels)[depth + 1];
               if (lv && list(lv.columns).length) { out.push(this.subHead(lv, depth + 1)); }
@@ -3470,17 +3534,18 @@
         while (this.tbody.firstChild) { this.tbody.removeChild(this.tbody.firstChild); }
         out.forEach((tr) => this.tbody.appendChild(tr));
         this.box.classList.toggle('dv-tbl-none', !count);
-        if (!count) { this.tbody.appendChild(h(doc, 'tr', { cls: 'dv-empty-row' }, [h(doc, 'td', { text: this.d.emptyLabel || say(this.ctx.messages, 'noData'), attrs: { colspan: String(Math.max(1, this.columns.length)) } })])); }
+        if (!count) { this.tbody.appendChild(h(doc, 'tr', { cls: 'dv-empty-row' }, [h(doc, 'td', { text: this.d.emptyLabel || say(this.ctx.messages, 'noData'), attrs: { colspan: String(Math.max(1, this.columns.length) + (this.multi ? 1 : 0)) } })])); }
         const left = all - Math.min(all, this.shown);
         this.more.hidden = left <= 0;
         this.more.textContent = say(this.ctx.messages, 'showMore', { count: formatCount(Math.min(left, PAGE_ROWS)) });
+        this.syncAll();
         this.count.textContent = this.query ? say(this.ctx.messages, 'rowsMatch', { count: formatCount(all) }) : '';
       }
       subHead(level, depth) {
         const doc = this.ctx.doc;
         return h(doc, 'tr', { cls: 'dv-sub-h', style: { '--dv-depth': String(depth) } }, list(level.columns).map((c, i) => h(doc, 'th', { text: String(c), cls: list(level.numeric)[i] ? 'dv-num' : null, attrs: { scope: 'col' } })));
       }
-      row(r, depth, cls, tag, tree) {
+      row(r, depth, cls, tag, tree, key) {
         const doc = this.ctx.doc, cells = list(r.cells);
         const picks = typeof r.pick === 'string' && r.pick, mark = this.marks.get(r);
         const tr = h(doc, 'tr', { cls: [cls, r.highlight ? 'dv-hl' : '', picks || mark !== undefined ? 'dv-pick' : ''].filter(Boolean).join(' ') || null,
@@ -3488,6 +3553,18 @@
           data: Object.assign({ depth: String(depth) }, picks ? { pick: r.pick } : {}, typeof r.ev === 'string' && r.ev ? { ev: r.ev } : {}, mark !== undefined ? { mark: String(mark) } : {}),
           style: { '--dv-depth': String(depth) } });
         const n = Math.max(cells.length, this.columns.length);
+        if (this.multi) {                                               // the first column: a core-styled checkbox with a 44 px hit area
+          const td = h(doc, 'td', { cls: 'dv-sel' });
+          if (key !== undefined) {
+            const label = textOf(cells[0]), on = this.chosen.has(key);
+            const box = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': say(this.ctx.messages, 'selectRow', { label: label }), 'data-select-row': key, checked: on ? '' : null },
+              on: { change: () => this.choose(key, box.checked) } });
+            box.checked = on;
+            td.appendChild(h(doc, 'label', { cls: 'dv-sel-hit' }, [box]));
+            if (on) { tr.setAttribute('aria-selected', 'true'); }
+          }
+          tr.appendChild(td);
+        }
         for (let i = 0; i < n; i++) {
           const td = h(doc, i === 0 && tag === 'th' ? 'th' : 'td', { cls: this.numeric[i] ? 'dv-num' : null, attrs: i === 0 && tag === 'th' ? { scope: 'row' } : null });
           if (i === 0 && tree) {
@@ -3501,13 +3578,47 @@
         }
         return tr;
       }
+      rowKeys(all) {
+        const out = [];
+        const walk = (rows, prefix) => this.ordered(rows).forEach((r, i) => {
+          if (!r || typeof r !== 'object' || (!all && !this.matches(r))) { return; }
+          const id = typeof r.path === 'string' && r.path ? r.path : prefix + i;
+          out.push(id);
+          walk(list(r.children), id + '/');
+        });
+        walk(list(this.d.rows), '');
+        return out;
+      }
+      choose(key, on) {
+        if (on) { this.chosen.add(key); } else { this.chosen.delete(key); }
+        const tr = Array.from(this.tbody.querySelectorAll('input[data-select-row]')).filter((b) => b.getAttribute('data-select-row') === key).map((b) => b.closest('tr'))[0];
+        if (tr) { if (on) { tr.setAttribute('aria-selected', 'true'); } else { tr.removeAttribute('aria-selected'); } }       // the box keeps the focus: no redraw
+        this.report();
+      }
+      chooseAll(on) {
+        this.rowKeys(false).forEach((k) => { if (on) { this.chosen.add(k); } else { this.chosen.delete(k); } });
+        this.report();
+        this.drawRows();
+      }
+      syncAll() {
+        if (!this.multi || !this.all) { return; }
+        const shown = this.rowKeys(false), n = shown.filter((k) => this.chosen.has(k)).length;
+        this.all.checked = shown.length > 0 && n === shown.length;
+        this.all.indeterminate = n > 0 && n < shown.length;
+      }
+      report() {
+        if (!this.multi) { return; }
+        const keys = this.rowKeys(true).filter((k) => this.chosen.has(k));
+        this.syncAll();
+        if (this.ctx.setSelection) { this.ctx.setSelection(this.panel.id, keys); }
+      }
       onPick(e) {
         const tr = e.target && e.target.closest ? e.target.closest('tr[data-pick], tr[data-mark]') : null;
-        if (!tr || (e.target.closest('button, a') && e.type === 'click')) { return; }
+        if (!tr || (e.target.closest('button, a, label, input') && e.type === 'click')) { return; }
         if (tr.hasAttribute('data-pick')) { this.ctx.emit('pick', { panel: this.panel.id, pick: tr.getAttribute('data-pick'), ev: tr.getAttribute('data-ev') || null }); }
         if (tr.hasAttribute('data-mark')) { this.ctx.fire(String(this.panel.id), 'row-click', Number(tr.getAttribute('data-mark'))); }
       }
-      dispose() { if (this.popup) { this.popup.close(); } this.box.remove(); }
+      dispose() { if (this.popup) { this.popup.close(); } if (this.multi && this.ctx.setSelection) { this.ctx.setSelection(this.panel.id, []); } this.box.remove(); }
     }
     function presentOf(ctx, panel) {
       const at = ctx && ctx.place ? ctx.place(panel.id) : null;
@@ -3990,9 +4101,17 @@
         ctx.chartTable({ title: panel.title || '', columns: columns, rows: rows }, opener).catch(() => null);
       };
     }
+    const selectMode = (ctx, panel) => (panel.select === 'multi' && !(ctx.readOnly && ctx.readOnly()) ? 'multiple' : 'single');
+    const selectBoxes = (ctx, panel) => (panel.select === 'multi' && ctx.readOnly && ctx.readOnly() ? false : undefined);
+    function keepSelected(g, ctx, panel, ds) {
+      if (panel.select !== 'multi' || !g.model.selection) { return; }
+      const ids = g.model.selection.selectedIds(), held = new Set((Array.isArray(ds.held) ? ds.held : []).map((r, i) => rowKey(r, ds.key, i)));
+      const keep = ids.filter((id) => held.has(id));
+      if (keep.length !== ids.length) { g.model.selection.selectAll(keep); ctx.setSelection(panel.id, keep, { dataset: ds.name }); }
+    }
     const grid = datasetKind('drishti-grid', (G, box, panel, ds, ctx) => ds.source().then((src) => {
       const d = panel.data;
-      const o = { columns: withBars(G, gridColumns(d, ds), d, () => (Array.isArray(src) ? ds.held || src : [])), layout: 'wells', density: ctx.density || 'compact', rowSelection: 'single',
+      const o = { columns: withBars(G, gridColumns(d, ds), d, () => (Array.isArray(src) ? ds.held || src : [])), layout: 'wells', density: ctx.density || 'compact', rowSelection: selectMode(ctx, panel), checkboxes: selectBoxes(ctx, panel),
         getRowId: (r, i) => rowKey(r, ds.key, i) };
       const chart = gridChart(ctx, panel, o.columns);
       if (chart) { o.chart = chart; }
@@ -4007,12 +4126,15 @@
       g.refresh();
       g.on('selectionChanged', () => {
         const ids = g.model.selection && g.model.selection.selectedIds ? g.model.selection.selectedIds() : [];
-        ctx.emit('select', { panel: panel.id, dataset: ds.name, keys: ids });
+        ctx.setSelection(panel.id, ids, { dataset: ds.name });
       });
       return {
         component: g,
-        change(c) { if (c.reset) { g.setRows(ds.held); } else { g.applyTransaction({ add: c.add, update: c.update, remove: c.remove }); } },
-        destroy() { g.destroy(); }
+        change(c) {
+          if (c.reset) { g.setRows(ds.held); } else { g.applyTransaction({ add: c.add, update: c.update, remove: c.remove }); }
+          keepSelected(g, ctx, panel, ds);
+        },
+        destroy() { if (panel.select === 'multi') { ctx.setSelection(panel.id, []); } g.destroy(); }
       };
     }));
     function pathOf(v) {
@@ -4107,13 +4229,13 @@
         if (g) { g.setRows(Array.from(held.values())); } else {
           const cols = withBars(G, gridColumns(d, ds), d, () => Array.from(held.values()));
           g = new G.Grid(box, Object.assign({ columns: edit ? cols.map((c) => edit.column(c)) : cols, layout: 'wells', density: ctx.density || 'compact',
-            rowSelection: 'single', getRowId: (r) => idOf(r), rows: Array.from(held.values()), chart: gridChart(ctx, panel, cols) || undefined }, edit ? edit.gridOptions() : {}));
+            rowSelection: selectMode(ctx, panel), checkboxes: selectBoxes(ctx, panel), getRowId: (r) => idOf(r), rows: Array.from(held.values()), chart: gridChart(ctx, panel, cols) || undefined }, edit ? edit.gridOptions() : {}));
           if (list(d.group).length) { g.model.setRowGroups(list(d.group)); }   // the rows keep the host's order (the query's sort)
           g.refresh();
           g.on('selectionChanged', () => {
             const ids = g.model.selection && g.model.selection.selectedIds ? g.model.selection.selectedIds() : [];
             if (edit) { edit.select(ids); }
-            ctx.emit('select', { panel: panel.id, dataset: ds.name, keys: ids });
+            ctx.setSelection(panel.id, ids, { dataset: ds.name });
           });
         }
         count();
@@ -4127,7 +4249,7 @@
       return read().then(() => ({
         get component() { return g; },
         change() { /* a live dataset is changed by its table's patches, never by the view's rows op */ },
-        destroy() { gone = true; if (timer) { ctx.doc.defaultView.clearTimeout(timer); } if (f) { f.stop(); } if (edit) { edit.destroy(); } if (notices) { notices.destroy(); } if (g) { g.destroy(); } note.remove(); lane.remove(); editLane.remove(); }
+        destroy() { gone = true; if (timer) { ctx.doc.defaultView.clearTimeout(timer); } if (f) { f.stop(); } if (edit) { edit.destroy(); } if (notices) { notices.destroy(); } if (panel.select === 'multi') { ctx.setSelection(panel.id, []); } if (g) { g.destroy(); } note.remove(); lane.remove(); editLane.remove(); }
       }));
     });
     defineKind('grid', grid);

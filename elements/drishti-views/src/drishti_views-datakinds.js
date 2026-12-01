@@ -188,9 +188,22 @@ export function gridChart(ctx, panel, cols) {
   };
 }
 
+/** The grid's selection mode: several rows for a `select: multi` panel (contract 1.4) unless the view is past, else one. */
+const selectMode = (ctx, panel) => (panel.select === 'multi' && !(ctx.readOnly && ctx.readOnly()) ? 'multiple' : 'single');
+/** A past view shows no checkboxes on a multi panel; otherwise the grid's own. */
+const selectBoxes = (ctx, panel) => (panel.select === 'multi' && ctx.readOnly && ctx.readOnly() ? false : undefined);
+
+/** A rebind that drops rows drops their selection (a `select: multi` panel): the ones still held stay, the painter is told. */
+function keepSelected(g, ctx, panel, ds) {
+  if (panel.select !== 'multi' || !g.model.selection) { return; }
+  const ids = g.model.selection.selectedIds(), held = new Set((Array.isArray(ds.held) ? ds.held : []).map((r, i) => rowKey(r, ds.key, i)));
+  const keep = ids.filter((id) => held.has(id));
+  if (keep.length !== ids.length) { g.model.selection.selectAll(keep); ctx.setSelection(panel.id, keep, { dataset: ds.name }); }
+}
+
 const grid = datasetKind('drishti-grid', (G, box, panel, ds, ctx) => ds.source().then((src) => {
   const d = panel.data;
-  const o = { columns: withBars(G, gridColumns(d, ds), d, () => (Array.isArray(src) ? ds.held || src : [])), layout: 'wells', density: ctx.density || 'compact', rowSelection: 'single',
+  const o = { columns: withBars(G, gridColumns(d, ds), d, () => (Array.isArray(src) ? ds.held || src : [])), layout: 'wells', density: ctx.density || 'compact', rowSelection: selectMode(ctx, panel), checkboxes: selectBoxes(ctx, panel),
     getRowId: (r, i) => rowKey(r, ds.key, i) };
   const chart = gridChart(ctx, panel, o.columns);
   if (chart) { o.chart = chart; }
@@ -205,12 +218,15 @@ const grid = datasetKind('drishti-grid', (G, box, panel, ds, ctx) => ds.source()
   g.refresh();
   g.on('selectionChanged', () => {
     const ids = g.model.selection && g.model.selection.selectedIds ? g.model.selection.selectedIds() : [];
-    ctx.emit('select', { panel: panel.id, dataset: ds.name, keys: ids });
+    ctx.setSelection(panel.id, ids, { dataset: ds.name });
   });
   return {
     component: g,
-    change(c) { if (c.reset) { g.setRows(ds.held); } else { g.applyTransaction({ add: c.add, update: c.update, remove: c.remove }); } },
-    destroy() { g.destroy(); }
+    change(c) {
+      if (c.reset) { g.setRows(ds.held); } else { g.applyTransaction({ add: c.add, update: c.update, remove: c.remove }); }
+      keepSelected(g, ctx, panel, ds);
+    },
+    destroy() { if (panel.select === 'multi') { ctx.setSelection(panel.id, []); } g.destroy(); }
   };
 }));
 
@@ -316,13 +332,13 @@ const live = datasetKind('drishti-grid', (G, box, panel, ds, ctx) => {
     if (g) { g.setRows(Array.from(held.values())); } else {
       const cols = withBars(G, gridColumns(d, ds), d, () => Array.from(held.values()));
       g = new G.Grid(box, Object.assign({ columns: edit ? cols.map((c) => edit.column(c)) : cols, layout: 'wells', density: ctx.density || 'compact',
-        rowSelection: 'single', getRowId: (r) => idOf(r), rows: Array.from(held.values()), chart: gridChart(ctx, panel, cols) || undefined }, edit ? edit.gridOptions() : {}));
+        rowSelection: selectMode(ctx, panel), checkboxes: selectBoxes(ctx, panel), getRowId: (r) => idOf(r), rows: Array.from(held.values()), chart: gridChart(ctx, panel, cols) || undefined }, edit ? edit.gridOptions() : {}));
       if (list(d.group).length) { g.model.setRowGroups(list(d.group)); }   // the rows keep the host's order (the query's sort)
       g.refresh();
       g.on('selectionChanged', () => {
         const ids = g.model.selection && g.model.selection.selectedIds ? g.model.selection.selectedIds() : [];
         if (edit) { edit.select(ids); }
-        ctx.emit('select', { panel: panel.id, dataset: ds.name, keys: ids });
+        ctx.setSelection(panel.id, ids, { dataset: ds.name });
       });
     }
     count();
@@ -336,7 +352,7 @@ const live = datasetKind('drishti-grid', (G, box, panel, ds, ctx) => {
   return read().then(() => ({
     get component() { return g; },
     change() { /* a live dataset is changed by its table's patches, never by the view's rows op */ },
-    destroy() { gone = true; if (timer) { ctx.doc.defaultView.clearTimeout(timer); } if (f) { f.stop(); } if (edit) { edit.destroy(); } if (notices) { notices.destroy(); } if (g) { g.destroy(); } note.remove(); lane.remove(); editLane.remove(); }
+    destroy() { gone = true; if (timer) { ctx.doc.defaultView.clearTimeout(timer); } if (f) { f.stop(); } if (edit) { edit.destroy(); } if (notices) { notices.destroy(); } if (panel.select === 'multi') { ctx.setSelection(panel.id, []); } if (g) { g.destroy(); } note.remove(); lane.remove(); editLane.remove(); }
   }));
 });
 

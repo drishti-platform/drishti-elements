@@ -141,8 +141,9 @@ export function drawActions(ctx, panel, into) {
   const doc = ctx.doc;
   while (into.firstChild) { into.removeChild(into.firstChild); }
   const acts = list(panel.actions).filter(isObject);
-  into.hidden = !acts.length;
+  into.hidden = !acts.some((a) => a.bulk !== true);
   acts.forEach((a, i) => {
+    if (a.bulk === true) { return; }                          // a bulk action lives in the bulk bar of a select: multi panel (drawBulk)
     const past = !!(ctx.readOnly && ctx.readOnly()), allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
     const b = buttonEl(doc, { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { 'data-action': String(a.id), disabled: allowed && !past ? null : '', 'data-historical-off': allowed && past ? '' : null } });
     b.addEventListener('click', () => {
@@ -151,4 +152,46 @@ export function drawActions(ctx, panel, into) {
     });
     into.appendChild(b);
   });
+}
+
+/**
+ * The bulk bar of a `select: multi` panel (contract 1.4): the count selected and the panel's actions marked `bulk: true`. An action runs
+ * once for the set (confirm asked once; requires as for any action); it is disabled while nothing is selected. A past view has no bar.
+ * @param {Object} ctx the paint's context
+ * @param {Object} panel
+ * @param {HTMLElement} into the element that holds the bar (emptied first)
+ * @returns {void}
+ */
+export function drawBulk(ctx, panel, into) {
+  const doc = ctx.doc;
+  while (into.firstChild) { into.removeChild(into.firstChild); }
+  const multi = panel.select === 'multi' && ['table', 'grid', 'live'].indexOf(panel.kind) >= 0, past = !!(ctx.readOnly && ctx.readOnly());
+  into.hidden = !multi || past;
+  if (into.hidden) { return; }
+  const count = h(doc, 'span', { cls: 'dv-bulk-n', attrs: { 'aria-live': 'polite', 'data-bulk-count': '' } });
+  into.appendChild(count);
+  list(panel.actions).filter(isObject).forEach((a, i) => {
+    if (a.bulk !== true) { return; }
+    const allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
+    const b = buttonEl(doc, { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { 'data-action': String(a.id), 'data-bulk': '', 'data-denied': allowed ? null : '' } });
+    b.addEventListener('click', () => {
+      const go = () => ctx.fire(String(panel.id), 'action', i);
+      if (a.confirm === true || (typeof a.confirm === 'string' && a.confirm)) { ctx.ask(typeof a.confirm === 'string' ? a.confirm : say(ctx.messages, 'sure', { label: String(a.label) })).then((ok) => { if (ok) { go(); } }); } else { go(); }
+    });
+    into.appendChild(b);
+  });
+  bulkCount(ctx, into, ctx.selected ? ctx.selected(String(panel.id)).length : 0);
+}
+
+/**
+ * Shows how many rows are selected in a bulk bar and enables its actions only when there is a selection (and the host allows them).
+ * @param {Object} ctx the paint's context
+ * @param {HTMLElement} into the bulk bar
+ * @param {number} n the count
+ * @returns {void}
+ */
+export function bulkCount(ctx, into, n) {
+  const c = into.querySelector ? into.querySelector('[data-bulk-count]') : null;
+  if (c) { c.textContent = say(ctx.messages, 'selectedCount', { count: String(n) }); }
+  (into.querySelectorAll ? Array.from(into.querySelectorAll('[data-bulk]')) : []).forEach((b) => { b.disabled = n < 1 || b.hasAttribute('data-denied'); });
 }

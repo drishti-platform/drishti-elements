@@ -21,7 +21,7 @@
 import { h, showState, stateBlock, noticeSlot } from '../../drishti-core/src/drishti_index.js';
 import { kindOf } from './drishti_views-kinds.js';
 import { say } from './drishti_views-cells.js';
-import { drawActions } from './drishti_views-forms.js';
+import { drawActions, drawBulk, bulkCount } from './drishti_views-forms.js';
 import { PRESENTS } from './drishti_views-present.js';
 
 /** The states a panel's frame is drawn in (data-state on the frame). */
@@ -54,13 +54,17 @@ export class PanelFrame {
     this.acts = h(doc, 'span', { cls: 'dv-panel-acts', attrs: { hidden: '' } });
     this.head = h(doc, 'header', { cls: 'dv-panel-h' }, [this.title, this.tags, this.acts]);
     this.notices = noticeSlot(doc, []);          // the facts about the panel's whole scope ("partial data"): one status line under the header
+    this.bulk = h(doc, 'div', { cls: 'dv-bulk', attrs: { role: 'toolbar', 'aria-label': say(ctx.messages, 'bulkBar'), hidden: '' } });   // select: multi (contract 1.4)
     this.body = h(doc, 'div', { cls: 'dv-panel-b', attrs: { id: ctx.uid('b-' + this.id) } });
     this.element = h(doc, 'section', { cls: 'dv-panel', attrs: { role: 'group', 'aria-labelledby': hid, tabindex: '-1', 'data-panel': this.id, id: ctx.uid('p-' + this.id) } },
-      [this.head, this.notices.el, this.body]);
+      [this.head, this.notices.el, this.bulk, this.body]);
     this.instance = null;
     this.panel = null;
     this.draw(panel);
   }
+
+  /** The bulk bar's count and buttons follow the selection (n rows selected). */
+  selected(n) { bulkCount(this.ctx, this.bulk, n); }
 
   /**
    * Draws the panel (again): the header's words, then the body in its state. A kind that can update itself in place does so.
@@ -71,6 +75,7 @@ export class PanelFrame {
     const ctx = this.ctx, doc = ctx.doc, el = this.element, state = stateOf(panel);
     const same = this.panel && this.panel.kind === panel.kind && el.getAttribute('data-state') === 'ready' && state === 'ready';
     this.panel = panel;
+    this.past = !!(ctx.readOnly && ctx.readOnly());
     el.setAttribute('data-kind', String(panel.kind));
     el.setAttribute('data-state', state);
     el.classList.toggle('dv-has-title', !!panel.title);
@@ -81,6 +86,7 @@ export class PanelFrame {
     this.title.textContent = typeof panel.title === 'string' && panel.title ? panel.title : this.id;
     this.headTags(panel);
     drawActions(ctx, panel, this.acts);
+    drawBulk(ctx, panel, this.bulk);
     this.notices.set(panel.notices);
     if (panel.span && Number.isInteger(panel.span)) { el.style.setProperty('--dv-span', String(Math.max(1, Math.min(12, panel.span)))); } else { el.style.removeProperty('--dv-span'); }
     if (panel.height && Number.isInteger(panel.height)) { el.style.setProperty('--dv-rows', String(Math.max(1, Math.min(48, panel.height)))); } else { el.style.removeProperty('--dv-rows'); }

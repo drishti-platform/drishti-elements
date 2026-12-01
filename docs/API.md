@@ -25696,6 +25696,18 @@ A control's change (contract 1.2): the control takes the value and its change ef
 
 Returns `Promise&lt;{effects: Object[], problems: Object[], state: Object&lt;string, *&gt;}&gt;`.
 
+##### `ViewHandle.setSelection(id, keys, extra)`
+
+A panel's selected row keys (the painter's `selection` of the panel, in the order shown), reported by its kind; the bulk bar follows.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` | the panel's id |
+| `keys` | `Array` |  |
+| `[extra]` | `Object` | more words for the select event (the dataset) |
+
+Returns `void`.
+
 ##### `ViewHandle.controlQuery()`
 
 The control values the reader set as query text (ctl.legs=2&ctl.when=2026-01-01..), for the host's address or its own request.

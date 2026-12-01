@@ -78,6 +78,7 @@ export class Historical {
         v.screen.banner.insertBefore(h(ctx.doc, 'div', { cls: 'dv-banner dv-asof dv-t-warn', attrs: { role: 'status' } }, [words + (this.readOnly ? ' · read only' : '')]), v.screen.banner.firstChild);
       }
     }
+    if (v.frames) { v.frames.forEach((f) => { if (f.panel && f.panel.select === 'multi' && f.past !== this.readOnly) { f.draw(f.panel); } }); }     // select: multi: no checkboxes and no bulk bar in a past view
     root.querySelectorAll('.dv-panel-acts button, .dv-form button[type="submit"]').forEach((b) => {
       if (this.readOnly) { if (!b.disabled) { b.disabled = true; b.setAttribute('data-historical-off', ''); } } else if (b.hasAttribute('data-historical-off')) { b.disabled = false; b.removeAttribute('data-historical-off'); }
     });

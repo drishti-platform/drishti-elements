@@ -88,6 +88,7 @@ class TableView {
     this.query = '';
     this.open = new Map();
     this.shown = PAGE_ROWS;
+    this.chosen = new Set();                                     // select: multi (contract 1.4): the keys of the rows ticked
     this.cf = new Map();                                         // a column's index to its filter (tableTools.filters), kept through patches
     const doc = ctx.doc;
     this.box = h(doc, 'div', { cls: 'dv-table' + (o.ladder ? ' dv-ladder' : '') });
@@ -117,6 +118,7 @@ class TableView {
     this.panel = panel;
     const d = panel.data || {};
     this.d = d;
+    this.multi = panel.select === 'multi' && !(this.ctx.readOnly && this.ctx.readOnly());      // a past view shows no checkboxes
     this.marks = new Map();                                      // a row that carries effects (contract 1.2) to its place among the marks
     marksOf(panel).forEach((m, i) => { if (hasEffects(m)) { this.marks.set(m, i); } });
     this.columns = list(d.columns).length ? list(d.columns).map(String) : (list(d.levels)[0] && list(list(d.levels)[0].columns)) || [];
@@ -130,8 +132,11 @@ class TableView {
     this.filter.hidden = d.search !== true;
     this.chartBtn.hidden = !(this.ctx.tools || {}).chart;
     this.cf.forEach((f, i) => { if (i >= this.columns.length) { this.cf.delete(i); } });
+    if (this.multi) { const known = new Set(this.rowKeys(true)); this.chosen.forEach((k) => { if (!known.has(k)) { this.chosen.delete(k); } }); }   // a rebind that drops rows drops their ticks
+    else { this.chosen.clear(); }
     this.drawHead();
     this.drawRows();
+    this.report();
     while (this.tfoot.firstChild) { this.tfoot.removeChild(this.tfoot.firstChild); }
     if (d.total && typeof d.total === 'object') { this.tfoot.appendChild(this.row(d.total, 0, 'dv-total', 'th')); }
     this.note.textContent = typeof d.more === 'string' ? d.more : '';
@@ -140,6 +145,10 @@ class TableView {
 
   drawHead() {
     const doc = this.ctx.doc, tr = h(doc, 'tr');
+    if (this.multi) {
+      this.all = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': say(this.ctx.messages, 'selectAllLoaded'), 'data-select-all': '' }, on: { change: () => this.chooseAll(this.all.checked) } });
+      tr.appendChild(h(doc, 'th', { cls: 'dv-sel', attrs: { scope: 'col' } }, [h(doc, 'label', { cls: 'dv-sel-hit' }, [this.all])]));
+    }
     this.columns.forEach((c, i) => {
       const dir = this.sort && this.sort.col === i ? this.sort.dir : null;
       const btn = tbtn(doc, { cls: 'dv-sort', text: c, attrs: { type: 'button', title: say(this.ctx.messages, 'sortBy', { label: c }) },
@@ -267,7 +276,7 @@ class TableView {
         const id = typeof r.path === 'string' && r.path ? r.path : prefix + i;
         const kids = list(r.children);
         const open = kids.length && (this.query ? true : (this.open.has(id) ? this.open.get(id) : depth < this.expandDepth));
-        out.push(this.row(r, depth, null, 'td', kids.length ? { id: id, open: open } : null));
+        out.push(this.row(r, depth, null, 'td', kids.length ? { id: id, open: open } : null, id));
         if (open) {
           const lv = list(this.d.levels)[depth + 1];
           if (lv && list(lv.columns).length) { out.push(this.subHead(lv, depth + 1)); }
@@ -280,10 +289,11 @@ class TableView {
     while (this.tbody.firstChild) { this.tbody.removeChild(this.tbody.firstChild); }
     out.forEach((tr) => this.tbody.appendChild(tr));
     this.box.classList.toggle('dv-tbl-none', !count);
-    if (!count) { this.tbody.appendChild(h(doc, 'tr', { cls: 'dv-empty-row' }, [h(doc, 'td', { text: this.d.emptyLabel || say(this.ctx.messages, 'noData'), attrs: { colspan: String(Math.max(1, this.columns.length)) } })])); }
+    if (!count) { this.tbody.appendChild(h(doc, 'tr', { cls: 'dv-empty-row' }, [h(doc, 'td', { text: this.d.emptyLabel || say(this.ctx.messages, 'noData'), attrs: { colspan: String(Math.max(1, this.columns.length) + (this.multi ? 1 : 0)) } })])); }
     const left = all - Math.min(all, this.shown);
     this.more.hidden = left <= 0;
     this.more.textContent = say(this.ctx.messages, 'showMore', { count: formatCount(Math.min(left, PAGE_ROWS)) });
+    this.syncAll();
     this.count.textContent = this.query ? say(this.ctx.messages, 'rowsMatch', { count: formatCount(all) }) : '';
   }
 
@@ -292,7 +302,7 @@ class TableView {
     return h(doc, 'tr', { cls: 'dv-sub-h', style: { '--dv-depth': String(depth) } }, list(level.columns).map((c, i) => h(doc, 'th', { text: String(c), cls: list(level.numeric)[i] ? 'dv-num' : null, attrs: { scope: 'col' } })));
   }
 
-  row(r, depth, cls, tag, tree) {
+  row(r, depth, cls, tag, tree, key) {
     const doc = this.ctx.doc, cells = list(r.cells);
     const picks = typeof r.pick === 'string' && r.pick, mark = this.marks.get(r);
     const tr = h(doc, 'tr', { cls: [cls, r.highlight ? 'dv-hl' : '', picks || mark !== undefined ? 'dv-pick' : ''].filter(Boolean).join(' ') || null,
@@ -300,6 +310,18 @@ class TableView {
       data: Object.assign({ depth: String(depth) }, picks ? { pick: r.pick } : {}, typeof r.ev === 'string' && r.ev ? { ev: r.ev } : {}, mark !== undefined ? { mark: String(mark) } : {}),
       style: { '--dv-depth': String(depth) } });
     const n = Math.max(cells.length, this.columns.length);
+    if (this.multi) {                                               // the first column: a core-styled checkbox with a 44 px hit area
+      const td = h(doc, 'td', { cls: 'dv-sel' });
+      if (key !== undefined) {
+        const label = textOf(cells[0]), on = this.chosen.has(key);
+        const box = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': say(this.ctx.messages, 'selectRow', { label: label }), 'data-select-row': key, checked: on ? '' : null },
+          on: { change: () => this.choose(key, box.checked) } });
+        box.checked = on;
+        td.appendChild(h(doc, 'label', { cls: 'dv-sel-hit' }, [box]));
+        if (on) { tr.setAttribute('aria-selected', 'true'); }
+      }
+      tr.appendChild(td);
+    }
     for (let i = 0; i < n; i++) {
       const td = h(doc, i === 0 && tag === 'th' ? 'th' : 'td', { cls: this.numeric[i] ? 'dv-num' : null, attrs: i === 0 && tag === 'th' ? { scope: 'row' } : null });
       if (i === 0 && tree) {
@@ -314,14 +336,58 @@ class TableView {
     return tr;
   }
 
+  /** @private every row key, in the order shown, that the filter lets through (the rows loaded) */
+  rowKeys(all) {
+    const out = [];
+    const walk = (rows, prefix) => this.ordered(rows).forEach((r, i) => {
+      if (!r || typeof r !== 'object' || (!all && !this.matches(r))) { return; }
+      const id = typeof r.path === 'string' && r.path ? r.path : prefix + i;
+      out.push(id);
+      walk(list(r.children), id + '/');
+    });
+    walk(list(this.d.rows), '');
+    return out;
+  }
+
+  /** @private a row is ticked or not (the key is the row's path, else its place) */
+  choose(key, on) {
+    if (on) { this.chosen.add(key); } else { this.chosen.delete(key); }
+    const tr = Array.from(this.tbody.querySelectorAll('input[data-select-row]')).filter((b) => b.getAttribute('data-select-row') === key).map((b) => b.closest('tr'))[0];
+    if (tr) { if (on) { tr.setAttribute('aria-selected', 'true'); } else { tr.removeAttribute('aria-selected'); } }       // the box keeps the focus: no redraw
+    this.report();
+  }
+
+  /** @private the select-all box: every loaded row (those the filter lets through) */
+  chooseAll(on) {
+    this.rowKeys(false).forEach((k) => { if (on) { this.chosen.add(k); } else { this.chosen.delete(k); } });
+    this.report();
+    this.drawRows();
+  }
+
+  /** @private the header box follows the rows ticked among those loaded */
+  syncAll() {
+    if (!this.multi || !this.all) { return; }
+    const shown = this.rowKeys(false), n = shown.filter((k) => this.chosen.has(k)).length;
+    this.all.checked = shown.length > 0 && n === shown.length;
+    this.all.indeterminate = n > 0 && n < shown.length;
+  }
+
+  /** @private tells the painter the selection (keys in the order shown) and sets the header box */
+  report() {
+    if (!this.multi) { return; }
+    const keys = this.rowKeys(true).filter((k) => this.chosen.has(k));
+    this.syncAll();
+    if (this.ctx.setSelection) { this.ctx.setSelection(this.panel.id, keys); }
+  }
+
   onPick(e) {
     const tr = e.target && e.target.closest ? e.target.closest('tr[data-pick], tr[data-mark]') : null;
-    if (!tr || (e.target.closest('button, a') && e.type === 'click')) { return; }
+    if (!tr || (e.target.closest('button, a, label, input') && e.type === 'click')) { return; }
     if (tr.hasAttribute('data-pick')) { this.ctx.emit('pick', { panel: this.panel.id, pick: tr.getAttribute('data-pick'), ev: tr.getAttribute('data-ev') || null }); }
     if (tr.hasAttribute('data-mark')) { this.ctx.fire(String(this.panel.id), 'row-click', Number(tr.getAttribute('data-mark'))); }
   }
 
-  dispose() { if (this.popup) { this.popup.close(); } this.box.remove(); }
+  dispose() { if (this.popup) { this.popup.close(); } if (this.multi && this.ctx.setSelection) { this.ctx.setSelection(this.panel.id, []); } this.box.remove(); }
 }
 
 /**
