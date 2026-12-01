@@ -102,7 +102,7 @@
     for (let i = 0; i < N; i++) { nodes.push({ id: 'n' + i, label: 'Node ' + i, type: 't' + (i % 5), group: 'c' + (i % 12), value: Math.round(rnd() * 1000) }); }
     for (let i = 0; i < E; i++) { const a = Math.floor(rnd() * N), b = Math.floor(Math.pow(rnd(), 2) * N); if (a !== b) { edges.push({ source: 'n' + a, target: 'n' + b }); } }
     const t0 = performance.now();
-    const g = mount('big', { data: { directed: false, nodes, edges }, density, mode: 'inspector', tables: false, sizeBy: 'value', title: '5,000 nodes, 20,000 edges', download });
+    const g = mount('big', { data: { directed: false, nodes, edges }, density, mode: 'inspector', tables: false, sizeBy: 'value', title: '5,000 nodes, 20,000 edges', download, layoutWorker: q.get('layoutWorker') === 'false' ? false : undefined, layout: q.get('layout') || 'force' });
     H.big = { constructMs: Math.round(performance.now() - t0) };
     done = g;
   } else if (view === 'link') {
