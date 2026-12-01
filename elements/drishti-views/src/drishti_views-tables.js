@@ -73,7 +73,14 @@ export function parseCondition(t) {
   return isNaN(n) ? null : { type: 'number', op: OPS[m[1] || '='], value: n };
 }
 
-/** A column's filter (tableTools.filters): the values kept (a set of texts, BLANK for an empty cell), a number condition, or both. */
+/**
+ * Whether a cell passes a column's filter (tableTools.filters): the values kept (a set of texts, BLANK for an empty cell), a number condition, or both.
+ * @param {string} text the cell's text for a condition (a masked cell: '')
+ * @param {boolean} numeric whether the column is a number column
+ * @param {?{keep?: Set<string>, cond?: Object}} f the column's filter
+ * @param {string} [shown] what the cell is called in the funnel (a masked cell: the mask's words); the text when omitted
+ * @returns {boolean}
+ */
 export function cellPasses(text, numeric, f, shown) {
   if (!f) { return true; }
   const t = String(text || '').trim();

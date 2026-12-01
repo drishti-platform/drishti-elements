@@ -14,7 +14,7 @@
   See the LICENSE file in the root of this repository.
 -->
 
-# Drishti Elements 3.5.0-dev: the API reference
+# Drishti Elements 3.5.0: the API reference
 
 Generated from the libraries' typed JSDoc by `python3 tools/docs/elements_api.py` (do not edit; `--check` refuses a stale copy or a
 public symbol without a typed comment). Every library is ES modules under `elements/<library>/src/` and
@@ -26137,6 +26137,27 @@ The presentation layout.place asks of a table panel (tiles, line, chips), or nul
 | `panel` | `Object` | the specification's PanelView |
 
 Returns `?string`.
+
+#### `cellText`
+
+The text of a cell for sort, search, condition and chart: a masked cell (contract 1.3) reads as '' whatever text the producer sent.
+
+#### `cellLabel`
+
+What a cell is called where a person reads it (a funnel value, a row's aria-label): the mask's words for a masked cell, else its text.
+
+#### `cellPasses(text, numeric, f, shown)`
+
+Whether a cell passes a column's filter (tableTools.filters): the values kept (a set of texts, BLANK for an empty cell), a number condition, or both.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` | the cell's text for a condition (a masked cell: '') |
+| `numeric` | `boolean` | whether the column is a number column |
+| `f` | `?{keep?: Set&lt;string&gt;, cond?: Object}` | the column's filter |
+| `[shown]` | `string` | what the cell is called in the funnel (a masked cell: the mask's words); the text when omitted |
+
+Returns `boolean`.
 
 ### drishti_views-tabs.js
 

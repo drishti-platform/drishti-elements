@@ -1,5 +1,5 @@
 {
-  "elements": "3.5.0-dev",
+  "elements": "3.5.0",
   "about": "Drishti Elements: reusable JavaScript libraries. Each library: ES modules under src/ and one bundled file written by tools/elements/build.py. css and scripts (a vendored engine) paths are relative to the root of the release tree; module: the host's own grouping of libraries (a host may allow only some modules); assets: folders under that root a library reads at run time (map shapes, the code editor's engine), shipped with it by the distribution (tools/elements/dist.py); workers: hand-written module-worker files beside a library's bundle (not generated: a page starts them by address), shipped by the distribution next to the bundle.",
   "libraries": {
     "drishti-core": {
@@ -22,7 +22,7 @@
     },
     "drishti-inputs": {
       "title": "Inputs: business-date and range pickers with holiday calendars, the on/off switch, buttons and button groups, the tree picker, the multi-select, the combobox with server type-ahead (on its own field or a page's), forms from a schema (live or embedded, steps, named fields, hooks, custom widgets, time, date-and-time and money) with four eyes, the time and date-and-time pickers, the filter bar, the code editor over CodeMirror, a resizable split pane, tabs, a searchable grouped list and tree, a column-mapping table, and a page's own date fields and checkbox lists upgraded in place",
-      "summary": "Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor",
+      "summary": "Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part",
       "entry": "src/drishti_index.js",
       "requires": [
         "drishti-core"
@@ -59,7 +59,7 @@
     },
     "drishti-tree": {
       "title": "The tree: hierarchies as an org chart, an indented tree with measures (on drishti-grid's tree data), a sunburst and an icicle; expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA",
-      "summary": "Hierarchies as a tree grid, an org chart, a sunburst or an icicle, with measures and an edit mode",
+      "summary": "Hierarchies as a tree grid, an org chart, a sunburst or an icicle, with measures and an edit mode, and sequence diagrams",
       "entry": "src/drishti_index.js",
       "requires": [
         "drishti-core",
@@ -139,7 +139,7 @@
     },
     "drishti-graph": {
       "title": "The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel",
-      "summary": "Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table",
+      "summary": "Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff",
       "workers": [
         "drishti_graph-layout-worker.js"
       ],
@@ -185,7 +185,7 @@
     },
     "drishti-views": {
       "title": "Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the <elements-view> element; the fluent builders of views and frames; the registry of panel kinds",
-      "summary": "Whole screens from a ViewModel: the specification and its validator, the painter and every kind, live frames, <elements-view>, the builders",
+      "summary": "Whole screens from a ViewModel: the specification and its validator, the painter and every kind (tables, dense screens, threads and board, select: multi), live frames, <elements-view>, the builders",
       "entry": "src/drishti_index.js",
       "requires": [
         "drishti-core"
