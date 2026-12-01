@@ -22,6 +22,7 @@ import { h, showState, stateBlock } from '../../drishti-core/src/drishti_index.j
 import { kindOf } from './drishti_views-kinds.js';
 import { say } from './drishti_views-cells.js';
 import { drawActions } from './drishti_views-forms.js';
+import { PRESENTS } from './drishti_views-present.js';
 
 /** The states a panel's frame is drawn in (data-state on the frame). */
 export const PANEL_STATES = Object.freeze(['ready', 'error', 'denied', 'waiting', 'computing', 'stale', 'failed', 'empty', 'unknown-kind']);
@@ -71,6 +72,10 @@ export class PanelFrame {
     el.setAttribute('data-kind', String(panel.kind));
     el.setAttribute('data-state', state);
     el.classList.toggle('dv-has-title', !!panel.title);
+    const at = ctx.place ? ctx.place(this.id) : null;           // layout.place present: a table drawn as tiles, a line or chips, in a bare frame
+    const bare = panel.kind === 'table' && at && PRESENTS.indexOf(at.present) >= 0 ? at.present : null;
+    el.classList.toggle('dv-bare', !!bare);
+    if (bare) { el.setAttribute('data-present', bare); } else { el.removeAttribute('data-present'); }
     this.title.textContent = typeof panel.title === 'string' && panel.title ? panel.title : this.id;
     this.headTags(panel);
     drawActions(ctx, panel, this.acts);

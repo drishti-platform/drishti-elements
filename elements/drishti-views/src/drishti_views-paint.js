@@ -158,6 +158,7 @@ export class ViewHandle {
       dataset: (name) => (self.datasets && typeof name === 'string' ? self.datasets.get(name) || null : null),
       tables: (ref) => (typeof o.tables === 'function' ? o.tables(ref) || null : null),
       density: o.density || null,
+      place: (id) => { const l = self.vm && self.vm.layout && typeof self.vm.layout === 'object' ? self.vm.layout : null, p = l && l.place && typeof l.place === 'object' ? l.place[id] : null; return p && typeof p === 'object' ? p : null; },
       schemaEvery: o.liveSchemaMs > 0 ? o.liveSchemaMs : 15000,
       can: (what) => (what === 'geo' ? o.geo !== false : false),
       time: (iso) => {
@@ -304,6 +305,7 @@ export class ViewHandle {
     if (this.linkState) { this.screen.setLink(this.linkState); }
     panels.forEach((p) => { if (!this.frames.has(String(p.id))) { this.frames.set(String(p.id), new PanelFrame(ctx, p)); } });
     this.layout = new Layout(ctx, arrange(Object.assign({}, vm, { panels: panels })), this.frames);
+    this.root.classList.toggle('dv-dense', !!(vm.layout && typeof vm.layout === 'object' && vm.layout.density === 'compact'));   // layout.density: the dense screen
     this.root.setAttribute('aria-labelledby', this.screen.title.id);
     if (this.options.label) { this.root.setAttribute('aria-label', this.options.label); this.root.removeAttribute('aria-labelledby'); }
     this.controls = this.options.controls === false ? null : new Controls(this, vm.controls, { drawn: panels.map((p) => String(p.id)), all: !only });

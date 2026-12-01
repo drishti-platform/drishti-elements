@@ -22,8 +22,32 @@
 import { h, isObject } from '../../drishti-core/src/drishti_index.js';
 import { say } from './drishti_views-cells.js';
 
-/** The container widths (px) at which the arrangement changes: at most NARROW is a phone, at most MEDIUM a tablet. */
-export const WIDTHS = Object.freeze({ narrow: 640, medium: 1000 });
+/** The container widths (px) at which the arrangement changes: at most NARROW is a phone, at most MEDIUM a tablet, from LARGE on the
+    large picture (layout.large) when the view has one. */
+export const WIDTHS = Object.freeze({ narrow: 640, medium: 1000, large: 1600 });
+
+/**
+ * The arrangement for a container width: narrow, medium, wide, or large (at least WIDTHS.large, and only with a large picture).
+ * @param {number} width the container's width in px
+ * @param {boolean} [large] whether the view has a large picture
+ * @returns {string}
+ */
+export function fitMode(width, large) {
+  if (width <= WIDTHS.narrow) { return 'narrow'; }
+  if (width <= WIDTHS.medium) { return 'medium'; }
+  return large && width >= WIDTHS.large ? 'large' : 'wide';
+}
+
+/** @private a picture's rows and its area names, when it is whole (equal rows, one name at least), else null */
+function pictureOf(rows) {
+  const picture = Array.isArray(rows) ? rows.filter((r) => typeof r === 'string' && cellsOf(r).length) : [];
+  const names = [];
+  picture.forEach((r) => cellsOf(r).forEach((c) => { if (c !== '.' && NAME.test(c) && names.indexOf(c) < 0) { names.push(c); } }));
+  const width = picture.length ? cellsOf(picture[0]).length : 0;
+  return picture.every((r) => cellsOf(r).length === width) && names.length > 0 ? { rows: picture.map((r) => cellsOf(r).join(' ')), names: names, width: width } : null;
+}
+
+const weights = (cols, width) => (Array.isArray(cols) && cols.length === width && cols.every((c) => typeof c === 'number' && c > 0) ? cols.slice() : Array(width).fill(1));
 
 const cellsOf = (row) => String(row || '').trim().split(/\s+/).filter(Boolean);
 const NAME = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
@@ -46,9 +70,11 @@ export function arrange(vm) {
   picture.forEach((r) => cellsOf(r).forEach((c) => { if (c !== '.' && NAME.test(c) && names.indexOf(c) < 0) { names.push(c); } }));
   const width = picture.length ? cellsOf(picture[0]).length : 0;
   const ok = picture.every((r) => cellsOf(r).length === width) && names.length > 0;
+  const big = ok && isObject(layout.large) ? pictureOf(layout.large.areas) : null;   // layout.large: the picture from WIDTHS.large on
+  const only = big ? big.names.filter((n) => names.indexOf(n) < 0) : [];               // areas the large picture alone names
   const areaOf = (p) => {
     const at = isObject(place[p.id]) ? place[p.id] : {};
-    if (typeof at.area === 'string' && names.indexOf(at.area) >= 0) { return at.area; }
+    if (typeof at.area === 'string' && (names.indexOf(at.area) >= 0 || only.indexOf(at.area) >= 0)) { return at.area; }
     if (p.area === 'right' && names.length) { return names[names.length - 1]; }
     return names.length ? names[0] : (p.area === 'right' ? 'right' : 'main');
   };
@@ -57,16 +83,21 @@ export function arrange(vm) {
     const order = Number.isInteger(at.order) && at.order >= 0 ? at.order : i;
     return { id: String(p.id), area: areaOf(p), section: typeof at.section === 'string' ? at.section : null, collapsible: at.collapsible === true, order: order, index: i };
   }).sort((a, b) => a.order - b.order || a.index - b.index);
-  const out = { mode: 'flow', panels: rows, areas: [], picture: [], columns: [], tablet: [], tabletColumns: [], tabs: [], sticky: [], split: null, sections: [], phone: {} };
+  const out = { mode: 'flow', panels: rows, areas: [], picture: [], columns: [], tablet: [], tabletColumns: [], tabs: [], sticky: [], split: null, sections: [], phone: {}, large: null, largeOnly: [] };
   if (layout && ok) {
     out.mode = 'areas';
     out.picture = picture.map((r) => cellsOf(r).join(' '));
-    out.columns = Array.isArray(layout.columns) && layout.columns.length === width && layout.columns.every((c) => typeof c === 'number' && c > 0) ? layout.columns.slice() : Array(width).fill(1);
+    out.columns = weights(layout.columns, width);
     out.tablet = Array.isArray(layout.tablet) ? layout.tablet.filter((r) => typeof r === 'string' && cellsOf(r).length) : [];
     out.tabletColumns = Array.isArray(layout.tabletColumns) ? layout.tabletColumns.slice() : [];
     out.tabs = [].concat(layout.tabs || []).filter((t) => typeof t === 'string');
     out.sticky = [].concat(layout.sticky || []).filter((t) => typeof t === 'string');
-    out.areas = names.map((n) => ({ name: n, panels: rows.filter((r) => r.area === n).map((r) => r.id) }));
+    out.areas = names.concat(only).map((n) => ({ name: n, panels: rows.filter((r) => r.area === n).map((r) => r.id) }));
+    // the large picture is drawn only when it names every area that has panels; else the main picture stays at every width
+    if (big && out.areas.every((a) => !a.panels.length || big.names.indexOf(a.name) >= 0)) {
+      out.large = { picture: big.rows, columns: weights(layout.large.columns, big.width) };
+      out.largeOnly = only;
+    }
     const s = isObject(layout.split) && Array.isArray(layout.split.between) && layout.split.between.length === 2 ? layout.split : null;
     if (s) {
       const k = boundary(out.picture, s.between[0], s.between[1]);
@@ -86,7 +117,7 @@ export function arrange(vm) {
       : [{ name: 'main', panels: rows.map((r) => r.id) }];
   }
   out.folds = rows.filter((r) => r.collapsible).map((r) => r.id);
-  out.phone = phoneOrder(vm, out, rows, names);
+  out.phone = phoneOrder(vm, out, rows, names.concat(only));
   return out;
 }
 
@@ -265,24 +296,44 @@ export class Layout {
     const p = this.plan;
     let rows = p.picture, cols = this.cols;
     if (mode === 'medium') {
-      if (p.tablet.length) { rows = p.tablet; cols = p.tabletColumns.length === cellsOf(p.tablet[0]).length ? p.tabletColumns : Array(cellsOf(p.tablet[0]).length).fill(1); } else { rows = p.areas.map((a) => a.name); cols = [1]; }
+      if (p.tablet.length) { rows = p.tablet; cols = p.tabletColumns.length === cellsOf(p.tablet[0]).length ? p.tabletColumns : Array(cellsOf(p.tablet[0]).length).fill(1); } else { rows = p.areas.filter((a) => p.largeOnly.indexOf(a.name) < 0 || a.panels.length).map((a) => a.name); cols = [1]; }
     }
+    if (mode === 'large' && p.large) { rows = p.large.picture; cols = p.large.columns; }
+    this.offPicture(rows, mode === 'large' && !!p.large);
     this.element.style.setProperty('grid-template-areas', quoted(rows));
     this.element.style.setProperty('grid-template-columns', fr(cols));
   }
 
+  /** @private an area outside the picture drawn (one the large picture alone names, or below 1600 px; in the large picture, an area it
+      leaves out, which has no panels): its panels below the picture, or nothing drawn */
+  offPicture(rows, large) {
+    if (!this.plan.largeOnly.length && !this.plan.large) { return; }
+    const shown = new Set();
+    rows.forEach((r) => cellsOf(r).forEach((c) => shown.add(c)));
+    this.plan.areas.forEach((a) => {
+      const el = this.element.querySelector(':scope > [data-area="' + a.name + '"]');
+      if (!el) { return; }
+      const off = !shown.has(a.name) && (large || this.plan.largeOnly.indexOf(a.name) >= 0), on = !off;
+      el.classList.toggle('dv-off', off);
+      el.hidden = off && !a.panels.length;
+      if (on) { el.style.setProperty('grid-area', a.name); } else { el.style.removeProperty('grid-area'); }
+    });
+  }
+
   /**
-   * Arranges for a container width: narrow (one column, the phone order), medium or wide.
+   * Arranges for a container width: narrow (one column, the phone order), medium, wide, or large (layout.large, from WIDTHS.large on).
    * @param {number} width the container's width in px
-   * @returns {string} the arrangement now: narrow, medium or wide
+   * @returns {string} the arrangement now: narrow, medium, wide or large
    */
   fit(width) {
-    const mode = width <= WIDTHS.narrow ? 'narrow' : (width <= WIDTHS.medium ? 'medium' : 'wide');
+    const mode = fitMode(width, !!this.plan.large);
     if (mode === this.mode) { return mode; }
     this.mode = mode;
     this.element.classList.toggle('dv-narrow', mode === 'narrow');
     this.element.classList.toggle('dv-medium', mode === 'medium');
+    this.element.classList.toggle('dv-large', mode === 'large');
     if (this.plan.mode === 'areas' && mode !== 'narrow') { this.picture(mode); }
+    if (this.plan.mode === 'areas' && mode === 'narrow') { this.offPicture([]); }
     if (this.plan.mode === 'columns') { this.element.style.setProperty('grid-template-columns', mode === 'wide' ? 'minmax(0, 8fr) minmax(0, 4fr)' : 'minmax(0, 1fr)'); }
     if (this.bar) { this.bar.hidden = mode !== 'wide'; }
     return mode;

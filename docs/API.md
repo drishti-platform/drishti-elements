@@ -22909,7 +22909,7 @@ The states a panel's frame is drawn in (data-state on the frame).
 
 #### `WIDTHS`
 
-The container widths (px) at which the arrangement changes: at most NARROW is a phone, at most MEDIUM a tablet.
+The container widths (px) at which the arrangement changes: at most NARROW is a phone, at most MEDIUM a tablet, from LARGE on the large picture (layout.large) when the view has one.
 
 #### `arrange(vm)`
 
@@ -22920,6 +22920,94 @@ The arrangement a view's layout asks for, as data: the mode (flow, columns, area
 | `vm` | `Object` | the ViewModel |
 
 Returns `Object`.
+
+#### `fitMode(width, large)`
+
+The arrangement for a container width: narrow, medium, wide, or large (at least WIDTHS.large, and only with a large picture).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `width` | `number` | the container's width in px |
+| `[large]` | `boolean` | whether the view has a large picture |
+
+Returns `string`.
+
+### drishti_views-drawn.js
+
+#### `DRAWS`
+
+The ways a cell can be drawn.
+
+#### `DRAW_TONES`
+
+The tone words a drawn cell's text may end with.
+
+#### `parseSpark(text)`
+
+A spark cell's numbers (two or more, every word a number), or null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` | "1.2 1.4 1.3" |
+
+Returns `?number[]`.
+
+#### `parseBullet(text)`
+
+A bullet cell's ratio of its limit and its tone, or null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` | "0.94 warn" |
+
+Returns `?{ratio: number, tone: ?string}`.
+
+#### `parseStrip(text)`
+
+A strip cell's marks (each ok, warn, bad, muted or none; 0 reads muted, 1 reads bad), or null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` | "0 0 1 0" or "ok ok warn none" |
+
+Returns `?string[]`.
+
+#### `parseChip(text)`
+
+A chip's (or a toned text's) words and its trailing tone; a text of one tone word is its own words.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` | "Breach bad" |
+
+Returns `?{text: string, tone: ?string}`.
+
+#### `stripWords(marks)`
+
+The words a strip says to a screen reader ("3 of 250 bad, 2 warn").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `marks` | `string[]` |  |
+
+Returns `string`.
+
+#### `drawsOf(place, columns)`
+
+A panel's draw hints as column places: {index: how} from {header label: how}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `place` | `?Object` | the panel's layout.place entry |
+| `columns` | `string[]` | the table's header labels |
+
+Returns `Object&lt;number, string&gt;`.
+
+### drishti_views-present.js
+
+#### `PRESENTS`
+
+The presentations of a table panel.
 
 ### drishti_views-patch.js
 
@@ -23345,6 +23433,17 @@ A number column's condition as drishti-core's filter model ("&gt; 1m", "&lt;= 25
 | `t` | `string` |  |
 
 Returns `?{type: string, op: string, value: number}`.
+
+#### `presentOf(ctx, panel)`
+
+The presentation layout.place asks of a table panel (tiles, line, chips), or null: drawn as a table.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the paint's context (its place) |
+| `panel` | `Object` | the specification's PanelView |
+
+Returns `?string`.
 
 ### drishti_views-tabs.js
 
