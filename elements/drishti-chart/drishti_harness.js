@@ -159,6 +159,12 @@
     const box = document.createElement('section');
     stage.appendChild(box);
     card(box, 'map', Object.assign({}, S.map, q.get('level') ? { level: q.get('level') } : {}), { mapMode: q.get('mapMode') || 'ranking', height: 470 });
+  } else if (view === 'wave2') {
+    const box = document.createElement('section');
+    stage.appendChild(box);
+    const upper = deskVar.map((d) => Object.assign({}, d, { upper: Math.round(d.today * 1.3), lower: Math.round(d.today * 0.8) }));
+    card(box, 'bounds', { kind: 'bar', title: 'VaR by desk with bounds', id: 'id', x: 'desk', y: { format: 'money' }, data: { rows: upper },
+      series: [{ field: 'today', name: 'Today', interval: { low: 'lower', high: 'upper', label: '90%' } }, { field: 'yesterday', name: 'Yesterday', tone: 'muted' }] }, { notices: [{ id: 'partial', text: 'Partial data: two desks are missing', tone: 'warn' }] });
   } else if (view === 'link') {
     stage.className = 'hx-stage hx-link';
     const g = document.createElement('drishti-grid');

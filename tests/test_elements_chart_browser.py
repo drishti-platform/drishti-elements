@@ -318,3 +318,32 @@ def test_a_grid_and_a_chart_linked_both_ways(browsers):
         assert await ev(pg, "selectionChanged") >= 2
         await shot(pg, "drishti-chart-linked.png")
     run(browsers, body, "view=link", width=1500)
+
+
+def test_wave2_bounds_one_sided_in_the_legend_table_and_notices_on_the_card(browsers):
+    """3.5 (lane G): a series' bounds are a helper series (out of the legend), worded in the tooltip and the table; the card's notices are one
+    status line, a list set again unchanged touches nothing."""
+    async def body(pg):
+        C = "window.__harness.charts.bounds"
+        series = await pg.evaluate(f"() => {C}.engine.getOption().series.map((s) => [s.type, s.name])")
+        assert [t for t, _ in series].count("custom") == 1, series
+        names = await pg.evaluate("() => Array.from(document.querySelectorAll('#c-bounds .dc-legend-host li, #c-bounds .dc-legend-host button')).map((e) => e.textContent.trim())")
+        assert not any("__bounds" in n for n in names), names
+        # the table carries the bounds as columns
+        await pg.click("#c-bounds [data-tool='table']")
+        await pg.wait_for_selector("#c-bounds .dc-table table")
+        heads = await pg.evaluate("() => Array.from(document.querySelectorAll('#c-bounds .dc-table th')).map((e) => e.textContent.trim())")
+        assert "Today low" in heads and "Today high" in heads, heads
+        # the notices: a status line in the card, the words once
+        assert "two desks are missing" in await pg.locator("#c-bounds .drishti-notices[role='status'] .drishti-notice-warn").text_content()
+        n = await pg.evaluate("""async () => {
+            const c = window.__harness.charts.bounds, el = document.querySelector('#c-bounds .drishti-notices'); let n = 0;
+            c.setNotices([{ id: 'partial', text: 'Partial data: two desks are missing', tone: 'warn' }]);
+            const mo = new MutationObserver((l) => { n += l.length; }); mo.observe(el, { subtree: true, childList: true, characterData: true, attributes: true });
+            c.setNotices([{ id: 'partial', text: 'Partial data: two desks are missing', tone: 'warn' }]);
+            await new Promise((r) => setTimeout(r, 60)); mo.disconnect(); return n; }""")
+        assert n == 0
+        await pg.evaluate(f"() => {C}.setNotices([{{ id: 'ok', text: 'Complete', tone: 'ok' }}])")
+        assert await pg.locator("#c-bounds .drishti-notice-good").count() == 1 and await pg.locator("#c-bounds .drishti-notice-warn").count() == 0
+        await shot(pg, "drishti-chart-bounds.png")
+    run(browsers, body, "view=wave2")

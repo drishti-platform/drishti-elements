@@ -32,6 +32,7 @@ import { defineChartElement } from './drishti_chart-element.js';
 export { registerKind, kindOf, kindList, checkSpec, normalizeSpec, specText } from './drishti_chart-spec.js';
 export { rowsOf, fieldOf, num, members, sumBy, bin, quantile, boxStats, quantileBreaks, classOf, compileCondition, conditionFields } from './drishti_chart-data.js';
 export { CHART_DENSITIES, blend, alpha, chartTheme, toneColour, rampColour, formatterFor, textStyle, axisOf } from './drishti_chart-theme.js';
+export { INTERVAL_CAP, boundsOf, boundsText, intervalSeries } from './drishti_chart-interval.js';
 export { rowId, seriesDefs, annotationMarks, buildSeriesChart, buildScatter, buildHistogram, buildWaterfall, buildBoxplot, buildHeatmap, overviewStrip, buildCandlestick, buildLayers,
   registerAxisKinds } from './drishti_chart-kinds.js';
 export { buildPie, buildGauge, buildTreemap, buildSankey, registerOtherKinds } from './drishti_chart-kinds2.js';

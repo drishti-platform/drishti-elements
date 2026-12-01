@@ -31,8 +31,10 @@ function host(opts) {
   const rows = Array.from({ length: 25 }, (_, i) => ({ id: 'T' + i, region: ['N', 'S'][i % 2], rev: i }));
   const json = (status, body) => ({ status: status, text: () => Promise.resolve(JSON.stringify(body)) });
   const fetch = (url, init) => {
-    const path = url.replace('http://h/rdp', ''), body = init.body ? JSON.parse(init.body) : null;
-    calls.push({ path: path, method: init.method, body: body, headers: init.headers });
+    let path = url.replace('http://h/rdp', ''), body = init.body ? JSON.parse(init.body) : null;
+    const plain = path.match(/^(\/tables\/[^/?]+)\/rows(?:\?(.*))?$/);        // PROTOCOL 4: GET rows carries limit, cursor, offset and asOf; read here as the same query
+    if (plain) { path = plain[1] + '/query'; body = {}; new URLSearchParams(plain[2] || '').forEach((v, k) => { body[k] = k === 'limit' || k === 'offset' ? Number(v) : v; }); }
+    calls.push({ path: path, method: init.method, body: body, headers: init.headers, plain: !!plain });
     if (path === '') return Promise.resolve(json(200, { protocol: 'rdp', v: 1, maskReasons: { entitlement: 'no entitlement to this desk' } }));
     if (path === '/tables/sales') return Promise.resolve(json(200, Object.assign({}, SCHEMA, opts.schema)));
     if (path === '/tables/sales/query') {
@@ -192,4 +194,14 @@ test('rdpSource.baseDocument: read once, however often it is asked', async () =>
   const s = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: h.fetch });
   await s.baseDocument(); await s.baseDocument(); await s.schema();
   assert.equal(h.calls.filter((c) => c.path === '').length, 1);
+});
+
+test('G7 transport: a plain read (no filter, sort, group, columns, params) is GET rows; anything else is the query document by POST (PROTOCOL 4)', async () => {
+  const h = host(), s = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', fetch: h.fetch });
+  await s.getRows({ startRow: 0, endRow: 10, sortModel: [], filterModel: {}, rowGroupCols: [], groupKeys: [], valueCols: [] });
+  const first = h.calls.filter((c) => c.path.endsWith('/query')).pop();
+  assert.equal(first.plain, true); assert.equal(first.method, 'GET'); assert.deepEqual(first.body, { limit: 10, offset: 0 });
+  await s.getRows({ startRow: 0, endRow: 10, sortModel: [{ colId: 'rev', sort: 'desc' }], filterModel: {}, rowGroupCols: [], groupKeys: [], valueCols: [] });
+  const second = h.calls.filter((c) => c.path.endsWith('/query')).pop();
+  assert.equal(second.plain, false); assert.equal(second.method, 'POST'); assert.equal(second.body.sort[0].col, 'rev');
 });

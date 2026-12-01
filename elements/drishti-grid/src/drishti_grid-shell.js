@@ -22,7 +22,7 @@
    The toolbar (pivot, expand, collapse, pin totals, formatting, export, view), the status bar (the rows, the pivot's source, figures
    still asked of the server, the value filters, the selection's count, sum, average, min and max with the non-additive warning), the
    command line and the function keys are drawn here; what they run is drishti_grid-actions.js. */
-import { h, formatCount } from '../../drishti-core/src/drishti_index.js';
+import { h, formatCount, noticeSlot } from '../../drishti-core/src/drishti_index.js';
 import { formatValue } from './drishti_columns.js';
 import { rangeStats } from './drishti_selection.js';
 import { renderExplain } from './drishti_grid-explain.js';
@@ -43,7 +43,10 @@ export function buildShell(v) {
   R.wells = h(doc, 'div', { cls: 'dg-wells' });
   R.status = h(doc, 'div', { cls: 'dg-status', attrs: { 'aria-label': 'Status' } });
   R.note = h(doc, 'div', { cls: 'dg-note', attrs: { role: 'note', hidden: true } });       // the answer's notes (a list field exploded: totals count a row once per value)
-  R.center = h(doc, 'div', { cls: 'dg-gridarea' }, [R.note, v.body.scroller, R.status]);
+  R.notices = noticeSlot(doc, v.noticeList || v.o.notices || []);        // facts about the whole grid ("partial data"): one status line, announced once each
+  v.noticeList = R.notices.list();
+  v.setNotices = (list) => setGridNotices(v, list);
+  R.center = h(doc, 'div', { cls: 'dg-gridarea' }, [R.notices.el, R.note, v.body.scroller, R.status]);
   if (L === 'panel') {
     R.side = h(doc, 'aside', { cls: 'dg-side', attrs: { 'aria-label': 'Pivot panes: Build and Fields' } }, [R.wells]);
     R.card = h(doc, 'div', { cls: 'dg-card', attrs: { role: 'dialog', 'aria-label': 'Explain', hidden: true } });
@@ -70,6 +73,19 @@ export function buildShell(v) {
     toolbarAction(v, b.dataset.act, b);
   });
   v.host.insertBefore(root, v.host.firstChild);
+}
+
+/**
+ * Sets the grid card's notices: [{id, text, tone}] (tone ok is good). The slot is a polite live region: each is read once, when its id first
+ * appears or its words change; a list set again unchanged touches nothing.
+ * The grid has it as `grid.setNotices(list)`; the option `notices` sets the first list.
+ * @param {Object} v the Grid
+ * @param {Array<{id: string, text: string, tone: ?string}>} list
+ * @returns {void}
+ */
+export function setGridNotices(v, list) {
+  v.regions.notices.set(list);
+  v.noticeList = v.regions.notices.list();
 }
 
 /** @private the terminal's command line: the wells as a command, read back on Enter */

@@ -21,7 +21,7 @@
    and the card's chrome and status line. Two modes of one component : 'card' (A, the default) and 'studio' (B: the kinds in a rail,
    the chart with its table, the spec beside it with options that change both). A map (kind: 'map') is drawn by its view
    (drishti_map-view.js) inside the same card. */
-import { h, stateBlock, showState, renderExplain, EventBus, bus as sharedBus, announce, selectionTopic, url as drishtiUrl, fetcher } from '../../drishti-core/src/drishti_index.js';
+import { h, stateBlock, showState, noticeSlot, renderExplain, EventBus, bus as sharedBus, announce, selectionTopic, url as drishtiUrl, fetcher } from '../../drishti-core/src/drishti_index.js';
 import { normalizeSpec, kindOf } from './drishti_chart-spec.js';
 import { rowsOf } from './drishti_chart-data.js';
 import { chartTheme, formatterFor } from './drishti_chart-theme.js';
@@ -56,6 +56,7 @@ export const CHART_MODES = Object.freeze(['card', 'studio']);
  * @property {function(string, (string|Blob), string): void} [download] where exports go (default: a download)
  * @property {number} [height] the drawing's height in pixels (default 300; a map 440)
  * @property {string} [asOf] the data's date, for the status line
+ * @property {Array<{id: string, text: string, tone: ?string}>} [notices] facts about the whole chart ("partial data"), one status line under the title; each is announced once (tone ok is good); setNotices changes them
  */
 
 /**
@@ -129,7 +130,8 @@ export class Chart extends ChartIO {
     if (this.frameBar) { this.frameBar.stop(); }
     this.frameBar = new FrameBar(doc, (i, o) => this.onFrame(i, o));
     this.frameKey = null;
-    this.card = h(doc, 'div', { cls: 'dc-card' }, [this.head, this.subEl, this.frameBar.el, this.main, this.legendHost, this.status, this.sheet]);
+    this.notices = noticeSlot(doc, this.notices ? this.notices.list() : this.o.notices || []);
+    this.card = h(doc, 'div', { cls: 'dc-card' }, [this.head, this.subEl, this.notices.el, this.frameBar.el, this.main, this.legendHost, this.status, this.sheet]);
     if (this.mode === 'studio') { this.studio = new Studio(this); } else { this.el.appendChild(this.card); }
     const height = this.o.height || this.spec.height || (this.spec.kind === 'map' ? 440 : 300);
     this.canvas.style.setProperty('height', height + 'px');
@@ -232,6 +234,14 @@ export class Chart extends ChartIO {
     return { confine: true, className: 'dc-tip-box', backgroundColor: th.surface2, borderColor: th.border, padding: [6, 9], extraCssText: '', textStyle: { color: th.ink, fontFamily: th.font, fontSize: th.size.font },
       formatter: (p) => tooltipElement(this.doc, p, { fmt: env.fmt, xfmt: env.xfmt }) };
   }
+
+  /**
+   * Sets the notices under the title: [{id, text, tone}] (tone ok is good). The slot is a polite live region: a notice is read once, when its
+   * id first appears or its words change, and a list set again unchanged touches nothing.
+   * @param {Array<{id: string, text: string, tone: ?string}>} list
+   * @returns {void}
+   */
+  setNotices(list) { this.notices.set(list); }
 
   /** @private the card around the drawing: title, badge, legend, table, status, the canvas's description */
   chrome(built, ms) {

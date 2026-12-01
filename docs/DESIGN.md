@@ -242,6 +242,7 @@ insets) and Canada, a conic fitted to the country otherwise. The grouping of cou
 | Scatter **segments** | `segments: {values: [{name, from, to}], tones}`: one value axis of named segments, alternate bands and tones | sessions of a trading day |
 | Scatter **top labels** | `labelTop: {field, n}`: the tallest point of the top members named | the largest moves of the day |
 | Scatter **surface** | `surface: {rows: [{x, y, value}], cell, scale}`: the server's grid of values under the points | a cost surface under the points |
+| **Interval marks** | a series `interval: {low?, high?, label?}` (field names): a stem and a cap at each bound the row gives, on a line, area or bar (not stacked: `notes` says so). A bound is the one row's own: a point of several folded rows has none, a bound on one side is drawn on that side only. The words stay in the tooltip (`0.8% (≤ 2.1%)`, the `label` first inside the brackets), the labels and the data table (`<series> low`, `<series> high`) | a VaR with its upper bound, a forecast's band |
 | **Rectangle brush** | `brush: 'rect'`: the points inside are selected, told to the link's channel; event `brushed` {box, ids} | picking points on a scatter, a linked grid follows |
 | **Frames** | `frames: {field, play, interval, mode: 'only'\|'upto', at, label, playText}`: a slider and Play (none with reduced motion); `setFrame`, `frame`, `play`, `pause`; event `frameChanged` | stepping the dates of a history |
 | Box plot from the server's figures | `boxes: {low, q1, median, q3, high, n}` (field names; nothing computed in the page) | quantiles computed by a server |
@@ -258,6 +259,17 @@ members are not all loaded, else the members loaded. A path the host computed is
 are rings (`highlight`), dimming the rest only when asked. The toolbar is above the canvas, over it or absent (`toolbar`); every action of it is
 an API call. A restricted label (`{"$masked": true}`) is kept as given: the canvas and the export read "Restricted", the inspector and the
 tooltip draw drishti-core's chip.
+
+**Edge words** (`edgeTypes`, an edge's `status` or `type`): the host's words, each with a label, a tone, a line (solid, dashed, dotted) and an end (arrow,
+cross, none); the line and the end are the meaning, the tone only a help, so a forced-colours page reads the same. The legend lists the words in use
+with their count, the tables and the exports name them, the SVG keeps the dash and the cross; `flow` runs a dash while the view animates and fewer
+than 500 such edges are drawn (never under reduced motion). **A picture that is a sample** says so: `caption: {hidden}` (the host's own count of the
+edges it did not send; the graph never counts what it was not sent), and `expandAround` (the Expand around button, Shift+E, the `expand` option) adds
+what the host sent and takes its `hidden`. **A diff** is the host's: `diff({added, removed, changed})` draws added items (+), removed ones ghosted (−)
+and changed ones (~) with their fields, counts them in the legend and lists them in a Changes table; `clearDiff` takes exactly what the diff added
+away. **A large graph** (3,000 nodes plus edges, `layoutWorker`) is laid out in a module worker with the same functions, so the same seed gives the same
+picture; a page whose policy forbids workers (`worker-src 'self'` is needed) lays it out on the page. Notices (`notices`, `setNotices`) are one status
+line under the canvas, read once, here and on the chart and grid cards.
 
 ## 8. drishti-events
 

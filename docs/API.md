@@ -17923,6 +17923,7 @@ A table of a Data Protocol host as a data source.
 | `[o.filter]` | `Object` | (live) a filter tree for the change stream: only the matching rows (needs changes.filter) |
 | `[o.everyMs]` | `number` | (live) conflate the change stream to at most one message per everyMs (PROTOCOL 8.4) |
 | `[o.window]` | `{keys: Array, top: boolean}` | (live) a windowed stream: only the patches of the keys the page shows (needs changes.window) |
+| `[o.events]` | `{subscribe: function(string, function, Object): *, on: function(string, function): *}` | a drishti-events hub (duck-typed, nothing imported): the changes follow on the topic rdp.&lt;table&gt; with the hub's resume; wins over `subscribe`, the bridge and the minimal SSE |
 | `[o.subscribe]` | `function` | a host's own change stream: (table, after, onFrame, onError, {filter, everyMs, window}) =&gt; stop |
 
 Returns `Object`: a DataSource with schema(), baseDocument(), notices(), historical(), restrictedColumns(), setAsOf(v), write(change), subscribe(fn) and the capabilities the table declares.
@@ -17946,6 +17947,18 @@ A ULID, the id of a change (time, then 80 random bits): sending a change again w
 | `[now]` | `number` | the time in ms (default: now) |
 
 Returns `string`.
+
+### drishti_rdp-graph.js
+
+#### `rdpGraph(o)`
+
+A graph of a Data Protocol host.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | the options of rdpSource (base, fetch, headers, ...) without table, and name: the graph's name |
+
+Returns `{load: function(Object): Promise&lt;Object&gt;, expand: function(Object): Promise&lt;Object&gt;, schema: function(): Promise&lt;Object&gt;, nodes: Object, edgeSource: Object}} load({top, by, keep, filter}) and expand({id, hops, dir, top, by}) answer {nodes, edges, hidden, dropped`: (dropped: edges left out for want of a node the reader may not see).
 
 ### drishti_rdp-wire.js
 
@@ -18031,6 +18044,16 @@ A windowed subscription's window changed (PROTOCOL 16 `win`).
 | `top` | `boolean` | whether it starts at the table's top |
 
 Returns `Promise&lt;void&gt;`.
+
+#### `rdpHubSubscribe(hub)`
+
+A drishti-events hub (anything with subscribe(topic, fn, options) and on(topic, fn); nothing is imported) as the `subscribe` hook of rdpFollow: the table on the topic rdp.&lt;table&gt; (PROTOCOL 8.2), each message a frame of the one handler of rdpSource, a resync of the hub for the topic a gap, a change of fidelity a fidelity frame; the hub's own resume is asked for.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `hub` | `{subscribe: function(string, function, Object): *, on: ?function(string, function): *}` |  |
+
+Returns `function(string, Object, function, function, Object): function(): void`: the hook.
 
 #### `rdpArrowPage(A, bytes)`
 
@@ -18418,6 +18441,47 @@ A formatter for a spec's format: a drishti-core named format (amount0, pct2, com
 | `f` | `*` |  |
 
 Returns `function(*): string`.
+
+### drishti_chart-interval.js
+
+#### `INTERVAL_CAP`
+
+The cap's length in pixels.
+
+#### `boundsOf(rows, e, iv)`
+
+The bounds of one point, from its one row (none when the point folded several rows).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` |  |
+| `e` | `?{r: number[]}` | the point's entry |
+| `iv` | `ChartInterval` |  |
+
+Returns `{low: ?number, high: ?number}`.
+
+#### `boundsText(value, b, fmt, label)`
+
+A point's value in words with its bounds: "0.8% (≤ 2.1%)", "(≥ 0.1%)" or "(0.1% to 2.1%)", the label first inside the brackets.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `value` | `string` | the value, formatted |
+| `b` | `{low: ?number, high: ?number}` |  |
+| `fmt` | `function(*): string` |  |
+| `[label]` | `string` |  |
+
+Returns `string`.
+
+#### `intervalSeries(p)`
+
+The helper series that draws a series' bounds, over its points.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `p` | `{name: string, colour: string, horizontal: boolean, xs: Array&lt;*&gt;, bounds: Array&lt;{low: ?number, high: ?number}&gt;, values: Array&lt;?number&gt;, given: string[]}` | xs: each point's place on the category or time axis (an index for categories), values: its value, given: which bounds the data has ('low', 'high') |
+
+Returns `Object`: an ECharts custom series.
 
 ### drishti_chart-kinds.js
 
@@ -19609,6 +19673,16 @@ Draws the chart again from its rows (after a theme, density, data or selection c
 
 Returns `Promise&lt;void&gt;\|void`: a promise when the kind first loads an engine of its own (trace3d: ECharts GL).
 
+##### `Chart.setNotices(list)`
+
+Sets the notices under the title: [{id, text, tone}] (tone ok is good). The slot is a polite live region: a notice is read once, when its id first appears or its words change, and a list set again unchanged touches nothing.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `list` | `Array&lt;{id: string, text: string, tone: ?string}&gt;` |  |
+
+Returns `void`.
+
 ##### `Chart.emit(name, detail)`
 
 Emits an event on chart.events and as a DOM event drishti:&lt;kebab-name&gt; on the element.
@@ -20713,6 +20787,16 @@ A chart's frames.
 | `all` | `number[]` | [minX, minY, maxX, maxY] of everything drawn |
 | `frames` | `Array&lt;{code: string, box: number[], k: number, dx: number, dy: number}&gt;` | inset frames (Alaska, Hawaii): the box drawn and the scale and offset that place the inset's own projection in it |
 
+#### `ChartInterval` : `Object`
+
+A series' interval: the fields holding its bounds.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[low]` | `string` | the field of the lower bound |
+| `[high]` | `string` | the field of the upper bound |
+| `[label]` | `string` | words for the bounds in the tooltip ("95%"): shown inside the brackets before the bound |
+
 #### `FacetOptions` : `Object`
 
 | Name | Type | Meaning |
@@ -20795,6 +20879,7 @@ What a kind builds.
 | `legend` | `Array&lt;{name: string, colour: string, style: string}&gt;` | the entries (style: line, dash, box, dot) |
 | `summary` | `string` | one line a screen reader reads ("Line chart, 3 series, 250 points, from 2025-11-11 to 2026-11-06") |
 | `[badge]` | `Object` | a status the card shows beside its title ({tone, text}: the backtest's zone) |
+| `[notes]` | `string[]` | words about what the kind did not draw, and why (a bound on a stacked series) |
 
 #### `ChartTheme` : `Object`
 
@@ -20848,6 +20933,7 @@ The options of a chart (the spec says what to draw; these say how it lives in it
 | `[download]` | `function(string, (string\|Blob), string): void` | where exports go (default: a download) |
 | `[height]` | `number` | the drawing's height in pixels (default 300; a map 440) |
 | `[asOf]` | `string` | the data's date, for the status line |
+| `[notices]` | `Array&lt;{id: string, text: string, tone: ?string}&gt;` | facts about the whole chart ("partial data"), one status line under the title; each is announced once (tone ok is good); setNotices changes them |
 
 #### `GeoHelperOptions` : `Object`
 
@@ -22000,7 +22086,7 @@ Returns `string`.
 
 ##### `Graph.setNotices(list)`
 
-Sets the notices on the card: [{id, text, tone}] (tone ok is good); each is announced once, when its id first appears or its words change.
+Sets the notices under the canvas: [{id, text, tone}] (tone ok is good). The slot is a polite live region: a notice is read once, when its id first appears or its words change, and a list set again unchanged touches nothing.
 
 | Parameter | Type | Meaning |
 |---|---|---|

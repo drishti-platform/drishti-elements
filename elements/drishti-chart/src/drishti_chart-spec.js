@@ -49,6 +49,7 @@ const registry = new Map();
  * @property {Array<{name: string, colour: string, style: string}>} legend the entries (style: line, dash, box, dot)
  * @property {string} summary one line a screen reader reads ("Line chart, 3 series, 250 points, from 2025-11-11 to 2026-11-06")
  * @property {Object} [badge] a status the card shows beside its title ({tone, text}: the backtest's zone)
+ * @property {string[]} [notes] words about what the kind did not draw, and why (a bound on a stacked series)
  */
 
 /**
@@ -101,6 +102,7 @@ export function checkSpec(spec) {
     bad('$.series', 'series is a list of {field}, or {by: field} (one series per member of a field)');
   }
   (Array.isArray(spec.series) ? spec.series : []).forEach((s, i) => { if (!s || (!s.field && !s.value)) { bad('$.series[' + i + ']', 'a series names its field'); } });
+  (Array.isArray(spec.series) ? spec.series : []).forEach((s, i) => { if (s && s.interval !== undefined && !(s.interval && typeof s.interval === 'object' && (s.interval.low || s.interval.high))) { bad('$.series[' + i + '].interval', 'an interval names the field of its low bound, its high bound or both'); } });
   (spec.annotations || []).forEach((a, i) => {
     if (['line', 'band', 'point', 'text'].indexOf(a && a.type) < 0) { bad('$.annotations[' + i + '].type', 'an annotation is a line, a band, a point or a text'); }
     if (a && a.type === 'band' && (a.from === undefined || a.to === undefined)) { bad('$.annotations[' + i + ']', 'a band has from and to'); }

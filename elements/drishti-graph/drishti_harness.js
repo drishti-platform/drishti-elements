@@ -122,6 +122,17 @@
       { id: 'ISDA-1', label: 'ISDA 2002', group: 'Agreement', link: { kind: 'agreement', id: 'ISDA-1' } }, { id: 'NS-1', label: 'Netting set 1', group: 'Netting set' }, { id: 'NS-2', label: 'Netting set 2', group: 'Netting set' }],
     edges: [{ from: 'GRP-1', to: 'CP-1', label: 'parent' }, { from: 'CP-1', to: 'ISDA-1' }, { from: 'ISDA-1', to: 'NS-1' }, { from: 'ISDA-1', to: 'NS-2' }] };
     done = H.graphs.panel = GR.drawGraphPanel(box, data, { onLink: (l) => H.opened.push(l), density });
+  } else if (view === 'wave2') {
+    /* edge words, the caption and Expand around, a diff, notices, and a grid card with notices: the 3.5 additions of drishti-graph and the card chrome */
+    const net = network(0);
+    net.edges.forEach((e) => { if (e.label === 'guarantees') { e.status = 'denied'; } else if (e.label === 'covers') { e.status = 'pending'; } });
+    const EDGE_TYPES = { denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' }, pending: { label: 'Pending', tone: 'warn', line: 'dotted', flow: true } };
+    H.wave2 = { expands: [] };
+    done = mount('wave2', Object.assign({}, base, { data: net, mode: q.get('mode') || 'inspector', edgeTypes: EDGE_TYPES, caption: { hidden: 40 }, notices: [{ id: 'partial', text: 'Partial data: two desks are missing', tone: 'warn' }],
+      expand: (n) => new Promise((res) => setTimeout(() => { H.wave2.expands.push(n.id); const more = { id: n.id + '/W', label: 'Wide ' + n.id, type: 'trade', exposure: 1e5 }; res({ nodes: [more], edges: [{ source: n.id, target: more.id, label: 'holds' }], hidden: 17 }); }, 20)) }));
+    const box = document.createElement('div');
+    box.id = 'grid-wave2'; stage.appendChild(box);
+    H.wave2.grid = new D.grid.Grid(box, { columns: [{ field: 'id', header: 'Id' }], rows: net.nodes.slice(0, 5), getRowId: (r) => r.id, density, notices: [{ id: 'rows', text: 'Five rows of the sample', tone: 'ok' }] });
   } else {
     done = mount(view, Object.assign({}, base, { data: network(view === 'inspector' ? 600 : 300), mode: view }));
   }

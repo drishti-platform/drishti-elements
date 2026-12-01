@@ -113,6 +113,33 @@
     code: function (values) { return presetCode('lineageOptions', 'drishti-graph', 'spec', values); }
   }));
 
+  /** The services' network with the words of a review: some calls denied or pending, a caption with the host's count, a diff. */
+  demos.push(graphDemo({
+    id: 'graph-review', title: 'Graph: edge words, a sample and a diff', about: 'drishti_graph-diff.js', summary: 'Edge types and status words drawn with a dash and an end (never colour alone), a caption with the host\'s own count of the edges it did not send, Expand around, a diff against yesterday (added +, removed ghosted −, changed ~) with its Changes table, and the layout worker for large graphs.',
+    extra: [{ name: 'changes', control: { kind: 'switch' }, desc: 'Show a diff against yesterday: one service added, one removed (ghosted), one changed.' }],
+    values: { mode: 'inspector', density: 'compact', layout: 'layered', title: 'Services (synthetic), reviewed', height: 460, changes: false },
+    examples: [{ title: 'Edge words and a caption', values: {} }, { title: 'A diff against yesterday', values: { changes: true } }, { title: 'Over the linked tables', values: { mode: 'table', changes: true } }],
+    build: function (values, ctx) {
+      const s = services(ctx), base = servicesBuild(values, ctx);
+      const edges = s.data.edges.map((e, i) => Object.assign({}, e, i % 9 === 0 ? { status: 'denied' } : i % 13 === 0 ? { status: 'pending' } : {}));
+      const data = ctx.memo('graph-review-data', () => ({ directed: true, nodes: s.data.nodes, edges }));
+      const edgeTypes = { denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' }, pending: { label: 'Pending', tone: 'warn', line: 'dotted', flow: true } };
+      const names = new Map(base.names); names.set(data, 'data');
+      return Object.assign({}, base, { data, names, given: Array.from(new Set(names.values())),
+        options: Object.assign({}, base.options, { data, edgeTypes, caption: { hidden: 120 }, notices: [{ id: 'sample', text: 'A sample: the busiest calls of the day', tone: 'warn' }], tables: true }) });
+    },
+    mount: function (host, values, ctx) {
+      const m = mountGraph(host, this.build(values, ctx));
+      if (values.changes) {
+        const s = services(ctx), svc = s.data.nodes.filter((n) => n.type === 'service');
+        const g = m.element.graph;
+        if (g) { g.diff({ added: { nodes: [{ id: 'svc-new', label: 'Search service 7 (new)', type: 'service', team: 'Search', rps: 640 }], edges: [{ source: 'gw-1', target: 'svc-new', weight: 4 }] },
+          removed: { nodes: [svc[3].id] }, changed: { nodes: [{ id: svc[5].id, fields: ['rps', 'errors'] }] } }, { label: 'against yesterday' }); }
+      }
+      return m;
+    }
+  }));
+
   /** The code of a demo made by a preset: the preset's call, then the graph. */
   function presetCode(fn, lib, args, values) {
     const o = JSON.stringify(typed(values, ['mode', 'density']));

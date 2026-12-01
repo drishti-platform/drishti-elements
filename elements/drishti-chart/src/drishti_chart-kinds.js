@@ -23,6 +23,7 @@ import { fieldOf, num, members, bin, boxStats, compileCondition } from './drisht
 import { toneColour, axisOf, textStyle, alpha, formatterFor } from './drishti_chart-theme.js';
 import { addTracks, categoryCells } from './drishti_chart-tracks.js';
 import { scatterOverlays } from './drishti_chart-overlays.js';
+import { boundsOf, boundsText, intervalSeries } from './drishti_chart-interval.js';
 
 /**
  * The id of a row (the spec's id field, else its index).
@@ -213,18 +214,34 @@ export function buildSeriesChart(spec, rows, env) {
     series.push({ type: 'scatter', name: mk.name || 'mark ' + (mi + 1), data: data, symbolSize: th.size.symbol + 4, itemStyle: { color: colour, borderColor: th.surface, borderWidth: 1.5 }, z: 5, field: field, mark: true,
       selectedMode: 'multiple', select: { itemStyle: { borderColor: th.tokens.accent, borderWidth: 2 } } });
   });
+  // interval marks: a series' bounds from its rows (not on a stack: a bound is never summed), drawn by a helper series, worded in the tooltip, the labels and the table
+  const notes = [], boundCols = [];
+  defs.forEach((d, si) => {
+    const iv = d.def.interval;
+    if (!iv || (!iv.low && !iv.high)) { return; }
+    const s = series[si], stacked = !!(spec.stack || d.def.stack);
+    if (stacked) { notes.push('The bounds of ' + d.name + ' are not drawn on a stacked chart'); return; }
+    if (s.type !== 'line' && s.type !== 'bar') { notes.push('The bounds of ' + d.name + ' are drawn on a line, an area or a bar'); return; }
+    const given = ['low', 'high'].filter((g) => iv[g]), per = keys.map((k) => boundsOf(rows, maps[si].get(k), iv));
+    const present = keys.map((k, ci) => ({ k, ci, e: maps[si].get(k), b: per[ci] })).filter((x) => x.e);
+    const texts = present.map((x) => boundsText(env.fmt(x.e.v), x.b, env.fmt, iv.label));
+    s.tooltip = { valueFormatter: (v, i) => (texts[i] !== undefined ? texts[i] : env.fmt(v)) };
+    if (spec.labels && s.label) { s.label.formatter = (q) => (texts[q.dataIndex] !== undefined ? texts[q.dataIndex] : env.fmt(Array.isArray(q.value) ? q.value[1] : q.value)); }
+    series.push(intervalSeries({ name: d.name, colour: s.itemStyle.color, horizontal, given, xs: present.map((x) => (xType === 'category' ? x.ci : x.k)), values: present.map((x) => x.e.v), bounds: present.map((x) => x.b) }));
+    given.forEach((g) => boundCols.push({ header: d.name + ' ' + g, si, field: g, per }));
+  });
   const valueAxes = [yAxisOf(spec, env, pct ? { max: 100, axisLabel: Object.assign(textStyle(th), { formatter: (v) => v + '%' }) } : null)];
   if (defs.some((d) => d.def.axis === 'right')) { valueAxes.push(yAxisOf(spec, env, { name: (spec.y2 && spec.y2.title) || '', splitLine: { show: false }, position: 'right' })); }
   const catAxis = xAxisOf(spec, env, xType, xType === 'category' ? keys : null);
   const option = frame(spec, env, horizontal ? valueAxes[0] : catAxis, horizontal ? Object.assign(catAxis, { inverse: true }) : valueAxes, series);
-  if (horizontal) { option.series.forEach((s) => { if (!s.mark) { s.data = s.data.map((x) => (x && Array.isArray(x.value) ? Object.assign({}, x, { value: [x.value[1], x.value[0]] }) : x)); } }); }
+  if (horizontal) { option.series.forEach((s) => { if (!s.mark && !s.helper) { s.data = s.data.map((x) => (x && Array.isArray(x.value) ? Object.assign({}, x, { value: [x.value[1], x.value[0]] }) : x)); } }); }
   if (kind === 'bar' && !spec.stack) { option.tooltip.axisPointer = { type: 'shadow', shadowStyle: { color: alpha(th.tokens.link, 0.06) } }; }
-  const table = { columns: [{ header: (spec.x && spec.x.title) || xField || '', format: spec.x && spec.x.format }].concat(defs.map((d) => ({ header: d.name, format: spec.y && spec.y.format }))),
-    rows: keys.map((k) => [xType === 'time' ? new Date(k).toISOString().slice(0, 10) : k].concat(maps.map((m) => (m.get(k) ? m.get(k).v : null)))) };
+  const table = { columns: [{ header: (spec.x && spec.x.title) || xField || '', format: spec.x && spec.x.format }].concat(defs.map((d) => ({ header: d.name, format: spec.y && spec.y.format })), boundCols.map((c) => ({ header: c.header, format: spec.y && spec.y.format }))),
+    rows: keys.map((k, ci) => [xType === 'time' ? new Date(k).toISOString().slice(0, 10) : k].concat(maps.map((m) => (m.get(k) ? m.get(k).v : null)), boundCols.map((c) => { const v = c.per[ci][c.field]; return typeof v === 'number' ? v : null; }))) };
   const legend = series.filter((s) => !s.helper).map((s) => ({ name: s.name, colour: s.itemStyle.color, style: s.mark ? 'dot' : s.type === 'line' ? (s.lineStyle && s.lineStyle.type !== 'solid' ? 'dash' : 'line') : 'box' }));
   const first = table.rows.length ? table.rows[0][0] : '', last = table.rows.length ? table.rows[table.rows.length - 1][0] : '';
   const words = { line: 'Line', area: 'Area', bar: horizontal ? 'Horizontal bar' : 'Bar' }[kind] || 'Chart';
-  return { option: option, table: table, legend: legend, summary: words + ' chart' + (spec.title ? ' of ' + spec.title : '') + ', ' + defs.length + ' series, ' + keys.length + ' points' + (keys.length ? ', from ' + first + ' to ' + last : '') };
+  return { option: option, table: table, legend: legend, summary: words + ' chart' + (spec.title ? ' of ' + spec.title : '') + ', ' + defs.length + ' series, ' + keys.length + ' points' + (keys.length ? ', from ' + first + ' to ' + last : '') + (boundCols.length ? ', with bounds' : ''), notes: notes };
 }
 
 /**

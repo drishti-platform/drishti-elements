@@ -1843,7 +1843,7 @@
   })();
   /* ---- src/drishti_graph-view.js ---- */
   __m["src/drishti_graph-view.js"] = (function () {
-    var h = __lib("drishti-core").h, renderExplain = __lib("drishti-core").renderExplain, announce = __lib("drishti-core").announce, normalizeNotices = __lib("drishti-core").normalizeNotices, saveFile = __lib("drishti-core").download, selectionTopic = __lib("drishti-core").selectionTopic, sharedBus = __lib("drishti-core").bus, DENSITIES = __lib("drishti-core").DENSITIES;
+    var h = __lib("drishti-core").h, renderExplain = __lib("drishti-core").renderExplain, announce = __lib("drishti-core").announce, saveFile = __lib("drishti-core").download, selectionTopic = __lib("drishti-core").selectionTopic, sharedBus = __lib("drishti-core").bus, DENSITIES = __lib("drishti-core").DENSITIES;
     var GraphBase = __m["src/drishti_graph-base.js"].GraphBase;
     var GRAPH_MODES = __m["src/drishti_graph-chrome.js"].GRAPH_MODES, answerLine = __m["src/drishti_graph-chrome.js"].answerLine, inspectorContent = __m["src/drishti_graph-chrome.js"].inspectorContent, renderCaption = __m["src/drishti_graph-chrome.js"].renderCaption;
     var shortestPath = __m["src/drishti_graph-algo.js"].shortestPath;
@@ -1992,11 +1992,7 @@
         const shown = this.vis ? this.vis.edges.reduce((k, e) => k + (e.count || 1), 0) : 0;
         return shown + ' of ' + (shown + c.hidden) + ' edges shown; ' + c.hidden + ' hidden';
       }
-      setNotices(list) {
-        const before = new Map(this.notices.list().map((x) => [x.id, x.text]));
-        this.notices.set(list);
-        normalizeNotices(list).forEach((x) => { if (before.get(x.id) !== x.text) { announce(x.text); } });
-      }
+      setNotices(list) { this.notices.set(list); }
       diff(d, o) {
         this.clearDiff(true);
         const A = (d && d.added) || {}, nodes = (A.nodes || []).filter((n) => n && !this.model.nodes.has(String(n.id)));

@@ -423,6 +423,7 @@
   })();
   /* ---- src/drishti_rdp-wire.js ---- */
   __m["src/drishti_rdp-wire.js"] = (function () {
+    var coreSegment = __lib("drishti-core").segment;
     class RdpError extends Error {
       constructor(status, error) {
         super((error && error.message) || ('the host answered ' + status));
@@ -483,6 +484,8 @@
       if (meta.has('rachana.notices')) {                                              // JSON text of the list (PROTOCOL 5.2, 11)
         try { const n = JSON.parse(meta.get('rachana.notices')); if (Array.isArray(n)) { page.notices = n; } } catch (e) { /* not a list: no notices */ }
       }
+      if (meta.has('rachana.hidden')) { page.hidden = Number(meta.get('rachana.hidden')); }       // PROTOCOL 6.5: the host's count of the edges it did not send
+      if (meta.get('rachana.more') === 'true') { page.more = true; }                              // 6.6: distinct values beyond the limit exist
       if (meta.has('rachana.totals')) { page.totals = JSON.parse(meta.get('rachana.totals')); }
       if (meta.has('rachana.schema')) { page.schema = JSON.parse(meta.get('rachana.schema')); }
       return page;
@@ -572,6 +575,23 @@
         }
       };
     }
+    function rdpHubSubscribe(hub) {
+      return (table, after, onFrame, onError, opts) => {
+        opts = opts || {};
+        const topic = 'rdp.' + String(table).split('.').map((p) => coreSegment(p)).join('.'), so = { from: 'resume', onGap: 'resync' }, offs = [];
+        if (opts.filter) { so.meta = { filter: opts.filter }; }
+        if (opts.everyMs) { so.conflate = { everyMs: opts.everyMs }; }
+        let sub = null;
+        try {
+          sub = hub.subscribe(topic, (m) => { const meta = m.meta || {}; onFrame({ t: 'msg', epoch: m.epoch !== undefined ? m.epoch : meta.epoch !== undefined ? meta.epoch : after.epoch, seq: m.seq, first: m.first !== undefined ? m.first : meta.first, data: m.data }); }, so);
+        } catch (e) { onError(e); return () => {}; }
+        if (hub.on) {
+          offs.push(hub.on('$events.resync', (m) => { const d = m.data || {}; if (!Array.isArray(d.streams) || d.streams.indexOf(topic) >= 0) { onFrame({ t: 'gap', expired: d.reason === 'expired' }); } }));
+          offs.push(hub.on('$events.fidelity', (m) => { const d = m.data || {}; if (d.pattern === topic) { onFrame({ t: 'fidelity', mode: d.mode }); } }));
+        }
+        return () => { offs.forEach((f) => f()); if (sub.off) { sub.off(); } else if (typeof sub === 'function') { sub(); } };
+      };
+    }
     function rdpFollow(o) {
       const win = o.window ? { keys: o.window.keys || [], top: !!o.window.top } : undefined;
       if (o.subscribe) { return o.subscribe(o.table, o.after, o.onFrame, o.onError, { filter: o.filter || null, everyMs: o.everyMs || 0, window: win }); }
@@ -595,14 +615,14 @@
       }).catch((e) => { if (!(ctl && ctl.signal.aborted) && o.onError) { o.onError(e); } });
       return () => { if (ctl) { ctl.abort(); } };
     }
-    return { "RdpError": RdpError, "rdpArrowPage": rdpArrowPage, "rdpNdjsonPage": rdpNdjsonPage, "RdpBridge": RdpBridge, "sseFrames": sseFrames, "rdpFollow": rdpFollow };
+    return { "RdpError": RdpError, "rdpArrowPage": rdpArrowPage, "rdpNdjsonPage": rdpNdjsonPage, "RdpBridge": RdpBridge, "sseFrames": sseFrames, "rdpHubSubscribe": rdpHubSubscribe, "rdpFollow": rdpFollow };
   })();
   /* ---- src/drishti_rdp.js ---- */
   __m["src/drishti_rdp.js"] = (function () {
     var registerMaskReasons = __lib("drishti-core").registerMaskReasons, normalizeNotices = __lib("drishti-core").normalizeNotices, fetcher = __lib("drishti-core").fetcher;
     var rowRequest = __m["src/drishti_sources.js"].rowRequest;
     var arrowLib = __m["src/drishti_arrow.js"].arrowLib;
-    var RdpError = __m["src/drishti_rdp-wire.js"].RdpError, RdpBridge = __m["src/drishti_rdp-wire.js"].RdpBridge, rdpArrowPage = __m["src/drishti_rdp-wire.js"].rdpArrowPage, rdpNdjsonPage = __m["src/drishti_rdp-wire.js"].rdpNdjsonPage, rdpFollow = __m["src/drishti_rdp-wire.js"].rdpFollow;
+    var RdpError = __m["src/drishti_rdp-wire.js"].RdpError, RdpBridge = __m["src/drishti_rdp-wire.js"].RdpBridge, rdpArrowPage = __m["src/drishti_rdp-wire.js"].rdpArrowPage, rdpNdjsonPage = __m["src/drishti_rdp-wire.js"].rdpNdjsonPage, rdpFollow = __m["src/drishti_rdp-wire.js"].rdpFollow, rdpHubSubscribe = __m["src/drishti_rdp-wire.js"].rdpHubSubscribe;
     function rdpRows(page) {
       if (Array.isArray(page.rows)) { return page.rows; }
       const cols = page.columns || [], out = [];
@@ -663,6 +683,16 @@
     function toRdpSort(sortModel) {
       return (sortModel || []).map((s) => ({ col: s.colId, dir: s.sort === 'desc' ? 'desc' : 'asc' }));
     }
+    function kindsOf(s) {
+      const kinds = {};
+      (s.columns || []).forEach((c) => { kinds[c.name] = /^decimal/.test(c.type) ? 'decimal' : /^(int|integer|number|float|double|long)/.test(c.type) ? 'number' : /^(date|timestamp)/.test(c.type) ? 'date' : c.type === 'list' ? 'list' : 'text'; });
+      return kinds;
+    }
+    function filterOf(f, kinds) {
+      if (!f || typeof f !== 'object') { return null; }
+      if (f.op !== undefined || f.col !== undefined || f.lit !== undefined) { return f; }
+      return toRdpFilter(f, { kinds: kinds });
+    }
     const AGG = { sum: 'sum', min: 'min', max: 'max', avg: 'avg', count: 'count', distinct: 'distinct', median: 'median' };
     const ARROW = 'application/vnd.apache.arrow.stream';
     const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -709,19 +739,27 @@
           if (r.status !== 200 && !(ok && ok.includes(r.status))) { throw new RdpError(r.status, doc && doc.error); }
           return doc;
         }));
+      const PLAIN = ['limit', 'cursor', 'offset', 'asOf'];
+      const rowsPath = (query) => {
+        if (bridge || !query || Object.keys(query).some((k) => query[k] !== undefined && PLAIN.indexOf(k) < 0) || (query.asOf !== undefined && typeof query.asOf !== 'string')) { return null; }
+        const qs = PLAIN.filter((k) => query[k] !== undefined && query[k] !== null).map((k) => k + '=' + encodeURIComponent(String(query[k]))).join('&');
+        return '/tables/' + table + '/rows' + (qs ? '?' + qs : '');
+      };
       const rowsOf = (query) => {
-        if (form === 'json') { return send('POST', '/tables/' + table + '/query', query); }
+        const get = rowsPath(query), path = '/tables/' + table + '/query';
+        const one = () => send(get ? 'GET' : 'POST', get || path, get ? undefined : query);
+        if (form === 'json') { return one(); }
+        const ask = (accept) => (get ? f(base + get, { method: 'GET', credentials: 'same-origin', headers: Object.assign({ Accept: accept }, o.headers) })
+          : f(base + path, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: accept, 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) }));
         return self.schema().then((s) => {
-          if (form === 'arrow' && !(s.can || []).includes('arrow')) { return send('POST', '/tables/' + table + '/query', query); }
+          if (form === 'arrow' && !(s.can || []).includes('arrow')) { return one(); }
           if (form === 'arrow') {
             const read = (bytes) => arrowLib(o.arrow).then((A) => rdpArrowPage(A, bytes));
-            if (bridge) { return bridge.request('POST', '/tables/' + table + '/query', query, 'arrow').then(read); }
-            return f(base + '/tables/' + table + '/query', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: ARROW, 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) })
-              .then((r) => (r.status === 200 ? r.arrayBuffer().then((b) => read(new Uint8Array(b))) : failed(r)));
+            if (bridge) { return bridge.request('POST', path, query, 'arrow').then(read); }
+            return ask(ARROW).then((r) => (r.status === 200 ? r.arrayBuffer().then((b) => read(new Uint8Array(b))) : failed(r)));
           }
-          if (bridge) { return send('POST', '/tables/' + table + '/query', query); }
-          return f(base + '/tables/' + table + '/query', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/x-ndjson', 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) })
-            .then((r) => (r.status === 200 ? r.text().then(rdpNdjsonPage) : failed(r)));
+          if (bridge) { return one(); }
+          return ask('application/x-ndjson').then((r) => (r.status === 200 ? r.text().then(rdpNdjsonPage) : failed(r)));
         });
       };
       const failed = (r) => r.text().then((t) => { let doc = null; try { doc = t ? JSON.parse(t) : null; } catch (e) { doc = null; } throw new RdpError(r.status, (doc && doc.error) || null); });
@@ -752,7 +790,39 @@
             historical = !!p.historical;
             if (p.version) { version = p.version; }
             if (o.onNotices) { o.onNotices(notices.slice()); }
-            return { rows: rdpRows(p), version: p.version || null, total: typeof p.total === 'number' ? p.total : null, next: p.next || null, notices: notices.slice(), historical: historical, totals: p.totals || null };
+            return { rows: rdpRows(p), version: p.version || null, total: typeof p.total === 'number' ? p.total : null, next: p.next || null, notices: notices.slice(), historical: historical, totals: p.totals || null,
+              hidden: typeof p.hidden === 'number' ? p.hidden : null, more: p.more === true };
+          });
+        },
+        sample(spec) {
+          spec = spec || {};
+          const wantSample = spec.top !== undefined || spec.by !== undefined, wantAround = !!spec.around, bad = (message) => Promise.reject(new RdpError(0, { code: 'rdp.query.invalid', message }));
+          if (!wantSample && !wantAround) { return bad('A sample needs top and by, or around.'); }
+          if (wantSample && !(spec.top >= 1 && spec.by)) { return bad('A sample is {top: from 1, by: a numeric column}.'); }
+          return self.schema().then((s) => {
+            const can = s.can || [], need = (op, why) => { if (!can.includes(op)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot be ' + why + '.', operation: op }); } };
+            if (wantSample) { need('sample', 'sampled'); }
+            if (wantAround) { need('around', 'read around a node'); }
+            const kinds = kindsOf(s), q = {}, filter = filterOf(spec.filter, kinds), fixed = o.query && o.query.filter;      // only the filter of the fixed query: sort, limit and columns are invalid with a sample
+            if (filter || fixed) { q.filter = filter && fixed ? op('&&', fixed, filter) : filter || fixed; }
+            if (wantSample) { q.sample = { top: spec.top, by: spec.by }; const keep = filterOf(spec.keep, kinds); if (keep) { q.sample.keep = keep; } }
+            if (wantAround) { q.around = { node: String(spec.around.node) }; if (spec.around.hops !== undefined) { q.around.hops = spec.around.hops; } if (spec.around.dir) { q.around.dir = spec.around.dir; } }
+            return self.page(q).then((p) => ({ rows: p.rows, hidden: p.hidden, total: p.total, version: p.version }));
+          });
+        },
+        distinct(column, opts) {
+          opts = opts || {};
+          return self.schema().then((s) => {
+            if (!(s.can || []).includes('distinct')) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot list distinct values.', operation: 'distinct' }); }
+            if ((s.columns || []).some((c) => c.name === column && c.masked)) {
+              const message = 'Cannot list ' + column + ': the column is restricted for you.';
+              if (o.onRefused) { o.onRefused(message); }
+              throw new RdpError(403, { code: 'rdp.forbidden', message, column, operation: 'distinct' });
+            }
+            const q = { distinct: Object.assign({ col: column }, opts.limit !== undefined ? { limit: opts.limit } : null, opts.search ? { search: String(opts.search) } : null, opts.counts ? { counts: true } : null) };
+            const filter = filterOf(opts.filter, kindsOf(s)), fixed = o.query && o.query.filter;
+            if (filter || fixed) { q.filter = filter && fixed ? op('&&', fixed, filter) : filter || fixed; }
+            return self.page(q).then((p) => ({ values: p.rows.map((r) => (opts.counts ? { value: r[column], count: r.count } : { value: r[column] })), more: p.more }));
           });
         },
         getRows(req) {
@@ -772,8 +842,7 @@
             refuse('group', req.rowGroupCols);
             const need = (cap, why) => { if (!can.includes(cap)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot ' + why + '.', operation: cap }); } };
             if (req.sortModel.length) { need('sort', 'sort'); }
-            const kinds = {};
-            (s.columns || []).forEach((c) => { kinds[c.name] = /^decimal/.test(c.type) ? 'decimal' : /^(int|integer|number|float|double|long)/.test(c.type) ? 'number' : /^(date|timestamp)/.test(c.type) ? 'date' : c.type === 'list' ? 'list' : 'text'; });
+            const kinds = kindsOf(s);
             const quickColumns = (s.columns || []).filter((c) => c.type === 'string' && !c.masked).map((c) => c.name);
             let filter = toRdpFilter(req.filterModel, { quickFilter: req.quickFilter, quickColumns: quickColumns, kinds: kinds });
             if (filter) { need('filter', 'filter'); }
@@ -836,6 +905,13 @@
             last = version || s.version || { epoch: '', seq: 0 };
             const resync = (reason, expired) => { if (!stopped) { stopped = true; stopHook(); fn(Object.assign({ type: 'resync', reason: reason }, expired ? { expired: true } : {})); } };
             const handle = (fr) => {
+              if (fr.t === 'fidelity') {                                   // the host sends the latest change per row, not every change: a notice, until it is full again
+                const reduced = fr.mode !== 'full';
+                notices = notices.filter((n) => n.id !== 'rdp.fidelity').concat(reduced ? normalizeNotices([{ id: 'rdp.fidelity', text: 'Reduced detail: the latest change of each row, not every change.', tone: 'warn' }]) : []);
+                if (o.onNotices) { o.onNotices(notices.slice()); }
+                fn({ type: 'notice', notices: notices.slice(), fidelity: fr.mode });
+                return;
+              }
               if (fr.t === 'gap') { resync('gap', fr.expired === true); return; }
               if (fr.t !== 'msg') { return; }
               if (fr.epoch !== last.epoch) { resync('another epoch'); return; }
@@ -848,7 +924,7 @@
               if (Array.isArray(d.top)) { m.top = d.top; }                               // PROTOCOL 16: keys to insert first
               fn(m);
             };
-            const opts = { fetch: f, base: base, headers: o.headers, table: o.table, after: last, filter: o.filter, everyMs: o.everyMs, window: o.window, bridge: bridge, subscribe: o.subscribe,
+            const opts = { fetch: f, base: base, headers: o.headers, table: o.table, after: last, filter: o.filter, everyMs: o.everyMs, window: o.window, bridge: bridge, subscribe: o.events ? rdpHubSubscribe(o.events) : o.subscribe,
               onFrame: (fr) => { if (fr.t === 'subd') { subId = fr.sub; return; } handle(fr); },
               onError: (e) => { if (!stopped) { fn({ type: 'error', error: e }); } },
               onEnd: () => { if (!stopped) { resync('the stream ended'); } } };
@@ -881,6 +957,38 @@
     }
     function isRdpSource(s) { return !!s && typeof s.baseDocument === 'function' && typeof s.notices === 'function'; }
     return { "rdpRows": rdpRows, "toRdpFilter": toRdpFilter, "toRdpSort": toRdpSort, "ulid": ulid, "rdpKeyId": rdpKeyId, "rdpSource": rdpSource, "isRdpSource": isRdpSource };
+  })();
+  /* ---- src/drishti_rdp-graph.js ---- */
+  __m["src/drishti_rdp-graph.js"] = (function () {
+    var rdpSource = __m["src/drishti_rdp.js"].rdpSource, toRdpFilter = __m["src/drishti_rdp.js"].toRdpFilter;
+    const CHUNK = 500;
+    const treeOf = (f) => (!f ? undefined : f.op !== undefined || f.col !== undefined || f.lit !== undefined ? f : toRdpFilter(f) || undefined);
+    function rdpGraph(o) {
+      if (!o || !o.name) { throw new Error('rdpGraph needs the graph\'s name (its tables are name.nodes and name.edges)'); }
+      const nodes = rdpSource(Object.assign({}, o, { table: o.name + '.nodes' })), edges = rdpSource(Object.assign({}, o, { table: o.name + '.edges' }));
+      const readAll = (query, rows) => edges.page(Object.assign({ limit: 5000 }, query)).then((p) => { rows = (rows || []).concat(p.rows); return p.next ? readAll(Object.assign({}, query, { cursor: p.next }), rows) : rows; });
+      const finish = (rows, hidden) => edges.schema().then((s) => {
+        const g = s.graph || {}, a = g.source || 'source', b = g.target || 'target', ids = Array.from(new Set([].concat(...rows.map((r) => [String(r[a]), String(r[b])]))));
+        return ids.reduce((acc, _, i) => (i % CHUNK ? acc : acc.then((all) => nodes.page({ filter: { op: 'in', args: [{ col: 'id' }, { list: ids.slice(i, i + CHUNK).map((v) => ({ lit: v })) }] }, limit: CHUNK }).then((p) => all.concat(p.rows)))), Promise.resolve([]))
+          .then((got) => {
+            const known = new Set(got.map((n) => String(n.id))), keep = rows.filter((r) => known.has(String(r[a])) && known.has(String(r[b])));
+            return { nodes: got, edges: keep.map((r) => Object.assign({}, r, { source: String(r[a]), target: String(r[b]) })), hidden: hidden, dropped: rows.length - keep.length };
+          });
+      });
+      return {
+        nodes: nodes, edgeSource: edges,
+        schema() { return Promise.all([nodes.schema(), edges.schema()]).then(([n, e]) => ({ nodes: n, edges: e, graph: e.graph || null })); },
+        load(q) {
+          q = q || {};
+          return edges.can().then((can) => (can.includes('sample') && q.top !== undefined ? edges.sample({ top: q.top, by: q.by, keep: q.keep, filter: q.filter }).then((r) => finish(r.rows, r.hidden))
+            : readAll(treeOf(q.filter) ? { filter: treeOf(q.filter) } : {}).then((rows) => finish(rows, null))));
+        },
+        expand(q) {
+          return edges.sample({ around: { node: String(q.id), hops: q.hops, dir: q.dir }, top: q.top, by: q.by, keep: q.keep, filter: q.filter }).then((r) => finish(r.rows, r.hidden));
+        }
+      };
+    }
+    return { "rdpGraph": rdpGraph };
   })();
   /* ---- src/drishti_rdp-live.js ---- */
   __m["src/drishti_rdp-live.js"] = (function () {
@@ -953,7 +1061,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "ARROW_MEDIA": __m["src/drishti_arrow.js"].ARROW_MEDIA, "ARROW_VENDOR": __m["src/drishti_arrow.js"].ARROW_VENDOR, "arrowLib": __m["src/drishti_arrow.js"].arrowLib, "readColumn": __m["src/drishti_arrow.js"].readColumn, "DataFrame": __m["src/drishti_arrow.js"].DataFrame, "fromArrow": __m["src/drishti_arrow.js"].fromArrow, "fromArrowTable": __m["src/drishti_arrow.js"].fromArrowTable, "fromJson": __m["src/drishti_arrow.js"].fromJson, "readResponse": __m["src/drishti_arrow.js"].readResponse, "fetchFrame": __m["src/drishti_arrow.js"].fetchFrame, "ArrowClient": __m["src/drishti_arrow.js"].ArrowClient, "binCounts": __m["src/drishti_data-compute.js"].binCounts, "DATA_WORKER": __m["src/drishti_data-worker-client.js"].DATA_WORKER, "frameFromWorker": __m["src/drishti_data-worker-client.js"].frameFromWorker, "DataWorker": __m["src/drishti_data-worker-client.js"].DataWorker, "rowRequest": __m["src/drishti_sources.js"].rowRequest, "memorySource": __m["src/drishti_sources.js"].memorySource, "restSource": __m["src/drishti_sources.js"].restSource, "serverSideSource": __m["src/drishti_sources.js"].serverSideSource, "arrowSource": __m["src/drishti_sources.js"].arrowSource, "liveSource": __m["src/drishti_sources.js"].liveSource, "readAll": __m["src/drishti_sources.js"].readAll, "rdpRows": __m["src/drishti_rdp.js"].rdpRows, "toRdpFilter": __m["src/drishti_rdp.js"].toRdpFilter, "toRdpSort": __m["src/drishti_rdp.js"].toRdpSort, "rdpKeyId": __m["src/drishti_rdp.js"].rdpKeyId, "rdpSource": __m["src/drishti_rdp.js"].rdpSource, "isRdpSource": __m["src/drishti_rdp.js"].isRdpSource, "ulid": __m["src/drishti_rdp.js"].ulid, "RdpError": __m["src/drishti_rdp-wire.js"].RdpError, "RdpBridge": __m["src/drishti_rdp-wire.js"].RdpBridge, "rdpArrowPage": __m["src/drishti_rdp-wire.js"].rdpArrowPage, "rdpNdjsonPage": __m["src/drishti_rdp-wire.js"].rdpNdjsonPage, "rdpFollow": __m["src/drishti_rdp-wire.js"].rdpFollow, "sseFrames": __m["src/drishti_rdp-wire.js"].sseFrames, "rdpSpec": __m["src/drishti_rdp-live.js"].rdpSpec, "rdpLiveSet": __m["src/drishti_rdp-live.js"].rdpLiveSet };
+    return { "ARROW_MEDIA": __m["src/drishti_arrow.js"].ARROW_MEDIA, "ARROW_VENDOR": __m["src/drishti_arrow.js"].ARROW_VENDOR, "arrowLib": __m["src/drishti_arrow.js"].arrowLib, "readColumn": __m["src/drishti_arrow.js"].readColumn, "DataFrame": __m["src/drishti_arrow.js"].DataFrame, "fromArrow": __m["src/drishti_arrow.js"].fromArrow, "fromArrowTable": __m["src/drishti_arrow.js"].fromArrowTable, "fromJson": __m["src/drishti_arrow.js"].fromJson, "readResponse": __m["src/drishti_arrow.js"].readResponse, "fetchFrame": __m["src/drishti_arrow.js"].fetchFrame, "ArrowClient": __m["src/drishti_arrow.js"].ArrowClient, "binCounts": __m["src/drishti_data-compute.js"].binCounts, "DATA_WORKER": __m["src/drishti_data-worker-client.js"].DATA_WORKER, "frameFromWorker": __m["src/drishti_data-worker-client.js"].frameFromWorker, "DataWorker": __m["src/drishti_data-worker-client.js"].DataWorker, "rowRequest": __m["src/drishti_sources.js"].rowRequest, "memorySource": __m["src/drishti_sources.js"].memorySource, "restSource": __m["src/drishti_sources.js"].restSource, "serverSideSource": __m["src/drishti_sources.js"].serverSideSource, "arrowSource": __m["src/drishti_sources.js"].arrowSource, "liveSource": __m["src/drishti_sources.js"].liveSource, "readAll": __m["src/drishti_sources.js"].readAll, "rdpRows": __m["src/drishti_rdp.js"].rdpRows, "toRdpFilter": __m["src/drishti_rdp.js"].toRdpFilter, "toRdpSort": __m["src/drishti_rdp.js"].toRdpSort, "rdpKeyId": __m["src/drishti_rdp.js"].rdpKeyId, "rdpSource": __m["src/drishti_rdp.js"].rdpSource, "isRdpSource": __m["src/drishti_rdp.js"].isRdpSource, "ulid": __m["src/drishti_rdp.js"].ulid, "rdpGraph": __m["src/drishti_rdp-graph.js"].rdpGraph, "RdpError": __m["src/drishti_rdp-wire.js"].RdpError, "RdpBridge": __m["src/drishti_rdp-wire.js"].RdpBridge, "rdpHubSubscribe": __m["src/drishti_rdp-wire.js"].rdpHubSubscribe, "rdpArrowPage": __m["src/drishti_rdp-wire.js"].rdpArrowPage, "rdpNdjsonPage": __m["src/drishti_rdp-wire.js"].rdpNdjsonPage, "rdpFollow": __m["src/drishti_rdp-wire.js"].rdpFollow, "sseFrames": __m["src/drishti_rdp-wire.js"].sseFrames, "rdpSpec": __m["src/drishti_rdp-live.js"].rdpSpec, "rdpLiveSet": __m["src/drishti_rdp-live.js"].rdpLiveSet };
   })();
   return Object.freeze(Object.assign({ library: "drishti-data", version: "3.5.0-dev" }, __m["src/drishti_index.js"]));
 });

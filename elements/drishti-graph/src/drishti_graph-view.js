@@ -19,7 +19,7 @@
    types drawn or not, the encodings, the layout, the mode and the density, Explain (the host's hook, drawn by drishti-core's
    renderExplain), export (PNG, SVG, CSV, JSON), the adjacency table, live changes drawn at most once a throttle window, the terminal's
    command line, and the state for a host to keep. */
-import { h, renderExplain, announce, normalizeNotices, download as saveFile, selectionTopic, bus as sharedBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
+import { h, renderExplain, announce, download as saveFile, selectionTopic, bus as sharedBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
 import { GraphBase } from './drishti_graph-base.js';
 import { GRAPH_MODES, answerLine, inspectorContent, renderCaption } from './drishti_graph-chrome.js';
 import { shortestPath } from './drishti_graph-algo.js';
@@ -265,15 +265,12 @@ export class Graph extends GraphBase {
   }
 
   /**
-   * Sets the notices on the card: [{id, text, tone}] (tone ok is good); each is announced once, when its id first appears or its words change.
+   * Sets the notices under the canvas: [{id, text, tone}] (tone ok is good). The slot is a polite live region: a notice is read once, when its id
+   * first appears or its words change, and a list set again unchanged touches nothing.
    * @param {Array<{id: string, text: string, tone: ?string}>} list
    * @returns {void}
    */
-  setNotices(list) {
-    const before = new Map(this.notices.list().map((x) => [x.id, x.text]));
-    this.notices.set(list);
-    normalizeNotices(list).forEach((x) => { if (before.get(x.id) !== x.text) { announce(x.text); } });
-  }
+  setNotices(list) { this.notices.set(list); }
 
   // ---- the diff -----------------------------------------------------------------------------------------------------------------
   /**

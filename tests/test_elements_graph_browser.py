@@ -443,3 +443,109 @@ def test_five_thousand_nodes_and_twenty_thousand_edges(browsers):
         print("\n# drishti-graph, 5,000 nodes / 20,000 edges in the browser:", big)
         await shot(pg, "drishti-graph-5000.png")
     run(browsers, body, "view=big")
+
+
+SAID = """() => { window.__said = []; new MutationObserver(() => { const r = document.querySelector('[data-drishti-live=polite]'); if (r && r.textContent) { window.__said.push(r.textContent); } })
+  .observe(document.body, { subtree: true, childList: true, characterData: true }); }"""
+
+
+def test_wave2_edge_words_caption_expand_around_notices_and_forced_colours(browsers):
+    """3.5 (lane G): edge statuses with a dash and an end in the legend, the table and the SVG; the caption holds the host's own count; Expand around
+    adds what the host sent and says so once; notices on the graph and the grid card; the legend's line samples survive forced colours."""
+    async def body(pg):
+        G = "window.__harness.graphs.wave2"
+        await pg.evaluate(SAID)
+        leg = await pg.evaluate(f"() => {G}.legend().edges")
+        words = {e["key"]: e for e in leg}
+        assert words["denied"]["line"] == "dashed" and words["denied"]["end"] == "cross" and words["denied"]["count"] >= 1, leg
+        assert words["pending"]["line"] == "dotted", leg
+        assert await pg.locator(".dn-legend [data-edge='denied'] .dn-eline-dashed").count() == 1
+        assert "Denied" in await pg.locator(".dn-legend [data-edge='denied']").text_content()
+        # forced colours: the line style and the end glyph carry the meaning, so they are still there
+        await pg.emulate_media(forced_colors="active")
+        assert await pg.evaluate("() => getComputedStyle(document.querySelector('.dn-legend .dn-eline-dashed')).borderTopStyle") == "dashed"
+        assert await pg.locator(".dn-legend [data-edge='denied'] .dn-eend-cross").text_content() == "✕"
+        await pg.emulate_media(forced_colors="none")
+        # the adjacency table (the text alternative) carries the words
+        await pg.click("#g-wave2 [data-tool='table']")
+        await pg.wait_for_function("() => document.querySelector('#g-wave2 .dn-adj').textContent.includes('Denied')", timeout=10000)
+        # the caption is the host's number, never counted here
+        assert await pg.locator("#g-wave2 .dn-caption[role='status']").is_visible()
+        cap = await pg.locator("#g-wave2 .dn-caption").text_content()
+        shown = await pg.evaluate(f"() => {G}.visibleEdges().length")
+        assert cap == f"{shown} of {shown + 40} edges shown; 40 hidden", cap
+        # Expand around: what the host sent is added, its `hidden` sets the caption, announced once
+        node = await pg.evaluate(f"() => {G}.visibleNodes().find((n) => n.type === 'set').id")
+        await pg.evaluate(f"([id]) => {G}.select([id])", [node])
+        await pg.click("#g-wave2 .dn-insp [data-act='expandaround']")
+        await pg.wait_for_function(f"() => {G}.model.node('{node}/W') !== null", timeout=10000)
+        await pg.wait_for_function("() => document.querySelector('#g-wave2 .dn-caption').textContent.endsWith('; 17 hidden')", timeout=10000)
+        await pg.wait_for_function("() => window.__said.some((t) => t.startsWith('Expanded around'))", timeout=5000)
+        assert sum(1 for t in await pg.evaluate("() => window.__said") if t.startswith("Expanded around")) == 1
+        assert await pg.evaluate("() => window.__harness.wave2.expands") == [node]
+        # the key (Shift+E on the focused node) asks again
+        await pg.evaluate(f"([id]) => {G}.setFocus(id)", [node])
+        await pg.focus("#g-wave2 canvas.dn-canvas")
+        await pg.keyboard.press("Shift+E")
+        await pg.wait_for_function("() => window.__harness.wave2.expands.length === 2", timeout=10000)
+        # notices on the graph and the grid card: a status line, tone ok is good, set again unchanged touches nothing
+        assert "two desks are missing" in await pg.locator("#g-wave2 .drishti-notices[role='status'] .drishti-notice-warn").text_content()
+        assert await pg.locator("#grid-wave2 .drishti-notices[role='status'] .drishti-notice-good").count() == 1
+        for host, call in (("#g-wave2", "window.__harness.graphs.wave2.setNotices"), ("#grid-wave2", "window.__harness.wave2.grid.setNotices")):
+            n = await pg.evaluate("""async ([host, call]) => {
+                const fn = call.split('.').reduce((o, k) => o[k], window), owner = call.split('.').slice(0, -1).reduce((o, k) => o[k], window);
+                const el = document.querySelector(host + ' .drishti-notices'); let n = 0;
+                fn.call(owner, [{ id: 'a', text: 'Same words', tone: 'ok' }]);
+                const mo = new MutationObserver((l) => { n += l.length; }); mo.observe(el, { subtree: true, childList: true, characterData: true, attributes: true });
+                fn.call(owner, [{ id: 'a', text: 'Same words', tone: 'ok' }]); fn.call(owner, [{ id: 'a', text: 'Same words', tone: 'ok' }]);
+                await new Promise((r) => setTimeout(r, 60)); mo.disconnect(); return n; }""", [host, call])
+            assert n == 0, (host, n)
+        await shot(pg, "drishti-graph-wave2.png", full=True)
+    run(browsers, body, "view=wave2")
+
+
+def test_wave2_diff_marks_the_change_table_changes_only_and_clear_restores_the_data(browsers):
+    async def body(pg):
+        G = "window.__harness.graphs.wave2"
+        before = await pg.evaluate(f"() => JSON.stringify({G}.model.toData())")
+        ids = await pg.evaluate(f"() => {{ const ns = {G}.model.nodeList().filter((n) => n.type === 'set'); return [ns[0].id, ns[1].id]; }}")
+        got = await pg.evaluate(f"""(ids) => {G}.diff({{ added: {{ nodes: [{{ id: 'NEW-1', label: 'A new set', type: 'set' }}] }}, removed: {{ nodes: [ids[0]] }},
+            changed: {{ nodes: [{{ id: ids[1], fields: ['exposure', 'risk'] }}] }} }}, {{ label: 'Against yesterday' }})""", ids)
+        assert (got["added"], got["removed"], got["changed"], got["unknown"]) == (1, 1, 1, []), got
+        await pg.wait_for_function(f"() => {G}.model.node('NEW-1') !== null")
+        # the legend counts, the table lists them with the changed fields, the glyphs are words too
+        assert await pg.locator("#g-wave2 .dn-change-keys li").count() == 3
+        assert "1 added" in await pg.locator("#g-wave2 [data-change='added']").text_content()
+        await pg.click("#g-wave2 .dn-tab[data-tab='changes']")
+        await pg.wait_for_function(f"() => {G}.tables.grid.model.rowCount() === 3", timeout=10000)
+        rows = await pg.evaluate(f"() => Array.from({{ length: 3 }}, (_, i) => {G}.tables.grid.model.rowAt(i)).map((x) => [x.row.what, x.row.change, x.row.fields])")
+        assert sorted(rows) == [["Node", "added", ""], ["Node", "changed", "exposure, risk"], ["Node", "removed", ""]], rows
+        # a change of unknown ids is reported, not drawn
+        assert (await pg.evaluate(f"() => {G}.diff({{ removed: {{ nodes: ['nope'] }} }}).unknown")) == ["nope"]
+        assert await pg.evaluate(f"() => {G}.model.node('NEW-1')") is None            # the earlier diff's addition left with it
+        await pg.evaluate(f"([a, b]) => {G}.diff({{ added: {{ nodes: [{{ id: 'NEW-1', label: 'A new set', type: 'set' }}] }}, removed: {{ nodes: [a] }}, changed: {{ nodes: [{{ id: b, fields: ['x'] }}] }} }})", ids)
+        total = await pg.evaluate(f"() => {G}.visibleNodes().length")
+        await pg.evaluate(f"() => {G}.setChangesOnly(true)")
+        await pg.wait_for_function(f"() => {G}.visibleNodes().length < {total}")
+        assert await pg.evaluate(f"() => {G}.visibleNodes().length") <= 3
+        await shot(pg, "drishti-graph-diff.png")
+        await pg.evaluate(f"() => {G}.setChangesOnly(false)")
+        await pg.wait_for_function(f"() => {G}.visibleNodes().length === {total}")
+        await pg.evaluate(f"() => {G}.clearDiff()")
+        await pg.wait_for_function(f"() => !{G}.diffNow().active")
+        assert await pg.evaluate(f"() => JSON.stringify({G}.model.toData())") == before        # the data is exactly what it was
+        assert await pg.locator("#g-wave2 .dn-tab[data-tab='changes']").count() == 0
+        assert await ev(pg, "diffChanged") >= 4
+    run(browsers, body, "view=wave2")
+
+
+def test_wave2_flowing_edges_stop_under_reduced_motion(browsers):
+    async def moving(pg):
+        await pg.wait_for_function("() => window.__harness.graphs.wave2.flowTimer !== 0", timeout=10000)      # pending edges flow while the view animates
+    run(browsers, moving, "view=wave2")
+
+    async def still(pg):
+        await frame(pg)
+        assert await pg.evaluate("() => window.__harness.graphs.wave2.flowTimer") == 0
+        assert await pg.evaluate("() => window.__harness.graphs.wave2.stats().drawnEdges") > 0
+    run(browsers, still, "view=wave2", reduced=True)

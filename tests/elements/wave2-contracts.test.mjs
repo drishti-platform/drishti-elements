@@ -29,4 +29,21 @@ test('lane T: the Sequence model steps, folds groups and applies transactions (C
   assert.equal(typeof S.defineSequenceElement, 'function');
 });
 test.todo('lane V: spans, sequence, thread and board kinds paint from contract 1.4 records (C3)');
-test.todo('lane G: rdpSource sends sample, around and distinct only when the table declares them (C4)');
+test('lane G: rdpSource sends sample, around and distinct only when the table declares them (C4)', async () => {
+  const D = await import('../../elements/drishti-data/src/drishti_index.js');
+  const asked = [];
+  const mk = (can) => D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'g.edges', fetch: (url, init) => {
+    asked.push((init.method || 'GET') + ' ' + url.replace('http://h/rdp', ''));
+    const body = url.endsWith('/tables/g.edges') ? { name: 'g.edges', key: ['id'], can, columns: [{ name: 'id', type: 'string' }] } : url.endsWith('/rdp') ? {} : { rows: [], hidden: 0, more: false };
+    return Promise.resolve({ status: 200, text: () => Promise.resolve(JSON.stringify(body)) });
+  } });
+  const none = mk(['filter']);
+  for (const [op, call] of [['sample', () => none.sample({ top: 5, by: 'w' })], ['around', () => none.sample({ around: { node: 'a' } })], ['distinct', () => none.distinct('id')]]) {
+    await assert.rejects(call(), (e) => e.code === 'rdp.query.unsupported' && e.error.operation === op);
+  }
+  assert.ok(!asked.some((a) => a.startsWith('POST')));
+  const all = mk(['filter', 'sample', 'around', 'distinct']);
+  assert.equal((await all.sample({ top: 5, by: 'w' })).hidden, 0);
+  assert.equal((await all.distinct('id')).more, false);
+  assert.equal(asked.filter((a) => a.startsWith('POST')).length, 2);
+});

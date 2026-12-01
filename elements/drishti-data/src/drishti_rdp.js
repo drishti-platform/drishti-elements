@@ -27,7 +27,8 @@
      asOf, historical                      a time or a position read (needs asof), or a version {epoch, seq} read again (needs snapshot,
                                            consistent paging: not historical); an answer that says historical is never followed or written
      capabilities                          a capability the table does not declare is never used (PROTOCOL 2): asof, snapshot, sort,
-                                           filter, group, offset, changes, changes.filter, changes.window, write
+                                           filter, group, offset, changes, changes.filter, changes.window, write, sample, around, distinct
+     sample, distinct                      a sampled edges table (and the host's count of what it did not send), a column's distinct values
      addresses                             only the configured base, on the page's origin or one in `allow` (PROTOCOL 9; rdp.forbidden)
      changes                               subscribe(fn): keyed patches in order of seq, resync on a gap, another epoch or a seq jump
      write                                 a change to a live table with its id (a ULID), answered applied, queued, held or refused
@@ -43,7 +44,7 @@
 import { registerMaskReasons, normalizeNotices, fetcher } from '../../drishti-core/src/drishti_index.js';
 import { rowRequest } from './drishti_sources.js';
 import { arrowLib } from './drishti_arrow.js';
-import { RdpError, RdpBridge, rdpArrowPage, rdpNdjsonPage, rdpFollow } from './drishti_rdp-wire.js';
+import { RdpError, RdpBridge, rdpArrowPage, rdpNdjsonPage, rdpFollow, rdpHubSubscribe } from './drishti_rdp-wire.js';
 
 /**
  * The rows of a page as objects, from either JSON form (columnar-by-row or objects).
@@ -131,6 +132,20 @@ export function toRdpSort(sortModel) {
   return (sortModel || []).map((s) => ({ col: s.colId, dir: s.sort === 'desc' ? 'desc' : 'asc' }));
 }
 
+/** The kind of each column of a schema, for the filter (text, number, decimal, date, list). */
+function kindsOf(s) {
+  const kinds = {};
+  (s.columns || []).forEach((c) => { kinds[c.name] = /^decimal/.test(c.type) ? 'decimal' : /^(int|integer|number|float|double|long)/.test(c.type) ? 'number' : /^(date|timestamp)/.test(c.type) ? 'date' : c.type === 'list' ? 'list' : 'text'; });
+  return kinds;
+}
+
+/** A filter given as a ready tree (it has op, col or lit) as it is, a filter model through toRdpFilter, nothing as null. */
+function filterOf(f, kinds) {
+  if (!f || typeof f !== 'object') { return null; }
+  if (f.op !== undefined || f.col !== undefined || f.lit !== undefined) { return f; }
+  return toRdpFilter(f, { kinds: kinds });
+}
+
 const AGG = { sum: 'sum', min: 'min', max: 'max', avg: 'avg', count: 'count', distinct: 'distinct', median: 'median' };
 const ARROW = 'application/vnd.apache.arrow.stream';
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -212,6 +227,7 @@ function asOfAllowed(s, v) {
  * @param {Object} [o.filter] (live) a filter tree for the change stream: only the matching rows (needs changes.filter)
  * @param {number} [o.everyMs] (live) conflate the change stream to at most one message per everyMs (PROTOCOL 8.4)
  * @param {{keys: Array, top: boolean}} [o.window] (live) a windowed stream: only the patches of the keys the page shows (needs changes.window)
+ * @param {{subscribe: function(string, function, Object): *, on: function(string, function): *}} [o.events] a drishti-events hub (duck-typed, nothing imported): the changes follow on the topic rdp.<table> with the hub's resume; wins over `subscribe`, the bridge and the minimal SSE
  * @param {function} [o.subscribe] a host's own change stream: (table, after, onFrame, onError, {filter, everyMs, window}) => stop
  * @returns {Object} a DataSource with schema(), baseDocument(), notices(), historical(), restrictedColumns(), setAsOf(v), write(change),
  *   subscribe(fn) and the capabilities the table declares
@@ -234,19 +250,29 @@ export function rdpSource(o) {
       return doc;
     }));
   /** One page in the row form asked (Arrow only of a table whose can has arrow), read into the JSON page. */
+  // PROTOCOL 4: GET {base}/tables/{name}/rows is the one read every host offers; it carries limit, cursor, offset and asOf (text). A read with
+  // anything else (a filter, a sort, a group, columns, params, a sample ...) is the query document; over the bridge a read is always a query.
+  const PLAIN = ['limit', 'cursor', 'offset', 'asOf'];
+  const rowsPath = (query) => {
+    if (bridge || !query || Object.keys(query).some((k) => query[k] !== undefined && PLAIN.indexOf(k) < 0) || (query.asOf !== undefined && typeof query.asOf !== 'string')) { return null; }
+    const qs = PLAIN.filter((k) => query[k] !== undefined && query[k] !== null).map((k) => k + '=' + encodeURIComponent(String(query[k]))).join('&');
+    return '/tables/' + table + '/rows' + (qs ? '?' + qs : '');
+  };
   const rowsOf = (query) => {
-    if (form === 'json') { return send('POST', '/tables/' + table + '/query', query); }
+    const get = rowsPath(query), path = '/tables/' + table + '/query';
+    const one = () => send(get ? 'GET' : 'POST', get || path, get ? undefined : query);
+    if (form === 'json') { return one(); }
+    const ask = (accept) => (get ? f(base + get, { method: 'GET', credentials: 'same-origin', headers: Object.assign({ Accept: accept }, o.headers) })
+      : f(base + path, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: accept, 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) }));
     return self.schema().then((s) => {
-      if (form === 'arrow' && !(s.can || []).includes('arrow')) { return send('POST', '/tables/' + table + '/query', query); }
+      if (form === 'arrow' && !(s.can || []).includes('arrow')) { return one(); }
       if (form === 'arrow') {
         const read = (bytes) => arrowLib(o.arrow).then((A) => rdpArrowPage(A, bytes));
-        if (bridge) { return bridge.request('POST', '/tables/' + table + '/query', query, 'arrow').then(read); }
-        return f(base + '/tables/' + table + '/query', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: ARROW, 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) })
-          .then((r) => (r.status === 200 ? r.arrayBuffer().then((b) => read(new Uint8Array(b))) : failed(r)));
+        if (bridge) { return bridge.request('POST', path, query, 'arrow').then(read); }
+        return ask(ARROW).then((r) => (r.status === 200 ? r.arrayBuffer().then((b) => read(new Uint8Array(b))) : failed(r)));
       }
-      if (bridge) { return send('POST', '/tables/' + table + '/query', query); }
-      return f(base + '/tables/' + table + '/query', { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: 'application/x-ndjson', 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) })
-        .then((r) => (r.status === 200 ? r.text().then(rdpNdjsonPage) : failed(r)));
+      if (bridge) { return one(); }
+      return ask('application/x-ndjson').then((r) => (r.status === 200 ? r.text().then(rdpNdjsonPage) : failed(r)));
     });
   };
   const failed = (r) => r.text().then((t) => { let doc = null; try { doc = t ? JSON.parse(t) : null; } catch (e) { doc = null; } throw new RdpError(r.status, (doc && doc.error) || null); });
@@ -287,7 +313,53 @@ export function rdpSource(o) {
         historical = !!p.historical;
         if (p.version) { version = p.version; }
         if (o.onNotices) { o.onNotices(notices.slice()); }
-        return { rows: rdpRows(p), version: p.version || null, total: typeof p.total === 'number' ? p.total : null, next: p.next || null, notices: notices.slice(), historical: historical, totals: p.totals || null };
+        return { rows: rdpRows(p), version: p.version || null, total: typeof p.total === 'number' ? p.total : null, next: p.next || null, notices: notices.slice(), historical: historical, totals: p.totals || null,
+          hidden: typeof p.hidden === 'number' ? p.hidden : null, more: p.more === true };
+      });
+    },
+    /**
+     * A sampled picture of an edges table (PROTOCOL 6.5): the edges `keep` matches, then the `top` heaviest by `by`; or, with `around`, the edges near a
+     * node. A table that lacks `sample` (or `around`) is refused here, before the host is asked. `keep` and `filter` are a filter model or a tree.
+     * Answers {rows, hidden, total, version}: hidden is the host's count of the matching edges it did not send (null: not said).
+     * @param {{top: number, by: string, keep: Object, around: {node: string, hops: number, dir: string}, filter: Object}} spec top and by together, or around
+     * @returns {Promise<{rows: Object[], hidden: ?number, total: ?number, version: ?Object}>}
+     */
+    sample(spec) {
+      spec = spec || {};
+      const wantSample = spec.top !== undefined || spec.by !== undefined, wantAround = !!spec.around, bad = (message) => Promise.reject(new RdpError(0, { code: 'rdp.query.invalid', message }));
+      if (!wantSample && !wantAround) { return bad('A sample needs top and by, or around.'); }
+      if (wantSample && !(spec.top >= 1 && spec.by)) { return bad('A sample is {top: from 1, by: a numeric column}.'); }
+      return self.schema().then((s) => {
+        const can = s.can || [], need = (op, why) => { if (!can.includes(op)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot be ' + why + '.', operation: op }); } };
+        if (wantSample) { need('sample', 'sampled'); }
+        if (wantAround) { need('around', 'read around a node'); }
+        const kinds = kindsOf(s), q = {}, filter = filterOf(spec.filter, kinds), fixed = o.query && o.query.filter;      // only the filter of the fixed query: sort, limit and columns are invalid with a sample
+        if (filter || fixed) { q.filter = filter && fixed ? op('&&', fixed, filter) : filter || fixed; }
+        if (wantSample) { q.sample = { top: spec.top, by: spec.by }; const keep = filterOf(spec.keep, kinds); if (keep) { q.sample.keep = keep; } }
+        if (wantAround) { q.around = { node: String(spec.around.node) }; if (spec.around.hops !== undefined) { q.around.hops = spec.around.hops; } if (spec.around.dir) { q.around.dir = spec.around.dir; } }
+        return self.page(q).then((p) => ({ rows: p.rows, hidden: p.hidden, total: p.total, version: p.version }));
+      });
+    },
+    /**
+     * A column's distinct values (PROTOCOL 6.6), ascending, null last. Needs `distinct` in the table's can; a restricted column is refused in words.
+     * Answers {values: [{value, count?}], more}: more is true when values beyond the limit exist.
+     * @param {string} column
+     * @param {{limit: number, search: string, counts: boolean, filter: Object}} [opts]
+     * @returns {Promise<{values: Array<{value: *, count: (number|undefined)}>, more: boolean}>}
+     */
+    distinct(column, opts) {
+      opts = opts || {};
+      return self.schema().then((s) => {
+        if (!(s.can || []).includes('distinct')) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot list distinct values.', operation: 'distinct' }); }
+        if ((s.columns || []).some((c) => c.name === column && c.masked)) {
+          const message = 'Cannot list ' + column + ': the column is restricted for you.';
+          if (o.onRefused) { o.onRefused(message); }
+          throw new RdpError(403, { code: 'rdp.forbidden', message, column, operation: 'distinct' });
+        }
+        const q = { distinct: Object.assign({ col: column }, opts.limit !== undefined ? { limit: opts.limit } : null, opts.search ? { search: String(opts.search) } : null, opts.counts ? { counts: true } : null) };
+        const filter = filterOf(opts.filter, kindsOf(s)), fixed = o.query && o.query.filter;
+        if (filter || fixed) { q.filter = filter && fixed ? op('&&', fixed, filter) : filter || fixed; }
+        return self.page(q).then((p) => ({ values: p.rows.map((r) => (opts.counts ? { value: r[column], count: r.count } : { value: r[column] })), more: p.more }));
       });
     },
     /** Every row the request matches: sort, filter and one level of grouping pushed down; the answer {rows, rowCount, notices, historical}. */
@@ -308,8 +380,7 @@ export function rdpSource(o) {
         refuse('group', req.rowGroupCols);
         const need = (cap, why) => { if (!can.includes(cap)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot ' + why + '.', operation: cap }); } };
         if (req.sortModel.length) { need('sort', 'sort'); }
-        const kinds = {};
-        (s.columns || []).forEach((c) => { kinds[c.name] = /^decimal/.test(c.type) ? 'decimal' : /^(int|integer|number|float|double|long)/.test(c.type) ? 'number' : /^(date|timestamp)/.test(c.type) ? 'date' : c.type === 'list' ? 'list' : 'text'; });
+        const kinds = kindsOf(s);
         const quickColumns = (s.columns || []).filter((c) => c.type === 'string' && !c.masked).map((c) => c.name);
         let filter = toRdpFilter(req.filterModel, { quickFilter: req.quickFilter, quickColumns: quickColumns, kinds: kinds });
         if (filter) { need('filter', 'filter'); }
@@ -383,6 +454,13 @@ export function rdpSource(o) {
         last = version || s.version || { epoch: '', seq: 0 };
         const resync = (reason, expired) => { if (!stopped) { stopped = true; stopHook(); fn(Object.assign({ type: 'resync', reason: reason }, expired ? { expired: true } : {})); } };
         const handle = (fr) => {
+          if (fr.t === 'fidelity') {                                   // the host sends the latest change per row, not every change: a notice, until it is full again
+            const reduced = fr.mode !== 'full';
+            notices = notices.filter((n) => n.id !== 'rdp.fidelity').concat(reduced ? normalizeNotices([{ id: 'rdp.fidelity', text: 'Reduced detail: the latest change of each row, not every change.', tone: 'warn' }]) : []);
+            if (o.onNotices) { o.onNotices(notices.slice()); }
+            fn({ type: 'notice', notices: notices.slice(), fidelity: fr.mode });
+            return;
+          }
           if (fr.t === 'gap') { resync('gap', fr.expired === true); return; }
           if (fr.t !== 'msg') { return; }
           if (fr.epoch !== last.epoch) { resync('another epoch'); return; }
@@ -395,7 +473,7 @@ export function rdpSource(o) {
           if (Array.isArray(d.top)) { m.top = d.top; }                               // PROTOCOL 16: keys to insert first
           fn(m);
         };
-        const opts = { fetch: f, base: base, headers: o.headers, table: o.table, after: last, filter: o.filter, everyMs: o.everyMs, window: o.window, bridge: bridge, subscribe: o.subscribe,
+        const opts = { fetch: f, base: base, headers: o.headers, table: o.table, after: last, filter: o.filter, everyMs: o.everyMs, window: o.window, bridge: bridge, subscribe: o.events ? rdpHubSubscribe(o.events) : o.subscribe,
           onFrame: (fr) => { if (fr.t === 'subd') { subId = fr.sub; return; } handle(fr); },
           onError: (e) => { if (!stopped) { fn({ type: 'error', error: e }); } },
           onEnd: () => { if (!stopped) { resync('the stream ended'); } } };

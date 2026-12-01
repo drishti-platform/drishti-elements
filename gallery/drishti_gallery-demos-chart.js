@@ -48,6 +48,8 @@
           marks: [{ when: 'hypothetical < -var99', as: 'point', tone: 'bad', name: 'Exception' }], zoom: { window: [150, 250] }, live: { throttleMs: 50 } },
         area: { kind: 'area', title: 'VaR by region, stacked', id: 'id', data: { rows: S.deskRegion }, x: 'desk', y: { field: 'var', format: 'money' }, series: { by: 'region' }, stack: true },
         bar: { kind: 'bar', title: 'VaR by desk, today and yesterday', id: 'id', data: { rows: S.deskVar }, x: 'desk', y: { format: 'money' }, series: [{ field: 'today', name: '2026-11-06' }, { field: 'yesterday', name: '2026-11-05', tone: 'muted' }], live: { throttleMs: 50 } },
+        bounds: { kind: 'bar', title: 'VaR by desk with its upper bound', subtitle: 'the bound is the row\'s own: one-sided, never summed', id: 'id', x: 'desk', y: { format: 'money' },
+          data: { rows: S.deskVar.map((r) => Object.assign({}, r, { upper: Math.round(r.today * 1.28) })) }, series: [{ field: 'today', name: 'VaR today', interval: { high: 'upper', label: 'at most' } }] },
         'bar-stacked': { kind: 'bar', title: 'VaR by desk and region, stacked to 100%', data: { rows: S.deskRegion }, x: 'desk', y: { field: 'var', format: 'money' }, series: { by: 'region' }, stack: 'percent' },
         'bar-horizontal': { kind: 'bar', title: 'VaR today, largest first', data: { rows: S.deskVar }, x: 'desk', y: { field: 'today', format: 'money' }, orient: 'horizontal', sort: 'value desc', labels: true, legend: 'none' },
         scatter: { kind: 'scatter', title: 'Trades: MTM against VaR', id: 'ID', data: { rows: S.trades }, x: { field: 'VAR', format: 'money', title: 'VaR' }, y: { field: 'MTM', format: 'money', title: 'MTM' }, colour: 'DESK' },
@@ -79,7 +81,7 @@
     });
   }
   GAL.chartSpecs = specs;
-  const GENERAL = ['line', 'area', 'bar', 'bar-stacked', 'bar-horizontal', 'scatter', 'bubble', 'pie', 'donut', 'heatmap', 'waterfall', 'histogram', 'boxplot', 'gauge', 'treemap', 'sankey', 'candlestick', 'layer'];
+  const GENERAL = ['line', 'area', 'bar', 'bounds', 'bar-stacked', 'bar-horizontal', 'scatter', 'bubble', 'pie', 'donut', 'heatmap', 'waterfall', 'histogram', 'boxplot', 'gauge', 'treemap', 'sankey', 'candlestick', 'layer'];
 
   /** The hooks every chart gets from the gallery: Explain from the stand-in server, downloads kept, a country's rows. */
   function hooks(ctx) {
@@ -136,7 +138,7 @@
     id: 'chart', title: 'Chart', summary: 'One engine-neutral spec over the vendored ECharts: every general kind, crosshair tooltips, legend toggles, drag-to-zoom, Explain on any mark, the data table, export, live updates.',
     extra: [{ name: 'sample', control: { kind: 'select', values: GENERAL }, desc: 'The kind (the chart harness\'s sample of each).' }],
     values: { sample: 'bar', mode: 'card', density: 'compact', height: 300, asOf: '2026-11-06' },
-    examples: [{ title: 'Bars, grouped', values: {} }, { title: 'A line with exceptions marked and zoom', values: { sample: 'line' } }, { title: 'A heatmap, diverging', values: { sample: 'heatmap' } },
+    examples: [{ title: 'Bars, grouped', values: {} }, { title: 'A line with exceptions marked and zoom', values: { sample: 'line' } }, { title: 'Bars with an upper bound (one-sided)', values: { sample: 'bounds' } }, { title: 'A heatmap, diverging', values: { sample: 'heatmap' } },
       { title: 'Sankey', values: { sample: 'sankey' } }, { title: 'The studio ', values: { mode: 'studio', sample: 'histogram' } }],
     build: function (values, ctx) {
       const all = specs(ctx), samples = ctx.memo('samples', () => { const o = {}; Object.keys(all).forEach((k) => { if (all[k].kind && !o[all[k].kind]) { o[all[k].kind] = all[k]; } }); return o; });

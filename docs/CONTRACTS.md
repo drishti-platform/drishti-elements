@@ -283,6 +283,15 @@ the table does not declare is never used: a text `asOf` needs `asof`, a version 
 or `changes.window`, a write `write`. Over the bridge the host's `welcome` stands for the base document and a `ping` is answered. Only the base on the
 page's origin, or on an origin the host lists in `allow`, is called; any other is `rdp.forbidden` before a request is made.
 
+**Graphs, sampling and distinct values (3.5).** `rdpSource.sample({top, by, keep?, around?, filter?})` and `rdpSource.distinct(column, {limit?, search?, counts?, filter?})`
+send the query fields `sample`, `around` and `distinct` of PROTOCOL 6.5 and 6.6, only when the table's `can` has the word (else `rdp.query.unsupported`
+with the `operation`, and nothing is asked). The answer's `hidden` (the host's count of matching edges it did not send) and `more` are read from the
+JSON page and from the Arrow metadata `rachana.hidden` and `rachana.more`. `rdpGraph({base, name})` reads `<name>.edges` by `sample`, then
+`<name>.nodes` by `id in [...]` in chunks of 500, and gives drishti-graph's `{nodes, edges, hidden}`; its `expand({id, hops?, dir?, top?, by?})` is the
+Graph's `expand` option. A plain read (no filter, sort, group, columns or params) is `GET {base}/tables/{name}/rows`; `rdpSource({events: hub})`
+follows a table on the topic `rdp.<table>` of a drishti-events hub (duck-typed: `subscribe(topic, fn, options)` and `on(topic, fn)`; a resync of the hub
+for the topic is a gap, a reduced fidelity a notice).
+
 ## Wave 2 shared contracts (3.5)
 
 Fixed by the lead so the lanes run apart; a lane fills them and never changes them. The typed shapes live in the part stubs.

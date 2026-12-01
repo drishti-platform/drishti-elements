@@ -5601,7 +5601,7 @@
   })();
   /* ---- src/drishti_grid-shell.js ---- */
   __m["src/drishti_grid-shell.js"] = (function () {
-    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount;
+    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount, noticeSlot = __lib("drishti-core").noticeSlot;
     var formatValue = __m["src/drishti_columns.js"].formatValue;
     var rangeStats = __m["src/drishti_selection.js"].rangeStats;
     var renderExplain = __m["src/drishti_grid-explain.js"].renderExplain;
@@ -5616,7 +5616,10 @@
       R.wells = h(doc, 'div', { cls: 'dg-wells' });
       R.status = h(doc, 'div', { cls: 'dg-status', attrs: { 'aria-label': 'Status' } });
       R.note = h(doc, 'div', { cls: 'dg-note', attrs: { role: 'note', hidden: true } });       // the answer's notes (a list field exploded: totals count a row once per value)
-      R.center = h(doc, 'div', { cls: 'dg-gridarea' }, [R.note, v.body.scroller, R.status]);
+      R.notices = noticeSlot(doc, v.noticeList || v.o.notices || []);        // facts about the whole grid ("partial data"): one status line, announced once each
+      v.noticeList = R.notices.list();
+      v.setNotices = (list) => setGridNotices(v, list);
+      R.center = h(doc, 'div', { cls: 'dg-gridarea' }, [R.notices.el, R.note, v.body.scroller, R.status]);
       if (L === 'panel') {
         R.side = h(doc, 'aside', { cls: 'dg-side', attrs: { 'aria-label': 'Pivot panes: Build and Fields' } }, [R.wells]);
         R.card = h(doc, 'div', { cls: 'dg-card', attrs: { role: 'dialog', 'aria-label': 'Explain', hidden: true } });
@@ -5643,6 +5646,10 @@
         toolbarAction(v, b.dataset.act, b);
       });
       v.host.insertBefore(root, v.host.firstChild);
+    }
+    function setGridNotices(v, list) {
+      v.regions.notices.set(list);
+      v.noticeList = v.regions.notices.list();
     }
     function buildCommand(v) {
       const doc = v.doc, R = v.regions;
@@ -5767,7 +5774,7 @@
         }
       }
     }
-    return { "buildShell": buildShell, "renderChrome": renderChrome, "renderStatus": renderStatus, "renderExplainArea": renderExplainArea };
+    return { "buildShell": buildShell, "setGridNotices": setGridNotices, "renderChrome": renderChrome, "renderStatus": renderStatus, "renderExplainArea": renderExplainArea };
   })();
   /* ---- src/drishti_grid-editors.js ---- */
   __m["src/drishti_grid-editors.js"] = (function () {

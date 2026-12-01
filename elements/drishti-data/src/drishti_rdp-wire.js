@@ -17,6 +17,8 @@
    bridge, and the change stream (filtered, conflated, windowed). rdpSource (drishti_rdp.js) is the one client; Rachana's own transport
    (data_client.js) is retired onto this file, so there is one implementation of each of these. No parser, operator or formatter here:
    every meaning (plan, filter tree, binding) is the host's and the caller's. */
+import { segment as coreSegment } from '../../drishti-core/src/drishti_index.js';
+
 /** A Data Protocol error: the code (rdp.*), the HTTP status and the host's error object. */
 export class RdpError extends Error {
   /** @param {number} status the HTTP status (0: raised here) @param {Object} [error] the host's error object (code, message, ...) */
@@ -94,6 +96,8 @@ export function rdpArrowPage(A, bytes) {
   if (meta.has('rachana.notices')) {                                              // JSON text of the list (PROTOCOL 5.2, 11)
     try { const n = JSON.parse(meta.get('rachana.notices')); if (Array.isArray(n)) { page.notices = n; } } catch (e) { /* not a list: no notices */ }
   }
+  if (meta.has('rachana.hidden')) { page.hidden = Number(meta.get('rachana.hidden')); }       // PROTOCOL 6.5: the host's count of the edges it did not send
+  if (meta.get('rachana.more') === 'true') { page.more = true; }                              // 6.6: distinct values beyond the limit exist
   if (meta.has('rachana.totals')) { page.totals = JSON.parse(meta.get('rachana.totals')); }
   if (meta.has('rachana.schema')) { page.schema = JSON.parse(meta.get('rachana.schema')); }
   return page;
@@ -252,6 +256,31 @@ export function sseFrames(onFrame) {
         if (data) { onFrame(JSON.parse(data)); }
       }
     }
+  };
+}
+
+/**
+ * A drishti-events hub (anything with subscribe(topic, fn, options) and on(topic, fn); nothing is imported) as the `subscribe` hook of rdpFollow:
+ * the table on the topic rdp.<table> (PROTOCOL 8.2), each message a frame of the one handler of rdpSource, a resync of the hub for the topic a gap,
+ * a change of fidelity a fidelity frame; the hub's own resume is asked for.
+ * @param {{subscribe: function(string, function, Object): *, on: ?function(string, function): *}} hub
+ * @returns {function(string, Object, function, function, Object): function(): void} the hook
+ */
+export function rdpHubSubscribe(hub) {
+  return (table, after, onFrame, onError, opts) => {
+    opts = opts || {};
+    const topic = 'rdp.' + String(table).split('.').map((p) => coreSegment(p)).join('.'), so = { from: 'resume', onGap: 'resync' }, offs = [];
+    if (opts.filter) { so.meta = { filter: opts.filter }; }
+    if (opts.everyMs) { so.conflate = { everyMs: opts.everyMs }; }
+    let sub = null;
+    try {
+      sub = hub.subscribe(topic, (m) => { const meta = m.meta || {}; onFrame({ t: 'msg', epoch: m.epoch !== undefined ? m.epoch : meta.epoch !== undefined ? meta.epoch : after.epoch, seq: m.seq, first: m.first !== undefined ? m.first : meta.first, data: m.data }); }, so);
+    } catch (e) { onError(e); return () => {}; }
+    if (hub.on) {
+      offs.push(hub.on('$events.resync', (m) => { const d = m.data || {}; if (!Array.isArray(d.streams) || d.streams.indexOf(topic) >= 0) { onFrame({ t: 'gap', expired: d.reason === 'expired' }); } }));
+      offs.push(hub.on('$events.fidelity', (m) => { const d = m.data || {}; if (d.pattern === topic) { onFrame({ t: 'fidelity', mode: d.mode }); } }));
+    }
+    return () => { offs.forEach((f) => f()); if (sub.off) { sub.off(); } else if (typeof sub === 'function') { sub(); } };
   };
 }
 

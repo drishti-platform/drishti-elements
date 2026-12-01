@@ -129,7 +129,7 @@ test('asOf: a page asked through page() carries it', async () => {
   const src = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', asOf: '2026-01-01T00:00:00Z', fetch: (url, init) => {
     if (url.endsWith('/tables/sales')) { return Promise.resolve(json(200, SCHEMA)); }
     if (url.endsWith('/rdp')) { return Promise.resolve(json(200, {})); }
-    doc = JSON.parse(init.body);
+    doc = init.body ? JSON.parse(init.body) : Object.fromEntries(new URL(url).searchParams);       // a plain read is GET rows (PROTOCOL 4): asOf is a parameter
     return Promise.resolve(json(200, { rows: [], historical: true }));
   } });
   const p = await src.page({ limit: 1 });
@@ -260,4 +260,52 @@ test('patches keep reset, top and a gap\'s expired (PROTOCOL 8.1, 16)', async ()
   assert.deepEqual(got[0].reset, [{ id: 'R' }]);
   assert.deepEqual(got[0].top, [['R']]);
   assert.deepEqual(got[1], { type: 'resync', reason: 'gap', expired: true });
+});
+
+// ---- G7: the events hub as the change stream (duck-typed: no import of drishti-events) -----------------------------------------------------
+/** A fake hub: subscribe(topic, fn, options) and on(topic, fn), both returning their stop. */
+function fakeHub() {
+  const hub = { subs: [], listeners: {}, stopped: 0 };
+  hub.subscribe = (topic, fn, options) => { const s = { topic, fn, options, off: () => { hub.stopped++; } }; hub.subs.push(s); return s; };
+  hub.on = (topic, fn) => { (hub.listeners[topic] = hub.listeners[topic] || []).push(fn); return () => { hub.stopped++; }; };
+  hub.emit = (topic, data) => (hub.listeners[topic] || []).forEach((fn) => fn({ topic, data }));
+  return hub;
+}
+const hubSource = (hub, extra) => D.rdpSource(Object.assign({ base: 'http://h/rdp', origin: 'http://h', table: 'sales.region', live: true, events: hub, fetch: (url) => (url.endsWith('/tables/sales.region')
+  ? Promise.resolve(json(200, { name: 'sales.region', key: ['id'], can, version: { epoch: 'e1', seq: 5 }, columns: [{ name: 'id', type: 'string' }] })) : Promise.resolve(json(200, {}))) }, extra));
+
+test('events hub: patches in order on rdp.<table> (each dot part one segment), a gap resyncs, the hub wins over a subscribe hook', async () => {
+  const hub = fakeHub(), got = [];
+  let hooked = 0;
+  const s = hubSource(hub, { subscribe: () => { hooked++; return () => {}; } });
+  const stop = s.subscribe((m) => got.push(m));
+  await new Promise((r) => setTimeout(r, 5));
+  assert.equal(hooked, 0); assert.equal(hub.subs.length, 1); assert.equal(hub.subs[0].topic, 'rdp.sales.region');
+  assert.deepEqual([hub.subs[0].options.from, hub.subs[0].options.onGap], ['resume', 'resync']);
+  const send = (seq, data, extra) => hub.subs[0].fn(Object.assign({ topic: 'rdp.sales.region', seq, data }, extra));
+  send(6, { add: [{ id: 'a' }] }); send(7, { update: [{ id: 'a' }] }); send(7, { add: [{ id: 'dup' }] });
+  assert.deepEqual(got.map((m) => [m.type, m.version.seq]), [['patch', 6], ['patch', 7]]);
+  send(9, { add: [] });                                                             // 8 never came: missed changes
+  assert.deepEqual(got.pop(), { type: 'resync', reason: 'missed changes' });
+  stop();
+  assert.ok(hub.stopped >= 1);
+  const again = [], s2 = hubSource(hub), stop2 = s2.subscribe((m) => again.push(m));
+  await new Promise((r) => setTimeout(r, 5));
+  hub.emit('$events.resync', { streams: ['rdp.sales.region'], reason: 'recovered false' });
+  assert.deepEqual(again.pop(), { type: 'resync', reason: 'gap' });
+  stop2();
+});
+
+test('events hub: fidelity coalesced passes through as a notice, and full takes it away; the filter and everyMs go in the subscription', async () => {
+  const hub = fakeHub(), got = [], seen = [];
+  const s = hubSource(hub, { filter: { op: '==', args: [{ col: 'id' }, { lit: 'a' }] }, everyMs: 250, onNotices: (n) => seen.push(n) });
+  s.subscribe((m) => got.push(m));
+  await new Promise((r) => setTimeout(r, 5));
+  assert.deepEqual(hub.subs[0].options.meta, { filter: { op: '==', args: [{ col: 'id' }, { lit: 'a' }] } }); assert.deepEqual(hub.subs[0].options.conflate, { everyMs: 250 });
+  hub.emit('$events.fidelity', { pattern: 'rdp.sales.region', mode: 'coalesced', was: 'full', since: 1 });
+  assert.equal(got[0].type, 'notice'); assert.equal(got[0].fidelity, 'coalesced'); assert.equal(got[0].notices[0].tone, 'warn'); assert.match(got[0].notices[0].text, /Reduced detail/);
+  assert.equal(s.notices().length, 1);
+  hub.emit('$events.fidelity', { pattern: 'rdp.other', mode: 'coalesced' });                // another table's: not ours
+  hub.emit('$events.fidelity', { pattern: 'rdp.sales.region', mode: 'full' });
+  assert.equal(got.length, 2); assert.equal(got[1].fidelity, 'full'); assert.equal(s.notices().length, 0); assert.equal(seen.length, 2);
 });

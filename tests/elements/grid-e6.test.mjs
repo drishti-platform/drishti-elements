@@ -100,7 +100,9 @@ const SCHEMA = { name: 'sales', key: ['id'], can: ['sort', 'filter', 'offset', '
 function host(frames) {
   const calls = [], json = (status, body) => ({ status: status, text: () => Promise.resolve(JSON.stringify(body)) });
   const fetch = (url, init) => {
-    const path = url.replace('http://h/rdp', ''), body = init.body ? JSON.parse(init.body) : null;
+    let path = url.replace('http://h/rdp', ''), body = init.body ? JSON.parse(init.body) : null;
+    const plain = path.match(/^(\/tables\/[^/?]+)\/rows(?:\?(.*))?$/);      // PROTOCOL 4: a plain read is GET rows (limit, cursor, offset, asOf); answered as the same query
+    if (plain) { path = plain[1] + '/query'; body = {}; new URLSearchParams(plain[2] || '').forEach((v, k) => { body[k] = k === 'limit' || k === 'offset' ? Number(v) : v; }); }
     calls.push({ path: path, body: body });
     if (path === '') return Promise.resolve(json(200, { protocol: 'rdp', v: 1, maskReasons: { entitlement: 'no entitlement to this desk' } }));
     if (path === '/tables/sales') return Promise.resolve(json(200, SCHEMA));
