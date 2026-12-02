@@ -17,6 +17,11 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 3.5.2 (unreleased)
+
+* views: a table column can wrap (`layout.place[<panel>].wrap`: header labels; `white-space: normal`, 12 em minimum) so a free-text column such as "Why" is not cut; every other table cell carries its full text as a `title`; `.dv-tbl-scroll` shows an edge cue on the side that has more to scroll to (tokens only). Docs: VIEWS.md 6.
+* The renderer's panel help link (`/help/panels#<kind>`, `drishti_about.js` and the panel macro) is in the Drishti console, not in this repository: nothing to change here; the host links `/help/rachana-reference-panels#<kind>`.
+
 ## 3.5.1 (2026-12-01)
 
 * pack (tools/elements/cli.py pack) ships the lazy parts and the workers: drishti-tree `sequence`, drishti-views `threads` and `board`, drishti-inputs `approval` (and the existing parts: chart `geo` and `report`, events `worker`, `mock`, `inspector`), the hand-written workers (`drishti_data-worker.js`, `drishti_graph-layout-worker.js`) with the modules they import, and the painter-vector fixture `fixtures/fire_cases.json`, so those kinds load from a pack. The parts' style sheets are in the pack's one sheet. `pack` and `dist` take these files from ONE list, the manifest (`parts`, `workers`, `fixtures`, `assets`; `fixtures` is new, on drishti-views), so they cannot differ again; the map helper (chart `geo`) is now a file like every part, shipped with or without `--maps` (the map shapes still need it).

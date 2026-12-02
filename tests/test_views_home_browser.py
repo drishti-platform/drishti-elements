@@ -182,3 +182,32 @@ def test_the_large_picture_from_1600_px_the_main_below_it_and_nothing_sideways_o
             tiles: R.querySelectorAll('.dv-tile').length, chipsWrap: R.querySelector('.dv-chips').scrollWidth <= R.querySelector('.dv-chips').clientWidth }""")
         assert got == {"narrow": True, "sideways": False, "tiles": 3, "chipsWrap": True}
     home(browsers, phone, 390)
+
+
+WHY = "no vector on 2 trades because the scenario file for their book was not loaded on the business date and nothing stood in for it"
+
+
+def test_a_wrap_column_wraps_every_other_cell_has_its_text_as_a_title_and_a_wide_table_scrolls_inside_its_box(browsers):
+    """3.5.2: layout.place[<panel>].wrap lets a free-text column wrap; a cut cell reads in full on hover; the scroll box stays keyboard reachable."""
+    import copy
+    vm = copy.deepcopy(HOME)
+    vm["panels"] = [{"id": "why", "kind": "table", "title": "Why it moved", "data": {"columns": ["Trade", "Incremental VaR", "Why"], "numeric": [False, True, False],
+                     "rows": [{"cells": [cell("T-0001 interest rate swap"), cell("1,234,567.00"), cell(WHY)]}]}}]
+    vm["layout"] = {"areas": ["why"], "columns": [1], "place": {"why": {"area": "why", "wrap": ["Why"]}}}
+
+    async def go():
+        async with browsers.page(420, 900, route=router()) as pg:
+            await pg.goto(ORIGIN + PAGE + "?view=V001")
+            await pg.wait_for_function(READY, timeout=30000)
+            await pg.evaluate(PAINT, vm)
+            await frame(pg)
+            got = await ev(pg, """(() => { const c = [...R.querySelectorAll('[data-panel=why] tbody td')], s = R.querySelector('[data-panel=why] .dv-tbl-scroll');
+              return { ws: c.map((t) => getComputedStyle(t).whiteSpace), titles: c.map((t) => t.title), wrapH: c[2].getBoundingClientRect().height,
+                oneLine: c[0].getBoundingClientRect().height, tab: s.getAttribute('tabindex'), box: s.scrollWidth > s.clientWidth,
+                cue: getComputedStyle(s).backgroundImage.indexOf('linear-gradient') >= 0, page: document.documentElement.scrollWidth <= window.innerWidth + 1 }; })()""")
+            assert got["ws"] == ["nowrap", "nowrap", "normal"]
+            assert got["titles"][0] == "T-0001 interest rate swap" and got["titles"][1] == "1,234,567.00" and got["titles"][2] == ""
+            assert got["wrapH"] > got["oneLine"] * 1.5
+            assert got["tab"] == "0" and got["cue"] and got["page"]
+            assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=120)
