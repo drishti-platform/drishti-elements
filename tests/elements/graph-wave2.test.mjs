@@ -86,7 +86,7 @@ function bigGraph(n) {
 /** A worker stand-in: the message crosses by structured clone (no Maps, no functions) and the real solveLayout answers. */
 class FakeWorker {
   constructor(url, o) { FakeWorker.started.push([url, o]); }
-  postMessage(m) { const c = structuredClone(m); FakeWorker.posted.push(c); const r = structuredClone(G.solveLayout(c)); queueMicrotask(() => this.onmessage && this.onmessage({ data: r })); }
+  postMessage(m, t) { const c = structuredClone(m, { transfer: t || [] }); FakeWorker.posted.push(c); const r = structuredClone(G.solveLayout(c)); queueMicrotask(() => this.onmessage && this.onmessage({ data: r })); }
   terminate() { FakeWorker.terminated++; }
 }
 FakeWorker.started = []; FakeWorker.posted = []; FakeWorker.terminated = 0;
@@ -100,7 +100,7 @@ test('G4 the client: positions through the worker equal the page\'s, for layered
     same(r.positions, page.positions); assert.deepEqual(r.frames, page.frames);
   }
   assert.equal(FakeWorker.started.length, 1);
-  assert.ok(FakeWorker.posted.every((m) => !('rank' in m.options) && m.nodes.every((n) => Object.keys(n).every((k) => ['id', 'label', 'type', 'group', 'pinned', 'x', 'y', 'rank', 'region'].includes(k)))));
+  assert.ok(FakeWorker.posted.every((m) => !('rank' in m.options) && !m.nodes && !m.edges && m.wire.nk instanceof Int32Array && m.wire.xy instanceof Float64Array && m.wire.ek instanceof Int32Array));   // 3.6: typed arrays over one table of values, transferred, not 15,000 cloned objects
   assert.equal(FakeWorker.posted[0].options.hasRank, true);
   c.destroy();
 });

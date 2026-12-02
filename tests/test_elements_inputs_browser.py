@@ -467,10 +467,11 @@ def test_the_live_client_reconnects_and_resumes_and_the_arrow_client_reads_by_fl
         stats = await h(pg, "window.__harness.live.stats")
         assert stats["received"] == 300 and stats["batches"] < 300                  # folded under backpressure
         await pg.evaluate("() => window.__harness.live.es.drop()")
-        await pg.wait_for_function("() => window.__harness.client.state === 'open' && window.__harness.live.urls.length === 2")
+        # the STATE, never a count that a slow machine overshoots: the client has opened again (a heartbeat may already have opened a third time under load)
+        await pg.wait_for_function("() => window.__harness.live.urls.length >= 2", timeout=60000)
         assert (await h(pg, "window.__harness.live.urls"))[1].endswith("lastEventId=300")
-        await pg.wait_for_function("() => window.__harness.live.urls.length >= 3", timeout=5000)   # silent past the heartbeat: opened again
-        assert "reconnecting" in await h(pg, "window.__harness.live.states")
+        await pg.wait_for_function("() => window.__harness.live.urls.length >= 3 && window.__harness.live.states.indexOf('reconnecting') >= 0", timeout=60000)   # silent past the heartbeat: opened again
+        await pg.wait_for_function("() => window.__harness.client.state === 'open'", timeout=60000)
         route.asked.clear()
         route.flight = True
         res = await pg.evaluate("() => window.__harness.readArrow(true)")

@@ -55,19 +55,80 @@ export function packLayoutRequest(name, g, lo) {
 }
 
 /**
+ * A request in its wire form: the nodes and edges as typed arrays over one table of distinct values, so the request crosses to the worker
+ * as a handful of transferred buffers (no structured clone of 15,000 objects on the page's thread). A value is a table index (-1: absent);
+ * numbers that may be absent are NaN.
+ * @param {{name: string, nodes: Object[], edges: Object[], options: Object}} req what packLayoutRequest answers
+ * @param {number} id
+ * @returns {{message: Object, transfer: ArrayBuffer[]}} the message to post and what to transfer with it
+ */
+export function wireRequest(req, id) {
+  const table = [], at = new Map(), ix = (v) => { if (v === undefined) { return -1; } let k = at.get(v); if (k === undefined) { k = table.length; table.push(v); at.set(v, k); } return k; };
+  const n = req.nodes.length, m = req.edges.length;
+  const by = req.nodes.length ? Object.keys(req.nodes[0]).filter((k) => ['id', 'label', 'type', 'group', 'pinned', 'x', 'y', 'rank'].indexOf(k) < 0)[0] || null : null;
+  const nk = new Int32Array(n * 5), pinned = new Uint8Array(n), xy = new Float64Array(n * 2), rank = new Float64Array(n);
+  const num = (v) => (typeof v === 'number' ? v : NaN);
+  req.nodes.forEach((o, i) => {
+    nk[i * 5] = ix(o.id); nk[i * 5 + 1] = ix(o.label); nk[i * 5 + 2] = ix(o.type); nk[i * 5 + 3] = ix(o.group); nk[i * 5 + 4] = by ? ix(o[by]) : -1;
+    pinned[i] = o.pinned ? 1 : 0; xy[i * 2] = num(o.x); xy[i * 2 + 1] = num(o.y); rank[i] = num(o.rank);
+  });
+  const ek = new Int32Array(m * 3), ew = new Float64Array(m);
+  req.edges.forEach((e, i) => { ek[i * 3] = ix(e.id); ek[i * 3 + 1] = ix(e.source); ek[i * 3 + 2] = ix(e.target); ew[i] = num(e.weight); });
+  const wire = { table, by, nk, pinned, xy, rank, ek, ew };
+  return { message: { id, name: req.name, options: req.options, wire }, transfer: [nk.buffer, pinned.buffer, xy.buffer, rank.buffer, ek.buffer, ew.buffer] };
+}
+
+/**
+ * The plain request a wire message stands for (what solveLayout reads), made in the worker.
+ * @param {{id: number, name: string, options: Object, wire: Object}} m
+ * @returns {LayoutRequest}
+ */
+export function unwireRequest(m) {
+  const w = m.wire, t = w.table, at = (k) => (k < 0 ? undefined : t[k]), val = (v) => (Number.isNaN(v) ? undefined : v);
+  const nodes = [], edges = [], n = w.pinned.length, c = w.ew.length;
+  for (let i = 0; i < n; i++) {
+    const o = { id: at(w.nk[i * 5]), label: at(w.nk[i * 5 + 1]), type: at(w.nk[i * 5 + 2]), group: at(w.nk[i * 5 + 3]), pinned: w.pinned[i] === 1, x: val(w.xy[i * 2]), y: val(w.xy[i * 2 + 1]) };
+    if (w.by) { o[w.by] = at(w.nk[i * 5 + 4]); }
+    if (m.options && m.options.hasRank) { o.rank = val(w.rank[i]); }
+    nodes.push(o);
+  }
+  for (let i = 0; i < c; i++) { edges.push({ id: at(w.ek[i * 3]), source: at(w.ek[i * 3 + 1]), target: at(w.ek[i * 3 + 2]), weight: val(w.ew[i]) }); }
+  return { id: m.id, name: m.name, nodes, edges, options: m.options };
+}
+
+/**
  * Runs a request: the layout of its graph. Positions come back as [id, x, y] lists (a Map of objects does not cross a worker's boundary
  * as itself).
  * @param {LayoutRequest} m
- * @returns {{id: number, ok: boolean, positions: Array<Array<*>>, frames: Object[]}}
+ * @returns {{id: number, ok: boolean, positions: Array<Array<*>>, frames: Object[]}} the positions as [id, x, y] lists; for a wire request (wireRequest) `ids` and `xy` (a Float64Array of x, y pairs) in place of `positions`
  */
 export function solveLayout(m) {
+  const wired = !!m.wire;
+  if (wired) { m = unwireRequest(m); }
   const o = Object.assign({}, m.options);
   if (o.fixed) { o.fixed = new Map(o.fixed); }
   if (o.start) { o.start = new Map(o.start); }
   if (o.hasRank) { o.rank = (n) => n.rank; }
   delete o.hasRank;
   const r = layout(m.name, { nodes: m.nodes, edges: m.edges }, o);
+  if (wired) {                                // the answer in its wire form too: the ids, and the coordinates in one buffer the worker transfers
+    const ids = [], xy = new Float64Array(r.positions.size * 2);
+    r.positions.forEach((p, id) => { xy[ids.length * 2] = p.x; xy[ids.length * 2 + 1] = p.y; ids.push(id); });
+    return { id: m.id, ok: true, ids, xy, frames: r.frames || [] };
+  }
   return { id: m.id, ok: true, positions: Array.from(r.positions, ([id, p]) => [id, p.x, p.y]), frames: r.frames || [] };
+}
+
+/**
+ * Positions from a worker's wire answer.
+ * @param {Array<*>} ids
+ * @param {Float64Array} xy x, y pairs in the order of ids
+ * @returns {Map<string, {x: number, y: number}>}
+ */
+export function positionsFromWire(ids, xy) {
+  const out = new Map();
+  ids.forEach((id, i) => out.set(id, { x: xy[i * 2], y: xy[i * 2 + 1] }));
+  return out;
 }
 
 /**

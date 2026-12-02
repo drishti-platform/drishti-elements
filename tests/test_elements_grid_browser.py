@@ -437,12 +437,10 @@ def test_live_flash_reduced_motion_server_blocks_and_virtual_rows(browsers):
         async with browsers.page(1360, 860, route=route) as pg:
             await opened(pg, "mode=grid&density=compact")
             await pg.evaluate("() => window.__harness.tick(30)")
-            await pg.wait_for_selector(".dg-flash-up, .dg-flash-down")
-            assert (await pg.evaluate("() => getComputedStyle(document.querySelector('.dg-flash-up, .dg-flash-down')).animationName")).startswith("dg-flash")
+            await pg.wait_for_function("() => { const e = document.querySelector('.dg-flash-up, .dg-flash-down'); return !!e && getComputedStyle(e).animationName.startsWith('dg-flash'); }")   # found and read in ONE call: under load the flash may end between two
             await pg.emulate_media(reduced_motion="reduce")
             await pg.evaluate("() => window.__harness.tick(30)")
-            await pg.wait_for_selector(".dg-flash-up, .dg-flash-down")
-            assert await pg.evaluate("() => getComputedStyle(document.querySelector('.dg-flash-up, .dg-flash-down')).animationName") == "none"
+            await pg.wait_for_function("() => { const e = document.querySelector('.dg-flash-up, .dg-flash-down'); return !!e && getComputedStyle(e).animationName === 'none'; }")
             await pg.wait_for_function("() => !document.querySelector('.dg-flash-up, .dg-flash-down')")   # the flash ends
             assert pg.errors == []
         async with browsers.page(1360, 860, route=route) as pg:

@@ -24,7 +24,7 @@ import { defineGraphElement } from './drishti_graph-element.js';
 export { GraphModel } from './drishti_graph-model.js';
 export { adjacency, shortestPath, rings, components, layers, topBy } from './drishti_graph-algo.js';
 export { seededRandom, forceLayout, forceSteps } from './drishti_graph-force.js';
-export { packLayoutRequest, solveLayout, positionsFromList } from './drishti_graph-layout-solve.js';
+export { packLayoutRequest, wireRequest, unwireRequest, solveLayout, positionsFromList, positionsFromWire } from './drishti_graph-layout-solve.js';
 export { GRAPH_LAYOUT_WORKER, LAYOUT_WORKER_THRESHOLD, LayoutClient } from './drishti_graph-layout-client.js';
 export { LAYOUTS, layout, layeredLayout, radialLayout, circularLayout, groupedLayout, presetLayout, bounds } from './drishti_graph-layout.js';
 export { SHAPES, EDGE_LINES, EDGE_ENDS, groupId, visibleGraph, encode } from './drishti_graph-scene.js';

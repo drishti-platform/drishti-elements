@@ -14,7 +14,7 @@
   See the LICENSE file in the root of this repository.
 -->
 
-# Drishti Elements 3.5.1: the API reference
+# Drishti Elements 3.6.0-dev: the API reference
 
 Generated from the libraries' typed JSDoc by `python3 tools/docs/elements_api.py` (do not edit; `--check` refuses a stale copy or a
 public symbol without a typed comment). Every library is ES modules under `elements/<library>/src/` and
@@ -21454,6 +21454,27 @@ Reduces the page's graph and options to a request's plain data. The rank functio
 
 Returns `{name: string, nodes: Object[], edges: Object[], options: Object}`.
 
+#### `wireRequest(req, id)`
+
+A request in its wire form: the nodes and edges as typed arrays over one table of distinct values, so the request crosses to the worker as a handful of transferred buffers (no structured clone of 15,000 objects on the page's thread). A value is a table index (-1: absent); numbers that may be absent are NaN.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `req` | `{name: string, nodes: Object[], edges: Object[], options: Object}` | what packLayoutRequest answers |
+| `id` | `number` |  |
+
+Returns `{message: Object, transfer: ArrayBuffer[]}`: the message to post and what to transfer with it.
+
+#### `unwireRequest(m)`
+
+The plain request a wire message stands for (what solveLayout reads), made in the worker.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `m` | `{id: number, name: string, options: Object, wire: Object}` |  |
+
+Returns `LayoutRequest`.
+
 #### `solveLayout(m)`
 
 Runs a request: the layout of its graph. Positions come back as [id, x, y] lists (a Map of objects does not cross a worker's boundary as itself).
@@ -21462,7 +21483,7 @@ Runs a request: the layout of its graph. Positions come back as [id, x, y] lists
 |---|---|---|
 | `m` | `LayoutRequest` |  |
 
-Returns `{id: number, ok: boolean, positions: Array&lt;Array&lt;*&gt;&gt;, frames: Object[]}`.
+Returns `{id: number, ok: boolean, positions: Array&lt;Array&lt;*&gt;&gt;, frames: Object[]}`: the positions as [id, x, y] lists; for a wire request (wireRequest) `ids` and `xy` (a Float64Array of x, y pairs) in place of `positions`.
 
 #### `positionsFromList(list)`
 
@@ -21471,6 +21492,17 @@ Positions from a worker's answer.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `list` | `Array&lt;Array&lt;*&gt;&gt;` | [id, x, y] lists |
+
+Returns `Map&lt;string, {x: number, y: number}&gt;`.
+
+#### `positionsFromWire(ids, xy)`
+
+Positions from a worker's wire answer.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ids` | `Array&lt;*&gt;` |  |
+| `xy` | `Float64Array` | x, y pairs in the order of ids |
 
 Returns `Map&lt;string, {x: number, y: number}&gt;`.
 
@@ -25461,6 +25493,30 @@ The class of a tone, or '' for a word the specification does not name.
 
 Returns `string`.
 
+#### `say(messages, key, vars)`
+
+The words for a message name, with {name} filled in from vars.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `messages` | `Object&lt;string, string&gt;` | the host's messages over MESSAGES |
+| `key` | `string` |  |
+| `[vars]` | `Object&lt;string, *&gt;` |  |
+
+Returns `string`.
+
+#### `drawCell(ctx, cell, tag)`
+
+Draws a Cell: its text as the producer wrote it (a dash when it has none), its tone, emphasis and link; a masked Cell (contract 1.3) is the mask chip, whose label says why when the view's maskReasons name its reason. The label is not drawn here: a strip or a list of fields places it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the paint's context |
+| `cell` | `Object` | the specification's Cell |
+| `[tag='span']` | `string` |  |
+
+Returns `HTMLElement`.
+
 ### drishti_views-panels.js
 
 #### `PANEL_STATES`
@@ -25822,6 +25878,21 @@ Runs an effect list on the values, in order. set, toggle and clear change them (
 | `[event]` | `*` |  |
 
 Returns `{ran: Object[], changed: string[]}`.
+
+#### `clickable(ctx, el, panel, trigger, ix, mark)`
+
+Makes an element fire a mark's trigger when clicked (or Enter or Space on it), when the mark carries effects: the pointer cursor, a place in the tab order, and data-mark (the mark's place). Answers whether the mark carries effects.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the paint's context (its fire) |
+| `el` | `HTMLElement` |  |
+| `panel` | `Object` |  |
+| `trigger` | `string` |  |
+| `ix` | `number` | the mark's place |
+| `mark` | `Object` |  |
+
+Returns `boolean`.
 
 #### `marksOf(panel)`
 
@@ -26356,6 +26427,14 @@ Returns `boolean`.
 
 The kinds drawn from a dataset (contract 1.1; live 1.2).
 
+#### `FLOW_KINDS`
+
+The kinds of contract 1.4 that read a dataset and draw a flow: spans, sequence, thread, board (their painters are in the makers part).
+
+#### `FLOW_REQUIRED`
+
+The fields each flow kind must name (a field of the dataset).
+
 #### `gridColumns(d, ds)`
 
 drishti-grid's columns of a grid panel: its columns, or every field of its dataset; each formats its raw values with the field's fmt.
@@ -26390,16 +26469,6 @@ Chart any table on a grid (the host's tableTools.chart): the grid's "Chart the r
 | `cols` | `Object[]` | the grid's columns |
 
 Returns `?function(Object): void`: drishti-grid's chart option.
-
-### drishti_views-flowkinds.js
-
-#### `FLOW_KINDS`
-
-The kinds this module registers (contract 1.4).
-
-#### `FLOW_REQUIRED`
-
-The fields each kind must name (a field of the dataset).
 
 ### drishti_views-live.js
 
@@ -26920,6 +26989,30 @@ Registers &lt;drishti-board&gt; in a page (the part calls it when it loads); not
 | `root` | `Object` | the page's window |
 
 Returns `void`.
+
+### drishti_makers.js
+
+#### `MAKERS_PART`
+
+The part's name.
+
+#### `MAKERS`
+
+Every kind the part draws, with its library and its function.
+
+#### `make(kind, box, panel, ds, ctx)`
+
+Draws one panel of a dataset or flow kind: loads the kind's library and its sheets (the host's own libraries first), then its maker.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `kind` | `string` |  |
+| `box` | `HTMLElement` | the dataset's host element |
+| `panel` | `Object` |  |
+| `ds` | `Object` | the dataset |
+| `ctx` | `Object` | the painter's context |
+
+Returns `Promise&lt;Object&gt;} {component, change(c), destroy()`.
 
 ### Types of drishti-views
 

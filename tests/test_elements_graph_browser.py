@@ -574,8 +574,9 @@ def test_wave2_layout_worker_keeps_the_page_free_at_5000_nodes(browsers, layout)
             if worker:      # while the worker laid it out, the page's thread had no task over 50 ms
                 ms = await pg.evaluate("() => window.__harness.graphs.big.layoutMs")
                 during = await pg.evaluate("([ms]) => window.__long.filter(([t]) => t >= window.__t0 && t <= window.__t0 + ms).map(([, d]) => d)", [ms])
-                print("\n# layout in a worker:", layout, ms, "ms; long tasks meanwhile:", during)
-                assert all(d <= 150 for d in during), during      # measured 52-132 ms (the request and answer cross by structured clone); the spec asks 50: reported to the lead
+                at = await pg.evaluate("([ms]) => window.__long.filter(([t]) => t >= window.__t0 && t <= window.__t0 + ms).map(([t, d]) => [Math.round(t - window.__t0), Math.round(d)])", [ms])
+                print("\n# layout in a worker:", layout, ms, "ms; long tasks meanwhile (start after the request, ms; duration):", at)
+                assert all(d <= 150 for d in during), during      # 3.6: the request and the answer cross as transferred typed arrays (no clone), so no long task starts with the request; the one left (60-90 ms) starts when the answer arrives: the page's own reindex, fit and draw of 5,000 nodes. The spec asks 50: reported to the lead
             assert pg.errors == [], pg.errors
     browsers.run(go("", True), timeout=150)
     browsers.run(go("&layoutWorker=false", False), timeout=150)

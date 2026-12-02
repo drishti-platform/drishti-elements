@@ -592,7 +592,7 @@ A library is loaded only for a view that needs it: a view of words and tables ne
 | `drishti_views-cells.js`, `-words.js` | cells, tones, links and the painter's own words; the words-and-figures kinds and the markdown parser |
 | `drishti_views-tables.js`, `-tabs.js`, `-charts.js` | the table, ladder and pivot kinds with the column funnels; the tabs kind; the chart and map kinds |
 | `drishti_views-data.js`, `-datakinds.js` | datasets (contract 1.1; the `rdp` form of 1.4) and the `grid`, `tree` and `chart` kinds that read them |
-| `drishti_views-flowkinds.js` | the `spans`, `sequence`, `thread` and `board` kinds (contract 1.4): one helper that finds the dataset, names the missing field, loads the library or part and adopts its sheet |
+| `drishti_makers.js` (the makers part) and its modules `drishti_makers-data.js`, `drishti_makers-flow.js`, `drishti_makers-pivot.js` | the painters of the dataset kinds (`grid`, `live`, `tree`, `chart`), of the flow kinds `spans`, `sequence`, `thread` and `board` (contract 1.4) and of `pivot`, loaded beside the bundle the first time a view has one; the bundle keeps the dataset frame (`datasetKind`) and a stub per kind |
 | parts `threads`, `board` (`drishti_threads*.js`, `drishti_board*.js`, `drishti_views-threads.css`, `-board.css`) | `Threads` and `Board`, each a model (pure), a view and a web component, loaded only by a page that draws one (`loadPart('drishti-views', 'threads')`); styles `dv-th-`, `dv-bd-` |
 | `drishti_views-patch.js`, `-live.js` | frames, order and conflation; the stream over drishti-events |
 | `drishti_views-controls.js`, `-forms.js`, `-state.js` | controls drawn with drishti-inputs; the form panel and the actions; the screen's state and effects (contract 1.2) |

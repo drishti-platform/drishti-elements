@@ -17,7 +17,7 @@
    the caller lays it out on the page's thread with the same functions (never both, never a different picture). A newer request supersedes
    an older one (the older answer is dropped by its id); a worker that fails (an error, a policy that forbids it) is given up once, for good. */
 import { staticUrl } from '../../drishti-core/src/drishti_index.js';
-import { packLayoutRequest, positionsFromList } from './drishti_graph-layout-solve.js';
+import { packLayoutRequest, wireRequest, positionsFromList, positionsFromWire } from './drishti_graph-layout-solve.js';
 
 /** The worker's file, relative to the static root. */
 export const GRAPH_LAYOUT_WORKER = 'elements/drishti-graph/drishti_graph-layout-worker.js';
@@ -46,7 +46,7 @@ export class LayoutClient {
         const p = this.waiting.get(e.data.id);
         if (!p) { return; }
         this.waiting.delete(e.data.id);
-        if (e.data.id !== this.latest) { p.resolve(null); } else if (e.data.ok) { p.resolve({ positions: positionsFromList(e.data.positions), frames: e.data.frames || [] }); } else { p.reject(new Error(e.data.error)); }
+        if (e.data.id !== this.latest) { p.resolve(null); } else if (e.data.ok) { p.resolve({ positions: e.data.xy ? positionsFromWire(e.data.ids, e.data.xy) : positionsFromList(e.data.positions), frames: e.data.frames || [] }); } else { p.reject(new Error(e.data.error)); }
       };
       this.w.onerror = () => this.fail(new Error('the layout worker stopped'));
     } catch (e) { this.w = null; this.failed = true; }
@@ -76,7 +76,7 @@ export class LayoutClient {
     const id = this.latest = this.next++;
     this.waiting.forEach((p, k) => { if (k !== id) { p.resolve(null); } });
     this.waiting.clear();
-    return new Promise((resolve, reject) => { this.waiting.set(id, { resolve, reject }); w.postMessage(Object.assign({ id }, packLayoutRequest(name, g, lo))); });
+    return new Promise((resolve, reject) => { this.waiting.set(id, { resolve, reject }); const q = wireRequest(packLayoutRequest(name, g, lo), id); w.postMessage(q.message, q.transfer); });   // typed arrays moved, not cloned
   }
 
   /**

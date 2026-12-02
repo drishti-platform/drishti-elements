@@ -13,23 +13,14 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The kinds of contract 1.4 that read a dataset and draw a flow: spans (a trace, a Gantt chart or a timeline: drishti-tree), sequence (a sequence
-   diagram: drishti-tree's sequence part), thread (a discussion: this library's threads part) and board (cards in columns: its board part). One helper
-   (flow) finds the dataset, names the fields the panel needs (a missing one is said in words, never a blank), loads the library or part and adopts
-   its sheet into the shadow root, mounts, follows the dataset's rows patches by transaction (a reset mounts again) and raises the panel's row event
-   exactly as a grid does ({panel, dataset, keys}). A restricted value passes through untouched: the components draw the one chip. */
-import { defineKind } from './drishti_views-kinds.js';
-import { datasetKind } from './drishti_views-datakinds.js';
-import { valueText } from './drishti_views-data.js';
-
-/** The kinds this module registers (contract 1.4). */
-export const FLOW_KINDS = Object.freeze(['spans', 'sequence', 'thread', 'board']);
-
-/** The fields each kind must name (a field of the dataset). */
-export const FLOW_REQUIRED = Object.freeze({ spans: ['id', 'start', 'label'], sequence: ['id', 'from', 'at', 'label'], thread: ['id', 'author', 'at', 'body'], board: ['id', 'column', 'title'] });
+/* The makers of the flow kinds of contract 1.4: spans (a trace, a Gantt chart or a timeline: drishti-tree), sequence (a sequence diagram:
+   drishti-tree's sequence part), thread (a discussion: the threads part) and board (cards in columns: the board part). One helper (flow) names
+   the fields the panel needs (a missing one is said in words, never a blank), mounts, follows the dataset's rows patches by transaction
+   (a reset mounts again) and raises the panel's row event exactly as a grid does ({panel, dataset, keys}). A restricted value passes through
+   untouched: the components draw the one chip. */
+import { valueText, FLOW_REQUIRED } from './drishti_index.js';
 
 const list = (x) => (Array.isArray(x) ? x : []);
-
 /** The panel keys that name a field of the dataset. */
 const FIELD_KEYS = ['id', 'start', 'end', 'parent', 'label', 'status', 'kind', 'after', 'from', 'to', 'at', 'critical', 'author', 'thread', 'role', 'state', 'labels', 'body', 'column', 'title', 'lane', 'measure'];
 
@@ -51,12 +42,12 @@ function follow(rowsOf, tx, remount) {
 }
 
 function flow(kind, lib, make) {
-  return datasetKind(lib, (L, box, panel, ds, ctx) => ds.rows().then((rows) => {
+  return { lib, make: (L, box, panel, ds, ctx) => ds.rows().then((rows) => {
     const d = panel.data || {};
     need(kind, d, ds);
     const raise = (id) => { ctx.emit('select', { panel: panel.id, dataset: ds.name, keys: [String(id)] }); };
     return make(L, box, panel, ds, ctx, d, raise);
-  }));
+  }) };
 }
 
 const asList = (v) => (Array.isArray(v) ? v : (typeof v === 'string' && v ? v.split(',').map((x) => x.trim()).filter(Boolean) : []));
@@ -138,7 +129,5 @@ const board = flow('board', 'drishti-views:board', (P, box, panel, ds, ctx, d, r
   });
 });
 
-defineKind('spans', spans);
-defineKind('sequence', sequence);
-defineKind('thread', thread);
-defineKind('board', board);
+
+export const FLOW_MAKERS = Object.freeze({ spans, sequence, thread, board });
