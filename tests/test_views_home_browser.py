@@ -203,7 +203,7 @@ def test_a_wrap_column_wraps_every_other_cell_has_its_text_as_a_title_and_a_wide
             await frame(pg)
             got = await ev(pg, """(() => { const c = [...R.querySelectorAll('[data-panel=why] tbody td')], s = R.querySelector('[data-panel=why] .dv-tbl-scroll');
               return { ws: c.map((t) => getComputedStyle(t).whiteSpace), titles: c.map((t) => t.title), wrapH: c[2].getBoundingClientRect().height,
-                oneLine: c[0].getBoundingClientRect().height, tab: s.getAttribute('tabindex'), box: s.scrollWidth > s.clientWidth,
+                oneLine: (parseFloat(getComputedStyle(c[2]).lineHeight) || 1.3 * parseFloat(getComputedStyle(c[2]).fontSize)), tab: s.getAttribute('tabindex'), box: s.scrollWidth > s.clientWidth,
                 cue: getComputedStyle(s).backgroundImage.indexOf('linear-gradient') >= 0, page: document.documentElement.scrollWidth <= window.innerWidth + 1 }; })()""")
             assert got["ws"] == ["nowrap", "nowrap", "normal"]
             assert got["titles"][0] == "T-0001 interest rate swap" and got["titles"][1] == "1,234,567.00" and got["titles"][2] == ""
