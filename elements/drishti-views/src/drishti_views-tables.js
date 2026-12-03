@@ -134,6 +134,7 @@ class TableView {
     this.columns = list(d.columns).length ? list(d.columns).map(String) : (list(d.levels)[0] && list(list(d.levels)[0].columns)) || [];
     this.numeric = list(d.numeric);
     const place = this.ctx.place ? this.ctx.place(panel.id) : null;
+    this.wraps = this.columns.map((c) => !!place && Array.isArray(place.wrap) && place.wrap.indexOf(c) >= 0);   // layout.place wrap: header labels of the free-text columns that wrap
     this.draws = drawsOf(place, this.columns);                    // layout.place draw hints: a column's cells drawn (spark, bullet, strip, chip, toned)
     const cap = place && Number.isInteger(place.rows) && place.rows > 0 ? place.rows : 0;
     this.scroll.classList.toggle('dv-rows-cap', cap > 0);         // layout.place rows: at most that many rows in the box, then it scrolls inside
@@ -166,7 +167,7 @@ class TableView {
       const funnel = (this.ctx.tools || {}).filters ? tbtn(doc, { cls: 'dv-funnel' + (this.cf.has(i) ? ' dv-on' : ''), text: '⏷',
         attrs: { type: 'button', 'data-funnel': String(i), 'aria-haspopup': 'dialog', 'aria-pressed': this.cf.has(i) ? 'true' : 'false', 'aria-label': say(this.ctx.messages, 'filterColumn', { label: c }), title: say(this.ctx.messages, 'filterColumn', { label: c }) },
         on: { click: (e) => this.menu(i, e.currentTarget) } }) : null;
-      tr.appendChild(h(doc, 'th', { cls: this.numeric[i] ? 'dv-num' : null, attrs: { scope: 'col', 'aria-sort': dir || null } }, [btn, funnel]));
+      tr.appendChild(h(doc, 'th', { cls: [this.numeric[i] ? 'dv-num' : '', this.wraps[i] ? 'dv-wrap' : ''].filter(Boolean).join(' ') || null, attrs: { scope: 'col', 'aria-sort': dir || null } }, [btn, funnel]));
     });
     this.clearBtn.hidden = !this.cf.size;
     this.bar.hidden = this.filter.hidden && this.chartBtn.hidden && this.clearBtn.hidden;
@@ -333,14 +334,16 @@ class TableView {
       tr.appendChild(td);
     }
     for (let i = 0; i < n; i++) {
-      const td = h(doc, i === 0 && tag === 'th' ? 'th' : 'td', { cls: this.numeric[i] ? 'dv-num' : null, attrs: i === 0 && tag === 'th' ? { scope: 'row' } : null });
+      const td = h(doc, i === 0 && tag === 'th' ? 'th' : 'td', { cls: [this.numeric[i] ? 'dv-num' : '', this.wraps[i] ? 'dv-wrap' : ''].filter(Boolean).join(' ') || null, attrs: i === 0 && tag === 'th' ? { scope: 'row' } : null });
       if (i === 0 && tree) {
         const label = labelOf(cells[0]);
         td.appendChild(tbtn(doc, { cls: 'dv-twisty', text: tree.open ? '▾' : '▸',
           attrs: { type: 'button', 'aria-expanded': tree.open ? 'true' : 'false', 'aria-label': say(this.ctx.messages, tree.open ? 'collapseRow' : 'expandRow', { label: label }) },
           on: { click: (e) => { e.stopPropagation(); this.open.set(tree.id, !tree.open); this.drawRows(); } } }));
       }
-      td.appendChild(this.draws && this.draws[i] && tag === 'td' ? drawnCell(this.ctx, cells[i], this.draws[i], 'table') : drawCell(this.ctx, cells[i], 'span'));
+      const cell = this.draws && this.draws[i] && tag === 'td' ? drawnCell(this.ctx, cells[i], this.draws[i], 'table') : drawCell(this.ctx, cells[i], 'span');
+      td.appendChild(cell);
+      if (!this.wraps[i] && cell.textContent && !td.title) { td.title = cell.textContent; }      // a cell the width cuts reads in full on hover
       tr.appendChild(td);
     }
     return tr;

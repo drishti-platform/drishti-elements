@@ -322,6 +322,9 @@ layout: {
   caption joined by " · "), `line` (each row an inline "label value" in one slim line that wraps; a `chip` column is a tone dot and its
   words) or `chips` (the panel's title, then each row's first column as a chip: a launch bar). A row with a `row-click` effect or a `pick`
   is clickable (Enter and Space too) exactly as a table row is.
+* `place[<panel>].wrap` lists the header labels of free-text columns (`wrap: ['Why']`): their cells wrap (at least 12 em wide) instead of
+  being cut. Every other cell carries its full text as a `title`, so a cell the width cuts reads in full on hover; a table wider than its
+  box shows a soft edge on the side that has more to scroll to (the box is keyboard focusable).
 * `place[<panel>].draw` maps a column's header label to how its cells are drawn; the text is the server's, and a text that does not read
   is printed as it is:
 
