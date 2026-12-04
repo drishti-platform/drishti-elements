@@ -16,7 +16,7 @@
 the server-drawn page has: no heading for a panel without a title, the empty table's column headers, the controls' kinds, the dense table, the
 disabled reasons and buttons of actions and alerts, the group headings, the chart words and the provenance links. Each in the light and the dark theme."""
 import pytest
-from test_views_browser import ev, frame, run
+from test_views_browser import ORIGIN, ev, frame, run
 from test_views_outline_browser import OUTLINE, kv, panel, paint, table
 
 pytestmark = pytest.mark.spread
@@ -141,6 +141,23 @@ def test_the_provenance_sutra_and_connector_are_links_when_the_host_gives_addres
         assert got[0] == ["Sutra all-panels-showcase v1 + inference", [["/studio?sutra=all-panels-showcase%401", "all-panels-showcase v1", "Open this Sutra in the designer"]]], got
         assert got[2] == ["studio sample JSON, gen 0", [["/admin/connectors/studio%20sample%20JSON", "studio sample JSON", "Open this connector's page"]]] and got[1][1] == [], got
     run(browsers, body, "view=V001&theme=" + theme)
+
+
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_an_entity_link_on_another_origin_opens_in_a_new_tab_and_one_on_this_origin_stays(browsers, theme):
+    async def body(pg):
+        near = {"kind": "trade", "id": "T-1", "mnemonic": None}
+        far = {"kind": "counterparty", "id": "C-9", "mnemonic": None}
+        await pg.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", theme)
+        view = panel("ents", "kv", {"fields": [{"label": "Trade", "text": "T-1", "link": near}, {"label": "Party", "text": "C-9", "link": far}]})
+        await pg.evaluate("""([panels]) => { const H = window.__harness, v = JSON.parse(JSON.stringify(H.vectors.views.find((x) => x.id === 'V001').view)); v.panels = panels; v.strip = [];
+            const o = location.origin;
+            return H.paint(v, { links: Object.assign({}, H.options.links, { href: (l) => l.kind === 'trade' ? o + '/open/' + l.id : 'https://other.example:9443/open/' + l.id }) }); }""", [[view]])
+        await frame(pg)
+        got = await ev(pg, "[...R.querySelectorAll('[data-panel=ents] a.dv-link')].map((a) => [a.textContent, a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel'), getComputedStyle(a).color])")
+        assert [g[:4] for g in got] == [["T-1", "%s/open/T-1" % ORIGIN, None, None], ["C-9", "https://other.example:9443/open/C-9", "_blank", "noopener noreferrer"]], got
+        assert all(g[4] for g in got)
+    run(browsers, body, "view=V001")
 
 
 @pytest.mark.parametrize("theme", THEMES)

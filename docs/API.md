@@ -2899,6 +2899,17 @@ The address itself when it is safe in an href (control characters and spaces aro
 
 Returns `?string`.
 
+#### `foreignAttrs(doc, href)`
+
+The anchor attributes an address needs: an address on another origin than the page opens in a new tab and carries no opener (target=_blank, rel="noopener noreferrer"); an address of this origin (or a relative one) gets none, so it stays in the same tab.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `href` | `*` |  |
+
+Returns `Object&lt;string, string&gt;`.
+
 ### drishti_parse.js
 
 #### `parseNumberText(text, locale)`
@@ -10199,7 +10210,7 @@ The record panel.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `host` | `HTMLElement` |  |
-| `o` | `{spec: Object, api: Object, row: Object, onSaved: function(Object): void, onClose: function(): void, copy: function(string): Promise&lt;void&gt;}` |  |
+| `o` | `{spec: Object, api: Object, row: Object, onSaved: function(Object): void, onClose: function(): void, hrefOf: function({kind: string, id: string}): ?string, copy: function(string): Promise&lt;void&gt;}` |  |
 
 ##### `RecordPanel.draw()`
 
@@ -13248,6 +13259,7 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `channel` | `{subscribe: function(Object): function(): void}` | handlers hello, rows, resync, gone, error |
 | `[layout='wells']` | `('wells'\|'panel'\|'terminal')` |  |
 | `[navigate]` | `function(string): void` | where Pivot › goes (default: the page's address is set) |
+| `[hrefOf]` | `function({kind: string, id: string}): ?string` | the host's link hook: where a record of the declaration's kind opens (none: the record panel has no Open link) |
 | `[copy]` | `function(string): Promise&lt;void&gt;` | the clipboard (default: navigator.clipboard) |
 | `[snapshotRows=5000]` | `number` | the most rows held; a larger set is windowed |
 | `[onChart]` | `function({title: string, columns: Object[], rows: Object[]}): void` | when given, a Chart button hands the rows held (as the columns draw them) to it |

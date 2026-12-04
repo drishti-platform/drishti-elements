@@ -208,3 +208,29 @@ def test_the_hand_made_button_check_sees_each_form():
     for s in ["h(doc, 'button', { cls: 'x' })", "this.el('button', { cls: 'x' })", "doc.createElement('button')", "make(doc, 'button', 'x')", "'<button class=a>'"]:
         assert HAND_BUTTON.search(s), s
     assert not HAND_BUTTON.search("button(doc, { label: 'Go' })")
+
+
+# ---- no entity address is written in a library ------------------------------------------------------------------------------------
+# An entity's address (a trade, a position, a counterparty: "/v/<kind>/<id>") is the host's: the painter and the widgets ask the host's
+# link hook (links.href, the live set's hrefOf) and draw what it answers; a library holds no address pattern, so moving a host changes
+# one setting of the host.
+ENTITY_ADDRESS = re.compile(r"""['"`]/v/|/v/['"`$]|/entity/|\{kind\}/\{id\}""")
+
+
+def _entity_addresses(text):
+    code = COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+    return [f"{n}: {line.strip()[:120]}" for n, line in enumerate(code.splitlines(), 1) if ENTITY_ADDRESS.search(line)]
+
+
+def test_no_library_source_holds_an_entity_address():
+    elements, bad = ROOT / "elements", []
+    for p in sorted(elements.glob("*/src/*.js")):
+        if p.name != "drishti_manifest.js":
+            bad += [f"{p.relative_to(elements)}:{hit}" for hit in _entity_addresses(p.read_text(encoding="utf-8"))]
+    assert not bad, "an entity address in a library: ask the host's link hook (links.href / hrefOf)\n" + "\n".join(bad)
+
+
+def test_the_entity_address_check_finds_a_pattern_and_leaves_documentation_alone():
+    assert _entity_addresses("const a = drishtiUrl('/v/' + kind + '/' + id);")
+    assert _entity_addresses("const a = `/v/${kind}/${id}`;")
+    assert not _entity_addresses("/** the host's address, e.g. /v/trade/T1 */\nconst a = o.hrefOf(link);")
