@@ -33,3 +33,45 @@ def test_a_panel_without_a_title_has_no_heading_but_keeps_its_name(browsers, the
         await paint(pg, [kv("bare", title="Now named")])                                 # painted again with a title, it is a heading
         assert [3, "Now named"] in await ev(pg, OUTLINE)
     run(browsers, body, "view=V001&theme=" + theme)
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_an_empty_table_keeps_its_column_headers_and_says_it_is_empty(browsers, theme):
+    async def body(pg):
+        none = panel("none", "table", {"columns": ["Created", "Expires"], "rows": [], "numeric": [False, False]}, empty=True)
+        await paint(pg, [none, panel("gone", "table", None, empty=True), panel("nocols", "table", {"columns": [], "rows": [], "numeric": []}, empty=True)])
+        got = await ev(pg, """(() => [...R.querySelectorAll('[data-panel=none] th')].map((t) => t.textContent.trim()).concat([R.querySelector('[data-panel=none] .dv-empty-row').textContent.trim()]))()""")
+        assert got == ["Created", "Expires", "No data available"], got
+        assert await ev(pg, "[R.querySelector('[data-panel=gone] table'), R.querySelector('[data-panel=nocols] table')].map((t) => !!t)") == [False, False]     # no columns: the state block, as before
+        assert await ev(pg, "R.querySelector('[data-panel=gone] .drishti-state') !== null")
+    run(browsers, body, "view=V001&theme=" + theme)
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_an_alerts_actions_are_buttons_inside_it_and_a_disabled_one_says_why(browsers, theme):
+    async def body(pg):
+        ask = {"id": "ask", "label": "Ask", "icon": None, "tone": None, "confirm": False, "requires": None, "effects": [{"do": "host", "action": "ask"}]}
+        off = dict(ask, id="print", label="Print", disabled="nothing to print yet")
+        alert = panel("cost", "alert", {"is": "info", "tone": "accent", "text": "Asking runs the model as you and may cost money.", "links": []}, actions=[ask, off], title="")
+        await paint(pg, [alert])
+        got = await ev(pg, """(() => { const a = R.querySelector('[data-panel=cost] .dv-alert'), b = [...a.querySelectorAll('button')];
+          return [b.map((x) => x.textContent.trim()), b.map((x) => x.disabled), a.getAttribute('role'), a.innerText.replace(/\\s+/g, ' ').trim(),
+                  R.querySelectorAll('[data-panel=cost] .dv-panel-acts button').length, !!a.querySelector('.dv-why')]; })()""")
+        assert got[0] == ["Ask", "Print"] and got[1] == [False, True] and got[2] == "status", got
+        assert got[3].startswith("Asking runs the model as you and may cost money. Ask") and "nothing to print yet" in got[3] and got[4] == 0 and got[5], got
+        await ev(pg, "R.querySelector('[data-panel=cost] .dv-alert button').click()")
+    run(browsers, body, "view=V001&theme=" + theme)
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_a_row_action_with_a_reason_is_disabled_and_says_why(browsers, theme):
+    async def body(pg):
+        def act(i, label, **more):
+            return dict({"id": i, "label": label, "icon": None, "tone": "bad" if i == "del" else None, "confirm": False, "requires": None, "effects": [{"do": "host", "action": i}]}, **more)
+        rows = [{"cells": [{"text": "alice"}], "highlight": False, "path": "", "actions": [act("edit", "Edit"), act("del", "Delete", disabled="You cannot delete yourself")]},
+                {"cells": [{"text": "bob"}], "highlight": False, "path": "", "actions": [act("edit", "Edit"), act("del", "Delete")]}]
+        await paint(pg, [panel("users", "table", {"columns": ["User"], "rows": rows, "numeric": [False]})])
+        await pg.wait_for_function("() => document.getElementById('hx-view').shadowRoot.querySelectorAll('.dv-ra-btn').length === 4", timeout=15000)
+        got = await ev(pg, """(() => [...R.querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('.dv-ra-btn')].map((b) => [b.textContent.trim(), b.disabled, b.title, (R.getElementById(b.getAttribute('aria-describedby') || 'none') || {}).textContent || ''])))()""")
+        assert got == [[["Edit", False, "", ""], ["Delete", True, "You cannot delete yourself", "You cannot delete yourself"]], [["Edit", False, "", ""], ["Delete", False, "", ""]]], got
+    run(browsers, body, "view=V001&theme=" + theme)

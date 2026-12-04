@@ -169,11 +169,11 @@
   /* ---- src/drishti_pages-alert.js ---- */
   __m["src/drishti_pages-alert.js"] = (function () {
     var h = __lib("drishti-core").h;
-    var say = __lib("drishti-views").say, toneClass = __lib("drishti-views").toneClass;
+    var say = __lib("drishti-views").say, toneClass = __lib("drishti-views").toneClass, drawActions = __lib("drishti-views").drawActions;
     var icon = __m["src/drishti_pages-icons.js"].icon;
     var routeLink = __m["src/drishti_pages-links.js"].routeLink;
     const TONE_ICON = { bad: 'alert-circle', warn: 'alert-triangle', accent: 'info', muted: 'clock', ok: 'check-circle' };
-    function alertEl(ctx, a, page) {
+    function alertEl(ctx, a, page, panel) {
       const doc = ctx.doc, tone = typeof a.tone === 'string' ? a.tone : 'muted';
       const loud = page === true || tone === 'bad' || tone === 'warn';
       const slot = h(doc, 'span', { cls: 'dv-ic dv-alert-ic', attrs: { 'aria-hidden': 'true' } });
@@ -188,10 +188,15 @@
         words.appendChild(h(doc, 'ul', { cls: 'dv-alert-links', attrs: { 'aria-label': say(ctx.messages, 'alertLinks') } },
           links.map((l) => h(doc, 'li', {}, [routeLink(ctx, l.link, String(l.label === null || l.label === undefined ? '' : l.label))]))));
       }
+      if (panel && Array.isArray(panel.actions) && panel.actions.length) {      // a panel's actions are the alert's own buttons (Ask, Print), in its words
+        const bar = h(doc, 'p', { cls: 'dv-alert-acts' });
+        drawActions(ctx, panel, bar);
+        words.appendChild(bar);
+      }
       return h(doc, 'div', { cls: 'dv-alert ' + toneClass(tone), attrs: { role: loud ? 'alert' : 'status', 'data-is': String(a.is), 'data-tone': tone } }, [slot, words]);
     }
     function alertKind(body, panel, ctx) {
-      const el = alertEl(ctx, panel.data || {}, false);
+      const el = alertEl(ctx, panel.data || {}, false, panel);
       body.appendChild(el);
       el.setAttribute('data-drawn', '');
       return { dispose() { el.remove(); } };
