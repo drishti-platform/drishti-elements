@@ -25,6 +25,8 @@ void OVERLAY_WORDS;
 const list = (x) => (Array.isArray(x) ? x : []);
 const FIELD = 'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), .CodeMirror textarea, [contenteditable="true"]';
 
+const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /** The most overlays open at once. */
 export const MAX_OPEN = 2;
 
@@ -111,6 +113,7 @@ export class OverlayManager {
     if (dismiss) {
       head.appendChild(buttonEl(doc, { cls: 'dv-btn dv-ov-x', attrs: { 'aria-label': say(ctx.messages, 'overlayClose'), 'data-ov-close': '' }, on: { click: () => this.close(entry.id, 'dismiss') } }, [iconSlot(ctx)]));
     }
+    el.addEventListener('keydown', (e) => { if (e.key === 'Tab') { this.trap(e, entry); } });                 // Tab stays inside: the platform may hand it to the browser's own controls
     el.addEventListener('cancel', (e) => { if (!dismiss) { e.preventDefault(); } });                      // Escape: closed by the platform, unless the overlay says it may not be
     el.addEventListener('click', (e) => { if (e.target === el && dismiss) { this.close(entry.id, 'dismiss'); } });   // a click on the backdrop
     el.addEventListener('close', () => { if (this.stack.indexOf(entry) >= 0) { this.close(entry.id, 'dismiss'); } });     // the platform closed it (Escape)
@@ -131,6 +134,15 @@ export class OverlayManager {
   focused() {
     const r = this.h.host.getRootNode ? this.h.host.getRootNode() : null, a = (this.h.host.activeElement) || (r && r.activeElement) || this.h.ctx.doc.activeElement;
     return a && a.focus ? a : null;
+  }
+
+  /** @private Tab and Shift+Tab go round the focusable things of the overlay, never out of it */
+  trap(e, entry) {
+    const root = entry.el.getRootNode(), now = root && root.activeElement;
+    const all = Array.from(entry.el.querySelectorAll(TABBABLE)).filter((x) => !x.closest('[hidden]') && x.getClientRects().length);
+    if (!all.length) { e.preventDefault(); entry.box.focus(); return; }
+    const first = all[0], last = all[all.length - 1], outside = !now || !entry.el.contains(now) || now === entry.box || now === entry.el;
+    if (e.shiftKey && (now === first || outside)) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && (now === last || outside)) { e.preventDefault(); first.focus(); }
   }
 
   /** @private the first field of an overlay takes the focus once drawn, while the focus is still on the box */
