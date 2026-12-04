@@ -153,7 +153,7 @@
   })();
   /* ---- src/drishti_pages-links.js ---- */
   __m["src/drishti_pages-links.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl;
     function routeLink(ctx, ref, content, o) {
       o = o || {};
       const doc = ctx.doc, href = ctx.routeHref(ref), attrs = { 'aria-label': o.label || null, 'data-route': ref && ref.route ? ref.route : null };
@@ -162,7 +162,7 @@
         a.addEventListener('click', (e) => { if (!ctx.route(ref)) { e.preventDefault(); } });
         return a;
       }
-      return h(doc, 'button', { cls: 'dv-link dv-link-button ' + (o.cls || ''), attrs: Object.assign({ type: 'button' }, attrs), on: { click: () => ctx.route(ref) } }, [content]);
+      return buttonEl(doc, { cls: 'dv-link dv-link-button ' + (o.cls || ''), attrs: attrs, on: { click: () => ctx.route(ref) } }, [content]);
     }
     return { "routeLink": routeLink };
   })();
