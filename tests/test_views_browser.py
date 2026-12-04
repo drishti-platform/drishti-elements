@@ -96,7 +96,7 @@ def test_the_screen_and_every_panel_state_drawn_in_a_shadow_root_styled_in_both_
             keys: [...R.querySelectorAll('.dv-keybtn')].map((b) => b.textContent) }""")
         assert head["pill"] == "Region · Orders" and head["id"] == "EMEA"
         assert head["withText"] == "Northwind Sales" and head["withLabel"] == "Owner"
-        assert head["region"] == "region" and head["labelled"] == "H2"
+        assert head["region"] == "region" and head["labelled"] == "DIV"        # the region is named by the whole title line; the heading inside it (h2 here) holds the id alone
         assert head["figs"][0] == ["Booked", "18,420,350", "dv-cell dv-emph"]
         assert head["figs"][1] == ["vs yesterday", "+4.2%", "dv-cell dv-t-pos"]
         assert head["status"][:2] == ["live", "business date 2026-11-19"] and head["status"][-1] == "orders-service"
