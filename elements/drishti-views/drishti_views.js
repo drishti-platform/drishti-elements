@@ -52,6 +52,7 @@
     const LAZY_MESSAGES = {};
     const MESSAGES = Object.freeze({
       noData: 'No data available',
+      panelHelp: 'Help: {title}',
       submit: 'Submit',
       cancel: 'Cancel',
       yes: 'Yes',
@@ -1608,6 +1609,8 @@
       headTags(panel) {
         const doc = this.ctx.doc, m = this.ctx.messages, t = this.tags;
         while (t.firstChild) { t.removeChild(t.firstChild); }
+        const hp = this.ctx.helpHref(panel), name = String(panel.title || this.id);
+        if (hp) { t.appendChild(h(doc, 'a', { cls: 'dv-help', text: '?', attrs: { href: hp, 'aria-label': say(m, 'panelHelp', { title: name }), title: say(m, 'panelHelp', { title: name }) } })); }
         if (panel.code) { t.appendChild(h(doc, 'span', { cls: 'dv-code', text: String(panel.code) })); }
         if (panel.key) { t.appendChild(h(doc, 'kbd', { cls: 'dv-key', text: String(panel.key) })); }
         if (panel.inferred === true) { t.appendChild(h(doc, 'span', { cls: 'dv-tag', text: say(m, 'inferred'), attrs: { title: panel.explanation || null } })); }
@@ -2792,6 +2795,7 @@
           uid: (s) => self.prefix + String(s).replace(/[^A-Za-z0-9_-]/g, '_'),
           hrefOf: (link) => (o.links && typeof o.links.href === 'function' ? safeHref(o.links.href(link)) : null),
           pivotHref: (source) => (o.links && typeof o.links.pivot === 'function' ? safeHref(o.links.pivot(source)) : null),                // host hook: where a table's rows open as a pivot
+          helpHref: (p) => (o.links && typeof o.links.help === 'function' ? safeHref(o.links.help(p)) : null),       // host hook: the help page of a panel's kind
           sutraHref: (name, version, ref) => (o.links && typeof o.links.sutra === 'function' ? safeHref(o.links.sutra(name, version, ref)) : null),   // host hook: where a Sutra opens
           drillAt: (id) => (typeof o.drillAt === 'function' ? o.drillAt(id) : ''),                                                          // host hook: the address of the drill level to open first ("1.6")
           open: (link, how) => self.openLink(link, how),

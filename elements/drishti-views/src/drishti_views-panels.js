@@ -182,6 +182,8 @@ export class PanelFrame {
   headTags(panel) {
     const doc = this.ctx.doc, m = this.ctx.messages, t = this.tags;
     while (t.firstChild) { t.removeChild(t.firstChild); }
+    const hp = this.ctx.helpHref(panel), name = String(panel.title || this.id);
+    if (hp) { t.appendChild(h(doc, 'a', { cls: 'dv-help', text: '?', attrs: { href: hp, 'aria-label': say(m, 'panelHelp', { title: name }), title: say(m, 'panelHelp', { title: name }) } })); }
     if (panel.code) { t.appendChild(h(doc, 'span', { cls: 'dv-code', text: String(panel.code) })); }
     if (panel.key) { t.appendChild(h(doc, 'kbd', { cls: 'dv-key', text: String(panel.key) })); }
     if (panel.inferred === true) { t.appendChild(h(doc, 'span', { cls: 'dv-tag', text: say(m, 'inferred'), attrs: { title: panel.explanation || null } })); }

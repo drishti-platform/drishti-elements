@@ -26,6 +26,7 @@ export const LAZY_MESSAGES = {};
 /** The painter's own words; a host's options.messages replaces any of them ({name} is filled in as text). */
 export const MESSAGES = Object.freeze({
   noData: 'No data available',
+  panelHelp: 'Help: {title}',
   submit: 'Submit',
   cancel: 'Cancel',
   yes: 'Yes',

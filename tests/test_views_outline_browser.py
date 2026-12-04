@@ -100,3 +100,16 @@ def test_forms_tables_and_states_have_names_labels_and_roles(browsers, theme):
         assert states[0].startswith("Hidden for you It follows a value that is masked for you")
         assert states[1].startswith("No data available The data did not have the shape this panel expects.") and "E-1 broke" in states[1]
     run(browsers, body, "view=V001&theme=" + theme)
+
+
+@pytest.mark.parametrize("theme", ["light", "terminal"])
+def test_a_panel_help_link_is_drawn_only_when_the_host_gives_an_address(browsers, theme):
+    async def body(pg):
+        await paint(pg, [kv("a", title="Booked")])
+        assert await ev(pg, "R.querySelectorAll('.dv-help').length") == 0                       # an embed: no link
+        await pg.evaluate("""([panels]) => { const H = window.__harness, v = JSON.parse(JSON.stringify(H.vectors.views.find((x) => x.id === 'V001').view));
+            v.contract = '1.5'; v.panels = panels; v.strip = []; return H.paint(v, { links: Object.assign({}, H.options.links, { help: (p) => '/help/panels#' + p.kind }) }); }""", [[kv("a", title="Booked")]])
+        await frame(pg)
+        got = await ev(pg, "(() => { const a = R.querySelector('.dv-panel-h .dv-help'); return [a.getAttribute('href'), a.getAttribute('aria-label'), a.textContent, getComputedStyle(a).display]; })()")
+        assert got[:3] == ["/help/panels#kv", "Help: Booked", "?"] and got[3] != "none", got
+    run(browsers, body, "view=V001&theme=" + theme)

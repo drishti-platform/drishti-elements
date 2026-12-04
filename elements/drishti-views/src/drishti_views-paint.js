@@ -63,7 +63,7 @@ let counter = 0;
  *   with null or the type's empty value before checking, on a copy: a view made by hand, or by a producer that sends the minimum, then draws without
  *   the console warning "has no ref" (the contract still requires them of a producer that claims to follow it)
  * @property {boolean} [keys=false] the view's function keys answer the keyboard (inside the view)
- * @property {{href: function(Object): ?string, resolveView: function(Object): *, pivot: ?function(string): ?string, sutra: ?function(string, string, ?Object): ?string}} [links] href: an address for a Link (else a link is a
+ * @property {{href: function(Object): ?string, resolveView: function(Object): *, pivot: ?function(string): ?string, help: ?function(Object): ?string, sutra: ?function(string, string, ?Object): ?string}} [links] href: an address for a Link (else a link is a
  *   button that raises the link event); resolveView: a ViewModel, an address or a promise of either for a Link, painted in place with a back step
  *   Host hooks in the same object: pivot(source) answers an address, and a table that names its pivot source ({data.pivot.source}) draws a Pivot
  *   button to it; sutra(name, version, ref) answers an address, and a provenance "Layout" field "Sutra <name> v<N>" draws the Sutra as a link to it
@@ -155,6 +155,7 @@ export class ViewHandle {
       uid: (s) => self.prefix + String(s).replace(/[^A-Za-z0-9_-]/g, '_'),
       hrefOf: (link) => (o.links && typeof o.links.href === 'function' ? safeHref(o.links.href(link)) : null),
       pivotHref: (source) => (o.links && typeof o.links.pivot === 'function' ? safeHref(o.links.pivot(source)) : null),                // host hook: where a table's rows open as a pivot
+      helpHref: (p) => (o.links && typeof o.links.help === 'function' ? safeHref(o.links.help(p)) : null),       // host hook: the help page of a panel's kind
       sutraHref: (name, version, ref) => (o.links && typeof o.links.sutra === 'function' ? safeHref(o.links.sutra(name, version, ref)) : null),   // host hook: where a Sutra opens
       drillAt: (id) => (typeof o.drillAt === 'function' ? o.drillAt(id) : ''),                                                          // host hook: the address of the drill level to open first ("1.6")
       open: (link, how) => self.openLink(link, how),
