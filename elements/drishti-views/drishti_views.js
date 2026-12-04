@@ -1422,7 +1422,7 @@
       if (c === 'computing' && !last) { return 'computing'; }
       if (p.phone && typeof p.phone === 'object' && ((p.phone.spark && typeof p.phone.spark === 'object') || Array.isArray(p.phone.list))) { return 'phone'; }      // the server's phone tier: a glance, not the whole panel
       if (p.load === 'visible' && p.empty !== true && (p.data === null || p.data === undefined)) { return 'lazy'; }       // contract 1.4: drawn when near the viewport
-      const heads = p.kind === 'table' && p.data && Array.isArray(p.data.columns) && p.data.columns.length > 0;       // an empty table keeps its column headers
+      const heads = p.kind === 'table' && p.data && Array.isArray(p.data.columns) && p.data.columns.length > 0 && !(Array.isArray(p.data.rows) && p.data.rows.length);       // an empty table (no rows) keeps its column headers
       if ((p.empty === true && !(p.kind === 'image' && p.data) && !heads) || p.data === null || p.data === undefined) { return 'empty'; }      // an image the host did not resolve is drawn: its alt words
       return kindOf(p.kind) ? 'ready' : 'unknown-kind';
     }

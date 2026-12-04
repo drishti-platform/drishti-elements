@@ -44,6 +44,9 @@ def test_an_empty_table_keeps_its_column_headers_and_says_it_is_empty(browsers, 
         assert got == ["Created", "Expires", "No data available"], got
         assert await ev(pg, "[R.querySelector('[data-panel=gone] table'), R.querySelector('[data-panel=nocols] table')].map((t) => !!t)") == [False, False]     # no columns: the state block, as before
         assert await ev(pg, "R.querySelector('[data-panel=gone] .drishti-state') !== null")
+        full = panel("full", "table", {"columns": ["A"], "rows": [{"cells": [{"text": "x"}], "highlight": False, "path": ""}], "numeric": [False], "emptyLabel": "No versions yet"}, empty=True)
+        await paint(pg, [full])                                                                                            # empty: true with rows: the producer says nothing to show
+        assert await ev(pg, "[R.querySelector('[data-panel=full] table'), R.querySelector('[data-panel=full] .drishti-state-text').textContent]") == [None, "No versions yet"]
     run(browsers, body, "view=V001&theme=" + theme)
 
 
