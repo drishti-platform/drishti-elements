@@ -245,6 +245,12 @@ export const MANIFEST = Object.freeze({
           "css": [
             "elements/drishti-views/drishti_views-pages.css"
           ]
+        },
+        "shell": {
+          "file": "drishti-views/drishti_views-shell.js",
+          "css": [
+            "elements/drishti-views/drishti_views-shell.css"
+          ]
         }
       }
     }

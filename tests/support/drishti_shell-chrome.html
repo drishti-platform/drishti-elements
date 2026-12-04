@@ -1,0 +1,2035 @@
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+
+  A host's own chrome, as its server drew it for the shell model in drishti_shell-model.json, the person's name changed: <template id="admin"> the skip link,
+  the top bar, the section tabs and the footer of an administration page; <template id="rail"> the skip link, the top bar and the rail of a BI page. Never
+  served: tests/test_views_shell_browser.py reads their landmarks, names, links and fields and compares them with the Shell's drawing of the same model.
+-->
+<template id="admin"><a class="skip-link" href="#main">Skip to content</a>
+<header class="tbar" role="banner">
+ <div class="tbar-row1">
+  <a class="tbar-brand" href="/?from=/admin/users" aria-label="Drishti home">
+<svg class="brand-mark" viewBox="0 0 200 120" aria-hidden="true" focusable="false">
+  <path d="M40 18c-12 0-14 6-14 16v14c0 8-4 12-10 12 6 0 10 4 10 12v14c0 10 2 16 14 16" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+  <path d="M160 18c12 0 14 6 14 16v14c0 8 4 12 10 12-6 0-10 4-10 12v14c0 10-2 16-14 16" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+  <path class="eye" d="M58 60c26-26 58-26 84 0-26 26-58 26-84 0z" fill="none" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="100" cy="60" r="15" fill="none" stroke="currentColor" stroke-width="8"/>
+  <circle cx="106" cy="54" r="4" fill="currentColor"/>
+</svg>
+    <span class="tbar-name"><span>Drishti</span></span></a>
+
+  <div class="tbar-find">
+  <form class="cmd" action="/go" method="get" role="search" autocomplete="off" data-command>
+    <label class="visually-hidden" for="cmdInput">Command</label>
+    <div class="cmd-box">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <input id="cmdInput" name="q" class="cmd-input" type="text" spellcheck="false"
+             value="" placeholder="TRD MX-20000001, CPTY north, TRD PRODUCT_TYPE=FX_QUANTO …  then &lt;GO&gt;"
+             role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdList">
+      <ul id="cmdList" class="cmd-list" role="listbox" aria-label="Suggestions" hidden></ul>
+    </div>
+  </form>
+  <button type="button" class="tbar-find-btn" data-find-open title="Search everything (Alt+K)" aria-label="Search everything (Alt+K)"><i class="bi bi-search" aria-hidden="true"></i></button>
+
+  
+  <form class="asof" action="/asof" method="get" data-asof
+        title="Live: the current business date (USNY calendar), streaming">
+    <input type="hidden" name="next" value="/admin/users">
+    <label for="asofDate" class="visually-hidden">Business date</label>
+    <input id="asofDate" class="asof-date mono" type="date" name="d" value="2026-11-06"
+           min="2021-11-05" max="2026-11-06"
+           data-holidays="2021-11-11,2021-11-25,2021-12-24,2021-12-31,2022-01-17,2022-02-21,2022-05-30,2022-06-20,2022-07-04,2022-09-05,2022-10-10,2022-11-11,2022-11-24,2022-12-26,2023-01-02,2023-01-16,2023-02-20,2023-05-29,2023-06-19,2023-07-04,2023-09-04,2023-10-09,2023-11-10,2023-11-23,2023-12-25,2024-01-01,2024-01-15,2024-02-19,2024-05-27,2024-06-19,2024-07-04,2024-09-02,2024-10-14,2024-11-11,2024-11-28,2024-12-25,2025-01-01,2025-01-20,2025-02-17,2025-05-26,2025-06-19,2025-07-04,2025-09-01,2025-10-13,2025-11-11,2025-11-27,2025-12-25,2026-01-01,2026-01-19,2026-02-16,2026-05-25,2026-06-19,2026-07-03,2026-09-07,2026-10-12,2026-11-11,2026-11-26,2026-12-25,2027-01-01,2027-01-18,2027-02-15,2027-05-31,2027-06-18,2027-07-05,2027-09-06,2027-10-11" data-calendar-name="USNY" data-current="2026-11-06" data-business>
+    
+    
+    <noscript><button type="submit" class="asof-go">Go</button></noscript>
+    
+    
+  </form>
+  </div>
+
+  <nav class="tbar-menus" aria-label="Main">
+  
+    
+    
+    
+    <div class="dropdown tbar-menu">
+      <button class="tbar-menu-btn" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+               title="Views">
+        <i class="bi bi-grid-1x2" aria-hidden="true"></i><span class="tbar-menu-l">Views</span></button>
+      <div class="dropdown-menu mega-panel cols-2">
+        
+        <div class="mega-col">
+          <div class="mega-title">Look up</div>
+          
+          <a class="mega-item" href="/t">
+            <span class="mega-icon"><i class="bi bi-terminal" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Terminal</span><span class="mega-desc">Type a command or an id, then &lt;GO&gt;</span></span></a>
+          
+          <a class="mega-item" href="/s">
+            <span class="mega-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Search &amp; pick lists</span><span class="mega-desc">TRD MX-200000, TRD PRODUCT_TYPE=FX_QUANTO, TRD where …</span></span></a>
+          
+          <a class="mega-item" href="/forms">
+            <span class="mega-icon"><i class="bi bi-card-checklist" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Forms</span><span class="mega-desc">Query by form: every pack with a search form, your recent forms and saved searches. Also: FORM &lt;GO&gt;</span></span></a>
+          
+          <a class="mega-item" href="/func">
+            <span class="mega-icon"><i class="bi bi-list-ul" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Functions</span><span class="mega-desc">Every command you can use, what it does · also FUNC &lt;GO&gt;</span></span></a>
+          
+          <a class="mega-item" href="/datamap">
+            <span class="mega-icon"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Data map</span><span class="mega-desc">Every kind of data, how it joins and how much there is · also DATAMAP &lt;GO&gt;</span></span></a>
+          
+          <a class="mega-item" href="/data">
+            <span class="mega-icon"><i class="bi bi-cloud-arrow-down" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Export data</span><span class="mega-desc">Every dataset, its dates; choose columns and filters, download a day as .jsonl.gz · also EXPORT &lt;GO&gt; (or DATA)</span></span></a>
+          
+          <a class="mega-item" href="/pivot">
+            <span class="mega-icon"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Pivot<code class="mega-cmd mono">PIVOT</code></span><span class="mega-desc">Any table, any entity document or VaR as a pivot: nested rows opened lazily, right totals, provenance, charts, Excel with formulas · also PIVOT &lt;GO&gt;</span></span></a>
+          
+          <a class="mega-item" href="/reports">
+            <span class="mega-icon"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Reports</span><span class="mega-desc">Every report you have: scheduled reports, subscriptions, alerts, and BI reports</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Watch</div>
+          
+          <a class="mega-item" href="/w">
+            <span class="mega-icon"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Workspaces</span><span class="mega-desc">Several live views on one screen</span></span></a>
+          
+          <a class="mega-item" href="/m">
+            <span class="mega-icon"><i class="bi bi-list-columns" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Monitors</span><span class="mega-desc">Live watchlists of entities</span></span></a>
+          
+          <a class="mega-item" href="/alerts">
+            <span class="mega-icon"><i class="bi bi-bell" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Alerts</span><span class="mega-desc">Alerts raised for you (acknowledge, snooze, resolve) and your alert rules</span></span></a>
+          
+          <a class="mega-item" href="/approvals">
+            <span class="mega-icon"><i class="bi bi-patch-check" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Approvals <span class="rv-count" data-approvals-count hidden></span></span><span class="mega-desc">Everything waiting for your four eyes, of every kind, due soon on top</span></span></a>
+          
+          <a class="mega-item" href="/lens/market">
+            <span class="mega-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Open Drishti Market</span><span class="mega-desc">Curves, surfaces, fixings and prices, the market data that feeds risk and valuations, in one place: your own view; nothing is secured by it</span></span></a>
+          
+          <a class="mega-item" href="/lens/markets">
+            <span class="mega-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Open Drishti Markets</span><span class="mega-desc">Companies, funds and ETFs, indices and the market data around them, in one place: your own view; nothing is secured by it</span></span></a>
+          
+          <a class="mega-item" href="/lens/risk">
+            <span class="mega-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Open Drishti Risk</span><span class="mega-desc">VaR and counterparty exposure, from your own pricing data, in one place: your own view; nothing is secured by it</span></span></a>
+          
+          <a class="mega-item" href="/lens/trading">
+            <span class="mega-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Open Drishti Trading</span><span class="mega-desc">Your books, P&amp;L, VaR and limits, today&#39;s trades and your counterparties, for traders and desk heads: your own view; nothing is secured by it</span></span></a>
+          
+          <a class="mega-item" href="/lens/world">
+            <span class="mega-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Open Drishti World</span><span class="mega-desc">Economies, markets, companies, legal entities and funds, from public data, in one place: your own view; nothing is secured by it</span></span></a>
+          
+        </div>
+        
+      </div>
+    </div>
+    
+  
+    
+    
+    
+    <div class="dropdown tbar-menu">
+      <button class="tbar-menu-btn" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+               title="Domains">
+        <i class="bi bi-compass" aria-hidden="true"></i><span class="tbar-menu-l">Domains</span></button>
+      <div class="dropdown-menu mega-panel cols-16">
+        
+        <div class="mega-col">
+          <div class="mega-title">Positions</div>
+          
+          <a class="mega-item" href="/go?q=BOOK%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-book" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Books<code class="mega-cmd mono">BOOK</code></span><span class="mega-desc">Every book, its trades and risk</span></span></a>
+          
+          <a class="mega-item" href="/go?q=DESK%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Desks<code class="mega-cmd mono">DESK</code></span><span class="mega-desc">Every desk and its books</span></span></a>
+          
+          <a class="mega-item" href="/go?q=TRDR%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Traders<code class="mega-cmd mono">TRDR</code></span><span class="mega-desc">Every trader and their books</span></span></a>
+          
+          <a class="mega-item" href="/go?q=POS%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-stack" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Positions<code class="mega-cmd mono">POS</code></span><span class="mega-desc">The positions of a book</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Risk · Risk on my book</div>
+          
+          <a class="mega-item" href="/go?q=VAR%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">My VaR<code class="mega-cmd mono">VAR</code></span><span class="mega-desc">The VaR of the books you trade</span></span></a>
+          
+          <a class="mega-item" href="/go?q=VLIM%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">VaR limits<code class="mega-cmd mono">VLIM</code></span><span class="mega-desc">Each limit and how much of it is used</span></span></a>
+          
+          <a class="mega-item" href="/go?q=TVAL%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-currency-exchange" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Trade valuations<code class="mega-cmd mono">TVAL</code></span><span class="mega-desc">Each trade&#39;s value and its sensitivities</span></span></a>
+          
+          <a class="mega-item" href="/go?q=PNLV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-bar-chart" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">P&amp;L vectors<code class="mega-cmd mono">PNLV</code></span><span class="mega-desc">Each position&#39;s P&amp;L under every scenario</span></span></a>
+          
+          <a class="mega-item" href="/go?q=DPNL%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Desk P&amp;L<code class="mega-cmd mono">DPNL</code></span><span class="mega-desc">Each desk&#39;s actual and hypothetical P&amp;L, day by day</span></span></a>
+          
+          <a class="mega-item" href="/go?q=PNL%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-bar-chart-steps" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">P&amp;L explain<code class="mega-cmd mono">PNL</code></span><span class="mega-desc">A day&#39;s P&amp;L by risk factor, new trades and residual</span></span></a>
+          
+          <a class="mega-item" href="/go?q=SENS%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-speedometer" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Sensitivities<code class="mega-cmd mono">SENS</code></span><span class="mega-desc">Delta, vega and curvature of each position by risk factor</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Risk · VaR</div>
+          
+          <a class="mega-item" href="/var">
+            <span class="mega-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">VaR explorer<code class="mega-cmd mono">VAR BANK</code></span><span class="mega-desc">The bank&#39;s VaR, then any desk, book or set of trades</span></span></a>
+          
+          <a class="mega-item" href="/go?q=VAR%20BANK%20EXPLAIN%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Why it moved<code class="mega-cmd mono">VAR BANK EXPLAIN</code></span><span class="mega-desc">Day on day: the trades, factors and scenarios that moved it</span></span></a>
+          
+          <a class="mega-item" href="/go?q=PLAY%20VAR%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-calculator" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">VaR Playground<code class="mega-cmd mono">PLAY VAR</code></span><span class="mega-desc">Every figure worked in a grid and a workbook of formulas</span></span></a>
+          
+          <a class="mega-item" href="/smat">
+            <span class="mega-icon"><i class="bi bi-grid-3x3" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Scenario matrix<code class="mega-cmd mono">SMAT</code></span><span class="mega-desc">Each scenario&#39;s P&amp;L of a trade, position or scope</span></span></a>
+          
+          <a class="mega-item" href="/var/reports">
+            <span class="mega-icon"><i class="bi bi-bank" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Regulatory reports<code class="mega-cmd mono">VAR REPORTS</code></span><span class="mega-desc">Canada and the US, to the cell, signed runs</span></span></a>
+          
+          <a class="mega-item" href="/go?q=VAR%20BANK%20BACKTEST%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Backtesting<code class="mega-cmd mono">VAR BANK BACKTEST</code></span><span class="mega-desc">VaR against the P&amp;L, with the traffic light</span></span></a>
+          
+          <a class="mega-item" href="/go?q=SWIN%20BANK%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-calendar-range" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Stress window<code class="mega-cmd mono">SWIN BANK</code></span><span class="mega-desc">The most stressful year of history for stressed VaR</span></span></a>
+          
+          <a class="mega-item" href="/go?q=VRES%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-table" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">VaR results<code class="mega-cmd mono">VRES</code></span><span class="mega-desc">The stored results of every hierarchy node</span></span></a>
+          
+          <a class="mega-item" href="/pivot?preset=mr">
+            <span class="mega-icon"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Market-risk cube<code class="mega-cmd mono">MCUBE</code></span><span class="mega-desc">The Pivot&#39;s market-risk preset: desks by risk class with the right totals, the tail, why it moved, the DV01 ladder and a what-if · also MCUBE &lt;GO&gt;</span></span></a>
+          
+          <a class="mega-item" href="/go?q=VOFF%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-patch-check" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Official records<code class="mega-cmd mono">VOFF</code></span><span class="mega-desc">The signed-off VaR of each business date</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Risk · Exposure</div>
+          
+          <a class="mega-item" href="/exposure">
+            <span class="mega-icon"><i class="bi bi-graph-up" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Exposure explorer<code class="mega-cmd mono">EXP</code></span><span class="mega-desc">EE, PFE and EPE of the bank, then any counterparty</span></span></a>
+          
+          <a class="mega-item" href="/t?cmd=EXP%20CPTY" data-fill="EXP CPTY">
+            <span class="mega-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">A counterparty<code class="mega-cmd mono">EXP CPTY …</code></span><span class="mega-desc">Type the counterparty&#39;s id after the words</span></span></a>
+          
+          <a class="mega-item" href="/t?cmd=EXP%20NSET" data-fill="EXP NSET">
+            <span class="mega-icon"><i class="bi bi-diagram-2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">A netting set<code class="mega-cmd mono">EXP NSET …</code></span><span class="mega-desc">Type the netting set&#39;s id after the words</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Risk · Capital and margin</div>
+          
+          <a class="mega-item" href="/go?q=FRSA%20BANK%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-bank2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">FRTB-SA capital<code class="mega-cmd mono">FRSA BANK</code></span><span class="mega-desc">Standardised market-risk capital for any scope</span></span></a>
+          
+          <a class="mega-item" href="/go?q=PLAY%20FRTB%20EXAMPLE%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-calculator" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">FRTB-SA Playground<code class="mega-cmd mono">PLAY FRTB EXAMPLE</code></span><span class="mega-desc">Every method choice a switch, compared</span></span></a>
+          
+          <a class="mega-item" href="/go?q=SIMM%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">SIMM by netting set<code class="mega-cmd mono">SIMM</code></span><span class="mega-desc">Initial margin per netting set, collect and post</span></span></a>
+          
+          <a class="mega-item" href="/go?q=PLAY%20SIMM%20EXAMPLE%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-calculator" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">SIMM Playground<code class="mega-cmd mono">PLAY SIMM EXAMPLE</code></span><span class="mega-desc">Every SIMM figure worked in a grid and a workbook of formulas</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Counterparties</div>
+          
+          <a class="mega-item" href="/go?q=CPTY%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Counterparties<code class="mega-cmd mono">CPTY</code></span><span class="mega-desc">Every counterparty, its trades and exposure</span></span></a>
+          
+          <a class="mega-item" href="/go?q=NSET%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-diagram-2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Netting sets<code class="mega-cmd mono">NSET</code></span><span class="mega-desc">Every netting set and its agreement</span></span></a>
+          
+          <a class="mega-item" href="/go?q=LIM%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Credit limits<code class="mega-cmd mono">LIM</code></span><span class="mega-desc">Each credit limit and how much of it is used</span></span></a>
+          
+          <a class="mega-item" href="/predeal">
+            <span class="mega-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Pre-deal check<code class="mega-cmd mono">PREDEAL</code></span><span class="mega-desc">Does a new trade fit the counterparty&#39;s credit limit? within, near or over it per limit and bucket; approve, refer or decline · PREDEAL &lt;counterparty&gt; LIKE &lt;trade&gt; &lt;notional&gt;</span></span></a>
+          
+          <a class="mega-item" href="/go?q=EXP%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-graph-up" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Exposure<code class="mega-cmd mono">EXP</code></span><span class="mega-desc">EE, PFE and EPE of a counterparty or netting set</span></span></a>
+          
+          <a class="mega-item" href="/pivot?preset=ccr">
+            <span class="mega-icon"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Counterparty-risk cube <span class="drishti_uc-chip" title="Depends on work not built yet (Help → Under construction)">Under construction</span><code class="mega-cmd mono">CCUBE</code></span><span class="mega-desc">The Pivot&#39;s counterparty preset: exposure by counterparty and tenor against limits, with the right totals · also CCUBE &lt;GO&gt;</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Economies</div>
+          
+          <a class="mega-item" href="/t?cmd=ECON" data-fill="ECON">
+            <span class="mega-icon"><i class="bi bi-flag" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">A country<code class="mega-cmd mono">ECON …</code></span><span class="mega-desc">Type the country&#39;s code after the word (ECON CAN)</span></span></a>
+          
+          <a class="mega-item" href="/go?q=MACRO%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-graph-up" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Indicators<code class="mega-cmd mono">MACRO</code></span><span class="mega-desc">Every indicator of every economy</span></span></a>
+          
+          <a class="mega-item" href="/go?q=FCST%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-binoculars" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">IMF forecasts<code class="mega-cmd mono">FCST</code></span><span class="mega-desc">The IMF&#39;s forecasts by economy</span></span></a>
+          
+          <a class="mega-item" href="/go?q=REGE%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-map" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Regions<code class="mega-cmd mono">REGE</code></span><span class="mega-desc">Sub-national regions and their figures</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Companies</div>
+          
+          <a class="mega-item" href="/go?q=USEQ%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">US equities<code class="mega-cmd mono">USEQ</code></span><span class="mega-desc">US listed companies, their sector and figures</span></span></a>
+          
+          <a class="mega-item" href="/go?q=EDGAR%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Filings<code class="mega-cmd mono">EDGAR</code></span><span class="mega-desc">The filings feed of US companies</span></span></a>
+          
+          <a class="mega-item" href="/go?q=LEIC%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-globe" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Legal entities<code class="mega-cmd mono">LEIC</code></span><span class="mega-desc">Legal entities by country (LEI)</span></span></a>
+          
+          <a class="mega-item" href="/go?q=FUND%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-pie-chart" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Funds and ETFs<code class="mega-cmd mono">FUND</code></span><span class="mega-desc">Funds and ETFs and what they hold</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Markets · Rates</div>
+          
+          <a class="mega-item" href="/go?q=CRV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Curves<code class="mega-cmd mono">CRV</code></span><span class="mega-desc">Yield and discount curves, point by point</span></span></a>
+          
+          <a class="mega-item" href="/go?q=REPO%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Repo<code class="mega-cmd mono">REPO</code></span><span class="mega-desc">Repo rates by collateral and term</span></span></a>
+          
+          <a class="mega-item" href="/go?q=FIX%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-pin-angle" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Fixings<code class="mega-cmd mono">FIX</code></span><span class="mega-desc">The published fixings of each index</span></span></a>
+          
+          <a class="mega-item" href="/go?q=INF%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-thermometer-half" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Inflation<code class="mega-cmd mono">INF</code></span><span class="mega-desc">Inflation indexes and their curves</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Markets · Volatility surfaces</div>
+          
+          <a class="mega-item" href="/go?q=IRV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Swaption volatility<code class="mega-cmd mono">IRV</code></span><span class="mega-desc">Swaption volatility cubes</span></span></a>
+          
+          <a class="mega-item" href="/go?q=CPV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Cap volatility<code class="mega-cmd mono">CPV</code></span><span class="mega-desc">Cap and floor volatilities</span></span></a>
+          
+          <a class="mega-item" href="/go?q=FXV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">FX volatility<code class="mega-cmd mono">FXV</code></span><span class="mega-desc">FX volatility surfaces by pair</span></span></a>
+          
+          <a class="mega-item" href="/go?q=EQV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Equity volatility<code class="mega-cmd mono">EQV</code></span><span class="mega-desc">Equity volatility surfaces</span></span></a>
+          
+          <a class="mega-item" href="/go?q=CMDV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Commodity volatility<code class="mega-cmd mono">CMDV</code></span><span class="mega-desc">Commodity volatility surfaces</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Markets · Foreign exchange</div>
+          
+          <a class="mega-item" href="/go?q=FX%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-currency-exchange" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Spot<code class="mega-cmd mono">FX</code></span><span class="mega-desc">FX spot rates by pair</span></span></a>
+          
+          <a class="mega-item" href="/go?q=FXF%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Forwards<code class="mega-cmd mono">FXF</code></span><span class="mega-desc">FX forward points by pair and tenor</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Markets · Credit</div>
+          
+          <a class="mega-item" href="/go?q=CDS%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-graph-down" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">CDS curves<code class="mega-cmd mono">CDS</code></span><span class="mega-desc">Credit default swap spreads by issuer and tenor</span></span></a>
+          
+          <a class="mega-item" href="/go?q=BND%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-bank" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Bonds<code class="mega-cmd mono">BND</code></span><span class="mega-desc">Bonds, their prices and yields</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Markets · Equities and commodities</div>
+          
+          <a class="mega-item" href="/go?q=EQ%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Equities<code class="mega-cmd mono">EQ</code></span><span class="mega-desc">Listed equities, their prices and dividends</span></span></a>
+          
+          <a class="mega-item" href="/go?q=EQX%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-list-ol" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Equity indices<code class="mega-cmd mono">EQX</code></span><span class="mega-desc">Equity indices and their levels</span></span></a>
+          
+          <a class="mega-item" href="/go?q=CMD%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-droplet" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Commodities<code class="mega-cmd mono">CMD</code></span><span class="mega-desc">Commodities and their spot prices</span></span></a>
+          
+          <a class="mega-item" href="/go?q=CMDC%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-graph-up" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Commodity curves<code class="mega-cmd mono">CMDC</code></span><span class="mega-desc">Commodity forward curves</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Markets · News and quotes</div>
+          
+          <a class="mega-item" href="/go?q=IDX%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-list-ol" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Indices<code class="mega-cmd mono">IDX</code></span><span class="mega-desc">Index membership</span></span></a>
+          
+          <a class="mega-item" href="/go?q=NEWS%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-newspaper" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">News<code class="mega-cmd mono">NEWS</code></span><span class="mega-desc">The news by topic</span></span></a>
+          
+          <a class="mega-item" href="/go?q=QUOTE%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-currency-dollar" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Quotes<code class="mega-cmd mono">QUOTE</code></span><span class="mega-desc">Quotes of listed companies and indices</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Genomics</div>
+          
+          <a class="mega-item" href="/m/genomics/variants">
+            <span class="mega-icon"><i class="bi bi-list-ul" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Variants</span><span class="mega-desc">Every variant in the genomics lake</span></span></a>
+          
+          <a class="mega-item" href="/m/genomics/genes">
+            <span class="mega-icon"><i class="bi bi-diagram-2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Genes</span><span class="mega-desc">Genes and their variants along the protein</span></span></a>
+          
+          <a class="mega-item" href="/m/genomics/cohorts">
+            <span class="mega-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Cohorts</span><span class="mega-desc">Cohorts, their samples and what they carry</span></span></a>
+          
+          <a class="mega-item" href="/m/genomics/showcase">
+            <span class="mega-icon"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Cohort showcase</span><span class="mega-desc">The linked board: association, who carries what, the map of samples, the variants on the protein</span></span></a>
+          
+          <a class="mega-item" href="/m/genomics/proteins/HLXK7">
+            <span class="mega-icon"><i class="bi bi-bezier2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Protein workbench</span><span class="mega-desc">The scan of every change, the structure, eight design rounds and the leaderboard</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Trades</div>
+          
+          <a class="mega-item" href="/live/trade">
+            <span class="mega-icon"><i class="bi bi-table" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Trade blotter</span><span class="mega-desc">Trades ticking as they arrive, edited with a reason, written back to the source</span></span></a>
+          
+        </div>
+        
+      </div>
+    </div>
+    
+  
+    
+    
+    
+    <div class="dropdown tbar-menu">
+      <button class="tbar-menu-btn" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+               title="Create">
+        <i class="bi bi-plus-square" aria-hidden="true"></i><span class="tbar-menu-l">Create</span></button>
+      <div class="dropdown-menu mega-panel cols-5">
+        
+        <div class="mega-col">
+          <div class="mega-title">Business intelligence</div>
+          
+          <a class="mega-item" href="/bi/catalogue">
+            <span class="mega-icon"><i class="bi bi-collection" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Catalogue</span><span class="mega-desc">Every published report and board you may open. Also: RUPAKA CATALOGUE</span></span></a>
+          
+          <a class="mega-item" href="/bi/w/me">
+            <span class="mega-icon"><i class="bi bi-person-workspace" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">My workspace</span><span class="mega-desc">Your drafts, and the shared workspaces you belong to. Also: RUPAKA WORKSPACE</span></span></a>
+          
+          <a class="mega-item" href="/bi/w/me?tab=runs">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">My runs</span><span class="mega-desc">Your BI questions queued or running, and the last ones answered</span></span></a>
+          
+          <a class="mega-item" href="/bi/workspaces">
+            <span class="mega-icon"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Workspaces</span><span class="mega-desc">Every shared workspace you belong to, and its members</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Analyse</div>
+          
+          <a class="mega-item" href="/bi/models">
+            <span class="mega-icon"><i class="bi bi-boxes" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Models</span><span class="mega-desc">Semantic models: their tables, relationships and measures</span></span></a>
+          
+          <a class="mega-item" href="/bi/datasets">
+            <span class="mega-icon"><i class="bi bi-hdd-stack" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Datasets</span><span class="mega-desc">The datasets reports read, with their refresh</span></span></a>
+          
+          <a class="mega-item" href="/bi/designer">
+            <span class="mega-icon"><i class="bi bi-bounding-box" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Report designer</span><span class="mega-desc">Drag fields onto a canvas: a report or a board</span></span></a>
+          
+          <a class="mega-item" href="/bi/environments">
+            <span class="mega-icon"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Promotion (test to live)</span><span class="mega-desc">Move reports and models from one environment to the next</span></span></a>
+          
+          <a class="mega-item" href="/bi/notebook">
+            <span class="mega-icon"><i class="bi bi-journal-code" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Notebook</span><span class="mega-desc">Questions in Python over the models, step by step</span></span></a>
+          
+          <a class="mega-item" href="/bi/transform">
+            <span class="mega-icon"><i class="bi bi-funnel" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Data prep</span><span class="mega-desc">Python data preparation, step by step, with a snippets library</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Administer</div>
+          
+          <a class="mega-item" href="/admin/bi">
+            <span class="mega-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">BI settings</span><span class="mega-desc">Powers per role, who creates workspaces</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Create</div>
+          
+          <a class="mega-item" href="/build">
+            <span class="mega-icon"><i class="bi bi-house-gear" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Build home</span><span class="mega-desc">Everything you can build in one place: data, screens, analysis, your drafts and reviews</span></span></a>
+          
+          <a class="mega-item" href="/build/new">
+            <span class="mega-icon"><i class="bi bi-plus-square" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">New screen</span><span class="mega-desc">Bring JSON files, a schema or stored entities, then design</span></span></a>
+          
+          <a class="mega-item" href="/build/pack/designer">
+            <span class="mega-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">New pack</span><span class="mega-desc">A folder of JSON Lines files in, a module with its Sutras designed, checked and deployed out</span></span></a>
+          
+          <a class="mega-item" href="/build/connector/designer">
+            <span class="mega-icon"><i class="bi bi-plug" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">New connector</span><span class="mega-desc">Pick a type, fill its settings, test it, preview real rows, bind it to kinds and apply: four eyes, no restart</span></span></a>
+          
+          <a class="mega-item" href="/build/tables">
+            <span class="mega-icon"><i class="bi bi-table" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Tables &amp; models</span><span class="mega-desc">Virtual tables, semantic models and Python-driven tables: one editor, live YAML, a preview as you may see it, review before live</span></span></a>
+          
+          <a class="mega-item" href="/build/new#examples">
+            <span class="mega-icon"><i class="bi bi-journal-richtext" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Examples</span><span class="mega-desc">Every example opens as your own copy</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Learn</div>
+          
+          <a class="mega-item" href="/help/tutorials">
+            <span class="mega-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Tutorials</span><span class="mega-desc">Twenty-one hands-on tutorials, a picture of every step</span></span></a>
+          
+          <a class="mega-item" href="/help/build-guide-designer">
+            <span class="mega-icon"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Pack designer guide</span><span class="mega-desc">From JSON Lines files to a deployed module: the six steps</span></span></a>
+          
+          <a class="mega-item" href="/help/rachana-reference-designer">
+            <span class="mega-icon"><i class="bi bi-bounding-box" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Screen designer guide</span><span class="mega-desc">From JSON files to a screen: the canvas, step by step</span></span></a>
+          
+          <a class="mega-item" href="/help/build-guide-designer#11-what-a-sutra-is-and-when-one-applies">
+            <span class="mega-icon"><i class="bi bi-journal-code" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Screen developer guide</span><span class="mega-desc">Writing a screen (a Sutra) end to end, by example</span></span></a>
+          
+          <a class="mega-item" href="/help/rachana-reference-kinds">
+            <span class="mega-icon"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Panel kinds</span><span class="mega-desc">The 22 panel kinds, one entry each</span></span></a>
+          
+          <a class="mega-item" href="/help/rachana-reference">
+            <span class="mega-icon"><i class="bi bi-book" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Screen language reference</span><span class="mega-desc">Rachana, the screen language: every key, panel option, format and problem code</span></span></a>
+          
+          <a class="mega-item" href="/help/build-guide">
+            <span class="mega-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Packs and screens guide</span><span class="mega-desc">Bring a new domain in, step by step</span></span></a>
+          
+          <a class="mega-item" href="/elements">
+            <span class="mega-icon"><i class="bi bi-puzzle" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Elements gallery</span><span class="mega-desc">Every Drishti Elements component live: its options, code, events, API and accessibility</span></span></a>
+          
+        </div>
+        
+      </div>
+    </div>
+    
+  
+    
+    
+    
+    <div class="dropdown tbar-menu">
+      <button class="tbar-menu-btn active" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+              aria-current="true" title="Admin">
+        <i class="bi bi-shield-lock" aria-hidden="true"></i><span class="tbar-menu-l">Admin</span></button>
+      <div class="dropdown-menu mega-panel cols-3">
+        
+        <div class="mega-col">
+          <div class="mega-title">People &amp; access</div>
+          
+          <a class="mega-item active" href="/admin/users" aria-current="page">
+            <span class="mega-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Users</span><span class="mega-desc">Accounts, roles and packs per person</span></span></a>
+          
+          <a class="mega-item" href="/admin/roles">
+            <span class="mega-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Roles</span><span class="mega-desc">What each role opens and may do</span></span></a>
+          
+          <a class="mega-item" href="/admin/tokens">
+            <span class="mega-icon"><i class="bi bi-key" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">API tokens</span><span class="mega-desc">Every person&#39;s tokens for programs and the command line; revoke</span></span></a>
+          
+          <a class="mega-item" href="/admin/access">
+            <span class="mega-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Who looked at what</span><span class="mega-desc">Every view of sensitive data, by person and page</span></span></a>
+          
+          <a class="mega-item" href="/admin/audit">
+            <span class="mega-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Audit log</span><span class="mega-desc">Every sign-in and change, by whom</span></span></a>
+          
+          <a class="mega-item" href="/admin/scopes">
+            <span class="mega-icon"><i class="bi bi-basket" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Saved VaR baskets</span><span class="mega-desc">Everyone&#39;s saved VaR baskets: filter by owner, delete with a reason</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Data</div>
+          
+          <a class="mega-item" href="/admin/packs">
+            <span class="mega-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Packs</span><span class="mega-desc">Switch domain packs on and off; deploy archives; the connectors each uses</span></span></a>
+          
+          <a class="mega-item" href="/admin/connectors">
+            <span class="mega-icon"><i class="bi bi-plug" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Connectors</span><span class="mega-desc">Where each pack reads its data: create, test, change, switch off</span></span></a>
+          
+          <a class="mega-item" href="/admin/bindings">
+            <span class="mega-icon"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Data bindings</span><span class="mega-desc">Which connector or lake table serves each kind the modules need: one binding per kind, four eyes, applied without a restart</span></span></a>
+          
+          <a class="mega-item" href="/admin/loads">
+            <span class="mega-icon"><i class="bi bi-cloud-upload" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Data loads</span><span class="mega-desc">What your ETL announced, what is due, what is late</span></span></a>
+          
+          <a class="mega-item" href="/admin/lakes">
+            <span class="mega-icon"><i class="bi bi-layers" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Lakes</span><span class="mega-desc">Delta tables: load a file, see every table, maintain them now or on a schedule</span></span></a>
+          
+          <a class="mega-item" href="/admin/edits">
+            <span class="mega-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Record edits</span><span class="mega-desc">Write-back: who may correct which records, and the approvals each change needs</span></span></a>
+          
+          <a class="mega-item" href="/admin/data-out">
+            <span class="mega-icon"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Data out</span><span class="mega-desc">Arrow Flight: who reads the data from programs, live streams, limits</span></span></a>
+          
+          <a class="mega-item" href="/admin/artifacts">
+            <span class="mega-icon"><i class="bi bi-archive" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Installed items</span><span class="mega-desc">Everything installed (packs, reports, models, Sutras): disable, uninstall safely, restore, install</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Platform</div>
+          
+          <a class="mega-item" href="/admin/configuration">
+            <span class="mega-icon"><i class="bi bi-sliders2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Configuration</span><span class="mega-desc">Every setting in three tiers (everyday, admin, expert): the value in effect, where it came from, and a change proposed for a second administrator to approve</span></span></a>
+          
+          <a class="mega-item" href="/admin/white-label">
+            <span class="mega-icon"><i class="bi bi-palette" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">White label</span><span class="mega-desc">The distributions side by side: brand, theme, modules, lenses, Home and Help of each, the running one marked</span></span></a>
+          
+          <a class="mega-item" href="/admin/modules">
+            <span class="mega-icon"><i class="bi bi-puzzle" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Modules</span><span class="mega-desc">The modules of this installation: what each is, whether it is on, and the switch (a module is a file beside the server and a restart)</span></span></a>
+          
+          <a class="mega-item" href="/admin/engines">
+            <span class="mega-icon"><i class="bi bi-gear-wide-connected" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Engines</span><span class="mega-desc">Compute engines on or off on this server (the pivot engine, the in-memory lake and each module&#39;s own), each with its own file</span></span></a>
+          
+          <a class="mega-item" href="/admin/compute">
+            <span class="mega-icon"><i class="bi bi-cpu" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Python workers</span><span class="mega-desc">The Python worker pools, their environments and the requirements waiting for approval</span></span></a>
+          
+          <a class="mega-item" href="/admin/net">
+            <span class="mega-icon"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Cluster</span><span class="mega-desc">Drishti*net: the servers acting as one, their packs and data, routing, access</span></span></a>
+          
+          <a class="mega-item" href="/admin/collab">
+            <span class="mega-icon"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Collaboration</span><span class="mega-desc">Moderation, legal holds, export, mail outbox, bridges</span></span></a>
+          
+          <a class="mega-item" href="/admin/embedding">
+            <span class="mega-icon"><i class="bi bi-window-stack" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Embedded views</span><span class="mega-desc">Host applications that show views in their own pages</span></span></a>
+          
+          <a class="mega-item" href="/admin/health">
+            <span class="mega-icon"><i class="bi bi-heart-pulse" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Health</span><span class="mega-desc">Connectors, packs, live streams</span></span></a>
+          
+          <a class="mega-item" href="/admin/caches">
+            <span class="mega-icon"><i class="bi bi-hdd-stack" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Caches</span><span class="mega-desc">What each cache holds; purge</span></span></a>
+          
+          <a class="mega-item" href="/admin/capacity">
+            <span class="mega-icon"><i class="bi bi-speedometer" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Capacity</span><span class="mega-desc">Today against the plan: headroom, what breaks first, growth; the planner</span></span></a>
+          
+        </div>
+        
+      </div>
+    </div>
+    
+  
+    
+    
+    
+    <div class="dropdown tbar-menu">
+      <button class="tbar-menu-btn" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+               title="Help">
+        <i class="bi bi-question-circle" aria-hidden="true"></i><span class="tbar-menu-l">Help</span></button>
+      <div class="dropdown-menu mega-panel cols-1">
+        
+        <div class="mega-col">
+          <div class="mega-title">Learn</div>
+          
+          <a class="mega-item" href="/help">
+            <span class="mega-icon"><i class="bi bi-question-circle" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Help centre</span><span class="mega-desc">Guides, concepts and reference (F1)</span></span></a>
+          
+          <a class="mega-item" href="/what">
+            <span class="mega-icon"><i class="bi bi-lightbulb" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Knowledge</span><span class="mega-desc">Market risk, counterparty risk and more, in plain words · WHAT &lt;term&gt;</span></span></a>
+          
+          <a class="mega-item" href="/help/operations-start#2-install-and-run-on-one-machine">
+            <span class="mega-icon"><i class="bi bi-flag" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Install and run</span><span class="mega-desc">From nothing to your first view</span></span></a>
+          
+          <a class="mega-item" href="/help/release-notes">
+            <span class="mega-icon"><i class="bi bi-tag" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">What&#39;s new</span><span class="mega-desc">The release notes: what changed in each release</span></span></a>
+          
+          <a class="mega-item" href="/about">
+            <span class="mega-icon"><i class="bi bi-info-circle" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">About Drishti</span><span class="mega-desc">Version, licence and credits</span></span></a>
+          
+          <a class="mega-item" href="/help/competitive-analysis">
+            <span class="mega-icon"><i class="bi bi-binoculars" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Competitive analysis</span><span class="mega-desc">Vendor by vendor: banking and risk, and data platforms · internal, administrators only</span></span></a>
+          
+        </div>
+        
+      </div>
+    </div>
+    
+  
+  </nav>
+
+  <div class="tbar-tools">
+    
+    <a class="tool approvals" href="/approvals" title="Approvals waiting for you" aria-label="Approvals waiting for you" data-approvals-tool><i class="bi bi-patch-check" aria-hidden="true"></i><span class="bell-count" data-approvals-top hidden>0</span></a>
+    <a class="tool bell" href="/inbox" title="Inbox and alerts (Alt+I)" aria-label="Inbox and alerts" aria-keyshortcuts="Alt+I" data-bell><i class="bi bi-bell" aria-hidden="true"></i><span class="bell-count" data-bell-count hidden>0</span></a>
+    
+    
+    <div class="dropdown">
+      <button class="tool" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+              title="Packs shown: core, gleif, market-data, trading, endur, calypso, murex, wss, swapone, ici, market-risk, counterparty-risk, world-economy, world-development, national-statistics, oecd, central-banks, funds, us-equities, genomics, genomics-showcase, protein-engineering, news-and-markets, official-news, gdelt-events" aria-label="Packs shown">
+        <i class="bi bi-box-seam" aria-hidden="true"></i><span class="tool-count">25</span></button>
+      <form class="dropdown-menu dropdown-menu-end pack-menu" data-packs>
+        <div class="pack-menu-h"><span>Show these packs</span>
+          <span class="pack-menu-all"><button type="button" class="fk" data-packs-all>all</button> · <button type="button" class="fk" data-packs-none>none</button></span></div>
+        <div class="pack-menu-list">
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="core" checked>
+            <span><span class="pack-t">Core</span><span class="pack-d">The parties and organisation every pack builds on: counterparties (with country of risk and UEN), groups, issuers, CCPs, legal entities, books and portfolios, desks, traders and holiday calendars.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="gleif" checked>
+            <span><span class="pack-t">GLEIF legal entities</span><span class="pack-d">Legal Entity Identifiers from GLEIF (CC0): the legal entities of the us-equities companies&#39; ownership groups and of the large banks (the FSB&#39;s G-SIBs and others), insurers, asset managers and market infrastructures, with their parents and children, addresses, registration and renewal, BICs and ISINs. Off by default; with us-equities on, a company and its LEI record link both ways.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="market-data" checked>
+            <span><span class="pack-t">Market data</span><span class="pack-d">Curves, volatility surfaces, FX, equities, credit, inflation, commodities, fixings and bonds.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="trading" checked>
+            <span><span class="pack-t">Trading</span><span class="pack-d">Trades in 125 products across rates, FX, credit, equity, commodities, inflation, fixed income, securities financing, money markets and structured products.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="endur" checked>
+            <span><span class="pack-t">Endur</span><span class="pack-d">Endur trades (energy, commodities, rates), one table of their own</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="calypso" checked>
+            <span><span class="pack-t">Calypso</span><span class="pack-d">Calypso trades (rates, credit, structured), one table of their own</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="murex" checked>
+            <span><span class="pack-t">Murex</span><span class="pack-d">Murex trades (rates, FX, equity derivatives), one table of their own</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="wss" checked>
+            <span><span class="pack-t">WSS</span><span class="pack-d">WSS treasury, FX and money-market deals, in the shared trades table (mocked data)</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="swapone" checked>
+            <span><span class="pack-t">SwapOne</span><span class="pack-d">SwapOne OTC swaps, in the shared trades table (mocked data)</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="ici" checked>
+            <span><span class="pack-t">ICI</span><span class="pack-d">ICI cross-asset bookings, in the shared trades table (mocked data)</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="market-risk" checked>
+            <span><span class="pack-t">Market risk</span><span class="pack-d">Value at risk, stress testing, FRTB sensitivities and P&amp;L explain.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="counterparty-risk" checked>
+            <span><span class="pack-t">Counterparty credit risk</span><span class="pack-d">ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral, margin calls and SIMM.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="world-economy" checked>
+            <span><span class="pack-t">World economy</span><span class="pack-d">Real public economic data for about 200 economies: output, growth, prices, jobs, debt and external balance (World Bank, IMF, CIA World Factbook), IMF forecasts, and World Bank regions and income groups; and governments and societies: government type, office holders, elections, parties with seats, and social and governance indicators (CIA World Factbook, World Bank, UNDP).</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="world-development" checked>
+            <span><span class="pack-t">World development</span><span class="pack-d">World Bank World Development Indicators by country and year: population, GDP per head and growth, inflation, unemployment, life expectancy, poverty, access to electricity, internet use and central government debt for every economy, from the World Bank&#39;s API (CC BY 4.0). A country&#39;s profile shows the latest of each indicator and the world map shaded by GDP per head; each series shows its history by year. Filled daily by the world-development feed into the worldlake lake.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="national-statistics" checked>
+            <span><span class="pack-t">National statistics</span><span class="pack-d">Statistics Canada&#39;s headline statistics by vector from its Web Data Service (Statistics Canada Open Licence): the consumer price index, unemployment, monthly GDP, population, housing starts and the overnight money market rate. Each series shows its latest value, the change on the period and on the year, and its history. Filled daily by the national-statistics feed into the worldlake lake; more vectors are a line each in the feed&#39;s YAML.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="oecd" checked>
+            <span><span class="pack-t">OECD</span><span class="pack-d">The OECD members&#39; business cycle, jobs, prices and growth from the OECD Data Explorer&#39;s SDMX API: the composite leading indicator, the harmonised unemployment rate, consumer price inflation and real GDP growth. A country&#39;s page shows the latest of each measure and the members on a map shaded by inflation; each series shows its monthly or quarterly history. Filled daily by the oecd feed into the worldlake lake.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="central-banks" checked>
+            <span><span class="pack-t">Central banks</span><span class="pack-d">Policy rates and the market series around them: the Federal Reserve&#39;s target range and effective rate, Treasury yields, the curve&#39;s slope, US inflation, unemployment and the Fed&#39;s balance sheet (FRED, Federal Reserve Bank of St. Louis), and the Bank of Canada&#39;s target rate, CORRA, Government of Canada yields and USD/CAD (Bank of Canada Valet). A bank&#39;s page shows its policy rate, its last move and its series; each series shows two years of history. Filled daily by the central-banks feed into the worldlake lake; FRED needs a free key in DRISHTI_FRED_API_KEY.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="funds" checked>
+            <span><span class="pack-t">Funds and ETFs</span><span class="pack-d">The 200 largest US mutual funds and ETFs by net assets with their holdings, from SEC public data: Form N-PORT holdings, derivatives and counterparties, flows and monthly returns; Form N-CEN census facts; prospectus fees, turnover and calendar-year returns. A holding opens its company (us-equities), a company lists the funds that hold it, an index the funds that track it.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="us-equities" checked>
+            <span><span class="pack-t">US equities</span><span class="pack-d">Public data on the companies of the Dow 30, the Nasdaq-100 and the S&amp;P 500, and on major US, Canadian and UK banks that file with the SEC: SEC EDGAR companies, SIC sectors, filings and ten years of annual XBRL financials, LEIs from GLEIF and index membership from the tracking ETFs&#39; SEC filings (SPY, QQQ, DIA, IWM). Prices are not shipped: the price-history kind is read live by a connector that is off by default and for internal use only.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="genomics" checked>
+            <span><span class="pack-t">Genomics</span><span class="pack-d">Variants (one row per position and alternate allele), the samples that carry them, the genes they fall in and the cohorts the samples belong to. The rows come from the genomics lake (genomicslake): the loader reads your VCF files and gene, sample and cohort tables into it, and its synthetic demo data (data/testdata/genomics) is built into it by lake demo.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="genomics-showcase" checked>
+            <span><span class="pack-t">Genomics showcase</span><span class="pack-d">A synthetic cohort of 1,500 patients read against one invented gene, HLXK7: 2,000 genes, 12,000 variant sites, 45,000 variant calls, copy-number segments and pathways, and 36,000 association tests of three traits computed from the calls. The words ASSOC (a variant&#39;s test against a trait), SGENE, SSAMPLE, SVARIANT, VCALL, CNV and PATHWAY open the records; the showcase&#39;s screens are drawn from them. Everything is seeded and invented.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="protein-engineering" checked>
+            <span><span class="pack-t">Protein engineering showcase</span><span class="pack-d">Four invented proteins and the campaign that redesigned one of them, Helixase-7 (gene HLXK7, 312 amino acids): every position and every amino acid measured in two assays (47,840 scan scores), the fold with its coordinates, burial and contacts, and eight rounds of 1,500 designs that climb to about fifteen times the natural activity. The words PROT (a protein), DESIGN (a design), RESIDUE, DMS, CONTACT, DMUT and DROUND open the records; the showcase&#39;s screens are drawn from them. Everything is seeded and invented.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="news-and-markets" checked>
+            <span><span class="pack-t">News and markets</span><span class="pack-d">Sample pack: fifteen news topics (central banks, countries, companies, themes) and twenty listed companies, with headlines (Google News) and quotes and price history (Yahoo Finance) fetched on demand. Internal demonstration only: Yahoo&#39;s endpoint is unofficial and its terms restrict use; names leave the network when the connectors are on. Off until the connectors are enabled; offline (DRISHTI_OFFLINE=true, or the connectors off) the demo lake serves a captured snapshot of the same quotes and headlines.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="official-news" checked>
+            <span><span class="pack-t">Official news</span><span class="pack-d">Press releases and notices from the publishers&#39; own feeds: the Federal Reserve, the European Central Bank, the Bank of Canada, the Bank of England, the SEC, OSFI, the US Federal Register and the Canada Gazette. A publisher&#39;s page lists its latest releases newest first, each a link to the original, with its terms; a release&#39;s page gives its title, date, summary and link. Each publisher&#39;s terms are recorded: the Bank of England, OSFI and the Canada Gazette allow no commercial reuse, so their releases are internal only. Filled daily by the official-news feed into the newslake lake.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="gdelt-events" checked>
+            <span><span class="pack-t">GDELT events</span><span class="pack-d">What the world&#39;s news reported about each country yesterday, from the GDELT Project&#39;s daily event files: the number of events whose first actor is the country, how widely they were reported, their average tone and Goldstein scale, the share of conflict and of cooperation, the events by CAMEO category, thirty days of history and the most-mentioned stories, each a link to the original. The world map is shaded by tone. Free and open with a citation (GDELT terms). Filled daily by the gdelt-events feed into the newslake lake.</span></span></label>
+        
+        </div>
+        <div class="pack-menu-f"><button type="submit" class="btn-pill btn-accent btn-sm-pill">Apply</button></div>
+      </form>
+    </div>
+    
+    
+<div class="dropdown">
+  <button class="theme-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Choose theme">
+    <i class="bi bi-palette" aria-hidden="true"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item" type="button" data-theme-choice="terminal"><span class="swatch swatch-terminal"></span>Terminal</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="light"><span class="swatch swatch-light"></span>Parchment</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="blue"><span class="swatch swatch-blue"></span>Blue</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="wallstreet"><span class="swatch swatch-wallstreet"></span>Wall Street</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="green"><span class="swatch swatch-green"></span>Green</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="crimson"><span class="swatch swatch-crimson"></span>Crimson</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="crimson-dark"><span class="swatch swatch-crimson-dark"></span>Crimson dark</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="terminal-green"><span class="swatch swatch-terminal-green"></span>Green Terminal</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="terminal-crimson"><span class="swatch swatch-terminal-crimson"></span>Crimson Terminal</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="terminal-blue"><span class="swatch swatch-terminal-blue"></span>Blue Terminal</button></li>
+    
+  </ul>
+</div>
+    
+    <button type="button" class="asof-live on" data-asof-live data-live-status data-live-state="none" data-tip="Live updates on — click to pause" aria-pressed="true"
+            aria-label="Live updates on — click to pause" title="Live updates on — click to pause"
+            data-live-href="/asof?d=live&amp;next=/admin/users" data-pause-href="/asof?d=2026-11-06&amp;next=/admin/users"><span class="ring" aria-hidden="true"><span class="dot"></span></span><span class="visually-hidden" data-live-text></span></button>
+    <div class="dropdown">
+      
+      <button class="tool user" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Alex">
+        <span class="avatar" aria-hidden="true">A</span><span class="uname">Alex</span></button>
+      <div class="dropdown-menu dropdown-menu-end user-menu">
+        <div class="user-menu-h">
+          <div class="fw-semibold">Alex</div>
+          <div class="text-muted-d"> · admin</div>
+          <div class="mono user-menu-clock" data-clock data-tz="America/New_York" data-tz-label="NY"></div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="/account"><i class="bi bi-person-circle" aria-hidden="true"></i> My account</a>
+        <a class="dropdown-item" href="/account#settings"><i class="bi bi-sliders" aria-hidden="true"></i> Settings</a>
+        <a class="dropdown-item" href="/home"><i class="bi bi-house-heart" aria-hidden="true"></i> Your Home (by role)</a>
+        
+        <div class="dropdown-divider"></div>
+        <form method="post" action="/logout" class="m-0"><button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button></form>
+        
+      </div>
+    </div>
+  </div>
+ </div>
+</header>
+<nav class="adm-tabs" aria-label="Administration">
+  
+  <a href="/admin/users" aria-current="page" title="Accounts, roles and packs per person" data-tab="users"><i class="bi bi-people" aria-hidden="true"></i> Users</a>
+  
+  <a href="/admin/roles" title="What each role opens and may do" data-tab="roles"><i class="bi bi-shield-lock" aria-hidden="true"></i> Roles</a>
+  
+  <a href="/admin/tokens" title="Every person&#39;s tokens for programs and the command line; revoke" data-tab="tokens"><i class="bi bi-key" aria-hidden="true"></i> API tokens</a>
+  
+  <a href="/admin/access" title="Every view of sensitive data, by person and page" data-tab="access"><i class="bi bi-eye" aria-hidden="true"></i> Who looked at what</a>
+  
+  <a href="/admin/audit" title="Every sign-in and change, by whom" data-tab="audit"><i class="bi bi-journal-text" aria-hidden="true"></i> Audit log</a>
+  
+  <a href="/admin/scopes" title="Everyone&#39;s saved VaR baskets: filter by owner, delete with a reason" data-tab="scopes"><i class="bi bi-basket" aria-hidden="true"></i> Saved VaR baskets</a>
+  
+  <a href="/admin/packs" title="Switch domain packs on and off; deploy archives; the connectors each uses" data-tab="packs"><i class="bi bi-box-seam" aria-hidden="true"></i> Packs</a>
+  
+  <a href="/admin/connectors" title="Where each pack reads its data: create, test, change, switch off" data-tab="connectors"><i class="bi bi-plug" aria-hidden="true"></i> Connectors</a>
+  
+  <a href="/admin/bindings" title="Which connector or lake table serves each kind the modules need: one binding per kind, four eyes, applied without a restart" data-tab="bindings"><i class="bi bi-diagram-3" aria-hidden="true"></i> Data bindings</a>
+  
+  <a href="/admin/loads" title="What your ETL announced, what is due, what is late" data-tab="loads"><i class="bi bi-cloud-upload" aria-hidden="true"></i> Data loads</a>
+  
+  <a href="/admin/lakes" title="Delta tables: load a file, see every table, maintain them now or on a schedule" data-tab="lakes"><i class="bi bi-layers" aria-hidden="true"></i> Lakes</a>
+  
+  <a href="/admin/edits" title="Write-back: who may correct which records, and the approvals each change needs" data-tab="edits"><i class="bi bi-pencil-square" aria-hidden="true"></i> Record edits</a>
+  
+  <a href="/admin/data-out" title="Arrow Flight: who reads the data from programs, live streams, limits" data-tab="data-out"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Data out</a>
+  
+  <a href="/admin/artifacts" title="Everything installed (packs, reports, models, Sutras): disable, uninstall safely, restore, install" data-tab="artifacts"><i class="bi bi-archive" aria-hidden="true"></i> Installed items</a>
+  
+  <a href="/admin/configuration" title="Every setting in three tiers (everyday, admin, expert): the value in effect, where it came from, and a change proposed for a second administrator to approve" data-tab="configuration"><i class="bi bi-sliders2" aria-hidden="true"></i> Configuration</a>
+  
+  <a href="/admin/white-label" title="The distributions side by side: brand, theme, modules, lenses, Home and Help of each, the running one marked" data-tab="white-label"><i class="bi bi-palette" aria-hidden="true"></i> White label</a>
+  
+  <a href="/admin/modules" title="The modules of this installation: what each is, whether it is on, and the switch (a module is a file beside the server and a restart)" data-tab="modules"><i class="bi bi-puzzle" aria-hidden="true"></i> Modules</a>
+  
+  <a href="/admin/engines" title="Compute engines on or off on this server (the pivot engine, the in-memory lake and each module&#39;s own), each with its own file" data-tab="engines"><i class="bi bi-gear-wide-connected" aria-hidden="true"></i> Engines</a>
+  
+  <a href="/admin/compute" title="The Python worker pools, their environments and the requirements waiting for approval" data-tab="compute"><i class="bi bi-cpu" aria-hidden="true"></i> Python workers</a>
+  
+  <a href="/admin/net" title="Drishti*net: the servers acting as one, their packs and data, routing, access" data-tab="net"><i class="bi bi-diagram-3" aria-hidden="true"></i> Cluster</a>
+  
+  <a href="/admin/collab" title="Moderation, legal holds, export, mail outbox, bridges" data-tab="collab"><i class="bi bi-chat-square-text" aria-hidden="true"></i> Collaboration</a>
+  
+  <a href="/admin/embedding" title="Host applications that show views in their own pages" data-tab="embedding"><i class="bi bi-window-stack" aria-hidden="true"></i> Embedded views</a>
+  
+  <a href="/admin/health" title="Connectors, packs, live streams" data-tab="health"><i class="bi bi-heart-pulse" aria-hidden="true"></i> Health</a>
+  
+  <a href="/admin/caches" title="What each cache holds; purge" data-tab="caches"><i class="bi bi-hdd-stack" aria-hidden="true"></i> Caches</a>
+  
+  <a href="/admin/capacity" title="Today against the plan: headroom, what breaks first, growth; the planner" data-tab="capacity"><i class="bi bi-speedometer" aria-hidden="true"></i> Capacity</a>
+  
+  <a href="/admin/bi" title="Powers per role, who creates workspaces" data-tab="bi-settings"><i class="bi bi-sliders" aria-hidden="true"></i> BI settings</a>
+  
+  <a href="/func" title="Every command you can use, what it does · also FUNC &lt;GO&gt;" data-tab="functions"><i class="bi bi-list-ul" aria-hidden="true"></i> Functions</a>
+  
+  <a href="/account" title="Your password, tokens, theme and settings" data-tab="account"><i class="bi bi-person-circle" aria-hidden="true"></i> My account</a>
+  
+</nav>
+<footer class="site-footer">
+  <div class="inner">
+    
+    <p class="sf-tag">Any data. Any domain. One grammar.</p>
+    <p class="sf-links"><span class="sf-name">Drishti</span> <span class="mono" data-server-version>2.9.11.i9c</span>
+      <a href="/help"><i class="bi bi-question-circle" aria-hidden="true"></i> Help</a>
+      <a href="/about"><i class="bi bi-info-circle" aria-hidden="true"></i> About</a>
+      <a href="/help/release-notes"><i class="bi bi-tag" aria-hidden="true"></i> Release notes</a>
+      <button type="button" class="sf-keys" data-keys-open title="The keys of this screen">Keys <kbd>?</kbd></button></p>
+    <p class="sf-fine">Copyright © 2026 Ashutosh Sinha. All rights reserved. Proprietary and confidential. · Unauthorised copying, use or distribution is prohibited.</p>
+  </div>
+</footer></template>
+<template id="rail"><a class="skip-link" href="#main">Skip to content</a>
+<header class="tbar" role="banner">
+ <div class="tbar-row1">
+  <a class="tbar-brand" href="/?from=/bi/w/me" aria-label="Drishti home">
+<svg class="brand-mark" viewBox="0 0 200 120" aria-hidden="true" focusable="false">
+  <path d="M40 18c-12 0-14 6-14 16v14c0 8-4 12-10 12 6 0 10 4 10 12v14c0 10 2 16 14 16" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+  <path d="M160 18c12 0 14 6 14 16v14c0 8 4 12 10 12-6 0-10 4-10 12v14c0 10-2 16-14 16" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/>
+  <path class="eye" d="M58 60c26-26 58-26 84 0-26 26-58 26-84 0z" fill="none" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="100" cy="60" r="15" fill="none" stroke="currentColor" stroke-width="8"/>
+  <circle cx="106" cy="54" r="4" fill="currentColor"/>
+</svg>
+    <span class="tbar-name"><span>Drishti</span></span></a>
+
+  <div class="tbar-find">
+  <form class="cmd" action="/go" method="get" role="search" autocomplete="off" data-command>
+    <label class="visually-hidden" for="cmdInput">Command</label>
+    <div class="cmd-box">
+      <span class="cmd-prompt mono" aria-hidden="true">&gt;</span>
+      <input id="cmdInput" name="q" class="cmd-input" type="text" spellcheck="false"
+             value="" placeholder="TRD MX-20000001, CPTY north, TRD PRODUCT_TYPE=FX_QUANTO …  then &lt;GO&gt;"
+             role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cmdList">
+      <ul id="cmdList" class="cmd-list" role="listbox" aria-label="Suggestions" hidden></ul>
+    </div>
+  </form>
+  <button type="button" class="tbar-find-btn" data-find-open title="Search everything (Alt+K)" aria-label="Search everything (Alt+K)"><i class="bi bi-search" aria-hidden="true"></i></button>
+
+  
+  <form class="asof" action="/asof" method="get" data-asof
+        title="Live: the current business date (USNY calendar), streaming">
+    <input type="hidden" name="next" value="/bi/w/me">
+    <label for="asofDate" class="visually-hidden">Business date</label>
+    <input id="asofDate" class="asof-date mono" type="date" name="d" value="2026-11-06"
+           min="2021-11-05" max="2026-11-06"
+           data-holidays="2021-11-11,2021-11-25,2021-12-24,2021-12-31,2022-01-17,2022-02-21,2022-05-30,2022-06-20,2022-07-04,2022-09-05,2022-10-10,2022-11-11,2022-11-24,2022-12-26,2023-01-02,2023-01-16,2023-02-20,2023-05-29,2023-06-19,2023-07-04,2023-09-04,2023-10-09,2023-11-10,2023-11-23,2023-12-25,2024-01-01,2024-01-15,2024-02-19,2024-05-27,2024-06-19,2024-07-04,2024-09-02,2024-10-14,2024-11-11,2024-11-28,2024-12-25,2025-01-01,2025-01-20,2025-02-17,2025-05-26,2025-06-19,2025-07-04,2025-09-01,2025-10-13,2025-11-11,2025-11-27,2025-12-25,2026-01-01,2026-01-19,2026-02-16,2026-05-25,2026-06-19,2026-07-03,2026-09-07,2026-10-12,2026-11-11,2026-11-26,2026-12-25,2027-01-01,2027-01-18,2027-02-15,2027-05-31,2027-06-18,2027-07-05,2027-09-06,2027-10-11" data-calendar-name="USNY" data-current="2026-11-06" data-business>
+    
+    
+    <noscript><button type="submit" class="asof-go">Go</button></noscript>
+    
+    
+  </form>
+  </div>
+
+  <nav class="tbar-menus" aria-label="Main">
+  
+    
+    
+    
+    <div class="dropdown tbar-menu">
+      <button class="tbar-menu-btn" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+               title="Views">
+        <i class="bi bi-grid-1x2" aria-hidden="true"></i><span class="tbar-menu-l">Views</span></button>
+      <div class="dropdown-menu mega-panel cols-2">
+        
+        <div class="mega-col">
+          <div class="mega-title">Look up</div>
+          
+          <a class="mega-item" href="/t">
+            <span class="mega-icon"><i class="bi bi-terminal" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Terminal</span><span class="mega-desc">Type a command or an id, then &lt;GO&gt;</span></span></a>
+          
+          <a class="mega-item" href="/s">
+            <span class="mega-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Search &amp; pick lists</span><span class="mega-desc">TRD MX-200000, TRD PRODUCT_TYPE=FX_QUANTO, TRD where …</span></span></a>
+          
+          <a class="mega-item" href="/forms">
+            <span class="mega-icon"><i class="bi bi-card-checklist" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Forms</span><span class="mega-desc">Query by form: every pack with a search form, your recent forms and saved searches. Also: FORM &lt;GO&gt;</span></span></a>
+          
+          <a class="mega-item" href="/func">
+            <span class="mega-icon"><i class="bi bi-list-ul" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Functions</span><span class="mega-desc">Every command you can use, what it does · also FUNC &lt;GO&gt;</span></span></a>
+          
+          <a class="mega-item" href="/datamap">
+            <span class="mega-icon"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Data map</span><span class="mega-desc">Every kind of data, how it joins and how much there is · also DATAMAP &lt;GO&gt;</span></span></a>
+          
+          <a class="mega-item" href="/data">
+            <span class="mega-icon"><i class="bi bi-cloud-arrow-down" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Export data</span><span class="mega-desc">Every dataset, its dates; choose columns and filters, download a day as .jsonl.gz · also EXPORT &lt;GO&gt; (or DATA)</span></span></a>
+          
+          <a class="mega-item" href="/pivot">
+            <span class="mega-icon"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Pivot<code class="mega-cmd mono">PIVOT</code></span><span class="mega-desc">Any table, any entity document or VaR as a pivot: nested rows opened lazily, right totals, provenance, charts, Excel with formulas · also PIVOT &lt;GO&gt;</span></span></a>
+          
+          <a class="mega-item" href="/reports">
+            <span class="mega-icon"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Reports</span><span class="mega-desc">Every report you have: scheduled reports, subscriptions, alerts, and BI reports</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Watch</div>
+          
+          <a class="mega-item" href="/w">
+            <span class="mega-icon"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Workspaces</span><span class="mega-desc">Several live views on one screen</span></span></a>
+          
+          <a class="mega-item" href="/m">
+            <span class="mega-icon"><i class="bi bi-list-columns" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Monitors</span><span class="mega-desc">Live watchlists of entities</span></span></a>
+          
+          <a class="mega-item" href="/alerts">
+            <span class="mega-icon"><i class="bi bi-bell" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Alerts</span><span class="mega-desc">Alerts raised for you (acknowledge, snooze, resolve) and your alert rules</span></span></a>
+          
+          <a class="mega-item" href="/approvals">
+            <span class="mega-icon"><i class="bi bi-patch-check" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Approvals <span class="rv-count" data-approvals-count hidden></span></span><span class="mega-desc">Everything waiting for your four eyes, of every kind, due soon on top</span></span></a>
+          
+          <a class="mega-item" href="/lens/market">
+            <span class="mega-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Open Drishti Market</span><span class="mega-desc">Curves, surfaces, fixings and prices, the market data that feeds risk and valuations, in one place: your own view; nothing is secured by it</span></span></a>
+          
+          <a class="mega-item" href="/lens/markets">
+            <span class="mega-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Open Drishti Markets</span><span class="mega-desc">Companies, funds and ETFs, indices and the market data around them, in one place: your own view; nothing is secured by it</span></span></a>
+          
+          <a class="mega-item" href="/lens/risk">
+            <span class="mega-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Open Drishti Risk</span><span class="mega-desc">VaR and counterparty exposure, from your own pricing data, in one place: your own view; nothing is secured by it</span></span></a>
+          
+          <a class="mega-item" href="/lens/trading">
+            <span class="mega-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Open Drishti Trading</span><span class="mega-desc">Your books, P&amp;L, VaR and limits, today&#39;s trades and your counterparties, for traders and desk heads: your own view; nothing is secured by it</span></span></a>
+          
+          <a class="mega-item" href="/lens/world">
+            <span class="mega-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Open Drishti World</span><span class="mega-desc">Economies, markets, companies, legal entities and funds, from public data, in one place: your own view; nothing is secured by it</span></span></a>
+          
+        </div>
+        
+      </div>
+    </div>
+    
+  
+    
+    
+    
+    <div class="dropdown tbar-menu">
+      <button class="tbar-menu-btn" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+               title="Domains">
+        <i class="bi bi-compass" aria-hidden="true"></i><span class="tbar-menu-l">Domains</span></button>
+      <div class="dropdown-menu mega-panel cols-16">
+        
+        <div class="mega-col">
+          <div class="mega-title">Positions</div>
+          
+          <a class="mega-item" href="/go?q=BOOK%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-book" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Books<code class="mega-cmd mono">BOOK</code></span><span class="mega-desc">Every book, its trades and risk</span></span></a>
+          
+          <a class="mega-item" href="/go?q=DESK%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Desks<code class="mega-cmd mono">DESK</code></span><span class="mega-desc">Every desk and its books</span></span></a>
+          
+          <a class="mega-item" href="/go?q=TRDR%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Traders<code class="mega-cmd mono">TRDR</code></span><span class="mega-desc">Every trader and their books</span></span></a>
+          
+          <a class="mega-item" href="/go?q=POS%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-stack" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Positions<code class="mega-cmd mono">POS</code></span><span class="mega-desc">The positions of a book</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Risk · Risk on my book</div>
+          
+          <a class="mega-item" href="/go?q=VAR%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">My VaR<code class="mega-cmd mono">VAR</code></span><span class="mega-desc">The VaR of the books you trade</span></span></a>
+          
+          <a class="mega-item" href="/go?q=VLIM%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">VaR limits<code class="mega-cmd mono">VLIM</code></span><span class="mega-desc">Each limit and how much of it is used</span></span></a>
+          
+          <a class="mega-item" href="/go?q=TVAL%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-currency-exchange" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Trade valuations<code class="mega-cmd mono">TVAL</code></span><span class="mega-desc">Each trade&#39;s value and its sensitivities</span></span></a>
+          
+          <a class="mega-item" href="/go?q=PNLV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-bar-chart" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">P&amp;L vectors<code class="mega-cmd mono">PNLV</code></span><span class="mega-desc">Each position&#39;s P&amp;L under every scenario</span></span></a>
+          
+          <a class="mega-item" href="/go?q=DPNL%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Desk P&amp;L<code class="mega-cmd mono">DPNL</code></span><span class="mega-desc">Each desk&#39;s actual and hypothetical P&amp;L, day by day</span></span></a>
+          
+          <a class="mega-item" href="/go?q=PNL%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-bar-chart-steps" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">P&amp;L explain<code class="mega-cmd mono">PNL</code></span><span class="mega-desc">A day&#39;s P&amp;L by risk factor, new trades and residual</span></span></a>
+          
+          <a class="mega-item" href="/go?q=SENS%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-speedometer" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Sensitivities<code class="mega-cmd mono">SENS</code></span><span class="mega-desc">Delta, vega and curvature of each position by risk factor</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Risk · VaR</div>
+          
+          <a class="mega-item" href="/var">
+            <span class="mega-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">VaR explorer<code class="mega-cmd mono">VAR BANK</code></span><span class="mega-desc">The bank&#39;s VaR, then any desk, book or set of trades</span></span></a>
+          
+          <a class="mega-item" href="/go?q=VAR%20BANK%20EXPLAIN%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Why it moved<code class="mega-cmd mono">VAR BANK EXPLAIN</code></span><span class="mega-desc">Day on day: the trades, factors and scenarios that moved it</span></span></a>
+          
+          <a class="mega-item" href="/go?q=PLAY%20VAR%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-calculator" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">VaR Playground<code class="mega-cmd mono">PLAY VAR</code></span><span class="mega-desc">Every figure worked in a grid and a workbook of formulas</span></span></a>
+          
+          <a class="mega-item" href="/smat">
+            <span class="mega-icon"><i class="bi bi-grid-3x3" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Scenario matrix<code class="mega-cmd mono">SMAT</code></span><span class="mega-desc">Each scenario&#39;s P&amp;L of a trade, position or scope</span></span></a>
+          
+          <a class="mega-item" href="/var/reports">
+            <span class="mega-icon"><i class="bi bi-bank" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Regulatory reports<code class="mega-cmd mono">VAR REPORTS</code></span><span class="mega-desc">Canada and the US, to the cell, signed runs</span></span></a>
+          
+          <a class="mega-item" href="/go?q=VAR%20BANK%20BACKTEST%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Backtesting<code class="mega-cmd mono">VAR BANK BACKTEST</code></span><span class="mega-desc">VaR against the P&amp;L, with the traffic light</span></span></a>
+          
+          <a class="mega-item" href="/go?q=SWIN%20BANK%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-calendar-range" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Stress window<code class="mega-cmd mono">SWIN BANK</code></span><span class="mega-desc">The most stressful year of history for stressed VaR</span></span></a>
+          
+          <a class="mega-item" href="/go?q=VRES%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-table" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">VaR results<code class="mega-cmd mono">VRES</code></span><span class="mega-desc">The stored results of every hierarchy node</span></span></a>
+          
+          <a class="mega-item" href="/pivot?preset=mr">
+            <span class="mega-icon"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Market-risk cube<code class="mega-cmd mono">MCUBE</code></span><span class="mega-desc">The Pivot&#39;s market-risk preset: desks by risk class with the right totals, the tail, why it moved, the DV01 ladder and a what-if · also MCUBE &lt;GO&gt;</span></span></a>
+          
+          <a class="mega-item" href="/go?q=VOFF%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-patch-check" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Official records<code class="mega-cmd mono">VOFF</code></span><span class="mega-desc">The signed-off VaR of each business date</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Risk · Exposure</div>
+          
+          <a class="mega-item" href="/exposure">
+            <span class="mega-icon"><i class="bi bi-graph-up" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Exposure explorer<code class="mega-cmd mono">EXP</code></span><span class="mega-desc">EE, PFE and EPE of the bank, then any counterparty</span></span></a>
+          
+          <a class="mega-item" href="/t?cmd=EXP%20CPTY" data-fill="EXP CPTY">
+            <span class="mega-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">A counterparty<code class="mega-cmd mono">EXP CPTY …</code></span><span class="mega-desc">Type the counterparty&#39;s id after the words</span></span></a>
+          
+          <a class="mega-item" href="/t?cmd=EXP%20NSET" data-fill="EXP NSET">
+            <span class="mega-icon"><i class="bi bi-diagram-2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">A netting set<code class="mega-cmd mono">EXP NSET …</code></span><span class="mega-desc">Type the netting set&#39;s id after the words</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Risk · Capital and margin</div>
+          
+          <a class="mega-item" href="/go?q=FRSA%20BANK%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-bank2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">FRTB-SA capital<code class="mega-cmd mono">FRSA BANK</code></span><span class="mega-desc">Standardised market-risk capital for any scope</span></span></a>
+          
+          <a class="mega-item" href="/go?q=PLAY%20FRTB%20EXAMPLE%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-calculator" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">FRTB-SA Playground<code class="mega-cmd mono">PLAY FRTB EXAMPLE</code></span><span class="mega-desc">Every method choice a switch, compared</span></span></a>
+          
+          <a class="mega-item" href="/go?q=SIMM%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">SIMM by netting set<code class="mega-cmd mono">SIMM</code></span><span class="mega-desc">Initial margin per netting set, collect and post</span></span></a>
+          
+          <a class="mega-item" href="/go?q=PLAY%20SIMM%20EXAMPLE%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-calculator" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">SIMM Playground<code class="mega-cmd mono">PLAY SIMM EXAMPLE</code></span><span class="mega-desc">Every SIMM figure worked in a grid and a workbook of formulas</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Counterparties</div>
+          
+          <a class="mega-item" href="/go?q=CPTY%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Counterparties<code class="mega-cmd mono">CPTY</code></span><span class="mega-desc">Every counterparty, its trades and exposure</span></span></a>
+          
+          <a class="mega-item" href="/go?q=NSET%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-diagram-2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Netting sets<code class="mega-cmd mono">NSET</code></span><span class="mega-desc">Every netting set and its agreement</span></span></a>
+          
+          <a class="mega-item" href="/go?q=LIM%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Credit limits<code class="mega-cmd mono">LIM</code></span><span class="mega-desc">Each credit limit and how much of it is used</span></span></a>
+          
+          <a class="mega-item" href="/predeal">
+            <span class="mega-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Pre-deal check<code class="mega-cmd mono">PREDEAL</code></span><span class="mega-desc">Does a new trade fit the counterparty&#39;s credit limit? within, near or over it per limit and bucket; approve, refer or decline · PREDEAL &lt;counterparty&gt; LIKE &lt;trade&gt; &lt;notional&gt;</span></span></a>
+          
+          <a class="mega-item" href="/go?q=EXP%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-graph-up" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Exposure<code class="mega-cmd mono">EXP</code></span><span class="mega-desc">EE, PFE and EPE of a counterparty or netting set</span></span></a>
+          
+          <a class="mega-item" href="/pivot?preset=ccr">
+            <span class="mega-icon"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Counterparty-risk cube <span class="drishti_uc-chip" title="Depends on work not built yet (Help → Under construction)">Under construction</span><code class="mega-cmd mono">CCUBE</code></span><span class="mega-desc">The Pivot&#39;s counterparty preset: exposure by counterparty and tenor against limits, with the right totals · also CCUBE &lt;GO&gt;</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Economies</div>
+          
+          <a class="mega-item" href="/t?cmd=ECON" data-fill="ECON">
+            <span class="mega-icon"><i class="bi bi-flag" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">A country<code class="mega-cmd mono">ECON …</code></span><span class="mega-desc">Type the country&#39;s code after the word (ECON CAN)</span></span></a>
+          
+          <a class="mega-item" href="/go?q=MACRO%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-graph-up" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Indicators<code class="mega-cmd mono">MACRO</code></span><span class="mega-desc">Every indicator of every economy</span></span></a>
+          
+          <a class="mega-item" href="/go?q=FCST%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-binoculars" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">IMF forecasts<code class="mega-cmd mono">FCST</code></span><span class="mega-desc">The IMF&#39;s forecasts by economy</span></span></a>
+          
+          <a class="mega-item" href="/go?q=REGE%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-map" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Regions<code class="mega-cmd mono">REGE</code></span><span class="mega-desc">Sub-national regions and their figures</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Companies</div>
+          
+          <a class="mega-item" href="/go?q=USEQ%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">US equities<code class="mega-cmd mono">USEQ</code></span><span class="mega-desc">US listed companies, their sector and figures</span></span></a>
+          
+          <a class="mega-item" href="/go?q=EDGAR%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Filings<code class="mega-cmd mono">EDGAR</code></span><span class="mega-desc">The filings feed of US companies</span></span></a>
+          
+          <a class="mega-item" href="/go?q=LEIC%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-globe" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Legal entities<code class="mega-cmd mono">LEIC</code></span><span class="mega-desc">Legal entities by country (LEI)</span></span></a>
+          
+          <a class="mega-item" href="/go?q=FUND%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-pie-chart" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Funds and ETFs<code class="mega-cmd mono">FUND</code></span><span class="mega-desc">Funds and ETFs and what they hold</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Markets · Rates</div>
+          
+          <a class="mega-item" href="/go?q=CRV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Curves<code class="mega-cmd mono">CRV</code></span><span class="mega-desc">Yield and discount curves, point by point</span></span></a>
+          
+          <a class="mega-item" href="/go?q=REPO%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Repo<code class="mega-cmd mono">REPO</code></span><span class="mega-desc">Repo rates by collateral and term</span></span></a>
+          
+          <a class="mega-item" href="/go?q=FIX%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-pin-angle" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Fixings<code class="mega-cmd mono">FIX</code></span><span class="mega-desc">The published fixings of each index</span></span></a>
+          
+          <a class="mega-item" href="/go?q=INF%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-thermometer-half" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Inflation<code class="mega-cmd mono">INF</code></span><span class="mega-desc">Inflation indexes and their curves</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Markets · Volatility surfaces</div>
+          
+          <a class="mega-item" href="/go?q=IRV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Swaption volatility<code class="mega-cmd mono">IRV</code></span><span class="mega-desc">Swaption volatility cubes</span></span></a>
+          
+          <a class="mega-item" href="/go?q=CPV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Cap volatility<code class="mega-cmd mono">CPV</code></span><span class="mega-desc">Cap and floor volatilities</span></span></a>
+          
+          <a class="mega-item" href="/go?q=FXV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">FX volatility<code class="mega-cmd mono">FXV</code></span><span class="mega-desc">FX volatility surfaces by pair</span></span></a>
+          
+          <a class="mega-item" href="/go?q=EQV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Equity volatility<code class="mega-cmd mono">EQV</code></span><span class="mega-desc">Equity volatility surfaces</span></span></a>
+          
+          <a class="mega-item" href="/go?q=CMDV%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Commodity volatility<code class="mega-cmd mono">CMDV</code></span><span class="mega-desc">Commodity volatility surfaces</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Markets · Foreign exchange</div>
+          
+          <a class="mega-item" href="/go?q=FX%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-currency-exchange" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Spot<code class="mega-cmd mono">FX</code></span><span class="mega-desc">FX spot rates by pair</span></span></a>
+          
+          <a class="mega-item" href="/go?q=FXF%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Forwards<code class="mega-cmd mono">FXF</code></span><span class="mega-desc">FX forward points by pair and tenor</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Markets · Credit</div>
+          
+          <a class="mega-item" href="/go?q=CDS%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-graph-down" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">CDS curves<code class="mega-cmd mono">CDS</code></span><span class="mega-desc">Credit default swap spreads by issuer and tenor</span></span></a>
+          
+          <a class="mega-item" href="/go?q=BND%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-bank" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Bonds<code class="mega-cmd mono">BND</code></span><span class="mega-desc">Bonds, their prices and yields</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Markets · Equities and commodities</div>
+          
+          <a class="mega-item" href="/go?q=EQ%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Equities<code class="mega-cmd mono">EQ</code></span><span class="mega-desc">Listed equities, their prices and dividends</span></span></a>
+          
+          <a class="mega-item" href="/go?q=EQX%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-list-ol" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Equity indices<code class="mega-cmd mono">EQX</code></span><span class="mega-desc">Equity indices and their levels</span></span></a>
+          
+          <a class="mega-item" href="/go?q=CMD%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-droplet" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Commodities<code class="mega-cmd mono">CMD</code></span><span class="mega-desc">Commodities and their spot prices</span></span></a>
+          
+          <a class="mega-item" href="/go?q=CMDC%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-graph-up" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Commodity curves<code class="mega-cmd mono">CMDC</code></span><span class="mega-desc">Commodity forward curves</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Markets · News and quotes</div>
+          
+          <a class="mega-item" href="/go?q=IDX%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-list-ol" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Indices<code class="mega-cmd mono">IDX</code></span><span class="mega-desc">Index membership</span></span></a>
+          
+          <a class="mega-item" href="/go?q=NEWS%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-newspaper" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">News<code class="mega-cmd mono">NEWS</code></span><span class="mega-desc">The news by topic</span></span></a>
+          
+          <a class="mega-item" href="/go?q=QUOTE%20%3CGO%3E">
+            <span class="mega-icon"><i class="bi bi-currency-dollar" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Quotes<code class="mega-cmd mono">QUOTE</code></span><span class="mega-desc">Quotes of listed companies and indices</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Genomics</div>
+          
+          <a class="mega-item" href="/m/genomics/variants">
+            <span class="mega-icon"><i class="bi bi-list-ul" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Variants</span><span class="mega-desc">Every variant in the genomics lake</span></span></a>
+          
+          <a class="mega-item" href="/m/genomics/genes">
+            <span class="mega-icon"><i class="bi bi-diagram-2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Genes</span><span class="mega-desc">Genes and their variants along the protein</span></span></a>
+          
+          <a class="mega-item" href="/m/genomics/cohorts">
+            <span class="mega-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Cohorts</span><span class="mega-desc">Cohorts, their samples and what they carry</span></span></a>
+          
+          <a class="mega-item" href="/m/genomics/showcase">
+            <span class="mega-icon"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Cohort showcase</span><span class="mega-desc">The linked board: association, who carries what, the map of samples, the variants on the protein</span></span></a>
+          
+          <a class="mega-item" href="/m/genomics/proteins/HLXK7">
+            <span class="mega-icon"><i class="bi bi-bezier2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Protein workbench</span><span class="mega-desc">The scan of every change, the structure, eight design rounds and the leaderboard</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Trades</div>
+          
+          <a class="mega-item" href="/live/trade">
+            <span class="mega-icon"><i class="bi bi-table" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Trade blotter</span><span class="mega-desc">Trades ticking as they arrive, edited with a reason, written back to the source</span></span></a>
+          
+        </div>
+        
+      </div>
+    </div>
+    
+  
+    
+    
+    
+    <div class="dropdown tbar-menu">
+      <button class="tbar-menu-btn active" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+              aria-current="true" title="Create">
+        <i class="bi bi-plus-square" aria-hidden="true"></i><span class="tbar-menu-l">Create</span></button>
+      <div class="dropdown-menu mega-panel cols-5">
+        
+        <div class="mega-col">
+          <div class="mega-title">Business intelligence</div>
+          
+          <a class="mega-item" href="/bi/catalogue">
+            <span class="mega-icon"><i class="bi bi-collection" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Catalogue</span><span class="mega-desc">Every published report and board you may open. Also: RUPAKA CATALOGUE</span></span></a>
+          
+          <a class="mega-item active" href="/bi/w/me" aria-current="page">
+            <span class="mega-icon"><i class="bi bi-person-workspace" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">My workspace</span><span class="mega-desc">Your drafts, and the shared workspaces you belong to. Also: RUPAKA WORKSPACE</span></span></a>
+          
+          <a class="mega-item" href="/bi/w/me?tab=runs">
+            <span class="mega-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">My runs</span><span class="mega-desc">Your BI questions queued or running, and the last ones answered</span></span></a>
+          
+          <a class="mega-item" href="/bi/workspaces">
+            <span class="mega-icon"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Workspaces</span><span class="mega-desc">Every shared workspace you belong to, and its members</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Analyse</div>
+          
+          <a class="mega-item" href="/bi/models">
+            <span class="mega-icon"><i class="bi bi-boxes" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Models</span><span class="mega-desc">Semantic models: their tables, relationships and measures</span></span></a>
+          
+          <a class="mega-item" href="/bi/datasets">
+            <span class="mega-icon"><i class="bi bi-hdd-stack" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Datasets</span><span class="mega-desc">The datasets reports read, with their refresh</span></span></a>
+          
+          <a class="mega-item" href="/bi/designer">
+            <span class="mega-icon"><i class="bi bi-bounding-box" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Report designer</span><span class="mega-desc">Drag fields onto a canvas: a report or a board</span></span></a>
+          
+          <a class="mega-item" href="/bi/environments">
+            <span class="mega-icon"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Promotion (test to live)</span><span class="mega-desc">Move reports and models from one environment to the next</span></span></a>
+          
+          <a class="mega-item" href="/bi/notebook">
+            <span class="mega-icon"><i class="bi bi-journal-code" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Notebook</span><span class="mega-desc">Questions in Python over the models, step by step</span></span></a>
+          
+          <a class="mega-item" href="/bi/transform">
+            <span class="mega-icon"><i class="bi bi-funnel" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Data prep</span><span class="mega-desc">Python data preparation, step by step, with a snippets library</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Administer</div>
+          
+          <a class="mega-item" href="/admin/bi">
+            <span class="mega-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">BI settings</span><span class="mega-desc">Powers per role, who creates workspaces</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Create</div>
+          
+          <a class="mega-item" href="/build">
+            <span class="mega-icon"><i class="bi bi-house-gear" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Build home</span><span class="mega-desc">Everything you can build in one place: data, screens, analysis, your drafts and reviews</span></span></a>
+          
+          <a class="mega-item" href="/build/new">
+            <span class="mega-icon"><i class="bi bi-plus-square" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">New screen</span><span class="mega-desc">Bring JSON files, a schema or stored entities, then design</span></span></a>
+          
+          <a class="mega-item" href="/build/pack/designer">
+            <span class="mega-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">New pack</span><span class="mega-desc">A folder of JSON Lines files in, a module with its Sutras designed, checked and deployed out</span></span></a>
+          
+          <a class="mega-item" href="/build/connector/designer">
+            <span class="mega-icon"><i class="bi bi-plug" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">New connector</span><span class="mega-desc">Pick a type, fill its settings, test it, preview real rows, bind it to kinds and apply: four eyes, no restart</span></span></a>
+          
+          <a class="mega-item" href="/build/tables">
+            <span class="mega-icon"><i class="bi bi-table" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Tables &amp; models</span><span class="mega-desc">Virtual tables, semantic models and Python-driven tables: one editor, live YAML, a preview as you may see it, review before live</span></span></a>
+          
+          <a class="mega-item" href="/build/new#examples">
+            <span class="mega-icon"><i class="bi bi-journal-richtext" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Examples</span><span class="mega-desc">Every example opens as your own copy</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Learn</div>
+          
+          <a class="mega-item" href="/help/tutorials">
+            <span class="mega-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Tutorials</span><span class="mega-desc">Twenty-one hands-on tutorials, a picture of every step</span></span></a>
+          
+          <a class="mega-item" href="/help/build-guide-designer">
+            <span class="mega-icon"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Pack designer guide</span><span class="mega-desc">From JSON Lines files to a deployed module: the six steps</span></span></a>
+          
+          <a class="mega-item" href="/help/rachana-reference-designer">
+            <span class="mega-icon"><i class="bi bi-bounding-box" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Screen designer guide</span><span class="mega-desc">From JSON files to a screen: the canvas, step by step</span></span></a>
+          
+          <a class="mega-item" href="/help/build-guide-designer#11-what-a-sutra-is-and-when-one-applies">
+            <span class="mega-icon"><i class="bi bi-journal-code" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Screen developer guide</span><span class="mega-desc">Writing a screen (a Sutra) end to end, by example</span></span></a>
+          
+          <a class="mega-item" href="/help/rachana-reference-kinds">
+            <span class="mega-icon"><i class="bi bi-grid-1x2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Panel kinds</span><span class="mega-desc">The 22 panel kinds, one entry each</span></span></a>
+          
+          <a class="mega-item" href="/help/rachana-reference">
+            <span class="mega-icon"><i class="bi bi-book" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Screen language reference</span><span class="mega-desc">Rachana, the screen language: every key, panel option, format and problem code</span></span></a>
+          
+          <a class="mega-item" href="/help/build-guide">
+            <span class="mega-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Packs and screens guide</span><span class="mega-desc">Bring a new domain in, step by step</span></span></a>
+          
+          <a class="mega-item" href="/elements">
+            <span class="mega-icon"><i class="bi bi-puzzle" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Elements gallery</span><span class="mega-desc">Every Drishti Elements component live: its options, code, events, API and accessibility</span></span></a>
+          
+        </div>
+        
+      </div>
+    </div>
+    
+  
+    
+    
+    
+    <div class="dropdown tbar-menu">
+      <button class="tbar-menu-btn" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+               title="Admin">
+        <i class="bi bi-shield-lock" aria-hidden="true"></i><span class="tbar-menu-l">Admin</span></button>
+      <div class="dropdown-menu mega-panel cols-3">
+        
+        <div class="mega-col">
+          <div class="mega-title">People &amp; access</div>
+          
+          <a class="mega-item" href="/admin/users">
+            <span class="mega-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Users</span><span class="mega-desc">Accounts, roles and packs per person</span></span></a>
+          
+          <a class="mega-item" href="/admin/roles">
+            <span class="mega-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Roles</span><span class="mega-desc">What each role opens and may do</span></span></a>
+          
+          <a class="mega-item" href="/admin/tokens">
+            <span class="mega-icon"><i class="bi bi-key" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">API tokens</span><span class="mega-desc">Every person&#39;s tokens for programs and the command line; revoke</span></span></a>
+          
+          <a class="mega-item" href="/admin/access">
+            <span class="mega-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Who looked at what</span><span class="mega-desc">Every view of sensitive data, by person and page</span></span></a>
+          
+          <a class="mega-item" href="/admin/audit">
+            <span class="mega-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Audit log</span><span class="mega-desc">Every sign-in and change, by whom</span></span></a>
+          
+          <a class="mega-item" href="/admin/scopes">
+            <span class="mega-icon"><i class="bi bi-basket" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Saved VaR baskets</span><span class="mega-desc">Everyone&#39;s saved VaR baskets: filter by owner, delete with a reason</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Data</div>
+          
+          <a class="mega-item" href="/admin/packs">
+            <span class="mega-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Packs</span><span class="mega-desc">Switch domain packs on and off; deploy archives; the connectors each uses</span></span></a>
+          
+          <a class="mega-item" href="/admin/connectors">
+            <span class="mega-icon"><i class="bi bi-plug" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Connectors</span><span class="mega-desc">Where each pack reads its data: create, test, change, switch off</span></span></a>
+          
+          <a class="mega-item" href="/admin/bindings">
+            <span class="mega-icon"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Data bindings</span><span class="mega-desc">Which connector or lake table serves each kind the modules need: one binding per kind, four eyes, applied without a restart</span></span></a>
+          
+          <a class="mega-item" href="/admin/loads">
+            <span class="mega-icon"><i class="bi bi-cloud-upload" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Data loads</span><span class="mega-desc">What your ETL announced, what is due, what is late</span></span></a>
+          
+          <a class="mega-item" href="/admin/lakes">
+            <span class="mega-icon"><i class="bi bi-layers" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Lakes</span><span class="mega-desc">Delta tables: load a file, see every table, maintain them now or on a schedule</span></span></a>
+          
+          <a class="mega-item" href="/admin/edits">
+            <span class="mega-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Record edits</span><span class="mega-desc">Write-back: who may correct which records, and the approvals each change needs</span></span></a>
+          
+          <a class="mega-item" href="/admin/data-out">
+            <span class="mega-icon"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Data out</span><span class="mega-desc">Arrow Flight: who reads the data from programs, live streams, limits</span></span></a>
+          
+          <a class="mega-item" href="/admin/artifacts">
+            <span class="mega-icon"><i class="bi bi-archive" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Installed items</span><span class="mega-desc">Everything installed (packs, reports, models, Sutras): disable, uninstall safely, restore, install</span></span></a>
+          
+        </div>
+        
+        <div class="mega-col">
+          <div class="mega-title">Platform</div>
+          
+          <a class="mega-item" href="/admin/configuration">
+            <span class="mega-icon"><i class="bi bi-sliders2" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Configuration</span><span class="mega-desc">Every setting in three tiers (everyday, admin, expert): the value in effect, where it came from, and a change proposed for a second administrator to approve</span></span></a>
+          
+          <a class="mega-item" href="/admin/white-label">
+            <span class="mega-icon"><i class="bi bi-palette" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">White label</span><span class="mega-desc">The distributions side by side: brand, theme, modules, lenses, Home and Help of each, the running one marked</span></span></a>
+          
+          <a class="mega-item" href="/admin/modules">
+            <span class="mega-icon"><i class="bi bi-puzzle" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Modules</span><span class="mega-desc">The modules of this installation: what each is, whether it is on, and the switch (a module is a file beside the server and a restart)</span></span></a>
+          
+          <a class="mega-item" href="/admin/engines">
+            <span class="mega-icon"><i class="bi bi-gear-wide-connected" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Engines</span><span class="mega-desc">Compute engines on or off on this server (the pivot engine, the in-memory lake and each module&#39;s own), each with its own file</span></span></a>
+          
+          <a class="mega-item" href="/admin/compute">
+            <span class="mega-icon"><i class="bi bi-cpu" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Python workers</span><span class="mega-desc">The Python worker pools, their environments and the requirements waiting for approval</span></span></a>
+          
+          <a class="mega-item" href="/admin/net">
+            <span class="mega-icon"><i class="bi bi-diagram-3" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Cluster</span><span class="mega-desc">Drishti*net: the servers acting as one, their packs and data, routing, access</span></span></a>
+          
+          <a class="mega-item" href="/admin/collab">
+            <span class="mega-icon"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Collaboration</span><span class="mega-desc">Moderation, legal holds, export, mail outbox, bridges</span></span></a>
+          
+          <a class="mega-item" href="/admin/embedding">
+            <span class="mega-icon"><i class="bi bi-window-stack" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Embedded views</span><span class="mega-desc">Host applications that show views in their own pages</span></span></a>
+          
+          <a class="mega-item" href="/admin/health">
+            <span class="mega-icon"><i class="bi bi-heart-pulse" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Health</span><span class="mega-desc">Connectors, packs, live streams</span></span></a>
+          
+          <a class="mega-item" href="/admin/caches">
+            <span class="mega-icon"><i class="bi bi-hdd-stack" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Caches</span><span class="mega-desc">What each cache holds; purge</span></span></a>
+          
+          <a class="mega-item" href="/admin/capacity">
+            <span class="mega-icon"><i class="bi bi-speedometer" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Capacity</span><span class="mega-desc">Today against the plan: headroom, what breaks first, growth; the planner</span></span></a>
+          
+        </div>
+        
+      </div>
+    </div>
+    
+  
+    
+    
+    
+    <div class="dropdown tbar-menu">
+      <button class="tbar-menu-btn" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+               title="Help">
+        <i class="bi bi-question-circle" aria-hidden="true"></i><span class="tbar-menu-l">Help</span></button>
+      <div class="dropdown-menu mega-panel cols-1">
+        
+        <div class="mega-col">
+          <div class="mega-title">Learn</div>
+          
+          <a class="mega-item" href="/help">
+            <span class="mega-icon"><i class="bi bi-question-circle" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Help centre</span><span class="mega-desc">Guides, concepts and reference (F1)</span></span></a>
+          
+          <a class="mega-item" href="/what">
+            <span class="mega-icon"><i class="bi bi-lightbulb" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Knowledge</span><span class="mega-desc">Market risk, counterparty risk and more, in plain words · WHAT &lt;term&gt;</span></span></a>
+          
+          <a class="mega-item" href="/help/operations-start#2-install-and-run-on-one-machine">
+            <span class="mega-icon"><i class="bi bi-flag" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Install and run</span><span class="mega-desc">From nothing to your first view</span></span></a>
+          
+          <a class="mega-item" href="/help/release-notes">
+            <span class="mega-icon"><i class="bi bi-tag" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">What&#39;s new</span><span class="mega-desc">The release notes: what changed in each release</span></span></a>
+          
+          <a class="mega-item" href="/about">
+            <span class="mega-icon"><i class="bi bi-info-circle" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">About Drishti</span><span class="mega-desc">Version, licence and credits</span></span></a>
+          
+          <a class="mega-item" href="/help/competitive-analysis">
+            <span class="mega-icon"><i class="bi bi-binoculars" aria-hidden="true"></i></span>
+            <span class="mega-text"><span class="mega-label">Competitive analysis</span><span class="mega-desc">Vendor by vendor: banking and risk, and data platforms · internal, administrators only</span></span></a>
+          
+        </div>
+        
+      </div>
+    </div>
+    
+  
+  </nav>
+
+  <div class="tbar-tools">
+    
+    <a class="tool approvals" href="/approvals" title="Approvals waiting for you" aria-label="Approvals waiting for you" data-approvals-tool><i class="bi bi-patch-check" aria-hidden="true"></i><span class="bell-count" data-approvals-top hidden>0</span></a>
+    <a class="tool bell" href="/inbox" title="Inbox and alerts (Alt+I)" aria-label="Inbox and alerts" aria-keyshortcuts="Alt+I" data-bell><i class="bi bi-bell" aria-hidden="true"></i><span class="bell-count" data-bell-count hidden>0</span></a>
+    
+    
+    <div class="dropdown">
+      <button class="tool" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+              title="Packs shown: core, gleif, market-data, trading, endur, calypso, murex, wss, swapone, ici, market-risk, counterparty-risk, world-economy, world-development, national-statistics, oecd, central-banks, funds, us-equities, genomics, genomics-showcase, protein-engineering, news-and-markets, official-news, gdelt-events" aria-label="Packs shown">
+        <i class="bi bi-box-seam" aria-hidden="true"></i><span class="tool-count">25</span></button>
+      <form class="dropdown-menu dropdown-menu-end pack-menu" data-packs>
+        <div class="pack-menu-h"><span>Show these packs</span>
+          <span class="pack-menu-all"><button type="button" class="fk" data-packs-all>all</button> · <button type="button" class="fk" data-packs-none>none</button></span></div>
+        <div class="pack-menu-list">
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="core" checked>
+            <span><span class="pack-t">Core</span><span class="pack-d">The parties and organisation every pack builds on: counterparties (with country of risk and UEN), groups, issuers, CCPs, legal entities, books and portfolios, desks, traders and holiday calendars.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="gleif" checked>
+            <span><span class="pack-t">GLEIF legal entities</span><span class="pack-d">Legal Entity Identifiers from GLEIF (CC0): the legal entities of the us-equities companies&#39; ownership groups and of the large banks (the FSB&#39;s G-SIBs and others), insurers, asset managers and market infrastructures, with their parents and children, addresses, registration and renewal, BICs and ISINs. Off by default; with us-equities on, a company and its LEI record link both ways.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="market-data" checked>
+            <span><span class="pack-t">Market data</span><span class="pack-d">Curves, volatility surfaces, FX, equities, credit, inflation, commodities, fixings and bonds.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="trading" checked>
+            <span><span class="pack-t">Trading</span><span class="pack-d">Trades in 125 products across rates, FX, credit, equity, commodities, inflation, fixed income, securities financing, money markets and structured products.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="endur" checked>
+            <span><span class="pack-t">Endur</span><span class="pack-d">Endur trades (energy, commodities, rates), one table of their own</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="calypso" checked>
+            <span><span class="pack-t">Calypso</span><span class="pack-d">Calypso trades (rates, credit, structured), one table of their own</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="murex" checked>
+            <span><span class="pack-t">Murex</span><span class="pack-d">Murex trades (rates, FX, equity derivatives), one table of their own</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="wss" checked>
+            <span><span class="pack-t">WSS</span><span class="pack-d">WSS treasury, FX and money-market deals, in the shared trades table (mocked data)</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="swapone" checked>
+            <span><span class="pack-t">SwapOne</span><span class="pack-d">SwapOne OTC swaps, in the shared trades table (mocked data)</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="ici" checked>
+            <span><span class="pack-t">ICI</span><span class="pack-d">ICI cross-asset bookings, in the shared trades table (mocked data)</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="market-risk" checked>
+            <span><span class="pack-t">Market risk</span><span class="pack-d">Value at risk, stress testing, FRTB sensitivities and P&amp;L explain.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="counterparty-risk" checked>
+            <span><span class="pack-t">Counterparty credit risk</span><span class="pack-d">ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral, margin calls and SIMM.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="world-economy" checked>
+            <span><span class="pack-t">World economy</span><span class="pack-d">Real public economic data for about 200 economies: output, growth, prices, jobs, debt and external balance (World Bank, IMF, CIA World Factbook), IMF forecasts, and World Bank regions and income groups; and governments and societies: government type, office holders, elections, parties with seats, and social and governance indicators (CIA World Factbook, World Bank, UNDP).</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="world-development" checked>
+            <span><span class="pack-t">World development</span><span class="pack-d">World Bank World Development Indicators by country and year: population, GDP per head and growth, inflation, unemployment, life expectancy, poverty, access to electricity, internet use and central government debt for every economy, from the World Bank&#39;s API (CC BY 4.0). A country&#39;s profile shows the latest of each indicator and the world map shaded by GDP per head; each series shows its history by year. Filled daily by the world-development feed into the worldlake lake.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="national-statistics" checked>
+            <span><span class="pack-t">National statistics</span><span class="pack-d">Statistics Canada&#39;s headline statistics by vector from its Web Data Service (Statistics Canada Open Licence): the consumer price index, unemployment, monthly GDP, population, housing starts and the overnight money market rate. Each series shows its latest value, the change on the period and on the year, and its history. Filled daily by the national-statistics feed into the worldlake lake; more vectors are a line each in the feed&#39;s YAML.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="oecd" checked>
+            <span><span class="pack-t">OECD</span><span class="pack-d">The OECD members&#39; business cycle, jobs, prices and growth from the OECD Data Explorer&#39;s SDMX API: the composite leading indicator, the harmonised unemployment rate, consumer price inflation and real GDP growth. A country&#39;s page shows the latest of each measure and the members on a map shaded by inflation; each series shows its monthly or quarterly history. Filled daily by the oecd feed into the worldlake lake.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="central-banks" checked>
+            <span><span class="pack-t">Central banks</span><span class="pack-d">Policy rates and the market series around them: the Federal Reserve&#39;s target range and effective rate, Treasury yields, the curve&#39;s slope, US inflation, unemployment and the Fed&#39;s balance sheet (FRED, Federal Reserve Bank of St. Louis), and the Bank of Canada&#39;s target rate, CORRA, Government of Canada yields and USD/CAD (Bank of Canada Valet). A bank&#39;s page shows its policy rate, its last move and its series; each series shows two years of history. Filled daily by the central-banks feed into the worldlake lake; FRED needs a free key in DRISHTI_FRED_API_KEY.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="funds" checked>
+            <span><span class="pack-t">Funds and ETFs</span><span class="pack-d">The 200 largest US mutual funds and ETFs by net assets with their holdings, from SEC public data: Form N-PORT holdings, derivatives and counterparties, flows and monthly returns; Form N-CEN census facts; prospectus fees, turnover and calendar-year returns. A holding opens its company (us-equities), a company lists the funds that hold it, an index the funds that track it.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="us-equities" checked>
+            <span><span class="pack-t">US equities</span><span class="pack-d">Public data on the companies of the Dow 30, the Nasdaq-100 and the S&amp;P 500, and on major US, Canadian and UK banks that file with the SEC: SEC EDGAR companies, SIC sectors, filings and ten years of annual XBRL financials, LEIs from GLEIF and index membership from the tracking ETFs&#39; SEC filings (SPY, QQQ, DIA, IWM). Prices are not shipped: the price-history kind is read live by a connector that is off by default and for internal use only.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="genomics" checked>
+            <span><span class="pack-t">Genomics</span><span class="pack-d">Variants (one row per position and alternate allele), the samples that carry them, the genes they fall in and the cohorts the samples belong to. The rows come from the genomics lake (genomicslake): the loader reads your VCF files and gene, sample and cohort tables into it, and its synthetic demo data (data/testdata/genomics) is built into it by lake demo.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="genomics-showcase" checked>
+            <span><span class="pack-t">Genomics showcase</span><span class="pack-d">A synthetic cohort of 1,500 patients read against one invented gene, HLXK7: 2,000 genes, 12,000 variant sites, 45,000 variant calls, copy-number segments and pathways, and 36,000 association tests of three traits computed from the calls. The words ASSOC (a variant&#39;s test against a trait), SGENE, SSAMPLE, SVARIANT, VCALL, CNV and PATHWAY open the records; the showcase&#39;s screens are drawn from them. Everything is seeded and invented.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="protein-engineering" checked>
+            <span><span class="pack-t">Protein engineering showcase</span><span class="pack-d">Four invented proteins and the campaign that redesigned one of them, Helixase-7 (gene HLXK7, 312 amino acids): every position and every amino acid measured in two assays (47,840 scan scores), the fold with its coordinates, burial and contacts, and eight rounds of 1,500 designs that climb to about fifteen times the natural activity. The words PROT (a protein), DESIGN (a design), RESIDUE, DMS, CONTACT, DMUT and DROUND open the records; the showcase&#39;s screens are drawn from them. Everything is seeded and invented.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="news-and-markets" checked>
+            <span><span class="pack-t">News and markets</span><span class="pack-d">Sample pack: fifteen news topics (central banks, countries, companies, themes) and twenty listed companies, with headlines (Google News) and quotes and price history (Yahoo Finance) fetched on demand. Internal demonstration only: Yahoo&#39;s endpoint is unofficial and its terms restrict use; names leave the network when the connectors are on. Off until the connectors are enabled; offline (DRISHTI_OFFLINE=true, or the connectors off) the demo lake serves a captured snapshot of the same quotes and headlines.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="official-news" checked>
+            <span><span class="pack-t">Official news</span><span class="pack-d">Press releases and notices from the publishers&#39; own feeds: the Federal Reserve, the European Central Bank, the Bank of Canada, the Bank of England, the SEC, OSFI, the US Federal Register and the Canada Gazette. A publisher&#39;s page lists its latest releases newest first, each a link to the original, with its terms; a release&#39;s page gives its title, date, summary and link. Each publisher&#39;s terms are recorded: the Bank of England, OSFI and the Canada Gazette allow no commercial reuse, so their releases are internal only. Filled daily by the official-news feed into the newslake lake.</span></span></label>
+        
+          <label class="pack-item"><input type="checkbox" name="pack" value="gdelt-events" checked>
+            <span><span class="pack-t">GDELT events</span><span class="pack-d">What the world&#39;s news reported about each country yesterday, from the GDELT Project&#39;s daily event files: the number of events whose first actor is the country, how widely they were reported, their average tone and Goldstein scale, the share of conflict and of cooperation, the events by CAMEO category, thirty days of history and the most-mentioned stories, each a link to the original. The world map is shaded by tone. Free and open with a citation (GDELT terms). Filled daily by the gdelt-events feed into the newslake lake.</span></span></label>
+        
+        </div>
+        <div class="pack-menu-f"><button type="submit" class="btn-pill btn-accent btn-sm-pill">Apply</button></div>
+      </form>
+    </div>
+    
+    
+<div class="dropdown">
+  <button class="theme-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Choose theme">
+    <i class="bi bi-palette" aria-hidden="true"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item" type="button" data-theme-choice="terminal"><span class="swatch swatch-terminal"></span>Terminal</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="light"><span class="swatch swatch-light"></span>Parchment</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="blue"><span class="swatch swatch-blue"></span>Blue</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="wallstreet"><span class="swatch swatch-wallstreet"></span>Wall Street</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="green"><span class="swatch swatch-green"></span>Green</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="crimson"><span class="swatch swatch-crimson"></span>Crimson</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="crimson-dark"><span class="swatch swatch-crimson-dark"></span>Crimson dark</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="terminal-green"><span class="swatch swatch-terminal-green"></span>Green Terminal</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="terminal-crimson"><span class="swatch swatch-terminal-crimson"></span>Crimson Terminal</button></li>
+    <li><button class="dropdown-item" type="button" data-theme-choice="terminal-blue"><span class="swatch swatch-terminal-blue"></span>Blue Terminal</button></li>
+    
+  </ul>
+</div>
+    
+    <button type="button" class="asof-live on" data-asof-live data-live-status data-live-state="none" data-tip="Live updates on — click to pause" aria-pressed="true"
+            aria-label="Live updates on — click to pause" title="Live updates on — click to pause"
+            data-live-href="/asof?d=live&amp;next=/bi/w/me" data-pause-href="/asof?d=2026-11-06&amp;next=/bi/w/me"><span class="ring" aria-hidden="true"><span class="dot"></span></span><span class="visually-hidden" data-live-text></span></button>
+    <div class="dropdown">
+      
+      <button class="tool user" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Alex">
+        <span class="avatar" aria-hidden="true">A</span><span class="uname">Alex</span></button>
+      <div class="dropdown-menu dropdown-menu-end user-menu">
+        <div class="user-menu-h">
+          <div class="fw-semibold">Alex</div>
+          <div class="text-muted-d"> · admin</div>
+          <div class="mono user-menu-clock" data-clock data-tz="America/New_York" data-tz-label="NY"></div>
+        </div>
+        <div class="dropdown-divider"></div>
+        <a class="dropdown-item" href="/account"><i class="bi bi-person-circle" aria-hidden="true"></i> My account</a>
+        <a class="dropdown-item" href="/account#settings"><i class="bi bi-sliders" aria-hidden="true"></i> Settings</a>
+        <a class="dropdown-item" href="/home"><i class="bi bi-house-heart" aria-hidden="true"></i> Your Home (by role)</a>
+        
+        <div class="dropdown-divider"></div>
+        <form method="post" action="/logout" class="m-0"><button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button></form>
+        
+      </div>
+    </div>
+  </div>
+ </div>
+</header>
+<nav class="bi-rail" aria-label="Business intelligence">
+    
+    
+    <a href="/bi/catalogue" class="bi-rail-link" data-rail="bi-catalogue" title="Every published report and board you may open. Also: RUPAKA CATALOGUE"><i class="bi bi-collection" aria-hidden="true"></i><span>Catalogue</span></a>
+    
+    
+    <a href="/bi/w/me" class="bi-rail-link" data-rail="bi-workspace" title="Your drafts, and the shared workspaces you belong to. Also: RUPAKA WORKSPACE" aria-current="page"><i class="bi bi-person-workspace" aria-hidden="true"></i><span>My workspace</span></a>
+    
+    
+    <a href="/bi/w/me?tab=runs" class="bi-rail-link" data-rail="bi-runs" title="Your BI questions queued or running, and the last ones answered" data-rail-runs><i class="bi bi-activity" aria-hidden="true"></i><span>My runs</span><small class="bi-runs-count" data-runs-count title="Your runs queued or running" hidden></small></a>
+    
+    
+    <a href="/bi/workspaces" class="bi-rail-link" data-rail="bi-workspaces" title="Every shared workspace you belong to, and its members"><i class="bi bi-diagram-3" aria-hidden="true"></i><span>Workspaces</span></a>
+    
+    
+    <a href="/bi/models" class="bi-rail-link" data-rail="bi-models" title="Semantic models: their tables, relationships and measures"><i class="bi bi-boxes" aria-hidden="true"></i><span>Models</span></a>
+    
+    
+    <a href="/bi/datasets" class="bi-rail-link" data-rail="bi-datasets" title="The datasets reports read, with their refresh"><i class="bi bi-hdd-stack" aria-hidden="true"></i><span>Datasets</span></a>
+    
+    
+    <a href="/bi/designer" class="bi-rail-link" data-rail="bi-designer" title="Drag fields onto a canvas: a report or a board"><i class="bi bi-bounding-box" aria-hidden="true"></i><span>Report designer</span></a>
+    
+    
+    <a href="/bi/environments" class="bi-rail-link" data-rail="bi-environments" title="Move reports and models from one environment to the next"><i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Promotion (test to live)</span></a>
+    
+    
+    <a href="/bi/notebook" class="bi-rail-link" data-rail="bi-notebook" title="Questions in Python over the models, step by step"><i class="bi bi-journal-code" aria-hidden="true"></i><span>Notebook</span></a>
+    
+    
+    <a href="/bi/transform" class="bi-rail-link" data-rail="bi-transform" title="Python data preparation, step by step, with a snippets library"><i class="bi bi-funnel" aria-hidden="true"></i><span>Data prep</span></a>
+    
+    
+    <a href="/build" class="bi-rail-link" data-rail="build-home" title="Everything you can build in one place: data, screens, analysis, your drafts and reviews"><i class="bi bi-house-gear" aria-hidden="true"></i><span>Build home</span></a>
+    
+    
+    <a href="/build/tables" class="bi-rail-link" data-rail="tables-models" title="Virtual tables, semantic models and Python-driven tables: one editor, live YAML, a preview as you may see it, review before live"><i class="bi bi-table" aria-hidden="true"></i><span>Tables &amp; models</span></a>
+    
+    
+    <a href="/pivot" class="bi-rail-link" data-rail="pivot" title="Any table, any entity document or VaR as a pivot: nested rows opened lazily, right totals, provenance, charts, Excel with formulas · also PIVOT &lt;GO&gt;"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i><span>Pivot</span></a>
+    
+    <button type="button" class="bi-rail-link bi-rail-keys" data-keys-open aria-label="Keys on this screen (?)"><i class="bi bi-keyboard" aria-hidden="true"></i><span>Keys <kbd>?</kbd></span></button>
+  </nav></template>

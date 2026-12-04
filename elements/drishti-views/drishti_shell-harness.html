@@ -1,0 +1,37 @@
+<!doctype html>
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+
+  drishti-views' shell harness: the Shell drawn around a page from a host's captured shell model (tests/support/drishti_shell-model.json), no server
+  (static files only). By the address: ?mode=full|bare|embed|print; &signed=0 (someone not signed in); &path=/bi/w/me (another page of the same model);
+  &page=1 (the page asks: a title, a breadcrumb, a section, notices and head tools); &theme=light. The browser test (tests/test_views_shell_browser.py)
+  drives it. Nothing inline: it runs under a strict CSP.
+-->
+<html lang="en" data-theme="terminal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drishti-views · shell harness</title>
+<link rel="stylesheet" href="../../css/drishti_tokens.css">
+<link rel="stylesheet" href="../../css/drishti_states.css">
+<link rel="stylesheet" href="drishti_harness.css">
+</head>
+<body>
+<div id="hx-shell"><h1 id="hx-content">The page's own content</h1><p>Every page of the host draws its body here.</p></div>
+<script src="../drishti-core/drishti_core.js"></script>
+<script src="drishti_views.js"></script>
+<script src="drishti_shell-harness.js"></script>
+</body>
+</html>
