@@ -25517,6 +25517,16 @@ Draws a Cell: its text as the producer wrote it (a dash when it has none), its t
 
 Returns `HTMLElement`.
 
+#### `cellMask(cell)`
+
+The mask of a Cell (contract 1.3 Cell.masked: {"$masked": true, "reason"?}), or null for a Cell the reader may see.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `cell` | `*` |  |
+
+Returns `?Object`.
+
 #### `linkTo(ctx, link, content, label)`
 
 Draws a Link around a node: an address when the host's links.href answers one (a click still raises the cancelable link event), otherwise a button that asks the host (handle.open). A link is never followed by the painter on its own.
@@ -25591,6 +25601,23 @@ Returns `string`.
 
 ### drishti_views-drawn.js
 
+#### `PRESENTS`
+
+The presentations of a table panel.
+
+#### `drawnCell(ctx, cell, how, where)`
+
+Draws a Cell the way a draw hint asks; a text that does not read is drawn as the plain cell.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the paint's context |
+| `cell` | `Object` | the specification's Cell |
+| `how` | `string` | one of DRAWS |
+| `[where='table']` | `string` | table, tile or line (a chip in a line is a dot and its words) |
+
+Returns `HTMLElement`.
+
 #### `DRAWS`
 
 The ways a cell can be drawn.
@@ -25659,12 +25686,6 @@ A panel's draw hints as column places: {index: how} from {header label: how}.
 | `columns` | `string[]` | the table's header labels |
 
 Returns `Object&lt;number, string&gt;`.
-
-### drishti_views-present.js
-
-#### `PRESENTS`
-
-The presentations of a table panel.
 
 ### drishti_views-patch.js
 
@@ -26107,6 +26128,18 @@ A disabled action shows why in words (contract 1.5, ActionView.disabled): the ho
 | `why` | `(string\|boolean)` | the words |
 
 Returns `HTMLElement`: what to put in the bar: the button, or a wrapper with the button and the words.
+
+#### `drawActions(ctx, panel, into)`
+
+The buttons of a panel's header, in order (an empty list: none). Each fires its place (trigger action, mark = its place), after asking when it has a confirm; a button whose requires the host does not allow is disabled.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the paint's context |
+| `panel` | `Object` |  |
+| `into` | `HTMLElement` | the element that holds them (emptied first) |
+
+Returns `void`.
 
 ### drishti_views-historical.js
 
@@ -27117,6 +27150,24 @@ Draws one panel of a dataset or flow kind: loads the kind's library and its shee
 
 Returns `Promise&lt;Object&gt;} {component, change(c), destroy()`.
 
+### drishti_dense.js
+
+#### `DENSE_PART`
+
+The part's name.
+
+#### `present(body, panel, ctx)`
+
+Draws a table panel as tiles, a line or chips.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `body` | `HTMLElement` | the frame's body |
+| `panel` | `Object` |  |
+| `ctx` | `Object` | the painter's context (its place names the presentation) |
+
+Returns `PresentView`: update(panel), dispose().
+
 ### drishti_pages.js
 
 #### `PAGES_PART`
@@ -27415,7 +27466,7 @@ The `panel.data` of a `sequence` panel (`critical` is a boolean field).
 
 | Name | Type | Meaning |
 |---|---|---|
-| `model` | `Object` | the shell model the host's server built for this request: mode, path, brand, user, menus, section_tabs, rail, footer, public_nav, servers, packs, business_date, notices, themes and phone (the same JSON the host's own templates draw) |
+| `model` | `Object` | the shell model the host's server built for this request: mode, path, brand, user, menus, section_tabs, rail, section_label (the name of the tabs or the rail, as the host's own pages name them: "Administration"; default: Sections, Section), footer, public_nav, servers, packs, business_date, notices, themes and phone (the same JSON the host's own templates draw) |
 | `[page]` | `Object` | what the page asks of its chrome: ViewModel.page ({title, breadcrumb, section, notices, tools, chrome}) |
 | `[mode]` | `string` | the mode the request decided (full, bare, embed, print); wins over the page's ask and the model's |
 | `[routes]` | `Object&lt;string, string&gt;` | the host's addresses of the chrome's own tools, each a template of {name} words filled and encoded: home, command ({q}), asof ({date}, {known}, {path}), live and pause ({current}, {path}), approvals, bell, server ({id}), servers, signIn, signInHelp, enter; a tool with none is a button that raises its event |
@@ -27527,7 +27578,7 @@ The `panel.data` of a `thread` panel, a dataset kind like `grid` (ViewModel cont
 | `[validate='warn']` | `('off'\|'warn'\|'refuse')` | warn: paint and report the issues; refuse: do not paint an invalid view |
 | `[complete=false]` | `boolean` | fill the fields contract 1 requires and the producer left out (ref, provenance, timings, a title's pill ...) with null or the type's empty value before checking, on a copy: a view made by hand, or by a producer that sends the minimum, then draws without the console warning "has no ref" (the contract still requires them of a producer that claims to follow it) |
 | `[keys=false]` | `boolean` | the view's function keys answer the keyboard (inside the view) |
-| `[links]` | `{href: function(Object): ?string, resolveView: function(Object): *, pivot: ?function(string): ?string, help: ?function(Object): ?string, sutra: ?function(string, string, ?Object): ?string}` | href: an address for a Link (else a link is a button that raises the link event); resolveView: a ViewModel, an address or a promise of either for a Link, painted in place with a back step Host hooks in the same object: pivot(source) answers an address, and a table that names its pivot source ({data.pivot.source}) draws a Pivot button to it; sutra(name, version, ref) answers an address, and a provenance "Layout" field "Sutra &lt;name&gt; v&lt;N&gt;" draws the Sutra as a link to it |
+| `[links]` | `{href: function(Object): ?string, resolveView: function(Object): *, pivot: ?function(string): ?string, help: ?function(Object): ?string, sutra: ?function(string, string, ?Object): ?string}` | href: an address for a Link (else a link is a button that raises the link event); resolveView: a ViewModel, an address or a promise of either for a Link, painted in place with a back step Host hooks in the same object: pivot(source) answers an address, and a table that names its pivot source ({data.pivot.source}) draws a Pivot button to it; sutra(name, version, ref) answers an address, and a provenance "Layout" field "Sutra &lt;name&gt; v&lt;N&gt;" draws the Sutra as a link to it; connector(name, ref) answers an address, and a provenance "Source" field "&lt;connector&gt;[, gen N]" draws the connector's name as a link to it |
 | `[fetch]` | `function(string, Object): Promise&lt;Response&gt;` | the host's fetch, for a view given by its address |
 | `[headingLevel=2]` | `number` | the level of the view's title (1 to 5); panels are one below it, sections and groups one more, never past 6 |
 | `[label]` | `string` | the region's accessible name (default: the title) |

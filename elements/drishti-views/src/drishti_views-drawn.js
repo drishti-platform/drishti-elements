@@ -21,10 +21,10 @@
 import { h, sparkline } from '../../drishti-core/src/drishti_index.js';
 import { drawCell, cellMask, linkTo, toneClass, DASH } from './drishti_views-cells.js';
 
-/** The ways a cell can be drawn. */
 /** The presentations of a table panel. */
 export const PRESENTS = Object.freeze(['tiles', 'line', 'chips']);
 
+/** The ways a cell can be drawn. */
 export const DRAWS = Object.freeze(['spark', 'bullet', 'strip', 'chip', 'toned']);
 
 /** The tone words a drawn cell's text may end with. */
