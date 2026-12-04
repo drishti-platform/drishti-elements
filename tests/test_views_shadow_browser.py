@@ -138,3 +138,16 @@ def test_the_provenance_sutra_and_connector_are_links_when_the_host_gives_addres
         assert got[0] == ["Sutra all-panels-showcase v1 + inference", [["/studio?sutra=all-panels-showcase%401", "all-panels-showcase v1", "Open this Sutra in the designer"]]], got
         assert got[2] == ["studio sample JSON, gen 0", [["/admin/connectors/studio%20sample%20JSON", "studio sample JSON", "Open this connector's page"]]] and got[1][1] == [], got
     run(browsers, body, "view=V001&theme=" + theme)
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_a_panels_code_and_key_read_as_one_phrase_and_the_title_says_with(browsers, theme):
+    async def body(pg):
+        both, only = kv("both", code="CRV", key="F4"), kv("only", code="TRD")
+        await paint(pg, [both, only], None, {"title": {"pill": "Trade", "id": "CFT-77120", "with": {"text": "Summit Clearing LLC"}}})
+        got = await ev(pg, """[R.querySelector('[data-panel=both] .dv-panel-tags').innerText.replace(/\\s+/g, ' ').trim(), R.querySelector('[data-panel=only] .dv-panel-tags').innerText.trim(),
+          R.querySelectorAll('[data-panel=only] .dv-sep').length, R.querySelector('[data-panel=both] .dv-sep').getAttribute('aria-hidden'), R.querySelector('.dv-title').innerText.replace(/\\s+/g, ' ').trim()]""")
+        assert got == ["CRV · F4", "TRD", 0, "true", "Trade CFT-77120 with Summit Clearing LLC"], got
+        await paint(pg, [kv("a")], None, {"title": {"pill": "Trade", "id": "X-1", "with": {"label": "against", "text": "Bank"}}})
+        assert await ev(pg, "R.querySelector('.dv-with-label').textContent") == "against"
+    run(browsers, body, "view=V001&theme=" + theme)

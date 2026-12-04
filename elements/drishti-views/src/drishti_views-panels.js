@@ -190,6 +190,7 @@ export class PanelFrame {
     const hp = this.ctx.helpHref(panel), name = String(panel.title || this.id);
     if (hp) { t.appendChild(h(doc, 'a', { cls: 'dv-help', text: '?', attrs: { href: hp, 'aria-label': say(m, 'panelHelp', { title: name }), title: say(m, 'panelHelp', { title: name }) } })); }
     if (panel.code) { t.appendChild(h(doc, 'span', { cls: 'dv-code', text: String(panel.code) })); }
+    if (panel.code && panel.key) { t.appendChild(h(doc, 'span', { cls: 'dv-sep', text: '·', attrs: { 'aria-hidden': 'true' } })); }      // "CRV · F4"
     if (panel.key) { t.appendChild(h(doc, 'kbd', { cls: 'dv-key', text: String(panel.key) })); }
     if (panel.inferred === true) { t.appendChild(h(doc, 'span', { cls: 'dv-tag', text: say(m, 'inferred'), attrs: { title: panel.explanation || null } })); }
     const stale = panel.provenance && panel.provenance.stale === true;
