@@ -80,7 +80,7 @@ test('the refusals carry RCH-5001 and the words of the specification', () => {
 
 for (const c of CASES) {
   test('fire case ' + c.id + ' on the store', () => {
-    const store = new V.StateStore(), live = (vm) => new Map(vm.panels.map((p) => [p.id, p]));
+    const store = new V.StateStore(), live = (vm) => new Map(vm.panels.concat(...(vm.overlays || []).map((o) => o.panels)).map((p) => [p.id, p]));   // the panels of the overlays too (contract 1.5)
     store.load(c.viewModel.state);
     let panels = live(c.viewModel), controls = c.viewModel.controls || [];
     c.steps.forEach((st, i) => {
