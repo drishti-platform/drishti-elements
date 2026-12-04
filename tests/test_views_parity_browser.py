@@ -75,7 +75,7 @@ def test_a_cell_draws_an_external_address_a_list_and_the_inactive_words(browsers
             {"label": "Tags", "text": ["a", "b", "c"]}, {"label": "Cmd", "text": "VAR", "tone": "inactive"}])])
         got = await ev(pg, """(() => { const dd = [...R.querySelectorAll('[data-panel=k] dd')], a = dd[0].querySelector('a');
           return [a.getAttribute('href'), a.target, a.rel, a.title, dd[1].querySelector('a'), dd[2].querySelector('a'),
-            [...dd[3].querySelectorAll('.dv-chip')].map((c) => c.textContent), dd[4].textContent, dd[4].title]; })()""")
+            [...dd[3].querySelectorAll('.dv-chip')].map((c) => c.textContent), dd[4].textContent, (dd[4].querySelector('[title]') || dd[4]).title]; })()""")
         assert got[:4] == ["https://example.org/a?b=1", "_blank", "noopener noreferrer nofollow", "https://example.org/a?b=1"]
         assert got[4] is None and got[5] is None and got[6] == ["a", "b", "c"]
         assert "not active" in got[7] and "turned this off" in got[8]
@@ -134,4 +134,23 @@ def test_the_phone_tier_draws_a_spark_a_list_and_show_all(browsers):
         await pg.evaluate("() => window.__harness.handle.element ? 0 : 0")
         await ev(pg, "R.querySelector('[data-panel=s] .dv-phone-all').click()")
         assert await pg.evaluate("window.__got") == ["s"]
+    run(browsers, body, "view=V001")
+
+
+def test_a_table_with_levels_is_a_drill_walked_one_level_at_a_time(browsers):
+    async def body(pg):
+        rows = [{"cells": [{"text": "EMEA"}, {"text": "3"}], "crumb": "EMEA", "children": [
+            {"cells": [{"text": "UK"}, {"text": "2"}], "crumb": "UK", "children": []},
+            {"cells": [{"text": "FR"}, {"text": "1"}], "crumb": "FR", "children": []}], "kidsTotal": {"cells": [{"text": "Total"}, {"text": "3"}]}},
+            {"cells": [{"text": "APAC"}, {"text": "0"}], "crumb": "APAC", "children": []}]
+        await paint(pg, [{"id": "d", "kind": "table", "title": "Regions", "empty": False, "inferred": False,
+                         "data": {"columns": ["Region", "Trades"], "numeric": [False, True], "rows": rows, "levels": [{"title": "Countries", "columns": ["Country", "Trades"], "numeric": [False, True]}]}}])
+        sel = "[data-panel=d] .dv-dr-level"
+        await pg.wait_for_selector(sel + " tbody tr", timeout=10000)
+        assert await ev(pg, "!!R.querySelector('[data-panel=d] .dv-filter:not([hidden])')")                    # search is on by default
+        await ev(pg, "R.querySelector('.dv-dr-level tbody tr').click()")
+        got = await ev(pg, "[[...R.querySelectorAll('.dv-dr-crumbs li')].map((l) => l.textContent), [...R.querySelectorAll('.dv-dr-level tbody tr')].map((r) => r.firstChild.textContent), R.querySelector('.dv-dr-level tfoot').textContent]")
+        assert got[0] == ["Regions", "EMEA"] and got[1] == ["UK", "FR"] and "Total" in got[2]
+        await pg.keyboard.press("Escape")
+        assert await ev(pg, "[...R.querySelectorAll('.dv-dr-crumbs li')].length") == 1
     run(browsers, body, "view=V001")

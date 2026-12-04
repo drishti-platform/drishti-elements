@@ -18,7 +18,7 @@
    (sorted, filtered and paged like any table: drishti-views' TableView); a row that opens carries its child count. The painter raises
    `drill` with the panel and the level's address ("1.6": the row places from the top) so a host can keep it in its address; a host that
    keeps one answers options.drillAt(panelId) with the address to open first. Drawn by the makers part. */
-import { h, formatCount } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, formatCount } from '../../drishti-core/src/drishti_index.js';
 import { say, tableView, cellText } from './drishti_index.js';
 
 const list = (x) => (Array.isArray(x) ? x : []);
@@ -72,8 +72,8 @@ class DrillView {
     const root = String(d.root || this.panel.title || '');
     const crumbs = [{ text: root, path: [] }].concat(trail.map((r, i) => ({ text: String((r && r.crumb) || cellText(list(r && r.cells)[0])), path: this.path.slice(0, i + 1) })));
     const ol = h(doc, 'ol', {}, crumbs.map((c, i) => h(doc, 'li', { attrs: { 'aria-current': i === crumbs.length - 1 ? 'location' : null } },
-      [i === crumbs.length - 1 ? c.text : h(doc, 'button', { cls: 'dv-dr-crumb', text: c.text, attrs: { type: 'button' }, on: { click: () => this.go(c.path) } })])));
-    const upBtn = h(doc, 'button', { cls: 'dv-dr-up', attrs: { type: 'button', title: say(m, 'drillUpTitle'), 'aria-label': say(m, 'drillUpTitle'), hidden: depth ? null : '' }, on: { click: () => this.up() } }, [h(doc, 'b', { text: 'Esc' }), ' ' + say(m, 'drillUp')]);
+      [i === crumbs.length - 1 ? c.text : buttonEl(doc, { cls: 'dv-dr-crumb', text: c.text, attrs: { type: 'button' }, on: { click: () => this.go(c.path) } })])));
+    const upBtn = buttonEl(doc, { cls: 'dv-dr-up', attrs: { type: 'button', title: say(m, 'drillUpTitle'), 'aria-label': say(m, 'drillUpTitle'), hidden: depth ? null : '' }, on: { click: () => this.up() } }, [h(doc, 'b', { text: 'Esc' }), ' ' + say(m, 'drillUp')]);
     this.box.appendChild(h(doc, 'nav', { cls: 'dv-dr-crumbs', attrs: { 'aria-label': say(m, 'drillWhere', { title: this.panel.title || this.panel.id }) } }, [ol, upBtn]));
     const lv = depth ? levels[depth - 1] || {} : null;                                // the rows of a level are described by levels[depth - 1] (the top by columns)
     const heads = depth ? list(lv.columns) : list(d.columns), numeric = depth ? list(lv.numeric) : list(d.numeric);

@@ -33,7 +33,7 @@
   var __m = {};
   /* ---- src/drishti_makers-chart.js ---- */
   __m["src/drishti_makers-chart.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl;
     var say = __lib("drishti-views").say, toneClass = __lib("drishti-views").toneClass, linkTo = __lib("drishti-views").linkTo;
     const list = (x) => (Array.isArray(x) ? x : []);
     const str = (v) => (v === null || v === undefined ? '' : String(v));
@@ -106,7 +106,7 @@
       const swap = (old, now, before) => { if (old && now) { old.replaceWith(now); } else if (old) { old.remove(); } else if (now) { box.insertBefore(now, before); } return now; };
       if (kind === 'surface') {
         const view = () => el.getAttribute('data-view') || 'heatmap';
-        const btn = (v, text, title) => h(doc, 'button', { cls: 'dv-tool-btn', text: text, attrs: { type: 'button', 'data-surface-view': v, 'aria-pressed': view() === v ? 'true' : 'false', title: title } });
+        const btn = (v, text, title) => buttonEl(doc, { cls: 'dv-tool-btn', text: text, attrs: { type: 'button', 'data-surface-view': v, 'aria-pressed': view() === v ? 'true' : 'false', title: title } });
         const b1 = btn('heatmap', say(m, 'surfaceHeatmap'), say(m, 'surfaceHeatmap')), b2 = btn('3d', say(m, 'surface3d'), say(m, 'surface3dTitle'));
         tools = h(doc, 'div', { cls: 'dv-surface-tools' }, [b1, b2]);
         tools.addEventListener('click', (e) => {
@@ -330,7 +330,7 @@
   })();
   /* ---- src/drishti_makers-drill.js ---- */
   __m["src/drishti_makers-drill.js"] = (function () {
-    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount;
+    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, formatCount = __lib("drishti-core").formatCount;
     var say = __lib("drishti-views").say, tableView = __lib("drishti-views").tableView, cellText = __lib("drishti-views").cellText;
     const list = (x) => (Array.isArray(x) ? x : []);
     const isObj = (x) => !!x && typeof x === 'object';
@@ -376,8 +376,8 @@
         const root = String(d.root || this.panel.title || '');
         const crumbs = [{ text: root, path: [] }].concat(trail.map((r, i) => ({ text: String((r && r.crumb) || cellText(list(r && r.cells)[0])), path: this.path.slice(0, i + 1) })));
         const ol = h(doc, 'ol', {}, crumbs.map((c, i) => h(doc, 'li', { attrs: { 'aria-current': i === crumbs.length - 1 ? 'location' : null } },
-          [i === crumbs.length - 1 ? c.text : h(doc, 'button', { cls: 'dv-dr-crumb', text: c.text, attrs: { type: 'button' }, on: { click: () => this.go(c.path) } })])));
-        const upBtn = h(doc, 'button', { cls: 'dv-dr-up', attrs: { type: 'button', title: say(m, 'drillUpTitle'), 'aria-label': say(m, 'drillUpTitle'), hidden: depth ? null : '' }, on: { click: () => this.up() } }, [h(doc, 'b', { text: 'Esc' }), ' ' + say(m, 'drillUp')]);
+          [i === crumbs.length - 1 ? c.text : buttonEl(doc, { cls: 'dv-dr-crumb', text: c.text, attrs: { type: 'button' }, on: { click: () => this.go(c.path) } })])));
+        const upBtn = buttonEl(doc, { cls: 'dv-dr-up', attrs: { type: 'button', title: say(m, 'drillUpTitle'), 'aria-label': say(m, 'drillUpTitle'), hidden: depth ? null : '' }, on: { click: () => this.up() } }, [h(doc, 'b', { text: 'Esc' }), ' ' + say(m, 'drillUp')]);
         this.box.appendChild(h(doc, 'nav', { cls: 'dv-dr-crumbs', attrs: { 'aria-label': say(m, 'drillWhere', { title: this.panel.title || this.panel.id }) } }, [ol, upBtn]));
         const lv = depth ? levels[depth - 1] || {} : null;                                // the rows of a level are described by levels[depth - 1] (the top by columns)
         const heads = depth ? list(lv.columns) : list(d.columns), numeric = depth ? list(lv.numeric) : list(d.numeric);
@@ -516,11 +516,11 @@
   })();
   /* ---- src/drishti_makers-menu.js ---- */
   __m["src/drishti_makers-menu.js"] = (function () {
-    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount, textSortKey = __lib("drishti-core").textSortKey, compareTextKeys = __lib("drishti-core").compareTextKeys;
+    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, formatCount = __lib("drishti-core").formatCount, textSortKey = __lib("drishti-core").textSortKey, compareTextKeys = __lib("drishti-core").compareTextKeys;
     var say = __lib("drishti-views").say, parseCondition = __lib("drishti-views").parseCondition, cellPasses = __lib("drishti-views").cellPasses, labelOf = __lib("drishti-views").cellLabel, PAGE_ROWS = __lib("drishti-views").PAGE_ROWS;
     const list = (x) => (Array.isArray(x) ? x : []);
     const BLANK = '\u0000';
-    const tbtn = (doc, o) => h(doc, 'button', Object.assign({}, o, { attrs: Object.assign({ type: 'button' }, o.attrs || {}) }));
+    const tbtn = buttonEl;
     function columnMenu(view, col, opener) {
       const self = view;
       const ctx = self.ctx, doc = ctx.doc, m = ctx.messages, label = self.columns[col] || '';

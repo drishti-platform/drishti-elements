@@ -116,6 +116,7 @@ def test_the_producer_text_of_a_masked_table_cell_never_reaches_the_funnel_the_l
         assert any(x.startswith("Select Restricted") for x in labels) and any(x.startswith(("Open Restricted", "Close Restricted")) for x in labels), labels   # select box and the tree row's twisty
         for col in (0, 1):                                                                    # the funnel lists the mask words, never the text
             await ev(pg, "R.querySelector('[data-funnel=\"%d\"]').click()" % col)
+            await pg.wait_for_selector('.dv-cf', timeout=10000)
             items = await ev(pg, "[...R.querySelectorAll('.dv-cf .dv-cf-item')].map((l) => l.textContent)")
             assert items and not any("SECRET" in i for i in items) and any(i.startswith("Restricted") for i in items), items
             assert "SECRET" not in await ev(pg, "R.innerHTML")
@@ -132,6 +133,7 @@ def test_the_producer_text_of_a_masked_table_cell_never_reaches_the_funnel_the_l
         await pg.fill("[data-panel=t] .dv-filter", "")
         await frame(pg)
         await ev(pg, "R.querySelector('[data-funnel=\"1\"]').click()")                        # a condition is no oracle: "> 100" keeps neither masked row
+        await pg.wait_for_selector('.dv-cf', timeout=10000)
         await ev(pg, "(() => { const c = R.querySelector('.dv-cf-cond'); c.value = '> 1'; R.querySelector('.dv-cf-ok').click(); })()")
         await frame(pg)
         assert await ev(pg, "[...R.querySelectorAll('[data-panel=t] tbody tr')].map((r) => r.textContent.includes('Restricted'))") == [False, False]

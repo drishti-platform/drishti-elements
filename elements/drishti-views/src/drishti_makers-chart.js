@@ -16,7 +16,7 @@
 /* The chrome around a chart (the makers part): the legend (with the limit, and a donut's shares), the foot (mark text, source, more not drawn,
    a candlestick's last and change), the accessible name, a graph's entity list, a surface's Heatmap | 3D buttons and a map's list of places.
    Loaded beside the chart engine the first time a view has a chart, so a page of words and tables never carries it. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl } from '../../drishti-core/src/drishti_index.js';
 import { say, toneClass, linkTo } from './drishti_index.js';
 
 const list = (x) => (Array.isArray(x) ? x : []);
@@ -112,7 +112,7 @@ export function chartExtras(ctx, kind, box, el, table, panel) {
   const swap = (old, now, before) => { if (old && now) { old.replaceWith(now); } else if (old) { old.remove(); } else if (now) { box.insertBefore(now, before); } return now; };
   if (kind === 'surface') {
     const view = () => el.getAttribute('data-view') || 'heatmap';
-    const btn = (v, text, title) => h(doc, 'button', { cls: 'dv-tool-btn', text: text, attrs: { type: 'button', 'data-surface-view': v, 'aria-pressed': view() === v ? 'true' : 'false', title: title } });
+    const btn = (v, text, title) => buttonEl(doc, { cls: 'dv-tool-btn', text: text, attrs: { type: 'button', 'data-surface-view': v, 'aria-pressed': view() === v ? 'true' : 'false', title: title } });
     const b1 = btn('heatmap', say(m, 'surfaceHeatmap'), say(m, 'surfaceHeatmap')), b2 = btn('3d', say(m, 'surface3d'), say(m, 'surface3dTitle'));
     tools = h(doc, 'div', { cls: 'dv-surface-tools' }, [b1, b2]);
     tools.addEventListener('click', (e) => {

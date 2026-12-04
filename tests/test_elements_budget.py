@@ -72,7 +72,7 @@ PARTS = {"drishti-events/drishti_events-worker.js": 2_500, "drishti-events/drish
          "drishti-views/drishti_views-board.js": 36_000, "drishti-inputs/drishti_inputs-approval.js": 36_000,
          "drishti-tree/drishti_tree-sequence.css": 6_500, "drishti-views/drishti_views-threads.css": 6_000,
          "drishti-views/drishti_views-board.css": 6_000, "drishti-inputs/drishti_inputs-approval.css": 6_000,
-         "drishti-views/drishti_views-makers.js": 31_000}   # 3.6: the makers part (dataset, flow and pivot painters): 29,896 when written (+2%)   # the report part (a report page's charts, moved in from Drishti's BI): 66,198 when written, plus about 5%
+         "drishti-views/drishti_views-makers.js": 59_000}   # 3.6: the makers part (dataset, flow, pivot, drill, chart chrome, states, funnel menu, words): 57,690 (+2%; 29,896 before the parity rows moved here)   # the report part (a report page's charts, moved in from Drishti's BI): 66,198 when written, plus about 5%
 
 
 @pytest.mark.parametrize("part,budget", sorted(PARTS.items()))

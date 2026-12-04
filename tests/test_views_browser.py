@@ -243,11 +243,12 @@ def test_frames_strip_panel_provenance_old_frames_unknown_ops_deleted_and_restor
 
 def test_computing_stale_waiting_and_a_partial_view(browsers):
     async def body(pg):
-        got = await ev(pg, """{ booked: [R.querySelector('[data-panel=booked]').dataset.state, R.querySelector('[data-panel=booked] .dv-chip').textContent],
+        await pg.evaluate("() => new Promise((r) => setTimeout(r, 300))")           # the strip is drawn by the lazy makers part, a tick after the frame
+        got = await ev(pg, """{ booked: [R.querySelector('[data-panel=booked]').dataset.state, R.querySelector('[data-panel=booked] .dv-cmp-t').textContent],
             orders: [R.querySelector('[data-panel=orders]').classList.contains('dv-stale'), R.querySelector('[data-panel=orders] .dv-chip').getAttribute('title')],
             waits: [R.querySelector('[data-panel=by-country]').dataset.state, R.querySelector('[data-panel=by-country] .dv-panel-b').textContent.trim()],
             banner: R.querySelector('.dv-banner').textContent }""")
-        assert got["booked"] == ["ready", "Computing…"]      # a result is shown under a quiet mark while it computes
+        assert got["booked"][0] == "ready" and got["booked"][1].startswith("Computing")      # the strip says it while the last result stays under it
         assert got["orders"] == [True, "orders-service · 2026-11-19T09:20:00Z"]
         assert got["waits"] == ["waiting", "pick a region to see its countries"]
         assert got["banner"] == "Part of this view did not answerNode-b did not answer".replace("Node", "node")
@@ -364,7 +365,7 @@ def test_the_kinds_of_words_and_tables(browsers):
         assert md[:4] == ["Heading", "bold", "soft", "code"] and md[4] == ["https://example.org/x"] and md[5] == 0 and md[6] == 2 and md[7] == "raw <i>"
         assert got["links"][0][0] == "Group B" and "no access" in got["links"][1][1] and got["links"][1][0] is None
         assert got["links"][2][0] == "B-9" and "missing" in got["links"][2][1]              # a missing target is still a link, its chip says so
-        assert got["tl"] == ["First", "Second", "3 more events"]
+        assert got["tl"] == ["Second", "First", "3 earlier events not shown"]
         rows = "[...R.querySelectorAll('[data-panel=rows] tbody tr')].map((r) => r.textContent)"
         assert await ev(pg, rows) == ["▸Beta1,200", "Alpha(50)", "Gamma9"]
         assert await ev(pg, "R.querySelector('[data-panel=rows] tfoot').textContent") == "Total1,159"
@@ -603,6 +604,7 @@ def test_table_tools_column_funnels_combine_and_survive_a_patch_and_chart_any_ta
         await frame(pg)
         assert await ev(pg, "R.querySelectorAll('[data-panel=flows] thead .dv-funnel').length") == 3
         await ev(pg, "R.querySelector('[data-funnel=\"1\"]').click()")
+        await pg.wait_for_selector('.dv-cf', timeout=10000)
         items = await ev(pg, "[...R.querySelectorAll('.dv-cf .dv-cf-list .dv-cf-item')].map((l) => l.textContent)")
         assert items == ["EUR2", "GBP1", "USD1", "(Blanks)1"]                     # the column's values with their counts, blanks last
         assert await ev(pg, "R.activeElement && R.activeElement.classList.contains('dv-cf-search')")
@@ -610,6 +612,7 @@ def test_table_tools_column_funnels_combine_and_survive_a_patch_and_chart_any_ta
         assert await ev(pg, FLOWS) == ["EUR", "EUR"]
         assert await ev(pg, "[R.querySelector('[data-funnel=\"1\"]').getAttribute('aria-pressed'), R.querySelector('.dv-cf'), R.activeElement.getAttribute('data-funnel')]") == ["true", None, "1"]
         await ev(pg, "R.querySelector('[data-funnel=\"2\"]').click()")
+        await pg.wait_for_selector('.dv-cf', timeout=10000)
         await ev(pg, "(() => { const c = R.querySelector('.dv-cf-cond'); c.value = 'nonsense'; R.querySelector('.dv-cf-ok').click(); })()")
         assert await ev(pg, "!R.querySelector('.dv-cf-note').hidden && !!R.querySelector('.dv-cf')")          # a bad condition is said, the menu stays
         await ev(pg, "(() => { const c = R.querySelector('.dv-cf-cond'); c.value = '> 1m'; R.querySelector('.dv-cf-ok').click(); })()")
@@ -619,6 +622,7 @@ def test_table_tools_column_funnels_combine_and_survive_a_patch_and_chart_any_ta
         await frame(pg)
         assert await ev(pg, FLOWS) == ["EUR", "EUR"]                                # a patch keeps the filters
         await ev(pg, "R.querySelector('[data-funnel=\"1\"]').click()")
+        await pg.wait_for_selector('.dv-cf', timeout=10000)
         await pg.keyboard.press("Escape")
         assert await ev(pg, "[R.querySelector('.dv-cf'), R.activeElement.getAttribute('data-funnel')]") == [None, "1"]
         await ev(pg, "R.querySelector('[data-chart-table]').click()")

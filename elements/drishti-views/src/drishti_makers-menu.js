@@ -15,12 +15,12 @@
  */
 /* A table column's funnel menu (tableTools.filters): the column's values with their counts (a search, Select all), a condition on a number column, OK,
    Clear and Cancel; Escape closes it and the focus goes back to the funnel. Loaded the first time a funnel is opened. */
-import { h, formatCount, textSortKey, compareTextKeys } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, formatCount, textSortKey, compareTextKeys } from '../../drishti-core/src/drishti_index.js';
 import { say, parseCondition, cellPasses, cellLabel as labelOf, PAGE_ROWS } from './drishti_index.js';
 
 const list = (x) => (Array.isArray(x) ? x : []);
 const BLANK = '\u0000';
-const tbtn = (doc, o) => h(doc, 'button', Object.assign({}, o, { attrs: Object.assign({ type: 'button' }, o.attrs || {}) }));
+const tbtn = buttonEl;
 
 /**
  * Opens a column's funnel menu on a table.

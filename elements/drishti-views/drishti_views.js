@@ -3493,7 +3493,7 @@
         this.scroll.classList.toggle('dv-rows-cap', cap > 0);         // layout.place rows: at most that many rows in the box, then it scrolls inside
         if (cap) { this.scroll.style.setProperty('--dv-show-rows', String(cap)); } else { this.scroll.style.removeProperty('--dv-show-rows'); }
         this.expandDepth = Number.isInteger(d.expand) ? d.expand : 0;
-        this.filter.hidden = d.search === false;                    // search is on unless the producer says search: false (the compiler writes it into every ViewModel)
+        this.filter.hidden = d.search === false || !list(d.rows).length;                    // search is on unless the producer says search: false (the compiler writes it into every ViewModel)
         this.chartBtn.hidden = !(this.ctx.tools || {}).chart;
         this.cf.forEach((f, i) => { if (i >= this.columns.length) { this.cf.delete(i); } });
         if (this.multi) { const known = new Set(this.rowKeys(true)); this.chosen.forEach((k) => { if (!known.has(k)) { this.chosen.delete(k); } }); }   // a rebind that drops rows drops their ticks
