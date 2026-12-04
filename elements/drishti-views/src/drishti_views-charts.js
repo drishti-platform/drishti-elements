@@ -20,7 +20,7 @@
    drishti-chart's geo part and the vendored shapes (or the host's map helper, options.geo); geo: false turns maps off, in words. */
 import { h } from '../../drishti-core/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
-import { say, toneClass } from './drishti_views-cells.js';
+import { say, toneClass, linkTo } from './drishti_views-cells.js';
 import { marksOf, hasEffects, clickable } from './drishti_views-state.js';
 
 /** The kinds drawn by drishti-chart's panel charts (hbar only in its donut shape). */
@@ -40,8 +40,9 @@ const POINT_CHARTS = { line: true, area: true, scatter: true, waterfall: true, c
  * @param {Object} d the panel's data
  * @returns {{columns: string[], rows: string[][]}}
  */
-export function chartTable(kind, d) {
+export function chartTable(kind, d, messages) {
   d = d || {};
+  const w = (k) => say(messages, k), unit = (t) => (d.unit ? t + ' (' + d.unit + ')' : t);
   let columns = [], rows = [];
   if (kind === 'line' || kind === 'area') {
     const s = list(d.series);
@@ -54,17 +55,18 @@ export function chartTable(kind, d) {
     columns = ['', ''];
     rows = list(d.bars).map((b) => [str(b && b.label), str(b && (b.text || b.value))]);
   } else if (kind === 'waterfall') {
-    columns = ['', ''];
+    columns = [w('colStep'), unit(w('colAmount'))];
     rows = list(d.steps).map((s) => [str(s && s.label), str(s && (s.text || s.value))]);
   } else if (kind === 'histogram') {
-    columns = ['from', 'to', 'count'];
-    rows = list(d.bins).map((b) => [str(b && (b.label || b.from)), str(b && b.to), str(b && b.count)]);
+    columns = [unit(w('colRange')), w('colCount')];
+    rows = list(d.bins).map((b) => [str(b && (b.label || b.from)), str(b && b.count)]);
   } else if (kind === 'scatter') {
-    columns = ['', str(d.xLabel || 'x'), str(d.yLabel || 'y')];
-    rows = list(d.points).map((p) => [str(p && (p.label || p.group)), str(p && p.x), str(p && p.y)]);
+    const grouped = d.groups !== undefined && d.groups !== null && d.groups !== false && (!Array.isArray(d.groups) || d.groups.length > 0);
+    columns = [w('colPoint')].concat(grouped ? [w('colGroup')] : [], [str(d.xLabel || 'x'), str(d.yLabel || 'y')]);
+    rows = list(d.points).map((p, i) => [str(p && (p.label || i + 1))].concat(grouped ? [str(p && p.group)] : [], [str(p && (p.xText || p.x)), str(p && (p.yText || p.y))]));
   } else if (kind === 'candlestick') {
-    columns = ['', 'open', 'high', 'low', 'close'];
-    rows = list(d.candles).map((c) => [str(c && c.x)].concat(['open', 'high', 'low', 'close'].map((k) => str(c && (c[k + 'Text'] || c[k])))));   // the producer's texts (contract)
+    columns = ['', 'open', 'high', 'low', 'close'].concat(d.volume ? ['volume'] : []);
+    rows = list(d.candles).map((c) => [str(c && c.x)].concat(['open', 'high', 'low', 'close'].map((k) => str(c && (c[k + 'Text'] || c[k]))), d.volume ? [str(c && (c.volumeText || c.volume))] : []));   // the producer's texts (contract)
   } else if (kind === 'surface') {
     columns = [''].concat(list(d.x).map(str));
     rows = list(d.y).map((y, i) => [str(y)].concat(list(list(d.z)[i]).map(str)));
@@ -95,13 +97,71 @@ const TONES = new Set(SWATCHES.concat(['pos']));
  * series' tone, else the palette's place, as drishti-chart draws it); a bar, an area or a point says so in its swatch's shape.
  */
 function legendOf(ctx, kind, d) {
+  const doc = ctx.doc, m = ctx.messages;
+  if (kind === 'hbar') {                                         // a donut: each label with its amount and its share of the whole
+    const ok = list(d && d.bars).filter((b) => b && typeof b.value === 'number');
+    const whole = ok.reduce((a, b) => a + Math.abs(b.value), 0) || 1;
+    return ok.length ? h(doc, 'ul', { cls: 'dv-legend dv-donut-legend', attrs: { 'aria-label': say(m, 'legend') } }, ok.map((b, i) => h(doc, 'li', {}, [
+      h(doc, 'span', { cls: 'dv-sw dv-sw-bar', style: { '--dv-sw': 'var(--d-' + SWATCHES[i % SWATCHES.length] + ')' } }), str(b.label) + ' ',
+      h(doc, 'span', { cls: 'dv-mono', text: str(b.text || b.value) + ' · ' + (Math.round(Math.abs(b.value) / whole * 1000) / 10) + '%' })]))) : null;
+  }
   const s = (kind === 'line' || kind === 'area') ? list(d && d.series) : [];
-  if (s.length < 2) { return null; }
-  return h(ctx.doc, 'ul', { cls: 'dv-legend', attrs: { 'aria-label': say(ctx.messages, 'legend') } }, s.map((x, i) => {
+  const limit = d && d.limit !== undefined && d.limit !== null && d.limit !== false;
+  if (s.length < 2 && !limit) { return null; }
+  const items = s.map((x, i) => {
     const tone = x && TONES.has(x.tone) ? x.tone : i > 0 ? SWATCHES[i % SWATCHES.length] : 'link';
-    return h(ctx.doc, 'li', {}, [h(ctx.doc, 'span', { cls: 'dv-sw dv-sw-' + ((x && x.mark) || 'line'), style: { '--dv-sw': 'var(--d-' + tone + ')' } }),
+    return h(doc, 'li', {}, [h(doc, 'span', { cls: 'dv-sw dv-sw-' + ((x && x.mark) || 'line'), style: { '--dv-sw': 'var(--d-' + tone + ')' } }),
       str(x && x.label) + (x && x.axis === 'right' ? ' (right)' : '')]);
+  });
+  if (limit) { items.push(h(doc, 'li', {}, [h(doc, 'span', { cls: 'dv-sw dv-sw-limit', style: { '--dv-sw': 'var(--d-bad)' } }), str(d.limitLabel) || say(m, 'limitLabel')])); }
+  return h(doc, 'ul', { cls: 'dv-legend', attrs: { 'aria-label': say(m, 'legend') } }, items);
+}
+
+/** The foot under a chart: the producer's mark text and its source entity (a link); a scatter's or graph's "more not drawn"; a candlestick's last and change. */
+function footOf(ctx, kind, d) {
+  const doc = ctx.doc, m = ctx.messages, kids = [];
+  d = d || {};
+  if (kind === 'line' || kind === 'area') {
+    if (typeof d.markText === 'string' && d.markText) { kids.push(h(doc, 'span', { cls: 'dv-mono', text: d.markText })); }
+    if (d.source && typeof d.source === 'object' && d.source.id) { kids.push(linkTo(ctx, { kind: d.source.kind, id: d.source.id, mnemonic: d.source.mnemonic || null }, str(d.source.id))); }
+  } else if (kind === 'scatter' && d.more) { kids.push(h(doc, 'span', { text: say(m, 'chartMorePoints', { count: d.more }) }));
+  } else if (kind === 'graph' && d.more) { kids.push(h(doc, 'span', { text: say(m, 'chartMoreEntities', { count: d.more }) }));
+  } else if (kind === 'histogram') {
+    const marks = list(d.markers).map((k) => h(doc, 'span', { cls: 'dv-foot-mark' }, [h(doc, 'span', { cls: 'dv-sw ' + 'dv-sw-line', style: { '--dv-sw': 'var(--d-' + (TONES.has(k && k.tone) ? k.tone : 'accent') + ')' } }), str((k && k.label) || '') + ' ', h(doc, 'span', { cls: 'dv-mono', text: str(k && k.text) })]));
+    kids.push.apply(kids, marks);
+    kids.push(h(doc, 'span', { cls: 'dv-mono', text: say(m, d.dropped ? 'valuesDropped' : 'valuesLeftOut', { count: d.count || 0, dropped: d.dropped }) }));
+  } else if (kind === 'candlestick' && d.last) {
+    kids.push(h(doc, 'span', {}, [say(m, 'lastWord') + ' ', h(doc, 'span', { cls: 'dv-mono', text: str(d.last) })]));
+    kids.push(h(doc, 'span', { cls: 'dv-mono ' + toneClass(d.tone), text: str(d.change) }));
+  }
+  return kids.length ? h(doc, 'div', { cls: 'dv-chart-foot' }, kids) : null;
+}
+
+/** The accessible name of a chart: the title and what the picture holds, by kind (as the server's macros word it). */
+function labelOf(ctx, kind, panel) {
+  const d = panel.data || {}, m = ctx.messages, title = panel.title || panel.id, n = (x) => list(x).length;
+  let what = '';
+  if (kind === 'line' || kind === 'area') { what = list(d.x).map(str).join(', ');
+  } else if (kind === 'surface') { what = say(m, 'chartGrid', { rows: n(d.y), cols: n(d.x) });
+  } else if (kind === 'hbar') { what = say(m, 'chartShares', { count: list(d.bars).filter((b) => b && typeof b.value === 'number').length, total: str(d.total) });
+  } else if (kind === 'waterfall') { const st = list(d.steps), last = st[st.length - 1]; what = say(m, 'chartSteps', { count: st.length }) + (last && last.text ? say(m, 'chartEnding', { text: last.text }) : '');
+  } else if (kind === 'histogram') { what = say(m, 'chartValues', { count: d.count || 0, bins: n(d.bins) });
+  } else if (kind === 'scatter') { what = say(m, 'chartPoints', { count: n(d.points), x: d.xLabel || 'x', y: d.yLabel || 'y' });
+  } else if (kind === 'candlestick') { const cs = list(d.candles); what = say(m, 'chartBars', { count: cs.length }) + (cs.length ? say(m, 'chartFromTo', { from: str(cs[0] && cs[0].x), to: str(cs[cs.length - 1] && cs[cs.length - 1].x) }) : '') + (d.last ? say(m, 'chartLast', { last: d.last }) : '');
+  } else if (kind === 'graph') { what = say(m, 'chartGraph', { count: n(d.nodes), relations: n(d.edges) }); }
+  return what ? title + ': ' + what : title;
+}
+
+/** A graph's entities as a list under the chart (a keyboard reaches each; the focus is badged), as the server's macro lists them. */
+function entitiesOf(ctx, d) {
+  const doc = ctx.doc, ns = list(d && d.nodes);
+  if (!ns.length) { return null; }
+  const ul = h(doc, 'ul', { cls: 'dv-links dv-entities' }, ns.map((n) => {
+    n = n || {};
+    const name = str(n.label || n.id), link = n.link && typeof n.link === 'object' && n.link.kind && n.link.id ? linkTo(ctx, n.link, name) : name;
+    return h(doc, 'li', {}, [h(doc, 'span', { cls: 'dv-links-label', text: str(n.group) }), h(doc, 'span', {}, [link, n.focus ? h(doc, 'span', { cls: 'dv-chip', text: say(ctx.messages, 'thisView') }) : null])]);
   }));
+  return h(doc, 'details', { cls: 'dv-data dv-entities-box' }, [h(doc, 'summary', { text: say(ctx.messages, 'entities') }), ul]);
 }
 
 /** A chart drawn by drishti-chart's panel charts. */
@@ -111,11 +171,11 @@ function engineKind(kind) {
     paint(body, panel, ctx) {
       const doc = ctx.doc;
       const k = kind === 'hbar' ? 'donut' : kind;
-      const el = h(doc, 'div', { cls: 'dv-chart dv-chart-' + k, attrs: { 'data-r-chart': '', role: 'img', 'aria-label': panel.title || panel.id, 'data-view': panel.data.view || null } });
+      const el = h(doc, 'div', { cls: 'dv-chart dv-chart-' + k, attrs: { 'data-r-chart': '', role: 'img', 'aria-label': labelOf(ctx, kind, panel), 'data-view': panel.data.view || null } });
       el.__drishti = { kind: k, data: panel.data };
       let table = dataTable(ctx, kind, panel.data);
-      const legend = legendOf(ctx, kind, panel.data);
-      const box = h(doc, 'div', { cls: 'dv-chart-box' }, [el, legend, table]);
+      let legend = legendOf(ctx, kind, panel.data), foot = footOf(ctx, kind, panel.data), ents = kind === 'graph' ? entitiesOf(ctx, panel.data) : null;
+      const box = h(doc, 'div', { cls: 'dv-chart-box' }, [el, legend, foot, table, ents]);
       body.appendChild(box);
       let gone = false;
       const words = (w) => { el.removeAttribute('data-r-chart'); el.className = 'dv-chart-off'; el.textContent = w; };
@@ -150,6 +210,11 @@ function engineKind(kind) {
           fresh.open = table.open;
           table.replaceWith(fresh);
           table = fresh;
+          el.setAttribute('aria-label', labelOf(ctx, kind, p));
+          const swap = (old, now) => { if (old && now) { old.replaceWith(now); } else if (old) { old.remove(); } else if (now) { box.insertBefore(now, table); } return now; };
+          legend = swap(legend, legendOf(ctx, kind, p.data));
+          foot = swap(foot, footOf(ctx, kind, p.data));
+          if (kind === 'graph') { const e2 = entitiesOf(ctx, p.data); if (ents && e2) { e2.open = ents.open; ents.replaceWith(e2); } else if (ents) { ents.remove(); } else if (e2) { box.appendChild(e2); } ents = e2; }
           if (el.hasAttribute('data-r-chart')) { ctx.charts().then((pc) => (gone ? null : pc.update(el))).catch(() => undefined); }
         },
         dispose() {

@@ -380,3 +380,7 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .dv-cmp-stale { color: var(--d-warn); } .dv-cmp-failed, .dv-cmp-refused { color: var(--d-bad); }
 .dv-denied-why { display: block; margin-top: var(--d-sp-4); color: var(--d-muted); font-size: var(--d-fs-12); }
 .dv-cell-chips { display: inline-flex; flex-wrap: wrap; gap: var(--d-sp-4); }
+.dv-chart-foot { display: flex; flex-wrap: wrap; gap: var(--d-sp-4) var(--d-sp-10); margin: var(--d-sp-4) 0 0; color: var(--d-muted); font-size: var(--d-fs-12); }
+.dv-sw-limit { background: var(--dv-sw, var(--d-bad)); }
+.dv-entities { list-style: none; margin: 0; padding: 0; } .dv-entities li { display: flex; gap: var(--d-sp-8); }
+.dv-mono { font-family: var(--d-font-mono, monospace); }
