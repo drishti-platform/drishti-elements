@@ -106,7 +106,7 @@ def test_the_screen_and_every_panel_state_drawn_in_a_shadow_root_styled_in_both_
         by = {p[0]: p for p in panels}
         assert len(panels) == 9
         assert by["failed"][1] == "error" and "E-2041 the capacity service did not answer" in by["failed"][3]
-        assert by["hidden"][1] == "denied" and "No access" in by["hidden"][3] and "no access to team" in by["hidden"][3]
+        assert by["hidden"][1] == "denied" and by["hidden"][3].lower().startswith("no access to team") and "another kind of entity" in by["hidden"][3]
         assert by["nothing"][1] == "empty" and "No data available" in by["nothing"][3]
         assert by["summary"][1] == "ready" and "Europe, Middle East and Africa" in by["summary"][3]
         assert by["trend"][1] == "ready" and "Data table" in by["trend"][3]       # a chart, with its data table

@@ -68,6 +68,7 @@ let counter = 0;
  *   Host hooks in the same object: pivot(source) answers an address, and a table that names its pivot source ({data.pivot.source}) draws a Pivot
  *   button to it; sutra(name, version, ref) answers an address, and a provenance "Layout" field "Sutra <name> v<N>" draws the Sutra as a link to it
  * @property {function(string, Object): Promise<Response>} [fetch] the host's fetch, for a view given by its address
+ * @property {number} [headingLevel=2] the level of the view's title (1 to 5); panels are one below it, sections and groups one more, never past 6
  * @property {string} [label] the region's accessible name (default: the title)
  * @property {string} [locale] how times are printed (default: the page's)
  * @property {Object<string, Object>} [libraries] the libraries a kind draws with, given by the host (drishti-chart, drishti-graph); else
@@ -150,6 +151,7 @@ export class ViewHandle {
     let timeFmt = null;
     return {
       doc: doc, messages: messages, label: o.label || '',
+      hb: Math.max(1, Math.min(5, Math.floor(o.headingLevel) || 2)), hl: Math.max(1, Math.min(5, Math.floor(o.headingLevel) || 2)) + 1,      // heading levels: the view's title, then its panels (options.headingLevel: the host's starting level, default 2)
       uid: (s) => self.prefix + String(s).replace(/[^A-Za-z0-9_-]/g, '_'),
       hrefOf: (link) => (o.links && typeof o.links.href === 'function' ? safeHref(o.links.href(link)) : null),
       pivotHref: (source) => (o.links && typeof o.links.pivot === 'function' ? safeHref(o.links.pivot(source)) : null),                // host hook: where a table's rows open as a pivot

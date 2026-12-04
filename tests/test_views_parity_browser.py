@@ -55,7 +55,7 @@ def test_a_computed_panel_draws_its_state_as_a_strip_over_the_last_result(browse
         got = await ev(pg, "Object.fromEntries([...R.querySelectorAll('.dv-panel')].map((p) => [p.dataset.panel, [p.dataset.state, p.querySelector('.dv-cmp').textContent, p.querySelector('.dv-cmp').getAttribute('role'), p.querySelector('.dv-panel-b').textContent.trim()]]))")
         assert got["a"][:3] == ["computing", "Computing 25% · var-engine", "status"]
         assert await ev(pg, "R.querySelector('[data-panel=a] .dv-cmp-fill').style.width") == "25%"
-        assert got["b"][0] == "ready" and got["b"][1] == "Computing… · var-engine · showing the last result" and "1.2m" in got["b"][3]
+        assert got["b"][0] == "ready" and got["b"][1] == "Computing · var-engine · showing the last result" and "1.2m" in got["b"][3]
         assert got["c"][:3] == ["failed", "var-engine could not compute this: no scenarios (request r-4)", "alert"]
         assert got["d"][1] == "var-engine could not compute this: timeout · showing the last result" and "1.2m" in got["d"][3]
         assert got["e"][1] == "Not computed: no reason given"

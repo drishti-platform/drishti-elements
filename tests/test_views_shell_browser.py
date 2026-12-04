@@ -250,6 +250,7 @@ def test_the_page_asks_a_title_a_breadcrumb_notices_and_head_tools(browsers):
         crumbs = await ev(pg, """{ nav: R.querySelector('nav.dsh-crumbs').getAttribute('aria-label'), items: [...R.querySelectorAll('.dsh-crumbs li')].map((l) => [l.textContent, l.getAttribute('aria-current')]),
           link: R.querySelector('.dsh-crumbs a').getAttribute('href'), icon: !!R.querySelector('.dsh-crumbs li:last-child svg') }""")
         assert crumbs == {"nav": "Breadcrumb", "items": [["Admin", None], ["Users", "page"]], "link": "/admin", "icon": True}
+        assert await ev(pg, "[...R.querySelectorAll('.dsh-head h1')].map((h) => h.textContent)") == ["Users"]          # the page's title is its h1, the first heading of the page
         await pg.wait_for_selector(".dsh-notice.dv-notice")                                                 # the page's notices are the overlays part's noticeEl
         notes = await ev(pg, "[...R.querySelectorAll('.dsh-notice')].map((n) => [n.getAttribute('role'), n.querySelector('.dsh-ntext, .dv-notice-t').textContent, !!n.querySelector('.dsh-x, .dv-notice-x')])")
         assert notes == [["alert", "The default password is still set", True], ["status", "Read only until the review ends", False]]
