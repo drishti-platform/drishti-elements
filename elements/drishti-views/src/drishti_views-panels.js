@@ -22,7 +22,7 @@ import { h, showState, stateBlock, noticeSlot } from '../../drishti-core/src/dri
 import { kindOf } from './drishti_views-kinds.js';
 import { say, iconInto } from './drishti_views-cells.js';
 import { drawActions, drawBulk, bulkCount } from './drishti_views-forms.js';
-import { PRESENTS } from './drishti_views-present.js';
+import { PRESENTS } from './drishti_views-drawn.js';
 
 /** The states a panel's frame is drawn in (data-state on the frame). */
 export const PANEL_STATES = Object.freeze(['ready', 'error', 'denied', 'waiting', 'computing', 'stale', 'failed', 'empty', 'unknown-kind', 'lazy', 'phone']);
@@ -77,10 +77,13 @@ export class PanelFrame {
   }
 
   /** Moves the panel's title to heading level n (a panel inside a section or a group sits one below it). */
-  level(n) {
-    const t = this.title, tag = 'h' + Math.min(6, n);
+  level(n) { this.lv = n; this.tag(); }
+
+  /** The title's tag: a heading of the level, or, with no title, a hidden span that only names the group (no heading in the outline). */
+  tag() {
+    const t = this.title, none = this.panel && !this.panel.title, tag = none ? 'span' : 'h' + Math.min(6, this.lv || this.ctx.hl || 3);
     if (t.localName === tag) { return; }
-    const nt = h(this.ctx.doc, tag, { cls: 'dv-panel-title', attrs: { id: t.id } });
+    const nt = h(this.ctx.doc, tag, { cls: 'dv-panel-title', attrs: { id: t.id, hidden: none ? '' : null } });
     while (t.firstChild) { nt.appendChild(t.firstChild); }
     t.replaceWith(nt);
     this.title = nt;
@@ -98,6 +101,7 @@ export class PanelFrame {
     const ctx = this.ctx, doc = ctx.doc, el = this.element, state = stateOf(panel);
     const same = this.panel && this.panel.kind === panel.kind && el.getAttribute('data-state') === 'ready' && state === 'ready';
     this.panel = panel;
+    this.tag();
     this.past = !!(ctx.readOnly && ctx.readOnly());
     el.setAttribute('data-kind', String(panel.kind));
     el.setAttribute('data-state', state);

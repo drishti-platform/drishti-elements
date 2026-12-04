@@ -27,7 +27,7 @@ import { defineKind } from './drishti_views-kinds.js';
 import { drawCell, say } from './drishti_views-cells.js';
 import { marksOf, hasEffects, clickable } from './drishti_views-state.js';
 import { drawnCell, drawsOf } from './drishti_views-drawn.js';
-import { PresentView, PRESENTS } from './drishti_views-present.js';
+import { PRESENTS } from './drishti_views-drawn.js';
 
 /** Rows drawn at first, and added by each "Show more". */
 export const PAGE_ROWS = 100;
@@ -387,10 +387,10 @@ function pivotButton(body, panel, ctx) {
 }
 
 /** A kind the makers part draws (the drill table, the pivot): the body is aria-busy and 'drawn' is emitted once the part has drawn it, so a reader that waits for the view to settle sees its cells. */
-function lazyKind(make, code, body, panel, ctx) {
+function lazyKind(make, code, body, panel, ctx, part) {
   let drawn = null, gone = false, latest = panel;
   body.setAttribute('aria-busy', 'true');
-  ctx.library('drishti-views:makers').then((M) => { if (!gone) { drawn = M[make](body, latest, ctx); ctx.emit('drawn', { panel: String(panel.id), kind: panel.kind }); } }).catch((e) => ctx.emit('error', { code: code, error: e })).then(() => body.removeAttribute('aria-busy'));
+  ctx.library('drishti-views:' + (part || 'makers')).then((M) => { if (!gone) { drawn = M[make](body, latest, ctx); ctx.emit('drawn', { panel: String(panel.id), kind: panel.kind }); } }).catch((e) => ctx.emit('error', { code: code, error: e })).then(() => body.removeAttribute('aria-busy'));
   return { update(p) { latest = p; if (drawn) { drawn.update(p); } }, dispose() { gone = true; if (drawn) { drawn.dispose(); } } };
 }
 
@@ -400,7 +400,8 @@ const drillKind = (body, panel, ctx) => lazyKind('drill', 'view.drill', body, pa
 const tableKind = (ladder) => ({ paint: (body, panel, ctx) => {
   if (!ladder && list(panel.data && panel.data.levels).length) { return drillKind(body, panel, ctx); }
   const how = ladder ? null : presentOf(ctx, panel);
-  const inst = how ? new PresentView(body, panel, ctx, how) : new TableView(body, panel, ctx, { ladder: ladder });
+  if (how) { return lazyKind('present', 'view.present', body, panel, ctx, 'dense'); }
+  const inst = new TableView(body, panel, ctx, { ladder: ladder });
   const btn = pivotButton(body, panel, ctx);
   if (!btn) { return inst; }
   return { update: (p) => { if (typeof inst.update === 'function') { inst.update(p); } }, dispose: () => { btn.remove(); inst.dispose(); }, instance: inst };

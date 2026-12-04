@@ -215,6 +215,10 @@
           "file": "drishti_views-makers.js",
           "entry": "src/drishti_makers.js"
         },
+        "dense": {
+          "file": "drishti_views-dense.js",
+          "entry": "src/drishti_dense.js"
+        },
         "pages": {
           "file": "drishti_views-pages.js",
           "entry": "src/drishti_pages.js",
