@@ -71,6 +71,10 @@
       requestOf: '(request {id})',
       lastResult: 'showing the last result',
       inactive: 'not active',
+      openSutra: 'Open this Sutra in the designer',
+      change: 'change',
+      pivot: 'Pivot',
+      pivotTitle: 'Pivot {title}: rows, columns, values and filters',
       inactiveTitle: 'Not active: an administrator turned this off',
       openExternal: 'Opens {url} in a new tab',
       error: 'This panel could not be filled',
@@ -211,6 +215,7 @@
       }
       const inner = cell.link && typeof cell.link === 'object' ? linkTo(ctx, cell.link, content, mask ? maskLabel(mask) : undefined) : content;
       const node = h(doc, tag || 'span', { cls: cls }, [inner]);
+      if (typeof cell.path === 'string' && cell.path) { node.setAttribute('data-path', cell.path); }      // the explain and lineage hooks of a host read it
       if (inactive) {                                  // colour is never the whole signal: the words, hidden visually, and a tooltip
         node.setAttribute('title', say(ctx.messages, 'inactiveTitle'));
         node.appendChild(h(doc, 'span', { cls: 'drishti-visually-hidden', text: ' ' + say(ctx.messages, 'inactive') }));
@@ -236,6 +241,7 @@
       const text = typeof cell.text === 'string' && cell.text !== '' ? cell.text : DASH;
       if (node.firstChild && node.firstChild.nodeType === 3) { if (node.firstChild.data !== text) { node.firstChild.data = text; } } else { node.textContent = text; }
       node.className = ['dv-cell', toneClass(cell.tone), cell.emphasis ? 'dv-emph' : ''].filter(Boolean).join(' ');
+      if (typeof cell.path === 'string' && cell.path) { node.setAttribute('data-path', cell.path); } else { node.removeAttribute('data-path'); }
       return node;
     }
     function safeHref(u) { return typeof u === 'string' ? safeUrl(u) : null; }
@@ -444,7 +450,18 @@
     var inertText = __m["src/drishti_views-inert-text.js"].inertText, inertLink = __m["src/drishti_views-inert-text.js"].inertLink;
     const LINK_STATUS = Object.freeze({ resolved: 'resolved', pending: 'pending', missing: 'missing', denied: 'no access', inactive: 'inactive' });
     const list = (x) => (Array.isArray(x) ? x : []);
-    function fieldsKind(chips) {
+    function sutraWords(c) {
+      const w = c && c.label === 'Layout' && typeof c.text === 'string' ? c.text.split(' ') : [];
+      return w.length >= 3 && w[0] === 'Sutra' && /^v\d+$/.test(w[2]) ? w : null;
+    }
+    function sutraCell(ctx, c, panel) {
+      const w = sutraWords(c), href = w ? ctx.sutraHref(w[1], w[2].slice(1), panel.ref || null) : null;
+      if (!w || !href) { return null; }
+      const a = h(ctx.doc, 'a', { cls: 'dv-link dv-sutra', text: w[1] + ' ' + w[2], attrs: { href: href, title: say(ctx.messages, 'openSutra') } });
+      a.addEventListener('click', () => ctx.emit('sutra', { name: w[1], version: w[2].slice(1) }));
+      return h(ctx.doc, 'span', { cls: 'dv-cell' }, ['Sutra ', a, w.length > 3 ? ' ' + w.slice(3).join(' ') : '']);
+    }
+    function fieldsKind(chips, prov) {
       return {
         paint(body, panel, ctx) {
           const doc = ctx.doc, dl = h(doc, 'dl', { cls: 'dv-kv' + (chips ? ' dv-kv-status' : '') });
@@ -452,7 +469,7 @@
           const draw = (fields) => {
             while (dl.firstChild) { dl.removeChild(dl.firstChild); }
             nodes = fields.map((c) => {
-              const dd = h(doc, 'dd', {}, [drawCell(ctx, c, 'span')]);
+              const dd = h(doc, 'dd', {}, [(prov && sutraCell(ctx, c, panel)) || drawCell(ctx, c, 'span')]);
               if (chips) { dd.firstChild.classList.add('dv-chip'); }
               dl.append(h(doc, 'dt', { text: c && typeof c.label === 'string' ? c.label : '' }), dd);
               return dd.firstChild;
@@ -465,7 +482,7 @@
             update(p) {
               const fields = list(p.data && p.data.fields);
               const same = fields.length === nodes.length && fields.every((c, i) => (c && c.label) === dl.children[i * 2].textContent);
-              if (!same) { draw(fields); return; }
+              if (!same || (prov && fields.some((c) => sutraWords(c)))) { draw(fields); return; }
               nodes = nodes.map((n, i) => { const m = updateCell(ctx, n, fields[i]); if (chips) { m.classList.add('dv-chip'); } return m; });
             },
             dispose() { dl.remove(); }
@@ -481,6 +498,11 @@
           while (box.firstChild) { box.removeChild(box.firstChild); }
           const value = drawCell(ctx, m.value, 'span');
           value.classList.add('dv-metric-value');
+          const vl = m.value && typeof m.value.label === 'string' && m.value.label ? m.value.label : '';
+          if (vl) { box.append(h(doc, 'span', { cls: 'dv-metric-label', text: vl })); }
+          const mv = m.value || {}, md = m.delta && typeof m.delta === 'object' ? m.delta : null;
+          box.setAttribute('role', 'group');
+          box.setAttribute('aria-label', (panel.title || panel.id) + ': ' + (typeof mv.text === 'string' ? mv.text : '') + (m.unit ? ' ' + m.unit : '') + (md ? ', ' + say(ctx.messages, 'change') + ' ' + (md.text || '') : ''));
           const line = h(doc, 'div', { cls: 'dv-metric-line' }, [value, typeof m.unit === 'string' && m.unit ? h(doc, 'span', { cls: 'dv-metric-unit', text: m.unit }) : null]);
           box.append(line);
           if (m.delta) { const dl = drawCell(ctx, m.delta, 'span'); dl.classList.add('dv-metric-delta'); box.append(dl); }
@@ -492,7 +514,8 @@
         return {
           update(p) {
             const m = p.data || {}, v = box.querySelector('.dv-metric-value'), dl = box.querySelector('.dv-metric-delta');
-            if (!v || !!m.delta !== !!dl) { draw(m); return; }
+            panel = p;
+            if (!v || !!m.delta !== !!dl || !!box.querySelector('.dv-metric-label') !== !!(m.value && m.value.label) || (m.value && m.value.label)) { draw(m); return; }
             updateCell(ctx, v, m.value).classList.add('dv-metric-value');
             if (dl) { updateCell(ctx, dl, m.delta).classList.add('dv-metric-delta'); }
           },
@@ -596,7 +619,7 @@
       }
     };
     defineKind('kv', fieldsKind(false));
-    defineKind('provenance', fieldsKind(false));
+    defineKind('provenance', fieldsKind(false, true));
     defineKind('status', fieldsKind(true));
     defineKind('metric', metric);
     defineKind('markdown', markdown);
@@ -2697,7 +2720,7 @@
     var Controls = __m["src/drishti_views-controls.js"].Controls, controlValues = __m["src/drishti_views-controls.js"].controlValues, controlQuery = __m["src/drishti_views-controls.js"].controlQuery;
     const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
     const HANDLES = new WeakMap();
-    const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy'];
+    const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra'];
     const CANCELABLE = { link: true, key: true };
     let counter = 0;
     function isView(v) { return v !== null && typeof v === 'object' && !Array.isArray(v) && typeof v.then !== 'function' && !(typeof Response !== 'undefined' && v instanceof Response); }
@@ -2741,6 +2764,8 @@
           doc: doc, messages: messages, label: o.label || '',
           uid: (s) => self.prefix + String(s).replace(/[^A-Za-z0-9_-]/g, '_'),
           hrefOf: (link) => (o.links && typeof o.links.href === 'function' ? safeHref(o.links.href(link)) : null),
+          pivotHref: (source) => (o.links && typeof o.links.pivot === 'function' ? safeHref(o.links.pivot(source)) : null),                // host hook: where a table's rows open as a pivot
+          sutraHref: (name, version, ref) => (o.links && typeof o.links.sutra === 'function' ? safeHref(o.links.sutra(name, version, ref)) : null),   // host hook: where a Sutra opens
           open: (link, how) => self.openLink(link, how),
           emit: (name, detail) => self.emit(name, detail),
           selecting: (id) => !!(self.vm && Array.isArray(self.vm.selects) && self.vm.selects.some((x) => x && String(x.panel) === String(id) && x.by)),
@@ -3646,10 +3671,10 @@
       }
       row(r, depth, cls, tag, tree, key) {
         const doc = this.ctx.doc, cells = list(r.cells);
-        const picks = typeof r.pick === 'string' && r.pick, mark = this.marks.get(r);
+        const picks = typeof r.pick === 'string' && r.pick, mark = this.marks.get(r), evr = typeof r.ev === 'string' && r.ev;
         const tr = h(doc, 'tr', { cls: [cls, r.highlight ? 'dv-hl' : '', picks || mark !== undefined ? 'dv-pick' : ''].filter(Boolean).join(' ') || null,
-          attrs: { 'aria-current': r.highlight && this.o.ladder ? 'true' : null, tabindex: picks || mark !== undefined ? '0' : null, title: typeof r.crumb === 'string' ? r.crumb : null },
-          data: Object.assign({ depth: String(depth) }, picks ? { pick: r.pick } : {}, typeof r.ev === 'string' && r.ev ? { ev: r.ev } : {}, mark !== undefined ? { mark: String(mark) } : {}),
+          attrs: { 'aria-current': r.highlight && this.o.ladder ? 'true' : null, tabindex: picks || evr || mark !== undefined ? '0' : null, title: typeof r.crumb === 'string' ? r.crumb : null },
+          data: Object.assign({ depth: String(depth) }, picks ? { pick: r.pick } : {}, evr ? { ev: r.ev } : {}, typeof r.path === 'string' && r.path ? { path: r.path } : {}, mark !== undefined ? { mark: String(mark) } : {}),
           style: { '--dv-depth': String(depth) } });
         const n = Math.max(cells.length, this.columns.length);
         if (this.multi) {                                               // the first column: a core-styled checkbox with a 44 px hit area
@@ -3725,9 +3750,21 @@
       const at = ctx && ctx.place ? ctx.place(panel.id) : null;
       return panel && panel.kind === 'table' && at && PRESENTS.indexOf(at.present) >= 0 ? at.present : null;
     }
+    function pivotButton(body, panel, ctx) {
+      const src = panel.data && panel.data.pivot && typeof panel.data.pivot.source === 'string' ? panel.data.pivot.source : '', href = src ? ctx.pivotHref(src) : null;
+      if (!href) { return null; }
+      const a = h(ctx.doc, 'a', { cls: 'dv-btn dv-pivot', text: say(ctx.messages, 'pivot'), attrs: { href: href, title: say(ctx.messages, 'pivotTitle', { title: panel.title || panel.id }) } });
+      a.addEventListener('click', () => ctx.emit('pivot', { panel: String(panel.id), source: src }));
+      const p = h(ctx.doc, 'p', { cls: 'dv-pivot-open' }, [a]);
+      body.appendChild(p);
+      return p;
+    }
     const tableKind = (ladder) => ({ paint: (body, panel, ctx) => {
       const how = ladder ? null : presentOf(ctx, panel);
-      return how ? new PresentView(body, panel, ctx, how) : new TableView(body, panel, ctx, { ladder: ladder });
+      const inst = how ? new PresentView(body, panel, ctx, how) : new TableView(body, panel, ctx, { ladder: ladder });
+      const btn = pivotButton(body, panel, ctx);
+      if (!btn) { return inst; }
+      return { update: (p) => { if (typeof inst.update === 'function') { inst.update(p); } }, dispose: () => { btn.remove(); inst.dispose(); }, instance: inst };
     } });
     const pivotKind = {
       paint(body, panel, ctx) {
@@ -3883,7 +3920,7 @@
         const ok = list(d && d.bars).filter((b) => b && typeof b.value === 'number');
         const whole = ok.reduce((a, b) => a + Math.abs(b.value), 0) || 1;
         return ok.length ? h(doc, 'ul', { cls: 'dv-legend dv-donut-legend', attrs: { 'aria-label': say(m, 'legend') } }, ok.map((b, i) => h(doc, 'li', {}, [
-          h(doc, 'span', { cls: 'dv-sw', style: { '--dv-sw': 'var(--d-' + SWATCHES[i % SWATCHES.length] + ')' } }), str(b.label) + ' ',
+          h(doc, 'span', { cls: 'dv-sw dv-sw-bar', style: { '--dv-sw': 'var(--d-' + SWATCHES[i % SWATCHES.length] + ')' } }), str(b.label) + ' ',
           h(doc, 'span', { cls: 'dv-mono', text: str(b.text || b.value) + ' · ' + (Math.round(Math.abs(b.value) / whole * 1000) / 10) + '%' })]))) : null;
       }
       const s = (kind === 'line' || kind === 'area') ? list(d && d.series) : [];

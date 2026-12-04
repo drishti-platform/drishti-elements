@@ -315,10 +315,10 @@ class TableView {
 
   row(r, depth, cls, tag, tree, key) {
     const doc = this.ctx.doc, cells = list(r.cells);
-    const picks = typeof r.pick === 'string' && r.pick, mark = this.marks.get(r);
+    const picks = typeof r.pick === 'string' && r.pick, mark = this.marks.get(r), evr = typeof r.ev === 'string' && r.ev;
     const tr = h(doc, 'tr', { cls: [cls, r.highlight ? 'dv-hl' : '', picks || mark !== undefined ? 'dv-pick' : ''].filter(Boolean).join(' ') || null,
-      attrs: { 'aria-current': r.highlight && this.o.ladder ? 'true' : null, tabindex: picks || mark !== undefined ? '0' : null, title: typeof r.crumb === 'string' ? r.crumb : null },
-      data: Object.assign({ depth: String(depth) }, picks ? { pick: r.pick } : {}, typeof r.ev === 'string' && r.ev ? { ev: r.ev } : {}, mark !== undefined ? { mark: String(mark) } : {}),
+      attrs: { 'aria-current': r.highlight && this.o.ladder ? 'true' : null, tabindex: picks || evr || mark !== undefined ? '0' : null, title: typeof r.crumb === 'string' ? r.crumb : null },
+      data: Object.assign({ depth: String(depth) }, picks ? { pick: r.pick } : {}, evr ? { ev: r.ev } : {}, typeof r.path === 'string' && r.path ? { path: r.path } : {}, mark !== undefined ? { mark: String(mark) } : {}),
       style: { '--dv-depth': String(depth) } });
     const n = Math.max(cells.length, this.columns.length);
     if (this.multi) {                                               // the first column: a core-styled checkbox with a 44 px hit area
@@ -414,9 +414,23 @@ export function presentOf(ctx, panel) {
   return panel && panel.kind === 'table' && at && PRESENTS.indexOf(at.present) >= 0 ? at.present : null;
 }
 
+/** The Pivot button of a table that names its pivot source, when the host answers an address for it (options.links.pivot). */
+function pivotButton(body, panel, ctx) {
+  const src = panel.data && panel.data.pivot && typeof panel.data.pivot.source === 'string' ? panel.data.pivot.source : '', href = src ? ctx.pivotHref(src) : null;
+  if (!href) { return null; }
+  const a = h(ctx.doc, 'a', { cls: 'dv-btn dv-pivot', text: say(ctx.messages, 'pivot'), attrs: { href: href, title: say(ctx.messages, 'pivotTitle', { title: panel.title || panel.id }) } });
+  a.addEventListener('click', () => ctx.emit('pivot', { panel: String(panel.id), source: src }));
+  const p = h(ctx.doc, 'p', { cls: 'dv-pivot-open' }, [a]);
+  body.appendChild(p);
+  return p;
+}
+
 const tableKind = (ladder) => ({ paint: (body, panel, ctx) => {
   const how = ladder ? null : presentOf(ctx, panel);
-  return how ? new PresentView(body, panel, ctx, how) : new TableView(body, panel, ctx, { ladder: ladder });
+  const inst = how ? new PresentView(body, panel, ctx, how) : new TableView(body, panel, ctx, { ladder: ladder });
+  const btn = pivotButton(body, panel, ctx);
+  if (!btn) { return inst; }
+  return { update: (p) => { if (typeof inst.update === 'function') { inst.update(p); } }, dispose: () => { btn.remove(); inst.dispose(); }, instance: inst };
 } });
 
 /* ---- pivot: rows nested by their path, totals, heat (drawn by the makers part, loaded the first time a view has a pivot) ---- */

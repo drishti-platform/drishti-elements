@@ -43,6 +43,10 @@ export const MESSAGES = Object.freeze({
   requestOf: '(request {id})',
   lastResult: 'showing the last result',
   inactive: 'not active',
+  openSutra: 'Open this Sutra in the designer',
+  change: 'change',
+  pivot: 'Pivot',
+  pivotTitle: 'Pivot {title}: rows, columns, values and filters',
   inactiveTitle: 'Not active: an administrator turned this off',
   openExternal: 'Opens {url} in a new tab',
   error: 'This panel could not be filled',
@@ -227,6 +231,7 @@ export function drawCell(ctx, cell, tag) {
   }
   const inner = cell.link && typeof cell.link === 'object' ? linkTo(ctx, cell.link, content, mask ? maskLabel(mask) : undefined) : content;
   const node = h(doc, tag || 'span', { cls: cls }, [inner]);
+  if (typeof cell.path === 'string' && cell.path) { node.setAttribute('data-path', cell.path); }      // the explain and lineage hooks of a host read it
   if (inactive) {                                  // colour is never the whole signal: the words, hidden visually, and a tooltip
     node.setAttribute('title', say(ctx.messages, 'inactiveTitle'));
     node.appendChild(h(doc, 'span', { cls: 'drishti-visually-hidden', text: ' ' + say(ctx.messages, 'inactive') }));
@@ -264,6 +269,7 @@ export function updateCell(ctx, node, cell) {
   const text = typeof cell.text === 'string' && cell.text !== '' ? cell.text : DASH;
   if (node.firstChild && node.firstChild.nodeType === 3) { if (node.firstChild.data !== text) { node.firstChild.data = text; } } else { node.textContent = text; }
   node.className = ['dv-cell', toneClass(cell.tone), cell.emphasis ? 'dv-emph' : ''].filter(Boolean).join(' ');
+  if (typeof cell.path === 'string' && cell.path) { node.setAttribute('data-path', cell.path); } else { node.removeAttribute('data-path'); }
   return node;
 }
 

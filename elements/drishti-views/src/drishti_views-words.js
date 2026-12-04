@@ -28,8 +28,23 @@ export const LINK_STATUS = Object.freeze({ resolved: 'resolved', pending: 'pendi
 
 const list = (x) => (Array.isArray(x) ? x : []);
 
+/** "Sutra <name> v<N>[ rest]" of a provenance Layout field: its words, or null. */
+function sutraWords(c) {
+  const w = c && c.label === 'Layout' && typeof c.text === 'string' ? c.text.split(' ') : [];
+  return w.length >= 3 && w[0] === 'Sutra' && /^v\d+$/.test(w[2]) ? w : null;
+}
+
+/** The Sutra of a provenance field drawn as a link when the host answers an address (options.links.sutra), else null (the text is drawn). */
+function sutraCell(ctx, c, panel) {
+  const w = sutraWords(c), href = w ? ctx.sutraHref(w[1], w[2].slice(1), panel.ref || null) : null;
+  if (!w || !href) { return null; }
+  const a = h(ctx.doc, 'a', { cls: 'dv-link dv-sutra', text: w[1] + ' ' + w[2], attrs: { href: href, title: say(ctx.messages, 'openSutra') } });
+  a.addEventListener('click', () => ctx.emit('sutra', { name: w[1], version: w[2].slice(1) }));
+  return h(ctx.doc, 'span', { cls: 'dv-cell' }, ['Sutra ', a, w.length > 3 ? ' ' + w.slice(3).join(' ') : '']);
+}
+
 /* ---- kv, provenance and status: label and value pairs in a description list ---- */
-function fieldsKind(chips) {
+function fieldsKind(chips, prov) {
   return {
     paint(body, panel, ctx) {
       const doc = ctx.doc, dl = h(doc, 'dl', { cls: 'dv-kv' + (chips ? ' dv-kv-status' : '') });
@@ -37,7 +52,7 @@ function fieldsKind(chips) {
       const draw = (fields) => {
         while (dl.firstChild) { dl.removeChild(dl.firstChild); }
         nodes = fields.map((c) => {
-          const dd = h(doc, 'dd', {}, [drawCell(ctx, c, 'span')]);
+          const dd = h(doc, 'dd', {}, [(prov && sutraCell(ctx, c, panel)) || drawCell(ctx, c, 'span')]);
           if (chips) { dd.firstChild.classList.add('dv-chip'); }
           dl.append(h(doc, 'dt', { text: c && typeof c.label === 'string' ? c.label : '' }), dd);
           return dd.firstChild;
@@ -50,7 +65,7 @@ function fieldsKind(chips) {
         update(p) {
           const fields = list(p.data && p.data.fields);
           const same = fields.length === nodes.length && fields.every((c, i) => (c && c.label) === dl.children[i * 2].textContent);
-          if (!same) { draw(fields); return; }
+          if (!same || (prov && fields.some((c) => sutraWords(c)))) { draw(fields); return; }
           nodes = nodes.map((n, i) => { const m = updateCell(ctx, n, fields[i]); if (chips) { m.classList.add('dv-chip'); } return m; });
         },
         dispose() { dl.remove(); }
@@ -68,6 +83,11 @@ const metric = {
       while (box.firstChild) { box.removeChild(box.firstChild); }
       const value = drawCell(ctx, m.value, 'span');
       value.classList.add('dv-metric-value');
+      const vl = m.value && typeof m.value.label === 'string' && m.value.label ? m.value.label : '';
+      if (vl) { box.append(h(doc, 'span', { cls: 'dv-metric-label', text: vl })); }
+      const mv = m.value || {}, md = m.delta && typeof m.delta === 'object' ? m.delta : null;
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', (panel.title || panel.id) + ': ' + (typeof mv.text === 'string' ? mv.text : '') + (m.unit ? ' ' + m.unit : '') + (md ? ', ' + say(ctx.messages, 'change') + ' ' + (md.text || '') : ''));
       const line = h(doc, 'div', { cls: 'dv-metric-line' }, [value, typeof m.unit === 'string' && m.unit ? h(doc, 'span', { cls: 'dv-metric-unit', text: m.unit }) : null]);
       box.append(line);
       if (m.delta) { const dl = drawCell(ctx, m.delta, 'span'); dl.classList.add('dv-metric-delta'); box.append(dl); }
@@ -79,7 +99,8 @@ const metric = {
     return {
       update(p) {
         const m = p.data || {}, v = box.querySelector('.dv-metric-value'), dl = box.querySelector('.dv-metric-delta');
-        if (!v || !!m.delta !== !!dl) { draw(m); return; }
+        panel = p;
+        if (!v || !!m.delta !== !!dl || !!box.querySelector('.dv-metric-label') !== !!(m.value && m.value.label) || (m.value && m.value.label)) { draw(m); return; }
         updateCell(ctx, v, m.value).classList.add('dv-metric-value');
         if (dl) { updateCell(ctx, dl, m.delta).classList.add('dv-metric-delta'); }
       },
@@ -209,7 +230,7 @@ const timeline = {
 };
 
 defineKind('kv', fieldsKind(false));
-defineKind('provenance', fieldsKind(false));
+defineKind('provenance', fieldsKind(false, true));
 defineKind('status', fieldsKind(true));
 defineKind('metric', metric);
 defineKind('markdown', markdown);

@@ -39,7 +39,7 @@ import { Controls, controlValues, controlQuery } from './drishti_views-controls.
 export const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
 
 const HANDLES = new WeakMap();
-const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy'];
+const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra'];
 const CANCELABLE = { link: true, key: true };
 let counter = 0;
 
@@ -63,8 +63,10 @@ let counter = 0;
  *   with null or the type's empty value before checking, on a copy: a view made by hand, or by a producer that sends the minimum, then draws without
  *   the console warning "has no ref" (the contract still requires them of a producer that claims to follow it)
  * @property {boolean} [keys=false] the view's function keys answer the keyboard (inside the view)
- * @property {{href: function(Object): ?string, resolveView: function(Object): *}} [links] href: an address for a Link (else a link is a
+ * @property {{href: function(Object): ?string, resolveView: function(Object): *, pivot: ?function(string): ?string, sutra: ?function(string, string, ?Object): ?string}} [links] href: an address for a Link (else a link is a
  *   button that raises the link event); resolveView: a ViewModel, an address or a promise of either for a Link, painted in place with a back step
+ *   Host hooks in the same object: pivot(source) answers an address, and a table that names its pivot source ({data.pivot.source}) draws a Pivot
+ *   button to it; sutra(name, version, ref) answers an address, and a provenance "Layout" field "Sutra <name> v<N>" draws the Sutra as a link to it
  * @property {function(string, Object): Promise<Response>} [fetch] the host's fetch, for a view given by its address
  * @property {string} [label] the region's accessible name (default: the title)
  * @property {string} [locale] how times are printed (default: the page's)
@@ -145,6 +147,8 @@ export class ViewHandle {
       doc: doc, messages: messages, label: o.label || '',
       uid: (s) => self.prefix + String(s).replace(/[^A-Za-z0-9_-]/g, '_'),
       hrefOf: (link) => (o.links && typeof o.links.href === 'function' ? safeHref(o.links.href(link)) : null),
+      pivotHref: (source) => (o.links && typeof o.links.pivot === 'function' ? safeHref(o.links.pivot(source)) : null),                // host hook: where a table's rows open as a pivot
+      sutraHref: (name, version, ref) => (o.links && typeof o.links.sutra === 'function' ? safeHref(o.links.sutra(name, version, ref)) : null),   // host hook: where a Sutra opens
       open: (link, how) => self.openLink(link, how),
       emit: (name, detail) => self.emit(name, detail),
       selecting: (id) => !!(self.vm && Array.isArray(self.vm.selects) && self.vm.selects.some((x) => x && String(x.panel) === String(id) && x.by)),
