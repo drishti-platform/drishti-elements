@@ -58,6 +58,21 @@
       sure: '{label}: are you sure?',
       noLinks: 'No linked entities',
       denied: 'No access',
+      deniedHidden: 'It follows a value that is masked for you, so it shows nothing; pick a row whose value you can see.',
+      deniedRole: 'The value it follows is hidden from your role where it is kept.',
+      deniedOff: 'An administrator turned off the command this panel reads; it shows nothing until the command is on again.',
+      deniedKind: 'This panel reads another kind of entity that your roles do not allow you to open.',
+      computingAt: 'Computing {pct}%',
+      staleStrip: 'Stale · {message}',
+      staleDefault: '{connector} is recomputing',
+      failedBy: '{connector} could not compute this: {message}',
+      notComputed: 'Not computed: {message}',
+      noReason: 'no reason given',
+      requestOf: '(request {id})',
+      lastResult: 'showing the last result',
+      inactive: 'not active',
+      inactiveTitle: 'Not active: an administrator turned this off',
+      openExternal: 'Opens {url} in a new tab',
       error: 'This panel could not be filled',
       notDrawn: 'This drishti-views does not draw the kind "{kind}"',
       painterFailed: 'This panel could not be drawn',
@@ -160,16 +175,36 @@
     function cellMask(cell) { return cell && isMasked(cell.masked) ? cell.masked : null; }
     function drawCell(ctx, cell, tag) {
       cell = cell || {};
+      const items = textList(cell), url = items ? null : externalUrl(cell), inactive = cell.tone === 'inactive' && !cellMask(cell);
       const text = typeof cell.text === 'string' && cell.text !== '' ? cell.text : DASH, mask = cellMask(cell);
       const cls = ['dv-cell', toneClass(cell.tone), cell.emphasis ? 'dv-emph' : '', mask ? 'dv-masked' : ''].filter(Boolean).join(' ');
-      const content = mask ? maskChip(ctx.doc, mask, { compact: true }) : text;
+      const doc = ctx.doc;
+      let content = text;
+      if (mask) { content = maskChip(doc, mask, { compact: true }); }
+      else if (items) { content = h(doc, 'span', { cls: 'dv-chips dv-cell-chips' }, items.map((t) => h(doc, 'span', { cls: 'dv-chip', text: t }))); }
+      else if (url && !(cell.link && typeof cell.link === 'object')) {
+        content = h(doc, 'a', { cls: 'dv-link dv-ext', text: text, attrs: { href: url, target: '_blank', rel: 'noopener noreferrer nofollow', title: text } });
+      }
       const inner = cell.link && typeof cell.link === 'object' ? linkTo(ctx, cell.link, content, mask ? maskLabel(mask) : undefined) : content;
-      return h(ctx.doc, tag || 'span', { cls: cls }, [inner]);
+      const node = h(doc, tag || 'span', { cls: cls }, [inner]);
+      if (inactive) {                                  // colour is never the whole signal: the words, hidden visually, and a tooltip
+        node.setAttribute('title', say(ctx.messages, 'inactiveTitle'));
+        node.appendChild(h(doc, 'span', { cls: 'drishti-visually-hidden', text: ' ' + say(ctx.messages, 'inactive') }));
+      }
+      return node;
+    }
+    function textList(cell) {
+      return Array.isArray(cell.text) && cell.text.length ? cell.text.filter((t) => t !== null && t !== undefined && t !== '').map(String) : null;
+    }
+    function externalUrl(cell) {
+      const t = cell.text;
+      if (typeof t !== 'string' || !/^https?:\/\/\S+$/i.test(t)) { return null; }
+      return safeHref(t);
     }
     function updateCell(ctx, node, cell) {
       cell = cell || {};
       const hadLink = !!node.querySelector('.dv-link'), hasLink = !!(cell.link && typeof cell.link === 'object');
-      if (hadLink || hasLink || cellMask(cell) || /(^|\s)dv-masked(\s|$)/.test(node.className)) {      // a link or a mask, before or now: drawn again
+      if (hadLink || hasLink || cellMask(cell) || textList(cell) || externalUrl(cell) || cell.tone === 'inactive' || node.querySelector('.drishti-visually-hidden, .dv-chips') || /(^|\s)dv-masked(\s|$)/.test(node.className)) {      // a link or a mask, before or now: drawn again
         const fresh = drawCell(ctx, cell, node.tagName.toLowerCase());
         node.replaceWith(fresh);
         return fresh;
@@ -1380,13 +1415,21 @@
     var drawActions = __m["src/drishti_views-forms.js"].drawActions, drawBulk = __m["src/drishti_views-forms.js"].drawBulk, bulkCount = __m["src/drishti_views-forms.js"].bulkCount;
     var PRESENTS = __m["src/drishti_views-present.js"].PRESENTS;
     const PANEL_STATES = Object.freeze(['ready', 'error', 'denied', 'waiting', 'computing', 'stale', 'failed', 'empty', 'unknown-kind', 'lazy']);
+    function deniedKey(reason) {
+      const r = String(reason);
+      if (r === 'hidden for you') { return 'deniedHidden'; }
+      if (r === 'not available to your role') { return 'deniedRole'; }
+      if (r.indexOf('not active') === 0) { return 'deniedOff'; }
+      return 'deniedKind';
+    }
     function stateOf(p) {
       if (typeof p.error === 'string' && p.error) { return 'error'; }
       if (typeof p.denied === 'string' && p.denied) { return 'denied'; }
       if (p.wire && typeof p.wire.waits === 'string' && p.wire.waits) { return 'waiting'; }
       const c = p.compute && typeof p.compute === 'object' ? p.compute.state : null;
-      if (c === 'failed' || c === 'refused') { return 'failed'; }
-      if (c === 'computing' && !(p.compute.hasResult && p.data)) { return 'computing'; }
+      const last = !!(p.compute && p.compute.hasResult && p.data);        // the last result stays drawn under the strip
+      if ((c === 'failed' || c === 'refused') && !last) { return 'failed'; }
+      if (c === 'computing' && !last) { return 'computing'; }
       if (p.load === 'visible' && p.empty !== true && (p.data === null || p.data === undefined)) { return 'lazy'; }       // contract 1.4: drawn when near the viewport
       if (p.empty === true || p.data === null || p.data === undefined) { return 'empty'; }
       return kindOf(p.kind) ? 'ready' : 'unknown-kind';
@@ -1402,9 +1445,10 @@
         this.head = h(doc, 'header', { cls: 'dv-panel-h' }, [this.title, this.tags, this.acts]);
         this.notices = noticeSlot(doc, []);          // the facts about the panel's whole scope ("partial data"): one status line under the header
         this.bulk = h(doc, 'div', { cls: 'dv-bulk', attrs: { role: 'toolbar', 'aria-label': say(ctx.messages, 'bulkBar'), hidden: '' } });   // select: multi (contract 1.4)
+        this.strip = h(doc, 'div', { cls: 'dv-cmp', attrs: { hidden: '' } });          // a computed source's state: computing (a bar), stale, failed, refused
         this.body = h(doc, 'div', { cls: 'dv-panel-b', attrs: { id: ctx.uid('b-' + this.id) } });
         this.element = h(doc, 'section', { cls: 'dv-panel', attrs: { role: 'group', 'aria-labelledby': hid, tabindex: '-1', 'data-panel': this.id, id: ctx.uid('p-' + this.id) } },
-          [this.head, this.notices.el, this.bulk, this.body]);
+          [this.head, this.notices.el, this.bulk, this.strip, this.body]);
         this.instance = null;
         this.panel = null;
         this.draw(panel);
@@ -1427,6 +1471,8 @@
         drawActions(ctx, panel, this.acts);
         drawBulk(ctx, panel, this.bulk);
         this.notices.set(panel.notices);
+        this.computeStrip(panel);
+        if (panel.compute && typeof panel.compute.state === 'string') { el.setAttribute('data-compute', panel.compute.state); } else { el.removeAttribute('data-compute'); }
         if (panel.span && Number.isInteger(panel.span)) { el.style.setProperty('--dv-span', String(Math.max(1, Math.min(12, panel.span)))); } else { el.style.removeProperty('--dv-span'); }
         if (panel.height && Number.isInteger(panel.height)) { el.style.setProperty('--dv-rows', String(Math.max(1, Math.min(48, panel.height)))); } else { el.style.removeProperty('--dv-rows'); }
         if (same && this.instance && typeof this.instance.update === 'function') {
@@ -1439,13 +1485,11 @@
         } else if (state === 'denied') {
           const b = stateBlock(doc, 'empty', { text: say(m, 'denied'), detail: panel.denied });
           b.setAttribute('data-state', 'denied');
+          b.appendChild(h(doc, 'span', { cls: 'dv-denied-why', text: say(m, deniedKey(panel.denied)) }));      // why, in words, by the reason
           this.body.appendChild(b);
         } else if (state === 'waiting') {
           this.body.appendChild(stateBlock(doc, 'empty', { text: panel.wire.waits }));
-        } else if (state === 'computing') {
-          this.body.appendChild(stateBlock(doc, 'loading', { text: panel.compute.message || say(m, 'computing') }));
-        } else if (state === 'failed') {
-          this.body.appendChild(stateBlock(doc, 'error', { text: say(m, panel.compute.state), detail: panel.compute.message || null }));
+        } else if (state === 'computing' || state === 'failed') {
         } else if (state === 'lazy') {
           this.body.appendChild(stateBlock(doc, 'loading', { text: say(m, 'loading') }));
           if (ctx.lazy) { ctx.lazy(this.id, el); }
@@ -1460,15 +1504,43 @@
           this.paintKind(panel);
         }
       }
+      computeStrip(panel) {
+        const doc = this.ctx.doc, m = this.ctx.messages, c = panel.compute, strip = this.strip;
+        const st = c && typeof c === 'object' ? c.state : null;
+        while (strip.firstChild) { strip.removeChild(strip.firstChild); }
+        strip.className = 'dv-cmp';
+        if (st !== 'computing' && st !== 'stale' && st !== 'failed' && st !== 'refused') { strip.hidden = true; strip.removeAttribute('role'); return; }
+        const conn = typeof c.connector === 'string' ? c.connector : '', msg = typeof c.message === 'string' && c.message ? c.message : '';
+        const last = c.hasResult === true && !!panel.data, pr = c.progress && typeof c.progress === 'object' ? c.progress : null;
+        const pct = pr && typeof pr.done === 'number' && typeof pr.of === 'number' && pr.of > 0 ? Math.round(pr.done / pr.of * 100) : null;
+        let text;
+        if (st === 'computing') {
+          const bar = h(doc, 'span', { cls: 'dv-cmp-bar', attrs: { 'aria-hidden': 'true' } }, [h(doc, 'span', { cls: 'dv-cmp-fill' })]);
+          bar.firstChild.style.setProperty('width', (pct === null ? 0 : Math.max(0, Math.min(100, pct))) + '%');
+          strip.appendChild(bar);
+          text = [pct === null ? say(m, 'computing') : say(m, 'computingAt', { pct: pct }), conn].filter(Boolean).join(' · ');
+          strip.setAttribute('role', 'status');
+        } else if (st === 'stale') {
+          text = say(m, 'staleStrip', { message: msg || say(m, 'staleDefault', { connector: conn }) });
+          strip.setAttribute('role', 'status');
+        } else {
+          const why = msg || say(m, 'noReason');
+          text = st === 'failed' ? say(m, 'failedBy', { connector: conn, message: why }) : say(m, 'notComputed', { message: why });
+          if (st === 'failed' && c.requestId) { text += ' ' + say(m, 'requestOf', { id: c.requestId }); }
+          strip.setAttribute('role', 'alert');
+        }
+        if (last && st !== 'stale') { text += ' · ' + say(m, 'lastResult'); }
+        strip.classList.add('dv-cmp-' + st);
+        strip.appendChild(h(doc, 'span', { cls: 'dv-cmp-t', text: text }));
+        strip.hidden = false;
+      }
       headTags(panel) {
         const doc = this.ctx.doc, m = this.ctx.messages, t = this.tags;
         while (t.firstChild) { t.removeChild(t.firstChild); }
         if (panel.code) { t.appendChild(h(doc, 'span', { cls: 'dv-code', text: String(panel.code) })); }
         if (panel.key) { t.appendChild(h(doc, 'kbd', { cls: 'dv-key', text: String(panel.key) })); }
         if (panel.inferred === true) { t.appendChild(h(doc, 'span', { cls: 'dv-tag', text: say(m, 'inferred'), attrs: { title: panel.explanation || null } })); }
-        const c = panel.compute && panel.compute.state;
-        if (c === 'computing' && panel.compute.hasResult && panel.data) { t.appendChild(h(doc, 'span', { cls: 'dv-chip dv-t-accent', text: say(m, 'computing'), attrs: { role: 'status' } })); }
-        const stale = (panel.provenance && panel.provenance.stale === true) || c === 'stale';
+        const stale = panel.provenance && panel.provenance.stale === true;
         if (stale) {
           const hint = panel.provenance ? [panel.provenance.source, panel.provenance.fetchedAt].filter(Boolean).join(' · ') : '';
           t.appendChild(h(doc, 'span', { cls: 'dv-chip dv-t-warn', text: say(m, 'stalePanel'), attrs: { title: hint || null } }));

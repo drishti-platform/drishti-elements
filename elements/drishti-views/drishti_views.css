@@ -371,3 +371,12 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .dv-sel-hit:focus-within { outline: 2px solid var(--d-accent); outline-offset: -2px; }
 .dv-tbl tr[aria-selected="true"] { background: var(--d-accent-wash, var(--d-surface-2, transparent)); }
 @media (pointer: coarse) { .dv-sel-hit { min-width: 44px; min-height: 44px; } .dv-bulk .dv-btn { min-height: 44px; } }
+
+/* A computed source's strip (compute.state), a denied panel's reason, a cell's chips and external address */
+.dv-cmp { display: flex; align-items: center; gap: var(--d-sp-8); padding: var(--d-sp-4) var(--dv-pad); border-bottom: 1px solid var(--d-border); font-size: var(--d-fs-12); color: var(--d-muted); }
+.dv-cmp[hidden] { display: none; }
+.dv-cmp-bar { flex: 0 0 8em; height: .45em; border-radius: var(--d-radius-pill); background: var(--d-border); overflow: hidden; }
+.dv-cmp-fill { display: block; height: 100%; background: var(--d-accent); transition: width .2s; }
+.dv-cmp-stale { color: var(--d-warn); } .dv-cmp-failed, .dv-cmp-refused { color: var(--d-bad); }
+.dv-denied-why { display: block; margin-top: var(--d-sp-4); color: var(--d-muted); font-size: var(--d-fs-12); }
+.dv-cell-chips { display: inline-flex; flex-wrap: wrap; gap: var(--d-sp-4); }

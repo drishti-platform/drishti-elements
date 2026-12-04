@@ -30,6 +30,21 @@ export const MESSAGES = Object.freeze({
   sure: '{label}: are you sure?',
   noLinks: 'No linked entities',
   denied: 'No access',
+  deniedHidden: 'It follows a value that is masked for you, so it shows nothing; pick a row whose value you can see.',
+  deniedRole: 'The value it follows is hidden from your role where it is kept.',
+  deniedOff: 'An administrator turned off the command this panel reads; it shows nothing until the command is on again.',
+  deniedKind: 'This panel reads another kind of entity that your roles do not allow you to open.',
+  computingAt: 'Computing {pct}%',
+  staleStrip: 'Stale · {message}',
+  staleDefault: '{connector} is recomputing',
+  failedBy: '{connector} could not compute this: {message}',
+  notComputed: 'Not computed: {message}',
+  noReason: 'no reason given',
+  requestOf: '(request {id})',
+  lastResult: 'showing the last result',
+  inactive: 'not active',
+  inactiveTitle: 'Not active: an administrator turned this off',
+  openExternal: 'Opens {url} in a new tab',
   error: 'This panel could not be filled',
   notDrawn: 'This drishti-views does not draw the kind "{kind}"',
   painterFailed: 'This panel could not be drawn',
@@ -176,11 +191,35 @@ export function cellMask(cell) { return cell && isMasked(cell.masked) ? cell.mas
  */
 export function drawCell(ctx, cell, tag) {
   cell = cell || {};
+  const items = textList(cell), url = items ? null : externalUrl(cell), inactive = cell.tone === 'inactive' && !cellMask(cell);
   const text = typeof cell.text === 'string' && cell.text !== '' ? cell.text : DASH, mask = cellMask(cell);
   const cls = ['dv-cell', toneClass(cell.tone), cell.emphasis ? 'dv-emph' : '', mask ? 'dv-masked' : ''].filter(Boolean).join(' ');
-  const content = mask ? maskChip(ctx.doc, mask, { compact: true }) : text;
+  const doc = ctx.doc;
+  let content = text;
+  if (mask) { content = maskChip(doc, mask, { compact: true }); }
+  else if (items) { content = h(doc, 'span', { cls: 'dv-chips dv-cell-chips' }, items.map((t) => h(doc, 'span', { cls: 'dv-chip', text: t }))); }
+  else if (url && !(cell.link && typeof cell.link === 'object')) {
+    content = h(doc, 'a', { cls: 'dv-link dv-ext', text: text, attrs: { href: url, target: '_blank', rel: 'noopener noreferrer nofollow', title: text } });
+  }
   const inner = cell.link && typeof cell.link === 'object' ? linkTo(ctx, cell.link, content, mask ? maskLabel(mask) : undefined) : content;
-  return h(ctx.doc, tag || 'span', { cls: cls }, [inner]);
+  const node = h(doc, tag || 'span', { cls: cls }, [inner]);
+  if (inactive) {                                  // colour is never the whole signal: the words, hidden visually, and a tooltip
+    node.setAttribute('title', say(ctx.messages, 'inactiveTitle'));
+    node.appendChild(h(doc, 'span', { cls: 'drishti-visually-hidden', text: ' ' + say(ctx.messages, 'inactive') }));
+  }
+  return node;
+}
+
+/** A list text (an array of strings) as the strings to draw as chips, or null. */
+function textList(cell) {
+  return Array.isArray(cell.text) && cell.text.length ? cell.text.filter((t) => t !== null && t !== undefined && t !== '').map(String) : null;
+}
+
+/** The address of an http(s) text without spaces, made safe, or null. */
+function externalUrl(cell) {
+  const t = cell.text;
+  if (typeof t !== 'string' || !/^https?:\/\/\S+$/i.test(t)) { return null; }
+  return safeHref(t);
 }
 
 /**
@@ -193,7 +232,7 @@ export function drawCell(ctx, cell, tag) {
 export function updateCell(ctx, node, cell) {
   cell = cell || {};
   const hadLink = !!node.querySelector('.dv-link'), hasLink = !!(cell.link && typeof cell.link === 'object');
-  if (hadLink || hasLink || cellMask(cell) || /(^|\s)dv-masked(\s|$)/.test(node.className)) {      // a link or a mask, before or now: drawn again
+  if (hadLink || hasLink || cellMask(cell) || textList(cell) || externalUrl(cell) || cell.tone === 'inactive' || node.querySelector('.drishti-visually-hidden, .dv-chips') || /(^|\s)dv-masked(\s|$)/.test(node.className)) {      // a link or a mask, before or now: drawn again
     const fresh = drawCell(ctx, cell, node.tagName.toLowerCase());
     node.replaceWith(fresh);
     return fresh;
