@@ -66,7 +66,8 @@ let counter = 0;
  * @property {{href: function(Object): ?string, resolveView: function(Object): *, pivot: ?function(string): ?string, help: ?function(Object): ?string, sutra: ?function(string, string, ?Object): ?string}} [links] href: an address for a Link (else a link is a
  *   button that raises the link event); resolveView: a ViewModel, an address or a promise of either for a Link, painted in place with a back step
  *   Host hooks in the same object: pivot(source) answers an address, and a table that names its pivot source ({data.pivot.source}) draws a Pivot
- *   button to it; sutra(name, version, ref) answers an address, and a provenance "Layout" field "Sutra <name> v<N>" draws the Sutra as a link to it
+ *   button to it; sutra(name, version, ref) answers an address, and a provenance "Layout" field "Sutra <name> v<N>" draws the Sutra as a link to it; connector(name, ref)
+ *   answers an address, and a provenance "Source" field "<connector>[, gen N]" draws the connector's name as a link to it
  * @property {function(string, Object): Promise<Response>} [fetch] the host's fetch, for a view given by its address
  * @property {number} [headingLevel=2] the level of the view's title (1 to 5); panels are one below it, sections and groups one more, never past 6
  * @property {string} [label] the region's accessible name (default: the title)
@@ -157,6 +158,7 @@ export class ViewHandle {
       pivotHref: (source) => (o.links && typeof o.links.pivot === 'function' ? safeHref(o.links.pivot(source)) : null),                // host hook: where a table's rows open as a pivot
       helpHref: (p) => (o.links && typeof o.links.help === 'function' ? safeHref(o.links.help(p)) : null),       // host hook: the help page of a panel's kind
       sutraHref: (name, version, ref) => (o.links && typeof o.links.sutra === 'function' ? safeHref(o.links.sutra(name, version, ref)) : null),   // host hook: where a Sutra opens
+      connectorHref: (name, ref) => (o.links && typeof o.links.connector === 'function' ? safeHref(o.links.connector(name, ref)) : null),     // host hook: where a connector (a provenance Source) opens
       drillAt: (id) => (typeof o.drillAt === 'function' ? o.drillAt(id) : ''),                                                          // host hook: the address of the drill level to open first ("1.6")
       open: (link, how) => self.openLink(link, how),
       frame: (c, p) => new PanelFrame(c, p),                      // a panel's own frame in a context (a group draws its panels in frames of their own)

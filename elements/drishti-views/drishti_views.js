@@ -72,6 +72,7 @@
       allTabs: 'Show all {count} tabs',
       allCount: 'Show all {count}',
       openSutra: 'Open this Sutra in the designer',
+      openConnector: "Open this connector's page",
       change: 'change',
       pivot: 'Pivot',
       pivotTitle: 'Pivot {title}: rows, columns, values and filters',
@@ -463,6 +464,10 @@
       a.addEventListener('click', () => ctx.emit('sutra', { name: w[1], version: w[2].slice(1) }));
       return h(ctx.doc, 'span', { cls: 'dv-cell' }, ['Sutra ', a, w.length > 3 ? ' ' + w.slice(3).join(' ') : '']);
     }
+    function sourceCell(ctx, c, panel) {
+      const w = c && c.label === 'Source' && typeof c.text === 'string' ? /^(.+?)(, gen \d+)?$/.exec(c.text) : null, href = w ? ctx.connectorHref(w[1], panel.ref || null) : null;
+      return href ? h(ctx.doc, 'span', { cls: 'dv-cell' }, [h(ctx.doc, 'a', { cls: 'dv-link dv-connector', text: w[1], attrs: { href: href, title: say(ctx.messages, 'openConnector') } }), w[2] || '']) : null;
+    }
     function fieldsKind(chips, prov) {
       return {
         paint(body, panel, ctx) {
@@ -471,7 +476,7 @@
           const draw = (fields) => {
             while (dl.firstChild) { dl.removeChild(dl.firstChild); }
             nodes = fields.map((c) => {
-              const dd = h(doc, 'dd', {}, [(prov && sutraCell(ctx, c, panel)) || drawCell(ctx, c, 'span')]);
+              const dd = h(doc, 'dd', {}, [(prov && (sutraCell(ctx, c, panel) || sourceCell(ctx, c, panel))) || drawCell(ctx, c, 'span')]);
               if (chips) { dd.firstChild.classList.add('dv-chip'); }
               dl.append(h(doc, 'dt', { text: c && typeof c.label === 'string' ? c.label : '' }), dd);
               return dd.firstChild;
@@ -484,7 +489,7 @@
             update(p) {
               const fields = list(p.data && p.data.fields);
               const same = fields.length === nodes.length && fields.every((c, i) => (c && c.label) === dl.children[i * 2].textContent);
-              if (!same || (prov && fields.some((c) => sutraWords(c)))) { draw(fields); return; }
+              if (!same || (prov && fields.some((c) => sutraWords(c) || (c && c.label === 'Source')))) { draw(fields); return; }
               nodes = nodes.map((n, i) => { const m = updateCell(ctx, n, fields[i]); if (chips) { m.classList.add('dv-chip'); } return m; });
             },
             dispose() { dl.remove(); }
@@ -2716,6 +2721,7 @@
           pivotHref: (source) => (o.links && typeof o.links.pivot === 'function' ? safeHref(o.links.pivot(source)) : null),                // host hook: where a table's rows open as a pivot
           helpHref: (p) => (o.links && typeof o.links.help === 'function' ? safeHref(o.links.help(p)) : null),       // host hook: the help page of a panel's kind
           sutraHref: (name, version, ref) => (o.links && typeof o.links.sutra === 'function' ? safeHref(o.links.sutra(name, version, ref)) : null),   // host hook: where a Sutra opens
+          connectorHref: (name, ref) => (o.links && typeof o.links.connector === 'function' ? safeHref(o.links.connector(name, ref)) : null),     // host hook: where a connector (a provenance Source) opens
           drillAt: (id) => (typeof o.drillAt === 'function' ? o.drillAt(id) : ''),                                                          // host hook: the address of the drill level to open first ("1.6")
           open: (link, how) => self.openLink(link, how),
           frame: (c, p) => new PanelFrame(c, p),                      // a panel's own frame in a context (a group draws its panels in frames of their own)

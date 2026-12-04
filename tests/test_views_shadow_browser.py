@@ -121,3 +121,20 @@ def test_the_items_of_a_group_without_a_title_sit_at_the_panels_own_level(browse
         assert out == {"titled": 2, "Desk": 3, "a": 4, "Loads": 2, "b": 3, "d": 2}, out
         assert "c" not in out
     run(browsers, body, "view=V001&theme=" + theme)
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_the_provenance_sutra_and_connector_are_links_when_the_host_gives_addresses(browsers, theme):
+    async def body(pg):
+        prov = panel("built", "provenance", {"fields": [{"label": "Layout", "text": "Sutra all-panels-showcase v1 + inference"}, {"label": "Fingerprint", "text": "5d4c…c909"},
+                                                          {"label": "Source", "text": "studio sample JSON, gen 0"}]})
+        await paint(pg, [prov])
+        got = await ev(pg, "[...R.querySelectorAll('[data-panel=built] dd')].map((d) => [d.textContent, d.querySelectorAll('a').length])")
+        assert got == [["Sutra all-panels-showcase v1 + inference", 0], ["5d4c…c909", 0], ["studio sample JSON, gen 0", 0]], got      # no hook: the words
+        await pg.evaluate("""([panels]) => { const H = window.__harness, v = JSON.parse(JSON.stringify(H.vectors.views.find((x) => x.id === 'V001').view)); v.contract = '1.5'; v.panels = panels; v.strip = [];
+            return H.paint(v, { links: Object.assign({}, H.options.links, { sutra: (n, ver) => '/studio?sutra=' + n + '%40' + ver, connector: (name) => '/admin/connectors/' + encodeURIComponent(name) }) }); }""", [[prov]])
+        await frame(pg)
+        got = await ev(pg, "[...R.querySelectorAll('[data-panel=built] dd')].map((d) => [d.textContent, [...d.querySelectorAll('a')].map((a) => [a.getAttribute('href'), a.textContent, a.title])])")
+        assert got[0] == ["Sutra all-panels-showcase v1 + inference", [["/studio?sutra=all-panels-showcase%401", "all-panels-showcase v1", "Open this Sutra in the designer"]]], got
+        assert got[2] == ["studio sample JSON, gen 0", [["/admin/connectors/studio%20sample%20JSON", "studio sample JSON", "Open this connector's page"]]] and got[1][1] == [], got
+    run(browsers, body, "view=V001&theme=" + theme)

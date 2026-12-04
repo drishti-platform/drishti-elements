@@ -46,6 +46,7 @@ export const MESSAGES = Object.freeze({
   allTabs: 'Show all {count} tabs',
   allCount: 'Show all {count}',
   openSutra: 'Open this Sutra in the designer',
+  openConnector: "Open this connector's page",
   change: 'change',
   pivot: 'Pivot',
   pivotTitle: 'Pivot {title}: rows, columns, values and filters',
