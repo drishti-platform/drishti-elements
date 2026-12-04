@@ -384,3 +384,7 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .dv-sw-limit { background: var(--dv-sw, var(--d-bad)); }
 .dv-entities { list-style: none; margin: 0; padding: 0; } .dv-entities li { display: flex; gap: var(--d-sp-8); }
 .dv-mono { font-family: var(--d-font-mono, monospace); }
+.dv-ph-spark { display: flex; align-items: center; gap: var(--d-sp-8); } .dv-ph-svg { flex: 1 1 auto; height: 2.2em; min-width: 4em; }
+.dv-ph-line { fill: none; stroke: var(--d-link); stroke-width: 1.5; vector-effect: non-scaling-stroke; } .dv-ph-line2 { stroke: var(--d-muted); }
+.dv-ph-list { margin: 0; padding: 0; list-style: none; } .dv-ph-list li { display: flex; justify-content: space-between; gap: var(--d-sp-8); }
+.dv-phone-all { margin: var(--d-sp-4) var(--dv-pad); }

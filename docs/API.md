@@ -26242,7 +26242,7 @@ How deep tabs may nest panels.
 
 The kinds drawn by drishti-chart's panel charts (hbar only in its donut shape).
 
-#### `chartTable(kind, d)`
+#### `chartTable(kind, d, messages)`
 
 The rows of a chart's data table: its column heads and rows of text (at most 500 rows).
 
@@ -26250,6 +26250,7 @@ The rows of a chart's data table: its column heads and rows of text (at most 500
 |---|---|---|
 | `kind` | `string` |  |
 | `d` | `Object` | the panel's data |
+| `[messages]` | `Object&lt;string, string&gt;` | the view's words over the painter's |
 
 Returns `{columns: string[], rows: string[][]}`.
 
@@ -27194,7 +27195,7 @@ The `panel.data` of a `thread` panel, a dataset kind like `grid` (ViewModel cont
 | `[validate='warn']` | `('off'\|'warn'\|'refuse')` | warn: paint and report the issues; refuse: do not paint an invalid view |
 | `[complete=false]` | `boolean` | fill the fields contract 1 requires and the producer left out (ref, provenance, timings, a title's pill ...) with null or the type's empty value before checking, on a copy: a view made by hand, or by a producer that sends the minimum, then draws without the console warning "has no ref" (the contract still requires them of a producer that claims to follow it) |
 | `[keys=false]` | `boolean` | the view's function keys answer the keyboard (inside the view) |
-| `[links]` | `{href: function(Object): ?string, resolveView: function(Object): *}` | href: an address for a Link (else a link is a button that raises the link event); resolveView: a ViewModel, an address or a promise of either for a Link, painted in place with a back step |
+| `[links]` | `{href: function(Object): ?string, resolveView: function(Object): *, pivot: ?function(string): ?string, sutra: ?function(string, string, ?Object): ?string}` | href: an address for a Link (else a link is a button that raises the link event); resolveView: a ViewModel, an address or a promise of either for a Link, painted in place with a back step Host hooks in the same object: pivot(source) answers an address, and a table that names its pivot source ({data.pivot.source}) draws a Pivot button to it; sutra(name, version, ref) answers an address, and a provenance "Layout" field "Sutra &lt;name&gt; v&lt;N&gt;" draws the Sutra as a link to it |
 | `[fetch]` | `function(string, Object): Promise&lt;Response&gt;` | the host's fetch, for a view given by its address |
 | `[label]` | `string` | the region's accessible name (default: the title) |
 | `[locale]` | `string` | how times are printed (default: the page's) |

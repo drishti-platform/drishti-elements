@@ -38,6 +38,7 @@ const POINT_CHARTS = { line: true, area: true, scatter: true, waterfall: true, c
  * The rows of a chart's data table: its column heads and rows of text (at most 500 rows).
  * @param {string} kind
  * @param {Object} d the panel's data
+ * @param {Object<string, string>} [messages] the view's words over the painter's
  * @returns {{columns: string[], rows: string[][]}}
  */
 export function chartTable(kind, d, messages) {
