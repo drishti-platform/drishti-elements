@@ -48,7 +48,7 @@ test('nodes open by level, and siblings keep the sort order', () => {
   const m = model({ groupDefaultExpanded: -1 });
   assert.deepEqual(shown(m), ['BANK -', '  RATES -', '    IRS-1', '    IRS-2', '  FX -', '    FXF-1']);
   m.setSortModel([{ colId: 'mtm', sort: 'desc' }]);
-  assert.deepEqual(shown(m), ['BANK -', '  RATES -', '    IRS-2', '    IRS-1', '  FX -', '    FXF-1']);
+  assert.deepEqual(shown(m), ['BANK -', '  FX -', '    FXF-1', '  RATES -', '    IRS-2', '    IRS-1']);   // RATES has its own row (MTM 1): it is placed by it, FX (no row) by its first row under it
   const two = model({ groupDefaultExpanded: 1 });
   assert.deepEqual(shown(two), ['BANK -', '  RATES +', '  FX +']);
   assert.equal(two.rowModel.indexOfId('t1'), -1);

@@ -33,7 +33,7 @@
   var __m = {};
   /* ---- src/drishti_tabletools-menu.js ---- */
   __m["src/drishti_tabletools-menu.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl;
     var say = __lib("drishti-views").say;
     function headMenu(view, col, opener) {
       const ctx = view.ctx, doc = ctx.doc, m = ctx.messages;
@@ -57,7 +57,7 @@
         if (again) { again.focus(); }
         ctx.emit('columnmenu', { panel: view.panel.id, column: col, label: view.columns[col] || '', action: it.id });
       };
-      const btns = items.map((it) => h(doc, 'button', { cls: 'dv-hm-item', text: it.text, attrs: { type: 'button', role: it.on === undefined ? 'menuitem' : 'menuitemradio', 'aria-checked': it.on === undefined ? null : String(!!it.on), tabindex: '-1', 'data-hm': it.id },
+      const btns = items.map((it) => buttonEl(doc, { cls: 'dv-hm-item', text: it.text, attrs: { role: it.on === undefined ? 'menuitem' : 'menuitemradio', 'aria-checked': it.on === undefined ? null : String(!!it.on), tabindex: '-1', 'data-hm': it.id },
         on: { click: () => choose(it) } }));
       const pop = h(doc, 'div', { cls: 'dv-hm', attrs: { role: 'menu', 'aria-label': say(m, 'columnMenu', { label: view.columns[col] || '' }) },
         on: { keydown: (e) => {

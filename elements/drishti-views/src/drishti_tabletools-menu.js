@@ -16,7 +16,7 @@
 /* A table column's menu (tableTools.menus): sort ascending, descending or clear, hide the column, pin the columns up to this one (they stay in view
    when the table scrolls sideways), show every column again. A menu of the ARIA pattern: the opener has aria-haspopup, Up and Down move,
    Home and End, Enter and Space choose, Escape and a click outside close and the focus goes back to the opener. Loaded the first time a menu is opened. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl } from '../../drishti-core/src/drishti_index.js';
 import { say } from './drishti_index.js';
 
 /**
@@ -48,7 +48,7 @@ export function headMenu(view, col, opener) {
     if (again) { again.focus(); }
     ctx.emit('columnmenu', { panel: view.panel.id, column: col, label: view.columns[col] || '', action: it.id });
   };
-  const btns = items.map((it) => h(doc, 'button', { cls: 'dv-hm-item', text: it.text, attrs: { type: 'button', role: it.on === undefined ? 'menuitem' : 'menuitemradio', 'aria-checked': it.on === undefined ? null : String(!!it.on), tabindex: '-1', 'data-hm': it.id },
+  const btns = items.map((it) => buttonEl(doc, { cls: 'dv-hm-item', text: it.text, attrs: { role: it.on === undefined ? 'menuitem' : 'menuitemradio', 'aria-checked': it.on === undefined ? null : String(!!it.on), tabindex: '-1', 'data-hm': it.id },
     on: { click: () => choose(it) } }));
   const pop = h(doc, 'div', { cls: 'dv-hm', attrs: { role: 'menu', 'aria-label': say(m, 'columnMenu', { label: view.columns[col] || '' }) },
     on: { keydown: (e) => {
