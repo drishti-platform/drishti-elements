@@ -2718,7 +2718,7 @@
         let timeFmt = null;
         return {
           doc: doc, messages: messages, label: o.label || '',
-          hb: Math.max(1, Math.min(5, Math.floor(o.headingLevel) || 2)), hl: Math.max(1, Math.min(5, Math.floor(o.headingLevel) || 2)) + 1,      // heading levels: the view's title, then its panels (options.headingLevel: the host's starting level, default 2)
+          hb: Math.max(1, Math.min(5, Math.floor(o.headingLevel) || 2)), hl: o.panelLevel ? Math.max(2, Math.min(6, Math.floor(o.panelLevel) || 3)) : Math.max(1, Math.min(5, Math.floor(o.headingLevel) || 2)) + 1, pl: o.panelLevel ? Math.max(2, Math.min(6, Math.floor(o.panelLevel) || 3)) : 0,      // heading levels: the view's title, then its panels (options.headingLevel: the host's starting level, default 2)
           uid: (s) => self.prefix + String(s).replace(/[^A-Za-z0-9_-]/g, '_'),
           hrefOf: (link) => (o.links && typeof o.links.href === 'function' ? safeHref(o.links.href(link)) : null),
           pivotHref: (source) => (o.links && typeof o.links.pivot === 'function' ? safeHref(o.links.pivot(source)) : null),                // host hook: where a table's rows open as a pivot
