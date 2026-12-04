@@ -23,7 +23,7 @@ import { h } from '../../drishti-core/src/drishti_index.js';
 import { ASOF_TOPIC, asOfLabel, bus as sharedBus } from '../../drishti-core/src/drishti_index.js';
 
 /** The triggers that write (refused in a read-only past view). */
-export const WRITING_TRIGGERS = Object.freeze(['action', 'submit', 'row-action']);
+export const WRITING_TRIGGERS = Object.freeze(['action', 'submit', 'row-action', 'menu-action']);
 
 /** One view's historical state. */
 export class Historical {

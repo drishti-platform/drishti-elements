@@ -334,19 +334,21 @@
   /* ---- src/drishti_pages-rows.js ---- */
   __m["src/drishti_pages-rows.js"] = (function () {
     var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl;
-    var say = __lib("drishti-views").say, iconInto = __lib("drishti-views").iconInto;
+    var say = __lib("drishti-views").say, iconInto = __lib("drishti-views").iconInto, disabledWords = __lib("drishti-views").disabledWords;
     function rowActions(ctx, panelId, td, actions) {
       const doc = ctx.doc, past = !!(ctx.readOnly && ctx.readOnly());
       const wrap = h(doc, 'span', { cls: 'dv-ra-set', attrs: { role: 'group', 'aria-label': say(ctx.messages, 'rowActions') } });
       (Array.isArray(actions) ? actions : []).filter((a) => a && typeof a === 'object' && typeof a.label === 'string').forEach((a) => {
-        const allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
+        const why = typeof a.disabled === 'string' && a.disabled, allowed = !why && (typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires)), menu = Array.isArray(a.menu) && a.menu.length && allowed && !past;
         const b = buttonEl(doc, { cls: 'dv-btn dv-ra-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: a.label, attrs: { 'data-action': String(a.id), disabled: allowed && !past ? null : '', 'data-historical-off': allowed && past ? '' : null } });
         iconInto(ctx, b, a.icon);
+        if (menu) { b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); }
         b.addEventListener('click', () => {
+          if (menu) { ctx.menu(panelId, a, b); return; }
           const go = () => ctx.fire(panelId, 'row-action', { id: String(a.id), effects: Array.isArray(a.effects) ? a.effects : [] });
           if (a.confirm === true || (typeof a.confirm === 'string' && a.confirm)) { ctx.ask(typeof a.confirm === 'string' ? a.confirm : say(ctx.messages, 'sure', { label: a.label })).then((ok) => { if (ok) { go(); } }); } else { go(); }
         });
-        wrap.appendChild(b);
+        wrap.appendChild(menu ? h(doc, 'span', { cls: 'dv-menu-wrap' }, [b]) : disabledWords(ctx, b, why));
       });
       if (wrap.firstChild) { td.appendChild(wrap); }
     }

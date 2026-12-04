@@ -25,6 +25,9 @@ import { formFields } from './drishti_views-state.js';
 
 const list = (x) => (Array.isArray(x) ? x : []);
 
+/** The field types of contract 1.5 that the overlays part draws (password, checklist, radio, file, code, hidden). */
+const EXTRA_TYPES = Object.freeze(['password', 'checklist', 'radio', 'file', 'code', 'hidden']);
+
 /** The drishti-inputs field type of a form field's type. */
 const TYPES = Object.freeze({ number: 'number', integer: 'integer', money: 'money', boolean: 'boolean', date: 'date', time: 'time', datetime: 'datetime' });
 
@@ -88,10 +91,12 @@ const form = {
     body.appendChild(box);
     let drawn = null, gone = false;
     const id = String(panel.id), d = panel.data || {};
-    Promise.all([ctx.library('drishti-inputs'), ctx.styles('drishti-inputs')]).then(([I]) => {
+    const more = formFields(panel).some((f) => EXTRA_TYPES.indexOf(f.type) >= 0), OV = 'drishti-views:overlays';       // contract 1.5's fields are drawn by the overlays part
+    Promise.all([ctx.library('drishti-inputs'), ctx.styles('drishti-inputs'), more ? ctx.library(OV) : null, more ? ctx.styles(OV) : null]).then(([I, , X]) => {
       if (gone) { return; }
+      const prep = X ? X.prepare(ctx, panel, I) : { schema: formSchema(panel), value: formValues(panel) };
       drawn = new I.Form(box, {
-        schema: formSchema(panel), value: formValues(panel), label: panel.title || id, doneText: '', resetButton: false, layout: 'stacked',
+        schema: prep.schema, value: prep.value, widgets: prep.widgets, label: panel.title || id, doneText: '', resetButton: false, layout: 'stacked',
         submitLabel: typeof d.submitLabel === 'string' && d.submitLabel ? d.submitLabel : say(ctx.messages, 'submit'),
         cancelLabel: typeof d.cancelLabel === 'string' && d.cancelLabel ? d.cancelLabel : say(ctx.messages, 'cancel'),
         check: (values) => ctx.checkForm(id, values).then((problems) => problemsByField(panel, problems)),
@@ -144,15 +149,36 @@ export function drawActions(ctx, panel, into) {
   into.hidden = !acts.some((a) => a.bulk !== true);
   acts.forEach((a, i) => {
     if (a.bulk === true) { return; }                          // a bulk action lives in the bulk bar of a select: multi panel (drawBulk)
-    const past = !!(ctx.readOnly && ctx.readOnly()), allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
+    const past = !!(ctx.readOnly && ctx.readOnly()), why = typeof a.disabled === 'string' && a.disabled, allowed = !why && (typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires));
     const b = buttonEl(doc, { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { 'data-action': String(a.id), disabled: allowed && !past ? null : '', 'data-historical-off': allowed && past ? '' : null } });
     iconInto(ctx, b, a.icon);
+    const menu = Array.isArray(a.menu) && a.menu.length && allowed && !past;
+    if (menu) { b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); }
     b.addEventListener('click', () => {
+      if (menu) { ctx.menu(String(panel.id), a, b); return; }
       const go = () => ctx.fire(String(panel.id), 'action', i);
       if (a.confirm === true || (typeof a.confirm === 'string' && a.confirm)) { ctx.ask(typeof a.confirm === 'string' ? a.confirm : say(ctx.messages, 'sure', { label: String(a.label) })).then((ok) => { if (ok) { go(); } }); } else { go(); }
     });
-    into.appendChild(b);
+    into.appendChild(menu ? h(doc, 'span', { cls: 'dv-menu-wrap' }, [b]) : disabledWords(ctx, b, why));
   });
+}
+
+let whyN = 0;
+
+/**
+ * A disabled action shows why in words (contract 1.5, ActionView.disabled): the host's words are the button's title and a visible line beside it (the button's
+ * description); nothing runs. Without words the button alone is answered back.
+ * @param {Object} ctx the paint's context
+ * @param {HTMLElement} b the button
+ * @param {(string|boolean)} why the words
+ * @returns {HTMLElement} what to put in the bar: the button, or a wrapper with the button and the words
+ */
+export function disabledWords(ctx, b, why) {
+  if (!why) { return b; }
+  const note = h(ctx.doc, 'span', { cls: 'dv-why', text: String(why), attrs: { id: ctx.uid('why' + (whyN++)) } });
+  b.setAttribute('title', String(why));
+  b.setAttribute('aria-describedby', note.id);
+  return h(ctx.doc, 'span', { cls: 'dv-off', attrs: { title: String(why) } }, [b, note]);
 }
 
 /**

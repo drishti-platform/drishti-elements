@@ -407,3 +407,8 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .dv-ra { white-space: nowrap; text-align: right; width: 1%; }
 .dv-ra-set { display: inline-flex; gap: var(--d-sp-4); }
 .dv-ra-btn { padding: 0 var(--d-sp-6); }
+
+/* contract 1.5: a disabled action says why in words (beside its button); an action with a menu holds the menu under it */
+.dv-off { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--d-sp-6); }
+.dv-why { font-size: var(--d-fs-11_5, 11.5px); color: var(--d-muted); }
+.dv-menu-wrap { position: relative; display: inline-block; }

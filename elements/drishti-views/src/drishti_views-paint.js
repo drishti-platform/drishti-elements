@@ -30,7 +30,7 @@ import { Screen, problemCard } from './drishti_views-screen.js';
 import { Patcher } from './drishti_views-patch.js';
 import { LiveLink } from './drishti_views-live.js';
 import { datasetsOf } from './drishti_views-data.js';
-import { StateStore, resolveFire, resolveWire, requestText } from './drishti_views-state.js';
+import { StateStore, resolveFire, resolveWire, requestText, formFields } from './drishti_views-state.js';
 import { ask } from './drishti_views-forms.js';
 import { Historical } from './drishti_views-historical.js';
 import { Controls, controlValues, controlQuery } from './drishti_views-controls.js';
@@ -39,7 +39,7 @@ import { Controls, controlValues, controlQuery } from './drishti_views-controls.
 export const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
 
 const HANDLES = new WeakMap();
-const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra', 'phone-all', 'route'];
+const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra', 'phone-all', 'route', 'overlay', 'answer'];
 const CANCELABLE = { link: true, key: true, route: true };
 let counter = 0;
 
@@ -83,6 +83,10 @@ let counter = 0;
  *   stands), params the same as state.<id> request parameters; it answers the new ViewModel (or a promise of one), of which only the panels the changed
  *   states' reads name are drawn again (req.panels names them, null for the whole view: a host may ask its server for only those). Without bind
  *   the values are kept and nothing is drawn again (a control's change re-reads a view given by its address). where is {panel, trigger, mark}.
+ * @property {function(string, {state: Object, params: Object}): (Array|Object|Promise)} [overlay] contract 1.5: binds an overlay when it opens: the host asks its server for the
+ *   overlay's panels (a bind request that names `overlay=<id>` with the state) and answers them (an array of PanelViews, or an object with `panels`); without it the
+ *   overlay is drawn from the panels the ViewModel holds. host.post({panel, trigger, values}) posts a form (the host sends it with its own sign-in) and answers the
+ *   FormAnswer; host.file(file, {accept, field, panel}) keeps a file a `file` field was given and answers its handle (text); the painter never uploads one
  * @property {function({table: string, query?: Object, base?: string}, {asOf: *}): Object} [rdp] the page's source of a Data Protocol table for a dataset `{rdp: {table, query?, base?}}`: makes
  *   the drishti-data rdpSource (the view's as-of value is given while it reads the past); drishti-views imports nothing of drishti-data. Without it such a dataset's panels say so
  * @property {(boolean|Object)} [asOf] the view follows an as-of control: true (the page's shared bus) or a bus (or {bus}) that carries asof.changed; a
@@ -112,6 +116,7 @@ export class ViewHandle {
     this.history = [];
     this.frames = new Map();
     this.picks = new Map();                                       // a select: multi panel's selected row keys (contract 1.4)
+    this.ovl = null;                                              // the overlays' manager (contract 1.5), made when the first one opens
     this.vm = null;
     this.state = new StateStore();
     const given = controlValues(this.options.controls);
@@ -168,7 +173,9 @@ export class ViewHandle {
       readOnly: () => !!(self.past && self.past.readOnly),
       selected: (id) => (self.picks.get(String(id)) || []).slice(),
       setSelection: (id, keys, extra) => self.setSelection(id, keys, extra),
-      fire: (id, trigger, mark) => self.fire(id, trigger, mark).catch(() => null),
+      fire: (id, trigger, mark, values) => self.fire(id, trigger, mark, values).catch(() => null),
+      hook: (n) => (o.host && typeof o.host[n] === 'function' ? o.host[n].bind(o.host) : null),                      // a host hook by name (file, post, ...)
+      menu: (id, a, b) => self.menu(id, a, b),
       root: self.root,
       checkForm: (id, values) => self.checkForm(id, values),
       submitForm: (id, values) => self.fire(id, 'submit', 0, values, true),
@@ -575,12 +582,12 @@ export class ViewHandle {
    * @returns {Promise<Object[]>}
    */
   async checkForm(id, values) {
-    const frame = this.frames.get(String(id)), found = resolveWire(frame ? frame.panel : null, String(id), 'submit', { values: values });
+    const panel = this.panelOf(id), found = resolveWire(panel, String(id), 'submit', { values: values });
     if (found.problems.length) { this.emit('refused', { panel: String(id), problems: found.problems }); return found.problems; }
     const check = this.options.host && this.options.host.check;
     if (typeof check !== 'function') { return []; }
     let got;
-    try { got = await check({ panel: String(id), form: frame.panel.form, values: values }); } catch (x) { this.emit('error', { code: 'view.check', error: x }); return []; }
+    try { got = await check({ panel: String(id), form: panel.form, values: found.event }); } catch (x) { this.emit('error', { code: 'view.check', error: x }); return []; }
     if (got && !Array.isArray(got) && Array.isArray(got.problems)) { got = got.problems; }
     const problems = (Array.isArray(got) ? got : []).map((p) => (typeof p === 'string' ? { message: p } : p)).filter((p) => p && typeof p.message === 'string')
       .map((p) => ({ code: typeof p.code === 'string' ? p.code : 'RCH-5003', message: p.message, severity: p.severity || 'error' }));
@@ -607,19 +614,19 @@ export class ViewHandle {
 
   /** @private */
   async runFire(id, trigger, mark, values, checked, control, value) {
-    const hostHooks = this.options.host || {};
+    const hostHooks = this.options.host || {}, direct = trigger === 'row-action' || trigger === 'menu-action', pan = trigger === 'change' || direct ? null : this.panelOf(id);
     let found, where;
     if (trigger === 'change') {
       const ctl = (Array.isArray(this.vm && this.vm.controls) ? this.vm.controls : []).find((c) => c && String(c.id) === String(control));
       found = resolveWire(null, String(control), 'change', { control: ctl || null, value: value });
       where = { control: String(control), trigger: 'change', value: value };
       id = control;
-    } else if (trigger === 'row-action') {        // contract 1.5: a row's own action: the effects the row carries, run as an action's are
-      const fx = mark && Array.isArray(mark.effects) ? mark.effects.filter(isObject) : [];
-      found = { problems: [], effects: fx, event: null };
-      where = { panel: String(id), trigger: 'row-action', action: mark && mark.id };
-    } else if (trigger === 'submit' || trigger === 'cancel' || trigger === 'action') {
-      const frame = this.frames.get(String(id)), panel = frame ? frame.panel : null;
+    } else if (direct) {        // contract 1.5: a row's or a menu's own action: the effects it carries, run as an action's are (a disabled one runs nothing)
+      const off = mark && typeof mark.disabled === 'string';
+      found = { problems: off ? [{ code: 'RCH-5001', message: "action '" + (mark && mark.id) + "' is disabled: " + mark.disabled }] : [], effects: mark && Array.isArray(mark.effects) ? mark.effects.filter(isObject) : [], event: null };
+      where = { panel: String(id), trigger: trigger, action: mark && mark.id };
+    } else if (trigger === 'submit' || trigger === 'cancel' || trigger === 'action' || (pan && pan.kind === 'host')) {
+      const panel = pan;
       found = resolveWire(panel, String(id), trigger, { mark: mark, values: values });
       where = { panel: String(id), trigger: trigger, mark: mark || 0 };
       const act = trigger === 'action' && panel && Array.isArray(panel.actions) ? panel.actions.filter(isObject)[mark || 0] : null;
@@ -631,29 +638,86 @@ export class ViewHandle {
       }
       if (!found.problems.length && trigger === 'submit' && !checked) { found = { problems: await this.checkForm(id, values || {}), effects: found.effects, event: found.event }; }
     } else {
-      const frame = this.frames.get(String(id));
-      found = resolveFire(frame ? frame.panel : null, String(id), trigger, mark);
+      found = resolveFire(this.panelOf(id), String(id), trigger, mark);
       where = { panel: String(id), trigger: trigger, mark: mark || 0 };
     }
     if (found.problems.length) {
       return { effects: [], problems: found.problems, state: this.state.values() };
     }
+    if ((trigger === 'submit' || trigger === 'cancel') && typeof hostHooks.post === 'function') {      // contract 1.5: the host posts and answers with the one FormAnswer
+      let ans;
+      try { ans = await hostHooks.post({ panel: String(id), trigger: trigger, values: found.event }); } catch (x) { this.emit('error', { code: 'view.post', error: x }); return { effects: [], problems: [], state: this.state.values() }; }
+      return this.answer(id, ans, where);
+    }
     if (trigger === 'change') { this.takeControl(String(control), value); }
-    const done = trigger === 'change' || trigger === 'submit' || trigger === 'cancel' ? this.state.run(found.effects, found.event) : trigger === 'action' || trigger === 'row-action' ? this.state.run(found.effects, found.event || null) : this.state.run(found.effects);
+    const done = trigger === 'change' || trigger === 'submit' || trigger === 'cancel' ? this.state.run(found.effects, found.event) : trigger === 'action' || direct ? this.state.run(found.effects, found.event || null) : this.state.run(found.effects);
+    await this.land(done, where, trigger === 'change' ? [{ id: String(control), value: value }] : []);
+    return { effects: done.ran, problems: [], state: this.state.values() };
+  }
+
+  /** @private what a run of effects leaves: the host's hooks, the state back to its bind, then the overlays the effects open and close */
+  async land(done, where, ctlChanged) {
+    const hooks = this.options.host || {};
     done.ran.forEach((e) => {
-      const hook = e.do === 'notify' ? hostHooks.notify : e.do === 'host' ? hostHooks.run : null;
+      const hook = e.do === 'notify' ? hooks.notify : e.do === 'host' ? hooks.run : null;
       if (e.do === 'notify' || e.do === 'host') {
         this.emit(e.do, Object.assign({}, e, where));
         if (typeof hook === 'function') { try { hook(e, where); } catch (x) { this.emit('error', { code: 'view.host', error: x }); } }
       }
     });
-    const ctlChanged = trigger === 'change' ? [{ id: String(control), value: value }] : [];
     if (done.changed.length || ctlChanged.length) {
-      if (done.changed.length) { this.emit('state-change', { changed: done.changed, values: this.state.values(), panel: where.panel || null, trigger: trigger, mark: where.mark }); }
+      if (done.changed.length) { this.emit('state-change', { changed: done.changed, values: this.state.values(), panel: where.panel || null, trigger: where.trigger, mark: where.mark }); }
       await this.rebind(done.changed, ctlChanged);
     }
-    return { effects: done.ran, problems: [], state: this.state.values() };
+    for (const e of done.ran) { if (e.do === 'open') { await this.openOverlay(e.overlay); } else if (e.do === 'close') { await this.closeOverlay(e.overlay); } }
   }
+
+  /**
+   * The answer to a form the host posted (contract 1.5, FormAnswer {outcome, problems?, effects?, notice?, go?}): the problems shown at their fields (or at the form),
+   * a refused answer runs nothing; a sent or cancelled one runs its effects (state writes go into the next bind; notify, host, open and close are handed on), shows its
+   * notice and follows go through the route hook (the cancelable route event). A host that posts by itself calls this with what the server answered.
+   * @param {string} panel the form panel's id
+   * @param {Object} ans the FormAnswer
+   * @param {Object} [where] {panel, trigger, mark}
+   * @returns {Promise<{effects: Object[], problems: Object[], state: Object<string, *>, outcome: string}>}
+   */
+  answer(panel, ans, where) { return this.overlayPart().then((P) => P.apply(this, String(panel), ans, where)); }
+
+  /** @private a panel as the screen has it: drawn in a frame, drawn by an open overlay, or bound in an overlay of the ViewModel */
+  panelOf(id) {
+    id = String(id);
+    const f = this.frames.get(id) || (this.ovl && this.ovl.frame(id));
+    if (f) { return f.panel; }
+    for (const o of (this.vm && Array.isArray(this.vm.overlays) ? this.vm.overlays : [])) {
+      const p = o && Array.isArray(o.panels) ? o.panels.find((x) => x && String(x.id) === id) : null;
+      if (p) { return p; }
+    }
+    return null;
+  }
+
+  /** @private the overlays part (the manager, the answer's words, the menu, the form's extra fields), loaded the first time */
+  overlayPart() { return Promise.all([this.library('drishti-views:overlays'), this.styles('drishti-views:overlays')]).then((b) => b[0]); }
+
+  /**
+   * Opens an overlay (contract 1.5; the effect {do: open, overlay}): a dialog or a drawer over the view, its panels bound by the host's `options.overlay(id, {state, params})`
+   * (panels, or an object with them) or, without it, as the ViewModel holds them. At most two are open: a third closes the top one.
+   * @param {string} id
+   * @returns {Promise<boolean>} whether it is open
+   */
+  openOverlay(id) { return this.overlayPart().then((P) => { this.ovl = this.ovl || P.overlays(this); return this.ovl.open(String(id)); }); }
+
+  /**
+   * Closes an overlay (the effect {do: close, overlay?}); with none named, the one on top.
+   * @param {string} [id]
+   * @returns {Promise<boolean>} whether one was closed
+   */
+  closeOverlay(id) { return this.ovl ? this.ovl.close(id === undefined || id === null || id === true ? null : String(id)) : Promise.resolve(false); }
+
+  /** The ids of the overlays open now, the first opened first. @returns {string[]} */
+  get openOverlays() { return this.ovl ? this.ovl.ids() : []; }
+
+  /** @private an action's menu (ActionView.menu): its entries, each an action of its own, opened under the button */
+  menu(panel, a, button) { return this.overlayPart().then((P) => P.menu(this, String(panel), a, button)).catch((e) => this.emit('error', { code: 'view.menu', error: e })); }
 
   /** @private sends the state back to the host and draws what the changed states' reads name */
   async rebind(changed, controls, only) {
@@ -686,6 +750,7 @@ export class ViewHandle {
     if (this.disposed || !isView(next)) { return true; }
     if (this.options.complete) { next = complete(JSON.parse(JSON.stringify(next)), 'ViewModel'); }
     this.adopt(next, readers);
+    if (this.ovl) { this.ovl.refresh(); }
     return true;
   }
 
@@ -740,7 +805,7 @@ export class ViewHandle {
   adopt(next, readers) {
     const vm = this.vm, ids = (v) => (Array.isArray(v.panels) ? v.panels.map((p) => String(p && p.id)) : []);
     const same = vm && ids(vm).join('\u0001') === ids(next).join('\u0001');
-    const partial = same && readers && readers.every((r) => r === 'strip' || this.frames.has(String(r))) && readers.indexOf('title') < 0 && !Array.isArray(this.options.panels);
+    const partial = same && readers && readers.every((r) => r === 'strip' || this.panelOf(r)) && readers.indexOf('title') < 0 && !Array.isArray(this.options.panels);
     if (!partial) { this.show(next, now()); this.toldControls(null); this.emit('bound', { panels: ids(next), full: true }); return; }
     const drawn = [];
     readers.forEach((r) => {
@@ -752,6 +817,7 @@ export class ViewHandle {
       if (i >= 0 && frame) { frame.draw(next.panels[i]); vm.panels[vm.panels.findIndex((x) => x && String(x.id) === String(r))] = next.panels[i]; drawn.push(String(r)); }
     });
     vm.state = next.state;
+    if (next.overlays !== undefined) { vm.overlays = next.overlays; }          // an overlay's title follows the state
     if (next.controls !== undefined) { vm.controls = next.controls; if (this.controls) { this.controls.reconcile(next.controls); } }
     this.state.load(next.state);
     this.toldControls(drawn);
@@ -968,6 +1034,7 @@ export class ViewHandle {
   dispose() {
     if (this.disposed) { return; }
     this.clear();
+    if (this.ovl) { this.ovl.dispose(); this.ovl = null; }
     if (this.panelCharts) { this.panelCharts.dispose(); }
     if (this.ro) { this.ro.disconnect(); }
     this.dropLazy();

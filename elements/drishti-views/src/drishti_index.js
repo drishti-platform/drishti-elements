@@ -29,7 +29,7 @@ export { SPECS, ViewHandle, paint } from './drishti_views-paint.js';
 export { kinds } from './drishti_views-kinds.js';
 export { StateStore, clickable, marksOf, effectsOf, hasEffects, triggerFor, requestText, resolveFire, resolveWire, pickEvent, formFields } from './drishti_views-state.js';
 import { defineKind } from './drishti_views-kinds.js';
-export { formSchema, formValues, problemsByField } from './drishti_views-forms.js';
+export { formSchema, formValues, problemsByField, disabledWords } from './drishti_views-forms.js';
 export { Historical, WRITING_TRIGGERS } from './drishti_views-historical.js';
 export { inlineNodes, markupNodes, LINK_STATUS } from './drishti_views-words.js';
 export { hiddenToken, inertText, inertLink } from './drishti_views-inert-text.js';

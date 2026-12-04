@@ -33,7 +33,7 @@ const KINDS = new Map();
  * @returns {void}
  */
 export function defineKind(name, def) {
-  if (typeof name !== 'string' || !/^[a-z][a-z0-9-]{0,39}$/.test(name)) { throw new Error('defineKind: a kind is a lower-case word ("seat-map"), not ' + JSON.stringify(name)); }
+  if (typeof name !== 'string' || !/^[a-z][a-z0-9-]{0,39}(\.[a-z][a-z0-9-]{0,39})?$/.test(name)) { throw new Error('defineKind: a kind is a lower-case word ("seat-map"), or a dotted host kind ("bi.report"), not ' + JSON.stringify(name)); }
   if (!def || typeof def.paint !== 'function') { throw new Error('defineKind: the kind ' + name + ' needs a paint(body, panel, ctx) function'); }
   KINDS.set(name, Object.freeze(Object.assign({}, def)));
 }

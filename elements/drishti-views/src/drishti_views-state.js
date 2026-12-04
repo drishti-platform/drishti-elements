@@ -205,7 +205,7 @@ export class StateStore {
         this.write(e.state, null);
         ran.push({ do: 'clear', state: e.state, value: null });
         touch(e.state);
-      } else if (e.do === 'notify') {
+      } else if (e.do === 'notify' || e.do === 'open' || e.do === 'close') {         // the painter's own (open and close: the overlays, contract 1.5)
         ran.push(Object.assign({}, e));
       } else if (e.do === 'host') {
         const out = Object.assign({}, e), wired = isObject(e.withEvent) ? e.withEvent : null;
@@ -268,10 +268,16 @@ export function resolveWire(panel, id, trigger, o) {
   if (trigger === 'action') {
     const acts = Array.isArray(panel.actions) ? panel.actions.filter(isObject) : [], ix = o.mark === undefined || o.mark === null ? 0 : o.mark;
     if (!Number.isInteger(ix) || ix < 0 || ix >= acts.length) { return refuse("panel '" + id + "' has no action " + ix + ' (it has ' + acts.length + ')'); }
+    if (typeof acts[ix].disabled === 'string') { return refuse('action ' + ix + " of panel '" + id + "' is disabled: " + acts[ix].disabled); }      // contract 1.5: the host's words, nothing runs
     return { problems: [], effects: list(acts[ix].effects).filter(isObject), event: null };
   }
+  if (panel.kind === 'host') {                  // contract 1.5: a host kind's component fires the triggers its manifest lists; the event is what it hands over
+    const own = panel.data && isObject(panel.data.on) && Array.isArray(panel.data.on[trigger]) ? panel.data.on[trigger].filter(isObject) : null;
+    return own ? { problems: [], effects: own, event: o.values === undefined ? null : o.values } : refuse("panel '" + id + "' (host) does not fire " + trigger);
+  }
   if (panel.kind !== 'form') { return refuse("panel '" + id + "' (" + panel.kind + ') does not fire ' + trigger); }
-  const values = isObject(o.values) ? o.values : {};
+  const values = Object.assign({}, isObject(o.values) ? o.values : {});
+  formFields(panel).forEach((f) => { if (f.type === 'hidden' && trigger === 'submit') { const bound = panel.data && isObject(panel.data.values) ? panel.data.values[f.id] : null; values[f.id] = bound === undefined ? null : bound; } });   // a hidden value is the server's (2.11.13)
   if (trigger === 'submit') {
     const known = formFields(panel).map((f) => f.id), extra = Object.keys(values).filter((k) => known.indexOf(k) < 0);
     if (extra.length) { return refuse("the form of panel '" + id + "' has no field '" + extra[0] + "'"); }
