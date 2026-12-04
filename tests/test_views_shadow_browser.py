@@ -75,3 +75,36 @@ def test_a_row_action_with_a_reason_is_disabled_and_says_why(browsers, theme):
         got = await ev(pg, """(() => [...R.querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('.dv-ra-btn')].map((b) => [b.textContent.trim(), b.disabled, b.title, (R.getElementById(b.getAttribute('aria-describedby') || 'none') || {}).textContent || ''])))()""")
         assert got == [[["Edit", False, "", ""], ["Delete", True, "You cannot delete yourself", "You cannot delete yourself"]], [["Edit", False, "", ""], ["Delete", False, "", ""]]], got
     run(browsers, body, "view=V001&theme=" + theme)
+
+
+def control(cid, kind, label, **more):
+    return dict({"id": cid, "kind": kind, "label": label, "placement": "strip", "options": [], "value": "", "reads": []}, **more)
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_strip_controls_are_the_right_input_kinds_and_a_search_is_a_landmark(browsers, theme):
+    async def body(pg):
+        await paint(pg, [kv("a")], None, {"controls": [control("q", "search", "Search users"), control("vs", "date", "Compare with", value="2026-11-02", min="2026-01-01", max="2026-12-31")]})
+        await pg.wait_for_function("() => document.getElementById('hx-view').shadowRoot.querySelectorAll('[data-ctl] input').length === 2", timeout=15000)
+        got = await ev(pg, """(() => { const q = R.querySelector('[data-ctl=q]'), d = R.querySelector('[data-ctl=vs]'), name = (e) => R.getElementById(e.getAttribute('aria-labelledby')).textContent;
+          const i = d.querySelector('input'); return [q.getAttribute('role'), name(q), q.querySelector('input').type, d.getAttribute('role'), i.type, i.value, i.min, i.max, name(d)]; })()""")
+        assert got == ["search", "Search users", "search", "group", "date", "2026-11-02", "2026-01-01", "2026-12-31", "Compare with"], got
+        await ev(pg, "(() => { const i = R.querySelector('[data-ctl=vs] input'); i.value = '2026-11-05'; i.dispatchEvent(new Event('change', { bubbles: true })); })()")
+        await pg.wait_for_function("() => window.__harness.handle.controlQuery().includes('ctl.vs=2026-11-05')", timeout=5000)
+    run(browsers, body, "view=V001&theme=" + theme)
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_a_form_field_of_type_bool_is_a_checkbox_and_the_required_mark_is_not_in_the_name(browsers, theme):
+    async def body(pg):
+        fields = [{"id": "name", "label": "Name", "type": "text", "bind": "name", "required": True, "editableBy": [], "onNew": True},
+                  {"id": "active", "label": "Active", "type": "bool", "bind": "active", "required": False, "editableBy": [], "onNew": True}]
+        await paint(pg, [panel("f", "form", {"fields": [], "values": {}}, form={"fields": fields, "rules": []})])
+        await pg.wait_for_function("() => document.getElementById('hx-view').shadowRoot.querySelector('form input')", timeout=15000)
+        got = await ev(pg, """(() => { const f = R.querySelector('form');
+          const ins = [...f.querySelectorAll('input')], by = (t) => ins.find((i) => R.querySelector('label[for="' + i.id + '"]') && R.querySelector('label[for="' + i.id + '"]').textContent.trim() === t);
+          const n = by('Name'), a = by('Active');
+          return [n && n.type, n && n.required, !!a && a.type, [...f.querySelectorAll('label')].map((l) => l.textContent.trim()), getComputedStyle(R.querySelector('label.di-label-req'), '::after').content]; })()""")
+        assert got[0] == "text" and got[1] is True and got[2] == "checkbox" and got[3] == ["Name", "Active"], got
+        assert got[4].startswith('" *"'), got                      # drawn by the sheet (the alternative text, where supported, keeps it out of the name)
+    run(browsers, body, "view=V001&theme=" + theme)

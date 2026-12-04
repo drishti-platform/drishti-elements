@@ -1161,7 +1161,7 @@
     var formFields = __m["src/drishti_views-state.js"].formFields;
     const list = (x) => (Array.isArray(x) ? x : []);
     const EXTRA_TYPES = Object.freeze(['password', 'checklist', 'radio', 'file', 'code', 'hidden']);
-    const TYPES = Object.freeze({ number: 'number', integer: 'integer', money: 'money', boolean: 'boolean', date: 'date', time: 'time', datetime: 'datetime' });
+    const TYPES = Object.freeze({ number: 'number', integer: 'integer', money: 'money', boolean: 'boolean', bool: 'boolean', date: 'date', time: 'time', datetime: 'datetime' });
     function formSchema(panel) {
       const properties = {}, required = [];
       formFields(panel).forEach((f) => {
@@ -2515,7 +2515,7 @@
         const id = this.ctx.uid('ctl-' + d.id), kind = CONTROL_KINDS.indexOf(d.kind) >= 0 ? d.kind : 'search';
         const label = h(this.doc, 'span', { cls: 'dv-ctl-l', text: typeof d.label === 'string' && d.label ? d.label : d.id, attrs: { id: id + '-l' } });
         const slot = h(this.doc, 'span', { cls: 'dv-ctl-w' });
-        const wrap = h(this.doc, 'div', { cls: 'dv-ctl dv-ctl-' + kind, attrs: { 'data-ctl': d.id, 'data-kind': kind, role: 'group', 'aria-labelledby': id + '-l' } }, [label, slot]);
+        const wrap = h(this.doc, 'div', { cls: 'dv-ctl dv-ctl-' + kind, attrs: { 'data-ctl': d.id, 'data-kind': kind, role: kind === 'search' ? 'search' : 'group', 'aria-labelledby': id + '-l' } }, [label, slot]);
         (kind === 'slider' && rng(d)) && wrap.classList.add('dv-ctl-own-label');
         const u = { wrap: wrap, slot: slot, id: id, kind: kind, set: () => {}, focus: () => {}, destroy: () => {}, sig: sigOf(d) };
         this.ui.set(d.id, u);
@@ -2560,12 +2560,11 @@
           set = () => comp.setValue(cur() || null);
           u.slot.appendChild(el);
         } else if (kind === 'date') {
-          const el = host();
-          comp = new I.DatePicker(el, { value: cur() || null, businessOnly: false, label: label });
-          comp.on('change', (e) => put(e.value || ''));
-          focusEl = comp.input;
-          set = () => comp.setValue(cur() || null);
-          u.slot.appendChild(el);
+          const q = h(doc, 'input', { cls: 'di-field dv-ctl-day', attrs: { type: 'date', id: u.id, 'aria-labelledby': u.id + '-l', min: d.min != null ? String(d.min) : null, max: d.max != null ? String(d.max) : null } });
+          q.addEventListener('change', () => put(q.value, 0));
+          focusEl = q;
+          set = () => { if (rootActive(q) !== q) { q.value = cur(); } };
+          u.slot.appendChild(q);
         } else if (kind === 'date-range') {
           const el = host();
           const presets = opts.map((o) => { const p = o.value.split('..'); return { id: o.value, label: o.label, from: p[0], to: p[1] }; }).filter((p) => p.from && p.to);

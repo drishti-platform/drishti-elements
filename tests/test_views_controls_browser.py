@@ -100,7 +100,7 @@ def test_the_controls_are_drawn_in_their_places_and_the_given_values_set_them(br
             label: {R}.querySelector('[data-ctl=asset]').getAttribute('aria-labelledby') && {R}.getElementById({R}.querySelector('[data-ctl=asset]').getAttribute('aria-labelledby')).textContent,
             kinds: {{ legs: !!{R}.querySelector('[data-ctl=legs] .di-multiselect input[role=combobox]'), when: !!{R}.querySelector('[data-ctl=when] .di-range-btn'),
               asset: !!{R}.querySelector('[data-ctl=asset] drishti-select').component, side: {R}.querySelectorAll('[data-ctl=side] .di-button-group button').length,
-              status: !!{R}.querySelector('[data-ctl=status] button[role=switch]'), on: !!{R}.querySelector('[data-ctl=on] .di-date input[role=combobox]'),
+              status: !!{R}.querySelector('[data-ctl=status] button[role=switch]'), on: !!{R}.querySelector('[data-ctl=on] input[type=date]'),
               notional: {R}.querySelectorAll('[data-ctl=notional] input[type=number]').length, tenor: {R}.querySelectorAll('[data-ctl=tenor] input[type=range]').length,
               top: [...{R}.querySelector('[data-ctl=top] drishti-select').component.options.map((o) => o.value)], q: !!{R}.querySelector('[data-ctl=q] input[type=search]') }} }})""")
         assert got["head"] and got["side"] and got["leaked"] == 0
