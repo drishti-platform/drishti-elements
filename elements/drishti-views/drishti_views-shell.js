@@ -40,6 +40,7 @@
       let home = sh.route('home', {}) || sh.addr('/');
       if (u.signed_in && sh.o.fromParam && path && path !== '/') { home += (home.indexOf('?') < 0 ? '?' : '&') + encodeURIComponent(sh.o.fromParam) + '=' + encodeURIComponent(path).replace(/%2F/g, '/'); }
       const a = sh.link(home, 'dsh-brand', [], { 'aria-label': sh.say('shHome', { product: b.product || '' }) });
+      if (b.logo || typeof sh.o.mark === 'function') { a.classList.add('dsh-marked'); }
       if (b.logo) { const img = h(doc, 'img', { cls: 'dsh-logo', attrs: { alt: '' } }); img.src = sh.addr(b.logo); a.appendChild(img); } else if (typeof sh.o.mark === 'function') { const mk = sh.o.mark(doc); if (mk) { a.appendChild(mk); } }
       a.appendChild(h(doc, 'span', { cls: 'dsh-name' }, [h(doc, 'span', { text: b.product || '' })]));
       return a;
@@ -311,7 +312,7 @@
       return h(doc, 'div', { cls: 'dsh-notices' }, shown.map((n) => {
         const tone = ['ok', 'warn', 'bad', 'accent', 'muted'].indexOf(n.tone) >= 0 ? n.tone : 'muted', loud = tone === 'warn' || tone === 'bad';
         const p = h(doc, 'div', { cls: 'dsh-notice dsh-t-' + tone, attrs: { role: loud ? 'alert' : 'status', 'data-notice': n.id || null } }, [n.icon ? sh.icon(n.icon, true) : null, h(doc, 'span', { cls: 'dsh-ntext', text: n.text })]);
-        if (n.dismiss) {
+        if (n.dismiss && sh.mode !== 'print') {
           p.appendChild(sh.btn('dsh-x', ['×'], { 'aria-label': sh.say('shDismiss') }, () => { sh.closed.add(String(n.id)); p.remove(); sh.emit('dismiss', { id: n.id }); }));
         }
         return p;

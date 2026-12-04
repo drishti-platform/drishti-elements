@@ -48,7 +48,7 @@ export function notices(sh) {
   return h(doc, 'div', { cls: 'dsh-notices' }, shown.map((n) => {
     const tone = ['ok', 'warn', 'bad', 'accent', 'muted'].indexOf(n.tone) >= 0 ? n.tone : 'muted', loud = tone === 'warn' || tone === 'bad';
     const p = h(doc, 'div', { cls: 'dsh-notice dsh-t-' + tone, attrs: { role: loud ? 'alert' : 'status', 'data-notice': n.id || null } }, [n.icon ? sh.icon(n.icon, true) : null, h(doc, 'span', { cls: 'dsh-ntext', text: n.text })]);
-    if (n.dismiss) {
+    if (n.dismiss && sh.mode !== 'print') {
       p.appendChild(sh.btn('dsh-x', ['×'], { 'aria-label': sh.say('shDismiss') }, () => { sh.closed.add(String(n.id)); p.remove(); sh.emit('dismiss', { id: n.id }); }));
     }
     return p;

@@ -27,6 +27,7 @@ export function brand(sh) {
   let home = sh.route('home', {}) || sh.addr('/');
   if (u.signed_in && sh.o.fromParam && path && path !== '/') { home += (home.indexOf('?') < 0 ? '?' : '&') + encodeURIComponent(sh.o.fromParam) + '=' + encodeURIComponent(path).replace(/%2F/g, '/'); }
   const a = sh.link(home, 'dsh-brand', [], { 'aria-label': sh.say('shHome', { product: b.product || '' }) });
+  if (b.logo || typeof sh.o.mark === 'function') { a.classList.add('dsh-marked'); }
   if (b.logo) { const img = h(doc, 'img', { cls: 'dsh-logo', attrs: { alt: '' } }); img.src = sh.addr(b.logo); a.appendChild(img); } else if (typeof sh.o.mark === 'function') { const mk = sh.o.mark(doc); if (mk) { a.appendChild(mk); } }
   a.appendChild(h(doc, 'span', { cls: 'dsh-name' }, [h(doc, 'span', { text: b.product || '' })]));
   return a;

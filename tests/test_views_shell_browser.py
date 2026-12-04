@@ -287,7 +287,7 @@ def test_each_mode_draws_only_its_chrome(browsers, mode):
         if mode == "print":
             assert (got["banner"], got["main"], got["footer"]) == (1, 1, 1)
             assert got["print"] == "DrishtiUsersBusiness date " + MODEL["business_date"]["current"]
-            assert got["fine"].startswith(MODEL["footer"]["fine"]) and got["buttons"] == 1                             # the page's dismissible notice only
+            assert got["fine"].startswith(MODEL["footer"]["fine"]) and got["buttons"] == 0                             # paper: no controls, a notice not even closable
         await shot(pg, f"shell-{mode}.png")
     run(browsers, body, f"mode={mode}&page=1")
 
@@ -321,7 +321,7 @@ def test_a_phone_draws_the_phone_chrome_and_never_scrolls_sideways(browsers):
         got = await ev(pg, """{ wide: document.documentElement.scrollWidth <= innerWidth, labels: [...R.querySelectorAll('.dsh-ml')].every((l) => getComputedStyle(l).display === 'none'),
           name: getComputedStyle(R.querySelector('.dsh-bar .dsh-name')).display, uname: getComputedStyle(R.querySelector('.dsh-uname')).display,
           tabs: getComputedStyle(R.querySelector('.dsh-tabs')).overflowX, findRow: R.querySelector('.dsh-find').getBoundingClientRect().top > R.querySelector('.dsh-brand').getBoundingClientRect().bottom - 4 }""")
-        assert got == {"wide": True, "labels": True, "name": "none", "uname": "none", "tabs": "auto", "findRow": True}
+        assert got == {"wide": True, "labels": True, "name": "flex", "uname": "none", "tabs": "auto", "findRow": True}   # no mark: the name stays the brand
         await pg.click(".dsh-mbtn >> nth=1")
         box = await ev(pg, "(() => { const r = R.querySelector('.dsh-open .dsh-mega').getBoundingClientRect(); return [Math.round(r.left), Math.round(innerWidth - r.right), r.height <= innerHeight]; })()")
         assert box == [16, 16, True]
@@ -334,6 +334,9 @@ def test_a_phone_draws_the_phone_chrome_and_never_scrolls_sideways(browsers):
         # a tool the phone's model leaves out is not drawn on a phone
         await pg.evaluate("(() => { const m = JSON.parse(JSON.stringify(window.__shell.model)); m.phone.tools = m.phone.tools.filter((t) => t !== 'packs'); window.__shell.shell.update({ model: m }); })()")
         assert await ev(pg, "getComputedStyle(R.querySelector('[data-sh-tool=packs]')).display") == "none"
+        await pg.evaluate("window.__shell.mount({ mark: (d) => d.createElementNS('http://www.w3.org/2000/svg', 'svg') })")   # with the host's mark, a phone keeps the mark alone
+        assert await ev(pg, "[getComputedStyle(R.querySelector('.dsh-bar .dsh-name')).display, !!R.querySelector('.dsh-brand > svg')]") == ["none", True]
+        assert await pg.evaluate("document.documentElement.scrollWidth <= innerWidth")
     run(browsers, body, width=390, height=844)
 
 
