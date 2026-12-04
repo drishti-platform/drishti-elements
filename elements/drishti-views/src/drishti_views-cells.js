@@ -82,6 +82,7 @@ export const MESSAGES = Object.freeze({
   showMore: 'Show {count} more',
   filterRows: 'Filter the rows',
   filterColumn: 'Filter {label}',
+  columnMenu: 'Column menu: {label}',
   clearFilters: 'Clear filters',
   searchValues: 'Search the values',
   selectAll: 'Select all',

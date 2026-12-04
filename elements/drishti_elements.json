@@ -215,6 +215,10 @@
           "file": "drishti_views-makers.js",
           "entry": "src/drishti_makers.js"
         },
+        "tabletools": {
+          "file": "drishti_views-tabletools.js",
+          "entry": "src/drishti_tabletools.js"
+        },
         "pages": {
           "file": "drishti_views-pages.js",
           "entry": "src/drishti_pages.js",

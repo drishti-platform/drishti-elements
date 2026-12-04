@@ -51,7 +51,7 @@ let counter = 0;
  *   root or the document), and the painter links no stylesheet of its own or of a library: a host page whose style-src refuses links works
  * @property {function(): Promise<Object>} [engine] loads the chart engine (ECharts) the host's way (its Trusted Types policy); default: the
  *   painter loads the vendored engine the first time a view has a chart (drishti-core's loadScript of drishti-chart's scripts)
- * @property {{filters: boolean, chart: boolean}} [tableTools] filters: a funnel on each column heading of a table (its values with counts,
+ * @property {{filters: boolean, chart: boolean, tree: boolean, menus: boolean}} [tableTools] tree: a table whose rows have children is drawn as drishti-tree's table tree (the tree grid with the grid's column menus, or the org chart; a switch, a filter box that keeps the matching rows and their ancestors); menus: a menu on each column heading of a table (sort, hide, pin); filters: a funnel on each column heading of a table (its values with counts,
  *   Select all, a search, a condition on a number column such as "> 1m"), filters that combine across columns; chart: Chart any table (a
  *   table's rows as shown, or a grid's range, opened as a chart in a dialog beside it: drishti-chart's openTableChart)
  * @property {('comfortable'|'compact'|'terminal')} [density] the density of the view (default: the page's)
@@ -167,7 +167,7 @@ export class ViewHandle {
       flash: (node) => self.flash(node),
       library: (name) => self.library(name),
       charts: () => self.charts(),
-      tools: Object.assign({ filters: false, chart: false }, o.tableTools || {}),
+      tools: Object.assign({ filters: false, chart: false, tree: false, menus: false }, o.tableTools || {}),
       chartTable: (table, opener) => self.chartTable(table, opener),
       lazy: (id, el) => self.watchLazy(id, el),
       readOnly: () => !!(self.past && self.past.readOnly),

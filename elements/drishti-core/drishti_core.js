@@ -3048,6 +3048,10 @@
               "file": "drishti-views/drishti_views-makers.js",
               "css": []
             },
+            "tabletools": {
+              "file": "drishti-views/drishti_views-tabletools.js",
+              "css": []
+            },
             "pages": {
               "file": "drishti-views/drishti_views-pages.js",
               "css": [

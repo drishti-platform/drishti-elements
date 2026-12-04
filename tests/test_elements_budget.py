@@ -73,6 +73,7 @@ PARTS = {"drishti-events/drishti_events-worker.js": 2_500, "drishti-events/drish
          "drishti-tree/drishti_tree-sequence.css": 6_500, "drishti-views/drishti_views-threads.css": 6_000,
          "drishti-views/drishti_views-board.css": 6_000, "drishti-inputs/drishti_inputs-approval.css": 6_000,
          "drishti-views/drishti_views-makers.js": 59_000,
+         "drishti-views/drishti_views-tabletools.js": 10_200,   # 3.6 (lane i9d R3): the table tools part (the tree grid and org chart of a table with children, the column menu): 9,678 when written, plus about 5%
          "drishti-views/drishti_views-pages.js": 28_000,   # 3.6 (contract 1.5 painter, part A): the pages part (group, prose, image, alert, the 89 icons, row actions): 26,475 when written, plus about 5%
          "drishti-views/drishti_views-overlays.js": 28_000,   # 3.6 (contract 1.5 painter, part B): the overlays part (dialogs and drawers, the form answer, the new fields, the menu): 26,498 when written, plus about 5%
          "drishti-views/drishti_views-overlays.css": 5_600,   # 5,353 when written, plus about 5%

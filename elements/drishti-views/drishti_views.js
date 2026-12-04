@@ -108,6 +108,7 @@
       showMore: 'Show {count} more',
       filterRows: 'Filter the rows',
       filterColumn: 'Filter {label}',
+      columnMenu: 'Column menu: {label}',
       clearFilters: 'Clear filters',
       searchValues: 'Search the values',
       selectAll: 'Select all',
@@ -2792,7 +2793,7 @@
           flash: (node) => self.flash(node),
           library: (name) => self.library(name),
           charts: () => self.charts(),
-          tools: Object.assign({ filters: false, chart: false }, o.tableTools || {}),
+          tools: Object.assign({ filters: false, chart: false, tree: false, menus: false }, o.tableTools || {}),
           chartTable: (table, opener) => self.chartTable(table, opener),
           lazy: (id, el) => self.watchLazy(id, el),
           readOnly: () => !!(self.past && self.past.readOnly),
@@ -3527,6 +3528,8 @@
         this.shown = PAGE_ROWS;
         this.chosen = new Set();                                     // select: multi (contract 1.4): the keys of the rows ticked
         this.cf = new Map();                                         // a column's index to its filter (tableTools.filters), kept through patches
+        this.hide = new Set();                                       // tableTools.menus: the columns hidden, and the last column pinned (-1: none)
+        this.pin = -1;
         const doc = ctx.doc;
         this.box = h(doc, 'div', { cls: 'dv-table' + (o.ladder ? ' dv-ladder' : '') });
         this.filter = h(doc, 'input', { cls: 'dv-filter', attrs: { type: 'search', 'aria-label': say(ctx.messages, 'filterRows'), placeholder: say(ctx.messages, 'filterRows') },
@@ -3594,7 +3597,10 @@
           const funnel = (this.ctx.tools || {}).filters ? tbtn(doc, { cls: 'dv-funnel' + (this.cf.has(i) ? ' dv-on' : ''), text: '⏷',
             attrs: { type: 'button', 'data-funnel': String(i), 'aria-haspopup': 'dialog', 'aria-pressed': this.cf.has(i) ? 'true' : 'false', 'aria-label': say(this.ctx.messages, 'filterColumn', { label: c }), title: say(this.ctx.messages, 'filterColumn', { label: c }) },
             on: { click: (e) => this.menu(i, e.currentTarget) } }) : null;
-          tr.appendChild(h(doc, 'th', { cls: [this.numeric[i] ? 'dv-num' : '', this.wraps[i] ? 'dv-wrap' : ''].filter(Boolean).join(' ') || null, attrs: { scope: 'col', 'aria-sort': dir || null } }, [btn, funnel]));
+          const hm = (this.ctx.tools || {}).menus ? tbtn(doc, { cls: 'dv-hmenu', text: '\u2630', attrs: { type: 'button', 'data-hmenu': String(i), 'aria-haspopup': 'menu', 'aria-label': say(this.ctx.messages, 'columnMenu', { label: c }) },
+            on: { click: (e) => this.hmenu(i, e.currentTarget) } }) : null;
+          if (this.hide.has(i)) { return; }
+          tr.appendChild(h(doc, 'th', { cls: [this.numeric[i] ? 'dv-num' : '', this.wraps[i] ? 'dv-wrap' : '', i <= this.pin ? 'dv-pin' : ''].filter(Boolean).join(' ') || null, attrs: { scope: 'col', 'aria-sort': dir || null } }, [btn, funnel, hm]));
         });
         if (this.hasActs) { tr.appendChild(h(doc, 'th', { cls: 'dv-ra', attrs: { scope: 'col' } }, [h(doc, 'span', { cls: 'drishti-visually-hidden', text: say(this.ctx.messages, 'rowActions') })])); }
         this.clearBtn.hidden = !this.cf.size;
@@ -3631,6 +3637,9 @@
       menu(col, opener) {
         this.ctx.library('drishti-views:makers').then((M) => M.columnMenu(this, col, opener)).catch((e) => this.ctx.emit('error', { code: 'view.menu', error: e }));
       }
+      hmenu(col, opener) {
+        this.ctx.library('drishti-views:tabletools').then((M) => M.headMenu(this, col, opener)).catch((e) => this.ctx.emit('error', { code: 'view.menu', error: e }));
+      }
       chart() {
         const rows = this.ordered(list(this.d.rows)).filter((r) => r && typeof r === 'object' && this.matches(r)).map((r) => list(r.cells).map(textOf));
         return this.ctx.chartTable({ title: this.panel.title || '', columns: this.columns.slice(), rows: rows }, this.chartBtn).catch(() => null);
@@ -3664,6 +3673,7 @@
         this.more.hidden = left <= 0;
         this.more.textContent = say(this.ctx.messages, 'showMore', { count: formatCount(Math.min(left, PAGE_ROWS)) });
         this.syncAll();
+        if (this.pin >= 0) { this.ctx.library('drishti-views:tabletools').then((M) => M.freeze(this)).catch(() => undefined); }
         this.count.textContent = this.query ? say(this.ctx.messages, 'rowsMatch', { count: formatCount(all) }) : '';
       }
       subHead(level, depth) {
@@ -3691,7 +3701,8 @@
           tr.appendChild(td);
         }
         for (let i = 0; i < n; i++) {
-          const td = h(doc, i === 0 && tag === 'th' ? 'th' : 'td', { cls: [this.numeric[i] ? 'dv-num' : '', this.wraps[i] ? 'dv-wrap' : ''].filter(Boolean).join(' ') || null, attrs: i === 0 && tag === 'th' ? { scope: 'row' } : null });
+          if (this.hide.has(i)) { continue; }
+          const td = h(doc, i === 0 && tag === 'th' ? 'th' : 'td', { cls: [this.numeric[i] ? 'dv-num' : '', this.wraps[i] ? 'dv-wrap' : '', i <= this.pin ? 'dv-pin' : ''].filter(Boolean).join(' ') || null, attrs: i === 0 && tag === 'th' ? { scope: 'row' } : null });
           if (i === 0 && tree) {
             const label = labelOf(cells[0]);
             td.appendChild(tbtn(doc, { cls: 'dv-twisty', text: tree.open ? '▾' : '▸',
@@ -3768,17 +3779,23 @@
       body.appendChild(p);
       return p;
     }
-    function lazyKind(make, code, body, panel, ctx) {
+    function lazyKind(make, code, body, panel, ctx, part) {
       let drawn = null, gone = false, latest = panel;
       body.setAttribute('aria-busy', 'true');
-      ctx.library('drishti-views:makers').then((M) => { if (!gone) { drawn = M[make](body, latest, ctx); ctx.emit('drawn', { panel: String(panel.id), kind: panel.kind }); } }).catch((e) => ctx.emit('error', { code: code, error: e })).then(() => body.removeAttribute('aria-busy'));
+      ctx.library('drishti-views:' + (part || 'makers')).then((M) => Promise.resolve(M[make](body, latest, ctx)).then((d) => { if (gone) { d.dispose(); } else { drawn = d; ctx.emit('drawn', { panel: String(panel.id), kind: panel.kind }); } })).catch((e) => ctx.emit('error', { code: code, error: e })).then(() => body.removeAttribute('aria-busy'));
       return { update(p) { latest = p; if (drawn) { drawn.update(p); } }, dispose() { gone = true; if (drawn) { drawn.dispose(); } } };
     }
     const drillKind = (body, panel, ctx) => lazyKind('drill', 'view.drill', body, panel, ctx);
+    const treeable = (panel) => {
+      let kids = false, plain = false;
+      const walk = (rows) => list(rows).forEach((r) => { if (r && typeof r === 'object') { kids = kids || list(r.children).length > 0; plain = plain || !!(r.pick || r.ev || Number.isInteger(r.drill) || list(r.actions).length); walk(r.children); } });
+      walk(panel.data && panel.data.rows);
+      return kids && !plain && panel.select !== 'multi';
+    };
     const tableKind = (ladder) => ({ paint: (body, panel, ctx) => {
       if (!ladder && list(panel.data && panel.data.levels).length) { return drillKind(body, panel, ctx); }
-      const how = ladder ? null : presentOf(ctx, panel);
-      const inst = how ? new PresentView(body, panel, ctx, how) : new TableView(body, panel, ctx, { ladder: ladder });
+      const how = ladder ? null : presentOf(ctx, panel), treed = !ladder && !how && ctx.tools.tree && treeable(panel);       // tableTools.tree: rows with children as the tree grid or the org chart
+      const inst = treed ? lazyKind('treeTable', 'view.tree', body, panel, ctx, 'tabletools') : how ? new PresentView(body, panel, ctx, how) : new TableView(body, panel, ctx, { ladder: ladder });
       const btn = pivotButton(body, panel, ctx);
       if (!btn) { return inst; }
       return { update: (p) => { if (typeof inst.update === 'function') { inst.update(p); } }, dispose: () => { btn.remove(); inst.dispose(); }, instance: inst };
