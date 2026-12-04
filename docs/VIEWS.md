@@ -389,11 +389,18 @@ tools and chrome mode). An embedded view, a streamed fragment and a generated an
 
 ```js
 const S = await Drishti.elements.core.loadPart('drishti-views', 'shell');
-const shell = new S.Shell(document.body, { model: shellModel, page: viewModel.page, icon: 'bi bi-', mainId: 'main',
+const shell = new S.Shell(document.body, { model: shellModel, page: viewModel.page, mainId: 'main',
   routes: { home: '/', command: '/go?q={q}', approvals: '/approvals', bell: '/inbox', asof: '/asof?d={date}&k={known}&next={path}' } });
 shell.on('theme', (e) => keepForThePerson(e.detail.theme));      // the theme is already in force and kept in this browser
 shell.on('action', (e) => run(e.detail.effects));               // a head tool of page.tools
 ```
+
+**One icon library.** Every icon of Elements (a panel's, an action's, a tab's or an alert's `icon`, the Shell's, and a host page's own) is drawn by the **icons part**
+(`drishti_views-icons.js`, loaded the first time something draws an icon): Bootstrap Icons (MIT) as aria-hidden SVG in the colour of the text beside it. A name is
+one of Rachana's icon names (`limit`, `breach`, `counterparty`, `gene`: `spec/1/icons.yaml` in drishti-rachana is the one table of name to Bootstrap Icons id, copied
+into `tools/icons/rachana-icons.yaml`) or a Bootstrap Icons id the part has (`gear-wide-connected`); a name it does not have draws nothing and the words stay.
+A host page draws one with `const I = await Drishti.elements.core.loadPart('drishti-views', 'icons'); button.prepend(I.iconEl('limit'));`
+(`I.icon(slot, name)` fills a slot, `I.hasIcon(name)` asks). The Shell's `icon` option is only for a host that still loads an icon font (`'bi bi-'`): it then draws the font.
 
 * **The model** (the same JSON the host's own templates draw): `mode`, `path`, `brand` (the product's words and logo: the Shell writes no
   name of its own), `user` (signed in, display, roles, clock, links), `menus` (each item decided and marked current by the server), `section_tabs`,

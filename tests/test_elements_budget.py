@@ -73,7 +73,8 @@ PARTS = {"drishti-events/drishti_events-worker.js": 2_500, "drishti-events/drish
          "drishti-tree/drishti_tree-sequence.css": 6_500, "drishti-views/drishti_views-threads.css": 6_000,
          "drishti-views/drishti_views-board.css": 6_000, "drishti-inputs/drishti_inputs-approval.css": 6_000,
          "drishti-views/drishti_views-makers.js": 59_000,
-         "drishti-views/drishti_views-pages.js": 28_000,   # 3.6 (contract 1.5 painter, part A): the pages part (group, prose, image, alert, the 89 icons, row actions): 26,475 when written, plus about 5%
+         "drishti-views/drishti_views-pages.js": 28_000,   # 3.6 (contract 1.5 painter, part A): the pages part (group, prose, image, alert, row actions; the icons moved to the icons part): 18,280 now (26,475 with the 89 hand-drawn icons), budget kept
+         "drishti-views/drishti_views-icons.js": 190_000,   # 3.6 (one icon library): the icons part (the table and the outlines of 237 Bootstrap Icons on a 16 grid): 181,930 when written, plus about 4%; it loads only when something draws an icon
          "drishti-views/drishti_views-overlays.js": 28_000,   # 3.6 (contract 1.5 painter, part B): the overlays part (dialogs and drawers, the form answer, the new fields, the menu): 26,498 when written, plus about 5%
          "drishti-views/drishti_views-overlays.css": 5_600,   # 5,353 when written, plus about 5%
          "drishti-views/drishti_views-shell.js": 48_500,   # 3.7 (lane E4): the shell part (the page chrome from a host's shell model: the bars, the menus, the tools, the tabs, the rail, the page's head, the footer, the modes): 45,975 when written, plus about 5%

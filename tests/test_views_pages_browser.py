@@ -21,7 +21,8 @@ from test_views_browser import ORIGIN, PAGE, ev, frame, router, run
 
 pytestmark = pytest.mark.spread
 
-ICONS = json.loads((__import__("pathlib").Path(__file__).parent / "support" / "rachana_icons.json").read_text(encoding="utf-8"))["icons"]
+RACHANA_ICONS = json.loads((__import__("pathlib").Path(__file__).parent / "support" / "rachana_icons.json").read_text(encoding="utf-8"))
+ICONS = RACHANA_ICONS["icons"]
 
 PAINT = """(panels, extra, top) => { const H = window.__harness, v = JSON.parse(JSON.stringify(H.vectors.views.find((x) => x.id === 'V001').view));
   v.contract = '1.5'; v.panels = panels; v.strip = []; Object.assign(v, top || {}); return H.paint(v, extra); }"""
@@ -130,14 +131,17 @@ def test_prose_draws_every_block_and_span_from_data_never_as_html(browsers):
     run(browsers, body, "view=V001")
 
 
-def test_the_pages_part_loads_only_when_a_page_kind_or_an_icon_needs_it(browsers):
+def test_the_pages_part_loads_only_when_a_page_kind_needs_it_and_an_icon_loads_the_icons_part_alone(browsers):
     async def body(pg):
-        loaded = "performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.includes('drishti_views-pages')).length"
+        loaded = "(w) => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.includes(w)).length"
         await paint(pg, [kv("a")])
-        assert await pg.evaluate(loaded) == 0
+        assert await pg.evaluate(loaded, "drishti_views-pages") == 0 and await pg.evaluate(loaded, "drishti_views-icons") == 0
         await paint(pg, [kv("a", icon="check")])
         await pg.wait_for_function("() => document.getElementById('hx-view').shadowRoot.querySelector('[data-icon]')")
-        assert await pg.evaluate(loaded) == 2                       # the script and its sheet
+        assert await pg.evaluate(loaded, "drishti_views-icons") == 1                       # an icon is the one icon library's: the part, no sheet
+        assert await pg.evaluate(loaded, "drishti_views-pages") == 0
+        await paint(pg, [panel("al", "alert", alert_data())])
+        assert await pg.evaluate(loaded, "drishti_views-pages.js") == 1 and await pg.evaluate(loaded, "drishti_views-pages.css") >= 1      # a page kind: the script and its sheet
     run(browsers, body, "view=V001")
 
 
@@ -208,9 +212,9 @@ def test_alerts_prose_and_groups_follow_the_dark_and_light_themes(browsers):
 
 def test_every_icon_of_rachanas_set_is_drawn_aria_hidden_beside_its_words(browsers):
     async def body(pg):
-        assert len(ICONS) == 89
+        assert len(RACHANA_ICONS["legacy"]) == 89 and set(RACHANA_ICONS["legacy"]) <= set(ICONS) and len(ICONS) >= 150     # the first 89 keep working; the set only grows
         await paint(pg, [kv("p%d" % i, icon=n) for i, n in enumerate(ICONS)] + [kv("nope", icon="not-an-icon")])
-        await pg.wait_for_function("() => document.getElementById('hx-view').shadowRoot.querySelectorAll('[data-icon]').length >= 89", timeout=15000)
+        await pg.wait_for_function("() => document.getElementById('hx-view').shadowRoot.querySelectorAll('[data-icon]').length >= %d" % len(ICONS) + "", timeout=15000)
         got = await ev(pg, """[...R.querySelectorAll('.dv-panel')].map((p) => { const t = p.querySelector('.dv-panel-title'), s = t.querySelector('.dv-ic'); return [p.dataset.panel, s ? s.dataset.icon : null,
           s ? s.getAttribute('aria-hidden') : null, s && s.querySelector('svg path') ? s.querySelector('svg path').getAttribute('d').length > 5 : false, t.textContent, s ? s.getBoundingClientRect().width : 0]; })""")
         for i, n in enumerate(ICONS):

@@ -222,6 +222,10 @@
             "elements/drishti-views/drishti_views-pages.css"
           ]
         },
+        "icons": {
+          "file": "drishti_views-icons.js",
+          "entry": "src/drishti_icons.js"
+        },
         "overlays": {
           "file": "drishti_views-overlays.js",
           "entry": "src/drishti_overlays.js",

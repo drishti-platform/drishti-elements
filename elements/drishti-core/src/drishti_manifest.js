@@ -246,6 +246,10 @@ export const MANIFEST = Object.freeze({
             "elements/drishti-views/drishti_views-pages.css"
           ]
         },
+        "icons": {
+          "file": "drishti-views/drishti_views-icons.js",
+          "css": []
+        },
         "overlays": {
           "file": "drishti-views/drishti_views-overlays.js",
           "css": [
