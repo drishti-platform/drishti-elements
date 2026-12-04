@@ -25803,6 +25803,38 @@ A panel's selected row keys (the painter's `selection` of the panel, in the orde
 
 Returns `void`.
 
+##### `ViewHandle.answer(panel, ans, where)`
+
+The answer to a form the host posted (contract 1.5, FormAnswer {outcome, problems?, effects?, notice?, go?}): the problems shown at their fields (or at the form), a refused answer runs nothing; a sent or cancelled one runs its effects (state writes go into the next bind; notify, host, open and close are handed on), shows its notice and follows go through the route hook (the cancelable route event). A host that posts by itself calls this with what the server answered.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `panel` | `string` | the form panel's id |
+| `ans` | `Object` | the FormAnswer |
+| `[where]` | `Object` | {panel, trigger, mark} |
+
+Returns `Promise&lt;{effects: Object[], problems: Object[], state: Object&lt;string, *&gt;, outcome: string}&gt;`.
+
+##### `ViewHandle.openOverlay(id)`
+
+Opens an overlay (contract 1.5; the effect {do: open, overlay}): a dialog or a drawer over the view, its panels bound by the host's `options.overlay(id, {state, params})` (panels, or an object with them) or, without it, as the ViewModel holds them. At most two are open: a third closes the top one.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `Promise&lt;boolean&gt;`: whether it is open.
+
+##### `ViewHandle.closeOverlay(id)`
+
+Closes an overlay (the effect {do: close, overlay?}); with none named, the one on top.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[id]` | `string` |  |
+
+Returns `Promise&lt;boolean&gt;`: whether one was closed.
+
 ##### `ViewHandle.controlQuery()`
 
 The control values the reader set as query text (ctl.legs=2&ctl.when=2026-01-01..), for the host's address or its own request.
@@ -26063,6 +26095,18 @@ Where each problem the host answered belongs in the form: a rule's message at th
 | `problems` | `Object[]` |  |
 
 Returns `Object&lt;string, string&gt;`: field id to message.
+
+#### `disabledWords(ctx, b, why)`
+
+A disabled action shows why in words (contract 1.5, ActionView.disabled): the host's words are the button's title and a visible line beside it (the button's description); nothing runs. Without words the button alone is answered back.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the paint's context |
+| `b` | `HTMLElement` | the button |
+| `why` | `(string\|boolean)` | the words |
+
+Returns `HTMLElement`: what to put in the bar: the button, or a wrapper with the button and the words.
 
 ### drishti_views-historical.js
 
@@ -27100,6 +27144,22 @@ Draws one panel of a page kind into its body.
 
 Returns `{dispose(): void}`.
 
+### drishti_overlays.js
+
+#### `OVERLAYS_PART`
+
+The part's name.
+
+#### `overlays(handle)`
+
+The overlay manager of a view handle.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `handle` | `Object` | the ViewHandle |
+
+Returns `OverlayManager`.
+
 ### Types of drishti-views
 
 #### `BoardColumns` : `Object`
@@ -27289,6 +27349,7 @@ The `panel.data` of a `thread` panel, a dataset kind like `grid` (ViewModel cont
 | `[mapsBase]` | `string` | the folder of the map shapes for the default helper (default: the static root's vendor/echarts/maps/) |
 | `[gl]` | `function(): Promise&lt;void&gt;` | loads the 3D engine for a surface's 3D view |
 | `[host]` | `{notify: ?function(Object, Object): void, run: ?function(Object, Object): void, bind: ?function(Object): *}` | the host's hooks for the screen's state and effects (contract 1.2). notify(effect, where) shows a notify effect {do, text, tone}; run(effect, where) runs a host effect {do, action, with} (Elements never runs one); bind({state, params}) is the next bind after a click wrote state: state is every value as text (null: cleared, its default stands), params the same as state.&lt;id&gt; request parameters; it answers the new ViewModel (or a promise of one), of which only the panels the changed states' reads name are drawn again (req.panels names them, null for the whole view: a host may ask its server for only those). Without bind the values are kept and nothing is drawn again (a control's change re-reads a view given by its address). where is {panel, trigger, mark}. |
+| `[overlay]` | `function(string, {state: Object, params: Object}): (Array\|Object\|Promise)` | contract 1.5: binds an overlay when it opens: the host asks its server for the overlay's panels (a bind request that names `overlay=&lt;id&gt;` with the state) and answers them (an array of PanelViews, or an object with `panels`); without it the overlay is drawn from the panels the ViewModel holds. host.post({panel, trigger, values}) posts a form (the host sends it with its own sign-in) and answers the FormAnswer; host.file(file, {accept, field, panel}) keeps a file a `file` field was given and answers its handle (text); the painter never uploads one |
 | `[rdp]` | `function({table: string, query?: Object, base?: string}, {asOf: *}): Object` | the page's source of a Data Protocol table for a dataset `{rdp: {table, query?, base?}}`: makes the drishti-data rdpSource (the view's as-of value is given while it reads the past); drishti-views imports nothing of drishti-data. Without it such a dataset's panels say so |
 | `[asOf]` | `(boolean\|Object)` | the view follows an as-of control: true (the page's shared bus) or a bus (or {bus}) that carries asof.changed; a past value marks the view historical (dv-historical, a banner line, the historical event) and, when it says actionsDisabled, refuses what writes (the blocked event); handle.past is the state (set(on, {value, actionsDisabled}) by hand). A ViewModel with historical: true starts so |
 | `[live]` | `import('./drishti_views-live.js').LiveOptions` | the view's live stream over drishti-events (subscribed after the first paint) |

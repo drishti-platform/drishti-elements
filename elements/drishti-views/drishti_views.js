@@ -3119,7 +3119,7 @@
         } else if (direct) {        // contract 1.5: a row's or a menu's own action: the effects it carries, run as an action's are (a disabled one runs nothing)
           const off = mark && typeof mark.disabled === 'string';
           found = { problems: off ? [{ code: 'RCH-5001', message: "action '" + (mark && mark.id) + "' is disabled: " + mark.disabled }] : [], effects: mark && Array.isArray(mark.effects) ? mark.effects.filter(isObject) : [], event: null };
-          where = { panel: String(id), trigger: trigger, action: mark && mark.id };
+          where = { panel: String(id), trigger: trigger, actionId: mark && mark.id };
         } else if (trigger === 'submit' || trigger === 'cancel' || trigger === 'action' || (pan && pan.kind === 'host')) {
           const panel = pan;
           found = resolveWire(panel, String(id), trigger, { mark: mark, values: values });
@@ -3145,7 +3145,7 @@
           return this.answer(id, ans, where);
         }
         if (trigger === 'change') { this.takeControl(String(control), value); }
-        const done = trigger === 'change' || trigger === 'submit' || trigger === 'cancel' ? this.state.run(found.effects, found.event) : trigger === 'action' || direct ? this.state.run(found.effects, found.event || null) : this.state.run(found.effects);
+        const done = trigger === 'change' || trigger === 'submit' || trigger === 'cancel' || (pan && pan.kind === 'host') ? this.state.run(found.effects, found.event) : trigger === 'action' || direct ? this.state.run(found.effects, found.event || null) : this.state.run(found.effects);
         await this.land(done, where, trigger === 'change' ? [{ id: String(control), value: value }] : []);
         return { effects: done.ran, problems: [], state: this.state.values() };
       }
