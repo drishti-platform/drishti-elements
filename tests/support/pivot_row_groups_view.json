@@ -1,0 +1,872 @@
+{
+ "ref": {
+  "kind": "portfolio",
+  "id": "SAMPLE"
+ },
+ "title": {
+  "pill": "Pivot \u00b7 Rates and Credit",
+  "id": "Rates and Credit",
+  "with": null
+ },
+ "strip": [],
+ "panels": [
+  {
+   "id": "nested",
+   "kind": "pivot",
+   "title": "MTM by desk, book and product family (USD), across currency",
+   "area": "main",
+   "inferred": false,
+   "data": {
+    "by": "DESK \u203a BOOK \u203a FAMILY",
+    "columns": [
+     "USD",
+     "EUR"
+    ],
+    "rows": [
+     {
+      "label": "RATES",
+      "cells": [
+       {
+        "text": "\u22121.9m",
+        "tone": "neg"
+       },
+       {
+        "text": "\u22121.5m",
+        "tone": "neg"
+       }
+      ],
+      "values": [
+       -1868676.0,
+       -1516248.0
+      ],
+      "total": {
+       "text": "\u22123.4m",
+       "tone": "neg"
+      },
+      "path": [
+       "RATES"
+      ],
+      "group": true
+     },
+     {
+      "label": "RATES-A",
+      "cells": [
+       {
+        "text": "685.8k",
+        "tone": "pos"
+       },
+       {
+        "text": "801.1k",
+        "tone": "pos"
+       }
+      ],
+      "values": [
+       685763.0,
+       801088.0
+      ],
+      "total": {
+       "text": "1.5m",
+       "tone": "pos"
+      },
+      "path": [
+       "RATES",
+       "RATES-A"
+      ],
+      "group": true
+     },
+     {
+      "label": "bond",
+      "cells": [
+       {
+        "text": "274.9k",
+        "tone": "pos"
+       },
+       {
+        "text": "\u221241.3k",
+        "tone": "neg"
+       }
+      ],
+      "values": [
+       274901.0,
+       -41321.0
+      ],
+      "total": {
+       "text": "233.6k",
+       "tone": "pos"
+      },
+      "path": [
+       "RATES",
+       "RATES-A",
+       "bond"
+      ],
+      "group": false
+     },
+     {
+      "label": "swap",
+      "cells": [
+       {
+        "text": "\u2212980.9k",
+        "tone": "neg"
+       },
+       {
+        "text": "546.2k",
+        "tone": "pos"
+       }
+      ],
+      "values": [
+       -980865.0,
+       546166.0
+      ],
+      "total": {
+       "text": "\u2212434.7k",
+       "tone": "neg"
+      },
+      "path": [
+       "RATES",
+       "RATES-A",
+       "swap"
+      ],
+      "group": false
+     },
+     {
+      "label": "future",
+      "cells": [
+       {
+        "text": "229.4k",
+        "tone": "pos"
+       },
+       {
+        "text": "\u2212519.9k",
+        "tone": "neg"
+       }
+      ],
+      "values": [
+       229371.0,
+       -519918.0
+      ],
+      "total": {
+       "text": "\u2212290.5k",
+       "tone": "neg"
+      },
+      "path": [
+       "RATES",
+       "RATES-A",
+       "future"
+      ],
+      "group": false
+     },
+     {
+      "label": "option",
+      "cells": [
+       {
+        "text": "1.2m",
+        "tone": "pos"
+       },
+       {
+        "text": "816.2k",
+        "tone": "pos"
+       }
+      ],
+      "values": [
+       1162356.0,
+       816161.0
+      ],
+      "total": {
+       "text": "2.0m",
+       "tone": "pos"
+      },
+      "path": [
+       "RATES",
+       "RATES-A",
+       "option"
+      ],
+      "group": false
+     },
+     {
+      "label": "RATES-B",
+      "cells": [
+       {
+        "text": "\u22122.6m",
+        "tone": "neg"
+       },
+       {
+        "text": "\u22122.3m",
+        "tone": "neg"
+       }
+      ],
+      "values": [
+       -2554439.0,
+       -2317336.0
+      ],
+      "total": {
+       "text": "\u22124.9m",
+       "tone": "neg"
+      },
+      "path": [
+       "RATES",
+       "RATES-B"
+      ],
+      "group": true
+     },
+     {
+      "label": "bond",
+      "cells": [
+       {
+        "text": "\u22121.1m",
+        "tone": "neg"
+       },
+       {
+        "text": "25.0k",
+        "tone": "pos"
+       }
+      ],
+      "values": [
+       -1108356.0,
+       24974.0
+      ],
+      "total": {
+       "text": "\u22121.1m",
+       "tone": "neg"
+      },
+      "path": [
+       "RATES",
+       "RATES-B",
+       "bond"
+      ],
+      "group": false
+     },
+     {
+      "label": "swap",
+      "cells": [
+       {
+        "text": "\u2212849.4k",
+        "tone": "neg"
+       },
+       {
+        "text": "\u2212506.4k",
+        "tone": "neg"
+       }
+      ],
+      "values": [
+       -849396.0,
+       -506388.0
+      ],
+      "total": {
+       "text": "\u22121.4m",
+       "tone": "neg"
+      },
+      "path": [
+       "RATES",
+       "RATES-B",
+       "swap"
+      ],
+      "group": false
+     },
+     {
+      "label": "future",
+      "cells": [
+       {
+        "text": "383.9k",
+        "tone": "pos"
+       },
+       {
+        "text": "\u22121.3m",
+        "tone": "neg"
+       }
+      ],
+      "values": [
+       383867.0,
+       -1340769.0
+      ],
+      "total": {
+       "text": "\u2212956.9k",
+       "tone": "neg"
+      },
+      "path": [
+       "RATES",
+       "RATES-B",
+       "future"
+      ],
+      "group": false
+     },
+     {
+      "label": "option",
+      "cells": [
+       {
+        "text": "\u2212980.6k",
+        "tone": "neg"
+       },
+       {
+        "text": "\u2212495.2k",
+        "tone": "neg"
+       }
+      ],
+      "values": [
+       -980554.0,
+       -495153.0
+      ],
+      "total": {
+       "text": "\u22121.5m",
+       "tone": "neg"
+      },
+      "path": [
+       "RATES",
+       "RATES-B",
+       "option"
+      ],
+      "group": false
+     },
+     {
+      "label": "CREDIT",
+      "cells": [
+       {
+        "text": "\u22125.6m",
+        "tone": "neg"
+       },
+       {
+        "text": "3.5m",
+        "tone": "pos"
+       }
+      ],
+      "values": [
+       -5589190.0,
+       3467736.0
+      ],
+      "total": {
+       "text": "\u22122.1m",
+       "tone": "neg"
+      },
+      "path": [
+       "CREDIT"
+      ],
+      "group": true
+     },
+     {
+      "label": "CREDIT-1",
+      "cells": [
+       {
+        "text": "\u22125.6m",
+        "tone": "neg"
+       },
+       {
+        "text": "3.5m",
+        "tone": "pos"
+       }
+      ],
+      "values": [
+       -5589190.0,
+       3467736.0
+      ],
+      "total": {
+       "text": "\u22122.1m",
+       "tone": "neg"
+      },
+      "path": [
+       "CREDIT",
+       "CREDIT-1"
+      ],
+      "group": true
+     },
+     {
+      "label": "bond",
+      "cells": [
+       {
+        "text": "\u2212595.1k",
+        "tone": "neg"
+       },
+       {
+        "text": "2.4m",
+        "tone": "pos"
+       }
+      ],
+      "values": [
+       -595081.0,
+       2448996.0
+      ],
+      "total": {
+       "text": "1.9m",
+       "tone": "pos"
+      },
+      "path": [
+       "CREDIT",
+       "CREDIT-1",
+       "bond"
+      ],
+      "group": false
+     },
+     {
+      "label": "swap",
+      "cells": [
+       {
+        "text": "\u22121.3m",
+        "tone": "neg"
+       },
+       {
+        "text": "745.1k",
+        "tone": "pos"
+       }
+      ],
+      "values": [
+       -1318191.0,
+       745061.0
+      ],
+      "total": {
+       "text": "\u2212573.1k",
+       "tone": "neg"
+      },
+      "path": [
+       "CREDIT",
+       "CREDIT-1",
+       "swap"
+      ],
+      "group": false
+     },
+     {
+      "label": "future",
+      "cells": [
+       {
+        "text": "\u22122.0m",
+        "tone": "neg"
+       },
+       {
+        "text": "1.1m",
+        "tone": "pos"
+       }
+      ],
+      "values": [
+       -2028840.0,
+       1087334.0
+      ],
+      "total": {
+       "text": "\u2212941.5k",
+       "tone": "neg"
+      },
+      "path": [
+       "CREDIT",
+       "CREDIT-1",
+       "future"
+      ],
+      "group": false
+     },
+     {
+      "label": "option",
+      "cells": [
+       {
+        "text": "\u22121.6m",
+        "tone": "neg"
+       },
+       {
+        "text": "\u2212813.7k",
+        "tone": "neg"
+       }
+      ],
+      "values": [
+       -1647078.0,
+       -813655.0
+      ],
+      "total": {
+       "text": "\u22122.5m",
+       "tone": "neg"
+      },
+      "path": [
+       "CREDIT",
+       "CREDIT-1",
+       "option"
+      ],
+      "group": false
+     }
+    ],
+    "totals": [
+     {
+      "text": "\u22127.5m",
+      "tone": "neg"
+     },
+     {
+      "text": "2.0m",
+      "tone": "pos"
+     },
+     {
+      "text": "\u22125.5m",
+      "tone": "neg"
+     }
+    ],
+    "agg": "sum",
+    "heat": false,
+    "min": -2028840.0,
+    "max": 2448996.0,
+    "more": 0,
+    "levels": [
+     "DESK",
+     "BOOK",
+     "FAMILY"
+    ],
+    "expand": 1,
+    "across": "CURRENCY"
+   },
+   "empty": false
+  },
+  {
+   "id": "open",
+   "kind": "pivot",
+   "title": "Trades by desk and book, every level open",
+   "area": "main",
+   "inferred": false,
+   "data": {
+    "by": "DESK \u203a BOOK",
+    "columns": [
+     "bond",
+     "swap",
+     "future",
+     "option"
+    ],
+    "rows": [
+     {
+      "label": "RATES",
+      "cells": [
+       {
+        "text": "22"
+       },
+       {
+        "text": "23"
+       },
+       {
+        "text": "16"
+       },
+       {
+        "text": "19"
+       }
+      ],
+      "values": [
+       22.0,
+       23.0,
+       16.0,
+       19.0
+      ],
+      "total": {
+       "text": "80"
+      },
+      "path": [
+       "RATES"
+      ],
+      "group": true
+     },
+     {
+      "label": "RATES-A",
+      "cells": [
+       {
+        "text": "8"
+       },
+       {
+        "text": "14"
+       },
+       {
+        "text": "10"
+       },
+       {
+        "text": "5"
+       }
+      ],
+      "values": [
+       8.0,
+       14.0,
+       10.0,
+       5.0
+      ],
+      "total": {
+       "text": "37"
+      },
+      "path": [
+       "RATES",
+       "RATES-A"
+      ],
+      "group": false
+     },
+     {
+      "label": "RATES-B",
+      "cells": [
+       {
+        "text": "14"
+       },
+       {
+        "text": "9"
+       },
+       {
+        "text": "6"
+       },
+       {
+        "text": "14"
+       }
+      ],
+      "values": [
+       14.0,
+       9.0,
+       6.0,
+       14.0
+      ],
+      "total": {
+       "text": "43"
+      },
+      "path": [
+       "RATES",
+       "RATES-B"
+      ],
+      "group": false
+     },
+     {
+      "label": "CREDIT",
+      "cells": [
+       {
+        "text": "11"
+       },
+       {
+        "text": "11"
+       },
+       {
+        "text": "11"
+       },
+       {
+        "text": "12"
+       }
+      ],
+      "values": [
+       11.0,
+       11.0,
+       11.0,
+       12.0
+      ],
+      "total": {
+       "text": "45"
+      },
+      "path": [
+       "CREDIT"
+      ],
+      "group": true
+     },
+     {
+      "label": "CREDIT-1",
+      "cells": [
+       {
+        "text": "11"
+       },
+       {
+        "text": "11"
+       },
+       {
+        "text": "11"
+       },
+       {
+        "text": "12"
+       }
+      ],
+      "values": [
+       11.0,
+       11.0,
+       11.0,
+       12.0
+      ],
+      "total": {
+       "text": "45"
+      },
+      "path": [
+       "CREDIT",
+       "CREDIT-1"
+      ],
+      "group": false
+     }
+    ],
+    "totals": [
+     {
+      "text": "33"
+     },
+     {
+      "text": "34"
+     },
+     {
+      "text": "27"
+     },
+     {
+      "text": "31"
+     },
+     {
+      "text": "125"
+     }
+    ],
+    "agg": "sum",
+    "heat": false,
+    "min": 5.0,
+    "max": 14.0,
+    "more": 0,
+    "levels": [
+     "DESK",
+     "BOOK"
+    ],
+    "expand": 99,
+    "across": "FAMILY"
+   },
+   "empty": false
+  },
+  {
+   "id": "flat",
+   "kind": "pivot",
+   "title": "Flat pivot with heat, one field down the side",
+   "area": "main",
+   "inferred": false,
+   "data": {
+    "by": "BOOK",
+    "columns": [
+     "bond",
+     "swap",
+     "future",
+     "option"
+    ],
+    "rows": [
+     {
+      "label": "RATES-A",
+      "cells": [
+       {
+        "text": "233.6k",
+        "tone": "pos"
+       },
+       {
+        "text": "\u2212434.7k",
+        "tone": "neg"
+       },
+       {
+        "text": "\u2212290.5k",
+        "tone": "neg"
+       },
+       {
+        "text": "2.0m",
+        "tone": "pos"
+       }
+      ],
+      "values": [
+       233580.0,
+       -434699.0,
+       -290547.0,
+       1978517.0
+      ],
+      "total": {
+       "text": "1.5m",
+       "tone": "pos"
+      }
+     },
+     {
+      "label": "RATES-B",
+      "cells": [
+       {
+        "text": "\u22121.1m",
+        "tone": "neg"
+       },
+       {
+        "text": "\u22121.4m",
+        "tone": "neg"
+       },
+       {
+        "text": "\u2212956.9k",
+        "tone": "neg"
+       },
+       {
+        "text": "\u22121.5m",
+        "tone": "neg"
+       }
+      ],
+      "values": [
+       -1083382.0,
+       -1355784.0,
+       -956902.0,
+       -1475707.0
+      ],
+      "total": {
+       "text": "\u22124.9m",
+       "tone": "neg"
+      }
+     },
+     {
+      "label": "CREDIT-1",
+      "cells": [
+       {
+        "text": "1.9m",
+        "tone": "pos"
+       },
+       {
+        "text": "\u2212573.1k",
+        "tone": "neg"
+       },
+       {
+        "text": "\u2212941.5k",
+        "tone": "neg"
+       },
+       {
+        "text": "\u22122.5m",
+        "tone": "neg"
+       }
+      ],
+      "values": [
+       1853915.0,
+       -573130.0,
+       -941506.0,
+       -2460733.0
+      ],
+      "total": {
+       "text": "\u22122.1m",
+       "tone": "neg"
+      }
+     }
+    ],
+    "totals": [
+     {
+      "text": "1.0m",
+      "tone": "pos"
+     },
+     {
+      "text": "\u22122.4m",
+      "tone": "neg"
+     },
+     {
+      "text": "\u22122.2m",
+      "tone": "neg"
+     },
+     {
+      "text": "\u22122.0m",
+      "tone": "neg"
+     },
+     {
+      "text": "\u22125.5m",
+      "tone": "neg"
+     }
+    ],
+    "agg": "sum",
+    "heat": true,
+    "min": -2460733.0,
+    "max": 1978517.0,
+    "more": 0
+   },
+   "empty": false
+  }
+ ],
+ "keys": [],
+ "provenance": {
+  "layout": "Sutra pivot-row-groups v1",
+  "fingerprint": "c105\u202627c4",
+  "source": "studio sample JSON",
+  "generation": 0,
+  "fetchedAt": "2026-12-04T18:12:39.949085243Z",
+  "live": false,
+  "businessDate": null,
+  "updatedAt": null,
+  "staleAfter": null,
+  "stale": false,
+  "sutra": "pivot-row-groups",
+  "masked": 0,
+  "maskedPanels": []
+ },
+ "timings": {
+  "fetch": 0.0,
+  "layout": 0.17,
+  "links": 0.05,
+  "bind": 4.53,
+  "total": 4.75
+ },
+ "contract": "1.0"
+}
