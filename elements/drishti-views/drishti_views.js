@@ -219,7 +219,7 @@
       if (typeof name !== 'string' || !name) { return; }
       const slot = h(ctx.doc, 'span', { cls: 'dv-ic', attrs: { 'aria-hidden': 'true' } });
       el.insertBefore(slot, el.firstChild);
-      ctx.library('drishti-views:pages').then((P) => P.icon(slot, name)).catch(() => slot.remove());
+      ctx.library('drishti-views:icons').then((I) => I.icon(slot, name)).catch(() => slot.remove());
     }
     function textList(cell) {
       return Array.isArray(cell.text) && cell.text.length ? cell.text.filter((t) => t !== null && t !== undefined && t !== '').map(String) : null;

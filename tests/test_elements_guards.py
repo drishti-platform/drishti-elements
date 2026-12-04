@@ -34,8 +34,9 @@ GENERIC = ("drishti-core", "drishti-grid", "drishti-chart", "drishti-inputs", "d
            "drishti-views")
 DOMAIN_WORDS = re.compile(r"\b(?:VaR|VAR|var\d\d|ES|EEPE|EPE|PFE|MTM|DV01|FRTB|SIMM|P&L|[Ee]xposures?|[Bb]acktest\w*|Basel|[Tt]raffic light"
                           r"|[Nn]etting|[Cc]ounterpart(?:y|ies)|risk\.[a-z-]+)\b")
-# Documentation only: the generated manifest names every library with its title .
-DOMAIN_DOCS = {"drishti-core/src/drishti_manifest.js"}
+# Documentation only: the generated manifest names every library with its title; the generated icon data holds Rachana's closed set of icon names
+# (counterparty, exposure among them: names as data, the one table of drishti-rachana's spec/1/icons.yaml, no logic).
+DOMAIN_DOCS = {"drishti-core/src/drishti_manifest.js", "drishti-views/src/drishti_icons-data.js"}
 
 
 def _domain_words(text):

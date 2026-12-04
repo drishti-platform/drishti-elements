@@ -25542,7 +25542,7 @@ Returns `HTMLElement`.
 
 #### `iconInto(ctx, el, name)`
 
-An icon (contract 1.5: an icon name on a panel, action, tab or alert) put in an element, aria-hidden: the text beside it names the thing. The set is the pages part's, loaded the first time a view has an icon; a name it does not have draws none.
+An icon (contract 1.5: an icon name on a panel, action, tab or alert) put in an element, aria-hidden: the text beside it names the thing. The set is the icons part's (the one icon library), loaded the first time a view has an icon; a name it does not have draws none.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -27174,10 +27174,6 @@ Returns `PresentView`: update(panel), dispose().
 
 The part's name.
 
-#### `ICON_NAMES`
-
-The icon names the part draws: Rachana's closed set.
-
 #### `PAGE_KINDS`
 
 The kinds the part draws.
@@ -27194,6 +27190,70 @@ Draws one panel of a page kind into its body.
 | `ctx` | `Object` | the painter's context |
 
 Returns `{dispose(): void}`.
+
+### drishti_icons.js
+
+#### `ICONS_PART`
+
+The part's name.
+
+#### `ICON_NAMES`
+
+Rachana's icon names (the closed set of language level 1.4 and its additions), sorted.
+
+#### `ICON_IDS`
+
+Every Bootstrap Icons id the part draws, sorted.
+
+#### `ICON_TABLE`
+
+Rachana icon name to Bootstrap Icons id: the one table.
+
+#### `iconId(name)`
+
+The Bootstrap Icons id a name draws as: a Rachana name's id, else the name itself when it is an id the part has; '' for neither.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `string`.
+
+#### `hasIcon(name)`
+
+Whether the part draws a name.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | a Rachana icon name or a Bootstrap Icons id |
+
+Returns `boolean`.
+
+#### `iconEl(name, doc)`
+
+An icon: an aria-hidden SVG one em square in the colour of the text beside it (fill: currentColor); null for a name the part does not have. The one API of every caller: the painter, the Shell and a host page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | a Rachana icon name (limit, breach, counterparty, gene) or a Bootstrap Icons id (gear-wide-connected) |
+| `[doc]` | `Document` | the document that will own it; default the global one |
+
+Returns `?SVGElement`.
+
+```js
+const ic = Drishti.elements.views_icons.iconEl('limit'); button.prepend(ic);
+```
+
+#### `icon(slot, name)`
+
+Draws an icon into an (aria-hidden) slot; a name the part does not have removes the slot, so the words beside it stand alone.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `slot` | `HTMLElement` |  |
+| `name` | `string` |  |
+
+Returns `boolean`: whether the name is drawn.
 
 ### drishti_overlays.js
 
@@ -27471,7 +27531,7 @@ The `panel.data` of a `sequence` panel (`critical` is a boolean field).
 | `[mode]` | `string` | the mode the request decided (full, bare, embed, print); wins over the page's ask and the model's |
 | `[routes]` | `Object&lt;string, string&gt;` | the host's addresses of the chrome's own tools, each a template of {name} words filled and encoded: home, command ({q}), asof ({date}, {known}, {path}), live and pause ({current}, {path}), approvals, bell, server ({id}), servers, signIn, signInHelp, enter; a tool with none is a button that raises its event |
 | `[fromParam]` | `string` | the query word that carries the page's address on the home link of someone signed in (none: no address) |
-| `[icon]` | `(string\|function(Document, string): ?Node)` | the model's icon names: a class prefix of the host's icon font ('bi bi-'), or a function; default: the pages part's icon set by the nearest name |
+| `[icon]` | `(string\|function(Document, string): ?Node)` | the model's icon names: a class prefix of the host's icon font ('bi bi-', kept as a fallback), or a function; default: the icons part (Bootstrap Icons drawn as SVG), by the name or the nearest name |
 | `[mark]` | `function(Document): Node` | the host's brand mark, drawn before the name when the model has no logo |
 | `[links]` | `{route: function(Object): ?string}` | a breadcrumb's RouteRef as an address (as the painter's links.route) |
 | `[allowed]` | `function(string): boolean` | answers a head tool's requires |
