@@ -222,11 +222,16 @@ def test_the_person_s_menu_the_packs_the_date_and_live(browsers):
     run(browsers, body)
 
 
-def test_the_section_tabs_and_the_rail_are_drawn_on_the_pages_they_hold(browsers):
+@pytest.mark.parametrize("theme", ["light", "terminal"])
+def test_the_section_tabs_and_the_rail_are_drawn_on_the_pages_they_hold(browsers, theme):
     async def body(pg):
         tabs = await ev(pg, "[R.querySelector('nav.dsh-tabs').getAttribute('aria-label'), R.querySelectorAll('nav.dsh-tabs a').length, [...R.querySelectorAll('nav.dsh-tabs a[aria-current=page]')].map((a) => a.textContent), R.querySelector('nav.dsh-rail'), !!R.querySelector('footer')]")
         assert tabs == ["Sections", len(MODEL["section_tabs"]), ["Users"], None, True]
         assert await ev(pg, "R.querySelector('nav.dsh-tabs a').getAttribute('title')") == MODEL["section_tabs"][0]["desc"]
+        await pg.evaluate("window.__shell.shell.update({ model: Object.assign({}, window.__shell.model, { section_label: 'Administration' }) })")       # the host names its strip
+        assert await ev(pg, "R.querySelector('nav.dsh-tabs').getAttribute('aria-label')") == "Administration"
+        await pg.evaluate("window.__shell.shell.update({ model: Object.assign({}, window.__shell.model, { section_label: '' }) })")
+        assert await ev(pg, "R.querySelector('nav.dsh-tabs').getAttribute('aria-label')") == "Sections"
         await pg.evaluate("window.__shell.shell.update({ page: { chrome: 'full', section: 'admin.roles' } })")       # the page names its section
         assert await ev(pg, "[...R.querySelectorAll('nav.dsh-tabs a[aria-current=page]')].map((a) => a.textContent)") == ["Roles"]
         await pg.evaluate("window.__shell.shell.update({ page: null, model: Object.assign({}, window.__shell.model, { path: '/t' }) })")
@@ -240,7 +245,7 @@ def test_the_section_tabs_and_the_rail_are_drawn_on_the_pages_they_hold(browsers
         assert len(await events(pg, "keys")) == 1
         await shot(pg, "shell-rail.png")
         assert await ev(pg, "document.getElementById('hx-content').closest('main') !== null")         # the page's content stays in the main region through every update
-    run(browsers, body)
+    run(browsers, body, "theme=" + theme)
 
 
 def test_the_page_asks_a_title_a_breadcrumb_notices_and_head_tools(browsers):

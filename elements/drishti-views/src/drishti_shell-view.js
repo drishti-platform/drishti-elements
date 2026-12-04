@@ -36,7 +36,8 @@ let seq = 0;
 
 /**
  * @typedef {Object} PageShellOptions
- * @property {Object} model the shell model the host's server built for this request: mode, path, brand, user, menus, section_tabs, rail, footer, public_nav,
+ * @property {Object} model the shell model the host's server built for this request: mode, path, brand, user, menus, section_tabs, rail, section_label (the name of
+ *   the tabs or the rail, as the host's own pages name them: "Administration"; default: Sections, Section), footer, public_nav,
  *   servers, packs, business_date, notices, themes and phone (the same JSON the host's own templates draw)
  * @property {Object} [page] what the page asks of its chrome: ViewModel.page ({title, breadcrumb, section, notices, tools, chrome})
  * @property {string} [mode] the mode the request decided (full, bare, embed, print); wins over the page's ask and the model's

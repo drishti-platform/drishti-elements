@@ -343,7 +343,7 @@
       const kids = items.map((t, i) => sh.link(t.href, rail ? 'dsh-rlink' : 'dsh-tab', [sh.icon(t.icon), h(doc, 'span', { text: t.label })],
         { title: t.desc || null, 'aria-current': i === at ? 'page' : null, 'data-tab': t.id || null }));
       if (rail) { kids.push(sh.btn('dsh-rlink dsh-rkeys', [sh.icon('keyboard'), h(doc, 'span', {}, [sh.say('shKeys') + ' ', h(doc, 'kbd', { text: '?' })])], { 'aria-label': sh.say('shRailKeys'), 'data-sh-tool': 'keys' }, () => sh.emit('keys', {}))); }
-      return h(doc, 'nav', { cls: rail ? 'dsh-rail' : 'dsh-tabs', attrs: { 'aria-label': sh.say(rail ? 'shRail' : 'shSections') } }, kids);
+      return h(doc, 'nav', { cls: rail ? 'dsh-rail' : 'dsh-tabs', attrs: { 'aria-label': (typeof sh.m.section_label === 'string' && sh.m.section_label) || sh.say(rail ? 'shRail' : 'shSections') } }, kids);
     }
     function headTool(sh, a) {
       const doc = sh.doc, no = typeof a.disabled === 'string' && a.disabled ? a.disabled : (a.requires && typeof sh.o.allowed === 'function' && !sh.o.allowed(a.requires) ? ' ' : '');

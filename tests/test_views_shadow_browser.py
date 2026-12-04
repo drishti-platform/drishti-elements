@@ -108,3 +108,16 @@ def test_a_form_field_of_type_bool_is_a_checkbox_and_the_required_mark_is_not_in
         assert got[0] == "text" and got[1] is True and got[2] == "checkbox" and got[3] == ["Name", "Active"], got
         assert got[4].startswith('" *"'), got                      # drawn by the sheet (the alternative text, where supported, keeps it out of the name)
     run(browsers, body, "view=V001&theme=" + theme)
+
+
+@pytest.mark.parametrize("theme", THEMES)
+def test_the_items_of_a_group_without_a_title_sit_at_the_panels_own_level(browsers, theme):
+    async def body(pg):
+        titled = panel("titled", "group", {"layout": "stack", "groups": [{"title": "Desk", "panels": [kv("a")]}], "more": 0})
+        bare = panel("bare", "group", {"layout": "stack", "groups": [{"title": "Loads", "panels": [kv("b"), panel("c", "kv", {"fields": [{"label": "A", "text": "1"}]}, title="")]},
+                                                                    {"title": "", "panels": [kv("d")]}], "more": 0}, title="")
+        await paint(pg, [titled, bare], {"headingLevel": 1})
+        out = {h[1]: h[0] for h in await ev(pg, OUTLINE) if h[0] > 1}
+        assert out == {"titled": 2, "Desk": 3, "a": 4, "Loads": 2, "b": 3, "d": 2}, out
+        assert "c" not in out
+    run(browsers, body, "view=V001&theme=" + theme)
