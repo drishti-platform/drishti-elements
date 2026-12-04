@@ -46,6 +46,16 @@ columns and with the filter box, survive a patch, and are cleared from the table
 goes across and the series to choose, and the chart card's data table and export (drishti-chart's `openTableChart`, which a page can call
 on any rows). A grid's "Chart the range" (its context menu) opens the same dialog. The view raises `filter` and `chart-table` events.
 
+`tableTools: { tree: true, menus: true }` gives tables the parts of Drishti's console. **tree**: a table whose rows have `children` (and no row pick,
+event, drill place or row action, and no `select: multi`) is drawn by drishti-tree's table tree, loaded when the table is drawn (the `tabletools` part): the
+tree grid (drishti-grid's tree data, with the grid's own column menus: sort among siblings, hide, pin) or the org chart of the same rows, a switch between
+them (`Tree grid`, `Org chart`, `aria-pressed`), a filter box that keeps the rows that match and their ancestors, and the footer (the producer's `total` and
+`more`). A chain (one top row, one child each) opens as the org chart, any other as the grid, unless `data.mode` is `grid` or `org`. Every cell is the
+producer's own (text, tone, link, mask); nothing is summed, and the filter only shows and hides rows. The mode, the open rows and the filter survive a patch.
+**menus**: a menu button on each column heading of a flat table (sort ascending or descending, clear the sort, hide the column, pin the columns up to this one so
+they stay in view, show every column), a menu of the ARIA pattern (Up, Down, Home, End, Enter, Escape). The pivot button of a table that names its source
+(`data.pivot.source`, the host's `links.pivot`) stays beside either drawing. Both tools are off unless the host asks; the view raises `columnmenu` events.
+
 A view's `controls` (filters, inputs, toggles) are drawn by the painter with drishti-inputs' components, in the bar under the title line,
 a side bar or a panel's header. A pick tells the page first (`control-change`: `{control, value, values, query}`), runs the control's
 effects, then asks `host.bind` with every value the reader set (`ctl.<id>`) and draws again only the panels the control reads; a view
@@ -230,7 +240,7 @@ Also exported: `validate(viewModel, { strict })` answering `{ok, issues}` (an is
 | `host` | `{ notify, run, bind, check, confirm, allowed }`: the host's hooks for effects, the next bind, a form's check, a confirmation and a button's right |
 | `libraries`, `engine`, `gl` | the libraries a kind draws with, the chart engine's loader and the 3D engine's loader, when the host loads them its own way |
 | `geo`, `mapsBase` | the map helper and the folder of the map shapes ([Maps](#maps)) |
-| `tableTools` | `{ filters, chart }`: column funnels and Chart any table |
+| `tableTools` | `{ filters, chart, tree, menus }`: column funnels, Chart any table, the tree grid and org chart of tables with children, column menus |
 | `label` | the region's accessible name (default: the title) |
 
 **Events** (on the handle, and as DOM events `elements-view:<name>` on the container; `link` and `key` are cancelable): `ready`, `error`, `issues`,
