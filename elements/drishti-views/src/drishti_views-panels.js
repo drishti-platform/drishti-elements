@@ -20,7 +20,7 @@
    error state and the rest of the view drawn. Never a blank panel. */
 import { h, showState, stateBlock, noticeSlot } from '../../drishti-core/src/drishti_index.js';
 import { kindOf } from './drishti_views-kinds.js';
-import { say } from './drishti_views-cells.js';
+import { say, iconInto } from './drishti_views-cells.js';
 import { drawActions, drawBulk, bulkCount } from './drishti_views-forms.js';
 import { PRESENTS } from './drishti_views-present.js';
 
@@ -46,7 +46,7 @@ function stateOf(p) {
   if (c === 'computing' && !last) { return 'computing'; }
   if (p.phone && typeof p.phone === 'object' && ((p.phone.spark && typeof p.phone.spark === 'object') || Array.isArray(p.phone.list))) { return 'phone'; }      // the server's phone tier: a glance, not the whole panel
   if (p.load === 'visible' && p.empty !== true && (p.data === null || p.data === undefined)) { return 'lazy'; }       // contract 1.4: drawn when near the viewport
-  if (p.empty === true || p.data === null || p.data === undefined) { return 'empty'; }
+  if ((p.empty === true && !(p.kind === 'image' && p.data)) || p.data === null || p.data === undefined) { return 'empty'; }      // an image the host did not resolve is drawn: its alt words
   return kindOf(p.kind) ? 'ready' : 'unknown-kind';
 }
 
@@ -97,6 +97,7 @@ export class PanelFrame {
     el.classList.toggle('dv-bare', !!bare);
     if (bare) { el.setAttribute('data-present', bare); } else { el.removeAttribute('data-present'); }
     this.title.textContent = typeof panel.title === 'string' && panel.title ? panel.title : this.id;
+    iconInto(ctx, this.title, panel.icon);
     this.headTags(panel);
     drawActions(ctx, panel, this.acts);
     drawBulk(ctx, panel, this.bulk);

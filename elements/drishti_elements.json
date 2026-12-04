@@ -214,6 +214,13 @@
         "makers": {
           "file": "drishti_views-makers.js",
           "entry": "src/drishti_makers.js"
+        },
+        "pages": {
+          "file": "drishti_views-pages.js",
+          "entry": "src/drishti_pages.js",
+          "css": [
+            "elements/drishti-views/drishti_views-pages.css"
+          ]
         }
       }
     }

@@ -29,12 +29,12 @@
   if (q.get('width')) { el.style.setProperty('width', Number(q.get('width')) + 'px'); }
   H.options = {
     shadow: q.get('shadow') !== '0', density: q.get('density') || undefined, keys: true,
-    links: { href: (l) => (l && l.kind === 'order' ? '#order-' + l.id : null), resolveView: () => H.vectors.views.find((v) => v.id === 'V002').view }
+    links: { href: (l) => (l && l.kind === 'order' ? '#order-' + l.id : null), route: (r) => (r && r.route === 'known' ? '#route-known' : null), resolveView: () => H.vectors.views.find((v) => v.id === 'V002').view }
   };
   H.paint = (view, extra) => {
     H.handle = V.paint(el, view, Object.assign({}, H.options, extra || {}));
-    ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'point'].forEach((n) => H.handle.on(n, (e) => {
-      H.events.push({ type: n, code: e.detail && e.detail.code, detail: n === 'issues' ? e.detail.issues.length : (n === 'link' ? e.detail.link : (n === 'key' ? e.detail.key : (n === 'pick' ? e.detail.pick : (n === 'point' ? e.detail : null)))) });
+    ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'point', 'route', 'host'].forEach((n) => H.handle.on(n, (e) => {
+      H.events.push({ type: n, code: e.detail && e.detail.code, detail: n === 'issues' ? e.detail.issues.length : (n === 'link' ? e.detail.link : (n === 'key' ? e.detail.key : (n === 'pick' ? e.detail.pick : (n === 'point' || n === 'route' || n === 'host' ? e.detail : null)))) });
     }));
     return H.handle.ready;
   };

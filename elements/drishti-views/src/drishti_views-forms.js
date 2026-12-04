@@ -20,7 +20,7 @@
    fires its place in the panel's list; confirm asks first; a requires is enabled only when the host's allowed hook answers true (no hook, or any other answer: disabled). */
 import { h, buttonEl, openDialog, closeDialog, isObject } from '../../drishti-core/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
-import { say } from './drishti_views-cells.js';
+import { say, iconInto } from './drishti_views-cells.js';
 import { formFields } from './drishti_views-state.js';
 
 const list = (x) => (Array.isArray(x) ? x : []);
@@ -146,6 +146,7 @@ export function drawActions(ctx, panel, into) {
     if (a.bulk === true) { return; }                          // a bulk action lives in the bulk bar of a select: multi panel (drawBulk)
     const past = !!(ctx.readOnly && ctx.readOnly()), allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
     const b = buttonEl(doc, { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { 'data-action': String(a.id), disabled: allowed && !past ? null : '', 'data-historical-off': allowed && past ? '' : null } });
+    iconInto(ctx, b, a.icon);
     b.addEventListener('click', () => {
       const go = () => ctx.fire(String(panel.id), 'action', i);
       if (a.confirm === true || (typeof a.confirm === 'string' && a.confirm)) { ctx.ask(typeof a.confirm === 'string' ? a.confirm : say(ctx.messages, 'sure', { label: String(a.label) })).then((ok) => { if (ok) { go(); } }); } else { go(); }
@@ -174,6 +175,7 @@ export function drawBulk(ctx, panel, into) {
     if (a.bulk !== true) { return; }
     const allowed = typeof a.requires !== 'string' || !a.requires || ctx.allowed(a.requires);
     const b = buttonEl(doc, { cls: 'dv-btn' + (a.tone ? ' dv-t-' + a.tone : ''), text: String(a.label), attrs: { 'data-action': String(a.id), 'data-bulk': '', 'data-denied': allowed ? null : '' } });
+    iconInto(ctx, b, a.icon);
     b.addEventListener('click', () => {
       const go = () => ctx.fire(String(panel.id), 'action', i);
       if (a.confirm === true || (typeof a.confirm === 'string' && a.confirm)) { ctx.ask(typeof a.confirm === 'string' ? a.confirm : say(ctx.messages, 'sure', { label: String(a.label) })).then((ok) => { if (ok) { go(); } }); } else { go(); }

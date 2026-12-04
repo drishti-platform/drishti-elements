@@ -19,7 +19,7 @@
 import { h, rovingTabindex } from '../../drishti-core/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
 import { PanelFrame } from './drishti_views-panels.js';
-import { drawCell, say } from './drishti_views-cells.js';
+import { drawCell, say, iconInto } from './drishti_views-cells.js';
 
 /** How deep tabs may nest panels. */
 export const MAX_NESTING = 4;
@@ -50,7 +50,7 @@ class TabsView {
       const title = typeof t.title === 'string' && t.title ? t.title : String(i + 1);
       const tid = ctx.uid('tab-' + panel.id + '-' + i), pid = ctx.uid('tabp-' + panel.id + '-' + i);
       const pane = h(doc, columns ? 'section' : 'div', { cls: 'dv-tabpane', attrs: columns ? { 'aria-label': title } : { role: 'tabpanel', id: pid, 'aria-labelledby': tid, tabindex: '0' } });
-      if (columns) { pane.appendChild(h(doc, 'h4', { cls: 'dv-tabpane-h', text: title })); }
+      if (columns) { const hd = h(doc, 'h4', { cls: 'dv-tabpane-h', text: title }); iconInto(ctx, hd, t.icon); pane.appendChild(hd); }
       const fields = list(t.fields);
       if (fields.length) {
         const dl = h(doc, 'dl', { cls: 'dv-kv' });
@@ -66,6 +66,7 @@ class TabsView {
       });
       if (strip) {
         const b = h(doc, 'button', { cls: 'dv-tab', text: title, attrs: { type: 'button', role: 'tab', id: tid, 'aria-controls': pid }, on: { click: () => this.show(i) } });
+        iconInto(ctx, b, t.icon);
         this.buttons.push(b);
         strip.appendChild(b);
       }

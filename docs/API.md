@@ -25530,6 +25530,28 @@ Draws a Link around a node: an address when the host's links.href answers one (a
 
 Returns `HTMLElement`.
 
+#### `iconInto(ctx, el, name)`
+
+An icon (contract 1.5: an icon name on a panel, action, tab or alert) put in an element, aria-hidden: the text beside it names the thing. The set is the pages part's, loaded the first time a view has an icon; a name it does not have draws none.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the paint's context |
+| `el` | `HTMLElement` |  |
+| `name` | `*` |  |
+
+Returns `void`.
+
+#### `safeHref(u)`
+
+An address made safe for an href, or null (javascript:, data: and the like are refused).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `u` | `*` |  |
+
+Returns `?string`.
+
 #### `LAZY_MESSAGES`
 
 The words of the painters that load later (the makers part adds them when it loads); a host's own messages still win.
@@ -26265,6 +26287,12 @@ Returns `boolean`.
 #### `MAX_NESTING`
 
 How deep tabs may nest panels.
+
+### drishti_views-pagekinds.js
+
+#### `PAGE_KINDS`
+
+The kinds the pages part draws.
 
 ### drishti_views-charts.js
 
@@ -27044,6 +27072,33 @@ Draws one panel of a dataset or flow kind: loads the kind's library and its shee
 | `ctx` | `Object` | the painter's context |
 
 Returns `Promise&lt;Object&gt;} {component, change(c), destroy()`.
+
+### drishti_pages.js
+
+#### `PAGES_PART`
+
+The part's name.
+
+#### `ICON_NAMES`
+
+The icon names the part draws: Rachana's closed set.
+
+#### `PAGE_KINDS`
+
+The kinds the part draws.
+
+#### `paint(kind, body, panel, ctx)`
+
+Draws one panel of a page kind into its body.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `kind` | `string` |  |
+| `body` | `HTMLElement` |  |
+| `panel` | `Object` |  |
+| `ctx` | `Object` | the painter's context |
+
+Returns `{dispose(): void}`.
 
 ### Types of drishti-views
 

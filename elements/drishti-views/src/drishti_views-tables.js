@@ -133,6 +133,8 @@ class TableView {
     marksOf(panel).forEach((m, i) => { if (hasEffects(m)) { this.marks.set(m, i); } });
     this.columns = list(d.columns).length ? list(d.columns).map(String) : (list(d.levels)[0] && list(list(d.levels)[0].columns)) || [];
     this.numeric = list(d.numeric);
+    const acts = (rows) => rows.some((r) => r && typeof r === 'object' && (list(r.actions).length || acts(list(r.children))));
+    this.hasActs = acts(list(d.rows));                           // contract 1.5: Row.actions, drawn in a last column by the pages part
     const place = this.ctx.place ? this.ctx.place(panel.id) : null;
     this.wraps = this.columns.map((c) => !!place && Array.isArray(place.wrap) && place.wrap.indexOf(c) >= 0);   // layout.place wrap: header labels of the free-text columns that wrap
     this.draws = drawsOf(place, this.columns);                    // layout.place draw hints: a column's cells drawn (spark, bullet, strip, chip, toned)
@@ -169,6 +171,7 @@ class TableView {
         on: { click: (e) => this.menu(i, e.currentTarget) } }) : null;
       tr.appendChild(h(doc, 'th', { cls: [this.numeric[i] ? 'dv-num' : '', this.wraps[i] ? 'dv-wrap' : ''].filter(Boolean).join(' ') || null, attrs: { scope: 'col', 'aria-sort': dir || null } }, [btn, funnel]));
     });
+    if (this.hasActs) { tr.appendChild(h(doc, 'th', { cls: 'dv-ra', attrs: { scope: 'col' } }, [h(doc, 'span', { cls: 'drishti-visually-hidden', text: say(this.ctx.messages, 'rowActions') })])); }
     this.clearBtn.hidden = !this.cf.size;
     this.bar.hidden = this.filter.hidden && this.chartBtn.hidden && this.clearBtn.hidden;
     while (this.thead.firstChild) { this.thead.removeChild(this.thead.firstChild); }
@@ -241,7 +244,7 @@ class TableView {
     while (this.tbody.firstChild) { this.tbody.removeChild(this.tbody.firstChild); }
     out.forEach((tr) => this.tbody.appendChild(tr));
     this.box.classList.toggle('dv-tbl-none', !count);
-    if (!count) { this.tbody.appendChild(h(doc, 'tr', { cls: 'dv-empty-row' }, [h(doc, 'td', { text: this.d.emptyLabel || say(this.ctx.messages, 'noData'), attrs: { colspan: String(Math.max(1, this.columns.length) + (this.multi ? 1 : 0)) } })])); }
+    if (!count) { this.tbody.appendChild(h(doc, 'tr', { cls: 'dv-empty-row' }, [h(doc, 'td', { text: this.d.emptyLabel || say(this.ctx.messages, 'noData'), attrs: { colspan: String(Math.max(1, this.columns.length) + (this.multi ? 1 : 0) + (this.hasActs ? 1 : 0)) } })])); }
     const left = all - Math.min(all, this.shown);
     this.more.hidden = left <= 0;
     this.more.textContent = say(this.ctx.messages, 'showMore', { count: formatCount(Math.min(left, PAGE_ROWS)) });
@@ -286,6 +289,11 @@ class TableView {
       td.appendChild(cell);
       if (i === 0 && dr >= 0 && r.kids) { td.appendChild(h(doc, 'span', { cls: 'dv-dr-n', text: ' ' + formatCount(r.kids) + ' ▸', attrs: { 'aria-hidden': 'true' } })); }
       if (!this.wraps[i] && cell.textContent && !td.title) { td.title = cell.textContent; }      // a cell the width cuts reads in full on hover
+      tr.appendChild(td);
+    }
+    if (this.hasActs) {
+      const td = h(doc, 'td', { cls: 'dv-ra' });
+      if (list(r.actions).length) { this.ctx.library('drishti-views:pages').then((P) => P.rowActions(this.ctx, String(this.panel.id), td, r.actions)).catch(() => undefined); }
       tr.appendChild(td);
     }
     return tr;

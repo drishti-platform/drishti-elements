@@ -39,8 +39,8 @@ import { Controls, controlValues, controlQuery } from './drishti_views-controls.
 export const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
 
 const HANDLES = new WeakMap();
-const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra', 'phone-all'];
-const CANCELABLE = { link: true, key: true };
+const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra', 'phone-all', 'route'];
+const CANCELABLE = { link: true, key: true, route: true };
 let counter = 0;
 
 /**
@@ -151,6 +151,10 @@ export class ViewHandle {
       sutraHref: (name, version, ref) => (o.links && typeof o.links.sutra === 'function' ? safeHref(o.links.sutra(name, version, ref)) : null),   // host hook: where a Sutra opens
       drillAt: (id) => (typeof o.drillAt === 'function' ? o.drillAt(id) : ''),                                                          // host hook: the address of the drill level to open first ("1.6")
       open: (link, how) => self.openLink(link, how),
+      frame: (c, p) => new PanelFrame(c, p),                      // a panel's own frame in a context (a group draws its panels in frames of their own)
+      routeHref: (ref) => (o.links && typeof o.links.route === 'function' ? safeHref(o.links.route(ref)) : null),      // contract 1.5: host hook: the address of a RouteRef; the painter never builds one
+      route: (ref) => self.emit('route', { route: ref }),                                                                // the cancelable route event: the host navigates; false when a listener cancelled it
+      styles: (name) => self.styles(name),
       emit: (name, detail) => self.emit(name, detail),
       selecting: (id) => !!(self.vm && Array.isArray(self.vm.selects) && self.vm.selects.some((x) => x && String(x.panel) === String(id) && x.by)),
       key: (k) => self.pressKey(k),
@@ -160,7 +164,6 @@ export class ViewHandle {
       charts: () => self.charts(),
       tools: Object.assign({ filters: false, chart: false }, o.tableTools || {}),
       chartTable: (table, opener) => self.chartTable(table, opener),
-      styles: (name) => self.styles(name),
       lazy: (id, el) => self.watchLazy(id, el),
       readOnly: () => !!(self.past && self.past.readOnly),
       selected: (id) => (self.picks.get(String(id)) || []).slice(),
@@ -331,7 +334,10 @@ export class ViewHandle {
     if (this.options.label) { this.root.setAttribute('aria-label', this.options.label); this.root.removeAttribute('aria-labelledby'); }
     this.controls = this.options.controls === false ? null : new Controls(this, vm.controls, { drawn: panels.map((p) => String(p.id)), all: !only });
     const side = this.controls ? this.controls.mount(this.screen, this.frames, focus) : null;
-    this.root.append(this.screen.element, side ? h(this.ctx.doc, 'div', { cls: 'dv-ctl-split' }, [side, this.layout.element]) : this.layout.element);
+    const ps = vm.pageState && typeof vm.pageState === 'object' ? vm.pageState : null;
+    const page = ps ? h(doc, 'div', { cls: 'dv-pagestate' }) : this.layout.element;      // contract 1.5: a whole-page state is drawn in place of the body, announced as an alert
+    if (ps) { Promise.all([this.library('drishti-views:pages'), this.styles('drishti-views:pages')]).then(([P]) => { if (this.vm === vm) { page.appendChild(P.alertEl(this.ctx, ps, true)); } }).catch((e) => this.emit('error', { code: 'view.pagestate', error: e })); }
+    this.root.append(this.screen.element, side ? h(this.ctx.doc, 'div', { cls: 'dv-ctl-split' }, [side, page]) : page);
     this.screen.back.hidden = !this.history.length;
     this.layout.fit(this.width || 1280);
     this.layout.mounted();
@@ -608,6 +614,10 @@ export class ViewHandle {
       found = resolveWire(null, String(control), 'change', { control: ctl || null, value: value });
       where = { control: String(control), trigger: 'change', value: value };
       id = control;
+    } else if (trigger === 'row-action') {        // contract 1.5: a row's own action: the effects the row carries, run as an action's are
+      const fx = mark && Array.isArray(mark.effects) ? mark.effects.filter(isObject) : [];
+      found = { problems: [], effects: fx, event: null };
+      where = { panel: String(id), trigger: 'row-action', action: mark && mark.id };
     } else if (trigger === 'submit' || trigger === 'cancel' || trigger === 'action') {
       const frame = this.frames.get(String(id)), panel = frame ? frame.panel : null;
       found = resolveWire(panel, String(id), trigger, { mark: mark, values: values });
@@ -629,7 +639,7 @@ export class ViewHandle {
       return { effects: [], problems: found.problems, state: this.state.values() };
     }
     if (trigger === 'change') { this.takeControl(String(control), value); }
-    const done = trigger === 'change' || trigger === 'submit' || trigger === 'cancel' ? this.state.run(found.effects, found.event) : trigger === 'action' ? this.state.run(found.effects, found.event || null) : this.state.run(found.effects);
+    const done = trigger === 'change' || trigger === 'submit' || trigger === 'cancel' ? this.state.run(found.effects, found.event) : trigger === 'action' || trigger === 'row-action' ? this.state.run(found.effects, found.event || null) : this.state.run(found.effects);
     done.ran.forEach((e) => {
       const hook = e.do === 'notify' ? hostHooks.notify : e.do === 'host' ? hostHooks.run : null;
       if (e.do === 'notify' || e.do === 'host') {

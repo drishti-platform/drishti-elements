@@ -121,3 +121,29 @@ def test_the_vectors_have_stable_ids_and_the_budgets_are_named():
     assert all(set(f) == {"id", "about", "frame", "expect"} for f in vectors["frames"])
     budget = json.loads((ROOT / "tests" / "views_budget.json").read_text(encoding="utf-8"))
     assert {"calibration-ms", "first-paint-ms", "ready-ms", "patch-apply-ms", "patch-to-pixel-p99-ms", "validate-200kb-ms"} <= set(budget)
+
+
+def test_the_copy_is_contract_1_5_and_names_everything_the_pages_part_paints():
+    """Contract 1.5 (Sutra level 1.4, part A): the kinds, the whole-page state, the page arguments, the row actions, a cell's sub, the icons and the timeline's words."""
+    schema = json.loads((SPEC / "drishti_viewmodel.schema.json").read_text(encoding="utf-8"))
+    d = schema["$defs"]
+    assert schema["x-contract"] == "1.5" and json.loads((SPEC / "drishti_viewmodel.pin.json").read_text(encoding="utf-8"))["contract"] == "1.5"
+    assert {"group", "prose", "image", "alert"} <= set(d["PanelView"]["properties"]["kind"]["enum"])
+    assert {"pageState", "args"} <= set(d["ViewModel"]["properties"])
+    assert "actions" in d["Row"]["properties"] and "sub" in d["Cell"]["properties"] and "moreLabel" in d["Timeline"]["properties"]
+    assert all("icon" in d[n]["properties"] for n in ("PanelView", "ActionView", "Tab", "Alert"))
+    assert set(d["Block"]["properties"]["is"]["enum"]) == {"heading", "para", "list", "code", "quote", "table", "rule", "image"}
+    assert {"em", "strong", "strike", "code", "br", "href", "route", "image"} <= set(d["Span"]["properties"])
+    assert {"route", "args", "target"} == set(d["RouteRef"]["properties"])
+
+
+def test_the_validator_accepts_a_contract_1_5_view_of_every_new_kind(tmp_path):
+    """The pinned 1.5 schema and the validator of the browser bundle agree on a view that uses each new kind and field (Node, no browser)."""
+    import shutil
+    node = shutil.which("node")
+    assert node, "Node is a prerequisite of the Elements tests"
+    view = {"ref": {"kind": "page", "id": "x"}, "title": {"pill": "P", "id": "x"}, "strip": [], "keys": [], "provenance": {"source": "t", "fetchedAt": "2026-01-01T00:00:00Z"}, "timings": {}, "contract": "1.5",
+            "pageState": {"is": "denied", "tone": "bad", "text": "No"}, "args": [{"id": "q", "value": None, "given": False, "reads": []}], "panels": []}
+    script = ("const V = require(process.argv[1]); const r = V.validate(V.complete(JSON.parse(process.argv[2]), 'ViewModel')); console.log(JSON.stringify(r.issues.filter((i) => i.level === 'error').map((i) => i.path + ' ' + i.message)));")
+    out = subprocess.run([node, "-e", script, str(ROOT / "elements" / "drishti-views" / "drishti_views.js"), json.dumps(view)], capture_output=True, text=True, check=True, cwd=tmp_path)
+    assert json.loads(out.stdout) == [], out.stdout

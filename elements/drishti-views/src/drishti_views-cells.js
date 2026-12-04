@@ -78,6 +78,7 @@ export const MESSAGES = Object.freeze({
   divider: 'Divider between {a} and {b}: drag, or use the arrow keys',
   moreEvents: '{count} earlier events not shown',
   moreRows: '{count} more rows',
+  rowActions: 'Actions',
   showMore: 'Show {count} more',
   filterRows: 'Filter the rows',
   filterColumn: 'Filter {label}',
@@ -220,11 +221,27 @@ export function drawCell(ctx, cell, tag) {
   const inner = cell.link && typeof cell.link === 'object' ? linkTo(ctx, cell.link, content, mask ? maskLabel(mask) : undefined) : content;
   const node = h(doc, tag || 'span', { cls: cls }, [inner]);
   if (typeof cell.path === 'string' && cell.path) { node.setAttribute('data-path', cell.path); }      // the explain and lineage hooks of a host read it
+  if (typeof cell.sub === 'string' && cell.sub) { node.appendChild(h(doc, 'span', { cls: 'dv-sub', text: cell.sub })); }      // contract 1.5: a second, quieter line, never formatted or toned
   if (inactive) {                                  // colour is never the whole signal: the words, hidden visually, and a tooltip
     node.setAttribute('title', say(ctx.messages, 'inactiveTitle'));
     node.appendChild(h(doc, 'span', { cls: 'drishti-visually-hidden', text: ' ' + say(ctx.messages, 'inactive') }));
   }
   return node;
+}
+
+/**
+ * An icon (contract 1.5: an icon name on a panel, action, tab or alert) put in an element, aria-hidden: the text beside it names the thing. The set is the pages part's, loaded the first
+ * time a view has an icon; a name it does not have draws none.
+ * @param {Object} ctx the paint's context
+ * @param {HTMLElement} el
+ * @param {*} name
+ * @returns {void}
+ */
+export function iconInto(ctx, el, name) {
+  if (typeof name !== 'string' || !name) { return; }
+  const slot = h(ctx.doc, 'span', { cls: 'dv-ic', attrs: { 'aria-hidden': 'true' } });
+  el.insertBefore(slot, el.firstChild);
+  ctx.library('drishti-views:pages').then((P) => P.icon(slot, name)).catch(() => slot.remove());
 }
 
 /** A list text (an array of strings) as the strings to draw as chips, or null. */
@@ -249,7 +266,7 @@ function externalUrl(cell) {
 export function updateCell(ctx, node, cell) {
   cell = cell || {};
   const hadLink = !!node.querySelector('.dv-link'), hasLink = !!(cell.link && typeof cell.link === 'object');
-  if (hadLink || hasLink || cellMask(cell) || textList(cell) || externalUrl(cell) || cell.tone === 'inactive' || node.querySelector('.drishti-visually-hidden, .dv-chips') || /(^|\s)dv-masked(\s|$)/.test(node.className)) {      // a link or a mask, before or now: drawn again
+  if (hadLink || hasLink || cellMask(cell) || textList(cell) || externalUrl(cell) || cell.tone === 'inactive' || cell.sub || node.querySelector('.drishti-visually-hidden, .dv-chips, .dv-sub') || /(^|\s)dv-masked(\s|$)/.test(node.className)) {      // a link or a mask, before or now: drawn again
     const fresh = drawCell(ctx, cell, node.tagName.toLowerCase());
     node.replaceWith(fresh);
     return fresh;

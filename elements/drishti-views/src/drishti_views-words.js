@@ -224,7 +224,7 @@ const timeline = {
       ol.appendChild(li);
     });
     body.appendChild(ol);
-    if (Number.isInteger(panel.data.more) && panel.data.more > 0) { body.appendChild(h(doc, 'p', { cls: 'dv-more', text: say(ctx.messages, 'moreEvents', { count: formatCount(panel.data.more) }) })); }
+    if (Number.isInteger(panel.data.more) && panel.data.more > 0) { body.appendChild(h(doc, 'p', { cls: 'dv-more', text: typeof panel.data.moreLabel === 'string' && panel.data.moreLabel ? panel.data.moreLabel : say(ctx.messages, 'moreEvents', { count: formatCount(panel.data.more) }) })); }
     return { dispose() { while (body.firstChild) { body.removeChild(body.firstChild); } } };
   }
 };
