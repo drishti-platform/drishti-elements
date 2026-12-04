@@ -159,6 +159,7 @@ export class ViewHandle {
       hrefOf: (link) => (o.links && typeof o.links.href === 'function' ? safeHref(o.links.href(link)) : null),
       pivotHref: (source) => (o.links && typeof o.links.pivot === 'function' ? safeHref(o.links.pivot(source)) : null),                // host hook: where a table's rows open as a pivot
       helpHref: (p) => (o.links && typeof o.links.help === 'function' ? safeHref(o.links.help(p)) : null),       // host hook: the help page of a panel's kind
+      viewRef: () => (self.vm && self.vm.ref && typeof self.vm.ref === 'object' ? self.vm.ref : null),         // the record the view is of: the ref a host hook answers with when the panel names none
       sutraHref: (name, version, ref) => (o.links && typeof o.links.sutra === 'function' ? safeHref(o.links.sutra(name, version, ref)) : null),   // host hook: where a Sutra opens
       connectorHref: (name, ref) => (o.links && typeof o.links.connector === 'function' ? safeHref(o.links.connector(name, ref)) : null),     // host hook: where a connector (a provenance Source) opens
       drillAt: (id) => (typeof o.drillAt === 'function' ? o.drillAt(id) : ''),                                                          // host hook: the address of the drill level to open first ("1.6")

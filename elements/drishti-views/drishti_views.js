@@ -460,14 +460,14 @@
       return w.length >= 3 && w[0] === 'Sutra' && /^v\d+$/.test(w[2]) ? w : null;
     }
     function sutraCell(ctx, c, panel) {
-      const w = sutraWords(c), href = w ? ctx.sutraHref(w[1], w[2].slice(1), panel.ref || null) : null;
+      const w = sutraWords(c), href = w ? ctx.sutraHref(w[1], w[2].slice(1), panel.ref || ctx.viewRef()) : null;
       if (!w || !href) { return null; }
       const a = h(ctx.doc, 'a', { cls: 'dv-link dv-sutra', text: w[1] + ' ' + w[2], attrs: { href: href, title: say(ctx.messages, 'openSutra') } });
       a.addEventListener('click', () => ctx.emit('sutra', { name: w[1], version: w[2].slice(1) }));
       return h(ctx.doc, 'span', { cls: 'dv-cell' }, ['Sutra ', a, w.length > 3 ? ' ' + w.slice(3).join(' ') : '']);
     }
     function sourceCell(ctx, c, panel) {
-      const w = c && c.label === 'Source' && typeof c.text === 'string' ? /^(.+?)(, gen \d+)?$/.exec(c.text) : null, href = w ? ctx.connectorHref(w[1], panel.ref || null) : null;
+      const w = c && c.label === 'Source' && typeof c.text === 'string' ? /^(.+?)(, gen \d+)?$/.exec(c.text) : null, href = w ? ctx.connectorHref(w[1], panel.ref || ctx.viewRef()) : null;
       return href ? h(ctx.doc, 'span', { cls: 'dv-cell' }, [h(ctx.doc, 'a', { cls: 'dv-link dv-connector', text: w[1], attrs: { href: href, title: say(ctx.messages, 'openConnector') } }), w[2] || '']) : null;
     }
     function fieldsKind(chips, prov) {
@@ -2722,6 +2722,7 @@
           hrefOf: (link) => (o.links && typeof o.links.href === 'function' ? safeHref(o.links.href(link)) : null),
           pivotHref: (source) => (o.links && typeof o.links.pivot === 'function' ? safeHref(o.links.pivot(source)) : null),                // host hook: where a table's rows open as a pivot
           helpHref: (p) => (o.links && typeof o.links.help === 'function' ? safeHref(o.links.help(p)) : null),       // host hook: the help page of a panel's kind
+          viewRef: () => (self.vm && self.vm.ref && typeof self.vm.ref === 'object' ? self.vm.ref : null),         // the record the view is of: the ref a host hook answers with when the panel names none
           sutraHref: (name, version, ref) => (o.links && typeof o.links.sutra === 'function' ? safeHref(o.links.sutra(name, version, ref)) : null),   // host hook: where a Sutra opens
           connectorHref: (name, ref) => (o.links && typeof o.links.connector === 'function' ? safeHref(o.links.connector(name, ref)) : null),     // host hook: where a connector (a provenance Source) opens
           drillAt: (id) => (typeof o.drillAt === 'function' ? o.drillAt(id) : ''),                                                          // host hook: the address of the drill level to open first ("1.6")
