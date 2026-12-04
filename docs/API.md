@@ -27160,6 +27160,171 @@ The overlay manager of a view handle.
 
 Returns `OverlayManager`.
 
+### drishti_shell-words.js
+
+#### `SHELL_WORDS`
+
+The words registered.
+
+### drishti_shell-view.js
+
+#### class `Shell`
+
+The page chrome from a shell model.
+
+##### `new Shell(el, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `HTMLElement` | the element the chrome fills; what it holds becomes the main region's content |
+| `o` | `PageShellOptions` |  |
+
+##### `Shell.theme(name)`
+
+Puts a theme in force (remembered in this browser) and marks it in the menu; the theme event tells the host (which may keep it for the person).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | one of the model's themes |
+
+Returns `boolean`: whether it was put in force.
+
+##### `Shell.draw()`
+
+Draws (again) the whole chrome around the main region.
+
+Returns `void`.
+
+##### `Shell.update(next)`
+
+A new model, page or mode (the next request's, a page that changed what it asks); the main region's content stays.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `next` | `{model: Object, page: Object, mode: string}` | any of them |
+
+Returns `void`.
+
+##### `Shell.part(name)`
+
+An element of the chrome a host's own script drives: command (the command line's input), suggestions (its list), date, known, clock.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `?HTMLElement`.
+
+##### `Shell.setCount(tool, n)`
+
+The count beside a tool (approvals, bell); 0 hides it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `tool` | `string` |  |
+| `n` | `number` |  |
+
+Returns `void`.
+
+##### `Shell.on(name, fn)`
+
+Listens to an event of the Shell (SHELL_EVENTS); the listener receives {type, detail, preventDefault()}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `fn` | `function(Object): void` |  |
+
+Returns `function(): void`: stops listening.
+
+##### `Shell.dispose()`
+
+Removes the chrome; the main region's content goes back into the element.
+
+Returns `void`.
+
+#### `SHELL_MODES`
+
+The chrome modes, as the Sutra language names them.
+
+#### `SHELL_EVENTS`
+
+The events of a Shell (detail in brackets); the cancelable ones stop the Shell's own default (a route of options.routes).
+
+### drishti_shell-element.js
+
+#### `SHELL_ELEMENT`
+
+The element's tag name.
+
+#### `defineShell(win)`
+
+Defines &lt;elements-shell&gt; in a window's registry (once).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `win` | `Window` |  |
+
+Returns `boolean`: whether it was defined now.
+
+### drishti_shell-icons.js
+
+#### `NEAR`
+
+Near names: an icon-font name to a name of the set.
+
+#### `nearIcon(name, names)`
+
+The name of the set an icon-font name draws as, or '' for none.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `names` | `string[]` | the set's names |
+
+Returns `string`.
+
+### drishti_shell-parts.js
+
+#### `currentOf(items, section, path)`
+
+Which entry of a strip is current: the page's section (a dotted name whose last word, or whose words joined by "-", is the entry's id or tab), else the entry whose address is the path or whose match starts it; -1 for none.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `items` | `Object[]` | section tabs or rail entries ({id, tab, href, match}) |
+| `section` | `string` | the page's section ('' for none) |
+| `path` | `string` | the page's address |
+
+Returns `number`.
+
+### drishti_shell.js
+
+#### `SHELL_PART`
+
+The part's name.
+
+#### `install(root)`
+
+Registers &lt;elements-shell&gt; in a page (the part does it when it loads); nothing under Node.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Object` | the page's window |
+
+Returns `void`.
+
+#### `shell(el, options)`
+
+Draws a page's chrome around an element's content: new Shell(el, options).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `HTMLElement` |  |
+| `options` | `import('./drishti_shell-view.js').PageShellOptions` |  |
+
+Returns `Shell`.
+
 ### Types of drishti-views
 
 #### `BoardColumns` : `Object`
@@ -27245,6 +27410,28 @@ The `panel.data` of a `sequence` panel (`critical` is a boolean field).
 | `[axis]` | `'time'\|'ordinal'` |  |
 | `[participants]` | `{dataset: string, id: string, label: string, group?: string}` |  |
 | `[statuses]` | `Object&lt;string, {label: string, tone?: string, line?: string, end?: string}&gt;` |  |
+
+#### `PageShellOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `model` | `Object` | the shell model the host's server built for this request: mode, path, brand, user, menus, section_tabs, rail, footer, public_nav, servers, packs, business_date, notices, themes and phone (the same JSON the host's own templates draw) |
+| `[page]` | `Object` | what the page asks of its chrome: ViewModel.page ({title, breadcrumb, section, notices, tools, chrome}) |
+| `[mode]` | `string` | the mode the request decided (full, bare, embed, print); wins over the page's ask and the model's |
+| `[routes]` | `Object&lt;string, string&gt;` | the host's addresses of the chrome's own tools, each a template of {name} words filled and encoded: home, command ({q}), asof ({date}, {known}, {path}), live and pause ({current}, {path}), approvals, bell, server ({id}), servers, signIn, signInHelp, enter; a tool with none is a button that raises its event |
+| `[fromParam]` | `string` | the query word that carries the page's address on the home link of someone signed in (none: no address) |
+| `[icon]` | `(string\|function(Document, string): ?Node)` | the model's icon names: a class prefix of the host's icon font ('bi bi-'), or a function; default: the pages part's icon set by the nearest name |
+| `[mark]` | `function(Document): Node` | the host's brand mark, drawn before the name when the model has no logo |
+| `[links]` | `{route: function(Object): ?string}` | a breadcrumb's RouteRef as an address (as the painter's links.route) |
+| `[allowed]` | `function(string): boolean` | answers a head tool's requires |
+| `[confirm]` | `function(string): (boolean\|Promise&lt;boolean&gt;)` | asks a head tool's confirm question (default: the Shell's own dialog) |
+| `[messages]` | `Object&lt;string, string&gt;` | the host's words for any of the Shell's |
+| `[command]` | `string` | the command line's text |
+| `[commandHint]` | `string` | the command line's placeholder |
+| `[footer='auto']` | `string` | auto (none beside a rail), on, off |
+| `[rememberTheme=true]` | `boolean` | put the theme this browser kept (or the person's, data-user-theme) in force when the Shell is made |
+| `[title=true]` | `boolean` | write page.title (and the product) into the document's title |
+| `[mainId]` | `string` | the main region's id, the skip link's target (default: one of this shell's own; a host whose scripts name it passes theirs) |
 
 #### `ThreadMessage` : `Object`
 

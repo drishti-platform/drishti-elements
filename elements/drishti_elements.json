@@ -228,6 +228,13 @@
           "css": [
             "elements/drishti-views/drishti_views-overlays.css"
           ]
+        },
+        "shell": {
+          "file": "drishti_views-shell.js",
+          "entry": "src/drishti_shell.js",
+          "css": [
+            "elements/drishti-views/drishti_views-shell.css"
+          ]
         }
       }
     }

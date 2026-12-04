@@ -76,6 +76,8 @@ PARTS = {"drishti-events/drishti_events-worker.js": 2_500, "drishti-events/drish
          "drishti-views/drishti_views-pages.js": 28_000,   # 3.6 (contract 1.5 painter, part A): the pages part (group, prose, image, alert, the 89 icons, row actions): 26,475 when written, plus about 5%
          "drishti-views/drishti_views-overlays.js": 28_000,   # 3.6 (contract 1.5 painter, part B): the overlays part (dialogs and drawers, the form answer, the new fields, the menu): 26,498 when written, plus about 5%
          "drishti-views/drishti_views-overlays.css": 5_600,   # 5,353 when written, plus about 5%
+         "drishti-views/drishti_views-shell.js": 48_500,   # 3.7 (lane E4): the shell part (the page chrome from a host's shell model: the bars, the menus, the tools, the tabs, the rail, the page's head, the footer, the modes): 45,975 when written, plus about 5%
+         "drishti-views/drishti_views-shell.css": 25_700,  # 24,447 when written, plus about 5%
          "drishti-views/drishti_views-pages.css": 5_500}   # 5,121 when written, plus about 5%   # 3.6: the makers part (dataset, flow, pivot, drill, chart chrome, states, funnel menu, words): 57,690 (+2%; 29,896 before the parity rows moved here)   # the report part (a report page's charts, moved in from Drishti's BI): 66,198 when written, plus about 5%
 
 
@@ -90,3 +92,9 @@ def test_every_part_has_a_budget():
     parts = {f"{n}/{p['file']}" for n, spec in libs.items() for p in (spec.get("parts") or {}).values()}
     parts |= {c[len("elements/"):] for spec in libs.values() for p in (spec.get("parts") or {}).values() for c in p.get("css") or []}
     assert parts == set(PARTS), sorted(parts ^ set(PARTS))
+
+
+def test_the_shell_stays_out_of_the_eager_views_bundle():
+    """The Shell is a lazy part (3.7): the eager drishti-views bundle, about 160 bytes under its budget when the part was written, carries none of it."""
+    eager = (ELEMENTS / "drishti-views" / "drishti_views.js").read_text(encoding="utf-8")
+    assert "dsh-" not in eager and "drishti_shell" not in eager and "elements-shell" not in eager

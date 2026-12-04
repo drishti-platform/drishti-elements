@@ -378,3 +378,34 @@ echarts.init(el, null, { renderer: 'svg' }).setOption(G.option({ level: 'region'
 Albers for the United States and for Canada, a conic fitted to any other country. The chart's own `map` kind (`new Chart(el, { kind:
 'map', ... })`, with its ranking, table and drill from the world to a country's regions) reads the same shapes. A packed page
 (`cli.py pack --maps`) carries the shapes and the geo part.
+
+
+## The page chrome: the Shell
+
+A page's chrome is the host's, never a view's: the top bar, the menus, the account, the section tabs, the footer. The **Shell** (drishti-views'
+**shell part**, `drishti_views-shell.js` and its sheet, loaded only by a page that asks for it) draws that chrome from the **shell model** a host's
+server builds once per request, and reads what a view's `page` asks of it (contract 1.5: its title, breadcrumb, current section, notices, head
+tools and chrome mode). An embedded view, a streamed fragment and a generated answer ignore `page` and lose nothing of the body.
+
+```js
+const S = await Drishti.elements.core.loadPart('drishti-views', 'shell');
+const shell = new S.Shell(document.body, { model: shellModel, page: viewModel.page, icon: 'bi bi-', mainId: 'main',
+  routes: { home: '/', command: '/go?q={q}', approvals: '/approvals', bell: '/inbox', asof: '/asof?d={date}&k={known}&next={path}' } });
+shell.on('theme', (e) => keepForThePerson(e.detail.theme));      // the theme is already in force and kept in this browser
+shell.on('action', (e) => run(e.detail.effects));               // a head tool of page.tools
+```
+
+* **The model** (the same JSON the host's own templates draw): `mode`, `path`, `brand` (the product's words and logo: the Shell writes no
+  name of its own), `user` (signed in, display, roles, clock, links), `menus` (each item decided and marked current by the server), `section_tabs`,
+  `rail`, `footer`, `public_nav`, `servers`, `packs`, `business_date`, `notices`, `themes` and `phone` (the tools a phone keeps).
+* **Regions**: a skip link; the banner (the brand, the command line in a search form, the business date with time travel and Live, the
+  menus as mega panels, the tools and the person's menu; signed out, the public links); the notices; the section tabs or the rail, each drawn
+  only on a page it holds (`page.section`, else the address); the page's head (breadcrumb, head tools); the main region; the footer (none beside
+  a rail).
+* **Modes**: `full`; `bare` (the page and its notices); `embed` (the content alone, no landmark of its own: the embedding page owns them);
+  `print` (a paper header and the fine print, no control). The host's `mode` wins, then a request's embed, then `page.chrome`, then the model.
+* **No address of its own**: a link is the model's; a tool's address is the host's `routes` (a template of `{words}`), else a button that
+  raises its event; every action is an event (`SHELL_EVENTS`; `link`, `command`, `asof`, `live`, `theme`, `fill` and `route` are cancelable).
+* **Keys**: Down or Up on a menu button opens it on its first or last entry; Down, Up, Home and End move in it; Esc closes it and gives the
+  focus back; Left and Right move along the row of menus.
+* `<elements-shell>`: `el.model`, `el.page`, `el.options`, the `mode` attribute; events `drishti:shell-<name>`.
