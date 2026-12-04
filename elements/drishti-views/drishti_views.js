@@ -1744,8 +1744,8 @@
         const btn = h(doc, 'button', { cls: 'dv-sec-fold', attrs: { type: 'button', 'aria-expanded': s.collapsed ? 'false' : 'true', 'aria-controls': bid } },
           [h(doc, 'span', { cls: 'dv-chev', attrs: { 'aria-hidden': 'true' } }), s.title + ' ', h(doc, 'span', { cls: 'dv-count', text: String(s.panels.length) })]);
         const sec = h(doc, 'section', { cls: 'dv-sec' + (s.collapsed ? ' dv-closed' : ''), attrs: { 'data-section': s.id, 'aria-labelledby': hid } },
-          [h(doc, 'h' + Math.min(6, this.ctx.hl), { cls: 'dv-sec-h', attrs: { id: hid } }, [btn]), body]);
-        s.panels.forEach((id) => { const f = this.frames.get(id); if (f && f.level) { f.level(this.ctx.hl + 1); } });
+          [h(doc, 'h' + Math.min(6, this.ctx.pl ? this.ctx.pl - 1 : this.ctx.hl), { cls: 'dv-sec-h', attrs: { id: hid } }, [btn]), body]);
+        s.panels.forEach((id) => { const f = this.frames.get(id); if (f && f.level) { f.level(this.ctx.pl ? this.ctx.pl : this.ctx.hl + 1); } });
         btn.addEventListener('click', () => {
           const open = btn.getAttribute('aria-expanded') !== 'true';
           btn.setAttribute('aria-expanded', open ? 'true' : 'false');

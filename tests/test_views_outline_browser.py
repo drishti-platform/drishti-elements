@@ -83,6 +83,10 @@ def test_a_host_that_sets_the_panel_level_keeps_its_own_outline(browsers, theme)
         assert out[0][0] == 1, out
         levels = {h[1]: h[0] for h in out}
         assert levels["a"] == levels["b"] == levels["grp"] == levels["inner"] == levels["bare"] == 3 and levels["Desk"] == 2, out
+        await paint(pg, [kv("a"), kv("b"), kv("c")], {"headingLevel": 1, "panelLevel": 3}, {"layout": {"sections": [{"id": "s1", "title": "Section"}], "place": {"b": {"section": "s1"}, "c": {"section": "s1"}}}})
+        out = await ev(pg, OUTLINE)
+        levels = {h[1].split(" ")[0] if h[1].startswith("Section") else h[1]: h[0] for h in out}
+        assert levels["Section"] == 2 and levels["b"] == levels["c"] == levels["a"] == 3, out
     run(browsers, body, "view=V001&theme=" + theme)
 
 
