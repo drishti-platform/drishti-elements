@@ -22,7 +22,7 @@
    search, Select all, and on a number column a condition such as "> 1m" or "<= 250k"; the filters combine across columns and with the
    filter box, and a parent row stays when a child passes); chart opens the rows as shown (filtered, sorted) as a chart in a dialog beside
    the table (drishti-chart's TableChart). */
-import { h, formatCount, passes, isMasked, maskLabel, textSortKey, compareTextKeys } from '../../drishti-core/src/drishti_index.js';
+import { h, formatCount, passes, isMasked, maskLabel } from '../../drishti-core/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
 import { drawCell, say } from './drishti_views-cells.js';
 import { marksOf, hasEffects, clickable } from './drishti_views-state.js';
@@ -140,7 +140,7 @@ class TableView {
     this.scroll.classList.toggle('dv-rows-cap', cap > 0);         // layout.place rows: at most that many rows in the box, then it scrolls inside
     if (cap) { this.scroll.style.setProperty('--dv-show-rows', String(cap)); } else { this.scroll.style.removeProperty('--dv-show-rows'); }
     this.expandDepth = Number.isInteger(d.expand) ? d.expand : 0;
-    this.filter.hidden = d.search !== true;
+    this.filter.hidden = d.search === false;                    // search is on unless the producer says search: false (the compiler writes it into every ViewModel)
     this.chartBtn.hidden = !(this.ctx.tools || {}).chart;
     this.cf.forEach((f, i) => { if (i >= this.columns.length) { this.cf.delete(i); } });
     if (this.multi) { const known = new Set(this.rowKeys(true)); this.chosen.forEach((k) => { if (!known.has(k)) { this.chosen.delete(k); } }); }   // a rebind that drops rows drops their ticks
@@ -206,68 +206,9 @@ class TableView {
     return out;
   }
 
-  /**
-   * A column's funnel menu: its values with counts (a search, Select all), a condition on a number column, OK, Clear and Cancel; Escape
-   * closes it and the focus goes back to the funnel.
-   * @private
-   */
+  /** A column's funnel menu (values with counts, a condition on a number column, OK, Clear, Cancel): drawn by the makers part, loaded the first time a funnel is opened. */
   menu(col, opener) {
-    const ctx = this.ctx, doc = ctx.doc, m = ctx.messages, label = this.columns[col] || '';
-    if (this.popup) { this.popup.close(); }
-    const counts = new Map();
-    this.allRows().forEach((r) => { const t = labelOf(list(r.cells)[col]).trim() || BLANK; counts.set(t, (counts.get(t) || 0) + 1); });
-    const values = Array.from(counts.keys()).sort((a, b) => (a === BLANK) - (b === BLANK) || compareTextKeys(textSortKey(a), textSortKey(b)));
-    const cur = this.cf.get(col), kept = new Set(cur && cur.keep ? cur.keep : values);
-    const search = h(doc, 'input', { cls: 'dv-filter dv-cf-search', attrs: { type: 'search', placeholder: say(m, 'searchValues'), 'aria-label': say(m, 'searchValues') } });
-    const all = h(doc, 'input', { attrs: { type: 'checkbox', 'data-cf-all': '' } });
-    const boxes = values.map((v) => {
-      const input = h(doc, 'input', { attrs: { type: 'checkbox', 'data-cf-value': v === BLANK ? '' : v } });
-      input.checked = kept.has(v);
-      return { v: v, input: input, row: h(doc, 'label', { cls: 'dv-cf-item' }, [input, h(doc, 'span', { text: v === BLANK ? say(m, 'blankValue') : v }), h(doc, 'span', { cls: 'dv-count', text: formatCount(counts.get(v)) })]) };
-    });
-    const sync = () => { const shown = boxes.filter((b) => !b.row.hidden); all.checked = shown.every((b) => b.input.checked); all.indeterminate = !all.checked && shown.some((b) => b.input.checked); };
-    all.addEventListener('change', () => { boxes.forEach((b) => { if (!b.row.hidden) { b.input.checked = all.checked; } }); sync(); });
-    boxes.forEach((b) => b.input.addEventListener('change', sync));
-    search.addEventListener('input', () => { const q = search.value.trim().toLowerCase(); boxes.forEach((b) => { b.row.hidden = !!q && (b.v === BLANK ? say(m, 'blankValue') : b.v).toLowerCase().indexOf(q) < 0; }); sync(); });
-    sync();
-    const numeric = !!this.numeric[col];
-    const cond = numeric ? h(doc, 'input', { cls: 'dv-filter dv-cf-cond', attrs: { type: 'text', placeholder: say(m, 'conditionHint'), 'aria-label': say(m, 'conditionLabel', { label: label }) } }) : null;
-    if (cond && cur && cur.condText) { cond.value = cur.condText; }
-    const note = h(doc, 'p', { cls: 'dv-cf-note', attrs: { role: 'alert', hidden: true } });
-    const close = (focus) => { pop.remove(); doc.removeEventListener('mousedown', outside, true); this.popup = null; if (focus && opener.isConnected) { opener.focus(); } };
-    const apply = () => {
-      const keep = new Set(boxes.filter((b) => b.input.checked).map((b) => b.v)), f = {};
-      if (keep.size < values.length) { f.keep = keep; }
-      if (cond && cond.value.trim()) {
-        const c = parseCondition(cond.value);
-        if (!c) { note.textContent = say(m, 'conditionBad'); note.hidden = false; cond.focus(); return; }
-        f.cond = c; f.condText = cond.value.trim();
-      }
-      if (f.keep || f.cond) { this.cf.set(col, f); } else { this.cf.delete(col); }
-      this.shown = PAGE_ROWS;
-      close(false);
-      this.drawHead();
-      this.drawRows();
-      const again = this.thead.querySelector('[data-funnel="' + col + '"]');     // the heading is drawn again: its new funnel takes the focus
-      if (again) { again.focus(); }
-      ctx.emit('filter', { panel: this.panel.id, column: col, label: label, active: this.cf.has(col) });
-    };
-    const btn = (text, cls, fn) => tbtn(doc, { cls: 'dv-tool-btn ' + cls, text: text, attrs: { type: 'button' }, on: { click: fn } });
-    const pop = h(doc, 'div', { cls: 'dv-cf', attrs: { role: 'dialog', 'aria-label': say(m, 'filterColumn', { label: label }), 'data-cf-col': String(col) },
-      on: { keydown: (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } else if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') { e.preventDefault(); apply(); } } } }, [
-      search,
-      h(doc, 'label', { cls: 'dv-cf-item dv-cf-all' }, [all, h(doc, 'span', { text: say(m, 'selectAll') })]),
-      h(doc, 'div', { cls: 'dv-cf-list' }, boxes.map((b) => b.row)),
-      cond, note,
-      h(doc, 'div', { cls: 'dv-cf-foot' }, [btn(say(m, 'ok'), 'dv-cf-ok', apply), btn(say(m, 'clear'), 'dv-cf-reset', () => { boxes.forEach((b) => { b.input.checked = true; b.row.hidden = false; }); search.value = ''; if (cond) { cond.value = ''; } apply(); }),
-        btn(say(m, 'cancel'), 'dv-cf-cancel', () => close(true))])]);
-    const outside = (e) => { if (!e.composedPath().includes(pop) && !e.composedPath().includes(opener)) { close(false); } };
-    doc.addEventListener('mousedown', outside, true);
-    const th = opener.closest('th');
-    pop.style.setProperty('--dv-cf-left', Math.max(0, (th ? th.offsetLeft - this.scroll.scrollLeft : 0)) + 'px');
-    this.box.appendChild(pop);
-    this.popup = { close: () => close(false) };
-    search.focus();
+    this.ctx.library('drishti-views:makers').then((M) => M.columnMenu(this, col, opener)).catch((e) => this.ctx.emit('error', { code: 'view.menu', error: e }));
   }
 
   /** @private the rows as shown (filtered and sorted, every page), opened as a chart (tableTools.chart) */
@@ -315,10 +256,10 @@ class TableView {
 
   row(r, depth, cls, tag, tree, key) {
     const doc = this.ctx.doc, cells = list(r.cells);
-    const picks = typeof r.pick === 'string' && r.pick, mark = this.marks.get(r), evr = typeof r.ev === 'string' && r.ev;
-    const tr = h(doc, 'tr', { cls: [cls, r.highlight ? 'dv-hl' : '', picks || mark !== undefined ? 'dv-pick' : ''].filter(Boolean).join(' ') || null,
-      attrs: { 'aria-current': r.highlight && this.o.ladder ? 'true' : null, tabindex: picks || evr || mark !== undefined ? '0' : null, title: typeof r.crumb === 'string' ? r.crumb : null },
-      data: Object.assign({ depth: String(depth) }, picks ? { pick: r.pick } : {}, evr ? { ev: r.ev } : {}, typeof r.path === 'string' && r.path ? { path: r.path } : {}, mark !== undefined ? { mark: String(mark) } : {}),
+    const picks = typeof r.pick === 'string' && r.pick, mark = this.marks.get(r), evr = typeof r.ev === 'string' && r.ev, dr = Number.isInteger(r.drill) ? r.drill : -1;   // drill: a row the drill view opens (its place)
+    const tr = h(doc, 'tr', { cls: [cls, r.highlight ? 'dv-hl' : '', picks || mark !== undefined || dr >= 0 ? 'dv-pick' : ''].filter(Boolean).join(' ') || null,
+      attrs: { 'aria-current': r.highlight && this.o.ladder ? 'true' : null, tabindex: picks || evr || mark !== undefined || dr >= 0 ? '0' : null, title: typeof r.crumb === 'string' ? r.crumb : null },
+      data: Object.assign({ depth: String(depth) }, picks ? { pick: r.pick } : {}, evr ? { ev: r.ev } : {}, typeof r.path === 'string' && r.path ? { path: r.path } : {}, mark !== undefined ? { mark: String(mark) } : {}, dr >= 0 ? { drow: String(dr) } : {}),
       style: { '--dv-depth': String(depth) } });
     const n = Math.max(cells.length, this.columns.length);
     if (this.multi) {                                               // the first column: a core-styled checkbox with a 44 px hit area
@@ -343,6 +284,7 @@ class TableView {
       }
       const cell = this.draws && this.draws[i] && tag === 'td' ? drawnCell(this.ctx, cells[i], this.draws[i], 'table') : drawCell(this.ctx, cells[i], 'span');
       td.appendChild(cell);
+      if (i === 0 && dr >= 0 && r.kids) { td.appendChild(h(doc, 'span', { cls: 'dv-dr-n', text: ' ' + formatCount(r.kids) + ' ▸', attrs: { 'aria-hidden': 'true' } })); }
       if (!this.wraps[i] && cell.textContent && !td.title) { td.title = cell.textContent; }      // a cell the width cuts reads in full on hover
       tr.appendChild(td);
     }
@@ -394,14 +336,25 @@ class TableView {
   }
 
   onPick(e) {
-    const tr = e.target && e.target.closest ? e.target.closest('tr[data-pick], tr[data-mark]') : null;
+    const tr = e.target && e.target.closest ? e.target.closest('tr[data-pick], tr[data-mark], tr[data-drow]') : null;
     if (!tr || (e.target.closest('button, a, label, input') && e.type === 'click')) { return; }
+    if (tr.hasAttribute('data-drow') && this.o.onDrill) { this.o.onDrill(Number(tr.getAttribute('data-drow'))); return; }
     if (tr.hasAttribute('data-pick')) { this.ctx.emit('pick', { panel: this.panel.id, pick: tr.getAttribute('data-pick'), ev: tr.getAttribute('data-ev') || null }); }
     if (tr.hasAttribute('data-mark')) { this.ctx.fire(String(this.panel.id), 'row-click', Number(tr.getAttribute('data-mark'))); }
   }
 
   dispose() { if (this.popup) { this.popup.close(); } if (this.multi && this.ctx.setSelection) { this.ctx.setSelection(this.panel.id, []); } this.box.remove(); }
 }
+
+/**
+ * A table drawn into a body (the drill table draws one per level): sort, filter box, paging; `onDrill(place)` is called for a row that carries `drill`.
+ * @param {HTMLElement} body
+ * @param {Object} panel a PanelView of kind table
+ * @param {Object} ctx the painter's context
+ * @param {{ladder?: boolean, onDrill?: function(number): void}} [o]
+ * @returns {{update(panel): void, dispose(): void}}
+ */
+export function tableView(body, panel, ctx, o) { return new TableView(body, panel, ctx, o || {}); }
 
 /**
  * The presentation layout.place asks of a table panel (tiles, line, chips), or null: drawn as a table.
@@ -425,7 +378,15 @@ function pivotButton(body, panel, ctx) {
   return p;
 }
 
+/** A table whose Sutra says levels: one level at a time (breadcrumb, Esc up, parent facts), drawn by the makers part. */
+function drillKind(body, panel, ctx) {
+  let drawn = null, gone = false, latest = panel;
+  ctx.library('drishti-views:makers').then((M) => { if (!gone) { drawn = M.drill(body, latest, ctx); } }).catch((e) => { ctx.emit('error', { code: 'view.drill', error: e }); });
+  return { update(p) { latest = p; if (drawn) { drawn.update(p); } }, dispose() { gone = true; if (drawn) { drawn.dispose(); } } };
+}
+
 const tableKind = (ladder) => ({ paint: (body, panel, ctx) => {
+  if (!ladder && list(panel.data && panel.data.levels).length) { return drillKind(body, panel, ctx); }
   const how = ladder ? null : presentOf(ctx, panel);
   const inst = how ? new PresentView(body, panel, ctx, how) : new TableView(body, panel, ctx, { ladder: ladder });
   const btn = pivotButton(body, panel, ctx);

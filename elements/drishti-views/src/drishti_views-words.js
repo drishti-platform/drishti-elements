@@ -15,7 +15,7 @@
  */
 /* The kinds of words and figures: kv and provenance (label and value pairs), status (the values as toned chips), metric (one large
    figure, its change, its unit and caption), markdown (text in a basic markup: headings, emphasis, code, lists, links; built as DOM
-   nodes, never HTML), links (related things, each with its badge and status) and timeline (dated events, oldest first). Every figure is
+   nodes, never HTML), links (related things, each with its badge and status) and timeline (dated events, in the producer's order). Every figure is
    the producer's text; nothing is formatted or computed here. A kind whose cells keep their count updates them in place (the live path). */
 import { h, formatCount } from '../../drishti-core/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
@@ -208,11 +208,11 @@ const links = {
   }
 };
 
-/* ---- timeline: dated events, oldest first ---- */
+/* ---- timeline: dated events in the producer's order (the browser never sorts) ---- */
 const timeline = {
   paint(body, panel, ctx) {
     const doc = ctx.doc, ol = h(doc, 'ol', { cls: 'dv-timeline' });
-    const events = list(panel.data.events).slice().sort((a, b) => String((a && a.date) || '').localeCompare(String((b && b.date) || ''))), marks = marksOf(panel);
+    const events = list(panel.data.events), marks = marksOf(panel);
     events.forEach((e) => {
       e = e || {};
       const li = h(doc, 'li', { cls: ['dv-tl-item', toneClass(e.tone)].filter(Boolean).join(' ') }, [

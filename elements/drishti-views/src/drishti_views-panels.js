@@ -20,31 +20,12 @@
    error state and the rest of the view drawn. Never a blank panel. */
 import { h, showState, stateBlock, noticeSlot } from '../../drishti-core/src/drishti_index.js';
 import { kindOf } from './drishti_views-kinds.js';
-import { say, toneClass } from './drishti_views-cells.js';
+import { say } from './drishti_views-cells.js';
 import { drawActions, drawBulk, bulkCount } from './drishti_views-forms.js';
 import { PRESENTS } from './drishti_views-present.js';
 
 /** The states a panel's frame is drawn in (data-state on the frame). */
 export const PANEL_STATES = Object.freeze(['ready', 'error', 'denied', 'waiting', 'computing', 'stale', 'failed', 'empty', 'unknown-kind', 'lazy', 'phone']);
-
-/** The phone tier of a panel: a sparkline with its last value and change (phone.spark), or a short list (phone.list). The server computed every figure. */
-function phoneBody(ctx, panel) {
-  const doc = ctx.doc, ph = panel.phone, sp = ph.spark;
-  if (!sp) {
-    return h(doc, 'ol', { cls: 'dv-ph-list' }, (Array.isArray(ph.list) ? ph.list : []).map((i) => h(doc, 'li', {}, [h(doc, 'span', { cls: 'dv-mono', text: String(i && i.label !== undefined ? i.label : '') }), h(doc, 'span', { cls: 'dv-mono', text: String(i && i.text !== undefined ? i.text : '') })])));
-  }
-  const NS = 'http://www.w3.org/2000/svg', lines = Array.isArray(sp.lines) ? sp.lines : [];
-  const svg = doc.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 ' + (Number(sp.w) || 100) + ' ' + (Number(sp.h) || 24));
-  svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', 'dv-ph-svg');
-  lines.forEach((l) => { const pl = doc.createElementNS(NS, 'polyline'); pl.setAttribute('class', 'dv-ph-line' + (l && l.second ? ' dv-ph-line2' : '')); pl.setAttribute('points', String(l && l.points || '')); svg.appendChild(pl); });
-  const figs = lines.map((l) => h(doc, 'span', {}, [l && l.label ? h(doc, 'span', { cls: 'dv-ph-lab', text: String(l.label) + ' ' }) : null, h(doc, 'b', { cls: 'dv-mono', text: String(l && l.last !== undefined ? l.last : '') }),
-    l && l.change ? h(doc, 'span', { cls: 'dv-mono ' + toneClass(l.tone), text: ' ' + l.change }) : null]));
-  const name = (panel.title || panel.id) + ': ' + lines.map((l) => (l && l.label ? l.label + ' ' : '') + (l && l.last !== undefined ? l.last : '') + (l && l.change ? ', ' + l.change : '')).join('; ');
-  return h(doc, 'div', { cls: 'dv-ph-spark', attrs: { role: 'img', 'aria-label': name } }, [svg, h(doc, 'span', { cls: 'dv-ph-fig' }, figs), sp.x0 ? h(doc, 'span', { cls: 'dv-ph-x dv-mono', text: sp.x0 + ' – ' + sp.x1 }) : null]);
-}
 
 /** The words key of a denied reason: the producer's reason decides which explanation is drawn. */
 function deniedKey(reason) {
@@ -142,7 +123,7 @@ export class PanelFrame {
     } else if (state === 'computing' || state === 'failed') {
       // the strip above says it all (the macro draws nothing else): no second block
     } else if (state === 'phone') {
-      this.body.appendChild(phoneBody(ctx, panel));
+      ctx.library('drishti-views:makers').then((M) => { if (this.panel === panel && !this.body.firstChild) { this.body.appendChild(M.phoneBody(ctx, panel)); } }).catch(() => undefined);      // the glance is drawn by the makers part
     } else if (state === 'lazy') {
       this.body.appendChild(stateBlock(doc, 'loading', { text: say(m, 'loading') }));
       if (ctx.lazy) { ctx.lazy(this.id, el); }
@@ -164,34 +145,10 @@ export class PanelFrame {
    * when the last result is drawn under it. Words only: the percent is the server's done over of, shown as given.
    */
   computeStrip(panel) {
-    const doc = this.ctx.doc, m = this.ctx.messages, c = panel.compute, strip = this.strip;
-    const st = c && typeof c === 'object' ? c.state : null;
-    while (strip.firstChild) { strip.removeChild(strip.firstChild); }
-    strip.className = 'dv-cmp';
-    if (st !== 'computing' && st !== 'stale' && st !== 'failed' && st !== 'refused') { strip.hidden = true; strip.removeAttribute('role'); return; }
-    const conn = typeof c.connector === 'string' ? c.connector : '', msg = typeof c.message === 'string' && c.message ? c.message : '';
-    const last = c.hasResult === true && !!panel.data, pr = c.progress && typeof c.progress === 'object' ? c.progress : null;
-    const pct = pr && typeof pr.done === 'number' && typeof pr.of === 'number' && pr.of > 0 ? Math.round(pr.done / pr.of * 100) : null;
-    let text;
-    if (st === 'computing') {
-      const bar = h(doc, 'span', { cls: 'dv-cmp-bar', attrs: { 'aria-hidden': 'true' } }, [h(doc, 'span', { cls: 'dv-cmp-fill' })]);
-      bar.firstChild.style.setProperty('width', (pct === null ? 0 : Math.max(0, Math.min(100, pct))) + '%');
-      strip.appendChild(bar);
-      text = [pct === null ? say(m, 'computing') : say(m, 'computingAt', { pct: pct }), conn].filter(Boolean).join(' · ');
-      strip.setAttribute('role', 'status');
-    } else if (st === 'stale') {
-      text = say(m, 'staleStrip', { message: msg || say(m, 'staleDefault', { connector: conn }) });
-      strip.setAttribute('role', 'status');
-    } else {
-      const why = msg || say(m, 'noReason');
-      text = st === 'failed' ? say(m, 'failedBy', { connector: conn, message: why }) : say(m, 'notComputed', { message: why });
-      if (st === 'failed' && c.requestId) { text += ' ' + say(m, 'requestOf', { id: c.requestId }); }
-      strip.setAttribute('role', 'alert');
-    }
-    if (last && st !== 'stale') { text += ' · ' + say(m, 'lastResult'); }
-    strip.classList.add('dv-cmp-' + st);
-    strip.appendChild(h(doc, 'span', { cls: 'dv-cmp-t', text: text }));
+    const c = panel.compute, strip = this.strip, st = c && typeof c === 'object' ? c.state : null;
+    if (st !== 'computing' && st !== 'stale' && st !== 'failed' && st !== 'refused') { while (strip.firstChild) { strip.removeChild(strip.firstChild); } strip.className = 'dv-cmp'; strip.hidden = true; strip.removeAttribute('role'); return; }
     strip.hidden = false;
+    this.ctx.library('drishti-views:makers').then((M) => { if (this.panel === panel) { M.computeStrip(this.ctx, strip, panel); } }).catch(() => undefined);      // the strip's words are the makers part's
   }
 
   /** The Show all button of a compact panel on a phone: it asks the host (event "phone-all": {panel}) to fetch the whole panel. */

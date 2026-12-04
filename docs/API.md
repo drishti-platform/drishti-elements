@@ -25517,6 +25517,23 @@ Draws a Cell: its text as the producer wrote it (a dash when it has none), its t
 
 Returns `HTMLElement`.
 
+#### `linkTo(ctx, link, content, label)`
+
+Draws a Link around a node: an address when the host's links.href answers one (a click still raises the cancelable link event), otherwise a button that asks the host (handle.open). A link is never followed by the painter on its own.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the paint's context (doc, open) |
+| `link` | `Object` | the specification's Link ({kind, id, mnemonic}) |
+| `content` | `(Node\|string)` |  |
+| `[label]` | `string` | the accessible name when the content is not words |
+
+Returns `HTMLElement`.
+
+#### `LAZY_MESSAGES`
+
+The words of the painters that load later (the makers part adds them when it loads); a host's own messages still win.
+
 ### drishti_views-panels.js
 
 #### `PANEL_STATES`
@@ -26177,6 +26194,19 @@ Returns `boolean`: whether it was registered now.
 #### `PAGE_ROWS`
 
 Rows drawn at first, and added by each "Show more".
+
+#### `tableView(body, panel, ctx, o)`
+
+A table drawn into a body (the drill table draws one per level): sort, filter box, paging; `onDrill(place)` is called for a row that carries `drill`.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `body` | `HTMLElement` |  |
+| `panel` | `Object` | a PanelView of kind table |
+| `ctx` | `Object` | the painter's context |
+| `[o]` | `{ladder?: boolean, onDrill?: function(number): void}` |  |
+
+Returns `{update(panel): void, dispose(): void}`.
 
 #### `numberOfText(t)`
 

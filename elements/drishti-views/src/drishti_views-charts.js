@@ -66,7 +66,7 @@ export function chartTable(kind, d, messages) {
     columns = [w('colPoint')].concat(grouped ? [w('colGroup')] : [], [str(d.xLabel || 'x'), str(d.yLabel || 'y')]);
     rows = list(d.points).map((p, i) => [str(p && (p.label || i + 1))].concat(grouped ? [str(p && p.group)] : [], [str(p && (p.xText || p.x)), str(p && (p.yText || p.y))]));
   } else if (kind === 'candlestick') {
-    columns = ['', 'open', 'high', 'low', 'close'].concat(d.volume ? ['volume'] : []);
+    columns = [w('colDate'), w('colOpen'), w('colHigh'), w('colLow'), w('colClose')].concat(d.volume ? [w('colVolume')] : []);
     rows = list(d.candles).map((c) => [str(c && c.x)].concat(['open', 'high', 'low', 'close'].map((k) => str(c && (c[k + 'Text'] || c[k]))), d.volume ? [str(c && (c.volumeText || c.volume))] : []));   // the producer's texts (contract)
   } else if (kind === 'surface') {
     columns = [''].concat(list(d.x).map(str));
@@ -85,84 +85,13 @@ export function chartTable(kind, d, messages) {
 }
 
 function dataTable(ctx, kind, d) {
-  const doc = ctx.doc, t = chartTable(kind, d);
+  const doc = ctx.doc, t = chartTable(kind, d, ctx.messages), pts = kind === 'scatter' ? list(d && d.points) : [];
   const table = h(doc, 'table', { cls: 'dv-tbl' }, [h(doc, 'thead', {}, [h(doc, 'tr', {}, t.columns.map((c) => h(doc, 'th', { text: c, attrs: { scope: 'col' } })))]),
-    h(doc, 'tbody', {}, t.rows.map((r) => h(doc, 'tr', {}, r.map((c, i) => h(doc, i ? 'td' : 'th', { text: c, attrs: i ? null : { scope: 'row' } })))))]);
+    h(doc, 'tbody', {}, t.rows.map((r, n) => h(doc, 'tr', {}, r.map((c, i) => {
+      const lk = !i && pts[n] && pts[n].link && pts[n].link.kind && pts[n].link.id ? linkTo(ctx, pts[n].link, c) : null;      // a scatter's point is a link when it names an entity
+      return h(doc, i ? 'td' : 'th', lk ? { attrs: { scope: 'row' } } : { text: c, attrs: i ? null : { scope: 'row' } }, lk ? [lk] : undefined);
+    }))))]);
   return h(doc, 'details', { cls: 'dv-data' }, [h(doc, 'summary', { text: say(ctx.messages, 'dataTable') }), h(doc, 'div', { cls: 'dv-tbl-scroll' }, [table])]);
-}
-
-const SWATCHES = ['link', 'accent', 'ok', 'neg', 'warn', 'bad', 'muted', 'ink'];
-const TONES = new Set(SWATCHES.concat(['pos']));
-/**
- * The legend of a line or an area of several series (contract 1.2 layers or by), as elements: each series' name and its colour (the
- * series' tone, else the palette's place, as drishti-chart draws it); a bar, an area or a point says so in its swatch's shape.
- */
-function legendOf(ctx, kind, d) {
-  const doc = ctx.doc, m = ctx.messages;
-  if (kind === 'hbar') {                                         // a donut: each label with its amount and its share of the whole
-    const ok = list(d && d.bars).filter((b) => b && typeof b.value === 'number');
-    const whole = ok.reduce((a, b) => a + Math.abs(b.value), 0) || 1;
-    return ok.length ? h(doc, 'ul', { cls: 'dv-legend dv-donut-legend', attrs: { 'aria-label': say(m, 'legend') } }, ok.map((b, i) => h(doc, 'li', {}, [
-      h(doc, 'span', { cls: 'dv-sw dv-sw-bar', style: { '--dv-sw': 'var(--d-' + SWATCHES[i % SWATCHES.length] + ')' } }), str(b.label) + ' ',
-      h(doc, 'span', { cls: 'dv-mono', text: str(b.text || b.value) + ' · ' + (Math.round(Math.abs(b.value) / whole * 1000) / 10) + '%' })]))) : null;
-  }
-  const s = (kind === 'line' || kind === 'area') ? list(d && d.series) : [];
-  const limit = d && d.limit !== undefined && d.limit !== null && d.limit !== false;
-  if (s.length < 2 && !limit) { return null; }
-  const items = s.map((x, i) => {
-    const tone = x && TONES.has(x.tone) ? x.tone : i > 0 ? SWATCHES[i % SWATCHES.length] : 'link';
-    return h(doc, 'li', {}, [h(doc, 'span', { cls: 'dv-sw dv-sw-' + ((x && x.mark) || 'line'), style: { '--dv-sw': 'var(--d-' + tone + ')' } }),
-      str(x && x.label) + (x && x.axis === 'right' ? ' (right)' : '')]);
-  });
-  if (limit) { items.push(h(doc, 'li', {}, [h(doc, 'span', { cls: 'dv-sw dv-sw-limit', style: { '--dv-sw': 'var(--d-bad)' } }), str(d.limitLabel) || say(m, 'limitLabel')])); }
-  return h(doc, 'ul', { cls: 'dv-legend', attrs: { 'aria-label': say(m, 'legend') } }, items);
-}
-
-/** The foot under a chart: the producer's mark text and its source entity (a link); a scatter's or graph's "more not drawn"; a candlestick's last and change. */
-function footOf(ctx, kind, d) {
-  const doc = ctx.doc, m = ctx.messages, kids = [];
-  d = d || {};
-  if (kind === 'line' || kind === 'area') {
-    if (typeof d.markText === 'string' && d.markText) { kids.push(h(doc, 'span', { cls: 'dv-mono', text: d.markText })); }
-    if (d.source && typeof d.source === 'object' && d.source.id) { kids.push(linkTo(ctx, { kind: d.source.kind, id: d.source.id, mnemonic: d.source.mnemonic || null }, str(d.source.id))); }
-  } else if (kind === 'scatter' && d.more) { kids.push(h(doc, 'span', { text: say(m, 'chartMorePoints', { count: d.more }) }));
-  } else if (kind === 'graph' && d.more) { kids.push(h(doc, 'span', { text: say(m, 'chartMoreEntities', { count: d.more }) }));
-  } else if (kind === 'histogram') {
-    const marks = list(d.markers).map((k) => h(doc, 'span', { cls: 'dv-foot-mark' }, [h(doc, 'span', { cls: 'dv-sw ' + 'dv-sw-line', style: { '--dv-sw': 'var(--d-' + (TONES.has(k && k.tone) ? k.tone : 'accent') + ')' } }), str((k && k.label) || '') + ' ', h(doc, 'span', { cls: 'dv-mono', text: str(k && k.text) })]));
-    kids.push.apply(kids, marks);
-    kids.push(h(doc, 'span', { cls: 'dv-mono', text: say(m, d.dropped ? 'valuesDropped' : 'valuesLeftOut', { count: d.count || 0, dropped: d.dropped }) }));
-  } else if (kind === 'candlestick' && d.last) {
-    kids.push(h(doc, 'span', {}, [say(m, 'lastWord') + ' ', h(doc, 'span', { cls: 'dv-mono', text: str(d.last) })]));
-    kids.push(h(doc, 'span', { cls: 'dv-mono ' + toneClass(d.tone), text: str(d.change) }));
-  }
-  return kids.length ? h(doc, 'div', { cls: 'dv-chart-foot' }, kids) : null;
-}
-
-/** The accessible name of a chart: the title and what the picture holds, by kind (as the server's macros word it). */
-function labelOf(ctx, kind, panel) {
-  const d = panel.data || {}, m = ctx.messages, title = panel.title || panel.id, n = (x) => list(x).length;
-  let what = '';
-  if (kind === 'line' || kind === 'area') { what = list(d.x).map(str).join(', ');
-  } else if (kind === 'surface') { what = say(m, 'chartGrid', { rows: n(d.y), cols: n(d.x) });
-  } else if (kind === 'hbar') { what = say(m, 'chartShares', { count: list(d.bars).filter((b) => b && typeof b.value === 'number').length, total: str(d.total) });
-  } else if (kind === 'waterfall') { const st = list(d.steps), last = st[st.length - 1]; what = say(m, 'chartSteps', { count: st.length }) + (last && last.text ? say(m, 'chartEnding', { text: last.text }) : '');
-  } else if (kind === 'histogram') { what = say(m, 'chartValues', { count: d.count || 0, bins: n(d.bins) });
-  } else if (kind === 'scatter') { what = say(m, 'chartPoints', { count: n(d.points), x: d.xLabel || 'x', y: d.yLabel || 'y' });
-  } else if (kind === 'candlestick') { const cs = list(d.candles); what = say(m, 'chartBars', { count: cs.length }) + (cs.length ? say(m, 'chartFromTo', { from: str(cs[0] && cs[0].x), to: str(cs[cs.length - 1] && cs[cs.length - 1].x) }) : '') + (d.last ? say(m, 'chartLast', { last: d.last }) : '');
-  } else if (kind === 'graph') { what = say(m, 'chartGraph', { count: n(d.nodes), relations: n(d.edges) }); }
-  return what ? title + ': ' + what : title;
-}
-
-/** A graph's entities as a list under the chart (a keyboard reaches each; the focus is badged), as the server's macro lists them. */
-function entitiesOf(ctx, d) {
-  const doc = ctx.doc, ns = list(d && d.nodes);
-  if (!ns.length) { return null; }
-  const ul = h(doc, 'ul', { cls: 'dv-links dv-entities' }, ns.map((n) => {
-    n = n || {};
-    const name = str(n.label || n.id), link = n.link && typeof n.link === 'object' && n.link.kind && n.link.id ? linkTo(ctx, n.link, name) : name;
-    return h(doc, 'li', {}, [h(doc, 'span', { cls: 'dv-links-label', text: str(n.group) }), h(doc, 'span', {}, [link, n.focus ? h(doc, 'span', { cls: 'dv-chip', text: say(ctx.messages, 'thisView') }) : null])]);
-  }));
-  return h(doc, 'details', { cls: 'dv-data dv-entities-box' }, [h(doc, 'summary', { text: say(ctx.messages, 'entities') }), ul]);
 }
 
 /** A chart drawn by drishti-chart's panel charts. */
@@ -172,13 +101,15 @@ function engineKind(kind) {
     paint(body, panel, ctx) {
       const doc = ctx.doc;
       const k = kind === 'hbar' ? 'donut' : kind;
-      const el = h(doc, 'div', { cls: 'dv-chart dv-chart-' + k, attrs: { 'data-r-chart': '', role: 'img', 'aria-label': labelOf(ctx, kind, panel), 'data-view': panel.data.view || null } });
+      const el = h(doc, 'div', { cls: 'dv-chart dv-chart-' + k, attrs: { 'data-r-chart': '', role: 'img', 'aria-label': panel.title || panel.id, 'data-view': panel.data.view || null } });
       el.__drishti = { kind: k, data: panel.data };
       let table = dataTable(ctx, kind, panel.data);
-      let legend = legendOf(ctx, kind, panel.data), foot = footOf(ctx, kind, panel.data), ents = kind === 'graph' ? entitiesOf(ctx, panel.data) : null;
-      const box = h(doc, 'div', { cls: 'dv-chart-box' }, [el, legend, foot, table, ents]);
+      const box = h(doc, 'div', { cls: 'dv-chart-box' }, [el, table]);
       body.appendChild(box);
-      let gone = false;
+      let cur = panel;
+      let gone = false, extras = null, got = null;
+      el.__dvPlaces = (places, note) => { got = [places, note]; if (extras) { extras.places(places, note); } };      // a map's places, from the chart engine
+      ctx.library('drishti-views:makers').then((M) => { if (!gone) { extras = M.chartExtras(ctx, kind, box, el, table, cur); if (got) { extras.places(got[0], got[1]); } } }).catch(() => undefined);   // the legend, foot, names, entity list and buttons are the makers part's
       const words = (w) => { el.removeAttribute('data-r-chart'); el.className = 'dv-chart-off'; el.textContent = w; };
       if (kind === 'map' && !ctx.can('geo')) { words(say(ctx.messages, 'noMaps')); } else {
         ctx.charts().then((pc) => { if (!gone) { return pc.draw(box); } return null; }).then(() => { if (!gone) { wire(); } })
@@ -186,7 +117,6 @@ function engineKind(kind) {
       }
       /* a click on a point, a step, a candle or a line's x position fires point-click on that mark (contract 1.2); the engine's click
          names the datum, whose own object (or its index) is the mark's place */
-      let cur = panel;
       const wire = () => {
         const win = doc.defaultView, E = win && win.echarts, chart = E && E.getInstanceByDom && E.getInstanceByDom(el);
         if (!chart || el.__dvMarks || !(POINT_CHARTS[kind] || kind === 'hbar')) { return; }
@@ -211,11 +141,7 @@ function engineKind(kind) {
           fresh.open = table.open;
           table.replaceWith(fresh);
           table = fresh;
-          el.setAttribute('aria-label', labelOf(ctx, kind, p));
-          const swap = (old, now) => { if (old && now) { old.replaceWith(now); } else if (old) { old.remove(); } else if (now) { box.insertBefore(now, table); } return now; };
-          legend = swap(legend, legendOf(ctx, kind, p.data));
-          foot = swap(foot, footOf(ctx, kind, p.data));
-          if (kind === 'graph') { const e2 = entitiesOf(ctx, p.data); if (ents && e2) { e2.open = ents.open; ents.replaceWith(e2); } else if (ents) { ents.remove(); } else if (e2) { box.appendChild(e2); } ents = e2; }
+          if (extras) { extras.update(p, fresh); }
           if (el.hasAttribute('data-r-chart')) { ctx.charts().then((pc) => (gone ? null : pc.update(el))).catch(() => undefined); }
         },
         dispose() {

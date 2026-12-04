@@ -13,13 +13,18 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-views's makers part: the pivot kind and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board),
+/* drishti-views's makers part: the pivot kind, the drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board),
    loaded beside the bundle by loadPart('drishti-views', 'makers') the first time a page draws one of them; a page of words, tables and charts of
    contract 1.0 never loads it. */
 import { DATA_MAKERS } from './drishti_makers-data.js';
 import { FLOW_MAKERS } from './drishti_makers-flow.js';
 import { pivot } from './drishti_makers-pivot.js';
-export { pivot };
+import { MAKER_WORDS } from './drishti_makers-words.js';
+import { columnMenu } from './drishti_makers-menu.js';
+import { drill } from './drishti_makers-drill.js';
+import { chartExtras } from './drishti_makers-chart.js';
+import { phoneBody, computeStrip } from './drishti_makers-states.js';
+export { columnMenu, MAKER_WORDS, pivot, drill, chartExtras, phoneBody, computeStrip };
 
 /** The part's name. */
 export const MAKERS_PART = 'makers';

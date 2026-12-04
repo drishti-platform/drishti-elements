@@ -19,7 +19,7 @@
    every figure is the producer's text. */
 export { CONTRACT, SCHEMA_SHA256 } from './drishti_views-schema.js';
 export { LIMITS, FORBIDDEN_KEYS, validate, formatIssue } from './drishti_views-validate.js';
-export { MESSAGES, TONES, toneClass, say, drawCell } from './drishti_views-cells.js';
+export { MESSAGES, TONES, toneClass, say, drawCell, linkTo, LAZY_MESSAGES } from './drishti_views-cells.js';
 export { PANEL_STATES } from './drishti_views-panels.js';
 export { WIDTHS, arrange, fitMode } from './drishti_views-layout.js';
 export { DRAWS, DRAW_TONES, parseSpark, parseBullet, parseStrip, parseChip, stripWords, drawsOf } from './drishti_views-drawn.js';
@@ -35,7 +35,7 @@ export { inlineNodes, markupNodes, LINK_STATUS } from './drishti_views-words.js'
 export { hiddenToken, inertText, inertLink } from './drishti_views-inert-text.js';
 export { INERT_ELEMENT, INERT_MAX, inertContent, defineInert } from './drishti_views-inert.js';
 import { defineInert as defineInertElement } from './drishti_views-inert.js';
-export { PAGE_ROWS, numberOfText, parseCondition, presentOf, textOf as cellText, labelOf as cellLabel, cellPasses } from './drishti_views-tables.js';
+export { PAGE_ROWS, tableView, numberOfText, parseCondition, presentOf, textOf as cellText, labelOf as cellLabel, cellPasses } from './drishti_views-tables.js';
 export { MAX_NESTING } from './drishti_views-tabs.js';
 export { CHART_KINDS, chartTable } from './drishti_views-charts.js';
 export { AGGS, engineAgg, aggregate, DATASET_FORMS, READ_LIMIT, valueText, rowKey, inferFields, derive, allowedAddress, Dataset, datasetsOf } from './drishti_views-data.js';

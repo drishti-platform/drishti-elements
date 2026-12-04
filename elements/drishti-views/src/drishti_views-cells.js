@@ -20,6 +20,9 @@
    contract 1.2 drew it. Every string goes in as text: no innerHTML anywhere in the painter. */
 import { h, safeUrl, isMasked, maskChip, maskLabel } from '../../drishti-core/src/drishti_index.js';
 
+/** The words of the painters that load later (the makers part adds them when it loads); a host's own messages still win. */
+export const LAZY_MESSAGES = {};
+
 /** The painter's own words; a host's options.messages replaces any of them ({name} is filled in as text). */
 export const MESSAGES = Object.freeze({
   noData: 'No data available',
@@ -34,14 +37,6 @@ export const MESSAGES = Object.freeze({
   deniedRole: 'The value it follows is hidden from your role where it is kept.',
   deniedOff: 'An administrator turned off the command this panel reads; it shows nothing until the command is on again.',
   deniedKind: 'This panel reads another kind of entity that your roles do not allow you to open.',
-  computingAt: 'Computing {pct}%',
-  staleStrip: 'Stale · {message}',
-  staleDefault: '{connector} is recomputing',
-  failedBy: '{connector} could not compute this: {message}',
-  notComputed: 'Not computed: {message}',
-  noReason: 'no reason given',
-  requestOf: '(request {id})',
-  lastResult: 'showing the last result',
   inactive: 'not active',
   showAll: 'Show all',
   showAllOf: 'Show all of {title}',
@@ -81,7 +76,7 @@ export const MESSAGES = Object.freeze({
   unfold: 'Open {title}',
   keys: 'Function keys',
   divider: 'Divider between {a} and {b}: drag, or use the arrow keys',
-  moreEvents: '{count} more events',
+  moreEvents: '{count} earlier events not shown',
   moreRows: '{count} more rows',
   showMore: 'Show {count} more',
   filterRows: 'Filter the rows',
@@ -114,30 +109,17 @@ export const MESSAGES = Object.freeze({
   rowsLeft: '{count} more rows were not sent',
   rdpLimit: 'First {shown} of {total} rows.',
   liveRows: '{shown} of {total} rows, live',
-  legend: 'Legend',
-  limitLabel: 'Limit',
-  entities: 'Entities',
-  thisView: 'this view',
-  chartSteps: '{count} steps',
-  chartEnding: ', ending at {text}',
-  chartShares: '{count} shares of {total}',
-  chartValues: '{count} values in {bins} bins',
-  chartPoints: '{count} points, {x} against {y}',
-  chartBars: '{count} bars',
-  chartFromTo: ' from {from} to {to}',
-  chartLast: ', last {last}',
-  chartGrid: '{rows} × {cols} grid',
-  chartGraph: '{count} entities, {relations} relations',
-  chartMoreEntities: '{count} more entities not drawn',
-  chartMorePoints: '{count} more points not drawn',
-  valuesLeftOut: '{count} values',
-  valuesDropped: '{count} values · {dropped} left out',
-  lastWord: 'Last',
   colStep: 'Step',
   colAmount: 'Amount',
   colRange: 'Range',
   colCount: 'Count',
   colPoint: 'Point',
+  colDate: 'Date',
+  colOpen: 'Open',
+  colHigh: 'High',
+  colLow: 'Low',
+  colClose: 'Close',
+  colVolume: 'Volume',
   colGroup: 'Group',
   noTables: 'The page handed no live tables (options.tables) for "{name}"',
   noCharts: 'Charts are not available on this page',
@@ -176,7 +158,7 @@ export const DASH = '—';
  * @returns {string}
  */
 export function say(messages, key, vars) {
-  const text = (messages && typeof messages[key] === 'string') ? messages[key] : (MESSAGES[key] || key);
+  const text = (messages && typeof messages[key] === 'string') ? messages[key] : (MESSAGES[key] || LAZY_MESSAGES[key] || key);
   return vars ? text.replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined || vars[k] === null ? '' : String(vars[k]))) : text;
 }
 
