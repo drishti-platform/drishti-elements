@@ -87,6 +87,17 @@ def test_a_host_that_sets_the_panel_level_keeps_its_own_outline(browsers, theme)
 
 
 @pytest.mark.parametrize("theme", ["light", "terminal"])
+def test_the_right_column_is_a_named_complementary_region(browsers, theme):
+    async def body(pg):
+        await paint(pg, [kv("a"), kv("b", area="right")])
+        got = await ev(pg, "[...R.querySelectorAll('[role=complementary]')].map((e) => [e.getAttribute('aria-label'), !!e.querySelector('[data-panel=b]'), !!e.querySelector('[data-panel=a]')])")
+        assert got == [["Context", True, False]], got
+        await paint(pg, [kv("a")])
+        assert await ev(pg, "R.querySelectorAll('[role=complementary]').length") == 0
+    run(browsers, body, "view=V001&theme=" + theme)
+
+
+@pytest.mark.parametrize("theme", ["light", "terminal"])
 def test_sections_sit_between_the_view_and_their_panels(browsers, theme):
     async def body(pg):
         await paint(pg, [kv("a"), kv("b"), kv("c")], None, {"layout": {"sections": [{"id": "s1", "title": "Section"}], "place": {"b": {"section": "s1"}, "c": {"section": "s1"}}}})

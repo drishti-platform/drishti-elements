@@ -163,6 +163,7 @@
       linkClosed: 'disconnected',
       ctlBar: 'View controls',
       ctlSide: 'Filters',
+      areaRight: 'Context',
       ctlPanel: 'Controls of this panel',
       ctlAll: '(all)',
       ctlSearch: 'contains…',
@@ -1696,9 +1697,9 @@
       }
       area(a) {
         const doc = this.ctx.doc, p = this.plan;
-        const tabbed = p.tabs.indexOf(a.name) >= 0 && a.panels.length > 0;
+        const tabbed = p.tabs.indexOf(a.name) >= 0 && a.panels.length > 0, side = p.mode === 'columns' && a.name === 'right';      // the right column beside the main one: a complementary region named by the words areaRight
         const el = h(doc, 'div', { cls: 'dv-area' + (tabbed ? ' dv-tabbed' : '') + (p.sticky.indexOf(a.name) >= 0 ? ' dv-sticky' : ''),
-          attrs: { 'data-area': a.name, role: p.mode === 'areas' ? 'group' : null, 'aria-label': p.mode === 'areas' ? a.name.replace(/[-_]/g, ' ') : null } });
+          attrs: { 'data-area': a.name, role: p.mode === 'areas' ? 'group' : side ? 'complementary' : null, 'aria-label': p.mode === 'areas' ? a.name.replace(/[-_]/g, ' ') : side ? say(this.ctx.messages, 'areaRight') : null } });
         if (p.mode === 'areas') { el.style.setProperty('grid-area', a.name); }
         if (tabbed) { el.appendChild(this.tablist(a)); }
         el.appendChild(this.cells(a.panels));
