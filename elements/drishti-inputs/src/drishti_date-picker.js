@@ -21,9 +21,9 @@
 import { formatDate, isoDate, parseDate, announce } from '../../drishti-core/src/drishti_index.js';
 import { calendar, monthGrid, parseDateInput, shiftDate } from './drishti_calendar.js';
 import { InputBase, Popover, uid } from './drishti_inputs-dom.js';
+import { MONTHS as MONTH } from '../../drishti-core/src/drishti_index.js';
 
 const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 /**
  * One or more months of days as a grid (role grid), keyed by the business calendar: what the pickers draw in their popovers.

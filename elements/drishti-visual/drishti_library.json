@@ -1,0 +1,19 @@
+{
+  "name": "drishti-visual",
+  "title": "Small drawings and the canvas theme: tone and ramp colours, blend and fade, the sparkline, Explain's drawing, the figure tile and the formatter a spec's format names",
+  "summary": "Tone and ramp colours, sparkline, Explain's drawing, the figure tile",
+  "requires": [
+    "drishti-kernel",
+    "drishti-values"
+  ],
+  "css": [
+    "css/drishti_figure.css",
+    "elements/drishti-visual/drishti_bullet.css",
+    "elements/drishti-visual/drishti_bullet-forced.css"
+  ],
+  "budget": {
+    "js": 22000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 0
+}

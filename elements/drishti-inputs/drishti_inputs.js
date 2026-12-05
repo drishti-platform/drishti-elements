@@ -1618,8 +1618,8 @@
     var formatDate = __lib("drishti-core").formatDate, isoDate = __lib("drishti-core").isoDate, parseDate = __lib("drishti-core").parseDate, announce = __lib("drishti-core").announce;
     var calendar = __m["src/drishti_calendar.js"].calendar, monthGrid = __m["src/drishti_calendar.js"].monthGrid, parseDateInput = __m["src/drishti_calendar.js"].parseDateInput, shiftDate = __m["src/drishti_calendar.js"].shiftDate;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Popover = __m["src/drishti_inputs-dom.js"].Popover, uid = __m["src/drishti_inputs-dom.js"].uid;
+    var MONTH = __lib("drishti-core").MONTHS;
     const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-    const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     class CalendarView {
       constructor(doc, o) {
         this.doc = doc;

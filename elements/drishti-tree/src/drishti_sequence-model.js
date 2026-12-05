@@ -19,10 +19,10 @@
    the layout of a window only, so 500 participants by 20,000 events make a screenful of nodes. Time and ticks are spans' (spanTime and
    axisTicks): this file has no second parser. Every word of a kind or a status is the host's data. */
 import { spanTime, axisTicks, SPAN_TONES } from './drishti_index.js';
-import { isMasked, maskLabel } from '../../drishti-core/src/drishti_index.js';
+import { isMasked, maskLabel, LINE_STYLES, LINE_ENDS } from '../../drishti-core/src/drishti_index.js';
 
-const LINES = Object.freeze(['solid', 'dashed', 'dotted']);
-const ENDS = Object.freeze(['arrow', 'cross', 'none']);
+const LINES = LINE_STYLES;
+const ENDS = LINE_ENDS;
 const GLYPHS = Object.freeze(['arrow', 'open', 'dot', 'square', 'none']);
 const SCALE_MIN = 0.4, SCALE_MAX = 8;
 

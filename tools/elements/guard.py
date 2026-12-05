@@ -33,8 +33,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import manifest as manifests  # noqa: E402
 
 COMMENT = re.compile(r"/\*.*?\*/|(?<![:\\'\"])//[^\n]*|\{#.*?#\}|<!--.*?-->", re.S)
-#: The kernel: imports nothing, is the lowest layer. ``drishti-core`` is its name until M04 renames it.
-KERNELS = ("drishti-core", "drishti-kernel")
+#: The kernel: imports nothing, is the lowest layer. (``drishti-core`` was its name until M04: it is now an old name, a pack of six libraries.)
+KERNELS = ("drishti-kernel",)
 #: The files of the kernel that ARE the loader and the registry: they define the global table and the registry, so they read it.
 KERNEL_TABLE_FILES = ("drishti_loader.js", "drishti_registry.js", "drishti_index.js")
 SOURCE_SUFFIXES = (".js", ".mjs", ".html")

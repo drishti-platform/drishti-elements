@@ -19,8 +19,8 @@
    (a reset mounts again) and raises the panel's row event exactly as a grid does ({panel, dataset, keys}). A restricted value passes through
    untouched: the components draw the one chip. */
 import { valueText, FLOW_REQUIRED } from './drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
 /** The panel keys that name a field of the dataset. */
 const FIELD_KEYS = ['id', 'start', 'end', 'parent', 'label', 'status', 'kind', 'after', 'from', 'to', 'at', 'critical', 'author', 'thread', 'role', 'state', 'labels', 'body', 'column', 'title', 'lane', 'measure'];
 

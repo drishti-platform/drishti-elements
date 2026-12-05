@@ -20,9 +20,9 @@
 import { h, buttonEl, isObject } from '../../drishti-core/src/drishti_index.js';
 import { say, iconInto } from './drishti_index.js';
 import { OVERLAY_WORDS } from './drishti_overlays-words.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
 void OVERLAY_WORDS;
-const list = (x) => (Array.isArray(x) ? x : []);
 const FIELD = 'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), .CodeMirror textarea, [contenteditable="true"]';
 
 const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';

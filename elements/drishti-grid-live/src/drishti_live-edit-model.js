@@ -19,29 +19,13 @@
    change with a ULID the retry reuses, and never changes the row itself: the change is pending (queued, held with its message, applied)
    until the table's patch arrives. The host's answers (409, 422, 403, 405, 404) are read here into what the screen shows. A masked cell
    ({"$masked": true}) is never editable. */
-import { isMasked } from '../../drishti-core/src/drishti_index.js';
+import { isMasked, ulid, asOption } from '../../drishti-core/src/drishti_index.js';
 
-const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-
-/**
- * A ULID: 26 characters, a time (48 bits) then randomness (80 bits), sortable by creation.
- * @param {number} [now] milliseconds (default: now)
- * @param {function(): number} [rnd] a random number in [0, 1) (default: crypto, else Math.random)
- * @returns {string}
- */
-export function ulid(now, rnd) {
-  let t = now === undefined ? Date.now() : now, out = '';
-  for (let i = 0; i < 10; i++) { out = CROCKFORD[t % 32] + out; t = Math.floor(t / 32); }
-  const bytes = new Uint8Array(16);
-  const c = typeof globalThis !== 'undefined' ? globalThis.crypto : null;
-  if (!rnd && c && c.getRandomValues) { c.getRandomValues(bytes); } else { const r = rnd || Math.random; for (let i = 0; i < 16; i++) { bytes[i] = Math.floor(r() * 256); } }
-  for (let i = 0; i < 16; i++) { out += CROCKFORD[bytes[i] % 32]; }
-  return out;
-}
-
+// the id of a change is the kernel's one ULID (this library has always offered it)
+export { ulid } from '../../drishti-core/src/drishti_index.js';
 
 /** @private an option's value and label */
-function option(o) { return o !== null && typeof o === 'object' ? { value: o.value, label: String(o.label !== undefined ? o.label : o.value) } : { value: o, label: String(o) }; }
+const option = asOption;
 
 /**
  * @typedef {Object} WriteSpec

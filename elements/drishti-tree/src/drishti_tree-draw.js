@@ -20,8 +20,8 @@
    focusable treeitem (org) or a labelled slice; the sunburst and icicle also give a table of the same figures (the text alternative). */
 import { h, toneColour } from '../../drishti-core/src/drishti_index.js';
 import { orgLayout, partition, arcPath, statusTone, nodeStatus } from './drishti_tree-layout.js';
+import { SVG_NS as NS } from '../../drishti-core/src/drishti_index.js';
 
-const NS = 'http://www.w3.org/2000/svg';
 
 /**
  * An SVG element.

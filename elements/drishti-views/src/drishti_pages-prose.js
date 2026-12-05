@@ -20,10 +20,10 @@
 import { h, formatCount } from '../../drishti-core/src/drishti_index.js';
 import { say, safeHref } from './drishti_index.js';
 import { routeLink } from './drishti_pages-links.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
 const LINK_OK = /^(?:https?:|mailto:|#)/i;
 const IMG_OK = /^(?:https?:\/\/|\/(?!\/)|\.\/|data:image\/(?:png|jpe?g|gif|webp);base64,)/i;
-const list = (x) => (Array.isArray(x) ? x : []);
 
 /** An image's address when it is safe to put in an img, or null. */
 const imageUrl = (v) => (v && typeof v.url === 'string' && IMG_OK.test(v.url.replace(/[\u0000- ]/g, '')) ? v.url : null);

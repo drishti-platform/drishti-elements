@@ -69,7 +69,7 @@ def closure(name):
     def visit(n):
         held = LIBS[n].get("legacy") or []
         for r in LIBS[n].get("requires") or []:
-            if r not in held:
+            if r not in held and not any(r in (LIBS[o].get("legacy") or []) for o in out):      # nor what a pack already in the chain holds
                 visit(r)
         if n not in out:
             out.append(n)

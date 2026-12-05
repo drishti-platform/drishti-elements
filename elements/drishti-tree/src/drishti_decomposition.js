@@ -18,8 +18,8 @@
    nothing. A split of a measure that does not add says "Σ standalone − diversification = node" with the server's figures; a component measure
    is shown beside the standalone one. */
 import { formatCompact, formatNumber } from '../../drishti-core/src/drishti_index.js';
+import { SVG_NS as NS } from '../../drishti-core/src/drishti_index.js';
 
-const NS = 'http://www.w3.org/2000/svg';
 
 /**
  * One column of the answer the host gives.

@@ -111,6 +111,10 @@ def resolve(name: str, module: Path, seen: int = 0) -> tuple[Path, str]:
             part = part.strip()
             if part and part.split(" as ")[-1].strip() == name:
                 return resolve(part.split(" as ")[0].strip(), (module.parent / m.group(2)).resolve(), seen + 1)
+    for m in re.finditer(r"^export\s*\*\s*from\s*'([^']+)'", module.read_text(encoding="utf-8"), re.M):   # a legacy name's entry: what its members export
+        member = (module.parent / m.group(1)).resolve()
+        if any(n == name for n, _ in exports_of(member)):
+            return resolve(name, member, seen + 1)
     return module, name
 
 

@@ -55,8 +55,8 @@
     var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, isObject = __lib("drishti-core").isObject;
     var say = __lib("drishti-views").say, iconInto = __lib("drishti-views").iconInto;
     var OVERLAY_WORDS = __m["src/drishti_overlays-words.js"].OVERLAY_WORDS;
+    var list = __lib("drishti-core").asList;
     void OVERLAY_WORDS;
-    const list = (x) => (Array.isArray(x) ? x : []);
     const FIELD = 'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), .CodeMirror textarea, [contenteditable="true"]';
     const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
     const MAX_OPEN = 2;
@@ -212,7 +212,7 @@
     var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, isObject = __lib("drishti-core").isObject;
     var say = __lib("drishti-views").say, iconInto = __lib("drishti-views").iconInto, toneClass = __lib("drishti-views").toneClass, formFields = __lib("drishti-views").formFields;
     var OverlayManager = __m["src/drishti_overlays-manager.js"].OverlayManager;
-    const list = (x) => (Array.isArray(x) ? x : []);
+    var list = __lib("drishti-core").asList;
     function noticeEl(ctx, n, gone) {
       const doc = ctx.doc, el = h(doc, 'div', { cls: 'dv-notice ' + toneClass(n.tone || 'muted'), attrs: { 'data-tone': String(n.tone || 'muted') } });
       if (typeof n.icon === 'string' && n.icon) { const s = h(doc, 'span', { cls: 'dv-ic', attrs: { 'aria-hidden': 'true' } }); iconInto(ctx, s, n.icon); el.appendChild(s); }
@@ -273,7 +273,7 @@
   __m["src/drishti_overlays-fields.js"] = (function () {
     var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, isObject = __lib("drishti-core").isObject;
     var say = __lib("drishti-views").say, formSchema = __lib("drishti-views").formSchema, formValues = __lib("drishti-views").formValues, formFields = __lib("drishti-views").formFields;
-    const list = (x) => (Array.isArray(x) ? x : []);
+    var list = __lib("drishti-core").asList;
     function fileWidget(ctx, panelId) {
       return (wc) => {
         const doc = ctx.doc, accept = list(wc.field.accept).map(String), keep = ctx.hook('file'), m = ctx.messages;

@@ -1,0 +1,16 @@
+{
+  "name": "drishti-resize",
+  "title": "Resize handles for a page's panels and tables",
+  "summary": "Resize handles for panels and tables",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "css": [
+    "css/drishti_resize.css"
+  ],
+  "budget": {
+    "js": 20000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 0
+}

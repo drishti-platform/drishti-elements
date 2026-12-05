@@ -20,6 +20,7 @@
    buckets, totals), and the plain Data table under a chart. What a cell shows (an entity link, an outside link) is the host's: the hooks.
    The behaviours (sort, filter, pages, tree rows, drill levels) are drishti_doc-behave.js. Nothing here parses markup. */
 import { h, roundHalfUp, endpoint } from '../../drishti-core/src/drishti_index.js';
+import { asText as str } from '../../drishti-core/src/drishti_index.js';
 
 /**
  * What the host draws in a document table: a cell's content, its tone class, a row's extra attributes.
@@ -29,7 +30,6 @@ import { h, roundHalfUp, endpoint } from '../../drishti-core/src/drishti_index.j
  * @property {function(Object, number): Object} [rowAttrs] extra attributes on a plain table's row (null and false are left out)
  */
 
-const str = (v) => (v === null || v === undefined ? '' : String(v));
 const defTone = (c) => (c && c.tone ? ' t-' + c.tone : '');
 
 function flat(out, c) {

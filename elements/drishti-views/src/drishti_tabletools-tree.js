@@ -20,8 +20,8 @@
    Loaded by the makers part the first time a table with children is drawn with the tool on. */
 import { h } from '../../drishti-core/src/drishti_index.js';
 import { drawCell, toneClass, cellLabel } from './drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
 
 /**
  * A table's rows as drishti-tree's TableTree: each row after the row it is nested under, a subtotal row as the last child of its parent.

@@ -35,7 +35,7 @@
   __m["src/drishti_views-present.js"] = (function () {
     var h = __lib("drishti-core").h;
     var drawCell = __lib("drishti-views").drawCell, cellMask = __lib("drishti-views").cellMask, say = __lib("drishti-views").say, drawnCell = __lib("drishti-views").drawnCell, drawsOf = __lib("drishti-views").drawsOf, marksOf = __lib("drishti-views").marksOf, hasEffects = __lib("drishti-views").hasEffects;
-    const list = (x) => (Array.isArray(x) ? x : []);
+    var list = __lib("drishti-core").asList;
     const textOf = (c) => (c && typeof c.text === 'string' ? c.text.trim() : '');
     const shown = (c) => !!cellMask(c) || !!textOf(c);
     class PresentView {

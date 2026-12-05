@@ -142,9 +142,9 @@
     var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount;
     var say = __lib("drishti-views").say, safeHref = __lib("drishti-views").safeHref;
     var routeLink = __m["src/drishti_pages-links.js"].routeLink;
+    var list = __lib("drishti-core").asList;
     const LINK_OK = /^(?:https?:|mailto:|#)/i;
     const IMG_OK = /^(?:https?:\/\/|\/(?!\/)|\.\/|data:image\/(?:png|jpe?g|gif|webp);base64,)/i;
-    const list = (x) => (Array.isArray(x) ? x : []);
     const imageUrl = (v) => (v && typeof v.url === 'string' && IMG_OK.test(v.url.replace(/[\u0000- ]/g, '')) ? v.url : null);
     function imageEl(doc, view, alt, cls) {
       const url = imageUrl(view);

@@ -17,9 +17,9 @@
    the rows patches, and answers {component, change(c), destroy()}; the frame, the dataset and the failure words are the bundle's datasetKind. */
 import { h, formatCount } from '../../drishti-core/src/drishti_index.js';
 import { say, gridColumns, gridChart, chartSpec, valueText, rowKey, derive, engineAgg } from './drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
 const SEP = '\u001f';
-const list = (x) => (Array.isArray(x) ? x : []);
 
 /** A maker: the library it draws with and its function (lib, box, panel, dataset, ctx). */
 export const maker = (lib, make) => ({ lib, make });

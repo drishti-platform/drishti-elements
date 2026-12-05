@@ -18,9 +18,9 @@
    Loaded beside the chart engine the first time a view has a chart, so a page of words and tables never carries it. */
 import { h, buttonEl } from '../../drishti-core/src/drishti_index.js';
 import { say, toneClass, linkTo } from './drishti_index.js';
+import { asText as str } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
-const str = (v) => (v === null || v === undefined ? '' : String(v));
 const SWATCHES = ['link', 'accent', 'ok', 'neg', 'warn', 'bad', 'muted', 'ink'];
 const TONES = new Set(SWATCHES.concat(['pos']));
 /**

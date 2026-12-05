@@ -19,7 +19,7 @@
    when the values cross zero), its shape by type, an edge's width by its weight; and the legend that says so. A group's figure of a
    measure is the sum of its members' only for a measure that adds up; a measure marked additive: false is left for the host's hook
    (never summed here). Pure: the view draws the scene, the tests read it under Node. */
-import { toneColour, rampColour } from '../../drishti-core/src/drishti_index.js';
+import { toneColour, rampColour, LINE_STYLES, LINE_ENDS } from '../../drishti-core/src/drishti_index.js';
 
 /** The node shapes, in the order types take them. */
 export const SHAPES = Object.freeze(['circle', 'square', 'diamond', 'triangle', 'hexagon']);
@@ -33,10 +33,10 @@ export const SHAPES = Object.freeze(['circle', 'square', 'diamond', 'triangle', 
  * @property {boolean} [additive=true] false: a group's or a selection's figure is never a sum (the host's hook gives it, or none is shown)
  */
 
-/** The line styles of an edge. */
-export const EDGE_LINES = Object.freeze(['solid', 'dashed', 'dotted']);
-/** The ends an edge can have at its target. */
-export const EDGE_ENDS = Object.freeze(['arrow', 'cross', 'none']);
+/** The line styles of an edge. @type {readonly string[]} */
+export const EDGE_LINES = LINE_STYLES;
+/** The ends an edge can have at its target. @type {readonly string[]} */
+export const EDGE_ENDS = LINE_ENDS;
 
 /**
  * An edge type's (or status word's) look: the host's words, never the library's.

@@ -111,7 +111,7 @@ def closures(root: Path = ROOT) -> dict[str, dict]:
     size = lambda rel: (root / rel).stat().st_size                                    # noqa: E731
     out = {}
     for lib, spec in train.libs.items():
-        chain = train.resolve([lib])
+        chain = train.carried(train.resolve([lib]))      # a pack carries its members: they are not counted again
         css = sorted({c for n in chain for c in train.libs[n].get("css") or []})
         scripts = sorted({c for n in chain for c in train.libs[n].get("scripts") or []})
         parts = {p: {"js": size(f"elements/{lib}/{ps['file']}"), "css": sum(size(c) for c in ps.get("css") or [])}

@@ -22,6 +22,7 @@
 import { h, textSortKey, openDialog, closeDialog } from '../../drishti-core/src/drishti_index.js';
 import { selectElement, button } from '../../drishti-inputs/src/drishti_index.js';
 import { Chart } from './drishti_chart-view.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
 /** The kinds a table is offered as. */
 export const TABLE_CHART_KINDS = Object.freeze(['bar', 'line', 'area', 'pie', 'scatter']);
@@ -29,7 +30,6 @@ export const TABLE_CHART_KINDS = Object.freeze(['bar', 'line', 'area', 'pie', 's
 export const TABLE_CHART_SERIES = 6;
 
 const ISO = /^\d{4}-\d{2}-\d{2}/;
-const list = (x) => (Array.isArray(x) ? x : []);
 const text = (v) => (v === null || v === undefined ? '' : String(v).replace(/\s+/g, ' ').trim());
 const EMPTY = /^[—–-]$/;                                // a dash prints an empty cell
 

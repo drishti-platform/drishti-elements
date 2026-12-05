@@ -20,11 +20,11 @@ import { h, rovingTabindex } from '../../drishti-core/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
 import { PanelFrame } from './drishti_views-panels.js';
 import { drawCell, say, iconInto } from './drishti_views-cells.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
 /** How deep tabs may nest panels. */
 export const MAX_NESTING = 4;
 
-const list = (x) => (Array.isArray(x) ? x : []);
 
 class TabsView {
   constructor(body, panel, ctx) {

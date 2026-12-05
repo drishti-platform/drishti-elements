@@ -394,7 +394,7 @@ def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires
             out.append("}")
         else:
             if t["type"]:
-                ty = ts_type(t["type"], known)
+                ty = ("readonly " if t["type"].startswith("readonly ") else "") + ts_type(t["type"].removeprefix("readonly "), known)
             else:
                 decl = text[found.end():found.end() + 200]
                 ty = "readonly string[]" if re.match(r"\s*=\s*Object\.freeze\(\[\s*['\"]", decl) else \

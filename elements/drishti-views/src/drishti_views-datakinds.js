@@ -22,6 +22,7 @@ import { h, stateBlock, isMasked, formatCount } from '../../drishti-core/src/dri
 import { defineKind } from './drishti_views-kinds.js';
 import { say, toneClass } from './drishti_views-cells.js';
 import { valueText, engineAgg } from './drishti_views-data.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
 /** The kinds drawn from a dataset (contract 1.1; live 1.2). */
 export const DATASET_KINDS = Object.freeze(['grid', 'tree', 'chart', 'live']);
@@ -32,7 +33,6 @@ export const FLOW_KINDS = Object.freeze(['spans', 'sequence', 'thread', 'board']
 /** The fields each flow kind must name (a field of the dataset). */
 export const FLOW_REQUIRED = Object.freeze({ spans: ['id', 'start', 'label'], sequence: ['id', 'from', 'at', 'label'], thread: ['id', 'author', 'at', 'body'], board: ['id', 'column', 'title'] });
 
-const list = (x) => (Array.isArray(x) ? x : []);
 const GRID_TYPES = { number: 'number', boolean: 'boolean', date: 'date', datetime: 'date' };
 
 /**

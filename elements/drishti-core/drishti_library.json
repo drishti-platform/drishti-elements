@@ -3,7 +3,14 @@
   "title": "Formats, theme, API client, events, accessibility, resize, keys, dialogs, drawers and toasts, the filter model every library shares, the element maker and placements, Explain's drawing, chips for list attributes, the CSV writer, reading typed numbers, loading vendored engines",
   "summary": "Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader",
   "entry": "src/drishti_index.js",
-  "requires": [],
+  "requires": [
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
+    "drishti-keys",
+    "drishti-resize",
+    "drishti-app"
+  ],
   "css": [
     "css/drishti_tokens.css",
     "css/drishti_resize.css",
@@ -18,12 +25,14 @@
   ],
   "indexOrder": 0,
   "budget": {
-    "js": 245000,
-    "css": {
-      "drishti_states.css": 6000,
-      "drishti_command-palette.css": 5000,
-      "drishti_dock.css": 5000,
-      "drishti_chips.css": 5000
-    }
-  }
+    "js": 270000
+  },
+  "legacy": [
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
+    "drishti-keys",
+    "drishti-resize",
+    "drishti-app"
+  ]
 }

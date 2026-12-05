@@ -53,7 +53,7 @@ export { TABLE_CHART_KINDS, TABLE_CHART_SERIES, tableChartData, tableChartSpec, 
 export { CHART_EVENTS, CHART_MODES, Chart } from './drishti_chart-view.js';
 export { ChartIO } from './drishti_chart-io.js';
 export { buildCalendar } from './drishti_chart-calendar.js';
-export { bullet, bulletScale, bulletSummary } from './drishti_bullet.js';
+export { bullet, bulletScale, bulletSummary } from '../../drishti-visual/src/drishti_index.js';
 export { kernelDensity, tenorDays, buildRadar, buildViolin, buildRidgeline, buildCurve, buildDensity, registerDistributionKinds } from './drishti_chart-kinds3.js';
 export { colourScale } from './drishti_chart-scale.js';
 export { linkCrosshair, facets } from './drishti_chart-multiples.js';

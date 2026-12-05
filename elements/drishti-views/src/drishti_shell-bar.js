@@ -18,8 +18,8 @@
    the theme, Live and the person's menu. Signed out: the brand, the public links, the theme, the way in and Sign in. A tool without the host's address is a
    button that raises the tool event. */
 import { h } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
 
 /** The brand: the model's logo, else the host's mark, and the product's name; a link home. */
 export function brand(sh) {

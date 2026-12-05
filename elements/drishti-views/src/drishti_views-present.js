@@ -19,8 +19,8 @@
    Enter or Space). Every figure is the producer's text; the draw hints apply as in a table. */
 import { h } from '../../drishti-core/src/drishti_index.js';
 import { drawCell, cellMask, say, drawnCell, drawsOf, marksOf, hasEffects } from './drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
 const textOf = (c) => (c && typeof c.text === 'string' ? c.text.trim() : '');
 /** a cell with something to draw: its words, or the one mask chip (a restricted cell is never skipped and never a dash) */
 const shown = (c) => !!cellMask(c) || !!textOf(c);

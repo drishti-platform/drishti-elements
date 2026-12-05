@@ -5,13 +5,14 @@
   "requires": [
     "drishti-core",
     "drishti-inputs",
-    "drishti-chart",
+    "drishti-visual",
     "drishti-grid-model"
   ],
   "css": [
     "elements/drishti-grid-view/drishti_grid-view.css",
     "elements/drishti-grid-view/drishti_grid-cells.css",
-    "elements/drishti-chart/drishti_chart.css"
+    "elements/drishti-visual/drishti_bullet.css",
+    "elements/drishti-visual/drishti_bullet-forced.css"
   ],
   "budget": {
     "js": 213000

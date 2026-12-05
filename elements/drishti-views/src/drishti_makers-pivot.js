@@ -16,8 +16,8 @@
 /* The pivot kind (contract 1): rows nested by their path, totals and heat; drawn by the makers part. */
 import { h, formatCount } from '../../drishti-core/src/drishti_index.js';
 import { say, drawCell, clickable } from './drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
 const tbtn = (doc, o) => h(doc, 'button', Object.assign({}, o, { attrs: Object.assign({ type: 'button' }, o.attrs || {}) }));
 
 class PivotView {

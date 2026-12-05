@@ -620,7 +620,7 @@
   })();
   /* ---- src/drishti_rdp.js ---- */
   __m["src/drishti_rdp.js"] = (function () {
-    var registerMaskReasons = __lib("drishti-core").registerMaskReasons, normalizeNotices = __lib("drishti-core").normalizeNotices, fetcher = __lib("drishti-core").fetcher;
+    var registerMaskReasons = __lib("drishti-core").registerMaskReasons, normalizeNotices = __lib("drishti-core").normalizeNotices, fetcher = __lib("drishti-core").fetcher, newUlid = __lib("drishti-core").ulid;
     var rowRequest = __m["src/drishti_sources.js"].rowRequest;
     var arrowLib = __m["src/drishti_arrow.js"].arrowLib;
     var RdpError = __m["src/drishti_rdp-wire.js"].RdpError, RdpBridge = __m["src/drishti_rdp-wire.js"].RdpBridge, rdpArrowPage = __m["src/drishti_rdp-wire.js"].rdpArrowPage, rdpNdjsonPage = __m["src/drishti_rdp-wire.js"].rdpNdjsonPage, rdpFollow = __m["src/drishti_rdp-wire.js"].rdpFollow, rdpHubSubscribe = __m["src/drishti_rdp-wire.js"].rdpHubSubscribe;
@@ -696,16 +696,7 @@
     }
     const AGG = { sum: 'sum', min: 'min', max: 'max', avg: 'avg', count: 'count', distinct: 'distinct', median: 'median' };
     const ARROW = 'application/vnd.apache.arrow.stream';
-    const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-    function ulid(now) {
-      let t = typeof now === 'number' ? now : Date.now(), head = '';
-      for (let i = 0; i < 10; i++) { head = CROCKFORD[t % 32] + head; t = Math.floor(t / 32); }
-      const r = new Uint8Array(16);
-      if (globalThis.crypto && globalThis.crypto.getRandomValues) { globalThis.crypto.getRandomValues(r); } else { for (let i = 0; i < 16; i++) { r[i] = Math.floor(Math.random() * 256); } }
-      let tail = '';
-      for (let i = 0; i < 16; i++) { tail += CROCKFORD[r[i] % 32]; }
-      return head + tail;
-    }
+    function ulid(now) { return newUlid(now); }
     function rdpKeyId(key, row) { return (key || []).map((k) => String(row[k])).join('|'); }
     function allowedBase(o) {
       const origin = o.origin || (typeof location !== 'undefined' && location && location.origin && location.origin !== 'null' ? location.origin : null);

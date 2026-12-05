@@ -35,8 +35,8 @@
   __m["src/drishti_makers-chart.js"] = (function () {
     var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl;
     var say = __lib("drishti-views").say, toneClass = __lib("drishti-views").toneClass, linkTo = __lib("drishti-views").linkTo;
-    const list = (x) => (Array.isArray(x) ? x : []);
-    const str = (v) => (v === null || v === undefined ? '' : String(v));
+    var str = __lib("drishti-core").asText;
+    var list = __lib("drishti-core").asList;
     const SWATCHES = ['link', 'accent', 'ok', 'neg', 'warn', 'bad', 'muted', 'ink'];
     const TONES = new Set(SWATCHES.concat(['pos']));
     function legendOf(ctx, kind, d) {
@@ -153,8 +153,8 @@
   __m["src/drishti_makers-data.js"] = (function () {
     var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount;
     var say = __lib("drishti-views").say, gridColumns = __lib("drishti-views").gridColumns, gridChart = __lib("drishti-views").gridChart, chartSpec = __lib("drishti-views").chartSpec, valueText = __lib("drishti-views").valueText, rowKey = __lib("drishti-views").rowKey, derive = __lib("drishti-views").derive, engineAgg = __lib("drishti-views").engineAgg;
+    var list = __lib("drishti-core").asList;
     const SEP = '\u001f';
-    const list = (x) => (Array.isArray(x) ? x : []);
     const maker = (lib, make) => ({ lib, make });
     function later(ctx, fn) {
       let asked = false;
@@ -332,7 +332,7 @@
   __m["src/drishti_makers-drill.js"] = (function () {
     var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, formatCount = __lib("drishti-core").formatCount;
     var say = __lib("drishti-views").say, tableView = __lib("drishti-views").tableView, cellText = __lib("drishti-views").cellText;
-    const list = (x) => (Array.isArray(x) ? x : []);
+    var list = __lib("drishti-core").asList;
     const isObj = (x) => !!x && typeof x === 'object';
     class DrillView {
       constructor(body, panel, ctx) {
@@ -416,7 +416,7 @@
   /* ---- src/drishti_makers-flow.js ---- */
   __m["src/drishti_makers-flow.js"] = (function () {
     var valueText = __lib("drishti-views").valueText, FLOW_REQUIRED = __lib("drishti-views").FLOW_REQUIRED;
-    const list = (x) => (Array.isArray(x) ? x : []);
+    var list = __lib("drishti-core").asList;
     const FIELD_KEYS = ['id', 'start', 'end', 'parent', 'label', 'status', 'kind', 'after', 'from', 'to', 'at', 'critical', 'author', 'thread', 'role', 'state', 'labels', 'body', 'column', 'title', 'lane', 'measure'];
     function need(kind, d, ds) {
       const missing = FLOW_REQUIRED[kind].filter((k) => typeof d[k] !== 'string' || !d[k]);
@@ -518,7 +518,7 @@
   __m["src/drishti_makers-menu.js"] = (function () {
     var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, formatCount = __lib("drishti-core").formatCount, textSortKey = __lib("drishti-core").textSortKey, compareTextKeys = __lib("drishti-core").compareTextKeys;
     var say = __lib("drishti-views").say, parseCondition = __lib("drishti-views").parseCondition, cellPasses = __lib("drishti-views").cellPasses, labelOf = __lib("drishti-views").cellLabel, PAGE_ROWS = __lib("drishti-views").PAGE_ROWS;
-    const list = (x) => (Array.isArray(x) ? x : []);
+    var list = __lib("drishti-core").asList;
     const BLANK = '\u0000';
     const tbtn = buttonEl;
     function columnMenu(view, col, opener) {
@@ -586,7 +586,7 @@
   __m["src/drishti_makers-pivot.js"] = (function () {
     var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount;
     var say = __lib("drishti-views").say, drawCell = __lib("drishti-views").drawCell, clickable = __lib("drishti-views").clickable;
-    const list = (x) => (Array.isArray(x) ? x : []);
+    var list = __lib("drishti-core").asList;
     const tbtn = (doc, o) => h(doc, 'button', Object.assign({}, o, { attrs: Object.assign({ type: 'button' }, o.attrs || {}) }));
     class PivotView {
       constructor(body, panel, ctx) {

@@ -19,8 +19,8 @@
    every value, guard and argument of an effect arrives already evaluated for its mark. What a click writes, the host reads back as
    the next bind's state.<id> parameters; notify and host effects are handed to the host, never run here. */
 import { isObject } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
 
 /** The trigger each kind fires: a table's rows, an hbar's bars, and the one point-click of every other mark. */
 export function triggerOf(kind) {

@@ -1,0 +1,14 @@
+{
+  "name": "drishti-keys",
+  "title": "The key registry, the key maps and the grid's keys",
+  "summary": "The key registry and key maps (Drishti.GridKeys)",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "css": [],
+  "budget": {
+    "js": 13000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 0
+}

@@ -38,7 +38,7 @@
   /* ---- src/drishti_decomposition.js ---- */
   __m["src/drishti_decomposition.js"] = (function () {
     var formatCompact = __lib("drishti-core").formatCompact, formatNumber = __lib("drishti-core").formatNumber;
-    const NS = 'http://www.w3.org/2000/svg';
+    var NS = __lib("drishti-core").SVG_NS;
     class Decomposition {
       constructor(host, options) {
         this.host = host;
@@ -535,7 +535,7 @@
   __m["src/drishti_tree-draw.js"] = (function () {
     var h = __lib("drishti-core").h, toneColour = __lib("drishti-core").toneColour;
     var orgLayout = __m["src/drishti_tree-layout.js"].orgLayout, partition = __m["src/drishti_tree-layout.js"].partition, arcPath = __m["src/drishti_tree-layout.js"].arcPath, statusTone = __m["src/drishti_tree-layout.js"].statusTone, nodeStatus = __m["src/drishti_tree-layout.js"].nodeStatus;
-    const NS = 'http://www.w3.org/2000/svg';
+    var NS = __lib("drishti-core").SVG_NS;
     function svg(doc, tag, attrs, kids) {
       const el = doc.createElementNS(NS, tag);
       Object.keys(attrs || {}).forEach((k) => { const v = attrs[k]; if (v !== null && v !== undefined && v !== false) { el.setAttribute(k, String(v)); } });

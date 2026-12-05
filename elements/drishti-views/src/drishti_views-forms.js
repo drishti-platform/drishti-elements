@@ -22,8 +22,8 @@ import { h, buttonEl, openDialog, closeDialog, isObject } from '../../drishti-co
 import { defineKind } from './drishti_views-kinds.js';
 import { say, iconInto } from './drishti_views-cells.js';
 import { formFields } from './drishti_views-state.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
 
 /** The field types of contract 1.5 that the overlays part draws (password, checklist, radio, file, code, hidden). */
 const EXTRA_TYPES = Object.freeze(['password', 'checklist', 'radio', 'file', 'code', 'hidden']);

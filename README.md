@@ -30,18 +30,24 @@ client, trees, graphs and a designer kit. No framework, no build step, no CDN, a
 
 | Library | What it is | Requires |
 |---|---|---|
-| [`drishti-core`](docs/API.md#drishti-core) | Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader | nothing |
+| [`drishti-app`](docs/API.md#drishti-app) | The application shell, command line and palette, dock, as-of control, API client, route state, selection chip, tour | `drishti-kernel`, `drishti-values`, `drishti-keys`, `drishti-resize` |
+| [`drishti-core`](docs/API.md#drishti-core) | Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader | `drishti-kernel`, `drishti-values`, `drishti-visual`, `drishti-keys`, `drishti-resize`, `drishti-app` |
+| [`drishti-kernel`](docs/API.md#drishti-kernel) | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-keys`](docs/API.md#drishti-keys) | The key registry and key maps (Drishti.GridKeys) | `drishti-kernel` |
+| [`drishti-resize`](docs/API.md#drishti-resize) | Resize handles for panels and tables | `drishti-kernel` |
+| [`drishti-values`](docs/API.md#drishti-values) | Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value | `drishti-kernel` |
+| [`drishti-visual`](docs/API.md#drishti-visual) | Tone and ramp colours, sparkline, Explain's drawing, the figure tile | `drishti-kernel`, `drishti-values` |
 | [`drishti-inputs`](docs/API.md#drishti-inputs) | Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part | `drishti-core` |
-| [`drishti-grid`](docs/API.md#drishti-grid) | The grid and its pivot: virtual rows, tree data, ranges, editing, live sets, export, an AG Grid-style adapter | `drishti-core`, `drishti-inputs`, `drishti-chart`, `drishti-tables`, `drishti-grid-model`, `drishti-grid-view`, `drishti-grid-ag`, `drishti-grid-live` |
+| [`drishti-grid`](docs/API.md#drishti-grid) | The grid and its pivot: virtual rows, tree data, ranges, editing, live sets, export, an AG Grid-style adapter | `drishti-core`, `drishti-inputs`, `drishti-chart`, `drishti-tables`, `drishti-grid-model`, `drishti-grid-view`, `drishti-grid-ag`, `drishti-grid-live`, `drishti-visual` |
 | [`drishti-grid-ag`](docs/API.md#drishti-grid-ag) | An AG Grid-style adapter over the grid | `drishti-core`, `drishti-grid-model`, `drishti-grid-view` |
 | [`drishti-grid-live`](docs/API.md#drishti-grid-live) | A live table: live rows, the record panel and live editing | `drishti-core`, `drishti-inputs`, `drishti-grid-model`, `drishti-grid-view` |
 | [`drishti-grid-model`](docs/API.md#drishti-grid-model) | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `drishti-core` |
-| [`drishti-grid-view`](docs/API.md#drishti-grid-view) | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `drishti-core`, `drishti-inputs`, `drishti-chart`, `drishti-grid-model` |
+| [`drishti-grid-view`](docs/API.md#drishti-grid-view) | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `drishti-core`, `drishti-inputs`, `drishti-visual`, `drishti-grid-model` |
 | [`drishti-tables`](docs/API.md#drishti-tables) | A page's own tables, sorted, filtered and selected, and the plain renderer | `drishti-core`, `drishti-inputs` |
 | [`drishti-tree`](docs/API.md#drishti-tree) | Hierarchies as a tree grid, an org chart, a sunburst or an icicle, with measures and an edit mode, and sequence diagrams | `drishti-core`, `drishti-inputs`, `drishti-grid` |
 | [`drishti-designer`](docs/API.md#drishti-designer) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `drishti-core`, `drishti-inputs`, `drishti-tree` |
 | [`drishti-data`](docs/API.md#drishti-data) | One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client | `drishti-core` |
-| [`drishti-chart`](docs/API.md#drishti-chart) | One chart spec over ECharts: the general kinds, maps from the world to first-level regions, Explain, export | `drishti-core`, `drishti-inputs` |
+| [`drishti-chart`](docs/API.md#drishti-chart) | One chart spec over ECharts: the general kinds, maps from the world to first-level regions, Explain, export | `drishti-core`, `drishti-inputs`, `drishti-visual` |
 | [`drishti-graph`](docs/API.md#drishti-graph) | Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff | `drishti-core`, `drishti-inputs`, `drishti-grid` |
 | [`drishti-events`](docs/API.md#drishti-events) | Events in the page, across tabs and with a server: topics, publish and subscribe, request and reply, streams | `drishti-core` |
 | [`drishti-views`](docs/API.md#drishti-views) | Whole screens from a ViewModel: the specification and its validator, the painter and every kind (tables, dense screens, threads and board, select: multi), live frames, &lt;elements-view&gt;, the builders | `drishti-core` |

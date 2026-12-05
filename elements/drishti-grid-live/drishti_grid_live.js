@@ -693,18 +693,8 @@
   })();
   /* ---- src/drishti_live-edit-model.js ---- */
   __m["src/drishti_live-edit-model.js"] = (function () {
-    var isMasked = __lib("drishti-core").isMasked;
-    const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-    function ulid(now, rnd) {
-      let t = now === undefined ? Date.now() : now, out = '';
-      for (let i = 0; i < 10; i++) { out = CROCKFORD[t % 32] + out; t = Math.floor(t / 32); }
-      const bytes = new Uint8Array(16);
-      const c = typeof globalThis !== 'undefined' ? globalThis.crypto : null;
-      if (!rnd && c && c.getRandomValues) { c.getRandomValues(bytes); } else { const r = rnd || Math.random; for (let i = 0; i < 16; i++) { bytes[i] = Math.floor(r() * 256); } }
-      for (let i = 0; i < 16; i++) { out += CROCKFORD[bytes[i] % 32]; }
-      return out;
-    }
-    function option(o) { return o !== null && typeof o === 'object' ? { value: o.value, label: String(o.label !== undefined ? o.label : o.value) } : { value: o, label: String(o) }; }
+    var isMasked = __lib("drishti-core").isMasked, ulid = __lib("drishti-core").ulid, asOption = __lib("drishti-core").asOption;
+    const option = asOption;
     function writeSpec(schema) {
       const w = schema && schema.write;
       if (!w || typeof w !== 'object' || !w.columns || typeof w.columns !== 'object') { return null; }
@@ -797,7 +787,7 @@
       arrived(rowId) { return this.rows.delete(rowId); }
       get size() { return this.rows.size; }
     }
-    return { "ulid": ulid, "writeSpec": writeSpec, "editorFor": editorFor, "checkRule": checkRule, "reasonMode": reasonMode, "checkChange": checkChange, "buildChange": buildChange, "mayEdit": mayEdit, "outcome": outcome, "changedWords": changedWords, "PendingChanges": PendingChanges };
+    return { "writeSpec": writeSpec, "editorFor": editorFor, "checkRule": checkRule, "reasonMode": reasonMode, "checkChange": checkChange, "buildChange": buildChange, "mayEdit": mayEdit, "outcome": outcome, "changedWords": changedWords, "PendingChanges": PendingChanges, "ulid": __lib("drishti-core").ulid };
   })();
   /* ---- src/drishti_live-edit.js ---- */
   __m["src/drishti_live-edit.js"] = (function () {

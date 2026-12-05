@@ -288,10 +288,10 @@
   })();
   /* ---- src/drishti_graph-scene.js ---- */
   __m["src/drishti_graph-scene.js"] = (function () {
-    var toneColour = __lib("drishti-core").toneColour, rampColour = __lib("drishti-core").rampColour;
+    var toneColour = __lib("drishti-core").toneColour, rampColour = __lib("drishti-core").rampColour, LINE_STYLES = __lib("drishti-core").LINE_STYLES, LINE_ENDS = __lib("drishti-core").LINE_ENDS;
     const SHAPES = Object.freeze(['circle', 'square', 'diamond', 'triangle', 'hexagon']);
-    const EDGE_LINES = Object.freeze(['solid', 'dashed', 'dotted']);
-    const EDGE_ENDS = Object.freeze(['arrow', 'cross', 'none']);
+    const EDGE_LINES = LINE_STYLES;
+    const EDGE_ENDS = LINE_ENDS;
     function groupId(attr, value) { return 'group:' + attr + '=' + value; }
     function visibleGraph(model, st, measures) {
       const typesOff = st.typesOff || new Set(), hidden = st.hidden || new Set(), collapsed = st.collapsed || new Set();

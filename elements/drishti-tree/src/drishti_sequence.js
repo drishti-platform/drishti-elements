@@ -14,6 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-tree's sequence part (a sequence diagram (participants, lifelines, events, statuses; lane T)); loaded beside the bundle by loadPart('drishti-tree', 'sequence') only when a page draws it. */
+import { LINE_STYLES, LINE_ENDS } from '../../drishti-core/src/drishti_index.js';
 import { Sequence } from './drishti_sequence-view.js';
 import { SequenceModel } from './drishti_sequence-model.js';
 import { defineSequenceElement } from './drishti_sequence-element.js';
@@ -65,10 +66,10 @@ export const SEQUENCE_PART = 'sequence';
  */
 /** The events a Sequence emits. */
 export const SEQUENCE_EVENTS = Object.freeze(['select', 'axisChanged', 'groupChanged', 'windowChanged']);
-/** Line styles of a status (line style and glyph, never colour alone). */
-export const SEQUENCE_LINES = Object.freeze(['solid', 'dashed', 'dotted']);
-/** Arrow ends of a status. */
-export const SEQUENCE_ENDS = Object.freeze(['arrow', 'cross', 'none']);
+/** Line styles of a status (line style and glyph, never colour alone). @type {readonly string[]} */
+export const SEQUENCE_LINES = LINE_STYLES;
+/** Arrow ends of a status. @type {readonly string[]} */
+export const SEQUENCE_ENDS = LINE_ENDS;
 /** The custom element's tag. */
 export const SEQUENCE_ELEMENT = 'drishti-sequence';
 

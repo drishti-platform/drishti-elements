@@ -44,7 +44,7 @@ def test_every_bundle_and_the_generated_manifest_carry_that_version():
         head = (ROOT / "elements" / name / f"drishti_{short.replace('-', '_')}.js").read_text(encoding="utf-8")
         head = head if RAW["libraries"][name].get("legacy") else head[:1500]        # a pack's own header follows the libraries it holds
         assert f"/* {name} {VERSION}:" in head, name
-    gen = (ROOT / "elements" / "drishti-core" / "src" / "drishti_manifest.js").read_text(encoding="utf-8")
+    gen = (ROOT / "elements" / "drishti-kernel" / "src" / "drishti_manifest.js").read_text(encoding="utf-8")
     assert f'"elements": "{VERSION}"' in gen and '"version"' not in gen
 
 

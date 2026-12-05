@@ -34,9 +34,9 @@
   /* ---- src/drishti_sequence-model.js ---- */
   __m["src/drishti_sequence-model.js"] = (function () {
     var spanTime = __lib("drishti-tree").spanTime, axisTicks = __lib("drishti-tree").axisTicks, SPAN_TONES = __lib("drishti-tree").SPAN_TONES;
-    var isMasked = __lib("drishti-core").isMasked, maskLabel = __lib("drishti-core").maskLabel;
-    const LINES = Object.freeze(['solid', 'dashed', 'dotted']);
-    const ENDS = Object.freeze(['arrow', 'cross', 'none']);
+    var isMasked = __lib("drishti-core").isMasked, maskLabel = __lib("drishti-core").maskLabel, LINE_STYLES = __lib("drishti-core").LINE_STYLES, LINE_ENDS = __lib("drishti-core").LINE_ENDS;
+    const LINES = LINE_STYLES;
+    const ENDS = LINE_ENDS;
     const GLYPHS = Object.freeze(['arrow', 'open', 'dot', 'square', 'none']);
     const SCALE_MIN = 0.4, SCALE_MAX = 8;
     class SequenceModel {
@@ -556,13 +556,14 @@
   })();
   /* ---- src/drishti_sequence.js ---- */
   __m["src/drishti_sequence.js"] = (function () {
+    var LINE_STYLES = __lib("drishti-core").LINE_STYLES, LINE_ENDS = __lib("drishti-core").LINE_ENDS;
     var Sequence = __m["src/drishti_sequence-view.js"].Sequence;
     var SequenceModel = __m["src/drishti_sequence-model.js"].SequenceModel;
     var defineSequenceElement = __m["src/drishti_sequence-element.js"].defineSequenceElement;
     const SEQUENCE_PART = 'sequence';
     const SEQUENCE_EVENTS = Object.freeze(['select', 'axisChanged', 'groupChanged', 'windowChanged']);
-    const SEQUENCE_LINES = Object.freeze(['solid', 'dashed', 'dotted']);
-    const SEQUENCE_ENDS = Object.freeze(['arrow', 'cross', 'none']);
+    const SEQUENCE_LINES = LINE_STYLES;
+    const SEQUENCE_ENDS = LINE_ENDS;
     const SEQUENCE_ELEMENT = 'drishti-sequence';
     function install(root) { if (root && root.document && root.customElements) { defineSequenceElement(root.customElements, root); } }
     if (typeof window !== 'undefined' && window.customElements) { install(window); }

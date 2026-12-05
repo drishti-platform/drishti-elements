@@ -66,8 +66,8 @@ def test_the_budgets_are_the_ones_the_test_dictionaries_held_at_3_6_0():
     """The move of the budgets into the manifests changed no number (M01): the sum and the count of each kind are pinned."""
     ten = {n: b for n, b in BUNDLES.items() if n in ("drishti-core", "drishti-inputs", "drishti-chart", "drishti-grid", "drishti-tree", "drishti-graph",
                                                          "drishti-designer", "drishti-data", "drishti-events", "drishti-views")}
-    assert (len(ten), sum(ten.values())) == (10, 2_616_000), "the budgets of the ten libraries of 3.6.0 (the old names, whether packs or not)"
-    assert len(BUNDLES) == 15, "M03 added drishti-tables, -grid-model, -grid-view, -grid-ag and -grid-live; each package that adds a library adds its budget in its manifest"
+    assert (len(ten), sum(ten.values())) == (10, 2_641_000), "the budgets of the ten libraries of 3.6.0 (the old names, whether packs or not; M04: the core, now a pack of six, 245,000 -> 270,000)"
+    assert len(BUNDLES) == 21, "M03 added drishti-tables, -grid-model, -grid-view, -grid-ag and -grid-live, M04 drishti-kernel, -values, -visual, -keys, -resize and -app; each package that adds a library adds its budget in its manifest"
     assert (len(SHEETS), sum(SHEETS.values())) == (4, 21_000)
     assert len(PARTS) == 24
 

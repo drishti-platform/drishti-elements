@@ -41,7 +41,7 @@
 
    Transport: fetch (the host's own: cookies and headers are the host's; the client adds none but the ones given) or the bridge. The wire
    (Arrow and NDJSON pages, the bridge, the change stream) is drishti_rdp-wire.js, the one implementation Rachana's runtime uses too. */
-import { registerMaskReasons, normalizeNotices, fetcher } from '../../drishti-core/src/drishti_index.js';
+import { registerMaskReasons, normalizeNotices, fetcher, ulid as newUlid } from '../../drishti-core/src/drishti_index.js';
 import { rowRequest } from './drishti_sources.js';
 import { arrowLib } from './drishti_arrow.js';
 import { RdpError, RdpBridge, rdpArrowPage, rdpNdjsonPage, rdpFollow, rdpHubSubscribe } from './drishti_rdp-wire.js';
@@ -148,22 +148,14 @@ function filterOf(f, kinds) {
 
 const AGG = { sum: 'sum', min: 'min', max: 'max', avg: 'avg', count: 'count', distinct: 'distinct', median: 'median' };
 const ARROW = 'application/vnd.apache.arrow.stream';
-const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
 
 /**
  * A ULID, the id of a change (time, then 80 random bits): sending a change again with its id answers the first answer.
  * @param {number} [now] the time in ms (default: now)
  * @returns {string}
  */
-export function ulid(now) {
-  let t = typeof now === 'number' ? now : Date.now(), head = '';
-  for (let i = 0; i < 10; i++) { head = CROCKFORD[t % 32] + head; t = Math.floor(t / 32); }
-  const r = new Uint8Array(16);
-  if (globalThis.crypto && globalThis.crypto.getRandomValues) { globalThis.crypto.getRandomValues(r); } else { for (let i = 0; i < 16; i++) { r[i] = Math.floor(Math.random() * 256); } }
-  let tail = '';
-  for (let i = 0; i < 16; i++) { tail += CROCKFORD[r[i] % 32]; }
-  return head + tail;
-}
+export function ulid(now) { return newUlid(now); }
 
 /**
  * A row's key as text: the key values in key order (the id a grid and a remove patch agree on).

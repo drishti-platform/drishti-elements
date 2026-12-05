@@ -20,7 +20,7 @@
 (function () {
   'use strict';
   const params = new URLSearchParams(location.search);
-  const lib = params.get('lib') || 'drishti-core';
+  const lib = params.get('lib') || 'drishti-kernel';
   const KERNELS = ['drishti-kernel', 'drishti-core'];
   const report = window.__minimal = { lib: lib, state: 'loading', error: null, libs: [], elements: [], registry: {}, sheets: [] };
   const root = document.getElementById('minimal');
@@ -66,10 +66,10 @@
   }
 
   const core = document.createElement('script');
-  core.src = '../elements/drishti-core/drishti_core.js';
+  core.src = '../elements/drishti-kernel/drishti_kernel.js';
   core.onerror = () => { report.error = 'the kernel bundle did not load'; finish('failed'); };
   core.onload = () => {
-    const loader = window.Drishti.elements.core;
+    const loader = window.Drishti.elements.kernel;
     const known = loader.manifest().libraries;
     const wanted = KERNELS.indexOf(lib) >= 0 ? KERNELS.filter((n) => known[n])[0] : lib;    // the kernel alone: its own sheets, nothing else
     const sheets = () => Promise.all(Array.prototype.map.call(document.querySelectorAll('link[rel="stylesheet"]'),

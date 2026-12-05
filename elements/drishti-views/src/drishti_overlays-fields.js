@@ -19,8 +19,8 @@
    server's, written into the submit by the painter). Every control is labelled and its problem is linked through aria-describedby by the Form. */
 import { h, buttonEl, isObject } from '../../drishti-core/src/drishti_index.js';
 import { say, formSchema, formValues, formFields } from './drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
 
 /**
  * The file widget of a form: a file input the host is handed the file from (host.file(file, {accept, field, panel}) answers the handle that is kept as the value).

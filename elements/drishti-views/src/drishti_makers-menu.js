@@ -17,8 +17,8 @@
    Clear and Cancel; Escape closes it and the focus goes back to the funnel. Loaded the first time a funnel is opened. */
 import { h, buttonEl, formatCount, textSortKey, compareTextKeys } from '../../drishti-core/src/drishti_index.js';
 import { say, parseCondition, cellPasses, cellLabel as labelOf, PAGE_ROWS } from './drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
 const BLANK = '\u0000';
 const tbtn = buttonEl;
 

@@ -22,11 +22,11 @@ import { defineKind } from './drishti_views-kinds.js';
 import { drawCell, updateCell, linkTo, safeHref, toneClass, say } from './drishti_views-cells.js';
 import { marksOf, clickable } from './drishti_views-state.js';
 import { inertText, inertLink } from './drishti_views-inert-text.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
 /** The words of the link statuses (a status outside them is drawn as its own word). */
 export const LINK_STATUS = Object.freeze({ resolved: 'resolved', pending: 'pending', missing: 'missing', denied: 'no access', inactive: 'inactive' });
 
-const list = (x) => (Array.isArray(x) ? x : []);
 
 /** "Sutra <name> v<N>[ rest]" of a provenance Layout field: its words, or null. */
 function sutraWords(c) {

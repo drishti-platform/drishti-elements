@@ -17,6 +17,7 @@
    message's life, the host's counts and the windowing of a very long list. Pure: no document. A count is the host's when it gave one; else
    the messages held, said to be "loaded" (the model never presents a part as the whole). */
 import { isMasked } from '../../drishti-core/src/drishti_index.js';
+import { asText as text } from '../../drishti-core/src/drishti_index.js';
 
 /** The estimated height of a message and of a thread's heading, in pixels (a measured height replaces the estimate). */
 export const THREAD_ROW = Object.freeze({ message: 96, head: 40 });
@@ -47,7 +48,6 @@ export function timeOf(at) {
  * @property {string} [link]
  */
 
-const text = (v) => (v === null || v === undefined ? '' : String(v));
 
 function norm(m, seq) {
   const t = timeOf(m.at);

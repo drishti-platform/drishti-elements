@@ -572,7 +572,7 @@
   /* ---- src/drishti_doc-table.js ---- */
   __m["src/drishti_doc-table.js"] = (function () {
     var h = __lib("drishti-core").h, roundHalfUp = __lib("drishti-core").roundHalfUp, endpoint = __lib("drishti-core").endpoint;
-    const str = (v) => (v === null || v === undefined ? '' : String(v));
+    var str = __lib("drishti-core").asText;
     const defTone = (c) => (c && c.tone ? ' t-' + c.tone : '');
     function flat(out, c) {
       if (c === null || c === undefined || c === false) { return out; }
@@ -1755,7 +1755,7 @@
   })();
   /* ---- src/drishti_grid-edit.js ---- */
   __m["src/drishti_grid-edit.js"] = (function () {
-    var parseNumberText = __lib("drishti-core").parseNumberText;
+    var parseNumberText = __lib("drishti-core").parseNumberText, asOption = __lib("drishti-core").asOption;
     const EDITORS = Object.freeze(['text', 'number', 'date', 'select', 'checkbox', 'code']);
     function editorOf(col) {
       if (col.editor && EDITORS.indexOf(col.editor) >= 0) { return col.editor; }
@@ -1765,7 +1765,7 @@
       if (col.type === 'number') { return 'number'; }
       return 'text';
     }
-    function opt(o) { return o !== null && typeof o === 'object' ? { value: o.value, label: String(o.label !== undefined ? o.label : o.value) } : { value: o, label: String(o) }; }
+    const opt = asOption;
     function parseCellText(col, text, o) {
       const t = String(text === null || text === undefined ? '' : text).trim(), ed = editorOf(col), L = col.header;
       if (col.parse) { try { return { value: col.parse(t), error: null }; } catch (e) { return { value: undefined, error: e.message }; } }
@@ -3456,7 +3456,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-chart": "../drishti-chart/drishti_chart.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js"};
+  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -3473,7 +3473,7 @@
   /* ---- src/drishti_cells.js ---- */
   __m["src/drishti_cells.js"] = (function () {
     var sparkline = __lib("drishti-core").sparkline, h = __lib("drishti-core").h;
-    var bullet = __lib("drishti-chart").bullet;
+    var bullet = __lib("drishti-visual").bullet;
     const pick = (spec, row, fallback) => (typeof spec === 'function' ? spec(row) : (typeof spec === 'string' ? (row ? row[spec] : undefined) : (spec === undefined ? fallback : spec)));
     const wrap = (doc, drawn, text, show) => h(doc, 'span', { cls: 'dg-cell-draw' }, [drawn, show ? h(doc, 'span', { cls: 'dg-cell-fig', text: text }) : null]);
     function sparklineCell(o) {
@@ -8054,18 +8054,8 @@
   })();
   /* ---- src/drishti_live-edit-model.js ---- */
   __m["src/drishti_live-edit-model.js"] = (function () {
-    var isMasked = __lib("drishti-core").isMasked;
-    const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-    function ulid(now, rnd) {
-      let t = now === undefined ? Date.now() : now, out = '';
-      for (let i = 0; i < 10; i++) { out = CROCKFORD[t % 32] + out; t = Math.floor(t / 32); }
-      const bytes = new Uint8Array(16);
-      const c = typeof globalThis !== 'undefined' ? globalThis.crypto : null;
-      if (!rnd && c && c.getRandomValues) { c.getRandomValues(bytes); } else { const r = rnd || Math.random; for (let i = 0; i < 16; i++) { bytes[i] = Math.floor(r() * 256); } }
-      for (let i = 0; i < 16; i++) { out += CROCKFORD[bytes[i] % 32]; }
-      return out;
-    }
-    function option(o) { return o !== null && typeof o === 'object' ? { value: o.value, label: String(o.label !== undefined ? o.label : o.value) } : { value: o, label: String(o) }; }
+    var isMasked = __lib("drishti-core").isMasked, ulid = __lib("drishti-core").ulid, asOption = __lib("drishti-core").asOption;
+    const option = asOption;
     function writeSpec(schema) {
       const w = schema && schema.write;
       if (!w || typeof w !== 'object' || !w.columns || typeof w.columns !== 'object') { return null; }
@@ -8158,7 +8148,7 @@
       arrived(rowId) { return this.rows.delete(rowId); }
       get size() { return this.rows.size; }
     }
-    return { "ulid": ulid, "writeSpec": writeSpec, "editorFor": editorFor, "checkRule": checkRule, "reasonMode": reasonMode, "checkChange": checkChange, "buildChange": buildChange, "mayEdit": mayEdit, "outcome": outcome, "changedWords": changedWords, "PendingChanges": PendingChanges };
+    return { "writeSpec": writeSpec, "editorFor": editorFor, "checkRule": checkRule, "reasonMode": reasonMode, "checkChange": checkChange, "buildChange": buildChange, "mayEdit": mayEdit, "outcome": outcome, "changedWords": changedWords, "PendingChanges": PendingChanges, "ulid": __lib("drishti-core").ulid };
   })();
   /* ---- src/drishti_live-edit.js ---- */
   __m["src/drishti_live-edit.js"] = (function () {
@@ -8499,7 +8489,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-chart": "../drishti-chart/drishti_chart.js", "drishti-tables": "../drishti-tables/drishti_tables.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-grid-ag": "../drishti-grid-ag/drishti_grid_ag.js", "drishti-grid-live": "../drishti-grid-live/drishti_grid_live.js"};
+  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-chart": "../drishti-chart/drishti_chart.js", "drishti-tables": "../drishti-tables/drishti_tables.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-grid-ag": "../drishti-grid-ag/drishti_grid_ag.js", "drishti-grid-live": "../drishti-grid-live/drishti_grid_live.js", "drishti-visual": "../drishti-visual/drishti_visual.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }

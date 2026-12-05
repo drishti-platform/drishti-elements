@@ -17,8 +17,8 @@
    entries is current by the page's section, else by the address), the page's head (its breadcrumb and its head tools, the actions of ViewModel.page), the
    footer, and the paper header of print. */
 import { h, loadPart } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
 
 /**
  * Which entry of a strip is current: the page's section (a dotted name whose last word, or whose words joined by "-", is the entry's id or tab), else the

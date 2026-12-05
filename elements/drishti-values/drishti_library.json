@@ -1,0 +1,21 @@
+{
+  "name": "drishti-values",
+  "title": "Values and their meaning: the server's number and date formats, business dates, parsing typed numbers, the CSV writer, the filter and sort model, chips for list attributes, aggregation functions, restricted values and their notices, component states, and the as-of value",
+  "summary": "Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "css": [
+    "css/drishti_chips.css",
+    "css/drishti_states.css"
+  ],
+  "budget": {
+    "js": 60000,
+    "css": {
+      "drishti_states.css": 6000,
+      "drishti_chips.css": 5000
+    }
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 0
+}

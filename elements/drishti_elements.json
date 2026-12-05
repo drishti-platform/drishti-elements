@@ -2,11 +2,35 @@
   "elements": "3.6.0",
   "about": "Drishti Elements: reusable JavaScript libraries. Each library: ES modules under src/ and one bundled file written by tools/elements/build.py. css and scripts (a vendored engine) paths are relative to the root of the release tree; module: the host's own grouping of libraries (a host may allow only some modules); assets: folders under that root a library reads at run time (map shapes, the code editor's engine), shipped with it by the distribution (tools/elements/dist.py); workers: hand-written module-worker files beside a library's bundle (not generated: a page starts them by address), shipped by the distribution next to the bundle.",
   "libraries": {
+    "drishti-app": {
+      "title": "The application workbench: the API client, the route state, the command line, the as-of control, the application shell, the command palette, the dock, the selection chip and the tour",
+      "summary": "The application shell, command line and palette, dock, as-of control, API client, route state, selection chip, tour",
+      "requires": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-keys",
+        "drishti-resize"
+      ],
+      "css": [
+        "css/drishti_command-palette.css",
+        "css/drishti_dock.css",
+        "css/drishti_shell.css",
+        "css/drishti_asof.css"
+      ],
+      "entry": "src/drishti_index.js"
+    },
     "drishti-core": {
       "title": "Formats, theme, API client, events, accessibility, resize, keys, dialogs, drawers and toasts, the filter model every library shares, the element maker and placements, Explain's drawing, chips for list attributes, the CSV writer, reading typed numbers, loading vendored engines",
       "summary": "Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader",
       "entry": "src/drishti_index.js",
-      "requires": [],
+      "requires": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
+        "drishti-keys",
+        "drishti-resize",
+        "drishti-app"
+      ],
       "css": [
         "css/drishti_tokens.css",
         "css/drishti_resize.css",
@@ -18,7 +42,71 @@
         "css/drishti_asof.css",
         "css/drishti_figure.css",
         "css/drishti_toast.css"
+      ],
+      "legacy": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
+        "drishti-keys",
+        "drishti-resize",
+        "drishti-app"
       ]
+    },
+    "drishti-kernel": {
+      "title": "What every library stands on: the base path, the element maker and escape, accessibility helpers, the event bus and topics, selection links, the theme and its tokens, dialogs, drawers and toasts, the pointer tracker, the loader and the table of libraries, the registry and the words hook",
+      "summary": "The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library",
+      "requires": [],
+      "css": [
+        "css/drishti_tokens.css",
+        "css/drishti_toast.css"
+      ],
+      "entry": "src/drishti_index.js"
+    },
+    "drishti-keys": {
+      "title": "The key registry, the key maps and the grid's keys",
+      "summary": "The key registry and key maps (Drishti.GridKeys)",
+      "requires": [
+        "drishti-kernel"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js"
+    },
+    "drishti-resize": {
+      "title": "Resize handles for a page's panels and tables",
+      "summary": "Resize handles for panels and tables",
+      "requires": [
+        "drishti-kernel"
+      ],
+      "css": [
+        "css/drishti_resize.css"
+      ],
+      "entry": "src/drishti_index.js"
+    },
+    "drishti-values": {
+      "title": "Values and their meaning: the server's number and date formats, business dates, parsing typed numbers, the CSV writer, the filter and sort model, chips for list attributes, aggregation functions, restricted values and their notices, component states, and the as-of value",
+      "summary": "Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value",
+      "requires": [
+        "drishti-kernel"
+      ],
+      "css": [
+        "css/drishti_chips.css",
+        "css/drishti_states.css"
+      ],
+      "entry": "src/drishti_index.js"
+    },
+    "drishti-visual": {
+      "title": "Small drawings and the canvas theme: tone and ramp colours, blend and fade, the sparkline, Explain's drawing, the figure tile and the formatter a spec's format names",
+      "summary": "Tone and ramp colours, sparkline, Explain's drawing, the figure tile",
+      "requires": [
+        "drishti-kernel",
+        "drishti-values"
+      ],
+      "css": [
+        "css/drishti_figure.css",
+        "elements/drishti-visual/drishti_bullet.css",
+        "elements/drishti-visual/drishti_bullet-forced.css"
+      ],
+      "entry": "src/drishti_index.js"
     },
     "drishti-inputs": {
       "title": "Inputs: business-date and range pickers with holiday calendars, the on/off switch, buttons and button groups, the tree picker, the multi-select, the combobox with server type-ahead (on its own field or a page's), forms from a schema (live or embedded, steps, named fields, hooks, custom widgets, time, date-and-time and money) with four eyes, the time and date-and-time pickers, the filter bar, the code editor over CodeMirror, a resizable split pane, tabs, a searchable grouped list and tree, a column-mapping table, and a page's own date fields and checkbox lists upgraded in place",
@@ -55,7 +143,8 @@
         "drishti-grid-model",
         "drishti-grid-view",
         "drishti-grid-ag",
-        "drishti-grid-live"
+        "drishti-grid-live",
+        "drishti-visual"
       ],
       "css": [
         "elements/drishti-grid/drishti_grid.css",
@@ -116,13 +205,14 @@
       "requires": [
         "drishti-core",
         "drishti-inputs",
-        "drishti-chart",
+        "drishti-visual",
         "drishti-grid-model"
       ],
       "css": [
         "elements/drishti-grid-view/drishti_grid-view.css",
         "elements/drishti-grid-view/drishti_grid-cells.css",
-        "elements/drishti-chart/drishti_chart.css"
+        "elements/drishti-visual/drishti_bullet.css",
+        "elements/drishti-visual/drishti_bullet-forced.css"
       ],
       "entry": "src/drishti_index.js",
       "elements": [
@@ -196,7 +286,8 @@
       "entry": "src/drishti_index.js",
       "requires": [
         "drishti-core",
-        "drishti-inputs"
+        "drishti-inputs",
+        "drishti-visual"
       ],
       "css": [
         "elements/drishti-chart/drishti_chart.css"
@@ -217,6 +308,15 @@
           "file": "drishti_chart-report.js",
           "entry": "src/drishti_chart-report.js"
         }
+      },
+      "legacySheets": {
+        "elements/drishti-chart/drishti_chart.css": [
+          "elements/drishti-chart/drishti_chart-head.css",
+          "elements/drishti-visual/drishti_bullet.css",
+          "elements/drishti-chart/drishti_chart-print.css",
+          "elements/drishti-visual/drishti_bullet-forced.css",
+          "elements/drishti-chart/drishti_chart-tail.css"
+        ]
       }
     },
     "drishti-graph": {

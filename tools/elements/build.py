@@ -24,11 +24,11 @@ The libraries live under ``elements/<library>/`` and are listed, each with its v
 ``import``) and one bundled file, ``drishti_<name>.js``, which this build writes: a classic script that registers the library on
 ``window.Drishti.elements`` (``Drishti.elements.core``, ``Drishti.elements.libs['drishti-core']``) and is also a CommonJS module under Node.
 
-The build also writes the generated modules of drishti-core, each from its one home, so nothing is kept twice:
+The build also writes the generated modules (the kernel's and the values'), each from its one home, so nothing is kept twice:
 
-* ``src/drishti_manifest.js``      the manifest (libraries, versions, files, requirements) the loader reads;
-* ``src/drishti_formats-table.js`` the server's named formats (``data/formats.yaml``);
-* ``src/drishti_theme-table.js``   the themes and their colour tokens (``css/drishti_tokens.css``);
+* drishti-kernel's ``src/drishti_manifest.js``      the manifest (libraries, versions, files, requirements) the loader reads;
+* drishti-values' ``src/drishti_formats-table.js`` the server's named formats (``data/formats.yaml``);
+* drishti-kernel's ``src/drishti_theme-table.js``   the themes and their colour tokens (``css/drishti_tokens.css``);
 * drishti-chart's ``src/drishti_world-regions.js``  the world's regions (``data/world-regions.yaml``);
 * drishti-views' ``src/drishti_views-schema.js``  the compact ViewModel schema (``tools/views/gen.py``, from the pinned copy of
   drishti-rachana's ``spec/1/viewmodel.schema.json``).
@@ -608,10 +608,10 @@ def gen_views():
 
 def outputs() -> dict[Path, str]:
     m = manifest()
-    core = ELEMENTS / "drishti-core" / "src"
+    kernel, values = ELEMENTS / "drishti-kernel" / "src", ELEMENTS / "drishti-values" / "src"
     out: dict[Path, str] = {}
-    if "drishti-core" in m["libraries"]:                 # a host's own libraries have no generated modules: only this project's core and chart do
-        out = {core / "drishti_manifest.js": gen_manifest(m), core / "drishti_formats-table.js": gen_formats(), core / "drishti_theme-table.js": gen_themes()}
+    if "drishti-kernel" in m["libraries"]:               # a host's own libraries have no generated modules: only this project's kernel, values and chart do
+        out = {kernel / "drishti_manifest.js": gen_manifest(m), values / "drishti_formats-table.js": gen_formats(), kernel / "drishti_theme-table.js": gen_themes()}
         out[ELEMENTS / "drishti-chart" / "src" / "drishti_world-regions.js"] = gen_world_regions()
     if "drishti-views" in m["libraries"] and ELEMENTS == OWN_ELEMENTS:
         views = gen_views()
@@ -621,8 +621,8 @@ def outputs() -> dict[Path, str]:
     for name, spec in m["libraries"].items():
         if spec.get("legacy"):                           # an old name's entry module is generated from its pack list
             out[ELEMENTS / name / spec["entry"]] = legacy_entry_text(name, spec)
-            for target in spec.get("legacySheets") or {}:   # and its style sheet is the concatenation of the fine ones it was cut into
-                out[ROOT / target] = legacy_sheets_text(target, spec)
+        for target in spec.get("legacySheets") or {}:    # an old sheet is the concatenation of the fine ones it was cut into (a pack's, or a library's whose rules moved)
+            out[ROOT / target] = legacy_sheets_text(target, spec)
         out[ELEMENTS / name / bundle_name(name)] = None  # rendered after the generated modules are in place
     return out
 

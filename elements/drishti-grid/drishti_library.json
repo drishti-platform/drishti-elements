@@ -11,7 +11,8 @@
     "drishti-grid-model",
     "drishti-grid-view",
     "drishti-grid-ag",
-    "drishti-grid-live"
+    "drishti-grid-live",
+    "drishti-visual"
   ],
   "css": [
     "elements/drishti-grid/drishti_grid.css",

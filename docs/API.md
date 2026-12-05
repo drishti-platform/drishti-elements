@@ -23,7 +23,13 @@ version above (not Drishti's own).
 
 | Library | What it is |
 |---|---|
+| [drishti-app](#drishti-app) | The application workbench: the API client, the route state, the command line, the as-of control, the application shell, the command palette, the dock, the selection chip and the tour |
 | [drishti-core](#drishti-core) | Formats, theme, API client, events, accessibility, resize, keys, dialogs, drawers and toasts, the filter model every library shares, the element maker and placements, Explain's drawing, chips for list attributes, the CSV writer, reading typed numbers, loading vendored engines |
+| [drishti-kernel](#drishti-kernel) | What every library stands on: the base path, the element maker and escape, accessibility helpers, the event bus and topics, selection links, the theme and its tokens, dialogs, drawers and toasts, the pointer tracker, the loader and the table of libraries, the registry and the words hook |
+| [drishti-keys](#drishti-keys) | The key registry, the key maps and the grid's keys |
+| [drishti-resize](#drishti-resize) | Resize handles for a page's panels and tables |
+| [drishti-values](#drishti-values) | Values and their meaning: the server's number and date formats, business dates, parsing typed numbers, the CSV writer, the filter and sort model, chips for list attributes, aggregation functions, restricted values and their notices, component states, and the as-of value |
+| [drishti-visual](#drishti-visual) | Small drawings and the canvas theme: tone and ramp colours, blend and fade, the sparkline, Explain's drawing, the figure tile and the formatter a spec's format names |
 | [drishti-inputs](#drishti-inputs) | Inputs: business-date and range pickers with holiday calendars, the on/off switch, buttons and button groups, the tree picker, the multi-select, the combobox with server type-ahead (on its own field or a page's), forms from a schema (live or embedded, steps, named fields, hooks, custom widgets, time, date-and-time and money) with four eyes, the time and date-and-time pickers, the filter bar, the code editor over CodeMirror, a resizable split pane, tabs, a searchable grouped list and tree, a column-mapping table, and a page's own date fields and checkbox lists upgraded in place |
 | [drishti-grid](#drishti-grid) | The grid: its engine (columns, row models, virtual scrolling, pivot, selection, export, keyboard) and its look (Grid and &lt;drishti-grid&gt; in three layouts and three densities), cell editing with undo, paste, write-back and four eyes, and the AG Grid-style adapter (createGridFromAgOptions) |
 | [drishti-grid-ag](#drishti-grid-ag) | The AG Grid-style adapter: AG's grid options, column definitions, events and API (createGridFromAgOptions) translated onto the grid |
@@ -39,567 +45,9 @@ version above (not Drishti's own).
 | [drishti-events](#drishti-events) | Events in the page, across tabs and with a server: topics with wildcards, publish and subscribe, request and reply, streams as async iterators, typed topics and checked kinds, routes between the page, the tabs and a server, the library's own events as $events topics, and one clock for every timer (a test clock in tests) |
 | [drishti-views](#drishti-views) | Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the fluent builders of views and frames; the registry of panel kinds |
 
-## drishti-core
+## drishti-app
 
-Bundle `elements/drishti-core/drishti_core.js`, global `Drishti.elements.core`.
-
-### drishti_format.js
-
-#### `MINUS`
-
-The minus sign every Drishti number uses (U+2212), as the server writes it.
-
-#### `EMPTY`
-
-What an empty or missing value reads as on a screen.
-
-#### `MASK`
-
-What a value masked for the person reads as (DataNode.MASK on the server).
-
-#### `COMPACT_UNITS`
-
-The server's compact units (FormatSpec.compact).
-
-#### `plainDigits(a)`
-
-The digits of a number's absolute value as a plain decimal string (never an exponent): the shortest text that reads back as the number, exactly what the server's BigDecimal.valueOf starts from.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `a` | `number` | a finite number |
-
-Returns `string`: for example "0.000001" or "1230000000000000000000".
-
-#### `roundHalfUp(v, decimals)`
-
-The absolute value rounded half up to a number of decimals, as text: the decimal rule of the server (BigDecimal HALF_UP).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `number` | a finite number (its sign is ignored) |
-| `decimals` | `number` | how many decimals, 0 or more |
-
-Returns `string`: for example roundHalfUp(1.005, 2) is "1.01" and roundHalfUp(2.5, 0) is "3".
-
-#### `group(plain, separator)`
-
-Commas every three digits of the whole part of plain digits ("1234567.5" is "1,234,567.5").
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `plain` | `string` | digits with an optional decimal point |
-| `[separator=',']` | `string` | the group separator |
-
-Returns `string`.
-
-#### `formatNumber(v, o)`
-
-A number formatted by the server's rules (FormatSpec.number), with the console's options.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` | the value: a number, or text that reads as one; anything else is shown as text |
-| `[o]` | `NumberOptions` |  |
-
-Returns `string} for example formatNumber(-1234.5, {decimals: 2`: ) is "−1,234.50".
-
-```js
-formatNumber(0.1234, {decimals: 1, scale: 100, suffix: '%'})   // "12.3%"
-```
-
-#### `formatCount(n)`
-
-A count in whole numbers with thousands separators (the way every library writes "1,234 rows"): a number's text without decimals.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `n` | `*` |  |
-
-Returns `string`.
-
-```js
-formatCount(1234567)   // "1,234,567"
-```
-
-#### `formatPercent(v, o)`
-
-A fraction as a percentage (0.1234 reads "12.3%").
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` | the fraction |
-| `[o]` | `NumberOptions` | decimals default 1; scale default 100; suffix default "%" |
-
-Returns `string`.
-
-#### `formatBasisPoints(v, o)`
-
-Basis points, as the server's bp1 format: one decimal, a sign always, " bp". The value is in basis points already; pass {scale: 10000} for a fraction (0.0012 reads "+12.0 bp").
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` | the value in basis points (or a fraction with scale 10000) |
-| `[o]` | `NumberOptions` |  |
-
-Returns `string`.
-
-#### `formatCurrency(v, currency, o)`
-
-An amount of money: the currency's usual decimals (two for USD, none for JPY) and its symbol before the digits when the locale has one ("$1,234.50"), else the code after ("1,234.50 CHF").
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` | the amount |
-| `currency` | `string` | three letters (USD) |
-| `[o]` | `NumberOptions & {symbol: boolean}` | symbol false: the code after the digits always |
-
-Returns `string`.
-
-#### `formatCompact(v, o)`
-
-A large number in few characters (1,234,567 reads "1.2m"), the server's compact format by default.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` | the value |
-| `[o]` | `CompactOptions` |  |
-
-Returns `string`.
-
-```js
-formatCompact(-2.5e9)   // "−2.5bn"
-```
-
-#### `defineFormats(table)`
-
-Adds or replaces named formats (a pack's or a site's formats.yaml, as the server reads them), for formatNamed.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `table` | `Object&lt;string, Object&gt;` | name to {type, decimals, grouping, sign, scale, suffix, pattern} |
-
-Returns `void`.
-
-#### `hasFormat(name)`
-
-Whether a named format is known (bundled or defined).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-
-Returns `boolean`.
-
-#### `namedFormat(name)`
-
-A named format's spec (a copy), or null.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-
-Returns `?{type: string, decimals: number, grouping: boolean, sign: string, scale: number, suffix: ?string, pattern: ?string}`.
-
-#### `formatNames()`
-
-The known named formats.
-
-Returns `string[]`.
-
-#### `formatSpec(spec, v)`
-
-A value by a format spec, exactly as the server's FormatSpec.format: null reads "" (the server's empty), a masked value its mask, text, date (by a Java-style pattern), compact, or a number.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `{type: string, decimals: number, grouping: boolean, sign: string, scale: number, suffix: ?string, pattern: ?string}` |  |
-| `v` | `*` |  |
-
-Returns `string`.
-
-#### `formatNamed(name, v)`
-
-A value by a named format (fmt: amount0, signed2, pct2, compact, dmy, ...), the server's Formats.format: an unknown or missing name shows the value as text.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` | the format's name |
-| `v` | `*` | the value |
-
-Returns `string`.
-
-```js
-formatNamed('pct2', 0.01234)   // "1.23%"
-```
-
-#### `formatter(kind, options)`
-
-A formatter function with its options fixed, for a screen's one-line helpers (const money = formatter('compact', {...})).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `kind` | `('number'\|'percent'\|'bp'\|'compact'\|'currency')` |  |
-| `[options]` | `Object` | the kind's options (currency: {currency, ...}) |
-
-Returns `function(*): string`.
-
-#### `formatPythonFloat(x)`
-
-Python's str() of a float, as the server's templates print a raw number: "74.0" for a whole number, exponents from 1e16 and below 1e-4 as Python writes them ("1e+17", "1e-05"). Only for a number the server sent without its text (an older server's candles).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `x` | `*` |  |
-
-Returns `string`.
-
-#### `BYTE_UNITS`
-
-The binary sizes of formatBytes, largest first: a kibibyte is 1,024 bytes, as the server and the operating system count files.
-
-#### `formatBytes(v, o)`
-
-A size in bytes in few characters: "512 bytes", "12 KB", "3.4 MB", "1.2 GB" (kilobytes whole, larger units with one decimal, half up).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` | the size in bytes |
-| `[o]` | `{decimals: (number\|function(number, string): number), small: string, empty: string}` | decimals: of MB and up (default 1; a function of the size and the unit); small: the word after a size under a kilobyte (default " bytes"); empty: for no size (default —) |
-
-Returns `string`.
-
-```js
-formatBytes(3565158)   // "3.4 MB"
-```
-
-#### `formatDuration(ms, o)`
-
-A duration in words a person reads at a glance: under a second in milliseconds ("640 ms"), else seconds with one decimal ("2.4 s"), from a minute minutes and seconds ("3 min 05 s").
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ms` | `*` | the duration in milliseconds |
-| `[o]` | `{empty: string}` |  |
-
-Returns `string`.
-
-```js
-formatDuration(2400)   // "2.4 s"
-```
-
-#### `columnScale(values, units)`
-
-One unit for a whole column of figures (a pivot's measure): the largest compact unit the column's largest figure reaches, so every figure of the column reads in it ("74.63 m" beside "0.84 m", never "938,400.00" beside "1.12 m"), the unit said once.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `values` | `Array&lt;*&gt;` | the column's figures (non-numbers ignored) |
-| `[units]` | `Array&lt;Array&lt;*&gt;&gt;` | [suffix, size] largest first (default COMPACT_UNITS without k: a thousand reads in full) |
-
-Returns `{unit: string, size: number}`: unit '' and size 1 when no figure reaches a unit.
-
-#### `formatScaled(v, scale, o)`
-
-A figure in a column's unit (columnScale): two decimals, grouped, the unit after a space; a missing figure is blank, never 0.00.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-| `scale` | `{unit: string, size: number}` |  |
-| `[o]` | `NumberOptions` | decimals default 2; empty default '' |
-
-Returns `string`.
-
-### drishti_dates.js
-
-#### `parseDate(v)`
-
-A value read as a business date: ISO text (yyyy-MM-dd, a longer timestamp's first ten characters), a Date (its local calendar day) or a BusinessDate. Anything else, or a day that does not exist (2026-02-30), is null.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `?BusinessDate`.
-
-#### `daysInMonth(y, m)`
-
-Days in a month.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `y` | `number` |  |
-| `m` | `number` | 1 to 12 |
-
-Returns `number`.
-
-#### `isoDate(v)`
-
-A business date as ISO text, yyyy-MM-dd.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` | anything parseDate reads |
-
-Returns `string`: '' when it is not a date.
-
-#### `today(now)`
-
-Today's business date in this browser's calendar, as ISO text.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[now]` | `Date` | the moment (default: now) |
-
-Returns `string`.
-
-#### `formatDate(v, pattern, o)`
-
-A date by a server pattern (dd MMM yyyy reads "07 Nov 2026"). yyyy-MM-dd, the default, returns the ISO text unchanged, as the server does; text that is not a date is returned as it is.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` | ISO text, a Date or a BusinessDate |
-| `[pattern='yyyy-MM-dd']` | `string` | DateTimeFormatter letters: yyyy yy MMMM MMM MM M dd d EEEE EEE, 'quoted text' |
-| `[o]` | `{locale: string}` | month and day names in this locale (default English, as the server) |
-
-Returns `string`.
-
-#### `formatDateRange(from, to, o)`
-
-A range of business dates in few words, the shared parts once: "3–7 Nov 2026", "28 Oct – 3 Nov 2026", "28 Dec 2025 – 3 Jan 2026"; one day reads as that day.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `from` | `*` |  |
-| `to` | `*` |  |
-| `[o]` | `{locale: string}` |  |
-
-Returns `string`.
-
-#### `isBusinessDay(v, o)`
-
-Whether a day is a business day: not a Saturday or Sunday and not one of the holidays.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` | the date |
-| `[o]` | `{holidays: string[]}` | ISO dates that are not business days |
-
-Returns `boolean`.
-
-#### `addBusinessDays(v, n, o)`
-
-The business date n business days from a date (n may be negative; 0 is the date itself, rolled forward when it is not a business day).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` | the date |
-| `n` | `number` | business days |
-| `[o]` | `{holidays: string[]}` |  |
-
-Returns `string`: ISO text.
-
-#### `previousBusinessDay(v, o)`
-
-The last business day before a date (a report's usual "previous close").
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-| `[o]` | `{holidays: string[]}` |  |
-
-Returns `string`: ISO text.
-
-#### `businessDaysBetween(from, to, o)`
-
-Business days from one date to another: those after from, up to and including to (negative when to is earlier).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `from` | `*` |  |
-| `to` | `*` |  |
-| `[o]` | `{holidays: string[]}` |  |
-
-Returns `number`.
-
-### drishti_theme.js
-
-#### `DEFAULT_THEME`
-
-The default theme (the sheet's :root).
-
-#### `THEME_STORAGE_KEY`
-
-Where a person's last theme is kept in this browser (as the console's start-up script reads it).
-
-#### `TEXT_TOKENS`
-
-The tokens a theme uses for text, each held to 4.5:1 on every ground.
-
-#### `GROUND_TOKENS`
-
-The grounds text sits on.
-
-#### `themes()`
-
-Every theme: its name, light or dark.
-
-Returns `Array&lt;{name: string, scheme: string}&gt;`.
-
-#### `scheme(name)`
-
-Light or dark.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` | a theme |
-
-Returns `('light'\|'dark')`.
-
-#### `currentTheme(doc)`
-
-The theme in force on a document (data-theme on &lt;html&gt;, else the default).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[doc]` | `Document` |  |
-
-Returns `string`.
-
-#### `setTheme(name, o)`
-
-Puts a theme in force: data-theme on &lt;html&gt;, kept in this browser unless persist is false; tells the page (event drishti:theme).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` | a theme (themes()) |
-| `[o]` | `{persist: boolean, document: Document}` |  |
-
-Returns `void`.
-
-#### `token(token, o)`
-
-A token's value: in a page, as the page's style computes it (on the element given, else &lt;html&gt;); otherwise from the theme table.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `token` | `string` | "--d-ink" (the "--d-" may be left out) |
-| `[o]` | `{theme: string, element: Element}` | theme: read the table for that theme, not the page |
-
-Returns `string`: '' when unknown.
-
-#### `tokens(name)`
-
-Every token of a theme.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[name]` | `string` | default: the theme in force |
-
-Returns `Object&lt;string, string&gt;`.
-
-#### `parseColor(c)`
-
-A colour as red, green, blue (0 to 255) and alpha: #rgb, #rrggbb, rgb() and rgba().
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `c` | `string` |  |
-
-Returns `?{r: number, g: number, b: number, a: number}`.
-
-#### `luminance(c)`
-
-WCAG relative luminance.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `c` | `string` | a colour |
-
-Returns `number`: 0 (black) to 1 (white).
-
-#### `contrastRatio(a, b)`
-
-The WCAG contrast ratio of two colours, 1 to 21.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `a` | `string` |  |
-| `b` | `string` |  |
-
-Returns `number`.
-
-#### `readableOn(ground, candidates, min)`
-
-Of some colours, the one that reads best on a ground (the first that reaches the minimum, else the highest).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ground` | `string` |  |
-| `candidates` | `string[]` |  |
-| `[min=4.5]` | `number` |  |
-
-Returns `string`.
-
-#### `contrastProblems(name)`
-
-The text tokens of a theme that read under 4.5:1 on one of its grounds (opaque colours only): empty when the theme is accessible.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-
-Returns `Array&lt;{text: string, ground: string, ratio: number}&gt;`.
-
-### drishti_base.js
-
-#### `basePath()`
-
-The base: '' (served at /) or '/drishti' (never a trailing slash). setBase() wins over the page's meta (read once: it is in the head, before every script); a worker reads globalThis.DRISHTI_BASE.
-
-Returns `string`.
-
-#### `setBase(base)`
-
-Names the base for the libraries where the page has no meta (a host application, a worker); null goes back to the page's.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `base` | `?string` | for example '/drishti' |
-
-Returns `void`.
-
-#### `url(path)`
-
-A root-absolute URL of the console under the base: '/api/x' -&gt; '/drishti/api/x'. Anything else (relative, '//host', 'https:', a URL that already carries the base, not a string) comes back as it is, so calling it twice is harmless.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `path` | `*` |  |
-
-Returns `*`.
-
-#### `routePath(pathname)`
-
-A path of this page (location.pathname) as the console's routes name it: '/drishti/bi/x' -&gt; '/bi/x'.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[pathname]` | `string` | default location.pathname |
-
-Returns `string`.
-
-#### `installBase(root)`
-
-In a page: window.drishti_url and window.drishti_route (and Drishti.url, Drishti.routePath, Drishti.basePath) for the console's classic scripts; under a base, a link or form the server drew from data (a menu's href, a guide's link) with a root-absolute URL is put under the base the moment it is used (pressed, focused, submitted), so nothing reaches the host's root.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `root` | `Window` |  |
-
-Returns `void`.
+Bundle `elements/drishti-app/drishti_app.js`, global `Drishti.elements.app`; requires drishti-kernel, drishti-values, drishti-keys, drishti-resize.
 
 ### drishti_api.js
 
@@ -750,607 +198,6 @@ One line of a screen's "call and throw in words" helper: the fetch the console's
 | `[c]` | `CallOptions` |  |
 
 Returns `Promise&lt;*&gt;`.
-
-### drishti_events.js
-
-#### class `EventBus`
-
-An event bus.
-
-##### `new EventBus(o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[o]` | `{onError: function(Error, string): void}` | who hears a listener's error (default: console.error) |
-
-##### `EventBus.on(type, fn)`
-
-Listens to an event ("*": every event; a dotted name with "*" for one segment or a last "&gt;" for the rest: a pattern).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `type` | `string` |  |
-| `fn` | `Listener` |  |
-
-Returns `function(): void`: stops listening.
-
-##### `EventBus.once(type, fn)`
-
-Listens to the next event of a type only.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `type` | `string` |  |
-| `fn` | `Listener` |  |
-
-Returns `function(): void`: stops listening.
-
-##### `EventBus.off(type, fn)`
-
-Stops a listener (or, without one, every listener of the type).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `type` | `string` |  |
-| `[fn]` | `Listener` |  |
-
-Returns `void`.
-
-##### `EventBus.emit(type, payload)`
-
-Tells every listener of the type, then every "*" listener.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `type` | `string` |  |
-| `[payload]` | `*` |  |
-
-Returns `number`: how many listeners heard it.
-
-##### `EventBus.count(type)`
-
-How many listeners a type has.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `type` | `string` |  |
-
-Returns `number`.
-
-##### `EventBus.clear()`
-
-Forgets every listener.
-
-Returns `void`.
-
-#### `createBus(o)`
-
-A new bus.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[o]` | `{onError: function(Error, string): void}` |  |
-
-Returns `EventBus`.
-
-#### `bus`
-
-The bus a page shares.
-
-### drishti_topics.js
-
-#### `MAX_TOPIC_SEGMENTS`
-
-The most segments a topic has.
-
-#### `MAX_TOPIC_LENGTH`
-
-The most characters a topic has.
-
-#### `isTopic(topic)`
-
-Says whether text is a topic (concrete: no wildcards).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `topic` | `*` |  |
-
-Returns `boolean`.
-
-#### `isPattern(pattern)`
-
-Says whether text is a pattern: a topic whose segments may be "*", and whose last segment may be "&gt;".
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `pattern` | `*` |  |
-
-Returns `boolean`.
-
-#### `hasWildcard(name)`
-
-Says whether a name carries a wildcard segment ("*" or "&gt;") and has more than one segment, or is "&gt;": a lone "*" is not a pattern here, it is the bus's "every event".
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-
-Returns `boolean`.
-
-#### `topicMatches(pattern, topic)`
-
-Says whether a topic matches a pattern.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `pattern` | `string` | 'prices.*.USDCAD', 'prices.&gt;', 'prices.fx.USDCAD' |
-| `topic` | `string` | a concrete topic |
-
-Returns `boolean`.
-
-#### `segment(text)`
-
-Encodes any text as one topic segment: letters, digits, "_", "-" and ":" stay; every other byte of its UTF-8 becomes "~" and two capital hexadecimal digits (so "~" itself is "~7E"); the empty text is "~".
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-
-Returns `string`.
-
-#### `unsegment(seg)`
-
-The text a segment encodes (the inverse of segment).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `seg` | `string` |  |
-
-Returns `string`.
-
-#### `DEFAULT_FILTER_CHANNEL`
-
-The channel a filter bar and the grids on it share when none is named.
-
-#### `selectionTopic(channel)`
-
-The topic of a linked selection channel: 'ui.selection.&lt;channel&gt;'. Its payload is {channel, ids, source}.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `channel` | `string` |  |
-
-Returns `string`.
-
-#### `filterTopic(channel)`
-
-The topic of a filter channel: 'ui.filter.&lt;channel&gt;' (default channel 'default'). Its payload is {source, model, quickFilter}.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[channel]` | `string` |  |
-
-Returns `string`.
-
-### drishti_link.js
-
-#### `linkGrid(grid, o)`
-
-Links a drishti-grid (the Grid, the element's grid, or its GridModel) to a selection channel: its row selection is published, and a selection published by a chart selects the grid's rows.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `grid` | `Object` |  |
-| `o` | `{channel: string, bus: Object}` | the channel the charts share; bus default drishti-core's |
-
-Returns `function(): void`: unlinks.
-
-#### `publishSelection(channel, ids, o)`
-
-Publishes a selection on a channel (a page's own control, a test).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `channel` | `string` |  |
-| `ids` | `string[]` |  |
-| `[o]` | `{bus: Object, source: *}` |  |
-
-Returns `void`.
-
-### drishti_a11y.js
-
-#### `FOCUSABLE`
-
-What can take focus, in a selector.
-
-#### `focusable(container)`
-
-The elements inside a container that take focus by Tab, in order (hidden ones left out).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `container` | `Element` |  |
-
-Returns `Element[]`.
-
-#### `trapFocus(container, o)`
-
-Keeps Tab and Shift+Tab inside a container until released; focuses its first focusable element (or opts.initial) now, and gives focus back to what had it when released.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `container` | `Element` |  |
-| `[o]` | `{initial: Element, returnFocus: boolean}` | returnFocus default true |
-
-Returns `function(): void`: releases the trap.
-
-#### `announce(text, o)`
-
-Says something to a screen reader without moving focus (one shared live region per politeness, made on first use).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-| `[o]` | `{politeness: ('polite'\|'assertive'), document: Document}` |  |
-
-Returns `void`.
-
-#### `rovingIndex(index, count, key, o)`
-
-The index a key moves to in a roving tabindex: arrows by one (by orientation), Home and End to the ends; null when the key does not move.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `index` | `number` | the current index |
-| `count` | `number` | how many items |
-| `key` | `string` | KeyboardEvent.key |
-| `[o]` | `{orientation: ('horizontal'\|'vertical'\|'both'), wrap: boolean, columns: number}` | columns: a grid of that many per row |
-
-Returns `?number`.
-
-#### `rovingTabindex(container, o)`
-
-Makes a container's items one Tab stop: the current item has tabindex 0, the others -1; arrows (and Home, End) move between them.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `container` | `Element` |  |
-| `[o]` | `{selector: string, orientation: string, wrap: boolean, columns: number, onMove: function(Element, number): void}` | selector: the items (default: [role=tab], [role=option], [role=menuitem], [role=gridcell], button) |
-
-Returns `{focus: function(number): void, refresh: function(): void, destroy: function(): void, index: function(): number}`.
-
-### drishti_resize.js
-
-#### `installResize(window)`
-
-Starts the resize component in a page (drishti-core's bundle does it on load): binds every data-resize element now and as markup appears, re-applies widths on a mode change and on crossing the phone width, and sets window.Drishti.resize. Idempotent.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `window` | `Window` | the page |
-
-Returns `{scan: function(Element): void, handle: function(Element, Object): Element, reset: function(string): void, phone: function(): boolean}`.
-
-#### `scanResize(root)`
-
-Binds every data-resize element under root (done by itself on load and on DOM changes).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[root]` | `(Element\|Document)` |  |
-
-Returns `void`.
-
-#### `resizeHandle(el, opts)`
-
-The low-level handle the others are built on, for a screen with its own model of sizes.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `el` | `Element` |  |
-| `opts` | `{axis: string, label: string, start: Function, move: Function, end: Function, key: Function, reset: Function, value: Function}` |  |
-
-Returns `Element`.
-
-#### `resetResize(key)`
-
-Forgets a remembered width set (all modes) and re-applies the defaults.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `key` | `string` | the data-resize-key |
-
-Returns `void`.
-
-### drishti_pointer.js
-
-#### `trackPointer(e, h, o)`
-
-Tracks one pointer from a press until it is let go.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `e` | `PointerEvent` | the pointerdown |
-| `h` | `TrackHandlers` |  |
-| `[o]` | `{threshold: number, capture: Element}` | threshold: pixels before a press is a drag (default 5; 0: at once); capture: an element that captures the pointer (the moves over frames and outside the window still come here) |
-
-Returns `{cancel: function(): void}`.
-
-### drishti_chips.js
-
-#### class `Chips`
-
-Chips over a host element: new Chips(host, {values}); setValues() redraws, toggle() expands or collapses.
-
-##### `new Chips(host, options)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `[options]` | `ChipsOptions` |  |
-
-##### `Chips.setValues(values)`
-
-Replaces the values and redraws (collapsed).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `values` | `*` |  |
-
-Returns `void`.
-
-##### `Chips.toggle(open)`
-
-Expands (true), collapses (false) or flips; emits drishti:chips-toggle with {expanded}.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[open]` | `boolean` |  |
-
-Returns `void`.
-
-##### `Chips.render()`
-
-Draws the chips: collapsed, the first few and "+N more ▾" (compact: the first and a count); expanded, every value and "▴ less".
-
-Returns `void`.
-
-#### `chipList(doc, values, options)`
-
-A list attribute as a chips element (a renderer's or a grid cell's one call).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `Document` |  |
-| `values` | `*` | the list or its JSON text |
-| `[options]` | `ChipsOptions` |  |
-
-Returns `HTMLElement`.
-
-#### `listValues(v)`
-
-A list attribute's values as texts: an array's elements, the JSON text of one read as it, a single value a list of one; blanks left out.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `string[]`.
-
-#### `isListValue(v)`
-
-Whether a value is a list attribute (an array of simple values, or the JSON text of one).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `boolean`.
-
-#### `upgradeChips(root)`
-
-Upgrades the list values a server page wrote (span[data-drishti-chips] holding the list's JSON text) into chips, once each.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `root` | `ParentNode` |  |
-
-Returns `number`: how many were upgraded.
-
-### drishti_keys.js
-
-#### `WORKBENCH`
-
-The workbench's scheme of the panel keys.
-
-#### `LAYOUT`
-
-Layout mode's scheme of the panel keys.
-
-#### `interpretPanelKey(e, scheme)`
-
-A panel key's meaning, or null: {type: 'span', delta}      width in columns             Shift+Left/Right, - and + {type: 'height', delta}    height in rows               Shift+Up/Down {type: 'natural'}          back to the content's height  A {type: 'move', step}       one place up (-1) or down (+1) in its column {type: 'column', area}     to the main or the side column {type: 'hide'}             layout mode: hide or show    H, Delete {type: 'remove'}           workbench: delete the panel  Delete {type: 'select', dir}      workbench: 'prev', 'next', 'main', 'side', 'first', 'last' (plain arrows, Home, End)
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `e` | `{key: string, shiftKey: boolean, altKey: boolean, ctrlKey: boolean, metaKey: boolean}` | a KeyboardEvent (or its fields) |
-| `scheme` | `string` | LAYOUT or WORKBENCH |
-
-Returns `?Object`.
-
-#### `GridKeys`
-
-The panel keys as a page knows them (window.Drishti.GridKeys).
-
-#### `keyName(e)`
-
-A key press as one name: modifiers in the order Ctrl, Alt, Shift, Meta, then the key ("Ctrl+Shift+ArrowLeft", "Space", "A"). "Mod" in a key map stands for Ctrl, or Meta on a Mac.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `e` | `{key: string, ctrlKey: boolean, altKey: boolean, shiftKey: boolean, metaKey: boolean}` |  |
-
-Returns `string`.
-
-#### `normalizeKey(name, o)`
-
-A name written by a person ("shift+left", "Mod+C") in keyName's form.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-| `[o]` | `{mac: boolean}` | mac: Mod is Meta (default: Ctrl) |
-
-Returns `string`.
-
-#### `keymap(bindings, o)`
-
-A key map: names (in any case, "Mod" for Ctrl or Cmd) to actions; the returned function gives a key press's action, or undefined.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `bindings` | `Object&lt;string, *&gt;` | for example {'Mod+C': 'copy', 'Shift+ArrowDown': 'extendDown'} |
-| `[o]` | `{mac: boolean}` |  |
-
-Returns `function(KeyboardEvent): *`.
-
-```js
-const act = keymap({'Mod+A': 'selectAll'}); act({key: 'a', ctrlKey: true})   // 'selectAll'
-```
-
-#### `KEY_SCOPES`
-
-The scopes of a key registry, most specific first: a dialog's keys beat a panel's, a panel's a screen's, a screen's the page's.
-
-#### class `Keys`
-
-The key registry: every key a page, a panel or a dialog binds is registered here with its scope, so a clash is found at once (a second claim of a chord in one scope and area throws, naming both ids), the most specific scope wins, and one list() feeds a keys sheet and the command palette. Chords and sequences ("G P") with a time-out between presses. It looks at the key events it is given; install() lends it a document's. Nothing here names a host's keys.
-
-##### `new Keys(o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[o]` | `{mac: boolean, timeout: number, scopes: string[], areaOf: function(Event): string}` | mac: Mod is Meta; timeout: ms between the presses of a sequence (default 1000); scopes: the scope names, most specific first (default KEY_SCOPES; the last is always active); areaOf: the area an event is in (default: the nearest data-keys-area above its target) |
-
-##### `Keys.register(b)`
-
-Registers a binding; the function returned unregisters it.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `b` | `KeyBinding` |  |
-
-Returns `function(): void`.
-
-##### `Keys.list()`
-
-What is registered, for a keys sheet and the palette: one row per binding in registration order ({id, keys (as written: "Ctrl+K", "G then P"), scope, area, group, description, typing}).
-
-Returns `Array&lt;{id: string, keys: string[], scope: string, area: string, group: string, description: string, typing: boolean}&gt;`.
-
-##### `Keys.enter(scope)`
-
-Makes a scope active (a dialog opened, a panel focused); the function returned leaves it. The last scope (global) is always active; a scope is also active for an event whose target sits inside an element with data-keys-scope="&lt;scope&gt;".
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `scope` | `string` |  |
-
-Returns `function(): void`.
-
-##### `Keys.handle(e, capturing)`
-
-Gives a key event to the registry; true when a binding ran (or a sequence is waiting for its next press).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `e` | `KeyboardEvent` |  |
-| `[capturing]` | `boolean` | the event is in the capture phase (only bindings that asked for capture run) or the bubble phase |
-
-Returns `boolean`.
-
-##### `Keys.reset()`
-
-Forgets a half-pressed sequence.
-
-Returns `void`.
-
-##### `Keys.install(target)`
-
-Listens to a document's key presses (bindings that asked for capture before the page's handlers, the others after, unless a handler already called preventDefault); the function returned stops.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `target` | `(Document\|Window\|Element)` |  |
-
-Returns `function(): void`.
-
-##### `Keys.dispose()`
-
-Stops listening everywhere and forgets every binding.
-
-Returns `void`.
-
-#### `createKeys(o)`
-
-A new key registry.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[o]` | `Object` | see Keys |
-
-Returns `Keys`.
-
-### drishti_states.js
-
-#### `STATES`
-
-The five states, in the order a component moves through them.
-
-#### `skeleton(doc, lines)`
-
-A skeleton: grey bars that shimmer in the place of content to come (a still block under reduced motion).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `Document` |  |
-| `[lines=3]` | `number` |  |
-
-Returns `HTMLElement`.
-
-#### `showState(el, kind, o)`
-
-Fills a block in place with one of the states (the element is kept, so a component's reference and its hidden flag stay).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `el` | `HTMLElement` |  |
-| `kind` | `('empty'\|'loading'\|'error'\|'stale'\|'restricted')` |  |
-| `[o]` | `StateOptions` |  |
-
-Returns `HTMLElement`.
-
-#### `stateBlock(doc, kind, o)`
-
-A new block in one of the states.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `Document` |  |
-| `kind` | `('empty'\|'loading'\|'error'\|'stale'\|'restricted')` |  |
-| `[o]` | `StateOptions` |  |
-
-Returns `HTMLElement`.
-
-#### `clearState(el)`
-
-Takes the state off a block (it keeps its element, empty).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `el` | `HTMLElement` |  |
-
-Returns `void`.
 
 ### drishti_route-state.js
 
@@ -1524,66 +371,6 @@ Returns `CommandLine`.
 
 ### drishti_asof.js
 
-#### `ASOF_TOPIC`
-
-The topic the control publishes on.
-
-#### `LIVE`
-
-The value of the present.
-
-#### `normalizeAsOf(v)`
-
-The one form of an as-of value: "live", or an object with the keys it has (date, instant, position). A date string or an instant string stands for itself; null, undefined and an empty object mean live.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `(string\|{date: string, instant: string, position: string})`.
-
-#### `isHistorical(v)`
-
-Whether the value is a past view (anything but live).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `boolean`.
-
-#### `asOfEquals(a, b)`
-
-Whether two values are the same.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `a` | `*` |  |
-| `b` | `*` |  |
-
-Returns `boolean`.
-
-#### `asOfLabel(v)`
-
-The value in words: "Live", "As of 2026-11-27", "As of 2026-11-27 16:00 UTC", "As of position 4812" (more than one key: joined by "and").
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `string`.
-
-#### `asOfHeaders(v, names)`
-
-The headers a call carries for a value, named by the host: {date: 'X-As-Of', instant: 'X-Known-At', position: 'X-Position'}. A key the value lacks, or the host did not name, sends nothing; live sends nothing.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-| `names` | `{date: string, instant: string, position: string}` |  |
-
-Returns `Object&lt;string, string&gt;`.
-
 #### class `AsOf`
 
 The as-of control.
@@ -1677,29 +464,6 @@ A new as-of control.
 | `[o]` | `AsOfOptions` |  |
 
 Returns `AsOf`.
-
-### drishti_figure.js
-
-#### `deltaTone(d)`
-
-The tone and direction a delta has, from its own fields or its number's sign.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `d` | `FigureDelta` |  |
-
-Returns `{tone: string, direction: string}`.
-
-#### `figure(doc, o)`
-
-Draws a figure tile.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `Document` |  |
-| `o` | `FigureOptions` |  |
-
-Returns `HTMLElement`.
 
 ### drishti_app-shell.js
 
@@ -2185,6 +949,817 @@ Stops listening and takes the chip out.
 
 Returns `void`.
 
+### drishti_tour.js
+
+#### class `Tour`
+
+A page walked in steps: the parts marked for a step shown, the others hidden, Back and Next and the step in words.
+
+##### `new Tour(root, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Element` | the part of the page the tour walks |
+| `[o]` | `TourOptions` |  |
+
+##### `Tour.go(n)`
+
+Shows a step (clamped to the steps there are).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `number` |  |
+
+Returns `number`: the step shown.
+
+##### `Tour.next()`
+
+The next step.
+
+Returns `number`.
+
+##### `Tour.back()`
+
+The step before.
+
+Returns `number`.
+
+##### `Tour.destroy()`
+
+Stops the tour: every part shown again, the controls let go.
+
+Returns `void`.
+
+### Types of drishti-app
+
+#### `ClientOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[base='']` | `string` | put before every path that does not start with http(s):// or / |
+| `[asOf]` | `(string\|function(): ?string)` | the as-of date sent with every call (a function: asked at each call) |
+| `[asOfHeader='X-Drishti-As-Of']` | `string` | the name of the header that carries the as-of date |
+| `[asOfHeaders]` | `function((string\|Object)): Object&lt;string, string&gt;` | when asOf gives an as-of value ("live" or {date, instant, position}, see drishti_asof.js) the host names the headers it becomes (asOfHeaders(value, names) in drishti_asof.js does it); without it an object value sends its date under asOfHeader |
+| `[headers]` | `Object&lt;string, string&gt;` | sent with every call |
+| `[credentials='same-origin']` | `string` | the fetch credentials: the browser's session |
+| `[retries=2]` | `number` | how many more tries a GET gets after a network failure or 502, 503, 504 |
+| `[retryDelay=300]` | `number` | the first pause in ms (then doubled) |
+| `[timeout=0]` | `number` | ms before a call is given up (0: none) |
+| `[onUnauthorized]` | `function(ApiError): void` | told of a 401 (the session ended) |
+| `[fetch]` | `function(string, Object): Promise&lt;Response&gt;` | the fetch to use (default: globalThis.fetch) |
+| `[unreachable]` | `string` | the words when the server cannot be reached |
+| `[errorFrom]` | `function(*, number): ({code: ?string, detail: ?string, issues: ?Array}\|string\|null\|undefined)` | reads an error answer in the server's own shape: given the body and the status it returns {code, detail, issues?} (or just the words as a string); null or undefined leaves the answer to the two shapes errorWords knows. For an engine or a module that answers errors in its own way |
+
+#### `CallOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[signal]` | `AbortSignal` | aborts the call |
+| `[headers]` | `Object&lt;string, string&gt;` |  |
+| `[asOf]` | `?string` | this call's as-of date (null: none) |
+| `[retries]` | `number` | this call's retries (a POST gets none unless given) |
+| `[timeout]` | `number` |  |
+| `[fallback]` | `string` | the words of an error without the server's own |
+| `[as='json']` | `('json'\|'text'\|'blob'\|'response')` | what the call returns |
+
+#### `Envelope` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `ok` | `boolean` |  |
+| `status` | `number` | 0 when the server was not reached |
+| `body` | `*` | the JSON answer ({} when there was none); on a failure {detail} at least |
+| `error` | `?ApiError` |  |
+
+#### `ShellBarItem` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` | what it is, in words (the text alternative of an icon) |
+| `[icon]` | `(string\|Node\|function(Document): Node)` | a glyph, or the host's own drawing; without one the label shows |
+| `[count]` | `number` | a count beside it ("3"); 0 and undefined show none |
+| `[href]` | `string` | a link (a safe address only) |
+| `[run]` | `function(ShellBarItem): void` | or a button's action |
+| `[tone]` | `string` | good, warn or bad: the count's tone |
+
+#### `ShellOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[brand]` | `{text: string, href: string, label: string}` | the product's name and where it goes (the host's, from its config) |
+| `[commandLine]` | `(CommandLine\|Object\|Node)` | a CommandLine, the options of one (the shell makes it: mnemonics, suggest, ...), or any node the host puts in the middle of the bar |
+| `[asOf]` | `(AsOf\|Object\|Node)` | an AsOf control, the options of one, or any node for the as-of slot |
+| `[bar]` | `ShellBarItem[]` | the icon row |
+| `[subBar]` | `{facts: Array&lt;{label: string, value: string, tone: string}&gt;, actions: Array&lt;{id: string, label: string, href: string, run: function(): void, disabled: boolean}&gt;, title: string}` |  |
+| `[tabs]` | `Array&lt;{id: string, label: string, href: string, count: number}&gt;` |  |
+| `[current]` | `string` | the id of the current tab |
+| `[footer]` | `{text: string, items: Array&lt;{text: string, href: string}&gt;}` |  |
+| `[main]` | `Node` | the content |
+| `[route]` | `RouteState` | the page's state in the address |
+| `[state]` | `Object` | the state to start with (default: the address's) |
+| `[navLabel='Primary']` | `string` | names the bar's navigation for a screen reader |
+| `[skipLabel='Skip to content']` | `string` |  |
+| `[toastMs=9000]` | `number` |  |
+
+#### `AsOfOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[kind='date']` | `('date'\|'instant'\|'position')` | what the control moves: a business date, an instant, or a host position |
+| `[value='live']` | `*` | the value to start with |
+| `[min]` | `string` | the earliest (a date or an instant, by kind) |
+| `[max]` | `string` | the latest |
+| `[step='day']` | `(string\|number)` | the step: day, hour, minute or a number of milliseconds (kind instant); days for date are always 1 |
+| `[positions]` | `Array&lt;{id: string, label: string}&gt;` | kind position: the host's positions, oldest first |
+| `[markers]` | `Array&lt;{at: string, label: string}&gt;` | marks on the slider: at is a date, an instant or a position id by kind |
+| `[playMs=1000]` | `number` | the pause between steps of Play |
+| `[bus]` | `EventBus` | where asof.changed is published (default: the page's shared bus) |
+| `[onChange]` | `function(Object): void` | also told of a change, with the same payload |
+| `[snap]` | `function((string\|Object)): (string\|Object)` | the host moves a value to one it has (the previous business day) |
+| `[label='As of']` | `string` | the group's name for a screen reader |
+
+#### `Mnemonic` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `word` | `string` | the short word typed first ("VAR"); letters and digits, any case |
+| `[arg]` | `(string\|{name: string, required: boolean})` | the argument it takes: its name ("desk"), or {name, required} |
+| `title` | `string` | what it does, in words ("Open the VaR of a desk") |
+| `go` | `function(string, Object): *` | does it; given the argument text ('' when none) and {mnemonic, text} |
+
+#### `Suggestion` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `title` | `string` |  |
+| `[detail]` | `string` |  |
+| `go` | `function(): *` |  |
+
+#### `PaletteCommand` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `title` | `string` | what the list shows and the search reads ("Go to the VaR page") |
+| `[group='Commands']` | `string` | Commands, Pages, Words or the page's own |
+| `[detail]` | `string` | a quieter second line |
+| `[words]` | `string[]` | more words that find it (synonyms) |
+| `[keys]` | `string[]` | the key chords to show beside it ("Ctrl+S") |
+| `[href]` | `string` | a page: opened with the address (a safe one only) when there is no run |
+| `[run]` | `function(PaletteCommand): void` | what it does |
+
+#### `DockNode` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `type` | `('tabs'\|'split')` |  |
+| `[panels]` | `string[]` | tabs: the panel ids, in tab order |
+| `[active]` | `string` | tabs: the shown panel |
+| `[dir]` | `('row'\|'column')` | split: row puts a left of b, column puts a above b |
+| `[ratio]` | `number` | split: a's share, 0.1 to 0.9 |
+| `[a]` | `DockNode` |  |
+| `[b]` | `DockNode` |  |
+
+#### `DockOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `model` | `DockModel` |  |
+| `render` | `function(string): HTMLElement` | the element of a panel (made once; moved between groups, never rebuilt) |
+| `[title]` | `function(string): string` | a panel's tab text (default: its id) |
+| `[popOut=true]` | `boolean` | the Pop out button |
+
+#### `ChipOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `channel` | `string` | the channel to follow (the one the cards share) |
+| `[bus]` | `Object` | default drishti-core's |
+| `[describe]` | `function(string[]): string` | the words for a selection ("Desk Rates, Credit") |
+| `[history=10]` | `number` |  |
+
+#### `TourOptions` : `Object`
+
+The options of a tour.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[steps]` | `number` | how many steps (default: the highest step the marks name) |
+| `[at=1]` | `number` | the step shown first |
+| `[onStep]` | `function(number): void` | told each step shown (after its parts are shown: a chart there may resize) |
+| `[words]` | `function(number, number): string` | the step in words (default "Step 2 of 4") |
+
+## drishti-core
+
+Bundle `elements/drishti-core/drishti_core.js`, global `Drishti.elements.core`; requires drishti-kernel, drishti-values, drishti-visual, drishti-keys, drishti-resize, drishti-app.
+
+The old name of [drishti-kernel](#drishti-kernel), [drishti-values](#drishti-values), [drishti-visual](#drishti-visual), [drishti-keys](#drishti-keys), [drishti-resize](#drishti-resize), [drishti-app](#drishti-app): one file holding them all, with the names they export together (documented there, once).
+
+## drishti-kernel
+
+Bundle `elements/drishti-kernel/drishti_kernel.js`, global `Drishti.elements.kernel`.
+
+### drishti_base.js
+
+#### `basePath()`
+
+The base: '' (served at /) or '/drishti' (never a trailing slash). setBase() wins over the page's meta (read once: it is in the head, before every script); a worker reads globalThis.DRISHTI_BASE.
+
+Returns `string`.
+
+#### `setBase(base)`
+
+Names the base for the libraries where the page has no meta (a host application, a worker); null goes back to the page's.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `base` | `?string` | for example '/drishti' |
+
+Returns `void`.
+
+#### `url(path)`
+
+A root-absolute URL of the console under the base: '/api/x' -&gt; '/drishti/api/x'. Anything else (relative, '//host', 'https:', a URL that already carries the base, not a string) comes back as it is, so calling it twice is harmless.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `path` | `*` |  |
+
+Returns `*`.
+
+#### `routePath(pathname)`
+
+A path of this page (location.pathname) as the console's routes name it: '/drishti/bi/x' -&gt; '/bi/x'.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[pathname]` | `string` | default location.pathname |
+
+Returns `string`.
+
+#### `installBase(root)`
+
+In a page: window.drishti_url and window.drishti_route (and Drishti.url, Drishti.routePath, Drishti.basePath) for the console's classic scripts; under a base, a link or form the server drew from data (a menu's href, a guide's link) with a root-absolute URL is put under the base the moment it is used (pressed, focused, submitted), so nothing reaches the host's root.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Window` |  |
+
+Returns `void`.
+
+### drishti_util.js
+
+#### `isObject(v)`
+
+Whether a value is a plain object (not null, not a list).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `boolean`.
+
+#### `clamp(v, lo, hi)`
+
+A number held between two bounds.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `number` |  |
+| `lo` | `number` |  |
+| `hi` | `number` |  |
+
+Returns `number`.
+
+#### `pad(n, width)`
+
+A whole number as text of a width, with leading zeros (pad(7) is "07").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `number` |  |
+| `[width=2]` | `number` |  |
+
+Returns `string`.
+
+#### `copyText(win, text)`
+
+Writes text to the system clipboard when the page has one; a refusal (no permission, no clipboard) is not an error.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[win]` | `Window` | default: the global |
+| `text` | `string` |  |
+
+Returns `boolean`: whether a write was started.
+
+#### `fetcher(custom, win)`
+
+The fetch to use: the one given, else the page's own, bound to it; null when there is none.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[custom]` | `function` |  |
+| `[win]` | `Object` | default: the global |
+
+Returns `?function`.
+
+#### `now()`
+
+A fine clock in milliseconds (performance.now where there is one, else the date).
+
+Returns `number`.
+
+### drishti_dom.js
+
+#### `h(doc, tag, p, children)`
+
+Makes an element: classes, text, attributes, data, CSSOM styles (never a style attribute), listeners and children.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `tag` | `string` |  |
+| `[p]` | `{cls: string, text: string, attrs: Object&lt;string, string&gt;, data: Object&lt;string, string&gt;, style: Object&lt;string, string&gt;, on: Object&lt;string, function(Event): void&gt;}` |  |
+| `[children]` | `Array&lt;(Node\|string\|null)&gt;` |  |
+
+Returns `HTMLElement`.
+
+#### `buttonEl(doc, p, children)`
+
+The plain button of drishti-core's own parts (the shell, the as-of control, the command line), which cannot use drishti-inputs' Button: a &lt;button type="button"&gt; made through h.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `[p]` | `Object` | as for h (the type attribute is set) |
+| `[children]` | `Array&lt;(Node\|string\|null)&gt;` |  |
+
+Returns `HTMLButtonElement`.
+
+#### `escapeHtml(s)`
+
+The one HTML escape of Drishti Elements: text made safe for an element's text and for a quoted attribute value (double or single quotes), and for XML text too (SVG, SpreadsheetML). Escapes & &lt; &gt; " ' ; null and undefined are the empty string.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `s` | `*` |  |
+
+Returns `string`.
+
+#### `placeAt(el, x, y)`
+
+Keeps a floating element inside the window: at (x, y), moved left or up when it would leave it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `HTMLElement` |  |
+| `x` | `number` |  |
+| `y` | `number` |  |
+
+Returns `void`.
+
+#### `placeUnder(el, anchor, o)`
+
+Places a floating element (position: fixed) under an anchor, or above it when there is no room below, inside the window.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `HTMLElement` |  |
+| `anchor` | `Element` |  |
+| `[o]` | `{gap: number, matchWidth: boolean}` | gap default 4 px; matchWidth: at least as wide as the anchor |
+
+Returns `void`.
+
+#### `attrAllowed(name)`
+
+Whether an attribute name may carry a value from data (the allow-list, data-* and aria-*; never on*, style, src, srcdoc, formaction).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `boolean`.
+
+#### `safeUrl(u)`
+
+The address itself when it is safe in an href (control characters and spaces around it ignored), else null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `u` | `*` |  |
+
+Returns `?string`.
+
+#### `foreignAttrs(doc, href)`
+
+The anchor attributes an address needs: an address on another origin than the page opens in a new tab and carries no opener (target=_blank, rel="noopener noreferrer"); an address of this origin (or a relative one) gets none, so it stays in the same tab.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `href` | `*` |  |
+
+Returns `Object&lt;string, string&gt;`.
+
+### drishti_a11y.js
+
+#### `FOCUSABLE`
+
+What can take focus, in a selector.
+
+#### `focusable(container)`
+
+The elements inside a container that take focus by Tab, in order (hidden ones left out).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `container` | `Element` |  |
+
+Returns `Element[]`.
+
+#### `trapFocus(container, o)`
+
+Keeps Tab and Shift+Tab inside a container until released; focuses its first focusable element (or opts.initial) now, and gives focus back to what had it when released.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `container` | `Element` |  |
+| `[o]` | `{initial: Element, returnFocus: boolean}` | returnFocus default true |
+
+Returns `function(): void`: releases the trap.
+
+#### `announce(text, o)`
+
+Says something to a screen reader without moving focus (one shared live region per politeness, made on first use).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+| `[o]` | `{politeness: ('polite'\|'assertive'), document: Document}` |  |
+
+Returns `void`.
+
+#### `rovingIndex(index, count, key, o)`
+
+The index a key moves to in a roving tabindex: arrows by one (by orientation), Home and End to the ends; null when the key does not move.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `index` | `number` | the current index |
+| `count` | `number` | how many items |
+| `key` | `string` | KeyboardEvent.key |
+| `[o]` | `{orientation: ('horizontal'\|'vertical'\|'both'), wrap: boolean, columns: number}` | columns: a grid of that many per row |
+
+Returns `?number`.
+
+#### `rovingTabindex(container, o)`
+
+Makes a container's items one Tab stop: the current item has tabindex 0, the others -1; arrows (and Home, End) move between them.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `container` | `Element` |  |
+| `[o]` | `{selector: string, orientation: string, wrap: boolean, columns: number, onMove: function(Element, number): void}` | selector: the items (default: [role=tab], [role=option], [role=menuitem], [role=gridcell], button) |
+
+Returns `{focus: function(number): void, refresh: function(): void, destroy: function(): void, index: function(): number}`.
+
+### drishti_events.js
+
+#### class `EventBus`
+
+An event bus.
+
+##### `new EventBus(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `{onError: function(Error, string): void}` | who hears a listener's error (default: console.error) |
+
+##### `EventBus.on(type, fn)`
+
+Listens to an event ("*": every event; a dotted name with "*" for one segment or a last "&gt;" for the rest: a pattern).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `type` | `string` |  |
+| `fn` | `Listener` |  |
+
+Returns `function(): void`: stops listening.
+
+##### `EventBus.once(type, fn)`
+
+Listens to the next event of a type only.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `type` | `string` |  |
+| `fn` | `Listener` |  |
+
+Returns `function(): void`: stops listening.
+
+##### `EventBus.off(type, fn)`
+
+Stops a listener (or, without one, every listener of the type).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `type` | `string` |  |
+| `[fn]` | `Listener` |  |
+
+Returns `void`.
+
+##### `EventBus.emit(type, payload)`
+
+Tells every listener of the type, then every "*" listener.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `type` | `string` |  |
+| `[payload]` | `*` |  |
+
+Returns `number`: how many listeners heard it.
+
+##### `EventBus.count(type)`
+
+How many listeners a type has.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `type` | `string` |  |
+
+Returns `number`.
+
+##### `EventBus.clear()`
+
+Forgets every listener.
+
+Returns `void`.
+
+#### `createBus(o)`
+
+A new bus.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `{onError: function(Error, string): void}` |  |
+
+Returns `EventBus`.
+
+#### `bus`
+
+The bus a page shares.
+
+### drishti_topics.js
+
+#### `MAX_TOPIC_SEGMENTS`
+
+The most segments a topic has.
+
+#### `MAX_TOPIC_LENGTH`
+
+The most characters a topic has.
+
+#### `isTopic(topic)`
+
+Says whether text is a topic (concrete: no wildcards).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `topic` | `*` |  |
+
+Returns `boolean`.
+
+#### `isPattern(pattern)`
+
+Says whether text is a pattern: a topic whose segments may be "*", and whose last segment may be "&gt;".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `pattern` | `*` |  |
+
+Returns `boolean`.
+
+#### `hasWildcard(name)`
+
+Says whether a name carries a wildcard segment ("*" or "&gt;") and has more than one segment, or is "&gt;": a lone "*" is not a pattern here, it is the bus's "every event".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `boolean`.
+
+#### `topicMatches(pattern, topic)`
+
+Says whether a topic matches a pattern.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `pattern` | `string` | 'prices.*.USDCAD', 'prices.&gt;', 'prices.fx.USDCAD' |
+| `topic` | `string` | a concrete topic |
+
+Returns `boolean`.
+
+#### `segment(text)`
+
+Encodes any text as one topic segment: letters, digits, "_", "-" and ":" stay; every other byte of its UTF-8 becomes "~" and two capital hexadecimal digits (so "~" itself is "~7E"); the empty text is "~".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+
+Returns `string`.
+
+#### `unsegment(seg)`
+
+The text a segment encodes (the inverse of segment).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `seg` | `string` |  |
+
+Returns `string`.
+
+#### `DEFAULT_FILTER_CHANNEL`
+
+The channel a filter bar and the grids on it share when none is named.
+
+#### `selectionTopic(channel)`
+
+The topic of a linked selection channel: 'ui.selection.&lt;channel&gt;'. Its payload is {channel, ids, source}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `channel` | `string` |  |
+
+Returns `string`.
+
+#### `filterTopic(channel)`
+
+The topic of a filter channel: 'ui.filter.&lt;channel&gt;' (default channel 'default'). Its payload is {source, model, quickFilter}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[channel]` | `string` |  |
+
+Returns `string`.
+
+### drishti_link.js
+
+#### `linkGrid(grid, o)`
+
+Links a drishti-grid (the Grid, the element's grid, or its GridModel) to a selection channel: its row selection is published, and a selection published by a chart selects the grid's rows.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `grid` | `Object` |  |
+| `o` | `{channel: string, bus: Object}` | the channel the charts share; bus default drishti-core's |
+
+Returns `function(): void`: unlinks.
+
+#### `publishSelection(channel, ids, o)`
+
+Publishes a selection on a channel (a page's own control, a test).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `channel` | `string` |  |
+| `ids` | `string[]` |  |
+| `[o]` | `{bus: Object, source: *}` |  |
+
+Returns `void`.
+
+### drishti_theme.js
+
+#### `DEFAULT_THEME`
+
+The default theme (the sheet's :root).
+
+#### `THEME_STORAGE_KEY`
+
+Where a person's last theme is kept in this browser (as the console's start-up script reads it).
+
+#### `TEXT_TOKENS`
+
+The tokens a theme uses for text, each held to 4.5:1 on every ground.
+
+#### `GROUND_TOKENS`
+
+The grounds text sits on.
+
+#### `themes()`
+
+Every theme: its name, light or dark.
+
+Returns `Array&lt;{name: string, scheme: string}&gt;`.
+
+#### `scheme(name)`
+
+Light or dark.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | a theme |
+
+Returns `('light'\|'dark')`.
+
+#### `currentTheme(doc)`
+
+The theme in force on a document (data-theme on &lt;html&gt;, else the default).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[doc]` | `Document` |  |
+
+Returns `string`.
+
+#### `setTheme(name, o)`
+
+Puts a theme in force: data-theme on &lt;html&gt;, kept in this browser unless persist is false; tells the page (event drishti:theme).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | a theme (themes()) |
+| `[o]` | `{persist: boolean, document: Document}` |  |
+
+Returns `void`.
+
+#### `token(token, o)`
+
+A token's value: in a page, as the page's style computes it (on the element given, else &lt;html&gt;); otherwise from the theme table.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `token` | `string` | "--d-ink" (the "--d-" may be left out) |
+| `[o]` | `{theme: string, element: Element}` | theme: read the table for that theme, not the page |
+
+Returns `string`: '' when unknown.
+
+#### `tokens(name)`
+
+Every token of a theme.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[name]` | `string` | default: the theme in force |
+
+Returns `Object&lt;string, string&gt;`.
+
+#### `parseColor(c)`
+
+A colour as red, green, blue (0 to 255) and alpha: #rgb, #rrggbb, rgb() and rgba().
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `c` | `string` |  |
+
+Returns `?{r: number, g: number, b: number, a: number}`.
+
+#### `luminance(c)`
+
+WCAG relative luminance.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `c` | `string` | a colour |
+
+Returns `number`: 0 (black) to 1 (white).
+
+#### `contrastRatio(a, b)`
+
+The WCAG contrast ratio of two colours, 1 to 21.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `string` |  |
+| `b` | `string` |  |
+
+Returns `number`.
+
+#### `readableOn(ground, candidates, min)`
+
+Of some colours, the one that reads best on a ground (the first that reaches the minimum, else the highest).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ground` | `string` |  |
+| `candidates` | `string[]` |  |
+| `[min=4.5]` | `number` |  |
+
+Returns `string`.
+
+#### `contrastProblems(name)`
+
+The text tokens of a theme that read under 4.5:1 on one of its grounds (opaque colours only): empty when the theme is accessible.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `Array&lt;{text: string, ground: string, ratio: number}&gt;`.
+
 ### drishti_overlay.js
 
 #### `openDialog(dialog, o)`
@@ -2257,6 +1832,20 @@ Shows a toast in the page's shared tray (made on first use).
 | `t` | `(ToastOptions\|string)` | the options, or the text |
 
 Returns `?{element: HTMLElement, close: function(): void}`.
+
+### drishti_pointer.js
+
+#### `trackPointer(e, h, o)`
+
+Tracks one pointer from a press until it is let go.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `e` | `PointerEvent` | the pointerdown |
+| `h` | `TrackHandlers` |  |
+| `[o]` | `{threshold: number, capture: Element}` | threshold: pixels before a press is a drag (default 5; 0: at once); capture: an element that captures the pointer (the moves over frames and outside the window still come here) |
+
+Returns `{cancel: function(): void}`.
 
 ### drishti_loader.js
 
@@ -2493,6 +2082,798 @@ A key's text in the current language, then in English, then the fallback, then t
 | `[vars]` | `Object&lt;string, *&gt;` |  |
 
 Returns `string`.
+
+### drishti_shared.js
+
+#### `SVG_NS`
+
+The SVG namespace, for every element a library draws with createElementNS.
+
+#### `LINE_STYLES`
+
+The line styles a line or an edge can have (a status is told by its line and glyph, never colour alone).
+
+#### `LINE_ENDS`
+
+The ends a line or an edge can have at its target.
+
+#### `asList`
+
+A value as a list: the array itself, or an empty one for anything else.
+
+#### `asText`
+
+A value as text: empty for null and undefined, else String(v).
+
+#### `asOption(o)`
+
+An option as a list or a column offers it: a {value, label} object, or a plain value that is its own label.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `*` |  |
+
+Returns `{value: *, label: string}`.
+
+#### `ulid(now, rnd)`
+
+A ULID: 26 characters, a time (48 bits) then randomness (80 bits), sortable by creation.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[now]` | `number` | milliseconds (default: now) |
+| `[rnd]` | `function(): number` | a random number in [0, 1) (default: crypto, else Math.random) |
+
+Returns `string`.
+
+### drishti_index.js
+
+#### `install(root)`
+
+Starts drishti-kernel in a page (the bundle calls it when it loads; nothing happens without a document): the console's URL sub-path (window.drishti_url, Drishti.url) and window.Drishti.elements.load.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Window` |  |
+
+Returns `void`.
+
+### Types of drishti-kernel
+
+#### `Listener`
+
+A listener: the event's payload and its name.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `payload` | `*` |  |
+| `type` | `string` |  |
+
+#### `ToastOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[text]` | `string` | the message, as text |
+| `[html]` | `string` | the message as markup (escape what is not yours) |
+| `[href]` | `string` | the toast is a link |
+| `[className]` | `string` | the toast's classes |
+| `[attrs]` | `Object&lt;string, string&gt;` | more attributes (data-toast ...) |
+| `[action]` | `{label: string, run: function(): void, className: string}` | a button in the toast; a click runs it and closes the toast |
+| `[timeout]` | `number` | ms before it goes (the tray's default; 0: it stays) |
+
+#### `TrackHandlers` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[start]` | `function(PointerEvent): (boolean\|void)` | the press became a drag; false cancels it |
+| `move` | `function(PointerEvent): void` |  |
+| `end` | `function(PointerEvent, boolean, boolean): void` | (event, committed, moved): committed is false after Escape or a cancel |
+
+## drishti-keys
+
+Bundle `elements/drishti-keys/drishti_keys.js`, global `Drishti.elements.keys`; requires drishti-kernel.
+
+### drishti_keys.js
+
+#### `WORKBENCH`
+
+The workbench's scheme of the panel keys.
+
+#### `LAYOUT`
+
+Layout mode's scheme of the panel keys.
+
+#### `interpretPanelKey(e, scheme)`
+
+A panel key's meaning, or null: {type: 'span', delta}      width in columns             Shift+Left/Right, - and + {type: 'height', delta}    height in rows               Shift+Up/Down {type: 'natural'}          back to the content's height  A {type: 'move', step}       one place up (-1) or down (+1) in its column {type: 'column', area}     to the main or the side column {type: 'hide'}             layout mode: hide or show    H, Delete {type: 'remove'}           workbench: delete the panel  Delete {type: 'select', dir}      workbench: 'prev', 'next', 'main', 'side', 'first', 'last' (plain arrows, Home, End)
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `e` | `{key: string, shiftKey: boolean, altKey: boolean, ctrlKey: boolean, metaKey: boolean}` | a KeyboardEvent (or its fields) |
+| `scheme` | `string` | LAYOUT or WORKBENCH |
+
+Returns `?Object`.
+
+#### `GridKeys`
+
+The panel keys as a page knows them (window.Drishti.GridKeys).
+
+#### `keyName(e)`
+
+A key press as one name: modifiers in the order Ctrl, Alt, Shift, Meta, then the key ("Ctrl+Shift+ArrowLeft", "Space", "A"). "Mod" in a key map stands for Ctrl, or Meta on a Mac.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `e` | `{key: string, ctrlKey: boolean, altKey: boolean, shiftKey: boolean, metaKey: boolean}` |  |
+
+Returns `string`.
+
+#### `normalizeKey(name, o)`
+
+A name written by a person ("shift+left", "Mod+C") in keyName's form.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `[o]` | `{mac: boolean}` | mac: Mod is Meta (default: Ctrl) |
+
+Returns `string`.
+
+#### `keymap(bindings, o)`
+
+A key map: names (in any case, "Mod" for Ctrl or Cmd) to actions; the returned function gives a key press's action, or undefined.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `bindings` | `Object&lt;string, *&gt;` | for example {'Mod+C': 'copy', 'Shift+ArrowDown': 'extendDown'} |
+| `[o]` | `{mac: boolean}` |  |
+
+Returns `function(KeyboardEvent): *`.
+
+```js
+const act = keymap({'Mod+A': 'selectAll'}); act({key: 'a', ctrlKey: true})   // 'selectAll'
+```
+
+#### `KEY_SCOPES`
+
+The scopes of a key registry, most specific first: a dialog's keys beat a panel's, a panel's a screen's, a screen's the page's.
+
+#### class `Keys`
+
+The key registry: every key a page, a panel or a dialog binds is registered here with its scope, so a clash is found at once (a second claim of a chord in one scope and area throws, naming both ids), the most specific scope wins, and one list() feeds a keys sheet and the command palette. Chords and sequences ("G P") with a time-out between presses. It looks at the key events it is given; install() lends it a document's. Nothing here names a host's keys.
+
+##### `new Keys(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `{mac: boolean, timeout: number, scopes: string[], areaOf: function(Event): string}` | mac: Mod is Meta; timeout: ms between the presses of a sequence (default 1000); scopes: the scope names, most specific first (default KEY_SCOPES; the last is always active); areaOf: the area an event is in (default: the nearest data-keys-area above its target) |
+
+##### `Keys.register(b)`
+
+Registers a binding; the function returned unregisters it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `b` | `KeyBinding` |  |
+
+Returns `function(): void`.
+
+##### `Keys.list()`
+
+What is registered, for a keys sheet and the palette: one row per binding in registration order ({id, keys (as written: "Ctrl+K", "G then P"), scope, area, group, description, typing}).
+
+Returns `Array&lt;{id: string, keys: string[], scope: string, area: string, group: string, description: string, typing: boolean}&gt;`.
+
+##### `Keys.enter(scope)`
+
+Makes a scope active (a dialog opened, a panel focused); the function returned leaves it. The last scope (global) is always active; a scope is also active for an event whose target sits inside an element with data-keys-scope="&lt;scope&gt;".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `scope` | `string` |  |
+
+Returns `function(): void`.
+
+##### `Keys.handle(e, capturing)`
+
+Gives a key event to the registry; true when a binding ran (or a sequence is waiting for its next press).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `e` | `KeyboardEvent` |  |
+| `[capturing]` | `boolean` | the event is in the capture phase (only bindings that asked for capture run) or the bubble phase |
+
+Returns `boolean`.
+
+##### `Keys.reset()`
+
+Forgets a half-pressed sequence.
+
+Returns `void`.
+
+##### `Keys.install(target)`
+
+Listens to a document's key presses (bindings that asked for capture before the page's handlers, the others after, unless a handler already called preventDefault); the function returned stops.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `target` | `(Document\|Window\|Element)` |  |
+
+Returns `function(): void`.
+
+##### `Keys.dispose()`
+
+Stops listening everywhere and forgets every binding.
+
+Returns `void`.
+
+#### `createKeys(o)`
+
+A new key registry.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `Object` | see Keys |
+
+Returns `Keys`.
+
+### drishti_index.js
+
+#### `install(root)`
+
+Starts drishti-keys in a page: the console's older global name for the grid's keys (window.Drishti.GridKeys).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Window` |  |
+
+Returns `void`.
+
+### Types of drishti-keys
+
+#### `KeyBinding` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` | the binding's name, unique in the registry ("palette.open") |
+| `keys` | `(string\|string[])` | one or more key names; a name is a chord ("Mod+K", "Shift+ArrowLeft") or a sequence of chords separated by spaces ("G P": press G, then P) |
+| `[scope='global']` | `string` | dialog, panel, screen or global (the registry's own list): the most specific active scope wins |
+| `[area='']` | `string` | a part of the page the binding belongs to; it fires only where the event's target sits inside an element with data-keys-area="&lt;area&gt;" (or where the host's areaOf says so). No area: everywhere |
+| `[group]` | `string` | the heading of its row in a keys sheet and a palette |
+| `[description]` | `string` | what it does, in words (a binding without one is not listed to a person) |
+| `[when]` | `function(KeyboardEvent): boolean` | a condition; false lets the next binding or the browser have the key |
+| `run` | `function(KeyboardEvent): void` | what it does |
+| `[typing=false]` | `boolean` | fires while a text field has the focus (by default a key typed into a field is the field's) |
+| `[capture=false]` | `boolean` | heard before the page's own handlers |
+
+## drishti-resize
+
+Bundle `elements/drishti-resize/drishti_resize.js`, global `Drishti.elements.resize`; requires drishti-kernel.
+
+### drishti_resize.js
+
+#### `installResize(window)`
+
+Starts the resize component in a page (drishti-core's bundle does it on load): binds every data-resize element now and as markup appears, re-applies widths on a mode change and on crossing the phone width, and sets window.Drishti.resize. Idempotent.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `window` | `Window` | the page |
+
+Returns `{scan: function(Element): void, handle: function(Element, Object): Element, reset: function(string): void, phone: function(): boolean}`.
+
+#### `scanResize(root)`
+
+Binds every data-resize element under root (done by itself on load and on DOM changes).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[root]` | `(Element\|Document)` |  |
+
+Returns `void`.
+
+#### `resizeHandle(el, opts)`
+
+The low-level handle the others are built on, for a screen with its own model of sizes.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `Element` |  |
+| `opts` | `{axis: string, label: string, start: Function, move: Function, end: Function, key: Function, reset: Function, value: Function}` |  |
+
+Returns `Element`.
+
+#### `resetResize(key)`
+
+Forgets a remembered width set (all modes) and re-applies the defaults.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `string` | the data-resize-key |
+
+Returns `void`.
+
+### drishti_index.js
+
+#### `install(root)`
+
+Starts the resize component in a page (the bundle calls it when it loads; nothing happens without a document): it binds every data-resize element now and as markup arrives.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Window` |  |
+
+Returns `void`.
+
+## drishti-values
+
+Bundle `elements/drishti-values/drishti_values.js`, global `Drishti.elements.values`; requires drishti-kernel.
+
+### drishti_format.js
+
+#### `MINUS`
+
+The minus sign every Drishti number uses (U+2212), as the server writes it.
+
+#### `EMPTY`
+
+What an empty or missing value reads as on a screen.
+
+#### `MASK`
+
+What a value masked for the person reads as (DataNode.MASK on the server).
+
+#### `COMPACT_UNITS`
+
+The server's compact units (FormatSpec.compact).
+
+#### `plainDigits(a)`
+
+The digits of a number's absolute value as a plain decimal string (never an exponent): the shortest text that reads back as the number, exactly what the server's BigDecimal.valueOf starts from.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `number` | a finite number |
+
+Returns `string`: for example "0.000001" or "1230000000000000000000".
+
+#### `roundHalfUp(v, decimals)`
+
+The absolute value rounded half up to a number of decimals, as text: the decimal rule of the server (BigDecimal HALF_UP).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `number` | a finite number (its sign is ignored) |
+| `decimals` | `number` | how many decimals, 0 or more |
+
+Returns `string`: for example roundHalfUp(1.005, 2) is "1.01" and roundHalfUp(2.5, 0) is "3".
+
+#### `group(plain, separator)`
+
+Commas every three digits of the whole part of plain digits ("1234567.5" is "1,234,567.5").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `plain` | `string` | digits with an optional decimal point |
+| `[separator=',']` | `string` | the group separator |
+
+Returns `string`.
+
+#### `formatNumber(v, o)`
+
+A number formatted by the server's rules (FormatSpec.number), with the console's options.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | the value: a number, or text that reads as one; anything else is shown as text |
+| `[o]` | `NumberOptions` |  |
+
+Returns `string} for example formatNumber(-1234.5, {decimals: 2`: ) is "−1,234.50".
+
+```js
+formatNumber(0.1234, {decimals: 1, scale: 100, suffix: '%'})   // "12.3%"
+```
+
+#### `formatCount(n)`
+
+A count in whole numbers with thousands separators (the way every library writes "1,234 rows"): a number's text without decimals.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `*` |  |
+
+Returns `string`.
+
+```js
+formatCount(1234567)   // "1,234,567"
+```
+
+#### `formatPercent(v, o)`
+
+A fraction as a percentage (0.1234 reads "12.3%").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | the fraction |
+| `[o]` | `NumberOptions` | decimals default 1; scale default 100; suffix default "%" |
+
+Returns `string`.
+
+#### `formatBasisPoints(v, o)`
+
+Basis points, as the server's bp1 format: one decimal, a sign always, " bp". The value is in basis points already; pass {scale: 10000} for a fraction (0.0012 reads "+12.0 bp").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | the value in basis points (or a fraction with scale 10000) |
+| `[o]` | `NumberOptions` |  |
+
+Returns `string`.
+
+#### `formatCurrency(v, currency, o)`
+
+An amount of money: the currency's usual decimals (two for USD, none for JPY) and its symbol before the digits when the locale has one ("$1,234.50"), else the code after ("1,234.50 CHF").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | the amount |
+| `currency` | `string` | three letters (USD) |
+| `[o]` | `NumberOptions & {symbol: boolean}` | symbol false: the code after the digits always |
+
+Returns `string`.
+
+#### `formatCompact(v, o)`
+
+A large number in few characters (1,234,567 reads "1.2m"), the server's compact format by default.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | the value |
+| `[o]` | `CompactOptions` |  |
+
+Returns `string`.
+
+```js
+formatCompact(-2.5e9)   // "−2.5bn"
+```
+
+#### `defineFormats(table)`
+
+Adds or replaces named formats (a pack's or a site's formats.yaml, as the server reads them), for formatNamed.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `Object&lt;string, Object&gt;` | name to {type, decimals, grouping, sign, scale, suffix, pattern} |
+
+Returns `void`.
+
+#### `hasFormat(name)`
+
+Whether a named format is known (bundled or defined).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `boolean`.
+
+#### `namedFormat(name)`
+
+A named format's spec (a copy), or null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `?{type: string, decimals: number, grouping: boolean, sign: string, scale: number, suffix: ?string, pattern: ?string}`.
+
+#### `formatNames()`
+
+The known named formats.
+
+Returns `string[]`.
+
+#### `formatSpec(spec, v)`
+
+A value by a format spec, exactly as the server's FormatSpec.format: null reads "" (the server's empty), a masked value its mask, text, date (by a Java-style pattern), compact, or a number.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `{type: string, decimals: number, grouping: boolean, sign: string, scale: number, suffix: ?string, pattern: ?string}` |  |
+| `v` | `*` |  |
+
+Returns `string`.
+
+#### `formatNamed(name, v)`
+
+A value by a named format (fmt: amount0, signed2, pct2, compact, dmy, ...), the server's Formats.format: an unknown or missing name shows the value as text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | the format's name |
+| `v` | `*` | the value |
+
+Returns `string`.
+
+```js
+formatNamed('pct2', 0.01234)   // "1.23%"
+```
+
+#### `formatter(kind, options)`
+
+A formatter function with its options fixed, for a screen's one-line helpers (const money = formatter('compact', {...})).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `kind` | `('number'\|'percent'\|'bp'\|'compact'\|'currency')` |  |
+| `[options]` | `Object` | the kind's options (currency: {currency, ...}) |
+
+Returns `function(*): string`.
+
+#### `formatPythonFloat(x)`
+
+Python's str() of a float, as the server's templates print a raw number: "74.0" for a whole number, exponents from 1e16 and below 1e-4 as Python writes them ("1e+17", "1e-05"). Only for a number the server sent without its text (an older server's candles).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `x` | `*` |  |
+
+Returns `string`.
+
+#### `BYTE_UNITS`
+
+The binary sizes of formatBytes, largest first: a kibibyte is 1,024 bytes, as the server and the operating system count files.
+
+#### `formatBytes(v, o)`
+
+A size in bytes in few characters: "512 bytes", "12 KB", "3.4 MB", "1.2 GB" (kilobytes whole, larger units with one decimal, half up).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | the size in bytes |
+| `[o]` | `{decimals: (number\|function(number, string): number), small: string, empty: string}` | decimals: of MB and up (default 1; a function of the size and the unit); small: the word after a size under a kilobyte (default " bytes"); empty: for no size (default —) |
+
+Returns `string`.
+
+```js
+formatBytes(3565158)   // "3.4 MB"
+```
+
+#### `formatDuration(ms, o)`
+
+A duration in words a person reads at a glance: under a second in milliseconds ("640 ms"), else seconds with one decimal ("2.4 s"), from a minute minutes and seconds ("3 min 05 s").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ms` | `*` | the duration in milliseconds |
+| `[o]` | `{empty: string}` |  |
+
+Returns `string`.
+
+```js
+formatDuration(2400)   // "2.4 s"
+```
+
+#### `columnScale(values, units)`
+
+One unit for a whole column of figures (a pivot's measure): the largest compact unit the column's largest figure reaches, so every figure of the column reads in it ("74.63 m" beside "0.84 m", never "938,400.00" beside "1.12 m"), the unit said once.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `values` | `Array&lt;*&gt;` | the column's figures (non-numbers ignored) |
+| `[units]` | `Array&lt;Array&lt;*&gt;&gt;` | [suffix, size] largest first (default COMPACT_UNITS without k: a thousand reads in full) |
+
+Returns `{unit: string, size: number}`: unit '' and size 1 when no figure reaches a unit.
+
+#### `formatScaled(v, scale, o)`
+
+A figure in a column's unit (columnScale): two decimals, grouped, the unit after a space; a missing figure is blank, never 0.00.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+| `scale` | `{unit: string, size: number}` |  |
+| `[o]` | `NumberOptions` | decimals default 2; empty default '' |
+
+Returns `string`.
+
+### drishti_dates.js
+
+#### `parseDate(v)`
+
+A value read as a business date: ISO text (yyyy-MM-dd, a longer timestamp's first ten characters), a Date (its local calendar day) or a BusinessDate. Anything else, or a day that does not exist (2026-02-30), is null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `?BusinessDate`.
+
+#### `daysInMonth(y, m)`
+
+Days in a month.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `y` | `number` |  |
+| `m` | `number` | 1 to 12 |
+
+Returns `number`.
+
+#### `isoDate(v)`
+
+A business date as ISO text, yyyy-MM-dd.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | anything parseDate reads |
+
+Returns `string`: '' when it is not a date.
+
+#### `today(now)`
+
+Today's business date in this browser's calendar, as ISO text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[now]` | `Date` | the moment (default: now) |
+
+Returns `string`.
+
+#### `formatDate(v, pattern, o)`
+
+A date by a server pattern (dd MMM yyyy reads "07 Nov 2026"). yyyy-MM-dd, the default, returns the ISO text unchanged, as the server does; text that is not a date is returned as it is.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | ISO text, a Date or a BusinessDate |
+| `[pattern='yyyy-MM-dd']` | `string` | DateTimeFormatter letters: yyyy yy MMMM MMM MM M dd d EEEE EEE, 'quoted text' |
+| `[o]` | `{locale: string}` | month and day names in this locale (default English, as the server) |
+
+Returns `string`.
+
+#### `formatDateRange(from, to, o)`
+
+A range of business dates in few words, the shared parts once: "3–7 Nov 2026", "28 Oct – 3 Nov 2026", "28 Dec 2025 – 3 Jan 2026"; one day reads as that day.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `from` | `*` |  |
+| `to` | `*` |  |
+| `[o]` | `{locale: string}` |  |
+
+Returns `string`.
+
+#### `isBusinessDay(v, o)`
+
+Whether a day is a business day: not a Saturday or Sunday and not one of the holidays.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | the date |
+| `[o]` | `{holidays: string[]}` | ISO dates that are not business days |
+
+Returns `boolean`.
+
+#### `addBusinessDays(v, n, o)`
+
+The business date n business days from a date (n may be negative; 0 is the date itself, rolled forward when it is not a business day).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | the date |
+| `n` | `number` | business days |
+| `[o]` | `{holidays: string[]}` |  |
+
+Returns `string`: ISO text.
+
+#### `previousBusinessDay(v, o)`
+
+The last business day before a date (a report's usual "previous close").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+| `[o]` | `{holidays: string[]}` |  |
+
+Returns `string`: ISO text.
+
+#### `businessDaysBetween(from, to, o)`
+
+Business days from one date to another: those after from, up to and including to (negative when to is earlier).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `from` | `*` |  |
+| `to` | `*` |  |
+| `[o]` | `{holidays: string[]}` |  |
+
+Returns `number`.
+
+#### `MONTHS`
+
+The English month names, January first.
+
+### drishti_chips.js
+
+#### class `Chips`
+
+Chips over a host element: new Chips(host, {values}); setValues() redraws, toggle() expands or collapses.
+
+##### `new Chips(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `[options]` | `ChipsOptions` |  |
+
+##### `Chips.setValues(values)`
+
+Replaces the values and redraws (collapsed).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `values` | `*` |  |
+
+Returns `void`.
+
+##### `Chips.toggle(open)`
+
+Expands (true), collapses (false) or flips; emits drishti:chips-toggle with {expanded}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[open]` | `boolean` |  |
+
+Returns `void`.
+
+##### `Chips.render()`
+
+Draws the chips: collapsed, the first few and "+N more ▾" (compact: the first and a count); expanded, every value and "▴ less".
+
+Returns `void`.
+
+#### `chipList(doc, values, options)`
+
+A list attribute as a chips element (a renderer's or a grid cell's one call).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `values` | `*` | the list or its JSON text |
+| `[options]` | `ChipsOptions` |  |
+
+Returns `HTMLElement`.
+
+#### `listValues(v)`
+
+A list attribute's values as texts: an array's elements, the JSON text of one read as it, a single value a list of one; blanks left out.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string[]`.
+
+#### `isListValue(v)`
+
+Whether a value is a list attribute (an array of simple values, or the JSON text of one).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `boolean`.
+
+#### `upgradeChips(root)`
+
+Upgrades the list values a server page wrote (span[data-drishti-chips] holding the list's JSON text) into chips, once each.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `ParentNode` |  |
+
+Returns `number`: how many were upgraded.
 
 ### drishti_filters.js
 
@@ -2858,160 +3239,56 @@ A new notice slot with its notices.
 
 Returns `NoticeSlot`.
 
-### drishti_util.js
+### drishti_states.js
 
-#### `isObject(v)`
+#### `STATES`
 
-Whether a value is a plain object (not null, not a list).
+The five states, in the order a component moves through them.
 
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
+#### `skeleton(doc, lines)`
 
-Returns `boolean`.
-
-#### `clamp(v, lo, hi)`
-
-A number held between two bounds.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `number` |  |
-| `lo` | `number` |  |
-| `hi` | `number` |  |
-
-Returns `number`.
-
-#### `pad(n, width)`
-
-A whole number as text of a width, with leading zeros (pad(7) is "07").
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `n` | `number` |  |
-| `[width=2]` | `number` |  |
-
-Returns `string`.
-
-#### `copyText(win, text)`
-
-Writes text to the system clipboard when the page has one; a refusal (no permission, no clipboard) is not an error.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[win]` | `Window` | default: the global |
-| `text` | `string` |  |
-
-Returns `boolean`: whether a write was started.
-
-#### `fetcher(custom, win)`
-
-The fetch to use: the one given, else the page's own, bound to it; null when there is none.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[custom]` | `function` |  |
-| `[win]` | `Object` | default: the global |
-
-Returns `?function`.
-
-#### `now()`
-
-A fine clock in milliseconds (performance.now where there is one, else the date).
-
-Returns `number`.
-
-### drishti_dom.js
-
-#### `h(doc, tag, p, children)`
-
-Makes an element: classes, text, attributes, data, CSSOM styles (never a style attribute), listeners and children.
+A skeleton: grey bars that shimmer in the place of content to come (a still block under reduced motion).
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `doc` | `Document` |  |
-| `tag` | `string` |  |
-| `[p]` | `{cls: string, text: string, attrs: Object&lt;string, string&gt;, data: Object&lt;string, string&gt;, style: Object&lt;string, string&gt;, on: Object&lt;string, function(Event): void&gt;}` |  |
-| `[children]` | `Array&lt;(Node\|string\|null)&gt;` |  |
+| `[lines=3]` | `number` |  |
 
 Returns `HTMLElement`.
 
-#### `buttonEl(doc, p, children)`
+#### `showState(el, kind, o)`
 
-The plain button of drishti-core's own parts (the shell, the as-of control, the command line), which cannot use drishti-inputs' Button: a &lt;button type="button"&gt; made through h.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `Document` |  |
-| `[p]` | `Object` | as for h (the type attribute is set) |
-| `[children]` | `Array&lt;(Node\|string\|null)&gt;` |  |
-
-Returns `HTMLButtonElement`.
-
-#### `escapeHtml(s)`
-
-The one HTML escape of Drishti Elements: text made safe for an element's text and for a quoted attribute value (double or single quotes), and for XML text too (SVG, SpreadsheetML). Escapes & &lt; &gt; " ' ; null and undefined are the empty string.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `s` | `*` |  |
-
-Returns `string`.
-
-#### `placeAt(el, x, y)`
-
-Keeps a floating element inside the window: at (x, y), moved left or up when it would leave it.
+Fills a block in place with one of the states (the element is kept, so a component's reference and its hidden flag stay).
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `el` | `HTMLElement` |  |
-| `x` | `number` |  |
-| `y` | `number` |  |
+| `kind` | `('empty'\|'loading'\|'error'\|'stale'\|'restricted')` |  |
+| `[o]` | `StateOptions` |  |
 
-Returns `void`.
+Returns `HTMLElement`.
 
-#### `placeUnder(el, anchor, o)`
+#### `stateBlock(doc, kind, o)`
 
-Places a floating element (position: fixed) under an anchor, or above it when there is no room below, inside the window.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `el` | `HTMLElement` |  |
-| `anchor` | `Element` |  |
-| `[o]` | `{gap: number, matchWidth: boolean}` | gap default 4 px; matchWidth: at least as wide as the anchor |
-
-Returns `void`.
-
-#### `attrAllowed(name)`
-
-Whether an attribute name may carry a value from data (the allow-list, data-* and aria-*; never on*, style, src, srcdoc, formaction).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-
-Returns `boolean`.
-
-#### `safeUrl(u)`
-
-The address itself when it is safe in an href (control characters and spaces around it ignored), else null.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `u` | `*` |  |
-
-Returns `?string`.
-
-#### `foreignAttrs(doc, href)`
-
-The anchor attributes an address needs: an address on another origin than the page opens in a new tab and carries no opener (target=_blank, rel="noopener noreferrer"); an address of this origin (or a relative one) gets none, so it stays in the same tab.
+A new block in one of the states.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `doc` | `Document` |  |
-| `href` | `*` |  |
+| `kind` | `('empty'\|'loading'\|'error'\|'stale'\|'restricted')` |  |
+| `[o]` | `StateOptions` |  |
 
-Returns `Object&lt;string, string&gt;`.
+Returns `HTMLElement`.
+
+#### `clearState(el)`
+
+Takes the state off a block (it keeps its element, empty).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `HTMLElement` |  |
+
+Returns `void`.
 
 ### drishti_parse.js
 
@@ -3063,6 +3340,193 @@ Hands the person a file: text, bytes or a data: URL, through a blob link (nothin
 
 Returns `void`.
 
+### drishti_asof-model.js
+
+#### `ASOF_TOPIC`
+
+The topic the control publishes on.
+
+#### `LIVE`
+
+The value of the present.
+
+#### `normalizeAsOf(v)`
+
+The one form of an as-of value: "live", or an object with the keys it has (date, instant, position). A date string or an instant string stands for itself; null, undefined and an empty object mean live.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `(string\|{date: string, instant: string, position: string})`.
+
+#### `isHistorical(v)`
+
+Whether the value is a past view (anything but live).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `boolean`.
+
+#### `asOfEquals(a, b)`
+
+Whether two values are the same.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `*` |  |
+| `b` | `*` |  |
+
+Returns `boolean`.
+
+#### `asOfLabel(v)`
+
+The value in words: "Live", "As of 2026-11-27", "As of 2026-11-27 16:00 UTC", "As of position 4812" (more than one key: joined by "and").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+#### `asOfHeaders(v, names)`
+
+The headers a call carries for a value, named by the host: {date: 'X-As-Of', instant: 'X-Known-At', position: 'X-Position'}. A key the value lacks, or the host did not name, sends nothing; live sends nothing.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+| `names` | `{date: string, instant: string, position: string}` |  |
+
+Returns `Object&lt;string, string&gt;`.
+
+### Types of drishti-values
+
+#### `AggFunc` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `label` | `string` |  |
+| `init` | `function(): *` |  |
+| `add` | `function(*, *): *` | the state with one more value (returns the state) |
+| `merge` | `function(*, *): *` | two states as one |
+| `result` | `function(*): *` | the figure |
+| `numeric` | `boolean` | whether the values are numbers |
+
+#### `ChipsOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[values]` | `Array&lt;string\|number\|boolean&gt;\|string` | the list, or its JSON text (["fx","rates"]) as a promoted column holds it |
+| `[max]` | `number` | chips shown collapsed (default 3; compact: 1) |
+| `[compact]` | `boolean` | a grid cell's form: the first chip and a count badge |
+| `[expanded]` | `boolean` | start expanded |
+| `[label]` | `string` | what the list is, for screen readers ("Tags") |
+
+#### `BusinessDate` : `Object`
+
+A business date: year, month (1 to 12) and day.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `y` | `number` |  |
+| `m` | `number` | 1 to 12 |
+| `d` | `number` | 1 to 31 |
+
+#### `ExportTable` : `Object`
+
+A table to export.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `columns` | `Array&lt;{header: string, type: string, format: *, width: number}&gt;` |  |
+| `rows` | `Array&lt;Array&lt;*&gt;&gt;` | raw values, one array per row, in the columns' order |
+| `[levels]` | `number[]` | each row's outline level (0: none), for group rows and their members |
+| `[bold]` | `boolean[]` | rows drawn bold (group rows and totals) |
+
+#### `SortItem` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `colId` | `string` |  |
+| `sort` | `('asc'\|'desc')` |  |
+
+#### `ColumnFilter` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `type` | `('text'\|'number'\|'date'\|'set'\|'blank'\|'list')` |  |
+| `[op]` | `string` | list: has, anyOf, allOf (a list attribute, as Rachana's has / any_of / all_of); text: contains, notContains, equals, notEquals, startsWith, endsWith; number and date: equals, notEquals, lt, lte, gt, gte, between; blank: blank, notBlank |
+| `[value]` | `*` |  |
+| `[valueTo]` | `*` | the upper end of between (inclusive) |
+| `[values]` | `Array&lt;*&gt;` | set: the members kept; list: the values asked for (op has: one; anyOf, allOf: several) |
+| `[excluded]` | `Array&lt;*&gt;` | set: the members left out |
+
+#### `NumberOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[decimals=0]` | `number` | decimals shown (half up); with maxDecimals, the fewest shown |
+| `[maxDecimals]` | `number` | the most decimals shown: trailing zeros beyond decimals are dropped (1.50 reads 1.5) |
+| `[grouping=true]` | `boolean` | commas every three digits |
+| `[sign='auto']` | `('auto'\|'always'\|'never')` | auto: a minus when negative; always: "+" on a positive value too; never: no sign |
+| `[minus='−']` | `string` | the minus sign (the console's few ASCII-minus charts pass '-') |
+| `[scale=1]` | `number` | multiplied in first (100 for a percentage of a fraction) |
+| `[prefix='']` | `string` | before the digits, after the sign ("$") |
+| `[suffix='']` | `string` | after the digits ("%", " bp") |
+| `[empty='—']` | `string` | what null, undefined, NaN and the infinities read as |
+| `[locale]` | `string` | a BCP 47 locale for the group and decimal separators (default: the server's: comma and point) |
+
+#### `CompactOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[decimals=1]` | `(number\|function(number, string): number)` | decimals, or a function of (the absolute value, the unit) |
+| `[trim=false]` | `(boolean\|string)` | drop trailing zeros (1.50m reads 1.5m); 'small': only below the smallest unit |
+| `[units]` | `Array&lt;Array&lt;*&gt;&gt;` | [suffix, size, from] largest first; from (default size) is where the unit starts (the server's: bn, m, k; pass [['tn', 1e12], ...] for trillions) |
+| `[smallDecimals]` | `(number\|null)` | decimals below the smallest unit (default: decimals) |
+| `[smallGrouping=true]` | `boolean` | commas below the smallest unit |
+| `[sign='auto']` | `('auto'\|'always'\|'never')` |  |
+| `[minus='−']` | `string` |  |
+| `[prefix='']` | `string` | before the digits ("$") |
+| `[empty='—']` | `string` |  |
+
+#### `MaskChipOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[compact]` | `boolean` | dots only, for a narrow cell (the words stay in the label and the tooltip) |
+| `[words]` | `boolean` | show the registered words beside the dots (a record panel, a form field) |
+
+#### `Notice` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` | the notice's identity (the same id is the same notice: announced once, replaced in place) |
+| `text` | `string` | the words, a fact about the whole scope ("Partial data: 2 of 5 desks answered") |
+| `[tone='info']` | `('info'\|'good'\|'warn'\|'bad')` |  |
+
+#### `StateOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[text]` | `string` | the words ("Nothing matches", "This chart could not be drawn: ...") |
+| `[detail]` | `string` | a second, quieter line (a code, the cause) |
+| `[fix]` | `{label: string, run: function(): void, href: string}` | error and stale: the action ("Retry", "Refresh"); a run function or a link |
+| `[compact]` | `boolean` | a row in a list or a cell, not a panel |
+| `[overlay]` | `boolean` | laid over its host's content (absolute, the host is positioned): a grid's empty message, a chart's loading |
+| `[lines=3]` | `number` | loading: the skeleton's bars |
+| `[role]` | `string` | the ARIA role (default: alert for an error, status otherwise; "presentation" inside a listbox) |
+| `[reason]` | `string` | restricted: the reason word the host registered (registerMaskReasons); an unknown or no reason is the plain "Restricted" |
+| `[since]` | `string` | stale: when the figures were fresh, as the page shows it ("12:04", "3 min ago") |
+
+## drishti-visual
+
+Bundle `elements/drishti-visual/drishti_visual.js`, global `Drishti.elements.visual`; requires drishti-kernel, drishti-values.
+
 ### drishti_explain.js
 
 #### `sparkline(doc, values, limit, prefix)`
@@ -3091,46 +3555,65 @@ Draws an Explain state into its place: 'drawer' and 'card' one column, 'split' t
 
 Returns `void`.
 
-### drishti_tour.js
+### drishti_figure.js
 
-#### class `Tour`
+#### `deltaTone(d)`
 
-A page walked in steps: the parts marked for a step shown, the others hidden, Back and Next and the step in words.
-
-##### `new Tour(root, o)`
+The tone and direction a delta has, from its own fields or its number's sign.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `root` | `Element` | the part of the page the tour walks |
-| `[o]` | `TourOptions` |  |
+| `d` | `FigureDelta` |  |
 
-##### `Tour.go(n)`
+Returns `{tone: string, direction: string}`.
 
-Shows a step (clamped to the steps there are).
+#### `figure(doc, o)`
+
+Draws a figure tile.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `n` | `number` |  |
+| `doc` | `Document` |  |
+| `o` | `FigureOptions` |  |
 
-Returns `number`: the step shown.
+Returns `HTMLElement`.
 
-##### `Tour.next()`
+### drishti_bullet.js
 
-The next step.
+#### `bullet(doc, o)`
 
-Returns `number`.
+A bullet bar as SVG.
 
-##### `Tour.back()`
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `o` | `BulletOptions` |  |
 
-The step before.
+Returns `SVGElement`.
 
-Returns `number`.
+```js
+bullet(document, {value: 82, limit: 100, bands: [{to: 70, tone: 'ok'}, {to: 90, tone: 'warn'}, {to: 120, tone: 'bad'}]})
+```
 
-##### `Tour.destroy()`
+#### `bulletScale(o)`
 
-Stops the tour: every part shown again, the controls let go.
+The scale a bullet is drawn on: its start, its end, and a function from a figure to a place 0..100 along the bar.
 
-Returns `void`.
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `BulletOptions` |  |
+
+Returns `{min: number, max: number, at: function(number): number}`.
+
+#### `bulletSummary(o)`
+
+The words of a bullet for a screen reader and the title ("VaR 99% 1d: 82 of a limit of 100, 82% used").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `BulletOptions` |  |
+
+Returns `string`.
 
 ### drishti_visual.js
 
@@ -3206,198 +3689,21 @@ A formatter for a spec's format: a drishti-core named format (amount0, pct2, com
 
 Returns `function(*): string`.
 
-### drishti_index.js
+### Types of drishti-visual
 
-#### `install(root)`
-
-Starts drishti-core in a page (the bundle calls it when it loads; nothing happens without a document): the resize component, and the older global names for what lives here (window.Drishti.resize, window.Drishti.GridKeys) and window.Drishti.elements.load.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `root` | `Window` |  |
-
-Returns `void`.
-
-### Types of drishti-core
-
-#### `AggFunc` : `Object`
+#### `BulletOptions` : `Object`
 
 | Name | Type | Meaning |
 |---|---|---|
-| `name` | `string` |  |
-| `label` | `string` |  |
-| `init` | `function(): *` |  |
-| `add` | `function(*, *): *` | the state with one more value (returns the state) |
-| `merge` | `function(*, *): *` | two states as one |
-| `result` | `function(*): *` | the figure |
-| `numeric` | `boolean` | whether the values are numbers |
-
-#### `ClientOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[base='']` | `string` | put before every path that does not start with http(s):// or / |
-| `[asOf]` | `(string\|function(): ?string)` | the as-of date sent with every call (a function: asked at each call) |
-| `[asOfHeader='X-Drishti-As-Of']` | `string` | the name of the header that carries the as-of date |
-| `[asOfHeaders]` | `function((string\|Object)): Object&lt;string, string&gt;` | when asOf gives an as-of value ("live" or {date, instant, position}, see drishti_asof.js) the host names the headers it becomes (asOfHeaders(value, names) in drishti_asof.js does it); without it an object value sends its date under asOfHeader |
-| `[headers]` | `Object&lt;string, string&gt;` | sent with every call |
-| `[credentials='same-origin']` | `string` | the fetch credentials: the browser's session |
-| `[retries=2]` | `number` | how many more tries a GET gets after a network failure or 502, 503, 504 |
-| `[retryDelay=300]` | `number` | the first pause in ms (then doubled) |
-| `[timeout=0]` | `number` | ms before a call is given up (0: none) |
-| `[onUnauthorized]` | `function(ApiError): void` | told of a 401 (the session ended) |
-| `[fetch]` | `function(string, Object): Promise&lt;Response&gt;` | the fetch to use (default: globalThis.fetch) |
-| `[unreachable]` | `string` | the words when the server cannot be reached |
-| `[errorFrom]` | `function(*, number): ({code: ?string, detail: ?string, issues: ?Array}\|string\|null\|undefined)` | reads an error answer in the server's own shape: given the body and the status it returns {code, detail, issues?} (or just the words as a string); null or undefined leaves the answer to the two shapes errorWords knows. For an engine or a module that answers errors in its own way |
-
-#### `CallOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[signal]` | `AbortSignal` | aborts the call |
-| `[headers]` | `Object&lt;string, string&gt;` |  |
-| `[asOf]` | `?string` | this call's as-of date (null: none) |
-| `[retries]` | `number` | this call's retries (a POST gets none unless given) |
-| `[timeout]` | `number` |  |
-| `[fallback]` | `string` | the words of an error without the server's own |
-| `[as='json']` | `('json'\|'text'\|'blob'\|'response')` | what the call returns |
-
-#### `Envelope` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `ok` | `boolean` |  |
-| `status` | `number` | 0 when the server was not reached |
-| `body` | `*` | the JSON answer ({} when there was none); on a failure {detail} at least |
-| `error` | `?ApiError` |  |
-
-#### `ShellBarItem` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `label` | `string` | what it is, in words (the text alternative of an icon) |
-| `[icon]` | `(string\|Node\|function(Document): Node)` | a glyph, or the host's own drawing; without one the label shows |
-| `[count]` | `number` | a count beside it ("3"); 0 and undefined show none |
-| `[href]` | `string` | a link (a safe address only) |
-| `[run]` | `function(ShellBarItem): void` | or a button's action |
-| `[tone]` | `string` | good, warn or bad: the count's tone |
-
-#### `ShellOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[brand]` | `{text: string, href: string, label: string}` | the product's name and where it goes (the host's, from its config) |
-| `[commandLine]` | `(CommandLine\|Object\|Node)` | a CommandLine, the options of one (the shell makes it: mnemonics, suggest, ...), or any node the host puts in the middle of the bar |
-| `[asOf]` | `(AsOf\|Object\|Node)` | an AsOf control, the options of one, or any node for the as-of slot |
-| `[bar]` | `ShellBarItem[]` | the icon row |
-| `[subBar]` | `{facts: Array&lt;{label: string, value: string, tone: string}&gt;, actions: Array&lt;{id: string, label: string, href: string, run: function(): void, disabled: boolean}&gt;, title: string}` |  |
-| `[tabs]` | `Array&lt;{id: string, label: string, href: string, count: number}&gt;` |  |
-| `[current]` | `string` | the id of the current tab |
-| `[footer]` | `{text: string, items: Array&lt;{text: string, href: string}&gt;}` |  |
-| `[main]` | `Node` | the content |
-| `[route]` | `RouteState` | the page's state in the address |
-| `[state]` | `Object` | the state to start with (default: the address's) |
-| `[navLabel='Primary']` | `string` | names the bar's navigation for a screen reader |
-| `[skipLabel='Skip to content']` | `string` |  |
-| `[toastMs=9000]` | `number` |  |
-
-#### `AsOfOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[kind='date']` | `('date'\|'instant'\|'position')` | what the control moves: a business date, an instant, or a host position |
-| `[value='live']` | `*` | the value to start with |
-| `[min]` | `string` | the earliest (a date or an instant, by kind) |
-| `[max]` | `string` | the latest |
-| `[step='day']` | `(string\|number)` | the step: day, hour, minute or a number of milliseconds (kind instant); days for date are always 1 |
-| `[positions]` | `Array&lt;{id: string, label: string}&gt;` | kind position: the host's positions, oldest first |
-| `[markers]` | `Array&lt;{at: string, label: string}&gt;` | marks on the slider: at is a date, an instant or a position id by kind |
-| `[playMs=1000]` | `number` | the pause between steps of Play |
-| `[bus]` | `EventBus` | where asof.changed is published (default: the page's shared bus) |
-| `[onChange]` | `function(Object): void` | also told of a change, with the same payload |
-| `[snap]` | `function((string\|Object)): (string\|Object)` | the host moves a value to one it has (the previous business day) |
-| `[label='As of']` | `string` | the group's name for a screen reader |
-
-#### `ChipsOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[values]` | `Array&lt;string\|number\|boolean&gt;\|string` | the list, or its JSON text (["fx","rates"]) as a promoted column holds it |
-| `[max]` | `number` | chips shown collapsed (default 3; compact: 1) |
-| `[compact]` | `boolean` | a grid cell's form: the first chip and a count badge |
-| `[expanded]` | `boolean` | start expanded |
-| `[label]` | `string` | what the list is, for screen readers ("Tags") |
-
-#### `Mnemonic` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `word` | `string` | the short word typed first ("VAR"); letters and digits, any case |
-| `[arg]` | `(string\|{name: string, required: boolean})` | the argument it takes: its name ("desk"), or {name, required} |
-| `title` | `string` | what it does, in words ("Open the VaR of a desk") |
-| `go` | `function(string, Object): *` | does it; given the argument text ('' when none) and {mnemonic, text} |
-
-#### `Suggestion` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `title` | `string` |  |
-| `[detail]` | `string` |  |
-| `go` | `function(): *` |  |
-
-#### `PaletteCommand` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `title` | `string` | what the list shows and the search reads ("Go to the VaR page") |
-| `[group='Commands']` | `string` | Commands, Pages, Words or the page's own |
-| `[detail]` | `string` | a quieter second line |
-| `[words]` | `string[]` | more words that find it (synonyms) |
-| `[keys]` | `string[]` | the key chords to show beside it ("Ctrl+S") |
-| `[href]` | `string` | a page: opened with the address (a safe one only) when there is no run |
-| `[run]` | `function(PaletteCommand): void` | what it does |
-
-#### `BusinessDate` : `Object`
-
-A business date: year, month (1 to 12) and day.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `y` | `number` |  |
-| `m` | `number` | 1 to 12 |
-| `d` | `number` | 1 to 31 |
-
-#### `DockNode` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `type` | `('tabs'\|'split')` |  |
-| `[panels]` | `string[]` | tabs: the panel ids, in tab order |
-| `[active]` | `string` | tabs: the shown panel |
-| `[dir]` | `('row'\|'column')` | split: row puts a left of b, column puts a above b |
-| `[ratio]` | `number` | split: a's share, 0.1 to 0.9 |
-| `[a]` | `DockNode` |  |
-| `[b]` | `DockNode` |  |
-
-#### `DockOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `model` | `DockModel` |  |
-| `render` | `function(string): HTMLElement` | the element of a panel (made once; moved between groups, never rebuilt) |
-| `[title]` | `function(string): string` | a panel's tab text (default: its id) |
-| `[popOut=true]` | `boolean` | the Pop out button |
-
-#### `Listener`
-
-A listener: the event's payload and its name.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `payload` | `*` |  |
-| `type` | `string` |  |
+| `value` | `number` | the figure |
+| `[limit]` | `number` | the limit, drawn as a marker; a figure above it is drawn over-limit |
+| `[min=0]` | `number` | the scale's start |
+| `[max]` | `number` | the scale's end (default: the largest of the figure, the limit and the last band, with room) |
+| `[bands]` | `Array&lt;{to: number, tone: string}&gt;` | ranges behind the bar, by their upper end, in order (tone: ok, warn, bad, or none) |
+| `[orientation='horizontal']` | `('horizontal'\|'vertical')` |  |
+| `[label]` | `string` | what it measures ("VaR 99% 1d"), for the reader |
+| `[format]` | `function(number): string` | how a figure is written in the label (default: String) |
+| `[prefix='dc-bullet']` | `string` | the class prefix, to give a host its own look |
 
 #### `ExplainResult` : `Object`
 
@@ -3451,148 +3757,6 @@ A listener: the event's payload and its name.
 | `[href]` | `string` | the tile is a link |
 | `[onClick]` | `function(Event): void` | the tile is a button |
 | `[id]` | `string` |  |
-
-#### `ExportTable` : `Object`
-
-A table to export.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `columns` | `Array&lt;{header: string, type: string, format: *, width: number}&gt;` |  |
-| `rows` | `Array&lt;Array&lt;*&gt;&gt;` | raw values, one array per row, in the columns' order |
-| `[levels]` | `number[]` | each row's outline level (0: none), for group rows and their members |
-| `[bold]` | `boolean[]` | rows drawn bold (group rows and totals) |
-
-#### `SortItem` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `colId` | `string` |  |
-| `sort` | `('asc'\|'desc')` |  |
-
-#### `ColumnFilter` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `type` | `('text'\|'number'\|'date'\|'set'\|'blank'\|'list')` |  |
-| `[op]` | `string` | list: has, anyOf, allOf (a list attribute, as Rachana's has / any_of / all_of); text: contains, notContains, equals, notEquals, startsWith, endsWith; number and date: equals, notEquals, lt, lte, gt, gte, between; blank: blank, notBlank |
-| `[value]` | `*` |  |
-| `[valueTo]` | `*` | the upper end of between (inclusive) |
-| `[values]` | `Array&lt;*&gt;` | set: the members kept; list: the values asked for (op has: one; anyOf, allOf: several) |
-| `[excluded]` | `Array&lt;*&gt;` | set: the members left out |
-
-#### `NumberOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[decimals=0]` | `number` | decimals shown (half up); with maxDecimals, the fewest shown |
-| `[maxDecimals]` | `number` | the most decimals shown: trailing zeros beyond decimals are dropped (1.50 reads 1.5) |
-| `[grouping=true]` | `boolean` | commas every three digits |
-| `[sign='auto']` | `('auto'\|'always'\|'never')` | auto: a minus when negative; always: "+" on a positive value too; never: no sign |
-| `[minus='−']` | `string` | the minus sign (the console's few ASCII-minus charts pass '-') |
-| `[scale=1]` | `number` | multiplied in first (100 for a percentage of a fraction) |
-| `[prefix='']` | `string` | before the digits, after the sign ("$") |
-| `[suffix='']` | `string` | after the digits ("%", " bp") |
-| `[empty='—']` | `string` | what null, undefined, NaN and the infinities read as |
-| `[locale]` | `string` | a BCP 47 locale for the group and decimal separators (default: the server's: comma and point) |
-
-#### `CompactOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[decimals=1]` | `(number\|function(number, string): number)` | decimals, or a function of (the absolute value, the unit) |
-| `[trim=false]` | `(boolean\|string)` | drop trailing zeros (1.50m reads 1.5m); 'small': only below the smallest unit |
-| `[units]` | `Array&lt;Array&lt;*&gt;&gt;` | [suffix, size, from] largest first; from (default size) is where the unit starts (the server's: bn, m, k; pass [['tn', 1e12], ...] for trillions) |
-| `[smallDecimals]` | `(number\|null)` | decimals below the smallest unit (default: decimals) |
-| `[smallGrouping=true]` | `boolean` | commas below the smallest unit |
-| `[sign='auto']` | `('auto'\|'always'\|'never')` |  |
-| `[minus='−']` | `string` |  |
-| `[prefix='']` | `string` | before the digits ("$") |
-| `[empty='—']` | `string` |  |
-
-#### `KeyBinding` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` | the binding's name, unique in the registry ("palette.open") |
-| `keys` | `(string\|string[])` | one or more key names; a name is a chord ("Mod+K", "Shift+ArrowLeft") or a sequence of chords separated by spaces ("G P": press G, then P) |
-| `[scope='global']` | `string` | dialog, panel, screen or global (the registry's own list): the most specific active scope wins |
-| `[area='']` | `string` | a part of the page the binding belongs to; it fires only where the event's target sits inside an element with data-keys-area="&lt;area&gt;" (or where the host's areaOf says so). No area: everywhere |
-| `[group]` | `string` | the heading of its row in a keys sheet and a palette |
-| `[description]` | `string` | what it does, in words (a binding without one is not listed to a person) |
-| `[when]` | `function(KeyboardEvent): boolean` | a condition; false lets the next binding or the browser have the key |
-| `run` | `function(KeyboardEvent): void` | what it does |
-| `[typing=false]` | `boolean` | fires while a text field has the focus (by default a key typed into a field is the field's) |
-| `[capture=false]` | `boolean` | heard before the page's own handlers |
-
-#### `ToastOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[text]` | `string` | the message, as text |
-| `[html]` | `string` | the message as markup (escape what is not yours) |
-| `[href]` | `string` | the toast is a link |
-| `[className]` | `string` | the toast's classes |
-| `[attrs]` | `Object&lt;string, string&gt;` | more attributes (data-toast ...) |
-| `[action]` | `{label: string, run: function(): void, className: string}` | a button in the toast; a click runs it and closes the toast |
-| `[timeout]` | `number` | ms before it goes (the tray's default; 0: it stays) |
-
-#### `TrackHandlers` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[start]` | `function(PointerEvent): (boolean\|void)` | the press became a drag; false cancels it |
-| `move` | `function(PointerEvent): void` |  |
-| `end` | `function(PointerEvent, boolean, boolean): void` | (event, committed, moved): committed is false after Escape or a cancel |
-
-#### `MaskChipOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[compact]` | `boolean` | dots only, for a narrow cell (the words stay in the label and the tooltip) |
-| `[words]` | `boolean` | show the registered words beside the dots (a record panel, a form field) |
-
-#### `Notice` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` | the notice's identity (the same id is the same notice: announced once, replaced in place) |
-| `text` | `string` | the words, a fact about the whole scope ("Partial data: 2 of 5 desks answered") |
-| `[tone='info']` | `('info'\|'good'\|'warn'\|'bad')` |  |
-
-#### `ChipOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `channel` | `string` | the channel to follow (the one the cards share) |
-| `[bus]` | `Object` | default drishti-core's |
-| `[describe]` | `function(string[]): string` | the words for a selection ("Desk Rates, Credit") |
-| `[history=10]` | `number` |  |
-
-#### `StateOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[text]` | `string` | the words ("Nothing matches", "This chart could not be drawn: ...") |
-| `[detail]` | `string` | a second, quieter line (a code, the cause) |
-| `[fix]` | `{label: string, run: function(): void, href: string}` | error and stale: the action ("Retry", "Refresh"); a run function or a link |
-| `[compact]` | `boolean` | a row in a list or a cell, not a panel |
-| `[overlay]` | `boolean` | laid over its host's content (absolute, the host is positioned): a grid's empty message, a chart's loading |
-| `[lines=3]` | `number` | loading: the skeleton's bars |
-| `[role]` | `string` | the ARIA role (default: alert for an error, status otherwise; "presentation" inside a listbox) |
-| `[reason]` | `string` | restricted: the reason word the host registered (registerMaskReasons); an unknown or no reason is the plain "Restricted" |
-| `[since]` | `string` | stale: when the figures were fresh, as the page shows it ("12:04", "3 min ago") |
-
-#### `TourOptions` : `Object`
-
-The options of a tour.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[steps]` | `number` | how many steps (default: the highest step the marks name) |
-| `[at=1]` | `number` | the step shown first |
-| `[onStep]` | `function(number): void` | told each step shown (after its parts are shown: a chart there may resize) |
-| `[words]` | `function(number, number): string` | the step in words (default "Step 2 of 4") |
 
 #### `VisualTheme` : `Object`
 
@@ -7546,7 +7710,7 @@ A visible row of the tree.
 
 ## drishti-grid
 
-Bundle `elements/drishti-grid/drishti_grid.js`, global `Drishti.elements.grid`; requires drishti-core, drishti-inputs, drishti-chart, drishti-tables, drishti-grid-model, drishti-grid-view, drishti-grid-ag, drishti-grid-live.
+Bundle `elements/drishti-grid/drishti_grid.js`, global `Drishti.elements.grid`; requires drishti-core, drishti-inputs, drishti-chart, drishti-tables, drishti-grid-model, drishti-grid-view, drishti-grid-ag, drishti-grid-live, drishti-visual.
 
 The old name of [drishti-tables](#drishti-tables), [drishti-grid-model](#drishti-grid-model), [drishti-grid-view](#drishti-grid-view), [drishti-grid-ag](#drishti-grid-ag), [drishti-grid-live](#drishti-grid-live): one file holding them all, with the names they export together (documented there, once).
 
@@ -8931,7 +9095,7 @@ Stops following and takes the grid and the panel away.
 
 Returns `void`.
 
-### drishti_live-edit-model.js
+### drishti_shared.js
 
 #### `ulid(now, rnd)`
 
@@ -8943,6 +9107,8 @@ A ULID: 26 characters, a time (48 bits) then randomness (80 bits), sortable by c
 | `[rnd]` | `function(): number` | a random number in [0, 1) (default: crypto, else Math.random) |
 
 Returns `string`.
+
+### drishti_live-edit-model.js
 
 #### `writeSpec(schema)`
 
@@ -11899,7 +12065,7 @@ A tree node.
 
 ## drishti-grid-view
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`; requires drishti-core, drishti-inputs, drishti-chart, drishti-grid-model.
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`; requires drishti-core, drishti-inputs, drishti-visual, drishti-grid-model.
 
 ### drishti_grid-fields.js
 
@@ -15157,11 +15323,11 @@ The part's name.
 
 The events a Sequence emits.
 
-#### `SEQUENCE_LINES`
+#### `SEQUENCE_LINES` : `readonly string[]`
 
 Line styles of a status (line style and glyph, never colour alone).
 
-#### `SEQUENCE_ENDS`
+#### `SEQUENCE_ENDS` : `readonly string[]`
 
 Arrow ends of a status.
 
@@ -18532,7 +18698,7 @@ A data source.
 
 ## drishti-chart
 
-Bundle `elements/drishti-chart/drishti_chart.js`, global `Drishti.elements.chart`; requires drishti-core, drishti-inputs.
+Bundle `elements/drishti-chart/drishti_chart.js`, global `Drishti.elements.chart`; requires drishti-core, drishti-inputs, drishti-visual.
 
 ### drishti_chart-spec.js
 
@@ -21125,20 +21291,6 @@ Returns `Object`.
 
 ### Types of drishti-chart
 
-#### `BulletOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `value` | `number` | the figure |
-| `[limit]` | `number` | the limit, drawn as a marker; a figure above it is drawn over-limit |
-| `[min=0]` | `number` | the scale's start |
-| `[max]` | `number` | the scale's end (default: the largest of the figure, the limit and the last band, with room) |
-| `[bands]` | `Array&lt;{to: number, tone: string}&gt;` | ranges behind the bar, by their upper end, in order (tone: ok, warn, bad, or none) |
-| `[orientation='horizontal']` | `('horizontal'\|'vertical')` |  |
-| `[label]` | `string` | what it measures ("VaR 99% 1d"), for the reader |
-| `[format]` | `function(number): string` | how a figure is written in the label (default: String) |
-| `[prefix='dc-bullet']` | `string` | the class prefix, to give a host its own look |
-
 #### `ChartFrames` : `Object`
 
 A chart's frames.
@@ -21783,11 +21935,11 @@ Returns `{x: number, y: number, w: number, h: number}`.
 
 The node shapes, in the order types take them.
 
-#### `EDGE_LINES`
+#### `EDGE_LINES` : `readonly string[]`
 
 The line styles of an edge.
 
-#### `EDGE_ENDS`
+#### `EDGE_ENDS` : `readonly string[]`
 
 The ends an edge can have at its target.
 

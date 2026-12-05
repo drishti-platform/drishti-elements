@@ -22,14 +22,14 @@ import { h } from '../../drishti-core/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
 import { say, toneClass, linkTo } from './drishti_views-cells.js';
 import { marksOf, hasEffects, clickable } from './drishti_views-state.js';
+import { asText as str } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
 /** The kinds drawn by drishti-chart's panel charts (hbar only in its donut shape). */
 export const CHART_KINDS = Object.freeze(['line', 'area', 'waterfall', 'histogram', 'scatter', 'candlestick', 'surface', 'graph', 'map', 'treemap']);
 
-const list = (x) => (Array.isArray(x) ? x : []);
 /* a surface point's place among its marks, row by row: the engine's datum is [column, row, value] (contract 1.2) */
 const surfaceIndex = (datum, d) => { const v = Array.isArray(datum) ? datum : datum && datum.value; return Array.isArray(v) ? v[1] * list(d && d.x).length + v[0] : -1; };
-const str = (v) => (v === null || v === undefined ? '' : String(v));
 const LIMIT_ROWS = 500;
 /** The chart kinds whose marks fire point-click (a point, a step, a candle, an x position). */
 const POINT_CHARTS = { line: true, area: true, scatter: true, waterfall: true, candlestick: true, treemap: true, surface: true };

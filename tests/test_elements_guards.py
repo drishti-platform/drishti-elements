@@ -30,13 +30,13 @@ COMMENT = re.compile(r"/\*.*?\*/|(?<![:\\'\"])//[^\n]*|\{#.*?#\}|<!--.*?-->", re
 # figure, a kind a domain library registers), never a domain's words in their code: a risk measure's name, a risk kind, a regulatory
 # rule. Comments and JSDoc are documentation and may use a domain's examples; so are the harness pages (the gallery's sample data). A
 # threshold (`limit`, a row cap or a line a caller draws) is a generic hook and is not listed.
-GENERIC = ("drishti-core", "drishti-grid", "drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live", "drishti-chart", "drishti-inputs", "drishti-data", "drishti-graph", "drishti-tree", "drishti-events",
+GENERIC = ("drishti-core", "drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app", "drishti-grid", "drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live", "drishti-chart", "drishti-inputs", "drishti-data", "drishti-graph", "drishti-tree", "drishti-events",
            "drishti-views")
 DOMAIN_WORDS = re.compile(r"\b(?:VaR|VAR|var\d\d|ES|EEPE|EPE|PFE|MTM|DV01|FRTB|SIMM|P&L|[Ee]xposures?|[Bb]acktest\w*|Basel|[Tt]raffic light"
                           r"|[Nn]etting|[Cc]ounterpart(?:y|ies)|risk\.[a-z-]+)\b")
 # Documentation only: the generated manifest names every library with its title; the generated icon data holds Rachana's closed set of icon names
 # (counterparty, exposure among them: names as data, the one table of drishti-rachana's spec/1/icons.yaml, no logic).
-DOMAIN_DOCS = {"drishti-core/src/drishti_manifest.js", "drishti-views/src/drishti_icons-data.js"}
+DOMAIN_DOCS = {"drishti-kernel/src/drishti_manifest.js", "drishti-views/src/drishti_icons-data.js"}
 
 
 def _domain_words(text):
@@ -167,7 +167,7 @@ ENTITY = re.compile(r"&(?:amp|lt|gt|quot|apos|#39|#x27);")
 
 def test_no_hand_written_html_escape_outside_drishti_core():
     bad = []
-    files = [p for p in (ROOT / "elements").glob("*/src/*.js") if p.parent.parent.name != "drishti-core"] + list((ROOT / "gallery").glob("*.js"))
+    files = [p for p in (ROOT / "elements").glob("*/src/*.js") if p.parent.parent.name not in ("drishti-core", "drishti-kernel")] + list((ROOT / "gallery").glob("*.js"))
     for p in sorted(files):
         code = COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), p.read_text(encoding="utf-8"))
         bad += [f"{p.relative_to(ROOT)}: {line.strip()[:120]}" for line in code.splitlines() if ENTITY.search(line)]

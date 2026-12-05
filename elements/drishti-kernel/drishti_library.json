@@ -1,0 +1,15 @@
+{
+  "name": "drishti-kernel",
+  "title": "What every library stands on: the base path, the element maker and escape, accessibility helpers, the event bus and topics, selection links, the theme and its tokens, dialogs, drawers and toasts, the pointer tracker, the loader and the table of libraries, the registry and the words hook",
+  "summary": "The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library",
+  "requires": [],
+  "css": [
+    "css/drishti_tokens.css",
+    "css/drishti_toast.css"
+  ],
+  "budget": {
+    "js": 87000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 0
+}

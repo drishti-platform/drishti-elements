@@ -34,7 +34,7 @@
   /* ---- src/drishti_shell-bar.js ---- */
   __m["src/drishti_shell-bar.js"] = (function () {
     var h = __lib("drishti-core").h;
-    const list = (x) => (Array.isArray(x) ? x : []);
+    var list = __lib("drishti-core").asList;
     function brand(sh) {
       const doc = sh.doc, b = sh.m.brand || {}, u = sh.m.user || {}, path = sh.m.path || '';
       let home = sh.route('home', {}) || sh.addr('/');
@@ -293,7 +293,7 @@
   /* ---- src/drishti_shell-parts.js ---- */
   __m["src/drishti_shell-parts.js"] = (function () {
     var h = __lib("drishti-core").h, loadPart = __lib("drishti-core").loadPart;
-    const list = (x) => (Array.isArray(x) ? x : []);
+    var list = __lib("drishti-core").asList;
     function currentOf(items, section, path) {
       if (section) {
         const s = String(section), last = s.split('.').pop(), joined = s.replace(/\./g, '-');

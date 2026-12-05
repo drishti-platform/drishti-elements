@@ -5,7 +5,8 @@
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-core",
-    "drishti-inputs"
+    "drishti-inputs",
+    "drishti-visual"
   ],
   "css": [
     "elements/drishti-chart/drishti_chart.css"
@@ -36,5 +37,14 @@
   "indexOrder": 6,
   "budget": {
     "js": 320000
+  },
+  "legacySheets": {
+    "elements/drishti-chart/drishti_chart.css": [
+      "elements/drishti-chart/drishti_chart-head.css",
+      "elements/drishti-visual/drishti_bullet.css",
+      "elements/drishti-chart/drishti_chart-print.css",
+      "elements/drishti-visual/drishti_bullet-forced.css",
+      "elements/drishti-chart/drishti_chart-tail.css"
+    ]
   }
 }

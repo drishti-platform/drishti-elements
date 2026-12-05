@@ -44,7 +44,7 @@
  * @property {?string} proposalId the four-eyes proposal, when one was made
  */
 
-import { parseNumberText } from '../../drishti-core/src/drishti_index.js';
+import { parseNumberText, asOption } from '../../drishti-core/src/drishti_index.js';
 
 /** The editors a column may name; a column without one gets its type's. 'code' is a formula: drishti-inputs' one-line CodeEditor (the
  *  column's codeMode, default Rachana, and its complete hook) when that library is on the page, else text. */
@@ -65,7 +65,7 @@ export function editorOf(col) {
 }
 
 /** @private an option's value and label */
-function opt(o) { return o !== null && typeof o === 'object' ? { value: o.value, label: String(o.label !== undefined ? o.label : o.value) } : { value: o, label: String(o) }; }
+const opt = asOption;
 
 /**
  * Text read as a column's value: {value} or {error} in words.

@@ -4,3 +4,41 @@ elements/drishti-core/src/drishti_loader.js   # M02a: providerLibraries, legacy 
 elements/drishti-core/src/drishti_index.js    # M02a: exports the registry and the words hook
 elements/drishti-core/src/drishti_manifest.js   # M03: generated; names the new libraries
 elements/drishti-grid/src/drishti_index.js      # M03: generated; the old name's entry re-exports the fine libraries
+elements/drishti-core/src/drishti_asof.js      # M04: cut in two (the as-of value to drishti-values, the control stays in drishti-app)
+elements/drishti-core/src/drishti_dates.js     # M04: MONTHS exported (the one month table)
+elements/drishti-core/src/drishti_explain.js   # M04: the SVG namespace from the kernel
+elements/drishti-chart/src/drishti_bullet.js   # M04: moved to drishti-visual; the SVG namespace from the kernel
+elements/drishti-chart/src/drishti_chart-scale.js   # M04: the SVG namespace from the kernel
+elements/drishti-chart/src/drishti_chart-table.js   # M04: list from the kernel
+elements/drishti-tree/src/drishti_decomposition.js  # M04: the SVG namespace from the kernel
+elements/drishti-tree/src/drishti_tree-draw.js      # M04: the SVG namespace from the kernel
+elements/drishti-inputs/src/drishti_date-picker.js  # M04: the month table from drishti-values
+elements/drishti-grid/src/drishti_doc-table.js      # M04: str from the kernel
+elements/drishti-data/src/drishti_rdp.js            # M04: ulid from the kernel
+elements/drishti-grid/src/drishti_live-edit-model.js   # M04: ulid from the kernel
+elements/drishti-views/src/drishti_makers-chart.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_makers-data.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_makers-drill.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_makers-flow.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_makers-menu.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_makers-pivot.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_overlays-answer.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_overlays-fields.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_overlays-manager.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_pages-prose.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_shell-bar.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_shell-parts.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_tabletools-tree.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_threads-model.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_views-charts.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_views-datakinds.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_views-forms.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_views-present.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_views-state.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_views-tables.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_views-tabs.js   # M04: list, str or text from the kernel
+elements/drishti-views/src/drishti_views-words.js   # M04: list, str or text from the kernel
+elements/drishti-tree/src/drishti_sequence-model.js   # M04: the line styles and ends from the kernel
+elements/drishti-tree/src/drishti_sequence.js         # M04: the line styles and ends from the kernel
+elements/drishti-graph/src/drishti_graph-scene.js     # M04: the line styles and ends from the kernel
+elements/drishti-grid/src/drishti_grid-edit.js        # M04: an option as {value, label} from the kernel

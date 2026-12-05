@@ -34,6 +34,7 @@
   /* ---- src/drishti_threads-model.js ---- */
   __m["src/drishti_threads-model.js"] = (function () {
     var isMasked = __lib("drishti-core").isMasked;
+    var text = __lib("drishti-core").asText;
     const THREAD_ROW = Object.freeze({ message: 96, head: 40 });
     function timeOf(at) {
       if (typeof at === 'number') { return at; }
@@ -41,7 +42,6 @@
       if (typeof at === 'string' && at) { return Date.parse(at); }
       return NaN;
     }
-    const text = (v) => (v === null || v === undefined ? '' : String(v));
     function norm(m, seq) {
       const t = timeOf(m.at);
       return { id: text(m.id), thread: isMasked(m.thread) ? '' : text(m.thread), author: m.author, role: m.role === undefined || m.role === null ? '' : text(m.role), at: m.at, t: t,

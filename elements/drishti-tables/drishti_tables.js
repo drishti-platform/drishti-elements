@@ -570,7 +570,7 @@
   /* ---- src/drishti_doc-table.js ---- */
   __m["src/drishti_doc-table.js"] = (function () {
     var h = __lib("drishti-core").h, roundHalfUp = __lib("drishti-core").roundHalfUp, endpoint = __lib("drishti-core").endpoint;
-    const str = (v) => (v === null || v === undefined ? '' : String(v));
+    var str = __lib("drishti-core").asText;
     const defTone = (c) => (c && c.tone ? ' t-' + c.tone : '');
     function flat(out, c) {
       if (c === null || c === undefined || c === false) { return out; }

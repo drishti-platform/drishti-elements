@@ -87,7 +87,7 @@
   __m["src/drishti_tabletools-tree.js"] = (function () {
     var h = __lib("drishti-core").h;
     var drawCell = __lib("drishti-views").drawCell, toneClass = __lib("drishti-views").toneClass, cellLabel = __lib("drishti-views").cellLabel;
-    const list = (x) => (Array.isArray(x) ? x : []);
+    var list = __lib("drishti-core").asList;
     function readTree(panel, ctx) {
       const d = panel.data || {}, doc = ctx.doc, cols = list(d.columns).map(String), expand = Number.isInteger(d.expand) ? d.expand : 0, rows = [];
       const add = (r, parent, depth, kids) => {

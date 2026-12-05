@@ -1018,7 +1018,7 @@
   })();
   /* ---- src/drishti_grid-edit.js ---- */
   __m["src/drishti_grid-edit.js"] = (function () {
-    var parseNumberText = __lib("drishti-core").parseNumberText;
+    var parseNumberText = __lib("drishti-core").parseNumberText, asOption = __lib("drishti-core").asOption;
     const EDITORS = Object.freeze(['text', 'number', 'date', 'select', 'checkbox', 'code']);
     function editorOf(col) {
       if (col.editor && EDITORS.indexOf(col.editor) >= 0) { return col.editor; }
@@ -1028,7 +1028,7 @@
       if (col.type === 'number') { return 'number'; }
       return 'text';
     }
-    function opt(o) { return o !== null && typeof o === 'object' ? { value: o.value, label: String(o.label !== undefined ? o.label : o.value) } : { value: o, label: String(o) }; }
+    const opt = asOption;
     function parseCellText(col, text, o) {
       const t = String(text === null || text === undefined ? '' : text).trim(), ed = editorOf(col), L = col.header;
       if (col.parse) { try { return { value: col.parse(t), error: null }; } catch (e) { return { value: undefined, error: e.message }; } }

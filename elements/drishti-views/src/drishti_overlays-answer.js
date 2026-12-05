@@ -19,8 +19,8 @@
 import { h, buttonEl, isObject } from '../../drishti-core/src/drishti_index.js';
 import { say, iconInto, toneClass, formFields } from './drishti_index.js';
 import { OverlayManager } from './drishti_overlays-manager.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
 
 /**
  * A Notice drawn: its icon (the author's, hidden from assistive technology), its words, and a Dismiss button when `dismiss` is true.

@@ -92,7 +92,7 @@ class Train:
                 raise DistError("libraries require each other: " + " -> ".join(trail + [n]))
             held = self.libs[n].get("legacy") or []            # a pack holds its members: they are not fetched or packed again
             for r in self.libs[n].get("requires") or []:
-                if r not in held:
+                if r not in held and not any(r in (self.libs[o].get("legacy") or []) for o in out):    # a pack already in the chain holds it
                     visit(r, trail + [n])
             if n not in out:
                 out.append(n)
@@ -299,7 +299,7 @@ def library_tree(train: Train, lib: str) -> dict[str, bytes]:
             p = ROOT / Path(s).parent / lic
             if p.is_file():
                 out[(Path(s).parent / lic).as_posix()] = p.read_bytes()
-    if lib == "drishti-core":
+    if lib == "drishti-kernel":
         table = themes()
         for t in theme_names(table):
             out[f"themes/drishti-theme-{t}.css"] = theme_css(t, table).encode("utf-8")

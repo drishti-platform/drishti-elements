@@ -17,8 +17,8 @@
    colour for a value and its legend as an element (a gradient with the low, the midpoint and the high). The ramps are the theme's
    (drishti-core's visualTheme: sequential and diverging), so every theme and dark and light work; a scale never invents a colour. */
 import { rampColour } from '../../drishti-core/src/drishti_index.js';
+import { SVG_NS as SVG } from '../../drishti-core/src/drishti_index.js';
 
-const SVG = 'http://www.w3.org/2000/svg';
 
 /**
  * @typedef {Object} ScaleOptions

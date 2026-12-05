@@ -77,16 +77,7 @@ GLOBALS = {
     'elements/drishti-views/src/drishti_views-paint.js|libs table': 8,
     'elements/drishti-views/src/drishti_views-paint.js|loaded(drishti-chart)': 2,
 }
-DUP_CROSS = {
-    '5d727345d1': 'function(o) { return o !== null && typeof o ',     # was inside the grid; M03 put its two sites in two libraries (M04 gives it a home)
-    '9030272dd1': '= (x) => (Array.isArray(x) ? x : []);',
-    '1a6daf4ade': "= ['January', 'February', 'March', 'April', ",
-    '7e99219630': "= 'http://www.w3.org/2000/svg';",
-    'cd47cdd40e': "= (v) => (v === null || v === undefined ? ''",
-    '9393c07a13': "= '0123456789ABCDEFGHJKMNPQRSTVWXYZ';",
-    'b3fcd59866': "= Object.freeze(['arrow', 'cross', 'none']);",
-    '8e5003de38': "= Object.freeze(['solid', 'dashed', 'dotted'",
-}
+DUP_CROSS: dict = {}      # M04 gave each of the findings of M02b one home (the kernel's drishti_shared.js, drishti-values' MONTHS): it is empty and stays so
 DUP_INSIDE = {
     '50af389967': "= (v) => typeof v === 'number' && isFinite(v",
     'fd31519a46': 'function(env, spec) { const s = env.selected',
@@ -96,7 +87,8 @@ DUP_INSIDE = {
     '32ced8c62d': "= (doc, o) => h(doc, 'button', Object.assign",
     '223c6fa606': "= (d, text) => (d.kind === 'multi-select' ? ",
 }
-LEGACY: dict = {'drishti-graph|drishti-grid': 1, 'drishti-tree|drishti-grid': 1}      # "<fine library>|<old name it requires>": tree and graph still require the grid's old name (M08 and M09 narrow them); M12 empties it
+LEGACY: dict = {'drishti-graph|drishti-grid': 1, 'drishti-tree|drishti-grid': 1,      # "<fine library>|<old name it requires>": tree and graph still require the grid's old name (M08 and M09 narrow them)
+                **{f'drishti-{n}|drishti-core': 1 for n in ('chart', 'data', 'designer', 'events', 'graph', 'grid-ag', 'grid-live', 'grid-model', 'grid-view', 'inputs', 'tables', 'tree', 'views')}}   # M04: drishti-core is an old name now, every library still requires it; M12 empties it
 
 
 def _assert_ratchet(what, found, baseline):
@@ -240,15 +232,15 @@ def test_5_catches_an_api_from_a_global(tmp_path):
 
 
 def test_5_leaves_the_loader_and_the_registry_to_the_kernel(tmp_path):
-    root = tree(tmp_path, {"drishti-core": {}}, {"elements/drishti-core/src/drishti_loader.js": "E.libs = E.libs || {}; const x = Drishti.elements.registry;\n",
-                                                  "elements/drishti-core/src/drishti_other.js": "const x = Drishti.elements.registry;\n"})
-    assert list(guard.globals_api(root)) == ["elements/drishti-core/src/drishti_other.js|Drishti.elements.registry"]
+    root = tree(tmp_path, {"drishti-kernel": {}}, {"elements/drishti-kernel/src/drishti_loader.js": "E.libs = E.libs || {}; const x = Drishti.elements.registry;\n",
+                                                  "elements/drishti-kernel/src/drishti_other.js": "const x = Drishti.elements.registry;\n"})
+    assert list(guard.globals_api(root)) == ["elements/drishti-kernel/src/drishti_other.js|Drishti.elements.registry"]
 
 
 def test_6_catches_a_kernel_that_imports_and_a_core_that_names_its_feature(tmp_path):
-    root = tree(tmp_path, {"drishti-core": {"requires": ["drishti-tree"]}, "drishti-tree": {}, "drishti-tree-core": {"requires": ["drishti-core", "drishti-tree-grid"]},
+    root = tree(tmp_path, {"drishti-kernel": {"requires": ["drishti-tree"]}, "drishti-tree": {}, "drishti-tree-core": {"requires": ["drishti-kernel", "drishti-tree-grid"]},
                            "drishti-tree-grid": {"requires": ["drishti-tree-core"]}},
-                {"elements/drishti-core/src/drishti_x.js": "import { t } from '../../drishti-tree/src/drishti_index.js';\n",
+                {"elements/drishti-kernel/src/drishti_x.js": "import { t } from '../../drishti-tree/src/drishti_index.js';\n",
                  "elements/drishti-tree-core/src/drishti_y.js": "const layout = await load('drishti-tree-grid');\n"})
     found = "\n".join(guard.kernel_and_cores(root))
     assert "kernel and requires" in found and "the kernel imports nothing" in found

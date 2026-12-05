@@ -1,0 +1,26 @@
+{
+  "name": "drishti-app",
+  "title": "The application workbench: the API client, the route state, the command line, the as-of control, the application shell, the command palette, the dock, the selection chip and the tour",
+  "summary": "The application shell, command line and palette, dock, as-of control, API client, route state, selection chip, tour",
+  "requires": [
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-keys",
+    "drishti-resize"
+  ],
+  "css": [
+    "css/drishti_command-palette.css",
+    "css/drishti_dock.css",
+    "css/drishti_shell.css",
+    "css/drishti_asof.css"
+  ],
+  "budget": {
+    "js": 70000,
+    "css": {
+      "drishti_command-palette.css": 5000,
+      "drishti_dock.css": 5000
+    }
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 0
+}

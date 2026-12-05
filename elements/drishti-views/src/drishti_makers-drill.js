@@ -20,8 +20,8 @@
    keeps one answers options.drillAt(panelId) with the address to open first. Drawn by the makers part. */
 import { h, buttonEl, formatCount } from '../../drishti-core/src/drishti_index.js';
 import { say, tableView, cellText } from './drishti_index.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
-const list = (x) => (Array.isArray(x) ? x : []);
 const isObj = (x) => !!x && typeof x === 'object';
 
 class DrillView {

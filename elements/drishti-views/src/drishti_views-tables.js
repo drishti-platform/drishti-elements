@@ -28,11 +28,11 @@ import { drawCell, say } from './drishti_views-cells.js';
 import { marksOf, hasEffects, clickable } from './drishti_views-state.js';
 import { drawnCell, drawsOf } from './drishti_views-drawn.js';
 import { PRESENTS } from './drishti_views-drawn.js';
+import { asList as list } from '../../drishti-core/src/drishti_index.js';
 
 /** Rows drawn at first, and added by each "Show more". */
 export const PAGE_ROWS = 100;
 
-const list = (x) => (Array.isArray(x) ? x : []);
 /** The tables' one button maker (type button; the caller's class, words, attributes and listeners). */
 const tbtn = (doc, o) => h(doc, 'button', Object.assign({}, o, { attrs: Object.assign({ type: 'button' }, o.attrs || {}) }));
 /** The text of a cell for sort, search, condition and chart: a masked cell (contract 1.3) reads as '' whatever text the producer sent. */

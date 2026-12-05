@@ -251,7 +251,7 @@
   /* ---- src/drishti_views-state.js ---- */
   __m["src/drishti_views-state.js"] = (function () {
     var isObject = __lib("drishti-core").isObject;
-    const list = (x) => (Array.isArray(x) ? x : []);
+    var list = __lib("drishti-core").asList;
     function triggerOf(kind) {
       return kind === 'table' || kind === 'ladder' ? 'row-click' : kind === 'hbar' ? 'bar-click' : null;
     }
@@ -455,8 +455,8 @@
     var drawCell = __m["src/drishti_views-cells.js"].drawCell, updateCell = __m["src/drishti_views-cells.js"].updateCell, linkTo = __m["src/drishti_views-cells.js"].linkTo, safeHref = __m["src/drishti_views-cells.js"].safeHref, toneClass = __m["src/drishti_views-cells.js"].toneClass, say = __m["src/drishti_views-cells.js"].say;
     var marksOf = __m["src/drishti_views-state.js"].marksOf, clickable = __m["src/drishti_views-state.js"].clickable;
     var inertText = __m["src/drishti_views-inert-text.js"].inertText, inertLink = __m["src/drishti_views-inert-text.js"].inertLink;
+    var list = __lib("drishti-core").asList;
     const LINK_STATUS = Object.freeze({ resolved: 'resolved', pending: 'pending', missing: 'missing', denied: 'no access', inactive: 'inactive' });
-    const list = (x) => (Array.isArray(x) ? x : []);
     function sutraWords(c) {
       const w = c && c.label === 'Layout' && typeof c.text === 'string' ? c.text.split(' ') : [];
       return w.length >= 3 && w[0] === 'Sutra' && /^v\d+$/.test(w[2]) ? w : null;
@@ -1168,7 +1168,7 @@
     var defineKind = __m["src/drishti_views-kinds.js"].defineKind;
     var say = __m["src/drishti_views-cells.js"].say, iconInto = __m["src/drishti_views-cells.js"].iconInto;
     var formFields = __m["src/drishti_views-state.js"].formFields;
-    const list = (x) => (Array.isArray(x) ? x : []);
+    var list = __lib("drishti-core").asList;
     const EXTRA_TYPES = Object.freeze(['password', 'checklist', 'radio', 'file', 'code', 'hidden']);
     const TYPES = Object.freeze({ number: 'number', integer: 'integer', money: 'money', boolean: 'boolean', bool: 'boolean', date: 'date', time: 'time', datetime: 'datetime' });
     function formSchema(panel) {
@@ -3437,8 +3437,8 @@
     var marksOf = __m["src/drishti_views-state.js"].marksOf, hasEffects = __m["src/drishti_views-state.js"].hasEffects, clickable = __m["src/drishti_views-state.js"].clickable;
     var drawnCell = __m["src/drishti_views-drawn.js"].drawnCell, drawsOf = __m["src/drishti_views-drawn.js"].drawsOf;
     var PRESENTS = __m["src/drishti_views-drawn.js"].PRESENTS;
+    var list = __lib("drishti-core").asList;
     const PAGE_ROWS = 100;
-    const list = (x) => (Array.isArray(x) ? x : []);
     const tbtn = (doc, o) => h(doc, 'button', Object.assign({}, o, { attrs: Object.assign({ type: 'button' }, o.attrs || {}) }));
     const textOf = (c) => (c && !isMasked(c.masked) && typeof c.text === 'string' ? c.text : '');
     const labelOf = (c) => (c && isMasked(c.masked) ? maskLabel(c.masked) : textOf(c));
@@ -3766,8 +3766,8 @@
     var defineKind = __m["src/drishti_views-kinds.js"].defineKind;
     var PanelFrame = __m["src/drishti_views-panels.js"].PanelFrame;
     var drawCell = __m["src/drishti_views-cells.js"].drawCell, say = __m["src/drishti_views-cells.js"].say, iconInto = __m["src/drishti_views-cells.js"].iconInto;
+    var list = __lib("drishti-core").asList;
     const MAX_NESTING = 4;
-    const list = (x) => (Array.isArray(x) ? x : []);
     class TabsView {
       constructor(body, panel, ctx) {
         this.ctx = ctx;
@@ -3866,10 +3866,10 @@
     var defineKind = __m["src/drishti_views-kinds.js"].defineKind;
     var say = __m["src/drishti_views-cells.js"].say, toneClass = __m["src/drishti_views-cells.js"].toneClass, linkTo = __m["src/drishti_views-cells.js"].linkTo;
     var marksOf = __m["src/drishti_views-state.js"].marksOf, hasEffects = __m["src/drishti_views-state.js"].hasEffects, clickable = __m["src/drishti_views-state.js"].clickable;
+    var str = __lib("drishti-core").asText;
+    var list = __lib("drishti-core").asList;
     const CHART_KINDS = Object.freeze(['line', 'area', 'waterfall', 'histogram', 'scatter', 'candlestick', 'surface', 'graph', 'map', 'treemap']);
-    const list = (x) => (Array.isArray(x) ? x : []);
     const surfaceIndex = (datum, d) => { const v = Array.isArray(datum) ? datum : datum && datum.value; return Array.isArray(v) ? v[1] * list(d && d.x).length + v[0] : -1; };
-    const str = (v) => (v === null || v === undefined ? '' : String(v));
     const LIMIT_ROWS = 500;
     const POINT_CHARTS = { line: true, area: true, scatter: true, waterfall: true, candlestick: true, treemap: true, surface: true };
     function chartTable(kind, d, messages) {
@@ -4051,10 +4051,10 @@
     var defineKind = __m["src/drishti_views-kinds.js"].defineKind;
     var say = __m["src/drishti_views-cells.js"].say, toneClass = __m["src/drishti_views-cells.js"].toneClass;
     var valueText = __m["src/drishti_views-data.js"].valueText, engineAgg = __m["src/drishti_views-data.js"].engineAgg;
+    var list = __lib("drishti-core").asList;
     const DATASET_KINDS = Object.freeze(['grid', 'tree', 'chart', 'live']);
     const FLOW_KINDS = Object.freeze(['spans', 'sequence', 'thread', 'board']);
     const FLOW_REQUIRED = Object.freeze({ spans: ['id', 'start', 'label'], sequence: ['id', 'from', 'at', 'label'], thread: ['id', 'author', 'at', 'body'], board: ['id', 'column', 'title'] });
-    const list = (x) => (Array.isArray(x) ? x : []);
     const GRID_TYPES = { number: 'number', boolean: 'boolean', date: 'date', datetime: 'date' };
     function gridColumns(d, ds) {
       const cols = list(d.columns).length ? list(d.columns) : list(ds.fields).map((f) => ({ field: f.name }));
