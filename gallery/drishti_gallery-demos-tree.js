@@ -196,7 +196,7 @@
   }
 
   demos.push(treeDemo({
-    id: 'sequence', title: 'Sequence diagram', about: 'drishti_sequence.js', types: ['SequenceOptions', 'SequenceEvent', 'SequenceParticipant'], events: ['SEQUENCE_EVENTS'], keys: [], kind: 'function',
+    id: 'sequence', typesFrom: 'drishti-tree-sequence', title: 'Sequence diagram', about: 'drishti_sequence.js', types: ['SequenceOptions', 'SequenceEvent', 'SequenceParticipant'], events: ['SEQUENCE_EVENTS'], keys: [], kind: 'function',
     summary: 'Participants as lifelines, events as arrows between them. A status is drawn by its line style and its end (dashed, dotted, a cross), never by colour alone; the host marks the kinds that open and close an activation; a group folds into one lifeline; the axis is steps or proportional time. Only the lifelines and rows in view are made, so a long trace stays light. The events are also a list in time order (each one focusable) and a table. A part of drishti-tree, loaded when a page draws it.',
     extra: [{ name: 'axis', control: { kind: 'select', values: ['ordinal', 'time'] }, desc: 'Equal steps in time order, or proportional to time (never overlapping).' },
       { name: 'groups', control: { kind: 'select', values: ['open', 'folded'] }, desc: 'Whether a group of participants is one lifeline.' },
