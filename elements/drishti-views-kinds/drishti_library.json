@@ -4,7 +4,8 @@
   "summary": "The standard kinds: tables, charts, tabs, data kinds, page kinds",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
     "drishti-views-core"
   ],
   "budget": {

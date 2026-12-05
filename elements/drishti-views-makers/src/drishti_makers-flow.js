@@ -20,7 +20,7 @@
    untouched: the components draw the one chip. */
 import { valueText } from '../../drishti-views-core/src/drishti_index.js';
 import { FLOW_REQUIRED } from '../../drishti-views-kinds/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The panel keys that name a field of the dataset. */
 const FIELD_KEYS = ['id', 'start', 'end', 'parent', 'label', 'status', 'kind', 'after', 'from', 'to', 'at', 'critical', 'author', 'thread', 'role', 'state', 'labels', 'body', 'column', 'title', 'lane', 'measure'];

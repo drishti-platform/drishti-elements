@@ -18,7 +18,7 @@
    title, breadcrumb, current section, notices, head tools and chrome mode). The chrome is the host's, never the page's: an embedded view, a streamed fragment
    and a generated answer ignore page. The Shell builds no address of its own: a link is the model's, a tool's address is the host's (options.routes), and
    everything else is an event the host answers. Colours and spacing are drishti_views-shell.css, tokens only. */
-import { h, buttonEl, safeUrl, url, setTheme, themes, THEME_STORAGE_KEY, openDialog, closeDialog, loadPart } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, safeUrl, url, setTheme, themes, THEME_STORAGE_KEY, openDialog, closeDialog, loadPart } from '../../drishti-kernel/src/drishti_index.js';
 import { say } from '../../drishti-views-core/src/drishti_index.js';
 import { Menus } from './drishti_shell-menus.js';
 import { slotIcon, fillIcons } from './drishti_shell-icons.js';

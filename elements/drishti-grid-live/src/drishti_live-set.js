@@ -22,8 +22,9 @@
    source) and Pivot ›, which hands the same kind, filters, grouping and numbers to the Pivot, refreshing live when the kind is live.
    The page supplies two things and nothing else: api (httpLiveApi, or any object with rows, row, edit, window, history and mine) and channel
    (any object with subscribe(handlers) that answers an unsubscribe function; the console's Drishti.Channel keyed live:<id> is one). */
-import { h, announce, url as drishtiUrl, formatCount } from '../../drishti-core/src/drishti_index.js';
-import { selectElement } from '../../drishti-inputs/src/drishti_index.js';
+import { h, announce, url as drishtiUrl } from '../../drishti-kernel/src/drishti_index.js';
+import { formatCount } from '../../drishti-values/src/drishti_index.js';
+import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Grid } from '../../drishti-grid-view/src/drishti_index.js';
 import { ROW_KEY, ROW_VERSION, LiveRows, gridColumns, windowIds, pivotLayout, pivotHref, staticSpec, staticApi } from './drishti_live-model.js';
 import { RecordPanel, isPending, itemsText, stateWords } from './drishti_live-panel.js';

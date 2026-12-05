@@ -18,7 +18,8 @@
    is true; all, any, not), and validation with messages in words ("Notional must be at least 1,000", "Pick at most 3 desks", "Maturity
    must be after the trade date"). A field that is hidden is neither validated nor part of the value. Changes between two values (the
    four-eyes proposal's diff) are listed by path. Paths read "legs[1].notional". */
-import { formatNumber, formatDate, isoDate, parseNumberText, isObject, isMasked } from '../../drishti-core/src/drishti_index.js';
+import { formatNumber, formatDate, isoDate, parseNumberText, isMasked } from '../../drishti-values/src/drishti_index.js';
+import { isObject } from '../../drishti-kernel/src/drishti_index.js';
 import { parseTime, parseDateTime } from '../../drishti-inputs-dates/src/drishti_index.js';
 import { identityMap, mapProblems } from './drishti_column-map-rules.js';
 

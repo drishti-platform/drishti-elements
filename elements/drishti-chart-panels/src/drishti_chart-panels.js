@@ -19,7 +19,8 @@
    console's, point for point, so the renderer and the console's pages draw the same chart (the parity suite compares them); axis
    ticks are drishti-core's formatCompact. Tooltips are markup written by the engine: every formatter escapes what it prints. The
    drawing (the engine, sizes, clicks, the map) is drishti_chart-panel-draw.js. */
-import { formatCompact, escapeHtml, isFiniteNumber as num } from '../../drishti-core/src/drishti_index.js';
+import { formatCompact } from '../../drishti-values/src/drishti_index.js';
+import { escapeHtml, isFiniteNumber as num } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The panel kinds drawn with the engine. */
 export const PANEL_KINDS = Object.freeze(['line', 'area', 'waterfall', 'histogram', 'scatter', 'candlestick', 'graph', 'donut', 'surface', 'map', 'treemap']);

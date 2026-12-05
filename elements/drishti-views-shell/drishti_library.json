@@ -4,7 +4,7 @@
   "summary": "The page chrome: the Shell and <elements-shell>",
   "entry": "src/drishti_shell.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
     "drishti-views-core"
   ],
   "css": [

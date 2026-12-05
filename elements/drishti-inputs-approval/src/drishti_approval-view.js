@@ -22,7 +22,9 @@
    the editor's own main action stays disabled unless the request allows it. A decide() that fails as stale disables the actions and asks
    for a reload. Keys (scope panel, so never while typing): the first letter of an action, E to edit, J and K for the next and previous
    request of a host's list. */
-import { announce, createKeys, isMasked, maskChip, maskText } from '../../drishti-core/src/drishti_index.js';
+import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { createKeys } from '../../drishti-keys/src/drishti_index.js';
+import { isMasked, maskChip, maskText } from '../../drishti-values/src/drishti_index.js';
 import { InputBase, button, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Form } from '../../drishti-inputs-forms/src/drishti_index.js';
 import { CodeDiff } from '../../drishti-inputs-code/src/drishti_index.js';

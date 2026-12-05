@@ -15,7 +15,7 @@
 
 The checks are in tools/elements/guard.py; here each runs on the real tree against its baseline, and on a small planted tree to show it
 catches a violation. A BASELINE is today's findings: it only shrinks (a finding that is gone must be removed from it, a new one fails), and the
-packages that fix them (M04 the duplicates, M12 the imports, M13 the run-time names and globals) empty it. Findings are keyed by file and name,
+packages that fix them (M04 the duplicates, M12 the imports (LEGACY), M13 the run-time names and globals) empty it. Findings are keyed by file and name,
 never by library folder, so a move between libraries does not touch a baseline.
 
 * 1 requires is a DAG and respects the layers (no baseline)
@@ -24,7 +24,7 @@ never by library folder, so a move between libraries does not touch a baseline.
 * 4 every library a library names at run time is declared; its registry points are listed (NAMES, empty after M13)
 * 5 no API is taken from a global (GLOBALS, empty after M13)
 * 6 the kernel imports nothing; a core, model or spec library names none of its own family (no baseline)
-* 7 nothing fine requires a legacy name (LEGACY, a ratchet during the migration, empty after M12)
+* 7 nothing fine requires a legacy name (LEGACY, empty since M12)
 * the duplicate guard: identical bodies in two libraries (DUP_CROSS, empty after M04), twice inside one library (DUP_INSIDE, only shrinks)"""
 import json
 import sys
@@ -59,6 +59,7 @@ PATHS = {
     'tests/elements/views-threads.test.mjs|drishti_threads-model.js': 1,
 }
 NAMES = {
+    'elements/drishti-grid-view/src/drishti_grid-editors.js|drishti-inputs': 9,      # M12: the grid view no longer requires the inputs' old name; its editors still ask for it by name (M13 asks inputs.widget)
     'elements/drishti-events-inspector/src/drishti_inspector.js|drishti-grid': 2,
     'elements/drishti-views-tabletools/src/drishti_tabletools-tree.js|drishti-tree': 2,
     'elements/drishti-views-core/src/drishti_views-controls.js|drishti-inputs': 2,
@@ -93,14 +94,7 @@ DUP_INSIDE = {
     'fd31519a46': 'function(env, spec) { const s = env.selected',
     '309e609848': "= { filters: 'Filters', rows: 'Rows', column",
 }
-LEGACY: dict = {
-                'drishti-chart-core|drishti-inputs': 1, 'drishti-chart-maps|drishti-inputs': 1, 'drishti-graph-core|drishti-inputs': 1, 
-                'drishti-tables|drishti-inputs': 1, 'drishti-grid-view|drishti-inputs': 1, 'drishti-grid-live|drishti-inputs': 1,      # M05: the inputs' old name is a pack; the libraries that required it still do (M06 to M11 narrow their own, M12 the grid family's)
-                # "<fine library>|<old name it requires>": graph still requires the grid's old name (M09 narrows it)
-                **{f'drishti-{n}|drishti-core': 1 for n in ('chart-core', 'chart-kinds', 'chart-maps', 'maps', 'chart-panels', 'chart-report', 'chart-vega', 'data-core', 'data-rdp', 'events-core', 'events-link', 'events-mock', 'events-inspector', 'graph-core', 'graph-table', 'grid-ag', 'grid-live', 'grid-model', 'grid-view', 'tables')}}   # M04: drishti-core is an old name now, every library still requires it; M12 empties it
-LEGACY.update({f'drishti-tree-{n}|drishti-core': 1 for n in ('core', 'grid', 'spans', 'decomposition', 'sequence')})      # M08: likewise the fine tree libraries
-LEGACY.update({f'drishti-views-{n}|drishti-core': 1 for n in ('core', 'kinds', 'shell', 'pages', 'overlays', 'makers', 'tabletools', 'threads', 'board', 'dense')})      # M10: likewise the fine views libraries
-LEGACY.update({f'drishti-inputs-{n}|drishti-core': 1 for n in ('core', 'dates', 'code', 'forms', 'filters', 'approval')})      # M05: the fine inputs libraries require the core's old name too
+LEGACY: dict = {}      # M12 narrowed every import: no fine library requires an old name, and the list stays empty
 
 
 def _assert_ratchet(what, found, baseline):

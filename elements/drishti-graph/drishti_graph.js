@@ -31,7 +31,7 @@
     if (top && typeof module === 'object' && module && module.exports) { module.exports = api; }
     if (api.install) { api.install(root); }
   }
-  member("drishti-graph-core", "graph_core", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js"}, function (__lib) {
+  member("drishti-graph-core", "graph_core", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_graph-algo.js ---- */
   __m["src/drishti_graph-algo.js"] = (function () {
@@ -164,7 +164,8 @@
   })();
   /* ---- src/drishti_graph-model.js ---- */
   __m["src/drishti_graph-model.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus, isMasked = __lib("drishti-core").isMasked, maskText = __lib("drishti-core").maskText;
+    var EventBus = __lib("drishti-kernel").EventBus;
+    var isMasked = __lib("drishti-values").isMasked, maskText = __lib("drishti-values").maskText;
     const OWN = new Set(['id', 'label', 'type', 'group', 'link', 'status', 'x', 'y', 'pinned', 'focus']);
     class GraphModel {
       constructor(data, o) {
@@ -286,7 +287,8 @@
   })();
   /* ---- src/drishti_graph-scene.js ---- */
   __m["src/drishti_graph-scene.js"] = (function () {
-    var toneColour = __lib("drishti-core").toneColour, rampColour = __lib("drishti-core").rampColour, LINE_STYLES = __lib("drishti-core").LINE_STYLES, LINE_ENDS = __lib("drishti-core").LINE_ENDS;
+    var toneColour = __lib("drishti-visual").toneColour, rampColour = __lib("drishti-visual").rampColour;
+    var LINE_STYLES = __lib("drishti-kernel").LINE_STYLES, LINE_ENDS = __lib("drishti-kernel").LINE_ENDS;
     const SHAPES = Object.freeze(['circle', 'square', 'diamond', 'triangle', 'hexagon']);
     const EDGE_LINES = LINE_STYLES;
     const EDGE_ENDS = LINE_ENDS;
@@ -972,9 +974,10 @@
   })();
   /* ---- src/drishti_graph-chrome.js ---- */
   __m["src/drishti_graph-chrome.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, stateBlock = __lib("drishti-core").stateBlock, formatNumber = __lib("drishti-core").formatNumber, maskChip = __lib("drishti-core").maskChip, noticeSlot = __lib("drishti-core").noticeSlot;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
+    var stateBlock = __lib("drishti-values").stateBlock, formatNumber = __lib("drishti-values").formatNumber, maskChip = __lib("drishti-values").maskChip, noticeSlot = __lib("drishti-values").noticeSlot;
     var FUNCTION_KEYS = __m["src/drishti_graph-terminal.js"].FUNCTION_KEYS;
-    var selectElement = __lib("drishti-inputs").selectElement;
+    var selectElement = __lib("drishti-inputs-core").selectElement;
     const GRAPH_MODES = Object.freeze(['inspector', 'table', 'terminal']);
     const LAYOUT_NAMES = { force: 'Force', layered: 'Layered', radial: 'Radial', circular: 'Circular', grouped: 'Grouped', preset: 'As given' };
     function seg(doc, G, cls) {
@@ -1271,7 +1274,7 @@
   })();
   /* ---- src/drishti_graph-layout-client.js ---- */
   __m["src/drishti_graph-layout-client.js"] = (function () {
-    var staticUrl = __lib("drishti-core").staticUrl;
+    var staticUrl = __lib("drishti-kernel").staticUrl;
     var packLayoutRequest = __m["src/drishti_graph-layout-solve.js"].packLayoutRequest, wireRequest = __m["src/drishti_graph-layout-solve.js"].wireRequest, positionsFromList = __m["src/drishti_graph-layout-solve.js"].positionsFromList, positionsFromWire = __m["src/drishti_graph-layout-solve.js"].positionsFromWire;
     const GRAPH_LAYOUT_WORKER = 'elements/drishti-graph-core/drishti_graph-layout-worker.js';
     const LAYOUT_WORKER_THRESHOLD = 3000;
@@ -1312,7 +1315,7 @@
   })();
   /* ---- src/drishti_graph-pointer.js ---- */
   __m["src/drishti_graph-pointer.js"] = (function () {
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce;
     var pointInPolygon = __m["src/drishti_graph-canvas.js"].pointInPolygon;
     function neighbourInDirection(from, candidates, dir) {
       const want = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 }[dir];
@@ -1414,7 +1417,9 @@
   })();
   /* ---- src/drishti_graph-base.js ---- */
   __m["src/drishti_graph-base.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus, visualTheme = __lib("drishti-core").visualTheme, formatterFor = __lib("drishti-core").formatterFor, maskChip = __lib("drishti-core").maskChip, DENSITIES = __lib("drishti-core").DENSITIES, provided = __lib("drishti-core").provided, need = __lib("drishti-core").need;
+    var EventBus = __lib("drishti-kernel").EventBus, provided = __lib("drishti-kernel").provided, need = __lib("drishti-kernel").need;
+    var visualTheme = __lib("drishti-visual").visualTheme, formatterFor = __lib("drishti-visual").formatterFor, DENSITIES = __lib("drishti-visual").DENSITIES;
+    var maskChip = __lib("drishti-values").maskChip;
     var GraphModel = __m["src/drishti_graph-model.js"].GraphModel;
     var visibleGraph = __m["src/drishti_graph-scene.js"].visibleGraph, encode = __m["src/drishti_graph-scene.js"].encode;
     var LAYOUTS = __m["src/drishti_graph-layout.js"].LAYOUTS, runLayout = __m["src/drishti_graph-layout.js"].layout, bounds = __m["src/drishti_graph-layout.js"].bounds;
@@ -1713,7 +1718,8 @@
   })();
   /* ---- src/drishti_graph-export.js ---- */
   __m["src/drishti_graph-export.js"] = (function () {
-    var toCsv = __lib("drishti-core").toCsv, escapeHtml = __lib("drishti-core").escapeHtml;
+    var toCsv = __lib("drishti-values").toCsv;
+    var escapeHtml = __lib("drishti-kernel").escapeHtml;
     const esc = escapeHtml;
     const n2 = (v) => Math.round(v * 100) / 100;
     function svgShape(shape, x, y, r) {
@@ -1781,7 +1787,9 @@
   })();
   /* ---- src/drishti_graph-view.js ---- */
   __m["src/drishti_graph-view.js"] = (function () {
-    var h = __lib("drishti-core").h, renderExplain = __lib("drishti-core").renderExplain, announce = __lib("drishti-core").announce, saveFile = __lib("drishti-core").download, selectionTopic = __lib("drishti-core").selectionTopic, sharedBus = __lib("drishti-core").bus, DENSITIES = __lib("drishti-core").DENSITIES;
+    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce, selectionTopic = __lib("drishti-kernel").selectionTopic, sharedBus = __lib("drishti-kernel").bus;
+    var renderExplain = __lib("drishti-visual").renderExplain, DENSITIES = __lib("drishti-visual").DENSITIES;
+    var saveFile = __lib("drishti-values").download;
     var GraphBase = __m["src/drishti_graph-base.js"].GraphBase;
     var GRAPH_MODES = __m["src/drishti_graph-chrome.js"].GRAPH_MODES, answerLine = __m["src/drishti_graph-chrome.js"].answerLine, inspectorContent = __m["src/drishti_graph-chrome.js"].inspectorContent, renderCaption = __m["src/drishti_graph-chrome.js"].renderCaption;
     var shortestPath = __m["src/drishti_graph-algo.js"].shortestPath;
@@ -2225,11 +2233,11 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-graph-core", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-graph-table", "graph_table", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-graph-core": "../drishti-graph-core/drishti_graph_core.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js"}, function (__lib) {
+  member("drishti-graph-table", "graph_table", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-graph-core": "../drishti-graph-core/drishti_graph_core.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_graph-tables.js ---- */
   __m["src/drishti_graph-tables.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-kernel").h;
     var Grid = __lib("drishti-grid-view").Grid, VIEW_EVENTS = __lib("drishti-grid-view").VIEW_EVENTS;
     var GRID_EVENTS = __lib("drishti-grid-model").GRID_EVENTS;
     var nodeColumns = __lib("drishti-graph-core").nodeColumns, adjacencyRows = __lib("drishti-graph-core").adjacencyRows;
@@ -2339,14 +2347,14 @@
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var provide = __lib("drishti-core").provide;
+    var provide = __lib("drishti-kernel").provide;
     var GraphTables = __m["src/drishti_graph-tables.js"].GraphTables;
     provide('graph.panel', 'tables', GraphTables);
     return { "GraphTables": __m["src/drishti_graph-tables.js"].GraphTables };
   })();
   return Object.freeze(Object.assign({ library: "drishti-graph-table", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-graph", "graph", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-grid": "../drishti-grid/drishti_grid.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-graph-core": "../drishti-graph-core/drishti_graph_core.js", "drishti-graph-table": "../drishti-graph-table/drishti_graph_table.js"}, function (__lib) {
+  member("drishti-graph", "graph", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-grid": "../drishti-grid/drishti_grid.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-graph-core": "../drishti-graph-core/drishti_graph_core.js", "drishti-graph-table": "../drishti-graph-table/drishti_graph_table.js", "drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js"}, function (__lib) {
   var __m = {};
   function __star(name) {   /* export * from another library's entry: its names, not its own library/version/install */
     var o = {}, a = __lib(name);

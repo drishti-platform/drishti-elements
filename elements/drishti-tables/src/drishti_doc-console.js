@@ -26,9 +26,9 @@
    - Keys: ↑ ↓ move (turning pages), PgUp/PgDn page, Home/End jump, Enter opens, K charts (options.openChart).
    - Pick rows: a table with data-select="multiple" (drishti_doc-select.js): a checkbox per row, Select all in the heading.
    A table with data-plain is left as it is (a form laid out as a table). */
-import { textSortKey, compareTextKeys } from '../../drishti-core/src/drishti_index.js';
+import { textSortKey, compareTextKeys } from '../../drishti-values/src/drishti_index.js';
 import { rowSelection } from './drishti_doc-select.js';
-import { selectElement } from '../../drishti-inputs/src/drishti_index.js';
+import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
 
 var SIZES = [25, 50, 100, 250];
 var MIN_FIT = 5;

@@ -27,11 +27,11 @@
     libs[name] = api; E[glob] = api;
     if (api.install) { api.install(root); }
   }
-  member("drishti-views-pages", "views_pages", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js", "drishti-views-kinds": "../drishti-views-kinds/drishti_views_kinds.js"}, function (__lib) {
+  member("drishti-views-pages", "views_pages", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js", "drishti-views-kinds": "../drishti-views-kinds/drishti_views_kinds.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_pages-icons.js ---- */
   __m["src/drishti_pages-icons.js"] = (function () {
-    var loadPart = __lib("drishti-core").loadPart;
+    var loadPart = __lib("drishti-kernel").loadPart;
     function icon(slot, name, ctx) {
       (ctx && typeof ctx.library === 'function' ? ctx.library('drishti-views:icons') : loadPart('drishti-views', 'icons')).then((I) => I.icon(slot, name), () => slot.remove());
     }
@@ -39,7 +39,7 @@
   })();
   /* ---- src/drishti_pages-links.js ---- */
   __m["src/drishti_pages-links.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
     function routeLink(ctx, ref, content, o) {
       o = o || {};
       const doc = ctx.doc, href = ctx.routeHref(ref), attrs = { 'aria-label': o.label || null, 'data-route': ref && ref.route ? ref.route : null };
@@ -54,7 +54,7 @@
   })();
   /* ---- src/drishti_pages-alert.js ---- */
   __m["src/drishti_pages-alert.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-kernel").h;
     var say = __lib("drishti-views-core").say, toneClass = __lib("drishti-views-core").toneClass, drawActions = __lib("drishti-views-core").drawActions;
     var icon = __m["src/drishti_pages-icons.js"].icon;
     var routeLink = __m["src/drishti_pages-links.js"].routeLink;
@@ -108,7 +108,8 @@
   })();
   /* ---- src/drishti_pages-group.js ---- */
   __m["src/drishti_pages-group.js"] = (function () {
-    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount;
+    var h = __lib("drishti-kernel").h;
+    var formatCount = __lib("drishti-values").formatCount;
     var say = __lib("drishti-views-core").say;
     var MAX_NESTING = __lib("drishti-views-kinds").MAX_NESTING;
     function groupKind(body, panel, ctx) {
@@ -138,10 +139,11 @@
   })();
   /* ---- src/drishti_pages-prose.js ---- */
   __m["src/drishti_pages-prose.js"] = (function () {
-    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount;
+    var h = __lib("drishti-kernel").h;
+    var formatCount = __lib("drishti-values").formatCount;
     var say = __lib("drishti-views-core").say, safeHref = __lib("drishti-views-core").safeHref;
     var routeLink = __m["src/drishti_pages-links.js"].routeLink;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     const LINK_OK = /^(?:https?:|mailto:|#)/i;
     const IMG_OK = /^(?:https?:\/\/|\/(?!\/)|\.\/|data:image\/(?:png|jpe?g|gif|webp);base64,)/i;
     const imageUrl = (v) => (v && typeof v.url === 'string' && IMG_OK.test(v.url.replace(/[\u0000- ]/g, '')) ? v.url : null);
@@ -242,7 +244,7 @@
   })();
   /* ---- src/drishti_pages-rows.js ---- */
   __m["src/drishti_pages-rows.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
     var say = __lib("drishti-views-core").say, iconInto = __lib("drishti-views-core").iconInto, disabledWords = __lib("drishti-views-core").disabledWords;
     function rowActions(ctx, panelId, td, actions) {
       const doc = ctx.doc, past = !!(ctx.readOnly && ctx.readOnly());
@@ -265,7 +267,7 @@
   })();
   /* ---- src/drishti_pages-submit.js ---- */
   __m["src/drishti_pages-submit.js"] = (function () {
-    var buttonEl = __lib("drishti-core").buttonEl;
+    var buttonEl = __lib("drishti-kernel").buttonEl;
     var handed = __lib("drishti-views-core").handed;
     const idsOf = (ctl, b) => ctl.defs.map((d) => d.id).filter((id) => !b.controls || b.controls.indexOf(id) >= 0);
     function applyPicks(ctl, b) {

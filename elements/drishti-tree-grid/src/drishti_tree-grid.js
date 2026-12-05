@@ -22,7 +22,8 @@
    (TreeOptions.grid, drishti_tree-hooks.js: the node's cell, a measure's column, more columns, a row's class and data, the widths kept)
    and children that come later: a lazy node has a waiting row under it ("loading…", or why they did not come) until they do. Each row
    carries its node's own row's fields, so a host's columns read them as they would in a plain grid. */
-import { h, toneColour } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { toneColour } from '../../drishti-visual/src/drishti_index.js';
 import { Grid } from '../../drishti-grid-view/src/drishti_index.js';
 import { statusTone, nodeStatus } from '../../drishti-tree-core/src/drishti_index.js';
 

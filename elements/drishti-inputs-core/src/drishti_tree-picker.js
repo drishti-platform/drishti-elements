@@ -18,7 +18,8 @@
    aria-checked true, mixed or false); or, with inline, the tree sits in the page. Children come from the server the first time a node
    opens (a loading row, an error row with Retry). The keys are the tree view's: Up and Down move, Right opens or goes in, Left closes or
    goes up, Home and End, Space checks, Enter checks (or, single, picks and closes), a letter jumps to the next node starting with it. */
-import { announce, stateBlock } from '../../drishti-core/src/drishti_index.js';
+import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { stateBlock } from '../../drishti-values/src/drishti_index.js';
 import { TreeModel } from './drishti_tree.js';
 import { InputBase, Popover, debounce, uid } from './drishti_inputs-dom.js';
 

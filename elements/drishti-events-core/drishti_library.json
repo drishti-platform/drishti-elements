@@ -4,7 +4,8 @@
   "summary": "Events in the page and across tabs: topics, publish and subscribe, request and reply, streams",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core"
+    "drishti-kernel",
+    "drishti-values"
   ],
   "css": [
     "elements/drishti-events-core/drishti_events-core.css"

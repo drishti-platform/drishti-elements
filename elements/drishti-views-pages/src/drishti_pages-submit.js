@@ -17,7 +17,7 @@
    the button is pressed or Enter is pressed in one of them, as the server-drawn search and filter forms do. The picks wait in the Controls (`pend`); this applies them in order, the
    last one asking the host's bind (one request for all). With nothing waiting the button asks again with the values now. A button names its controls (`controls`), or applies all of them;
    it sits after the last one it applies. */
-import { buttonEl } from '../../drishti-core/src/drishti_index.js';
+import { buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 import { handed } from '../../drishti-views-core/src/drishti_index.js';
 
 /** The ids of the controls a button applies, in the order the Controls hold them. */

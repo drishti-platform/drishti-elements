@@ -17,7 +17,7 @@
    that says how fresh the view is (live, stale, the business date, when it was updated, the source; a banner when part of it did not
    answer; how many values were hidden), the function keys, and the cards a view shows instead of itself (invalid, a newer major, an
    address that could not be read). Words and figures arrive formatted; the painter only places them. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { drawCell, updateCell, say } from './drishti_views-cells.js';
 
 function str(v) { return typeof v === 'string' && v ? v : null; }

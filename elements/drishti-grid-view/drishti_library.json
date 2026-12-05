@@ -3,9 +3,11 @@
   "title": "The grid's look: Grid and <drishti-grid> in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views",
   "summary": "Grid and <drishti-grid>: layouts, densities, menus, wells UI, editors, cell drawings",
   "requires": [
-    "drishti-core",
-    "drishti-inputs",
+    "drishti-kernel",
+    "drishti-values",
     "drishti-visual",
+    "drishti-inputs-core",
+    "drishti-inputs-forms",
     "drishti-grid-model"
   ],
   "css": [

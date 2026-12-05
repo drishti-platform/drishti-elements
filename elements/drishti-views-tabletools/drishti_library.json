@@ -4,7 +4,7 @@
   "summary": "Table tools: the table as a tree, the column menu",
   "entry": "src/drishti_tabletools.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
     "drishti-views-core",
     "drishti-views-kinds"
   ],

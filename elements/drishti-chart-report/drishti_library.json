@@ -4,7 +4,8 @@
   "summary": "A report page's charts, drawn from the server's answers (loaded on demand)",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
     "drishti-chart-core"
   ],
   "css": [],

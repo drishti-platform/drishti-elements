@@ -18,7 +18,7 @@
    person who asks for reduced motion gets the slider and no Play. The rows are the server's; a frame only chooses which are drawn.
 
      frames: { field: 'ROUND', play: true, interval: 900, mode: 'only' | 'upto', at: 1, label: 'Round' } */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { num } from './drishti_chart-data.js';
 
 /**

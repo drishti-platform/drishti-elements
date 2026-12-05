@@ -17,7 +17,7 @@
    bridge, and the change stream (filtered, conflated, windowed). rdpSource (drishti_rdp.js) is the one client; Rachana's own transport
    (data_client.js) is retired onto this file, so there is one implementation of each of these. No parser, operator or formatter here:
    every meaning (plan, filter tree, binding) is the host's and the caller's. */
-import { segment as coreSegment } from '../../drishti-core/src/drishti_index.js';
+import { segment as coreSegment } from '../../drishti-kernel/src/drishti_index.js';
 
 /** A Data Protocol error: the code (rdp.*), the HTTP status and the host's error object. */
 export class RdpError extends Error {

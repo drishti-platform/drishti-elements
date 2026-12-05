@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-chart-core": "../drishti-chart-core/drishti_chart_core.js"};
+  var needs = {"drishti-values": "../drishti-values/drishti_values.js", "drishti-chart-core": "../drishti-chart-core/drishti_chart_core.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -38,7 +38,7 @@
   /* ---- src/drishti_chart-vega.js ---- */
   __m["src/drishti_chart-vega.js"] = (function () {
     var compileCondition = __lib("drishti-chart-core").compileCondition, rowsOf = __lib("drishti-chart-core").rowsOf, num = __lib("drishti-chart-core").num, chartIn = __lib("drishti-chart-core").chartIn;
-    var reduceValues = __lib("drishti-core").aggregate, aggFunc = __lib("drishti-core").aggFunc;
+    var reduceValues = __lib("drishti-values").aggregate, aggFunc = __lib("drishti-values").aggFunc;
     const AGG_NAME = { mean: 'avg', average: 'avg' };
     const median = (a) => { if (!a.length) { return null; } const s = a.slice().sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
     const agg = (name, values) => (name === 'median' ? median(values) : reduceValues(values, aggFunc(AGG_NAME[name] || name) ? AGG_NAME[name] || name : 'sum'));

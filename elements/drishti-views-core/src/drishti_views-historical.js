@@ -19,8 +19,9 @@
    actionsDisabled (a past view is read only) the panels' action buttons and form submits are disabled and a trigger that would write is
    refused with a blocked event {panel, trigger, why: "historical"}; reading (rows, marks, controls) goes on. It sits beside the frozen state
    of a deleted view and does not replace it. The view asks nothing of the past: the host reads it (the view's address, the bind) and paints. */
-import { h } from '../../drishti-core/src/drishti_index.js';
-import { ASOF_TOPIC, asOfLabel, bus as sharedBus } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { ASOF_TOPIC, asOfLabel } from '../../drishti-values/src/drishti_index.js';
+import { bus as sharedBus } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The triggers that write (refused in a read-only past view). */
 export const WRITING_TRIGGERS = Object.freeze(['action', 'submit', 'row-action', 'menu-action']);

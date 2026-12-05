@@ -20,7 +20,7 @@
    A scope other than the page is an adapter the hub is given (the connection gives 'server', the tab channel gives 'tabs'): it sends
    what the hub publishes and hands what it receives to receive(); the hub delivers each message to every subscription that matches it,
    once, from whichever scope brought it. The library's own events are messages too, on '$events.*' topics of the Events' own bus. */
-import { bus as pageBus, EventBus, loaded, loadPart } from '../../drishti-core/src/drishti_index.js';
+import { bus as pageBus, EventBus, loaded, loadPart } from '../../drishti-kernel/src/drishti_index.js';
 import { EventError, TimeoutError, AbortError, makeMessage, isMessage, IdMaker, checkTopic, checkPattern, isOwnTopic, matches,
   patternsOverlap, specificity, Kinds } from './drishti_envelope.js';
 import { systemClock } from './drishti_timing.js';

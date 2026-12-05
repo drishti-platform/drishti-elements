@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js", "drishti-views-kinds": "../drishti-views-kinds/drishti_views_kinds.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js", "drishti-views-kinds": "../drishti-views-kinds/drishti_views_kinds.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_tabletools-menu.js ---- */
   __m["src/drishti_tabletools-menu.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
     var say = __lib("drishti-views-core").say;
     function headMenu(view, col, opener) {
       const ctx = view.ctx, doc = ctx.doc, m = ctx.messages;
@@ -89,10 +89,10 @@
   })();
   /* ---- src/drishti_tabletools-tree.js ---- */
   __m["src/drishti_tabletools-tree.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-kernel").h;
     var drawCell = __lib("drishti-views-core").drawCell, toneClass = __lib("drishti-views-core").toneClass;
     var cellLabel = __lib("drishti-views-kinds").cellLabel;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     function readTree(panel, ctx) {
       const d = panel.data || {}, doc = ctx.doc, cols = list(d.columns).map(String), expand = Number.isInteger(d.expand) ? d.expand : 0, rows = [];
       const add = (r, parent, depth, kids) => {

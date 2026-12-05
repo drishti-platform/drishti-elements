@@ -4,7 +4,9 @@
   "summary": "Spans: a trace, a Gantt chart and a timeline of one shared time axis",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
     "drishti-tree-core"
   ],
   "css": [

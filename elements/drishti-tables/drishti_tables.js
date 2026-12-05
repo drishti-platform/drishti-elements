@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_doc-behave.js ---- */
   __m["src/drishti_doc-behave.js"] = (function () {
-    var textSortKey = __lib("drishti-core").textSortKey, compareTextKeys = __lib("drishti-core").compareTextKeys;
+    var textSortKey = __lib("drishti-values").textSortKey, compareTextKeys = __lib("drishti-values").compareTextKeys;
     function pageInfo(total, page, size) {
       const pages = Math.max(1, Math.ceil(total / size)), p = Math.max(0, Math.min(page, pages - 1));
       const first = p * size, last = Math.min(total, first + size);
@@ -213,9 +213,9 @@
   })();
   /* ---- src/drishti_doc-console.js ---- */
   __m["src/drishti_doc-console.js"] = (function () {
-    var textSortKey = __lib("drishti-core").textSortKey, compareTextKeys = __lib("drishti-core").compareTextKeys;
+    var textSortKey = __lib("drishti-values").textSortKey, compareTextKeys = __lib("drishti-values").compareTextKeys;
     var rowSelection = __m["src/drishti_doc-select.js"].rowSelection;
-    var selectElement = __lib("drishti-inputs").selectElement;
+    var selectElement = __lib("drishti-inputs-core").selectElement;
     var SIZES = [25, 50, 100, 250];
     var MIN_FIT = 5;
     const NO_FILTERS = { attach: () => ({ prepare: () => {}, pass: () => true, active: () => false, clear: () => {} }), say: () => {}, close: () => {} };
@@ -569,8 +569,9 @@
   })();
   /* ---- src/drishti_doc-table.js ---- */
   __m["src/drishti_doc-table.js"] = (function () {
-    var h = __lib("drishti-core").h, roundHalfUp = __lib("drishti-core").roundHalfUp, endpoint = __lib("drishti-core").endpoint;
-    var str = __lib("drishti-core").asText;
+    var h = __lib("drishti-kernel").h, endpoint = __lib("drishti-kernel").endpoint;
+    var roundHalfUp = __lib("drishti-values").roundHalfUp;
+    var str = __lib("drishti-kernel").asText;
     const defTone = (c) => (c && c.tone ? ' t-' + c.tone : '');
     function flat(out, c) {
       if (c === null || c === undefined || c === false) { return out; }
@@ -714,7 +715,7 @@
   })();
   /* ---- src/drishti_plain-render.js ---- */
   __m["src/drishti_plain-render.js"] = (function () {
-    var escapeHtml = __lib("drishti-core").escapeHtml;
+    var escapeHtml = __lib("drishti-kernel").escapeHtml;
     function renderWindow(grid) {
       const vp = grid.viewport, rows = vp.rows(), shown = grid.shownColumns();
       const pinned = shown.filter((c) => c.pinned), center = shown.filter((c) => !c.pinned);

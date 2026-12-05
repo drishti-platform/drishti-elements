@@ -17,12 +17,13 @@
    figure, its change, its unit and caption), markdown (text in a basic markup: headings, emphasis, code, lists, links; built as DOM
    nodes, never HTML), links (related things, each with its badge and status) and timeline (dated events, in the producer's order). Every figure is
    the producer's text; nothing is formatted or computed here. A kind whose cells keep their count updates them in place (the live path). */
-import { h, formatCount } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { formatCount } from '../../drishti-values/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
 import { drawCell, updateCell, linkTo, safeHref, toneClass, say } from './drishti_views-cells.js';
 import { marksOf, clickable } from './drishti_views-state.js';
 import { inertText, inertLink } from './drishti_views-inert-text.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The words of the link statuses (a status outside them is drawn as its own word). */
 export const LINK_STATUS = Object.freeze({ resolved: 'resolved', pending: 'pending', missing: 'missing', denied: 'no access', inactive: 'inactive' });

@@ -18,9 +18,9 @@
    own members by the aggregation of its column (a non-additive column's group figure is left to the server: null, and listed); the
    display is one typed array of codes (a row number, or a group). Rows have ids (getRowId), so selection and transactions follow a row
    wherever sorting moves it. */
-import { EventBus } from '../../drishti-core/src/drishti_index.js';
+import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
 import { getValue } from './drishti_columns.js';
-import { compareRows, compareValues, rowFilter, isBlank } from '../../drishti-core/src/drishti_index.js';
+import { compareRows, compareValues, rowFilter, isBlank } from '../../drishti-values/src/drishti_index.js';
 import { aggFunc } from './drishti_aggregate.js';
 import { memberText, SEP } from './drishti_pivot.js';
 import { buildTree, flattenTree, treeRow } from './drishti_tree-data.js';

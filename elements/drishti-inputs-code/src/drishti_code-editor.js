@@ -19,7 +19,7 @@
    the gutter, and the problems listed under the editor, each a link to its line), read-only, and a diff view (CodeDiff: side by side
    or unified, highlighted by the same languages, without CodeMirror). Until CodeMirror is on the page the text sits in a plain text
    area, so the value is never lost. */
-import { staticUrl, loadScript, loadStyle, announce, h } from '../../drishti-core/src/drishti_index.js';
+import { staticUrl, loadScript, loadStyle, announce, h } from '../../drishti-kernel/src/drishti_index.js';
 import { modes, defineModes, tokens } from './drishti_code-modes.js';
 import { jsonComplete, jsonLint } from './drishti_code-json.js';
 import { wordAt, completions, insertText, lineDiff, sideBySide, diffStats } from './drishti_code-text.js';

@@ -15,7 +15,8 @@
  */
 /* The group of contract 1.5: panels nested, once or once per element of the Sutra's each. Each item is a section (titled when the Sutra gave groupTitle) holding its
    panels in their own frames; the layout (stack, columns, grid over twelve columns) is the stylesheet's. Nesting stops at four. */
-import { h, formatCount } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { formatCount } from '../../drishti-values/src/drishti_index.js';
 import { say } from '../../drishti-views-core/src/drishti_index.js';
 import { MAX_NESTING } from '../../drishti-views-kinds/src/drishti_index.js';
 

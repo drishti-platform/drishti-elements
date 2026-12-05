@@ -17,7 +17,7 @@
    a transport message holds one frame or a list of them (a batch). Within a version unknown fields and unknown frame types are ignored
    and counted, so both sides can add. Everything received is checked before use (the type, the topic's grammar, an id's length, the
    size): it is data, never code. The written contract is the design's section 8 (later CONTRACTS.md, "The events contract"). */
-import { isTopic } from '../../drishti-core/src/drishti_index.js';
+import { isTopic } from '../../drishti-kernel/src/drishti_index.js';
 import { makeMessage, MAX_ID_LENGTH } from './drishti_envelope.js';
 
 /** The protocol's version. */

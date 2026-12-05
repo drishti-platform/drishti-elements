@@ -12,7 +12,12 @@
     "drishti-grid-view",
     "drishti-grid-ag",
     "drishti-grid-live",
-    "drishti-visual"
+    "drishti-visual",
+    "drishti-kernel",
+    "drishti-keys",
+    "drishti-values",
+    "drishti-inputs-core",
+    "drishti-inputs-forms"
   ],
   "css": [
     "elements/drishti-grid/drishti_grid.css",

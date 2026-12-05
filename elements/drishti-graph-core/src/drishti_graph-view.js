@@ -19,7 +19,9 @@
    types drawn or not, the encodings, the layout, the mode and the density, Explain (the host's hook, drawn by drishti-core's
    renderExplain), export (PNG, SVG, CSV, JSON), the adjacency table, live changes drawn at most once a throttle window, the terminal's
    command line, and the state for a host to keep. */
-import { h, renderExplain, announce, download as saveFile, selectionTopic, bus as sharedBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
+import { h, announce, selectionTopic, bus as sharedBus } from '../../drishti-kernel/src/drishti_index.js';
+import { renderExplain, DENSITIES } from '../../drishti-visual/src/drishti_index.js';
+import { download as saveFile } from '../../drishti-values/src/drishti_index.js';
 import { GraphBase } from './drishti_graph-base.js';
 import { GRAPH_MODES, answerLine, inspectorContent, renderCaption } from './drishti_graph-chrome.js';
 import { shortestPath } from './drishti_graph-algo.js';

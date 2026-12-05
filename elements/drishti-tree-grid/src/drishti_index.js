@@ -15,7 +15,7 @@
  */
 /* drishti-tree-grid: the indented tree with measures, on drishti-grid's tree data (TreeGrid, the grid layout of drishti-tree-core's Tree, which it adds to the
    registry under 'tree.layout' as it loads), and the table tree (a server's tree table read as the tree grid or the org chart). */
-import { provide } from '../../drishti-core/src/drishti_index.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 import { TreeGrid } from './drishti_tree-grid.js';
 
 export { gridRows, TreeGrid } from './drishti_tree-grid.js';

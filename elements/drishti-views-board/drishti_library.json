@@ -4,7 +4,9 @@
   "summary": "Board: cards in columns and lanes",
   "entry": "src/drishti_board.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
     "drishti-views-core"
   ],
   "css": [

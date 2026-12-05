@@ -4,7 +4,9 @@
   "summary": "Threads: a discussion over a dataset",
   "entry": "src/drishti_threads.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
     "drishti-views-core"
   ],
   "css": [

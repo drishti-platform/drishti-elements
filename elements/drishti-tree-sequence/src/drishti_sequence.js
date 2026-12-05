@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-tree's sequence part (a sequence diagram (participants, lifelines, events, statuses; lane T)); loaded beside the bundle by loadPart('drishti-tree', 'sequence') only when a page draws it. */
-import { LINE_STYLES, LINE_ENDS } from '../../drishti-core/src/drishti_index.js';
+import { LINE_STYLES, LINE_ENDS } from '../../drishti-kernel/src/drishti_index.js';
 import { Sequence } from './drishti_sequence-view.js';
 import { SequenceModel } from './drishti_sequence-model.js';
 import { defineSequenceElement } from './drishti_sequence-element.js';

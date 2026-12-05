@@ -20,7 +20,7 @@
    With allowFree, typed text that is not an option is a value of its own. With an `input` of the page's own, the combobox draws its list
    under that field (wrapped in place, its listeners and value kept); `suggest` makes it a type-ahead only: the field's text stays the
    page's (never put back or cleared), a pick is a change with its option, and Enter or Escape with the list closed reach the page. */
-import { announce } from '../../drishti-core/src/drishti_index.js';
+import { announce } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, Listbox, Popover, normalizeOptions, searchOptions, uid } from './drishti_inputs-dom.js';
 
 /**

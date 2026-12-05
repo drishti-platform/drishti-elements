@@ -4,7 +4,8 @@
   "summary": "Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core"
+    "drishti-kernel",
+    "drishti-values"
   ],
   "css": [
     "elements/drishti-inputs-core/drishti_inputs-core.css",

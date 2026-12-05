@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-events-core": "../drishti-events-core/drishti_events_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-events-core": "../drishti-events-core/drishti_events_core.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -449,7 +449,7 @@
   /* ---- src/drishti_transport-sse.js ---- */
   __m["src/drishti_transport-sse.js"] = (function () {
     var EventError = __lib("drishti-events-core").EventError, SERVER_FRAMES = __lib("drishti-events-core").SERVER_FRAMES;
-    var fetcher = __lib("drishti-core").fetcher;
+    var fetcher = __lib("drishti-kernel").fetcher;
     function parseSse(text) {
       const events = [];
       const blocks = String(text).replace(/\r\n?/g, '\n').split('\n\n');
@@ -578,7 +578,7 @@
   })();
   /* ---- src/drishti_connection.js ---- */
   __m["src/drishti_connection.js"] = (function () {
-    var ELEMENTS_VERSION = __lib("drishti-core").ELEMENTS_VERSION, endpoint = __lib("drishti-core").endpoint, isTopic = __lib("drishti-core").isTopic;
+    var ELEMENTS_VERSION = __lib("drishti-kernel").ELEMENTS_VERSION, endpoint = __lib("drishti-kernel").endpoint, isTopic = __lib("drishti-kernel").isTopic;
     var EventError = __lib("drishti-events-core").EventError, makeMessage = __lib("drishti-events-core").makeMessage, matches = __lib("drishti-events-core").matches, Backoff = __lib("drishti-events-core").Backoff, Heartbeat = __lib("drishti-events-core").Heartbeat, PROTOCOL_VERSION = __lib("drishti-events-core").PROTOCOL_VERSION, SUBPROTOCOL = __lib("drishti-events-core").SUBPROTOCOL, CLOSE_CODES = __lib("drishti-events-core").CLOSE_CODES, decodeFrames = __lib("drishti-events-core").decodeFrames, checkFrame = __lib("drishti-events-core").checkFrame, messageOf = __lib("drishti-events-core").messageOf, rawMessage = __lib("drishti-events-core").rawMessage, encodeFrames = __lib("drishti-events-core").encodeFrames;
     var websocketTransport = __m["src/drishti_transport-ws.js"].websocketTransport;
     var Outbox = __m["src/drishti_outbox.js"].Outbox;
@@ -1262,7 +1262,7 @@
   })();
   /* ---- src/drishti_shared-hub.js ---- */
   __m["src/drishti_shared-hub.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus;
+    var EventBus = __lib("drishti-kernel").EventBus;
     var EventError = __lib("drishti-events-core").EventError, checkPattern = __lib("drishti-events-core").checkPattern, MAX_ID_LENGTH = __lib("drishti-events-core").MAX_ID_LENGTH, systemClock = __lib("drishti-events-core").systemClock, createEvents = __lib("drishti-events-core").createEvents, wireOf = __lib("drishti-events-core").wireOf, messageFromWire = __lib("drishti-events-core").messageFromWire, broadcastChannelOf = __lib("drishti-events-core").broadcastChannelOf, locksOf = __lib("drishti-events-core").locksOf, Leader = __lib("drishti-events-core").Leader;
     var Connection = __m["src/drishti_connection.js"].Connection;
     const HUB_TIMING = Object.freeze({ aliveMs: 5000, forgetMs: 15000, authMs: 10000 });
@@ -1729,7 +1729,8 @@
   })();
   /* ---- src/drishti_status.js ---- */
   __m["src/drishti_status.js"] = (function () {
-    var h = __lib("drishti-core").h, showState = __lib("drishti-core").showState, formatCount = __lib("drishti-core").formatCount;
+    var h = __lib("drishti-kernel").h;
+    var showState = __lib("drishti-values").showState, formatCount = __lib("drishti-values").formatCount;
     var hlcWall = __lib("drishti-events-core").hlcWall;
     const ANNOUNCE_EVERY_MS = 5000;
     const NOTE_SHOWN_MS = 8000;

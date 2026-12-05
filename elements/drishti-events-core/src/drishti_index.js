@@ -17,7 +17,7 @@
    (and 'server', which drishti-events-link connects); one object, Events, routes. Topics with wildcards ('prices.*', 'prices.>'), publish and subscribe, request and reply,
    streams as async iterators, typed topics and checked kinds, the library's own events as '$events.*' topics, the frame protocol, flow control into a grid, metrics and the
    trace, and one clock for every timer (testClock in tests). The server's side (connection, outbox, transports, the shared hub) is drishti-events-link. */
-import { segment as coreSegment } from '../../drishti-core/src/drishti_index.js';
+import { segment as coreSegment } from '../../drishti-kernel/src/drishti_index.js';
 
 export { SCOPES, OWN_TOPICS, DEFAULT_LIMITS, Events, ScopedEvents, Topic, createEvents, covers } from './drishti_events-hub.js';
 export { SUBSCRIPTION_STATES, Subscription } from './drishti_subscription.js';

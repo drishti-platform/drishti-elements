@@ -12,7 +12,10 @@
     "drishti-chart-panels",
     "drishti-chart-vega",
     "drishti-maps",
-    "drishti-chart-maps"
+    "drishti-chart-maps",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-inputs-core"
   ],
   "css": [
     "elements/drishti-chart/drishti_chart.css"

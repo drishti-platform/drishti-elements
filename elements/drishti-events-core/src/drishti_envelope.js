@@ -16,7 +16,7 @@
 /* The message envelope and the words around it: the errors (EventError, TimeoutError, AbortError, in the shape of drishti-core's error
    contract: a code and words), message ids (sortable by time, random per page), the topic grammar's checks (the grammar and its one
    matcher are drishti-core's), what a pattern has in common with another (routes), the registry of kinds and the small shape checker. */
-import { isTopic, isPattern, topicMatches } from '../../drishti-core/src/drishti_index.js';
+import { isTopic, isPattern, topicMatches } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * A failure of drishti-events, in words: a code and the detail.

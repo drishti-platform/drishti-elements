@@ -17,7 +17,7 @@
    when the node is first opened, and a selection kept compact: a node checked means everything under it, so a desk with all its books
    checked is the desk, and a branch never loaded can be checked whole. Each node reads checked, mixed (some below it are) or unchecked.
    Search keeps the matches and their ancestors (opened), from the loaded levels or through a server hook. Pure; runs under Node. */
-import { searchWords } from '../../drishti-core/src/drishti_index.js';
+import { searchWords } from '../../drishti-values/src/drishti_index.js';
 
 /**
  * @typedef {Object} TreeNode

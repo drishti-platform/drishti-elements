@@ -17,8 +17,8 @@
    is theirs); the menus (each a mega panel of columns of items, the current one marked); then the tools: the server, approvals, the inbox, the packs shown,
    the theme, Live and the person's menu. Signed out: the brand, the public links, the theme, the way in and Sign in. A tool without the host's address is a
    button that raises the tool event. */
-import { h } from '../../drishti-core/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 
 /** The brand: the model's logo, else the host's mark, and the product's name; a link home. */

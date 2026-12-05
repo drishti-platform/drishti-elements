@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-chart-core": "../drishti-chart-core/drishti_chart_core.js", "drishti-maps": "../drishti-maps/drishti_maps.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-chart-core": "../drishti-chart-core/drishti_chart_core.js", "drishti-maps": "../drishti-maps/drishti_maps.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -151,11 +151,12 @@
   })();
   /* ---- src/drishti_map-view.js ---- */
   __m["src/drishti_map-view.js"] = (function () {
-    var h = __lib("drishti-core").h, showState = __lib("drishti-core").showState, ToastTray = __lib("drishti-core").ToastTray, drishtiUrl = __lib("drishti-core").url, fetcher = __lib("drishti-core").fetcher;
+    var h = __lib("drishti-kernel").h, ToastTray = __lib("drishti-kernel").ToastTray, drishtiUrl = __lib("drishti-kernel").url, fetcher = __lib("drishti-kernel").fetcher;
+    var showState = __lib("drishti-values").showState;
     var isRegionLevel = __lib("drishti-maps").isRegionLevel, regionName = __lib("drishti-maps").regionName, createGeoLoader = __lib("drishti-maps").createGeoLoader, fitView = __lib("drishti-maps").fitView;
     var buildMap = __m["src/drishti_chart-map.js"].buildMap;
     var rowsOf = __lib("drishti-chart-core").rowsOf, tooltipElement = __lib("drishti-chart-core").tooltipElement;
-    var selectElement = __lib("drishti-inputs").selectElement;
+    var selectElement = __lib("drishti-inputs-core").selectElement;
     const MAP_MODES = Object.freeze(['ranking', 'table']);
     const loaders = new Map();
     function geoLoader(base, fetchJson) {

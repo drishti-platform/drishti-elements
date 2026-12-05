@@ -17,7 +17,7 @@
    Nodes, Edges and Path tabs of the table mode  with its filter, "selected only" and "Select these on the graph", and the adjacency
    table, the text alternative (▦). The Nodes table and the graph select each other's rows (a selection that came from the other side is
    not sent back); a row click flies the view to the node. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { Grid, VIEW_EVENTS } from '../../drishti-grid-view/src/drishti_index.js';
 import { GRID_EVENTS } from '../../drishti-grid-model/src/drishti_index.js';
 import { nodeColumns, adjacencyRows } from '../../drishti-graph-core/src/drishti_index.js';

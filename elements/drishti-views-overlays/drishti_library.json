@@ -4,7 +4,7 @@
   "summary": "Overlays: dialogs, drawers, the form answer, menus",
   "entry": "src/drishti_overlays.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
     "drishti-views-core"
   ],
   "css": [

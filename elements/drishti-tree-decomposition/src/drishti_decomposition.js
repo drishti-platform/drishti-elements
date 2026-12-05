@@ -17,8 +17,8 @@
    column head. Every number comes from the host's load() (the pivot engine's own, for that node's slice): this file draws them and adds up
    nothing. A split of a measure that does not add says "Σ standalone − diversification = node" with the server's figures; a component measure
    is shown beside the standalone one. */
-import { formatCompact, formatNumber } from '../../drishti-core/src/drishti_index.js';
-import { SVG_NS as NS } from '../../drishti-core/src/drishti_index.js';
+import { formatCompact, formatNumber } from '../../drishti-values/src/drishti_index.js';
+import { SVG_NS as NS } from '../../drishti-kernel/src/drishti_index.js';
 
 
 /**

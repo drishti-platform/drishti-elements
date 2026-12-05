@@ -4,7 +4,8 @@
   "summary": "The decomposition tree",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core"
+    "drishti-kernel",
+    "drishti-values"
   ],
   "css": [
     "elements/drishti-tree-decomposition/drishti_tree-decomposition.css"

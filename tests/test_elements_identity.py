@@ -57,7 +57,7 @@ def allowed() -> set[str]:
 #: name pays it once; a page that names the fine libraries pays only the wrappers of the ones it loads. Only a package that adds a member may raise it.
 PACK_GROWTH = {"drishti-core": 26000, "drishti-chart": 10000}   # M06: the chart, a pack of four, measured +9.3 KB
 #: A lazy part that became a library is one file of the library and the old key's stub (M06: the chart's report part, +1.5 KB; a part's wrapper reads one name more of the kernel)
-PART_GROWTH = {"drishti-chart:report": 2000, "drishti-chart:geo": 12500, "drishti-events:inspector": 500, "drishti-events:mock": 600, "drishti-events:worker": 300, "drishti-views:dense": 400, "drishti-views:tabletools": 500}   # M06: geo, +0.3 KB, takes the finite-number test from the kernel; M07: the part is the alias stub of drishti-maps, its 13 KB are the library
+PART_GROWTH = {"drishti-chart:report": 2000, "drishti-chart:geo": 12500, "drishti-events:inspector": 500, "drishti-events:mock": 600, "drishti-events:worker": 450, "drishti-inputs:approval": 200, "drishti-views:pages": 100, "drishti-views:dense": 400, "drishti-views:tabletools": 500}   # M12: the narrowed imports name the library each name comes from, a few bytes a line; M06: geo, +0.3 KB, takes the finite-number test from the kernel; M07: the part is the alias stub of drishti-maps, its 13 KB are the library
 
 
 #: A library whose eager closure is meant to SHRINK (a requires named in fine libraries): it may weigh less than in 3.6.0, never more. M11: the designer

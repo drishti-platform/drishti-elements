@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,9 +37,9 @@
   var __m = {};
   /* ---- src/drishti_views-present.js ---- */
   __m["src/drishti_views-present.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-kernel").h;
     var drawCell = __lib("drishti-views-core").drawCell, cellMask = __lib("drishti-views-core").cellMask, say = __lib("drishti-views-core").say, drawnCell = __lib("drishti-views-core").drawnCell, drawsOf = __lib("drishti-views-core").drawsOf, marksOf = __lib("drishti-views-core").marksOf, hasEffects = __lib("drishti-views-core").hasEffects;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     const textOf = (c) => (c && typeof c.text === 'string' ? c.text.trim() : '');
     const shown = (c) => !!cellMask(c) || !!textOf(c);
     class PresentView {

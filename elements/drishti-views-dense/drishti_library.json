@@ -4,7 +4,7 @@
   "summary": "Dense screens: tiles, a line or chips",
   "entry": "src/drishti_dense.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
     "drishti-views-core"
   ],
   "budget": {

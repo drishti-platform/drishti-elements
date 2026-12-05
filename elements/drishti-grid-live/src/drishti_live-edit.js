@@ -22,8 +22,9 @@
    gets no edit control. The held-changes tray (the column `state`: released or rejected) is decided the same way; a rejection asks its reason.
    LiveNotices is the other half of the live panel: the paused and stale banners from the schema and "N new" when rows arrive while the page
    is scrolled down. */
-import { h, announce, noticeSlot } from '../../drishti-core/src/drishti_index.js';
-import { Form } from '../../drishti-inputs/src/drishti_index.js';
+import { h, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { noticeSlot } from '../../drishti-values/src/drishti_index.js';
+import { Form } from '../../drishti-inputs-forms/src/drishti_index.js';
 import { editorFor, checkRule, checkChange, buildChange, mayEdit, outcome, changedWords, reasonMode, PendingChanges } from './drishti_live-edit-model.js';
 
 const show = (v) => (v === null || v === undefined || v === '' ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v));

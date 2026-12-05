@@ -18,7 +18,7 @@
    Division › Desk › Book); then the fields by display folder; the measures by folder (Σ); then "More fields", collapsed: the columns a
    hierarchy's levels are built from and the long tail. What a pick does to the wells (a level on or off, a field in or out, another value)
    is here too, so the line and the panes behave the same. */
-import { FieldPicker } from '../../drishti-inputs/src/drishti_index.js';
+import { FieldPicker } from '../../drishti-inputs-core/src/drishti_index.js';
 
 const NAMES = { filters: 'Filters', rows: 'Rows', columns: 'Columns', values: 'Values' };
 const HINTS = { rows: 'pick a hierarchy, then its levels; or a field', columns: 'what goes across', filters: 'what the view keeps',

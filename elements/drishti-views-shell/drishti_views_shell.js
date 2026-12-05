@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,8 +37,8 @@
   var __m = {};
   /* ---- src/drishti_shell-bar.js ---- */
   __m["src/drishti_shell-bar.js"] = (function () {
-    var h = __lib("drishti-core").h;
-    var list = __lib("drishti-core").asList;
+    var h = __lib("drishti-kernel").h;
+    var list = __lib("drishti-kernel").asList;
     function brand(sh) {
       const doc = sh.doc, b = sh.m.brand || {}, u = sh.m.user || {}, path = sh.m.path || '';
       let home = sh.route('home', {}) || sh.addr('/');
@@ -249,7 +249,7 @@
   })();
   /* ---- src/drishti_shell-icons.js ---- */
   __m["src/drishti_shell-icons.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-kernel").h;
     const NEAR = Object.freeze({
       'person': 'user', 'people': 'users', 'question': 'help-circle', 'info': 'info', 'sliders': 'settings', 'sliders2': 'settings', 'gear': 'settings',
       'gear-wide-connected': 'settings', 'house': 'home', 'palette': 'image', 'patch-check': 'check-circle', 'box-seam': 'archive', 'box-arrow-right': 'log-out',
@@ -296,8 +296,8 @@
   })();
   /* ---- src/drishti_shell-parts.js ---- */
   __m["src/drishti_shell-parts.js"] = (function () {
-    var h = __lib("drishti-core").h, loadPart = __lib("drishti-core").loadPart;
-    var list = __lib("drishti-core").asList;
+    var h = __lib("drishti-kernel").h, loadPart = __lib("drishti-kernel").loadPart;
+    var list = __lib("drishti-kernel").asList;
     function currentOf(items, section, path) {
       if (section) {
         const s = String(section), last = s.split('.').pop(), joined = s.replace(/\./g, '-');
@@ -398,7 +398,7 @@
   })();
   /* ---- src/drishti_shell-view.js ---- */
   __m["src/drishti_shell-view.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, safeUrl = __lib("drishti-core").safeUrl, url = __lib("drishti-core").url, setTheme = __lib("drishti-core").setTheme, themes = __lib("drishti-core").themes, THEME_STORAGE_KEY = __lib("drishti-core").THEME_STORAGE_KEY, openDialog = __lib("drishti-core").openDialog, closeDialog = __lib("drishti-core").closeDialog, loadPart = __lib("drishti-core").loadPart;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, safeUrl = __lib("drishti-kernel").safeUrl, url = __lib("drishti-kernel").url, setTheme = __lib("drishti-kernel").setTheme, themes = __lib("drishti-kernel").themes, THEME_STORAGE_KEY = __lib("drishti-kernel").THEME_STORAGE_KEY, openDialog = __lib("drishti-kernel").openDialog, closeDialog = __lib("drishti-kernel").closeDialog, loadPart = __lib("drishti-kernel").loadPart;
     var say = __lib("drishti-views-core").say;
     var Menus = __m["src/drishti_shell-menus.js"].Menus;
     var slotIcon = __m["src/drishti_shell-icons.js"].slotIcon, fillIcons = __m["src/drishti_shell-icons.js"].fillIcons;

@@ -4,7 +4,8 @@
   "summary": "Date, date-range, time and date-time pickers with holiday calendars",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
     "drishti-inputs-core"
   ],
   "css": [

@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js", "drishti-views-kinds": "../drishti-views-kinds/drishti_views_kinds.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js", "drishti-views-kinds": "../drishti-views-kinds/drishti_views_kinds.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,10 +37,10 @@
   var __m = {};
   /* ---- src/drishti_makers-chart.js ---- */
   __m["src/drishti_makers-chart.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
     var say = __lib("drishti-views-core").say, toneClass = __lib("drishti-views-core").toneClass, linkTo = __lib("drishti-views-core").linkTo;
-    var str = __lib("drishti-core").asText;
-    var list = __lib("drishti-core").asList;
+    var str = __lib("drishti-kernel").asText;
+    var list = __lib("drishti-kernel").asList;
     const SWATCHES = ['link', 'accent', 'ok', 'neg', 'warn', 'bad', 'muted', 'ink'];
     const TONES = new Set(SWATCHES.concat(['pos']));
     function legendOf(ctx, kind, d) {
@@ -155,10 +155,11 @@
   })();
   /* ---- src/drishti_makers-data.js ---- */
   __m["src/drishti_makers-data.js"] = (function () {
-    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount;
+    var h = __lib("drishti-kernel").h;
+    var formatCount = __lib("drishti-values").formatCount;
     var say = __lib("drishti-views-core").say, valueText = __lib("drishti-views-core").valueText, rowKey = __lib("drishti-views-core").rowKey, derive = __lib("drishti-views-core").derive, engineAgg = __lib("drishti-views-core").engineAgg;
     var gridColumns = __lib("drishti-views-kinds").gridColumns, gridChart = __lib("drishti-views-kinds").gridChart, chartSpec = __lib("drishti-views-kinds").chartSpec;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     const SEP = '\u001f';
     const maker = (lib, make) => ({ lib, make });
     function later(ctx, fn) {
@@ -335,10 +336,11 @@
   })();
   /* ---- src/drishti_makers-drill.js ---- */
   __m["src/drishti_makers-drill.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, formatCount = __lib("drishti-core").formatCount;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
+    var formatCount = __lib("drishti-values").formatCount;
     var say = __lib("drishti-views-core").say;
     var tableView = __lib("drishti-views-kinds").tableView, cellText = __lib("drishti-views-kinds").cellText;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     const isObj = (x) => !!x && typeof x === 'object';
     class DrillView {
       constructor(body, panel, ctx) {
@@ -423,7 +425,7 @@
   __m["src/drishti_makers-flow.js"] = (function () {
     var valueText = __lib("drishti-views-core").valueText;
     var FLOW_REQUIRED = __lib("drishti-views-kinds").FLOW_REQUIRED;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     const FIELD_KEYS = ['id', 'start', 'end', 'parent', 'label', 'status', 'kind', 'after', 'from', 'to', 'at', 'critical', 'author', 'thread', 'role', 'state', 'labels', 'body', 'column', 'title', 'lane', 'measure'];
     function need(kind, d, ds) {
       const missing = FLOW_REQUIRED[kind].filter((k) => typeof d[k] !== 'string' || !d[k]);
@@ -523,10 +525,11 @@
   })();
   /* ---- src/drishti_makers-menu.js ---- */
   __m["src/drishti_makers-menu.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, formatCount = __lib("drishti-core").formatCount, textSortKey = __lib("drishti-core").textSortKey, compareTextKeys = __lib("drishti-core").compareTextKeys;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
+    var formatCount = __lib("drishti-values").formatCount, textSortKey = __lib("drishti-values").textSortKey, compareTextKeys = __lib("drishti-values").compareTextKeys;
     var say = __lib("drishti-views-core").say;
     var parseCondition = __lib("drishti-views-kinds").parseCondition, cellPasses = __lib("drishti-views-kinds").cellPasses, labelOf = __lib("drishti-views-kinds").cellLabel, PAGE_ROWS = __lib("drishti-views-kinds").PAGE_ROWS;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     const BLANK = '\u0000';
     const tbtn = buttonEl;
     function columnMenu(view, col, opener) {
@@ -592,9 +595,10 @@
   })();
   /* ---- src/drishti_makers-pivot.js ---- */
   __m["src/drishti_makers-pivot.js"] = (function () {
-    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount;
+    var h = __lib("drishti-kernel").h;
+    var formatCount = __lib("drishti-values").formatCount;
     var say = __lib("drishti-views-core").say, drawCell = __lib("drishti-views-core").drawCell, clickable = __lib("drishti-views-core").clickable, tbtn = __lib("drishti-views-core").tbtn;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     class PivotView {
       constructor(body, panel, ctx) {
         this.ctx = ctx;
@@ -683,7 +687,7 @@
   })();
   /* ---- src/drishti_makers-states.js ---- */
   __m["src/drishti_makers-states.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-kernel").h;
     var say = __lib("drishti-views-core").say, toneClass = __lib("drishti-views-core").toneClass;
     function phoneBody(ctx, panel) {
       const doc = ctx.doc, ph = panel.phone, sp = ph.spark;

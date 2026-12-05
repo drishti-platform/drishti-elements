@@ -18,10 +18,11 @@
    when the picker is for business dates (the default), the shortcuts a risk person uses (the business date, T-1, the previous
    month-end), min and max. The keys are the date grid's (WAI-ARIA): arrows a day or a week, Page Up and Down a month (with Shift a year),
    Home and End the week's ends, Enter or Space picks, Escape closes. CalendarView, the month grid, also serves the range picker. */
-import { formatDate, isoDate, parseDate, announce } from '../../drishti-core/src/drishti_index.js';
+import { formatDate, isoDate, parseDate } from '../../drishti-values/src/drishti_index.js';
+import { announce } from '../../drishti-kernel/src/drishti_index.js';
 import { calendar, monthGrid, parseDateInput, shiftDate } from './drishti_calendar.js';
 import { InputBase, Popover, uid } from '../../drishti-inputs-core/src/drishti_index.js';
-import { MONTHS as MONTH } from '../../drishti-core/src/drishti_index.js';
+import { MONTHS as MONTH } from '../../drishti-values/src/drishti_index.js';
 
 const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 

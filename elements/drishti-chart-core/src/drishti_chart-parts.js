@@ -17,7 +17,7 @@
    data table (the accessible alternative of every chart, and what CSV exports), the legend's entries, the outline of selected marks
    (linked with a grid's selection), the zoom (an overview window under the chart and drag-to-zoom), and the SVG of a chart drawn off
    screen. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { formatterFor, alpha, textStyle } from './drishti_chart-theme.js';
 
 /**

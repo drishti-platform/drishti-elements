@@ -4,7 +4,7 @@
   "summary": "The graph's tables on drishti-grid, added to the graph through graph.panel",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
     "drishti-graph-core",
     "drishti-grid-model",
     "drishti-grid-view"

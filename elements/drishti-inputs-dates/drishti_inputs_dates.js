@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,7 +37,8 @@
   var __m = {};
   /* ---- src/drishti_calendar.js ---- */
   __m["src/drishti_calendar.js"] = (function () {
-    var parseDate = __lib("drishti-core").parseDate, isoDate = __lib("drishti-core").isoDate, daysInMonth = __lib("drishti-core").daysInMonth, today = __lib("drishti-core").today, pad = __lib("drishti-core").pad;
+    var parseDate = __lib("drishti-values").parseDate, isoDate = __lib("drishti-values").isoDate, daysInMonth = __lib("drishti-values").daysInMonth, today = __lib("drishti-values").today;
+    var pad = __lib("drishti-kernel").pad;
     const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
     const CALENDAR_RULES = Object.freeze({
       US: [{ name: 'New Year\'s Day', fixed: '01-01', roll: 'nearest' }, { name: 'Martin Luther King Jr. Day', nth: 3, weekday: 1, month: 1 },
@@ -249,10 +250,11 @@
   })();
   /* ---- src/drishti_date-picker.js ---- */
   __m["src/drishti_date-picker.js"] = (function () {
-    var formatDate = __lib("drishti-core").formatDate, isoDate = __lib("drishti-core").isoDate, parseDate = __lib("drishti-core").parseDate, announce = __lib("drishti-core").announce;
+    var formatDate = __lib("drishti-values").formatDate, isoDate = __lib("drishti-values").isoDate, parseDate = __lib("drishti-values").parseDate;
+    var announce = __lib("drishti-kernel").announce;
     var calendar = __m["src/drishti_calendar.js"].calendar, monthGrid = __m["src/drishti_calendar.js"].monthGrid, parseDateInput = __m["src/drishti_calendar.js"].parseDateInput, shiftDate = __m["src/drishti_calendar.js"].shiftDate;
     var InputBase = __lib("drishti-inputs-core").InputBase, Popover = __lib("drishti-inputs-core").Popover, uid = __lib("drishti-inputs-core").uid;
-    var MONTH = __lib("drishti-core").MONTHS;
+    var MONTH = __lib("drishti-values").MONTHS;
     const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
     class CalendarView {
       constructor(doc, o) {
@@ -469,7 +471,8 @@
   })();
   /* ---- src/drishti_date-range.js ---- */
   __m["src/drishti_date-range.js"] = (function () {
-    var formatDate = __lib("drishti-core").formatDate, formatDateRange = __lib("drishti-core").formatDateRange, isoDate = __lib("drishti-core").isoDate, announce = __lib("drishti-core").announce;
+    var formatDate = __lib("drishti-values").formatDate, formatDateRange = __lib("drishti-values").formatDateRange, isoDate = __lib("drishti-values").isoDate;
+    var announce = __lib("drishti-kernel").announce;
     var calendar = __m["src/drishti_calendar.js"].calendar, DATE_PRESETS = __m["src/drishti_calendar.js"].DATE_PRESETS, resolvePreset = __m["src/drishti_calendar.js"].resolvePreset, parseDateInput = __m["src/drishti_calendar.js"].parseDateInput;
     var CalendarView = __m["src/drishti_date-picker.js"].CalendarView;
     var InputBase = __lib("drishti-inputs-core").InputBase, Popover = __lib("drishti-inputs-core").Popover;
@@ -612,7 +615,8 @@
   })();
   /* ---- src/drishti_time-picker.js ---- */
   __m["src/drishti_time-picker.js"] = (function () {
-    var announce = __lib("drishti-core").announce, isoDate = __lib("drishti-core").isoDate, pad = __lib("drishti-core").pad;
+    var announce = __lib("drishti-kernel").announce, pad = __lib("drishti-kernel").pad;
+    var isoDate = __lib("drishti-values").isoDate;
     var InputBase = __lib("drishti-inputs-core").InputBase, Listbox = __lib("drishti-inputs-core").Listbox, Popover = __lib("drishti-inputs-core").Popover, uid = __lib("drishti-inputs-core").uid;
     var DatePicker = __m["src/drishti_date-picker.js"].DatePicker;
     function parseTime(text) {

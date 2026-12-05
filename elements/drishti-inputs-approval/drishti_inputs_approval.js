@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-code": "../drishti-inputs-code/drishti_inputs_code.js", "drishti-inputs-forms": "../drishti-inputs-forms/drishti_inputs_forms.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-keys": "../drishti-keys/drishti_keys.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-code": "../drishti-inputs-code/drishti_inputs_code.js", "drishti-inputs-forms": "../drishti-inputs-forms/drishti_inputs_forms.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -80,7 +80,9 @@
   })();
   /* ---- src/drishti_approval-view.js ---- */
   __m["src/drishti_approval-view.js"] = (function () {
-    var announce = __lib("drishti-core").announce, createKeys = __lib("drishti-core").createKeys, isMasked = __lib("drishti-core").isMasked, maskChip = __lib("drishti-core").maskChip, maskText = __lib("drishti-core").maskText;
+    var announce = __lib("drishti-kernel").announce;
+    var createKeys = __lib("drishti-keys").createKeys;
+    var isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip, maskText = __lib("drishti-values").maskText;
     var InputBase = __lib("drishti-inputs-core").InputBase, button = __lib("drishti-inputs-core").button, uid = __lib("drishti-inputs-core").uid;
     var Form = __lib("drishti-inputs-forms").Form;
     var CodeDiff = __lib("drishti-inputs-code").CodeDiff;

@@ -20,7 +20,7 @@
    enableValue) and the functions valid for a field from the column (funcs, from the server's catalogue); a drop or a choice that cannot be
    made says why. A hierarchy (MGMT: Division › Desk › Book) is one item: its levels sit side by side in Rows or Columns and a stepper adds
    or takes away its next level. The wells make the pivot view. */
-import { EventBus } from '../../drishti-core/src/drishti_index.js';
+import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
 import { aggFunc } from './drishti_aggregate.js';
 import { restrictedWords } from './drishti_columns.js';
 

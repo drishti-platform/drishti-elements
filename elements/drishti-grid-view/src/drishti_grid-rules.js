@@ -16,8 +16,8 @@
 /* Grid conveniences built on the grid's own state and conditional formats: the rule builder (a form from a schema, drishti-inputs'), a
    link that carries a saved view, and the heat-cell pivot preset. No store of their own: a rule is a ConditionalFormat the grid draws, a
    view is the grid's getState(), the preset is a set of grid options. */
-import { openDialog, closeDialog } from '../../drishti-core/src/drishti_index.js';
-import { Form } from '../../drishti-inputs/src/drishti_index.js';
+import { openDialog, closeDialog } from '../../drishti-kernel/src/drishti_index.js';
+import { Form } from '../../drishti-inputs-forms/src/drishti_index.js';
 import { CF_TYPES } from './drishti_grid-ui.js';
 
 const OPS = { gt: 'is more than', ge: 'is at least', lt: 'is less than', le: 'is at most', eq: 'equals', between: 'is between' };

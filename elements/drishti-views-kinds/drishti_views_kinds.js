@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,13 +37,14 @@
   var __m = {};
   /* ---- src/drishti_views-tables.js ---- */
   __m["src/drishti_views-tables.js"] = (function () {
-    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount, passes = __lib("drishti-core").passes, isMasked = __lib("drishti-core").isMasked, maskLabel = __lib("drishti-core").maskLabel;
+    var h = __lib("drishti-kernel").h;
+    var formatCount = __lib("drishti-values").formatCount, passes = __lib("drishti-values").passes, isMasked = __lib("drishti-values").isMasked, maskLabel = __lib("drishti-values").maskLabel;
     var defineKind = __lib("drishti-views-core").defineKind;
     var drawCell = __lib("drishti-views-core").drawCell, say = __lib("drishti-views-core").say;
     var marksOf = __lib("drishti-views-core").marksOf, hasEffects = __lib("drishti-views-core").hasEffects, clickable = __lib("drishti-views-core").clickable;
     var drawnCell = __lib("drishti-views-core").drawnCell, drawsOf = __lib("drishti-views-core").drawsOf;
     var PRESENTS = __lib("drishti-views-core").PRESENTS, tbtn = __lib("drishti-views-core").tbtn;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     const PAGE_ROWS = 100;
     const textOf = (c) => (c && !isMasked(c.masked) && typeof c.text === 'string' ? c.text : '');
     const labelOf = (c) => (c && isMasked(c.masked) ? maskLabel(c.masked) : textOf(c));
@@ -367,11 +368,11 @@
   })();
   /* ---- src/drishti_views-tabs.js ---- */
   __m["src/drishti_views-tabs.js"] = (function () {
-    var h = __lib("drishti-core").h, rovingTabindex = __lib("drishti-core").rovingTabindex;
+    var h = __lib("drishti-kernel").h, rovingTabindex = __lib("drishti-kernel").rovingTabindex;
     var defineKind = __lib("drishti-views-core").defineKind;
     var PanelFrame = __lib("drishti-views-core").PanelFrame;
     var drawCell = __lib("drishti-views-core").drawCell, say = __lib("drishti-views-core").say, iconInto = __lib("drishti-views-core").iconInto;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     const MAX_NESTING = 4;
     class TabsView {
       constructor(body, panel, ctx) {
@@ -442,7 +443,7 @@
   })();
   /* ---- src/drishti_views-pagekinds.js ---- */
   __m["src/drishti_views-pagekinds.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-kernel").h;
     var defineKind = __lib("drishti-views-core").defineKind, kindOf = __lib("drishti-views-core").kindOf;
     const PAGE_KINDS = Object.freeze(['group', 'prose', 'image', 'alert']);
     const PART = 'drishti-views:pages';
@@ -467,12 +468,12 @@
   })();
   /* ---- src/drishti_views-charts.js ---- */
   __m["src/drishti_views-charts.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-kernel").h;
     var defineKind = __lib("drishti-views-core").defineKind;
     var say = __lib("drishti-views-core").say, toneClass = __lib("drishti-views-core").toneClass, linkTo = __lib("drishti-views-core").linkTo;
     var marksOf = __lib("drishti-views-core").marksOf, hasEffects = __lib("drishti-views-core").hasEffects, clickable = __lib("drishti-views-core").clickable;
-    var str = __lib("drishti-core").asText;
-    var list = __lib("drishti-core").asList;
+    var str = __lib("drishti-kernel").asText;
+    var list = __lib("drishti-kernel").asList;
     const CHART_KINDS = Object.freeze(['line', 'area', 'waterfall', 'histogram', 'scatter', 'candlestick', 'surface', 'graph', 'map', 'treemap']);
     const surfaceIndex = (datum, d) => { const v = Array.isArray(datum) ? datum : datum && datum.value; return Array.isArray(v) ? v[1] * list(d && d.x).length + v[0] : -1; };
     const LIMIT_ROWS = 500;
@@ -652,11 +653,12 @@
   })();
   /* ---- src/drishti_views-datakinds.js ---- */
   __m["src/drishti_views-datakinds.js"] = (function () {
-    var h = __lib("drishti-core").h, stateBlock = __lib("drishti-core").stateBlock, isMasked = __lib("drishti-core").isMasked, formatCount = __lib("drishti-core").formatCount;
+    var h = __lib("drishti-kernel").h;
+    var stateBlock = __lib("drishti-values").stateBlock, isMasked = __lib("drishti-values").isMasked, formatCount = __lib("drishti-values").formatCount;
     var defineKind = __lib("drishti-views-core").defineKind;
     var say = __lib("drishti-views-core").say, toneClass = __lib("drishti-views-core").toneClass;
     var valueText = __lib("drishti-views-core").valueText, engineAgg = __lib("drishti-views-core").engineAgg;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     const DATASET_KINDS = Object.freeze(['grid', 'tree', 'chart', 'live']);
     const FLOW_KINDS = Object.freeze(['spans', 'sequence', 'thread', 'board']);
     const FLOW_REQUIRED = Object.freeze({ spans: ['id', 'start', 'label'], sequence: ['id', 'from', 'at', 'label'], thread: ['id', 'author', 'at', 'body'], board: ['id', 'column', 'title'] });

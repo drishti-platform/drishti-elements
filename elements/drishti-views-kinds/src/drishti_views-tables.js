@@ -22,13 +22,14 @@
    search, Select all, and on a number column a condition such as "> 1m" or "<= 250k"; the filters combine across columns and with the
    filter box, and a parent row stays when a child passes); chart opens the rows as shown (filtered, sorted) as a chart in a dialog beside
    the table (drishti-chart's TableChart). */
-import { h, formatCount, passes, isMasked, maskLabel } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { formatCount, passes, isMasked, maskLabel } from '../../drishti-values/src/drishti_index.js';
 import { defineKind } from '../../drishti-views-core/src/drishti_index.js';
 import { drawCell, say } from '../../drishti-views-core/src/drishti_index.js';
 import { marksOf, hasEffects, clickable } from '../../drishti-views-core/src/drishti_index.js';
 import { drawnCell, drawsOf } from '../../drishti-views-core/src/drishti_index.js';
 import { PRESENTS, tbtn } from '../../drishti-views-core/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 /** Rows drawn at first, and added by each "Show more". */
 export const PAGE_ROWS = 100;

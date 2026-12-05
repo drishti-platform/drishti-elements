@@ -4,9 +4,10 @@
   "summary": "The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, <drishti-chart>",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
-    "drishti-inputs",
-    "drishti-visual"
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
+    "drishti-inputs-core"
   ],
   "css": [
     "elements/drishti-chart-core/drishti_chart-head.css",

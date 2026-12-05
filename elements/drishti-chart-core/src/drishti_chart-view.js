@@ -21,7 +21,9 @@
    and the card's chrome and status line. Two modes of one component : 'card' (A, the default) and 'studio' (B: the kinds in a rail,
    the chart with its table, the spec beside it with options that change both). A map (kind: 'map') is drawn by its view
    (drishti_map-view.js) inside the same card. */
-import { h, stateBlock, showState, noticeSlot, renderExplain, EventBus, bus as sharedBus, announce, selectionTopic, url as drishtiUrl, fetcher } from '../../drishti-core/src/drishti_index.js';
+import { h, EventBus, bus as sharedBus, announce, selectionTopic, url as drishtiUrl, fetcher } from '../../drishti-kernel/src/drishti_index.js';
+import { stateBlock, showState, noticeSlot } from '../../drishti-values/src/drishti_index.js';
+import { renderExplain } from '../../drishti-visual/src/drishti_index.js';
 import { normalizeSpec, kindOf } from './drishti_chart-spec.js';
 import { rowsOf } from './drishti_chart-data.js';
 import { chartTheme, formatterFor } from './drishti_chart-theme.js';

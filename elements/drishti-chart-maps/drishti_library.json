@@ -4,8 +4,9 @@
   "summary": "The chart's map kind and MapView (ranking and table modes)",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
-    "drishti-inputs",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-inputs-core",
     "drishti-chart-core",
     "drishti-maps"
   ],

@@ -17,8 +17,8 @@
    (a preset's views:), then My views and Shared with me (the saved and shared views), and Save view as… (Personal or Shared). The grid
    draws it; the host's views hook lists, opens and saves (GridOptions.views): no store of the grid's own. A layout changed since its view
    was opened shows a dot, with Revert. Keys: Shift+V opens it, 1–9 pick a ready-made view, Enter opens the active one, Ctrl+S saves. */
-import { h } from '../../drishti-core/src/drishti_index.js';
-import { Popover, Listbox } from '../../drishti-inputs/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { Popover, Listbox } from '../../drishti-inputs-core/src/drishti_index.js';
 
 /**
  * @typedef {Object} ViewsHook

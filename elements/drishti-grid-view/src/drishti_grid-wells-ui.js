@@ -25,7 +25,7 @@
 
    A hierarchy is one chip with a level stepper (▲ up a level, ▼ the next level; Alt+↑ and Alt+↓). A chip's menu (drishti_grid-wells-menus.js)
    holds a value's function, show-as and options, a field's members, order and top N, moves and removal. A drop that cannot be made says why. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { conditionText } from './drishti_grid-ui.js';
 import { chipMenu, valueMenu, valueFilterMenu } from './drishti_grid-wells-menus.js';
 import { fieldGroups, openPicker } from './drishti_grid-fields.js';

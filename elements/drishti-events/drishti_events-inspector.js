@@ -27,11 +27,12 @@
     libs[name] = api; E[glob] = api;
     if (api.install) { api.install(root); }
   }
-  member("drishti-events-inspector", "events_inspector", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-events-core": "../drishti-events-core/drishti_events_core.js"}, function (__lib) {
+  member("drishti-events-inspector", "events_inspector", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-events-core": "../drishti-events-core/drishti_events_core.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_inspector.js ---- */
   __m["src/drishti_inspector.js"] = (function () {
-    var h = __lib("drishti-core").h, rovingTabindex = __lib("drishti-core").rovingTabindex, renderExplain = __lib("drishti-core").renderExplain, load = __lib("drishti-core").load, loaded = __lib("drishti-core").loaded, openDrawer = __lib("drishti-core").openDrawer, isPattern = __lib("drishti-core").isPattern;
+    var h = __lib("drishti-kernel").h, rovingTabindex = __lib("drishti-kernel").rovingTabindex, load = __lib("drishti-kernel").load, loaded = __lib("drishti-kernel").loaded, openDrawer = __lib("drishti-kernel").openDrawer, isPattern = __lib("drishti-kernel").isPattern;
+    var renderExplain = __lib("drishti-visual").renderExplain;
     var matches = __lib("drishti-events-core").matches, safeMatch = __lib("drishti-events-core").safeMatch;
     const INSPECTOR_TABS = Object.freeze(['messages', 'subscriptions', 'connection', 'queue', 'why']);
     const TAB_TITLES = { messages: 'Messages', subscriptions: 'Subscriptions', connection: 'Connection', queue: 'Queue', why: 'Why' };

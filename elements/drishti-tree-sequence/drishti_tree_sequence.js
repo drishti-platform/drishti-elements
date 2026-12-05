@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-tree-core": "../drishti-tree-core/drishti_tree_core.js", "drishti-tree-spans": "../drishti-tree-spans/drishti_tree_spans.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-tree-core": "../drishti-tree-core/drishti_tree_core.js", "drishti-tree-spans": "../drishti-tree-spans/drishti_tree_spans.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -38,7 +38,8 @@
   /* ---- src/drishti_sequence-model.js ---- */
   __m["src/drishti_sequence-model.js"] = (function () {
     var spanTime = __lib("drishti-tree-spans").spanTime, axisTicks = __lib("drishti-tree-spans").axisTicks, SPAN_TONES = __lib("drishti-tree-spans").SPAN_TONES;
-    var isMasked = __lib("drishti-core").isMasked, maskLabel = __lib("drishti-core").maskLabel, LINE_STYLES = __lib("drishti-core").LINE_STYLES, LINE_ENDS = __lib("drishti-core").LINE_ENDS;
+    var isMasked = __lib("drishti-values").isMasked, maskLabel = __lib("drishti-values").maskLabel;
+    var LINE_STYLES = __lib("drishti-kernel").LINE_STYLES, LINE_ENDS = __lib("drishti-kernel").LINE_ENDS;
     const LINES = LINE_STYLES;
     const ENDS = LINE_ENDS;
     const GLYPHS = Object.freeze(['arrow', 'open', 'dot', 'square', 'none']);
@@ -236,7 +237,9 @@
   })();
   /* ---- src/drishti_sequence-view.js ---- */
   __m["src/drishti_sequence-view.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, announce = __lib("drishti-core").announce, isMasked = __lib("drishti-core").isMasked, maskChip = __lib("drishti-core").maskChip, maskText = __lib("drishti-core").maskText, EventBus = __lib("drishti-core").EventBus, DENSITIES = __lib("drishti-core").DENSITIES;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, announce = __lib("drishti-kernel").announce, EventBus = __lib("drishti-kernel").EventBus;
+    var isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip, maskText = __lib("drishti-values").maskText;
+    var DENSITIES = __lib("drishti-visual").DENSITIES;
     var svg = __lib("drishti-tree-core").svg;
     var SequenceModel = __m["src/drishti_sequence-model.js"].SequenceModel;
     const ROW = { comfortable: 48, compact: 40, terminal: 32 };
@@ -560,7 +563,7 @@
   })();
   /* ---- src/drishti_sequence.js ---- */
   __m["src/drishti_sequence.js"] = (function () {
-    var LINE_STYLES = __lib("drishti-core").LINE_STYLES, LINE_ENDS = __lib("drishti-core").LINE_ENDS;
+    var LINE_STYLES = __lib("drishti-kernel").LINE_STYLES, LINE_ENDS = __lib("drishti-kernel").LINE_ENDS;
     var Sequence = __m["src/drishti_sequence-view.js"].Sequence;
     var SequenceModel = __m["src/drishti_sequence-model.js"].SequenceModel;
     var defineSequenceElement = __m["src/drishti_sequence-element.js"].defineSequenceElement;

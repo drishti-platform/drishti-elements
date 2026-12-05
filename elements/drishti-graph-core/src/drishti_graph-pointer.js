@@ -18,7 +18,7 @@
    rounds, hovering shows the tooltip; the minimap moves the view. Keys on the canvas: the arrows move to the neighbour that lies in that
    direction (or the nearest node when nothing has the focus), Enter selects, Shift+Enter adds, e or F2 explains, Shift+E expands around (the host's expand option; else explains), X expands, C collapses,
    P pins or unpins, Delete hides, + and − zoom, 0 fits, Escape clears; each move is announced. */
-import { announce } from '../../drishti-core/src/drishti_index.js';
+import { announce } from '../../drishti-kernel/src/drishti_index.js';
 import { pointInPolygon } from './drishti_graph-canvas.js';
 
 /**

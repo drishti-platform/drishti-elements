@@ -19,8 +19,9 @@
    when, why and where each stands. Raw JSON: the full stored record of the row (GET .../rows/{entity}, not only the grid's columns),
    collapsible, with a Copy button, the version shown, a note when it changed since the panel opened it, and masked fields drawn as masked
    and never copied as a value. The panel decides nothing: the server refuses an edit made on an older version (409) and says who changed it. */
-import { h, MASK, url as drishtiUrl, foreignAttrs } from '../../drishti-core/src/drishti_index.js';
-import { Form } from '../../drishti-inputs/src/drishti_index.js';
+import { h, url as drishtiUrl, foreignAttrs } from '../../drishti-kernel/src/drishti_index.js';
+import { MASK } from '../../drishti-values/src/drishti_index.js';
+import { Form } from '../../drishti-inputs-forms/src/drishti_index.js';
 import { nestedText } from '../../drishti-grid-model/src/drishti_index.js';
 import { ROW_KEY, ROW_VERSION, editItems, editSchema, linkFor, maskedPaths, changedFields } from './drishti_live-model.js';
 

@@ -15,7 +15,7 @@
  */
 /* A route link of the pages part: a RouteRef ({route?, args?, target?}) handed to the host and never turned into an address here. With the host's links.route(ref) an
    address, it is an anchor to it (a click still raises the cancelable route event); without, a button that raises the route event, which the host answers by navigating. */
-import { h, buttonEl } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * @param {Object} ctx the painter's context (doc, routeHref, route)

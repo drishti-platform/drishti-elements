@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,7 +37,8 @@
   var __m = {};
   /* ---- src/drishti_inputs-dom.js ---- */
   __m["src/drishti_inputs-dom.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus, h = __lib("drishti-core").h, placeUnder = __lib("drishti-core").placeUnder, stateBlock = __lib("drishti-core").stateBlock, searchWords = __lib("drishti-core").searchWords;
+    var EventBus = __lib("drishti-kernel").EventBus, h = __lib("drishti-kernel").h, placeUnder = __lib("drishti-kernel").placeUnder;
+    var stateBlock = __lib("drishti-values").stateBlock, searchWords = __lib("drishti-values").searchWords;
     let seq = 0;
     function uid(prefix) { return 'di-' + prefix + '-' + (++seq); }
     function debounce(fn, ms) {
@@ -279,7 +280,7 @@
   })();
   /* ---- src/drishti_combobox.js ---- */
   __m["src/drishti_combobox.js"] = (function () {
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Listbox = __m["src/drishti_inputs-dom.js"].Listbox, Popover = __m["src/drishti_inputs-dom.js"].Popover, normalizeOptions = __m["src/drishti_inputs-dom.js"].normalizeOptions, searchOptions = __m["src/drishti_inputs-dom.js"].searchOptions, uid = __m["src/drishti_inputs-dom.js"].uid;
     class TypeAhead {
       constructor(o) {
@@ -405,7 +406,8 @@
   })();
   /* ---- src/drishti_field-picker.js ---- */
   __m["src/drishti_field-picker.js"] = (function () {
-    var announce = __lib("drishti-core").announce, h = __lib("drishti-core").h, stateBlock = __lib("drishti-core").stateBlock, searchWords = __lib("drishti-core").searchWords;
+    var announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h;
+    var stateBlock = __lib("drishti-values").stateBlock, searchWords = __lib("drishti-values").searchWords;
     var Popover = __m["src/drishti_inputs-dom.js"].Popover, uid = __m["src/drishti_inputs-dom.js"].uid;
     class FieldPicker {
       constructor(doc, o) {
@@ -733,7 +735,7 @@
   })();
   /* ---- src/drishti_tree.js ---- */
   __m["src/drishti_tree.js"] = (function () {
-    var searchWords = __lib("drishti-core").searchWords;
+    var searchWords = __lib("drishti-values").searchWords;
     class TreeModel {
       constructor(o) {
         o = o || {};
@@ -888,7 +890,8 @@
   })();
   /* ---- src/drishti_tree-picker.js ---- */
   __m["src/drishti_tree-picker.js"] = (function () {
-    var announce = __lib("drishti-core").announce, stateBlock = __lib("drishti-core").stateBlock;
+    var announce = __lib("drishti-kernel").announce;
+    var stateBlock = __lib("drishti-values").stateBlock;
     var TreeModel = __m["src/drishti_tree.js"].TreeModel;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Popover = __m["src/drishti_inputs-dom.js"].Popover, debounce = __m["src/drishti_inputs-dom.js"].debounce, uid = __m["src/drishti_inputs-dom.js"].uid;
     class TreePicker extends InputBase {
@@ -1035,7 +1038,7 @@
   })();
   /* ---- src/drishti_multiselect.js ---- */
   __m["src/drishti_multiselect.js"] = (function () {
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Listbox = __m["src/drishti_inputs-dom.js"].Listbox, Popover = __m["src/drishti_inputs-dom.js"].Popover, normalizeOptions = __m["src/drishti_inputs-dom.js"].normalizeOptions, searchOptions = __m["src/drishti_inputs-dom.js"].searchOptions, uid = __m["src/drishti_inputs-dom.js"].uid;
     class MultiSelect extends InputBase {
       constructor(host, options) {
@@ -1143,7 +1146,7 @@
   })();
   /* ---- src/drishti_select.js ---- */
   __m["src/drishti_select.js"] = (function () {
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Listbox = __m["src/drishti_inputs-dom.js"].Listbox, Popover = __m["src/drishti_inputs-dom.js"].Popover, normalizeOptions = __m["src/drishti_inputs-dom.js"].normalizeOptions, searchOptions = __m["src/drishti_inputs-dom.js"].searchOptions, uid = __m["src/drishti_inputs-dom.js"].uid;
     const TYPE_AHEAD_MS = 500;
     const same = (a, b) => a === b || (a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b));
@@ -1363,7 +1366,7 @@
   /* ---- src/drishti_split-pane.js ---- */
   __m["src/drishti_split-pane.js"] = (function () {
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase;
-    var clamp = __lib("drishti-core").clamp;
+    var clamp = __lib("drishti-kernel").clamp;
     function recall(win, key) {
       try { const v = JSON.parse(win.localStorage.getItem('drishti.split.' + key)); return Array.isArray(v) ? v : null; } catch (e) { return null; }
     }

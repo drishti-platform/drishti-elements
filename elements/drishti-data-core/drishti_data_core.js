@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_arrow.js ---- */
   __m["src/drishti_arrow.js"] = (function () {
-    var staticUrl = __lib("drishti-core").staticUrl, loadScript = __lib("drishti-core").loadScript, endpoint = __lib("drishti-core").endpoint, pad = __lib("drishti-core").pad, fetcher = __lib("drishti-core").fetcher;
+    var staticUrl = __lib("drishti-kernel").staticUrl, loadScript = __lib("drishti-kernel").loadScript, endpoint = __lib("drishti-kernel").endpoint, pad = __lib("drishti-kernel").pad, fetcher = __lib("drishti-kernel").fetcher;
     const ARROW_MEDIA = 'application/vnd.apache.arrow.stream';
     const ARROW_VENDOR = 'vendor/apache-arrow/21.1.0/Arrow.es2015.min.js';
     const SAFE = typeof BigInt === 'function' ? BigInt(Number.MAX_SAFE_INTEGER) : null;
@@ -249,7 +249,7 @@
   })();
   /* ---- src/drishti_data-worker-client.js ---- */
   __m["src/drishti_data-worker-client.js"] = (function () {
-    var staticUrl = __lib("drishti-core").staticUrl;
+    var staticUrl = __lib("drishti-kernel").staticUrl;
     var DataFrame = __m["src/drishti_arrow.js"].DataFrame, fromArrow = __m["src/drishti_arrow.js"].fromArrow, arrowLib = __m["src/drishti_arrow.js"].arrowLib, ARROW_VENDOR = __m["src/drishti_arrow.js"].ARROW_VENDOR;
     var binCounts = __m["src/drishti_data-compute.js"].binCounts;
     const DATA_WORKER = 'elements/drishti-data-core/drishti_data-worker.js';
@@ -292,7 +292,8 @@
   })();
   /* ---- src/drishti_sources.js ---- */
   __m["src/drishti_sources.js"] = (function () {
-    var compareRows = __lib("drishti-core").compareRows, rowFilter = __lib("drishti-core").rowFilter, isBlank = __lib("drishti-core").isBlank, fetcher = __lib("drishti-core").fetcher;
+    var compareRows = __lib("drishti-values").compareRows, rowFilter = __lib("drishti-values").rowFilter, isBlank = __lib("drishti-values").isBlank;
+    var fetcher = __lib("drishti-kernel").fetcher;
     var fetchFrame = __m["src/drishti_arrow.js"].fetchFrame;
     function rowRequest(r) {
       return Object.assign({ startRow: 0, endRow: 100, sortModel: [], filterModel: {}, quickFilter: '', rowGroupCols: [], groupKeys: [], valueCols: [] }, r);

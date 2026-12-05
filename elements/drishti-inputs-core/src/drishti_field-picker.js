@@ -19,7 +19,8 @@
    stays in the search field and the active item follows the keys (aria-activedescendant): Up and Down move, Right opens, Left closes,
    Space checks, Enter uses (and closes), Escape closes, a letter types into the search. The picker draws; the host says what an item is
    and what a pick does (drishti-grid's pivot field pickers). */
-import { announce, h, stateBlock, searchWords } from '../../drishti-core/src/drishti_index.js';
+import { announce, h } from '../../drishti-kernel/src/drishti_index.js';
+import { stateBlock, searchWords } from '../../drishti-values/src/drishti_index.js';
 import { Popover, uid } from './drishti_inputs-dom.js';
 
 /**

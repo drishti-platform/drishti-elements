@@ -17,10 +17,11 @@
    image) from spans (em, strong, strike, code, br, a link, a route, a picture). The painter draws nodes it makes itself, with textContent and setAttribute only:
    no HTML ever arrives and none is made. A link goes only to http, https, mailto or an anchor of the document; any other address is dropped and its words stay;
    a route is the host's (routeLink). */
-import { h, formatCount } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { formatCount } from '../../drishti-values/src/drishti_index.js';
 import { say, safeHref } from '../../drishti-views-core/src/drishti_index.js';
 import { routeLink } from './drishti_pages-links.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 const LINK_OK = /^(?:https?:|mailto:|#)/i;
 const IMG_OK = /^(?:https?:\/\/|\/(?!\/)|\.\/|data:image\/(?:png|jpe?g|gif|webp);base64,)/i;

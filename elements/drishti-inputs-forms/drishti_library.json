@@ -4,7 +4,8 @@
   "summary": "Forms from a schema, the guarded action, column mapping, a page's own fields upgraded",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
     "drishti-inputs-core",
     "drishti-inputs-dates",
     "drishti-inputs-code"

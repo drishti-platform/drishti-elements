@@ -18,7 +18,9 @@
    (never markup that acts); a restricted author or body is the one restricted chip. A provisional (streaming) message says "Draft", is
    marked busy and is never in a live region: the screen reader hears "<author> is writing" at most every five seconds and "message
    complete" once. The component posts nothing: a composer is the host's own element in a slot. */
-import { h, buttonEl, announce, isMasked, maskChip, maskLabel, maskText, EventBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, announce, EventBus } from '../../drishti-kernel/src/drishti_index.js';
+import { isMasked, maskChip, maskLabel, maskText } from '../../drishti-values/src/drishti_index.js';
+import { DENSITIES } from '../../drishti-visual/src/drishti_index.js';
 import { inertContent, inertText, toneClass } from '../../drishti-views-core/src/drishti_index.js';
 import { ThreadsModel, THREAD_ROW } from './drishti_threads-model.js';
 

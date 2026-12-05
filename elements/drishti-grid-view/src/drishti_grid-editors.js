@@ -22,7 +22,8 @@
    F2, a double click or typing (the typed character replaces the value); Enter commits and moves down (Shift+Enter up), Tab commits and
    moves right (Shift+Tab left), Escape cancels, leaving the field commits. A value that is not valid keeps the field open with the
    problem in words under it (role alert). The model's editing (drishti_grid-edit.js) does the rest. */
-import { h, loaded, announce, numberEditText, isoDate } from '../../drishti-core/src/drishti_index.js';
+import { h, loaded, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { numberEditText, isoDate } from '../../drishti-values/src/drishti_index.js';
 import { editorOf, parseCellText } from '../../drishti-grid-model/src/drishti_index.js';
 
 /**

@@ -16,8 +16,8 @@
 /* The shell's other regions: the notices (the host's, then the page's), the section tabs and the side rail (drawn only on a page they hold: one of their
    entries is current by the page's section, else by the address), the page's head (its breadcrumb and its head tools, the actions of ViewModel.page), the
    footer, and the paper header of print. */
-import { h, loadPart } from '../../drishti-core/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { h, loadPart } from '../../drishti-kernel/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 
 /**

@@ -4,7 +4,8 @@
   "summary": "Events with a server: connection, outbox, sequence, transports, status, the shared hub",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
     "drishti-events-core"
   ],
   "css": [],

@@ -15,7 +15,7 @@
  */
 /* The glance and the strip of a panel's states (the makers part): the phone tier (a sparkline with its last value and change, or a short list) and a
    computed source's strip (computing with a bar, stale, failed, refused). Loaded the first time a panel is in one of those states. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { say, toneClass } from '../../drishti-views-core/src/drishti_index.js';
 
 /** The phone tier of a panel: a sparkline with its last value and change (phone.spark), or a short list (phone.list). The server computed every figure. */

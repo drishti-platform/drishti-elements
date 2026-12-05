@@ -25,7 +25,7 @@ import { aggFunc } from '../../drishti-grid-model/src/drishti_index.js';
 import { XLSX_TYPE } from '../../drishti-grid-model/src/drishti_index.js';
 import { columnMenuItems, cellMenuItems, FUNCTION_KEYS, parseCondition, pivotMeasures } from './drishti_grid-ui.js';
 import { LAYOUTS, DENSITIES } from '../../drishti-grid-model/src/drishti_index.js';
-import { openDialog, h, url as drishtiUrl, copyText } from '../../drishti-core/src/drishti_index.js';
+import { openDialog, h, url as drishtiUrl, copyText } from '../../drishti-kernel/src/drishti_index.js';
 import { editorOf } from '../../drishti-grid-model/src/drishti_index.js';
 
 /**

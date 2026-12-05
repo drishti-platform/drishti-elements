@@ -4,7 +4,9 @@
   "summary": "The approval panel",
   "entry": "src/drishti_approval.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-keys",
+    "drishti-values",
     "drishti-inputs-core",
     "drishti-inputs-code",
     "drishti-inputs-forms"

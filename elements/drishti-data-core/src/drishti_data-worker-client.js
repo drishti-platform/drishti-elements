@@ -15,7 +15,7 @@
  */
 /* The page's side of the data worker: decode Arrow IPC bytes into a DataFrame and count bins, in a worker when the browser has one and
    the worker file loads, else on the page's thread with the same functions (never both, never a different answer). */
-import { staticUrl } from '../../drishti-core/src/drishti_index.js';
+import { staticUrl } from '../../drishti-kernel/src/drishti_index.js';
 import { DataFrame, fromArrow, arrowLib, ARROW_VENDOR } from './drishti_arrow.js';
 import { binCounts } from './drishti_data-compute.js';
 

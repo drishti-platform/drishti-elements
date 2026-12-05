@@ -10,7 +10,10 @@
     "drishti-core",
     "drishti-views-spec",
     "drishti-views-core",
-    "drishti-views-kinds"
+    "drishti-views-kinds",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual"
   ],
   "css": [
     "elements/drishti-views/drishti_views.css"

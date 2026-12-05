@@ -19,7 +19,8 @@
    That first paint needs no engine. Then ready. A view is drawn inside a shadow root by default, so a ViewModel's names can neither
    collide with the page nor be styled by it; the theme's tokens still reach it (custom properties inherit).
    The painter computes nothing: every figure arrives as the producer's text. */
-import { h, isObject, manifest, staticUrl, loadStyle, loadScript, load, loaded, loadPart, now, fetcher, registerMaskReasons } from '../../drishti-core/src/drishti_index.js';
+import { h, isObject, manifest, staticUrl, loadStyle, loadScript, load, loaded, loadPart, now, fetcher } from '../../drishti-kernel/src/drishti_index.js';
+import { registerMaskReasons } from '../../drishti-values/src/drishti_index.js';
 import { CONTRACT } from '../../drishti-views-spec/src/drishti_index.js';
 import { validate, formatIssue } from '../../drishti-views-spec/src/drishti_index.js';
 import { complete } from '../../drishti-views-spec/src/drishti_index.js';

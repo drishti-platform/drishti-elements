@@ -19,7 +19,7 @@
    so a grid's connectLive and liveSource take a subscription as a feed), handlers by kind, and async iterators. */
 import { EventError, AbortError, makeMessage, isMessage, isOwnTopic, matches } from './drishti_envelope.js';
 import { createFlow, GridSink } from './drishti_flow.js';
-import { now } from '../../drishti-core/src/drishti_index.js';
+import { now } from '../../drishti-kernel/src/drishti_index.js';
 
 /** A subscription's states. `coalesced`: live, but the server sends the latest value per key, not every change (a slow client). */
 export const SUBSCRIPTION_STATES = Object.freeze(['pending', 'active', 'coalesced', 'recovering', 'refused', 'closed']);

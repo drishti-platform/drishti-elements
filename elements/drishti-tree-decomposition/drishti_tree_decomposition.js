@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,8 +37,8 @@
   var __m = {};
   /* ---- src/drishti_decomposition.js ---- */
   __m["src/drishti_decomposition.js"] = (function () {
-    var formatCompact = __lib("drishti-core").formatCompact, formatNumber = __lib("drishti-core").formatNumber;
-    var NS = __lib("drishti-core").SVG_NS;
+    var formatCompact = __lib("drishti-values").formatCompact, formatNumber = __lib("drishti-values").formatNumber;
+    var NS = __lib("drishti-kernel").SVG_NS;
     class Decomposition {
       constructor(host, options) {
         this.host = host;

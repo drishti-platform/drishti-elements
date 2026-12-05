@@ -18,7 +18,7 @@
    and column objects as an application reads them, the column state both ways, and the widths (sizeColumnsToFit with flex, autoHeight). */
 import { AG_EVENTS } from './drishti_grid-ag-map.js';
 import { AG_GROUP_COLUMN } from './drishti_grid-ag.js';
-import { url as drishtiUrl } from '../../drishti-core/src/drishti_index.js';
+import { url as drishtiUrl } from '../../drishti-kernel/src/drishti_index.js';
 
 /** drishti-grid's events and the AG events each raises. */
 const FROM = {

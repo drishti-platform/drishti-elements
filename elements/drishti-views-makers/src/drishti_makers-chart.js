@@ -16,10 +16,10 @@
 /* The chrome around a chart (the makers part): the legend (with the limit, and a donut's shares), the foot (mark text, source, more not drawn,
    a candlestick's last and change), the accessible name, a graph's entity list, a surface's Heatmap | 3D buttons and a map's list of places.
    Loaded beside the chart engine the first time a view has a chart, so a page of words and tables never carries it. */
-import { h, buttonEl } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 import { say, toneClass, linkTo } from '../../drishti-views-core/src/drishti_index.js';
-import { asText as str } from '../../drishti-core/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asText as str } from '../../drishti-kernel/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 const SWATCHES = ['link', 'accent', 'ok', 'neg', 'warn', 'bad', 'muted', 'ink'];
 const TONES = new Set(SWATCHES.concat(['pos']));

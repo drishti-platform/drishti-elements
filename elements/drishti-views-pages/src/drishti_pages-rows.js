@@ -16,7 +16,7 @@
 /* The actions of a table's rows (contract 1.5, Row.actions): each an ActionView already resolved for its row, drawn as buttons in the row's last cell. A click asks first
    when the action has a confirm, then hands the row's effects to the painter exactly as a panel's action does (trigger row-action). requires and a past view disable them
    as they do a panel's action. */
-import { h, buttonEl } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 import { say, iconInto, disabledWords } from '../../drishti-views-core/src/drishti_index.js';
 
 /**

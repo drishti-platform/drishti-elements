@@ -4,7 +4,8 @@
   "summary": "Page kinds: group, prose, image, alert, row actions and the submit bar",
   "entry": "src/drishti_pages.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
     "drishti-views-core",
     "drishti-views-kinds"
   ],

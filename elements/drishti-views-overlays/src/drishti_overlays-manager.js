@@ -17,10 +17,10 @@
    stays inside, Escape closes it when `dismiss` allows), named by its title (role dialog, aria-modal), its first field focused once drawn and focus given back to what
    had it when it closes. Whether one is open is this object's fact, never the ViewModel's. The panels of an overlay are written without data: the host binds them
    (handle.options.overlay) each time it opens and again after the state changed. At most two are open, the second over the first; opening a third closes the top one. */
-import { h, buttonEl, isObject } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, isObject } from '../../drishti-kernel/src/drishti_index.js';
 import { say, iconInto } from '../../drishti-views-core/src/drishti_index.js';
 import { OVERLAY_WORDS } from './drishti_overlays-words.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 void OVERLAY_WORDS;
 const FIELD = 'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), .CodeMirror textarea, [contenteditable="true"]';

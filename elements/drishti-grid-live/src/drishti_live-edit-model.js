@@ -19,10 +19,11 @@
    change with a ULID the retry reuses, and never changes the row itself: the change is pending (queued, held with its message, applied)
    until the table's patch arrives. The host's answers (409, 422, 403, 405, 404) are read here into what the screen shows. A masked cell
    ({"$masked": true}) is never editable. */
-import { isMasked, ulid, asOption } from '../../drishti-core/src/drishti_index.js';
+import { isMasked } from '../../drishti-values/src/drishti_index.js';
+import { ulid, asOption } from '../../drishti-kernel/src/drishti_index.js';
 
 // the id of a change is the kernel's one ULID (this library has always offered it)
-export { ulid } from '../../drishti-core/src/drishti_index.js';
+export { ulid } from '../../drishti-kernel/src/drishti_index.js';
 
 /** @private an option's value and label */
 const option = asOption;

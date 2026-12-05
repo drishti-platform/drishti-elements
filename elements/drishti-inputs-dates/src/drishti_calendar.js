@@ -22,7 +22,8 @@
 
    The bundled calendars (US, UK, TARGET, CA) are the usual market rules and are illustrative: a site gives its official calendars with
    defineCalendar (the server's holiday calendars, as dates), and those win. */
-import { parseDate, isoDate, daysInMonth, today, pad } from '../../drishti-core/src/drishti_index.js';
+import { parseDate, isoDate, daysInMonth, today } from '../../drishti-values/src/drishti_index.js';
+import { pad } from '../../drishti-kernel/src/drishti_index.js';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 

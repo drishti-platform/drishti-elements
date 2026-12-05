@@ -6,7 +6,9 @@
   "requires": [
     "drishti-core",
     "drishti-data-core",
-    "drishti-data-rdp"
+    "drishti-data-rdp",
+    "drishti-kernel",
+    "drishti-values"
   ],
   "css": [],
   "assets": [

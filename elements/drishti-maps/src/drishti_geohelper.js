@@ -28,7 +28,8 @@
      G.project(geo, lon, lat)  a longitude and latitude on the level's map; G.bounds(geo) its boxes
      G.option(cfg)             the ECharts option of a world or region map (a choropleth, highlights, clickable places, bubbles)
      G.codeOf(params)          the place code of a click or hover on that map */
-import { escapeHtml, isFiniteNumber as finite, blend, alpha } from '../../drishti-core/src/drishti_index.js';
+import { escapeHtml, isFiniteNumber as finite } from '../../drishti-kernel/src/drishti_index.js';
+import { blend, alpha } from '../../drishti-visual/src/drishti_index.js';
 import { panelCompact } from '../../drishti-chart-panels/src/drishti_index.js';
 import { createGeoLoader, findPlace, fitView, locate } from './drishti_chart-geo.js';
 

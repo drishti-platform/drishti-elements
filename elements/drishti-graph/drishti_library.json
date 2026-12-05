@@ -10,7 +10,11 @@
     "drishti-grid-model",
     "drishti-grid-view",
     "drishti-graph-core",
-    "drishti-graph-table"
+    "drishti-graph-table",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
+    "drishti-inputs-core"
   ],
   "css": [
     "elements/drishti-graph/drishti_graph.css",

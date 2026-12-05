@@ -21,7 +21,7 @@
    is what was shown. The actions are named (Apply, Reject, Save draft): the first is the main one. With fourEyes the main action files a
    proposal as the Form does. Nothing here knows what is being changed: the host owns the words and the hook that applies it.
    Strict CSP: the classes are css/drishti_inputs.css. */
-import { announce } from '../../drishti-core/src/drishti_index.js';
+import { announce } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Form } from './drishti_form.js';
 import { button } from '../../drishti-inputs-core/src/drishti_index.js';

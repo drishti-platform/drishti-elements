@@ -3815,13 +3815,13 @@ Returns `function(*): string`.
 
 ## drishti-inputs
 
-Bundle `elements/drishti-inputs/drishti_inputs.js`, global `Drishti.elements.inputs`; requires drishti-core, drishti-inputs-core, drishti-inputs-dates, drishti-inputs-code, drishti-inputs-forms, drishti-inputs-filters.
+Bundle `elements/drishti-inputs/drishti_inputs.js`, global `Drishti.elements.inputs`; requires drishti-core, drishti-inputs-core, drishti-inputs-dates, drishti-inputs-code, drishti-inputs-forms, drishti-inputs-filters, drishti-kernel, drishti-values.
 
 The old name of [drishti-inputs-core](#drishti-inputs-core), [drishti-inputs-dates](#drishti-inputs-dates), [drishti-inputs-code](#drishti-inputs-code), [drishti-inputs-forms](#drishti-inputs-forms), [drishti-inputs-filters](#drishti-inputs-filters): one file holding them all, with the names they export together (documented there, once).
 
 ## drishti-inputs-approval
 
-Bundle `elements/drishti-inputs-approval/drishti_inputs_approval.js`, global `Drishti.elements.inputs_approval`; requires drishti-core, drishti-inputs-core, drishti-inputs-code, drishti-inputs-forms.
+Bundle `elements/drishti-inputs-approval/drishti_inputs_approval.js`, global `Drishti.elements.inputs_approval`; requires drishti-kernel, drishti-keys, drishti-values, drishti-inputs-core, drishti-inputs-code, drishti-inputs-forms.
 
 ### drishti_approval-model.js
 
@@ -3946,7 +3946,7 @@ The options of the approval panel.
 
 ## drishti-inputs-code
 
-Bundle `elements/drishti-inputs-code/drishti_inputs_code.js`, global `Drishti.elements.inputs_code`; requires drishti-core, drishti-inputs-core.
+Bundle `elements/drishti-inputs-code/drishti_inputs_code.js`, global `Drishti.elements.inputs_code`; requires drishti-kernel, drishti-inputs-core.
 
 ### drishti_code-modes.js
 
@@ -4477,7 +4477,7 @@ An entry of the function catalogue (the server's: GET /api/v1/functions, or a pa
 
 ## drishti-inputs-core
 
-Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`; requires drishti-core.
+Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`; requires drishti-kernel, drishti-values.
 
 ### drishti_inputs-dom.js
 
@@ -6014,7 +6014,7 @@ A visible row of the tree.
 
 ## drishti-inputs-dates
 
-Bundle `elements/drishti-inputs-dates/drishti_inputs_dates.js`, global `Drishti.elements.inputs_dates`; requires drishti-core, drishti-inputs-core.
+Bundle `elements/drishti-inputs-dates/drishti_inputs_dates.js`, global `Drishti.elements.inputs_dates`; requires drishti-kernel, drishti-values, drishti-inputs-core.
 
 ### drishti_calendar.js
 
@@ -6714,7 +6714,7 @@ A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: t
 
 ## drishti-inputs-filters
 
-Bundle `elements/drishti-inputs-filters/drishti_inputs_filters.js`, global `Drishti.elements.inputs_filters`; requires drishti-core, drishti-inputs-core, drishti-inputs-dates.
+Bundle `elements/drishti-inputs-filters/drishti_inputs_filters.js`, global `Drishti.elements.inputs_filters`; requires drishti-kernel, drishti-values, drishti-inputs-core, drishti-inputs-dates.
 
 ### drishti_what-if.js
 
@@ -7049,7 +7049,7 @@ A field the bar may filter.
 
 ## drishti-inputs-forms
 
-Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`; requires drishti-core, drishti-inputs-core, drishti-inputs-dates, drishti-inputs-code.
+Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`; requires drishti-kernel, drishti-values, drishti-inputs-core, drishti-inputs-dates, drishti-inputs-code.
 
 ### drishti_column-map.js
 
@@ -7858,13 +7858,13 @@ A field of a form schema.
 
 ## drishti-grid
 
-Bundle `elements/drishti-grid/drishti_grid.js`, global `Drishti.elements.grid`; requires drishti-core, drishti-inputs, drishti-chart, drishti-tables, drishti-grid-model, drishti-grid-view, drishti-grid-ag, drishti-grid-live, drishti-visual.
+Bundle `elements/drishti-grid/drishti_grid.js`, global `Drishti.elements.grid`; requires drishti-core, drishti-inputs, drishti-chart, drishti-tables, drishti-grid-model, drishti-grid-view, drishti-grid-ag, drishti-grid-live, drishti-visual, drishti-kernel, drishti-keys, drishti-values, drishti-inputs-core, drishti-inputs-forms.
 
 The old name of [drishti-tables](#drishti-tables), [drishti-grid-model](#drishti-grid-model), [drishti-grid-view](#drishti-grid-view), [drishti-grid-ag](#drishti-grid-ag), [drishti-grid-live](#drishti-grid-live): one file holding them all, with the names they export together (documented there, once).
 
 ## drishti-grid-ag
 
-Bundle `elements/drishti-grid-ag/drishti_grid_ag.js`, global `Drishti.elements.grid_ag`; requires drishti-core, drishti-grid-model, drishti-grid-view.
+Bundle `elements/drishti-grid-ag/drishti_grid_ag.js`, global `Drishti.elements.grid_ag`; requires drishti-kernel, drishti-grid-model, drishti-grid-view.
 
 ### drishti_grid-ag-map.js
 
@@ -8819,7 +8819,7 @@ What the adapter did with one option: mapped in part, not supported, nothing to 
 
 ## drishti-grid-live
 
-Bundle `elements/drishti-grid-live/drishti_grid_live.js`, global `Drishti.elements.grid_live`; requires drishti-core, drishti-inputs, drishti-grid-model, drishti-grid-view.
+Bundle `elements/drishti-grid-live/drishti_grid_live.js`, global `Drishti.elements.grid_live`; requires drishti-kernel, drishti-values, drishti-inputs-core, drishti-inputs-forms, drishti-grid-model, drishti-grid-view.
 
 ### drishti_live.js
 
@@ -9621,7 +9621,7 @@ A feed: subscribe(onMessage) gives every message and returns the function that s
 
 ## drishti-grid-model
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`; requires drishti-core.
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`; requires drishti-kernel, drishti-keys, drishti-values.
 
 ### drishti_columns.js
 
@@ -12213,7 +12213,7 @@ A tree node.
 
 ## drishti-grid-view
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`; requires drishti-core, drishti-inputs, drishti-visual, drishti-grid-model.
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`; requires drishti-kernel, drishti-values, drishti-visual, drishti-inputs-core, drishti-inputs-forms, drishti-grid-model.
 
 ### drishti_grid-fields.js
 
@@ -13665,7 +13665,7 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 
 ## drishti-tables
 
-Bundle `elements/drishti-tables/drishti_tables.js`, global `Drishti.elements.tables`; requires drishti-core, drishti-inputs.
+Bundle `elements/drishti-tables/drishti_tables.js`, global `Drishti.elements.tables`; requires drishti-kernel, drishti-values, drishti-inputs-core.
 
 ### drishti_plain-render.js
 
@@ -13839,13 +13839,13 @@ What the host draws in a document table: a cell's content, its tone class, a row
 
 ## drishti-tree
 
-Bundle `elements/drishti-tree/drishti_tree.js`, global `Drishti.elements.tree`; requires drishti-core, drishti-inputs, drishti-grid, drishti-inputs-core, drishti-grid-view, drishti-tree-core, drishti-tree-grid, drishti-tree-spans, drishti-tree-decomposition.
+Bundle `elements/drishti-tree/drishti_tree.js`, global `Drishti.elements.tree`; requires drishti-core, drishti-inputs, drishti-grid, drishti-inputs-core, drishti-grid-view, drishti-tree-core, drishti-tree-grid, drishti-tree-spans, drishti-tree-decomposition, drishti-kernel, drishti-values, drishti-visual.
 
 The old name of [drishti-tree-core](#drishti-tree-core), [drishti-tree-grid](#drishti-tree-grid), [drishti-tree-spans](#drishti-tree-spans), [drishti-tree-decomposition](#drishti-tree-decomposition): one file holding them all, with the names they export together (documented there, once).
 
 ## drishti-tree-core
 
-Bundle `elements/drishti-tree-core/drishti_tree_core.js`, global `Drishti.elements.tree_core`; requires drishti-core, drishti-inputs-core.
+Bundle `elements/drishti-tree-core/drishti_tree_core.js`, global `Drishti.elements.tree_core`; requires drishti-kernel, drishti-values, drishti-visual, drishti-inputs-core.
 
 ### drishti_tree-model.js
 
@@ -15087,7 +15087,7 @@ The options of a tree.
 
 ## drishti-tree-decomposition
 
-Bundle `elements/drishti-tree-decomposition/drishti_tree_decomposition.js`, global `Drishti.elements.tree_decomposition`; requires drishti-core.
+Bundle `elements/drishti-tree-decomposition/drishti_tree_decomposition.js`, global `Drishti.elements.tree_decomposition`; requires drishti-kernel, drishti-values.
 
 ### drishti_decomposition.js
 
@@ -15184,7 +15184,7 @@ The options of a decomposition tree.
 
 ## drishti-tree-grid
 
-Bundle `elements/drishti-tree-grid/drishti_tree_grid.js`, global `Drishti.elements.tree_grid`; requires drishti-core, drishti-tree-core, drishti-grid-view.
+Bundle `elements/drishti-tree-grid/drishti_tree_grid.js`, global `Drishti.elements.tree_grid`; requires drishti-kernel, drishti-values, drishti-visual, drishti-tree-core, drishti-grid-view.
 
 ### drishti_tree-grid.js
 
@@ -15406,7 +15406,7 @@ A host's page address for its table trees' filters (treeTables' options.address)
 
 ## drishti-tree-sequence
 
-Bundle `elements/drishti-tree-sequence/drishti_tree_sequence.js`, global `Drishti.elements.tree_sequence`; requires drishti-core, drishti-tree-core, drishti-tree-spans.
+Bundle `elements/drishti-tree-sequence/drishti_tree_sequence.js`, global `Drishti.elements.tree_sequence`; requires drishti-kernel, drishti-values, drishti-visual, drishti-tree-core, drishti-tree-spans.
 
 ### drishti_sequence.js
 
@@ -15525,7 +15525,7 @@ The options of `new Sequence(host, options)` (contract C2 of the wave-2 specs; l
 
 ## drishti-tree-spans
 
-Bundle `elements/drishti-tree-spans/drishti_tree_spans.js`, global `Drishti.elements.tree_spans`; requires drishti-core, drishti-tree-core.
+Bundle `elements/drishti-tree-spans/drishti_tree_spans.js`, global `Drishti.elements.tree_spans`; requires drishti-kernel, drishti-values, drishti-visual, drishti-tree-core.
 
 ### drishti_spans-model.js
 
@@ -18265,13 +18265,13 @@ One of the header's actions.
 
 ## drishti-data
 
-Bundle `elements/drishti-data/drishti_data.js`, global `Drishti.elements.data`; requires drishti-core, drishti-data-core, drishti-data-rdp.
+Bundle `elements/drishti-data/drishti_data.js`, global `Drishti.elements.data`; requires drishti-core, drishti-data-core, drishti-data-rdp, drishti-kernel, drishti-values.
 
 The old name of [drishti-data-core](#drishti-data-core), [drishti-data-rdp](#drishti-data-rdp): one file holding them all, with the names they export together (documented there, once).
 
 ## drishti-data-core
 
-Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`; requires drishti-core.
+Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`; requires drishti-kernel, drishti-values.
 
 ### drishti_arrow.js
 
@@ -18627,7 +18627,7 @@ A data source.
 
 ## drishti-data-rdp
 
-Bundle `elements/drishti-data-rdp/drishti_data_rdp.js`, global `Drishti.elements.data_rdp`; requires drishti-core, drishti-data-core.
+Bundle `elements/drishti-data-rdp/drishti_data_rdp.js`, global `Drishti.elements.data_rdp`; requires drishti-kernel, drishti-values, drishti-data-core.
 
 ### drishti_rdp.js
 
@@ -18898,13 +18898,13 @@ Returns `Promise&lt;{spec: Object, api: Object, channel: Object, source: Object}
 
 ## drishti-chart
 
-Bundle `elements/drishti-chart/drishti_chart.js`, global `Drishti.elements.chart`; requires drishti-core, drishti-inputs, drishti-visual, drishti-chart-core, drishti-chart-kinds, drishti-chart-panels, drishti-chart-vega, drishti-maps, drishti-chart-maps.
+Bundle `elements/drishti-chart/drishti_chart.js`, global `Drishti.elements.chart`; requires drishti-core, drishti-inputs, drishti-visual, drishti-chart-core, drishti-chart-kinds, drishti-chart-panels, drishti-chart-vega, drishti-maps, drishti-chart-maps, drishti-kernel, drishti-values, drishti-inputs-core.
 
 The old name of [drishti-chart-core](#drishti-chart-core), [drishti-chart-kinds](#drishti-chart-kinds), [drishti-chart-panels](#drishti-chart-panels), [drishti-chart-vega](#drishti-chart-vega), [drishti-maps](#drishti-maps), [drishti-chart-maps](#drishti-chart-maps): one file holding them all, with the names they export together (documented there, once).
 
 ## drishti-chart-core
 
-Bundle `elements/drishti-chart-core/drishti_chart_core.js`, global `Drishti.elements.chart_core`; requires drishti-core, drishti-inputs, drishti-visual.
+Bundle `elements/drishti-chart-core/drishti_chart_core.js`, global `Drishti.elements.chart_core`; requires drishti-kernel, drishti-values, drishti-visual, drishti-inputs-core.
 
 ### drishti_chart-spec.js
 
@@ -20399,7 +20399,7 @@ The options of a chart (the spec says what to draw; these say how it lives in it
 
 ## drishti-chart-kinds
 
-Bundle `elements/drishti-chart-kinds/drishti_chart_kinds.js`, global `Drishti.elements.chart_kinds`; requires drishti-core, drishti-chart-core.
+Bundle `elements/drishti-chart-kinds/drishti_chart_kinds.js`, global `Drishti.elements.chart_kinds`; requires drishti-kernel, drishti-chart-core.
 
 ### drishti_chart-kinds2.js
 
@@ -20634,7 +20634,7 @@ Returns `import('./drishti_chart-spec.js').BuiltChart`.
 
 ## drishti-chart-maps
 
-Bundle `elements/drishti-chart-maps/drishti_chart_maps.js`, global `Drishti.elements.chart_maps`; requires drishti-core, drishti-inputs, drishti-chart-core, drishti-maps.
+Bundle `elements/drishti-chart-maps/drishti_chart_maps.js`, global `Drishti.elements.chart_maps`; requires drishti-kernel, drishti-values, drishti-inputs-core, drishti-chart-core, drishti-maps.
 
 ### drishti_chart-map.js
 
@@ -20825,7 +20825,7 @@ Returns `Object`.
 
 ## drishti-chart-panels
 
-Bundle `elements/drishti-chart-panels/drishti_chart_panels.js`, global `Drishti.elements.chart_panels`; requires drishti-core, drishti-visual.
+Bundle `elements/drishti-chart-panels/drishti_chart_panels.js`, global `Drishti.elements.chart_panels`; requires drishti-kernel, drishti-values, drishti-visual.
 
 ### drishti_chart-panels.js
 
@@ -21018,7 +21018,7 @@ Returns `?{ev: string, series: (string\|undefined), set: (Object\|undefined)}`.
 
 ## drishti-chart-report
 
-Bundle `elements/drishti-chart-report/drishti_chart_report.js`, global `Drishti.elements.chart_report`; requires drishti-core, drishti-chart-core.
+Bundle `elements/drishti-chart-report/drishti_chart_report.js`, global `Drishti.elements.chart_report`; requires drishti-kernel, drishti-values, drishti-chart-core.
 
 ### drishti_chart-report-kinds.js
 
@@ -21428,7 +21428,7 @@ The host's adapter: how the report's page reads, formats and colours what a char
 
 ## drishti-chart-vega
 
-Bundle `elements/drishti-chart-vega/drishti_chart_vega.js`, global `Drishti.elements.chart_vega`; requires drishti-core, drishti-chart-core.
+Bundle `elements/drishti-chart-vega/drishti_chart_vega.js`, global `Drishti.elements.chart_vega`; requires drishti-values, drishti-chart-core.
 
 ### drishti_chart-vega.js
 
@@ -21497,7 +21497,7 @@ Returns `{chart: ?Object, refused: ?string, unsupported: string[], spec: ?Object
 
 ## drishti-maps
 
-Bundle `elements/drishti-maps/drishti_maps.js`, global `Drishti.elements.maps`; requires drishti-core, drishti-chart-panels.
+Bundle `elements/drishti-maps/drishti_maps.js`, global `Drishti.elements.maps`; requires drishti-kernel, drishti-visual, drishti-chart-panels.
 
 ### drishti_chart-geo.js
 
@@ -21804,13 +21804,13 @@ Returns `Object`.
 
 ## drishti-graph
 
-Bundle `elements/drishti-graph/drishti_graph.js`, global `Drishti.elements.graph`; requires drishti-core, drishti-inputs, drishti-grid, drishti-grid-model, drishti-grid-view, drishti-graph-core, drishti-graph-table.
+Bundle `elements/drishti-graph/drishti_graph.js`, global `Drishti.elements.graph`; requires drishti-core, drishti-inputs, drishti-grid, drishti-grid-model, drishti-grid-view, drishti-graph-core, drishti-graph-table, drishti-kernel, drishti-values, drishti-visual, drishti-inputs-core.
 
 The old name of [drishti-graph-core](#drishti-graph-core), [drishti-graph-table](#drishti-graph-table): one file holding them all, with the names they export together (documented there, once).
 
 ## drishti-graph-core
 
-Bundle `elements/drishti-graph-core/drishti_graph_core.js`, global `Drishti.elements.graph_core`; requires drishti-core, drishti-inputs.
+Bundle `elements/drishti-graph-core/drishti_graph_core.js`, global `Drishti.elements.graph_core`; requires drishti-kernel, drishti-values, drishti-visual, drishti-inputs-core.
 
 ### drishti_graph-model.js
 
@@ -23559,7 +23559,7 @@ One line of a command's answer.
 
 ## drishti-graph-table
 
-Bundle `elements/drishti-graph-table/drishti_graph_table.js`, global `Drishti.elements.graph_table`; requires drishti-core, drishti-graph-core, drishti-grid-model, drishti-grid-view.
+Bundle `elements/drishti-graph-table/drishti_graph_table.js`, global `Drishti.elements.graph_table`; requires drishti-kernel, drishti-graph-core, drishti-grid-model, drishti-grid-view.
 
 ### drishti_graph-tables.js
 
@@ -23624,13 +23624,13 @@ Returns `void`.
 
 ## drishti-events
 
-Bundle `elements/drishti-events/drishti_events.js`, global `Drishti.elements.events`; requires drishti-core, drishti-events-core, drishti-events-link.
+Bundle `elements/drishti-events/drishti_events.js`, global `Drishti.elements.events`; requires drishti-core, drishti-events-core, drishti-events-link, drishti-kernel, drishti-values.
 
 The old name of [drishti-events-core](#drishti-events-core), [drishti-events-link](#drishti-events-link): one file holding them all, with the names they export together (documented there, once).
 
 ## drishti-events-core
 
-Bundle `elements/drishti-events-core/drishti_events_core.js`, global `Drishti.elements.events_core`; requires drishti-core.
+Bundle `elements/drishti-events-core/drishti_events_core.js`, global `Drishti.elements.events_core`; requires drishti-kernel, drishti-values.
 
 ### drishti_events-hub.js
 
@@ -24969,7 +24969,7 @@ The options of the recorder.
 
 ## drishti-events-inspector
 
-Bundle `elements/drishti-events-inspector/drishti_events_inspector.js`, global `Drishti.elements.events_inspector`; requires drishti-core, drishti-events-core.
+Bundle `elements/drishti-events-inspector/drishti_events_inspector.js`, global `Drishti.elements.events_inspector`; requires drishti-kernel, drishti-visual, drishti-events-core.
 
 ### drishti_inspector.js
 
@@ -25096,7 +25096,7 @@ Returns `{id: string, title: string, run: function(): Promise&lt;Inspector&gt;}`
 
 ## drishti-events-link
 
-Bundle `elements/drishti-events-link/drishti_events_link.js`, global `Drishti.elements.events_link`; requires drishti-core, drishti-events-core.
+Bundle `elements/drishti-events-link/drishti_events_link.js`, global `Drishti.elements.events_link`; requires drishti-kernel, drishti-values, drishti-events-core.
 
 ### drishti_connection.js
 
@@ -25880,7 +25880,7 @@ A transport: sends frames, closes.
 
 ## drishti-events-mock
 
-Bundle `elements/drishti-events-mock/drishti_events_mock.js`, global `Drishti.elements.events_mock`; requires drishti-core, drishti-events-core, drishti-events-link.
+Bundle `elements/drishti-events-mock/drishti_events_mock.js`, global `Drishti.elements.events_mock`; requires drishti-kernel, drishti-events-core, drishti-events-link.
 
 ### drishti_mock.js
 
@@ -26169,13 +26169,13 @@ Returns `boolean`: whether the name is drawn.
 
 ## drishti-views
 
-Bundle `elements/drishti-views/drishti_views.js`, global `Drishti.elements.views`; requires drishti-core, drishti-views-spec, drishti-views-core, drishti-views-kinds.
+Bundle `elements/drishti-views/drishti_views.js`, global `Drishti.elements.views`; requires drishti-core, drishti-views-spec, drishti-views-core, drishti-views-kinds, drishti-kernel, drishti-values, drishti-visual.
 
 The old name of [drishti-views-spec](#drishti-views-spec), [drishti-views-core](#drishti-views-core), [drishti-views-kinds](#drishti-views-kinds): one file holding them all, with the names they export together (documented there, once).
 
 ## drishti-views-core
 
-Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`; requires drishti-core, drishti-views-spec.
+Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`; requires drishti-kernel, drishti-values, drishti-visual, drishti-views-spec.
 
 ### drishti_views-cells.js
 
@@ -27539,7 +27539,7 @@ Returns `void`.
 
 ## drishti-views-kinds
 
-Bundle `elements/drishti-views-kinds/drishti_views_kinds.js`, global `Drishti.elements.views_kinds`; requires drishti-core, drishti-views-core.
+Bundle `elements/drishti-views-kinds/drishti_views_kinds.js`, global `Drishti.elements.views_kinds`; requires drishti-kernel, drishti-values, drishti-views-core.
 
 ### drishti_views-tables.js
 
@@ -27693,7 +27693,7 @@ Returns `?function(Object): void`: drishti-grid's chart option.
 
 ## drishti-views-shell
 
-Bundle `elements/drishti-views-shell/drishti_views_shell.js`, global `Drishti.elements.views_shell`; requires drishti-core, drishti-views-core.
+Bundle `elements/drishti-views-shell/drishti_views_shell.js`, global `Drishti.elements.views_shell`; requires drishti-kernel, drishti-views-core.
 
 ### drishti_shell-words.js
 
@@ -28229,7 +28229,7 @@ Returns `{view: function(Object): void, frame: function(Object): void, piece: fu
 
 ## drishti-views-board
 
-Bundle `elements/drishti-views-board/drishti_views_board.js`, global `Drishti.elements.views_board`; requires drishti-core, drishti-views-core.
+Bundle `elements/drishti-views-board/drishti_views_board.js`, global `Drishti.elements.views_board`; requires drishti-kernel, drishti-values, drishti-visual, drishti-views-core.
 
 ### drishti_board.js
 
@@ -28335,7 +28335,7 @@ The `panel.data` of a `sequence` panel (`critical` is a boolean field).
 
 ## drishti-views-dense
 
-Bundle `elements/drishti-views-dense/drishti_views_dense.js`, global `Drishti.elements.views_dense`; requires drishti-core, drishti-views-core.
+Bundle `elements/drishti-views-dense/drishti_views_dense.js`, global `Drishti.elements.views_dense`; requires drishti-kernel, drishti-views-core.
 
 ### drishti_dense.js
 
@@ -28357,7 +28357,7 @@ Returns `PresentView`: update(panel), dispose().
 
 ## drishti-views-makers
 
-Bundle `elements/drishti-views-makers/drishti_views_makers.js`, global `Drishti.elements.views_makers`; requires drishti-core, drishti-views-core, drishti-views-kinds.
+Bundle `elements/drishti-views-makers/drishti_views_makers.js`, global `Drishti.elements.views_makers`; requires drishti-kernel, drishti-values, drishti-views-core, drishti-views-kinds.
 
 ### drishti_makers.js
 
@@ -28385,7 +28385,7 @@ Returns `Promise&lt;Object&gt;} {component, change(c), destroy()`.
 
 ## drishti-views-overlays
 
-Bundle `elements/drishti-views-overlays/drishti_views_overlays.js`, global `Drishti.elements.views_overlays`; requires drishti-core, drishti-views-core.
+Bundle `elements/drishti-views-overlays/drishti_views_overlays.js`, global `Drishti.elements.views_overlays`; requires drishti-kernel, drishti-views-core.
 
 ### drishti_overlays.js
 
@@ -28405,7 +28405,7 @@ Returns `OverlayManager`.
 
 ## drishti-views-pages
 
-Bundle `elements/drishti-views-pages/drishti_views_pages.js`, global `Drishti.elements.views_pages`; requires drishti-core, drishti-views-core, drishti-views-kinds.
+Bundle `elements/drishti-views-pages/drishti_views_pages.js`, global `Drishti.elements.views_pages`; requires drishti-kernel, drishti-values, drishti-views-core, drishti-views-kinds.
 
 ### drishti_pages.js
 
@@ -28432,7 +28432,7 @@ Returns `{dispose(): void}`.
 
 ## drishti-views-tabletools
 
-Bundle `elements/drishti-views-tabletools/drishti_views_tabletools.js`, global `Drishti.elements.views_tabletools`; requires drishti-core, drishti-views-core, drishti-views-kinds.
+Bundle `elements/drishti-views-tabletools/drishti_views_tabletools.js`, global `Drishti.elements.views_tabletools`; requires drishti-kernel, drishti-views-core, drishti-views-kinds.
 
 ### drishti_tabletools-menu.js
 
@@ -28485,7 +28485,7 @@ Returns `Object} {headers, numeric, rows, foot`.
 
 ## drishti-views-threads
 
-Bundle `elements/drishti-views-threads/drishti_views_threads.js`, global `Drishti.elements.views_threads`; requires drishti-core, drishti-views-core.
+Bundle `elements/drishti-views-threads/drishti_views_threads.js`, global `Drishti.elements.views_threads`; requires drishti-kernel, drishti-values, drishti-visual, drishti-views-core.
 
 ### drishti_threads.js
 

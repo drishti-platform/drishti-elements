@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -56,10 +56,10 @@
   })();
   /* ---- src/drishti_overlays-manager.js ---- */
   __m["src/drishti_overlays-manager.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, isObject = __lib("drishti-core").isObject;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, isObject = __lib("drishti-kernel").isObject;
     var say = __lib("drishti-views-core").say, iconInto = __lib("drishti-views-core").iconInto;
     var OVERLAY_WORDS = __m["src/drishti_overlays-words.js"].OVERLAY_WORDS;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     void OVERLAY_WORDS;
     const FIELD = 'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), .CodeMirror textarea, [contenteditable="true"]';
     const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -213,10 +213,10 @@
   })();
   /* ---- src/drishti_overlays-answer.js ---- */
   __m["src/drishti_overlays-answer.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, isObject = __lib("drishti-core").isObject;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, isObject = __lib("drishti-kernel").isObject;
     var say = __lib("drishti-views-core").say, iconInto = __lib("drishti-views-core").iconInto, toneClass = __lib("drishti-views-core").toneClass, formFields = __lib("drishti-views-core").formFields;
     var OverlayManager = __m["src/drishti_overlays-manager.js"].OverlayManager;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     function noticeEl(ctx, n, gone) {
       const doc = ctx.doc, el = h(doc, 'div', { cls: 'dv-notice ' + toneClass(n.tone || 'muted'), attrs: { 'data-tone': String(n.tone || 'muted') } });
       if (typeof n.icon === 'string' && n.icon) { const s = h(doc, 'span', { cls: 'dv-ic', attrs: { 'aria-hidden': 'true' } }); iconInto(ctx, s, n.icon); el.appendChild(s); }
@@ -275,9 +275,9 @@
   })();
   /* ---- src/drishti_overlays-fields.js ---- */
   __m["src/drishti_overlays-fields.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, isObject = __lib("drishti-core").isObject;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, isObject = __lib("drishti-kernel").isObject;
     var say = __lib("drishti-views-core").say, formSchema = __lib("drishti-views-core").formSchema, formValues = __lib("drishti-views-core").formValues, formFields = __lib("drishti-views-core").formFields;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     function fileWidget(ctx, panelId) {
       return (wc) => {
         const doc = ctx.doc, accept = list(wc.field.accept).map(String), keep = ctx.hook('file'), m = ctx.messages;
@@ -332,7 +332,7 @@
   })();
   /* ---- src/drishti_overlays-menu.js ---- */
   __m["src/drishti_overlays-menu.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, isObject = __lib("drishti-core").isObject;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, isObject = __lib("drishti-kernel").isObject;
     var say = __lib("drishti-views-core").say, iconInto = __lib("drishti-views-core").iconInto;
     const OPEN = new WeakMap();
     function menu(handle, panelId, a, button) {

@@ -3,7 +3,7 @@
   "title": "The AG Grid-style adapter: AG's grid options, column definitions, events and API (createGridFromAgOptions) translated onto the grid",
   "summary": "An AG Grid-style adapter over the grid",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
     "drishti-grid-model",
     "drishti-grid-view"
   ],

@@ -18,7 +18,8 @@
    Five tabs: Messages (time, direction, scope, topic, kind, seq, latency and what happened; a filter by topic pattern or words; pause),
    Subscriptions, Connection (the state timeline and the figures), Queue (what waits, since when) and Why. Keys: / filters, Space pauses,
    Enter opens the message under focus, Escape closes. Text only: nothing received is put into the page as HTML. */
-import { h, rovingTabindex, renderExplain, load, loaded, openDrawer, isPattern } from '../../drishti-core/src/drishti_index.js';
+import { h, rovingTabindex, load, loaded, openDrawer, isPattern } from '../../drishti-kernel/src/drishti_index.js';
+import { renderExplain } from '../../drishti-visual/src/drishti_index.js';
 import { matches, safeMatch } from '../../drishti-events-core/src/drishti_index.js';
 
 /** The inspector's tabs. */

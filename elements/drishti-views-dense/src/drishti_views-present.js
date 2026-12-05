@@ -17,9 +17,9 @@
    change, a sparkline or bullet, a caption), line (each row an inline "label value" in one slim line) and chips (each row a chip after
    the panel's title, a launch bar). The frame is bare (panels.js); the rows' click effects and picks work as a table row's do (a click,
    Enter or Space). Every figure is the producer's text; the draw hints apply as in a table. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { drawCell, cellMask, say, drawnCell, drawsOf, marksOf, hasEffects } from '../../drishti-views-core/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 const textOf = (c) => (c && typeof c.text === 'string' ? c.text.trim() : '');
 /** a cell with something to draw: its words, or the one mask chip (a restricted cell is never skipped and never a dash) */

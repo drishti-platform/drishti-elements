@@ -31,7 +31,7 @@
    The sequencer is the seam of step 4 (order, duplicates, gaps, replay, resume): accept(message, deliver) between a msg frame and the
    Events, after(subscription) for a sub frame's resume positions, subscribed(subscription, subd), gap(frame) and forget(). Until it is
    given, messages pass straight through. */
-import { ELEMENTS_VERSION, endpoint, isTopic } from '../../drishti-core/src/drishti_index.js';
+import { ELEMENTS_VERSION, endpoint, isTopic } from '../../drishti-kernel/src/drishti_index.js';
 import { EventError, makeMessage, matches, Backoff, Heartbeat, PROTOCOL_VERSION, SUBPROTOCOL, CLOSE_CODES, decodeFrames, checkFrame, messageOf, rawMessage, encodeFrames } from '../../drishti-events-core/src/drishti_index.js';
 import { websocketTransport } from './drishti_transport-ws.js';
 import { Outbox } from './drishti_outbox.js';

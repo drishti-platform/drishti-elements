@@ -19,7 +19,7 @@
    '$' topics. Request and reply reach the first tab that answers; sign-out reaches every tab. The leader tab (one per namespace, held by
    a Web Lock) is the shared hub's fallback when there is no SharedWorker. */
 import { EventError, AbortError, makeMessage, isOwnTopic, matches, MAX_ID_LENGTH } from './drishti_envelope.js';
-import { isTopic } from '../../drishti-core/src/drishti_index.js';
+import { isTopic } from '../../drishti-kernel/src/drishti_index.js';
 import { byteLength } from './drishti_protocol.js';
 
 /** The version of the tab frames. */

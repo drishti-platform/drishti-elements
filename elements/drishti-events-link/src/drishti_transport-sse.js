@@ -20,7 +20,7 @@
    event's name is a frame's type and its data the frame. In raw mode the address is the server's own feed and every event is a value.
    parseSse and readSse(response) read the format for anyone (a POST that answers a stream, for example). */
 import { EventError, SERVER_FRAMES } from '../../drishti-events-core/src/drishti_index.js';
-import { fetcher } from '../../drishti-core/src/drishti_index.js';
+import { fetcher } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * An SSE event.

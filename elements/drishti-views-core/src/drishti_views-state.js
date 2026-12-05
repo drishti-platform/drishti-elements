@@ -18,8 +18,8 @@
    (its `on`, or its `set` written as set effects), and running that list on the state. The painter never evaluates an expression:
    every value, guard and argument of an effect arrives already evaluated for its mark. What a click writes, the host reads back as
    the next bind's state.<id> parameters; notify and host effects are handed to the host, never run here. */
-import { isObject } from '../../drishti-core/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { isObject } from '../../drishti-kernel/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 
 /** The trigger each kind fires: a table's rows, an hbar's bars, and the one point-click of every other mark. */

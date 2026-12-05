@@ -17,7 +17,9 @@
    made: 10,000 cards are a spacer and a dozen nodes). The header's count is the host's when given. The board changes nothing itself: a move
    (the keyboard: M, the arrows, Enter; or a drag) only raises `move`, and the card stays until the host's transaction moves it. A restricted
    title or chip is the one restricted chip. The table alternative lists every card. */
-import { h, announce, isMasked, maskChip, maskText, EventBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
+import { h, announce, EventBus } from '../../drishti-kernel/src/drishti_index.js';
+import { isMasked, maskChip, maskText } from '../../drishti-values/src/drishti_index.js';
+import { DENSITIES } from '../../drishti-visual/src/drishti_index.js';
 import { toneClass } from '../../drishti-views-core/src/drishti_index.js';
 import { BoardModel, OTHER } from './drishti_board-model.js';
 

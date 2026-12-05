@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The one button maker of the tables and the pivot (drishti-views-kinds, drishti-views-makers). */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * A button of type "button" with the caller's class, words, attributes and listeners.

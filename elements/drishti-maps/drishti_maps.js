@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-chart-panels": "../drishti-chart-panels/drishti_chart_panels.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-chart-panels": "../drishti-chart-panels/drishti_chart_panels.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -764,7 +764,7 @@
   })();
   /* ---- src/drishti_chart-geo.js ---- */
   __m["src/drishti_chart-geo.js"] = (function () {
-    var drishtiUrl = __lib("drishti-core").url;
+    var drishtiUrl = __lib("drishti-kernel").url;
     var prepareRegionLevel = __m["src/drishti_chart-regions.js"].prepareRegionLevel, bounds = __m["src/drishti_chart-regions.js"].bounds;
     const RAD = Math.PI / 180;
     function equalEarth(lon, lat) {
@@ -944,7 +944,8 @@
   })();
   /* ---- src/drishti_geohelper.js ---- */
   __m["src/drishti_geohelper.js"] = (function () {
-    var escapeHtml = __lib("drishti-core").escapeHtml, finite = __lib("drishti-core").isFiniteNumber, blend = __lib("drishti-core").blend, alpha = __lib("drishti-core").alpha;
+    var escapeHtml = __lib("drishti-kernel").escapeHtml, finite = __lib("drishti-kernel").isFiniteNumber;
+    var blend = __lib("drishti-visual").blend, alpha = __lib("drishti-visual").alpha;
     var panelCompact = __lib("drishti-chart-panels").panelCompact;
     var createGeoLoader = __m["src/drishti_chart-geo.js"].createGeoLoader, findPlace = __m["src/drishti_chart-geo.js"].findPlace, fitView = __m["src/drishti_chart-geo.js"].fitView, locate = __m["src/drishti_chart-geo.js"].locate;
     const helpers = new Map();

@@ -18,7 +18,8 @@
    words), a wire that waits on an event (its words), a computed source's state (computing, stale, failed, refused; over the last result
    when there is one), empty (the kind's own words), and only then the kind's painter. A painter that throws leaves that panel in an
    error state and the rest of the view drawn. Never a blank panel. */
-import { h, showState, stateBlock, noticeSlot } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { showState, stateBlock, noticeSlot } from '../../drishti-values/src/drishti_index.js';
 import { kindOf } from './drishti_views-kinds.js';
 import { say, iconInto } from './drishti_views-cells.js';
 import { drawActions, drawBulk, bulkCount } from './drishti_views-forms.js';

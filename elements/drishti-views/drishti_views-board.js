@@ -27,11 +27,11 @@
     libs[name] = api; E[glob] = api;
     if (!quiet && api.install) { api.install(root); }
   }
-  member("drishti-views-board", "views_board", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js"}, function (__lib) {
+  member("drishti-views-board", "views_board", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_board-model.js ---- */
   __m["src/drishti_board-model.js"] = (function () {
-    var isMasked = __lib("drishti-core").isMasked, maskText = __lib("drishti-core").maskText;
+    var isMasked = __lib("drishti-values").isMasked, maskText = __lib("drishti-values").maskText;
     const OTHER = '\u0000other';
     const SEP = '\u001f';
     const text = (v) => (v === null || v === undefined ? '' : isMasked(v) ? maskText(v) : String(v));
@@ -116,7 +116,9 @@
   })();
   /* ---- src/drishti_board-view.js ---- */
   __m["src/drishti_board-view.js"] = (function () {
-    var h = __lib("drishti-core").h, announce = __lib("drishti-core").announce, isMasked = __lib("drishti-core").isMasked, maskChip = __lib("drishti-core").maskChip, maskText = __lib("drishti-core").maskText, EventBus = __lib("drishti-core").EventBus, DENSITIES = __lib("drishti-core").DENSITIES;
+    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce, EventBus = __lib("drishti-kernel").EventBus;
+    var isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip, maskText = __lib("drishti-values").maskText;
+    var DENSITIES = __lib("drishti-visual").DENSITIES;
     var toneClass = __lib("drishti-views-core").toneClass;
     var BoardModel = __m["src/drishti_board-model.js"].BoardModel, OTHER = __m["src/drishti_board-model.js"].OTHER;
     const BOARD_EVENTS = Object.freeze(['select', 'move']);

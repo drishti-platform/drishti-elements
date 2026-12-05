@@ -18,10 +18,10 @@
    ancestors) and the footer. Every cell is the producer's own (its text, tone, links and masks, drawn as the table draws them); nothing is
    computed or summed here, the filter only shows and hides rows. The mode, the open rows and the filter are kept across a rebind.
    Loaded by the makers part the first time a table with children is drawn with the tool on. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { drawCell, toneClass } from '../../drishti-views-core/src/drishti_index.js';
 import { cellLabel } from '../../drishti-views-kinds/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 
 /**

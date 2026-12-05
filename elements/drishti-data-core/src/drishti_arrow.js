@@ -23,7 +23,7 @@
    Where the bytes come from: Flight over HTTP when the server offers it (a POST of the ticket to its do-get address, an Arrow stream
    back; ArrowClient asks the server's capabilities once), else Arrow over HTTP (Accept: application/vnd.apache.arrow.stream), else JSON.
    A server can answer Arrow over HTTP; a Flight service over gRPC is something a browser cannot speak. */
-import { staticUrl, loadScript, endpoint, pad, fetcher } from '../../drishti-core/src/drishti_index.js';
+import { staticUrl, loadScript, endpoint, pad, fetcher } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The media type of an Arrow IPC stream. */
 export const ARROW_MEDIA = 'application/vnd.apache.arrow.stream';

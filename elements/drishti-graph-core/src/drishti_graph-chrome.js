@@ -19,9 +19,10 @@
    right; table (B) floats the controls on the canvas and puts a card at the node, with the Nodes, Edges and Path tables under it;
    terminal (C) puts the GRAPH> line above and the answers and function keys below. Built with drishti-core's h (no markup strings, a
    strict CSP holds); the drawing of the parts that change (rail, legend, inspector, status, answers) is here too. */
-import { h, buttonEl, stateBlock, formatNumber, maskChip, noticeSlot } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { stateBlock, formatNumber, maskChip, noticeSlot } from '../../drishti-values/src/drishti_index.js';
 import { FUNCTION_KEYS } from './drishti_graph-terminal.js';
-import { selectElement } from '../../drishti-inputs/src/drishti_index.js';
+import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
 
 /** The modes of the graph: inspector (the default), table (B) and terminal (C). */
 export const GRAPH_MODES = Object.freeze(['inspector', 'table', 'terminal']);

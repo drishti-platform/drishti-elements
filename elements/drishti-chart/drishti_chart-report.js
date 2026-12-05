@@ -27,11 +27,11 @@
     libs[name] = api; E[glob] = api;
     if (api.install) { api.install(root); }
   }
-  member("drishti-chart-report", "chart_report", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-chart-core": "../drishti-chart-core/drishti_chart_core.js"}, function (__lib) {
+  member("drishti-chart-report", "chart_report", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-chart-core": "../drishti-chart-core/drishti_chart_core.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_chart-report-kinds.js ---- */
   __m["src/drishti_chart-report-kinds.js"] = (function () {
-    var maskText = __lib("drishti-core").maskText, restrictedValue = __lib("drishti-core").restrictedValue;
+    var maskText = __lib("drishti-values").maskText, restrictedValue = __lib("drishti-values").restrictedValue;
     const HEX = /^#[0-9a-fA-F]{6}$/;
     const REPORT_NO_DATA = 'No data for this selection. If you expected rows: the filters may exclude them, or none of your roles has access to the rows here (ask the owner of the data).';
     function reportTable(res) {
@@ -539,7 +539,7 @@
   })();
   /* ---- src/drishti_chart-report.js ---- */
   __m["src/drishti_chart-report.js"] = (function () {
-    var finite = __lib("drishti-core").isFiniteNumber;
+    var finite = __lib("drishti-kernel").isFiniteNumber;
     var rangeBrush = __lib("drishti-chart-core").rangeBrush;
     var reportOption = __m["src/drishti_chart-report-kinds.js"].reportOption, reportBrush = __m["src/drishti_chart-report-kinds.js"].reportBrush, reportBase = __m["src/drishti_chart-report-kinds.js"].reportBase, reportTable = __m["src/drishti_chart-report-kinds.js"].reportTable, sparklineOption = __m["src/drishti_chart-report-kinds.js"].sparklineOption, REPORT_NO_DATA = __m["src/drishti_chart-report-kinds.js"].REPORT_NO_DATA;
     const CLASSES = { chart: 'dc-report', empty: 'dc-report-empty', live: 'dc-sr-only', crumb: 'dc-map-crumb', up: 'dc-map-up', here: 'dc-map-here', note: 'dc-map-note' };

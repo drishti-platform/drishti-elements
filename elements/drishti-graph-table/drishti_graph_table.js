@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-graph-core": "../drishti-graph-core/drishti_graph_core.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-graph-core": "../drishti-graph-core/drishti_graph_core.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_graph-tables.js ---- */
   __m["src/drishti_graph-tables.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-kernel").h;
     var Grid = __lib("drishti-grid-view").Grid, VIEW_EVENTS = __lib("drishti-grid-view").VIEW_EVENTS;
     var GRID_EVENTS = __lib("drishti-grid-model").GRID_EVENTS;
     var nodeColumns = __lib("drishti-graph-core").nodeColumns, adjacencyRows = __lib("drishti-graph-core").adjacencyRows;
@@ -147,7 +147,7 @@
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var provide = __lib("drishti-core").provide;
+    var provide = __lib("drishti-kernel").provide;
     var GraphTables = __m["src/drishti_graph-tables.js"].GraphTables;
     provide('graph.panel', 'tables', GraphTables);
     return { "GraphTables": __m["src/drishti_graph-tables.js"].GraphTables };

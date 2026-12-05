@@ -17,7 +17,7 @@
    (wells, open state, the answer: computed in the browser for rows in the page, asked of the server for the rest, non-additive totals
    always the server's), selection, keyboard focus, the viewport, export, copy and the Explain hook. It knows nothing of the DOM or of
    the layout: wells, panel and terminal are shells over the same state (getState carries the layout's name only to give it back). */
-import { EventBus } from '../../drishti-core/src/drishti_index.js';
+import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
 import { ColumnModel, getValue, formatValue, restrictedWords } from './drishti_columns.js';
 import { Viewport } from './drishti_viewport.js';
 import { SelectionModel, rangeStats, toTsv, rangeCells } from './drishti_selection.js';
@@ -28,7 +28,8 @@ import { resultColumns, cellValue } from './drishti_pivot-answer.js';
 import { GridLive } from './drishti_grid-live.js';
 import { GridEditing } from './drishti_grid-edit.js';
 import { GridModelBase, LAYOUTS, DENSITIES, rowModelFor } from './drishti_grid-model-base.js';
-import { cycleSort, filterTopic } from '../../drishti-core/src/drishti_index.js';
+import { cycleSort } from '../../drishti-values/src/drishti_index.js';
+import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * @typedef {Object} GridOptions
