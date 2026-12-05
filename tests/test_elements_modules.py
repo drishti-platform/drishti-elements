@@ -43,8 +43,8 @@ PATHS = {
     'elements/drishti-events/src/drishti_trace.js|drishti_explain.js': 1,
     'elements/drishti-graph/src/drishti_graph-export.js|drishti_files.js': 2,
     'elements/drishti-graph/src/drishti_graph-scene.js|drishti_visual.js': 1,
-    'elements/drishti-grid/src/drishti_export.js|drishti_files.js': 1,
-    'elements/drishti-grid/src/drishti_grid-fields.js|drishti_field-picker.js': 1,
+    'elements/drishti-grid-model/src/drishti_export.js|drishti_files.js': 1,
+    'elements/drishti-grid-view/src/drishti_grid-fields.js|drishti_field-picker.js': 1,
     'elements/drishti-tree/src/drishti_tree-draw.js|drishti_visual.js': 1,
     'elements/drishti-tree/src/drishti_tree-model.js|drishti_files.js': 1,
     'tests/elements/events-sequence.test.mjs|drishti_sequence.js': 1,
@@ -73,11 +73,12 @@ NAMES = {
 GLOBALS = {
     'elements/drishti-chart/src/drishti_geohelper.js|Drishti.elements.core': 1,
     'elements/drishti-events/src/drishti_inspector.js|loaded(drishti-grid)': 1,
-    'elements/drishti-grid/src/drishti_grid-editors.js|loaded(drishti-inputs)': 9,
+    'elements/drishti-grid-view/src/drishti_grid-editors.js|loaded(drishti-inputs)': 9,
     'elements/drishti-views/src/drishti_views-paint.js|libs table': 8,
     'elements/drishti-views/src/drishti_views-paint.js|loaded(drishti-chart)': 2,
 }
 DUP_CROSS = {
+    '5d727345d1': 'function(o) { return o !== null && typeof o ',     # was inside the grid; M03 put its two sites in two libraries (M04 gives it a home)
     '9030272dd1': '= (x) => (Array.isArray(x) ? x : []);',
     '1a6daf4ade': "= ['January', 'February', 'March', 'April', ",
     '7e99219630': "= 'http://www.w3.org/2000/svg';",
@@ -91,12 +92,11 @@ DUP_INSIDE = {
     'fd31519a46': 'function(env, spec) { const s = env.selected',
     '4a97b344ef': "= 'application/vnd.apache.arrow.stream';",
     'eebf939406': 'function(p, t) { try { return matches(p, t);',
-    '5d727345d1': 'function(o) { return o !== null && typeof o ',
     '309e609848': "= { filters: 'Filters', rows: 'Rows', column",
     '32ced8c62d': "= (doc, o) => h(doc, 'button', Object.assign",
     '223c6fa606': "= (d, text) => (d.kind === 'multi-select' ? ",
 }
-LEGACY: dict = {}      # "<fine library>|<old name it requires>": the grid family's move (M03) lists what it cannot narrow yet; M12 empties it
+LEGACY: dict = {'drishti-graph|drishti-grid': 1, 'drishti-tree|drishti-grid': 1}      # "<fine library>|<old name it requires>": tree and graph still require the grid's old name (M08 and M09 narrow them); M12 empties it
 
 
 def _assert_ratchet(what, found, baseline):

@@ -50,7 +50,6 @@ UNDECLARED: dict[str, list[str]] = {
                        "drishti-date-range", "drishti-datetime", "drishti-file-drop", "drishti-filter-bar", "drishti-form", "drishti-multiselect",
                        "drishti-nav-list", "drishti-select", "drishti-split", "drishti-switch", "drishti-tabs", "drishti-time", "drishti-tree-picker"],
     "drishti-chart": ["drishti-chart"],
-    "drishti-grid": ["drishti-grid"],
     "drishti-tree": ["drishti-spans", "drishti-tree"],
     "drishti-graph": ["drishti-graph"],
     "drishti-designer": ["drishti-designer-shell", "drishti-inspector", "drishti-layout-canvas", "drishti-outline", "drishti-palette", "drishti-yaml-pane"],

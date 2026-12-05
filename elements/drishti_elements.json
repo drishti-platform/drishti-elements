@@ -124,7 +124,10 @@
         "elements/drishti-grid-view/drishti_grid-cells.css",
         "elements/drishti-chart/drishti_chart.css"
       ],
-      "entry": "src/drishti_index.js"
+      "entry": "src/drishti_index.js",
+      "elements": [
+        "drishti-grid"
+      ]
     },
     "drishti-tables": {
       "title": "Document tables: a page's own tables sorted, filtered, selected and paged without a grid (docTable, docPivot, enhanceDocTables, consoleTables, rowSelection), and the plain renderer that serves tests and print",

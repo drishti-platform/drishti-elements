@@ -17,5 +17,8 @@
     "js": 213000
   },
   "entry": "src/drishti_index.js",
-  "indexOrder": 2
+  "indexOrder": 2,
+  "elements": [
+    "drishti-grid"
+  ]
 }
