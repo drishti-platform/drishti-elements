@@ -66,9 +66,9 @@ export const SEQUENCE_PART = 'sequence';
  */
 /** The events a Sequence emits. */
 export const SEQUENCE_EVENTS = Object.freeze(['select', 'axisChanged', 'groupChanged', 'windowChanged']);
-/** Line styles of a status (line style and glyph, never colour alone). @type {readonly string[]} */
+/** Line styles of a status (line style and glyph, never colour alone). */
 export const SEQUENCE_LINES = LINE_STYLES;
-/** Arrow ends of a status. @type {readonly string[]} */
+/** Arrow ends of a status. */
 export const SEQUENCE_ENDS = LINE_ENDS;
 /** The custom element's tag. */
 export const SEQUENCE_ELEMENT = 'drishti-sequence';

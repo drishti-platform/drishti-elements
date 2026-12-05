@@ -15323,11 +15323,11 @@ The part's name.
 
 The events a Sequence emits.
 
-#### `SEQUENCE_LINES` : `readonly string[]`
+#### `SEQUENCE_LINES`
 
 Line styles of a status (line style and glyph, never colour alone).
 
-#### `SEQUENCE_ENDS` : `readonly string[]`
+#### `SEQUENCE_ENDS`
 
 Arrow ends of a status.
 
@@ -21935,11 +21935,11 @@ Returns `{x: number, y: number, w: number, h: number}`.
 
 The node shapes, in the order types take them.
 
-#### `EDGE_LINES` : `readonly string[]`
+#### `EDGE_LINES`
 
 The line styles of an edge.
 
-#### `EDGE_ENDS` : `readonly string[]`
+#### `EDGE_ENDS`
 
 The ends an edge can have at its target.
 

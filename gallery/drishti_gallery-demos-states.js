@@ -87,7 +87,7 @@
   }));
 
   demos.push(fn({
-    id: 'bullet', library: 'drishti-chart', title: 'Bullet (limit) bar', about: 'drishti_bullet.js', types: ['BulletOptions'],
+    id: 'bullet', library: 'drishti-chart', title: 'Bullet (limit) bar', about: 'drishti_bullet.js', types: ['BulletOptions'], typesFrom: 'drishti-visual',
     summary: 'A figure against its limit and the bands behind it: horizontal or vertical, over-limit drawn in the bad tone, with its words in the label for a screen reader. The grid\'s bullet and bar cells are this drawing.',
     extra: [{ name: 'orientation', control: { kind: 'select', values: ['horizontal', 'vertical'] }, desc: 'The direction of the bar.' }],
     values: { value: 82, limit: 100, orientation: 'horizontal' },
@@ -295,7 +295,7 @@
   }));
 
   demos.push(fn({
-    id: 'as-of', title: 'As-of control', about: 'drishti_asof.js', types: ['AsOfOptions'],
+    id: 'as-of', title: 'As-of control', about: 'drishti_asof.js', aboutWith: ['drishti_asof-model.js'], types: ['AsOfOptions'],
     summary: 'One as-of value ("live" or {date, instant, position}) and one control: a Live toggle, a field, a slider with markers, step buttons and keys, Play. Every change is one bus event, asof.changed, with actionsDisabled true for a past view; the host names the headers a call sends.',
     extra: [{ name: 'kind', control: { kind: 'select', values: ['date', 'instant', 'position'] }, desc: 'What the control moves.' }],
     values: { kind: 'date' },

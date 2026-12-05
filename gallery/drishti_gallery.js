@@ -413,7 +413,8 @@
           h(doc, 'tbody', {}, names.map((n) => h(doc, 'tr', {}, [h(doc, 'td', {}, [h(doc, 'code', { text: n })]), h(doc, 'td', {}, [h(doc, 'code', { text: kebab(n) })])])))]));
       }
       const own = this.lib(d.library), mod = d.about;
-      const syms = own.symbols.filter((s) => s.module === mod);
+      const bySource = (file) => { for (const l of this.cat.libraries) { const found = l.symbols.filter((s) => s.module === file); if (found.length) { return found; } } return []; };   // a module is found in the library that holds it now (an old name that is a pack holds the same symbols)
+      const syms = (d.aboutWith || []).concat([mod]).reduce((all, file) => all.concat(bySource(file)), []);
       if (syms.length) {
         panel.appendChild(h(doc, 'h2', { text: 'Functions and classes of ' + mod }));
         syms.forEach((s) => panel.appendChild(this.symbolBlock(s)));

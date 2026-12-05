@@ -33,9 +33,9 @@ export const SHAPES = Object.freeze(['circle', 'square', 'diamond', 'triangle', 
  * @property {boolean} [additive=true] false: a group's or a selection's figure is never a sum (the host's hook gives it, or none is shown)
  */
 
-/** The line styles of an edge. @type {readonly string[]} */
+/** The line styles of an edge. */
 export const EDGE_LINES = LINE_STYLES;
-/** The ends an edge can have at its target. @type {readonly string[]} */
+/** The ends an edge can have at its target. */
 export const EDGE_ENDS = LINE_ENDS;
 
 /**

@@ -286,6 +286,21 @@ def pack_members(entry: Path) -> list[Path]:
     return [(entry.parent / m.group(1)).resolve().parent for m in STAR.finditer(entry.read_text(encoding="utf-8"))]
 
 
+FROZEN = re.compile(r"^export const ([A-Z][A-Z0-9_]*) = Object\.freeze\(\[\s*['\"]", re.M)
+_frozen_names: dict[str, set[str]] = {}
+
+
+def frozen_alias(decl: str) -> bool:
+    """A constant that is another library's frozen list of words (``= LINE_STYLES;``): the same type as its source."""
+    m = re.match(r"\s*=\s*([A-Z][A-Z0-9_]*)\s*;", decl)
+    if not m:
+        return False
+    root = str(ref.ROOT)
+    if root not in _frozen_names:
+        _frozen_names[root] = {n for f in (ref.ROOT / "elements").glob("*/src/*.js") for n in FROZEN.findall(f.read_text(encoding="utf-8"))}
+    return m.group(1) in _frozen_names[root]
+
+
 def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires: list[str] | None = None) -> str:
     """The ``.d.ts`` text of the library ``name`` whose entry module is ``entry``.
     ``spec_of(library)``: how another library is imported in the declarations (a package name or a relative path).
@@ -394,10 +409,10 @@ def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires
             out.append("}")
         else:
             if t["type"]:
-                ty = ("readonly " if t["type"].startswith("readonly ") else "") + ts_type(t["type"].removeprefix("readonly "), known)
+                ty = ts_type(t["type"], known)
             else:
                 decl = text[found.end():found.end() + 200]
-                ty = "readonly string[]" if re.match(r"\s*=\s*Object\.freeze\(\[\s*['\"]", decl) else \
+                ty = "readonly string[]" if re.match(r"\s*=\s*Object\.freeze\(\[\s*['\"]", decl) or frozen_alias(decl) else \
                      "string" if re.match(r"\s*=\s*['\"]", decl) else "number" if re.match(r"\s*=\s*-?\d", decl) else "any"
             out.append(f"export declare const {sym}: {ty};")
     return "\n".join(out) + "\n"
