@@ -105,7 +105,7 @@ The names, generated from the manifests (a library marked planned is named by th
 |---|---|
 | `drishti-core` | `drishti-kernel`, `drishti-values`, `drishti-visual`, `drishti-keys`, `drishti-resize`, `drishti-app` |
 | `drishti-inputs` | `drishti-inputs-core`, `drishti-inputs-dates`, `drishti-inputs-code`, `drishti-inputs-forms`, `drishti-inputs-filters` |
-| `drishti-grid` | `drishti-tables`, `drishti-grid-model`, `drishti-grid-view`, `drishti-grid-ag`, `drishti-grid-live` |
+| `drishti-grid` | `drishti-tables`, `drishti-grid-model`, `drishti-grid-window`, `drishti-grid-view`, `drishti-grid-ag`, `drishti-grid-live` |
 | `drishti-chart` | `drishti-chart-core`, `drishti-chart-kinds`, `drishti-chart-panels`, `drishti-chart-vega`, `drishti-maps`, `drishti-chart-maps` |
 | `drishti-tree` | `drishti-tree-core`, `drishti-tree-grid`, `drishti-tree-spans`, `drishti-tree-decomposition` |
 | `drishti-graph` | `drishti-graph-core`, `drishti-graph-table` |

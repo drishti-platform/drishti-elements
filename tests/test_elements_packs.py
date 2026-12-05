@@ -116,7 +116,7 @@ def test_the_runtime_table_names_the_pack_and_its_parts(tree):
     members = {n: [x.strip().strip('"') for x in m.split(",")] for n, m in held}
     assert members["drishti-core"] == ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app"]
     assert members["drishti-tree"] == ["drishti-tree-core", "drishti-tree-grid", "drishti-tree-spans", "drishti-tree-decomposition"]
-    assert members["drishti-grid"] == ["drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"]
+    assert members["drishti-grid"] == ["drishti-tables", "drishti-grid-model", "drishti-grid-window", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"]
     assert members["drishti-inputs"] == ["drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code", "drishti-inputs-forms", "drishti-inputs-filters"]
     assert members["drishti-chart"] == ["drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-maps", "drishti-chart-maps"]
     assert members["drishti-views"] == ["drishti-views-spec", "drishti-views-core", "drishti-views-kinds"]

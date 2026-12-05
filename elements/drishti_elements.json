@@ -290,14 +290,16 @@
       "entry": "src/drishti_index.js",
       "requires": [
         "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
         "drishti-inputs",
         "drishti-chart",
         "drishti-tables",
         "drishti-grid-model",
+        "drishti-grid-window",
         "drishti-grid-view",
         "drishti-grid-ag",
         "drishti-grid-live",
-        "drishti-grid-window",
         "drishti-visual"
       ],
       "css": [
@@ -307,6 +309,7 @@
       "legacy": [
         "drishti-tables",
         "drishti-grid-model",
+        "drishti-grid-window",
         "drishti-grid-view",
         "drishti-grid-ag",
         "drishti-grid-live"

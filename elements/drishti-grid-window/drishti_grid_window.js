@@ -106,7 +106,7 @@
       create: (o, columns) => new WindowRowModel({ columns: columns, rows: o.rows || [], clientAggregation: o.clientAggregation, groupDefaultExpanded: o.groupDefaultExpanded,
         windowKey: o.windowKey, windowVersion: o.windowVersion, windowRow: o.windowRow, windowTotal: o.windowTotal, windowSeq: o.windowSeq })
     }, { replace: true });
-    return { "WINDOW_ROWS": WINDOW_ROWS, "mergeWindow": mergeWindow, "windowIdsOf": windowIdsOf, "WindowRowModel": WindowRowModel };
+    return { "mergeWindow": mergeWindow, "windowIdsOf": windowIdsOf, "WindowRowModel": WindowRowModel };
   })();
   /* ---- src/drishti_paged-rows.js ---- */
   __m["src/drishti_paged-rows.js"] = (function () {
@@ -224,7 +224,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "WINDOW_ROWS": __m["src/drishti_window-rows.js"].WINDOW_ROWS, "mergeWindow": __m["src/drishti_window-rows.js"].mergeWindow, "windowIdsOf": __m["src/drishti_window-rows.js"].windowIdsOf, "WindowRowModel": __m["src/drishti_window-rows.js"].WindowRowModel, "PagedRowModel": __m["src/drishti_paged-rows.js"].PagedRowModel, "pagedModel": __m["src/drishti_paged-rows.js"].pagedModel };
+    return { "mergeWindow": __m["src/drishti_window-rows.js"].mergeWindow, "windowIdsOf": __m["src/drishti_window-rows.js"].windowIdsOf, "WindowRowModel": __m["src/drishti_window-rows.js"].WindowRowModel, "PagedRowModel": __m["src/drishti_paged-rows.js"].PagedRowModel, "pagedModel": __m["src/drishti_paged-rows.js"].pagedModel };
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-window", version: "3.6.0" }, __m["src/drishti_index.js"]));
 });

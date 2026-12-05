@@ -238,7 +238,7 @@ test('the loader: versions and requirements from the manifest; under Node it say
   assert.equal(C.libraryVersion('drishti-core'), C.manifest().elements);
   assert.equal(C.ELEMENTS_VERSION, C.manifest().elements);
   assert.equal(C.manifest().libraries['drishti-core'].version, undefined);
-  assert.deepEqual(C.requirements('drishti-grid'), ['drishti-core', 'drishti-inputs', 'drishti-chart', 'drishti-grid-model', 'drishti-grid-window', 'drishti-grid']);   // grid parity E08: the pack's live set stands on the window row model
+  assert.deepEqual(C.requirements('drishti-grid'), ['drishti-core', 'drishti-inputs', 'drishti-chart', 'drishti-grid']);
   assert.throws(() => C.requirements('drishti-nothing'), /no library drishti-nothing/);
   await assert.rejects(C.load('drishti-grid'), /no page to load it into|is not loaded/);
 });
@@ -246,7 +246,7 @@ test('the loader: versions and requirements from the manifest; under Node it say
 test('the loader: a registered library ships with its module and is refused where that module is not on for the person', async () => {
   C.register('drishti-extra', { bundle: 'drishti-extra/drishti_extra.js', requires: ['drishti-grid'], module: 'finance' });
   assert.equal(C.manifest().libraries['drishti-grid'].module, 'core');
-  assert.deepEqual(C.requirements('drishti-extra'), ['drishti-core', 'drishti-inputs', 'drishti-chart', 'drishti-grid-model', 'drishti-grid-window', 'drishti-grid', 'drishti-extra']);
+  assert.deepEqual(C.requirements('drishti-extra'), ['drishti-core', 'drishti-inputs', 'drishti-chart', 'drishti-grid', 'drishti-extra']);
   assert.throws(() => C.register('drishti-bad', {}), /bundle .* is required/);
   assert.equal(C.refused('drishti-extra'), null);                              // nothing said (no host page): every library loads
   try {

@@ -67,7 +67,7 @@ test('the window names the rows in view and a margin, or null when the set fits'
   const rows = Array.from({ length: 2000 }, (_, i) => asRow(server('T-' + i, 1, { qty: i })));
   const m = make({ rows: rows, windowTotal: 5000 });
   const ids = m.windowIds(1000, 1020);
-  assert.equal(ids.length, W.WINDOW_ROWS + 21);
+  assert.equal(ids.length, G.WINDOW_ROWS + 21);
   assert.ok(ids.includes('T-1000') && ids.includes('T-1020') && !ids.includes('T-700'));
   const fits = make({ rows: rows, windowTotal: 2000 });
   assert.equal(fits.windowIds(0, 10), null);

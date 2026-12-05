@@ -7860,9 +7860,9 @@ A field of a form schema.
 
 ## drishti-grid
 
-Bundle `elements/drishti-grid/drishti_grid.js`, global `Drishti.elements.grid`; requires drishti-core, drishti-inputs, drishti-chart, drishti-tables, drishti-grid-model, drishti-grid-view, drishti-grid-ag, drishti-grid-live, drishti-grid-window, drishti-visual.
+Bundle `elements/drishti-grid/drishti_grid.js`, global `Drishti.elements.grid`; requires drishti-core, drishti-kernel, drishti-values, drishti-inputs, drishti-chart, drishti-tables, drishti-grid-model, drishti-grid-window, drishti-grid-view, drishti-grid-ag, drishti-grid-live, drishti-visual.
 
-The old name of [drishti-tables](#drishti-tables), [drishti-grid-model](#drishti-grid-model), [drishti-grid-view](#drishti-grid-view), [drishti-grid-ag](#drishti-grid-ag), [drishti-grid-live](#drishti-grid-live): one file holding them all, with the names they export together (documented there, once).
+The old name of [drishti-tables](#drishti-tables), [drishti-grid-model](#drishti-grid-model), [drishti-grid-window](#drishti-grid-window), [drishti-grid-view](#drishti-grid-view), [drishti-grid-ag](#drishti-grid-ag), [drishti-grid-live](#drishti-grid-live): one file holding them all, with the names they export together (documented there, once).
 
 ## drishti-grid-ag
 
@@ -14107,10 +14107,6 @@ Returns `void`.
 Bundle `elements/drishti-grid-window/drishti_grid_window.js`, global `Drishti.elements.grid_window`; requires drishti-kernel, drishti-values, drishti-grid-model.
 
 ### drishti_window-rows.js
-
-#### `WINDOW_ROWS`
-
-The most rows the page window names at once (the server's page is 5,000); a set larger than the grid holds is windowed.
 
 #### `mergeWindow(byId, ev, o)`
 

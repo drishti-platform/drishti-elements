@@ -23,8 +23,8 @@
 import { ClientRowModel } from '../../drishti-grid-model/src/drishti_index.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 
-/** The most rows the page window names at once (the server's page is 5,000); a set larger than the grid holds is windowed. */
-export const WINDOW_ROWS = 400;
+/** The most rows the page window names at once (the server's page is 5,000); a set larger than the grid holds is windowed (drishti-grid-live exports it as WINDOW_ROWS). */
+const WINDOW_ROWS = 400;
 
 /**
  * Merges one rows event into the held rows by key and version.
