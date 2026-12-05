@@ -245,11 +245,345 @@
     }
     return { "binCounts": binCounts };
   })();
+  /* ---- src/drishti_kernels.js ---- */
+  __m["src/drishti_kernels.js"] = (function () {
+    class BitSet {
+      constructor(n, full) {
+        this.n = n;
+        this.words = new Uint32Array((n + 31) >>> 5);
+        if (full) { this.words.fill(0xFFFFFFFF); this.trim(); }
+      }
+      trim() { const r = this.n & 31; if (r && this.words.length) { this.words[this.words.length - 1] &= (1 << r) - 1; } }
+      set(i) { this.words[i >>> 5] |= 1 << (i & 31); }
+      has(i) { return (this.words[i >>> 5] & (1 << (i & 31))) !== 0; }
+      and(o) { const a = this.words, b = o.words; for (let i = 0; i < a.length; i++) { a[i] &= b[i]; } return this; }
+      count() {
+        let c = 0;
+        for (let i = 0; i < this.words.length; i++) { let w = this.words[i]; w -= (w >>> 1) & 0x55555555; w = (w & 0x33333333) + ((w >>> 2) & 0x33333333); c += (((w + (w >>> 4)) & 0x0F0F0F0F) * 0x01010101) >>> 24; }
+        return c;
+      }
+      toIndex() {
+        const out = new Uint32Array(this.count());
+        let k = 0;
+        for (let wi = 0; wi < this.words.length; wi++) {
+          let w = this.words[wi];
+          while (w !== 0) { const low = w & -w, bit = 31 - Math.clz32(low); out[k++] = (wi << 5) + bit; w ^= low; }
+        }
+        return out;
+      }
+    }
+    function columnBits(vec, test) {
+      const n = vec.length, out = new BitSet(n), w = out.words;
+      if (vec.kind === 'text') {
+        const codes = vec.codes, pass = new Uint8Array(vec.dict.length);
+        for (let d = 0; d < pass.length; d++) { pass[d] = test(vec.dict[d]) ? 1 : 0; }
+        const blank = test(null);
+        for (let i = 0; i < n; i++) { const c = codes[i]; if (c < 0 ? blank : pass[c] === 1) { w[i >>> 5] |= 1 << (i & 31); } }
+      } else if (vec.kind === 'number') {
+        const data = vec.data, nulls = vec.nulls, blank = test(null);
+        for (let i = 0; i < n; i++) { if ((nulls !== null && nulls[i] === 1 ? blank : test(data[i]))) { w[i >>> 5] |= 1 << (i & 31); } }
+      } else {
+        for (let i = 0; i < n; i++) { if (test(vec.get(i))) { w[i >>> 5] |= 1 << (i & 31); } }
+      }
+      return out;
+    }
+    function sortKeyOf(vec, compare, numeric) {
+      const n = vec.length;
+      if (vec.kind === 'number') {
+        if (vec.data instanceof Float64Array && vec.nulls === null) { return vec.data; }
+        const keys = new Float64Array(n);
+        for (let i = 0; i < n; i++) { keys[i] = vec.nulls !== null && vec.nulls[i] === 1 ? NaN : vec.data[i]; }
+        return keys;
+      }
+      if (vec.kind === 'text') {
+        const dict = vec.dict, rank = new Float64Array(dict.length);
+        if (numeric) { for (let d = 0; d < dict.length; d++) { rank[d] = dict[d] === '' ? NaN : +dict[d]; } }
+        else {
+          const order = Array.from({ length: dict.length }, (_, d) => d).filter((d) => dict[d] !== '').sort((a, b) => compare(dict[a], dict[b]));
+          for (let r = 0, k = 0; r < order.length; r++) { if (r > 0 && compare(dict[order[r - 1]], dict[order[r]]) !== 0) { k++; } rank[order[r]] = k; }
+          for (let d = 0; d < dict.length; d++) { if (dict[d] === '') { rank[d] = NaN; } }
+        }
+        const keys = new Float64Array(n), codes = vec.codes;
+        for (let i = 0; i < n; i++) { const c = codes[i]; keys[i] = c < 0 ? NaN : rank[c]; }
+        return keys;
+      }
+      if (vec.kind === 'boolean') {
+        const keys = new Float64Array(n);
+        for (let i = 0; i < n; i++) { const b = vec.bits[i]; keys[i] = b === 2 ? NaN : b; }
+        return keys;
+      }
+      return null;
+    }
+    function sortIndex(idx, keys, dirs) {
+      const n = keys.length;
+      if (n === 1) {
+        const k = keys[0], dir = dirs[0];
+        return idx.sort((a, b) => {
+          const x = k[a], y = k[b];
+          if (x !== x || y !== y) { if (x !== x && y !== y) { return a - b; } return x !== x ? 1 : -1; }
+          return x !== y ? (x - y) * dir : a - b;
+        });
+      }
+      return idx.sort((a, b) => {
+        for (let j = 0; j < n; j++) {
+          const x = keys[j][a], y = keys[j][b];
+          if (x !== x || y !== y) { if (x !== x && y !== y) { continue; } return x !== x ? 1 : -1; }
+          if (x !== y) { return (x - y) * dirs[j]; }
+        }
+        return a - b;
+      });
+    }
+    return { "BitSet": BitSet, "columnBits": columnBits, "sortKeyOf": sortKeyOf, "sortIndex": sortIndex };
+  })();
+  /* ---- src/drishti_query.js ---- */
+  __m["src/drishti_query.js"] = (function () {
+    var rowFilter = __lib("drishti-core").rowFilter, searchWords = __lib("drishti-core").searchWords, compareValues = __lib("drishti-core").compareValues, aggFunc = __lib("drishti-core").aggFunc;
+    var BitSet = __m["src/drishti_kernels.js"].BitSet, columnBits = __m["src/drishti_kernels.js"].columnBits, sortKeyOf = __m["src/drishti_kernels.js"].sortKeyOf, sortIndex = __m["src/drishti_kernels.js"].sortIndex;
+    function queryable(vec) { return !!vec && (vec.kind === 'number' || vec.kind === 'text' || vec.kind === 'boolean'); }
+    function matching(table, spec) {
+      const n = table.length;
+      let bits = null;
+      (spec.filters || []).forEach((f) => {
+        const vec = table.vector(f.field);
+        if (!queryable(vec)) { throw new Error('column ' + f.field + ' cannot be filtered by the query kernels'); }
+        const keep = rowFilter({ [f.id]: f.filter }, '', [{ id: f.id }], (v) => v);                      // the value itself stands for the row
+        const mask = columnBits(vec, keep);
+        bits = bits ? bits.and(mask) : mask;
+      });
+      let idx = (bits || new BitSet(n, true)).toIndex();
+      if (searchWords(spec.quick).length) {
+        const fields = spec.quickFields || [], vecs = fields.map((c) => table.vector(c.field));
+        if (vecs.some((v) => !queryable(v))) { throw new Error('a column of the quick filter cannot be read by the query kernels'); }
+        const byId = new Map(fields.map((c, i) => [c.id, vecs[i]]));
+        const test = rowFilter({}, spec.quick, fields.map((c) => ({ id: c.id })), (r, c) => byId.get(c.id).get(r));
+        if (test) {
+          let k = 0;
+          for (let i = 0; i < idx.length; i++) { if (test(idx[i])) { idx[k++] = idx[i]; } }
+          idx = idx.slice(0, k);
+        }
+      }
+      return idx;
+    }
+    function levelCodes(vec, view) {
+      const n = view.length, codes = new Int32Array(n);
+      if (vec.kind === 'text') {
+        const dict = vec.dict, map = new Int32Array(dict.length);
+        for (let d = 0; d < dict.length; d++) { map[d] = dict[d] === '' ? 0 : d + 1; }
+        for (let i = 0; i < n; i++) { const c = vec.codes[view[i]]; codes[i] = c < 0 ? 0 : map[c]; }
+        return { codes: codes, size: dict.length + 1 };
+      }
+      if (vec.kind === 'boolean') {
+        for (let i = 0; i < n; i++) { const b = vec.bits[view[i]]; codes[i] = b === 2 ? 0 : b + 1; }
+        return { codes: codes, size: 3 };
+      }
+      const seen = new Map();
+      for (let i = 0; i < n; i++) {
+        const r = view[i], v = vec.data[r];
+        if ((vec.nulls !== null && vec.nulls[r] === 1) || !isFinite(v)) { codes[i] = 0; continue; }
+        let c = seen.get(v);
+        if (c === undefined) { c = seen.size + 1; seen.set(v, c); }
+        codes[i] = c;
+      }
+      return { codes: codes, size: seen.size + 1 };
+    }
+    function groupView(table, view, group) {
+      const n = view.length, levels = group.by.map((c) => {
+        const vec = table.vector(c.field);
+        if (!queryable(vec)) { throw new Error('column ' + c.field + ' cannot be grouped by the query kernels'); }
+        return { vec: vec, lv: levelCodes(vec, view) };
+      });
+      const parent = [], level = [], value = [];
+      let node = new Int32Array(n).fill(-1);
+      levels.forEach((L, d) => {
+        const ids = new Map(), next = new Int32Array(n), size = L.lv.size, codes = L.lv.codes;
+        for (let i = 0; i < n; i++) {
+          const key = node[i] < 0 ? codes[i] : node[i] * size + codes[i];
+          let g = ids.get(key);
+          if (g === undefined) {
+            g = parent.length; ids.set(key, g);
+            parent.push(node[i]); level.push(d);
+            value.push(codes[i] === 0 ? null : L.vec.get(view[i]));
+          }
+          next[i] = g;
+        }
+        node = next;
+      });
+      const count = parent.length, created = new Int32Array(count).fill(-1);
+      for (let i = 0; i < n; i++) { for (let g = node[i]; g >= 0 && created[g] < 0; g = parent[g]) { created[g] = i; } }
+      const order = Array.from({ length: count }, (_, g) => g).sort((a, b) => created[a] - created[b] || level[a] - level[b]);
+      const renum = new Int32Array(count), par = new Int32Array(count), lev = new Uint8Array(count), vals = new Array(count);
+      order.forEach((g, k) => { renum[g] = k; });
+      for (let g = 0; g < count; g++) { const k = renum[g]; par[k] = parent[g] < 0 ? -1 : renum[parent[g]]; lev[k] = level[g]; vals[k] = value[g]; }
+      const leaf = new Int32Array(n), own = new Int32Array(count), counts = new Int32Array(count);
+      for (let i = 0; i < n; i++) { leaf[i] = renum[node[i]]; own[leaf[i]]++; }
+      counts.set(own);
+      for (let g = count - 1; g >= 0; g--) { if (par[g] >= 0) { counts[par[g]] += counts[g]; } }          // a child's id is above its parent's
+      const start = new Int32Array(count), next = new Int32Array(count);                                 // next: where the next child of a node begins
+      let rootAt = 0;
+      for (let g = 0; g < count; g++) {
+        if (par[g] < 0) { start[g] = rootAt; rootAt += counts[g]; } else { start[g] = next[par[g]]; next[par[g]] += counts[g]; }
+        next[g] = start[g] + own[g];
+      }
+      const rows = new Uint32Array(n), fill = start.slice();
+      for (let i = 0; i < n; i++) { rows[fill[leaf[i]]++] = view[i]; }
+      const aggregates = {};
+      (group.values || []).forEach((c) => {
+        const vec = table.vector(c.field), f = aggFunc(c.func);
+        if (!queryable(vec) || !f) { throw new Error('column ' + c.field + ' cannot be aggregated by the query kernels'); }
+        const results = new Array(count), states = new Array(count);
+        for (let g = 0; g < count; g++) {
+          let st = f.init();
+          for (let j = start[g], e = start[g] + counts[g]; j < e; j++) { st = f.add(st, vec.get(rows[j])); }
+          states[g] = st;
+          results[g] = f.result(st);
+        }
+        aggregates[c.id] = { results: results, states: states };
+      });
+      return { count: count, parent: par, level: lev, value: vals, counts: counts, own: own, start: start, rows: rows, aggregates: aggregates };
+    }
+    function runQuery(table, spec) {
+      let view = matching(table, spec);
+      const sort = spec.sort || [];
+      if (sort.length) {
+        const keys = sort.map((s) => {
+          const vec = table.vector(s.field);
+          if (!queryable(vec)) { throw new Error('column ' + s.field + ' cannot be sorted by the query kernels'); }
+          return sortKeyOf(vec, compareValues, s.numeric);
+        });
+        view = sortIndex(view, keys, sort.map((s) => s.dir));
+      }
+      return { view: view, groups: spec.group && spec.group.by.length ? groupView(table, view, spec.group) : null };
+    }
+    function answerBuffers(a) {
+      const out = [a.view.buffer];
+      if (a.groups) { ['parent', 'level', 'counts', 'own', 'start', 'rows'].forEach((k) => out.push(a.groups[k].buffer)); }
+      return out;
+    }
+    return { "queryable": queryable, "runQuery": runQuery, "answerBuffers": answerBuffers };
+  })();
+  /* ---- src/drishti_vectors.js ---- */
+  __m["src/drishti_vectors.js"] = (function () {
+    class NumberVector {
+      constructor(data, nulls) { this.data = data; this.nulls = nulls || null; this.length = data.length; this.kind = 'number'; }
+      get(i) { return this.nulls !== null && this.nulls[i] === 1 ? null : this.data[i]; }
+      isNull(i) { return this.nulls !== null && this.nulls[i] === 1; }
+      bytes() { return this.data.byteLength + (this.nulls ? this.nulls.byteLength : 0); }
+    }
+    class DictVector {
+      constructor(codes, dict) { this.codes = codes; this.dict = dict; this.length = codes.length; this.kind = 'text'; }
+      get(i) { const c = this.codes[i]; return c < 0 ? null : this.dict[c]; }
+      isNull(i) { return this.codes[i] < 0; }
+      bytes() { return this.codes.byteLength; }
+    }
+    class BoolVector {
+      constructor(bits) { this.bits = bits; this.length = bits.length; this.kind = 'boolean'; }
+      get(i) { const b = this.bits[i]; return b === 2 ? null : b === 1; }
+      isNull(i) { return this.bits[i] === 2; }
+      bytes() { return this.bits.byteLength; }
+    }
+    class ArrayVector {
+      constructor(values) { this.values = values; this.length = values.length; this.kind = 'any'; }
+      get(i) { return this.values[i]; }
+      isNull(i) { const v = this.values[i]; return v === null || v === undefined; }
+      bytes() { return this.values.length * 8; }
+    }
+    const NUMERIC = [Float64Array, Float32Array, Int32Array, Uint32Array, Int16Array, Uint16Array, Int8Array, Uint8Array];
+    function vectorOf(get, n) {
+      let kind = null, nulls = 0;
+      const vals = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const v = get(i);
+        vals[i] = v;
+        if (v === null || v === undefined) { nulls++; continue; }
+        const k = typeof v === 'number' ? 'number' : typeof v === 'string' ? 'text' : typeof v === 'boolean' ? 'boolean' : 'any';
+        if (kind === null) { kind = k; } else if (kind !== k) { kind = 'any'; }
+        if (kind === 'any') { return new ArrayVector(Array.from({ length: n }, (_, j) => get(j))); }
+      }
+      if (kind === null) { return new ArrayVector(vals); }                                       // every value null
+      if (kind === 'number') {
+        const data = new Float64Array(n), mask = nulls ? new Uint8Array(n) : null;
+        for (let i = 0; i < n; i++) { const v = vals[i]; if (v === null || v === undefined) { data[i] = NaN; mask[i] = 1; } else { data[i] = v; } }
+        return new NumberVector(data, mask);
+      }
+      if (kind === 'text') {
+        const codes = new Int32Array(n), dict = [], seen = new Map();
+        for (let i = 0; i < n; i++) {
+          const v = vals[i];
+          if (v === null || v === undefined) { codes[i] = -1; continue; }
+          let c = seen.get(v);
+          if (c === undefined) { c = dict.length; dict.push(v); seen.set(v, c); }
+          codes[i] = c;
+        }
+        return new DictVector(codes, dict);
+      }
+      const bits = new Uint8Array(n);
+      for (let i = 0; i < n; i++) { const v = vals[i]; bits[i] = v === null || v === undefined ? 2 : v ? 1 : 0; }
+      return new BoolVector(bits);
+    }
+    function vectorOfColumn(col, n) {
+      const d = col.data;
+      if (col.type === 'number' && d && NUMERIC.some((T) => d instanceof T) && d.length === n) {
+        let nulls = null;
+        for (let i = 0; i < n; i++) { if (col.get(i) === null) { if (!nulls) { nulls = new Uint8Array(n); } nulls[i] = 1; } }
+        return new NumberVector(d, nulls);
+      }
+      if (col.type === 'text') {                                                  // a text column is words: a 64-bit integer that was safe (a number) beside exact text is text too
+        return vectorOf((i) => { const v = col.get(i); return v === null || v === undefined || typeof v === 'string' ? v : String(v); }, n);
+      }
+      return vectorOf((i) => col.get(i), n);
+    }
+    function vectorParts(vec) {
+      if (vec.kind === 'number') { return { kind: 'number', data: vec.data, nulls: vec.nulls }; }
+      if (vec.kind === 'text') { return { kind: 'text', codes: vec.codes, dict: vec.dict }; }
+      if (vec.kind === 'boolean') { return { kind: 'boolean', bits: vec.bits }; }
+      return null;
+    }
+    function vectorFromParts(p) {
+      if (p.kind === 'number') { return new NumberVector(p.data, p.nulls); }
+      if (p.kind === 'text') { return new DictVector(p.codes, p.dict); }
+      if (p.kind === 'boolean') { return new BoolVector(p.bits); }
+      throw new Error('a vector of kind ' + p.kind + ' cannot be rebuilt');
+    }
+    class ColumnTable {
+      constructor(names, vectors) {
+        this.names = names.slice();
+        this.vectors = vectors;
+        this.length = vectors.length ? vectors[0].length : 0;
+        this.byName = new Map(names.map((n, i) => [n, vectors[i]]));
+        vectors.forEach((v, i) => { if (v.length !== this.length) { throw new Error('column ' + names[i] + ' has ' + v.length + ' rows, not ' + this.length); } });
+        this.View = null;
+      }
+      static fromRows(rows, names) {
+        const keys = names || (rows.length ? Object.keys(rows[0]) : []);
+        return new ColumnTable(keys, keys.map((k) => vectorOf((i) => rows[i][k], rows.length)));
+      }
+      static fromFrame(frame) {
+        return new ColumnTable(frame.names, frame.names.map((n) => vectorOfColumn(frame.cols[n], frame.length)));
+      }
+      vector(name) { return this.byName.get(name) || null; }
+      value(name, i) { const v = this.byName.get(name); return v ? v.get(i) : undefined; }
+      bytes() { return this.vectors.reduce((s, v) => s + v.bytes(), 0); }
+      rowView(i) {
+        if (!this.View) {
+          const byName = this.byName, names = this.names;
+          function View(n) { this.$i = n; }
+          this.names.forEach((n) => Object.defineProperty(View.prototype, n, { get() { return byName.get(n).get(this.$i); }, enumerable: true, configurable: true }));
+          View.prototype.toObject = function () { const o = {}; names.forEach((n) => { o[n] = this[n]; }); return o; };
+          View.prototype.toJSON = View.prototype.toObject;
+          this.View = View;
+        }
+        return new this.View(i);
+      }
+    }
+    return { "NumberVector": NumberVector, "DictVector": DictVector, "BoolVector": BoolVector, "ArrayVector": ArrayVector, "vectorOf": vectorOf, "vectorOfColumn": vectorOfColumn, "vectorParts": vectorParts, "vectorFromParts": vectorFromParts, "ColumnTable": ColumnTable };
+  })();
   /* ---- src/drishti_data-worker-client.js ---- */
   __m["src/drishti_data-worker-client.js"] = (function () {
     var staticUrl = __lib("drishti-core").staticUrl;
     var DataFrame = __m["src/drishti_arrow.js"].DataFrame, fromArrow = __m["src/drishti_arrow.js"].fromArrow, arrowLib = __m["src/drishti_arrow.js"].arrowLib, ARROW_VENDOR = __m["src/drishti_arrow.js"].ARROW_VENDOR;
     var binCounts = __m["src/drishti_data-compute.js"].binCounts;
+    var runQuery = __m["src/drishti_query.js"].runQuery, queryable = __m["src/drishti_query.js"].queryable;
+    var vectorParts = __m["src/drishti_vectors.js"].vectorParts;
     const DATA_WORKER = 'elements/drishti-data-core/drishti_data-worker.js';
     function frameFromWorker(p) {
       const cols = {};
@@ -262,6 +596,7 @@
         this.next = 1;
         this.waiting = new Map();
         this.w = null;
+        this.local = new Map();                       // key -> table: what a page's thread answers queries over (no worker)
         const W = this.o.Worker || (typeof Worker !== 'undefined' ? Worker : null);
         if (W && this.o.worker !== false) {
           try {
@@ -284,6 +619,32 @@
         if (this.w) { return this.ask({ op: 'bin', values: values, options: options }, [values.buffer]); }
         return Promise.resolve(binCounts(values, options));
       }
+      async putTable(key, table) {
+        if (!this.w) { this.local.set(key, table); return; }
+        let first = true;
+        for (let i = 0; i < table.names.length; i++) {
+          const vec = table.vectors[i];
+          if (!queryable(vec)) { continue; }
+          if (!this.w) { this.local.set(key, table); return; }                       // the worker was given up meanwhile
+          this.w.postMessage({ op: 'column', key: key, name: table.names[i], parts: vectorParts(vec), first: first });
+          first = false;
+          await new Promise((r) => setTimeout(r, 0));                                 // let the page paint between columns
+        }
+        if (first) { this.w.postMessage({ op: 'column', key: key, name: '', parts: { kind: 'boolean', bits: new Uint8Array(0) }, first: true }); }
+      }
+      dropTable(key) { this.local.delete(key); if (this.w) { this.w.postMessage({ op: 'drop', key: key }); } }
+      query(key, spec) {
+        if (this.w) {
+          const id = this.next;
+          const p = this.ask({ op: 'query', key: key, spec: spec });
+          p.requestId = id;
+          return p;
+        }
+        const p = Promise.resolve().then(() => { const t = this.local.get(key); if (!t) { throw new Error('no table ' + key); } return runQuery(t, spec); });
+        p.requestId = 0;
+        return p;
+      }
+      cancelQuery(p) { if (this.w && p && p.requestId) { this.w.postMessage({ op: 'cancel', target: p.requestId }); } }
       destroy() { this.fail(new Error('the data worker was destroyed')); }
     }
     return { "DATA_WORKER": DATA_WORKER, "frameFromWorker": frameFromWorker, "DataWorker": DataWorker };
@@ -292,6 +653,8 @@
   __m["src/drishti_sources.js"] = (function () {
     var compareRows = __lib("drishti-core").compareRows, rowFilter = __lib("drishti-core").rowFilter, isBlank = __lib("drishti-core").isBlank, fetcher = __lib("drishti-core").fetcher;
     var fetchFrame = __m["src/drishti_arrow.js"].fetchFrame;
+    var ColumnTable = __m["src/drishti_vectors.js"].ColumnTable;
+    var runQuery = __m["src/drishti_query.js"].runQuery, queryable = __m["src/drishti_query.js"].queryable;
     function rowRequest(r) {
       return Object.assign({ startRow: 0, endRow: 100, sortModel: [], filterModel: {}, quickFilter: '', rowGroupCols: [], groupKeys: [], valueCols: [] }, r);
     }
@@ -393,15 +756,29 @@
           }
         };
       }
-      let ready = null, mem = null;
-      const frame = () => ready || (ready = (typeof src === 'string' ? fetchFrame(src, { fetch: o.fetch, Arrow: o.Arrow }) : Promise.resolve(src)).then((fr) => {
-        mem = memorySource(fr.rows(), { columns: fr.names.map((n) => ({ id: n, field: n })) });
-        return fr;
-      }));
+      let ready = null, mem = null, table = null;
+      const frame = () => ready || (ready = typeof src === 'string' ? fetchFrame(src, { fetch: o.fetch, Arrow: o.Arrow }) : Promise.resolve(src));
+      const tableOf = () => frame().then((fr) => table || (table = ColumnTable.fromFrame(fr)));
+      const rowSource = () => frame().then((fr) => mem || (mem = memorySource(fr.rows(), { columns: fr.names.map((n) => ({ id: n, field: n })) })));
       return {
         capabilities: { sort: true, filter: true, group: true, pivot: false, live: false },
         frame: frame,
-        getRows(req) { return frame().then(() => mem.getRows(req)); }
+        table: tableOf,
+        getRows(req) {
+          req = rowRequest(req);
+          if (req.rowGroupCols.length) { return rowSource().then((m) => m.getRows(req)); }
+          return tableOf().then((t) => {
+            aborted(req.signal);
+            const fields = t.names.filter((n) => queryable(t.vector(n))), all = t.names.every((n) => queryable(t.vector(n)));
+            const filters = Object.keys(req.filterModel).filter((k) => req.filterModel[k]).map((k) => ({ id: k, field: k, filter: req.filterModel[k] }));
+            const sort = req.sortModel.map((x) => ({ field: x.colId, dir: x.sort === 'desc' ? -1 : 1 }));
+            if ((req.quickFilter && !all) || [].concat(filters.map((f) => f.field), sort.map((x) => x.field)).some((f) => fields.indexOf(f) < 0)) { return rowSource().then((m) => m.getRows(req)); }
+            const r = runQuery(t, { filters: filters, quick: req.quickFilter, quickFields: t.names.map((n) => ({ id: n, field: n })), sort: sort, group: null });
+            const part = r.view.subarray(req.startRow, Math.min(req.endRow, r.view.length)), out = new Array(part.length);
+            for (let i = 0; i < part.length; i++) { out[i] = t.rowView(part[i]); }
+            return { rows: out, rowCount: r.view.length };
+          });
+        }
       };
     }
     function liveSource(source, feed) {
@@ -420,10 +797,114 @@
     }
     return { "rowRequest": rowRequest, "memorySource": memorySource, "restSource": restSource, "serverSideSource": serverSideSource, "arrowSource": arrowSource, "liveSource": liveSource, "readAll": readAll };
   })();
+  /* ---- src/drishti_stream.js ---- */
+  __m["src/drishti_stream.js"] = (function () {
+    var readColumn = __m["src/drishti_arrow.js"].readColumn;
+    var vectorOfColumn = __m["src/drishti_vectors.js"].vectorOfColumn, vectorOf = __m["src/drishti_vectors.js"].vectorOf, NumberVector = __m["src/drishti_vectors.js"].NumberVector, DictVector = __m["src/drishti_vectors.js"].DictVector, BoolVector = __m["src/drishti_vectors.js"].BoolVector, ArrayVector = __m["src/drishti_vectors.js"].ArrayVector, ColumnTable = __m["src/drishti_vectors.js"].ColumnTable;
+    class MaskedVector {
+      constructor(inner, mask, reasons) { this.inner = inner; this.mask = mask; this.reasons = reasons; this.length = inner.length; this.kind = 'masked'; }
+      get(i) {
+        if (this.mask[i] !== 1) { return this.inner.get(i); }
+        const why = this.reasons ? this.reasons[i] : null;
+        return why !== null && why !== undefined && why !== '' ? { $masked: true, reason: String(why) } : { $masked: true };
+      }
+      isNull(i) { return this.mask[i] === 1 || this.inner.isNull(i); }
+      bytes() { return this.inner.bytes() + this.mask.byteLength; }
+    }
+    function joined(T, pieces, n) { const out = new T(n); let at = 0; pieces.forEach((p) => { out.set(p, at); at += p.length; }); return out; }
+    function concatVectors(parts) {
+      if (parts.length === 1) { return parts[0]; }
+      const n = parts.reduce((s, p) => s + p.length, 0), kinds = new Set(parts.map((p) => p.kind));
+      if (kinds.size === 1 && kinds.has('number')) {
+        const T = parts[0].data.constructor, same = parts.every((p) => p.data.constructor === T), Out = same ? T : Float64Array;
+        const nulls = parts.some((p) => p.nulls !== null) ? joined(Uint8Array, parts.map((p) => p.nulls || new Uint8Array(p.length)), n) : null;
+        return new NumberVector(joined(Out, parts.map((p) => p.data), n), nulls);
+      }
+      if (kinds.size === 1 && kinds.has('text')) {
+        const dict = [], seen = new Map(), codes = new Int32Array(n);
+        let at = 0;
+        parts.forEach((p) => {
+          const map = new Int32Array(p.dict.length);
+          p.dict.forEach((w, d) => { let c = seen.get(w); if (c === undefined) { c = dict.length; dict.push(w); seen.set(w, c); } map[d] = c; });
+          for (let i = 0; i < p.length; i++, at++) { const c = p.codes[i]; codes[at] = c < 0 ? -1 : map[c]; }
+        });
+        return new DictVector(codes, dict);
+      }
+      if (kinds.size === 1 && kinds.has('boolean')) { return new BoolVector(joined(Uint8Array, parts.map((p) => p.bits), n)); }
+      const mixed = kinds.has('text') || kinds.has('number');                                      // numbers beside words: all words (exact)
+      const all = [];
+      parts.forEach((p) => { for (let i = 0; i < p.length; i++) { const v = p.get(i); all.push(mixed && v !== null && v !== undefined && typeof v !== 'string' ? String(v) : v); } });
+      return vectorOf((i) => all[i], n);
+    }
+    function sidecar(f) {
+      const md = f.metadata;
+      if (md && md.has && md.has('rachana.masked')) { return { base: md.get('rachana.masked'), kind: 'mask' }; }
+      if (md && md.has && md.has('rachana.reason')) { return { base: md.get('rachana.reason'), kind: 'reason' }; }
+      const m = /^(.+)\$(masked|reason)$/.exec(f.name);
+      return m ? { base: m[1], kind: m[2] === 'masked' ? 'mask' : 'reason' } : null;
+    }
+    class TableStream {
+      constructor(o) {
+        this.o = Object.assign({ first: 1, grow: 2 }, o);
+        this.names = null; this.cols = null; this.masks = new Map(); this.reasons = new Map(); this.side = new Set();
+        this.rows = 0; this.batches = 0; this.handed = 0;
+      }
+      begin(schema) {
+        this.names = []; this.cols = new Map();
+        schema.fields.forEach((f) => {
+          const s = sidecar(f);
+          if (s) { this.side.add(f.name); (s.kind === 'mask' ? this.masks : this.reasons).set(s.base, { name: f.name, parts: [] }); return; }
+          this.names.push(f.name);
+          this.cols.set(f.name, []);
+        });
+      }
+      add(batch) {
+        const A = this.o.Arrow;
+        if (!this.names) { this.begin(batch.schema); }
+        batch.schema.fields.forEach((f, i) => {
+          const col = readColumn(batch.getChildAt(i), f, A), n = batch.numRows;
+          if (this.side.has(f.name)) {
+            this.masks.forEach((m) => { if (m.name === f.name) { m.parts.push(Uint8Array.from({ length: n }, (_, k) => (col.get(k) === true ? 1 : 0))); } });
+            this.reasons.forEach((r) => { if (r.name === f.name) { r.parts.push(Array.from({ length: n }, (_, k) => col.get(k))); } });
+            return;
+          }
+          this.cols.get(f.name).push(vectorOfColumn(col, n));
+        });
+        this.rows += batch.numRows;
+        this.batches++;
+        if (this.o.onTable && this.rows >= (this.handed ? this.handed * this.o.grow : this.o.first)) { this.hand(false); }
+      }
+      hand(final) {
+        this.handed = Math.max(1, this.rows);
+        this.o.onTable(this.table(), { rows: this.rows, batches: this.batches, final: final });
+      }
+      table() {
+        if (!this.names) { return new ColumnTable([], []); }
+        const vecs = this.names.map((name) => {
+          const v = concatVectors(this.cols.get(name) && this.cols.get(name).length ? this.cols.get(name) : [new ArrayVector([])]), m = this.masks.get(name);
+          if (!m) { return v; }
+          const mask = joined(Uint8Array, m.parts, this.rows), r = this.reasons.get(name);
+          return new MaskedVector(v, mask, r ? [].concat.apply([], r.parts) : null);
+        });
+        return new ColumnTable(this.names, vecs);
+      }
+      async read(source) {
+        const A = this.o.Arrow, body = source && source.body && typeof source.arrayBuffer === 'function' ? source.body : source;
+        const reader = await A.RecordBatchReader.from(body);
+        if (reader.open) { await reader.open(); }
+        for await (const b of reader) { this.add(b); await Promise.resolve(); }
+        if (!this.names && reader.schema) { this.begin(reader.schema); }
+        if (this.o.onTable) { this.hand(true); }
+        return this.table();
+      }
+    }
+    function streamTable(source, o) { return new TableStream(o).read(source); }
+    return { "MaskedVector": MaskedVector, "concatVectors": concatVectors, "TableStream": TableStream, "streamTable": streamTable };
+  })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "ARROW_MEDIA": __m["src/drishti_arrow.js"].ARROW_MEDIA, "ARROW_VENDOR": __m["src/drishti_arrow.js"].ARROW_VENDOR, "arrowLib": __m["src/drishti_arrow.js"].arrowLib, "readColumn": __m["src/drishti_arrow.js"].readColumn, "DataFrame": __m["src/drishti_arrow.js"].DataFrame, "fromArrow": __m["src/drishti_arrow.js"].fromArrow, "fromArrowTable": __m["src/drishti_arrow.js"].fromArrowTable, "fromJson": __m["src/drishti_arrow.js"].fromJson, "readResponse": __m["src/drishti_arrow.js"].readResponse, "fetchFrame": __m["src/drishti_arrow.js"].fetchFrame, "ArrowClient": __m["src/drishti_arrow.js"].ArrowClient, "binCounts": __m["src/drishti_data-compute.js"].binCounts, "DATA_WORKER": __m["src/drishti_data-worker-client.js"].DATA_WORKER, "frameFromWorker": __m["src/drishti_data-worker-client.js"].frameFromWorker, "DataWorker": __m["src/drishti_data-worker-client.js"].DataWorker, "rowRequest": __m["src/drishti_sources.js"].rowRequest, "memorySource": __m["src/drishti_sources.js"].memorySource, "restSource": __m["src/drishti_sources.js"].restSource, "serverSideSource": __m["src/drishti_sources.js"].serverSideSource, "arrowSource": __m["src/drishti_sources.js"].arrowSource, "liveSource": __m["src/drishti_sources.js"].liveSource, "readAll": __m["src/drishti_sources.js"].readAll };
+    return { "ARROW_MEDIA": __m["src/drishti_arrow.js"].ARROW_MEDIA, "ARROW_VENDOR": __m["src/drishti_arrow.js"].ARROW_VENDOR, "arrowLib": __m["src/drishti_arrow.js"].arrowLib, "readColumn": __m["src/drishti_arrow.js"].readColumn, "DataFrame": __m["src/drishti_arrow.js"].DataFrame, "fromArrow": __m["src/drishti_arrow.js"].fromArrow, "fromArrowTable": __m["src/drishti_arrow.js"].fromArrowTable, "fromJson": __m["src/drishti_arrow.js"].fromJson, "readResponse": __m["src/drishti_arrow.js"].readResponse, "fetchFrame": __m["src/drishti_arrow.js"].fetchFrame, "ArrowClient": __m["src/drishti_arrow.js"].ArrowClient, "binCounts": __m["src/drishti_data-compute.js"].binCounts, "DATA_WORKER": __m["src/drishti_data-worker-client.js"].DATA_WORKER, "frameFromWorker": __m["src/drishti_data-worker-client.js"].frameFromWorker, "DataWorker": __m["src/drishti_data-worker-client.js"].DataWorker, "rowRequest": __m["src/drishti_sources.js"].rowRequest, "memorySource": __m["src/drishti_sources.js"].memorySource, "restSource": __m["src/drishti_sources.js"].restSource, "serverSideSource": __m["src/drishti_sources.js"].serverSideSource, "arrowSource": __m["src/drishti_sources.js"].arrowSource, "liveSource": __m["src/drishti_sources.js"].liveSource, "readAll": __m["src/drishti_sources.js"].readAll, "NumberVector": __m["src/drishti_vectors.js"].NumberVector, "DictVector": __m["src/drishti_vectors.js"].DictVector, "BoolVector": __m["src/drishti_vectors.js"].BoolVector, "ArrayVector": __m["src/drishti_vectors.js"].ArrayVector, "ColumnTable": __m["src/drishti_vectors.js"].ColumnTable, "vectorOf": __m["src/drishti_vectors.js"].vectorOf, "vectorOfColumn": __m["src/drishti_vectors.js"].vectorOfColumn, "vectorParts": __m["src/drishti_vectors.js"].vectorParts, "vectorFromParts": __m["src/drishti_vectors.js"].vectorFromParts, "BitSet": __m["src/drishti_kernels.js"].BitSet, "columnBits": __m["src/drishti_kernels.js"].columnBits, "sortKeyOf": __m["src/drishti_kernels.js"].sortKeyOf, "sortIndex": __m["src/drishti_kernels.js"].sortIndex, "queryable": __m["src/drishti_query.js"].queryable, "runQuery": __m["src/drishti_query.js"].runQuery, "answerBuffers": __m["src/drishti_query.js"].answerBuffers, "MaskedVector": __m["src/drishti_stream.js"].MaskedVector, "concatVectors": __m["src/drishti_stream.js"].concatVectors, "TableStream": __m["src/drishti_stream.js"].TableStream, "streamTable": __m["src/drishti_stream.js"].streamTable };
   })();
   return Object.freeze(Object.assign({ library: "drishti-data-core", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });

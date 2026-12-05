@@ -297,6 +297,7 @@
         "drishti-grid-view",
         "drishti-grid-ag",
         "drishti-grid-live",
+        "drishti-grid-window",
         "drishti-visual"
       ],
       "css": [
@@ -336,7 +337,8 @@
         "drishti-core",
         "drishti-inputs",
         "drishti-grid-model",
-        "drishti-grid-view"
+        "drishti-grid-view",
+        "drishti-grid-window"
       ],
       "css": [
         "elements/drishti-grid-live/drishti_grid-live.css"
@@ -350,7 +352,13 @@
         "drishti-core"
       ],
       "css": [],
-      "entry": "src/drishti_index.js"
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.rowModel": [
+          "client",
+          "server"
+        ]
+      }
     },
     "drishti-grid-view": {
       "title": "The grid's look: Grid and <drishti-grid> in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views",
@@ -381,6 +389,40 @@
       ],
       "css": [],
       "entry": "src/drishti_index.js"
+    },
+    "drishti-grid-columnar": {
+      "title": "The columnar row model: rows held by column (typed arrays, dictionary-encoded words), filtered and sorted by the data kernels, drawn as row views",
+      "summary": "A grid row model with no object per row: typed-array columns, dictionary-encoded text",
+      "requires": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-grid-model",
+        "drishti-data-core"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.rowModel": [
+          "columnar"
+        ]
+      }
+    },
+    "drishti-grid-window": {
+      "title": "Row models for a set the server keeps current and for pages: the window row model (the rows a viewer holds, merged by key and version from a server's changes, with the window the server is told) and the pager, a presenter over any row model",
+      "summary": "The window row model for live sets and the pager over any row model",
+      "requires": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-grid-model"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.rowModel": [
+          "paged",
+          "window"
+        ]
+      }
     },
     "drishti-tree": {
       "title": "The tree: hierarchies as an org chart, an indented tree with measures (on drishti-grid's tree data), a sunburst and an icicle; expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA",

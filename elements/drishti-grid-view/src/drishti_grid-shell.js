@@ -201,6 +201,7 @@ export function renderStatus(v) {
     st.append(sel);
   }
   st.append(h(doc, 'span', { cls: 'dg-sp' }));
+  if (m.rowModel.statusControls) { m.rowModel.statusControls(doc).forEach((el) => st.append(el)); }          // a row model may bring controls (the pager's)
   if (shown.some((c) => c.additive === false && c.type === 'number')) { item('◆ totals by the server', 'dg-st-nadd'); }
 }
 

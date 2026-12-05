@@ -6,7 +6,8 @@
     "drishti-core",
     "drishti-inputs",
     "drishti-grid-model",
-    "drishti-grid-view"
+    "drishti-grid-view",
+    "drishti-grid-window"
   ],
   "css": [
     "elements/drishti-grid-live/drishti_grid-live.css"

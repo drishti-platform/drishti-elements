@@ -1,0 +1,22 @@
+{
+  "name": "drishti-grid-window",
+  "title": "Row models for a set the server keeps current and for pages: the window row model (the rows a viewer holds, merged by key and version from a server's changes, with the window the server is told) and the pager, a presenter over any row model",
+  "summary": "The window row model for live sets and the pager over any row model",
+  "requires": [
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-grid-model"
+  ],
+  "css": [],
+  "budget": {
+    "js": 24000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 3,
+  "provides": {
+    "grid.rowModel": [
+      "paged",
+      "window"
+    ]
+  }
+}

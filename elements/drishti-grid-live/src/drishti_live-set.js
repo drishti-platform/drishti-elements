@@ -25,7 +25,7 @@
 import { h, announce, url as drishtiUrl, formatCount } from '../../drishti-core/src/drishti_index.js';
 import { selectElement } from '../../drishti-inputs/src/drishti_index.js';
 import { Grid } from '../../drishti-grid-view/src/drishti_index.js';
-import { ROW_KEY, ROW_VERSION, LiveRows, gridColumns, windowIds, pivotLayout, pivotHref, staticSpec, staticApi } from './drishti_live-model.js';
+import { ROW_KEY, ROW_VERSION, gridRow, gridColumns, pivotLayout, pivotHref, staticSpec, staticApi } from './drishti_live-model.js';
 import { RecordPanel, isPending, itemsText, stateWords } from './drishti_live-panel.js';
 
 /** The states the status chip shows. */
@@ -74,7 +74,7 @@ export class LiveSetGrid {
     this.o = o;
     this.spec = o.spec;
     this.api = o.api;
-    this.rows = new LiveRows();
+    this.rows = null;                                     // the grid's window row model once the grid exists
     this.state = 'connecting';
     this.live = false;
     this.paged = false;
@@ -124,7 +124,7 @@ export class LiveSetGrid {
   setState(s, note) {
     this.state = s;
     this.status.setAttribute('data-state', s);
-    const n = this.rows.size, total = this.rows.total;
+    const n = this.rows ? this.rows.size : 0, total = this.rows ? this.rows.total : 0;
     const count = (this.paged ? formatCount(n) + ' of ' + formatCount(total) : formatCount(total)) + ' ' + (this.spec.noun || 'rows');
     this.status.textContent = ({ connecting: 'CONNECTING', live: this.live ? 'LIVE' : 'STATIC', reconnecting: 'RECONNECTING', paused: 'PAUSED', ended: 'ENDED', failed: 'FAILED' })[s] + ' · ' + count
       + (note ? ' · ' + note : '');
@@ -139,9 +139,11 @@ export class LiveSetGrid {
   start() {
     return this.snapshot().then((rows) => {
       const spec = this.spec;
-      this.grid = new Grid(this.gridHost, { columns: gridColumns(spec), rows: rows, getRowId: (r) => r[ROW_KEY], layout: this.o.layout || 'wells', density: 'compact', title: spec.title || spec.id,
+      this.grid = new Grid(this.gridHost, { columns: gridColumns(spec), rows: rows, getRowId: (r) => r[ROW_KEY], rowModel: 'window', windowKey: ROW_KEY, windowVersion: ROW_VERSION,
+        windowRow: gridRow, windowTotal: this.first.total, windowSeq: this.first.seq, layout: this.o.layout || 'wells', density: 'compact', title: spec.title || spec.id,
         label: spec.title || spec.id, rowSelection: 'single', clientAggregation: true, live: { flashMs: 1200 }, toolbarItems: this.items, pivotToggle: false, ribbon: false, quietStatus: true,
         getRowData: (r) => ({ key: r[ROW_KEY] }) });
+      this.rows = this.grid.model.rowModel;                           // the rows held, merged by key and version, and the window to tell the server
       if (this.bar) { this.bar.remove(); this.bar = null; }          // its controls are in the grid's toolbar now
       if ((spec.groupBy || []).length) { this.grid.model.setRowGroups(spec.groupBy.slice(0, 1)); }
       // the declaration's own order on the grid too: a row added by a tick takes its place (newest first: on top), not the end
@@ -163,8 +165,9 @@ export class LiveSetGrid {
     const s = this.spec.sort || {};
     return this.api.rows({ limit: this.o.snapshotRows || SNAPSHOT_ROWS, offset: this.o.offset || undefined, sort: s.field, descending: s.descending ? 'true' : '' }).then((r) => {
       this.live = !!r.live;
-      const rows = this.rows.load(r.rows || [], r.total, r.seq);
-      this.paged = this.rows.total > rows.length;
+      const rows = this.rows ? this.rows.load(r.rows || [], r.total, r.seq) : (r.rows || []).map(gridRow);        // the first snapshot: the model is made with it
+      this.first = { total: r.total === undefined ? rows.length : r.total, seq: r.seq || 0 };
+      this.paged = (this.rows ? this.rows.total : this.first.total) > rows.length;
       return rows;
     });
   }
@@ -258,12 +261,7 @@ export class LiveSetGrid {
     if (!this.stream || !this.grid) { return Promise.resolve(); }
     const m = this.grid.model;
     let ids = null;
-    if (this.paged) {
-      const shown = [];
-      for (let i = 0; i < m.rowCount(); i++) { const id = m.idAt(i); if (id) { shown.push(id); } }
-      const v = m.viewport.rows();
-      ids = windowIds(shown, v.firstVisible, v.lastVisible, true);
-    }
+    if (this.paged) { const v = m.viewport.rows(); ids = this.rows.windowIds(v.firstVisible, v.lastVisible); }
     // top: the page starts at the first row of the declaration's own order, so the server inserts new and changed rows on it
     this.lastWindow = ids === null ? { all: true } : { ids: ids, top: this.atTop() };
     if (this.lastWindow.top) { this.showNew(0); }

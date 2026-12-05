@@ -18,6 +18,8 @@
 import { staticUrl } from '../../drishti-core/src/drishti_index.js';
 import { DataFrame, fromArrow, arrowLib, ARROW_VENDOR } from './drishti_arrow.js';
 import { binCounts } from './drishti_data-compute.js';
+import { runQuery, queryable } from './drishti_query.js';
+import { vectorParts } from './drishti_vectors.js';
 
 /** The worker's file, relative to the static root. */
 export const DATA_WORKER = 'elements/drishti-data-core/drishti_data-worker.js';
@@ -33,6 +35,7 @@ export function frameFromWorker(p) {
   return new DataFrame({ format: 'arrow', names: p.names, length: p.length, columns: cols, meta: p.meta, bytes: p.bytes });
 }
 
+// The worker also holds tables and answers queries (putTable, query, cancelQuery): the filter, sort, group and aggregate kernels of drishti_query.js run in it.
 /** Decoding and binning off the page's thread. */
 export class DataWorker {
   /**
@@ -44,6 +47,7 @@ export class DataWorker {
     this.next = 1;
     this.waiting = new Map();
     this.w = null;
+    this.local = new Map();                       // key -> table: what a page's thread answers queries over (no worker)
     const W = this.o.Worker || (typeof Worker !== 'undefined' ? Worker : null);
     if (W && this.o.worker !== false) {
       try {
@@ -88,6 +92,61 @@ export class DataWorker {
     if (this.w) { return this.ask({ op: 'bin', values: values, options: options }, [values.buffer]); }
     return Promise.resolve(binCounts(values, options));
   }
+
+  /**
+   * Hands a table to the worker, one column per message (a column is copied, or shared when its array sits on a SharedArrayBuffer), so no single
+   * message holds the page's thread for long. Only columns of numbers, words and booleans are sent (the query kernels read no others). A table
+   * put again under the same key replaces the first.
+   * @param {string} key
+   * @param {import('./drishti_vectors.js').ColumnTable} table
+   * @returns {Promise<void>} resolved when every column has been posted
+   */
+  async putTable(key, table) {
+    if (!this.w) { this.local.set(key, table); return; }
+    let first = true;
+    for (let i = 0; i < table.names.length; i++) {
+      const vec = table.vectors[i];
+      if (!queryable(vec)) { continue; }
+      if (!this.w) { this.local.set(key, table); return; }                       // the worker was given up meanwhile
+      this.w.postMessage({ op: 'column', key: key, name: table.names[i], parts: vectorParts(vec), first: first });
+      first = false;
+      await new Promise((r) => setTimeout(r, 0));                                 // let the page paint between columns
+    }
+    if (first) { this.w.postMessage({ op: 'column', key: key, name: '', parts: { kind: 'boolean', bits: new Uint8Array(0) }, first: true }); }
+  }
+
+  /**
+   * Lets the worker forget a table.
+   * @param {string} key
+   * @returns {void}
+   */
+  dropTable(key) { this.local.delete(key); if (this.w) { this.w.postMessage({ op: 'drop', key: key }); } }
+
+  /**
+   * Filters, sorts and groups a table put with putTable by a specification (drishti_query.js), in the worker, or on the page's thread when there is
+   * none. The answer is { view, groups }, or { cancelled: true } when a newer query of the table or cancelQuery superseded this one before it ran.
+   * @param {string} key
+   * @param {Object} spec
+   * @returns {Promise<Object>} the promise carries requestId, for cancelQuery
+   */
+  query(key, spec) {
+    if (this.w) {
+      const id = this.next;
+      const p = this.ask({ op: 'query', key: key, spec: spec });
+      p.requestId = id;
+      return p;
+    }
+    const p = Promise.resolve().then(() => { const t = this.local.get(key); if (!t) { throw new Error('no table ' + key); } return runQuery(t, spec); });
+    p.requestId = 0;
+    return p;
+  }
+
+  /**
+   * Asks the worker to skip a query that has not begun (one that is running cannot be stopped; its answer is dropped by whoever asked).
+   * @param {Promise} p what query returned
+   * @returns {void}
+   */
+  cancelQuery(p) { if (this.w && p && p.requestId) { this.w.postMessage({ op: 'cancel', target: p.requestId }); } }
 
   /**
    * Ends the worker.

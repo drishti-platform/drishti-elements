@@ -66,3 +66,15 @@ elements/drishti-events/src/drishti_trace.js   # M09: safeMatch is shared with t
 elements/drishti-events/src/drishti_envelope.js   # M09: makeMessage is shared with the link library (marked private in its comment)
 elements/drishti-events/src/drishti_protocol.js   # M09: messageOf and rawMessage are shared with the link library (marked private)
 elements/drishti-events/src/drishti_tabs.js   # M09: wireOf, messageFromWire, broadcastChannelOf and locksOf are shared with the link library (marked private)
+elements/drishti-grid/src/drishti_client-rows.js       # grid parity E02: registers the client row model (now elements/drishti-grid-model)
+elements/drishti-grid/src/drishti_server-rows.js       # grid parity E02: the server row model's contract, memory datasource filters
+elements/drishti-grid/src/drishti_grid-model-base.js   # grid parity E02: rowModelFor moved to the row-model registry
+elements/drishti-grid/src/drishti_grid-body.js          # grid parity E03: row and cell recycling, a scroll keeps the rows in view (now elements/drishti-grid-view)
+elements/drishti-grid/src/drishti_grid.js               # grid parity E04: selectAll reads a row through the model's rowOf (now elements/drishti-grid-model)
+elements/drishti-data/src/drishti_sources.js            # grid parity E06: arrowSource answers blocks from the columns (the query kernels) and makes the frame's row views only for a grouped block
+elements/drishti-data/src/drishti_data-worker-client.js   # grid parity E05: the worker also holds tables and answers queries (putTable, query, cancelQuery)
+elements/drishti-data/src/drishti_data-worker.js        # grid parity E05: the worker's query, column, cancel and drop operations
+elements/drishti-grid/src/drishti_keyboard.js           # grid parity E08: PageDown and PageUp at the edge of a page turn the pager's page
+elements/drishti-grid/src/drishti_grid-shell.js         # grid parity E08: the status bar carries the controls a row model brings (the pager's)
+elements/drishti-grid/src/drishti_live-model.js         # grid parity E08: LiveRows merges through the window row model's mergeWindow (one way to merge)
+elements/drishti-grid/src/drishti_live-set.js           # grid parity E08: the live set's grid is the window row model

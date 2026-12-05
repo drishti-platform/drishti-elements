@@ -21,6 +21,7 @@
    and httpLiveApi is the one way a page reaches the server's /live endpoints. */
 import { MASK, hasFormat, endpoint, url as drishtiUrl, fetcher } from '../../drishti-core/src/drishti_index.js';
 import { nestedText } from '../../drishti-grid-model/src/drishti_index.js';
+import { mergeWindow, windowIdsOf } from '../../drishti-grid-window/src/drishti_index.js';
 
 /** The grid row's key and version properties (the record's own fields keep their names). */
 export const ROW_KEY = '__id';
@@ -130,20 +131,10 @@ export class LiveRows {
    * @returns {{add: Object[], update: Object[], remove: string[], stale: number}} the grid's transaction
    */
   merge(ev, paged) {
-    const add = [], update = [], remove = [];
-    const top = new Set((ev.top || []).map(String));
-    let stale = 0;
-    (ev.upserts || []).forEach((r) => {
-      const g = gridRow(r), held = this.byId.get(g[ROW_KEY]);
-      if (held && g[ROW_VERSION] >= 0 && held[ROW_VERSION] >= g[ROW_VERSION]) { stale++; return; }
-      if (!held && paged && !top.has(g[ROW_KEY])) { return; }
-      this.byId.set(g[ROW_KEY], g);
-      (held ? update : add).push(g);
-    });
-    (ev.removes || []).forEach((id) => { if (this.byId.delete(String(id))) { remove.push(String(id)); } });
+    const tx = mergeWindow(this.byId, ev, { rowOf: gridRow, key: ROW_KEY, version: ROW_VERSION, paged: !!paged });      // one way to merge: the window row model's
     if (ev.total !== undefined) { this.total = ev.total; }
     if (ev.seq !== undefined) { this.seq = ev.seq; }
-    return { add: add, update: update, remove: remove, stale: stale };
+    return tx;
   }
 }
 
@@ -155,11 +146,7 @@ export class LiveRows {
  * @param {boolean} paged whether the viewer holds less than the set
  * @returns {?string[]}
  */
-export function windowIds(shown, first, last, paged) {
-  if (!paged) { return null; }
-  const from = Math.max(0, first - WINDOW_ROWS / 2), to = Math.min(shown.length - 1, last + WINDOW_ROWS / 2);
-  return shown.slice(from, to + 1);
-}
+export function windowIds(shown, first, last, paged) { return windowIdsOf(shown, first, last, paged, WINDOW_ROWS); }
 
 /**
  * What a record panel's edit changes: the fields whose value differs from the record, as the edit API names them.

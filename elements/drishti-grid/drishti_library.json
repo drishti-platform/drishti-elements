@@ -12,6 +12,7 @@
     "drishti-grid-view",
     "drishti-grid-ag",
     "drishti-grid-live",
+    "drishti-grid-window",
     "drishti-visual"
   ],
   "css": [

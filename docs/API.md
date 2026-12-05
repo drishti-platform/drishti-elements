@@ -43,6 +43,8 @@ version above (not Drishti's own).
 | [drishti-grid-model](#drishti-grid-model) | The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker |
 | [drishti-grid-view](#drishti-grid-view) | The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views |
 | [drishti-tables](#drishti-tables) | Document tables: a page's own tables sorted, filtered, selected and paged without a grid (docTable, docPivot, enhanceDocTables, consoleTables, rowSelection), and the plain renderer that serves tests and print |
+| [drishti-grid-columnar](#drishti-grid-columnar) | The columnar row model: rows held by column (typed arrays, dictionary-encoded words), filtered and sorted by the data kernels, drawn as row views |
+| [drishti-grid-window](#drishti-grid-window) | Row models for a set the server keeps current and for pages: the window row model (the rows a viewer holds, merged by key and version from a server's changes, with the window the server is told) and the pager, a presenter over any row model |
 | [drishti-tree](#drishti-tree) | The tree: hierarchies as an org chart, an indented tree with measures (on drishti-grid's tree data), a sunburst and an icicle; expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA |
 | [drishti-tree-core](#drishti-tree-core) | The tree: hierarchies as an org chart, a sunburst and an icicle (the indented tree with measures is drawn by drishti-tree-grid); expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA |
 | [drishti-tree-decomposition](#drishti-tree-decomposition) | The decomposition tree: one measure split level by level by the dimension the reader picks |
@@ -7846,7 +7848,7 @@ A field of a form schema.
 
 ## drishti-grid
 
-Bundle `elements/drishti-grid/drishti_grid.js`, global `Drishti.elements.grid`; requires drishti-core, drishti-inputs, drishti-chart, drishti-tables, drishti-grid-model, drishti-grid-view, drishti-grid-ag, drishti-grid-live, drishti-visual.
+Bundle `elements/drishti-grid/drishti_grid.js`, global `Drishti.elements.grid`; requires drishti-core, drishti-inputs, drishti-chart, drishti-tables, drishti-grid-model, drishti-grid-view, drishti-grid-ag, drishti-grid-live, drishti-grid-window, drishti-visual.
 
 The old name of [drishti-tables](#drishti-tables), [drishti-grid-model](#drishti-grid-model), [drishti-grid-view](#drishti-grid-view), [drishti-grid-ag](#drishti-grid-ag), [drishti-grid-live](#drishti-grid-live): one file holding them all, with the names they export together (documented there, once).
 
@@ -8807,7 +8809,7 @@ What the adapter did with one option: mapped in part, not supported, nothing to 
 
 ## drishti-grid-live
 
-Bundle `elements/drishti-grid-live/drishti_grid_live.js`, global `Drishti.elements.grid_live`; requires drishti-core, drishti-inputs, drishti-grid-model, drishti-grid-view.
+Bundle `elements/drishti-grid-live/drishti_grid_live.js`, global `Drishti.elements.grid_live`; requires drishti-core, drishti-inputs, drishti-grid-model, drishti-grid-view, drishti-grid-window.
 
 ### drishti_live.js
 
@@ -10383,6 +10385,64 @@ The pivot view the wells make (with the member filters of the Filters well and o
 
 Returns `import('./drishti_pivot.js').PivotView`.
 
+### drishti_row-model.js
+
+#### `ROW_MODEL_CAPABILITIES`
+
+The capabilities every model states, in order.
+
+#### `ROW_MODEL_METHODS`
+
+The methods every model has.
+
+#### `rowModelProblems(model)`
+
+What a model lacks of the contract.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `model` | `Object` |  |
+
+Returns `string[]`: words, empty when the model keeps the contract.
+
+#### `registerRowModel(name, spec)`
+
+Registers a row model under a name (a second registration of the name replaces the first).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `spec` | `{create: function(Object, Object): Object, match: function(Object): boolean, priority: number, title: string}` | create(options, columns) makes the model; match(options) says this model is the one for those options (default: never, the option rowModel must name it); priority orders matches (higher first, default 0) |
+
+Returns `void`.
+
+#### `unregisterRowModel(name)`
+
+Removes a registered model.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `boolean`: whether it was registered.
+
+#### `rowModelNames()`
+
+The registered models' names, highest priority first.
+
+Returns `string[]`.
+
+#### `rowModelFor(o, columns)`
+
+A grid's row model from its options: the one the option rowModel names, else the highest-priority registered model whose match(options) is true (server-side rows when there is a datasource, else the rows in the page).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | the grid's options (GridOptions) |
+| `columns` | `import('./drishti_columns.js').ColumnModel` |  |
+
+Returns `Object`: a row model.
+
 ### drishti_client-rows.js
 
 #### class `ClientRowModel`
@@ -10394,6 +10454,54 @@ The client-side row model.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `o` | `{columns: import('./drishti_columns.js').ColumnModel, rows: Object[], getRowId: function(Object, number): string, clientAggregation: boolean, treeData: boolean, getDataPath: function(Object): string[], groupDefaultExpanded: number}` | clientAggregation false: no group figure is computed here, every one is left for the server (the console's policy); treeData: the rows make a tree by their paths (drishti_tree-data.js); groupDefaultExpanded: open groups and tree nodes down to this level |
+
+##### `ClientRowModel.init()`
+
+A model that holds its rows another way (the columnar model) sets what it needs here, before the first refresh.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | the options as given |
+
+Returns `void`.
+
+##### `ClientRowModel.rowOf(i)`
+
+The row's data as the grid sees it: the object itself here (a view over column vectors in the columnar model).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` | the row's number in the data |
+
+Returns `Object`.
+
+##### `ClientRowModel.rowTest()`
+
+The filter and the quick filter as one test of a row.
+
+Returns `?function(Object): boolean`: null when every row passes.
+
+##### `ClientRowModel.matching()`
+
+The numbers of the rows that pass the filters, in the data's order.
+
+Returns `Uint32Array`.
+
+##### `ClientRowModel.ensureRange()`
+
+The rows of a range are in (they all are): the contract's ensureRange.
+
+Returns `Promise&lt;void&gt;`.
+
+##### `ClientRowModel.setGrouping(s)`
+
+Groups by the columns of a grouping state (the contract's setGrouping; the client model has no values or pivot of its own).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `s` | `{rowGroupCols: string[]}` |  |
+
+Returns `void`.
 
 ##### `ClientRowModel.setRows(rows)`
 
@@ -10594,6 +10702,16 @@ The server-side row model.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `o` | `{datasource: Datasource, blockSize: number, maxBlocks: number, getRowId: function(Object, number, string[]): string, treeData: boolean, isServerSideGroup: function(Object): boolean, getServerSideGroupKey: function(Object): string, groupDefaultExpanded: number}` | blockSize default 100; maxBlocks default 50 (5,000 rows held); treeData: the server answers a tree one level at a time, isServerSideGroup(row) says a row is a node that opens, getServerSideGroupKey(row) its key at its level (the tree column shows it); groupDefaultExpanded: nodes (or row groups) open down to this level as they load (-1: all; default 0) |
+
+##### `ServerRowModel.indexOfId(id)`
+
+The display index of a row id among the rows held now (-1 when it is not loaded, filtered out or in a closed group; the source is not asked).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `number`.
 
 ##### `ServerRowModel.setSortModel(m)`
 
@@ -13824,6 +13942,422 @@ What the host draws in a document table: a cell's content, its tone class, a row
 | `[content]` | `function(Object): (Node\|string\|Array)` | a cell's drawn value (default: its text) |
 | `[tone]` | `function(Object): string` | a cell's tone class, with its leading space (default: ' t-&lt;tone&gt;' or '') |
 | `[rowAttrs]` | `function(Object, number): Object` | extra attributes on a plain table's row (null and false are left out) |
+
+## drishti-grid-columnar
+
+Bundle `elements/drishti-grid-columnar/drishti_grid_columnar.js`, global `Drishti.elements.grid_columnar`; requires drishti-kernel, drishti-values, drishti-grid-model, drishti-data-core.
+
+### drishti_columnar-rows.js
+
+#### class `ColumnarRowModel`
+
+The columnar row model.  Filter, sort, group and aggregate are the query kernels of drishti-data-core (runQuery), run in the data worker for a large table and on the page's thread for a small one or when there is no worker: the same function, so the same answers either way. A request in the worker is answered later, and a newer request supersedes it (an answer of a superseded request is never drawn); until it lands the rows shown are the last answer's. `idle()` is a promise that settles when no request is waiting, and `ensureRange` waits for it. A worker that fails is given up and the page's thread answers. The option `worker` is false (never), true (whenever the page has a Worker) or a DataWorker (shared with others); by default a table of workerRows (100,000) or more uses one.
+
+##### `new ColumnarRowModel(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{columns: Object, table: ColumnTable, frame: Object, rows: Object[], getRowId: function(Object, number): string, idField: string, groupDefaultExpanded: number, clientAggregation: boolean}` | the data as a ColumnTable, as a frame of drishti-data (typed arrays kept, words encoded), or as row objects (copied by column, then dropped); idField names the column that identifies a row |
+
+##### `ColumnarRowModel.init(o)`
+
+Sets the table before the first refresh; ids come from idField or getRowId, else the row's number.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | the options as given |
+
+Returns `void`.
+
+##### `ColumnarRowModel.reindexIds()`
+
+Forgets the ids found so far (they are found again when one is asked).
+
+Returns `void`.
+
+##### `ColumnarRowModel.rowOf(i)`
+
+The row's view (a small object over the columns, made now, not kept).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `Object`.
+
+##### `ColumnarRowModel.value(row, col)`
+
+A row's value in a column: from its vector (the row is its number here); a value getter reads the row's view.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `row` | `(number\|Object)` | the row's number (or a view) |
+| `col` | `Object` |  |
+
+Returns `*`.
+
+##### `ColumnarRowModel.matching()`
+
+The rows that pass the filters: a bitmap per filtered column, anded; the quick filter, which reads every shown column, on what is left.
+
+Returns `Uint32Array`.
+
+##### `ColumnarRowModel.sortKeys(idx, col)`
+
+One typed key per row: a number column's values, a text column's words ranked once; anything else the client model's way.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `idx` | `Uint32Array` | the rows to order |
+| `col` | `Object` |  |
+
+Returns `Float64Array`.
+
+##### `ColumnarRowModel.querySpec()`
+
+The query as a plain specification for the kernels, or null when a column it needs is not read straight from a vector of numbers, words or booleans (a value getter, a column's own comparator, a restricted column, a mixed column): then the client model's own way answers.
+
+Returns `?Object`.
+
+##### `ColumnarRowModel.dataWorker()`
+
+The data worker this model queries through, when the table is large enough (or the option says so) and the page has one; null otherwise.
+
+Returns `?DataWorker`.
+
+##### `ColumnarRowModel.refresh(reason)`
+
+Filters, sorts, groups and flattens again: in the worker (answered later) or on the page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[reason]` | `string` |  |
+
+Returns `void`.
+
+##### `ColumnarRowModel.idle()`
+
+A promise that settles when no request is waiting for its answer (the rows shown are then the newest request's).
+
+Returns `Promise&lt;void&gt;`.
+
+##### `ColumnarRowModel.ensureRange()`
+
+The rows of a range are in when no request is waiting: the contract's ensureRange.
+
+Returns `Promise&lt;void&gt;`.
+
+##### `ColumnarRowModel.grow(table)`
+
+The table grew at its end (rows are only added, the rows already here keep their numbers): the rows shown stay valid while the answer for the longer table is found, so a grid that is scrolled, sorted or filtered while an Arrow stream loads does not jump.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `ColumnTable` | the longer table |
+
+Returns `void`.
+
+##### `ColumnarRowModel.stream(source, o)`
+
+Fills the model from an Arrow IPC stream as it arrives: the first batch makes the first rows, the row count grows with the rest (see TableStream). Emits `loading` {rows, batches, final} with every table and returns the final table. Scrolling, sorting and filtering work meanwhile.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `source` | `(Response\|ReadableStream\|ArrayBuffer\|Uint8Array)` |  |
+| `o` | `{Arrow: Object, first: number, grow: number}` | Arrow JS and the TableStream's options |
+
+Returns `Promise&lt;ColumnTable&gt;`.
+
+##### `ColumnarRowModel.destroy()`
+
+Ends the worker this model started (a shared one is left to its owner) and forgets the table in it.
+
+Returns `void`.
+
+##### `ColumnarRowModel.bytes()`
+
+The bytes the columns hold.
+
+Returns `number`.
+
+##### `ColumnarRowModel.setTable(table)`
+
+Replaces the data.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `ColumnTable` |  |
+
+Returns `void`.
+
+## drishti-grid-window
+
+Bundle `elements/drishti-grid-window/drishti_grid_window.js`, global `Drishti.elements.grid_window`; requires drishti-kernel, drishti-values, drishti-grid-model.
+
+### drishti_window-rows.js
+
+#### `WINDOW_ROWS`
+
+The most rows the page window names at once (the server's page is 5,000); a set larger than the grid holds is windowed.
+
+#### `mergeWindow(byId, ev, o)`
+
+Merges one rows event into the held rows by key and version.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `byId` | `Map&lt;string, Object&gt;` | the held rows by key |
+| `ev` | `{upserts: Object[], removes: string[], top: string[]}` | the server's change |
+| `o` | `{rowOf: function(Object): Object, key: string, version: string, paged: boolean}` | rowOf: a server row as the held row; key and version: the held row's properties of those names; paged: the viewer holds only a window of the set |
+
+Returns `{add: Object[], update: Object[], remove: string[], stale: number}`: the grid's transaction.
+
+#### `windowIdsOf(shown, first, last, paged, rows)`
+
+The ids a stream's window names: the rows in view and a margin, in the order shown; null (the viewer holds every row) when the set fits.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `shown` | `string[]` | the ids in display order |
+| `first` | `number` | the first visible index |
+| `last` | `number` | the last visible index |
+| `paged` | `boolean` | whether the viewer holds less than the set |
+| `[rows]` | `number` | the rows the window names (default WINDOW_ROWS) |
+
+Returns `?string[]`.
+
+#### class `WindowRowModel`
+
+The window row model.
+
+##### `new WindowRowModel(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{columns: Object, rows: Object[], windowKey: string, windowVersion: string, windowRow: function(Object): Object, windowTotal: number, windowSeq: number}` | rows: the held rows (as the grid shows them); windowKey and windowVersion: their properties of those names (default __id and __v); windowRow: a server row as a held row (default: it is one already); windowTotal and windowSeq: the set's size and the stream's sequence at the snapshot |
+
+##### `WindowRowModel.init(o)`
+
+Sets what the key properties and the row maker are before the first rows are held.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | the options as given |
+
+Returns `void`.
+
+##### `WindowRowModel.setRows(rows)`
+
+Replaces every row (the held rows and the index by key).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` | held rows |
+
+Returns `void`.
+
+##### `WindowRowModel.load(rows, total, seq)`
+
+Holds exactly these server rows (a snapshot or a resync): the set's total and sequence are the snapshot's. The rows are not drawn until setRows (the grid's setRows) is given the result.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` | server rows |
+| `[total]` | `number` | the set's size |
+| `[seq]` | `number` |  |
+
+Returns `Object[]`: the held rows.
+
+##### `WindowRowModel.merge(ev, paged)`
+
+Merges one rows event by key and version; the grid applies the returned transaction.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ev` | `{upserts: Object[], removes: string[], top: string[], total: number, seq: number}` |  |
+| `[paged]` | `boolean` | the viewer holds only a window of the set (default: whether it does) |
+
+Returns `{add: Object[], update: Object[], remove: string[], stale: number}`.
+
+##### `WindowRowModel.windowIds(first, last)`
+
+The ids of the window to tell the server: the rows in view and a margin in the order shown; null when every row of the set is held.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `first` | `number` | the first visible display index |
+| `last` | `number` | the last visible display index |
+
+Returns `?string[]`.
+
+### drishti_paged-rows.js
+
+#### class `PagedRowModel`
+
+The pager over a row model.
+
+##### `new PagedRowModel(inner, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `inner` | `Object` | any row model |
+| `[o]` | `{pageSize: number, sizes: number[], page: number}` | pageSize: rows per page (default 100); sizes: the choices the control offers |
+
+##### `PagedRowModel.rowCount()`
+
+How many rows this page shows.
+
+Returns `number`.
+
+##### `PagedRowModel.rowAt(i)`
+
+The row at an index of this page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `?Object`.
+
+##### `PagedRowModel.indexOfId(id)`
+
+The index of a row id on this page (-1 when it is on another page or hidden).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `number`.
+
+##### `PagedRowModel.pageOfId(id)`
+
+The page a row id is on (-1 when the id is not shown).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `number`.
+
+##### `PagedRowModel.ensureRange(a, b)`
+
+The rows of a range of this page are in.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `number` |  |
+| `b` | `number` |  |
+
+Returns `Promise&lt;void&gt;`.
+
+##### `PagedRowModel.setSortModel(m)`
+
+Sorts as the inner model does, then shows the first page (the order changes which rows come first).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `m` | `Array&lt;{colId: string, sort: string}&gt;` | the sort model |
+
+Returns `void`.
+
+##### `PagedRowModel.setFilterModel(m)`
+
+Filters as the inner model does, then shows the first page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `m` | `Object` | the filter model |
+
+Returns `void`.
+
+##### `PagedRowModel.setQuickFilter(q)`
+
+Quick-filters as the inner model does, then shows the first page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `q` | `string` | the words |
+
+Returns `void`.
+
+##### `PagedRowModel.setGrouping(s)`
+
+Groups as the inner model does, then shows the first page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `s` | `Object` | the grouping |
+
+Returns `void`.
+
+##### `PagedRowModel.setGroupBy(ids)`
+
+Groups by columns as the inner model does, then shows the first page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ids` | `string[]` | the columns grouped by |
+
+Returns `void`.
+
+##### `PagedRowModel.setPage(n)`
+
+Shows a page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `number` | the page, from 0 |
+
+Returns `boolean`: whether the page changed.
+
+##### `PagedRowModel.next()`
+
+Shows the next page.
+
+Returns `boolean`: whether the page changed.
+
+##### `PagedRowModel.prev()`
+
+Shows the previous page.
+
+Returns `boolean`: whether the page changed.
+
+##### `PagedRowModel.setPageSize(n)`
+
+Changes how many rows a page holds, keeping the page's first row on the page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `number` |  |
+
+Returns `void`.
+
+##### `PagedRowModel.status()`
+
+The rows and the page in words.
+
+Returns `string`.
+
+##### `PagedRowModel.pageTurn(dir, row)`
+
+What PageDown and PageUp do at the edge of a page: PageDown on the last row opens the next page at its first row, PageUp on the first row the previous page at its last row.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `dir` | `number` | 1 for PageDown, -1 for PageUp |
+| `row` | `number` | the focused row of this page |
+
+Returns `?{row: number}`: the row to focus on the new page, or null when the keys scroll within the page as usual.
+
+##### `PagedRowModel.statusControls(doc)`
+
+The pager's controls for the grid's status bar: first, previous, the page in words, next, last and the rows per page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+
+Returns `HTMLElement[]`.
 
 ## drishti-tree
 
@@ -18500,6 +19034,48 @@ Counts numbers into equal-width bins (a Float64Array is transferred to the worke
 
 Returns `Promise&lt;{x0: number, width: number, counts: Uint32Array, n: number}&gt;`.
 
+##### `DataWorker.putTable(key, table)`
+
+Hands a table to the worker, one column per message (a column is copied, or shared when its array sits on a SharedArrayBuffer), so no single message holds the page's thread for long. Only columns of numbers, words and booleans are sent (the query kernels read no others). A table put again under the same key replaces the first.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `string` |  |
+| `table` | `import('./drishti_vectors.js').ColumnTable` |  |
+
+Returns `Promise&lt;void&gt;`: resolved when every column has been posted.
+
+##### `DataWorker.dropTable(key)`
+
+Lets the worker forget a table.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `string` |  |
+
+Returns `void`.
+
+##### `DataWorker.query(key, spec)`
+
+Filters, sorts and groups a table put with putTable by a specification (drishti_query.js), in the worker, or on the page's thread when there is none. The answer is { view, groups }, or { cancelled: true } when a newer query of the table or cancelQuery superseded this one before it ran.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `string` |  |
+| `spec` | `Object` |  |
+
+Returns `Promise&lt;Object&gt;`: the promise carries requestId, for cancelQuery.
+
+##### `DataWorker.cancelQuery(p)`
+
+Asks the worker to skip a query that has not begun (one that is running cannot be stopped; its answer is dropped by whoever asked).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `p` | `Promise` | what query returned |
+
+Returns `void`.
+
 ##### `DataWorker.destroy()`
 
 Ends the worker.
@@ -18584,6 +19160,489 @@ Every row a request matches, a page at a time up to a limit (what a chart reads 
 | `[o]` | `{pageSize: number, limit: number}` | pageSize default 5,000; limit default 100,000 rows |
 
 Returns `Promise&lt;{rows: Object[], rowCount: number, truncated: boolean}&gt;`.
+
+### drishti_vectors.js
+
+#### class `NumberVector`
+
+A column of numbers: a typed array, and where some are null a byte per row (1 = null; the array then holds NaN there when it can).
+
+##### `new NumberVector(data, nulls)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `data` | `(Float64Array\|Float32Array\|Int32Array\|Uint32Array\|Int16Array\|Uint16Array\|Int8Array\|Uint8Array)` |  |
+| `[nulls]` | `?Uint8Array` | 1 where the row has no value |
+
+##### `NumberVector.get(i)`
+
+The value of row i (null for a null).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `?number`.
+
+##### `NumberVector.isNull(i)`
+
+Whether row i is null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `boolean`.
+
+##### `NumberVector.bytes()`
+
+The bytes the vector holds.
+
+Returns `number`: the bytes the vector holds.
+
+#### class `DictVector`
+
+A column of words: one code per row into the distinct words (-1: null).
+
+##### `new DictVector(codes, dict)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `codes` | `Int32Array` |  |
+| `dict` | `string[]` | the distinct words, in the order they first came |
+
+##### `DictVector.get(i)`
+
+The value of row i (null for a null).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `?string`.
+
+##### `DictVector.isNull(i)`
+
+Whether row i is null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `boolean`.
+
+##### `DictVector.bytes()`
+
+The bytes the codes hold (the words are shared strings).
+
+Returns `number`: the bytes the codes hold (the words are shared strings).
+
+#### class `BoolVector`
+
+A column of booleans: a byte per row (0, 1; 2 is a null).
+
+##### `new BoolVector(bits)`
+
+Reads it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `bits` | `Uint8Array` |  |
+
+##### `BoolVector.get(i)`
+
+The value of row i (null for a null).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `?boolean`.
+
+##### `BoolVector.isNull(i)`
+
+Whether row i is null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `boolean`.
+
+##### `BoolVector.bytes()`
+
+The bytes the vector holds.
+
+Returns `number`.
+
+#### class `ArrayVector`
+
+A column of anything else: a plain array of values.
+
+##### `new ArrayVector(values)`
+
+Reads it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `values` | `Array` |  |
+
+##### `ArrayVector.get(i)`
+
+The value of row i (null for a null).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `*`.
+
+##### `ArrayVector.isNull(i)`
+
+Whether row i is null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `boolean`.
+
+##### `ArrayVector.bytes()`
+
+The bytes the vector holds.
+
+Returns `number`.
+
+#### class `ColumnTable`
+
+A table held by column: names, one vector each, a length.
+
+##### `new ColumnTable(names, vectors)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `names` | `string[]` |  |
+| `vectors` | `Array` | one per name, all of the same length |
+
+##### `static ColumnTable.fromRows(rows, names)`
+
+A table from row objects (a copy by column; the rows may then be dropped).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` |  |
+| `[names]` | `string[]` | the columns (default: the first row's keys) |
+
+Returns `ColumnTable`.
+
+##### `static ColumnTable.fromFrame(frame)`
+
+A table from a DataFrame (drishti_arrow.js): its typed arrays kept, its words encoded.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `frame` | `{names: string[], length: number, cols: Object}` |  |
+
+Returns `ColumnTable`.
+
+##### `ColumnTable.vector(name)`
+
+The column's vector.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `?Object`: the column's vector.
+
+##### `ColumnTable.value(name, i)`
+
+One value of the column.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `i` | `number` |  |
+
+Returns `*`: one value.
+
+##### `ColumnTable.bytes()`
+
+The bytes the columns hold.
+
+Returns `number`: the bytes the columns hold.
+
+##### `ColumnTable.rowView(i)`
+
+One row as a small object whose properties read the columns when asked (toObject() copies it).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `Object`.
+
+#### `vectorOf(get, n)`
+
+The vector for n values read by get(i): numbers become a Float64Array, words a dictionary, booleans bytes; anything mixed stays an array.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `get` | `function(number): *` |  |
+| `n` | `number` |  |
+
+Returns `(NumberVector\|DictVector\|BoolVector\|ArrayVector)`.
+
+#### `vectorOfColumn(col, n)`
+
+A frame's column (drishti_arrow.js: {data, get, type}) as a vector: a typed array of numbers is kept as it is (no copy) unless it has nulls, which are found once; words are encoded; everything else is read through get.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `col` | `{data: *, get: function(number): *, type: string}` |  |
+| `n` | `number` |  |
+
+Returns `(NumberVector\|DictVector\|BoolVector\|ArrayVector)`.
+
+#### `vectorParts(vec)`
+
+A vector's arrays as plain parts to send to a worker (null for a column of anything else, which the query kernels do not read). The arrays are the vector's own: a message copies them (or shares them when they sit on a SharedArrayBuffer).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `vec` | `Object` |  |
+
+Returns `?Object`.
+
+#### `vectorFromParts(p)`
+
+The vector that vectorParts described.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `p` | `Object` |  |
+
+Returns `(NumberVector\|DictVector\|BoolVector)`.
+
+### drishti_kernels.js
+
+#### class `BitSet`
+
+A bitmap of n bits (one 32-bit word per 32 rows).
+
+##### `new BitSet(n, full)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `number` | the rows |
+| `[full]` | `boolean` | every bit set |
+
+##### `BitSet.set(i)`
+
+Sets the bit of row i.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `void`.
+
+##### `BitSet.has(i)`
+
+Whether the bit of row i is set.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `boolean`.
+
+##### `BitSet.and(o)`
+
+Keeps only the bits set in both.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `BitSet` |  |
+
+Returns `BitSet`: this.
+
+##### `BitSet.count()`
+
+How many bits are set.
+
+Returns `number`: how many bits are set.
+
+##### `BitSet.toIndex()`
+
+The numbers of the set bits, ascending.
+
+Returns `Uint32Array`: the numbers of the set bits, ascending.
+
+#### `columnBits(vec, test)`
+
+The rows of a vector whose value passes a test.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `vec` | `Object` | a vector of drishti_vectors.js |
+| `test` | `function(*): boolean` | given a value (null for a null) |
+
+Returns `BitSet`.
+
+#### `sortKeyOf(vec, compare, numeric)`
+
+One typed sort key per row for a vector: a number's value, a word's rank among the vector's distinct words under compare; NaN where blank.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `vec` | `Object` |  |
+| `compare` | `function(*, *): number` | the order of two non-blank values |
+| `[numeric]` | `boolean` | read a text vector's words as numbers (+word) instead of ranking them |
+
+Returns `Float64Array`.
+
+#### `sortIndex(idx, keys, dirs)`
+
+Sorts row numbers in place by typed keys: blanks (NaN) last whichever way, ties in the rows' order.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `idx` | `Uint32Array` | the rows to order |
+| `keys` | `Float64Array[]` | one per sort column, indexed by row number |
+| `dirs` | `number[]` | 1 ascending, -1 descending, one per key |
+
+Returns `Uint32Array`: idx.
+
+### drishti_query.js
+
+#### `queryable(vec)`
+
+Whether a vector can be read by the query kernels (a column of plain numbers, words or booleans).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `vec` | `Object` |  |
+
+Returns `boolean`.
+
+#### `runQuery(table, spec)`
+
+Filters, sorts and groups a table by a specification (see the top of this file).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `import('./drishti_vectors.js').ColumnTable` |  |
+| `spec` | `Object` |  |
+
+Returns `{view: Uint32Array, groups: ?Object}`.
+
+#### `answerBuffers(a)`
+
+The buffers of an answer, to hand to postMessage as the transfer list.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `{view: Uint32Array, groups: ?Object}` |  |
+
+Returns `ArrayBuffer[]`.
+
+### drishti_stream.js
+
+#### class `MaskedVector`
+
+A column whose cells may be masked: the cell is {$masked: true, reason?} where the mask is set, the inner vector's value elsewhere. Not read by the query kernels.
+
+##### `new MaskedVector(inner, mask, reasons)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `inner` | `Object` | the column's vector |
+| `mask` | `Uint8Array` | 1 where the cell is masked |
+| `reasons` | `?Array` | a reason word per row (null where there is none), or null |
+
+##### `MaskedVector.get(i)`
+
+The cell of row i.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `*`.
+
+##### `MaskedVector.isNull(i)`
+
+Whether the cell is masked or empty.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `boolean`.
+
+##### `MaskedVector.bytes()`
+
+The bytes the vector holds.
+
+Returns `number`.
+
+#### `concatVectors(parts)`
+
+Vectors of one column, one per batch, as one vector. Numbers keep a typed array (of the common type, else Float64), words are one dictionary, booleans stay bytes; pieces of different kinds (a 64-bit column that was exact text in one batch and a number in another) become exact text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `parts` | `Array` | the batches' vectors, in order |
+
+Returns `Object`.
+
+#### class `TableStream`
+
+Reads an Arrow stream into tables as it arrives.
+
+##### `new TableStream(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{Arrow: Object, first: number, grow: number, onTable: function(ColumnTable, {rows: number, batches: number, final: boolean}): void}` | Arrow: Arrow JS (required: drishti-data's arrowLib finds it); first: rows at which the first table is handed out (default 1: at once); grow: the table is handed out again when the rows have grown by this factor (default 2); onTable: called with each table |
+
+##### `TableStream.add(batch)`
+
+Takes one record batch.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `batch` | `Object` | an Arrow RecordBatch |
+
+Returns `void`.
+
+##### `TableStream.table()`
+
+The table of every batch so far.
+
+Returns `ColumnTable`.
+
+##### `TableStream.read(source)`
+
+Reads a whole stream: every batch, then the final table.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `source` | `(Response\|ReadableStream\|ArrayBuffer\|Uint8Array\|AsyncIterable)` |  |
+
+Returns `Promise&lt;ColumnTable&gt;`.
+
+#### `streamTable(source, o)`
+
+Reads an Arrow IPC stream batch by batch into a table by column, calling onTable as it grows (see the top of this file).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `source` | `(Response\|ReadableStream\|ArrayBuffer\|Uint8Array)` | a fetch Response (its body is read as it arrives), a stream or the bytes |
+| `o` | `{Arrow: Object, first: number, grow: number, onTable: function(ColumnTable, {rows: number, batches: number, final: boolean}): void}` |  |
+
+Returns `Promise&lt;ColumnTable&gt;`: the table of every row.
 
 ### Types of drishti-data-core
 

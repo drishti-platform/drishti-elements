@@ -7,8 +7,14 @@
   ],
   "css": [],
   "budget": {
-    "js": 173000
+    "js": 179000
   },
   "entry": "src/drishti_index.js",
-  "indexOrder": 2
+  "indexOrder": 2,
+  "provides": {
+    "grid.rowModel": [
+      "client",
+      "server"
+    ]
+  }
 }

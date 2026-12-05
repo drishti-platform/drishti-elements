@@ -64,6 +64,11 @@ PART_GROWTH = {"drishti-chart:report": 2000, "drishti-chart:geo": 12500, "drisht
 #: stood on the old core, inputs and tree packs (and through the tree, the grid and the chart engine); now on the seven libraries it uses.
 LEANER = {"drishti-designer"}
 
+#: Bytes a library may have grown since 3.6.0 by a CAPABILITY of the grid track (not by a move): {library: bytes}, each with its package. Only the
+#: grid track adds to it; the modularization adds nothing. A name that is a pack carries the growth of its members.
+GROWTH = {"drishti-grid-model": 17_000,   # grid parity E02: the row-model contract and registry (+ the memory datasource's filters)
+          "drishti-data": 29_000}         # grid parity E04 to E06: the old name is a pack of drishti-data-core, which holds the columnar vectors and kernels (data-columnar folded in), the query kernels and the Arrow stream
+
 
 def near(now: int, then: int, extra: int = 0) -> bool:
     return abs(now - then) <= max(1, int(then * TOL)) + extra
@@ -129,7 +134,7 @@ def test_sizes_and_closures_stay_within_two_percent():
         if got is None:
             problems.append(f"{lib}: gone")
             continue
-        extra = sum(PACK_GROWTH.get(n, 0) for n in want["requires"] + [lib])             # the packs this name carries (itself and what it requires)
+        extra = sum(PACK_GROWTH.get(n, 0) + GROWTH.get(n, 0) for n in want["requires"] + [lib])             # the packs this name carries (itself and what it requires)
         for k in ("bundle", "closure_js", "closure_css", "closure_engine"):
             if lib in LEANER and k.startswith("closure") and got[k] <= want[k]:
                 continue

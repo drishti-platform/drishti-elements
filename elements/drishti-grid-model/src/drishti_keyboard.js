@@ -18,7 +18,7 @@
 
      Arrows                one cell              Ctrl+Arrows         to the edge
      Home / End            first / last column   Ctrl+Home / End     first / last cell
-     PageUp / PageDown     a page of rows        Tab / Shift+Tab     next / previous cell, wrapping to the next row
+     PageUp / PageDown     a page of rows (at the edge of a page of a pager, the next or previous page)        Tab / Shift+Tab     next / previous cell, wrapping to the next row
      Shift+Arrows          stretch the range     Shift+Space         select the row        Ctrl+A   select all
      Space                 toggle the row's selection, or a group open
      Right / Left on a group row's first cell: open / close it (Shift+Right opens everything below)
@@ -98,8 +98,8 @@ export class GridNavigator {
       case 'ArrowRight': return move(f.row, mod ? C - 1 : f.col + 1, ext);
       case 'Home': return move(mod ? 0 : f.row, 0, e.shiftKey ? 'extend-range' : null);
       case 'End': return move(mod ? R - 1 : f.row, C - 1, e.shiftKey ? 'extend-range' : null);
-      case 'PageUp': return move(f.row - page, f.col, ext);
-      case 'PageDown': return move(f.row + page, f.col, ext);
+      case 'PageUp': { const t = !ext && this.grid.pageTurn ? this.grid.pageTurn(-1, f.row) : null; return t ? move(t.row, f.col) : move(f.row - page, f.col, ext); }    // a pager turns the page at the edge
+      case 'PageDown': { const t = !ext && this.grid.pageTurn ? this.grid.pageTurn(1, f.row) : null; return t ? move(t.row, f.col) : move(f.row + page, f.col, ext); }
       case 'Tab': {
         if (e.shiftKey) { return f.col > 0 ? move(f.row, f.col - 1) : f.row > 0 ? move(f.row - 1, C - 1) : none; }
         return f.col < C - 1 ? move(f.row, f.col + 1) : f.row < R - 1 ? move(f.row + 1, 0) : none;

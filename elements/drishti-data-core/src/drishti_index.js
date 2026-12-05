@@ -21,3 +21,7 @@ export { ARROW_MEDIA, ARROW_VENDOR, arrowLib, readColumn, DataFrame, fromArrow, 
 export { binCounts } from './drishti_data-compute.js';
 export { DATA_WORKER, frameFromWorker, DataWorker } from './drishti_data-worker-client.js';
 export { rowRequest, memorySource, restSource, serverSideSource, arrowSource, liveSource, readAll } from './drishti_sources.js';
+export { NumberVector, DictVector, BoolVector, ArrayVector, ColumnTable, vectorOf, vectorOfColumn, vectorParts, vectorFromParts } from './drishti_vectors.js';
+export { BitSet, columnBits, sortKeyOf, sortIndex } from './drishti_kernels.js';
+export { queryable, runQuery, answerBuffers } from './drishti_query.js';
+export { MaskedVector, concatVectors, TableStream, streamTable } from './drishti_stream.js';

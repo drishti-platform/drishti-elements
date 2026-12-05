@@ -1287,6 +1287,58 @@
     }
     return { "buildTree": buildTree, "flattenTree": flattenTree, "treeRow": treeRow };
   })();
+  /* ---- src/drishti_row-model.js ---- */
+  __m["src/drishti_row-model.js"] = (function () {
+    var provide = __lib("drishti-core").provide, provided = __lib("drishti-core").provided, providers = __lib("drishti-core").providers;
+    const POINT = 'grid.rowModel';
+    const ROW_MODEL_CAPABILITIES = Object.freeze(['sort', 'filter', 'group', 'aggregate', 'pivot', 'tree', 'live', 'selectAll', 'write']);
+    const ROW_MODEL_METHODS = Object.freeze(['rowCount', 'rowAt', 'indexOfId', 'ensureRange', 'setSortModel', 'setFilterModel', 'setQuickFilter',
+      'setGrouping', 'setExpanded', 'expandToLevel', 'refresh']);
+    function rowModelProblems(model) {
+      const out = [];
+      if (!model || typeof model !== 'object') { return ['not an object']; }
+      ROW_MODEL_METHODS.forEach((m) => { if (typeof model[m] !== 'function') { out.push('no method ' + m); } });
+      if (!model.events || typeof model.events.on !== 'function' || typeof model.events.emit !== 'function') { out.push('no events bus'); }
+      const caps = model.capabilities;
+      if (!caps || typeof caps !== 'object') { out.push('no capabilities'); }
+      else {
+        ROW_MODEL_CAPABILITIES.forEach((k) => { if (!(k in caps) || [false, 'here', 'source'].indexOf(caps[k]) < 0) { out.push('capability ' + k + ' is not here, source or false'); } });
+        if (caps.write && typeof model.applyTransaction !== 'function') { out.push('write capability without applyTransaction'); }
+      }
+      return out;
+    }
+    function specOf(name) { const s = provided(POINT, name); return s || undefined; }
+    function specs() { return providers(POINT).map(specOf).filter(Boolean).sort((a, b) => b.priority - a.priority); }
+    function registerRowModel(name, spec) {
+      if (!name || typeof name !== 'string') { throw new Error('a row model needs a name'); }
+      if (!spec || typeof spec.create !== 'function') { throw new Error('row model ' + name + ' needs create(options, columns)'); }
+      provide(POINT, name, { name: name, create: spec.create, match: spec.match || (() => false), priority: spec.priority || 0, title: spec.title || name }, { replace: true });
+    }
+    function unregisterRowModel(name) {
+      if (!specOf(name)) { return false; }
+      provide(POINT, name, null, { replace: true });
+      return true;
+    }
+    function rowModelNames() { return specs().map((s) => s.name); }
+    function rowModelFor(o, columns) {
+      o = o || {};
+      let spec = null;
+      if (o.rowModel !== undefined && o.rowModel !== null) {
+        spec = specOf(o.rowModel);
+        if (!spec) { throw new Error('no row model "' + o.rowModel + '" is registered (registered: ' + (rowModelNames().join(', ') || 'none') + ')'); }
+      } else {
+        spec = specs().find((s) => s.match(o)) || null;
+        if (!spec) { throw new Error('no registered row model fits these options (registered: ' + (rowModelNames().join(', ') || 'none') + '): load a row model part'); }
+      }
+      if (o.pagination) {                                                       // paging is a presenter over whichever model the options pick (a library that provides it)
+        const pager = specOf('paged');
+        if (!pager) { throw new Error('the option pagination needs the pager row model: load the library that provides it (grid.rowModel \'paged\')'); }
+        if (spec !== pager) { return pager.create(o, columns); }
+      }
+      return spec.create(o, columns);
+    }
+    return { "ROW_MODEL_CAPABILITIES": ROW_MODEL_CAPABILITIES, "ROW_MODEL_METHODS": ROW_MODEL_METHODS, "rowModelProblems": rowModelProblems, "registerRowModel": registerRowModel, "unregisterRowModel": unregisterRowModel, "rowModelNames": rowModelNames, "rowModelFor": rowModelFor };
+  })();
   /* ---- src/drishti_client-rows.js ---- */
   __m["src/drishti_client-rows.js"] = (function () {
     var EventBus = __lib("drishti-core").EventBus;
@@ -1295,6 +1347,7 @@
     var aggFunc = __m["src/drishti_aggregate.js"].aggFunc;
     var memberText = __m["src/drishti_pivot.js"].memberText, SEP = __m["src/drishti_pivot.js"].SEP;
     var buildTree = __m["src/drishti_tree-data.js"].buildTree, flattenTree = __m["src/drishti_tree-data.js"].flattenTree, treeRow = __m["src/drishti_tree-data.js"].treeRow;
+    var registerRowModel = __m["src/drishti_row-model.js"].registerRowModel;
     class ClientRowModel {
       constructor(o) {
         this.columns = o.columns;
@@ -1311,8 +1364,21 @@
         if (this.treeData && typeof o.getDataPath !== 'function') { throw new Error('tree data needs getDataPath(row), the row\'s path from the top'); }
         this.getDataPath = o.getDataPath;
         this.tree = null;
+        this.capabilities = Object.freeze({ sort: 'here', filter: 'here', group: 'here', aggregate: this.clientAggregation ? 'here' : false, pivot: false, tree: 'here', live: 'here', selectAll: 'here', write: 'here' });
+        this.init(o);
         this.setRows(o.rows || []);
       }
+      init() { /* nothing: the rows are objects */ }
+      rowOf(i) { return this.rows[i]; }
+      rowTest() { return rowFilter(this.filterModel, this.quickFilter, this.quickFilter ? this.columns.visible() : this.columns.all(), (r, c) => this.value(r, c)); }
+      matching() {
+        const test = this.rowTest(), n = this.rows.length;
+        let idx = new Uint32Array(n), k = 0;
+        for (let i = 0; i < n; i++) { if (!test || test(this.rows[i])) { idx[k++] = i; } }
+        return k < n ? idx.slice(0, k) : idx;
+      }
+      ensureRange() { return Promise.resolve(); }
+      setGrouping(s) { this.setGroupBy((s && s.rowGroupCols) || []); }
       setRows(rows) {
         this.rows = rows;
         this.reindexIds();
@@ -1320,7 +1386,7 @@
       }
       reindexIds() {
         this.idIndex = new Map();
-        for (let i = 0; i < this.rows.length; i++) { this.idIndex.set(this.getRowId(this.rows[i], i), i); }
+        for (let i = 0; i < this.rows.length; i++) { this.idIndex.set(this.getRowId(this.rowOf(i), i), i); }
       }
       changesOf(before, after) {
         const out = {};
@@ -1364,8 +1430,8 @@
         const filterCols = Object.keys(this.filterModel || {}).filter((k) => this.filterModel[k]);
         const reposition = !!this.quickFilter || sort.some((s) => changed.has(s.colId)) || filterCols.some((k) => changed.has(k));
         if (reposition) {
-          const cols = this.columns.all(), rows = this.rows;
-          const test = rowFilter(this.filterModel, this.quickFilter, this.quickFilter ? this.columns.visible() : cols, (r, c) => this.value(r, c));
+          const rows = this.rows;
+          const test = this.rowTest();
           const cmp0 = sort.length ? compareRows(sort, (id) => this.columns.get(id), (r, c) => this.value(r, c)) : null;
           const cmp = (a, b) => (cmp0 ? cmp0(rows[a], rows[b]) : 0) || a - b;
           const moved = new Set(touched.map((x) => x.i));
@@ -1449,13 +1515,9 @@
       expandToLevel(level) { this.expandLevel = level; this.expanded.clear(); this.flatten(); this.events.emit('rowsChanged', { reason: 'expand' }); }
       value(row, col) { return getValue(row, col); }
       refresh(reason) {
-        const cols = this.columns.all();
-        const test = rowFilter(this.filterModel, this.quickFilter, this.quickFilter ? this.columns.visible() : cols, (r, c) => this.value(r, c));
-        const n = this.rows.length;
-        if (this.treeData) { this.refreshTree(test); this.events.emit('rowsChanged', { reason: reason || 'refresh' }); return; }
-        let idx = new Uint32Array(n), k = 0;
-        for (let i = 0; i < n; i++) { if (!test || test(this.rows[i])) { idx[k++] = i; } }
-        if (k < n) { idx = idx.slice(0, k); }
+        if (reason && typeof reason === 'object') { reason = 'refresh'; }
+        if (this.treeData) { this.refreshTree(this.rowTest()); this.events.emit('rowsChanged', { reason: reason || 'refresh' }); return; }
+        let idx = this.matching();
         const sort = (this.sortModel || []).filter((s) => this.columns.get(s.colId));
         if (sort.length) { idx = this.sorted(idx, sort); }
         this.view = idx;
@@ -1574,7 +1636,8 @@
           return { kind: 'group', id: 'group:' + g.path.join(SEP), depth: g.depth, row: null, field: g.field, value: g.value, path: g.path, count: g.count,
             expanded: this.isExpanded(g.path), aggregates: g.aggregates, pendingServer: g.pendingServer };
         }
-        return { kind: 'leaf', id: this.getRowId(this.rows[code], code), depth: this.groupBy.length, row: this.rows[code], index: code };
+        const row = this.rowOf(code);
+        return { kind: 'leaf', id: this.getRowId(row, code), depth: this.groupBy.length, row: row, index: code };
       }
       indexOfId(id) {
         const n = this.idIndex.get(id);
@@ -1584,8 +1647,8 @@
         for (let i = 0; i < a.length; i++) { if (a[i] === n) { return i; } }
         return -1;
       }
-      getRowById(id) { const n = this.idIndex.get(id); return n === undefined ? null : this.rows[n]; }
-      filteredRows() { const out = new Array(this.view.length); for (let i = 0; i < this.view.length; i++) { out[i] = this.rows[this.view[i]]; } return out; }
+      getRowById(id) { const n = this.idIndex.get(id); return n === undefined ? null : this.rowOf(n); }
+      filteredRows() { const out = new Array(this.view.length); for (let i = 0; i < this.view.length; i++) { out[i] = this.rowOf(this.view[i]); } return out; }
       members(colId, limit) {
         const c = this.columns.get(colId), m = new Map();
         for (let i = 0; i < this.rows.length; i++) {
@@ -1597,6 +1660,13 @@
           .slice(0, limit || 10000);
       }
     }
+    registerRowModel('client', {
+      title: 'The rows in the page',
+      priority: 0,
+      match: () => true,
+      create: (o, columns) => new ClientRowModel({ columns: columns, rows: o.rows || [], clientAggregation: o.clientAggregation, getDataPath: o.getDataPath, treeData: o.treeData,
+        groupDefaultExpanded: o.groupDefaultExpanded, getRowId: o.getRowId })
+    });
     return { "ClientRowModel": ClientRowModel };
   })();
   /* ---- src/drishti_export.js ---- */
@@ -2201,274 +2271,6 @@
     }
     return { "pivotApplyUpdates": pivotApplyUpdates, "mergeAnswer": mergeAnswer, "applyValueFilters": applyValueFilters, "resultColumns": resultColumns, "cellValue": cellValue, "measureText": measureText, "answerFormat": answerFormat, "answerScales": answerScales };
   })();
-  /* ---- src/drishti_server-rows.js ---- */
-  __m["src/drishti_server-rows.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus;
-    var SEP = __m["src/drishti_pivot.js"].SEP;
-    function Level(keys) { this.keys = keys; this.blocks = new Map(); this.rowCount = null; this.knownEnd = 0; }
-    class ServerRowModel {
-      constructor(o) {
-        if (!o || !o.datasource || typeof o.datasource.getRows !== 'function') { throw new Error('a server-side row model needs a datasource with getRows(request)'); }
-        this.datasource = o.datasource;
-        this.blockSize = o.blockSize || 100;
-        this.maxBlocks = o.maxBlocks || 50;
-        this.treeData = !!o.treeData;
-        if (this.treeData && (typeof o.isServerSideGroup !== 'function' || typeof o.getServerSideGroupKey !== 'function')) {
-          throw new Error('tree data on server-side rows needs isServerSideGroup(row) and getServerSideGroupKey(row)');
-        }
-        this.isServerSideGroup = o.isServerSideGroup || null;
-        this.getServerSideGroupKey = o.getServerSideGroupKey || null;
-        this.openTo = o.groupDefaultExpanded === -1 ? Infinity : Math.max(0, o.groupDefaultExpanded || 0);
-        this.collapsed = new Set();
-        this.getRowId = o.getRowId || ((r, i, keys) => (r && r.id !== undefined ? String(r.id) : keys.concat([String(i)]).join(SEP)));
-        this.events = new EventBus();
-        this.sortModel = [];
-        this.filterModel = {};
-        this.quickFilter = '';
-        this.rowGroupCols = [];
-        this.valueCols = [];
-        this.pivotCols = [];
-        this.pivotMode = false;
-        this.expanded = new Set();
-        this.stamp = 0;
-        this.lru = [];
-        this.inFlight = new Map();
-        this.reset();
-      }
-      reset() {
-        this.inFlight.forEach((x) => x.ctl && x.ctl.abort());
-        this.inFlight.clear();
-        this.levels = new Map([['', new Level([])]]);
-        this.lru = [];
-        this.stamp++;
-        this.display = null;
-      }
-      setSortModel(m) { this.sortModel = (m || []).slice(); this.reset(); this.events.emit('rowsChanged', { reason: 'sort' }); }
-      setFilterModel(m) { this.filterModel = Object.assign({}, m); this.reset(); this.events.emit('rowsChanged', { reason: 'filter' }); }
-      setQuickFilter(q) { this.quickFilter = q || ''; this.reset(); this.events.emit('rowsChanged', { reason: 'filter' }); }
-      setGrouping(s) {
-        this.rowGroupCols = (s.rowGroupCols || []).slice();
-        this.valueCols = (s.valueCols || []).slice();
-        this.pivotCols = (s.pivotCols || []).slice();
-        this.pivotMode = !!s.pivotMode;
-        this.expanded.clear();
-        this.collapsed.clear();
-        this.reset();
-        this.events.emit('rowsChanged', { reason: 'group' });
-      }
-      setExpanded(keys, open) {
-        const k = keys.join(SEP), now = open === undefined ? !this.isOpen(k, keys.length - 1) : open;
-        if (now) { this.expanded.add(k); this.collapsed.delete(k); if (!this.levels.has(k)) { this.levels.set(k, new Level(keys.slice())); } }
-        else { this.expanded.delete(k); this.collapsed.add(k); }
-        this.display = null;
-        this.events.emit('rowsChanged', { reason: 'expand' });
-      }
-      expandToLevel(level) {
-        this.openTo = level >= 99 ? Infinity : Math.max(0, level || 0);
-        this.expanded.clear();
-        this.collapsed.clear();
-        this.display = null;
-        this.events.emit('rowsChanged', { reason: 'expand' });
-      }
-      refresh(o) {
-        if (!o || !o.keys) { const exp = new Set(this.expanded); this.reset(); exp.forEach((k) => this.levels.set(k, new Level(k ? k.split(SEP) : []))); }
-        else {
-          const k = o.keys.join(SEP);
-          this.levels.forEach((lv, key) => {
-            if (key === k || key.indexOf(k ? k + SEP : '') === 0) {
-              lv.blocks.clear();
-              if (!o || o.purge !== false) { lv.rowCount = null; lv.knownEnd = 0; }
-            }
-          });
-          this.lru = this.lru.filter((x) => this.levels.get(x.level).blocks.has(x.block));
-          this.display = null;
-        }
-        this.events.emit('rowsChanged', { reason: 'refresh' });
-      }
-      invalidateBlock(keys, block) {
-        const lv = this.levels.get(keys.join(SEP));
-        const had = !!(lv && lv.blocks.delete(block));
-        if (had) { this.lru = this.lru.filter((x) => !(x.level === keys.join(SEP) && x.block === block)); this.display = null; this.events.emit('rowsChanged', { reason: 'invalidate' }); }
-        return had;
-      }
-      purge() { this.refresh(); }
-      dataChanged(notice) {
-        const n = notice || {};
-        if (n.purge || (!n.keys && !n.rows)) { this.purge(); return 'purge'; }
-        if (n.rows) {
-          const ids = new Set(n.rows.map(String));
-          let hit = 0;
-          this.levels.forEach((lv, key) => lv.blocks.forEach((b, bi) => {
-            if (b.rows.some((r, i) => ids.has(this.getRowId(r, bi * this.blockSize + i, lv.keys)))) { this.invalidateBlock(lv.keys, bi); hit++; }
-          }));
-          return hit ? 'rows' : 'nothing';
-        }
-        if (n.blocks) { n.blocks.forEach((b) => this.invalidateBlock(n.keys, b)); return 'blocks'; }
-        this.refresh({ keys: n.keys });
-        return 'level';
-      }
-      isOpen(key, depth) { return this.expanded.has(key) || (depth < this.openTo && !this.collapsed.has(key)); }
-      nested() { return this.expanded.size > 0 || (this.openTo > 0 && (this.treeData || this.rowGroupCols.length > 0)); }
-      childKeys(lv, r) {
-        if (this.treeData) { return this.isServerSideGroup(r) ? lv.keys.concat([String(this.getServerSideGroupKey(r))]) : null; }
-        const depth = lv.keys.length;
-        return depth < this.rowGroupCols.length ? lv.keys.concat([String(r[this.rowGroupCols[depth]])]) : null;
-      }
-      levelCount(lv) { return lv.rowCount !== null ? lv.rowCount : lv.knownEnd + this.blockSize; }
-      flatten() {
-        if (this.display) { return this.display; }
-        const out = [];
-        const walk = (key) => {
-          const lv = this.levels.get(key), n = this.levelCount(lv), depth = lv.keys.length;
-          for (let i = 0; i < n; i++) {
-            out.push([key, i]);
-            if (this.treeData || depth < this.rowGroupCols.length) {
-              const r = this.blockRow(lv, i), childKeys = r && !r.loading ? this.childKeys(lv, r) : null;
-              if (childKeys) {
-                const ck = childKeys.join(SEP);
-                if (this.isOpen(ck, depth)) { if (!this.levels.has(ck)) { this.levels.set(ck, new Level(childKeys)); } walk(ck); }
-              }
-            }
-          }
-        };
-        walk('');
-        this.display = out;
-        return out;
-      }
-      blockRow(lv, i) {
-        const b = lv.blocks.get(Math.floor(i / this.blockSize));
-        if (!b) { return null; }
-        const r = b.rows[i % this.blockSize];
-        return r === undefined ? null : r;
-      }
-      rowCount() { return this.nested() ? this.flatten().length : this.levelCount(this.levels.get('')); }
-      at(i) { return this.nested() ? this.flatten()[i] : ['', i]; }
-      rowAt(i) {
-        if (i < 0 || i >= this.rowCount()) { return null; }
-        const [key, n] = this.at(i), lv = this.levels.get(key), depth = lv.keys.length;
-        const r = this.blockRow(lv, n);
-        if (!r) { this.ensureBlock(key, Math.floor(n / this.blockSize)); return { kind: 'loading', id: 'loading:' + key + ':' + n, depth: depth, row: null, loading: true }; }
-        if (this.treeData) {
-          const keys = this.childKeys(lv, r), id = this.getRowId(r, n, lv.keys);
-          if (!keys) { return { kind: 'leaf', tree: true, treeKey: String(this.getServerSideGroupKey(r)), id: id, depth: depth, row: r, keys: lv.keys }; }
-          return { kind: 'group', tree: true, treeKey: keys[keys.length - 1], id: id, depth: depth, row: r, keys: keys, path: keys, field: null, value: keys[keys.length - 1],
-            expanded: this.isOpen(keys.join(SEP), depth) };                       // the tree column shows the key alone, as the client tree does
-        }
-        if (depth < this.rowGroupCols.length) {
-          const keys = lv.keys.concat([String(r[this.rowGroupCols[depth]])]);
-          return { kind: 'group', id: 'group:' + keys.join(SEP), depth: depth, row: r, keys: keys, field: this.rowGroupCols[depth], value: r[this.rowGroupCols[depth]],
-            count: r.childCount, expanded: this.isOpen(keys.join(SEP), depth) };
-        }
-        return { kind: 'leaf', id: this.getRowId(r, n, lv.keys), depth: depth, row: r, keys: lv.keys };
-      }
-      ensureRange(first, last) {
-        const count = this.rowCount(), waits = [];
-        const seen = new Set();
-        for (let i = Math.max(0, first); i <= Math.min(last, count - 1); i++) {
-          const [key, n] = this.at(i), b = Math.floor(n / this.blockSize), id = key + '#' + b;
-          if (seen.has(id)) { continue; }
-          seen.add(id);
-          waits.push(this.ensureBlock(key, b));
-        }
-        return Promise.all(waits).then(() => undefined);
-      }
-      request(lv, block, signal) {
-        const q = { startRow: block * this.blockSize, endRow: (block + 1) * this.blockSize, sortModel: this.sortModel.slice(), filterModel: Object.assign({}, this.filterModel),
-          quickFilter: this.quickFilter, rowGroupCols: this.rowGroupCols.slice(), groupKeys: lv.keys.slice(), valueCols: this.valueCols.slice(),
-          pivotCols: this.pivotCols.slice(), pivotMode: this.pivotMode, signal: signal };
-        if (this.treeData) { q.treeData = true; }
-        return q;
-      }
-      ensureBlock(levelKey, block) {
-        const lv = this.levels.get(levelKey);
-        if (!lv || lv.blocks.has(block)) { return Promise.resolve(); }
-        const id = levelKey + '#' + block;
-        if (this.inFlight.has(id)) { return this.inFlight.get(id).p; }
-        const stamp = this.stamp, ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const p = Promise.resolve().then(() => this.datasource.getRows(this.request(lv, block, ctl ? ctl.signal : undefined))).then((a) => {
-          this.inFlight.delete(id);
-          if (stamp !== this.stamp) { return; }                         // the sort or filter changed meanwhile: a stale answer is dropped
-          const rows = (a && a.rows) || [];
-          lv.blocks.set(block, { rows: rows });
-          this.touch(levelKey, block);
-          const end = block * this.blockSize + rows.length;
-          lv.knownEnd = Math.max(lv.knownEnd, end);
-          if (a && typeof a.rowCount === 'number') { lv.rowCount = a.rowCount; } else if (rows.length < this.blockSize) { lv.rowCount = end; }
-          this.display = null;
-          this.events.emit('blockLoaded', { keys: lv.keys, block: block });
-          this.events.emit('rowsChanged', { reason: 'block' });
-        }, (e) => {
-          this.inFlight.delete(id);
-          if (stamp !== this.stamp || (e && (e.aborted || e.name === 'AbortError'))) { return; }
-          this.events.emit('loadFailed', { error: e, keys: lv.keys, block: block });
-        });
-        this.inFlight.set(id, { p: p, ctl: ctl });
-        return p;
-      }
-      touch(level, block) {
-        this.lru = this.lru.filter((x) => !(x.level === level && x.block === block));
-        this.lru.push({ level: level, block: block });
-        while (this.lru.length > this.maxBlocks) {
-          const old = this.lru.shift(), lv = this.levels.get(old.level);
-          if (lv) { lv.blocks.delete(old.block); }
-        }
-      }
-      cacheStats() { return { blocks: this.lru.length, inFlight: this.inFlight.size }; }
-    }
-    function memoryDatasource(rows, o) {
-      o = o || {};
-      const calls = [];
-      return {
-        calls: calls,
-        getRows(req) {
-          calls.push(req);
-          return new Promise((resolve, reject) => {
-            const run = () => {
-              if (req.signal && req.signal.aborted) { const e = new Error('aborted'); e.aborted = true; reject(e); return; }
-              if (req.treeData) {
-                if (typeof o.getDataPath !== 'function') { reject(new Error('a tree data request needs the memory datasource\'s getDataPath')); return; }
-                let level = treeLevel(rows, o.getDataPath, req.groupKeys, o.keyField || 'key');
-                if (req.sortModel && req.sortModel.length) { level = sortRows(level, req.sortModel[0]); }
-                resolve({ rows: level.slice(req.startRow, req.endRow), rowCount: level.length });
-                return;
-              }
-              let list = req.groupKeys.length ? rows.filter((r) => req.groupKeys.every((k, i) => String(r[req.rowGroupCols[i]]) === k)) : rows;
-              Object.keys(req.filterModel || {}).forEach((k) => {
-                const f = req.filterModel[k];
-                if (f && f.type === 'set' && f.values) { list = list.filter((r) => f.values.map(String).indexOf(String(r[k])) >= 0); }
-              });
-              if (req.groupKeys.length < req.rowGroupCols.length) {
-                const col = req.rowGroupCols[req.groupKeys.length], m = new Map();
-                list.forEach((r) => { const k = String(r[col]); const g = m.get(k) || { [col]: r[col], childCount: 0 }; g.childCount++; m.set(k, g); });
-                list = Array.from(m.values()).sort((a, b) => String(a[col]).localeCompare(String(b[col])));
-              } else if (req.sortModel && req.sortModel.length) {
-                list = sortRows(list, req.sortModel[0]);
-              }
-              resolve({ rows: list.slice(req.startRow, req.endRow), rowCount: list.length });
-            };
-            if (o.delay) { setTimeout(run, o.delay); } else { run(); }
-          });
-        }
-      };
-    }
-    function sortRows(list, s) {
-      const dir = s.sort === 'desc' ? -1 : 1;
-      return list.slice().sort((a, b) => (a[s.colId] < b[s.colId] ? -dir : a[s.colId] > b[s.colId] ? dir : 0));
-    }
-    function treeLevel(rows, getDataPath, keys, keyField) {
-      const out = new Map(), d = keys.length;
-      rows.forEach((r) => {
-        const p = getDataPath(r).map(String);
-        if (p.length <= d || keys.some((k, i) => p[i] !== k)) { return; }
-        const k = p[d];
-        let x = out.get(k);
-        if (!x) { x = { row: null, kids: new Set() }; out.set(k, x); }
-        if (p.length === d + 1) { x.row = r; } else { x.kids.add(p[d + 1]); }
-      });
-      return Array.from(out.entries()).map(([k, x]) => Object.assign({}, x.row || { [keyField]: k }, { treeKey: k, treeGroup: x.kids.size > 0, childCount: x.kids.size }));
-    }
-    return { "ServerRowModel": ServerRowModel, "memoryDatasource": memoryDatasource };
-  })();
   /* ---- src/drishti_grid-model-base.js ---- */
   __m["src/drishti_grid-model-base.js"] = (function () {
     var toCsv = __lib("drishti-core").toCsv;
@@ -2476,20 +2278,12 @@
     var PivotState = __m["src/drishti_pivot.js"].PivotState, pivotLocal = __m["src/drishti_pivot.js"].pivotLocal, serverRequest = __m["src/drishti_pivot.js"].serverRequest;
     var pivotApplyUpdates = __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, mergeAnswer = __m["src/drishti_pivot-answer.js"].mergeAnswer, applyValueFilters = __m["src/drishti_pivot-answer.js"].applyValueFilters;
     var toXlsx = __m["src/drishti_export.js"].toXlsx;
-    var ClientRowModel = __m["src/drishti_client-rows.js"].ClientRowModel;
-    var ServerRowModel = __m["src/drishti_server-rows.js"].ServerRowModel;
     const LAYOUTS = Object.freeze(['wells', 'panel', 'terminal']);
     const DENSITIES = Object.freeze({ comfortable: 36, compact: 28, terminal: 22 });
     function placeGrandRow(answer, where) {
       if (!answer || !answer.rows || ['top', 'bottom', 'none'].indexOf(where) < 0) { return; }
       const grand = answer.rows.filter((r) => r.kind === 'grand'), rest = answer.rows.filter((r) => r.kind !== 'grand');
       answer.rows = where === 'none' ? rest : where === 'top' ? grand.concat(rest) : rest.concat(grand);
-    }
-    function rowModelFor(o, columns) {
-      const tree = { treeData: o.treeData, groupDefaultExpanded: o.groupDefaultExpanded, getRowId: o.getRowId };
-      return o.datasource ? new ServerRowModel(Object.assign({ datasource: o.datasource, blockSize: o.blockSize, isServerSideGroup: o.isServerSideGroup,
-        getServerSideGroupKey: o.getServerSideGroupKey }, tree))
-        : new ClientRowModel(Object.assign({ columns: columns, rows: o.rows || [], clientAggregation: o.clientAggregation, getDataPath: o.getDataPath }, tree));
     }
     class GridModelBase {
       setPivotMode(on) {
@@ -2632,7 +2426,7 @@
         return Math.min(460, Math.round(w));
       }
     }
-    return { "LAYOUTS": LAYOUTS, "DENSITIES": DENSITIES, "placeGrandRow": placeGrandRow, "rowModelFor": rowModelFor, "GridModelBase": GridModelBase };
+    return { "LAYOUTS": LAYOUTS, "DENSITIES": DENSITIES, "placeGrandRow": placeGrandRow, "GridModelBase": GridModelBase };
   })();
   /* ---- src/drishti_viewport.js ---- */
   __m["src/drishti_viewport.js"] = (function () {
@@ -2875,8 +2669,8 @@
           case 'ArrowRight': return move(f.row, mod ? C - 1 : f.col + 1, ext);
           case 'Home': return move(mod ? 0 : f.row, 0, e.shiftKey ? 'extend-range' : null);
           case 'End': return move(mod ? R - 1 : f.row, C - 1, e.shiftKey ? 'extend-range' : null);
-          case 'PageUp': return move(f.row - page, f.col, ext);
-          case 'PageDown': return move(f.row + page, f.col, ext);
+          case 'PageUp': { const t = !ext && this.grid.pageTurn ? this.grid.pageTurn(-1, f.row) : null; return t ? move(t.row, f.col) : move(f.row - page, f.col, ext); }    // a pager turns the page at the edge
+          case 'PageDown': { const t = !ext && this.grid.pageTurn ? this.grid.pageTurn(1, f.row) : null; return t ? move(t.row, f.col) : move(f.row + page, f.col, ext); }
           case 'Tab': {
             if (e.shiftKey) { return f.col > 0 ? move(f.row, f.col - 1) : f.row > 0 ? move(f.row - 1, C - 1) : none; }
             return f.col < C - 1 ? move(f.row, f.col + 1) : f.row < R - 1 ? move(f.row + 1, 0) : none;
@@ -3155,7 +2949,8 @@
     var resultColumns = __m["src/drishti_pivot-answer.js"].resultColumns, cellValue = __m["src/drishti_pivot-answer.js"].cellValue;
     var GridLive = __m["src/drishti_grid-live.js"].GridLive;
     var GridEditing = __m["src/drishti_grid-edit.js"].GridEditing;
-    var GridModelBase = __m["src/drishti_grid-model-base.js"].GridModelBase, LAYOUTS = __m["src/drishti_grid-model-base.js"].LAYOUTS, DENSITIES = __m["src/drishti_grid-model-base.js"].DENSITIES, rowModelFor = __m["src/drishti_grid-model-base.js"].rowModelFor;
+    var GridModelBase = __m["src/drishti_grid-model-base.js"].GridModelBase, LAYOUTS = __m["src/drishti_grid-model-base.js"].LAYOUTS, DENSITIES = __m["src/drishti_grid-model-base.js"].DENSITIES;
+    var rowModelFor = __m["src/drishti_row-model.js"].rowModelFor;
     var cycleSort = __lib("drishti-core").cycleSort, filterTopic = __lib("drishti-core").filterTopic;
     class GridModel extends GridModelBase {
       constructor(o) {
@@ -3185,7 +2980,8 @@
           pageSize: () => Math.max(1, Math.floor(this.viewport.height / this.viewport.rowHeight) - 1),
           isGroup: (r) => { const x = this.rowAt(r); return !!x && (x.kind === 'group' || (x.kind === 'pivot' && x.entry.expandable)); },
           isExpanded: (r) => { const x = this.rowAt(r); return !!x && (x.kind === 'group' ? x.expanded : x.kind === 'pivot' ? !!x.entry.expanded : false); },
-          explain: !!o.explain, detailEnabled: () => this.detailEnabled()
+          explain: !!o.explain, detailEnabled: () => this.detailEnabled(),
+          pageTurn: (dir, row) => (this.rowModel.pageTurn ? this.rowModel.pageTurn(dir, row) : null)         // a pager turns the page at the edge of one
         });
         this.live = new GridLive(this, o.live);
         this.editing = new GridEditing(this, Object.assign({ locale: o.locale }, o.editing));
@@ -3360,7 +3156,7 @@
       selectAll() {
         if (this.serverSide || this.pivotMode) { this.selection.startRange(0, 0); this.selection.extendRange(this.rowCount() - 1, this.shownColumns().length - 1); return; }
         const rm = this.rowModel, ids = [];
-        for (let i = 0; i < rm.view.length; i++) { ids.push(rm.getRowId(rm.rows[rm.view[i]], rm.view[i])); }
+        for (let i = 0; i < rm.view.length; i++) { ids.push(rm.getRowId(rm.rowOf(rm.view[i]), rm.view[i])); }
         this.selection.selectAll(ids);
       }
       copy(o) {
@@ -3417,10 +3213,308 @@
     function createGridModel(o) { return new GridModel(o); }
     return { "GridModel": GridModel, "createGridModel": createGridModel };
   })();
+  /* ---- src/drishti_server-rows.js ---- */
+  __m["src/drishti_server-rows.js"] = (function () {
+    var EventBus = __lib("drishti-core").EventBus, rowFilter = __lib("drishti-core").rowFilter, compareRows = __lib("drishti-core").compareRows;
+    var registerRowModel = __m["src/drishti_row-model.js"].registerRowModel;
+    var SEP = __m["src/drishti_pivot.js"].SEP;
+    function Level(keys) { this.keys = keys; this.blocks = new Map(); this.rowCount = null; this.knownEnd = 0; }
+    class ServerRowModel {
+      constructor(o) {
+        if (!o || !o.datasource || typeof o.datasource.getRows !== 'function') { throw new Error('a server-side row model needs a datasource with getRows(request)'); }
+        this.datasource = o.datasource;
+        this.blockSize = o.blockSize || 100;
+        this.maxBlocks = o.maxBlocks || 50;
+        this.treeData = !!o.treeData;
+        if (this.treeData && (typeof o.isServerSideGroup !== 'function' || typeof o.getServerSideGroupKey !== 'function')) {
+          throw new Error('tree data on server-side rows needs isServerSideGroup(row) and getServerSideGroupKey(row)');
+        }
+        this.isServerSideGroup = o.isServerSideGroup || null;
+        this.getServerSideGroupKey = o.getServerSideGroupKey || null;
+        this.openTo = o.groupDefaultExpanded === -1 ? Infinity : Math.max(0, o.groupDefaultExpanded || 0);
+        this.collapsed = new Set();
+        this.getRowId = o.getRowId || ((r, i, keys) => (r && r.id !== undefined ? String(r.id) : keys.concat([String(i)]).join(SEP)));
+        this.events = new EventBus();
+        this.sortModel = [];
+        this.filterModel = {};
+        this.quickFilter = '';
+        this.rowGroupCols = [];
+        this.valueCols = [];
+        this.pivotCols = [];
+        this.pivotMode = false;
+        this.expanded = new Set();
+        this.stamp = 0;
+        this.lru = [];
+        this.inFlight = new Map();
+        this.capabilities = Object.freeze({ sort: 'source', filter: 'source', group: 'source', aggregate: 'source', pivot: 'source', tree: 'source', live: 'source', selectAll: 'source', write: false });
+        this.reset();
+      }
+      indexOfId(id) {
+        const n = this.rowCount();
+        for (let i = 0; i < n; i++) {
+          const [key, k] = this.at(i), lv = this.levels.get(key), r = lv ? this.blockRow(lv, k) : null;
+          if (!r) { continue; }
+          const depth = lv.keys.length;
+          if (!this.treeData && depth < this.rowGroupCols.length) { if ('group:' + lv.keys.concat([String(r[this.rowGroupCols[depth]])]).join(SEP) === id) { return i; } continue; }
+          if (this.getRowId(r, k, lv.keys) === id) { return i; }
+        }
+        return -1;
+      }
+      reset() {
+        this.inFlight.forEach((x) => x.ctl && x.ctl.abort());
+        this.inFlight.clear();
+        this.levels = new Map([['', new Level([])]]);
+        this.lru = [];
+        this.stamp++;
+        this.display = null;
+      }
+      setSortModel(m) { this.sortModel = (m || []).slice(); this.reset(); this.events.emit('rowsChanged', { reason: 'sort' }); }
+      setFilterModel(m) { this.filterModel = Object.assign({}, m); this.reset(); this.events.emit('rowsChanged', { reason: 'filter' }); }
+      setQuickFilter(q) { this.quickFilter = q || ''; this.reset(); this.events.emit('rowsChanged', { reason: 'filter' }); }
+      setGrouping(s) {
+        this.rowGroupCols = (s.rowGroupCols || []).slice();
+        this.valueCols = (s.valueCols || []).slice();
+        this.pivotCols = (s.pivotCols || []).slice();
+        this.pivotMode = !!s.pivotMode;
+        this.expanded.clear();
+        this.collapsed.clear();
+        this.reset();
+        this.events.emit('rowsChanged', { reason: 'group' });
+      }
+      setExpanded(keys, open) {
+        const k = keys.join(SEP), now = open === undefined ? !this.isOpen(k, keys.length - 1) : open;
+        if (now) { this.expanded.add(k); this.collapsed.delete(k); if (!this.levels.has(k)) { this.levels.set(k, new Level(keys.slice())); } }
+        else { this.expanded.delete(k); this.collapsed.add(k); }
+        this.display = null;
+        this.events.emit('rowsChanged', { reason: 'expand' });
+      }
+      expandToLevel(level) {
+        this.openTo = level >= 99 ? Infinity : Math.max(0, level || 0);
+        this.expanded.clear();
+        this.collapsed.clear();
+        this.display = null;
+        this.events.emit('rowsChanged', { reason: 'expand' });
+      }
+      refresh(o) {
+        if (!o || !o.keys) { const exp = new Set(this.expanded); this.reset(); exp.forEach((k) => this.levels.set(k, new Level(k ? k.split(SEP) : []))); }
+        else {
+          const k = o.keys.join(SEP);
+          this.levels.forEach((lv, key) => {
+            if (key === k || key.indexOf(k ? k + SEP : '') === 0) {
+              lv.blocks.clear();
+              if (!o || o.purge !== false) { lv.rowCount = null; lv.knownEnd = 0; }
+            }
+          });
+          this.lru = this.lru.filter((x) => this.levels.get(x.level).blocks.has(x.block));
+          this.display = null;
+        }
+        this.events.emit('rowsChanged', { reason: 'refresh' });
+      }
+      invalidateBlock(keys, block) {
+        const lv = this.levels.get(keys.join(SEP));
+        const had = !!(lv && lv.blocks.delete(block));
+        if (had) { this.lru = this.lru.filter((x) => !(x.level === keys.join(SEP) && x.block === block)); this.display = null; this.events.emit('rowsChanged', { reason: 'invalidate' }); }
+        return had;
+      }
+      purge() { this.refresh(); }
+      dataChanged(notice) {
+        const n = notice || {};
+        if (n.purge || (!n.keys && !n.rows)) { this.purge(); return 'purge'; }
+        if (n.rows) {
+          const ids = new Set(n.rows.map(String));
+          let hit = 0;
+          this.levels.forEach((lv, key) => lv.blocks.forEach((b, bi) => {
+            if (b.rows.some((r, i) => ids.has(this.getRowId(r, bi * this.blockSize + i, lv.keys)))) { this.invalidateBlock(lv.keys, bi); hit++; }
+          }));
+          return hit ? 'rows' : 'nothing';
+        }
+        if (n.blocks) { n.blocks.forEach((b) => this.invalidateBlock(n.keys, b)); return 'blocks'; }
+        this.refresh({ keys: n.keys });
+        return 'level';
+      }
+      isOpen(key, depth) { return this.expanded.has(key) || (depth < this.openTo && !this.collapsed.has(key)); }
+      nested() { return this.expanded.size > 0 || (this.openTo > 0 && (this.treeData || this.rowGroupCols.length > 0)); }
+      childKeys(lv, r) {
+        if (this.treeData) { return this.isServerSideGroup(r) ? lv.keys.concat([String(this.getServerSideGroupKey(r))]) : null; }
+        const depth = lv.keys.length;
+        return depth < this.rowGroupCols.length ? lv.keys.concat([String(r[this.rowGroupCols[depth]])]) : null;
+      }
+      levelCount(lv) { return lv.rowCount !== null ? lv.rowCount : lv.knownEnd + this.blockSize; }
+      flatten() {
+        if (this.display) { return this.display; }
+        const out = [];
+        const walk = (key) => {
+          const lv = this.levels.get(key), n = this.levelCount(lv), depth = lv.keys.length;
+          for (let i = 0; i < n; i++) {
+            out.push([key, i]);
+            if (this.treeData || depth < this.rowGroupCols.length) {
+              const r = this.blockRow(lv, i), childKeys = r && !r.loading ? this.childKeys(lv, r) : null;
+              if (childKeys) {
+                const ck = childKeys.join(SEP);
+                if (this.isOpen(ck, depth)) { if (!this.levels.has(ck)) { this.levels.set(ck, new Level(childKeys)); } walk(ck); }
+              }
+            }
+          }
+        };
+        walk('');
+        this.display = out;
+        return out;
+      }
+      blockRow(lv, i) {
+        const b = lv.blocks.get(Math.floor(i / this.blockSize));
+        if (!b) { return null; }
+        const r = b.rows[i % this.blockSize];
+        return r === undefined ? null : r;
+      }
+      rowCount() { return this.nested() ? this.flatten().length : this.levelCount(this.levels.get('')); }
+      at(i) { return this.nested() ? this.flatten()[i] : ['', i]; }
+      rowAt(i) {
+        if (i < 0 || i >= this.rowCount()) { return null; }
+        const [key, n] = this.at(i), lv = this.levels.get(key), depth = lv.keys.length;
+        const r = this.blockRow(lv, n);
+        if (!r) { this.ensureBlock(key, Math.floor(n / this.blockSize)); return { kind: 'loading', id: 'loading:' + key + ':' + n, depth: depth, row: null, loading: true }; }
+        if (this.treeData) {
+          const keys = this.childKeys(lv, r), id = this.getRowId(r, n, lv.keys);
+          if (!keys) { return { kind: 'leaf', tree: true, treeKey: String(this.getServerSideGroupKey(r)), id: id, depth: depth, row: r, keys: lv.keys }; }
+          return { kind: 'group', tree: true, treeKey: keys[keys.length - 1], id: id, depth: depth, row: r, keys: keys, path: keys, field: null, value: keys[keys.length - 1],
+            expanded: this.isOpen(keys.join(SEP), depth) };                       // the tree column shows the key alone, as the client tree does
+        }
+        if (depth < this.rowGroupCols.length) {
+          const keys = lv.keys.concat([String(r[this.rowGroupCols[depth]])]);
+          return { kind: 'group', id: 'group:' + keys.join(SEP), depth: depth, row: r, keys: keys, field: this.rowGroupCols[depth], value: r[this.rowGroupCols[depth]],
+            count: r.childCount, expanded: this.isOpen(keys.join(SEP), depth) };
+        }
+        return { kind: 'leaf', id: this.getRowId(r, n, lv.keys), depth: depth, row: r, keys: lv.keys };
+      }
+      ensureRange(first, last) {
+        const count = this.rowCount(), waits = [];
+        const seen = new Set();
+        for (let i = Math.max(0, first); i <= Math.min(last, count - 1); i++) {
+          const [key, n] = this.at(i), b = Math.floor(n / this.blockSize), id = key + '#' + b;
+          if (seen.has(id)) { continue; }
+          seen.add(id);
+          waits.push(this.ensureBlock(key, b));
+        }
+        return Promise.all(waits).then(() => undefined);
+      }
+      request(lv, block, signal) {
+        const q = { startRow: block * this.blockSize, endRow: (block + 1) * this.blockSize, sortModel: this.sortModel.slice(), filterModel: Object.assign({}, this.filterModel),
+          quickFilter: this.quickFilter, rowGroupCols: this.rowGroupCols.slice(), groupKeys: lv.keys.slice(), valueCols: this.valueCols.slice(),
+          pivotCols: this.pivotCols.slice(), pivotMode: this.pivotMode, signal: signal };
+        if (this.treeData) { q.treeData = true; }
+        return q;
+      }
+      ensureBlock(levelKey, block) {
+        const lv = this.levels.get(levelKey);
+        if (!lv || lv.blocks.has(block)) { return Promise.resolve(); }
+        const id = levelKey + '#' + block;
+        if (this.inFlight.has(id)) { return this.inFlight.get(id).p; }
+        const stamp = this.stamp, ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const p = Promise.resolve().then(() => this.datasource.getRows(this.request(lv, block, ctl ? ctl.signal : undefined))).then((a) => {
+          this.inFlight.delete(id);
+          if (stamp !== this.stamp) { return; }                         // the sort or filter changed meanwhile: a stale answer is dropped
+          const rows = (a && a.rows) || [];
+          lv.blocks.set(block, { rows: rows });
+          this.touch(levelKey, block);
+          const end = block * this.blockSize + rows.length;
+          lv.knownEnd = Math.max(lv.knownEnd, end);
+          if (a && typeof a.rowCount === 'number') { lv.rowCount = a.rowCount; } else if (rows.length < this.blockSize) { lv.rowCount = end; }
+          this.display = null;
+          this.events.emit('blockLoaded', { keys: lv.keys, block: block });
+          this.events.emit('rowsChanged', { reason: 'block' });
+        }, (e) => {
+          this.inFlight.delete(id);
+          if (stamp !== this.stamp || (e && (e.aborted || e.name === 'AbortError'))) { return; }
+          this.events.emit('loadFailed', { error: e, keys: lv.keys, block: block });
+        });
+        this.inFlight.set(id, { p: p, ctl: ctl });
+        return p;
+      }
+      touch(level, block) {
+        this.lru = this.lru.filter((x) => !(x.level === level && x.block === block));
+        this.lru.push({ level: level, block: block });
+        while (this.lru.length > this.maxBlocks) {
+          const old = this.lru.shift(), lv = this.levels.get(old.level);
+          if (lv) { lv.blocks.delete(old.block); }
+        }
+      }
+      cacheStats() { return { blocks: this.lru.length, inFlight: this.inFlight.size }; }
+    }
+    function memoryDatasource(rows, o) {
+      o = o || {};
+      const calls = [];
+      return {
+        calls: calls,
+        getRows(req) {
+          calls.push(req);
+          return new Promise((resolve, reject) => {
+            const run = () => {
+              if (req.signal && req.signal.aborted) { const e = new Error('aborted'); e.aborted = true; reject(e); return; }
+              if (req.treeData) {
+                if (typeof o.getDataPath !== 'function') { reject(new Error('a tree data request needs the memory datasource\'s getDataPath')); return; }
+                let level = treeLevel(rows, o.getDataPath, req.groupKeys, o.keyField || 'key');
+                if (req.sortModel && req.sortModel.length) { level = sortRows(level, req.sortModel); }
+                resolve({ rows: level.slice(req.startRow, req.endRow), rowCount: level.length });
+                return;
+              }
+              let list = req.groupKeys.length ? rows.filter((r) => req.groupKeys.every((k, i) => String(r[req.rowGroupCols[i]]) === k)) : rows;
+              const test = memoryFilter(rows, o, req);
+              if (test) { list = list.filter(test); }
+              if (req.groupKeys.length < req.rowGroupCols.length) {
+                const col = req.rowGroupCols[req.groupKeys.length], m = new Map();
+                list.forEach((r) => { const k = String(r[col]); const g = m.get(k) || { [col]: r[col], childCount: 0 }; g.childCount++; m.set(k, g); });
+                list = Array.from(m.values()).sort((a, b) => String(a[col]).localeCompare(String(b[col])));
+              } else if (req.sortModel && req.sortModel.length) {
+                list = sortRows(list, req.sortModel);
+              }
+              resolve({ rows: list.slice(req.startRow, req.endRow), rowCount: list.length });
+            };
+            if (o.delay) { setTimeout(run, o.delay); } else { run(); }
+          });
+        }
+      };
+    }
+    function memoryColumns(rows, o) {
+      if (o.columns && typeof o.columns.all === 'function') { return o.columns.all(); }
+      const first = rows[0] || {};
+      return Object.keys(first).map((k) => ({ id: k, field: k, type: typeof first[k] === 'number' ? 'number' : 'text' }));
+    }
+    function memoryFilter(rows, o, req) {
+      const cols = memoryColumns(rows, o);
+      const model = {};
+      Object.keys(req.filterModel || {}).forEach((k) => { if (req.filterModel[k] && cols.some((c) => c.id === k)) { model[k] = req.filterModel[k]; } });
+      return rowFilter(model, req.quickFilter, cols, (r, c) => r[c.field || c.id]);
+    }
+    function sortRows(list, model) {
+      const cols = {};
+      const cmp = compareRows(model, (id) => cols[id] || (cols[id] = { id: id, field: id }), (r, c) => r[c.field || c.id]);
+      return list.map((r, i) => [r, i]).sort((a, b) => cmp(a[0], b[0]) || a[1] - b[1]).map((x) => x[0]);
+    }
+    function treeLevel(rows, getDataPath, keys, keyField) {
+      const out = new Map(), d = keys.length;
+      rows.forEach((r) => {
+        const p = getDataPath(r).map(String);
+        if (p.length <= d || keys.some((k, i) => p[i] !== k)) { return; }
+        const k = p[d];
+        let x = out.get(k);
+        if (!x) { x = { row: null, kids: new Set() }; out.set(k, x); }
+        if (p.length === d + 1) { x.row = r; } else { x.kids.add(p[d + 1]); }
+      });
+      return Array.from(out.entries()).map(([k, x]) => Object.assign({}, x.row || { [keyField]: k }, { treeKey: k, treeGroup: x.kids.size > 0, childCount: x.kids.size }));
+    }
+    registerRowModel('server', {
+      title: 'Rows asked of a datasource, a block at a time',
+      priority: 10,
+      match: (o) => !!o.datasource,
+      create: (o) => new ServerRowModel({ datasource: o.datasource, blockSize: o.blockSize, isServerSideGroup: o.isServerSideGroup, getServerSideGroupKey: o.getServerSideGroupKey,
+        treeData: o.treeData, groupDefaultExpanded: o.groupDefaultExpanded, getRowId: o.getRowId })
+    });
+    return { "ServerRowModel": ServerRowModel, "memoryDatasource": memoryDatasource };
+  })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "ADDITIVE_FUNCS": __m["src/drishti_columns.js"].ADDITIVE_FUNCS, "normalizeColumn": __m["src/drishti_columns.js"].normalizeColumn, "flexWidths": __m["src/drishti_columns.js"].flexWidths, "restrictedWords": __m["src/drishti_columns.js"].restrictedWords, "getValue": __m["src/drishti_columns.js"].getValue, "formatValue": __m["src/drishti_columns.js"].formatValue, "nestedText": __m["src/drishti_columns.js"].nestedText, "ColumnModel": __m["src/drishti_columns.js"].ColumnModel, "AGG_FUNCS": __m["src/drishti_aggregate.js"].AGG_FUNCS, "aggFunc": __m["src/drishti_aggregate.js"].aggFunc, "registerAggFunc": __m["src/drishti_aggregate.js"].registerAggFunc, "unregisterAggFunc": __m["src/drishti_aggregate.js"].unregisterAggFunc, "parseMeasure": __m["src/drishti_aggregate.js"].parseMeasure, "isServerMeasure": __m["src/drishti_aggregate.js"].isServerMeasure, "aggregate": __m["src/drishti_aggregate.js"].aggregate, "SEP": __m["src/drishti_pivot.js"].SEP, "BLANK": __m["src/drishti_pivot.js"].BLANK, "memberText": __m["src/drishti_pivot.js"].memberText, "valueLabel": __m["src/drishti_pivot.js"].valueLabel, "normalizeView": __m["src/drishti_pivot.js"].normalizeView, "serverRequest": __m["src/drishti_pivot.js"].serverRequest, "memberFilters": __m["src/drishti_pivot.js"].memberFilters, "PivotState": __m["src/drishti_pivot.js"].PivotState, "pivotLocal": __m["src/drishti_pivot.js"].pivotLocal, "pivotApplyUpdates": __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, "mergeAnswer": __m["src/drishti_pivot-answer.js"].mergeAnswer, "applyValueFilters": __m["src/drishti_pivot-answer.js"].applyValueFilters, "resultColumns": __m["src/drishti_pivot-answer.js"].resultColumns, "cellValue": __m["src/drishti_pivot-answer.js"].cellValue, "measureText": __m["src/drishti_pivot-answer.js"].measureText, "answerFormat": __m["src/drishti_pivot-answer.js"].answerFormat, "answerScales": __m["src/drishti_pivot-answer.js"].answerScales, "WELLS": __m["src/drishti_wells.js"].WELLS, "VALUE_FUNCS": __m["src/drishti_wells.js"].VALUE_FUNCS, "FUNC_LABELS": __m["src/drishti_wells.js"].FUNC_LABELS, "FUNC_ARGS": __m["src/drishti_wells.js"].FUNC_ARGS, "funcLabel": __m["src/drishti_wells.js"].funcLabel, "WellsModel": __m["src/drishti_wells.js"].WellsModel, "ClientRowModel": __m["src/drishti_client-rows.js"].ClientRowModel, "ServerRowModel": __m["src/drishti_server-rows.js"].ServerRowModel, "memoryDatasource": __m["src/drishti_server-rows.js"].memoryDatasource, "MAX_SCROLL_HEIGHT": __m["src/drishti_viewport.js"].MAX_SCROLL_HEIGHT, "columnAt": __m["src/drishti_viewport.js"].columnAt, "Viewport": __m["src/drishti_viewport.js"].Viewport, "SelectionModel": __m["src/drishti_selection.js"].SelectionModel, "rangeStats": __m["src/drishti_selection.js"].rangeStats, "toTsv": __m["src/drishti_selection.js"].toTsv, "rangeCells": __m["src/drishti_selection.js"].rangeCells, "crc32": __m["src/drishti_export.js"].crc32, "zipStore": __m["src/drishti_export.js"].zipStore, "excelFormat": __m["src/drishti_export.js"].excelFormat, "toXlsx": __m["src/drishti_export.js"].toXlsx, "XLSX_TYPE": __m["src/drishti_export.js"].XLSX_TYPE, "GridNavigator": __m["src/drishti_keyboard.js"].GridNavigator, "keyLabel": __m["src/drishti_keyboard.js"].keyLabel, "GridModel": __m["src/drishti_grid.js"].GridModel, "createGridModel": __m["src/drishti_grid.js"].createGridModel, "LAYOUTS": __m["src/drishti_grid-model-base.js"].LAYOUTS, "DENSITIES": __m["src/drishti_grid-model-base.js"].DENSITIES, "placeGrandRow": __m["src/drishti_grid-model-base.js"].placeGrandRow, "GridModelBase": __m["src/drishti_grid-model-base.js"].GridModelBase, "GRID_EVENTS": __m["src/drishti_grid-live.js"].GRID_EVENTS, "domEventName": __m["src/drishti_grid-live.js"].domEventName, "GridLive": __m["src/drishti_grid-live.js"].GridLive, "EDITORS": __m["src/drishti_grid-edit.js"].EDITORS, "editorOf": __m["src/drishti_grid-edit.js"].editorOf, "parseCellText": __m["src/drishti_grid-edit.js"].parseCellText, "validateCell": __m["src/drishti_grid-edit.js"].validateCell, "parseTsv": __m["src/drishti_grid-edit.js"].parseTsv, "GridEditing": __m["src/drishti_grid-edit.js"].GridEditing, "isMaskedValue": __lib("drishti-core").isMasked };
+    return { "ADDITIVE_FUNCS": __m["src/drishti_columns.js"].ADDITIVE_FUNCS, "normalizeColumn": __m["src/drishti_columns.js"].normalizeColumn, "flexWidths": __m["src/drishti_columns.js"].flexWidths, "restrictedWords": __m["src/drishti_columns.js"].restrictedWords, "getValue": __m["src/drishti_columns.js"].getValue, "formatValue": __m["src/drishti_columns.js"].formatValue, "nestedText": __m["src/drishti_columns.js"].nestedText, "ColumnModel": __m["src/drishti_columns.js"].ColumnModel, "AGG_FUNCS": __m["src/drishti_aggregate.js"].AGG_FUNCS, "aggFunc": __m["src/drishti_aggregate.js"].aggFunc, "registerAggFunc": __m["src/drishti_aggregate.js"].registerAggFunc, "unregisterAggFunc": __m["src/drishti_aggregate.js"].unregisterAggFunc, "parseMeasure": __m["src/drishti_aggregate.js"].parseMeasure, "isServerMeasure": __m["src/drishti_aggregate.js"].isServerMeasure, "aggregate": __m["src/drishti_aggregate.js"].aggregate, "SEP": __m["src/drishti_pivot.js"].SEP, "BLANK": __m["src/drishti_pivot.js"].BLANK, "memberText": __m["src/drishti_pivot.js"].memberText, "valueLabel": __m["src/drishti_pivot.js"].valueLabel, "normalizeView": __m["src/drishti_pivot.js"].normalizeView, "serverRequest": __m["src/drishti_pivot.js"].serverRequest, "memberFilters": __m["src/drishti_pivot.js"].memberFilters, "PivotState": __m["src/drishti_pivot.js"].PivotState, "pivotLocal": __m["src/drishti_pivot.js"].pivotLocal, "pivotApplyUpdates": __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, "mergeAnswer": __m["src/drishti_pivot-answer.js"].mergeAnswer, "applyValueFilters": __m["src/drishti_pivot-answer.js"].applyValueFilters, "resultColumns": __m["src/drishti_pivot-answer.js"].resultColumns, "cellValue": __m["src/drishti_pivot-answer.js"].cellValue, "measureText": __m["src/drishti_pivot-answer.js"].measureText, "answerFormat": __m["src/drishti_pivot-answer.js"].answerFormat, "answerScales": __m["src/drishti_pivot-answer.js"].answerScales, "WELLS": __m["src/drishti_wells.js"].WELLS, "VALUE_FUNCS": __m["src/drishti_wells.js"].VALUE_FUNCS, "FUNC_LABELS": __m["src/drishti_wells.js"].FUNC_LABELS, "FUNC_ARGS": __m["src/drishti_wells.js"].FUNC_ARGS, "funcLabel": __m["src/drishti_wells.js"].funcLabel, "WellsModel": __m["src/drishti_wells.js"].WellsModel, "ROW_MODEL_CAPABILITIES": __m["src/drishti_row-model.js"].ROW_MODEL_CAPABILITIES, "ROW_MODEL_METHODS": __m["src/drishti_row-model.js"].ROW_MODEL_METHODS, "rowModelProblems": __m["src/drishti_row-model.js"].rowModelProblems, "registerRowModel": __m["src/drishti_row-model.js"].registerRowModel, "unregisterRowModel": __m["src/drishti_row-model.js"].unregisterRowModel, "rowModelNames": __m["src/drishti_row-model.js"].rowModelNames, "rowModelFor": __m["src/drishti_row-model.js"].rowModelFor, "ClientRowModel": __m["src/drishti_client-rows.js"].ClientRowModel, "ServerRowModel": __m["src/drishti_server-rows.js"].ServerRowModel, "memoryDatasource": __m["src/drishti_server-rows.js"].memoryDatasource, "MAX_SCROLL_HEIGHT": __m["src/drishti_viewport.js"].MAX_SCROLL_HEIGHT, "columnAt": __m["src/drishti_viewport.js"].columnAt, "Viewport": __m["src/drishti_viewport.js"].Viewport, "SelectionModel": __m["src/drishti_selection.js"].SelectionModel, "rangeStats": __m["src/drishti_selection.js"].rangeStats, "toTsv": __m["src/drishti_selection.js"].toTsv, "rangeCells": __m["src/drishti_selection.js"].rangeCells, "crc32": __m["src/drishti_export.js"].crc32, "zipStore": __m["src/drishti_export.js"].zipStore, "excelFormat": __m["src/drishti_export.js"].excelFormat, "toXlsx": __m["src/drishti_export.js"].toXlsx, "XLSX_TYPE": __m["src/drishti_export.js"].XLSX_TYPE, "GridNavigator": __m["src/drishti_keyboard.js"].GridNavigator, "keyLabel": __m["src/drishti_keyboard.js"].keyLabel, "GridModel": __m["src/drishti_grid.js"].GridModel, "createGridModel": __m["src/drishti_grid.js"].createGridModel, "LAYOUTS": __m["src/drishti_grid-model-base.js"].LAYOUTS, "DENSITIES": __m["src/drishti_grid-model-base.js"].DENSITIES, "placeGrandRow": __m["src/drishti_grid-model-base.js"].placeGrandRow, "GridModelBase": __m["src/drishti_grid-model-base.js"].GridModelBase, "GRID_EVENTS": __m["src/drishti_grid-live.js"].GRID_EVENTS, "domEventName": __m["src/drishti_grid-live.js"].domEventName, "GridLive": __m["src/drishti_grid-live.js"].GridLive, "EDITORS": __m["src/drishti_grid-edit.js"].EDITORS, "editorOf": __m["src/drishti_grid-edit.js"].editorOf, "parseCellText": __m["src/drishti_grid-edit.js"].parseCellText, "validateCell": __m["src/drishti_grid-edit.js"].validateCell, "parseTsv": __m["src/drishti_grid-edit.js"].parseTsv, "GridEditing": __m["src/drishti_grid-edit.js"].GridEditing, "isMaskedValue": __lib("drishti-core").isMasked };
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-model", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
@@ -4321,7 +4415,11 @@
     var getValue = __lib("drishti-grid-model").getValue, formatValue = __lib("drishti-grid-model").formatValue;
     var headerSpans = __m["src/drishti_grid-ui.js"].headerSpans, pivotColumnLabels = __m["src/drishti_grid-ui.js"].pivotColumnLabels, markGroups = __m["src/drishti_grid-ui.js"].markGroups, isTotalCell = __m["src/drishti_grid-ui.js"].isTotalCell, nonAdditiveNote = __m["src/drishti_grid-ui.js"].nonAdditiveNote, cfBackground = __m["src/drishti_grid-ui.js"].cfBackground, figureRange = __m["src/drishti_grid-ui.js"].figureRange, ruleFor = __m["src/drishti_grid-ui.js"].ruleFor, cellLook = __m["src/drishti_grid-ui.js"].cellLook;
     const CF_SCAN = 100000;
+    const POOL_MAX = 400;                                              // row elements kept out of view for the next ones
+    const ROW_ATTRS = ['role', 'aria-rowindex', 'aria-selected', 'aria-level', 'aria-expanded'];
+    const CELL_ATTRS = ['role', 'id', 'aria-colindex', 'aria-selected', 'aria-readonly', 'title'];
     const DECO_STYLES = ['color', 'background-color', 'font-weight', 'font-style'];
+    function deco_has(d) { return !!d && (!!d.before || !!d.content || (d.after !== undefined && d.after !== null && d.after !== '')); }
     function safeClasses(text) { return String(text).split(/\s+/).filter((t) => /^[A-Za-z][\w-]*$/.test(t)).join(' '); }
     class GridBody extends GridPointer {
       constructor(view) {
@@ -4346,11 +4444,15 @@
         this.version = 0;
         this.drag = null;
         this.frame = 0;
+        this.dirty = true;               // anything but a scroll asked for the paint: every row is drawn again (a scroll alone keeps the rows still in view)
+        this.rowEls = null;              // r -> the row element drawn for it, kept while only the scroll position changes
+        this.paintKey = '';              // the columns in view, their widths and the heading height at the last paint
+        this.pool = [];                  // row elements taken out of view, their plain cells patched in place when a row comes into view
         this.listen();
       }
       listen() {
         const s = this.scroller, win = this.doc.defaultView;
-        s.addEventListener('scroll', () => this.schedule());
+        s.addEventListener('scroll', () => this.schedule(true));
         s.addEventListener('mousedown', (e) => this.down(e));
         s.addEventListener('mouseover', (e) => this.over(e));
         s.addEventListener('mouseleave', () => this.view.notes.hideTip());
@@ -4361,16 +4463,18 @@
         this.onUp = () => { if (this.drag) { this.drag = null; this.view.afterRange(); } };
         win.addEventListener('mouseup', this.onUp);
       }
-      schedule() {
+      schedule(scrolled) {
+        if (!scrolled) { this.dirty = true; }
         if (this.frame) { return; }
         const win = this.doc.defaultView;
         this.scroller.setAttribute('data-dg-drawing', '');
         this.frame = win.requestAnimationFrame(() => {
           this.frame = 0;
-          try { this.render(); } finally { if (!this.frame) { this.scroller.removeAttribute('data-dg-drawing'); } }
+          const pure = !this.dirty;
+          try { this.render(pure); } finally { if (!this.frame) { this.scroller.removeAttribute('data-dg-drawing'); } }
         });
       }
-      invalidate() { this.version++; this.cfCache.clear(); this.spans = null; }
+      invalidate() { this.version++; this.cfCache.clear(); this.spans = null; this.dirty = true; }
       listToggled(e) {
         const cell = e.target.closest ? e.target.closest('.dg-cell') : null;
         if (!cell || cell.dataset.pinned !== undefined || cell.dataset.r === undefined) { return; }
@@ -4401,6 +4505,7 @@
         this.model.viewport.setExtra(r, Math.max(0, need - this.model.viewport.rowHeight));
       }
       collapseLists() {
+        this.dirty = true;
         if (this.openLists.size) { this.openLists.clear(); }
         this.openDetails.clear();
         this.model.viewport.clearExtras();
@@ -4446,7 +4551,8 @@
         const want = Math.ceil(host.offsetHeight - sc.clientHeight + headH + rowsH + bar + 2);
         if (want > 0 && Math.abs(host.offsetHeight - want) > 1) { host.style.height = want + 'px'; }
       }
-      render() {
+      render(scrollOnly) {
+        this.dirty = false;
         const m = this.model, v = this.view, vp = m.viewport, doc = this.doc;
         const disp = v.displayColumns();
         const win = doc.defaultView, touch = !!(win && win.matchMedia && win.matchMedia('(pointer: coarse)').matches);
@@ -4472,8 +4578,11 @@
         const centerShown = disp.center.slice(Math.max(0, cr.first), cr.last + 1);
         const lead = disp.center.length && cr.first > 0 ? disp.offs[cr.first] : 0;
         const trail = disp.center.length ? disp.centerW - disp.offs[Math.min(disp.center.length, cr.last + 1)] : 0;
-        this.head.textContent = '';
-        for (let lv = 0; lv < sp.levels; lv++) {
+        const pkey = [W, lead, trail, cr.first, cr.last, headH, rh, sp.levels, pinned.length, this.version].join('|');
+        const keep = scrollOnly === true && pkey === this.paintKey && !!this.rowEls;
+        this.paintKey = pkey;
+        if (!keep) { this.head.textContent = ''; }
+        for (let lv = 0; lv < sp.levels && !keep; lv++) {
           const leaf = lv === sp.levels - 1;
           const row = h(doc, 'div', { cls: 'dg-hrow' + (leaf ? ' dg-hleaf' : ''), attrs: { role: 'row', 'aria-rowindex': String(lv + 1) }, style: { height: hrh + 'px' } });
           this.headPane(row, sp.out.left[lv] || [], disp, 'left', lv, leaf);
@@ -4484,17 +4593,27 @@
           this.headPane(row, sp.out.right[lv] || [], disp, 'right', lv, leaf);
           this.head.appendChild(row);
         }
-        pinned.forEach((data, k) => this.head.appendChild(this.pinnedRowEl(data, k, disp, centerShown, lead, trail, rh)));
-        this.rows.textContent = '';
+        if (!keep) { pinned.forEach((data, k) => this.head.appendChild(this.pinnedRowEl(data, k, disp, centerShown, lead, trail, rh))); }
         this.rows.style.top = rows.offset + 'px';
         this.rows.style.width = W + 'px';
         const focus = m.navigator.focus;
         const flash = v.flash;
+        const before = this.rowEls || new Map();
+        before.forEach((el, r) => { if (r < rows.first || r > rows.last) { el.remove(); this.recycle(el); before.delete(r); } });
+        Array.from(this.rows.children).forEach((el) => { if (before.get(el._dgRow) !== el) { el.remove(); this.recycle(el); } });   // anything else left in the body
+        const now = new Map();
         for (let r = rows.first; r <= rows.last; r++) {
-          const x = m.rowAt(r);
-          if (!x) { continue; }
-          this.rows.appendChild(this.rowEl(r, x, disp, centerShown, lead, trail, focus, flash, sp.levels));
+          let el = keep ? before.get(r) : null;
+          if (!el) {
+            const x = m.rowAt(r);
+            if (!x) { if (before.has(r)) { before.get(r).remove(); } continue; }
+            el = this.rowEl(r, x, disp, centerShown, lead, trail, focus, flash, sp.levels, before.get(r));   // a row keeps its element from one paint to the next
+          }
+          now.set(r, el);
         }
+        let at = this.rows.firstChild;
+        now.forEach((el) => { if (el === at) { at = at.nextSibling; } else { this.rows.insertBefore(el, at); } });
+        this.rowEls = now;
         flash.settle();
         if (!this.wrapping && this.measureWrapped(rows)) { this.wrapping = true; try { this.render(); } finally { this.wrapping = false; } return; }
         if (flash.active()) { this.view.doc.defaultView.setTimeout(() => this.schedule(), 120); }
@@ -4508,6 +4627,22 @@
         this.empty.hidden = !why;
         if (why) { showState(this.empty, 'empty', { text: why, overlay: true }); }
         if (v.editor) { v.editor.place(); }
+      }
+      recycle(el) {
+        if (this.pool.length < POOL_MAX && el.classList && !el.classList.contains('dg-has-detail')) { this.pool.push(el); }
+      }
+      rowShell(cls, attrs, height, reuse) {
+        const doc = this.doc, old = new Map();
+        const row = reuse || this.pool.pop();
+        if (!row) { return { row: h(doc, 'div', { cls: cls, attrs: attrs, style: { height: height } }), old: old }; }
+        Array.from(row.children).forEach((c) => { if (c._dgPlain && c.dataset.c !== undefined) { old.set(c.dataset.c + (c.dataset.pinned === undefined ? '' : 'p'), c); } });
+        row.textContent = '';
+        Object.keys(row.dataset).forEach((k) => { delete row.dataset[k]; });
+        row.className = cls;
+        row.style.cssText = '';
+        row.style.setProperty('height', height);
+        ROW_ATTRS.forEach((a) => { if (attrs[a] !== null && attrs[a] !== undefined && attrs[a] !== false) { row.setAttribute(a, String(attrs[a])); } else { row.removeAttribute(a); } });
+        return { row: row, old: old };
       }
       headPane(row, spans, disp, pane, lv, leaf) {
         const doc = this.doc, m = this.model;
@@ -4584,7 +4719,7 @@
         });
         return row;
       }
-      rowEl(r, x, disp, centerShown, lead, trail, focus, flash, levels) {
+      rowEl(r, x, disp, centerShown, lead, trail, focus, flash, levels, reuse) {
         const doc = this.doc, m = this.model;
         const e = x.kind === 'pivot' ? x.entry : null;
         const expandable = e ? !!e.expandable : x.kind === 'group';
@@ -4593,9 +4728,11 @@
         const id = m.idAt(r);
         const selected = id !== null && m.selection.isSelected(id);
         const cls = 'dg-row dg-k-' + kind + (expandable ? ' dg-parent' : '') + (selected ? ' dg-selected' : '') + (r % 2 ? ' dg-odd' : '');
-        const row = h(doc, 'div', { cls: cls, attrs: { role: 'row', 'aria-rowindex': String(r + levels + 1), 'aria-selected': id !== null ? String(selected) : null,
+        const shell = this.rowShell(cls, { role: 'row', 'aria-rowindex': String(r + levels + 1), 'aria-selected': id !== null ? String(selected) : null,
           'aria-level': m.pivotMode || x.kind === 'group' || x.tree || x.depth ? String((x.depth || 0) + 1) : null, 'aria-expanded': expandable ? String(expanded) : null },
-        style: { height: m.viewport.heightOf(r) + 'px' } });
+        m.viewport.heightOf(r) + 'px', reuse);
+        const row = shell.row, old = shell.old;
+        row._dgRow = r;
         const o = this.view.o;
         if (x.row && (x.kind === 'leaf' || x.tree) && (o.getRowClass || o.getRowData)) {
           const rc = o.getRowClass ? o.getRowClass(x.row) : null, rd = o.getRowData ? o.getRowData(x.row) : null;
@@ -4604,7 +4741,7 @@
         }
         const rowKey = e ? 'p:' + e.key : x.kind === 'group' ? 'g:' + (x.path || x.keys || []).join('\u001f') : 'l:' + (x.id !== undefined ? x.id : r);
         const first = disp.all[0];
-        const add = (d) => row.appendChild(this.cellEl(r, x, d, { kind: kind, expandable: expandable, expanded: expanded, first: d === first, focus: focus, flash: flash, rowKey: rowKey, selected: selected }, disp));
+        const add = (d) => row.appendChild(this.cellEl(r, x, d, { kind: kind, expandable: expandable, expanded: expanded, first: d === first, focus: focus, flash: flash, rowKey: rowKey, selected: selected, old: old.get(String(d.i)) || null }, disp));
         disp.left.forEach(add);
         if (lead) { row.appendChild(h(doc, 'div', { cls: 'dg-gap', attrs: { role: 'presentation' }, style: { width: lead + 'px' } })); }
         centerShown.forEach(add);
@@ -4692,9 +4829,18 @@
           const f = k.flash.seen(k.rowKey + '|' + col.id, value);
           if (f) { cls += ' dg-flash-' + f.dir; style['animation-delay'] = (-f.age) + 'ms'; }
         }
-        const cell = h(doc, 'div', { cls: cls, attrs: { role: col.rowHeader ? 'rowheader' : 'gridcell', id: this.uid + '-r' + r + '-c' + c, 'aria-colindex': String(c + 1),
+        const leafRow = !loading && x.row && (x.kind === 'leaf' || x.tree) ? x.row : null;   // a leaf's row, or a tree node's own
+        const drawn = leafRow && col.cellRenderer && !(deco && deco.content) ? col.cellRenderer({ value: value, text: text, row: leafRow, doc: doc }) : null;
+        const drawnNone = drawn === null || drawn === undefined || drawn === '';
+        const plain = !k.first && !deco_has(deco) && !isMasked(value) && drawnNone && !(leafRow && (col.type === 'list' || isListValue(value))) && !blank;
+        const attrs = { role: col.rowHeader ? 'rowheader' : 'gridcell', id: this.uid + '-r' + r + '-c' + c, 'aria-colindex': String(c + 1),
           'aria-selected': k.selected || m.selection.inRange(r, c) ? 'true' : null, 'aria-readonly': x.kind === 'leaf' && col.editable && !m.editing.canEdit(r, c) ? 'true' : null,
-          title: note }, data: x.kind === 'pivot' && !col.rowHeader ? { r: String(r), c: String(c), cell: x.entry.key + '|' + col.colKey } : { r: String(r), c: String(c) }, style: style });
+          title: note };
+        const data = x.kind === 'pivot' && !col.rowHeader ? { r: String(r), c: String(c), cell: x.entry.key + '|' + col.colKey } : { r: String(r), c: String(c) };
+        const spare = plain && k.old && k.old.firstChild && k.old.childNodes.length === 1 ? k.old : null;
+        if (spare) { return this.patchCell(spare, cls, attrs, data, style, text); }
+        const cell = h(doc, 'div', { cls: cls, attrs: attrs, data: data, style: style });
+        if (plain) { cell._dgPlain = true; }
         if (k.first && !loading) {
           const depth = x.depth || 0;
           if (depth) { cell.style.paddingLeft = (8 + depth * 16) + 'px'; }
@@ -4713,8 +4859,6 @@
           if (k.expandable) { cell.appendChild(h(doc, 'span', { cls: 'dg-tw', text: k.expanded ? '−' : '+', attrs: { 'aria-hidden': 'true' }, data: { r: String(r) } })); }
           else if (m.pivotMode || (m.rowModel.groupBy && m.rowModel.groupBy.length) || m.rowModel.treeData) { cell.appendChild(h(doc, 'span', { cls: 'dg-tw dg-tw-none', attrs: { 'aria-hidden': 'true' } })); }
         }
-        const leafRow = !loading && x.row && (x.kind === 'leaf' || x.tree) ? x.row : null;   // a leaf's row, or a tree node's own
-        const drawn = leafRow && col.cellRenderer && !(deco && deco.content) ? col.cellRenderer({ value: value, text: text, row: leafRow, doc: doc }) : null;
         if (deco && deco.before && typeof deco.before === 'object' && deco.before.nodeType) { cell.appendChild(deco.before); }
         if (deco && deco.content && typeof deco.content === 'object' && deco.content.nodeType) {
           const box = h(doc, 'span', { cls: 'dg-text' });
@@ -4722,7 +4866,7 @@
           cell.appendChild(box);
         } else if (isMasked(value)) {                                           // a restricted value: the one chip, its words as the label
           cell.appendChild(maskChip(doc, value, { compact: true }));
-        } else if (drawn !== null && drawn !== undefined && drawn !== '') {
+        } else if (!drawnNone) {
           cell.appendChild(typeof drawn === 'string' ? h(doc, 'span', { cls: 'dg-text', text: drawn }) : drawn);
         } else if (leafRow && (col.type === 'list' || isListValue(value))) {
           const open = this.openLists.has(r + ':' + c);
@@ -4737,6 +4881,18 @@
         if (deco && deco.after !== undefined && deco.after !== null && deco.after !== '') {
           cell.appendChild(typeof deco.after === 'object' && deco.after.nodeType ? deco.after : h(doc, 'span', { cls: 'dg-after', text: String(deco.after) }));
         }
+        return cell;
+      }
+      patchCell(cell, cls, attrs, data, style, text) {
+        cell.className = cls;
+        cell.style.cssText = '';
+        Object.keys(style).forEach((p) => { cell.style.setProperty(p, style[p]); });
+        CELL_ATTRS.forEach((a) => { if (attrs[a] !== null && attrs[a] !== undefined && attrs[a] !== false) { cell.setAttribute(a, String(attrs[a])); } else { cell.removeAttribute(a); } });
+        cell.dataset.r = data.r;
+        cell.dataset.c = data.c;
+        if (data.cell !== undefined) { cell.dataset.cell = data.cell; } else { delete cell.dataset.cell; }
+        const span = cell.firstChild;
+        if (span.textContent !== text) { span.textContent = text; }
         return cell;
       }
       cfRange(d) {
@@ -5971,6 +6127,7 @@
         st.append(sel);
       }
       st.append(h(doc, 'span', { cls: 'dg-sp' }));
+      if (m.rowModel.statusControls) { m.rowModel.statusControls(doc).forEach((el) => st.append(el)); }          // a row model may bring controls (the pager's)
       if (shown.some((c) => c.additive === false && c.type === 'number')) { item('◆ totals by the server', 'dg-st-nadd'); }
     }
     function renderExplainArea(v) {
@@ -7310,7 +7467,7 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-ag", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-grid-live", "grid_live", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js"}, function (__lib) {
+  member("drishti-grid-live", "grid_live", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-grid-window": "../drishti-grid-window/drishti_grid_window.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_live.js ---- */
   __m["src/drishti_live.js"] = (function () {
@@ -7327,6 +7484,7 @@
   __m["src/drishti_live-model.js"] = (function () {
     var MASK = __lib("drishti-core").MASK, hasFormat = __lib("drishti-core").hasFormat, endpoint = __lib("drishti-core").endpoint, drishtiUrl = __lib("drishti-core").url, fetcher = __lib("drishti-core").fetcher;
     var nestedText = __lib("drishti-grid-model").nestedText;
+    var mergeWindow = __lib("drishti-grid-window").mergeWindow, windowIdsOf = __lib("drishti-grid-window").windowIdsOf;
     const ROW_KEY = '__id';
     const ROW_VERSION = '__v';
     const WINDOW_ROWS = 400;
@@ -7386,27 +7544,13 @@
         return Array.from(this.byId.values());
       }
       merge(ev, paged) {
-        const add = [], update = [], remove = [];
-        const top = new Set((ev.top || []).map(String));
-        let stale = 0;
-        (ev.upserts || []).forEach((r) => {
-          const g = gridRow(r), held = this.byId.get(g[ROW_KEY]);
-          if (held && g[ROW_VERSION] >= 0 && held[ROW_VERSION] >= g[ROW_VERSION]) { stale++; return; }
-          if (!held && paged && !top.has(g[ROW_KEY])) { return; }
-          this.byId.set(g[ROW_KEY], g);
-          (held ? update : add).push(g);
-        });
-        (ev.removes || []).forEach((id) => { if (this.byId.delete(String(id))) { remove.push(String(id)); } });
+        const tx = mergeWindow(this.byId, ev, { rowOf: gridRow, key: ROW_KEY, version: ROW_VERSION, paged: !!paged });      // one way to merge: the window row model's
         if (ev.total !== undefined) { this.total = ev.total; }
         if (ev.seq !== undefined) { this.seq = ev.seq; }
-        return { add: add, update: update, remove: remove, stale: stale };
+        return tx;
       }
     }
-    function windowIds(shown, first, last, paged) {
-      if (!paged) { return null; }
-      const from = Math.max(0, first - WINDOW_ROWS / 2), to = Math.min(shown.length - 1, last + WINDOW_ROWS / 2);
-      return shown.slice(from, to + 1);
-    }
+    function windowIds(shown, first, last, paged) { return windowIdsOf(shown, first, last, paged, WINDOW_ROWS); }
     function editItems(record, values, fields) {
       const out = [];
       (fields || []).forEach((f) => {
@@ -7722,7 +7866,7 @@
     var h = __lib("drishti-core").h, announce = __lib("drishti-core").announce, drishtiUrl = __lib("drishti-core").url, formatCount = __lib("drishti-core").formatCount;
     var selectElement = __lib("drishti-inputs").selectElement;
     var Grid = __lib("drishti-grid-view").Grid;
-    var ROW_KEY = __m["src/drishti_live-model.js"].ROW_KEY, ROW_VERSION = __m["src/drishti_live-model.js"].ROW_VERSION, LiveRows = __m["src/drishti_live-model.js"].LiveRows, gridColumns = __m["src/drishti_live-model.js"].gridColumns, windowIds = __m["src/drishti_live-model.js"].windowIds, pivotLayout = __m["src/drishti_live-model.js"].pivotLayout, pivotHref = __m["src/drishti_live-model.js"].pivotHref, staticSpec = __m["src/drishti_live-model.js"].staticSpec, staticApi = __m["src/drishti_live-model.js"].staticApi;
+    var ROW_KEY = __m["src/drishti_live-model.js"].ROW_KEY, ROW_VERSION = __m["src/drishti_live-model.js"].ROW_VERSION, gridRow = __m["src/drishti_live-model.js"].gridRow, gridColumns = __m["src/drishti_live-model.js"].gridColumns, pivotLayout = __m["src/drishti_live-model.js"].pivotLayout, pivotHref = __m["src/drishti_live-model.js"].pivotHref, staticSpec = __m["src/drishti_live-model.js"].staticSpec, staticApi = __m["src/drishti_live-model.js"].staticApi;
     var RecordPanel = __m["src/drishti_live-panel.js"].RecordPanel, isPending = __m["src/drishti_live-panel.js"].isPending, itemsText = __m["src/drishti_live-panel.js"].itemsText, stateWords = __m["src/drishti_live-panel.js"].stateWords;
     const LIVE_STATES = Object.freeze(['connecting', 'live', 'reconnecting', 'paused', 'ended', 'failed']);
     const SNAPSHOT_ROWS = 5000;
@@ -7740,7 +7884,7 @@
         this.o = o;
         this.spec = o.spec;
         this.api = o.api;
-        this.rows = new LiveRows();
+        this.rows = null;                                     // the grid's window row model once the grid exists
         this.state = 'connecting';
         this.live = false;
         this.paged = false;
@@ -7782,7 +7926,7 @@
       setState(s, note) {
         this.state = s;
         this.status.setAttribute('data-state', s);
-        const n = this.rows.size, total = this.rows.total;
+        const n = this.rows ? this.rows.size : 0, total = this.rows ? this.rows.total : 0;
         const count = (this.paged ? formatCount(n) + ' of ' + formatCount(total) : formatCount(total)) + ' ' + (this.spec.noun || 'rows');
         this.status.textContent = ({ connecting: 'CONNECTING', live: this.live ? 'LIVE' : 'STATIC', reconnecting: 'RECONNECTING', paused: 'PAUSED', ended: 'ENDED', failed: 'FAILED' })[s] + ' · ' + count
           + (note ? ' · ' + note : '');
@@ -7791,9 +7935,11 @@
       start() {
         return this.snapshot().then((rows) => {
           const spec = this.spec;
-          this.grid = new Grid(this.gridHost, { columns: gridColumns(spec), rows: rows, getRowId: (r) => r[ROW_KEY], layout: this.o.layout || 'wells', density: 'compact', title: spec.title || spec.id,
+          this.grid = new Grid(this.gridHost, { columns: gridColumns(spec), rows: rows, getRowId: (r) => r[ROW_KEY], rowModel: 'window', windowKey: ROW_KEY, windowVersion: ROW_VERSION,
+            windowRow: gridRow, windowTotal: this.first.total, windowSeq: this.first.seq, layout: this.o.layout || 'wells', density: 'compact', title: spec.title || spec.id,
             label: spec.title || spec.id, rowSelection: 'single', clientAggregation: true, live: { flashMs: 1200 }, toolbarItems: this.items, pivotToggle: false, ribbon: false, quietStatus: true,
             getRowData: (r) => ({ key: r[ROW_KEY] }) });
+          this.rows = this.grid.model.rowModel;                           // the rows held, merged by key and version, and the window to tell the server
           if (this.bar) { this.bar.remove(); this.bar = null; }          // its controls are in the grid's toolbar now
           if ((spec.groupBy || []).length) { this.grid.model.setRowGroups(spec.groupBy.slice(0, 1)); }
           if (spec.sort && spec.sort.field) { this.grid.model.setSortModel([{ colId: spec.sort.field, sort: spec.sort.descending ? 'desc' : 'asc' }]); }
@@ -7812,8 +7958,9 @@
         const s = this.spec.sort || {};
         return this.api.rows({ limit: this.o.snapshotRows || SNAPSHOT_ROWS, offset: this.o.offset || undefined, sort: s.field, descending: s.descending ? 'true' : '' }).then((r) => {
           this.live = !!r.live;
-          const rows = this.rows.load(r.rows || [], r.total, r.seq);
-          this.paged = this.rows.total > rows.length;
+          const rows = this.rows ? this.rows.load(r.rows || [], r.total, r.seq) : (r.rows || []).map(gridRow);        // the first snapshot: the model is made with it
+          this.first = { total: r.total === undefined ? rows.length : r.total, seq: r.seq || 0 };
+          this.paged = (this.rows ? this.rows.total : this.first.total) > rows.length;
           return rows;
         });
       }
@@ -7875,12 +8022,7 @@
         if (!this.stream || !this.grid) { return Promise.resolve(); }
         const m = this.grid.model;
         let ids = null;
-        if (this.paged) {
-          const shown = [];
-          for (let i = 0; i < m.rowCount(); i++) { const id = m.idAt(i); if (id) { shown.push(id); } }
-          const v = m.viewport.rows();
-          ids = windowIds(shown, v.firstVisible, v.lastVisible, true);
-        }
+        if (this.paged) { const v = m.viewport.rows(); ids = this.rows.windowIds(v.firstVisible, v.lastVisible); }
         this.lastWindow = ids === null ? { all: true } : { ids: ids, top: this.atTop() };
         if (this.lastWindow.top) { this.showNew(0); }
         return this.api.window(this.stream, this.lastWindow).then(() => undefined, () => undefined);
@@ -8397,7 +8539,7 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-live", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-grid", "grid", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-chart": "../drishti-chart/drishti_chart.js", "drishti-tables": "../drishti-tables/drishti_tables.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-grid-ag": "../drishti-grid-ag/drishti_grid_ag.js", "drishti-grid-live": "../drishti-grid-live/drishti_grid_live.js", "drishti-visual": "../drishti-visual/drishti_visual.js"}, function (__lib) {
+  member("drishti-grid", "grid", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-chart": "../drishti-chart/drishti_chart.js", "drishti-tables": "../drishti-tables/drishti_tables.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-grid-ag": "../drishti-grid-ag/drishti_grid_ag.js", "drishti-grid-live": "../drishti-grid-live/drishti_grid_live.js", "drishti-grid-window": "../drishti-grid-window/drishti_grid_window.js", "drishti-visual": "../drishti-visual/drishti_visual.js"}, function (__lib) {
   var __m = {};
   function __star(name) {   /* export * from another library's entry: its names, not its own library/version/install */
     var o = {}, a = __lib(name);

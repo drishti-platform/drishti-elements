@@ -28,6 +28,8 @@
    Each says what it can do (capabilities: sort, filter, group, pivot, live) so a page knows what a grid may offer. */
 import { compareRows, rowFilter, isBlank, fetcher } from '../../drishti-core/src/drishti_index.js';
 import { fetchFrame } from './drishti_arrow.js';
+import { ColumnTable } from './drishti_vectors.js';
+import { runQuery, queryable } from './drishti_query.js';
 
 /**
  * A request for rows (the grid's BlockRequest).
@@ -193,15 +195,30 @@ export function arrowSource(src, o) {
       }
     };
   }
-  let ready = null, mem = null;
-  const frame = () => ready || (ready = (typeof src === 'string' ? fetchFrame(src, { fetch: o.fetch, Arrow: o.Arrow }) : Promise.resolve(src)).then((fr) => {
-    mem = memorySource(fr.rows(), { columns: fr.names.map((n) => ({ id: n, field: n })) });
-    return fr;
-  }));
+  let ready = null, mem = null, table = null;
+  const frame = () => ready || (ready = typeof src === 'string' ? fetchFrame(src, { fetch: o.fetch, Arrow: o.Arrow }) : Promise.resolve(src));
+  const tableOf = () => frame().then((fr) => table || (table = ColumnTable.fromFrame(fr)));
+  // a grouped request is answered by the row source (made only then: the rows are views, one object each); every other request by the query kernels over the columns
+  const rowSource = () => frame().then((fr) => mem || (mem = memorySource(fr.rows(), { columns: fr.names.map((n) => ({ id: n, field: n })) })));
   return {
     capabilities: { sort: true, filter: true, group: true, pivot: false, live: false },
     frame: frame,
-    getRows(req) { return frame().then(() => mem.getRows(req)); }
+    table: tableOf,
+    getRows(req) {
+      req = rowRequest(req);
+      if (req.rowGroupCols.length) { return rowSource().then((m) => m.getRows(req)); }
+      return tableOf().then((t) => {
+        aborted(req.signal);
+        const fields = t.names.filter((n) => queryable(t.vector(n))), all = t.names.every((n) => queryable(t.vector(n)));
+        const filters = Object.keys(req.filterModel).filter((k) => req.filterModel[k]).map((k) => ({ id: k, field: k, filter: req.filterModel[k] }));
+        const sort = req.sortModel.map((x) => ({ field: x.colId, dir: x.sort === 'desc' ? -1 : 1 }));
+        if ((req.quickFilter && !all) || [].concat(filters.map((f) => f.field), sort.map((x) => x.field)).some((f) => fields.indexOf(f) < 0)) { return rowSource().then((m) => m.getRows(req)); }
+        const r = runQuery(t, { filters: filters, quick: req.quickFilter, quickFields: t.names.map((n) => ({ id: n, field: n })), sort: sort, group: null });
+        const part = r.view.subarray(req.startRow, Math.min(req.endRow, r.view.length)), out = new Array(part.length);
+        for (let i = 0; i < part.length; i++) { out[i] = t.rowView(part[i]); }
+        return { rows: out, rowCount: r.view.length };
+      });
+    }
   };
 }
 

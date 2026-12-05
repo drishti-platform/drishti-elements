@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js"};
+  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-grid-window": "../drishti-grid-window/drishti_grid_window.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -50,6 +50,7 @@
   __m["src/drishti_live-model.js"] = (function () {
     var MASK = __lib("drishti-core").MASK, hasFormat = __lib("drishti-core").hasFormat, endpoint = __lib("drishti-core").endpoint, drishtiUrl = __lib("drishti-core").url, fetcher = __lib("drishti-core").fetcher;
     var nestedText = __lib("drishti-grid-model").nestedText;
+    var mergeWindow = __lib("drishti-grid-window").mergeWindow, windowIdsOf = __lib("drishti-grid-window").windowIdsOf;
     const ROW_KEY = '__id';
     const ROW_VERSION = '__v';
     const WINDOW_ROWS = 400;
@@ -109,27 +110,13 @@
         return Array.from(this.byId.values());
       }
       merge(ev, paged) {
-        const add = [], update = [], remove = [];
-        const top = new Set((ev.top || []).map(String));
-        let stale = 0;
-        (ev.upserts || []).forEach((r) => {
-          const g = gridRow(r), held = this.byId.get(g[ROW_KEY]);
-          if (held && g[ROW_VERSION] >= 0 && held[ROW_VERSION] >= g[ROW_VERSION]) { stale++; return; }
-          if (!held && paged && !top.has(g[ROW_KEY])) { return; }
-          this.byId.set(g[ROW_KEY], g);
-          (held ? update : add).push(g);
-        });
-        (ev.removes || []).forEach((id) => { if (this.byId.delete(String(id))) { remove.push(String(id)); } });
+        const tx = mergeWindow(this.byId, ev, { rowOf: gridRow, key: ROW_KEY, version: ROW_VERSION, paged: !!paged });      // one way to merge: the window row model's
         if (ev.total !== undefined) { this.total = ev.total; }
         if (ev.seq !== undefined) { this.seq = ev.seq; }
-        return { add: add, update: update, remove: remove, stale: stale };
+        return tx;
       }
     }
-    function windowIds(shown, first, last, paged) {
-      if (!paged) { return null; }
-      const from = Math.max(0, first - WINDOW_ROWS / 2), to = Math.min(shown.length - 1, last + WINDOW_ROWS / 2);
-      return shown.slice(from, to + 1);
-    }
+    function windowIds(shown, first, last, paged) { return windowIdsOf(shown, first, last, paged, WINDOW_ROWS); }
     function editItems(record, values, fields) {
       const out = [];
       (fields || []).forEach((f) => {
@@ -445,7 +432,7 @@
     var h = __lib("drishti-core").h, announce = __lib("drishti-core").announce, drishtiUrl = __lib("drishti-core").url, formatCount = __lib("drishti-core").formatCount;
     var selectElement = __lib("drishti-inputs").selectElement;
     var Grid = __lib("drishti-grid-view").Grid;
-    var ROW_KEY = __m["src/drishti_live-model.js"].ROW_KEY, ROW_VERSION = __m["src/drishti_live-model.js"].ROW_VERSION, LiveRows = __m["src/drishti_live-model.js"].LiveRows, gridColumns = __m["src/drishti_live-model.js"].gridColumns, windowIds = __m["src/drishti_live-model.js"].windowIds, pivotLayout = __m["src/drishti_live-model.js"].pivotLayout, pivotHref = __m["src/drishti_live-model.js"].pivotHref, staticSpec = __m["src/drishti_live-model.js"].staticSpec, staticApi = __m["src/drishti_live-model.js"].staticApi;
+    var ROW_KEY = __m["src/drishti_live-model.js"].ROW_KEY, ROW_VERSION = __m["src/drishti_live-model.js"].ROW_VERSION, gridRow = __m["src/drishti_live-model.js"].gridRow, gridColumns = __m["src/drishti_live-model.js"].gridColumns, pivotLayout = __m["src/drishti_live-model.js"].pivotLayout, pivotHref = __m["src/drishti_live-model.js"].pivotHref, staticSpec = __m["src/drishti_live-model.js"].staticSpec, staticApi = __m["src/drishti_live-model.js"].staticApi;
     var RecordPanel = __m["src/drishti_live-panel.js"].RecordPanel, isPending = __m["src/drishti_live-panel.js"].isPending, itemsText = __m["src/drishti_live-panel.js"].itemsText, stateWords = __m["src/drishti_live-panel.js"].stateWords;
     const LIVE_STATES = Object.freeze(['connecting', 'live', 'reconnecting', 'paused', 'ended', 'failed']);
     const SNAPSHOT_ROWS = 5000;
@@ -463,7 +450,7 @@
         this.o = o;
         this.spec = o.spec;
         this.api = o.api;
-        this.rows = new LiveRows();
+        this.rows = null;                                     // the grid's window row model once the grid exists
         this.state = 'connecting';
         this.live = false;
         this.paged = false;
@@ -505,7 +492,7 @@
       setState(s, note) {
         this.state = s;
         this.status.setAttribute('data-state', s);
-        const n = this.rows.size, total = this.rows.total;
+        const n = this.rows ? this.rows.size : 0, total = this.rows ? this.rows.total : 0;
         const count = (this.paged ? formatCount(n) + ' of ' + formatCount(total) : formatCount(total)) + ' ' + (this.spec.noun || 'rows');
         this.status.textContent = ({ connecting: 'CONNECTING', live: this.live ? 'LIVE' : 'STATIC', reconnecting: 'RECONNECTING', paused: 'PAUSED', ended: 'ENDED', failed: 'FAILED' })[s] + ' · ' + count
           + (note ? ' · ' + note : '');
@@ -514,9 +501,11 @@
       start() {
         return this.snapshot().then((rows) => {
           const spec = this.spec;
-          this.grid = new Grid(this.gridHost, { columns: gridColumns(spec), rows: rows, getRowId: (r) => r[ROW_KEY], layout: this.o.layout || 'wells', density: 'compact', title: spec.title || spec.id,
+          this.grid = new Grid(this.gridHost, { columns: gridColumns(spec), rows: rows, getRowId: (r) => r[ROW_KEY], rowModel: 'window', windowKey: ROW_KEY, windowVersion: ROW_VERSION,
+            windowRow: gridRow, windowTotal: this.first.total, windowSeq: this.first.seq, layout: this.o.layout || 'wells', density: 'compact', title: spec.title || spec.id,
             label: spec.title || spec.id, rowSelection: 'single', clientAggregation: true, live: { flashMs: 1200 }, toolbarItems: this.items, pivotToggle: false, ribbon: false, quietStatus: true,
             getRowData: (r) => ({ key: r[ROW_KEY] }) });
+          this.rows = this.grid.model.rowModel;                           // the rows held, merged by key and version, and the window to tell the server
           if (this.bar) { this.bar.remove(); this.bar = null; }          // its controls are in the grid's toolbar now
           if ((spec.groupBy || []).length) { this.grid.model.setRowGroups(spec.groupBy.slice(0, 1)); }
           if (spec.sort && spec.sort.field) { this.grid.model.setSortModel([{ colId: spec.sort.field, sort: spec.sort.descending ? 'desc' : 'asc' }]); }
@@ -535,8 +524,9 @@
         const s = this.spec.sort || {};
         return this.api.rows({ limit: this.o.snapshotRows || SNAPSHOT_ROWS, offset: this.o.offset || undefined, sort: s.field, descending: s.descending ? 'true' : '' }).then((r) => {
           this.live = !!r.live;
-          const rows = this.rows.load(r.rows || [], r.total, r.seq);
-          this.paged = this.rows.total > rows.length;
+          const rows = this.rows ? this.rows.load(r.rows || [], r.total, r.seq) : (r.rows || []).map(gridRow);        // the first snapshot: the model is made with it
+          this.first = { total: r.total === undefined ? rows.length : r.total, seq: r.seq || 0 };
+          this.paged = (this.rows ? this.rows.total : this.first.total) > rows.length;
           return rows;
         });
       }
@@ -598,12 +588,7 @@
         if (!this.stream || !this.grid) { return Promise.resolve(); }
         const m = this.grid.model;
         let ids = null;
-        if (this.paged) {
-          const shown = [];
-          for (let i = 0; i < m.rowCount(); i++) { const id = m.idAt(i); if (id) { shown.push(id); } }
-          const v = m.viewport.rows();
-          ids = windowIds(shown, v.firstVisible, v.lastVisible, true);
-        }
+        if (this.paged) { const v = m.viewport.rows(); ids = this.rows.windowIds(v.firstVisible, v.lastVisible); }
         this.lastWindow = ids === null ? { all: true } : { ids: ids, top: this.atTop() };
         if (this.lastWindow.top) { this.showNew(0); }
         return this.api.window(this.stream, this.lastWindow).then(() => undefined, () => undefined);

@@ -27,7 +27,8 @@ import { PivotState } from './drishti_pivot.js';
 import { resultColumns, cellValue } from './drishti_pivot-answer.js';
 import { GridLive } from './drishti_grid-live.js';
 import { GridEditing } from './drishti_grid-edit.js';
-import { GridModelBase, LAYOUTS, DENSITIES, rowModelFor } from './drishti_grid-model-base.js';
+import { GridModelBase, LAYOUTS, DENSITIES } from './drishti_grid-model-base.js';
+import { rowModelFor } from './drishti_row-model.js';
 import { cycleSort, filterTopic } from '../../drishti-core/src/drishti_index.js';
 
 /**
@@ -108,7 +109,8 @@ export class GridModel extends GridModelBase {
       pageSize: () => Math.max(1, Math.floor(this.viewport.height / this.viewport.rowHeight) - 1),
       isGroup: (r) => { const x = this.rowAt(r); return !!x && (x.kind === 'group' || (x.kind === 'pivot' && x.entry.expandable)); },
       isExpanded: (r) => { const x = this.rowAt(r); return !!x && (x.kind === 'group' ? x.expanded : x.kind === 'pivot' ? !!x.entry.expanded : false); },
-      explain: !!o.explain, detailEnabled: () => this.detailEnabled()
+      explain: !!o.explain, detailEnabled: () => this.detailEnabled(),
+      pageTurn: (dir, row) => (this.rowModel.pageTurn ? this.rowModel.pageTurn(dir, row) : null)         // a pager turns the page at the edge of one
     });
     /** @type {GridLive} the typed events and the live data */
     this.live = new GridLive(this, o.live);
@@ -416,7 +418,7 @@ export class GridModel extends GridModelBase {
   selectAll() {
     if (this.serverSide || this.pivotMode) { this.selection.startRange(0, 0); this.selection.extendRange(this.rowCount() - 1, this.shownColumns().length - 1); return; }
     const rm = this.rowModel, ids = [];
-    for (let i = 0; i < rm.view.length; i++) { ids.push(rm.getRowId(rm.rows[rm.view[i]], rm.view[i])); }
+    for (let i = 0; i < rm.view.length; i++) { ids.push(rm.getRowId(rm.rowOf(rm.view[i]), rm.view[i])); }
     this.selection.selectAll(ids);
   }
 
