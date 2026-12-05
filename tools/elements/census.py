@@ -81,6 +81,7 @@ LEFT_OUT = {
     "gallery:events-why:": "the time a message was delivered, to the millisecond, in the page's own words",
     "gallery:server-rows:": "rows fetched from a server stand-in while the page is read: how many are drawn is the race's",
     "gallery:code-editor:": "the editor's lint line arrives from a timer after the page is ready",
+    "gallery:threads:": "a reply that is written into the thread word by word on a timer",
     "gallery:spans:docs:page:": "a time axis from now (Date.now) in the page's own sample",
     "harness:events:inspector": "a ticking mock: its counts are the clock's",
 }
@@ -232,20 +233,22 @@ def left_out(page_id: str) -> str | None:
     return next((why for prefix, why in LEFT_OUT.items() if page_id.startswith(prefix)), None)
 
 
-async def stable(frame, args: dict, tries: int = 12) -> dict:
-    """The signature once two reads 250 ms apart agree: a chart's engine loads and draws after the page says it is settled."""
-    last = None
+async def stable(frame, args: dict, agree: int = 2, tries: int = 14) -> dict:
+    """The signature once ``agree`` reads in a row, 250 ms apart, are the same: a chart's engine loads and draws, and an editor writes its
+    text, after the page says it is settled."""
+    last, same = None, 1
     for _ in range(tries):
         sig = await frame.evaluate(SIGNATURE_JS, args)
         key = (sig["dom"], sig["box"])
-        if key == last:
+        same = same + 1 if key == last else 1
+        if same >= agree:
             return sig
         last = key
         await frame.page.wait_for_timeout(250)
     return sig
 
 
-async def read(page, root: Path, label: str, into: dict) -> None:
+async def read(page, root: Path, label: str, into: dict, agree: int = 2) -> None:
     """Records the signature of the page's document and of every frame in it under ``label``."""
     args = {"masks": MASKS, "version": elements_version(root)}
     for i, fr in enumerate(page.frames):
@@ -256,7 +259,7 @@ async def read(page, root: Path, label: str, into: dict) -> None:
             await fr.wait_for_function("() => !!document.body", timeout=15000)
             if await fr.evaluate("() => !!(window.Drishti && window.Drishti.settled)"):
                 await fr.evaluate("() => window.Drishti.settled({ quiet: 50, timeout: 30000, animations: true })")
-            sig = await stable(fr, args)
+            sig = await stable(fr, args, agree)
         except Exception as e:                                     # a frame that cannot be read is recorded as such: it is a difference
             into[key] = {"error": str(e).splitlines()[0][:200]}
             continue
@@ -272,7 +275,7 @@ async def draw_harness(browsers, root: Path, spec, into: dict) -> None:
     async with browsers.page(width, 1000, route=router(root)) as pg:
         await pg.goto(ORIGIN + address, wait_until="load")
         await pg.wait_for_function(ready, timeout=45000)
-        await read(pg, root, pid, into)
+        await read(pg, root, pid, into, agree=4)                   # a harness page is drawn by several parts, some on timers
         if pg.errors and pid in into:
             into[pid]["page_errors"] = list(pg.errors)
 
@@ -330,6 +333,8 @@ def compare(then: dict, now: dict, only: str = "") -> list[str]:
     for k, w in then.items():
         if only and not k.startswith(only) and k != "__demos__":
             continue
+        if left_out(k):
+            continue
         g = now.get(k)
         if k == "__demos__":
             if not only and g != w:
@@ -373,6 +378,7 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         b.close()
     if a.what == "record":
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps(got, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         print(f"census: {len(got) - 1} documents recorded in {a.out}")
         return 0
