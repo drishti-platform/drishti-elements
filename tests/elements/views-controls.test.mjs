@@ -49,7 +49,7 @@ test('a control\'s value as text: a multi-select\'s values joined, else its valu
 });
 
 test('every control kind of the contract is drawn, and the bundle carries the controls', () => {
-  const kinds = SPEC.$defs.ControlView.properties.kind.description.split(/,\s*|\s+or\s+/).map((s) => s.trim()).filter(Boolean);
+  const kinds = SPEC.$defs.ControlView.properties.kind.description.split(/,\s*|\s+or\s+/).map((s) => s.replace(/\s*\(.*\)$/, '').trim()).filter(Boolean);
   kinds.forEach((k) => assert.ok(V.CONTROL_KINDS.includes(k), k));
   assert.ok(V.CONTROL_KINDS.includes('slider'));                       // a slider: the contract's step and range
   assert.ok(V.TYPING_PAUSE_MS > 0);

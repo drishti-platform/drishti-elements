@@ -308,3 +308,29 @@ def test_a_timeline_shows_the_words_the_compiler_wrote_for_the_events_left_out(b
         order = await ev(pg, "[...R.querySelectorAll('[data-panel=t] li')].map((l) => l.textContent.includes('Second'))")
         assert order[0] is True                                                          # the producer's order, never sorted
     run(browsers, body, "view=V001")
+
+
+def test_a_panel_with_a_landmark_is_that_region_named_and_one_without_stays_a_group(browsers):
+    async def body(pg):
+        await paint(pg, [kv("plain"), kv("nav", landmark={"role": "navigation", "label": "Pages of BOOK"}), kv("search", landmark={"role": "search", "label": "Find a trade"}),
+                         kv("form", landmark={"role": "form", "label": "Which server"}), kv("region", landmark={"role": "region", "label": "What do you want to build?"})])
+        got = await ev(pg, """(() => Object.fromEntries([...R.querySelectorAll('.dv-panel')].map((p) => [p.dataset.panel,
+          [p.getAttribute('role'), p.getAttribute('aria-label'), p.getAttribute('aria-labelledby') && R.getElementById(p.getAttribute('aria-labelledby')) ? 'titled' : null]])))()""")
+        assert got == {"plain": ["group", None, "titled"], "nav": ["navigation", "Pages of BOOK", None], "search": ["search", "Find a trade", None],
+                       "form": ["form", "Which server", None], "region": ["region", "What do you want to build?", None]}
+        await paint(pg, [kv("nav")])                                                                # painted again without a landmark: the group comes back
+        assert await ev(pg, "[R.querySelector('[data-panel=nav]').getAttribute('role'), R.querySelector('[data-panel=nav]').getAttribute('aria-label')]") == ["group", None]
+        assert await no_issues(pg) == 0, await no_issues(pg)
+    run(browsers, body, "view=V001")
+
+
+def test_a_table_has_its_own_hidden_caption_and_the_actions_header_even_with_no_rows(browsers):
+    async def body(pg):
+        await paint(pg, [table("t", [], rowActions=True, caption="Users of Risk"), table("u", [row("Ada", "on")])])
+        got = await ev(pg, """(() => { const t = R.querySelector('[data-panel=t]'), u = R.querySelector('[data-panel=u]');
+          return { caption: t.querySelector('caption').textContent, hidden: t.querySelector('caption').className, head: [...t.querySelectorAll('thead th')].map((x) => x.textContent),
+            other: [u.querySelector('caption').textContent, [...u.querySelectorAll('thead th')].map((x) => x.textContent)] }; })()""")
+        assert got["caption"] == "Users of Risk" and "drishti-visually-hidden" in got["hidden"] and got["head"] == ["Name", "Status", "Actions"]
+        assert got["other"] == ["", ["Name", "Status"]]
+        assert await no_issues(pg) == 0, await no_issues(pg)
+    run(browsers, body, "view=V001")

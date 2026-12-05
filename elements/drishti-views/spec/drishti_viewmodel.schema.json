@@ -163,6 +163,21 @@
           "$ref": "#/$defs/Alert",
           "description": "a whole-page state standing for the body (SPEC 2.11.6): the compiler's needs-args or a host's fact; panels is then [] (contract 1.5)",
           "x-since": "1.5"
+        },
+        "submit": {
+          "type": "array",
+          "description": "the buttons that apply the controls ([{label, controls?}], SPEC 2.11.22; controls absent: every control): the values of a button's controls then apply when it is pressed or Enter is pressed in one of them, never live; left out when the controls apply live (contract 1.5)",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "x-since": "1.5"
         }
       },
       "required": [
@@ -611,6 +626,15 @@
           "type": "string",
           "description": "a second, quieter line under the text (SPEC 2.11.11), rendered; never formatted or toned by a painter (contract 1.5)",
           "x-since": "1.5"
+        },
+        "route": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/RouteRef"
+            }
+          ],
+          "description": "the page of the host the text opens, from a column's route link (SPEC 2.11.8); the host builds the address (contract 1.5)",
+          "x-since": "1.5"
         }
       },
       "additionalProperties": false,
@@ -733,7 +757,7 @@
         },
         "kind": {
           "type": "string",
-          "description": "dropdown, multi-select, cascading, toggle, segmented, date, date-range, number-range, top-n or search"
+          "description": "dropdown, multi-select, cascading, toggle, segmented, date, date-range, number-range, slider, top-n, search or text (text: contract 1.5)"
         },
         "label": {
           "type": "string",
@@ -2027,6 +2051,11 @@
         "icon": {
           "type": "string",
           "description": "an icon by name for the panel's header (SPEC 2.11.7); a painter without the name draws none (contract 1.5)",
+          "x-since": "1.5"
+        },
+        "landmark": {
+          "type": "object",
+          "description": "a named region of the page ({role: navigation|region|form|search, label}, SPEC 2.11.22): the painter draws the element or role and the accessible name; left out when the panel is not one (contract 1.5)",
           "x-since": "1.5"
         }
       },
@@ -4282,6 +4311,16 @@
         "emptyLabel": {
           "type": "string",
           "description": "the words shown when there are no rows (Sutra empty); absent: the usual \"No data available\""
+        },
+        "caption": {
+          "type": "string",
+          "description": "the table's own accessible caption, which may differ from the panel's title (Sutra caption, SPEC 2.11.22); absent: the painter names it by the panel's title (contract 1.5)",
+          "x-since": "1.5"
+        },
+        "rowActions": {
+          "type": "boolean",
+          "description": "the table declares row actions (Sutra row-actions) and no row carries any (no rows, or none the viewer may see): the painter draws the Actions column header all the same; left out otherwise (contract 1.5)",
+          "x-since": "1.5"
         }
       },
       "additionalProperties": false,
@@ -6125,6 +6164,10 @@
             "same",
             "new"
           ]
+        },
+        "anchor": {
+          "type": "string",
+          "description": "the place in that page the address ends at, without a #; the host writes the fragment (SPEC 2.11.8)"
         }
       },
       "additionalProperties": false,

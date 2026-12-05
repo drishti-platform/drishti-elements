@@ -134,7 +134,7 @@ def test_the_copy_is_contract_1_5_and_names_everything_the_pages_part_paints():
     assert all("icon" in d[n]["properties"] for n in ("PanelView", "ActionView", "Tab", "Alert"))
     assert set(d["Block"]["properties"]["is"]["enum"]) == {"heading", "para", "list", "code", "quote", "table", "rule", "image"}
     assert {"em", "strong", "strike", "code", "br", "href", "route", "image"} <= set(d["Span"]["properties"])
-    assert {"route", "args", "target"} == set(d["RouteRef"]["properties"])
+    assert {"route", "args", "target", "anchor"} == set(d["RouteRef"]["properties"])
 
 
 def test_the_validator_accepts_a_contract_1_5_view_of_every_new_kind(tmp_path):

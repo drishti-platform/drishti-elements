@@ -239,6 +239,7 @@ def test_a_row_or_a_bar_click_sets_the_control_the_selects_name_and_the_same_cli
         await pg.evaluate(f"{R}.querySelector('[data-panel=trades] tr[data-pick=T2]').click()")           # the same row again clears it
         await pg.wait_for_function("() => window.__w.binds.length > 1", timeout=10000)
         assert await pg.evaluate("window.__w.binds[1]") == {"trade": ""}
+        assert await pg.evaluate(f"{R}.querySelector('[data-panel=mix] li[data-pick=FX]').getAttribute('role')") == "button"   # as the console's selectable bar is
         await pg.evaluate(f"{R}.querySelector('[data-panel=mix] li[data-pick=FX]').click()")           # a bar sets its control to its label
         await pg.wait_for_function("() => window.__w.binds.length > 2", timeout=10000)
         assert (await pg.evaluate("window.__w.binds[2]"))["asset"] == "FX"
@@ -266,4 +267,25 @@ def test_a_remembered_control_is_kept_through_the_hosts_hook_and_applied_with_on
         assert await pg.evaluate("window.__w.binds[0]") == {"asset": "FX"}
         await pg.evaluate("Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } })")
         assert await pg.evaluate("window.__sel()") is True
+    with_page(browsers, body)
+
+
+def test_with_submit_buttons_each_group_of_controls_waits_and_applies_on_its_button_and_on_enter(browsers):
+    async def body(pg):
+        await pg.evaluate("""() => { const m = window.__make; window.__make = (c) => Object.assign(m(c), { contract: '1.5',
+          submit: [{ label: 'Find', controls: ['q'] }, { label: 'Narrow', controls: ['on', 'notional'] }] }); }""")
+        await pg.evaluate("window.__paint('')")
+        await pg.wait_for_function(f"() => {R}.querySelectorAll('[data-ctl-submit]').length === 2", timeout=10000)
+        assert await pg.evaluate(f"[...{R}.querySelectorAll('[data-ctl-submit]')].map((b) => [b.textContent, b.previousElementSibling.getAttribute('data-ctl')])") == [["Narrow", "notional"], ["Find", "q"]]
+        await pg.locator("#hx-view [data-ctl=q] input").fill("ford")
+        await pg.locator("#hx-view [data-ctl=on] input").fill("2026-01-15")
+        await pg.wait_for_timeout(600)                                                           # longer than the typing pause: a live control would have asked by now
+        assert await pg.evaluate("window.__w.binds.length") == 0 and await pg.evaluate("window.__harness.handle.controlQuery()") == ""
+        await pg.locator("#hx-view [data-ctl-submit='0']").click()
+        await pg.wait_for_function("() => window.__w.binds.length > 0", timeout=10000)
+        assert await pg.evaluate("window.__w.binds[0].controls") == {"q": "ford"}                # the other group's value still waits
+        await pg.locator("#hx-view [data-ctl=q] input").fill("gbp")
+        await pg.locator("#hx-view [data-ctl=on] input").press("Enter")                          # Enter in a field applies that field's group
+        await pg.wait_for_function("() => window.__w.binds.length > 1", timeout=10000)
+        assert await pg.evaluate("window.__w.binds[1].controls") == {"q": "ford", "on": "2026-01-15"}
     with_page(browsers, body)
