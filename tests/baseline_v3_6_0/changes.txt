@@ -7,3 +7,5 @@ elements/drishti-grid/src/drishti_index.js      # M03: generated; the old name's
 elements/drishti-grid/src/drishti_client-rows.js       # grid/parity E02: registers the client row model (now elements/drishti-grid-model)
 elements/drishti-grid/src/drishti_server-rows.js       # grid/parity E02: the server row model's contract, memory datasource filters
 elements/drishti-grid/src/drishti_grid-model-base.js   # grid/parity E02: rowModelFor moved to the row-model registry
+elements/drishti-grid/src/drishti_grid-body.js          # grid/parity E03: row and cell recycling, a scroll keeps the rows in view (now elements/drishti-grid-view)
+elements/drishti-grid/src/drishti_grid.js               # grid/parity E04: selectAll reads a row through the model's rowOf (now elements/drishti-grid-model)

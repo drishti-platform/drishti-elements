@@ -38,6 +38,8 @@ client, trees, graphs and a designer kit. No framework, no build step, no CDN, a
 | [`drishti-grid-model`](docs/API.md#drishti-grid-model) | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `drishti-core` |
 | [`drishti-grid-view`](docs/API.md#drishti-grid-view) | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `drishti-core`, `drishti-inputs`, `drishti-chart`, `drishti-grid-model` |
 | [`drishti-tables`](docs/API.md#drishti-tables) | A page's own tables, sorted, filtered and selected, and the plain renderer | `drishti-core`, `drishti-inputs` |
+| [`drishti-data-columnar`](docs/API.md#drishti-data-columnar) | Column vectors and the filter and sort kernels, with no DOM | `drishti-core` |
+| [`drishti-grid-columnar`](docs/API.md#drishti-grid-columnar) | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `drishti-core`, `drishti-grid-model`, `drishti-data-columnar` |
 | [`drishti-tree`](docs/API.md#drishti-tree) | Hierarchies as a tree grid, an org chart, a sunburst or an icicle, with measures and an edit mode, and sequence diagrams | `drishti-core`, `drishti-inputs`, `drishti-grid` |
 | [`drishti-designer`](docs/API.md#drishti-designer) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `drishti-core`, `drishti-inputs`, `drishti-tree` |
 | [`drishti-data`](docs/API.md#drishti-data) | One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client | `drishti-core` |

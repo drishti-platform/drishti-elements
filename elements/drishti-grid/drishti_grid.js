@@ -1384,7 +1384,17 @@
         this.getDataPath = o.getDataPath;
         this.tree = null;
         this.capabilities = Object.freeze({ sort: 'here', filter: 'here', group: 'here', aggregate: this.clientAggregation ? 'here' : false, pivot: false, tree: 'here', live: 'here', selectAll: 'here', write: 'here' });
+        this.init(o);
         this.setRows(o.rows || []);
+      }
+      init() { /* nothing: the rows are objects */ }
+      rowOf(i) { return this.rows[i]; }
+      rowTest() { return rowFilter(this.filterModel, this.quickFilter, this.quickFilter ? this.columns.visible() : this.columns.all(), (r, c) => this.value(r, c)); }
+      matching() {
+        const test = this.rowTest(), n = this.rows.length;
+        let idx = new Uint32Array(n), k = 0;
+        for (let i = 0; i < n; i++) { if (!test || test(this.rows[i])) { idx[k++] = i; } }
+        return k < n ? idx.slice(0, k) : idx;
       }
       ensureRange() { return Promise.resolve(); }
       setGrouping(s) { this.setGroupBy((s && s.rowGroupCols) || []); }
@@ -1395,7 +1405,7 @@
       }
       reindexIds() {
         this.idIndex = new Map();
-        for (let i = 0; i < this.rows.length; i++) { this.idIndex.set(this.getRowId(this.rows[i], i), i); }
+        for (let i = 0; i < this.rows.length; i++) { this.idIndex.set(this.getRowId(this.rowOf(i), i), i); }
       }
       changesOf(before, after) {
         const out = {};
@@ -1439,8 +1449,8 @@
         const filterCols = Object.keys(this.filterModel || {}).filter((k) => this.filterModel[k]);
         const reposition = !!this.quickFilter || sort.some((s) => changed.has(s.colId)) || filterCols.some((k) => changed.has(k));
         if (reposition) {
-          const cols = this.columns.all(), rows = this.rows;
-          const test = rowFilter(this.filterModel, this.quickFilter, this.quickFilter ? this.columns.visible() : cols, (r, c) => this.value(r, c));
+          const rows = this.rows;
+          const test = this.rowTest();
           const cmp0 = sort.length ? compareRows(sort, (id) => this.columns.get(id), (r, c) => this.value(r, c)) : null;
           const cmp = (a, b) => (cmp0 ? cmp0(rows[a], rows[b]) : 0) || a - b;
           const moved = new Set(touched.map((x) => x.i));
@@ -1525,13 +1535,8 @@
       value(row, col) { return getValue(row, col); }
       refresh(reason) {
         if (reason && typeof reason === 'object') { reason = 'refresh'; }
-        const cols = this.columns.all();
-        const test = rowFilter(this.filterModel, this.quickFilter, this.quickFilter ? this.columns.visible() : cols, (r, c) => this.value(r, c));
-        const n = this.rows.length;
-        if (this.treeData) { this.refreshTree(test); this.events.emit('rowsChanged', { reason: reason || 'refresh' }); return; }
-        let idx = new Uint32Array(n), k = 0;
-        for (let i = 0; i < n; i++) { if (!test || test(this.rows[i])) { idx[k++] = i; } }
-        if (k < n) { idx = idx.slice(0, k); }
+        if (this.treeData) { this.refreshTree(this.rowTest()); this.events.emit('rowsChanged', { reason: reason || 'refresh' }); return; }
+        let idx = this.matching();
         const sort = (this.sortModel || []).filter((s) => this.columns.get(s.colId));
         if (sort.length) { idx = this.sorted(idx, sort); }
         this.view = idx;
@@ -1650,7 +1655,8 @@
           return { kind: 'group', id: 'group:' + g.path.join(SEP), depth: g.depth, row: null, field: g.field, value: g.value, path: g.path, count: g.count,
             expanded: this.isExpanded(g.path), aggregates: g.aggregates, pendingServer: g.pendingServer };
         }
-        return { kind: 'leaf', id: this.getRowId(this.rows[code], code), depth: this.groupBy.length, row: this.rows[code], index: code };
+        const row = this.rowOf(code);
+        return { kind: 'leaf', id: this.getRowId(row, code), depth: this.groupBy.length, row: row, index: code };
       }
       indexOfId(id) {
         const n = this.idIndex.get(id);
@@ -1660,8 +1666,8 @@
         for (let i = 0; i < a.length; i++) { if (a[i] === n) { return i; } }
         return -1;
       }
-      getRowById(id) { const n = this.idIndex.get(id); return n === undefined ? null : this.rows[n]; }
-      filteredRows() { const out = new Array(this.view.length); for (let i = 0; i < this.view.length; i++) { out[i] = this.rows[this.view[i]]; } return out; }
+      getRowById(id) { const n = this.idIndex.get(id); return n === undefined ? null : this.rowOf(n); }
+      filteredRows() { const out = new Array(this.view.length); for (let i = 0; i < this.view.length; i++) { out[i] = this.rowOf(this.view[i]); } return out; }
       members(colId, limit) {
         const c = this.columns.get(colId), m = new Map();
         for (let i = 0; i < this.rows.length; i++) {
@@ -3168,7 +3174,7 @@
       selectAll() {
         if (this.serverSide || this.pivotMode) { this.selection.startRange(0, 0); this.selection.extendRange(this.rowCount() - 1, this.shownColumns().length - 1); return; }
         const rm = this.rowModel, ids = [];
-        for (let i = 0; i < rm.view.length; i++) { ids.push(rm.getRowId(rm.rows[rm.view[i]], rm.view[i])); }
+        for (let i = 0; i < rm.view.length; i++) { ids.push(rm.getRowId(rm.rowOf(rm.view[i]), rm.view[i])); }
         this.selection.selectAll(ids);
       }
       copy(o) {
@@ -4447,7 +4453,11 @@
     var getValue = __lib("drishti-grid-model").getValue, formatValue = __lib("drishti-grid-model").formatValue;
     var headerSpans = __m["src/drishti_grid-ui.js"].headerSpans, pivotColumnLabels = __m["src/drishti_grid-ui.js"].pivotColumnLabels, markGroups = __m["src/drishti_grid-ui.js"].markGroups, isTotalCell = __m["src/drishti_grid-ui.js"].isTotalCell, nonAdditiveNote = __m["src/drishti_grid-ui.js"].nonAdditiveNote, cfBackground = __m["src/drishti_grid-ui.js"].cfBackground, figureRange = __m["src/drishti_grid-ui.js"].figureRange, ruleFor = __m["src/drishti_grid-ui.js"].ruleFor, cellLook = __m["src/drishti_grid-ui.js"].cellLook;
     const CF_SCAN = 100000;
+    const POOL_MAX = 400;                                              // row elements kept out of view for the next ones
+    const ROW_ATTRS = ['role', 'aria-rowindex', 'aria-selected', 'aria-level', 'aria-expanded'];
+    const CELL_ATTRS = ['role', 'id', 'aria-colindex', 'aria-selected', 'aria-readonly', 'title'];
     const DECO_STYLES = ['color', 'background-color', 'font-weight', 'font-style'];
+    function deco_has(d) { return !!d && (!!d.before || !!d.content || (d.after !== undefined && d.after !== null && d.after !== '')); }
     function safeClasses(text) { return String(text).split(/\s+/).filter((t) => /^[A-Za-z][\w-]*$/.test(t)).join(' '); }
     class GridBody extends GridPointer {
       constructor(view) {
@@ -4472,11 +4482,15 @@
         this.version = 0;
         this.drag = null;
         this.frame = 0;
+        this.dirty = true;               // anything but a scroll asked for the paint: every row is drawn again (a scroll alone keeps the rows still in view)
+        this.rowEls = null;              // r -> the row element drawn for it, kept while only the scroll position changes
+        this.paintKey = '';              // the columns in view, their widths and the heading height at the last paint
+        this.pool = [];                  // row elements taken out of view, their plain cells patched in place when a row comes into view
         this.listen();
       }
       listen() {
         const s = this.scroller, win = this.doc.defaultView;
-        s.addEventListener('scroll', () => this.schedule());
+        s.addEventListener('scroll', () => this.schedule(true));
         s.addEventListener('mousedown', (e) => this.down(e));
         s.addEventListener('mouseover', (e) => this.over(e));
         s.addEventListener('mouseleave', () => this.view.notes.hideTip());
@@ -4487,16 +4501,18 @@
         this.onUp = () => { if (this.drag) { this.drag = null; this.view.afterRange(); } };
         win.addEventListener('mouseup', this.onUp);
       }
-      schedule() {
+      schedule(scrolled) {
+        if (!scrolled) { this.dirty = true; }
         if (this.frame) { return; }
         const win = this.doc.defaultView;
         this.scroller.setAttribute('data-dg-drawing', '');
         this.frame = win.requestAnimationFrame(() => {
           this.frame = 0;
-          try { this.render(); } finally { if (!this.frame) { this.scroller.removeAttribute('data-dg-drawing'); } }
+          const pure = !this.dirty;
+          try { this.render(pure); } finally { if (!this.frame) { this.scroller.removeAttribute('data-dg-drawing'); } }
         });
       }
-      invalidate() { this.version++; this.cfCache.clear(); this.spans = null; }
+      invalidate() { this.version++; this.cfCache.clear(); this.spans = null; this.dirty = true; }
       listToggled(e) {
         const cell = e.target.closest ? e.target.closest('.dg-cell') : null;
         if (!cell || cell.dataset.pinned !== undefined || cell.dataset.r === undefined) { return; }
@@ -4527,6 +4543,7 @@
         this.model.viewport.setExtra(r, Math.max(0, need - this.model.viewport.rowHeight));
       }
       collapseLists() {
+        this.dirty = true;
         if (this.openLists.size) { this.openLists.clear(); }
         this.openDetails.clear();
         this.model.viewport.clearExtras();
@@ -4572,7 +4589,8 @@
         const want = Math.ceil(host.offsetHeight - sc.clientHeight + headH + rowsH + bar + 2);
         if (want > 0 && Math.abs(host.offsetHeight - want) > 1) { host.style.height = want + 'px'; }
       }
-      render() {
+      render(scrollOnly) {
+        this.dirty = false;
         const m = this.model, v = this.view, vp = m.viewport, doc = this.doc;
         const disp = v.displayColumns();
         const win = doc.defaultView, touch = !!(win && win.matchMedia && win.matchMedia('(pointer: coarse)').matches);
@@ -4598,8 +4616,11 @@
         const centerShown = disp.center.slice(Math.max(0, cr.first), cr.last + 1);
         const lead = disp.center.length && cr.first > 0 ? disp.offs[cr.first] : 0;
         const trail = disp.center.length ? disp.centerW - disp.offs[Math.min(disp.center.length, cr.last + 1)] : 0;
-        this.head.textContent = '';
-        for (let lv = 0; lv < sp.levels; lv++) {
+        const pkey = [W, lead, trail, cr.first, cr.last, headH, rh, sp.levels, pinned.length, this.version].join('|');
+        const keep = scrollOnly === true && pkey === this.paintKey && !!this.rowEls;
+        this.paintKey = pkey;
+        if (!keep) { this.head.textContent = ''; }
+        for (let lv = 0; lv < sp.levels && !keep; lv++) {
           const leaf = lv === sp.levels - 1;
           const row = h(doc, 'div', { cls: 'dg-hrow' + (leaf ? ' dg-hleaf' : ''), attrs: { role: 'row', 'aria-rowindex': String(lv + 1) }, style: { height: hrh + 'px' } });
           this.headPane(row, sp.out.left[lv] || [], disp, 'left', lv, leaf);
@@ -4610,17 +4631,27 @@
           this.headPane(row, sp.out.right[lv] || [], disp, 'right', lv, leaf);
           this.head.appendChild(row);
         }
-        pinned.forEach((data, k) => this.head.appendChild(this.pinnedRowEl(data, k, disp, centerShown, lead, trail, rh)));
-        this.rows.textContent = '';
+        if (!keep) { pinned.forEach((data, k) => this.head.appendChild(this.pinnedRowEl(data, k, disp, centerShown, lead, trail, rh))); }
         this.rows.style.top = rows.offset + 'px';
         this.rows.style.width = W + 'px';
         const focus = m.navigator.focus;
         const flash = v.flash;
+        const before = this.rowEls || new Map();
+        before.forEach((el, r) => { if (r < rows.first || r > rows.last) { el.remove(); this.recycle(el); before.delete(r); } });
+        Array.from(this.rows.children).forEach((el) => { if (before.get(el._dgRow) !== el) { el.remove(); this.recycle(el); } });   // anything else left in the body
+        const now = new Map();
         for (let r = rows.first; r <= rows.last; r++) {
-          const x = m.rowAt(r);
-          if (!x) { continue; }
-          this.rows.appendChild(this.rowEl(r, x, disp, centerShown, lead, trail, focus, flash, sp.levels));
+          let el = keep ? before.get(r) : null;
+          if (!el) {
+            const x = m.rowAt(r);
+            if (!x) { if (before.has(r)) { before.get(r).remove(); } continue; }
+            el = this.rowEl(r, x, disp, centerShown, lead, trail, focus, flash, sp.levels, before.get(r));   // a row keeps its element from one paint to the next
+          }
+          now.set(r, el);
         }
+        let at = this.rows.firstChild;
+        now.forEach((el) => { if (el === at) { at = at.nextSibling; } else { this.rows.insertBefore(el, at); } });
+        this.rowEls = now;
         flash.settle();
         if (!this.wrapping && this.measureWrapped(rows)) { this.wrapping = true; try { this.render(); } finally { this.wrapping = false; } return; }
         if (flash.active()) { this.view.doc.defaultView.setTimeout(() => this.schedule(), 120); }
@@ -4634,6 +4665,22 @@
         this.empty.hidden = !why;
         if (why) { showState(this.empty, 'empty', { text: why, overlay: true }); }
         if (v.editor) { v.editor.place(); }
+      }
+      recycle(el) {
+        if (this.pool.length < POOL_MAX && el.classList && !el.classList.contains('dg-has-detail')) { this.pool.push(el); }
+      }
+      rowShell(cls, attrs, height, reuse) {
+        const doc = this.doc, old = new Map();
+        const row = reuse || this.pool.pop();
+        if (!row) { return { row: h(doc, 'div', { cls: cls, attrs: attrs, style: { height: height } }), old: old }; }
+        Array.from(row.children).forEach((c) => { if (c._dgPlain && c.dataset.c !== undefined) { old.set(c.dataset.c + (c.dataset.pinned === undefined ? '' : 'p'), c); } });
+        row.textContent = '';
+        Object.keys(row.dataset).forEach((k) => { delete row.dataset[k]; });
+        row.className = cls;
+        row.style.cssText = '';
+        row.style.setProperty('height', height);
+        ROW_ATTRS.forEach((a) => { if (attrs[a] !== null && attrs[a] !== undefined && attrs[a] !== false) { row.setAttribute(a, String(attrs[a])); } else { row.removeAttribute(a); } });
+        return { row: row, old: old };
       }
       headPane(row, spans, disp, pane, lv, leaf) {
         const doc = this.doc, m = this.model;
@@ -4710,7 +4757,7 @@
         });
         return row;
       }
-      rowEl(r, x, disp, centerShown, lead, trail, focus, flash, levels) {
+      rowEl(r, x, disp, centerShown, lead, trail, focus, flash, levels, reuse) {
         const doc = this.doc, m = this.model;
         const e = x.kind === 'pivot' ? x.entry : null;
         const expandable = e ? !!e.expandable : x.kind === 'group';
@@ -4719,9 +4766,11 @@
         const id = m.idAt(r);
         const selected = id !== null && m.selection.isSelected(id);
         const cls = 'dg-row dg-k-' + kind + (expandable ? ' dg-parent' : '') + (selected ? ' dg-selected' : '') + (r % 2 ? ' dg-odd' : '');
-        const row = h(doc, 'div', { cls: cls, attrs: { role: 'row', 'aria-rowindex': String(r + levels + 1), 'aria-selected': id !== null ? String(selected) : null,
+        const shell = this.rowShell(cls, { role: 'row', 'aria-rowindex': String(r + levels + 1), 'aria-selected': id !== null ? String(selected) : null,
           'aria-level': m.pivotMode || x.kind === 'group' || x.tree || x.depth ? String((x.depth || 0) + 1) : null, 'aria-expanded': expandable ? String(expanded) : null },
-        style: { height: m.viewport.heightOf(r) + 'px' } });
+        m.viewport.heightOf(r) + 'px', reuse);
+        const row = shell.row, old = shell.old;
+        row._dgRow = r;
         const o = this.view.o;
         if (x.row && (x.kind === 'leaf' || x.tree) && (o.getRowClass || o.getRowData)) {
           const rc = o.getRowClass ? o.getRowClass(x.row) : null, rd = o.getRowData ? o.getRowData(x.row) : null;
@@ -4730,7 +4779,7 @@
         }
         const rowKey = e ? 'p:' + e.key : x.kind === 'group' ? 'g:' + (x.path || x.keys || []).join('\u001f') : 'l:' + (x.id !== undefined ? x.id : r);
         const first = disp.all[0];
-        const add = (d) => row.appendChild(this.cellEl(r, x, d, { kind: kind, expandable: expandable, expanded: expanded, first: d === first, focus: focus, flash: flash, rowKey: rowKey, selected: selected }, disp));
+        const add = (d) => row.appendChild(this.cellEl(r, x, d, { kind: kind, expandable: expandable, expanded: expanded, first: d === first, focus: focus, flash: flash, rowKey: rowKey, selected: selected, old: old.get(String(d.i)) || null }, disp));
         disp.left.forEach(add);
         if (lead) { row.appendChild(h(doc, 'div', { cls: 'dg-gap', attrs: { role: 'presentation' }, style: { width: lead + 'px' } })); }
         centerShown.forEach(add);
@@ -4818,9 +4867,18 @@
           const f = k.flash.seen(k.rowKey + '|' + col.id, value);
           if (f) { cls += ' dg-flash-' + f.dir; style['animation-delay'] = (-f.age) + 'ms'; }
         }
-        const cell = h(doc, 'div', { cls: cls, attrs: { role: col.rowHeader ? 'rowheader' : 'gridcell', id: this.uid + '-r' + r + '-c' + c, 'aria-colindex': String(c + 1),
+        const leafRow = !loading && x.row && (x.kind === 'leaf' || x.tree) ? x.row : null;   // a leaf's row, or a tree node's own
+        const drawn = leafRow && col.cellRenderer && !(deco && deco.content) ? col.cellRenderer({ value: value, text: text, row: leafRow, doc: doc }) : null;
+        const drawnNone = drawn === null || drawn === undefined || drawn === '';
+        const plain = !k.first && !deco_has(deco) && !isMasked(value) && drawnNone && !(leafRow && (col.type === 'list' || isListValue(value))) && !blank;
+        const attrs = { role: col.rowHeader ? 'rowheader' : 'gridcell', id: this.uid + '-r' + r + '-c' + c, 'aria-colindex': String(c + 1),
           'aria-selected': k.selected || m.selection.inRange(r, c) ? 'true' : null, 'aria-readonly': x.kind === 'leaf' && col.editable && !m.editing.canEdit(r, c) ? 'true' : null,
-          title: note }, data: x.kind === 'pivot' && !col.rowHeader ? { r: String(r), c: String(c), cell: x.entry.key + '|' + col.colKey } : { r: String(r), c: String(c) }, style: style });
+          title: note };
+        const data = x.kind === 'pivot' && !col.rowHeader ? { r: String(r), c: String(c), cell: x.entry.key + '|' + col.colKey } : { r: String(r), c: String(c) };
+        const spare = plain && k.old && k.old.firstChild && k.old.childNodes.length === 1 ? k.old : null;
+        if (spare) { return this.patchCell(spare, cls, attrs, data, style, text); }
+        const cell = h(doc, 'div', { cls: cls, attrs: attrs, data: data, style: style });
+        if (plain) { cell._dgPlain = true; }
         if (k.first && !loading) {
           const depth = x.depth || 0;
           if (depth) { cell.style.paddingLeft = (8 + depth * 16) + 'px'; }
@@ -4839,8 +4897,6 @@
           if (k.expandable) { cell.appendChild(h(doc, 'span', { cls: 'dg-tw', text: k.expanded ? '−' : '+', attrs: { 'aria-hidden': 'true' }, data: { r: String(r) } })); }
           else if (m.pivotMode || (m.rowModel.groupBy && m.rowModel.groupBy.length) || m.rowModel.treeData) { cell.appendChild(h(doc, 'span', { cls: 'dg-tw dg-tw-none', attrs: { 'aria-hidden': 'true' } })); }
         }
-        const leafRow = !loading && x.row && (x.kind === 'leaf' || x.tree) ? x.row : null;   // a leaf's row, or a tree node's own
-        const drawn = leafRow && col.cellRenderer && !(deco && deco.content) ? col.cellRenderer({ value: value, text: text, row: leafRow, doc: doc }) : null;
         if (deco && deco.before && typeof deco.before === 'object' && deco.before.nodeType) { cell.appendChild(deco.before); }
         if (deco && deco.content && typeof deco.content === 'object' && deco.content.nodeType) {
           const box = h(doc, 'span', { cls: 'dg-text' });
@@ -4848,7 +4904,7 @@
           cell.appendChild(box);
         } else if (isMasked(value)) {                                           // a restricted value: the one chip, its words as the label
           cell.appendChild(maskChip(doc, value, { compact: true }));
-        } else if (drawn !== null && drawn !== undefined && drawn !== '') {
+        } else if (!drawnNone) {
           cell.appendChild(typeof drawn === 'string' ? h(doc, 'span', { cls: 'dg-text', text: drawn }) : drawn);
         } else if (leafRow && (col.type === 'list' || isListValue(value))) {
           const open = this.openLists.has(r + ':' + c);
@@ -4863,6 +4919,18 @@
         if (deco && deco.after !== undefined && deco.after !== null && deco.after !== '') {
           cell.appendChild(typeof deco.after === 'object' && deco.after.nodeType ? deco.after : h(doc, 'span', { cls: 'dg-after', text: String(deco.after) }));
         }
+        return cell;
+      }
+      patchCell(cell, cls, attrs, data, style, text) {
+        cell.className = cls;
+        cell.style.cssText = '';
+        Object.keys(style).forEach((p) => { cell.style.setProperty(p, style[p]); });
+        CELL_ATTRS.forEach((a) => { if (attrs[a] !== null && attrs[a] !== undefined && attrs[a] !== false) { cell.setAttribute(a, String(attrs[a])); } else { cell.removeAttribute(a); } });
+        cell.dataset.r = data.r;
+        cell.dataset.c = data.c;
+        if (data.cell !== undefined) { cell.dataset.cell = data.cell; } else { delete cell.dataset.cell; }
+        const span = cell.firstChild;
+        if (span.textContent !== text) { span.textContent = text; }
         return cell;
       }
       cfRange(d) {

@@ -417,7 +417,7 @@ export class GridModel extends GridModelBase {
   selectAll() {
     if (this.serverSide || this.pivotMode) { this.selection.startRange(0, 0); this.selection.extendRange(this.rowCount() - 1, this.shownColumns().length - 1); return; }
     const rm = this.rowModel, ids = [];
-    for (let i = 0; i < rm.view.length; i++) { ids.push(rm.getRowId(rm.rows[rm.view[i]], rm.view[i])); }
+    for (let i = 0; i < rm.view.length; i++) { ids.push(rm.getRowId(rm.rowOf(rm.view[i]), rm.view[i])); }
     this.selection.selectAll(ids);
   }
 

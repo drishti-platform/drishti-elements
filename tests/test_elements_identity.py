@@ -54,7 +54,8 @@ def allowed() -> set[str]:
 
 #: Bytes a library may have grown since 3.6.0 by a CAPABILITY of the grid track (not by a move): {library: bytes}, each with its package. Only the
 #: grid track adds to it; the modularization adds nothing.
-GROWTH = {"drishti-grid": 17_000}      # grid parity E02: the row-model contract and registry (+ the memory datasource's filters)
+GROWTH = {"drishti-grid": 17_000,      # grid parity E02: the row-model contract and registry (+ the memory datasource's filters)
+          "drishti-core": 3_000}       # grid parity E04: the manifest table of the kernel names the new libraries (drishti-data-columnar, drishti-grid-columnar); every closure holds it
 
 
 def near(now: int, then: int, extra: int = 0) -> bool:
@@ -119,7 +120,7 @@ def test_sizes_and_closures_stay_within_two_percent():
             problems.append(f"{lib}: gone")
             continue
         for k in ("bundle", "closure_js", "closure_css", "closure_engine"):
-            if not near(got[k], want[k], GROWTH.get(lib, 0) if k == "bundle" else 0):
+            if not near(got[k], want[k], (GROWTH.get(lib, 0) if k == "bundle" else 0) + (GROWTH["drishti-core"] if k == "closure_js" else 0)):
                 problems.append(f"{lib}.{k}: {got[k]} against {want[k]} in 3.6.0")
         for part, w in want["parts"].items():
             g = got["parts"].get(part)

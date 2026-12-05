@@ -15,7 +15,7 @@
   See the LICENSE file in the root of this repository.
 
   The grid benchmark page (tools/bench/grid_bench.py drives it): loads a generated Arrow file, builds a grid through the public Grid API
-  only and exposes window.__bench steps. ?grid=drishti|ag&n=100000|1000000&rows=views|objects. Nothing inline.
+  only and exposes window.__bench steps. ?grid=drishti|ag&n=100000|1000000&rows=views|objects|columnar. Nothing inline.
 -->
 <html lang="en" data-theme="light">
 <head>
@@ -34,7 +34,9 @@
 <script src="../drishti-inputs/drishti_inputs.js"></script>
 <script src="../drishti-chart/drishti_chart.js"></script>
 <script src="../drishti-data/drishti_data.js"></script>
+<script src="../drishti-data-columnar/drishti_data_columnar.js"></script>
 <script src="drishti_grid.js"></script>
+<script src="../drishti-grid-columnar/drishti_grid_columnar.js"></script>
 <script src="drishti_bench.js"></script>
 </body>
 </html>

@@ -114,7 +114,7 @@ def test_the_runtime_table_names_the_pack_and_its_parts(tree):
     held = re.findall(r'"(drishti-[a-z-]+)": \{[^\n]*"legacy": \[([^\]]*)\]', real)
     assert [n for n, _ in held] == ["drishti-grid"], "M03: the grid is the one old name that is a pack so far (the others say none of the new fields)"
     assert [x.strip().strip('"') for x in held[0][1].split(",")] == ["drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"]
-    assert re.findall(r'"(drishti-[a-z-]+)": \{[^\n]*"provides"', real) == ["drishti-grid-model"], "the row-model registry is the one point provided so far (grid parity E02)"
+    assert re.findall(r'"(drishti-[a-z-]+)": \{[^\n]*"provides"', real) == ["drishti-grid-model", "drishti-grid-columnar"], "the row-model registry is the one point provided so far (grid parity E02, E04)"
 
 
 @pytest.mark.static

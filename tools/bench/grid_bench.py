@@ -15,7 +15,7 @@
 """The grid benchmark runner (docs/BENCHMARK.md, section "Grid"):
 
     python3 tools/bench/grid_bench.py --sizes 100000,1000000 --out ~/drishti-bench-scratch/elements-grid-bench/results/<label>.json \
-        [--against ~/drishti-bench-scratch/elements-grid-bench/third-party/ag-grid-community-36.3.0] [--rows views|objects] [--repeats 5]
+        [--against ~/drishti-bench-scratch/elements-grid-bench/third-party/ag-grid-community-36.3.0] [--rows views|objects|columnar] [--repeats 5]
 
 Playwright with the pinned Chromium, one page at a time, the page elements/drishti-grid/drishti_bench.html (the grid built through the public
 Grid API only). Data: the files of tools/bench/gen_rows.mjs (default ~/drishti-bench-scratch/elements-grid-bench/data); nothing is written
@@ -178,7 +178,7 @@ def main() -> int:
     ap.add_argument("--sizes", default="100000")
     ap.add_argument("--out", required=True)
     ap.add_argument("--against", help="a folder with an AG Grid Community build (outside every repository)")
-    ap.add_argument("--rows", default="views", choices=["views", "objects"])
+    ap.add_argument("--rows", default="views", choices=["views", "objects", "columnar"])
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--label", default="")
     ap.add_argument("--root", help="serve the page and the libraries from this folder (a copy of an older tag with the bench page added) instead of this checkout")

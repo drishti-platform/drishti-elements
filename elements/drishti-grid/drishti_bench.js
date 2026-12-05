@@ -26,7 +26,7 @@
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const median = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
   const B = window.__bench = { kind: KIND, n: N, form: FORM, marks: {}, ready: false, error: null };
-  let grid = null, rows = null, ag = null;
+  let grid = null, rows = null, ag = null, table = null;
 
   const NUMS = ['notional', 'mtm', 'delta', 'gamma', 'vega', 'theta', 'rate', 'spread', 'qty', 'price'];
   const TEXTS = ['desk', 'book', 'ccy', 'status', 'trade_id', 'cpty_id'], DATES = ['trade_date', 'maturity', 'settle'];
@@ -47,11 +47,15 @@
     const buf = await (await fetch('/__data/rows-' + N + '.arrow')).arrayBuffer();
     const t1 = performance.now();
     const D = window.Drishti.elements.data, fr = D.fromArrow(buf, window.Arrow);
-    rows = FORM === 'objects' ? fr.objects() : fr.rows();
+    if (FORM === 'columnar') { table = window.Drishti.elements.data_columnar.ColumnTable.fromFrame(fr); rows = null; B.table = table; }
+    else { rows = FORM === 'objects' ? fr.objects() : fr.rows(); }
     B.frame = fr;
-    return { fetchMs: t1 - t, decodeMs: performance.now() - t1, rows: rows.length };
+    if (FORM === 'columnar') { B.frame = null; }                                  // the frame is dropped: the columns are all the page holds
+    return { fetchMs: t1 - t, decodeMs: performance.now() - t1, rows: rows ? rows.length : table.length };
   };
 
+  /** The grid's data options: the rows (views or objects) with their id, or the columnar table. */
+  const source = () => (FORM === 'columnar' ? { rowModel: 'columnar', table: table, idField: 'trade_id' } : { rows: rows, getRowId: (r) => r.trade_id });
   const columns = () => TEXTS.concat(DATES, NUMS).map((f) => ({ field: f, header: f, type: DATES.indexOf(f) >= 0 ? 'date' : NUMS.indexOf(f) >= 0 ? 'number' : 'text',
     width: 110, aggFunc: NUMS.indexOf(f) >= 0 ? 'sum' : undefined }));
 
@@ -70,7 +74,7 @@
       B.api = ag;
     } else {
       const E = window.Drishti.elements.grid;
-      grid = new E.Grid(host, Object.assign({ columns: columns(), rows: rows, layout: 'terminal', density: 'compact', getRowId: (r) => r.trade_id }, opts || {}));
+      grid = new E.Grid(host, Object.assign({ columns: columns(), layout: 'terminal', density: 'compact' }, source(), opts || {}));
       B.grid = grid;
     }
     const t1 = performance.now();
@@ -110,7 +114,7 @@
   const filterBy = (m, quick) => (KIND === 'ag'
     ? () => { ag.setFilterModel(m ? Object.keys(m).reduce((o, k) => { const f = m[k]; o[k] = f.type === 'number' ? { filterType: 'number', type: 'inRange', filter: f.value, filterTo: f.valueTo } : { filterType: 'text', type: 'contains', filter: f.value }; return o; }, {}) : null); ag.setGridOption('quickFilterText', quick || ''); }
     : () => { grid.model.setFilterModel(m || {}); grid.model.setQuickFilter(quick || ''); });
-  const set50 = () => { const seen = new Set(); for (let i = 0; i < rows.length && seen.size < 50; i++) { seen.add(rows[i].cpty_id); } return Array.from(seen); };
+  const set50 = () => { if (FORM === 'columnar') { return table.vector('cpty_id').dict.slice(0, 50); } const seen = new Set(); for (let i = 0; i < rows.length && seen.size < 50; i++) { seen.add(rows[i].cpty_id); } return Array.from(seen); };
 
   const STEPS = {
     sortNumber: () => timed(sortBy('mtm', 'asc')), sortText: () => timed(sortBy('book', 'asc')), sortThree: () => timed(KIND === 'ag'
@@ -131,8 +135,8 @@
       const t = performance.now();
       host.textContent = '';
       const E = window.Drishti.elements.grid;
-      grid = new E.Grid(host, { columns: columns(), rows: rows, layout: 'terminal', density: 'compact', getRowId: (r) => r.trade_id,
-        pivot: { rows: ['desk', 'book'], columns: ['ccy'], values: [{ colId: 'mtm', aggFunc: 'sum' }, { colId: 'notional', aggFunc: 'sum' }], filters: [] } });
+      grid = new E.Grid(host, Object.assign({ columns: columns(), layout: 'terminal', density: 'compact' }, source(), {
+        pivot: { rows: ['desk', 'book'], columns: ['ccy'], values: [{ colId: 'mtm', aggFunc: 'sum' }, { colId: 'notional', aggFunc: 'sum' }], filters: [] } }));
       await grid.model.runPivot();
       await settle();
       return performance.now() - t;

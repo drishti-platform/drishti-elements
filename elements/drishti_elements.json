@@ -145,6 +145,31 @@
       "css": [],
       "entry": "src/drishti_index.js"
     },
+    "drishti-data-columnar": {
+      "title": "Columnar data: a table held by column (typed arrays, dictionary-encoded words) and the pure kernels over it (filter bitmaps, sort keys, the index sort)",
+      "summary": "Column vectors and the filter and sort kernels, with no DOM",
+      "requires": [
+        "drishti-core"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js"
+    },
+    "drishti-grid-columnar": {
+      "title": "The columnar row model: rows held by column (typed arrays, dictionary-encoded words), filtered and sorted by the data kernels, drawn as row views",
+      "summary": "A grid row model with no object per row: typed-array columns, dictionary-encoded text",
+      "requires": [
+        "drishti-core",
+        "drishti-grid-model",
+        "drishti-data-columnar"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.rowModel": [
+          "columnar"
+        ]
+      }
+    },
     "drishti-tree": {
       "title": "The tree: hierarchies as an org chart, an indented tree with measures (on drishti-grid's tree data), a sunburst and an icicle; expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA",
       "summary": "Hierarchies as a tree grid, an org chart, a sunburst or an icicle, with measures and an edit mode, and sequence diagrams",

@@ -31,6 +31,8 @@ version above (not Drishti's own).
 | [drishti-grid-model](#drishti-grid-model) | The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker |
 | [drishti-grid-view](#drishti-grid-view) | The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views |
 | [drishti-tables](#drishti-tables) | Document tables: a page's own tables sorted, filtered, selected and paged without a grid (docTable, docPivot, enhanceDocTables, consoleTables, rowSelection), and the plain renderer that serves tests and print |
+| [drishti-data-columnar](#drishti-data-columnar) | Columnar data: a table held by column (typed arrays, dictionary-encoded words) and the pure kernels over it (filter bitmaps, sort keys, the index sort) |
+| [drishti-grid-columnar](#drishti-grid-columnar) | The columnar row model: rows held by column (typed arrays, dictionary-encoded words), filtered and sorted by the data kernels, drawn as row views |
 | [drishti-tree](#drishti-tree) | The tree: hierarchies as an org chart, an indented tree with measures (on drishti-grid's tree data), a sunburst and an icicle; expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA |
 | [drishti-designer](#drishti-designer) | The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review) |
 | [drishti-data](#drishti-data) | Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), backpressure into a grid, and the Arrow client |
@@ -10151,6 +10153,38 @@ The client-side row model.
 |---|---|---|
 | `o` | `{columns: import('./drishti_columns.js').ColumnModel, rows: Object[], getRowId: function(Object, number): string, clientAggregation: boolean, treeData: boolean, getDataPath: function(Object): string[], groupDefaultExpanded: number}` | clientAggregation false: no group figure is computed here, every one is left for the server (the console's policy); treeData: the rows make a tree by their paths (drishti_tree-data.js); groupDefaultExpanded: open groups and tree nodes down to this level |
 
+##### `ClientRowModel.init()`
+
+A model that holds its rows another way (the columnar model) sets what it needs here, before the first refresh.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | the options as given |
+
+Returns `void`.
+
+##### `ClientRowModel.rowOf(i)`
+
+The row's data as the grid sees it: the object itself here (a view over column vectors in the columnar model).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` | the row's number in the data |
+
+Returns `Object`.
+
+##### `ClientRowModel.rowTest()`
+
+The filter and the quick filter as one test of a row.
+
+Returns `?function(Object): boolean`: null when every row passes.
+
+##### `ClientRowModel.matching()`
+
+The numbers of the rows that pass the filters, in the data's order.
+
+Returns `Uint32Array`.
+
 ##### `ClientRowModel.ensureRange()`
 
 The rows of a range are in (they all are): the contract's ensureRange.
@@ -13606,6 +13640,429 @@ What the host draws in a document table: a cell's content, its tone class, a row
 | `[content]` | `function(Object): (Node\|string\|Array)` | a cell's drawn value (default: its text) |
 | `[tone]` | `function(Object): string` | a cell's tone class, with its leading space (default: ' t-&lt;tone&gt;' or '') |
 | `[rowAttrs]` | `function(Object, number): Object` | extra attributes on a plain table's row (null and false are left out) |
+
+## drishti-data-columnar
+
+Bundle `elements/drishti-data-columnar/drishti_data_columnar.js`, global `Drishti.elements.data_columnar`; requires drishti-core.
+
+### drishti_vectors.js
+
+#### class `NumberVector`
+
+A column of numbers: a typed array, and where some are null a byte per row (1 = null; the array then holds NaN there when it can).
+
+##### `new NumberVector(data, nulls)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `data` | `(Float64Array\|Float32Array\|Int32Array\|Uint32Array\|Int16Array\|Uint16Array\|Int8Array\|Uint8Array)` |  |
+| `[nulls]` | `?Uint8Array` | 1 where the row has no value |
+
+##### `NumberVector.get(i)`
+
+The value of row i (null for a null).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `?number`.
+
+##### `NumberVector.isNull(i)`
+
+Whether row i is null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `boolean`.
+
+##### `NumberVector.bytes()`
+
+The bytes the vector holds.
+
+Returns `number`: the bytes the vector holds.
+
+#### class `DictVector`
+
+A column of words: one code per row into the distinct words (-1: null).
+
+##### `new DictVector(codes, dict)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `codes` | `Int32Array` |  |
+| `dict` | `string[]` | the distinct words, in the order they first came |
+
+##### `DictVector.get(i)`
+
+The value of row i (null for a null).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `?string`.
+
+##### `DictVector.isNull(i)`
+
+Whether row i is null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `boolean`.
+
+##### `DictVector.bytes()`
+
+The bytes the codes hold (the words are shared strings).
+
+Returns `number`: the bytes the codes hold (the words are shared strings).
+
+#### class `BoolVector`
+
+A column of booleans: a byte per row (0, 1; 2 is a null).
+
+##### `new BoolVector(bits)`
+
+Reads it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `bits` | `Uint8Array` |  |
+
+##### `BoolVector.get(i)`
+
+The value of row i (null for a null).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `?boolean`.
+
+##### `BoolVector.isNull(i)`
+
+Whether row i is null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `boolean`.
+
+##### `BoolVector.bytes()`
+
+The bytes the vector holds.
+
+Returns `number`.
+
+#### class `ArrayVector`
+
+A column of anything else: a plain array of values.
+
+##### `new ArrayVector(values)`
+
+Reads it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `values` | `Array` |  |
+
+##### `ArrayVector.get(i)`
+
+The value of row i (null for a null).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `*`.
+
+##### `ArrayVector.isNull(i)`
+
+Whether row i is null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `boolean`.
+
+##### `ArrayVector.bytes()`
+
+The bytes the vector holds.
+
+Returns `number`.
+
+#### class `ColumnTable`
+
+A table held by column: names, one vector each, a length.
+
+##### `new ColumnTable(names, vectors)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `names` | `string[]` |  |
+| `vectors` | `Array` | one per name, all of the same length |
+
+##### `static ColumnTable.fromRows(rows, names)`
+
+A table from row objects (a copy by column; the rows may then be dropped).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` |  |
+| `[names]` | `string[]` | the columns (default: the first row's keys) |
+
+Returns `ColumnTable`.
+
+##### `static ColumnTable.fromFrame(frame)`
+
+A table from a DataFrame (drishti_arrow.js): its typed arrays kept, its words encoded.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `frame` | `{names: string[], length: number, cols: Object}` |  |
+
+Returns `ColumnTable`.
+
+##### `ColumnTable.vector(name)`
+
+The column's vector.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `?Object`: the column's vector.
+
+##### `ColumnTable.value(name, i)`
+
+One value of the column.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `i` | `number` |  |
+
+Returns `*`: one value.
+
+##### `ColumnTable.bytes()`
+
+The bytes the columns hold.
+
+Returns `number`: the bytes the columns hold.
+
+##### `ColumnTable.rowView(i)`
+
+One row as a small object whose properties read the columns when asked (toObject() copies it).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `Object`.
+
+#### `vectorOf(get, n)`
+
+The vector for n values read by get(i): numbers become a Float64Array, words a dictionary, booleans bytes; anything mixed stays an array.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `get` | `function(number): *` |  |
+| `n` | `number` |  |
+
+Returns `(NumberVector\|DictVector\|BoolVector\|ArrayVector)`.
+
+#### `vectorOfColumn(col, n)`
+
+A frame's column (drishti_arrow.js: {data, get, type}) as a vector: a typed array of numbers is kept as it is (no copy) unless it has nulls, which are found once; words are encoded; everything else is read through get.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `col` | `{data: *, get: function(number): *, type: string}` |  |
+| `n` | `number` |  |
+
+Returns `(NumberVector\|DictVector\|BoolVector\|ArrayVector)`.
+
+### drishti_kernels.js
+
+#### class `BitSet`
+
+A bitmap of n bits (one 32-bit word per 32 rows).
+
+##### `new BitSet(n, full)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `number` | the rows |
+| `[full]` | `boolean` | every bit set |
+
+##### `BitSet.set(i)`
+
+Sets the bit of row i.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `void`.
+
+##### `BitSet.has(i)`
+
+Whether the bit of row i is set.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `boolean`.
+
+##### `BitSet.and(o)`
+
+Keeps only the bits set in both.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `BitSet` |  |
+
+Returns `BitSet`: this.
+
+##### `BitSet.count()`
+
+How many bits are set.
+
+Returns `number`: how many bits are set.
+
+##### `BitSet.toIndex()`
+
+The numbers of the set bits, ascending.
+
+Returns `Uint32Array`: the numbers of the set bits, ascending.
+
+#### `columnBits(vec, test)`
+
+The rows of a vector whose value passes a test.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `vec` | `Object` | a vector of drishti_vectors.js |
+| `test` | `function(*): boolean` | given a value (null for a null) |
+
+Returns `BitSet`.
+
+#### `sortKeyOf(vec, compare, numeric)`
+
+One typed sort key per row for a vector: a number's value, a word's rank among the vector's distinct words under compare; NaN where blank.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `vec` | `Object` |  |
+| `compare` | `function(*, *): number` | the order of two non-blank values |
+| `[numeric]` | `boolean` | read a text vector's words as numbers (+word) instead of ranking them |
+
+Returns `Float64Array`.
+
+#### `sortIndex(idx, keys, dirs)`
+
+Sorts row numbers in place by typed keys: blanks (NaN) last whichever way, ties in the rows' order.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `idx` | `Uint32Array` | the rows to order |
+| `keys` | `Float64Array[]` | one per sort column, indexed by row number |
+| `dirs` | `number[]` | 1 ascending, -1 descending, one per key |
+
+Returns `Uint32Array`: idx.
+
+## drishti-grid-columnar
+
+Bundle `elements/drishti-grid-columnar/drishti_grid_columnar.js`, global `Drishti.elements.grid_columnar`; requires drishti-core, drishti-grid-model, drishti-data-columnar.
+
+### drishti_columnar-rows.js
+
+#### class `ColumnarRowModel`
+
+The columnar row model.
+
+##### `new ColumnarRowModel(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{columns: Object, table: ColumnTable, frame: Object, rows: Object[], getRowId: function(Object, number): string, idField: string, groupDefaultExpanded: number, clientAggregation: boolean}` | the data as a ColumnTable, as a frame of drishti-data (typed arrays kept, words encoded), or as row objects (copied by column, then dropped); idField names the column that identifies a row |
+
+##### `ColumnarRowModel.init(o)`
+
+Sets the table before the first refresh; ids come from idField or getRowId, else the row's number.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | the options as given |
+
+Returns `void`.
+
+##### `ColumnarRowModel.reindexIds()`
+
+Forgets the ids found so far (they are found again when one is asked).
+
+Returns `void`.
+
+##### `ColumnarRowModel.rowOf(i)`
+
+The row's view (a small object over the columns, made now, not kept).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `Object`.
+
+##### `ColumnarRowModel.value(row, col)`
+
+A row's value in a column: from its vector (the row is its number here); a value getter reads the row's view.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `row` | `(number\|Object)` | the row's number (or a view) |
+| `col` | `Object` |  |
+
+Returns `*`.
+
+##### `ColumnarRowModel.matching()`
+
+The rows that pass the filters: a bitmap per filtered column, anded; the quick filter, which reads every shown column, on what is left.
+
+Returns `Uint32Array`.
+
+##### `ColumnarRowModel.sortKeys(idx, col)`
+
+One typed key per row: a number column's values, a text column's words ranked once; anything else the client model's way.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `idx` | `Uint32Array` | the rows to order |
+| `col` | `Object` |  |
+
+Returns `Float64Array`.
+
+##### `ColumnarRowModel.bytes()`
+
+The bytes the columns hold.
+
+Returns `number`.
+
+##### `ColumnarRowModel.setTable(table)`
+
+Replaces the data.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `ColumnTable` |  |
+
+Returns `void`.
 
 ## drishti-tree
 

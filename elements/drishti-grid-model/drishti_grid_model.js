@@ -647,7 +647,17 @@
         this.getDataPath = o.getDataPath;
         this.tree = null;
         this.capabilities = Object.freeze({ sort: 'here', filter: 'here', group: 'here', aggregate: this.clientAggregation ? 'here' : false, pivot: false, tree: 'here', live: 'here', selectAll: 'here', write: 'here' });
+        this.init(o);
         this.setRows(o.rows || []);
+      }
+      init() { /* nothing: the rows are objects */ }
+      rowOf(i) { return this.rows[i]; }
+      rowTest() { return rowFilter(this.filterModel, this.quickFilter, this.quickFilter ? this.columns.visible() : this.columns.all(), (r, c) => this.value(r, c)); }
+      matching() {
+        const test = this.rowTest(), n = this.rows.length;
+        let idx = new Uint32Array(n), k = 0;
+        for (let i = 0; i < n; i++) { if (!test || test(this.rows[i])) { idx[k++] = i; } }
+        return k < n ? idx.slice(0, k) : idx;
       }
       ensureRange() { return Promise.resolve(); }
       setGrouping(s) { this.setGroupBy((s && s.rowGroupCols) || []); }
@@ -658,7 +668,7 @@
       }
       reindexIds() {
         this.idIndex = new Map();
-        for (let i = 0; i < this.rows.length; i++) { this.idIndex.set(this.getRowId(this.rows[i], i), i); }
+        for (let i = 0; i < this.rows.length; i++) { this.idIndex.set(this.getRowId(this.rowOf(i), i), i); }
       }
       changesOf(before, after) {
         const out = {};
@@ -702,8 +712,8 @@
         const filterCols = Object.keys(this.filterModel || {}).filter((k) => this.filterModel[k]);
         const reposition = !!this.quickFilter || sort.some((s) => changed.has(s.colId)) || filterCols.some((k) => changed.has(k));
         if (reposition) {
-          const cols = this.columns.all(), rows = this.rows;
-          const test = rowFilter(this.filterModel, this.quickFilter, this.quickFilter ? this.columns.visible() : cols, (r, c) => this.value(r, c));
+          const rows = this.rows;
+          const test = this.rowTest();
           const cmp0 = sort.length ? compareRows(sort, (id) => this.columns.get(id), (r, c) => this.value(r, c)) : null;
           const cmp = (a, b) => (cmp0 ? cmp0(rows[a], rows[b]) : 0) || a - b;
           const moved = new Set(touched.map((x) => x.i));
@@ -788,13 +798,8 @@
       value(row, col) { return getValue(row, col); }
       refresh(reason) {
         if (reason && typeof reason === 'object') { reason = 'refresh'; }
-        const cols = this.columns.all();
-        const test = rowFilter(this.filterModel, this.quickFilter, this.quickFilter ? this.columns.visible() : cols, (r, c) => this.value(r, c));
-        const n = this.rows.length;
-        if (this.treeData) { this.refreshTree(test); this.events.emit('rowsChanged', { reason: reason || 'refresh' }); return; }
-        let idx = new Uint32Array(n), k = 0;
-        for (let i = 0; i < n; i++) { if (!test || test(this.rows[i])) { idx[k++] = i; } }
-        if (k < n) { idx = idx.slice(0, k); }
+        if (this.treeData) { this.refreshTree(this.rowTest()); this.events.emit('rowsChanged', { reason: reason || 'refresh' }); return; }
+        let idx = this.matching();
         const sort = (this.sortModel || []).filter((s) => this.columns.get(s.colId));
         if (sort.length) { idx = this.sorted(idx, sort); }
         this.view = idx;
@@ -913,7 +918,8 @@
           return { kind: 'group', id: 'group:' + g.path.join(SEP), depth: g.depth, row: null, field: g.field, value: g.value, path: g.path, count: g.count,
             expanded: this.isExpanded(g.path), aggregates: g.aggregates, pendingServer: g.pendingServer };
         }
-        return { kind: 'leaf', id: this.getRowId(this.rows[code], code), depth: this.groupBy.length, row: this.rows[code], index: code };
+        const row = this.rowOf(code);
+        return { kind: 'leaf', id: this.getRowId(row, code), depth: this.groupBy.length, row: row, index: code };
       }
       indexOfId(id) {
         const n = this.idIndex.get(id);
@@ -923,8 +929,8 @@
         for (let i = 0; i < a.length; i++) { if (a[i] === n) { return i; } }
         return -1;
       }
-      getRowById(id) { const n = this.idIndex.get(id); return n === undefined ? null : this.rows[n]; }
-      filteredRows() { const out = new Array(this.view.length); for (let i = 0; i < this.view.length; i++) { out[i] = this.rows[this.view[i]]; } return out; }
+      getRowById(id) { const n = this.idIndex.get(id); return n === undefined ? null : this.rowOf(n); }
+      filteredRows() { const out = new Array(this.view.length); for (let i = 0; i < this.view.length; i++) { out[i] = this.rowOf(this.view[i]); } return out; }
       members(colId, limit) {
         const c = this.columns.get(colId), m = new Map();
         for (let i = 0; i < this.rows.length; i++) {
@@ -2431,7 +2437,7 @@
       selectAll() {
         if (this.serverSide || this.pivotMode) { this.selection.startRange(0, 0); this.selection.extendRange(this.rowCount() - 1, this.shownColumns().length - 1); return; }
         const rm = this.rowModel, ids = [];
-        for (let i = 0; i < rm.view.length; i++) { ids.push(rm.getRowId(rm.rows[rm.view[i]], rm.view[i])); }
+        for (let i = 0; i < rm.view.length; i++) { ids.push(rm.getRowId(rm.rowOf(rm.view[i]), rm.view[i])); }
         this.selection.selectAll(ids);
       }
       copy(o) {

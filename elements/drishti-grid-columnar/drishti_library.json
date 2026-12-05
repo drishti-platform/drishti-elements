@@ -1,0 +1,21 @@
+{
+  "name": "drishti-grid-columnar",
+  "title": "The columnar row model: rows held by column (typed arrays, dictionary-encoded words), filtered and sorted by the data kernels, drawn as row views",
+  "summary": "A grid row model with no object per row: typed-array columns, dictionary-encoded text",
+  "requires": [
+    "drishti-core",
+    "drishti-grid-model",
+    "drishti-data-columnar"
+  ],
+  "css": [],
+  "budget": {
+    "js": 12000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 3,
+  "provides": {
+    "grid.rowModel": [
+      "columnar"
+    ]
+  }
+}

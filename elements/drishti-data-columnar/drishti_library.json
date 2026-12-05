@@ -1,0 +1,14 @@
+{
+  "name": "drishti-data-columnar",
+  "title": "Columnar data: a table held by column (typed arrays, dictionary-encoded words) and the pure kernels over it (filter bitmaps, sort keys, the index sort)",
+  "summary": "Column vectors and the filter and sort kernels, with no DOM",
+  "requires": [
+    "drishti-core"
+  ],
+  "css": [],
+  "budget": {
+    "js": 16000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 3
+}
