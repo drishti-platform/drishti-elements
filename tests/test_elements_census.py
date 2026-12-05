@@ -70,7 +70,7 @@ def test_every_harness_page_the_census_draws_is_a_file_of_the_tree():
 @pytest.mark.static
 def test_the_masks_are_the_documented_list():
     assert all(m[3] for m in census.MASKS), "every mask says why"
-    assert len(census.MASKS) == 8, "a new mask is a decision: add it here with its reason in tools/elements/census.py"
+    assert len(census.MASKS) == 9, "a new mask is a decision (M06: the generated Node test count of a demo): add it here with its reason in tools/elements/census.py"
 
 
 @pytest.mark.static
