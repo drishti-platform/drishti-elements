@@ -32,6 +32,7 @@ import zipfile
 from pathlib import Path
 
 import dts
+import manifest as manifest_reader
 
 ROOT = Path(__file__).resolve().parents[2]
 ELEMENTS = ROOT / "elements"
@@ -71,7 +72,7 @@ class Train:
     """The manifest (``drishti_elements.json``): every library, the one version, requirements and files."""
 
     def __init__(self, manifest_path: Path = MANIFEST):
-        self.raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.raw = manifest_reader.load(manifest_path.parent, manifest_path)
         self.version = self.raw["elements"]
         self.libs: dict[str, dict] = self.raw["libraries"]
 

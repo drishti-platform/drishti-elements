@@ -1,0 +1,104 @@
+{
+  "name": "drishti-views",
+  "title": "Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the <elements-view> element; the fluent builders of views and frames; the registry of panel kinds",
+  "summary": "Whole screens from a ViewModel: the specification and its validator, the painter and every kind (tables, dense screens, threads and board, select: multi), live frames, <elements-view>, the builders",
+  "entry": "src/drishti_index.js",
+  "fixtures": {
+    "fixtures/fire_cases.json": "tests/support/fire_cases.json"
+  },
+  "requires": [
+    "drishti-core"
+  ],
+  "css": [
+    "elements/drishti-views/drishti_views.css"
+  ],
+  "parts": {
+    "threads": {
+      "file": "drishti_views-threads.js",
+      "entry": "src/drishti_threads.js",
+      "css": [
+        "elements/drishti-views/drishti_views-threads.css"
+      ],
+      "budget": {
+        "js": 40000,
+        "css": 6000
+      }
+    },
+    "board": {
+      "file": "drishti_views-board.js",
+      "entry": "src/drishti_board.js",
+      "css": [
+        "elements/drishti-views/drishti_views-board.css"
+      ],
+      "budget": {
+        "js": 36000,
+        "css": 6000
+      }
+    },
+    "makers": {
+      "file": "drishti_views-makers.js",
+      "entry": "src/drishti_makers.js",
+      "budget": {
+        "js": 59000
+      }
+    },
+    "dense": {
+      "file": "drishti_views-dense.js",
+      "entry": "src/drishti_dense.js",
+      "budget": {
+        "js": 7600
+      }
+    },
+    "tabletools": {
+      "file": "drishti_views-tabletools.js",
+      "entry": "src/drishti_tabletools.js",
+      "budget": {
+        "js": 10200
+      }
+    },
+    "pages": {
+      "file": "drishti_views-pages.js",
+      "entry": "src/drishti_pages.js",
+      "css": [
+        "elements/drishti-views/drishti_views-pages.css"
+      ],
+      "budget": {
+        "js": 28000,
+        "css": 5500
+      }
+    },
+    "icons": {
+      "file": "drishti_views-icons.js",
+      "entry": "src/drishti_icons.js",
+      "budget": {
+        "js": 190000
+      }
+    },
+    "overlays": {
+      "file": "drishti_views-overlays.js",
+      "entry": "src/drishti_overlays.js",
+      "css": [
+        "elements/drishti-views/drishti_views-overlays.css"
+      ],
+      "budget": {
+        "js": 28000,
+        "css": 5600
+      }
+    },
+    "shell": {
+      "file": "drishti_views-shell.js",
+      "entry": "src/drishti_shell.js",
+      "css": [
+        "elements/drishti-views/drishti_views-shell.css"
+      ],
+      "budget": {
+        "js": 48500,
+        "css": 25700
+      }
+    }
+  },
+  "indexOrder": 9,
+  "budget": {
+    "js": 304000
+  }
+}

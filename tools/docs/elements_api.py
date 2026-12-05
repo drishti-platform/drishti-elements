@@ -31,7 +31,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elements"))
 import elements_catalogue  # noqa: E402
+import manifest as manifest_reader  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 ELEMENTS = ROOT / "elements"
@@ -262,7 +264,7 @@ def render_fn(d: dict, out: list[str]) -> None:
 
 def render(libs: list[tuple[str, dict, list[dict], list[dict]]]) -> str:
     out = ["<!--", *[f"  {ln}".rstrip() for ln in HEADER.splitlines()], "-->", "",
-           "# Drishti Elements " + json.loads((ELEMENTS / "drishti_elements.json").read_text(encoding="utf-8"))["elements"] + ": the API reference", "",
+           "# Drishti Elements " + manifest_reader.load(ELEMENTS)["elements"] + ": the API reference", "",
            "Generated from the libraries' typed JSDoc by `python3 tools/docs/elements_api.py` (do not edit; `--check` refuses a stale copy or a",
            "public symbol without a typed comment). Every library is ES modules under `elements/<library>/src/` and",
            "one bundled file next to them; a page loads drishti-core and then `Drishti.elements.load('<library>')`. Every library has the one Elements",
@@ -342,7 +344,7 @@ def libraries_table(manifest: dict) -> str:
 
 
 def build() -> tuple[str, list[str], str, str, str]:
-    manifest = json.loads((ELEMENTS / "drishti_elements.json").read_text(encoding="utf-8"))
+    manifest = manifest_reader.load(ELEMENTS)
     problems: list[str] = []
     libs = []
     for name, spec in manifest["libraries"].items():

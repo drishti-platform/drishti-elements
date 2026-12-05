@@ -1,0 +1,19 @@
+{
+  "name": "drishti-grid",
+  "title": "The grid: its engine (columns, row models, virtual scrolling, pivot, selection, export, keyboard) and its look (Grid and <drishti-grid> in three layouts and three densities), cell editing with undo, paste, write-back and four eyes, and the AG Grid-style adapter (createGridFromAgOptions)",
+  "summary": "The grid and its pivot: virtual rows, tree data, ranges, editing, live sets, export, an AG Grid-style adapter",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-inputs",
+    "drishti-chart"
+  ],
+  "css": [
+    "elements/drishti-grid/drishti_grid.css",
+    "elements/drishti-chart/drishti_chart.css"
+  ],
+  "indexOrder": 2,
+  "budget": {
+    "js": 610000
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "drishti-events",
+  "title": "Events in the page, across tabs and with a server: topics with wildcards, publish and subscribe, request and reply, streams as async iterators, typed topics and checked kinds, routes between the page, the tabs and a server, the library's own events as $events topics, and one clock for every timer (a test clock in tests)",
+  "summary": "Events in the page, across tabs and with a server: topics, publish and subscribe, request and reply, streams",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core"
+  ],
+  "css": [
+    "elements/drishti-events/drishti_events.css"
+  ],
+  "parts": {
+    "worker": {
+      "file": "drishti_events-worker.js",
+      "entry": "src/drishti_events-worker.js",
+      "worker": true,
+      "budget": {
+        "js": 2500
+      }
+    },
+    "mock": {
+      "file": "drishti_events-mock.js",
+      "entry": "src/drishti_mock.js",
+      "budget": {
+        "js": 22500
+      }
+    },
+    "inspector": {
+      "file": "drishti_events-inspector.js",
+      "entry": "src/drishti_inspector.js",
+      "css": [
+        "elements/drishti-events/drishti_events-inspector.css"
+      ],
+      "budget": {
+        "js": 18300,
+        "css": 3600
+      }
+    }
+  },
+  "indexOrder": 8,
+  "budget": {
+    "js": 203000
+  }
+}

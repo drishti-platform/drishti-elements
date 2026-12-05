@@ -1,0 +1,32 @@
+{
+  "name": "drishti-inputs",
+  "title": "Inputs: business-date and range pickers with holiday calendars, the on/off switch, buttons and button groups, the tree picker, the multi-select, the combobox with server type-ahead (on its own field or a page's), forms from a schema (live or embedded, steps, named fields, hooks, custom widgets, time, date-and-time and money) with four eyes, the time and date-and-time pickers, the filter bar, the code editor over CodeMirror, a resizable split pane, tabs, a searchable grouped list and tree, a column-mapping table, and a page's own date fields and checkbox lists upgraded in place",
+  "summary": "Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core"
+  ],
+  "css": [
+    "elements/drishti-inputs/drishti_inputs.css"
+  ],
+  "assets": [
+    "vendor/codemirror/"
+  ],
+  "parts": {
+    "approval": {
+      "file": "drishti_inputs-approval.js",
+      "entry": "src/drishti_approval.js",
+      "css": [
+        "elements/drishti-inputs/drishti_inputs-approval.css"
+      ],
+      "budget": {
+        "js": 36000,
+        "css": 6000
+      }
+    }
+  },
+  "indexOrder": 1,
+  "budget": {
+    "js": 336000
+  }
+}

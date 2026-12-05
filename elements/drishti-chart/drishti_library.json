@@ -1,0 +1,40 @@
+{
+  "name": "drishti-chart",
+  "title": "The chart: one engine-neutral spec over the vendored ECharts (the general kinds, the maps from world to every country's first-level regions, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates; Vega-Lite translated into the spec",
+  "summary": "One chart spec over ECharts: the general kinds, maps from the world to first-level regions, Explain, export",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-inputs"
+  ],
+  "css": [
+    "elements/drishti-chart/drishti_chart.css"
+  ],
+  "scripts": [
+    "vendor/echarts/echarts.min.js"
+  ],
+  "assets": [
+    "vendor/echarts/maps/",
+    "vendor/echarts-gl/"
+  ],
+  "parts": {
+    "geo": {
+      "file": "drishti_chart-geohelper.js",
+      "entry": "src/drishti_geohelper.js",
+      "budget": {
+        "js": 14400
+      }
+    },
+    "report": {
+      "file": "drishti_chart-report.js",
+      "entry": "src/drishti_chart-report.js",
+      "budget": {
+        "js": 70000
+      }
+    }
+  },
+  "indexOrder": 6,
+  "budget": {
+    "js": 320000
+  }
+}

@@ -1,0 +1,96 @@
+# Drishti Elements
+#
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+# All rights reserved.
+#
+# PROPRIETARY.
+#
+# This file is the proprietary property of Ashutosh Sinha.
+# Copying, use, modification or distribution of this file, via any medium,
+# is not permitted except with the express prior written permission of the
+# copyright holder.
+#
+# See the LICENSE file in the root of this repository.
+
+"""The one reader of the Elements manifests (3.7.0, package M01).
+
+Each library owns ``elements/<library>/drishti_library.json`` (its entry, requirements, sheets, parts and BUDGET). The train's own header,
+the one Elements version and the ``about`` text, is ``elements/drishti_train.json``. ``elements/drishti_elements.json`` is the INDEX: GENERATED
+from those files (``python3 tools/elements/build.py``), never edited by hand (the build's stale check refuses a hand edit), so two lanes never
+edit one file. The build, the distribution, the pack, the type declarations, the docs and the runtime manifest all read through ``load``;
+the budget test reads ``budgets``.
+
+A folder with no ``drishti_library.json`` (a host's own libraries, built with ``--manifest FILE``) is read from that hand-written index file
+as before."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+LIBRARY_FILE = "drishti_library.json"
+TRAIN_FILE = "drishti_train.json"
+INDEX_FILE = "drishti_elements.json"
+#: Keys of a library manifest that belong to the manifest alone: the generated index (which the runtime and the release ship) never carries them.
+MANIFEST_ONLY = ("name", "indexOrder", "budget")
+PART_MANIFEST_ONLY = ("budget",)
+
+
+def library_files(elements: Path) -> list[Path]:
+    return sorted(elements.glob("*/" + LIBRARY_FILE))
+
+
+def raw_libraries(elements: Path) -> dict[str, dict]:
+    """Every library manifest under ``elements`` as written, in index order (``indexOrder``, then name)."""
+    libs = {}
+    for f in library_files(elements):
+        spec = json.loads(f.read_text(encoding="utf-8"))
+        if spec.get("name") != f.parent.name:
+            raise ValueError(f"{f}: name must be {f.parent.name!r}, not {spec.get('name')!r}")
+        libs[spec["name"]] = spec
+    return dict(sorted(libs.items(), key=lambda kv: (kv[1].get("indexOrder", 1_000_000), kv[0])))
+
+
+def _index_spec(spec: dict) -> dict:
+    out = {k: v for k, v in spec.items() if k not in MANIFEST_ONLY}
+    if out.get("parts"):
+        out["parts"] = {k: {a: b for a, b in p.items() if a not in PART_MANIFEST_ONLY} for k, p in out["parts"].items()}
+    return out
+
+
+def generate(elements: Path) -> dict:
+    """The index, from the library manifests and the train file."""
+    train = json.loads((elements / TRAIN_FILE).read_text(encoding="utf-8"))
+    return {"elements": train["elements"], "about": train["about"],
+            "libraries": {n: _index_spec(s) for n, s in raw_libraries(elements).items()}}
+
+
+def index_text(elements: Path) -> str:
+    return json.dumps(generate(elements), indent=2, ensure_ascii=False) + "\n"
+
+
+def load(elements: Path, index: Path | None = None) -> dict:
+    """The manifest of the libraries under ``elements``: generated from the library manifests when they exist (no file is read from the index),
+    else the hand-written ``index`` (a host's own libraries)."""
+    if library_files(elements) and (elements / TRAIN_FILE).is_file():
+        return generate(elements)
+    return json.loads((index or elements / INDEX_FILE).read_text(encoding="utf-8"))
+
+
+def budgets(elements: Path) -> dict:
+    """Every budget the manifests state, in bytes: ``bundles`` {library: js}, ``sheets`` {sheet name: bytes} (a library's ``budget.css`` map of
+    the shared sheets under css/), ``parts`` {"<library>/<file>": bytes} for each part's file and sheets."""
+    out = {"bundles": {}, "sheets": {}, "parts": {}}
+    for n, s in raw_libraries(elements).items():
+        b = s.get("budget") or {}
+        if "js" in b:
+            out["bundles"][n] = b["js"]
+        if isinstance(b.get("css"), dict):
+            out["sheets"].update(b["css"])
+        for p in (s.get("parts") or {}).values():
+            pb = p.get("budget") or {}
+            if "js" in pb:
+                out["parts"][f"{n}/{p['file']}"] = pb["js"]
+            if "css" in pb:
+                (css,) = [c[len("elements/"):] for c in p.get("css") or []]
+                out["parts"][css] = pb["css"]
+    return out

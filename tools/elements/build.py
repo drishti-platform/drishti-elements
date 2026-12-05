@@ -18,7 +18,7 @@
     python3 tools/elements/build.py --check    # exit 1 when anything written by the build is out of date (a static test asks the same)
 
 The libraries live under ``elements/<library>/`` and are listed, each with its version, in the manifest
-``elements/drishti_elements.json``. The same tool bundles libraries that live elsewhere (a host's own, built against a copy of this tree):
+``elements/<library>/drishti_library.json`` (the index ``elements/drishti_elements.json`` is generated from them by this tool). The same tool bundles libraries that live elsewhere (a host's own, built against a copy of this tree):
 ``--root DIR`` is the folder holding the library folders, ``--manifest FILE`` their manifest, ``--header FILE`` the licence header, and
 ``--elements DIR`` this project's own ``elements/`` folder (the libraries they require; default: the one beside this tool). A library is plain ES modules under ``src/`` (usable as they are with
 ``import``) and one bundled file, ``drishti_<name>.js``, which this build writes: a classic script that registers the library on
@@ -61,6 +61,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import manifest as manifest_reader          # the one reader of the library manifests (drishti_library.json) and the generated index
+
 HOME = Path(__file__).resolve().parents[2]                # this project's root
 ROOT = HOME                                                # the root the build reads from (--root)
 ELEMENTS = HOME / "elements"                               # the folder holding the library folders being built
@@ -88,11 +91,11 @@ class BuildError(Exception):
 
 
 def manifest() -> dict:
-    return json.loads(MANIFEST.read_text(encoding="utf-8"))
+    return manifest_reader.load(ELEMENTS, MANIFEST)
 
 
 def own_manifest() -> dict:
-    return json.loads((OWN_ELEMENTS / "drishti_elements.json").read_text(encoding="utf-8"))
+    return manifest_reader.load(OWN_ELEMENTS)
 
 
 def known() -> dict[str, tuple[Path, dict]]:
@@ -489,6 +492,8 @@ def outputs() -> dict[Path, str]:
     if "drishti-views" in m["libraries"] and ELEMENTS == OWN_ELEMENTS:
         views = gen_views()
         out[views.OUT] = views.render()
+    if manifest_reader.library_files(ELEMENTS):          # the index is generated from the library manifests (a host's hand-written index is not)
+        out[ELEMENTS / manifest_reader.INDEX_FILE] = manifest_reader.index_text(ELEMENTS)
     for name, spec in m["libraries"].items():
         out[ELEMENTS / name / bundle_name(name)] = None  # rendered after the generated modules are in place
     return out
