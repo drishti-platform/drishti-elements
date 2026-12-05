@@ -106,6 +106,23 @@
   }));
 
   demos.push(gridDemo({
+    id: 'row-models', title: 'Row models', about: 'drishti_row-model.js',
+    summary: 'The rows of one grid held by a row model picked by name (the option rowModel; the registered models are listed by rowModelNames()): "client" keeps them in the page, "server" asks a datasource a block at a time. The grid draws the same either way.',
+    extra: [{ name: 'model', control: { kind: 'select', values: ['client', 'server'] }, desc: 'The registered row model that holds the rows.' },
+      { name: 'rows', control: { kind: 'select', values: ['231', '2000', '20000'] }, desc: 'Sample trades (synthetic).' }],
+    values: { model: 'client', rows: '2000', layout: 'terminal', density: 'compact', title: 'Trades' },
+    examples: [{ title: 'Rows in the page', values: {} }, { title: 'Rows asked of a datasource in blocks', values: { model: 'server' } }],
+    build: function (values, ctx) {
+      const G = ctx.E.grid;
+      if (values.model !== 'server') { return gridBuild(values, ctx, { options: { rowModel: 'client' } }); }
+      const rows = ctx.memo('trades:' + values.rows, () => ctx.data.trades(+values.rows || 231));
+      const ds = ctx.memo('ds:' + values.rows, () => G.memoryDatasource(rows, { delay: 40 }));
+      return gridBuild(values, ctx, { datasource: ds, options: { rowModel: 'server' }, names: new Map([[ds, 'datasource']]) });
+    },
+    sutra: () => null
+  }));
+
+  demos.push(gridDemo({
     id: 'pivot', title: 'Pivot', summary: 'The grid as a pivot: wells, member and value filters, top N, collapsible column groups, pinned totals; VaR and ES totals asked of the server (◆), never summed.',
     extra: [{ name: 'rows', control: { kind: 'select', values: ['231', '2000'] }, desc: 'Sample trades in the page (synthetic).' },
       { name: 'wells', control: { kind: 'select', values: Object.keys(PIVOTS) }, desc: 'The rows, columns and values the pivot starts with.' }],

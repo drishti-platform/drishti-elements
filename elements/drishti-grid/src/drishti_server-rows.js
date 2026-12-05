@@ -24,7 +24,8 @@
    opens, and opening it asks its level with groupKeys = the node's path (its ancestors' keys and its own, getServerSideGroupKey). A node
    is a row too (it carries its own figures, the server's); a closed and reopened node uses its cached blocks; a sort or a filter asks
    every open level again, sorted and filtered there; refresh({keys}) asks one node's level (and those under it) again. */
-import { EventBus } from '../../drishti-core/src/drishti_index.js';
+import { EventBus, rowFilter, compareRows } from '../../drishti-core/src/drishti_index.js';
+import { registerRowModel } from './drishti_row-model.js';
 import { SEP } from './drishti_pivot.js';
 
 /**
@@ -95,7 +96,26 @@ export class ServerRowModel {
     this.stamp = 0;
     this.lru = [];
     this.inFlight = new Map();
+    /** What this model leaves to its source: the rows are not here, so each of these is asked of the datasource. */
+    this.capabilities = Object.freeze({ sort: 'source', filter: 'source', group: 'source', aggregate: 'source', pivot: 'source', tree: 'source', live: 'source', selectAll: 'source', write: false });
     this.reset();
+  }
+
+  /**
+   * The display index of a row id among the rows held now (-1 when it is not loaded, filtered out or in a closed group; the source is not asked).
+   * @param {string} id
+   * @returns {number}
+   */
+  indexOfId(id) {
+    const n = this.rowCount();
+    for (let i = 0; i < n; i++) {
+      const [key, k] = this.at(i), lv = this.levels.get(key), r = lv ? this.blockRow(lv, k) : null;
+      if (!r) { continue; }
+      const depth = lv.keys.length;
+      if (!this.treeData && depth < this.rowGroupCols.length) { if ('group:' + lv.keys.concat([String(r[this.rowGroupCols[depth]])]).join(SEP) === id) { return i; } continue; }
+      if (this.getRowId(r, k, lv.keys) === id) { return i; }
+    }
+    return -1;
   }
 
   /** @private */
@@ -406,21 +426,19 @@ export function memoryDatasource(rows, o) {
           if (req.treeData) {
             if (typeof o.getDataPath !== 'function') { reject(new Error('a tree data request needs the memory datasource\'s getDataPath')); return; }
             let level = treeLevel(rows, o.getDataPath, req.groupKeys, o.keyField || 'key');
-            if (req.sortModel && req.sortModel.length) { level = sortRows(level, req.sortModel[0]); }
+            if (req.sortModel && req.sortModel.length) { level = sortRows(level, req.sortModel); }
             resolve({ rows: level.slice(req.startRow, req.endRow), rowCount: level.length });
             return;
           }
           let list = req.groupKeys.length ? rows.filter((r) => req.groupKeys.every((k, i) => String(r[req.rowGroupCols[i]]) === k)) : rows;
-          Object.keys(req.filterModel || {}).forEach((k) => {
-            const f = req.filterModel[k];
-            if (f && f.type === 'set' && f.values) { list = list.filter((r) => f.values.map(String).indexOf(String(r[k])) >= 0); }
-          });
+          const test = memoryFilter(rows, o, req);
+          if (test) { list = list.filter(test); }
           if (req.groupKeys.length < req.rowGroupCols.length) {
             const col = req.rowGroupCols[req.groupKeys.length], m = new Map();
             list.forEach((r) => { const k = String(r[col]); const g = m.get(k) || { [col]: r[col], childCount: 0 }; g.childCount++; m.set(k, g); });
             list = Array.from(m.values()).sort((a, b) => String(a[col]).localeCompare(String(b[col])));
           } else if (req.sortModel && req.sortModel.length) {
-            list = sortRows(list, req.sortModel[0]);
+            list = sortRows(list, req.sortModel);
           }
           resolve({ rows: list.slice(req.startRow, req.endRow), rowCount: list.length });
         };
@@ -430,10 +448,26 @@ export function memoryDatasource(rows, o) {
   };
 }
 
-/** @private rows sorted by one sort model entry */
-function sortRows(list, s) {
-  const dir = s.sort === 'desc' ? -1 : 1;
-  return list.slice().sort((a, b) => (a[s.colId] < b[s.colId] ? -dir : a[s.colId] > b[s.colId] ? dir : 0));
+/** @private the columns a memory source filters and sorts by: the given ones, else one per key of the first row (a number is a number, else text) */
+function memoryColumns(rows, o) {
+  if (o.columns && typeof o.columns.all === 'function') { return o.columns.all(); }
+  const first = rows[0] || {};
+  return Object.keys(first).map((k) => ({ id: k, field: k, type: typeof first[k] === 'number' ? 'number' : 'text' }));
+}
+
+/** @private the test of a request's filter model and quick filter (null when none): the same filters the client row model applies */
+function memoryFilter(rows, o, req) {
+  const cols = memoryColumns(rows, o);
+  const model = {};
+  Object.keys(req.filterModel || {}).forEach((k) => { if (req.filterModel[k] && cols.some((c) => c.id === k)) { model[k] = req.filterModel[k]; } });
+  return rowFilter(model, req.quickFilter, cols, (r, c) => r[c.field || c.id]);
+}
+
+/** @private rows sorted by a sort model (every entry, ties in the rows' order), as the client row model sorts */
+function sortRows(list, model) {
+  const cols = {};
+  const cmp = compareRows(model, (id) => cols[id] || (cols[id] = { id: id, field: id }), (r, c) => r[c.field || c.id]);
+  return list.map((r, i) => [r, i]).sort((a, b) => cmp(a[0], b[0]) || a[1] - b[1]).map((x) => x[0]);
 }
 
 /** @private the children of the node at keys: one row per next key, in the rows' order, marked treeGroup, treeKey and childCount */
@@ -449,3 +483,11 @@ function treeLevel(rows, getDataPath, keys, keyField) {
   });
   return Array.from(out.entries()).map(([k, x]) => Object.assign({}, x.row || { [keyField]: k }, { treeKey: k, treeGroup: x.kids.size > 0, childCount: x.kids.size }));
 }
+
+registerRowModel('server', {
+  title: 'Rows asked of a datasource, a block at a time',
+  priority: 10,
+  match: (o) => !!o.datasource,
+  create: (o) => new ServerRowModel({ datasource: o.datasource, blockSize: o.blockSize, isServerSideGroup: o.isServerSideGroup, getServerSideGroupKey: o.getServerSideGroupKey,
+    treeData: o.treeData, groupDefaultExpanded: o.groupDefaultExpanded, getRowId: o.getRowId })
+});

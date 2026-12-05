@@ -24,6 +24,7 @@ import { compareRows, compareValues, rowFilter, isBlank } from '../../drishti-co
 import { aggFunc } from './drishti_aggregate.js';
 import { memberText, SEP } from './drishti_pivot.js';
 import { buildTree, flattenTree, treeRow } from './drishti_tree-data.js';
+import { registerRowModel } from './drishti_row-model.js';
 
 /**
  * A row as the grid sees it at a display index.
@@ -68,8 +69,23 @@ export class ClientRowModel {
     if (this.treeData && typeof o.getDataPath !== 'function') { throw new Error('tree data needs getDataPath(row), the row\'s path from the top'); }
     this.getDataPath = o.getDataPath;
     this.tree = null;
+    /** What this model does itself: every one of these runs in the page. */
+    this.capabilities = Object.freeze({ sort: 'here', filter: 'here', group: 'here', aggregate: this.clientAggregation ? 'here' : false, pivot: false, tree: 'here', live: 'here', selectAll: 'here', write: 'here' });
     this.setRows(o.rows || []);
   }
+
+  /**
+   * The rows of a range are in (they all are): the contract's ensureRange.
+   * @returns {Promise<void>}
+   */
+  ensureRange() { return Promise.resolve(); }
+
+  /**
+   * Groups by the columns of a grouping state (the contract's setGrouping; the client model has no values or pivot of its own).
+   * @param {{rowGroupCols: string[]}} s
+   * @returns {void}
+   */
+  setGrouping(s) { this.setGroupBy((s && s.rowGroupCols) || []); }
 
   /**
    * Replaces every row.
@@ -286,6 +302,7 @@ export class ClientRowModel {
    * @returns {void}
    */
   refresh(reason) {
+    if (reason && typeof reason === 'object') { reason = 'refresh'; }
     const cols = this.columns.all();
     const test = rowFilter(this.filterModel, this.quickFilter, this.quickFilter ? this.columns.visible() : cols, (r, c) => this.value(r, c));
     const n = this.rows.length;
@@ -486,3 +503,11 @@ export class ClientRowModel {
       .slice(0, limit || 10000);
   }
 }
+
+registerRowModel('client', {
+  title: 'The rows in the page',
+  priority: 0,
+  match: () => true,
+  create: (o, columns) => new ClientRowModel({ columns: columns, rows: o.rows || [], clientAggregation: o.clientAggregation, getDataPath: o.getDataPath, treeData: o.treeData,
+    groupDefaultExpanded: o.groupDefaultExpanded, getRowId: o.getRowId })
+});

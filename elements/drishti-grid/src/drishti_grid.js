@@ -27,7 +27,8 @@ import { PivotState } from './drishti_pivot.js';
 import { resultColumns, cellValue } from './drishti_pivot-answer.js';
 import { GridLive } from './drishti_grid-live.js';
 import { GridEditing } from './drishti_grid-edit.js';
-import { GridModelBase, LAYOUTS, DENSITIES, rowModelFor } from './drishti_grid-model-base.js';
+import { GridModelBase, LAYOUTS, DENSITIES } from './drishti_grid-model-base.js';
+import { rowModelFor } from './drishti_row-model.js';
 import { cycleSort, filterTopic } from '../../drishti-core/src/drishti_index.js';
 
 /**

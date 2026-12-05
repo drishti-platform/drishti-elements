@@ -8311,6 +8311,64 @@ Closes it.
 
 Returns `void`.
 
+### drishti_row-model.js
+
+#### `ROW_MODEL_CAPABILITIES`
+
+The capabilities every model states, in order.
+
+#### `ROW_MODEL_METHODS`
+
+The methods every model has.
+
+#### `rowModelProblems(model)`
+
+What a model lacks of the contract.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `model` | `Object` |  |
+
+Returns `string[]`: words, empty when the model keeps the contract.
+
+#### `registerRowModel(name, spec)`
+
+Registers a row model under a name (a second registration of the name replaces the first).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `spec` | `{create: function(Object, Object): Object, match: function(Object): boolean, priority: number, title: string}` | create(options, columns) makes the model; match(options) says this model is the one for those options (default: never, the option rowModel must name it); priority orders matches (higher first, default 0) |
+
+Returns `void`.
+
+#### `unregisterRowModel(name)`
+
+Removes a registered model.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `boolean`: whether it was registered.
+
+#### `rowModelNames()`
+
+The registered models' names, highest priority first.
+
+Returns `string[]`.
+
+#### `rowModelFor(o, columns)`
+
+A grid's row model from its options: the one the option rowModel names, else the highest-priority registered model whose match(options) is true (server-side rows when there is a datasource, else the rows in the page).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | the grid's options (GridOptions) |
+| `columns` | `import('./drishti_columns.js').ColumnModel` |  |
+
+Returns `Object`: a row model.
+
 ### drishti_client-rows.js
 
 #### class `ClientRowModel`
@@ -8322,6 +8380,22 @@ The client-side row model.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `o` | `{columns: import('./drishti_columns.js').ColumnModel, rows: Object[], getRowId: function(Object, number): string, clientAggregation: boolean, treeData: boolean, getDataPath: function(Object): string[], groupDefaultExpanded: number}` | clientAggregation false: no group figure is computed here, every one is left for the server (the console's policy); treeData: the rows make a tree by their paths (drishti_tree-data.js); groupDefaultExpanded: open groups and tree nodes down to this level |
+
+##### `ClientRowModel.ensureRange()`
+
+The rows of a range are in (they all are): the contract's ensureRange.
+
+Returns `Promise&lt;void&gt;`.
+
+##### `ClientRowModel.setGrouping(s)`
+
+Groups by the columns of a grouping state (the contract's setGrouping; the client model has no values or pivot of its own).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `s` | `{rowGroupCols: string[]}` |  |
+
+Returns `void`.
 
 ##### `ClientRowModel.setRows(rows)`
 
@@ -8522,6 +8596,16 @@ The server-side row model.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `o` | `{datasource: Datasource, blockSize: number, maxBlocks: number, getRowId: function(Object, number, string[]): string, treeData: boolean, isServerSideGroup: function(Object): boolean, getServerSideGroupKey: function(Object): string, groupDefaultExpanded: number}` | blockSize default 100; maxBlocks default 50 (5,000 rows held); treeData: the server answers a tree one level at a time, isServerSideGroup(row) says a row is a node that opens, getServerSideGroupKey(row) its key at its level (the tree column shows it); groupDefaultExpanded: nodes (or row groups) open down to this level as they load (-1: all; default 0) |
+
+##### `ServerRowModel.indexOfId(id)`
+
+The display index of a row id among the rows held now (-1 when it is not loaded, filtered out or in a closed group; the source is not asked).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `number`.
 
 ##### `ServerRowModel.setSortModel(m)`
 

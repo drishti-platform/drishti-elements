@@ -17,6 +17,14 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 3.7.0 (unreleased)
+
+Grid parity track (branch `grid/parity`): capability parity with the commercial grids, in our own design.
+
+* drishti-grid (E01): the **grid benchmark**. `tools/bench/gen_rows.mjs` (a seeded generator: 20 columns, 100,000 and 1,000,000 rows as an Arrow file, 100,000 also as JSON), the page `drishti_bench.html` (the grid built through the public `Grid` API only) and the runner `tools/bench/grid_bench.py` (first paint, scroll frame times, sort, filter, group, pivot, memory; each step five times, every time also as a ratio to a calibration loop; `--against` compares with a local AG Grid Community build kept outside the repository). The 3.6.0 baseline is in `docs/BENCHMARK.md`.
+* drishti-grid (E02): the **row-model contract and registry** (`drishti_row-model.js`, no imports): `registerRowModel`, `rowModelFor`, `rowModelNames`, `rowModelProblems`, the capabilities each model states (`here`, `source` or false). The option `rowModel` names a model; without it the registered model whose `match` fits is used (a datasource: the server model, else the client model). The client and server models register themselves; `ClientRowModel` gains `capabilities`, `ensureRange` and `setGrouping`, `ServerRowModel` gains `capabilities` and `indexOfId`, and `memoryDatasource` filters and sorts with the client model's own filters and every sort key. One conformance kit (`tests/elements/row-model-kit.mjs`, 50 cases: order, filter, groups, open state, ids, events, transactions) runs over every model. The registry is a local stand-in for the kernel point `grid.rowModel`, swapped at the first sync with the modular track.
+* gallery: the Row models demo (the same rows held by the client or the server model).
+
 ## 3.6.0 (2026-12-05)
 
 * drishti-views: the pages part's icons (an alert's and a banner's) come through the painter's `library('drishti-views:icons')`, so a host that gives the part (the console's renderer, which adopts one sheet and loads nothing into its page) never has the loader add the bundle and every library sheet to the host page; lazy pages part only.

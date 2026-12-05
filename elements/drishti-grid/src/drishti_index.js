@@ -24,6 +24,7 @@ export { pivotApplyUpdates, mergeAnswer, applyValueFilters, resultColumns, cellV
 export { WELLS, VALUE_FUNCS, FUNC_LABELS, FUNC_ARGS, funcLabel, WellsModel } from './drishti_wells.js';
 export { fieldIcon, fieldGroups, pickField, openPicker } from './drishti_grid-fields.js';
 export { ViewPicker } from './drishti_grid-views.js';
+export { ROW_MODEL_CAPABILITIES, ROW_MODEL_METHODS, rowModelProblems, registerRowModel, unregisterRowModel, rowModelNames, rowModelFor } from './drishti_row-model.js';
 export { ClientRowModel } from './drishti_client-rows.js';
 export { ServerRowModel, memoryDatasource } from './drishti_server-rows.js';
 export { MAX_SCROLL_HEIGHT, columnAt, Viewport } from './drishti_viewport.js';
