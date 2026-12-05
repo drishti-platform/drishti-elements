@@ -19,14 +19,18 @@ export * from '../../drishti-chart-core/src/drishti_index.js';
 export * from '../../drishti-chart-kinds/src/drishti_index.js';
 export * from '../../drishti-chart-panels/src/drishti_index.js';
 export * from '../../drishti-chart-vega/src/drishti_index.js';
+export * from '../../drishti-maps/src/drishti_index.js';
+export * from '../../drishti-chart-maps/src/drishti_index.js';
 import * as m0 from '../../drishti-chart-core/src/drishti_index.js';
 import * as m1 from '../../drishti-chart-kinds/src/drishti_index.js';
 import * as m2 from '../../drishti-chart-panels/src/drishti_index.js';
 import * as m3 from '../../drishti-chart-vega/src/drishti_index.js';
+import * as m4 from '../../drishti-maps/src/drishti_index.js';
+import * as m5 from '../../drishti-chart-maps/src/drishti_index.js';
 
 /**
  * Starts the libraries this old name holds (the pack calls it when it loads; each was started as it loaded, and defines what it defines once).
  * @param {Window} root
  * @returns {void}
  */
-export function install(root) { [m0, m1, m2, m3].forEach((m) => { if (m.install) { m.install(root); } }); }
+export function install(root) { [m0, m1, m2, m3, m4, m5].forEach((m) => { if (m.install) { m.install(root); } }); }

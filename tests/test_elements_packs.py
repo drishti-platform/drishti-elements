@@ -118,7 +118,7 @@ def test_the_runtime_table_names_the_pack_and_its_parts(tree):
     assert members["drishti-tree"] == ["drishti-tree-core", "drishti-tree-grid", "drishti-tree-spans", "drishti-tree-decomposition"]
     assert members["drishti-grid"] == ["drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"]
     assert members["drishti-inputs"] == ["drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code", "drishti-inputs-forms", "drishti-inputs-filters"]
-    assert members["drishti-chart"] == ["drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega"]
+    assert members["drishti-chart"] == ["drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-maps", "drishti-chart-maps"]
     assert '"alias": ["drishti-inputs-approval"]' in real, "the approval part of drishti-inputs became a library: the table keeps the old part as its alias"
     assert real.count('"provides"') == 1 and '"provides": {"tree.layout": ["grid"]}' in real, "M08: the tree grid is the one library that adds to a registry point so far"
     assert '"needs": ["tree.layout"]' in real

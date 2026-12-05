@@ -22,12 +22,8 @@
        "value": { "field": "ead", "title": "Exposure (EAD)", "format": "money" },
        "metrics": [{ "field": "ead", "title": "Exposure (EAD)", "format": "money" }, { "field": "cpty", "title": "Counterparties", "format": "integer" }],
        "scale": { "type": "quantile", "classes": 5 }, "bubbles": { "field": "trades" }, "drill": "regions" } */
-import { registerKind } from './drishti_chart-spec.js';
-import { fieldOf, num, quantileBreaks, classOf } from './drishti_chart-data.js';
-import { rampColour, alpha, formatterFor, textStyle, blend } from './drishti_chart-theme.js';
-import { findPlace, fitView, locate } from './drishti_chart-geo.js';
-import { bounds } from './drishti_chart-regions.js';
-import { rowId } from './drishti_chart-kinds.js';
+import { registerKind, fieldOf, num, quantileBreaks, classOf, rampColour, alpha, formatterFor, textStyle, blend, rowId } from '../../drishti-chart-core/src/drishti_index.js';
+import { findPlace, fitView, locate, bounds } from '../../drishti-maps/src/drishti_index.js';
 
 /**
  * The metrics a map offers (its picker): the spec's metrics, or its value alone.

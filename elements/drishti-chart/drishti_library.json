@@ -10,7 +10,9 @@
     "drishti-chart-core",
     "drishti-chart-kinds",
     "drishti-chart-panels",
-    "drishti-chart-vega"
+    "drishti-chart-vega",
+    "drishti-maps",
+    "drishti-chart-maps"
   ],
   "css": [
     "elements/drishti-chart/drishti_chart.css"
@@ -25,7 +27,10 @@
   "parts": {
     "geo": {
       "file": "drishti_chart-geohelper.js",
-      "entry": "src/drishti_geohelper.js",
+      "alias": [
+        "drishti-maps"
+      ],
+      "css": [],
       "budget": {
         "js": 14400
       }
@@ -43,7 +48,7 @@
   },
   "indexOrder": 6,
   "budget": {
-    "js": 324000
+    "js": 340000
   },
   "legacySheets": {
     "elements/drishti-chart/drishti_chart.css": [
@@ -58,6 +63,8 @@
     "drishti-chart-core",
     "drishti-chart-kinds",
     "drishti-chart-panels",
-    "drishti-chart-vega"
+    "drishti-chart-vega",
+    "drishti-maps",
+    "drishti-chart-maps"
   ]
 }

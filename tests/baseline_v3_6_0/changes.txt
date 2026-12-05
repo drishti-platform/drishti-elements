@@ -52,3 +52,5 @@ elements/drishti-chart/src/drishti_chart-panels.js   # M06: the finite-number te
 elements/drishti-chart/src/drishti_chart-report.js   # M06: the finite-number test from the kernel
 elements/drishti-chart/src/drishti_chart-kinds.js   # M06: frame, yAxisOf and xAxisOf are exported to the other chart libraries: typed JSDoc
 elements/drishti-chart/src/drishti_index.js   # M06: the entry is split among the entries of the four fine libraries (the old name's is generated); the registrations and install go with their kinds
+elements/drishti-chart/src/drishti_chart-view.js   # M07: the map's view is asked of the kind (a kind may bring a view), not imported
+elements/drishti-chart/src/drishti_chart-spec.js   # M07: a kind may bring a view (documented)

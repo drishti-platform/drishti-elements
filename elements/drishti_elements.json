@@ -553,7 +553,9 @@
         "drishti-chart-core",
         "drishti-chart-kinds",
         "drishti-chart-panels",
-        "drishti-chart-vega"
+        "drishti-chart-vega",
+        "drishti-maps",
+        "drishti-chart-maps"
       ],
       "css": [
         "elements/drishti-chart/drishti_chart.css"
@@ -568,7 +570,10 @@
       "parts": {
         "geo": {
           "file": "drishti_chart-geohelper.js",
-          "entry": "src/drishti_geohelper.js"
+          "alias": [
+            "drishti-maps"
+          ],
+          "css": []
         },
         "report": {
           "file": "drishti_chart-report.js",
@@ -591,7 +596,9 @@
         "drishti-chart-core",
         "drishti-chart-kinds",
         "drishti-chart-panels",
-        "drishti-chart-vega"
+        "drishti-chart-vega",
+        "drishti-maps",
+        "drishti-chart-maps"
       ]
     },
     "drishti-chart-core": {
@@ -612,7 +619,6 @@
         "vendor/echarts/echarts.min.js"
       ],
       "assets": [
-        "vendor/echarts/maps/",
         "vendor/echarts-gl/"
       ],
       "elements": [
@@ -626,6 +632,18 @@
       "requires": [
         "drishti-core",
         "drishti-chart-core"
+      ],
+      "css": []
+    },
+    "drishti-chart-maps": {
+      "title": "The chart's map kind and its view: a choropleth of the world, then a country's first-level regions, with the ranking and table modes, the breadcrumb, the drill and Explain on a place",
+      "summary": "The chart's map kind and MapView (ranking and table modes)",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-inputs",
+        "drishti-chart-core",
+        "drishti-maps"
       ],
       "css": []
     },
@@ -658,6 +676,19 @@
         "drishti-chart-core"
       ],
       "css": []
+    },
+    "drishti-maps": {
+      "title": "Geography with no chart: the projections (Equal Earth, Albers, a fitted conic), the world's continents and sub-regions, the loader of the vendored Natural Earth shapes (the world and every country's first-level regions, read on demand) and the map helper a view's map panels draw with",
+      "summary": "Map projections, the world's regions, the shape loader and the map helper",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-chart-panels"
+      ],
+      "css": [],
+      "assets": [
+        "vendor/echarts/maps/"
+      ]
     },
     "drishti-graph": {
       "title": "The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel",

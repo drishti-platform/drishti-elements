@@ -1,0 +1,17 @@
+{
+  "name": "drishti-chart-maps",
+  "title": "The chart's map kind and its view: a choropleth of the world, then a country's first-level regions, with the ranking and table modes, the breadcrumb, the drill and Explain on a place",
+  "summary": "The chart's map kind and MapView (ranking and table modes)",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-inputs",
+    "drishti-chart-core",
+    "drishti-maps"
+  ],
+  "css": [],
+  "indexOrder": 6,
+  "budget": {
+    "js": 45000
+  }
+}

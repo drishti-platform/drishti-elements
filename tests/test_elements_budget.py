@@ -66,8 +66,8 @@ def test_the_budgets_are_the_ones_the_test_dictionaries_held_at_3_6_0():
     """The move of the budgets into the manifests changed no number (M01): the sum and the count of each kind are pinned."""
     ten = {n: b for n, b in BUNDLES.items() if n in ("drishti-core", "drishti-inputs", "drishti-chart", "drishti-grid", "drishti-tree", "drishti-graph",
                                                          "drishti-designer", "drishti-data", "drishti-events", "drishti-views")}
-    assert (len(ten), sum(ten.values())) == (10, 2_645_000), "the budgets of the ten libraries of 3.6.0 (the old names, whether packs or not; M04: the core, now a pack of six, 245,000 -> 270,000; M06: the chart, now a pack of four, 320,000 -> 324,000)"
-    assert len(BUNDLES) == 37, "M06 drishti-chart-core, -kinds, -panels, -vega and -report, M08 drishti-tree-core, -grid, -spans, -decomposition and -sequence, M05 six drishti-inputs-* (core, dates, code, forms, filters, approval), M03 added drishti-tables, -grid-model, -grid-view, -grid-ag and -grid-live, M04 drishti-kernel, -values, -visual, -keys, -resize and -app; each package that adds a library adds its budget in its manifest"
+    assert (len(ten), sum(ten.values())) == (10, 2_661_000), "the budgets of the ten libraries of 3.6.0 (the old names, whether packs or not; M04: the core, now a pack of six, 245,000 -> 270,000; M06: the chart, now a pack of four, 320,000 -> 324,000; M07: with the maps' two libraries and the geo helper, 340,000)"
+    assert len(BUNDLES) == 39, "M07 drishti-maps and drishti-chart-maps, M06 drishti-chart-core, -kinds, -panels, -vega and -report, M08 drishti-tree-core, -grid, -spans, -decomposition and -sequence, M05 six drishti-inputs-* (core, dates, code, forms, filters, approval), M03 added drishti-tables, -grid-model, -grid-view, -grid-ag and -grid-live, M04 drishti-kernel, -values, -visual, -keys, -resize and -app; each package that adds a library adds its budget in its manifest"
     assert (len(SHEETS), sum(SHEETS.values())) == (4, 21_000)
     assert len(PARTS) == 24
 

@@ -1,0 +1,18 @@
+{
+  "name": "drishti-maps",
+  "title": "Geography with no chart: the projections (Equal Earth, Albers, a fitted conic), the world's continents and sub-regions, the loader of the vendored Natural Earth shapes (the world and every country's first-level regions, read on demand) and the map helper a view's map panels draw with",
+  "summary": "Map projections, the world's regions, the shape loader and the map helper",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-chart-panels"
+  ],
+  "css": [],
+  "assets": [
+    "vendor/echarts/maps/"
+  ],
+  "indexOrder": 6,
+  "budget": {
+    "js": 70000
+  }
+}

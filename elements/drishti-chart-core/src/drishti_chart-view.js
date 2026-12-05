@@ -27,7 +27,6 @@ import { rowsOf } from './drishti_chart-data.js';
 import { chartTheme, formatterFor } from './drishti_chart-theme.js';
 import { tooltipElement, dataTable, legendElement, markSelection, addZoom, dragBrush, rectBrush, idsInBox, valueText } from './drishti_chart-parts.js';
 import { FrameBar, frameValues, frameRows, reducedMotion } from './drishti_chart-frames.js';
-import { MapView } from './drishti_map-view.js';
 import { Studio } from './drishti_chart-studio.js';
 import { ChartIO } from './drishti_chart-io.js';
 
@@ -155,7 +154,7 @@ export class Chart extends ChartIO {
       if (this.pinned !== undefined) { this.pointAt(this.pinned); }
     });
     this.ro.observe(this.canvas);
-    if (this.spec.kind === 'map') { this.map = this.map ? this.map.remount() : new MapView(this); } else { this.map = null; }
+    if (this.hasView()) { this.map = this.map ? this.map.remount() : kindOf(this.spec.kind).view(this); } else { this.map = null; }
   }
 
   /**
@@ -168,13 +167,16 @@ export class Chart extends ChartIO {
     this.rawSpec = spec;
     this.spec = normalizeSpec(spec);
     if (o && o.draw === false) { return Promise.resolve(); }
-    const wasMap = !!this.map, isMap = this.spec.kind === 'map';
+    const wasMap = !!this.map, isMap = this.hasView();
     if (wasMap !== isMap) { this.map = null; this.mount(); }
     this.hidden.clear();
     this.ready = this.load();
     this.emit('kindChanged', { kind: this.spec.kind });
     return this.ready;
   }
+
+  /** @private true when the spec's kind brings a view of its own (the map's: drishti-chart-maps registers it with the kind) */
+  hasView() { const k = kindOf(this.spec.kind); return !!(k && typeof k.view === 'function'); }
 
   /** @private reads the spec's data (inline, or from its source) and draws */
   load() {

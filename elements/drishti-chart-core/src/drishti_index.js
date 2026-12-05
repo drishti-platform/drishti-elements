@@ -20,7 +20,6 @@
    studio modes and the map's ranking and table modes. The other kinds are drishti-chart-kinds, the painter's charts drishti-chart-panels,
    Vega-Lite drishti-chart-vega. A domain library registers its kinds (registerKind). */
 import { registerAxisKinds, buildLayers } from './drishti_chart-kinds.js';
-import { registerMapKind } from './drishti_chart-map.js';
 import { registerKind, kindOf } from './drishti_chart-spec.js';
 import { rowsOf } from './drishti_chart-data.js';
 import { defineChartElement } from './drishti_chart-element.js';
@@ -34,13 +33,7 @@ export { rowId, frame, xAxisOf, yAxisOf, heatScale, seriesDefs, annotationMarks,
 export { trackValues, trackColour, categoryCells, addTracks } from './drishti_chart-tracks.js';
 export { segmentOf, scatterOverlays } from './drishti_chart-overlays.js';
 export { frameValues, frameRows, reducedMotion, FrameBar } from './drishti_chart-frames.js';
-export { equalEarth, albers, plateCarree, projectGeometry, coreExtent, countryProjection, US_INSETS, prepareRegions, prepareWorld, findPlace, locate,
-  createGeoLoader, holdAntimeridian, fitView } from './drishti_chart-geo.js';
-export { WORLD_REGIONS } from './drishti_world-regions.js';
-export { REGION_START_LEVELS, isRegionLevel, regionOf, regionName, prepareRegionLevel, bounds } from './drishti_chart-regions.js';
-export { mapMetrics, placeValues, mapScale, ranking, buildMap, registerMapKind } from './drishti_chart-map.js';
 export { valueText, tooltipElement, dataTable, legendElement, markSelection, addZoom, dragBrush, rangeBrush, rectBrush, idsInBox, svgOf } from './drishti_chart-parts.js';
-export { MAP_MODES, geoLoader, MapView } from './drishti_map-view.js';
 export { Studio } from './drishti_chart-studio.js';
 export { TABLE_CHART_KINDS, TABLE_CHART_SERIES, tableChartData, tableChartSpec, TableChart, openTableChart } from './drishti_chart-table.js';
 export { CHART_EVENTS, CHART_MODES, Chart } from './drishti_chart-view.js';
@@ -52,7 +45,6 @@ export { selectionTopic, filterTopic, linkGrid, publishSelection } from '../../d
 export { CHART_ELEMENT, defineChartElement, chartIn } from './drishti_chart-element.js';
 
 registerAxisKinds();
-registerMapKind();
 registerKind('layer', { label: 'layers', cartesian: true, build: (spec, rows, env) => buildLayers(spec, rows, env, kindOf, (l) => rowsOf(l.data)) });
 
 /**
