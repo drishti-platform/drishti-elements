@@ -2432,7 +2432,7 @@
     var h = __lib("drishti-core").h;
     var say = __m["src/drishti_views-cells.js"].say;
     var requestText = __m["src/drishti_views-state.js"].requestText;
-    const CONTROL_KINDS = Object.freeze(['dropdown', 'cascading', 'top-n', 'multi-select', 'toggle', 'segmented', 'date', 'date-range', 'number-range', 'slider', 'search']);
+    const CONTROL_KINDS = Object.freeze(['dropdown', 'cascading', 'top-n', 'multi-select', 'toggle', 'segmented', 'date', 'date-range', 'number-range', 'slider', 'search', 'text']);
     const rng = (d) => { const a = parseFloat(d.min), b = parseFloat(d.max); return isFinite(a) && isFinite(b) && b > a; };
     const TYPING_PAUSE_MS = 250;
     const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -2602,7 +2602,7 @@
           set = () => { const p = cur().split('..'), active = rootActive(a); if (active !== a) { a.value = p[0] || ''; } if (active !== z) { z.value = p[1] || ''; } };
           u.slot.append(a, h(doc, 'span', { cls: 'dv-ctl-dash', text: '–', attrs: { 'aria-hidden': 'true' } }), z);
         } else {
-          const q = h(doc, 'input', { cls: 'di-field dv-ctl-search', attrs: { type: 'search', id: u.id, autocomplete: 'off', spellcheck: 'false', placeholder: say(m, 'ctlSearch'), 'aria-labelledby': u.id + '-l' } });
+          const q = h(doc, 'input', { cls: 'di-field dv-ctl-search', attrs: { type: kind === 'text' ? 'text' : 'search', id: u.id, autocomplete: 'off', spellcheck: 'false', placeholder: kind === 'text' ? null : say(m, 'ctlSearch'), 'aria-labelledby': u.id + '-l' } });
           q.addEventListener('input', () => put(q.value, TYPING_PAUSE_MS));
           q.addEventListener('change', () => put(q.value, 0));
           focusEl = q;

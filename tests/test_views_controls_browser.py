@@ -47,7 +47,8 @@ window.__make = (ctl) => {
       { id: 'notional', kind: 'number-range', label: 'Notional', min: '0', max: '1000000', value: ctl.notional || '', reads: ['strip'] },
       { id: 'tenor', kind: 'slider', label: 'Tenor', min: '0', max: '30', step: '1', range: true, value: ctl.tenor || '', reads: ['strip'] },
       { id: 'top', kind: 'top-n', label: 'Top', options: [opt('5'), opt('10')], value: ctl.top || '10', required: true, reads: ['strip'] },
-      { id: 'q', kind: 'search', label: 'Event', value: ctl.q || '', reads: ['strip'] }] };
+      { id: 'q', kind: 'search', label: 'Event', value: ctl.q || '', reads: ['strip'] }].concat(ctl.note === undefined ? [] :
+      [{ id: 'note', kind: 'text', label: 'Note', value: ctl.note, reads: ['strip'] }]) };
 };
 """
 
@@ -110,6 +111,17 @@ def test_the_controls_are_drawn_in_their_places_and_the_given_values_set_them(br
         assert got["kinds"] == {"legs": True, "when": True, "asset": True, "side": 3, "status": True, "on": True, "notional": 2, "tenor": 2, "top": ["5", "10"], "q": True}
         assert got["w"]["held"] and got["w"]["tops"][0:2] == got["w"]["tops"][2:4]          # held in the first paint: nothing moved when the components came
         assert got["w"]["binds"] == []                                                       # drawing asks for nothing
+    with_page(browsers, body)
+
+
+def test_a_text_control_is_a_plain_text_input_with_its_starting_value_and_a_search_control_is_a_search_landmark(browsers):
+    async def body(pg):
+        await pg.evaluate("window.__paint('note=ford')")
+        got = await pg.evaluate(f"""() => {{ const t = {R}.querySelector('[data-ctl=note]'), q = {R}.querySelector('[data-ctl=q]');
+            return {{ type: t.querySelector('input').type, value: t.querySelector('input').value, placeholder: t.querySelector('input').hasAttribute('placeholder'),
+              role: t.getAttribute('role'), kind: t.getAttribute('data-kind'), label: {R}.getElementById(t.getAttribute('aria-labelledby')).textContent,
+              searchType: q.querySelector('input').type, searchRole: q.getAttribute('role') }}; }}""")
+        assert got == {"type": "text", "value": "ford", "placeholder": False, "role": "group", "kind": "text", "label": "Note", "searchType": "search", "searchRole": "search"}
     with_page(browsers, body)
 
 
