@@ -228,7 +228,10 @@ def test_frames_strip_panel_provenance_old_frames_unknown_ops_deleted_and_restor
         assert any(e["type"] == "patch" for e in await pg.evaluate("window.__harness.events"))
         await pg.evaluate("() => window.__harness.handle.patch({ seq: 4121, patches: [{ op: 'provenance', provenance: Object.assign({}, window.__harness.handle.viewModel.provenance, { stale: true, partial: true, missing: ['node-b did not answer'] }) }] })")
         await frame(pg)
-        assert await ev(pg, "[R.querySelector('.dv-stale-chip').textContent, R.querySelector('.dv-banner li').textContent]") == ["stale", "node-b did not answer"]
+        await pg.wait_for_function("() => { const R = " + ROOT + "; return R.querySelectorAll('.dv-banner').length === 2; }")      # the banners are drawn by the lazy pages part, in the console's words
+        got = await ev(pg, "[R.querySelector('.dv-stale-chip').textContent, [...R.querySelectorAll('.dv-banner')].map((b) => [b.getAttribute('role'), b.textContent])]")
+        assert got[0] == "stale" and got[1][0] == ["alert", "Partial: not every server that holds this page's data answered (node-b did not answer). The totals and rows leave out what it holds; the page is whole again when it is back."]
+        assert got[1][1][0] == "alert" and " is behind: its last new data was " in got[1][1][1] and got[1][1][1].endswith(". What you see may be out of date.")
         await pg.evaluate("() => window.__harness.handle.patch(window.__harness.vectors.frames.find((x) => x.id === 'F002').frame.patches.slice(0, 1))")
         await frame(pg)
         assert await ev(pg, "[R.querySelector('.dv-view').classList.contains('dv-frozen'), R.querySelector('.dv-deleted').getAttribute('role')]") == [True, "alert"]
@@ -251,8 +254,20 @@ def test_computing_stale_waiting_and_a_partial_view(browsers):
         assert got["booked"][0] == "ready" and got["booked"][1].startswith("Computing")      # the strip says it while the last result stays under it
         assert got["orders"] == [True, "orders-service · 2026-11-19T09:20:00Z"]
         assert got["waits"] == ["waiting", "pick a region to see its countries"]
-        assert got["banner"] == "Part of this view did not answerNode-b did not answer".replace("Node", "node")
+        assert got["banner"] == "Partial: not every server that holds this page's data answered (node-b did not answer). The totals and rows leave out what it holds; the page is whole again when it is back."
     run(browsers, body, "view=V007")
+
+
+def test_a_cell_with_a_route_is_a_link_to_the_hosts_address(browsers):
+    async def body(pg):
+        await pg.evaluate("""() => { const H = window.__harness, v = JSON.parse(JSON.stringify(H.vectors.views[0].view));
+            v.panels = [{ id: 'boards', kind: 'table', title: 'Boards', area: 'main', inferred: false, empty: false, data: { columns: ['Board', 'Version'], numeric: [false, true],
+              rows: [{ cells: [{ label: 'Board', text: 'Rates overview', route: { route: 'board', args: { id: 'b1' } } }, { label: 'Version', text: '3' }], highlight: false, path: '$.boards[0]' }] } }];
+            v.strip = []; v.keys = []; window.__routes = []; document.addEventListener('drishti-route', () => 0);
+            return H.paint(v, { links: { route: (r) => '/genui/boards/' + r.args.id } }); }""")
+        await pg.wait_for_function("() => { const R = " + ROOT + "; return !!R.querySelector('[data-panel=boards] a.dv-link'); }")
+        assert await ev(pg, "[R.querySelector('[data-panel=boards] a.dv-link').getAttribute('href'), R.querySelector('[data-panel=boards] a.dv-link').textContent, R.querySelector('[data-panel=boards] a.dv-link').dataset.route]") == ["/genui/boards/b1", "Rates overview", "board"]
+    run(browsers, body, "view=V001")
 
 
 def test_cards_links_navigation_in_place_and_the_function_keys(browsers):
