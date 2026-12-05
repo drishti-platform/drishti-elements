@@ -53,7 +53,7 @@ def built(tmp_path_factory):
 # what only the release tree holds, and why: the ES modules and bundles (the pack is ONE bundled file), declarations and the per-library
 # and per-theme sheets (the pack folds them into its one sheet), the gallery and the project's own files
 DIST_ONLY = re.compile(r"^(elements/drishti-[\w-]+/(src/(?!drishti_graph-layout-solve|drishti_data-compute|drishti_arrow)[^/]+|drishti_\w+\.js|[^/]+\.d\.ts|[^/]+\.css)"
-                       r"|elements/drishti_elements\.json|css/.*|themes/.*|gallery/.*|config/.*|brand/.*|data/.*|tools/.*|drishti-elements\.json"
+                       r"|elements/drishti_elements\.json|css/.*|themes/.*|gallery/.*|config/.*|brand/.*|data/.*|tools/.*|drishti-elements\.json|drishti-elements\.importmap\.json"
                        r"|LICENSE|README\.md|CHANGELOG\.md|vendor/VENDOR\.md|vendor/echarts/(echarts[^/]*|LICENSE|NOTICE))$")
 
 

@@ -64,6 +64,7 @@ def cmd_dist(a) -> int:
         return 1
     for p, size in made:
         print(f"{p}  {human(size)}")
+    print(f"{dist.IMPORTMAP}  script-src {dist.import_map_hash((made[0][0] / dist.IMPORTMAP).read_bytes())}")
     return 0
 
 

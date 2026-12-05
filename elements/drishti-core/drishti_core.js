@@ -409,7 +409,7 @@
   __m["src/drishti_loader.js"] = (function () {
     var MANIFEST = __m["src/drishti_manifest.js"].MANIFEST;
     var url = __m["src/drishti_base.js"].url;
-    const state = { base: null, staticBase: null, pending: {}, modules: null, endpoints: {}, extra: {} };
+    const state = { base: null, staticBase: null, pending: {}, modules: null, endpoints: {}, extra: {}, mode: 'classic', styles: 'link', mods: {} };
     function root() { return typeof window !== 'undefined' ? window : globalThis; }
     function registry() {
       const r = root(), D = r.Drishti = r.Drishti || {}, E = D.elements = D.elements || {};
@@ -417,6 +417,14 @@
       return E;
     }
     function configure(o) {
+      if (o.mode !== undefined) {
+        if (o.mode !== 'classic' && o.mode !== 'module') { throw new Error("configure: mode is 'classic' or 'module', not " + o.mode); }
+        state.mode = o.mode;
+      }
+      if (o.styles !== undefined) {
+        if (o.styles !== 'link' && o.styles !== 'none') { throw new Error("configure: styles is 'link' or 'none', not " + o.styles); }
+        state.styles = o.styles;
+      }
       if (o.base) { state.base = o.base.replace(/\/?$/, '/'); }
       if (o.staticBase) { state.staticBase = o.staticBase.replace(/\/?$/, '/'); }
       if (o.endpoints) { Object.assign(state.endpoints, o.endpoints); }
@@ -427,7 +435,7 @@
       o = o || {};
       const bundle = o.bundle || o.entry;
       if (!bundle) { throw new Error('register ' + name + ': the bundle (the file that registers the library) is required'); }
-      state.extra[name] = { bundle: bundle, requires: o.requires || [], uses: o.uses || [], provides: o.provides || {}, legacy: o.legacy || [], css: o.css || [], scripts: o.scripts || [], module: o.module || 'core', own: o.base || null };
+      state.extra[name] = { bundle: bundle, requires: o.requires || [], uses: o.uses || [], provides: o.provides || {}, legacy: o.legacy || [], css: o.css || [], scripts: o.scripts || [], module: o.module || 'core', own: o.base || null, esm: o.esm || null };
     }
     function lib(name) { return MANIFEST.libraries[name] || state.extra[name]; }
     function providerLibraries(point) {
@@ -474,7 +482,7 @@
       visit(name, []);
       return out;
     }
-    function loaded(name) { return registry().libs[name] || null; }
+    function loaded(name) { return registry().libs[name] || state.mods[name] || null; }
     function addCss(doc, href) {
       if (doc.querySelector('link[data-drishti-elements="' + href + '"]')) { return; }
       if (doc.querySelector('link[rel~="stylesheet"][href$="/drishti-elements.css"], link[rel~="stylesheet"][href="drishti-elements.css"]')) { return; }   // a pack's one stylesheet has every library's rules
@@ -488,25 +496,50 @@
       l.setAttribute('data-drishti-elements', href);
       doc.head.appendChild(l);
     }
-    function loadOne(name) {
+    function sheets(l, doc) {
+      if (state.styles !== 'none' && doc && doc.head) { l.css.forEach((c) => addCss(doc, staticBase() + c + '?v=' + MANIFEST.elements)); }
+    }
+    function folder(l) { return l.own ? l.own.replace(/\/?$/, '/') : base(); }
+    function startOne(name) {
       const l = lib(name), r = root();
       const doc = r.document;
-      if (doc && doc.head && (!loaded(name) || state.base || registry().base)) { l.css.forEach((c) => addCss(doc, staticBase() + c + '?v=' + MANIFEST.elements)); }
+      if (doc && doc.head && (!loaded(name) || state.base || registry().base)) { sheets(l, doc); }
       if (loaded(name)) { return Promise.resolve(loaded(name)); }
       if (state.pending[name]) { return state.pending[name]; }
+      const holder = Object.keys(state.pending).filter((k) => (lib(k).legacy || []).indexOf(name) >= 0)[0];     // a pack on the way holds it: its file is the library
+      if (holder) { return state.pending[holder].then(() => loaded(name)); }
       if (!doc) { return Promise.reject(new Error('load: ' + name + ' is not loaded, and there is no page to load it into (under Node: require its bundle)')); }
-      const engine = (l.scripts || []).reduce((p, src) => p.then(() => loadScript(staticBase() + src)), Promise.resolve());
-      state.pending[name] = engine.then(() => new Promise((resolve, reject) => {
+      const engine = (l.scripts || []).map((src) => loadScript(staticBase() + src));
+      const own = new Promise((resolve, reject) => {
         const s = doc.createElement('script');
-        s.src = (l.own ? l.own.replace(/\/?$/, '/') : base()) + l.bundle + '?v=' + MANIFEST.elements;
+        s.src = folder(l) + l.bundle + '?v=' + MANIFEST.elements;
         s.async = false;
         s.setAttribute('data-drishti-library', name);
-        s.onload = () => { delete state.pending[name]; const api = loaded(name); if (api) { resolve(api); } else { reject(new Error(name + ' loaded but did not register itself')); } };
-        s.onerror = () => { delete state.pending[name]; reject(new Error('Could not load ' + name + ' ' + MANIFEST.elements + ' from ' + s.src)); };
+        s.onload = () => { const api = loaded(name); if (api) { resolve(api); } else { reject(new Error(name + ' loaded but did not register itself')); } };
+        s.onerror = () => { reject(new Error('Could not load ' + name + ' ' + MANIFEST.elements + ' from ' + s.src)); };
         doc.head.appendChild(s);
-      }));
-      state.pending[name].catch(() => { delete state.pending[name]; });
-      return state.pending[name];
+      });
+      const p = state.pending[name] = Promise.all(engine.concat([own])).then((all) => { delete state.pending[name]; return all[all.length - 1]; });
+      p.catch(() => { delete state.pending[name]; });
+      return p;
+    }
+    function importOne(name) {
+      const l = lib(name), r = root(), doc = r.document;
+      sheets(l, doc);
+      if (state.mods[name]) { return Promise.resolve(state.mods[name]); }
+      if (state.pending[name]) { return state.pending[name]; }
+      const entry = l.esm || (l.own ? null : l.entry);
+      if (!entry) { return Promise.reject(new Error('load: ' + name + ' has no module entry file (register it with esm: "<path>")')); }
+      const engine = (l.scripts || []).map((src) => loadScript(staticBase() + src));
+      const addr = url(folder(l) + entry + '?v=' + MANIFEST.elements);
+      const p = state.pending[name] = Promise.all(engine.concat([import(/* @vite-ignore */ addr)])).then((all) => {
+        delete state.pending[name];
+        const ns = all[all.length - 1];
+        state.mods[name] = ns;
+        return ns;
+      });
+      p.catch(() => { delete state.pending[name]; });
+      return p.catch((e) => { throw new Error('Could not load ' + name + ' ' + MANIFEST.elements + ' from ' + addr + ': ' + (e && e.message || e)); });
     }
     function staticUrl(path) { return staticBase() + String(path).replace(/^\//, ''); }
     const scripts = {};
@@ -559,7 +592,8 @@
       try { order = []; list.forEach((n) => requirements(n).forEach((x) => { if (order.indexOf(x) < 0) { order.push(x); } })); } catch (e) { return Promise.reject(e); }
       const no = order.map(refused).filter(Boolean);
       if (no.length) { return Promise.reject(new Error(no[0])); }
-      return order.reduce((p, n) => p.then(() => loadOne(n)), Promise.resolve()).then(() => Array.isArray(names) ? list.map(loaded) : loaded(names));
+      const start = state.mode === 'module' ? importOne : startOne;
+      return Promise.all(order.map(start)).then(() => Array.isArray(names) ? list.map(loaded) : loaded(names));
     }
     return { "configure": configure, "endpoint": endpoint, "register": register, "providerLibraries": providerLibraries, "refused": refused, "manifest": manifest, "ELEMENTS_VERSION": ELEMENTS_VERSION, "libraryVersion": libraryVersion, "requirements": requirements, "loaded": loaded, "staticUrl": staticUrl, "loadScript": loadScript, "loadStyle": loadStyle, "loadPart": loadPart, "load": load };
   })();

@@ -57,6 +57,7 @@
   function finish(state) {
     const E = window.Drishti && window.Drishti.elements;
     report.libs = E ? Object.keys(E.libs || {}) : [];
+    report.order = report.libs.slice();                                    // the order the libraries ran in (the registry keeps insertion order)
     const reg = (E && E.registry) || {};
     Object.keys(reg).forEach((p) => { report.registry[p] = Object.keys(reg[p]); });
     report.sheets = Array.prototype.map.call(document.styleSheets, (s) => ({ href: s.href ? new URL(s.href).pathname : '', rules: (s.cssRules || []).length, draws: draws(s) }));
@@ -70,6 +71,7 @@
   core.onerror = () => { report.error = 'the kernel bundle did not load'; finish('failed'); };
   core.onload = () => {
     const loader = window.Drishti.elements.kernel;
+    if (params.get('mode') || params.get('styles')) { loader.configure({ mode: params.get('mode') || 'classic', styles: params.get('styles') || 'link' }); }     // ?mode=module&styles=none: the loader's other settings
     const known = loader.manifest().libraries;
     const wanted = KERNELS.indexOf(lib) >= 0 ? KERNELS.filter((n) => known[n])[0] : lib;    // the kernel alone: its own sheets, nothing else
     const sheets = () => Promise.all(Array.prototype.map.call(document.querySelectorAll('link[rel="stylesheet"]'),
