@@ -1,0 +1,11 @@
+{
+  "name": "drishti-views-spec",
+  "title": "The specification of views: the pinned copy of contract 1.x (drishti-rachana's spec/1/viewmodel.schema.json), its validator (normal and strict, the bounds, the refused keys) and the fluent builders of views and frames. No DOM, no other library: it runs under Node and on a server as in a page",
+  "summary": "The contract of views: schema, validator and builders (no DOM)",
+  "entry": "src/drishti_index.js",
+  "requires": [],
+  "budget": {
+    "js": 57000
+  },
+  "indexOrder": 9
+}

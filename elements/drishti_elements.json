@@ -921,6 +921,12 @@
       ],
       "css": []
     },
+    "drishti-icons": {
+      "title": "The one icon library of Drishti Elements: one set (Bootstrap Icons, MIT), drawn as aria-hidden SVG in the colour of the text beside it, on a 16 by 16 grid; Rachana's closed set of icon names names them semantically, a host may draw any Bootstrap Icons id",
+      "summary": "The icon library",
+      "entry": "src/drishti_icons.js",
+      "requires": []
+    },
     "drishti-views": {
       "title": "Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the <elements-view> element; the fluent builders of views and frames; the registry of panel kinds",
       "summary": "Whole screens from a ViewModel: the specification and its validator, the painter and every kind (tables, dense screens, threads and board, select: multi), live frames, <elements-view>, the builders",
@@ -929,7 +935,10 @@
         "fixtures/fire_cases.json": "tests/support/fire_cases.json"
       },
       "requires": [
-        "drishti-core"
+        "drishti-core",
+        "drishti-views-spec",
+        "drishti-views-core",
+        "drishti-views-kinds"
       ],
       "css": [
         "elements/drishti-views/drishti_views.css"
@@ -937,56 +946,225 @@
       "parts": {
         "threads": {
           "file": "drishti_views-threads.js",
-          "entry": "src/drishti_threads.js",
           "css": [
             "elements/drishti-views/drishti_views-threads.css"
+          ],
+          "alias": [
+            "drishti-views-threads"
           ]
         },
         "board": {
           "file": "drishti_views-board.js",
-          "entry": "src/drishti_board.js",
           "css": [
             "elements/drishti-views/drishti_views-board.css"
+          ],
+          "alias": [
+            "drishti-views-board"
           ]
         },
         "makers": {
           "file": "drishti_views-makers.js",
-          "entry": "src/drishti_makers.js"
+          "alias": [
+            "drishti-views-makers"
+          ]
         },
         "dense": {
           "file": "drishti_views-dense.js",
-          "entry": "src/drishti_dense.js"
+          "alias": [
+            "drishti-views-dense"
+          ]
         },
         "tabletools": {
           "file": "drishti_views-tabletools.js",
-          "entry": "src/drishti_tabletools.js"
+          "alias": [
+            "drishti-views-tabletools"
+          ]
         },
         "pages": {
           "file": "drishti_views-pages.js",
-          "entry": "src/drishti_pages.js",
           "css": [
             "elements/drishti-views/drishti_views-pages.css"
+          ],
+          "alias": [
+            "drishti-views-pages"
           ]
         },
         "icons": {
           "file": "drishti_views-icons.js",
-          "entry": "src/drishti_icons.js"
+          "alias": [
+            "drishti-icons"
+          ]
         },
         "overlays": {
           "file": "drishti_views-overlays.js",
-          "entry": "src/drishti_overlays.js",
           "css": [
             "elements/drishti-views/drishti_views-overlays.css"
+          ],
+          "alias": [
+            "drishti-views-overlays"
           ]
         },
         "shell": {
           "file": "drishti_views-shell.js",
-          "entry": "src/drishti_shell.js",
           "css": [
             "elements/drishti-views/drishti_views-shell.css"
+          ],
+          "alias": [
+            "drishti-views-shell"
           ]
         }
+      },
+      "legacy": [
+        "drishti-views-spec",
+        "drishti-views-core",
+        "drishti-views-kinds"
+      ],
+      "legacySheets": {
+        "elements/drishti-views/drishti_views.css": [
+          "elements/drishti-views-core/drishti_views-core.css"
+        ],
+        "elements/drishti-views/drishti_views-threads.css": [
+          "elements/drishti-views-threads/drishti_views-threads.css"
+        ],
+        "elements/drishti-views/drishti_views-board.css": [
+          "elements/drishti-views-board/drishti_views-board.css"
+        ],
+        "elements/drishti-views/drishti_views-pages.css": [
+          "elements/drishti-views-pages/drishti_views-pages.css"
+        ],
+        "elements/drishti-views/drishti_views-overlays.css": [
+          "elements/drishti-views-overlays/drishti_views-overlays.css"
+        ],
+        "elements/drishti-views/drishti_views-shell.css": [
+          "elements/drishti-views-shell/drishti_views-shell.css"
+        ]
       }
+    },
+    "drishti-views-core": {
+      "title": "The painter of views: paint and its handle, the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order), the cells, the state and the patches, the controls and the forms, the datasets, the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the <elements-view> element; the registry of panel kinds (the kinds of words and the form are its own)",
+      "summary": "The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, <elements-view>, the registry of kinds",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-views-spec"
+      ],
+      "css": [
+        "elements/drishti-views-core/drishti_views-core.css"
+      ],
+      "elements": [
+        "elements-view",
+        "drishti-inert"
+      ]
+    },
+    "drishti-views-kinds": {
+      "title": "The standard kinds of contract 1 beyond words: tables, ladders and pivots, tabs, the page kinds, charts and maps (the chart engine loaded only when a view has a chart) and the kinds that read a dataset or a flow",
+      "summary": "The standard kinds: tables, charts, tabs, data kinds, page kinds",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-views-core"
+      ]
+    },
+    "drishti-views-shell": {
+      "title": "The page chrome (the Shell and <elements-shell>) drawn from a host's shell model and a view's page asks",
+      "summary": "The page chrome: the Shell and <elements-shell>",
+      "entry": "src/drishti_shell.js",
+      "requires": [
+        "drishti-core",
+        "drishti-views-core"
+      ],
+      "css": [
+        "elements/drishti-views-shell/drishti_views-shell.css"
+      ],
+      "elements": [
+        "elements-shell"
+      ]
+    },
+    "drishti-views-spec": {
+      "title": "The specification of views: the pinned copy of contract 1.x (drishti-rachana's spec/1/viewmodel.schema.json), its validator (normal and strict, the bounds, the refused keys) and the fluent builders of views and frames. No DOM, no other library: it runs under Node and on a server as in a page",
+      "summary": "The contract of views: schema, validator and builders (no DOM)",
+      "entry": "src/drishti_index.js",
+      "requires": []
+    },
+    "drishti-views-board": {
+      "title": "A board of cards in columns and lanes",
+      "summary": "Board: cards in columns and lanes",
+      "entry": "src/drishti_board.js",
+      "requires": [
+        "drishti-core",
+        "drishti-views-core"
+      ],
+      "css": [
+        "elements/drishti-views-board/drishti_views-board.css"
+      ],
+      "autoInstall": false
+    },
+    "drishti-views-dense": {
+      "title": "A table panel drawn as tiles, a line or chips (layout.place[panel].present)",
+      "summary": "Dense screens: tiles, a line or chips",
+      "entry": "src/drishti_dense.js",
+      "requires": [
+        "drishti-core",
+        "drishti-views-core"
+      ]
+    },
+    "drishti-views-makers": {
+      "title": "The pivot kind, the drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board)",
+      "summary": "Makers: pivot, drill and the painters of the dataset and flow kinds",
+      "entry": "src/drishti_makers.js",
+      "requires": [
+        "drishti-core",
+        "drishti-views-core",
+        "drishti-views-kinds"
+      ]
+    },
+    "drishti-views-overlays": {
+      "title": "Dialogs and drawers over the view (contract 1.5, part B), the form answer, the form fields of password, checklist, radio, file, code and hidden, and an action's menu",
+      "summary": "Overlays: dialogs, drawers, the form answer, menus",
+      "entry": "src/drishti_overlays.js",
+      "requires": [
+        "drishti-core",
+        "drishti-views-core"
+      ],
+      "css": [
+        "elements/drishti-views-overlays/drishti_views-overlays.css"
+      ]
+    },
+    "drishti-views-pages": {
+      "title": "The painters of contract 1.5's documents and states (group, prose, image, alert), the whole-page state and the actions of a table's rows",
+      "summary": "Page kinds: group, prose, image, alert, row actions and the submit bar",
+      "entry": "src/drishti_pages.js",
+      "requires": [
+        "drishti-core",
+        "drishti-views-core",
+        "drishti-views-kinds"
+      ],
+      "css": [
+        "elements/drishti-views-pages/drishti_views-pages.css"
+      ]
+    },
+    "drishti-views-tabletools": {
+      "title": "The host's tableTools: a table with children drawn as drishti-tree's tree grid or org chart, and a table's column menu (sort, hide, pin)",
+      "summary": "Table tools: the table as a tree, the column menu",
+      "entry": "src/drishti_tabletools.js",
+      "requires": [
+        "drishti-core",
+        "drishti-views-core",
+        "drishti-views-kinds"
+      ]
+    },
+    "drishti-views-threads": {
+      "title": "Threaded discussion over a dataset",
+      "summary": "Threads: a discussion over a dataset",
+      "entry": "src/drishti_threads.js",
+      "requires": [
+        "drishti-core",
+        "drishti-views-core"
+      ],
+      "css": [
+        "elements/drishti-views-threads/drishti_views-threads.css"
+      ],
+      "autoInstall": false
     }
   }
 }

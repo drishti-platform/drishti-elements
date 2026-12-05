@@ -66,6 +66,13 @@ elements/drishti-events/src/drishti_trace.js   # M09: safeMatch is shared with t
 elements/drishti-events/src/drishti_envelope.js   # M09: makeMessage is shared with the link library (marked private in its comment)
 elements/drishti-events/src/drishti_protocol.js   # M09: messageOf and rawMessage are shared with the link library (marked private)
 elements/drishti-events/src/drishti_tabs.js   # M09: wireOf, messageFromWire, broadcastChannelOf and locksOf are shared with the link library (marked private)
+elements/drishti-views/src/drishti_index.js          # M10: generated; the old name's entry re-exports the fine libraries, and the registrations and install go with their kinds
+elements/drishti-views/src/drishti_views-schema.js   # M10: the generated comment names the schema's new folder (drishti-views-spec/spec)
+elements/drishti-views/src/drishti_pages-submit.js   # M10: the value handed to change() is the one of drishti-views-core's controls (one home)
+elements/drishti-views/src/drishti_makers-pivot.js   # M10: the table button is the one of drishti-views-kinds (one home)
+elements/drishti-views/src/drishti_views-panels.js   # M10: PanelFrame is exported to drishti-views-kinds (the tabs): its public members are typed
+elements/drishti-views/src/drishti_views-controls.js   # M10: handed is exported to drishti-views-pages: typed JSDoc
+elements/drishti-views/src/drishti_views-tables.js   # M10: the table button is the one of drishti-views-core (one home)
 elements/drishti-grid/src/drishti_client-rows.js       # grid parity E02: registers the client row model (now elements/drishti-grid-model)
 elements/drishti-grid/src/drishti_server-rows.js       # grid parity E02: the server row model's contract, memory datasource filters
 elements/drishti-grid/src/drishti_grid-model-base.js   # grid parity E02: rowModelFor moved to the row-model registry

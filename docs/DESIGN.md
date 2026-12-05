@@ -566,8 +566,8 @@ already exist. No framework, no build step, no CDN; it runs from `file://`. How 
 | Thing | What it is | Home |
 |---|---|---|
 | **The specification** | the ViewModel as a JSON Schema (contract 1.x), the frames and patches of a live view, and the conformance vectors; its one home is drishti-rachana's `spec/1/viewmodel.schema.json`, and drishti-views carries a byte-for-byte copy whose SHA-256 is pinned beside it | `elements/drishti-views/spec/` |
-| **The painter** | `paint(el, viewModel, options)` and `<elements-view>`: draws a ViewModel, applies frames, follows a stream | `elements/drishti-views/src/` |
-| **The builders** | a fluent builder of views and of frames, and `sse()`, in one source that runs in the browser and under Node (no DOM) | `elements/drishti-views/src/drishti_views-build.js` |
+| **The painter** | `paint(el, viewModel, options)` and `<elements-view>`: draws a ViewModel, applies frames, follows a stream | `elements/drishti-views-core/src/` |
+| **The builders** | a fluent builder of views and of frames, and `sse()`, in one source that runs in the browser and under Node (no DOM) | `elements/drishti-views-spec/src/drishti_views-build.js` |
 
 A ViewModel is **data, no logic**. It holds no expression, no script, no template and no style text. A client walks the JSON and draws it; a script
 reads it; a test compares it; a stream patches it. That is what makes it safe to accept from a server one does not control, easy to write from any

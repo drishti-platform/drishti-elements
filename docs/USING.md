@@ -112,7 +112,7 @@ The names, generated from the manifests (a library marked planned is named by th
 | `drishti-designer` | unchanged |
 | `drishti-data` | `drishti-data-core`, `drishti-data-rdp` |
 | `drishti-events` | `drishti-events-core`, `drishti-events-link` |
-| `drishti-views` | `drishti-views-spec` (planned), `drishti-views-core` (planned), `drishti-views-kinds` (planned) |
+| `drishti-views` | `drishti-views-spec`, `drishti-views-core`, `drishti-views-kinds` |
 
 | 3.6.0 part (`loadPart`, `'<library>:<part>'`) | Is the library |
 |---|---|
@@ -122,15 +122,15 @@ The names, generated from the manifests (a library marked planned is named by th
 | `drishti-tree:sequence` | `drishti-tree-sequence` |
 | `drishti-events:inspector` | `drishti-events-inspector` |
 | `drishti-events:mock` | `drishti-events-mock` |
-| `drishti-views:board` | `drishti-views-board` (planned) |
-| `drishti-views:dense` | `drishti-views-dense` (planned) |
-| `drishti-views:icons` | `drishti-icons` (planned) |
-| `drishti-views:makers` | `drishti-views-makers` (planned) |
-| `drishti-views:overlays` | `drishti-views-overlays` (planned) |
-| `drishti-views:pages` | `drishti-views-pages` (planned) |
-| `drishti-views:shell` | `drishti-views-shell` (planned) |
-| `drishti-views:tabletools` | `drishti-views-tabletools` (planned) |
-| `drishti-views:threads` | `drishti-views-threads` (planned) |
+| `drishti-views:board` | `drishti-views-board` |
+| `drishti-views:dense` | `drishti-views-dense` |
+| `drishti-views:icons` | `drishti-icons` |
+| `drishti-views:makers` | `drishti-views-makers` |
+| `drishti-views:overlays` | `drishti-views-overlays` |
+| `drishti-views:pages` | `drishti-views-pages` |
+| `drishti-views:shell` | `drishti-views-shell` |
+| `drishti-views:tabletools` | `drishti-views-tabletools` |
+| `drishti-views:threads` | `drishti-views-threads` |
 
 <!-- /name-table -->
 

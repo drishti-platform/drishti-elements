@@ -33,7 +33,7 @@ from pinned_rachana import git_source  # noqa: E402
 
 pytestmark = pytest.mark.static
 
-SPEC = ROOT / "elements" / "drishti-views" / "spec"
+SPEC = ROOT / "elements" / "drishti-views-spec" / "spec"
 FIRE = ROOT / "tests" / "support" / "fire_cases.json"
 
 

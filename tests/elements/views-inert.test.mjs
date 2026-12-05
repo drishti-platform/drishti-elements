@@ -96,7 +96,7 @@ test('the live table\'s paused words are one notice of the shared slot, announce
 });
 
 test('contract 1.3: a masked Cell is the one mask chip with its reason\'s words; a 1.2 Cell is drawn as before; ok is a good notice', async () => {
-  const { drawCell, updateCell } = await import('../../elements/drishti-views/src/drishti_views-cells.js');
+  const { drawCell, updateCell } = await import('../../elements/drishti-views-core/src/drishti_views-cells.js');
   const doc = docOf(), ctx = { doc: doc };
   C.clearMaskReasons();
   const old = drawCell(ctx, { label: 'Limit', text: '•••' });

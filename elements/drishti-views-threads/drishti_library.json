@@ -1,0 +1,18 @@
+{
+  "name": "drishti-views-threads",
+  "title": "Threaded discussion over a dataset",
+  "summary": "Threads: a discussion over a dataset",
+  "entry": "src/drishti_threads.js",
+  "requires": [
+    "drishti-core",
+    "drishti-views-core"
+  ],
+  "css": [
+    "elements/drishti-views-threads/drishti_views-threads.css"
+  ],
+  "autoInstall": false,
+  "budget": {
+    "js": 31000
+  },
+  "indexOrder": 10
+}

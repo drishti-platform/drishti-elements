@@ -141,7 +141,7 @@
   ];
   const THREAD_STATES = { open: { label: 'Open', tone: 'accent', glyph: '●' }, hold: { label: 'On hold', tone: 'warn', glyph: '⏸' }, done: { label: 'Done', tone: 'ok', glyph: '✓' } };
   demos.push({
-    id: 'threads', library: 'drishti-views', kind: 'function', title: 'Threads (a discussion)', about: 'drishti_threads-view.js', types: ['ThreadsOptions', 'ThreadMessage'], events: ['THREADS_EVENTS'], keys: [], ag: false, sutra: () => null,
+    id: 'threads', library: 'drishti-views', typesFrom: 'drishti-views-threads', kind: 'function', title: 'Threads (a discussion)', about: 'drishti_threads-view.js', types: ['ThreadsOptions', 'ThreadMessage'], events: ['THREADS_EVENTS'], keys: [], ag: false, sutra: () => null,
     summary: 'Messages grouped by thread, in order, each body drawn by the inert renderer (nothing in it can act). A thread opens and closes; the count is the host\'s when given, else the messages held and the word "loaded". A message being written (a streamed answer) says "Draft", is never in a live region and is announced "is writing" at most every five seconds. A restricted author or body is the one restricted chip; the table below lists every message. The component posts nothing: a composer is the host\'s own element in a slot.',
     extra: [{ name: 'density', control: { kind: 'select', values: ['comfortable', 'compact', 'terminal'] }, desc: 'Row height and type size.' },
       { name: 'open', control: { kind: 'select', values: ['all', 'last'] }, desc: 'Which threads are open at the start.' },
@@ -174,7 +174,7 @@
     ['c5', 'Publish the report', 'done', 'rates', 'P2', 2], ['c6', 'Restricted item', 'todo', 'risk', 'P1', 8], ['c7', 'Old ticket', 'parked', 'rates', 'P3', 1]]
     .map((r) => ({ id: r[0], title: r[1], status: r[2], team: r[3], prio: r[4], pts: r[5] }));
   demos.push({
-    id: 'board', library: 'drishti-views', kind: 'function', title: 'Board (cards in columns)', about: 'drishti_board-view.js', types: ['BoardOptions', 'BoardColumns'], events: ['BOARD_EVENTS'], keys: [], ag: false, sutra: () => null,
+    id: 'board', library: 'drishti-views', typesFrom: 'drishti-views-board', kind: 'function', title: 'Board (cards in columns)', about: 'drishti_board-view.js', types: ['BoardOptions', 'BoardColumns'], events: ['BOARD_EVENTS'], keys: [], ag: false, sutra: () => null,
     summary: 'Cards in columns, optionally in lanes, each column a scroll window (10,000 cards are a dozen nodes). A header count is the host\'s when it gave one; a value that is not a listed column goes to "Other". The board changes nothing itself: a move (M, the arrows, Enter, or a drag) raises `move` and the card stays until the host\'s transaction. A restricted title is the one restricted chip; the table below lists every card.',
     extra: [{ name: 'density', control: { kind: 'select', values: ['comfortable', 'compact', 'terminal'] }, desc: 'Card height and type size.' },
       { name: 'lanes', control: { kind: 'switch' }, desc: 'Horizontal bands by team.' },

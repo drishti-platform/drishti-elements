@@ -25,7 +25,7 @@ import { createHash } from 'node:crypto';
 import * as V from '../../elements/drishti-views/src/drishti_index.js';
 
 const require = createRequire(import.meta.url);
-const SPEC = new URL('../../elements/drishti-views/spec/', import.meta.url);
+const SPEC = new URL('../../elements/drishti-views-spec/spec/', import.meta.url);
 const VECTORS = JSON.parse(readFileSync(new URL('drishti_vectors.json', SPEC), 'utf8'));
 const BUDGET = JSON.parse(readFileSync(new URL('../views_budget.json', import.meta.url), 'utf8'));
 const key = (i) => i.level + ' ' + i.code + ' ' + i.path;

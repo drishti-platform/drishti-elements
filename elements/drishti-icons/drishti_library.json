@@ -1,0 +1,11 @@
+{
+  "name": "drishti-icons",
+  "title": "The one icon library of Drishti Elements: one set (Bootstrap Icons, MIT), drawn as aria-hidden SVG in the colour of the text beside it, on a 16 by 16 grid; Rachana's closed set of icon names names them semantically, a host may draw any Bootstrap Icons id",
+  "summary": "The icon library",
+  "entry": "src/drishti_icons.js",
+  "requires": [],
+  "budget": {
+    "js": 186000
+  },
+  "indexOrder": 9
+}
