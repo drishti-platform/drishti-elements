@@ -77,6 +77,14 @@ def closure(name):
     return out
 
 
+def registered(name):
+    """The libraries that are on the page afterwards: the closure, and what each pack in it holds (they register as themselves as the pack loads)."""
+    out = list(closure(name))
+    for n in list(out):
+        out += [m for m in LIBS[n].get("legacy") or [] if m not in out]
+    return out
+
+
 def expected_requests(lib):
     """The files the minimal page asks for: the page's two, the kernel's bundle, and for each library in the closure its sheets, its vendored
     engine scripts and its bundle (the kernel's is on the page already)."""
@@ -124,13 +132,13 @@ def test_a_library_loads_alone_on_its_minimal_page(browsers, lib):
     assert errors == [] and console == [] and got["csp"] == [], (errors, console, got["csp"])
     assert not [f for f in fetched if f.endswith(" 404")], fetched
     assert set(fetched) == expected_requests(lib), sorted(set(fetched) ^ expected_requests(lib))     # exactly the closure: nothing more
-    assert set(report["libs"]) == set(closure(name)), report["libs"]                                   # registered, and nothing else on the page
+    assert set(report["libs"]) == set(registered(name)), report["libs"]                                   # registered, and nothing else on the page
     spec = LIBS[name]
-    declared = sorted({e for n in closure(name) for e in (LIBS[n].get("elements") or []) + UNDECLARED.get(n, [])})
+    declared = sorted({e for n in registered(name) for e in (LIBS[n].get("elements") or []) + UNDECLARED.get(n, [])})
     assert sorted(report["elements"]) == declared, f"custom elements of the closure: the page saw {sorted(report['elements'])}; declare them in {name}'s manifest (`elements`)"
     registry = {p: sorted(v) for p, v in report["registry"].items() if v}
     asked = {}
-    for n in closure(name):
+    for n in registered(name):
         for point, names in (LIBS[n].get("provides") or {}).items():
             asked.setdefault(point, set()).update(names)
     assert registry == {p: sorted(v) for p, v in asked.items()}, registry

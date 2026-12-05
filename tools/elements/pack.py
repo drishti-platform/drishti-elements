@@ -64,7 +64,7 @@ def pack(libs: list[str], out: Path, theme: str | None = None, engines: bool = T
     it must be the version of the folder the pack is vendored in; default the train's own."""
     train = train or dist.Train()
     version = label or train.version
-    names = train.resolve(libs)
+    names = train.carried(train.resolve(libs))
     table = dist.themes()
     chosen = dist.theme_alias(theme, table) if theme else None
     inside = ", ".join(f"{n} {version}" for n in names)

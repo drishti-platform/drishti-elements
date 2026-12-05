@@ -97,17 +97,20 @@ class Train:
             if n not in out:
                 out.append(n)
 
-        packed = {m for s in self.libs.values() for m in s.get("legacy") or []}
         for g in names:
             if g.strip() == "all":
                 for n in self.libs:
-                    if n not in packed:                        # (the pack that holds a library carries it)
-                        visit(n, [])
+                    visit(n, [])
             elif g.strip():
                 visit(self.name(g), [])
         if not out:
             raise DistError("no library named (for example --libs core,grid,chart)")
         return out
+
+    def carried(self, chain: list[str]) -> list[str]:
+        """The libraries of a chain a page loads: those a pack of the chain holds are inside its file, so they are not packed or fetched twice."""
+        held = {m for n in chain for m in self.libs[n].get("legacy") or []}
+        return [n for n in chain if n not in held]
 
 
 # -- the themes: drishti_tokens.css read into blocks ------------------------------------------------------------------------------------
