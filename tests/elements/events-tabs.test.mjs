@@ -20,7 +20,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E0 from '../../elements/drishti-events/src/drishti_index.js';
-import * as M from '../../elements/drishti-events/src/drishti_mock.js';
+import * as M from '../../elements/drishti-events-mock/src/drishti_index.js';
 const E = Object.assign({}, E0, M);
 import { EventBus } from '../../elements/drishti-core/src/drishti_index.js';
 

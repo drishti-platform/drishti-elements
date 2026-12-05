@@ -2,12 +2,11 @@
   "name": "drishti-data",
   "title": "Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), backpressure into a grid, and the Arrow client",
   "summary": "One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client",
-  "workers": [
-    "drishti_data-worker.js"
-  ],
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core"
+    "drishti-core",
+    "drishti-data-core",
+    "drishti-data-rdp"
   ],
   "css": [],
   "assets": [
@@ -16,5 +15,9 @@
   "indexOrder": 5,
   "budget": {
     "js": 78000
-  }
+  },
+  "legacy": [
+    "drishti-data-core",
+    "drishti-data-rdp"
+  ]
 }

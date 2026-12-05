@@ -20,7 +20,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as E from '../../elements/drishti-events/src/drishti_index.js';
-import { MockServer } from '../../elements/drishti-events/src/drishti_mock.js';
+import { MockServer } from '../../elements/drishti-events-mock/src/drishti_index.js';
 import { runVectors, mockClient, frameMatches } from '../../tools/events/conformance.mjs';
 import { EventBus } from '../../elements/drishti-core/src/drishti_index.js';
 

@@ -1,0 +1,20 @@
+{
+  "name": "drishti-data-core",
+  "title": "Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker",
+  "summary": "One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core"
+  ],
+  "workers": [
+    "drishti_data-worker.js"
+  ],
+  "css": [],
+  "assets": [
+    "vendor/apache-arrow/"
+  ],
+  "indexOrder": 5,
+  "budget": {
+    "js": 36000
+  }
+}

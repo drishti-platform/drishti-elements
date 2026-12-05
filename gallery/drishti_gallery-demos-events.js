@@ -26,7 +26,7 @@
   const demos = (GAL.demos = GAL.demos || []);
   const ev = (spec) => Object.assign({ library: 'drishti-events', kind: 'function', ag: false, keys: [], events: [], sutra: () => null, types: [] }, spec);
   const IMPORT = "import { connect } from '/elements/drishti-events/src/drishti_index.js';\n";
-  const MOCK = "import { MockServer } from '/elements/drishti-events/src/drishti_mock.js';   // the mock part (drishti_events-mock.js)\n";
+  const MOCK = "import { MockServer } from '/elements/drishti-events-mock/src/drishti_index.js';   // the mock part (drishti_events-mock.js)\n";
 
   /** The mock part, then fn(api): every page's start. Resolves with what fn answered. */
   function withMock(ctx, fn) { return ctx.E.core.loadPart('drishti-events', 'mock').then(fn); }

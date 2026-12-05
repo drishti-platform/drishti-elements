@@ -4,7 +4,9 @@
   "summary": "Events in the page, across tabs and with a server: topics, publish and subscribe, request and reply, streams",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core"
+    "drishti-core",
+    "drishti-events-core",
+    "drishti-events-link"
   ],
   "css": [
     "elements/drishti-events/drishti_events.css"
@@ -15,19 +17,24 @@
       "entry": "src/drishti_events-worker.js",
       "worker": true,
       "budget": {
-        "js": 2500
+        "js": 2900
       }
     },
     "mock": {
       "file": "drishti_events-mock.js",
-      "entry": "src/drishti_mock.js",
+      "alias": [
+        "drishti-events-mock"
+      ],
+      "css": [],
       "budget": {
-        "js": 22500
+        "js": 23500
       }
     },
     "inspector": {
       "file": "drishti_events-inspector.js",
-      "entry": "src/drishti_inspector.js",
+      "alias": [
+        "drishti-events-inspector"
+      ],
       "css": [
         "elements/drishti-events/drishti_events-inspector.css"
       ],
@@ -40,5 +47,17 @@
   "indexOrder": 8,
   "budget": {
     "js": 203000
+  },
+  "legacy": [
+    "drishti-events-core",
+    "drishti-events-link"
+  ],
+  "legacySheets": {
+    "elements/drishti-events/drishti_events.css": [
+      "elements/drishti-events-core/drishti_events-core.css"
+    ],
+    "elements/drishti-events/drishti_events-inspector.css": [
+      "elements/drishti-events-inspector/drishti_events-inspector.css"
+    ]
   }
 }

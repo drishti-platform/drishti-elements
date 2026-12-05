@@ -1,0 +1,15 @@
+{
+  "name": "drishti-data-rdp",
+  "title": "The Drishti Data Protocol client: a grid's rows from a server that speaks it (pages, filters, sorts, Arrow or NDJSON, a followed change feed), the graph and live-set helpers, and the wire",
+  "summary": "The Data Protocol client: rdpSource and its wire",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-data-core"
+  ],
+  "css": [],
+  "indexOrder": 5,
+  "budget": {
+    "js": 50000
+  }
+}

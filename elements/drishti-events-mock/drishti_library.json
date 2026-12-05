@@ -1,0 +1,16 @@
+{
+  "name": "drishti-events-mock",
+  "title": "The mock server of drishti-events and MockTabs (several Events in one page joined as if they were tabs), for tests and demos with no server",
+  "summary": "The events mock server and MockTabs (loaded on demand)",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-events-core",
+    "drishti-events-link"
+  ],
+  "css": [],
+  "indexOrder": 8,
+  "budget": {
+    "js": 25000
+  }
+}

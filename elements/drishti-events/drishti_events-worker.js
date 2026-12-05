@@ -17,12 +17,12 @@
    the modules, then run the build; a static test refuses a stale file). A classic script: it registers as
    window.Drishti.elements.events_worker (and .libs["drishti-events:worker"]) and reaches drishti-events through its bundle. */
 if (typeof importScripts === 'function' && typeof document === 'undefined') {
-  importScripts("../drishti-core/drishti_core.js", "drishti_events.js");   /* relative to this file's address */
+  importScripts("../drishti-core/drishti_core.js", "../drishti-events-core/drishti_events_core.js", "../drishti-events-link/drishti_events_link.js", "drishti_events.js");   /* relative to this file's address */
 }
 (function (root, factory) {
   'use strict';
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-events": "./drishti_events.js"};
+  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-events-core": "../drishti-events-core/drishti_events_core.js", "drishti-events-link": "../drishti-events-link/drishti_events_link.js", "drishti-events": "./drishti_events.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }

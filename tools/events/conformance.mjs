@@ -179,7 +179,7 @@ async function main(argv) {
   const vectors = JSON.parse(readFileSync(arg('--vectors') || VECTORS, 'utf-8')).vectors;
   let open;
   if (argv.indexOf('--mock') >= 0) {
-    const { MockServer } = await import('../../elements/drishti-events/src/drishti_mock.js');
+    const { MockServer } = await import('../../elements/drishti-events-mock/src/drishti_index.js');
     const server = new MockServer({ address: null });
     open = () => mockClient(server);
   } else if (arg('--url')) {

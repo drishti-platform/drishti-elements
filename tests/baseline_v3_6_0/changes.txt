@@ -54,3 +54,15 @@ elements/drishti-chart/src/drishti_chart-kinds.js   # M06: frame, yAxisOf and xA
 elements/drishti-chart/src/drishti_index.js   # M06: the entry is split among the entries of the four fine libraries (the old name's is generated); the registrations and install go with their kinds
 elements/drishti-chart/src/drishti_chart-view.js   # M07: the map's view is asked of the kind (a kind may bring a view), not imported
 elements/drishti-chart/src/drishti_chart-spec.js   # M07: a kind may bring a view (documented)
+elements/drishti-data/src/drishti_rdp.js   # M09: the Arrow media type from the data core (one home)
+elements/drishti-events/src/drishti_inspector.js   # M09: the safe topic match is the trace's (one home)
+elements/drishti-events/src/drishti_index.js   # M09: the entry is split among drishti-events-core (segment) and drishti-events-link (connect, registerMock)
+elements/drishti-data/src/drishti_index.js   # M09: the entry is split between drishti-data-core and drishti-data-rdp (ulid)
+elements/drishti-graph/src/drishti_graph-base.js   # M09: the tables are asked of the registry (graph.panel), not imported
+elements/drishti-graph/src/drishti_graph-tables.js   # M09: the columns of the node tables moved to the graph core (drishti_graph-columns.js)
+elements/drishti-graph/src/drishti_graph-layout-client.js   # M09: the worker's address is the graph core's
+elements/drishti-data/src/drishti_data-worker-client.js   # M09: the worker's address is the data core's
+elements/drishti-events/src/drishti_trace.js   # M09: safeMatch is shared with the inspector (documented)
+elements/drishti-events/src/drishti_envelope.js   # M09: makeMessage is shared with the link library (marked private in its comment)
+elements/drishti-events/src/drishti_protocol.js   # M09: messageOf and rawMessage are shared with the link library (marked private)
+elements/drishti-events/src/drishti_tabs.js   # M09: wireOf, messageFromWire, broadcastChannelOf and locksOf are shared with the link library (marked private)

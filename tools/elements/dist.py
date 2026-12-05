@@ -280,6 +280,8 @@ def runtime_files(train: Train, lib: str, maps: bool = True) -> dict[str, bytes]
         if a.startswith("vendor/echarts/maps") and not maps:
             continue
         out.update(folder_files(a.rstrip("/")))                                  # a vendored folder carries its own LICENSE
+    for member in spec.get("legacy") or []:                                      # an old name that is a pack carries what its members read at run time (a worker, a fixture)
+        out.update(runtime_files(train, member, maps))
     return out
 
 

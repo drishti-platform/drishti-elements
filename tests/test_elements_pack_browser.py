@@ -155,7 +155,7 @@ def test_a_page_from_the_release_tree_runs_the_layout_worker(browsers, tmp_path)
             assert pg.errors == [], pg.errors
 
     browsers.run(go(), timeout=120)
-    assert "elements/drishti-graph/drishti_graph-layout-worker.js" in fetched and "elements/drishti-graph/src/drishti_graph-layout-solve.js" in fetched, fetched
+    assert "elements/drishti-graph-core/drishti_graph-layout-worker.js" in fetched and "elements/drishti-graph-core/src/drishti_graph-layout-solve.js" in fetched, fetched
     assert all(not f.endswith(" 404") for f in fetched), fetched
 
 

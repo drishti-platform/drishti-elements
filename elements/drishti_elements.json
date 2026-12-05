@@ -530,17 +530,45 @@
     "drishti-data": {
       "title": "Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), backpressure into a grid, and the Arrow client",
       "summary": "One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client",
-      "workers": [
-        "drishti_data-worker.js"
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-data-core",
+        "drishti-data-rdp"
       ],
+      "css": [],
+      "assets": [
+        "vendor/apache-arrow/"
+      ],
+      "legacy": [
+        "drishti-data-core",
+        "drishti-data-rdp"
+      ]
+    },
+    "drishti-data-core": {
+      "title": "Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker",
+      "summary": "One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker",
       "entry": "src/drishti_index.js",
       "requires": [
         "drishti-core"
+      ],
+      "workers": [
+        "drishti_data-worker.js"
       ],
       "css": [],
       "assets": [
         "vendor/apache-arrow/"
       ]
+    },
+    "drishti-data-rdp": {
+      "title": "The Drishti Data Protocol client: a grid's rows from a server that speaks it (pages, filters, sorts, Arrow or NDJSON, a followed change feed), the graph and live-set helpers, and the wire",
+      "summary": "The Data Protocol client: rdpSource and its wire",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-data-core"
+      ],
+      "css": []
     },
     "drishti-chart": {
       "title": "The chart: one engine-neutral spec over the vendored ECharts (the general kinds, the maps from world to every country's first-level regions, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates; Vega-Lite translated into the spec",
@@ -693,26 +721,76 @@
     "drishti-graph": {
       "title": "The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel",
       "summary": "Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff",
-      "workers": [
-        "drishti_graph-layout-worker.js"
-      ],
       "entry": "src/drishti_index.js",
       "requires": [
         "drishti-core",
         "drishti-inputs",
-        "drishti-grid"
+        "drishti-grid",
+        "drishti-grid-model",
+        "drishti-grid-view",
+        "drishti-graph-core",
+        "drishti-graph-table"
       ],
       "css": [
         "elements/drishti-graph/drishti_graph.css",
         "elements/drishti-grid/drishti_grid.css"
+      ],
+      "legacySheets": {
+        "elements/drishti-graph/drishti_graph.css": [
+          "elements/drishti-graph-core/drishti_graph-core.css"
+        ]
+      },
+      "legacy": [
+        "drishti-graph-core",
+        "drishti-graph-table"
       ]
+    },
+    "drishti-graph-core": {
+      "title": "The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel",
+      "summary": "Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-inputs"
+      ],
+      "workers": [
+        "drishti_graph-layout-worker.js"
+      ],
+      "css": [
+        "elements/drishti-graph-core/drishti_graph-core.css"
+      ],
+      "needs": [
+        "graph.panel"
+      ],
+      "elements": [
+        "drishti-graph"
+      ]
+    },
+    "drishti-graph-table": {
+      "title": "The graph's tables, each a drishti-grid: the selection under the canvas, the Nodes, Edges and Path tabs of the table mode, and the adjacency table (the text alternative)",
+      "summary": "The graph's tables on drishti-grid, added to the graph through graph.panel",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-graph-core",
+        "drishti-grid-model",
+        "drishti-grid-view"
+      ],
+      "provides": {
+        "graph.panel": [
+          "tables"
+        ]
+      },
+      "css": []
     },
     "drishti-events": {
       "title": "Events in the page, across tabs and with a server: topics with wildcards, publish and subscribe, request and reply, streams as async iterators, typed topics and checked kinds, routes between the page, the tabs and a server, the library's own events as $events topics, and one clock for every timer (a test clock in tests)",
       "summary": "Events in the page, across tabs and with a server: topics, publish and subscribe, request and reply, streams",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core"
+        "drishti-core",
+        "drishti-events-core",
+        "drishti-events-link"
       ],
       "css": [
         "elements/drishti-events/drishti_events.css"
@@ -725,16 +803,77 @@
         },
         "mock": {
           "file": "drishti_events-mock.js",
-          "entry": "src/drishti_mock.js"
+          "alias": [
+            "drishti-events-mock"
+          ],
+          "css": []
         },
         "inspector": {
           "file": "drishti_events-inspector.js",
-          "entry": "src/drishti_inspector.js",
+          "alias": [
+            "drishti-events-inspector"
+          ],
           "css": [
             "elements/drishti-events/drishti_events-inspector.css"
           ]
         }
+      },
+      "legacy": [
+        "drishti-events-core",
+        "drishti-events-link"
+      ],
+      "legacySheets": {
+        "elements/drishti-events/drishti_events.css": [
+          "elements/drishti-events-core/drishti_events-core.css"
+        ],
+        "elements/drishti-events/drishti_events-inspector.css": [
+          "elements/drishti-events-inspector/drishti_events-inspector.css"
+        ]
       }
+    },
+    "drishti-events-core": {
+      "title": "Events in the page and across tabs: topics with wildcards, publish and subscribe, request and reply, streams as async iterators, typed topics and checked kinds, routes between the page and its tabs, the frame protocol, flow control into a grid, metrics, the trace and one clock for every timer",
+      "summary": "Events in the page and across tabs: topics, publish and subscribe, request and reply, streams",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core"
+      ],
+      "css": [
+        "elements/drishti-events-core/drishti_events-core.css"
+      ]
+    },
+    "drishti-events-inspector": {
+      "title": "The events inspector: the live topics, the flow and the trace of a drishti-events Events, on drishti-grid (loaded on demand)",
+      "summary": "The events inspector on drishti-grid (loaded on demand)",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-events-core"
+      ],
+      "css": [
+        "elements/drishti-events-inspector/drishti_events-inspector.css"
+      ]
+    },
+    "drishti-events-link": {
+      "title": "Events with a server: the connection (WebSocket or Server-Sent Events), reconnect with backoff and heartbeat, the outbox, the sequence, the status words and badge, the shared hub (a SharedWorker, else the leader tab) and connect()",
+      "summary": "Events with a server: connection, outbox, sequence, transports, status, the shared hub",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-events-core"
+      ],
+      "css": []
+    },
+    "drishti-events-mock": {
+      "title": "The mock server of drishti-events and MockTabs (several Events in one page joined as if they were tabs), for tests and demos with no server",
+      "summary": "The events mock server and MockTabs (loaded on demand)",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-events-core",
+        "drishti-events-link"
+      ],
+      "css": []
     },
     "drishti-views": {
       "title": "Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the <elements-view> element; the fluent builders of views and frames; the registry of panel kinds",

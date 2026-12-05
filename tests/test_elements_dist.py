@@ -100,11 +100,11 @@ def test_the_hand_written_workers_ship_beside_their_bundles(built):
             declared.add(f"elements/{lib}/{w}")
             assert files[f"elements/{lib}/{w}"] == (dist.ELEMENTS / lib / w).read_bytes(), w
         declared |= {f"elements/{lib}/{p['file']}" for p in (spec.get("parts") or {}).values() if p.get("worker")}
-    assert {"elements/drishti-data/drishti_data-worker.js", "elements/drishti-graph/drishti_graph-layout-worker.js"} <= declared
+    assert {"elements/drishti-data-core/drishti_data-worker.js", "elements/drishti-graph-core/drishti_graph-layout-worker.js"} <= declared
     on_disk = {p.relative_to(dist.ROOT).as_posix() for p in (dist.ELEMENTS).glob("drishti-*/*worker*.js")}
     assert on_disk == declared, on_disk ^ declared
     # the worker's own imports (the src/ modules) ship too
-    assert "elements/drishti-graph/src/drishti_graph-layout-solve.js" in files and "elements/drishti-data/src/drishti_data-compute.js" in files
+    assert "elements/drishti-graph-core/src/drishti_graph-layout-solve.js" in files and "elements/drishti-data-core/src/drishti_data-compute.js" in files
 
 
 def test_the_tree_and_the_zip_are_the_same_bytes_and_reproducible(built, tmp_path):
@@ -171,7 +171,7 @@ def test_pack_and_dist_ship_from_one_list_the_manifest(built, tmp_path):
             assert f"elements/{lib}/{w}" in packed, (lib, w)
         for dest in spec.get("fixtures") or {}:
             assert dest in packed, dest
-    assert "elements/drishti-graph/src/drishti_graph-layout-solve.js" in packed and "elements/drishti-data/src/drishti_data-compute.js" in packed
+    assert "elements/drishti-graph-core/src/drishti_graph-layout-solve.js" in packed and "elements/drishti-data-core/src/drishti_data-compute.js" in packed
     assert "fixtures/fire_cases.json" in packed and "elements/drishti-inputs/drishti_inputs-approval.js" in packed
     css = (out / pack.CSS_NAME).read_text(encoding="utf-8")
     for part_css in ("drishti_tree-sequence.css", "drishti_views-threads.css", "drishti_views-board.css", "drishti_inputs-approval.css"):

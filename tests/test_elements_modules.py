@@ -40,15 +40,13 @@ import guard  # noqa: E402
 
 # ---- the baselines (today's findings; they only shrink) ----------------------------------------------------------------------------
 PATHS = {
-    'elements/drishti-events/src/drishti_trace.js|drishti_explain.js': 1,
-    'elements/drishti-graph/src/drishti_graph-export.js|drishti_files.js': 2,
-    'elements/drishti-graph/src/drishti_graph-scene.js|drishti_visual.js': 1,
+    'elements/drishti-events-core/src/drishti_trace.js|drishti_explain.js': 1,
+    'elements/drishti-graph-core/src/drishti_graph-export.js|drishti_files.js': 2,
+    'elements/drishti-graph-core/src/drishti_graph-scene.js|drishti_visual.js': 1,
     'elements/drishti-grid-model/src/drishti_export.js|drishti_files.js': 1,
     'elements/drishti-grid-view/src/drishti_grid-fields.js|drishti_field-picker.js': 1,
     'elements/drishti-tree-core/src/drishti_tree-draw.js|drishti_visual.js': 1,
     'elements/drishti-tree-core/src/drishti_tree-model.js|drishti_files.js': 1,
-    'tests/elements/events-sequence.test.mjs|drishti_sequence.js': 1,
-    'tests/elements/events-sequence.test.mjs|drishti_timing.js': 1,
     'tests/elements/geohelper.test.mjs|drishti_chart-panel-draw.js': 1,
     'tests/elements/pivot-fields.test.mjs|drishti_grid-fields.js': 1,
     'tests/elements/restricted.test.mjs|drishti_columns.js': 1,
@@ -61,18 +59,20 @@ PATHS = {
     'tests/elements/views-threads.test.mjs|drishti_threads-model.js': 1,
 }
 NAMES = {
-    'elements/drishti-events/src/drishti_inspector.js|drishti-grid': 2,
+    'elements/drishti-events-inspector/src/drishti_inspector.js|drishti-grid': 2,
     'elements/drishti-views/src/drishti_tabletools-tree.js|drishti-tree': 2,
     'elements/drishti-views/src/drishti_views-controls.js|drishti-inputs': 2,
     'elements/drishti-views/src/drishti_views-data.js|drishti-data': 6,
     'elements/drishti-views/src/drishti_views-forms.js|drishti-inputs': 2,
     'elements/drishti-views/src/drishti_views-live.js|drishti-events': 1,
+    'elements/drishti-events-core/src/drishti_events-hub.js|drishti-events': 2,      # M09: the hub opens the inspector part by its old name (M13 asks the registry)
     'elements/drishti-views/src/drishti_views-paint.js|drishti-chart': 6,
     'elements/drishti-views/src/drishti_views-paint.js|drishti-graph': 1,
 }
 GLOBALS = {
+    'elements/drishti-events-core/src/drishti_events-hub.js|loaded(drishti-events)': 1,      # M09: likewise
     'elements/drishti-maps/src/drishti_geohelper.js|Drishti.elements.core': 1,
-    'elements/drishti-events/src/drishti_inspector.js|loaded(drishti-grid)': 1,
+    'elements/drishti-events-inspector/src/drishti_inspector.js|loaded(drishti-grid)': 1,
     'elements/drishti-grid-view/src/drishti_grid-editors.js|loaded(drishti-inputs)': 9,
     'elements/drishti-views/src/drishti_views-paint.js|libs table': 8,
     'elements/drishti-views/src/drishti_views-paint.js|loaded(drishti-chart)': 2,
@@ -80,17 +80,15 @@ GLOBALS = {
 DUP_CROSS: dict = {}      # M04 gave each of the findings of M02b one home (the kernel's drishti_shared.js, drishti-values' MONTHS): it is empty and stays so
 DUP_INSIDE = {
     'fd31519a46': 'function(env, spec) { const s = env.selected',
-    '4a97b344ef': "= 'application/vnd.apache.arrow.stream';",
-    'eebf939406': 'function(p, t) { try { return matches(p, t);',
     '309e609848': "= { filters: 'Filters', rows: 'Rows', column",
     '32ced8c62d': "= (doc, o) => h(doc, 'button', Object.assign",
     '223c6fa606': "= (d, text) => (d.kind === 'multi-select' ? ",
 }
-LEGACY: dict = {'drishti-graph|drishti-grid': 1, 
-                'drishti-chart-core|drishti-inputs': 1, 'drishti-chart-maps|drishti-inputs': 1, 'drishti-designer|drishti-inputs': 1, 'drishti-graph|drishti-inputs': 1, 
+LEGACY: dict = {
+                'drishti-chart-core|drishti-inputs': 1, 'drishti-chart-maps|drishti-inputs': 1, 'drishti-designer|drishti-inputs': 1, 'drishti-graph-core|drishti-inputs': 1, 
                 'drishti-tables|drishti-inputs': 1, 'drishti-grid-view|drishti-inputs': 1, 'drishti-grid-live|drishti-inputs': 1,      # M05: the inputs' old name is a pack; the libraries that required it still do (M06 to M11 narrow their own, M12 the grid family's)
                 # "<fine library>|<old name it requires>": graph still requires the grid's old name (M09 narrows it)
-                **{f'drishti-{n}|drishti-core': 1 for n in ('chart-core', 'chart-kinds', 'chart-maps', 'maps', 'chart-panels', 'chart-report', 'chart-vega', 'data', 'designer', 'events', 'graph', 'grid-ag', 'grid-live', 'grid-model', 'grid-view', 'tables', 'views')}}   # M04: drishti-core is an old name now, every library still requires it; M12 empties it
+                **{f'drishti-{n}|drishti-core': 1 for n in ('chart-core', 'chart-kinds', 'chart-maps', 'maps', 'chart-panels', 'chart-report', 'chart-vega', 'data-core', 'data-rdp', 'designer', 'events-core', 'events-link', 'events-mock', 'events-inspector', 'graph-core', 'graph-table', 'grid-ag', 'grid-live', 'grid-model', 'grid-view', 'tables', 'views')}}   # M04: drishti-core is an old name now, every library still requires it; M12 empties it
 LEGACY.update({f'drishti-tree-{n}|drishti-core': 1 for n in ('core', 'grid', 'spans', 'decomposition', 'sequence')})      # M08: likewise the fine tree libraries
 LEGACY['drishti-designer|drishti-tree'] = 1      # M08: the designer still requires the tree's old name (M10 narrows it)
 LEGACY.update({f'drishti-inputs-{n}|drishti-core': 1 for n in ('core', 'dates', 'code', 'forms', 'filters', 'approval')})      # M05: the fine inputs libraries require the core's old name too

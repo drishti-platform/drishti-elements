@@ -1,0 +1,18 @@
+{
+  "name": "drishti-events-inspector",
+  "title": "The events inspector: the live topics, the flow and the trace of a drishti-events Events, on drishti-grid (loaded on demand)",
+  "summary": "The events inspector on drishti-grid (loaded on demand)",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-events-core"
+  ],
+  "css": [
+    "elements/drishti-events-inspector/drishti_events-inspector.css"
+  ],
+  "indexOrder": 8,
+  "budget": {
+    "js": 20000,
+    "css": 3600
+  }
+}

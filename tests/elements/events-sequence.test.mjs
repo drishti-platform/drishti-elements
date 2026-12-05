@@ -18,8 +18,8 @@
    and a seeded property test (every message delivered once and in order whatever the arrival order and repeats), all on the test clock. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Sequencer, SEQUENCE_LIMITS } from '../../elements/drishti-events/src/drishti_sequence.js';
-import { testClock, seededRandom } from '../../elements/drishti-events/src/drishti_timing.js';
+import { Sequencer, SEQUENCE_LIMITS } from '../../elements/drishti-events/src/drishti_index.js';
+import { testClock, seededRandom } from '../../elements/drishti-events/src/drishti_index.js';
 
 const msg = (seq, stream, extra) => Object.assign({ id: 'm' + seq, topic: 'prices.fx', stream: stream || 'prices.fx', seq: seq }, extra);
 const seqs = (list) => list.map((m) => m.seq);

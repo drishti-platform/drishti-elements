@@ -51,6 +51,8 @@ version above (not Drishti's own).
 | [drishti-tree-spans](#drishti-tree-spans) | Spans: a trace, a Gantt chart and a timeline of one shared time axis |
 | [drishti-designer](#drishti-designer) | The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review) |
 | [drishti-data](#drishti-data) | Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), backpressure into a grid, and the Arrow client |
+| [drishti-data-core](#drishti-data-core) | Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker |
+| [drishti-data-rdp](#drishti-data-rdp) | The Drishti Data Protocol client: a grid's rows from a server that speaks it (pages, filters, sorts, Arrow or NDJSON, a followed change feed), the graph and live-set helpers, and the wire |
 | [drishti-chart](#drishti-chart) | The chart: one engine-neutral spec over the vendored ECharts (the general kinds, the maps from world to every country's first-level regions, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates; Vega-Lite translated into the spec |
 | [drishti-chart-core](#drishti-chart-core) | The chart's core: one engine-neutral spec over the vendored ECharts (the spec and its checks, the axis kinds, layers and the map kind, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates, and &lt;drishti-chart&gt; |
 | [drishti-chart-kinds](#drishti-chart-kinds) | The other kinds of the chart: part-to-whole and flow (pie, donut, gauge, treemap, sankey), distribution (radar, violin, ridgeline, curve, density), sequence and generic (lollipop, the 3D trace, segmented, matrix) and the calendar heatmap |
@@ -60,7 +62,13 @@ version above (not Drishti's own).
 | [drishti-chart-vega](#drishti-chart-vega) | Vega-Lite translated into the chart's spec: fromVegaLite, what it refuses, and the alternative it offers |
 | [drishti-maps](#drishti-maps) | Geography with no chart: the projections (Equal Earth, Albers, a fitted conic), the world's continents and sub-regions, the loader of the vendored Natural Earth shapes (the world and every country's first-level regions, read on demand) and the map helper a view's map panels draw with |
 | [drishti-graph](#drishti-graph) | The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel |
+| [drishti-graph-core](#drishti-graph-core) | The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel |
+| [drishti-graph-table](#drishti-graph-table) | The graph's tables, each a drishti-grid: the selection under the canvas, the Nodes, Edges and Path tabs of the table mode, and the adjacency table (the text alternative) |
 | [drishti-events](#drishti-events) | Events in the page, across tabs and with a server: topics with wildcards, publish and subscribe, request and reply, streams as async iterators, typed topics and checked kinds, routes between the page, the tabs and a server, the library's own events as $events topics, and one clock for every timer (a test clock in tests) |
+| [drishti-events-core](#drishti-events-core) | Events in the page and across tabs: topics with wildcards, publish and subscribe, request and reply, streams as async iterators, typed topics and checked kinds, routes between the page and its tabs, the frame protocol, flow control into a grid, metrics, the trace and one clock for every timer |
+| [drishti-events-inspector](#drishti-events-inspector) | The events inspector: the live topics, the flow and the trace of a drishti-events Events, on drishti-grid (loaded on demand) |
+| [drishti-events-link](#drishti-events-link) | Events with a server: the connection (WebSocket or Server-Sent Events), reconnect with backoff and heartbeat, the outbox, the sequence, the status words and badge, the shared hub (a SharedWorker, else the leader tab) and connect() |
+| [drishti-events-mock](#drishti-events-mock) | The mock server of drishti-events and MockTabs (several Events in one page joined as if they were tabs), for tests and demos with no server |
 | [drishti-views](#drishti-views) | Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the fluent builders of views and frames; the registry of panel kinds |
 
 ## drishti-app
@@ -18245,7 +18253,13 @@ One of the header's actions.
 
 ## drishti-data
 
-Bundle `elements/drishti-data/drishti_data.js`, global `Drishti.elements.data`; requires drishti-core.
+Bundle `elements/drishti-data/drishti_data.js`, global `Drishti.elements.data`; requires drishti-core, drishti-data-core, drishti-data-rdp.
+
+The old name of [drishti-data-core](#drishti-data-core), [drishti-data-rdp](#drishti-data-rdp): one file holding them all, with the names they export together (documented there, once).
+
+## drishti-data-core
+
+Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`; requires drishti-core.
 
 ### drishti_arrow.js
 
@@ -18571,6 +18585,38 @@ Every row a request matches, a page at a time up to a limit (what a chart reads 
 
 Returns `Promise&lt;{rows: Object[], rowCount: number, truncated: boolean}&gt;`.
 
+### Types of drishti-data-core
+
+#### `RowRequest` : `Object`
+
+A request for rows (the grid's BlockRequest).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `startRow` | `number` |  |
+| `endRow` | `number` | exclusive |
+| `[sortModel]` | `Array&lt;{colId: string, sort: string}&gt;` |  |
+| `[filterModel]` | `Object&lt;string, Object&gt;` |  |
+| `[quickFilter]` | `string` |  |
+| `[rowGroupCols]` | `string[]` |  |
+| `[groupKeys]` | `string[]` |  |
+| `[valueCols]` | `Array&lt;{colId: string, aggFunc: string}&gt;` |  |
+| `[signal]` | `AbortSignal` |  |
+
+#### `DataSource` : `Object`
+
+A data source.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `getRows` | `function(RowRequest): Promise&lt;{rows: Object[], rowCount: number}&gt;` |  |
+| `capabilities` | `{sort: boolean, filter: boolean, group: boolean, pivot: boolean, live: boolean}` |  |
+| `[subscribe]` | `function(function(Object): void): function(): void` | live messages (a liveSource) |
+
+## drishti-data-rdp
+
+Bundle `elements/drishti-data-rdp/drishti_data_rdp.js`, global `Drishti.elements.data_rdp`; requires drishti-core, drishti-data-core.
+
 ### drishti_rdp.js
 
 #### `rdpRows(page)`
@@ -18837,34 +18883,6 @@ A Data Protocol source as the three things LiveSetGrid takes.
 | `[o]` | `{title: string, snapshotRows: number}` |  |
 
 Returns `Promise&lt;{spec: Object, api: Object, channel: Object, source: Object}&gt;`.
-
-### Types of drishti-data
-
-#### `RowRequest` : `Object`
-
-A request for rows (the grid's BlockRequest).
-
-| Name | Type | Meaning |
-|---|---|---|
-| `startRow` | `number` |  |
-| `endRow` | `number` | exclusive |
-| `[sortModel]` | `Array&lt;{colId: string, sort: string}&gt;` |  |
-| `[filterModel]` | `Object&lt;string, Object&gt;` |  |
-| `[quickFilter]` | `string` |  |
-| `[rowGroupCols]` | `string[]` |  |
-| `[groupKeys]` | `string[]` |  |
-| `[valueCols]` | `Array&lt;{colId: string, aggFunc: string}&gt;` |  |
-| `[signal]` | `AbortSignal` |  |
-
-#### `DataSource` : `Object`
-
-A data source.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `getRows` | `function(RowRequest): Promise&lt;{rows: Object[], rowCount: number}&gt;` |  |
-| `capabilities` | `{sort: boolean, filter: boolean, group: boolean, pivot: boolean, live: boolean}` |  |
-| `[subscribe]` | `function(function(Object): void): function(): void` | live messages (a liveSource) |
 
 ## drishti-chart
 
@@ -21774,7 +21792,13 @@ Returns `Object`.
 
 ## drishti-graph
 
-Bundle `elements/drishti-graph/drishti_graph.js`, global `Drishti.elements.graph`; requires drishti-core, drishti-inputs, drishti-grid.
+Bundle `elements/drishti-graph/drishti_graph.js`, global `Drishti.elements.graph`; requires drishti-core, drishti-inputs, drishti-grid, drishti-grid-model, drishti-grid-view, drishti-graph-core, drishti-graph-table.
+
+The old name of [drishti-graph-core](#drishti-graph-core), [drishti-graph-table](#drishti-graph-table): one file holding them all, with the names they export together (documented there, once).
+
+## drishti-graph-core
+
+Bundle `elements/drishti-graph-core/drishti_graph_core.js`, global `Drishti.elements.graph_core`; requires drishti-core, drishti-inputs.
 
 ### drishti_graph-model.js
 
@@ -23271,7 +23295,7 @@ Starts drishti-graph in a page: defines &lt;drishti-graph&gt; (the bundle calls 
 
 Returns `void`.
 
-### Types of drishti-graph
+### Types of drishti-graph-core
 
 #### `GraphOptions` : `Object`
 
@@ -23521,9 +23545,80 @@ One line of a command's answer.
 | `[tone]` | `('ok'\|'error'\|'dim'\|'echo'\|'')` |  |
 | `[node]` | `string` | a node the line names (the line is a link that selects it) |
 
+## drishti-graph-table
+
+Bundle `elements/drishti-graph-table/drishti_graph_table.js`, global `Drishti.elements.graph_table`; requires drishti-core, drishti-graph-core, drishti-grid-model, drishti-grid-view.
+
+### drishti_graph-tables.js
+
+#### class `GraphTables`
+
+The graph's tables in its shell.
+
+##### `new GraphTables(G, P)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `G` | `Object` | the Graph |
+| `P` | `Object&lt;string, HTMLElement&gt;` | the shell's parts |
+
+##### `GraphTables.diffChanged()`
+
+The diff was set, changed or cleared: the Changes tab appears or goes.
+
+Returns `void`.
+
+##### `GraphTables.refresh(columnsToo)`
+
+Draws the current tab's rows again (after a change of the graph or of the selection).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[columnsToo]` | `boolean` | the tab changed: its columns too |
+
+Returns `void`.
+
+##### `GraphTables.syncSelection()`
+
+The graph's selection on the Nodes table (not sent back to the graph).
+
+Returns `void`.
+
+##### `GraphTables.showAdjacency(on)`
+
+Shows or hides the adjacency table (the text alternative).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `on` | `boolean` |  |
+
+Returns `void`.
+
+##### `GraphTables.setDensity(d)`
+
+The density of the tables.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `d` | `string` |  |
+
+Returns `void`.
+
+##### `GraphTables.destroy()`
+
+Removes the tables.
+
+Returns `void`.
+
 ## drishti-events
 
-Bundle `elements/drishti-events/drishti_events.js`, global `Drishti.elements.events`; requires drishti-core.
+Bundle `elements/drishti-events/drishti_events.js`, global `Drishti.elements.events`; requires drishti-core, drishti-events-core, drishti-events-link.
+
+The old name of [drishti-events-core](#drishti-events-core), [drishti-events-link](#drishti-events-link): one file holding them all, with the names they export together (documented there, once).
+
+## drishti-events-core
+
+Bundle `elements/drishti-events-core/drishti_events_core.js`, global `Drishti.elements.events_core`; requires drishti-core.
 
 ### drishti_events-hub.js
 
@@ -24231,142 +24326,6 @@ Stops watching.
 
 Returns `void`.
 
-### drishti_connection.js
-
-#### `CONNECTION_STATES`
-
-The connection's states.
-
-#### `SECRET_PARAMS`
-
-Query parameters an address may not carry: a secret travels in auth or headers, never in an address.
-
-#### class `Connection`
-
-The connection to a server: the 'server' scope of an Events.
-
-##### `new Connection(events, address, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `events` | `Object` | the Events it serves |
-| `address` | `(string\|function(): string\|Object)` | the server's address, a function asked at every connect, or a provider with transport(context) (the mock server) |
-| `[o]` | `ConnectOptions` |  |
-
-##### `Connection.subscribe(sub)`
-
-Holds a subscription at the server ('sub' now when open, and after every reconnect).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `sub` | `Object` | a Subscription |
-
-Returns `boolean`: true: it waits for the server's answer.
-
-##### `Connection.unsubscribe(sub)`
-
-Gives a subscription back.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `sub` | `Object` |  |
-
-Returns `void`.
-
-##### `Connection.pending(sub)`
-
-Whether a subscription still waits for the server.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `sub` | `Object` |  |
-
-Returns `boolean`.
-
-##### `Connection.publish(m, o)`
-
-Publishes a message to the server: sent now, or held (in order) until the connection opens; resolves when acknowledged.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `m` | `Object` | the message |
-| `o` | `Object` | the publish's options |
-
-Returns `Promise&lt;{acked: boolean}&gt;`.
-
-##### `Connection.request(m, o)`
-
-Sends a request and waits for its answer (res); the Events times it out. Aborting tells the server (cancel).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `m` | `Object` | the message |
-| `o` | `{timeoutMs: number, signal: AbortSignal}` |  |
-
-Returns `Promise&lt;Object&gt;`: the answer, a message.
-
-##### `Connection.flush()`
-
-Sends what waits now (it is sent on its own when the connection opens).
-
-Returns `Promise&lt;number&gt;`: how many were sent.
-
-##### `Connection.clearOutbox()`
-
-Empties the queue: what waits is not sent (each publish rejects).
-
-Returns `Promise&lt;number&gt;`: how many were dropped.
-
-##### `Connection.signOut()`
-
-The person signs out: the queue emptied, the stream positions forgotten.
-
-Returns `Promise&lt;void&gt;`.
-
-##### `Connection.reconnect()`
-
-Opens again now (a person pressed Reconnect; also after close or refused).
-
-Returns `void`.
-
-##### `Connection.close()`
-
-Closes and stops trying (a WebSocket says bye first).
-
-Returns `void`.
-
-##### `Connection.destroy()`
-
-Closes, rejects what waits and forgets the page's listeners.
-
-Returns `void`.
-
-##### `Connection.metrics()`
-
-The connection's figures.
-
-Returns `Object`.
-
-#### `checkAddress(url)`
-
-Throws when an address names a secret in its query (a token, a key, a password...), and says how to send it instead.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `url` | `string` |  |
-
-Returns `string`: the address.
-
-#### `base64url(text)`
-
-A token as base64url (a WebSocket sub-protocol's characters).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-
-Returns `string`.
-
 ### drishti_protocol.js
 
 #### `PROTOCOL_VERSION`
@@ -24466,135 +24425,6 @@ How long a message took from the server's clock to this page's: receivedAt minus
 
 Returns `?number`.
 
-### drishti_sequence.js
-
-#### `SEQUENCE_LIMITS`
-
-The bounds of section 3.8.
-
-#### class `Sequencer`
-
-Orders, deduplicates and repairs the messages of numbered streams.
-
-##### `new Sequencer(o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `o` | `SequencerOptions` |  |
-
-##### `Sequencer.accept(m)`
-
-Takes one message from the server and says what may be delivered now, in order. A message held for a gap is delivered later through onRelease. A message with no seq is delivered unless its id was seen lately.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `m` | `Object` | the message (id, stream, seq ...) |
-
-Returns `Object[]`: the messages to deliver now (possibly none).
-
-##### `Sequencer.serverGap(g)`
-
-A `gap` frame of the server: it did not send this range (a slow client, a trimmed log). A recoverable one is asked for again; one that is not is declared lost, and what follows is delivered.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `g` | `{stream: string, from: number, to: number, recoverable: boolean}` |  |
-
-Returns `Object[]`: messages to deliver now.
-
-##### `Sequencer.positions()`
-
-Where each stream was: the `after` of a `sub` after a reconnect.
-
-Returns `Object&lt;string, {epoch: ?string, seq: number, token: (string\|undefined)}&gt;`: token: the server's resume token for the position, when it gave one and nothing newer has been heard since.
-
-##### `Sequencer.resumed(streams, recovered)`
-
-The server's answer to a `sub` (`subd`): the streams as they stand now, and whether everything after `after` will follow. A new epoch, or recovered false, starts the stream again from the server's position and asks for a resync.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `streams` | `Object&lt;string, {epoch: string, seq: number}&gt;` |  |
-| `recovered` | `boolean` |  |
-
-Returns `string[]`: the streams that must resync.
-
-##### `Sequencer.seed(positions)`
-
-Takes positions heard elsewhere (the tabs of a shared hub that took over): a stream not yet known here resumes after them.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `positions` | `Object&lt;string, {epoch: ?string, seq: number}&gt;` |  |
-
-Returns `number`: how many streams were taken.
-
-##### `Sequencer.forgetStream(name)`
-
-Forgets one stream (the server no longer knows it: a restart that lost the log); its next message starts it again.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-
-Returns `void`.
-
-##### `Sequencer.reset()`
-
-Forgets the numbering (a new session with no resume): positions are empty, held messages are dropped.
-
-Returns `void`.
-
-##### `Sequencer.watch(stream, staleMs)`
-
-Says (onStale, once) when a stream is quiet for longer than it should be, and (onFresh) when it speaks again.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `stream` | `string` |  |
-| `staleMs` | `number` | 0 or less: not watched |
-
-Returns `function(): void`: stops watching.
-
-##### `Sequencer.isStale(stream)`
-
-Whether a watched stream is stale now.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `stream` | `string` |  |
-
-Returns `boolean`.
-
-##### `Sequencer.held()`
-
-How many messages wait for a gap, over every stream.
-
-Returns `number`.
-
-### drishti_transport-sse.js
-
-#### `parseSse(text)`
-
-Reads Server-Sent Events from text: the whole events and what is left for the next chunk.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-
-Returns `{events: SseEvent[], rest: string}`.
-
-#### `readSse(response, o)`
-
-The events of a fetch answer that streams Server-Sent Events, as an async iterator (ends with the answer, or when the signal fires).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `response` | `Response` |  |
-| `[o]` | `{signal: AbortSignal}` |  |
-
-Returns `AsyncIterable&lt;SseEvent&gt;`.
-
 ### drishti_flow.js
 
 #### `OVERFLOW_RULES`
@@ -24663,139 +24493,6 @@ Returns `void`.
 Resolves when everything received has reached the grid.
 
 Returns `Promise&lt;void&gt;`.
-
-### drishti_outbox.js
-
-#### `OUTBOX_DEFAULTS`
-
-The queue's bounds by default.
-
-#### class `Outbox`
-
-The publishes not yet acknowledged, in the order they were made.
-
-##### `new Outbox(o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `o` | `{clock: Object, options: OutboxOptions, namespace: string, env: Object, onDrop: function(Object, string, string): void}` |  |
-
-##### `Outbox.has(id)`
-
-Whether a message waits.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-
-Returns `boolean`.
-
-##### `Outbox.add(frame, o)`
-
-Holds a publish (refused in words past a bound, unless the oldest may go).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `frame` | `Object` | the pub frame |
-| `o` | `{persist: boolean, ttlMs: number, ack: boolean, resolve: Function, reject: Function}` |  |
-
-Returns `Object`: the entry.
-
-##### `Outbox.takeUnsent()`
-
-What waits to be sent, in order (expired messages dropped first); each is marked sent.
-
-Returns `Object[]`: the entries.
-
-##### `Outbox.resend()`
-
-After a reconnect every message not acknowledged is to be sent again.
-
-Returns `number`: how many were sent before.
-
-##### `Outbox.done(id, acked)`
-
-A message was sent and wants no acknowledgement, or it was acknowledged: it leaves the queue (and the disk).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `acked` | `boolean` |  |
-
-Returns `boolean`: whether it was waiting.
-
-##### `Outbox.remove(id, err, reason)`
-
-A message is given up (refused, dropped, aborted, expired): it leaves the queue and its publish is rejected.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `err` | `Error` |  |
-| `[reason]` | `string` | counted as a drop with this reason |
-
-Returns `boolean`.
-
-##### `Outbox.sweep()`
-
-Drops what is older than its age or ttl.
-
-Returns `number`: how many.
-
-##### `Outbox.wantsRestore()`
-
-Whether the connection's first opening takes back what an earlier page left (once).
-
-Returns `boolean`.
-
-##### `Outbox.restore(send, holdMs)`
-
-What an earlier page left on disk, taken back (under a Web Lock, so one tab at a time): those messages are sent with the rest. The lock is held until they are acknowledged (or for at most holdMs).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `send` | `function(): void` | called when the restored messages are in the queue |
-| `[holdMs=10000]` | `number` |  |
-
-Returns `Promise&lt;number&gt;`: how many were restored.
-
-##### `Outbox.clear()`
-
-Empties the queue (and the disk): every waiting publish is rejected.
-
-Returns `Promise&lt;number&gt;`: how many were dropped.
-
-##### `Outbox.metrics()`
-
-The queue's figures.
-
-Returns `{count: number, bytes: number, unsent: number, persisted: boolean, oldestMs: ?number}`.
-
-##### `Outbox.destroy(err)`
-
-Stops the expiry timer and rejects what waits (the connection is destroyed); the disk keeps persisted messages for the next page.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `err` | `Error` |  |
-
-Returns `void`.
-
-#### `memoryStore()`
-
-A store in memory, with the calls of the IndexedDB one (tests; a page that wants none on disk). Kept across connections it stands for a reload.
-
-Returns `OutboxStore`.
-
-#### `indexedDbStore(o)`
-
-The IndexedDB store of an application (and a signed-in person: the namespace), or null where there is no IndexedDB.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[o]` | `{namespace: string, indexedDB: Object}` | namespace: part of the database's name; indexedDB: a stand-in |
-
-Returns `?OutboxStore`.
 
 ### drishti_tabs.js
 
@@ -24897,166 +24594,6 @@ Returns `void`.
 Gives the lock back (the next tab leads).
 
 Returns `void`.
-
-### drishti_shared-hub.js
-
-#### `HUB_TIMING`
-
-How often a tab tells the hub it is alive, and how long the hub waits before it forgets a silent tab.
-
-#### class `HubHost`
-
-The hub: one Connection serving many tabs (in a SharedWorker or the leader tab).
-
-##### `new HubHost(o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `o` | `{address: *, options: Object, clock: Object, env: Object, id: string, post: function(string, Object): void, auth: function(Object): Promise&lt;Object&gt;}` | post(clientId, frame) sends to a tab; auth (optional) answers auth in place |
-
-##### `HubHost.frame(cid, f)`
-
-A frame from a tab.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `cid` | `string` | the tab |
-| `f` | `Object` |  |
-
-Returns `void`.
-
-##### `HubHost.destroy()`
-
-Closes the connection; the tabs are told.
-
-Returns `void`.
-
-#### class `HubClient`
-
-A tab's side of the shared hub: the 'server' scope of its Events.
-
-##### `new HubClient(events, link, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `events` | `Object` | the tab's Events |
-| `link` | `{post: function(Object): void, listen: function(function(Object): void): void, close: function(): void}` |  |
-| `o` | `{mode: string, auth: Function, headers: *, clock: Object}` |  |
-
-##### `HubClient.subscribe(sub)`
-
-Holds a subscription at the hub.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `sub` | `Object` |  |
-
-Returns `boolean`: true: it waits for the hub's answer.
-
-##### `HubClient.unsubscribe(sub)`
-
-Gives a subscription back.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `sub` | `Object` |  |
-
-Returns `void`.
-
-##### `HubClient.pending(sub)`
-
-Whether a subscription still waits for the hub.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `sub` | `Object` |  |
-
-Returns `boolean`.
-
-##### `HubClient.publish(m, o)`
-
-Publishes through the hub; resolves when the server acknowledges. Kept until then, and sent again (same id) if the hub changes.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `m` | `Object` |  |
-| `o` | `Object` |  |
-
-Returns `Promise&lt;{acked: boolean}&gt;`.
-
-##### `HubClient.request(m, o)`
-
-Asks the server through the hub. Aborting tells the hub (which tells the server).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `m` | `Object` |  |
-| `o` | `{timeoutMs: number, signal: AbortSignal}` |  |
-
-Returns `Promise&lt;Object&gt;`.
-
-##### `HubClient.flush()`
-
-Sends what waits at the hub now.
-
-Returns `Promise&lt;number&gt;`.
-
-##### `HubClient.clearOutbox()`
-
-Empties the hub's queue.
-
-Returns `Promise&lt;number&gt;`.
-
-##### `HubClient.signOut()`
-
-The person signs out: the hub's queue and positions are forgotten, and so are this tab's.
-
-Returns `Promise&lt;void&gt;`.
-
-##### `HubClient.reconnect()`
-
-Opens the shared connection again now.
-
-Returns `void`.
-
-##### `HubClient.close()`
-
-Closes the shared connection (for every tab).
-
-Returns `void`.
-
-##### `HubClient.metrics()`
-
-The figures: the hub's (as last heard) and this tab's.
-
-Returns `Object`.
-
-##### `HubClient.destroy()`
-
-Leaves the hub.
-
-Returns `void`.
-
-#### `serveSharedWorker(scope, o)`
-
-Serves the shared hub inside a SharedWorker: every tab's port joins the one HubHost of this worker (the worker's name carries the namespace and the address).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `scope` | `Object` | the worker's global (self) |
-| `[o]` | `{clock: Object, env: Object}` |  |
-
-Returns `{host: function(): ?HubHost}`.
-
-#### `workerAddress(o)`
-
-The address of the hub's worker file: the option, else beside the loaded bundle.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `o` | `Object` |  |
-
-Returns `?string`.
 
 ### drishti_metrics.js
 
@@ -25227,6 +24764,886 @@ Why a message did or did not reach the page's listeners: the steps in words, the
 
 Returns `import('../../drishti-core/src/drishti_explain.js').ExplainResult`: with failed: the first step that failed (or null) and steps' ok.
 
+### drishti_index.js
+
+#### `segment(text)`
+
+Encodes any text as one topic segment (drishti-core's segment): 'Bank of Canada' becomes one segment a topic can carry.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+
+Returns `string`.
+
+### Types of drishti-events-core
+
+#### `Message` : `Object`
+
+A message.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` | unique per publisher; made by the publisher |
+| `topic` | `string` | 'prices.fx.USDCAD' |
+| `data` | `T` | any JSON value |
+| `time` | `number` | the publisher's clock, ms since 1970 |
+| `source` | `string` | who published: a server's name, 'page', or 'tab:&lt;id&gt;' |
+| `[seq]` | `number` | the position in its stream (a server's messages) |
+| `[stream]` | `string` | the stream the seq counts in (default: the topic) |
+| `[hlc]` | `(string\|number)` | the server's hybrid logical clock value when it published (read it with hlcWall, order with compareHlc) |
+| `[key]` | `string` | what a later message replaces (conflation) |
+| `[kind]` | `string` | the name of the data's shape ('tick', 'rows') |
+| `[re]` | `string` | the id of the request this answers |
+| `[meta]` | `Object&lt;string, string&gt;` | headers (a trace id) |
+| `scope` | `('page'\|'tabs'\|'server')` | where it came from (added on receipt) |
+| `receivedAt` | `number` | this page's clock (added on receipt) |
+| `[retained]` | `boolean` | a last value sent on subscribing |
+| `[replayed]` | `boolean` | a message sent again after a gap |
+| `[invalid]` | `boolean` | it failed its kind's check and was delivered anyway (onInvalid: 'deliver') |
+
+#### `Validator`
+
+A check of a message's data: true, or what is wrong in words.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `data` | `*` |  |
+| `[message]` | `Message&lt;*&gt;` |  |
+
+#### `Receipt` : `Object`
+
+What a publish answers once it is delivered.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` | the message's id |
+| `topic` | `string` |  |
+| `time` | `number` | when it was published |
+| `to` | `string[]` | the scopes it went to |
+| `acked` | `boolean` | a server acknowledged it (always true for the page and the tabs once sent) |
+| `[unrouted]` | `string[]` | scopes routed to that this Events does not have (counted as dropped: unrouted) |
+
+#### `SubscribeOptions` : `Object`
+
+The options of a subscription (section 2.3 of the design).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[scope]` | `('page'\|'tabs'\|'server')` | hear only this scope (default: every scope the routes give) |
+| `[signal]` | `AbortSignal` | ends it |
+| `[where]` | `function(Message&lt;*&gt;): boolean` | false drops the message (recorded as filtered) |
+| `[validate]` | `function(*, Message&lt;*&gt;): (boolean\|string)` | one more check of the data (true, or words) |
+| `[onInvalid='drop']` | `('drop'\|'deliver')` | a message that fails its check: dropped, or delivered marked invalid |
+| `[conflate]` | `({key: (string\|function(Message&lt;*&gt;): string), merge: function(Message&lt;*&gt;, Message&lt;*&gt;): Message&lt;*&gt;}\|boolean)` | keep only the latest message per key until delivery (key: a field of the message, or of its data, or a function; default the message's key); merge combines an older and a newer one |
+| `[deliver='now']` | `('now'\|'frame'\|{everyMs: number})` | when to deliver: at once, once per animation frame, at most this often |
+| `[batch=false]` | `boolean` | the listener receives an array per delivery |
+| `[buffer]` | `{max: number, overflow: ('conflate'\|'drop-oldest'\|'drop-newest'\|'error')}` | the most messages held undelivered (default 10,000, overflow conflate) |
+| `[retained=false]` | `boolean` | ask the server for the last value of each matching topic first |
+| `[from='resume']` | `('now'\|'resume')` | after a reconnect: nothing missed, or what was missed |
+| `[onGap='replay']` | `('replay'\|'resync'\|'ignore')` | what a gap in a stream does |
+| `[staleMs]` | `number` | how long silence is normal |
+
+#### `PublishOptions` : `Object`
+
+The options of a publish.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[to]` | `(string\|string[])` | the scope or scopes (default: the routes) |
+| `[key]` | `string` | what a later message replaces |
+| `[kind]` | `string` | the name of the data's shape |
+| `[meta]` | `Object&lt;string, string&gt;` | headers |
+| `[ack]` | `boolean` | wait for a server's acknowledgement (default true to a server) |
+| `[queue='memory']` | `('memory'\|'persist'\|boolean)` | while not connected: held in memory, kept on disk, or false: fail at once |
+| `[ttlMs]` | `number` | dropped from the queue when older |
+| `[signal]` | `AbortSignal` |  |
+
+#### `RequestOptions` : `Object`
+
+The options of a request.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[timeoutMs=10000]` | `number` |  |
+| `[signal]` | `AbortSignal` | aborting tells the server (cancel) |
+| `[to]` | `(string\|string[])` | the scope (default: the routes) |
+| `[kind]` | `string` |  |
+| `[meta]` | `Object&lt;string, string&gt;` |  |
+
+#### `EventsOptions` : `Object`
+
+The options of an Events.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[routes]` | `Object&lt;string, (string\|string[])&gt;` | pattern to scope or scopes ('ui.&gt;': 'page', '&gt;': 'server'); the most specific pattern wins; a topic no route matches takes the default (with a server: 'ui.&gt;' the page, everything else the server; without one: the page) |
+| `[clock]` | `Clock` | every timer, time and random number (testClock() in tests) |
+| `[bus]` | `EventBus` | the page's bus (default drishti-core's shared bus) |
+| `[source='page']` | `string` | the source named on this page's messages |
+| `[limits]` | `Object&lt;string, number&gt;` | the ceilings (DEFAULT_LIMITS) |
+| `[signal]` | `AbortSignal` | ends the whole Events (a component's life) |
+| `[namespace]` | `string` | differs per application and signed-in person: the tabs' channel, the shared hub and the queue's database carry it, so a second person on the same origin shares nothing |
+| `[tabs=true]` | `boolean` | false: no 'tabs' scope (it is there wherever the browser has a BroadcastChannel) |
+| `[env]` | `Object` | stand-ins for the browser's classes (BroadcastChannel, SharedWorker, locks, WebSocket, ...) in tests |
+| `[onError]` | `function(Error, Object): void` | also told of every error published on $events.error |
+| `[recorder]` | `(import('./drishti_trace.js').RecorderOptions\|boolean)` | the recorder behind explain and the inspector (false: off) |
+| `[onMetrics]` | `function(Object): void` | given events.metrics() once a second (a host's own telemetry) |
+
+#### `GridSinkOptions` : `Object`
+
+The options of a grid sink.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[getRowId]` | `function(Object): string` | default row.id |
+| `[maxInFlight=1]` | `number` | batches in the grid's applyTransactionAsync at once |
+| `[highWater=10000]` | `number` | pending rows past which the sink says it is behind |
+| `[onStats]` | `function(Object): void` | the counts after each batch (received, applied, coalesced, batches, maxQueue, behind, pending) |
+
+#### `RawMapping` : `Object`
+
+How raw mode turns a server's own JSON into messages.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[topicOf]` | `function(*, {event: string, id: ?string}): string` | default: one topic, 'feed' |
+| `[seqOf]` | `function(*, {event: string, id: ?string}): (number\|undefined)` | default: the value's seq, when a number |
+| `[idOf]` | `function(*, {event: string, id: ?string}): (string\|undefined)` | default: the SSE event id, else the value's id |
+| `[keyOf]` | `function(*, {event: string, id: ?string}): (string\|undefined)` | default: none |
+| `[kindOf]` | `function(*, {event: string, id: ?string}): (string\|undefined)` | default: the SSE event name (other than message) |
+
+#### `Clock` : `Object`
+
+The clock every part of the library reads.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `now` | `function(): number` | ms since 1970 |
+| `setTimeout` | `function(Function, number): *` |  |
+| `clearTimeout` | `function(*): void` |  |
+| `requestFrame` | `function(Function): *` | the next animation frame (a timer of 16 ms where the page has none) |
+| `cancelFrame` | `function(*): void` |  |
+| `random` | `function(): number` | a number in [0, 1) |
+| `hidden` | `function(): boolean` | whether the page is hidden (no animation frames come then) |
+
+#### `TestClock` : `Object`
+
+A clock a test moves by hand.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `now` | `function(): number` |  |
+| `setTimeout` | `function(Function, number): number` |  |
+| `clearTimeout` | `function(*): void` |  |
+| `requestFrame` | `function(Function): number` |  |
+| `cancelFrame` | `function(*): void` |  |
+| `random` | `function(): number` | seeded |
+| `hidden` | `function(): boolean` |  |
+| `tick` | `function(number): number` | moves time on by ms, running every timer that falls due (in time order, timers set on the way included); answers how many ran |
+| `frame` | `function(): number` | runs the animation frames asked for so far (time does not move); answers how many ran |
+| `runAll` | `function(number): number` | runs timers until none is left (at most `limit`, default 100,000, so a timer that sets itself again cannot hang a test); answers how many ran |
+| `setHidden` | `function(boolean): void` | hides or shows the page (a hidden page gets no frames) |
+| `pending` | `function(): number` | how many timers wait |
+
+#### `RecorderOptions` : `Object`
+
+The options of the recorder.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[max=5000]` | `number` | the headers kept |
+| `[payloads=false]` | `boolean` | keep each message's data too (for the inspector; a developer's choice) |
+
+## drishti-events-inspector
+
+Bundle `elements/drishti-events-inspector/drishti_events_inspector.js`, global `Drishti.elements.events_inspector`; requires drishti-core, drishti-events-core.
+
+### drishti_inspector.js
+
+#### `INSPECTOR_TABS`
+
+The inspector's tabs.
+
+#### `outcomeOf(e)`
+
+What became of a recorded message, in words.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `e` | `Object` | a recorder entry |
+
+Returns `string`.
+
+#### `messageRows(events, f)`
+
+The Messages tab's rows: the recorder's entries, newest first, filtered by a topic pattern ('prices.&gt;') or words in the topic, kind or outcome; and by direction and outcome.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `events` | `Object` |  |
+| `[f]` | `{text: string, dir: string, outcome: string, max: number}` | outcome: 'delivered', 'dropped' or 'none' |
+
+Returns `Object[]`.
+
+#### `subscriptionRows(events)`
+
+The Subscriptions tab's rows.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `events` | `Object` |  |
+
+Returns `Object[]`.
+
+#### `queueRows(events)`
+
+The Queue tab's rows: what waits for a server, oldest first.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `events` | `Object` |  |
+
+Returns `Object[]`.
+
+#### `connectionView(events)`
+
+The Connection tab: the states, newest last, and the figures in words.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `events` | `Object` |  |
+
+Returns `{states: Array&lt;{time: string, state: string, reason: string}&gt;, figures: Array&lt;{label: string, value: string}&gt;}`.
+
+#### class `Inspector`
+
+The inspector drawn into an element.
+
+##### `new Inspector(el, events, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `HTMLElement` | where it is drawn |
+| `events` | `Object` | the Events inspected |
+| `[o]` | `{refreshMs: number, onClose: function(): void, gridLib: Object}` | gridLib: drishti-grid's API (default: loaded) |
+
+##### `Inspector.show(t)`
+
+Shows a tab.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `string` | one of INSPECTOR_TABS |
+
+Returns `void`.
+
+##### `Inspector.refresh()`
+
+Draws the shown tab from the events' state now.
+
+Returns `void`.
+
+##### `Inspector.open(row)`
+
+Opens one message: its header and, when the recorder keeps payloads, its data (as text).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `row` | `(Object\|number)` | a Messages row, or its index |
+
+Returns `void`.
+
+##### `Inspector.close()`
+
+Closes the inspector (its element is emptied).
+
+Returns `void`.
+
+#### `openInspector(events, el, o)`
+
+Opens the inspector: into an element (a dock's panel, a page's own place), or else a drawer at the page's side. drishti-grid is loaded first.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `events` | `Object` |  |
+| `[el]` | `HTMLElement` | where to draw it |
+| `[o]` | `{refreshMs: number}` |  |
+
+Returns `Promise&lt;Inspector&gt;`.
+
+#### `inspectorCommand(events)`
+
+A command for drishti-core's command palette: "Open the events inspector".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `events` | `Object` |  |
+
+Returns `{id: string, title: string, run: function(): Promise&lt;Inspector&gt;}`.
+
+## drishti-events-link
+
+Bundle `elements/drishti-events-link/drishti_events_link.js`, global `Drishti.elements.events_link`; requires drishti-core, drishti-events-core.
+
+### drishti_connection.js
+
+#### `CONNECTION_STATES`
+
+The connection's states.
+
+#### `SECRET_PARAMS`
+
+Query parameters an address may not carry: a secret travels in auth or headers, never in an address.
+
+#### class `Connection`
+
+The connection to a server: the 'server' scope of an Events.
+
+##### `new Connection(events, address, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `events` | `Object` | the Events it serves |
+| `address` | `(string\|function(): string\|Object)` | the server's address, a function asked at every connect, or a provider with transport(context) (the mock server) |
+| `[o]` | `ConnectOptions` |  |
+
+##### `Connection.subscribe(sub)`
+
+Holds a subscription at the server ('sub' now when open, and after every reconnect).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `sub` | `Object` | a Subscription |
+
+Returns `boolean`: true: it waits for the server's answer.
+
+##### `Connection.unsubscribe(sub)`
+
+Gives a subscription back.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `sub` | `Object` |  |
+
+Returns `void`.
+
+##### `Connection.pending(sub)`
+
+Whether a subscription still waits for the server.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `sub` | `Object` |  |
+
+Returns `boolean`.
+
+##### `Connection.publish(m, o)`
+
+Publishes a message to the server: sent now, or held (in order) until the connection opens; resolves when acknowledged.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `m` | `Object` | the message |
+| `o` | `Object` | the publish's options |
+
+Returns `Promise&lt;{acked: boolean}&gt;`.
+
+##### `Connection.request(m, o)`
+
+Sends a request and waits for its answer (res); the Events times it out. Aborting tells the server (cancel).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `m` | `Object` | the message |
+| `o` | `{timeoutMs: number, signal: AbortSignal}` |  |
+
+Returns `Promise&lt;Object&gt;`: the answer, a message.
+
+##### `Connection.flush()`
+
+Sends what waits now (it is sent on its own when the connection opens).
+
+Returns `Promise&lt;number&gt;`: how many were sent.
+
+##### `Connection.clearOutbox()`
+
+Empties the queue: what waits is not sent (each publish rejects).
+
+Returns `Promise&lt;number&gt;`: how many were dropped.
+
+##### `Connection.signOut()`
+
+The person signs out: the queue emptied, the stream positions forgotten.
+
+Returns `Promise&lt;void&gt;`.
+
+##### `Connection.reconnect()`
+
+Opens again now (a person pressed Reconnect; also after close or refused).
+
+Returns `void`.
+
+##### `Connection.close()`
+
+Closes and stops trying (a WebSocket says bye first).
+
+Returns `void`.
+
+##### `Connection.destroy()`
+
+Closes, rejects what waits and forgets the page's listeners.
+
+Returns `void`.
+
+##### `Connection.metrics()`
+
+The connection's figures.
+
+Returns `Object`.
+
+#### `checkAddress(url)`
+
+Throws when an address names a secret in its query (a token, a key, a password...), and says how to send it instead.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `url` | `string` |  |
+
+Returns `string`: the address.
+
+#### `base64url(text)`
+
+A token as base64url (a WebSocket sub-protocol's characters).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+
+Returns `string`.
+
+### drishti_sequence.js
+
+#### `SEQUENCE_LIMITS`
+
+The bounds of section 3.8.
+
+#### class `Sequencer`
+
+Orders, deduplicates and repairs the messages of numbered streams.
+
+##### `new Sequencer(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `SequencerOptions` |  |
+
+##### `Sequencer.accept(m)`
+
+Takes one message from the server and says what may be delivered now, in order. A message held for a gap is delivered later through onRelease. A message with no seq is delivered unless its id was seen lately.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `m` | `Object` | the message (id, stream, seq ...) |
+
+Returns `Object[]`: the messages to deliver now (possibly none).
+
+##### `Sequencer.serverGap(g)`
+
+A `gap` frame of the server: it did not send this range (a slow client, a trimmed log). A recoverable one is asked for again; one that is not is declared lost, and what follows is delivered.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `g` | `{stream: string, from: number, to: number, recoverable: boolean}` |  |
+
+Returns `Object[]`: messages to deliver now.
+
+##### `Sequencer.positions()`
+
+Where each stream was: the `after` of a `sub` after a reconnect.
+
+Returns `Object&lt;string, {epoch: ?string, seq: number, token: (string\|undefined)}&gt;`: token: the server's resume token for the position, when it gave one and nothing newer has been heard since.
+
+##### `Sequencer.resumed(streams, recovered)`
+
+The server's answer to a `sub` (`subd`): the streams as they stand now, and whether everything after `after` will follow. A new epoch, or recovered false, starts the stream again from the server's position and asks for a resync.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `streams` | `Object&lt;string, {epoch: string, seq: number}&gt;` |  |
+| `recovered` | `boolean` |  |
+
+Returns `string[]`: the streams that must resync.
+
+##### `Sequencer.seed(positions)`
+
+Takes positions heard elsewhere (the tabs of a shared hub that took over): a stream not yet known here resumes after them.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `positions` | `Object&lt;string, {epoch: ?string, seq: number}&gt;` |  |
+
+Returns `number`: how many streams were taken.
+
+##### `Sequencer.forgetStream(name)`
+
+Forgets one stream (the server no longer knows it: a restart that lost the log); its next message starts it again.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `void`.
+
+##### `Sequencer.reset()`
+
+Forgets the numbering (a new session with no resume): positions are empty, held messages are dropped.
+
+Returns `void`.
+
+##### `Sequencer.watch(stream, staleMs)`
+
+Says (onStale, once) when a stream is quiet for longer than it should be, and (onFresh) when it speaks again.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `stream` | `string` |  |
+| `staleMs` | `number` | 0 or less: not watched |
+
+Returns `function(): void`: stops watching.
+
+##### `Sequencer.isStale(stream)`
+
+Whether a watched stream is stale now.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `stream` | `string` |  |
+
+Returns `boolean`.
+
+##### `Sequencer.held()`
+
+How many messages wait for a gap, over every stream.
+
+Returns `number`.
+
+### drishti_transport-sse.js
+
+#### `parseSse(text)`
+
+Reads Server-Sent Events from text: the whole events and what is left for the next chunk.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+
+Returns `{events: SseEvent[], rest: string}`.
+
+#### `readSse(response, o)`
+
+The events of a fetch answer that streams Server-Sent Events, as an async iterator (ends with the answer, or when the signal fires).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `response` | `Response` |  |
+| `[o]` | `{signal: AbortSignal}` |  |
+
+Returns `AsyncIterable&lt;SseEvent&gt;`.
+
+### drishti_outbox.js
+
+#### `OUTBOX_DEFAULTS`
+
+The queue's bounds by default.
+
+#### class `Outbox`
+
+The publishes not yet acknowledged, in the order they were made.
+
+##### `new Outbox(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{clock: Object, options: OutboxOptions, namespace: string, env: Object, onDrop: function(Object, string, string): void}` |  |
+
+##### `Outbox.has(id)`
+
+Whether a message waits.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `boolean`.
+
+##### `Outbox.add(frame, o)`
+
+Holds a publish (refused in words past a bound, unless the oldest may go).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `frame` | `Object` | the pub frame |
+| `o` | `{persist: boolean, ttlMs: number, ack: boolean, resolve: Function, reject: Function}` |  |
+
+Returns `Object`: the entry.
+
+##### `Outbox.takeUnsent()`
+
+What waits to be sent, in order (expired messages dropped first); each is marked sent.
+
+Returns `Object[]`: the entries.
+
+##### `Outbox.resend()`
+
+After a reconnect every message not acknowledged is to be sent again.
+
+Returns `number`: how many were sent before.
+
+##### `Outbox.done(id, acked)`
+
+A message was sent and wants no acknowledgement, or it was acknowledged: it leaves the queue (and the disk).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `acked` | `boolean` |  |
+
+Returns `boolean`: whether it was waiting.
+
+##### `Outbox.remove(id, err, reason)`
+
+A message is given up (refused, dropped, aborted, expired): it leaves the queue and its publish is rejected.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `err` | `Error` |  |
+| `[reason]` | `string` | counted as a drop with this reason |
+
+Returns `boolean`.
+
+##### `Outbox.sweep()`
+
+Drops what is older than its age or ttl.
+
+Returns `number`: how many.
+
+##### `Outbox.wantsRestore()`
+
+Whether the connection's first opening takes back what an earlier page left (once).
+
+Returns `boolean`.
+
+##### `Outbox.restore(send, holdMs)`
+
+What an earlier page left on disk, taken back (under a Web Lock, so one tab at a time): those messages are sent with the rest. The lock is held until they are acknowledged (or for at most holdMs).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `send` | `function(): void` | called when the restored messages are in the queue |
+| `[holdMs=10000]` | `number` |  |
+
+Returns `Promise&lt;number&gt;`: how many were restored.
+
+##### `Outbox.clear()`
+
+Empties the queue (and the disk): every waiting publish is rejected.
+
+Returns `Promise&lt;number&gt;`: how many were dropped.
+
+##### `Outbox.metrics()`
+
+The queue's figures.
+
+Returns `{count: number, bytes: number, unsent: number, persisted: boolean, oldestMs: ?number}`.
+
+##### `Outbox.destroy(err)`
+
+Stops the expiry timer and rejects what waits (the connection is destroyed); the disk keeps persisted messages for the next page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `err` | `Error` |  |
+
+Returns `void`.
+
+#### `memoryStore()`
+
+A store in memory, with the calls of the IndexedDB one (tests; a page that wants none on disk). Kept across connections it stands for a reload.
+
+Returns `OutboxStore`.
+
+#### `indexedDbStore(o)`
+
+The IndexedDB store of an application (and a signed-in person: the namespace), or null where there is no IndexedDB.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `{namespace: string, indexedDB: Object}` | namespace: part of the database's name; indexedDB: a stand-in |
+
+Returns `?OutboxStore`.
+
+### drishti_shared-hub.js
+
+#### `HUB_TIMING`
+
+How often a tab tells the hub it is alive, and how long the hub waits before it forgets a silent tab.
+
+#### class `HubHost`
+
+The hub: one Connection serving many tabs (in a SharedWorker or the leader tab).
+
+##### `new HubHost(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{address: *, options: Object, clock: Object, env: Object, id: string, post: function(string, Object): void, auth: function(Object): Promise&lt;Object&gt;}` | post(clientId, frame) sends to a tab; auth (optional) answers auth in place |
+
+##### `HubHost.frame(cid, f)`
+
+A frame from a tab.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `cid` | `string` | the tab |
+| `f` | `Object` |  |
+
+Returns `void`.
+
+##### `HubHost.destroy()`
+
+Closes the connection; the tabs are told.
+
+Returns `void`.
+
+#### class `HubClient`
+
+A tab's side of the shared hub: the 'server' scope of its Events.
+
+##### `new HubClient(events, link, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `events` | `Object` | the tab's Events |
+| `link` | `{post: function(Object): void, listen: function(function(Object): void): void, close: function(): void}` |  |
+| `o` | `{mode: string, auth: Function, headers: *, clock: Object}` |  |
+
+##### `HubClient.subscribe(sub)`
+
+Holds a subscription at the hub.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `sub` | `Object` |  |
+
+Returns `boolean`: true: it waits for the hub's answer.
+
+##### `HubClient.unsubscribe(sub)`
+
+Gives a subscription back.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `sub` | `Object` |  |
+
+Returns `void`.
+
+##### `HubClient.pending(sub)`
+
+Whether a subscription still waits for the hub.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `sub` | `Object` |  |
+
+Returns `boolean`.
+
+##### `HubClient.publish(m, o)`
+
+Publishes through the hub; resolves when the server acknowledges. Kept until then, and sent again (same id) if the hub changes.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `m` | `Object` |  |
+| `o` | `Object` |  |
+
+Returns `Promise&lt;{acked: boolean}&gt;`.
+
+##### `HubClient.request(m, o)`
+
+Asks the server through the hub. Aborting tells the hub (which tells the server).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `m` | `Object` |  |
+| `o` | `{timeoutMs: number, signal: AbortSignal}` |  |
+
+Returns `Promise&lt;Object&gt;`.
+
+##### `HubClient.flush()`
+
+Sends what waits at the hub now.
+
+Returns `Promise&lt;number&gt;`.
+
+##### `HubClient.clearOutbox()`
+
+Empties the hub's queue.
+
+Returns `Promise&lt;number&gt;`.
+
+##### `HubClient.signOut()`
+
+The person signs out: the hub's queue and positions are forgotten, and so are this tab's.
+
+Returns `Promise&lt;void&gt;`.
+
+##### `HubClient.reconnect()`
+
+Opens the shared connection again now.
+
+Returns `void`.
+
+##### `HubClient.close()`
+
+Closes the shared connection (for every tab).
+
+Returns `void`.
+
+##### `HubClient.metrics()`
+
+The figures: the hub's (as last heard) and this tab's.
+
+Returns `Object`.
+
+##### `HubClient.destroy()`
+
+Leaves the hub.
+
+Returns `void`.
+
+#### `serveSharedWorker(scope, o)`
+
+Serves the shared hub inside a SharedWorker: every tab's port joins the one HubHost of this worker (the worker's name carries the namespace and the address).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `scope` | `Object` | the worker's global (self) |
+| `[o]` | `{clock: Object, env: Object}` |  |
+
+Returns `{host: function(): ?HubHost}`.
+
+#### `workerAddress(o)`
+
+The address of the hub's worker file: the option, else beside the loaded bundle.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` |  |
+
+Returns `?string`.
+
 ### drishti_status.js
 
 #### `ANNOUNCE_EVERY_MS`
@@ -25317,16 +25734,6 @@ Registers (or, with null, forgets) the mock server answering an address such as 
 
 Returns `void`.
 
-#### `segment(text)`
-
-Encodes any text as one topic segment (drishti-core's segment): 'Bank of Canada' becomes one segment a topic can carry.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-
-Returns `string`.
-
 #### `connect(url, options)`
 
 An Events connected to a server (WebSocket for ws: and wss: addresses, Server-Sent Events otherwise), or, with no address and no configured events endpoint, the page and its tabs only. With share: true (and a namespace) the application's tabs share one connection: a SharedWorker holds it, else the leader tab, else each tab connects for itself. Nothing has to be awaited: subscriptions are sent when the connection opens, publishes wait for it, and every reconnect restores both.
@@ -25338,11 +25745,130 @@ An Events connected to a server (WebSocket for ws: and wss: addresses, Server-Se
 
 Returns `import('./drishti_events-hub.js').Events`.
 
-### drishti_events-worker.js
+### Types of drishti-events-link
 
-#### `IN_SHARED_WORKER`
+#### `ConnectOptions` : `Object`
 
-Whether this script runs as a SharedWorker (it has onconnect and no document).
+The options of connect (with those of an Events: routes, clock, limits, signal, ...).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[transport]` | `('websocket'\|'sse'\|'fetch'\|function(Object): Object)` | default by the address: ws: and wss: a WebSocket, else fetch when auth or headers are given, else sse (EventSource); or a function making a transport (a stand-in, the mock server) |
+| `[protocol=1]` | `(1\|'raw')` | raw: a server that only sends its own JSON (each value a message by topicOf, seqOf, idOf, keyOf, kindOf) |
+| `[auth]` | `function({reason: string, status: number}): Promise&lt;{token: string, expiresAt: number}&gt;` | asked before every connect ('connect'), a minute before the token runs out ('expiring') and once after a refusal ('refused') |
+| `[wsAuth='hello']` | `('hello'\|'subprotocol'\|'cookie')` | how a WebSocket carries the token: in the first frame, as a second sub-protocol (bearer.&lt;token, base64url&gt;), or not at all (the site's cookie) |
+| `[headers]` | `(Object&lt;string, string&gt;\|function(): Object&lt;string, string&gt;)` | fetch: more headers |
+| `[credentials='same-origin']` | `string` | fetch and EventSource ('include': cross-site cookies) |
+| `[heartbeatMs]` | `number` | silence allowed before the connection is taken as dead (1.5 times this); default the server's figure from welcome, else 45,000; EventSource cannot see comment lines, so its watch is on only when this is given |
+| `[backoff]` | `{baseMs: number, maxMs: number, factor: number, jitter: boolean}` |  |
+| `[subprotocol='events.v1']` | `string` | the WebSocket sub-protocol's name |
+| `[outbox]` | `import('./drishti_outbox.js').OutboxOptions` | the offline queue (persist, bounds, overflow, store) |
+| `[namespace]` | `string` | differs per application and signed-in person: the queue's database and the tabs' channel carry it |
+| `[share=false]` | `boolean` | the application's tabs share one connection (a SharedWorker, else the leader tab); needs a namespace |
+| `[worker]` | `(string\|boolean)` | the shared hub's worker file (default drishti_events-worker.js beside the bundle; false: no worker) |
+| `[idleCloseMs]` | `number` | a page hidden for longer than this gives its connection back and takes it again when shown (off by default); a page put away (pagehide, freeze) always closes cleanly and opens again when shown (pageshow, resume) |
+| `[events]` | `string[]` | raw SSE: the event names that carry values (default every name for fetch, message for EventSource) |
+| `[topicOf]` | `function(*, Object): string` | raw: the topic of a value (default 'feed') |
+| `[seqOf]` | `function(*, Object): number` | raw |
+| `[idOf]` | `function(*, Object): string` | raw |
+| `[keyOf]` | `function(*, Object): string` | raw |
+| `[kindOf]` | `function(*, Object): string` | raw (default the SSE event's name) |
+| `[env]` | `{WebSocket: Function, EventSource: Function, fetch: Function, window: Object}` | the browser's classes and window (stand-ins in tests; default the page's) |
+
+#### `OutboxStore` : `Object`
+
+Where persisted publishes rest: IndexedDB, or a stand-in with the same calls.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `kind` | `string` | 'indexeddb' or 'memory' |
+| `put` | `function(Object): Promise&lt;void&gt;` |  |
+| `delete` | `function(string): Promise&lt;void&gt;` |  |
+| `all` | `function(): Promise&lt;Object[]&gt;` |  |
+| `clear` | `function(): Promise&lt;void&gt;` |  |
+
+#### `OutboxOptions` : `Object`
+
+The options of the queue (connect's outbox option).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[persist=false]` | `boolean` | every publish kept in IndexedDB until acknowledged |
+| `[max=1000]` | `number` | messages |
+| `[maxBytes=1048576]` | `number` | bytes |
+| `[maxAgeMs=86400000]` | `number` | a message older than this is dropped (expired) |
+| `[overflow='reject']` | `('reject'\|'drop-oldest')` | past a bound: the publish is refused, or the oldest message goes |
+| `[store]` | `OutboxStore` | where persisted messages rest (default IndexedDB; memoryStore() in tests) |
+| `[restore]` | `boolean` | take back, when the connection first opens, what an earlier page left on disk (before this page's own publishes); default true when persist is on or a store is given (a page that never persists opens no database) |
+
+#### `SequencerOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `clock` | `import('./drishti_timing.js').Clock` | the one clock (timers and the time of the last message) |
+| `[gapWaitMs=2000]` | `number` | how long held messages wait for a replay |
+| `[maxHeld=5000]` | `number` | held messages per stream |
+| `[maxStreams=5000]` | `number` | streams remembered |
+| `[idWindow=2048]` | `number` | ids remembered for messages with no seq |
+| `[canReplay=true]` | `boolean` | whether the server offers replay (welcome.can); without it a gap resyncs at once |
+| `[onReplay]` | `function({stream: string, epoch: ?string, from: number, to: number}): void` | asks the server to send a range again |
+| `[onGap]` | `function({stream: string, from: number, to: number, recoverable: boolean}): void` | a range that will not arrive |
+| `[onResync]` | `function({stream: string, reason: string, at: (string\|number\|undefined)}): void` | the stream's state must be asked for again (at: the server's position in its own clock, when its subd gave one) |
+| `[onHealed]` | `function({stream: string, from: number, to: number, at: (string\|number\|undefined)}): void` | a range that was missing has arrived and the stream is whole again (at: the hlc, else the time, of the last message that closed it) |
+| `[onRelease]` | `function(Object[]): void` | messages released later than the call that held them (a replay arrived, or the wait ended) |
+| `[onStale]` | `function({stream: string, quietMs: number}): void` | a watched stream was quiet for too long |
+| `[onFresh]` | `function(): void` | a stale stream spoke again |
+
+#### `SseEvent` : `Object`
+
+An SSE event.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `event` | `string` | its name (default message) |
+| `data` | `string` | its data lines joined by new lines |
+| `id` | `?string` | its id (the cursor) |
+| `comment` | `boolean` | a comment line alone (a sign of life) |
+| `retry` | `(number\|undefined)` | the server's advice on how long to wait before reconnecting, ms |
+
+#### `TransportContext` : `Object`
+
+What a transport is given (the connection makes it for each attempt).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `url` | `string` | the address (for SSE in protocol 1, the events address: /stream and /send are under it) |
+| `protocol` | `(1\|'raw')` |  |
+| `env` | `{WebSocket: Function, EventSource: Function, fetch: Function}` | the browser's classes (stand-ins in tests) |
+| `headers` | `Object&lt;string, string&gt;` | fetch: the request's headers (the token's included) |
+| `credentials` | `string` | fetch: 'same-origin' by default |
+| `protocols` | `string[]` | WebSocket: the sub-protocols |
+| `lastEventId` | `?string` | SSE: the last cursor heard |
+| `hello` | `Object` | SSE (protocol 1): the hello frame |
+| `subs` | `Object[]` | SSE (protocol 1): the sub frames of the subscriptions held |
+| `events` | `string[]` | raw SSE: the event names that carry messages |
+| `session` | `function(): ?string` | the session the server named (for /send) |
+| `onOpen` | `function(): void` |  |
+| `onText` | `function(string, {event: string, id: ?string}): void` | a transport message |
+| `onComment` | `function(): void` | an SSE comment line (a heartbeat) |
+| `onRetry` | `function(number): void` | SSE's retry: field |
+| `onBinary` | `function(): void` | a binary frame (dropped) |
+| `onClose` | `function({code: number, status: number, reason: string}): void` | the transport ended (once) |
+
+#### `Transport` : `Object`
+
+A transport: sends frames, closes.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `kind` | `string` | 'websocket', 'sse' or 'fetch' |
+| `send` | `function(Object[]): Promise&lt;void&gt;` |  |
+| `close` | `function(number): void` |  |
+| `bufferedAmount` | `function(): number` | bytes the transport has not sent yet |
+
+## drishti-events-mock
+
+Bundle `elements/drishti-events-mock/drishti_events_mock.js`, global `Drishti.elements.events_mock`; requires drishti-core, drishti-events-core, drishti-events-link.
 
 ### drishti_mock.js
 
@@ -25544,281 +26070,7 @@ Stops every timer and connection; the address is free again.
 
 Returns `void`.
 
-### drishti_inspector.js
-
-#### `INSPECTOR_TABS`
-
-The inspector's tabs.
-
-#### `outcomeOf(e)`
-
-What became of a recorded message, in words.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `e` | `Object` | a recorder entry |
-
-Returns `string`.
-
-#### `messageRows(events, f)`
-
-The Messages tab's rows: the recorder's entries, newest first, filtered by a topic pattern ('prices.&gt;') or words in the topic, kind or outcome; and by direction and outcome.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `events` | `Object` |  |
-| `[f]` | `{text: string, dir: string, outcome: string, max: number}` | outcome: 'delivered', 'dropped' or 'none' |
-
-Returns `Object[]`.
-
-#### `subscriptionRows(events)`
-
-The Subscriptions tab's rows.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `events` | `Object` |  |
-
-Returns `Object[]`.
-
-#### `queueRows(events)`
-
-The Queue tab's rows: what waits for a server, oldest first.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `events` | `Object` |  |
-
-Returns `Object[]`.
-
-#### `connectionView(events)`
-
-The Connection tab: the states, newest last, and the figures in words.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `events` | `Object` |  |
-
-Returns `{states: Array&lt;{time: string, state: string, reason: string}&gt;, figures: Array&lt;{label: string, value: string}&gt;}`.
-
-#### class `Inspector`
-
-The inspector drawn into an element.
-
-##### `new Inspector(el, events, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `el` | `HTMLElement` | where it is drawn |
-| `events` | `Object` | the Events inspected |
-| `[o]` | `{refreshMs: number, onClose: function(): void, gridLib: Object}` | gridLib: drishti-grid's API (default: loaded) |
-
-##### `Inspector.show(t)`
-
-Shows a tab.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `t` | `string` | one of INSPECTOR_TABS |
-
-Returns `void`.
-
-##### `Inspector.refresh()`
-
-Draws the shown tab from the events' state now.
-
-Returns `void`.
-
-##### `Inspector.open(row)`
-
-Opens one message: its header and, when the recorder keeps payloads, its data (as text).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `row` | `(Object\|number)` | a Messages row, or its index |
-
-Returns `void`.
-
-##### `Inspector.close()`
-
-Closes the inspector (its element is emptied).
-
-Returns `void`.
-
-#### `openInspector(events, el, o)`
-
-Opens the inspector: into an element (a dock's panel, a page's own place), or else a drawer at the page's side. drishti-grid is loaded first.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `events` | `Object` |  |
-| `[el]` | `HTMLElement` | where to draw it |
-| `[o]` | `{refreshMs: number}` |  |
-
-Returns `Promise&lt;Inspector&gt;`.
-
-#### `inspectorCommand(events)`
-
-A command for drishti-core's command palette: "Open the events inspector".
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `events` | `Object` |  |
-
-Returns `{id: string, title: string, run: function(): Promise&lt;Inspector&gt;}`.
-
-### Types of drishti-events
-
-#### `ConnectOptions` : `Object`
-
-The options of connect (with those of an Events: routes, clock, limits, signal, ...).
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[transport]` | `('websocket'\|'sse'\|'fetch'\|function(Object): Object)` | default by the address: ws: and wss: a WebSocket, else fetch when auth or headers are given, else sse (EventSource); or a function making a transport (a stand-in, the mock server) |
-| `[protocol=1]` | `(1\|'raw')` | raw: a server that only sends its own JSON (each value a message by topicOf, seqOf, idOf, keyOf, kindOf) |
-| `[auth]` | `function({reason: string, status: number}): Promise&lt;{token: string, expiresAt: number}&gt;` | asked before every connect ('connect'), a minute before the token runs out ('expiring') and once after a refusal ('refused') |
-| `[wsAuth='hello']` | `('hello'\|'subprotocol'\|'cookie')` | how a WebSocket carries the token: in the first frame, as a second sub-protocol (bearer.&lt;token, base64url&gt;), or not at all (the site's cookie) |
-| `[headers]` | `(Object&lt;string, string&gt;\|function(): Object&lt;string, string&gt;)` | fetch: more headers |
-| `[credentials='same-origin']` | `string` | fetch and EventSource ('include': cross-site cookies) |
-| `[heartbeatMs]` | `number` | silence allowed before the connection is taken as dead (1.5 times this); default the server's figure from welcome, else 45,000; EventSource cannot see comment lines, so its watch is on only when this is given |
-| `[backoff]` | `{baseMs: number, maxMs: number, factor: number, jitter: boolean}` |  |
-| `[subprotocol='events.v1']` | `string` | the WebSocket sub-protocol's name |
-| `[outbox]` | `import('./drishti_outbox.js').OutboxOptions` | the offline queue (persist, bounds, overflow, store) |
-| `[namespace]` | `string` | differs per application and signed-in person: the queue's database and the tabs' channel carry it |
-| `[share=false]` | `boolean` | the application's tabs share one connection (a SharedWorker, else the leader tab); needs a namespace |
-| `[worker]` | `(string\|boolean)` | the shared hub's worker file (default drishti_events-worker.js beside the bundle; false: no worker) |
-| `[idleCloseMs]` | `number` | a page hidden for longer than this gives its connection back and takes it again when shown (off by default); a page put away (pagehide, freeze) always closes cleanly and opens again when shown (pageshow, resume) |
-| `[events]` | `string[]` | raw SSE: the event names that carry values (default every name for fetch, message for EventSource) |
-| `[topicOf]` | `function(*, Object): string` | raw: the topic of a value (default 'feed') |
-| `[seqOf]` | `function(*, Object): number` | raw |
-| `[idOf]` | `function(*, Object): string` | raw |
-| `[keyOf]` | `function(*, Object): string` | raw |
-| `[kindOf]` | `function(*, Object): string` | raw (default the SSE event's name) |
-| `[env]` | `{WebSocket: Function, EventSource: Function, fetch: Function, window: Object}` | the browser's classes and window (stand-ins in tests; default the page's) |
-
-#### `Message` : `Object`
-
-A message.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` | unique per publisher; made by the publisher |
-| `topic` | `string` | 'prices.fx.USDCAD' |
-| `data` | `T` | any JSON value |
-| `time` | `number` | the publisher's clock, ms since 1970 |
-| `source` | `string` | who published: a server's name, 'page', or 'tab:&lt;id&gt;' |
-| `[seq]` | `number` | the position in its stream (a server's messages) |
-| `[stream]` | `string` | the stream the seq counts in (default: the topic) |
-| `[hlc]` | `(string\|number)` | the server's hybrid logical clock value when it published (read it with hlcWall, order with compareHlc) |
-| `[key]` | `string` | what a later message replaces (conflation) |
-| `[kind]` | `string` | the name of the data's shape ('tick', 'rows') |
-| `[re]` | `string` | the id of the request this answers |
-| `[meta]` | `Object&lt;string, string&gt;` | headers (a trace id) |
-| `scope` | `('page'\|'tabs'\|'server')` | where it came from (added on receipt) |
-| `receivedAt` | `number` | this page's clock (added on receipt) |
-| `[retained]` | `boolean` | a last value sent on subscribing |
-| `[replayed]` | `boolean` | a message sent again after a gap |
-| `[invalid]` | `boolean` | it failed its kind's check and was delivered anyway (onInvalid: 'deliver') |
-
-#### `Validator`
-
-A check of a message's data: true, or what is wrong in words.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `data` | `*` |  |
-| `[message]` | `Message&lt;*&gt;` |  |
-
-#### `Receipt` : `Object`
-
-What a publish answers once it is delivered.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` | the message's id |
-| `topic` | `string` |  |
-| `time` | `number` | when it was published |
-| `to` | `string[]` | the scopes it went to |
-| `acked` | `boolean` | a server acknowledged it (always true for the page and the tabs once sent) |
-| `[unrouted]` | `string[]` | scopes routed to that this Events does not have (counted as dropped: unrouted) |
-
-#### `SubscribeOptions` : `Object`
-
-The options of a subscription (section 2.3 of the design).
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[scope]` | `('page'\|'tabs'\|'server')` | hear only this scope (default: every scope the routes give) |
-| `[signal]` | `AbortSignal` | ends it |
-| `[where]` | `function(Message&lt;*&gt;): boolean` | false drops the message (recorded as filtered) |
-| `[validate]` | `function(*, Message&lt;*&gt;): (boolean\|string)` | one more check of the data (true, or words) |
-| `[onInvalid='drop']` | `('drop'\|'deliver')` | a message that fails its check: dropped, or delivered marked invalid |
-| `[conflate]` | `({key: (string\|function(Message&lt;*&gt;): string), merge: function(Message&lt;*&gt;, Message&lt;*&gt;): Message&lt;*&gt;}\|boolean)` | keep only the latest message per key until delivery (key: a field of the message, or of its data, or a function; default the message's key); merge combines an older and a newer one |
-| `[deliver='now']` | `('now'\|'frame'\|{everyMs: number})` | when to deliver: at once, once per animation frame, at most this often |
-| `[batch=false]` | `boolean` | the listener receives an array per delivery |
-| `[buffer]` | `{max: number, overflow: ('conflate'\|'drop-oldest'\|'drop-newest'\|'error')}` | the most messages held undelivered (default 10,000, overflow conflate) |
-| `[retained=false]` | `boolean` | ask the server for the last value of each matching topic first |
-| `[from='resume']` | `('now'\|'resume')` | after a reconnect: nothing missed, or what was missed |
-| `[onGap='replay']` | `('replay'\|'resync'\|'ignore')` | what a gap in a stream does |
-| `[staleMs]` | `number` | how long silence is normal |
-
-#### `PublishOptions` : `Object`
-
-The options of a publish.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[to]` | `(string\|string[])` | the scope or scopes (default: the routes) |
-| `[key]` | `string` | what a later message replaces |
-| `[kind]` | `string` | the name of the data's shape |
-| `[meta]` | `Object&lt;string, string&gt;` | headers |
-| `[ack]` | `boolean` | wait for a server's acknowledgement (default true to a server) |
-| `[queue='memory']` | `('memory'\|'persist'\|boolean)` | while not connected: held in memory, kept on disk, or false: fail at once |
-| `[ttlMs]` | `number` | dropped from the queue when older |
-| `[signal]` | `AbortSignal` |  |
-
-#### `RequestOptions` : `Object`
-
-The options of a request.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[timeoutMs=10000]` | `number` |  |
-| `[signal]` | `AbortSignal` | aborting tells the server (cancel) |
-| `[to]` | `(string\|string[])` | the scope (default: the routes) |
-| `[kind]` | `string` |  |
-| `[meta]` | `Object&lt;string, string&gt;` |  |
-
-#### `EventsOptions` : `Object`
-
-The options of an Events.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[routes]` | `Object&lt;string, (string\|string[])&gt;` | pattern to scope or scopes ('ui.&gt;': 'page', '&gt;': 'server'); the most specific pattern wins; a topic no route matches takes the default (with a server: 'ui.&gt;' the page, everything else the server; without one: the page) |
-| `[clock]` | `Clock` | every timer, time and random number (testClock() in tests) |
-| `[bus]` | `EventBus` | the page's bus (default drishti-core's shared bus) |
-| `[source='page']` | `string` | the source named on this page's messages |
-| `[limits]` | `Object&lt;string, number&gt;` | the ceilings (DEFAULT_LIMITS) |
-| `[signal]` | `AbortSignal` | ends the whole Events (a component's life) |
-| `[namespace]` | `string` | differs per application and signed-in person: the tabs' channel, the shared hub and the queue's database carry it, so a second person on the same origin shares nothing |
-| `[tabs=true]` | `boolean` | false: no 'tabs' scope (it is there wherever the browser has a BroadcastChannel) |
-| `[env]` | `Object` | stand-ins for the browser's classes (BroadcastChannel, SharedWorker, locks, WebSocket, ...) in tests |
-| `[onError]` | `function(Error, Object): void` | also told of every error published on $events.error |
-| `[recorder]` | `(import('./drishti_trace.js').RecorderOptions\|boolean)` | the recorder behind explain and the inspector (false: off) |
-| `[onMetrics]` | `function(Object): void` | given events.metrics() once a second (a host's own telemetry) |
-
-#### `GridSinkOptions` : `Object`
-
-The options of a grid sink.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[getRowId]` | `function(Object): string` | default row.id |
-| `[maxInFlight=1]` | `number` | batches in the grid's applyTransactionAsync at once |
-| `[highWater=10000]` | `number` | pending rows past which the sink says it is behind |
-| `[onStats]` | `function(Object): void` | the counts after each batch (received, applied, coalesced, batches, maxQueue, behind, pending) |
+### Types of drishti-events-mock
 
 #### `MockServerOptions` : `Object`
 
@@ -25834,151 +26086,6 @@ The options of a MockServer.
 | `[auth]` | `function(?string): (boolean\|string)` | checks hello's token: true, or why not (closed with 4401) |
 | `[can]` | `string[]` | what welcome offers (default MOCK_CAN) |
 | `[name='mock']` | `string` | the source named on its messages |
-
-#### `OutboxStore` : `Object`
-
-Where persisted publishes rest: IndexedDB, or a stand-in with the same calls.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `kind` | `string` | 'indexeddb' or 'memory' |
-| `put` | `function(Object): Promise&lt;void&gt;` |  |
-| `delete` | `function(string): Promise&lt;void&gt;` |  |
-| `all` | `function(): Promise&lt;Object[]&gt;` |  |
-| `clear` | `function(): Promise&lt;void&gt;` |  |
-
-#### `OutboxOptions` : `Object`
-
-The options of the queue (connect's outbox option).
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[persist=false]` | `boolean` | every publish kept in IndexedDB until acknowledged |
-| `[max=1000]` | `number` | messages |
-| `[maxBytes=1048576]` | `number` | bytes |
-| `[maxAgeMs=86400000]` | `number` | a message older than this is dropped (expired) |
-| `[overflow='reject']` | `('reject'\|'drop-oldest')` | past a bound: the publish is refused, or the oldest message goes |
-| `[store]` | `OutboxStore` | where persisted messages rest (default IndexedDB; memoryStore() in tests) |
-| `[restore]` | `boolean` | take back, when the connection first opens, what an earlier page left on disk (before this page's own publishes); default true when persist is on or a store is given (a page that never persists opens no database) |
-
-#### `RawMapping` : `Object`
-
-How raw mode turns a server's own JSON into messages.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[topicOf]` | `function(*, {event: string, id: ?string}): string` | default: one topic, 'feed' |
-| `[seqOf]` | `function(*, {event: string, id: ?string}): (number\|undefined)` | default: the value's seq, when a number |
-| `[idOf]` | `function(*, {event: string, id: ?string}): (string\|undefined)` | default: the SSE event id, else the value's id |
-| `[keyOf]` | `function(*, {event: string, id: ?string}): (string\|undefined)` | default: none |
-| `[kindOf]` | `function(*, {event: string, id: ?string}): (string\|undefined)` | default: the SSE event name (other than message) |
-
-#### `SequencerOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `clock` | `import('./drishti_timing.js').Clock` | the one clock (timers and the time of the last message) |
-| `[gapWaitMs=2000]` | `number` | how long held messages wait for a replay |
-| `[maxHeld=5000]` | `number` | held messages per stream |
-| `[maxStreams=5000]` | `number` | streams remembered |
-| `[idWindow=2048]` | `number` | ids remembered for messages with no seq |
-| `[canReplay=true]` | `boolean` | whether the server offers replay (welcome.can); without it a gap resyncs at once |
-| `[onReplay]` | `function({stream: string, epoch: ?string, from: number, to: number}): void` | asks the server to send a range again |
-| `[onGap]` | `function({stream: string, from: number, to: number, recoverable: boolean}): void` | a range that will not arrive |
-| `[onResync]` | `function({stream: string, reason: string, at: (string\|number\|undefined)}): void` | the stream's state must be asked for again (at: the server's position in its own clock, when its subd gave one) |
-| `[onHealed]` | `function({stream: string, from: number, to: number, at: (string\|number\|undefined)}): void` | a range that was missing has arrived and the stream is whole again (at: the hlc, else the time, of the last message that closed it) |
-| `[onRelease]` | `function(Object[]): void` | messages released later than the call that held them (a replay arrived, or the wait ended) |
-| `[onStale]` | `function({stream: string, quietMs: number}): void` | a watched stream was quiet for too long |
-| `[onFresh]` | `function(): void` | a stale stream spoke again |
-
-#### `Clock` : `Object`
-
-The clock every part of the library reads.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `now` | `function(): number` | ms since 1970 |
-| `setTimeout` | `function(Function, number): *` |  |
-| `clearTimeout` | `function(*): void` |  |
-| `requestFrame` | `function(Function): *` | the next animation frame (a timer of 16 ms where the page has none) |
-| `cancelFrame` | `function(*): void` |  |
-| `random` | `function(): number` | a number in [0, 1) |
-| `hidden` | `function(): boolean` | whether the page is hidden (no animation frames come then) |
-
-#### `TestClock` : `Object`
-
-A clock a test moves by hand.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `now` | `function(): number` |  |
-| `setTimeout` | `function(Function, number): number` |  |
-| `clearTimeout` | `function(*): void` |  |
-| `requestFrame` | `function(Function): number` |  |
-| `cancelFrame` | `function(*): void` |  |
-| `random` | `function(): number` | seeded |
-| `hidden` | `function(): boolean` |  |
-| `tick` | `function(number): number` | moves time on by ms, running every timer that falls due (in time order, timers set on the way included); answers how many ran |
-| `frame` | `function(): number` | runs the animation frames asked for so far (time does not move); answers how many ran |
-| `runAll` | `function(number): number` | runs timers until none is left (at most `limit`, default 100,000, so a timer that sets itself again cannot hang a test); answers how many ran |
-| `setHidden` | `function(boolean): void` | hides or shows the page (a hidden page gets no frames) |
-| `pending` | `function(): number` | how many timers wait |
-
-#### `RecorderOptions` : `Object`
-
-The options of the recorder.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[max=5000]` | `number` | the headers kept |
-| `[payloads=false]` | `boolean` | keep each message's data too (for the inspector; a developer's choice) |
-
-#### `SseEvent` : `Object`
-
-An SSE event.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `event` | `string` | its name (default message) |
-| `data` | `string` | its data lines joined by new lines |
-| `id` | `?string` | its id (the cursor) |
-| `comment` | `boolean` | a comment line alone (a sign of life) |
-| `retry` | `(number\|undefined)` | the server's advice on how long to wait before reconnecting, ms |
-
-#### `TransportContext` : `Object`
-
-What a transport is given (the connection makes it for each attempt).
-
-| Name | Type | Meaning |
-|---|---|---|
-| `url` | `string` | the address (for SSE in protocol 1, the events address: /stream and /send are under it) |
-| `protocol` | `(1\|'raw')` |  |
-| `env` | `{WebSocket: Function, EventSource: Function, fetch: Function}` | the browser's classes (stand-ins in tests) |
-| `headers` | `Object&lt;string, string&gt;` | fetch: the request's headers (the token's included) |
-| `credentials` | `string` | fetch: 'same-origin' by default |
-| `protocols` | `string[]` | WebSocket: the sub-protocols |
-| `lastEventId` | `?string` | SSE: the last cursor heard |
-| `hello` | `Object` | SSE (protocol 1): the hello frame |
-| `subs` | `Object[]` | SSE (protocol 1): the sub frames of the subscriptions held |
-| `events` | `string[]` | raw SSE: the event names that carry messages |
-| `session` | `function(): ?string` | the session the server named (for /send) |
-| `onOpen` | `function(): void` |  |
-| `onText` | `function(string, {event: string, id: ?string}): void` | a transport message |
-| `onComment` | `function(): void` | an SSE comment line (a heartbeat) |
-| `onRetry` | `function(number): void` | SSE's retry: field |
-| `onBinary` | `function(): void` | a binary frame (dropped) |
-| `onClose` | `function({code: number, status: number, reason: string}): void` | the transport ended (once) |
-
-#### `Transport` : `Object`
-
-A transport: sends frames, closes.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `kind` | `string` | 'websocket', 'sse' or 'fetch' |
-| `send` | `function(Object[]): Promise&lt;void&gt;` |  |
-| `close` | `function(number): void` |  |
-| `bufferedAmount` | `function(): number` | bytes the transport has not sent yet |
 
 ## drishti-views
 

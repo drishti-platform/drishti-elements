@@ -1,0 +1,16 @@
+{
+  "name": "drishti-events-core",
+  "title": "Events in the page and across tabs: topics with wildcards, publish and subscribe, request and reply, streams as async iterators, typed topics and checked kinds, routes between the page and its tabs, the frame protocol, flow control into a grid, metrics, the trace and one clock for every timer",
+  "summary": "Events in the page and across tabs: topics, publish and subscribe, request and reply, streams",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core"
+  ],
+  "css": [
+    "elements/drishti-events-core/drishti_events-core.css"
+  ],
+  "indexOrder": 8,
+  "budget": {
+    "js": 110000
+  }
+}

@@ -172,6 +172,8 @@ def symbol(name: str, module: Path, problems: list[str]) -> dict | None:
         if m.group(1).count("/**"):
             continue
         d = parse_doc(m.group(1))
+        if d["private"]:                                   # exported for the libraries beside it only (a cut library's shared helper): not part of the documented API
+            return None
         s = {"name": name, "module": str(where), "doc": d}
         if not d["desc"]:
             problems.append(f"{where}: {name} has no description")

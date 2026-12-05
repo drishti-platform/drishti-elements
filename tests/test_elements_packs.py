@@ -112,7 +112,7 @@ def test_the_runtime_table_names_the_pack_and_its_parts(tree):
     real = (ROOT / "elements/drishti-kernel/src/drishti_manifest.js").read_text(encoding="utf-8")
     import re
     held = re.findall(r'"(drishti-[a-z-]+)": \{[^\n]*"legacy": \[([^\]]*)\]', real)
-    assert [n for n, _ in held] == ["drishti-core", "drishti-inputs", "drishti-grid", "drishti-tree", "drishti-chart"], "M03, M04, M05, M06, M08: the core, the inputs, the grid, the tree and the chart are the old names that are packs so far (the others say none of the new fields)"
+    assert [n for n, _ in held] == ["drishti-core", "drishti-inputs", "drishti-grid", "drishti-tree", "drishti-data", "drishti-chart", "drishti-graph", "drishti-events"], "M03, M04, M05, M06, M07, M08, M09: the core, the inputs, the grid, the tree, the data, the chart, the graph and the events are the old names that are packs so far (the others say none of the new fields)"
     members = {n: [x.strip().strip('"') for x in m.split(",")] for n, m in held}
     assert members["drishti-core"] == ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app"]
     assert members["drishti-tree"] == ["drishti-tree-core", "drishti-tree-grid", "drishti-tree-spans", "drishti-tree-decomposition"]
@@ -120,8 +120,11 @@ def test_the_runtime_table_names_the_pack_and_its_parts(tree):
     assert members["drishti-inputs"] == ["drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code", "drishti-inputs-forms", "drishti-inputs-filters"]
     assert members["drishti-chart"] == ["drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-maps", "drishti-chart-maps"]
     assert '"alias": ["drishti-inputs-approval"]' in real, "the approval part of drishti-inputs became a library: the table keeps the old part as its alias"
-    assert real.count('"provides"') == 1 and '"provides": {"tree.layout": ["grid"]}' in real, "M08: the tree grid is the one library that adds to a registry point so far"
-    assert '"needs": ["tree.layout"]' in real
+    assert members["drishti-data"] == ["drishti-data-core", "drishti-data-rdp"]
+    assert members["drishti-graph"] == ["drishti-graph-core", "drishti-graph-table"]
+    assert members["drishti-events"] == ["drishti-events-core", "drishti-events-link"]
+    assert real.count('"provides"') == 2 and '"provides": {"tree.layout": ["grid"]}' in real and '"provides": {"graph.panel": ["tables"]}' in real, "M08, M09: the tree grid and the graph tables are the libraries that add to a registry point so far"
+    assert '"needs": ["tree.layout"]' in real and '"needs": ["graph.panel"]' in real
 
 
 @pytest.mark.static
