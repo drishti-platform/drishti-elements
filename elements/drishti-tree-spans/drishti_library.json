@@ -1,0 +1,20 @@
+{
+  "name": "drishti-tree-spans",
+  "title": "Spans: a trace, a Gantt chart and a timeline of one shared time axis",
+  "summary": "Spans: a trace, a Gantt chart and a timeline of one shared time axis",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-tree-core"
+  ],
+  "css": [
+    "elements/drishti-tree-spans/drishti_tree-spans.css"
+  ],
+  "elements": [
+    "drishti-spans"
+  ],
+  "budget": {
+    "js": 40000
+  },
+  "indexOrder": 3
+}

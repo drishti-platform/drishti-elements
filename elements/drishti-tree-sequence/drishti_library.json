@@ -1,0 +1,22 @@
+{
+  "name": "drishti-tree-sequence",
+  "title": "Sequence diagrams: participants, lifelines, events, statuses",
+  "summary": "Sequence diagrams",
+  "entry": "src/drishti_sequence.js",
+  "requires": [
+    "drishti-core",
+    "drishti-tree-core",
+    "drishti-tree-spans"
+  ],
+  "css": [
+    "elements/drishti-tree-sequence/drishti_tree-sequence.css"
+  ],
+  "elements": [
+    "drishti-sequence"
+  ],
+  "budget": {
+    "js": 60000,
+    "css": 6500
+  },
+  "indexOrder": 3
+}

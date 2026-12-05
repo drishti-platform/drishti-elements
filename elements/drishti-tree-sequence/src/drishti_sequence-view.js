@@ -20,7 +20,7 @@
    at most every live.throttleMs; a reader at the bottom follows it, any other reader gets an "N new" button and no jump. The events as
    a table sit behind a toolbar toggle. Colours are tokens (classes in drishti_tree-sequence.css), positions go through CSSOM. */
 import { h, buttonEl, announce, isMasked, maskChip, maskText, EventBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
-import { svg } from './drishti_index.js';
+import { svg } from '../../drishti-tree-core/src/drishti_index.js';
 import { SequenceModel } from './drishti_sequence-model.js';
 
 const ROW = { comfortable: 48, compact: 40, terminal: 32 };

@@ -2,7 +2,7 @@
    `todo` with its real test; it never changes the contract (docs/CONTRACTS.md, "Wave 2 shared contracts"). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as S from '../../elements/drishti-tree/src/drishti_sequence.js';
+import * as S from '../../elements/drishti-tree-sequence/src/drishti_sequence.js';
 import * as TH from '../../elements/drishti-views/src/drishti_threads.js';
 import * as BD from '../../elements/drishti-views/src/drishti_board.js';
 import * as AP from '../../elements/drishti-inputs-approval/src/drishti_approval.js';

@@ -20,14 +20,13 @@
    line. A non-additive figure is asked of the host (serverMeasures, debounced) and never summed; a selection is shared on drishti-core's
    bus (link); the edit mode collects moves into one proposal the host submits for four eyes (proposal, then applyProposal or
    discardProposal). Every event is on the tree's bus and a DOM event on the host (drishti:selection-changed ...). */
-import { h, stateBlock, EventBus, bus as sharedBus, selectionTopic, visualTheme, formatterFor, renderExplain, announce, noticeSlot, DENSITIES } from '../../drishti-core/src/drishti_index.js';
+import { h, stateBlock, EventBus, bus as sharedBus, selectionTopic, visualTheme, formatterFor, renderExplain, announce, noticeSlot, DENSITIES, provided, need } from '../../drishti-core/src/drishti_index.js';
 import { HierarchyModel } from './drishti_tree-model.js';
 import { drawOrg, drawPartition, partitionTable } from './drishti_tree-draw.js';
-import { TreeGrid } from './drishti_tree-grid.js';
 import { sideContent, statusParts } from './drishti_tree-side.js';
 import { exportTree, keyMove } from './drishti_tree-io.js';
 import { loadOpenChildren } from './drishti_tree-hooks.js';
-import { selectElement } from '../../drishti-inputs/src/drishti_index.js';
+import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
 
 /** The modes of one tree: grid (the default), org (A), sunburst and icicle (C). */
 export const TREE_MODES = Object.freeze(['grid', 'org', 'sunburst', 'icicle']);
@@ -202,6 +201,8 @@ export class Tree {
   drawView() {
     if (this.mode === 'grid') {
       if (this.svgBox) { this.view.textContent = ''; this.svgBox = null; }
+      const TreeGrid = provided('tree.layout', 'grid');
+      if (!TreeGrid) { need('tree.layout', 'grid').then(() => { if (this.mode === 'grid' && !this.grid) { this.drawView(); } }, () => {}); return; }
       if (!this.grid) { const box = h(this.doc, 'div', { cls: 'dt-gridbox' }); this.view.textContent = ''; this.view.appendChild(box); this.grid = new TreeGrid(box, this); }
       else { this.grid.setDensity(this.density); this.grid.refresh(); }
       if (this.selected) { this.grid.select(this.selected); }

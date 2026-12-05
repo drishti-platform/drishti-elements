@@ -45,8 +45,8 @@ PATHS = {
     'elements/drishti-graph/src/drishti_graph-scene.js|drishti_visual.js': 1,
     'elements/drishti-grid-model/src/drishti_export.js|drishti_files.js': 1,
     'elements/drishti-grid-view/src/drishti_grid-fields.js|drishti_field-picker.js': 1,
-    'elements/drishti-tree/src/drishti_tree-draw.js|drishti_visual.js': 1,
-    'elements/drishti-tree/src/drishti_tree-model.js|drishti_files.js': 1,
+    'elements/drishti-tree-core/src/drishti_tree-draw.js|drishti_visual.js': 1,
+    'elements/drishti-tree-core/src/drishti_tree-model.js|drishti_files.js': 1,
     'tests/elements/events-sequence.test.mjs|drishti_sequence.js': 1,
     'tests/elements/events-sequence.test.mjs|drishti_timing.js': 1,
     'tests/elements/geohelper.test.mjs|drishti_chart-panel-draw.js': 1,
@@ -87,11 +87,13 @@ DUP_INSIDE = {
     '32ced8c62d': "= (doc, o) => h(doc, 'button', Object.assign",
     '223c6fa606': "= (d, text) => (d.kind === 'multi-select' ? ",
 }
-LEGACY: dict = {'drishti-graph|drishti-grid': 1, 'drishti-tree|drishti-grid': 1,
-                'drishti-chart|drishti-inputs': 1, 'drishti-designer|drishti-inputs': 1, 'drishti-graph|drishti-inputs': 1, 'drishti-tree|drishti-inputs': 1,
+LEGACY: dict = {'drishti-graph|drishti-grid': 1, 
+                'drishti-chart|drishti-inputs': 1, 'drishti-designer|drishti-inputs': 1, 'drishti-graph|drishti-inputs': 1, 
                 'drishti-tables|drishti-inputs': 1, 'drishti-grid-view|drishti-inputs': 1, 'drishti-grid-live|drishti-inputs': 1,      # M05: the inputs' old name is a pack; the libraries that required it still do (M06 to M11 narrow their own, M12 the grid family's)
-                # "<fine library>|<old name it requires>": tree and graph still require the grid's old name (M08 and M09 narrow them)
-                **{f'drishti-{n}|drishti-core': 1 for n in ('chart', 'data', 'designer', 'events', 'graph', 'grid-ag', 'grid-live', 'grid-model', 'grid-view', 'tables', 'tree', 'views')}}   # M04: drishti-core is an old name now, every library still requires it; M12 empties it
+                # "<fine library>|<old name it requires>": graph still requires the grid's old name (M09 narrows it)
+                **{f'drishti-{n}|drishti-core': 1 for n in ('chart', 'data', 'designer', 'events', 'graph', 'grid-ag', 'grid-live', 'grid-model', 'grid-view', 'tables', 'views')}}   # M04: drishti-core is an old name now, every library still requires it; M12 empties it
+LEGACY.update({f'drishti-tree-{n}|drishti-core': 1 for n in ('core', 'grid', 'spans', 'decomposition', 'sequence')})      # M08: likewise the fine tree libraries
+LEGACY['drishti-designer|drishti-tree'] = 1      # M08: the designer still requires the tree's old name (M10 narrows it)
 LEGACY.update({f'drishti-inputs-{n}|drishti-core': 1 for n in ('core', 'dates', 'code', 'forms', 'filters', 'approval')})      # M05: the fine inputs libraries require the core's old name too
 
 

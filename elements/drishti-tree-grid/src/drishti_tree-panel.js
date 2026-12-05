@@ -22,10 +22,8 @@
    table stays in the page, hidden, for print and for pages without scripts; its footer (a total, "n more") is shown under the panel.
    The mode, the open rows and the filter are kept by key, so a live patch that draws the table again keeps them. Generic: any domain. */
 import { h, visualTheme, announce, textSortKey, searchWords } from '../../drishti-core/src/drishti_index.js';
-import { Grid } from '../../drishti-grid/src/drishti_index.js';
-import { HierarchyModel } from './drishti_tree-model.js';
-import { drawOrg } from './drishti_tree-draw.js';
-import { keyMove } from './drishti_tree-io.js';
+import { Grid } from '../../drishti-grid-view/src/drishti_index.js';
+import { HierarchyModel, drawOrg, keyMove } from '../../drishti-tree-core/src/drishti_index.js';
 
 /** The modes of a table tree: the tree grid (the default) and the org chart. */
 export const PANEL_MODES = Object.freeze(['grid', 'org']);

@@ -21,7 +21,7 @@
    restricted label or figure is the one restricted chip, and "Restricted (<word>)" in the table. */
 import { h, buttonEl, announce, formatDuration, isMasked, maskChip, maskText, EventBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
 import { SpansModel, SPAN_MODES, axisTicks } from './drishti_spans-model.js';
-import { svg } from './drishti_tree-draw.js';
+import { svg } from '../../drishti-tree-core/src/drishti_index.js';
 
 /** Every event the spans component emits (on spans.events, and as drishti:spans-<kebab-name> on its host). */
 export const SPANS_EVENTS = Object.freeze(['select', 'openChanged', 'modeChanged', 'windowChanged', 'cutChanged']);

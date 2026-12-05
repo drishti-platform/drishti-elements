@@ -6,7 +6,13 @@
   "requires": [
     "drishti-core",
     "drishti-inputs",
-    "drishti-grid"
+    "drishti-grid",
+    "drishti-inputs-core",
+    "drishti-grid-view",
+    "drishti-tree-core",
+    "drishti-tree-grid",
+    "drishti-tree-spans",
+    "drishti-tree-decomposition"
   ],
   "css": [
     "elements/drishti-tree/drishti_tree.css",
@@ -15,18 +21,40 @@
   "parts": {
     "sequence": {
       "file": "drishti_tree-sequence.js",
-      "entry": "src/drishti_sequence.js",
       "css": [
         "elements/drishti-tree/drishti_tree-sequence.css"
       ],
       "budget": {
         "js": 60000,
         "css": 6500
-      }
+      },
+      "alias": [
+        "drishti-tree-sequence"
+      ]
     }
   },
   "indexOrder": 3,
   "budget": {
     "js": 170000
+  },
+  "legacy": [
+    "drishti-tree-core",
+    "drishti-tree-grid",
+    "drishti-tree-spans",
+    "drishti-tree-decomposition"
+  ],
+  "legacySheets": {
+    "elements/drishti-tree/drishti_tree.css": [
+      "elements/drishti-tree-core/drishti_tree-core.css",
+      "elements/drishti-tree-grid/drishti_tree-grid.css",
+      "elements/drishti-tree-core/drishti_tree-core-chrome.css",
+      "elements/drishti-tree-grid/drishti_tree-grid-panel.css",
+      "elements/drishti-tree-core/drishti_tree-core-outline.css",
+      "elements/drishti-tree-decomposition/drishti_tree-decomposition.css",
+      "elements/drishti-tree-spans/drishti_tree-spans.css"
+    ],
+    "elements/drishti-tree/drishti_tree-sequence.css": [
+      "elements/drishti-tree-sequence/drishti_tree-sequence.css"
+    ]
   }
 }

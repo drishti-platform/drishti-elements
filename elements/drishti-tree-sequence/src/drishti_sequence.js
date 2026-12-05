@@ -79,5 +79,3 @@ export const SEQUENCE_ELEMENT = 'drishti-sequence';
  * @returns {void}
  */
 export function install(root) { if (root && root.document && root.customElements) { defineSequenceElement(root.customElements, root); } }
-
-if (typeof window !== 'undefined' && window.customElements) { install(window); }

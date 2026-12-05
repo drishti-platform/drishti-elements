@@ -1,0 +1,16 @@
+{
+  "name": "drishti-tree-decomposition",
+  "title": "The decomposition tree: one measure split level by level by the dimension the reader picks",
+  "summary": "The decomposition tree",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core"
+  ],
+  "css": [
+    "elements/drishti-tree-decomposition/drishti_tree-decomposition.css"
+  ],
+  "budget": {
+    "js": 12000
+  },
+  "indexOrder": 3
+}

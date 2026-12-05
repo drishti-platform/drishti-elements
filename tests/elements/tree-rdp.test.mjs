@@ -57,8 +57,10 @@ test('more children than maxPages say so instead of being cut silently; a bad ca
 });
 
 test('drishti-tree imports nothing of drishti-data', () => {
-  const dir = new URL('../../elements/drishti-tree/src/', import.meta.url);
-  fs.readdirSync(dir).forEach((f) => { assert.ok(!/drishti-data/.test(fs.readFileSync(new URL(f, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')), f); });
+  ['drishti-tree-core', 'drishti-tree-grid', 'drishti-tree-spans', 'drishti-tree-decomposition'].forEach((lib) => {
+    const dir = new URL('../../elements/' + lib + '/src/', import.meta.url);
+    fs.readdirSync(dir).forEach((f) => { assert.ok(!/drishti-data/.test(fs.readFileSync(new URL(f, dir), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')), f); });
+  });
 });
 
 test('a node\'s status word becomes a chip word and a tone from the host\'s tones, never a made-up status', () => {

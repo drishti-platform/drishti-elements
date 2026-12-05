@@ -504,7 +504,7 @@ def render_pack(name: str, spec: dict, specs: dict) -> str:
 
 
 def render_part_alias(name: str, spec: dict, part: str, specs: dict) -> str:
-    """A part that became libraries: the libraries of its alias (those the page has not got from its library already), then the old key."""
+    """A part that became libraries: the libraries of its alias (those the page has not got from its library already), then the old key (the union of their APIs, the first of a name winning: a part keeps its `install`)."""
     p = spec["parts"][part]
     own = set(closure([name] + list(spec.get("legacy") or []), specs))
     need = [n for n in closure(list(p["alias"]), specs) if n not in own]
@@ -521,7 +521,7 @@ def render_part_alias(name: str, spec: dict, part: str, specs: dict) -> str:
             f"    var api = {{ library: key, version: {json.dumps(version)} }};\n"
             f"    {json.dumps(list(p['alias']))}.forEach(function (n) {{\n"
             "      var a = libs[n];\n"
-            "      Object.keys(a).forEach(function (k) { if (k !== 'library' && k !== 'version' && k !== 'install') { api[k] = a[k]; } });\n"
+            "      Object.keys(a).forEach(function (k) { if (k !== 'library' && k !== 'version') { api[k] = api[k] || a[k]; } });\n"
             "    });\n"
             f"    libs[key] = E[{json.dumps(glob)}] = Object.freeze(api);\n"
             "  }\n"

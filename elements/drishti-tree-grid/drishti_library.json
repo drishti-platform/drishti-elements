@@ -1,0 +1,24 @@
+{
+  "name": "drishti-tree-grid",
+  "title": "The indented tree with measures, on drishti-grid's tree data, and the table tree (a server's tree table as the tree grid or the org chart)",
+  "summary": "The indented tree with measures, on the grid's tree data, and the table tree",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-tree-core",
+    "drishti-grid-view"
+  ],
+  "provides": {
+    "tree.layout": [
+      "grid"
+    ]
+  },
+  "css": [
+    "elements/drishti-tree-grid/drishti_tree-grid.css",
+    "elements/drishti-tree-grid/drishti_tree-grid-panel.css"
+  ],
+  "budget": {
+    "js": 30000
+  },
+  "indexOrder": 3
+}

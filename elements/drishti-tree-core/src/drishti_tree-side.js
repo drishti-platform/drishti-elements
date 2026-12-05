@@ -19,7 +19,7 @@
    "Move to" for the keyboard), the Explain sheet's place, the edit mode's proposal (its moves, Submit for review, Undo last, Discard),
    the legend of a bar's statuses, and the status line. Built with drishti-core's element maker; nothing inline. */
 import { h, stateBlock, toneColour } from '../../drishti-core/src/drishti_index.js';
-import { selectElement } from '../../drishti-inputs/src/drishti_index.js';
+import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
 
 /**
  * The side panel's content for a Tree.

@@ -18,8 +18,8 @@
    events, transactions, the table alternative, a restricted label, and a window that stays small for 20,000 events by 500 participants. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SequenceModel } from '../../elements/drishti-tree/src/drishti_sequence-model.js';
-import * as S from '../../elements/drishti-tree/src/drishti_sequence.js';
+import { SequenceModel } from '../../elements/drishti-tree-sequence/src/drishti_sequence-model.js';
+import * as S from '../../elements/drishti-tree-sequence/src/drishti_sequence.js';
 import { restrictedValue } from '../../elements/drishti-core/src/drishti_index.js';
 
 const EV = () => [

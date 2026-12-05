@@ -343,7 +343,7 @@
     var api = { library: key, version: "3.6.0" };
     ["drishti-inputs-approval"].forEach(function (n) {
       var a = libs[n];
-      Object.keys(a).forEach(function (k) { if (k !== 'library' && k !== 'version' && k !== 'install') { api[k] = a[k]; } });
+      Object.keys(a).forEach(function (k) { if (k !== 'library' && k !== 'version') { api[k] = api[k] || a[k]; } });
     });
     libs[key] = E["inputs_approval"] = Object.freeze(api);
   }

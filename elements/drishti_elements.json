@@ -389,7 +389,13 @@
       "requires": [
         "drishti-core",
         "drishti-inputs",
-        "drishti-grid"
+        "drishti-grid",
+        "drishti-inputs-core",
+        "drishti-grid-view",
+        "drishti-tree-core",
+        "drishti-tree-grid",
+        "drishti-tree-spans",
+        "drishti-tree-decomposition"
       ],
       "css": [
         "elements/drishti-tree/drishti_tree.css",
@@ -398,12 +404,115 @@
       "parts": {
         "sequence": {
           "file": "drishti_tree-sequence.js",
-          "entry": "src/drishti_sequence.js",
           "css": [
             "elements/drishti-tree/drishti_tree-sequence.css"
+          ],
+          "alias": [
+            "drishti-tree-sequence"
           ]
         }
+      },
+      "legacy": [
+        "drishti-tree-core",
+        "drishti-tree-grid",
+        "drishti-tree-spans",
+        "drishti-tree-decomposition"
+      ],
+      "legacySheets": {
+        "elements/drishti-tree/drishti_tree.css": [
+          "elements/drishti-tree-core/drishti_tree-core.css",
+          "elements/drishti-tree-grid/drishti_tree-grid.css",
+          "elements/drishti-tree-core/drishti_tree-core-chrome.css",
+          "elements/drishti-tree-grid/drishti_tree-grid-panel.css",
+          "elements/drishti-tree-core/drishti_tree-core-outline.css",
+          "elements/drishti-tree-decomposition/drishti_tree-decomposition.css",
+          "elements/drishti-tree-spans/drishti_tree-spans.css"
+        ],
+        "elements/drishti-tree/drishti_tree-sequence.css": [
+          "elements/drishti-tree-sequence/drishti_tree-sequence.css"
+        ]
       }
+    },
+    "drishti-tree-core": {
+      "title": "The tree: hierarchies as an org chart, a sunburst and an icicle (the indented tree with measures is drawn by drishti-tree-grid); expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA",
+      "summary": "Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-inputs-core"
+      ],
+      "needs": [
+        "tree.layout"
+      ],
+      "css": [
+        "elements/drishti-tree-core/drishti_tree-core.css",
+        "elements/drishti-tree-core/drishti_tree-core-chrome.css",
+        "elements/drishti-tree-core/drishti_tree-core-outline.css"
+      ],
+      "elements": [
+        "drishti-tree"
+      ]
+    },
+    "drishti-tree-decomposition": {
+      "title": "The decomposition tree: one measure split level by level by the dimension the reader picks",
+      "summary": "The decomposition tree",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core"
+      ],
+      "css": [
+        "elements/drishti-tree-decomposition/drishti_tree-decomposition.css"
+      ]
+    },
+    "drishti-tree-grid": {
+      "title": "The indented tree with measures, on drishti-grid's tree data, and the table tree (a server's tree table as the tree grid or the org chart)",
+      "summary": "The indented tree with measures, on the grid's tree data, and the table tree",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-tree-core",
+        "drishti-grid-view"
+      ],
+      "provides": {
+        "tree.layout": [
+          "grid"
+        ]
+      },
+      "css": [
+        "elements/drishti-tree-grid/drishti_tree-grid.css",
+        "elements/drishti-tree-grid/drishti_tree-grid-panel.css"
+      ]
+    },
+    "drishti-tree-sequence": {
+      "title": "Sequence diagrams: participants, lifelines, events, statuses",
+      "summary": "Sequence diagrams",
+      "entry": "src/drishti_sequence.js",
+      "requires": [
+        "drishti-core",
+        "drishti-tree-core",
+        "drishti-tree-spans"
+      ],
+      "css": [
+        "elements/drishti-tree-sequence/drishti_tree-sequence.css"
+      ],
+      "elements": [
+        "drishti-sequence"
+      ]
+    },
+    "drishti-tree-spans": {
+      "title": "Spans: a trace, a Gantt chart and a timeline of one shared time axis",
+      "summary": "Spans: a trace, a Gantt chart and a timeline of one shared time axis",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-tree-core"
+      ],
+      "css": [
+        "elements/drishti-tree-spans/drishti_tree-spans.css"
+      ],
+      "elements": [
+        "drishti-spans"
+      ]
     },
     "drishti-designer": {
       "title": "The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review)",

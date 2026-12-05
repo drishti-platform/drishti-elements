@@ -18,7 +18,7 @@
    axis that is ordinal (equal steps in time order) or time (proportional, never overlapping). Pure: no DOM, no timers. The view asks for
    the layout of a window only, so 500 participants by 20,000 events make a screenful of nodes. Time and ticks are spans' (spanTime and
    axisTicks): this file has no second parser. Every word of a kind or a status is the host's data. */
-import { spanTime, axisTicks, SPAN_TONES } from './drishti_index.js';
+import { spanTime, axisTicks, SPAN_TONES } from '../../drishti-tree-spans/src/drishti_index.js';
 import { isMasked, maskLabel, LINE_STYLES, LINE_ENDS } from '../../drishti-core/src/drishti_index.js';
 
 const LINES = LINE_STYLES;

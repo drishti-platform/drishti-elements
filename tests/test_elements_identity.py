@@ -203,6 +203,7 @@ def test_loading_each_old_bundle_does_what_it_did_in_3_6_0(browsers):
         side = dict(side or {})
         side["libs"] = [x for x in side.get("libs") or [] if x not in held]
         side["elements"] = [x for x in side.get("elements") or [] if "drishti-" + x.replace("_", "-") not in held]
+        side["elements"] = [x for x in side["elements"] if x != "registry"]      # M08: the first library that adds to a registry point creates its table
         side["ce"] = sorted(side.get("ce") or [])        # M05: the elements are defined by the library each belongs to, in the order the libraries load, not in the old file's order
         return side
     problems = [f"{k}: {now.get(k)} against {v} in 3.6.0" for k, v in then.items() if without_members(now.get(k)) != without_members(v)]
