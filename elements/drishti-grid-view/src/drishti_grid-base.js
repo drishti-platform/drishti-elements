@@ -16,8 +16,8 @@
 /* The parts of drishti-grid's view its layouts call (drishti_grid-view.js's Grid extends this): the columns as drawn (pinned panes, a
    phone's subset), the order and width of a column, the wells' changes (deferred in the panel layout), the pivot's options, the value
    filters and the phone's measure switcher. */
-import { WellsModel } from './drishti_wells.js';
-import { formatValue, flexWidths } from './drishti_columns.js';
+import { WellsModel } from '../../drishti-grid-model/src/drishti_index.js';
+import { formatValue, flexWidths } from '../../drishti-grid-model/src/drishti_index.js';
 import { phoneColumns, pivotMeasures, figureRange } from './drishti_grid-ui.js';
 
 /**

@@ -18,15 +18,15 @@
    headings, Shift+F10 or the menu key for the context menu, the terminal's F3 to F10. The menus: the column menu (sort, top N, filters,
    aggregation, hide, autosize, pin, Explain the total), the context menu (Explain, copy, export, chart the range, the rows behind a cell,
    group, pin) and the toolbar's (formatting, export, view). */
-import { memberText } from './drishti_pivot.js';
-import { getValue } from './drishti_columns.js';
-import { VALUE_FUNCS } from './drishti_wells.js';
-import { aggFunc } from './drishti_aggregate.js';
-import { XLSX_TYPE } from './drishti_export.js';
+import { memberText } from '../../drishti-grid-model/src/drishti_index.js';
+import { getValue } from '../../drishti-grid-model/src/drishti_index.js';
+import { VALUE_FUNCS } from '../../drishti-grid-model/src/drishti_index.js';
+import { aggFunc } from '../../drishti-grid-model/src/drishti_index.js';
+import { XLSX_TYPE } from '../../drishti-grid-model/src/drishti_index.js';
 import { columnMenuItems, cellMenuItems, FUNCTION_KEYS, parseCondition, pivotMeasures } from './drishti_grid-ui.js';
-import { LAYOUTS, DENSITIES } from './drishti_grid-model-base.js';
+import { LAYOUTS, DENSITIES } from '../../drishti-grid-model/src/drishti_index.js';
 import { openDialog, h, url as drishtiUrl, copyText } from '../../drishti-core/src/drishti_index.js';
-import { editorOf } from './drishti_grid-edit.js';
+import { editorOf } from '../../drishti-grid-model/src/drishti_index.js';
 
 /**
  * A key on the grid: the view's own keys first, then the engine's navigator; the focus scrolled into view.

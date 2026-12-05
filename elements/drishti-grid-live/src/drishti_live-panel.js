@@ -21,7 +21,7 @@
    and never copied as a value. The panel decides nothing: the server refuses an edit made on an older version (409) and says who changed it. */
 import { h, MASK, url as drishtiUrl, foreignAttrs } from '../../drishti-core/src/drishti_index.js';
 import { Form } from '../../drishti-inputs/src/drishti_index.js';
-import { nestedText } from './drishti_columns.js';
+import { nestedText } from '../../drishti-grid-model/src/drishti_index.js';
 import { ROW_KEY, ROW_VERSION, editItems, editSchema, linkFor, maskedPaths, changedFields } from './drishti_live-model.js';
 
 const TERMINAL = ['applied', 'refused', 'conflicted', 'withdrawn', 'rejected', 'failed'];

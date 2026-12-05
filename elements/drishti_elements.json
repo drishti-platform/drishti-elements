@@ -50,12 +50,91 @@
       "requires": [
         "drishti-core",
         "drishti-inputs",
-        "drishti-chart"
+        "drishti-chart",
+        "drishti-tables",
+        "drishti-grid-model",
+        "drishti-grid-view",
+        "drishti-grid-ag",
+        "drishti-grid-live"
       ],
       "css": [
         "elements/drishti-grid/drishti_grid.css",
         "elements/drishti-chart/drishti_chart.css"
-      ]
+      ],
+      "legacy": [
+        "drishti-tables",
+        "drishti-grid-model",
+        "drishti-grid-view",
+        "drishti-grid-ag",
+        "drishti-grid-live"
+      ],
+      "legacySheets": {
+        "elements/drishti-grid/drishti_grid.css": [
+          "elements/drishti-grid-view/drishti_grid-view.css",
+          "elements/drishti-grid-live/drishti_grid-live.css",
+          "elements/drishti-grid-view/drishti_grid-cells.css"
+        ]
+      }
+    },
+    "drishti-grid-ag": {
+      "title": "The AG Grid-style adapter: AG's grid options, column definitions, events and API (createGridFromAgOptions) translated onto the grid",
+      "summary": "An AG Grid-style adapter over the grid",
+      "requires": [
+        "drishti-core",
+        "drishti-grid-model",
+        "drishti-grid-view"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js"
+    },
+    "drishti-grid-live": {
+      "title": "The live set: live rows over a server table (windows, patches, versions), the record panel, live editing with undo, write-back and four eyes, and the LiveSetGrid that shows them",
+      "summary": "A live table: live rows, the record panel and live editing",
+      "requires": [
+        "drishti-core",
+        "drishti-inputs",
+        "drishti-grid-model",
+        "drishti-grid-view"
+      ],
+      "css": [
+        "elements/drishti-grid-live/drishti_grid-live.css"
+      ],
+      "entry": "src/drishti_index.js"
+    },
+    "drishti-grid-model": {
+      "title": "The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker",
+      "summary": "The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export",
+      "requires": [
+        "drishti-core"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js"
+    },
+    "drishti-grid-view": {
+      "title": "The grid's look: Grid and <drishti-grid> in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views",
+      "summary": "Grid and <drishti-grid>: layouts, densities, menus, wells UI, editors, cell drawings",
+      "requires": [
+        "drishti-core",
+        "drishti-inputs",
+        "drishti-chart",
+        "drishti-grid-model"
+      ],
+      "css": [
+        "elements/drishti-grid-view/drishti_grid-view.css",
+        "elements/drishti-grid-view/drishti_grid-cells.css",
+        "elements/drishti-chart/drishti_chart.css"
+      ],
+      "entry": "src/drishti_index.js"
+    },
+    "drishti-tables": {
+      "title": "Document tables: a page's own tables sorted, filtered, selected and paged without a grid (docTable, docPivot, enhanceDocTables, consoleTables, rowSelection), and the plain renderer that serves tests and print",
+      "summary": "A page's own tables, sorted, filtered and selected, and the plain renderer",
+      "requires": [
+        "drishti-core",
+        "drishti-inputs"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js"
     },
     "drishti-tree": {
       "title": "The tree: hierarchies as an org chart, an indented tree with measures (on drishti-grid's tree data), a sunburst and an icicle; expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA",

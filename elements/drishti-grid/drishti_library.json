@@ -6,7 +6,12 @@
   "requires": [
     "drishti-core",
     "drishti-inputs",
-    "drishti-chart"
+    "drishti-chart",
+    "drishti-tables",
+    "drishti-grid-model",
+    "drishti-grid-view",
+    "drishti-grid-ag",
+    "drishti-grid-live"
   ],
   "css": [
     "elements/drishti-grid/drishti_grid.css",
@@ -15,5 +20,19 @@
   "indexOrder": 2,
   "budget": {
     "js": 610000
+  },
+  "legacy": [
+    "drishti-tables",
+    "drishti-grid-model",
+    "drishti-grid-view",
+    "drishti-grid-ag",
+    "drishti-grid-live"
+  ],
+  "legacySheets": {
+    "elements/drishti-grid/drishti_grid.css": [
+      "elements/drishti-grid-view/drishti_grid-view.css",
+      "elements/drishti-grid-live/drishti_grid-live.css",
+      "elements/drishti-grid-view/drishti_grid-cells.css"
+    ]
   }
 }

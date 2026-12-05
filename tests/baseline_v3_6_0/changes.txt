@@ -2,3 +2,5 @@
 # Empty at 3.6.0. A module is listed in the package that changes it and the line is never left behind it: the list is the plan's "Changes" column.
 elements/drishti-core/src/drishti_loader.js   # M02a: providerLibraries, legacy packs in requirements, loadPart alias, register uses/provides/legacy
 elements/drishti-core/src/drishti_index.js    # M02a: exports the registry and the words hook
+elements/drishti-core/src/drishti_manifest.js   # M03: generated; names the new libraries
+elements/drishti-grid/src/drishti_index.js      # M03: generated; the old name's entry re-exports the fine libraries

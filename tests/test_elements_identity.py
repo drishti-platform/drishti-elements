@@ -80,8 +80,11 @@ def only_added(then: str, now: str) -> bool:
     import re
     # M02a: register()'s options gained three optional fields; a line is the 3.6.0 line once they are taken out
     now = re.sub(r"(?:uses|provides|legacy): [^;]+; ", "", now)
-    ops = difflib.SequenceMatcher(None, then.splitlines(), now.splitlines(), autojunk=False).get_opcodes()
-    return all(tag in ("equal", "insert") for tag, *_ in ops)
+    # M03: an old name that is a pack declares its members' names in the members' order, not the old single index's: every line of 3.6.0 is
+    # there as many times as before (a name added or a block moved is no change of meaning; a name lost or changed is)
+    from collections import Counter
+    words = lambda s: [ln for ln in s.splitlines() if not ln.startswith("/** Starts drishti-")]      # noqa: E731  (an install's one-line description)
+    return not (Counter(words(then)) - Counter(words(now)))
 
 
 @pytest.mark.static

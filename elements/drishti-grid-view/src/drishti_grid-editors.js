@@ -23,7 +23,7 @@
    moves right (Shift+Tab left), Escape cancels, leaving the field commits. A value that is not valid keeps the field open with the
    problem in words under it (role alert). The model's editing (drishti_grid-edit.js) does the rest. */
 import { h, loaded, announce, numberEditText, isoDate } from '../../drishti-core/src/drishti_index.js';
-import { editorOf, parseCellText } from './drishti_grid-edit.js';
+import { editorOf, parseCellText } from '../../drishti-grid-model/src/drishti_index.js';
 
 /**
  * The floating cell editor of a drawn grid.

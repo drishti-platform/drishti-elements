@@ -21,8 +21,8 @@
    resize and autosize by the handle, the row checkboxes. */
 import { h, stateBlock, showState, chipList, isListValue, isMasked, maskChip } from '../../drishti-core/src/drishti_index.js';
 import { GridPointer } from './drishti_grid-pointer.js';
-import { DENSITIES } from './drishti_grid-model-base.js';
-import { getValue, formatValue } from './drishti_columns.js';
+import { DENSITIES } from '../../drishti-grid-model/src/drishti_index.js';
+import { getValue, formatValue } from '../../drishti-grid-model/src/drishti_index.js';
 import { headerSpans, pivotColumnLabels, markGroups, isTotalCell, nonAdditiveNote, cfBackground, figureRange, ruleFor, cellLook } from './drishti_grid-ui.js';
 
 const CF_SCAN = 100000;

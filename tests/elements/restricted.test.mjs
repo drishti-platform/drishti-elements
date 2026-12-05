@@ -19,7 +19,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as C from '../../elements/drishti-core/src/drishti_index.js';
-import { formatValue } from '../../elements/drishti-grid/src/drishti_columns.js';
+import { formatValue } from '../../elements/drishti-grid-model/src/drishti_columns.js';
 
 class Node_ {
   constructor(tag) { this.ownerDocument = doc; this.tag = tag; this.children = []; this.attrs = {}; this.dataset = {}; this.className = ''; this.hidden = false; this.text = ''; this.style = { setProperty() {} }; }

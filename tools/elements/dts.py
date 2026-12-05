@@ -278,13 +278,24 @@ def params_ts(params: list, args: list[str], known) -> str:
     return ", ".join(out)
 
 
-def declarations(name: str, entry: Path, spec_of: Callable[[str], str]) -> str:
+STAR = re.compile(r"^export\s*\*\s*from\s*'([^']+)'", re.M)
+
+
+def pack_members(entry: Path) -> list[Path]:
+    """The source folders of the libraries a legacy name's entry re-exports (``export *``); none for any other library."""
+    return [(entry.parent / m.group(1)).resolve().parent for m in STAR.finditer(entry.read_text(encoding="utf-8"))]
+
+
+def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires: list[str] | None = None) -> str:
     """The ``.d.ts`` text of the library ``name`` whose entry module is ``entry``.
-    ``spec_of(library)``: how another library is imported in the declarations (a package name or a relative path)."""
+    ``spec_of(library)``: how another library is imported in the declarations (a package name or a relative path).
+    ``requires``: the libraries it requires. A legacy name (a pack) declares what its members do; a type another library exports is taken
+    from the legacy name only by a library that requires it (the fine libraries name each other, never the old name)."""
     exported = ref.exports_of(entry)
     src = entry.parent
+    members = pack_members(entry)
     typedefs: dict[str, tuple[dict, str]] = {}
-    for f in sorted(src.glob("*.js")):
+    for f in sorted([f for f in src.glob("*.js")] + [f for d in members for f in d.glob("*.js") if f.name != "drishti_index.js"], key=lambda f: f.name):
         for m in ref.TYPEDEF.finditer(f.read_text(encoding="utf-8")):
             t = tags(m.group(1))
             td = t["typedef"] or t["callback"]
@@ -296,9 +307,12 @@ def declarations(name: str, entry: Path, spec_of: Callable[[str], str]) -> str:
         lib = lib_entry.parent.parent.name
         if lib == name:
             continue
+        lib_members = pack_members(lib_entry)
+        if lib_members and name in [d.parent.name for d in lib_members]:
+            continue                                                 # an old name is never what one of the libraries it holds points at
         for n, _ in ref.exports_of(lib_entry):
             others.setdefault(n, lib)
-        for f in sorted(lib_entry.parent.glob("*.js")):
+        for f in sorted([f for f in lib_entry.parent.glob("*.js")] + [f for d in lib_members for f in d.glob("*.js") if f.name != "drishti_index.js"], key=lambda f: f.name):
             for m in ref.TYPEDEF.finditer(f.read_text(encoding="utf-8")):
                 td = tags(m.group(1))
                 td = td["typedef"] or td["callback"]

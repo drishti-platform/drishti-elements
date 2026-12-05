@@ -30,7 +30,7 @@ COMMENT = re.compile(r"/\*.*?\*/|(?<![:\\'\"])//[^\n]*|\{#.*?#\}|<!--.*?-->", re
 # figure, a kind a domain library registers), never a domain's words in their code: a risk measure's name, a risk kind, a regulatory
 # rule. Comments and JSDoc are documentation and may use a domain's examples; so are the harness pages (the gallery's sample data). A
 # threshold (`limit`, a row cap or a line a caller draws) is a generic hook and is not listed.
-GENERIC = ("drishti-core", "drishti-grid", "drishti-chart", "drishti-inputs", "drishti-data", "drishti-graph", "drishti-tree", "drishti-events",
+GENERIC = ("drishti-core", "drishti-grid", "drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live", "drishti-chart", "drishti-inputs", "drishti-data", "drishti-graph", "drishti-tree", "drishti-events",
            "drishti-views")
 DOMAIN_WORDS = re.compile(r"\b(?:VaR|VAR|var\d\d|ES|EEPE|EPE|PFE|MTM|DV01|FRTB|SIMM|P&L|[Ee]xposures?|[Bb]acktest\w*|Basel|[Tt]raffic light"
                           r"|[Nn]etting|[Cc]ounterpart(?:y|ies)|risk\.[a-z-]+)\b")
@@ -108,7 +108,7 @@ PREFIXES = {"drishti-grid": "dg", "drishti-chart": "dc", "drishti-tree": "dt", "
 def test_a_library_styles_the_class_names_it_draws_with(library):
     sheets = list((ROOT / "css").glob("*.css")) + [p for p in (ROOT / "elements").glob("*/drishti_*.css") if "harness" not in p.name]
     defined = set(re.findall(r"\.([a-z][a-z0-9_-]*)", "".join(p.read_text(encoding="utf-8") for p in sheets)))
-    src = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "elements" / library / "src").glob("*.js"))
+    src = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "elements").glob(library + "*/src/*.js"))     # a family: the grid is five libraries (and the old name)
     used = set(re.findall(r"cls: '(%s(?:-[a-z0-9-]+)?)['\s]" % PREFIXES[library], src))
     missing = sorted(used - defined)
     assert used and len(missing) <= 0.2 * len(used), f"{library}: {len(missing)} of {len(used)} class names have no rule: {missing[:20]}"

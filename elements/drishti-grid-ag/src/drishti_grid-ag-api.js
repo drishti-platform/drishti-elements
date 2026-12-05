@@ -18,10 +18,10 @@
    drishti-grid's own API (the filters, columns, wells and pivot calls in drishti_grid-ag-columns.js), and the AG-named events raised from
    drishti-grid's typed events (drishti_grid-ag-events.js). With an element
    the handle draws a Grid; without one (Node, tests) it holds the GridModel alone. AgGridApi.grid and .model are drishti-grid's own. */
-import { GridModel } from './drishti_grid.js';
-import { Grid } from './drishti_grid-view.js';
-import { XLSX_TYPE } from './drishti_export.js';
-import { unregisterAggFunc } from './drishti_aggregate.js';
+import { GridModel } from '../../drishti-grid-model/src/drishti_index.js';
+import { Grid } from '../../drishti-grid-view/src/drishti_index.js';
+import { XLSX_TYPE } from '../../drishti-grid-model/src/drishti_index.js';
+import { unregisterAggFunc } from '../../drishti-grid-model/src/drishti_index.js';
 import { translateAgOptions, AgReport } from './drishti_grid-ag.js';
 import { agDatasource } from './drishti_grid-ag-server.js';
 import { AgEvents } from './drishti_grid-ag-events.js';

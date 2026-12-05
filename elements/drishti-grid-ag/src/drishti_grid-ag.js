@@ -22,7 +22,7 @@
    the handle (drishti_grid-ag-api.js) answers the common grid API calls and raises the AG-named events from drishti-grid's own. Every
    option it does not cover is named in a console warning with drishti-grid's way, once, and listed by reportUnsupported(): nothing is
    ignored silently. Drishti never uses AG Grid: no AG Grid code, package, CSS or look; written from its public documentation only. */
-import { registerAggFunc } from './drishti_aggregate.js';
+import { registerAggFunc } from '../../drishti-grid-model/src/drishti_index.js';
 import { AG_GRID_OPTIONS, AG_COLUMN_KEYS, AG_UNSUPPORTED, AG_NO_OP, AG_EVENTS, translateFilterModel } from './drishti_grid-ag-map.js';
 import { agDatasource, agServerPivot } from './drishti_grid-ag-server.js';
 

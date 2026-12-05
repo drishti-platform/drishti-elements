@@ -1,0 +1,21 @@
+{
+  "name": "drishti-grid-view",
+  "title": "The grid's look: Grid and <drishti-grid> in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views",
+  "summary": "Grid and <drishti-grid>: layouts, densities, menus, wells UI, editors, cell drawings",
+  "requires": [
+    "drishti-core",
+    "drishti-inputs",
+    "drishti-chart",
+    "drishti-grid-model"
+  ],
+  "css": [
+    "elements/drishti-grid-view/drishti_grid-view.css",
+    "elements/drishti-grid-view/drishti_grid-cells.css",
+    "elements/drishti-chart/drishti_chart.css"
+  ],
+  "budget": {
+    "js": 213000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 2
+}

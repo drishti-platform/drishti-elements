@@ -18,8 +18,8 @@
    its serverPivot: the pivot's view asked level by level of the same function (the open nodes only), the rows and pivotResultFields
    answered made into the pivot answer drishti-grid draws (row entries, result columns, cells). Every figure is the server's: nothing is
    summed in the browser, so a non-additive measure stays right at every total. */
-import { SEP, PivotState } from './drishti_pivot.js';
-import { parseMeasure } from './drishti_aggregate.js';
+import { SEP, PivotState } from '../../drishti-grid-model/src/drishti_index.js';
+import { parseMeasure } from '../../drishti-grid-model/src/drishti_index.js';
 import { translateFilterModel } from './drishti_grid-ag-map.js';
 
 /**

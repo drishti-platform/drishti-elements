@@ -36,7 +36,7 @@ BUNDLES, SHEETS, PARTS = BUDGETS["bundles"], BUDGETS["sheets"], BUDGETS["parts"]
 
 @pytest.mark.parametrize("library,budget", sorted(BUNDLES.items()))
 def test_a_bundle_stays_under_its_budget(library, budget):
-    f = ELEMENTS / library / ("drishti_" + library.split("-", 1)[1] + ".js")
+    f = ELEMENTS / library / ("drishti_" + library.split("-", 1)[1].replace("-", "_") + ".js")
     assert f.stat().st_size <= budget, f"{f.name} is {f.stat().st_size} bytes, over its budget of {budget}: split it or lazy-load the part"
 
 
@@ -64,7 +64,10 @@ def test_every_part_has_a_budget():
 
 def test_the_budgets_are_the_ones_the_test_dictionaries_held_at_3_6_0():
     """The move of the budgets into the manifests changed no number (M01): the sum and the count of each kind are pinned."""
-    assert (len(BUNDLES), sum(BUNDLES.values())) == (10, 2_616_000)
+    ten = {n: b for n, b in BUNDLES.items() if n in ("drishti-core", "drishti-inputs", "drishti-chart", "drishti-grid", "drishti-tree", "drishti-graph",
+                                                         "drishti-designer", "drishti-data", "drishti-events", "drishti-views")}
+    assert (len(ten), sum(ten.values())) == (10, 2_616_000), "the budgets of the ten libraries of 3.6.0 (the old names, whether packs or not)"
+    assert len(BUNDLES) == 15, "M03 added drishti-tables, -grid-model, -grid-view, -grid-ag and -grid-live; each package that adds a library adds its budget in its manifest"
     assert (len(SHEETS), sum(SHEETS.values())) == (4, 21_000)
     assert len(PARTS) == 24
 

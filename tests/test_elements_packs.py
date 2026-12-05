@@ -83,7 +83,7 @@ def test_the_pack_registers_each_fine_library_then_the_old_name_as_their_union(t
                          "process.stdout.write(JSON.stringify({libs: Object.keys(L), names: Object.keys(o).sort(), library: o.library, same: o.alpha === L['drishti-fa'].alpha,"
                          " installed: globalThis.__installed || null, beta: o.beta(), glob: Object.keys(globalThis.Drishti.elements).sort()}))")
     assert got["libs"] == ["drishti-fa", "drishti-fb", "drishti-old"]
-    assert got["names"] == ["SHARED", "alpha", "beta", "library", "version"] and got["library"] == "drishti-old", "the old name carries the fine names, and its own library and version"
+    assert got["names"] == ["SHARED", "alpha", "beta", "install", "library", "version"] and got["library"] == "drishti-old", "the old name carries the fine names, an install of its own (each old bundle had one), and its own library and version"
     assert got["same"] and got["beta"] == "ab"
     assert set(got["glob"]) >= {"fa", "fb", "old", "libs"}
 
@@ -110,7 +110,11 @@ def test_the_runtime_table_names_the_pack_and_its_parts(tree):
     m = (tree / "elements/drishti-core/src/drishti_manifest.js")
     assert not m.exists()                              # a scratch tree has no core: the table is the real tree's, tested below
     real = (ROOT / "elements/drishti-core/src/drishti_manifest.js").read_text(encoding="utf-8")
-    assert '"legacy"' not in real and '"provides"' not in real, "the ten libraries of 3.6.0 say none of the new fields: the table is unchanged"
+    import re
+    held = re.findall(r'"(drishti-[a-z-]+)": \{[^\n]*"legacy": \[([^\]]*)\]', real)
+    assert [n for n, _ in held] == ["drishti-grid"], "M03: the grid is the one old name that is a pack so far (the others say none of the new fields)"
+    assert [x.strip().strip('"') for x in held[0][1].split(",")] == ["drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"]
+    assert '"provides"' not in real
 
 
 @pytest.mark.static

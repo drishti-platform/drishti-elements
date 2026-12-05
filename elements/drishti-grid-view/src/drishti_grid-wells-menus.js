@@ -19,7 +19,7 @@
    instead; Show value as (only the forms the server computes); another value of the same field; moves and removal. A field's ▾ in Rows,
    Columns or Filters: its members, its order and top N, moves. The value filter menu. Nothing is computed here: the wells change and the
    server answers. */
-import { FUNC_ARGS, funcLabel } from './drishti_wells.js';
+import { FUNC_ARGS, funcLabel } from '../../drishti-grid-model/src/drishti_index.js';
 import { parseCondition } from './drishti_grid-ui.js';
 
 const NAMES = { filters: 'Filters', rows: 'Rows', columns: 'Columns', values: 'Values' };

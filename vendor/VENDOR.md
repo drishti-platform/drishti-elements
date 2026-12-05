@@ -36,7 +36,7 @@ Elements' own sources were scanned (foreign copyright lines, "adapted from", pas
 published method, written independently: the **Equal Earth** projection's four polynomial coefficients (Šavrič, Patterson and Jenny, 2018,
 *International Journal of Geographical Information Science*; d3-geo-projection, BSD-3, publishes the same constants) in
 `elements/drishti-chart/src/drishti_chart-geo.js`, and the standard **CRC-32** (IEEE 802.3) table in the zip writer of
-`elements/drishti-grid/src/drishti_export.js`. Constants and algorithms are not code; they are credited here so the notices stay complete.
+`elements/drishti-grid-model/src/drishti_export.js`. Constants and algorithms are not code; they are credited here so the notices stay complete.
 
 ## Licence policy
 

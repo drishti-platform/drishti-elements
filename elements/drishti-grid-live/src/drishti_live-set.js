@@ -24,7 +24,7 @@
    (any object with subscribe(handlers) that answers an unsubscribe function; the console's Drishti.Channel keyed live:<id> is one). */
 import { h, announce, url as drishtiUrl, formatCount } from '../../drishti-core/src/drishti_index.js';
 import { selectElement } from '../../drishti-inputs/src/drishti_index.js';
-import { Grid } from './drishti_grid-view.js';
+import { Grid } from '../../drishti-grid-view/src/drishti_index.js';
 import { ROW_KEY, ROW_VERSION, LiveRows, gridColumns, windowIds, pivotLayout, pivotHref, staticSpec, staticApi } from './drishti_live-model.js';
 import { RecordPanel, isPending, itemsText, stateWords } from './drishti_live-panel.js';
 

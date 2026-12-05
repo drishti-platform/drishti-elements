@@ -26,6 +26,11 @@ version above (not Drishti's own).
 | [drishti-core](#drishti-core) | Formats, theme, API client, events, accessibility, resize, keys, dialogs, drawers and toasts, the filter model every library shares, the element maker and placements, Explain's drawing, chips for list attributes, the CSV writer, reading typed numbers, loading vendored engines |
 | [drishti-inputs](#drishti-inputs) | Inputs: business-date and range pickers with holiday calendars, the on/off switch, buttons and button groups, the tree picker, the multi-select, the combobox with server type-ahead (on its own field or a page's), forms from a schema (live or embedded, steps, named fields, hooks, custom widgets, time, date-and-time and money) with four eyes, the time and date-and-time pickers, the filter bar, the code editor over CodeMirror, a resizable split pane, tabs, a searchable grouped list and tree, a column-mapping table, and a page's own date fields and checkbox lists upgraded in place |
 | [drishti-grid](#drishti-grid) | The grid: its engine (columns, row models, virtual scrolling, pivot, selection, export, keyboard) and its look (Grid and &lt;drishti-grid&gt; in three layouts and three densities), cell editing with undo, paste, write-back and four eyes, and the AG Grid-style adapter (createGridFromAgOptions) |
+| [drishti-grid-ag](#drishti-grid-ag) | The AG Grid-style adapter: AG's grid options, column definitions, events and API (createGridFromAgOptions) translated onto the grid |
+| [drishti-grid-live](#drishti-grid-live) | The live set: live rows over a server table (windows, patches, versions), the record panel, live editing with undo, write-back and four eyes, and the LiveSetGrid that shows them |
+| [drishti-grid-model](#drishti-grid-model) | The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker |
+| [drishti-grid-view](#drishti-grid-view) | The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views |
+| [drishti-tables](#drishti-tables) | Document tables: a page's own tables sorted, filtered, selected and paged without a grid (docTable, docPivot, enhanceDocTables, consoleTables, rowSelection), and the plain renderer that serves tests and print |
 | [drishti-tree](#drishti-tree) | The tree: hierarchies as an org chart, an indented tree with measures (on drishti-grid's tree data), a sunburst and an icicle; expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA |
 | [drishti-designer](#drishti-designer) | The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review) |
 | [drishti-data](#drishti-data) | Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), backpressure into a grid, and the Arrow client |
@@ -7541,7 +7546,1768 @@ A visible row of the tree.
 
 ## drishti-grid
 
-Bundle `elements/drishti-grid/drishti_grid.js`, global `Drishti.elements.grid`; requires drishti-core, drishti-inputs, drishti-chart.
+Bundle `elements/drishti-grid/drishti_grid.js`, global `Drishti.elements.grid`; requires drishti-core, drishti-inputs, drishti-chart, drishti-tables, drishti-grid-model, drishti-grid-view, drishti-grid-ag, drishti-grid-live.
+
+The old name of [drishti-tables](#drishti-tables), [drishti-grid-model](#drishti-grid-model), [drishti-grid-view](#drishti-grid-view), [drishti-grid-ag](#drishti-grid-ag), [drishti-grid-live](#drishti-grid-live): one file holding them all, with the names they export together (documented there, once).
+
+## drishti-grid-ag
+
+Bundle `elements/drishti-grid-ag/drishti_grid_ag.js`, global `Drishti.elements.grid_ag`; requires drishti-core, drishti-grid-model, drishti-grid-view.
+
+### drishti_grid-ag-map.js
+
+#### `AG_MAPPING`
+
+The adapter's mapping, one row per group of AG Grid Enterprise options (public API shapes): its state (mapped, partial, unsupported) and its drishti-grid form.
+
+#### `AG_NOT_COVERED`
+
+What version 1 leaves out, in words.
+
+#### `AG_GRID_OPTIONS`
+
+Grid options the adapter takes (translated or carried): any other name is reported.
+
+#### `AG_COLUMN_KEYS`
+
+Column definition keys the adapter takes.
+
+#### `AG_UNSUPPORTED`
+
+Options the adapter does not cover, each with its drishti-grid way (a warning names both).
+
+#### `AG_NO_OP`
+
+Options that need nothing in drishti-grid (said once, as information).
+
+#### `AG_EVENTS`
+
+The AG Grid events the adapter raises (onXxx options and addEventListener), each from drishti-grid's typed events.
+
+#### `agFilterToDrishti(f, colType, warn)`
+
+One column's AG Grid-shaped filter as drishti-grid's ColumnFilter (text, number, date, set; blank). A filter with two conditions keeps the first; what cannot be kept is said through warn.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `Object` | the AG-shaped filter ({filterType, type, filter, filterTo, dateFrom, dateTo, values, operator, conditions}) |
+| `[colType]` | `string` | the column's type, when the filter does not say its kind |
+| `[warn]` | `function(string): void` |  |
+
+Returns `?Object`: the drishti filter, or null when there is none.
+
+#### `drishtiFilterToAg(f)`
+
+One drishti ColumnFilter in AG Grid's shape (what getFilterModel and a server-side request carry).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `Object` |  |
+
+Returns `?Object`.
+
+#### `translateFilterModel(model, toDrishti, typeOf, warn)`
+
+A whole filter model translated: AG Grid's shape to drishti-grid's (toDrishti true) or back.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `model` | `Object&lt;string, Object&gt;` | column id to a filter |
+| `toDrishti` | `boolean` |  |
+| `[typeOf]` | `function(string): ?string` | a column's type by id |
+| `[warn]` | `function(string): void` |  |
+
+Returns `Object&lt;string, Object&gt;`.
+
+### drishti_grid-ag.js
+
+#### `AG_GROUP_COLUMN`
+
+The adapter's group column (added when rows may be grouped or make a tree): its id.
+
+#### class `AgReport`
+
+The adapter's report: each option said once in the console (a warning, or information for one that needs nothing) and kept.
+
+##### `new AgReport(out)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[out]` | `{warn: function(string): void, info: function(string): void}` | default: the console |
+
+##### `AgReport.add(option, state, words)`
+
+Says and keeps one item (once per option and state).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `option` | `string` |  |
+| `state` | `('partial'\|'unsupported'\|'no-op'\|'unknown')` |  |
+| `words` | `string` |  |
+
+Returns `void`.
+
+#### `agAggFunc(agg, id, ctx)`
+
+An aggregation as the AG option names it, as drishti-grid's: a built-in name, a function or an aggFuncs name (registered), a non-additive server measure ('drishti:server', 'drishti:server:var(99, 1d)'), or another name (the server's measure).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `agg` | `*` | the colDef's aggFunc |
+| `id` | `string` | the column's id |
+| `ctx` | `Object` | the translation's context (aggFuncs, registered names, the report) |
+
+Returns `{aggFunc: ?string, additive: (boolean\|undefined), measure: (string\|undefined), agName: (string\|undefined)}`.
+
+#### `translateAgOptions(go, o)`
+
+The translation: AG Grid-shaped grid options as drishti-grid's options, the pivot's wells, the start state and the report.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `go` | `Object` | the AG Grid-shaped grid options |
+| `[o]` | `{report: AgReport, api: Object}` | report: where options not covered are said; api: the handle (params.api) |
+
+Returns `{options: Object, wells: Object, rowGroups: string[], sort: Array, flex: Object&lt;string, number&gt;, expand: {rows: number, columns: number}, autoHeight: boolean, events: Object&lt;string, function&gt;, aggNames: Object&lt;string, string&gt;, registered: string[], report: AgReport}`.
+
+### drishti_grid-ag-server.js
+
+#### `callGetRows(ds, request, ctx, signal, parentNode)`
+
+Calls an AG-style getRows once and answers a promise: success({rowData, rowCount, pivotResultFields}) or the older successCallback(rows, lastRow) resolve it; fail() or failCallback() reject it. An abort rejects it at once.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ds` | `{getRows: function(Object): void}` |  |
+| `request` | `Object` | the AG-shaped request |
+| `ctx` | `AgServerContext` |  |
+| `[signal]` | `AbortSignal` |  |
+| `[parentNode]` | `Object` |  |
+
+Returns `Promise&lt;{rows: Object[], rowCount: ?number, pivotResultFields: ?string[]}&gt;`.
+
+#### `agRequest(req, ctx)`
+
+The AG-shaped request of a drishti block request (columns as objects, the filter model in AG's shape).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `req` | `import('./drishti_server-rows.js').BlockRequest` |  |
+| `ctx` | `AgServerContext` |  |
+
+Returns `Object`.
+
+#### `agDatasource(ds, ctx)`
+
+drishti-grid's Datasource over an application's serverSideDatasource (or an infinite model's datasource).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ds` | `{getRows: function(Object): void}` |  |
+| `ctx` | `AgServerContext` |  |
+
+Returns `import('./drishti_server-rows.js').Datasource & {calls: Object[]}`.
+
+#### `parseResultField(field, valueIds, sep, depth)`
+
+A pivot result field's keys: the field less its value column (and the separator before it), split by the separator.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `field` | `string` | e.g. "EMEA_EUR_MTM" |
+| `valueIds` | `string[]` | the value columns' ids |
+| `sep` | `string` |  |
+| `depth` | `number` | how many pivot columns |
+
+Returns `?{keys: string[], valueId: string}`.
+
+#### `agServerPivot(ds, ctx)`
+
+drishti-grid's serverPivot over an application's serverSideDatasource: the view's top level, each open row node's level and, when asked, the grand total row and the rows' totals, each one getRows call in pivot mode; the answer in the pivot answer's shape.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ds` | `{getRows: function(Object): void}` |  |
+| `ctx` | `AgServerContext` |  |
+
+Returns `function({view: Object}, AbortSignal): Promise&lt;Object&gt;`.
+
+### drishti_grid-ag-events.js
+
+#### class `AgEvents`
+
+The events, nodes, columns and widths of an AgGridApi.
+
+##### `new AgEvents(api)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `api` | `Object` | the AgGridApi |
+
+##### `AgEvents.start()`
+
+Starts raising events: drishti-grid's own, the wells', pivot mode; then gridReady and, when the first rows are in, firstDataRendered.
+
+Returns `void`.
+
+##### `AgEvents.stop()`
+
+Stops raising events.
+
+Returns `void`.
+
+##### `AgEvents.setHandler(name, fn)`
+
+Sets an onXxx handler (setGridOption).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | the event's name |
+| `fn` | `?function(Object): void` |  |
+
+Returns `void`.
+
+##### `AgEvents.add(type, fn)`
+
+Adds a listener of an AG-named event.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `type` | `string` |  |
+| `fn` | `function(Object): void` |  |
+
+Returns `void`.
+
+##### `AgEvents.remove(type, fn)`
+
+Removes a listener.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `type` | `string` |  |
+| `fn` | `function(Object): void` |  |
+
+Returns `void`.
+
+##### `AgEvents.fire(type, params)`
+
+Raises an AG-named event: its handler (onXxx) and its listeners, given {type, api, context} and the event's own parameters.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `type` | `string` |  |
+| `params` | `Object` |  |
+
+Returns `void`.
+
+##### `AgEvents.nodeOf(data, id, x, rowIndex)`
+
+A row node as an application reads it: id, data, group, key, level, expanded, rowIndex, setSelected and isSelected.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `data` | `?Object` |  |
+| `id` | `?string` |  |
+| `[x]` | `Object` | the display row (a group's key and level) |
+| `[rowIndex]` | `number` |  |
+
+Returns `Object`.
+
+##### `AgEvents.nodeAt(i)`
+
+The row node at a display index (a leaf, a group, a pivot row).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `?Object`.
+
+##### `AgEvents.leaves(filtered)`
+
+The leaf nodes: every row of the data, or (filtered) those that pass the filters in display order.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `filtered` | `boolean` |  |
+
+Returns `Object[]`.
+
+##### `AgEvents.columnOf(c)`
+
+A column as an application reads it: {colId, colDef, getColId, isVisible, getActualWidth, pinned}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `c` | `?Object` | a drishti column |
+
+Returns `?Object`.
+
+##### `AgEvents.columnState()`
+
+Each column's state.
+
+Returns `Array&lt;Object&gt;`.
+
+##### `AgEvents.applyColumnState(p)`
+
+Gives back column states (see AgGridApi.applyColumnState).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `p` | `{state: Array&lt;Object&gt;, applyOrder: boolean, defaultState: Object}` |  |
+
+Returns `boolean`: whether every state named a column.
+
+##### `AgEvents.sizeToFit()`
+
+Shares the element's width among the shown columns: by flex where given (a flex column takes its share of what the others leave), else every column in proportion to its width.
+
+Returns `void`.
+
+##### `AgEvents.fitHeight()`
+
+domLayout autoHeight: the element's height follows the rows shown (heading and status bar included), now and as rows change.
+
+Returns `void`.
+
+##### `AgEvents.download(name, data, type)`
+
+Hands the person a file: the host's drishti.download hook, else a link clicked (with an element).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `data` | `(string\|Uint8Array)` |  |
+| `type` | `string` |  |
+
+Returns `void`.
+
+### drishti_grid-ag-columns.js
+
+#### class `AgColumnsApi`
+
+The filter, column, grouping and pivot calls of the adapter's handle (it holds go, t, report, model, grid and events).
+
+##### `AgColumnsApi.setFilterModel(model)`
+
+Filters by an AG-shaped filter model (null clears).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `model` | `?Object` |  |
+
+Returns `void`.
+
+##### `AgColumnsApi.getFilterModel()`
+
+The filter model in AG's shape.
+
+Returns `Object`.
+
+##### `AgColumnsApi.isAnyFilterPresent()`
+
+Whether any column is filtered (or the quick filter).
+
+Returns `boolean`.
+
+##### `AgColumnsApi.getColumnState()`
+
+Each column's state: width, hidden, pinned, sort, row group, pivot and aggregation.
+
+Returns `Array&lt;Object&gt;`.
+
+##### `AgColumnsApi.applyColumnState(p)`
+
+Gives back column states (by colId): width, hide, pinned, sort and sortIndex, rowGroup and rowGroupIndex, pivot and pivotIndex, aggFunc; applyOrder moves the columns to the state's order; defaultState applies to the columns not named.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `p` | `{state: Array&lt;Object&gt;, applyOrder: boolean, defaultState: Object}` |  |
+
+Returns `boolean`.
+
+##### `AgColumnsApi.resetColumnState()`
+
+The column state the grid was made with.
+
+Returns `void`.
+
+##### `AgColumnsApi.sizeColumnsToFit()`
+
+Shares the element's width among the shown columns (by flex where given, else by width).
+
+Returns `void`.
+
+##### `AgColumnsApi.autoSizeAllColumns()`
+
+Sizes every shown column to its content.
+
+Returns `void`.
+
+##### `AgColumnsApi.autoSizeColumns(keys)`
+
+Sizes some columns to their content.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `keys` | `string[]` | column ids |
+
+Returns `void`.
+
+##### `AgColumnsApi.setColumnsVisible(keys, visible)`
+
+Shows or hides columns.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `keys` | `string[]` |  |
+| `visible` | `boolean` |  |
+
+Returns `void`.
+
+##### `AgColumnsApi.setColumnsPinned(keys, pinned)`
+
+Pins columns left or right, or unpins them.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `keys` | `string[]` |  |
+| `pinned` | `?string` |  |
+
+Returns `void`.
+
+##### `AgColumnsApi.setColumnWidths(list)`
+
+Sets columns' widths.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `list` | `Array&lt;{key: string, newWidth: number}&gt;` |  |
+
+Returns `void`.
+
+##### `AgColumnsApi.moveColumns(keys, toIndex)`
+
+Moves columns to a place in the order.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `keys` | `string[]` |  |
+| `toIndex` | `number` |  |
+
+Returns `void`.
+
+##### `AgColumnsApi.getColumnDefs()`
+
+The column definitions as the application gave them.
+
+Returns `Object[]`.
+
+##### `AgColumnsApi.getColumns()`
+
+The columns (not the adapter's group column) as {colId, colDef, visible, pinned}.
+
+Returns `Object[]`.
+
+##### `AgColumnsApi.setPivotMode(on)`
+
+Turns pivot mode on or off.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `on` | `boolean` |  |
+
+Returns `Promise&lt;void&gt;`.
+
+##### `AgColumnsApi.isPivotMode()`
+
+Whether the grid is a pivot.
+
+Returns `boolean`.
+
+##### `AgColumnsApi.setRowGroupColumns(keys)`
+
+Sets the row group columns, in order.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `keys` | `string[]` |  |
+
+Returns `void`.
+
+##### `AgColumnsApi.addRowGroupColumns(keys)`
+
+Adds row group columns at the end.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `keys` | `string[]` |  |
+
+Returns `void`.
+
+##### `AgColumnsApi.removeRowGroupColumns(keys)`
+
+Takes columns out of the row groups.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `keys` | `string[]` |  |
+
+Returns `void`.
+
+##### `AgColumnsApi.getRowGroupColumns()`
+
+The row group columns.
+
+Returns `Object[]`.
+
+##### `AgColumnsApi.setPivotColumns(keys)`
+
+Sets the pivot columns, in order.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `keys` | `string[]` |  |
+
+Returns `void`.
+
+##### `AgColumnsApi.getPivotColumns()`
+
+The pivot columns.
+
+Returns `Object[]`.
+
+##### `AgColumnsApi.setValueColumns(keys)`
+
+Sets the value columns (ids take their column's aggFunc; {colId, aggFunc} sets it).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `keys` | `Array&lt;(string\|{colId: string, aggFunc: string})&gt;` |  |
+
+Returns `void`.
+
+##### `AgColumnsApi.getValueColumns()`
+
+The value columns.
+
+Returns `Object[]`.
+
+##### `AgColumnsApi.getPivotResultColumns()`
+
+The pivot's result columns: {colId, colDef: {headerName, pivotKeys, pivotValueColumn}}.
+
+Returns `?Object[]`.
+
+##### `AgColumnsApi.expandAll()`
+
+Opens every group (and every pivot column group).
+
+Returns `Promise&lt;void&gt;`.
+
+##### `AgColumnsApi.collapseAll()`
+
+Closes every group.
+
+Returns `Promise&lt;void&gt;`.
+
+##### `AgColumnsApi.refreshServerSide(p)`
+
+Asks the server again: every level (or the route's level and those under it); purge forgets the row counts too. A server pivot is computed again.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[p]` | `{route: string[], purge: boolean}` |  |
+
+Returns `void`.
+
+##### `AgColumnsApi.purgeServerSideCache()`
+
+Forgets every server-side block and asks again (the older name of refreshServerSide({purge: true})).
+
+Returns `void`.
+
+### drishti_grid-ag-api.js
+
+#### class `AgGridApi`
+
+The handle an application calls as it called AG Grid's api: the common calls, the events, and reportUnsupported().
+
+##### `new AgGridApi(el, gridOptions, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `?HTMLElement` | the element to draw in (null: the model alone) |
+| `gridOptions` | `Object` | the AG Grid-shaped options |
+| `[o]` | `{out: {warn: function(string): void, info: function(string): void}}` | out: where options not covered are said (default: the console) |
+
+##### `AgGridApi.getGridOption(key)`
+
+An option as the application last set it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `string` |  |
+
+Returns `*`.
+
+##### `AgGridApi.setGridOption(key, value)`
+
+Changes one option at run time (rowData, pivotMode, quickFilterText, columnDefs, groupDefaultExpanded, the totals, sideBar, serverSideDatasource, domLayout, context and the onXxx events); any other is reported.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `string` |  |
+| `value` | `*` |  |
+
+Returns `void`.
+
+##### `AgGridApi.updateGridOptions(options)`
+
+Changes several options at once.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `options` | `Object` |  |
+
+Returns `void`.
+
+##### `AgGridApi.setRowData(rows)`
+
+The older name of setGridOption('rowData', rows).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` |  |
+
+Returns `void`.
+
+##### `AgGridApi.applyTransaction(t)`
+
+Adds, updates and removes rows by id (client-side rows).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `{add: Object[], update: Object[], remove: Object[]}` |  |
+
+Returns `{add: Object[], update: Object[], remove: Object[]}`: the row nodes.
+
+##### `AgGridApi.applyTransactionAsync(t, callback)`
+
+Queues a transaction with the others of the next few milliseconds (one refresh for a live feed); the callback hears its nodes.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `{add: Object[], update: Object[], remove: Object[]}` |  |
+| `[callback]` | `function(Object): void` |  |
+
+Returns `Promise&lt;Object&gt;`.
+
+##### `AgGridApi.flushAsyncTransactions()`
+
+Applies the queued transactions now.
+
+Returns `void`.
+
+##### `AgGridApi.getSelectedRows()`
+
+The selected rows' data.
+
+Returns `Object[]`.
+
+##### `AgGridApi.getSelectedNodes()`
+
+The selected row nodes.
+
+Returns `Object[]`.
+
+##### `AgGridApi.selectAll()`
+
+Selects every row that passes the filters.
+
+Returns `void`.
+
+##### `AgGridApi.deselectAll()`
+
+Clears the row selection.
+
+Returns `void`.
+
+##### `AgGridApi.forEachNode(fn)`
+
+Calls back with every row node of the data (client-side rows; the loaded rows on the server side).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fn` | `function(Object, number): void` |  |
+
+Returns `void`.
+
+##### `AgGridApi.forEachNodeAfterFilter(fn)`
+
+Every row node that passes the filters, in the data's order.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fn` | `function(Object, number): void` |  |
+
+Returns `void`.
+
+##### `AgGridApi.forEachNodeAfterFilterAndSort(fn)`
+
+Every row node that passes the filters, in the sort's order.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fn` | `function(Object, number): void` |  |
+
+Returns `void`.
+
+##### `AgGridApi.forEachLeafNode(fn)`
+
+Every leaf row node (no groups).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fn` | `function(Object, number): void` |  |
+
+Returns `void`.
+
+##### `AgGridApi.getDisplayedRowCount()`
+
+How many rows are shown (groups and pivot rows included).
+
+Returns `number`.
+
+##### `AgGridApi.getDisplayedRowAtIndex(i)`
+
+The row node at a display index.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `?Object`.
+
+##### `AgGridApi.getRowNode(id)`
+
+A row node by its id.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `?Object`.
+
+##### `AgGridApi.getDataAsCsv(p)`
+
+The grid as shown as CSV text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[p]` | `{columnSeparator: string}` |  |
+
+Returns `string`.
+
+##### `AgGridApi.getDataAsExcel(p)`
+
+The grid as shown as an Excel workbook's bytes.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[p]` | `{sheetName: string}` |  |
+
+Returns `Uint8Array`.
+
+##### `AgGridApi.exportDataAsCsv(p)`
+
+Hands the person a CSV file of the grid as shown (drishti.download, else a link clicked).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[p]` | `{fileName: string, columnSeparator: string}` |  |
+
+Returns `void`.
+
+##### `AgGridApi.exportDataAsExcel(p)`
+
+Hands the person an Excel workbook of the grid as shown (values and outline).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[p]` | `{fileName: string, sheetName: string}` |  |
+
+Returns `void`.
+
+##### `AgGridApi.refreshCells()`
+
+Draws the cells again.
+
+Returns `void`.
+
+##### `AgGridApi.redrawRows()`
+
+Draws the rows again.
+
+Returns `void`.
+
+##### `AgGridApi.ensureIndexVisible(i)`
+
+Scrolls a display row into view.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `void`.
+
+##### `AgGridApi.setFocusedCell(rowIndex, colKey)`
+
+Focuses a cell.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rowIndex` | `number` |  |
+| `colKey` | `string` |  |
+
+Returns `void`.
+
+##### `AgGridApi.getFocusedCell()`
+
+The focused cell, or null.
+
+Returns `?{rowIndex: number, column: Object}`.
+
+##### `AgGridApi.getCellRanges()`
+
+The cell ranges selected.
+
+Returns `Array&lt;Object&gt;`.
+
+##### `AgGridApi.clearCellSelection()`
+
+Clears the cell ranges.
+
+Returns `void`.
+
+##### `AgGridApi.startEditingCell(p)`
+
+Starts editing a cell (with an element).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `p` | `{rowIndex: number, colKey: string}` |  |
+
+Returns `void`.
+
+##### `AgGridApi.stopEditing(cancel)`
+
+Stops editing (cancel: the value is not kept).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[cancel]` | `boolean` |  |
+
+Returns `void`.
+
+##### `AgGridApi.undoCellEditing()`
+
+Undoes the last edit.
+
+Returns `void`.
+
+##### `AgGridApi.redoCellEditing()`
+
+Redoes the last edit undone.
+
+Returns `void`.
+
+##### `AgGridApi.addEventListener(type, fn)`
+
+Listens to an AG-named event (AG_EVENTS).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `type` | `string` |  |
+| `fn` | `function(Object): void` |  |
+
+Returns `void`.
+
+##### `AgGridApi.removeEventListener(type, fn)`
+
+Stops listening.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `type` | `string` |  |
+| `fn` | `function(Object): void` |  |
+
+Returns `void`.
+
+##### `AgGridApi.reportUnsupported()`
+
+Every option the adapter did not take in full: its name, its state (partial, unsupported, no-op, unknown) and drishti-grid's way.
+
+Returns `import('./drishti_grid-ag.js').AgReportItem[]`.
+
+##### `AgGridApi.destroy()`
+
+Takes the grid away (its element emptied, its aggregations forgotten).
+
+Returns `void`.
+
+##### `AgGridApi.isDestroyed()`
+
+Whether destroy() was called.
+
+Returns `boolean`.
+
+#### `createGridFromAgOptions(el, gridOptions, o)`
+
+A drishti-grid from AG Grid Enterprise-shaped grid options: draws it in the element (or, without one, holds the model alone) and answers the handle an application calls as it called AG Grid's api.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `?HTMLElement` |  |
+| `gridOptions` | `Object` |  |
+| `[o]` | `{out: {warn: function(string): void, info: function(string): void}}` |  |
+
+Returns `AgGridApi`.
+
+```js
+const api = createGridFromAgOptions(document.getElementById('grid'), { columnDefs, rowData, pivotMode: true, sideBar: true });
+```
+
+### Types of drishti-grid-ag
+
+#### `AgServerContext` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `column` | `function(string): ?Object` | a drishti column by id |
+| `aggOf` | `function(string): ?string` | the AG aggFunc name of a value column (what the application gave) |
+| `[api]` | `Object` | the adapter's handle (params.api) |
+| `[context]` | `*` | the application's context (params.context) |
+| `[separator='_']` | `string` | serverSidePivotResultFieldSeparator |
+| `[levelLimit=100000]` | `number` | rows asked of one pivot level |
+| `[grandRow=false]` | `boolean` | ask the grand total row |
+| `[rowTotals=false]` | `boolean` | ask each row's total across the pivot columns |
+| `[infinite=false]` | `boolean` | the infinite row model's datasource: getRows({startRow, endRow, sortModel, filterModel, successCallback, failCallback}) |
+
+#### `AgReportItem` : `Object`
+
+What the adapter did with one option: mapped in part, not supported, nothing to do, or a name it does not know.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `option` | `string` | the option's name (a column's as columnDefs[ID].name) |
+| `state` | `('partial'\|'unsupported'\|'no-op'\|'unknown')` |  |
+| `words` | `string` | what happens instead (drishti-grid's way) |
+
+## drishti-grid-live
+
+Bundle `elements/drishti-grid-live/drishti_grid_live.js`, global `Drishti.elements.grid_live`; requires drishti-core, drishti-inputs, drishti-grid-model, drishti-grid-view.
+
+### drishti_live.js
+
+#### `manualFeed()`
+
+A feed a page pushes by hand (tests, a page that already has its own connection): push(message) sends one.
+
+Returns `LiveFeed & {push: function(LiveMessage): void}`.
+
+### drishti_live-model.js
+
+#### `ROW_KEY`
+
+The grid row's key and version properties (the record's own fields keep their names).
+
+#### `ROW_VERSION`
+
+The grid row's version property.
+
+#### `WINDOW_ROWS`
+
+The most rows the page window names at once (the server's page is 5,000); a set larger than the grid holds is windowed.
+
+#### `gridRow(r)`
+
+A server row as the grid's row: the record's fields, its key and its version.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `r` | `{id: string, version: number, doc: Object}` |  |
+
+Returns `Object`.
+
+#### `gridColumns(spec)`
+
+The declaration's columns as the grid's: the key pinned, a status drawn by its value, a list joined, the subtotal columns summed in groups.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` | the declaration as GET /live describes it |
+
+Returns `Object[]`.
+
+#### class `LiveRows`
+
+The rows a set holds, by key and version.
+
+##### `new LiveRows()`
+
+An empty set of rows.
+
+##### `LiveRows.load(rows, total, seq)`
+
+Holds exactly these rows (a snapshot or a resync).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` | server rows |
+| `[total]` | `number` | the set's size |
+| `[seq]` | `number` |  |
+
+Returns `Object[]`: the grid rows.
+
+##### `LiveRows.merge(ev, paged)`
+
+Merges one rows event: an upsert replaces a row only when its version is newer (a row not held is added), a remove drops it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ev` | `{upserts: Object[], removes: string[], top: string[], total: number, seq: number}` |  |
+| `[paged]` | `boolean` | the viewer holds only a window of the set: rows it does not hold are not added, unless the server lists them in {@code top} (new or changed in a newest-first order while the page starts at the first row: they go on top) |
+
+Returns `{add: Object[], update: Object[], remove: string[], stale: number}`: the grid's transaction.
+
+#### `windowIds(shown, first, last, paged)`
+
+The ids a stream's window names: the rows in view and a margin, in the order shown; null (the viewer holds every row) when the set fits.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `shown` | `string[]` | the ids in display order |
+| `first` | `number` | the first visible index |
+| `last` | `number` | the last visible index |
+| `paged` | `boolean` | whether the viewer holds less than the set |
+
+Returns `?string[]`.
+
+#### `editItems(record, values, fields)`
+
+What a record panel's edit changes: the fields whose value differs from the record, as the edit API names them.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `record` | `Object` | the record's document |
+| `values` | `Object` | the form's values, by declaration field id |
+| `fields` | `Object[]` | the declaration's editable fields ({id, bind}) |
+
+Returns `Array&lt;{field: string, from: *, to: *}&gt;`.
+
+#### `editSchema(spec, record)`
+
+A form schema (drishti-inputs) from the declaration's editable fields: a number, a book code with its pattern, an enum, a reason. A field the server did not send (read-only for this person: the server leaves "fields" out) is not drawn.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` |  |
+| `record` | `Object` | the record's document |
+
+Returns `{schema: Object, value: Object}`.
+
+#### `pivotLayout(spec, o)`
+
+The Pivot's view for the same set: its kind as the source, the filters as members, the groups as rows and the numeric columns summed.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` |  |
+| `[o]` | `{groupBy?: string[], filters?: Object&lt;string, string[]&gt;, values?: string[]}` |  |
+
+Returns `{source: string, view: Object}`.
+
+#### `pivotHref(layout, live)`
+
+The address of the Pivot for a layout: the kind, the layout and live refresh when the kind is live. The empty string when the host has configured no pivot page (configure({ endpoints: { pivotPage } })).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `layout` | `{source: string, view: Object}` |  |
+| `live` | `boolean` |  |
+
+Returns `string`.
+
+#### `linkFor(link, row)`
+
+A link of the declaration for a row: {FIELD} replaced by the row's value, encoded.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `link` | `{label: string, href: string}` |  |
+| `row` | `Object` |  |
+
+Returns `{label: string, href: string}`.
+
+#### `maskedPaths(doc, base)`
+
+The paths of a record whose value is the mask (shown as masked, never copied).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `*` |  |
+| `[base]` | `string` |  |
+
+Returns `string[]`.
+
+#### `changedFields(then, now)`
+
+What differs between the record as the panel opened it and now: the fields whose value changed.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `then` | `Object` |  |
+| `now` | `Object` |  |
+
+Returns `string[]`.
+
+#### `httpLiveApi(o)`
+
+The one way a page reaches a live set on the server (the console's /api/live): methods answer promises of JSON and reject with an Error that carries the server's code, status and words.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{base?: string, changesUrl?: string, id: string, fetch?: Function}` | base: the live-set API (default: the configured endpoint `live`); changesUrl: the change history (default: the endpoint `changes`). With none the calls reject and say which is missing. |
+
+Returns `{rows: Function, row: Function, edit: Function, window: Function, history: Function, mine: Function}`.
+
+#### `inferType(rows, field)`
+
+A column's type from the values it holds: number when every value present is a number, date for ISO dates, else text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` |  |
+| `field` | `string` |  |
+
+Returns `string`.
+
+#### `digValue(row, field)`
+
+The value at a dotted field of a row: the row's own property of that name first (a flat record), else the nested one.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `row` | `Object` |  |
+| `field` | `string` |  |
+
+Returns `*`.
+
+#### `staticSpec(o)`
+
+The declaration of a static set (a result without a record key): its columns as given or from the first rows' fields (a field starting with an underscore is not a column), never editable, no kind (so no Pivot), no history.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{rows: Object[], columns?: Array&lt;string\|{field: string, label?: string, type?: string}&gt;, title?: string, id?: string, links?: Array&lt;{label: string, href: string}&gt;}` |  |
+
+Returns `Object`.
+
+#### `staticApi(rows, keyField)`
+
+The api of a static set: its rows as given (kept in their order), the row's JSON for the panel, no edits, no history.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` |  |
+| `[keyField]` | `string` | the field that names a row (else its place, from 1): a page that feeds changes to the grid names the rows it changes by it |
+
+Returns `{rows: Function, row: Function, edit: Function, window: Function, history: Function, mine: Function}`.
+
+### drishti_live-panel.js
+
+#### `stateWords(state, needed)`
+
+The words of a change's state, as a reader would say them.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `state` | `string` | awaiting, queued, applying, applied, refused ... |
+| `[needed]` | `number` | the approvals asked for |
+
+Returns `string`.
+
+#### `isPending(change)`
+
+Whether a change is still open (the tray lists these).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `change` | `{state: string}` |  |
+
+Returns `boolean`.
+
+#### `itemsText(change)`
+
+One change's items in a line: "PRICE 2.11 → 2.125".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `change` | `{items: Array&lt;{path: string, from: *, to: *}&gt;}` |  |
+
+Returns `string`.
+
+#### class `RecordPanel`
+
+The record panel.
+
+##### `new RecordPanel(host, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `o` | `{spec: Object, api: Object, row: Object, onSaved: function(Object): void, onClose: function(): void, hrefOf: function({kind: string, id: string}): ?string, copy: function(string): Promise&lt;void&gt;}` |  |
+
+##### `RecordPanel.draw()`
+
+Draws the panel's frame and the tab shown.
+
+Returns `void`.
+
+##### `RecordPanel.submit(values)`
+
+Sends the edit on the version the panel opened; the server's answer (applied, queued, waiting for approval) or its refusal (a newer version, no rights) is said in words.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `values` | `Object` | the form's values, by field id |
+
+Returns `Promise&lt;?Object&gt;`: the server's answer (null when nothing changed).
+
+##### `RecordPanel.copyRaw()`
+
+Copies the record as JSON; a masked field stays the mask (the value was never sent).
+
+Returns `Promise&lt;void&gt;`.
+
+##### `RecordPanel.update(row)`
+
+The grid's row for the record changed (a tick or an edit applied elsewhere).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `row` | `Object` |  |
+
+Returns `void`.
+
+##### `RecordPanel.noteChange()`
+
+Says when the record moved since the panel opened it (its version is not the one the panel read), with Reload.
+
+Returns `void`.
+
+##### `RecordPanel.reload()`
+
+Opens the record again as it is now (an edit made on the older version would be refused).
+
+Returns `void`.
+
+##### `RecordPanel.destroy()`
+
+Takes the panel away.
+
+Returns `void`.
+
+### drishti_live-set.js
+
+#### `LIVE_STATES`
+
+The states the status chip shows.
+
+#### class `LiveSetGrid`
+
+A live result set in a grid.
+
+##### `new LiveSetGrid(host, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `o` | `LiveSetOptions` |  |
+
+##### `LiveSetGrid.start()`
+
+Loads the snapshot, draws the grid and follows the stream.
+
+Returns `Promise&lt;LiveSetGrid&gt;`.
+
+##### `LiveSetGrid.resync()`
+
+Starts again from a fresh snapshot (the server could not keep up, the connection came back, or a person resumed).
+
+Returns `Promise&lt;void&gt;`.
+
+##### `LiveSetGrid.patch(changes)`
+
+Changes fields of rows the page holds (a static set that a page feeds itself: a monitor's ticks): the grid's rows are updated in place and the open record follows.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `changes` | `Array&lt;{id: string, fields: Object}&gt;` | the row's key and the fields that changed |
+
+Returns `number`: how many rows changed.
+
+##### `LiveSetGrid.pause(on)`
+
+Pauses the grid (rows that arrive are not applied) or resumes it from a fresh snapshot.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `on` | `boolean` |  |
+
+Returns `void`.
+
+##### `LiveSetGrid.sendWindow()`
+
+Tells the server the page this viewer shows: the ids in view and a margin, or all when the viewer holds the whole set.
+
+Returns `Promise&lt;void&gt;`.
+
+##### `LiveSetGrid.group(field)`
+
+Groups the rows by a field (none: ungrouped); the subtotal columns follow the ticks.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `field` | `string` |  |
+
+Returns `void`.
+
+##### `LiveSetGrid.open(row)`
+
+Opens a row's record panel.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `row` | `Object` | the grid's row |
+
+Returns `void`.
+
+##### `LiveSetGrid.close()`
+
+Closes the record panel.
+
+Returns `void`.
+
+##### `LiveSetGrid.loadTray()`
+
+The person's changes still open (waiting for an approver, on their way to the source), in the tray.
+
+Returns `Promise&lt;Object[]&gt;`.
+
+##### `LiveSetGrid.filterMembers()`
+
+The filters on the grid as members of the fields they filter (a set filter), for the Pivot.
+
+Returns `Object&lt;string, string[]&gt;`.
+
+##### `LiveSetGrid.pivotAddress()`
+
+The address of the Pivot for the same kind, filters, grouping and numbers; live when the kind is.
+
+Returns `string`.
+
+##### `LiveSetGrid.toPivot()`
+
+Hands over to the Pivot (the navigate option, else the page's address is set).
+
+Returns `void`.
+
+##### `LiveSetGrid.destroy()`
+
+Stops following and takes the grid and the panel away.
+
+Returns `void`.
+
+### drishti_live-edit-model.js
+
+#### `ulid(now, rnd)`
+
+A ULID: 26 characters, a time (48 bits) then randomness (80 bits), sortable by creation.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[now]` | `number` | milliseconds (default: now) |
+| `[rnd]` | `function(): number` | a random number in [0, 1) (default: crypto, else Math.random) |
+
+Returns `string`.
+
+#### `writeSpec(schema)`
+
+What the reader may change, from the table's schema: null when the schema has no `write` (a read-only table: no edit control at all).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `schema` | `?Object` | the table's schema document |
+
+Returns `?WriteSpec`.
+
+#### `editorFor(rule)`
+
+The editor a column's rule asks for: number, select, date, checkbox, else text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rule` | `{type: string, options: ?Array}` |  |
+
+Returns `string`.
+
+#### `checkRule(name, rule, v)`
+
+One value against one column's rules, in the host's words: null when fine.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | the column |
+| `rule` | `{type: string, required: boolean, min: ?number, max: ?number, pattern: ?string, options: ?Array}` |  |
+| `v` | `*` |  |
+
+Returns `?string`.
+
+#### `reasonMode(spec, set)`
+
+The reason a change needs: required by the table, or for a rejection in the tray (a decision to reject always says why).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `WriteSpec` |  |
+| `set` | `Object` |  |
+
+Returns `('none'\|'optional'\|'required')`.
+
+#### `checkChange(spec, set, reason)`
+
+Every problem of a change before it is sent, by column: the rules of the columns set, and the reason. Nothing is sent when any.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `WriteSpec` |  |
+| `set` | `Object` | the columns and their new values |
+| `reason` | `?string` |  |
+
+Returns `Object&lt;string, string&gt;`: column to message ('reason' for the reason).
+
+#### `buildChange(spec, row, set, reason, id)`
+
+The change to send for one row: an update by key, on the version the row shows (the tray: "held").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `WriteSpec` |  |
+| `row` | `Object` |  |
+| `set` | `Object` |  |
+| `reason` | `?string` |  |
+| `id` | `string` | the change's ULID (the same for a retry) |
+
+Returns `{id: string, op: string, key: Array, basedOn: *, set: Object, reason?: string}`.
+
+#### `mayEdit(spec, row, column, lockedWhy)`
+
+Which columns of a row the reader may edit now: the write columns, none when the row is read only, never a masked cell.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `WriteSpec` |  |
+| `row` | `Object` |  |
+| `column` | `string` |  |
+| `lockedWhy` | `?string` | the row's lock (403, 405), or null |
+
+Returns `boolean`.
+
+#### `outcome(answer, error)`
+
+What a host's answer or refusal means for the screen.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `answer` | `*` | the write's answer ({change, state, message, version?}) or null |
+| `error` | `*` | the DataError (status, error {code, message, fields, current}) or any error |
+
+Returns `{kind: string, message: string, fields: Array&lt;{column: ?string, message: string}&gt;, current: ?{version: *, by: *, at: *}, retry: boolean}`: kind: queued, held, applied (the answer's states), refused, conflict (409), invalid (422), forbidden (403), unsupported (405), gone (404), failed; retry: the same change id may be sent again (the network failed, no answer was seen).
+
+#### `changedWords(current)`
+
+Who changed a row and when, in a sentence: the words of a 409.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `current` | `?{version: *, by: *, at: *}` |  |
+
+Returns `string`.
+
+#### class `PendingChanges`
+
+The state of the changes a reader sent that wait for the table's patch: by row, until a patch names the row (or the row goes).
+
+##### `new PendingChanges()`
+
+Starts with nothing pending.
+
+##### `PendingChanges.idFor(key, basedOn, set, reason)`
+
+The id to send a change with: the one a failed try used when the same change is sent again, else a new one.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `Array` |  |
+| `basedOn` | `*` |  |
+| `set` | `Object` |  |
+| `reason` | `?string` |  |
+
+Returns `string`.
+
+##### `PendingChanges.settled(key, basedOn, set, reason)`
+
+A definitive answer was seen (not a network failure): the signature's id is not reused.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `Array` |  |
+| `basedOn` | `*` |  |
+| `set` | `Object` |  |
+| `reason` | `?string` |  |
+
+Returns `void`.
+
+##### `PendingChanges.mark(rowId, p)`
+
+Marks a row pending.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rowId` | `string` |  |
+| `p` | `{id: string, state: string, message: string, columns: string[]}` |  |
+
+Returns `void`.
+
+##### `PendingChanges.get(rowId)`
+
+The row's pending change, if any.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rowId` | `string` |  |
+
+Returns `?{id: string, state: string, message: string, columns: string[]}`.
+
+##### `PendingChanges.arrived(rowId)`
+
+The row's patch arrived (or the row left): the mark goes.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rowId` | `string` |  |
+
+Returns `boolean`: whether there was a mark.
+
+### drishti_live-edit.js
+
+#### class `LiveEdit`
+
+The live edit of one grid.
+
+##### `new LiveEdit(host, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` | where the status, the reason and the record panel go |
+| `o` | `Object` |  |
+| `o.spec` | `Object` | the WriteSpec (writeSpec(schema)): required |
+| `o.mode` | `('cells'\|'beside')` |  |
+| `o.table` | `{write: function(Object): Promise&lt;Object&gt;}` | the live table (write answers {change, state, message}; a refusal rejects with status and error) |
+| `o.idOf` | `function(Object): string` | the grid's row id of a row |
+| `o.rowOf` | `function(string): ?Object` | the row held for an id |
+| `o.drop` | `function(string): void` | takes a row away (it is gone: 404) |
+| `[o.label]` | `function(string): string` | a column's label |
+| `[o.grid]` | `function(): Object` | the grid (the cells mode's editors; the record panel's selection) |
+
+##### `LiveEdit.column(col)`
+
+Makes a column editable by its write rule (cells mode); other columns are returned as they are.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `col` | `Object` | a grid column ({field, header, type, ...}) |
+
+Returns `Object`.
+
+##### `LiveEdit.gridOptions()`
+
+The grid options of the edit: the propose hook and Tab to the next editable cell.
+
+Returns `Object`.
+
+##### `LiveEdit.may(row, column)`
+
+Whether a cell of a row may be edited now: a write column, not masked, the row not read only and no change of its own waiting.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `row` | `Object` |  |
+| `column` | `string` |  |
+
+Returns `boolean`.
+
+##### `LiveEdit.propose(tx)`
+
+The editing model's hook: a transaction's cells as one change per row, checked, then sent (or staged until the reason is given).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `tx` | `{edits: Array&lt;{rowId: string, colId: string, field: string, value: *}&gt;}` |  |
+
+Returns `Promise&lt;void&gt;`: rejects when a value breaks a rule.
+
+##### `LiveEdit.send(j, reason)`
+
+Sends one row's change and shows the answer.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `j` | `{rowId: string, set: Object, cols: Object}` |  |
+| `reason` | `string` |  |
+
+Returns `Promise&lt;Object&gt;`: the outcome (see outcome()).
+
+##### `LiveEdit.patched(rowIds)`
+
+A patch named rows (changed or gone): their pending marks go, and the panel notices a newer version.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rowIds` | `string[]` |  |
+
+Returns `void`.
+
+##### `LiveEdit.reset()`
+
+The rows were read again (a gap, a resync): nothing waits for a patch any more.
+
+Returns `void`.
+
+##### `LiveEdit.select(ids)`
+
+The grid's selection changed: beside mode opens the record of the one row selected.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ids` | `string[]` |  |
+
+Returns `void`.
+
+##### `LiveEdit.destroy()`
+
+Takes the edit down.
+
+Returns `void`.
+
+#### class `LiveNotices`
+
+The live panel's notices: the paused and stale banners from the table's schema, and "N new" when rows arrive while the page is scrolled down.
+
+##### `new LiveNotices(host, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `o` | `Object` |  |
+| `o.scroller` | `function(): ?Object` | the element the rows scroll in |
+
+##### `LiveNotices.state(schema)`
+
+Shows the table's state: paused (with the reason) or stale; nothing when it is up.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `schema` | `?Object` | the table's schema document |
+
+Returns `void`.
+
+##### `LiveNotices.arrived(n, scrolled)`
+
+Rows arrived above the page: counted while the page is scrolled down.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `number` |  |
+| `[scrolled]` | `number` | how far the page was scrolled before the rows arrived (default: now) |
+
+Returns `void`.
+
+##### `LiveNotices.destroy()`
+
+Takes the notices away.
+
+Returns `void`.
+
+### Types of drishti-grid-live
+
+#### `WriteSpec` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `columns` | `Object&lt;string, {type: string, required: boolean, min: ?number, max: ?number, pattern: ?string, options: ?Array&lt;{value: *, label: string}&gt;}&gt;` |  |
+| `reason` | `('none'\|'optional'\|'required')` |  |
+| `key` | `string[]` | the key columns |
+| `version` | `?string` | the row version column (null: the held changes' tray, `basedOn` is "held") |
+| `decides` | `boolean` | the tray: the column `state` takes released or rejected |
+
+#### `LiveSetOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` | the declaration as GET /live describes it (id, title, kind, columns, groupBy, subtotals, sort, links, editable, readOnly, fields, approval, reason, tray) |
+| `api` | `Object` | httpLiveApi's shape |
+| `channel` | `{subscribe: function(Object): function(): void}` | handlers hello, rows, resync, gone, error |
+| `[layout='wells']` | `('wells'\|'panel'\|'terminal')` |  |
+| `[navigate]` | `function(string): void` | where Pivot › goes (default: the page's address is set) |
+| `[hrefOf]` | `function({kind: string, id: string}): ?string` | the host's link hook: where a record of the declaration's kind opens (none: the record panel has no Open link) |
+| `[copy]` | `function(string): Promise&lt;void&gt;` | the clipboard (default: navigator.clipboard) |
+| `[snapshotRows=5000]` | `number` | the most rows held; a larger set is windowed |
+| `[onChart]` | `function({title: string, columns: Object[], rows: Object[]}): void` | when given, a Chart button hands the rows held (as the columns draw them) to it |
+| `[keyField]` | `string` | STATIC MODE: the field that names a row (default: its place) |
+| `[rowActions]` | `Array&lt;{label: string, run: function(Object): void}&gt;` | buttons beside the open record's links (the page decides what they do; given the grid's row) |
+| `[offset=0]` | `number` | the first row read (a page of a larger set: the page's rows tick, the rest of the set is not held) |
+| `[rows]` | `Object[]` | STATIC MODE: plain rows (no api, no channel needed): a result without a record key (an SQL answer, a preview). The rows are not merged and not edited; the panel shows the row's JSON. The spec may be omitted (the columns come from the rows) or given as {title, columns}. |
+
+#### `LiveMessage` : `Object`
+
+A feed message.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `type` | `('transaction'\|'dataChanged'\|'rows')` |  |
+| `[add]` | `Object[]` |  |
+| `[update]` | `Object[]` |  |
+| `[remove]` | `Array&lt;string&gt;` |  |
+| `[rows]` | `Object[]` |  |
+| `[purge]` | `boolean` |  |
+| `[keys]` | `string[]` |  |
+| `[blocks]` | `number[]` |  |
+
+#### `LiveFeed` : `Object`
+
+A feed: subscribe(onMessage) gives every message and returns the function that stops it.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `subscribe` | `function(function(LiveMessage): void): function(): void` |  |
+
+## drishti-grid-model
+
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`; requires drishti-core.
 
 ### drishti_columns.js
 
@@ -8314,100 +10080,6 @@ The pivot view the wells make (with the member filters of the Filters well and o
 | `[extra]` | `Object` | more of the view (expanded, sort, top, subtotals, valueFilters, source) |
 
 Returns `import('./drishti_pivot.js').PivotView`.
-
-### drishti_grid-fields.js
-
-#### `fieldIcon(f)`
-
-The icon of a field in a picker.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `f` | `Object` | a field (ColumnModel.fields) |
-
-Returns `string`.
-
-#### `fieldGroups(w, well)`
-
-The groups of fields for a well: hierarchies, fields by folder, measures by folder, more fields (collapsed).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `w` | `import('./drishti_wells.js').WellsModel` |  |
-| `well` | `string` | rows, columns, values or filters |
-
-Returns `Array&lt;import('../../drishti-inputs/src/drishti_field-picker.js').PickerGroup&gt;`.
-
-#### `pickField(v, well, item, child)`
-
-What a pick in a well's picker (or a check in the Fields pane) does: a hierarchy on or off (its first level), one of its levels on or off, a field in or out; in Values a field is added again (several values of one field) or its last value taken away.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `Object` | the Grid |
-| `well` | `string` |  |
-| `item` | `Object` | the picked item (a hierarchy's is h:&lt;id&gt;) |
-| `child` | `?Object` | the level picked, else null |
-
-Returns `void`.
-
-#### `openPicker(v, well, anchor)`
-
-Opens a well's field picker under an anchor (R, C, V, F or a click on the well's name or +).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `Object` | the Grid |
-| `well` | `string` |  |
-| `anchor` | `Element` |  |
-
-Returns `FieldPicker`.
-
-### drishti_grid-views.js
-
-#### class `ViewPicker`
-
-The View picker of a grid.
-
-##### `new ViewPicker(v)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `Object` | the Grid |
-
-##### `ViewPicker.hook()`
-
-The host's views hook (GridOptions.views).
-
-Returns `ViewsHook`.
-
-##### `ViewPicker.button()`
-
-The button in front of the line: VIEW and the open view's name (a dot when the layout changed since).
-
-Returns `HTMLElement`.
-
-##### `ViewPicker.isOpen()`
-
-Whether it is open.
-
-Returns `boolean`.
-
-##### `ViewPicker.open(anchor)`
-
-Opens the picker under an anchor (the VIEW button).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `anchor` | `Element` |  |
-
-Returns `Promise&lt;void&gt;`.
-
-##### `ViewPicker.close()`
-
-Closes it.
-
-Returns `void`.
 
 ### drishti_client-rows.js
 
@@ -9984,6 +11656,345 @@ Empties the editable cells of a range (Delete); a required cell is left as it is
 
 Returns `Promise&lt;{transaction: ?EditTransaction, problems: Array}&gt;`.
 
+### Types of drishti-grid-model
+
+#### `DisplayRow` : `Object`
+
+A row as the grid sees it at a display index.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `kind` | `('leaf'\|'group')` |  |
+| `id` | `string` | the row's id (a group's: "group:" and its path) |
+| `depth` | `number` | 0 for a row without groups; a group's level from 0; a leaf under groups: the number of groups |
+| `row` | `?Object` | the data (leaves) |
+| `[index]` | `number` | the row's number in the data |
+| `[field]` | `string` | a group's column |
+| `[value]` | `*` | a group's member |
+| `[path]` | `string[]` | a group's members from the top |
+| `[count]` | `number` | a group's rows |
+| `[expanded]` | `boolean` |  |
+| `[aggregates]` | `Object&lt;string, *&gt;` | a group's figures by column id |
+| `[pendingServer]` | `string[]` | a group's non-additive columns, left for the server |
+
+#### `ColumnDef` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[id]` | `string` | the column's id (default: field) |
+| `[field]` | `string` | the row's property |
+| `[header]` | `string` | the heading (default: the field) |
+| `[type='text']` | `('text'\|'number'\|'date'\|'boolean')` |  |
+| `[format]` | `(string\|Object\|function(*, Object): string)` | a named format (amount0, pct2, compact, dmy), number options, or a function |
+| `[valueGetter]` | `function(Object): *` | the value from the row (default: row[field]) |
+| `[comparator]` | `function(*, *): number` | the order of two values |
+| `[width=120]` | `number` |  |
+| `[minWidth=40]` | `number` |  |
+| `[maxWidth]` | `number` |  |
+| `[pinned]` | `('left'\|'right'\|null)` |  |
+| `[hidden=false]` | `boolean` |  |
+| `[sortable=true]` | `boolean` |  |
+| `[filterable=true]` | `boolean` |  |
+| `[resizable=true]` | `boolean` |  |
+| `[editable=false]` | `boolean` | a person may change its values (setCellValue) |
+| `[editor]` | `('text'\|'number'\|'date'\|'select'\|'checkbox'\|'code')` | the cell editor (default: by type); 'code' is a one-line formula |
+| `[codeMode='rachana']` | `string` | the code editor's mode (rachana, yaml, python, text) for editor 'code' |
+| `[complete]` | `function(Object): (Array\|Promise&lt;Array&gt;)` | the code editor's completion hook for editor 'code' (drishti-inputs' CodeEditor) |
+| `[aggFunc]` | `string` | the aggregation of a value column (sum, count, min, max, avg, first, last, distinct, or a server measure) |
+| `[additive]` | `boolean` | whether its figures may be summed: false for VaR, ES, ratios (a total is asked of the server); default: true for numbers |
+| `[aggregate]` | `string` | 'server': the same as additive false |
+| `[measure]` | `string` | the server's measure text when it is not func(field) (var(99, 1d)) |
+| `[enableRowGroup]` | `boolean` | may be a row group (default: text and date columns) |
+| `[enablePivot]` | `boolean` | may be a column pivot (default: text and date columns) |
+| `[enableValue]` | `boolean` | may be a value (default: numbers) |
+| `[group]` | `string` | a heading above several columns |
+| `[description]` | `string` | words for the field list |
+| `[role]` | `('field'\|'measure')` | the field pickers' group: a field to group or filter by, or a measure (default: a column with a server measure that cannot group rows is a measure) |
+| `[folder]` | `string` | its display folder in the pickers and the Fields pane (VaR, Contribution, Limits) |
+| `[listHidden=false]` | `boolean` | listed under "More fields" (a hierarchy's level column, the long tail), still usable |
+| `[funcs]` | `string[]` | the functions valid for a value of it (the server's catalogue: sum, count, count_distinct, avg, wavg, min, max, median, percentile, var_samp, stddev_samp, a custom function's name); default: the grid's by its type |
+| `[perCell]` | `boolean` | its figure is computed per cell by the server (VaR, ES): it takes no function |
+| `[unit]` | `string` | money, rate, pct, count: a rate or a percentage is never summed |
+| `[cellClass]` | `(string\|function(*, Object): (string\|string[]))` | classes on a row's cell (letters, digits, - and _ only; others are dropped): a name, or a function of the value and the row |
+| `[cellStyle]` | `(Object\|function(*, Object): Object)` | a row's cell's style, limited to colour, background, font weight and style, text alignment and decoration (anything else is dropped): an object, or a function of the value and the row |
+| `[link]` | `(string\|function(Object): string)` | a leaf's text as a link: an address with {FIELD} replaced by the row's value (encoded), or a function of the row (only http, https, mailto and relative addresses are drawn as links; others stay text); opens in the same page |
+| `[chips]` | `Object&lt;string, string&gt;` | a leaf's text as a chip, its tone by value ({OPEN: 'good', LATE: 'bad'}: good, warn, bad or info) |
+| `[flex]` | `number` | a share of the width the other columns leave (a column with flex 2 takes twice what flex 1 takes), within its minWidth and maxWidth; the grid's own width follows its element. A person who drags its edge gives it a width of its own. |
+| `[wrap=false]` | `boolean` | its text wraps and the row grows to fit it (measured as rows are drawn; a long table stays virtual) |
+| `[restricted=false]` | `(boolean\|string)` | the reader may not see this column (true, or the reason word the host registered): it is never sorted, filtered, grouped, pivoted or summed, and a try is refused in words (restrictedWords); its cells are the restricted chip |
+| `[system=false]` | `boolean` | a column the grid adds (the AG Grid-style adapter's group column): never in the field list |
+| `[cellRenderer]` | `function({value: *, text: string, row: Object, doc: Document}): (Node\|string\|null)` | a leaf's cell content drawn by the host (a link, a button); null keeps the formatted text. Copy, export and sort still use the value and its text. |
+
+#### `ExportTable` : `import('../../drishti-core/src/drishti_files.js').ExportTable`
+
+#### `CellEdit` : `Object`
+
+One cell's change.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `rowId` | `string` |  |
+| `colId` | `string` |  |
+| `field` | `string` |  |
+| `old` | `*` |  |
+| `value` | `*` |  |
+
+#### `EditTransaction` : `Object`
+
+An edit transaction.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `number` |  |
+| `source` | `('edit'\|'paste'\|'clear'\|'undo'\|'redo'\|'api')` |  |
+| `edits` | `CellEdit[]` |  |
+| `status` | `('applied'\|'proposed'\|'refused'\|'pending')` |  |
+| `proposalId` | `?string` | the four-eyes proposal, when one was made |
+
+#### `RowChange` : `Object`
+
+A row's update as the grid tells it: the row's id and each changed cell's old and new value and direction.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `cells` | `Object&lt;string, {old: *, value: *, dir: ?string}&gt;` |  |
+
+#### `GridOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `columns` | `import('./drishti_columns.js').ColumnDef[]` |  |
+| `[rows]` | `Object[]` | client-side rows |
+| `[datasource]` | `import('./drishti_server-rows.js').Datasource` | server-side rows (instead of rows) |
+| `[getRowId]` | `function(Object, number): string` |  |
+| `[layout='wells']` | `('wells'\|'panel'\|'terminal')` |  |
+| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
+| `[serverPivot]` | `function({view: Object}, AbortSignal, Object[]): Promise&lt;Object&gt;` | asks a server pivot (the body of the host's pivot query; the third argument: the rows in the page, for an inline pivot); needed for a pivot of server-side rows, for the non-additive totals of a local pivot, and for every pivot when clientAggregation is false |
+| `[clientAggregation=true]` | `boolean` | false: the browser computes no figure (a server's policy): group figures and every pivot are the server's |
+| `[explain]` | `function(Object): Promise&lt;*&gt;` | the Explain hook: given a cell's context, the explanation (a layout shows it) |
+| `[rowSelection='multiple']` | `('single'\|'multiple'\|'none')` |  |
+| `[blockSize]` | `number` | server-side rows per request |
+| `[serverGroupTotals]` | `function({groupBy: string[], groups: Array&lt;{path: string[], columns: string[]}&gt;}): Promise&lt;Array&lt;{path: string[], values: Object}&gt;&gt;` | the server's figures of row groups for their non-additive columns (VaR, ES), asked when grouping and again after updates (debounced) |
+| `[live]` | `{asyncWaitMs: number, flashMs: number, serverDebounceMs: number}` | the live data's timings (drishti_grid-live.js) |
+| `[editing]` | `{writeBack: function(Object): Promise&lt;Object&gt;, fourEyes: boolean, undoLimit: number}` | cell editing (drishti_grid-edit.js): the server's write-back hook (each edit transaction; it answers applied, refused or proposed), four eyes |
+| `[locale]` | `string` | how typed and pasted numbers are read (de-DE: 1.250,5) |
+| `[serverFuncs]` | `Array&lt;(string\|{name: string, label: string})&gt;` | aggregations only the server computes (median, var_samp, stddev_samp), offered in the wells and menus beside the browser's; a value with one is always asked of the server |
+| `[valueFuncs]` | `string[]` | the browser's aggregations offered in the wells and menus (default: every one of VALUE_FUNCS; a server pivot offers those its server knows) |
+| `[pivotFormat]` | `function(Object): ?(string\|Object\|function(*, Object): string)` | a pivot measure's format, given the answer's measure ({label, id, kind, unit, showAs}); default: its value column's |
+| `[detail]` | `{render: function(Object, Document): (Node\|string), height: number, isMaster: function(Object): boolean}` | master-detail rows: a leaf row opens a detail panel under it (render: the row and the document to the panel's content; height in pixels, default 160; isMaster: which rows have one, default all); the twisty in the first cell, Alt+Down opens and Alt+Up closes the focused row's; a sort, a filter or a new answer closes them |
+| `[decorateCell]` | `function(Object): ?{cls: string, title: string, style: Object&lt;string, string&gt;, before: Node, content: Node, after: (string\|Node)}` | a host's marks on a cell, given its context (cellContext with value and text): classes (a comment, a change since a date), a hover note, colours (color, background-color, font-weight, font-style: a conditional format), a node before the figure (an icon), a node in its place (a link holding the same text), and a node or words after it (a sparkline, a delta); it shows, it never changes a figure |
+| `[treeData=false]` | `boolean` | the rows make a tree by their paths (getDataPath): nodes open and close, a node no row names carries its figures as a group (the server's when clientAggregation is false); the first shown column holds the node's key. With a datasource, the server answers the tree a level at a time (isServerSideGroup, getServerSideGroupKey) |
+| `[getDataPath]` | `function(Object): string[]` | a row's path from the top (tree data) |
+| `[isServerSideGroup]` | `function(Object): boolean` | tree data on server-side rows (treeData with a datasource): whether a row the server sent is a node that opens; opening it asks the server for its level with groupKeys = the node's path |
+| `[getServerSideGroupKey]` | `function(Object): string` | tree data on server-side rows: a row's key at its level (the tree column shows it; a node's path is its ancestors' keys and this one) |
+| `[groupDefaultExpanded=0]` | `number` | groups and tree nodes open down to this level (-1: all) |
+
+#### `KeyResult` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `focus` | `?{row: number, col: number}` | the new focus (null: unchanged) |
+| `action` | `?string` | what the layout does: select-row, toggle-row, select-all, extend-range, copy, edit, open, expand, collapse, expand-all, collapse-all, explain, clear, null |
+| `handled` | `boolean` | whether the key was the grid's (the layout then prevents the browser's default) |
+
+#### `PivotValue` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `measure` | `string` | the function's text: sum(NOTIONAL), count(), var(99, 1d) |
+| `[as]` | `string` | its label (default: the text) |
+
+#### `PivotView` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[source]` | `string` | the server's source (a local pivot does not need it) |
+| `rows` | `string[]` | row dimensions, outermost first |
+| `columns` | `string[]` | column dimensions |
+| `values` | `PivotValue[]` |  |
+| `[filters]` | `Object&lt;string, {in: string[], notIn: string[]}&gt;` | member filters |
+| `[expanded]` | `Array&lt;{axis: string, path: Array&lt;Array&lt;string&gt;&gt;, by: ?string}&gt;` | the open nodes |
+| `[expandTo]` | `{rows: number, columns: number}` | every node open down to this level (1: level one only) |
+| `[sort]` | `Object&lt;string, {by: string, desc: boolean}&gt;` | per dimension: by "label" or a measure's label |
+| `[top]` | `Object&lt;string, {n: number, by: string}&gt;` | per dimension: its top n, the rest in Others |
+| `[subtotals='below']` | `('below'\|'above')` |  |
+| `[valueFilters]` | `Array&lt;{dim: string, by: string, op: string, value: *, valueTo: *}&gt;` | keep a level's members whose figure passes |
+| `[options]` | `Object&lt;string, string&gt;` | the server provider's options |
+
+#### `CellRange` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `r1` | `number` | first display row (inclusive) |
+| `r2` | `number` | last display row (inclusive) |
+| `c1` | `number` | first shown column |
+| `c2` | `number` | last shown column |
+
+#### `BlockRequest` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `startRow` | `number` | the first row, inclusive |
+| `endRow` | `number` | the last, exclusive |
+| `sortModel` | `Array&lt;{colId: string, sort: string}&gt;` |  |
+| `filterModel` | `Object&lt;string, Object&gt;` |  |
+| `quickFilter` | `string` |  |
+| `rowGroupCols` | `string[]` | the row group columns, outermost first |
+| `groupKeys` | `string[]` | the members of the level asked for (its parents' values); [] for the top |
+| `valueCols` | `Array&lt;{colId: string, aggFunc: string}&gt;` |  |
+| `pivotCols` | `string[]` |  |
+| `pivotMode` | `boolean` |  |
+| `[treeData]` | `boolean` | tree data: groupKeys is the path of the node whose children are asked ([] for the top) |
+| `[signal]` | `AbortSignal` |  |
+
+#### `BlockAnswer` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]` | the rows of the block (a group level's rows are its members: {[groupCol]: value, childCount, ...figures}) |
+| `[rowCount]` | `number` | how many rows the level has, when known (else the model grows as blocks come back short) |
+
+#### `Datasource` : `Object`
+
+A data source: the one function the model calls.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `getRows` | `function(BlockRequest): Promise&lt;BlockAnswer&gt;` |  |
+
+#### `TreeNode` : `Object`
+
+A tree node.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `number` |  |
+| `path` | `string[]` | the keys from the top |
+| `depth` | `number` | path length less one |
+| `row` | `number` | the row number it carries, or -1 for a node no row names |
+| `children` | `TreeNode[]` |  |
+| `aggregates` | `Object&lt;string, *&gt;` | a node without a row: its figures by column id |
+| `serverCols` | `string[]` | the columns whose figures are the server's |
+| `pendingServer` | `string[]` | those still waiting |
+
+#### `WellValue` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `colId` | `string` |  |
+| `aggFunc` | `string` | its function (custom: a formula) |
+| `[args]` | `Array&lt;(string\|number)&gt;` | the function's arguments after the field (wavg: the weight field's id; percentile: q) |
+| `[formula]` | `string` | a custom formula (Rachana, or a custom function's call), the measure's text as written |
+| `[as]` | `string` | its label |
+| `[showAs]` | `string` | how the server shows it (pct-grand, rank, diff:1:MONTH) |
+
+#### `Hierarchy` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` | MGMT |
+| `title` | `string` | Management |
+| `levels` | `Array&lt;{id: string, label: string}&gt;` | its level fields, top first (MGMT.DIVISION, MGMT.DESK, MGMT.BOOK) |
+
+## drishti-grid-view
+
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`; requires drishti-core, drishti-inputs, drishti-chart, drishti-grid-model.
+
+### drishti_grid-fields.js
+
+#### `fieldIcon(f)`
+
+The icon of a field in a picker.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `Object` | a field (ColumnModel.fields) |
+
+Returns `string`.
+
+#### `fieldGroups(w, well)`
+
+The groups of fields for a well: hierarchies, fields by folder, measures by folder, more fields (collapsed).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `w` | `import('./drishti_wells.js').WellsModel` |  |
+| `well` | `string` | rows, columns, values or filters |
+
+Returns `Array&lt;import('../../drishti-inputs/src/drishti_field-picker.js').PickerGroup&gt;`.
+
+#### `pickField(v, well, item, child)`
+
+What a pick in a well's picker (or a check in the Fields pane) does: a hierarchy on or off (its first level), one of its levels on or off, a field in or out; in Values a field is added again (several values of one field) or its last value taken away.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `Object` | the Grid |
+| `well` | `string` |  |
+| `item` | `Object` | the picked item (a hierarchy's is h:&lt;id&gt;) |
+| `child` | `?Object` | the level picked, else null |
+
+Returns `void`.
+
+#### `openPicker(v, well, anchor)`
+
+Opens a well's field picker under an anchor (R, C, V, F or a click on the well's name or +).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `Object` | the Grid |
+| `well` | `string` |  |
+| `anchor` | `Element` |  |
+
+Returns `FieldPicker`.
+
+### drishti_grid-views.js
+
+#### class `ViewPicker`
+
+The View picker of a grid.
+
+##### `new ViewPicker(v)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `Object` | the Grid |
+
+##### `ViewPicker.hook()`
+
+The host's views hook (GridOptions.views).
+
+Returns `ViewsHook`.
+
+##### `ViewPicker.button()`
+
+The button in front of the line: VIEW and the open view's name (a dot when the layout changed since).
+
+Returns `HTMLElement`.
+
+##### `ViewPicker.isOpen()`
+
+Whether it is open.
+
+Returns `boolean`.
+
+##### `ViewPicker.open(anchor)`
+
+Opens the picker under an anchor (the VIEW button).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `anchor` | `Element` |  |
+
+Returns `Promise&lt;void&gt;`.
+
+##### `ViewPicker.close()`
+
+Closes it.
+
+Returns `void`.
+
 ### drishti_grid-editors.js
 
 #### class `CellEditor`
@@ -10048,907 +12059,6 @@ Returns `?{r: number, c: number}`.
 Leaves the cell as it was.
 
 Returns `void`.
-
-### drishti_live.js
-
-#### `manualFeed()`
-
-A feed a page pushes by hand (tests, a page that already has its own connection): push(message) sends one.
-
-Returns `LiveFeed & {push: function(LiveMessage): void}`.
-
-### drishti_live-model.js
-
-#### `ROW_KEY`
-
-The grid row's key and version properties (the record's own fields keep their names).
-
-#### `ROW_VERSION`
-
-The grid row's version property.
-
-#### `WINDOW_ROWS`
-
-The most rows the page window names at once (the server's page is 5,000); a set larger than the grid holds is windowed.
-
-#### `gridRow(r)`
-
-A server row as the grid's row: the record's fields, its key and its version.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `r` | `{id: string, version: number, doc: Object}` |  |
-
-Returns `Object`.
-
-#### `gridColumns(spec)`
-
-The declaration's columns as the grid's: the key pinned, a status drawn by its value, a list joined, the subtotal columns summed in groups.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` | the declaration as GET /live describes it |
-
-Returns `Object[]`.
-
-#### class `LiveRows`
-
-The rows a set holds, by key and version.
-
-##### `new LiveRows()`
-
-An empty set of rows.
-
-##### `LiveRows.load(rows, total, seq)`
-
-Holds exactly these rows (a snapshot or a resync).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rows` | `Object[]` | server rows |
-| `[total]` | `number` | the set's size |
-| `[seq]` | `number` |  |
-
-Returns `Object[]`: the grid rows.
-
-##### `LiveRows.merge(ev, paged)`
-
-Merges one rows event: an upsert replaces a row only when its version is newer (a row not held is added), a remove drops it.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ev` | `{upserts: Object[], removes: string[], top: string[], total: number, seq: number}` |  |
-| `[paged]` | `boolean` | the viewer holds only a window of the set: rows it does not hold are not added, unless the server lists them in {@code top} (new or changed in a newest-first order while the page starts at the first row: they go on top) |
-
-Returns `{add: Object[], update: Object[], remove: string[], stale: number}`: the grid's transaction.
-
-#### `windowIds(shown, first, last, paged)`
-
-The ids a stream's window names: the rows in view and a margin, in the order shown; null (the viewer holds every row) when the set fits.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `shown` | `string[]` | the ids in display order |
-| `first` | `number` | the first visible index |
-| `last` | `number` | the last visible index |
-| `paged` | `boolean` | whether the viewer holds less than the set |
-
-Returns `?string[]`.
-
-#### `editItems(record, values, fields)`
-
-What a record panel's edit changes: the fields whose value differs from the record, as the edit API names them.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `record` | `Object` | the record's document |
-| `values` | `Object` | the form's values, by declaration field id |
-| `fields` | `Object[]` | the declaration's editable fields ({id, bind}) |
-
-Returns `Array&lt;{field: string, from: *, to: *}&gt;`.
-
-#### `editSchema(spec, record)`
-
-A form schema (drishti-inputs) from the declaration's editable fields: a number, a book code with its pattern, an enum, a reason. A field the server did not send (read-only for this person: the server leaves "fields" out) is not drawn.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` |  |
-| `record` | `Object` | the record's document |
-
-Returns `{schema: Object, value: Object}`.
-
-#### `pivotLayout(spec, o)`
-
-The Pivot's view for the same set: its kind as the source, the filters as members, the groups as rows and the numeric columns summed.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` |  |
-| `[o]` | `{groupBy?: string[], filters?: Object&lt;string, string[]&gt;, values?: string[]}` |  |
-
-Returns `{source: string, view: Object}`.
-
-#### `pivotHref(layout, live)`
-
-The address of the Pivot for a layout: the kind, the layout and live refresh when the kind is live. The empty string when the host has configured no pivot page (configure({ endpoints: { pivotPage } })).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `layout` | `{source: string, view: Object}` |  |
-| `live` | `boolean` |  |
-
-Returns `string`.
-
-#### `linkFor(link, row)`
-
-A link of the declaration for a row: {FIELD} replaced by the row's value, encoded.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `link` | `{label: string, href: string}` |  |
-| `row` | `Object` |  |
-
-Returns `{label: string, href: string}`.
-
-#### `maskedPaths(doc, base)`
-
-The paths of a record whose value is the mask (shown as masked, never copied).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `*` |  |
-| `[base]` | `string` |  |
-
-Returns `string[]`.
-
-#### `changedFields(then, now)`
-
-What differs between the record as the panel opened it and now: the fields whose value changed.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `then` | `Object` |  |
-| `now` | `Object` |  |
-
-Returns `string[]`.
-
-#### `httpLiveApi(o)`
-
-The one way a page reaches a live set on the server (the console's /api/live): methods answer promises of JSON and reject with an Error that carries the server's code, status and words.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `o` | `{base?: string, changesUrl?: string, id: string, fetch?: Function}` | base: the live-set API (default: the configured endpoint `live`); changesUrl: the change history (default: the endpoint `changes`). With none the calls reject and say which is missing. |
-
-Returns `{rows: Function, row: Function, edit: Function, window: Function, history: Function, mine: Function}`.
-
-#### `inferType(rows, field)`
-
-A column's type from the values it holds: number when every value present is a number, date for ISO dates, else text.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rows` | `Object[]` |  |
-| `field` | `string` |  |
-
-Returns `string`.
-
-#### `digValue(row, field)`
-
-The value at a dotted field of a row: the row's own property of that name first (a flat record), else the nested one.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `row` | `Object` |  |
-| `field` | `string` |  |
-
-Returns `*`.
-
-#### `staticSpec(o)`
-
-The declaration of a static set (a result without a record key): its columns as given or from the first rows' fields (a field starting with an underscore is not a column), never editable, no kind (so no Pivot), no history.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `o` | `{rows: Object[], columns?: Array&lt;string\|{field: string, label?: string, type?: string}&gt;, title?: string, id?: string, links?: Array&lt;{label: string, href: string}&gt;}` |  |
-
-Returns `Object`.
-
-#### `staticApi(rows, keyField)`
-
-The api of a static set: its rows as given (kept in their order), the row's JSON for the panel, no edits, no history.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rows` | `Object[]` |  |
-| `[keyField]` | `string` | the field that names a row (else its place, from 1): a page that feeds changes to the grid names the rows it changes by it |
-
-Returns `{rows: Function, row: Function, edit: Function, window: Function, history: Function, mine: Function}`.
-
-### drishti_live-panel.js
-
-#### `stateWords(state, needed)`
-
-The words of a change's state, as a reader would say them.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `state` | `string` | awaiting, queued, applying, applied, refused ... |
-| `[needed]` | `number` | the approvals asked for |
-
-Returns `string`.
-
-#### `isPending(change)`
-
-Whether a change is still open (the tray lists these).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `change` | `{state: string}` |  |
-
-Returns `boolean`.
-
-#### `itemsText(change)`
-
-One change's items in a line: "PRICE 2.11 → 2.125".
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `change` | `{items: Array&lt;{path: string, from: *, to: *}&gt;}` |  |
-
-Returns `string`.
-
-#### class `RecordPanel`
-
-The record panel.
-
-##### `new RecordPanel(host, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `o` | `{spec: Object, api: Object, row: Object, onSaved: function(Object): void, onClose: function(): void, hrefOf: function({kind: string, id: string}): ?string, copy: function(string): Promise&lt;void&gt;}` |  |
-
-##### `RecordPanel.draw()`
-
-Draws the panel's frame and the tab shown.
-
-Returns `void`.
-
-##### `RecordPanel.submit(values)`
-
-Sends the edit on the version the panel opened; the server's answer (applied, queued, waiting for approval) or its refusal (a newer version, no rights) is said in words.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `values` | `Object` | the form's values, by field id |
-
-Returns `Promise&lt;?Object&gt;`: the server's answer (null when nothing changed).
-
-##### `RecordPanel.copyRaw()`
-
-Copies the record as JSON; a masked field stays the mask (the value was never sent).
-
-Returns `Promise&lt;void&gt;`.
-
-##### `RecordPanel.update(row)`
-
-The grid's row for the record changed (a tick or an edit applied elsewhere).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `row` | `Object` |  |
-
-Returns `void`.
-
-##### `RecordPanel.noteChange()`
-
-Says when the record moved since the panel opened it (its version is not the one the panel read), with Reload.
-
-Returns `void`.
-
-##### `RecordPanel.reload()`
-
-Opens the record again as it is now (an edit made on the older version would be refused).
-
-Returns `void`.
-
-##### `RecordPanel.destroy()`
-
-Takes the panel away.
-
-Returns `void`.
-
-### drishti_live-set.js
-
-#### `LIVE_STATES`
-
-The states the status chip shows.
-
-#### class `LiveSetGrid`
-
-A live result set in a grid.
-
-##### `new LiveSetGrid(host, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `o` | `LiveSetOptions` |  |
-
-##### `LiveSetGrid.start()`
-
-Loads the snapshot, draws the grid and follows the stream.
-
-Returns `Promise&lt;LiveSetGrid&gt;`.
-
-##### `LiveSetGrid.resync()`
-
-Starts again from a fresh snapshot (the server could not keep up, the connection came back, or a person resumed).
-
-Returns `Promise&lt;void&gt;`.
-
-##### `LiveSetGrid.patch(changes)`
-
-Changes fields of rows the page holds (a static set that a page feeds itself: a monitor's ticks): the grid's rows are updated in place and the open record follows.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `changes` | `Array&lt;{id: string, fields: Object}&gt;` | the row's key and the fields that changed |
-
-Returns `number`: how many rows changed.
-
-##### `LiveSetGrid.pause(on)`
-
-Pauses the grid (rows that arrive are not applied) or resumes it from a fresh snapshot.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `on` | `boolean` |  |
-
-Returns `void`.
-
-##### `LiveSetGrid.sendWindow()`
-
-Tells the server the page this viewer shows: the ids in view and a margin, or all when the viewer holds the whole set.
-
-Returns `Promise&lt;void&gt;`.
-
-##### `LiveSetGrid.group(field)`
-
-Groups the rows by a field (none: ungrouped); the subtotal columns follow the ticks.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `field` | `string` |  |
-
-Returns `void`.
-
-##### `LiveSetGrid.open(row)`
-
-Opens a row's record panel.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `row` | `Object` | the grid's row |
-
-Returns `void`.
-
-##### `LiveSetGrid.close()`
-
-Closes the record panel.
-
-Returns `void`.
-
-##### `LiveSetGrid.loadTray()`
-
-The person's changes still open (waiting for an approver, on their way to the source), in the tray.
-
-Returns `Promise&lt;Object[]&gt;`.
-
-##### `LiveSetGrid.filterMembers()`
-
-The filters on the grid as members of the fields they filter (a set filter), for the Pivot.
-
-Returns `Object&lt;string, string[]&gt;`.
-
-##### `LiveSetGrid.pivotAddress()`
-
-The address of the Pivot for the same kind, filters, grouping and numbers; live when the kind is.
-
-Returns `string`.
-
-##### `LiveSetGrid.toPivot()`
-
-Hands over to the Pivot (the navigate option, else the page's address is set).
-
-Returns `void`.
-
-##### `LiveSetGrid.destroy()`
-
-Stops following and takes the grid and the panel away.
-
-Returns `void`.
-
-### drishti_live-edit-model.js
-
-#### `ulid(now, rnd)`
-
-A ULID: 26 characters, a time (48 bits) then randomness (80 bits), sortable by creation.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[now]` | `number` | milliseconds (default: now) |
-| `[rnd]` | `function(): number` | a random number in [0, 1) (default: crypto, else Math.random) |
-
-Returns `string`.
-
-#### `writeSpec(schema)`
-
-What the reader may change, from the table's schema: null when the schema has no `write` (a read-only table: no edit control at all).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `schema` | `?Object` | the table's schema document |
-
-Returns `?WriteSpec`.
-
-#### `editorFor(rule)`
-
-The editor a column's rule asks for: number, select, date, checkbox, else text.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rule` | `{type: string, options: ?Array}` |  |
-
-Returns `string`.
-
-#### `checkRule(name, rule, v)`
-
-One value against one column's rules, in the host's words: null when fine.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` | the column |
-| `rule` | `{type: string, required: boolean, min: ?number, max: ?number, pattern: ?string, options: ?Array}` |  |
-| `v` | `*` |  |
-
-Returns `?string`.
-
-#### `reasonMode(spec, set)`
-
-The reason a change needs: required by the table, or for a rejection in the tray (a decision to reject always says why).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `WriteSpec` |  |
-| `set` | `Object` |  |
-
-Returns `('none'\|'optional'\|'required')`.
-
-#### `checkChange(spec, set, reason)`
-
-Every problem of a change before it is sent, by column: the rules of the columns set, and the reason. Nothing is sent when any.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `WriteSpec` |  |
-| `set` | `Object` | the columns and their new values |
-| `reason` | `?string` |  |
-
-Returns `Object&lt;string, string&gt;`: column to message ('reason' for the reason).
-
-#### `buildChange(spec, row, set, reason, id)`
-
-The change to send for one row: an update by key, on the version the row shows (the tray: "held").
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `WriteSpec` |  |
-| `row` | `Object` |  |
-| `set` | `Object` |  |
-| `reason` | `?string` |  |
-| `id` | `string` | the change's ULID (the same for a retry) |
-
-Returns `{id: string, op: string, key: Array, basedOn: *, set: Object, reason?: string}`.
-
-#### `mayEdit(spec, row, column, lockedWhy)`
-
-Which columns of a row the reader may edit now: the write columns, none when the row is read only, never a masked cell.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `WriteSpec` |  |
-| `row` | `Object` |  |
-| `column` | `string` |  |
-| `lockedWhy` | `?string` | the row's lock (403, 405), or null |
-
-Returns `boolean`.
-
-#### `outcome(answer, error)`
-
-What a host's answer or refusal means for the screen.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `answer` | `*` | the write's answer ({change, state, message, version?}) or null |
-| `error` | `*` | the DataError (status, error {code, message, fields, current}) or any error |
-
-Returns `{kind: string, message: string, fields: Array&lt;{column: ?string, message: string}&gt;, current: ?{version: *, by: *, at: *}, retry: boolean}`: kind: queued, held, applied (the answer's states), refused, conflict (409), invalid (422), forbidden (403), unsupported (405), gone (404), failed; retry: the same change id may be sent again (the network failed, no answer was seen).
-
-#### `changedWords(current)`
-
-Who changed a row and when, in a sentence: the words of a 409.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `current` | `?{version: *, by: *, at: *}` |  |
-
-Returns `string`.
-
-#### class `PendingChanges`
-
-The state of the changes a reader sent that wait for the table's patch: by row, until a patch names the row (or the row goes).
-
-##### `new PendingChanges()`
-
-Starts with nothing pending.
-
-##### `PendingChanges.idFor(key, basedOn, set, reason)`
-
-The id to send a change with: the one a failed try used when the same change is sent again, else a new one.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `key` | `Array` |  |
-| `basedOn` | `*` |  |
-| `set` | `Object` |  |
-| `reason` | `?string` |  |
-
-Returns `string`.
-
-##### `PendingChanges.settled(key, basedOn, set, reason)`
-
-A definitive answer was seen (not a network failure): the signature's id is not reused.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `key` | `Array` |  |
-| `basedOn` | `*` |  |
-| `set` | `Object` |  |
-| `reason` | `?string` |  |
-
-Returns `void`.
-
-##### `PendingChanges.mark(rowId, p)`
-
-Marks a row pending.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rowId` | `string` |  |
-| `p` | `{id: string, state: string, message: string, columns: string[]}` |  |
-
-Returns `void`.
-
-##### `PendingChanges.get(rowId)`
-
-The row's pending change, if any.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rowId` | `string` |  |
-
-Returns `?{id: string, state: string, message: string, columns: string[]}`.
-
-##### `PendingChanges.arrived(rowId)`
-
-The row's patch arrived (or the row left): the mark goes.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rowId` | `string` |  |
-
-Returns `boolean`: whether there was a mark.
-
-### drishti_live-edit.js
-
-#### class `LiveEdit`
-
-The live edit of one grid.
-
-##### `new LiveEdit(host, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` | where the status, the reason and the record panel go |
-| `o` | `Object` |  |
-| `o.spec` | `Object` | the WriteSpec (writeSpec(schema)): required |
-| `o.mode` | `('cells'\|'beside')` |  |
-| `o.table` | `{write: function(Object): Promise&lt;Object&gt;}` | the live table (write answers {change, state, message}; a refusal rejects with status and error) |
-| `o.idOf` | `function(Object): string` | the grid's row id of a row |
-| `o.rowOf` | `function(string): ?Object` | the row held for an id |
-| `o.drop` | `function(string): void` | takes a row away (it is gone: 404) |
-| `[o.label]` | `function(string): string` | a column's label |
-| `[o.grid]` | `function(): Object` | the grid (the cells mode's editors; the record panel's selection) |
-
-##### `LiveEdit.column(col)`
-
-Makes a column editable by its write rule (cells mode); other columns are returned as they are.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `col` | `Object` | a grid column ({field, header, type, ...}) |
-
-Returns `Object`.
-
-##### `LiveEdit.gridOptions()`
-
-The grid options of the edit: the propose hook and Tab to the next editable cell.
-
-Returns `Object`.
-
-##### `LiveEdit.may(row, column)`
-
-Whether a cell of a row may be edited now: a write column, not masked, the row not read only and no change of its own waiting.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `row` | `Object` |  |
-| `column` | `string` |  |
-
-Returns `boolean`.
-
-##### `LiveEdit.propose(tx)`
-
-The editing model's hook: a transaction's cells as one change per row, checked, then sent (or staged until the reason is given).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `tx` | `{edits: Array&lt;{rowId: string, colId: string, field: string, value: *}&gt;}` |  |
-
-Returns `Promise&lt;void&gt;`: rejects when a value breaks a rule.
-
-##### `LiveEdit.send(j, reason)`
-
-Sends one row's change and shows the answer.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `j` | `{rowId: string, set: Object, cols: Object}` |  |
-| `reason` | `string` |  |
-
-Returns `Promise&lt;Object&gt;`: the outcome (see outcome()).
-
-##### `LiveEdit.patched(rowIds)`
-
-A patch named rows (changed or gone): their pending marks go, and the panel notices a newer version.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rowIds` | `string[]` |  |
-
-Returns `void`.
-
-##### `LiveEdit.reset()`
-
-The rows were read again (a gap, a resync): nothing waits for a patch any more.
-
-Returns `void`.
-
-##### `LiveEdit.select(ids)`
-
-The grid's selection changed: beside mode opens the record of the one row selected.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ids` | `string[]` |  |
-
-Returns `void`.
-
-##### `LiveEdit.destroy()`
-
-Takes the edit down.
-
-Returns `void`.
-
-#### class `LiveNotices`
-
-The live panel's notices: the paused and stale banners from the table's schema, and "N new" when rows arrive while the page is scrolled down.
-
-##### `new LiveNotices(host, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `o` | `Object` |  |
-| `o.scroller` | `function(): ?Object` | the element the rows scroll in |
-
-##### `LiveNotices.state(schema)`
-
-Shows the table's state: paused (with the reason) or stale; nothing when it is up.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `schema` | `?Object` | the table's schema document |
-
-Returns `void`.
-
-##### `LiveNotices.arrived(n, scrolled)`
-
-Rows arrived above the page: counted while the page is scrolled down.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `n` | `number` |  |
-| `[scrolled]` | `number` | how far the page was scrolled before the rows arrived (default: now) |
-
-Returns `void`.
-
-##### `LiveNotices.destroy()`
-
-Takes the notices away.
-
-Returns `void`.
-
-### drishti_plain-render.js
-
-#### `renderWindow(grid)`
-
-The window the viewport draws: its rows and columns and every cell's text.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `grid` | `import('./drishti_grid.js').GridModel` |  |
-
-Returns `{first: number, last: number, columns: Object[], cells: string[][], offset: number}`.
-
-#### `renderText(grid)`
-
-The window as text, a line per row, cells by " \| ", headings first.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `grid` | `import('./drishti_grid.js').GridModel` |  |
-
-Returns `string`.
-
-#### `renderHtml(grid)`
-
-The window as plain table markup (escaped), with the grid roles a screen reader needs.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `grid` | `import('./drishti_grid.js').GridModel` |  |
-
-Returns `string`.
-
-### drishti_doc-table.js
-
-#### `docTable(doc, d, hooks)`
-
-A table panel's table (the macro table): plain, or a tree when the data says expand (rows with children, open to that depth).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `Document` |  |
-| `d` | `Object` | the panel's data: columns, numeric, rows ({cells, highlight, path, pick, ev, children}), total, more, expand, search |
-| `[hooks]` | `DocTableHooks` |  |
-
-Returns `HTMLElement`: div.tbl-wrap holding the table.
-
-#### `docPivotable(doc, panel, hooks)`
-
-A table that offers Pivot (the macro pivotable): the table, and under it the link to the pivot screen on the panel's rows when the data names a pivot source.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `Document` |  |
-| `panel` | `{id: string, title: string, data: Object}` |  |
-| `[hooks]` | `DocTableHooks` |  |
-
-Returns `(HTMLElement\|HTMLElement[])`: the table, or the table and the Pivot link.
-
-#### `docDrill(doc, panel, hooks)`
-
-A table whose data has levels (the macro drill): one level shows at a time, the breadcrumb above it, a row opens the rows under it. The behaviour is enhanceDocTables'.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `Document` |  |
-| `panel` | `{id: string, title: string, data: Object}` | data: columns, numeric, rows (with children and crumb), levels ({title, columns, numeric} per level under the first), total, more, root, search |
-| `[hooks]` | `DocTableHooks` |  |
-
-Returns `HTMLElement`: div.drill.
-
-#### `heatBucket(v, lo, hi)`
-
-The heat bucket 0..9 of a figure between the smallest and the largest (5 when the scale is flat), rounded half up as the server rounds.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `number` |  |
-| `lo` | `number` |  |
-| `hi` | `number` |  |
-
-Returns `number`.
-
-#### `docPivot(doc, d, hooks)`
-
-The pivot kind's table (the macros pivot and pivot_table): rows by one field, or nested by several (the plain table, which a host's pivot grid may redraw from data-pv-tree), with heat buckets, row totals and the totals row.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `Document` |  |
-| `d` | `Object` | the panel's data: by, columns, rows ({label, path, group, cells, values, total}), heat, min, max, totals, more, levels |
-| `[hooks]` | `DocTableHooks` |  |
-
-Returns `HTMLElement`.
-
-#### `docPlainTable(doc, headRow, rows, o)`
-
-The plain Data table a chart keeps (nothing is only in the picture): in a details element whose summary is "Data", a table that is never sorted (data-plain). A heading is a string (numeric after the first) or {text, num}; a row's first cell is its row heading (o.rowHeader draws it, e.g. an entity link), every other cell a figure (td.mono.num) or {content, cls} for a cell of another class (cls null: none). A row heading that is a Node is drawn as it is.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `Document` |  |
-| `headRow` | `Array&lt;(string\|{text: string, num: boolean})&gt;` |  |
-| `rows` | `Array&lt;Array&lt;*&gt;&gt;` |  |
-| `[o]` | `{summary: string, details: boolean, rowHeader: function(*, number): (Node\|string\|Array)}` | details false: the div.tbl-wrap alone, without the details and its summary |
-
-Returns `HTMLElement`: details.xchart-data (or div.tbl-wrap).
-
-### drishti_doc-behave.js
-
-#### `pageInfo(total, page, size)`
-
-A pager's state and words: the page kept inside the pages, the rows it shows, "1–25 of 60" or "No rows match".
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `total` | `number` | the rows that pass the filter |
-| `page` | `number` | the page asked for (0 first) |
-| `size` | `number` | rows a page |
-
-Returns `{page: number, pages: number, first: number, last: number, text: string}`: first and last are row indexes (last exclusive).
-
-#### `enhanceDocTables(scope, o)`
-
-Enhances the document tables under a scope (a whole view, or one panel drawn again): tree tables, drills and, with tables on, sorting, filtering and paging on every plain table (not a tree, a drill's table, a pivot or a Data table). Each element once.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `scope` | `(Element\|DocumentFragment\|ShadowRoot)` |  |
-| `[o]` | `{tables: boolean, sort: boolean, pageSize: number}` | tables default true (false: no sorting, filter boxes or pages at all); sort default true (false: plain tables are left as drawn, no heading buttons, filter box or pager, for a host whose own table tools take them; trees keep their filter box and drills work); pageSize default 25 |
-
-Returns `void`.
-
-### drishti_doc-console.js
-
-#### `consoleTables(root, options)`
-
-The console's table behaviours on every table.tbl under a root (the document or a ShadowRoot), now and as panels are swapped in.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `root` | `(Document\|ShadowRoot)` |  |
-| `[options]` | `{scope: string, chart: boolean, openChart: function(HTMLTableElement, {visible: function(): HTMLTableRowElement[], filtered: boolean}, HTMLElement): void, columnFilters: Object, storageKey: string}` | scope: the page for remembered state (default the path); chart: offer Chart any table inside a shadow root too; openChart: opens a table as a chart (none: no chart button); columnFilters: the funnels ({attach, say, close}); storageKey: where the rows per page are remembered |
-
-Returns `{scan: function(Node): void, dispose: function(): void}`.
-
-### drishti_doc-select.js
-
-#### `rowSelection(t, o)`
-
-The selection of a console table, made once per table.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `t` | `HTMLTableElement` | a table with data-select |
-| `o` | `{rows: function(): HTMLTableRowElement[]}` | rows: the table's body rows (a row filtered out has __out) |
-
-Returns `?{ids: function(): string[], rows: function(): HTMLTableRowElement[], set: function(Iterable&lt;string&gt;): void, clear: function(): void}`.
 
 ### drishti_grid-ui.js
 
@@ -12109,936 +13219,11 @@ Defines &lt;drishti-grid&gt; in a registry (once; the bundle does it when it loa
 
 Returns `boolean`: whether it was defined now (false: no registry, or defined already).
 
-### drishti_grid-ag-map.js
-
-#### `AG_MAPPING`
-
-The adapter's mapping, one row per group of AG Grid Enterprise options (public API shapes): its state (mapped, partial, unsupported) and its drishti-grid form.
-
-#### `AG_NOT_COVERED`
-
-What version 1 leaves out, in words.
-
-#### `AG_GRID_OPTIONS`
-
-Grid options the adapter takes (translated or carried): any other name is reported.
-
-#### `AG_COLUMN_KEYS`
-
-Column definition keys the adapter takes.
-
-#### `AG_UNSUPPORTED`
-
-Options the adapter does not cover, each with its drishti-grid way (a warning names both).
-
-#### `AG_NO_OP`
-
-Options that need nothing in drishti-grid (said once, as information).
-
-#### `AG_EVENTS`
-
-The AG Grid events the adapter raises (onXxx options and addEventListener), each from drishti-grid's typed events.
-
-#### `agFilterToDrishti(f, colType, warn)`
-
-One column's AG Grid-shaped filter as drishti-grid's ColumnFilter (text, number, date, set; blank). A filter with two conditions keeps the first; what cannot be kept is said through warn.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `f` | `Object` | the AG-shaped filter ({filterType, type, filter, filterTo, dateFrom, dateTo, values, operator, conditions}) |
-| `[colType]` | `string` | the column's type, when the filter does not say its kind |
-| `[warn]` | `function(string): void` |  |
-
-Returns `?Object`: the drishti filter, or null when there is none.
-
-#### `drishtiFilterToAg(f)`
-
-One drishti ColumnFilter in AG Grid's shape (what getFilterModel and a server-side request carry).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `f` | `Object` |  |
-
-Returns `?Object`.
-
-#### `translateFilterModel(model, toDrishti, typeOf, warn)`
-
-A whole filter model translated: AG Grid's shape to drishti-grid's (toDrishti true) or back.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `model` | `Object&lt;string, Object&gt;` | column id to a filter |
-| `toDrishti` | `boolean` |  |
-| `[typeOf]` | `function(string): ?string` | a column's type by id |
-| `[warn]` | `function(string): void` |  |
-
-Returns `Object&lt;string, Object&gt;`.
-
-### drishti_grid-ag.js
-
-#### `AG_GROUP_COLUMN`
-
-The adapter's group column (added when rows may be grouped or make a tree): its id.
-
-#### class `AgReport`
-
-The adapter's report: each option said once in the console (a warning, or information for one that needs nothing) and kept.
-
-##### `new AgReport(out)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[out]` | `{warn: function(string): void, info: function(string): void}` | default: the console |
-
-##### `AgReport.add(option, state, words)`
-
-Says and keeps one item (once per option and state).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `option` | `string` |  |
-| `state` | `('partial'\|'unsupported'\|'no-op'\|'unknown')` |  |
-| `words` | `string` |  |
-
-Returns `void`.
-
-#### `agAggFunc(agg, id, ctx)`
-
-An aggregation as the AG option names it, as drishti-grid's: a built-in name, a function or an aggFuncs name (registered), a non-additive server measure ('drishti:server', 'drishti:server:var(99, 1d)'), or another name (the server's measure).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `agg` | `*` | the colDef's aggFunc |
-| `id` | `string` | the column's id |
-| `ctx` | `Object` | the translation's context (aggFuncs, registered names, the report) |
-
-Returns `{aggFunc: ?string, additive: (boolean\|undefined), measure: (string\|undefined), agName: (string\|undefined)}`.
-
-#### `translateAgOptions(go, o)`
-
-The translation: AG Grid-shaped grid options as drishti-grid's options, the pivot's wells, the start state and the report.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `go` | `Object` | the AG Grid-shaped grid options |
-| `[o]` | `{report: AgReport, api: Object}` | report: where options not covered are said; api: the handle (params.api) |
-
-Returns `{options: Object, wells: Object, rowGroups: string[], sort: Array, flex: Object&lt;string, number&gt;, expand: {rows: number, columns: number}, autoHeight: boolean, events: Object&lt;string, function&gt;, aggNames: Object&lt;string, string&gt;, registered: string[], report: AgReport}`.
-
-### drishti_grid-ag-server.js
-
-#### `callGetRows(ds, request, ctx, signal, parentNode)`
-
-Calls an AG-style getRows once and answers a promise: success({rowData, rowCount, pivotResultFields}) or the older successCallback(rows, lastRow) resolve it; fail() or failCallback() reject it. An abort rejects it at once.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ds` | `{getRows: function(Object): void}` |  |
-| `request` | `Object` | the AG-shaped request |
-| `ctx` | `AgServerContext` |  |
-| `[signal]` | `AbortSignal` |  |
-| `[parentNode]` | `Object` |  |
-
-Returns `Promise&lt;{rows: Object[], rowCount: ?number, pivotResultFields: ?string[]}&gt;`.
-
-#### `agRequest(req, ctx)`
-
-The AG-shaped request of a drishti block request (columns as objects, the filter model in AG's shape).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `req` | `import('./drishti_server-rows.js').BlockRequest` |  |
-| `ctx` | `AgServerContext` |  |
-
-Returns `Object`.
-
-#### `agDatasource(ds, ctx)`
-
-drishti-grid's Datasource over an application's serverSideDatasource (or an infinite model's datasource).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ds` | `{getRows: function(Object): void}` |  |
-| `ctx` | `AgServerContext` |  |
-
-Returns `import('./drishti_server-rows.js').Datasource & {calls: Object[]}`.
-
-#### `parseResultField(field, valueIds, sep, depth)`
-
-A pivot result field's keys: the field less its value column (and the separator before it), split by the separator.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `field` | `string` | e.g. "EMEA_EUR_MTM" |
-| `valueIds` | `string[]` | the value columns' ids |
-| `sep` | `string` |  |
-| `depth` | `number` | how many pivot columns |
-
-Returns `?{keys: string[], valueId: string}`.
-
-#### `agServerPivot(ds, ctx)`
-
-drishti-grid's serverPivot over an application's serverSideDatasource: the view's top level, each open row node's level and, when asked, the grand total row and the rows' totals, each one getRows call in pivot mode; the answer in the pivot answer's shape.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ds` | `{getRows: function(Object): void}` |  |
-| `ctx` | `AgServerContext` |  |
-
-Returns `function({view: Object}, AbortSignal): Promise&lt;Object&gt;`.
-
-### drishti_grid-ag-events.js
-
-#### class `AgEvents`
-
-The events, nodes, columns and widths of an AgGridApi.
-
-##### `new AgEvents(api)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `api` | `Object` | the AgGridApi |
-
-##### `AgEvents.start()`
-
-Starts raising events: drishti-grid's own, the wells', pivot mode; then gridReady and, when the first rows are in, firstDataRendered.
-
-Returns `void`.
-
-##### `AgEvents.stop()`
-
-Stops raising events.
-
-Returns `void`.
-
-##### `AgEvents.setHandler(name, fn)`
-
-Sets an onXxx handler (setGridOption).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` | the event's name |
-| `fn` | `?function(Object): void` |  |
-
-Returns `void`.
-
-##### `AgEvents.add(type, fn)`
-
-Adds a listener of an AG-named event.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `type` | `string` |  |
-| `fn` | `function(Object): void` |  |
-
-Returns `void`.
-
-##### `AgEvents.remove(type, fn)`
-
-Removes a listener.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `type` | `string` |  |
-| `fn` | `function(Object): void` |  |
-
-Returns `void`.
-
-##### `AgEvents.fire(type, params)`
-
-Raises an AG-named event: its handler (onXxx) and its listeners, given {type, api, context} and the event's own parameters.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `type` | `string` |  |
-| `params` | `Object` |  |
-
-Returns `void`.
-
-##### `AgEvents.nodeOf(data, id, x, rowIndex)`
-
-A row node as an application reads it: id, data, group, key, level, expanded, rowIndex, setSelected and isSelected.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `data` | `?Object` |  |
-| `id` | `?string` |  |
-| `[x]` | `Object` | the display row (a group's key and level) |
-| `[rowIndex]` | `number` |  |
-
-Returns `Object`.
-
-##### `AgEvents.nodeAt(i)`
-
-The row node at a display index (a leaf, a group, a pivot row).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `i` | `number` |  |
-
-Returns `?Object`.
-
-##### `AgEvents.leaves(filtered)`
-
-The leaf nodes: every row of the data, or (filtered) those that pass the filters in display order.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `filtered` | `boolean` |  |
-
-Returns `Object[]`.
-
-##### `AgEvents.columnOf(c)`
-
-A column as an application reads it: {colId, colDef, getColId, isVisible, getActualWidth, pinned}.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `c` | `?Object` | a drishti column |
-
-Returns `?Object`.
-
-##### `AgEvents.columnState()`
-
-Each column's state.
-
-Returns `Array&lt;Object&gt;`.
-
-##### `AgEvents.applyColumnState(p)`
-
-Gives back column states (see AgGridApi.applyColumnState).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `p` | `{state: Array&lt;Object&gt;, applyOrder: boolean, defaultState: Object}` |  |
-
-Returns `boolean`: whether every state named a column.
-
-##### `AgEvents.sizeToFit()`
-
-Shares the element's width among the shown columns: by flex where given (a flex column takes its share of what the others leave), else every column in proportion to its width.
-
-Returns `void`.
-
-##### `AgEvents.fitHeight()`
-
-domLayout autoHeight: the element's height follows the rows shown (heading and status bar included), now and as rows change.
-
-Returns `void`.
-
-##### `AgEvents.download(name, data, type)`
-
-Hands the person a file: the host's drishti.download hook, else a link clicked (with an element).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-| `data` | `(string\|Uint8Array)` |  |
-| `type` | `string` |  |
-
-Returns `void`.
-
-### drishti_grid-ag-columns.js
-
-#### class `AgColumnsApi`
-
-The filter, column, grouping and pivot calls of the adapter's handle (it holds go, t, report, model, grid and events).
-
-##### `AgColumnsApi.setFilterModel(model)`
-
-Filters by an AG-shaped filter model (null clears).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `model` | `?Object` |  |
-
-Returns `void`.
-
-##### `AgColumnsApi.getFilterModel()`
-
-The filter model in AG's shape.
-
-Returns `Object`.
-
-##### `AgColumnsApi.isAnyFilterPresent()`
-
-Whether any column is filtered (or the quick filter).
-
-Returns `boolean`.
-
-##### `AgColumnsApi.getColumnState()`
-
-Each column's state: width, hidden, pinned, sort, row group, pivot and aggregation.
-
-Returns `Array&lt;Object&gt;`.
-
-##### `AgColumnsApi.applyColumnState(p)`
-
-Gives back column states (by colId): width, hide, pinned, sort and sortIndex, rowGroup and rowGroupIndex, pivot and pivotIndex, aggFunc; applyOrder moves the columns to the state's order; defaultState applies to the columns not named.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `p` | `{state: Array&lt;Object&gt;, applyOrder: boolean, defaultState: Object}` |  |
-
-Returns `boolean`.
-
-##### `AgColumnsApi.resetColumnState()`
-
-The column state the grid was made with.
-
-Returns `void`.
-
-##### `AgColumnsApi.sizeColumnsToFit()`
-
-Shares the element's width among the shown columns (by flex where given, else by width).
-
-Returns `void`.
-
-##### `AgColumnsApi.autoSizeAllColumns()`
-
-Sizes every shown column to its content.
-
-Returns `void`.
-
-##### `AgColumnsApi.autoSizeColumns(keys)`
-
-Sizes some columns to their content.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `keys` | `string[]` | column ids |
-
-Returns `void`.
-
-##### `AgColumnsApi.setColumnsVisible(keys, visible)`
-
-Shows or hides columns.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `keys` | `string[]` |  |
-| `visible` | `boolean` |  |
-
-Returns `void`.
-
-##### `AgColumnsApi.setColumnsPinned(keys, pinned)`
-
-Pins columns left or right, or unpins them.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `keys` | `string[]` |  |
-| `pinned` | `?string` |  |
-
-Returns `void`.
-
-##### `AgColumnsApi.setColumnWidths(list)`
-
-Sets columns' widths.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `list` | `Array&lt;{key: string, newWidth: number}&gt;` |  |
-
-Returns `void`.
-
-##### `AgColumnsApi.moveColumns(keys, toIndex)`
-
-Moves columns to a place in the order.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `keys` | `string[]` |  |
-| `toIndex` | `number` |  |
-
-Returns `void`.
-
-##### `AgColumnsApi.getColumnDefs()`
-
-The column definitions as the application gave them.
-
-Returns `Object[]`.
-
-##### `AgColumnsApi.getColumns()`
-
-The columns (not the adapter's group column) as {colId, colDef, visible, pinned}.
-
-Returns `Object[]`.
-
-##### `AgColumnsApi.setPivotMode(on)`
-
-Turns pivot mode on or off.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `on` | `boolean` |  |
-
-Returns `Promise&lt;void&gt;`.
-
-##### `AgColumnsApi.isPivotMode()`
-
-Whether the grid is a pivot.
-
-Returns `boolean`.
-
-##### `AgColumnsApi.setRowGroupColumns(keys)`
-
-Sets the row group columns, in order.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `keys` | `string[]` |  |
-
-Returns `void`.
-
-##### `AgColumnsApi.addRowGroupColumns(keys)`
-
-Adds row group columns at the end.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `keys` | `string[]` |  |
-
-Returns `void`.
-
-##### `AgColumnsApi.removeRowGroupColumns(keys)`
-
-Takes columns out of the row groups.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `keys` | `string[]` |  |
-
-Returns `void`.
-
-##### `AgColumnsApi.getRowGroupColumns()`
-
-The row group columns.
-
-Returns `Object[]`.
-
-##### `AgColumnsApi.setPivotColumns(keys)`
-
-Sets the pivot columns, in order.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `keys` | `string[]` |  |
-
-Returns `void`.
-
-##### `AgColumnsApi.getPivotColumns()`
-
-The pivot columns.
-
-Returns `Object[]`.
-
-##### `AgColumnsApi.setValueColumns(keys)`
-
-Sets the value columns (ids take their column's aggFunc; {colId, aggFunc} sets it).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `keys` | `Array&lt;(string\|{colId: string, aggFunc: string})&gt;` |  |
-
-Returns `void`.
-
-##### `AgColumnsApi.getValueColumns()`
-
-The value columns.
-
-Returns `Object[]`.
-
-##### `AgColumnsApi.getPivotResultColumns()`
-
-The pivot's result columns: {colId, colDef: {headerName, pivotKeys, pivotValueColumn}}.
-
-Returns `?Object[]`.
-
-##### `AgColumnsApi.expandAll()`
-
-Opens every group (and every pivot column group).
-
-Returns `Promise&lt;void&gt;`.
-
-##### `AgColumnsApi.collapseAll()`
-
-Closes every group.
-
-Returns `Promise&lt;void&gt;`.
-
-##### `AgColumnsApi.refreshServerSide(p)`
-
-Asks the server again: every level (or the route's level and those under it); purge forgets the row counts too. A server pivot is computed again.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[p]` | `{route: string[], purge: boolean}` |  |
-
-Returns `void`.
-
-##### `AgColumnsApi.purgeServerSideCache()`
-
-Forgets every server-side block and asks again (the older name of refreshServerSide({purge: true})).
-
-Returns `void`.
-
-### drishti_grid-ag-api.js
-
-#### class `AgGridApi`
-
-The handle an application calls as it called AG Grid's api: the common calls, the events, and reportUnsupported().
-
-##### `new AgGridApi(el, gridOptions, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `el` | `?HTMLElement` | the element to draw in (null: the model alone) |
-| `gridOptions` | `Object` | the AG Grid-shaped options |
-| `[o]` | `{out: {warn: function(string): void, info: function(string): void}}` | out: where options not covered are said (default: the console) |
-
-##### `AgGridApi.getGridOption(key)`
-
-An option as the application last set it.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `key` | `string` |  |
-
-Returns `*`.
-
-##### `AgGridApi.setGridOption(key, value)`
-
-Changes one option at run time (rowData, pivotMode, quickFilterText, columnDefs, groupDefaultExpanded, the totals, sideBar, serverSideDatasource, domLayout, context and the onXxx events); any other is reported.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `key` | `string` |  |
-| `value` | `*` |  |
-
-Returns `void`.
-
-##### `AgGridApi.updateGridOptions(options)`
-
-Changes several options at once.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `options` | `Object` |  |
-
-Returns `void`.
-
-##### `AgGridApi.setRowData(rows)`
-
-The older name of setGridOption('rowData', rows).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rows` | `Object[]` |  |
-
-Returns `void`.
-
-##### `AgGridApi.applyTransaction(t)`
-
-Adds, updates and removes rows by id (client-side rows).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `t` | `{add: Object[], update: Object[], remove: Object[]}` |  |
-
-Returns `{add: Object[], update: Object[], remove: Object[]}`: the row nodes.
-
-##### `AgGridApi.applyTransactionAsync(t, callback)`
-
-Queues a transaction with the others of the next few milliseconds (one refresh for a live feed); the callback hears its nodes.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `t` | `{add: Object[], update: Object[], remove: Object[]}` |  |
-| `[callback]` | `function(Object): void` |  |
-
-Returns `Promise&lt;Object&gt;`.
-
-##### `AgGridApi.flushAsyncTransactions()`
-
-Applies the queued transactions now.
-
-Returns `void`.
-
-##### `AgGridApi.getSelectedRows()`
-
-The selected rows' data.
-
-Returns `Object[]`.
-
-##### `AgGridApi.getSelectedNodes()`
-
-The selected row nodes.
-
-Returns `Object[]`.
-
-##### `AgGridApi.selectAll()`
-
-Selects every row that passes the filters.
-
-Returns `void`.
-
-##### `AgGridApi.deselectAll()`
-
-Clears the row selection.
-
-Returns `void`.
-
-##### `AgGridApi.forEachNode(fn)`
-
-Calls back with every row node of the data (client-side rows; the loaded rows on the server side).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `fn` | `function(Object, number): void` |  |
-
-Returns `void`.
-
-##### `AgGridApi.forEachNodeAfterFilter(fn)`
-
-Every row node that passes the filters, in the data's order.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `fn` | `function(Object, number): void` |  |
-
-Returns `void`.
-
-##### `AgGridApi.forEachNodeAfterFilterAndSort(fn)`
-
-Every row node that passes the filters, in the sort's order.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `fn` | `function(Object, number): void` |  |
-
-Returns `void`.
-
-##### `AgGridApi.forEachLeafNode(fn)`
-
-Every leaf row node (no groups).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `fn` | `function(Object, number): void` |  |
-
-Returns `void`.
-
-##### `AgGridApi.getDisplayedRowCount()`
-
-How many rows are shown (groups and pivot rows included).
-
-Returns `number`.
-
-##### `AgGridApi.getDisplayedRowAtIndex(i)`
-
-The row node at a display index.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `i` | `number` |  |
-
-Returns `?Object`.
-
-##### `AgGridApi.getRowNode(id)`
-
-A row node by its id.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-
-Returns `?Object`.
-
-##### `AgGridApi.getDataAsCsv(p)`
-
-The grid as shown as CSV text.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[p]` | `{columnSeparator: string}` |  |
-
-Returns `string`.
-
-##### `AgGridApi.getDataAsExcel(p)`
-
-The grid as shown as an Excel workbook's bytes.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[p]` | `{sheetName: string}` |  |
-
-Returns `Uint8Array`.
-
-##### `AgGridApi.exportDataAsCsv(p)`
-
-Hands the person a CSV file of the grid as shown (drishti.download, else a link clicked).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[p]` | `{fileName: string, columnSeparator: string}` |  |
-
-Returns `void`.
-
-##### `AgGridApi.exportDataAsExcel(p)`
-
-Hands the person an Excel workbook of the grid as shown (values and outline).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[p]` | `{fileName: string, sheetName: string}` |  |
-
-Returns `void`.
-
-##### `AgGridApi.refreshCells()`
-
-Draws the cells again.
-
-Returns `void`.
-
-##### `AgGridApi.redrawRows()`
-
-Draws the rows again.
-
-Returns `void`.
-
-##### `AgGridApi.ensureIndexVisible(i)`
-
-Scrolls a display row into view.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `i` | `number` |  |
-
-Returns `void`.
-
-##### `AgGridApi.setFocusedCell(rowIndex, colKey)`
-
-Focuses a cell.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `rowIndex` | `number` |  |
-| `colKey` | `string` |  |
-
-Returns `void`.
-
-##### `AgGridApi.getFocusedCell()`
-
-The focused cell, or null.
-
-Returns `?{rowIndex: number, column: Object}`.
-
-##### `AgGridApi.getCellRanges()`
-
-The cell ranges selected.
-
-Returns `Array&lt;Object&gt;`.
-
-##### `AgGridApi.clearCellSelection()`
-
-Clears the cell ranges.
-
-Returns `void`.
-
-##### `AgGridApi.startEditingCell(p)`
-
-Starts editing a cell (with an element).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `p` | `{rowIndex: number, colKey: string}` |  |
-
-Returns `void`.
-
-##### `AgGridApi.stopEditing(cancel)`
-
-Stops editing (cancel: the value is not kept).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[cancel]` | `boolean` |  |
-
-Returns `void`.
-
-##### `AgGridApi.undoCellEditing()`
-
-Undoes the last edit.
-
-Returns `void`.
-
-##### `AgGridApi.redoCellEditing()`
-
-Redoes the last edit undone.
-
-Returns `void`.
-
-##### `AgGridApi.addEventListener(type, fn)`
-
-Listens to an AG-named event (AG_EVENTS).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `type` | `string` |  |
-| `fn` | `function(Object): void` |  |
-
-Returns `void`.
-
-##### `AgGridApi.removeEventListener(type, fn)`
-
-Stops listening.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `type` | `string` |  |
-| `fn` | `function(Object): void` |  |
-
-Returns `void`.
-
-##### `AgGridApi.reportUnsupported()`
-
-Every option the adapter did not take in full: its name, its state (partial, unsupported, no-op, unknown) and drishti-grid's way.
-
-Returns `import('./drishti_grid-ag.js').AgReportItem[]`.
-
-##### `AgGridApi.destroy()`
-
-Takes the grid away (its element emptied, its aggregations forgotten).
-
-Returns `void`.
-
-##### `AgGridApi.isDestroyed()`
-
-Whether destroy() was called.
-
-Returns `boolean`.
-
-#### `createGridFromAgOptions(el, gridOptions, o)`
-
-A drishti-grid from AG Grid Enterprise-shaped grid options: draws it in the element (or, without one, holds the model alone) and answers the handle an application calls as it called AG Grid's api.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `el` | `?HTMLElement` |  |
-| `gridOptions` | `Object` |  |
-| `[o]` | `{out: {warn: function(string): void, info: function(string): void}}` |  |
-
-Returns `AgGridApi`.
-
-```js
-const api = createGridFromAgOptions(document.getElementById('grid'), { columnDefs, rowData, pivotMode: true, sideBar: true });
-```
-
 ### drishti_index.js
 
 #### `install(root)`
 
-Starts drishti-grid in a page (the bundle calls it when it loads; nothing happens without a document): defines &lt;drishti-grid&gt;.
+Starts drishti-grid-view in a page (the bundle calls it when it loads; nothing happens without a document): defines &lt;drishti-grid&gt;.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -13046,140 +13231,13 @@ Starts drishti-grid in a page (the bundle calls it when it loads; nothing happen
 
 Returns `void`.
 
-### Types of drishti-grid
+### Types of drishti-grid-view
 
 #### `CellDrawOptions` : `Object`
 
 | Name | Type | Meaning |
 |---|---|---|
 | `[showValue=false]` | `boolean` | the formatted figure beside the drawing |
-
-#### `DisplayRow` : `Object`
-
-A row as the grid sees it at a display index.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `kind` | `('leaf'\|'group')` |  |
-| `id` | `string` | the row's id (a group's: "group:" and its path) |
-| `depth` | `number` | 0 for a row without groups; a group's level from 0; a leaf under groups: the number of groups |
-| `row` | `?Object` | the data (leaves) |
-| `[index]` | `number` | the row's number in the data |
-| `[field]` | `string` | a group's column |
-| `[value]` | `*` | a group's member |
-| `[path]` | `string[]` | a group's members from the top |
-| `[count]` | `number` | a group's rows |
-| `[expanded]` | `boolean` |  |
-| `[aggregates]` | `Object&lt;string, *&gt;` | a group's figures by column id |
-| `[pendingServer]` | `string[]` | a group's non-additive columns, left for the server |
-
-#### `ColumnDef` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[id]` | `string` | the column's id (default: field) |
-| `[field]` | `string` | the row's property |
-| `[header]` | `string` | the heading (default: the field) |
-| `[type='text']` | `('text'\|'number'\|'date'\|'boolean')` |  |
-| `[format]` | `(string\|Object\|function(*, Object): string)` | a named format (amount0, pct2, compact, dmy), number options, or a function |
-| `[valueGetter]` | `function(Object): *` | the value from the row (default: row[field]) |
-| `[comparator]` | `function(*, *): number` | the order of two values |
-| `[width=120]` | `number` |  |
-| `[minWidth=40]` | `number` |  |
-| `[maxWidth]` | `number` |  |
-| `[pinned]` | `('left'\|'right'\|null)` |  |
-| `[hidden=false]` | `boolean` |  |
-| `[sortable=true]` | `boolean` |  |
-| `[filterable=true]` | `boolean` |  |
-| `[resizable=true]` | `boolean` |  |
-| `[editable=false]` | `boolean` | a person may change its values (setCellValue) |
-| `[editor]` | `('text'\|'number'\|'date'\|'select'\|'checkbox'\|'code')` | the cell editor (default: by type); 'code' is a one-line formula |
-| `[codeMode='rachana']` | `string` | the code editor's mode (rachana, yaml, python, text) for editor 'code' |
-| `[complete]` | `function(Object): (Array\|Promise&lt;Array&gt;)` | the code editor's completion hook for editor 'code' (drishti-inputs' CodeEditor) |
-| `[aggFunc]` | `string` | the aggregation of a value column (sum, count, min, max, avg, first, last, distinct, or a server measure) |
-| `[additive]` | `boolean` | whether its figures may be summed: false for VaR, ES, ratios (a total is asked of the server); default: true for numbers |
-| `[aggregate]` | `string` | 'server': the same as additive false |
-| `[measure]` | `string` | the server's measure text when it is not func(field) (var(99, 1d)) |
-| `[enableRowGroup]` | `boolean` | may be a row group (default: text and date columns) |
-| `[enablePivot]` | `boolean` | may be a column pivot (default: text and date columns) |
-| `[enableValue]` | `boolean` | may be a value (default: numbers) |
-| `[group]` | `string` | a heading above several columns |
-| `[description]` | `string` | words for the field list |
-| `[role]` | `('field'\|'measure')` | the field pickers' group: a field to group or filter by, or a measure (default: a column with a server measure that cannot group rows is a measure) |
-| `[folder]` | `string` | its display folder in the pickers and the Fields pane (VaR, Contribution, Limits) |
-| `[listHidden=false]` | `boolean` | listed under "More fields" (a hierarchy's level column, the long tail), still usable |
-| `[funcs]` | `string[]` | the functions valid for a value of it (the server's catalogue: sum, count, count_distinct, avg, wavg, min, max, median, percentile, var_samp, stddev_samp, a custom function's name); default: the grid's by its type |
-| `[perCell]` | `boolean` | its figure is computed per cell by the server (VaR, ES): it takes no function |
-| `[unit]` | `string` | money, rate, pct, count: a rate or a percentage is never summed |
-| `[cellClass]` | `(string\|function(*, Object): (string\|string[]))` | classes on a row's cell (letters, digits, - and _ only; others are dropped): a name, or a function of the value and the row |
-| `[cellStyle]` | `(Object\|function(*, Object): Object)` | a row's cell's style, limited to colour, background, font weight and style, text alignment and decoration (anything else is dropped): an object, or a function of the value and the row |
-| `[link]` | `(string\|function(Object): string)` | a leaf's text as a link: an address with {FIELD} replaced by the row's value (encoded), or a function of the row (only http, https, mailto and relative addresses are drawn as links; others stay text); opens in the same page |
-| `[chips]` | `Object&lt;string, string&gt;` | a leaf's text as a chip, its tone by value ({OPEN: 'good', LATE: 'bad'}: good, warn, bad or info) |
-| `[flex]` | `number` | a share of the width the other columns leave (a column with flex 2 takes twice what flex 1 takes), within its minWidth and maxWidth; the grid's own width follows its element. A person who drags its edge gives it a width of its own. |
-| `[wrap=false]` | `boolean` | its text wraps and the row grows to fit it (measured as rows are drawn; a long table stays virtual) |
-| `[restricted=false]` | `(boolean\|string)` | the reader may not see this column (true, or the reason word the host registered): it is never sorted, filtered, grouped, pivoted or summed, and a try is refused in words (restrictedWords); its cells are the restricted chip |
-| `[system=false]` | `boolean` | a column the grid adds (the AG Grid-style adapter's group column): never in the field list |
-| `[cellRenderer]` | `function({value: *, text: string, row: Object, doc: Document}): (Node\|string\|null)` | a leaf's cell content drawn by the host (a link, a button); null keeps the formatted text. Copy, export and sort still use the value and its text. |
-
-#### `DocTableHooks` : `Object`
-
-What the host draws in a document table: a cell's content, its tone class, a row's extra attributes.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[content]` | `function(Object): (Node\|string\|Array)` | a cell's drawn value (default: its text) |
-| `[tone]` | `function(Object): string` | a cell's tone class, with its leading space (default: ' t-&lt;tone&gt;' or '') |
-| `[rowAttrs]` | `function(Object, number): Object` | extra attributes on a plain table's row (null and false are left out) |
-
-#### `ExportTable` : `import('../../drishti-core/src/drishti_files.js').ExportTable`
-
-#### `AgServerContext` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `column` | `function(string): ?Object` | a drishti column by id |
-| `aggOf` | `function(string): ?string` | the AG aggFunc name of a value column (what the application gave) |
-| `[api]` | `Object` | the adapter's handle (params.api) |
-| `[context]` | `*` | the application's context (params.context) |
-| `[separator='_']` | `string` | serverSidePivotResultFieldSeparator |
-| `[levelLimit=100000]` | `number` | rows asked of one pivot level |
-| `[grandRow=false]` | `boolean` | ask the grand total row |
-| `[rowTotals=false]` | `boolean` | ask each row's total across the pivot columns |
-| `[infinite=false]` | `boolean` | the infinite row model's datasource: getRows({startRow, endRow, sortModel, filterModel, successCallback, failCallback}) |
-
-#### `AgReportItem` : `Object`
-
-What the adapter did with one option: mapped in part, not supported, nothing to do, or a name it does not know.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `option` | `string` | the option's name (a column's as columnDefs[ID].name) |
-| `state` | `('partial'\|'unsupported'\|'no-op'\|'unknown')` |  |
-| `words` | `string` | what happens instead (drishti-grid's way) |
-
-#### `CellEdit` : `Object`
-
-One cell's change.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `rowId` | `string` |  |
-| `colId` | `string` |  |
-| `field` | `string` |  |
-| `old` | `*` |  |
-| `value` | `*` |  |
-
-#### `EditTransaction` : `Object`
-
-An edit transaction.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `number` |  |
-| `source` | `('edit'\|'paste'\|'clear'\|'undo'\|'redo'\|'api')` |  |
-| `edits` | `CellEdit[]` |  |
-| `status` | `('applied'\|'proposed'\|'refused'\|'pending')` |  |
-| `proposalId` | `?string` | the four-eyes proposal, when one was made |
 
 #### `ExplainState` : `Object`
 
@@ -13190,15 +13248,6 @@ An edit transaction.
 | `loading` | `boolean` |  |
 | `result` | `?(Object\|string\|Node)` | an ExplainResult (drishti-core), words or an element |
 | `error` | `?Error` |  |
-
-#### `RowChange` : `Object`
-
-A row's update as the grid tells it: the row's id and each changed cell's old and new value and direction.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `cells` | `Object&lt;string, {old: *, value: *, dir: ?string}&gt;` |  |
 
 #### `HeaderSpan` : `Object`
 
@@ -13300,193 +13349,179 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[detail]` | `string` | what it shows (MGMT Desk › Book · VaR, ES) |
 | `[badge]` | `string` | personal, shared · desk head |
 
-#### `GridOptions` : `Object`
+## drishti-tables
+
+Bundle `elements/drishti-tables/drishti_tables.js`, global `Drishti.elements.tables`; requires drishti-core, drishti-inputs.
+
+### drishti_plain-render.js
+
+#### `renderWindow(grid)`
+
+The window the viewport draws: its rows and columns and every cell's text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `grid` | `import('./drishti_grid.js').GridModel` |  |
+
+Returns `{first: number, last: number, columns: Object[], cells: string[][], offset: number}`.
+
+#### `renderText(grid)`
+
+The window as text, a line per row, cells by " \| ", headings first.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `grid` | `import('./drishti_grid.js').GridModel` |  |
+
+Returns `string`.
+
+#### `renderHtml(grid)`
+
+The window as plain table markup (escaped), with the grid roles a screen reader needs.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `grid` | `import('./drishti_grid.js').GridModel` |  |
+
+Returns `string`.
+
+### drishti_doc-table.js
+
+#### `docTable(doc, d, hooks)`
+
+A table panel's table (the macro table): plain, or a tree when the data says expand (rows with children, open to that depth).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `d` | `Object` | the panel's data: columns, numeric, rows ({cells, highlight, path, pick, ev, children}), total, more, expand, search |
+| `[hooks]` | `DocTableHooks` |  |
+
+Returns `HTMLElement`: div.tbl-wrap holding the table.
+
+#### `docPivotable(doc, panel, hooks)`
+
+A table that offers Pivot (the macro pivotable): the table, and under it the link to the pivot screen on the panel's rows when the data names a pivot source.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `panel` | `{id: string, title: string, data: Object}` |  |
+| `[hooks]` | `DocTableHooks` |  |
+
+Returns `(HTMLElement\|HTMLElement[])`: the table, or the table and the Pivot link.
+
+#### `docDrill(doc, panel, hooks)`
+
+A table whose data has levels (the macro drill): one level shows at a time, the breadcrumb above it, a row opens the rows under it. The behaviour is enhanceDocTables'.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `panel` | `{id: string, title: string, data: Object}` | data: columns, numeric, rows (with children and crumb), levels ({title, columns, numeric} per level under the first), total, more, root, search |
+| `[hooks]` | `DocTableHooks` |  |
+
+Returns `HTMLElement`: div.drill.
+
+#### `heatBucket(v, lo, hi)`
+
+The heat bucket 0..9 of a figure between the smallest and the largest (5 when the scale is flat), rounded half up as the server rounds.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `number` |  |
+| `lo` | `number` |  |
+| `hi` | `number` |  |
+
+Returns `number`.
+
+#### `docPivot(doc, d, hooks)`
+
+The pivot kind's table (the macros pivot and pivot_table): rows by one field, or nested by several (the plain table, which a host's pivot grid may redraw from data-pv-tree), with heat buckets, row totals and the totals row.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `d` | `Object` | the panel's data: by, columns, rows ({label, path, group, cells, values, total}), heat, min, max, totals, more, levels |
+| `[hooks]` | `DocTableHooks` |  |
+
+Returns `HTMLElement`.
+
+#### `docPlainTable(doc, headRow, rows, o)`
+
+The plain Data table a chart keeps (nothing is only in the picture): in a details element whose summary is "Data", a table that is never sorted (data-plain). A heading is a string (numeric after the first) or {text, num}; a row's first cell is its row heading (o.rowHeader draws it, e.g. an entity link), every other cell a figure (td.mono.num) or {content, cls} for a cell of another class (cls null: none). A row heading that is a Node is drawn as it is.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `headRow` | `Array&lt;(string\|{text: string, num: boolean})&gt;` |  |
+| `rows` | `Array&lt;Array&lt;*&gt;&gt;` |  |
+| `[o]` | `{summary: string, details: boolean, rowHeader: function(*, number): (Node\|string\|Array)}` | details false: the div.tbl-wrap alone, without the details and its summary |
+
+Returns `HTMLElement`: details.xchart-data (or div.tbl-wrap).
+
+### drishti_doc-behave.js
+
+#### `pageInfo(total, page, size)`
+
+A pager's state and words: the page kept inside the pages, the rows it shows, "1–25 of 60" or "No rows match".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `total` | `number` | the rows that pass the filter |
+| `page` | `number` | the page asked for (0 first) |
+| `size` | `number` | rows a page |
+
+Returns `{page: number, pages: number, first: number, last: number, text: string}`: first and last are row indexes (last exclusive).
+
+#### `enhanceDocTables(scope, o)`
+
+Enhances the document tables under a scope (a whole view, or one panel drawn again): tree tables, drills and, with tables on, sorting, filtering and paging on every plain table (not a tree, a drill's table, a pivot or a Data table). Each element once.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `scope` | `(Element\|DocumentFragment\|ShadowRoot)` |  |
+| `[o]` | `{tables: boolean, sort: boolean, pageSize: number}` | tables default true (false: no sorting, filter boxes or pages at all); sort default true (false: plain tables are left as drawn, no heading buttons, filter box or pager, for a host whose own table tools take them; trees keep their filter box and drills work); pageSize default 25 |
+
+Returns `void`.
+
+### drishti_doc-console.js
+
+#### `consoleTables(root, options)`
+
+The console's table behaviours on every table.tbl under a root (the document or a ShadowRoot), now and as panels are swapped in.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `(Document\|ShadowRoot)` |  |
+| `[options]` | `{scope: string, chart: boolean, openChart: function(HTMLTableElement, {visible: function(): HTMLTableRowElement[], filtered: boolean}, HTMLElement): void, columnFilters: Object, storageKey: string}` | scope: the page for remembered state (default the path); chart: offer Chart any table inside a shadow root too; openChart: opens a table as a chart (none: no chart button); columnFilters: the funnels ({attach, say, close}); storageKey: where the rows per page are remembered |
+
+Returns `{scan: function(Node): void, dispose: function(): void}`.
+
+### drishti_doc-select.js
+
+#### `rowSelection(t, o)`
+
+The selection of a console table, made once per table.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `HTMLTableElement` | a table with data-select |
+| `o` | `{rows: function(): HTMLTableRowElement[]}` | rows: the table's body rows (a row filtered out has __out) |
+
+Returns `?{ids: function(): string[], rows: function(): HTMLTableRowElement[], set: function(Iterable&lt;string&gt;): void, clear: function(): void}`.
+
+### Types of drishti-tables
+
+#### `DocTableHooks` : `Object`
+
+What the host draws in a document table: a cell's content, its tone class, a row's extra attributes.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `columns` | `import('./drishti_columns.js').ColumnDef[]` |  |
-| `[rows]` | `Object[]` | client-side rows |
-| `[datasource]` | `import('./drishti_server-rows.js').Datasource` | server-side rows (instead of rows) |
-| `[getRowId]` | `function(Object, number): string` |  |
-| `[layout='wells']` | `('wells'\|'panel'\|'terminal')` |  |
-| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
-| `[serverPivot]` | `function({view: Object}, AbortSignal, Object[]): Promise&lt;Object&gt;` | asks a server pivot (the body of the host's pivot query; the third argument: the rows in the page, for an inline pivot); needed for a pivot of server-side rows, for the non-additive totals of a local pivot, and for every pivot when clientAggregation is false |
-| `[clientAggregation=true]` | `boolean` | false: the browser computes no figure (a server's policy): group figures and every pivot are the server's |
-| `[explain]` | `function(Object): Promise&lt;*&gt;` | the Explain hook: given a cell's context, the explanation (a layout shows it) |
-| `[rowSelection='multiple']` | `('single'\|'multiple'\|'none')` |  |
-| `[blockSize]` | `number` | server-side rows per request |
-| `[serverGroupTotals]` | `function({groupBy: string[], groups: Array&lt;{path: string[], columns: string[]}&gt;}): Promise&lt;Array&lt;{path: string[], values: Object}&gt;&gt;` | the server's figures of row groups for their non-additive columns (VaR, ES), asked when grouping and again after updates (debounced) |
-| `[live]` | `{asyncWaitMs: number, flashMs: number, serverDebounceMs: number}` | the live data's timings (drishti_grid-live.js) |
-| `[editing]` | `{writeBack: function(Object): Promise&lt;Object&gt;, fourEyes: boolean, undoLimit: number}` | cell editing (drishti_grid-edit.js): the server's write-back hook (each edit transaction; it answers applied, refused or proposed), four eyes |
-| `[locale]` | `string` | how typed and pasted numbers are read (de-DE: 1.250,5) |
-| `[serverFuncs]` | `Array&lt;(string\|{name: string, label: string})&gt;` | aggregations only the server computes (median, var_samp, stddev_samp), offered in the wells and menus beside the browser's; a value with one is always asked of the server |
-| `[valueFuncs]` | `string[]` | the browser's aggregations offered in the wells and menus (default: every one of VALUE_FUNCS; a server pivot offers those its server knows) |
-| `[pivotFormat]` | `function(Object): ?(string\|Object\|function(*, Object): string)` | a pivot measure's format, given the answer's measure ({label, id, kind, unit, showAs}); default: its value column's |
-| `[detail]` | `{render: function(Object, Document): (Node\|string), height: number, isMaster: function(Object): boolean}` | master-detail rows: a leaf row opens a detail panel under it (render: the row and the document to the panel's content; height in pixels, default 160; isMaster: which rows have one, default all); the twisty in the first cell, Alt+Down opens and Alt+Up closes the focused row's; a sort, a filter or a new answer closes them |
-| `[decorateCell]` | `function(Object): ?{cls: string, title: string, style: Object&lt;string, string&gt;, before: Node, content: Node, after: (string\|Node)}` | a host's marks on a cell, given its context (cellContext with value and text): classes (a comment, a change since a date), a hover note, colours (color, background-color, font-weight, font-style: a conditional format), a node before the figure (an icon), a node in its place (a link holding the same text), and a node or words after it (a sparkline, a delta); it shows, it never changes a figure |
-| `[treeData=false]` | `boolean` | the rows make a tree by their paths (getDataPath): nodes open and close, a node no row names carries its figures as a group (the server's when clientAggregation is false); the first shown column holds the node's key. With a datasource, the server answers the tree a level at a time (isServerSideGroup, getServerSideGroupKey) |
-| `[getDataPath]` | `function(Object): string[]` | a row's path from the top (tree data) |
-| `[isServerSideGroup]` | `function(Object): boolean` | tree data on server-side rows (treeData with a datasource): whether a row the server sent is a node that opens; opening it asks the server for its level with groupKeys = the node's path |
-| `[getServerSideGroupKey]` | `function(Object): string` | tree data on server-side rows: a row's key at its level (the tree column shows it; a node's path is its ancestors' keys and this one) |
-| `[groupDefaultExpanded=0]` | `number` | groups and tree nodes open down to this level (-1: all) |
-
-#### `KeyResult` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `focus` | `?{row: number, col: number}` | the new focus (null: unchanged) |
-| `action` | `?string` | what the layout does: select-row, toggle-row, select-all, extend-range, copy, edit, open, expand, collapse, expand-all, collapse-all, explain, clear, null |
-| `handled` | `boolean` | whether the key was the grid's (the layout then prevents the browser's default) |
-
-#### `WriteSpec` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `columns` | `Object&lt;string, {type: string, required: boolean, min: ?number, max: ?number, pattern: ?string, options: ?Array&lt;{value: *, label: string}&gt;}&gt;` |  |
-| `reason` | `('none'\|'optional'\|'required')` |  |
-| `key` | `string[]` | the key columns |
-| `version` | `?string` | the row version column (null: the held changes' tray, `basedOn` is "held") |
-| `decides` | `boolean` | the tray: the column `state` takes released or rejected |
-
-#### `LiveSetOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` | the declaration as GET /live describes it (id, title, kind, columns, groupBy, subtotals, sort, links, editable, readOnly, fields, approval, reason, tray) |
-| `api` | `Object` | httpLiveApi's shape |
-| `channel` | `{subscribe: function(Object): function(): void}` | handlers hello, rows, resync, gone, error |
-| `[layout='wells']` | `('wells'\|'panel'\|'terminal')` |  |
-| `[navigate]` | `function(string): void` | where Pivot › goes (default: the page's address is set) |
-| `[hrefOf]` | `function({kind: string, id: string}): ?string` | the host's link hook: where a record of the declaration's kind opens (none: the record panel has no Open link) |
-| `[copy]` | `function(string): Promise&lt;void&gt;` | the clipboard (default: navigator.clipboard) |
-| `[snapshotRows=5000]` | `number` | the most rows held; a larger set is windowed |
-| `[onChart]` | `function({title: string, columns: Object[], rows: Object[]}): void` | when given, a Chart button hands the rows held (as the columns draw them) to it |
-| `[keyField]` | `string` | STATIC MODE: the field that names a row (default: its place) |
-| `[rowActions]` | `Array&lt;{label: string, run: function(Object): void}&gt;` | buttons beside the open record's links (the page decides what they do; given the grid's row) |
-| `[offset=0]` | `number` | the first row read (a page of a larger set: the page's rows tick, the rest of the set is not held) |
-| `[rows]` | `Object[]` | STATIC MODE: plain rows (no api, no channel needed): a result without a record key (an SQL answer, a preview). The rows are not merged and not edited; the panel shows the row's JSON. The spec may be omitted (the columns come from the rows) or given as {title, columns}. |
-
-#### `LiveMessage` : `Object`
-
-A feed message.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `type` | `('transaction'\|'dataChanged'\|'rows')` |  |
-| `[add]` | `Object[]` |  |
-| `[update]` | `Object[]` |  |
-| `[remove]` | `Array&lt;string&gt;` |  |
-| `[rows]` | `Object[]` |  |
-| `[purge]` | `boolean` |  |
-| `[keys]` | `string[]` |  |
-| `[blocks]` | `number[]` |  |
-
-#### `LiveFeed` : `Object`
-
-A feed: subscribe(onMessage) gives every message and returns the function that stops it.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `subscribe` | `function(function(LiveMessage): void): function(): void` |  |
-
-#### `PivotValue` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `measure` | `string` | the function's text: sum(NOTIONAL), count(), var(99, 1d) |
-| `[as]` | `string` | its label (default: the text) |
-
-#### `PivotView` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[source]` | `string` | the server's source (a local pivot does not need it) |
-| `rows` | `string[]` | row dimensions, outermost first |
-| `columns` | `string[]` | column dimensions |
-| `values` | `PivotValue[]` |  |
-| `[filters]` | `Object&lt;string, {in: string[], notIn: string[]}&gt;` | member filters |
-| `[expanded]` | `Array&lt;{axis: string, path: Array&lt;Array&lt;string&gt;&gt;, by: ?string}&gt;` | the open nodes |
-| `[expandTo]` | `{rows: number, columns: number}` | every node open down to this level (1: level one only) |
-| `[sort]` | `Object&lt;string, {by: string, desc: boolean}&gt;` | per dimension: by "label" or a measure's label |
-| `[top]` | `Object&lt;string, {n: number, by: string}&gt;` | per dimension: its top n, the rest in Others |
-| `[subtotals='below']` | `('below'\|'above')` |  |
-| `[valueFilters]` | `Array&lt;{dim: string, by: string, op: string, value: *, valueTo: *}&gt;` | keep a level's members whose figure passes |
-| `[options]` | `Object&lt;string, string&gt;` | the server provider's options |
-
-#### `CellRange` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `r1` | `number` | first display row (inclusive) |
-| `r2` | `number` | last display row (inclusive) |
-| `c1` | `number` | first shown column |
-| `c2` | `number` | last shown column |
-
-#### `BlockRequest` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `startRow` | `number` | the first row, inclusive |
-| `endRow` | `number` | the last, exclusive |
-| `sortModel` | `Array&lt;{colId: string, sort: string}&gt;` |  |
-| `filterModel` | `Object&lt;string, Object&gt;` |  |
-| `quickFilter` | `string` |  |
-| `rowGroupCols` | `string[]` | the row group columns, outermost first |
-| `groupKeys` | `string[]` | the members of the level asked for (its parents' values); [] for the top |
-| `valueCols` | `Array&lt;{colId: string, aggFunc: string}&gt;` |  |
-| `pivotCols` | `string[]` |  |
-| `pivotMode` | `boolean` |  |
-| `[treeData]` | `boolean` | tree data: groupKeys is the path of the node whose children are asked ([] for the top) |
-| `[signal]` | `AbortSignal` |  |
-
-#### `BlockAnswer` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `rows` | `Object[]` | the rows of the block (a group level's rows are its members: {[groupCol]: value, childCount, ...figures}) |
-| `[rowCount]` | `number` | how many rows the level has, when known (else the model grows as blocks come back short) |
-
-#### `Datasource` : `Object`
-
-A data source: the one function the model calls.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `getRows` | `function(BlockRequest): Promise&lt;BlockAnswer&gt;` |  |
-
-#### `TreeNode` : `Object`
-
-A tree node.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `number` |  |
-| `path` | `string[]` | the keys from the top |
-| `depth` | `number` | path length less one |
-| `row` | `number` | the row number it carries, or -1 for a node no row names |
-| `children` | `TreeNode[]` |  |
-| `aggregates` | `Object&lt;string, *&gt;` | a node without a row: its figures by column id |
-| `serverCols` | `string[]` | the columns whose figures are the server's |
-| `pendingServer` | `string[]` | those still waiting |
-
-#### `WellValue` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `colId` | `string` |  |
-| `aggFunc` | `string` | its function (custom: a formula) |
-| `[args]` | `Array&lt;(string\|number)&gt;` | the function's arguments after the field (wavg: the weight field's id; percentile: q) |
-| `[formula]` | `string` | a custom formula (Rachana, or a custom function's call), the measure's text as written |
-| `[as]` | `string` | its label |
-| `[showAs]` | `string` | how the server shows it (pct-grand, rank, diff:1:MONTH) |
-
-#### `Hierarchy` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` | MGMT |
-| `title` | `string` | Management |
-| `levels` | `Array&lt;{id: string, label: string}&gt;` | its level fields, top first (MGMT.DIVISION, MGMT.DESK, MGMT.BOOK) |
+| `[content]` | `function(Object): (Node\|string\|Array)` | a cell's drawn value (default: its text) |
+| `[tone]` | `function(Object): string` | a cell's tone class, with its leading space (default: ' t-&lt;tone&gt;' or '') |
+| `[rowAttrs]` | `function(Object, number): Object` | extra attributes on a plain table's row (null and false are left out) |
 
 ## drishti-tree
 

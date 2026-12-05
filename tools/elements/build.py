@@ -420,13 +420,26 @@ def closure(names: list[str], specs: dict) -> list[str]:
 
 
 def legacy_entry_text(name: str, spec: dict) -> str:
-    """The entry module of a legacy name: a real ES module that re-exports the fine libraries' entries (never edited by hand)."""
-    lines = []
-    for member in spec["legacy"]:
+    """The entry module of a legacy name: a real ES module that re-exports the fine libraries' entries (never edited by hand), and an ``install``
+    that runs theirs (each old bundle had one; the members installed themselves as they loaded, and what they define they define once)."""
+    lines, spaces = [], []
+    for i, member in enumerate(spec["legacy"]):
         mspec = known()[member][1]
         lines.append(f"export * from '../../{member}/{mspec['entry']}';")
+        spaces.append(f"import * as m{i} from '../../{member}/{mspec['entry']}';")
+    ns = ", ".join(f"m{i}" for i in range(len(spec["legacy"])))
     return (gen_header(f"{name}: the old name, as a module", "the `legacy` list of its manifest")
-            + "/* A page that still names this library gets the names of the libraries that replaced it, from one file (the pack). */\n" + "\n".join(lines) + "\n")
+            + "/* A page that still names this library gets the names of the libraries that replaced it, from one file (the pack). */\n" + "\n".join(lines) + "\n"
+            + "\n".join(spaces) + "\n\n/**\n * Starts the libraries this old name holds (the pack calls it when it loads; each was started as it loaded, and defines what it defines once).\n"
+            " * @param {Window} root\n * @returns {void}\n */\n"
+            f"export function install(root) {{ [{ns}].forEach((m) => {{ if (m.install) {{ m.install(root); }} }}); }}\n")
+
+
+def legacy_sheets_text(target: str, spec: dict) -> str:
+    """An old name's style sheet: the fine sheets it was cut into, in the order they were cut, the licence header of the first only."""
+    parts = [(ROOT / s).read_text(encoding="utf-8") for s in spec["legacySheets"][target]]
+    h = header()
+    return parts[0] + "".join(x[len(h):] if x.startswith(h) else x for x in parts[1:])
 
 
 def check_pack(name: str, spec: dict, specs: dict) -> list[str]:
@@ -506,7 +519,9 @@ def gen_manifest(m: dict) -> str:
             for k, v in spec["parts"].items():
                 if v.get("alias"):
                     libs[name]["parts"][k]["alias"] = list(v["alias"])
-    body = json.dumps({"elements": m["elements"], "libraries": libs}, indent=2, ensure_ascii=False)
+    # one line per library (the runtime table is read by machines; 50 libraries in indented JSON would cost the core 8 KB it has not got)
+    rows = ",\n".join(f"    {json.dumps(n)}: {json.dumps(v, ensure_ascii=False)}" for n, v in libs.items())
+    body = '{\n  "elements": ' + json.dumps(m["elements"]) + ',\n  "libraries": {\n' + rows + "\n  }\n}"
     return (gen_header("The Elements manifest: every library, its files and what it requires (and the one version of Elements)", "elements/drishti_elements.json")
             + "\n/** The libraries of Drishti Elements by name (all at the one Elements version, `elements`): bundle and entry (relative to the elements folder), global name, the\n"
             " *  libraries each requires, the style sheets and the vendored engine's scripts (both relative to the static root) it needs, and the\n"
@@ -606,6 +621,8 @@ def outputs() -> dict[Path, str]:
     for name, spec in m["libraries"].items():
         if spec.get("legacy"):                           # an old name's entry module is generated from its pack list
             out[ELEMENTS / name / spec["entry"]] = legacy_entry_text(name, spec)
+            for target in spec.get("legacySheets") or {}:   # and its style sheet is the concatenation of the fine ones it was cut into
+                out[ROOT / target] = legacy_sheets_text(target, spec)
         out[ELEMENTS / name / bundle_name(name)] = None  # rendered after the generated modules are in place
     return out
 

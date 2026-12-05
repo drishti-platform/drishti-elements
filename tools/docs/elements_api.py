@@ -128,6 +128,8 @@ def exports_of(entry: Path) -> list[tuple[str, Path]]:
     """(name, module) for every name the entry re-exports, in order (the module that declares it); plus the entry's own declarations."""
     text = entry.read_text(encoding="utf-8")
     out = []
+    for m in re.finditer(r"^export\s*\*\s*from\s*'([^']+)'", text, re.M):                      # a legacy name's entry: everything its members export
+        out += exports_of((entry.parent / m.group(1)).resolve())
     for m in EXPORT_LIST.finditer(text):
         for part in m.group(1).split(","):
             part = part.strip()
@@ -280,6 +282,11 @@ def render(libs: list[tuple[str, dict, list[dict], list[dict]]]) -> str:
         out.append(f"Bundle `elements/{name}/drishti_{name[len('drishti-'):].replace('-', '_')}.js`, global "
                    f"`Drishti.elements.{name[len('drishti-'):].replace('-', '_')}`" + (f"; requires {', '.join(spec['requires'])}" if spec.get("requires") else "") + ".")
         out.append("")
+        if spec.get("legacy"):                                    # an old name documents nothing twice: its names are its members'
+            out.append("The old name of " + ", ".join(f"[{m}](#{m})" for m in spec["legacy"]) + ": one file holding them all, with the names they export together "
+                       "(documented there, once).")
+            out.append("")
+            continue
         by_module: dict[str, list[dict]] = {}
         for s in syms:
             by_module.setdefault(s["module"], []).append(s)
@@ -356,7 +363,10 @@ def build() -> tuple[str, list[str], str, str, str]:
                 s = symbol(sym_name, module, problems)
                 if s:
                     syms.append(s)
-        libs.append((name, spec, syms, typedefs(entry.parent)))
+        types = typedefs(entry.parent)
+        for member in spec.get("legacy") or []:                  # a legacy name documents what its members do, as it did before they were cut
+            types += typedefs((ELEMENTS / member / "src").resolve())
+        libs.append((name, spec, syms, types))
     cat_data = elements_catalogue.catalogue(ROOT, manifest, libs)
     cat = elements_catalogue.script(cat_data, HEADER)
     guide = AG_GUIDE.read_text(encoding="utf-8") if AG_GUIDE.is_file() else ""

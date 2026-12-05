@@ -21,7 +21,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../../elements/drishti-grid/src/drishti_index.js';
 import * as C from '../../elements/drishti-core/src/drishti_index.js';
-import { fieldGroups } from '../../elements/drishti-grid/src/drishti_grid-fields.js';
+import { fieldGroups } from '../../elements/drishti-grid-view/src/drishti_grid-fields.js';
 
 const ALL = ['sum', 'count', 'count_distinct', 'avg', 'wavg', 'min', 'max', 'median', 'percentile', 'var_samp', 'stddev_samp'];
 const COLS = [
