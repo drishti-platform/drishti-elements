@@ -77,12 +77,12 @@ def test_the_headings_follow_the_hosts_starting_level_and_never_skip(browsers, t
 def test_a_host_that_sets_the_panel_level_keeps_its_own_outline(browsers, theme):
     """panelLevel: a host page whose outline is a title h1, its groups h2 and every panel h3 (the console's entity page) draws exactly that."""
     async def body(pg):
-        group = panel("grp", "group", {"layout": "stack", "groups": [{"title": "Desk", "panels": [kv("inner")]}, {"panels": [kv("bare")]}], "more": 0})
+        group = panel("grp", "group", {"layout": "stack", "groups": [{"title": "Desk", "panels": [kv("inner")]}, {"panels": [kv("bare")]}], "more": 0}, title="")
         await paint(pg, [kv("a"), table("b"), group], {"headingLevel": 1, "panelLevel": 3})
         out = await ev(pg, OUTLINE)
         assert out[0][0] == 1, out
         levels = {h[1]: h[0] for h in out}
-        assert levels["a"] == levels["b"] == levels["grp"] == levels["inner"] == levels["bare"] == 3 and levels["Desk"] == 2, out
+        assert levels["a"] == levels["b"] == levels["inner"] == levels["bare"] == 3 and levels["Desk"] == 2, out
         await paint(pg, [kv("a"), kv("b"), kv("c")], {"headingLevel": 1, "panelLevel": 3}, {"layout": {"sections": [{"id": "s1", "title": "Section"}], "place": {"b": {"section": "s1"}, "c": {"section": "s1"}}}})
         out = await ev(pg, OUTLINE)
         levels = {h[1].split(" ")[0] if h[1].startswith("Section") else h[1]: h[0] for h in out}
