@@ -6,7 +6,11 @@
   "requires": [
     "drishti-core",
     "drishti-inputs",
-    "drishti-visual"
+    "drishti-visual",
+    "drishti-chart-core",
+    "drishti-chart-kinds",
+    "drishti-chart-panels",
+    "drishti-chart-vega"
   ],
   "css": [
     "elements/drishti-chart/drishti_chart.css"
@@ -28,7 +32,10 @@
     },
     "report": {
       "file": "drishti_chart-report.js",
-      "entry": "src/drishti_chart-report.js",
+      "alias": [
+        "drishti-chart-report"
+      ],
+      "css": [],
       "budget": {
         "js": 70000
       }
@@ -36,15 +43,21 @@
   },
   "indexOrder": 6,
   "budget": {
-    "js": 320000
+    "js": 324000
   },
   "legacySheets": {
     "elements/drishti-chart/drishti_chart.css": [
-      "elements/drishti-chart/drishti_chart-head.css",
+      "elements/drishti-chart-core/drishti_chart-head.css",
       "elements/drishti-visual/drishti_bullet.css",
-      "elements/drishti-chart/drishti_chart-print.css",
+      "elements/drishti-chart-core/drishti_chart-print.css",
       "elements/drishti-visual/drishti_bullet-forced.css",
-      "elements/drishti-chart/drishti_chart-tail.css"
+      "elements/drishti-chart-core/drishti_chart-tail.css"
     ]
-  }
+  },
+  "legacy": [
+    "drishti-chart-core",
+    "drishti-chart-kinds",
+    "drishti-chart-panels",
+    "drishti-chart-vega"
+  ]
 }

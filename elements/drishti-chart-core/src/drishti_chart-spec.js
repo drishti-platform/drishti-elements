@@ -72,11 +72,20 @@ export function registerKind(name, def, o) {
  */
 export function kindOf(name) { return registry.get(name) || null; }
 
+/** The kinds the chart's libraries bring, in the order they have always been listed (the studio's rail and the refusal of an unknown kind follow it); a library loaded before or after another does not move them. */
+const BUILT_IN = ['line', 'area', 'bar', 'scatter', 'bubble', 'histogram', 'waterfall', 'boxplot', 'heatmap', 'candlestick', 'pie', 'donut', 'gauge', 'treemap', 'sankey', 'radar', 'violin',
+  'ridgeline', 'curve', 'density', 'lollipop', 'trace3d', 'segmented', 'matrix', 'map', 'calendar', 'layer'];
+
 /**
  * The registered kinds in the order they were registered: name, label and family.
  * @returns {Array<{name: string, label: string, family: string, cartesian: boolean}>}
  */
-export function kindList() { return Array.from(registry.entries()).map(([n, d]) => ({ name: n, label: d.label, family: d.family, cartesian: !!d.cartesian })); }
+export function kindList() {
+  // the chart's own kinds keep their fixed order (BUILT_IN) whichever library registered them; the others follow in registration order
+  const rank = (n) => { const i = BUILT_IN.indexOf(n); return i < 0 ? BUILT_IN.length : i; };
+  return Array.from(registry.entries()).map(([n, d], at) => ({ name: n, label: d.label, family: d.family, cartesian: !!d.cartesian, at }))
+    .sort((a, b) => rank(a.name) - rank(b.name) || a.at - b.at).map(({ at, ...k }) => k);
+}
 
 const LEGENDS = ['bottom', 'top', 'right', 'none'];
 const ON_CLICK = ['explain', 'select', 'none'];

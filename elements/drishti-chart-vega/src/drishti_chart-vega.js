@@ -31,8 +31,7 @@
    names each feature with what to use instead (vegaLiteAlternative).
    Colours become tones (a red is "bad", a green "good", an orange "accent", a grey "muted", the rest "link"). d3 formats become
    drishti-core's (",.0f" is amount0, ".2%" pct2, "~s" compact). */
-import { compileCondition, rowsOf, num } from './drishti_chart-data.js';
-import { chartIn } from './drishti_chart-element.js';
+import { compileCondition, rowsOf, num, chartIn } from '../../drishti-chart-core/src/drishti_index.js';
 import { aggregate as reduceValues, aggFunc } from '../../drishti-core/src/drishti_index.js';
 
 /** What Vega-Lite names that drishti-core's aggregation engine names otherwise, and the one it lacks. */

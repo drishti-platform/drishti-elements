@@ -17,10 +17,7 @@
    (a term structure: the points ordered by tenor, curves compared by date) and density (counts in bins, square or hexagonal, usually binned
    by the server: the chart draws the bins it is given and never bins a million points itself). Each builds the engine's option, the data
    table and a one-line description like every kind. */
-import { registerKind } from './drishti_chart-spec.js';
-import { fieldOf, num, members } from './drishti_chart-data.js';
-import { textStyle, axisOf } from './drishti_chart-theme.js';
-import { rowId, frame, xAxisOf, yAxisOf, buildSeriesChart, heatScale } from './drishti_chart-kinds.js';
+import { registerKind, fieldOf, num, members, textStyle, axisOf, rowId, frame, xAxisOf, yAxisOf, buildSeriesChart, heatScale } from '../../drishti-chart-core/src/drishti_index.js';
 
 /**
  * A Gaussian kernel density estimate of numbers on a grid of points (Silverman's rule of thumb for the bandwidth unless given).

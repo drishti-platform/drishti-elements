@@ -179,7 +179,7 @@ def test_no_hand_written_html_escape_outside_drishti_core():
 # the chart studio hold none. A library's own internals (a grid's toolbar, a picker's day cell) are built part by part: they are counted,
 # the count only falls (lower HAND_MADE_IN_LIBRARIES when one moves onto Button) and a new one fails.
 HAND_BUTTON = re.compile(r"\bh\(\s*[\w.]+,\s*'button'|\bel\(\s*'button'|createElement\(\s*'button'\s*\)|\bmake\(\s*\w+,\s*'button'|<button\b")
-SCREENS = ["gallery/*.js", "elements/drishti-chart/src/drishti_chart-studio.js"]
+SCREENS = ["gallery/*.js", "elements/drishti-chart-core/src/drishti_chart-studio.js"]
 HAND_MADE_IN_LIBRARIES = 164   # the count only falls: spans (drishti_spans-view.js), guarded action and form (drishti_guarded-action.js, drishti_form.js) and views forms (drishti_views-forms.js) use Button / buttonEl
 
 

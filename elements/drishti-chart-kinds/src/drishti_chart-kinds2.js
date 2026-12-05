@@ -15,10 +15,7 @@
  */
 /* The general kinds without axes: pie and donut, gauge, treemap and sankey. Each builds the ECharts option, the data table, the legend
    and a description from a normalised spec and its rows, without a page. */
-import { registerKind } from './drishti_chart-spec.js';
-import { fieldOf, num, members } from './drishti_chart-data.js';
-import { toneColour, textStyle } from './drishti_chart-theme.js';
-import { rowId } from './drishti_chart-kinds.js';
+import { registerKind, fieldOf, num, members, toneColour, textStyle, rowId } from '../../drishti-chart-core/src/drishti_index.js';
 
 function base(th) { return { animationDuration: 260, textStyle: textStyle(th), color: th.palette, tooltip: { trigger: 'item', confine: true } }; }
 

@@ -1,0 +1,15 @@
+{
+  "name": "drishti-chart-kinds",
+  "title": "The other kinds of the chart: part-to-whole and flow (pie, donut, gauge, treemap, sankey), distribution (radar, violin, ridgeline, curve, density), sequence and generic (lollipop, the 3D trace, segmented, matrix) and the calendar heatmap",
+  "summary": "Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-chart-core"
+  ],
+  "css": [],
+  "indexOrder": 6,
+  "budget": {
+    "js": 39000
+  }
+}

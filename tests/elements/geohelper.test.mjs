@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createGeoHelper, geoHelper, buildGeoOption } from '../../elements/drishti-chart/src/drishti_geohelper.js';
-import { drawMap } from '../../elements/drishti-chart/src/drishti_chart-panel-draw.js';
+import { drawMap } from '../../elements/drishti-chart-panels/src/drishti_chart-panel-draw.js';
 
 const MAPS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'vendor', 'echarts', 'maps') + path.sep;
 const read = (u) => Promise.resolve(JSON.parse(fs.readFileSync(u, 'utf8')));

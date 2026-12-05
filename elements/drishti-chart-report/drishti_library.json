@@ -1,0 +1,15 @@
+{
+  "name": "drishti-chart-report",
+  "title": "A report page's visuals: the charts of a report drawn from the server's answers, the map visual, the sparkline under a card's figure, the option charts a host gives, and the option of Chart any table. Loaded on demand",
+  "summary": "A report page's charts, drawn from the server's answers (loaded on demand)",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-chart-core"
+  ],
+  "css": [],
+  "indexOrder": 6,
+  "budget": {
+    "js": 69000
+  }
+}
