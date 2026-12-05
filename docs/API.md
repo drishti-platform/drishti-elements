@@ -2282,7 +2282,7 @@ Registers a library that lives outside the manifest (a host's own, or a domain m
 | Parameter | Type | Meaning |
 |---|---|---|
 | `name` | `string` | for example "drishti-extra" |
-| `o` | `{base: string, entry: string, bundle: string, requires: string[], css: string[], scripts: string[], module: string}` | base: the folder holding the bundle (default: the elements folder); bundle: the file below it ("drishti-extra/drishti_extra.js", `entry` is the same thing under its older name); requires: library names; css and scripts: addresses below the static root; module: the module it belongs to |
+| `o` | `{base: string, entry: string, bundle: string, requires: string[], uses: string[], provides: Object&lt;string, string[]&gt;, legacy: string[], css: string[], scripts: string[], module: string}` | base: the folder holding the bundle (default: the elements folder); bundle: the file below it ("drishti-extra/drishti_extra.js", `entry` is the same thing under its older name); requires: library names; uses: libraries it may load by name at run time; provides: the registry points and names it adds as it loads ({"views.kind": ["gauge"]}), which need() follows to it; legacy: the libraries its one file holds (a pack, so they are not fetched again); css and scripts: addresses below the static root; module: the module it belongs to |
 
 Returns `void`.
 
@@ -2390,6 +2390,104 @@ Adds a style sheet to the page once (a vendored engine's).
 | `href` | `string` |  |
 
 Returns `void`.
+
+#### `providerLibraries(point)`
+
+Who provides the names of a registry point, from the manifest and from register(): { name: [libraries] }. Reads the table, loads nothing.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `point` | `string` | for example "tree.layout" |
+
+Returns `Object&lt;string, string[]&gt;`.
+
+### drishti_registry.js
+
+#### `provide(point, name, value, o)`
+
+A feature library adds something to a point as it loads. The first registration of a name is kept (a bundle loaded twice, or a pack and a single library, register once); `replace` lets a host override on purpose.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `point` | `string` | for example "tree.layout" |
+| `name` | `string` | for example "grid" |
+| `value` | `*` | what the point's owner reads (a function, a table) |
+| `[o]` | `{replace: boolean}` |  |
+
+Returns `boolean`: true when the value was stored.
+
+#### `provided(point, name)`
+
+What is on the page under a point and a name now, or undefined. Never loads anything.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `point` | `string` |  |
+| `name` | `string` |  |
+
+Returns `*`.
+
+#### `need(point, name)`
+
+Asks for what a point's owner needs: answers at once when it is on the page, else loads the library the manifest says provides it (a host's own, from register({ provides })) and answers with it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `point` | `string` |  |
+| `name` | `string` |  |
+
+Returns `Promise&lt;*&gt;`: rejected, in words, when no library provides it.
+
+#### `providers(point)`
+
+The names known under a point, loaded or not (the manifest's and the page's), in the order first seen.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `point` | `string` |  |
+
+Returns `string[]`.
+
+### drishti_words.js
+
+#### `defineWords(language, table)`
+
+Adds a language's words (a locale library calls it as it loads); a key already defined keeps its text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `language` | `string` | for example "fr" |
+| `table` | `Object&lt;string, string&gt;` | key -&gt; text, with {name} places |
+
+Returns `void`.
+
+#### `language()`
+
+The language the words are said in (default "en").
+
+Returns `string`.
+
+#### `setLanguage(language)`
+
+Sets the language of the words said from now on.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `language` | `string` |  |
+
+Returns `void`.
+
+#### `words(key, fallback, vars)`
+
+A key's text in the current language, then in English, then the fallback, then the key; {name} places filled from `vars`.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `string` | for example "grid.noRows" |
+| `[fallback]` | `string` | the text the library carries itself |
+| `[vars]` | `Object&lt;string, *&gt;` |  |
+
+Returns `string`.
 
 ### drishti_filters.js
 

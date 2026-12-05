@@ -18,7 +18,7 @@
 What each test shows, and what a later package may change without touching it:
 
 * the API surface of each of the 10 bundles and 16 part files (the old names answer with the same names of the same types);
-* the TypeScript declarations as the distribution writes them;
+* the TypeScript declarations as the distribution writes them (names may be added, none changed or removed);
 * every style sheet byte for byte (the old sheets, whether kept or generated from the fine ones);
 * every bundle within 2% of its 3.6.0 size, and the eager closures (JS, sheets, engine) the same;
 * every module body of 3.6.0 present, identical, in the tree (``moved.py``), except the modules the package lists in
@@ -74,13 +74,23 @@ def test_every_old_name_answers_with_the_same_api():
     assert not problems, "\n".join(problems[:30])
 
 
+def only_added(then: str, now: str) -> bool:
+    """The declarations of 3.6.0 are all there, unchanged and in order; a package may ADD (a new export of the core: the registry)."""
+    import difflib
+    import re
+    # M02a: register()'s options gained three optional fields; a line is the 3.6.0 line once they are taken out
+    now = re.sub(r"(?:uses|provides|legacy): [^;]+; ", "", now)
+    ops = difflib.SequenceMatcher(None, then.splitlines(), now.splitlines(), autojunk=False).get_opcodes()
+    return all(tag in ("equal", "insert") for tag, *_ in ops)
+
+
 @pytest.mark.static
 def test_the_declarations_are_the_same():
     now = baseline.declarations(ROOT)
     problems = []
     for f in sorted((FIX / "declarations").rglob("*.d.ts")):
         rel = "elements/" + f.relative_to(FIX / "declarations").as_posix()
-        if now.get(rel) != f.read_text(encoding="utf-8"):
+        if not only_added(f.read_text(encoding="utf-8"), now.get(rel) or ""):
             problems.append(rel)
     assert not problems, "declarations differ from 3.6.0: " + ", ".join(problems)
 
@@ -142,7 +152,7 @@ def test_the_move_proof_accepts_a_move_and_new_import_lines(tmp_path):
     head = moved.HEADER.match(text).group(0)                  # the licence header stays first; the imports and exports are other lines
     other.write_text(head + "import { x } from './drishti_other.js';\nexport { y };\n" + text[len(head):], encoding="utf-8")
     src.unlink()
-    assert not moved.missing(fixture("bodies.json"), moved.bodies_of_tree(tree)), "a moved module, with other import and export lines, is a move"
+    assert not moved.missing(fixture("bodies.json"), moved.bodies_of_tree(tree), allowed()), "a moved module, with other import and export lines, is a move"
 
 
 @pytest.mark.static
@@ -152,9 +162,9 @@ def test_the_move_proof_catches_a_changed_a_lost_and_a_comment_edited_module(tmp
     (tree / changed).write_text((tree / changed).read_text(encoding="utf-8") + "\nconst planted = 1;\n", encoding="utf-8")
     (tree / lost).unlink()
     (tree / commented).write_text((tree / commented).read_text(encoding="utf-8").replace("/**", "/** ", 1), encoding="utf-8")
-    got = moved.missing(fixture("bodies.json"), moved.bodies_of_tree(tree))
+    got = moved.missing(fixture("bodies.json"), moved.bodies_of_tree(tree), allowed())
     assert set(got) == {changed, lost, commented}, got
-    assert moved.missing(fixture("bodies.json"), moved.bodies_of_tree(tree), {changed, lost, commented}) == [], "an allowed module is not reported"
+    assert moved.missing(fixture("bodies.json"), moved.bodies_of_tree(tree), allowed() | {changed, lost, commented}) == [], "an allowed module is not reported"
 
 
 @pytest.mark.static
@@ -162,10 +172,10 @@ def test_the_move_proof_tool_exits_one_on_a_loss(tmp_path):
     import subprocess
     tree = planted(tmp_path)
     (tree / "elements/drishti-core/src/drishti_dom.js").unlink()
-    cmd = [sys.executable, str(ROOT / "tools/elements/moved.py"), "--against", str(FIX / "bodies.json"), "--tree", str(tree)]
+    cmd = [sys.executable, str(ROOT / "tools/elements/moved.py"), "--against", str(FIX / "bodies.json"), "--tree", str(tree), "--allow-file", str(FIX / "changes.txt")]
     r = subprocess.run(cmd, capture_output=True, text=True)
     assert r.returncode == 1 and "drishti_dom.js" in r.stderr, r.stderr
-    assert subprocess.run(cmd[:-2] + ["--tree", str(ROOT)], capture_output=True, text=True).returncode == 0
+    assert subprocess.run(cmd[:-4] + ["--tree", str(ROOT)] + cmd[-2:], capture_output=True, text=True).returncode == 0
 
 
 @pytest.mark.spread

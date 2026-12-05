@@ -350,7 +350,7 @@ def build() -> tuple[str, list[str], str, str, str]:
     for name, spec in manifest["libraries"].items():
         entry = (ELEMENTS / name / spec["entry"]).resolve()
         syms = []
-        entries = [entry] + [(ELEMENTS / name / p["entry"]).resolve() for p in (spec.get("parts") or {}).values()]   # its parts' too
+        entries = [entry] + [(ELEMENTS / name / p["entry"]).resolve() for p in (spec.get("parts") or {}).values() if p.get("entry")]   # its parts' too (an alias part has the declarations of its libraries)
         for e in entries:
             for sym_name, module in exports_of(e):
                 s = symbol(sym_name, module, problems)

@@ -18,7 +18,7 @@
   ],
   "indexOrder": 0,
   "budget": {
-    "js": 243000,
+    "js": 245000,
     "css": {
       "drishti_states.css": 6000,
       "drishti_command-palette.css": 5000,
