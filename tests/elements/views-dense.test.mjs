@@ -100,7 +100,7 @@ test('the arrangement for a container width: narrow, medium, wide, and large onl
 
 test('a restricted cell is the one mask chip in a drawn cell, producer text or not, and never the producer text', async () => {
   const { makeDoc } = await import('../support/fake_dom.mjs');
-  const { drawnCell } = await import('../../elements/drishti-views/src/drishti_views-drawn.js');
+  const { drawnCell } = await import('../../elements/drishti-views-core/src/drishti_views-drawn.js');
   const doc = makeDoc(), ctx = { doc, messages: {} }, masked = { $masked: true, reason: 'desk' };
   const all = (n, out) => { out = out || [n]; (n.children || []).forEach((c) => { out.push(c); all(c, out); }); return out; };
   for (const how of ['spark', 'bullet', 'strip', 'chip', 'toned']) {
@@ -113,7 +113,7 @@ test('a restricted cell is the one mask chip in a drawn cell, producer text or n
 
 test('tiles, line and chips draw a restricted cell as the chip: not skipped, not a dash, not the producer text', async () => {
   const { makeDoc } = await import('../support/fake_dom.mjs');
-  const { PresentView } = await import('../../elements/drishti-views/src/drishti_views-present.js');
+  const { PresentView } = await import('../../elements/drishti-views-dense/src/drishti_views-present.js');
   const doc = makeDoc(), masked = { $masked: true, reason: 'desk' };
   const all = (n, out) => { out = out || [n]; (n.children || []).forEach((c) => { out.push(c); all(c, out); }); return out; };
   const chips = (n) => all(n).filter((x) => /(^|\s)drishti-mask(\s|$)/.test(x.className || '')).length;

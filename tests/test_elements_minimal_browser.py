@@ -76,6 +76,8 @@ def closure(name):
 def registered(name):
     """The libraries that are on the page afterwards: the closure, and what each pack in it holds (they register as themselves as the pack loads)."""
     out = list(closure(name))
+    if KERNEL not in out:                      # M10: a library that requires nothing (the specification, the icons) still runs on the page's kernel
+        out.insert(0, KERNEL)
     for n in list(out):
         out += [m for m in LIBS[n].get("legacy") or [] if m not in out]
     return out

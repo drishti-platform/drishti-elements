@@ -1,0 +1,18 @@
+{
+  "name": "drishti-views-pages",
+  "title": "The painters of contract 1.5's documents and states (group, prose, image, alert), the whole-page state and the actions of a table's rows",
+  "summary": "Page kinds: group, prose, image, alert, row actions and the submit bar",
+  "entry": "src/drishti_pages.js",
+  "requires": [
+    "drishti-core",
+    "drishti-views-core",
+    "drishti-views-kinds"
+  ],
+  "css": [
+    "elements/drishti-views-pages/drishti_views-pages.css"
+  ],
+  "budget": {
+    "js": 24000
+  },
+  "indexOrder": 10
+}

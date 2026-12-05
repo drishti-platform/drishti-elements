@@ -30,7 +30,7 @@ The build also writes the generated modules (the kernel's and the values'), each
 * drishti-values' ``src/drishti_formats-table.js`` the server's named formats (``data/formats.yaml``);
 * drishti-kernel's ``src/drishti_theme-table.js``   the themes and their colour tokens (``css/drishti_tokens.css``);
 * drishti-maps's ``src/drishti_world-regions.js``  the world's regions (``data/world-regions.yaml``);
-* drishti-views' ``src/drishti_views-schema.js``  the compact ViewModel schema (``tools/views/gen.py``, from the pinned copy of
+* drishti-views-spec's ``src/drishti_views-schema.js``  the compact ViewModel schema (``tools/views/gen.py``, from the pinned copy of
   drishti-rachana's ``spec/1/viewmodel.schema.json``).
 
 The module grammar the bundler accepts (anything else is refused with the file and line):
@@ -341,7 +341,7 @@ class Library:
                 "  var api = factory(lib);\n"
                 f"  libs[{json.dumps(self.name)}] = api; E[{json.dumps(short(self.name).replace('-', '_'))}] = api;\n"
                 "  if (typeof module === 'object' && module && module.exports) { module.exports = api; }\n"
-                "  if (api.install) { api.install(root); }\n"
+                + ("" if self.spec.get("autoInstall") is False else "  if (api.install) { api.install(root); }\n") +
                 "})(typeof window !== 'undefined' ? window : globalThis, function (__lib) {\n"
                 "  'use strict';\n"
                 "  var __m = {};\n"
@@ -466,9 +466,10 @@ PACK_REGISTRY = (
 PACK_BASE = (
     "  var cs = typeof document !== 'undefined' && document.currentScript;\n"
     "  if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\\/[^/]*(\\?.*)?$/, ''); }   /* .../elements/ */\n")
-def pack_member_fn(top: bool) -> str:
-    """The ``member`` function of a pack's (or an alias file's) prologue; ``top`` only in a pack (the old name is the file's module under Node)."""
-    return ("  function member(name, glob, needs, factory" + (", top" if top else "") + ") {\n"
+def pack_member_fn(top: bool, quiet: bool = False) -> str:
+    """The ``member`` function of a pack's (or an alias file's) prologue; ``top`` only in a pack (the old name is the file's module under Node); ``quiet`` only
+    where a member says ``autoInstall: false`` (its ``install`` is the page's to call, as it was when it was a part)."""
+    return ("  function member(name, glob, needs, factory" + (", top" if top else "") + (", quiet" if quiet else "") + ") {\n"
             "    if (libs[name]) { " + ("if (top && typeof module === 'object' && module) { module.exports = libs[name]; } " if top else "") + "return; }\n"
             "    var api = factory(function (n) {\n"
             "      if (libs[n]) { return libs[n]; }\n"
@@ -477,7 +478,7 @@ def pack_member_fn(top: bool) -> str:
             "    });\n"
             "    libs[name] = api; E[glob] = api;\n"
             + ("    if (top && typeof module === 'object' && module && module.exports) { module.exports = api; }\n" if top else "") +
-            "    if (api.install) { api.install(root); }\n"
+            "    if (" + ("!quiet && " if quiet else "") + "api.install) { api.install(root); }\n"
             "  }\n")
 
 
@@ -485,22 +486,25 @@ PACK_PROLOGUE = ("(function (root) {\n  'use strict';\n" + PACK_REGISTRY + PACK_
 PACK_EPILOGUE = "})(typeof window !== 'undefined' ? window : globalThis);\n"
 
 
-def pack_member(name: str, text: str, top: bool = False) -> str:
-    """A pack's library without its own wrapper (the pack's prologue does the registering once): its factory, called as ``member(...)``."""
+def pack_member(name: str, text: str, top: bool = False, quiet: bool = False, with_top: bool = False) -> str:
+    """A pack's library without its own wrapper (the pack's prologue does the registering once): its factory, called as ``member(...)``. ``quiet``: its
+    ``install`` is not run as it loads (``autoInstall: false``); ``with_top``: the file's ``member`` takes the ``top`` argument (a pack's does, an alias's does not)."""
     body = text[text.index(FACTORY_OPEN) + len(FACTORY_OPEN):].replace("  'use strict';\n", "", 1)     # the pack's own scope is strict already
     needs = re.search(r"^  var needs = (\{.*\});$", text, re.M).group(1)
-    return f"  member({json.dumps(name)}, {json.dumps(short(name).replace('-', '_'))}, {needs}, function (__lib) {{\n" + body[:-len("});\n")] + ("  }, true);\n" if top else "  });\n")
+    tail = "  }, true);\n" if top else (("  }, false, true);\n" if with_top else "  }, true);\n") if quiet else "  });\n")
+    return f"  member({json.dumps(name)}, {json.dumps(short(name).replace('-', '_'))}, {needs}, function (__lib) {{\n" + body[:-len("});\n")] + tail
 
 
 def render_pack(name: str, spec: dict, specs: dict) -> str:
     """A legacy library's file: each fine library (it registers as itself, through the pack's one prologue), then the old name's stub (it registers the union)."""
     members = check_pack(name, spec, specs)
-    texts = [pack_member(m, strip_header(Library(m, specs[m], specs).render())) for m in members]
+    quiet = any(specs[m].get("autoInstall") is False for m in members)
+    texts = [pack_member(m, strip_header(Library(m, specs[m], specs).render()), quiet=specs[m].get("autoInstall") is False, with_top=True) for m in members]
     own = pack_member(name, strip_header(Library(name, spec, specs).render()), True)
     version = manifest().get("elements") or own_manifest()["elements"]
     return (header() + f"/* {name} {version}: Drishti Elements. PACK: the old name is this one file: {', '.join(members)}, then the old name's own registration. A library whose\n"
             "   name is registered already keeps the first registration, so a page may mix old and new names. GENERATED by tools/elements/build.py. */\n"
-            + PACK_PROLOGUE + "".join(texts) + own + PACK_EPILOGUE)
+            + PACK_PROLOGUE.replace(pack_member_fn(True), pack_member_fn(True, quiet)) + "".join(texts) + own + PACK_EPILOGUE)
 
 
 def render_part_alias(name: str, spec: dict, part: str, specs: dict) -> str:
@@ -508,14 +512,15 @@ def render_part_alias(name: str, spec: dict, part: str, specs: dict) -> str:
     p = spec["parts"][part]
     own = set(closure([name] + list(spec.get("legacy") or []), specs))
     need = [n for n in closure(list(p["alias"]), specs) if n not in own]
-    texts = [pack_member(n, strip_header(Library(n, specs[n], specs).render())) for n in need]
+    quiet = any(specs[n].get("autoInstall") is False for n in need)
+    texts = [pack_member(n, strip_header(Library(n, specs[n], specs).render()), quiet=specs[n].get("autoInstall") is False) for n in need]
     version = manifest().get("elements") or own_manifest()["elements"]
     key = f"{name}:{part}"
     glob = short(name).replace("-", "_") + "_" + part
     return (header() + f"/* ALIAS {key} {version}: the part became {', '.join(p['alias'])}; the old key (libs[{json.dumps(key)}], Drishti.elements.{glob}) is the union of their APIs. GENERATED by tools/elements/build.py. */\n"
             "(function (root) {\n"
             "  'use strict';\n"
-            + PACK_REGISTRY + (pack_member_fn(False) + "".join(texts) if texts else "") +
+            + PACK_REGISTRY + (pack_member_fn(False, quiet) + "".join(texts) if texts else "") +
             f"  var key = {json.dumps(key)};\n"
             "  if (!libs[key]) {\n"
             f"    var api = {{ library: key, version: {json.dumps(version)} }};\n"
@@ -650,7 +655,7 @@ def gen_themes() -> str:
 
 
 def gen_views():
-    """tools/views/gen.py: drishti-views' compact ViewModel schema, from the pinned copy of drishti-rachana's specification."""
+    """tools/views/gen.py: drishti-views-spec's compact ViewModel schema, from the pinned copy of drishti-rachana's specification."""
     import importlib.util
     spec = importlib.util.spec_from_file_location("drishti_views_gen", HOME / "tools" / "views" / "gen.py")
     mod = importlib.util.module_from_spec(spec)
@@ -665,7 +670,7 @@ def outputs() -> dict[Path, str]:
     if "drishti-kernel" in m["libraries"]:               # a host's own libraries have no generated modules: only this project's kernel, values and chart do
         out = {kernel / "drishti_manifest.js": gen_manifest(m), values / "drishti_formats-table.js": gen_formats(), kernel / "drishti_theme-table.js": gen_themes()}
         out[ELEMENTS / "drishti-maps" / "src" / "drishti_world-regions.js"] = gen_world_regions()
-    if "drishti-views" in m["libraries"] and ELEMENTS == OWN_ELEMENTS:
+    if "drishti-views-spec" in m["libraries"] and ELEMENTS == OWN_ELEMENTS:
         views = gen_views()
         out[views.OUT] = views.render()
     if manifest_reader.library_files(ELEMENTS):          # the index is generated from the library manifests (a host's hand-written index is not)

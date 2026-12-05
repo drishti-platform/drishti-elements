@@ -23,7 +23,7 @@ import * as V from '../../elements/drishti-views/src/drishti_index.js';
 import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const SPEC = JSON.parse(readFileSync(new URL('../../elements/drishti-views/spec/drishti_viewmodel.schema.json', import.meta.url), 'utf8'));
+const SPEC = JSON.parse(readFileSync(new URL('../../elements/drishti-views-spec/spec/drishti_viewmodel.schema.json', import.meta.url), 'utf8'));
 
 test('the values a host gives: query text with or without ctl., or an object (a list joined with commas)', () => {
   assert.deepEqual(V.controlValues('legs=2&ctl.when=2026-01-01..'), { legs: '2', when: '2026-01-01..' });

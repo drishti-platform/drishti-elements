@@ -1,0 +1,14 @@
+{
+  "name": "drishti-views-kinds",
+  "title": "The standard kinds of contract 1 beyond words: tables, ladders and pivots, tabs, the page kinds, charts and maps (the chart engine loaded only when a view has a chart) and the kinds that read a dataset or a flow",
+  "summary": "The standard kinds: tables, charts, tabs, data kinds, page kinds",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-views-core"
+  ],
+  "budget": {
+    "js": 58000
+  },
+  "indexOrder": 9
+}

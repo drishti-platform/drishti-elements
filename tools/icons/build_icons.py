@@ -12,7 +12,7 @@
 # copyright holder.
 #
 # See the LICENSE file in the root of this repository.
-"""Writes the icon data of drishti-views' icons part: ``elements/drishti-views/src/drishti_icons-data.js``.
+"""Writes the icon data of drishti-views' icons part: ``elements/drishti-icons/src/drishti_icons-data.js``.
 
 One mapping table, owned by Drishti Rachana (``spec/1/icons.yaml``: Rachana name -> Bootstrap Icons id), is copied here verbatim as
 ``tools/icons/rachana-icons.yaml``. Beside it ``tools/icons/extra-icons.txt`` lists the Bootstrap Icons ids a host draws by id without a Rachana name
@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TABLE = ROOT / "tools" / "icons" / "rachana-icons.yaml"
 EXTRA = ROOT / "tools" / "icons" / "extra-icons.txt"
 VENDOR = ROOT / "vendor" / "bootstrap-icons"
-OUT = ROOT / "elements" / "drishti-views" / "src" / "drishti_icons-data.js"
+OUT = ROOT / "elements" / "drishti-icons" / "src" / "drishti_icons-data.js"
 HEADER = """/*
  * Drishti Elements
  *

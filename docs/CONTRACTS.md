@@ -88,12 +88,12 @@ the row count.
 ## The ViewModel (drishti-views)
 
 A screen a server sends to `paint(el, viewModel)` is a **ViewModel**, contract 1.x. Its one home is drishti-rachana's
-`spec/1/viewmodel.schema.json`; drishti-views carries a byte-for-byte copy (`elements/drishti-views/spec/drishti_viewmodel.schema.json`)
+`spec/1/viewmodel.schema.json`; drishti-views carries a byte-for-byte copy (`elements/drishti-views-spec/spec/drishti_viewmodel.schema.json`)
 whose hash is pinned beside it, and `python3 tools/views/gen.py --sync <drishti-rachana checkout>` takes a new one. A view's `contract`
 is `major.minor`: the painter draws major 1, ignores what a newer minor adds (an unknown field, an unknown word, an unknown kind is drawn
 as a titled panel that says so) and refuses another major in words. A live view's frames are `{seq, generation, patches}` with the ops
 `strip`, `panel`, `provenance`, `deleted` and `restored`; frames are applied in `seq` order and an older one is dropped. The
-conformance vectors (`elements/drishti-views/spec/drishti_vectors.json`) say what a validator answers for valid and invalid views and
+conformance vectors (`elements/drishti-views-spec/spec/drishti_vectors.json`) say what a validator answers for valid and invalid views and
 frames. Contract 1.3 (the painter's) adds a mask's reason and the host's reason words: `ViewModel.maskReasons` (`{word: words}`) is registered
 for every chip the view draws, and a `Cell.masked` (`{"$masked": true, "reason"?}`) is drawn as drishti-core's mask chip ("Restricted: <words>",
 the plain mask for a reason the view does not list); `PanelView.notices` (tones `muted`, `ok`, `warn`, `bad`) are the panel's status line, and

@@ -16,7 +16,7 @@
    form is tested in test_views_threads_browser.py. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ThreadsModel, timeOf, THREAD_ROW } from '../../elements/drishti-views/src/drishti_threads-model.js';
+import { ThreadsModel, timeOf, THREAD_ROW } from '../../elements/drishti-views-threads/src/drishti_threads-model.js';
 
 const msgs = [
   { id: 'a2', thread: 'T1', author: 'ann', at: '2026-12-01T10:05:00Z', body: 'second' },

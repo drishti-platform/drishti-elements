@@ -38,7 +38,7 @@
     }));
     return H.handle.ready;
   };
-  fetch('spec/drishti_vectors.json').then((r) => r.json()).then((vec) => {
+  fetch('../drishti-views-spec/spec/drishti_vectors.json').then((r) => r.json()).then((vec) => {
     H.vectors = vec;
     const pick = document.getElementById('hx-pick'), id = q.get('view') || 'V001';
     vec.views.forEach((v) => { const o = document.createElement('option'); o.value = v.id; o.textContent = v.id + ' · ' + v.about; o.selected = v.id === id; pick.appendChild(o); });

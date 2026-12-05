@@ -76,7 +76,19 @@ client, trees, graphs and a designer kit. No framework, no build step, no CDN, a
 | [`drishti-events-inspector`](docs/API.md#drishti-events-inspector) | The events inspector on drishti-grid (loaded on demand) | `drishti-core`, `drishti-events-core` |
 | [`drishti-events-link`](docs/API.md#drishti-events-link) | Events with a server: connection, outbox, sequence, transports, status, the shared hub | `drishti-core`, `drishti-events-core` |
 | [`drishti-events-mock`](docs/API.md#drishti-events-mock) | The events mock server and MockTabs (loaded on demand) | `drishti-core`, `drishti-events-core`, `drishti-events-link` |
-| [`drishti-views`](docs/API.md#drishti-views) | Whole screens from a ViewModel: the specification and its validator, the painter and every kind (tables, dense screens, threads and board, select: multi), live frames, &lt;elements-view&gt;, the builders | `drishti-core` |
+| [`drishti-icons`](docs/API.md#drishti-icons) | The icon library | nothing |
+| [`drishti-views`](docs/API.md#drishti-views) | Whole screens from a ViewModel: the specification and its validator, the painter and every kind (tables, dense screens, threads and board, select: multi), live frames, &lt;elements-view&gt;, the builders | `drishti-core`, `drishti-views-spec`, `drishti-views-core`, `drishti-views-kinds` |
+| [`drishti-views-core`](docs/API.md#drishti-views-core) | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `drishti-core`, `drishti-views-spec` |
+| [`drishti-views-kinds`](docs/API.md#drishti-views-kinds) | The standard kinds: tables, charts, tabs, data kinds, page kinds | `drishti-core`, `drishti-views-core` |
+| [`drishti-views-shell`](docs/API.md#drishti-views-shell) | The page chrome: the Shell and &lt;elements-shell&gt; | `drishti-core`, `drishti-views-core` |
+| [`drishti-views-spec`](docs/API.md#drishti-views-spec) | The contract of views: schema, validator and builders (no DOM) | nothing |
+| [`drishti-views-board`](docs/API.md#drishti-views-board) | Board: cards in columns and lanes | `drishti-core`, `drishti-views-core` |
+| [`drishti-views-dense`](docs/API.md#drishti-views-dense) | Dense screens: tiles, a line or chips | `drishti-core`, `drishti-views-core` |
+| [`drishti-views-makers`](docs/API.md#drishti-views-makers) | Makers: pivot, drill and the painters of the dataset and flow kinds | `drishti-core`, `drishti-views-core`, `drishti-views-kinds` |
+| [`drishti-views-overlays`](docs/API.md#drishti-views-overlays) | Overlays: dialogs, drawers, the form answer, menus | `drishti-core`, `drishti-views-core` |
+| [`drishti-views-pages`](docs/API.md#drishti-views-pages) | Page kinds: group, prose, image, alert, row actions and the submit bar | `drishti-core`, `drishti-views-core`, `drishti-views-kinds` |
+| [`drishti-views-tabletools`](docs/API.md#drishti-views-tabletools) | Table tools: the table as a tree, the column menu | `drishti-core`, `drishti-views-core`, `drishti-views-kinds` |
+| [`drishti-views-threads`](docs/API.md#drishti-views-threads) | Threads: a discussion over a dataset | `drishti-core`, `drishti-views-core` |
 
 <!-- /libraries -->
 

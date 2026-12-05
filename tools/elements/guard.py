@@ -240,7 +240,7 @@ def kernel_and_cores(root: Path) -> list[str]:
         fam = family(n)
         if not fam:
             continue
-        own = [x for x in libs if x != n and not libs[x].get("legacy") and (x == fam or x.startswith(fam + "-"))]    # an old name that is a pack is no feature: it is the family's name as a word
+        own = [x for x in libs if x != n and not libs[x].get("legacy") and not x.endswith("-spec") and (x == fam or x.startswith(fam + "-"))]    # an old name that is a pack is no feature: it is the family's name as a word; a spec is the contract the core stands on (M10), not a feature
         for r in s.get("requires") or []:
             if r in own:
                 out.append(f"{n} requires {r}, a library of its own family: the features name the core, never the reverse")

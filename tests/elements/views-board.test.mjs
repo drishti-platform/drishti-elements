@@ -15,7 +15,7 @@
    partial set as the total), the cards a transaction moves. The drawn form is tested in test_views_board_browser.py. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BoardModel, OTHER } from '../../elements/drishti-views/src/drishti_board-model.js';
+import { BoardModel, OTHER } from '../../elements/drishti-views-board/src/drishti_board-model.js';
 
 const rows = [
   { id: 1, status: 'todo', team: 'a', t: 'one' }, { id: 2, status: 'doing', team: 'a', t: 'two' }, { id: 3, status: 'todo', team: 'b', t: 'three' },

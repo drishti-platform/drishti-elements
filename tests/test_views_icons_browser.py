@@ -33,12 +33,12 @@ RES = "performance.getEntriesByType('resource').map((e) => e.name.split('/').pop
 def test_a_page_with_no_icon_never_loads_the_icons_part_and_one_icon_loads_it_once_without_the_pages_part(browsers):
     async def body(pg):
         await paint(pg, [kv("plain")])
-        assert "drishti_views-icons.js" not in await pg.evaluate(RES)
+        assert "drishti_icons.js" not in await pg.evaluate(RES)
         await paint(pg, [kv("a", icon="limit"), kv("b", icon="breach"), kv("c", icon="gene")])
         await pg.wait_for_function("() => document.getElementById('hx-view').shadowRoot.querySelectorAll('svg[data-icon]').length >= 3", timeout=15000)
         loaded = await pg.evaluate(RES)
-        assert loaded.count("drishti_views-icons.js") == 1
-        assert "drishti_views-pages.js" not in loaded                                    # the painter asks the icons part directly
+        assert loaded.count("drishti_icons.js") == 1
+        assert "drishti_views_pages.js" not in loaded and "drishti_views-pages.js" not in loaded                                    # the painter asks the icons part directly
         assert await ev(pg, "[...R.querySelectorAll('svg[data-icon]')].map((s) => s.dataset.icon).sort()") == ["breach", "gene", "limit"]
         assert await no_issues(pg) == 0, await no_issues(pg)
     run(browsers, body, "view=V001")
@@ -112,7 +112,7 @@ def test_the_shell_draws_the_models_icon_names_as_svg_by_name_or_id_and_loads_th
           return ids.filter((n) => I.hasIcon(n)).map((n) => [n, [...root.querySelectorAll('.dsh-ic[data-icon="' + n + '"] svg path')].every((p) => p.getAttribute('d') === I.iconEl(n).querySelector('path').getAttribute('d'))]); }""", got["ids"])
         assert names and all(ok for _, ok in names), names                              # a name draws its own glyph, not the nearest of the set
         loaded = await pg.evaluate(RES)
-        assert loaded.count("drishti_views-icons.js") == 1 and "drishti_views-pages.js" not in loaded
+        assert loaded.count("drishti_icons.js") == 1 and "drishti_views_pages.js" not in loaded and "drishti_views-pages.js" not in loaded
     SH.run(browsers, body)
 
 

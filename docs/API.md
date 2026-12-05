@@ -69,7 +69,19 @@ version above (not Drishti's own).
 | [drishti-events-inspector](#drishti-events-inspector) | The events inspector: the live topics, the flow and the trace of a drishti-events Events, on drishti-grid (loaded on demand) |
 | [drishti-events-link](#drishti-events-link) | Events with a server: the connection (WebSocket or Server-Sent Events), reconnect with backoff and heartbeat, the outbox, the sequence, the status words and badge, the shared hub (a SharedWorker, else the leader tab) and connect() |
 | [drishti-events-mock](#drishti-events-mock) | The mock server of drishti-events and MockTabs (several Events in one page joined as if they were tabs), for tests and demos with no server |
+| [drishti-icons](#drishti-icons) | The one icon library of Drishti Elements: one set (Bootstrap Icons, MIT), drawn as aria-hidden SVG in the colour of the text beside it, on a 16 by 16 grid; Rachana's closed set of icon names names them semantically, a host may draw any Bootstrap Icons id |
 | [drishti-views](#drishti-views) | Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the fluent builders of views and frames; the registry of panel kinds |
+| [drishti-views-core](#drishti-views-core) | The painter of views: paint and its handle, the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order), the cells, the state and the patches, the controls and the forms, the datasets, the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the registry of panel kinds (the kinds of words and the form are its own) |
+| [drishti-views-kinds](#drishti-views-kinds) | The standard kinds of contract 1 beyond words: tables, ladders and pivots, tabs, the page kinds, charts and maps (the chart engine loaded only when a view has a chart) and the kinds that read a dataset or a flow |
+| [drishti-views-shell](#drishti-views-shell) | The page chrome (the Shell and &lt;elements-shell&gt;) drawn from a host's shell model and a view's page asks |
+| [drishti-views-spec](#drishti-views-spec) | The specification of views: the pinned copy of contract 1.x (drishti-rachana's spec/1/viewmodel.schema.json), its validator (normal and strict, the bounds, the refused keys) and the fluent builders of views and frames. No DOM, no other library: it runs under Node and on a server as in a page |
+| [drishti-views-board](#drishti-views-board) | A board of cards in columns and lanes |
+| [drishti-views-dense](#drishti-views-dense) | A table panel drawn as tiles, a line or chips (layout.place[panel].present) |
+| [drishti-views-makers](#drishti-views-makers) | The pivot kind, the drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board) |
+| [drishti-views-overlays](#drishti-views-overlays) | Dialogs and drawers over the view (contract 1.5, part B), the form answer, the form fields of password, checklist, radio, file, code and hidden, and an action's menu |
+| [drishti-views-pages](#drishti-views-pages) | The painters of contract 1.5's documents and states (group, prose, image, alert), the whole-page state and the actions of a table's rows |
+| [drishti-views-tabletools](#drishti-views-tabletools) | The host's tableTools: a table with children drawn as drishti-tree's tree grid or org chart, and a table's column menu (sort, hide, pin) |
+| [drishti-views-threads](#drishti-views-threads) | Threaded discussion over a dataset |
 
 ## drishti-app
 
@@ -26087,54 +26099,83 @@ The options of a MockServer.
 | `[can]` | `string[]` | what welcome offers (default MOCK_CAN) |
 | `[name='mock']` | `string` | the source named on its messages |
 
-## drishti-views
+## drishti-icons
 
-Bundle `elements/drishti-views/drishti_views.js`, global `Drishti.elements.views`; requires drishti-core.
+Bundle `elements/drishti-icons/drishti_icons.js`, global `Drishti.elements.icons`.
 
-### drishti_views-schema.js
+### drishti_icons.js
 
-#### `CONTRACT` : `string`
+#### `ICONS_PART`
 
-The contract the schema describes, major.minor.
+The part's name.
 
-#### `SCHEMA_SHA256` : `string`
+#### `ICON_NAMES`
 
-SHA-256 of the copy this form was made from (the pin).
+Rachana's icon names (the closed set of language level 1.4 and its additions), sorted.
 
-### drishti_views-validate.js
+#### `ICON_IDS`
 
-#### `LIMITS`
+Every Bootstrap Icons id the part draws, sorted.
 
-The bounds a view is held to whatever its schema says: panels, strip cells, nesting of tabs inside tabs.
+#### `ICON_TABLE`
 
-#### `FORBIDDEN_KEYS`
+Rachana icon name to Bootstrap Icons id: the one table.
 
-Keys no object of a view or a frame may carry: they would reach an object's prototype.
+#### `iconId(name)`
 
-#### `validate(value, o)`
-
-Validates a ViewModel (or, with as: 'frame', a frame of its live stream) against the specification: {ok, issues}. ok is false when any issue is an error. Fast enough to run on every load of a view; never run per patch.
+The Bootstrap Icons id a name draws as: a Rachana name's id, else the name itself when it is an id the part has; '' for neither.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `value` | `*` | the parsed JSON |
-| `[o]` | `ValidateOptions` |  |
-
-Returns `{ok: boolean, issues: ViewIssue[]}`.
-
-```js
-validate(vm).issues.forEach((i) => console.warn(formatIssue(i)))
-```
-
-#### `formatIssue(issue)`
-
-One issue as a line: its path, what is wrong and what to write instead.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `issue` | `ViewIssue` |  |
+| `name` | `string` |  |
 
 Returns `string`.
+
+#### `hasIcon(name)`
+
+Whether the part draws a name.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | a Rachana icon name or a Bootstrap Icons id |
+
+Returns `boolean`.
+
+#### `iconEl(name, doc)`
+
+An icon: an aria-hidden SVG one em square in the colour of the text beside it (fill: currentColor); null for a name the part does not have. The one API of every caller: the painter, the Shell and a host page.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | a Rachana icon name (limit, breach, counterparty, gene) or a Bootstrap Icons id (gear-wide-connected) |
+| `[doc]` | `Document` | the document that will own it; default the global one |
+
+Returns `?SVGElement`.
+
+```js
+const ic = Drishti.elements.views_icons.iconEl('limit'); button.prepend(ic);
+```
+
+#### `icon(slot, name)`
+
+Draws an icon into an (aria-hidden) slot; a name the part does not have removes the slot, so the words beside it stand alone.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `slot` | `HTMLElement` |  |
+| `name` | `string` |  |
+
+Returns `boolean`: whether the name is drawn.
+
+## drishti-views
+
+Bundle `elements/drishti-views/drishti_views.js`, global `Drishti.elements.views`; requires drishti-core, drishti-views-spec, drishti-views-core, drishti-views-kinds.
+
+The old name of [drishti-views-spec](#drishti-views-spec), [drishti-views-core](#drishti-views-core), [drishti-views-kinds](#drishti-views-kinds): one file holding them all, with the names they export together (documented there, once).
+
+## drishti-views-core
+
+Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`; requires drishti-core, drishti-views-spec.
 
 ### drishti_views-cells.js
 
@@ -26234,6 +26275,79 @@ The words of the painters that load later (the makers part adds them when it loa
 #### `PANEL_STATES`
 
 The states a panel's frame is drawn in (data-state on the frame).
+
+#### class `PanelFrame`
+
+One panel: its frame (kept for the life of the panel, so a patch never moves it) and its body.
+
+##### `new PanelFrame(ctx, panel)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the paint's context |
+| `panel` | `Object` | the specification's PanelView |
+
+##### `PanelFrame.level(n)`
+
+Moves the panel's title to heading level n (a panel inside a section or a group sits one below it).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `number` |  |
+
+Returns `void`.
+
+##### `PanelFrame.tag()`
+
+The title's tag: a heading of the level, or, with no title, a hidden span that only names the group (no heading in the outline).
+
+Returns `void`.
+
+##### `PanelFrame.selected(n)`
+
+The bulk bar's count and buttons follow the selection (n rows selected).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `number` |  |
+
+Returns `void`.
+
+##### `PanelFrame.draw(panel)`
+
+Draws the panel (again): the header's words, then the body in its state. A kind that can update itself in place does so.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `panel` | `Object` |  |
+
+Returns `void`.
+
+##### `PanelFrame.computeStrip(panel)`
+
+The strip of a computed source (compute.state, never a blank panel): computing with a bar and the percent when progress gives done and of, stale with its message, failed or refused with the connector, the reason and the request; "showing the last result" when the last result is drawn under it. Words only: the percent is the server's done over of, shown as given.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `panel` | `Object` |  |
+
+Returns `void`.
+
+##### `PanelFrame.phoneAll(panel)`
+
+The Show all button of a compact panel on a phone: it asks the host (event "phone-all": {panel}) to fetch the whole panel.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `panel` | `Object` |  |
+
+Returns `void`.
+
+##### `PanelFrame.dispose()`
+
+Disposes the kind's drawing; the frame leaves the page with its container.
+
+Returns `void`.
 
 ### drishti_views-layout.js
 
@@ -26570,6 +26684,27 @@ const view = paint(document.getElementById('orders'), '/views/orders.json'); vie
 The kinds that have a painter, in the order they were registered.
 
 Returns `string[]`.
+
+#### `defineKind(name, def)`
+
+Registers the painter of a kind (a built-in kind, or a host's own; the last registration of a name wins).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `def` | `KindPainter` |  |
+
+Returns `void`.
+
+#### `kindOf(name)`
+
+The painter of a kind, or null when none is registered.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `?KindPainter`.
 
 ### drishti_views-state.js
 
@@ -26951,107 +27086,6 @@ Registers &lt;drishti-inert&gt; (or another tag); nothing when the window has no
 
 Returns `boolean`: whether it was registered now.
 
-### drishti_views-tables.js
-
-#### `PAGE_ROWS`
-
-Rows drawn at first, and added by each "Show more".
-
-#### `tableView(body, panel, ctx, o)`
-
-A table drawn into a body (the drill table draws one per level): sort, filter box, paging; `onDrill(place)` is called for a row that carries `drill`.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `body` | `HTMLElement` |  |
-| `panel` | `Object` | a PanelView of kind table |
-| `ctx` | `Object` | the painter's context |
-| `[o]` | `{ladder?: boolean, onDrill?: function(number): void}` |  |
-
-Returns `{update(panel): void, dispose(): void}`.
-
-#### `numberOfText(t)`
-
-The number a formatted text shows ("1,234.5", "-4.2%", "(1,200)", "12.3m"), or NaN: the order of a numeric column.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `t` | `string` |  |
-
-Returns `number`.
-
-#### `parseCondition(t)`
-
-A number column's condition as drishti-core's filter model ("&gt; 1m", "&lt;= 250k", "= 0", "1.5m"), or null when it is not one.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `t` | `string` |  |
-
-Returns `?{type: string, op: string, value: number}`.
-
-#### `presentOf(ctx, panel)`
-
-The presentation layout.place asks of a table panel (tiles, line, chips), or null: drawn as a table.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ctx` | `Object` | the paint's context (its place) |
-| `panel` | `Object` | the specification's PanelView |
-
-Returns `?string`.
-
-#### `cellText`
-
-The text of a cell for sort, search, condition and chart: a masked cell (contract 1.3) reads as '' whatever text the producer sent.
-
-#### `cellLabel`
-
-What a cell is called where a person reads it (a funnel value, a row's aria-label): the mask's words for a masked cell, else its text.
-
-#### `cellPasses(text, numeric, f, shown)`
-
-Whether a cell passes a column's filter (tableTools.filters): the values kept (a set of texts, BLANK for an empty cell), a number condition, or both.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` | the cell's text for a condition (a masked cell: '') |
-| `numeric` | `boolean` | whether the column is a number column |
-| `f` | `?{keep?: Set&lt;string&gt;, cond?: Object}` | the column's filter |
-| `[shown]` | `string` | what the cell is called in the funnel (a masked cell: the mask's words); the text when omitted |
-
-Returns `boolean`.
-
-### drishti_views-tabs.js
-
-#### `MAX_NESTING`
-
-How deep tabs may nest panels.
-
-### drishti_views-pagekinds.js
-
-#### `PAGE_KINDS`
-
-The kinds the pages part draws.
-
-### drishti_views-charts.js
-
-#### `CHART_KINDS`
-
-The kinds drawn by drishti-chart's panel charts (hbar only in its donut shape).
-
-#### `chartTable(kind, d, messages)`
-
-The rows of a chart's data table: its column heads and rows of text (at most 500 rows).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `kind` | `string` |  |
-| `d` | `Object` | the panel's data |
-| `[messages]` | `Object&lt;string, string&gt;` | the view's words over the painter's |
-
-Returns `{columns: string[], rows: string[][]}`.
-
 ### drishti_views-data.js
 
 #### `AGGS`
@@ -27220,55 +27254,6 @@ Whether a value is the Data Protocol's mask ({"$masked": true}): a value the rea
 
 Returns `boolean`.
 
-### drishti_views-datakinds.js
-
-#### `DATASET_KINDS`
-
-The kinds drawn from a dataset (contract 1.1; live 1.2).
-
-#### `FLOW_KINDS`
-
-The kinds of contract 1.4 that read a dataset and draw a flow: spans, sequence, thread, board (their painters are in the makers part).
-
-#### `FLOW_REQUIRED`
-
-The fields each flow kind must name (a field of the dataset).
-
-#### `gridColumns(d, ds)`
-
-drishti-grid's columns of a grid panel: its columns, or every field of its dataset; each formats its raw values with the field's fmt.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `d` | `Object` | the panel's data (Grid) |
-| `ds` | `Object` | the dataset |
-
-Returns `Object[]`.
-
-#### `chartSpec(d, ds, rows)`
-
-drishti-chart's spec of a chart panel over rows already derived (grouped and combined).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `d` | `Object` | the panel's data (DataChart) |
-| `ds` | `Object` | the dataset |
-| `rows` | `Object[]` |  |
-
-Returns `Object`.
-
-#### `gridChart(ctx, panel, cols)`
-
-Chart any table on a grid (the host's tableTools.chart): the grid's "Chart the range" (its context menu) opens the range as a chart in a dialog beside the grid, the row's first column across. Without the tool the grid only raises chartRequested.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ctx` | `Object` | the painter's context |
-| `panel` | `Object` |  |
-| `cols` | `Object[]` | the grid's columns |
-
-Returns `?function(Object): void`: drishti-grid's chart option.
-
 ### drishti_views-live.js
 
 #### `LIVE_KINDS`
@@ -27298,6 +27283,12 @@ Stops the subscription (and the connection it made).
 
 Returns `void`.
 
+### drishti_views-buttons.js
+
+#### `tbtn`
+
+A button of type "button" with the caller's class, words, attributes and listeners.
+
 ### drishti_views-controls.js
 
 #### `CONTROL_KINDS`
@@ -27307,6 +27298,10 @@ The control kinds drawn (contract 1: ControlView.kind); another kind is drawn as
 #### `TYPING_PAUSE_MS`
 
 Milliseconds of rest before a typed value (search, a number) counts.
+
+#### `handed`
+
+The value handed to a view's change(): a multi-select's list, else the text.
 
 #### class `Controls`
 
@@ -27455,6 +27450,488 @@ Registers &lt;elements-view&gt; (or another tag) in a window's custom elements; 
 | `[o]` | `{tag: string, window: Object}` | tag: another name for a host's own; window: default the page's |
 
 Returns `boolean`: whether it was registered now.
+
+### drishti_index.js
+
+#### `registerKind(name, def)`
+
+Registers a panel kind's painter: a host's own kind, drawn in the frame, with the states, the layout and the patches of every kind.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | a lower-case word ("seat-map") |
+| `def` | `import('./drishti_views-kinds.js').KindPainter` | paint(body, panel, ctx) answers {update(panel), dispose()} or nothing |
+
+Returns `void`.
+
+```js
+registerKind('note', { paint(body, panel, ctx) { body.textContent = panel.data.text; } });
+```
+
+#### `install(root)`
+
+Registers &lt;elements-view&gt; in a page (the bundle calls it when it loads); nothing under Node.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Object` | the page's window |
+
+Returns `void`.
+
+### Types of drishti-views-core
+
+#### `InertOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[markup='basic']` | `('basic'\|'plain')` | basic: headings, paragraphs, lists, code, emphasis; plain: the words as they are, lines kept |
+| `[max=20000]` | `number` | the length cap in characters |
+
+#### `KindPainter` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `paint` | `function(HTMLElement, Object, Object): ?{update: function(Object): void, dispose: function(): void}` | draws panel.data into the body (the element, the panel, the paint's context); answers what updates and disposes it, or nothing |
+| `[chart]` | `boolean` | true for a kind whose drawing is a picture (it keeps a data table as its text alternative) |
+
+#### `LiveOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[events]` | `Object` | the page's Events (drishti-events) to subscribe through |
+| `[url]` | `string` | the server's events address, connected for this view when no events is given |
+| `[topic]` | `string` | the view's topic (default "views.&lt;ref.id&gt;") |
+| `[raw=false]` | `boolean` | the address is a plain stream: SSE events named "view" and "frame", no protocol, nothing replayed |
+| `[resync]` | `function(): *` | the ViewModel again (a ViewModel, an address or a promise of either), after a gap that could not be filled; default the address the view was painted from |
+| `[connect]` | `Object` | more options for drishti-events' connect (auth, headers, namespace, share) |
+
+#### `PaintOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[shadow=true]` | `boolean` | draw inside a shadow root (false: into the element itself, styled by the page's sheets) |
+| `[sheets]` | `CSSStyleSheet[]` | the host styles the view: these constructable sheets (Elements' tokens and the painter's and libraries' rules, as the host builds them) are adopted by the view's shadow root, or without one by the root the element is in (a host's shadow root or the document), and the painter links no stylesheet of its own or of a library: a host page whose style-src refuses links works |
+| `[engine]` | `function(): Promise&lt;Object&gt;` | loads the chart engine (ECharts) the host's way (its Trusted Types policy); default: the painter loads the vendored engine the first time a view has a chart (drishti-core's loadScript of drishti-chart's scripts) |
+| `[tableTools]` | `{filters: boolean, chart: boolean, tree: boolean, menus: boolean}` | tree: a table whose rows have children is drawn as drishti-tree's table tree (the tree grid with the grid's column menus, or the org chart; a switch, a filter box that keeps the matching rows and their ancestors); menus: a menu on each column heading of a table (sort, hide, pin); filters: a funnel on each column heading of a table (its values with counts, Select all, a search, a condition on a number column such as "&gt; 1m"), filters that combine across columns; chart: Chart any table (a table's rows as shown, or a grid's range, opened as a chart in a dialog beside it: drishti-chart's openTableChart) |
+| `[density]` | `('comfortable'\|'compact'\|'terminal')` | the density of the view (default: the page's) |
+| `[messages]` | `Object&lt;string, string&gt;` | the painter's own words, over the bundled English ones |
+| `[header='full']` | `('full'\|'strip'\|'none')` | how much of the header is drawn |
+| `[panels]` | `string[]` | draw only these panel ids |
+| `[validate='warn']` | `('off'\|'warn'\|'refuse')` | warn: paint and report the issues; refuse: do not paint an invalid view |
+| `[complete=false]` | `boolean` | fill the fields contract 1 requires and the producer left out (ref, provenance, timings, a title's pill ...) with null or the type's empty value before checking, on a copy: a view made by hand, or by a producer that sends the minimum, then draws without the console warning "has no ref" (the contract still requires them of a producer that claims to follow it) |
+| `[keys=false]` | `boolean` | the view's function keys answer the keyboard (inside the view) |
+| `[links]` | `{href: function(Object): ?string, resolveView: function(Object): *, pivot: ?function(string): ?string, help: ?function(Object): ?string, sutra: ?function(string, string, ?Object): ?string}` | href: an address for a Link (else a link is a button that raises the link event); resolveView: a ViewModel, an address or a promise of either for a Link, painted in place with a back step Host hooks in the same object: pivot(source) answers an address, and a table that names its pivot source ({data.pivot.source}) draws a Pivot button to it; sutra(name, version, ref) answers an address, and a provenance "Layout" field "Sutra &lt;name&gt; v&lt;N&gt;" draws the Sutra as a link to it; connector(name, ref) answers an address, and a provenance "Source" field "&lt;connector&gt;[, gen N]" draws the connector's name as a link to it |
+| `[fetch]` | `function(string, Object): Promise&lt;Response&gt;` | the host's fetch, for a view given by its address |
+| `[headingLevel=2]` | `number` | the level of the view's title (1 to 5); panels are one below it, sections and groups one more, never past 6 |
+| `[panelLevel]` | `number` | the level of every panel's title (2 to 6), for a host page whose own outline puts panels below its sections (a title h1, panels h3): a group's title (and a section's heading) then sits one level above its panels and the panels inside an untitled group or a section stay at this level, a titled group nests as ever (default: panels one below the title, a group nests one deeper) |
+| `[label]` | `string` | the region's accessible name (default: the title) |
+| `[locale]` | `string` | how times are printed (default: the page's) |
+| `[libraries]` | `Object&lt;string, Object&gt;` | the libraries a kind draws with, given by the host (drishti-chart, drishti-graph); else the ones on the page, else loaded by drishti-core's loader the first time a view has such a panel |
+| `[geo]` | `(function(): Promise&lt;Object&gt;\|boolean)` | the map helper of map panels (world, region, find, option, codeOf): by default drishti-chart's geo part (loaded the first time a view has a map, with the vendored Natural Earth shapes); a host's own function overrides it; false: no maps (a map panel says so in words) |
+| `[mapsBase]` | `string` | the folder of the map shapes for the default helper (default: the static root's vendor/echarts/maps/) |
+| `[gl]` | `function(): Promise&lt;void&gt;` | loads the 3D engine for a surface's 3D view |
+| `[host]` | `{notify: ?function(Object, Object): void, run: ?function(Object, Object): void, bind: ?function(Object): *}` | the host's hooks for the screen's state and effects (contract 1.2). notify(effect, where) shows a notify effect {do, text, tone}; run(effect, where) runs a host effect {do, action, with} (Elements never runs one); bind({state, params}) is the next bind after a click wrote state: state is every value as text (null: cleared, its default stands), params the same as state.&lt;id&gt; request parameters; it answers the new ViewModel (or a promise of one), of which only the panels the changed states' reads name are drawn again (req.panels names them, null for the whole view: a host may ask its server for only those). Without bind the values are kept and nothing is drawn again (a control's change re-reads a view given by its address). where is {panel, trigger, mark}. |
+| `[overlay]` | `function(string, {state: Object, params: Object}): (Array\|Object\|Promise)` | contract 1.5: binds an overlay when it opens: the host asks its server for the overlay's panels (a bind request that names `overlay=&lt;id&gt;` with the state) and answers them (an array of PanelViews, or an object with `panels`); without it the overlay is drawn from the panels the ViewModel holds. host.post({panel, trigger, values}) posts a form (the host sends it with its own sign-in) and answers the FormAnswer; host.file(file, {accept, field, panel}) keeps a file a `file` field was given and answers its handle (text); the painter never uploads one |
+| `[rdp]` | `function({table: string, query?: Object, base?: string}, {asOf: *}): Object` | the page's source of a Data Protocol table for a dataset `{rdp: {table, query?, base?}}`: makes the drishti-data rdpSource (the view's as-of value is given while it reads the past); drishti-views imports nothing of drishti-data. Without it such a dataset's panels say so |
+| `[asOf]` | `(boolean\|Object)` | the view follows an as-of control: true (the page's shared bus) or a bus (or {bus}) that carries asof.changed; a past value marks the view historical (dv-historical, a banner line, the historical event) and, when it says actionsDisabled, refuses what writes (the blocked event); handle.past is the state (set(on, {value, actionsDisabled}) by hand). A ViewModel with historical: true starts so |
+| `[live]` | `import('./drishti_views-live.js').LiveOptions` | the view's live stream over drishti-events (subscribed after the first paint) |
+| `[controls]` | `(string\|Object&lt;string, *&gt;\|boolean)` | the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components (in the bar under the title line, a side bar or a panel's header); a query text ("legs=2&ctl.when=2026-01-01..") or an object gives the values the reader had set (sent with every bind and added to a view's address); false: none drawn (the host draws its own and calls change()). A pick runs the control's change effects, then the host's bind with every value the reader set (ctl.&lt;id&gt;); without bind, a view given by its address is read again with them. The control-change event {control, value, values, query} tells the host first. |
+
+## drishti-views-kinds
+
+Bundle `elements/drishti-views-kinds/drishti_views_kinds.js`, global `Drishti.elements.views_kinds`; requires drishti-core, drishti-views-core.
+
+### drishti_views-tables.js
+
+#### `PAGE_ROWS`
+
+Rows drawn at first, and added by each "Show more".
+
+#### `tableView(body, panel, ctx, o)`
+
+A table drawn into a body (the drill table draws one per level): sort, filter box, paging; `onDrill(place)` is called for a row that carries `drill`.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `body` | `HTMLElement` |  |
+| `panel` | `Object` | a PanelView of kind table |
+| `ctx` | `Object` | the painter's context |
+| `[o]` | `{ladder?: boolean, onDrill?: function(number): void}` |  |
+
+Returns `{update(panel): void, dispose(): void}`.
+
+#### `numberOfText(t)`
+
+The number a formatted text shows ("1,234.5", "-4.2%", "(1,200)", "12.3m"), or NaN: the order of a numeric column.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `string` |  |
+
+Returns `number`.
+
+#### `parseCondition(t)`
+
+A number column's condition as drishti-core's filter model ("&gt; 1m", "&lt;= 250k", "= 0", "1.5m"), or null when it is not one.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `string` |  |
+
+Returns `?{type: string, op: string, value: number}`.
+
+#### `presentOf(ctx, panel)`
+
+The presentation layout.place asks of a table panel (tiles, line, chips), or null: drawn as a table.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the paint's context (its place) |
+| `panel` | `Object` | the specification's PanelView |
+
+Returns `?string`.
+
+#### `cellText`
+
+The text of a cell for sort, search, condition and chart: a masked cell (contract 1.3) reads as '' whatever text the producer sent.
+
+#### `cellLabel`
+
+What a cell is called where a person reads it (a funnel value, a row's aria-label): the mask's words for a masked cell, else its text.
+
+#### `cellPasses(text, numeric, f, shown)`
+
+Whether a cell passes a column's filter (tableTools.filters): the values kept (a set of texts, BLANK for an empty cell), a number condition, or both.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` | the cell's text for a condition (a masked cell: '') |
+| `numeric` | `boolean` | whether the column is a number column |
+| `f` | `?{keep?: Set&lt;string&gt;, cond?: Object}` | the column's filter |
+| `[shown]` | `string` | what the cell is called in the funnel (a masked cell: the mask's words); the text when omitted |
+
+Returns `boolean`.
+
+### drishti_views-tabs.js
+
+#### `MAX_NESTING`
+
+How deep tabs may nest panels.
+
+### drishti_views-pagekinds.js
+
+#### `PAGE_KINDS`
+
+The kinds the pages part draws.
+
+### drishti_views-charts.js
+
+#### `CHART_KINDS`
+
+The kinds drawn by drishti-chart's panel charts (hbar only in its donut shape).
+
+#### `chartTable(kind, d, messages)`
+
+The rows of a chart's data table: its column heads and rows of text (at most 500 rows).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `kind` | `string` |  |
+| `d` | `Object` | the panel's data |
+| `[messages]` | `Object&lt;string, string&gt;` | the view's words over the painter's |
+
+Returns `{columns: string[], rows: string[][]}`.
+
+### drishti_views-datakinds.js
+
+#### `DATASET_KINDS`
+
+The kinds drawn from a dataset (contract 1.1; live 1.2).
+
+#### `FLOW_KINDS`
+
+The kinds of contract 1.4 that read a dataset and draw a flow: spans, sequence, thread, board (their painters are in the makers part).
+
+#### `FLOW_REQUIRED`
+
+The fields each flow kind must name (a field of the dataset).
+
+#### `gridColumns(d, ds)`
+
+drishti-grid's columns of a grid panel: its columns, or every field of its dataset; each formats its raw values with the field's fmt.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `d` | `Object` | the panel's data (Grid) |
+| `ds` | `Object` | the dataset |
+
+Returns `Object[]`.
+
+#### `chartSpec(d, ds, rows)`
+
+drishti-chart's spec of a chart panel over rows already derived (grouped and combined).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `d` | `Object` | the panel's data (DataChart) |
+| `ds` | `Object` | the dataset |
+| `rows` | `Object[]` |  |
+
+Returns `Object`.
+
+#### `gridChart(ctx, panel, cols)`
+
+Chart any table on a grid (the host's tableTools.chart): the grid's "Chart the range" (its context menu) opens the range as a chart in a dialog beside the grid, the row's first column across. Without the tool the grid only raises chartRequested.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the painter's context |
+| `panel` | `Object` |  |
+| `cols` | `Object[]` | the grid's columns |
+
+Returns `?function(Object): void`: drishti-grid's chart option.
+
+## drishti-views-shell
+
+Bundle `elements/drishti-views-shell/drishti_views_shell.js`, global `Drishti.elements.views_shell`; requires drishti-core, drishti-views-core.
+
+### drishti_shell-words.js
+
+#### `SHELL_WORDS`
+
+The words registered.
+
+### drishti_shell-view.js
+
+#### class `Shell`
+
+The page chrome from a shell model.
+
+##### `new Shell(el, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `HTMLElement` | the element the chrome fills; what it holds becomes the main region's content |
+| `o` | `PageShellOptions` |  |
+
+##### `Shell.theme(name)`
+
+Puts a theme in force (remembered in this browser) and marks it in the menu; the theme event tells the host (which may keep it for the person).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | one of the model's themes |
+
+Returns `boolean`: whether it was put in force.
+
+##### `Shell.draw()`
+
+Draws (again) the whole chrome around the main region.
+
+Returns `void`.
+
+##### `Shell.update(next)`
+
+A new model, page or mode (the next request's, a page that changed what it asks); the main region's content stays.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `next` | `{model: Object, page: Object, mode: string}` | any of them |
+
+Returns `void`.
+
+##### `Shell.part(name)`
+
+An element of the chrome a host's own script drives: command (the command line's input), suggestions (its list), date, known, clock.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `?HTMLElement`.
+
+##### `Shell.setCount(tool, n)`
+
+The count beside a tool (approvals, bell); 0 hides it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `tool` | `string` |  |
+| `n` | `number` |  |
+
+Returns `void`.
+
+##### `Shell.on(name, fn)`
+
+Listens to an event of the Shell (SHELL_EVENTS); the listener receives {type, detail, preventDefault()}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `fn` | `function(Object): void` |  |
+
+Returns `function(): void`: stops listening.
+
+##### `Shell.dispose()`
+
+Removes the chrome; the main region's content goes back into the element.
+
+Returns `void`.
+
+#### `SHELL_MODES`
+
+The chrome modes, as the Sutra language names them.
+
+#### `SHELL_EVENTS`
+
+The events of a Shell (detail in brackets); the cancelable ones stop the Shell's own default (a route of options.routes).
+
+### drishti_shell-element.js
+
+#### `SHELL_ELEMENT`
+
+The element's tag name.
+
+#### `defineShell(win)`
+
+Defines &lt;elements-shell&gt; in a window's registry (once).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `win` | `Window` |  |
+
+Returns `boolean`: whether it was defined now.
+
+### drishti_shell-icons.js
+
+#### `NEAR`
+
+Near names: an icon-font name to a name of the set.
+
+#### `nearIcon(name, names)`
+
+The name of the set an icon-font name draws as, or '' for none.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `names` | `string[]` | the set's names |
+
+Returns `string`.
+
+### drishti_shell-parts.js
+
+#### `currentOf(items, section, path)`
+
+Which entry of a strip is current: the page's section (a dotted name whose last word, or whose words joined by "-", is the entry's id or tab), else the entry whose address is the path or whose match starts it; -1 for none.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `items` | `Object[]` | section tabs or rail entries ({id, tab, href, match}) |
+| `section` | `string` | the page's section ('' for none) |
+| `path` | `string` | the page's address |
+
+Returns `number`.
+
+### drishti_shell.js
+
+#### `SHELL_PART`
+
+The part's name.
+
+#### `install(root)`
+
+Registers &lt;elements-shell&gt; in a page (the part does it when it loads); nothing under Node.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Object` | the page's window |
+
+Returns `void`.
+
+#### `shell(el, options)`
+
+Draws a page's chrome around an element's content: new Shell(el, options).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `HTMLElement` |  |
+| `options` | `import('./drishti_shell-view.js').PageShellOptions` |  |
+
+Returns `Shell`.
+
+### Types of drishti-views-shell
+
+#### `PageShellOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `model` | `Object` | the shell model the host's server built for this request: mode, path, brand, user, menus, section_tabs, rail, section_label (the name of the tabs or the rail, as the host's own pages name them: "Administration"; default: Sections, Section), footer, public_nav, servers, packs, business_date, notices, themes and phone (the same JSON the host's own templates draw) |
+| `[page]` | `Object` | what the page asks of its chrome: ViewModel.page ({title, breadcrumb, section, notices, tools, chrome}) |
+| `[mode]` | `string` | the mode the request decided (full, bare, embed, print); wins over the page's ask and the model's |
+| `[routes]` | `Object&lt;string, string&gt;` | the host's addresses of the chrome's own tools, each a template of {name} words filled and encoded: home, command ({q}), asof ({date}, {known}, {path}), live and pause ({current}, {path}), approvals, bell, server ({id}), servers, signIn, signInHelp, enter; a tool with none is a button that raises its event |
+| `[fromParam]` | `string` | the query word that carries the page's address on the home link of someone signed in (none: no address) |
+| `[icon]` | `(string\|function(Document, string): ?Node)` | the model's icon names: a class prefix of the host's icon font ('bi bi-', kept as a fallback), or a function; default: the icons part (Bootstrap Icons drawn as SVG), by the name or the nearest name |
+| `[mark]` | `function(Document): Node` | the host's brand mark, drawn before the name when the model has no logo |
+| `[links]` | `{route: function(Object): ?string}` | a breadcrumb's RouteRef as an address (as the painter's links.route) |
+| `[allowed]` | `function(string): boolean` | answers a head tool's requires |
+| `[confirm]` | `function(string): (boolean\|Promise&lt;boolean&gt;)` | asks a head tool's confirm question (default: the Shell's own dialog) |
+| `[messages]` | `Object&lt;string, string&gt;` | the host's words for any of the Shell's |
+| `[command]` | `string` | the command line's text |
+| `[commandHint]` | `string` | the command line's placeholder |
+| `[footer='auto']` | `string` | auto (none beside a rail), on, off |
+| `[rememberTheme=true]` | `boolean` | put the theme this browser kept (or the person's, data-user-theme) in force when the Shell is made |
+| `[title=true]` | `boolean` | write page.title (and the product) into the document's title |
+| `[mainId]` | `string` | the main region's id, the skip link's target (default: one of this shell's own; a host whose scripts name it passes theirs) |
+
+## drishti-views-spec
+
+Bundle `elements/drishti-views-spec/drishti_views_spec.js`, global `Drishti.elements.views_spec`.
+
+### drishti_views-schema.js
+
+#### `CONTRACT` : `string`
+
+The contract the schema describes, major.minor.
+
+#### `SCHEMA_SHA256` : `string`
+
+SHA-256 of the copy this form was made from (the pin).
+
+### drishti_views-validate.js
+
+#### `LIMITS`
+
+The bounds a view is held to whatever its schema says: panels, strip cells, nesting of tabs inside tabs.
+
+#### `FORBIDDEN_KEYS`
+
+Keys no object of a view or a frame may carry: they would reach an object's prototype.
+
+#### `validate(value, o)`
+
+Validates a ViewModel (or, with as: 'frame', a frame of its live stream) against the specification: {ok, issues}. ok is false when any issue is an error. Fast enough to run on every load of a view; never run per patch.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `value` | `*` | the parsed JSON |
+| `[o]` | `ValidateOptions` |  |
+
+Returns `{ok: boolean, issues: ViewIssue[]}`.
+
+```js
+validate(vm).issues.forEach((i) => console.warn(formatIssue(i)))
+```
+
+#### `formatIssue(issue)`
+
+One issue as a line: its path, what is wrong and what to write instead.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `issue` | `ViewIssue` |  |
+
+Returns `string`.
 
 ### drishti_views-build.js
 
@@ -27730,48 +28207,29 @@ Writes a view's live stream as Server-Sent Events through write(text) (a Node re
 
 Returns `{view: function(Object): void, frame: function(Object): void, piece: function(Object): void, beat: function(): void}`.
 
-### drishti_index.js
+### Types of drishti-views-spec
 
-#### `registerKind(name, def)`
+#### `ViewIssue` : `Object`
 
-Registers a panel kind's painter: a host's own kind, drawn in the frame, with the states, the layout and the patches of every kind.
-
-| Parameter | Type | Meaning |
+| Name | Type | Meaning |
 |---|---|---|
-| `name` | `string` | a lower-case word ("seat-map") |
-| `def` | `import('./drishti_views-kinds.js').KindPainter` | paint(body, panel, ctx) answers {update(panel), dispose()} or nothing |
+| `level` | `('error'\|'warning'\|'note')` | an error makes the view invalid; a warning and a note are drawn past |
+| `code` | `string` | what kind of problem: type, required, enum, const, unknown-field, any-of, one-of, pattern, minimum, maximum, max-items, max-length, format, view.version, key.forbidden, limit |
+| `path` | `string` | where, as a path into the view ("panels[2].data.rows[0]"; "" is the view itself) |
+| `message` | `string` | what is wrong, in words |
+| `[fix]` | `string` | what to write instead |
 
-Returns `void`.
+#### `ValidateOptions` : `Object`
 
-```js
-registerKind('note', { paint(body, panel, ctx) { body.textContent = panel.data.text; } });
-```
-
-#### `install(root)`
-
-Registers &lt;elements-view&gt; in a page (the bundle calls it when it loads); nothing under Node.
-
-| Parameter | Type | Meaning |
+| Name | Type | Meaning |
 |---|---|---|
-| `root` | `Object` | the page's window |
+| `[strict=false]` | `boolean` | unknown fields and unknown words of a closed list are errors (a producer's own tests) |
+| `[as='view']` | `('view'\|'frame')` | what the value is: a ViewModel or a frame of its live stream |
+| `[limits]` | `{panels: number, strip: number, depth: number}` | bounds other than LIMITS |
 
-Returns `void`.
+## drishti-views-board
 
-### drishti_threads.js
-
-#### `THREADS_PART`
-
-The part's name.
-
-#### `install(root)`
-
-Registers &lt;drishti-threads&gt; in a page (the part calls it when it loads); nothing under Node.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `root` | `Object` | the page's window |
-
-Returns `void`.
+Bundle `elements/drishti-views-board/drishti_views_board.js`, global `Drishti.elements.views_board`; requires drishti-core, drishti-views-core.
 
 ### drishti_board.js
 
@@ -27789,317 +28247,7 @@ Registers &lt;drishti-board&gt; in a page (the part calls it when it loads); not
 
 Returns `void`.
 
-### drishti_makers.js
-
-#### `MAKERS_PART`
-
-The part's name.
-
-#### `MAKERS`
-
-Every kind the part draws, with its library and its function.
-
-#### `make(kind, box, panel, ds, ctx)`
-
-Draws one panel of a dataset or flow kind: loads the kind's library and its sheets (the host's own libraries first), then its maker.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `kind` | `string` |  |
-| `box` | `HTMLElement` | the dataset's host element |
-| `panel` | `Object` |  |
-| `ds` | `Object` | the dataset |
-| `ctx` | `Object` | the painter's context |
-
-Returns `Promise&lt;Object&gt;} {component, change(c), destroy()`.
-
-### drishti_dense.js
-
-#### `DENSE_PART`
-
-The part's name.
-
-#### `present(body, panel, ctx)`
-
-Draws a table panel as tiles, a line or chips.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `body` | `HTMLElement` | the frame's body |
-| `panel` | `Object` |  |
-| `ctx` | `Object` | the painter's context (its place names the presentation) |
-
-Returns `PresentView`: update(panel), dispose().
-
-### drishti_pages.js
-
-#### `PAGES_PART`
-
-The part's name.
-
-#### `PAGE_KINDS`
-
-The kinds the part draws.
-
-#### `paint(kind, body, panel, ctx)`
-
-Draws one panel of a page kind into its body.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `kind` | `string` |  |
-| `body` | `HTMLElement` |  |
-| `panel` | `Object` |  |
-| `ctx` | `Object` | the painter's context |
-
-Returns `{dispose(): void}`.
-
-### drishti_icons.js
-
-#### `ICONS_PART`
-
-The part's name.
-
-#### `ICON_NAMES`
-
-Rachana's icon names (the closed set of language level 1.4 and its additions), sorted.
-
-#### `ICON_IDS`
-
-Every Bootstrap Icons id the part draws, sorted.
-
-#### `ICON_TABLE`
-
-Rachana icon name to Bootstrap Icons id: the one table.
-
-#### `iconId(name)`
-
-The Bootstrap Icons id a name draws as: a Rachana name's id, else the name itself when it is an id the part has; '' for neither.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-
-Returns `string`.
-
-#### `hasIcon(name)`
-
-Whether the part draws a name.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` | a Rachana icon name or a Bootstrap Icons id |
-
-Returns `boolean`.
-
-#### `iconEl(name, doc)`
-
-An icon: an aria-hidden SVG one em square in the colour of the text beside it (fill: currentColor); null for a name the part does not have. The one API of every caller: the painter, the Shell and a host page.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` | a Rachana icon name (limit, breach, counterparty, gene) or a Bootstrap Icons id (gear-wide-connected) |
-| `[doc]` | `Document` | the document that will own it; default the global one |
-
-Returns `?SVGElement`.
-
-```js
-const ic = Drishti.elements.views_icons.iconEl('limit'); button.prepend(ic);
-```
-
-#### `icon(slot, name)`
-
-Draws an icon into an (aria-hidden) slot; a name the part does not have removes the slot, so the words beside it stand alone.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `slot` | `HTMLElement` |  |
-| `name` | `string` |  |
-
-Returns `boolean`: whether the name is drawn.
-
-### drishti_overlays.js
-
-#### `OVERLAYS_PART`
-
-The part's name.
-
-#### `overlays(handle)`
-
-The overlay manager of a view handle.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `handle` | `Object` | the ViewHandle |
-
-Returns `OverlayManager`.
-
-### drishti_shell-words.js
-
-#### `SHELL_WORDS`
-
-The words registered.
-
-### drishti_shell-view.js
-
-#### class `Shell`
-
-The page chrome from a shell model.
-
-##### `new Shell(el, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `el` | `HTMLElement` | the element the chrome fills; what it holds becomes the main region's content |
-| `o` | `PageShellOptions` |  |
-
-##### `Shell.theme(name)`
-
-Puts a theme in force (remembered in this browser) and marks it in the menu; the theme event tells the host (which may keep it for the person).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` | one of the model's themes |
-
-Returns `boolean`: whether it was put in force.
-
-##### `Shell.draw()`
-
-Draws (again) the whole chrome around the main region.
-
-Returns `void`.
-
-##### `Shell.update(next)`
-
-A new model, page or mode (the next request's, a page that changed what it asks); the main region's content stays.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `next` | `{model: Object, page: Object, mode: string}` | any of them |
-
-Returns `void`.
-
-##### `Shell.part(name)`
-
-An element of the chrome a host's own script drives: command (the command line's input), suggestions (its list), date, known, clock.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-
-Returns `?HTMLElement`.
-
-##### `Shell.setCount(tool, n)`
-
-The count beside a tool (approvals, bell); 0 hides it.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `tool` | `string` |  |
-| `n` | `number` |  |
-
-Returns `void`.
-
-##### `Shell.on(name, fn)`
-
-Listens to an event of the Shell (SHELL_EVENTS); the listener receives {type, detail, preventDefault()}.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-| `fn` | `function(Object): void` |  |
-
-Returns `function(): void`: stops listening.
-
-##### `Shell.dispose()`
-
-Removes the chrome; the main region's content goes back into the element.
-
-Returns `void`.
-
-#### `SHELL_MODES`
-
-The chrome modes, as the Sutra language names them.
-
-#### `SHELL_EVENTS`
-
-The events of a Shell (detail in brackets); the cancelable ones stop the Shell's own default (a route of options.routes).
-
-### drishti_shell-element.js
-
-#### `SHELL_ELEMENT`
-
-The element's tag name.
-
-#### `defineShell(win)`
-
-Defines &lt;elements-shell&gt; in a window's registry (once).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `win` | `Window` |  |
-
-Returns `boolean`: whether it was defined now.
-
-### drishti_shell-icons.js
-
-#### `NEAR`
-
-Near names: an icon-font name to a name of the set.
-
-#### `nearIcon(name, names)`
-
-The name of the set an icon-font name draws as, or '' for none.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-| `names` | `string[]` | the set's names |
-
-Returns `string`.
-
-### drishti_shell-parts.js
-
-#### `currentOf(items, section, path)`
-
-Which entry of a strip is current: the page's section (a dotted name whose last word, or whose words joined by "-", is the entry's id or tab), else the entry whose address is the path or whose match starts it; -1 for none.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `items` | `Object[]` | section tabs or rail entries ({id, tab, href, match}) |
-| `section` | `string` | the page's section ('' for none) |
-| `path` | `string` | the page's address |
-
-Returns `number`.
-
-### drishti_shell.js
-
-#### `SHELL_PART`
-
-The part's name.
-
-#### `install(root)`
-
-Registers &lt;elements-shell&gt; in a page (the part does it when it loads); nothing under Node.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `root` | `Object` | the page's window |
-
-Returns `void`.
-
-#### `shell(el, options)`
-
-Draws a page's chrome around an element's content: new Shell(el, options).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `el` | `HTMLElement` |  |
-| `options` | `import('./drishti_shell-view.js').PageShellOptions` |  |
-
-Returns `Shell`.
-
-### Types of drishti-views
+### Types of drishti-views-board
 
 #### `BoardColumns` : `Object`
 
@@ -28185,27 +28333,177 @@ The `panel.data` of a `sequence` panel (`critical` is a boolean field).
 | `[participants]` | `{dataset: string, id: string, label: string, group?: string}` |  |
 | `[statuses]` | `Object&lt;string, {label: string, tone?: string, line?: string, end?: string}&gt;` |  |
 
-#### `PageShellOptions` : `Object`
+## drishti-views-dense
 
-| Name | Type | Meaning |
+Bundle `elements/drishti-views-dense/drishti_views_dense.js`, global `Drishti.elements.views_dense`; requires drishti-core, drishti-views-core.
+
+### drishti_dense.js
+
+#### `DENSE_PART`
+
+The part's name.
+
+#### `present(body, panel, ctx)`
+
+Draws a table panel as tiles, a line or chips.
+
+| Parameter | Type | Meaning |
 |---|---|---|
-| `model` | `Object` | the shell model the host's server built for this request: mode, path, brand, user, menus, section_tabs, rail, section_label (the name of the tabs or the rail, as the host's own pages name them: "Administration"; default: Sections, Section), footer, public_nav, servers, packs, business_date, notices, themes and phone (the same JSON the host's own templates draw) |
-| `[page]` | `Object` | what the page asks of its chrome: ViewModel.page ({title, breadcrumb, section, notices, tools, chrome}) |
-| `[mode]` | `string` | the mode the request decided (full, bare, embed, print); wins over the page's ask and the model's |
-| `[routes]` | `Object&lt;string, string&gt;` | the host's addresses of the chrome's own tools, each a template of {name} words filled and encoded: home, command ({q}), asof ({date}, {known}, {path}), live and pause ({current}, {path}), approvals, bell, server ({id}), servers, signIn, signInHelp, enter; a tool with none is a button that raises its event |
-| `[fromParam]` | `string` | the query word that carries the page's address on the home link of someone signed in (none: no address) |
-| `[icon]` | `(string\|function(Document, string): ?Node)` | the model's icon names: a class prefix of the host's icon font ('bi bi-', kept as a fallback), or a function; default: the icons part (Bootstrap Icons drawn as SVG), by the name or the nearest name |
-| `[mark]` | `function(Document): Node` | the host's brand mark, drawn before the name when the model has no logo |
-| `[links]` | `{route: function(Object): ?string}` | a breadcrumb's RouteRef as an address (as the painter's links.route) |
-| `[allowed]` | `function(string): boolean` | answers a head tool's requires |
-| `[confirm]` | `function(string): (boolean\|Promise&lt;boolean&gt;)` | asks a head tool's confirm question (default: the Shell's own dialog) |
-| `[messages]` | `Object&lt;string, string&gt;` | the host's words for any of the Shell's |
-| `[command]` | `string` | the command line's text |
-| `[commandHint]` | `string` | the command line's placeholder |
-| `[footer='auto']` | `string` | auto (none beside a rail), on, off |
-| `[rememberTheme=true]` | `boolean` | put the theme this browser kept (or the person's, data-user-theme) in force when the Shell is made |
-| `[title=true]` | `boolean` | write page.title (and the product) into the document's title |
-| `[mainId]` | `string` | the main region's id, the skip link's target (default: one of this shell's own; a host whose scripts name it passes theirs) |
+| `body` | `HTMLElement` | the frame's body |
+| `panel` | `Object` |  |
+| `ctx` | `Object` | the painter's context (its place names the presentation) |
+
+Returns `PresentView`: update(panel), dispose().
+
+## drishti-views-makers
+
+Bundle `elements/drishti-views-makers/drishti_views_makers.js`, global `Drishti.elements.views_makers`; requires drishti-core, drishti-views-core, drishti-views-kinds.
+
+### drishti_makers.js
+
+#### `MAKERS_PART`
+
+The part's name.
+
+#### `MAKERS`
+
+Every kind the part draws, with its library and its function.
+
+#### `make(kind, box, panel, ds, ctx)`
+
+Draws one panel of a dataset or flow kind: loads the kind's library and its sheets (the host's own libraries first), then its maker.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `kind` | `string` |  |
+| `box` | `HTMLElement` | the dataset's host element |
+| `panel` | `Object` |  |
+| `ds` | `Object` | the dataset |
+| `ctx` | `Object` | the painter's context |
+
+Returns `Promise&lt;Object&gt;} {component, change(c), destroy()`.
+
+## drishti-views-overlays
+
+Bundle `elements/drishti-views-overlays/drishti_views_overlays.js`, global `Drishti.elements.views_overlays`; requires drishti-core, drishti-views-core.
+
+### drishti_overlays.js
+
+#### `OVERLAYS_PART`
+
+The part's name.
+
+#### `overlays(handle)`
+
+The overlay manager of a view handle.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `handle` | `Object` | the ViewHandle |
+
+Returns `OverlayManager`.
+
+## drishti-views-pages
+
+Bundle `elements/drishti-views-pages/drishti_views_pages.js`, global `Drishti.elements.views_pages`; requires drishti-core, drishti-views-core, drishti-views-kinds.
+
+### drishti_pages.js
+
+#### `PAGES_PART`
+
+The part's name.
+
+#### `PAGE_KINDS`
+
+The kinds the part draws.
+
+#### `paint(kind, body, panel, ctx)`
+
+Draws one panel of a page kind into its body.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `kind` | `string` |  |
+| `body` | `HTMLElement` |  |
+| `panel` | `Object` |  |
+| `ctx` | `Object` | the painter's context |
+
+Returns `{dispose(): void}`.
+
+## drishti-views-tabletools
+
+Bundle `elements/drishti-views-tabletools/drishti_views_tabletools.js`, global `Drishti.elements.views_tabletools`; requires drishti-core, drishti-views-core, drishti-views-kinds.
+
+### drishti_tabletools-menu.js
+
+#### `headMenu(view, col, opener)`
+
+Opens a column's menu on a table.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `view` | `Object` | the TableView |
+| `col` | `number` | the column's index |
+| `opener` | `HTMLElement` | the menu button (gets the focus back) |
+
+Returns `void`.
+
+#### `freeze(view)`
+
+Keeps the pinned columns in view: each one sticks at the left by the widths of those before it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `view` | `Object` | the TableView (its pin, the last pinned column) |
+
+Returns `void`.
+
+### drishti_tabletools-tree.js
+
+#### `treeTable(body, panel, ctx)`
+
+Draws a table with children as the tree grid or the org chart (loads drishti-tree and its sheets; answers at once, draws when they are there).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `body` | `HTMLElement` | the panel body |
+| `panel` | `Object` | a table PanelView |
+| `ctx` | `Object` | the painter's context |
+
+Returns `Promise&lt;{update(panel): void, dispose(): void}&gt;`: settled when the first drawing is done.
+
+#### `readTree(panel, ctx)`
+
+A table's rows as drishti-tree's TableTree: each row after the row it is nested under, a subtotal row as the last child of its parent.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `panel` | `Object` |  |
+| `ctx` | `Object` | the painter's context |
+
+Returns `Object} {headers, numeric, rows, foot`.
+
+## drishti-views-threads
+
+Bundle `elements/drishti-views-threads/drishti_views_threads.js`, global `Drishti.elements.views_threads`; requires drishti-core, drishti-views-core.
+
+### drishti_threads.js
+
+#### `THREADS_PART`
+
+The part's name.
+
+#### `install(root)`
+
+Registers &lt;drishti-threads&gt; in a page (the part calls it when it loads); nothing under Node.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Object` | the page's window |
+
+Returns `void`.
+
+### Types of drishti-views-threads
 
 #### `ThreadMessage` : `Object`
 
@@ -28260,78 +28558,3 @@ The `panel.data` of a `thread` panel, a dataset kind like `grid` (ViewModel cont
 | `[labels]` | `string` | a list field |
 | `[markup]` | `'plain'\|'basic'` |  |
 | `[states]` | `Object&lt;string, {label: string, tone?: string}&gt;` |  |
-
-#### `InertOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[markup='basic']` | `('basic'\|'plain')` | basic: headings, paragraphs, lists, code, emphasis; plain: the words as they are, lines kept |
-| `[max=20000]` | `number` | the length cap in characters |
-
-#### `KindPainter` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `paint` | `function(HTMLElement, Object, Object): ?{update: function(Object): void, dispose: function(): void}` | draws panel.data into the body (the element, the panel, the paint's context); answers what updates and disposes it, or nothing |
-| `[chart]` | `boolean` | true for a kind whose drawing is a picture (it keeps a data table as its text alternative) |
-
-#### `LiveOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[events]` | `Object` | the page's Events (drishti-events) to subscribe through |
-| `[url]` | `string` | the server's events address, connected for this view when no events is given |
-| `[topic]` | `string` | the view's topic (default "views.&lt;ref.id&gt;") |
-| `[raw=false]` | `boolean` | the address is a plain stream: SSE events named "view" and "frame", no protocol, nothing replayed |
-| `[resync]` | `function(): *` | the ViewModel again (a ViewModel, an address or a promise of either), after a gap that could not be filled; default the address the view was painted from |
-| `[connect]` | `Object` | more options for drishti-events' connect (auth, headers, namespace, share) |
-
-#### `PaintOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[shadow=true]` | `boolean` | draw inside a shadow root (false: into the element itself, styled by the page's sheets) |
-| `[sheets]` | `CSSStyleSheet[]` | the host styles the view: these constructable sheets (Elements' tokens and the painter's and libraries' rules, as the host builds them) are adopted by the view's shadow root, or without one by the root the element is in (a host's shadow root or the document), and the painter links no stylesheet of its own or of a library: a host page whose style-src refuses links works |
-| `[engine]` | `function(): Promise&lt;Object&gt;` | loads the chart engine (ECharts) the host's way (its Trusted Types policy); default: the painter loads the vendored engine the first time a view has a chart (drishti-core's loadScript of drishti-chart's scripts) |
-| `[tableTools]` | `{filters: boolean, chart: boolean, tree: boolean, menus: boolean}` | tree: a table whose rows have children is drawn as drishti-tree's table tree (the tree grid with the grid's column menus, or the org chart; a switch, a filter box that keeps the matching rows and their ancestors); menus: a menu on each column heading of a table (sort, hide, pin); filters: a funnel on each column heading of a table (its values with counts, Select all, a search, a condition on a number column such as "&gt; 1m"), filters that combine across columns; chart: Chart any table (a table's rows as shown, or a grid's range, opened as a chart in a dialog beside it: drishti-chart's openTableChart) |
-| `[density]` | `('comfortable'\|'compact'\|'terminal')` | the density of the view (default: the page's) |
-| `[messages]` | `Object&lt;string, string&gt;` | the painter's own words, over the bundled English ones |
-| `[header='full']` | `('full'\|'strip'\|'none')` | how much of the header is drawn |
-| `[panels]` | `string[]` | draw only these panel ids |
-| `[validate='warn']` | `('off'\|'warn'\|'refuse')` | warn: paint and report the issues; refuse: do not paint an invalid view |
-| `[complete=false]` | `boolean` | fill the fields contract 1 requires and the producer left out (ref, provenance, timings, a title's pill ...) with null or the type's empty value before checking, on a copy: a view made by hand, or by a producer that sends the minimum, then draws without the console warning "has no ref" (the contract still requires them of a producer that claims to follow it) |
-| `[keys=false]` | `boolean` | the view's function keys answer the keyboard (inside the view) |
-| `[links]` | `{href: function(Object): ?string, resolveView: function(Object): *, pivot: ?function(string): ?string, help: ?function(Object): ?string, sutra: ?function(string, string, ?Object): ?string}` | href: an address for a Link (else a link is a button that raises the link event); resolveView: a ViewModel, an address or a promise of either for a Link, painted in place with a back step Host hooks in the same object: pivot(source) answers an address, and a table that names its pivot source ({data.pivot.source}) draws a Pivot button to it; sutra(name, version, ref) answers an address, and a provenance "Layout" field "Sutra &lt;name&gt; v&lt;N&gt;" draws the Sutra as a link to it; connector(name, ref) answers an address, and a provenance "Source" field "&lt;connector&gt;[, gen N]" draws the connector's name as a link to it |
-| `[fetch]` | `function(string, Object): Promise&lt;Response&gt;` | the host's fetch, for a view given by its address |
-| `[headingLevel=2]` | `number` | the level of the view's title (1 to 5); panels are one below it, sections and groups one more, never past 6 |
-| `[panelLevel]` | `number` | the level of every panel's title (2 to 6), for a host page whose own outline puts panels below its sections (a title h1, panels h3): a group's title (and a section's heading) then sits one level above its panels and the panels inside an untitled group or a section stay at this level, a titled group nests as ever (default: panels one below the title, a group nests one deeper) |
-| `[label]` | `string` | the region's accessible name (default: the title) |
-| `[locale]` | `string` | how times are printed (default: the page's) |
-| `[libraries]` | `Object&lt;string, Object&gt;` | the libraries a kind draws with, given by the host (drishti-chart, drishti-graph); else the ones on the page, else loaded by drishti-core's loader the first time a view has such a panel |
-| `[geo]` | `(function(): Promise&lt;Object&gt;\|boolean)` | the map helper of map panels (world, region, find, option, codeOf): by default drishti-chart's geo part (loaded the first time a view has a map, with the vendored Natural Earth shapes); a host's own function overrides it; false: no maps (a map panel says so in words) |
-| `[mapsBase]` | `string` | the folder of the map shapes for the default helper (default: the static root's vendor/echarts/maps/) |
-| `[gl]` | `function(): Promise&lt;void&gt;` | loads the 3D engine for a surface's 3D view |
-| `[host]` | `{notify: ?function(Object, Object): void, run: ?function(Object, Object): void, bind: ?function(Object): *}` | the host's hooks for the screen's state and effects (contract 1.2). notify(effect, where) shows a notify effect {do, text, tone}; run(effect, where) runs a host effect {do, action, with} (Elements never runs one); bind({state, params}) is the next bind after a click wrote state: state is every value as text (null: cleared, its default stands), params the same as state.&lt;id&gt; request parameters; it answers the new ViewModel (or a promise of one), of which only the panels the changed states' reads name are drawn again (req.panels names them, null for the whole view: a host may ask its server for only those). Without bind the values are kept and nothing is drawn again (a control's change re-reads a view given by its address). where is {panel, trigger, mark}. |
-| `[overlay]` | `function(string, {state: Object, params: Object}): (Array\|Object\|Promise)` | contract 1.5: binds an overlay when it opens: the host asks its server for the overlay's panels (a bind request that names `overlay=&lt;id&gt;` with the state) and answers them (an array of PanelViews, or an object with `panels`); without it the overlay is drawn from the panels the ViewModel holds. host.post({panel, trigger, values}) posts a form (the host sends it with its own sign-in) and answers the FormAnswer; host.file(file, {accept, field, panel}) keeps a file a `file` field was given and answers its handle (text); the painter never uploads one |
-| `[rdp]` | `function({table: string, query?: Object, base?: string}, {asOf: *}): Object` | the page's source of a Data Protocol table for a dataset `{rdp: {table, query?, base?}}`: makes the drishti-data rdpSource (the view's as-of value is given while it reads the past); drishti-views imports nothing of drishti-data. Without it such a dataset's panels say so |
-| `[asOf]` | `(boolean\|Object)` | the view follows an as-of control: true (the page's shared bus) or a bus (or {bus}) that carries asof.changed; a past value marks the view historical (dv-historical, a banner line, the historical event) and, when it says actionsDisabled, refuses what writes (the blocked event); handle.past is the state (set(on, {value, actionsDisabled}) by hand). A ViewModel with historical: true starts so |
-| `[live]` | `import('./drishti_views-live.js').LiveOptions` | the view's live stream over drishti-events (subscribed after the first paint) |
-| `[controls]` | `(string\|Object&lt;string, *&gt;\|boolean)` | the view's controls (ViewModel.controls) are drawn by the painter with drishti-inputs' components (in the bar under the title line, a side bar or a panel's header); a query text ("legs=2&ctl.when=2026-01-01..") or an object gives the values the reader had set (sent with every bind and added to a view's address); false: none drawn (the host draws its own and calls change()). A pick runs the control's change effects, then the host's bind with every value the reader set (ctl.&lt;id&gt;); without bind, a view given by its address is read again with them. The control-change event {control, value, values, query} tells the host first. |
-
-#### `ViewIssue` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `level` | `('error'\|'warning'\|'note')` | an error makes the view invalid; a warning and a note are drawn past |
-| `code` | `string` | what kind of problem: type, required, enum, const, unknown-field, any-of, one-of, pattern, minimum, maximum, max-items, max-length, format, view.version, key.forbidden, limit |
-| `path` | `string` | where, as a path into the view ("panels[2].data.rows[0]"; "" is the view itself) |
-| `message` | `string` | what is wrong, in words |
-| `[fix]` | `string` | what to write instead |
-
-#### `ValidateOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[strict=false]` | `boolean` | unknown fields and unknown words of a closed list are errors (a producer's own tests) |
-| `[as='view']` | `('view'\|'frame')` | what the value is: a ViewModel or a frame of its live stream |
-| `[limits]` | `{panels: number, strip: number, depth: number}` | bounds other than LIMITS |

@@ -37,14 +37,14 @@ def _tool():
 
 
 def _data():
-    text = (HOME / "elements" / "drishti-views" / "src" / "drishti_icons-data.js").read_text(encoding="utf-8")
+    text = (HOME / "elements" / "drishti-icons" / "src" / "drishti_icons-data.js").read_text(encoding="utf-8")
     ids = dict(re.findall(r"^  '([a-z0-9-]+)': '([a-z0-9-]+)'(?:,|$)", text.split("export const PATHS")[0], re.M))
     paths = dict(re.findall(r"^  '([a-z0-9-]+)': '([^']+)'", text.split("export const PATHS")[1], re.M))
     return ids, paths
 
 
 def test_the_generated_data_is_what_the_tool_writes():
-    assert _tool().render() == (HOME / "elements" / "drishti-views" / "src" / "drishti_icons-data.js").read_text(encoding="utf-8"), "run python3 tools/icons/build_icons.py"
+    assert _tool().render() == (HOME / "elements" / "drishti-icons" / "src" / "drishti_icons-data.js").read_text(encoding="utf-8"), "run python3 tools/icons/build_icons.py"
 
 
 def test_the_table_is_the_support_pin_and_has_the_first_89_names_and_no_duplicates():

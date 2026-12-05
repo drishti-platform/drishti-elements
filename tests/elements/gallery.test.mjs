@@ -73,7 +73,7 @@ test('the frozen lists are what the code exports (events, layouts, modes)', () =
 
 test('the AG Grid mapping and the changelog come from the adapter and the CHANGELOG', () => {
   const built = new Set(cat.libraries.map((l) => l.name));
-  assert.equal(built.size, 47);         // M03 five libraries, M04 six, M05 six, M08 five, M06 five, M07 two, M09 eight
+  assert.equal(built.size, 59);         // M03 five libraries, M04 six, M05 six, M08 five, M06 five, M07 two, M09 eight, M10 twelve
   assert.equal(typeof cat.agGrid.built, 'boolean');
   assert.ok(cat.agGrid.mapping.length >= 15);
   assert.ok(cat.agGrid.mapping.some((r) => /pivotMode/.test(r.ag)));

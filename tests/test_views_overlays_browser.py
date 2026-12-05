@@ -216,7 +216,7 @@ def test_overlay_effects_open_after_the_state_is_written_bound_again_and_run_on_
 
 def test_a_view_without_overlays_never_loads_the_part_and_an_unknown_overlay_is_an_error(browsers):
     async def body(pg):
-        loaded = "performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.includes('drishti_views-overlays')).length"
+        loaded = "performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.replace(/_/g, '-').includes('drishti-views-overlays')).length"
         await paint(pg, [kv("a", actions=[action("go", "Go")])])
         assert await pg.evaluate(loaded) == 0
         await paint(pg, [kv("a")], {"overlays": [overlay("about", "About")]})

@@ -39,7 +39,7 @@
   }
 
   demos.push({
-    id: 'shell', library: 'drishti-views', kind: 'function', title: 'Shell (the page chrome)', about: 'drishti_shell-view.js', types: ['PageShellOptions'],
+    id: 'shell', library: 'drishti-views', typesFrom: 'drishti-views-shell', kind: 'function', title: 'Shell (the page chrome)', about: 'drishti_shell-view.js', types: ['PageShellOptions'],
     events: ['SHELL_EVENTS'], keys: [], ag: false, sutra: () => null,
     summary: 'A page\'s chrome drawn from the shell model a host\'s server builds once per request: the brand, the command line, the business date and Live, the menus as mega panels, the tools, the person\'s menu, the theme menu (kept in this browser), the section tabs or the rail of the page, the notices and the footer; a view\'s page asks add a title, a breadcrumb and head tools. Four modes (full, bare, embed, print) and a phone\'s chrome. A lazy part: a page loads it with loadPart(\'drishti-views\', \'shell\').',
     extra: [{ name: 'mode', control: { kind: 'select', values: ['full', 'bare', 'embed', 'print'] }, desc: 'The chrome mode.' },

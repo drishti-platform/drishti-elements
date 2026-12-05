@@ -133,15 +133,15 @@ def test_prose_draws_every_block_and_span_from_data_never_as_html(browsers):
 
 def test_the_pages_part_loads_only_when_a_page_kind_needs_it_and_an_icon_loads_the_icons_part_alone(browsers):
     async def body(pg):
-        loaded = "(w) => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.includes(w)).length"
+        loaded = "(w) => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.replace(/_/g, '-').includes(w)).length"
         await paint(pg, [kv("a")])
-        assert await pg.evaluate(loaded, "drishti_views-pages") == 0 and await pg.evaluate(loaded, "drishti_views-icons") == 0
+        assert await pg.evaluate(loaded, "drishti-views-pages") == 0 and await pg.evaluate(loaded, "drishti-icons") == 0
         await paint(pg, [kv("a", icon="check")])
         await pg.wait_for_function("() => document.getElementById('hx-view').shadowRoot.querySelector('[data-icon]')")
-        assert await pg.evaluate(loaded, "drishti_views-icons") == 1                       # an icon is the one icon library's: the part, no sheet
-        assert await pg.evaluate(loaded, "drishti_views-pages") == 0
+        assert await pg.evaluate(loaded, "drishti-icons") == 1                       # an icon is the one icon library's: the part, no sheet
+        assert await pg.evaluate(loaded, "drishti-views-pages") == 0
         await paint(pg, [panel("al", "alert", alert_data())])
-        assert await pg.evaluate(loaded, "drishti_views-pages.js") == 1 and await pg.evaluate(loaded, "drishti_views-pages.css") >= 1      # a page kind: the script and its sheet
+        assert await pg.evaluate(loaded, "drishti-views-pages.js") == 1 and await pg.evaluate(loaded, "drishti-views-pages.css") >= 1      # a page kind: the script and its sheet
     run(browsers, body, "view=V001")
 
 
