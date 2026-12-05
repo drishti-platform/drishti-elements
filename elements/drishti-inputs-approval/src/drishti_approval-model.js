@@ -34,7 +34,7 @@ export const APPROVAL_STATES = Object.freeze(['approved', 'void', 'rejected']);
  * @typedef {Object} ApprovalRequest
  * @property {string} subject what is being decided, in words
  * @property {*} payload the whole proposal (JSON)
- * @property {import('../../drishti-inputs-forms/src/drishti_index.js').FieldSchema} [schema] when given (and the panel has `check`), the person may edit the payload
+ * @property {import('./drishti_schema.js').FieldSchema} [schema] when given (and the panel has `check`), the person may edit the payload
  * @property {string} hash an opaque string given by the host (a digest of what is shown), sent back unchanged with the decision
  * @property {string[]} [risky] paths into the payload to check first ("legs[1].notional")
  * @property {Array<{label: string, text: string, tone?: string}>} [context] further cells

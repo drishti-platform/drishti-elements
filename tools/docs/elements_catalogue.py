@@ -174,6 +174,12 @@ def ag_guide_table(ag: dict) -> str:
 def catalogue(root: Path, manifest: dict, libs: list[tuple[str, dict, list[dict], list[dict]]]) -> dict:
     elements = root / "elements"
     tests = tests_of(root)
+    for n, spec in manifest["libraries"].items():                    # the tests of an old name include those of a part that became a library
+        for alias in [a for p in (spec.get("parts") or {}).values() for a in p.get("alias") or []]:
+            if alias in tests:
+                mine = tests.setdefault(n, {"node": 0, "files": [], "browser": []})
+                mine["node"] += tests[alias]["node"]
+                mine["files"] = sorted(set(mine["files"]) | set(tests[alias]["files"]))
     for n, spec in manifest["libraries"].items():                    # the tests of an old name are the tests of the libraries its pack holds
         for member in spec.get("legacy") or []:
             tests.setdefault(member, tests.get(n, {"node": 0, "files": [], "browser": []}))
@@ -186,7 +192,7 @@ def catalogue(root: Path, manifest: dict, libs: list[tuple[str, dict, list[dict]
         bundle = folder / f"drishti_{short}.js"
         text = bundle.read_text(encoding="utf-8").replace("\r\n", "\n") if bundle.is_file() else ""
         srcs = [f for f in sorted(entry.parent.glob("*.js"))]           # a legacy name's modules and constants are those of the libraries it holds
-        for member in spec.get("legacy") or []:
+        for member in list(spec.get("legacy") or []) + [a for p in (spec.get("parts") or {}).values() for a in p.get("alias") or []]:   # and of a part that became a library
             srcs += [f for f in sorted((elements / member / "src").glob("*.js")) if f.name != "drishti_index.js"]
         srcs.sort(key=lambda f: f.name)
         server = "licence" if spec.get("module") else ("server" if spec.get("server") else "none")

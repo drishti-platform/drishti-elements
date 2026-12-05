@@ -209,5 +209,6 @@ def test_the_declarations_name_every_export():
                 continue
             d = files[f"elements/{lib}/drishti-{dist.short(lib)}-{part}.d.ts"].decode()
             declared = set(re.findall(r"^export (?:declare (?:function|class|const)|interface|type) ([\w$]+)", d, re.M))
-            for name, _ in elements_api.exports_of((dist.ELEMENTS / lib / ps["entry"]).resolve()):
+            entry = dist.ELEMENTS / ps["alias"][0] / TRAIN.libs[ps["alias"][0]]["entry"] if ps.get("alias") else dist.ELEMENTS / lib / ps["entry"]   # a part that became a library
+            for name, _ in elements_api.exports_of(entry.resolve()):
                 assert name in declared, (lib, part, name)

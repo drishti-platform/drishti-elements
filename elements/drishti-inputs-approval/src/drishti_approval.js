@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-inputs-approval: the approval panel for a proposed change (lane T); a page loads it only when it draws one (loadPart('drishti-inputs', 'approval') still answers). */
+/* drishti-inputs's approval part (the approval panel for a proposed change (lane T)); loaded beside the bundle by loadPart('drishti-inputs', 'approval') only when a page draws it. */
 import { ApprovalPanel, APPROVAL_EVENTS } from './drishti_approval-view.js';
 
 export { ApprovalPanel, APPROVAL_EVENTS };

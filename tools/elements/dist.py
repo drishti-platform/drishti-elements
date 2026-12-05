@@ -266,6 +266,8 @@ def runtime_files(train: Train, lib: str, maps: bool = True) -> dict[str, bytes]
         workers.append(ELEMENTS / lib / part["file"]) if part.get("worker") else add(ELEMENTS / lib / part["file"])
         for c in part.get("css") or []:
             add(ROOT / c)
+        for a in part.get("alias") or []:                                        # a part that became a library: the loader fetches that library's bundle
+            add(ELEMENTS / a / bundle_name(a))
     for w in workers:
         add(w)
         for f in worker_needs(w):

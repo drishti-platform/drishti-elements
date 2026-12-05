@@ -3885,7 +3885,7 @@ A request put to someone to decide.
 |---|---|---|
 | `subject` | `string` | what is being decided, in words |
 | `payload` | `*` | the whole proposal (JSON) |
-| `[schema]` | `import('../../drishti-inputs-forms/src/drishti_index.js').FieldSchema` | when given (and the panel has `check`), the person may edit the payload |
+| `[schema]` | `import('./drishti_schema.js').FieldSchema` | when given (and the panel has `check`), the person may edit the payload |
 | `hash` | `string` | an opaque string given by the host (a digest of what is shown), sent back unchanged with the decision |
 | `[risky]` | `string[]` | paths into the payload to check first ("legs[1].notional") |
 | `[context]` | `Array&lt;{label: string, text: string, tone?: string}&gt;` | further cells |

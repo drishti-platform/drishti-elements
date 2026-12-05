@@ -197,11 +197,13 @@ def test_loading_each_old_bundle_does_what_it_did_in_3_6_0(browsers):
     now = browsers.run(baseline.side_effects(browsers, ROOT))
     then = fixture("side_effects.json")
     # M03: an old name that is a pack registers the libraries it holds as themselves too (their globals and registry keys); nothing else differs
-    held = {m for lib in json.loads((ROOT / "elements" / "drishti_elements.json").read_text(encoding="utf-8"))["libraries"].values() for m in lib.get("legacy") or []}
+    held = {m for lib in json.loads((ROOT / "elements" / "drishti_elements.json").read_text(encoding="utf-8"))["libraries"].values()
+            for m in (lib.get("legacy") or []) + [a for p in (lib.get("parts") or {}).values() for a in p.get("alias") or []]}
     def without_members(side):
         side = dict(side or {})
         side["libs"] = [x for x in side.get("libs") or [] if x not in held]
         side["elements"] = [x for x in side.get("elements") or [] if "drishti-" + x.replace("_", "-") not in held]
+        side["ce"] = sorted(side.get("ce") or [])        # M05: the elements are defined by the library each belongs to, in the order the libraries load, not in the old file's order
         return side
     problems = [f"{k}: {now.get(k)} against {v} in 3.6.0" for k, v in then.items() if without_members(now.get(k)) != without_members(v)]
     assert not problems, "\n".join(problems[:10])
