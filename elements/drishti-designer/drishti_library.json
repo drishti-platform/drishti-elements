@@ -4,9 +4,13 @@
   "summary": "The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
-    "drishti-inputs",
-    "drishti-tree"
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-keys",
+    "drishti-inputs-core",
+    "drishti-inputs-forms",
+    "drishti-inputs-code",
+    "drishti-tree-core"
   ],
   "css": [
     "elements/drishti-designer/drishti_designer.css"

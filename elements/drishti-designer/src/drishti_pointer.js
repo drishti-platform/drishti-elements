@@ -18,7 +18,7 @@
    swallowed. A drag carries a payload (an item from the palette, a field, an item of the canvas) to the drop targets a page registers
    on a DragHub; the target under the pointer is told as the pointer moves (over) and when it is let go (drop). Everything a drag does
    has a key too: the drag is the quick way, never the only one. */
-import { trackPointer } from '../../drishti-core/src/drishti_index.js';
+import { trackPointer } from '../../drishti-kernel/src/drishti_index.js';
 
 
 

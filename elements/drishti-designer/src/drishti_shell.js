@@ -26,7 +26,7 @@
    may not approve their own proposal. The panes' contents are the host's (a LayoutCanvas, an Inspector, a YamlPane, a preview).
    A studio that edits several objects in turn adds the open documents above the editor (docs), a dock of panes under it (dock: problems,
    a query) and a left rail that folds away (collapsible); its header's actions may be links, toggles and choices too (drishti_shell-parts.js). */
-import { EventBus, announce, h, openDialog, closeDialog, url as drishtiUrl } from '../../drishti-core/src/drishti_index.js';
+import { EventBus, announce, h, openDialog, closeDialog, url as drishtiUrl } from '../../drishti-kernel/src/drishti_index.js';
 import { actionElement, drawObjectGroups, layoutPick, DocTabs, Dock } from './drishti_shell-parts.js';
 
 /** The header's actions, in order, with their words. */

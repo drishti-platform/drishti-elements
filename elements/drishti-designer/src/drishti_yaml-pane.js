@@ -18,8 +18,9 @@
    (fromYaml: the host's reader, the server's or the one here) and handed back as the model ("model" event), or its problem is shown at
    its line and the model keeps what it had. The selected item's lines are highlighted and scrolled to; a click in the YAML selects the
    item the line belongs to. Completion and the lint come from hooks (the YAML completion helper over a JSON Schema, a validator). */
-import { EventBus, announce, h } from '../../drishti-core/src/drishti_index.js';
-import { CodeEditor, debounce } from '../../drishti-inputs/src/drishti_index.js';
+import { EventBus, announce, h } from '../../drishti-kernel/src/drishti_index.js';
+import { debounce } from '../../drishti-inputs-core/src/drishti_index.js';
+import { CodeEditor } from '../../drishti-inputs-code/src/drishti_index.js';
 import { parseYamlTree, yamlPlain } from './drishti_yaml-read.js';
 import { dumpYaml, yamlRanges, pathAtLine } from './drishti_yaml-write.js';
 

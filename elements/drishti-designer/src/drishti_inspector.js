@@ -19,8 +19,8 @@
    its undo. With several items selected the inspector shows the fields they share, a field whose values differ left blank and marked
    "mixed"; an edit sets it on every one. A host gives the form more of Form's options (its own widgets, a layout) and its own header
    (what the selection is, its actions) beside the title. */
-import { EventBus, h } from '../../drishti-core/src/drishti_index.js';
-import { Form } from '../../drishti-inputs/src/drishti_index.js';
+import { EventBus, h } from '../../drishti-kernel/src/drishti_index.js';
+import { Form } from '../../drishti-inputs-forms/src/drishti_index.js';
 
 /**
  * The values several objects share: a key with one value in all of them keeps it; a key whose values differ is left out and named.

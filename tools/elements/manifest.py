@@ -20,8 +20,9 @@ from those files (``python3 tools/elements/build.py``), never edited by hand (th
 edit one file. The build, the distribution, the pack, the type declarations, the docs and the runtime manifest all read through ``load``;
 the budget test reads ``budgets``.
 
-A folder with no ``drishti_library.json`` (a host's own libraries, built with ``--manifest FILE``) is read from that hand-written index file
-as before."""
+A host's own libraries (``build.py --root DIR``) keep the same shape: ``DIR/elements/<library>/drishti_library.json`` each, no train file of their
+own (the one Elements version is this project's: ``train_from``). A folder with no ``drishti_library.json`` (``--manifest FILE``) is read from that
+hand-written index file as before."""
 from __future__ import annotations
 
 import json
@@ -57,22 +58,28 @@ def _index_spec(spec: dict) -> dict:
     return out
 
 
-def generate(elements: Path) -> dict:
+def train_file(elements: Path, train_from: Path | None = None) -> Path:
+    """The train file of a tree: its own, else (a host's libraries) the one of the Elements tree they are built against."""
+    own = elements / TRAIN_FILE
+    return own if own.is_file() or train_from is None else train_from / TRAIN_FILE
+
+
+def generate(elements: Path, train_from: Path | None = None) -> dict:
     """The index, from the library manifests and the train file."""
-    train = json.loads((elements / TRAIN_FILE).read_text(encoding="utf-8"))
+    train = json.loads(train_file(elements, train_from).read_text(encoding="utf-8"))
     return {"elements": train["elements"], "about": train["about"],
             "libraries": {n: _index_spec(s) for n, s in raw_libraries(elements).items()}}
 
 
-def index_text(elements: Path) -> str:
-    return json.dumps(generate(elements), indent=2, ensure_ascii=False) + "\n"
+def index_text(elements: Path, train_from: Path | None = None) -> str:
+    return json.dumps(generate(elements, train_from), indent=2, ensure_ascii=False) + "\n"
 
 
-def load(elements: Path, index: Path | None = None) -> dict:
+def load(elements: Path, index: Path | None = None, train_from: Path | None = None) -> dict:
     """The manifest of the libraries under ``elements``: generated from the library manifests when they exist (no file is read from the index),
     else the hand-written ``index`` (a host's own libraries)."""
-    if library_files(elements) and (elements / TRAIN_FILE).is_file():
-        return generate(elements)
+    if library_files(elements) and train_file(elements, train_from).is_file():
+        return generate(elements, train_from)
     return json.loads((index or elements / INDEX_FILE).read_text(encoding="utf-8"))
 
 

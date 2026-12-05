@@ -28,11 +28,11 @@ export { KEY_SCHEMES, designerBindings, designerKeys, keyHelp } from './drishti_
 export { DragHub, sortableList } from './drishti_pointer.js';
 export { flowHit, showFlowDrop, clearFlowDrop } from './drishti_layout-flow.js';
 export { LayoutCanvas } from './drishti_layout-canvas.js';
-export { clamp } from '../../drishti-core/src/drishti_index.js';
+export { clamp } from '../../drishti-kernel/src/drishti_index.js';
 export { searchPalette, paletteGroups, entryAttrs, Palette } from './drishti_palette.js';
 export { commonValues, sharedSchema, Inspector } from './drishti_inspector.js';
 // the one outline is drishti-tree's TreeOutline
-export { flattenTree, findNode, isWithin, moveNode, TreeOutline as Outline } from '../../drishti-tree/src/drishti_index.js';
+export { flattenTree, findNode, isWithin, moveNode, TreeOutline as Outline } from '../../drishti-tree-core/src/drishti_index.js';
 export { yamlUnquote, parseYamlTree, yamlGet, yamlPlain, yamlChain, yamlContext } from './drishti_yaml-read.js';
 export { yamlScalar, dumpYaml, yamlRanges, pathAtLine } from './drishti_yaml-write.js';
 export { RACHANA_FUNCTION_ARGS, RACHANA_FUNCTION_HELP, YamlSchema, yamlPlace, yamlCompletions, yamlCheck, yamlHelp } from './drishti_yaml-assist.js';

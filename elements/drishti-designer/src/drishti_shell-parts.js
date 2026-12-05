@@ -17,8 +17,8 @@
    choice), the open documents above the editor (a studio that edits several objects in turn: each a tab that goes to its address, with
    a close button) and the dock under the editor (tabs of panes the host fills: problems, a query, a log; a count on a tab; the tab that
    is open pressed again folds the dock away). Every text goes in as text; a host's own attributes are data-* only. */
-import { h, url as drishtiUrl } from '../../drishti-core/src/drishti_index.js';
-import { Select } from '../../drishti-inputs/src/drishti_index.js';
+import { h, url as drishtiUrl } from '../../drishti-kernel/src/drishti_index.js';
+import { Select } from '../../drishti-inputs-core/src/drishti_index.js';
 import { entryAttrs } from './drishti_palette.js';
 
 /**

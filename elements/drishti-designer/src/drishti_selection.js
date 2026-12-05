@@ -16,7 +16,7 @@
 /* The selection every part of a designer shares: the canvas, the outline, the inspector and the YAML pane follow one Selection, so a
    click in any of them selects in all. Ids in the order they were picked; the primary one is the last picked (the inspector's and the
    YAML's). A plain pick replaces, Shift or Ctrl adds or toggles. Each designer page makes its own (never a shared global). */
-import { EventBus } from '../../drishti-core/src/drishti_index.js';
+import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * The selected ids. Events: change {ids, primary, source}.

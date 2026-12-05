@@ -17,7 +17,7 @@
    already know them: "move" (a report page, layout mode: the arrows move the item, Shift+arrows size it) and "select" (the workbench:
    the arrows pick the next item, Alt+arrows move it, so a screen reader's arrows keep their meaning). The rest is common: undo, redo,
    copy, cut, paste, duplicate, delete, select all, group, z-order, Enter to edit, Escape to let go. A host may add or replace bindings. */
-import { keymap } from '../../drishti-core/src/drishti_index.js';
+import { keymap } from '../../drishti-keys/src/drishti_index.js';
 
 /**
  * An action of a canvas key.

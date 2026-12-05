@@ -91,7 +91,7 @@ class BuildError(Exception):
 
 
 def manifest() -> dict:
-    return manifest_reader.load(ELEMENTS, MANIFEST)
+    return manifest_reader.load(ELEMENTS, MANIFEST, OWN_ELEMENTS)
 
 
 def own_manifest() -> dict:
@@ -669,7 +669,7 @@ def outputs() -> dict[Path, str]:
         views = gen_views()
         out[views.OUT] = views.render()
     if manifest_reader.library_files(ELEMENTS):          # the index is generated from the library manifests (a host's hand-written index is not)
-        out[ELEMENTS / manifest_reader.INDEX_FILE] = manifest_reader.index_text(ELEMENTS)
+        out[ELEMENTS / manifest_reader.INDEX_FILE] = manifest_reader.index_text(ELEMENTS, OWN_ELEMENTS)
     for name, spec in m["libraries"].items():
         if spec.get("legacy"):                           # an old name's entry module is generated from its pack list
             out[ELEMENTS / name / spec["entry"]] = legacy_entry_text(name, spec)

@@ -15982,7 +15982,7 @@ The options of the spans component.
 
 ## drishti-designer
 
-Bundle `elements/drishti-designer/drishti_designer.js`, global `Drishti.elements.designer`; requires drishti-core, drishti-inputs, drishti-tree.
+Bundle `elements/drishti-designer/drishti_designer.js`, global `Drishti.elements.designer`; requires drishti-kernel, drishti-values, drishti-keys, drishti-inputs-core, drishti-inputs-forms, drishti-inputs-code, drishti-tree-core.
 
 ### drishti_commands.js
 

@@ -56,7 +56,7 @@ client, trees, graphs and a designer kit. No framework, no build step, no CDN, a
 | [`drishti-tree-grid`](docs/API.md#drishti-tree-grid) | The indented tree with measures, on the grid's tree data, and the table tree | `drishti-core`, `drishti-tree-core`, `drishti-grid-view` |
 | [`drishti-tree-sequence`](docs/API.md#drishti-tree-sequence) | Sequence diagrams | `drishti-core`, `drishti-tree-core`, `drishti-tree-spans` |
 | [`drishti-tree-spans`](docs/API.md#drishti-tree-spans) | Spans: a trace, a Gantt chart and a timeline of one shared time axis | `drishti-core`, `drishti-tree-core` |
-| [`drishti-designer`](docs/API.md#drishti-designer) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `drishti-core`, `drishti-inputs`, `drishti-tree` |
+| [`drishti-designer`](docs/API.md#drishti-designer) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `drishti-kernel`, `drishti-values`, `drishti-keys`, `drishti-inputs-core`, `drishti-inputs-forms`, `drishti-inputs-code`, `drishti-tree-core` |
 | [`drishti-data`](docs/API.md#drishti-data) | One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client | `drishti-core`, `drishti-data-core`, `drishti-data-rdp` |
 | [`drishti-data-core`](docs/API.md#drishti-data-core) | One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker | `drishti-core` |
 | [`drishti-data-rdp`](docs/API.md#drishti-data-rdp) | The Data Protocol client: rdpSource and its wire | `drishti-core`, `drishti-data-core` |

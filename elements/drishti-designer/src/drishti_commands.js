@@ -17,7 +17,7 @@
    steps made inside group() are one step; a step may merge into the one before it (typing, a drag's many moves). A designer whose
    truth is one JSON document (a report, a form) keeps snapshots instead: SnapshotHistory is the same stack over before/after copies of
    the document, so a host that changes its model in place gets undo without writing inverse operations. Nothing here touches a page. */
-import { EventBus } from '../../drishti-core/src/drishti_index.js';
+import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * A step of a designer.

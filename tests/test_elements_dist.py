@@ -121,7 +121,7 @@ def test_the_tree_and_the_zip_are_the_same_bytes_and_reproducible(built, tmp_pat
 def test_dependencies_resolve_deepest_first_each_once():
     assert TRAIN.resolve(["grid"]) == ["drishti-core", "drishti-inputs", "drishti-chart", "drishti-grid"]
     assert TRAIN.resolve(["chart", "drishti-grid", "core"]) == ["drishti-core", "drishti-inputs", "drishti-chart", "drishti-grid"]
-    assert TRAIN.resolve(["designer"])[-1] == "drishti-designer" and TRAIN.resolve(["designer"])[0] == "drishti-core"
+    assert TRAIN.resolve(["designer"])[-1] == "drishti-designer" and TRAIN.resolve(["designer"])[0] == "drishti-kernel"
     assert sorted(TRAIN.resolve(["all"])) == sorted(ALL)
     with pytest.raises(dist.DistError, match="no library nope"):
         TRAIN.resolve(["nope"])

@@ -361,7 +361,7 @@
         "drishti-tree-grid": {"requires": ["drishti-core", "drishti-tree-core", "drishti-grid-view"], "css": ["elements/drishti-tree-grid/drishti_tree-grid.css", "elements/drishti-tree-grid/drishti_tree-grid-panel.css"], "provides": {"tree.layout": ["grid"]}},
         "drishti-tree-sequence": {"entry": "drishti-tree-sequence/src/drishti_sequence.js", "requires": ["drishti-core", "drishti-tree-core", "drishti-tree-spans"], "css": ["elements/drishti-tree-sequence/drishti_tree-sequence.css"]},
         "drishti-tree-spans": {"requires": ["drishti-core", "drishti-tree-core"], "css": ["elements/drishti-tree-spans/drishti_tree-spans.css"]},
-        "drishti-designer": {"requires": ["drishti-core", "drishti-inputs", "drishti-tree"], "css": ["elements/drishti-designer/drishti_designer.css"]},
+        "drishti-designer": {"requires": ["drishti-kernel", "drishti-values", "drishti-keys", "drishti-inputs-core", "drishti-inputs-forms", "drishti-inputs-code", "drishti-tree-core"], "css": ["elements/drishti-designer/drishti_designer.css"]},
         "drishti-data": {"requires": ["drishti-core", "drishti-data-core", "drishti-data-rdp"], "legacy": ["drishti-data-core", "drishti-data-rdp"]},
         "drishti-data-core": {"requires": ["drishti-core"]},
         "drishti-data-rdp": {"requires": ["drishti-core", "drishti-data-core"]},

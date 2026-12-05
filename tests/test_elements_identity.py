@@ -60,6 +60,11 @@ PACK_GROWTH = {"drishti-core": 26000, "drishti-chart": 10000}   # M06: the chart
 PART_GROWTH = {"drishti-chart:report": 2000, "drishti-chart:geo": 12500, "drishti-events:inspector": 500, "drishti-events:mock": 600, "drishti-events:worker": 300}   # M06: geo, +0.3 KB, takes the finite-number test from the kernel; M07: the part is the alias stub of drishti-maps, its 13 KB are the library
 
 
+#: A library whose eager closure is meant to SHRINK (a requires named in fine libraries): it may weigh less than in 3.6.0, never more. M11: the designer
+#: stood on the old core, inputs and tree packs (and through the tree, the grid and the chart engine); now on the seven libraries it uses.
+LEANER = {"drishti-designer"}
+
+
 def near(now: int, then: int, extra: int = 0) -> bool:
     return abs(now - then) <= max(1, int(then * TOL)) + extra
 
@@ -126,6 +131,8 @@ def test_sizes_and_closures_stay_within_two_percent():
             continue
         extra = sum(PACK_GROWTH.get(n, 0) for n in want["requires"] + [lib])             # the packs this name carries (itself and what it requires)
         for k in ("bundle", "closure_js", "closure_css", "closure_engine"):
+            if lib in LEANER and k.startswith("closure") and got[k] <= want[k]:
+                continue
             if not near(got[k], want[k], extra if k in ("bundle", "closure_js") else 0):
                 problems.append(f"{lib}.{k}: {got[k]} against {want[k]} in 3.6.0")
         for part, w in want["parts"].items():

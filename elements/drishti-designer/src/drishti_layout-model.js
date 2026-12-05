@@ -19,7 +19,7 @@
    columns and a height in rows (0: the content's). Both have copy and paste, and **breakpoints**: a phone's (or a tablet's) own order,
    hidden items, heights and wide items (the whole width), kept apart from the full layout. A host that keeps its own document (and
    its own undo) passes stack: null and hears each step as a "commit" event with the rectangles before and after. */
-import { EventBus } from '../../drishti-core/src/drishti_index.js';
+import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
 import { CommandStack } from './drishti_commands.js';
 import { clampRect, settle as settleRects, alignRects, distributeRects, clampSpan, clampHeight, bounds } from './drishti_layout-rules.js';
 

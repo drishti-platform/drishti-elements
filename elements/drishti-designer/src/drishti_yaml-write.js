@@ -18,7 +18,7 @@
    highlight the selected item's lines and say which item a line belongs to. A path is written as drishti-inputs writes one:
    pages[0].visuals[2].title. A host whose server writes the YAML uses only the ranges; one without a server writes it here. */
 import { parseYamlTree } from './drishti_yaml-read.js';
-import { isObject } from '../../drishti-core/src/drishti_index.js';
+import { isObject } from '../../drishti-kernel/src/drishti_index.js';
 
 const PLAIN = /^[A-Za-z_/$@(][^\n#{}[\],"'`]*$/;
 const RESERVED = /^(true|false|null|yes|no|on|off|~|-?\d+(\.\d+)?([eE][-+]?\d+)?)$/i;

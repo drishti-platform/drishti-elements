@@ -17,7 +17,7 @@
    snapping a pixel offset to the grid, clamping into the grid, overlap and settling (what a move overlaps is pushed down, as a report
    page does), align and distribute, the bounding box, and the panel rules of a 12-column screen (a width in columns, a height in rows
    or 0 for "as tall as its content", the sentence a screen reader hears). */
-import { clamp } from '../../drishti-core/src/drishti_index.js';
+import { clamp } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The columns of a screen. */
 export const GRID = 12;

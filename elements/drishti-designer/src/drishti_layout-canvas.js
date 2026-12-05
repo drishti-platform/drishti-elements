@@ -20,9 +20,8 @@
    a DragHub, or HTML5 drops of the host's type). What an item looks like inside is the host's: createItem makes its element (else a
    plain frame), updateItem refreshes it. Undo, copy, paste, group, z-order and delete go through the model. A live region says what
    happened. Nothing inline: positions are set through the CSSOM. */
-import { EventBus, announce, h } from '../../drishti-core/src/drishti_index.js';
+import { EventBus, announce, h, trackPointer } from '../../drishti-kernel/src/drishti_index.js';
 import { designerKeys } from './drishti_keymap.js';
-import { trackPointer } from '../../drishti-core/src/drishti_index.js';
 import { snap } from './drishti_layout-rules.js';
 import { flowHit, showFlowDrop, clearFlowDrop } from './drishti_layout-flow.js';
 

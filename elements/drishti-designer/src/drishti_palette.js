@@ -17,7 +17,8 @@
    search. An entry is dragged onto the canvas (through the page's DragHub, or as an HTML5 drag of the host's type for a canvas that
    takes those) or added with a click or Enter (the "add" event: the host puts it where the selection is). The list is a listbox:
    the arrows, Home and End move, typing searches. */
-import { EventBus, announce, h, searchWords } from '../../drishti-core/src/drishti_index.js';
+import { EventBus, announce, h } from '../../drishti-kernel/src/drishti_index.js';
+import { searchWords } from '../../drishti-values/src/drishti_index.js';
 
 /**
  * An entry of the palette.
