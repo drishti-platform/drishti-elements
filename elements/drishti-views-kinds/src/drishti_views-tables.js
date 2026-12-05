@@ -217,12 +217,12 @@ class TableView {
 
   /** A column's funnel menu (values with counts, a condition on a number column, OK, Clear, Cancel): drawn by the makers part, loaded the first time a funnel is opened. */
   menu(col, opener) {
-    this.ctx.library('drishti-views:makers').then((M) => M.columnMenu(this, col, opener)).catch((e) => this.ctx.emit('error', { code: 'view.menu', error: e }));
+    this.ctx.part('makers').then((M) => M.columnMenu(this, col, opener)).catch((e) => this.ctx.emit('error', { code: 'view.menu', error: e }));
   }
 
   /** A column's menu (sort, hide, pin: tableTools.menus), drawn by the makers part, loaded the first time one is opened. */
   hmenu(col, opener) {
-    this.ctx.library('drishti-views:tabletools').then((M) => M.headMenu(this, col, opener)).catch((e) => this.ctx.emit('error', { code: 'view.menu', error: e }));
+    this.ctx.part('tabletools').then((M) => M.headMenu(this, col, opener)).catch((e) => this.ctx.emit('error', { code: 'view.menu', error: e }));
   }
 
   /** @private the rows as shown (filtered and sorted, every page), opened as a chart (tableTools.chart) */
@@ -260,7 +260,7 @@ class TableView {
     this.more.hidden = left <= 0;
     this.more.textContent = say(this.ctx.messages, 'showMore', { count: formatCount(Math.min(left, PAGE_ROWS)) });
     this.syncAll();
-    if (this.pin >= 0) { this.ctx.library('drishti-views:tabletools').then((M) => M.freeze(this)).catch(() => undefined); }
+    if (this.pin >= 0) { this.ctx.part('tabletools').then((M) => M.freeze(this)).catch(() => undefined); }
     this.count.textContent = this.query ? say(this.ctx.messages, 'rowsMatch', { count: formatCount(all) }) : '';
   }
 
@@ -306,7 +306,7 @@ class TableView {
     }
     if (this.hasActs) {
       const td = h(doc, 'td', { cls: 'dv-ra' });
-      if (list(r.actions).length) { this.ctx.library('drishti-views:pages').then((P) => P.rowActions(this.ctx, String(this.panel.id), td, r.actions)).catch(() => undefined); }
+      if (list(r.actions).length) { this.ctx.part('pages').then((P) => P.rowActions(this.ctx, String(this.panel.id), td, r.actions)).catch(() => undefined); }
       tr.appendChild(td);
     }
     return tr;
@@ -403,7 +403,7 @@ function pivotButton(body, panel, ctx) {
 function lazyKind(make, code, body, panel, ctx, part) {
   let drawn = null, gone = false, latest = panel;
   body.setAttribute('aria-busy', 'true');
-  ctx.library('drishti-views:' + (part || 'makers')).then((M) => Promise.resolve(M[make](body, latest, ctx)).then((d) => { if (gone) { d.dispose(); } else { drawn = d; ctx.emit('drawn', { panel: String(panel.id), kind: panel.kind }); } })).catch((e) => ctx.emit('error', { code: code, error: e })).then(() => body.removeAttribute('aria-busy'));
+  ctx.part((part || 'makers')).then((M) => Promise.resolve(M[make](body, latest, ctx)).then((d) => { if (gone) { d.dispose(); } else { drawn = d; ctx.emit('drawn', { panel: String(panel.id), kind: panel.kind }); } })).catch((e) => ctx.emit('error', { code: code, error: e })).then(() => body.removeAttribute('aria-busy'));
   return { update(p) { latest = p; if (drawn) { drawn.update(p); } }, dispose() { gone = true; if (drawn) { drawn.dispose(); } } };
 }
 

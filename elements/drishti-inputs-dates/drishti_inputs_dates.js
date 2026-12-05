@@ -253,6 +253,7 @@
     var formatDate = __lib("drishti-values").formatDate, isoDate = __lib("drishti-values").isoDate, parseDate = __lib("drishti-values").parseDate;
     var announce = __lib("drishti-kernel").announce;
     var calendar = __m["src/drishti_calendar.js"].calendar, monthGrid = __m["src/drishti_calendar.js"].monthGrid, parseDateInput = __m["src/drishti_calendar.js"].parseDateInput, shiftDate = __m["src/drishti_calendar.js"].shiftDate;
+    var provide = __lib("drishti-kernel").provide;
     var InputBase = __lib("drishti-inputs-core").InputBase, Popover = __lib("drishti-inputs-core").Popover, uid = __lib("drishti-inputs-core").uid;
     var MONTH = __lib("drishti-values").MONTHS;
     const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -467,6 +468,7 @@
       validate() { this.commitText(); return !this.input.hasAttribute('aria-invalid'); }
       focus() { this.input.focus(); }
     }
+    provide('inputs.widget', 'DatePicker', DatePicker);
     return { "CalendarView": CalendarView, "DatePicker": DatePicker };
   })();
   /* ---- src/drishti_date-range.js ---- */

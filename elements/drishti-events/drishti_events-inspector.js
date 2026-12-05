@@ -31,7 +31,7 @@
   var __m = {};
   /* ---- src/drishti_inspector.js ---- */
   __m["src/drishti_inspector.js"] = (function () {
-    var h = __lib("drishti-kernel").h, rovingTabindex = __lib("drishti-kernel").rovingTabindex, load = __lib("drishti-kernel").load, loaded = __lib("drishti-kernel").loaded, openDrawer = __lib("drishti-kernel").openDrawer, isPattern = __lib("drishti-kernel").isPattern;
+    var h = __lib("drishti-kernel").h, rovingTabindex = __lib("drishti-kernel").rovingTabindex, load = __lib("drishti-kernel").load, openDrawer = __lib("drishti-kernel").openDrawer, isPattern = __lib("drishti-kernel").isPattern, provide = __lib("drishti-kernel").provide;
     var renderExplain = __lib("drishti-visual").renderExplain;
     var matches = __lib("drishti-events-core").matches, safeMatch = __lib("drishti-events-core").safeMatch;
     const INSPECTOR_TABS = Object.freeze(['messages', 'subscriptions', 'connection', 'queue', 'why']);
@@ -105,7 +105,7 @@
         this.events = events;
         this.o = Object.assign({ refreshMs: 1000 }, o);
         this.doc = el.ownerDocument;
-        this.grid = this.o.gridLib || loaded('drishti-grid');
+        this.grid = this.o.gridLib || null;
         this.tab = 'messages';
         this.paused = false;
         this.filter = { text: '' };
@@ -249,7 +249,8 @@
     }
     function openInspector(events, el, o) {
       const opts = Object.assign({}, o);
-      return load('drishti-grid').then(() => {
+      return load('drishti-grid').then((grid) => {
+        opts.gridLib = opts.gridLib || grid;
         if (el) { return new Inspector(el, events, opts); }
         const doc = (typeof document !== 'undefined' && document) || null;
         const drawer = h(doc, 'aside', { cls: 'dei-drawer', attrs: { 'aria-label': 'Events inspector' } });
@@ -261,6 +262,7 @@
       });
     }
     function inspectorCommand(events) { return { id: 'events.inspect', title: 'Open the events inspector', run: () => openInspector(events) }; }
+    provide('events.part', 'inspector', 'drishti-events-inspector');
     return { "INSPECTOR_TABS": INSPECTOR_TABS, "outcomeOf": outcomeOf, "messageRows": messageRows, "subscriptionRows": subscriptionRows, "queueRows": queueRows, "connectionView": connectionView, "Inspector": Inspector, "openInspector": openInspector, "inspectorCommand": inspectorCommand };
   })();
   /* ---- src/drishti_index.js ---- */

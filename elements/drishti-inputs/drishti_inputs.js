@@ -1144,7 +1144,7 @@
   })();
   /* ---- src/drishti_select.js ---- */
   __m["src/drishti_select.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce;
+    var announce = __lib("drishti-kernel").announce, provide = __lib("drishti-kernel").provide;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Listbox = __m["src/drishti_inputs-dom.js"].Listbox, Popover = __m["src/drishti_inputs-dom.js"].Popover, normalizeOptions = __m["src/drishti_inputs-dom.js"].normalizeOptions, searchOptions = __m["src/drishti_inputs-dom.js"].searchOptions, uid = __m["src/drishti_inputs-dom.js"].uid;
     const TYPE_AHEAD_MS = 500;
     const same = (a, b) => a === b || (a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b));
@@ -1321,6 +1321,7 @@
       box.focus = function () { if (this.component) { this.component.focus(); } };
       Object.defineProperty(box, 'disabled', { configurable: true, get() { return !!(this.component && this.component.o.disabled); }, set(v) { if (this.component) { this.component.setDisabled(!!v); } } });
     }
+    provide('inputs.widget', 'Select', Select);
     return { "Select": Select, "selectElement": selectElement, "selectProperties": selectProperties };
   })();
   /* ---- src/drishti_switch.js ---- */
@@ -2033,6 +2034,7 @@
     var formatDate = __lib("drishti-values").formatDate, isoDate = __lib("drishti-values").isoDate, parseDate = __lib("drishti-values").parseDate;
     var announce = __lib("drishti-kernel").announce;
     var calendar = __m["src/drishti_calendar.js"].calendar, monthGrid = __m["src/drishti_calendar.js"].monthGrid, parseDateInput = __m["src/drishti_calendar.js"].parseDateInput, shiftDate = __m["src/drishti_calendar.js"].shiftDate;
+    var provide = __lib("drishti-kernel").provide;
     var InputBase = __lib("drishti-inputs-core").InputBase, Popover = __lib("drishti-inputs-core").Popover, uid = __lib("drishti-inputs-core").uid;
     var MONTH = __lib("drishti-values").MONTHS;
     const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -2247,6 +2249,7 @@
       validate() { this.commitText(); return !this.input.hasAttribute('aria-invalid'); }
       focus() { this.input.focus(); }
     }
+    provide('inputs.widget', 'DatePicker', DatePicker);
     return { "CalendarView": CalendarView, "DatePicker": DatePicker };
   })();
   /* ---- src/drishti_date-range.js ---- */
@@ -2944,6 +2947,7 @@
   __m["src/drishti_code-editor.js"] = (function () {
     var staticUrl = __lib("drishti-kernel").staticUrl, loadScript = __lib("drishti-kernel").loadScript, loadStyle = __lib("drishti-kernel").loadStyle, announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h;
     var modes = __m["src/drishti_code-modes.js"].modes, defineModes = __m["src/drishti_code-modes.js"].defineModes, tokens = __m["src/drishti_code-modes.js"].tokens;
+    var provide = __lib("drishti-kernel").provide;
     var jsonComplete = __m["src/drishti_code-json.js"].jsonComplete, jsonLint = __m["src/drishti_code-json.js"].jsonLint;
     var wordAt = __m["src/drishti_code-text.js"].wordAt, completions = __m["src/drishti_code-text.js"].completions, insertText = __m["src/drishti_code-text.js"].insertText, lineDiff = __m["src/drishti_code-text.js"].lineDiff, sideBySide = __m["src/drishti_code-text.js"].sideBySide, diffStats = __m["src/drishti_code-text.js"].diffStats;
     var InputBase = __lib("drishti-inputs-core").InputBase, Listbox = __lib("drishti-inputs-core").Listbox, Popover = __lib("drishti-inputs-core").Popover, debounce = __lib("drishti-inputs-core").debounce;
@@ -3189,6 +3193,7 @@
       setTexts(original, value) { this.o.original = original; this.o.value = value; this.render(); }
       stats() { return diffStats(this.ops); }
     }
+    provide('inputs.widget', 'CodeEditor', CodeEditor);
     return { "yamlIndentAfter": yamlIndentAfter, "ensureCodeMirror": ensureCodeMirror, "CodeEditor": CodeEditor, "CodeDiff": CodeDiff };
   })();
   /* ---- src/drishti_code-upgrade.js ---- */

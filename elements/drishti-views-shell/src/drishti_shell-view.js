@@ -18,7 +18,7 @@
    title, breadcrumb, current section, notices, head tools and chrome mode). The chrome is the host's, never the page's: an embedded view, a streamed fragment
    and a generated answer ignore page. The Shell builds no address of its own: a link is the model's, a tool's address is the host's (options.routes), and
    everything else is an event the host answers. Colours and spacing are drishti_views-shell.css, tokens only. */
-import { h, buttonEl, safeUrl, url, setTheme, themes, THEME_STORAGE_KEY, openDialog, closeDialog, loadPart } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, safeUrl, url, setTheme, themes, THEME_STORAGE_KEY, openDialog, closeDialog, need, loaded } from '../../drishti-kernel/src/drishti_index.js';
 import { say } from '../../drishti-views-core/src/drishti_index.js';
 import { Menus } from './drishti_shell-menus.js';
 import { slotIcon, fillIcons } from './drishti_shell-icons.js';
@@ -142,7 +142,7 @@ export class Shell {
   /** @private Fills the icon slots once the icons part (the one icon library) is in the page. */
   icons() {
     if (this.iconsAsked) { return; }
-    this.iconsAsked = Promise.resolve().then(() => loadPart('drishti-views', 'icons')).then((I) => { this.iconsAsked = null; if (!this.gone) { fillIcons(this.root, I); } }, () => { this.iconsAsked = null; });
+    this.iconsAsked = Promise.resolve().then(() => need('views.part', 'icons')).then((lib) => loaded(lib)).then((I) => { this.iconsAsked = null; if (!this.gone) { fillIcons(this.root, I); } }, () => { this.iconsAsked = null; });
   }
 
   /** @private Puts a command in the command line to finish (a menu item that fills); false when there is no command line or a listener took it. */

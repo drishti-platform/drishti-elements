@@ -20,5 +20,10 @@
   "budget": {
     "js": 54000
   },
-  "indexOrder": 1
+  "indexOrder": 1,
+  "provides": {
+    "inputs.widget": [
+      "CodeEditor"
+    ]
+  }
 }

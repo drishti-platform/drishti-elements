@@ -113,8 +113,10 @@
   /* ---- src/drishti_dense.js ---- */
   __m["src/drishti_dense.js"] = (function () {
     var PresentView = __m["src/drishti_views-present.js"].PresentView;
+    var provide = __lib("drishti-kernel").provide;
     const DENSE_PART = 'dense';
     function present(body, panel, ctx) { return new PresentView(body, panel, ctx, ctx.place(panel.id).present); }
+    provide('views.part', 'dense', 'drishti-views-dense');
     return { "DENSE_PART": DENSE_PART, "present": present };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-dense", version: "3.6.0" }, __m["src/drishti_dense.js"]));

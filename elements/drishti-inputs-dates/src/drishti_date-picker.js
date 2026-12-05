@@ -21,6 +21,7 @@
 import { formatDate, isoDate, parseDate } from '../../drishti-values/src/drishti_index.js';
 import { announce } from '../../drishti-kernel/src/drishti_index.js';
 import { calendar, monthGrid, parseDateInput, shiftDate } from './drishti_calendar.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, Popover, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 import { MONTHS as MONTH } from '../../drishti-values/src/drishti_index.js';
 
@@ -343,3 +344,6 @@ export class DatePicker extends InputBase {
    */
   focus() { this.input.focus(); }
 }
+
+/* The registry: a cell editor (and any host) asks for this widget by name at inputs.widget. */
+provide('inputs.widget', 'DatePicker', DatePicker);

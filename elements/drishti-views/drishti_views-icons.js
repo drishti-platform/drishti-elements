@@ -27,7 +27,7 @@
     libs[name] = api; E[glob] = api;
     if (api.install) { api.install(root); }
   }
-  member("drishti-icons", "icons", {}, function (__lib) {
+  member("drishti-icons", "icons", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_icons-data.js ---- */
   __m["src/drishti_icons-data.js"] = (function () {
@@ -454,6 +454,7 @@
   /* ---- src/drishti_icons.js ---- */
   __m["src/drishti_icons.js"] = (function () {
     var IDS = __m["src/drishti_icons-data.js"].IDS, PATHS = __m["src/drishti_icons-data.js"].PATHS;
+    var provide = __lib("drishti-kernel").provide;
     const ICONS_PART = 'icons';
     const ICON_NAMES = Object.freeze(Object.keys(IDS));
     const ICON_IDS = Object.freeze(Object.keys(PATHS));
@@ -488,6 +489,7 @@
       slot.setAttribute('data-icon', String(name));
       return true;
     }
+    provide('views.part', 'icons', 'drishti-icons');
     return { "ICONS_PART": ICONS_PART, "ICON_NAMES": ICON_NAMES, "ICON_IDS": ICON_IDS, "ICON_TABLE": ICON_TABLE, "iconId": iconId, "hasIcon": hasIcon, "iconEl": iconEl, "icon": icon };
   })();
   return Object.freeze(Object.assign({ library: "drishti-icons", version: "3.6.0" }, __m["src/drishti_icons.js"]));

@@ -290,7 +290,7 @@
   })();
   /* ---- src/drishti_shell-parts.js ---- */
   __m["src/drishti_shell-parts.js"] = (function () {
-    var h = __lib("drishti-kernel").h, loadPart = __lib("drishti-kernel").loadPart;
+    var h = __lib("drishti-kernel").h, need = __lib("drishti-kernel").need, loaded = __lib("drishti-kernel").loaded;
     var list = __lib("drishti-kernel").asList;
     function currentOf(items, section, path) {
       if (section) {
@@ -321,10 +321,11 @@
       if (own.length && sh.mode !== 'print') { pageNotices(sh, own); }
       return box;
     }
+    function viewsPart(name) { return need('views.part', name).then((lib) => loaded(lib)); }
     function pageNotices(sh, els) {
-      loadPart('drishti-views', 'overlays').then((O) => {
+      viewsPart('overlays').then((O) => {
         if (sh.gone) { return; }
-        const ctx = { doc: sh.doc, messages: O.OVERLAY_WORDS, library: (name) => loadPart(name.split(':')[0], name.split(':')[1]) };
+        const ctx = { doc: sh.doc, messages: O.OVERLAY_WORDS, library: (name) => viewsPart(name.split(':')[1]) };
         els.forEach((old) => {
           if (!old.isConnected) { return; }
           const n = old.__page, el = O.noticeEl(ctx, n, () => { sh.closed.add(String(n.id)); sh.emit('dismiss', { id: n.id }); });
@@ -392,7 +393,7 @@
   })();
   /* ---- src/drishti_shell-view.js ---- */
   __m["src/drishti_shell-view.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, safeUrl = __lib("drishti-kernel").safeUrl, url = __lib("drishti-kernel").url, setTheme = __lib("drishti-kernel").setTheme, themes = __lib("drishti-kernel").themes, THEME_STORAGE_KEY = __lib("drishti-kernel").THEME_STORAGE_KEY, openDialog = __lib("drishti-kernel").openDialog, closeDialog = __lib("drishti-kernel").closeDialog, loadPart = __lib("drishti-kernel").loadPart;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, safeUrl = __lib("drishti-kernel").safeUrl, url = __lib("drishti-kernel").url, setTheme = __lib("drishti-kernel").setTheme, themes = __lib("drishti-kernel").themes, THEME_STORAGE_KEY = __lib("drishti-kernel").THEME_STORAGE_KEY, openDialog = __lib("drishti-kernel").openDialog, closeDialog = __lib("drishti-kernel").closeDialog, need = __lib("drishti-kernel").need, loaded = __lib("drishti-kernel").loaded;
     var say = __lib("drishti-views-core").say;
     var Menus = __m["src/drishti_shell-menus.js"].Menus;
     var slotIcon = __m["src/drishti_shell-icons.js"].slotIcon, fillIcons = __m["src/drishti_shell-icons.js"].fillIcons;
@@ -456,7 +457,7 @@
       }
       icons() {
         if (this.iconsAsked) { return; }
-        this.iconsAsked = Promise.resolve().then(() => loadPart('drishti-views', 'icons')).then((I) => { this.iconsAsked = null; if (!this.gone) { fillIcons(this.root, I); } }, () => { this.iconsAsked = null; });
+        this.iconsAsked = Promise.resolve().then(() => need('views.part', 'icons')).then((lib) => loaded(lib)).then((I) => { this.iconsAsked = null; if (!this.gone) { fillIcons(this.root, I); } }, () => { this.iconsAsked = null; });
       }
       fill(cmd) {
         const input = this.part('command');
@@ -658,10 +659,12 @@
   __m["src/drishti_shell.js"] = (function () {
     var Shell = __m["src/drishti_shell-view.js"].Shell;
     var defineShell = __m["src/drishti_shell-element.js"].defineShell;
+    var provide = __lib("drishti-kernel").provide;
     const SHELL_PART = 'shell';
     function install(root) { if (root && root.customElements && root.HTMLElement) { defineShell(root); } }
     function shell(el, options) { return new Shell(el, options); }
     install(typeof window !== 'undefined' ? window : null);
+    provide('views.part', 'shell', 'drishti-views-shell');
     return { "SHELL_PART": SHELL_PART, "install": install, "shell": shell, "SHELL_WORDS": __m["src/drishti_shell-words.js"].SHELL_WORDS, "Shell": __m["src/drishti_shell-view.js"].Shell, "SHELL_MODES": __m["src/drishti_shell-view.js"].SHELL_MODES, "SHELL_EVENTS": __m["src/drishti_shell-view.js"].SHELL_EVENTS, "SHELL_ELEMENT": __m["src/drishti_shell-element.js"].SHELL_ELEMENT, "defineShell": __m["src/drishti_shell-element.js"].defineShell, "NEAR": __m["src/drishti_shell-icons.js"].NEAR, "nearIcon": __m["src/drishti_shell-icons.js"].nearIcon, "currentOf": __m["src/drishti_shell-parts.js"].currentOf };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-shell", version: "3.6.0" }, __m["src/drishti_shell.js"]));

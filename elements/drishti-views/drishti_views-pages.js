@@ -31,9 +31,9 @@
   var __m = {};
   /* ---- src/drishti_pages-icons.js ---- */
   __m["src/drishti_pages-icons.js"] = (function () {
-    var loadPart = __lib("drishti-kernel").loadPart;
+    var need = __lib("drishti-kernel").need, loaded = __lib("drishti-kernel").loaded;
     function icon(slot, name, ctx) {
-      (ctx && typeof ctx.library === 'function' ? ctx.library('drishti-views:icons') : loadPart('drishti-views', 'icons')).then((I) => I.icon(slot, name), () => slot.remove());
+      (ctx && typeof ctx.library === 'function' ? ctx.part('icons') : need('views.part', 'icons').then((lib) => loaded(lib))).then((I) => I.icon(slot, name), () => slot.remove());
     }
     return { "icon": icon };
   })();
@@ -313,6 +313,7 @@
     var proseKind = __m["src/drishti_pages-prose.js"].proseKind, imageKind = __m["src/drishti_pages-prose.js"].imageKind;
     var rowActions = __m["src/drishti_pages-rows.js"].rowActions;
     var submitBar = __m["src/drishti_pages-submit.js"].submitBar;
+    var provide = __lib("drishti-kernel").provide;
     const PAGES_PART = 'pages';
     const PAINTERS = Object.freeze({ group: groupKind, prose: proseKind, image: imageKind, alert: alertKind });
     const PAGE_KINDS = Object.freeze(Object.keys(PAINTERS));
@@ -321,6 +322,7 @@
       if (!f) { throw new Error('the pages part draws no kind "' + kind + '"'); }
       return f(body, panel, ctx);
     }
+    provide('views.part', 'pages', 'drishti-views-pages');
     return { "PAGES_WORDS": PAGES_WORDS, "icon": icon, "alertEl": alertEl, "bannerEls": bannerEls, "rowActions": rowActions, "submitBar": submitBar, "PAGES_PART": PAGES_PART, "PAGE_KINDS": PAGE_KINDS, "paint": paint };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-pages", version: "3.6.0" }, __m["src/drishti_pages.js"]));

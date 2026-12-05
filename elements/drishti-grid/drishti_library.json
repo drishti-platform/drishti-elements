@@ -17,7 +17,9 @@
     "drishti-keys",
     "drishti-values",
     "drishti-inputs-core",
-    "drishti-inputs-forms"
+    "drishti-inputs-forms",
+    "drishti-inputs-dates",
+    "drishti-inputs-code"
   ],
   "css": [
     "elements/drishti-grid/drishti_grid.css",

@@ -58,37 +58,8 @@ PATHS = {
     'tests/elements/views-inert.test.mjs|drishti_views-cells.js': 1,
     'tests/elements/views-threads.test.mjs|drishti_threads-model.js': 1,
 }
-NAMES = {
-    'elements/drishti-grid-view/src/drishti_grid-editors.js|drishti-inputs': 9,      # M12: the grid view no longer requires the inputs' old name; its editors still ask for it by name (M13 asks inputs.widget)
-    'elements/drishti-events-inspector/src/drishti_inspector.js|drishti-grid': 2,
-    'elements/drishti-views-tabletools/src/drishti_tabletools-tree.js|drishti-tree': 2,
-    'elements/drishti-views-core/src/drishti_views-controls.js|drishti-inputs': 2,
-    'elements/drishti-views-core/src/drishti_views-data.js|drishti-data': 6,
-    'elements/drishti-views-core/src/drishti_views-forms.js|drishti-inputs': 2,
-    'elements/drishti-views-core/src/drishti_views-live.js|drishti-events': 1,
-    'elements/drishti-events-core/src/drishti_events-hub.js|drishti-events': 2,      # M09: the hub opens the inspector part by its old name (M13 asks the registry)
-    'elements/drishti-views-core/src/drishti_views-paint.js|drishti-chart': 6,
-    'elements/drishti-views-core/src/drishti_views-paint.js|drishti-graph': 1,
-    # M10: the views libraries still ask for their parts by the old name (loadPart('drishti-views', 'makers'): the pack's alias files answer); M13 asks the registry
-    'elements/drishti-views-core/src/drishti_views-cells.js|drishti-views': 1,
-    'elements/drishti-views-core/src/drishti_views-controls.js|drishti-views': 1,
-    'elements/drishti-views-core/src/drishti_views-paint.js|drishti-views': 4,
-    'elements/drishti-views-core/src/drishti_views-panels.js|drishti-views': 2,
-    'elements/drishti-views-core/src/drishti_views-screen.js|drishti-views': 2,
-    'elements/drishti-views-kinds/src/drishti_views-charts.js|drishti-views': 1,
-    'elements/drishti-views-kinds/src/drishti_views-tables.js|drishti-views': 4,
-    'elements/drishti-views-pages/src/drishti_pages-icons.js|drishti-views': 2,
-    'elements/drishti-views-shell/src/drishti_shell-parts.js|drishti-views': 1,
-    'elements/drishti-views-shell/src/drishti_shell-view.js|drishti-views': 1,
-}
-GLOBALS = {
-    'elements/drishti-events-core/src/drishti_events-hub.js|loaded(drishti-events)': 1,      # M09: likewise
-    'elements/drishti-maps/src/drishti_geohelper.js|Drishti.elements.core': 1,
-    'elements/drishti-events-inspector/src/drishti_inspector.js|loaded(drishti-grid)': 1,
-    'elements/drishti-grid-view/src/drishti_grid-editors.js|loaded(drishti-inputs)': 9,
-    'elements/drishti-views-core/src/drishti_views-paint.js|libs table': 8,
-    'elements/drishti-views-core/src/drishti_views-paint.js|loaded(drishti-chart)': 2,
-}
+NAMES: dict = {}      # M13 declared every run-time library in `requires` or `uses` and asks the registry for parts and widgets: empty, and it stays so
+GLOBALS: dict = {}    # M13: no library takes an API from a global: empty, and it stays so
 DUP_CROSS: dict = {}      # M04 gave each of the findings of M02b one home (the kernel's drishti_shared.js, drishti-values' MONTHS): it is empty and stays so
 DUP_INSIDE = {
     'fd31519a46': 'function(env, spec) { const s = env.selected',

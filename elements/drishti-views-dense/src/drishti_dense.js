@@ -16,6 +16,7 @@
 /* drishti-views's dense part: a table panel drawn as tiles, a line or chips (layout.place[panel].present; PresentView), loaded beside the bundle by
    loadPart('drishti-views', 'dense') the first time a view asks for one. */
 import { PresentView } from './drishti_views-present.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The part's name. */
 export const DENSE_PART = 'dense';
@@ -28,3 +29,6 @@ export const DENSE_PART = 'dense';
  * @returns {PresentView} update(panel), dispose()
  */
 export function present(body, panel, ctx) { return new PresentView(body, panel, ctx, ctx.place(panel.id).present); }
+
+/* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */
+provide('views.part', 'dense', 'drishti-views-dense');

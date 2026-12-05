@@ -124,7 +124,7 @@ def test_the_runtime_table_names_the_pack_and_its_parts(tree):
     assert members["drishti-data"] == ["drishti-data-core", "drishti-data-rdp"]
     assert members["drishti-graph"] == ["drishti-graph-core", "drishti-graph-table"]
     assert members["drishti-events"] == ["drishti-events-core", "drishti-events-link"]
-    assert real.count('"provides"') == 2 and '"provides": {"tree.layout": ["grid"]}' in real and '"provides": {"graph.panel": ["tables"]}' in real, "M08, M09: the tree grid and the graph tables are the libraries that add to a registry point so far"
+    assert real.count('"provides"') >= 2 and '"provides": {"tree.layout": ["grid"]}' in real and '"provides": {"graph.panel": ["tables"]}' in real, "M08, M09: the tree grid and the graph tables are the libraries that add to a registry point (M13 added the parts, the widgets and the inspector)"
     assert '"needs": ["tree.layout"]' in real and '"needs": ["graph.panel"]' in real
 
 

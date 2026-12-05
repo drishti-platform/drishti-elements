@@ -18,7 +18,7 @@
    Five tabs: Messages (time, direction, scope, topic, kind, seq, latency and what happened; a filter by topic pattern or words; pause),
    Subscriptions, Connection (the state timeline and the figures), Queue (what waits, since when) and Why. Keys: / filters, Space pauses,
    Enter opens the message under focus, Escape closes. Text only: nothing received is put into the page as HTML. */
-import { h, rovingTabindex, load, loaded, openDrawer, isPattern } from '../../drishti-kernel/src/drishti_index.js';
+import { h, rovingTabindex, load, openDrawer, isPattern, provide } from '../../drishti-kernel/src/drishti_index.js';
 import { renderExplain } from '../../drishti-visual/src/drishti_index.js';
 import { matches, safeMatch } from '../../drishti-events-core/src/drishti_index.js';
 
@@ -136,14 +136,14 @@ export class Inspector {
   /**
    * @param {HTMLElement} el where it is drawn
    * @param {Object} events the Events inspected
-   * @param {{refreshMs: number, onClose: function(): void, gridLib: Object}} [o] gridLib: drishti-grid's API (default: loaded)
+   * @param {{refreshMs: number, onClose: function(): void, gridLib: Object}} [o] gridLib: drishti-grid's API (openInspector gives it)
    */
   constructor(el, events, o) {
     this.el = el;
     this.events = events;
     this.o = Object.assign({ refreshMs: 1000 }, o);
     this.doc = el.ownerDocument;
-    this.grid = this.o.gridLib || loaded('drishti-grid');
+    this.grid = this.o.gridLib || null;
     this.tab = 'messages';
     this.paused = false;
     this.filter = { text: '' };
@@ -330,7 +330,8 @@ export class Inspector {
  */
 export function openInspector(events, el, o) {
   const opts = Object.assign({}, o);
-  return load('drishti-grid').then(() => {
+  return load('drishti-grid').then((grid) => {
+    opts.gridLib = opts.gridLib || grid;
     if (el) { return new Inspector(el, events, opts); }
     const doc = (typeof document !== 'undefined' && document) || null;
     const drawer = h(doc, 'aside', { cls: 'dei-drawer', attrs: { 'aria-label': 'Events inspector' } });
@@ -348,3 +349,6 @@ export function openInspector(events, el, o) {
  * @returns {{id: string, title: string, run: function(): Promise<Inspector>}}
  */
 export function inspectorCommand(events) { return { id: 'events.inspect', title: 'Open the events inspector', run: () => openInspector(events) }; }
+
+/* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */
+provide('events.part', 'inspector', 'drishti-events-inspector');

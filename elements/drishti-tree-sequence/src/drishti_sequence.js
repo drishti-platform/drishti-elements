@@ -18,6 +18,7 @@ import { LINE_STYLES, LINE_ENDS } from '../../drishti-kernel/src/drishti_index.j
 import { Sequence } from './drishti_sequence-view.js';
 import { SequenceModel } from './drishti_sequence-model.js';
 import { defineSequenceElement } from './drishti_sequence-element.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 
 export { SequenceModel, Sequence, defineSequenceElement };
 
@@ -79,3 +80,6 @@ export const SEQUENCE_ELEMENT = 'drishti-sequence';
  * @returns {void}
  */
 export function install(root) { if (root && root.document && root.customElements) { defineSequenceElement(root.customElements, root); } }
+
+/* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */
+provide('tree.part', 'sequence', 'drishti-tree-sequence');

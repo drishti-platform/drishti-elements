@@ -21,6 +21,7 @@
    area, so the value is never lost. */
 import { staticUrl, loadScript, loadStyle, announce, h } from '../../drishti-kernel/src/drishti_index.js';
 import { modes, defineModes, tokens } from './drishti_code-modes.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 import { jsonComplete, jsonLint } from './drishti_code-json.js';
 import { wordAt, completions, insertText, lineDiff, sideBySide, diffStats } from './drishti_code-text.js';
 import { InputBase, Listbox, Popover, debounce } from '../../drishti-inputs-core/src/drishti_index.js';
@@ -463,3 +464,6 @@ export class CodeDiff extends InputBase {
    */
   stats() { return diffStats(this.ops); }
 }
+
+/* The registry: a cell editor (and any host) asks for this widget by name at inputs.widget. */
+provide('inputs.widget', 'CodeEditor', CodeEditor);

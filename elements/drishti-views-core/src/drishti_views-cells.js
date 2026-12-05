@@ -248,7 +248,7 @@ export function iconInto(ctx, el, name) {
   if (typeof name !== 'string' || !name) { return; }
   const slot = h(ctx.doc, 'span', { cls: 'dv-ic', attrs: { 'aria-hidden': 'true' } });
   el.insertBefore(slot, el.firstChild);
-  ctx.library('drishti-views:icons').then((I) => I.icon(slot, name)).catch(() => slot.remove());
+  ctx.part('icons').then((I) => I.icon(slot, name)).catch(() => slot.remove());
 }
 
 /** A list text (an array of strings) as the strings to draw as chips, or null. */

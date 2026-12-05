@@ -15,5 +15,13 @@
   "budget": {
     "js": 24000
   },
-  "indexOrder": 10
+  "indexOrder": 10,
+  "needs": [
+    "views.part"
+  ],
+  "provides": {
+    "views.part": [
+      "pages"
+    ]
+  }
 }

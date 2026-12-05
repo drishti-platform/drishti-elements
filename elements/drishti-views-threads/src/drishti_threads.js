@@ -18,6 +18,7 @@
 import { Threads, THREADS_EVENTS, THREADS_WORDS } from './drishti_threads-view.js';
 import { ThreadsModel, THREAD_ROW, timeOf } from './drishti_threads-model.js';
 import { THREADS_ELEMENT, defineThreadsElement } from './drishti_threads-element.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 export { Threads, THREADS_EVENTS, THREADS_WORDS, ThreadsModel, THREAD_ROW, timeOf, THREADS_ELEMENT, defineThreadsElement };
 
 /** The part's name. */
@@ -47,3 +48,6 @@ export function install(root) { if (root && root.customElements && root.HTMLElem
  * @property {'plain'|'basic'} [markup]
  * @property {Object<string, {label: string, tone?: string}>} [states]
  */
+
+/* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */
+provide('views.part', 'threads', 'drishti-views-threads');

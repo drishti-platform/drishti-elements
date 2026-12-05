@@ -130,6 +130,7 @@
   /* ---- src/drishti_tabletools.js ---- */
   __m["src/drishti_tabletools.js"] = (function () {
     var LAZY_MESSAGES = __lib("drishti-views-core").LAZY_MESSAGES;
+    var provide = __lib("drishti-kernel").provide;
     Object.assign(LAZY_MESSAGES, {
       sortAsc: 'Sort ascending',
       sortDesc: 'Sort descending',
@@ -139,6 +140,7 @@
       pinHere: 'Pin up to here',
       unpin: 'Unpin columns'
     });
+    provide('views.part', 'tabletools', 'drishti-views-tabletools');
     return { "headMenu": __m["src/drishti_tabletools-menu.js"].headMenu, "freeze": __m["src/drishti_tabletools-menu.js"].freeze, "treeTable": __m["src/drishti_tabletools-tree.js"].treeTable, "readTree": __m["src/drishti_tabletools-tree.js"].readTree };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-tabletools", version: "3.6.0" }, __m["src/drishti_tabletools.js"]));

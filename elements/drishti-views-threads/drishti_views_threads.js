@@ -446,8 +446,10 @@
     var Threads = __m["src/drishti_threads-view.js"].Threads, THREADS_EVENTS = __m["src/drishti_threads-view.js"].THREADS_EVENTS, THREADS_WORDS = __m["src/drishti_threads-view.js"].THREADS_WORDS;
     var ThreadsModel = __m["src/drishti_threads-model.js"].ThreadsModel, THREAD_ROW = __m["src/drishti_threads-model.js"].THREAD_ROW, timeOf = __m["src/drishti_threads-model.js"].timeOf;
     var THREADS_ELEMENT = __m["src/drishti_threads-element.js"].THREADS_ELEMENT, defineThreadsElement = __m["src/drishti_threads-element.js"].defineThreadsElement;
+    var provide = __lib("drishti-kernel").provide;
     const THREADS_PART = 'threads';
     function install(root) { if (root && root.customElements && root.HTMLElement) { defineThreadsElement(root.customElements, root); } }
+    provide('views.part', 'threads', 'drishti-views-threads');
     return { "Threads": Threads, "THREADS_EVENTS": THREADS_EVENTS, "THREADS_WORDS": THREADS_WORDS, "ThreadsModel": ThreadsModel, "THREAD_ROW": THREAD_ROW, "timeOf": timeOf, "THREADS_ELEMENT": THREADS_ELEMENT, "defineThreadsElement": defineThreadsElement, "THREADS_PART": THREADS_PART, "install": install };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-threads", version: "3.6.0" }, __m["src/drishti_threads.js"]));

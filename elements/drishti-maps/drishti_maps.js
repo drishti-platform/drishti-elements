@@ -944,7 +944,7 @@
   })();
   /* ---- src/drishti_geohelper.js ---- */
   __m["src/drishti_geohelper.js"] = (function () {
-    var escapeHtml = __lib("drishti-kernel").escapeHtml, finite = __lib("drishti-kernel").isFiniteNumber;
+    var escapeHtml = __lib("drishti-kernel").escapeHtml, finite = __lib("drishti-kernel").isFiniteNumber, staticUrl = __lib("drishti-kernel").staticUrl;
     var blend = __lib("drishti-visual").blend, alpha = __lib("drishti-visual").alpha;
     var panelCompact = __lib("drishti-chart-panels").panelCompact;
     var createGeoLoader = __m["src/drishti_chart-geo.js"].createGeoLoader, findPlace = __m["src/drishti_chart-geo.js"].findPlace, fitView = __m["src/drishti_chart-geo.js"].fitView, locate = __m["src/drishti_chart-geo.js"].locate;
@@ -962,9 +962,7 @@
       o = o || {};
       let base = o.base;
       if (!base) {
-        const g = typeof window !== 'undefined' ? window : globalThis, core = g.Drishti && g.Drishti.elements && g.Drishti.elements.core;
-        if (!core || !core.staticUrl) { throw new Error('createGeoHelper: the maps folder is not known: give the option base ("/vendor/echarts/maps/")'); }
-        base = core.staticUrl('vendor/echarts/maps/');
+        try { base = staticUrl('vendor/echarts/maps/'); } catch (e) { throw new Error('createGeoHelper: the maps folder is not known: give the option base ("/vendor/echarts/maps/")'); }
       }
       const loader = createGeoLoader({ base: base, fetchJson: o.fetchJson });
       const decorated = new WeakMap(), registered = new WeakMap();

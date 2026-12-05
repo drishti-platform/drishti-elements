@@ -22,6 +22,7 @@ import { OverlayManager } from './drishti_overlays-manager.js';
 import { answer, apply, noticeEl } from './drishti_overlays-answer.js';
 import { prepare } from './drishti_overlays-fields.js';
 import { menu } from './drishti_overlays-menu.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 export { OVERLAY_WORDS, OverlayManager, answer, apply, noticeEl, prepare, menu };
 
 /** The part's name. */
@@ -33,3 +34,6 @@ export const OVERLAYS_PART = 'overlays';
  * @returns {OverlayManager}
  */
 export function overlays(handle) { return new OverlayManager(handle); }
+
+/* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */
+provide('views.part', 'overlays', 'drishti-views-overlays');

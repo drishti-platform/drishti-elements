@@ -19,5 +19,16 @@
   "budget": {
     "js": 201000
   },
-  "indexOrder": 9
+  "indexOrder": 9,
+  "uses": [
+    "drishti-inputs",
+    "drishti-data",
+    "drishti-events",
+    "drishti-chart",
+    "drishti-graph"
+  ],
+  "needs": [
+    "views.part",
+    "tree.part"
+  ]
 }

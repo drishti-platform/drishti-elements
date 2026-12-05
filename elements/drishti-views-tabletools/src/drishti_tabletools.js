@@ -16,6 +16,7 @@
 /* drishti-views's table tools part (the host's tableTools.tree and tableTools.menus): a table with children drawn as drishti-tree's tree grid or
    org chart, and a table's column menu (sort, hide, pin). Loaded by loadPart('drishti-views', 'tabletools') the first time a table uses one. */
 import { LAZY_MESSAGES } from '../../drishti-views-core/src/drishti_index.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 
 Object.assign(LAZY_MESSAGES, {
   sortAsc: 'Sort ascending',
@@ -29,3 +30,6 @@ Object.assign(LAZY_MESSAGES, {
 
 export { headMenu, freeze } from './drishti_tabletools-menu.js';
 export { treeTable, readTree } from './drishti_tabletools-tree.js';
+
+/* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */
+provide('views.part', 'tabletools', 'drishti-views-tabletools');

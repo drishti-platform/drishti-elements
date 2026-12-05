@@ -11,5 +11,13 @@
   "budget": {
     "js": 11000
   },
-  "indexOrder": 10
+  "indexOrder": 10,
+  "uses": [
+    "drishti-tree"
+  ],
+  "provides": {
+    "views.part": [
+      "tabletools"
+    ]
+  }
 }

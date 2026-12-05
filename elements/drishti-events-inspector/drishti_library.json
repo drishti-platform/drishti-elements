@@ -15,5 +15,13 @@
   "budget": {
     "js": 20000,
     "css": 3600
+  },
+  "uses": [
+    "drishti-grid"
+  ],
+  "provides": {
+    "events.part": [
+      "inspector"
+    ]
   }
 }

@@ -386,8 +386,10 @@
     var answer = __m["src/drishti_overlays-answer.js"].answer, apply = __m["src/drishti_overlays-answer.js"].apply, noticeEl = __m["src/drishti_overlays-answer.js"].noticeEl;
     var prepare = __m["src/drishti_overlays-fields.js"].prepare;
     var menu = __m["src/drishti_overlays-menu.js"].menu;
+    var provide = __lib("drishti-kernel").provide;
     const OVERLAYS_PART = 'overlays';
     function overlays(handle) { return new OverlayManager(handle); }
+    provide('views.part', 'overlays', 'drishti-views-overlays');
     return { "OVERLAY_WORDS": OVERLAY_WORDS, "OverlayManager": OverlayManager, "answer": answer, "apply": apply, "noticeEl": noticeEl, "prepare": prepare, "menu": menu, "OVERLAYS_PART": OVERLAYS_PART, "overlays": overlays };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-overlays", version: "3.6.0" }, __m["src/drishti_overlays.js"]));

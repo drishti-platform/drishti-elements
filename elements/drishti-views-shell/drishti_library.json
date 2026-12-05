@@ -16,5 +16,13 @@
   "budget": {
     "js": 49000
   },
-  "indexOrder": 9
+  "indexOrder": 9,
+  "needs": [
+    "views.part"
+  ],
+  "provides": {
+    "views.part": [
+      "shell"
+    ]
+  }
 }

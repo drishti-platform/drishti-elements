@@ -400,8 +400,10 @@
     var Board = __m["src/drishti_board-view.js"].Board, BOARD_EVENTS = __m["src/drishti_board-view.js"].BOARD_EVENTS, BOARD_WORDS = __m["src/drishti_board-view.js"].BOARD_WORDS;
     var BoardModel = __m["src/drishti_board-model.js"].BoardModel, OTHER = __m["src/drishti_board-model.js"].OTHER;
     var BOARD_ELEMENT = __m["src/drishti_board-element.js"].BOARD_ELEMENT, defineBoardElement = __m["src/drishti_board-element.js"].defineBoardElement;
+    var provide = __lib("drishti-kernel").provide;
     const BOARD_PART = 'board';
     function install(root) { if (root && root.customElements && root.HTMLElement) { defineBoardElement(root.customElements, root); } }
+    provide('views.part', 'board', 'drishti-views-board');
     return { "Board": Board, "BOARD_EVENTS": BOARD_EVENTS, "BOARD_WORDS": BOARD_WORDS, "BoardModel": BoardModel, "OTHER": OTHER, "BOARD_ELEMENT": BOARD_ELEMENT, "defineBoardElement": defineBoardElement, "BOARD_PART": BOARD_PART, "install": install };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-board", version: "3.6.0" }, __m["src/drishti_board.js"]));

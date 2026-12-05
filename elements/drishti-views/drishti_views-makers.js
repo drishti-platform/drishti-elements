@@ -787,6 +787,7 @@
     var drill = __m["src/drishti_makers-drill.js"].drill;
     var chartExtras = __m["src/drishti_makers-chart.js"].chartExtras;
     var phoneBody = __m["src/drishti_makers-states.js"].phoneBody, computeStrip = __m["src/drishti_makers-states.js"].computeStrip;
+    var provide = __lib("drishti-kernel").provide;
     const MAKERS_PART = 'makers';
     const MAKERS = Object.freeze(Object.assign({}, DATA_MAKERS, FLOW_MAKERS));
     function make(kind, box, panel, ds, ctx) {
@@ -794,6 +795,7 @@
       if (!m) { return Promise.reject(new Error('the makers part draws no kind "' + kind + '"')); }
       return Promise.all([ctx.library(m.lib), ctx.styles(m.lib)]).then((both) => m.make(both[0], box, panel, ds, ctx));
     }
+    provide('views.part', 'makers', 'drishti-views-makers');
     return { "columnMenu": columnMenu, "MAKER_WORDS": MAKER_WORDS, "pivot": pivot, "drill": drill, "chartExtras": chartExtras, "phoneBody": phoneBody, "computeStrip": computeStrip, "MAKERS_PART": MAKERS_PART, "MAKERS": MAKERS, "make": make };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-makers", version: "3.6.0" }, __m["src/drishti_makers.js"]));

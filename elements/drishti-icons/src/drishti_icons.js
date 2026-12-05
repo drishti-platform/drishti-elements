@@ -19,6 +19,7 @@
    Loaded beside the bundle by loadPart('drishti-views', 'icons') the first time something draws an icon (a painter's panel, action, tab or alert; the Shell;
    a host page): a page with no icon never loads it. A name the part does not have draws nothing, and whatever carries an icon keeps its words. */
 import { IDS, PATHS } from './drishti_icons-data.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The part's name. */
 export const ICONS_PART = 'icons';
@@ -90,3 +91,6 @@ export function icon(slot, name) {
   slot.setAttribute('data-icon', String(name));
   return true;
 }
+
+/* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */
+provide('views.part', 'icons', 'drishti-icons');

@@ -10,5 +10,10 @@
   "budget": {
     "js": 8000
   },
-  "indexOrder": 10
+  "indexOrder": 10,
+  "provides": {
+    "views.part": [
+      "dense"
+    ]
+  }
 }

@@ -1146,7 +1146,7 @@
   })();
   /* ---- src/drishti_select.js ---- */
   __m["src/drishti_select.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce;
+    var announce = __lib("drishti-kernel").announce, provide = __lib("drishti-kernel").provide;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Listbox = __m["src/drishti_inputs-dom.js"].Listbox, Popover = __m["src/drishti_inputs-dom.js"].Popover, normalizeOptions = __m["src/drishti_inputs-dom.js"].normalizeOptions, searchOptions = __m["src/drishti_inputs-dom.js"].searchOptions, uid = __m["src/drishti_inputs-dom.js"].uid;
     const TYPE_AHEAD_MS = 500;
     const same = (a, b) => a === b || (a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b));
@@ -1323,6 +1323,7 @@
       box.focus = function () { if (this.component) { this.component.focus(); } };
       Object.defineProperty(box, 'disabled', { configurable: true, get() { return !!(this.component && this.component.o.disabled); }, set(v) { if (this.component) { this.component.setDisabled(!!v); } } });
     }
+    provide('inputs.widget', 'Select', Select);
     return { "Select": Select, "selectElement": selectElement, "selectProperties": selectProperties };
   })();
   /* ---- src/drishti_switch.js ---- */

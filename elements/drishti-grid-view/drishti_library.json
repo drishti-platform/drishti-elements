@@ -8,7 +8,9 @@
     "drishti-visual",
     "drishti-inputs-core",
     "drishti-inputs-forms",
-    "drishti-grid-model"
+    "drishti-grid-model",
+    "drishti-inputs-dates",
+    "drishti-inputs-code"
   ],
   "css": [
     "elements/drishti-grid-view/drishti_grid-view.css",

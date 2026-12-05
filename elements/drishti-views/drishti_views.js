@@ -697,7 +697,7 @@
       if (typeof name !== 'string' || !name) { return; }
       const slot = h(ctx.doc, 'span', { cls: 'dv-ic', attrs: { 'aria-hidden': 'true' } });
       el.insertBefore(slot, el.firstChild);
-      ctx.library('drishti-views:icons').then((I) => I.icon(slot, name)).catch(() => slot.remove());
+      ctx.part('icons').then((I) => I.icon(slot, name)).catch(() => slot.remove());
     }
     function textList(cell) {
       return Array.isArray(cell.text) && cell.text.length ? cell.text.filter((t) => t !== null && t !== undefined && t !== '').map(String) : null;
@@ -1516,7 +1516,7 @@
           this.body.appendChild(stateBlock(doc, 'empty', { text: panel.wire.waits }));
         } else if (state === 'computing' || state === 'failed') {
         } else if (state === 'phone') {
-          ctx.library('drishti-views:makers').then((M) => { if (this.panel === panel && !this.body.firstChild) { this.body.appendChild(M.phoneBody(ctx, panel)); } }).catch(() => undefined);      // the glance is drawn by the makers part
+          ctx.part('makers').then((M) => { if (this.panel === panel && !this.body.firstChild) { this.body.appendChild(M.phoneBody(ctx, panel)); } }).catch(() => undefined);      // the glance is drawn by the makers part
         } else if (state === 'lazy') {
           this.body.appendChild(stateBlock(doc, 'loading', { text: say(m, 'loading') }));
           if (ctx.lazy) { ctx.lazy(this.id, el); }
@@ -1535,7 +1535,7 @@
         const c = panel.compute, strip = this.strip, st = c && typeof c === 'object' ? c.state : null;
         if (st !== 'computing' && st !== 'stale' && st !== 'failed' && st !== 'refused') { while (strip.firstChild) { strip.removeChild(strip.firstChild); } strip.className = 'dv-cmp'; strip.hidden = true; strip.removeAttribute('role'); return; }
         strip.hidden = false;
-        this.ctx.library('drishti-views:makers').then((M) => { if (this.panel === panel) { M.computeStrip(this.ctx, strip, panel); } }).catch(() => undefined);      // the strip's words are the makers part's
+        this.ctx.part('makers').then((M) => { if (this.panel === panel) { M.computeStrip(this.ctx, strip, panel); } }).catch(() => undefined);      // the strip's words are the makers part's
       }
       phoneAll(panel) {
         const ph = panel.phone && typeof panel.phone === 'object' ? panel.phone : null, ctx = this.ctx, m = ctx.messages;
@@ -1941,7 +1941,7 @@
         if (Number.isInteger(p.masked) && p.masked > 0) { s.appendChild(h(doc, 'span', { cls: 'dv-fact dv-masked', text: say(m, 'masked', { count: p.masked }) })); }
         s.hidden = !s.firstChild;
         const t = this.bt = (p.partial === true || p.stale === true) ? {} : null;      // the banners: the lazy pages part's, drawn once loaded
-        if (t) { Promise.all([this.ctx.library('drishti-views:pages'), this.ctx.styles('drishti-views:pages')]).then(([P]) => { if (this.bt === t) { P.bannerEls(this.ctx, p).forEach((b) => this.banner.appendChild(b)); } }).catch((e) => this.ctx.emit('error', { code: 'view.banner', error: e })); }
+        if (t) { Promise.all([this.ctx.part('pages'), this.ctx.partStyles('pages')]).then(([P]) => { if (this.bt === t) { P.bannerEls(this.ctx, p).forEach((b) => this.banner.appendChild(b)); } }).catch((e) => this.ctx.emit('error', { code: 'view.banner', error: e })); }
       }
       setLink(down) {
         if (!this.link) {
@@ -2513,7 +2513,7 @@
           }
         });
         screen.element.appendChild(this.status);
-        if (this.subs.length) { this.view.library('drishti-views:pages').then((P) => { if (!this.gone) { P.submitBar(this); } }).catch(() => undefined); }
+        if (this.subs.length) { this.view.part('pages').then((P) => { if (!this.gone) { P.submitBar(this); } }).catch(() => undefined); }
         this.ready = Promise.all([this.view.library('drishti-inputs'), this.view.styles('drishti-inputs')]).then(([I]) => {
           if (this.gone) { return; }
           this.defs.forEach((d) => this.fill(I, d));
@@ -2675,7 +2675,7 @@
   })();
   /* ---- src/drishti_views-paint.js ---- */
   __m["src/drishti_views-paint.js"] = (function () {
-    var h = __lib("drishti-kernel").h, isObject = __lib("drishti-kernel").isObject, manifest = __lib("drishti-kernel").manifest, staticUrl = __lib("drishti-kernel").staticUrl, loadStyle = __lib("drishti-kernel").loadStyle, loadScript = __lib("drishti-kernel").loadScript, load = __lib("drishti-kernel").load, loaded = __lib("drishti-kernel").loaded, loadPart = __lib("drishti-kernel").loadPart, now = __lib("drishti-kernel").now, fetcher = __lib("drishti-kernel").fetcher;
+    var h = __lib("drishti-kernel").h, isObject = __lib("drishti-kernel").isObject, manifest = __lib("drishti-kernel").manifest, staticUrl = __lib("drishti-kernel").staticUrl, loadStyle = __lib("drishti-kernel").loadStyle, loadScript = __lib("drishti-kernel").loadScript, load = __lib("drishti-kernel").load, loaded = __lib("drishti-kernel").loaded, loadPart = __lib("drishti-kernel").loadPart, need = __lib("drishti-kernel").need, now = __lib("drishti-kernel").now, fetcher = __lib("drishti-kernel").fetcher;
     var registerMaskReasons = __lib("drishti-values").registerMaskReasons;
     var CONTRACT = __lib("drishti-views-spec").CONTRACT;
     var validate = __lib("drishti-views-spec").validate, formatIssue = __lib("drishti-views-spec").formatIssue;
@@ -2692,6 +2692,7 @@
     var Historical = __m["src/drishti_views-historical.js"].Historical;
     var Controls = __m["src/drishti_views-controls.js"].Controls, controlValues = __m["src/drishti_views-controls.js"].controlValues, controlQuery = __m["src/drishti_views-controls.js"].controlQuery;
     const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
+    const PART_PREFIX = 'drishti-views:';
     const HANDLES = new WeakMap();
     const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra', 'phone-all', 'route', 'overlay', 'answer'];
     const CANCELABLE = { link: true, key: true, route: true };
@@ -2756,6 +2757,8 @@
           back: () => self.back(),
           flash: (node) => self.flash(node),
           library: (name) => self.library(name),
+          part: (name) => self.part(name),
+          partStyles: (name) => self.partStyles(name),
           charts: () => self.charts(),
           tools: Object.assign({ filters: false, chart: false, tree: false, menus: false }, o.tableTools || {}),
           chartTable: (table, opener) => self.chartTable(table, opener),
@@ -2912,7 +2915,7 @@
         const side = this.controls ? this.controls.mount(this.screen, this.frames, focus) : null;
         const ps = vm.pageState && typeof vm.pageState === 'object' ? vm.pageState : null;
         const page = ps ? h(doc, 'div', { cls: 'dv-pagestate' }) : this.layout.element;      // contract 1.5: a whole-page state is drawn in place of the body, announced as an alert
-        if (ps) { Promise.all([this.library('drishti-views:pages'), this.styles('drishti-views:pages')]).then(([P]) => { if (this.vm === vm) { page.appendChild(P.alertEl(this.ctx, ps, true)); } }).catch((e) => this.emit('error', { code: 'view.pagestate', error: e })); }
+        if (ps) { Promise.all([this.part('pages'), this.partStyles('pages')]).then(([P]) => { if (this.vm === vm) { page.appendChild(P.alertEl(this.ctx, ps, true)); } }).catch((e) => this.emit('error', { code: 'view.pagestate', error: e })); }
         this.root.append(this.screen.element, side ? h(this.ctx.doc, 'div', { cls: 'dv-ctl-split' }, [side, page]) : page);
         this.screen.back.hidden = !this.history.length;
         this.layout.fit(this.width || 1280);
@@ -3140,7 +3143,7 @@
         }
         return null;
       }
-      overlayPart() { return Promise.all([this.library('drishti-views:overlays'), this.styles('drishti-views:overlays')]).then((b) => b[0]); }
+      overlayPart() { return Promise.all([this.part('overlays'), this.partStyles('overlays')]).then((b) => b[0]); }
       openOverlay(id) { return this.overlayPart().then((P) => { this.ovl = this.ovl || P.overlays(this); return this.ovl.open(String(id)); }); }
       closeOverlay(id) { return this.ovl ? this.ovl.close(id === undefined || id === null || id === true ? null : String(id)) : Promise.resolve(false); }
       get openOverlays() { return this.ovl ? this.ovl.ids() : []; }
@@ -3275,8 +3278,8 @@
         return l && l.href ? l : null;
       }
       styles(name) {
-        const libs = manifest().libraries, cut = name.indexOf(':'), lib = cut > 0 ? name.slice(0, cut) : name, part = cut > 0 ? name.slice(cut + 1) : null;
-        const own = (libs[lib] && libs[lib].css) || [], pcss = part && libs[lib] && libs[lib].parts && libs[lib].parts[part] ? libs[lib].parts[part].css || [] : [];
+        const known = manifest().libraries, cut = name.indexOf(':'), lib = cut > 0 ? name.slice(0, cut) : name, part = cut > 0 ? name.slice(cut + 1) : null;
+        const own = (known[lib] && known[lib].css) || [], pcss = part && known[lib] && known[lib].parts && known[lib].parts[part] ? known[lib].parts[part].css || [] : [];
         const css = part ? (lib === 'drishti-views' || lib === 'drishti-core' ? [] : own).concat(pcss) : own;
         if (this.hostSheets()) { return Promise.resolve(); }                  // the host's sheets hold every rule
         if (this.host === this.el) { css.forEach((c) => loadStyle(staticUrl(c))); return Promise.resolve(); }
@@ -3311,8 +3314,12 @@
         if (given) { return Promise.resolve(given); }
         const have = loaded(name), cut = name.indexOf(':');
         if (have) { return Promise.resolve(have); }
-        return cut > 0 ? loadPart(name.slice(0, cut), name.slice(cut + 1)) : load(name);       // "drishti-tree:sequence": a lazy part of a library
+        if (cut <= 0) { return load(name); }
+        const lib = name.slice(0, cut), part = name.slice(cut + 1);
+        return need(lib.replace(/^drishti-/, '') + '.part', part).then((held) => loaded(held), () => loadPart(lib, part));
       }
+      part(name) { return this.library(PART_PREFIX + name); }
+      partStyles(name) { return this.styles(PART_PREFIX + name); }
       charts() {
         if (!this.chartsP) {
           const win = this.el.ownerDocument.defaultView, o = this.options;
@@ -3347,7 +3354,7 @@
       }
       geoHelper() {
         const o = this.options, given = o.libraries && o.libraries['drishti-chart:geo'], win = this.el.ownerDocument.defaultView;
-        const part = given ? Promise.resolve(given) : (loaded('drishti-chart:geo') ? Promise.resolve(loaded('drishti-chart:geo')) : loadPart('drishti-chart', 'geo'));
+        const part = given ? Promise.resolve(given) : this.library('drishti-chart:geo');
         return part.then((P) => P.geoHelper({ base: o.mapsBase || staticUrl('vendor/echarts/maps/'), engine: () => win.echarts }));
       }
       setLink(down) {
@@ -3378,9 +3385,9 @@
       root.adoptedStyleSheets = have.concat(sheets.filter((x) => x && have.indexOf(x) < 0));
     }
     function sheetPaths() {
-      const libs = manifest().libraries;
+      const known = manifest().libraries;
       const out = [];
-      ['drishti-core', 'drishti-views'].forEach((n) => ((libs[n] && libs[n].css) || []).forEach((c) => { if (out.indexOf(c) < 0 && !/drishti_tokens\.css$/.test(c)) { out.push(c); } }));
+      ['drishti-core', 'drishti-views'].forEach((n) => ((known[n] && known[n].css) || []).forEach((c) => { if (out.indexOf(c) < 0 && !/drishti_tokens\.css$/.test(c)) { out.push(c); } }));
       return out;
     }
     function paint(el, source, options) {
@@ -3620,10 +3627,10 @@
         return out;
       }
       menu(col, opener) {
-        this.ctx.library('drishti-views:makers').then((M) => M.columnMenu(this, col, opener)).catch((e) => this.ctx.emit('error', { code: 'view.menu', error: e }));
+        this.ctx.part('makers').then((M) => M.columnMenu(this, col, opener)).catch((e) => this.ctx.emit('error', { code: 'view.menu', error: e }));
       }
       hmenu(col, opener) {
-        this.ctx.library('drishti-views:tabletools').then((M) => M.headMenu(this, col, opener)).catch((e) => this.ctx.emit('error', { code: 'view.menu', error: e }));
+        this.ctx.part('tabletools').then((M) => M.headMenu(this, col, opener)).catch((e) => this.ctx.emit('error', { code: 'view.menu', error: e }));
       }
       chart() {
         const rows = this.ordered(list(this.d.rows)).filter((r) => r && typeof r === 'object' && this.matches(r)).map((r) => list(r.cells).map(textOf));
@@ -3658,7 +3665,7 @@
         this.more.hidden = left <= 0;
         this.more.textContent = say(this.ctx.messages, 'showMore', { count: formatCount(Math.min(left, PAGE_ROWS)) });
         this.syncAll();
-        if (this.pin >= 0) { this.ctx.library('drishti-views:tabletools').then((M) => M.freeze(this)).catch(() => undefined); }
+        if (this.pin >= 0) { this.ctx.part('tabletools').then((M) => M.freeze(this)).catch(() => undefined); }
         this.count.textContent = this.query ? say(this.ctx.messages, 'rowsMatch', { count: formatCount(all) }) : '';
       }
       subHead(level, depth) {
@@ -3702,7 +3709,7 @@
         }
         if (this.hasActs) {
           const td = h(doc, 'td', { cls: 'dv-ra' });
-          if (list(r.actions).length) { this.ctx.library('drishti-views:pages').then((P) => P.rowActions(this.ctx, String(this.panel.id), td, r.actions)).catch(() => undefined); }
+          if (list(r.actions).length) { this.ctx.part('pages').then((P) => P.rowActions(this.ctx, String(this.panel.id), td, r.actions)).catch(() => undefined); }
           tr.appendChild(td);
         }
         return tr;
@@ -3767,7 +3774,7 @@
     function lazyKind(make, code, body, panel, ctx, part) {
       let drawn = null, gone = false, latest = panel;
       body.setAttribute('aria-busy', 'true');
-      ctx.library('drishti-views:' + (part || 'makers')).then((M) => Promise.resolve(M[make](body, latest, ctx)).then((d) => { if (gone) { d.dispose(); } else { drawn = d; ctx.emit('drawn', { panel: String(panel.id), kind: panel.kind }); } })).catch((e) => ctx.emit('error', { code: code, error: e })).then(() => body.removeAttribute('aria-busy'));
+      ctx.part((part || 'makers')).then((M) => Promise.resolve(M[make](body, latest, ctx)).then((d) => { if (gone) { d.dispose(); } else { drawn = d; ctx.emit('drawn', { panel: String(panel.id), kind: panel.kind }); } })).catch((e) => ctx.emit('error', { code: code, error: e })).then(() => body.removeAttribute('aria-busy'));
       return { update(p) { latest = p; if (drawn) { drawn.update(p); } }, dispose() { gone = true; if (drawn) { drawn.dispose(); } } };
     }
     const drillKind = (body, panel, ctx) => lazyKind('drill', 'view.drill', body, panel, ctx);
@@ -3969,7 +3976,7 @@
           let cur = panel;
           let gone = false, extras = null, got = null;
           el.__dvPlaces = (places, note) => { got = [places, note]; if (extras) { extras.places(places, note); } };      // a map's places, from the chart engine
-          ctx.library('drishti-views:makers').then((M) => { if (!gone) { extras = M.chartExtras(ctx, kind, box, el, table, cur); if (got) { extras.places(got[0], got[1]); } } }).catch(() => undefined);   // the legend, foot, names, entity list and buttons are the makers part's
+          ctx.part('makers').then((M) => { if (!gone) { extras = M.chartExtras(ctx, kind, box, el, table, cur); if (got) { extras.places(got[0], got[1]); } } }).catch(() => undefined);   // the legend, foot, names, entity list and buttons are the makers part's
           const words = (w) => { el.removeAttribute('data-r-chart'); el.className = 'dv-chart-off'; el.textContent = w; };
           if (kind === 'map' && !ctx.can('geo')) { words(say(ctx.messages, 'noMaps')); } else {
             ctx.charts().then((pc) => { if (!gone) { return pc.draw(box); } return null; }).then(() => { if (!gone) { wire(); } })

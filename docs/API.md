@@ -7858,7 +7858,7 @@ A field of a form schema.
 
 ## drishti-grid
 
-Bundle `elements/drishti-grid/drishti_grid.js`, global `Drishti.elements.grid`; requires drishti-core, drishti-inputs, drishti-chart, drishti-tables, drishti-grid-model, drishti-grid-view, drishti-grid-ag, drishti-grid-live, drishti-visual, drishti-kernel, drishti-keys, drishti-values, drishti-inputs-core, drishti-inputs-forms.
+Bundle `elements/drishti-grid/drishti_grid.js`, global `Drishti.elements.grid`; requires drishti-core, drishti-inputs, drishti-chart, drishti-tables, drishti-grid-model, drishti-grid-view, drishti-grid-ag, drishti-grid-live, drishti-visual, drishti-kernel, drishti-keys, drishti-values, drishti-inputs-core, drishti-inputs-forms, drishti-inputs-dates, drishti-inputs-code.
 
 The old name of [drishti-tables](#drishti-tables), [drishti-grid-model](#drishti-grid-model), [drishti-grid-view](#drishti-grid-view), [drishti-grid-ag](#drishti-grid-ag), [drishti-grid-live](#drishti-grid-live): one file holding them all, with the names they export together (documented there, once).
 
@@ -12213,7 +12213,7 @@ A tree node.
 
 ## drishti-grid-view
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`; requires drishti-kernel, drishti-values, drishti-visual, drishti-inputs-core, drishti-inputs-forms, drishti-grid-model.
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`; requires drishti-kernel, drishti-values, drishti-visual, drishti-inputs-core, drishti-inputs-forms, drishti-grid-model, drishti-inputs-dates, drishti-inputs-code.
 
 ### drishti_grid-fields.js
 
@@ -25038,7 +25038,7 @@ The inspector drawn into an element.
 |---|---|---|
 | `el` | `HTMLElement` | where it is drawn |
 | `events` | `Object` | the Events inspected |
-| `[o]` | `{refreshMs: number, onClose: function(): void, gridLib: Object}` | gridLib: drishti-grid's API (default: loaded) |
+| `[o]` | `{refreshMs: number, onClose: function(): void, gridLib: Object}` | gridLib: drishti-grid's API (openInspector gives it) |
 
 ##### `Inspector.show(t)`
 
@@ -26101,7 +26101,7 @@ The options of a MockServer.
 
 ## drishti-icons
 
-Bundle `elements/drishti-icons/drishti_icons.js`, global `Drishti.elements.icons`.
+Bundle `elements/drishti-icons/drishti_icons.js`, global `Drishti.elements.icons`; requires drishti-kernel.
 
 ### drishti_icons.js
 

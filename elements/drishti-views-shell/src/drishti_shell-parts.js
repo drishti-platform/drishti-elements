@@ -16,7 +16,7 @@
 /* The shell's other regions: the notices (the host's, then the page's), the section tabs and the side rail (drawn only on a page they hold: one of their
    entries is current by the page's section, else by the address), the page's head (its breadcrumb and its head tools, the actions of ViewModel.page), the
    footer, and the paper header of print. */
-import { h, loadPart } from '../../drishti-kernel/src/drishti_index.js';
+import { h, need, loaded } from '../../drishti-kernel/src/drishti_index.js';
 import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 
@@ -60,11 +60,14 @@ export function notices(sh) {
   return box;
 }
 
+/** One of the views family's lazy parts, from the registry (views.part): the library that holds it is loaded, its API answers. */
+function viewsPart(name) { return need('views.part', name).then((lib) => loaded(lib)); }
+
 /** The page's own notices, drawn by the overlays part's noticeEl (icon, dismiss and the accent tone as the painter draws them) once it is in; until then the plain ones stand. */
 function pageNotices(sh, els) {
-  loadPart('drishti-views', 'overlays').then((O) => {
+  viewsPart('overlays').then((O) => {
     if (sh.gone) { return; }
-    const ctx = { doc: sh.doc, messages: O.OVERLAY_WORDS, library: (name) => loadPart(name.split(':')[0], name.split(':')[1]) };
+    const ctx = { doc: sh.doc, messages: O.OVERLAY_WORDS, library: (name) => viewsPart(name.split(':')[1]) };
     els.forEach((old) => {
       if (!old.isConnected) { return; }
       const n = old.__page, el = O.noticeEl(ctx, n, () => { sh.closed.add(String(n.id)); sh.emit('dismiss', { id: n.id }); });

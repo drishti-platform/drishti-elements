@@ -13,5 +13,10 @@
   "budget": {
     "js": 28000
   },
-  "indexOrder": 10
+  "indexOrder": 10,
+  "provides": {
+    "views.part": [
+      "overlays"
+    ]
+  }
 }

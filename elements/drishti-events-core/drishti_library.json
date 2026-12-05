@@ -13,5 +13,8 @@
   "indexOrder": 8,
   "budget": {
     "js": 110000
-  }
+  },
+  "needs": [
+    "events.part"
+  ]
 }

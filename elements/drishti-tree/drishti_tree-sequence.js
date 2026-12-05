@@ -561,12 +561,14 @@
     var Sequence = __m["src/drishti_sequence-view.js"].Sequence;
     var SequenceModel = __m["src/drishti_sequence-model.js"].SequenceModel;
     var defineSequenceElement = __m["src/drishti_sequence-element.js"].defineSequenceElement;
+    var provide = __lib("drishti-kernel").provide;
     const SEQUENCE_PART = 'sequence';
     const SEQUENCE_EVENTS = Object.freeze(['select', 'axisChanged', 'groupChanged', 'windowChanged']);
     const SEQUENCE_LINES = LINE_STYLES;
     const SEQUENCE_ENDS = LINE_ENDS;
     const SEQUENCE_ELEMENT = 'drishti-sequence';
     function install(root) { if (root && root.document && root.customElements) { defineSequenceElement(root.customElements, root); } }
+    provide('tree.part', 'sequence', 'drishti-tree-sequence');
     return { "SequenceModel": SequenceModel, "Sequence": Sequence, "defineSequenceElement": defineSequenceElement, "SEQUENCE_PART": SEQUENCE_PART, "SEQUENCE_EVENTS": SEQUENCE_EVENTS, "SEQUENCE_LINES": SEQUENCE_LINES, "SEQUENCE_ENDS": SEQUENCE_ENDS, "SEQUENCE_ELEMENT": SEQUENCE_ELEMENT, "install": install };
   })();
   return Object.freeze(Object.assign({ library: "drishti-tree-sequence", version: "3.6.0" }, __m["src/drishti_sequence.js"]));

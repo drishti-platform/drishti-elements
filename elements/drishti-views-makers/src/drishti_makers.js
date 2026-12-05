@@ -24,6 +24,7 @@ import { columnMenu } from './drishti_makers-menu.js';
 import { drill } from './drishti_makers-drill.js';
 import { chartExtras } from './drishti_makers-chart.js';
 import { phoneBody, computeStrip } from './drishti_makers-states.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 export { columnMenu, MAKER_WORDS, pivot, drill, chartExtras, phoneBody, computeStrip };
 
 /** The part's name. */
@@ -46,3 +47,6 @@ export function make(kind, box, panel, ds, ctx) {
   if (!m) { return Promise.reject(new Error('the makers part draws no kind "' + kind + '"')); }
   return Promise.all([ctx.library(m.lib), ctx.styles(m.lib)]).then((both) => m.make(both[0], box, panel, ds, ctx));
 }
+
+/* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */
+provide('views.part', 'makers', 'drishti-views-makers');

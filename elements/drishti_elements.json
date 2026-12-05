@@ -201,7 +201,12 @@
       "elements": [
         "drishti-code",
         "drishti-code-diff"
-      ]
+      ],
+      "provides": {
+        "inputs.widget": [
+          "CodeEditor"
+        ]
+      }
     },
     "drishti-inputs-core": {
       "title": "The everyday controls: buttons, switch, select, multi-select, combobox, tree picker, field picker, file drop, tabs, split pane, lists; InputBase, Popover, Listbox",
@@ -230,7 +235,12 @@
         "drishti-switch",
         "drishti-tabs",
         "drishti-tree-picker"
-      ]
+      ],
+      "provides": {
+        "inputs.widget": [
+          "Select"
+        ]
+      }
     },
     "drishti-inputs-dates": {
       "title": "Business-date and range pickers with holiday calendars; time and date-and-time pickers",
@@ -250,7 +260,12 @@
         "drishti-date-range",
         "drishti-datetime",
         "drishti-time"
-      ]
+      ],
+      "provides": {
+        "inputs.widget": [
+          "DatePicker"
+        ]
+      }
     },
     "drishti-inputs-filters": {
       "title": "The filter bar, the query builder and the what-if controls",
@@ -310,7 +325,9 @@
         "drishti-keys",
         "drishti-values",
         "drishti-inputs-core",
-        "drishti-inputs-forms"
+        "drishti-inputs-forms",
+        "drishti-inputs-dates",
+        "drishti-inputs-code"
       ],
       "css": [
         "elements/drishti-grid/drishti_grid.css",
@@ -378,7 +395,9 @@
         "drishti-visual",
         "drishti-inputs-core",
         "drishti-inputs-forms",
-        "drishti-grid-model"
+        "drishti-grid-model",
+        "drishti-inputs-dates",
+        "drishti-inputs-code"
       ],
       "css": [
         "elements/drishti-grid-view/drishti_grid-view.css",
@@ -527,7 +546,12 @@
       ],
       "elements": [
         "drishti-sequence"
-      ]
+      ],
+      "provides": {
+        "tree.part": [
+          "sequence"
+        ]
+      }
     },
     "drishti-tree-spans": {
       "title": "Spans: a trace, a Gantt chart and a timeline of one shared time axis",
@@ -897,6 +921,9 @@
       ],
       "css": [
         "elements/drishti-events-core/drishti_events-core.css"
+      ],
+      "needs": [
+        "events.part"
       ]
     },
     "drishti-events-inspector": {
@@ -910,7 +937,15 @@
       ],
       "css": [
         "elements/drishti-events-inspector/drishti_events-inspector.css"
-      ]
+      ],
+      "uses": [
+        "drishti-grid"
+      ],
+      "provides": {
+        "events.part": [
+          "inspector"
+        ]
+      }
     },
     "drishti-events-link": {
       "title": "Events with a server: the connection (WebSocket or Server-Sent Events), reconnect with backoff and heartbeat, the outbox, the sequence, the status words and badge, the shared hub (a SharedWorker, else the leader tab) and connect()",
@@ -938,7 +973,14 @@
       "title": "The one icon library of Drishti Elements: one set (Bootstrap Icons, MIT), drawn as aria-hidden SVG in the colour of the text beside it, on a 16 by 16 grid; Rachana's closed set of icon names names them semantically, a host may draw any Bootstrap Icons id",
       "summary": "The icon library",
       "entry": "src/drishti_icons.js",
-      "requires": []
+      "requires": [
+        "drishti-kernel"
+      ],
+      "provides": {
+        "views.part": [
+          "icons"
+        ]
+      }
     },
     "drishti-views": {
       "title": "Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the <elements-view> element; the fluent builders of views and frames; the registry of panel kinds",
@@ -1072,6 +1114,17 @@
       "elements": [
         "elements-view",
         "drishti-inert"
+      ],
+      "uses": [
+        "drishti-inputs",
+        "drishti-data",
+        "drishti-events",
+        "drishti-chart",
+        "drishti-graph"
+      ],
+      "needs": [
+        "views.part",
+        "tree.part"
       ]
     },
     "drishti-views-kinds": {
@@ -1097,7 +1150,15 @@
       ],
       "elements": [
         "elements-shell"
-      ]
+      ],
+      "needs": [
+        "views.part"
+      ],
+      "provides": {
+        "views.part": [
+          "shell"
+        ]
+      }
     },
     "drishti-views-spec": {
       "title": "The specification of views: the pinned copy of contract 1.x (drishti-rachana's spec/1/viewmodel.schema.json), its validator (normal and strict, the bounds, the refused keys) and the fluent builders of views and frames. No DOM, no other library: it runs under Node and on a server as in a page",
@@ -1118,7 +1179,12 @@
       "css": [
         "elements/drishti-views-board/drishti_views-board.css"
       ],
-      "autoInstall": false
+      "autoInstall": false,
+      "provides": {
+        "views.part": [
+          "board"
+        ]
+      }
     },
     "drishti-views-dense": {
       "title": "A table panel drawn as tiles, a line or chips (layout.place[panel].present)",
@@ -1127,7 +1193,12 @@
       "requires": [
         "drishti-kernel",
         "drishti-views-core"
-      ]
+      ],
+      "provides": {
+        "views.part": [
+          "dense"
+        ]
+      }
     },
     "drishti-views-makers": {
       "title": "The pivot kind, the drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board)",
@@ -1138,7 +1209,12 @@
         "drishti-values",
         "drishti-views-core",
         "drishti-views-kinds"
-      ]
+      ],
+      "provides": {
+        "views.part": [
+          "makers"
+        ]
+      }
     },
     "drishti-views-overlays": {
       "title": "Dialogs and drawers over the view (contract 1.5, part B), the form answer, the form fields of password, checklist, radio, file, code and hidden, and an action's menu",
@@ -1150,7 +1226,12 @@
       ],
       "css": [
         "elements/drishti-views-overlays/drishti_views-overlays.css"
-      ]
+      ],
+      "provides": {
+        "views.part": [
+          "overlays"
+        ]
+      }
     },
     "drishti-views-pages": {
       "title": "The painters of contract 1.5's documents and states (group, prose, image, alert), the whole-page state and the actions of a table's rows",
@@ -1164,7 +1245,15 @@
       ],
       "css": [
         "elements/drishti-views-pages/drishti_views-pages.css"
-      ]
+      ],
+      "needs": [
+        "views.part"
+      ],
+      "provides": {
+        "views.part": [
+          "pages"
+        ]
+      }
     },
     "drishti-views-tabletools": {
       "title": "The host's tableTools: a table with children drawn as drishti-tree's tree grid or org chart, and a table's column menu (sort, hide, pin)",
@@ -1174,7 +1263,15 @@
         "drishti-kernel",
         "drishti-views-core",
         "drishti-views-kinds"
-      ]
+      ],
+      "uses": [
+        "drishti-tree"
+      ],
+      "provides": {
+        "views.part": [
+          "tabletools"
+        ]
+      }
     },
     "drishti-views-threads": {
       "title": "Threaded discussion over a dataset",
@@ -1189,7 +1286,12 @@
       "css": [
         "elements/drishti-views-threads/drishti_views-threads.css"
       ],
-      "autoInstall": false
+      "autoInstall": false,
+      "provides": {
+        "views.part": [
+          "threads"
+        ]
+      }
     }
   }
 }
