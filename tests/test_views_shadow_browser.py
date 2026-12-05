@@ -59,9 +59,10 @@ def test_an_alerts_actions_are_buttons_inside_it_and_a_disabled_one_says_why(bro
         await paint(pg, [alert])
         got = await ev(pg, """(() => { const a = R.querySelector('[data-panel=cost] .dv-alert'), b = [...a.querySelectorAll('button')];
           return [b.map((x) => x.textContent.trim()), b.map((x) => x.disabled), a.getAttribute('role'), a.innerText.replace(/\\s+/g, ' ').trim(),
-                  R.querySelectorAll('[data-panel=cost] .dv-panel-acts button').length, !!a.querySelector('.dv-why')]; })()""")
+                  R.querySelectorAll('[data-panel=cost] .dv-panel-acts button').length, !!a.querySelector('.dv-why'), a.textContent]; })()""")
         assert got[0] == ["Ask", "Print"] and got[1] == [False, True] and got[2] == "status", got
         assert got[3].startswith("Asking runs the model as you and may cost money. Ask") and "nothing to print yet" in got[3] and got[4] == 0 and got[5], got
+        assert got[6].startswith("Asking runs the model as you and may cost money. Ask"), got[6]      # a text extract (textContent) reads the words and the button apart, as innerText does
         await ev(pg, "R.querySelector('[data-panel=cost] .dv-alert button').click()")
     run(browsers, body, "view=V001&theme=" + theme)
 
