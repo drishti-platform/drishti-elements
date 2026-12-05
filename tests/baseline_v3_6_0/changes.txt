@@ -44,3 +44,9 @@ elements/drishti-graph/src/drishti_graph-scene.js     # M04: the line styles and
 elements/drishti-grid/src/drishti_grid-edit.js        # M04: an option as {value, label} from the kernel
 elements/drishti-inputs/src/drishti_index.js        # M05: generated; the old name's entry re-exports the fine libraries
 elements/drishti-inputs/src/drishti_inputs-element.js   # M05: the element table is a registry each library adds to, and each library defines its own
+elements/drishti-chart/src/drishti_chart-spec.js   # M06: kindList keeps the order of 3.6.0 whichever library registered a kind
+elements/drishti-chart/src/drishti_geohelper.js   # M06: the finite-number test from the kernel
+elements/drishti-chart/src/drishti_chart-panels.js   # M06: the finite-number test from the kernel
+elements/drishti-chart/src/drishti_chart-report.js   # M06: the finite-number test from the kernel
+elements/drishti-chart/src/drishti_chart-kinds.js   # M06: frame, yAxisOf and xAxisOf are exported to the other chart libraries: typed JSDoc
+elements/drishti-chart/src/drishti_index.js   # M06: the entry is split among the entries of the four fine libraries (the old name's is generated); the registrations and install go with their kinds

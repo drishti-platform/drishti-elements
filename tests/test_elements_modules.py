@@ -79,7 +79,6 @@ GLOBALS = {
 }
 DUP_CROSS: dict = {}      # M04 gave each of the findings of M02b one home (the kernel's drishti_shared.js, drishti-values' MONTHS): it is empty and stays so
 DUP_INSIDE = {
-    '50af389967': "= (v) => typeof v === 'number' && isFinite(v",
     'fd31519a46': 'function(env, spec) { const s = env.selected',
     '4a97b344ef': "= 'application/vnd.apache.arrow.stream';",
     'eebf939406': 'function(p, t) { try { return matches(p, t);',
@@ -88,10 +87,10 @@ DUP_INSIDE = {
     '223c6fa606': "= (d, text) => (d.kind === 'multi-select' ? ",
 }
 LEGACY: dict = {'drishti-graph|drishti-grid': 1, 'drishti-tree|drishti-grid': 1,
-                'drishti-chart|drishti-inputs': 1, 'drishti-designer|drishti-inputs': 1, 'drishti-graph|drishti-inputs': 1, 'drishti-tree|drishti-inputs': 1,
+                'drishti-chart-core|drishti-inputs': 1, 'drishti-designer|drishti-inputs': 1, 'drishti-graph|drishti-inputs': 1, 'drishti-tree|drishti-inputs': 1,
                 'drishti-tables|drishti-inputs': 1, 'drishti-grid-view|drishti-inputs': 1, 'drishti-grid-live|drishti-inputs': 1,      # M05: the inputs' old name is a pack; the libraries that required it still do (M06 to M11 narrow their own, M12 the grid family's)
                 # "<fine library>|<old name it requires>": tree and graph still require the grid's old name (M08 and M09 narrow them)
-                **{f'drishti-{n}|drishti-core': 1 for n in ('chart', 'data', 'designer', 'events', 'graph', 'grid-ag', 'grid-live', 'grid-model', 'grid-view', 'tables', 'tree', 'views')}}   # M04: drishti-core is an old name now, every library still requires it; M12 empties it
+                **{f'drishti-{n}|drishti-core': 1 for n in ('chart-core', 'chart-kinds', 'chart-panels', 'chart-report', 'chart-vega', 'data', 'designer', 'events', 'graph', 'grid-ag', 'grid-live', 'grid-model', 'grid-view', 'tables', 'tree', 'views')}}   # M04: drishti-core is an old name now, every library still requires it; M12 empties it
 LEGACY.update({f'drishti-inputs-{n}|drishti-core': 1 for n in ('core', 'dates', 'code', 'forms', 'filters', 'approval')})      # M05: the fine inputs libraries require the core's old name too
 
 

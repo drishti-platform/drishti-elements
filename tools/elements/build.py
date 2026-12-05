@@ -29,7 +29,7 @@ The build also writes the generated modules (the kernel's and the values'), each
 * drishti-kernel's ``src/drishti_manifest.js``      the manifest (libraries, versions, files, requirements) the loader reads;
 * drishti-values' ``src/drishti_formats-table.js`` the server's named formats (``data/formats.yaml``);
 * drishti-kernel's ``src/drishti_theme-table.js``   the themes and their colour tokens (``css/drishti_tokens.css``);
-* drishti-chart's ``src/drishti_world-regions.js``  the world's regions (``data/world-regions.yaml``);
+* drishti-chart-core's ``src/drishti_world-regions.js``  the world's regions (``data/world-regions.yaml``);
 * drishti-views' ``src/drishti_views-schema.js``  the compact ViewModel schema (``tools/views/gen.py``, from the pinned copy of
   drishti-rachana's ``spec/1/viewmodel.schema.json``).
 
@@ -664,7 +664,7 @@ def outputs() -> dict[Path, str]:
     out: dict[Path, str] = {}
     if "drishti-kernel" in m["libraries"]:               # a host's own libraries have no generated modules: only this project's kernel, values and chart do
         out = {kernel / "drishti_manifest.js": gen_manifest(m), values / "drishti_formats-table.js": gen_formats(), kernel / "drishti_theme-table.js": gen_themes()}
-        out[ELEMENTS / "drishti-chart" / "src" / "drishti_world-regions.js"] = gen_world_regions()
+        out[ELEMENTS / "drishti-chart-core" / "src" / "drishti_world-regions.js"] = gen_world_regions()
     if "drishti-views" in m["libraries"] and ELEMENTS == OWN_ELEMENTS:
         views = gen_views()
         out[views.OUT] = views.render()

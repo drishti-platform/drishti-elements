@@ -27,7 +27,8 @@
    A report chart is driven from the keyboard (focus it; Left and Right move between marks, Enter opens the mark's menu, the same one a click
    opens), redrawn in place on a live update (no new instance, the keyboard cursor stays), and brushed (a drag on a line, area, histogram
    or scatter selects a range) when the host takes the selection. The host gives the class names of the elements it styles (env.classes). */
-import { rangeBrush } from './drishti_index.js';
+import { isFiniteNumber as finite } from '../../drishti-core/src/drishti_index.js';
+import { rangeBrush } from '../../drishti-chart-core/src/drishti_index.js';
 import { reportOption, reportBrush, reportBase, reportTable, sparklineOption, REPORT_NO_DATA } from './drishti_chart-report-kinds.js';
 
 export { REPORT_CHART_KINDS, REPORT_NO_DATA, reportTable, reportSeries, reportMarks, reportOption, reportBase, reportAxis, reportBrush, sparklineOption,
@@ -505,7 +506,6 @@ export function measureBarsOption(res, title, t, colour) {
 
 /* ---- Chart any table's option ------------------------------------------------------------------------------------------------- */
 
-const finite = (v) => typeof v === 'number' && isFinite(v);
 /**
  * The colours of a table chart: the tokens' palette, else the tones.
  * @param {Object<string, *>} t

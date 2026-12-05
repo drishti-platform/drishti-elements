@@ -32,11 +32,7 @@
                ECharts GL, loaded the first time a trace3d is drawn; where WebGL is off the same points are drawn flat (x against y), with
                the same table.
                { kind: 'trace3d', x: 'X', y: 'Y', z: 'Z', order: 'POS', colour: { field: 'MEAN', scale: 'diverging' }, id: 'POS', turn: true } */
-import { fieldOf, num } from './drishti_chart-data.js';
-import { toneColour, alpha, textStyle } from './drishti_chart-theme.js';
-import { registerKind } from './drishti_chart-spec.js';
-import { rowId, buildScatter, buildHeatmap } from './drishti_chart-kinds.js';
-import { trackColour } from './drishti_chart-tracks.js';
+import { fieldOf, num, toneColour, alpha, textStyle, registerKind, rowId, buildScatter, buildHeatmap, trackColour } from '../../drishti-chart-core/src/drishti_index.js';
 import { loadScript, staticUrl } from '../../drishti-core/src/drishti_index.js';
 
 /** @private a colour encoding over the rows: category (tones) or number (a continuous scale the legend shows) */

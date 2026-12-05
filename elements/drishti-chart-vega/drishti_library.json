@@ -1,0 +1,15 @@
+{
+  "name": "drishti-chart-vega",
+  "title": "Vega-Lite translated into the chart's spec: fromVegaLite, what it refuses, and the alternative it offers",
+  "summary": "Vega-Lite translated into the chart spec",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-chart-core"
+  ],
+  "css": [],
+  "indexOrder": 6,
+  "budget": {
+    "js": 21000
+  }
+}

@@ -106,7 +106,16 @@ export function annotationMarks(spec, rows, th, o) {
   return out;
 }
 
-/** @private the shared frame of a cartesian kind (exported for the kinds of drishti_chart-kinds3.js, not for pages) */
+/**
+ * The shared frame of a cartesian kind: animation, text, grid, the axis-pointer tooltip and the hidden legend, around the kind's axes and series (for the kinds of drishti-chart-kinds, not for pages).
+ * @param {Object} spec
+ * @param {Object} env
+ * @param {Object} xAxis
+ * @param {Object|Object[]} yAxis
+ * @param {Object[]} series
+ * @param {Object} [extra] options merged over the frame
+ * @returns {Object} the engine's option
+ */
 export function frame(spec, env, xAxis, yAxis, series, extra) {
   const th = env.theme;
   return Object.assign({
@@ -119,13 +128,26 @@ export function frame(spec, env, xAxis, yAxis, series, extra) {
   }, extra || {});
 }
 
-/** @private value axis for y (format, title, min and max, log) */
+/**
+ * The value axis for y: its format, title, minimum and maximum, log scale (for the kinds of drishti-chart-kinds, not for pages).
+ * @param {Object} spec
+ * @param {Object} env
+ * @param {Object} [extra] options merged over the axis
+ * @returns {Object} the engine's axis
+ */
 export function yAxisOf(spec, env, extra) {
   const y = spec.y || {};
   return axisOf(env.theme, Object.assign({ type: y.scale === 'log' ? 'log' : 'value', name: y.title || '', nameLocation: 'middle', nameGap: 52, min: y.min, max: y.max, scale: y.zero === false }, extra || {}), env.fmt);
 }
 
-/** @private an x axis of the spec's type: categories, time or values */
+/**
+ * An x axis of the spec's type: categories, time or values (for the kinds of drishti-chart-kinds, not for pages).
+ * @param {Object} spec
+ * @param {Object} env
+ * @param {string} type category, time, value or log
+ * @param {Array} [cats] the categories of a category axis
+ * @returns {Object} the engine's axis
+ */
 export function xAxisOf(spec, env, type, cats) {
   const x = spec.x || {};
   const base = { type: type, name: x.title || '', nameLocation: 'middle' };

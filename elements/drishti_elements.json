@@ -440,7 +440,11 @@
       "requires": [
         "drishti-core",
         "drishti-inputs",
-        "drishti-visual"
+        "drishti-visual",
+        "drishti-chart-core",
+        "drishti-chart-kinds",
+        "drishti-chart-panels",
+        "drishti-chart-vega"
       ],
       "css": [
         "elements/drishti-chart/drishti_chart.css"
@@ -459,18 +463,92 @@
         },
         "report": {
           "file": "drishti_chart-report.js",
-          "entry": "src/drishti_chart-report.js"
+          "alias": [
+            "drishti-chart-report"
+          ],
+          "css": []
         }
       },
       "legacySheets": {
         "elements/drishti-chart/drishti_chart.css": [
-          "elements/drishti-chart/drishti_chart-head.css",
+          "elements/drishti-chart-core/drishti_chart-head.css",
           "elements/drishti-visual/drishti_bullet.css",
-          "elements/drishti-chart/drishti_chart-print.css",
+          "elements/drishti-chart-core/drishti_chart-print.css",
           "elements/drishti-visual/drishti_bullet-forced.css",
-          "elements/drishti-chart/drishti_chart-tail.css"
+          "elements/drishti-chart-core/drishti_chart-tail.css"
         ]
-      }
+      },
+      "legacy": [
+        "drishti-chart-core",
+        "drishti-chart-kinds",
+        "drishti-chart-panels",
+        "drishti-chart-vega"
+      ]
+    },
+    "drishti-chart-core": {
+      "title": "The chart's core: one engine-neutral spec over the vendored ECharts (the spec and its checks, the axis kinds, layers and the map kind, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates, and <drishti-chart>",
+      "summary": "The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, <drishti-chart>",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-inputs",
+        "drishti-visual"
+      ],
+      "css": [
+        "elements/drishti-chart-core/drishti_chart-head.css",
+        "elements/drishti-chart-core/drishti_chart-print.css",
+        "elements/drishti-chart-core/drishti_chart-tail.css"
+      ],
+      "scripts": [
+        "vendor/echarts/echarts.min.js"
+      ],
+      "assets": [
+        "vendor/echarts/maps/",
+        "vendor/echarts-gl/"
+      ],
+      "elements": [
+        "drishti-chart"
+      ]
+    },
+    "drishti-chart-kinds": {
+      "title": "The other kinds of the chart: part-to-whole and flow (pie, donut, gauge, treemap, sankey), distribution (radar, violin, ridgeline, curve, density), sequence and generic (lollipop, the 3D trace, segmented, matrix) and the calendar heatmap",
+      "summary": "Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-chart-core"
+      ],
+      "css": []
+    },
+    "drishti-chart-panels": {
+      "title": "The painter's charts: what a ViewModel chart panel draws with (the option of each panel kind, its tokens, compact formats and tooltips, and PanelCharts over the page's or the host's ECharts)",
+      "summary": "The painter's charts: panelOption and PanelCharts",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-visual"
+      ],
+      "css": []
+    },
+    "drishti-chart-report": {
+      "title": "A report page's visuals: the charts of a report drawn from the server's answers, the map visual, the sparkline under a card's figure, the option charts a host gives, and the option of Chart any table. Loaded on demand",
+      "summary": "A report page's charts, drawn from the server's answers (loaded on demand)",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-chart-core"
+      ],
+      "css": []
+    },
+    "drishti-chart-vega": {
+      "title": "Vega-Lite translated into the chart's spec: fromVegaLite, what it refuses, and the alternative it offers",
+      "summary": "Vega-Lite translated into the chart spec",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-chart-core"
+      ],
+      "css": []
     },
     "drishti-graph": {
       "title": "The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel",

@@ -69,6 +69,7 @@ MASKS = [
     ("", r"\b\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z\b", "<iso-time>", "a moment relative to now (a sample approval's times)"),
     ("", r"\b\d{4}-\d\d-\d\d \d\d:\d\d UTC\b", "<time UTC>", "a message's time in a thread sample, from now"),
     ("", r"\bdc-scale-\d+\b", "dc-scale-<n>", "a colour scale's gradient id is a random number"),
+    (".gx-status", r"\btests: \d+ in Node\b", "tests: <n> in Node", "the count of Node tests a demo lists (generated into the catalogue) grows whenever a test is added"),
 ]
 
 # Pages that cannot be compared, and why: each is drawn by something that moves on its own, so two runs on the same release differ. They are

@@ -47,6 +47,11 @@ version above (not Drishti's own).
 | [drishti-designer](#drishti-designer) | The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review) |
 | [drishti-data](#drishti-data) | Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), backpressure into a grid, and the Arrow client |
 | [drishti-chart](#drishti-chart) | The chart: one engine-neutral spec over the vendored ECharts (the general kinds, the maps from world to every country's first-level regions, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates; Vega-Lite translated into the spec |
+| [drishti-chart-core](#drishti-chart-core) | The chart's core: one engine-neutral spec over the vendored ECharts (the spec and its checks, the axis kinds, layers and the map kind, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates, and &lt;drishti-chart&gt; |
+| [drishti-chart-kinds](#drishti-chart-kinds) | The other kinds of the chart: part-to-whole and flow (pie, donut, gauge, treemap, sankey), distribution (radar, violin, ridgeline, curve, density), sequence and generic (lollipop, the 3D trace, segmented, matrix) and the calendar heatmap |
+| [drishti-chart-panels](#drishti-chart-panels) | The painter's charts: what a ViewModel chart panel draws with (the option of each panel kind, its tokens, compact formats and tooltips, and PanelCharts over the page's or the host's ECharts) |
+| [drishti-chart-report](#drishti-chart-report) | A report page's visuals: the charts of a report drawn from the server's answers, the map visual, the sparkline under a card's figure, the option charts a host gives, and the option of Chart any table. Loaded on demand |
+| [drishti-chart-vega](#drishti-chart-vega) | Vega-Lite translated into the chart's spec: fromVegaLite, what it refuses, and the alternative it offers |
 | [drishti-graph](#drishti-graph) | The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel |
 | [drishti-events](#drishti-events) | Events in the page, across tabs and with a server: topics with wildcards, publish and subscribe, request and reply, streams as async iterators, typed topics and checked kinds, routes between the page, the tabs and a server, the library's own events as $events topics, and one clock for every timer (a test clock in tests) |
 | [drishti-views](#drishti-views) | Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the fluent builders of views and frames; the registry of panel kinds |
@@ -2110,6 +2115,10 @@ A value as a list: the array itself, or an empty one for anything else.
 #### `asText`
 
 A value as text: empty for null and undefined, else String(v).
+
+#### `isFiniteNumber`
+
+Whether a value is a number that is finite (not NaN, not an infinity, not a numeric string).
 
 #### `asOption(o)`
 
@@ -18810,7 +18819,13 @@ A data source.
 
 ## drishti-chart
 
-Bundle `elements/drishti-chart/drishti_chart.js`, global `Drishti.elements.chart`; requires drishti-core, drishti-inputs, drishti-visual.
+Bundle `elements/drishti-chart/drishti_chart.js`, global `Drishti.elements.chart`; requires drishti-core, drishti-inputs, drishti-visual, drishti-chart-core, drishti-chart-kinds, drishti-chart-panels, drishti-chart-vega.
+
+The old name of [drishti-chart-core](#drishti-chart-core), [drishti-chart-kinds](#drishti-chart-kinds), [drishti-chart-panels](#drishti-chart-panels), [drishti-chart-vega](#drishti-chart-vega): one file holding them all, with the names they export together (documented there, once).
+
+## drishti-chart-core
+
+Bundle `elements/drishti-chart-core/drishti_chart_core.js`, global `Drishti.elements.chart_core`; requires drishti-core, drishti-inputs, drishti-visual.
 
 ### drishti_chart-spec.js
 
@@ -19157,6 +19172,58 @@ The id of a row (the spec's id field, else its index).
 
 Returns `string`.
 
+#### `frame(spec, env, xAxis, yAxis, series, extra)`
+
+The shared frame of a cartesian kind: animation, text, grid, the axis-pointer tooltip and the hidden legend, around the kind's axes and series (for the kinds of drishti-chart-kinds, not for pages).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` |  |
+| `env` | `Object` |  |
+| `xAxis` | `Object` |  |
+| `yAxis` | `Object\|Object[]` |  |
+| `series` | `Object[]` |  |
+| `[extra]` | `Object` | options merged over the frame |
+
+Returns `Object`: the engine's option.
+
+#### `xAxisOf(spec, env, type, cats)`
+
+An x axis of the spec's type: categories, time or values (for the kinds of drishti-chart-kinds, not for pages).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` |  |
+| `env` | `Object` |  |
+| `type` | `string` | category, time, value or log |
+| `[cats]` | `Array` | the categories of a category axis |
+
+Returns `Object`: the engine's axis.
+
+#### `yAxisOf(spec, env, extra)`
+
+The value axis for y: its format, title, minimum and maximum, log scale (for the kinds of drishti-chart-kinds, not for pages).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` |  |
+| `env` | `Object` |  |
+| `[extra]` | `Object` | options merged over the axis |
+
+Returns `Object`: the engine's axis.
+
+#### `heatScale(spec, vals, env)`
+
+The colour scale of a heatmap or a calendar: the range of the values (centred on spec.scale.mid when diverging) and the legend.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` |  |
+| `vals` | `number[]` |  |
+| `env` | `Object` |  |
+
+Returns `{lo: number, hi: number, visualMap: Object}`.
+
 #### `seriesDefs(spec, rows)`
 
 The series a spec draws over x: a list of fields (wide rows), one series per member of a field ({by}: long rows, y.field the value), or y's field alone.
@@ -19295,134 +19362,6 @@ Returns `import('./drishti_chart-spec.js').BuiltChart`.
 #### `registerAxisKinds()`
 
 Registers the kinds of this module (the library's entry calls it once).
-
-Returns `void`.
-
-### drishti_chart-kinds2.js
-
-#### `buildPie(spec, rows, env)`
-
-Pie and donut: a value per category (summed), the largest first unless the spec keeps its order; small slices beyond top folded into "Other".
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` | category, value, top (default 12), sort (false: as given) |
-| `rows` | `Object[]` |  |
-| `env` | `Object` |  |
-
-Returns `import('./drishti_chart-spec.js').BuiltChart`.
-
-#### `buildGauge(spec, rows, env)`
-
-Gauge: one figure against its range, with bands in tones (a limit's green, amber and red).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` | value ({field} of the first row, or {value}), min, max, bands [{to, tone}], format |
-| `rows` | `Object[]` |  |
-| `env` | `Object` |  |
-
-Returns `import('./drishti_chart-spec.js').BuiltChart`.
-
-#### `buildTreemap(spec, rows, env)`
-
-Treemap: a value nested by levels of fields (desk, then book), each top-level member in its palette colour.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` | levels (fields, outermost first) or category, value |
-| `rows` | `Object[]` |  |
-| `env` | `Object` |  |
-
-Returns `import('./drishti_chart-spec.js').BuiltChart`.
-
-#### `buildSankey(spec, rows, env)`
-
-Sankey: flows from a source to a target with a value (the links summed), nodes in palette colours.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` | source, target, value (fields) |
-| `rows` | `Object[]` |  |
-| `env` | `Object` |  |
-
-Returns `import('./drishti_chart-spec.js').BuiltChart`.
-
-#### `registerOtherKinds()`
-
-Registers the kinds of this module (the library's entry calls it once).
-
-Returns `void`.
-
-### drishti_chart-kinds4.js
-
-#### `buildLollipop(spec, rows, env)`
-
-Lollipop: a stem and a head at each position; the head's colour a category or a number.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` | x (position), y (height), colour ({field, tones} or {field, scale, mid, legend: [{name, value}]: the keys of a number}), length (the axis's end), bands [{name, from, to}] |
-| `rows` | `Object[]` |  |
-| `env` | `Object` |  |
-
-Returns `import('./drishti_chart-spec.js').BuiltChart`.
-
-#### `buildTrace3d(spec, rows, env)`
-
-A 3D trace: points joined in order, coloured by a figure; flat (x against y) where three dimensions cannot be drawn.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` | x, y, z, order (the field the points are joined by), colour, id, turn, fallback ('flat', the default: x against y; 'table': the data table shown where three dimensions cannot be drawn), selected (ids drawn larger; the card's selection does it too), gl (true or false forces the drawing; default canDraw3d) |
-| `rows` | `Object[]` |  |
-| `env` | `Object` | {theme, fmt, still: reduced motion} |
-
-Returns `import('./drishti_chart-spec.js').BuiltChart`.
-
-#### `buildSegmented(spec, rows, env)`
-
-Segmented scatter: one long axis of named segments, threshold lines, the points past the first threshold in its tone, top labels.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` | x, y, segments ([{name, from, to}] or {values, tones}), thresholds ([{value, label, tone}]: the first colours the points at or above it), labelTop ({field, n}) |
-| `rows` | `Object[]` |  |
-| `env` | `Object` |  |
-
-Returns `import('./drishti_chart-spec.js').BuiltChart`.
-
-#### `buildMatrix(spec, rows, env)`
-
-Matrix: category cells in the given order of rows and columns, every column kept, tracks, the overview strip past 150 columns.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` | x ({field, domain, labels}), y ({field, domain}), value ({field, tones, order, title}), tracks, zoom |
-| `rows` | `Object[]` | the non-empty cells |
-| `env` | `Object` |  |
-
-Returns `import('./drishti_chart-spec.js').BuiltChart`.
-
-#### `canDraw3d(root)`
-
-Whether three dimensions can be drawn here: ECharts GL loaded and WebGL on.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[root]` | `Object` | the window |
-
-Returns `boolean`.
-
-#### `ensure3d()`
-
-Loads the vendored ECharts GL once (vendor/echarts-gl/); resolves either way (a trace3d is drawn flat without it).
-
-Returns `Promise&lt;boolean&gt;`: whether three dimensions can be drawn.
-
-#### `registerSequenceKinds()`
-
-Registers lollipop, trace3d, segmented and matrix.
 
 Returns `void`.
 
@@ -19861,71 +19800,6 @@ Returns `Object} {option, places, scale, ranking, table, summary, unmatched, leg
 Registers the map kind: its build needs the shapes, so the view draws it (drishti_map-view.js); the registry lists it for the studio and the spec's checks.
 
 Returns `void`.
-
-### drishti_chart-vega.js
-
-#### `colourTone(c)`
-
-A colour as the tone people meant: red is bad, green good, orange or amber accent, grey muted, anything else link.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `c` | `string` | a CSS colour (hex or a name) |
-
-Returns `string`.
-
-#### `d3Format(f)`
-
-A d3 number format as drishti-core's named format (or a format object): ",.0f" amount0, ",.2f" amount2, ".0%" pct0, ".2%" pct2, "~s" and ".2s" compact, "$,.0f" amount0; null when there is no near match.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `f` | `string` |  |
-
-Returns `*`.
-
-#### `fromVegaLite(vl, o)`
-
-A Vega-Lite specification as a drishti-chart spec, with every part that did not translate.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `vl` | `Object` | the Vega-Lite specification (data inline; a url is refused) |
-| `[o]` | `{rows: Object[], title: string}` | rows: the data when the specification has none (a BI visual's own rows) |
-
-Returns `{spec: ?Object, unsupported: string[], refused: ?string}`: refused: why nothing is drawn (a url, nothing to draw, or the features that do not translate, each with what to use instead); a spec is only given when the whole specification translated.
-
-#### `vegaLiteAlternative(path)`
-
-What to use instead of an unsupported Vega-Lite feature, from its path in the specification.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `path` | `string` | a path fromVegaLite listed ("$.facet", "$.layer[1].encoding.text", "$.transform[0]", "$.mark (text)") |
-
-Returns `string`: the alternative, in words.
-
-#### `vegaLiteRefusal(unsupported)`
-
-The sentence a refused specification shows: each unsupported feature with what to use instead.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `unsupported` | `string[]` | the paths fromVegaLite listed |
-
-Returns `string`.
-
-#### `vegaLiteIn(host, vl, o)`
-
-A Vega-Lite specification drawn in a host by drishti-chart, or refused there in words (each unsupported feature with what to use instead): never drawn wrong. The refusal is a status paragraph (class dc-refused, data-refused holding the unsupported paths).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `vl` | `Object` | the Vega-Lite specification |
-| `[o]` | `Object` | rows (the data when the specification has none), title, and chartIn's options |
-
-Returns `{chart: ?Object, refused: ?string, unsupported: string[], spec: ?Object}`.
 
 ### drishti_chart-parts.js
 
@@ -20547,20 +20421,6 @@ Shows the crosshair and the tooltip at a row (a page's selected row followed by 
 
 Returns `void`.
 
-### drishti_chart-calendar.js
-
-#### `buildCalendar(spec, rows, env)`
-
-Calendar: a value per date.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` | x (the date field), value (the measure field), scale ({type: 'diverging', mid}), title |
-| `rows` | `Object[]` |  |
-| `env` | `Object` |  |
-
-Returns `import('./drishti_chart-spec.js').BuiltChart`.
-
 ### drishti_bullet.js
 
 #### `bullet(doc, o)`
@@ -20597,6 +20457,408 @@ The words of a bullet for a screen reader and the title ("VaR 99% 1d: 82 of a li
 | `o` | `BulletOptions` |  |
 
 Returns `string`.
+
+### drishti_chart-scale.js
+
+#### `colourScale(o)`
+
+A colour scale: colour(v) for a figure, the domain it covers and a legend element.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `ScaleOptions` |  |
+
+Returns `{type: string, lo: number, hi: number, mid: ?number, colour: function(number): string, legend: function(Document): SVGElement}`.
+
+### drishti_chart-multiples.js
+
+#### `linkCrosshair(charts, E)`
+
+Links the crosshair (and tooltip) of charts: pointing at a place on one shows it in all.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `charts` | `Chart[]` | charts that are drawn (their engines exist) |
+| `[E]` | `Object` | the engine (default: the first chart's) |
+
+Returns `function(): void`: takes the link off.
+
+#### `facets(host, spec, by, o)`
+
+One chart per member of a field (small multiples): the spec's rows split by the field, each panel titled with the member, the same y scale in all (so they compare), the crosshair linked. The panels sit in a grid of columns that wraps on a phone.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `spec` | `Object` | a spec with its rows in data.rows |
+| `by` | `string` | the field to split by |
+| `[o]` | `FacetOptions` |  |
+
+Returns `{charts: Chart[], members: string[], ready: Promise&lt;void&gt;, destroy: function(): void}`.
+
+### drishti_topics.js
+
+#### `selectionTopic(channel)`
+
+The topic of a linked selection channel: 'ui.selection.&lt;channel&gt;'. Its payload is {channel, ids, source}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `channel` | `string` |  |
+
+Returns `string`.
+
+#### `filterTopic(channel)`
+
+The topic of a filter channel: 'ui.filter.&lt;channel&gt;' (default channel 'default'). Its payload is {source, model, quickFilter}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[channel]` | `string` |  |
+
+Returns `string`.
+
+### drishti_link.js
+
+#### `linkGrid(grid, o)`
+
+Links a drishti-grid (the Grid, the element's grid, or its GridModel) to a selection channel: its row selection is published, and a selection published by a chart selects the grid's rows.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `grid` | `Object` |  |
+| `o` | `{channel: string, bus: Object}` | the channel the charts share; bus default drishti-core's |
+
+Returns `function(): void`: unlinks.
+
+#### `publishSelection(channel, ids, o)`
+
+Publishes a selection on a channel (a page's own control, a test).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `channel` | `string` |  |
+| `ids` | `string[]` |  |
+| `[o]` | `{bus: Object, source: *}` |  |
+
+Returns `void`.
+
+### drishti_chart-element.js
+
+#### `CHART_ELEMENT`
+
+The element's tag name.
+
+#### `defineChartElement(registry, win)`
+
+Defines &lt;drishti-chart&gt; in a registry (once; the bundle does it when it loads in a page).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[registry]` | `CustomElementRegistry` | default: the window's |
+| `[win]` | `Window` | the window whose HTMLElement the element extends |
+
+Returns `boolean`: whether it was defined now.
+
+#### `chartIn(host, spec, o)`
+
+A chart in a host element: a &lt;drishti-chart&gt; made there once (the host's content replaced), its spec set, and set again on the next call. What a page that draws a spec it was given (a report visual, a Python answer) calls instead of building a chart itself.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `spec` | `Object` | a drishti-chart spec |
+| `[o]` | `Object` | density (default compact), height (px; default: the host's height less the card's chrome, at least 140), and any Chart option |
+
+Returns `Object`: the Chart (el.chart), its ready promise as chart.ready.
+
+### drishti_index.js
+
+#### `install(root)`
+
+Starts drishti-chart-core in a page (the bundle calls it when it loads; nothing happens without a document): defines &lt;drishti-chart&gt;.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Window` |  |
+
+Returns `void`.
+
+### Types of drishti-chart-core
+
+#### `ChartFrames` : `Object`
+
+A chart's frames.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `field` | `string` | the field each row's frame is read from |
+| `[values]` | `Array&lt;*&gt;` | the frames in order (default: the field's values, numbers ascending, else text order) |
+| `[at]` | `*` | the frame shown first (default: the first) |
+| `[play=true]` | `boolean` | offer Play |
+| `[interval=900]` | `number` | milliseconds between frames while playing |
+| `[mode='only']` | `('only'\|'upto')` | only: the rows of the frame; upto: the rows of every frame up to it |
+| `[label]` | `string` | the word before the frame's value ("Round") |
+| `[playText='Play']` | `string` | the Play button's words ("Play the rounds") |
+
+#### `RegionGeo` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `level` | `string` | 'world' or the country's ISO alpha-3 |
+| `projection` | `string` | equal-earth, albers-usa, albers-canada, albers-fitted or plate-carree |
+| `project` | `function(number, number): number[]` | (lon, lat) to the map's projected [x, y] |
+| `shapes` | `Object[]` | projected GeoJSON features named by place code |
+| `points` | `Array&lt;{code: string, name: string, xy: number[]}&gt;` | the places drawn as points |
+| `by` | `{code: Object, name: Object, short: Object}` | lookups (a country's iso3 and iso2 for the world) |
+| `list` | `Array&lt;{code: string, name: string, point: boolean}&gt;` | every place |
+| `fit` | `number[]` | [minX, minY, maxX, maxY] the view fits |
+| `all` | `number[]` | [minX, minY, maxX, maxY] of everything drawn |
+| `frames` | `Array&lt;{code: string, box: number[], k: number, dx: number, dy: number}&gt;` | inset frames (Alaska, Hawaii): the box drawn and the scale and offset that place the inset's own projection in it |
+
+#### `ChartInterval` : `Object`
+
+A series' interval: the fields holding its bounds.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[low]` | `string` | the field of the lower bound |
+| `[high]` | `string` | the field of the upper bound |
+| `[label]` | `string` | words for the bounds in the tooltip ("95%"): shown inside the brackets before the bound |
+
+#### `FacetOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[columns]` | `number` | panels per row (default: as many as fit 240 px, at most 4) |
+| `[shareY=true]` | `boolean` | one y scale for every panel |
+| `[linkCrosshair=true]` | `boolean` | a crosshair followed across the panels |
+| `[height=160]` | `number` | each panel's drawing height |
+| `[chart]` | `ChartOptionsLike` | options for each Chart (explain, link, echarts ...) |
+
+#### `ChartOptionsLike` : `Object&lt;string, *&gt;`
+
+#### `ScaleOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[type='sequential']` | `('sequential'\|'diverging')` |  |
+| `domain` | `number[]` | the lowest and the highest figure |
+| `[midpoint=0]` | `number` | diverging: the figure drawn in the middle colour; the scale is symmetric about it |
+| `ramp` | `string[]` | the colours, low to high (diverging: negative, middle, positive); the theme's ramp (ChartTheme.sequential, .diverging) |
+| `[format]` | `function(number): string` | how a figure is written in the legend |
+
+#### `KindDef` : `Object`
+
+A kind: how a spec of that kind is drawn.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `build` | `function(Object, Object[], Object): BuiltChart` | the spec (normalised), its rows and the environment ({theme, fmt}) to what the engine draws |
+| `[label]` | `string` | the kind's name in the studio's rail |
+| `[family='general']` | `('general'\|'risk'\|'map'\|string)` | the rail's group (a domain library's name for its kinds) |
+| `[cartesian]` | `boolean` | x and y axes (zoom and the crosshair apply) |
+| `[sample]` | `function(): Object` | a small spec with data, for the studio and the gallery |
+| `[studio]` | `string[]` | the studio's own options the kind offers beyond the general ones: 'log' (a log x axis), 'zoom' |
+
+#### `BuiltChart` : `Object`
+
+What a kind builds.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `option` | `Object` | the drawing engine's option (ECharts) |
+| `table` | `{columns: Array&lt;{header: string, format: *}&gt;, rows: Array&lt;Array&lt;*&gt;&gt;}` | the data table and the CSV |
+| `legend` | `Array&lt;{name: string, colour: string, style: string}&gt;` | the entries (style: line, dash, box, dot) |
+| `summary` | `string` | one line a screen reader reads ("Line chart, 3 series, 250 points, from 2025-11-11 to 2026-11-06") |
+| `[badge]` | `Object` | a status the card shows beside its title ({tone, text}: the backtest's zone) |
+| `[notes]` | `string[]` | words about what the kind did not draw, and why (a bound on a stacked series) |
+
+#### `ChartTheme` : `Object`
+
+The chart's theme: a VisualTheme (drishti-core) with the chart's sizes.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `dark` | `boolean` |  |
+| `tokens` | `Object&lt;string, string&gt;` | the token values by name without --d- (ink, muted, link ...) |
+| `palette` | `string[]` | the categorical colours, in order |
+| `density` | `string` |  |
+| `size` | `{font: number, pad: number, symbol: number, line: number, title: number}` |  |
+| `tones` | `Object&lt;string, string&gt;` | good, bad, warn, accent, link, pos, neg, muted, faint, ink |
+| `sequential` | `string[]` | five colours from faint to strong |
+| `diverging` | `string[]` | five colours, negative to positive through the ground |
+| `nodata` | `string` |  |
+
+#### `HeatTrack` : `Object`
+
+A track of a heatmap: a strip of cells on one axis's members.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[axis='x']` | `('x'\|'y')` | x: a strip above the heatmap per column; y: a strip at its right per row |
+| `title` | `string` | the track's name (its label and its column in the data table) |
+| `[values]` | `Object&lt;string, *&gt;` | the value of each member (the member as text) |
+| `[field]` | `string` | else the value of a member is this field of the first row of that member |
+| `[type]` | `('category'\|'value')` | default: value when every value is a number |
+| `[tones]` | `Object&lt;string, string&gt;` | a category's tone (good, bad, warn, accent, link, muted ...) or colour |
+| `[scale='sequential']` | `('sequential'\|'diverging')` | a number's ramp |
+| `[mid=0]` | `number` | the middle of a diverging ramp |
+| `[min]` | `number` | the ramp's low end (default: the smallest value) |
+| `[max]` | `number` | the ramp's high end (default: the largest value) |
+
+#### `ChartOptions` : `Object`
+
+The options of a chart (the spec says what to draw; these say how it lives in its page).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[mode='card']` | `('card'\|'studio')` |  |
+| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
+| `[explain]` | `function(Object): Promise&lt;*&gt;` | the Explain hook (the grid's): a mark's context ({kind, title, series, field, value, category, rows, ids}) to an ExplainResult, words or an element |
+| `[link]` | `{channel: string, bus: Object}` | linked selection: the bus (default drishti-core's) and the channel a grid shares |
+| `[fetch]` | `function(string): Promise&lt;Object&gt;` | reads a spec's data.source (default: fetch, same origin, JSON) |
+| `[echarts]` | `Object` | the engine (default window.echarts) |
+| `[mapsBase]` | `string` | the folder of the map shapes (default: vendor/echarts/maps/ beside the elements folder the core bundle was loaded from; else required) |
+| `[placeData]` | `function(string): Promise&lt;Object[]&gt;` | a map's rows of a level (a country's ISO alpha-3) when it is drilled |
+| `[samples]` | `Object&lt;string, Object&gt;` | the studio's spec of each kind |
+| `[mapMode='ranking']` | `('ranking'\|'table')` | a map's mode (A or B) |
+| `[download]` | `function(string, (string\|Blob), string): void` | where exports go (default: a download) |
+| `[height]` | `number` | the drawing's height in pixels (default 300; a map 440) |
+| `[asOf]` | `string` | the data's date, for the status line |
+| `[notices]` | `Array&lt;{id: string, text: string, tone: ?string}&gt;` | facts about the whole chart ("partial data"), one status line under the title; each is announced once (tone ok is good); setNotices changes them |
+
+## drishti-chart-kinds
+
+Bundle `elements/drishti-chart-kinds/drishti_chart_kinds.js`, global `Drishti.elements.chart_kinds`; requires drishti-core, drishti-chart-core.
+
+### drishti_chart-kinds2.js
+
+#### `buildPie(spec, rows, env)`
+
+Pie and donut: a value per category (summed), the largest first unless the spec keeps its order; small slices beyond top folded into "Other".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` | category, value, top (default 12), sort (false: as given) |
+| `rows` | `Object[]` |  |
+| `env` | `Object` |  |
+
+Returns `import('./drishti_chart-spec.js').BuiltChart`.
+
+#### `buildGauge(spec, rows, env)`
+
+Gauge: one figure against its range, with bands in tones (a limit's green, amber and red).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` | value ({field} of the first row, or {value}), min, max, bands [{to, tone}], format |
+| `rows` | `Object[]` |  |
+| `env` | `Object` |  |
+
+Returns `import('./drishti_chart-spec.js').BuiltChart`.
+
+#### `buildTreemap(spec, rows, env)`
+
+Treemap: a value nested by levels of fields (desk, then book), each top-level member in its palette colour.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` | levels (fields, outermost first) or category, value |
+| `rows` | `Object[]` |  |
+| `env` | `Object` |  |
+
+Returns `import('./drishti_chart-spec.js').BuiltChart`.
+
+#### `buildSankey(spec, rows, env)`
+
+Sankey: flows from a source to a target with a value (the links summed), nodes in palette colours.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` | source, target, value (fields) |
+| `rows` | `Object[]` |  |
+| `env` | `Object` |  |
+
+Returns `import('./drishti_chart-spec.js').BuiltChart`.
+
+#### `registerOtherKinds()`
+
+Registers the kinds of this module (the library's entry calls it once).
+
+Returns `void`.
+
+### drishti_chart-kinds4.js
+
+#### `buildLollipop(spec, rows, env)`
+
+Lollipop: a stem and a head at each position; the head's colour a category or a number.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` | x (position), y (height), colour ({field, tones} or {field, scale, mid, legend: [{name, value}]: the keys of a number}), length (the axis's end), bands [{name, from, to}] |
+| `rows` | `Object[]` |  |
+| `env` | `Object` |  |
+
+Returns `import('./drishti_chart-spec.js').BuiltChart`.
+
+#### `buildTrace3d(spec, rows, env)`
+
+A 3D trace: points joined in order, coloured by a figure; flat (x against y) where three dimensions cannot be drawn.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` | x, y, z, order (the field the points are joined by), colour, id, turn, fallback ('flat', the default: x against y; 'table': the data table shown where three dimensions cannot be drawn), selected (ids drawn larger; the card's selection does it too), gl (true or false forces the drawing; default canDraw3d) |
+| `rows` | `Object[]` |  |
+| `env` | `Object` | {theme, fmt, still: reduced motion} |
+
+Returns `import('./drishti_chart-spec.js').BuiltChart`.
+
+#### `buildSegmented(spec, rows, env)`
+
+Segmented scatter: one long axis of named segments, threshold lines, the points past the first threshold in its tone, top labels.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` | x, y, segments ([{name, from, to}] or {values, tones}), thresholds ([{value, label, tone}]: the first colours the points at or above it), labelTop ({field, n}) |
+| `rows` | `Object[]` |  |
+| `env` | `Object` |  |
+
+Returns `import('./drishti_chart-spec.js').BuiltChart`.
+
+#### `buildMatrix(spec, rows, env)`
+
+Matrix: category cells in the given order of rows and columns, every column kept, tracks, the overview strip past 150 columns.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `Object` | x ({field, domain, labels}), y ({field, domain}), value ({field, tones, order, title}), tracks, zoom |
+| `rows` | `Object[]` | the non-empty cells |
+| `env` | `Object` |  |
+
+Returns `import('./drishti_chart-spec.js').BuiltChart`.
+
+#### `canDraw3d(root)`
+
+Whether three dimensions can be drawn here: ECharts GL loaded and WebGL on.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[root]` | `Object` | the window |
+
+Returns `boolean`.
+
+#### `ensure3d()`
+
+Loads the vendored ECharts GL once (vendor/echarts-gl/); resolves either way (a trace3d is drawn flat without it).
+
+Returns `Promise&lt;boolean&gt;`: whether three dimensions can be drawn.
+
+#### `registerSequenceKinds()`
+
+Registers lollipop, trace3d, segmented and matrix.
+
+Returns `void`.
 
 ### drishti_chart-kinds3.js
 
@@ -20687,90 +20949,23 @@ Registers the kinds of this module (the library's entry calls it once).
 
 Returns `void`.
 
-### drishti_chart-scale.js
+### drishti_chart-calendar.js
 
-#### `colourScale(o)`
+#### `buildCalendar(spec, rows, env)`
 
-A colour scale: colour(v) for a figure, the domain it covers and a legend element.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `o` | `ScaleOptions` |  |
-
-Returns `{type: string, lo: number, hi: number, mid: ?number, colour: function(number): string, legend: function(Document): SVGElement}`.
-
-### drishti_chart-multiples.js
-
-#### `linkCrosshair(charts, E)`
-
-Links the crosshair (and tooltip) of charts: pointing at a place on one shows it in all.
+Calendar: a value per date.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `charts` | `Chart[]` | charts that are drawn (their engines exist) |
-| `[E]` | `Object` | the engine (default: the first chart's) |
+| `spec` | `Object` | x (the date field), value (the measure field), scale ({type: 'diverging', mid}), title |
+| `rows` | `Object[]` |  |
+| `env` | `Object` |  |
 
-Returns `function(): void`: takes the link off.
+Returns `import('./drishti_chart-spec.js').BuiltChart`.
 
-#### `facets(host, spec, by, o)`
+## drishti-chart-panels
 
-One chart per member of a field (small multiples): the spec's rows split by the field, each panel titled with the member, the same y scale in all (so they compare), the crosshair linked. The panels sit in a grid of columns that wraps on a phone.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `spec` | `Object` | a spec with its rows in data.rows |
-| `by` | `string` | the field to split by |
-| `[o]` | `FacetOptions` |  |
-
-Returns `{charts: Chart[], members: string[], ready: Promise&lt;void&gt;, destroy: function(): void}`.
-
-### drishti_topics.js
-
-#### `selectionTopic(channel)`
-
-The topic of a linked selection channel: 'ui.selection.&lt;channel&gt;'. Its payload is {channel, ids, source}.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `channel` | `string` |  |
-
-Returns `string`.
-
-#### `filterTopic(channel)`
-
-The topic of a filter channel: 'ui.filter.&lt;channel&gt;' (default channel 'default'). Its payload is {source, model, quickFilter}.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[channel]` | `string` |  |
-
-Returns `string`.
-
-### drishti_link.js
-
-#### `linkGrid(grid, o)`
-
-Links a drishti-grid (the Grid, the element's grid, or its GridModel) to a selection channel: its row selection is published, and a selection published by a chart selects the grid's rows.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `grid` | `Object` |  |
-| `o` | `{channel: string, bus: Object}` | the channel the charts share; bus default drishti-core's |
-
-Returns `function(): void`: unlinks.
-
-#### `publishSelection(channel, ids, o)`
-
-Publishes a selection on a channel (a page's own control, a test).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `channel` | `string` |  |
-| `ids` | `string[]` |  |
-| `[o]` | `{bus: Object, source: *}` |  |
-
-Returns `void`.
+Bundle `elements/drishti-chart-panels/drishti_chart_panels.js`, global `Drishti.elements.chart_panels`; requires drishti-core, drishti-visual.
 
 ### drishti_chart-panels.js
 
@@ -20942,79 +21137,28 @@ The mark a click on a panel chart chose, when it carries its row (contract 1.2 e
 
 Returns `?{ev: string, series: (string\|undefined), set: (Object\|undefined)}`.
 
-### drishti_chart-element.js
+### Types of drishti-chart-panels
 
-#### `CHART_ELEMENT`
+#### `PanelChartsOptions` : `Object`
 
-The element's tag name.
-
-#### `defineChartElement(registry, win)`
-
-Defines &lt;drishti-chart&gt; in a registry (once; the bundle does it when it loads in a page).
-
-| Parameter | Type | Meaning |
+| Name | Type | Meaning |
 |---|---|---|
-| `[registry]` | `CustomElementRegistry` | default: the window's |
-| `[win]` | `Window` | the window whose HTMLElement the element extends |
+| `engine` | `function(): Promise&lt;Object&gt;` | loads the engine (ECharts) and resolves with it (the host's loader: its own policy for scripts) |
+| `[gl]` | `function(): Promise&lt;void&gt;` | loads ECharts GL (the surface in 3D); without it a 3D surface is drawn as its heatmap |
+| `[geo]` | `function(): Promise&lt;Object&gt;` | resolves with the map helper (loadPart('drishti-chart', 'geo').then((P) =&gt; P.geoHelper()), or a host's own of the same shape); without it a map says it did not load |
+| `[graph]` | `function(): Promise&lt;Object&gt;` | loads drishti-graph and resolves with its API (drawGraphPanel draws a graph panel); without it a graph panel says it did not load |
+| `[onLink]` | `function(Object, HTMLElement): void` | a point, a node or a place that names an entity was clicked ({kind, id}, the container) |
+| `[onPoint]` | `function(Object, HTMLElement): void` | a mark that carries its row was clicked ({ev, series?, set?}, the container; contract 1.2) |
+| `[onPlaces]` | `function(HTMLElement, Array&lt;{name: string, link: Object, text: string}&gt;, string): void` | a map's clickable places and its note, for the host to list |
+| `[selector='[data-r-chart]` | `string` | '] the chart containers |
+| `[specOf]` | `function(HTMLElement): ?{kind: string, data: Object}` | a container's kind and data (default el.__drishti) |
+| `[tokensFrom]` | `function(): Element` | the element the colour tokens are read from (default the root's .view, its host, or the page) |
+| `[attr='data-r-chart']` | `string` | the attribute that marks a container still to draw (taken off one that cannot be drawn) |
+| `[relayout=false]` | `boolean` | a change of size draws again (the waterfall's labels are fitted to the width), not only resizes |
 
-Returns `boolean`: whether it was defined now.
+## drishti-chart-report
 
-#### `chartIn(host, spec, o)`
-
-A chart in a host element: a &lt;drishti-chart&gt; made there once (the host's content replaced), its spec set, and set again on the next call. What a page that draws a spec it was given (a report visual, a Python answer) calls instead of building a chart itself.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `spec` | `Object` | a drishti-chart spec |
-| `[o]` | `Object` | density (default compact), height (px; default: the host's height less the card's chrome, at least 140), and any Chart option |
-
-Returns `Object`: the Chart (el.chart), its ready promise as chart.ready.
-
-### drishti_index.js
-
-#### `install(root)`
-
-Starts drishti-chart in a page (the bundle calls it when it loads; nothing happens without a document): defines &lt;drishti-chart&gt;.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `root` | `Window` |  |
-
-Returns `void`.
-
-### drishti_geohelper.js
-
-#### `geoHelper(o)`
-
-The map helper of a maps folder: one per folder in a page (every map of the page shares its files and cache), unless fetchJson is given (a test's reader: a helper of its own).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[o]` | `GeoHelperOptions` |  |
-
-Returns `GeoHelper`.
-
-#### `createGeoHelper(o)`
-
-A map helper of its own (geoHelper shares one per folder).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[o]` | `GeoHelperOptions` |  |
-
-Returns `GeoHelper`.
-
-#### `buildGeoOption(cfg, register)`
-
-The ECharts option of a world or region map over the projected shapes (an identity projection: the helper projected them).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `cfg` | `GeoMapConfig` |  |
-| `register` | `function(Object): void` | registers the level's shapes with the engine |
-
-Returns `Object`.
+Bundle `elements/drishti-chart-report/drishti_chart_report.js`, global `Drishti.elements.chart_report`; requires drishti-core, drishti-chart-core.
 
 ### drishti_chart-report-kinds.js
 
@@ -21401,76 +21545,7 @@ The option of a drawn table-chart model (the host's engine aggregates; this draw
 
 Returns `Object`.
 
-### Types of drishti-chart
-
-#### `ChartFrames` : `Object`
-
-A chart's frames.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `field` | `string` | the field each row's frame is read from |
-| `[values]` | `Array&lt;*&gt;` | the frames in order (default: the field's values, numbers ascending, else text order) |
-| `[at]` | `*` | the frame shown first (default: the first) |
-| `[play=true]` | `boolean` | offer Play |
-| `[interval=900]` | `number` | milliseconds between frames while playing |
-| `[mode='only']` | `('only'\|'upto')` | only: the rows of the frame; upto: the rows of every frame up to it |
-| `[label]` | `string` | the word before the frame's value ("Round") |
-| `[playText='Play']` | `string` | the Play button's words ("Play the rounds") |
-
-#### `RegionGeo` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `level` | `string` | 'world' or the country's ISO alpha-3 |
-| `projection` | `string` | equal-earth, albers-usa, albers-canada, albers-fitted or plate-carree |
-| `project` | `function(number, number): number[]` | (lon, lat) to the map's projected [x, y] |
-| `shapes` | `Object[]` | projected GeoJSON features named by place code |
-| `points` | `Array&lt;{code: string, name: string, xy: number[]}&gt;` | the places drawn as points |
-| `by` | `{code: Object, name: Object, short: Object}` | lookups (a country's iso3 and iso2 for the world) |
-| `list` | `Array&lt;{code: string, name: string, point: boolean}&gt;` | every place |
-| `fit` | `number[]` | [minX, minY, maxX, maxY] the view fits |
-| `all` | `number[]` | [minX, minY, maxX, maxY] of everything drawn |
-| `frames` | `Array&lt;{code: string, box: number[], k: number, dx: number, dy: number}&gt;` | inset frames (Alaska, Hawaii): the box drawn and the scale and offset that place the inset's own projection in it |
-
-#### `ChartInterval` : `Object`
-
-A series' interval: the fields holding its bounds.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[low]` | `string` | the field of the lower bound |
-| `[high]` | `string` | the field of the upper bound |
-| `[label]` | `string` | words for the bounds in the tooltip ("95%"): shown inside the brackets before the bound |
-
-#### `FacetOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[columns]` | `number` | panels per row (default: as many as fit 240 px, at most 4) |
-| `[shareY=true]` | `boolean` | one y scale for every panel |
-| `[linkCrosshair=true]` | `boolean` | a crosshair followed across the panels |
-| `[height=160]` | `number` | each panel's drawing height |
-| `[chart]` | `ChartOptionsLike` | options for each Chart (explain, link, echarts ...) |
-
-#### `ChartOptionsLike` : `Object&lt;string, *&gt;`
-
-#### `PanelChartsOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `engine` | `function(): Promise&lt;Object&gt;` | loads the engine (ECharts) and resolves with it (the host's loader: its own policy for scripts) |
-| `[gl]` | `function(): Promise&lt;void&gt;` | loads ECharts GL (the surface in 3D); without it a 3D surface is drawn as its heatmap |
-| `[geo]` | `function(): Promise&lt;Object&gt;` | resolves with the map helper (loadPart('drishti-chart', 'geo').then((P) =&gt; P.geoHelper()), or a host's own of the same shape); without it a map says it did not load |
-| `[graph]` | `function(): Promise&lt;Object&gt;` | loads drishti-graph and resolves with its API (drawGraphPanel draws a graph panel); without it a graph panel says it did not load |
-| `[onLink]` | `function(Object, HTMLElement): void` | a point, a node or a place that names an entity was clicked ({kind, id}, the container) |
-| `[onPoint]` | `function(Object, HTMLElement): void` | a mark that carries its row was clicked ({ev, series?, set?}, the container; contract 1.2) |
-| `[onPlaces]` | `function(HTMLElement, Array&lt;{name: string, link: Object, text: string}&gt;, string): void` | a map's clickable places and its note, for the host to list |
-| `[selector='[data-r-chart]` | `string` | '] the chart containers |
-| `[specOf]` | `function(HTMLElement): ?{kind: string, data: Object}` | a container's kind and data (default el.__drishti) |
-| `[tokensFrom]` | `function(): Element` | the element the colour tokens are read from (default the root's .view, its host, or the page) |
-| `[attr='data-r-chart']` | `string` | the attribute that marks a container still to draw (taken off one that cannot be drawn) |
-| `[relayout=false]` | `boolean` | a change of size draws again (the waterfall's labels are fitted to the width), not only resizes |
+### Types of drishti-chart-report
 
 #### `ReportEnv` : `Object`
 
@@ -21491,139 +21566,74 @@ The host's adapter: how the report's page reads, formats and colours what a char
 | `[rolling]` | `Object&lt;string, Object&gt;` | where a live visual keeps its points |
 | `[rollingKey]` | `string` |  |
 
-#### `ScaleOptions` : `Object`
+## drishti-chart-vega
 
-| Name | Type | Meaning |
+Bundle `elements/drishti-chart-vega/drishti_chart_vega.js`, global `Drishti.elements.chart_vega`; requires drishti-core, drishti-chart-core.
+
+### drishti_chart-vega.js
+
+#### `colourTone(c)`
+
+A colour as the tone people meant: red is bad, green good, orange or amber accent, grey muted, anything else link.
+
+| Parameter | Type | Meaning |
 |---|---|---|
-| `[type='sequential']` | `('sequential'\|'diverging')` |  |
-| `domain` | `number[]` | the lowest and the highest figure |
-| `[midpoint=0]` | `number` | diverging: the figure drawn in the middle colour; the scale is symmetric about it |
-| `ramp` | `string[]` | the colours, low to high (diverging: negative, middle, positive); the theme's ramp (ChartTheme.sequential, .diverging) |
-| `[format]` | `function(number): string` | how a figure is written in the legend |
+| `c` | `string` | a CSS colour (hex or a name) |
 
-#### `KindDef` : `Object`
+Returns `string`.
 
-A kind: how a spec of that kind is drawn.
+#### `d3Format(f)`
 
-| Name | Type | Meaning |
+A d3 number format as drishti-core's named format (or a format object): ",.0f" amount0, ",.2f" amount2, ".0%" pct0, ".2%" pct2, "~s" and ".2s" compact, "$,.0f" amount0; null when there is no near match.
+
+| Parameter | Type | Meaning |
 |---|---|---|
-| `build` | `function(Object, Object[], Object): BuiltChart` | the spec (normalised), its rows and the environment ({theme, fmt}) to what the engine draws |
-| `[label]` | `string` | the kind's name in the studio's rail |
-| `[family='general']` | `('general'\|'risk'\|'map'\|string)` | the rail's group (a domain library's name for its kinds) |
-| `[cartesian]` | `boolean` | x and y axes (zoom and the crosshair apply) |
-| `[sample]` | `function(): Object` | a small spec with data, for the studio and the gallery |
-| `[studio]` | `string[]` | the studio's own options the kind offers beyond the general ones: 'log' (a log x axis), 'zoom' |
+| `f` | `string` |  |
 
-#### `BuiltChart` : `Object`
+Returns `*`.
 
-What a kind builds.
+#### `fromVegaLite(vl, o)`
 
-| Name | Type | Meaning |
+A Vega-Lite specification as a drishti-chart spec, with every part that did not translate.
+
+| Parameter | Type | Meaning |
 |---|---|---|
-| `option` | `Object` | the drawing engine's option (ECharts) |
-| `table` | `{columns: Array&lt;{header: string, format: *}&gt;, rows: Array&lt;Array&lt;*&gt;&gt;}` | the data table and the CSV |
-| `legend` | `Array&lt;{name: string, colour: string, style: string}&gt;` | the entries (style: line, dash, box, dot) |
-| `summary` | `string` | one line a screen reader reads ("Line chart, 3 series, 250 points, from 2025-11-11 to 2026-11-06") |
-| `[badge]` | `Object` | a status the card shows beside its title ({tone, text}: the backtest's zone) |
-| `[notes]` | `string[]` | words about what the kind did not draw, and why (a bound on a stacked series) |
+| `vl` | `Object` | the Vega-Lite specification (data inline; a url is refused) |
+| `[o]` | `{rows: Object[], title: string}` | rows: the data when the specification has none (a BI visual's own rows) |
 
-#### `ChartTheme` : `Object`
+Returns `{spec: ?Object, unsupported: string[], refused: ?string}`: refused: why nothing is drawn (a url, nothing to draw, or the features that do not translate, each with what to use instead); a spec is only given when the whole specification translated.
 
-The chart's theme: a VisualTheme (drishti-core) with the chart's sizes.
+#### `vegaLiteAlternative(path)`
 
-| Name | Type | Meaning |
+What to use instead of an unsupported Vega-Lite feature, from its path in the specification.
+
+| Parameter | Type | Meaning |
 |---|---|---|
-| `dark` | `boolean` |  |
-| `tokens` | `Object&lt;string, string&gt;` | the token values by name without --d- (ink, muted, link ...) |
-| `palette` | `string[]` | the categorical colours, in order |
-| `density` | `string` |  |
-| `size` | `{font: number, pad: number, symbol: number, line: number, title: number}` |  |
-| `tones` | `Object&lt;string, string&gt;` | good, bad, warn, accent, link, pos, neg, muted, faint, ink |
-| `sequential` | `string[]` | five colours from faint to strong |
-| `diverging` | `string[]` | five colours, negative to positive through the ground |
-| `nodata` | `string` |  |
+| `path` | `string` | a path fromVegaLite listed ("$.facet", "$.layer[1].encoding.text", "$.transform[0]", "$.mark (text)") |
 
-#### `HeatTrack` : `Object`
+Returns `string`: the alternative, in words.
 
-A track of a heatmap: a strip of cells on one axis's members.
+#### `vegaLiteRefusal(unsupported)`
 
-| Name | Type | Meaning |
+The sentence a refused specification shows: each unsupported feature with what to use instead.
+
+| Parameter | Type | Meaning |
 |---|---|---|
-| `[axis='x']` | `('x'\|'y')` | x: a strip above the heatmap per column; y: a strip at its right per row |
-| `title` | `string` | the track's name (its label and its column in the data table) |
-| `[values]` | `Object&lt;string, *&gt;` | the value of each member (the member as text) |
-| `[field]` | `string` | else the value of a member is this field of the first row of that member |
-| `[type]` | `('category'\|'value')` | default: value when every value is a number |
-| `[tones]` | `Object&lt;string, string&gt;` | a category's tone (good, bad, warn, accent, link, muted ...) or colour |
-| `[scale='sequential']` | `('sequential'\|'diverging')` | a number's ramp |
-| `[mid=0]` | `number` | the middle of a diverging ramp |
-| `[min]` | `number` | the ramp's low end (default: the smallest value) |
-| `[max]` | `number` | the ramp's high end (default: the largest value) |
+| `unsupported` | `string[]` | the paths fromVegaLite listed |
 
-#### `ChartOptions` : `Object`
+Returns `string`.
 
-The options of a chart (the spec says what to draw; these say how it lives in its page).
+#### `vegaLiteIn(host, vl, o)`
 
-| Name | Type | Meaning |
+A Vega-Lite specification drawn in a host by drishti-chart, or refused there in words (each unsupported feature with what to use instead): never drawn wrong. The refusal is a status paragraph (class dc-refused, data-refused holding the unsupported paths).
+
+| Parameter | Type | Meaning |
 |---|---|---|
-| `[mode='card']` | `('card'\|'studio')` |  |
-| `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
-| `[explain]` | `function(Object): Promise&lt;*&gt;` | the Explain hook (the grid's): a mark's context ({kind, title, series, field, value, category, rows, ids}) to an ExplainResult, words or an element |
-| `[link]` | `{channel: string, bus: Object}` | linked selection: the bus (default drishti-core's) and the channel a grid shares |
-| `[fetch]` | `function(string): Promise&lt;Object&gt;` | reads a spec's data.source (default: fetch, same origin, JSON) |
-| `[echarts]` | `Object` | the engine (default window.echarts) |
-| `[mapsBase]` | `string` | the folder of the map shapes (default: vendor/echarts/maps/ beside the elements folder the core bundle was loaded from; else required) |
-| `[placeData]` | `function(string): Promise&lt;Object[]&gt;` | a map's rows of a level (a country's ISO alpha-3) when it is drilled |
-| `[samples]` | `Object&lt;string, Object&gt;` | the studio's spec of each kind |
-| `[mapMode='ranking']` | `('ranking'\|'table')` | a map's mode (A or B) |
-| `[download]` | `function(string, (string\|Blob), string): void` | where exports go (default: a download) |
-| `[height]` | `number` | the drawing's height in pixels (default 300; a map 440) |
-| `[asOf]` | `string` | the data's date, for the status line |
-| `[notices]` | `Array&lt;{id: string, text: string, tone: ?string}&gt;` | facts about the whole chart ("partial data"), one status line under the title; each is announced once (tone ok is good); setNotices changes them |
+| `host` | `HTMLElement` |  |
+| `vl` | `Object` | the Vega-Lite specification |
+| `[o]` | `Object` | rows (the data when the specification has none), title, and chartIn's options |
 
-#### `GeoHelperOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[base]` | `string` | the maps folder (default: drishti-core's static root + "vendor/echarts/maps/") |
-| `[fetchJson]` | `function(string): Promise&lt;Object&gt;` | how to read a file (default: fetch, same origin) |
-| `[engine]` | `(Object\|function(): Object)` | ECharts, or a function that gives it (default: the page's window.echarts when a map is drawn); the shapes are registered with it under drishti-geo-world and drishti-geo-&lt;ISO3&gt; |
-
-#### `GeoHelper` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `world` | `function(): Promise&lt;Object&gt;` | the world (a RegionGeo with by.iso3 and by.iso2 too) |
-| `region` | `function(string): Promise&lt;Object&gt;` | one country's regions by ISO alpha-3 (a RegionGeo) |
-| `find` | `function(Object, *): ?{iso3: string, iso2: ?string, name: string}` | a country of the world by code or name |
-| `place` | `function(Object, *): ?{code: string, name: string}` | a place of a level by code, short code or name |
-| `project` | `function(Object, number, number): number[]` | a longitude and latitude on the level's map |
-| `bounds` | `function(Object): {fit: number[], all: number[]}` | the box the map fits and the box of everything drawn |
-| `option` | `function(Object): Object` | the ECharts option of a map (see GeoMapConfig) |
-| `codeOf` | `function(Object): ?string` | the place code of an ECharts click or hover on a map built by option() |
-| `loads` | `string[]` | the files read so far (for a test) |
-| `base` | `string` | the maps folder |
-
-#### `GeoMapConfig` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `level` | `('world'\|'region')` | the world's countries, or one country's regions |
-| `geo` | `Object` | world() or region(iso3) |
-| `[t]` | `Object&lt;string, string&gt;` | the theme's colours (panelTokens: ink, muted, border, surface, link, accent, pos, mono) |
-| `[items]` | `Array&lt;{code: string, value: ?number, text: ?string}&gt;` | the figures that shade the places (a code, short code or name) |
-| `[highlight]` | `string[]` | places drawn in the accent colour, with their names |
-| `[clickable]` | `?string[]` | null: every place; else the places a click opens (the others say so on hover) |
-| `[linked]` | `boolean` | whether clicking opens anything at all |
-| `[selected]` | `string[]` | the places a cross-filter keeps (the others dimmed) |
-| `[bubbles]` | `Array&lt;{code: string, lon: number, lat: number, value: number, name: string, text: string}&gt;` | a layer of circles sized by value, each at a place (code) or a longitude and latitude |
-| `[legend]` | `string` | the title of the colour scale; unit: appended to a figure |
-| `[unit]` | `string` |  |
-| `[numText]` | `function(number): string` | a figure as text (default panelCompact) |
-| `[openText]` | `string` | the hover text of a place a click opens; closedText: of one it does not |
-| `[closedText]` | `string` |  |
-| `[width]` | `number` | the drawing's width and height in pixels (fit the map to it; default 800 by 400) |
-| `[height]` | `number` |  |
+Returns `{chart: ?Object, refused: ?string, unsupported: string[], spec: ?Object}`.
 
 ## drishti-graph
 

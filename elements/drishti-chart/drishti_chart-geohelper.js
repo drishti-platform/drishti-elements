@@ -19,7 +19,7 @@
 (function (root, factory) {
   'use strict';
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-chart": "./drishti_chart.js"};
+  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-chart-core": "../drishti-chart-core/drishti_chart_core.js", "drishti-chart-kinds": "../drishti-chart-kinds/drishti_chart_kinds.js", "drishti-chart-panels": "../drishti-chart-panels/drishti_chart_panels.js", "drishti-chart-vega": "../drishti-chart-vega/drishti_chart_vega.js", "drishti-chart": "./drishti_chart.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -33,11 +33,10 @@
   var __m = {};
   /* ---- src/drishti_geohelper.js ---- */
   __m["src/drishti_geohelper.js"] = (function () {
-    var escapeHtml = __lib("drishti-core").escapeHtml;
+    var escapeHtml = __lib("drishti-core").escapeHtml, finite = __lib("drishti-core").isFiniteNumber;
     var createGeoLoader = __lib("drishti-chart").createGeoLoader, findPlace = __lib("drishti-chart").findPlace, fitView = __lib("drishti-chart").fitView, locate = __lib("drishti-chart").locate, blend = __lib("drishti-chart").blend, alpha = __lib("drishti-chart").alpha, panelCompact = __lib("drishti-chart").panelCompact;
     const helpers = new Map();
     const esc = escapeHtml;
-    const finite = (v) => typeof v === 'number' && isFinite(v);
     const DEFAULT_T = { ink: '#1b2430', muted: '#6b7785', border: '#c9d1da', surface: '#ffffff', link: '#1f5fbf', accent: '#d9822b', pos: '#2e8b57', mono: 'monospace' };
     function geoHelper(o) {
       o = o || {};

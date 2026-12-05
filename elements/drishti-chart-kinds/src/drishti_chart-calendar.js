@@ -15,9 +15,7 @@
  */
 /* The calendar heatmap: one square per day, a month grid per year, on the vendored engine's calendar; a day with no row is left hollow
    (a non-business day, or one without a figure), so a gap never reads as a zero. */
-import { fieldOf, num } from './drishti_chart-data.js';
-import { rowId, heatScale } from './drishti_chart-kinds.js';
-import { textStyle } from './drishti_chart-theme.js';
+import { fieldOf, num, rowId, heatScale, textStyle } from '../../drishti-chart-core/src/drishti_index.js';
 
 const year = (d) => String(d).slice(0, 4);
 

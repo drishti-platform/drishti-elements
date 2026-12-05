@@ -247,7 +247,9 @@ def kernel_and_cores(root: Path) -> list[str]:
         for p in library_sources(root, n):
             code = strip(p.read_text(encoding="utf-8"))
             for x in own:
-                if re.search(re.escape(x) + r"(?![a-z0-9-])", code):
+                # an old name (a pack) is also the tag of an element and the prefix of a class (<drishti-chart>): in code it is a library's name only where a library is asked for
+                asked = r"(?:\b(?:load|loaded|library|loadPart|need)\(|libs\[)\s*['\"]"
+                if re.search((asked if libs[x].get("legacy") else "") + re.escape(x) + r"(?![a-z0-9-])", code):
                     out.append(f"{_rel(root, p)} names {x}, a library of its own family: the features name the core, never the reverse")
     return out
 

@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The few one-line helpers and constants more than one library needs, each written once: a value as a list, a value as text, the SVG
+/* The few one-line helpers and constants more than one library needs, each written once: a value as a list, a value as text, whether it is a finite number, the SVG
    namespace, the line styles and ends, an option as {value, label}, and the ULID (the id of a change). */
 
 /** The SVG namespace, for every element a library draws with createElementNS. */
@@ -32,6 +32,13 @@ export const asList = (x) => (Array.isArray(x) ? x : []);
  * @returns {string}
  */
 export const asText = (v) => (v === null || v === undefined ? '' : String(v));
+
+/**
+ * Whether a value is a number that is finite (not NaN, not an infinity, not a numeric string).
+ * @param {*} v
+ * @returns {boolean}
+ */
+export const isFiniteNumber = (v) => typeof v === 'number' && isFinite(v);
 
 /** The line styles a line or an edge can have (a status is told by its line and glyph, never colour alone). */
 export const LINE_STYLES = Object.freeze(['solid', 'dashed', 'dotted']);

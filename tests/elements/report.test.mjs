@@ -20,7 +20,7 @@
    host's browser tests (Drishti's report pages). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as R from '../../elements/drishti-chart/src/drishti_chart-report.js';
+import * as R from '../../elements/drishti-chart-report/src/drishti_index.js';
 import { registerMaskReasons, clearMaskReasons } from '../../elements/drishti-core/src/drishti_index.js';
 
 const T = { ink: '#111111', muted: '#777777', border: '#dddddd', surface: '#ffffff', 'surface-2': '#f4f4f4', link: '#1f5fbf', pos: '#2e8b57', neg: '#c62828', mono: 'monospace',

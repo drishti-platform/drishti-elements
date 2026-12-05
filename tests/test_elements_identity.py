@@ -55,7 +55,9 @@ def allowed() -> set[str]:
 #: What an old name that is a pack of several libraries may weigh beyond the 2% (it carries one wrapper for each member, about 1.5 KB, and the lines that
 #: import across libraries; for drishti-core, M04, also the bullet bar, 5.4 KB, which the chart held). Measured at M04: +24.9 KB. A page that names the old
 #: name pays it once; a page that names the fine libraries pays only the wrappers of the ones it loads. Only a package that adds a member may raise it.
-PACK_GROWTH = {"drishti-core": 26000}
+PACK_GROWTH = {"drishti-core": 26000, "drishti-chart": 10000}   # M06: the chart, a pack of four, measured +9.3 KB
+#: A lazy part that became a library is one file of the library and the old key's stub (M06: the chart's report part, +1.5 KB; a part's wrapper reads one name more of the kernel)
+PART_GROWTH = {"drishti-chart:report": 2000, "drishti-chart:geo": 500}   # M06: geo, +0.3 KB, takes the finite-number test from the kernel
 
 
 def near(now: int, then: int, extra: int = 0) -> bool:
@@ -128,7 +130,7 @@ def test_sizes_and_closures_stay_within_two_percent():
                 problems.append(f"{lib}.{k}: {got[k]} against {want[k]} in 3.6.0")
         for part, w in want["parts"].items():
             g = got["parts"].get(part)
-            if g is None or not near(g["js"], w["js"]) or not near(g["css"], w["css"]):
+            if g is None or not near(g["js"], w["js"], PART_GROWTH.get(f"{lib}:{part}", 0)) or not near(g["css"], w["css"]):
                 problems.append(f"{lib}:{part}: {g} against {w} in 3.6.0")
     assert not problems, "\n".join(problems)
 
