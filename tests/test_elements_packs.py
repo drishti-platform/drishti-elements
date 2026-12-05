@@ -112,10 +112,12 @@ def test_the_runtime_table_names_the_pack_and_its_parts(tree):
     real = (ROOT / "elements/drishti-kernel/src/drishti_manifest.js").read_text(encoding="utf-8")
     import re
     held = re.findall(r'"(drishti-[a-z-]+)": \{[^\n]*"legacy": \[([^\]]*)\]', real)
-    assert [n for n, _ in held] == ["drishti-core", "drishti-grid"], "M03, M04: the core and the grid are the old names that are packs so far (the others say none of the new fields)"
+    assert [n for n, _ in held] == ["drishti-core", "drishti-inputs", "drishti-grid"], "M03, M04, M05: the core, the inputs and the grid are the old names that are packs so far (the others say none of the new fields)"
     members = {n: [x.strip().strip('"') for x in m.split(",")] for n, m in held}
     assert members["drishti-core"] == ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app"]
     assert members["drishti-grid"] == ["drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"]
+    assert members["drishti-inputs"] == ["drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code", "drishti-inputs-forms", "drishti-inputs-filters"]
+    assert '"alias": ["drishti-inputs-approval"]' in real, "the approval part of drishti-inputs became a library: the table keeps the old part as its alias"
     assert '"provides"' not in real
 
 

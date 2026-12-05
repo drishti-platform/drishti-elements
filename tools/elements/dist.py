@@ -303,13 +303,20 @@ def library_tree(train: Train, lib: str) -> dict[str, bytes]:
         table = themes()
         for t in theme_names(table):
             out[f"themes/drishti-theme-{t}.css"] = theme_css(t, table).encode("utf-8")
-    d = dts.declarations(lib, (ELEMENTS / lib / spec["entry"]).resolve(), lambda other: f"../{other}/drishti-{short(other)}", spec.get("requires"))
+    srcs = lambda libs: [(ELEMENTS / n / "src").resolve() for n in libs]                                  # noqa: E731
+    aliased = [a for ps in (spec.get("parts") or {}).values() for a in ps.get("alias") or []]            # libraries that were this one's parts
+    d = dts.declarations(lib, (ELEMENTS / lib / spec["entry"]).resolve(), lambda other: f"../{other}/drishti-{short(other)}", spec.get("requires"), srcs(aliased))
     out[f"elements/{lib}/drishti-{short(lib)}.d.ts"] = (HEADER_CSS + f"/* {lib} {train.version}: TypeScript declarations, generated from the typed JSDoc "
                                                         "by tools/elements/dts.py. */\n" + d).encode("utf-8")
     for part, ps in sorted((spec.get("parts") or {}).items()):   # a part loaded when needed has declarations of its own
-        if ps.get("worker") or ps.get("alias"):
+        if ps.get("worker"):
             continue                                              # a worker's file has nothing for a page to import
-        d = dts.declarations(lib, (ELEMENTS / lib / ps["entry"]).resolve(), lambda other: f"../{other}/drishti-{short(other)}", spec.get("requires"))
+        if ps.get("alias"):                                       # a part that became a library: that library's names, with the typedefs the whole old library had
+            held = list(spec.get("legacy") or []) + aliased
+            d = dts.declarations(lib, (ELEMENTS / ps["alias"][0] / train.libs[ps["alias"][0]]["entry"]).resolve(), lambda other: f"../{other}/drishti-{short(other)}",
+                                 spec.get("requires"), srcs(held), held)
+        else:
+            d = dts.declarations(lib, (ELEMENTS / lib / ps["entry"]).resolve(), lambda other: f"../{other}/drishti-{short(other)}", spec.get("requires"))
         out[f"elements/{lib}/drishti-{short(lib)}-{part}.d.ts"] = (HEADER_CSS + f"/* {lib} {train.version}, its part '{part}' ({ps['file']}): TypeScript "
                                                                    "declarations, generated from the typed JSDoc by tools/elements/dts.py. */\n" + d).encode("utf-8")
     return out

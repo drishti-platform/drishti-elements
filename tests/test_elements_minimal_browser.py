@@ -46,9 +46,6 @@ KERNEL = next(n for n in KERNELS if n in LIBS)
 #: Custom elements a library defines but its manifest does not declare yet: {library: [element names]}. Only shrinks: the package that
 #: gives a library its `elements` field removes its line.
 UNDECLARED: dict[str, list[str]] = {
-    "drishti-inputs": ["drishti-button", "drishti-button-group", "drishti-code", "drishti-code-diff", "drishti-column-map", "drishti-combobox", "drishti-date",
-                       "drishti-date-range", "drishti-datetime", "drishti-file-drop", "drishti-filter-bar", "drishti-form", "drishti-multiselect",
-                       "drishti-nav-list", "drishti-select", "drishti-split", "drishti-switch", "drishti-tabs", "drishti-time", "drishti-tree-picker"],
     "drishti-chart": ["drishti-chart"],
     "drishti-tree": ["drishti-spans", "drishti-tree"],
     "drishti-graph": ["drishti-graph"],

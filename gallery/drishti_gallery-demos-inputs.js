@@ -320,7 +320,7 @@
   }
 
   demos.push({
-    id: 'approval', library: 'drishti-inputs', kind: 'function', title: 'Approval panel', about: 'drishti_approval.js', types: ['ApprovalOptions', 'ApprovalRequest', 'ApprovalEntry'], events: ['APPROVAL_EVENTS'], keys: [], ag: false, sutra: () => null,
+    id: 'approval', library: 'drishti-inputs', typesFrom: 'drishti-inputs-approval', kind: 'function', title: 'Approval panel', about: 'drishti_approval.js', types: ['ApprovalOptions', 'ApprovalRequest', 'ApprovalEntry'], events: ['APPROVAL_EVENTS'], keys: [], ag: false, sutra: () => null,
     summary: 'The page a person reads before deciding on a proposed change: the fields to check first (marked by the word, not only the colour), the whole request as a read-only tree, the hash in full with a Copy button, the earlier approvals (a void one struck through and said), a reason, and the decisions. The hash sent back is the hash shown. An edit is a form; the host re-hashes it, earlier approvals read void on screen, and another person must approve. A change under the person is caught (a stale answer asks for a reload). A part of drishti-inputs, loaded when a page draws it.',
     extra: [{ name: 'reason', control: { kind: 'select', values: ['required', 'optional', 'none'] }, desc: 'Whether a reason is asked.' },
       { name: 'deadline', control: { kind: 'select', values: ['none', 'in 5 minutes', 'passed'] }, desc: 'When the request stops being open.' },

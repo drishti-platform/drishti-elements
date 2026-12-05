@@ -31,6 +31,12 @@ version above (not Drishti's own).
 | [drishti-values](#drishti-values) | Values and their meaning: the server's number and date formats, business dates, parsing typed numbers, the CSV writer, the filter and sort model, chips for list attributes, aggregation functions, restricted values and their notices, component states, and the as-of value |
 | [drishti-visual](#drishti-visual) | Small drawings and the canvas theme: tone and ramp colours, blend and fade, the sparkline, Explain's drawing, the figure tile and the formatter a spec's format names |
 | [drishti-inputs](#drishti-inputs) | Inputs: business-date and range pickers with holiday calendars, the on/off switch, buttons and button groups, the tree picker, the multi-select, the combobox with server type-ahead (on its own field or a page's), forms from a schema (live or embedded, steps, named fields, hooks, custom widgets, time, date-and-time and money) with four eyes, the time and date-and-time pickers, the filter bar, the code editor over CodeMirror, a resizable split pane, tabs, a searchable grouped list and tree, a column-mapping table, and a page's own date fields and checkbox lists upgraded in place |
+| [drishti-inputs-approval](#drishti-inputs-approval) | The approval panel for a proposed change |
+| [drishti-inputs-code](#drishti-inputs-code) | The code editor over the vendored CodeMirror (modes, completion, lint, diff) and a page's code areas made editors |
+| [drishti-inputs-core](#drishti-inputs-core) | The everyday controls: buttons, switch, select, multi-select, combobox, tree picker, field picker, file drop, tabs, split pane, lists; InputBase, Popover, Listbox |
+| [drishti-inputs-dates](#drishti-inputs-dates) | Business-date and range pickers with holiday calendars; time and date-and-time pickers |
+| [drishti-inputs-filters](#drishti-inputs-filters) | The filter bar, the query builder and the what-if controls |
+| [drishti-inputs-forms](#drishti-inputs-forms) | Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded |
 | [drishti-grid](#drishti-grid) | The grid: its engine (columns, row models, virtual scrolling, pivot, selection, export, keyboard) and its look (Grid and &lt;drishti-grid&gt; in three layouts and three densities), cell editing with undo, paste, write-back and four eyes, and the AG Grid-style adapter (createGridFromAgOptions) |
 | [drishti-grid-ag](#drishti-grid-ag) | The AG Grid-style adapter: AG's grid options, column definitions, events and API (createGridFromAgOptions) translated onto the grid |
 | [drishti-grid-live](#drishti-grid-live) | The live set: live rows over a server table (windows, patches, versions), the record panel, live editing with undo, write-back and four eyes, and the LiveSetGrid that shows them |
@@ -3773,258 +3779,669 @@ Returns `function(*): string`.
 
 ## drishti-inputs
 
-Bundle `elements/drishti-inputs/drishti_inputs.js`, global `Drishti.elements.inputs`; requires drishti-core.
+Bundle `elements/drishti-inputs/drishti_inputs.js`, global `Drishti.elements.inputs`; requires drishti-core, drishti-inputs-core, drishti-inputs-dates, drishti-inputs-code, drishti-inputs-forms, drishti-inputs-filters.
 
-### drishti_calendar.js
+The old name of [drishti-inputs-core](#drishti-inputs-core), [drishti-inputs-dates](#drishti-inputs-dates), [drishti-inputs-code](#drishti-inputs-code), [drishti-inputs-forms](#drishti-inputs-forms), [drishti-inputs-filters](#drishti-inputs-filters): one file holding them all, with the names they export together (documented there, once).
 
-#### `CALENDAR_RULES`
+## drishti-inputs-approval
 
-The bundled market calendars as rules (illustrative; a site's own calendars replace them through defineCalendar).
+Bundle `elements/drishti-inputs-approval/drishti_inputs_approval.js`, global `Drishti.elements.inputs_approval`; requires drishti-core, drishti-inputs-core, drishti-inputs-code, drishti-inputs-forms.
 
-#### `easterSunday(y)`
+### drishti_approval-model.js
 
-Easter Sunday of a year (the Gregorian computus).
+#### `APPROVAL_STATES`
 
-| Parameter | Type | Meaning |
-|---|---|---|
-| `y` | `number` |  |
+The states an earlier approval may be in.
 
-Returns `string`: ISO date.
+#### `riskyFields(payload, paths)`
 
-#### `ruleDate(r, y)`
-
-The day a rule falls on in a year (null when it does not hold that year).
+Each risky path with its value, or "not in the request" when the payload has nothing there.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `r` | `HolidayRule` |  |
-| `y` | `number` |  |
+| `payload` | `*` |  |
+| `paths` | `string[]` |  |
 
-Returns `?string`: ISO date.
+Returns `Array&lt;{path: string, present: boolean, value: *}&gt;`.
 
-#### class `HolidayCalendar`
+#### `payloadRows(payload, risky)`
 
-A business calendar: its weekend, its holidays (from rules and from dates), and the business dates asked of it.
-
-##### `new HolidayCalendar(o)`
+The payload as rows of a tree (every object and array a row with its children after it), each marked when its path is risky.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `[o]` | `{name: string, rules: HolidayRule[], dates: Array&lt;(string\|{date: string, name: string})&gt;, weekend: number[]}` | weekend: the days that are never business days (default [0, 6], Sunday and Saturday); dates: holidays as given (the server's list) |
+| `payload` | `*` |  |
+| `[risky]` | `string[]` |  |
 
-##### `HolidayCalendar.holidays(y)`
+Returns `Array&lt;{path: string, key: string, depth: number, value: *, branch: boolean, risky: boolean, size: number}&gt;`.
 
-The holidays of a year in order, each with its name.
+#### `approvalRows(list, amended)`
 
-| Parameter | Type | Meaning |
-|---|---|---|
-| `y` | `number` |  |
-
-Returns `Array&lt;{date: string, name: string}&gt;`.
-
-##### `HolidayCalendar.holidayName(v)`
-
-A holiday's name, or null when the day is not a holiday (weekends are not holidays).
+The approvals as the panel lists them: a void one says "void: &lt;reason&gt;", an amended request voids every earlier one on screen only.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `v` | `*` | a date |
+| `list` | `ApprovalEntry[]` |  |
+| `[amended]` | `boolean` | the person edited the request here: every earlier approval is void: amended |
+
+Returns `Array&lt;{who: string, at: *, state: string, text: string, void: boolean}&gt;`.
+
+#### `actionKeys(actions, taken)`
+
+The letter that triggers each action (the first letter of its label when unique among the actions and not one of the panel's own keys).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `actions` | `Array&lt;{id: string, label: string}&gt;` |  |
+| `[taken]` | `string[]` | letters the panel uses (E, J, K) |
+
+Returns `Object&lt;string, string&gt;`: action id to a lower-case letter.
+
+#### `amendment(before, after)`
+
+What an amendment changed: the leaf changes and the two JSON texts (for a diff).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `before` | `*` |  |
+| `after` | `*` |  |
+
+Returns `{rows: Array&lt;{path: string, old: *, value: *}&gt;, before: string, after: string}`.
+
+#### `deadlineMs(v)`
+
+A time as milliseconds, or null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `?number`.
+
+### drishti_approval.js
+
+#### `APPROVAL_PART`
+
+The part's name.
+
+### Types of drishti-inputs-approval
+
+#### `ApprovalEntry` : `Object`
+
+One earlier decision on the request.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `who` | `string` |  |
+| `[at]` | `(number\|string)` |  |
+| `state` | `('approved'\|'void'\|'rejected')` |  |
+| `[reason]` | `string` |  |
+
+#### `ApprovalRequest` : `Object`
+
+A request put to someone to decide.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `subject` | `string` | what is being decided, in words |
+| `payload` | `*` | the whole proposal (JSON) |
+| `[schema]` | `import('../../drishti-inputs-forms/src/drishti_index.js').FieldSchema` | when given (and the panel has `check`), the person may edit the payload |
+| `hash` | `string` | an opaque string given by the host (a digest of what is shown), sent back unchanged with the decision |
+| `[risky]` | `string[]` | paths into the payload to check first ("legs[1].notional") |
+| `[context]` | `Array&lt;{label: string, text: string, tone?: string}&gt;` | further cells |
+| `[deadline]` | `(number\|string)` | ISO text or milliseconds since the epoch |
+| `[approvals]` | `ApprovalEntry[]` |  |
+| `[mayApproveOwnEdit]` | `boolean` | true: the person who edited may also take the main action (default false) |
+
+#### `ApprovalOptions` : `Object`
+
+The options of the approval panel.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `request` | `import('./drishti_approval-model.js').ApprovalRequest` |  |
+| `decide` | `function({decision: string, hash: string, reason: string, amended: (Object\|undefined)}): (Promise&lt;*&gt;\|*)` | the host's hook; a rejection that is stale (see staleCode) makes the panel ask for a reload |
+| `[check]` | `function(*): Promise&lt;{hash: string, problems: (Array&lt;{path: string, message: string}&gt;\|undefined)}&gt;` | the host re-hashes an amendment (Edit is offered only when this and request.schema are both given) |
+| `[actions]` | `Array&lt;{id: string, label: string, tone: string, needsReason: boolean}&gt;` | the decisions, the first the main one (default Approve and Reject) |
+| `[reason='optional']` | `('required'\|'optional'\|'none')` |  |
+| `[keys=true]` | `(boolean\|{register: function(Object): function(): void})` | true: the panel's own key registry; a host's registry (its KeysSheet lists them); false: none |
+| `[now]` | `function(): number` | the clock in ms (default Date.now), for a test |
+| `[staleCode]` | `string` | the error code that means the request changed (default: any error with stale: true) |
+
+## drishti-inputs-code
+
+Bundle `elements/drishti-inputs-code/drishti_inputs_code.js`, global `Drishti.elements.inputs_code`; requires drishti-core, drishti-inputs-core.
+
+### drishti_code-modes.js
+
+#### `rachanaMode()`
+
+The Rachana expression mode.
+
+Returns `{startState: function(): Object, token: function(Object, Object): ?string, lineComment: string}`.
+
+#### `yamlMode()`
+
+The Rachana YAML mode: comments, keys, quoted strings, numbers, booleans, the Rachana-EL markers ($, @, #index), F1 to F12.
+
+Returns `{startState: function(): Object, token: function(Object, Object): ?string, lineComment: string}`.
+
+#### `MODES`
+
+The built-in languages by name: the CodeMirror mode each is, and whether it is ours (defined here) or vendored (loaded). Frozen: a host's own languages are added by registerMode and read with modes().
+
+#### `registerMode(name, def)`
+
+A language of the host's, added beside the built-in ones: a name, the CodeMirror mode name it is (`cm`), and either `ours` (a function that makes a CodeMirror 5 mode object: startState and token over a StringStream, so tokens() and the diff view highlight it too) or `vendor` (a path under vendor/ of a mode file the host serves). The library knows no language but its own built-ins: a host's language (a policy language, a query language) is registered here, never built in. A built-in name cannot be taken.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | lower-case letters, digits and dashes, starting with a letter |
+| `def` | `{cm: string, ours: (function(): Object), vendor: string, label: string}` |  |
+
+Returns `function(): void`: takes the language away again.
+
+```js
+// A small policy language of the host's: keywords permit, forbid, when and unless. registerMode('policy', { cm: 'host-policy', label: 'Policy', ours: () => ({ startState: () => ({}), token: (stream) => { if (stream.eatSpace()) { return null; } if (stream.match(/^(permit|forbid|when|unless)\b/)) { return 'keyword'; } if (stream.match('//')) { stream.skipToEnd(); return 'comment'; } stream.next(); return null; } }) }); new CodeEditor(host, { mode: 'policy', value: 'permit (principal, action, resource);' });
+```
+
+#### `modes()`
+
+Every language now: the built-in ones and the host's registered ones (a fresh object each time).
+
+Returns `Object&lt;string, {cm: ?string, ours: (function(): Object\|undefined), vendor: (string\|undefined), label: (string\|undefined)}&gt;`.
+
+#### `defineModes(CM)`
+
+Defines our modes on a CodeMirror (once each), the host's registered ones too.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `CM` | `Object` | the CodeMirror global |
+
+Returns `void`.
+
+#### class `MiniStream`
+
+A stream over one line with CodeMirror's StringStream methods (what a mode's token reads).
+
+##### `new MiniStream(line)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `line` | `string` |  |
+
+##### `MiniStream.sol()`
+
+At the line's start.
+
+Returns `boolean`.
+
+##### `MiniStream.eol()`
+
+At the line's end.
+
+Returns `boolean`.
+
+##### `MiniStream.peek()`
+
+The next character, not taken.
 
 Returns `?string`.
 
-##### `HolidayCalendar.isBusinessDay(v)`
+##### `MiniStream.next()`
 
-Whether a day is a business day: not a weekend day and not a holiday.
+Takes the next character.
 
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
+Returns `?string`.
 
-Returns `boolean`.
+##### `MiniStream.eatSpace()`
 
-##### `HolidayCalendar.isWeekend(v)`
+Takes white space.
 
-Whether a day is a weekend day of this calendar.
+Returns `boolean`: whether any was taken.
 
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
+##### `MiniStream.skipToEnd()`
 
-Returns `boolean`.
+Takes the rest of the line.
 
-##### `HolidayCalendar.addBusinessDays(v, n)`
+Returns `void`.
 
-The business date n business days away (n negative goes back; 0 rolls a holiday forward to the next business day).
+##### `MiniStream.match(pattern, consume)`
+
+Takes text that matches (a string or a regular expression anchored with ^), unless consume is false.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `v` | `*` |  |
-| `n` | `number` |  |
+| `pattern` | `(string\|RegExp)` |  |
+| `[consume=true]` | `boolean` |  |
+
+Returns `*`: the match, or false/null.
+
+##### `MiniStream.current()`
+
+The text taken since the token started.
 
 Returns `string`.
 
-##### `HolidayCalendar.tMinus(v, n)`
+#### `tokens(lang, text)`
 
-T-n: the n-th business day before a date (T-1 is the previous close).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` | the day T (default today) |
-| `[n=1]` | `number` |  |
-
-Returns `string`.
-
-##### `HolidayCalendar.onOrBefore(v)`
-
-The business day on or before a date (a date that is not a business day rolls back).
+Text as tokens by one of our modes, line by line: [{text, style}] per line (style null for plain text).
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `v` | `*` |  |
+| `lang` | `string` | a built-in or registered language with a mode of ours (python and text come back plain) |
+| `text` | `string` |  |
 
-Returns `string`.
+Returns `Array&lt;Array&lt;{text: string, style: ?string}&gt;&gt;`.
 
-##### `HolidayCalendar.onOrAfter(v)`
+### drishti_code-json.js
 
-The business day on or after a date.
+#### `jsonMode()`
 
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
+The JSON mode: a CodeMirror 5 mode object (startState and token over a StringStream).
 
-Returns `string`.
+Returns `{startState: function(): Object, token: function(Object, Object): ?string}`.
 
-##### `HolidayCalendar.monthEnd(v)`
+#### `jsonContext(text, offset)`
 
-The last business day of the month a date is in (month-end).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `string`.
-
-##### `HolidayCalendar.monthStart(v)`
-
-The first business day of the month a date is in.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `string`.
-
-##### `HolidayCalendar.quarterEnd(v)`
-
-The last business day of the quarter a date is in.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `string`.
-
-##### `HolidayCalendar.yearEnd(v)`
-
-The last business day of the year a date is in.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `string`.
-
-##### `HolidayCalendar.previousMonthEnd(v)`
-
-The last month-end before a date (the latest month-end that has happened by it, the date itself when it is one).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `string`.
-
-##### `HolidayCalendar.businessDaysBetween(from, to)`
-
-Business days after from, up to and including to (negative when to is earlier).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `from` | `*` |  |
-| `to` | `*` |  |
-
-Returns `number`.
-
-#### `defineCalendar(name, spec)`
-
-Defines (or replaces) a named calendar: rules, the server's dates, a weekend.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-| `spec` | `{rules: HolidayRule[], dates: Array&lt;(string\|{date: string, name: string})&gt;, weekend: number[]}` |  |
-
-Returns `HolidayCalendar`.
-
-#### `calendar(name)`
-
-A calendar by name ("US", "UK", "TARGET", "CA", a defined one, "weekends", or a union "US+UK": a day is a holiday in the union when it is one in any), or the calendar itself when one is given.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[name='weekends']` | `(string\|HolidayCalendar)` |  |
-
-Returns `HolidayCalendar`.
-
-#### `DATE_PRESETS` : `Array&lt;{id: string, label: string}&gt;`
-
-The date-range presets, in the order a picker shows them.
-
-#### `resolvePreset(id, o)`
-
-A preset as dates, from a business date and a calendar: {from, to, label}.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` | one of DATE_PRESETS |
-| `[o]` | `{asOf: string, calendar: (string\|HolidayCalendar)}` | asOf: the business date (default today, rolled back to a business day) |
-
-Returns `{from: string, to: string, label: string}`.
-
-#### `parseDateInput(text, o)`
-
-Reads what a person typed as a business date: ISO (2026-11-06), "6 Nov 2026", "Nov 6 2026", T (the business date), T-3 or T+2 (business days), ME, QE, YE (this month's, quarter's, year's last business day), PME (the previous month-end). Null when it does not read.
+Where a cursor is in JSON text: the path to the container it is in, whether a key or a value is expected, the word typed so far and whether that is inside a string. Tolerant: it reads unfinished text.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `text` | `string` |  |
-| `[o]` | `{asOf: string, calendar: (string\|HolidayCalendar)}` |  |
+| `offset` | `number` |  |
 
-Returns `?string`: ISO date.
+Returns `{path: Array&lt;(string\|number)&gt;, expect: ('key'\|'value'), key: ?string, seen: string[], word: string, from: number, inString: boolean, closed: boolean}`.
 
-#### `monthGrid(y, m, weekStart)`
+#### `jsonComplete(schema, text, offset)`
 
-The days a month view shows: six weeks of seven days from the week the month starts in.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `y` | `number` |  |
-| `m` | `number` | 1 to 12 |
-| `[weekStart=1]` | `number` | 0 Sunday, 1 Monday |
-
-Returns `Array&lt;Array&lt;{iso: string, day: number, inMonth: boolean, weekday: number}&gt;&gt;`.
-
-#### `shiftDate(v, n, unit)`
-
-A date moved by whole days, months or years (a month that is shorter keeps its last day: 31 Jan + 1 month is 28 or 29 Feb).
+Completion at an offset of JSON text, by a schema: the property names valid there (not those already present), or the enum values of the property the cursor is the value of. Entries are CatalogueEntry-shaped ({name, kind, description, insert}) with `from` and `to` (columns of the cursor's line) saying what they replace.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `v` | `*` |  |
-| `n` | `number` |  |
-| `unit` | `('day'\|'month'\|'year')` |  |
+| `schema` | `Object` | a JSON Schema (the words read are listed in this file's header) |
+| `text` | `string` |  |
+| `offset` | `number` | the cursor's offset in text |
+
+Returns `Array&lt;{name: string, kind: string, description: string, insert: string, from: number, to: number}&gt;`.
+
+#### `jsonLint(schema, text)`
+
+The problems of JSON text: a parse error (with its line), then, when a schema is given, type, required, enum and additionalProperties: false, each with its line. Blank text has none. Shaped as the editor's LintProblem.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `schema` | `?Object` | a JSON Schema, or none (a parse check only) |
+| `text` | `string` |  |
+
+Returns `Array&lt;{line: number, from: number, to: number, severity: string, message: string}&gt;`.
+
+### drishti_code-text.js
+
+#### `wordAt(line, ch)`
+
+The word at a cursor: letters, digits, _, . and a leading $ or @ (a Rachana path); from and to are its columns.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `line` | `string` |  |
+| `ch` | `number` | the cursor's column |
+
+Returns `{word: string, from: number, to: number}`.
+
+#### `completions(catalogue, word, limit)`
+
+What completes a word, best first (at most limit): the name starting with it, then a dotted or camel-case part starting with it, then the name containing it; ties by name. The word is matched without case.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `catalogue` | `CatalogueEntry[]` |  |
+| `word` | `string` |  |
+| `[limit=50]` | `number` |  |
+
+Returns `CatalogueEntry[]`.
+
+#### `insertText(e)`
+
+The text an entry puts in: its insert, or its name with "()" for a function (the cursor goes between them: caret is its place).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `e` | `CatalogueEntry` |  |
+
+Returns `{text: string, caret: number}`.
+
+#### `lineDiff(a, b)`
+
+The lines that changed from a to b (Myers): equal, delete (a line of a only) and insert (a line of b only), in order.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `a` | `string` | the original text |
+| `b` | `string` | the new text |
+
+Returns `Array&lt;{op: ('equal'\|'delete'\|'insert'), a: ?number, b: ?number, text: string}&gt;`: a and b are 1-based line numbers.
+
+#### `sideBySide(ops)`
+
+A diff as side-by-side rows: equal lines on both sides, a run of deletions paired with the insertions after it (a changed line), the rest alone. Each side {n, text, kind} or null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ops` | `Array&lt;{op: string, a: ?number, b: ?number, text: string}&gt;` | lineDiff's answer |
+
+Returns `Array&lt;{left: ?{n: number, text: string, kind: string}, right: ?{n: number, text: string, kind: string}}&gt;`.
+
+#### `diffStats(ops)`
+
+How many lines a diff adds, removes and keeps.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ops` | `Array&lt;{op: string}&gt;` |  |
+
+Returns `{added: number, removed: number, same: number}`.
+
+### drishti_code-editor.js
+
+#### `ensureCodeMirror(given)`
+
+CodeMirror on the page: the one given, the page's, or the vendored one loaded now (with its style sheet).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[given]` | `Object` | a CodeMirror to use |
+
+Returns `Promise&lt;Object&gt;`.
+
+#### `yamlIndentAfter(before)`
+
+The indentation of a new YAML line after the text before the cursor: the line's own, a list item's content column, two more after a key that opens a block ("key:", "key: \|").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `before` | `string` |  |
+
+Returns `number`.
+
+#### class `CodeEditor`
+
+The code editor. Events: change {value, origin} (origin 'setValue' when the page set the text), ready, lint {problems}, completed {entry}, cursor {line, ch} (0-based, as the cursor moves).
+
+##### `new CodeEditor(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `[options]` | `CodeEditorOptions` |  |
+
+##### `CodeEditor.refresh()`
+
+Lays the editor out again (after it was hidden: a drawer or a tab opened).
+
+Returns `void`.
+
+##### `CodeEditor.complete(forced)`
+
+Opens the completions at the cursor (forced: even for an empty word).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[forced]` | `boolean` |  |
+
+Returns `Promise&lt;void&gt;`.
+
+##### `CodeEditor.accept(entry)`
+
+Puts a completion in place of the word at the cursor.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `entry` | `import('./drishti_code-text.js').CatalogueEntry` |  |
+
+Returns `void`.
+
+##### `CodeEditor.runLint()`
+
+Asks the lint hook now and draws its problems.
+
+Returns `Promise&lt;LintProblem[]&gt;`.
+
+##### `CodeEditor.setProblems(problems)`
+
+Draws problems: marks under the text, signs in the gutter, the list under the editor.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `problems` | `LintProblem[]` |  |
+
+Returns `void`.
+
+##### `CodeEditor.goTo(line, ch)`
+
+Puts the cursor at a line (1-based) and column.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `line` | `number` |  |
+| `[ch]` | `number` |  |
+
+Returns `void`.
+
+##### `CodeEditor.getValue()`
+
+The text.
 
 Returns `string`.
+
+##### `CodeEditor.setValue(text)`
+
+Replaces the text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+
+Returns `void`.
+
+##### `CodeEditor.updateValue(text)`
+
+Replaces the text where it differs, keeping the cursor, the selection and the scroll (the document changed elsewhere: an undo, the visual side). Answers whether anything changed.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+
+Returns `boolean`.
+
+##### `CodeEditor.highlight(from, to, o)`
+
+Marks lines (0-based, inclusive) as the selected item's, and brings them into view; null clears the mark.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `from` | `?number` |  |
+| `[to]` | `number` |  |
+| `[o]` | `{scroll: boolean}` | scroll: bring the lines into view (default true) |
+
+Returns `void`.
+
+##### `CodeEditor.cursor()`
+
+The cursor (0-based line and column).
+
+Returns `{line: number, ch: number}`.
+
+##### `CodeEditor.insert(text)`
+
+Puts text in place of the selection (at the cursor), as if typed: a key of the page's own (Shift+Enter: a new line).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+
+Returns `void`.
+
+##### `CodeEditor.setInvalid(on)`
+
+Marks the text as not valid (aria-invalid on the input, the editor drawn as an error) or valid again: a host's own check (a formula the server could not read).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `on` | `boolean` |  |
+
+Returns `void`.
+
+##### `CodeEditor.setReadOnly(on)`
+
+Makes it read-only, or editable.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `on` | `boolean` |  |
+
+Returns `void`.
+
+##### `CodeEditor.focus()`
+
+Puts the keyboard focus in the editor.
+
+Returns `void`.
+
+##### `CodeEditor.destroy()`
+
+Takes the editor out.
+
+Returns `void`.
+
+#### class `CodeDiff`
+
+A diff of two texts, side by side or unified, highlighted by the language; no CodeMirror needed. Events: none (read-only).
+
+##### `new CodeDiff(host, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `o` | `{original: string, value: string, mode: string, layout: ('side'\|'unified'), labels: string[]}` | labels: the two sides' names (default Before, After) |
+
+##### `CodeDiff.render()`
+
+Draws the diff again (after setTexts or a layout change).
+
+Returns `void`.
+
+##### `CodeDiff.setTexts(original, value)`
+
+Shows two other texts.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `original` | `string` |  |
+| `value` | `string` |  |
+
+Returns `void`.
+
+##### `CodeDiff.stats()`
+
+How many lines were added, removed and kept.
+
+Returns `{added: number, removed: number, same: number}`.
+
+### drishti_code-upgrade.js
+
+#### `upgradeCodeArea(ta, o)`
+
+Makes one text area (or one-line input) a code editor (once); answers the editor.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ta` | `(HTMLTextAreaElement\|HTMLInputElement)` |  |
+| `[o]` | `{mode: string, height: number, complete: Function, completeAfter: Function, lint: Function, keys: Object}` | beside the element's own attributes and drishtiCodeOptions |
+
+Returns `CodeEditor`.
+
+#### `upgradeCodeAreas(root)`
+
+Upgrades every &lt;textarea data-di-code&gt; and &lt;input data-di-code&gt; inside a root (a page, a dialog drawn later).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `ParentNode` |  |
+
+Returns `CodeEditor[]`.
+
+#### `CODE_AREA_SELECTOR`
+
+The elements upgradeCodeAreas makes code editors (install's observer looks for them).
+
+### drishti_index.js
+
+#### `install(root)`
+
+Starts drishti-inputs-code in a page (the bundle calls it when it loads; nothing happens without a document): defines its elements and makes the page's code areas (&lt;textarea data-di-code&gt;) code editors.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Window` |  |
+
+Returns `void`.
+
+### Types of drishti-inputs-code
+
+#### `LintProblem` : `Object`
+
+A lint problem.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `line` | `number` | 1-based |
+| `[from]` | `number` | the first column (0-based; default the line's start) |
+| `[to]` | `number` | after the last column (default the line's end) |
+| `[severity='error']` | `('error'\|'warning'\|'info')` |  |
+| `message` | `string` | in words |
+
+#### `CodeEditorOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[value]` | `string` |  |
+| `[mode='rachana']` | `('rachana'\|'yaml'\|'json'\|'python'\|'javascript'\|'html'\|'text')` | a built-in language, or the name of one the host added with registerMode |
+| `[readOnly=false]` | `boolean` |  |
+| `[lineNumbers=true]` | `boolean` |  |
+| `[height=200]` | `(number\|'auto')` | px, or 'auto': the editor grows with its text (a formula bar), between minHeight and maxHeight |
+| `[minHeight]` | `number` | px, with height 'auto' |
+| `[maxHeight]` | `number` | px, with height 'auto' (past it the editor scrolls) |
+| `[catalogue]` | `import('./drishti_code-text.js').CatalogueEntry[]` | the functions completion offers |
+| `[complete]` | `function({word: string, line: string, ch: number, mode: string}): (Promise&lt;Array&gt;\|Array)` | the completion hook (the server's catalogue); answers CatalogueEntry objects |
+| `[lint]` | `function(string): (Promise&lt;LintProblem[]&gt;\|LintProblem[])` | the lint hook (mode json without one: parse errors, and with jsonSchema the schema's problems) |
+| `[jsonSchema]` | `Object` | a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched |
+| `[lintDelay=400]` | `number` | ms after typing stops |
+| `[label]` | `string` |  |
+| `[indentUnit=2]` | `number` | spaces an indent is (Python: 4) |
+| `[keys]` | `Object&lt;string, function(): *&gt;` | the page's own keys in the editor, CodeMirror's names ('Ctrl-Enter': run, Esc: close); Tab and Shift-Tab indent and dedent a selection |
+| `[CodeMirror]` | `Object` | a CodeMirror to use (default: the vendored one) |
+| `[completeAfter]` | `function(string): boolean` | also opens the completions when the text before the cursor passes this test (a YAML key's "kind: ", a path's "$.") |
+| `[lineWrapping=false]` | `boolean` |  |
+| `[tabLeaves=false]` | `boolean` | Tab and Shift+Tab move the focus out of the editor (a small box in a form) instead of indenting |
+| `[singleLine=false]` | `boolean` | one line, as a form's text field (a formula, a filter): Enter adds no line (the page's Enter key still runs), a line break pasted or set becomes a space; with height 'auto' it grows as the line wraps |
+
+#### `CatalogueEntry` : `Object`
+
+An entry of the function catalogue (the server's: GET /api/v1/functions, or a page's own).
+
+| Name | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `[signature]` | `string` | "var(confidence, horizon)" |
+| `[description]` | `string` |  |
+| `[kind]` | `string` | function, field, keyword, measure |
+| `[insert]` | `string` | the text put in (default: the name, with "(" for a function) |
+
+## drishti-inputs-core
+
+Bundle `elements/drishti-inputs-core/drishti_inputs_core.js`, global `Drishti.elements.inputs_core`; requires drishti-core.
 
 ### drishti_inputs-dom.js
 
@@ -4211,353 +4628,6 @@ Options that match a search, best first: the label that is the word, then the la
 | `q` | `string` |  |
 
 Returns `Array&lt;Object&gt;`.
-
-### drishti_date-picker.js
-
-#### class `CalendarView`
-
-One or more months of days as a grid (role grid), keyed by the business calendar: what the pickers draw in their popovers.
-
-##### `new CalendarView(doc, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `Document` |  |
-| `o` | `{calendar: Object, months: number, weekStart: number, businessOnly: boolean, min: string, max: string, focus: string, range: function(): {from: ?string, to: ?string, hover: ?string}, selected: function(string): boolean, onPick: function(string): void, onHover: function(string): void}` | months: how many months side by side (default 1); range: the range to shade (range picker) |
-
-##### `CalendarView.refusal(d)`
-
-Why a day may not be picked, or null when it may.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `d` | `string` |  |
-
-Returns `?string`.
-
-##### `CalendarView.render()`
-
-Draws the months from the focused day's.
-
-Returns `void`.
-
-##### `CalendarView.move(n, unit)`
-
-Moves the focused day (and the months shown) and focuses its button.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `n` | `number` |  |
-| `unit` | `('day'\|'month'\|'year')` |  |
-
-Returns `void`.
-
-##### `CalendarView.focusDay()`
-
-Puts the keyboard focus on the focused day's button.
-
-Returns `void`.
-
-#### class `DatePicker`
-
-A business-date picker: a field and a calendar. Events: change {value}, invalid {text, reason}, open, close.
-
-##### `new DatePicker(host, options)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `[options]` | `DatePickerOptions` |  |
-
-##### `DatePicker.refusal(d)`
-
-Why a date may not be picked, or null.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `d` | `string` | ISO |
-
-Returns `?string`.
-
-##### `DatePicker.open()`
-
-Opens the calendar on the value (or the business date).
-
-Returns `void`.
-
-##### `DatePicker.close()`
-
-Closes the calendar.
-
-Returns `void`.
-
-##### `DatePicker.getValue()`
-
-The date (ISO), or null.
-
-Returns `?string`.
-
-##### `DatePicker.setValue(v, emit)`
-
-Sets the date (ISO, a Date or null); change is emitted when a person changed it (or when emit is true).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-| `[emit]` | `boolean` |  |
-
-Returns `void`.
-
-##### `DatePicker.validate()`
-
-Whether the field holds a date that may be picked (and one when it is required).
-
-Returns `boolean`.
-
-##### `DatePicker.focus()`
-
-Puts the keyboard focus in the field.
-
-Returns `void`.
-
-### drishti_date-range.js
-
-#### class `DateRangePicker`
-
-A date-range picker with presets. Events: change {from, to, preset}, invalid {reason}, open, close.
-
-##### `new DateRangePicker(host, options)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `[options]` | `DateRangeOptions` |  |
-
-##### `DateRangePicker.presets()`
-
-The presets this picker offers.
-
-Returns `Array&lt;{id: string, label: string}&gt;`.
-
-##### `DateRangePicker.presetRange(id)`
-
-A preset's dates: a given range as it is, a named one from the business date and the calendar.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-
-Returns `{from: string, to: string}`.
-
-##### `DateRangePicker.text()`
-
-The range in words: "3–7 Nov 2026 · Month to date".
-
-Returns `string`.
-
-##### `DateRangePicker.refusal(from, to)`
-
-Why a range may not be kept, or null.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `from` | `?string` |  |
-| `to` | `?string` |  |
-
-Returns `?string`.
-
-##### `DateRangePicker.open()`
-
-Opens the panel: presets, two months, the two ends.
-
-Returns `void`.
-
-##### `DateRangePicker.apply()`
-
-Keeps the panel's range (when it may be kept) and closes it.
-
-Returns `boolean`: whether it was kept.
-
-##### `DateRangePicker.close()`
-
-Closes the panel without keeping it.
-
-Returns `void`.
-
-##### `DateRangePicker.getValue()`
-
-The range ({from, to, preset}); a preset's dates as of the business date.
-
-Returns `DateRange`.
-
-##### `DateRangePicker.setValue(v, emit)`
-
-Sets the range: {from, to}, or {preset} (its dates from the business date), or a preset's id.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `(DateRange\|string)` |  |
-| `[emit]` | `boolean` | tell listeners (change) |
-
-Returns `void`.
-
-##### `DateRangePicker.setAsOf(asOf)`
-
-Moves the business date: a preset's dates follow it.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `asOf` | `string` |  |
-
-Returns `void`.
-
-### drishti_time-picker.js
-
-#### `parseTime(text)`
-
-Reads a typed time as "HH:MM", or null: 14:05, 14.05, 1405, 905, 9, 2pm, 2:30 pm, 12am, noon, midnight.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-
-Returns `?string`.
-
-#### `parseDateTime(text)`
-
-Reads a date with a time as "YYYY-MM-DDTHH:MM", or null: 2026-12-31T17:00, 2026-12-31 17:00, 2026-12-31 5pm; a date alone is midnight.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-
-Returns `?string`.
-
-#### `timeSlots(step, min, max)`
-
-The times of a day by a step in minutes, between min and max ("HH:MM").
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[step=15]` | `number` |  |
-| `[min]` | `string` |  |
-| `[max]` | `string` |  |
-
-Returns `string[]`.
-
-#### class `TimePicker`
-
-A time field with the day's times under it. Events: change {value}, invalid {text, reason}.
-
-##### `new TimePicker(host, options)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `[options]` | `TimePickerOptions` |  |
-
-##### `TimePicker.open()`
-
-Opens the day's times, the value's (or the nearest) active.
-
-Returns `void`.
-
-##### `TimePicker.close()`
-
-Closes the list.
-
-Returns `void`.
-
-##### `TimePicker.getValue()`
-
-The time ("HH:MM") or null.
-
-Returns `?string`.
-
-##### `TimePicker.setValue(v, emit)`
-
-Sets the time; change is emitted when emit is true and it changed.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `?string` |  |
-| `[emit]` | `boolean` |  |
-
-Returns `void`.
-
-##### `TimePicker.validate()`
-
-Whether the field holds a time (and one when it is required).
-
-Returns `boolean`.
-
-##### `TimePicker.focus()`
-
-Puts the keyboard focus in the field.
-
-Returns `void`.
-
-##### `TimePicker.destroy()`
-
-Takes the picker out of its element.
-
-Returns `void`.
-
-#### class `DateTimePicker`
-
-A date and a time with its zone. Events: change {value}, invalid {reason}.
-
-##### `new DateTimePicker(host, options)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `[options]` | `DateTimePickerOptions` |  |
-
-##### `DateTimePicker.getValue()`
-
-The value ("YYYY-MM-DDTHH:MM") or null.
-
-Returns `?string`.
-
-##### `DateTimePicker.setValue(v, emit)`
-
-Sets the value.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `?string` |  |
-| `[emit]` | `boolean` |  |
-
-Returns `void`.
-
-##### `DateTimePicker.setTimeZone(zone)`
-
-Names the time zone beside the time.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `zone` | `string` |  |
-
-Returns `void`.
-
-##### `DateTimePicker.validate()`
-
-Whether both parts read (and a date when required).
-
-Returns `boolean`.
-
-##### `DateTimePicker.focus()`
-
-Puts the keyboard focus on the date.
-
-Returns `void`.
-
-##### `DateTimePicker.destroy()`
-
-Takes the picker out of its element.
-
-Returns `void`.
 
 ### drishti_tree.js
 
@@ -5344,262 +5414,6 @@ Moves the focus to the search field (or the list when there is none).
 
 Returns `void`.
 
-### drishti_column-map.js
-
-#### class `ColumnMap`
-
-A column mapping. Events: change {value, problems}.
-
-##### `new ColumnMap(host, options)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `options` | `ColumnMapOptions` |  |
-
-##### `ColumnMap.matchByName()`
-
-Puts every local column on the caller's column of its name, leaving the rest as they are.
-
-Returns `void`.
-
-##### `ColumnMap.getValue()`
-
-The mapping: {local column: caller's column}, without the unmapped.
-
-Returns `Object&lt;string, string&gt;`.
-
-##### `ColumnMap.setValue(v)`
-
-Sets the mapping (no event).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `Object&lt;string, string&gt;` |  |
-
-Returns `void`.
-
-##### `ColumnMap.problems()`
-
-The problems of the mapping now, in words.
-
-Returns `Array&lt;{name: string, message: string}&gt;`.
-
-##### `ColumnMap.setColumns(columns)`
-
-Replaces the caller's columns (a mapped column that is gone stays in the mapping and is reported).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `columns` | `Array&lt;(string\|{name: string, type: string})&gt;` |  |
-
-Returns `void`.
-
-### drishti_column-map-rules.js
-
-#### `identityMap(targets, columns)`
-
-The starting mapping: each local column on the caller's column of the same name; failing that of the same name in any case or without spaces, underscores or hyphens (when exactly one column is such). Local columns with no match are left out.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `targets` | `LocalColumn[]` |  |
-| `columns` | `Array&lt;(string\|{name: string, type: string})&gt;` |  |
-
-Returns `Object&lt;string, string&gt;`.
-
-#### `mapProblems(spec, value)`
-
-Every problem of a mapping, in words: a required local column not mapped, a column that is not the caller's, a type that does not fit and (with unique) a column used twice.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `{targets: LocalColumn[], columns: Array, unique: boolean}` |  |
-| `value` | `Object&lt;string, string&gt;` | local name to the caller's column |
-
-Returns `Array&lt;{name: string, message: string}&gt;`.
-
-#### `typesFit(want, have)`
-
-Whether the type of a caller's column fits what a local column expects. Unknown on either side fits; a string accepts anything; a number accepts an integer; a date-time accepts a date; nothing else crosses.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `want` | `string` | the local column's type |
-| `have` | `string` | the caller's column's type |
-
-Returns `boolean`.
-
-### drishti_schema.js
-
-#### `words(key)`
-
-A key in words: tradeDate and TRADE_DATE read "Trade date".
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `key` | `string` |  |
-
-Returns `string`.
-
-#### `pathParts(path)`
-
-A path's parts: "legs[1].notional" is ['legs', 1, 'notional'].
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `path` | `string` |  |
-
-Returns `Array&lt;(string\|number)&gt;`.
-
-#### `getPath(obj, path)`
-
-The value at a path.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `obj` | `Object` |  |
-| `path` | `string` |  |
-
-Returns `*`.
-
-#### `setPath(obj, path, value)`
-
-A copy of obj with the value at a path set (objects and arrays on the way are copied, never changed).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `obj` | `Object` |  |
-| `path` | `string` |  |
-| `value` | `*` |  |
-
-Returns `Object`.
-
-#### `conditionHolds(cond, values, path)`
-
-Whether a condition holds for a field at a path: {field, equals \| notEquals \| in \| notIn \| gt \| gte \| lt \| lte \| truthy \| falsy \| empty}, {all: [...]}, {any: [...]}, {not: {...}}. field is a sibling's key, or "/path" from the root.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `cond` | `Object` |  |
-| `values` | `Object` | the whole form's value |
-| `path` | `string` | the field the condition belongs to |
-
-Returns `boolean`.
-
-#### `conditionProblems(schema)`
-
-What is wrong with the `when` conditions of a schema, read once with the schema: a condition that is not an object, a test that is none of equals, notEquals, in, notIn, gt, gte, lt, lte, truthy, falsy or empty (or all, any, not around others), a missing or non-text `field`, a `field` that is not a field of the form (a name is a sibling of the field; "/a.b" is from the root), `all` and `any` that are not lists. Each problem names the field and says why: a field with such a condition is shown (never silently hidden) and the form lists it.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `schema` | `FieldSchema` | an object schema |
-
-Returns `Array&lt;{path: string, field: string, message: string}&gt;`.
-
-#### `fieldsOf(schema, base)`
-
-The fields of an object schema in order, each with its key, path, label and whether it is required.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `schema` | `FieldSchema` | an object schema |
-| `[base]` | `string` | the object's path |
-
-Returns `Array&lt;{key: string, path: string, field: FieldSchema, label: string, required: boolean}&gt;`.
-
-#### `defaults(schema)`
-
-A schema's starting value: every default, objects filled in, arrays at their minItems.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `schema` | `FieldSchema` |  |
-
-Returns `*`.
-
-#### `fieldProblem(field, v, c)`
-
-One field's problem in words, or null (its own rules; not the fields inside it).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `field` | `FieldSchema` |  |
-| `v` | `*` |  |
-| `c` | `{label: string, required: boolean, values: Object, path: string, labelOf: function(string): string}` |  |
-
-Returns `?string`.
-
-#### `validate(schema, values)`
-
-Validates a value against a schema: every shown field's problem, by path.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `schema` | `FieldSchema` | the form's object schema |
-| `values` | `Object` |  |
-
-Returns `{ok: boolean, errors: Object&lt;string, string&gt;}`.
-
-#### `visibleValue(schema, values)`
-
-The value without the fields that are hidden (what a form submits).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `schema` | `FieldSchema` |  |
-| `values` | `Object` |  |
-
-Returns `Object`.
-
-#### `changes(before, after, base)`
-
-What changed between two values, leaf by leaf (a four-eyes proposal's diff); a restricted value on either side is left out.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `before` | `*` |  |
-| `after` | `*` |  |
-| `[base]` | `string` |  |
-
-Returns `Array&lt;{path: string, old: *, value: *}&gt;`.
-
-#### `parseField(field, text, label)`
-
-Reads typed text as a field's value: numbers with grouping, a true minus, k, m and bn, percentages; integers; booleans; dates (ISO). Returns {value} or {error} in words.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `field` | `FieldSchema` |  |
-| `text` | `string` |  |
-| `[label]` | `string` |  |
-
-Returns `{value: *, error: ?string}`.
-
-#### `currencyOf(field, values, path)`
-
-A money field's currency: its fixed code, or what the field it names holds.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `field` | `FieldSchema` |  |
-| `values` | `Object` | the whole form's value |
-| `path` | `string` | the money field's path |
-
-Returns `string`.
-
-#### `offeredValues(field, values, path)`
-
-The values an enum list offers now: those whose parents include a value chosen in the field it depends on (all when none is chosen).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `field` | `FieldSchema` |  |
-| `values` | `Object` |  |
-| `path` | `string` |  |
-
-Returns `Array`.
-
 ### drishti_file-drop.js
 
 #### class `FileDrop`
@@ -5890,6 +5704,1573 @@ Makes a button element in one call.
 
 Returns `HTMLButtonElement`: the button; its Button is on .component.
 
+### drishti_inputs-element.js
+
+#### `INPUT_ELEMENTS`
+
+Every element of drishti-inputs and the class it draws.
+
+#### `registerInputElements(table, flags = {})`
+
+Adds a library's elements to INPUT_ELEMENTS (it does not define them on a page).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `Object&lt;string, Function&gt;` | element name -&gt; the class it draws |
+| `[flags]` | `{always?: string[], native?: string[]}` | the names that draw on connect with no attributes, and the one that takes `native` |
+
+Returns `string[]`: the names it added.
+
+#### `installInputElements(root, names)`
+
+What a library's `install` does for its elements: defines them on the page's registry (nothing happens without a document).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Window` |  |
+| `names` | `string[]` | the library's own elements |
+
+Returns `void`.
+
+#### `defineInputElements(registry, win)`
+
+Defines the elements (once each) on a registry.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `registry` | `CustomElementRegistry` |  |
+| `win` | `Window` |  |
+
+Returns `void`.
+
+### drishti_index.js
+
+#### `install(root)`
+
+Starts drishti-inputs-core in a page (the bundle calls it when it loads; nothing happens without a document): defines its elements.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Window` |  |
+
+Returns `void`.
+
+### Types of drishti-inputs-core
+
+#### `ButtonOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[label]` | `string` | the words |
+| `[action]` | `string` | the action's name (data-action) |
+| `[variant='plain']` | `string` | plain, primary, link or bare |
+| `[pressed]` | `boolean` | a toggle's state (aria-pressed); absent: not a toggle |
+| `[toggle=false]` | `boolean` | a click flips pressed (otherwise the caller sets it) |
+| `[role]` | `string` | the button's role (tab, menuitem ...) |
+| `[selected]` | `boolean` | aria-selected, for a tab |
+| `[current]` | `boolean` | aria-current |
+| `[title]` | `string` | the tooltip |
+| `[disabled=false]` | `boolean` |  |
+| `[cls]` | `string` | extra classes |
+| `[data]` | `Object&lt;string,string&gt;` | data-* attributes (without the prefix) |
+| `[attrs]` | `Object&lt;string,string&gt;` | other attributes (aria-controls, tabindex ...); null or undefined values are left out |
+| `[onClick]` | `function(Event): void` | a click listener |
+
+#### `ButtonGroupOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[label]` | `string` | the group's name (aria-label) |
+| `buttons` | `ButtonOptions[]` | each with a value (data-value) in data or action |
+| `[mode='none']` | `string` | single: exactly one button is pressed and a click moves it; none: the buttons are left alone |
+| `[value]` | `string` | the pressed button's value in mode single (the value of a button is its data.value, else its action) |
+| `[cls]` | `string` | extra classes on the group |
+
+#### `ComboboxOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `source` | `(Array\|function(string, AbortSignal): Promise&lt;Array&gt;)` | the options, or a server search: (text, signal) to options |
+| `[value]` | `{value: *, label: string}` |  |
+| `[debounceMs=200]` | `number` |  |
+| `[minChars=1]` | `number` |  |
+| `[cacheSize=50]` | `number` | recent answers kept by query (0: every search asks again) |
+| `[allowFree=false]` | `boolean` | typed text that is not an option is a value of its own |
+| `[label]` | `string` |  |
+| `[placeholder]` | `string` |  |
+| `[renderOption]` | `function(Object, HTMLElement): void` | draws an option's content |
+| `[input]` | `HTMLInputElement` | a field of the page to use (wrapped in place) instead of a new one |
+| `[suggest=false]` | `boolean` | suggestions only: the field's text is the page's; Enter and Escape with the list closed are not taken |
+
+#### `PickerItem` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `[detail]` | `string` | muted words after the label (a hierarchy's levels: Division › Desk › Book) |
+| `[icon]` | `string` | a mark before it (⋔ a hierarchy, Σ a measure, Aa a text field) |
+| `[note]` | `string` | words on the right (in Rows, above the scope) |
+| `[checked]` | `boolean` | its check (undefined: no check) |
+| `[disabled]` | `boolean` | shown off; why says the reason |
+| `[why]` | `string` |  |
+| `[children]` | `PickerItem[]` | shown when it is open |
+| `[open]` | `boolean` | its children shown at first |
+
+#### `PickerGroup` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `items` | `PickerItem[]` |  |
+| `[collapsed]` | `boolean` | closed at first (More fields) |
+| `[columns]` | `boolean` | two columns of items (short labels) |
+
+#### `FileDropOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[label='Drop a file here']` | `string` | the words on the zone |
+| `[hint]` | `string` | the second line (default: the accepted types) |
+| `[accept]` | `string[]` | name endings taken ('.jsonl', '.tar.gz'); none: any file |
+| `[disabled=false]` | `boolean` |  |
+| `[multiple=false]` | `boolean` | many files (and folders, dropped or chosen) in one go: pick carries {files: [{file, path}]}, sendMany() sends them one after another |
+
+#### `MultiSelectOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `options` | `Array&lt;(string\|number\|{value: *, label: string, detail: string, group: string, disabled: boolean})&gt;` |  |
+| `[value]` | `Array&lt;*&gt;` | the picked values |
+| `[maxChips=3]` | `number` | chips shown before "+N" |
+| `[max]` | `number` | the most that may be picked |
+| `[selectAll=true]` | `boolean` | the Select all and Clear buttons |
+| `[label]` | `string` |  |
+| `[placeholder='Any']` | `string` |  |
+
+#### `NavItem` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `[detail]` | `string` | a second line of words, searched too |
+| `[group]` | `string` | the heading it sits under (top-level items) |
+| `[children]` | `NavItem[]` | makes it a branch |
+| `[disabled]` | `boolean` |  |
+
+#### `NavListOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `items` | `NavItem[]` |  |
+| `[value]` | `string` | the picked item's id |
+| `[search=true]` | `boolean` | show the search field |
+| `[placeholder]` | `string` | the search field's words |
+| `[empty]` | `string` | the words when nothing matches |
+| `[label]` | `string` | names the list (aria-label) |
+| `[expanded=false]` | `boolean` | branches start open |
+
+#### `SelectOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[options]` | `Array&lt;(string\|number\|{value: *, label: string, detail: string, group: string, disabled: boolean})&gt;` | default: the host's &lt;option&gt; and &lt;optgroup&gt; children |
+| `[value]` | `*` | the value picked (default: the option marked selected, else the first enabled option; null with placeholder) |
+| `[label]` | `string` | the control's accessible name |
+| `[placeholder]` | `string` | the words while nothing is picked (and nothing is picked at first) |
+| `[search='auto']` | `(boolean\|string)` | the search field in the open list: true, false, or auto (more than searchMin options) |
+| `[searchMin=8]` | `number` |  |
+| `[name]` | `string` | a hidden input of this name carries the value in a plain form |
+| `[disabled=false]` | `boolean` |  |
+| `[renderOption]` | `function(Object, HTMLElement): void` | draws an option's content |
+| `[native=false]` | `boolean` | a change also fires input and change on the host, as a native select's did (a page's own listeners and delegated handlers keep working); selectElement turns it on, and so does the attribute native on a page's &lt;drishti-select&gt; |
+
+#### `SplitPaneDef` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[id]` | `string` | the pane's name (default pane&lt;n&gt;) |
+| `[content]` | `(HTMLElement\|string)` | an element put into the pane, or text |
+| `[size]` | `number` | its starting share (a number; shares are scaled to add up to one; default: equal) |
+| `[min=80]` | `number` | its smallest size in px |
+| `[max]` | `number` | its largest size in px |
+| `[label]` | `string` | what the separator before it resizes (aria-label), default "Resize &lt;previous&gt; and &lt;this&gt;" |
+
+#### `SplitPaneOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[direction='horizontal']` | `('horizontal'\|'vertical')` | horizontal puts the panes side by side |
+| `panes` | `SplitPaneDef[]` | at least two |
+| `[persistKey]` | `string` | remember the sizes in local storage under this key |
+| `[step=10]` | `number` | px one arrow key moves a separator |
+| `[label]` | `string` | names the group (aria-label) |
+
+#### `SwitchOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[label]` | `string` | the words beside the track |
+| `[help]` | `string` | what the switch does, on its ? (title and aria-description) |
+| `[value=false]` | `boolean` | on or off |
+| `[disabled=false]` | `boolean` |  |
+
+#### `TabDef` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `label` | `string` |  |
+| `[content]` | `(HTMLElement\|string\|function(): (HTMLElement\|string))` | the panel: an element, text or a function called the first time it opens |
+| `[badge]` | `(string\|number)` | a small count or word beside the label |
+| `[disabled]` | `boolean` |  |
+| `[closable]` | `boolean` |  |
+
+#### `TabsOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `tabs` | `TabDef[]` |  |
+| `[value]` | `string` | the open tab's id (default the first enabled one) |
+| `[orientation='horizontal']` | `('horizontal'\|'vertical')` |  |
+| `[manual=false]` | `boolean` | arrows only move the focus; Enter or Space opens |
+| `[label]` | `string` | names the tablist |
+
+#### `TreePickerOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `nodes` | `import('./drishti_tree.js').TreeNode[]` | the roots (with children, or hasChildren for the loader) |
+| `[loadChildren]` | `function(Object): Promise&lt;Array&gt;` | a node's children from the server, the first time it opens |
+| `[search]` | `function(string): Promise&lt;Array&lt;{node: Object, path: Object[]}&gt;&gt;` | search on the server (else the loaded levels) |
+| `[multiple=true]` | `boolean` |  |
+| `[value]` | `string[]` | the checked ids (compact: a node stands for everything under it) |
+| `[inline=false]` | `boolean` | the tree in the page rather than in a panel |
+| `[label]` | `string` |  |
+| `[placeholder='Everything']` | `string` | the words when nothing is checked |
+
+#### `TreeNode` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` | unique across the tree |
+| `label` | `string` |  |
+| `[detail]` | `string` | words after the label (a count, a code) |
+| `[children]` | `TreeNode[]` | the children when known |
+| `[hasChildren]` | `boolean` | the node has children the loader brings (lazy) |
+| `[disabled]` | `boolean` |  |
+
+#### `TreeRow` : `Object`
+
+A visible row of the tree.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `node` | `TreeNode` |  |
+| `depth` | `number` | 0 for the roots |
+| `branch` | `boolean` | whether it has (or may have) children |
+| `expanded` | `boolean` |  |
+| `state` | `('checked'\|'mixed'\|'unchecked')` |  |
+| `status` | `?string` | 'loading' or the error's words while its children are asked for |
+| `match` | `boolean` | whether it matched the search |
+
+## drishti-inputs-dates
+
+Bundle `elements/drishti-inputs-dates/drishti_inputs_dates.js`, global `Drishti.elements.inputs_dates`; requires drishti-core, drishti-inputs-core.
+
+### drishti_calendar.js
+
+#### `CALENDAR_RULES`
+
+The bundled market calendars as rules (illustrative; a site's own calendars replace them through defineCalendar).
+
+#### `easterSunday(y)`
+
+Easter Sunday of a year (the Gregorian computus).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `y` | `number` |  |
+
+Returns `string`: ISO date.
+
+#### `ruleDate(r, y)`
+
+The day a rule falls on in a year (null when it does not hold that year).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `r` | `HolidayRule` |  |
+| `y` | `number` |  |
+
+Returns `?string`: ISO date.
+
+#### class `HolidayCalendar`
+
+A business calendar: its weekend, its holidays (from rules and from dates), and the business dates asked of it.
+
+##### `new HolidayCalendar(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `{name: string, rules: HolidayRule[], dates: Array&lt;(string\|{date: string, name: string})&gt;, weekend: number[]}` | weekend: the days that are never business days (default [0, 6], Sunday and Saturday); dates: holidays as given (the server's list) |
+
+##### `HolidayCalendar.holidays(y)`
+
+The holidays of a year in order, each with its name.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `y` | `number` |  |
+
+Returns `Array&lt;{date: string, name: string}&gt;`.
+
+##### `HolidayCalendar.holidayName(v)`
+
+A holiday's name, or null when the day is not a holiday (weekends are not holidays).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | a date |
+
+Returns `?string`.
+
+##### `HolidayCalendar.isBusinessDay(v)`
+
+Whether a day is a business day: not a weekend day and not a holiday.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `boolean`.
+
+##### `HolidayCalendar.isWeekend(v)`
+
+Whether a day is a weekend day of this calendar.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `boolean`.
+
+##### `HolidayCalendar.addBusinessDays(v, n)`
+
+The business date n business days away (n negative goes back; 0 rolls a holiday forward to the next business day).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+| `n` | `number` |  |
+
+Returns `string`.
+
+##### `HolidayCalendar.tMinus(v, n)`
+
+T-n: the n-th business day before a date (T-1 is the previous close).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` | the day T (default today) |
+| `[n=1]` | `number` |  |
+
+Returns `string`.
+
+##### `HolidayCalendar.onOrBefore(v)`
+
+The business day on or before a date (a date that is not a business day rolls back).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+##### `HolidayCalendar.onOrAfter(v)`
+
+The business day on or after a date.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+##### `HolidayCalendar.monthEnd(v)`
+
+The last business day of the month a date is in (month-end).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+##### `HolidayCalendar.monthStart(v)`
+
+The first business day of the month a date is in.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+##### `HolidayCalendar.quarterEnd(v)`
+
+The last business day of the quarter a date is in.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+##### `HolidayCalendar.yearEnd(v)`
+
+The last business day of the year a date is in.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+##### `HolidayCalendar.previousMonthEnd(v)`
+
+The last month-end before a date (the latest month-end that has happened by it, the date itself when it is one).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+
+Returns `string`.
+
+##### `HolidayCalendar.businessDaysBetween(from, to)`
+
+Business days after from, up to and including to (negative when to is earlier).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `from` | `*` |  |
+| `to` | `*` |  |
+
+Returns `number`.
+
+#### `defineCalendar(name, spec)`
+
+Defines (or replaces) a named calendar: rules, the server's dates, a weekend.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `spec` | `{rules: HolidayRule[], dates: Array&lt;(string\|{date: string, name: string})&gt;, weekend: number[]}` |  |
+
+Returns `HolidayCalendar`.
+
+#### `calendar(name)`
+
+A calendar by name ("US", "UK", "TARGET", "CA", a defined one, "weekends", or a union "US+UK": a day is a holiday in the union when it is one in any), or the calendar itself when one is given.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[name='weekends']` | `(string\|HolidayCalendar)` |  |
+
+Returns `HolidayCalendar`.
+
+#### `DATE_PRESETS` : `Array&lt;{id: string, label: string}&gt;`
+
+The date-range presets, in the order a picker shows them.
+
+#### `resolvePreset(id, o)`
+
+A preset as dates, from a business date and a calendar: {from, to, label}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` | one of DATE_PRESETS |
+| `[o]` | `{asOf: string, calendar: (string\|HolidayCalendar)}` | asOf: the business date (default today, rolled back to a business day) |
+
+Returns `{from: string, to: string, label: string}`.
+
+#### `parseDateInput(text, o)`
+
+Reads what a person typed as a business date: ISO (2026-11-06), "6 Nov 2026", "Nov 6 2026", T (the business date), T-3 or T+2 (business days), ME, QE, YE (this month's, quarter's, year's last business day), PME (the previous month-end). Null when it does not read.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+| `[o]` | `{asOf: string, calendar: (string\|HolidayCalendar)}` |  |
+
+Returns `?string`: ISO date.
+
+#### `monthGrid(y, m, weekStart)`
+
+The days a month view shows: six weeks of seven days from the week the month starts in.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `y` | `number` |  |
+| `m` | `number` | 1 to 12 |
+| `[weekStart=1]` | `number` | 0 Sunday, 1 Monday |
+
+Returns `Array&lt;Array&lt;{iso: string, day: number, inMonth: boolean, weekday: number}&gt;&gt;`.
+
+#### `shiftDate(v, n, unit)`
+
+A date moved by whole days, months or years (a month that is shorter keeps its last day: 31 Jan + 1 month is 28 or 29 Feb).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+| `n` | `number` |  |
+| `unit` | `('day'\|'month'\|'year')` |  |
+
+Returns `string`.
+
+### drishti_date-picker.js
+
+#### class `CalendarView`
+
+One or more months of days as a grid (role grid), keyed by the business calendar: what the pickers draw in their popovers.
+
+##### `new CalendarView(doc, o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `doc` | `Document` |  |
+| `o` | `{calendar: Object, months: number, weekStart: number, businessOnly: boolean, min: string, max: string, focus: string, range: function(): {from: ?string, to: ?string, hover: ?string}, selected: function(string): boolean, onPick: function(string): void, onHover: function(string): void}` | months: how many months side by side (default 1); range: the range to shade (range picker) |
+
+##### `CalendarView.refusal(d)`
+
+Why a day may not be picked, or null when it may.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `d` | `string` |  |
+
+Returns `?string`.
+
+##### `CalendarView.render()`
+
+Draws the months from the focused day's.
+
+Returns `void`.
+
+##### `CalendarView.move(n, unit)`
+
+Moves the focused day (and the months shown) and focuses its button.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `n` | `number` |  |
+| `unit` | `('day'\|'month'\|'year')` |  |
+
+Returns `void`.
+
+##### `CalendarView.focusDay()`
+
+Puts the keyboard focus on the focused day's button.
+
+Returns `void`.
+
+#### class `DatePicker`
+
+A business-date picker: a field and a calendar. Events: change {value}, invalid {text, reason}, open, close.
+
+##### `new DatePicker(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `[options]` | `DatePickerOptions` |  |
+
+##### `DatePicker.refusal(d)`
+
+Why a date may not be picked, or null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `d` | `string` | ISO |
+
+Returns `?string`.
+
+##### `DatePicker.open()`
+
+Opens the calendar on the value (or the business date).
+
+Returns `void`.
+
+##### `DatePicker.close()`
+
+Closes the calendar.
+
+Returns `void`.
+
+##### `DatePicker.getValue()`
+
+The date (ISO), or null.
+
+Returns `?string`.
+
+##### `DatePicker.setValue(v, emit)`
+
+Sets the date (ISO, a Date or null); change is emitted when a person changed it (or when emit is true).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `*` |  |
+| `[emit]` | `boolean` |  |
+
+Returns `void`.
+
+##### `DatePicker.validate()`
+
+Whether the field holds a date that may be picked (and one when it is required).
+
+Returns `boolean`.
+
+##### `DatePicker.focus()`
+
+Puts the keyboard focus in the field.
+
+Returns `void`.
+
+### drishti_date-range.js
+
+#### class `DateRangePicker`
+
+A date-range picker with presets. Events: change {from, to, preset}, invalid {reason}, open, close.
+
+##### `new DateRangePicker(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `[options]` | `DateRangeOptions` |  |
+
+##### `DateRangePicker.presets()`
+
+The presets this picker offers.
+
+Returns `Array&lt;{id: string, label: string}&gt;`.
+
+##### `DateRangePicker.presetRange(id)`
+
+A preset's dates: a given range as it is, a named one from the business date and the calendar.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `{from: string, to: string}`.
+
+##### `DateRangePicker.text()`
+
+The range in words: "3–7 Nov 2026 · Month to date".
+
+Returns `string`.
+
+##### `DateRangePicker.refusal(from, to)`
+
+Why a range may not be kept, or null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `from` | `?string` |  |
+| `to` | `?string` |  |
+
+Returns `?string`.
+
+##### `DateRangePicker.open()`
+
+Opens the panel: presets, two months, the two ends.
+
+Returns `void`.
+
+##### `DateRangePicker.apply()`
+
+Keeps the panel's range (when it may be kept) and closes it.
+
+Returns `boolean`: whether it was kept.
+
+##### `DateRangePicker.close()`
+
+Closes the panel without keeping it.
+
+Returns `void`.
+
+##### `DateRangePicker.getValue()`
+
+The range ({from, to, preset}); a preset's dates as of the business date.
+
+Returns `DateRange`.
+
+##### `DateRangePicker.setValue(v, emit)`
+
+Sets the range: {from, to}, or {preset} (its dates from the business date), or a preset's id.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `(DateRange\|string)` |  |
+| `[emit]` | `boolean` | tell listeners (change) |
+
+Returns `void`.
+
+##### `DateRangePicker.setAsOf(asOf)`
+
+Moves the business date: a preset's dates follow it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `asOf` | `string` |  |
+
+Returns `void`.
+
+### drishti_time-picker.js
+
+#### `parseTime(text)`
+
+Reads a typed time as "HH:MM", or null: 14:05, 14.05, 1405, 905, 9, 2pm, 2:30 pm, 12am, noon, midnight.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+
+Returns `?string`.
+
+#### `parseDateTime(text)`
+
+Reads a date with a time as "YYYY-MM-DDTHH:MM", or null: 2026-12-31T17:00, 2026-12-31 17:00, 2026-12-31 5pm; a date alone is midnight.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+
+Returns `?string`.
+
+#### `timeSlots(step, min, max)`
+
+The times of a day by a step in minutes, between min and max ("HH:MM").
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[step=15]` | `number` |  |
+| `[min]` | `string` |  |
+| `[max]` | `string` |  |
+
+Returns `string[]`.
+
+#### class `TimePicker`
+
+A time field with the day's times under it. Events: change {value}, invalid {text, reason}.
+
+##### `new TimePicker(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `[options]` | `TimePickerOptions` |  |
+
+##### `TimePicker.open()`
+
+Opens the day's times, the value's (or the nearest) active.
+
+Returns `void`.
+
+##### `TimePicker.close()`
+
+Closes the list.
+
+Returns `void`.
+
+##### `TimePicker.getValue()`
+
+The time ("HH:MM") or null.
+
+Returns `?string`.
+
+##### `TimePicker.setValue(v, emit)`
+
+Sets the time; change is emitted when emit is true and it changed.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `?string` |  |
+| `[emit]` | `boolean` |  |
+
+Returns `void`.
+
+##### `TimePicker.validate()`
+
+Whether the field holds a time (and one when it is required).
+
+Returns `boolean`.
+
+##### `TimePicker.focus()`
+
+Puts the keyboard focus in the field.
+
+Returns `void`.
+
+##### `TimePicker.destroy()`
+
+Takes the picker out of its element.
+
+Returns `void`.
+
+#### class `DateTimePicker`
+
+A date and a time with its zone. Events: change {value}, invalid {reason}.
+
+##### `new DateTimePicker(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `[options]` | `DateTimePickerOptions` |  |
+
+##### `DateTimePicker.getValue()`
+
+The value ("YYYY-MM-DDTHH:MM") or null.
+
+Returns `?string`.
+
+##### `DateTimePicker.setValue(v, emit)`
+
+Sets the value.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `?string` |  |
+| `[emit]` | `boolean` |  |
+
+Returns `void`.
+
+##### `DateTimePicker.setTimeZone(zone)`
+
+Names the time zone beside the time.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `zone` | `string` |  |
+
+Returns `void`.
+
+##### `DateTimePicker.validate()`
+
+Whether both parts read (and a date when required).
+
+Returns `boolean`.
+
+##### `DateTimePicker.focus()`
+
+Puts the keyboard focus on the date.
+
+Returns `void`.
+
+##### `DateTimePicker.destroy()`
+
+Takes the picker out of its element.
+
+Returns `void`.
+
+### drishti_index.js
+
+#### `install(root)`
+
+Starts drishti-inputs-dates in a page (the bundle calls it when it loads; nothing happens without a document): defines its elements.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Window` |  |
+
+Returns `void`.
+
+### Types of drishti-inputs-dates
+
+#### `HolidayRule` : `Object`
+
+A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: the last), {before: 'MM-DD', weekday} (the weekday strictly before a day: Victoria Day), {easter: offset} (days from Easter Sunday: -2 Good Friday, 1 Easter Monday). roll for a fixed day on a weekend: 'nearest' (Saturday to Friday, Sunday to Monday), 'monday' (to the next Monday, or Tuesday when Monday is taken), 'none'. from and to bound the years the rule holds.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `[fixed]` | `string` |  |
+| `[roll='none']` | `('nearest'\|'monday'\|'none')` |  |
+| `[nth]` | `number` |  |
+| `[weekday]` | `number` | 0 Sunday to 6 Saturday |
+| `[month]` | `number` | 1 to 12 |
+| `[before]` | `string` |  |
+| `[easter]` | `number` |  |
+| `[from]` | `number` | the first year |
+| `[to]` | `number` | the last year |
+
+#### `DatePickerOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[value]` | `string` | the date (ISO) |
+| `[calendar='weekends']` | `(string\|Object)` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
+| `[asOf]` | `string` | the business date T (default today rolled back to a business day) |
+| `[businessOnly=true]` | `boolean` | only business days may be picked |
+| `[min]` | `string` |  |
+| `[max]` | `string` |  |
+| `[format='d MMM yyyy']` | `string` | how the field shows the date |
+| `[weekStart=1]` | `number` | 0 Sunday, 1 Monday |
+| `[shortcuts=true]` | `boolean` | the business date, T-1 and the previous month-end under the calendar |
+| `[required=false]` | `boolean` |  |
+| `[label]` | `string` | the field's name for a reader |
+| `[placeholder]` | `string` |  |
+
+#### `DateRange` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `from` | `?string` | ISO |
+| `to` | `?string` | ISO |
+| `preset` | `?string` | the preset's id when the range is one (it moves with the business date) |
+
+#### `DateRangeOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[value]` | `DateRange` |  |
+| `[calendar='weekends']` | `(string\|Object)` |  |
+| `[asOf]` | `string` | the business date the presets count from |
+| `[presets=true]` | `(boolean\|Array&lt;(string\|{id: string, label: string, from: string, to: string})&gt;)` | true: every preset; or the ids to offer; or ranges given whole (a server's own presets, already resolved: id, label, from, to), mixed with ids as wished |
+| `[businessOnly=false]` | `boolean` | the ends must be business days |
+| `[min]` | `string` |  |
+| `[max]` | `string` |  |
+| `[maxDays]` | `number` | the longest range in calendar days |
+| `[openEnded=false]` | `boolean` | one end may stay open (from a day on, or up to a day) |
+| `[weekStart=1]` | `number` |  |
+| `[label]` | `string` |  |
+
+#### `TimePickerOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[value]` | `string` | "HH:MM" |
+| `[step=15]` | `number` | minutes between the times offered |
+| `[min]` | `string` |  |
+| `[max]` | `string` |  |
+| `[required=false]` | `boolean` |  |
+| `[label]` | `string` |  |
+| `[placeholder]` | `string` |  |
+
+#### `DateTimePickerOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[value]` | `string` | "YYYY-MM-DDTHH:MM" |
+| `[timeZone]` | `string` | the zone the time is in, named beside it (America/New_York) |
+| `[step=15]` | `number` | the time list's step in minutes |
+| `[calendar]` | `(string\|Object)` |  |
+| `[businessOnly=false]` | `boolean` |  |
+| `[min]` | `string` | "YYYY-MM-DDTHH:MM" |
+| `[max]` | `string` | "YYYY-MM-DDTHH:MM" |
+| `[required=false]` | `boolean` |  |
+| `[label]` | `string` |  |
+
+## drishti-inputs-filters
+
+Bundle `elements/drishti-inputs-filters/drishti_inputs_filters.js`, global `Drishti.elements.inputs_filters`; requires drishti-core, drishti-inputs-core, drishti-inputs-dates.
+
+### drishti_what-if.js
+
+#### class `WhatIf`
+
+A slider, stepper or range whose value is asked of the server once it rests. Events: input {value}, change {value}, result {value, result}, error {error}.
+
+##### `new WhatIf(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `options` | `WhatIfOptions` |  |
+
+##### `WhatIf.set(v, ask)`
+
+Sets the value (kept within min and max, to a step); with ask, the server is asked once it rests.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `(number\|number[])` |  |
+| `[ask=false]` | `boolean` | a person's change: the debounced call and the events |
+
+Returns `void`.
+
+##### `WhatIf.ask()`
+
+Asks the server about the value now (an answer to an older value that arrives later is dropped).
+
+Returns `Promise&lt;void&gt;`.
+
+##### `WhatIf.getValue()`
+
+The value (a number, or [low, high] for a range).
+
+Returns `(number\|number[])`.
+
+##### `WhatIf.setValue(v)`
+
+Sets the value without asking the server or an event.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `(number\|number[])` |  |
+
+Returns `void`.
+
+##### `WhatIf.destroy()`
+
+Stops a pending call and takes the control out.
+
+Returns `void`.
+
+### drishti_query-builder.js
+
+#### `QUERY_OPS`
+
+The operators by field type, with their words.
+
+#### `queryText(conds)`
+
+A query as text ("desk = Rates AND var &gt; 100"; a value with a space is quoted; in takes a list: desk in (Rates, FX)).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `conds` | `QueryCondition[]` |  |
+
+Returns `string`.
+
+#### `parseQuery(text, fields)`
+
+The conditions of a query text; throws in words at the first thing it cannot read.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+| `[fields]` | `QueryField[]` | when given, a field must be one of them and a number must be a number |
+
+Returns `QueryCondition[]`.
+
+#### class `QueryBuilder`
+
+The chips and the add row. Events: change {value, text}.
+
+##### `new QueryBuilder(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `options` | `QueryBuilderOptions` |  |
+
+##### `QueryBuilder.remove(i)`
+
+Takes condition i out.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `i` | `number` |  |
+
+Returns `void`.
+
+##### `QueryBuilder.getValue()`
+
+The conditions.
+
+Returns `QueryCondition[]`.
+
+##### `QueryBuilder.getText()`
+
+The query as text.
+
+Returns `string`.
+
+##### `QueryBuilder.setValue(v)`
+
+Sets the conditions (a list, or a query text), without an event.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `(QueryCondition[]\|string)` |  |
+
+Returns `void`.
+
+### drishti_filter-bar.js
+
+#### class `FilterModelBar`
+
+The filter bar's model: fields, the filter model, the chips' words and every edit.
+
+##### `new FilterModelBar(o)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{fields: FilterField[], model: Object, quickFilter: string}` |  |
+
+##### `FilterModelBar.field(id)`
+
+A field by id.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+
+Returns `?FilterField`.
+
+##### `FilterModelBar.chips()`
+
+The chips: each filtered field and its words.
+
+Returns `Array&lt;{id: string, label: string, text: string}&gt;`.
+
+##### `FilterModelBar.set(id, filter)`
+
+Sets one field's filter (null takes it away).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `filter` | `?Object` | a ColumnFilter |
+
+Returns `void`.
+
+##### `FilterModelBar.setMembers(id, values)`
+
+Keeps a set's members (none: the filter goes).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `values` | `Array` |  |
+
+Returns `void`.
+
+##### `FilterModelBar.setCondition(id, op, text, textTo)`
+
+A number or text condition; a value that does not read takes nothing and says why.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `op` | `string` |  |
+| `text` | `string` |  |
+| `[textTo]` | `string` | between's upper end |
+
+Returns `?string`: the problem in words, or null.
+
+##### `FilterModelBar.setDates(id, r)`
+
+A date range: a preset (it moves with the business date) or two ends as typed.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `r` | `{preset: string, from: string, to: string, asOf: string, calendar: string}` |  |
+
+Returns `?string`: the problem in words, or null.
+
+##### `FilterModelBar.clear()`
+
+Takes every filter away (and the quick filter).
+
+Returns `void`.
+
+##### `FilterModelBar.payload()`
+
+What the bar emits: the model (a copy), the quick filter.
+
+Returns `{model: Object, quickFilter: string}`.
+
+#### class `FilterBar`
+
+The filter bar. Events: change {model, quickFilter}; the same payload on the bus under the channel.
+
+##### `new FilterBar(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `options` | `FilterBarOptions` |  |
+
+##### `FilterBar.render()`
+
+Draws the chips.
+
+Returns `void`.
+
+##### `FilterBar.edit(id, anchor)`
+
+Opens a field's editor under an anchor.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `[anchor]` | `Element` |  |
+
+Returns `Promise&lt;void&gt;`.
+
+##### `FilterBar.getValue()`
+
+The filter model and the quick filter.
+
+Returns `{model: Object, quickFilter: string}`.
+
+##### `FilterBar.setValue(v)`
+
+Sets the filters (and tells the bus).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `{model: Object, quickFilter: string}` |  |
+
+Returns `void`.
+
+### drishti_index.js
+
+#### `install(root)`
+
+Starts drishti-inputs-filters in a page (the bundle calls it when it loads; nothing happens without a document): defines its elements.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `root` | `Window` |  |
+
+Returns `void`.
+
+### Types of drishti-inputs-filters
+
+#### `FilterField` : `Object`
+
+A field the bar may filter.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` | the column id the model uses |
+| `[label]` | `string` |  |
+| `[type='set']` | `('set'\|'number'\|'text'\|'date'\|'list')` | list: a list attribute (contains / any of / all of) |
+| `[options]` | `Array` | a set's members (strings or {value, label}) |
+| `[members]` | `function(string): (Promise&lt;Array&gt;\|Array)` | a set's members from a server, by search text |
+
+#### `FilterBarOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `fields` | `FilterField[]` |  |
+| `[model]` | `Object` | the filters at the start |
+| `[bus]` | `Object` | the drishti-core EventBus it emits on (default: the page's shared bus) |
+| `[channel]` | `string` | the filter channel's name (default 'default'); the topic is 'ui.filter.&lt;channel&gt;' (filterTopic) |
+| `[quick=true]` | `boolean` | the quick-search field |
+| `[asOf]` | `string` | the business date date presets count from |
+| `[calendar]` | `string` | the business calendar of date fields |
+| `[label='Filters']` | `string` |  |
+
+#### `QueryField` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `id` | `string` |  |
+| `[label]` | `string` |  |
+| `[type='text']` | `('text'\|'number'\|'enum'\|'date')` |  |
+| `[values]` | `string[]` | enum: the values offered |
+
+#### `QueryCondition` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `field` | `string` |  |
+| `op` | `string` | a key of QUERY_OPS |
+| `value` | `(string\|number\|string[])` |  |
+
+#### `QueryBuilderOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `fields` | `QueryField[]` |  |
+| `[value]` | `QueryCondition[]` | the starting conditions |
+| `[label='Filter']` | `string` |  |
+
+#### `WhatIfOptions` : `Object`
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[mode='slider']` | `('slider'\|'stepper'\|'range')` | one value by a slider, one by minus and plus, or a low and a high |
+| `[label]` | `string` | what is assumed ("Parallel shock") |
+| `[min=0]` | `number` |  |
+| `[max=100]` | `number` |  |
+| `[step=1]` | `number` |  |
+| `[value]` | `(number\|number[])` | the starting value (range: [low, high]) |
+| `[format]` | `function(number): string` | how a figure is written ("+25 bp") |
+| `[call]` | `function((number\|number[])): Promise&lt;*&gt;` | the question to the server for a value: its answer is shown by describe |
+| `[describe]` | `function(*): string` | the answer in words ("VaR 99% 1d: 12.4m, +1.1m") |
+| `[debounce=300]` | `number` | milliseconds of rest before the call |
+
+## drishti-inputs-forms
+
+Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`; requires drishti-core, drishti-inputs-core, drishti-inputs-dates, drishti-inputs-code.
+
+### drishti_column-map.js
+
+#### class `ColumnMap`
+
+A column mapping. Events: change {value, problems}.
+
+##### `new ColumnMap(host, options)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `HTMLElement` |  |
+| `options` | `ColumnMapOptions` |  |
+
+##### `ColumnMap.matchByName()`
+
+Puts every local column on the caller's column of its name, leaving the rest as they are.
+
+Returns `void`.
+
+##### `ColumnMap.getValue()`
+
+The mapping: {local column: caller's column}, without the unmapped.
+
+Returns `Object&lt;string, string&gt;`.
+
+##### `ColumnMap.setValue(v)`
+
+Sets the mapping (no event).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `Object&lt;string, string&gt;` |  |
+
+Returns `void`.
+
+##### `ColumnMap.problems()`
+
+The problems of the mapping now, in words.
+
+Returns `Array&lt;{name: string, message: string}&gt;`.
+
+##### `ColumnMap.setColumns(columns)`
+
+Replaces the caller's columns (a mapped column that is gone stays in the mapping and is reported).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `columns` | `Array&lt;(string\|{name: string, type: string})&gt;` |  |
+
+Returns `void`.
+
+### drishti_column-map-rules.js
+
+#### `identityMap(targets, columns)`
+
+The starting mapping: each local column on the caller's column of the same name; failing that of the same name in any case or without spaces, underscores or hyphens (when exactly one column is such). Local columns with no match are left out.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `targets` | `LocalColumn[]` |  |
+| `columns` | `Array&lt;(string\|{name: string, type: string})&gt;` |  |
+
+Returns `Object&lt;string, string&gt;`.
+
+#### `mapProblems(spec, value)`
+
+Every problem of a mapping, in words: a required local column not mapped, a column that is not the caller's, a type that does not fit and (with unique) a column used twice.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `{targets: LocalColumn[], columns: Array, unique: boolean}` |  |
+| `value` | `Object&lt;string, string&gt;` | local name to the caller's column |
+
+Returns `Array&lt;{name: string, message: string}&gt;`.
+
+#### `typesFit(want, have)`
+
+Whether the type of a caller's column fits what a local column expects. Unknown on either side fits; a string accepts anything; a number accepts an integer; a date-time accepts a date; nothing else crosses.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `want` | `string` | the local column's type |
+| `have` | `string` | the caller's column's type |
+
+Returns `boolean`.
+
+### drishti_schema.js
+
+#### `words(key)`
+
+A key in words: tradeDate and TRADE_DATE read "Trade date".
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `key` | `string` |  |
+
+Returns `string`.
+
+#### `pathParts(path)`
+
+A path's parts: "legs[1].notional" is ['legs', 1, 'notional'].
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `path` | `string` |  |
+
+Returns `Array&lt;(string\|number)&gt;`.
+
+#### `getPath(obj, path)`
+
+The value at a path.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `obj` | `Object` |  |
+| `path` | `string` |  |
+
+Returns `*`.
+
+#### `setPath(obj, path, value)`
+
+A copy of obj with the value at a path set (objects and arrays on the way are copied, never changed).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `obj` | `Object` |  |
+| `path` | `string` |  |
+| `value` | `*` |  |
+
+Returns `Object`.
+
+#### `conditionHolds(cond, values, path)`
+
+Whether a condition holds for a field at a path: {field, equals \| notEquals \| in \| notIn \| gt \| gte \| lt \| lte \| truthy \| falsy \| empty}, {all: [...]}, {any: [...]}, {not: {...}}. field is a sibling's key, or "/path" from the root.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `cond` | `Object` |  |
+| `values` | `Object` | the whole form's value |
+| `path` | `string` | the field the condition belongs to |
+
+Returns `boolean`.
+
+#### `conditionProblems(schema)`
+
+What is wrong with the `when` conditions of a schema, read once with the schema: a condition that is not an object, a test that is none of equals, notEquals, in, notIn, gt, gte, lt, lte, truthy, falsy or empty (or all, any, not around others), a missing or non-text `field`, a `field` that is not a field of the form (a name is a sibling of the field; "/a.b" is from the root), `all` and `any` that are not lists. Each problem names the field and says why: a field with such a condition is shown (never silently hidden) and the form lists it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `schema` | `FieldSchema` | an object schema |
+
+Returns `Array&lt;{path: string, field: string, message: string}&gt;`.
+
+#### `fieldsOf(schema, base)`
+
+The fields of an object schema in order, each with its key, path, label and whether it is required.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `schema` | `FieldSchema` | an object schema |
+| `[base]` | `string` | the object's path |
+
+Returns `Array&lt;{key: string, path: string, field: FieldSchema, label: string, required: boolean}&gt;`.
+
+#### `defaults(schema)`
+
+A schema's starting value: every default, objects filled in, arrays at their minItems.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `schema` | `FieldSchema` |  |
+
+Returns `*`.
+
+#### `fieldProblem(field, v, c)`
+
+One field's problem in words, or null (its own rules; not the fields inside it).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `field` | `FieldSchema` |  |
+| `v` | `*` |  |
+| `c` | `{label: string, required: boolean, values: Object, path: string, labelOf: function(string): string}` |  |
+
+Returns `?string`.
+
+#### `validate(schema, values)`
+
+Validates a value against a schema: every shown field's problem, by path.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `schema` | `FieldSchema` | the form's object schema |
+| `values` | `Object` |  |
+
+Returns `{ok: boolean, errors: Object&lt;string, string&gt;}`.
+
+#### `visibleValue(schema, values)`
+
+The value without the fields that are hidden (what a form submits).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `schema` | `FieldSchema` |  |
+| `values` | `Object` |  |
+
+Returns `Object`.
+
+#### `changes(before, after, base)`
+
+What changed between two values, leaf by leaf (a four-eyes proposal's diff); a restricted value on either side is left out.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `before` | `*` |  |
+| `after` | `*` |  |
+| `[base]` | `string` |  |
+
+Returns `Array&lt;{path: string, old: *, value: *}&gt;`.
+
+#### `parseField(field, text, label)`
+
+Reads typed text as a field's value: numbers with grouping, a true minus, k, m and bn, percentages; integers; booleans; dates (ISO). Returns {value} or {error} in words.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `field` | `FieldSchema` |  |
+| `text` | `string` |  |
+| `[label]` | `string` |  |
+
+Returns `{value: *, error: ?string}`.
+
+#### `currencyOf(field, values, path)`
+
+A money field's currency: its fixed code, or what the field it names holds.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `field` | `FieldSchema` |  |
+| `values` | `Object` | the whole form's value |
+| `path` | `string` | the money field's path |
+
+Returns `string`.
+
+#### `offeredValues(field, values, path)`
+
+The values an enum list offers now: those whose parents include a value chosen in the field it depends on (all when none is chosen).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `field` | `FieldSchema` |  |
+| `values` | `Object` |  |
+| `path` | `string` |  |
+
+Returns `Array`.
+
 ### drishti_form.js
 
 #### class `Form`
@@ -6110,128 +7491,6 @@ Opens a guarded action and answers when the person has chosen or walked away.
 
 Returns `Promise&lt;GuardedAnswer&gt;`.
 
-### drishti_what-if.js
-
-#### class `WhatIf`
-
-A slider, stepper or range whose value is asked of the server once it rests. Events: input {value}, change {value}, result {value, result}, error {error}.
-
-##### `new WhatIf(host, options)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `options` | `WhatIfOptions` |  |
-
-##### `WhatIf.set(v, ask)`
-
-Sets the value (kept within min and max, to a step); with ask, the server is asked once it rests.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `(number\|number[])` |  |
-| `[ask=false]` | `boolean` | a person's change: the debounced call and the events |
-
-Returns `void`.
-
-##### `WhatIf.ask()`
-
-Asks the server about the value now (an answer to an older value that arrives later is dropped).
-
-Returns `Promise&lt;void&gt;`.
-
-##### `WhatIf.getValue()`
-
-The value (a number, or [low, high] for a range).
-
-Returns `(number\|number[])`.
-
-##### `WhatIf.setValue(v)`
-
-Sets the value without asking the server or an event.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `(number\|number[])` |  |
-
-Returns `void`.
-
-##### `WhatIf.destroy()`
-
-Stops a pending call and takes the control out.
-
-Returns `void`.
-
-### drishti_query-builder.js
-
-#### `QUERY_OPS`
-
-The operators by field type, with their words.
-
-#### `queryText(conds)`
-
-A query as text ("desk = Rates AND var &gt; 100"; a value with a space is quoted; in takes a list: desk in (Rates, FX)).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `conds` | `QueryCondition[]` |  |
-
-Returns `string`.
-
-#### `parseQuery(text, fields)`
-
-The conditions of a query text; throws in words at the first thing it cannot read.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-| `[fields]` | `QueryField[]` | when given, a field must be one of them and a number must be a number |
-
-Returns `QueryCondition[]`.
-
-#### class `QueryBuilder`
-
-The chips and the add row. Events: change {value, text}.
-
-##### `new QueryBuilder(host, options)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `options` | `QueryBuilderOptions` |  |
-
-##### `QueryBuilder.remove(i)`
-
-Takes condition i out.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `i` | `number` |  |
-
-Returns `void`.
-
-##### `QueryBuilder.getValue()`
-
-The conditions.
-
-Returns `QueryCondition[]`.
-
-##### `QueryBuilder.getText()`
-
-The query as text.
-
-Returns `string`.
-
-##### `QueryBuilder.setValue(v)`
-
-Sets the conditions (a list, or a query text), without an event.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `(QueryCondition[]\|string)` |  |
-
-Returns `void`.
-
 ### drishti_form-host.js
 
 #### `FORM_HOST_SELECTOR`
@@ -6293,136 +7552,6 @@ Puts a field's hook on its control: a name gives data-&lt;name&gt;, an object it
 
 Returns `void`.
 
-### drishti_filter-bar.js
-
-#### class `FilterModelBar`
-
-The filter bar's model: fields, the filter model, the chips' words and every edit.
-
-##### `new FilterModelBar(o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `o` | `{fields: FilterField[], model: Object, quickFilter: string}` |  |
-
-##### `FilterModelBar.field(id)`
-
-A field by id.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-
-Returns `?FilterField`.
-
-##### `FilterModelBar.chips()`
-
-The chips: each filtered field and its words.
-
-Returns `Array&lt;{id: string, label: string, text: string}&gt;`.
-
-##### `FilterModelBar.set(id, filter)`
-
-Sets one field's filter (null takes it away).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `filter` | `?Object` | a ColumnFilter |
-
-Returns `void`.
-
-##### `FilterModelBar.setMembers(id, values)`
-
-Keeps a set's members (none: the filter goes).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `values` | `Array` |  |
-
-Returns `void`.
-
-##### `FilterModelBar.setCondition(id, op, text, textTo)`
-
-A number or text condition; a value that does not read takes nothing and says why.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `op` | `string` |  |
-| `text` | `string` |  |
-| `[textTo]` | `string` | between's upper end |
-
-Returns `?string`: the problem in words, or null.
-
-##### `FilterModelBar.setDates(id, r)`
-
-A date range: a preset (it moves with the business date) or two ends as typed.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `r` | `{preset: string, from: string, to: string, asOf: string, calendar: string}` |  |
-
-Returns `?string`: the problem in words, or null.
-
-##### `FilterModelBar.clear()`
-
-Takes every filter away (and the quick filter).
-
-Returns `void`.
-
-##### `FilterModelBar.payload()`
-
-What the bar emits: the model (a copy), the quick filter.
-
-Returns `{model: Object, quickFilter: string}`.
-
-#### class `FilterBar`
-
-The filter bar. Events: change {model, quickFilter}; the same payload on the bus under the channel.
-
-##### `new FilterBar(host, options)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `options` | `FilterBarOptions` |  |
-
-##### `FilterBar.render()`
-
-Draws the chips.
-
-Returns `void`.
-
-##### `FilterBar.edit(id, anchor)`
-
-Opens a field's editor under an anchor.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `[anchor]` | `Element` |  |
-
-Returns `Promise&lt;void&gt;`.
-
-##### `FilterBar.getValue()`
-
-The filter model and the quick filter.
-
-Returns `{model: Object, quickFilter: string}`.
-
-##### `FilterBar.setValue(v)`
-
-Sets the filters (and tells the bus).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `{model: Object, quickFilter: string}` |  |
-
-Returns `void`.
-
 ### drishti_native.js
 
 #### `upgradeDateInput(input, options)`
@@ -6480,492 +7609,11 @@ Upgrades every `&lt;input type="date"&gt;`, `"time"` and `"datetime-local"` unde
 
 Returns `{dates: DatePicker[], checks: Array&lt;Object&gt;, forms: Array&lt;Object&gt;}`: (forms: the server's form hosts made Forms, drishti_form-host.js).
 
-### drishti_code-modes.js
-
-#### `rachanaMode()`
-
-The Rachana expression mode.
-
-Returns `{startState: function(): Object, token: function(Object, Object): ?string, lineComment: string}`.
-
-#### `yamlMode()`
-
-The Rachana YAML mode: comments, keys, quoted strings, numbers, booleans, the Rachana-EL markers ($, @, #index), F1 to F12.
-
-Returns `{startState: function(): Object, token: function(Object, Object): ?string, lineComment: string}`.
-
-#### `MODES`
-
-The built-in languages by name: the CodeMirror mode each is, and whether it is ours (defined here) or vendored (loaded). Frozen: a host's own languages are added by registerMode and read with modes().
-
-#### `registerMode(name, def)`
-
-A language of the host's, added beside the built-in ones: a name, the CodeMirror mode name it is (`cm`), and either `ours` (a function that makes a CodeMirror 5 mode object: startState and token over a StringStream, so tokens() and the diff view highlight it too) or `vendor` (a path under vendor/ of a mode file the host serves). The library knows no language but its own built-ins: a host's language (a policy language, a query language) is registered here, never built in. A built-in name cannot be taken.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `name` | `string` | lower-case letters, digits and dashes, starting with a letter |
-| `def` | `{cm: string, ours: (function(): Object), vendor: string, label: string}` |  |
-
-Returns `function(): void`: takes the language away again.
-
-```js
-// A small policy language of the host's: keywords permit, forbid, when and unless. registerMode('policy', { cm: 'host-policy', label: 'Policy', ours: () => ({ startState: () => ({}), token: (stream) => { if (stream.eatSpace()) { return null; } if (stream.match(/^(permit|forbid|when|unless)\b/)) { return 'keyword'; } if (stream.match('//')) { stream.skipToEnd(); return 'comment'; } stream.next(); return null; } }) }); new CodeEditor(host, { mode: 'policy', value: 'permit (principal, action, resource);' });
-```
-
-#### `modes()`
-
-Every language now: the built-in ones and the host's registered ones (a fresh object each time).
-
-Returns `Object&lt;string, {cm: ?string, ours: (function(): Object\|undefined), vendor: (string\|undefined), label: (string\|undefined)}&gt;`.
-
-#### `defineModes(CM)`
-
-Defines our modes on a CodeMirror (once each), the host's registered ones too.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `CM` | `Object` | the CodeMirror global |
-
-Returns `void`.
-
-#### class `MiniStream`
-
-A stream over one line with CodeMirror's StringStream methods (what a mode's token reads).
-
-##### `new MiniStream(line)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `line` | `string` |  |
-
-##### `MiniStream.sol()`
-
-At the line's start.
-
-Returns `boolean`.
-
-##### `MiniStream.eol()`
-
-At the line's end.
-
-Returns `boolean`.
-
-##### `MiniStream.peek()`
-
-The next character, not taken.
-
-Returns `?string`.
-
-##### `MiniStream.next()`
-
-Takes the next character.
-
-Returns `?string`.
-
-##### `MiniStream.eatSpace()`
-
-Takes white space.
-
-Returns `boolean`: whether any was taken.
-
-##### `MiniStream.skipToEnd()`
-
-Takes the rest of the line.
-
-Returns `void`.
-
-##### `MiniStream.match(pattern, consume)`
-
-Takes text that matches (a string or a regular expression anchored with ^), unless consume is false.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `pattern` | `(string\|RegExp)` |  |
-| `[consume=true]` | `boolean` |  |
-
-Returns `*`: the match, or false/null.
-
-##### `MiniStream.current()`
-
-The text taken since the token started.
-
-Returns `string`.
-
-#### `tokens(lang, text)`
-
-Text as tokens by one of our modes, line by line: [{text, style}] per line (style null for plain text).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `lang` | `string` | a built-in or registered language with a mode of ours (python and text come back plain) |
-| `text` | `string` |  |
-
-Returns `Array&lt;Array&lt;{text: string, style: ?string}&gt;&gt;`.
-
-### drishti_code-json.js
-
-#### `jsonMode()`
-
-The JSON mode: a CodeMirror 5 mode object (startState and token over a StringStream).
-
-Returns `{startState: function(): Object, token: function(Object, Object): ?string}`.
-
-#### `jsonContext(text, offset)`
-
-Where a cursor is in JSON text: the path to the container it is in, whether a key or a value is expected, the word typed so far and whether that is inside a string. Tolerant: it reads unfinished text.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-| `offset` | `number` |  |
-
-Returns `{path: Array&lt;(string\|number)&gt;, expect: ('key'\|'value'), key: ?string, seen: string[], word: string, from: number, inString: boolean, closed: boolean}`.
-
-#### `jsonComplete(schema, text, offset)`
-
-Completion at an offset of JSON text, by a schema: the property names valid there (not those already present), or the enum values of the property the cursor is the value of. Entries are CatalogueEntry-shaped ({name, kind, description, insert}) with `from` and `to` (columns of the cursor's line) saying what they replace.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `schema` | `Object` | a JSON Schema (the words read are listed in this file's header) |
-| `text` | `string` |  |
-| `offset` | `number` | the cursor's offset in text |
-
-Returns `Array&lt;{name: string, kind: string, description: string, insert: string, from: number, to: number}&gt;`.
-
-#### `jsonLint(schema, text)`
-
-The problems of JSON text: a parse error (with its line), then, when a schema is given, type, required, enum and additionalProperties: false, each with its line. Blank text has none. Shaped as the editor's LintProblem.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `schema` | `?Object` | a JSON Schema, or none (a parse check only) |
-| `text` | `string` |  |
-
-Returns `Array&lt;{line: number, from: number, to: number, severity: string, message: string}&gt;`.
-
-### drishti_code-text.js
-
-#### `wordAt(line, ch)`
-
-The word at a cursor: letters, digits, _, . and a leading $ or @ (a Rachana path); from and to are its columns.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `line` | `string` |  |
-| `ch` | `number` | the cursor's column |
-
-Returns `{word: string, from: number, to: number}`.
-
-#### `completions(catalogue, word, limit)`
-
-What completes a word, best first (at most limit): the name starting with it, then a dotted or camel-case part starting with it, then the name containing it; ties by name. The word is matched without case.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `catalogue` | `CatalogueEntry[]` |  |
-| `word` | `string` |  |
-| `[limit=50]` | `number` |  |
-
-Returns `CatalogueEntry[]`.
-
-#### `insertText(e)`
-
-The text an entry puts in: its insert, or its name with "()" for a function (the cursor goes between them: caret is its place).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `e` | `CatalogueEntry` |  |
-
-Returns `{text: string, caret: number}`.
-
-#### `lineDiff(a, b)`
-
-The lines that changed from a to b (Myers): equal, delete (a line of a only) and insert (a line of b only), in order.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `a` | `string` | the original text |
-| `b` | `string` | the new text |
-
-Returns `Array&lt;{op: ('equal'\|'delete'\|'insert'), a: ?number, b: ?number, text: string}&gt;`: a and b are 1-based line numbers.
-
-#### `sideBySide(ops)`
-
-A diff as side-by-side rows: equal lines on both sides, a run of deletions paired with the insertions after it (a changed line), the rest alone. Each side {n, text, kind} or null.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ops` | `Array&lt;{op: string, a: ?number, b: ?number, text: string}&gt;` | lineDiff's answer |
-
-Returns `Array&lt;{left: ?{n: number, text: string, kind: string}, right: ?{n: number, text: string, kind: string}}&gt;`.
-
-#### `diffStats(ops)`
-
-How many lines a diff adds, removes and keeps.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ops` | `Array&lt;{op: string}&gt;` |  |
-
-Returns `{added: number, removed: number, same: number}`.
-
-### drishti_code-editor.js
-
-#### `ensureCodeMirror(given)`
-
-CodeMirror on the page: the one given, the page's, or the vendored one loaded now (with its style sheet).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[given]` | `Object` | a CodeMirror to use |
-
-Returns `Promise&lt;Object&gt;`.
-
-#### `yamlIndentAfter(before)`
-
-The indentation of a new YAML line after the text before the cursor: the line's own, a list item's content column, two more after a key that opens a block ("key:", "key: \|").
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `before` | `string` |  |
-
-Returns `number`.
-
-#### class `CodeEditor`
-
-The code editor. Events: change {value, origin} (origin 'setValue' when the page set the text), ready, lint {problems}, completed {entry}, cursor {line, ch} (0-based, as the cursor moves).
-
-##### `new CodeEditor(host, options)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `[options]` | `CodeEditorOptions` |  |
-
-##### `CodeEditor.refresh()`
-
-Lays the editor out again (after it was hidden: a drawer or a tab opened).
-
-Returns `void`.
-
-##### `CodeEditor.complete(forced)`
-
-Opens the completions at the cursor (forced: even for an empty word).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[forced]` | `boolean` |  |
-
-Returns `Promise&lt;void&gt;`.
-
-##### `CodeEditor.accept(entry)`
-
-Puts a completion in place of the word at the cursor.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `entry` | `import('./drishti_code-text.js').CatalogueEntry` |  |
-
-Returns `void`.
-
-##### `CodeEditor.runLint()`
-
-Asks the lint hook now and draws its problems.
-
-Returns `Promise&lt;LintProblem[]&gt;`.
-
-##### `CodeEditor.setProblems(problems)`
-
-Draws problems: marks under the text, signs in the gutter, the list under the editor.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `problems` | `LintProblem[]` |  |
-
-Returns `void`.
-
-##### `CodeEditor.goTo(line, ch)`
-
-Puts the cursor at a line (1-based) and column.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `line` | `number` |  |
-| `[ch]` | `number` |  |
-
-Returns `void`.
-
-##### `CodeEditor.getValue()`
-
-The text.
-
-Returns `string`.
-
-##### `CodeEditor.setValue(text)`
-
-Replaces the text.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-
-Returns `void`.
-
-##### `CodeEditor.updateValue(text)`
-
-Replaces the text where it differs, keeping the cursor, the selection and the scroll (the document changed elsewhere: an undo, the visual side). Answers whether anything changed.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-
-Returns `boolean`.
-
-##### `CodeEditor.highlight(from, to, o)`
-
-Marks lines (0-based, inclusive) as the selected item's, and brings them into view; null clears the mark.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `from` | `?number` |  |
-| `[to]` | `number` |  |
-| `[o]` | `{scroll: boolean}` | scroll: bring the lines into view (default true) |
-
-Returns `void`.
-
-##### `CodeEditor.cursor()`
-
-The cursor (0-based line and column).
-
-Returns `{line: number, ch: number}`.
-
-##### `CodeEditor.insert(text)`
-
-Puts text in place of the selection (at the cursor), as if typed: a key of the page's own (Shift+Enter: a new line).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `text` | `string` |  |
-
-Returns `void`.
-
-##### `CodeEditor.setInvalid(on)`
-
-Marks the text as not valid (aria-invalid on the input, the editor drawn as an error) or valid again: a host's own check (a formula the server could not read).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `on` | `boolean` |  |
-
-Returns `void`.
-
-##### `CodeEditor.setReadOnly(on)`
-
-Makes it read-only, or editable.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `on` | `boolean` |  |
-
-Returns `void`.
-
-##### `CodeEditor.focus()`
-
-Puts the keyboard focus in the editor.
-
-Returns `void`.
-
-##### `CodeEditor.destroy()`
-
-Takes the editor out.
-
-Returns `void`.
-
-#### class `CodeDiff`
-
-A diff of two texts, side by side or unified, highlighted by the language; no CodeMirror needed. Events: none (read-only).
-
-##### `new CodeDiff(host, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `host` | `HTMLElement` |  |
-| `o` | `{original: string, value: string, mode: string, layout: ('side'\|'unified'), labels: string[]}` | labels: the two sides' names (default Before, After) |
-
-##### `CodeDiff.render()`
-
-Draws the diff again (after setTexts or a layout change).
-
-Returns `void`.
-
-##### `CodeDiff.setTexts(original, value)`
-
-Shows two other texts.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `original` | `string` |  |
-| `value` | `string` |  |
-
-Returns `void`.
-
-##### `CodeDiff.stats()`
-
-How many lines were added, removed and kept.
-
-Returns `{added: number, removed: number, same: number}`.
-
-### drishti_code-upgrade.js
-
-#### `upgradeCodeArea(ta, o)`
-
-Makes one text area (or one-line input) a code editor (once); answers the editor.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ta` | `(HTMLTextAreaElement\|HTMLInputElement)` |  |
-| `[o]` | `{mode: string, height: number, complete: Function, completeAfter: Function, lint: Function, keys: Object}` | beside the element's own attributes and drishtiCodeOptions |
-
-Returns `CodeEditor`.
-
-#### `upgradeCodeAreas(root)`
-
-Upgrades every &lt;textarea data-di-code&gt; and &lt;input data-di-code&gt; inside a root (a page, a dialog drawn later).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `root` | `ParentNode` |  |
-
-Returns `CodeEditor[]`.
-
-#### `CODE_AREA_SELECTOR`
-
-The elements upgradeCodeAreas makes code editors (install's observer looks for them).
-
-### drishti_inputs-element.js
-
-#### `INPUT_ELEMENTS`
-
-Every element of drishti-inputs and the class it draws.
-
-#### `defineInputElements(registry, win)`
-
-Defines the elements (once each) on a registry.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `registry` | `CustomElementRegistry` |  |
-| `win` | `Window` |  |
-
-Returns `void`.
-
 ### drishti_index.js
 
 #### `install(root)`
 
-Starts drishti-inputs in a page (the bundle calls it when it loads; nothing happens without a document): defines its elements and makes the page's code areas (&lt;textarea data-di-code&gt;) code editors.
+Starts drishti-inputs-forms in a page (the bundle calls it when it loads; nothing happens without a document): defines its elements.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -6973,221 +7621,7 @@ Starts drishti-inputs in a page (the bundle calls it when it loads; nothing happ
 
 Returns `void`.
 
-### drishti_approval-model.js
-
-#### `APPROVAL_STATES`
-
-The states an earlier approval may be in.
-
-#### `riskyFields(payload, paths)`
-
-Each risky path with its value, or "not in the request" when the payload has nothing there.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `payload` | `*` |  |
-| `paths` | `string[]` |  |
-
-Returns `Array&lt;{path: string, present: boolean, value: *}&gt;`.
-
-#### `payloadRows(payload, risky)`
-
-The payload as rows of a tree (every object and array a row with its children after it), each marked when its path is risky.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `payload` | `*` |  |
-| `[risky]` | `string[]` |  |
-
-Returns `Array&lt;{path: string, key: string, depth: number, value: *, branch: boolean, risky: boolean, size: number}&gt;`.
-
-#### `approvalRows(list, amended)`
-
-The approvals as the panel lists them: a void one says "void: &lt;reason&gt;", an amended request voids every earlier one on screen only.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `list` | `ApprovalEntry[]` |  |
-| `[amended]` | `boolean` | the person edited the request here: every earlier approval is void: amended |
-
-Returns `Array&lt;{who: string, at: *, state: string, text: string, void: boolean}&gt;`.
-
-#### `actionKeys(actions, taken)`
-
-The letter that triggers each action (the first letter of its label when unique among the actions and not one of the panel's own keys).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `actions` | `Array&lt;{id: string, label: string}&gt;` |  |
-| `[taken]` | `string[]` | letters the panel uses (E, J, K) |
-
-Returns `Object&lt;string, string&gt;`: action id to a lower-case letter.
-
-#### `amendment(before, after)`
-
-What an amendment changed: the leaf changes and the two JSON texts (for a diff).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `before` | `*` |  |
-| `after` | `*` |  |
-
-Returns `{rows: Array&lt;{path: string, old: *, value: *}&gt;, before: string, after: string}`.
-
-#### `deadlineMs(v)`
-
-A time as milliseconds, or null.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `v` | `*` |  |
-
-Returns `?number`.
-
-### drishti_approval.js
-
-#### `APPROVAL_PART`
-
-The part's name.
-
-### Types of drishti-inputs
-
-#### `ApprovalEntry` : `Object`
-
-One earlier decision on the request.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `who` | `string` |  |
-| `[at]` | `(number\|string)` |  |
-| `state` | `('approved'\|'void'\|'rejected')` |  |
-| `[reason]` | `string` |  |
-
-#### `ApprovalRequest` : `Object`
-
-A request put to someone to decide.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `subject` | `string` | what is being decided, in words |
-| `payload` | `*` | the whole proposal (JSON) |
-| `[schema]` | `import('./drishti_schema.js').FieldSchema` | when given (and the panel has `check`), the person may edit the payload |
-| `hash` | `string` | an opaque string given by the host (a digest of what is shown), sent back unchanged with the decision |
-| `[risky]` | `string[]` | paths into the payload to check first ("legs[1].notional") |
-| `[context]` | `Array&lt;{label: string, text: string, tone?: string}&gt;` | further cells |
-| `[deadline]` | `(number\|string)` | ISO text or milliseconds since the epoch |
-| `[approvals]` | `ApprovalEntry[]` |  |
-| `[mayApproveOwnEdit]` | `boolean` | true: the person who edited may also take the main action (default false) |
-
-#### `ApprovalOptions` : `Object`
-
-The options of the approval panel.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `request` | `import('./drishti_approval-model.js').ApprovalRequest` |  |
-| `decide` | `function({decision: string, hash: string, reason: string, amended: (Object\|undefined)}): (Promise&lt;*&gt;\|*)` | the host's hook; a rejection that is stale (see staleCode) makes the panel ask for a reload |
-| `[check]` | `function(*): Promise&lt;{hash: string, problems: (Array&lt;{path: string, message: string}&gt;\|undefined)}&gt;` | the host re-hashes an amendment (Edit is offered only when this and request.schema are both given) |
-| `[actions]` | `Array&lt;{id: string, label: string, tone: string, needsReason: boolean}&gt;` | the decisions, the first the main one (default Approve and Reject) |
-| `[reason='optional']` | `('required'\|'optional'\|'none')` |  |
-| `[keys=true]` | `(boolean\|{register: function(Object): function(): void})` | true: the panel's own key registry; a host's registry (its KeysSheet lists them); false: none |
-| `[now]` | `function(): number` | the clock in ms (default Date.now), for a test |
-| `[staleCode]` | `string` | the error code that means the request changed (default: any error with stale: true) |
-
-#### `ButtonOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[label]` | `string` | the words |
-| `[action]` | `string` | the action's name (data-action) |
-| `[variant='plain']` | `string` | plain, primary, link or bare |
-| `[pressed]` | `boolean` | a toggle's state (aria-pressed); absent: not a toggle |
-| `[toggle=false]` | `boolean` | a click flips pressed (otherwise the caller sets it) |
-| `[role]` | `string` | the button's role (tab, menuitem ...) |
-| `[selected]` | `boolean` | aria-selected, for a tab |
-| `[current]` | `boolean` | aria-current |
-| `[title]` | `string` | the tooltip |
-| `[disabled=false]` | `boolean` |  |
-| `[cls]` | `string` | extra classes |
-| `[data]` | `Object&lt;string,string&gt;` | data-* attributes (without the prefix) |
-| `[attrs]` | `Object&lt;string,string&gt;` | other attributes (aria-controls, tabindex ...); null or undefined values are left out |
-| `[onClick]` | `function(Event): void` | a click listener |
-
-#### `ButtonGroupOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[label]` | `string` | the group's name (aria-label) |
-| `buttons` | `ButtonOptions[]` | each with a value (data-value) in data or action |
-| `[mode='none']` | `string` | single: exactly one button is pressed and a click moves it; none: the buttons are left alone |
-| `[value]` | `string` | the pressed button's value in mode single (the value of a button is its data.value, else its action) |
-| `[cls]` | `string` | extra classes on the group |
-
-#### `HolidayRule` : `Object`
-
-A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: the last), {before: 'MM-DD', weekday} (the weekday strictly before a day: Victoria Day), {easter: offset} (days from Easter Sunday: -2 Good Friday, 1 Easter Monday). roll for a fixed day on a weekend: 'nearest' (Saturday to Friday, Sunday to Monday), 'monday' (to the next Monday, or Tuesday when Monday is taken), 'none'. from and to bound the years the rule holds.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-| `[fixed]` | `string` |  |
-| `[roll='none']` | `('nearest'\|'monday'\|'none')` |  |
-| `[nth]` | `number` |  |
-| `[weekday]` | `number` | 0 Sunday to 6 Saturday |
-| `[month]` | `number` | 1 to 12 |
-| `[before]` | `string` |  |
-| `[easter]` | `number` |  |
-| `[from]` | `number` | the first year |
-| `[to]` | `number` | the last year |
-
-#### `LintProblem` : `Object`
-
-A lint problem.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `line` | `number` | 1-based |
-| `[from]` | `number` | the first column (0-based; default the line's start) |
-| `[to]` | `number` | after the last column (default the line's end) |
-| `[severity='error']` | `('error'\|'warning'\|'info')` |  |
-| `message` | `string` | in words |
-
-#### `CodeEditorOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[value]` | `string` |  |
-| `[mode='rachana']` | `('rachana'\|'yaml'\|'json'\|'python'\|'javascript'\|'html'\|'text')` | a built-in language, or the name of one the host added with registerMode |
-| `[readOnly=false]` | `boolean` |  |
-| `[lineNumbers=true]` | `boolean` |  |
-| `[height=200]` | `(number\|'auto')` | px, or 'auto': the editor grows with its text (a formula bar), between minHeight and maxHeight |
-| `[minHeight]` | `number` | px, with height 'auto' |
-| `[maxHeight]` | `number` | px, with height 'auto' (past it the editor scrolls) |
-| `[catalogue]` | `import('./drishti_code-text.js').CatalogueEntry[]` | the functions completion offers |
-| `[complete]` | `function({word: string, line: string, ch: number, mode: string}): (Promise&lt;Array&gt;\|Array)` | the completion hook (the server's catalogue); answers CatalogueEntry objects |
-| `[lint]` | `function(string): (Promise&lt;LintProblem[]&gt;\|LintProblem[])` | the lint hook (mode json without one: parse errors, and with jsonSchema the schema's problems) |
-| `[jsonSchema]` | `Object` | a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched |
-| `[lintDelay=400]` | `number` | ms after typing stops |
-| `[label]` | `string` |  |
-| `[indentUnit=2]` | `number` | spaces an indent is (Python: 4) |
-| `[keys]` | `Object&lt;string, function(): *&gt;` | the page's own keys in the editor, CodeMirror's names ('Ctrl-Enter': run, Esc: close); Tab and Shift-Tab indent and dedent a selection |
-| `[CodeMirror]` | `Object` | a CodeMirror to use (default: the vendored one) |
-| `[completeAfter]` | `function(string): boolean` | also opens the completions when the text before the cursor passes this test (a YAML key's "kind: ", a path's "$.") |
-| `[lineWrapping=false]` | `boolean` |  |
-| `[tabLeaves=false]` | `boolean` | Tab and Shift+Tab move the focus out of the editor (a small box in a form) instead of indenting |
-| `[singleLine=false]` | `boolean` | one line, as a form's text field (a formula, a filter): Enter adds no line (the page's Enter key still runs), a line break pasted or set becomes a space; with height 'auto' it grows as the line wraps |
-
-#### `CatalogueEntry` : `Object`
-
-An entry of the function catalogue (the server's: GET /api/v1/functions, or a page's own).
-
-| Name | Type | Meaning |
-|---|---|---|
-| `name` | `string` |  |
-| `[signature]` | `string` | "var(confidence, horizon)" |
-| `[description]` | `string` |  |
-| `[kind]` | `string` | function, field, keyword, measure |
-| `[insert]` | `string` | the text put in (default: the name, with "(" for a function) |
+### Types of drishti-inputs-forms
 
 #### `LocalColumn` : `Object`
 
@@ -7210,123 +7644,6 @@ An entry of the function catalogue (the server's: GET /api/v1/functions, or a pa
 | `[disabled=false]` | `boolean` |  |
 | `[label]` | `string` | names the table |
 | `[emptyLabel='(not mapped)']` | `string` | the select's words for no column |
-
-#### `ComboboxOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `source` | `(Array\|function(string, AbortSignal): Promise&lt;Array&gt;)` | the options, or a server search: (text, signal) to options |
-| `[value]` | `{value: *, label: string}` |  |
-| `[debounceMs=200]` | `number` |  |
-| `[minChars=1]` | `number` |  |
-| `[cacheSize=50]` | `number` | recent answers kept by query (0: every search asks again) |
-| `[allowFree=false]` | `boolean` | typed text that is not an option is a value of its own |
-| `[label]` | `string` |  |
-| `[placeholder]` | `string` |  |
-| `[renderOption]` | `function(Object, HTMLElement): void` | draws an option's content |
-| `[input]` | `HTMLInputElement` | a field of the page to use (wrapped in place) instead of a new one |
-| `[suggest=false]` | `boolean` | suggestions only: the field's text is the page's; Enter and Escape with the list closed are not taken |
-
-#### `DatePickerOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[value]` | `string` | the date (ISO) |
-| `[calendar='weekends']` | `(string\|Object)` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
-| `[asOf]` | `string` | the business date T (default today rolled back to a business day) |
-| `[businessOnly=true]` | `boolean` | only business days may be picked |
-| `[min]` | `string` |  |
-| `[max]` | `string` |  |
-| `[format='d MMM yyyy']` | `string` | how the field shows the date |
-| `[weekStart=1]` | `number` | 0 Sunday, 1 Monday |
-| `[shortcuts=true]` | `boolean` | the business date, T-1 and the previous month-end under the calendar |
-| `[required=false]` | `boolean` |  |
-| `[label]` | `string` | the field's name for a reader |
-| `[placeholder]` | `string` |  |
-
-#### `DateRange` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `from` | `?string` | ISO |
-| `to` | `?string` | ISO |
-| `preset` | `?string` | the preset's id when the range is one (it moves with the business date) |
-
-#### `DateRangeOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[value]` | `DateRange` |  |
-| `[calendar='weekends']` | `(string\|Object)` |  |
-| `[asOf]` | `string` | the business date the presets count from |
-| `[presets=true]` | `(boolean\|Array&lt;(string\|{id: string, label: string, from: string, to: string})&gt;)` | true: every preset; or the ids to offer; or ranges given whole (a server's own presets, already resolved: id, label, from, to), mixed with ids as wished |
-| `[businessOnly=false]` | `boolean` | the ends must be business days |
-| `[min]` | `string` |  |
-| `[max]` | `string` |  |
-| `[maxDays]` | `number` | the longest range in calendar days |
-| `[openEnded=false]` | `boolean` | one end may stay open (from a day on, or up to a day) |
-| `[weekStart=1]` | `number` |  |
-| `[label]` | `string` |  |
-
-#### `PickerItem` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `label` | `string` |  |
-| `[detail]` | `string` | muted words after the label (a hierarchy's levels: Division › Desk › Book) |
-| `[icon]` | `string` | a mark before it (⋔ a hierarchy, Σ a measure, Aa a text field) |
-| `[note]` | `string` | words on the right (in Rows, above the scope) |
-| `[checked]` | `boolean` | its check (undefined: no check) |
-| `[disabled]` | `boolean` | shown off; why says the reason |
-| `[why]` | `string` |  |
-| `[children]` | `PickerItem[]` | shown when it is open |
-| `[open]` | `boolean` | its children shown at first |
-
-#### `PickerGroup` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `label` | `string` |  |
-| `items` | `PickerItem[]` |  |
-| `[collapsed]` | `boolean` | closed at first (More fields) |
-| `[columns]` | `boolean` | two columns of items (short labels) |
-
-#### `FileDropOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[label='Drop a file here']` | `string` | the words on the zone |
-| `[hint]` | `string` | the second line (default: the accepted types) |
-| `[accept]` | `string[]` | name endings taken ('.jsonl', '.tar.gz'); none: any file |
-| `[disabled=false]` | `boolean` |  |
-| `[multiple=false]` | `boolean` | many files (and folders, dropped or chosen) in one go: pick carries {files: [{file, path}]}, sendMany() sends them one after another |
-
-#### `FilterField` : `Object`
-
-A field the bar may filter.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` | the column id the model uses |
-| `[label]` | `string` |  |
-| `[type='set']` | `('set'\|'number'\|'text'\|'date'\|'list')` | list: a list attribute (contains / any of / all of) |
-| `[options]` | `Array` | a set's members (strings or {value, label}) |
-| `[members]` | `function(string): (Promise&lt;Array&gt;\|Array)` | a set's members from a server, by search text |
-
-#### `FilterBarOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `fields` | `FilterField[]` |  |
-| `[model]` | `Object` | the filters at the start |
-| `[bus]` | `Object` | the drishti-core EventBus it emits on (default: the page's shared bus) |
-| `[channel]` | `string` | the filter channel's name (default 'default'); the topic is 'ui.filter.&lt;channel&gt;' (filterTopic) |
-| `[quick=true]` | `boolean` | the quick-search field |
-| `[asOf]` | `string` | the business date date presets count from |
-| `[calendar]` | `string` | the business calendar of date fields |
-| `[label='Filters']` | `string` |  |
 
 #### `WidgetContext` : `Object`
 
@@ -7430,18 +7747,6 @@ The answer: ok with what was chosen, or not ok with why.
 | `[hash]` | `string` |  |
 | `[result]` | `*` |  |
 
-#### `MultiSelectOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `options` | `Array&lt;(string\|number\|{value: *, label: string, detail: string, group: string, disabled: boolean})&gt;` |  |
-| `[value]` | `Array&lt;*&gt;` | the picked values |
-| `[maxChips=3]` | `number` | chips shown before "+N" |
-| `[max]` | `number` | the most that may be picked |
-| `[selectAll=true]` | `boolean` | the Select all and Clear buttons |
-| `[label]` | `string` |  |
-| `[placeholder='Any']` | `string` |  |
-
 #### `UpgradeDateOptions` : `Object`
 
 | Name | Type | Meaning |
@@ -7461,54 +7766,6 @@ The answer: ok with what was chosen, or not ok with why.
 | `[offClass]` | `string` | a label with this class is not offered (a dependent list's values that do not apply) |
 | `[maxChips]` | `number` |  |
 | `[placeholder]` | `string` |  |
-
-#### `NavItem` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `label` | `string` |  |
-| `[detail]` | `string` | a second line of words, searched too |
-| `[group]` | `string` | the heading it sits under (top-level items) |
-| `[children]` | `NavItem[]` | makes it a branch |
-| `[disabled]` | `boolean` |  |
-
-#### `NavListOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `items` | `NavItem[]` |  |
-| `[value]` | `string` | the picked item's id |
-| `[search=true]` | `boolean` | show the search field |
-| `[placeholder]` | `string` | the search field's words |
-| `[empty]` | `string` | the words when nothing matches |
-| `[label]` | `string` | names the list (aria-label) |
-| `[expanded=false]` | `boolean` | branches start open |
-
-#### `QueryField` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `[label]` | `string` |  |
-| `[type='text']` | `('text'\|'number'\|'enum'\|'date')` |  |
-| `[values]` | `string[]` | enum: the values offered |
-
-#### `QueryCondition` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `field` | `string` |  |
-| `op` | `string` | a key of QUERY_OPS |
-| `value` | `(string\|number\|string[])` |  |
-
-#### `QueryBuilderOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `fields` | `QueryField[]` |  |
-| `[value]` | `QueryCondition[]` | the starting conditions |
-| `[label='Filter']` | `string` |  |
 
 #### `FieldSchema` : `Object`
 
@@ -7562,151 +7819,6 @@ A field of a form schema.
 | `[itemHook]` | `(string\|Object&lt;string, string&gt;)` | an array of objects: data attributes on each item's group (as hook) |
 | `[addHook]` | `(string\|Object&lt;string, string&gt;)` | an array of objects: data attributes on its Add button (as hook) |
 | `[parseMessage]` | `string` | the words when typed text does not read as the field's type (default: the form's own) |
-
-#### `SelectOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[options]` | `Array&lt;(string\|number\|{value: *, label: string, detail: string, group: string, disabled: boolean})&gt;` | default: the host's &lt;option&gt; and &lt;optgroup&gt; children |
-| `[value]` | `*` | the value picked (default: the option marked selected, else the first enabled option; null with placeholder) |
-| `[label]` | `string` | the control's accessible name |
-| `[placeholder]` | `string` | the words while nothing is picked (and nothing is picked at first) |
-| `[search='auto']` | `(boolean\|string)` | the search field in the open list: true, false, or auto (more than searchMin options) |
-| `[searchMin=8]` | `number` |  |
-| `[name]` | `string` | a hidden input of this name carries the value in a plain form |
-| `[disabled=false]` | `boolean` |  |
-| `[renderOption]` | `function(Object, HTMLElement): void` | draws an option's content |
-| `[native=false]` | `boolean` | a change also fires input and change on the host, as a native select's did (a page's own listeners and delegated handlers keep working); selectElement turns it on, and so does the attribute native on a page's &lt;drishti-select&gt; |
-
-#### `SplitPaneDef` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[id]` | `string` | the pane's name (default pane&lt;n&gt;) |
-| `[content]` | `(HTMLElement\|string)` | an element put into the pane, or text |
-| `[size]` | `number` | its starting share (a number; shares are scaled to add up to one; default: equal) |
-| `[min=80]` | `number` | its smallest size in px |
-| `[max]` | `number` | its largest size in px |
-| `[label]` | `string` | what the separator before it resizes (aria-label), default "Resize &lt;previous&gt; and &lt;this&gt;" |
-
-#### `SplitPaneOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[direction='horizontal']` | `('horizontal'\|'vertical')` | horizontal puts the panes side by side |
-| `panes` | `SplitPaneDef[]` | at least two |
-| `[persistKey]` | `string` | remember the sizes in local storage under this key |
-| `[step=10]` | `number` | px one arrow key moves a separator |
-| `[label]` | `string` | names the group (aria-label) |
-
-#### `SwitchOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[label]` | `string` | the words beside the track |
-| `[help]` | `string` | what the switch does, on its ? (title and aria-description) |
-| `[value=false]` | `boolean` | on or off |
-| `[disabled=false]` | `boolean` |  |
-
-#### `TabDef` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` |  |
-| `label` | `string` |  |
-| `[content]` | `(HTMLElement\|string\|function(): (HTMLElement\|string))` | the panel: an element, text or a function called the first time it opens |
-| `[badge]` | `(string\|number)` | a small count or word beside the label |
-| `[disabled]` | `boolean` |  |
-| `[closable]` | `boolean` |  |
-
-#### `TabsOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `tabs` | `TabDef[]` |  |
-| `[value]` | `string` | the open tab's id (default the first enabled one) |
-| `[orientation='horizontal']` | `('horizontal'\|'vertical')` |  |
-| `[manual=false]` | `boolean` | arrows only move the focus; Enter or Space opens |
-| `[label]` | `string` | names the tablist |
-
-#### `TimePickerOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[value]` | `string` | "HH:MM" |
-| `[step=15]` | `number` | minutes between the times offered |
-| `[min]` | `string` |  |
-| `[max]` | `string` |  |
-| `[required=false]` | `boolean` |  |
-| `[label]` | `string` |  |
-| `[placeholder]` | `string` |  |
-
-#### `DateTimePickerOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[value]` | `string` | "YYYY-MM-DDTHH:MM" |
-| `[timeZone]` | `string` | the zone the time is in, named beside it (America/New_York) |
-| `[step=15]` | `number` | the time list's step in minutes |
-| `[calendar]` | `(string\|Object)` |  |
-| `[businessOnly=false]` | `boolean` |  |
-| `[min]` | `string` | "YYYY-MM-DDTHH:MM" |
-| `[max]` | `string` | "YYYY-MM-DDTHH:MM" |
-| `[required=false]` | `boolean` |  |
-| `[label]` | `string` |  |
-
-#### `TreePickerOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `nodes` | `import('./drishti_tree.js').TreeNode[]` | the roots (with children, or hasChildren for the loader) |
-| `[loadChildren]` | `function(Object): Promise&lt;Array&gt;` | a node's children from the server, the first time it opens |
-| `[search]` | `function(string): Promise&lt;Array&lt;{node: Object, path: Object[]}&gt;&gt;` | search on the server (else the loaded levels) |
-| `[multiple=true]` | `boolean` |  |
-| `[value]` | `string[]` | the checked ids (compact: a node stands for everything under it) |
-| `[inline=false]` | `boolean` | the tree in the page rather than in a panel |
-| `[label]` | `string` |  |
-| `[placeholder='Everything']` | `string` | the words when nothing is checked |
-
-#### `TreeNode` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `id` | `string` | unique across the tree |
-| `label` | `string` |  |
-| `[detail]` | `string` | words after the label (a count, a code) |
-| `[children]` | `TreeNode[]` | the children when known |
-| `[hasChildren]` | `boolean` | the node has children the loader brings (lazy) |
-| `[disabled]` | `boolean` |  |
-
-#### `TreeRow` : `Object`
-
-A visible row of the tree.
-
-| Name | Type | Meaning |
-|---|---|---|
-| `node` | `TreeNode` |  |
-| `depth` | `number` | 0 for the roots |
-| `branch` | `boolean` | whether it has (or may have) children |
-| `expanded` | `boolean` |  |
-| `state` | `('checked'\|'mixed'\|'unchecked')` |  |
-| `status` | `?string` | 'loading' or the error's words while its children are asked for |
-| `match` | `boolean` | whether it matched the search |
-
-#### `WhatIfOptions` : `Object`
-
-| Name | Type | Meaning |
-|---|---|---|
-| `[mode='slider']` | `('slider'\|'stepper'\|'range')` | one value by a slider, one by minus and plus, or a low and a high |
-| `[label]` | `string` | what is assumed ("Parallel shock") |
-| `[min=0]` | `number` |  |
-| `[max=100]` | `number` |  |
-| `[step=1]` | `number` |  |
-| `[value]` | `(number\|number[])` | the starting value (range: [low, high]) |
-| `[format]` | `function(number): string` | how a figure is written ("+25 bp") |
-| `[call]` | `function((number\|number[])): Promise&lt;*&gt;` | the question to the server for a value: its answer is shown by describe |
-| `[describe]` | `function(*): string` | the answer in words ("VaR 99% 1d: 12.4m, +1.1m") |
-| `[debounce=300]` | `number` | milliseconds of rest before the call |
 
 ## drishti-grid
 

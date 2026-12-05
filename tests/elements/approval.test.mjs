@@ -17,7 +17,7 @@
    rows, earlier approvals (void ones said, an amendment voiding every approval on screen), the action keys, the deadline, the amendment. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as AP from '../../elements/drishti-inputs/src/drishti_approval.js';
+import * as AP from '../../elements/drishti-inputs-approval/src/drishti_approval.js';
 
 const PAYLOAD = { desk: 'Rates', limit: { amount: 5000000, currency: 'USD' }, legs: [{ notional: 10 }, { notional: 20 }] };
 

@@ -87,8 +87,12 @@ DUP_INSIDE = {
     '32ced8c62d': "= (doc, o) => h(doc, 'button', Object.assign",
     '223c6fa606': "= (d, text) => (d.kind === 'multi-select' ? ",
 }
-LEGACY: dict = {'drishti-graph|drishti-grid': 1, 'drishti-tree|drishti-grid': 1,      # "<fine library>|<old name it requires>": tree and graph still require the grid's old name (M08 and M09 narrow them)
-                **{f'drishti-{n}|drishti-core': 1 for n in ('chart', 'data', 'designer', 'events', 'graph', 'grid-ag', 'grid-live', 'grid-model', 'grid-view', 'inputs', 'tables', 'tree', 'views')}}   # M04: drishti-core is an old name now, every library still requires it; M12 empties it
+LEGACY: dict = {'drishti-graph|drishti-grid': 1, 'drishti-tree|drishti-grid': 1,
+                'drishti-chart|drishti-inputs': 1, 'drishti-designer|drishti-inputs': 1, 'drishti-graph|drishti-inputs': 1, 'drishti-tree|drishti-inputs': 1,
+                'drishti-tables|drishti-inputs': 1, 'drishti-grid-view|drishti-inputs': 1, 'drishti-grid-live|drishti-inputs': 1,      # M05: the inputs' old name is a pack; the libraries that required it still do (M06 to M11 narrow their own, M12 the grid family's)
+                # "<fine library>|<old name it requires>": tree and graph still require the grid's old name (M08 and M09 narrow them)
+                **{f'drishti-{n}|drishti-core': 1 for n in ('chart', 'data', 'designer', 'events', 'graph', 'grid-ag', 'grid-live', 'grid-model', 'grid-view', 'tables', 'tree', 'views')}}   # M04: drishti-core is an old name now, every library still requires it; M12 empties it
+LEGACY.update({f'drishti-inputs-{n}|drishti-core': 1 for n in ('core', 'dates', 'code', 'forms', 'filters', 'approval')})      # M05: the fine inputs libraries require the core's old name too
 
 
 def _assert_ratchet(what, found, baseline):

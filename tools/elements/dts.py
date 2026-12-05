@@ -301,14 +301,18 @@ def frozen_alias(decl: str) -> bool:
     return m.group(1) in _frozen_names[root]
 
 
-def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires: list[str] | None = None) -> str:
+def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires: list[str] | None = None, extra_src: list[Path] | None = None,
+                 skip: list[str] | None = None) -> str:
+
     """The ``.d.ts`` text of the library ``name`` whose entry module is ``entry``.
     ``spec_of(library)``: how another library is imported in the declarations (a package name or a relative path).
     ``requires``: the libraries it requires. A legacy name (a pack) declares what its members do; a type another library exports is taken
-    from the legacy name only by a library that requires it (the fine libraries name each other, never the old name)."""
+    from the legacy name only by a library that requires it (the fine libraries name each other, never the old name).
+    ``extra_src``: more ``src`` folders whose typedefs are this library's own (an old name's lazy part, which became a library, declares the typedefs
+    of the whole old library, as it did); ``skip``: libraries whose exports are not "another library's" for this one (the libraries the old name holds)."""
     exported = ref.exports_of(entry)
     src = entry.parent
-    members = pack_members(entry)
+    members = pack_members(entry) + list(extra_src or [])
     typedefs: dict[str, tuple[dict, str]] = {}
     for f in sorted([f for f in src.glob("*.js")] + [f for d in members for f in d.glob("*.js") if f.name != "drishti_index.js"], key=lambda f: f.name):
         for m in ref.TYPEDEF.finditer(f.read_text(encoding="utf-8")):
@@ -320,7 +324,7 @@ def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires
     others: dict[str, str] = {}                                      # a name another library exports -> its library
     for lib_entry in sorted(src.parent.parent.glob("drishti-*/src/drishti_index.js")):
         lib = lib_entry.parent.parent.name
-        if lib == name:
+        if lib == name or lib in (skip or []):
             continue
         lib_members = pack_members(lib_entry)
         if lib_members and name in [d.parent.name for d in lib_members]:

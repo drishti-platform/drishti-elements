@@ -1,0 +1,26 @@
+{
+  "name": "drishti-inputs-forms",
+  "title": "Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded",
+  "summary": "Forms from a schema, the guarded action, column mapping, a page's own fields upgraded",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-inputs-core",
+    "drishti-inputs-dates",
+    "drishti-inputs-code"
+  ],
+  "css": [
+    "elements/drishti-inputs-forms/drishti_inputs-forms.css",
+    "elements/drishti-inputs-forms/drishti_inputs-forms-fields.css",
+    "elements/drishti-inputs-forms/drishti_inputs-forms-live.css",
+    "elements/drishti-inputs-forms/drishti_inputs-forms-map.css"
+  ],
+  "elements": [
+    "drishti-column-map",
+    "drishti-form"
+  ],
+  "budget": {
+    "js": 96000
+  },
+  "indexOrder": 1
+}

@@ -37,7 +37,13 @@ client, trees, graphs and a designer kit. No framework, no build step, no CDN, a
 | [`drishti-resize`](docs/API.md#drishti-resize) | Resize handles for panels and tables | `drishti-kernel` |
 | [`drishti-values`](docs/API.md#drishti-values) | Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value | `drishti-kernel` |
 | [`drishti-visual`](docs/API.md#drishti-visual) | Tone and ramp colours, sparkline, Explain's drawing, the figure tile | `drishti-kernel`, `drishti-values` |
-| [`drishti-inputs`](docs/API.md#drishti-inputs) | Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part | `drishti-core` |
+| [`drishti-inputs`](docs/API.md#drishti-inputs) | Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part | `drishti-core`, `drishti-inputs-core`, `drishti-inputs-dates`, `drishti-inputs-code`, `drishti-inputs-forms`, `drishti-inputs-filters` |
+| [`drishti-inputs-approval`](docs/API.md#drishti-inputs-approval) | The approval panel | `drishti-core`, `drishti-inputs-core`, `drishti-inputs-code`, `drishti-inputs-forms` |
+| [`drishti-inputs-code`](docs/API.md#drishti-inputs-code) | The code editor and diff over CodeMirror | `drishti-core`, `drishti-inputs-core` |
+| [`drishti-inputs-core`](docs/API.md#drishti-inputs-core) | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `drishti-core` |
+| [`drishti-inputs-dates`](docs/API.md#drishti-inputs-dates) | Date, date-range, time and date-time pickers with holiday calendars | `drishti-core`, `drishti-inputs-core` |
+| [`drishti-inputs-filters`](docs/API.md#drishti-inputs-filters) | The filter bar, the query builder and the what-if controls | `drishti-core`, `drishti-inputs-core`, `drishti-inputs-dates` |
+| [`drishti-inputs-forms`](docs/API.md#drishti-inputs-forms) | Forms from a schema, the guarded action, column mapping, a page's own fields upgraded | `drishti-core`, `drishti-inputs-core`, `drishti-inputs-dates`, `drishti-inputs-code` |
 | [`drishti-grid`](docs/API.md#drishti-grid) | The grid and its pivot: virtual rows, tree data, ranges, editing, live sets, export, an AG Grid-style adapter | `drishti-core`, `drishti-inputs`, `drishti-chart`, `drishti-tables`, `drishti-grid-model`, `drishti-grid-view`, `drishti-grid-ag`, `drishti-grid-live`, `drishti-visual` |
 | [`drishti-grid-ag`](docs/API.md#drishti-grid-ag) | An AG Grid-style adapter over the grid | `drishti-core`, `drishti-grid-model`, `drishti-grid-view` |
 | [`drishti-grid-live`](docs/API.md#drishti-grid-live) | A live table: live rows, the record panel and live editing | `drishti-core`, `drishti-inputs`, `drishti-grid-model`, `drishti-grid-view` |

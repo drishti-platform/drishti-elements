@@ -42,3 +42,5 @@ elements/drishti-tree/src/drishti_sequence-model.js   # M04: the line styles and
 elements/drishti-tree/src/drishti_sequence.js         # M04: the line styles and ends from the kernel
 elements/drishti-graph/src/drishti_graph-scene.js     # M04: the line styles and ends from the kernel
 elements/drishti-grid/src/drishti_grid-edit.js        # M04: an option as {value, label} from the kernel
+elements/drishti-inputs/src/drishti_index.js        # M05: generated; the old name's entry re-exports the fine libraries
+elements/drishti-inputs/src/drishti_inputs-element.js   # M05: the element table is a registry each library adds to, and each library defines its own

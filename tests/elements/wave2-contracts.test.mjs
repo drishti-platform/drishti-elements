@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import * as S from '../../elements/drishti-tree/src/drishti_sequence.js';
 import * as TH from '../../elements/drishti-views/src/drishti_threads.js';
 import * as BD from '../../elements/drishti-views/src/drishti_board.js';
-import * as AP from '../../elements/drishti-inputs/src/drishti_approval.js';
+import * as AP from '../../elements/drishti-inputs-approval/src/drishti_approval.js';
 
 test('the parts exist under their names', () => {
   assert.equal(S.SEQUENCE_PART, 'sequence');

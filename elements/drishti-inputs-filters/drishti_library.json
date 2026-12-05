@@ -1,0 +1,22 @@
+{
+  "name": "drishti-inputs-filters",
+  "title": "The filter bar, the query builder and the what-if controls",
+  "summary": "The filter bar, the query builder and the what-if controls",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-inputs-core",
+    "drishti-inputs-dates"
+  ],
+  "css": [
+    "elements/drishti-inputs-filters/drishti_inputs-filters.css",
+    "elements/drishti-inputs-filters/drishti_inputs-filters-query.css"
+  ],
+  "elements": [
+    "drishti-filter-bar"
+  ],
+  "budget": {
+    "js": 30000
+  },
+  "indexOrder": 1
+}

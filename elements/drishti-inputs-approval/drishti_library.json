@@ -1,0 +1,20 @@
+{
+  "name": "drishti-inputs-approval",
+  "title": "The approval panel for a proposed change",
+  "summary": "The approval panel",
+  "entry": "src/drishti_approval.js",
+  "requires": [
+    "drishti-core",
+    "drishti-inputs-core",
+    "drishti-inputs-code",
+    "drishti-inputs-forms"
+  ],
+  "css": [
+    "elements/drishti-inputs-approval/drishti_inputs-approval.css"
+  ],
+  "budget": {
+    "js": 36000,
+    "css": 6000
+  },
+  "indexOrder": 1
+}

@@ -113,7 +113,12 @@
       "summary": "Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core"
+        "drishti-core",
+        "drishti-inputs-core",
+        "drishti-inputs-dates",
+        "drishti-inputs-code",
+        "drishti-inputs-forms",
+        "drishti-inputs-filters"
       ],
       "css": [
         "elements/drishti-inputs/drishti_inputs.css"
@@ -124,12 +129,160 @@
       "parts": {
         "approval": {
           "file": "drishti_inputs-approval.js",
-          "entry": "src/drishti_approval.js",
           "css": [
             "elements/drishti-inputs/drishti_inputs-approval.css"
+          ],
+          "alias": [
+            "drishti-inputs-approval"
           ]
         }
+      },
+      "legacy": [
+        "drishti-inputs-core",
+        "drishti-inputs-dates",
+        "drishti-inputs-code",
+        "drishti-inputs-forms",
+        "drishti-inputs-filters"
+      ],
+      "legacySheets": {
+        "elements/drishti-inputs/drishti_inputs.css": [
+          "elements/drishti-inputs-core/drishti_inputs-core.css",
+          "elements/drishti-inputs-dates/drishti_inputs-dates.css",
+          "elements/drishti-inputs-core/drishti_inputs-core-pickers.css",
+          "elements/drishti-inputs-forms/drishti_inputs-forms.css",
+          "elements/drishti-inputs-filters/drishti_inputs-filters.css",
+          "elements/drishti-inputs-code/drishti_inputs-code.css",
+          "elements/drishti-inputs-core/drishti_inputs-core-select.css",
+          "elements/drishti-inputs-forms/drishti_inputs-forms-fields.css",
+          "elements/drishti-inputs-dates/drishti_inputs-dates-time.css",
+          "elements/drishti-inputs-forms/drishti_inputs-forms-live.css",
+          "elements/drishti-inputs-core/drishti_inputs-core-controls.css",
+          "elements/drishti-inputs-filters/drishti_inputs-filters-query.css",
+          "elements/drishti-inputs-core/drishti_inputs-core-layout.css",
+          "elements/drishti-inputs-forms/drishti_inputs-forms-map.css"
+        ],
+        "elements/drishti-inputs/drishti_inputs-approval.css": [
+          "elements/drishti-inputs-approval/drishti_inputs-approval.css"
+        ]
       }
+    },
+    "drishti-inputs-approval": {
+      "title": "The approval panel for a proposed change",
+      "summary": "The approval panel",
+      "entry": "src/drishti_approval.js",
+      "requires": [
+        "drishti-core",
+        "drishti-inputs-core",
+        "drishti-inputs-code",
+        "drishti-inputs-forms"
+      ],
+      "css": [
+        "elements/drishti-inputs-approval/drishti_inputs-approval.css"
+      ]
+    },
+    "drishti-inputs-code": {
+      "title": "The code editor over the vendored CodeMirror (modes, completion, lint, diff) and a page's code areas made editors",
+      "summary": "The code editor and diff over CodeMirror",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-inputs-core"
+      ],
+      "css": [
+        "elements/drishti-inputs-code/drishti_inputs-code.css"
+      ],
+      "assets": [
+        "vendor/codemirror/"
+      ],
+      "elements": [
+        "drishti-code",
+        "drishti-code-diff"
+      ]
+    },
+    "drishti-inputs-core": {
+      "title": "The everyday controls: buttons, switch, select, multi-select, combobox, tree picker, field picker, file drop, tabs, split pane, lists; InputBase, Popover, Listbox",
+      "summary": "Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core"
+      ],
+      "css": [
+        "elements/drishti-inputs-core/drishti_inputs-core.css",
+        "elements/drishti-inputs-core/drishti_inputs-core-pickers.css",
+        "elements/drishti-inputs-core/drishti_inputs-core-select.css",
+        "elements/drishti-inputs-core/drishti_inputs-core-controls.css",
+        "elements/drishti-inputs-core/drishti_inputs-core-layout.css"
+      ],
+      "elements": [
+        "drishti-button",
+        "drishti-button-group",
+        "drishti-combobox",
+        "drishti-file-drop",
+        "drishti-multiselect",
+        "drishti-nav-list",
+        "drishti-select",
+        "drishti-split",
+        "drishti-switch",
+        "drishti-tabs",
+        "drishti-tree-picker"
+      ]
+    },
+    "drishti-inputs-dates": {
+      "title": "Business-date and range pickers with holiday calendars; time and date-and-time pickers",
+      "summary": "Date, date-range, time and date-time pickers with holiday calendars",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-inputs-core"
+      ],
+      "css": [
+        "elements/drishti-inputs-dates/drishti_inputs-dates.css",
+        "elements/drishti-inputs-dates/drishti_inputs-dates-time.css"
+      ],
+      "elements": [
+        "drishti-date",
+        "drishti-date-range",
+        "drishti-datetime",
+        "drishti-time"
+      ]
+    },
+    "drishti-inputs-filters": {
+      "title": "The filter bar, the query builder and the what-if controls",
+      "summary": "The filter bar, the query builder and the what-if controls",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-inputs-core",
+        "drishti-inputs-dates"
+      ],
+      "css": [
+        "elements/drishti-inputs-filters/drishti_inputs-filters.css",
+        "elements/drishti-inputs-filters/drishti_inputs-filters-query.css"
+      ],
+      "elements": [
+        "drishti-filter-bar"
+      ]
+    },
+    "drishti-inputs-forms": {
+      "title": "Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded",
+      "summary": "Forms from a schema, the guarded action, column mapping, a page's own fields upgraded",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-core",
+        "drishti-inputs-core",
+        "drishti-inputs-dates",
+        "drishti-inputs-code"
+      ],
+      "css": [
+        "elements/drishti-inputs-forms/drishti_inputs-forms.css",
+        "elements/drishti-inputs-forms/drishti_inputs-forms-fields.css",
+        "elements/drishti-inputs-forms/drishti_inputs-forms-live.css",
+        "elements/drishti-inputs-forms/drishti_inputs-forms-map.css"
+      ],
+      "elements": [
+        "drishti-column-map",
+        "drishti-form"
+      ]
     },
     "drishti-grid": {
       "title": "The grid: its engine (columns, row models, virtual scrolling, pivot, selection, export, keyboard) and its look (Grid and <drishti-grid> in three layouts and three densities), cell editing with undo, paste, write-back and four eyes, and the AG Grid-style adapter (createGridFromAgOptions)",
