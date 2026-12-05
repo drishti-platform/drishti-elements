@@ -1,0 +1,2 @@
+# Modules of 3.6.0 (elements/<library>/src/<file>.js) a package may change or split, one per line, with the package after a #.
+# Empty at 3.6.0. A module is listed in the package that changes it and the line is never left behind it: the list is the plan's "Changes" column.

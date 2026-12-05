@@ -1,0 +1,327 @@
+{
+ "drishti-chart": {
+  "ce": [
+   "drishti-chart"
+  ],
+  "elements": [
+   "chart"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-chart"
+  ]
+ },
+ "drishti-chart:geo": {
+  "elements": [
+   "chart_geo"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-chart:geo"
+  ]
+ },
+ "drishti-chart:report": {
+  "elements": [
+   "chart_report"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-chart:report"
+  ]
+ },
+ "drishti-core": {
+  "drishti": [
+   "GridKeys",
+   "basePath",
+   "elements",
+   "resize",
+   "routePath",
+   "url"
+  ],
+  "elements": [
+   "base",
+   "core",
+   "libs",
+   "load"
+  ],
+  "errors": [],
+  "globals": [
+   "drishti_route",
+   "drishti_url"
+  ],
+  "libs": [
+   "drishti-core"
+  ],
+  "listeners": {
+   "window:auxclick": 1,
+   "window:click": 1,
+   "window:contextmenu": 1,
+   "window:dblclick": 1,
+   "window:mousedown": 1,
+   "window:mousemove": 1,
+   "window:mouseup": 1,
+   "window:pointerdown": 1,
+   "window:pointerup": 1,
+   "window:touchcancel": 1,
+   "window:touchend": 1,
+   "window:touchstart": 1
+  },
+  "obs": {
+   "MutationObserver": 2
+  }
+ },
+ "drishti-data": {
+  "elements": [
+   "data"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-data"
+  ]
+ },
+ "drishti-designer": {
+  "ce": [
+   "drishti-layout-canvas",
+   "drishti-palette",
+   "drishti-inspector",
+   "drishti-outline",
+   "drishti-yaml-pane",
+   "drishti-designer-shell"
+  ],
+  "drishti": [
+   "yaml"
+  ],
+  "elements": [
+   "designer"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-designer"
+  ]
+ },
+ "drishti-events": {
+  "elements": [
+   "events"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-events"
+  ]
+ },
+ "drishti-events:inspector": {
+  "elements": [
+   "events_inspector"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-events:inspector"
+  ]
+ },
+ "drishti-events:mock": {
+  "elements": [
+   "events_mock"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-events:mock"
+  ]
+ },
+ "drishti-events:worker": {
+  "elements": [
+   "events_worker"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-events:worker"
+  ]
+ },
+ "drishti-graph": {
+  "ce": [
+   "drishti-graph"
+  ],
+  "elements": [
+   "graph"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-graph"
+  ]
+ },
+ "drishti-grid": {
+  "ce": [
+   "drishti-grid"
+  ],
+  "elements": [
+   "grid"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-grid"
+  ]
+ },
+ "drishti-inputs": {
+  "ce": [
+   "drishti-date",
+   "drishti-date-range",
+   "drishti-time",
+   "drishti-datetime",
+   "drishti-tree-picker",
+   "drishti-multiselect",
+   "drishti-combobox",
+   "drishti-select",
+   "drishti-form",
+   "drishti-file-drop",
+   "drishti-filter-bar",
+   "drishti-code",
+   "drishti-code-diff",
+   "drishti-switch",
+   "drishti-button",
+   "drishti-button-group",
+   "drishti-split",
+   "drishti-tabs",
+   "drishti-nav-list",
+   "drishti-column-map"
+  ],
+  "elements": [
+   "inputs"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-inputs"
+  ],
+  "obs": {
+   "MutationObserver": 1
+  }
+ },
+ "drishti-inputs:approval": {
+  "elements": [
+   "inputs_approval"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-inputs:approval"
+  ]
+ },
+ "drishti-tree": {
+  "ce": [
+   "drishti-tree",
+   "drishti-spans"
+  ],
+  "elements": [
+   "tree"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-tree"
+  ]
+ },
+ "drishti-tree:sequence": {
+  "ce": [
+   "drishti-sequence"
+  ],
+  "elements": [
+   "tree_sequence"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-tree:sequence"
+  ]
+ },
+ "drishti-views": {
+  "ce": [
+   "elements-view",
+   "drishti-inert"
+  ],
+  "elements": [
+   "views"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-views"
+  ]
+ },
+ "drishti-views:board": {
+  "elements": [
+   "views_board"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-views:board"
+  ]
+ },
+ "drishti-views:dense": {
+  "elements": [
+   "views_dense"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-views:dense"
+  ]
+ },
+ "drishti-views:icons": {
+  "elements": [
+   "views_icons"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-views:icons"
+  ]
+ },
+ "drishti-views:makers": {
+  "elements": [
+   "views_makers"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-views:makers"
+  ]
+ },
+ "drishti-views:overlays": {
+  "elements": [
+   "views_overlays"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-views:overlays"
+  ]
+ },
+ "drishti-views:pages": {
+  "elements": [
+   "views_pages"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-views:pages"
+  ]
+ },
+ "drishti-views:shell": {
+  "ce": [
+   "elements-shell"
+  ],
+  "elements": [
+   "views_shell"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-views:shell"
+  ]
+ },
+ "drishti-views:tabletools": {
+  "elements": [
+   "views_tabletools"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-views:tabletools"
+  ]
+ },
+ "drishti-views:threads": {
+  "elements": [
+   "views_threads"
+  ],
+  "errors": [],
+  "libs": [
+   "drishti-views:threads"
+  ]
+ }
+}

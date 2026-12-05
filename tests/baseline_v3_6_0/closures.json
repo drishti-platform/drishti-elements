@@ -1,0 +1,182 @@
+{
+ "drishti-chart": {
+  "bundle": 310829,
+  "closure_css": 110541,
+  "closure_engine": 1121883,
+  "closure_js": 878849,
+  "parts": {
+   "geo": {
+    "css": 0,
+    "js": 13589
+   },
+   "report": {
+    "css": 0,
+    "js": 66634
+   }
+  },
+  "requires": [
+   "drishti-core",
+   "drishti-inputs"
+  ]
+ },
+ "drishti-core": {
+  "bundle": 239246,
+  "closure_css": 58168,
+  "closure_engine": 0,
+  "closure_js": 239246,
+  "parts": {},
+  "requires": []
+ },
+ "drishti-data": {
+  "bundle": 75990,
+  "closure_css": 58168,
+  "closure_engine": 0,
+  "closure_js": 315236,
+  "parts": {},
+  "requires": [
+   "drishti-core"
+  ]
+ },
+ "drishti-designer": {
+  "bundle": 146101,
+  "closure_css": 186572,
+  "closure_engine": 1121883,
+  "closure_js": 1766341,
+  "parts": {},
+  "requires": [
+   "drishti-core",
+   "drishti-inputs",
+   "drishti-chart",
+   "drishti-grid",
+   "drishti-tree"
+  ]
+ },
+ "drishti-events": {
+  "bundle": 198756,
+  "closure_css": 59571,
+  "closure_engine": 0,
+  "closure_js": 438002,
+  "parts": {
+   "inspector": {
+    "css": 3431,
+    "js": 17449
+   },
+   "mock": {
+    "css": 0,
+    "js": 22213
+   },
+   "worker": {
+    "css": 0,
+    "js": 2425
+   }
+  },
+  "requires": [
+   "drishti-core"
+  ]
+ },
+ "drishti-graph": {
+  "bundle": 170832,
+  "closure_css": 164151,
+  "closure_engine": 1121883,
+  "closure_js": 1625137,
+  "parts": {},
+  "requires": [
+   "drishti-core",
+   "drishti-inputs",
+   "drishti-chart",
+   "drishti-grid"
+  ]
+ },
+ "drishti-grid": {
+  "bundle": 575456,
+  "closure_css": 149266,
+  "closure_engine": 1121883,
+  "closure_js": 1454305,
+  "parts": {},
+  "requires": [
+   "drishti-core",
+   "drishti-inputs",
+   "drishti-chart"
+  ]
+ },
+ "drishti-inputs": {
+  "bundle": 328774,
+  "closure_css": 91571,
+  "closure_engine": 0,
+  "closure_js": 568020,
+  "parts": {
+   "approval": {
+    "css": 3800,
+    "js": 25354
+   }
+  },
+  "requires": [
+   "drishti-core"
+  ]
+ },
+ "drishti-tree": {
+  "bundle": 165935,
+  "closure_css": 169584,
+  "closure_engine": 1121883,
+  "closure_js": 1620240,
+  "parts": {
+   "sequence": {
+    "css": 5905,
+    "js": 41067
+   }
+  },
+  "requires": [
+   "drishti-core",
+   "drishti-inputs",
+   "drishti-chart",
+   "drishti-grid"
+  ]
+ },
+ "drishti-views": {
+  "bundle": 303873,
+  "closure_css": 96930,
+  "closure_engine": 0,
+  "closure_js": 543119,
+  "parts": {
+   "board": {
+    "css": 3854,
+    "js": 26990
+   },
+   "dense": {
+    "css": 0,
+    "js": 7206
+   },
+   "icons": {
+    "css": 0,
+    "js": 181922
+   },
+   "makers": {
+    "css": 0,
+    "js": 57712
+   },
+   "overlays": {
+    "css": 5353,
+    "js": 26490
+   },
+   "pages": {
+    "css": 5394,
+    "js": 22603
+   },
+   "shell": {
+    "css": 24617,
+    "js": 47242
+   },
+   "tabletools": {
+    "css": 0,
+    "js": 9694
+   },
+   "threads": {
+    "css": 3239,
+    "js": 29277
+   }
+  },
+  "requires": [
+   "drishti-core"
+  ]
+ }
+}
