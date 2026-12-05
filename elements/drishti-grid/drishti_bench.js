@@ -74,6 +74,26 @@
     return { ms: ms, maxGapMs: max };
   };
 
+
+  /** E06: builds the grid over an empty columnar model and fills it from an Arrow stream the page fetches from url and then hands on in `chunks` pieces a delay apart
+   *  (a throttled stream); reports what was on screen when the first rows were drawn and how many chunks had been sent by then. */
+  B.stream = async function (url, chunks, delay) {
+    await script('../../vendor/apache-arrow/21.1.0/Arrow.es2015.min.js');
+    const A = window.Arrow, bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
+    const size = Math.ceil(bytes.length / chunks), state = { sent: 0, chunks: Math.ceil(bytes.length / size) };
+    let at = 0;
+    const body = new ReadableStream({ async pull(c) { await new Promise((r) => setTimeout(r, delay)); if (at >= bytes.length) { c.close(); return; } c.enqueue(bytes.subarray(at, at + size)); at += size; state.sent++; } });
+    host.textContent = '';
+    grid = new window.Drishti.elements.grid.Grid(host, { columns: [{ field: 'id', type: 'number' }, { field: 'desk' }, { field: 'qty', type: 'number' }, { field: 'big' }], layout: 'terminal', density: 'compact', rowModel: 'columnar', rows: [] });
+    B.grid = grid;
+    const rm = grid.model.rowModel, seen = { firstDrawnSent: null, firstRows: 0 };
+    const watch = setInterval(() => { if (seen.firstDrawnSent === null && host.querySelector('.dg-row')) { seen.firstDrawnSent = state.sent; seen.firstRows = rm.rowCount(); } }, 5);
+    const done = rm.stream(body, { Arrow: A });
+    B.streamDone = done;
+    await done; await settle(); clearInterval(watch);
+    return { firstDrawnSent: seen.firstDrawnSent, firstRows: seen.firstRows, chunks: state.chunks, rows: rm.rowCount(), masked: host.querySelectorAll('.dg-row .dg-cell .drishti-mask').length };
+  };
+
   /** Fetches the Arrow file and makes the rows (views over the columns as the product does, or plain objects). */
   B.load = async function () {
     const t = performance.now();
@@ -90,7 +110,8 @@
   };
 
   /** The grid's data options: the rows (views or objects) with their id, or the columnar table. */
-  const source = () => (FORM === 'columnar' ? Object.assign(q.get('worker') === '0' ? { worker: false } : q.get('worker') === '1' ? { worker: true } : {},  { rowModel: 'columnar', table: table, idField: 'trade_id' }) : { rows: rows, getRowId: (r) => r.trade_id });
+  const page = () => (q.get('pagination') ? { pagination: { pageSize: +q.get('pagination') } } : {});
+  const source = () => Object.assign(page(), FORM === 'columnar' ? Object.assign(q.get('worker') === '0' ? { worker: false } : q.get('worker') === '1' ? { worker: true } : {},  { rowModel: 'columnar', table: table, idField: 'trade_id' }) : { rows: rows, getRowId: (r) => r.trade_id });
   const columns = () => TEXTS.concat(DATES, NUMS).map((f) => ({ field: f, header: f, type: DATES.indexOf(f) >= 0 ? 'date' : NUMS.indexOf(f) >= 0 ? 'number' : 'text',
     width: 110, aggFunc: NUMS.indexOf(f) >= 0 ? 'sum' : undefined }));
 
