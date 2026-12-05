@@ -1,0 +1,16 @@
+{
+  "name": "drishti-grid-ag",
+  "title": "The AG Grid-style adapter: AG's grid options, column definitions, events and API (createGridFromAgOptions) translated onto the grid",
+  "summary": "An AG Grid-style adapter over the grid",
+  "requires": [
+    "drishti-core",
+    "drishti-grid-model",
+    "drishti-grid-view"
+  ],
+  "css": [],
+  "budget": {
+    "js": 83000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 2
+}

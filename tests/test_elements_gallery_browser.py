@@ -101,7 +101,8 @@ def test_the_playground_draws_every_component_with_clean_aria_and_its_code(brows
         assert await pg.get_attribute(".gx", "data-mode") == "playground"                  # A is the default
         demos = await pg.evaluate("() => window.__gallery.demos.map((d) => ({ id: d.id, library: d.library, kind: d.kind, ag: !!d.ag }))")
         libs = await pg.evaluate("() => window.__gallery.cat.libraries.map((l) => l.name)")
-        assert {d["library"] for d in demos} == set(libs)                                   # every library of the manifest has its pages
+        held = {m for lib in json.loads((STATIC / "elements" / "drishti_elements.json").read_text(encoding="utf-8"))["libraries"].values() for m in lib.get("legacy") or []}
+        assert {d["library"] for d in demos} == set(libs) - held                            # every library of the manifest has its pages (those a pack holds have the old name's, until M16)
         assert len(demos) >= 20
         nav = await pg.eval_on_selector_all(".gx-nav-item[data-c]", "els => els.map((e) => e.dataset.c)")
         assert [d["id"] for d in demos] == [n for n in nav if n in {d["id"] for d in demos}]

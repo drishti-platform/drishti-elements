@@ -27,6 +27,7 @@
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
     throw new Error("drishti-data" + ' needs ' + name + ': load it first (Drishti.elements.load)');
   };
+  if (libs["drishti-data"]) { if (typeof module === 'object' && module) { module.exports = libs["drishti-data"]; } return; }
   var api = factory(lib);
   libs["drishti-data"] = api; E["data"] = api;
   if (typeof module === 'object' && module && module.exports) { module.exports = api; }

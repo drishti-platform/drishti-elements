@@ -76,8 +76,12 @@ def symbols(syms: list[dict]) -> list[dict]:
 
 def constants(src: Path) -> dict[str, list[str]]:
     """The string lists a library exports frozen (its events, layouts, modes): the gallery listens to and offers exactly these."""
+    return constants_of(sorted(src.glob("*.js")))
+
+
+def constants_of(files: list[Path]) -> dict[str, list[str]]:
     out = {}
-    for f in sorted(src.glob("*.js")):
+    for f in files:
         for m in FROZEN.finditer(f.read_text(encoding="utf-8")):
             values = STRING.findall(m.group(2))
             if values and not re.search(r"[{\[]", m.group(2)):
@@ -149,7 +153,7 @@ def unquote(s: str) -> str:
 def ag_mapping(grid_src: Path) -> dict:
     """The AG Grid-style adapter's mapping: its one home is the code (drishti_grid-ag-map.js: AG_MAPPING and AG_NOT_COVERED), read here
     for the gallery and the migration guide's generated table; built when the grid's entry exports createGridFromAgOptions."""
-    index, code = grid_src / "drishti_index.js", grid_src / "drishti_grid-ag-map.js"
+    index, code = grid_src / "drishti_index.js", grid_src / "drishti_grid-ag-map.js"   # the adapter library's src
     built = index.is_file() and re.search(r"\bcreateGridFromAgOptions\b", index.read_text(encoding="utf-8")) is not None
     text = code.read_text(encoding="utf-8") if code.is_file() else ""
     rows = [{"ag": unquote(m.group(1)), "state": m.group(2), "drishti": unquote(m.group(3))} for m in AG_ROW.finditer(text)]
@@ -170,6 +174,9 @@ def ag_guide_table(ag: dict) -> str:
 def catalogue(root: Path, manifest: dict, libs: list[tuple[str, dict, list[dict], list[dict]]]) -> dict:
     elements = root / "elements"
     tests = tests_of(root)
+    for n, spec in manifest["libraries"].items():                    # the tests of an old name are the tests of the libraries its pack holds
+        for member in spec.get("legacy") or []:
+            tests.setdefault(member, tests.get(n, {"node": 0, "files": [], "browser": []}))
     logs = changelog(root, [n for n, *_ in libs])
     out = []
     for name, spec, syms, types in libs:
@@ -178,21 +185,25 @@ def catalogue(root: Path, manifest: dict, libs: list[tuple[str, dict, list[dict]
         short = name[len("drishti-"):].replace("-", "_")
         bundle = folder / f"drishti_{short}.js"
         text = bundle.read_text(encoding="utf-8").replace("\r\n", "\n") if bundle.is_file() else ""
+        srcs = [f for f in sorted(entry.parent.glob("*.js"))]           # a legacy name's modules and constants are those of the libraries it holds
+        for member in spec.get("legacy") or []:
+            srcs += [f for f in sorted((elements / member / "src").glob("*.js")) if f.name != "drishti_index.js"]
+        srcs.sort(key=lambda f: f.name)
         server = "licence" if spec.get("module") else ("server" if spec.get("server") else "none")
         out.append({
             "name": name, "title": spec.get("title", ""), "requires": spec.get("requires", []),
             "module": spec.get("module"), "server": server, "global": f"Drishti.elements.{short}",
             "bundle": {"path": f"{name}/{bundle.name}", "bytes": len(text.encode("utf-8")), "lines": text.count("\n")},
             "tests": tests.get(name, {"node": 0, "files": [], "browser": []}),
-            "modules": [{"file": f.name, "about": module_about(f.read_text(encoding="utf-8"))} for f in sorted(entry.parent.glob("*.js"))],
+            "modules": [{"file": f.name, "about": module_about(f.read_text(encoding="utf-8"))} for f in srcs],
             "symbols": symbols(syms),
             "types": [{"name": t["name"], "type": t["type"], "module": Path(t["module"]).name, "desc": t["doc"]["desc"],
                        "props": [prop(p) for p in (t["doc"]["props"] or t["doc"]["params"])]} for t in types],
-            "constants": constants(entry.parent),
+            "constants": constants_of(srcs),
             "changelog": logs.get(name, []),
         })
     return {"elements": manifest.get("elements"), "libraries": out,
-            "agGrid": ag_mapping(elements / "drishti-grid" / "src")}
+            "agGrid": ag_mapping(elements / "drishti-grid-ag" / "src")}
 
 
 def script(cat: dict, header: str) -> str:

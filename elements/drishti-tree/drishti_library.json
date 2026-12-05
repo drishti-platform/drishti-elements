@@ -1,0 +1,32 @@
+{
+  "name": "drishti-tree",
+  "title": "The tree: hierarchies as an org chart, an indented tree with measures (on drishti-grid's tree data), a sunburst and an icicle; expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA",
+  "summary": "Hierarchies as a tree grid, an org chart, a sunburst or an icicle, with measures and an edit mode, and sequence diagrams",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-inputs",
+    "drishti-grid"
+  ],
+  "css": [
+    "elements/drishti-tree/drishti_tree.css",
+    "elements/drishti-grid/drishti_grid.css"
+  ],
+  "parts": {
+    "sequence": {
+      "file": "drishti_tree-sequence.js",
+      "entry": "src/drishti_sequence.js",
+      "css": [
+        "elements/drishti-tree/drishti_tree-sequence.css"
+      ],
+      "budget": {
+        "js": 60000,
+        "css": 6500
+      }
+    }
+  },
+  "indexOrder": 3,
+  "budget": {
+    "js": 170000
+  }
+}

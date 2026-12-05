@@ -31,7 +31,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elements"))
 import elements_catalogue  # noqa: E402
+import manifest as manifest_reader  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 ELEMENTS = ROOT / "elements"
@@ -126,6 +128,8 @@ def exports_of(entry: Path) -> list[tuple[str, Path]]:
     """(name, module) for every name the entry re-exports, in order (the module that declares it); plus the entry's own declarations."""
     text = entry.read_text(encoding="utf-8")
     out = []
+    for m in re.finditer(r"^export\s*\*\s*from\s*'([^']+)'", text, re.M):                      # a legacy name's entry: everything its members export
+        out += exports_of((entry.parent / m.group(1)).resolve())
     for m in EXPORT_LIST.finditer(text):
         for part in m.group(1).split(","):
             part = part.strip()
@@ -262,7 +266,7 @@ def render_fn(d: dict, out: list[str]) -> None:
 
 def render(libs: list[tuple[str, dict, list[dict], list[dict]]]) -> str:
     out = ["<!--", *[f"  {ln}".rstrip() for ln in HEADER.splitlines()], "-->", "",
-           "# Drishti Elements " + json.loads((ELEMENTS / "drishti_elements.json").read_text(encoding="utf-8"))["elements"] + ": the API reference", "",
+           "# Drishti Elements " + manifest_reader.load(ELEMENTS)["elements"] + ": the API reference", "",
            "Generated from the libraries' typed JSDoc by `python3 tools/docs/elements_api.py` (do not edit; `--check` refuses a stale copy or a",
            "public symbol without a typed comment). Every library is ES modules under `elements/<library>/src/` and",
            "one bundled file next to them; a page loads drishti-core and then `Drishti.elements.load('<library>')`. Every library has the one Elements",
@@ -278,6 +282,11 @@ def render(libs: list[tuple[str, dict, list[dict], list[dict]]]) -> str:
         out.append(f"Bundle `elements/{name}/drishti_{name[len('drishti-'):].replace('-', '_')}.js`, global "
                    f"`Drishti.elements.{name[len('drishti-'):].replace('-', '_')}`" + (f"; requires {', '.join(spec['requires'])}" if spec.get("requires") else "") + ".")
         out.append("")
+        if spec.get("legacy"):                                    # an old name documents nothing twice: its names are its members'
+            out.append("The old name of " + ", ".join(f"[{m}](#{m})" for m in spec["legacy"]) + ": one file holding them all, with the names they export together "
+                       "(documented there, once).")
+            out.append("")
+            continue
         by_module: dict[str, list[dict]] = {}
         for s in syms:
             by_module.setdefault(s["module"], []).append(s)
@@ -342,19 +351,22 @@ def libraries_table(manifest: dict) -> str:
 
 
 def build() -> tuple[str, list[str], str, str, str]:
-    manifest = json.loads((ELEMENTS / "drishti_elements.json").read_text(encoding="utf-8"))
+    manifest = manifest_reader.load(ELEMENTS)
     problems: list[str] = []
     libs = []
     for name, spec in manifest["libraries"].items():
         entry = (ELEMENTS / name / spec["entry"]).resolve()
         syms = []
-        entries = [entry] + [(ELEMENTS / name / p["entry"]).resolve() for p in (spec.get("parts") or {}).values()]   # its parts' too
+        entries = [entry] + [(ELEMENTS / name / p["entry"]).resolve() for p in (spec.get("parts") or {}).values() if p.get("entry")]   # its parts' too (an alias part has the declarations of its libraries)
         for e in entries:
             for sym_name, module in exports_of(e):
                 s = symbol(sym_name, module, problems)
                 if s:
                     syms.append(s)
-        libs.append((name, spec, syms, typedefs(entry.parent)))
+        types = typedefs(entry.parent)
+        for member in spec.get("legacy") or []:                  # a legacy name documents what its members do, as it did before they were cut
+            types += typedefs((ELEMENTS / member / "src").resolve())
+        libs.append((name, spec, syms, types))
     cat_data = elements_catalogue.catalogue(ROOT, manifest, libs)
     cat = elements_catalogue.script(cat_data, HEADER)
     guide = AG_GUIDE.read_text(encoding="utf-8") if AG_GUIDE.is_file() else ""

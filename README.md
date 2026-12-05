@@ -32,7 +32,12 @@ client, trees, graphs and a designer kit. No framework, no build step, no CDN, a
 |---|---|---|
 | [`drishti-core`](docs/API.md#drishti-core) | Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader | nothing |
 | [`drishti-inputs`](docs/API.md#drishti-inputs) | Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part | `drishti-core` |
-| [`drishti-grid`](docs/API.md#drishti-grid) | The grid and its pivot: virtual rows, tree data, ranges, editing, live sets, export, an AG Grid-style adapter | `drishti-core`, `drishti-inputs`, `drishti-chart` |
+| [`drishti-grid`](docs/API.md#drishti-grid) | The grid and its pivot: virtual rows, tree data, ranges, editing, live sets, export, an AG Grid-style adapter | `drishti-core`, `drishti-inputs`, `drishti-chart`, `drishti-tables`, `drishti-grid-model`, `drishti-grid-view`, `drishti-grid-ag`, `drishti-grid-live` |
+| [`drishti-grid-ag`](docs/API.md#drishti-grid-ag) | An AG Grid-style adapter over the grid | `drishti-core`, `drishti-grid-model`, `drishti-grid-view` |
+| [`drishti-grid-live`](docs/API.md#drishti-grid-live) | A live table: live rows, the record panel and live editing | `drishti-core`, `drishti-inputs`, `drishti-grid-model`, `drishti-grid-view` |
+| [`drishti-grid-model`](docs/API.md#drishti-grid-model) | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `drishti-core` |
+| [`drishti-grid-view`](docs/API.md#drishti-grid-view) | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `drishti-core`, `drishti-inputs`, `drishti-chart`, `drishti-grid-model` |
+| [`drishti-tables`](docs/API.md#drishti-tables) | A page's own tables, sorted, filtered and selected, and the plain renderer | `drishti-core`, `drishti-inputs` |
 | [`drishti-tree`](docs/API.md#drishti-tree) | Hierarchies as a tree grid, an org chart, a sunburst or an icicle, with measures and an edit mode, and sequence diagrams | `drishti-core`, `drishti-inputs`, `drishti-grid` |
 | [`drishti-designer`](docs/API.md#drishti-designer) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `drishti-core`, `drishti-inputs`, `drishti-tree` |
 | [`drishti-data`](docs/API.md#drishti-data) | One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client | `drishti-core` |

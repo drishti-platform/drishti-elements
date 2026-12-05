@@ -1,0 +1,18 @@
+{
+  "name": "drishti-designer",
+  "title": "The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review)",
+  "summary": "The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-core",
+    "drishti-inputs",
+    "drishti-tree"
+  ],
+  "css": [
+    "elements/drishti-designer/drishti_designer.css"
+  ],
+  "indexOrder": 4,
+  "budget": {
+    "js": 170000
+  }
+}

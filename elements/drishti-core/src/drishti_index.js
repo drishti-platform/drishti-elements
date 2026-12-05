@@ -50,7 +50,9 @@ export { fuzzyScore, rankCommands, keymapCommands, CommandPalette, bindPaletteKe
 export { DockModel, Dock, workspaceStore } from './drishti_dock.js';
 export { SelectionHistory, SelectionChip } from './drishti_selection-chip.js';
 export { openDialog, closeDialog, openDrawer, ToastTray, toast } from './drishti_overlay.js';
-export { configure, endpoint, register, manifest, ELEMENTS_VERSION, libraryVersion, requirements, loaded, load, loadPart, refused, staticUrl, loadScript, loadStyle } from './drishti_loader.js';
+export { configure, endpoint, register, manifest, ELEMENTS_VERSION, libraryVersion, requirements, loaded, load, loadPart, refused, staticUrl, loadScript, loadStyle, providerLibraries } from './drishti_loader.js';
+export { provide, provided, need, providers } from './drishti_registry.js';
+export { defineWords, language, setLanguage, words } from './drishti_words.js';
 export { isBlank, searchWords, hasWords, compareValues, compareRows, cycleSort, passes, rowFilter, filterWords, filterRows, textSortKey,
   compareTextKeys } from './drishti_filters.js';
 export { AGG_FUNCS, aggFunc, registerAggFunc, unregisterAggFunc, aggregate, isMasked, mergeMasks } from './drishti_aggregate.js';

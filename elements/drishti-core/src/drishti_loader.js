@@ -20,7 +20,10 @@
    drishti-core's bundle was loaded from, or configure({base}). The manifest is generated from drishti_elements.json by the build.
    A library ships with a module (a domain library with its module; core: every installation). Where the page says which modules are on for
    the person (configure({modules}), else the page's <meta name="drishti-modules" content="banking economy">), a library of another
-   module is refused, and so is every library that requires it; with nothing said (a page without a Drishti server) every library loads. */
+   module is refused, and so is every library that requires it; with nothing said (a page without a Drishti server) every library loads.
+   A library of the manifest may be a legacy PACK (`legacy`: the fine libraries its one file holds, ahead of the old name's own stub): load()
+   of its name fetches that one file, so the libraries it holds are not fetched again; the registry points a library provides
+   (`provides`) are what need() follows. */
 import { MANIFEST } from './drishti_manifest.js';
 import { url } from './drishti_base.js';
 
@@ -61,19 +64,34 @@ export function endpoint(name) { return state.endpoints[name] ? url(state.endpoi
  * Registers a library that lives outside the manifest (a host's own, or a domain module's): the loader loads it, orders it after what it
  * requires and refuses it by the same rules as the manifest's libraries.
  * @param {string} name for example "drishti-extra"
- * @param {{base: string, entry: string, bundle: string, requires: string[], css: string[], scripts: string[], module: string}} o base: the folder
+ * @param {{base: string, entry: string, bundle: string, requires: string[], uses: string[], provides: Object<string, string[]>, legacy: string[], css: string[], scripts: string[], module: string}} o base: the folder
  *   holding the bundle (default: the elements folder); bundle: the file below it ("drishti-extra/drishti_extra.js", `entry` is the same
- *   thing under its older name); requires: library names; css and scripts: addresses below the static root; module: the module it belongs to
+ *   thing under its older name); requires: library names; uses: libraries it may load by name at run time; provides: the registry
+ *   points and names it adds as it loads ({"views.kind": ["gauge"]}), which need() follows to it; legacy: the libraries its one file holds (a pack, so they are not fetched again); css and scripts: addresses below the static root; module: the module it belongs to
  * @returns {void}
  */
 export function register(name, o) {
   o = o || {};
   const bundle = o.bundle || o.entry;
   if (!bundle) { throw new Error('register ' + name + ': the bundle (the file that registers the library) is required'); }
-  state.extra[name] = { bundle: bundle, requires: o.requires || [], css: o.css || [], scripts: o.scripts || [], module: o.module || 'core', own: o.base || null };
+  state.extra[name] = { bundle: bundle, requires: o.requires || [], uses: o.uses || [], provides: o.provides || {}, legacy: o.legacy || [], css: o.css || [], scripts: o.scripts || [], module: o.module || 'core', own: o.base || null };
 }
 
 function lib(name) { return MANIFEST.libraries[name] || state.extra[name]; }
+
+/**
+ * Who provides the names of a registry point, from the manifest and from register(): { name: [libraries] }. Reads the table, loads nothing.
+ * @param {string} point for example "tree.layout"
+ * @returns {Object<string, string[]>}
+ */
+export function providerLibraries(point) {
+  const out = {};
+  Object.keys(MANIFEST.libraries).concat(Object.keys(state.extra)).forEach((n) => {
+    const l = lib(n), names = l && l.provides && l.provides[point];
+    (names || []).forEach((x) => { (out[x] = out[x] || []).push(n); });
+  });
+  return out;
+}
 
 function modulesOn() {
   if (state.modules) { return state.modules; }
@@ -132,7 +150,8 @@ export function requirements(name) {
     const l = lib(n);
     if (!l) { throw new Error('there is no library ' + n + ' (it has ' + Object.keys(MANIFEST.libraries).concat(Object.keys(state.extra)).join(', ') + ')'); }
     if (trail.indexOf(n) >= 0) { throw new Error('libraries require each other: ' + trail.concat([n]).join(' -> ')); }
-    l.requires.forEach((r) => visit(r, trail.concat([n])));
+    const held = l.legacy || [];
+    l.requires.forEach((r) => { if (held.indexOf(r) < 0) { visit(r, trail.concat([n])); } });
     if (out.indexOf(n) < 0) { out.push(n); }
   };
   visit(name, []);
@@ -234,6 +253,9 @@ export function loadPart(name, part) {
   const key = name + ':' + part, l = lib(name), p = l && l.parts && l.parts[part];
   if (!p) { return Promise.reject(new Error('loadPart: ' + name + ' has no part ' + part)); }
   if (loaded(key)) { return Promise.resolve(loaded(key)); }
+  if (p.alias) {
+    return load(name).then(() => load(p.alias)).then((apis) => alias(key, name, part, apis));
+  }
   return load(name).then(() => {
     const doc = root().document;
     if (doc && doc.head) { (p.css || []).forEach((c) => addCss(doc, staticBase() + c + '?v=' + MANIFEST.elements)); }
@@ -242,6 +264,15 @@ export function loadPart(name, part) {
     if (!loaded(key)) { throw new Error(key + ' loaded but did not register itself'); }
     return loaded(key);
   });
+}
+
+function alias(key, name, part, apis) {
+  const E = registry();
+  if (E.libs[key]) { return E.libs[key]; }
+  const union = {};
+  apis.forEach((a) => Object.keys(a).forEach((k) => { if (k !== 'library' && k !== 'version' && k !== 'install') { union[k] = a[k]; } }));
+  E.libs[key] = E[name.replace(/^drishti-/, '').replace(/-/g, '_') + '_' + part] = Object.freeze(Object.assign({ library: key, version: MANIFEST.elements }, union));
+  return E.libs[key];
 }
 
 /**

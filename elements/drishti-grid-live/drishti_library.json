@@ -1,0 +1,19 @@
+{
+  "name": "drishti-grid-live",
+  "title": "The live set: live rows over a server table (windows, patches, versions), the record panel, live editing with undo, write-back and four eyes, and the LiveSetGrid that shows them",
+  "summary": "A live table: live rows, the record panel and live editing",
+  "requires": [
+    "drishti-core",
+    "drishti-inputs",
+    "drishti-grid-model",
+    "drishti-grid-view"
+  ],
+  "css": [
+    "elements/drishti-grid-live/drishti_grid-live.css"
+  ],
+  "budget": {
+    "js": 78000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 2
+}

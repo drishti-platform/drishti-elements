@@ -32,6 +32,7 @@ import zipfile
 from pathlib import Path
 
 import dts
+import manifest as manifest_reader
 
 ROOT = Path(__file__).resolve().parents[2]
 ELEMENTS = ROOT / "elements"
@@ -71,7 +72,7 @@ class Train:
     """The manifest (``drishti_elements.json``): every library, the one version, requirements and files."""
 
     def __init__(self, manifest_path: Path = MANIFEST):
-        self.raw = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.raw = manifest_reader.load(manifest_path.parent, manifest_path)
         self.version = self.raw["elements"]
         self.libs: dict[str, dict] = self.raw["libraries"]
 
@@ -89,8 +90,10 @@ class Train:
         def visit(n: str, trail: list[str]) -> None:
             if n in trail:
                 raise DistError("libraries require each other: " + " -> ".join(trail + [n]))
+            held = self.libs[n].get("legacy") or []            # a pack holds its members: they are not fetched or packed again
             for r in self.libs[n].get("requires") or []:
-                visit(r, trail + [n])
+                if r not in held:
+                    visit(r, trail + [n])
             if n not in out:
                 out.append(n)
 
@@ -103,6 +106,11 @@ class Train:
         if not out:
             raise DistError("no library named (for example --libs core,grid,chart)")
         return out
+
+    def carried(self, chain: list[str]) -> list[str]:
+        """The libraries of a chain a page loads: those a pack of the chain holds are inside its file, so they are not packed or fetched twice."""
+        held = {m for n in chain for m in self.libs[n].get("legacy") or []}
+        return [n for n in chain if n not in held]
 
 
 # -- the themes: drishti_tokens.css read into blocks ------------------------------------------------------------------------------------
@@ -295,13 +303,13 @@ def library_tree(train: Train, lib: str) -> dict[str, bytes]:
         table = themes()
         for t in theme_names(table):
             out[f"themes/drishti-theme-{t}.css"] = theme_css(t, table).encode("utf-8")
-    d = dts.declarations(lib, (ELEMENTS / lib / spec["entry"]).resolve(), lambda other: f"../{other}/drishti-{short(other)}")
+    d = dts.declarations(lib, (ELEMENTS / lib / spec["entry"]).resolve(), lambda other: f"../{other}/drishti-{short(other)}", spec.get("requires"))
     out[f"elements/{lib}/drishti-{short(lib)}.d.ts"] = (HEADER_CSS + f"/* {lib} {train.version}: TypeScript declarations, generated from the typed JSDoc "
                                                         "by tools/elements/dts.py. */\n" + d).encode("utf-8")
     for part, ps in sorted((spec.get("parts") or {}).items()):   # a part loaded when needed has declarations of its own
-        if ps.get("worker"):
+        if ps.get("worker") or ps.get("alias"):
             continue                                              # a worker's file has nothing for a page to import
-        d = dts.declarations(lib, (ELEMENTS / lib / ps["entry"]).resolve(), lambda other: f"../{other}/drishti-{short(other)}")
+        d = dts.declarations(lib, (ELEMENTS / lib / ps["entry"]).resolve(), lambda other: f"../{other}/drishti-{short(other)}", spec.get("requires"))
         out[f"elements/{lib}/drishti-{short(lib)}-{part}.d.ts"] = (HEADER_CSS + f"/* {lib} {train.version}, its part '{part}' ({ps['file']}): TypeScript "
                                                                    "declarations, generated from the typed JSDoc by tools/elements/dts.py. */\n" + d).encode("utf-8")
     return out

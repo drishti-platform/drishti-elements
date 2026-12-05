@@ -27,6 +27,7 @@
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
     throw new Error("drishti-core" + ' needs ' + name + ': load it first (Drishti.elements.load)');
   };
+  if (libs["drishti-core"]) { if (typeof module === 'object' && module) { module.exports = libs["drishti-core"]; } return; }
   var api = factory(lib);
   libs["drishti-core"] = api; E["core"] = api;
   if (typeof module === 'object' && module && module.exports) { module.exports = api; }
@@ -2838,255 +2839,21 @@
     const MANIFEST = Object.freeze({
       "elements": "3.6.0",
       "libraries": {
-        "drishti-core": {
-          "title": "Formats, theme, API client, events, accessibility, resize, keys, dialogs, drawers and toasts, the filter model every library shares, the element maker and placements, Explain's drawing, chips for list attributes, the CSV writer, reading typed numbers, loading vendored engines",
-          "bundle": "drishti-core/drishti_core.js",
-          "entry": "drishti-core/src/drishti_index.js",
-          "global": "core",
-          "requires": [],
-          "css": [
-            "css/drishti_tokens.css",
-            "css/drishti_resize.css",
-            "css/drishti_chips.css",
-            "css/drishti_states.css",
-            "css/drishti_command-palette.css",
-            "css/drishti_dock.css",
-            "css/drishti_shell.css",
-            "css/drishti_asof.css",
-            "css/drishti_figure.css",
-            "css/drishti_toast.css"
-          ],
-          "scripts": [],
-          "module": "core"
-        },
-        "drishti-inputs": {
-          "title": "Inputs: business-date and range pickers with holiday calendars, the on/off switch, buttons and button groups, the tree picker, the multi-select, the combobox with server type-ahead (on its own field or a page's), forms from a schema (live or embedded, steps, named fields, hooks, custom widgets, time, date-and-time and money) with four eyes, the time and date-and-time pickers, the filter bar, the code editor over CodeMirror, a resizable split pane, tabs, a searchable grouped list and tree, a column-mapping table, and a page's own date fields and checkbox lists upgraded in place",
-          "bundle": "drishti-inputs/drishti_inputs.js",
-          "entry": "drishti-inputs/src/drishti_index.js",
-          "global": "inputs",
-          "requires": [
-            "drishti-core"
-          ],
-          "css": [
-            "elements/drishti-inputs/drishti_inputs.css"
-          ],
-          "scripts": [],
-          "module": "core",
-          "parts": {
-            "approval": {
-              "file": "drishti-inputs/drishti_inputs-approval.js",
-              "css": [
-                "elements/drishti-inputs/drishti_inputs-approval.css"
-              ]
-            }
-          }
-        },
-        "drishti-grid": {
-          "title": "The grid: its engine (columns, row models, virtual scrolling, pivot, selection, export, keyboard) and its look (Grid and <drishti-grid> in three layouts and three densities), cell editing with undo, paste, write-back and four eyes, and the AG Grid-style adapter (createGridFromAgOptions)",
-          "bundle": "drishti-grid/drishti_grid.js",
-          "entry": "drishti-grid/src/drishti_index.js",
-          "global": "grid",
-          "requires": [
-            "drishti-core",
-            "drishti-inputs",
-            "drishti-chart"
-          ],
-          "css": [
-            "elements/drishti-grid/drishti_grid.css",
-            "elements/drishti-chart/drishti_chart.css"
-          ],
-          "scripts": [],
-          "module": "core"
-        },
-        "drishti-tree": {
-          "title": "The tree: hierarchies as an org chart, an indented tree with measures (on drishti-grid's tree data), a sunburst and an icicle; expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA",
-          "bundle": "drishti-tree/drishti_tree.js",
-          "entry": "drishti-tree/src/drishti_index.js",
-          "global": "tree",
-          "requires": [
-            "drishti-core",
-            "drishti-inputs",
-            "drishti-grid"
-          ],
-          "css": [
-            "elements/drishti-tree/drishti_tree.css",
-            "elements/drishti-grid/drishti_grid.css"
-          ],
-          "scripts": [],
-          "module": "core",
-          "parts": {
-            "sequence": {
-              "file": "drishti-tree/drishti_tree-sequence.js",
-              "css": [
-                "elements/drishti-tree/drishti_tree-sequence.css"
-              ]
-            }
-          }
-        },
-        "drishti-designer": {
-          "title": "The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review)",
-          "bundle": "drishti-designer/drishti_designer.js",
-          "entry": "drishti-designer/src/drishti_index.js",
-          "global": "designer",
-          "requires": [
-            "drishti-core",
-            "drishti-inputs",
-            "drishti-tree"
-          ],
-          "css": [
-            "elements/drishti-designer/drishti_designer.css"
-          ],
-          "scripts": [],
-          "module": "core"
-        },
-        "drishti-data": {
-          "title": "Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), backpressure into a grid, and the Arrow client",
-          "bundle": "drishti-data/drishti_data.js",
-          "entry": "drishti-data/src/drishti_index.js",
-          "global": "data",
-          "requires": [
-            "drishti-core"
-          ],
-          "css": [],
-          "scripts": [],
-          "module": "core"
-        },
-        "drishti-chart": {
-          "title": "The chart: one engine-neutral spec over the vendored ECharts (the general kinds, the maps from world to every country's first-level regions, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates; Vega-Lite translated into the spec",
-          "bundle": "drishti-chart/drishti_chart.js",
-          "entry": "drishti-chart/src/drishti_index.js",
-          "global": "chart",
-          "requires": [
-            "drishti-core",
-            "drishti-inputs"
-          ],
-          "css": [
-            "elements/drishti-chart/drishti_chart.css"
-          ],
-          "scripts": [
-            "vendor/echarts/echarts.min.js"
-          ],
-          "module": "core",
-          "parts": {
-            "geo": {
-              "file": "drishti-chart/drishti_chart-geohelper.js",
-              "css": []
-            },
-            "report": {
-              "file": "drishti-chart/drishti_chart-report.js",
-              "css": []
-            }
-          }
-        },
-        "drishti-graph": {
-          "title": "The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel",
-          "bundle": "drishti-graph/drishti_graph.js",
-          "entry": "drishti-graph/src/drishti_index.js",
-          "global": "graph",
-          "requires": [
-            "drishti-core",
-            "drishti-inputs",
-            "drishti-grid"
-          ],
-          "css": [
-            "elements/drishti-graph/drishti_graph.css",
-            "elements/drishti-grid/drishti_grid.css"
-          ],
-          "scripts": [],
-          "module": "core"
-        },
-        "drishti-events": {
-          "title": "Events in the page, across tabs and with a server: topics with wildcards, publish and subscribe, request and reply, streams as async iterators, typed topics and checked kinds, routes between the page, the tabs and a server, the library's own events as $events topics, and one clock for every timer (a test clock in tests)",
-          "bundle": "drishti-events/drishti_events.js",
-          "entry": "drishti-events/src/drishti_index.js",
-          "global": "events",
-          "requires": [
-            "drishti-core"
-          ],
-          "css": [
-            "elements/drishti-events/drishti_events.css"
-          ],
-          "scripts": [],
-          "module": "core",
-          "parts": {
-            "worker": {
-              "file": "drishti-events/drishti_events-worker.js",
-              "css": []
-            },
-            "mock": {
-              "file": "drishti-events/drishti_events-mock.js",
-              "css": []
-            },
-            "inspector": {
-              "file": "drishti-events/drishti_events-inspector.js",
-              "css": [
-                "elements/drishti-events/drishti_events-inspector.css"
-              ]
-            }
-          }
-        },
-        "drishti-views": {
-          "title": "Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the <elements-view> element; the fluent builders of views and frames; the registry of panel kinds",
-          "bundle": "drishti-views/drishti_views.js",
-          "entry": "drishti-views/src/drishti_index.js",
-          "global": "views",
-          "requires": [
-            "drishti-core"
-          ],
-          "css": [
-            "elements/drishti-views/drishti_views.css"
-          ],
-          "scripts": [],
-          "module": "core",
-          "parts": {
-            "threads": {
-              "file": "drishti-views/drishti_views-threads.js",
-              "css": [
-                "elements/drishti-views/drishti_views-threads.css"
-              ]
-            },
-            "board": {
-              "file": "drishti-views/drishti_views-board.js",
-              "css": [
-                "elements/drishti-views/drishti_views-board.css"
-              ]
-            },
-            "makers": {
-              "file": "drishti-views/drishti_views-makers.js",
-              "css": []
-            },
-            "dense": {
-              "file": "drishti-views/drishti_views-dense.js",
-              "css": []
-            },
-            "tabletools": {
-              "file": "drishti-views/drishti_views-tabletools.js",
-              "css": []
-            },
-            "pages": {
-              "file": "drishti-views/drishti_views-pages.js",
-              "css": [
-                "elements/drishti-views/drishti_views-pages.css"
-              ]
-            },
-            "icons": {
-              "file": "drishti-views/drishti_views-icons.js",
-              "css": []
-            },
-            "overlays": {
-              "file": "drishti-views/drishti_views-overlays.js",
-              "css": [
-                "elements/drishti-views/drishti_views-overlays.css"
-              ]
-            },
-            "shell": {
-              "file": "drishti-views/drishti_views-shell.js",
-              "css": [
-                "elements/drishti-views/drishti_views-shell.css"
-              ]
-            }
-          }
-        }
+        "drishti-core": {"title": "Formats, theme, API client, events, accessibility, resize, keys, dialogs, drawers and toasts, the filter model every library shares, the element maker and placements, Explain's drawing, chips for list attributes, the CSV writer, reading typed numbers, loading vendored engines", "bundle": "drishti-core/drishti_core.js", "entry": "drishti-core/src/drishti_index.js", "global": "core", "requires": [], "css": ["css/drishti_tokens.css", "css/drishti_resize.css", "css/drishti_chips.css", "css/drishti_states.css", "css/drishti_command-palette.css", "css/drishti_dock.css", "css/drishti_shell.css", "css/drishti_asof.css", "css/drishti_figure.css", "css/drishti_toast.css"], "scripts": [], "module": "core"},
+        "drishti-inputs": {"title": "Inputs: business-date and range pickers with holiday calendars, the on/off switch, buttons and button groups, the tree picker, the multi-select, the combobox with server type-ahead (on its own field or a page's), forms from a schema (live or embedded, steps, named fields, hooks, custom widgets, time, date-and-time and money) with four eyes, the time and date-and-time pickers, the filter bar, the code editor over CodeMirror, a resizable split pane, tabs, a searchable grouped list and tree, a column-mapping table, and a page's own date fields and checkbox lists upgraded in place", "bundle": "drishti-inputs/drishti_inputs.js", "entry": "drishti-inputs/src/drishti_index.js", "global": "inputs", "requires": ["drishti-core"], "css": ["elements/drishti-inputs/drishti_inputs.css"], "scripts": [], "module": "core", "parts": {"approval": {"file": "drishti-inputs/drishti_inputs-approval.js", "css": ["elements/drishti-inputs/drishti_inputs-approval.css"]}}},
+        "drishti-grid": {"title": "The grid: its engine (columns, row models, virtual scrolling, pivot, selection, export, keyboard) and its look (Grid and <drishti-grid> in three layouts and three densities), cell editing with undo, paste, write-back and four eyes, and the AG Grid-style adapter (createGridFromAgOptions)", "bundle": "drishti-grid/drishti_grid.js", "entry": "drishti-grid/src/drishti_index.js", "global": "grid", "requires": ["drishti-core", "drishti-inputs", "drishti-chart", "drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"], "css": ["elements/drishti-grid/drishti_grid.css", "elements/drishti-chart/drishti_chart.css"], "scripts": [], "module": "core", "legacy": ["drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"]},
+        "drishti-grid-ag": {"title": "The AG Grid-style adapter: AG's grid options, column definitions, events and API (createGridFromAgOptions) translated onto the grid", "bundle": "drishti-grid-ag/drishti_grid_ag.js", "entry": "drishti-grid-ag/src/drishti_index.js", "global": "grid_ag", "requires": ["drishti-core", "drishti-grid-model", "drishti-grid-view"], "css": [], "scripts": [], "module": "core"},
+        "drishti-grid-live": {"title": "The live set: live rows over a server table (windows, patches, versions), the record panel, live editing with undo, write-back and four eyes, and the LiveSetGrid that shows them", "bundle": "drishti-grid-live/drishti_grid_live.js", "entry": "drishti-grid-live/src/drishti_index.js", "global": "grid_live", "requires": ["drishti-core", "drishti-inputs", "drishti-grid-model", "drishti-grid-view"], "css": ["elements/drishti-grid-live/drishti_grid-live.css"], "scripts": [], "module": "core"},
+        "drishti-grid-model": {"title": "The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker", "bundle": "drishti-grid-model/drishti_grid_model.js", "entry": "drishti-grid-model/src/drishti_index.js", "global": "grid_model", "requires": ["drishti-core"], "css": [], "scripts": [], "module": "core", "provides": {"grid.rowModel": ["client", "server"]}},
+        "drishti-grid-view": {"title": "The grid's look: Grid and <drishti-grid> in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views", "bundle": "drishti-grid-view/drishti_grid_view.js", "entry": "drishti-grid-view/src/drishti_index.js", "global": "grid_view", "requires": ["drishti-core", "drishti-inputs", "drishti-chart", "drishti-grid-model"], "css": ["elements/drishti-grid-view/drishti_grid-view.css", "elements/drishti-grid-view/drishti_grid-cells.css", "elements/drishti-chart/drishti_chart.css"], "scripts": [], "module": "core"},
+        "drishti-tables": {"title": "Document tables: a page's own tables sorted, filtered, selected and paged without a grid (docTable, docPivot, enhanceDocTables, consoleTables, rowSelection), and the plain renderer that serves tests and print", "bundle": "drishti-tables/drishti_tables.js", "entry": "drishti-tables/src/drishti_index.js", "global": "tables", "requires": ["drishti-core", "drishti-inputs"], "css": [], "scripts": [], "module": "core"},
+        "drishti-tree": {"title": "The tree: hierarchies as an org chart, an indented tree with measures (on drishti-grid's tree data), a sunburst and an icicle; expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA", "bundle": "drishti-tree/drishti_tree.js", "entry": "drishti-tree/src/drishti_index.js", "global": "tree", "requires": ["drishti-core", "drishti-inputs", "drishti-grid"], "css": ["elements/drishti-tree/drishti_tree.css", "elements/drishti-grid/drishti_grid.css"], "scripts": [], "module": "core", "parts": {"sequence": {"file": "drishti-tree/drishti_tree-sequence.js", "css": ["elements/drishti-tree/drishti_tree-sequence.css"]}}},
+        "drishti-designer": {"title": "The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review)", "bundle": "drishti-designer/drishti_designer.js", "entry": "drishti-designer/src/drishti_index.js", "global": "designer", "requires": ["drishti-core", "drishti-inputs", "drishti-tree"], "css": ["elements/drishti-designer/drishti_designer.css"], "scripts": [], "module": "core"},
+        "drishti-data": {"title": "Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), backpressure into a grid, and the Arrow client", "bundle": "drishti-data/drishti_data.js", "entry": "drishti-data/src/drishti_index.js", "global": "data", "requires": ["drishti-core"], "css": [], "scripts": [], "module": "core"},
+        "drishti-chart": {"title": "The chart: one engine-neutral spec over the vendored ECharts (the general kinds, the maps from world to every country's first-level regions, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates; Vega-Lite translated into the spec", "bundle": "drishti-chart/drishti_chart.js", "entry": "drishti-chart/src/drishti_index.js", "global": "chart", "requires": ["drishti-core", "drishti-inputs"], "css": ["elements/drishti-chart/drishti_chart.css"], "scripts": ["vendor/echarts/echarts.min.js"], "module": "core", "parts": {"geo": {"file": "drishti-chart/drishti_chart-geohelper.js", "css": []}, "report": {"file": "drishti-chart/drishti_chart-report.js", "css": []}}},
+        "drishti-graph": {"title": "The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel", "bundle": "drishti-graph/drishti_graph.js", "entry": "drishti-graph/src/drishti_index.js", "global": "graph", "requires": ["drishti-core", "drishti-inputs", "drishti-grid"], "css": ["elements/drishti-graph/drishti_graph.css", "elements/drishti-grid/drishti_grid.css"], "scripts": [], "module": "core"},
+        "drishti-events": {"title": "Events in the page, across tabs and with a server: topics with wildcards, publish and subscribe, request and reply, streams as async iterators, typed topics and checked kinds, routes between the page, the tabs and a server, the library's own events as $events topics, and one clock for every timer (a test clock in tests)", "bundle": "drishti-events/drishti_events.js", "entry": "drishti-events/src/drishti_index.js", "global": "events", "requires": ["drishti-core"], "css": ["elements/drishti-events/drishti_events.css"], "scripts": [], "module": "core", "parts": {"worker": {"file": "drishti-events/drishti_events-worker.js", "css": []}, "mock": {"file": "drishti-events/drishti_events-mock.js", "css": []}, "inspector": {"file": "drishti-events/drishti_events-inspector.js", "css": ["elements/drishti-events/drishti_events-inspector.css"]}}},
+        "drishti-views": {"title": "Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the <elements-view> element; the fluent builders of views and frames; the registry of panel kinds", "bundle": "drishti-views/drishti_views.js", "entry": "drishti-views/src/drishti_index.js", "global": "views", "requires": ["drishti-core"], "css": ["elements/drishti-views/drishti_views.css"], "scripts": [], "module": "core", "parts": {"threads": {"file": "drishti-views/drishti_views-threads.js", "css": ["elements/drishti-views/drishti_views-threads.css"]}, "board": {"file": "drishti-views/drishti_views-board.js", "css": ["elements/drishti-views/drishti_views-board.css"]}, "makers": {"file": "drishti-views/drishti_views-makers.js", "css": []}, "dense": {"file": "drishti-views/drishti_views-dense.js", "css": []}, "tabletools": {"file": "drishti-views/drishti_views-tabletools.js", "css": []}, "pages": {"file": "drishti-views/drishti_views-pages.js", "css": ["elements/drishti-views/drishti_views-pages.css"]}, "icons": {"file": "drishti-views/drishti_views-icons.js", "css": []}, "overlays": {"file": "drishti-views/drishti_views-overlays.js", "css": ["elements/drishti-views/drishti_views-overlays.css"]}, "shell": {"file": "drishti-views/drishti_views-shell.js", "css": ["elements/drishti-views/drishti_views-shell.css"]}}}
       }
     });
     return { "MANIFEST": MANIFEST };
@@ -3113,9 +2880,17 @@
       o = o || {};
       const bundle = o.bundle || o.entry;
       if (!bundle) { throw new Error('register ' + name + ': the bundle (the file that registers the library) is required'); }
-      state.extra[name] = { bundle: bundle, requires: o.requires || [], css: o.css || [], scripts: o.scripts || [], module: o.module || 'core', own: o.base || null };
+      state.extra[name] = { bundle: bundle, requires: o.requires || [], uses: o.uses || [], provides: o.provides || {}, legacy: o.legacy || [], css: o.css || [], scripts: o.scripts || [], module: o.module || 'core', own: o.base || null };
     }
     function lib(name) { return MANIFEST.libraries[name] || state.extra[name]; }
+    function providerLibraries(point) {
+      const out = {};
+      Object.keys(MANIFEST.libraries).concat(Object.keys(state.extra)).forEach((n) => {
+        const l = lib(n), names = l && l.provides && l.provides[point];
+        (names || []).forEach((x) => { (out[x] = out[x] || []).push(n); });
+      });
+      return out;
+    }
     function modulesOn() {
       if (state.modules) { return state.modules; }
       const doc = root().document;
@@ -3144,7 +2919,8 @@
         const l = lib(n);
         if (!l) { throw new Error('there is no library ' + n + ' (it has ' + Object.keys(MANIFEST.libraries).concat(Object.keys(state.extra)).join(', ') + ')'); }
         if (trail.indexOf(n) >= 0) { throw new Error('libraries require each other: ' + trail.concat([n]).join(' -> ')); }
-        l.requires.forEach((r) => visit(r, trail.concat([n])));
+        const held = l.legacy || [];
+        l.requires.forEach((r) => { if (held.indexOf(r) < 0) { visit(r, trail.concat([n])); } });
         if (out.indexOf(n) < 0) { out.push(n); }
       };
       visit(name, []);
@@ -3209,6 +2985,9 @@
       const key = name + ':' + part, l = lib(name), p = l && l.parts && l.parts[part];
       if (!p) { return Promise.reject(new Error('loadPart: ' + name + ' has no part ' + part)); }
       if (loaded(key)) { return Promise.resolve(loaded(key)); }
+      if (p.alias) {
+        return load(name).then(() => load(p.alias)).then((apis) => alias(key, name, part, apis));
+      }
       return load(name).then(() => {
         const doc = root().document;
         if (doc && doc.head) { (p.css || []).forEach((c) => addCss(doc, staticBase() + c + '?v=' + MANIFEST.elements)); }
@@ -3218,6 +2997,14 @@
         return loaded(key);
       });
     }
+    function alias(key, name, part, apis) {
+      const E = registry();
+      if (E.libs[key]) { return E.libs[key]; }
+      const union = {};
+      apis.forEach((a) => Object.keys(a).forEach((k) => { if (k !== 'library' && k !== 'version' && k !== 'install') { union[k] = a[k]; } }));
+      E.libs[key] = E[name.replace(/^drishti-/, '').replace(/-/g, '_') + '_' + part] = Object.freeze(Object.assign({ library: key, version: MANIFEST.elements }, union));
+      return E.libs[key];
+    }
     function load(names) {
       const list = Array.isArray(names) ? names : [names];
       let order;
@@ -3226,7 +3013,7 @@
       if (no.length) { return Promise.reject(new Error(no[0])); }
       return order.reduce((p, n) => p.then(() => loadOne(n)), Promise.resolve()).then(() => Array.isArray(names) ? list.map(loaded) : loaded(names));
     }
-    return { "configure": configure, "endpoint": endpoint, "register": register, "refused": refused, "manifest": manifest, "ELEMENTS_VERSION": ELEMENTS_VERSION, "libraryVersion": libraryVersion, "requirements": requirements, "loaded": loaded, "staticUrl": staticUrl, "loadScript": loadScript, "loadStyle": loadStyle, "loadPart": loadPart, "load": load };
+    return { "configure": configure, "endpoint": endpoint, "register": register, "providerLibraries": providerLibraries, "refused": refused, "manifest": manifest, "ELEMENTS_VERSION": ELEMENTS_VERSION, "libraryVersion": libraryVersion, "requirements": requirements, "loaded": loaded, "staticUrl": staticUrl, "loadScript": loadScript, "loadStyle": loadStyle, "loadPart": loadPart, "load": load };
   })();
   /* ---- src/drishti_theme-table.js ---- */
   __m["src/drishti_theme-table.js"] = (function () {
@@ -3908,6 +3695,61 @@
     }
     return { "SelectionHistory": SelectionHistory, "SelectionChip": SelectionChip };
   })();
+  /* ---- src/drishti_registry.js ---- */
+  __m["src/drishti_registry.js"] = (function () {
+    var load = __m["src/drishti_loader.js"].load, providerLibraries = __m["src/drishti_loader.js"].providerLibraries;
+    function table() {
+      const r = typeof window !== 'undefined' ? window : globalThis, D = r.Drishti = r.Drishti || {}, E = D.elements = D.elements || {};
+      return (E.registry = E.registry || {});
+    }
+    function provide(point, name, value, o) {
+      const t = table(), p = t[point] = t[point] || {};
+      if (Object.prototype.hasOwnProperty.call(p, name) && !(o && o.replace)) { return false; }
+      p[name] = value;
+      return true;
+    }
+    function provided(point, name) {
+      const p = table()[point];
+      return p && Object.prototype.hasOwnProperty.call(p, name) ? p[name] : undefined;
+    }
+    function need(point, name) {
+      const have = provided(point, name);
+      if (have !== undefined) { return Promise.resolve(have); }
+      const lib = (providerLibraries(point)[name] || [])[0];
+      if (!lib) { return Promise.reject(new Error('need ' + point + ' ' + name + ': no library provides it')); }
+      return load(lib).then(() => {
+        const got = provided(point, name);
+        if (got === undefined) { throw new Error('need ' + point + ' ' + name + ': ' + lib + ' loaded but did not provide it'); }
+        return got;
+      });
+    }
+    function providers(point) {
+      const out = Object.keys(providerLibraries(point));
+      Object.keys(table()[point] || {}).forEach((n) => { if (out.indexOf(n) < 0) { out.push(n); } });
+      return out;
+    }
+    return { "provide": provide, "provided": provided, "need": need, "providers": providers };
+  })();
+  /* ---- src/drishti_words.js ---- */
+  __m["src/drishti_words.js"] = (function () {
+    var provide = __m["src/drishti_registry.js"].provide, provided = __m["src/drishti_registry.js"].provided;
+    const state = { language: 'en' };
+    function defineWords(language, table) {
+      provide('words', language, Object.create(null));
+      const have = provided('words', language);
+      Object.keys(table).forEach((k) => { if (!(k in have)) { have[k] = table[k]; } });
+    }
+    function language() { return state.language; }
+    function setLanguage(language) { state.language = String(language || 'en'); }
+    function words(key, fallback, vars) {
+      const pick = (lang) => (provided('words', lang) || {})[key];
+      let text = pick(state.language);
+      if (text === undefined) { text = pick('en'); }
+      if (text === undefined) { text = fallback !== undefined ? fallback : key; }
+      return vars ? String(text).replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m)) : String(text);
+    }
+    return { "defineWords": defineWords, "language": language, "setLanguage": setLanguage, "words": words };
+  })();
   /* ---- src/drishti_parse.js ---- */
   __m["src/drishti_parse.js"] = (function () {
     function parseNumberText(text, locale) {
@@ -4066,7 +3908,7 @@
       D.elements.load = load;
       if (root.document && root.requestAnimationFrame) { installResize(root); }
     }
-    return { "install": install, "MINUS": __m["src/drishti_format.js"].MINUS, "EMPTY": __m["src/drishti_format.js"].EMPTY, "MASK": __m["src/drishti_format.js"].MASK, "COMPACT_UNITS": __m["src/drishti_format.js"].COMPACT_UNITS, "plainDigits": __m["src/drishti_format.js"].plainDigits, "roundHalfUp": __m["src/drishti_format.js"].roundHalfUp, "group": __m["src/drishti_format.js"].group, "formatNumber": __m["src/drishti_format.js"].formatNumber, "formatCount": __m["src/drishti_format.js"].formatCount, "formatPercent": __m["src/drishti_format.js"].formatPercent, "formatBasisPoints": __m["src/drishti_format.js"].formatBasisPoints, "formatCurrency": __m["src/drishti_format.js"].formatCurrency, "formatCompact": __m["src/drishti_format.js"].formatCompact, "defineFormats": __m["src/drishti_format.js"].defineFormats, "hasFormat": __m["src/drishti_format.js"].hasFormat, "namedFormat": __m["src/drishti_format.js"].namedFormat, "formatNames": __m["src/drishti_format.js"].formatNames, "formatSpec": __m["src/drishti_format.js"].formatSpec, "formatNamed": __m["src/drishti_format.js"].formatNamed, "formatter": __m["src/drishti_format.js"].formatter, "formatPythonFloat": __m["src/drishti_format.js"].formatPythonFloat, "BYTE_UNITS": __m["src/drishti_format.js"].BYTE_UNITS, "formatBytes": __m["src/drishti_format.js"].formatBytes, "formatDuration": __m["src/drishti_format.js"].formatDuration, "columnScale": __m["src/drishti_format.js"].columnScale, "formatScaled": __m["src/drishti_format.js"].formatScaled, "parseDate": __m["src/drishti_dates.js"].parseDate, "daysInMonth": __m["src/drishti_dates.js"].daysInMonth, "isoDate": __m["src/drishti_dates.js"].isoDate, "today": __m["src/drishti_dates.js"].today, "formatDate": __m["src/drishti_dates.js"].formatDate, "formatDateRange": __m["src/drishti_dates.js"].formatDateRange, "isBusinessDay": __m["src/drishti_dates.js"].isBusinessDay, "addBusinessDays": __m["src/drishti_dates.js"].addBusinessDays, "previousBusinessDay": __m["src/drishti_dates.js"].previousBusinessDay, "businessDaysBetween": __m["src/drishti_dates.js"].businessDaysBetween, "DEFAULT_THEME": __m["src/drishti_theme.js"].DEFAULT_THEME, "THEME_STORAGE_KEY": __m["src/drishti_theme.js"].THEME_STORAGE_KEY, "TEXT_TOKENS": __m["src/drishti_theme.js"].TEXT_TOKENS, "GROUND_TOKENS": __m["src/drishti_theme.js"].GROUND_TOKENS, "themes": __m["src/drishti_theme.js"].themes, "scheme": __m["src/drishti_theme.js"].scheme, "currentTheme": __m["src/drishti_theme.js"].currentTheme, "setTheme": __m["src/drishti_theme.js"].setTheme, "token": __m["src/drishti_theme.js"].token, "tokens": __m["src/drishti_theme.js"].tokens, "parseColor": __m["src/drishti_theme.js"].parseColor, "luminance": __m["src/drishti_theme.js"].luminance, "contrastRatio": __m["src/drishti_theme.js"].contrastRatio, "readableOn": __m["src/drishti_theme.js"].readableOn, "contrastProblems": __m["src/drishti_theme.js"].contrastProblems, "basePath": __m["src/drishti_base.js"].basePath, "setBase": __m["src/drishti_base.js"].setBase, "url": __m["src/drishti_base.js"].url, "routePath": __m["src/drishti_base.js"].routePath, "installBase": __m["src/drishti_base.js"].installBase, "AS_OF_HEADER": __m["src/drishti_api.js"].AS_OF_HEADER, "ApiError": __m["src/drishti_api.js"].ApiError, "errorWords": __m["src/drishti_api.js"].errorWords, "ApiClient": __m["src/drishti_api.js"].ApiClient, "createClient": __m["src/drishti_api.js"].createClient, "api": __m["src/drishti_api.js"].api, "call": __m["src/drishti_api.js"].call, "EventBus": __m["src/drishti_events.js"].EventBus, "createBus": __m["src/drishti_events.js"].createBus, "bus": __m["src/drishti_events.js"].bus, "MAX_TOPIC_SEGMENTS": __m["src/drishti_topics.js"].MAX_TOPIC_SEGMENTS, "MAX_TOPIC_LENGTH": __m["src/drishti_topics.js"].MAX_TOPIC_LENGTH, "isTopic": __m["src/drishti_topics.js"].isTopic, "isPattern": __m["src/drishti_topics.js"].isPattern, "hasWildcard": __m["src/drishti_topics.js"].hasWildcard, "topicMatches": __m["src/drishti_topics.js"].topicMatches, "segment": __m["src/drishti_topics.js"].segment, "unsegment": __m["src/drishti_topics.js"].unsegment, "DEFAULT_FILTER_CHANNEL": __m["src/drishti_topics.js"].DEFAULT_FILTER_CHANNEL, "selectionTopic": __m["src/drishti_topics.js"].selectionTopic, "filterTopic": __m["src/drishti_topics.js"].filterTopic, "linkGrid": __m["src/drishti_link.js"].linkGrid, "publishSelection": __m["src/drishti_link.js"].publishSelection, "FOCUSABLE": __m["src/drishti_a11y.js"].FOCUSABLE, "focusable": __m["src/drishti_a11y.js"].focusable, "trapFocus": __m["src/drishti_a11y.js"].trapFocus, "announce": __m["src/drishti_a11y.js"].announce, "rovingIndex": __m["src/drishti_a11y.js"].rovingIndex, "rovingTabindex": __m["src/drishti_a11y.js"].rovingTabindex, "installResize": __m["src/drishti_resize.js"].installResize, "scanResize": __m["src/drishti_resize.js"].scanResize, "resizeHandle": __m["src/drishti_resize.js"].resizeHandle, "resetResize": __m["src/drishti_resize.js"].resetResize, "trackPointer": __m["src/drishti_pointer.js"].trackPointer, "Chips": __m["src/drishti_chips.js"].Chips, "chipList": __m["src/drishti_chips.js"].chipList, "listValues": __m["src/drishti_chips.js"].listValues, "isListValue": __m["src/drishti_chips.js"].isListValue, "upgradeChips": __m["src/drishti_chips.js"].upgradeChips, "WORKBENCH": __m["src/drishti_keys.js"].WORKBENCH, "LAYOUT": __m["src/drishti_keys.js"].LAYOUT, "interpretPanelKey": __m["src/drishti_keys.js"].interpretPanelKey, "GridKeys": __m["src/drishti_keys.js"].GridKeys, "keyName": __m["src/drishti_keys.js"].keyName, "normalizeKey": __m["src/drishti_keys.js"].normalizeKey, "keymap": __m["src/drishti_keys.js"].keymap, "KEY_SCOPES": __m["src/drishti_keys.js"].KEY_SCOPES, "Keys": __m["src/drishti_keys.js"].Keys, "createKeys": __m["src/drishti_keys.js"].createKeys, "STATES": __m["src/drishti_states.js"].STATES, "skeleton": __m["src/drishti_states.js"].skeleton, "showState": __m["src/drishti_states.js"].showState, "stateBlock": __m["src/drishti_states.js"].stateBlock, "clearState": __m["src/drishti_states.js"].clearState, "ROUTE_MAX": __m["src/drishti_route-state.js"].ROUTE_MAX, "serializeRoute": __m["src/drishti_route-state.js"].serializeRoute, "restoreRoute": __m["src/drishti_route-state.js"].restoreRoute, "RouteState": __m["src/drishti_route-state.js"].RouteState, "routeState": __m["src/drishti_route-state.js"].routeState, "parseCommandLine": __m["src/drishti_command-line.js"].parseCommandLine, "CommandLine": __m["src/drishti_command-line.js"].CommandLine, "commandLine": __m["src/drishti_command-line.js"].commandLine, "ASOF_TOPIC": __m["src/drishti_asof.js"].ASOF_TOPIC, "LIVE": __m["src/drishti_asof.js"].LIVE, "normalizeAsOf": __m["src/drishti_asof.js"].normalizeAsOf, "isHistorical": __m["src/drishti_asof.js"].isHistorical, "asOfEquals": __m["src/drishti_asof.js"].asOfEquals, "asOfLabel": __m["src/drishti_asof.js"].asOfLabel, "asOfHeaders": __m["src/drishti_asof.js"].asOfHeaders, "AsOf": __m["src/drishti_asof.js"].AsOf, "asOfControl": __m["src/drishti_asof.js"].asOfControl, "deltaTone": __m["src/drishti_figure.js"].deltaTone, "figure": __m["src/drishti_figure.js"].figure, "AppShell": __m["src/drishti_app-shell.js"].AppShell, "appShell": __m["src/drishti_app-shell.js"].appShell, "fuzzyScore": __m["src/drishti_command-palette.js"].fuzzyScore, "rankCommands": __m["src/drishti_command-palette.js"].rankCommands, "keymapCommands": __m["src/drishti_command-palette.js"].keymapCommands, "CommandPalette": __m["src/drishti_command-palette.js"].CommandPalette, "bindPaletteKey": __m["src/drishti_command-palette.js"].bindPaletteKey, "DockModel": __m["src/drishti_dock.js"].DockModel, "Dock": __m["src/drishti_dock.js"].Dock, "workspaceStore": __m["src/drishti_dock.js"].workspaceStore, "SelectionHistory": __m["src/drishti_selection-chip.js"].SelectionHistory, "SelectionChip": __m["src/drishti_selection-chip.js"].SelectionChip, "openDialog": __m["src/drishti_overlay.js"].openDialog, "closeDialog": __m["src/drishti_overlay.js"].closeDialog, "openDrawer": __m["src/drishti_overlay.js"].openDrawer, "ToastTray": __m["src/drishti_overlay.js"].ToastTray, "toast": __m["src/drishti_overlay.js"].toast, "configure": __m["src/drishti_loader.js"].configure, "endpoint": __m["src/drishti_loader.js"].endpoint, "register": __m["src/drishti_loader.js"].register, "manifest": __m["src/drishti_loader.js"].manifest, "ELEMENTS_VERSION": __m["src/drishti_loader.js"].ELEMENTS_VERSION, "libraryVersion": __m["src/drishti_loader.js"].libraryVersion, "requirements": __m["src/drishti_loader.js"].requirements, "loaded": __m["src/drishti_loader.js"].loaded, "load": __m["src/drishti_loader.js"].load, "loadPart": __m["src/drishti_loader.js"].loadPart, "refused": __m["src/drishti_loader.js"].refused, "staticUrl": __m["src/drishti_loader.js"].staticUrl, "loadScript": __m["src/drishti_loader.js"].loadScript, "loadStyle": __m["src/drishti_loader.js"].loadStyle, "isBlank": __m["src/drishti_filters.js"].isBlank, "searchWords": __m["src/drishti_filters.js"].searchWords, "hasWords": __m["src/drishti_filters.js"].hasWords, "compareValues": __m["src/drishti_filters.js"].compareValues, "compareRows": __m["src/drishti_filters.js"].compareRows, "cycleSort": __m["src/drishti_filters.js"].cycleSort, "passes": __m["src/drishti_filters.js"].passes, "rowFilter": __m["src/drishti_filters.js"].rowFilter, "filterWords": __m["src/drishti_filters.js"].filterWords, "filterRows": __m["src/drishti_filters.js"].filterRows, "textSortKey": __m["src/drishti_filters.js"].textSortKey, "compareTextKeys": __m["src/drishti_filters.js"].compareTextKeys, "AGG_FUNCS": __m["src/drishti_aggregate.js"].AGG_FUNCS, "aggFunc": __m["src/drishti_aggregate.js"].aggFunc, "registerAggFunc": __m["src/drishti_aggregate.js"].registerAggFunc, "unregisterAggFunc": __m["src/drishti_aggregate.js"].unregisterAggFunc, "aggregate": __m["src/drishti_aggregate.js"].aggregate, "isMasked": __m["src/drishti_aggregate.js"].isMasked, "mergeMasks": __m["src/drishti_aggregate.js"].mergeMasks, "registerMaskReasons": __m["src/drishti_restricted.js"].registerMaskReasons, "maskReasons": __m["src/drishti_restricted.js"].maskReasons, "clearMaskReasons": __m["src/drishti_restricted.js"].clearMaskReasons, "restrictedValue": __m["src/drishti_restricted.js"].restrictedValue, "maskReason": __m["src/drishti_restricted.js"].maskReason, "maskWords": __m["src/drishti_restricted.js"].maskWords, "maskLabel": __m["src/drishti_restricted.js"].maskLabel, "maskText": __m["src/drishti_restricted.js"].maskText, "maskChip": __m["src/drishti_restricted.js"].maskChip, "NOTICE_TONES": __m["src/drishti_restricted.js"].NOTICE_TONES, "normalizeNotices": __m["src/drishti_restricted.js"].normalizeNotices, "noticeLine": __m["src/drishti_restricted.js"].noticeLine, "NoticeSlot": __m["src/drishti_restricted.js"].NoticeSlot, "noticeSlot": __m["src/drishti_restricted.js"].noticeSlot, "isObject": __m["src/drishti_util.js"].isObject, "clamp": __m["src/drishti_util.js"].clamp, "pad": __m["src/drishti_util.js"].pad, "copyText": __m["src/drishti_util.js"].copyText, "fetcher": __m["src/drishti_util.js"].fetcher, "now": __m["src/drishti_util.js"].now, "h": __m["src/drishti_dom.js"].h, "buttonEl": __m["src/drishti_dom.js"].buttonEl, "escapeHtml": __m["src/drishti_dom.js"].escapeHtml, "placeAt": __m["src/drishti_dom.js"].placeAt, "placeUnder": __m["src/drishti_dom.js"].placeUnder, "attrAllowed": __m["src/drishti_dom.js"].attrAllowed, "safeUrl": __m["src/drishti_dom.js"].safeUrl, "foreignAttrs": __m["src/drishti_dom.js"].foreignAttrs, "parseNumberText": __m["src/drishti_parse.js"].parseNumberText, "numberEditText": __m["src/drishti_parse.js"].numberEditText, "toCsv": __m["src/drishti_files.js"].toCsv, "download": __m["src/drishti_files.js"].download, "sparkline": __m["src/drishti_explain.js"].sparkline, "renderExplain": __m["src/drishti_explain.js"].renderExplain, "Tour": __m["src/drishti_tour.js"].Tour, "DENSITIES": __m["src/drishti_visual.js"].DENSITIES, "blend": __m["src/drishti_visual.js"].blend, "alpha": __m["src/drishti_visual.js"].alpha, "visualTheme": __m["src/drishti_visual.js"].visualTheme, "toneColour": __m["src/drishti_visual.js"].toneColour, "rampColour": __m["src/drishti_visual.js"].rampColour, "formatterFor": __m["src/drishti_visual.js"].formatterFor };
+    return { "install": install, "MINUS": __m["src/drishti_format.js"].MINUS, "EMPTY": __m["src/drishti_format.js"].EMPTY, "MASK": __m["src/drishti_format.js"].MASK, "COMPACT_UNITS": __m["src/drishti_format.js"].COMPACT_UNITS, "plainDigits": __m["src/drishti_format.js"].plainDigits, "roundHalfUp": __m["src/drishti_format.js"].roundHalfUp, "group": __m["src/drishti_format.js"].group, "formatNumber": __m["src/drishti_format.js"].formatNumber, "formatCount": __m["src/drishti_format.js"].formatCount, "formatPercent": __m["src/drishti_format.js"].formatPercent, "formatBasisPoints": __m["src/drishti_format.js"].formatBasisPoints, "formatCurrency": __m["src/drishti_format.js"].formatCurrency, "formatCompact": __m["src/drishti_format.js"].formatCompact, "defineFormats": __m["src/drishti_format.js"].defineFormats, "hasFormat": __m["src/drishti_format.js"].hasFormat, "namedFormat": __m["src/drishti_format.js"].namedFormat, "formatNames": __m["src/drishti_format.js"].formatNames, "formatSpec": __m["src/drishti_format.js"].formatSpec, "formatNamed": __m["src/drishti_format.js"].formatNamed, "formatter": __m["src/drishti_format.js"].formatter, "formatPythonFloat": __m["src/drishti_format.js"].formatPythonFloat, "BYTE_UNITS": __m["src/drishti_format.js"].BYTE_UNITS, "formatBytes": __m["src/drishti_format.js"].formatBytes, "formatDuration": __m["src/drishti_format.js"].formatDuration, "columnScale": __m["src/drishti_format.js"].columnScale, "formatScaled": __m["src/drishti_format.js"].formatScaled, "parseDate": __m["src/drishti_dates.js"].parseDate, "daysInMonth": __m["src/drishti_dates.js"].daysInMonth, "isoDate": __m["src/drishti_dates.js"].isoDate, "today": __m["src/drishti_dates.js"].today, "formatDate": __m["src/drishti_dates.js"].formatDate, "formatDateRange": __m["src/drishti_dates.js"].formatDateRange, "isBusinessDay": __m["src/drishti_dates.js"].isBusinessDay, "addBusinessDays": __m["src/drishti_dates.js"].addBusinessDays, "previousBusinessDay": __m["src/drishti_dates.js"].previousBusinessDay, "businessDaysBetween": __m["src/drishti_dates.js"].businessDaysBetween, "DEFAULT_THEME": __m["src/drishti_theme.js"].DEFAULT_THEME, "THEME_STORAGE_KEY": __m["src/drishti_theme.js"].THEME_STORAGE_KEY, "TEXT_TOKENS": __m["src/drishti_theme.js"].TEXT_TOKENS, "GROUND_TOKENS": __m["src/drishti_theme.js"].GROUND_TOKENS, "themes": __m["src/drishti_theme.js"].themes, "scheme": __m["src/drishti_theme.js"].scheme, "currentTheme": __m["src/drishti_theme.js"].currentTheme, "setTheme": __m["src/drishti_theme.js"].setTheme, "token": __m["src/drishti_theme.js"].token, "tokens": __m["src/drishti_theme.js"].tokens, "parseColor": __m["src/drishti_theme.js"].parseColor, "luminance": __m["src/drishti_theme.js"].luminance, "contrastRatio": __m["src/drishti_theme.js"].contrastRatio, "readableOn": __m["src/drishti_theme.js"].readableOn, "contrastProblems": __m["src/drishti_theme.js"].contrastProblems, "basePath": __m["src/drishti_base.js"].basePath, "setBase": __m["src/drishti_base.js"].setBase, "url": __m["src/drishti_base.js"].url, "routePath": __m["src/drishti_base.js"].routePath, "installBase": __m["src/drishti_base.js"].installBase, "AS_OF_HEADER": __m["src/drishti_api.js"].AS_OF_HEADER, "ApiError": __m["src/drishti_api.js"].ApiError, "errorWords": __m["src/drishti_api.js"].errorWords, "ApiClient": __m["src/drishti_api.js"].ApiClient, "createClient": __m["src/drishti_api.js"].createClient, "api": __m["src/drishti_api.js"].api, "call": __m["src/drishti_api.js"].call, "EventBus": __m["src/drishti_events.js"].EventBus, "createBus": __m["src/drishti_events.js"].createBus, "bus": __m["src/drishti_events.js"].bus, "MAX_TOPIC_SEGMENTS": __m["src/drishti_topics.js"].MAX_TOPIC_SEGMENTS, "MAX_TOPIC_LENGTH": __m["src/drishti_topics.js"].MAX_TOPIC_LENGTH, "isTopic": __m["src/drishti_topics.js"].isTopic, "isPattern": __m["src/drishti_topics.js"].isPattern, "hasWildcard": __m["src/drishti_topics.js"].hasWildcard, "topicMatches": __m["src/drishti_topics.js"].topicMatches, "segment": __m["src/drishti_topics.js"].segment, "unsegment": __m["src/drishti_topics.js"].unsegment, "DEFAULT_FILTER_CHANNEL": __m["src/drishti_topics.js"].DEFAULT_FILTER_CHANNEL, "selectionTopic": __m["src/drishti_topics.js"].selectionTopic, "filterTopic": __m["src/drishti_topics.js"].filterTopic, "linkGrid": __m["src/drishti_link.js"].linkGrid, "publishSelection": __m["src/drishti_link.js"].publishSelection, "FOCUSABLE": __m["src/drishti_a11y.js"].FOCUSABLE, "focusable": __m["src/drishti_a11y.js"].focusable, "trapFocus": __m["src/drishti_a11y.js"].trapFocus, "announce": __m["src/drishti_a11y.js"].announce, "rovingIndex": __m["src/drishti_a11y.js"].rovingIndex, "rovingTabindex": __m["src/drishti_a11y.js"].rovingTabindex, "installResize": __m["src/drishti_resize.js"].installResize, "scanResize": __m["src/drishti_resize.js"].scanResize, "resizeHandle": __m["src/drishti_resize.js"].resizeHandle, "resetResize": __m["src/drishti_resize.js"].resetResize, "trackPointer": __m["src/drishti_pointer.js"].trackPointer, "Chips": __m["src/drishti_chips.js"].Chips, "chipList": __m["src/drishti_chips.js"].chipList, "listValues": __m["src/drishti_chips.js"].listValues, "isListValue": __m["src/drishti_chips.js"].isListValue, "upgradeChips": __m["src/drishti_chips.js"].upgradeChips, "WORKBENCH": __m["src/drishti_keys.js"].WORKBENCH, "LAYOUT": __m["src/drishti_keys.js"].LAYOUT, "interpretPanelKey": __m["src/drishti_keys.js"].interpretPanelKey, "GridKeys": __m["src/drishti_keys.js"].GridKeys, "keyName": __m["src/drishti_keys.js"].keyName, "normalizeKey": __m["src/drishti_keys.js"].normalizeKey, "keymap": __m["src/drishti_keys.js"].keymap, "KEY_SCOPES": __m["src/drishti_keys.js"].KEY_SCOPES, "Keys": __m["src/drishti_keys.js"].Keys, "createKeys": __m["src/drishti_keys.js"].createKeys, "STATES": __m["src/drishti_states.js"].STATES, "skeleton": __m["src/drishti_states.js"].skeleton, "showState": __m["src/drishti_states.js"].showState, "stateBlock": __m["src/drishti_states.js"].stateBlock, "clearState": __m["src/drishti_states.js"].clearState, "ROUTE_MAX": __m["src/drishti_route-state.js"].ROUTE_MAX, "serializeRoute": __m["src/drishti_route-state.js"].serializeRoute, "restoreRoute": __m["src/drishti_route-state.js"].restoreRoute, "RouteState": __m["src/drishti_route-state.js"].RouteState, "routeState": __m["src/drishti_route-state.js"].routeState, "parseCommandLine": __m["src/drishti_command-line.js"].parseCommandLine, "CommandLine": __m["src/drishti_command-line.js"].CommandLine, "commandLine": __m["src/drishti_command-line.js"].commandLine, "ASOF_TOPIC": __m["src/drishti_asof.js"].ASOF_TOPIC, "LIVE": __m["src/drishti_asof.js"].LIVE, "normalizeAsOf": __m["src/drishti_asof.js"].normalizeAsOf, "isHistorical": __m["src/drishti_asof.js"].isHistorical, "asOfEquals": __m["src/drishti_asof.js"].asOfEquals, "asOfLabel": __m["src/drishti_asof.js"].asOfLabel, "asOfHeaders": __m["src/drishti_asof.js"].asOfHeaders, "AsOf": __m["src/drishti_asof.js"].AsOf, "asOfControl": __m["src/drishti_asof.js"].asOfControl, "deltaTone": __m["src/drishti_figure.js"].deltaTone, "figure": __m["src/drishti_figure.js"].figure, "AppShell": __m["src/drishti_app-shell.js"].AppShell, "appShell": __m["src/drishti_app-shell.js"].appShell, "fuzzyScore": __m["src/drishti_command-palette.js"].fuzzyScore, "rankCommands": __m["src/drishti_command-palette.js"].rankCommands, "keymapCommands": __m["src/drishti_command-palette.js"].keymapCommands, "CommandPalette": __m["src/drishti_command-palette.js"].CommandPalette, "bindPaletteKey": __m["src/drishti_command-palette.js"].bindPaletteKey, "DockModel": __m["src/drishti_dock.js"].DockModel, "Dock": __m["src/drishti_dock.js"].Dock, "workspaceStore": __m["src/drishti_dock.js"].workspaceStore, "SelectionHistory": __m["src/drishti_selection-chip.js"].SelectionHistory, "SelectionChip": __m["src/drishti_selection-chip.js"].SelectionChip, "openDialog": __m["src/drishti_overlay.js"].openDialog, "closeDialog": __m["src/drishti_overlay.js"].closeDialog, "openDrawer": __m["src/drishti_overlay.js"].openDrawer, "ToastTray": __m["src/drishti_overlay.js"].ToastTray, "toast": __m["src/drishti_overlay.js"].toast, "configure": __m["src/drishti_loader.js"].configure, "endpoint": __m["src/drishti_loader.js"].endpoint, "register": __m["src/drishti_loader.js"].register, "manifest": __m["src/drishti_loader.js"].manifest, "ELEMENTS_VERSION": __m["src/drishti_loader.js"].ELEMENTS_VERSION, "libraryVersion": __m["src/drishti_loader.js"].libraryVersion, "requirements": __m["src/drishti_loader.js"].requirements, "loaded": __m["src/drishti_loader.js"].loaded, "load": __m["src/drishti_loader.js"].load, "loadPart": __m["src/drishti_loader.js"].loadPart, "refused": __m["src/drishti_loader.js"].refused, "staticUrl": __m["src/drishti_loader.js"].staticUrl, "loadScript": __m["src/drishti_loader.js"].loadScript, "loadStyle": __m["src/drishti_loader.js"].loadStyle, "providerLibraries": __m["src/drishti_loader.js"].providerLibraries, "provide": __m["src/drishti_registry.js"].provide, "provided": __m["src/drishti_registry.js"].provided, "need": __m["src/drishti_registry.js"].need, "providers": __m["src/drishti_registry.js"].providers, "defineWords": __m["src/drishti_words.js"].defineWords, "language": __m["src/drishti_words.js"].language, "setLanguage": __m["src/drishti_words.js"].setLanguage, "words": __m["src/drishti_words.js"].words, "isBlank": __m["src/drishti_filters.js"].isBlank, "searchWords": __m["src/drishti_filters.js"].searchWords, "hasWords": __m["src/drishti_filters.js"].hasWords, "compareValues": __m["src/drishti_filters.js"].compareValues, "compareRows": __m["src/drishti_filters.js"].compareRows, "cycleSort": __m["src/drishti_filters.js"].cycleSort, "passes": __m["src/drishti_filters.js"].passes, "rowFilter": __m["src/drishti_filters.js"].rowFilter, "filterWords": __m["src/drishti_filters.js"].filterWords, "filterRows": __m["src/drishti_filters.js"].filterRows, "textSortKey": __m["src/drishti_filters.js"].textSortKey, "compareTextKeys": __m["src/drishti_filters.js"].compareTextKeys, "AGG_FUNCS": __m["src/drishti_aggregate.js"].AGG_FUNCS, "aggFunc": __m["src/drishti_aggregate.js"].aggFunc, "registerAggFunc": __m["src/drishti_aggregate.js"].registerAggFunc, "unregisterAggFunc": __m["src/drishti_aggregate.js"].unregisterAggFunc, "aggregate": __m["src/drishti_aggregate.js"].aggregate, "isMasked": __m["src/drishti_aggregate.js"].isMasked, "mergeMasks": __m["src/drishti_aggregate.js"].mergeMasks, "registerMaskReasons": __m["src/drishti_restricted.js"].registerMaskReasons, "maskReasons": __m["src/drishti_restricted.js"].maskReasons, "clearMaskReasons": __m["src/drishti_restricted.js"].clearMaskReasons, "restrictedValue": __m["src/drishti_restricted.js"].restrictedValue, "maskReason": __m["src/drishti_restricted.js"].maskReason, "maskWords": __m["src/drishti_restricted.js"].maskWords, "maskLabel": __m["src/drishti_restricted.js"].maskLabel, "maskText": __m["src/drishti_restricted.js"].maskText, "maskChip": __m["src/drishti_restricted.js"].maskChip, "NOTICE_TONES": __m["src/drishti_restricted.js"].NOTICE_TONES, "normalizeNotices": __m["src/drishti_restricted.js"].normalizeNotices, "noticeLine": __m["src/drishti_restricted.js"].noticeLine, "NoticeSlot": __m["src/drishti_restricted.js"].NoticeSlot, "noticeSlot": __m["src/drishti_restricted.js"].noticeSlot, "isObject": __m["src/drishti_util.js"].isObject, "clamp": __m["src/drishti_util.js"].clamp, "pad": __m["src/drishti_util.js"].pad, "copyText": __m["src/drishti_util.js"].copyText, "fetcher": __m["src/drishti_util.js"].fetcher, "now": __m["src/drishti_util.js"].now, "h": __m["src/drishti_dom.js"].h, "buttonEl": __m["src/drishti_dom.js"].buttonEl, "escapeHtml": __m["src/drishti_dom.js"].escapeHtml, "placeAt": __m["src/drishti_dom.js"].placeAt, "placeUnder": __m["src/drishti_dom.js"].placeUnder, "attrAllowed": __m["src/drishti_dom.js"].attrAllowed, "safeUrl": __m["src/drishti_dom.js"].safeUrl, "foreignAttrs": __m["src/drishti_dom.js"].foreignAttrs, "parseNumberText": __m["src/drishti_parse.js"].parseNumberText, "numberEditText": __m["src/drishti_parse.js"].numberEditText, "toCsv": __m["src/drishti_files.js"].toCsv, "download": __m["src/drishti_files.js"].download, "sparkline": __m["src/drishti_explain.js"].sparkline, "renderExplain": __m["src/drishti_explain.js"].renderExplain, "Tour": __m["src/drishti_tour.js"].Tour, "DENSITIES": __m["src/drishti_visual.js"].DENSITIES, "blend": __m["src/drishti_visual.js"].blend, "alpha": __m["src/drishti_visual.js"].alpha, "visualTheme": __m["src/drishti_visual.js"].visualTheme, "toneColour": __m["src/drishti_visual.js"].toneColour, "rampColour": __m["src/drishti_visual.js"].rampColour, "formatterFor": __m["src/drishti_visual.js"].formatterFor };
   })();
   return Object.freeze(Object.assign({ library: "drishti-core", version: "3.6.0" }, __m["src/drishti_index.js"]));
 });

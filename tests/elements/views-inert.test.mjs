@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import { makeDoc } from '../support/fake_dom.mjs';
 import * as V from '../../elements/drishti-views/src/drishti_index.js';
 import * as C from '../../elements/drishti-core/src/drishti_index.js';
-import { LiveNotices } from '../../elements/drishti-grid/src/drishti_live-edit.js';
+import { LiveNotices } from '../../elements/drishti-grid-live/src/drishti_live-edit.js';
 
 function docOf() { const d = makeDoc(); d.createDocumentFragment = () => d.createElement('#frag'); return d; }
 function all(n, out) { out = out || []; out.push(n); (n.children || []).forEach((c) => all(c, out)); return out; }
