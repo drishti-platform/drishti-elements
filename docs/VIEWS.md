@@ -426,3 +426,63 @@ A host page draws one with `const I = await Drishti.elements.core.loadPart('dris
 * **Keys**: Down or Up on a menu button opens it on its first or last entry; Down, Up, Home and End move in it; Esc closes it and gives the
   focus back; Left and Right move along the row of menus.
 * `<elements-shell>`: `el.model`, `el.page`, `el.options`, the `mode` attribute; events `drishti:shell-<name>`.
+
+## Where a view sits in your page: `headingLevel` and `panelLevel`
+
+A view draws its own headings, and a page that holds it has an outline of its own. Two options make the two agree, so a screen reader walking the
+headings of the page finds one outline.
+
+| Option | Meaning |
+|---|---|
+| `headingLevel` (2) | the level of the view's title, 1 to 5. Panels are one level below it, sections and groups one more, never past 6 |
+| `panelLevel` | the level of **every** panel's title, 2 to 6, for a page that puts panels below its own sections (a page title at `h1`, its sections at `h2`, panels at `h3`) |
+
+With `panelLevel` a group's title (and a section's heading) sits one level above its panels, and the panels inside an untitled group or a section stay at
+this level; a titled group nests one deeper, as ever. Without it the view nests as before: panels one below the title, each group one deeper.
+
+```js
+Drishti.elements.views.paint(el, viewModel, { headingLevel: 1 });           // a view that is the whole page: title h1, panels h2
+Drishti.elements.views.paint(el, viewModel, { panelLevel: 3 });             // a view inside a page section: panels h3
+```
+
+## Table tools: the tree, the menus, the funnels and Chart any table
+
+`tableTools` is an object of four switches, each off until the host asks. They change how a `table` panel is drawn and nothing about what it holds: every
+cell is the producer's own text, tone, link and mask, and nothing is computed or summed in the browser.
+
+```js
+Drishti.elements.views.paint(el, viewModel, { tableTools: { tree: true, menus: true, filters: true, chart: true } });
+```
+
+| Switch | What a table gets |
+|---|---|
+| `tree` | a table whose rows have children is drawn as drishti-tree's **table tree**: the tree grid (the grid's tree data and column menus) or the **org chart** of the same rows, a switch between the two, and a filter box that keeps the rows that match **and their ancestors**. A subtotal row stays the last child of its parent; the mode, the open rows and the filter are kept when the view is bound again. A table without children is drawn as before |
+| `menus` | a menu button on each column heading: sort ascending, sort descending or clear the sort, hide the column, pin the columns up to this one (they stay in view when the table scrolls sideways) and show every column again. It follows the menu pattern of the ARIA authoring practices: Up and Down move, Home and End jump, Enter and Space choose, Escape and a click outside close and give the focus back to the button |
+| `filters` | a funnel on each column heading: the column's values with their counts, Select all, a search, and for a number column a condition such as `> 1m`; filters on several columns combine |
+| `chart` | Chart any table: the table's rows as shown, or a range of a grid, opened as a chart in a dialog beside it |
+
+The tree and the menus are loaded as a part (`loadPart('drishti-views', 'tabletools')`) the first time a table uses one, so a page that never asks pays
+nothing for them. A table's own `search` stays beside every tool.
+
+## Links: where a record opens
+
+A view holds a record as a **link value** (`{kind, id, mnemonic?}`) and never an address. The page that paints the view says where a record opens, and the
+painter turns the answer into an anchor.
+
+| Hook | What it answers | Where it is read |
+|---|---|---|
+| `links.href(link)` | an address for a link value, or nothing | every linked cell (a table, ladder, record or strip cell, a metric), the title's links and the `links` panel; with no address the link is a button that raises the `link` event |
+| `links.resolveView(link)` | a ViewModel, an address or a promise of either, painted in place with a back step | a link the page wants to open inside the same view |
+| `links.route(routeRef)` | an address for a route link (`Cell.route`, a breadcrumb entry, an `alert` link, a prose `route:` address) | route links of level 1.4; the painter never builds one, and with no address the link is a button that raises `route` |
+| `links.pivot(source)`, `links.sutra(name, version, ref)`, `links.connector(name, ref)`, `links.help(ref)` | an address for a table's Pivot button, a provenance Sutra, a provenance connector and a help link | the matching control; each is drawn only when the hook answers |
+| `hrefOf({kind, id})` | where a record of a kind opens | the live set's record panel: its Open link (drishti-grid; no hook, no Open link) |
+
+A host that publishes a link map builds `links.href` from it: the map says where each kind opens for this reader, so the page writes the address in one
+place, and a kind the map does not name is text (the Drishti console's `entityHref` is such a function over the map of the Data Protocol, section 4.1 of its
+specification). The painter hands every address through `safeHref`: a scheme other than `http`, `https`, `mailto`, a relative path or a fragment is dropped
+and the words stay.
+
+**Another origin.** A link whose address is on another origin than the page (a record on a second Drishti, a document on another site) opens in a **new
+tab** with `rel="noopener noreferrer"`: the other site gets no handle to the page. An address of the page's own origin, or a relative one, stays in the same
+tab. A route link whose `RouteRef` says `target: new` opens in a new tab the same way. A link written by a person in a `prose` panel (`http:` or `https:`)
+carries `nofollow` as well.

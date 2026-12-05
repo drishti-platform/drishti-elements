@@ -87,12 +87,12 @@ build the release tree and serve it:
 
 ```bash
 python3 tools/elements/cli.py dist --out dist
-cd dist/drishti-elements-3.5.1 && python3 -m http.server 8765      # then open /gallery/drishti_gallery.html
+cd dist/drishti-elements-<version> && python3 -m http.server 8765      # then open /gallery/drishti_gallery.html
 ```
 
 ## Versioning
 
-One version for every library, semantic versioning, today **3.5.1** (`elements` in [elements/drishti_elements.json](elements/drishti_elements.json)). What
+One version for every library, semantic versioning, today **3.6.0** (the last release is 3.5.1; `elements` in [elements/drishti_elements.json](elements/drishti_elements.json)). What
 changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Browser support
@@ -154,7 +154,7 @@ Ten documents, each with one job. Every other fact has one home and is linked, n
 | [README.md](README.md) | this page: what Elements is, the libraries, the release tree, building and testing, the documentation map |
 | [CHANGELOG.md](CHANGELOG.md) | what changed when, release by release; the only home of history (breaking changes and their replacements included) |
 | [docs/USING.md](docs/USING.md) | the widgets: installing the release tree, a first page, picking libraries, packing two files, theming, connecting to a server, integrity and CSP, and moving an AG Grid application |
-| [docs/VIEWS.md](docs/VIEWS.md) | the painter: paint a ViewModel, `<elements-view>`, live frames, datasets, the builders, the handle, options and events, states, what a view may do, maps |
+| [docs/VIEWS.md](docs/VIEWS.md) | the painter: paint a ViewModel, `<elements-view>`, live frames, datasets, the builders, the handle, options and events, states, what a view may do, maps, the page chrome (the Shell and the icon library), heading levels, table tools and the link hooks |
 | [docs/EVENTS.md](docs/EVENTS.md) | drishti-events: topics, publish and subscribe, a server, tabs, the inspector, a persistent queue |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | the shapes a host's server answers in: errors, live sets, data capabilities, Explain, pivots, the ViewModel and its live stream, the events protocol |
 | [docs/TUTORIALS.md](docs/TUTORIALS.md) | four hands-on tutorials with commands: the gallery, a grid and a whole screen, events, a two-file pack |
