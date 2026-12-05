@@ -86,6 +86,25 @@ python3 tools/bench/grid_bench.py --sizes 100000,1000000 --out <results>.json [-
 
 (`DRISHTI_BENCH_DATA` names the data folder; a 1,000,000-row run holds over 1 GB in the page: start it through `~/.cache/drishti-lanes/heavy.sh`, never during a drill; the runner refuses to start while `i9d-drill` or `i9d-rehearsal` is active.)
 
+### After E03 (the recycled body) and E04 (the columnar row model)
+
+Three runs of the same runner on the same machine within half an hour (`--rows views` on the sync-1 tree, `--rows views` with the E03 body, `--rows columnar` on the current tree), three repeats each, while other lanes held the machine at a load average of 14 to 16 on 24 CPUs. Times and frame shares are therefore **not** comparable with the baseline above (run alone), and the scroll rows below are not conclusive; the memory and the algorithmic rows (filters, set filter, grouping) are.
+
+| Measure, 1,000,000 rows | sync 1 (views) | E03 body (views) | E04 columnar |
+|---|---|---|---|
+| JS heap at rest | 184.8 MB | 184.8 MB | **32.2 MB** (the Arrow file is 136 MB) |
+| Construct to first row drawn | 1,015 ms | 753 ms | 182 ms |
+| Decode the frame (columnar: rows are not made, the columns are encoded) | 2,384 ms | 2,047 ms | 5,033 ms |
+| Filter: text contains | 345 ms | 429 ms | 115 ms |
+| Filter: set of 50 members | 2,699 ms | 1,913 ms | 222 ms |
+| Group one level, sums | 1,595 ms | 1,279 ms | 884 ms |
+| Group three levels, sums | 12,444 ms | 10,879 ms | 5,113 ms |
+| Sort one number column | 832 ms | 881 ms | 1,564 ms |
+| Scroll down, p95 frame (share over 16.7 ms) | 50 ms (57%) | 66.6 ms (78%) | 66.7 ms (91%) |
+| DOM nodes after a scroll | 1137 | 1137 | 1079 |
+
+At 100,000 rows the columnar heap is 6.0 MB against 21.5 MB. Open items the runs show: the E03 body is not faster on the fast fling (every row of every frame is new there, so patching a cell costs about what making one does; the gain is in a steady scroll, where the rows still in view are kept); a columnar sort of a number column is slower than the client model's on the page's thread (the comparator reads typed keys, but the kernel sort is E05's work, in a worker); the frame's encoding adds to the decode.
+
 ### Repeatability (100,000 rows, two runs of Elements 3.6.0)
 
 Each step's ratio uses a calibration measured around that step. The machine is shared with other builders (load average about 10 on 24 CPUs during these runs), so heavy steps vary: the median disagreement between the two runs is 12% and the worst 57%; the acceptance bar of 10% on every ratio is **not met** on a shared machine, and the milliseconds of steps of one or two frames (a filter, an expand) agree to a frame. Milestone comparisons are made between runs on a quiet machine, on the medians in the raw files, and read together with this spread.
