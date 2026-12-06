@@ -42,7 +42,7 @@
   const fn = (spec) => Object.assign({ kind: 'function', ag: false, keys: [], events: [], sutra: () => null, types: [] }, spec);
 
   demos.push(fn({
-    id: 'columnar-data', library: 'drishti-data-core', title: 'Column vectors and kernels', about: 'drishti_kernels.js',
+    id: 'columnar-data', library: 'drishti-data', typesFrom: 'drishti-data-core', title: 'Column vectors and kernels', about: 'drishti_kernels.js',
     summary: 'A table held by column: numbers as a typed array, words as one code per row into the list of distinct words. A filter is a bitmap (a word column is tested once per distinct word, not once per row) and a sort is an index over one typed key per column; the data is never moved. The page shows what each column holds and what a filter and a sort found.',
     extra: [{ name: 'rows', control: { kind: 'select', values: ['10000', '100000', '1000000'] }, desc: 'Made-up trades held by column.' },
       { name: 'desk', control: { kind: 'select', values: DESKS }, desc: 'The desk the filter keeps.' }],

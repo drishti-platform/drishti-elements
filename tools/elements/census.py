@@ -87,6 +87,13 @@ LEFT_OUT = {
     "harness:events:inspector": "a ticking mock: its counts are the clock's",
 }
 
+# Gallery demos newer than 3.6.0 (each with the package that added it): the gallery's list of demos is on every gallery page, and a page of 3.6.0 did not
+# list them. They are left out of the list the census reads (their own pages are covered by the library's tests); nothing else of a page is skipped.
+NEW_DEMOS = {
+    "columnar-data": "grid parity E04: the columnar vectors and kernels of drishti-data-core",
+    "columnar-rows": "grid parity E04: the columnar row model of drishti-grid-columnar",
+}
+
 SIGNATURE_JS = r"""
 (args) => {
   const PROPS = ['display', 'position', 'color', 'background-color', 'font-size', 'font-weight', 'font-family', 'line-height', 'text-align', 'padding', 'margin',
@@ -102,8 +109,12 @@ SIGNATURE_JS = r"""
     return text;
   };
   const dom = [], sty = [], box = [], tags = {}, classes = {};
+  const newDemo = (li) => { const b = li.querySelector(':scope > .gx-nav-item'); return !!b && args.newDemos.indexOf(b.getAttribute('data-c')) >= 0; };
+  const newOnly = (sec) => { const items = Array.from(sec.querySelectorAll('li')); return items.length > 0 && items.every(newDemo); };
   const walk = (el, depth, shadow) => {
     if (SKIP.has(el.tagName)) { return; }
+    if (el.tagName === 'LI' && newDemo(el)) { return; }                                                       // a demo newer than 3.6.0 in the gallery's list
+    if (el.tagName === 'SECTION' && el.classList.contains('gx-nav-lib') && newOnly(el)) { return; }
     const tag = el.tagName.toLowerCase();
     tags[tag] = (tags[tag] || 0) + 1;
     const cls = Array.from(el.classList).sort();
@@ -251,7 +262,7 @@ async def stable(frame, args: dict, agree: int = 2, tries: int = 14) -> dict:
 
 async def read(page, root: Path, label: str, into: dict, agree: int = 2) -> None:
     """Records the signature of the page's document and of every frame in it under ``label``."""
-    args = {"masks": MASKS, "version": elements_version(root)}
+    args = {"masks": MASKS, "version": elements_version(root), "newDemos": list(NEW_DEMOS)}
     for i, fr in enumerate(page.frames):
         key = label if fr == page.main_frame else f"{label}:frame{i}"
         if left_out(key):
