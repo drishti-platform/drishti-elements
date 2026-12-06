@@ -31,11 +31,12 @@
     if (top && typeof module === 'object' && module && module.exports) { module.exports = api; }
     if (api.install) { api.install(root); }
   }
-  member("drishti-inputs-core", "inputs_core", {"drishti-core": "../drishti-core/drishti_core.js"}, function (__lib) {
+  member("drishti-inputs-core", "inputs_core", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_inputs-dom.js ---- */
   __m["src/drishti_inputs-dom.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus, h = __lib("drishti-core").h, placeUnder = __lib("drishti-core").placeUnder, stateBlock = __lib("drishti-core").stateBlock, searchWords = __lib("drishti-core").searchWords;
+    var EventBus = __lib("drishti-kernel").EventBus, h = __lib("drishti-kernel").h, placeUnder = __lib("drishti-kernel").placeUnder;
+    var stateBlock = __lib("drishti-values").stateBlock, searchWords = __lib("drishti-values").searchWords;
     let seq = 0;
     function uid(prefix) { return 'di-' + prefix + '-' + (++seq); }
     function debounce(fn, ms) {
@@ -277,7 +278,7 @@
   })();
   /* ---- src/drishti_combobox.js ---- */
   __m["src/drishti_combobox.js"] = (function () {
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Listbox = __m["src/drishti_inputs-dom.js"].Listbox, Popover = __m["src/drishti_inputs-dom.js"].Popover, normalizeOptions = __m["src/drishti_inputs-dom.js"].normalizeOptions, searchOptions = __m["src/drishti_inputs-dom.js"].searchOptions, uid = __m["src/drishti_inputs-dom.js"].uid;
     class TypeAhead {
       constructor(o) {
@@ -403,7 +404,8 @@
   })();
   /* ---- src/drishti_field-picker.js ---- */
   __m["src/drishti_field-picker.js"] = (function () {
-    var announce = __lib("drishti-core").announce, h = __lib("drishti-core").h, stateBlock = __lib("drishti-core").stateBlock, searchWords = __lib("drishti-core").searchWords;
+    var announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h;
+    var stateBlock = __lib("drishti-values").stateBlock, searchWords = __lib("drishti-values").searchWords;
     var Popover = __m["src/drishti_inputs-dom.js"].Popover, uid = __m["src/drishti_inputs-dom.js"].uid;
     class FieldPicker {
       constructor(doc, o) {
@@ -731,7 +733,7 @@
   })();
   /* ---- src/drishti_tree.js ---- */
   __m["src/drishti_tree.js"] = (function () {
-    var searchWords = __lib("drishti-core").searchWords;
+    var searchWords = __lib("drishti-values").searchWords;
     class TreeModel {
       constructor(o) {
         o = o || {};
@@ -886,7 +888,8 @@
   })();
   /* ---- src/drishti_tree-picker.js ---- */
   __m["src/drishti_tree-picker.js"] = (function () {
-    var announce = __lib("drishti-core").announce, stateBlock = __lib("drishti-core").stateBlock;
+    var announce = __lib("drishti-kernel").announce;
+    var stateBlock = __lib("drishti-values").stateBlock;
     var TreeModel = __m["src/drishti_tree.js"].TreeModel;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Popover = __m["src/drishti_inputs-dom.js"].Popover, debounce = __m["src/drishti_inputs-dom.js"].debounce, uid = __m["src/drishti_inputs-dom.js"].uid;
     class TreePicker extends InputBase {
@@ -1033,7 +1036,7 @@
   })();
   /* ---- src/drishti_multiselect.js ---- */
   __m["src/drishti_multiselect.js"] = (function () {
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Listbox = __m["src/drishti_inputs-dom.js"].Listbox, Popover = __m["src/drishti_inputs-dom.js"].Popover, normalizeOptions = __m["src/drishti_inputs-dom.js"].normalizeOptions, searchOptions = __m["src/drishti_inputs-dom.js"].searchOptions, uid = __m["src/drishti_inputs-dom.js"].uid;
     class MultiSelect extends InputBase {
       constructor(host, options) {
@@ -1141,7 +1144,7 @@
   })();
   /* ---- src/drishti_select.js ---- */
   __m["src/drishti_select.js"] = (function () {
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce, provide = __lib("drishti-kernel").provide;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Listbox = __m["src/drishti_inputs-dom.js"].Listbox, Popover = __m["src/drishti_inputs-dom.js"].Popover, normalizeOptions = __m["src/drishti_inputs-dom.js"].normalizeOptions, searchOptions = __m["src/drishti_inputs-dom.js"].searchOptions, uid = __m["src/drishti_inputs-dom.js"].uid;
     const TYPE_AHEAD_MS = 500;
     const same = (a, b) => a === b || (a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b));
@@ -1318,6 +1321,7 @@
       box.focus = function () { if (this.component) { this.component.focus(); } };
       Object.defineProperty(box, 'disabled', { configurable: true, get() { return !!(this.component && this.component.o.disabled); }, set(v) { if (this.component) { this.component.setDisabled(!!v); } } });
     }
+    provide('inputs.widget', 'Select', Select);
     return { "Select": Select, "selectElement": selectElement, "selectProperties": selectProperties };
   })();
   /* ---- src/drishti_switch.js ---- */
@@ -1361,7 +1365,7 @@
   /* ---- src/drishti_split-pane.js ---- */
   __m["src/drishti_split-pane.js"] = (function () {
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase;
-    var clamp = __lib("drishti-core").clamp;
+    var clamp = __lib("drishti-kernel").clamp;
     function recall(win, key) {
       try { const v = JSON.parse(win.localStorage.getItem('drishti.split.' + key)); return Array.isArray(v) ? v : null; } catch (e) { return null; }
     }
@@ -1810,11 +1814,12 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-core", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-inputs-dates", "inputs_dates", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js"}, function (__lib) {
+  member("drishti-inputs-dates", "inputs_dates", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_calendar.js ---- */
   __m["src/drishti_calendar.js"] = (function () {
-    var parseDate = __lib("drishti-core").parseDate, isoDate = __lib("drishti-core").isoDate, daysInMonth = __lib("drishti-core").daysInMonth, today = __lib("drishti-core").today, pad = __lib("drishti-core").pad;
+    var parseDate = __lib("drishti-values").parseDate, isoDate = __lib("drishti-values").isoDate, daysInMonth = __lib("drishti-values").daysInMonth, today = __lib("drishti-values").today;
+    var pad = __lib("drishti-kernel").pad;
     const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
     const CALENDAR_RULES = Object.freeze({
       US: [{ name: 'New Year\'s Day', fixed: '01-01', roll: 'nearest' }, { name: 'Martin Luther King Jr. Day', nth: 3, weekday: 1, month: 1 },
@@ -2026,10 +2031,12 @@
   })();
   /* ---- src/drishti_date-picker.js ---- */
   __m["src/drishti_date-picker.js"] = (function () {
-    var formatDate = __lib("drishti-core").formatDate, isoDate = __lib("drishti-core").isoDate, parseDate = __lib("drishti-core").parseDate, announce = __lib("drishti-core").announce;
+    var formatDate = __lib("drishti-values").formatDate, isoDate = __lib("drishti-values").isoDate, parseDate = __lib("drishti-values").parseDate;
+    var announce = __lib("drishti-kernel").announce;
     var calendar = __m["src/drishti_calendar.js"].calendar, monthGrid = __m["src/drishti_calendar.js"].monthGrid, parseDateInput = __m["src/drishti_calendar.js"].parseDateInput, shiftDate = __m["src/drishti_calendar.js"].shiftDate;
+    var provide = __lib("drishti-kernel").provide;
     var InputBase = __lib("drishti-inputs-core").InputBase, Popover = __lib("drishti-inputs-core").Popover, uid = __lib("drishti-inputs-core").uid;
-    var MONTH = __lib("drishti-core").MONTHS;
+    var MONTH = __lib("drishti-values").MONTHS;
     const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
     class CalendarView {
       constructor(doc, o) {
@@ -2242,11 +2249,13 @@
       validate() { this.commitText(); return !this.input.hasAttribute('aria-invalid'); }
       focus() { this.input.focus(); }
     }
+    provide('inputs.widget', 'DatePicker', DatePicker);
     return { "CalendarView": CalendarView, "DatePicker": DatePicker };
   })();
   /* ---- src/drishti_date-range.js ---- */
   __m["src/drishti_date-range.js"] = (function () {
-    var formatDate = __lib("drishti-core").formatDate, formatDateRange = __lib("drishti-core").formatDateRange, isoDate = __lib("drishti-core").isoDate, announce = __lib("drishti-core").announce;
+    var formatDate = __lib("drishti-values").formatDate, formatDateRange = __lib("drishti-values").formatDateRange, isoDate = __lib("drishti-values").isoDate;
+    var announce = __lib("drishti-kernel").announce;
     var calendar = __m["src/drishti_calendar.js"].calendar, DATE_PRESETS = __m["src/drishti_calendar.js"].DATE_PRESETS, resolvePreset = __m["src/drishti_calendar.js"].resolvePreset, parseDateInput = __m["src/drishti_calendar.js"].parseDateInput;
     var CalendarView = __m["src/drishti_date-picker.js"].CalendarView;
     var InputBase = __lib("drishti-inputs-core").InputBase, Popover = __lib("drishti-inputs-core").Popover;
@@ -2389,7 +2398,8 @@
   })();
   /* ---- src/drishti_time-picker.js ---- */
   __m["src/drishti_time-picker.js"] = (function () {
-    var announce = __lib("drishti-core").announce, isoDate = __lib("drishti-core").isoDate, pad = __lib("drishti-core").pad;
+    var announce = __lib("drishti-kernel").announce, pad = __lib("drishti-kernel").pad;
+    var isoDate = __lib("drishti-values").isoDate;
     var InputBase = __lib("drishti-inputs-core").InputBase, Listbox = __lib("drishti-inputs-core").Listbox, Popover = __lib("drishti-inputs-core").Popover, uid = __lib("drishti-inputs-core").uid;
     var DatePicker = __m["src/drishti_date-picker.js"].DatePicker;
     function parseTime(text) {
@@ -2531,7 +2541,7 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-dates", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-inputs-code", "inputs_code", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js"}, function (__lib) {
+  member("drishti-inputs-code", "inputs_code", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_code-json.js ---- */
   __m["src/drishti_code-json.js"] = (function () {
@@ -2935,8 +2945,9 @@
   })();
   /* ---- src/drishti_code-editor.js ---- */
   __m["src/drishti_code-editor.js"] = (function () {
-    var staticUrl = __lib("drishti-core").staticUrl, loadScript = __lib("drishti-core").loadScript, loadStyle = __lib("drishti-core").loadStyle, announce = __lib("drishti-core").announce, h = __lib("drishti-core").h;
+    var staticUrl = __lib("drishti-kernel").staticUrl, loadScript = __lib("drishti-kernel").loadScript, loadStyle = __lib("drishti-kernel").loadStyle, announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h;
     var modes = __m["src/drishti_code-modes.js"].modes, defineModes = __m["src/drishti_code-modes.js"].defineModes, tokens = __m["src/drishti_code-modes.js"].tokens;
+    var provide = __lib("drishti-kernel").provide;
     var jsonComplete = __m["src/drishti_code-json.js"].jsonComplete, jsonLint = __m["src/drishti_code-json.js"].jsonLint;
     var wordAt = __m["src/drishti_code-text.js"].wordAt, completions = __m["src/drishti_code-text.js"].completions, insertText = __m["src/drishti_code-text.js"].insertText, lineDiff = __m["src/drishti_code-text.js"].lineDiff, sideBySide = __m["src/drishti_code-text.js"].sideBySide, diffStats = __m["src/drishti_code-text.js"].diffStats;
     var InputBase = __lib("drishti-inputs-core").InputBase, Listbox = __lib("drishti-inputs-core").Listbox, Popover = __lib("drishti-inputs-core").Popover, debounce = __lib("drishti-inputs-core").debounce;
@@ -3182,6 +3193,7 @@
       setTexts(original, value) { this.o.original = original; this.o.value = value; this.render(); }
       stats() { return diffStats(this.ops); }
     }
+    provide('inputs.widget', 'CodeEditor', CodeEditor);
     return { "yamlIndentAfter": yamlIndentAfter, "ensureCodeMirror": ensureCodeMirror, "CodeEditor": CodeEditor, "CodeDiff": CodeDiff };
   })();
   /* ---- src/drishti_code-upgrade.js ---- */
@@ -3254,7 +3266,7 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-code", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-inputs-forms", "inputs_forms", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js", "drishti-inputs-code": "../drishti-inputs-code/drishti_inputs_code.js"}, function (__lib) {
+  member("drishti-inputs-forms", "inputs_forms", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js", "drishti-inputs-code": "../drishti-inputs-code/drishti_inputs_code.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_column-map-rules.js ---- */
   __m["src/drishti_column-map-rules.js"] = (function () {
@@ -3375,7 +3387,8 @@
   })();
   /* ---- src/drishti_schema.js ---- */
   __m["src/drishti_schema.js"] = (function () {
-    var formatNumber = __lib("drishti-core").formatNumber, formatDate = __lib("drishti-core").formatDate, isoDate = __lib("drishti-core").isoDate, parseNumberText = __lib("drishti-core").parseNumberText, isObject = __lib("drishti-core").isObject, isMasked = __lib("drishti-core").isMasked;
+    var formatNumber = __lib("drishti-values").formatNumber, formatDate = __lib("drishti-values").formatDate, isoDate = __lib("drishti-values").isoDate, parseNumberText = __lib("drishti-values").parseNumberText, isMasked = __lib("drishti-values").isMasked;
+    var isObject = __lib("drishti-kernel").isObject;
     var parseTime = __lib("drishti-inputs-dates").parseTime, parseDateTime = __lib("drishti-inputs-dates").parseDateTime;
     var identityMap = __m["src/drishti_column-map-rules.js"].identityMap, mapProblems = __m["src/drishti_column-map-rules.js"].mapProblems;
     function words(key) {
@@ -3625,7 +3638,7 @@
   })();
   /* ---- src/drishti_form-fields.js ---- */
   __m["src/drishti_form-fields.js"] = (function () {
-    var formatNumber = __lib("drishti-core").formatNumber, isMasked = __lib("drishti-core").isMasked, maskChip = __lib("drishti-core").maskChip;
+    var formatNumber = __lib("drishti-values").formatNumber, isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip;
     var fieldsOf = __m["src/drishti_schema.js"].fieldsOf, getPath = __m["src/drishti_schema.js"].getPath, parseField = __m["src/drishti_schema.js"].parseField, words = __m["src/drishti_schema.js"].words, currencyOf = __m["src/drishti_schema.js"].currencyOf, offeredValues = __m["src/drishti_schema.js"].offeredValues;
     var DatePicker = __lib("drishti-inputs-dates").DatePicker;
     var DateRangePicker = __lib("drishti-inputs-dates").DateRangePicker;
@@ -3889,7 +3902,8 @@
   })();
   /* ---- src/drishti_form.js ---- */
   __m["src/drishti_form.js"] = (function () {
-    var announce = __lib("drishti-core").announce, isMasked = __lib("drishti-core").isMasked;
+    var announce = __lib("drishti-kernel").announce;
+    var isMasked = __lib("drishti-values").isMasked;
     var fieldsOf = __m["src/drishti_schema.js"].fieldsOf, defaults = __m["src/drishti_schema.js"].defaults, getPath = __m["src/drishti_schema.js"].getPath, setPath = __m["src/drishti_schema.js"].setPath, conditionHolds = __m["src/drishti_schema.js"].conditionHolds, conditionProblems = __m["src/drishti_schema.js"].conditionProblems, validate = __m["src/drishti_schema.js"].validate, visibleValue = __m["src/drishti_schema.js"].visibleValue, changes = __m["src/drishti_schema.js"].changes, currencyOf = __m["src/drishti_schema.js"].currencyOf, offeredValues = __m["src/drishti_schema.js"].offeredValues;
     var InputBase = __lib("drishti-inputs-core").InputBase, uid = __lib("drishti-inputs-core").uid;
     var Combobox = __lib("drishti-inputs-core").Combobox;
@@ -4219,7 +4233,7 @@
   })();
   /* ---- src/drishti_guarded-action.js ---- */
   __m["src/drishti_guarded-action.js"] = (function () {
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce;
     var InputBase = __lib("drishti-inputs-core").InputBase;
     var Form = __m["src/drishti_form.js"].Form;
     var button = __lib("drishti-inputs-core").button;
@@ -4500,11 +4514,12 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-forms", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-inputs-filters", "inputs_filters", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js"}, function (__lib) {
+  member("drishti-inputs-filters", "inputs_filters", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_filter-bar.js ---- */
   __m["src/drishti_filter-bar.js"] = (function () {
-    var sharedBus = __lib("drishti-core").bus, filterTopic = __lib("drishti-core").filterTopic, filterWords = __lib("drishti-core").filterWords, formatDateRange = __lib("drishti-core").formatDateRange, announce = __lib("drishti-core").announce, parseNumberText = __lib("drishti-core").parseNumberText;
+    var sharedBus = __lib("drishti-kernel").bus, filterTopic = __lib("drishti-kernel").filterTopic, announce = __lib("drishti-kernel").announce;
+    var filterWords = __lib("drishti-values").filterWords, formatDateRange = __lib("drishti-values").formatDateRange, parseNumberText = __lib("drishti-values").parseNumberText;
     var DATE_PRESETS = __lib("drishti-inputs-dates").DATE_PRESETS, resolvePreset = __lib("drishti-inputs-dates").resolvePreset, parseDateInput = __lib("drishti-inputs-dates").parseDateInput, calendar = __lib("drishti-inputs-dates").calendar;
     var InputBase = __lib("drishti-inputs-core").InputBase, Popover = __lib("drishti-inputs-core").Popover, Listbox = __lib("drishti-inputs-core").Listbox, normalizeOptions = __lib("drishti-inputs-core").normalizeOptions, searchOptions = __lib("drishti-inputs-core").searchOptions, uid = __lib("drishti-inputs-core").uid;
     var Select = __lib("drishti-inputs-core").Select;
@@ -4678,7 +4693,7 @@
   /* ---- src/drishti_what-if.js ---- */
   __m["src/drishti_what-if.js"] = (function () {
     var InputBase = __lib("drishti-inputs-core").InputBase;
-    var showState = __lib("drishti-core").showState;
+    var showState = __lib("drishti-values").showState;
     class WhatIf extends InputBase {
       constructor(host, options) {
         super(host, Object.assign({ mode: 'slider', min: 0, max: 100, step: 1, debounce: 300, format: String }, options), 'di-whatif');
@@ -4753,7 +4768,7 @@
   __m["src/drishti_query-builder.js"] = (function () {
     var InputBase = __lib("drishti-inputs-core").InputBase;
     var selectElement = __lib("drishti-inputs-core").selectElement;
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce;
     const QUERY_OPS = Object.freeze({ eq: '=', ne: '!=', gt: '>', ge: '>=', lt: '<', le: '<=', in: 'in', contains: 'contains' });
     const BY_TYPE = { text: ['eq', 'ne', 'contains', 'in'], enum: ['eq', 'ne', 'in'], number: ['eq', 'ne', 'gt', 'ge', 'lt', 'le'], date: ['eq', 'gt', 'ge', 'lt', 'le'] };
     function queryText(conds) {
@@ -4840,7 +4855,7 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-filters", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-inputs", "inputs", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js", "drishti-inputs-code": "../drishti-inputs-code/drishti_inputs_code.js", "drishti-inputs-forms": "../drishti-inputs-forms/drishti_inputs_forms.js", "drishti-inputs-filters": "../drishti-inputs-filters/drishti_inputs_filters.js"}, function (__lib) {
+  member("drishti-inputs", "inputs", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js", "drishti-inputs-code": "../drishti-inputs-code/drishti_inputs_code.js", "drishti-inputs-forms": "../drishti-inputs-forms/drishti_inputs_forms.js", "drishti-inputs-filters": "../drishti-inputs-filters/drishti_inputs_filters.js", "drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js"}, function (__lib) {
   var __m = {};
   function __star(name) {   /* export * from another library's entry: its names, not its own library/version/install */
     var o = {}, a = __lib(name);

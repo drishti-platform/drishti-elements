@@ -41,7 +41,7 @@ export { ChartIO } from './drishti_chart-io.js';
 export { bullet, bulletScale, bulletSummary } from '../../drishti-visual/src/drishti_index.js';
 export { colourScale } from './drishti_chart-scale.js';
 export { linkCrosshair, facets } from './drishti_chart-multiples.js';
-export { selectionTopic, filterTopic, linkGrid, publishSelection } from '../../drishti-core/src/drishti_index.js';
+export { selectionTopic, filterTopic, linkGrid, publishSelection } from '../../drishti-kernel/src/drishti_index.js';
 export { CHART_ELEMENT, defineChartElement, chartIn } from './drishti_chart-element.js';
 
 registerAxisKinds();

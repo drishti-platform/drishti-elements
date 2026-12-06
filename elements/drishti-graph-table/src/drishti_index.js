@@ -15,7 +15,7 @@
  */
 /* drishti-graph-table: the graph's tables, each a drishti-grid: the selection under the canvas, the Nodes, Edges and Path tabs of the table mode and the
    adjacency table. It adds them to the registry under 'graph.panel' as it loads; drishti-graph-core asks for them there, loading this library if the page has not. */
-import { provide } from '../../drishti-core/src/drishti_index.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 import { GraphTables } from './drishti_graph-tables.js';
 
 export { GraphTables } from './drishti_graph-tables.js';

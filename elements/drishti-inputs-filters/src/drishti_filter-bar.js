@@ -18,7 +18,8 @@
    number or text; presets and two ends for a date), × takes it away. What it emits is drishti-core's filter model (the grid's own:
    {column: {type: set|number|text|date, ...}}) with the quick filter, on a bus under the topic 'ui.filter.<channel>': every grid and chart on that bus
    follows it (drishti-grid: grid.followFilters(bus); a chart: filterRows(rows, model)). FilterModelBar is the model, tested in Node. */
-import { bus as sharedBus, filterTopic, filterWords, formatDateRange, announce, parseNumberText } from '../../drishti-core/src/drishti_index.js';
+import { bus as sharedBus, filterTopic, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { filterWords, formatDateRange, parseNumberText } from '../../drishti-values/src/drishti_index.js';
 import { DATE_PRESETS, resolvePreset, parseDateInput, calendar } from '../../drishti-inputs-dates/src/drishti_index.js';
 import { InputBase, Popover, Listbox, normalizeOptions, searchOptions, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Select } from '../../drishti-inputs-core/src/drishti_index.js';

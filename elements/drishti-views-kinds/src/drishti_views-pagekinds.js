@@ -15,7 +15,7 @@
  */
 /* The kinds of contract 1.5 that are documents and states: group (panels nested), prose (a document in blocks), image and alert. Their painters are in the pages part,
    loaded beside the bundle (with its sheet) the first time a view has one; the frame, its states and the update are here. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { defineKind, kindOf } from '../../drishti-views-core/src/drishti_index.js';
 
 /** The kinds the pages part draws. */

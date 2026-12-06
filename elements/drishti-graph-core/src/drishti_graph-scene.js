@@ -19,7 +19,8 @@
    when the values cross zero), its shape by type, an edge's width by its weight; and the legend that says so. A group's figure of a
    measure is the sum of its members' only for a measure that adds up; a measure marked additive: false is left for the host's hook
    (never summed here). Pure: the view draws the scene, the tests read it under Node. */
-import { toneColour, rampColour, LINE_STYLES, LINE_ENDS } from '../../drishti-core/src/drishti_index.js';
+import { toneColour, rampColour } from '../../drishti-visual/src/drishti_index.js';
+import { LINE_STYLES, LINE_ENDS } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The node shapes, in the order types take them. */
 export const SHAPES = Object.freeze(['circle', 'square', 'diamond', 'triangle', 'hexagon']);

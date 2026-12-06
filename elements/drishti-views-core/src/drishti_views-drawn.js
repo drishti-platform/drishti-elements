@@ -18,7 +18,8 @@
    filled to the ratio of a limit with the percentage; strip: tone words or 0/1 as a row of marks (a backtest's days, a table's days);
    chip: "<text> [tone]" as a chip; toned: "<text> [tone]" as text in that tone. The text is the server's: it is read defensively, never
    throws, and a text that does not read is printed as it is. Nothing here computes a figure beyond the drawing's geometry. */
-import { h, sparkline } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { sparkline } from '../../drishti-visual/src/drishti_index.js';
 import { drawCell, cellMask, linkTo, toneClass, DASH } from './drishti_views-cells.js';
 
 /** The presentations of a table panel. */

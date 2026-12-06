@@ -18,9 +18,10 @@
    the focus) and the icicle (rows of the same partition). Colours are the theme's values (drishti-core's visualTheme), so a drawing
    exported as SVG keeps them; states (selected, found, proposed, a drop target) are classes the style sheet draws. Each node is a
    focusable treeitem (org) or a labelled slice; the sunburst and icicle also give a table of the same figures (the text alternative). */
-import { h, toneColour } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { toneColour } from '../../drishti-visual/src/drishti_index.js';
 import { orgLayout, partition, arcPath, statusTone, nodeStatus } from './drishti_tree-layout.js';
-import { SVG_NS as NS } from '../../drishti-core/src/drishti_index.js';
+import { SVG_NS as NS } from '../../drishti-kernel/src/drishti_index.js';
 
 
 /**

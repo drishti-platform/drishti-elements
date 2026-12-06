@@ -27,12 +27,12 @@
     libs[name] = api; E[glob] = api;
     if (!quiet && api.install) { api.install(root); }
   }
-  member("drishti-views-threads", "views_threads", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js"}, function (__lib) {
+  member("drishti-views-threads", "views_threads", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_threads-model.js ---- */
   __m["src/drishti_threads-model.js"] = (function () {
-    var isMasked = __lib("drishti-core").isMasked;
-    var text = __lib("drishti-core").asText;
+    var isMasked = __lib("drishti-values").isMasked;
+    var text = __lib("drishti-kernel").asText;
     const THREAD_ROW = Object.freeze({ message: 96, head: 40 });
     function timeOf(at) {
       if (typeof at === 'number') { return at; }
@@ -171,7 +171,9 @@
   })();
   /* ---- src/drishti_threads-view.js ---- */
   __m["src/drishti_threads-view.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, announce = __lib("drishti-core").announce, isMasked = __lib("drishti-core").isMasked, maskChip = __lib("drishti-core").maskChip, maskLabel = __lib("drishti-core").maskLabel, maskText = __lib("drishti-core").maskText, EventBus = __lib("drishti-core").EventBus, DENSITIES = __lib("drishti-core").DENSITIES;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, announce = __lib("drishti-kernel").announce, EventBus = __lib("drishti-kernel").EventBus;
+    var isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip, maskLabel = __lib("drishti-values").maskLabel, maskText = __lib("drishti-values").maskText;
+    var DENSITIES = __lib("drishti-visual").DENSITIES;
     var inertContent = __lib("drishti-views-core").inertContent, inertText = __lib("drishti-views-core").inertText, toneClass = __lib("drishti-views-core").toneClass;
     var ThreadsModel = __m["src/drishti_threads-model.js"].ThreadsModel, THREAD_ROW = __m["src/drishti_threads-model.js"].THREAD_ROW;
     const THREADS_EVENTS = Object.freeze(['select', 'threadOpened', 'streamCommitted', 'streamAborted']);
@@ -439,8 +441,10 @@
     var Threads = __m["src/drishti_threads-view.js"].Threads, THREADS_EVENTS = __m["src/drishti_threads-view.js"].THREADS_EVENTS, THREADS_WORDS = __m["src/drishti_threads-view.js"].THREADS_WORDS;
     var ThreadsModel = __m["src/drishti_threads-model.js"].ThreadsModel, THREAD_ROW = __m["src/drishti_threads-model.js"].THREAD_ROW, timeOf = __m["src/drishti_threads-model.js"].timeOf;
     var THREADS_ELEMENT = __m["src/drishti_threads-element.js"].THREADS_ELEMENT, defineThreadsElement = __m["src/drishti_threads-element.js"].defineThreadsElement;
+    var provide = __lib("drishti-kernel").provide;
     const THREADS_PART = 'threads';
     function install(root) { if (root && root.customElements && root.HTMLElement) { defineThreadsElement(root.customElements, root); } }
+    provide('views.part', 'threads', 'drishti-views-threads');
     return { "Threads": Threads, "THREADS_EVENTS": THREADS_EVENTS, "THREADS_WORDS": THREADS_WORDS, "ThreadsModel": ThreadsModel, "THREAD_ROW": THREAD_ROW, "timeOf": timeOf, "THREADS_ELEMENT": THREADS_ELEMENT, "defineThreadsElement": defineThreadsElement, "THREADS_PART": THREADS_PART, "install": install };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-threads", version: "3.6.0" }, __m["src/drishti_threads.js"]));

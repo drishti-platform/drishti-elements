@@ -4,7 +4,9 @@
   "summary": "The indented tree with measures, on the grid's tree data, and the table tree",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
     "drishti-tree-core",
     "drishti-grid-view"
   ],

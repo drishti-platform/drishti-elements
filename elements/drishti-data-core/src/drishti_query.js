@@ -28,7 +28,7 @@
    blank (null, empty text, a number that is not finite) is one group, a node's figures are each aggregation function's own add over its
    leaves taken in the order own rows first, then each child's leaves (so a figure equals the client model's, bit for bit). `rows` holds the
    view's row numbers in that order, `start[g]` where node g's leaves begin and `own[g]` how many of them are its own rows. */
-import { rowFilter, searchWords, compareValues, aggFunc } from '../../drishti-core/src/drishti_index.js';
+import { rowFilter, searchWords, compareValues, aggFunc } from '../../drishti-values/src/drishti_index.js';
 import { BitSet, columnBits, sortKeyOf, sortIndex } from './drishti_kernels.js';
 
 /**

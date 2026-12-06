@@ -20,7 +20,7 @@
    heatmap, scatter and bubble, gauge, funnel, histogram (bins from the server), box plot (figures from the server), the rolling line of a
    live visual and a card's sparkline. Every number is the server's; the host formats it (env.fmt). Moved here from Drishti's BI
    (drishti_bi-visuals.js, drishti_bi-visuals-format.js, drishti_bi-multiples.js), series for series. */
-import { maskText, restrictedValue } from '../../drishti-core/src/drishti_index.js';
+import { maskText, restrictedValue } from '../../drishti-values/src/drishti_index.js';
 
 /**
  * The host's adapter: how the report's page reads, formats and colours what a chart draws.

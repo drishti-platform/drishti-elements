@@ -15,7 +15,8 @@
  */
 /* A chart's export (PNG, SVG, CSV, the spec) and its live data (transactions by row id, throttled); Chart (drishti_chart-view.js)
    extends this and keeps the rest (the card, the tools, Explain, selection, keys, modes). */
-import { h, toCsv, download, copyText } from '../../drishti-core/src/drishti_index.js';
+import { h, copyText } from '../../drishti-kernel/src/drishti_index.js';
+import { toCsv, download } from '../../drishti-values/src/drishti_index.js';
 import { specText } from './drishti_chart-spec.js';
 import { rowId } from './drishti_chart-kinds.js';
 import { svgOf } from './drishti_chart-parts.js';

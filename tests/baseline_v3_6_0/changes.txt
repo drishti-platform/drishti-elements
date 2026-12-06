@@ -73,6 +73,24 @@ elements/drishti-views/src/drishti_makers-pivot.js   # M10: the table button is 
 elements/drishti-views/src/drishti_views-panels.js   # M10: PanelFrame is exported to drishti-views-kinds (the tabs): its public members are typed
 elements/drishti-views/src/drishti_views-controls.js   # M10: handed is exported to drishti-views-pages: typed JSDoc
 elements/drishti-views/src/drishti_views-tables.js   # M10: the table button is the one of drishti-views-core (one home)
+elements/drishti-events/src/drishti_events-hub.js   # M13: the inspector part is asked of the registry (events.part)
+elements/drishti-grid/src/drishti_grid-editors.js   # M13: the editors ask inputs.widget
+elements/drishti-inputs/src/drishti_code-editor.js   # M13: adds CodeEditor to inputs.widget
+elements/drishti-inputs/src/drishti_select.js   # M13: adds Select to inputs.widget
+elements/drishti-views/src/drishti_pages-icons.js   # M13: the icons part is asked of the registry
+elements/drishti-views/src/drishti_shell-view.js   # M13: likewise
+elements/drishti-views/src/drishti_views-cells.js   # M13: ctx.part(...)
+elements/drishti-views/src/drishti_views-paint.js   # M13: library() goes through need; part() and partStyles()
+elements/drishti-views/src/drishti_views-screen.js   # M13: ctx.part(...)
+elements/drishti-views/src/drishti_board.js   # M13: the part adds itself to views.part
+elements/drishti-views/src/drishti_dense.js   # M13: the part adds itself to views.part
+elements/drishti-views/src/drishti_icons.js   # M13: the part adds itself to views.part
+elements/drishti-views/src/drishti_makers.js   # M13: the part adds itself to views.part
+elements/drishti-views/src/drishti_overlays.js   # M13: the part adds itself to views.part
+elements/drishti-views/src/drishti_pages.js   # M13: the part adds itself to views.part
+elements/drishti-views/src/drishti_shell.js   # M13: the part adds itself to views.part
+elements/drishti-views/src/drishti_tabletools.js   # M13: the part adds itself to views.part
+elements/drishti-views/src/drishti_threads.js   # M13: the part adds itself to views.part
 elements/drishti-grid/src/drishti_client-rows.js       # grid parity E02: registers the client row model (now elements/drishti-grid-model)
 elements/drishti-grid/src/drishti_server-rows.js       # grid parity E02: the server row model's contract, memory datasource filters
 elements/drishti-grid/src/drishti_grid-model-base.js   # grid parity E02: rowModelFor moved to the row-model registry

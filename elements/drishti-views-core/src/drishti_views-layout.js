@@ -19,7 +19,7 @@
    panels that fold; or, with no picture, the flow with folding sections. The size of the CONTAINER decides the arrangement, not the
    window's: below 640 px one column in the phone order, up to 1000 px the tablet picture (or the areas stacked), above it the picture.
    Sizes come from a ResizeObserver; nothing here reads layout while a patch is applied. */
-import { h, isObject } from '../../drishti-core/src/drishti_index.js';
+import { h, isObject } from '../../drishti-kernel/src/drishti_index.js';
 import { say } from './drishti_views-cells.js';
 
 /** The container widths (px) at which the arrangement changes: at most NARROW is a phone, at most MEDIUM a tablet, from LARGE on the

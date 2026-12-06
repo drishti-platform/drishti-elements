@@ -18,7 +18,8 @@
    close it, focus goes back), and the listbox (options with role option, the active one by aria-activedescendant, the arrows, Home, End,
    the page keys, Enter and Space, a cap on how many are drawn with "refine the search" past it). Nothing inline: elements are made with
    the DOM and styled through classes, so a page with a strict CSP draws them. */
-import { EventBus, h, placeUnder, stateBlock, searchWords } from '../../drishti-core/src/drishti_index.js';
+import { EventBus, h, placeUnder } from '../../drishti-kernel/src/drishti_index.js';
+import { stateBlock, searchWords } from '../../drishti-values/src/drishti_index.js';
 
 let seq = 0;
 

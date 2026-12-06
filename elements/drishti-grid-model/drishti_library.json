@@ -3,7 +3,9 @@
   "title": "The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker",
   "summary": "The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export",
   "requires": [
-    "drishti-core"
+    "drishti-kernel",
+    "drishti-keys",
+    "drishti-values"
   ],
   "css": [],
   "budget": {

@@ -18,7 +18,7 @@
    words and its target as text, an image is a placeholder naming it, a character that changes how text is read or hides in it (a bidi
    control, a zero-width or soft-hyphen mark, a control code) is shown as a visible token with its code point. The classes are the
    views' own (css/drishti_views.css, tokens only), so the strict content security policy of a page is untouched. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The characters shown as tokens: bidi controls, zero-width and invisible marks, other control codes (a tab and a newline stay). */
 const HIDDEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F­؜᠎​-‏‪-‮⁠-⁤⁦-⁯﻿￹-￻]/;

@@ -12,7 +12,10 @@
     "drishti-tree-core",
     "drishti-tree-grid",
     "drishti-tree-spans",
-    "drishti-tree-decomposition"
+    "drishti-tree-decomposition",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual"
   ],
   "css": [
     "elements/drishti-tree/drishti_tree.css",
@@ -35,7 +38,7 @@
   },
   "indexOrder": 3,
   "budget": {
-    "js": 170000
+    "js": 171000
   },
   "legacy": [
     "drishti-tree-core",

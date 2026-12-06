@@ -18,6 +18,7 @@
 import { Board, BOARD_EVENTS, BOARD_WORDS } from './drishti_board-view.js';
 import { BoardModel, OTHER } from './drishti_board-model.js';
 import { BOARD_ELEMENT, defineBoardElement } from './drishti_board-element.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 export { Board, BOARD_EVENTS, BOARD_WORDS, BoardModel, OTHER, BOARD_ELEMENT, defineBoardElement };
 
 /** The part's name. */
@@ -76,3 +77,6 @@ export function install(root) { if (root && root.customElements && root.HTMLElem
  * @property {{dataset: string, id: string, label: string, group?: string}} [participants]
  * @property {Object<string, {label: string, tone?: string, line?: string, end?: string}>} [statuses]
  */
+
+/* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */
+provide('views.part', 'board', 'drishti-views-board');

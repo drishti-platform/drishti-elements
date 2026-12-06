@@ -19,11 +19,12 @@
    : 'ranking' (A, the default: a side column with the legend, the top ten with bars and the selected place with Explain and the
    drill) and 'table' (B: a floating legend, a world inset once drilled, the selected place in a floating card, a sortable table under
    the map). A click selects a place (its rows go to a linked grid) and explains it. */
-import { h, showState, ToastTray, url as drishtiUrl, fetcher } from '../../drishti-core/src/drishti_index.js';
+import { h, ToastTray, url as drishtiUrl, fetcher } from '../../drishti-kernel/src/drishti_index.js';
+import { showState } from '../../drishti-values/src/drishti_index.js';
 import { isRegionLevel, regionName, createGeoLoader, fitView } from '../../drishti-maps/src/drishti_index.js';
 import { buildMap } from './drishti_chart-map.js';
 import { rowsOf, tooltipElement } from '../../drishti-chart-core/src/drishti_index.js';
-import { selectElement } from '../../drishti-inputs/src/drishti_index.js';
+import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
 
 /** A map's modes: ranking (the default) and table . */
 export const MAP_MODES = Object.freeze(['ranking', 'table']);

@@ -33,4 +33,4 @@ export { GridModel, createGridModel } from './drishti_grid.js';
 export { LAYOUTS, DENSITIES, placeGrandRow, GridModelBase } from './drishti_grid-model-base.js';
 export { GRID_EVENTS, domEventName, GridLive } from './drishti_grid-live.js';
 export { EDITORS, editorOf, parseCellText, validateCell, parseTsv, GridEditing } from './drishti_grid-edit.js';
-export { isMasked as isMaskedValue } from '../../drishti-core/src/drishti_index.js';
+export { isMasked as isMaskedValue } from '../../drishti-values/src/drishti_index.js';

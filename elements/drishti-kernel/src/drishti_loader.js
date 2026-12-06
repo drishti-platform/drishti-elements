@@ -23,11 +23,17 @@
    module is refused, and so is every library that requires it; with nothing said (a page without a Drishti server) every library loads.
    A library of the manifest may be a legacy PACK (`legacy`: the fine libraries its one file holds, ahead of the old name's own stub): load()
    of its name fetches that one file, so the libraries it holds are not fetched again; the registry points a library provides
-   (`provides`) are what need() follows. */
+   (`provides`) are what need() follows.
+   FETCH TOGETHER, RUN IN ORDER (classic mode, the default): load() adds every script of the closure to the page at once with async = false, in
+   dependency order: the browser fetches them in parallel and runs them in the order they were added, so a library never runs before what it
+   requires, and ten small libraries cost one round of round trips, not ten. MODULE MODE (configure({ mode: 'module', styles: 'link' | 'none' })):
+   load(name) is import() of the library's entry module (the table's `entry`, version-stamped), the module graph orders the run; the module
+   namespace is the library's API; styles 'none' adds no <link> (a host that adopts the sheets into shadow roots); the vendored engines'
+   classic scripts are still loaded once. */
 import { MANIFEST } from './drishti_manifest.js';
 import { url } from './drishti_base.js';
 
-const state = { base: null, staticBase: null, pending: {}, modules: null, endpoints: {}, extra: {} };
+const state = { base: null, staticBase: null, pending: {}, modules: null, endpoints: {}, extra: {}, mode: 'classic', styles: 'link', mods: {} };
 
 function root() { return typeof window !== 'undefined' ? window : globalThis; }
 function registry() {
@@ -36,6 +42,8 @@ function registry() {
   return E;
 }
 
+// Also: mode 'classic' (default: the bundles are added as scripts) or 'module' (load() is import() of each library's entry module); styles
+// 'link' (default: each library's sheets are added as <link>) or 'none' (the host adopts the sheets itself).
 /**
  * Where the libraries are: base, the elements folder ("/elements/"); staticBase, the static root the style sheets are named from
  * (default: the folder above base); modules, the domain modules on for the person (a library of any other module is refused; null:
@@ -47,6 +55,14 @@ function registry() {
  * @returns {void}
  */
 export function configure(o) {
+  if (o.mode !== undefined) {
+    if (o.mode !== 'classic' && o.mode !== 'module') { throw new Error("configure: mode is 'classic' or 'module', not " + o.mode); }
+    state.mode = o.mode;
+  }
+  if (o.styles !== undefined) {
+    if (o.styles !== 'link' && o.styles !== 'none') { throw new Error("configure: styles is 'link' or 'none', not " + o.styles); }
+    state.styles = o.styles;
+  }
   if (o.base) { state.base = o.base.replace(/\/?$/, '/'); }
   if (o.staticBase) { state.staticBase = o.staticBase.replace(/\/?$/, '/'); }
   if (o.endpoints) { Object.assign(state.endpoints, o.endpoints); }
@@ -60,6 +76,7 @@ export function configure(o) {
  */
 export function endpoint(name) { return state.endpoints[name] ? url(state.endpoints[name]) : ''; }
 
+// Also: o.esm, the module file below the same folder that is its entry, which module mode imports.
 /**
  * Registers a library that lives outside the manifest (a host's own, or a domain module's): the loader loads it, orders it after what it
  * requires and refuses it by the same rules as the manifest's libraries.
@@ -74,7 +91,7 @@ export function register(name, o) {
   o = o || {};
   const bundle = o.bundle || o.entry;
   if (!bundle) { throw new Error('register ' + name + ': the bundle (the file that registers the library) is required'); }
-  state.extra[name] = { bundle: bundle, requires: o.requires || [], uses: o.uses || [], provides: o.provides || {}, legacy: o.legacy || [], css: o.css || [], scripts: o.scripts || [], module: o.module || 'core', own: o.base || null };
+  state.extra[name] = { bundle: bundle, requires: o.requires || [], uses: o.uses || [], provides: o.provides || {}, legacy: o.legacy || [], css: o.css || [], scripts: o.scripts || [], module: o.module || 'core', own: o.base || null, esm: o.esm || null };
 }
 
 function lib(name) { return MANIFEST.libraries[name] || state.extra[name]; }
@@ -164,7 +181,7 @@ export function requirements(name) {
  * @param {string} name
  * @returns {?Object}
  */
-export function loaded(name) { return registry().libs[name] || null; }
+export function loaded(name) { return registry().libs[name] || state.mods[name] || null; }
 
 function addCss(doc, href) {
   if (doc.querySelector('link[data-drishti-elements="' + href + '"]')) { return; }
@@ -180,26 +197,57 @@ function addCss(doc, href) {
   doc.head.appendChild(l);
 }
 
-function loadOne(name) {
+function sheets(l, doc) {
+  if (state.styles !== 'none' && doc && doc.head) { l.css.forEach((c) => addCss(doc, staticBase() + c + '?v=' + MANIFEST.elements)); }
+}
+
+function folder(l) { return l.own ? l.own.replace(/\/?$/, '/') : base(); }
+
+/* Starts one library NOW (every script of it is added to the page before this returns), so a whole closure is on the wire together; the
+   scripts are async = false, so they run in the order they were added. Resolves with the library's API once it has run. */
+function startOne(name) {
   const l = lib(name), r = root();
   const doc = r.document;
   /* the style sheets even when the bundle is on the page already (drishti-core by its script tag): a library is drawn with them */
-  if (doc && doc.head && (!loaded(name) || state.base || registry().base)) { l.css.forEach((c) => addCss(doc, staticBase() + c + '?v=' + MANIFEST.elements)); }
+  if (doc && doc.head && (!loaded(name) || state.base || registry().base)) { sheets(l, doc); }
   if (loaded(name)) { return Promise.resolve(loaded(name)); }
   if (state.pending[name]) { return state.pending[name]; }
+  const holder = Object.keys(state.pending).filter((k) => (lib(k).legacy || []).indexOf(name) >= 0)[0];     // a pack on the way holds it: its file is the library
+  if (holder) { return state.pending[holder].then(() => loaded(name)); }
   if (!doc) { return Promise.reject(new Error('load: ' + name + ' is not loaded, and there is no page to load it into (under Node: require its bundle)')); }
-  const engine = (l.scripts || []).reduce((p, src) => p.then(() => loadScript(staticBase() + src)), Promise.resolve());
-  state.pending[name] = engine.then(() => new Promise((resolve, reject) => {
+  const engine = (l.scripts || []).map((src) => loadScript(staticBase() + src));
+  const own = new Promise((resolve, reject) => {
     const s = doc.createElement('script');
-    s.src = (l.own ? l.own.replace(/\/?$/, '/') : base()) + l.bundle + '?v=' + MANIFEST.elements;
+    s.src = folder(l) + l.bundle + '?v=' + MANIFEST.elements;
     s.async = false;
     s.setAttribute('data-drishti-library', name);
-    s.onload = () => { delete state.pending[name]; const api = loaded(name); if (api) { resolve(api); } else { reject(new Error(name + ' loaded but did not register itself')); } };
-    s.onerror = () => { delete state.pending[name]; reject(new Error('Could not load ' + name + ' ' + MANIFEST.elements + ' from ' + s.src)); };
+    s.onload = () => { const api = loaded(name); if (api) { resolve(api); } else { reject(new Error(name + ' loaded but did not register itself')); } };
+    s.onerror = () => { reject(new Error('Could not load ' + name + ' ' + MANIFEST.elements + ' from ' + s.src)); };
     doc.head.appendChild(s);
-  }));
-  state.pending[name].catch(() => { delete state.pending[name]; });
-  return state.pending[name];
+  });
+  const p = state.pending[name] = Promise.all(engine.concat([own])).then((all) => { delete state.pending[name]; return all[all.length - 1]; });
+  p.catch(() => { delete state.pending[name]; });
+  return p;
+}
+
+/* Module mode: import() of the library's entry module (the engines' classic scripts first on the wire, in parallel with the import). */
+function importOne(name) {
+  const l = lib(name), r = root(), doc = r.document;
+  sheets(l, doc);
+  if (state.mods[name]) { return Promise.resolve(state.mods[name]); }
+  if (state.pending[name]) { return state.pending[name]; }
+  const entry = l.esm || (l.own ? null : l.entry);
+  if (!entry) { return Promise.reject(new Error('load: ' + name + ' has no module entry file (register it with esm: "<path>")')); }
+  const engine = (l.scripts || []).map((src) => loadScript(staticBase() + src));
+  const addr = url(folder(l) + entry + '?v=' + MANIFEST.elements);
+  const p = state.pending[name] = Promise.all(engine.concat([import(/* @vite-ignore */ addr)])).then((all) => {
+    delete state.pending[name];
+    const ns = all[all.length - 1];
+    state.mods[name] = ns;
+    return ns;
+  });
+  p.catch(() => { delete state.pending[name]; });
+  return p.catch((e) => { throw new Error('Could not load ' + name + ' ' + MANIFEST.elements + ' from ' + addr + ': ' + (e && e.message || e)); });
 }
 
 /**
@@ -288,5 +336,6 @@ export function load(names) {
   try { order = []; list.forEach((n) => requirements(n).forEach((x) => { if (order.indexOf(x) < 0) { order.push(x); } })); } catch (e) { return Promise.reject(e); }
   const no = order.map(refused).filter(Boolean);
   if (no.length) { return Promise.reject(new Error(no[0])); }
-  return order.reduce((p, n) => p.then(() => loadOne(n)), Promise.resolve()).then(() => Array.isArray(names) ? list.map(loaded) : loaded(names));
+  const start = state.mode === 'module' ? importOne : startOne;
+  return Promise.all(order.map(start)).then(() => Array.isArray(names) ? list.map(loaded) : loaded(names));
 }

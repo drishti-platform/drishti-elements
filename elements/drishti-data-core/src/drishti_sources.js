@@ -26,7 +26,8 @@
      liveSource(source, feed)    any source with a live feed (subscribe): a grid connects both
 
    Each says what it can do (capabilities: sort, filter, group, pivot, live) so a page knows what a grid may offer. */
-import { compareRows, rowFilter, isBlank, fetcher } from '../../drishti-core/src/drishti_index.js';
+import { compareRows, rowFilter, isBlank } from '../../drishti-values/src/drishti_index.js';
+import { fetcher } from '../../drishti-kernel/src/drishti_index.js';
 import { fetchFrame } from './drishti_arrow.js';
 import { ColumnTable } from './drishti_vectors.js';
 import { runQuery, queryable } from './drishti_query.js';

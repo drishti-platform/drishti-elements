@@ -16,10 +16,10 @@
 /* The chart's studio mode : the kinds in a rail (general, maps, then each domain library's), the chart large with its data table under it, and the engine-neutral spec on the right, what a developer writes (or a Sutra,
    a report or a generator produces), with options that change both. Picking a kind draws the studio's sample of it (options.samples, the
    gallery's), or the same spec under the other kind. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { kindList, kindOf, specText } from './drishti_chart-spec.js';
 import { dataTable } from './drishti_chart-parts.js';
-import { selectElement, button } from '../../drishti-inputs/src/drishti_index.js';
+import { selectElement, button } from '../../drishti-inputs-core/src/drishti_index.js';
 
 /** @private the spec's JSON with its keys, strings and numbers marked for the style sheet (elements, no markup strings) */
 function coloured(doc, text) {

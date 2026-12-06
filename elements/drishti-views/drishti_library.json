@@ -10,7 +10,10 @@
     "drishti-core",
     "drishti-views-spec",
     "drishti-views-core",
-    "drishti-views-kinds"
+    "drishti-views-kinds",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual"
   ],
   "css": [
     "elements/drishti-views/drishti_views.css"
@@ -54,7 +57,7 @@
     "dense": {
       "file": "drishti_views-dense.js",
       "budget": {
-        "js": 7600
+        "js": 7700
       },
       "alias": [
         "drishti-views-dense"

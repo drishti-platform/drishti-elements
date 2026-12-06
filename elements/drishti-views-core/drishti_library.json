@@ -4,7 +4,9 @@
   "summary": "The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, <elements-view>, the registry of kinds",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
     "drishti-views-spec"
   ],
   "css": [
@@ -17,5 +19,16 @@
   "budget": {
     "js": 201000
   },
-  "indexOrder": 9
+  "indexOrder": 9,
+  "uses": [
+    "drishti-inputs",
+    "drishti-data",
+    "drishti-events",
+    "drishti-chart",
+    "drishti-graph"
+  ],
+  "needs": [
+    "views.part",
+    "tree.part"
+  ]
 }

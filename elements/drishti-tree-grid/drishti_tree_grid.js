@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-tree-core": "../drishti-tree-core/drishti_tree_core.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-tree-core": "../drishti-tree-core/drishti_tree_core.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,7 +37,8 @@
   var __m = {};
   /* ---- src/drishti_tree-grid.js ---- */
   __m["src/drishti_tree-grid.js"] = (function () {
-    var h = __lib("drishti-core").h, toneColour = __lib("drishti-core").toneColour;
+    var h = __lib("drishti-kernel").h;
+    var toneColour = __lib("drishti-visual").toneColour;
     var Grid = __lib("drishti-grid-view").Grid;
     var statusTone = __lib("drishti-tree-core").statusTone, nodeStatus = __lib("drishti-tree-core").nodeStatus;
     const LABEL = '__label';
@@ -194,7 +195,9 @@
   })();
   /* ---- src/drishti_tree-panel.js ---- */
   __m["src/drishti_tree-panel.js"] = (function () {
-    var h = __lib("drishti-core").h, visualTheme = __lib("drishti-core").visualTheme, announce = __lib("drishti-core").announce, textSortKey = __lib("drishti-core").textSortKey, searchWords = __lib("drishti-core").searchWords;
+    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce;
+    var visualTheme = __lib("drishti-visual").visualTheme;
+    var textSortKey = __lib("drishti-values").textSortKey, searchWords = __lib("drishti-values").searchWords;
     var Grid = __lib("drishti-grid-view").Grid;
     var HierarchyModel = __lib("drishti-tree-core").HierarchyModel, drawOrg = __lib("drishti-tree-core").drawOrg, keyMove = __lib("drishti-tree-core").keyMove;
     const PANEL_MODES = Object.freeze(['grid', 'org']);
@@ -422,7 +425,7 @@
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var provide = __lib("drishti-core").provide;
+    var provide = __lib("drishti-kernel").provide;
     var TreeGrid = __m["src/drishti_tree-grid.js"].TreeGrid;
     provide('tree.layout', 'grid', TreeGrid);
     return { "gridRows": __m["src/drishti_tree-grid.js"].gridRows, "TreeGrid": __m["src/drishti_tree-grid.js"].TreeGrid, "PANEL_MODES": __m["src/drishti_tree-panel.js"].PANEL_MODES, "readTableTree": __m["src/drishti_tree-panel.js"].readTableTree, "isChain": __m["src/drishti_tree-panel.js"].isChain, "TreePanel": __m["src/drishti_tree-panel.js"].TreePanel, "treeTables": __m["src/drishti_tree-panel.js"].treeTables };

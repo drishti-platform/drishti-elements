@@ -17,7 +17,8 @@
    "Connecting", "Reconnecting in 4 s" with Reconnect now, "Offline: 3 changes waiting", "Refused: ..." with Try again, "Missed 12 updates"
    with Refresh. Speaks changes of state and counts through a polite live region, at most one announcement in five seconds, never
    individual messages; nothing steals focus. */
-import { h, showState, formatCount } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { showState, formatCount } from '../../drishti-values/src/drishti_index.js';
 import { hlcWall } from '../../drishti-events-core/src/drishti_index.js';
 
 /** How often the badge may speak, in milliseconds. */

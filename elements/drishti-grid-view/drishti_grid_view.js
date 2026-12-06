@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-forms": "../drishti-inputs-forms/drishti_inputs_forms.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js", "drishti-inputs-code": "../drishti-inputs-code/drishti_inputs_code.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,7 +37,8 @@
   var __m = {};
   /* ---- src/drishti_cells.js ---- */
   __m["src/drishti_cells.js"] = (function () {
-    var sparkline = __lib("drishti-core").sparkline, h = __lib("drishti-core").h;
+    var sparkline = __lib("drishti-visual").sparkline;
+    var h = __lib("drishti-kernel").h;
     var bullet = __lib("drishti-visual").bullet;
     const pick = (spec, row, fallback) => (typeof spec === 'function' ? spec(row) : (typeof spec === 'string' ? (row ? row[spec] : undefined) : (spec === undefined ? fallback : spec)));
     const wrap = (doc, drawn, text, show) => h(doc, 'span', { cls: 'dg-cell-draw' }, [drawn, show ? h(doc, 'span', { cls: 'dg-cell-fig', text: text }) : null]);
@@ -349,7 +350,7 @@
     var XLSX_TYPE = __lib("drishti-grid-model").XLSX_TYPE;
     var columnMenuItems = __m["src/drishti_grid-ui.js"].columnMenuItems, cellMenuItems = __m["src/drishti_grid-ui.js"].cellMenuItems, FUNCTION_KEYS = __m["src/drishti_grid-ui.js"].FUNCTION_KEYS, parseCondition = __m["src/drishti_grid-ui.js"].parseCondition, pivotMeasures = __m["src/drishti_grid-ui.js"].pivotMeasures;
     var LAYOUTS = __lib("drishti-grid-model").LAYOUTS, DENSITIES = __lib("drishti-grid-model").DENSITIES;
-    var openDialog = __lib("drishti-core").openDialog, h = __lib("drishti-core").h, drishtiUrl = __lib("drishti-core").url, copyText = __lib("drishti-core").copyText;
+    var openDialog = __lib("drishti-kernel").openDialog, h = __lib("drishti-kernel").h, drishtiUrl = __lib("drishti-kernel").url, copyText = __lib("drishti-kernel").copyText;
     var editorOf = __lib("drishti-grid-model").editorOf;
     function onKey(v, e) {
       const m = v.model, k = e.key, mod = e.ctrlKey || e.metaKey;
@@ -924,7 +925,8 @@
   })();
   /* ---- src/drishti_grid-body.js ---- */
   __m["src/drishti_grid-body.js"] = (function () {
-    var h = __lib("drishti-core").h, stateBlock = __lib("drishti-core").stateBlock, showState = __lib("drishti-core").showState, chipList = __lib("drishti-core").chipList, isListValue = __lib("drishti-core").isListValue, isMasked = __lib("drishti-core").isMasked, maskChip = __lib("drishti-core").maskChip;
+    var h = __lib("drishti-kernel").h;
+    var stateBlock = __lib("drishti-values").stateBlock, showState = __lib("drishti-values").showState, chipList = __lib("drishti-values").chipList, isListValue = __lib("drishti-values").isListValue, isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip;
     var GridPointer = __m["src/drishti_grid-pointer.js"].GridPointer;
     var DENSITIES = __lib("drishti-grid-model").DENSITIES;
     var getValue = __lib("drishti-grid-model").getValue, formatValue = __lib("drishti-grid-model").formatValue;
@@ -1450,7 +1452,7 @@
   })();
   /* ---- src/drishti_grid-dom.js ---- */
   __m["src/drishti_grid-dom.js"] = (function () {
-    var h = __lib("drishti-core").h, placeAt = __lib("drishti-core").placeAt;
+    var h = __lib("drishti-kernel").h, placeAt = __lib("drishti-kernel").placeAt;
     let menuSeq = 0;
     class Menu {
       constructor(doc, o) {
@@ -1578,7 +1580,8 @@
   })();
   /* ---- src/drishti_grid-editors.js ---- */
   __m["src/drishti_grid-editors.js"] = (function () {
-    var h = __lib("drishti-core").h, loaded = __lib("drishti-core").loaded, announce = __lib("drishti-core").announce, numberEditText = __lib("drishti-core").numberEditText, isoDate = __lib("drishti-core").isoDate;
+    var h = __lib("drishti-kernel").h, provided = __lib("drishti-kernel").provided, announce = __lib("drishti-kernel").announce;
+    var numberEditText = __lib("drishti-values").numberEditText, isoDate = __lib("drishti-values").isoDate;
     var editorOf = __lib("drishti-grid-model").editorOf, parseCellText = __lib("drishti-grid-model").parseCellText;
     class CellEditor {
       constructor(view) {
@@ -1601,28 +1604,28 @@
         const box = this.el = h(this.doc, 'div', { cls: 'dg-editor dg-editor-' + ed, attrs: { role: 'presentation' } });
         const msg = this.msg = h(this.doc, 'div', { cls: 'dg-editor-msg', attrs: { role: 'alert', id: v.uid + '-edit-msg', hidden: true } });
         const label = col.header + ', row ' + (r + 1);
-        if (ed === 'select' && loaded('drishti-inputs') && loaded('drishti-inputs').Select) {   // drishti-inputs' Select: the options by their index
+        if (ed === 'select' && provided('inputs.widget', 'Select')) {   // drishti-inputs' Select: the options by their index
           const host = h(this.doc, 'div', { cls: 'dg-editor-picker dg-editor-select' });
           box.appendChild(host);
           const opts = (col.options || []).map((x, i) => ({ value: String(i), label: x !== null && typeof x === 'object' && x.label !== undefined ? x.label : String(x !== null && typeof x === 'object' ? x.value : x) }));
           let at = (col.options || []).findIndex((x) => (x !== null && typeof x === 'object' ? x.value : x) === cur);
           if (o && o.initial) { const t = opts.findIndex((x) => x.label.toLowerCase().indexOf(o.initial.toLowerCase()) === 0); if (t >= 0) { at = t; } }   // a typed letter picks the first option it starts
-          const sel = this.choice = new (loaded('drishti-inputs').Select)(host, { options: opts, value: at >= 0 ? String(at) : null, placeholder: at >= 0 ? undefined : 'Pick one', label: label });
+          const sel = this.choice = new (provided('inputs.widget', 'Select'))(host, { options: opts, value: at >= 0 ? String(at) : null, placeholder: at >= 0 ? undefined : 'Pick one', label: label });
           this.input = sel.control;
           this.input.setAttribute('aria-describedby', msg.id);
           sel.on('pick', () => Promise.resolve().then(() => { if (this.at && this.choice === sel) { this.commit({ dr: 0, dc: 0 }); } }));
-        } else if (ed === 'date' && loaded('drishti-inputs') && loaded('drishti-inputs').DatePicker) {
+        } else if (ed === 'date' && provided('inputs.widget', 'DatePicker')) {
           const host = h(this.doc, 'div', { cls: 'dg-editor-picker' });
           box.appendChild(host);
-          const picker = this.picker = new (loaded('drishti-inputs').DatePicker)(host, { value: cur || null, businessOnly: !!col.businessOnly, calendar: col.calendar, label: label, shortcuts: true });
+          const picker = this.picker = new (provided('inputs.widget', 'DatePicker'))(host, { value: cur || null, businessOnly: !!col.businessOnly, calendar: col.calendar, label: label, shortcuts: true });
           this.input = picker.input;
           this.input.setAttribute('aria-describedby', msg.id);
           picker.on('change', () => Promise.resolve().then(() => { if (this.at && this.picker === picker) { this.commit({ dr: 0, dc: 0 }); } }));
           if (o && o.initial) { this.input.value = o.initial; }
-        } else if (ed === 'code' && loaded('drishti-inputs') && loaded('drishti-inputs').CodeEditor) {
+        } else if (ed === 'code' && provided('inputs.widget', 'CodeEditor')) {
           const host = h(this.doc, 'div', { cls: 'dg-editor-code' });
           box.appendChild(host);
-          const code = this.code = new (loaded('drishti-inputs').CodeEditor)(host, { mode: col.codeMode || 'rachana', singleLine: true, lineNumbers: false, height: 'auto',
+          const code = this.code = new (provided('inputs.widget', 'CodeEditor'))(host, { mode: col.codeMode || 'rachana', singleLine: true, lineNumbers: false, height: 'auto',
             tabLeaves: true, lineWrapping: false, label: label, complete: col.complete || null, value: o && o.initial ? o.initial : cur === null || cur === undefined ? '' : String(cur) });
           this.input = { focus: () => code.focus(), setAttribute: (k, val) => host.setAttribute(k, val), get value() { return code.getValue(); } };
           Promise.resolve(code.ready).then(() => {
@@ -1931,7 +1934,7 @@
   })();
   /* ---- src/drishti_grid-fields.js ---- */
   __m["src/drishti_grid-fields.js"] = (function () {
-    var FieldPicker = __lib("drishti-inputs").FieldPicker;
+    var FieldPicker = __lib("drishti-inputs-core").FieldPicker;
     const NAMES = { filters: 'Filters', rows: 'Rows', columns: 'Columns', values: 'Values' };
     const HINTS = { rows: 'pick a hierarchy, then its levels; or a field', columns: 'what goes across', filters: 'what the view keeps',
       values: 'the figures: several of one field with different functions are allowed' };
@@ -2025,8 +2028,8 @@
   })();
   /* ---- src/drishti_grid-views.js ---- */
   __m["src/drishti_grid-views.js"] = (function () {
-    var h = __lib("drishti-core").h;
-    var Popover = __lib("drishti-inputs").Popover, Listbox = __lib("drishti-inputs").Listbox;
+    var h = __lib("drishti-kernel").h;
+    var Popover = __lib("drishti-inputs-core").Popover, Listbox = __lib("drishti-inputs-core").Listbox;
     class ViewPicker {
       constructor(v) {
         this.v = v;
@@ -2121,7 +2124,7 @@
   })();
   /* ---- src/drishti_grid-wells-ui.js ---- */
   __m["src/drishti_grid-wells-ui.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-kernel").h;
     var conditionText = __m["src/drishti_grid-ui.js"].conditionText;
     var chipMenu = __m["src/drishti_grid-wells-menus.js"].chipMenu, valueMenu = __m["src/drishti_grid-wells-menus.js"].valueMenu, valueFilterMenu = __m["src/drishti_grid-wells-menus.js"].valueFilterMenu;
     var fieldGroups = __m["src/drishti_grid-fields.js"].fieldGroups, openPicker = __m["src/drishti_grid-fields.js"].openPicker;
@@ -2489,7 +2492,7 @@
   })();
   /* ---- src/drishti_grid-explain.js ---- */
   __m["src/drishti_grid-explain.js"] = (function () {
-    var coreSparkline = __lib("drishti-core").sparkline, coreRenderExplain = __lib("drishti-core").renderExplain;
+    var coreSparkline = __lib("drishti-visual").sparkline, coreRenderExplain = __lib("drishti-visual").renderExplain;
     function sparkline(doc, values, limit) { return coreSparkline(doc, values, limit, 'dg'); }
     function renderExplain(el, st, mode, o) {
       coreRenderExplain(el, st, mode, Object.assign({ hint: o && o.explainable === false ? 'This grid has no Explain hook.' : undefined }, o, { prefix: 'dg' }));
@@ -2498,13 +2501,14 @@
   })();
   /* ---- src/drishti_grid-shell.js ---- */
   __m["src/drishti_grid-shell.js"] = (function () {
-    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount, noticeSlot = __lib("drishti-core").noticeSlot;
+    var h = __lib("drishti-kernel").h;
+    var formatCount = __lib("drishti-values").formatCount, noticeSlot = __lib("drishti-values").noticeSlot;
     var formatValue = __lib("drishti-grid-model").formatValue;
     var rangeStats = __lib("drishti-grid-model").rangeStats;
     var renderExplain = __m["src/drishti_grid-explain.js"].renderExplain;
     var FUNCTION_KEYS = __m["src/drishti_grid-ui.js"].FUNCTION_KEYS, commandText = __m["src/drishti_grid-ui.js"].commandText, parseCommand = __m["src/drishti_grid-ui.js"].parseCommand, statusItems = __m["src/drishti_grid-ui.js"].statusItems, conditionText = __m["src/drishti_grid-ui.js"].conditionText;
     var toolbarAction = __m["src/drishti_grid-actions.js"].toolbarAction;
-    var selectElement = __lib("drishti-inputs").selectElement;
+    var selectElement = __lib("drishti-inputs-core").selectElement;
     function buildShell(v) {
       const doc = v.doc, L = v.model.layout, R = v.regions = { layout: v.model.layout };
       if (v.root) { v.root.remove(); }
@@ -2676,7 +2680,7 @@
   })();
   /* ---- src/drishti_grid-view.js ---- */
   __m["src/drishti_grid-view.js"] = (function () {
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce;
     var GridModel = __lib("drishti-grid-model").GridModel;
     var LAYOUTS = __lib("drishti-grid-model").LAYOUTS, DENSITIES = __lib("drishti-grid-model").DENSITIES;
     var GridBody = __m["src/drishti_grid-body.js"].GridBody;
@@ -2941,8 +2945,8 @@
   })();
   /* ---- src/drishti_grid-rules.js ---- */
   __m["src/drishti_grid-rules.js"] = (function () {
-    var openDialog = __lib("drishti-core").openDialog, closeDialog = __lib("drishti-core").closeDialog;
-    var Form = __lib("drishti-inputs").Form;
+    var openDialog = __lib("drishti-kernel").openDialog, closeDialog = __lib("drishti-kernel").closeDialog;
+    var Form = __lib("drishti-inputs-forms").Form;
     var CF_TYPES = __m["src/drishti_grid-ui.js"].CF_TYPES;
     const OPS = { gt: 'is more than', ge: 'is at least', lt: 'is less than', le: 'is at most', eq: 'equals', between: 'is between' };
     const TONES = ['bad', 'warn', 'good'];

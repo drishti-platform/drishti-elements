@@ -17,7 +17,8 @@
    adjacency index both ways. Changes come as transactions ({add, update, remove} of nodes and of edges, like drishti-grid's rows); an
    edge whose end is not a node is refused in words, a node removed takes its edges with it. Every change is an event on the model's
    bus (nodesChanged), so the view, the tables and a host follow. No drawing here: it runs under Node. */
-import { EventBus, isMasked, maskText } from '../../drishti-core/src/drishti_index.js';
+import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
+import { isMasked, maskText } from '../../drishti-values/src/drishti_index.js';
 
 /**
  * A node as given: any object with an id; label, type and group are read by name (or by the field names in GraphDataOptions), every other

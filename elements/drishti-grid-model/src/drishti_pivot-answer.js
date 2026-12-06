@@ -15,7 +15,7 @@
  */
 /* The pivot's answer after it is made (drishti_pivot.js makes it): figures changed by difference for rows that changed, the server's
    non-additive figures merged in by coordinates, value filters, the result columns, a cell's value and a measure's text. */
-import { passes, columnScale, formatScaled } from '../../drishti-core/src/drishti_index.js';
+import { passes, columnScale, formatScaled } from '../../drishti-values/src/drishti_index.js';
 import { SEP, memberText } from './drishti_pivot.js';
 
 /**

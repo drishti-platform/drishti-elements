@@ -16,7 +16,7 @@
 /* Selection: rows by id (a click, Ctrl+click adds, Shift+click a run from the anchor, select all of the filtered rows) and cell ranges
    (rectangles of display rows by shown columns; Ctrl adds another); a range's figures for the status line (count, sum, average, min,
    max, with a warning when a column is non-additive: a sum of VaRs is not a VaR); and the copy as TSV (tab-separated, as Excel pastes). */
-import { EventBus } from '../../drishti-core/src/drishti_index.js';
+import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * @typedef {Object} CellRange

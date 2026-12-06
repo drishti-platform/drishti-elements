@@ -18,7 +18,8 @@
    months side by side keyed by the business calendar, and the two ends as fields that read typed text (T-5, ME, 6 Nov 2026). A first
    click picks the start, a second the end (in either order), the days between shaded as the pointer or the keys move. Apply keeps the
    range, Escape or Cancel leaves it as it was. A preset stays a preset: kept as its id, it moves with the business date. */
-import { formatDate, formatDateRange, isoDate, announce } from '../../drishti-core/src/drishti_index.js';
+import { formatDate, formatDateRange, isoDate } from '../../drishti-values/src/drishti_index.js';
+import { announce } from '../../drishti-kernel/src/drishti_index.js';
 import { calendar, DATE_PRESETS, resolvePreset, parseDateInput } from './drishti_calendar.js';
 import { CalendarView } from './drishti_date-picker.js';
 import { InputBase, Popover } from '../../drishti-inputs-core/src/drishti_index.js';

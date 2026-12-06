@@ -16,7 +16,7 @@
 /* A table column's menu (tableTools.menus): sort ascending, descending or clear, hide the column, pin the columns up to this one (they stay in view
    when the table scrolls sideways), show every column again. A menu of the ARIA pattern: the opener has aria-haspopup, Up and Down move,
    Home and End, Enter and Space choose, Escape and a click outside close and the focus goes back to the opener. Loaded the first time a menu is opened. */
-import { h, buttonEl } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 import { say } from '../../drishti-views-core/src/drishti_index.js';
 
 /**

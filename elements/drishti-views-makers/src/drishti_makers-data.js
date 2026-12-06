@@ -15,10 +15,11 @@
  */
 /* The makers of the dataset kinds (contract 1.1; live 1.2): grid, tree, chart and live. A maker draws a panel's dataset with its library, follows
    the rows patches, and answers {component, change(c), destroy()}; the frame, the dataset and the failure words are the bundle's datasetKind. */
-import { h, formatCount } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { formatCount } from '../../drishti-values/src/drishti_index.js';
 import { say, valueText, rowKey, derive, engineAgg } from '../../drishti-views-core/src/drishti_index.js';
 import { gridColumns, gridChart, chartSpec } from '../../drishti-views-kinds/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 const SEP = '\u001f';
 

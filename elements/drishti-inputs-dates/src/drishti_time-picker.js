@@ -17,7 +17,8 @@
    the times of the day by a step (every 15 minutes by default) as a listbox, the nearest one active: the arrows move, Enter picks,
    Escape closes. The value is "HH:MM" (24 hours). DateTimePicker: the business-date picker and the time picker side by side, with the
    time zone named beside them; the value is "YYYY-MM-DDTHH:MM" (a date with no time yet reads as midnight). */
-import { announce, isoDate, pad } from '../../drishti-core/src/drishti_index.js';
+import { announce, pad } from '../../drishti-kernel/src/drishti_index.js';
+import { isoDate } from '../../drishti-values/src/drishti_index.js';
 import { InputBase, Listbox, Popover, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 import { DatePicker } from './drishti_date-picker.js';
 

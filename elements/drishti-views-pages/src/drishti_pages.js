@@ -23,6 +23,7 @@ import { groupKind } from './drishti_pages-group.js';
 import { proseKind, imageKind } from './drishti_pages-prose.js';
 import { rowActions } from './drishti_pages-rows.js';
 import { submitBar } from './drishti_pages-submit.js';
+import { provide } from '../../drishti-kernel/src/drishti_index.js';
 export { PAGES_WORDS, icon, alertEl, bannerEls, rowActions, submitBar };
 
 /** The part's name. */
@@ -46,3 +47,6 @@ export function paint(kind, body, panel, ctx) {
   if (!f) { throw new Error('the pages part draws no kind "' + kind + '"'); }
   return f(body, panel, ctx);
 }
+
+/* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */
+provide('views.part', 'pages', 'drishti-views-pages');

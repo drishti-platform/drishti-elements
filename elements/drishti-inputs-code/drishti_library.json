@@ -4,7 +4,7 @@
   "summary": "The code editor and diff over CodeMirror",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
     "drishti-inputs-core"
   ],
   "css": [
@@ -20,5 +20,10 @@
   "budget": {
     "js": 54000
   },
-  "indexOrder": 1
+  "indexOrder": 1,
+  "provides": {
+    "inputs.widget": [
+      "CodeEditor"
+    ]
+  }
 }

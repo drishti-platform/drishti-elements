@@ -4,7 +4,7 @@
   "summary": "Vega-Lite translated into the chart spec",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-values",
     "drishti-chart-core"
   ],
   "css": [],

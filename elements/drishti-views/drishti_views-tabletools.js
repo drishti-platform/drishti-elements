@@ -27,11 +27,11 @@
     libs[name] = api; E[glob] = api;
     if (api.install) { api.install(root); }
   }
-  member("drishti-views-tabletools", "views_tabletools", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js", "drishti-views-kinds": "../drishti-views-kinds/drishti_views_kinds.js"}, function (__lib) {
+  member("drishti-views-tabletools", "views_tabletools", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-views-core": "../drishti-views-core/drishti_views_core.js", "drishti-views-kinds": "../drishti-views-kinds/drishti_views_kinds.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_tabletools-menu.js ---- */
   __m["src/drishti_tabletools-menu.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
     var say = __lib("drishti-views-core").say;
     function headMenu(view, col, opener) {
       const ctx = view.ctx, doc = ctx.doc, m = ctx.messages;
@@ -83,10 +83,10 @@
   })();
   /* ---- src/drishti_tabletools-tree.js ---- */
   __m["src/drishti_tabletools-tree.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-kernel").h;
     var drawCell = __lib("drishti-views-core").drawCell, toneClass = __lib("drishti-views-core").toneClass;
     var cellLabel = __lib("drishti-views-kinds").cellLabel;
-    var list = __lib("drishti-core").asList;
+    var list = __lib("drishti-kernel").asList;
     function readTree(panel, ctx) {
       const d = panel.data || {}, doc = ctx.doc, cols = list(d.columns).map(String), expand = Number.isInteger(d.expand) ? d.expand : 0, rows = [];
       const add = (r, parent, depth, kids) => {
@@ -130,6 +130,7 @@
   /* ---- src/drishti_tabletools.js ---- */
   __m["src/drishti_tabletools.js"] = (function () {
     var LAZY_MESSAGES = __lib("drishti-views-core").LAZY_MESSAGES;
+    var provide = __lib("drishti-kernel").provide;
     Object.assign(LAZY_MESSAGES, {
       sortAsc: 'Sort ascending',
       sortDesc: 'Sort descending',
@@ -139,6 +140,7 @@
       pinHere: 'Pin up to here',
       unpin: 'Unpin columns'
     });
+    provide('views.part', 'tabletools', 'drishti-views-tabletools');
     return { "headMenu": __m["src/drishti_tabletools-menu.js"].headMenu, "freeze": __m["src/drishti_tabletools-menu.js"].freeze, "treeTable": __m["src/drishti_tabletools-tree.js"].treeTable, "readTree": __m["src/drishti_tabletools-tree.js"].readTree };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-tabletools", version: "3.6.0" }, __m["src/drishti_tabletools.js"]));

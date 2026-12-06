@@ -16,10 +16,10 @@
 /* The answer to a posted form (contract 1.5, FormAnswer {outcome, problems?, effects?, notice?, go?}): the problems shown where they belong (a field's at its field, with
    its words linked to the control; a problem with no field, or a field the form does not have, at the form), the notice the host gave drawn in the view's tray (tone, icon,
    a Dismiss button when it says so), a password field emptied (a secret is never kept or shown back). The effects and `go` are run by the painter (handle.answer). */
-import { h, buttonEl, isObject } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, isObject } from '../../drishti-kernel/src/drishti_index.js';
 import { say, iconInto, toneClass, formFields } from '../../drishti-views-core/src/drishti_index.js';
 import { OverlayManager } from './drishti_overlays-manager.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 
 /**

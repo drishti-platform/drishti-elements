@@ -33,7 +33,7 @@
                the same table.
                { kind: 'trace3d', x: 'X', y: 'Y', z: 'Z', order: 'POS', colour: { field: 'MEAN', scale: 'diverging' }, id: 'POS', turn: true } */
 import { fieldOf, num, toneColour, alpha, textStyle, registerKind, rowId, buildScatter, buildHeatmap, trackColour } from '../../drishti-chart-core/src/drishti_index.js';
-import { loadScript, staticUrl } from '../../drishti-core/src/drishti_index.js';
+import { loadScript, staticUrl } from '../../drishti-kernel/src/drishti_index.js';
 
 /** @private a colour encoding over the rows: category (tones) or number (a continuous scale the legend shows) */
 function colourScale(spec, rows, th) {

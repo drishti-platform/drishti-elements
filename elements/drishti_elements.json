@@ -118,7 +118,9 @@
         "drishti-inputs-dates",
         "drishti-inputs-code",
         "drishti-inputs-forms",
-        "drishti-inputs-filters"
+        "drishti-inputs-filters",
+        "drishti-kernel",
+        "drishti-values"
       ],
       "css": [
         "elements/drishti-inputs/drishti_inputs.css"
@@ -171,7 +173,9 @@
       "summary": "The approval panel",
       "entry": "src/drishti_approval.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-keys",
+        "drishti-values",
         "drishti-inputs-core",
         "drishti-inputs-code",
         "drishti-inputs-forms"
@@ -185,7 +189,7 @@
       "summary": "The code editor and diff over CodeMirror",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
         "drishti-inputs-core"
       ],
       "css": [
@@ -197,14 +201,20 @@
       "elements": [
         "drishti-code",
         "drishti-code-diff"
-      ]
+      ],
+      "provides": {
+        "inputs.widget": [
+          "CodeEditor"
+        ]
+      }
     },
     "drishti-inputs-core": {
       "title": "The everyday controls: buttons, switch, select, multi-select, combobox, tree picker, field picker, file drop, tabs, split pane, lists; InputBase, Popover, Listbox",
       "summary": "Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core"
+        "drishti-kernel",
+        "drishti-values"
       ],
       "css": [
         "elements/drishti-inputs-core/drishti_inputs-core.css",
@@ -225,14 +235,20 @@
         "drishti-switch",
         "drishti-tabs",
         "drishti-tree-picker"
-      ]
+      ],
+      "provides": {
+        "inputs.widget": [
+          "Select"
+        ]
+      }
     },
     "drishti-inputs-dates": {
       "title": "Business-date and range pickers with holiday calendars; time and date-and-time pickers",
       "summary": "Date, date-range, time and date-time pickers with holiday calendars",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
         "drishti-inputs-core"
       ],
       "css": [
@@ -244,14 +260,20 @@
         "drishti-date-range",
         "drishti-datetime",
         "drishti-time"
-      ]
+      ],
+      "provides": {
+        "inputs.widget": [
+          "DatePicker"
+        ]
+      }
     },
     "drishti-inputs-filters": {
       "title": "The filter bar, the query builder and the what-if controls",
       "summary": "The filter bar, the query builder and the what-if controls",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
         "drishti-inputs-core",
         "drishti-inputs-dates"
       ],
@@ -268,7 +290,8 @@
       "summary": "Forms from a schema, the guarded action, column mapping, a page's own fields upgraded",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
         "drishti-inputs-core",
         "drishti-inputs-dates",
         "drishti-inputs-code"
@@ -300,7 +323,14 @@
         "drishti-grid-view",
         "drishti-grid-ag",
         "drishti-grid-live",
-        "drishti-visual"
+        "drishti-visual",
+        "drishti-kernel",
+        "drishti-keys",
+        "drishti-values",
+        "drishti-inputs-core",
+        "drishti-inputs-forms",
+        "drishti-inputs-dates",
+        "drishti-inputs-code"
       ],
       "css": [
         "elements/drishti-grid/drishti_grid.css",
@@ -326,7 +356,7 @@
       "title": "The AG Grid-style adapter: AG's grid options, column definitions, events and API (createGridFromAgOptions) translated onto the grid",
       "summary": "An AG Grid-style adapter over the grid",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
         "drishti-grid-model",
         "drishti-grid-view"
       ],
@@ -337,8 +367,10 @@
       "title": "The live set: live rows over a server table (windows, patches, versions), the record panel, live editing with undo, write-back and four eyes, and the LiveSetGrid that shows them",
       "summary": "A live table: live rows, the record panel and live editing",
       "requires": [
-        "drishti-core",
-        "drishti-inputs",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-inputs-core",
+        "drishti-inputs-forms",
         "drishti-grid-model",
         "drishti-grid-view",
         "drishti-grid-window"
@@ -352,7 +384,9 @@
       "title": "The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker",
       "summary": "The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export",
       "requires": [
-        "drishti-core"
+        "drishti-kernel",
+        "drishti-keys",
+        "drishti-values"
       ],
       "css": [],
       "entry": "src/drishti_index.js",
@@ -367,10 +401,14 @@
       "title": "The grid's look: Grid and <drishti-grid> in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views",
       "summary": "Grid and <drishti-grid>: layouts, densities, menus, wells UI, editors, cell drawings",
       "requires": [
-        "drishti-core",
-        "drishti-inputs",
+        "drishti-kernel",
+        "drishti-values",
         "drishti-visual",
-        "drishti-grid-model"
+        "drishti-inputs-core",
+        "drishti-inputs-forms",
+        "drishti-grid-model",
+        "drishti-inputs-dates",
+        "drishti-inputs-code"
       ],
       "css": [
         "elements/drishti-grid-view/drishti_grid-view.css",
@@ -387,8 +425,9 @@
       "title": "Document tables: a page's own tables sorted, filtered, selected and paged without a grid (docTable, docPivot, enhanceDocTables, consoleTables, rowSelection), and the plain renderer that serves tests and print",
       "summary": "A page's own tables, sorted, filtered and selected, and the plain renderer",
       "requires": [
-        "drishti-core",
-        "drishti-inputs"
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-inputs-core"
       ],
       "css": [],
       "entry": "src/drishti_index.js"
@@ -440,7 +479,10 @@
         "drishti-tree-core",
         "drishti-tree-grid",
         "drishti-tree-spans",
-        "drishti-tree-decomposition"
+        "drishti-tree-decomposition",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual"
       ],
       "css": [
         "elements/drishti-tree/drishti_tree.css",
@@ -483,7 +525,9 @@
       "summary": "Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
         "drishti-inputs-core"
       ],
       "needs": [
@@ -503,7 +547,8 @@
       "summary": "The decomposition tree",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core"
+        "drishti-kernel",
+        "drishti-values"
       ],
       "css": [
         "elements/drishti-tree-decomposition/drishti_tree-decomposition.css"
@@ -514,7 +559,9 @@
       "summary": "The indented tree with measures, on the grid's tree data, and the table tree",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
         "drishti-tree-core",
         "drishti-grid-view"
       ],
@@ -533,7 +580,9 @@
       "summary": "Sequence diagrams",
       "entry": "src/drishti_sequence.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
         "drishti-tree-core",
         "drishti-tree-spans"
       ],
@@ -542,14 +591,21 @@
       ],
       "elements": [
         "drishti-sequence"
-      ]
+      ],
+      "provides": {
+        "tree.part": [
+          "sequence"
+        ]
+      }
     },
     "drishti-tree-spans": {
       "title": "Spans: a trace, a Gantt chart and a timeline of one shared time axis",
       "summary": "Spans: a trace, a Gantt chart and a timeline of one shared time axis",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
         "drishti-tree-core"
       ],
       "css": [
@@ -583,7 +639,9 @@
       "requires": [
         "drishti-core",
         "drishti-data-core",
-        "drishti-data-rdp"
+        "drishti-data-rdp",
+        "drishti-kernel",
+        "drishti-values"
       ],
       "css": [],
       "assets": [
@@ -599,7 +657,8 @@
       "summary": "One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core"
+        "drishti-kernel",
+        "drishti-values"
       ],
       "workers": [
         "drishti_data-worker.js"
@@ -614,7 +673,8 @@
       "summary": "The Data Protocol client: rdpSource and its wire",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
         "drishti-data-core"
       ],
       "css": []
@@ -632,7 +692,10 @@
         "drishti-chart-panels",
         "drishti-chart-vega",
         "drishti-maps",
-        "drishti-chart-maps"
+        "drishti-chart-maps",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-inputs-core"
       ],
       "css": [
         "elements/drishti-chart/drishti_chart.css"
@@ -683,9 +746,10 @@
       "summary": "The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, <drishti-chart>",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
-        "drishti-inputs",
-        "drishti-visual"
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
+        "drishti-inputs-core"
       ],
       "css": [
         "elements/drishti-chart-core/drishti_chart-head.css",
@@ -707,7 +771,7 @@
       "summary": "Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
         "drishti-chart-core"
       ],
       "css": []
@@ -717,8 +781,9 @@
       "summary": "The chart's map kind and MapView (ranking and table modes)",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
-        "drishti-inputs",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-inputs-core",
         "drishti-chart-core",
         "drishti-maps"
       ],
@@ -729,7 +794,8 @@
       "summary": "The painter's charts: panelOption and PanelCharts",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
         "drishti-visual"
       ],
       "css": []
@@ -739,7 +805,8 @@
       "summary": "A report page's charts, drawn from the server's answers (loaded on demand)",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
         "drishti-chart-core"
       ],
       "css": []
@@ -749,7 +816,7 @@
       "summary": "Vega-Lite translated into the chart spec",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-values",
         "drishti-chart-core"
       ],
       "css": []
@@ -759,7 +826,8 @@
       "summary": "Map projections, the world's regions, the shape loader and the map helper",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-visual",
         "drishti-chart-panels"
       ],
       "css": [],
@@ -778,7 +846,11 @@
         "drishti-grid-model",
         "drishti-grid-view",
         "drishti-graph-core",
-        "drishti-graph-table"
+        "drishti-graph-table",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
+        "drishti-inputs-core"
       ],
       "css": [
         "elements/drishti-graph/drishti_graph.css",
@@ -799,8 +871,10 @@
       "summary": "Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
-        "drishti-inputs"
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
+        "drishti-inputs-core"
       ],
       "workers": [
         "drishti_graph-layout-worker.js"
@@ -820,7 +894,7 @@
       "summary": "The graph's tables on drishti-grid, added to the graph through graph.panel",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
         "drishti-graph-core",
         "drishti-grid-model",
         "drishti-grid-view"
@@ -839,7 +913,9 @@
       "requires": [
         "drishti-core",
         "drishti-events-core",
-        "drishti-events-link"
+        "drishti-events-link",
+        "drishti-kernel",
+        "drishti-values"
       ],
       "css": [
         "elements/drishti-events/drishti_events.css"
@@ -885,10 +961,14 @@
       "summary": "Events in the page and across tabs: topics, publish and subscribe, request and reply, streams",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core"
+        "drishti-kernel",
+        "drishti-values"
       ],
       "css": [
         "elements/drishti-events-core/drishti_events-core.css"
+      ],
+      "needs": [
+        "events.part"
       ]
     },
     "drishti-events-inspector": {
@@ -896,19 +976,29 @@
       "summary": "The events inspector on drishti-grid (loaded on demand)",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-visual",
         "drishti-events-core"
       ],
       "css": [
         "elements/drishti-events-inspector/drishti_events-inspector.css"
-      ]
+      ],
+      "uses": [
+        "drishti-grid"
+      ],
+      "provides": {
+        "events.part": [
+          "inspector"
+        ]
+      }
     },
     "drishti-events-link": {
       "title": "Events with a server: the connection (WebSocket or Server-Sent Events), reconnect with backoff and heartbeat, the outbox, the sequence, the status words and badge, the shared hub (a SharedWorker, else the leader tab) and connect()",
       "summary": "Events with a server: connection, outbox, sequence, transports, status, the shared hub",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
         "drishti-events-core"
       ],
       "css": []
@@ -918,7 +1008,7 @@
       "summary": "The events mock server and MockTabs (loaded on demand)",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
         "drishti-events-core",
         "drishti-events-link"
       ],
@@ -928,7 +1018,14 @@
       "title": "The one icon library of Drishti Elements: one set (Bootstrap Icons, MIT), drawn as aria-hidden SVG in the colour of the text beside it, on a 16 by 16 grid; Rachana's closed set of icon names names them semantically, a host may draw any Bootstrap Icons id",
       "summary": "The icon library",
       "entry": "src/drishti_icons.js",
-      "requires": []
+      "requires": [
+        "drishti-kernel"
+      ],
+      "provides": {
+        "views.part": [
+          "icons"
+        ]
+      }
     },
     "drishti-views": {
       "title": "Views: whole screens from a ViewModel. The open specification (contract 1.x: a pinned copy of drishti-rachana's spec/1/viewmodel.schema.json) and its validator (normal and strict, the bounds, the refused keys); the painter (paint and its handle): the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order); every kind of contract 1 (words, tables, pivots, tabs, charts and maps, the chart engine loaded only when a view has a chart); the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the <elements-view> element; the fluent builders of views and frames; the registry of panel kinds",
@@ -941,7 +1038,10 @@
         "drishti-core",
         "drishti-views-spec",
         "drishti-views-core",
-        "drishti-views-kinds"
+        "drishti-views-kinds",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual"
       ],
       "css": [
         "elements/drishti-views/drishti_views.css"
@@ -1048,7 +1148,9 @@
       "summary": "The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, <elements-view>, the registry of kinds",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
         "drishti-views-spec"
       ],
       "css": [
@@ -1057,6 +1159,17 @@
       "elements": [
         "elements-view",
         "drishti-inert"
+      ],
+      "uses": [
+        "drishti-inputs",
+        "drishti-data",
+        "drishti-events",
+        "drishti-chart",
+        "drishti-graph"
+      ],
+      "needs": [
+        "views.part",
+        "tree.part"
       ]
     },
     "drishti-views-kinds": {
@@ -1064,7 +1177,8 @@
       "summary": "The standard kinds: tables, charts, tabs, data kinds, page kinds",
       "entry": "src/drishti_index.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
         "drishti-views-core"
       ]
     },
@@ -1073,7 +1187,7 @@
       "summary": "The page chrome: the Shell and <elements-shell>",
       "entry": "src/drishti_shell.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
         "drishti-views-core"
       ],
       "css": [
@@ -1081,7 +1195,15 @@
       ],
       "elements": [
         "elements-shell"
-      ]
+      ],
+      "needs": [
+        "views.part"
+      ],
+      "provides": {
+        "views.part": [
+          "shell"
+        ]
+      }
     },
     "drishti-views-spec": {
       "title": "The specification of views: the pinned copy of contract 1.x (drishti-rachana's spec/1/viewmodel.schema.json), its validator (normal and strict, the bounds, the refused keys) and the fluent builders of views and frames. No DOM, no other library: it runs under Node and on a server as in a page",
@@ -1094,80 +1216,127 @@
       "summary": "Board: cards in columns and lanes",
       "entry": "src/drishti_board.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
         "drishti-views-core"
       ],
       "css": [
         "elements/drishti-views-board/drishti_views-board.css"
       ],
-      "autoInstall": false
+      "autoInstall": false,
+      "provides": {
+        "views.part": [
+          "board"
+        ]
+      }
     },
     "drishti-views-dense": {
       "title": "A table panel drawn as tiles, a line or chips (layout.place[panel].present)",
       "summary": "Dense screens: tiles, a line or chips",
       "entry": "src/drishti_dense.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
         "drishti-views-core"
-      ]
+      ],
+      "provides": {
+        "views.part": [
+          "dense"
+        ]
+      }
     },
     "drishti-views-makers": {
       "title": "The pivot kind, the drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board)",
       "summary": "Makers: pivot, drill and the painters of the dataset and flow kinds",
       "entry": "src/drishti_makers.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
         "drishti-views-core",
         "drishti-views-kinds"
-      ]
+      ],
+      "provides": {
+        "views.part": [
+          "makers"
+        ]
+      }
     },
     "drishti-views-overlays": {
       "title": "Dialogs and drawers over the view (contract 1.5, part B), the form answer, the form fields of password, checklist, radio, file, code and hidden, and an action's menu",
       "summary": "Overlays: dialogs, drawers, the form answer, menus",
       "entry": "src/drishti_overlays.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
         "drishti-views-core"
       ],
       "css": [
         "elements/drishti-views-overlays/drishti_views-overlays.css"
-      ]
+      ],
+      "provides": {
+        "views.part": [
+          "overlays"
+        ]
+      }
     },
     "drishti-views-pages": {
       "title": "The painters of contract 1.5's documents and states (group, prose, image, alert), the whole-page state and the actions of a table's rows",
       "summary": "Page kinds: group, prose, image, alert, row actions and the submit bar",
       "entry": "src/drishti_pages.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
         "drishti-views-core",
         "drishti-views-kinds"
       ],
       "css": [
         "elements/drishti-views-pages/drishti_views-pages.css"
-      ]
+      ],
+      "needs": [
+        "views.part"
+      ],
+      "provides": {
+        "views.part": [
+          "pages"
+        ]
+      }
     },
     "drishti-views-tabletools": {
       "title": "The host's tableTools: a table with children drawn as drishti-tree's tree grid or org chart, and a table's column menu (sort, hide, pin)",
       "summary": "Table tools: the table as a tree, the column menu",
       "entry": "src/drishti_tabletools.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
         "drishti-views-core",
         "drishti-views-kinds"
-      ]
+      ],
+      "uses": [
+        "drishti-tree"
+      ],
+      "provides": {
+        "views.part": [
+          "tabletools"
+        ]
+      }
     },
     "drishti-views-threads": {
       "title": "Threaded discussion over a dataset",
       "summary": "Threads: a discussion over a dataset",
       "entry": "src/drishti_threads.js",
       "requires": [
-        "drishti-core",
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
         "drishti-views-core"
       ],
       "css": [
         "elements/drishti-views-threads/drishti_views-threads.css"
       ],
-      "autoInstall": false
+      "autoInstall": false,
+      "provides": {
+        "views.part": [
+          "threads"
+        ]
+      }
     }
   }
 }

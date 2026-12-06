@@ -18,7 +18,7 @@
    with its Retry (drishti-core's state kit). The control is native underneath (range inputs and buttons: the arrow keys, Home, End,
    PageUp and PageDown work, a screen reader names the value), and the answer is words in a live region, so nothing is only in a drawing. */
 import { InputBase } from '../../drishti-inputs-core/src/drishti_index.js';
-import { showState } from '../../drishti-core/src/drishti_index.js';
+import { showState } from '../../drishti-values/src/drishti_index.js';
 
 /**
  * @typedef {Object} WhatIfOptions

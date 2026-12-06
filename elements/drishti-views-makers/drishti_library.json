@@ -4,12 +4,18 @@
   "summary": "Makers: pivot, drill and the painters of the dataset and flow kinds",
   "entry": "src/drishti_makers.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
     "drishti-views-core",
     "drishti-views-kinds"
   ],
   "budget": {
     "js": 60000
   },
-  "indexOrder": 10
+  "indexOrder": 10,
+  "provides": {
+    "views.part": [
+      "makers"
+    ]
+  }
 }

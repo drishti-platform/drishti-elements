@@ -21,7 +21,9 @@
    rows that match and their ancestors (the grid's tree filter; the org chart marks the matches and opens their branches). The server's
    table stays in the page, hidden, for print and for pages without scripts; its footer (a total, "n more") is shown under the panel.
    The mode, the open rows and the filter are kept by key, so a live patch that draws the table again keeps them. Generic: any domain. */
-import { h, visualTheme, announce, textSortKey, searchWords } from '../../drishti-core/src/drishti_index.js';
+import { h, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { visualTheme } from '../../drishti-visual/src/drishti_index.js';
+import { textSortKey, searchWords } from '../../drishti-values/src/drishti_index.js';
 import { Grid } from '../../drishti-grid-view/src/drishti_index.js';
 import { HierarchyModel, drawOrg, keyMove } from '../../drishti-tree-core/src/drishti_index.js';
 

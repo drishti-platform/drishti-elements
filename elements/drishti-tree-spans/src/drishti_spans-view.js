@@ -19,7 +19,9 @@
    disclosure, made when opened). One drawing for a trace, a Gantt and a timeline: the mode only changes which rows are shown and whether
    links are drawn. Colours are tokens (classes in drishti_tree.css), heights and positions go through CSSOM, nothing is inline. A
    restricted label or figure is the one restricted chip, and "Restricted (<word>)" in the table. */
-import { h, buttonEl, announce, formatDuration, isMasked, maskChip, maskText, EventBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, announce, EventBus } from '../../drishti-kernel/src/drishti_index.js';
+import { formatDuration, isMasked, maskChip, maskText } from '../../drishti-values/src/drishti_index.js';
+import { DENSITIES } from '../../drishti-visual/src/drishti_index.js';
 import { SpansModel, SPAN_MODES, axisTicks } from './drishti_spans-model.js';
 import { svg } from '../../drishti-tree-core/src/drishti_index.js';
 

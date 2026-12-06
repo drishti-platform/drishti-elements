@@ -17,7 +17,7 @@
    that says how fresh the view is (live, stale, the business date, when it was updated, the source; a banner when part of it did not
    answer; how many values were hidden), the function keys, and the cards a view shows instead of itself (invalid, a newer major, an
    address that could not be read). Words and figures arrive formatted; the painter only places them. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { drawCell, updateCell, say } from './drishti_views-cells.js';
 
 function str(v) { return typeof v === 'string' && v ? v : null; }
@@ -116,7 +116,7 @@ export class Screen {
     if (Number.isInteger(p.masked) && p.masked > 0) { s.appendChild(h(doc, 'span', { cls: 'dv-fact dv-masked', text: say(m, 'masked', { count: p.masked }) })); }
     s.hidden = !s.firstChild;
     const t = this.bt = (p.partial === true || p.stale === true) ? {} : null;      // the banners: the lazy pages part's, drawn once loaded
-    if (t) { Promise.all([this.ctx.library('drishti-views:pages'), this.ctx.styles('drishti-views:pages')]).then(([P]) => { if (this.bt === t) { P.bannerEls(this.ctx, p).forEach((b) => this.banner.appendChild(b)); } }).catch((e) => this.ctx.emit('error', { code: 'view.banner', error: e })); }
+    if (t) { Promise.all([this.ctx.part('pages'), this.ctx.partStyles('pages')]).then(([P]) => { if (this.bt === t) { P.bannerEls(this.ctx, p).forEach((b) => this.banner.appendChild(b)); } }).catch((e) => this.ctx.emit('error', { code: 'view.banner', error: e })); }
   }
 
   /**

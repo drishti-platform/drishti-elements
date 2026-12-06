@@ -20,7 +20,7 @@
    objects) or by a custom widget a page defines (defineWidget, or the form's widgets option). A field with a name is submitted by a
    surrounding server form: a native control carries the name, a picker writes hidden inputs. A field's hook puts data attributes on its
    control, so tutorials and tests find it. */
-import { formatNumber, isMasked, maskChip } from '../../drishti-core/src/drishti_index.js';
+import { formatNumber, isMasked, maskChip } from '../../drishti-values/src/drishti_index.js';
 import { fieldsOf, getPath, parseField, words, currencyOf, offeredValues } from './drishti_schema.js';
 import { DatePicker } from '../../drishti-inputs-dates/src/drishti_index.js';
 import { DateRangePicker } from '../../drishti-inputs-dates/src/drishti_index.js';

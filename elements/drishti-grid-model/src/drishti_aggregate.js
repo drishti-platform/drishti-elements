@@ -15,8 +15,8 @@
  */
 /* What the grid adds to the aggregation engine (drishti-core's: the functions, their states, registered ones): reading a measure's text
    ("sum(NOTIONAL_USD)") and telling the measures the browser never adds up. */
-export { AGG_FUNCS, aggFunc, registerAggFunc, unregisterAggFunc, aggregate } from '../../drishti-core/src/drishti_index.js';
-import { aggFunc } from '../../drishti-core/src/drishti_index.js';
+export { AGG_FUNCS, aggFunc, registerAggFunc, unregisterAggFunc, aggregate } from '../../drishti-values/src/drishti_index.js';
+import { aggFunc } from '../../drishti-values/src/drishti_index.js';
 
 /**
  * A measure's text read: func(field), or count() for the members; null when it is not that simple form (var(99, 1d), ratio(...)).

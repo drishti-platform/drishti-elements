@@ -24,7 +24,7 @@
    changes a dataset by key (reset, remove, update, add) and reaches every panel that reads it. Values are raw: the panels format them
    with the field's fmt (drishti-core's named formats); {"$masked": true} prints as the mask. Derived reads (a chart's groups and
    aggregations, its top categories) are computed here, over the rows, with no expression language. */
-import { hasFormat, formatNamed, formatNumber, MASK, aggFunc, aggregate as coreAggregate, isMasked } from '../../drishti-core/src/drishti_index.js';
+import { hasFormat, formatNamed, formatNumber, MASK, aggFunc, aggregate as coreAggregate, isMasked } from '../../drishti-values/src/drishti_index.js';
 
 /** The aggregations a measure may name. */
 export const AGGS = Object.freeze(['sum', 'count', 'min', 'max', 'avg', 'first', 'last', 'distinct']);

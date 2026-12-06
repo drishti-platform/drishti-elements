@@ -18,7 +18,9 @@
    layouts animated (neither when motion is reduced), the transform (zoom, pan, fit, centre), drawing once a frame, the minimap, the
    tooltip, the theme followed (a change of the page's data-theme redraws) and the size followed. Events go on the component's bus and,
    as drishti:<name> DOM events, on its host. */
-import { EventBus, visualTheme, formatterFor, maskChip, DENSITIES, provided, need } from '../../drishti-core/src/drishti_index.js';
+import { EventBus, provided, need } from '../../drishti-kernel/src/drishti_index.js';
+import { visualTheme, formatterFor, DENSITIES } from '../../drishti-visual/src/drishti_index.js';
+import { maskChip } from '../../drishti-values/src/drishti_index.js';
 import { GraphModel } from './drishti_graph-model.js';
 import { visibleGraph, encode } from './drishti_graph-scene.js';
 import { LAYOUTS, layout as runLayout, bounds } from './drishti_graph-layout.js';

@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,7 +37,8 @@
   var __m = {};
   /* ---- src/drishti_filter-bar.js ---- */
   __m["src/drishti_filter-bar.js"] = (function () {
-    var sharedBus = __lib("drishti-core").bus, filterTopic = __lib("drishti-core").filterTopic, filterWords = __lib("drishti-core").filterWords, formatDateRange = __lib("drishti-core").formatDateRange, announce = __lib("drishti-core").announce, parseNumberText = __lib("drishti-core").parseNumberText;
+    var sharedBus = __lib("drishti-kernel").bus, filterTopic = __lib("drishti-kernel").filterTopic, announce = __lib("drishti-kernel").announce;
+    var filterWords = __lib("drishti-values").filterWords, formatDateRange = __lib("drishti-values").formatDateRange, parseNumberText = __lib("drishti-values").parseNumberText;
     var DATE_PRESETS = __lib("drishti-inputs-dates").DATE_PRESETS, resolvePreset = __lib("drishti-inputs-dates").resolvePreset, parseDateInput = __lib("drishti-inputs-dates").parseDateInput, calendar = __lib("drishti-inputs-dates").calendar;
     var InputBase = __lib("drishti-inputs-core").InputBase, Popover = __lib("drishti-inputs-core").Popover, Listbox = __lib("drishti-inputs-core").Listbox, normalizeOptions = __lib("drishti-inputs-core").normalizeOptions, searchOptions = __lib("drishti-inputs-core").searchOptions, uid = __lib("drishti-inputs-core").uid;
     var Select = __lib("drishti-inputs-core").Select;
@@ -211,7 +212,7 @@
   /* ---- src/drishti_what-if.js ---- */
   __m["src/drishti_what-if.js"] = (function () {
     var InputBase = __lib("drishti-inputs-core").InputBase;
-    var showState = __lib("drishti-core").showState;
+    var showState = __lib("drishti-values").showState;
     class WhatIf extends InputBase {
       constructor(host, options) {
         super(host, Object.assign({ mode: 'slider', min: 0, max: 100, step: 1, debounce: 300, format: String }, options), 'di-whatif');
@@ -286,7 +287,7 @@
   __m["src/drishti_query-builder.js"] = (function () {
     var InputBase = __lib("drishti-inputs-core").InputBase;
     var selectElement = __lib("drishti-inputs-core").selectElement;
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce;
     const QUERY_OPS = Object.freeze({ eq: '=', ne: '!=', gt: '>', ge: '>=', lt: '<', le: '<=', in: 'in', contains: 'contains' });
     const BY_TYPE = { text: ['eq', 'ne', 'contains', 'in'], enum: ['eq', 'ne', 'in'], number: ['eq', 'ne', 'gt', 'ge', 'lt', 'le'], date: ['eq', 'gt', 'ge', 'lt', 'le'] };
     function queryText(conds) {

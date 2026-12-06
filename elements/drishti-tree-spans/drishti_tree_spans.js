@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-tree-core": "../drishti-tree-core/drishti_tree_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-tree-core": "../drishti-tree-core/drishti_tree_core.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_spans-model.js ---- */
   __m["src/drishti_spans-model.js"] = (function () {
-    var isMasked = __lib("drishti-core").isMasked;
+    var isMasked = __lib("drishti-values").isMasked;
     const SPAN_MODES = Object.freeze(['tree', 'gantt', 'timeline']);
     const SPAN_TONES = Object.freeze(['good', 'warn', 'bad', 'info', 'muted']);
     const DEFAULT_TONES = Object.freeze({ ok: 'good', done: 'good', success: 'good', warn: 'warn', warning: 'warn', error: 'bad', failed: 'bad', fail: 'bad', running: 'info', open: 'info' });
@@ -227,7 +227,9 @@
   })();
   /* ---- src/drishti_spans-view.js ---- */
   __m["src/drishti_spans-view.js"] = (function () {
-    var h = __lib("drishti-core").h, buttonEl = __lib("drishti-core").buttonEl, announce = __lib("drishti-core").announce, formatDuration = __lib("drishti-core").formatDuration, isMasked = __lib("drishti-core").isMasked, maskChip = __lib("drishti-core").maskChip, maskText = __lib("drishti-core").maskText, EventBus = __lib("drishti-core").EventBus, DENSITIES = __lib("drishti-core").DENSITIES;
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, announce = __lib("drishti-kernel").announce, EventBus = __lib("drishti-kernel").EventBus;
+    var formatDuration = __lib("drishti-values").formatDuration, isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip, maskText = __lib("drishti-values").maskText;
+    var DENSITIES = __lib("drishti-visual").DENSITIES;
     var SpansModel = __m["src/drishti_spans-model.js"].SpansModel, SPAN_MODES = __m["src/drishti_spans-model.js"].SPAN_MODES, axisTicks = __m["src/drishti_spans-model.js"].axisTicks;
     var svg = __lib("drishti-tree-core").svg;
     const SPANS_EVENTS = Object.freeze(['select', 'openChanged', 'modeChanged', 'windowChanged', 'cutChanged']);

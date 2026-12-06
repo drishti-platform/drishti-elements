@@ -22,13 +22,14 @@
    The toolbar (pivot, expand, collapse, pin totals, formatting, export, view), the status bar (the rows, the pivot's source, figures
    still asked of the server, the value filters, the selection's count, sum, average, min and max with the non-additive warning), the
    command line and the function keys are drawn here; what they run is drishti_grid-actions.js. */
-import { h, formatCount, noticeSlot } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { formatCount, noticeSlot } from '../../drishti-values/src/drishti_index.js';
 import { formatValue } from '../../drishti-grid-model/src/drishti_index.js';
 import { rangeStats } from '../../drishti-grid-model/src/drishti_index.js';
 import { renderExplain } from './drishti_grid-explain.js';
 import { FUNCTION_KEYS, commandText, parseCommand, statusItems, conditionText } from './drishti_grid-ui.js';
 import { toolbarAction } from './drishti_grid-actions.js';
-import { selectElement } from '../../drishti-inputs/src/drishti_index.js';
+import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
 
 /**
  * Builds the layout's regions in the grid's element (again after a change of layout); the grid's body moves into the new one.

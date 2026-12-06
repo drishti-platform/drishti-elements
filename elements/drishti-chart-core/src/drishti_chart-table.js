@@ -19,10 +19,11 @@
    text column across and up to six number columns as series (a line over dates, else bars). The reader changes the kind, what goes across
    and the series; the chart is drishti-chart's card (its data table, export, Explain, full screen). Escape or Close shuts it and the focus
    goes back to the opener. tableChartSpec is the pure half (testable on its own). */
-import { h, textSortKey, openDialog, closeDialog } from '../../drishti-core/src/drishti_index.js';
-import { selectElement, button } from '../../drishti-inputs/src/drishti_index.js';
+import { h, openDialog, closeDialog } from '../../drishti-kernel/src/drishti_index.js';
+import { textSortKey } from '../../drishti-values/src/drishti_index.js';
+import { selectElement, button } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Chart } from './drishti_chart-view.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The kinds a table is offered as. */
 export const TABLE_CHART_KINDS = Object.freeze(['bar', 'line', 'area', 'pie', 'scatter']);

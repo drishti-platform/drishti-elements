@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -437,8 +437,9 @@
   })();
   /* ---- src/drishti_code-editor.js ---- */
   __m["src/drishti_code-editor.js"] = (function () {
-    var staticUrl = __lib("drishti-core").staticUrl, loadScript = __lib("drishti-core").loadScript, loadStyle = __lib("drishti-core").loadStyle, announce = __lib("drishti-core").announce, h = __lib("drishti-core").h;
+    var staticUrl = __lib("drishti-kernel").staticUrl, loadScript = __lib("drishti-kernel").loadScript, loadStyle = __lib("drishti-kernel").loadStyle, announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h;
     var modes = __m["src/drishti_code-modes.js"].modes, defineModes = __m["src/drishti_code-modes.js"].defineModes, tokens = __m["src/drishti_code-modes.js"].tokens;
+    var provide = __lib("drishti-kernel").provide;
     var jsonComplete = __m["src/drishti_code-json.js"].jsonComplete, jsonLint = __m["src/drishti_code-json.js"].jsonLint;
     var wordAt = __m["src/drishti_code-text.js"].wordAt, completions = __m["src/drishti_code-text.js"].completions, insertText = __m["src/drishti_code-text.js"].insertText, lineDiff = __m["src/drishti_code-text.js"].lineDiff, sideBySide = __m["src/drishti_code-text.js"].sideBySide, diffStats = __m["src/drishti_code-text.js"].diffStats;
     var InputBase = __lib("drishti-inputs-core").InputBase, Listbox = __lib("drishti-inputs-core").Listbox, Popover = __lib("drishti-inputs-core").Popover, debounce = __lib("drishti-inputs-core").debounce;
@@ -684,6 +685,7 @@
       setTexts(original, value) { this.o.original = original; this.o.value = value; this.render(); }
       stats() { return diffStats(this.ops); }
     }
+    provide('inputs.widget', 'CodeEditor', CodeEditor);
     return { "yamlIndentAfter": yamlIndentAfter, "ensureCodeMirror": ensureCodeMirror, "CodeEditor": CodeEditor, "CodeDiff": CodeDiff };
   })();
   /* ---- src/drishti_code-upgrade.js ---- */

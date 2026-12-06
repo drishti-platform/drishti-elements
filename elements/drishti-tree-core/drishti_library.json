@@ -4,7 +4,9 @@
   "summary": "Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
     "drishti-inputs-core"
   ],
   "needs": [

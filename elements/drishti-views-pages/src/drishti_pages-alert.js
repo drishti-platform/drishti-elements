@@ -15,7 +15,7 @@
  */
 /* The alert of contract 1.5 (a panel of kind alert, and ViewModel.pageState drawn in place of the body): a state in words with the tone the compiler chose, an icon
    beside the words (the author's, else one by tone, so the colour is never the whole signal), a heading, the text, the host's code as written, a hint and links. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { say, toneClass, drawActions } from '../../drishti-views-core/src/drishti_index.js';
 import { icon } from './drishti_pages-icons.js';
 import { routeLink } from './drishti_pages-links.js';

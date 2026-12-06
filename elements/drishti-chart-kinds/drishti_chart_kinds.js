@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-chart-core": "../drishti-chart-core/drishti_chart_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-chart-core": "../drishti-chart-core/drishti_chart_core.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -295,7 +295,7 @@
   /* ---- src/drishti_chart-kinds4.js ---- */
   __m["src/drishti_chart-kinds4.js"] = (function () {
     var fieldOf = __lib("drishti-chart-core").fieldOf, num = __lib("drishti-chart-core").num, toneColour = __lib("drishti-chart-core").toneColour, alpha = __lib("drishti-chart-core").alpha, textStyle = __lib("drishti-chart-core").textStyle, registerKind = __lib("drishti-chart-core").registerKind, rowId = __lib("drishti-chart-core").rowId, buildScatter = __lib("drishti-chart-core").buildScatter, buildHeatmap = __lib("drishti-chart-core").buildHeatmap, trackColour = __lib("drishti-chart-core").trackColour;
-    var loadScript = __lib("drishti-core").loadScript, staticUrl = __lib("drishti-core").staticUrl;
+    var loadScript = __lib("drishti-kernel").loadScript, staticUrl = __lib("drishti-kernel").staticUrl;
     function colourScale(spec, rows, th) {
       const c = spec.colour || {}, f = fieldOf(c);
       if (!f) { return null; }

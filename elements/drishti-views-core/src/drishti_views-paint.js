@@ -19,7 +19,8 @@
    That first paint needs no engine. Then ready. A view is drawn inside a shadow root by default, so a ViewModel's names can neither
    collide with the page nor be styled by it; the theme's tokens still reach it (custom properties inherit).
    The painter computes nothing: every figure arrives as the producer's text. */
-import { h, isObject, manifest, staticUrl, loadStyle, loadScript, load, loaded, loadPart, now, fetcher, registerMaskReasons } from '../../drishti-core/src/drishti_index.js';
+import { h, isObject, manifest, staticUrl, loadStyle, loadScript, load, loaded, loadPart, need, now, fetcher } from '../../drishti-kernel/src/drishti_index.js';
+import { registerMaskReasons } from '../../drishti-values/src/drishti_index.js';
 import { CONTRACT } from '../../drishti-views-spec/src/drishti_index.js';
 import { validate, formatIssue } from '../../drishti-views-spec/src/drishti_index.js';
 import { complete } from '../../drishti-views-spec/src/drishti_index.js';
@@ -38,6 +39,8 @@ import { Controls, controlValues, controlQuery } from './drishti_views-controls.
 /** The contract majors this painter draws. */
 export const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
 
+/** The prefix of the names a view gives its lazy parts ('drishti-views:pages'): the registry's views.part answers to the part's own name. */
+const PART_PREFIX = 'drishti-views:';
 const HANDLES = new WeakMap();
 const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra', 'phone-all', 'route', 'overlay', 'answer'];
 const CANCELABLE = { link: true, key: true, route: true };
@@ -174,6 +177,8 @@ export class ViewHandle {
       back: () => self.back(),
       flash: (node) => self.flash(node),
       library: (name) => self.library(name),
+      part: (name) => self.part(name),
+      partStyles: (name) => self.partStyles(name),
       charts: () => self.charts(),
       tools: Object.assign({ filters: false, chart: false, tree: false, menus: false }, o.tableTools || {}),
       chartTable: (table, opener) => self.chartTable(table, opener),
@@ -351,7 +356,7 @@ export class ViewHandle {
     const side = this.controls ? this.controls.mount(this.screen, this.frames, focus) : null;
     const ps = vm.pageState && typeof vm.pageState === 'object' ? vm.pageState : null;
     const page = ps ? h(doc, 'div', { cls: 'dv-pagestate' }) : this.layout.element;      // contract 1.5: a whole-page state is drawn in place of the body, announced as an alert
-    if (ps) { Promise.all([this.library('drishti-views:pages'), this.styles('drishti-views:pages')]).then(([P]) => { if (this.vm === vm) { page.appendChild(P.alertEl(this.ctx, ps, true)); } }).catch((e) => this.emit('error', { code: 'view.pagestate', error: e })); }
+    if (ps) { Promise.all([this.part('pages'), this.partStyles('pages')]).then(([P]) => { if (this.vm === vm) { page.appendChild(P.alertEl(this.ctx, ps, true)); } }).catch((e) => this.emit('error', { code: 'view.pagestate', error: e })); }
     this.root.append(this.screen.element, side ? h(this.ctx.doc, 'div', { cls: 'dv-ctl-split' }, [side, page]) : page);
     this.screen.back.hidden = !this.history.length;
     this.layout.fit(this.width || 1280);
@@ -704,7 +709,7 @@ export class ViewHandle {
   }
 
   /** @private the overlays part (the manager, the answer's words, the menu, the form's extra fields), loaded the first time */
-  overlayPart() { return Promise.all([this.library('drishti-views:overlays'), this.styles('drishti-views:overlays')]).then((b) => b[0]); }
+  overlayPart() { return Promise.all([this.part('overlays'), this.partStyles('overlays')]).then((b) => b[0]); }
 
   /**
    * Opens an overlay (contract 1.5; the effect {do: open, overlay}): a dialog or a drawer over the view, its panels bound by the host's `options.overlay(id, {state, params})`
@@ -907,9 +912,9 @@ export class ViewHandle {
    * @returns {Promise<void>}
    */
   styles(name) {
-    const libs = manifest().libraries, cut = name.indexOf(':'), lib = cut > 0 ? name.slice(0, cut) : name, part = cut > 0 ? name.slice(cut + 1) : null;
+    const known = manifest().libraries, cut = name.indexOf(':'), lib = cut > 0 ? name.slice(0, cut) : name, part = cut > 0 ? name.slice(cut + 1) : null;
     // a part ("drishti-tree:sequence"): its library's sheets (the painter already holds views' and core's) and the part's own
-    const own = (libs[lib] && libs[lib].css) || [], pcss = part && libs[lib] && libs[lib].parts && libs[lib].parts[part] ? libs[lib].parts[part].css || [] : [];
+    const own = (known[lib] && known[lib].css) || [], pcss = part && known[lib] && known[lib].parts && known[lib].parts[part] ? known[lib].parts[part].css || [] : [];
     const css = part ? (lib === 'drishti-views' || lib === 'drishti-core' ? [] : own).concat(pcss) : own;
     if (this.hostSheets()) { return Promise.resolve(); }                  // the host's sheets hold every rule
     if (this.host === this.el) { css.forEach((c) => loadStyle(staticUrl(c))); return Promise.resolve(); }
@@ -957,8 +962,27 @@ export class ViewHandle {
     if (given) { return Promise.resolve(given); }
     const have = loaded(name), cut = name.indexOf(':');
     if (have) { return Promise.resolve(have); }
-    return cut > 0 ? loadPart(name.slice(0, cut), name.slice(cut + 1)) : load(name);       // "drishti-tree:sequence": a lazy part of a library
+    if (cut <= 0) { return load(name); }
+    const lib = name.slice(0, cut), part = name.slice(cut + 1);
+    // "drishti-tree:sequence": the registry names the library that holds the part; a part no library provides (the chart's geo part) is the old name's own
+    return need(lib.replace(/^drishti-/, '') + '.part', part).then((held) => loaded(held), () => loadPart(lib, part));
   }
+
+  /**
+   * One of this family's lazy parts ('pages', 'makers', 'overlays', 'icons' ...): the host's own (options.libraries), else the library the registry names under views.part.
+   * @private
+   * @param {string} name
+   * @returns {Promise<Object>}
+   */
+  part(name) { return this.library(PART_PREFIX + name); }
+
+  /**
+   * The sheets of one of this family's lazy parts, adopted as styles() does.
+   * @private
+   * @param {string} name
+   * @returns {Promise<*>}
+   */
+  partStyles(name) { return this.styles(PART_PREFIX + name); }
 
   /**
    * The view's panel charts (drishti-chart's PanelCharts over this view's root), made the first time a chart is drawn.
@@ -1019,7 +1043,7 @@ export class ViewHandle {
    */
   geoHelper() {
     const o = this.options, given = o.libraries && o.libraries['drishti-chart:geo'], win = this.el.ownerDocument.defaultView;
-    const part = given ? Promise.resolve(given) : (loaded('drishti-chart:geo') ? Promise.resolve(loaded('drishti-chart:geo')) : loadPart('drishti-chart', 'geo'));
+    const part = given ? Promise.resolve(given) : this.library('drishti-chart:geo');
     return part.then((P) => P.geoHelper({ base: o.mapsBase || staticUrl('vendor/echarts/maps/'), engine: () => win.echarts }));
   }
 
@@ -1065,9 +1089,9 @@ function adoptSheets(root, sheets) {
 }
 
 function sheetPaths() {
-  const libs = manifest().libraries;
+  const known = manifest().libraries;
   const out = [];
-  ['drishti-core', 'drishti-views'].forEach((n) => ((libs[n] && libs[n].css) || []).forEach((c) => { if (out.indexOf(c) < 0 && !/drishti_tokens\.css$/.test(c)) { out.push(c); } }));
+  ['drishti-core', 'drishti-views'].forEach((n) => ((known[n] && known[n].css) || []).forEach((c) => { if (out.indexOf(c) < 0 && !/drishti_tokens\.css$/.test(c)) { out.push(c); } }));
   return out;
 }
 

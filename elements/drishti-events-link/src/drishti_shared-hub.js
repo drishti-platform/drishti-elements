@@ -25,7 +25,7 @@
    tab keeps its own pipeline (conflation, frames, buffers), its own publishes until acknowledged (sent again, same ids, after the hub
    changes) and its own requests. auth is asked of a tab (a SharedWorker has no page to ask). Frames between tabs and the hub are plain
    objects, checked before use. */
-import { EventBus } from '../../drishti-core/src/drishti_index.js';
+import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
 import { EventError, checkPattern, MAX_ID_LENGTH, systemClock, createEvents, wireOf, messageFromWire, broadcastChannelOf, locksOf, Leader } from '../../drishti-events-core/src/drishti_index.js';
 import { Connection } from './drishti_connection.js';
 

@@ -18,7 +18,7 @@
    time; a drill shows one level at a time with its breadcrumb (Up, Esc or Backspace go up). Every element is enhanced once. A tree
    table (table.tbl-tree) is drishti-tree's (treeTables: the tree grid or the org chart), not this file's. The pager's words are exported
    for tests. */
-import { textSortKey, compareTextKeys } from '../../drishti-core/src/drishti_index.js';
+import { textSortKey, compareTextKeys } from '../../drishti-values/src/drishti_index.js';
 
 /**
  * A pager's state and words: the page kept inside the pages, the rows it shows, "1–25 of 60" or "No rows match".

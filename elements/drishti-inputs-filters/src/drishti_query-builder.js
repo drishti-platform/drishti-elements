@@ -19,7 +19,7 @@
    ({field, op, value}) the host turns into a server filter; the builder never evaluates anything. */
 import { InputBase } from '../../drishti-inputs-core/src/drishti_index.js';
 import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
-import { announce } from '../../drishti-core/src/drishti_index.js';
+import { announce } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The operators by field type, with their words. */
 export const QUERY_OPS = Object.freeze({ eq: '=', ne: '!=', gt: '>', ge: '>=', lt: '<', le: '<=', in: 'in', contains: 'contains' });

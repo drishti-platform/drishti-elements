@@ -31,7 +31,7 @@
      events             an EventBus: rowsChanged {reason}
      applyTransaction(t) (when write is not false) · members(colId, limit) (when filter is not false) are optional. */
 
-import { provide, provided, providers } from '../../drishti-core/src/drishti_index.js';
+import { provide, provided, providers } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The registry point every row model is provided under (the kernel's registry). */
 const POINT = 'grid.rowModel';

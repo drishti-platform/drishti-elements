@@ -4,7 +4,8 @@
   "summary": "Map projections, the world's regions, the shape loader and the map helper",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-visual",
     "drishti-chart-panels"
   ],
   "css": [],

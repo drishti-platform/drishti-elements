@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-import { escapeHtml } from '../../drishti-core/src/drishti_index.js';
+import { escapeHtml } from '../../drishti-kernel/src/drishti_index.js';
 /* A plain renderer of the grid model: the rows and columns the viewport draws, as text lines or as plain table markup. For tests and for
    measuring the engine without a page; the layouts (wells, panel, terminal) draw the real grid. */
 

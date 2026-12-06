@@ -20,7 +20,7 @@
    to the clock's now until it ends. Rows carry markers ({at, label, tone}) and figures ({field: value}); a figure is additive (a parent
    without its own shows the sum of its children) or not (never summed, marked ◆). A time is a number (the host's unit, milliseconds
    unless options.unit says otherwise) or a date text. Everything here is pure: no DOM, no timers; the view asks for the layout. */
-import { isMasked } from '../../drishti-core/src/drishti_index.js';
+import { isMasked } from '../../drishti-values/src/drishti_index.js';
 
 /** The modes of one spans component. */
 export const SPAN_MODES = Object.freeze(['tree', 'gantt', 'timeline']);

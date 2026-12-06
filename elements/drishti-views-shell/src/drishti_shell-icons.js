@@ -18,7 +18,7 @@
    draws by the nearest name: a near name from the table below, then the name less a common suffix; a name with none draws nothing (the label stays the control's
    name). Every icon is aria-hidden. A host that still loads an icon font passes its class prefix (options.icon, "bi bi-" for example) and every glyph is the
    font's instead; a function draws what it returns. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 
 /** Near names: an icon-font name to a name of the set. */
 export const NEAR = Object.freeze({

@@ -4,7 +4,9 @@
   "summary": "Sequence diagrams",
   "entry": "src/drishti_sequence.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
     "drishti-tree-core",
     "drishti-tree-spans"
   ],
@@ -18,5 +20,10 @@
     "js": 60000,
     "css": 6500
   },
-  "indexOrder": 3
+  "indexOrder": 3,
+  "provides": {
+    "tree.part": [
+      "sequence"
+    ]
+  }
 }

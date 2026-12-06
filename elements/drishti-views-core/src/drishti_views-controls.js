@@ -20,7 +20,7 @@
    height kept, so nothing moves when drishti-inputs arrives and fills it. A reader's pick goes to the handle's change(): the control's change
    effects, the host's bind with every ctl.<id> value the reader set (the panels the control reads drawn again), and the control-change
    event for the host. Typing (search, a number) counts when the reader pauses. Nothing inline: no handler or style attribute is written. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { say } from './drishti_views-cells.js';
 import { requestText } from './drishti_views-state.js';
 
@@ -154,7 +154,7 @@ export class Controls {
       }
     });
     screen.element.appendChild(this.status);
-    if (this.subs.length) { this.view.library('drishti-views:pages').then((P) => { if (!this.gone) { P.submitBar(this); } }).catch(() => undefined); }
+    if (this.subs.length) { this.view.part('pages').then((P) => { if (!this.gone) { P.submitBar(this); } }).catch(() => undefined); }
     this.ready = Promise.all([this.view.library('drishti-inputs'), this.view.styles('drishti-inputs')]).then(([I]) => {
       if (this.gone) { return; }
       this.defs.forEach((d) => this.fill(I, d));

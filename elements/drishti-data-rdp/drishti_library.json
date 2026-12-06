@@ -4,7 +4,8 @@
   "summary": "The Data Protocol client: rdpSource and its wire",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-values",
     "drishti-data-core"
   ],
   "css": [],

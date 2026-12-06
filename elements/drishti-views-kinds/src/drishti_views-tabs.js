@@ -16,11 +16,11 @@
 /* The tabs kind: one tab per item, each holding fields (label and value pairs) and whole panels, drawn in their own frames with their
    states; as tabs (a tablist, the arrows move between tabs) or as columns side by side. Panels nest at most four deep: a deeper one is
    drawn as a panel that says so. */
-import { h, rovingTabindex } from '../../drishti-core/src/drishti_index.js';
+import { h, rovingTabindex } from '../../drishti-kernel/src/drishti_index.js';
 import { defineKind } from '../../drishti-views-core/src/drishti_index.js';
 import { PanelFrame } from '../../drishti-views-core/src/drishti_index.js';
 import { drawCell, say, iconInto } from '../../drishti-views-core/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 /** How deep tabs may nest panels. */
 export const MAX_NESTING = 4;

@@ -20,7 +20,7 @@
    fitted to any other country (a plate carrée scaled at the middle latitude where a conic cannot fit, near the equator). Projected y
    grows downwards, as on a screen; the engine draws the shapes with an identity projection. No tiles, no map service: nothing leaves
    the network. Pure functions and a loader with an injected fetch, so Node tests read the same files. */
-import { url as drishtiUrl } from '../../drishti-core/src/drishti_index.js';
+import { url as drishtiUrl } from '../../drishti-kernel/src/drishti_index.js';
 import { prepareRegionLevel, bounds } from './drishti_chart-regions.js';
 
 const RAD = Math.PI / 180;

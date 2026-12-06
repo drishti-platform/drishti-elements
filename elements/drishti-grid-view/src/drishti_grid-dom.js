@@ -16,7 +16,7 @@
 /* The visual layer's small DOM parts: the menu every menu of the grid is (role menu, the arrows, Enter, Escape, a click outside; check
    items, headings, separators, an item with a field), the hover note and the short message at the grid's foot. The element maker and
    the placement are drishti-core's (h, placeAt), the one home of both. */
-import { h, placeAt } from '../../drishti-core/src/drishti_index.js';
+import { h, placeAt } from '../../drishti-kernel/src/drishti_index.js';
 
 let menuSeq = 0;
 

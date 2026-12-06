@@ -17,7 +17,7 @@
    a search field in the control (role combobox), and under it the options as a listbox with Select all (of what the search matches) and
    Clear. The arrows move through the options, Enter or a click picks or unpicks one and keeps the list open, Escape closes. Options are
    given (strings or {value, label, detail, group}); thousands are fine (the list draws the best 300 matches and says how many more). */
-import { announce } from '../../drishti-core/src/drishti_index.js';
+import { announce } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, Listbox, Popover, normalizeOptions, searchOptions, uid } from './drishti_inputs-dom.js';
 
 /**

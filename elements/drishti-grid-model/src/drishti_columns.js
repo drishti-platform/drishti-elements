@@ -16,7 +16,8 @@
 /* Columns: what each column is (its field, type, format, width, pinning, what it may be used for in a pivot, whether its figures add
    up), their order, and the field list a person searches to build a view. Values are read the same way everywhere (getValue) and
    shown the same way (formatValue: the server's named formats through drishti-core). */
-import { formatNamed, hasFormat, formatNumber, formatDate, EventBus, searchWords, isMasked, maskText, maskWords, restrictedValue, h, safeUrl } from '../../drishti-core/src/drishti_index.js';
+import { formatNamed, hasFormat, formatNumber, formatDate, searchWords, isMasked, maskText, maskWords, restrictedValue } from '../../drishti-values/src/drishti_index.js';
+import { EventBus, h, safeUrl } from '../../drishti-kernel/src/drishti_index.js';
 
 /** Aggregation functions the browser computes from members (never from other totals). */
 export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);

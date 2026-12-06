@@ -18,11 +18,11 @@
    Cancel. Submit hands the values to the painter's fire (a refused submit shows the messages the host's check hook answered, each at its
    field; nothing is evaluated here: the rules are the Rachana runtime's), Cancel runs the cancel effects without checks. An action button
    fires its place in the panel's list; confirm asks first; a requires is enabled only when the host's allowed hook answers true (no hook, or any other answer: disabled). */
-import { h, buttonEl, openDialog, closeDialog, isObject } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, openDialog, closeDialog, isObject } from '../../drishti-kernel/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
 import { say, iconInto } from './drishti_views-cells.js';
 import { formFields } from './drishti_views-state.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 
 /** The field types of contract 1.5 that the overlays part draws (password, checklist, radio, file, code, hidden). */

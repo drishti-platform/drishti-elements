@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -586,7 +586,7 @@
   __m["src/drishti_grid-ag-events.js"] = (function () {
     var AG_EVENTS = __m["src/drishti_grid-ag-map.js"].AG_EVENTS;
     var AG_GROUP_COLUMN = __m["src/drishti_grid-ag.js"].AG_GROUP_COLUMN;
-    var drishtiUrl = __lib("drishti-core").url;
+    var drishtiUrl = __lib("drishti-kernel").url;
     const FROM = {
       cellClicked: ['cellClicked', 'rowClicked'], cellDoubleClicked: ['cellDoubleClicked', 'rowDoubleClicked'], cellValueChanged: ['cellValueChanged'],
       focusChanged: ['cellFocused'], selectionChanged: ['selectionChanged'], rangeChanged: ['cellSelectionChanged', 'rangeSelectionChanged'],

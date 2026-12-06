@@ -343,8 +343,25 @@ def full_tree(train: Train) -> dict[str, bytes]:
     for f in SHIPPED_FILES:
         if (ROOT / f).is_file():
             files[f] = (ROOT / f).read_bytes()
+    files[IMPORTMAP] = import_map(train)
     files["drishti-elements.json"] = dist_manifest(train, libs, files)
     return files
+
+
+IMPORTMAP = "drishti-elements.importmap.json"
+
+
+def import_map(train: Train) -> bytes:
+    """The import map of the release (standard form): ``@drishti/elements/<name>`` -> the library's entry module, addresses relative to the file
+    (so it sits at the root of the tree). A convenience for a host that writes its own ES modules; the loader does not read it (it reads its
+    own table, and a browser takes an import map only inline)."""
+    imports = {f"@drishti/elements/{short(n)}": f"./elements/{n}/{spec['entry']}" for n, spec in sorted(train.libs.items())}
+    return (json.dumps({"imports": imports}, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def import_map_hash(data: bytes) -> str:
+    """The SHA-256 of the import map as a host's ``script-src`` names it (``'sha256-...'``), for a page that carries the map inline."""
+    return "'sha256-" + base64.b64encode(hashlib.sha256(data).digest()).decode("ascii") + "'"
 
 
 def dist_manifest(train: Train, libs: list[str], files: dict[str, bytes]) -> bytes:

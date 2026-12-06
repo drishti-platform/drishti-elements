@@ -18,7 +18,8 @@
    sparkline is drishti-core's; the bar and the bullet are drishti-chart's bullet (one drawing in the library). A cell's text stays the
    formatted figure (the copy, the export, the sort and the table of a screen reader's alternative); the drawing carries its words as
    its label. Colours: drishti_grid.css and drishti_chart.css, tokens only. */
-import { sparkline, h } from '../../drishti-core/src/drishti_index.js';
+import { sparkline } from '../../drishti-visual/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { bullet } from '../../drishti-visual/src/drishti_index.js';
 
 const pick = (spec, row, fallback) => (typeof spec === 'function' ? spec(row) : (typeof spec === 'string' ? (row ? row[spec] : undefined) : (spec === undefined ? fallback : spec)));

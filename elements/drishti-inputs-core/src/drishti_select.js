@@ -21,7 +21,7 @@
    without picking. A long list (more than searchMin options, or search: true) has a search field at the top of the open list, which
    then holds the focus: typing filters (drishti-inputs' searchOptions), the arrows still move. In a page's markup the options may be
    <option> and <optgroup> children of <drishti-select> (selected marks the value); name makes a hidden input for a plain form. */
-import { announce } from '../../drishti-core/src/drishti_index.js';
+import { announce, provide } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, Listbox, Popover, normalizeOptions, searchOptions, uid } from './drishti_inputs-dom.js';
 
 /**
@@ -314,3 +314,6 @@ export function selectProperties(box) {
   box.focus = function () { if (this.component) { this.component.focus(); } };
   Object.defineProperty(box, 'disabled', { configurable: true, get() { return !!(this.component && this.component.o.disabled); }, set(v) { if (this.component) { this.component.setDisabled(!!v); } } });
 }
+
+/* The registry: a cell editor (and any host) asks for this widget by name at inputs.widget. */
+provide('inputs.widget', 'Select', Select);

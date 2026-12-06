@@ -16,7 +16,7 @@
 /* Explain as the grid draws it, in the place the layout keeps for it: the drawer beside the grid that follows the selection (wells), the
    card at the cell (panel), the split pane under the grid with the steps, the worst scenarios and the trend side by side (terminal).
    The drawing is drishti-core's (drishti_explain.js, shared with the chart and the map) under the grid's class prefix. */
-import { sparkline as coreSparkline, renderExplain as coreRenderExplain } from '../../drishti-core/src/drishti_index.js';
+import { sparkline as coreSparkline, renderExplain as coreRenderExplain } from '../../drishti-visual/src/drishti_index.js';
 
 /**
  * @typedef {Object} ExplainState

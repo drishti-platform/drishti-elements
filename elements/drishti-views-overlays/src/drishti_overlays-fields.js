@@ -17,9 +17,9 @@
    (any number of the options), radio (every option shown), file (handed to the host, which keeps it and answers a handle: the handle is the value, the painter never
    uploads), code (an editor for the field's language over the inputs' CodeMirror; a language it has no mode for is plain text) and hidden (no control: its value is the
    server's, written into the submit by the painter). Every control is labelled and its problem is linked through aria-describedby by the Form. */
-import { h, buttonEl, isObject } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, isObject } from '../../drishti-kernel/src/drishti_index.js';
 import { say, formSchema, formValues, formFields } from '../../drishti-views-core/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 
 /**

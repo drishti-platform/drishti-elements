@@ -18,7 +18,8 @@
    address the host resolves or as a button that asks the host. A Cell the reader may not see (contract 1.3: Cell.masked, with the host's
    reason when it gave one) is drishti-core's one mask chip, its words from the view's maskReasons; a Cell without masked is drawn as
    contract 1.2 drew it. Every string goes in as text: no innerHTML anywhere in the painter. */
-import { h, safeUrl, foreignAttrs, isMasked, maskChip, maskLabel } from '../../drishti-core/src/drishti_index.js';
+import { h, safeUrl, foreignAttrs } from '../../drishti-kernel/src/drishti_index.js';
+import { isMasked, maskChip, maskLabel } from '../../drishti-values/src/drishti_index.js';
 
 /** The words of the painters that load later (the makers part adds them when it loads); a host's own messages still win. */
 export const LAZY_MESSAGES = {};
@@ -247,7 +248,7 @@ export function iconInto(ctx, el, name) {
   if (typeof name !== 'string' || !name) { return; }
   const slot = h(ctx.doc, 'span', { cls: 'dv-ic', attrs: { 'aria-hidden': 'true' } });
   el.insertBefore(slot, el.firstChild);
-  ctx.library('drishti-views:icons').then((I) => I.icon(slot, name)).catch(() => slot.remove());
+  ctx.part('icons').then((I) => I.icon(slot, name)).catch(() => slot.remove());
 }
 
 /** A list text (an array of strings) as the strings to draw as chips, or null. */

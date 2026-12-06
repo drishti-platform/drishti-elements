@@ -4,8 +4,10 @@
   "summary": "Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
-    "drishti-inputs"
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
+    "drishti-inputs-core"
   ],
   "workers": [
     "drishti_graph-layout-worker.js"

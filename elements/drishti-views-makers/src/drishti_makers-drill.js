@@ -18,10 +18,11 @@
    (sorted, filtered and paged like any table: drishti-views' TableView); a row that opens carries its child count. The painter raises
    `drill` with the panel and the level's address ("1.6": the row places from the top) so a host can keep it in its address; a host that
    keeps one answers options.drillAt(panelId) with the address to open first. Drawn by the makers part. */
-import { h, buttonEl, formatCount } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { formatCount } from '../../drishti-values/src/drishti_index.js';
 import { say } from '../../drishti-views-core/src/drishti_index.js';
 import { tableView, cellText } from '../../drishti-views-kinds/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 const isObj = (x) => !!x && typeof x === 'object';
 

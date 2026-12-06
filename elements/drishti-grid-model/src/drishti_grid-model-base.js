@@ -16,7 +16,7 @@
 /* The grid model's pivot, export and kept state (GridModel, drishti_grid.js, extends this): the pivot computed in the browser for rows in
    the page or asked of the server, a server's "data changed" notice, the table to export (CSV, xlsx), the layout, the density, and the
    state a person keeps with a view. Every member works on the GridModel's own fields (columns, row model, wells, the answer). */
-import { toCsv } from '../../drishti-core/src/drishti_index.js';
+import { toCsv } from '../../drishti-values/src/drishti_index.js';
 import { getValue } from './drishti_columns.js';
 import { PivotState, pivotLocal, serverRequest } from './drishti_pivot.js';
 import { pivotApplyUpdates, mergeAnswer, applyValueFilters } from './drishti_pivot-answer.js';

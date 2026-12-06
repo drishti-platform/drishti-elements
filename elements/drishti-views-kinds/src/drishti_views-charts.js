@@ -18,12 +18,12 @@
    panel (drishti-core's loader: a page that shows only words and tables never loads a chart engine). hbar's bars and gauge are drawn
    as elements (a bar's width, a meter). Every chart carries a data table, its text alternative, closed until opened. A map draws with
    drishti-chart's geo part and the vendored shapes (or the host's map helper, options.geo); geo: false turns maps off, in words. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { defineKind } from '../../drishti-views-core/src/drishti_index.js';
 import { say, toneClass, linkTo } from '../../drishti-views-core/src/drishti_index.js';
 import { marksOf, hasEffects, clickable } from '../../drishti-views-core/src/drishti_index.js';
-import { asText as str } from '../../drishti-core/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asText as str } from '../../drishti-kernel/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The kinds drawn by drishti-chart's panel charts (hbar only in its donut shape). */
 export const CHART_KINDS = Object.freeze(['line', 'area', 'waterfall', 'histogram', 'scatter', 'candlestick', 'surface', 'graph', 'map', 'treemap']);
@@ -109,7 +109,7 @@ function engineKind(kind) {
       let cur = panel;
       let gone = false, extras = null, got = null;
       el.__dvPlaces = (places, note) => { got = [places, note]; if (extras) { extras.places(places, note); } };      // a map's places, from the chart engine
-      ctx.library('drishti-views:makers').then((M) => { if (!gone) { extras = M.chartExtras(ctx, kind, box, el, table, cur); if (got) { extras.places(got[0], got[1]); } } }).catch(() => undefined);   // the legend, foot, names, entity list and buttons are the makers part's
+      ctx.part('makers').then((M) => { if (!gone) { extras = M.chartExtras(ctx, kind, box, el, table, cur); if (got) { extras.places(got[0], got[1]); } } }).catch(() => undefined);   // the legend, foot, names, entity list and buttons are the makers part's
       const words = (w) => { el.removeAttribute('data-r-chart'); el.className = 'dv-chart-off'; el.textContent = w; };
       if (kind === 'map' && !ctx.can('geo')) { words(say(ctx.messages, 'noMaps')); } else {
         ctx.charts().then((pc) => { if (!gone) { return pc.draw(box); } return null; }).then(() => { if (!gone) { wire(); } })

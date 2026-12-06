@@ -18,11 +18,12 @@
    a derived read of the rows). Each loads its library (and adopts its sheets) the first time a view has such a panel, reads its dataset
    by name and follows the dataset's rows patches: a grid by transaction (only the rows in view are drawn again), a tree and a chart by
    drawing their rows again in the next animation frame. Values are raw: each column formats them with its field's fmt. */
-import { h, stateBlock, isMasked, formatCount } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { stateBlock, isMasked, formatCount } from '../../drishti-values/src/drishti_index.js';
 import { defineKind } from '../../drishti-views-core/src/drishti_index.js';
 import { say, toneClass } from '../../drishti-views-core/src/drishti_index.js';
 import { valueText, engineAgg } from '../../drishti-views-core/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The kinds drawn from a dataset (contract 1.1; live 1.2). */
 export const DATASET_KINDS = Object.freeze(['grid', 'tree', 'chart', 'live']);

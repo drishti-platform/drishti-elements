@@ -18,7 +18,7 @@
    script, no handler, no image load, no link to follow (see drishti_views-inert-text.js). The frame has a label (the attribute label, or
    the property labelEl to fill with a host's own node: a source, a time), and a length cap (max, default 20000 characters): beyond it the
    words stop and a line says how many were left out. Events (on the element, bubbling): drishti:inert-truncated {length, shown}. */
-import { h } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { markupNodes } from './drishti_views-words.js';
 import { inertText } from './drishti_views-inert-text.js';
 

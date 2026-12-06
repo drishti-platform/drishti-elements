@@ -19,7 +19,9 @@
    are made (a virtual window in both directions), so 500 participants and 20,000 events are a screenful of nodes. A live feed is applied
    at most every live.throttleMs; a reader at the bottom follows it, any other reader gets an "N new" button and no jump. The events as
    a table sit behind a toolbar toggle. Colours are tokens (classes in drishti_tree-sequence.css), positions go through CSSOM. */
-import { h, buttonEl, announce, isMasked, maskChip, maskText, EventBus, DENSITIES } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, announce, EventBus } from '../../drishti-kernel/src/drishti_index.js';
+import { isMasked, maskChip, maskText } from '../../drishti-values/src/drishti_index.js';
+import { DENSITIES } from '../../drishti-visual/src/drishti_index.js';
 import { svg } from '../../drishti-tree-core/src/drishti_index.js';
 import { SequenceModel } from './drishti_sequence-model.js';
 

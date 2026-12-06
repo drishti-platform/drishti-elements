@@ -17,7 +17,8 @@
    the last 5,000 headers (payloads only when a developer turns them on; memory only; tokens never). explain({ topic, key, id, since })
    reads it and answers drishti-core's ExplainResult: the steps in words, the first that failed marked. */
 import { matches } from './drishti_envelope.js';
-import { formatCount, pad } from '../../drishti-core/src/drishti_index.js';
+import { formatCount } from '../../drishti-values/src/drishti_index.js';
+import { pad } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * The options of the recorder.

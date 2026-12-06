@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-data-core": "../drishti-data-core/drishti_data_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-data-core": "../drishti-data-core/drishti_data_core.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_rdp-wire.js ---- */
   __m["src/drishti_rdp-wire.js"] = (function () {
-    var coreSegment = __lib("drishti-core").segment;
+    var coreSegment = __lib("drishti-kernel").segment;
     class RdpError extends Error {
       constructor(status, error) {
         super((error && error.message) || ('the host answered ' + status));
@@ -233,7 +233,8 @@
   })();
   /* ---- src/drishti_rdp.js ---- */
   __m["src/drishti_rdp.js"] = (function () {
-    var registerMaskReasons = __lib("drishti-core").registerMaskReasons, normalizeNotices = __lib("drishti-core").normalizeNotices, fetcher = __lib("drishti-core").fetcher, newUlid = __lib("drishti-core").ulid;
+    var registerMaskReasons = __lib("drishti-values").registerMaskReasons, normalizeNotices = __lib("drishti-values").normalizeNotices;
+    var fetcher = __lib("drishti-kernel").fetcher, newUlid = __lib("drishti-kernel").ulid;
     var rowRequest = __lib("drishti-data-core").rowRequest, arrowLib = __lib("drishti-data-core").arrowLib, ARROW_MEDIA = __lib("drishti-data-core").ARROW_MEDIA;
     var RdpError = __m["src/drishti_rdp-wire.js"].RdpError, RdpBridge = __m["src/drishti_rdp-wire.js"].RdpBridge, rdpArrowPage = __m["src/drishti_rdp-wire.js"].rdpArrowPage, rdpNdjsonPage = __m["src/drishti_rdp-wire.js"].rdpNdjsonPage, rdpFollow = __m["src/drishti_rdp-wire.js"].rdpFollow, rdpHubSubscribe = __m["src/drishti_rdp-wire.js"].rdpHubSubscribe;
     function rdpRows(page) {

@@ -32,7 +32,7 @@
    Colours become tones (a red is "bad", a green "good", an orange "accent", a grey "muted", the rest "link"). d3 formats become
    drishti-core's (",.0f" is amount0, ".2%" pct2, "~s" compact). */
 import { compileCondition, rowsOf, num, chartIn } from '../../drishti-chart-core/src/drishti_index.js';
-import { aggregate as reduceValues, aggFunc } from '../../drishti-core/src/drishti_index.js';
+import { aggregate as reduceValues, aggFunc } from '../../drishti-values/src/drishti_index.js';
 
 /** What Vega-Lite names that drishti-core's aggregation engine names otherwise, and the one it lacks. */
 const AGG_NAME = { mean: 'avg', average: 'avg' };

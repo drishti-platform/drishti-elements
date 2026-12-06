@@ -24,7 +24,8 @@
    opens, and opening it asks its level with groupKeys = the node's path (its ancestors' keys and its own, getServerSideGroupKey). A node
    is a row too (it carries its own figures, the server's); a closed and reopened node uses its cached blocks; a sort or a filter asks
    every open level again, sorted and filtered there; refresh({keys}) asks one node's level (and those under it) again. */
-import { EventBus, rowFilter, compareRows } from '../../drishti-core/src/drishti_index.js';
+import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
+import { rowFilter, compareRows } from '../../drishti-values/src/drishti_index.js';
 import { registerRowModel } from './drishti_row-model.js';
 import { SEP } from './drishti_pivot.js';
 

@@ -44,7 +44,8 @@
  * @property {?string} proposalId the four-eyes proposal, when one was made
  */
 
-import { parseNumberText, asOption } from '../../drishti-core/src/drishti_index.js';
+import { parseNumberText } from '../../drishti-values/src/drishti_index.js';
+import { asOption } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The editors a column may name; a column without one gets its type's. 'code' is a formula: drishti-inputs' one-line CodeEditor (the
  *  column's codeMode, default Rachana, and its complete hook) when that library is on the page, else text. */

@@ -3,8 +3,9 @@
   "title": "Document tables: a page's own tables sorted, filtered, selected and paged without a grid (docTable, docPivot, enhanceDocTables, consoleTables, rowSelection), and the plain renderer that serves tests and print",
   "summary": "A page's own tables, sorted, filtered and selected, and the plain renderer",
   "requires": [
-    "drishti-core",
-    "drishti-inputs"
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-inputs-core"
   ],
   "css": [],
   "budget": {

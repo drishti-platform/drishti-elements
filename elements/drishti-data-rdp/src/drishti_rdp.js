@@ -41,7 +41,8 @@
 
    Transport: fetch (the host's own: cookies and headers are the host's; the client adds none but the ones given) or the bridge. The wire
    (Arrow and NDJSON pages, the bridge, the change stream) is drishti_rdp-wire.js, the one implementation Rachana's runtime uses too. */
-import { registerMaskReasons, normalizeNotices, fetcher, ulid as newUlid } from '../../drishti-core/src/drishti_index.js';
+import { registerMaskReasons, normalizeNotices } from '../../drishti-values/src/drishti_index.js';
+import { fetcher, ulid as newUlid } from '../../drishti-kernel/src/drishti_index.js';
 import { rowRequest, arrowLib, ARROW_MEDIA } from '../../drishti-data-core/src/drishti_index.js';
 import { RdpError, RdpBridge, rdpArrowPage, rdpNdjsonPage, rdpFollow, rdpHubSubscribe } from './drishti_rdp-wire.js';
 

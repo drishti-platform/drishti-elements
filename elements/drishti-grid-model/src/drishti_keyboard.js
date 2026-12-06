@@ -28,7 +28,7 @@
      E                     Explain this figure (when the grid has an Explain hook)
 
    Pure: give it the grid's size and the event, it gives the new focus and an action. Runs under Node. */
-import { keyName } from '../../drishti-core/src/drishti_index.js';
+import { keyName } from '../../drishti-keys/src/drishti_index.js';
 
 /**
  * @typedef {Object} KeyResult

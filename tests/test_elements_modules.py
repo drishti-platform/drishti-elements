@@ -15,7 +15,7 @@
 
 The checks are in tools/elements/guard.py; here each runs on the real tree against its baseline, and on a small planted tree to show it
 catches a violation. A BASELINE is today's findings: it only shrinks (a finding that is gone must be removed from it, a new one fails), and the
-packages that fix them (M04 the duplicates, M12 the imports, M13 the run-time names and globals) empty it. Findings are keyed by file and name,
+packages that fix them (M04 the duplicates, M12 the imports (LEGACY), M13 the run-time names and globals) empty it. Findings are keyed by file and name,
 never by library folder, so a move between libraries does not touch a baseline.
 
 * 1 requires is a DAG and respects the layers (no baseline)
@@ -24,7 +24,7 @@ never by library folder, so a move between libraries does not touch a baseline.
 * 4 every library a library names at run time is declared; its registry points are listed (NAMES, empty after M13)
 * 5 no API is taken from a global (GLOBALS, empty after M13)
 * 6 the kernel imports nothing; a core, model or spec library names none of its own family (no baseline)
-* 7 nothing fine requires a legacy name (LEGACY, a ratchet during the migration, empty after M12)
+* 7 nothing fine requires a legacy name (LEGACY, empty since M12)
 * the duplicate guard: identical bodies in two libraries (DUP_CROSS, empty after M04), twice inside one library (DUP_INSIDE, only shrinks)"""
 import json
 import sys
@@ -58,49 +58,14 @@ PATHS = {
     'tests/elements/views-inert.test.mjs|drishti_views-cells.js': 1,
     'tests/elements/views-threads.test.mjs|drishti_threads-model.js': 1,
 }
-NAMES = {
-    'elements/drishti-events-inspector/src/drishti_inspector.js|drishti-grid': 2,
-    'elements/drishti-views-tabletools/src/drishti_tabletools-tree.js|drishti-tree': 2,
-    'elements/drishti-views-core/src/drishti_views-controls.js|drishti-inputs': 2,
-    'elements/drishti-views-core/src/drishti_views-data.js|drishti-data': 6,
-    'elements/drishti-views-core/src/drishti_views-forms.js|drishti-inputs': 2,
-    'elements/drishti-views-core/src/drishti_views-live.js|drishti-events': 1,
-    'elements/drishti-events-core/src/drishti_events-hub.js|drishti-events': 2,      # M09: the hub opens the inspector part by its old name (M13 asks the registry)
-    'elements/drishti-views-core/src/drishti_views-paint.js|drishti-chart': 6,
-    'elements/drishti-views-core/src/drishti_views-paint.js|drishti-graph': 1,
-    # M10: the views libraries still ask for their parts by the old name (loadPart('drishti-views', 'makers'): the pack's alias files answer); M13 asks the registry
-    'elements/drishti-views-core/src/drishti_views-cells.js|drishti-views': 1,
-    'elements/drishti-views-core/src/drishti_views-controls.js|drishti-views': 1,
-    'elements/drishti-views-core/src/drishti_views-paint.js|drishti-views': 4,
-    'elements/drishti-views-core/src/drishti_views-panels.js|drishti-views': 2,
-    'elements/drishti-views-core/src/drishti_views-screen.js|drishti-views': 2,
-    'elements/drishti-views-kinds/src/drishti_views-charts.js|drishti-views': 1,
-    'elements/drishti-views-kinds/src/drishti_views-tables.js|drishti-views': 4,
-    'elements/drishti-views-pages/src/drishti_pages-icons.js|drishti-views': 2,
-    'elements/drishti-views-shell/src/drishti_shell-parts.js|drishti-views': 1,
-    'elements/drishti-views-shell/src/drishti_shell-view.js|drishti-views': 1,
-}
-GLOBALS = {
-    'elements/drishti-events-core/src/drishti_events-hub.js|loaded(drishti-events)': 1,      # M09: likewise
-    'elements/drishti-maps/src/drishti_geohelper.js|Drishti.elements.core': 1,
-    'elements/drishti-events-inspector/src/drishti_inspector.js|loaded(drishti-grid)': 1,
-    'elements/drishti-grid-view/src/drishti_grid-editors.js|loaded(drishti-inputs)': 9,
-    'elements/drishti-views-core/src/drishti_views-paint.js|libs table': 8,
-    'elements/drishti-views-core/src/drishti_views-paint.js|loaded(drishti-chart)': 2,
-}
+NAMES: dict = {}      # M13 declared every run-time library in `requires` or `uses` and asks the registry for parts and widgets: empty, and it stays so
+GLOBALS: dict = {}    # M13: no library takes an API from a global: empty, and it stays so
 DUP_CROSS: dict = {}      # M04 gave each of the findings of M02b one home (the kernel's drishti_shared.js, drishti-values' MONTHS): it is empty and stays so
 DUP_INSIDE = {
     'fd31519a46': 'function(env, spec) { const s = env.selected',
     '309e609848': "= { filters: 'Filters', rows: 'Rows', column",
 }
-LEGACY: dict = {
-                'drishti-chart-core|drishti-inputs': 1, 'drishti-chart-maps|drishti-inputs': 1, 'drishti-graph-core|drishti-inputs': 1, 
-                'drishti-tables|drishti-inputs': 1, 'drishti-grid-view|drishti-inputs': 1, 'drishti-grid-live|drishti-inputs': 1,      # M05: the inputs' old name is a pack; the libraries that required it still do (M06 to M11 narrow their own, M12 the grid family's)
-                # "<fine library>|<old name it requires>": graph still requires the grid's old name (M09 narrows it)
-                **{f'drishti-{n}|drishti-core': 1 for n in ('chart-core', 'chart-kinds', 'chart-maps', 'maps', 'chart-panels', 'chart-report', 'chart-vega', 'data-core', 'data-rdp', 'events-core', 'events-link', 'events-mock', 'events-inspector', 'graph-core', 'graph-table', 'grid-ag', 'grid-live', 'grid-model', 'grid-view', 'tables')}}   # M04: drishti-core is an old name now, every library still requires it; M12 empties it
-LEGACY.update({f'drishti-tree-{n}|drishti-core': 1 for n in ('core', 'grid', 'spans', 'decomposition', 'sequence')})      # M08: likewise the fine tree libraries
-LEGACY.update({f'drishti-views-{n}|drishti-core': 1 for n in ('core', 'kinds', 'shell', 'pages', 'overlays', 'makers', 'tabletools', 'threads', 'board', 'dense')})      # M10: likewise the fine views libraries
-LEGACY.update({f'drishti-inputs-{n}|drishti-core': 1 for n in ('core', 'dates', 'code', 'forms', 'filters', 'approval')})      # M05: the fine inputs libraries require the core's old name too
+LEGACY: dict = {}      # M12 narrowed every import: no fine library requires an old name, and the list stays empty
 
 
 def _assert_ratchet(what, found, baseline):

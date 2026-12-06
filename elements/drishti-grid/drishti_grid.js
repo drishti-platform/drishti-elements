@@ -31,11 +31,11 @@
     if (top && typeof module === 'object' && module && module.exports) { module.exports = api; }
     if (api.install) { api.install(root); }
   }
-  member("drishti-tables", "tables", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js"}, function (__lib) {
+  member("drishti-tables", "tables", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_doc-behave.js ---- */
   __m["src/drishti_doc-behave.js"] = (function () {
-    var textSortKey = __lib("drishti-core").textSortKey, compareTextKeys = __lib("drishti-core").compareTextKeys;
+    var textSortKey = __lib("drishti-values").textSortKey, compareTextKeys = __lib("drishti-values").compareTextKeys;
     function pageInfo(total, page, size) {
       const pages = Math.max(1, Math.ceil(total / size)), p = Math.max(0, Math.min(page, pages - 1));
       const first = p * size, last = Math.min(total, first + size);
@@ -211,9 +211,9 @@
   })();
   /* ---- src/drishti_doc-console.js ---- */
   __m["src/drishti_doc-console.js"] = (function () {
-    var textSortKey = __lib("drishti-core").textSortKey, compareTextKeys = __lib("drishti-core").compareTextKeys;
+    var textSortKey = __lib("drishti-values").textSortKey, compareTextKeys = __lib("drishti-values").compareTextKeys;
     var rowSelection = __m["src/drishti_doc-select.js"].rowSelection;
-    var selectElement = __lib("drishti-inputs").selectElement;
+    var selectElement = __lib("drishti-inputs-core").selectElement;
     var SIZES = [25, 50, 100, 250];
     var MIN_FIT = 5;
     const NO_FILTERS = { attach: () => ({ prepare: () => {}, pass: () => true, active: () => false, clear: () => {} }), say: () => {}, close: () => {} };
@@ -567,8 +567,9 @@
   })();
   /* ---- src/drishti_doc-table.js ---- */
   __m["src/drishti_doc-table.js"] = (function () {
-    var h = __lib("drishti-core").h, roundHalfUp = __lib("drishti-core").roundHalfUp, endpoint = __lib("drishti-core").endpoint;
-    var str = __lib("drishti-core").asText;
+    var h = __lib("drishti-kernel").h, endpoint = __lib("drishti-kernel").endpoint;
+    var roundHalfUp = __lib("drishti-values").roundHalfUp;
+    var str = __lib("drishti-kernel").asText;
     const defTone = (c) => (c && c.tone ? ' t-' + c.tone : '');
     function flat(out, c) {
       if (c === null || c === undefined || c === false) { return out; }
@@ -712,7 +713,7 @@
   })();
   /* ---- src/drishti_plain-render.js ---- */
   __m["src/drishti_plain-render.js"] = (function () {
-    var escapeHtml = __lib("drishti-core").escapeHtml;
+    var escapeHtml = __lib("drishti-kernel").escapeHtml;
     function renderWindow(grid) {
       const vp = grid.viewport, rows = vp.rows(), shown = grid.shownColumns();
       const pinned = shown.filter((c) => c.pinned), center = shown.filter((c) => !c.pinned);
@@ -746,11 +747,11 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-tables", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-grid-model", "grid_model", {"drishti-core": "../drishti-core/drishti_core.js"}, function (__lib) {
+  member("drishti-grid-model", "grid_model", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-keys": "../drishti-keys/drishti_keys.js", "drishti-values": "../drishti-values/drishti_values.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_aggregate.js ---- */
   __m["src/drishti_aggregate.js"] = (function () {
-    var aggFunc = __lib("drishti-core").aggFunc;
+    var aggFunc = __lib("drishti-values").aggFunc;
     function parseMeasure(measure) {
       const m = /^\s*([A-Za-z_][\w]*)\s*\(\s*([A-Za-z_][\w.]*)?\s*\)\s*$/.exec(String(measure || ''));
       return m ? { func: m[1], field: m[2] || null } : null;
@@ -761,11 +762,12 @@
       if (p.field && column) { const c = column(p.field); if (c && c.additive === false) { return true; } }
       return false;
     }
-    return { "parseMeasure": parseMeasure, "isServerMeasure": isServerMeasure, "AGG_FUNCS": __lib("drishti-core").AGG_FUNCS, "aggFunc": __lib("drishti-core").aggFunc, "registerAggFunc": __lib("drishti-core").registerAggFunc, "unregisterAggFunc": __lib("drishti-core").unregisterAggFunc, "aggregate": __lib("drishti-core").aggregate };
+    return { "parseMeasure": parseMeasure, "isServerMeasure": isServerMeasure, "AGG_FUNCS": __lib("drishti-values").AGG_FUNCS, "aggFunc": __lib("drishti-values").aggFunc, "registerAggFunc": __lib("drishti-values").registerAggFunc, "unregisterAggFunc": __lib("drishti-values").unregisterAggFunc, "aggregate": __lib("drishti-values").aggregate };
   })();
   /* ---- src/drishti_columns.js ---- */
   __m["src/drishti_columns.js"] = (function () {
-    var formatNamed = __lib("drishti-core").formatNamed, hasFormat = __lib("drishti-core").hasFormat, formatNumber = __lib("drishti-core").formatNumber, formatDate = __lib("drishti-core").formatDate, EventBus = __lib("drishti-core").EventBus, searchWords = __lib("drishti-core").searchWords, isMasked = __lib("drishti-core").isMasked, maskText = __lib("drishti-core").maskText, maskWords = __lib("drishti-core").maskWords, restrictedValue = __lib("drishti-core").restrictedValue, h = __lib("drishti-core").h, safeUrl = __lib("drishti-core").safeUrl;
+    var formatNamed = __lib("drishti-values").formatNamed, hasFormat = __lib("drishti-values").hasFormat, formatNumber = __lib("drishti-values").formatNumber, formatDate = __lib("drishti-values").formatDate, searchWords = __lib("drishti-values").searchWords, isMasked = __lib("drishti-values").isMasked, maskText = __lib("drishti-values").maskText, maskWords = __lib("drishti-values").maskWords, restrictedValue = __lib("drishti-values").restrictedValue;
+    var EventBus = __lib("drishti-kernel").EventBus, h = __lib("drishti-kernel").h, safeUrl = __lib("drishti-kernel").safeUrl;
     const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
     function linkRenderer(spec) {
       return (c) => {
@@ -921,7 +923,7 @@
   /* ---- src/drishti_pivot.js ---- */
   __m["src/drishti_pivot.js"] = (function () {
     var aggFunc = __m["src/drishti_aggregate.js"].aggFunc, parseMeasure = __m["src/drishti_aggregate.js"].parseMeasure, isServerMeasure = __m["src/drishti_aggregate.js"].isServerMeasure;
-    var passes = __lib("drishti-core").passes, isMasked = __lib("drishti-core").isMasked, maskText = __lib("drishti-core").maskText;
+    var passes = __lib("drishti-values").passes, isMasked = __lib("drishti-values").isMasked, maskText = __lib("drishti-values").maskText;
     const SEP = '\u001f';
     const BLANK = '(blank)';
     const PLAIN = typeof Intl !== 'undefined' ? new Intl.NumberFormat('en-US', { useGrouping: false, maximumSignificantDigits: 15 }) : null;
@@ -1289,7 +1291,7 @@
   })();
   /* ---- src/drishti_row-model.js ---- */
   __m["src/drishti_row-model.js"] = (function () {
-    var provide = __lib("drishti-core").provide, provided = __lib("drishti-core").provided, providers = __lib("drishti-core").providers;
+    var provide = __lib("drishti-kernel").provide, provided = __lib("drishti-kernel").provided, providers = __lib("drishti-kernel").providers;
     const POINT = 'grid.rowModel';
     const ROW_MODEL_CAPABILITIES = Object.freeze(['sort', 'filter', 'group', 'aggregate', 'pivot', 'tree', 'live', 'selectAll', 'write']);
     const ROW_MODEL_METHODS = Object.freeze(['rowCount', 'rowAt', 'indexOfId', 'ensureRange', 'setSortModel', 'setFilterModel', 'setQuickFilter',
@@ -1341,9 +1343,9 @@
   })();
   /* ---- src/drishti_client-rows.js ---- */
   __m["src/drishti_client-rows.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus;
+    var EventBus = __lib("drishti-kernel").EventBus;
     var getValue = __m["src/drishti_columns.js"].getValue;
-    var compareRows = __lib("drishti-core").compareRows, compareValues = __lib("drishti-core").compareValues, rowFilter = __lib("drishti-core").rowFilter, isBlank = __lib("drishti-core").isBlank;
+    var compareRows = __lib("drishti-values").compareRows, compareValues = __lib("drishti-values").compareValues, rowFilter = __lib("drishti-values").rowFilter, isBlank = __lib("drishti-values").isBlank;
     var aggFunc = __m["src/drishti_aggregate.js"].aggFunc;
     var memberText = __m["src/drishti_pivot.js"].memberText, SEP = __m["src/drishti_pivot.js"].SEP;
     var buildTree = __m["src/drishti_tree-data.js"].buildTree, flattenTree = __m["src/drishti_tree-data.js"].flattenTree, treeRow = __m["src/drishti_tree-data.js"].treeRow;
@@ -1671,7 +1673,8 @@
   })();
   /* ---- src/drishti_export.js ---- */
   __m["src/drishti_export.js"] = (function () {
-    var namedFormat = __lib("drishti-core").namedFormat, isoDate = __lib("drishti-core").isoDate, escapeHtml = __lib("drishti-core").escapeHtml;
+    var namedFormat = __lib("drishti-values").namedFormat, isoDate = __lib("drishti-values").isoDate;
+    var escapeHtml = __lib("drishti-kernel").escapeHtml;
     const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) { c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; } t[n] = c >>> 0; } return t; })();
     function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) { c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); } return (c ^ 0xFFFFFFFF) >>> 0; }
     const utf8 = (s) => new TextEncoder().encode(s);
@@ -1801,7 +1804,8 @@
   })();
   /* ---- src/drishti_grid-edit.js ---- */
   __m["src/drishti_grid-edit.js"] = (function () {
-    var parseNumberText = __lib("drishti-core").parseNumberText, asOption = __lib("drishti-core").asOption;
+    var parseNumberText = __lib("drishti-values").parseNumberText;
+    var asOption = __lib("drishti-kernel").asOption;
     const EDITORS = Object.freeze(['text', 'number', 'date', 'select', 'checkbox', 'code']);
     function editorOf(col) {
       if (col.editor && EDITORS.indexOf(col.editor) >= 0) { return col.editor; }
@@ -2142,7 +2146,7 @@
   })();
   /* ---- src/drishti_pivot-answer.js ---- */
   __m["src/drishti_pivot-answer.js"] = (function () {
-    var passes = __lib("drishti-core").passes, columnScale = __lib("drishti-core").columnScale, formatScaled = __lib("drishti-core").formatScaled;
+    var passes = __lib("drishti-values").passes, columnScale = __lib("drishti-values").columnScale, formatScaled = __lib("drishti-values").formatScaled;
     var SEP = __m["src/drishti_pivot.js"].SEP, memberText = __m["src/drishti_pivot.js"].memberText;
     function pivotApplyUpdates(answer, updates) {
       const inc = answer && answer.incremental;
@@ -2273,7 +2277,7 @@
   })();
   /* ---- src/drishti_grid-model-base.js ---- */
   __m["src/drishti_grid-model-base.js"] = (function () {
-    var toCsv = __lib("drishti-core").toCsv;
+    var toCsv = __lib("drishti-values").toCsv;
     var getValue = __m["src/drishti_columns.js"].getValue;
     var PivotState = __m["src/drishti_pivot.js"].PivotState, pivotLocal = __m["src/drishti_pivot.js"].pivotLocal, serverRequest = __m["src/drishti_pivot.js"].serverRequest;
     var pivotApplyUpdates = __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, mergeAnswer = __m["src/drishti_pivot-answer.js"].mergeAnswer, applyValueFilters = __m["src/drishti_pivot-answer.js"].applyValueFilters;
@@ -2534,7 +2538,7 @@
   })();
   /* ---- src/drishti_selection.js ---- */
   __m["src/drishti_selection.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus;
+    var EventBus = __lib("drishti-kernel").EventBus;
     class SelectionModel {
       constructor(o) {
         this.mode = (o && o.mode) || 'multiple';
@@ -2627,7 +2631,7 @@
   })();
   /* ---- src/drishti_keyboard.js ---- */
   __m["src/drishti_keyboard.js"] = (function () {
-    var keyName = __lib("drishti-core").keyName;
+    var keyName = __lib("drishti-keys").keyName;
     class GridNavigator {
       constructor(grid) {
         this.grid = grid;
@@ -2700,7 +2704,7 @@
   })();
   /* ---- src/drishti_wells.js ---- */
   __m["src/drishti_wells.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus;
+    var EventBus = __lib("drishti-kernel").EventBus;
     var aggFunc = __m["src/drishti_aggregate.js"].aggFunc;
     var restrictedWords = __m["src/drishti_columns.js"].restrictedWords;
     const WELLS = Object.freeze(['rows', 'columns', 'values', 'filters']);
@@ -2939,7 +2943,7 @@
   })();
   /* ---- src/drishti_grid.js ---- */
   __m["src/drishti_grid.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus;
+    var EventBus = __lib("drishti-kernel").EventBus;
     var ColumnModel = __m["src/drishti_columns.js"].ColumnModel, getValue = __m["src/drishti_columns.js"].getValue, formatValue = __m["src/drishti_columns.js"].formatValue, restrictedWords = __m["src/drishti_columns.js"].restrictedWords;
     var Viewport = __m["src/drishti_viewport.js"].Viewport;
     var SelectionModel = __m["src/drishti_selection.js"].SelectionModel, rangeStats = __m["src/drishti_selection.js"].rangeStats, toTsv = __m["src/drishti_selection.js"].toTsv, rangeCells = __m["src/drishti_selection.js"].rangeCells;
@@ -2951,7 +2955,8 @@
     var GridEditing = __m["src/drishti_grid-edit.js"].GridEditing;
     var GridModelBase = __m["src/drishti_grid-model-base.js"].GridModelBase, LAYOUTS = __m["src/drishti_grid-model-base.js"].LAYOUTS, DENSITIES = __m["src/drishti_grid-model-base.js"].DENSITIES;
     var rowModelFor = __m["src/drishti_row-model.js"].rowModelFor;
-    var cycleSort = __lib("drishti-core").cycleSort, filterTopic = __lib("drishti-core").filterTopic;
+    var cycleSort = __lib("drishti-values").cycleSort;
+    var filterTopic = __lib("drishti-kernel").filterTopic;
     class GridModel extends GridModelBase {
       constructor(o) {
         super();
@@ -3215,7 +3220,8 @@
   })();
   /* ---- src/drishti_server-rows.js ---- */
   __m["src/drishti_server-rows.js"] = (function () {
-    var EventBus = __lib("drishti-core").EventBus, rowFilter = __lib("drishti-core").rowFilter, compareRows = __lib("drishti-core").compareRows;
+    var EventBus = __lib("drishti-kernel").EventBus;
+    var rowFilter = __lib("drishti-values").rowFilter, compareRows = __lib("drishti-values").compareRows;
     var registerRowModel = __m["src/drishti_row-model.js"].registerRowModel;
     var SEP = __m["src/drishti_pivot.js"].SEP;
     function Level(keys) { this.keys = keys; this.blocks = new Map(); this.rowCount = null; this.knownEnd = 0; }
@@ -3514,7 +3520,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "ADDITIVE_FUNCS": __m["src/drishti_columns.js"].ADDITIVE_FUNCS, "normalizeColumn": __m["src/drishti_columns.js"].normalizeColumn, "flexWidths": __m["src/drishti_columns.js"].flexWidths, "restrictedWords": __m["src/drishti_columns.js"].restrictedWords, "getValue": __m["src/drishti_columns.js"].getValue, "formatValue": __m["src/drishti_columns.js"].formatValue, "nestedText": __m["src/drishti_columns.js"].nestedText, "ColumnModel": __m["src/drishti_columns.js"].ColumnModel, "AGG_FUNCS": __m["src/drishti_aggregate.js"].AGG_FUNCS, "aggFunc": __m["src/drishti_aggregate.js"].aggFunc, "registerAggFunc": __m["src/drishti_aggregate.js"].registerAggFunc, "unregisterAggFunc": __m["src/drishti_aggregate.js"].unregisterAggFunc, "parseMeasure": __m["src/drishti_aggregate.js"].parseMeasure, "isServerMeasure": __m["src/drishti_aggregate.js"].isServerMeasure, "aggregate": __m["src/drishti_aggregate.js"].aggregate, "SEP": __m["src/drishti_pivot.js"].SEP, "BLANK": __m["src/drishti_pivot.js"].BLANK, "memberText": __m["src/drishti_pivot.js"].memberText, "valueLabel": __m["src/drishti_pivot.js"].valueLabel, "normalizeView": __m["src/drishti_pivot.js"].normalizeView, "serverRequest": __m["src/drishti_pivot.js"].serverRequest, "memberFilters": __m["src/drishti_pivot.js"].memberFilters, "PivotState": __m["src/drishti_pivot.js"].PivotState, "pivotLocal": __m["src/drishti_pivot.js"].pivotLocal, "pivotApplyUpdates": __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, "mergeAnswer": __m["src/drishti_pivot-answer.js"].mergeAnswer, "applyValueFilters": __m["src/drishti_pivot-answer.js"].applyValueFilters, "resultColumns": __m["src/drishti_pivot-answer.js"].resultColumns, "cellValue": __m["src/drishti_pivot-answer.js"].cellValue, "measureText": __m["src/drishti_pivot-answer.js"].measureText, "answerFormat": __m["src/drishti_pivot-answer.js"].answerFormat, "answerScales": __m["src/drishti_pivot-answer.js"].answerScales, "WELLS": __m["src/drishti_wells.js"].WELLS, "VALUE_FUNCS": __m["src/drishti_wells.js"].VALUE_FUNCS, "FUNC_LABELS": __m["src/drishti_wells.js"].FUNC_LABELS, "FUNC_ARGS": __m["src/drishti_wells.js"].FUNC_ARGS, "funcLabel": __m["src/drishti_wells.js"].funcLabel, "WellsModel": __m["src/drishti_wells.js"].WellsModel, "ROW_MODEL_CAPABILITIES": __m["src/drishti_row-model.js"].ROW_MODEL_CAPABILITIES, "ROW_MODEL_METHODS": __m["src/drishti_row-model.js"].ROW_MODEL_METHODS, "rowModelProblems": __m["src/drishti_row-model.js"].rowModelProblems, "registerRowModel": __m["src/drishti_row-model.js"].registerRowModel, "unregisterRowModel": __m["src/drishti_row-model.js"].unregisterRowModel, "rowModelNames": __m["src/drishti_row-model.js"].rowModelNames, "rowModelFor": __m["src/drishti_row-model.js"].rowModelFor, "ClientRowModel": __m["src/drishti_client-rows.js"].ClientRowModel, "ServerRowModel": __m["src/drishti_server-rows.js"].ServerRowModel, "memoryDatasource": __m["src/drishti_server-rows.js"].memoryDatasource, "MAX_SCROLL_HEIGHT": __m["src/drishti_viewport.js"].MAX_SCROLL_HEIGHT, "columnAt": __m["src/drishti_viewport.js"].columnAt, "Viewport": __m["src/drishti_viewport.js"].Viewport, "SelectionModel": __m["src/drishti_selection.js"].SelectionModel, "rangeStats": __m["src/drishti_selection.js"].rangeStats, "toTsv": __m["src/drishti_selection.js"].toTsv, "rangeCells": __m["src/drishti_selection.js"].rangeCells, "crc32": __m["src/drishti_export.js"].crc32, "zipStore": __m["src/drishti_export.js"].zipStore, "excelFormat": __m["src/drishti_export.js"].excelFormat, "toXlsx": __m["src/drishti_export.js"].toXlsx, "XLSX_TYPE": __m["src/drishti_export.js"].XLSX_TYPE, "GridNavigator": __m["src/drishti_keyboard.js"].GridNavigator, "keyLabel": __m["src/drishti_keyboard.js"].keyLabel, "GridModel": __m["src/drishti_grid.js"].GridModel, "createGridModel": __m["src/drishti_grid.js"].createGridModel, "LAYOUTS": __m["src/drishti_grid-model-base.js"].LAYOUTS, "DENSITIES": __m["src/drishti_grid-model-base.js"].DENSITIES, "placeGrandRow": __m["src/drishti_grid-model-base.js"].placeGrandRow, "GridModelBase": __m["src/drishti_grid-model-base.js"].GridModelBase, "GRID_EVENTS": __m["src/drishti_grid-live.js"].GRID_EVENTS, "domEventName": __m["src/drishti_grid-live.js"].domEventName, "GridLive": __m["src/drishti_grid-live.js"].GridLive, "EDITORS": __m["src/drishti_grid-edit.js"].EDITORS, "editorOf": __m["src/drishti_grid-edit.js"].editorOf, "parseCellText": __m["src/drishti_grid-edit.js"].parseCellText, "validateCell": __m["src/drishti_grid-edit.js"].validateCell, "parseTsv": __m["src/drishti_grid-edit.js"].parseTsv, "GridEditing": __m["src/drishti_grid-edit.js"].GridEditing, "isMaskedValue": __lib("drishti-core").isMasked };
+    return { "ADDITIVE_FUNCS": __m["src/drishti_columns.js"].ADDITIVE_FUNCS, "normalizeColumn": __m["src/drishti_columns.js"].normalizeColumn, "flexWidths": __m["src/drishti_columns.js"].flexWidths, "restrictedWords": __m["src/drishti_columns.js"].restrictedWords, "getValue": __m["src/drishti_columns.js"].getValue, "formatValue": __m["src/drishti_columns.js"].formatValue, "nestedText": __m["src/drishti_columns.js"].nestedText, "ColumnModel": __m["src/drishti_columns.js"].ColumnModel, "AGG_FUNCS": __m["src/drishti_aggregate.js"].AGG_FUNCS, "aggFunc": __m["src/drishti_aggregate.js"].aggFunc, "registerAggFunc": __m["src/drishti_aggregate.js"].registerAggFunc, "unregisterAggFunc": __m["src/drishti_aggregate.js"].unregisterAggFunc, "parseMeasure": __m["src/drishti_aggregate.js"].parseMeasure, "isServerMeasure": __m["src/drishti_aggregate.js"].isServerMeasure, "aggregate": __m["src/drishti_aggregate.js"].aggregate, "SEP": __m["src/drishti_pivot.js"].SEP, "BLANK": __m["src/drishti_pivot.js"].BLANK, "memberText": __m["src/drishti_pivot.js"].memberText, "valueLabel": __m["src/drishti_pivot.js"].valueLabel, "normalizeView": __m["src/drishti_pivot.js"].normalizeView, "serverRequest": __m["src/drishti_pivot.js"].serverRequest, "memberFilters": __m["src/drishti_pivot.js"].memberFilters, "PivotState": __m["src/drishti_pivot.js"].PivotState, "pivotLocal": __m["src/drishti_pivot.js"].pivotLocal, "pivotApplyUpdates": __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, "mergeAnswer": __m["src/drishti_pivot-answer.js"].mergeAnswer, "applyValueFilters": __m["src/drishti_pivot-answer.js"].applyValueFilters, "resultColumns": __m["src/drishti_pivot-answer.js"].resultColumns, "cellValue": __m["src/drishti_pivot-answer.js"].cellValue, "measureText": __m["src/drishti_pivot-answer.js"].measureText, "answerFormat": __m["src/drishti_pivot-answer.js"].answerFormat, "answerScales": __m["src/drishti_pivot-answer.js"].answerScales, "WELLS": __m["src/drishti_wells.js"].WELLS, "VALUE_FUNCS": __m["src/drishti_wells.js"].VALUE_FUNCS, "FUNC_LABELS": __m["src/drishti_wells.js"].FUNC_LABELS, "FUNC_ARGS": __m["src/drishti_wells.js"].FUNC_ARGS, "funcLabel": __m["src/drishti_wells.js"].funcLabel, "WellsModel": __m["src/drishti_wells.js"].WellsModel, "ROW_MODEL_CAPABILITIES": __m["src/drishti_row-model.js"].ROW_MODEL_CAPABILITIES, "ROW_MODEL_METHODS": __m["src/drishti_row-model.js"].ROW_MODEL_METHODS, "rowModelProblems": __m["src/drishti_row-model.js"].rowModelProblems, "registerRowModel": __m["src/drishti_row-model.js"].registerRowModel, "unregisterRowModel": __m["src/drishti_row-model.js"].unregisterRowModel, "rowModelNames": __m["src/drishti_row-model.js"].rowModelNames, "rowModelFor": __m["src/drishti_row-model.js"].rowModelFor, "ClientRowModel": __m["src/drishti_client-rows.js"].ClientRowModel, "ServerRowModel": __m["src/drishti_server-rows.js"].ServerRowModel, "memoryDatasource": __m["src/drishti_server-rows.js"].memoryDatasource, "MAX_SCROLL_HEIGHT": __m["src/drishti_viewport.js"].MAX_SCROLL_HEIGHT, "columnAt": __m["src/drishti_viewport.js"].columnAt, "Viewport": __m["src/drishti_viewport.js"].Viewport, "SelectionModel": __m["src/drishti_selection.js"].SelectionModel, "rangeStats": __m["src/drishti_selection.js"].rangeStats, "toTsv": __m["src/drishti_selection.js"].toTsv, "rangeCells": __m["src/drishti_selection.js"].rangeCells, "crc32": __m["src/drishti_export.js"].crc32, "zipStore": __m["src/drishti_export.js"].zipStore, "excelFormat": __m["src/drishti_export.js"].excelFormat, "toXlsx": __m["src/drishti_export.js"].toXlsx, "XLSX_TYPE": __m["src/drishti_export.js"].XLSX_TYPE, "GridNavigator": __m["src/drishti_keyboard.js"].GridNavigator, "keyLabel": __m["src/drishti_keyboard.js"].keyLabel, "GridModel": __m["src/drishti_grid.js"].GridModel, "createGridModel": __m["src/drishti_grid.js"].createGridModel, "LAYOUTS": __m["src/drishti_grid-model-base.js"].LAYOUTS, "DENSITIES": __m["src/drishti_grid-model-base.js"].DENSITIES, "placeGrandRow": __m["src/drishti_grid-model-base.js"].placeGrandRow, "GridModelBase": __m["src/drishti_grid-model-base.js"].GridModelBase, "GRID_EVENTS": __m["src/drishti_grid-live.js"].GRID_EVENTS, "domEventName": __m["src/drishti_grid-live.js"].domEventName, "GridLive": __m["src/drishti_grid-live.js"].GridLive, "EDITORS": __m["src/drishti_grid-edit.js"].EDITORS, "editorOf": __m["src/drishti_grid-edit.js"].editorOf, "parseCellText": __m["src/drishti_grid-edit.js"].parseCellText, "validateCell": __m["src/drishti_grid-edit.js"].validateCell, "parseTsv": __m["src/drishti_grid-edit.js"].parseTsv, "GridEditing": __m["src/drishti_grid-edit.js"].GridEditing, "isMaskedValue": __lib("drishti-values").isMasked };
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-model", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
@@ -3713,11 +3719,12 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-window", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-grid-view", "grid_view", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js"}, function (__lib) {
+  member("drishti-grid-view", "grid_view", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-forms": "../drishti-inputs-forms/drishti_inputs_forms.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js", "drishti-inputs-code": "../drishti-inputs-code/drishti_inputs_code.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_cells.js ---- */
   __m["src/drishti_cells.js"] = (function () {
-    var sparkline = __lib("drishti-core").sparkline, h = __lib("drishti-core").h;
+    var sparkline = __lib("drishti-visual").sparkline;
+    var h = __lib("drishti-kernel").h;
     var bullet = __lib("drishti-visual").bullet;
     const pick = (spec, row, fallback) => (typeof spec === 'function' ? spec(row) : (typeof spec === 'string' ? (row ? row[spec] : undefined) : (spec === undefined ? fallback : spec)));
     const wrap = (doc, drawn, text, show) => h(doc, 'span', { cls: 'dg-cell-draw' }, [drawn, show ? h(doc, 'span', { cls: 'dg-cell-fig', text: text }) : null]);
@@ -4029,7 +4036,7 @@
     var XLSX_TYPE = __lib("drishti-grid-model").XLSX_TYPE;
     var columnMenuItems = __m["src/drishti_grid-ui.js"].columnMenuItems, cellMenuItems = __m["src/drishti_grid-ui.js"].cellMenuItems, FUNCTION_KEYS = __m["src/drishti_grid-ui.js"].FUNCTION_KEYS, parseCondition = __m["src/drishti_grid-ui.js"].parseCondition, pivotMeasures = __m["src/drishti_grid-ui.js"].pivotMeasures;
     var LAYOUTS = __lib("drishti-grid-model").LAYOUTS, DENSITIES = __lib("drishti-grid-model").DENSITIES;
-    var openDialog = __lib("drishti-core").openDialog, h = __lib("drishti-core").h, drishtiUrl = __lib("drishti-core").url, copyText = __lib("drishti-core").copyText;
+    var openDialog = __lib("drishti-kernel").openDialog, h = __lib("drishti-kernel").h, drishtiUrl = __lib("drishti-kernel").url, copyText = __lib("drishti-kernel").copyText;
     var editorOf = __lib("drishti-grid-model").editorOf;
     function onKey(v, e) {
       const m = v.model, k = e.key, mod = e.ctrlKey || e.metaKey;
@@ -4604,7 +4611,8 @@
   })();
   /* ---- src/drishti_grid-body.js ---- */
   __m["src/drishti_grid-body.js"] = (function () {
-    var h = __lib("drishti-core").h, stateBlock = __lib("drishti-core").stateBlock, showState = __lib("drishti-core").showState, chipList = __lib("drishti-core").chipList, isListValue = __lib("drishti-core").isListValue, isMasked = __lib("drishti-core").isMasked, maskChip = __lib("drishti-core").maskChip;
+    var h = __lib("drishti-kernel").h;
+    var stateBlock = __lib("drishti-values").stateBlock, showState = __lib("drishti-values").showState, chipList = __lib("drishti-values").chipList, isListValue = __lib("drishti-values").isListValue, isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip;
     var GridPointer = __m["src/drishti_grid-pointer.js"].GridPointer;
     var DENSITIES = __lib("drishti-grid-model").DENSITIES;
     var getValue = __lib("drishti-grid-model").getValue, formatValue = __lib("drishti-grid-model").formatValue;
@@ -5130,7 +5138,7 @@
   })();
   /* ---- src/drishti_grid-dom.js ---- */
   __m["src/drishti_grid-dom.js"] = (function () {
-    var h = __lib("drishti-core").h, placeAt = __lib("drishti-core").placeAt;
+    var h = __lib("drishti-kernel").h, placeAt = __lib("drishti-kernel").placeAt;
     let menuSeq = 0;
     class Menu {
       constructor(doc, o) {
@@ -5258,7 +5266,8 @@
   })();
   /* ---- src/drishti_grid-editors.js ---- */
   __m["src/drishti_grid-editors.js"] = (function () {
-    var h = __lib("drishti-core").h, loaded = __lib("drishti-core").loaded, announce = __lib("drishti-core").announce, numberEditText = __lib("drishti-core").numberEditText, isoDate = __lib("drishti-core").isoDate;
+    var h = __lib("drishti-kernel").h, provided = __lib("drishti-kernel").provided, announce = __lib("drishti-kernel").announce;
+    var numberEditText = __lib("drishti-values").numberEditText, isoDate = __lib("drishti-values").isoDate;
     var editorOf = __lib("drishti-grid-model").editorOf, parseCellText = __lib("drishti-grid-model").parseCellText;
     class CellEditor {
       constructor(view) {
@@ -5281,28 +5290,28 @@
         const box = this.el = h(this.doc, 'div', { cls: 'dg-editor dg-editor-' + ed, attrs: { role: 'presentation' } });
         const msg = this.msg = h(this.doc, 'div', { cls: 'dg-editor-msg', attrs: { role: 'alert', id: v.uid + '-edit-msg', hidden: true } });
         const label = col.header + ', row ' + (r + 1);
-        if (ed === 'select' && loaded('drishti-inputs') && loaded('drishti-inputs').Select) {   // drishti-inputs' Select: the options by their index
+        if (ed === 'select' && provided('inputs.widget', 'Select')) {   // drishti-inputs' Select: the options by their index
           const host = h(this.doc, 'div', { cls: 'dg-editor-picker dg-editor-select' });
           box.appendChild(host);
           const opts = (col.options || []).map((x, i) => ({ value: String(i), label: x !== null && typeof x === 'object' && x.label !== undefined ? x.label : String(x !== null && typeof x === 'object' ? x.value : x) }));
           let at = (col.options || []).findIndex((x) => (x !== null && typeof x === 'object' ? x.value : x) === cur);
           if (o && o.initial) { const t = opts.findIndex((x) => x.label.toLowerCase().indexOf(o.initial.toLowerCase()) === 0); if (t >= 0) { at = t; } }   // a typed letter picks the first option it starts
-          const sel = this.choice = new (loaded('drishti-inputs').Select)(host, { options: opts, value: at >= 0 ? String(at) : null, placeholder: at >= 0 ? undefined : 'Pick one', label: label });
+          const sel = this.choice = new (provided('inputs.widget', 'Select'))(host, { options: opts, value: at >= 0 ? String(at) : null, placeholder: at >= 0 ? undefined : 'Pick one', label: label });
           this.input = sel.control;
           this.input.setAttribute('aria-describedby', msg.id);
           sel.on('pick', () => Promise.resolve().then(() => { if (this.at && this.choice === sel) { this.commit({ dr: 0, dc: 0 }); } }));
-        } else if (ed === 'date' && loaded('drishti-inputs') && loaded('drishti-inputs').DatePicker) {
+        } else if (ed === 'date' && provided('inputs.widget', 'DatePicker')) {
           const host = h(this.doc, 'div', { cls: 'dg-editor-picker' });
           box.appendChild(host);
-          const picker = this.picker = new (loaded('drishti-inputs').DatePicker)(host, { value: cur || null, businessOnly: !!col.businessOnly, calendar: col.calendar, label: label, shortcuts: true });
+          const picker = this.picker = new (provided('inputs.widget', 'DatePicker'))(host, { value: cur || null, businessOnly: !!col.businessOnly, calendar: col.calendar, label: label, shortcuts: true });
           this.input = picker.input;
           this.input.setAttribute('aria-describedby', msg.id);
           picker.on('change', () => Promise.resolve().then(() => { if (this.at && this.picker === picker) { this.commit({ dr: 0, dc: 0 }); } }));
           if (o && o.initial) { this.input.value = o.initial; }
-        } else if (ed === 'code' && loaded('drishti-inputs') && loaded('drishti-inputs').CodeEditor) {
+        } else if (ed === 'code' && provided('inputs.widget', 'CodeEditor')) {
           const host = h(this.doc, 'div', { cls: 'dg-editor-code' });
           box.appendChild(host);
-          const code = this.code = new (loaded('drishti-inputs').CodeEditor)(host, { mode: col.codeMode || 'rachana', singleLine: true, lineNumbers: false, height: 'auto',
+          const code = this.code = new (provided('inputs.widget', 'CodeEditor'))(host, { mode: col.codeMode || 'rachana', singleLine: true, lineNumbers: false, height: 'auto',
             tabLeaves: true, lineWrapping: false, label: label, complete: col.complete || null, value: o && o.initial ? o.initial : cur === null || cur === undefined ? '' : String(cur) });
           this.input = { focus: () => code.focus(), setAttribute: (k, val) => host.setAttribute(k, val), get value() { return code.getValue(); } };
           Promise.resolve(code.ready).then(() => {
@@ -5611,7 +5620,7 @@
   })();
   /* ---- src/drishti_grid-fields.js ---- */
   __m["src/drishti_grid-fields.js"] = (function () {
-    var FieldPicker = __lib("drishti-inputs").FieldPicker;
+    var FieldPicker = __lib("drishti-inputs-core").FieldPicker;
     const NAMES = { filters: 'Filters', rows: 'Rows', columns: 'Columns', values: 'Values' };
     const HINTS = { rows: 'pick a hierarchy, then its levels; or a field', columns: 'what goes across', filters: 'what the view keeps',
       values: 'the figures: several of one field with different functions are allowed' };
@@ -5705,8 +5714,8 @@
   })();
   /* ---- src/drishti_grid-views.js ---- */
   __m["src/drishti_grid-views.js"] = (function () {
-    var h = __lib("drishti-core").h;
-    var Popover = __lib("drishti-inputs").Popover, Listbox = __lib("drishti-inputs").Listbox;
+    var h = __lib("drishti-kernel").h;
+    var Popover = __lib("drishti-inputs-core").Popover, Listbox = __lib("drishti-inputs-core").Listbox;
     class ViewPicker {
       constructor(v) {
         this.v = v;
@@ -5801,7 +5810,7 @@
   })();
   /* ---- src/drishti_grid-wells-ui.js ---- */
   __m["src/drishti_grid-wells-ui.js"] = (function () {
-    var h = __lib("drishti-core").h;
+    var h = __lib("drishti-kernel").h;
     var conditionText = __m["src/drishti_grid-ui.js"].conditionText;
     var chipMenu = __m["src/drishti_grid-wells-menus.js"].chipMenu, valueMenu = __m["src/drishti_grid-wells-menus.js"].valueMenu, valueFilterMenu = __m["src/drishti_grid-wells-menus.js"].valueFilterMenu;
     var fieldGroups = __m["src/drishti_grid-fields.js"].fieldGroups, openPicker = __m["src/drishti_grid-fields.js"].openPicker;
@@ -6169,7 +6178,7 @@
   })();
   /* ---- src/drishti_grid-explain.js ---- */
   __m["src/drishti_grid-explain.js"] = (function () {
-    var coreSparkline = __lib("drishti-core").sparkline, coreRenderExplain = __lib("drishti-core").renderExplain;
+    var coreSparkline = __lib("drishti-visual").sparkline, coreRenderExplain = __lib("drishti-visual").renderExplain;
     function sparkline(doc, values, limit) { return coreSparkline(doc, values, limit, 'dg'); }
     function renderExplain(el, st, mode, o) {
       coreRenderExplain(el, st, mode, Object.assign({ hint: o && o.explainable === false ? 'This grid has no Explain hook.' : undefined }, o, { prefix: 'dg' }));
@@ -6178,13 +6187,14 @@
   })();
   /* ---- src/drishti_grid-shell.js ---- */
   __m["src/drishti_grid-shell.js"] = (function () {
-    var h = __lib("drishti-core").h, formatCount = __lib("drishti-core").formatCount, noticeSlot = __lib("drishti-core").noticeSlot;
+    var h = __lib("drishti-kernel").h;
+    var formatCount = __lib("drishti-values").formatCount, noticeSlot = __lib("drishti-values").noticeSlot;
     var formatValue = __lib("drishti-grid-model").formatValue;
     var rangeStats = __lib("drishti-grid-model").rangeStats;
     var renderExplain = __m["src/drishti_grid-explain.js"].renderExplain;
     var FUNCTION_KEYS = __m["src/drishti_grid-ui.js"].FUNCTION_KEYS, commandText = __m["src/drishti_grid-ui.js"].commandText, parseCommand = __m["src/drishti_grid-ui.js"].parseCommand, statusItems = __m["src/drishti_grid-ui.js"].statusItems, conditionText = __m["src/drishti_grid-ui.js"].conditionText;
     var toolbarAction = __m["src/drishti_grid-actions.js"].toolbarAction;
-    var selectElement = __lib("drishti-inputs").selectElement;
+    var selectElement = __lib("drishti-inputs-core").selectElement;
     function buildShell(v) {
       const doc = v.doc, L = v.model.layout, R = v.regions = { layout: v.model.layout };
       if (v.root) { v.root.remove(); }
@@ -6356,7 +6366,7 @@
   })();
   /* ---- src/drishti_grid-view.js ---- */
   __m["src/drishti_grid-view.js"] = (function () {
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce;
     var GridModel = __lib("drishti-grid-model").GridModel;
     var LAYOUTS = __lib("drishti-grid-model").LAYOUTS, DENSITIES = __lib("drishti-grid-model").DENSITIES;
     var GridBody = __m["src/drishti_grid-body.js"].GridBody;
@@ -6621,8 +6631,8 @@
   })();
   /* ---- src/drishti_grid-rules.js ---- */
   __m["src/drishti_grid-rules.js"] = (function () {
-    var openDialog = __lib("drishti-core").openDialog, closeDialog = __lib("drishti-core").closeDialog;
-    var Form = __lib("drishti-inputs").Form;
+    var openDialog = __lib("drishti-kernel").openDialog, closeDialog = __lib("drishti-kernel").closeDialog;
+    var Form = __lib("drishti-inputs-forms").Form;
     var CF_TYPES = __m["src/drishti_grid-ui.js"].CF_TYPES;
     const OPS = { gt: 'is more than', ge: 'is at least', lt: 'is less than', le: 'is at most', eq: 'equals', between: 'is between' };
     const TONES = ['bad', 'warn', 'good'];
@@ -6710,7 +6720,7 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-view", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-grid-ag", "grid_ag", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js"}, function (__lib) {
+  member("drishti-grid-ag", "grid_ag", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_grid-ag-map.js ---- */
   __m["src/drishti_grid-ag-map.js"] = (function () {
@@ -7263,7 +7273,7 @@
   __m["src/drishti_grid-ag-events.js"] = (function () {
     var AG_EVENTS = __m["src/drishti_grid-ag-map.js"].AG_EVENTS;
     var AG_GROUP_COLUMN = __m["src/drishti_grid-ag.js"].AG_GROUP_COLUMN;
-    var drishtiUrl = __lib("drishti-core").url;
+    var drishtiUrl = __lib("drishti-kernel").url;
     const FROM = {
       cellClicked: ['cellClicked', 'rowClicked'], cellDoubleClicked: ['cellDoubleClicked', 'rowDoubleClicked'], cellValueChanged: ['cellValueChanged'],
       focusChanged: ['cellFocused'], selectionChanged: ['selectionChanged'], rangeChanged: ['cellSelectionChanged', 'rangeSelectionChanged'],
@@ -7662,7 +7672,7 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-ag", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-grid-live", "grid_live", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-grid-window": "../drishti-grid-window/drishti_grid_window.js"}, function (__lib) {
+  member("drishti-grid-live", "grid_live", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-forms": "../drishti-inputs-forms/drishti_inputs_forms.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-grid-window": "../drishti-grid-window/drishti_grid_window.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_live.js ---- */
   __m["src/drishti_live.js"] = (function () {
@@ -7677,7 +7687,8 @@
   })();
   /* ---- src/drishti_live-model.js ---- */
   __m["src/drishti_live-model.js"] = (function () {
-    var MASK = __lib("drishti-core").MASK, hasFormat = __lib("drishti-core").hasFormat, endpoint = __lib("drishti-core").endpoint, drishtiUrl = __lib("drishti-core").url, fetcher = __lib("drishti-core").fetcher;
+    var MASK = __lib("drishti-values").MASK, hasFormat = __lib("drishti-values").hasFormat;
+    var endpoint = __lib("drishti-kernel").endpoint, drishtiUrl = __lib("drishti-kernel").url, fetcher = __lib("drishti-kernel").fetcher;
     var nestedText = __lib("drishti-grid-model").nestedText;
     var mergeWindow = __lib("drishti-grid-window").mergeWindow, windowIdsOf = __lib("drishti-grid-window").windowIdsOf;
     const ROW_KEY = '__id';
@@ -7866,8 +7877,9 @@
   })();
   /* ---- src/drishti_live-panel.js ---- */
   __m["src/drishti_live-panel.js"] = (function () {
-    var h = __lib("drishti-core").h, MASK = __lib("drishti-core").MASK, drishtiUrl = __lib("drishti-core").url, foreignAttrs = __lib("drishti-core").foreignAttrs;
-    var Form = __lib("drishti-inputs").Form;
+    var h = __lib("drishti-kernel").h, drishtiUrl = __lib("drishti-kernel").url, foreignAttrs = __lib("drishti-kernel").foreignAttrs;
+    var MASK = __lib("drishti-values").MASK;
+    var Form = __lib("drishti-inputs-forms").Form;
     var nestedText = __lib("drishti-grid-model").nestedText;
     var ROW_KEY = __m["src/drishti_live-model.js"].ROW_KEY, ROW_VERSION = __m["src/drishti_live-model.js"].ROW_VERSION, editItems = __m["src/drishti_live-model.js"].editItems, editSchema = __m["src/drishti_live-model.js"].editSchema, linkFor = __m["src/drishti_live-model.js"].linkFor, maskedPaths = __m["src/drishti_live-model.js"].maskedPaths, changedFields = __m["src/drishti_live-model.js"].changedFields;
     const TERMINAL = ['applied', 'refused', 'conflicted', 'withdrawn', 'rejected', 'failed'];
@@ -8058,8 +8070,9 @@
   })();
   /* ---- src/drishti_live-set.js ---- */
   __m["src/drishti_live-set.js"] = (function () {
-    var h = __lib("drishti-core").h, announce = __lib("drishti-core").announce, drishtiUrl = __lib("drishti-core").url, formatCount = __lib("drishti-core").formatCount;
-    var selectElement = __lib("drishti-inputs").selectElement;
+    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce, drishtiUrl = __lib("drishti-kernel").url;
+    var formatCount = __lib("drishti-values").formatCount;
+    var selectElement = __lib("drishti-inputs-core").selectElement;
     var Grid = __lib("drishti-grid-view").Grid;
     var ROW_KEY = __m["src/drishti_live-model.js"].ROW_KEY, ROW_VERSION = __m["src/drishti_live-model.js"].ROW_VERSION, gridRow = __m["src/drishti_live-model.js"].gridRow, gridColumns = __m["src/drishti_live-model.js"].gridColumns, pivotLayout = __m["src/drishti_live-model.js"].pivotLayout, pivotHref = __m["src/drishti_live-model.js"].pivotHref, staticSpec = __m["src/drishti_live-model.js"].staticSpec, staticApi = __m["src/drishti_live-model.js"].staticApi;
     var RecordPanel = __m["src/drishti_live-panel.js"].RecordPanel, isPending = __m["src/drishti_live-panel.js"].isPending, itemsText = __m["src/drishti_live-panel.js"].itemsText, stateWords = __m["src/drishti_live-panel.js"].stateWords;
@@ -8307,7 +8320,8 @@
   })();
   /* ---- src/drishti_live-edit-model.js ---- */
   __m["src/drishti_live-edit-model.js"] = (function () {
-    var isMasked = __lib("drishti-core").isMasked, ulid = __lib("drishti-core").ulid, asOption = __lib("drishti-core").asOption;
+    var isMasked = __lib("drishti-values").isMasked;
+    var ulid = __lib("drishti-kernel").ulid, asOption = __lib("drishti-kernel").asOption;
     const option = asOption;
     function writeSpec(schema) {
       const w = schema && schema.write;
@@ -8401,12 +8415,13 @@
       arrived(rowId) { return this.rows.delete(rowId); }
       get size() { return this.rows.size; }
     }
-    return { "writeSpec": writeSpec, "editorFor": editorFor, "checkRule": checkRule, "reasonMode": reasonMode, "checkChange": checkChange, "buildChange": buildChange, "mayEdit": mayEdit, "outcome": outcome, "changedWords": changedWords, "PendingChanges": PendingChanges, "ulid": __lib("drishti-core").ulid };
+    return { "writeSpec": writeSpec, "editorFor": editorFor, "checkRule": checkRule, "reasonMode": reasonMode, "checkChange": checkChange, "buildChange": buildChange, "mayEdit": mayEdit, "outcome": outcome, "changedWords": changedWords, "PendingChanges": PendingChanges, "ulid": __lib("drishti-kernel").ulid };
   })();
   /* ---- src/drishti_live-edit.js ---- */
   __m["src/drishti_live-edit.js"] = (function () {
-    var h = __lib("drishti-core").h, announce = __lib("drishti-core").announce, noticeSlot = __lib("drishti-core").noticeSlot;
-    var Form = __lib("drishti-inputs").Form;
+    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce;
+    var noticeSlot = __lib("drishti-values").noticeSlot;
+    var Form = __lib("drishti-inputs-forms").Form;
     var editorFor = __m["src/drishti_live-edit-model.js"].editorFor, checkRule = __m["src/drishti_live-edit-model.js"].checkRule, checkChange = __m["src/drishti_live-edit-model.js"].checkChange, buildChange = __m["src/drishti_live-edit-model.js"].buildChange, mayEdit = __m["src/drishti_live-edit-model.js"].mayEdit, outcome = __m["src/drishti_live-edit-model.js"].outcome, changedWords = __m["src/drishti_live-edit-model.js"].changedWords, reasonMode = __m["src/drishti_live-edit-model.js"].reasonMode, PendingChanges = __m["src/drishti_live-edit-model.js"].PendingChanges;
     const show = (v) => (v === null || v === undefined || v === '' ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v));
     class LiveEdit {
@@ -8734,7 +8749,7 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-live", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-grid", "grid", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-chart": "../drishti-chart/drishti_chart.js", "drishti-tables": "../drishti-tables/drishti_tables.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-window": "../drishti-grid-window/drishti_grid_window.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-grid-ag": "../drishti-grid-ag/drishti_grid_ag.js", "drishti-grid-live": "../drishti-grid-live/drishti_grid_live.js", "drishti-visual": "../drishti-visual/drishti_visual.js"}, function (__lib) {
+  member("drishti-grid", "grid", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-chart": "../drishti-chart/drishti_chart.js", "drishti-tables": "../drishti-tables/drishti_tables.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-window": "../drishti-grid-window/drishti_grid_window.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-grid-ag": "../drishti-grid-ag/drishti_grid_ag.js", "drishti-grid-live": "../drishti-grid-live/drishti_grid_live.js", "drishti-visual": "../drishti-visual/drishti_visual.js", "drishti-keys": "../drishti-keys/drishti_keys.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-forms": "../drishti-inputs-forms/drishti_inputs_forms.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js", "drishti-inputs-code": "../drishti-inputs-code/drishti_inputs_code.js"}, function (__lib) {
   var __m = {};
   function __star(name) {   /* export * from another library's entry: its names, not its own library/version/install */
     var o = {}, a = __lib(name);

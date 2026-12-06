@@ -19,7 +19,8 @@
    the same kind, filters and grouping. The server's rules (rights, masks, versions, four eyes) are never decided here; this only draws them.
    The connection is not here either: any object with subscribe(handlers) is a channel (the console's live channel, a test's manual one),
    and httpLiveApi is the one way a page reaches the server's /live endpoints. */
-import { MASK, hasFormat, endpoint, url as drishtiUrl, fetcher } from '../../drishti-core/src/drishti_index.js';
+import { MASK, hasFormat } from '../../drishti-values/src/drishti_index.js';
+import { endpoint, url as drishtiUrl, fetcher } from '../../drishti-kernel/src/drishti_index.js';
 import { nestedText } from '../../drishti-grid-model/src/drishti_index.js';
 import { mergeWindow, windowIdsOf } from '../../drishti-grid-window/src/drishti_index.js';
 

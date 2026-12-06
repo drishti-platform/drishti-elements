@@ -18,7 +18,9 @@
    children's count), its actions (Explain, expand or collapse, expand everything below, zoom in on a partition, and in the edit mode
    "Move to" for the keyboard), the Explain sheet's place, the edit mode's proposal (its moves, Submit for review, Undo last, Discard),
    the legend of a bar's statuses, and the status line. Built with drishti-core's element maker; nothing inline. */
-import { h, stateBlock, toneColour } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { stateBlock } from '../../drishti-values/src/drishti_index.js';
+import { toneColour } from '../../drishti-visual/src/drishti_index.js';
 import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
 
 /**

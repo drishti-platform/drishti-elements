@@ -27,7 +27,7 @@
     libs[name] = api; E[glob] = api;
     if (api.install) { api.install(root); }
   }
-  member("drishti-events-mock", "events_mock", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-events-core": "../drishti-events-core/drishti_events_core.js", "drishti-events-link": "../drishti-events-link/drishti_events_link.js"}, function (__lib) {
+  member("drishti-events-mock", "events_mock", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-events-core": "../drishti-events-core/drishti_events_core.js", "drishti-events-link": "../drishti-events-link/drishti_events_link.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_mock.js ---- */
   __m["src/drishti_mock.js"] = (function () {

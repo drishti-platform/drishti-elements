@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js", "drishti-inputs-code": "../drishti-inputs-code/drishti_inputs_code.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-dates": "../drishti-inputs-dates/drishti_inputs_dates.js", "drishti-inputs-code": "../drishti-inputs-code/drishti_inputs_code.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -154,7 +154,8 @@
   })();
   /* ---- src/drishti_schema.js ---- */
   __m["src/drishti_schema.js"] = (function () {
-    var formatNumber = __lib("drishti-core").formatNumber, formatDate = __lib("drishti-core").formatDate, isoDate = __lib("drishti-core").isoDate, parseNumberText = __lib("drishti-core").parseNumberText, isObject = __lib("drishti-core").isObject, isMasked = __lib("drishti-core").isMasked;
+    var formatNumber = __lib("drishti-values").formatNumber, formatDate = __lib("drishti-values").formatDate, isoDate = __lib("drishti-values").isoDate, parseNumberText = __lib("drishti-values").parseNumberText, isMasked = __lib("drishti-values").isMasked;
+    var isObject = __lib("drishti-kernel").isObject;
     var parseTime = __lib("drishti-inputs-dates").parseTime, parseDateTime = __lib("drishti-inputs-dates").parseDateTime;
     var identityMap = __m["src/drishti_column-map-rules.js"].identityMap, mapProblems = __m["src/drishti_column-map-rules.js"].mapProblems;
     function words(key) {
@@ -404,7 +405,7 @@
   })();
   /* ---- src/drishti_form-fields.js ---- */
   __m["src/drishti_form-fields.js"] = (function () {
-    var formatNumber = __lib("drishti-core").formatNumber, isMasked = __lib("drishti-core").isMasked, maskChip = __lib("drishti-core").maskChip;
+    var formatNumber = __lib("drishti-values").formatNumber, isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip;
     var fieldsOf = __m["src/drishti_schema.js"].fieldsOf, getPath = __m["src/drishti_schema.js"].getPath, parseField = __m["src/drishti_schema.js"].parseField, words = __m["src/drishti_schema.js"].words, currencyOf = __m["src/drishti_schema.js"].currencyOf, offeredValues = __m["src/drishti_schema.js"].offeredValues;
     var DatePicker = __lib("drishti-inputs-dates").DatePicker;
     var DateRangePicker = __lib("drishti-inputs-dates").DateRangePicker;
@@ -668,7 +669,8 @@
   })();
   /* ---- src/drishti_form.js ---- */
   __m["src/drishti_form.js"] = (function () {
-    var announce = __lib("drishti-core").announce, isMasked = __lib("drishti-core").isMasked;
+    var announce = __lib("drishti-kernel").announce;
+    var isMasked = __lib("drishti-values").isMasked;
     var fieldsOf = __m["src/drishti_schema.js"].fieldsOf, defaults = __m["src/drishti_schema.js"].defaults, getPath = __m["src/drishti_schema.js"].getPath, setPath = __m["src/drishti_schema.js"].setPath, conditionHolds = __m["src/drishti_schema.js"].conditionHolds, conditionProblems = __m["src/drishti_schema.js"].conditionProblems, validate = __m["src/drishti_schema.js"].validate, visibleValue = __m["src/drishti_schema.js"].visibleValue, changes = __m["src/drishti_schema.js"].changes, currencyOf = __m["src/drishti_schema.js"].currencyOf, offeredValues = __m["src/drishti_schema.js"].offeredValues;
     var InputBase = __lib("drishti-inputs-core").InputBase, uid = __lib("drishti-inputs-core").uid;
     var Combobox = __lib("drishti-inputs-core").Combobox;
@@ -998,7 +1000,7 @@
   })();
   /* ---- src/drishti_guarded-action.js ---- */
   __m["src/drishti_guarded-action.js"] = (function () {
-    var announce = __lib("drishti-core").announce;
+    var announce = __lib("drishti-kernel").announce;
     var InputBase = __lib("drishti-inputs-core").InputBase;
     var Form = __m["src/drishti_form.js"].Form;
     var button = __lib("drishti-inputs-core").button;

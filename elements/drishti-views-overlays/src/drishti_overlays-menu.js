@@ -16,7 +16,7 @@
 /* An action's menu (contract 1.5, ActionView.menu): the entries are actions of their own, each with its own words, confirm, requires and disabled. The menu opens under
    its button (aria-haspopup, aria-expanded), Arrow keys, Home and End move, Enter and Space choose, Escape and a click outside close it and give the focus back. A disabled
    entry shows its words and runs nothing. A chosen entry runs as a row's action does (trigger menu-action). */
-import { h, buttonEl, isObject } from '../../drishti-core/src/drishti_index.js';
+import { h, buttonEl, isObject } from '../../drishti-kernel/src/drishti_index.js';
 import { say, iconInto } from '../../drishti-views-core/src/drishti_index.js';
 
 const OPEN = new WeakMap();

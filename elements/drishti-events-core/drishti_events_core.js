@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_envelope.js ---- */
   __m["src/drishti_envelope.js"] = (function () {
-    var isTopic = __lib("drishti-core").isTopic, isPattern = __lib("drishti-core").isPattern, topicMatches = __lib("drishti-core").topicMatches;
+    var isTopic = __lib("drishti-kernel").isTopic, isPattern = __lib("drishti-kernel").isPattern, topicMatches = __lib("drishti-kernel").topicMatches;
     class EventError extends Error {
       constructor(code, detail, extra) {
         super(String(code) + ' ' + String(detail || ''));
@@ -458,7 +458,7 @@
   __m["src/drishti_subscription.js"] = (function () {
     var EventError = __m["src/drishti_envelope.js"].EventError, AbortError = __m["src/drishti_envelope.js"].AbortError, makeMessage = __m["src/drishti_envelope.js"].makeMessage, isMessage = __m["src/drishti_envelope.js"].isMessage, isOwnTopic = __m["src/drishti_envelope.js"].isOwnTopic, matches = __m["src/drishti_envelope.js"].matches;
     var createFlow = __m["src/drishti_flow.js"].createFlow, GridSink = __m["src/drishti_flow.js"].GridSink;
-    var now = __lib("drishti-core").now;
+    var now = __lib("drishti-kernel").now;
     const SUBSCRIPTION_STATES = Object.freeze(['pending', 'active', 'coalesced', 'recovering', 'refused', 'closed']);
     class Subscription {
       constructor(events, pattern, fn, o) {
@@ -649,7 +649,7 @@
   })();
   /* ---- src/drishti_protocol.js ---- */
   __m["src/drishti_protocol.js"] = (function () {
-    var isTopic = __lib("drishti-core").isTopic;
+    var isTopic = __lib("drishti-kernel").isTopic;
     var makeMessage = __m["src/drishti_envelope.js"].makeMessage, MAX_ID_LENGTH = __m["src/drishti_envelope.js"].MAX_ID_LENGTH;
     const PROTOCOL_VERSION = 1;
     const SUBPROTOCOL = 'events.v1';
@@ -754,7 +754,7 @@
   /* ---- src/drishti_tabs.js ---- */
   __m["src/drishti_tabs.js"] = (function () {
     var EventError = __m["src/drishti_envelope.js"].EventError, AbortError = __m["src/drishti_envelope.js"].AbortError, makeMessage = __m["src/drishti_envelope.js"].makeMessage, isOwnTopic = __m["src/drishti_envelope.js"].isOwnTopic, matches = __m["src/drishti_envelope.js"].matches, MAX_ID_LENGTH = __m["src/drishti_envelope.js"].MAX_ID_LENGTH;
-    var isTopic = __lib("drishti-core").isTopic;
+    var isTopic = __lib("drishti-kernel").isTopic;
     var byteLength = __m["src/drishti_protocol.js"].byteLength;
     const TABS_VERSION = 1;
     const TAB_FRAMES = ['msg', 'req', 'res', 'err', 'cancel', 'signout'];
@@ -997,7 +997,8 @@
   /* ---- src/drishti_trace.js ---- */
   __m["src/drishti_trace.js"] = (function () {
     var matches = __m["src/drishti_envelope.js"].matches;
-    var formatCount = __lib("drishti-core").formatCount, pad = __lib("drishti-core").pad;
+    var formatCount = __lib("drishti-values").formatCount;
+    var pad = __lib("drishti-kernel").pad;
     class Recorder {
       constructor(clock, o) {
         this.clock = clock;
@@ -1153,7 +1154,7 @@
   })();
   /* ---- src/drishti_events-hub.js ---- */
   __m["src/drishti_events-hub.js"] = (function () {
-    var pageBus = __lib("drishti-core").bus, EventBus = __lib("drishti-core").EventBus, loaded = __lib("drishti-core").loaded, loadPart = __lib("drishti-core").loadPart;
+    var pageBus = __lib("drishti-kernel").bus, EventBus = __lib("drishti-kernel").EventBus, need = __lib("drishti-kernel").need, loaded = __lib("drishti-kernel").loaded;
     var EventError = __m["src/drishti_envelope.js"].EventError, TimeoutError = __m["src/drishti_envelope.js"].TimeoutError, AbortError = __m["src/drishti_envelope.js"].AbortError, makeMessage = __m["src/drishti_envelope.js"].makeMessage, isMessage = __m["src/drishti_envelope.js"].isMessage, IdMaker = __m["src/drishti_envelope.js"].IdMaker, checkTopic = __m["src/drishti_envelope.js"].checkTopic, checkPattern = __m["src/drishti_envelope.js"].checkPattern, isOwnTopic = __m["src/drishti_envelope.js"].isOwnTopic, matches = __m["src/drishti_envelope.js"].matches, patternsOverlap = __m["src/drishti_envelope.js"].patternsOverlap, specificity = __m["src/drishti_envelope.js"].specificity, Kinds = __m["src/drishti_envelope.js"].Kinds;
     var systemClock = __m["src/drishti_timing.js"].systemClock;
     var Subscription = __m["src/drishti_subscription.js"].Subscription;
@@ -1464,8 +1465,7 @@
         return out;
       }
       inspect(el, o) {
-        const have = loaded('drishti-events:inspector');
-        return (have ? Promise.resolve(have) : loadPart('drishti-events', 'inspector')).then((api) => api.openInspector(this, el, o));
+        return need('events.part', 'inspector').then((lib) => loaded(lib)).then((api) => api.openInspector(this, el, o));
       }
       explain(query) { return explainWhy(this, query || {}); }
       _delivered(sub, item, listeners, ms) {
@@ -1581,7 +1581,7 @@
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var coreSegment = __lib("drishti-core").segment;
+    var coreSegment = __lib("drishti-kernel").segment;
     function segment(text) { return coreSegment(text); }
     return { "segment": segment, "SCOPES": __m["src/drishti_events-hub.js"].SCOPES, "OWN_TOPICS": __m["src/drishti_events-hub.js"].OWN_TOPICS, "DEFAULT_LIMITS": __m["src/drishti_events-hub.js"].DEFAULT_LIMITS, "Events": __m["src/drishti_events-hub.js"].Events, "ScopedEvents": __m["src/drishti_events-hub.js"].ScopedEvents, "Topic": __m["src/drishti_events-hub.js"].Topic, "createEvents": __m["src/drishti_events-hub.js"].createEvents, "covers": __m["src/drishti_events-hub.js"].covers, "SUBSCRIPTION_STATES": __m["src/drishti_subscription.js"].SUBSCRIPTION_STATES, "Subscription": __m["src/drishti_subscription.js"].Subscription, "EventError": __m["src/drishti_envelope.js"].EventError, "TimeoutError": __m["src/drishti_envelope.js"].TimeoutError, "AbortError": __m["src/drishti_envelope.js"].AbortError, "MAX_ID_LENGTH": __m["src/drishti_envelope.js"].MAX_ID_LENGTH, "makeMessage": __m["src/drishti_envelope.js"].makeMessage, "isMessage": __m["src/drishti_envelope.js"].isMessage, "checkTopic": __m["src/drishti_envelope.js"].checkTopic, "checkPattern": __m["src/drishti_envelope.js"].checkPattern, "matches": __m["src/drishti_envelope.js"].matches, "patternsOverlap": __m["src/drishti_envelope.js"].patternsOverlap, "shape": __m["src/drishti_envelope.js"].shape, "systemClock": __m["src/drishti_timing.js"].systemClock, "testClock": __m["src/drishti_timing.js"].testClock, "seededRandom": __m["src/drishti_timing.js"].seededRandom, "Backoff": __m["src/drishti_timing.js"].Backoff, "Heartbeat": __m["src/drishti_timing.js"].Heartbeat, "PROTOCOL_VERSION": __m["src/drishti_protocol.js"].PROTOCOL_VERSION, "SUBPROTOCOL": __m["src/drishti_protocol.js"].SUBPROTOCOL, "CLIENT_FRAMES": __m["src/drishti_protocol.js"].CLIENT_FRAMES, "SERVER_FRAMES": __m["src/drishti_protocol.js"].SERVER_FRAMES, "ERROR_CODES": __m["src/drishti_protocol.js"].ERROR_CODES, "CLOSE_CODES": __m["src/drishti_protocol.js"].CLOSE_CODES, "encodeFrames": __m["src/drishti_protocol.js"].encodeFrames, "decodeFrames": __m["src/drishti_protocol.js"].decodeFrames, "checkFrame": __m["src/drishti_protocol.js"].checkFrame, "hlcWall": __m["src/drishti_protocol.js"].hlcWall, "hlcCounter": __m["src/drishti_protocol.js"].hlcCounter, "compareHlc": __m["src/drishti_protocol.js"].compareHlc, "latencyFrom": __m["src/drishti_protocol.js"].latencyFrom, "messageOf": __m["src/drishti_protocol.js"].messageOf, "rawMessage": __m["src/drishti_protocol.js"].rawMessage, "OVERFLOW_RULES": __m["src/drishti_flow.js"].OVERFLOW_RULES, "HIDDEN_DELIVERY_MS": __m["src/drishti_flow.js"].HIDDEN_DELIVERY_MS, "Conflater": __m["src/drishti_flow.js"].Conflater, "GridSink": __m["src/drishti_flow.js"].GridSink, "TABS_VERSION": __m["src/drishti_tabs.js"].TABS_VERSION, "TabsScope": __m["src/drishti_tabs.js"].TabsScope, "Leader": __m["src/drishti_tabs.js"].Leader, "wireOf": __m["src/drishti_tabs.js"].wireOf, "messageFromWire": __m["src/drishti_tabs.js"].messageFromWire, "broadcastChannelOf": __m["src/drishti_tabs.js"].broadcastChannelOf, "locksOf": __m["src/drishti_tabs.js"].locksOf, "BUCKETS": __m["src/drishti_metrics.js"].BUCKETS, "Histogram": __m["src/drishti_metrics.js"].Histogram, "Rate": __m["src/drishti_metrics.js"].Rate, "Recorder": __m["src/drishti_trace.js"].Recorder, "explainWhy": __m["src/drishti_trace.js"].explainWhy, "safeMatch": __m["src/drishti_trace.js"].safeMatch };
   })();

@@ -14,9 +14,10 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The pivot kind (contract 1): rows nested by their path, totals and heat; drawn by the makers part. */
-import { h, formatCount } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { formatCount } from '../../drishti-values/src/drishti_index.js';
 import { say, drawCell, clickable, tbtn } from '../../drishti-views-core/src/drishti_index.js';
-import { asList as list } from '../../drishti-core/src/drishti_index.js';
+import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
 
 class PivotView {
   constructor(body, panel, ctx) {

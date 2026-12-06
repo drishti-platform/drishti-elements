@@ -16,8 +16,8 @@
 /* The chart's look from drishti-core's tokens (every colour is a theme token, light and dark come with the page) and its density
    (comfortable, compact, terminal: the grid's three), and the formats of axes and tooltips by drishti-core's rules. Without a page the
    tokens come from the theme table, so the kinds build the same option under Node. */
-import { visualTheme } from '../../drishti-core/src/drishti_index.js';
-export { blend, alpha, toneColour, rampColour, formatterFor } from '../../drishti-core/src/drishti_index.js';
+import { visualTheme } from '../../drishti-visual/src/drishti_index.js';
+export { blend, alpha, toneColour, rampColour, formatterFor } from '../../drishti-visual/src/drishti_index.js';
 
 /** The densities: font size, the chart's inner padding, the symbol size and the line width. */
 export const CHART_DENSITIES = Object.freeze({

@@ -4,7 +4,7 @@
   "summary": "The events mock server and MockTabs (loaded on demand)",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
     "drishti-events-core",
     "drishti-events-link"
   ],

@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-core": "../drishti-core/drishti_core.js", "drishti-inputs": "../drishti-inputs/drishti_inputs.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-grid-window": "../drishti-grid-window/drishti_grid_window.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-inputs-core": "../drishti-inputs-core/drishti_inputs_core.js", "drishti-inputs-forms": "../drishti-inputs-forms/drishti_inputs_forms.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-view": "../drishti-grid-view/drishti_grid_view.js", "drishti-grid-window": "../drishti-grid-window/drishti_grid_window.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -48,7 +48,8 @@
   })();
   /* ---- src/drishti_live-model.js ---- */
   __m["src/drishti_live-model.js"] = (function () {
-    var MASK = __lib("drishti-core").MASK, hasFormat = __lib("drishti-core").hasFormat, endpoint = __lib("drishti-core").endpoint, drishtiUrl = __lib("drishti-core").url, fetcher = __lib("drishti-core").fetcher;
+    var MASK = __lib("drishti-values").MASK, hasFormat = __lib("drishti-values").hasFormat;
+    var endpoint = __lib("drishti-kernel").endpoint, drishtiUrl = __lib("drishti-kernel").url, fetcher = __lib("drishti-kernel").fetcher;
     var nestedText = __lib("drishti-grid-model").nestedText;
     var mergeWindow = __lib("drishti-grid-window").mergeWindow, windowIdsOf = __lib("drishti-grid-window").windowIdsOf;
     const ROW_KEY = '__id';
@@ -237,8 +238,9 @@
   })();
   /* ---- src/drishti_live-panel.js ---- */
   __m["src/drishti_live-panel.js"] = (function () {
-    var h = __lib("drishti-core").h, MASK = __lib("drishti-core").MASK, drishtiUrl = __lib("drishti-core").url, foreignAttrs = __lib("drishti-core").foreignAttrs;
-    var Form = __lib("drishti-inputs").Form;
+    var h = __lib("drishti-kernel").h, drishtiUrl = __lib("drishti-kernel").url, foreignAttrs = __lib("drishti-kernel").foreignAttrs;
+    var MASK = __lib("drishti-values").MASK;
+    var Form = __lib("drishti-inputs-forms").Form;
     var nestedText = __lib("drishti-grid-model").nestedText;
     var ROW_KEY = __m["src/drishti_live-model.js"].ROW_KEY, ROW_VERSION = __m["src/drishti_live-model.js"].ROW_VERSION, editItems = __m["src/drishti_live-model.js"].editItems, editSchema = __m["src/drishti_live-model.js"].editSchema, linkFor = __m["src/drishti_live-model.js"].linkFor, maskedPaths = __m["src/drishti_live-model.js"].maskedPaths, changedFields = __m["src/drishti_live-model.js"].changedFields;
     const TERMINAL = ['applied', 'refused', 'conflicted', 'withdrawn', 'rejected', 'failed'];
@@ -429,8 +431,9 @@
   })();
   /* ---- src/drishti_live-set.js ---- */
   __m["src/drishti_live-set.js"] = (function () {
-    var h = __lib("drishti-core").h, announce = __lib("drishti-core").announce, drishtiUrl = __lib("drishti-core").url, formatCount = __lib("drishti-core").formatCount;
-    var selectElement = __lib("drishti-inputs").selectElement;
+    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce, drishtiUrl = __lib("drishti-kernel").url;
+    var formatCount = __lib("drishti-values").formatCount;
+    var selectElement = __lib("drishti-inputs-core").selectElement;
     var Grid = __lib("drishti-grid-view").Grid;
     var ROW_KEY = __m["src/drishti_live-model.js"].ROW_KEY, ROW_VERSION = __m["src/drishti_live-model.js"].ROW_VERSION, gridRow = __m["src/drishti_live-model.js"].gridRow, gridColumns = __m["src/drishti_live-model.js"].gridColumns, pivotLayout = __m["src/drishti_live-model.js"].pivotLayout, pivotHref = __m["src/drishti_live-model.js"].pivotHref, staticSpec = __m["src/drishti_live-model.js"].staticSpec, staticApi = __m["src/drishti_live-model.js"].staticApi;
     var RecordPanel = __m["src/drishti_live-panel.js"].RecordPanel, isPending = __m["src/drishti_live-panel.js"].isPending, itemsText = __m["src/drishti_live-panel.js"].itemsText, stateWords = __m["src/drishti_live-panel.js"].stateWords;
@@ -678,7 +681,8 @@
   })();
   /* ---- src/drishti_live-edit-model.js ---- */
   __m["src/drishti_live-edit-model.js"] = (function () {
-    var isMasked = __lib("drishti-core").isMasked, ulid = __lib("drishti-core").ulid, asOption = __lib("drishti-core").asOption;
+    var isMasked = __lib("drishti-values").isMasked;
+    var ulid = __lib("drishti-kernel").ulid, asOption = __lib("drishti-kernel").asOption;
     const option = asOption;
     function writeSpec(schema) {
       const w = schema && schema.write;
@@ -772,12 +776,13 @@
       arrived(rowId) { return this.rows.delete(rowId); }
       get size() { return this.rows.size; }
     }
-    return { "writeSpec": writeSpec, "editorFor": editorFor, "checkRule": checkRule, "reasonMode": reasonMode, "checkChange": checkChange, "buildChange": buildChange, "mayEdit": mayEdit, "outcome": outcome, "changedWords": changedWords, "PendingChanges": PendingChanges, "ulid": __lib("drishti-core").ulid };
+    return { "writeSpec": writeSpec, "editorFor": editorFor, "checkRule": checkRule, "reasonMode": reasonMode, "checkChange": checkChange, "buildChange": buildChange, "mayEdit": mayEdit, "outcome": outcome, "changedWords": changedWords, "PendingChanges": PendingChanges, "ulid": __lib("drishti-kernel").ulid };
   })();
   /* ---- src/drishti_live-edit.js ---- */
   __m["src/drishti_live-edit.js"] = (function () {
-    var h = __lib("drishti-core").h, announce = __lib("drishti-core").announce, noticeSlot = __lib("drishti-core").noticeSlot;
-    var Form = __lib("drishti-inputs").Form;
+    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce;
+    var noticeSlot = __lib("drishti-values").noticeSlot;
+    var Form = __lib("drishti-inputs-forms").Form;
     var editorFor = __m["src/drishti_live-edit-model.js"].editorFor, checkRule = __m["src/drishti_live-edit-model.js"].checkRule, checkChange = __m["src/drishti_live-edit-model.js"].checkChange, buildChange = __m["src/drishti_live-edit-model.js"].buildChange, mayEdit = __m["src/drishti_live-edit-model.js"].mayEdit, outcome = __m["src/drishti_live-edit-model.js"].outcome, changedWords = __m["src/drishti_live-edit-model.js"].changedWords, reasonMode = __m["src/drishti_live-edit-model.js"].reasonMode, PendingChanges = __m["src/drishti_live-edit-model.js"].PendingChanges;
     const show = (v) => (v === null || v === undefined || v === '' ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v));
     class LiveEdit {

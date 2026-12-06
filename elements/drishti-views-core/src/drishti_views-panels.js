@@ -18,7 +18,8 @@
    words), a wire that waits on an event (its words), a computed source's state (computing, stale, failed, refused; over the last result
    when there is one), empty (the kind's own words), and only then the kind's painter. A painter that throws leaves that panel in an
    error state and the rest of the view drawn. Never a blank panel. */
-import { h, showState, stateBlock, noticeSlot } from '../../drishti-core/src/drishti_index.js';
+import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { showState, stateBlock, noticeSlot } from '../../drishti-values/src/drishti_index.js';
 import { kindOf } from './drishti_views-kinds.js';
 import { say, iconInto } from './drishti_views-cells.js';
 import { drawActions, drawBulk, bulkCount } from './drishti_views-forms.js';
@@ -156,7 +157,7 @@ export class PanelFrame {
     } else if (state === 'computing' || state === 'failed') {
       // the strip above says it all (the macro draws nothing else): no second block
     } else if (state === 'phone') {
-      ctx.library('drishti-views:makers').then((M) => { if (this.panel === panel && !this.body.firstChild) { this.body.appendChild(M.phoneBody(ctx, panel)); } }).catch(() => undefined);      // the glance is drawn by the makers part
+      ctx.part('makers').then((M) => { if (this.panel === panel && !this.body.firstChild) { this.body.appendChild(M.phoneBody(ctx, panel)); } }).catch(() => undefined);      // the glance is drawn by the makers part
     } else if (state === 'lazy') {
       this.body.appendChild(stateBlock(doc, 'loading', { text: say(m, 'loading') }));
       if (ctx.lazy) { ctx.lazy(this.id, el); }
@@ -183,7 +184,7 @@ export class PanelFrame {
     const c = panel.compute, strip = this.strip, st = c && typeof c === 'object' ? c.state : null;
     if (st !== 'computing' && st !== 'stale' && st !== 'failed' && st !== 'refused') { while (strip.firstChild) { strip.removeChild(strip.firstChild); } strip.className = 'dv-cmp'; strip.hidden = true; strip.removeAttribute('role'); return; }
     strip.hidden = false;
-    this.ctx.library('drishti-views:makers').then((M) => { if (this.panel === panel) { M.computeStrip(this.ctx, strip, panel); } }).catch(() => undefined);      // the strip's words are the makers part's
+    this.ctx.part('makers').then((M) => { if (this.panel === panel) { M.computeStrip(this.ctx, strip, panel); } }).catch(() => undefined);      // the strip's words are the makers part's
   }
 
   /**

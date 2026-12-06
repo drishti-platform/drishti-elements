@@ -17,7 +17,7 @@
    2×), and the data as CSV (one row per node with its path: drishti-core's writer) or JSON (nested). The keys of the drawn modes (the
    org chart and the partitions; the tree grid keeps drishti-grid's own): ↑ ↓ the previous and next node shown, → open or the first
    child, ← close or the parent, Home and End, + and − open and close, * everything below, Enter or E explains, Space selects. */
-import { toCsv, download } from '../../drishti-core/src/drishti_index.js';
+import { toCsv, download } from '../../drishti-values/src/drishti_index.js';
 
 /** The formats a tree exports. */
 export const TREE_EXPORTS = Object.freeze(['png', 'svg', 'csv', 'json']);

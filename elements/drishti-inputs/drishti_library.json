@@ -9,7 +9,9 @@
     "drishti-inputs-dates",
     "drishti-inputs-code",
     "drishti-inputs-forms",
-    "drishti-inputs-filters"
+    "drishti-inputs-filters",
+    "drishti-kernel",
+    "drishti-values"
   ],
   "css": [
     "elements/drishti-inputs/drishti_inputs.css"

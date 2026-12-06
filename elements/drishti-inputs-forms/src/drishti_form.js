@@ -23,7 +23,8 @@
    Live (no <form> of its own, no buttons: a change per field, for property panes and parts of a server form), steps (a field's step;
    Back and Next check the step's fields), named fields a surrounding server form submits, dependent lists, and custom widgets: the
    drawing is drishti_form-fields.js. */
-import { announce, isMasked } from '../../drishti-core/src/drishti_index.js';
+import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { isMasked } from '../../drishti-values/src/drishti_index.js';
 import { fieldsOf, defaults, getPath, setPath, conditionHolds, conditionProblems, validate, visibleValue, changes, currencyOf, offeredValues } from './drishti_schema.js';
 import { InputBase, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Combobox } from '../../drishti-inputs-core/src/drishti_index.js';

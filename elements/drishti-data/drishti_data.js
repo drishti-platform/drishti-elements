@@ -31,11 +31,11 @@
     if (top && typeof module === 'object' && module && module.exports) { module.exports = api; }
     if (api.install) { api.install(root); }
   }
-  member("drishti-data-core", "data_core", {"drishti-core": "../drishti-core/drishti_core.js"}, function (__lib) {
+  member("drishti-data-core", "data_core", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_arrow.js ---- */
   __m["src/drishti_arrow.js"] = (function () {
-    var staticUrl = __lib("drishti-core").staticUrl, loadScript = __lib("drishti-core").loadScript, endpoint = __lib("drishti-core").endpoint, pad = __lib("drishti-core").pad, fetcher = __lib("drishti-core").fetcher;
+    var staticUrl = __lib("drishti-kernel").staticUrl, loadScript = __lib("drishti-kernel").loadScript, endpoint = __lib("drishti-kernel").endpoint, pad = __lib("drishti-kernel").pad, fetcher = __lib("drishti-kernel").fetcher;
     const ARROW_MEDIA = 'application/vnd.apache.arrow.stream';
     const ARROW_VENDOR = 'vendor/apache-arrow/21.1.0/Arrow.es2015.min.js';
     const SAFE = typeof BigInt === 'function' ? BigInt(Number.MAX_SAFE_INTEGER) : null;
@@ -337,7 +337,7 @@
   })();
   /* ---- src/drishti_query.js ---- */
   __m["src/drishti_query.js"] = (function () {
-    var rowFilter = __lib("drishti-core").rowFilter, searchWords = __lib("drishti-core").searchWords, compareValues = __lib("drishti-core").compareValues, aggFunc = __lib("drishti-core").aggFunc;
+    var rowFilter = __lib("drishti-values").rowFilter, searchWords = __lib("drishti-values").searchWords, compareValues = __lib("drishti-values").compareValues, aggFunc = __lib("drishti-values").aggFunc;
     var BitSet = __m["src/drishti_kernels.js"].BitSet, columnBits = __m["src/drishti_kernels.js"].columnBits, sortKeyOf = __m["src/drishti_kernels.js"].sortKeyOf, sortIndex = __m["src/drishti_kernels.js"].sortIndex;
     function queryable(vec) { return !!vec && (vec.kind === 'number' || vec.kind === 'text' || vec.kind === 'boolean'); }
     function matching(table, spec) {
@@ -579,7 +579,7 @@
   })();
   /* ---- src/drishti_data-worker-client.js ---- */
   __m["src/drishti_data-worker-client.js"] = (function () {
-    var staticUrl = __lib("drishti-core").staticUrl;
+    var staticUrl = __lib("drishti-kernel").staticUrl;
     var DataFrame = __m["src/drishti_arrow.js"].DataFrame, fromArrow = __m["src/drishti_arrow.js"].fromArrow, arrowLib = __m["src/drishti_arrow.js"].arrowLib, ARROW_VENDOR = __m["src/drishti_arrow.js"].ARROW_VENDOR;
     var binCounts = __m["src/drishti_data-compute.js"].binCounts;
     var runQuery = __m["src/drishti_query.js"].runQuery, queryable = __m["src/drishti_query.js"].queryable;
@@ -651,7 +651,8 @@
   })();
   /* ---- src/drishti_sources.js ---- */
   __m["src/drishti_sources.js"] = (function () {
-    var compareRows = __lib("drishti-core").compareRows, rowFilter = __lib("drishti-core").rowFilter, isBlank = __lib("drishti-core").isBlank, fetcher = __lib("drishti-core").fetcher;
+    var compareRows = __lib("drishti-values").compareRows, rowFilter = __lib("drishti-values").rowFilter, isBlank = __lib("drishti-values").isBlank;
+    var fetcher = __lib("drishti-kernel").fetcher;
     var fetchFrame = __m["src/drishti_arrow.js"].fetchFrame;
     var ColumnTable = __m["src/drishti_vectors.js"].ColumnTable;
     var runQuery = __m["src/drishti_query.js"].runQuery, queryable = __m["src/drishti_query.js"].queryable;
@@ -908,11 +909,11 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-data-core", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-data-rdp", "data_rdp", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-data-core": "../drishti-data-core/drishti_data_core.js"}, function (__lib) {
+  member("drishti-data-rdp", "data_rdp", {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-data-core": "../drishti-data-core/drishti_data_core.js"}, function (__lib) {
   var __m = {};
   /* ---- src/drishti_rdp-wire.js ---- */
   __m["src/drishti_rdp-wire.js"] = (function () {
-    var coreSegment = __lib("drishti-core").segment;
+    var coreSegment = __lib("drishti-kernel").segment;
     class RdpError extends Error {
       constructor(status, error) {
         super((error && error.message) || ('the host answered ' + status));
@@ -1108,7 +1109,8 @@
   })();
   /* ---- src/drishti_rdp.js ---- */
   __m["src/drishti_rdp.js"] = (function () {
-    var registerMaskReasons = __lib("drishti-core").registerMaskReasons, normalizeNotices = __lib("drishti-core").normalizeNotices, fetcher = __lib("drishti-core").fetcher, newUlid = __lib("drishti-core").ulid;
+    var registerMaskReasons = __lib("drishti-values").registerMaskReasons, normalizeNotices = __lib("drishti-values").normalizeNotices;
+    var fetcher = __lib("drishti-kernel").fetcher, newUlid = __lib("drishti-kernel").ulid;
     var rowRequest = __lib("drishti-data-core").rowRequest, arrowLib = __lib("drishti-data-core").arrowLib, ARROW_MEDIA = __lib("drishti-data-core").ARROW_MEDIA;
     var RdpError = __m["src/drishti_rdp-wire.js"].RdpError, RdpBridge = __m["src/drishti_rdp-wire.js"].RdpBridge, rdpArrowPage = __m["src/drishti_rdp-wire.js"].rdpArrowPage, rdpNdjsonPage = __m["src/drishti_rdp-wire.js"].rdpNdjsonPage, rdpFollow = __m["src/drishti_rdp-wire.js"].rdpFollow, rdpHubSubscribe = __m["src/drishti_rdp-wire.js"].rdpHubSubscribe;
     function rdpRows(page) {
@@ -1544,7 +1546,7 @@
   })();
   return Object.freeze(Object.assign({ library: "drishti-data-rdp", version: "3.6.0" }, __m["src/drishti_index.js"]));
   });
-  member("drishti-data", "data", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-data-core": "../drishti-data-core/drishti_data_core.js", "drishti-data-rdp": "../drishti-data-rdp/drishti_data_rdp.js"}, function (__lib) {
+  member("drishti-data", "data", {"drishti-core": "../drishti-core/drishti_core.js", "drishti-data-core": "../drishti-data-core/drishti_data_core.js", "drishti-data-rdp": "../drishti-data-rdp/drishti_data_rdp.js", "drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js"}, function (__lib) {
   var __m = {};
   function __star(name) {   /* export * from another library's entry: its names, not its own library/version/install */
     var o = {}, a = __lib(name);

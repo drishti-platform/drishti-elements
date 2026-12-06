@@ -15,7 +15,7 @@
  */
 /* The board's model: rows bucketed into columns (and lanes), the order the host gave, the "Other" column, the host's counts (never a sum of a
    partial set presented as the total), the cards a transaction moved, the table alternative. Pure: no document. */
-import { isMasked, maskText } from '../../drishti-core/src/drishti_index.js';
+import { isMasked, maskText } from '../../drishti-values/src/drishti_index.js';
 
 /** The key of the "Other" column (a column value that is not in the host's order). */
 export const OTHER = '\u0000other';

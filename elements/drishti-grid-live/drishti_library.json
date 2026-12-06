@@ -3,8 +3,10 @@
   "title": "The live set: live rows over a server table (windows, patches, versions), the record panel, live editing with undo, write-back and four eyes, and the LiveSetGrid that shows them",
   "summary": "A live table: live rows, the record panel and live editing",
   "requires": [
-    "drishti-core",
-    "drishti-inputs",
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-inputs-core",
+    "drishti-inputs-forms",
     "drishti-grid-model",
     "drishti-grid-view",
     "drishti-grid-window"

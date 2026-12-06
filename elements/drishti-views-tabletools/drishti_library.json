@@ -4,12 +4,20 @@
   "summary": "Table tools: the table as a tree, the column menu",
   "entry": "src/drishti_tabletools.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
     "drishti-views-core",
     "drishti-views-kinds"
   ],
   "budget": {
     "js": 11000
   },
-  "indexOrder": 10
+  "indexOrder": 10,
+  "uses": [
+    "drishti-tree"
+  ],
+  "provides": {
+    "views.part": [
+      "tabletools"
+    ]
+  }
 }

@@ -20,7 +20,9 @@
    line. A non-additive figure is asked of the host (serverMeasures, debounced) and never summed; a selection is shared on drishti-core's
    bus (link); the edit mode collects moves into one proposal the host submits for four eyes (proposal, then applyProposal or
    discardProposal). Every event is on the tree's bus and a DOM event on the host (drishti:selection-changed ...). */
-import { h, stateBlock, EventBus, bus as sharedBus, selectionTopic, visualTheme, formatterFor, renderExplain, announce, noticeSlot, DENSITIES, provided, need } from '../../drishti-core/src/drishti_index.js';
+import { h, EventBus, bus as sharedBus, selectionTopic, announce, provided, need } from '../../drishti-kernel/src/drishti_index.js';
+import { stateBlock, noticeSlot } from '../../drishti-values/src/drishti_index.js';
+import { visualTheme, formatterFor, renderExplain, DENSITIES } from '../../drishti-visual/src/drishti_index.js';
 import { HierarchyModel } from './drishti_tree-model.js';
 import { drawOrg, drawPartition, partitionTable } from './drishti_tree-draw.js';
 import { sideContent, statusParts } from './drishti_tree-side.js';

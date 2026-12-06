@@ -4,7 +4,8 @@
   "summary": "The events inspector on drishti-grid (loaded on demand)",
   "entry": "src/drishti_index.js",
   "requires": [
-    "drishti-core",
+    "drishti-kernel",
+    "drishti-visual",
     "drishti-events-core"
   ],
   "css": [
@@ -14,5 +15,13 @@
   "budget": {
     "js": 20000,
     "css": 3600
+  },
+  "uses": [
+    "drishti-grid"
+  ],
+  "provides": {
+    "events.part": [
+      "inspector"
+    ]
   }
 }
