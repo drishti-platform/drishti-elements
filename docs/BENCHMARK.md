@@ -122,3 +122,14 @@ Each step's ratio uses a calibration measured around that step. The machine is s
 | groupThree | 763 / 1093 | 33.02 / 32.15 | 3% |
 | expandAll | 64 / 72 | 2.44 / 2.2 | 10% |
 | pivot | 663 / 796 | 22.56 / 30.39 | 35% |
+
+### After E05, E06 and E08 (the worker, the stream, the pager)
+
+What the tests (not the runner) show on the benchmark page's synthetic data, which any machine can make (`?synthetic=1`, 20 columns from typed arrays):
+
+* **A sort does not block the page.** At 1,000,000 rows with the data worker, a sort of a number column, a sort of a text column, a numeric filter and a two-level grouping each leave no gap between two animation frames longer than 50 ms times the machine's calibration ratio (`tests/test_elements_grid_scale_browser.py`, the third test; the same steps on the page's thread are the old behaviour).
+* **Same answers with the worker on and off.** At 200,000 rows a sort, a filter, a quick filter, a two-level grouping and an expanded grouping give the same rows and the same counts and figures in the worker and on the page (the Node suite also compares both with the client model, group figures to the bit).
+* **First rows before the last batch.** A throttled stream of 30,000 rows in 60 chunks draws its first rows after a handful of chunks and the grid scrolls to row 200 while it loads.
+
+The runner's 100,000 and 1,000,000 row runs of the worker form (`--rows columnar`) against the 3.6.0 baseline above are **not recorded here yet**: the owner put the i9e drill first and the machine is shared, so they follow it (one heavy run at a time, through `heavy.sh`, the calibration ratio beside every figure).
+
