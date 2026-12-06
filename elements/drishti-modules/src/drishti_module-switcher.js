@@ -33,6 +33,7 @@ const within = (root, node) => { for (let n = node; n; n = n.parentNode) { if (n
  * @property {function({kind: string, id: string, title: string, href: ?string}): void} [onPick] a lens or a module was chosen
  * @property {function(): void} [onMine] "My modules" was chosen
  * @property {string} [mineLabel] default "My modules"
+ * @property {string} [note] one quiet sentence under the list (the host says why the person's modules are missing)
  */
 /** The module switcher: a trigger button and a menu with a filter field, the lenses and the person's active modules by family, and My modules. */
 export class ModuleSwitcher {
@@ -99,6 +100,7 @@ export class ModuleSwitcher {
       });
     });
     if (!this.rows.length) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-empty', attrs: { role: 'presentation' }, text: this.filterText ? 'Nothing matches "' + this.filterText + '"' : 'No module is in your Drishti yet' })); }
+    if (this.o.note) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-note', attrs: { role: 'presentation' }, text: this.o.note })); }
     this.activate(this.rows.length ? 0 : -1);
     announce(this.rows.length + (this.rows.length === 1 ? ' module' : ' modules'), { politeness: 'polite', document: doc });
   }

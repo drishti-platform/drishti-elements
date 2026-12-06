@@ -18,7 +18,7 @@
 
 The module model's parts: the module switcher, My modules cards, the Admin tabs, drawer and node strip, the first-run setup and checklist, and the honest 'not available yet' state
 
-Bundle `elements/drishti-modules/drishti_modules.js`, global `Drishti.elements.modules`, declarations `elements/drishti-modules/drishti-modules.d.ts`; layer 1, stability stable, since 3.7.0, bundle 32,889 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-modules/drishti_modules.js`, global `Drishti.elements.modules`, declarations `elements/drishti-modules/drishti-modules.d.ts`; layer 1, stability stable, since 3.7.0, bundle 33,039 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -434,3 +434,4 @@ Returns `void`.
 | `[onPick]` | `function({kind: string, id: string, title: string, href: ?string}): void` | a lens or a module was chosen |
 | `[onMine]` | `function(): void` | "My modules" was chosen |
 | `[mineLabel]` | `string` | default "My modules" |
+| `[note]` | `string` | one quiet sentence under the list (the host says why the person's modules are missing) |

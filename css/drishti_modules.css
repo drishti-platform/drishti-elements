@@ -33,6 +33,7 @@
 .drishti-modsw-cur .drishti-modsw-title { font-weight: 600; }
 .drishti-modsw-id, .drishti-modsw-kbd { margin-left: auto; color: var(--d-faint); font-family: var(--d-font-mono); font-size: var(--d-fs-11); }
 .drishti-modsw-chip { margin-left: auto; }
+.drishti-modsw-note { padding: var(--d-sp-6) var(--d-sp-12); color: var(--d-faint); font-size: var(--d-fs-12); }
 .drishti-modsw-empty { padding: var(--d-sp-12); color: var(--d-muted); }
 .drishti-modsw-mine { display: flex; align-items: center; width: 100%; box-sizing: border-box; min-height: 36px; padding: 0 var(--d-sp-12); border: 0; border-top: 1px solid var(--d-border); background: transparent; color: var(--d-link); font: inherit; cursor: pointer; text-align: left; }
 .drishti-modsw-mine .drishti-modsw-kbd { margin-left: auto; }

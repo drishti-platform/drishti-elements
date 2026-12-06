@@ -101,6 +101,15 @@ test('switcher: My modules at the foot, nothing-matches and empty words, Ctrl+K 
   assert.ok(!e2.defaultPrevented);
 });
 
+test('switcher: a note is said under the list', () => {
+  const doc = makeDoc();
+  const sw = new M.ModuleSwitcher(doc, { modules: [], note: 'Modules are not available on this server yet' });
+  sw.open();
+  assert.match(sw.list.textContent, /Modules are not available on this server yet/);
+  sw.setData({ note: '' });
+  assert.doesNotMatch(sw.list.textContent, /not available/);
+});
+
 test('cards: a card per module under its family, a switch that asks the host, says the answer and redraws', async () => {
   const doc = makeDoc(), asked = [];
   const cards = new M.ModuleCards(doc, { modules: MODS.map((m) => Object.assign({}, m)), onToggle: async (m, on) => { asked.push([m.id, on]); return { text: m.title + ' is now in your Drishti' }; } });
