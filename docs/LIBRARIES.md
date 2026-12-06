@@ -45,7 +45,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-data-core`](api/drishti-data-core.md) | 2 | 57,185 | One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker | `kernel`, `values` |
+| [`drishti-data-core`](api/drishti-data-core.md) | 2 | 57,473 | One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker | `kernel`, `values` |
 | [`drishti-data-rdp`](api/drishti-data-rdp.md) | 3 | 49,664 | The Data Protocol client: rdpSource and its wire | `kernel`, `values`, `data-core` |
 
 ## Designer
@@ -135,7 +135,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-core`](api/drishti-core.md) | 3 | 260,142 | Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader | `kernel`, `values`, `visual`, `keys`, `resize`, `app` |
-| [`drishti-data`](api/drishti-data.md) | 4 | 106,109 | One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client | `core`, `data-core`, `data-rdp`, `kernel`, `values` |
+| [`drishti-data`](api/drishti-data.md) | 4 | 106,397 | One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client | `core`, `data-core`, `data-rdp`, `kernel`, `values` |
 | [`drishti-events`](api/drishti-events.md) | 4 | 200,944 | Events in the page, across tabs and with a server: topics, publish and subscribe, request and reply, streams | `core`, `events-core`, `events-link`, `kernel`, `values` |
 | [`drishti-inputs`](api/drishti-inputs.md) | 5 | 335,545 | Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part | `core`, `inputs-core`, `inputs-dates`, `inputs-code`, `inputs-forms`, `inputs-filters`, `kernel`, `values` |
 | [`drishti-views`](api/drishti-views.md) | 5 | 306,896 | Whole screens from a ViewModel: the specification and its validator, the painter and every kind (tables, dense screens, threads and board, select: multi), live frames, &lt;elements-view&gt;, the builders | `core`, `views-spec`, `views-core`, `views-kinds`, `kernel`, `values`, `visual` |
