@@ -341,6 +341,7 @@
         "drishti-core": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app"], "css": ["css/drishti_tokens.css", "css/drishti_resize.css", "css/drishti_chips.css", "css/drishti_states.css", "css/drishti_command-palette.css", "css/drishti_dock.css", "css/drishti_shell.css", "css/drishti_asof.css", "css/drishti_figure.css", "css/drishti_toast.css"], "legacy": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app"]},
         "drishti-kernel": {"css": ["css/drishti_tokens.css", "css/drishti_toast.css"]},
         "drishti-keys": {"requires": ["drishti-kernel"]},
+        "drishti-modules": {"requires": ["drishti-kernel"], "css": ["css/drishti_modules.css"]},
         "drishti-resize": {"requires": ["drishti-kernel"], "css": ["css/drishti_resize.css"]},
         "drishti-values": {"requires": ["drishti-kernel"], "css": ["css/drishti_chips.css", "css/drishti_states.css"]},
         "drishti-visual": {"requires": ["drishti-kernel", "drishti-values"], "css": ["css/drishti_figure.css", "elements/drishti-visual/drishti_bullet.css", "elements/drishti-visual/drishti_bullet-forced.css"]},

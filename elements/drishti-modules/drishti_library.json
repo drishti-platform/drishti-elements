@@ -1,0 +1,17 @@
+{
+  "name": "drishti-modules",
+  "title": "The module model's parts: the module switcher, My modules cards, the Admin tabs, drawer and node strip, the first-run setup and checklist, and the honest 'not available yet' state",
+  "summary": "Module switcher, My modules cards, admin tabs, drawer and node strip, first-run setup, the unavailable state",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "css": [
+    "css/drishti_modules.css"
+  ],
+  "budget": {
+    "js": 33400
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 0,
+  "since": "3.7.0"
+}

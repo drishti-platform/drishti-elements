@@ -19,6 +19,10 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 3.7.0 (unreleased)
 
+### New library: drishti-modules (the module model's parts)
+
+* `drishti-modules` (layer 1, requires only the kernel): `ModuleSwitcher` (one control for the lenses and the active modules by family, a filter that takes the typing, `bindSwitcherKey` for Ctrl+K), `ModuleCards` (My modules: a card per module with a switch the host answers, the refusal said in words, Activate and open), `ModuleTabs`, `ModuleDrawer` (with the required reason for a switch) and `nodeStrip` (Admin → Modules), `guidedSetup`, `firstRunChecklist` and `emptyShell` (the Shell's first run), and `unavailableState` (the honest "Not available on this server yet" a part shows where the server's side is not built). The parts draw what they are given and report what the person did; they ask no server. Sheet `css/drishti_modules.css`, tokens only. Reference: [docs/api/drishti-modules.md](docs/api/drishti-modules.md); tests `tests/elements/modules.test.mjs`.
+
 ### Modular: the libraries
 
 Elements is cut from ten bundles into a small kernel and independent libraries (52 in all, in nine layers) (the nine old names stay for this release as generated packs, and 3.8.0 removes them): a page loads only what it uses, a library requires only libraries of a lower layer, and nothing reaches into another library's `src/`. Behaviour is unchanged; each package below was proven by the move proof (the API surface, the declarations, the side effects, the sheets' bytes and the closure sizes of 3.6.0, recorded as fixtures) and by the whole suite. What a page pays, library by library, is in [docs/LIBRARIES.md](docs/LIBRARIES.md); how to move off the old names is in [docs/USING.md](docs/USING.md#moving-to-the-fine-libraries).
