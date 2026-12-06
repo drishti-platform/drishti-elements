@@ -42,3 +42,11 @@ def browsers():
         pytest.fail(f"the pinned Chromium is not installed or does not start ({str(e).splitlines()[0]}); the browser tests are required. Install: {install}", pytrace=False)
     yield b
     b.close()
+
+
+def pytest_collection_modifyitems(config, items):
+    """Every test that asks for the browsers fixture (directly or through another fixture) carries the `browser` marker, whatever else its file is
+    marked: `-m "not browser"` then never starts a browser."""
+    for item in items:
+        if "browsers" in getattr(item, "fixturenames", ()) and item.get_closest_marker("browser") is None:
+            item.add_marker(pytest.mark.browser)

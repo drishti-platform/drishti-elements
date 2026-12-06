@@ -24,4 +24,4 @@ Bundle `elements/drishti-views/drishti_views.js`, global `Drishti.elements.views
 |---|---|
 | Requires | [`drishti-core`](drishti-core.md), [`drishti-views-spec`](drishti-views-spec.md), [`drishti-views-core`](drishti-views-core.md), [`drishti-views-kinds`](drishti-views-kinds.md), [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md) |
 
-The old name of [drishti-views-spec](drishti-views-spec.md), [drishti-views-core](drishti-views-core.md), [drishti-views-kinds](drishti-views-kinds.md): one file holding them all, with the names they export together (documented there, once). It is removed in 3.8.0.
+The old name of [drishti-views-spec](drishti-views-spec.md), [drishti-views-core](drishti-views-core.md), [drishti-views-kinds](drishti-views-kinds.md): one file holding them all, with the names they export together (documented there, once). It is removed in the release after 3.7.0.

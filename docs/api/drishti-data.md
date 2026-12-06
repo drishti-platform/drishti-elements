@@ -24,4 +24,4 @@ Bundle `elements/drishti-data/drishti_data.js`, global `Drishti.elements.data`, 
 |---|---|
 | Requires | [`drishti-core`](drishti-core.md), [`drishti-data-core`](drishti-data-core.md), [`drishti-data-rdp`](drishti-data-rdp.md), [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md) |
 
-The old name of [drishti-data-core](drishti-data-core.md), [drishti-data-rdp](drishti-data-rdp.md): one file holding them all, with the names they export together (documented there, once). It is removed in 3.8.0.
+The old name of [drishti-data-core](drishti-data-core.md), [drishti-data-rdp](drishti-data-rdp.md): one file holding them all, with the names they export together (documented there, once). It is removed in the release after 3.7.0.

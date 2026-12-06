@@ -81,7 +81,7 @@ A page asks for the libraries of the screen it draws; each brings what it requir
 |---|---|
 | a table of a page's own data, sorted and filtered, with no grid | `tables` |
 | a grid, a pivot, export, editing | `grid-view` (its engine is `grid-model`; the adapter is `grid-ag`, live rows `grid-live`) |
-| a million rows: columns held as typed arrays, a window the server keeps current, a pager | `grid-columnar`, `grid-window` (`rowModel: 'columnar'`, `'window'`, option `pagination`; measured in [BENCHMARK.md](BENCHMARK.md)) |
+| a million rows: columns held as typed arrays (the default store for rows in the page once loaded), a window the server keeps current, a pager | `grid-columnar`, `grid-window` (`rowModel`: `'columnar'`, `'client'`, `'auto'`, `'window'`; option `pagination`; measured in [BENCHMARK.md](BENCHMARK.md)) |
 | charts | `chart-core` (the other kinds: `chart-kinds`; Vega-Lite: `chart-vega`; a report's charts: `chart-report`) |
 | maps | `chart-maps` (and the shapes, see `--maps` below) |
 | date pickers, forms, the filter bar, the code editor, the approval panel | `inputs-dates`, `inputs-forms`, `inputs-filters`, `inputs-code`, `inputs-approval`; the everyday controls are `inputs-core` |
@@ -126,17 +126,17 @@ One grid, one API; the rows' store is one option, `rowModel`. Sorting, filtering
 
 Pivot (also its live update by transaction), master-detail, the AG adapter's nodes and ids, and filters, sorts and groups answer the same on columnar and plain rows (one parity test runs them on both). Tree data is held by plain rows only: the default picks `'client'` for a tree and `rowModel: 'columnar'` with tree data is refused in words.
 
-The choice is visible: `gridModel.rowModelChoice` is `{requested, name, reason}` and the grid's about shows it. A transaction on columnar rows makes the columns again from the rows after it (a cost of the row count): a feed of many small changes belongs to `'window'` or to `'client'`. In Rachana the panel key is `rows:` and it sets this option.
+The choice is visible: `gridModel.rowModelChoice` is `{requested, name, reason}` and the grid's about shows it. A transaction on columnar rows makes the columns again from the rows after it (a cost of the row count): a feed of many small changes belongs to `'window'` or to `'client'`.
 
 ## Moving to the fine libraries
 
 3.7.0 cuts each of the nine big libraries (core, inputs, chart, grid, data, events, tree, graph, views) into smaller ones (a page loads only what it uses). Nothing breaks: every old name is still a file, a
 `Drishti.elements.<name>` and a `load()` name, generated as a pack of the fine libraries that replaced it, so a page may mix old and new names while
-it moves. 3.8.0 removes the packs. To find what a folder (a page, a host, its tests) must change:
+it moves. the release after 3.7.0 removes the packs. To find what a folder (a page, a host, its tests) must change:
 
 ```
 python3 tools/elements/migrate.py --scan <your folder>          # reports; it never edits a file
-python3 tools/elements/migrate.py --scan <your folder> --strict # exit 1 while anything is left (the check before 3.8.0)
+python3 tools/elements/migrate.py --scan <your folder> --strict # exit 1 while anything is left (the check before the packs go)
 ```
 
 It reports three things, each with its file, line and what to write instead: a **reach-in** (a path into a library's `src/` that is not its entry: a

@@ -38,13 +38,13 @@ set) are libraries that load when a page asks for them.
 
 | Family | What it holds |
 |---|---|
-| Foundation | the **kernel** (base path, element maker, events, theme tokens, dialogs and toasts, the loader and the registry; it imports nothing), `values` (formats, parsing, the filter model, aggregation, restricted values, states, the as-of value), `visual` (tone and ramp colours, sparkline, Explain's drawing, the figure tile, the bullet bar), `keys`, `resize`, `app` (the shell, command line and palette, dock, as-of control, API client, route state, tour) and `icons` |
+| Foundation | the **kernel** (base path, element maker, events, theme tokens, dialogs and toasts, the Trusted Types policy for every HTML sink, the loader and the registry; it imports nothing), `values` (formats, parsing, the filter model, aggregation, restricted values, states, the as-of value), `visual` (tone and ramp colours, sparkline, Explain's drawing, the figure tile, the bullet bar), `keys`, `resize`, `app` (the shell, command line and palette, dock, as-of control, API client, route state, tour) and `icons` |
 | Inputs | `inputs-core` (the everyday controls and `Select`), `-dates`, `-forms`, `-filters`, `-code` (the code editor over the vendored CodeMirror), `-approval` |
-| Tables and grid | `tables` (a page's own tables without a grid), `grid-model` (the engine: columns, row models, pivot, selection, export; draws nothing, runs in Node and in a worker), `grid-view` (the look), `grid-columnar` and `grid-window` (row models for very large sets), `grid-ag` (the AG Grid-style adapter), `grid-live` (live sets) |
+| Tables and grid | `tables` (a page's own tables without a grid), `grid-model` (the engine: columns, row models, pivot, selection, export; draws nothing, runs in Node and in a worker), `grid-view` (the look), `grid-columnar` and `grid-window` (row models for very large sets; the option `rowModel` picks the store, columnar by default for rows in the page, see USING "Where a grid's rows live"), `grid-ag` (the AG Grid-style adapter), `grid-live` (live sets) |
 | Chart and maps | `chart-core`, `-kinds`, `-panels` (the painter's charts), `-vega`, `-report`, `maps` (projections, regions, the shape loader) and `chart-maps` |
 | Tree, graph | `tree-core`, `-grid`, `-spans`, `-sequence`, `-decomposition`; `graph-core`, `graph-table` |
 | Data, events | `data-core`, `data-rdp`; `events-core`, `-link`, `-inspector`, `-mock` |
-| Views | `views-spec` (the contract: schema, validator, builders; no DOM), `views-core` (the painter), `views-kinds`, and the page libraries `-shell`, `-pages`, `-overlays`, `-makers`, `-tabletools`, `-threads`, `-board`, `-dense` |
+| Views | `views-spec` (the contract: schema, validator, builders; no DOM), `views-core` (the painter, with the streaming of a screen: reserved places, panel by panel, see VIEWS "Streaming a screen"), `views-kinds`, and the page libraries `-shell`, `-pages`, `-overlays`, `-makers`, `-tabletools`, `-threads`, `-board`, `-dense` |
 | Designer | `designer` |
 
 **The direction.** Every library has a **layer**: 0 when it requires nothing, otherwise one more than the highest layer it requires, and it requires only
@@ -68,7 +68,7 @@ manifests (a hand edit is a stale file); the build, the distribution, the pack, 
 
 **The old names.** `drishti-core`, `-inputs`, `-chart`, `-grid`, `-data`, `-events`, `-tree`, `-graph` and `-views` are generated **packs** for this release: one file
 holding the libraries that replaced them, at the same path with the same global, so a page written for 3.6.0 loads unchanged. A pack of a name that is already
-registered keeps the first registration. They are removed in 3.8.0; [USING.md](USING.md#moving-to-the-fine-libraries) shows the scan that finds what to change.
+registered keeps the first registration. They are removed in the release after 3.7.0; [USING.md](USING.md#moving-to-the-fine-libraries) shows the scan that finds what to change.
 
 **Loading.** A page names the kernel's bundle; `load('<library>')` adds every script of the closure at once (fetched together, run in dependency order) and the
 sheets once each. A host of ES modules asks for module mode (`configure({ mode: 'module', styles: 'none' })`): `load` is then `import()` of the library's entry.
