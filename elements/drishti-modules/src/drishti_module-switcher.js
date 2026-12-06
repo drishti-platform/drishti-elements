@@ -99,7 +99,7 @@ export class ModuleSwitcher {
         this.list.appendChild(row);
       });
     });
-    if (!this.rows.length) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-empty', attrs: { role: 'presentation' }, text: this.filterText ? 'Nothing matches "' + this.filterText + '"' : 'No module is in your Drishti yet' })); }
+    if (!this.rows.length) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-empty', attrs: { role: 'presentation' }, text: this.filterText ? 'Nothing matches "' + this.filterText + '"' : 'No module is active for you yet' })); }
     if (this.o.note) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-note', attrs: { role: 'presentation' }, text: this.o.note })); }
     this.activate(this.rows.length ? 0 : -1);
     announce(this.rows.length + (this.rows.length === 1 ? ' module' : ' modules'), { politeness: 'polite', document: doc });

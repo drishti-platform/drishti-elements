@@ -89,7 +89,7 @@ test('switcher: My modules at the foot, nothing-matches and empty words, Ctrl+K 
   doc.listeners.keydown.forEach((f) => f(e));
   assert.ok(e.defaultPrevented);
   assert.ok(sw.isOpen);
-  assert.match(sw.list.textContent, /No module is in your Drishti yet/);
+  assert.match(sw.list.textContent, /No module is active for you yet/);
   sw.field.value = 'zz'; sw.field.dispatch('input');
   assert.match(sw.list.textContent, /Nothing matches "zz"/);
   sw.foot.click();
@@ -112,14 +112,14 @@ test('switcher: a note is said under the list', () => {
 
 test('cards: a card per module under its family, a switch that asks the host, says the answer and redraws', async () => {
   const doc = makeDoc(), asked = [];
-  const cards = new M.ModuleCards(doc, { modules: MODS.map((m) => Object.assign({}, m)), onToggle: async (m, on) => { asked.push([m.id, on]); return { text: m.title + ' is now in your Drishti' }; } });
+  const cards = new M.ModuleCards(doc, { modules: MODS.map((m) => Object.assign({}, m)), onToggle: async (m, on) => { asked.push([m.id, on]); return { text: m.title + ' is now active for you' }; } });
   assert.equal(cards.cards.size, 4);
   const card = cards.cards.get('energy_analytics_py');
   assert.equal(card.sw.getAttribute('aria-checked'), 'false');
   card.sw.click();
   await tick(5);
   assert.deepEqual(asked, [['energy_analytics_py', true]]);
-  assert.match(cards.said.textContent, /Energy analytics is now in your Drishti/);
+  assert.match(cards.said.textContent, /Energy analytics is now active for you/);
   assert.equal(cards.cards.get('energy_analytics_py').sw.getAttribute('aria-checked'), 'true');
 });
 

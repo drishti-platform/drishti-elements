@@ -179,7 +179,7 @@
             this.list.appendChild(row);
           });
         });
-        if (!this.rows.length) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-empty', attrs: { role: 'presentation' }, text: this.filterText ? 'Nothing matches "' + this.filterText + '"' : 'No module is in your Drishti yet' })); }
+        if (!this.rows.length) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-empty', attrs: { role: 'presentation' }, text: this.filterText ? 'Nothing matches "' + this.filterText + '"' : 'No module is active for you yet' })); }
         if (this.o.note) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-note', attrs: { role: 'presentation' }, text: this.o.note })); }
         this.activate(this.rows.length ? 0 : -1);
         announce(this.rows.length + (this.rows.length === 1 ? ' module' : ' modules'), { politeness: 'polite', document: doc });
@@ -295,7 +295,7 @@
           h(doc, 'div', { cls: 'drishti-modcards-foot' }, [open, h(doc, 'code', { cls: 'drishti-modcards-word', text: moduleWord(m.id) }), h(doc, 'span', { cls: 'drishti-chip' + (m.active ? ' drishti-ok' : ''), text: m.active ? 'active' : 'available' })])
         ];
         if (focus && !m.active && !this.o.switchNote) {
-          parts.push(h(doc, 'div', { cls: 'drishti-modcards-bar-activate', data: { activateBar: m.id } }, [h(doc, 'span', { text: m.title + ' is yours to use but not in your Drishti.' }), buttonEl(doc, { cls: 'drishti-btn drishti-primary', text: 'Activate and open', attrs: { 'data-activate-open': m.id }, on: { click: () => this.toggle(m, true, sw, true) } })]));
+          parts.push(h(doc, 'div', { cls: 'drishti-modcards-bar-activate', data: { activateBar: m.id } }, [h(doc, 'span', { text: m.title + ' is yours to use but is not active for you.' }), buttonEl(doc, { cls: 'drishti-btn drishti-primary', text: 'Activate and open', attrs: { 'data-activate-open': m.id }, on: { click: () => this.toggle(m, true, sw, true) } })]));
         }
         const el = h(doc, 'article', { cls: 'drishti-modcard' + (focus ? ' drishti-modcard-focus' : '') + (m.active ? '' : ' drishti-modcard-off'), data: { module: m.id, active: m.active ? 'true' : 'false' }, attrs: { 'aria-label': m.title } }, parts);
         this.cards.set(m.id, { el, sw });
@@ -309,7 +309,7 @@
           const r = await this.o.onToggle(m, on);
           const text = r && typeof r === 'object' ? r.text : r;
           m.active = on;
-          this.say(String(text || (m.title + (on ? ' is now in your Drishti' : ' is out of your Drishti'))), false);
+          this.say(String(text || (m.title + (on ? ' is now active for you' : ' is no longer active for you'))), false);
           this.draw();
           if (thenOpen && this.o.onOpen) { this.o.onOpen(m); }
         } catch (e) {

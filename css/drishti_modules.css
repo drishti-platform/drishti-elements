@@ -42,7 +42,7 @@
 .drishti-chip.drishti-acc { color: var(--d-accent); border-color: var(--d-accent); }
 .drishti-modsw-switch { position: relative; flex: none; width: 40px; height: 22px; border: 1px solid var(--d-border); border-radius: var(--d-radius-pill); background: var(--d-fill); cursor: pointer; padding: 0; }
 .drishti-modsw-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--d-surface); border: 1px solid var(--d-border); transition: left var(--d-dur-fast) var(--d-ease); }
-.drishti-modsw-switch.drishti-on { background: var(--d-accent); border-color: var(--d-accent); }
+.drishti-modsw-switch.drishti-on { background: var(--d-fill-strong); border-color: var(--d-fill-strong); }
 .drishti-modsw-switch.drishti-on::after { left: 20px; }
 .drishti-modsw-switch:disabled { opacity: .55; cursor: not-allowed; }
 .drishti-modsw-switch:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
@@ -66,7 +66,7 @@
 .drishti-modcards-none { color: var(--d-muted); padding: var(--d-sp-16) 0; }
 .drishti-modcards-bar-activate { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-8); padding: var(--d-sp-8); background: var(--d-accent-tint); border-radius: var(--d-radius); }
 .drishti-btn { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--d-sp-12); border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-surface); color: var(--d-ink); font: inherit; text-decoration: none; cursor: pointer; }
-.drishti-btn.drishti-primary { background: var(--d-accent); border-color: var(--d-accent); color: var(--d-on-accent); }
+.drishti-btn.drishti-primary { background: var(--d-fill-strong); border-color: var(--d-fill-strong); color: var(--d-on-fill); }
 .drishti-btn:disabled { opacity: .55; cursor: not-allowed; }
 .drishti-btn:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
 .drishti-modtabs-strip { display: flex; gap: var(--d-sp-16); border-bottom: 1px solid var(--d-border); overflow-x: auto; }

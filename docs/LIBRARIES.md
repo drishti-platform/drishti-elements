@@ -102,7 +102,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-modules`](api/drishti-modules.md) | 1 | 33,039 | Module switcher, My modules cards, admin tabs, drawer and node strip, first-run setup, the unavailable state | `kernel` |
+| [`drishti-modules`](api/drishti-modules.md) | 1 | 33,044 | Module switcher, My modules cards, admin tabs, drawer and node strip, first-run setup, the unavailable state | `kernel` |
 
 ## Tables
 
