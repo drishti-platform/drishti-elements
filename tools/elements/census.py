@@ -150,7 +150,14 @@ SIGNATURE_JS = r"""
     Array.from(el.children).forEach(swap);
   };
   Array.from(document.body.children).forEach(swap);
+  // the demos newer than 3.6.0 are taken out of the layout too (a list that holds them is taller), then put back
+  const hidden = [];
+  document.querySelectorAll('.gx-nav-lib').forEach((sec) => {
+    const gone = newOnly(sec) ? [sec] : Array.from(sec.querySelectorAll('li')).filter(newDemo);
+    gone.forEach((e) => { hidden.push([e, e.style.display]); e.style.display = 'none'; });
+  });
   Array.from(document.body.children).forEach((c) => walk(c, 0, false));
+  hidden.forEach((x) => { x[0].style.display = x[1]; });
   swapped.forEach((x) => { x[0].nodeValue = x[1]; });
   return { dom: dom.join('\n'), style: sty.join('\n'), box: box.join('\n'), nodes: dom.length, tags: tags, classes: classes };
 }
