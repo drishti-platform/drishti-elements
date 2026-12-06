@@ -494,7 +494,7 @@ export class HierarchyModel {
 
   /**
    * One row per node (the path, id, kind and every measure), for drishti-core's toCsv.
-   * @returns {import('../../drishti-core/src/drishti_files.js').ExportTable}
+   * @returns {import('../../drishti-values/src/drishti_index.js').ExportTable}
    */
   toTable() {
     const ms = this.measures;

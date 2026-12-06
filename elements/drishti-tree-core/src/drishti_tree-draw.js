@@ -43,7 +43,7 @@ export function svg(doc, tag, attrs, kids) {
  * What a drawing needs: the model, the theme, the formatter of each measure, the view's state.
  * @typedef {Object} DrawContext
  * @property {import('./drishti_tree-model.js').HierarchyModel} model
- * @property {import('../../drishti-core/src/drishti_visual.js').VisualTheme} theme
+ * @property {import('../../drishti-visual/src/drishti_index.js').VisualTheme} theme
  * @property {function(string, *): string} text a measure's figure as text (field, value)
  * @property {?string} selected
  * @property {Set<string>} hits the search's matches

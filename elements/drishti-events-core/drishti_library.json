@@ -12,7 +12,7 @@
   ],
   "indexOrder": 8,
   "budget": {
-    "js": 110000
+    "js": 97000
   },
   "needs": [
     "events.part"

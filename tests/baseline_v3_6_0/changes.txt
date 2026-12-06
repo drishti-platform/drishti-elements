@@ -103,3 +103,5 @@ elements/drishti-grid/src/drishti_keyboard.js           # grid parity E08: PageD
 elements/drishti-grid/src/drishti_grid-shell.js         # grid parity E08: the status bar carries the controls a row model brings (the pager's)
 elements/drishti-grid/src/drishti_live-model.js         # grid parity E08: LiveRows merges through the window row model's mergeWindow (one way to merge)
 elements/drishti-grid/src/drishti_live-set.js           # grid parity E08: the live set's grid is the window row model
+elements/drishti-graph/src/drishti_graph-export.js   # M16: the JSDoc type paths name the library that holds the type (no internal path)
+elements/drishti-tree/src/drishti_tree-model.js   # M16: the JSDoc type path names the library that holds the type (no internal path)

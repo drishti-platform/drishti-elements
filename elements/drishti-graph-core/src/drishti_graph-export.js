@@ -74,7 +74,7 @@ export function toSvg(f, box, o) {
  * The nodes as a table (the fields given, each with its header), for CSV, Excel or a grid.
  * @param {Object[]} nodes
  * @param {Array<{field: string, header: string, type: string, format: *}>} columns
- * @returns {import('../../drishti-core/src/drishti_files.js').ExportTable}
+ * @returns {import('../../drishti-values/src/drishti_index.js').ExportTable}
  */
 export function nodesTable(nodes, columns) {
   return { columns: columns.map((c) => ({ header: c.header || c.field, type: c.type || 'text', format: c.format })), rows: nodes.map((n) => columns.map((c) => (n[c.field] === undefined ? null : n[c.field]))) };
@@ -85,7 +85,7 @@ export function nodesTable(nodes, columns) {
  * @param {Object[]} edges
  * @param {function(string): string} [labelOf] a node's label by id
  * @param {function(Object): string} [wordsOf] an edge's type words (the host's labels of its status and type; default its type)
- * @returns {import('../../drishti-core/src/drishti_files.js').ExportTable}
+ * @returns {import('../../drishti-values/src/drishti_index.js').ExportTable}
  */
 export function edgesTable(edges, labelOf, wordsOf) {
   const L = labelOf || ((id) => id), W = wordsOf || ((e) => e.type || null);

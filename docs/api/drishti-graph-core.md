@@ -483,7 +483,7 @@ The encodings of a visible graph: each node's radius, colour and shape, each edg
 |---|---|---|
 | `vis` | `{nodes: Object[], edges: Object[]}` | from visibleGraph |
 | `st` | `SceneState` |  |
-| `o` | `{theme: import('../../drishti-core/src/drishti_visual.js').VisualTheme, types: Object&lt;string, GraphType&gt;, typeOrder: string[], radius: number[], measures: Object&lt;string, GraphMeasure&gt;, format: function(string, *): string, edgeTypes: Object&lt;string, GraphEdgeType&gt;}` | radius: [smallest, largest] in pixels at zoom 1 |
+| `o` | `{theme: import('../../drishti-visual/src/drishti_index.js').VisualTheme, types: Object&lt;string, GraphType&gt;, typeOrder: string[], radius: number[], measures: Object&lt;string, GraphMeasure&gt;, format: function(string, *): string, edgeTypes: Object&lt;string, GraphEdgeType&gt;}` | radius: [smallest, largest] in pixels at zoom 1 |
 
 Returns `{nodes: Map&lt;string, {r: number, colour: string, shape: string}&gt;, edges: Map&lt;string, {width: number, colour: ?string, line: string, end: string, flow: boolean, word: ?string}&gt;, legend: GraphLegend}`.
 
@@ -607,7 +607,7 @@ The nodes as a table (the fields given, each with its header), for CSV, Excel or
 | `nodes` | `Object[]` |  |
 | `columns` | `Array&lt;{field: string, header: string, type: string, format: *}&gt;` |  |
 
-Returns `import('../../drishti-core/src/drishti_files.js').ExportTable`.
+Returns `import('../../drishti-values/src/drishti_index.js').ExportTable`.
 
 ### `edgesTable(edges, labelOf, wordsOf)`
 
@@ -619,7 +619,7 @@ The edges as a table: source, target, label, type, weight.
 | `[labelOf]` | `function(string): string` | a node's label by id |
 | `[wordsOf]` | `function(Object): string` | an edge's type words (the host's labels of its status and type; default its type) |
 
-Returns `import('../../drishti-core/src/drishti_files.js').ExportTable`.
+Returns `import('../../drishti-values/src/drishti_index.js').ExportTable`.
 
 ### `graphCsv(nodes, edges, columns, wordsOf)`
 

@@ -20,7 +20,7 @@ never by library folder, so a move between libraries does not touch a baseline.
 
 * 1 requires is a DAG and respects the layers (no baseline)
 * 2 a library imports another only through its entry, and only one it requires (no baseline: the build refuses it too)
-* 3 no file under elements/, gallery/ or tests/ names another module's internal path (PATHS, empty at the gate)
+* 3 no file under elements/, gallery/ or tests/ names another module's internal path (PATHS: the grid libraries' two JSDoc paths and the unit tests of internal models remain; the grid lane and the tests' move to entries empty it)
 * 4 every library a library names at run time is declared; its registry points are listed (NAMES, empty after M13)
 * 5 no API is taken from a global (GLOBALS, empty after M13)
 * 6 the kernel imports nothing; a core, model or spec library names none of its own family (no baseline)
@@ -40,13 +40,8 @@ import guard  # noqa: E402
 
 # ---- the baselines (today's findings; they only shrink) ----------------------------------------------------------------------------
 PATHS = {
-    'elements/drishti-events-core/src/drishti_trace.js|drishti_explain.js': 1,
-    'elements/drishti-graph-core/src/drishti_graph-export.js|drishti_files.js': 2,
-    'elements/drishti-graph-core/src/drishti_graph-scene.js|drishti_visual.js': 1,
     'elements/drishti-grid-model/src/drishti_export.js|drishti_files.js': 1,
     'elements/drishti-grid-view/src/drishti_grid-fields.js|drishti_field-picker.js': 1,
-    'elements/drishti-tree-core/src/drishti_tree-draw.js|drishti_visual.js': 1,
-    'elements/drishti-tree-core/src/drishti_tree-model.js|drishti_files.js': 1,
     'tests/elements/geohelper.test.mjs|drishti_chart-panel-draw.js': 1,
     'tests/elements/pivot-fields.test.mjs|drishti_grid-fields.js': 1,
     'tests/elements/restricted.test.mjs|drishti_columns.js': 1,

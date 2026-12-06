@@ -1167,7 +1167,7 @@ Why a message did or did not reach the page's listeners: the steps in words, the
 | `events` | `Object` | the Events |
 | `q` | `{topic: string, key: string, id: string, since: number}` |  |
 
-Returns `import('../../drishti-core/src/drishti_explain.js').ExplainResult`: with failed: the first step that failed (or null) and steps' ok.
+Returns `import('../../drishti-visual/src/drishti_index.js').ExplainResult`: with failed: the first step that failed (or null) and steps' ok.
 
 ## drishti_index.js
 

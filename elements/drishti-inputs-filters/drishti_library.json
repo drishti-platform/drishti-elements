@@ -17,7 +17,7 @@
     "drishti-filter-bar"
   ],
   "budget": {
-    "js": 30000
+    "js": 29000
   },
   "indexOrder": 1,
   "since": "3.7.0"

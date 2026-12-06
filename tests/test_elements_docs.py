@@ -48,3 +48,16 @@ def test_every_relative_link_names_a_file_that_exists(doc):
         if not (doc.parent / target).resolve().exists():
             bad.append(target)
     assert not bad, f"{doc.name}: {bad}"
+
+
+def test_the_libraries_page_and_the_reference_name_every_library_and_run_no_script():
+    """3.7.0 (M15, M16): docs/LIBRARIES.md, the gallery's static Libraries page and a reference page per library are generated from the manifests
+    (tools/docs/elements_api.py --check holds their text); here they each name every library, and the gallery page has no script and no inline style."""
+    import json
+    libs = list(json.loads((ROOT / "elements" / "drishti_elements.json").read_text(encoding="utf-8"))["libraries"])
+    page = (ROOT / "gallery" / "drishti_libraries.html").read_text(encoding="utf-8")
+    md = (ROOT / "docs" / "LIBRARIES.md").read_text(encoding="utf-8")
+    for lib in libs:
+        assert f"<code>{lib}</code>" in page and f"](api/{lib}.md)" in md and (ROOT / "docs" / "api" / f"{lib}.md").is_file(), lib
+    assert "<script" not in page and " style=" not in page and "<style" not in page and "drishti_libraries.css" in page
+    assert "What a page pays" in page and "What a page pays" in md

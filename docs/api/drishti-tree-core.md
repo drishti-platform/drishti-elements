@@ -330,7 +330,7 @@ Returns `Object[]`.
 
 One row per node (the path, id, kind and every measure), for drishti-core's toCsv.
 
-Returns `import('../../drishti-core/src/drishti_files.js').ExportTable`.
+Returns `import('../../drishti-values/src/drishti_index.js').ExportTable`.
 
 ## drishti_tree-layout.js
 
@@ -1031,7 +1031,7 @@ What a drawing needs: the model, the theme, the formatter of each measure, the v
 | Name | Type | Meaning |
 |---|---|---|
 | `model` | `import('./drishti_tree-model.js').HierarchyModel` |  |
-| `theme` | `import('../../drishti-core/src/drishti_visual.js').VisualTheme` |  |
+| `theme` | `import('../../drishti-visual/src/drishti_index.js').VisualTheme` |  |
 | `text` | `function(string, *): string` | a measure's figure as text (field, value) |
 | `selected` | `?string` |  |
 | `hits` | `Set&lt;string&gt;` | the search's matches |

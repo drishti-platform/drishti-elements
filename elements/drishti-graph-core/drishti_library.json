@@ -17,7 +17,7 @@
   ],
   "indexOrder": 7,
   "budget": {
-    "js": 175000
+    "js": 167000
   },
   "needs": [
     "graph.panel"

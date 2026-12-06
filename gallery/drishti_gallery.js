@@ -347,7 +347,7 @@
       const file = (text, path) => h(doc, 'li', {}, [text + ' ', h(doc, 'code', { text: path })]);
       return h(doc, 'section', { cls: 'gx-panel' }, [h(doc, 'h2', { text: 'Docs' }), h(doc, 'ul', { cls: 'gx-links' }, [
         h(doc, 'li', {}, [this.E.inputs.button(doc, { label: 'This component\'s documentation page', variant: 'link', action: 'to-docs', onClick: () => this.setMode('docs') })]),
-        file('API reference:', 'docs/API.md'), file('Design:', 'docs/DESIGN.md')])]);
+        file('API reference:', 'docs/API.md'), file('Libraries:', 'docs/LIBRARIES.md'), file('Design:', 'docs/DESIGN.md')])]);
     }
 
     log(name, detail) {

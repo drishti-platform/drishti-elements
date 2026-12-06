@@ -153,7 +153,7 @@ function valuesOf(nodes, f) { const out = []; nodes.forEach((n) => { if (typeof 
  * The encodings of a visible graph: each node's radius, colour and shape, each edge's width, and the legend.
  * @param {{nodes: Object[], edges: Object[]}} vis from visibleGraph
  * @param {SceneState} st
- * @param {{theme: import('../../drishti-core/src/drishti_visual.js').VisualTheme, types: Object<string, GraphType>, typeOrder: string[], radius: number[],
+ * @param {{theme: import('../../drishti-visual/src/drishti_index.js').VisualTheme, types: Object<string, GraphType>, typeOrder: string[], radius: number[],
  *   measures: Object<string, GraphMeasure>, format: function(string, *): string, edgeTypes: Object<string, GraphEdgeType>}} o radius: [smallest, largest] in pixels at zoom 1
  * @returns {{nodes: Map<string, {r: number, colour: string, shape: string}>, edges: Map<string, {width: number, colour: ?string, line: string, end: string, flow: boolean, word: ?string}>, legend: GraphLegend}}
  */
