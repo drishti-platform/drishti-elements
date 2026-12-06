@@ -93,9 +93,11 @@ export function moduleWord(id, on) {
  * Why a card's switch cannot be used, in a sentence, or null when it can.
  * @param {ModuleEntry} m
  * @param {boolean} selfService whether people may switch modules for themselves here
+ * @param {string} [note] a sentence that takes every switch away (the server cannot store a person's activation yet)
  * @returns {?string}
  */
-export function switchRefusal(m, selfService) {
+export function switchRefusal(m, selfService, note) {
+  if (note) { return note; }
   if (m.pinned) { return m.title + ' is part of this application and stays on'; }
   if (selfService === false) { return 'Switching modules for yourself is turned off on this installation: ask your administrator'; }
   return null;

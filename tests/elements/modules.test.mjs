@@ -130,6 +130,14 @@ test('cards: a pinned module and a site without self-service have a disabled swi
   assert.match(cards.cards.get('geography').sw.getAttribute('title'), /ask your administrator/);
 });
 
+test('cards: a switch note takes every switch away, says it, and offers no Activate bar', () => {
+  const doc = makeDoc();
+  const c = new M.ModuleCards(doc, { modules: MODS.map((m) => Object.assign({}, m)), focus: 'energy_analytics_py', switchNote: 'Not available on this server yet (MM11)', onToggle: async () => { throw new Error('never'); } });
+  assert.match(c.said.textContent, /MM11/);
+  c.cards.forEach((x) => assert.ok(x.sw.disabled));
+  assert.equal(c.cards.get('energy_analytics_py').el.querySelector('button[data-activate-open]'), null);
+});
+
 test('cards: nothing available says so; a named module offers Activate and open', async () => {
   const doc = makeDoc(), opened = [];
   const none = new M.ModuleCards(doc, { modules: [], adminHref: '/admin/modules' });

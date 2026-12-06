@@ -18,7 +18,7 @@
 
 The module model's parts: the module switcher, My modules cards, the Admin tabs, drawer and node strip, the first-run setup and checklist, and the honest 'not available yet' state
 
-Bundle `elements/drishti-modules/drishti_modules.js`, global `Drishti.elements.modules`, declarations `elements/drishti-modules/drishti-modules.d.ts`; layer 1, stability stable, since 3.7.0, bundle 32,731 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-modules/drishti_modules.js`, global `Drishti.elements.modules`, declarations `elements/drishti-modules/drishti-modules.d.ts`; layer 1, stability stable, since 3.7.0, bundle 32,889 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -73,7 +73,7 @@ The text a person types to change a module for themselves (the word MODULE, the 
 
 Returns `string`.
 
-### `switchRefusal(m, selfService)`
+### `switchRefusal(m, selfService, note)`
 
 Why a card's switch cannot be used, in a sentence, or null when it can.
 
@@ -81,6 +81,7 @@ Why a card's switch cannot be used, in a sentence, or null when it can.
 |---|---|---|
 | `m` | `ModuleEntry` |  |
 | `selfService` | `boolean` | whether people may switch modules for themselves here |
+| `[note]` | `string` | a sentence that takes every switch away (the server cannot store a person's activation yet) |
 
 Returns `?string`.
 
@@ -407,6 +408,7 @@ Returns `void`.
 | `[focus]` | `string` | a module id to mark (Activate and open) |
 | `[onToggle]` | `function(import('./drishti_module-model.js').ModuleEntry, boolean): Promise&lt;(string\|{text: string})&gt;` |  |
 | `[onOpen]` | `function(import('./drishti_module-model.js').ModuleEntry): void` | opens the module's landing (the host decides how) |
+| `[switchNote]` | `string` | a sentence that disables every switch and is shown as their reason (the server side of switching is not built) |
 | `[adminHref]` | `string` | where an administrator manages modules (the link is drawn when given) |
 
 ### `ModuleEntry` : `Object`

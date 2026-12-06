@@ -9,7 +9,7 @@
     "css/drishti_modules.css"
   ],
   "budget": {
-    "js": 33400
+    "js": 33600
   },
   "entry": "src/drishti_index.js",
   "indexOrder": 0,

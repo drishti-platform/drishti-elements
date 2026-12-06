@@ -64,7 +64,8 @@
     function moduleWord(id, on) {
       return 'MODULE ' + id + (on === undefined ? '' : on ? ' ON' : ' OFF');
     }
-    function switchRefusal(m, selfService) {
+    function switchRefusal(m, selfService, note) {
+      if (note) { return note; }
       if (m.pinned) { return m.title + ' is part of this application and stays on'; }
       if (selfService === false) { return 'Switching modules for yourself is turned off on this installation: ask your administrator'; }
       return null;
@@ -247,6 +248,7 @@
         this.element = h(doc, 'section', { cls: 'drishti-modcards', data: { moduleCards: '1' } }, [h(doc, 'div', { cls: 'drishti-modcards-bar' }, [this.filter, this.said]), this.body]);
         this.cards = new Map();
         this.draw();
+        if (this.o.switchNote) { this.said.textContent = this.o.switchNote; }
       }
       setModules(modules, o) {
         this.o.modules = modules || [];
@@ -277,7 +279,7 @@
         });
       }
       card(m) {
-        const doc = this.doc, why = switchRefusal(m, this.o.selfService), focus = this.o.focus === m.id;
+        const doc = this.doc, why = switchRefusal(m, this.o.selfService, this.o.switchNote), focus = this.o.focus === m.id;
         const sw = buttonEl(doc, { cls: 'drishti-modsw-switch' + (m.active ? ' drishti-on' : ''), attrs: { role: 'switch', 'aria-checked': m.active ? 'true' : 'false', 'aria-label': (m.active ? 'Turn off ' : 'Turn on ') + m.title, title: why || '', disabled: !!why, 'data-toggle': m.id } });
         sw.disabled = !!why;
         sw.addEventListener('click', () => this.toggle(m, !m.active, sw));
@@ -291,7 +293,7 @@
           h(doc, 'div', { cls: 'drishti-modcards-meta' }, [h(doc, 'span', { text: 'Landing ' }), h(doc, 'code', { text: m.landing || 'none' }), h(doc, 'span', { text: ' · ' + needs })]),
           h(doc, 'div', { cls: 'drishti-modcards-foot' }, [open, h(doc, 'code', { cls: 'drishti-modcards-word', text: moduleWord(m.id) }), h(doc, 'span', { cls: 'drishti-chip' + (m.active ? ' drishti-ok' : ''), text: m.active ? 'active' : 'available' })])
         ];
-        if (focus && !m.active) {
+        if (focus && !m.active && !this.o.switchNote) {
           parts.push(h(doc, 'div', { cls: 'drishti-modcards-bar-activate', data: { activateBar: m.id } }, [h(doc, 'span', { text: m.title + ' is yours to use but not in your Drishti.' }), buttonEl(doc, { cls: 'drishti-btn drishti-primary', text: 'Activate and open', attrs: { 'data-activate-open': m.id }, on: { click: () => this.toggle(m, true, sw, true) } })]));
         }
         const el = h(doc, 'article', { cls: 'drishti-modcard' + (focus ? ' drishti-modcard-focus' : '') + (m.active ? '' : ' drishti-modcard-off'), data: { module: m.id, active: m.active ? 'true' : 'false' }, attrs: { 'aria-label': m.title } }, parts);

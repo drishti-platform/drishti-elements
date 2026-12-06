@@ -28,6 +28,7 @@ import { groupByFamily, moduleWord, switchRefusal, familyOf, matchesText } from 
  * @property {string} [focus] a module id to mark (Activate and open)
  * @property {function(import('./drishti_module-model.js').ModuleEntry, boolean): Promise<(string|{text: string})>} [onToggle]
  * @property {function(import('./drishti_module-model.js').ModuleEntry): void} [onOpen] opens the module's landing (the host decides how)
+ * @property {string} [switchNote] a sentence that disables every switch and is shown as their reason (the server side of switching is not built)
  * @property {string} [adminHref] where an administrator manages modules (the link is drawn when given)
  */
 /** My modules: the cards, a filter, a status line and the switch on each card. */
@@ -47,6 +48,7 @@ export class ModuleCards {
     this.element = h(doc, 'section', { cls: 'drishti-modcards', data: { moduleCards: '1' } }, [h(doc, 'div', { cls: 'drishti-modcards-bar' }, [this.filter, this.said]), this.body]);
     this.cards = new Map();
     this.draw();
+    if (this.o.switchNote) { this.said.textContent = this.o.switchNote; }
   }
 
   /**
@@ -95,7 +97,7 @@ export class ModuleCards {
 
   /** @private */
   card(m) {
-    const doc = this.doc, why = switchRefusal(m, this.o.selfService), focus = this.o.focus === m.id;
+    const doc = this.doc, why = switchRefusal(m, this.o.selfService, this.o.switchNote), focus = this.o.focus === m.id;
     const sw = buttonEl(doc, { cls: 'drishti-modsw-switch' + (m.active ? ' drishti-on' : ''), attrs: { role: 'switch', 'aria-checked': m.active ? 'true' : 'false', 'aria-label': (m.active ? 'Turn off ' : 'Turn on ') + m.title, title: why || '', disabled: !!why, 'data-toggle': m.id } });
     sw.disabled = !!why;
     sw.addEventListener('click', () => this.toggle(m, !m.active, sw));
@@ -109,7 +111,7 @@ export class ModuleCards {
       h(doc, 'div', { cls: 'drishti-modcards-meta' }, [h(doc, 'span', { text: 'Landing ' }), h(doc, 'code', { text: m.landing || 'none' }), h(doc, 'span', { text: ' · ' + needs })]),
       h(doc, 'div', { cls: 'drishti-modcards-foot' }, [open, h(doc, 'code', { cls: 'drishti-modcards-word', text: moduleWord(m.id) }), h(doc, 'span', { cls: 'drishti-chip' + (m.active ? ' drishti-ok' : ''), text: m.active ? 'active' : 'available' })])
     ];
-    if (focus && !m.active) {
+    if (focus && !m.active && !this.o.switchNote) {
       parts.push(h(doc, 'div', { cls: 'drishti-modcards-bar-activate', data: { activateBar: m.id } }, [h(doc, 'span', { text: m.title + ' is yours to use but not in your Drishti.' }), buttonEl(doc, { cls: 'drishti-btn drishti-primary', text: 'Activate and open', attrs: { 'data-activate-open': m.id }, on: { click: () => this.toggle(m, true, sw, true) } })]));
     }
     const el = h(doc, 'article', { cls: 'drishti-modcard' + (focus ? ' drishti-modcard-focus' : '') + (m.active ? '' : ' drishti-modcard-off'), data: { module: m.id, active: m.active ? 'true' : 'false' }, attrs: { 'aria-label': m.title } }, parts);
