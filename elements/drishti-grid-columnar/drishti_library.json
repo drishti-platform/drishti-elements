@@ -18,5 +18,6 @@
     "grid.rowModel": [
       "columnar"
     ]
-  }
+  },
+  "since": "3.7.0"
 }

@@ -30,5 +30,6 @@
   "needs": [
     "views.part",
     "tree.part"
-  ]
+  ],
+  "since": "3.7.0"
 }

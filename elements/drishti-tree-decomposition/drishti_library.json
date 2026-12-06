@@ -13,5 +13,6 @@
   "budget": {
     "js": 12000
   },
-  "indexOrder": 3
+  "indexOrder": 3,
+  "since": "3.7.0"
 }

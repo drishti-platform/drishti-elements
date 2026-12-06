@@ -18,5 +18,6 @@
       "client",
       "server"
     ]
-  }
+  },
+  "since": "3.7.0"
 }

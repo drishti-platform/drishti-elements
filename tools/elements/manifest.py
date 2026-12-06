@@ -32,7 +32,7 @@ LIBRARY_FILE = "drishti_library.json"
 TRAIN_FILE = "drishti_train.json"
 INDEX_FILE = "drishti_elements.json"
 #: Keys of a library manifest that belong to the manifest alone: the generated index (which the runtime and the release ship) never carries them.
-MANIFEST_ONLY = ("name", "indexOrder", "budget")
+MANIFEST_ONLY = ("name", "indexOrder", "budget", "since", "stability")
 PART_MANIFEST_ONLY = ("budget",)
 
 
@@ -55,6 +55,25 @@ def _index_spec(spec: dict) -> dict:
     out = {k: v for k, v in spec.items() if k not in MANIFEST_ONLY}
     if out.get("parts"):
         out["parts"] = {k: {a: b for a, b in p.items() if a not in PART_MANIFEST_ONLY} for k, p in out["parts"].items()}
+    return out
+
+
+def layers(libs: dict[str, dict]) -> dict[str, int]:
+    """Each library's layer: 0 when it requires nothing, else one more than the highest layer it requires (an unknown or cyclic name counts 0). A
+    library requires only lower layers by construction; the layer is read off the ``requires`` graph, never written by hand."""
+    out: dict[str, int] = {}
+
+    def depth(n: str, trail: tuple = ()) -> int:
+        if n in out:
+            return out[n]
+        if n in trail or n not in libs:
+            return 0
+        ds = [depth(r, trail + (n,)) + 1 for r in libs[n].get("requires") or [] if r in libs]
+        out[n] = max(ds, default=0)
+        return out[n]
+
+    for n in libs:
+        depth(n)
     return out
 
 

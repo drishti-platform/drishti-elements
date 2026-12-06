@@ -23,5 +23,6 @@
     "views.part": [
       "pages"
     ]
-  }
+  },
+  "since": "3.7.0"
 }

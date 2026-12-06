@@ -23,7 +23,7 @@ they require, for a page that wants two files and no loader (docs/USING.md, Pick
 * beside them, from the manifest's one list (``dist.runtime_files``, the list ``dist`` ships too): each library's parts (``elements/<lib>/<file>``,
   loaded by ``loadPart``; their style sheets are in the one sheet), hand-written workers with the files they import, fixtures, and
   only when a packed library reads them at run time: ``vendor/codemirror/`` (drishti-inputs' code editor) and, with
-  ``--maps``, ``vendor/echarts/maps/`` (drishti-chart's maps); and ``drishti-elements-pack.json``: what is inside, with SRI hashes.
+  ``--maps``, ``vendor/echarts/maps/`` (the chart's map shapes: every one, or the groups named); and ``drishti-elements-pack.json``: what is inside, with SRI hashes.
 """
 from __future__ import annotations
 
@@ -56,15 +56,18 @@ PRELUDE = ("(function (root) {\n"
 
 
 def pack(libs: list[str], out: Path, theme: str | None = None, engines: bool = True,
-         maps: bool = False, train: dist.Train | None = None, data: bool = False, label: str | None = None) -> dict:
+         maps=False, train: dist.Train | None = None, data: bool = False, label: str | None = None, with_uses: bool = False) -> dict:
     """Writes the packed JavaScript and style sheet (and what they read at run time) into ``out``; returns the record of what is inside.
     With ``data`` the shared tables a server reads too (``data/formats.yaml``, ``data/world-regions.yaml``) ride along under ``data/``,
     listed with their hashes like every other file: one pinned folder holds both the painter and the tables its host formats with.
-    ``label`` is the version the pack says of itself (headers and record) when a host pins an untagged build, e.g. ``3.3.2-dev+<commit>``:
+    ``maps``: False (none), True or ``all`` (every shape) or the asset groups to copy (``world,USA,CAN``: the world, and one country's first-level
+    regions by its three-letter code; ``dist.map_groups()`` lists them). ``with_uses``: also pack what the libraries may load at run time by name
+    (their ``uses`` and the providers of the registry points they ``need``). ``label`` is the version the pack says of itself (headers and record) when a host pins an untagged build, e.g. ``3.3.2-dev+<commit>``:
     it must be the version of the folder the pack is vendored in; default the train's own."""
     train = train or dist.Train()
     version = label or train.version
-    names = train.carried(train.resolve(libs))
+    groups = dist.maps_wanted(maps)
+    names = train.carried(train.resolve(train.with_uses(libs) if with_uses else libs))
     table = dist.themes()
     chosen = dist.theme_alias(theme, table) if theme else None
     inside = ", ".join(f"{n} {version}" for n in names)
@@ -79,7 +82,7 @@ def pack(libs: list[str], out: Path, theme: str | None = None, engines: bool = T
                     engine_names.append(s)
                     js.append(f"/* ---- {s} (vendored, its licence: {Path(s).parent.as_posix()}/LICENSE) ---- */\n")
                     js.append((dist.ROOT / s).read_text(encoding="utf-8").rstrip("\n") + "\n;\n")
-        extra.update(dist.runtime_files(train, n, maps=maps))       # workers, parts, fixtures, assets: the manifest's one list, as dist ships them
+        extra.update(dist.runtime_files(train, n, maps=groups))       # workers, parts, fixtures, assets: the manifest's one list, as dist ships them
     js[1] = js[1].replace("{engines}", ", ".join(engine_names) or "none needed")
     for n in names:
         js.append(f"/* ---- {n} {version} ---- */\n")
@@ -104,7 +107,7 @@ def pack(libs: list[str], out: Path, theme: str | None = None, engines: bool = T
     out.mkdir(parents=True, exist_ok=True)
     dist.write_tree(files, out)
     record = {"elements": version, "libraries": {n: version for n in names},
-              "requested": libs, "theme": chosen or "all", "engines": engine_names,
+              "requested": libs, "maps": "none" if not groups else ("all" if groups is True else sorted(groups)), "theme": chosen or "all", "engines": engine_names,
               "files": dist.integrity(files)}
     (out / RECORD).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     return record

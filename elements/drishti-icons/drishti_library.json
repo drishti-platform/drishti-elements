@@ -14,5 +14,6 @@
     "views.part": [
       "icons"
     ]
-  }
+  },
+  "since": "3.7.0"
 }

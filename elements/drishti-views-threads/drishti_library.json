@@ -21,5 +21,6 @@
     "views.part": [
       "threads"
     ]
-  }
+  },
+  "since": "3.7.0"
 }

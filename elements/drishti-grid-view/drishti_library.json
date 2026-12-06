@@ -25,5 +25,6 @@
   "indexOrder": 2,
   "elements": [
     "drishti-grid"
-  ]
+  ],
+  "since": "3.7.0"
 }

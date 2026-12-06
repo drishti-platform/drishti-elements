@@ -16,5 +16,6 @@
   },
   "needs": [
     "events.part"
-  ]
+  ],
+  "since": "3.7.0"
 }

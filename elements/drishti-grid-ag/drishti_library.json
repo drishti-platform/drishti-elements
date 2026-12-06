@@ -12,5 +12,6 @@
     "js": 83000
   },
   "entry": "src/drishti_index.js",
-  "indexOrder": 2
+  "indexOrder": 2,
+  "since": "3.7.0"
 }

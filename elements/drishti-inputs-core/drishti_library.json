@@ -35,5 +35,6 @@
     "inputs.widget": [
       "Select"
     ]
-  }
+  },
+  "since": "3.7.0"
 }

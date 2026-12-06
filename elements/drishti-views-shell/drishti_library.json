@@ -24,5 +24,6 @@
     "views.part": [
       "shell"
     ]
-  }
+  },
+  "since": "3.7.0"
 }

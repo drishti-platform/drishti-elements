@@ -25,5 +25,6 @@
     "tree.part": [
       "sequence"
     ]
-  }
+  },
+  "since": "3.7.0"
 }

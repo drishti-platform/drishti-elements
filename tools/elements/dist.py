@@ -75,6 +75,8 @@ class Train:
         self.raw = manifest_reader.load(manifest_path.parent, manifest_path)
         self.version = self.raw["elements"]
         self.libs: dict[str, dict] = self.raw["libraries"]
+        # the manifest-only keys (since, stability) live in each library's own file, not in the generated index
+        self.written = manifest_reader.raw_libraries(manifest_path.parent) if manifest_reader.library_files(manifest_path.parent) else {}
 
     def name(self, given: str) -> str:
         n = given.strip()
@@ -106,6 +108,27 @@ class Train:
         if not out:
             raise DistError("no library named (for example --libs core,grid,chart)")
         return out
+
+    def providers(self, point: str) -> list[str]:
+        """The libraries that provide something at a registry point (``views.part``): the ones a ``needs`` of that point is answered by."""
+        return [n for n, spec in self.libs.items() if point in (spec.get("provides") or {})]
+
+    def with_uses(self, names: list[str]) -> list[str]:
+        """The libraries named and, until nothing new appears, what they may load at run time: each ``uses`` (a library of another family) and every
+        provider of a point they ``need`` (``pack --with-uses``: a page that wants every part its painter may ask for). ``all`` stays ``all``."""
+        if any(g.strip() == "all" for g in names):
+            return list(names)
+        chosen = [self.name(g) for g in names if g.strip()]
+        i = 0
+        while i < len(chosen):
+            for n in self.resolve([chosen[i]]):                 # what it requires brings its own uses and needs
+                spec = self.libs[n]
+                extra = [u for u in spec.get("uses") or []] + [p for pt in spec.get("needs") or [] for p in self.providers(pt)]
+                for u in extra:
+                    if u in self.libs and u not in chosen:
+                        chosen.append(u)
+            i += 1
+        return chosen
 
     def carried(self, chain: list[str]) -> list[str]:
         """The libraries of a chain a page loads: those a pack of the chain holds are inside its file, so they are not packed or fetched twice."""
@@ -247,7 +270,44 @@ def worker_needs(path: Path, seen: set[Path] | None = None) -> set[Path]:
     return seen
 
 
-def runtime_files(train: Train, lib: str, maps: bool = True) -> dict[str, bytes]:
+MAPS_DIR = "vendor/echarts/maps"
+
+
+def map_groups() -> list[str]:
+    """The asset groups of the map shapes: ``world`` (the world's countries and points) and one per country (its ISO 3166-1 alpha-3 code: that
+    country's first-level regions, ``regions/<CODE>.json``)."""
+    return ["world"] + sorted(f.stem for f in (ROOT / MAPS_DIR / "regions").glob("*.json"))
+
+
+def maps_wanted(spec) -> bool | frozenset:
+    """What ``--maps`` asked for: True or ``all`` (every shape), False or nothing (none), or a comma list or list of groups
+    (``world,USA,CAN``) as a set. A group that is not one of ``map_groups()`` is refused in words."""
+    if spec in (None, False, "", "none"):
+        return False
+    if spec is True or spec == "all":
+        return True
+    names = [g.strip() for g in (spec.split(",") if isinstance(spec, str) else spec) if g.strip()]
+    if "all" in names:
+        return True
+    known = map_groups()
+    got = {"world" if g.lower() == "world" else g.upper() for g in names}
+    unknown = sorted(got - set(known))
+    if unknown:
+        raise DistError(f"there is no map group {', '.join(unknown)} (groups: world and one per country by its three-letter code, for example USA, CAN, GBR; {len(known) - 1} countries)")
+    return frozenset(got)
+
+
+def map_file_wanted(rel: str, groups: bool | frozenset) -> bool:
+    """Whether one file under the maps folder belongs to the groups asked for."""
+    if groups is True:
+        return True
+    if not groups:
+        return False
+    sub = rel[len(MAPS_DIR) + 1:]
+    return ("world" in groups and sub.startswith("world-")) or (sub.startswith("regions/") and Path(sub).stem in groups)
+
+
+def runtime_files(train: Train, lib: str, maps: bool | frozenset = True) -> dict[str, bytes]:
     """What a library reads at run time beside its bundle, from the manifest ALONE (``workers``, ``parts``, ``fixtures``, ``assets``): the one
     list that ``dist`` and ``pack`` both ship, so a kind loaded from either finds its lazy part, its worker and its fixture. A worker's own
     imports ride with it; a part's style sheets are listed too (``pack`` folds them into its one sheet). ``maps`` False leaves the map shapes out."""
@@ -277,7 +337,8 @@ def runtime_files(train: Train, lib: str, maps: bool = True) -> dict[str, bytes]
             raise DistError(f"{lib}: the fixture {src} is missing")
         out[dest] = (ROOT / src).read_bytes()
     for a in spec.get("assets") or []:
-        if a.startswith("vendor/echarts/maps") and not maps:
+        if a.rstrip("/") == MAPS_DIR and maps is not True:
+            out.update({p: b for p, b in folder_files(MAPS_DIR).items() if map_file_wanted(p, maps)})     # only the groups asked for
             continue
         out.update(folder_files(a.rstrip("/")))                                  # a vendored folder carries its own LICENSE
     for member in spec.get("legacy") or []:                                      # an old name that is a pack carries what its members read at run time (a worker, a fixture)
@@ -330,7 +391,7 @@ def integrity(files: dict[str, bytes]) -> dict[str, dict]:
     return {p: {"bytes": len(b), "integrity": sri(b)} for p, b in sorted(files.items())}
 
 
-def full_tree(train: Train) -> dict[str, bytes]:
+def full_tree(train: Train, since: dict | None = None) -> dict[str, bytes]:
     """Every library, the themes, the gallery, the data tables, the project's own files, and ``drishti-elements.json``."""
     libs = train.resolve(["all"])
     files: dict[str, bytes] = {}
@@ -344,7 +405,7 @@ def full_tree(train: Train) -> dict[str, bytes]:
         if (ROOT / f).is_file():
             files[f] = (ROOT / f).read_bytes()
     files[IMPORTMAP] = import_map(train)
-    files["drishti-elements.json"] = dist_manifest(train, libs, files)
+    files["drishti-elements.json"] = dist_manifest(train, libs, files, since)
     return files
 
 
@@ -364,14 +425,71 @@ def import_map_hash(data: bytes) -> str:
     return "'sha256-" + base64.b64encode(hashlib.sha256(data).digest()).decode("ascii") + "'"
 
 
-def dist_manifest(train: Train, libs: list[str], files: dict[str, bytes]) -> bytes:
-    body = {"name": "drishti-elements", "version": train.version,
-            "libraries": {n: {"title": train.libs[n].get("title", ""),
-                              "requires": train.libs[n].get("requires") or [], "bundle": f"elements/{n}/{bundle_name(n)}",
-                              "entry": f"elements/{n}/{train.libs[n]['entry']}", "types": f"elements/{n}/drishti-{short(n)}.d.ts",
-                              "css": train.libs[n].get("css") or []} for n in libs},
-            "themes": [p[len("themes/drishti-theme-"):-4] for p in sorted(files) if p.startswith("themes/")],
-            "files": integrity({p: b for p, b in files.items() if p != "drishti-elements.json"})}
+def library_digest(files: dict[str, bytes], lib: str) -> dict:
+    """A library's own files in the tree (``elements/<library>/``): how many, how many bytes, and one SHA-384 over their paths and hashes in sorted order,
+    so a host that cached the library by this digest fetches it again only when one of its files moved."""
+    own = {p: b for p, b in sorted(files.items()) if p.startswith(f"elements/{lib}/")}
+    body = "".join(f"{p} {sri(b)}\n" for p, b in own.items()).encode("utf-8")
+    return {"files": len(own), "bytes": sum(len(b) for b in own.values()), "digest": sri(body)}
+
+
+def previous_index(source: Path) -> dict:
+    """The index of an earlier release: its ``drishti-elements.json``, the release folder holding it, or the release zip."""
+    source = Path(source)
+    if source.is_dir():
+        source = source / "drishti-elements.json"
+    if not source.is_file():
+        raise DistError(f"no earlier release at {source} (a drishti-elements.json, a release folder or its zip)")
+    if source.suffix == ".zip":
+        with zipfile.ZipFile(source) as z:
+            names = [n for n in z.namelist() if n.endswith("/drishti-elements.json") and n.count("/") == 1]
+            if not names:
+                raise DistError(f"{source} holds no drishti-elements.json")
+            return json.loads(z.read(names[0]).decode("utf-8"))
+    return json.loads(source.read_text(encoding="utf-8"))
+
+
+def changed_since(previous: dict, files: dict[str, bytes], libs: list[str]) -> dict:
+    """What moved since an earlier release, from the file hashes alone (both indexes list every file with its SHA-384): a library is ``added`` when
+    that release had no folder of its name, ``changed`` when any file under ``elements/<library>/`` was added, removed or differs, else ``unchanged``;
+    a library the earlier release had and this one does not is ``removed``."""
+    old: dict[str, dict] = {}
+    for p, rec in (previous.get("files") or {}).items():
+        m = re.match(r"elements/(drishti-[\w-]+)/", p)
+        if m:
+            old.setdefault(m.group(1), {})[p] = rec.get("integrity")
+    out = {"release": previous.get("version", ""), "added": [], "changed": [], "unchanged": [], "removed": []}
+    for n in libs:
+        mine = {p: sri(b) for p, b in files.items() if p.startswith(f"elements/{n}/")}
+        out["added" if n not in old else ("unchanged" if old[n] == mine else "changed")].append(n)
+    out["removed"] = sorted(set(old) - set(libs))
+    return out
+
+
+def dist_manifest(train: Train, libs: list[str], files: dict[str, bytes], since: dict | None = None) -> bytes:
+    """``drishti-elements.json``: the version, every library (what it needs, its layer, the release that first shipped it, its stability, its files' count,
+    bytes and digest, its bundle's hash), the themes, every file's hash and, given an earlier release's index, what changed since."""
+    layer = manifest_reader.layers(train.libs)
+    entries = {}
+    for n in libs:
+        spec, written = train.libs[n], train.written.get(n) or {}
+        e = {"title": spec.get("title", ""), "summary": spec.get("summary", ""), "layer": layer[n],
+             "stability": written.get("stability", "stable")}
+        if written.get("since"):
+            e["since"] = written["since"]
+        bundle = files[f"elements/{n}/{bundle_name(n)}"]
+        e.update({"requires": spec.get("requires") or [], "uses": spec.get("uses") or [], "needs": spec.get("needs") or [], "provides": spec.get("provides") or {},
+                  "bundle": f"elements/{n}/{bundle_name(n)}", "bundleBytes": len(bundle), "bundleIntegrity": sri(bundle),
+                  "entry": f"elements/{n}/{spec['entry']}", "types": f"elements/{n}/drishti-{short(n)}.d.ts", "css": spec.get("css") or [],
+                  **library_digest(files, n)})
+        if spec.get("legacy"):
+            e["legacy"] = spec["legacy"]
+        entries[n] = e
+    body = {"name": "drishti-elements", "version": train.version, "libraries": entries,
+            "themes": [p[len("themes/drishti-theme-"):-4] for p in sorted(files) if p.startswith("themes/")]}
+    if since is not None:
+        body["changedSince"] = changed_since(since, files, libs)
+    body["files"] = integrity({p: b for p, b in files.items() if p != "drishti-elements.json"})
     return (json.dumps(body, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
@@ -395,10 +513,11 @@ def write_tree(files: dict[str, bytes], out: Path) -> Path:
     return out
 
 
-def build_all(out: Path) -> list[tuple[Path, int]]:
-    """The release: the tree ``drishti-elements-<version>/`` and its zip, into ``out``."""
+def build_all(out: Path, since: Path | None = None) -> list[tuple[Path, int]]:
+    """The release: the tree ``drishti-elements-<version>/`` and its zip, into ``out``. ``since``: an earlier release (its index, folder or zip): the
+    new index then says which libraries were added, changed or removed."""
     train = Train()
-    files = full_tree(train)
+    files = full_tree(train, previous_index(since) if since else None)
     name = f"drishti-elements-{train.version}"
     write_tree(files, out / name)
     z = write_zip(files, out / f"{name}.zip", name)

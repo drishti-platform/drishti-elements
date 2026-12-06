@@ -23,5 +23,6 @@
     "events.part": [
       "inspector"
     ]
-  }
+  },
+  "since": "3.7.0"
 }

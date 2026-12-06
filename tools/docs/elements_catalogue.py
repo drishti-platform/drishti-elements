@@ -188,6 +188,8 @@ def catalogue(root: Path, manifest: dict, libs: list[tuple[str, dict, list[dict]
             if alias not in tests and n in tests:
                 tests[alias] = tests[n]
     logs = changelog(root, [n for n, *_ in libs])
+    import manifest as manifest_reader                                # tools/elements, on the path of the caller
+    layer, written = manifest_reader.layers(manifest["libraries"]), manifest_reader.raw_libraries(elements)
     out = []
     for name, spec, syms, types in libs:
         folder = elements / name
@@ -201,7 +203,10 @@ def catalogue(root: Path, manifest: dict, libs: list[tuple[str, dict, list[dict]
         srcs.sort(key=lambda f: f.name)
         server = "licence" if spec.get("module") else ("server" if spec.get("server") else "none")
         out.append({
-            "name": name, "title": spec.get("title", ""), "requires": spec.get("requires", []),
+            "name": name, "title": spec.get("title", ""), "summary": spec.get("summary", ""), "requires": spec.get("requires", []),
+            "layer": layer.get(name, 0), "since": (written.get(name) or {}).get("since", ""), "stability": (written.get(name) or {}).get("stability", "stable"),
+            "uses": spec.get("uses", []), "needs": spec.get("needs", []), "provides": spec.get("provides", {}), "legacy": spec.get("legacy", []),
+            "budget": (written.get(name) or {}).get("budget", {}),
             "module": spec.get("module"), "server": server, "global": f"Drishti.elements.{short}",
             "bundle": {"path": f"{name}/{bundle.name}", "bytes": len(text.encode("utf-8")), "lines": text.count("\n")},
             "tests": tests.get(name, {"node": 0, "files": [], "browser": []}),

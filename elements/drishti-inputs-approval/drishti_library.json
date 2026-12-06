@@ -18,5 +18,6 @@
     "js": 36000,
     "css": 6000
   },
-  "indexOrder": 1
+  "indexOrder": 1,
+  "since": "3.7.0"
 }

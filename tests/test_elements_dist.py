@@ -212,3 +212,97 @@ def test_the_declarations_name_every_export():
             entry = dist.ELEMENTS / ps["alias"][0] / TRAIN.libs[ps["alias"][0]]["entry"] if ps.get("alias") else dist.ELEMENTS / lib / ps["entry"]   # a part that became a library
             for name, _ in elements_api.exports_of(entry.resolve()):
                 assert name in declared, (lib, part, name)
+
+
+# -- 3.7.0 (M15): the pack's asset groups and uses, the index's hashes and what changed since an earlier release ---------------------------
+def test_maps_are_asset_groups_the_pack_copies_only_the_ones_named(tmp_path, capsys):
+    out = tmp_path / "pack"
+    assert cli.main(["pack", "--libs", "chart-maps", "--maps", "world,usa,CAN", "--out", str(out), "--no-engines"]) == 0
+    maps = out / "vendor" / "echarts" / "maps"
+    assert sorted(p.name for p in (maps / "regions").iterdir()) == ["CAN.json", "USA.json"]
+    assert (maps / "world-countries.json").is_file() and (maps / "world-points.json").is_file()
+    rec = json.loads((out / pack.RECORD).read_text(encoding="utf-8"))
+    assert rec["maps"] == ["CAN", "USA", "world"] and all(p in rec["files"] for p in ("vendor/echarts/maps/regions/CAN.json", "vendor/echarts/maps/world-points.json"))
+    assert "drishti-maps" in rec["libraries"] and "drishti-chart-maps" in rec["libraries"]
+    only = tmp_path / "countries"                                                  # no `world`: no world files
+    assert cli.main(["pack", "--libs", "chart-maps", "--maps", "GBR", "--out", str(only), "--no-engines"]) == 0
+    assert [p.name for p in (only / "vendor" / "echarts" / "maps").rglob("*.json")] == ["GBR.json"]
+    none = tmp_path / "none"
+    assert cli.main(["pack", "--libs", "chart-maps", "--out", str(none), "--no-engines"]) == 0
+    assert json.loads((none / pack.RECORD).read_text(encoding="utf-8"))["maps"] == "none" and not (none / "vendor" / "echarts" / "maps").exists()
+    capsys.readouterr()
+    assert cli.main(["pack", "--libs", "chart-maps", "--maps", "world,ZZZ", "--out", str(tmp_path / "bad")]) == 1          # an unknown group is refused in words
+    assert "no map group ZZZ" in capsys.readouterr().err and not (tmp_path / "bad").exists()
+    groups = dist.map_groups()
+    assert groups[0] == "world" and "USA" in groups and len(groups) == len(list((dist.ROOT / dist.MAPS_DIR / "regions").glob("*.json"))) + 1
+
+
+def test_with_uses_adds_what_a_library_may_load_and_the_providers_of_what_it_needs(tmp_path):
+    plain = TRAIN.resolve(["views-core"])
+    more = TRAIN.resolve(TRAIN.with_uses(["views-core"]))
+    assert set(plain) < set(more)
+    for named in ("drishti-views-shell", "drishti-views-board", "drishti-icons", "drishti-tree-sequence", "drishti-chart", "drishti-grid"):
+        assert named in more and named not in plain, named              # the providers of views.part and tree.part, and the `uses` (chart; the grid through events)
+    assert "drishti-tree-grid" in TRAIN.resolve(TRAIN.with_uses(["tree-core"])) and "drishti-tree-grid" not in TRAIN.resolve(["tree-core"])
+    assert TRAIN.with_uses(["kernel"]) == ["drishti-kernel"] and TRAIN.with_uses(["all"]) == ["all"]
+    rec = pack.pack(["tree-core"], tmp_path, with_uses=True, engines=False, train=TRAIN)
+    assert "drishti-tree-grid" in rec["libraries"] and "drishti-grid-view" in rec["libraries"]
+    assert "drishti-tree-grid" not in pack.pack(["tree-core"], tmp_path / "b", engines=False, train=TRAIN)["libraries"]
+
+
+def test_the_index_carries_each_librarys_hashes_layer_and_registry(built):
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    man = json.loads(files["drishti-elements.json"])
+    import manifest as mr
+    layers = mr.layers(TRAIN.libs)
+    old = {n for n, s in TRAIN.libs.items() if s.get("legacy")}
+    assert "changedSince" not in man                                      # no earlier release was named
+    for lib, e in man["libraries"].items():
+        bundle = files[e["bundle"]]
+        assert e["bundleBytes"] == len(bundle) and e["bundleIntegrity"] == sri(bundle), lib
+        own = {p: b for p, b in files.items() if p.startswith(f"elements/{lib}/")}
+        assert e["files"] == len(own) and e["bytes"] == sum(map(len, own.values())) and e["digest"] == dist.library_digest(files, lib)["digest"], lib
+        assert e["layer"] == layers[lib] and all(layers[r] < e["layer"] for r in e["requires"]), lib
+        assert e["stability"] == "stable" and (("since" not in e) if lib in old or lib == "drishti-designer" else e["since"] == "3.7.0"), lib
+        for key in ("uses", "needs", "provides"):
+            assert e[key] == (TRAIN.libs[lib].get(key) or ({} if key == "provides" else [])), (lib, key)
+    assert man["libraries"]["drishti-tree-grid"]["provides"] == {"tree.layout": ["grid"]}
+    one = {p: b for p, b in files.items()}
+    one["elements/drishti-kernel/src/drishti_index.js"] = b"changed"
+    assert dist.library_digest(one, "drishti-kernel")["digest"] != man["libraries"]["drishti-kernel"]["digest"]
+    assert dist.library_digest(one, "drishti-values")["digest"] == man["libraries"]["drishti-values"]["digest"]      # an untouched library keeps its digest
+
+
+def test_what_changed_since_an_earlier_release_is_listed_from_the_file_hashes(built, tmp_path):
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    tree = built / f"drishti-elements-{TRAIN.version}"
+    libs = TRAIN.resolve(["all"])
+    prev = dist.previous_index(tree)                                       # the folder, its index and its zip say the same
+    assert prev == dist.previous_index(tree / "drishti-elements.json") == dist.previous_index(built / f"drishti-elements-{TRAIN.version}.zip")
+    same = dist.changed_since(prev, files, libs)
+    assert same == {"release": TRAIN.version, "added": [], "changed": [], "unchanged": libs, "removed": []}
+    older = json.loads(json.dumps(prev))
+    older["version"] = "3.6.0"
+    older["files"]["elements/drishti-values/src/drishti_index.js"]["integrity"] = "sha384-moved"                    # a file that differs
+    older["files"].pop("elements/drishti-keys/drishti_keys.js")                                                      # a file the earlier release lacked
+    for p in [p for p in older["files"] if p.startswith("elements/drishti-resize/")]:                                # a library it lacked altogether
+        older["files"].pop(p)
+    older["files"]["elements/drishti-gone/src/drishti_index.js"] = {"bytes": 1, "integrity": "sha384-x"}             # one it had and this release does not
+    got = dist.changed_since(older, files, libs)
+    assert got["release"] == "3.6.0" and got["added"] == ["drishti-resize"] and got["removed"] == ["drishti-gone"]
+    assert sorted(got["changed"]) == ["drishti-keys", "drishti-values"]
+    assert len(got["unchanged"]) == len(libs) - 3
+    man = json.loads(dist.dist_manifest(TRAIN, libs, files, older))
+    assert man["changedSince"] == got and list(man)[-2:] == ["changedSince", "files"]
+    (tmp_path / "x").mkdir()
+    with pytest.raises(dist.DistError, match="no earlier release"):
+        dist.previous_index(tmp_path / "x")
+
+
+def test_every_library_has_an_api_page():
+    api = (dist.ROOT / "docs" / "api")
+    assert {f.stem for f in api.glob("*.md")} == set(ALL)                       # one page per library, no stale page (elements_api.py --check holds the text)
+    index = (dist.ROOT / "docs" / "API.md").read_text(encoding="utf-8")
+    libs_page = (dist.ROOT / "docs" / "LIBRARIES.md").read_text(encoding="utf-8")
+    for lib in ALL:
+        assert f"](api/{lib}.md)" in index and f"](api/{lib}.md)" in libs_page, lib

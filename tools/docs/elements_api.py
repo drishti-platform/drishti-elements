@@ -35,10 +35,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elements"))
 import elements_catalogue  # noqa: E402
 import manifest as manifest_reader  # noqa: E402
 import migrate  # noqa: E402
+import dist as dist_module  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 ELEMENTS = ROOT / "elements"
-OUT = ROOT / "docs" / "API.md"
 CATALOGUE = ROOT / "gallery" / "drishti_catalogue.js"
 AG_GUIDE = ROOT / "docs" / "USING.md"
 README = ROOT / "README.md"
@@ -271,73 +271,82 @@ def render_fn(d: dict, out: list[str]) -> None:
         out.append("")
 
 
-def render(libs: list[tuple[str, dict, list[dict], list[dict]]]) -> str:
-    out = ["<!--", *[f"  {ln}".rstrip() for ln in HEADER.splitlines()], "-->", "",
-           "# Drishti Elements " + manifest_reader.load(ELEMENTS)["elements"] + ": the API reference", "",
-           "Generated from the libraries' typed JSDoc by `python3 tools/docs/elements_api.py` (do not edit; `--check` refuses a stale copy or a",
-           "public symbol without a typed comment). Every library is ES modules under `elements/<library>/src/` and",
-           "one bundled file next to them; a page loads drishti-core and then `Drishti.elements.load('<library>')`. Every library has the one Elements",
-           "version above (not Drishti's own).", ""]
-    out.append("| Library | What it is |")
-    out.append("|---|---|")
-    for name, spec, _, _ in libs:
-        out.append(f"| [{name}](#{name}) | {md_escape(spec.get('title', ''))} |")
-    out.append("")
-    for name, spec, syms, types in libs:
-        out.append(f"## {name}")
-        out.append("")
-        out.append(f"Bundle `elements/{name}/drishti_{name[len('drishti-'):].replace('-', '_')}.js`, global "
-                   f"`Drishti.elements.{name[len('drishti-'):].replace('-', '_')}`" + (f"; requires {', '.join(spec['requires'])}" if spec.get("requires") else "") + ".")
-        out.append("")
-        if spec.get("legacy"):                                    # an old name documents nothing twice: its names are its members'
-            out.append("The old name of " + ", ".join(f"[{m}](#{m})" for m in spec["legacy"]) + ": one file holding them all, with the names they export together "
-                       "(documented there, once).")
-            out.append("")
-            continue
-        by_module: dict[str, list[dict]] = {}
-        for s in syms:
-            by_module.setdefault(s["module"], []).append(s)
-        for module, items in by_module.items():
-            out.append(f"### {Path(module).name}")
-            out.append("")
-            for s in items:
-                d = s["doc"]
-                if s["kind"] == "function":
-                    out.append(f"#### `{sig(s['name'], s['args'])}`")
-                    out.append("")
-                    render_fn(d, out)
-                elif s["kind"] == "class":
-                    out.append(f"#### class `{s['name']}`")
-                    out.append("")
-                    out.append(md_escape(d["desc"]))
-                    out.append("")
-                    for mth in s["methods"]:
-                        label = "new " + s["name"] if mth["name"] == "constructor" else ("static " if mth["static"] else "") + s["name"] + "." + mth["name"]
-                        out.append(f"##### `{label}({', '.join(mth['args'])})`")
-                        out.append("")
-                        render_fn(mth["doc"], out)
-                else:
-                    out.append(f"#### `{s['name']}`" + (f" : `{md_escape(d['type'])}`" if d["type"] else ""))
-                    out.append("")
-                    out.append(md_escape(d["desc"]))
-                    out.append("")
-        if types:
-            out.append(f"### Types of {name}")
-            out.append("")
-            for t in types:
-                out.append(f"#### `{t['name']}`" + (f" : `{md_escape(t['type'])}`" if t["type"] else ""))
+def lib_page(name: str, spec: dict, syms: list[dict], types: list[dict], written: dict, layer: int) -> str:
+    """One library's page of the reference (docs/api/<library>.md): what it is, its place in the graph, then every public symbol and type."""
+    short = name[len("drishti-"):]
+    bundle = ELEMENTS / name / f"drishti_{short.replace('-', '_')}.js"
+    facts = [f"layer {layer}", f"stability {written.get('stability', 'stable')}", f"since {written.get('since', 'before 3.7.0')}"]
+    if bundle.is_file():
+        facts.append(f"bundle {bundle.stat().st_size:,} bytes")
+    out = ["<!--", *[f"  {ln}".rstrip() for ln in HEADER.splitlines()], "-->", "", f"# {name}", "", md_escape(spec.get("title", "")), "",
+           f"Bundle `elements/{name}/drishti_{short.replace('-', '_')}.js`, global `Drishti.elements.{short.replace('-', '_')}`, declarations "
+           f"`elements/{name}/drishti-{short}.d.ts`; " + ", ".join(facts) + ". "
+           "All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).", ""]
+    rows = [("Requires", spec.get("requires")), ("May load at run time (uses)", spec.get("uses")), ("Asks the registry for (needs)", spec.get("needs"))]
+    rows = [(k, ", ".join(f"[`{x}`]({x}.md)" if x in LIBRARY_NAMES else f"`{x}`" for x in v)) for k, v in rows if v]
+    if spec.get("provides"):
+        rows.append(("Provides", ", ".join(f"`{pt}`: " + ", ".join(f"`{x}`" for x in names) for pt, names in sorted(spec["provides"].items()))))
+    if spec.get("elements"):
+        rows.append(("Custom elements", ", ".join(f"`<{x}>`" for x in spec["elements"])))
+    if rows:
+        out += ["| | |", "|---|---|", *[f"| {k} | {v} |" for k, v in rows], ""]
+    if spec.get("legacy"):                                    # an old name documents nothing twice: its names are its members'
+        out.append("The old name of " + ", ".join(f"[{m}]({m}.md)" for m in spec["legacy"]) + ": one file holding them all, with the names they export together "
+                   "(documented there, once). It is removed in 3.8.0.")
+        return "\n".join(out).rstrip() + "\n"
+    by_module: dict[str, list[dict]] = {}
+    for s in syms:
+        by_module.setdefault(s["module"], []).append(s)
+    for module, items in by_module.items():
+        out += [f"## {Path(module).name}", ""]
+        for s in items:
+            d = s["doc"]
+            if s["kind"] == "function":
+                out += [f"### `{sig(s['name'], s['args'])}`", ""]
+                render_fn(d, out)
+            elif s["kind"] == "class":
+                out += [f"### class `{s['name']}`", "", md_escape(d["desc"]), ""]
+                for mth in s["methods"]:
+                    label = "new " + s["name"] if mth["name"] == "constructor" else ("static " if mth["static"] else "") + s["name"] + "." + mth["name"]
+                    out += [f"#### `{label}({', '.join(mth['args'])})`", ""]
+                    render_fn(mth["doc"], out)
+            else:
+                out += [f"### `{s['name']}`" + (f" : `{md_escape(d['type'])}`" if d["type"] else ""), "", md_escape(d["desc"]), ""]
+    if types:
+        out += [f"## Types of {name}", ""]
+        for t in types:
+            out += [f"### `{t['name']}`" + (f" : `{md_escape(t['type'])}`" if t["type"] else ""), ""]
+            if t["doc"]["desc"]:
+                out += [md_escape(t["doc"]["desc"]), ""]
+            rows = t["doc"]["props"] or t["doc"]["params"]
+            if rows:
+                out += ["| Name | Type | Meaning |", "|---|---|---|"]
+                out += [f"| `{p['name']}` | `{md_escape(p['type'])}` | {md_escape(p['desc'])} |" for p in rows]
                 out.append("")
-                if t["doc"]["desc"]:
-                    out.append(md_escape(t["doc"]["desc"]))
-                    out.append("")
-                rows = t["doc"]["props"] or t["doc"]["params"]
-                if rows:
-                    out.append("| Name | Type | Meaning |")
-                    out.append("|---|---|---|")
-                    for p in rows:
-                        out.append(f"| `{p['name']}` | `{md_escape(p['type'])}` | {md_escape(p['desc'])} |")
-                    out.append("")
     return "\n".join(out).rstrip() + "\n"
+
+
+def render(libs: list[tuple[str, dict, list[dict], list[dict]]]) -> dict[str, str]:
+    """The reference: ``docs/API.md`` (the index, one line per library) and one page per library under ``docs/api/``."""
+    LIBRARY_NAMES.update(n for n, _, _, _ in libs)
+    train = manifest_reader.load(ELEMENTS)
+    written = manifest_reader.raw_libraries(ELEMENTS)
+    layer = manifest_reader.layers(train["libraries"])
+    out = ["<!--", *[f"  {ln}".rstrip() for ln in HEADER.splitlines()], "-->", "",
+           "# Drishti Elements " + train["elements"] + ": the API reference", "",
+           "Generated from the libraries' typed JSDoc by `python3 tools/docs/elements_api.py` (do not edit; `--check` refuses a stale copy or a",
+           "public symbol without a typed comment). One page per library under [`api/`](api/); what each library is, its layer, its size and what it",
+           "requires are in [LIBRARIES.md](LIBRARIES.md). Every library is ES modules under `elements/<library>/src/` and one bundled file next to",
+           "them, with a `.d.ts` beside it; a page loads the kernel and then `Drishti.elements.load('<library>')`. Every library has the one Elements",
+           "version above (not Drishti's own).", "", "| Library | What it is |", "|---|---|"]
+    out += [f"| [{name}](api/{name}.md) | {md_escape(spec.get('title', ''))} |" for name, spec, _, _ in libs]
+    files = {"docs/API.md": "\n".join(out).rstrip() + "\n"}
+    for name, spec, syms, types in libs:
+        files[f"docs/api/{name}.md"] = lib_page(name, spec, syms, types, written.get(name) or {}, layer.get(name, 0))
+    return files
+
+
+LIBRARY_NAMES: set[str] = set()
 
 
 def with_ag_table(guide: str, table: str) -> str:
@@ -360,16 +369,99 @@ def with_name_table(guide: str) -> str:
     return guide[:a + len(NAME_START)] + "\n\n" + migrate.table_markdown(migrate.Tree(ELEMENTS)) + "\n" + guide[b:]
 
 
+FOUNDATION = ("kernel", "values", "visual", "keys", "resize", "app", "icons")
+#: Pages and what a page that wants it pays: the libraries to ask for (the closure is computed, the engine named, not counted).
+SCENARIOS = (("Nothing but the kernel", ["kernel"], ""),
+             ("A grid", ["grid-view"], ""),
+             ("A grid with its AG Grid-style adapter and live rows", ["grid-ag", "grid-live"], ""),
+             ("A chart", ["chart-core"], "ECharts"),
+             ("An org chart", ["tree-core"], ""),
+             ("A network", ["graph-core"], ""),
+             ("A painted view of words and tables", ["views-core", "views-kinds"], ""),
+             ("A painted view with chart panels", ["views-core", "views-kinds", "chart-panels"], "ECharts"),
+             ("In-page events", ["events-core"], ""),
+             ("The designer", ["designer"], ""))
+
+
+def family_of(name: str, spec: dict) -> str:
+    short = name[len("drishti-"):]
+    if spec.get("legacy"):
+        return "Old names"
+    return "Foundation" if short in FOUNDATION else short.split("-")[0].capitalize()
+
+
+def bundle_bytes(name: str) -> int:
+    f = ELEMENTS / name / f"drishti_{name[len('drishti-'):].replace('-', '_')}.js"
+    return f.stat().st_size if f.is_file() else 0
+
+
 def libraries_table(manifest: dict) -> str:
-    """The README's table of the libraries: one line each and what each requires (generated from the manifest)."""
-    rows = ["| Library | What it is | Requires |", "|---|---|---|"]
+    """The README's table of the families: how many libraries each holds and which (generated from the manifest; the full table is LIBRARIES.md)."""
+    families: dict[str, list[str]] = {}
     for name, spec in manifest["libraries"].items():
-        req = ", ".join(f"`{r}`" for r in spec.get("requires") or []) or "nothing"
-        rows.append(f"| [`{name}`](docs/API.md#{name}) | {md_escape(spec.get('summary', ''))} | {req} |")
+        families.setdefault(family_of(name, spec), []).append(name)
+    c = counts(manifest)
+    rows = [f"Elements is **{c['fine']} libraries** in {c['layers']} layers, and {c['old']} old names that stay for one release as packs of them "
+            "([docs/LIBRARIES.md](docs/LIBRARIES.md) has every library's layer, size and requirements).", "",
+            "| Family | Libraries | In it |", "|---|---|---|"]
+    for fam in sorted(families, key=lambda f: (f == "Old names", f != "Foundation", f)):
+        names = families[fam]
+        rows.append(f"| {fam} | {len(names)} | " + ", ".join(f"[`{n}`](docs/api/{n}.md)" for n in names) + " |")
     return "\n".join(rows) + "\n"
 
 
-def build() -> tuple[str, list[str], str, str, str]:
+def counts(manifest: dict) -> dict:
+    libs = manifest["libraries"]
+    old = [n for n, s in libs.items() if s.get("legacy")]
+    return {"all": len(libs), "fine": len(libs) - len(old), "old": len(old), "layers": max(manifest_reader.layers(libs).values()) + 1}
+
+
+def libraries_page(manifest: dict) -> str:
+    """docs/LIBRARIES.md: every library, its layer, size and requirements; what a page pays; the registry points (generated)."""
+    libs, layer = manifest["libraries"], manifest_reader.layers(manifest["libraries"])
+    c = counts(manifest)
+    train = dist_module.Train()
+    out = ["<!--", *[f"  {ln}".rstrip() for ln in HEADER.splitlines()], "-->", "",
+           f"# The libraries of Drishti Elements {manifest['elements']}", "",
+           f"Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. "
+           f"Elements is **{c['fine']} libraries** and {c['old']} old names (each old name is a generated pack of the libraries that replaced it, "
+           f"removed in 3.8.0). A library requires only libraries of a lower layer, so there are {c['layers']} layers (0 to {c['layers'] - 1}). "
+           "A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the old "
+           "names is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).", ""]
+    families: dict[str, list[str]] = {}
+    for name, spec in libs.items():
+        families.setdefault(family_of(name, spec), []).append(name)
+    for fam in sorted(families, key=lambda f: (f == "Old names", f != "Foundation", f)):
+        out += [f"## {fam}", "", "| Library | Layer | Bundle | What it is | Requires |", "|---|---|---|---|---|"]
+        for n in sorted(families[fam], key=lambda n: (layer[n], n)):
+            spec = libs[n]
+            req = ", ".join(f"`{r[len('drishti-'):]}`" for r in spec.get("requires") or []) or "nothing"
+            out.append(f"| [`{n}`](api/{n}.md) | {layer[n]} | {bundle_bytes(n):,} | {md_escape(spec.get('summary', ''))} | {req} |")
+        out.append("")
+    out += ["## What a page pays", "", "The libraries a page asks for, with everything they require (each once; the vendored engine is named, not counted). "
+            "Measured from the bundles in this tree.", "", "| A page that wants | Ask for | JavaScript | Libraries |", "|---|---|---|---|"]
+    for what, names, engine in SCENARIOS:
+        if not all(f"drishti-{n}" in libs for n in names):
+            continue
+        chain = train.carried(train.resolve(names))
+        out.append(f"| {what} | {', '.join(f'`{n}`' for n in names)} | {sum(bundle_bytes(n) for n in chain):,} bytes" + (f" + {engine}" if engine else "") + f" | {len(chain)} |")
+    out += ["", "## The registry: how a library reaches a feature it does not name", "",
+            "A library never imports a feature of a sibling by name: it *needs* a point (`views.part`) and the libraries that *provide* a name at that point "
+            "answer it. `pack --with-uses` packs the providers of every point the packed libraries need.", "",
+            "| Point | Provided by | Needed by |", "|---|---|---|"]
+    points = sorted({pt for s in libs.values() for pt in (s.get("provides") or {})} | {pt for s in libs.values() for pt in s.get("needs") or []})
+    for pt in points:
+        prov = [f"[`{n}`](api/{n}.md): " + ", ".join(f"`{x}`" for x in s["provides"][pt]) for n, s in libs.items() if pt in (s.get("provides") or {})]
+        need = [f"`{n[len('drishti-'):]}`" for n, s in libs.items() if pt in (s.get("needs") or [])]
+        out.append(f"| `{pt}` | {'; '.join(prov) or 'nothing yet'} | {', '.join(need) or 'a host'} |")
+    out += ["", "## What a library may load at run time", "",
+            "A library may name a library of another family it loads on use (its `uses`); the guard refuses any other name in its source.", "",
+            "| Library | May load |", "|---|---|"]
+    out += [f"| `{n}` | " + ", ".join(f"`{u}`" for u in s["uses"]) + " |" for n, s in libs.items() if s.get("uses")]
+    return "\n".join(out).rstrip() + "\n"
+
+
+def build() -> tuple[dict[str, str], list[str], str, str, str]:
     manifest = manifest_reader.load(ELEMENTS)
     problems: list[str] = []
     libs = []
@@ -396,27 +488,45 @@ def build() -> tuple[str, list[str], str, str, str]:
     a, b = readme.find(LIB_START), readme.find(LIB_END)
     if a >= 0 and b > a:
         readme = readme[:a + len(LIB_START)] + "\n\n" + libraries_table(manifest) + "\n" + readme[b:]
-    return render(libs), problems, cat, with_name_table(with_ag_table(guide, elements_catalogue.ag_guide_table(cat_data["agGrid"]))), readme
+    files = render(libs)
+    files["docs/LIBRARIES.md"] = libraries_page(manifest)
+    return files, problems, cat, with_name_table(with_ag_table(guide, elements_catalogue.ag_guide_table(cat_data["agGrid"]))), readme
+
+
+def targets(files: dict[str, str], cat: str, guide: str, readme: str) -> list[tuple[Path, str]]:
+    return [(ROOT / rel, text) for rel, text in sorted(files.items())] + [(CATALOGUE, cat)] + ([(AG_GUIDE, guide)] if guide else []) + ([(README, readme)] if readme else [])
+
+
+def stale_pages(files: dict[str, str]) -> list[Path]:
+    """Pages under docs/api/ that no library of the manifest owns any longer."""
+    return [f for f in sorted((ROOT / "docs" / "api").glob("*.md")) if f.relative_to(ROOT).as_posix() not in files]
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--check", action="store_true", help="exit 1 when a public symbol lacks typed JSDoc or the reference is stale")
     a = ap.parse_args(argv)
-    text, problems, cat, guide, readme = build()
+    files, problems, cat, guide, readme = build()
     for p in problems:
         print("elements api: " + p, file=sys.stderr)
     if a.check:
         stale = False
-        for path, want in ((OUT, text), (CATALOGUE, cat)) + (((AG_GUIDE, guide),) if guide else ()) + (((README, readme),) if readme else ()):
+        for path in stale_pages(files):
+            stale = True
+            print(f"elements api: {path.relative_to(ROOT)} belongs to no library: run python3 tools/docs/elements_api.py", file=sys.stderr)
+        for path, want in targets(files, cat, guide, readme):
             if not path.is_file() or path.read_text(encoding="utf-8") != want:
                 stale = True
                 print(f"elements api: {path.relative_to(ROOT)} is stale: run python3 tools/docs/elements_api.py", file=sys.stderr)
         return 1 if problems or stale else 0
-    for path, want in ((OUT, text), (CATALOGUE, cat)) + (((AG_GUIDE, guide),) if guide else ()) + (((README, readme),) if readme else ()):
+    for path in stale_pages(files):
+        path.unlink()
+        print(f"removed {path.relative_to(ROOT)}")
+    for path, want in targets(files, cat, guide, readme):
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(want, encoding="utf-8")
-        print(f"wrote {path.relative_to(ROOT)}")
+        if not path.is_file() or path.read_text(encoding="utf-8") != want:
+            path.write_text(want, encoding="utf-8")
+            print(f"wrote {path.relative_to(ROOT)}")
     return 1 if problems else 0
 
 

@@ -15,5 +15,6 @@
     "views.part": [
       "dense"
     ]
-  }
+  },
+  "since": "3.7.0"
 }

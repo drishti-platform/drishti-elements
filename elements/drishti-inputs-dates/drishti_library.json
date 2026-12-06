@@ -26,5 +26,6 @@
     "inputs.widget": [
       "DatePicker"
     ]
-  }
+  },
+  "since": "3.7.0"
 }

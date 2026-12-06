@@ -19,5 +19,6 @@
     "views.part": [
       "tabletools"
     ]
-  }
+  },
+  "since": "3.7.0"
 }
