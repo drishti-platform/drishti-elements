@@ -137,7 +137,7 @@ export class AgGridApi extends AgColumnsApi {
 
   // ---- rows --------------------------------------------------------------------------------------------------------------------------------
   /** @private a row's id as the grid keeps it */
-  idOf(row) { const rm = this.model.rowModel; return rm.getRowId(row, rm.rows && !this.go.getRowId ? rm.rows.indexOf(row) : -1, []); }
+  idOf(row) { const rm = this.model.rowModel; return rm.getRowId(row, rm.rows && !this.go.getRowId ? (row && row.$i !== undefined ? row.$i : rm.rows.indexOf(row)) : -1, []); }
 
   /** @private an AG transaction as drishti-grid's (removes by id) */
   tx(t) {

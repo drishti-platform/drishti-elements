@@ -691,8 +691,8 @@
           rm.levels.forEach((lv) => lv.blocks.forEach((b, bi) => b.rows.forEach((r, i) => out.push(this.nodeOf(r, rm.getRowId(r, bi * rm.blockSize + i, lv.keys))))));
           return out;
         }
-        const at = filtered ? Array.from(rm.view) : rm.rows.map((r, i) => i);
-        return at.map((i) => this.nodeOf(rm.rows[i], rm.getRowId(rm.rows[i], i)));
+        const at = filtered ? Array.from(rm.view) : Array.from(rm.rows, (r, i) => i);   // (a columnar model's rows are a typed array: its map makes numbers)
+        return at.map((i) => { const row = rm.rowOf ? rm.rowOf(i) : rm.rows[i]; return this.nodeOf(row, rm.getRowId(row, i)); });                // rowOf: the row as an object on every store
       }
       columnOf(c) {
         if (!c) { return null; }
@@ -924,7 +924,7 @@
         if (!this.model.pivotMode) { this.model.setRowGroups(this.t.rowGroups); }
         if (this.grid) { this.grid.refresh(); }
       }
-      idOf(row) { const rm = this.model.rowModel; return rm.getRowId(row, rm.rows && !this.go.getRowId ? rm.rows.indexOf(row) : -1, []); }
+      idOf(row) { const rm = this.model.rowModel; return rm.getRowId(row, rm.rows && !this.go.getRowId ? (row && row.$i !== undefined ? row.$i : rm.rows.indexOf(row)) : -1, []); }
       tx(t) {
         if (t && t.addIndex !== undefined) { this.report.add('applyTransaction addIndex', 'partial', 'added rows go at the end of the data; the sort places them'); }
         return { add: (t && t.add) || [], update: (t && t.update) || [], remove: ((t && t.remove) || []).map((r) => (typeof r === 'string' ? r : this.idOf(r))) };

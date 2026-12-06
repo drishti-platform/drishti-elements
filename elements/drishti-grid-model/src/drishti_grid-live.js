@@ -86,7 +86,7 @@ export class GridLive {
     if (g.serverSide) { throw new Error('the rows are the server\'s: send a dataChanged notice (dataChanged(notice))'); }
     const before = g.pivotMode && g.answer && g.answer.incremental ? (tx.update || []).map((r) => {
       const id = g.rowModel.getRowId(r, -1), i = g.rowModel.idIndex.get(id);
-      return i === undefined ? null : { old: g.rowModel.rows[i], value: r };
+      return i === undefined ? null : { old: g.rowModel.rowOf ? g.rowModel.rowOf(i) : g.rowModel.rows[i], value: r };       // rowOf: the row as an object on every store (a columnar row is a view of the table as it was)
     }).filter(Boolean) : null;
     const res = g.rowModel.applyTransaction(tx);
     const t = this.o.now();

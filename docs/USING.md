@@ -124,6 +124,8 @@ One grid, one API; the rows' store is one option, `rowModel`. Sorting, filtering
 | `'auto'` | decided from the data: plain rows under `autoRows` rows (default 5,000), when more than half the text columns are mostly unique (over half distinct in the first 1,000 rows), or for a tree; columnar otherwise | you do not know the data in advance |
 | `'server'`, `'window'` | the server's blocks; the window of a set the server keeps current | a datasource; a live set |
 
+Pivot (also its live update by transaction), master-detail, the AG adapter's nodes and ids, and filters, sorts and groups answer the same on columnar and plain rows (one parity test runs them on both). Tree data is held by plain rows only: the default picks `'client'` for a tree and `rowModel: 'columnar'` with tree data is refused in words.
+
 The choice is visible: `gridModel.rowModelChoice` is `{requested, name, reason}` and the grid's about shows it. A transaction on columnar rows makes the columns again from the rows after it (a cost of the row count): a feed of many small changes belongs to `'window'` or to `'client'`. In Rachana the panel key is `rows:` and it sets this option.
 
 ## Moving to the fine libraries

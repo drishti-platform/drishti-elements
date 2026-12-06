@@ -194,8 +194,8 @@ export class AgEvents {
       rm.levels.forEach((lv) => lv.blocks.forEach((b, bi) => b.rows.forEach((r, i) => out.push(this.nodeOf(r, rm.getRowId(r, bi * rm.blockSize + i, lv.keys))))));
       return out;
     }
-    const at = filtered ? Array.from(rm.view) : rm.rows.map((r, i) => i);
-    return at.map((i) => this.nodeOf(rm.rows[i], rm.getRowId(rm.rows[i], i)));
+    const at = filtered ? Array.from(rm.view) : Array.from(rm.rows, (r, i) => i);   // (a columnar model's rows are a typed array: its map makes numbers)
+    return at.map((i) => { const row = rm.rowOf ? rm.rowOf(i) : rm.rows[i]; return this.nodeOf(row, rm.getRowId(row, i)); });                // rowOf: the row as an object on every store
   }
 
   /**
