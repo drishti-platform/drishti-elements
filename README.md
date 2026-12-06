@@ -18,7 +18,8 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/drishti_elements-logo-light.svg"><img src="brand/drishti_elements-logo.svg" alt="Drishti Elements" height="64"></picture></p>
 
 **Drishti Elements** is a set of plain JavaScript libraries for data-heavy screens: a grid with a pivot, charts and maps, inputs and forms, a data
-client, trees, graphs and a designer kit. No framework, no build step, no CDN, and no server needed.
+client, trees, graphs, events, whole screens painted from a ViewModel, and a designer kit. A small kernel and independent libraries: a page loads
+only the ones it uses. No framework, no build step, no CDN, and no server needed.
 
 > **Proprietary. Copyright (c) 2026 Ashutosh Sinha. All rights reserved.** This repository is visible to the public, but no licence is granted: you may
 > not copy, use, modify or distribute this code without the copyright holder's written permission. See [LICENSE](LICENSE). Third-party libraries under
@@ -48,8 +49,12 @@ Elements is **52 libraries** in 9 layers, and 9 old names that stay for one rele
 
 <!-- /libraries -->
 
-Each library is ES modules under `elements/<library>/src/` and one bundled classic script. [elements/drishti_elements.json](elements/drishti_elements.json)
-is the one list.
+Each library is ES modules under `elements/<library>/src/`, one entry, one bundled classic script, its own manifest (`drishti_library.json`), its own
+size budget and its own page in the [API reference](docs/API.md). A library requires only libraries of a lower layer, and nothing reaches into another
+library's `src/`: a guard in the gate holds both. [docs/LIBRARIES.md](docs/LIBRARIES.md) lists every library with its layer, size and requirements, what a page
+pays for the common screens and the registry points; [docs/DESIGN.md](docs/DESIGN.md#2-the-libraries) says how they fit together. The old library names
+(`drishti-core`, `drishti-grid` and the rest) are, for this release, generated packs of the libraries that replaced them: same file, same global, one
+request. They are removed in 3.8.0; [docs/USING.md](docs/USING.md#moving-to-the-fine-libraries) shows how to move.
 
 ## Quick start for a plain HTML page
 
@@ -57,11 +62,11 @@ Serve a copy of the release tree (`python3 tools/elements/cli.py dist`) from you
 
 ```html
 <link rel="stylesheet" href="/vendor/drishti/css/drishti_tokens.css">
-<script src="/vendor/drishti/elements/drishti-core/drishti_core.js"></script>
+<script src="/vendor/drishti/elements/drishti-kernel/drishti_kernel.js"></script>
 <div id="grid" style="height: 260px"></div>
 <script>
-  Drishti.elements.load('drishti-grid').then(() => {
-    new Drishti.elements.grid.Grid(document.getElementById('grid'), {
+  Drishti.elements.load('drishti-grid-view').then((grid) => {         // the grid's look, with the libraries it requires: no chart engine
+    new grid.Grid(document.getElementById('grid'), {
       columns: [{ field: 'desk', header: 'Desk' }, { field: 'pnl', header: 'P&L', type: 'number', format: 'amount0' }],
       rows: [{ desk: 'Rates', pnl: 1250000 }, { desk: 'Credit', pnl: -340000 }, { desk: 'FX', pnl: 560000 }],
       getRowId: (r) => r.desk,
@@ -78,11 +83,12 @@ The one form Elements is handed over in is the release tree, `drishti-elements-<
 
 ```bash
 python3 tools/elements/cli.py dist --out dist            # dist/drishti-elements-<version>/ and dist/drishti-elements-<version>.zip
-python3 tools/elements/cli.py pack --libs grid,chart --theme dark --out web/vendor/drishti    # or: two files with exactly the libraries you pick
+python3 tools/elements/cli.py pack --libs grid-view,chart-core --maps world,USA --theme dark --out web/vendor/drishti    # or: two files with exactly the libraries you pick
 ```
 
 It holds `elements/<library>/` (the ES modules, the bundle, the style sheet and the `.d.ts`), `css/` and `themes/`, `vendor/` (the engines and map shapes, each
-with its licence), `gallery/`, `data/`, `config/`, `brand/`, `LICENSE`, `README.md`, `CHANGELOG.md` and `drishti-elements.json` (every file's bytes and SHA-384 hash).
+with its licence), `gallery/`, `data/`, `config/`, `brand/`, `LICENSE`, `README.md`, `CHANGELOG.md`, `drishti-elements.importmap.json` and `drishti-elements.json`
+(every library's layer, requirements, size and digest, and every file's bytes and SHA-384 hash; `dist --since <earlier release>` adds what changed).
 The guides under `docs/` stay in the repository. [docs/USING.md](docs/USING.md#install-the-release-tree) shows the layout and how to serve it.
 
 ## The gallery
@@ -97,8 +103,9 @@ cd dist/drishti-elements-<version> && python3 -m http.server 8765      # then op
 
 ## Versioning
 
-One version for every library, semantic versioning, today **3.6.0** (the last release is 3.5.1; `elements` in [elements/drishti_elements.json](elements/drishti_elements.json)). What
-changed is in [CHANGELOG.md](CHANGELOG.md).
+One version for every library, semantic versioning: `elements` in [elements/drishti_train.json](elements/drishti_train.json) (the index
+[elements/drishti_elements.json](elements/drishti_elements.json) is generated from it and from the libraries' manifests). The last release is **3.6.0**; this tree
+is **3.7.0 "Modular"** in preparation: the same behaviour, cut into libraries. 3.8.0 removes the old names. What changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Browser support
 
@@ -152,20 +159,22 @@ Open the **repository root**; there is no Java here.
 
 ## Documentation
 
-Ten documents, each with one job. Every other fact has one home and is linked, not repeated.
+Each document has one job. Every other fact has one home and is linked, not repeated.
 
 | Document | What it holds |
 |---|---|
 | [README.md](README.md) | this page: what Elements is, the libraries, the release tree, building and testing, the documentation map |
 | [CHANGELOG.md](CHANGELOG.md) | what changed when, release by release; the only home of history (breaking changes and their replacements included) |
-| [docs/USING.md](docs/USING.md) | the widgets: installing the release tree, a first page, picking libraries, packing two files, theming, connecting to a server, integrity and CSP, and moving an AG Grid application |
+| [docs/LIBRARIES.md](docs/LIBRARIES.md) | every library with its layer, size and requirements; what a page pays for the common screens; the registry (generated) |
+| [docs/USING.md](docs/USING.md) | installing the release tree, a first page, picking libraries, packing two files, module mode, moving off the old names, theming, connecting to a server, integrity and CSP, and moving an AG Grid application |
 | [docs/VIEWS.md](docs/VIEWS.md) | the painter: paint a ViewModel, `<elements-view>`, live frames, datasets, the builders, the handle, options and events, states, what a view may do, maps, the page chrome (the Shell and the icon library), heading levels, table tools and the link hooks |
 | [docs/EVENTS.md](docs/EVENTS.md) | drishti-events: topics, publish and subscribe, a server, tabs, the inspector, a persistent queue |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | the shapes a host's server answers in: errors, live sets, data capabilities, Explain, pivots, the ViewModel and its live stream, the events protocol |
 | [docs/TUTORIALS.md](docs/TUTORIALS.md) | four hands-on tutorials with commands: the gallery, a grid and a whole screen, events, a two-file pack |
-| [docs/DESIGN.md](docs/DESIGN.md) | the ten libraries and the rules each keeps; how drishti-events keeps its promises; how drishti-views is built |
-| [docs/API.md](docs/API.md) | every library's functions, classes, options and events, generated from the typed JSDoc (never edited by hand) |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | designed but not built: what drishti-views may add next |
+| [docs/DESIGN.md](docs/DESIGN.md) | the libraries, their layers and the rules every library keeps; how the events library keeps its promises; how the painter is built |
+| [docs/API.md](docs/API.md) | the index of the reference, and one page per library under [docs/api/](docs/api/) (functions, classes, options, events; beside each library's `.d.ts`), generated from the typed JSDoc (never edited by hand) |
+| [docs/BENCHMARK.md](docs/BENCHMARK.md) | the one benchmark document: the method, the machine and every run (the grid at 100,000 and 1,000,000 rows); guides summarise and link here |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | designed but not built: what the painter may add next |
 
 Prepare once: `pip install -r tests/requirements.txt` and `playwright install chromium`. Windows: use `python` for `python3`; the Maven launchers need no bash (name the programs with `-Dnode=` / `-Dpython=` when they are not on the PATH). Elements needs no Java and no `~/.m2` artefact itself. The family's install order is Rachana (tag), then the tools, then Lake (tag), then Drishti; the Rachana and Lake jars land in
 `~/.m2/repository/com/ash/{rachana,lake}/` (Windows `C:\Users\<user>\.m2\repository`) (Elements itself is not a Maven artefact). The installation order, JDK 21 and the local Maven repository are described once, in [Drishti Rachana's java/README](https://github.com/drishti-platform/drishti-rachana/blob/g2/integration/java/README.md#build-and-run-in-the-ide).

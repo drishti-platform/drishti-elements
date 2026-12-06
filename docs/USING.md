@@ -15,19 +15,21 @@
 -->
 # Using Drishti Elements in your own application
 
-Drishti Elements are plain JavaScript and CSS: a grid with a pivot, charts and maps, inputs and forms, a data client, trees, graphs and a
-designer kit. No framework and no build step are needed. Every file is one you keep inside your own organisation: a copy of the release tree
-that your own web server serves. Nothing is loaded from a CDN.
+Drishti Elements are plain JavaScript and CSS: a grid with a pivot, charts and maps, inputs and forms, a data client, trees, graphs, events, whole
+screens from a ViewModel and a designer kit, in small independent libraries (the whole list, with sizes, is [LIBRARIES.md](LIBRARIES.md)). No
+framework and no build step are needed. Every file is one you keep inside your own organisation: a copy of the release tree that your own web server
+serves. Nothing is loaded from a CDN.
 
 ## Install: the release tree
 
 `python3 tools/elements/cli.py dist --out dist` writes `dist/drishti-elements-<version>/` and the same as a zip. Copy the folder to where
-your web server serves static files, for example `/vendor/drishti/`. The loader in drishti-core finds the other libraries, the style sheets and
+your web server serves static files, for example `/vendor/drishti/`. The loader in drishti-kernel finds the other libraries, the style sheets and
 the engines from the folder its own bundle was loaded from, so nothing has to be configured.
 
 ```
 drishti-elements-<version>/
-  drishti-elements.json        every library and file, with each file's bytes and SHA-384 integrity hash
+  drishti-elements.json        every library (layer, requirements, size, digest) and every file's bytes and SHA-384 integrity hash
+  drishti-elements.importmap.json   the standard import map of the libraries' entry modules, for a host that writes its own ES modules
   LICENSE  README.md  CHANGELOG.md     (the guides under docs/ stay in the repository; the gallery is the tree's live documentation)
   elements/<library>/src/*.js  ES modules (tree-shakable)
   elements/<library>/drishti_<name>.js   the bundle: a classic script, registers Drishti.elements.<name>
@@ -35,7 +37,7 @@ drishti-elements-<version>/
   elements/<library>/drishti-<name>.d.ts TypeScript declarations, generated from the typed JSDoc
   css/        the design tokens (every theme) and the components' shared sheets
   themes/     one complete sheet per theme
-  vendor/     the engines (ECharts, CodeMirror, Arrow JS), the map shapes, each with its licence
+  vendor/     the engines (ECharts, CodeMirror, Arrow JS), the map shapes (the world and every country's first-level regions), each with its licence
   gallery/    the live documentation: open gallery/drishti_gallery.html
   data/  config/  brand/  tools/elements/build.py
 ```
@@ -44,11 +46,11 @@ drishti-elements-<version>/
 
 ```html
 <link rel="stylesheet" href="/vendor/drishti/css/drishti_tokens.css">
-<script src="/vendor/drishti/elements/drishti-core/drishti_core.js"></script>
+<script src="/vendor/drishti/elements/drishti-kernel/drishti_kernel.js"></script>
 <div id="grid" style="height: 260px"></div>
 <script>
-  Drishti.elements.load('drishti-grid').then(() => {
-    new Drishti.elements.grid.Grid(document.getElementById('grid'), {
+  Drishti.elements.load('drishti-grid-view').then((grid) => {
+    new grid.Grid(document.getElementById('grid'), {
       columns: [{ field: 'desk', header: 'Desk' }, { field: 'pnl', header: 'P&L', type: 'number', format: 'amount0' }],
       rows: [{ desk: 'Rates', pnl: 1250000 }, { desk: 'Credit', pnl: -340000 }, { desk: 'FX', pnl: 560000 }],
       getRowId: (r) => r.desk,
@@ -57,32 +59,62 @@ drishti-elements-<version>/
 </script>
 ```
 
-`Drishti.elements.load` loads a library with what it requires, its style sheets and its engine, once each. As ES modules, import only what
-you use: `import { Grid } from '/vendor/drishti/elements/drishti-grid/src/drishti_index.js'`; a page that imports modules and has no core script tag
-calls `configure({ base: '/vendor/drishti/elements/' })` first. As web components: `<drishti-grid>` with its options as a property. The options of every
-component are in [API.md](API.md) and live in the gallery.
+`Drishti.elements.load` loads a library with what it requires, its style sheets and its engine, once each, fetching them together and running them in
+dependency order; it resolves with the library's API (`Drishti.elements.grid_view` holds the same). The kernel bundle is the one script a page names. As ES
+modules, import only what you use: `import { Grid } from '/vendor/drishti/elements/drishti-grid-view/src/drishti_index.js'`; a page that imports modules and
+has no kernel script tag calls `configure({ base: '/vendor/drishti/elements/' })` first. As web components: `<drishti-grid>` with its options as a property.
+The options of every component are in the [reference](API.md) (a page per library) and live in the gallery.
+
+**Module mode.** A host that is ES modules throughout (and one that adopts the style sheets into shadow roots itself) asks the loader for modules:
+`Drishti.elements.kernel.configure({ mode: 'module', styles: 'none' })`. `load('drishti-grid-view')` is then `import()` of the library's entry module (its
+address from the loader's table, stamped with the version), the module graph orders the run, and with `styles: 'none'` no `<link>` is added. The default is
+the classic mode above (`mode: 'classic'`, `styles: 'link'`). The vendored engines (ECharts, CodeMirror) are classic scripts and load once in either mode.
+`drishti-elements.importmap.json` (with its SHA-256 for a `script-src` policy, printed by `dist`) is the same table in the standard import-map form, for a host
+that writes `import { Grid } from '@drishti/elements/grid-view'` itself; a browser takes an import map only inline, so the loader does not read the file.
 
 ## Pick libraries: two files
 
-| You want | Libraries |
-|---|---|
-| tables, a pivot, export | `grid` |
-| charts and maps | `chart` |
-| date pickers, multi-select, forms, the code editor, split panes, tabs, a searchable grouped list, a column-mapping table | `inputs` |
-| paged, server-side or live rows, Arrow | `data` (with `grid`) |
-| hierarchies, networks | `tree`, `graph` |
-| the layout canvas, inspector and YAML pane of an editor | `designer` |
-| events in the page, across tabs and with a server | `events` ([EVENTS.md](EVENTS.md)) |
-| whole screens from a ViewModel | `views` ([VIEWS.md](VIEWS.md)) |
+A page asks for the libraries of the screen it draws; each brings what it requires (the sizes of the common screens are in
+[LIBRARIES.md](LIBRARIES.md#what-a-page-pays)).
 
-`python3 tools/elements/cli.py pack --libs grid,chart --theme dark --out web/vendor/drishti` writes `drishti-elements.js` and
-`drishti-elements.css` with exactly those libraries and what they require (deepest first), and `drishti-elements-pack.json` with the SHA-384 of each.
-`--no-engines` leaves ECharts out when the page loads its own first; `--maps` copies the map shapes beside the files; drishti-inputs' code editor reads
-CodeMirror from `vendor/codemirror/` beside the packed files, which the pack writes when inputs is packed.
+| You want | Libraries to ask for |
+|---|---|
+| a table of a page's own data, sorted and filtered, with no grid | `tables` |
+| a grid, a pivot, export, editing | `grid-view` (its engine is `grid-model`; the adapter is `grid-ag`, live rows `grid-live`) |
+| a million rows: columns held as typed arrays, a window the server keeps current, a pager | `grid-columnar`, `grid-window` (`rowModel: 'columnar'`, `'window'`, option `pagination`; measured in [BENCHMARK.md](BENCHMARK.md)) |
+| charts | `chart-core` (the other kinds: `chart-kinds`; Vega-Lite: `chart-vega`; a report's charts: `chart-report`) |
+| maps | `chart-maps` (and the shapes, see `--maps` below) |
+| date pickers, forms, the filter bar, the code editor, the approval panel | `inputs-dates`, `inputs-forms`, `inputs-filters`, `inputs-code`, `inputs-approval`; the everyday controls are `inputs-core` |
+| paged, server-side or live rows, Arrow | `data-core`, and `data-rdp` for the Data Protocol client |
+| hierarchies: an org chart, a sunburst; the indented tree with measures; spans, sequence diagrams | `tree-core`; `tree-grid`; `tree-spans`, `tree-sequence` |
+| networks | `graph-core` (an adjacency table: `graph-table`) |
+| the layout canvas, inspector and YAML pane of an editor | `designer` |
+| events in the page, across tabs and with a server | `events-core`, `events-link` ([EVENTS.md](EVENTS.md)) |
+| whole screens from a ViewModel | `views-core` and `views-kinds`, with `views-shell`, `views-pages`, `views-board` ... as the screens need ([VIEWS.md](VIEWS.md)) |
+| the application shell, command line, dock | `app` |
+
+```
+python3 tools/elements/cli.py pack --libs grid-view,chart-maps --maps world,USA,CAN --theme dark --out web/vendor/drishti
+```
+
+writes `drishti-elements.js` and `drishti-elements.css` with exactly those libraries and what they require (deepest first), and
+`drishti-elements-pack.json` with the SHA-384 of each file and what is inside. Names are short or full (`grid-view` or `drishti-grid-view`).
+
+| Option | Does |
+|---|---|
+| `--libs a,b` | the libraries and what they require; `all` is every library |
+| `--with-uses` | also packs what the libraries may load at run time by name (their `uses`) and the providers of every registry point they `need`: the painter's parts, a tree's grid layout, the inspector's grid |
+| `--maps GROUPS` | copies the map shapes beside the files: the groups `world` (countries and points) and one per country by its three-letter code (`--maps world,USA,CAN`; `--maps list` prints every group); no value or `all` is every shape (7.7 MB) |
+| `--theme NAME` | one theme on `:root` (`dark`, `light` or a theme's name); default every theme |
+| `--no-engines` | leaves ECharts out when the page loads its own first |
+| `--data` | the two shared tables a server formats with, under `data/` |
+
+The code editor reads CodeMirror from `vendor/codemirror/` beside the packed files, which the pack writes when `inputs-code` is packed. A page that mixes a pack and a fine bundle of the same
+library keeps the first one registered.
 
 ## Moving to the fine libraries
 
-3.7.0 cuts each of the ten libraries into smaller ones (a page loads only what it uses). Nothing breaks: every old name is still a file, a
+3.7.0 cuts each of the nine big libraries (core, inputs, chart, grid, data, events, tree, graph, views) into smaller ones (a page loads only what it uses). Nothing breaks: every old name is still a file, a
 `Drishti.elements.<name>` and a `load()` name, generated as a pack of the fine libraries that replaced it, so a page may mix old and new names while
 it moves. 3.8.0 removes the packs. To find what a folder (a page, a host, its tests) must change:
 
@@ -136,8 +168,8 @@ The names, generated from the manifests (a library marked planned is named by th
 
 ## Theming
 
-Every colour, size, radius, layer and density of every component is a CSS custom property of drishti-core's token set. The one file is
-`css/drishti_tokens.css`; `python3 tools/elements/build.py` writes the themes' table of drishti-core (`drishti_theme-table.js`) from it, and
+Every colour, size, radius, layer and density of every component is a CSS custom property of drishti-kernel's token set. The one file is
+`css/drishti_tokens.css`; `python3 tools/elements/build.py` writes the themes' table of drishti-kernel (`drishti_theme-table.js`) from it, and
 `tools/elements/dist.py` writes one complete sheet per theme to `themes/`.
 
 ### The tokens
@@ -161,7 +193,7 @@ Components that draw something carry a `@media print` block and a `@media (force
 
 - **Every theme, switched at run time**: load `css/drishti_tokens.css` and set `data-theme` on `<html>`: `terminal` (the default, dark), `light`,
   `blue`, `green`, `wallstreet`, `crimson`, `crimson-dark`, `terminal-green`, `terminal-crimson` or `terminal-blue`. Without the attribute the default
-  theme is used, and the light one when the reader's system prefers light. `Drishti.elements.core.setTheme('light')` does the same from code.
+  theme is used, and the light one when the reader's system prefers light. `Drishti.elements.kernel.setTheme('light')` does the same from code.
 - **One theme, fixed**: `themes/drishti-theme-<name>.css`, or `python3 tools/elements/cli.py pack --theme <name>` (`dark` and `light` name the
   default dark and the first light theme): every token on `:root`, no attribute needed.
 
@@ -194,18 +226,24 @@ loads them by the same rules.
 
 Two libraries have a guide of their own:
 
-- **[EVENTS.md](EVENTS.md)**: drishti-events, topics, publish and subscribe, a server over SSE or WebSocket, one connection for all tabs, the inspector, a queue that survives a reload.
-- **[VIEWS.md](VIEWS.md)**: drishti-views, the painter: paint a ViewModel, the `<elements-view>` element, live frames, datasets, the builders, and maps.
+- **[EVENTS.md](EVENTS.md)**: the events libraries (`events-core`, `events-link`, `events-inspector`, `events-mock`): topics, publish and subscribe, a server over SSE or WebSocket, one connection for all tabs, the inspector, a queue that survives a reload.
+- **[VIEWS.md](VIEWS.md)**: the painter (`views-spec`, `views-core`, `views-kinds` and the page libraries): paint a ViewModel, the `<elements-view>` element, live frames, datasets, the builders, and maps.
 
 ## Versions and integrity
 
-One semantic version for every library, `elements` in `elements/drishti_elements.json`; what changed is in [../CHANGELOG.md](../CHANGELOG.md). The
-same sources make the same bytes, so a hash changes only with the code. `drishti-elements.json` holds each file's integrity hash for
-subresource integrity:
+One semantic version for every library (`elements` in `elements/drishti_train.json`, carried by the generated `elements/drishti_elements.json`); what changed
+is in [../CHANGELOG.md](../CHANGELOG.md). The same sources make the same bytes, so a hash changes only with the code. `drishti-elements.json` holds each
+file's integrity hash for subresource integrity:
 
 ```html
-<script src="/vendor/drishti/elements/drishti-core/drishti_core.js" integrity="sha384-..." crossorigin="anonymous"></script>
+<script src="/vendor/drishti/elements/drishti-kernel/drishti_kernel.js" integrity="sha384-..." crossorigin="anonymous"></script>
 ```
+
+The same file describes every library, so a host can pick and cache them: its `layer`, `requires`, `uses`, `needs` and `provides`, the release it first
+shipped in (`since`) and its `stability`, its bundle's `bundleBytes` and `bundleIntegrity`, and the `files`, `bytes` and one `digest` of its whole folder: a
+host that caches a library by its digest fetches it again only when one of its files moved. `python3 tools/elements/cli.py dist --since <an earlier
+release: its drishti-elements.json, its folder or its zip>` adds `changedSince`: the libraries `added`, `changed`, `unchanged` and `removed` since that
+release, worked out from the file hashes, so a host sees exactly which libraries moved.
 
 ## Content-Security-Policy
 
@@ -214,48 +252,46 @@ tests run under `default-src 'self'; script-src 'self'; style-src 'self'; img-sr
 
 ## Moving an AG Grid application
 
-An application written for AG Grid Enterprise's pivoting, row grouping, server-side row model or tree data moves to drishti-grid by
-changing the call that makes its grid. drishti-grid's **AG Grid-style adapter** takes the application's grid options in AG Grid's option
-shapes, gives it a drishti-grid, and answers the grid API calls and events the application already makes. The grid the person sees is
-drishti-grid: its own look, layouts, densities, keyboard, Explain and non-additive totals.
+An application written for AG Grid Enterprise's pivoting, row grouping, server-side row model or tree data moves to the grid by
+changing the call that makes its grid. The **AG Grid-style adapter** (`drishti-grid-ag`) takes the application's grid options in AG Grid's option
+shapes, gives it a grid, and answers the grid API calls and events the application already makes. The grid the person sees is
+the Drishti grid (`drishti-grid-view`): its own look, layouts, densities, keyboard, Explain and non-additive totals.
 
-**Drishti Elements never uses AG Grid.** The adapter is a translation layer inside drishti-grid, written from AG Grid's public documentation of
+**Drishti Elements never uses AG Grid.** The adapter is a translation layer beside the grid, written from AG Grid's public documentation of
 its option and API shapes only: no AG Grid code, package, type files, CSS, class names or look. Your application stops loading AG Grid.
 The adapter's API (`createGridFromAgOptions`, `AgGridApi`, the filter translation, the server helpers) is in
-[API.md](API.md#drishti-grid); its design is in [DESIGN.md](DESIGN.md#6-drishti-grid).
+[its reference page](api/drishti-grid-ag.md); the grid's design is in [DESIGN.md](DESIGN.md#6-the-grid).
 
 ### Step by step
 
-1. **Load drishti-grid instead of AG Grid.** Remove the AG Grid package, its script and its style sheets. Add Drishti's theme tokens,
-   the grid's style sheet and the two bundles (no npm, no CDN: the files are served from a copy of the release tree, or copied with
-   your application):
+1. **Load the Drishti grid instead of AG Grid.** Remove the AG Grid package, its script and its style sheets. Add Drishti's theme tokens, the
+   kernel and ask the loader for the adapter, which brings the grid and what it requires, with their style sheets (no npm, no CDN: the files are
+   served from a copy of the release tree, or copied with your application):
 
    ```html
    <link rel="stylesheet" href="/css/drishti_tokens.css">
-   <link rel="stylesheet" href="/elements/drishti-inputs/drishti_inputs.css">
-   <link rel="stylesheet" href="/elements/drishti-grid/drishti_grid.css">
-   <script src="/elements/drishti-core/drishti_core.js"></script>
-   <script src="/elements/drishti-inputs/drishti_inputs.js"></script>   <!-- the grid's choices are drishti-inputs' Select -->
-   <script src="/elements/drishti-grid/drishti_grid.js"></script>
+   <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+   <script>Drishti.elements.load('drishti-grid-ag').then((ag) => { /* ag.createGridFromAgOptions(...) */ });</script>
    ```
 
-   or, as ES modules: `import { createGridFromAgOptions } from '/elements/drishti-grid/src/drishti_index.js';`
+   or, as ES modules: `import { createGridFromAgOptions } from '/elements/drishti-grid-ag/src/drishti_index.js';`, or two packed files
+   (`pack --libs grid-ag`).
 
 2. **Change the one call that makes the grid.** Keep `gridOptions` as it is:
 
    ```js
    // before: const api = agGrid.createGrid(document.getElementById('grid'), gridOptions);
-   const api = Drishti.elements.grid.createGridFromAgOptions(document.getElementById('grid'), gridOptions);
+   const api = Drishti.elements.grid_ag.createGridFromAgOptions(document.getElementById('grid'), gridOptions);
    ```
 
-   `api` answers the calls your code makes (`api.setGridOption`, `api.applyTransaction`, `api.exportDataAsExcel` ...). drishti-grid's own
+   `api` answers the calls your code makes (`api.setGridOption`, `api.applyTransaction`, `api.exportDataAsExcel` ...). the grid's own
    objects are `api.grid` (the drawn grid) and `api.model` (its engine), for anything beyond AG Grid's shapes.
 
-3. **Read the report.** Every option the adapter does not take in full is named once in the browser's console with drishti-grid's way,
+3. **Read the report.** Every option the adapter does not take in full is named once in the browser's console with the grid's way,
    and `api.reportUnsupported()` lists them (`{option, state, words}`; state `partial`, `unsupported`, `no-op` or `unknown`). Work
    through the list; nothing is ignored silently.
 
-4. **Give the element a height.** drishti-grid scrolls its rows virtually inside its element (a million rows cost nothing), so the
+4. **Give the element a height.** the grid scrolls its rows virtually inside its element (a million rows cost nothing), so the
    element needs a height, as AG Grid's did. `domLayout: 'autoHeight'` sizes it from the row count when the grid is drawn.
 
 5. **Mark non-additive measures.** A measure whose total is not the sum of its rows (VaR, expected shortfall, a ratio, a distinct
@@ -264,7 +300,7 @@ The adapter's API (`createGridFromAgOptions`, `AgGridApi`, the filter translatio
    answers them.
 
 6. **Choose the look** with the `drishti` option, the one key the adapter adds: `drishti: { layout: 'panel' | 'wells' | 'terminal',
-   density: 'comfortable' | 'compact' | 'terminal', title, explain, serverPivot, download, conditionalFormats }`. Any drishti-grid option
+   density: 'comfortable' | 'compact' | 'terminal', title, explain, serverPivot, download, conditionalFormats }`. Any grid option
    may go there ([API.md](API.md), `GridOptions` and `GridViewOptions`). A `sideBar` gives the `panel` layout, the nearest to AG Grid's
    tool panel.
 
@@ -292,7 +328,7 @@ const gridOptions = {
   drishti: { serverPivot: (body, signal, rows) => fetch('/api/pivot/query', { method: 'POST', body: JSON.stringify(body), signal }).then((r) => r.json()) },
 };
 // before: agGrid.createGrid(el, gridOptions)
-const api = Drishti.elements.grid.createGridFromAgOptions(el, gridOptions);
+const api = Drishti.elements.grid_ag.createGridFromAgOptions(el, gridOptions);
 ```
 
 **The server-side row model.** The datasource is the one your server already answers.
@@ -310,14 +346,14 @@ const gridOptions = {
   columnDefs: [{ field: 'desk', rowGroup: true }, { field: 'region', pivot: true }, { field: 'mtm', aggFunc: 'sum' }],
   pivotMode: true,
 };
-const api = Drishti.elements.grid.createGridFromAgOptions(el, gridOptions);   // was agGrid.createGrid(el, gridOptions)
+const api = Drishti.elements.grid_ag.createGridFromAgOptions(el, gridOptions);   // was agGrid.createGrid(el, gridOptions)
 api.refreshServerSide({ purge: true });                                          // as before
 ```
 
 **Tree data.**
 
 ```js
-const api = Drishti.elements.grid.createGridFromAgOptions(el, {
+const api = Drishti.elements.grid_ag.createGridFromAgOptions(el, {
   treeData: true,
   getDataPath: (data) => data.orgPath,
   autoGroupColumnDef: { headerName: 'Organisation' },
@@ -331,11 +367,11 @@ const api = Drishti.elements.grid.createGridFromAgOptions(el, {
 
 The table is generated from the adapter's own mapping (`AG_MAPPING` in `drishti_grid-ag-map.js`), so it is what the code does. States:
 **mapped** (same meaning), **partial** (mapped, with a difference the browser's console names), **unsupported** (named in the console, with
-drishti-grid's way), **no-op** (nothing to set: drishti-grid does it always).
+the grid's way), **no-op** (nothing to set: the grid does it always).
 
 <!-- ag-mapping: generated by tools/docs/elements_api.py from drishti_grid-ag-map.js; do not edit -->
 
-| AG Grid Enterprise option (public API shape) | State | drishti-grid |
+| AG Grid Enterprise option (public API shape) | State | The Drishti grid |
 |---|---|---|
 | `columnDefs`: `field`, `colId`, `headerName`, `headerTooltip`, `children` (column groups) | mapped | the column definition: `field`, `id`, `header`, `description`; a group's heading is `group` (nested groups joined with ›) |
 | `defaultColDef`, `columnTypes`, colDef `type` (`numericColumn`, your own types), `cellDataType` | mapped | merged under each column; `numericColumn` or a number in the first row makes `type: 'number'` |
@@ -389,7 +425,7 @@ Not covered in version 1: integrated charts (use drishti-chart on a range), AG G
 
 The adapter keeps AG Grid's meaning where it can. These are the differences a person or a test will notice:
 
-| Area | AG Grid | drishti-grid through the adapter |
+| Area | AG Grid | The Drishti grid through the adapter |
 |---|---|---|
 | Look | AG Grid's themes | Drishti's theme tokens, three layouts (`wells` by default, `panel` with a `sideBar`, `terminal`) and three densities; light and dark |
 | The wells | the row group and pivot panels appear when asked (`rowGroupPanelShow`) | the `wells` layout always shows the four wells above the grid; `drishti: { layout: 'panel' }` puts them in a side panel |
@@ -401,7 +437,7 @@ The adapter keeps AG Grid's meaning where it can. These are the differences a pe
 | Headings of values | `sum(MTM)` | `MTM` for a sum, `MTM (average)` for the others; `suppressAggFuncInHeader` keeps the column's heading alone |
 | Column flex | follows the grid's width | shares the width once when drawn and on `sizeColumnsToFit()` |
 | Row height | any pixel height | the nearest density (22, 28 or 36 px) |
-| Filters | a filter component per column | drishti-grid's filter by the column's type (text, number, date, set, blank), one condition a column (or between); the model is translated both ways |
+| Filters | a filter component per column | the grid's filter by the column's type (text, number, date, set, blank), one condition a column (or between); the model is translated both ways |
 | Row nodes | the full RowNode | `{id, data, rowIndex, group, key, level, expanded, isSelected(), setSelected()}` |
 | Events | AG Grid's event objects | the AG names with `type`, `api`, `context` and the fields applications read (`data`, `node`, `value`, `column`, `colDef`, `rowIndex`, `oldValue`, `newValue`, `expanded`) |
 | Export | CSV and Excel with styles | CSV, and an Excel workbook with values, number formats and outline levels (`exportDataAsExcel`); a server's own export can add formulas and provenance |
@@ -419,8 +455,8 @@ the member.
 Rows come in blocks of `cacheBlockSize` (default 100) as they scroll into view; a sort or filter change aborts what is in flight. Open
 groups ask their own level (`groupKeys`). `api.refreshServerSide({route, purge})` asks again (one level and those under it, or all).
 
-**Pivot mode.** drishti-grid draws a pivot from one answer per open level, so in pivot mode the adapter asks your datasource for each
-level whole (`startRow` 0, `endRow` 100,000): the top level, then each open member's level (`groupKeys`), as drishti-grid's pivot
+**Pivot mode.** the grid draws a pivot from one answer per open level, so in pivot mode the adapter asks your datasource for each
+level whole (`startRow` 0, `endRow` 100,000): the top level, then each open member's level (`groupKeys`), as the grid's pivot
 opens them. Each answer's rows carry the pivot result fields; `pivotResultFields` names them, keys joined by
 `serverSidePivotResultFieldSeparator` (default `_`) and the value column's id last (`EMEA_EUR_mtm`). The grand total row
 (`grandTotalRow`) is one more request with no `rowGroupCols`; the row totals (`pivotRowTotals`) one more per level with no `pivotCols`.
@@ -429,18 +465,18 @@ level.
 
 ### Options not covered
 
-Every option below is named in the console when an application gives it, with drishti-grid's way, and listed by
+Every option below is named in the console when an application gives it, with the grid's way, and listed by
 `api.reportUnsupported()`. The table of [What maps](#what-maps) lists them by state; the ways in short:
 
-- **Integrated charts** (`enableCharts`): select a range and use the context menu's Chart the range (drishti-chart).
+- **Integrated charts** (`enableCharts`): select a range and use the context menu's Chart the range (the chart).
 - **Master-detail** (`masterDetail`): a second grid beside the first, or `drishti: { drillThrough }` for the rows behind a cell.
-- **Cell renderers, editors, header components, overlays**: drishti-grid draws its cells (format with `valueFormatter`, colour with
+- **Cell renderers, editors, header components, overlays**: the grid draws its cells (format with `valueFormatter`, colour with
   `cellClass`, `cellStyle` or conditional formats) and edits by type.
 - **Pagination**: virtual scrolling reaches every row without pages.
 - **Theming** (`theme`, AG Grid's CSS classes): Drishti's theme tokens and densities.
 - **The viewport row model**: the server-side row model.
 - **`processPivotResultColDef`**: format a measure with its column's `valueFormatter`.
-- **Context and column menus of your own** (`getContextMenuItems`, `getMainMenuItems`): drishti-grid's menus.
+- **Context and column menus of your own** (`getContextMenuItems`, `getMainMenuItems`): the grid's menus.
 
 An option the adapter does not know at all is reported as `unknown`. A string expression in `valueGetter`, `valueFormatter` or
 `cellClassRules` is refused (give a function).

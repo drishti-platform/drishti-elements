@@ -16,33 +16,71 @@
 # Design
 
 How Drishti Elements is built and the rules it keeps. How to use it is [USING.md](USING.md); every option and call is in the generated
-[API.md](API.md); every component is live in the gallery.
+[reference](API.md); the libraries and their sizes are in [LIBRARIES.md](LIBRARIES.md); every component is live in the gallery.
 
 ## 1. One implementation of each thing
 
 An application that grows screen by screen collects a grid per screen, a chart wrapper per chart, a number formatter per file, each with its own
-keyboard, accessibility, bugs and look. Drishti Elements is one implementation of each: ten libraries, each with one job, and a guard that stops
-a second copy from growing beside them (section 11).
+keyboard, accessibility, bugs and look. Drishti Elements is one implementation of each, in libraries that each have one job and that a page loads one by one,
+and a guard that stops a second copy from growing beside them (sections 2 and 11).
 
-## 2. The ten libraries
+## 2. The libraries
 
-| Library | What it is | Requires |
-|---|---|---|
-| **drishti-core** | formats, theme tokens and the theme switch, the API client, the event bus, accessibility helpers, resize, the keymap, dialogs, drawers, toasts, the state kit, the command palette, the dock, the filter model every library shares, the loader | none |
-| **drishti-inputs** | date and range pickers with holiday calendars, the switch, the tree picker, the multi-select, the combobox, forms from a schema with four eyes, the filter bar, the code editor, the formula input | core |
-| **drishti-chart** | one engine-neutral spec over the vendored ECharts, the general kinds, the maps, the card and studio modes, Explain on any mark, the data table, export, linked selection, live updates, Vega-Lite translated into the spec | core, inputs |
-| **drishti-grid** | the grid and its pivot in three layouts, tree data, ranges, cell editing, the live-set mode, export, the AG Grid-style adapter | core, inputs, chart |
-| **drishti-data** | one data-source contract (memory, REST pages, server-side rows, Arrow, live), the Arrow client | core |
-| **drishti-events** | events in the page, across tabs and with a server (WebSocket, Server-Sent Events): topics with wildcards, publish and subscribe, request and reply, streams, routes, reconnect and resume; the one home of every connection to a server | core |
-| **drishti-tree** | hierarchies in four modes of one component: the tree grid, the org chart, the sunburst, the icicle; measures with non-additive ones asked of the host; an edit mode that proposes moves; the outline of an authoring screen; and the spans component, one time axis for a trace, a Gantt chart and a timeline | core, inputs, grid |
-| **drishti-graph** | networks on a canvas for thousands of nodes: force, layered, radial, circular and grouped layouts, paths, groups, selection, an adjacency table | core, inputs, grid |
-| **drishti-designer** | the designer kit: the layout canvas over a layout model, palette, inspector, outline, YAML pane, undo and redo on one command stack, the designer shell | core, inputs, tree |
-| **drishti-views** | whole screens from a ViewModel: the specification's validator (contract 1.x, a pinned copy of drishti-rachana's schema), the painter (the screen, the panels' frames and states, the layout, every kind of contract 1, the frames of the live stream conflated, a live stream over drishti-events), the datasets of contract 1.1 (inline, by name, Arrow, pages, a server-side row model; rows patches by key) and the kinds that read them (`grid` on drishti-grid, `tree` on drishti-tree, `chart` on drishti-chart over a derived read), map points as bubbles, `<elements-view>`, the builders of views and frames and `sse()`, and the registry of panel kinds; a library (drishti-grid, drishti-tree, drishti-chart, drishti-graph, drishti-data) is loaded only for a view that needs it | core |
+Elements is a small **kernel** and independent **libraries**. The list, with each library's layer, size and requirements, is generated from the
+manifests in [LIBRARIES.md](LIBRARIES.md), and each library's calls are on its page under [api/](api/); this section says how they fit together.
 
-A library that draws a choice draws it with drishti-inputs' `Select`, so the grid, the chart, the graph and the tree require inputs. Nothing
-depends on a host: a library names no host route and needs no host page (section 4).
+**A library is the one unit.** A folder `elements/drishti-<name>/` with its modules under `src/`, **one entry** (`src/drishti_index.js`, the only door), one
+bundled classic script, its own manifest (`drishti_library.json`), its own style sheet when it draws, its own byte budget, its `.d.ts` and its page in the
+reference. There is no second kind of unit: what were lazy parts of a library (the shell, the approval panel, the sequence diagram, the inspector, the icon
+set) are libraries that load when a page asks for them.
 
-### The spans component (drishti-tree)
+**Families.** A family shares a prefix; the first library of a family is the one to ask for.
+
+| Family | What it holds |
+|---|---|
+| Foundation | the **kernel** (base path, element maker, events, theme tokens, dialogs and toasts, the loader and the registry; it imports nothing), `values` (formats, parsing, the filter model, aggregation, restricted values, states, the as-of value), `visual` (tone and ramp colours, sparkline, Explain's drawing, the figure tile, the bullet bar), `keys`, `resize`, `app` (the shell, command line and palette, dock, as-of control, API client, route state, tour) and `icons` |
+| Inputs | `inputs-core` (the everyday controls and `Select`), `-dates`, `-forms`, `-filters`, `-code` (the code editor over the vendored CodeMirror), `-approval` |
+| Tables and grid | `tables` (a page's own tables without a grid), `grid-model` (the engine: columns, row models, pivot, selection, export; draws nothing, runs in Node and in a worker), `grid-view` (the look), `grid-columnar` and `grid-window` (row models for very large sets), `grid-ag` (the AG Grid-style adapter), `grid-live` (live sets) |
+| Chart and maps | `chart-core`, `-kinds`, `-panels` (the painter's charts), `-vega`, `-report`, `maps` (projections, regions, the shape loader) and `chart-maps` |
+| Tree, graph | `tree-core`, `-grid`, `-spans`, `-sequence`, `-decomposition`; `graph-core`, `graph-table` |
+| Data, events | `data-core`, `data-rdp`; `events-core`, `-link`, `-inspector`, `-mock` |
+| Views | `views-spec` (the contract: schema, validator, builders; no DOM), `views-core` (the painter), `views-kinds`, and the page libraries `-shell`, `-pages`, `-overlays`, `-makers`, `-tabletools`, `-threads`, `-board`, `-dense` |
+| Designer | `designer` |
+
+**The direction.** Every library has a **layer**: 0 when it requires nothing, otherwise one more than the highest layer it requires, and it requires only
+libraries of a lower layer, so the graph has no cycle. The kernel is the lowest; a **core**, a **model** or a **spec** library (`tree-core`, `grid-model`,
+`views-spec`) names none of its own family's features. A library imports another only through that library's entry and only one it requires; nothing
+reaches into another library's `src/`. A library that draws a choice draws it with `inputs-core`'s `Select`, so a chart, a graph or a tree requires
+`inputs-core` and nothing larger. Nothing depends on a host: a library names no host route and needs no host page (section 4).
+
+**How a library reaches a feature it does not name: the registry.** The kernel holds a registry of points. A feature library **provides** a name at a point
+(`tree-grid` provides `grid` at `tree.layout`; `views-shell` provides `shell` at `views.part`; `inputs-dates` provides `DatePicker` at `inputs.widget`) when it
+loads, and a core library **needs** the point and asks it by name (`need(point, name)`), so `tree-core` draws a grid layout when the page has loaded `tree-grid` and
+says so in words when it has not. A library may also **use** a library of another family it loads on first use by name (`views-core` loads `chart-core` when a view
+has a chart panel). `requires`, `uses`, `needs` and `provides` are all in the manifest, so the guard, the pack and the loader read the same facts; the loader's table
+of providers is generated from them. `provide` and `need` are the kernel's; a host library uses the same registry.
+
+**What a manifest holds.** `name`, `title`, `summary`, `entry`, `requires`, `uses`, `needs`, `provides`, the sheets (`css`), a vendored engine (`scripts`), run-time
+folders (`assets`), worker files (`workers`), the custom elements it defines (`elements`), the byte `budget`, and the release it first shipped in (`since`) and
+its `stability`. There is **no version field**: one Elements version covers every library (section 10). `elements/drishti_elements.json` is generated from the
+manifests (a hand edit is a stale file); the build, the distribution, the pack, the declarations, the reference and the budget test read through one reader
+(`tools/elements/manifest.py`).
+
+**The old names.** `drishti-core`, `-inputs`, `-chart`, `-grid`, `-data`, `-events`, `-tree`, `-graph` and `-views` are generated **packs** for this release: one file
+holding the libraries that replaced them, at the same path with the same global, so a page written for 3.6.0 loads unchanged. A pack of a name that is already
+registered keeps the first registration. They are removed in 3.8.0; [USING.md](USING.md#moving-to-the-fine-libraries) shows the scan that finds what to change.
+
+**Loading.** A page names the kernel's bundle; `load('<library>')` adds every script of the closure at once (fetched together, run in dependency order) and the
+sheets once each. A host of ES modules asks for module mode (`configure({ mode: 'module', styles: 'none' })`): `load` is then `import()` of the library's entry.
+`pack` writes the closure of the libraries a host names as two files, and `--with-uses` adds what they may load by name.
+
+**What keeps it so** (static checks in the gate, `tests/test_elements_modules.py`): the requirements are a DAG that respects the layers; an import crosses a library
+only through its entry and only to a library it requires; no file names another library's internal path; every library a library names at run time is declared and
+its registry points are listed; no API is taken from a global; the kernel imports nothing; nothing requires an old name; and the same function body is not written
+twice. Each guard is shown to catch a planted violation. A minimal page per library (`gallery/drishti_minimal.html`) loads one library alone under the strict
+Content-Security-Policy and checks what it did to the page.
+
+### The spans component (drishti-tree-spans)
 
 One component draws everything that is a row with a start and an end on a shared time axis. A span is `{id, parent, label, kind, start, end,
 status, after, markers, values}`; the host's words (kind, status) are never named by the library, a status word becomes a tone through
@@ -54,15 +92,15 @@ has none of its own; a non-additive one, marked with a lozenge, is never summed)
 layout of a window in pixels, and `table()`. The view (`Spans`, `<drishti-spans>`) draws a virtual treegrid of names (only the rows in view are
 made), the axis as one SVG, the toolbar and a table of the same spans in a disclosure as the text alternative. Keys: arrows walk, Right and Left
 open, close and go up, Enter selects, `+` and `-` zoom, `c` cuts at the span's start, `x` removes the cut, Shift+PageUp and Shift+PageDown pan; a
-drag on the axis pans, a click puts the cut line, Ctrl+wheel zooms. A restricted label or figure is drawn by drishti-core's `maskChip` and written
+drag on the axis pans, a click puts the cut line, Ctrl+wheel zooms. A restricted label or figure is drawn by drishti-values' `maskChip` and written
 as "Restricted (<word>)" in the table. Events: `select`, `openChanged`, `modeChanged`, `windowChanged`, `cutChanged` (DOM events
 `drishti:spans-<name>`). Colours are tokens, positions go through CSSOM: nothing is inline, so a strict CSP holds. Run compare and the registered
 views kind come after this (ELM-025, RCH-008).
 
-### The sequence component (drishti-tree, part `sequence`)
+### The sequence component (drishti-tree-sequence)
 
-A sequence diagram of participants (lifelines) and events (an arrow from one to another, or on itself), as a lazy part of drishti-tree:
-`loadPart('drishti-tree', 'sequence')` gives `Sequence`, `SequenceModel` and defines `<drishti-sequence>`. It shares spans' `spanTime` and
+A sequence diagram of participants (lifelines) and events (an arrow from one to another, or on itself), as a library a page loads when it draws one:
+`load('drishti-tree-sequence')` gives `Sequence`, `SequenceModel` and defines `<drishti-sequence>`. It shares spans' `spanTime` and
 `axisTicks` (no second time parser). Words are the host's: `kinds` (`label`, the head `glyph`, and `opens` / `closes` which mark an activation
 bar: never inferred from words) and `statuses` (`label`, `tone`, `line` solid / dashed / dotted, `end` arrow / cross / none): a status is drawn by
 line style and end, never by colour alone, and survives forced colours. `axis: 'ordinal'` gives equal steps in time order (ties by input order);
@@ -75,11 +113,11 @@ carries `{id, event, link}`), `C` the next critical event, `+` and `-` zoom, `T`
 `live.throttleMs`; a reader at the bottom follows, any other gets an "N new" button and no jump. Events: `select`, `axisChanged`, `groupChanged`,
 `windowChanged` (DOM events `drishti:sequence-<name>`). Class prefix `dq-`.
 
-**Tree: status chips, notices, children over a table** (drishti-tree). A node's status word (the node's `status` field, or `statusField`; the host's word) is drawn
+**Tree: status chips, notices, children over a table** (drishti-tree-core). A node's status word (the node's `status` field, or `statusField`; the host's word) is drawn
 as a chip beside its label in the tree grid, the org chart and the outline: the word is always shown, its tone comes from `statusTones` (a word not named is
 muted), and a node without one has no chip (`nodeStatus`). `notices` is the card chrome's one polite status line (`setNotices` replaces them). `rdpChildren(source,
 {parent, key?})` is a `loadChildren` over a Data Protocol table: children are the rows whose parent column holds the node's id (an exact set filter), the top
-level (`.root()`) the rows whose parent column is blank; the source is passed in and drishti-tree imports nothing of drishti-data.
+level (`.root()`) the rows whose parent column is blank; the source is passed in and drishti-tree-core imports nothing of the data libraries.
 
 ## 3. The rules every library keeps
 
@@ -91,7 +129,7 @@ level (`.root()`) the rows whose parent column is blank; the source is passed in
 - **Vendored, never a CDN.** Engines (ECharts, CodeMirror, Arrow JS) and map shapes live under `vendor/` with their licences, listed in
   `vendor/VENDOR.md`.
 - **Files under 2,000 lines**; object-oriented, configuration-driven, one namespace on `window` (`Drishti.elements`).
-- **The theme is CSS custom properties** from drishti-core's tokens ([the Theming section of USING.md](USING.md#theming)); light and dark, three **densities** (comfortable,
+- **The theme is CSS custom properties** from drishti-kernel's tokens ([the Theming section of USING.md](USING.md#theming)); light and dark, three **densities** (comfortable,
   compact, terminal) shared by every component. Colours come from tokens only.
 - **Accessibility is part of the component**: roles, names, keyboard, focus, announcements, contrast (WCAG 2.2 AA); every drawing has a table or text
   alternative; `prefers-reduced-motion` is honoured.
@@ -114,7 +152,7 @@ Everything that belongs to the host is an option:
 - **Errors and headers.** The error shape is `{ code, detail }` with any code string; the as-of header's name is `asOfHeader`.
 - **Explain.** An option `explain` supplies the answer; without it a component shows no Explain action.
 
-## 5. drishti-core
+## 5. The foundation: the kernel, values, visual, keys, resize and app
 
 Formats (numbers, money, percentages, dates, durations, "3 min ago", with half-up rounding), the themes and the switch, the API client (cancellation,
 retries, an error in words), a typed event bus, accessibility helpers (live region, focus trap, roving tab index), the one resize component, the keymap
@@ -144,7 +182,7 @@ them names a product, a page or a mnemonic: the host's hooks do. A figure tile (
 new id, or new words under its id, is drawn in place and announced once; an unchanged notice is not touched. A library puts the slot's element
 in its chrome and feeds it its panel's notices; it never draws its own line for the same thing.
 
-**The guarded action** (drishti-inputs, `guardedAction(options)`) is the one way to change something that matters. A modal dialog shows a
+**The guarded action** (drishti-inputs-forms, `guardedAction(options)`) is the one way to change something that matters. A modal dialog shows a
 preview (each change, with what it blocks), takes the fields the action needs (a `Form` from a schema), asks for a reason (`required`,
 `optional` or `none`), can ask for a typed word before the main action (`typedConfirm`), and expires (`expiresAt`: after it every action
 is refused and the dialog says so). The answer is one value: `{ok, action, values, reason, hash, result}`, or `{ok: false, why:
@@ -153,7 +191,7 @@ tell that what was approved is what was shown. The actions are named (the first 
 proposal. A `Form` takes named submit actions too (`submits: [{id, label, tone?, primary?}]`: `onSubmit(values, id)`, the `submitted`
 event and a proposal carry the id). Nothing here knows what is being changed.
 
-**The approval panel** (drishti-inputs, part `approval`: `loadPart('drishti-inputs', 'approval')` gives `ApprovalPanel`) is the page a person reads before
+**The approval panel** (drishti-inputs-approval: `load('drishti-inputs-approval')` gives `ApprovalPanel`) is the page a person reads before
 deciding on a proposed change; `GuardedAction` is the proposer's side. In the order a screen reader should hear it (and so the DOM has it): the subject
 and the deadline; the fields to check (each `risky` path with its value, in the warn tone and with the word "Check"; a path that is not in the request
 says "not in the request"); the whole payload as a read-only tree; context cells; the hash in full, monospace, with a Copy button; the earlier approvals
@@ -167,7 +205,7 @@ the actions and asks for a reload (the Reload button emits `stale`); a passed de
 letter of an action when unique, `E` edit, `J` and `K` emit `next` and `previous`; `keys: true` uses the panel's own registry, a host's registry lists them in
 its KeysSheet. Events: `decided`, `stale`, `edited`, `cancelled`, `next`, `previous`. Class prefix `di-approval`.
 
-**Editor languages** (drishti-inputs). `MODES` is the frozen table of the built-in languages (rachana, yaml, json, python, javascript, html, text); a host's
+**Editor languages** (drishti-inputs-code). `MODES` is the frozen table of the built-in languages (rachana, yaml, json, python, javascript, html, text); a host's
 own language is added with `registerMode(name, {cm, ours | vendor, label})` and read with `modes()`; `tokens()`, the editor and the diff view read both. A
 built-in name cannot be taken. The library knows no host language: a policy language is the documented example of `registerMode` (see its JSDoc), shipped
 nowhere. The JSON mode (`jsonMode()`: property, string, number, atom, bracket, error) with `CodeEditorOptions.jsonSchema` completes the property names valid at
@@ -175,17 +213,17 @@ the cursor's path (the schema's `description` as the detail, those already prese
 `lint`, a parse error and then `type`, `required`, `enum` and `additionalProperties: false`, each with its line. The schema words read are `type`, `properties`,
 `required`, `enum`, `items`, `additionalProperties`, `description` and a local `$ref` (`#/$defs/name`); anything else is ignored and a remote `$ref` is never fetched.
 
-**Forms: conditions and restricted values** (drishti-inputs). A field's `when` is checked for its shape when the schema is read (`conditionProblems`): an unknown
+**Forms: conditions and restricted values** (drishti-inputs-forms). A field's `when` is checked for its shape when the schema is read (`conditionProblems`): an unknown
 test, a missing field name or a field that is not in the form is listed at the top of the form by field and reason, and the field stays shown, never silently
 hidden. A field whose value is restricted is drawn as the one restricted chip (`maskChip`, with its words), never an input; it is left out of `getValue()`, of
 `changes()` and of validation, and `change()` refuses it.
 
-**Inert content and the past view** (drishti-views). The inert renderer (`<drishti-inert>`, `inertContent`, `markupNodes(doc, text, {inert:
+**Inert content and the past view** (drishti-views-core). The inert renderer (`<drishti-inert>`, `inertContent`, `markupNodes(doc, text, {inert:
 true})`) is the one drawing for words from an untrusted source: nodes only, a link as words and a target in text, an image a placeholder,
 hidden characters as visible tokens, a length cap; nothing it draws can run or load. A view that follows an as-of bus has the historical
 state beside the frozen one: marked, read only when the value says so, a write refused with the `blocked` event.
 
-## 6. drishti-grid
+## 6. The grid
 
 **Three layouts of one component**, chosen with `layout` (they share the grid, the pivot model, the menus, the status bar and Explain):
 
@@ -222,15 +260,15 @@ and in the grid's status line. A restricted member in a pivot is one label, "Res
 
 **The live-set mode.** `LiveSetGrid` draws a live result set of a server (a blotter, a form or query result): the snapshot, then the changes the server
 streams, ticking cells, a record panel beside the grid and the person's tray. It decides nothing: rights, masks, versions and four eyes are the server's.
-`rdpLiveSet(source)` (drishti-data) gives it the snapshot, the keyed patches and the resync of a Data Protocol table from the one client below.
+`rdpLiveSet(source)` (drishti-data-rdp) gives it the snapshot, the keyed patches and the resync of a Data Protocol table from the one client below.
 
 **The AG Grid-style adapter.** `createGridFromAgOptions(el, gridOptions)` takes the option shapes of AG Grid Enterprise's row grouping, pivoting,
-server-side row model and tree data and builds a drishti-grid. Drishti Elements never uses AG Grid: no code, package, CSS or look; the adapter was written
+server-side row model and tree data and builds a grid. Drishti Elements never uses AG Grid: no code, package, CSS or look; the adapter was written
 from AG Grid's public documentation of its option and API shapes only. Every option not taken in full is named once in the browser's console and by
 `reportUnsupported()`. The mapping's one home is the code (`AG_MAPPING` in `drishti_grid-ag-map.js`); the gallery's tab and
 the AG Grid section of [USING.md](USING.md#moving-an-ag-grid-application) are generated from it.
 
-**The Data Protocol client.** `rdpSource({base, table})` (drishti-data) is the one client of the Rachana Data Protocol v1 and a data source like the others:
+**The Data Protocol client.** `rdpSource({base, table})` (drishti-data-rdp) is the one client of the Rachana Data Protocol v1 and a data source like the others:
 the grid's block request goes out as a query document (`toRdpFilter` writes the filter model as the protocol's filter tree, never text; sort, one level of
 grouping and offset windows are pushed down where the table's `can` says so, a table without offset is paged by its cursors), and the answer's rows come
 back with their restricted values. It reads the host's base document and registers its mask reasons, so every component says why a value is restricted;
@@ -239,7 +277,7 @@ protocol's `muted` and `ok` tones are `info` and `good`); an `asOf` reading says
 the keyed patches in order of `seq` and ends with a resync on a gap, another epoch or a missed message; `write` sends a change with its id (a ULID).
 Rows are JSON (columnar or objects); Arrow tables are read by `arrowSource`, and the in-process bridge is a host's.
 
-## 7. drishti-chart
+## 7. The chart and maps
 
 **One engine-neutral spec above ECharts**; nothing in a spec names the engine:
 
@@ -250,7 +288,7 @@ Rows are JSON (columnar or objects); Arrow tables are read by `arrowSource`, and
   "legend": "bottom", "zoom": { "window": [150, 250] }, "onClick": "explain", "export": ["png", "svg", "csv"], "a11y": { "table": true } }
 ```
 
-Every chart gets the theme and density, drishti-core's formats on axes and tooltips, a crosshair tooltip, legend toggles, click to Explain, export (PNG at
+Every chart gets the theme and density, drishti-values' formats on axes and tooltips, a crosshair tooltip, legend toggles, click to Explain, export (PNG at
 2x, SVG, CSV, the spec), a **data-table alternative** and the grid's card chrome and status line. **Kinds**: line, area, bar (grouped, stacked,
 horizontal), scatter, bubble, heatmap (sequential and diverging), waterfall, candlestick, histogram, box plot, treemap, sankey, graph, gauge,
 sparkline, calendar, map, segmented, matrix, lollipop, 3D trace. A kind is a module that turns the spec into engine options; a domain library registers its own (`registerKind`) and it appears
@@ -263,7 +301,7 @@ Codes are ISO 3166 (alpha-3 for countries, 3166-2 for regions). Projections: Equ
 insets) and Canada, a conic fitted to the country otherwise. The grouping of countries into sub-regions and continents is one table,
 `data/world-regions.yaml`, which a host's server may read too.
 
-**Vega-Lite** is translated into the spec (`fromVegaLite`) and drawn by drishti-chart; Vega itself is not drawn: one drawing engine.
+**Vega-Lite** is translated into the spec (`fromVegaLite`) and drawn by the chart; Vega itself is not drawn: one drawing engine.
 
 **More kinds and options**, each with its gallery page and Node tests; a domain library builds on them and draws nothing itself:
 
@@ -283,15 +321,15 @@ insets) and Canada, a conic fitted to the country otherwise. The grouping of cou
 | `matrix` kind | `x: {field, domain}`, `y: {field, domain}`, `value: {field, tones, order}`, `tracks`: category cells in the given order, every column kept, the overview strip past 150 columns | a status matrix by row and day |
 | `lollipop` kind | `x`, `y`, `colour` (a category's tones or a number's ramp with `legend` words), `length`, `bands` | events along a year |
 | `trace3d` kind | `x`, `y`, `z`, `order`, `colour`, `selected`, `turn` (none with reduced motion), `fallback: 'flat'\|'table'`: points joined in order on the vendored ECharts GL, loaded on first use; where WebGL is off, drawn flat or its table shown | a path or a trajectory |
-| drishti-core **`Tour`** | marks `data-tour-say`, `data-tour-steps`, controls `data-tour="back\|at\|next"`; `go`, `next`, `back`, `destroy` | a guided first visit of any board |
+| drishti-app **`Tour`** | marks `data-tour-say`, `data-tour-steps`, controls `data-tour="back\|at\|next"`; `go`, `next`, `back`, `destroy` | a guided first visit of any board |
 
-### drishti-graph: what a host knows
+### The graph (drishti-graph-core): what a host knows
 
 A graph shows what it was given and never computes what the host knows better. A folded group shows the host's count (`groupCounts`) when the
 members are not all loaded, else the members loaded. A path the host computed is given whole (`showPath`) and drawn as a found path is; marks
 are rings (`highlight`), dimming the rest only when asked. The toolbar is above the canvas, over it or absent (`toolbar`); every action of it is
 an API call. A restricted label (`{"$masked": true}`) is kept as given: the canvas and the export read "Restricted", the inspector and the
-tooltip draw drishti-core's chip.
+tooltip draw drishti-values' chip.
 
 **Edge words** (`edgeTypes`, an edge's `status` or `type`): the host's words, each with a label, a tone, a line (solid, dashed, dotted) and an end (arrow,
 cross, none); the line and the end are the meaning, the tone only a help, so a forced-colours page reads the same. The legend lists the words in use
@@ -304,16 +342,15 @@ away. **A large graph** (3,000 nodes plus edges, `layoutWorker`) is laid out in 
 picture; a page whose policy forbids workers (`worker-src 'self'` is needed) lays it out on the page. Notices (`notices`, `setNotices`) are one status
 line under the canvas, read once, here and on the chart and grid cards.
 
-## 8. drishti-events
+## 8. The events libraries
 
-One event model for the page, its tabs and a server; the one home of every connection to a server: outside drishti-events no library
-constructs a `WebSocket`, an `EventSource`, a `BroadcastChannel` or a `SharedWorker`, and what it replaced (drishti-data's live client, the grid
+One event model for the page, its tabs and a server; the one home of every connection to a server: outside the events libraries no library
+constructs a `WebSocket`, an `EventSource`, a `BroadcastChannel` or a `SharedWorker`, and what it replaced (the data library's live client, the grid
 sink, the feed monitor, the core's selection constant) is gone with no alias (guards in `tests/test_elements_guards.py`). It names no host:
 its files, the gallery's Eventing pages and the conformance vectors carry no host's routes, settings keys, header names, error codes or
-vocabulary (a guard too). The wire protocol is [CONTRACTS.md](CONTRACTS.md#the-events-contract-drishti-events-protocol-version-1); how to use it
-is [EVENTS.md](EVENTS.md). It is plain ES modules under `elements/drishti-events/src/`; three **parts** are files of their own beside
-the bundle, loaded only when needed by drishti-core's `loadPart(library, part)`: the shared hub's worker, the mock server (demos and tests;
-never needed in production) and the inspector.
+vocabulary (a guard too). The wire protocol is [CONTRACTS.md](CONTRACTS.md#the-events-contract-the-events-libraries-protocol-version-1); how to use it
+is [EVENTS.md](EVENTS.md). It is plain ES modules in `drishti-events-core` (the page and its tabs) and `drishti-events-link` (a server); two more are libraries a page loads only when it needs them: the inspector (`load('drishti-events-inspector')`) and the mock server (`drishti-events-mock`: demos and tests,
+never needed in production); the shared hub's worker (`drishti_events-worker.js`) is a file the hub starts by address.
 
 ### Reconnect and back-off
 
@@ -473,7 +510,7 @@ idle ──► connecting ──► open ──► closed
 Each change is a message on `$events.state`: `{ state, was, attempt, waitMs, reason, transport, shared, resumed }`. Subscriptions have their
 own (`pending`, `active`, `recovering`, `refused`, `closed`) on `$events.subscription`.
 
-`statusBadge(el, events)` draws the state with drishti-core's state kit: "Live", "Reconnecting in 4 s" with a **Reconnect now** button,
+`statusBadge(el, events)` draws the state with drishti-values' state kit: "Live", "Reconnecting in 4 s" with a **Reconnect now** button,
 "Offline: 3 changes waiting", "Missed 12 updates" with **Refresh**. It is a `role="status"` region that announces changes of state, never
 each message.
 
@@ -494,8 +531,8 @@ Histograms are fixed log-scale buckets (no dependency, constant memory). `onMetr
 ### The inspector
 
 `events.inspect()` opens the inspector in a drawer at the page's side (or `events.inspect(el)` in a page's own element, a dock's panel for one); the command palette has
-"Open the events inspector". It is assembled from the libraries (the message list is a drishti-grid, the filter a drishti-inputs field, the
-answer of "why" is drishti-core's Explain drawing) and loads only when opened.
+"Open the events inspector". It is assembled from the libraries (the message list is a grid, the filter an inputs field, the
+answer of "why" is drishti-visual's Explain drawing) and loads only when opened.
 
 - **Messages**: time, direction, scope, topic, kind, seq, size, latency, and what happened (delivered to 2, conflated, dropped: why); a
   filter: a topic pattern when it has `*` or `>`, otherwise words in the topic, kind or outcome; pause and resume; the message opened as JSON (its payload when the recorder keeps payloads).
@@ -510,7 +547,7 @@ word or an icon beside it; light and dark from the tokens; `prefers-reduced-moti
 ### "Why didn't I get it?"
 
 Every place a message can stop records a reason against its id, topic and seq in the **recorder** (a ring of the last 5,000 headers).
-`events.explain({ topic, key?, id?, since? })` reads it and answers an `ExplainResult` (drishti-core's shape, drawn by `renderExplain`), a
+`events.explain({ topic, key?, id?, since? })` reads it and answers an `ExplainResult` (drishti-values' shape, drawn by `renderExplain`), a
 list of steps in words, the first that failed marked:
 
 | Step | A failing answer reads |
@@ -553,13 +590,13 @@ Under Node 22 or later the page scope, the mock and the WebSocket and `fetch` tr
 The bundle and the parts have byte budgets like every library (`tests/test_elements_budget.py`): each is its size when 3.0.0 was made ready
 plus about 5%, so growth is a decision, not a drift.
 
-## 9. drishti-views
+## 9. The painter: the views libraries
 
 The aim: **anyone's server, script or page can describe a whole screen as JSON and have Drishti Elements paint it.** A screen is a **ViewModel**:
 a title line, a strip of figures, panels of many kinds, a layout, controls, datasets and, when it is live, frames of patches. The description is an
 open, versioned specification with a JSON Schema; the painter is one library over the grid, the chart, the tree, the graph and the inputs that
 already exist. No framework, no build step, no CDN; it runs from `file://`. How to use it is [VIEWS.md](VIEWS.md); the shapes are in
-[CONTRACTS.md](CONTRACTS.md#the-viewmodel-drishti-views).
+[CONTRACTS.md](CONTRACTS.md#the-viewmodel-the-views-libraries).
 
 ### Three things, each with one home
 
@@ -578,30 +615,25 @@ called), a tree is drishti-tree, a network is drishti-graph, a control is a dris
 what is about a *screen*: the frame of a panel, the layout, the title line and strip, the states, the application of frames, and the specification.
 A library is loaded only for a view that needs it: a view of words and tables never loads a chart engine.
 
-### The modules
+### The libraries
 
-| File | Holds |
+| Library | Holds |
 |---|---|
-| `spec/drishti_viewmodel.schema.json`, `spec/drishti_viewmodel.pin.json`, `spec/drishti_vectors.json` | the pinned copy of the schema, its hash and the rachana commit it was taken at, and the conformance vectors |
-| `drishti_views-schema.js` | **generated** from the copy by `python3 tools/views/gen.py` (and by the build): the compact form the validator reads |
-| `drishti_views-validate.js` | the validator (the keywords the schema uses, no dependency; normal and strict modes), the bounds (`LIMITS`) and the refused keys |
-| `drishti_views-build.js` | the builders of views and frames, `ViewError`, and `sse()` |
-| `drishti_views-paint.js`, `-screen.js` | `paint` and the handle; the title line, the strip, the freshness line, the function keys and the cards a view shows instead of itself |
-| `drishti_views-layout.js` | the 12-column flow, named areas, tabs, folds, sections, the divider, the narrow and medium forms of the container |
-| `drishti_views-panels.js`, `-kinds.js` | the panel frame and its states; the registry of kinds (`registerKind`) |
-| `drishti_views-cells.js`, `-words.js` | cells, tones, links and the painter's own words; the words-and-figures kinds and the markdown parser |
-| `drishti_views-tables.js`, `-tabs.js`, `-charts.js` | the table, ladder and pivot kinds with the column funnels; the tabs kind; the chart and map kinds |
-| `drishti_views-data.js`, `-datakinds.js` | datasets (contract 1.1; the `rdp` form of 1.4) and the `grid`, `tree` and `chart` kinds that read them |
-| `drishti_makers.js` (the makers part) and its modules `drishti_makers-data.js`, `drishti_makers-flow.js`, `drishti_makers-pivot.js` | the painters of the dataset kinds (`grid`, `live`, `tree`, `chart`), of the flow kinds `spans`, `sequence`, `thread` and `board` (contract 1.4) and of `pivot`, loaded beside the bundle the first time a view has one; the bundle keeps the dataset frame (`datasetKind`) and a stub per kind |
-| parts `threads`, `board` (`drishti_threads*.js`, `drishti_board*.js`, `drishti_views-threads.css`, `-board.css`) | `Threads` and `Board`, each a model (pure), a view and a web component, loaded only by a page that draws one (`loadPart('drishti-views', 'threads')`); styles `dv-th-`, `dv-bd-` |
-| `drishti_views-patch.js`, `-live.js` | frames, order and conflation; the stream over drishti-events |
-| `drishti_views-controls.js`, `-forms.js`, `-state.js` | controls drawn with drishti-inputs; the form panel and the actions; the screen's state and effects (contract 1.2) |
-| `drishti_views-element.js` | `<elements-view>` |
+| `drishti-views-spec` | `spec/drishti_viewmodel.schema.json`, `spec/drishti_viewmodel.pin.json` and `spec/drishti_vectors.json` (the pinned copy of the schema, its hash and the rachana commit it was taken at, and the conformance vectors); `drishti_views-schema.js` (**generated** from the copy by `python3 tools/views/gen.py` and by the build: the compact form the validator reads); `drishti_views-validate.js` (the validator: the keywords the schema uses, no dependency, normal and strict modes, the bounds `LIMITS` and the refused keys); `drishti_views-build.js` (the builders of views and frames, `ViewError`, `sse()`). No DOM: it runs in Node |
+| `drishti-views-core` | the painter: `drishti_views-paint.js` and `-screen.js` (`paint` and the handle; the title line, the strip, the freshness line, the function keys and the cards a view shows instead of itself); `-layout.js` (the 12-column flow, named areas, tabs, folds, sections, the narrow and medium forms); `-panels.js` and `-kinds.js` (the panel frame and its states; the registry of kinds, `registerKind`); `-cells.js` and `-words.js` (cells, tones, links, the painter's own words, the words-and-figures kinds and the markdown parser); `-data.js` (datasets, contract 1.1, and the `rdp` form of 1.4); `-patch.js` and `-live.js` (frames, order and conflation; the stream over the events libraries); `-controls.js`, `-forms.js` and `-state.js` (controls drawn with the inputs libraries; the form panel and the actions; the screen's state and effects, contract 1.2); the inert renderer and `<elements-view>` |
+| `drishti-views-kinds` | the table, ladder and pivot kinds with the column funnels (`-tables.js`), the tabs kind, the chart and map kinds, the page kinds and the `grid`, `tree` and `chart` kinds that read datasets |
+| `drishti-views-makers` | the painters of the dataset kinds (`grid`, `live`, `tree`, `chart`), of the flow kinds `spans`, `sequence`, `thread` and `board` (contract 1.4), of `pivot`, and the drill |
+| `drishti-views-pages`, `-overlays`, `-shell`, `-tabletools` | the page kinds (group, prose, image, alert, row actions, the submit bar); dialogs, drawers, the form answer and menus; the page chrome; the table tree and the column menus |
+| `drishti-views-threads`, `-board`, `-dense` | `Threads` and `Board`, each a model (pure), a view and a web component, loaded only by a page that draws one (styles `dv-th-`, `dv-bd-`); the dense presentations of a table (tiles, a line, chips) |
+| `drishti-icons` | the one icon library (237 outlines) |
+
+A view asks for a page library by the registry (`views.part`), not by name, so a host that supplies its own gives it under `libraries`; a page that never draws a
+board never loads one.
 
 ### The rules
 
 - **Text or value, never guessed.** In the words, tables and figures kinds every figure is the producer's text and the painter computes and formats
-  nothing. A dataset's values are raw and printed by the field's named format (drishti-core's formats, rounding half up), so a server that formats
+  nothing. A dataset's values are raw and printed by the field's named format (drishti-values' formats, rounding half up), so a server that formats
   and a browser that formats print the same digits.
 - **A tone is a word.** `pos`, `neg`, `link`, `accent`, `ok`, `warn`, `bad`, `muted`, `inactive`: the theme decides the colour and always pairs it with
   a sign or a glyph. A ViewModel never names a colour, a font or a class.
@@ -675,14 +707,21 @@ gallery's made-up sample data is the only place instruments and countries are na
 ## 10. Packaging and versions
 
 One distribution: the release tree `drishti-elements-<version>/` and its zip, built from a tag by `python3 tools/elements/cli.py dist` (offline, Python
-only, reproducible). `cli.py pack` writes one JavaScript file and one style sheet for a page that wants two files. **One version for every library**:
-`elements` in `elements/drishti_elements.json`; the bundles' headers, the loader's `ELEMENTS_VERSION`, the release tree's manifest, the catalogue and the
-reference are generated from it. A released version never changes; a fault is fixed by the next patch version.
+only, reproducible: the same sources make the same bytes). It holds every library's folder, and its index `drishti-elements.json` gives each library its
+layer, requirements, registry, bundle hash and folder digest, and (with `--since <an earlier release>`) the libraries added, changed and removed since. `cli.py pack` writes one
+JavaScript file and one style sheet for a page that wants two files: the libraries it names and what they require (`--with-uses`: and what they may load by name),
+and the map shapes by asset group (`--maps world,USA`). The pack and the distribution take what a library reads at run time from one list in the manifest, so a
+kind loaded from either finds its worker, its fixture and its shapes. **One version for every library**: `elements` in `elements/drishti_train.json`; the bundles'
+headers, the loader's `ELEMENTS_VERSION`, the release tree's index, the catalogue and the reference are generated from it. Libraries reach each other through wide
+entries (the grid's exports about two hundred names), so an independent version per library would need a compatibility matrix across the whole set; in lockstep every
+combination a page can load was built and tested together, and the index's hashes say which libraries moved. A released version never changes; a fault is fixed by the
+next patch version.
 
 ## 11. Documentation, the gallery and the checks
 
-- **The reference** [API.md](API.md) is generated from the typed JSDoc by `python3 tools/docs/elements_api.py`; a public symbol without a typed comment
-  fails the check, and so does a stale file. The same parse writes the gallery's catalogue and the AG Grid option table of USING.md.
+- **The reference** ([API.md](API.md): the index, and a page per library under `api/`) and [LIBRARIES.md](LIBRARIES.md) are generated from the typed JSDoc and the manifests by
+  `python3 tools/docs/elements_api.py`; a public symbol without a typed comment fails the check, and so does a stale file or a page no library owns. The same parse writes
+  the gallery's catalogue, the library table of the README, and the AG Grid option table and the old-to-new name table of USING.md. Each library's `.d.ts` is generated from the same JSDoc.
 - **The gallery** (`gallery/drishti_gallery.html`) shows every component live with its options, its events and the code to use it, in a playground and a
   documentation mode. It is static: it runs from the file system and needs no server; its stand-in data is made up. It ships in the release tree.
 - **The checks** (the gate): `python3 tools/elements/build.py --check`, `python3 tools/docs/elements_api.py --check`, `python3 tools/license_headers.py`,

@@ -13,9 +13,9 @@
 
   See the LICENSE file in the root of this repository.
 -->
-# Whole screens: drishti-views
+# Whole screens: the views libraries
 
-Whole screens from a **ViewModel** (contract 1, its schema in [CONTRACTS.md](CONTRACTS.md#the-viewmodel-drishti-views)): a title line, a
+Whole screens from a **ViewModel** (contract 1, its schema in [CONTRACTS.md](CONTRACTS.md#the-viewmodel-the-views-libraries)): a title line, a
 strip of figures, panels of twenty-nine kinds (the twenty-two of contract 1: label and value pairs, status chips, a metric, markdown, links, a timeline, tables, a
 ladder, a pivot, tabs, lines and areas, bars, a gauge, a surface, a waterfall, a histogram, a scatter, candlesticks, a graph, a map; then `grid`, `tree` and `chart`, which read datasets, and `live`, `treemap`, `bullet` and `form`) and a
 layout. In those panels the painter computes and formats nothing: every figure is the producer's text. Contract 1.1 adds **datasets**:
@@ -24,14 +24,14 @@ rows by name, with raw values the painter formats by each field's format, read b
 **1. Paint a view**
 
 ```js
-await Drishti.elements.load('drishti-views');
-const handle = Drishti.elements.views.paint(document.getElementById('orders'), '/views/orders.json');   // or a ViewModel object
+const [views] = await Drishti.elements.load(['drishti-views-core', 'drishti-views-kinds']);   // the painter and the standard kinds
+const handle = views.paint(document.getElementById('orders'), '/views/orders.json');   // or a ViewModel object
 handle.on('link', (e) => console.log(e.detail.link));          // a link the page resolves (options.links.href makes it an address)
 handle.on('pick', (e) => console.log(e.detail.pick));          // a table row with a pick
 ```
 
-The view draws inside a shadow root (`shadow: false` draws into the element). A chart, a graph or a map loads drishti-chart (and
-drishti-graph) the first time a view has one; a page of words and tables never loads a chart engine. A map draws out of the box (see
+The view draws inside a shadow root (`shadow: false` draws into the element). A chart, a graph or a map loads the chart (and
+the graph) library the first time a view has one; a page of words and tables never loads a chart engine. A map draws out of the box (see
 [Maps](#maps)).
 
 A host that styles the view itself passes `sheets` (constructable `CSSStyleSheet`s): they are adopted by the view's shadow root, or by
@@ -43,12 +43,12 @@ chart engine is loaded the first time a view has a chart: the vendored copy by d
 with their counts, a search, Select all, and on a number column a condition such as `> 1m` or `<= 250k`; the filters combine across
 columns and with the filter box, survive a patch, and are cleared from the table's bar), and Chart any table: the rows as shown
 (filtered, sorted) open as a chart in a dialog beside the table, never a new window, with the kind (bar, line, area, pie, scatter), what
-goes across and the series to choose, and the chart card's data table and export (drishti-chart's `openTableChart`, which a page can call
+goes across and the series to choose, and the chart card's data table and export (`drishti-chart-core`'s `openTableChart`, which a page can call
 on any rows). A grid's "Chart the range" (its context menu) opens the same dialog. The view raises `filter` and `chart-table` events.
 
 `tableTools: { tree: true, menus: true }` gives tables the parts of Drishti's console. **tree**: a table whose rows have `children` (and no row pick,
-event, drill place or row action, and no `select: multi`) is drawn by drishti-tree's table tree, loaded when the table is drawn (the `tabletools` part): the
-tree grid (drishti-grid's tree data, with the grid's own column menus: sort among siblings, hide, pin) or the org chart of the same rows, a switch between
+event, drill place or row action, and no `select: multi`) is drawn by the table tree of `drishti-tree-grid`, loaded when the table is drawn (by `drishti-views-tabletools`): the
+tree grid (the grid's tree data, with the grid's own column menus: sort among siblings, hide, pin) or the org chart of the same rows, a switch between
 them (`Tree grid`, `Org chart`, `aria-pressed`), a filter box that keeps the rows that match and their ancestors, and the footer (the producer's `total` and
 `more`). A chain (one top row, one child each) opens as the org chart, any other as the grid, unless `data.mode` is `grid` or `org`. Every cell is the
 producer's own (text, tone, link, mask); nothing is summed, and the filter only shows and hides rows. The mode, the open rows and the filter survive a patch.
@@ -56,7 +56,7 @@ producer's own (text, tone, link, mask); nothing is summed, and the filter only 
 they stay in view, show every column), a menu of the ARIA pattern (Up, Down, Home, End, Enter, Escape). The pivot button of a table that names its source
 (`data.pivot.source`, the host's `links.pivot`) stays beside either drawing. Both tools are off unless the host asks; the view raises `columnmenu` events.
 
-A view's `controls` (filters, inputs, toggles) are drawn by the painter with drishti-inputs' components, in the bar under the title line,
+A view's `controls` (filters, inputs, toggles) are drawn by the painter with `drishti-inputs-core`'s components, in the bar under the title line,
 a side bar or a panel's header. A pick tells the page first (`control-change`: `{control, value, values, query}`), runs the control's
 effects, then asks `host.bind` with every value the reader set (`ctl.<id>`) and draws again only the panels the control reads; a view
 loaded from an address and given no `bind` is read again with the values. `controls: 'legs=2'` gives the values the reader had set
@@ -84,7 +84,7 @@ Or set `.viewModel` (an object) and `.options`; an inline `<script type="applica
 **3. Live**
 
 ```js
-const events = Drishti.elements.events.connect('/events', { namespace: 'my-app.' + userId });
+const events = Drishti.elements.events_link.connect('/events', { namespace: 'my-app.' + userId });
 paint(el, '/views/orders.json', { live: { events: events } });            // topic views.<the view's id>
 paint(el, '/views/orders.json', { live: { url: '/views/orders/stream', raw: true } });   // a plain SSE stream: events view and frame
 handle.patch({ seq: 4113, generation: 0, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: '18,432,850' } }] });  // by hand
@@ -122,7 +122,7 @@ is stamped `1.1` only when it uses what 1.1 adds.
 **5. Build a view (browser or Node)**
 
 ```js
-import { view, frame, sse } from '/elements/drishti-views/src/drishti_index.js';   // under Node: require('drishti_views.js')
+import { view, frame, sse } from '/elements/drishti-views-spec/src/drishti_index.js';   // under Node: require('elements/drishti-views-spec/drishti_views_spec.js')
 const vm = view('EMEA').title('Region · Orders', 'EMEA').ref('region', 'EMEA')
   .strip([{ label: 'Booked', text: '18,420,350', emphasis: true }])
   .kv('Summary', { fields: [{ label: 'Owner', text: 'Northwind Sales' }] })
@@ -138,7 +138,7 @@ stream.view(vm); stream.frame(frame(1).strip(0, { label: 'Booked', text: '18,432
 
 Four kinds read a dataset the way `grid` does, every value of `panel.data` being a **field name** of the dataset; a row click fires the panel's row
 event (`select`: `{panel, dataset, keys}`); a rows patch reaches the component by transaction (no new mount, focus kept); a restricted value is the
-one chip; a panel that names a field its dataset lacks says which one. Each loads its library or lazy part and adopts its sheet into the shadow root.
+one chip; a panel that names a field its dataset lacks says which one. Each loads its library and adopts its sheet into the shadow root.
 
 ```js
 { id: 'trace', kind: 'spans',    data: { dataset: 'sp',    id: 'id', start: 's', end: 'e', parent: 'p', label: 'label', status: 'st', mode: 'gantt', after: 'deps' } }
@@ -180,15 +180,15 @@ a `javascript:` address plain text, and a bidi control, a zero-width mark or a c
 (`‹U+202E RLO›`). Past the cap the words stop and a line says how many were left out (the event `drishti:inert-truncated {length, shown}`).
 No script, handler, anchor or image is ever made, so a strict content security policy is untouched.
 
-**Notices.** A panel's `notices: [{id, text, tone?}]` are drawn by drishti-core's notice slot, one polite status line under the panel's
+**Notices.** A panel's `notices: [{id, text, tone?}]` are drawn by the notice slot of `drishti-values`, one polite status line under the panel's
 header, each notice announced once; the live table's paused and stale words use the same slot.
 
 **A restricted value** (contract 1.3). A view's `maskReasons` (`{word: words}`, the host's reason words) are registered when it is painted;
-a Cell with `masked: {"$masked": true, "reason"?}` is drishti-core's mask chip, whose label is "Restricted: <words>" for a listed reason and
+a Cell with `masked: {"$masked": true, "reason"?}` is `drishti-values`' mask chip, whose label is "Restricted: <words>" for a listed reason and
 "Restricted" otherwise. A notice's tone `ok` is drawn good and `muted` as info. A Cell without `masked` (every 1.2 view) is drawn as before.
 
 **A past view.** `paint(el, view, { asOf: true })` makes the view follow an as-of control: `asOf` is the page's shared bus, or a bus (or
-`{bus}`) that carries `asof.changed {value, historical, actionsDisabled}` (drishti-core's `AsOf`). A past value marks the view
+`{bus}`) that carries `asof.changed {value, historical, actionsDisabled}` (`drishti-app`'s `AsOf`). A past value marks the view
 (`dv-historical`, `data-historical`, a line in the banner naming the moment) and the event `historical {historical, value, actionsDisabled}`
 fires. When the value is read only (`actionsDisabled`), the panels' action buttons and form submits are disabled and a trigger that would
 write (`action`, `submit`) is refused with the event `blocked {panel, trigger, why: 'historical'}`; reading, marks and controls go on. A
@@ -234,7 +234,7 @@ Also exported: `validate(viewModel, { strict })` answering `{ok, issues}` (an is
 | `keys` (false) | the view's function keys answer the keyboard (inside the view) |
 | `links` | `{ href(link), resolveView(link) }`: an address for a link (else a button that raises `link`), and the ViewModel, address or promise a link to another view opens in place |
 | `fetch` | the host's fetch, for a view given by its address |
-| `data` | `{ allow: [origins or 'any-https'], <name>: rows, Arrow bytes or a drishti-data source }` for datasets |
+| `data` | `{ allow: [origins or 'any-https'], <name>: rows, Arrow bytes or a data source of `drishti-data-core` }` for datasets |
 | `live` | `{ events, url, topic, raw, resync, connect }`: the view's stream (3 above) |
 | `controls` | query text or an object of the values the reader had set; `false` draws none |
 | `host` | `{ notify, run, bind, check, confirm, allowed }`: the host's hooks for effects, the next bind, a form's check, a confirmation and a button's right |
@@ -263,7 +263,7 @@ events) and are never run by Elements. Then `options.host.bind({state, params, c
 only the panels the changed states' `reads` name are drawn again (a `reads` that is missing draws the whole view), then `state[]` is taken from it and
 `bound` is raised. Without `bind` the values are kept and nothing is drawn again. Triggers run one after the other.
 
-A `form` panel is drishti-inputs' Form drawn from its fields (starting values from the ViewModel's `initial` result) with Submit and Cancel. A submit
+A `form` panel is `drishti-inputs-forms`' Form drawn from its fields (starting values from the ViewModel's `initial` result) with Submit and Cancel. A submit
 hands its values to `options.host.check({panel, form, values})`, which answers the problems the Rachana runtime found (the rules are never evaluated
 in the browser): any problem refuses the submit, shown at its field, and nothing runs; otherwise the `submit` effects run with `event` the values
 (`set` takes `event.<field>`, a `host` effect's `withEvent` arguments are filled from them). `cancel` runs without checks. A panel's `actions` are
@@ -340,7 +340,7 @@ layout: {
 
   | draw | the cell's text | drawn as |
   |---|---|---|
-  | `spark` | numbers, oldest first: `"40 41 39 42"` | a sparkline (drishti-core's), read "from 40 to 42" |
+  | `spark` | numbers, oldest first: `"40 41 39 42"` | a sparkline (`drishti-visual`'s), read "from 40 to 42" |
   | `bullet` | a ratio of a limit and an optional tone: `"0.94 warn"` | a 56 px bar filled to the ratio (a mark when over 1) and `94%` |
   | `strip` | tone words (`ok warn bad muted none`) or `0`/`1` | a row of ticks (`1` a tall bad one), ten-pixel squares when 31 or fewer; read "3 of 250 bad" |
   | `chip` | words and an optional trailing tone: `"Breach bad"` | a chip in that tone (else the cell's tone) |
@@ -357,7 +357,7 @@ Maps come with Elements: the world's countries (Natural Earth 1:110m, the small 
 states, and so on), vendored under `vendor/echarts/maps/` (public domain, [VENDOR.md](../vendor/VENDOR.md)). Nothing comes from a tile
 server or a CDN; each file is read from your own server the first time a map needs it, and cached for the page.
 
-**A map panel in a view** draws with no setup: drishti-views loads drishti-chart's **geo part** (`drishti_chart-geohelper.js`, about 14 KB)
+**A map panel in a view** draws with no setup: the painter loads **`drishti-maps`** (the map helper, about 14 KB)
 and only the shapes that map needs, the first time a view has a map.
 
 ```js
@@ -370,15 +370,15 @@ paint(el, { contract: '1.0', ref: { kind: 'book', id: 'B-1' }, title: { id: 'B-1
 
 A country is named by its ISO alpha-3 or alpha-2 code or its English name; a region by its ISO 3166-2 code (`US-CA`), the code without its
 country (`CA` on the United States' map) or its name. The options: `mapsBase` (the shapes are elsewhere; default the static root's
-`vendor/echarts/maps/`), `geo` (a function that resolves with your own map helper of the same shape: it overrides the part) and
-`geo: false` (no maps: a map panel says so in words). A page that gives its libraries as modules (`libraries`) gives the part too, as
-`libraries['drishti-chart:geo']`.
+`vendor/echarts/maps/`), `geo` (a function that resolves with your own map helper of the same shape: it overrides the library) and
+`geo: false` (no maps: a map panel says so in words). A page that gives its libraries itself (`libraries`) gives the helper too, under the key `'drishti-chart:geo'`
+(and a page library under `'drishti-views:<name>'`: `'drishti-views:shell'`, `'drishti-views:pages'` ...).
 
 **The map helper itself**, for a page that draws its own maps (a choropleth and a layer of bubbles at places or at a longitude and
 latitude):
 
 ```js
-const P = await Drishti.elements.core.loadPart('drishti-chart', 'geo');
+const P = await Drishti.elements.load('drishti-maps');
 const G = P.geoHelper(), us = await G.region('USA');               // G.world(), G.region(iso3), G.find(world, 'DE'), G.place(us, 'CA')
 echarts.init(el, null, { renderer: 'svg' }).setOption(G.option({ level: 'region', geo: us,
   items: [{ code: 'NY', value: 650 }], bubbles: [{ lon: -149.9, lat: 61.2, value: 40, name: 'Anchorage' }] }));   // Anchorage in the inset
@@ -387,29 +387,29 @@ echarts.init(el, null, { renderer: 'svg' }).setOption(G.option({ level: 'region'
 `G.project(geo, lon, lat)` places a point on a level's map and `G.bounds(geo)` gives its boxes. The projections: Equal Earth for the world,
 Albers for the United States and for Canada, a conic fitted to any other country. The chart's own `map` kind (`new Chart(el, { kind:
 'map', ... })`, with its ranking, table and drill from the world to a country's regions) reads the same shapes. A packed page
-(`cli.py pack --maps`) carries the shapes and the geo part.
+(`cli.py pack --libs chart-maps --maps world,USA`) carries the shapes you name and the helper.
 
 
 ## The page chrome: the Shell
 
-A page's chrome is the host's, never a view's: the top bar, the menus, the account, the section tabs, the footer. The **Shell** (drishti-views'
-**shell part**, `drishti_views-shell.js` and its sheet, loaded only by a page that asks for it) draws that chrome from the **shell model** a host's
+A page's chrome is the host's, never a view's: the top bar, the menus, the account, the section tabs, the footer. The **Shell** (`drishti-views-shell`,
+loaded only by a page that asks for it) draws that chrome from the **shell model** a host's
 server builds once per request, and reads what a view's `page` asks of it (contract 1.5: its title, breadcrumb, current section, notices, head
 tools and chrome mode). An embedded view, a streamed fragment and a generated answer ignore `page` and lose nothing of the body.
 
 ```js
-const S = await Drishti.elements.core.loadPart('drishti-views', 'shell');
+const S = await Drishti.elements.load('drishti-views-shell');
 const shell = new S.Shell(document.body, { model: shellModel, page: viewModel.page, mainId: 'main',
   routes: { home: '/', command: '/go?q={q}', approvals: '/approvals', bell: '/inbox', asof: '/asof?d={date}&k={known}&next={path}' } });
 shell.on('theme', (e) => keepForThePerson(e.detail.theme));      // the theme is already in force and kept in this browser
 shell.on('action', (e) => run(e.detail.effects));               // a head tool of page.tools
 ```
 
-**One icon library.** Every icon of Elements (a panel's, an action's, a tab's or an alert's `icon`, the Shell's, and a host page's own) is drawn by the **icons part**
-(`drishti_views-icons.js`, loaded the first time something draws an icon): Bootstrap Icons (MIT) as aria-hidden SVG in the colour of the text beside it. A name is
+**One icon library.** Every icon of Elements (a panel's, an action's, a tab's or an alert's `icon`, the Shell's, and a host page's own) is drawn by **`drishti-icons`**
+(loaded the first time something draws an icon): Bootstrap Icons (MIT) as aria-hidden SVG in the colour of the text beside it. A name is
 one of Rachana's icon names (`limit`, `breach`, `counterparty`, `gene`: `spec/1/icons.yaml` in drishti-rachana is the one table of name to Bootstrap Icons id, copied
-into `tools/icons/rachana-icons.yaml`) or a Bootstrap Icons id the part has (`gear-wide-connected`); a name it does not have draws nothing and the words stay.
-A host page draws one with `const I = await Drishti.elements.core.loadPart('drishti-views', 'icons'); button.prepend(I.iconEl('limit'));`
+into `tools/icons/rachana-icons.yaml`) or a Bootstrap Icons id the library has (`gear-wide-connected`); a name it does not have draws nothing and the words stay.
+A host page draws one with `const I = await Drishti.elements.load('drishti-icons'); button.prepend(I.iconEl('limit'));`
 (`I.icon(slot, name)` fills a slot, `I.hasIcon(name)` asks). The Shell's `icon` option is only for a host that still loads an icon font (`'bi bi-'`): it then draws the font.
 
 * **The model** (the same JSON the host's own templates draw): `mode`, `path`, `brand` (the product's words and logo: the Shell writes no
@@ -441,8 +441,8 @@ With `panelLevel` a group's title (and a section's heading) sits one level above
 this level; a titled group nests one deeper, as ever. Without it the view nests as before: panels one below the title, each group one deeper.
 
 ```js
-Drishti.elements.views.paint(el, viewModel, { headingLevel: 1 });           // a view that is the whole page: title h1, panels h2
-Drishti.elements.views.paint(el, viewModel, { panelLevel: 3 });             // a view inside a page section: panels h3
+views.paint(el, viewModel, { headingLevel: 1 });           // a view that is the whole page: title h1, panels h2
+views.paint(el, viewModel, { panelLevel: 3 });             // a view inside a page section: panels h3
 ```
 
 ## Table tools: the tree, the menus, the funnels and Chart any table
@@ -451,17 +451,17 @@ Drishti.elements.views.paint(el, viewModel, { panelLevel: 3 });             // a
 cell is the producer's own text, tone, link and mask, and nothing is computed or summed in the browser.
 
 ```js
-Drishti.elements.views.paint(el, viewModel, { tableTools: { tree: true, menus: true, filters: true, chart: true } });
+views.paint(el, viewModel, { tableTools: { tree: true, menus: true, filters: true, chart: true } });
 ```
 
 | Switch | What a table gets |
 |---|---|
-| `tree` | a table whose rows have children is drawn as drishti-tree's **table tree**: the tree grid (the grid's tree data and column menus) or the **org chart** of the same rows, a switch between the two, and a filter box that keeps the rows that match **and their ancestors**. A subtotal row stays the last child of its parent; the mode, the open rows and the filter are kept when the view is bound again. A table without children is drawn as before |
+| `tree` | a table whose rows have children is drawn as the **table tree** of `drishti-tree-grid`: the tree grid (the grid's tree data and column menus) or the **org chart** of the same rows, a switch between the two, and a filter box that keeps the rows that match **and their ancestors**. A subtotal row stays the last child of its parent; the mode, the open rows and the filter are kept when the view is bound again. A table without children is drawn as before |
 | `menus` | a menu button on each column heading: sort ascending, sort descending or clear the sort, hide the column, pin the columns up to this one (they stay in view when the table scrolls sideways) and show every column again. It follows the menu pattern of the ARIA authoring practices: Up and Down move, Home and End jump, Enter and Space choose, Escape and a click outside close and give the focus back to the button |
 | `filters` | a funnel on each column heading: the column's values with their counts, Select all, a search, and for a number column a condition such as `> 1m`; filters on several columns combine |
 | `chart` | Chart any table: the table's rows as shown, or a range of a grid, opened as a chart in a dialog beside it |
 
-The tree and the menus are loaded as a part (`loadPart('drishti-views', 'tabletools')`) the first time a table uses one, so a page that never asks pays
+The tree and the menus are a library (`drishti-views-tabletools`) loaded the first time a table uses one, so a page that never asks pays
 nothing for them. A table's own `search` stays beside every tool.
 
 ## Links: where a record opens
@@ -475,7 +475,7 @@ painter turns the answer into an anchor.
 | `links.resolveView(link)` | a ViewModel, an address or a promise of either, painted in place with a back step | a link the page wants to open inside the same view |
 | `links.route(routeRef)` | an address for a route link (`Cell.route`, a breadcrumb entry, an `alert` link, a prose `route:` address) | route links of level 1.4; the painter never builds one, and with no address the link is a button that raises `route` |
 | `links.pivot(source)`, `links.sutra(name, version, ref)`, `links.connector(name, ref)`, `links.help(ref)` | an address for a table's Pivot button, a provenance Sutra, a provenance connector and a help link | the matching control; each is drawn only when the hook answers |
-| `hrefOf({kind, id})` | where a record of a kind opens | the live set's record panel: its Open link (drishti-grid; no hook, no Open link) |
+| `hrefOf({kind, id})` | where a record of a kind opens | the live set's record panel: its Open link (the grid; no hook, no Open link) |
 
 A host that publishes a link map builds `links.href` from it: the map says where each kind opens for this reader, so the page writes the address in one
 place, and a kind the map does not name is text (the Drishti console's `entityHref` is such a function over the map of the Data Protocol, section 4.1 of its

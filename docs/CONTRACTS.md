@@ -19,7 +19,7 @@ The libraries run with no server. A host that has one tells the libraries where 
 below. Anything a component needs and has no address for is off, and says so in words.
 
 ```js
-Drishti.elements.core.configure({ endpoints: { live: '/api/live', changes: '/api/changes', pivotPage: '/pivot', capabilities: '/api/data/capabilities',
+Drishti.elements.kernel.configure({ endpoints: { live: '/api/live', changes: '/api/changes', pivotPage: '/pivot', capabilities: '/api/data/capabilities',
                                              events: '/events' } });
 ```
 
@@ -30,7 +30,7 @@ A failed call is an `ApiError` in words, never a bare status. The server answers
 failure or a 502, 503 or 504 is tried again with a growing pause; a 401 calls `onUnauthorized`. The as-of date of a page goes with every call in the
 header named by `asOfHeader` (default `X-Drishti-As-Of`).
 
-## The live-set contract (drishti-grid, `httpLiveApi`)
+## The live-set contract (drishti-grid-live, `httpLiveApi`)
 
 `base` is the live-set address (the endpoint `live`) and `id` names one set. Every answer is JSON.
 
@@ -46,7 +46,7 @@ header named by `asOfHeader` (default `X-Drishti-As-Of`).
 `pivotHref(layout, live)` links to the endpoint `pivotPage` (`?source=<kind>&lay=<layout JSON>`, and `&live=1`); with none configured it is empty and the
 grid draws no Pivot link.
 
-## The data-capabilities contract (drishti-data, `ArrowClient`)
+## The data-capabilities contract (drishti-data-core, `ArrowClient`)
 
 `capabilitiesUrl` (default: the endpoint `capabilities`) answers JSON `{ "flightHttp": { "doGet": "<url>" } | null }`. When `flightHttp` is offered the
 client POSTs `{ ticket }` to `doGet` and reads an Arrow stream; otherwise it reads Arrow over HTTP (`Accept: application/vnd.apache.arrow.stream`), then
@@ -62,7 +62,7 @@ drawn as the plain mask. A panel's or an answer's whole-scope facts are `notices
 
 ## Explain
 
-A component that offers Explain takes an option `explain` (a function from what was clicked to a promise of the answer). The answer is drishti-core's
+A component that offers Explain takes an option `explain` (a function from what was clicked to a promise of the answer). The answer is drishti-visual's
 `ExplainResult`: optional `title`, `value`, `scope`, `steps` (label and value), `parts` (label, value and text: a bar each), `partsTitle`, `scenarios`,
 `trend`, `limit`, `links` (label and href) and `note`. The drawing is `renderExplain(element, { result })`.
 
@@ -85,17 +85,17 @@ The request a server-side row model sends, one shape for rows, groups and pivots
 The answer holds the rows in display order, the pivot result column keys, the cells with values, texts and tones, the totals, the approximation marks and
 the row count.
 
-## The ViewModel (drishti-views)
+## The ViewModel (the views libraries)
 
 A screen a server sends to `paint(el, viewModel)` is a **ViewModel**, contract 1.x. Its one home is drishti-rachana's
-`spec/1/viewmodel.schema.json`; drishti-views carries a byte-for-byte copy (`elements/drishti-views-spec/spec/drishti_viewmodel.schema.json`)
+`spec/1/viewmodel.schema.json`; drishti-views-spec carries a byte-for-byte copy (`elements/drishti-views-spec/spec/drishti_viewmodel.schema.json`)
 whose hash is pinned beside it, and `python3 tools/views/gen.py --sync <drishti-rachana checkout>` takes a new one. A view's `contract`
 is `major.minor`: the painter draws major 1, ignores what a newer minor adds (an unknown field, an unknown word, an unknown kind is drawn
 as a titled panel that says so) and refuses another major in words. A live view's frames are `{seq, generation, patches}` with the ops
 `strip`, `panel`, `provenance`, `deleted` and `restored`; frames are applied in `seq` order and an older one is dropped. The
 conformance vectors (`elements/drishti-views-spec/spec/drishti_vectors.json`) say what a validator answers for valid and invalid views and
 frames. Contract 1.3 (the painter's) adds a mask's reason and the host's reason words: `ViewModel.maskReasons` (`{word: words}`) is registered
-for every chip the view draws, and a `Cell.masked` (`{"$masked": true, "reason"?}`) is drawn as drishti-core's mask chip ("Restricted: <words>",
+for every chip the view draws, and a `Cell.masked` (`{"$masked": true, "reason"?}`) is drawn as drishti-values' mask chip ("Restricted: <words>",
 the plain mask for a reason the view does not list); `PanelView.notices` (tones `muted`, `ok`, `warn`, `bad`) are the panel's status line, and
 `asOf` with `historical` the past view. A 1.2 view has none of these and is drawn as before.
 
@@ -105,12 +105,12 @@ drishti-events. Each message's `kind` says what it carries: `view` (a whole View
 new epoch, makes the painter read the view again (`live.resync()`, else the address it was painted from). A server that speaks no
 protocol sends Server-Sent Events named `view` (data: a ViewModel) and `frame` (data: a frame), with `id:` for its own resume; the
 painter reads them through raw mode (`live: { url, raw: true }`), and every reconnect of such a stream should begin with a `view`.
-`sse(write, { topic, raw })` (drishti-views' builders, Node or the browser) writes either form.
+`sse(write, { topic, raw })` (drishti-views-spec's builders, Node or the browser) writes either form.
 
 **Datasets (contract 1.1).** A view may carry `datasets: {name: Dataset}`; the panels `grid`, `tree` and `chart` read one by name, two
 panels may read the same one, and the frame op `rows` (`{op: 'rows', dataset, reset?, remove?, update?, add?}`, applied in that order, by
 key; a compound key's fields joined by U+001F) reaches every panel that reads it. A dataset's values are **raw** and printed by the
-painter with the field's `fmt` (drishti-core's named formats); a value the reader may not see is `{"$masked": true, "reason": "<word>"}` (the reason optional) and is drawn as drishti-core's
+painter with the field's `fmt` (drishti-values' named formats); a value the reader may not see is `{"$masked": true, "reason": "<word>"}` (the reason optional) and is drawn as drishti-values'
 mask chip, with the words the host registered for the reason. Exactly one source, and the painter reads an address only when it is the page's origin, the view's own origin or one the host
 allowed (`options.data.allow`: origins, or `'any-https'`):
 
@@ -118,7 +118,7 @@ allowed (`options.data.allow`: origins, or `'any-https'`):
 |---|---|---|
 | `values` with `fields` | lists in the order of the fields (what drishti-rachana writes) | |
 | `rows` | objects | |
-| `name` | the page hands them: `paint(el, vm, { data: { <name>: rows, Arrow bytes or a drishti-data source } })` | |
+| `name` | the page hands them: `paint(el, vm, { data: { <name>: rows, Arrow bytes or a data source } })` | |
 | `arrow` | `{url}` (an Arrow IPC stream or file, read as it arrives) or `{base64}` | Arrow |
 | `pages` | `{url, size, mode, total}`: `GET <url>?offset=&limit=` (and `sort=field:asc,...`, `filter=<the filter model as JSON>`), a window at a time as the reader scrolls | `{rows, total}` (or `{items, total}`) |
 | `server` | `{url}`: the grid's request POSTed as it is: `{startRow, endRow, sortModel, filterModel, quickFilter, rowGroupCols, groupKeys, valueCols}` | `{rows, rowCount}`; groups and pivots answered by the server |
@@ -127,11 +127,11 @@ At most 50,000 inline rows (`limits.rows`); above that, send Arrow, pages or a s
 the rows in view; a tree or a chart reads such a source a page at a time up to 100,000 rows. A map panel's `points` (contract 1.1:
 `{label, lat, lon, value?, text?, tone?, link?}`) are drawn as the map helper's bubbles; a bubble with a link opens it.
 
-## The map helper (drishti-views' `geo`, drishti-chart's geo part)
+## The map helper (the views option `geo`, `drishti-maps`)
 
-A view's map panels draw with a **map helper**: drishti-chart's geo part by default (`loadPart('drishti-chart', 'geo')`, then
+A view's map panels draw with a **map helper**: `drishti-maps` by default (`load('drishti-maps')`, then
 `geoHelper({ base })`), or a host's own, given as `paint(el, view, { geo: () => Promise.resolve(helper) })`. A host's helper is an object
-with these members (the part's `GeoHelper`, in [API.md](API.md)):
+with these members (`GeoHelper`, in [drishti-maps](api/drishti-maps.md)):
 
 | Member | Answers |
 |---|---|
@@ -144,9 +144,9 @@ with these members (the part's `GeoHelper`, in [API.md](API.md)):
 The shapes are files a server serves as they are (no API): `world-countries.json`, `world-points.json` and `regions/<ISO3>.json` under the
 maps folder (`vendor/echarts/maps/` in the release tree).
 
-## The events contract (drishti-events, protocol version 1)
+## The events contract (the events libraries, protocol version 1)
 
-A neutral, written contract any server in any language can implement; drishti-events is one client of it and names no particular server.
+A neutral, written contract any server in any language can implement; drishti-events-link is one client of it and names no particular server.
 The address is the one given to `connect(url)`, or the endpoint `events`. The mock server (`drishti_events-mock.js`) is the reference, and
 the conformance vectors are its test: `node tools/events/conformance.mjs --url <address>` runs `tests/events/protocol-v1.json` against a
 server with raw WebSocket clients (never the library's own), skipping a vector whose capability the server's `welcome.can` lacks.
@@ -267,7 +267,7 @@ or the session). `err` with `retry: false` when trying again cannot help.
 `Last-Event-ID` or, on a fresh `EventSource`, from `lastEventId=` in the address; with `share: true` a tab that takes over the shared
 connection resumes from the id the tabs last heard.
 
-## The Data Protocol client (drishti-data)
+## The Data Protocol client (drishti-data-rdp)
 
 `rdpSource` speaks Rachana Data Protocol v1 (the specification is drishti-rachana's `spec/1/PROTOCOL.md`; this client adds no word to it). What it
 sends: `POST {base}/tables/{name}/query` with `filter` (a syntax tree: `col`, `lit`, `list`, `op`), `sort` (`[{col, dir}]`), `limit`, `offset` or `cursor`,
@@ -287,22 +287,22 @@ page's origin, or on an origin the host lists in `allow`, is called; any other i
 send the query fields `sample`, `around` and `distinct` of PROTOCOL 6.5 and 6.6, only when the table's `can` has the word (else `rdp.query.unsupported`
 with the `operation`, and nothing is asked). The answer's `hidden` (the host's count of matching edges it did not send) and `more` are read from the
 JSON page and from the Arrow metadata `rachana.hidden` and `rachana.more`. `rdpGraph({base, name})` reads `<name>.edges` by `sample`, then
-`<name>.nodes` by `id in [...]` in chunks of 500, and gives drishti-graph's `{nodes, edges, hidden}`; its `expand({id, hops?, dir?, top?, by?})` is the
+`<name>.nodes` by `id in [...]` in chunks of 500, and gives drishti-graph-core's `{nodes, edges, hidden}`; its `expand({id, hops?, dir?, top?, by?})` is the
 Graph's `expand` option. A plain read (no filter, sort, group, columns or params) is `GET {base}/tables/{name}/rows`; `rdpSource({events: hub})`
-follows a table on the topic `rdp.<table>` of a drishti-events hub (duck-typed: `subscribe(topic, fn, options)` and `on(topic, fn)`; a resync of the hub
+follows a table on the topic `rdp.<table>` of a drishti-events-link hub (duck-typed: `subscribe(topic, fn, options)` and `on(topic, fn)`; a resync of the hub
 for the topic is a gap, a reduced fidelity a notice).
 
-## Wave 2 shared contracts (3.5)
+## Shapes the libraries share, as built
 
-Fixed by the lead so the lanes run apart; a lane fills them and never changes them. The typed shapes live in the part stubs.
+The typed shapes are on each library's page in the [reference](API.md).
 
-* **The `Sequence` API** (`drishti-tree`, part `sequence`, `loadPart('drishti-tree', 'sequence')`): `SequenceOptions`, `SequenceEvent`,
-  `SequenceParticipant` in `drishti-tree/src/drishti_sequence.js`; methods `select`, `step`, `setAxis`, `foldGroup`, `zoom`, `pan`, `reset`,
+* **The `Sequence` API** (`drishti-tree-sequence`, `load('drishti-tree-sequence')`): `SequenceOptions`, `SequenceEvent`,
+  `SequenceParticipant` in `drishti-tree-sequence/src/drishti_sequence.js`; methods `select`, `step`, `setAxis`, `foldGroup`, `zoom`, `pan`, `reset`,
   `applyTransaction`, `destroy`, `on`; events `SEQUENCE_EVENTS`; element `<drishti-sequence>` mirroring `<drishti-spans>`.
-* **ViewModel contract 1.4 kind records** (`drishti-views`): the `panel.data` of `spans`, `sequence`, `thread` and `board` (typedefs `SpansKindData`,
+* **ViewModel contract 1.4 kind records** (the views libraries): the `panel.data` of `spans`, `sequence`, `thread` and `board` (typedefs `SpansKindData`,
   `SequenceKindData`, `ThreadData`, `BoardData` in `drishti_board.js` and `drishti_threads.js`). Every value is a field name of the dataset unless
   said; a row click fires the panel's row event as `grid` does. Also 1.4: `PanelView.load: "visible"`, `PanelView.select: "multi"`, `ActionView.bulk`.
-* **Data Protocol v1 additions** (`can: sample, around, distinct`; `drishti-data`'s `rdpSource` is the only client):
+* **Data Protocol v1 additions** (`can: sample, around, distinct`; `drishti-data-rdp`'s `rdpSource` is the only client):
   * `sample`: `{top: 1..pageRows, by: <numeric column>, keep?: <filter tree>}` on a graph's edges table; the answer carries `hidden`;
     `cursor`, `offset`, `group`, `sort`, `limit` with it are `rdp.query.invalid`.
   * `around`: `{node, hops?: 1..3, dir?: "both"|"out"|"in"}`; an unknown or hidden node answers empty rows, 200. May combine with `sample`.
@@ -310,17 +310,16 @@ Fixed by the lead so the lanes run apart; a lane fills them and never changes th
     every other query field but `filter`, `asOf`, `params` is `rdp.query.invalid`.
   * A graph is two tables `<name>.nodes` and `<name>.edges` (`source`, `target`); a reader never sends a word the table does not declare.
 
-* **As built, lane T:** `Sequence` takes `{participants, events, axis, kinds, statuses, critical, groups, formatTime, unit, density, live, height, label}`; a kind marks
+* **The sequence diagram:** `Sequence` takes `{participants, events, axis, kinds, statuses, critical, groups, formatTime, unit, density, live, height, label}`; a kind marks
   an activation with `opens` / `closes` and a head with `glyph`; `select` carries `{id, event, link}` (`event` is the record the host gave); `on(name, fn)` listens;
-  the DOM events are `drishti:sequence-<kebab>`. The part defines `<drishti-sequence>` itself when it loads in a page. `ApprovalPanel` (`drishti-inputs`, part
-  `approval`): `decide({decision, hash, reason, amended})` is given the hash as shown; Edit needs `request.schema` and `check`.
+  the DOM events are `drishti:sequence-<kebab>`. The library defines `<drishti-sequence>` itself when it loads in a page. `ApprovalPanel` (`drishti-inputs-approval`): `decide({decision, hash, reason, amended})` is given the hash as shown; Edit needs `request.schema` and `check`.
 
-* **As built, lane G:** the key that expands around the focused node is **Shift+E** (`E` alone is Explain, as before); with no `expand` option it explains.
-  There is no `announce()` call for notices and changes: the notice slot of drishti-core is itself a live region (`role="status"`, `aria-live="polite"`),
+* **The graph and notices:** the key that expands around the focused node is **Shift+E** (`E` alone is Explain, as before); with no `expand` option it explains.
+  There is no `announce()` call for notices and changes: the notice slot of drishti-values is itself a live region (`role="status"`, `aria-live="polite"`),
   which says a notice once per id and wording. `rdpSource({events})` takes a hub with `subscribe(topic, fn, options)` (and `on(topic, fn)`). `rdpGraph`'s
   `load` and `expand` answer `{nodes, edges, hidden, dropped}`: `dropped` counts edges left out for want of a node the reader may not see (there is no `have`).
-  `setNotices(list)` is a method of `Graph`, `Chart` and the tree; the grid card gets `grid.setNotices` from `drishti_grid-shell.js` (the shell wraps the grid).
-* **As built, contract 1.4 in drishti-views:** `CONTRACT` is `"1.4"`, pinned to drishti-rachana's `spec/1/viewmodel.schema.json` at commit b78c3b90 (the copy,
+  `setNotices(list)` is a method of `Graph`, `Chart` and the tree; the grid card gets `grid.setNotices` from `drishti_grid-shell.js` of `drishti-grid-view` (the shell wraps the grid).
+* **Contract 1.4 in the views libraries:** `CONTRACT` is `"1.4"`, pinned to drishti-rachana's `spec/1/viewmodel.schema.json` at commit b78c3b90 (the copy,
   its SHA-256 pin and the compact form `drishti_views-schema.js` come from `tools/views/gen.py --sync`). `PanelView.select: "multi"` (table, grid and live panels:
   checkboxes or the grid's selection, a bulk bar), `ActionView.bulk: true` (the action's request carries the selected row keys as `keys`; the bar's button is disabled with none selected, and a bulk
   action fired by code with none selected runs with empty `keys`, as the reference runtime's `fire` does), `PanelView.load: "visible"`, `Dataset.rdp {table, query?, base?}` (read through the page's `options.rdp`) and the four kinds are validated by the

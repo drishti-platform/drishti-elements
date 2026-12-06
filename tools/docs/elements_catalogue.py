@@ -166,7 +166,7 @@ def ag_guide_table(ag: dict) -> str:
     """The migration guide's option table (generated, never written by hand) from the adapter's mapping."""
     def esc(s: str) -> str:
         return s.replace("|", "\\|")
-    out = ["| AG Grid Enterprise option (public API shape) | State | drishti-grid |", "|---|---|---|"]
+    out = ["| AG Grid Enterprise option (public API shape) | State | The Drishti grid |", "|---|---|---|"]
     out += [f"| {esc(r['ag'])} | {r['state']} | {esc(r['drishti'])} |" for r in ag["mapping"]]
     return "\n".join(out) + "\n\nNot covered in version 1: " + ag["notCovered"] + "\n"
 

@@ -41,6 +41,11 @@ def human(n: int) -> str:
 
 
 def cmd_pack(a) -> int:
+    if a.maps == "list":
+        groups = dist.map_groups()
+        print(f"world, and {len(groups) - 1} countries by their three-letter code:")
+        print(", ".join(groups[1:]))
+        return 0
     try:
         rec = packer.pack([x for x in a.libs.split(",") if x.strip()], Path(a.out), theme=a.theme, engines=not a.no_engines, maps=a.maps, data=a.data, label=a.label, with_uses=a.with_uses)
     except dist.DistError as e:
@@ -83,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", default=str(DEFAULT_OUT / "pack"), help="the folder to write (default dist/pack)")
     p.add_argument("--no-engines", action="store_true", help="leave the vendored engines (ECharts) out: the page loads its own first")
     p.add_argument("--maps", nargs="?", const="all", default=None, metavar="GROUPS",
-                   help="copy the chart's map shapes beside the files: `all` (or no value), or asset groups: world and a country's three-letter code (--maps world,USA,CAN)")
+                   help="copy the chart's map shapes beside the files: `all` (or no value), or asset groups: world and a country's three-letter code (--maps world,USA,CAN; `list` prints the groups)")
     p.add_argument("--data", action="store_true", help="copy the shared tables a server formats with (data/formats.yaml, data/world-regions.yaml) under data/")
     p.add_argument("--label", help="the version the pack says of itself, for an untagged build a host pins by folder name (3.3.2-dev+<commit>); default the train's")
     d = sub.add_parser("dist", help="the release tree drishti-elements-<version>/ and its zip (SRI hashes, themes, gallery)")
