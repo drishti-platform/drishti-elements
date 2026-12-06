@@ -556,7 +556,11 @@
         this.View = null;
       }
       static fromRows(rows, names) {
-        const keys = names || (rows.length ? Object.keys(rows[0]) : []);
+        let keys = names;
+        if (!keys) {                                                              // a frame's row is a view: its columns are on its prototype, and $i (its place) is not one
+          keys = [];
+          if (rows.length) { for (const k in rows[0]) { if (k !== '$i' && typeof rows[0][k] !== 'function') { keys.push(k); } } }
+        }
         return new ColumnTable(keys, keys.map((k) => vectorOf((i) => rows[i][k], rows.length)));
       }
       static fromFrame(frame) {

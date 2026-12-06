@@ -114,7 +114,7 @@ def test_the_playground_draws_every_component_with_clean_aria_and_its_code(brows
             assert await pg.get_attribute(f".gx-nav-item[data-c='{d['id']}']", "aria-current") == "page"
             a = await audited(pg, d["id"])
             assert a["problems"] == [], (d["id"], a["problems"])
-            assert await pg.locator(".gx-error").count() == 0, d["id"]
+            assert await pg.locator(".gx-error").count() == 0, (d["id"], await pg.locator(".gx-error").all_text_contents())
             status = await pg.text_content(".gx-status")
             assert re.search(r"bundle [\d.]+ KB, [\d,]+ lines", status) and "tests: " in status and "no problems" in status, (d["id"], status)
             tabs = await pg.eval_on_selector_all(".gx-codebox [role=tab]", "els => els.map((e) => e.textContent)")
@@ -260,7 +260,7 @@ def test_the_documentation_pages_run_every_example(browsers):
             await pg.wait_for_selector(".gx-example")
             assert await pg.locator(".gx-example").count() == d["n"], d["id"]
             assert await pg.locator(".gx-example .gx-stage").count() == d["n"]
-            assert await pg.locator(".gx-error").count() == 0, d["id"]
+            assert await pg.locator(".gx-error").count() == 0, (d["id"], await pg.locator(".gx-error").all_text_contents())
             total += d["n"]
         assert total >= 35
         await pg.click(".gx-nav-item[data-c=pivot]")

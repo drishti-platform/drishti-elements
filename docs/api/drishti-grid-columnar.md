@@ -18,7 +18,7 @@
 
 The columnar row model: rows held by column (typed arrays, dictionary-encoded words), filtered and sorted by the data kernels, drawn as row views
 
-Bundle `elements/drishti-grid-columnar/drishti_grid_columnar.js`, global `Drishti.elements.grid_columnar`, declarations `elements/drishti-grid-columnar/drishti-grid-columnar.d.ts`; layer 3, stability stable, since 3.7.0, bundle 15,587 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-columnar/drishti_grid_columnar.js`, global `Drishti.elements.grid_columnar`, declarations `elements/drishti-grid-columnar/drishti-grid-columnar.d.ts`; layer 3, stability stable, since 3.7.0, bundle 17,868 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -145,6 +145,16 @@ Fills the model from an Arrow IPC stream as it arrives: the first batch makes th
 | `o` | `{Arrow: Object, first: number, grow: number}` | Arrow JS and the TableStream's options |
 
 Returns `Promise&lt;ColumnTable&gt;`.
+
+#### `ColumnarRowModel.applyTransaction(t)`
+
+Adds, updates (by id) and removes (by id) rows, with the client model's result. The columns are made again from the rows as they are after the change (a cost of the row count, once per transaction: a feed of many small changes belongs to the window model or to a grid with `rowModel: 'client'`); the sort, the filter and the groups then apply to the new table as they did to the old one.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `t` | `{add: Object[], update: Object[], remove: Array&lt;(Object\|string)&gt;}` |  |
+
+Returns `{added: number, updated: number, removed: number, changes: Array&lt;{id: string, cells: Object}&gt;, staleGroups: string[][]}`.
 
 #### `ColumnarRowModel.destroy()`
 

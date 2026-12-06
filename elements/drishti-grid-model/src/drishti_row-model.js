@@ -99,27 +99,62 @@ export function unregisterRowModel(name) {
  */
 export function rowModelNames() { return specs().map((s) => s.name); }
 
+/** Rows under which the option rowModel 'auto' keeps plain rows (a grid's option autoRows changes it). */
+export const AUTO_ROWS = 5000;
+/** The distinct share of a text column's values (in the first 1000 rows) above which the column is "mostly unique"; when more than half the text columns are, dictionary encoding repays little. */
+export const AUTO_UNIQUE = 0.5;
+
 /**
- * A grid's row model from its options: the one the option rowModel names, else the highest-priority registered model whose match(options)
- * is true (server-side rows when there is a datasource, else the rows in the page).
+ * What the option rowModel 'auto' picks for these options, and why (the choice is visible: the grid model's rowModelChoice).
+ * Server rows when there is a datasource, plain rows when there are few rows or the text columns are mostly unique or the rows are a tree,
+ * columnar rows otherwise (and plain rows when the columnar model is not loaded).
+ * @param {Object} o the grid's options
+ * @returns {{name: string, reason: string}}
+ */
+export function autoRowModel(o) {
+  if (o.datasource) { return { name: 'server', reason: 'a datasource: the rows are the server\'s' }; }
+  if (o.table || o.frame) { return { name: specOf('columnar') ? 'columnar' : 'client', reason: 'the data is held by column' }; }
+  if (o.treeData) { return { name: 'client', reason: 'tree data: the client model holds the tree' }; }
+  const rows = o.rows || [], limit = o.autoRows === undefined ? AUTO_ROWS : o.autoRows;
+  if (rows.length < limit) { return { name: 'client', reason: rows.length + ' rows, under ' + limit }; }
+  if (!specOf('columnar')) { return { name: 'client', reason: 'the columnar model is not loaded' }; }
+  const first = rows.slice(0, 1000), fields = rows.length ? Object.keys(rows[0]).filter((k) => typeof rows[0][k] === 'string') : [];
+  if (fields.length) {
+    const unique = fields.filter((k) => new Set(first.map((r) => r[k])).size / first.length > AUTO_UNIQUE).length;
+    if (unique / fields.length > 0.5) { return { name: 'client', reason: 'the text columns are mostly unique (' + unique + ' of ' + fields.length + ')' }; }
+  }
+  return { name: 'columnar', reason: rows.length + ' rows with repeated words' };
+}
+
+/**
+ * A grid's row model from its options: the one the option rowModel names ('client' plain rows, 'columnar' columns, 'server', 'window',
+ * or 'auto': autoRowModel decides), else the highest-priority registered model whose match(options) is true (server-side rows when there
+ * is a datasource, columnar rows when that model is loaded and the rows are not a tree, else plain rows). The model carries `choice`
+ * {requested, name, reason}.
  * @param {Object} o the grid's options (GridOptions)
  * @param {import('./drishti_columns.js').ColumnModel} columns
  * @returns {Object} a row model
  */
 export function rowModelFor(o, columns) {
   o = o || {};
-  let spec = null;
+  let spec = null, choice;
   if (o.rowModel !== undefined && o.rowModel !== null) {
-    spec = specOf(o.rowModel);
-    if (!spec) { throw new Error('no row model "' + o.rowModel + '" is registered (registered: ' + (rowModelNames().join(', ') || 'none') + ')'); }
+    let name = o.rowModel;
+    if (name === 'auto') { const a = autoRowModel(o); name = a.name; choice = { requested: 'auto', name: name, reason: a.reason }; }
+    else { choice = { requested: String(name), name: String(name), reason: 'named by the option rowModel' }; }
+    spec = specOf(name);
+    if (!spec) { throw new Error('no row model "' + name + '" is registered (registered: ' + (rowModelNames().join(', ') || 'none') + ')'); }
   } else {
     spec = specs().find((s) => s.match(o)) || null;
     if (!spec) { throw new Error('no registered row model fits these options (registered: ' + (rowModelNames().join(', ') || 'none') + '): load a row model part'); }
+    choice = { requested: 'default', name: spec.name, reason: 'the default for these options' };
   }
+  let model;
   if (o.pagination) {                                                       // paging is a presenter over whichever model the options pick (a library that provides it)
     const pager = specOf('paged');
     if (!pager) { throw new Error('the option pagination needs the pager row model: load the library that provides it (grid.rowModel \'paged\')'); }
-    if (spec !== pager) { return pager.create(o, columns); }
-  }
-  return spec.create(o, columns);
+    model = spec !== pager ? pager.create(o, columns) : spec.create(o, columns);
+  } else { model = spec.create(o, columns); }
+  try { Object.defineProperty(model, 'choice', { value: Object.freeze(choice), enumerable: false, configurable: true, writable: true }); } catch (e) { /* a frozen model keeps no label */ }
+  return model;
 }

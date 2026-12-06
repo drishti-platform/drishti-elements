@@ -246,6 +246,7 @@ export function runKit(name, make, o) {
     m.setSortModel([{ colId: 'qty', sort: 'asc' }]);
     const before = m.indexOfId('r00');
     m.applyTransaction({ update: [Object.assign({}, ROWS()[0], { qty: 9999 })] });
+    if (typeof m.idle === 'function') { await m.idle(); }                    // a model that answers later lands its newest request first
     assert.equal(m.rowAt(m.rowCount() - 1).id, 'r00'); assert.notEqual(m.indexOfId('r00'), before);
   });
   w('an update reports the cells that changed', async (m) => {

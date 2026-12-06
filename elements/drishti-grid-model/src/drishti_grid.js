@@ -133,6 +133,12 @@ export class GridModel extends GridModelBase {
     this.viewport.setRowCount(this.rowCount());
   }
 
+  /**
+   * Which row model the grid holds and why: {requested, name, reason} (shown in the grid's about).
+   * @returns {{requested: string, name: string, reason: string}}
+   */
+  get rowModelChoice() { return this.rowModel.choice || { requested: 'default', name: 'client', reason: 'the default' }; }
+
   // ---- rows and columns as shown -----------------------------------------------------------------------------------------------------
   /**
    * How many rows are shown (groups and pivot rows included).

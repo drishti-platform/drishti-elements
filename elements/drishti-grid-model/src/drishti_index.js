@@ -22,7 +22,7 @@ export { AGG_FUNCS, aggFunc, registerAggFunc, unregisterAggFunc, parseMeasure, i
 export { SEP, BLANK, memberText, valueLabel, normalizeView, serverRequest, memberFilters, PivotState, pivotLocal } from './drishti_pivot.js';
 export { pivotApplyUpdates, mergeAnswer, applyValueFilters, resultColumns, cellValue, measureText, answerFormat, answerScales } from './drishti_pivot-answer.js';
 export { WELLS, VALUE_FUNCS, FUNC_LABELS, FUNC_ARGS, funcLabel, WellsModel } from './drishti_wells.js';
-export { ROW_MODEL_CAPABILITIES, ROW_MODEL_METHODS, rowModelProblems, registerRowModel, unregisterRowModel, rowModelNames, rowModelFor } from './drishti_row-model.js';
+export { ROW_MODEL_CAPABILITIES, ROW_MODEL_METHODS, rowModelProblems, registerRowModel, unregisterRowModel, rowModelNames, rowModelFor, autoRowModel, AUTO_ROWS, AUTO_UNIQUE } from './drishti_row-model.js';
 export { ClientRowModel } from './drishti_client-rows.js';
 export { ServerRowModel, memoryDatasource } from './drishti_server-rows.js';
 export { MAX_SCROLL_HEIGHT, columnAt, Viewport } from './drishti_viewport.js';

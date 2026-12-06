@@ -112,6 +112,20 @@ writes `drishti-elements.js` and `drishti-elements.css` with exactly those libra
 The code editor reads CodeMirror from `vendor/codemirror/` beside the packed files, which the pack writes when `inputs-code` is packed. A page that mixes a pack and a fine bundle of the same
 library keeps the first one registered.
 
+## Where a grid's rows live: `rowModel`
+
+One grid, one API; the rows' store is one option, `rowModel`. Sorting, filtering, grouping, pivot, editing, transactions and export behave the same on every store (one conformance kit and one parity test run them over each).
+
+| `rowModel` | The rows are | Choose it when |
+|---|---|---|
+| (not set) | columnar when `drishti-grid-columnar` is loaded and the rows are in the page and are not a tree; a datasource makes them the server's; otherwise plain rows | the default |
+| `'columnar'` | held by column: typed arrays, words dictionary-encoded, no object per row | many rows, repeated words, grouping, pivot, cross-filtering |
+| `'client'` | plain row objects | few rows, rows mostly unique, tree data, a host that reads `rows` as objects |
+| `'auto'` | decided from the data: plain rows under `autoRows` rows (default 5,000), when more than half the text columns are mostly unique (over half distinct in the first 1,000 rows), or for a tree; columnar otherwise | you do not know the data in advance |
+| `'server'`, `'window'` | the server's blocks; the window of a set the server keeps current | a datasource; a live set |
+
+The choice is visible: `gridModel.rowModelChoice` is `{requested, name, reason}` and the grid's about shows it. A transaction on columnar rows makes the columns again from the rows after it (a cost of the row count): a feed of many small changes belongs to `'window'` or to `'client'`. In Rachana the panel key is `rows:` and it sets this option.
+
 ## Moving to the fine libraries
 
 3.7.0 cuts each of the nine big libraries (core, inputs, chart, grid, data, events, tree, graph, views) into smaller ones (a page loads only what it uses). Nothing breaks: every old name is still a file, a

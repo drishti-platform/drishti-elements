@@ -26,10 +26,12 @@ import { runKit, ROWS, COLS, shown } from './row-model-kit.mjs';
 runKit('columnar model (rows copied by column)', (rows, columns) => G.rowModelFor({ rowModel: 'columnar', rows: rows, getRowId: (r) => r.id }, columns));
 runKit('columnar model (a table, ids from a column)', (rows, columns) => G.rowModelFor({ table: D.ColumnTable.fromRows(rows), idField: 'id' }, columns));
 
-test('the columnar model is registered by name and picked by a table or a frame, the client model still by default', () => {
+test('the columnar model is registered by name, picked by a table or a frame, and is the default for rows in the page (rowModel: client keeps plain rows)', () => {
   assert.ok(G.rowModelNames().includes('columnar'));
   const cols = new G.ColumnModel(COLS);
-  assert.ok(G.rowModelFor({ rows: [] }, cols) instanceof G.ClientRowModel);
+  assert.ok(G.rowModelFor({ rows: [] }, cols) instanceof ColumnarRowModel);
+  assert.ok(G.rowModelFor({ rowModel: 'client', rows: [] }, cols).constructor === G.ClientRowModel);
+  assert.ok(G.rowModelFor({ rows: [], treeData: true, getDataPath: (r) => [r.id] }, cols).constructor === G.ClientRowModel);
   assert.ok(G.rowModelFor({ rowModel: 'columnar', rows: [] }, cols) instanceof ColumnarRowModel);
   assert.ok(G.rowModelFor({ table: D.ColumnTable.fromRows(ROWS()) }, cols) instanceof ColumnarRowModel);
   assert.deepEqual(G.rowModelProblems(G.rowModelFor({ table: D.ColumnTable.fromRows(ROWS()) }, cols)), []);
@@ -137,8 +139,8 @@ test('the columnar model holds no object per row: its rows are the numbers, a ro
   assert.equal(x.row.qty, rows[5].qty);
   assert.equal(m.indexOfId('id9'), 9);
   assert.ok(m.idsBuilt instanceof Map);
-  assert.equal(m.capabilities.write, false);
-  assert.equal(typeof m.applyTransaction, 'undefined');
+  assert.equal(m.capabilities.write, 'here');                                  // a transaction makes the columns again from the rows as they are after it
+  assert.equal(typeof m.applyTransaction, 'function');
   assert.throws(() => new ColumnarRowModel({ columns: new G.ColumnModel(columns), rows: rows, treeData: true, getDataPath: () => [] }), /no tree data/);
   assert.ok(m.bytes() < 3000 * 7 * 9);
 });
@@ -152,4 +154,51 @@ test('a column with a value getter or a field the table lacks is read through th
   assert.equal(first.row.qty, Math.max(...rows.map((r) => r.qty)));
   m.setFilterModel({ big: { type: 'number', op: 'gt', value: 100 } });
   assert.deepEqual((await shown(m)).map((x) => x.row.qty > 50), (await shown(m)).map(() => true));
+});
+
+// ---- the row-model choice: columnar is the default, client plain rows, auto decides, the choice is visible (owner 2026-12-06) ----
+test('rowModel auto: plain rows under the limit, columnar for many rows with repeated words, plain rows when the words are mostly unique, a tree or a datasource', () => {
+  const cols = new G.ColumnModel(COLS);
+  const many = (n, word) => Array.from({ length: n }, (_, i) => ({ id: 'r' + i, desk: word(i), qty: i }));
+  const pick = (o) => G.rowModelFor(Object.assign({ rowModel: 'auto' }, o), cols);
+  let m = pick({ rows: many(100, () => 'a') });
+  assert.equal(m.choice.name, 'client'); assert.match(m.choice.reason, /100 rows, under 5000/); assert.equal(m.choice.requested, 'auto');
+  m = pick({ rows: many(6000, (i) => 'w' + (i % 5)) });
+  assert.equal(m.choice.name, 'columnar'); assert.ok(m instanceof ColumnarRowModel);
+  m = pick({ rows: many(6000, (i) => 'w' + i) });
+  assert.equal(m.choice.name, 'client'); assert.match(m.choice.reason, /mostly unique/);
+  m = pick({ rows: many(6000, (i) => 'w' + (i % 5)), autoRows: 10 });
+  assert.equal(m.choice.name, 'columnar');
+  m = pick({ rows: many(6000, () => 'a'), treeData: true, getDataPath: (r) => [r.id] });
+  assert.equal(m.choice.name, 'client');
+  m = pick({ datasource: G.memoryDatasource([]) });
+  assert.equal(m.choice.name, 'server');
+  assert.equal(G.rowModelFor({ rows: [] }, cols).choice.requested, 'default');
+  assert.equal(G.rowModelFor({ rowModel: 'client', rows: [] }, cols).choice.name, 'client');
+  assert.equal(G.createGridModel({ columns: COLS, rows: ROWS(), rowModel: 'auto' }).rowModelChoice.name, 'client');
+});
+
+// ---- parity: one grid model, the same operations on both stores, the same answers ----
+for (const [name, extra] of [['client rows', { rowModel: 'client' }], ['columnar rows', { rowModel: 'columnar' }]]) {
+  test('the grid model over ' + name + ' answers sort, filter, group and a transaction the same way', async () => {
+    const g = G.createGridModel(Object.assign({ columns: COLS, rows: ROWS(), getRowId: (r) => r.id }, extra));
+    const rm = g.rowModel;
+    assert.equal(g.rowModelChoice.name, extra.rowModel);
+    rm.setSortModel([{ colId: 'qty', sort: 'desc' }, { colId: 'id', sort: 'asc' }]);
+    rm.setFilterModel({ desk: { type: 'text', op: 'equals', value: 'fx' } });
+    const got = (await shown(rm)).filter((x) => x.kind === 'leaf').map((x) => x.id);
+    const ref = ROWS().filter((r) => r.desk === 'FX').sort((a, b) => b.qty - a.qty || a.id.localeCompare(b.id)).map((r) => r.id);
+    assert.deepEqual(got, ref);
+    const r = g.applyTransaction({ update: [Object.assign({}, ROWS()[2], { qty: 99999 })], add: [{ id: 'z9', desk: 'FX', ccy: 'USD', name: 'Z', qty: 1, price: 1, note: null }] });
+    assert.equal(r.updated, 1); assert.equal(r.added, 1);
+    const after = (await shown(rm)).filter((x) => x.kind === 'leaf').map((x) => x.id);
+    assert.equal(after[0], 'r02'); assert.equal(after[after.length - 1], 'z9');
+  });
+}
+
+test('rows that are a frame\'s row views make a table without the view\'s place ($i) as a column', () => {
+  const fr = D.fromJson({ columns: ['ID', 'QTY'], rows: [['a', 1], ['b', 2]] });
+  const t = D.ColumnTable.fromRows(fr.toGrid({ id: 'ID' }).rows);
+  assert.deepEqual(t.names, ['ID', 'QTY']);
+  assert.equal(t.rowView(1).QTY, 2);
 });

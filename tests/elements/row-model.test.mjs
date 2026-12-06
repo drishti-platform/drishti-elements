@@ -60,5 +60,5 @@ test('rowModelProblems names what a model lacks', () => {
   assert.deepEqual(G.rowModelProblems(new G.ClientRowModel({ columns: cols(), rows: [] })), []);
 });
 
-runKit('client model', (rows, columns) => G.rowModelFor({ rows: rows, getRowId: (r) => r.id }, columns));
+runKit('client model', (rows, columns) => G.rowModelFor({ rowModel: 'client', rows: rows, getRowId: (r) => r.id }, columns));
 runKit('server model (memory datasource, small blocks)', (rows, columns) => G.rowModelFor({ datasource: G.memoryDatasource(rows, { columns: columns }), blockSize: 10, getRowId: (r) => r.id }, columns));

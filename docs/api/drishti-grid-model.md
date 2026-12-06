@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 175,947 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 178,254 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -846,7 +846,7 @@ Returns `string[]`.
 
 ### `rowModelFor(o, columns)`
 
-A grid's row model from its options: the one the option rowModel names, else the highest-priority registered model whose match(options) is true (server-side rows when there is a datasource, else the rows in the page).
+A grid's row model from its options: the one the option rowModel names ('client' plain rows, 'columnar' columns, 'server', 'window', or 'auto': autoRowModel decides), else the highest-priority registered model whose match(options) is true (server-side rows when there is a datasource, columnar rows when that model is loaded and the rows are not a tree, else plain rows). The model carries `choice` {requested, name, reason}.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -854,6 +854,24 @@ A grid's row model from its options: the one the option rowModel names, else the
 | `columns` | `import('./drishti_columns.js').ColumnModel` |  |
 
 Returns `Object`: a row model.
+
+### `autoRowModel(o)`
+
+What the option rowModel 'auto' picks for these options, and why (the choice is visible: the grid model's rowModelChoice). Server rows when there is a datasource, plain rows when there are few rows or the text columns are mostly unique or the rows are a tree, columnar rows otherwise (and plain rows when the columnar model is not loaded).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | the grid's options |
+
+Returns `{name: string, reason: string}`.
+
+### `AUTO_ROWS`
+
+Rows under which the option rowModel 'auto' keeps plain rows (a grid's option autoRows changes it).
+
+### `AUTO_UNIQUE`
+
+The distinct share of a text column's values (in the first 1000 rows) above which the column is "mostly unique"; when more than half the text columns are, dictionary encoding repays little.
 
 ## drishti_client-rows.js
 
