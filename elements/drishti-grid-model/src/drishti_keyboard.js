@@ -18,7 +18,7 @@
 
      Arrows                one cell              Ctrl+Arrows         to the edge
      Home / End            first / last column   Ctrl+Home / End     first / last cell
-     PageUp / PageDown     a page of rows (at the edge of a page of a pager, the next or previous page)        Tab / Shift+Tab     next / previous cell, wrapping to the next row
+     PageUp / PageDown     a page of rows        Tab / Shift+Tab     next / previous cell, wrapping to the next row
      Shift+Arrows          stretch the range     Shift+Space         select the row        Ctrl+A   select all
      Space                 toggle the row's selection, or a group open
      Right / Left on a group row's first cell: open / close it (Shift+Right opens everything below)
