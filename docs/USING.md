@@ -182,6 +182,31 @@ The names, generated from the manifests (a library marked planned is named by th
 
 <!-- /name-table -->
 
+## The module switcher and My modules
+
+`drishti-modules` draws the parts of the module model for a host that has modules (a Drishti console): the switcher in the top bar, the My modules page, the tabs, drawer and node strip of an administrator's Modules page, and the first run of an empty installation. The library asks no server: the host reads its own API and hands the parts what they draw, and answers what the person does.
+
+```js
+const M = Drishti.Modules;
+const sw = new M.ModuleSwitcher(document, {
+  current: { title: 'Risk' },
+  lenses: [{ id: 'risk', title: 'Risk', href: '/lens/risk', current: true }],
+  modules: [{ id: 'geography', title: 'Geography', family: 'cross-domain', landing: '/home/geography', active: true }],
+  onPick: (p) => { location.href = p.href; },     // a lens or a module landing
+  onMine: () => { location.href = '/modules'; }
+});
+topbar.appendChild(sw.element);
+M.bindSwitcherKey(document, sw);                    // Ctrl+K (Cmd+K) opens it with the filter focused
+
+const cards = new M.ModuleCards(document, {
+  modules, selfService: true,
+  onToggle: async (m, on) => (await post('/api/modules/word', { text: M.moduleWord(m.id, on) })).text   // resolves to the sentence, or throws its words
+});
+page.appendChild(cards.element);
+```
+
+Where the server's side of a part is not built, show `M.unavailableState(document, { title, work, needs, endpoint })`: it says "Not available on this server yet", what is missing and the endpoint it will read; nothing is invented. The switch of a pinned module is disabled with its reason as the tooltip, and so is every switch where the installation turned self-service off. Everything is keyboard-reachable (the switcher is an ARIA combobox over a listbox, the tabs an ARIA tablist, the switches `role="switch"`), and the sheet works at phone width and in forced-colours.
+
 ## Theming
 
 Every colour, size, radius, layer and density of every component is a CSS custom property of drishti-kernel's token set. The one file is
