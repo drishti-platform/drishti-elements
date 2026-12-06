@@ -1154,7 +1154,8 @@
         "drishti-views-spec"
       ],
       "css": [
-        "elements/drishti-views-core/drishti_views-core.css"
+        "elements/drishti-views-core/drishti_views-core.css",
+        "elements/drishti-views-core/drishti_views-stream.css"
       ],
       "elements": [
         "elements-view",

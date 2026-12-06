@@ -18,7 +18,7 @@
 
 The specification of views: the pinned copy of contract 1.x (drishti-rachana's spec/1/viewmodel.schema.json), its validator (normal and strict, the bounds, the refused keys) and the fluent builders of views and frames. No DOM, no other library: it runs under Node and on a server as in a page
 
-Bundle `elements/drishti-views-spec/drishti_views_spec.js`, global `Drishti.elements.views_spec`, declarations `elements/drishti-views-spec/drishti-views-spec.d.ts`; layer 0, stability stable, since 3.7.0, bundle 55,841 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-spec/drishti_views_spec.js`, global `Drishti.elements.views_spec`, declarations `elements/drishti-views-spec/drishti-views-spec.d.ts`; layer 0, stability stable, since 3.7.0, bundle 58,440 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 ## drishti_views-schema.js
 
@@ -338,6 +338,26 @@ Writes a view's live stream as Server-Sent Events through write(text) (a Node re
 | `[o]` | `{topic: string, raw: boolean, epoch: string, session: string, heartbeatMs: number, now: function(): number}` | topic: default "views.view" |
 
 Returns `{view: function(Object): void, frame: function(Object): void, piece: function(Object): void, beat: function(): void}`.
+
+## drishti_views-stream.js
+
+### `STREAM_OPS`
+
+The streaming ops, besides the six of the base protocol (strip, panel, provenance, deleted, restored, rows).
+
+### `STREAM_LIMITS`
+
+What one stream may do (counted by the painter from the first streaming op of a view).
+
+### `streamProblems(p)`
+
+What is wrong with a streaming op, in words (empty: it keeps the contract). Only the shape the painter relies on is checked; a panel's own content is the view contract's (validate).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `p` | `Object` | the patch |
+
+Returns `string[]`.
 
 ## Types of drishti-views-spec
 

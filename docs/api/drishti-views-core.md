@@ -18,7 +18,7 @@
 
 The painter of views: paint and its handle, the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order), the cells, the state and the patches, the controls and the forms, the datasets, the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the registry of panel kinds (the kinds of words and the form are its own)
 
-Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability stable, since 3.7.0, bundle 197,356 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability stable, since 3.7.0, bundle 202,081 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -329,6 +329,48 @@ The patches of frames, conflated: for each identity (a strip index, a panel id, 
 | `patches` | `Object[]` | in arrival order |
 
 Returns `{patches: Object[], conflated: number}`.
+
+### class `Patcher`
+
+Applies frames to one painted view; owned by its handle.
+
+#### `new Patcher(view)`
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `view` | `Object` | the handle's internals: vm, screen, frames, root, ctx, metrics, raf(fn) |
+
+#### `Patcher.push(frame)`
+
+Queues a frame ({seq?, patches}) or a list of patches; drawn in the next animation frame.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `frame` | `(Object\|Object[])` |  |
+
+Returns `boolean`: false when the frame was dropped as old or a duplicate.
+
+#### `Patcher.stop()`
+
+Stops waiting for the page to be shown (the view is disposed).
+
+Returns `void`.
+
+#### `Patcher.flush()`
+
+Applies every queued frame now (the animation frame's work); answers the patches applied.
+
+Returns `number`.
+
+#### `Patcher.apply(p)`
+
+Applies one patch to the painted view.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `p` | `Object` | the patch ({op, ...}); the streaming ops go to the view's Streamer |
+
+Returns `boolean`: whether it changed something (else it is counted as ignored).
 
 ## drishti_views-paint.js
 

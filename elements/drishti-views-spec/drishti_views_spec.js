@@ -503,10 +503,42 @@
     }
     return { "KIND_DATA": KIND_DATA, "stampOf": stampOf, "ViewError": ViewError, "complete": complete, "ViewBuilder": ViewBuilder, "view": view, "FrameBuilder": FrameBuilder, "frame": frame, "sse": sse };
   })();
+  /* ---- src/drishti_views-stream.js ---- */
+  __m["src/drishti_views-stream.js"] = (function () {
+    const STREAM_OPS = Object.freeze(['skeleton', 'panel-add', 'panel-replace', 'done', 'error']);
+    const STREAM_LIMITS = Object.freeze({
+      maxPanels: 200,            // panels (drawn and reserved) a stream makes
+      maxSkeleton: 200,          // places one skeleton op reserves
+      maxFrameOps: 500,          // ops in one frame
+      maxHeight: 4000,           // a reserved place's height, in pixels
+      maxMessage: 500,           // characters of an error message
+      maxTitle: 200              // characters of a reserved place's title
+    });
+    function streamProblems(p) {
+      const out = [], L = STREAM_LIMITS;
+      if (!p || typeof p !== 'object' || STREAM_OPS.indexOf(p.op) < 0) { return ['not a streaming op']; }
+      if (p.op === 'skeleton') {
+        if (!Array.isArray(p.panels) || !p.panels.length) { return ['skeleton needs panels: [{id, title?, height?}]']; }
+        if (p.panels.length > L.maxSkeleton) { out.push('skeleton reserves ' + p.panels.length + ' places, over the limit ' + L.maxSkeleton); }
+        p.panels.forEach((x, i) => {
+          if (!x || typeof x !== 'object' || x.id === undefined || x.id === null || x.id === '') { out.push('skeleton place ' + i + ' has no id'); return; }
+          if (x.height !== undefined && !(typeof x.height === 'number' && x.height >= 0 && x.height <= L.maxHeight)) { out.push('skeleton place ' + x.id + ': height is a number from 0 to ' + L.maxHeight); }
+          if (x.title !== undefined && (typeof x.title !== 'string' || x.title.length > L.maxTitle)) { out.push('skeleton place ' + x.id + ': title is text of at most ' + L.maxTitle + ' characters'); }
+        });
+      } else if (p.op === 'panel-add' || p.op === 'panel-replace') {
+        if (!p.panel || typeof p.panel !== 'object' || p.panel.id === undefined || p.panel.id === null || p.panel.id === '') { out.push(p.op + ' needs a panel with an id'); }
+      } else if (p.op === 'error') {
+        if (typeof p.message !== 'string' || !p.message) { out.push('error needs a message'); }
+        else if (p.message.length > L.maxMessage) { out.push('error message is over ' + L.maxMessage + ' characters'); }
+      }
+      return out;
+    }
+    return { "STREAM_OPS": STREAM_OPS, "STREAM_LIMITS": STREAM_LIMITS, "streamProblems": streamProblems };
+  })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "CONTRACT": __m["src/drishti_views-schema.js"].CONTRACT, "SCHEMA_SHA256": __m["src/drishti_views-schema.js"].SCHEMA_SHA256, "LIMITS": __m["src/drishti_views-validate.js"].LIMITS, "FORBIDDEN_KEYS": __m["src/drishti_views-validate.js"].FORBIDDEN_KEYS, "validate": __m["src/drishti_views-validate.js"].validate, "formatIssue": __m["src/drishti_views-validate.js"].formatIssue, "KIND_DATA": __m["src/drishti_views-build.js"].KIND_DATA, "stampOf": __m["src/drishti_views-build.js"].stampOf, "ViewError": __m["src/drishti_views-build.js"].ViewError, "complete": __m["src/drishti_views-build.js"].complete, "ViewBuilder": __m["src/drishti_views-build.js"].ViewBuilder, "view": __m["src/drishti_views-build.js"].view, "FrameBuilder": __m["src/drishti_views-build.js"].FrameBuilder, "frame": __m["src/drishti_views-build.js"].frame, "sse": __m["src/drishti_views-build.js"].sse };
+    return { "CONTRACT": __m["src/drishti_views-schema.js"].CONTRACT, "SCHEMA_SHA256": __m["src/drishti_views-schema.js"].SCHEMA_SHA256, "LIMITS": __m["src/drishti_views-validate.js"].LIMITS, "FORBIDDEN_KEYS": __m["src/drishti_views-validate.js"].FORBIDDEN_KEYS, "validate": __m["src/drishti_views-validate.js"].validate, "formatIssue": __m["src/drishti_views-validate.js"].formatIssue, "KIND_DATA": __m["src/drishti_views-build.js"].KIND_DATA, "stampOf": __m["src/drishti_views-build.js"].stampOf, "ViewError": __m["src/drishti_views-build.js"].ViewError, "complete": __m["src/drishti_views-build.js"].complete, "ViewBuilder": __m["src/drishti_views-build.js"].ViewBuilder, "view": __m["src/drishti_views-build.js"].view, "FrameBuilder": __m["src/drishti_views-build.js"].FrameBuilder, "frame": __m["src/drishti_views-build.js"].frame, "sse": __m["src/drishti_views-build.js"].sse, "STREAM_OPS": __m["src/drishti_views-stream.js"].STREAM_OPS, "STREAM_LIMITS": __m["src/drishti_views-stream.js"].STREAM_LIMITS, "streamProblems": __m["src/drishti_views-stream.js"].streamProblems };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-spec", version: "3.6.0" }, __m["src/drishti_index.js"]));
 });

@@ -18,7 +18,7 @@
 
 What every library stands on: the base path, the element maker and escape, accessibility helpers, the event bus and topics, selection links, the theme and its tokens, dialogs, drawers and toasts, the pointer tracker, the loader and the table of libraries, the registry and the words hook
 
-Bundle `elements/drishti-kernel/drishti_kernel.js`, global `Drishti.elements.kernel`, declarations `elements/drishti-kernel/drishti-kernel.d.ts`; layer 0, stability stable, since 3.7.0, bundle 88,788 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-kernel/drishti_kernel.js`, global `Drishti.elements.kernel`, declarations `elements/drishti-kernel/drishti-kernel.d.ts`; layer 0, stability stable, since 3.7.0, bundle 90,099 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 ## drishti_base.js
 
@@ -619,6 +619,33 @@ The text tokens of a theme that read under 4.5:1 on one of its grounds (opaque c
 | `name` | `string` |  |
 
 Returns `Array&lt;{text: string, ground: string, ratio: number}&gt;`.
+
+## drishti_trusted.js
+
+### `TRUSTED_POLICY`
+
+The policy's name: allow it in the page's CSP (`trusted-types drishti-elements`).
+
+### `useHtmlSanitizer(fn)`
+
+Sets a function every HTML text passes through before it becomes markup (a host's sanitizer); null removes it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fn` | `?function(string, string): string` | (html, why) =&gt; html |
+
+Returns `void`.
+
+### `trustedHtml(html, why)`
+
+HTML text made ready for a sink (innerHTML): a TrustedHTML under Trusted Types, else the text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `html` | `string` |  |
+| `[why]` | `string` | the sink's purpose, for the sanitizer ('toast', 'toast-more', 'chart-tooltip') |
+
+Returns `(string\|Object)`.
 
 ## drishti_overlay.js
 

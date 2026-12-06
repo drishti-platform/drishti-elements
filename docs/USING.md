@@ -266,6 +266,8 @@ release, worked out from the file hashes, so a host sees exactly which libraries
 The components draw through the DOM and the CSSOM: no inline script and no inline style are needed, and no `unsafe-eval`. The harness pages and the
 tests run under `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:`.
 
+**Trusted Types.** A page may add `require-trusted-types-for 'script'; trusted-types drishti-elements`. Every place the libraries turn text into markup (a toast's `html`, the "more" toast, a chart tooltip's string) goes through one policy, `drishti-elements` (`trustedHtml` in `drishti-kernel`); a host that wants its own sanitizer sets it with `useHtmlSanitizer(fn)`. A guard test reads the sources: no sink without the policy, and no `eval` or `new Function`.
+
 ## Moving an AG Grid application
 
 An application written for AG Grid Enterprise's pivoting, row grouping, server-side row model or tree data moves to the grid by

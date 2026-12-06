@@ -2245,7 +2245,7 @@
   /* ---- src/drishti_chart-panels.js ---- */
   __m["src/drishti_chart-panels.js"] = (function () {
     var formatCompact = __lib("drishti-values").formatCompact;
-    var escapeHtml = __lib("drishti-kernel").escapeHtml, num = __lib("drishti-kernel").isFiniteNumber;
+    var escapeHtml = __lib("drishti-kernel").escapeHtml, num = __lib("drishti-kernel").isFiniteNumber, trustedHtml = __lib("drishti-kernel").trustedHtml;
     const PANEL_KINDS = Object.freeze(['line', 'area', 'waterfall', 'histogram', 'scatter', 'candlestick', 'graph', 'donut', 'surface', 'map', 'treemap']);
     function escapeTip(s) { return escapeHtml(s); }
     const esc = escapeTip;
@@ -2468,7 +2468,7 @@
           const box = doc.createElement('div');
           if (typeof out === 'string') {
             const tpl = doc.createElement('template');
-            tpl.innerHTML = out;
+            tpl.innerHTML = trustedHtml(out, 'chart-tooltip');
             tpl.content.querySelectorAll('[style]').forEach((n) => n.removeAttribute('style'));
             box.appendChild(tpl.content);
             return box;

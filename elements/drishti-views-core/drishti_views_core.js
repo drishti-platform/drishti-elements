@@ -1503,10 +1503,105 @@
     }
     return { "Screen": Screen, "problemCard": problemCard };
   })();
+  /* ---- src/drishti_views-stream.js ---- */
+  __m["src/drishti_views-stream.js"] = (function () {
+    var STREAM_LIMITS = __lib("drishti-views-spec").STREAM_LIMITS, streamProblems = __lib("drishti-views-spec").streamProblems;
+    class Streamer {
+      constructor(view) {
+        this.view = view;
+        this.places = new Map();
+        this.held = [];
+        this.box = null;
+        this.ended = false;
+        this.panels = 0;
+      }
+      host() {
+        if (!this.box) {
+          const doc = this.view.ctx.doc, box = doc.createElement('div');
+          box.className = 'dv-stream';
+          box.setAttribute('aria-busy', 'true');
+          this.view.root.appendChild(box);
+          this.box = box;
+        }
+        return this.box;
+      }
+      refuse(p, problems) {
+        const m = this.view.stats;
+        m.refused = (m.refused || 0) + 1;
+        this.view.emit('error', { code: 'view.stream', op: p && p.op, problems: problems });
+        return false;
+      }
+      place(x) {
+        const doc = this.view.ctx.doc, el = doc.createElement('section');
+        el.className = 'dv-panel dv-skeleton';
+        el.setAttribute('data-panel', String(x.id));
+        el.setAttribute('aria-hidden', 'true');
+        if (x.height) { el.style.minHeight = x.height + 'px'; }
+        if (x.title) { const t = doc.createElement('div'); t.className = 'dv-skeleton-title'; t.textContent = x.title; el.appendChild(t); }
+        return el;
+      }
+      apply(p) {
+        const v = this.view, L = STREAM_LIMITS;
+        if (this.ended) { return false; }
+        if (p.op !== 'done') { const bad = streamProblems(p); if (bad.length) { return this.refuse(p, bad); } }
+        if (p.op === 'skeleton') {
+          const fresh = p.panels.filter((x) => !v.frames.has(String(x.id)) && !this.places.has(String(x.id)));
+          if (this.panels + fresh.length > L.maxPanels) { return this.refuse(p, ['the stream would pass ' + L.maxPanels + ' panels']); }
+          fresh.forEach((x) => { const el = this.place(x); this.places.set(String(x.id), el); this.host().appendChild(el); this.panels++; });
+          return fresh.length > 0;
+        }
+        if (p.op === 'panel-add' || p.op === 'panel-replace') {
+          const id = String(p.panel.id), have = v.frames.get(id);
+          if (!Array.isArray(v.vm.panels)) { v.vm.panels = []; }
+          if (have) {
+            have.draw(p.panel);
+            const i = v.vm.panels.findIndex((x) => x && String(x.id) === id);
+            if (i >= 0) { v.vm.panels[i] = p.panel; } else { v.vm.panels.push(p.panel); }
+            return true;
+          }
+          const reserved = this.places.get(id);
+          if (!reserved && this.panels + 1 > L.maxPanels) { return this.refuse(p, ['the stream would pass ' + L.maxPanels + ' panels']); }
+          const frame = v.ctx.frame(v.ctx, p.panel);
+          v.frames.set(id, frame);
+          v.vm.panels.push(p.panel);
+          if (reserved) {
+            if (reserved.style.minHeight) { frame.element.style.minHeight = reserved.style.minHeight; this.held.push(frame.element); }
+            reserved.replaceWith(frame.element);
+            this.places.delete(id);
+          } else { this.host().appendChild(frame.element); this.panels++; }
+          return true;
+        }
+        if (p.op === 'error') {
+          const doc = v.ctx.doc, el = doc.createElement('div');
+          el.className = 'dv-stream-error';
+          el.setAttribute('role', 'alert');
+          el.textContent = p.message;
+          const id = p.panel === undefined || p.panel === null ? null : String(p.panel.id !== undefined ? p.panel.id : p.panel), reserved = id === null ? null : this.places.get(id);
+          if (reserved) { reserved.replaceWith(el); this.places.delete(id); } else { this.host().appendChild(el); }
+          return true;
+        }
+        if (p.op === 'done') {
+          const unfilled = this.places.size;
+          this.places.forEach((el) => el.remove());
+          this.places.clear();
+          this.held.forEach((el) => { el.style.minHeight = ''; });
+          this.held = [];
+          if (this.box) { this.box.removeAttribute('aria-busy'); }
+          this.ended = true;
+          v.emit('stream', { done: true, panels: v.frames.size, unfilled: unfilled });
+          return true;
+        }
+        return false;
+      }
+    }
+    return { "Streamer": Streamer };
+  })();
   /* ---- src/drishti_views-patch.js ---- */
   __m["src/drishti_views-patch.js"] = (function () {
     var now = __lib("drishti-kernel").now;
-    const OPS = Object.freeze(['strip', 'panel', 'provenance', 'deleted', 'restored', 'rows']);
+    var STREAM_OPS = __lib("drishti-views-spec").STREAM_OPS;
+    var Streamer = __m["src/drishti_views-stream.js"].Streamer;
+    const OPS = Object.freeze(['strip', 'panel', 'provenance', 'deleted', 'restored', 'rows'].concat(STREAM_OPS));
     function conflate(patches) {
       const out = [];
       let seg = [], conflated = 0;
@@ -1624,6 +1719,9 @@
         } else if (p.op === 'rows' && typeof p.dataset === 'string') {
           const ds = v.datasets && v.datasets.get(p.dataset);
           done = !!ds && ds.apply(p);
+        } else if (STREAM_OPS.indexOf(p.op) >= 0) {
+          if (!this.streamer) { this.streamer = new Streamer(v); }
+          done = this.streamer.apply(p);
         } else if (p.op === 'deleted') {
           this.frozen = true;
           v.root.classList.add('dv-frozen');
@@ -2987,7 +3085,7 @@
     var defineElement = __m["src/drishti_views-element.js"].define;
     function registerKind(name, def) { defineKind(name, def); }
     function install(root) { if (root && root.customElements && root.HTMLElement) { defineElement({ window: root }); defineInertElement({ window: root }); } }
-    return { "registerKind": registerKind, "install": install, "MESSAGES": __m["src/drishti_views-cells.js"].MESSAGES, "TONES": __m["src/drishti_views-cells.js"].TONES, "toneClass": __m["src/drishti_views-cells.js"].toneClass, "say": __m["src/drishti_views-cells.js"].say, "drawCell": __m["src/drishti_views-cells.js"].drawCell, "cellMask": __m["src/drishti_views-cells.js"].cellMask, "linkTo": __m["src/drishti_views-cells.js"].linkTo, "iconInto": __m["src/drishti_views-cells.js"].iconInto, "safeHref": __m["src/drishti_views-cells.js"].safeHref, "LAZY_MESSAGES": __m["src/drishti_views-cells.js"].LAZY_MESSAGES, "PANEL_STATES": __m["src/drishti_views-panels.js"].PANEL_STATES, "PanelFrame": __m["src/drishti_views-panels.js"].PanelFrame, "WIDTHS": __m["src/drishti_views-layout.js"].WIDTHS, "arrange": __m["src/drishti_views-layout.js"].arrange, "fitMode": __m["src/drishti_views-layout.js"].fitMode, "PRESENTS": __m["src/drishti_views-drawn.js"].PRESENTS, "drawnCell": __m["src/drishti_views-drawn.js"].drawnCell, "DRAWS": __m["src/drishti_views-drawn.js"].DRAWS, "DRAW_TONES": __m["src/drishti_views-drawn.js"].DRAW_TONES, "parseSpark": __m["src/drishti_views-drawn.js"].parseSpark, "parseBullet": __m["src/drishti_views-drawn.js"].parseBullet, "parseStrip": __m["src/drishti_views-drawn.js"].parseStrip, "parseChip": __m["src/drishti_views-drawn.js"].parseChip, "stripWords": __m["src/drishti_views-drawn.js"].stripWords, "drawsOf": __m["src/drishti_views-drawn.js"].drawsOf, "OPS": __m["src/drishti_views-patch.js"].OPS, "conflate": __m["src/drishti_views-patch.js"].conflate, "SPECS": __m["src/drishti_views-paint.js"].SPECS, "ViewHandle": __m["src/drishti_views-paint.js"].ViewHandle, "paint": __m["src/drishti_views-paint.js"].paint, "kinds": __m["src/drishti_views-kinds.js"].kinds, "defineKind": __m["src/drishti_views-kinds.js"].defineKind, "kindOf": __m["src/drishti_views-kinds.js"].kindOf, "StateStore": __m["src/drishti_views-state.js"].StateStore, "clickable": __m["src/drishti_views-state.js"].clickable, "marksOf": __m["src/drishti_views-state.js"].marksOf, "effectsOf": __m["src/drishti_views-state.js"].effectsOf, "hasEffects": __m["src/drishti_views-state.js"].hasEffects, "triggerFor": __m["src/drishti_views-state.js"].triggerFor, "requestText": __m["src/drishti_views-state.js"].requestText, "resolveFire": __m["src/drishti_views-state.js"].resolveFire, "resolveWire": __m["src/drishti_views-state.js"].resolveWire, "pickEvent": __m["src/drishti_views-state.js"].pickEvent, "formFields": __m["src/drishti_views-state.js"].formFields, "formSchema": __m["src/drishti_views-forms.js"].formSchema, "formValues": __m["src/drishti_views-forms.js"].formValues, "problemsByField": __m["src/drishti_views-forms.js"].problemsByField, "disabledWords": __m["src/drishti_views-forms.js"].disabledWords, "drawActions": __m["src/drishti_views-forms.js"].drawActions, "Historical": __m["src/drishti_views-historical.js"].Historical, "WRITING_TRIGGERS": __m["src/drishti_views-historical.js"].WRITING_TRIGGERS, "inlineNodes": __m["src/drishti_views-words.js"].inlineNodes, "markupNodes": __m["src/drishti_views-words.js"].markupNodes, "LINK_STATUS": __m["src/drishti_views-words.js"].LINK_STATUS, "hiddenToken": __m["src/drishti_views-inert-text.js"].hiddenToken, "inertText": __m["src/drishti_views-inert-text.js"].inertText, "inertLink": __m["src/drishti_views-inert-text.js"].inertLink, "INERT_ELEMENT": __m["src/drishti_views-inert.js"].INERT_ELEMENT, "INERT_MAX": __m["src/drishti_views-inert.js"].INERT_MAX, "inertContent": __m["src/drishti_views-inert.js"].inertContent, "defineInert": __m["src/drishti_views-inert.js"].defineInert, "AGGS": __m["src/drishti_views-data.js"].AGGS, "engineAgg": __m["src/drishti_views-data.js"].engineAgg, "aggregate": __m["src/drishti_views-data.js"].aggregate, "DATASET_FORMS": __m["src/drishti_views-data.js"].DATASET_FORMS, "READ_LIMIT": __m["src/drishti_views-data.js"].READ_LIMIT, "valueText": __m["src/drishti_views-data.js"].valueText, "rowKey": __m["src/drishti_views-data.js"].rowKey, "inferFields": __m["src/drishti_views-data.js"].inferFields, "derive": __m["src/drishti_views-data.js"].derive, "allowedAddress": __m["src/drishti_views-data.js"].allowedAddress, "Dataset": __m["src/drishti_views-data.js"].Dataset, "datasetsOf": __m["src/drishti_views-data.js"].datasetsOf, "isMasked": __lib("drishti-values").isMasked, "LIVE_KINDS": __m["src/drishti_views-live.js"].LIVE_KINDS, "LiveLink": __m["src/drishti_views-live.js"].LiveLink, "tbtn": __m["src/drishti_views-buttons.js"].tbtn, "CONTROL_KINDS": __m["src/drishti_views-controls.js"].CONTROL_KINDS, "TYPING_PAUSE_MS": __m["src/drishti_views-controls.js"].TYPING_PAUSE_MS, "handed": __m["src/drishti_views-controls.js"].handed, "Controls": __m["src/drishti_views-controls.js"].Controls, "controlValues": __m["src/drishti_views-controls.js"].controlValues, "controlQuery": __m["src/drishti_views-controls.js"].controlQuery, "controlText": __m["src/drishti_views-controls.js"].controlText, "VIEW_ELEMENT": __m["src/drishti_views-element.js"].VIEW_ELEMENT, "VIEW_ATTRIBUTES": __m["src/drishti_views-element.js"].VIEW_ATTRIBUTES, "define": __m["src/drishti_views-element.js"].define };
+    return { "registerKind": registerKind, "install": install, "MESSAGES": __m["src/drishti_views-cells.js"].MESSAGES, "TONES": __m["src/drishti_views-cells.js"].TONES, "toneClass": __m["src/drishti_views-cells.js"].toneClass, "say": __m["src/drishti_views-cells.js"].say, "drawCell": __m["src/drishti_views-cells.js"].drawCell, "cellMask": __m["src/drishti_views-cells.js"].cellMask, "linkTo": __m["src/drishti_views-cells.js"].linkTo, "iconInto": __m["src/drishti_views-cells.js"].iconInto, "safeHref": __m["src/drishti_views-cells.js"].safeHref, "LAZY_MESSAGES": __m["src/drishti_views-cells.js"].LAZY_MESSAGES, "PANEL_STATES": __m["src/drishti_views-panels.js"].PANEL_STATES, "PanelFrame": __m["src/drishti_views-panels.js"].PanelFrame, "WIDTHS": __m["src/drishti_views-layout.js"].WIDTHS, "arrange": __m["src/drishti_views-layout.js"].arrange, "fitMode": __m["src/drishti_views-layout.js"].fitMode, "PRESENTS": __m["src/drishti_views-drawn.js"].PRESENTS, "drawnCell": __m["src/drishti_views-drawn.js"].drawnCell, "DRAWS": __m["src/drishti_views-drawn.js"].DRAWS, "DRAW_TONES": __m["src/drishti_views-drawn.js"].DRAW_TONES, "parseSpark": __m["src/drishti_views-drawn.js"].parseSpark, "parseBullet": __m["src/drishti_views-drawn.js"].parseBullet, "parseStrip": __m["src/drishti_views-drawn.js"].parseStrip, "parseChip": __m["src/drishti_views-drawn.js"].parseChip, "stripWords": __m["src/drishti_views-drawn.js"].stripWords, "drawsOf": __m["src/drishti_views-drawn.js"].drawsOf, "OPS": __m["src/drishti_views-patch.js"].OPS, "conflate": __m["src/drishti_views-patch.js"].conflate, "Patcher": __m["src/drishti_views-patch.js"].Patcher, "SPECS": __m["src/drishti_views-paint.js"].SPECS, "ViewHandle": __m["src/drishti_views-paint.js"].ViewHandle, "paint": __m["src/drishti_views-paint.js"].paint, "kinds": __m["src/drishti_views-kinds.js"].kinds, "defineKind": __m["src/drishti_views-kinds.js"].defineKind, "kindOf": __m["src/drishti_views-kinds.js"].kindOf, "StateStore": __m["src/drishti_views-state.js"].StateStore, "clickable": __m["src/drishti_views-state.js"].clickable, "marksOf": __m["src/drishti_views-state.js"].marksOf, "effectsOf": __m["src/drishti_views-state.js"].effectsOf, "hasEffects": __m["src/drishti_views-state.js"].hasEffects, "triggerFor": __m["src/drishti_views-state.js"].triggerFor, "requestText": __m["src/drishti_views-state.js"].requestText, "resolveFire": __m["src/drishti_views-state.js"].resolveFire, "resolveWire": __m["src/drishti_views-state.js"].resolveWire, "pickEvent": __m["src/drishti_views-state.js"].pickEvent, "formFields": __m["src/drishti_views-state.js"].formFields, "formSchema": __m["src/drishti_views-forms.js"].formSchema, "formValues": __m["src/drishti_views-forms.js"].formValues, "problemsByField": __m["src/drishti_views-forms.js"].problemsByField, "disabledWords": __m["src/drishti_views-forms.js"].disabledWords, "drawActions": __m["src/drishti_views-forms.js"].drawActions, "Historical": __m["src/drishti_views-historical.js"].Historical, "WRITING_TRIGGERS": __m["src/drishti_views-historical.js"].WRITING_TRIGGERS, "inlineNodes": __m["src/drishti_views-words.js"].inlineNodes, "markupNodes": __m["src/drishti_views-words.js"].markupNodes, "LINK_STATUS": __m["src/drishti_views-words.js"].LINK_STATUS, "hiddenToken": __m["src/drishti_views-inert-text.js"].hiddenToken, "inertText": __m["src/drishti_views-inert-text.js"].inertText, "inertLink": __m["src/drishti_views-inert-text.js"].inertLink, "INERT_ELEMENT": __m["src/drishti_views-inert.js"].INERT_ELEMENT, "INERT_MAX": __m["src/drishti_views-inert.js"].INERT_MAX, "inertContent": __m["src/drishti_views-inert.js"].inertContent, "defineInert": __m["src/drishti_views-inert.js"].defineInert, "AGGS": __m["src/drishti_views-data.js"].AGGS, "engineAgg": __m["src/drishti_views-data.js"].engineAgg, "aggregate": __m["src/drishti_views-data.js"].aggregate, "DATASET_FORMS": __m["src/drishti_views-data.js"].DATASET_FORMS, "READ_LIMIT": __m["src/drishti_views-data.js"].READ_LIMIT, "valueText": __m["src/drishti_views-data.js"].valueText, "rowKey": __m["src/drishti_views-data.js"].rowKey, "inferFields": __m["src/drishti_views-data.js"].inferFields, "derive": __m["src/drishti_views-data.js"].derive, "allowedAddress": __m["src/drishti_views-data.js"].allowedAddress, "Dataset": __m["src/drishti_views-data.js"].Dataset, "datasetsOf": __m["src/drishti_views-data.js"].datasetsOf, "isMasked": __lib("drishti-values").isMasked, "LIVE_KINDS": __m["src/drishti_views-live.js"].LIVE_KINDS, "LiveLink": __m["src/drishti_views-live.js"].LiveLink, "tbtn": __m["src/drishti_views-buttons.js"].tbtn, "CONTROL_KINDS": __m["src/drishti_views-controls.js"].CONTROL_KINDS, "TYPING_PAUSE_MS": __m["src/drishti_views-controls.js"].TYPING_PAUSE_MS, "handed": __m["src/drishti_views-controls.js"].handed, "Controls": __m["src/drishti_views-controls.js"].Controls, "controlValues": __m["src/drishti_views-controls.js"].controlValues, "controlQuery": __m["src/drishti_views-controls.js"].controlQuery, "controlText": __m["src/drishti_views-controls.js"].controlText, "VIEW_ELEMENT": __m["src/drishti_views-element.js"].VIEW_ELEMENT, "VIEW_ATTRIBUTES": __m["src/drishti_views-element.js"].VIEW_ATTRIBUTES, "define": __m["src/drishti_views-element.js"].define };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-core", version: "3.6.0" }, __m["src/drishti_index.js"]));
 });

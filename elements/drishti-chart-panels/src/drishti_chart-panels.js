@@ -20,7 +20,7 @@
    ticks are drishti-core's formatCompact. Tooltips are markup written by the engine: every formatter escapes what it prints. The
    drawing (the engine, sizes, clicks, the map) is drishti_chart-panel-draw.js. */
 import { formatCompact } from '../../drishti-values/src/drishti_index.js';
-import { escapeHtml, isFiniteNumber as num } from '../../drishti-kernel/src/drishti_index.js';
+import { escapeHtml, isFiniteNumber as num, trustedHtml } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The panel kinds drawn with the engine. */
 export const PANEL_KINDS = Object.freeze(['line', 'area', 'waterfall', 'histogram', 'scatter', 'candlestick', 'graph', 'donut', 'surface', 'map', 'treemap']);
@@ -308,7 +308,7 @@ export function elementTooltips(option) {
       const box = doc.createElement('div');
       if (typeof out === 'string') {
         const tpl = doc.createElement('template');
-        tpl.innerHTML = out;
+        tpl.innerHTML = trustedHtml(out, 'chart-tooltip');
         tpl.content.querySelectorAll('[style]').forEach((n) => n.removeAttribute('style'));
         box.appendChild(tpl.content);
         return box;

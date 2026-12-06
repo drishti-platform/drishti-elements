@@ -18,6 +18,7 @@
    inside while open and closes on Escape. A toast is a short message in a tray (a live region): it goes by itself, a burst shows a few
    and "N more", an action (Undo) is a button in it. The look is the page's: every class name is the caller's. */
 import { trapFocus } from './drishti_a11y.js';
+import { trustedHtml } from './drishti_trusted.js';
 
 const FIELD = 'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])';
 
@@ -141,14 +142,14 @@ export class ToastTray {
         this.tray.appendChild(this.moreEl);
         setTimeout(() => { if (this.moreEl) { this.moreEl.remove(); this.moreEl = null; this.moreCount = 0; } }, m.timeout || this.o.timeout);
       }
-      this.moreEl.innerHTML = m.html ? m.html(this.moreCount) : '<b>+' + this.moreCount + '</b> more';
+      this.moreEl.innerHTML = trustedHtml(m.html ? m.html(this.moreCount) : '<b>+' + this.moreCount + '</b> more', 'toast-more');
       return null;
     }
     const el = this.doc.createElement(t.href ? 'a' : 'div');
     el.className = t.className || 'drishti-toast';
     if (t.href) { el.href = t.href; }
     Object.keys(t.attrs || {}).forEach((k) => el.setAttribute(k, t.attrs[k]));
-    if (t.html !== undefined) { el.innerHTML = t.html; } else if (t.action) {
+    if (t.html !== undefined) { el.innerHTML = trustedHtml(t.html, 'toast'); } else if (t.action) {
       const s = this.doc.createElement('span'); s.textContent = t.text || ''; el.appendChild(s);
     } else { el.textContent = t.text || ''; }
     let timer = 0;

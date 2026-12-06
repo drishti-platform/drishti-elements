@@ -21,7 +21,7 @@ export { MESSAGES, TONES, toneClass, say, drawCell, cellMask, linkTo, iconInto, 
 export { PANEL_STATES, PanelFrame } from './drishti_views-panels.js';
 export { WIDTHS, arrange, fitMode } from './drishti_views-layout.js';
 export { PRESENTS, drawnCell, DRAWS, DRAW_TONES, parseSpark, parseBullet, parseStrip, parseChip, stripWords, drawsOf } from './drishti_views-drawn.js';
-export { OPS, conflate } from './drishti_views-patch.js';
+export { OPS, conflate, Patcher } from './drishti_views-patch.js';
 export { SPECS, ViewHandle, paint } from './drishti_views-paint.js';
 export { kinds, defineKind, kindOf } from './drishti_views-kinds.js';
 export { StateStore, clickable, marksOf, effectsOf, hasEffects, triggerFor, requestText, resolveFire, resolveWire, pickEvent, formFields } from './drishti_views-state.js';

@@ -27,15 +27,15 @@ Designed but **not built**. Nothing here is in the release; what is built is in 
 
 ## The painter: the contract
 
-- **More patch operations** on live frames (11 of the 17 designed are not built; rows patches by key, as built, cover the common case).
-- **Safety and size limits in the contract**: `links.allow`, `limits.bytes`, `limits.text`; Trusted Types throughout.
+- **More patch operations** on live frames (the streaming ops are built; the rest of the designed set is not).
+- **Safety and size limits in the contract**: `links.allow`, `limits.bytes`, `limits.text` (the stream's limits are built).
 - **Actions** from a panel to the host (`actions.publish`).
 
 ## The painter: the handle and options
 
 - Handle methods `subscribe`, `export` and `open`; options `theme`, `events`, `remember`, `explain`, `actions`, `limits` and `tag`; a
   `VERSION` export.
-- **Speed budgets P4 to P8 and P10 to P12** with tests (P1 to P3 and P9 are built and tested).
+- **Speed budgets P4 to P8 and P10 to P12** with tests (P1 to P3 and P9 are built and tested; the browser timings of streaming are to be added).
 
 ## Writing screens in a few lines
 

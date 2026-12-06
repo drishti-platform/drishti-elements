@@ -10,14 +10,15 @@
     "drishti-views-spec"
   ],
   "css": [
-    "elements/drishti-views-core/drishti_views-core.css"
+    "elements/drishti-views-core/drishti_views-core.css",
+    "elements/drishti-views-core/drishti_views-stream.css"
   ],
   "elements": [
     "elements-view",
     "drishti-inert"
   ],
   "budget": {
-    "js": 201000
+    "js": 207000
   },
   "indexOrder": 9,
   "uses": [

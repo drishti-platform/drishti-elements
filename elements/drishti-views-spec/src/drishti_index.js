@@ -19,3 +19,4 @@
 export { CONTRACT, SCHEMA_SHA256 } from './drishti_views-schema.js';
 export { LIMITS, FORBIDDEN_KEYS, validate, formatIssue } from './drishti_views-validate.js';
 export { KIND_DATA, stampOf, ViewError, complete, ViewBuilder, view, FrameBuilder, frame, sse } from './drishti_views-build.js';
+export { STREAM_OPS, STREAM_LIMITS, streamProblems } from './drishti_views-stream.js';

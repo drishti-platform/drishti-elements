@@ -105,3 +105,8 @@ elements/drishti-grid/src/drishti_live-model.js         # grid parity E08: LiveR
 elements/drishti-grid/src/drishti_live-set.js           # grid parity E08: the live set's grid is the window row model
 elements/drishti-graph/src/drishti_graph-export.js   # M16: the JSDoc type paths name the library that holds the type (no internal path)
 elements/drishti-tree/src/drishti_tree-model.js   # M16: the JSDoc type path names the library that holds the type (no internal path)
+elements/drishti-core/src/drishti_overlay.js   # G02: the toast's html and the more toast go through the Trusted Types policy
+elements/drishti-views/src/drishti_views-patch.js   # G02: the streaming ops (skeleton, panel-add, panel-replace, done, error) go to the Streamer
+elements/drishti-grid/src/drishti_grid-ag-api.js   # E07: a row's id on any store (a frame row's place)
+elements/drishti-grid/src/drishti_grid-ag-events.js   # E07: the adapter's node list reads rows through rowOf
+elements/drishti-grid/src/drishti_grid-live.js   # E07: the live pivot's old row through rowOf
