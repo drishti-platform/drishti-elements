@@ -133,7 +133,27 @@ class Train:
     def carried(self, chain: list[str]) -> list[str]:
         """The libraries of a chain a page loads: those a pack of the chain holds are inside its file, so they are not packed or fetched twice."""
         held = {m for n in chain for m in self.libs[n].get("legacy") or []}
-        return [n for n in chain if n not in held]
+        holder = {m: n for n in chain for m in self.libs[n].get("legacy") or []}
+        out: list[str] = []
+        placing: set[str] = set()
+
+        def place(n: str) -> None:
+            """A library after everything it requires, a required member standing for the pack that holds it (its file is the member): a
+            pack is placed where its first member is first needed, never after a library that reads the member when it runs."""
+            if n in out or n in placing:
+                return
+            placing.add(n)
+            for r in self.libs[n].get("requires") or []:
+                h = holder.get(r, r)
+                if h != n and h in chain:
+                    place(h)
+            placing.discard(n)
+            out.append(n)
+
+        for n in chain:
+            if n not in held:
+                place(n)
+        return out
 
 
 # -- the themes: drishti_tokens.css read into blocks ------------------------------------------------------------------------------------

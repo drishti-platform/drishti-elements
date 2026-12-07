@@ -146,6 +146,41 @@ def test_the_pack_names_what_it_holds_and_carries_one_theme(tmp_path, capsys):
     assert not (tmp_path / "vendor" / "echarts" / "maps").exists()                                           # no maps without --maps
 
 
+VM_RUN = ("const vm = require('vm'), fs = require('fs'); const ctx = vm.createContext({ console, setTimeout, clearTimeout }); ctx.globalThis = ctx;"
+          "vm.runInContext(fs.readFileSync(process.argv[1], 'utf8'), ctx, { filename: 'pack.js' });"
+          "process.stdout.write(JSON.stringify(Object.keys(ctx.Drishti.elements.libs)));")
+
+
+@pytest.mark.static
+def test_the_whole_pack_runs_from_its_first_line_to_its_last_with_every_library_after_what_it_reads(tmp_path):
+    """3.7.0 (S0): drishti-grid-columnar was packed before drishti-data (the pack that holds drishti-data-core), threw while the file ran and
+    left the libraries after it unregistered; a page that vendored the standard pack failed before it painted. The pack is run as the
+    page runs it (a classic script, no module system), and every library it names must be registered."""
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    rec = pack.pack(["all"], tmp_path / "pack")
+    r = subprocess.run([node, "-e", VM_RUN, str(tmp_path / "pack" / "drishti-elements.js")], capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr[-600:]
+    registered = set(json.loads(r.stdout))
+    assert set(rec["libraries"]) <= registered, sorted(set(rec["libraries"]) - registered)
+    assert {"drishti-data-core", "drishti-grid-columnar"} <= registered
+
+
+@pytest.mark.static
+def test_a_pack_puts_the_pack_that_holds_a_library_before_whatever_requires_that_library():
+    chain = TRAIN.carried(TRAIN.resolve(["all"]))
+    held = {m: n for n in chain for m in TRAIN.libs[n].get("legacy") or []}
+    pos = {n: i for i, n in enumerate(chain)}
+    for n in chain:
+        for r in TRAIN.libs[n].get("requires") or []:
+            h = held.get(r, r)
+            if h != n:
+                assert pos[h] < pos[n], f"{n} requires {r} (in {h}) but is packed before it"
+
+
 def test_a_pack_with_maps_carries_the_shapes(tmp_path):
     assert cli.main(["pack", "--libs", "chart", "--maps", "--out", str(tmp_path), "--no-engines"]) == 0
     assert (tmp_path / "vendor" / "echarts" / "maps" / "regions" / "USA.json").is_file() and (tmp_path / "vendor" / "echarts" / "maps" / "world-countries.json").is_file()

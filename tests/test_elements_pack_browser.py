@@ -101,6 +101,31 @@ def test_a_static_page_with_only_the_packed_files_draws_a_grid_and_a_chart(brows
     assert set(fetched) == {"index.html", "app.css", "app.js", "vendor/drishti/drishti-elements.css", "vendor/drishti/drishti-elements.js"}, fetched
 
 
+def test_the_whole_pack_loads_in_a_page_without_an_error_and_registers_every_library(browsers, tmp_path):
+    """3.7.0 (S0): a page that vendors the standard set (the one-file pack of every library) threw 'drishti-grid-columnar needs
+    drishti-data-core' before it painted, because the pack held the columnar grid before the pack that holds the data core."""
+    site = tmp_path / "site"
+    rec = pack.pack(["all"], site / "vendor" / "drishti", theme="light")
+    (site / "index.html").write_text("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>The whole pack</title>"
+                                     "<script src=\"vendor/drishti/drishti-elements.js\"></script></head><body><div id=\"g\"></div></body></html>", encoding="utf-8")
+
+    async def route(r):
+        f = site / (r.request.url[len(ORIGIN):].split("?")[0].lstrip("/") or "index.html")
+        if f.is_file():
+            return await r.fulfill(status=200, body=f.read_bytes(), headers={"content-type": TYPES.get(f.suffix, "application/octet-stream")})
+        return await r.fulfill(status=404, body="")
+
+    async def go():
+        async with browsers.page(900, 600, route=route) as pg:
+            await pg.goto(ORIGIN + "/index.html")
+            libs = set(await pg.evaluate("Object.keys(window.Drishti.elements.libs)"))
+            assert {"drishti-data-core", "drishti-grid-columnar", "drishti-views-makers"} <= libs, sorted(libs)
+            assert set(rec["libraries"]) <= libs
+            assert pg.errors == [], pg.errors
+
+    browsers.run(go(), timeout=90)
+
+
 # -- 3.5 (F1): a page served from the release tree runs the layout worker, not the on-page fallback --------------------------------------
 WORKER_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Dist workers</title>
