@@ -498,7 +498,9 @@ export function measureBarsOption(res, title, t, colour) {
   const axis = { axisLine: { lineStyle: { color: t.border } }, axisLabel: { color: t.muted, fontSize: 10 }, nameTextStyle: { color: t.muted, fontSize: 10 }, splitLine: { lineStyle: { color: t.border, opacity: 0.5 } } };
   const label = res.measure || title || 'value';
   return {
-    grid: { left: 56, right: 16, top: 24, bottom: 36 }, tooltip: { trigger: 'axis' },
+    grid: { left: 56, right: 16, top: 24, bottom: 36 },
+    tooltip: { trigger: 'axis', formatter: (ps) => { const l = Array.isArray(ps) ? ps : [ps], e = globalThis.document.createElement('div');
+      e.textContent = String(l[0].axisValueLabel === undefined ? l[0].name : l[0].axisValueLabel) + ': ' + l.map((p) => (p.seriesName ? p.seriesName + ' ' : '') + String(p.value)).join(', '); return e; } },
     xAxis: Object.assign({ type: 'category', data: names, name: by.join(' / ') }, axis), yAxis: Object.assign({ type: 'value', name: label }, axis),
     series: [{ type: 'bar', name: label, data: values, itemStyle: { color: colour || '#4f7cff' } }]
   };
@@ -533,7 +535,28 @@ export function tableChartOption(model, settings, t, o) {
   const dashOf = (i) => (i < pal.length ? 'solid' : ['dashed', 'dotted'][Math.floor(i / pal.length - 1) % 2]);
   const ax = { axisLine: { lineStyle: { color: t.border } }, axisLabel: { color: t.muted, fontFamily: t.mono, fontSize: 10 },
     splitLine: { lineStyle: { color: t.border, opacity: 0.5 } }, nameTextStyle: { color: t.muted, fontSize: 10 } };
-  const tip = { backgroundColor: t.surface, borderColor: t.border, textStyle: { color: t.ink, fontFamily: t.mono, fontSize: 11 } };
+  // the tooltip is an element built with the DOM (a formatter that returns a string is written with innerHTML: a Trusted Types sink)
+  const tipOf = (params) => {
+    const doc = globalThis.document, list = Array.isArray(params) ? params : [params];
+    const box = doc.createElement('div'), head = doc.createElement('div');
+    head.style.fontWeight = '600';
+    const first = list[0] || {};
+    head.textContent = String(first.axisValueLabel !== undefined ? first.axisValueLabel : first.name === undefined ? '' : first.name);
+    box.appendChild(head);
+    list.forEach((p) => {
+      const d = model.series[settings.type === 'pie' ? 0 : p.seriesIndex] || {}, row = doc.createElement('div'), sw = doc.createElement('i'), b = doc.createElement('b');
+      sw.style.cssText = 'display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:' + (typeof p.color === 'string' ? p.color : 'currentColor');
+      b.style.marginLeft = '12px';
+      b.textContent = fmtValue(Array.isArray(p.value) ? p.value[p.value.length - 1] : p.value, d.fmt || null);
+      row.style.display = 'flex'; row.style.justifyContent = 'space-between';
+      const label = doc.createElement('span');
+      label.append(sw, doc.createTextNode(p.seriesName || ''));
+      row.append(label, b);
+      box.appendChild(row);
+    });
+    return box;
+  };
+  const tip = { backgroundColor: t.surface, borderColor: t.border, textStyle: { color: t.ink, fontFamily: t.mono, fontSize: 11 }, formatter: tipOf };
   const base = { animation: false, aria: { enabled: true, label: { description: o.description } }, tooltip: Object.assign({ trigger: model.axis === 'value' ? 'item' : 'axis' }, tip),
     legend: { show: model.series.length > 1, type: 'scroll', top: 0, textStyle: { color: t.muted, fontSize: 11 }, pageTextStyle: { color: t.muted } } };
   if (many) { base.aria.decal = { show: true }; }
@@ -582,7 +605,7 @@ export function tableChartOption(model, settings, t, o) {
     if (type === 'bar' && settings.bars === 'stacked') { s.stack = 'bar-' + d.axis; }
     if (type === 'scatter') {
       s.symbolSize = d.sized ? sizer(d.data) : 6;
-      s.tooltip = { formatter: (p) => d.name + ': ' + fmtValue(p.value[0], null) + ', ' + fmtValue(p.value[1], d.fmt) };
+      s.tooltip = { formatter: (p) => { const e = globalThis.document.createElement('div'); e.textContent = d.name + ': ' + fmtValue(p.value[0], null) + ', ' + fmtValue(p.value[1], d.fmt); return e; } };
     }
     return s;
   });

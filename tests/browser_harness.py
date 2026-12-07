@@ -45,7 +45,7 @@ def should_reload(network, reloaded: bool) -> bool:
 
 SETTLED_JS = Path(__file__).resolve().parent / "support" / "drishti_settled.js"
 CSP_JS = ("window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(e.violatedDirective + ' ' "
-          "+ e.blockedURI));")
+          "+ e.blockedURI + ' ' + (e.sample || '') + ' ' + e.sourceFile + ':' + e.lineNumber));")
 SHOW_EVERYTHING: list = []                      # a host that hides parts of its screens could set a cookie here; Elements has none
 # how many pages one worker drives at once: measured, more only adds CPU contention
 PAGES_AT_ONCE = int(os.environ.get("DRISHTI_BROWSER_PAGES_AT_ONCE", "4"))

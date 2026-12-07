@@ -17,7 +17,7 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## 3.7.0 (unreleased)
+## 3.7.0 (2026-12-07)
 
 ### Fixes found by the gate run
 
@@ -25,7 +25,11 @@ Each release lists what changed, by library. One version for every library: the 
 * **drishti-data-core**: a row copied from a dataset (it carries `$i`, its place) made `$i` a column of the table in a transaction and broke the next draw; `ColumnTable.fromRows` never takes `$i` as a column.
 * **drishti-grid-view**: a pivot with figures asked of the server keeps `data-dg-drawing` until they have come in, so a capture or `Drishti.settled()` never reads "..." cells.
 * **drishti-views**: a grid on a server source no longer says "First N of M rows" (it pages the whole table; only the panels that read the limit say so).
-* **vendor/echarts**: the six `innerHTML=""`/`=null` clears are `replaceChildren()` (`vendor/echarts/PATCHED.md`): charts paint under an enforcing Trusted Types policy with no violation.
+* **vendor/echarts**: the six `innerHTML=""`/`=null` clears are `replaceChildren()`, the tooltip's arrow is an element and the data view's words are text (`vendor/echarts/PATCHED.md` lists the three assignments that remain and when a page reaches them): charts paint, open their tooltips and redraw under an enforcing Trusted Types policy with no violation.
+* **drishti-chart-report**: the table chart's and the measure bars' tooltips are elements built with the DOM, not ECharts' markup string.
+* **drishti-kernel**: a library or part loaded on demand takes its address from the same policy (`trustedScriptUrl`), so a page that enforces `require-trusted-types-for 'script'` loads them.
+* **drishti-graph-core**, **drishti-inputs-code**: a graph marks its host `data-gx-laying` from the start of a layout until the frame that draws it, and a code editor marks its host `data-ce-busy` while its engine loads or a lint is waited for or runs; `Drishti.settled()` waits for both.
+* **drishti-views-spec**: pinned to Rachana 1.6.0 (contract 1.6: `Grid.rowModel`, `FeedState`, `feed`, `everyMs`, `tail`, `flash`); a test fails when a source names a member of a newer contract than the pin.
 
 ### New library: drishti-modules (the module model's parts)
 

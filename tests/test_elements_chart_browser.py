@@ -362,3 +362,88 @@ def test_a_chart_paints_under_an_enforcing_trusted_types_policy_with_no_violatio
         await frame(pg)
         assert await pg.evaluate("window.__csp") == []                  # run() asserts the same; stated here as the point of the test
     run(browsers, body, "view=board", csp_extra="; require-trusted-types-for 'script'; trusted-types drishti-elements")
+
+
+HOVER_ALL = """async () => {
+    const seen = [];
+    const els = [];
+    const scan = (root) => { root.querySelectorAll('*').forEach((e) => { if (e.shadowRoot) { scan(e.shadowRoot); } }); root.querySelectorAll('div').forEach((e) => { els.push(e); }); };
+    scan(document);
+    for (const el of els) {
+        const c = window.echarts.getInstanceByDom(el);
+        if (!c) { continue; }
+        const opt = c.getOption(), n = (opt.series || []).length;
+        for (let i = 0; i < n; i++) {
+            c.dispatchAction({ type: 'showTip', seriesIndex: i, dataIndex: 0 });
+            await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
+        c.dispatchAction({ type: 'hideTip' });
+        seen.push(el.className || el.tagName);
+    }
+    return seen;
+}"""
+
+
+def test_hovering_a_chart_opens_its_tooltip_with_no_trusted_types_violation(browsers):
+    """The tooltips of the core, kinds, panels and maps charts are elements, and ECharts' own string tooltip (an innerHTML sink) is never reached:
+    an enforcing policy that lists only drishti-elements sees no violation while a mark is hovered by the mouse and every chart's tooltip is opened."""
+    async def body(pg, least=10):
+        box = await pg.locator("drishti-chart .dc-canvas canvas").first.bounding_box()
+        await pg.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        await pg.mouse.move(box["x"] + box["width"] / 2 + 3, box["y"] + box["height"] / 2 + 2)
+        await frame(pg)
+        if least > 1:                                                   # the report library's own charts (a host's table chart, a measure's bars)
+            assert await pg.evaluate(REPORT_OPTIONS) == 4
+        seen = await pg.evaluate(HOVER_ALL)
+        assert len(seen) >= least + (4 if least > 1 else 0), seen
+        assert await pg.evaluate("window.__csp") == []
+    enforcing = "; require-trusted-types-for 'script'; trusted-types drishti-elements"
+    run(browsers, body, "view=board", csp_extra=enforcing)
+    run(browsers, lambda pg: body(pg, 1), "view=map", csp_extra=enforcing)
+
+
+REPORT_OPTIONS = """async () => {
+    const R = await window.Drishti.elements.core.load('drishti-chart-report');
+    const t = window.__harness.charts.bar.envNow.theme.tokens;
+    const o = { fmt: (v) => String(v), description: 'a chart' };
+    const model = { x: ['EUR', 'USD', 'GBP'], xLabel: 'CCY', axis: 'category', others: [false, false, false],
+      series: [{ name: 'AMOUNT', label: 'AMOUNT', data: [250, -80, 40], type: 'bar', axis: 'left' }, { name: 'PV', label: 'PV', data: [225, 71, 9], type: 'line', axis: 'right' }] };
+    const scatter = { x: [1, 2, 3], xLabel: 'X', axis: 'value', others: [false, false, false], series: [{ name: 'S', label: 'S', data: [[1, 2], [2, 3], [3, 1]], type: 'scatter', axis: 'left' }] };
+    const options = [R.tableChartOption(model, { type: 'combo', x: {} }, t, o), R.tableChartOption(model, { type: 'pie', x: {} }, t, o),
+      R.tableChartOption(scatter, { type: 'scatter', x: {} }, t, o),
+      R.measureBarsOption({ by: ['ccy'], rows: [['EUR', 3], ['USD', 5]], measure: 'pv' }, 'PV', t, '#4f7cff')];
+    options.forEach((opt, i) => {
+      const d = document.createElement('div'); d.style.cssText = 'width:420px;height:260px'; document.body.appendChild(d);
+      window.echarts.init(d).setOption(opt);
+    });
+    return options.length;
+}"""
+
+
+def test_hovering_a_report_chart_panel_opens_its_tooltip_with_no_trusted_types_violation(browsers):
+    """The views' chart panels (drishti-chart-report): bar, line, donut and histogram tooltips opened under the enforcing policy."""
+    from test_views_datasets_browser import DRAWN, dataset, trades, view
+    from test_views_browser import PAGE as VIEWS_PAGE, READY as VIEWS_READY, frame as vframe
+    rows = trades(500)
+    panels = [{"id": f"c-{t}", "kind": "chart", "title": t, "span": 4, "data": {"dataset": "trades", "type": t, "x": "desk", "y": [{"field": "notional", "agg": "sum"}]}}
+              for t in ("bar", "line", "donut")]
+    panels.append({"id": "c-hist", "kind": "chart", "title": "hist", "span": 4, "data": {"dataset": "trades", "type": "histogram", "y": [{"field": "pv"}], "bins": 12}})
+    vm = view(panels, {"trades": dataset(rows)})
+    ids = [p["id"] for p in panels]
+
+    async def go():
+        async with browsers.page(1440, 1100, route=router([], "; require-trusted-types-for 'script'; trusted-types drishti-elements")) as pg:
+            await pg.goto(ORIGIN + VIEWS_PAGE + "?view=V002")
+            await pg.wait_for_function(VIEWS_READY, timeout=30000)
+            await pg.evaluate("(v) => window.__harness.paint(v)", vm)
+            try:
+                await pg.wait_for_function(DRAWN, arg=ids, timeout=20000)
+            except Exception:
+                print("DEBUG", await pg.evaluate("window.__csp"), pg.errors, await pg.evaluate("window.__harness.error"))
+                raise
+            await vframe(pg)
+            seen = await pg.evaluate(HOVER_ALL)
+            assert len(seen) >= 4, seen
+            assert pg.errors == [], pg.errors
+            assert await pg.evaluate("window.__csp") == []
+    browsers.run(go(), timeout=180)

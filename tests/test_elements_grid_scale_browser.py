@@ -95,6 +95,7 @@ def test_the_worker_and_the_page_answer_the_same_and_the_worker_is_a_real_one(br
     browsers.run(go(), timeout=240)
 
 
+@pytest.mark.budget
 def test_a_sort_of_a_million_rows_does_not_block_a_frame(browsers):
     async def body(pg):
         assert await pg.evaluate("() => !!window.__bench.grid.model.rowModel.dataWorker()")

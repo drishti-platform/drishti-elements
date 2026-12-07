@@ -40,3 +40,16 @@ def test_the_policy_is_one_file_and_named():
     src = (ROOT / "elements" / "drishti-kernel" / "src" / "drishti_trusted.js").read_text(encoding="utf-8")
     assert src.count("createPolicy(") == 1 and "drishti-elements" in src
     assert not [f for f in (ROOT / "elements").glob("*/src/*.js") if f.name != "drishti_trusted.js" and "createPolicy(" in f.read_text(encoding="utf-8")]
+
+
+def test_every_script_the_libraries_add_takes_its_address_from_the_policy():
+    """A script's src is a Trusted Types sink as well: a page that enforces the policy refuses a plain string (a library or a part loaded on demand)."""
+    bad = []
+    for f in sorted((ROOT / "elements").glob("*/src/*.js")):
+        lines = f.read_text(encoding="utf-8").splitlines()
+        for n, line in enumerate(lines, 1):
+            if "createElement('script')" in line or 'createElement("script")' in line:
+                after = " ".join(lines[n:n + 3])
+                if "trustedScriptUrl(" not in after:
+                    bad.append(f"{f.relative_to(ROOT)}:{n}")
+    assert bad == [], "a script added with a plain src (use trustedScriptUrl(src)):\n" + "\n".join(bad)

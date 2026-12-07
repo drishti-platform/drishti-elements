@@ -32,6 +32,7 @@
    classic scripts are still loaded once. */
 import { MANIFEST } from './drishti_manifest.js';
 import { url } from './drishti_base.js';
+import { trustedScriptUrl } from './drishti_trusted.js';
 
 const state = { base: null, staticBase: null, pending: {}, modules: null, endpoints: {}, extra: {}, mode: 'classic', styles: 'link', mods: {} };
 
@@ -218,7 +219,7 @@ function startOne(name) {
   const engine = (l.scripts || []).map((src) => loadScript(staticBase() + src));
   const own = new Promise((resolve, reject) => {
     const s = doc.createElement('script');
-    s.src = folder(l) + l.bundle + '?v=' + MANIFEST.elements;
+    s.src = trustedScriptUrl(folder(l) + l.bundle + '?v=' + MANIFEST.elements);
     s.async = false;
     s.setAttribute('data-drishti-library', name);
     s.onload = () => { const api = loaded(name); if (api) { resolve(api); } else { reject(new Error(name + ' loaded but did not register itself')); } };
@@ -275,7 +276,7 @@ export function loadScript(src) {
   if (Array.prototype.some.call(doc.scripts, (x) => (x.getAttribute('src') || '').split('?')[0] === plain && (x.dataset.loaded === '1' || !x.hasAttribute('data-drishti-script')))) { return (scripts[plain] = Promise.resolve()); }
   scripts[plain] = new Promise((resolve, reject) => {
     const s = doc.createElement('script');
-    s.src = src;
+    s.src = trustedScriptUrl(src);
     s.async = false;
     s.setAttribute('data-drishti-script', '');
     s.onload = () => { s.dataset.loaded = '1'; resolve(); };

@@ -30,7 +30,7 @@ VERSION = RAW["elements"]
 LIBS = "core|inputs|grid|chart|data|designer|graph|tree|events|views"
 NAMED = re.compile(r"\bdrishti-(?:%s) (\d+\.\d+\.\d+(?:-rc\.\d+|-SNAPSHOT|-dev)?)" % LIBS)
 SCANNED = ("elements", "gallery", "tools", "tests", "docs", "css", "README.md", "CHANGELOG.md")
-SKIPPED = ("tests/test_elements_version.py", "node_modules", "/vendor/", ".venv", "dist/", "gallery/drishti_catalogue.js", "docs/API.md", "CHANGELOG.md")
+SKIPPED = ("tests/test_elements_version.py", "tests/baseline_v3_6_0", "node_modules", "/vendor/", ".venv", "dist/", "gallery/drishti_catalogue.js", "docs/API.md", "CHANGELOG.md")
 
 
 def test_the_version_is_one_semver_and_no_library_has_its_own():

@@ -18,7 +18,7 @@
 
 What every library stands on: the base path, the element maker and escape, accessibility helpers, the event bus and topics, selection links, the theme and its tokens, dialogs, drawers and toasts, the pointer tracker, the loader and the table of libraries, the registry and the words hook
 
-Bundle `elements/drishti-kernel/drishti_kernel.js`, global `Drishti.elements.kernel`, declarations `elements/drishti-kernel/drishti-kernel.d.ts`; layer 0, stability stable, since 3.7.0, bundle 90,257 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-kernel/drishti_kernel.js`, global `Drishti.elements.kernel`, declarations `elements/drishti-kernel/drishti-kernel.d.ts`; layer 0, stability stable, since 3.7.0, bundle 90,717 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 ## drishti_base.js
 
@@ -644,6 +644,16 @@ HTML text made ready for a sink (innerHTML): a TrustedHTML under Trusted Types, 
 |---|---|---|
 | `html` | `string` |  |
 | `[why]` | `string` | the sink's purpose, for the sanitizer ('toast', 'toast-more', 'chart-tooltip') |
+
+Returns `(string\|Object)`.
+
+### `trustedScriptUrl(src)`
+
+The address of a script file made ready for a script's src: a TrustedScriptURL under Trusted Types, else the text. The page's `script-src` still decides which addresses may load.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `src` | `string` |  |
 
 Returns `(string\|Object)`.
 

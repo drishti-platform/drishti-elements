@@ -137,8 +137,12 @@ export class CodeEditor extends InputBase {
     this.pop = new Popover(this.doc, { cls: 'di-complete-pop', role: 'presentation', theme: host, onClose: () => { this.completing = null; } });
     this.listbox = new Listbox(this.doc, { label: 'Completions', cap: 50, onPick: (it) => this.accept(it.entry),
       render: (it, el) => { el.append(h(this.doc, 'span', { cls: 'di-option-label', text: it.label }), h(this.doc, 'span', { cls: 'di-option-detail', text: it.detail })); } });
-    this.lintSoon = debounce(() => this.runLint(), o.lintDelay);
-    this.ready = ensureCodeMirror(o.CodeMirror).then((CM) => this.mount(CM), () => { this.say('The code editor could not load; the text is edited as plain text'); return null; });
+    const B = this.busy = [1, 0, 0], mark = () => host.toggleAttribute('data-ce-busy', B.some(Boolean));          // engine, lint waited, lints running: Drishti.settled waits
+    const lint = debounce(() => { B[1] = 0; B[2] += 1; const d = () => { B[2] -= 1; mark(); }; this.runLint().then(d, d); }, o.lintDelay);
+    this.lintSoon = () => { B[1] = 1; mark(); lint(); };
+    this.lintSoon.cancel = () => { lint.cancel(); B[1] = 0; mark(); };
+    mark();
+    this.ready = ensureCodeMirror(o.CodeMirror).then((CM) => this.mount(CM), () => { this.say('The code editor could not load; the text is edited as plain text'); return null; }).then((r) => { B[0] = 0; mark(); return r; });
   }
 
   /** @private CodeMirror in place of the text area */

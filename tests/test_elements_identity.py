@@ -99,6 +99,8 @@ def only_added(then: str, now: str, elsewhere: frozenset = frozenset()) -> bool:
     import re
     # M02a: register()'s options gained three optional fields; a line is the 3.6.0 line once they are taken out
     now = re.sub(r"(?:uses|provides|legacy): [^;]+; ", "", now)
+    # the header of a declaration file names the library and the Elements version of its release: the baseline's 3.6.0 is this release's 3.7.0
+    then = re.sub(r"(drishti-[\w-]+) 3\.6\.0", r"\1 3.7.0", then)
     # M03: an old name that is a pack declares its members' names in the members' order, not the old single index's: every line of 3.6.0 is
     # there as many times as before (a name added or a block moved is no change of meaning; a name lost or changed is)
     from collections import Counter

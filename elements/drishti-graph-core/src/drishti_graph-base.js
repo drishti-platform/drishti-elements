@@ -187,6 +187,7 @@ export class GraphBase {
   /** @private lays out what is visible: force a few steps a frame, the others at once; moves animated unless motion is reduced */
   layoutNow() {
     const run = ++this.run, t0 = Date.now(), name = this.st.layout, g = { nodes: this.vis.nodes, edges: this.vis.edges };
+    this.host.setAttribute('data-gx-laying', '');                  // the page's settled signal (Drishti.settled) waits until the layout is laid and its frame drawn
     const fixed = new Map();
     this.vis.nodes.forEach((n) => { if (n.pinned && this.pos.has(n.id)) { fixed.set(n.id, this.pos.get(n.id)); } });
     this.vis.groups.forEach((members, gid) => {
@@ -204,7 +205,7 @@ export class GraphBase {
       const from = new Map(this.pos);
       positions.forEach((p, id) => this.pos.set(id, p));
       this.keepForce = name === 'force';
-      const finish = () => { this.reindex(); if (!this.fitted || this.autoFit) { this.fit(); } else { this.draw(); } this.emit('layoutDone', { layout: name, ms: this.layoutMs, nodes: this.vis.nodes.length, edges: this.vis.edges.length }); };
+      const finish = () => { this.reindex(); if (!this.fitted || this.autoFit) { this.fit(); } else { this.draw(); } this.emit('layoutDone', { layout: name, ms: this.layoutMs, nodes: this.vis.nodes.length, edges: this.vis.edges.length }); this.layoutEnd(run); };
       if (this.moving() && from.size && name !== 'force') { return this.tween(from, positions, run).then(finish); }
       finish();
       return undefined;
@@ -213,9 +214,16 @@ export class GraphBase {
     const lw = this.layoutWorker(g);
     if (lw) {                                                    // a large graph: off the page's thread, the same functions, the same picture
       this.P.badge.textContent = 'laying out…';
-      return lw.run(name, g, lo).then((r) => (r ? done(r.positions, r.frames) : undefined), () => (run === this.run ? onPage() : undefined));
+      return lw.run(name, g, lo).then((r) => (r ? done(r.positions, r.frames) : this.layoutEnd(run)), () => (run === this.run ? onPage() : undefined));
     }
     return onPage();
+  }
+
+  /** @private the layout of this run is done and the frame it asked for is drawn (a later layout keeps the page unsettled until its own end) */
+  layoutEnd(run) {
+    const clear = () => { if (run === this.run) { this.host.removeAttribute('data-gx-laying'); } };
+    const R = this.win.requestAnimationFrame;
+    if (R) { R(() => R(clear)); } else { clear(); }
   }
 
   /** @private the client of the layout worker when this graph goes to it (null: the page lays it out): the option, the size, a worker that exists and has not failed */

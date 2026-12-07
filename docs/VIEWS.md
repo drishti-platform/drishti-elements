@@ -148,6 +148,14 @@ A screen can be written while it is drawn. The patch ops `skeleton`, `panel-add`
 
 Streamed panels are the painter's own frames, so a streamed panel's links, keys and states are those of a painted one. Streaming ops are applied in the order they arrive (they are not conflated). The limits: 200 panels per stream, 200 places per skeleton, 500 ops per frame, a place's height up to 4,000 pixels, an error message up to 500 characters, 20 datasets per op and 50,000 inline rows per dataset; an op that passes one is refused in words (the `error` event, code `view.stream`, with `problems`) and draws nothing. Reduced motion stops the shimmer of a reserved place.
 
+A dataset name the view already has keeps its rows: a panel sent again with other columns under the same dataset name is drawn over the first rows,
+and the stream's end says `matched: false`. A host that sees that in the end paints the whole view again (`paint(el, vm)`); a later release may let
+`panel-replace` replace the panel's own dataset.
+
+**Contract 1.6 in the painter.** `Grid.rowModel` is drawn: a grid panel names the row model it is held by (`rowModel`, one of the words the grid knows;
+another word is left to the grid's default, and a server source is its own model). The live-table members `feed` (a `FeedState`), `everyMs`, `tail` and
+`flash` are validated and carried, and not drawn yet: a panel that sets them shows the table as without them.
+
 ## Flow kinds, Data Protocol datasets and lazy panels (contract 1.4)
 
 Four kinds read a dataset the way `grid` does, every value of `panel.data` being a **field name** of the dataset; a row click fires the panel's row

@@ -34,7 +34,7 @@ export {
   DEFAULT_THEME, THEME_STORAGE_KEY, TEXT_TOKENS, GROUND_TOKENS, themes, scheme, currentTheme, setTheme, token, tokens, parseColor,
   luminance, contrastRatio, readableOn, contrastProblems
 } from './drishti_theme.js';
-export { TRUSTED_POLICY, useHtmlSanitizer, trustedHtml } from './drishti_trusted.js';
+export { TRUSTED_POLICY, useHtmlSanitizer, trustedHtml, trustedScriptUrl } from './drishti_trusted.js';
 export { openDialog, closeDialog, openDrawer, ToastTray, toast } from './drishti_overlay.js';
 export { trackPointer } from './drishti_pointer.js';
 export {

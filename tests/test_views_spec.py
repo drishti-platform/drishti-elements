@@ -21,6 +21,7 @@ the budgets file names every budget the tests read."""
 import hashlib
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -70,6 +71,27 @@ def test_the_pin_is_the_hash_of_the_specification_at_the_pinned_commit():
     got = _git("show", f"{pin['commit']}:spec/1/viewmodel.schema.json")
     assert hashlib.sha256(got).hexdigest() == pin["sha256"], (
         "the pin is not the schema at its commit " + pin["commit"] + ": python3 tools/views/gen.py --sync " + "<drishti-rachana checkout>" + " --commit <hash>")
+
+
+def test_the_pinned_contract_is_the_one_the_schema_at_its_commit_says_and_the_sources_name_no_newer_one():
+    """The pin's own words must be true: the contract it names is the x-contract of the schema at its commit, and no library source cites a member of
+    a contract newer than the pin (``contract 1.6 Grid.rowModel``) or a Type.member the pinned schema does not have. A pin left behind the code
+    that reads a newer contract fails here, whatever checkout sits beside the project."""
+    pin = json.loads((SPEC / "drishti_viewmodel.pin.json").read_text(encoding="utf-8"))
+    at_commit = json.loads(_git("show", f"{pin['commit']}:spec/1/viewmodel.schema.json"))
+    assert str(at_commit["x-contract"]) == pin["contract"], (
+        f"the pin says contract {pin['contract']}, the schema at {pin['commit']} says {at_commit['x-contract']}: python3 tools/views/gen.py --sync <drishti-rachana checkout> --commit <hash>")
+    defs = at_commit["$defs"]
+    mine = tuple(int(x) for x in pin["contract"].split("."))
+    bad = []
+    for f in sorted((ROOT / "elements").glob("*/src/*.js")):
+        for m in re.finditer(r"contract (\d+)\.(\d+) (\w+)\.(\w+)", f.read_text(encoding="utf-8")):
+            ver, typ, member = (int(m[1]), int(m[2])), m[3], m[4]
+            if ver > mine:
+                bad.append(f"{f.name}: names contract {m[1]}.{m[2]} {typ}.{member}, the pin is {pin['contract']}")
+            elif typ in defs and member not in defs[typ].get("properties", {}):
+                bad.append(f"{f.name}: names {typ}.{member}, which the pinned schema does not have")
+    assert not bad, "\n".join(bad)
 
 
 def test_the_copy_has_every_field_the_painters_read_of_a_live_reference():
@@ -123,11 +145,12 @@ def test_the_vectors_have_stable_ids_and_the_budgets_are_named():
     assert {"calibration-ms", "first-paint-ms", "ready-ms", "patch-apply-ms", "patch-to-pixel-p99-ms", "validate-200kb-ms"} <= set(budget)
 
 
-def test_the_copy_is_contract_1_5_and_names_everything_the_pages_part_paints():
-    """Contract 1.5 (Sutra level 1.4, part A): the kinds, the whole-page state, the page arguments, the row actions, a cell's sub, the icons and the timeline's words."""
+def test_the_copy_is_contract_1_6_and_names_everything_the_pages_part_paints():
+    """Contract 1.6 (1.5 is Sutra level 1.4, part A; 1.6 adds Grid.rowModel and the feed members): the kinds, the whole-page state, the page arguments, the row actions, a cell's sub, the icons and the timeline's words."""
     schema = json.loads((SPEC / "drishti_viewmodel.schema.json").read_text(encoding="utf-8"))
     d = schema["$defs"]
-    assert schema["x-contract"] == "1.5" and json.loads((SPEC / "drishti_viewmodel.pin.json").read_text(encoding="utf-8"))["contract"] == "1.5"
+    assert schema["x-contract"] == "1.6" and json.loads((SPEC / "drishti_viewmodel.pin.json").read_text(encoding="utf-8"))["contract"] == "1.6"
+    assert all(f'"{w}"' in json.dumps(d) for w in ("rowModel", "feed", "everyMs", "tail", "flash", "FeedState"))
     assert {"group", "prose", "image", "alert"} <= set(d["PanelView"]["properties"]["kind"]["enum"])
     assert {"pageState", "args"} <= set(d["ViewModel"]["properties"])
     assert "actions" in d["Row"]["properties"] and "sub" in d["Cell"]["properties"] and "moreLabel" in d["Timeline"]["properties"]

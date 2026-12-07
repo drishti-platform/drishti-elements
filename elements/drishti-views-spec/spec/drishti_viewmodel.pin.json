@@ -1,7 +1,7 @@
 {
   "about": "The ViewModel specification is drishti-rachana's spec/1/viewmodel.schema.json (decision N3: one contract, one home). drishti_viewmodel.schema.json beside this file is a byte-for-byte copy; sha256 is its hash. python3 tools/views/gen.py --sync DIR copies it again from a drishti-rachana checkout and rewrites this file; a static test refuses a copy whose hash differs from this pin, and, when a drishti-rachana checkout sits beside this project, a pin that differs from its file.",
   "source": "drishti-rachana/spec/1/viewmodel.schema.json",
-  "commit": "7aa1ee93",
-  "contract": "1.5",
-  "sha256": "1973bc8cffe62413df32da509f84f960b0276ccbef8a29f8e5ca92f2cc5588f1"
+  "commit": "570e15ca",
+  "contract": "1.6",
+  "sha256": "f7fecfaacf2d1e0c49f1426c9b3c876bf2653679e184f48331481e6fd8d7cfc4"
 }
