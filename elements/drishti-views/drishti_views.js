@@ -510,7 +510,9 @@
       maxFrameOps: 500,          // ops in one frame
       maxHeight: 4000,           // a reserved place's height, in pixels
       maxMessage: 500,           // characters of an error message
-      maxTitle: 200              // characters of a reserved place's title
+      maxTitle: 200,             // characters of a reserved place's title
+      maxDatasets: 20,           // datasets one panel-add or panel-replace brings
+      maxDatasetRows: 50000      // inline rows of one streamed dataset (the view's own limit, LIMITS.rows)
     });
     function streamProblems(p) {
       const out = [], L = STREAM_LIMITS;
@@ -525,9 +527,23 @@
         });
       } else if (p.op === 'panel-add' || p.op === 'panel-replace') {
         if (!p.panel || typeof p.panel !== 'object' || p.panel.id === undefined || p.panel.id === null || p.panel.id === '') { out.push(p.op + ' needs a panel with an id'); }
+        if (p.datasets !== undefined) {
+          if (!p.datasets || typeof p.datasets !== 'object' || Array.isArray(p.datasets)) { out.push(p.op + ': datasets is an object of name: dataset'); }
+          else {
+            const names = Object.keys(p.datasets);
+            if (names.length > L.maxDatasets) { out.push(p.op + ' brings ' + names.length + ' datasets, over the limit ' + L.maxDatasets); }
+            names.forEach((n) => {
+              const d = p.datasets[n];
+              if (!d || typeof d !== 'object' || Array.isArray(d)) { out.push('dataset ' + n + ' is an object'); return; }
+              const rows = Array.isArray(d.values) ? d.values.length : Array.isArray(d.rows) ? d.rows.length : 0;
+              if (rows > L.maxDatasetRows) { out.push('dataset ' + n + ' has ' + rows + ' inline rows, over the limit ' + L.maxDatasetRows); }
+            });
+          }
+        }
       } else if (p.op === 'error') {
         if (typeof p.message !== 'string' || !p.message) { out.push('error needs a message'); }
         else if (p.message.length > L.maxMessage) { out.push('error message is over ' + L.maxMessage + ' characters'); }
+        if (p.place !== undefined && p.place !== null && typeof p.place !== 'string' && typeof p.place !== 'number') { out.push('error place is the id of a panel (text)'); }
       }
       return out;
     }
@@ -2059,6 +2075,7 @@
         }
         if (p.op === 'panel-add' || p.op === 'panel-replace') {
           const id = String(p.panel.id), have = v.frames.get(id);
+          if (p.datasets) { v.addDatasets(p.datasets); }                       // before the panel is drawn: a name the view has keeps its rows
           if (!Array.isArray(v.vm.panels)) { v.vm.panels = []; }
           if (have) {
             have.draw(p.panel);
@@ -2083,7 +2100,7 @@
           el.className = 'dv-stream-error';
           el.setAttribute('role', 'alert');
           el.textContent = p.message;
-          const id = p.panel === undefined || p.panel === null ? null : String(p.panel.id !== undefined ? p.panel.id : p.panel), reserved = id === null ? null : this.places.get(id);
+          const id = p.place === undefined || p.place === null ? null : String(p.place), reserved = id === null ? null : this.places.get(id);
           if (reserved) { reserved.replaceWith(el); this.places.delete(id); } else { this.host().appendChild(el); }
           return true;
         }
@@ -3027,10 +3044,11 @@
         this.state.load(vm.state);
         if (vm.maskReasons && typeof vm.maskReasons === 'object' && !Array.isArray(vm.maskReasons)) { registerMaskReasons(vm.maskReasons); }
         const o = this.options, doc = this.el.ownerDocument, given = o.data && typeof o.data === 'object' ? o.data : {};
-        this.datasets = datasetsOf(vm, { library: (n) => this.library(n), data: given, fetch: o.fetch,
+        this.dataEnv = { library: (n) => this.library(n), data: given, fetch: o.fetch,
           rdp: typeof o.rdp === 'function' ? (ref) => o.rdp(ref, { asOf: this.past && this.past.on ? this.past.value : null }) : null,
           where: { page: (doc.defaultView && doc.defaultView.location && doc.defaultView.location.href) || doc.baseURI || 'http://localhost/', view: this.src || null,
-            allow: Array.isArray(given.allow) ? given.allow : [] } });
+            allow: Array.isArray(given.allow) ? given.allow : [] } };
+        this.datasets = datasetsOf(vm, this.dataEnv);
         const ctx = this.ctx, only = Array.isArray(this.options.panels) ? this.options.panels.map(String) : null;
         const panels = (Array.isArray(vm.panels) ? vm.panels : []).filter((p) => p && typeof p === 'object' && (!only || only.indexOf(String(p.id)) >= 0));
         ctx.label = this.options.label || (vm.title && (vm.title.pill || vm.title.id)) || (vm.ref && vm.ref.id) || '';
@@ -3437,6 +3455,15 @@
           this.host.insertBefore(l, this.root);
           return p;
         })).then(() => undefined);
+      }
+      addDatasets(defs) {
+        if (!defs || typeof defs !== 'object' || !this.dataEnv) { return 0; }
+        if (!this.datasets) { this.datasets = new Map(); }
+        if (!this.vm.datasets || typeof this.vm.datasets !== 'object') { this.vm.datasets = {}; }
+        const fresh = {};
+        Object.keys(defs).forEach((n) => { if (!this.datasets.has(n)) { fresh[n] = defs[n]; } });
+        datasetsOf({ datasets: fresh }, this.dataEnv).forEach((d, n) => { this.datasets.set(n, d); this.vm.datasets[n] = fresh[n]; });
+        return Object.keys(fresh).length;
       }
       dataset(name) { return this.datasets ? this.datasets.get(String(name)) || null : null; }
       library(name) {

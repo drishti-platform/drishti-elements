@@ -68,12 +68,19 @@ function keepSelected(g, ctx, panel, ds) {
   if (keep.length !== ids.length) { g.model.selection.selectAll(keep); ctx.setSelection(panel.id, keep, { dataset: ds.name }); }
 }
 
-const grid = maker('drishti-grid', (G, box, panel, ds, ctx) => ds.source().then((src) => {
+/** The row models a grid panel may name (contract 1.6 Grid.rowModel); a word besides these is left to the grid's default. */
+const ROW_MODELS = Object.freeze(['columnar', 'client', 'auto']);
+
+/** The columnar row model is the grid's default for rows in the page; it registers itself when its library is loaded (a host without it keeps plain rows). */
+const withRowModels = (ctx, wanted) => (wanted === 'client' ? Promise.resolve() : Promise.resolve(ctx.library('drishti-grid-columnar')).catch(() => null));
+
+const grid = maker('drishti-grid', (G, box, panel, ds, ctx) => ds.source().then((src) => withRowModels(ctx, panel.data && panel.data.rowModel).then(() => src)).then((src) => {
   const d = panel.data;
   const o = { columns: withBars(G, gridColumns(d, ds), d, () => (Array.isArray(src) ? ds.held || src : [])), layout: 'wells', density: ctx.density || 'compact', rowSelection: selectMode(ctx, panel), checkboxes: selectBoxes(ctx, panel),
     getRowId: (r, i) => rowKey(r, ds.key, i) };
   const chart = gridChart(ctx, panel, o.columns);
   if (chart) { o.chart = chart; }
+  if (typeof d.rowModel === 'string' && ROW_MODELS.indexOf(d.rowModel) >= 0 && Array.isArray(src)) { o.rowModel = d.rowModel; }   // rows held in the page; a server source is its own model
   if (Array.isArray(src)) { o.rows = src; } else { o.datasource = src; if (ds.def.pages && ds.def.pages.size > 0) { o.blockSize = ds.def.pages.size; } }
   if (d.pivot && list(d.pivot.values).length) {
     o.pivot = { rows: list(d.pivot.rows), columns: list(d.pivot.columns), filters: [],

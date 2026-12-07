@@ -16,7 +16,7 @@
 /* A screen written while it is drawn: the streaming ops of a view's patches (drishti-views-spec's STREAM_OPS). The places of the panels that
    are coming are reserved first (skeleton: a box of the height the panel will have, so nothing below it moves when the panel arrives), a
    panel then takes its place (panel-add, panel-replace) with the height held until the stream is done, `done` ends it (places nobody filled
-   are taken away, the busy mark is cleared, the view says so) and `error` says in words, in the place of the panel named or at the end,
+   are taken away, the busy mark is cleared, the view says so) and `error` says in words, in the place of the panel named (`place`) or at the end,
    what failed. Panels are the painter's own frames, so the links, the keys and the states of a streamed panel are those of a painted one,
    and a panel drawn again keeps its element, its focus and its place. Everything said goes in as text. */
 import { STREAM_LIMITS, streamProblems } from '../../drishti-views-spec/src/drishti_index.js';
@@ -83,6 +83,7 @@ export class Streamer {
     }
     if (p.op === 'panel-add' || p.op === 'panel-replace') {
       const id = String(p.panel.id), have = v.frames.get(id);
+      if (p.datasets) { v.addDatasets(p.datasets); }                       // before the panel is drawn: a name the view has keeps its rows
       if (!Array.isArray(v.vm.panels)) { v.vm.panels = []; }
       if (have) {
         have.draw(p.panel);
@@ -107,7 +108,7 @@ export class Streamer {
       el.className = 'dv-stream-error';
       el.setAttribute('role', 'alert');
       el.textContent = p.message;
-      const id = p.panel === undefined || p.panel === null ? null : String(p.panel.id !== undefined ? p.panel.id : p.panel), reserved = id === null ? null : this.places.get(id);
+      const id = p.place === undefined || p.place === null ? null : String(p.place), reserved = id === null ? null : this.places.get(id);
       if (reserved) { reserved.replaceWith(el); this.places.delete(id); } else { this.host().appendChild(el); }
       return true;
     }

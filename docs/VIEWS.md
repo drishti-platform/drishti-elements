@@ -141,12 +141,12 @@ A screen can be written while it is drawn. The patch ops `skeleton`, `panel-add`
 | Op | What it does |
 |---|---|
 | `{op: 'skeleton', panels: [{id, title?, height?}]}` | reserves the places of the panels that are coming, in order, each with the height it will have (a box with its title, marked `aria-hidden`); a place already reserved or drawn is left as it is |
-| `{op: 'panel-add', panel}` | draws the panel in its reserved place (the height is held until `done`, so nothing below it moves), or at the end of the stream; a panel with that id already drawn is drawn again in its element |
-| `{op: 'panel-replace', panel}` | the same: a panel drawn again keeps its element, its focus and its place; one not drawn yet is drawn |
-| `{op: 'error', message, panel?}` | says the words as text (`role="alert"`) in the place of the panel named, or at the end |
+| `{op: 'panel-add', panel, datasets?}` | draws the panel in its reserved place (the height is held until `done`, so nothing below it moves), or at the end of the stream; a panel with that id already drawn is drawn again in its element. `datasets: {name: Dataset}` (the contract's Dataset) are added to the view before the panel is drawn, so a streamed `grid`, `chart`, `tree` or `live` panel finds its data; a name the view has keeps its rows |
+| `{op: 'panel-replace', panel, datasets?}` | the same (datasets included): a panel drawn again keeps its element, its focus and its place; one not drawn yet is drawn |
+| `{op: 'error', message, place?}` | says the words as text (`role="alert"`) in the place of the panel whose id `place` names (text), or at the end |
 | `{op: 'done'}` | ends the stream: the busy mark (`aria-busy` on `.dv-stream`) goes, places nobody filled are taken away, the held heights are released, and the view emits `stream` `{done, panels, unfilled}`; later streaming ops are ignored |
 
-Streamed panels are the painter's own frames, so a streamed panel's links, keys and states are those of a painted one. Streaming ops are applied in the order they arrive (they are not conflated). The limits: 200 panels per stream, 200 places per skeleton, 500 ops per frame, a place's height up to 4,000 pixels, an error message up to 500 characters; an op that passes one is refused in words (the `error` event, code `view.stream`, with `problems`) and draws nothing. Reduced motion stops the shimmer of a reserved place.
+Streamed panels are the painter's own frames, so a streamed panel's links, keys and states are those of a painted one. Streaming ops are applied in the order they arrive (they are not conflated). The limits: 200 panels per stream, 200 places per skeleton, 500 ops per frame, a place's height up to 4,000 pixels, an error message up to 500 characters, 20 datasets per op and 50,000 inline rows per dataset; an op that passes one is refused in words (the `error` event, code `view.stream`, with `problems`) and draws nothing. Reduced motion stops the shimmer of a reserved place.
 
 ## Flow kinds, Data Protocol datasets and lazy panels (contract 1.4)
 

@@ -512,7 +512,9 @@
       maxFrameOps: 500,          // ops in one frame
       maxHeight: 4000,           // a reserved place's height, in pixels
       maxMessage: 500,           // characters of an error message
-      maxTitle: 200              // characters of a reserved place's title
+      maxTitle: 200,             // characters of a reserved place's title
+      maxDatasets: 20,           // datasets one panel-add or panel-replace brings
+      maxDatasetRows: 50000      // inline rows of one streamed dataset (the view's own limit, LIMITS.rows)
     });
     function streamProblems(p) {
       const out = [], L = STREAM_LIMITS;
@@ -527,9 +529,23 @@
         });
       } else if (p.op === 'panel-add' || p.op === 'panel-replace') {
         if (!p.panel || typeof p.panel !== 'object' || p.panel.id === undefined || p.panel.id === null || p.panel.id === '') { out.push(p.op + ' needs a panel with an id'); }
+        if (p.datasets !== undefined) {
+          if (!p.datasets || typeof p.datasets !== 'object' || Array.isArray(p.datasets)) { out.push(p.op + ': datasets is an object of name: dataset'); }
+          else {
+            const names = Object.keys(p.datasets);
+            if (names.length > L.maxDatasets) { out.push(p.op + ' brings ' + names.length + ' datasets, over the limit ' + L.maxDatasets); }
+            names.forEach((n) => {
+              const d = p.datasets[n];
+              if (!d || typeof d !== 'object' || Array.isArray(d)) { out.push('dataset ' + n + ' is an object'); return; }
+              const rows = Array.isArray(d.values) ? d.values.length : Array.isArray(d.rows) ? d.rows.length : 0;
+              if (rows > L.maxDatasetRows) { out.push('dataset ' + n + ' has ' + rows + ' inline rows, over the limit ' + L.maxDatasetRows); }
+            });
+          }
+        }
       } else if (p.op === 'error') {
         if (typeof p.message !== 'string' || !p.message) { out.push('error needs a message'); }
         else if (p.message.length > L.maxMessage) { out.push('error message is over ' + L.maxMessage + ' characters'); }
+        if (p.place !== undefined && p.place !== null && typeof p.place !== 'string' && typeof p.place !== 'number') { out.push('error place is the id of a panel (text)'); }
       }
       return out;
     }

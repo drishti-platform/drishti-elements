@@ -19,6 +19,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as V from '../../elements/drishti-views/src/drishti_index.js';
+import { ViewHandle } from '../../elements/drishti-views-core/src/drishti_index.js';
 
 class El {
   constructor(tag) { this.tag = tag; this.children = []; this.attrs = {}; this.style = {}; this.className = ''; this.textContent = ''; this.parent = null; }
@@ -31,8 +32,8 @@ class El {
 function fake() {
   const doc = { createElement: (t) => new El(t) };
   const events = [], frames = new Map(), root = new El('div');
-  const ctx = { doc: doc, frame: (c, panel) => { const f = { element: new El('section'), panel: panel, draws: 1, draw(p) { this.panel = p; this.draws++; } }; f.element.setAttribute('data-panel', panel.id); return f; } };
-  const view = { ctx: ctx, frames: frames, vm: { panels: [] }, root: root, stats: {}, emit: (n, d) => events.push([n, d]) };
+  const ctx = { doc: doc, frame: (c, panel) => { const f = { element: new El('section'), panel: panel, draws: 1, sees: panel.data && panel.data.dataset ? !!view.datasets.get(panel.data.dataset) : null, draw(p) { this.panel = p; this.draws++; } }; f.element.setAttribute('data-panel', panel.id); return f; } };
+  const view = { ctx: ctx, frames: frames, vm: { panels: [], datasets: {} }, datasets: new Map(), dataEnv: {}, addDatasets: (d) => ViewHandle.prototype.addDatasets.call(view, d), root: root, stats: {}, emit: (n, d) => events.push([n, d]) };
   return { s: new V.Patcher(view), view: view, events: events, root: root };
 }
 const apply = (f, p) => f.s.apply(p);
@@ -86,7 +87,7 @@ test('panel-add with no place goes to the end; panel-replace draws a panel again
 test('error says its words as text in the place of the panel named, or at the end; done ends the stream and takes away the places nobody filled', () => {
   const f = fake();
   apply(f, { op: 'skeleton', panels: [{ id: 'a', height: 50 }, { id: 'b', height: 50 }, { id: 'c', height: 50 }] });
-  apply(f, { op: 'error', panel: 'a', message: '<b>no data</b>' });
+  apply(f, { op: 'error', place: 'a', message: '<b>no data</b>' });
   const box = f.root.children[0];
   assert.equal(box.children[0].attrs.role, 'alert'); assert.equal(box.children[0].textContent, '<b>no data</b>');
   apply(f, { op: 'error', message: 'the stream broke' });
@@ -114,4 +115,48 @@ test('the limits refuse in words and draw nothing of the refused op', () => {
 test('frames carry streaming ops in their arrival order (none is conflated away)', () => {
   const r = V.conflate([{ op: 'skeleton', panels: [{ id: 'a' }] }, { op: 'panel-add', panel: { id: 'a' } }, { op: 'panel-replace', panel: { id: 'a' } }, { op: 'done' }]);
   assert.equal(r.conflated, 0); assert.deepEqual(r.patches.map((p) => p.op), ['skeleton', 'panel-add', 'panel-replace', 'done']);
+});
+
+const ROWS = { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'n', type: 'number' }], values: [['A', 1], ['B', 2]] };
+
+test('a streamed grid, chart and live panel find their datasets: they arrive with the panel, before it is drawn', () => {
+  const f = fake();
+  apply(f, { op: 'skeleton', panels: [{ id: 'g', height: 100 }, { id: 'c', height: 100 }, { id: 'l', height: 100 }] });
+  assert.equal(apply(f, { op: 'panel-add', panel: { id: 'g', kind: 'grid', data: { dataset: 'trades' } }, datasets: { trades: ROWS } }), true);
+  assert.equal(apply(f, { op: 'panel-add', panel: { id: 'c', kind: 'chart', data: { dataset: 'by', type: 'bar' } }, datasets: { by: ROWS } }), true);
+  assert.equal(apply(f, { op: 'panel-add', panel: { id: 'l', kind: 'live', data: { dataset: 'feed' } }, datasets: { feed: { live: { table: 'T' } } } }), true);
+  ['g', 'c', 'l'].forEach((id) => assert.equal(f.view.frames.get(id).sees, true, id));
+  assert.deepEqual(Object.keys(f.view.vm.datasets).sort(), ['by', 'feed', 'trades']);
+});
+
+test('a dataset the view has keeps its rows; panel-replace may bring one; a panel without datasets draws as before', () => {
+  const f = fake();
+  apply(f, { op: 'panel-add', panel: { id: 'g', kind: 'grid', data: { dataset: 't' } }, datasets: { t: ROWS } });
+  const first = f.view.datasets.get('t');
+  apply(f, { op: 'panel-replace', panel: { id: 'g', kind: 'grid', data: { dataset: 't' } }, datasets: { t: { fields: [], values: [] }, u: ROWS } });
+  assert.equal(f.view.datasets.get('t'), first); assert.ok(f.view.datasets.get('u'));
+  assert.equal(apply(f, { op: 'panel-add', panel: { id: 'x', kind: 'text' } }), true);
+});
+
+test('datasets are checked within the limits', () => {
+  assert.deepEqual(V.streamProblems({ op: 'panel-add', panel: { id: 'a' }, datasets: { t: ROWS } }), []);
+  assert.match(V.streamProblems({ op: 'panel-add', panel: { id: 'a' }, datasets: [] })[0], /datasets is an object/);
+  assert.match(V.streamProblems({ op: 'panel-add', panel: { id: 'a' }, datasets: { t: 3 } })[0], /dataset t is an object/);
+  const big = { values: new Array(V.STREAM_LIMITS.maxDatasetRows + 1).fill([1]) };
+  assert.match(V.streamProblems({ op: 'panel-replace', panel: { id: 'a' }, datasets: { t: big } })[0], /over the limit 50000/);
+  const many = {}; for (let i = 0; i <= V.STREAM_LIMITS.maxDatasets; i++) { many['d' + i] = {}; }
+  assert.match(V.streamProblems({ op: 'panel-add', panel: { id: 'a' }, datasets: many })[0], /over the limit 20/);
+  const f = fake();
+  assert.equal(apply(f, { op: 'panel-add', panel: { id: 'a', kind: 'grid' }, datasets: { t: big } }), false);   // refused, nothing drawn or added
+  assert.equal(f.view.frames.size, 0); assert.equal(f.view.datasets.size, 0);
+});
+
+test('error names its place in text; a panel object there is not a place', () => {
+  assert.deepEqual(V.streamProblems({ op: 'error', message: 'x', place: 'a' }), []);
+  assert.match(V.streamProblems({ op: 'error', message: 'x', place: { id: 'a' } })[0], /place is the id of a panel/);
+  const f = fake();
+  apply(f, { op: 'skeleton', panels: [{ id: 'a' }, { id: 'b' }] });
+  apply(f, { op: 'error', place: 'b', message: 'no' });
+  const box = f.root.children[0];
+  assert.equal(box.children[1].attrs.role, 'alert'); assert.equal(box.children[0].className, 'dv-panel dv-skeleton');
 });

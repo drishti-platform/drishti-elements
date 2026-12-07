@@ -56,7 +56,7 @@ def test_a_view_streams_panel_by_panel_with_no_layout_jump(browsers):
             await frame(pg)
             assert await pg.evaluate("(e) => e === document.querySelector('[data-panel=a]')", el)
             assert "Rates again" in await pg.locator("[data-panel=a] .dv-panel-title").text_content()
-            await pg.evaluate("() => window.__harness.handle.patch([{ op: 'error', panel: 'c', message: '<b>no data</b>' }, { op: 'done' }])")
+            await pg.evaluate("() => window.__harness.handle.patch([{ op: 'error', place: 'c', message: '<b>no data</b>' }, { op: 'done' }])")
             await frame(pg)
             assert await pg.locator(".dv-stream-error").text_content() == "<b>no data</b>"
             assert await pg.locator(".dv-stream-error").get_attribute("role") == "alert"
