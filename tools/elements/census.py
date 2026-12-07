@@ -93,6 +93,12 @@ NEW_DEMOS = {
     "columnar-data": "grid parity E04: the columnar vectors and kernels of drishti-data-core",
     "columnar-rows": "grid parity E04: the columnar row model of drishti-grid-columnar",
     "row-models": "grid parity E02: the row-model registry's demo (the grid library's)",
+    "module-switcher": "the module model: the module switcher of drishti-modules",
+}
+
+# Links the gallery's Documents list gained since 3.6.0 (the generated Libraries page, M16): on every gallery page, left out like a new demo.
+NEW_LINKS = {
+    "docs/LIBRARIES.md": "the generated libraries page (M16)",
 }
 
 SIGNATURE_JS = r"""
@@ -114,6 +120,7 @@ SIGNATURE_JS = r"""
   const newOnly = (sec) => { const items = Array.from(sec.querySelectorAll('li')); return items.length > 0 && items.every(newDemo); };
   const walk = (el, depth, shadow) => {
     if (SKIP.has(el.tagName)) { return; }
+    if (el.tagName === 'LI' && el.querySelector(':scope > code') && args.newLinks.indexOf(el.querySelector(':scope > code').textContent) >= 0) { return; }                // a link newer than 3.6.0 in the gallery's Docs list
     if (el.tagName === 'LI' && newDemo(el)) { return; }                                                       // a demo newer than 3.6.0 in the gallery's list
     if (el.tagName === 'SECTION' && el.classList.contains('gx-nav-lib') && newOnly(el)) { return; }
     const tag = el.tagName.toLowerCase();
@@ -156,6 +163,7 @@ SIGNATURE_JS = r"""
     const gone = newOnly(sec) ? [sec] : Array.from(sec.querySelectorAll('li')).filter(newDemo);
     gone.forEach((e) => { hidden.push([e, e.style.display]); e.style.display = 'none'; });
   });
+  document.querySelectorAll('li').forEach((li) => { const c = li.querySelector(':scope > code'); if (c && args.newLinks.indexOf(c.textContent) >= 0) { hidden.push([li, li.style.display]); li.style.display = 'none'; } });
   Array.from(document.body.children).forEach((c) => walk(c, 0, false));
   hidden.forEach((x) => { x[0].style.display = x[1]; });
   swapped.forEach((x) => { x[0].nodeValue = x[1]; });
@@ -270,7 +278,7 @@ async def stable(frame, args: dict, agree: int = 2, tries: int = 14) -> dict:
 
 async def read(page, root: Path, label: str, into: dict, agree: int = 2) -> None:
     """Records the signature of the page's document and of every frame in it under ``label``."""
-    args = {"masks": MASKS, "version": elements_version(root), "newDemos": list(NEW_DEMOS)}
+    args = {"masks": MASKS, "version": elements_version(root), "newDemos": list(NEW_DEMOS), "newLinks": list(NEW_LINKS)}
     for i, fr in enumerate(page.frames):
         key = label if fr == page.main_frame else f"{label}:frame{i}"
         if left_out(key):

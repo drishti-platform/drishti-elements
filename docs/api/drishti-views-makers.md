@@ -23,6 +23,7 @@ Bundle `elements/drishti-views-makers/drishti_views_makers.js`, global `Drishti.
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-views-core`](drishti-views-core.md), [`drishti-views-kinds`](drishti-views-kinds.md) |
+| May load at run time (uses) | [`drishti-grid-columnar`](drishti-grid-columnar.md) |
 | Provides | `views.part`: `makers` |
 
 ## drishti_makers.js

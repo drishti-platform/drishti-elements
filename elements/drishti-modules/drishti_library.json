@@ -6,6 +6,7 @@
     "drishti-kernel"
   ],
   "css": [
+    "css/drishti_states.css",
     "css/drishti_modules.css"
   ],
   "budget": {

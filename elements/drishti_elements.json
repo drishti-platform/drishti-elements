@@ -78,6 +78,7 @@
         "drishti-kernel"
       ],
       "css": [
+        "css/drishti_states.css",
         "css/drishti_modules.css"
       ],
       "entry": "src/drishti_index.js"
@@ -1266,6 +1267,9 @@
         "drishti-values",
         "drishti-views-core",
         "drishti-views-kinds"
+      ],
+      "uses": [
+        "drishti-grid-columnar"
       ],
       "provides": {
         "views.part": [

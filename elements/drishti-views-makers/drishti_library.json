@@ -9,6 +9,9 @@
     "drishti-views-core",
     "drishti-views-kinds"
   ],
+  "uses": [
+    "drishti-grid-columnar"
+  ],
   "budget": {
     "js": 60000
   },

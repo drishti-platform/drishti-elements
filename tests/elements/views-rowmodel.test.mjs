@@ -17,7 +17,7 @@
    named, no word leaves the grid's default (the columnar model, loaded by the maker), and a server source keeps its own model. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DATA_MAKERS } from '../../elements/drishti-views-makers/src/drishti_makers-data.js';
+import { MAKERS } from '../../elements/drishti-views-makers/src/drishti_makers.js';
 
 function run(rowModel, src) {
   const made = [], loaded = [];
@@ -25,7 +25,7 @@ function run(rowModel, src) {
   const ds = { name: 't', key: ['id'], held: [], fields: [{ name: 'id' }], field: () => null, def: {}, source: () => Promise.resolve(src || [{ id: 'A' }]) };
   const ctx = { density: 'compact', library: (n) => { loaded.push(n); return Promise.resolve({}); }, setSelection() {}, readOnly: () => false };
   const panel = { id: 'g', kind: 'grid', data: Object.assign({ dataset: 't' }, rowModel === undefined ? {} : { rowModel }) };
-  return DATA_MAKERS.grid.make({ Grid }, {}, panel, ds, ctx).then(() => ({ o: made[0], loaded }));
+  return MAKERS.grid.make({ Grid }, {}, panel, ds, ctx).then(() => ({ o: made[0], loaded }));
 }
 
 test('rowModel: client reaches the grid as client, and the columnar library is not asked for', async () => {
