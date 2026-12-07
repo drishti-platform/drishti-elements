@@ -57,6 +57,7 @@ def test_an_alerts_actions_are_buttons_inside_it_and_a_disabled_one_says_why(bro
         off = dict(ask, id="print", label="Print", disabled="nothing to print yet")
         alert = panel("cost", "alert", {"is": "info", "tone": "accent", "text": "Asking runs the model as you and may cost money.", "links": []}, actions=[ask, off], title="")
         await paint(pg, [alert])
+        await pg.wait_for_function("() => { const e = document.getElementById('hx-view'), R = e.shadowRoot || e; return !!R.querySelector('[data-panel=cost] .dv-alert button'); }")
         got = await ev(pg, """(() => { const a = R.querySelector('[data-panel=cost] .dv-alert'), b = [...a.querySelectorAll('button')];
           return [b.map((x) => x.textContent.trim()), b.map((x) => x.disabled), a.getAttribute('role'), a.innerText.replace(/\\s+/g, ' ').trim(),
                   R.querySelectorAll('[data-panel=cost] .dv-panel-acts button').length, !!a.querySelector('.dv-why'), a.textContent]; })()""")

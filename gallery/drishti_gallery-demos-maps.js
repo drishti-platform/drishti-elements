@@ -48,7 +48,11 @@
       host.appendChild(box);
       const handle = ctx.E.views.paint(box, view(values.map || 'all'), { density: 'compact', shadow: false });
       ['link', 'key'].forEach((n) => handle.on(n, (e) => ctx.log(n, JSON.stringify(e.detail))));
-      return { target: box, element: box, ready: handle.ready, destroy: () => { handle.dispose(); box.remove(); } };
+      const drawn = () => new Promise((done) => {                    // ready when every map panel has its shapes (the geo part loads on demand), so the smoke check reads a finished picture
+        const t0 = Date.now(), look = () => { const open = Array.from(box.querySelectorAll('[data-panel] .dv-chart')).some((e) => !e.querySelector('svg path, canvas')); if (!open || Date.now() - t0 > 20000) { done(); } else { setTimeout(look, 30); } };
+        look();
+      });
+      return { target: box, element: box, ready: Promise.resolve(handle.ready).then(drawn), destroy: () => { handle.dispose(); box.remove(); } };
     },
     code: () => ({ js: "Drishti.elements.views.paint(document.getElementById('book'), {\n  contract: '1.0', ref: { kind: 'book', id: 'GLOBAL-1' }, title: { id: 'GLOBAL-1' },\n  panels: [{ id: 'us', kind: 'map', title: 'Orders by state', data: { mode: 'region', region: 'USA',\n    shade: { label: 'Orders', items: [{ code: 'US-CA', value: 910 }, { code: 'TX', value: 720 }] } } }]\n});", element: '<div id="book"></div>' })
   });
