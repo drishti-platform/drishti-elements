@@ -54,7 +54,7 @@ def built(tmp_path_factory):
 # and per-theme sheets (the pack folds them into its one sheet), the gallery and the project's own files
 DIST_ONLY = re.compile(r"^(elements/drishti-[\w-]+/(src/(?!drishti_graph-layout-solve|drishti_data-compute|drishti_arrow)[^/]+|drishti_\w+\.js|[^/]+\.d\.ts|[^/]+\.css)"
                        r"|elements/drishti_elements\.json|css/.*|themes/.*|gallery/.*|config/.*|brand/.*|data/.*|tools/.*|drishti-elements\.json|drishti-elements\.importmap\.json"
-                       r"|LICENSE|README\.md|CHANGELOG\.md|vendor/VENDOR\.md|vendor/echarts/(echarts[^/]*|LICENSE|NOTICE))$")
+                       r"|LICENSE|README\.md|CHANGELOG\.md|vendor/VENDOR\.md|vendor/echarts/(echarts[^/]*|LICENSE|NOTICE|PATCHED\.md))$")
 
 
 def zip_files(path: Path) -> dict[str, bytes]:
@@ -105,6 +105,23 @@ def test_the_hand_written_workers_ship_beside_their_bundles(built):
     assert on_disk == declared, on_disk ^ declared
     # the worker's own imports (the src/ modules) ship too
     assert "elements/drishti-graph-core/src/drishti_graph-layout-solve.js" in files and "elements/drishti-data-core/src/drishti_data-compute.js" in files
+
+
+def test_the_shipped_build_tool_runs_alone_from_the_tree(built):
+    import subprocess
+    tree = next(p for p in built.iterdir() if p.is_dir())
+    assert (tree / "vendor" / "echarts" / "PATCHED.md").is_file()
+    assert (tree / "tools" / "elements" / "manifest.py").is_file()
+    r = subprocess.run([sys.executable, "-B", "-I", str(tree / "tools" / "elements" / "build.py"), "--help"], cwd=tree,
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    assert "ModuleNotFoundError" not in r.stderr
+
+
+def test_dist_refuses_a_shipped_tool_whose_sibling_import_is_missing():
+    files = {"tools/elements/build.py": b"import manifest\n"}
+    with pytest.raises(dist.DistError, match="manifest"):
+        dist.check_tools_standalone(files)
 
 
 def test_the_tree_and_the_zip_are_the_same_bytes_and_reproducible(built, tmp_path):

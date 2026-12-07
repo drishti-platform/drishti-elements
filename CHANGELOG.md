@@ -17,6 +17,12 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## Unreleased
+
+### Fixes
+
+* **dist**: the release tree now ships `tools/elements/manifest.py` (which `build.py` imports; the vendored build tool died with `ModuleNotFoundError: manifest`) and `vendor/echarts/PATCHED.md`; `dist` fails if a shipped tool imports a sibling module it does not ship.
+
 ## 3.7.0 (2026-12-07)
 
 ### Fixes found by the gate run

@@ -41,7 +41,8 @@ TOKENS = "css/drishti_tokens.css"
 HEADER_TEXT = (ROOT / "config" / "license-header.txt").read_text(encoding="utf-8").strip()
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 SHIPPED = ("gallery", "data", "config", "brand")                   # folders of the repository copied into the tree as they are
-SHIPPED_FILES = ("LICENSE", "README.md", "CHANGELOG.md", "vendor/VENDOR.md", "tools/elements/build.py")
+SHIPPED_FILES = ("LICENSE", "README.md", "CHANGELOG.md", "vendor/VENDOR.md", "vendor/echarts/PATCHED.md",
+                 "tools/elements/build.py", "tools/elements/manifest.py")   # build.py imports manifest.py: both ship, or the vendored tool cannot run
 
 
 class DistError(Exception):
@@ -425,11 +426,26 @@ def full_tree(train: Train, since: dict | None = None) -> dict[str, bytes]:
         if (ROOT / f).is_file():
             files[f] = (ROOT / f).read_bytes()
     files[IMPORTMAP] = import_map(train)
+    check_tools_standalone(files)
     files["drishti-elements.json"] = dist_manifest(train, libs, files, since)
     return files
 
 
 IMPORTMAP = "drishti-elements.importmap.json"
+TOOL_IMPORT = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", re.M)
+
+
+def check_tools_standalone(files: dict[str, bytes]) -> None:
+    """Fails the release when a shipped tool (``tools/**.py``) imports a sibling module of ``tools/elements`` that is not in the tree: the
+    vendored tool would die with ``ModuleNotFoundError`` in a consumer."""
+    siblings = {f.stem for f in (ROOT / "tools" / "elements").glob("*.py")}
+    for path, data in sorted(files.items()):
+        if not (path.startswith("tools/") and path.endswith(".py")):
+            continue
+        here = Path(path).parent.as_posix()
+        for mod in sorted(set(TOOL_IMPORT.findall(data.decode("utf-8")))):
+            if here == "tools/elements" and mod in siblings and f"tools/elements/{mod}.py" not in files:
+                raise DistError(f"{path} imports {mod}, which the release tree does not ship (add tools/elements/{mod}.py to SHIPPED_FILES)")
 
 
 def import_map(train: Train) -> bytes:
