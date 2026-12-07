@@ -93,8 +93,8 @@ export class GridBody extends GridPointer {
 
   /**
    * Draws again on the next frame (scrolling, a change of the model). Until it has drawn, the grid's scroller carries
-   * ``data-dg-drawing``: the page's settled signal (Drishti.settled) waits for every grid to have drawn, so a test or a capture
-   * never reads a grid half filled.
+   * ``data-dg-drawing``: the page's settled signal (Drishti.settled) waits for every grid to have drawn (and its server figures to have
+   * come in), so a test or a capture never reads a grid half filled.
    * @param {boolean} [scrolled] true from the scroller's scroll event: only the position changed, so the rows still in view are kept
    * @returns {void}
    */
@@ -106,9 +106,16 @@ export class GridBody extends GridPointer {
     this.frame = win.requestAnimationFrame(() => {
       this.frame = 0;
       const pure = !this.dirty;
-      try { this.render(pure); } finally { if (!this.frame) { this.scroller.removeAttribute('data-dg-drawing'); } }
+      try { this.render(pure); } finally { if (!this.frame && !this.figuresPending()) { this.scroller.removeAttribute('data-dg-drawing'); } }
     });
   }
+
+  /**
+   * Whether figures asked of the server have not been answered yet (a pivot's server measures): the grid is not finished until they have, and its
+   * ``data-dg-drawing`` stays, so a capture never reads a pivot whose cells still say "…". The answer's merge emits ``changed``, which draws again.
+   * @returns {boolean}
+   */
+  figuresPending() { return this.model.asking > 0; }
 
   /**
    * The data changed: conditional-format ranges are measured again.

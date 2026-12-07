@@ -18,7 +18,7 @@
 
 The columnar row model: rows held by column (typed arrays, dictionary-encoded words), filtered and sorted by the data kernels, drawn as row views
 
-Bundle `elements/drishti-grid-columnar/drishti_grid_columnar.js`, global `Drishti.elements.grid_columnar`, declarations `elements/drishti-grid-columnar/drishti-grid-columnar.d.ts`; layer 3, stability stable, since 3.7.0, bundle 17,918 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-columnar/drishti_grid_columnar.js`, global `Drishti.elements.grid_columnar`, declarations `elements/drishti-grid-columnar/drishti-grid-columnar.d.ts`; layer 3, stability stable, since 3.7.0, bundle 18,355 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -167,6 +167,22 @@ Returns `void`.
 The bytes the columns hold.
 
 Returns `number`.
+
+#### `ColumnarRowModel.rowsForServer()`
+
+The rows that pass the filters as plain objects of their own fields (a row of this model is a view over the columns: its fields are on its prototype, so a host's `Object.assign({}, row)` or spread would get nothing).
+
+Returns `Object[]`.
+
+#### `ColumnarRowModel.setRows(rows)`
+
+Replaces every row. Row objects (what a page, a feed and the AG adapter hand over) are copied by column into a new table; the row numbers of the model's own steps (a Uint32Array into the table held) are taken as they are.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `Object[]\|Uint32Array` |  |
+
+Returns `void`.
 
 #### `ColumnarRowModel.setTable(table)`
 

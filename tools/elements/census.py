@@ -261,6 +261,13 @@ def left_out(page_id: str) -> str | None:
     return next((why for prefix, why in LEFT_OUT.items() if page_id.startswith(prefix)), None)
 
 
+HOLD_TICKERS_JS = ("(() => { const set = window.setInterval; window.setInterval = function (fn, ms, ...rest) { "
+                   "return set.call(window, (ms >= 1000 ? () => {} : fn), ms, ...rest); }; })();")
+"""A page is read in its first state: a ticker of a second or slower (the live demos' patches, a clock) is held, so that the figure read does not
+depend on how many seconds a slow machine took to settle (the recorded 3.6.0 pages were read before the first tick; a record that depends on the
+race is no record)."""
+
+
 async def stable(frame, args: dict, agree: int = 2, tries: int = 14) -> dict:
     """The signature once ``agree`` reads in a row, 250 ms apart, are the same: a chart's engine loads and draws, and an editor writes its
     text, after the page says it is settled."""
@@ -301,6 +308,7 @@ async def read(page, root: Path, label: str, into: dict, agree: int = 2) -> None
 async def draw_harness(browsers, root: Path, spec, into: dict) -> None:
     pid, address, ready, width = spec
     async with browsers.page(width, 1000, route=router(root)) as pg:
+        await pg.add_init_script(HOLD_TICKERS_JS)
         await pg.goto(ORIGIN + address, wait_until="load")
         await pg.wait_for_function(ready, timeout=45000)
         await read(pg, root, pid, into, agree=4)                   # a harness page is drawn by several parts, some on timers
@@ -324,6 +332,7 @@ async def draw_gallery(browsers, root: Path, demo: str, into: dict) -> None:
 
 async def draw_gallery_page(browsers, root: Path, demo: str, into: dict) -> None:
     async with browsers.page(1500, 1000, route=router(root)) as pg:
+        await pg.add_init_script(HOLD_TICKERS_JS)
         await pg.goto(f"{ORIGIN}{GALLERY}#mode=playground&c={demo}", wait_until="load")
         await pg.wait_for_function(GALLERY_READY, timeout=45000)
         try:                                                       # a demo whose target is gone before the check never leaves "checking": its status says so

@@ -100,7 +100,7 @@ export class GridModelBase {
     const fail = (e) => { if (!(ctl && ctl.signal.aborted)) { this.events.emit('pivotError', { error: e }); } };
     if (this.serverSide || this.o.clientAggregation === false) {
       if (!this.o.serverPivot) { return Promise.reject(new Error(this.serverSide ? 'a pivot of server-side rows needs serverPivot' : 'clientAggregation is off: a pivot needs serverPivot')); }
-      return this.o.serverPivot(serverRequest(view), ctl && ctl.signal, this.serverSide ? null : this.rowModel.filteredRows()).then((a) => { applyValueFilters(a, view.valueFilters); done(a); }, fail);
+      return this.o.serverPivot(serverRequest(view), ctl && ctl.signal, this.serverSide ? null : this.rowModel.rowsForServer()).then((a) => { applyValueFilters(a, view.valueFilters); done(a); }, fail);
     }
     const byField = {};
     this.columns.all().forEach((c) => { byField[c.field] = c; });
@@ -109,11 +109,12 @@ export class GridModelBase {
     done(a);
     if (a.pending.length && this.o.serverPivot) {
       const only = Array.from(new Set(a.pending.map((p) => p.measure)));
-      return this.o.serverPivot(serverRequest(view, { only: only }), ctl && ctl.signal, rows).then((s) => {
-        if (this.answer !== a) { return; }
-        mergeAnswer(a, s);
-        this.events.emit('changed', { what: 'pivot' });
-      }, fail);
+      this.asking = (this.asking || 0) + 1;                      // figures asked of the server and not yet answered: the grid is not finished
+      const answered = () => { if (--this.asking === 0) { this.events.emit('changed', { what: 'pivot' }); } };   // the last answer, of whatever kind, draws the grid once more
+      return this.o.serverPivot(serverRequest(view, { only: only }), ctl && ctl.signal, this.rowModel.rowsForServer()).then((s) => {
+        if (this.answer === a) { mergeAnswer(a, s); this.events.emit('changed', { what: 'pivot' }); }
+        answered();
+      }, (e) => { fail(e); answered(); });
     }
     return Promise.resolve();
   }
@@ -194,7 +195,7 @@ export class GridModelBase {
     const labels = a.measures.filter((m) => m.server).map((m) => m.label);
     if (!labels.length) { return Promise.resolve(0); }
     const view = this.pivotView();
-    return this.o.serverPivot(serverRequest(view, { only: labels }), undefined, this.serverSide ? null : this.rowModel.filteredRows()).then((s) => {
+    return this.o.serverPivot(serverRequest(view, { only: labels }), undefined, this.serverSide ? null : this.rowModel.rowsForServer()).then((s) => {
       if (this.answer !== a) { return 0; }
       a.pending = [];
       Object.keys(a.cells).forEach((k) => { const [row, column] = k.split('|'); labels.forEach((l) => a.pending.push({ row: row, column: column, coords: a.cells[k].coords, measure: l })); });

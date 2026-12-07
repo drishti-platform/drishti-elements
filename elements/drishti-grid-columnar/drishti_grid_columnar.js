@@ -289,6 +289,15 @@
         if (e.dw) { e.dw.dropTable(e.key); if (e.own) { e.dw.destroy(); } e.dw = null; }
       }
       bytes() { return this.table.bytes(); }
+      rowsForServer() {
+        const names = this.table.names, out = this.filteredRows();
+        for (let i = 0; i < out.length; i++) { const v = out[i], o = {}; for (let k = 0; k < names.length; k++) { o[names[k]] = v[names[k]]; } out[i] = o; }
+        return out;
+      }
+      setRows(rows) {
+        if (rows instanceof Uint32Array) { super.setRows(rows); return; }
+        this.setTable(ColumnTable.fromRows(rows || []));
+      }
       setTable(table) {
         this.table = table;
         this.seq++;

@@ -18,7 +18,7 @@
 
 Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker
 
-Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability stable, since 3.7.0, bundle 57,473 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability stable, since 3.7.0, bundle 57,894 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -560,7 +560,7 @@ A table from row objects (a copy by column; the rows may then be dropped).
 | Parameter | Type | Meaning |
 |---|---|---|
 | `rows` | `Object[]` |  |
-| `[names]` | `string[]` | the columns (default: the first row's keys) |
+| `[names]` | `string[]` | the columns (default: the keys of every row, in order of first appearance) |
 
 Returns `ColumnTable`.
 

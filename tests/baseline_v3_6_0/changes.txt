@@ -110,3 +110,4 @@ elements/drishti-views/src/drishti_views-patch.js   # G02: the streaming ops (sk
 elements/drishti-grid/src/drishti_grid-ag-api.js   # E07: a row's id on any store (a frame row's place)
 elements/drishti-grid/src/drishti_grid-ag-events.js   # E07: the adapter's node list reads rows through rowOf
 elements/drishti-grid/src/drishti_grid-live.js   # E07: the live pivot's old row through rowOf
+elements/drishti-graph/src/drishti_graph-chrome.js   # 3.7.0 gate: renderStatus writes the status line and the badge only when their text changed (the flowing edges draw every 60 ms; a page never settled)

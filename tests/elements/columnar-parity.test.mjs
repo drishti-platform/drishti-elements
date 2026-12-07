@@ -119,3 +119,31 @@ test('tree data keeps the client rows, and says so: the default never picks colu
   assert.deepEqual(m.choice, { requested: 'default', name: 'client', reason: 'the default for these options' });
   assert.throws(() => G.rowModelFor(Object.assign({ rowModel: 'columnar' }, tree), cols), /no tree data/);
 });
+
+test('setRows with row objects (a page, a feed, the graph tables) replaces the rows on both stores and a cell reads the same', () => {
+  const [a, b] = STORES.map((s) => G.createGridModel({ columns: COLUMNS, rows: [], rowModel: s, getRowId: (r) => r.id }));
+  [a, b].forEach((m) => m.rowModel.setRows(DATA()));
+  assert.equal(b.rowModelChoice.name, 'columnar');
+  assert.equal(b.rowCount(), a.rowCount());
+  for (let r = 0; r < a.rowCount(); r++) { for (let c = 0; c < COLUMNS.length; c++) { assert.equal(b.cellText(r, c), a.cellText(r, c)); } }
+  assert.equal(b.cellText(0, 0), 'T1');
+  b.rowModel.setRows(DATA().slice(0, 3));                                   // a smaller set replaces it
+  assert.equal(b.rowCount(), 3);
+});
+
+test('a dataset\'s held row carries $i: a transaction with it makes no column of it and the grid still reads every row', () => {
+  const m = G.createGridModel({ columns: COLUMNS, rows: DATA(), rowModel: 'columnar', getRowId: (r) => r.id });
+  const copy = Object.assign({}, DATA()[0], { $i: 0, mtm: 12345 });      // a dataset's held row: its own fields and its place
+  assert.ok('$i' in copy);
+  m.applyTransaction({ update: [copy], add: [Object.assign({}, DATA()[1], { $i: 1, id: 'NEW' })], remove: [] });
+  assert.equal(m.rowModel.table.names.includes('$i'), false);
+  for (let r = 0; r < m.rowCount(); r++) { m.cellText(r, 0); }
+  assert.equal(m.cellText(0, 4), '12,345');
+});
+
+test('rows that do not all have the same fields: a field only a later row has is a column, as on plain rows', () => {
+  const rows = [{ id: 'a', n: 1 }, { id: 'b', n: 2, deg: 7 }, { id: 'c', deg: 9 }];
+  const [a, b] = STORES.map((s) => G.createGridModel({ columns: [{ field: 'id' }, { field: 'n', type: 'number' }, { field: 'deg', type: 'number' }], rows: rows.map((r) => ({ ...r })), rowModel: s, getRowId: (r) => r.id }));
+  for (let r = 0; r < 3; r++) { for (let c = 0; c < 3; c++) { assert.equal(b.cellText(r, c), a.cellText(r, c)); } }
+  assert.equal(b.cellText(1, 2), '7');
+});

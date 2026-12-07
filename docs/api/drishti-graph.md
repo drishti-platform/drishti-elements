@@ -18,7 +18,7 @@
 
 The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel
 
-Bundle `elements/drishti-graph/drishti_graph.js`, global `Drishti.elements.graph`, declarations `elements/drishti-graph/drishti-graph.d.ts`; layer 8, stability stable, since before 3.7.0, bundle 174,206 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-graph/drishti_graph.js`, global `Drishti.elements.graph`, declarations `elements/drishti-graph/drishti-graph.d.ts`; layer 8, stability stable, since before 3.7.0, bundle 174,584 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

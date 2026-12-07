@@ -519,6 +519,12 @@ export class ClientRowModel {
   filteredRows() { const out = new Array(this.view.length); for (let i = 0; i < this.view.length; i++) { out[i] = this.rowOf(this.view[i]); } return out; }
 
   /**
+   * The rows that pass the filters, as plain objects of their own fields: what a host's function (the server's pivot) is handed.
+   * @returns {Object[]}
+   */
+  rowsForServer() { return this.filteredRows(); }
+
+  /**
    * The distinct members of a column among all rows (for a member filter's list), sorted, blanks last, with counts.
    * @param {string} colId
    * @param {number} [limit=10000]

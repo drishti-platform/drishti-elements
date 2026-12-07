@@ -988,9 +988,10 @@
         this.frame = win.requestAnimationFrame(() => {
           this.frame = 0;
           const pure = !this.dirty;
-          try { this.render(pure); } finally { if (!this.frame) { this.scroller.removeAttribute('data-dg-drawing'); } }
+          try { this.render(pure); } finally { if (!this.frame && !this.figuresPending()) { this.scroller.removeAttribute('data-dg-drawing'); } }
         });
       }
+      figuresPending() { return this.model.asking > 0; }
       invalidate() { this.version++; this.cfCache.clear(); this.spans = null; this.dirty = true; }
       listToggled(e) {
         const cell = e.target.closest ? e.target.closest('.dg-cell') : null;

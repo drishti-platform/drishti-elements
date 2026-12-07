@@ -407,6 +407,28 @@ export class ColumnarRowModel extends ClientRowModel {
   bytes() { return this.table.bytes(); }
 
   /**
+   * The rows that pass the filters as plain objects of their own fields (a row of this model is a view over the columns: its fields are on its
+   * prototype, so a host's `Object.assign({}, row)` or spread would get nothing).
+   * @returns {Object[]}
+   */
+  rowsForServer() {
+    const names = this.table.names, out = this.filteredRows();
+    for (let i = 0; i < out.length; i++) { const v = out[i], o = {}; for (let k = 0; k < names.length; k++) { o[names[k]] = v[names[k]]; } out[i] = o; }
+    return out;
+  }
+
+  /**
+   * Replaces every row. Row objects (what a page, a feed and the AG adapter hand over) are copied by column into a new table; the row numbers
+   * of the model's own steps (a Uint32Array into the table held) are taken as they are.
+   * @param {Object[]|Uint32Array} rows
+   * @returns {void}
+   */
+  setRows(rows) {
+    if (rows instanceof Uint32Array) { super.setRows(rows); return; }
+    this.setTable(ColumnTable.fromRows(rows || []));
+  }
+
+  /**
    * Replaces the data.
    * @param {ColumnTable} table
    * @returns {void}

@@ -310,8 +310,9 @@ export class GraphBase {
     if (this.o.minimap !== false && this.box) { this.miniT = this.miniRenderer.drawMinimap(f, this.box, this.t, this.size); }
     renderStatus(this, this.P);
     this.flowing(this.renderer.stats.flow);
-    this.P.canvas.setAttribute('aria-label', (this.o.title ? this.o.title + ': ' : '') + 'a graph of ' + this.vis.nodes.length + ' nodes and ' + this.vis.edges.length +
-      ' edges, ' + this.st.layout + ' layout' + (this.selected.size ? ', ' + this.selected.size + ' selected' : '') + '. Arrows move between neighbours; the ▦ button gives the adjacency table.');
+    const words = (this.o.title ? this.o.title + ': ' : '') + 'a graph of ' + this.vis.nodes.length + ' nodes and ' + this.vis.edges.length +
+      ' edges, ' + this.st.layout + ' layout' + (this.selected.size ? ', ' + this.selected.size + ' selected' : '') + '. Arrows move between neighbours; the ▦ button gives the adjacency table.';
+    if (this.P.canvas.getAttribute('aria-label') !== words) { this.P.canvas.setAttribute('aria-label', words); }
   }
 
   /** @private runs the dash of flowing edges on a 60 ms timer: only while the view moves and fewer than 500 such edges are drawn; reduced motion draws them still */

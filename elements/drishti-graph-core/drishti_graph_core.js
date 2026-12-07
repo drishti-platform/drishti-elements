@@ -1151,8 +1151,10 @@
         G.highlighted && G.highlightLabel ? h(doc, 'span', { cls: 'dn-warn', text: G.highlightLabel + ': ' + G.highlighted.size + ' marked' }) : null,
         st.groupBy ? h(doc, 'span', { cls: 'dn-warn', text: 'grouped by ' + st.groupBy }) : null,
         s.hidden ? h(doc, 'span', { text: s.hidden + ' not drawn' }) : null];
-      P.status.replaceChildren(...parts.filter(Boolean));
-      P.badge.textContent = s.nodes + ' · ' + s.edges + ' · ' + Math.round(G.t.k * 100) + '%';
+      const shown = parts.filter(Boolean), key = shown.map((n) => n.textContent).join('|');
+      if (P.statusKey !== key) { P.statusKey = key; P.status.replaceChildren(...shown); }            // a line that did not change is not written again (the flowing edges draw every 60 ms)
+      const badge = s.nodes + ' · ' + s.edges + ' · ' + Math.round(G.t.k * 100) + '%';
+      if (P.badge.textContent !== badge) { P.badge.textContent = badge; }
     }
     function answerLine(G, line) {
       const doc = G.doc;
@@ -1615,8 +1617,9 @@
         if (this.o.minimap !== false && this.box) { this.miniT = this.miniRenderer.drawMinimap(f, this.box, this.t, this.size); }
         renderStatus(this, this.P);
         this.flowing(this.renderer.stats.flow);
-        this.P.canvas.setAttribute('aria-label', (this.o.title ? this.o.title + ': ' : '') + 'a graph of ' + this.vis.nodes.length + ' nodes and ' + this.vis.edges.length +
-          ' edges, ' + this.st.layout + ' layout' + (this.selected.size ? ', ' + this.selected.size + ' selected' : '') + '. Arrows move between neighbours; the ▦ button gives the adjacency table.');
+        const words = (this.o.title ? this.o.title + ': ' : '') + 'a graph of ' + this.vis.nodes.length + ' nodes and ' + this.vis.edges.length +
+          ' edges, ' + this.st.layout + ' layout' + (this.selected.size ? ', ' + this.selected.size + ' selected' : '') + '. Arrows move between neighbours; the ▦ button gives the adjacency table.';
+        if (this.P.canvas.getAttribute('aria-label') !== words) { this.P.canvas.setAttribute('aria-label', words); }
       }
       flowing(n) {
         const on = n > 0 && n < 500 && this.moving() && !!this.win.setInterval;

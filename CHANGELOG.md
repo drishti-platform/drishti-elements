@@ -19,6 +19,14 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 3.7.0 (unreleased)
 
+### Fixes found by the gate run
+
+* **drishti-grid-columnar**: `setRows` with row objects (a page, a feed, the graph's tables, the AG adapter) replaced the rows' numbers by objects and drew empty cells; it now copies them by column.
+* **drishti-data-core**: a row copied from a dataset (it carries `$i`, its place) made `$i` a column of the table in a transaction and broke the next draw; `ColumnTable.fromRows` never takes `$i` as a column.
+* **drishti-grid-view**: a pivot with figures asked of the server keeps `data-dg-drawing` until they have come in, so a capture or `Drishti.settled()` never reads "..." cells.
+* **drishti-views**: a grid on a server source no longer says "First N of M rows" (it pages the whole table; only the panels that read the limit say so).
+* **vendor/echarts**: the six `innerHTML=""`/`=null` clears are `replaceChildren()` (`vendor/echarts/PATCHED.md`): charts paint under an enforcing Trusted Types policy with no violation.
+
 ### New library: drishti-modules (the module model's parts)
 
 * `drishti-modules` (layer 1, requires only the kernel): `ModuleSwitcher` (one control for the lenses and the active modules by family, a filter that takes the typing, `bindSwitcherKey` for Ctrl+K), `ModuleCards` (My modules: a card per module with a switch the host answers, the refusal said in words, Activate and open), `ModuleTabs`, `ModuleDrawer` (with the required reason for a switch) and `nodeStrip` (Admin → Modules), `guidedSetup`, `firstRunChecklist` and `emptyShell` (the Shell's first run), and `unavailableState` (the honest "Not available on this server yet" a part shows where the server's side is not built). The parts draw what they are given and report what the person did; they ask no server. Sheet `css/drishti_modules.css`, tokens only. Reference: [docs/api/drishti-modules.md](docs/api/drishti-modules.md); tests `tests/elements/modules.test.mjs`.

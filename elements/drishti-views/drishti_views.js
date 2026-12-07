@@ -4305,7 +4305,7 @@
           let note = ds.more > 0 ? h(doc, 'p', { cls: 'dv-more', text: say(ctx.messages, 'rowsLeft', { count: formatCount(ds.more) }) }) : null;
           if (note) { body.appendChild(note); }
           const cutNote = () => {       // an rdp table with more rows than the read limit: the notice says how many were read
-            if (!ds.cut) { return; }
+            if (!ds.cut || panel.kind === 'grid') { return; }       // a grid pages the whole table from the server: only the panels that read the rows read the limit
             if (note) { note.remove(); }
             note = h(doc, 'p', { cls: 'dv-more dv-rdp-limit', attrs: { role: 'status' }, text: say(ctx.messages, 'rdpLimit', { shown: formatCount(ds.cut.shown), total: formatCount(ds.cut.total) }) });
             body.appendChild(note);

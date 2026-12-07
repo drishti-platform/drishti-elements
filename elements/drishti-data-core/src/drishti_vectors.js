@@ -229,14 +229,15 @@ export class ColumnTable {
   /**
    * A table from row objects (a copy by column; the rows may then be dropped).
    * @param {Object[]} rows
-   * @param {string[]} [names] the columns (default: the first row's keys)
+   * @param {string[]} [names] the columns (default: the keys of every row, in order of first appearance)
    * @returns {ColumnTable}
    */
   static fromRows(rows, names) {
-    let keys = names;
+    let keys = names && names.filter((k) => k !== '$i');                       // $i is a view's place, never a column (a row copied from a view carries it as its own key)
     if (!keys) {                                                              // a frame's row is a view: its columns are on its prototype, and $i (its place) is not one
       keys = [];
-      if (rows.length) { for (const k in rows[0]) { if (k !== '$i' && typeof rows[0][k] !== 'function') { keys.push(k); } } }
+      const seen = new Set();                                                 // every key of any row, in order of first appearance: a row that lacks a field is a blank, a field only a later row has is still a column
+      for (let i = 0; i < rows.length; i++) { for (const k in rows[i]) { if (k !== '$i' && !seen.has(k) && typeof rows[i][k] !== 'function') { seen.add(k); keys.push(k); } } }
     }
     return new ColumnTable(keys, keys.map((k) => vectorOf((i) => rows[i][k], rows.length)));
   }

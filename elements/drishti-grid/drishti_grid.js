@@ -1673,6 +1673,7 @@
       }
       getRowById(id) { const n = this.idIndex.get(id); return n === undefined ? null : this.rowOf(n); }
       filteredRows() { const out = new Array(this.view.length); for (let i = 0; i < this.view.length; i++) { out[i] = this.rowOf(this.view[i]); } return out; }
+      rowsForServer() { return this.filteredRows(); }
       members(colId, limit) {
         const c = this.columns.get(colId), m = new Map();
         for (let i = 0; i < this.rows.length; i++) {
@@ -2347,7 +2348,7 @@
         const fail = (e) => { if (!(ctl && ctl.signal.aborted)) { this.events.emit('pivotError', { error: e }); } };
         if (this.serverSide || this.o.clientAggregation === false) {
           if (!this.o.serverPivot) { return Promise.reject(new Error(this.serverSide ? 'a pivot of server-side rows needs serverPivot' : 'clientAggregation is off: a pivot needs serverPivot')); }
-          return this.o.serverPivot(serverRequest(view), ctl && ctl.signal, this.serverSide ? null : this.rowModel.filteredRows()).then((a) => { applyValueFilters(a, view.valueFilters); done(a); }, fail);
+          return this.o.serverPivot(serverRequest(view), ctl && ctl.signal, this.serverSide ? null : this.rowModel.rowsForServer()).then((a) => { applyValueFilters(a, view.valueFilters); done(a); }, fail);
         }
         const byField = {};
         this.columns.all().forEach((c) => { byField[c.field] = c; });
@@ -2356,11 +2357,12 @@
         done(a);
         if (a.pending.length && this.o.serverPivot) {
           const only = Array.from(new Set(a.pending.map((p) => p.measure)));
-          return this.o.serverPivot(serverRequest(view, { only: only }), ctl && ctl.signal, rows).then((s) => {
-            if (this.answer !== a) { return; }
-            mergeAnswer(a, s);
-            this.events.emit('changed', { what: 'pivot' });
-          }, fail);
+          this.asking = (this.asking || 0) + 1;                      // figures asked of the server and not yet answered: the grid is not finished
+          const answered = () => { if (--this.asking === 0) { this.events.emit('changed', { what: 'pivot' }); } };   // the last answer, of whatever kind, draws the grid once more
+          return this.o.serverPivot(serverRequest(view, { only: only }), ctl && ctl.signal, this.rowModel.rowsForServer()).then((s) => {
+            if (this.answer === a) { mergeAnswer(a, s); this.events.emit('changed', { what: 'pivot' }); }
+            answered();
+          }, (e) => { fail(e); answered(); });
         }
         return Promise.resolve();
       }
@@ -2393,7 +2395,7 @@
         const labels = a.measures.filter((m) => m.server).map((m) => m.label);
         if (!labels.length) { return Promise.resolve(0); }
         const view = this.pivotView();
-        return this.o.serverPivot(serverRequest(view, { only: labels }), undefined, this.serverSide ? null : this.rowModel.filteredRows()).then((s) => {
+        return this.o.serverPivot(serverRequest(view, { only: labels }), undefined, this.serverSide ? null : this.rowModel.rowsForServer()).then((s) => {
           if (this.answer !== a) { return 0; }
           a.pending = [];
           Object.keys(a.cells).forEach((k) => { const [row, column] = k.split('|'); labels.forEach((l) => a.pending.push({ row: row, column: column, coords: a.cells[k].coords, measure: l })); });
@@ -4697,9 +4699,10 @@
         this.frame = win.requestAnimationFrame(() => {
           this.frame = 0;
           const pure = !this.dirty;
-          try { this.render(pure); } finally { if (!this.frame) { this.scroller.removeAttribute('data-dg-drawing'); } }
+          try { this.render(pure); } finally { if (!this.frame && !this.figuresPending()) { this.scroller.removeAttribute('data-dg-drawing'); } }
         });
       }
+      figuresPending() { return this.model.asking > 0; }
       invalidate() { this.version++; this.cfCache.clear(); this.spans = null; this.dirty = true; }
       listToggled(e) {
         const cell = e.target.closest ? e.target.closest('.dg-cell') : null;

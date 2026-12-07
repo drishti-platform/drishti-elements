@@ -44,7 +44,7 @@ TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "applic
 SHOTS = os.environ.get("DRISHTI_CHART_SHOTS")
 
 
-def router(fetched):
+def router(fetched, headers_extra=None):
     async def route(r):
         path = r.request.url[len(ORIGIN):].split("?")[0]
         f = STATIC / path[1:] if path.startswith("/") else None
@@ -53,6 +53,8 @@ def router(fetched):
             headers = {"content-type": TYPES.get(f.suffix, "application/octet-stream")}
             if f.suffix == ".html":
                 headers.update(HEADERS)
+                if headers_extra:
+                    headers["content-security-policy"] += headers_extra
             return await r.fulfill(status=200, body=f.read_bytes(), headers=headers)
         fetched.append(path + " 404")
         return await r.fulfill(status=404, body="")
@@ -82,11 +84,11 @@ async def shot(pg, name, full=False):
         await pg.screenshot(path=str(Path(SHOTS) / name), full_page=full)
 
 
-def run(browsers, body, query, width=1440, height=950, fetched=None):
+def run(browsers, body, query, width=1440, height=950, fetched=None, csp_extra=None):
     fetched = fetched if fetched is not None else []
 
     async def go():
-        async with browsers.page(width, height, route=router(fetched)) as pg:
+        async with browsers.page(width, height, route=router(fetched, csp_extra)) as pg:
             await pg.goto(ORIGIN + PAGE + "?" + query)
             await pg.wait_for_function(READY, timeout=30000)
             assert await pg.evaluate("window.__harness.error || null") is None
@@ -347,3 +349,16 @@ def test_wave2_bounds_one_sided_in_the_legend_table_and_notices_on_the_card(brow
         assert await pg.locator("#c-bounds .drishti-notice-good").count() == 1 and await pg.locator("#c-bounds .drishti-notice-warn").count() == 0
         await shot(pg, "drishti-chart-bounds.png")
     run(browsers, body, "view=wave2")
+
+
+def test_a_chart_paints_under_an_enforcing_trusted_types_policy_with_no_violation(browsers):
+    """The vendored ECharts clears nodes with replaceChildren (vendor/echarts/PATCHED.md), not innerHTML: an enforcing policy that lists only
+    drishti-elements sees no violation while charts paint, redraw (a density change) and are disposed."""
+    async def body(pg):
+        assert await pg.locator("drishti-chart .dc-canvas:has(canvas)").count() > 0
+        await pg.click(".hx-seg [data-density='terminal']")
+        await frame(pg)
+        await pg.evaluate("() => { for (const c of Object.values(window.__harness.charts)) { c.engine && c.engine.dispose && c.engine.dispose(); } }")
+        await frame(pg)
+        assert await pg.evaluate("window.__csp") == []                  # run() asserts the same; stated here as the point of the test
+    run(browsers, body, "view=board", csp_extra="; require-trusted-types-for 'script'; trusted-types drishti-elements")

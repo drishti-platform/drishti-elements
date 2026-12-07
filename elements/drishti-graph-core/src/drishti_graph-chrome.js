@@ -228,8 +228,10 @@ export function renderStatus(G, P) {
     G.highlighted && G.highlightLabel ? h(doc, 'span', { cls: 'dn-warn', text: G.highlightLabel + ': ' + G.highlighted.size + ' marked' }) : null,
     st.groupBy ? h(doc, 'span', { cls: 'dn-warn', text: 'grouped by ' + st.groupBy }) : null,
     s.hidden ? h(doc, 'span', { text: s.hidden + ' not drawn' }) : null];
-  P.status.replaceChildren(...parts.filter(Boolean));
-  P.badge.textContent = s.nodes + ' · ' + s.edges + ' · ' + Math.round(G.t.k * 100) + '%';
+  const shown = parts.filter(Boolean), key = shown.map((n) => n.textContent).join('|');
+  if (P.statusKey !== key) { P.statusKey = key; P.status.replaceChildren(...shown); }            // a line that did not change is not written again (the flowing edges draw every 60 ms)
+  const badge = s.nodes + ' · ' + s.edges + ' · ' + Math.round(G.t.k * 100) + '%';
+  if (P.badge.textContent !== badge) { P.badge.textContent = badge; }
 }
 
 /** One answer line of the terminal mode. */
