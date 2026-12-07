@@ -17,7 +17,9 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## Unreleased
+## 3.7.1 (2026-12-07)
+
+The release tree ships the build tool's `manifest.py` and the ECharts patch notes; `dist` refuses an incomplete tool set.
 
 ### Fixes
 
