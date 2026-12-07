@@ -59,7 +59,6 @@ import re
 import sys
 from pathlib import Path
 
-import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import manifest as manifest_reader          # the one reader of the library manifests (drishti_library.json) and the generated index
@@ -589,6 +588,7 @@ def LIBRARY_DEFAULTS(name: str) -> dict:
 
 
 def gen_world_regions() -> str:
+    import yaml                                          # only the generators that read a yaml file need it: a host build runs without PyYAML
     raw = yaml.safe_load(WORLD_REGIONS_YAML.read_text(encoding="utf-8"))
     subs = {k: {"name": v["name"], "continent": v["continent"], "countries": list(v["countries"])} for k, v in raw["subregions"].items()}
     by_country = {c: k for k, v in subs.items() for c in v["countries"]}
@@ -600,6 +600,7 @@ def gen_world_regions() -> str:
 
 
 def gen_formats() -> str:
+    import yaml
     raw = yaml.safe_load(FORMATS_YAML.read_text(encoding="utf-8"))["formats"]
     table = {}
     for name in sorted(raw):
@@ -657,7 +658,11 @@ def gen_themes() -> str:
 def gen_views():
     """tools/views/gen.py: drishti-views-spec's compact ViewModel schema, from the pinned copy of drishti-rachana's specification."""
     import importlib.util
-    spec = importlib.util.spec_from_file_location("drishti_views_gen", HOME / "tools" / "views" / "gen.py")
+    path = HOME / "tools" / "views" / "gen.py"
+    if not path.is_file():
+        raise BuildError(f"{path} is not here: the release tree holds the built bundles only; build a host's libraries with --root and --manifest, "
+                         "or build the Elements project itself from its repository")
+    spec = importlib.util.spec_from_file_location("drishti_views_gen", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

@@ -53,7 +53,7 @@ def built(tmp_path_factory):
 # what only the release tree holds, and why: the ES modules and bundles (the pack is ONE bundled file), declarations and the per-library
 # and per-theme sheets (the pack folds them into its one sheet), the gallery and the project's own files
 DIST_ONLY = re.compile(r"^(elements/drishti-[\w-]+/(src/(?!drishti_graph-layout-solve|drishti_data-compute|drishti_arrow)[^/]+|drishti_\w+\.js|[^/]+\.d\.ts|[^/]+\.css)"
-                       r"|elements/drishti_elements\.json|css/.*|themes/.*|gallery/.*|config/.*|brand/.*|data/.*|tools/.*|drishti-elements\.json|drishti-elements\.importmap\.json"
+                       r"|elements/drishti_(?:elements|train)\.json|css/.*|themes/.*|gallery/.*|config/.*|brand/.*|data/.*|tools/.*|drishti-elements\.json|drishti-elements\.importmap\.json"
                        r"|LICENSE|README\.md|CHANGELOG\.md|vendor/VENDOR\.md|vendor/echarts/(echarts[^/]*|LICENSE|NOTICE|PATCHED\.md))$")
 
 
@@ -118,10 +118,33 @@ def test_the_shipped_build_tool_runs_alone_from_the_tree(built):
     assert "ModuleNotFoundError" not in r.stderr
 
 
+def test_a_per_library_host_builds_from_the_tree_without_pyyaml(built, tmp_path):
+    """The vendored tool builds a host's own libraries (no ``--manifest``) with only the tree's files and no PyYAML (the yaml import is lazy)."""
+    import json
+    import os
+    import subprocess
+    tree = next(p for p in built.iterdir() if p.is_dir())
+    host = tmp_path / "host"
+    lib = host / "elements" / "drishti-hostlib"
+    (lib / "src").mkdir(parents=True)
+    kernel_entry = os.path.relpath(tree / "elements" / "drishti-kernel" / "src" / "drishti_index.js", lib / "src").replace(os.sep, "/")
+    (lib / "drishti_library.json").write_text(json.dumps({"name": "drishti-hostlib", "summary": "host", "entry": "src/drishti_index.js",
+                                                          "requires": ["drishti-kernel"], "css": []}), encoding="utf-8")
+    (lib / "src" / "drishti_index.js").write_text(f"import {{ provide }} from '{kernel_entry}';\nexport const hello = () => 'hi';\n", encoding="utf-8")
+    code = ("import runpy, sys; sys.modules['yaml'] = None; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')")
+    cmd = [sys.executable, "-B", "-I", "-c", code, str(tree / "tools" / "elements" / "build.py"), "--root", str(host),
+           "--elements", str(tree / "elements"), "--header", str(tree / "config" / "license-header.txt")]
+    r = subprocess.run(cmd, cwd=tree, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr
+    assert (lib / "drishti_hostlib.js").is_file() and (host / "elements" / "drishti_elements.json").is_file()
+
+
 def test_dist_refuses_a_shipped_tool_whose_sibling_import_is_missing():
     files = {"tools/elements/build.py": b"import manifest\n"}
     with pytest.raises(dist.DistError, match="manifest"):
         dist.check_tools_standalone(files)
+    with pytest.raises(dist.DistError, match="manifest"):
+        dist.check_tools_standalone({"tools/elements/build.py": b"import json, manifest\n"})
 
 
 def test_the_tree_and_the_zip_are_the_same_bytes_and_reproducible(built, tmp_path):

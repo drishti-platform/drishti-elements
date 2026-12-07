@@ -24,4 +24,4 @@ Bundle `elements/drishti-core/drishti_core.js`, global `Drishti.elements.core`, 
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-keys`](drishti-keys.md), [`drishti-resize`](drishti-resize.md), [`drishti-app`](drishti-app.md) |
 
-The old name of [drishti-kernel](drishti-kernel.md), [drishti-values](drishti-values.md), [drishti-visual](drishti-visual.md), [drishti-keys](drishti-keys.md), [drishti-resize](drishti-resize.md), [drishti-app](drishti-app.md): one file holding them all, with the names they export together (documented there, once). It is removed in the release after 3.7.0.
+The old name of [drishti-kernel](drishti-kernel.md), [drishti-values](drishti-values.md), [drishti-visual](drishti-visual.md), [drishti-keys](drishti-keys.md), [drishti-resize](drishti-resize.md), [drishti-app](drishti-app.md): one file holding them all, with the names they export together (documented there, once). It is removed in 3.8.0.

@@ -17,7 +17,7 @@
 ``dist/drishti-elements-<version>/`` holds ``elements/<library>/`` (``src/``, the bundle, the ``.d.ts``, the library's style sheet),
 ``css/`` (the token sheet and the components' sheets), ``themes/`` (one complete token sheet per theme), ``vendor/`` (the engines the
 libraries load, each with its licence, and ``VENDOR.md``), ``gallery/`` (the live documentation: open ``gallery/drishti_gallery.html``),
-``data/`` (the two shared tables), ``config/`` and ``tools/elements/build.py`` (to bundle a host's own libraries), ``brand/`` when the
+``data/`` (the two shared tables), ``config/`` and the build tool (``tools/elements/build.py`` and ``manifest.py``, with ``elements/drishti_train.json``, to bundle a host's own libraries), ``brand/`` when the
 project has one, ``LICENSE``, ``README.md``, ``CHANGELOG.md`` and ``drishti-elements.json`` (the version, the libraries, and a SHA-384
 integrity hash of every file). The loader of drishti-core works in it unchanged: the folder above ``elements/`` is its static root.
 Harness pages and tests are not in it. Offline, Python only: no npm, no network, nothing is uploaded anywhere. The build is reproducible:
@@ -41,7 +41,7 @@ TOKENS = "css/drishti_tokens.css"
 HEADER_TEXT = (ROOT / "config" / "license-header.txt").read_text(encoding="utf-8").strip()
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 SHIPPED = ("gallery", "data", "config", "brand")                   # folders of the repository copied into the tree as they are
-SHIPPED_FILES = ("LICENSE", "README.md", "CHANGELOG.md", "vendor/VENDOR.md", "vendor/echarts/PATCHED.md",
+SHIPPED_FILES = ("LICENSE", "README.md", "CHANGELOG.md", "vendor/VENDOR.md", "vendor/echarts/PATCHED.md", "elements/drishti_train.json",
                  "tools/elements/build.py", "tools/elements/manifest.py")   # build.py imports manifest.py: both ship, or the vendored tool cannot run
 
 
@@ -423,8 +423,9 @@ def full_tree(train: Train, since: dict | None = None) -> dict[str, bytes]:
         if (ROOT / d).is_dir():
             files.update(folder_files(d))
     for f in SHIPPED_FILES:
-        if (ROOT / f).is_file():
-            files[f] = (ROOT / f).read_bytes()
+        if not (ROOT / f).is_file():
+            raise DistError(f"{f} is listed in SHIPPED_FILES and is not on disk")
+        files[f] = (ROOT / f).read_bytes()
     files[IMPORTMAP] = import_map(train)
     check_tools_standalone(files)
     files["drishti-elements.json"] = dist_manifest(train, libs, files, since)
@@ -432,7 +433,7 @@ def full_tree(train: Train, since: dict | None = None) -> dict[str, bytes]:
 
 
 IMPORTMAP = "drishti-elements.importmap.json"
-TOOL_IMPORT = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", re.M)
+TOOL_IMPORT = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_][\w ,]*)", re.M)
 
 
 def check_tools_standalone(files: dict[str, bytes]) -> None:
@@ -443,7 +444,7 @@ def check_tools_standalone(files: dict[str, bytes]) -> None:
         if not (path.startswith("tools/") and path.endswith(".py")):
             continue
         here = Path(path).parent.as_posix()
-        for mod in sorted(set(TOOL_IMPORT.findall(data.decode("utf-8")))):
+        for mod in sorted({m.strip().split(" ")[0] for chunk in TOOL_IMPORT.findall(data.decode("utf-8")) for m in chunk.split(",") if m.strip()}):
             if here == "tools/elements" and mod in siblings and f"tools/elements/{mod}.py" not in files:
                 raise DistError(f"{path} imports {mod}, which the release tree does not ship (add tools/elements/{mod}.py to SHIPPED_FILES)")
 

@@ -23,10 +23,10 @@ file, line, the text found and what to write instead:
 * ``reach-in``    a path into another library's SOURCE (``drishti-core/src/drishti_resize.js``): a module that is not an entry was never public.
   The report says which library holds that module now; the fix is the name from that library's entry (``import { ... } from '<entry>'``), not the path.
 * ``part-entry``  a path to a lazy part's entry module (``drishti-views/src/drishti_icons.js``): in 3.7.0 it is a real module that re-exports the library that
-  replaced the part; the release after 3.7.0 deletes it. The fix is that library's entry.
+  replaced the part; 3.8.0 deletes it. The fix is that library's entry.
 * ``old-name``    one of the ten 3.6.0 names (a quoted ``'drishti-grid'`` for ``load``, ``Drishti.elements.grid``, a ``drishti-grid/drishti_grid.js`` script or its
   sheet, an old entry module ``drishti-grid/src/drishti_index.js``) or one of the sixteen parts (``loadPart('drishti-views', 'makers')``, ``'drishti-views:makers'``).
-  Each still works in 3.7.0 (a generated pack answers to it); the release after 3.7.0 removes the packs. The fix is the fine libraries the name stands for.
+  Each still works in 3.7.0 (a generated pack answers to it); 3.8.0 removes the packs. The fix is the fine libraries the name stands for.
 
 A path in a comment (a JSDoc ``import('...')`` type) is reported as ``type-ref``: it costs nothing at run time and is not counted by ``--strict``.
 
