@@ -68,7 +68,7 @@ manifests (a hand edit is a stale file); the build, the distribution, the pack, 
 
 **The old names.** `drishti-core`, `-inputs`, `-chart`, `-grid`, `-data`, `-events`, `-tree`, `-graph` and `-views` are generated **packs** for this release: one file
 holding the libraries that replaced them, at the same path with the same global, so a page written for 3.6.0 loads unchanged. A pack of a name that is already
-registered keeps the first registration. They are removed in 3.8.0; [USING.md](USING.md#moving-to-the-fine-libraries) shows the scan that finds what to change.
+registered keeps the first registration. They are removed in 3.9.0; [USING.md](USING.md#moving-to-the-fine-libraries) shows the scan that finds what to change.
 
 **Loading.** A page names the kernel's bundle; `load('<library>')` adds every script of the closure at once (fetched together, run in dependency order) and the
 sheets once each. A host of ES modules asks for module mode (`configure({ mode: 'module', styles: 'none' })`): `load` is then `import()` of the library's entry.

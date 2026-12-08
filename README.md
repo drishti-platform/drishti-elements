@@ -55,7 +55,7 @@ size budget and its own page in the [API reference](docs/API.md). A library requ
 library's `src/`: a guard in the gate holds both. [docs/LIBRARIES.md](docs/LIBRARIES.md) lists every library with its layer, size and requirements, what a page
 pays for the common screens and the registry points; [docs/DESIGN.md](docs/DESIGN.md#2-the-libraries) says how they fit together. The old library names
 (`drishti-core`, `drishti-grid` and the rest) are, for this release, generated packs of the libraries that replaced them: same file, same global, one
-request. They are removed in 3.8.0; [docs/USING.md](docs/USING.md#moving-to-the-fine-libraries) shows how to move.
+request. They are removed in 3.9.0; [docs/USING.md](docs/USING.md#moving-to-the-fine-libraries) shows how to move.
 
 ## Quick start for a plain HTML page
 
@@ -106,7 +106,7 @@ cd dist/drishti-elements-<version> && python3 -m http.server 8765      # then op
 
 One version for every library, semantic versioning: `elements` in [elements/drishti_train.json](elements/drishti_train.json) (the index
 [elements/drishti_elements.json](elements/drishti_elements.json) is generated from it and from the libraries' manifests). The last release before it is **3.6.0**; this tree
-is **3.8.0 "Modular"**: the same behaviour, cut into libraries. 3.8.0 removes the old names. What changed is in [CHANGELOG.md](CHANGELOG.md).
+is **3.8.0 "Modular"**: the modular tree (the same behaviour, cut into libraries) and the grid's server row model II (`drishti-grid-server`). The nine old names stay for one more release; 3.9.0 removes them. What changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Browser support
 

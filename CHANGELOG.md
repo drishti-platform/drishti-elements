@@ -19,6 +19,8 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 3.8.0 (2026-12-08)
 
+The nine old names stay for one more release; 3.9.0 removes them.
+
 **Grid parity E07, server row model II.** New library `drishti-grid-server` (lazy, row model `server-blocks`): blocks held as frame slices, each level
 a partial store (blocks) or a full one (a small level is read whole, then sorted, and for a leaf level read unfiltered filtered, here), select-all carried
 as "all except these ids" (`selectionState()`: `all except 2`), transactions on the loaded blocks, `members()` asked of the source. `rdpSource` asks Arrow

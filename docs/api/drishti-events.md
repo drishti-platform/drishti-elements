@@ -24,4 +24,4 @@ Bundle `elements/drishti-events/drishti_events.js`, global `Drishti.elements.eve
 |---|---|
 | Requires | [`drishti-core`](drishti-core.md), [`drishti-events-core`](drishti-events-core.md), [`drishti-events-link`](drishti-events-link.md), [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md) |
 
-The old name of [drishti-events-core](drishti-events-core.md), [drishti-events-link](drishti-events-link.md): one file holding them all, with the names they export together (documented there, once). It is removed in 3.8.0.
+The old name of [drishti-events-core](drishti-events-core.md), [drishti-events-link](drishti-events-link.md): one file holding them all, with the names they export together (documented there, once). It is removed in 3.9.0.

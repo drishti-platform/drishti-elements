@@ -24,4 +24,4 @@ Bundle `elements/drishti-graph/drishti_graph.js`, global `Drishti.elements.graph
 |---|---|
 | Requires | [`drishti-core`](drishti-core.md), [`drishti-inputs`](drishti-inputs.md), [`drishti-grid`](drishti-grid.md), [`drishti-grid-model`](drishti-grid-model.md), [`drishti-grid-view`](drishti-grid-view.md), [`drishti-graph-core`](drishti-graph-core.md), [`drishti-graph-table`](drishti-graph-table.md), [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-inputs-core`](drishti-inputs-core.md) |
 
-The old name of [drishti-graph-core](drishti-graph-core.md), [drishti-graph-table](drishti-graph-table.md): one file holding them all, with the names they export together (documented there, once). It is removed in 3.8.0.
+The old name of [drishti-graph-core](drishti-graph-core.md), [drishti-graph-table](drishti-graph-table.md): one file holding them all, with the names they export together (documented there, once). It is removed in 3.9.0.

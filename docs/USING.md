@@ -133,7 +133,7 @@ The choice is visible: `gridModel.rowModelChoice` is `{requested, name, reason}`
 
 3.7.0 cuts each of the nine big libraries (core, inputs, chart, grid, data, events, tree, graph, views) into smaller ones (a page loads only what it uses). Nothing breaks: every old name is still a file, a
 `Drishti.elements.<name>` and a `load()` name, generated as a pack of the fine libraries that replaced it, so a page may mix old and new names while
-it moves. 3.8.0 removes the packs. To find what a folder (a page, a host, its tests) must change:
+it moves. 3.9.0 removes the packs. To find what a folder (a page, a host, its tests) must change:
 
 ```
 python3 tools/elements/migrate.py --scan <your folder>          # reports; it never edits a file

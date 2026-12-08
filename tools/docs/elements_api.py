@@ -293,7 +293,7 @@ def lib_page(name: str, spec: dict, syms: list[dict], types: list[dict], written
         out += ["| | |", "|---|---|", *[f"| {k} | {v} |" for k, v in rows], ""]
     if spec.get("legacy"):                                    # an old name documents nothing twice: its names are its members'
         out.append("The old name of " + ", ".join(f"[{m}]({m}.md)" for m in spec["legacy"]) + ": one file holding them all, with the names they export together "
-                   "(documented there, once). It is removed in 3.8.0.")
+                   "(documented there, once). It is removed in 3.9.0.")
         return "\n".join(out).rstrip() + "\n"
     by_module: dict[str, list[dict]] = {}
     for s in syms:
@@ -426,7 +426,7 @@ def libraries_page(manifest: dict) -> str:
            f"# The libraries of Drishti Elements {manifest['elements']}", "",
            f"Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. "
            f"Elements is **{c['fine']} libraries** and {c['old']} old names (each old name is a generated pack of the libraries that replaced it, "
-           f"removed in 3.8.0). A library requires only libraries of a lower layer, so there are {c['layers']} layers (0 to {c['layers'] - 1}). "
+           f"removed in 3.9.0). A library requires only libraries of a lower layer, so there are {c['layers']} layers (0 to {c['layers'] - 1}). "
            "A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the old "
            "names is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).", ""]
     families: dict[str, list[str]] = {}
