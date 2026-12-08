@@ -33,8 +33,7 @@
      changes                               subscribe(fn): keyed patches in order of seq, resync on a gap, another epoch or a seq jump
      write                                 a change to a live table with its id (a ULID), answered applied, queued, held or refused
 
-   form                                  rows as JSON (default), Arrow IPC pages (a table whose can has arrow; the vendored Arrow JS, loaded on
-                                         the first page) or NDJSON pages, all read into the same page
+   form                                  Arrow pages where can has arrow (default; the vendored Arrow JS loads on the first page), else JSON or NDJSON
      bridge                                the in-process bridge (PROTOCOL 12) instead of fetch: requests and changes as bridge messages
      follow options                        filter (only matching rows), everyMs (conflated), window({keys, top}) with setWindow(keys, top)
                                          (PROTOCOL 16), a host's own `subscribe`; a read as of a time is never followed
@@ -146,6 +145,7 @@ function filterOf(f, kinds) {
   return toRdpFilter(f, { kinds: kinds });
 }
 
+const textCols = (s) => (s.columns || []).filter((c) => c.type === 'string' && !c.masked).map((c) => c.name);
 const AGG = { sum: 'sum', min: 'min', max: 'max', avg: 'avg', count: 'count', distinct: 'distinct', median: 'median' };
 const ARROW = ARROW_MEDIA;
 
@@ -213,7 +213,7 @@ function asOfAllowed(s, v) {
  * @param {function(Object[]): void} [o.onNotices] each answer's notices
  * @param {function(string): void} [o.onRefused] a refusal in words (a restricted column asked to sort, filter or group)
  * @param {string|function(): string} [o.csrf] sent as X-Rachana-CSRF with a write
- * @param {string} [o.form] the row form asked: 'json' (default), 'arrow' (a table whose can has arrow; JSON otherwise) or 'ndjson'
+ * @param {string} [o.form] the row form: 'auto' (default: Arrow where can has arrow), 'json', 'arrow' or 'ndjson'
  * @param {Object} [o.arrow] the Arrow JS module (default: the page's, else the vendored one, loaded on the first Arrow page)
  * @param {{post: function(Object), listen: function(function): function}} [o.bridge] the in-process bridge (PROTOCOL 12) instead of fetch
  * @param {Object} [o.filter] (live) a filter tree for the change stream: only the matching rows (needs changes.filter)
@@ -227,7 +227,7 @@ function asOfAllowed(s, v) {
 export function rdpSource(o) {
   if (!o || !(o.base || o.bridge) || !o.table) { throw new Error('rdpSource needs a base address (or a bridge) and a table'); }
   const base = o.bridge ? '' : allowedBase(o), f = fetcher(o.fetch), table = encodeURIComponent(o.table);
-  const bridge = o.bridge ? new RdpBridge(o.bridge) : null, form = o.form || 'json';
+  const bridge = o.bridge ? new RdpBridge(o.bridge) : null, form = o.form || 'auto';
   const past = (v) => typeof v === 'string' && v !== '';             // PROTOCOL 6.4: text is a time or a position; an object a version
   let subId = null;                    // the windowed stream's subscription (its subd frame)
   let asOf = o.asOf || null, schemaP = null, baseP = null, notices = [], historical = false, version = null;
@@ -257,8 +257,8 @@ export function rdpSource(o) {
     const ask = (accept) => (get ? f(base + get, { method: 'GET', credentials: 'same-origin', headers: Object.assign({ Accept: accept }, o.headers) })
       : f(base + path, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: accept, 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) }));
     return self.schema().then((s) => {
-      if (form === 'arrow' && !(s.can || []).includes('arrow')) { return one(); }
-      if (form === 'arrow') {
+      if (form !== 'ndjson' && !(s.can || []).includes('arrow')) { return one(); }
+      if (form !== 'ndjson') {
         const read = (bytes) => arrowLib(o.arrow).then((A) => rdpArrowPage(A, bytes));
         if (bridge) { return bridge.request('POST', path, query, 'arrow').then(read); }
         return ask(ARROW).then((r) => (r.status === 200 ? r.arrayBuffer().then((b) => read(new Uint8Array(b))) : failed(r)));
@@ -354,6 +354,10 @@ export function rdpSource(o) {
         return self.page(q).then((p) => ({ values: p.rows.map((r) => (opts.counts ? { value: r[column], count: r.count } : { value: r[column] })), more: p.more }));
       });
     },
+    // the members a set filter offers: distinct (6.6) under the filter model's other columns
+    members(column, q = {}) {
+      return self.schema().then((s) => self.distinct(column, { limit: q.limit, filter: toRdpFilter(Object.assign({}, q.filterModel, { [column]: null }), { quickFilter: q.quickFilter, quickColumns: textCols(s), kinds: kindsOf(s) }) }));
+    },
     /** Every row the request matches: sort, filter and one level of grouping pushed down; the answer {rows, rowCount, notices, historical}. */
     getRows(req) {
       req = rowRequest(req);
@@ -373,7 +377,7 @@ export function rdpSource(o) {
         const need = (cap, why) => { if (!can.includes(cap)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot ' + why + '.', operation: cap }); } };
         if (req.sortModel.length) { need('sort', 'sort'); }
         const kinds = kindsOf(s);
-        const quickColumns = (s.columns || []).filter((c) => c.type === 'string' && !c.masked).map((c) => c.name);
+        const quickColumns = textCols(s);
         let filter = toRdpFilter(req.filterModel, { quickFilter: req.quickFilter, quickColumns: quickColumns, kinds: kinds });
         if (filter) { need('filter', 'filter'); }
         const q = Object.assign({}, o.query);

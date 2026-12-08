@@ -18,7 +18,7 @@
 
 The Drishti Data Protocol client: a grid's rows from a server that speaks it (pages, filters, sorts, Arrow or NDJSON, a followed change feed), the graph and live-set helpers, and the wire
 
-Bundle `elements/drishti-data-rdp/drishti_data_rdp.js`, global `Drishti.elements.data_rdp`, declarations `elements/drishti-data-rdp/drishti-data-rdp.d.ts`; layer 3, stability stable, since 3.7.0, bundle 49,664 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-data-rdp/drishti_data_rdp.js`, global `Drishti.elements.data_rdp`, declarations `elements/drishti-data-rdp/drishti-data-rdp.d.ts`; layer 3, stability stable, since 3.7.0, bundle 49,992 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -88,7 +88,7 @@ A table of a Data Protocol host as a data source.
 | `[o.onNotices]` | `function(Object[]): void` | each answer's notices |
 | `[o.onRefused]` | `function(string): void` | a refusal in words (a restricted column asked to sort, filter or group) |
 | `[o.csrf]` | `string\|function(): string` | sent as X-Rachana-CSRF with a write |
-| `[o.form]` | `string` | the row form asked: 'json' (default), 'arrow' (a table whose can has arrow; JSON otherwise) or 'ndjson' |
+| `[o.form]` | `string` | the row form: 'auto' (default: Arrow where can has arrow), 'json', 'arrow' or 'ndjson' |
 | `[o.arrow]` | `Object` | the Arrow JS module (default: the page's, else the vendored one, loaded on the first Arrow page) |
 | `[o.bridge]` | `{post: function(Object), listen: function(function): function}` | the in-process bridge (PROTOCOL 12) instead of fetch |
 | `[o.filter]` | `Object` | (live) a filter tree for the change stream: only the matching rows (needs changes.filter) |

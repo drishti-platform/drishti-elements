@@ -112,15 +112,16 @@
       constructor(p) {
         Object.assign(this, { format: p.format, names: p.names, length: p.length, cols: p.columns, meta: p.meta || {}, bytes: p.bytes || 0 });
         this._rows = null;
+        this.table = null;
       }
       column(name) { return this.cols[name] ? this.cols[name].data : undefined; }
       value(name, i) { return this.cols[name].get(i); }
       fields() { return this.names.map((n) => ({ name: n, type: this.cols[n].type })); }
       rows() {
         if (this._rows) { return this._rows; }
-        const cols = this.cols, names = this.names;
+        const cols = this.cols, names = this.names, absent = new Set((this.table && this.table.absent) || []);    // a column some records leave out reads undefined, not null
         function Row(i) { this.$i = i; }
-        names.forEach((n) => Object.defineProperty(Row.prototype, n, { get() { return cols[n].get(this.$i); }, set(v) { Object.defineProperty(this, n, { value: v, writable: true, enumerable: true, configurable: true }); }, enumerable: true, configurable: true }));
+        names.forEach((n) => Object.defineProperty(Row.prototype, n, { get() { const v = cols[n].get(this.$i); return v === null && absent.has(n) ? undefined : v; }, set(v) { Object.defineProperty(this, n, { value: v, writable: true, enumerable: true, configurable: true }); }, enumerable: true, configurable: true }));
         Row.prototype.toObject = function () { const o = {}; names.forEach((n) => { o[n] = this[n]; }); return o; };
         Row.prototype.toJSON = Row.prototype.toObject;
         const out = new Array(this.length);
@@ -144,7 +145,9 @@
       tb.schema.fields.forEach((f, i) => { cols[f.name] = readColumn(tb.getChildAt(i), f, A); });
       let answer = {};
       try { answer = JSON.parse((meta && meta.get('drishti.answer')) || '{}'); } catch (e) { answer = {}; }
-      return new DataFrame({ format: 'arrow', names: tb.schema.fields.map((f) => f.name), length: tb.numRows, columns: cols, meta: answer, bytes: bytes || 0 });
+      const fr = new DataFrame({ format: 'arrow', names: tb.schema.fields.map((f) => f.name), length: tb.numRows, columns: cols, meta: answer, bytes: bytes || 0 });
+      try { fr.table = JSON.parse((meta && meta.get('drishti.table')) || 'null'); } catch (e) { fr.table = null; }
+      return fr;
     }
     function fromJson(json, bytes) {
       let names, get;
@@ -658,7 +661,7 @@
   __m["src/drishti_sources.js"] = (function () {
     var compareRows = __lib("drishti-values").compareRows, rowFilter = __lib("drishti-values").rowFilter, isBlank = __lib("drishti-values").isBlank;
     var fetcher = __lib("drishti-kernel").fetcher;
-    var fetchFrame = __m["src/drishti_arrow.js"].fetchFrame;
+    var fetchFrame = __m["src/drishti_arrow.js"].fetchFrame, arrowLib = __m["src/drishti_arrow.js"].arrowLib, fromArrow = __m["src/drishti_arrow.js"].fromArrow, ARROW_MEDIA = __m["src/drishti_arrow.js"].ARROW_MEDIA;
     var ColumnTable = __m["src/drishti_vectors.js"].ColumnTable;
     var runQuery = __m["src/drishti_query.js"].runQuery, queryable = __m["src/drishti_query.js"].queryable;
     function rowRequest(r) {
@@ -742,9 +745,33 @@
       };
     }
     function serverSideSource(url, o) {
-      const s = restSource(url, Object.assign({ method: 'POST' }, o));
-      s.capabilities = { sort: true, filter: true, group: true, pivot: true, live: false };
-      return s;
+      o = o || {};
+      const f = fetcher(o.fetch);
+      const answer = (b, extra) => Object.assign({ rows: b.rows || [], rowCount: typeof b.rowCount === 'number' ? b.rowCount : (b.rows || []).length }, extra, { kind: b.kind, level: b.level, dim: b.dim, startRow: b.startRow,
+        totals: b.totals, exactness: b.exactness, notes: b.notes, provenance: b.provenance, asOfNotices: b.asOfNotices });
+      return {
+        capabilities: { sort: true, filter: true, group: true, pivot: true, live: false },
+        getRows(req) {
+          req = rowRequest(req);
+          const body = Object.assign({}, req, o.source ? { source: o.source } : null, o.date ? { date: o.date } : null, o.asOf ? { asOf: o.asOf } : null);
+          delete body.signal;
+          const headers = Object.assign({ Accept: o.arrow === false ? 'application/json' : ARROW_MEDIA + ', application/json;q=0.9', 'Content-Type': 'application/json' }, o.headers);
+          return f(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: req.signal, credentials: 'same-origin' }).then((r) => {
+            if (r.ok && r.headers && (r.headers.get('content-type') || '').toLowerCase().indexOf(ARROW_MEDIA) >= 0) {
+              return arrowLib(o.Arrow).then((A) => r.arrayBuffer().then((buf) => {
+                const fr = fromArrow(buf, A);
+                return answer(Object.assign({}, fr.meta, { rows: fr.rows() }), { frame: fr });
+              }));
+            }
+            return r.text().then((t) => {
+              let b = {};
+              try { b = t ? JSON.parse(t) : {}; } catch (e) { b = { detail: t.slice(0, 200) }; }
+              if (!r.ok) { const e = new Error((b.code ? b.code + ' ' : '') + (b.detail || b.message || r.statusText || 'HTTP ' + r.status)); Object.assign(e, { status: r.status, body: b }); throw e; }
+              return answer(b);
+            });
+          });
+        }
+      };
     }
     function arrowSource(src, o) {
       o = o || {};
@@ -1188,6 +1215,7 @@
       if (f.op !== undefined || f.col !== undefined || f.lit !== undefined) { return f; }
       return toRdpFilter(f, { kinds: kinds });
     }
+    const textCols = (s) => (s.columns || []).filter((c) => c.type === 'string' && !c.masked).map((c) => c.name);
     const AGG = { sum: 'sum', min: 'min', max: 'max', avg: 'avg', count: 'count', distinct: 'distinct', median: 'median' };
     const ARROW = ARROW_MEDIA;
     function ulid(now) { return newUlid(now); }
@@ -1211,7 +1239,7 @@
     function rdpSource(o) {
       if (!o || !(o.base || o.bridge) || !o.table) { throw new Error('rdpSource needs a base address (or a bridge) and a table'); }
       const base = o.bridge ? '' : allowedBase(o), f = fetcher(o.fetch), table = encodeURIComponent(o.table);
-      const bridge = o.bridge ? new RdpBridge(o.bridge) : null, form = o.form || 'json';
+      const bridge = o.bridge ? new RdpBridge(o.bridge) : null, form = o.form || 'auto';
       const past = (v) => typeof v === 'string' && v !== '';             // PROTOCOL 6.4: text is a time or a position; an object a version
       let subId = null;                    // the windowed stream's subscription (its subd frame)
       let asOf = o.asOf || null, schemaP = null, baseP = null, notices = [], historical = false, version = null;
@@ -1238,8 +1266,8 @@
         const ask = (accept) => (get ? f(base + get, { method: 'GET', credentials: 'same-origin', headers: Object.assign({ Accept: accept }, o.headers) })
           : f(base + path, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: accept, 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) }));
         return self.schema().then((s) => {
-          if (form === 'arrow' && !(s.can || []).includes('arrow')) { return one(); }
-          if (form === 'arrow') {
+          if (form !== 'ndjson' && !(s.can || []).includes('arrow')) { return one(); }
+          if (form !== 'ndjson') {
             const read = (bytes) => arrowLib(o.arrow).then((A) => rdpArrowPage(A, bytes));
             if (bridge) { return bridge.request('POST', path, query, 'arrow').then(read); }
             return ask(ARROW).then((r) => (r.status === 200 ? r.arrayBuffer().then((b) => read(new Uint8Array(b))) : failed(r)));
@@ -1311,6 +1339,9 @@
             return self.page(q).then((p) => ({ values: p.rows.map((r) => (opts.counts ? { value: r[column], count: r.count } : { value: r[column] })), more: p.more }));
           });
         },
+        members(column, q = {}) {
+          return self.schema().then((s) => self.distinct(column, { limit: q.limit, filter: toRdpFilter(Object.assign({}, q.filterModel, { [column]: null }), { quickFilter: q.quickFilter, quickColumns: textCols(s), kinds: kindsOf(s) }) }));
+        },
         getRows(req) {
           req = rowRequest(req);
           return self.schema().then((s) => {
@@ -1329,7 +1360,7 @@
             const need = (cap, why) => { if (!can.includes(cap)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot ' + why + '.', operation: cap }); } };
             if (req.sortModel.length) { need('sort', 'sort'); }
             const kinds = kindsOf(s);
-            const quickColumns = (s.columns || []).filter((c) => c.type === 'string' && !c.masked).map((c) => c.name);
+            const quickColumns = textCols(s);
             let filter = toRdpFilter(req.filterModel, { quickFilter: req.quickFilter, quickColumns: quickColumns, kinds: kinds });
             if (filter) { need('filter', 'filter'); }
             const q = Object.assign({}, o.query);

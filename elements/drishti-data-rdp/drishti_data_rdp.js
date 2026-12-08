@@ -307,6 +307,7 @@
       if (f.op !== undefined || f.col !== undefined || f.lit !== undefined) { return f; }
       return toRdpFilter(f, { kinds: kinds });
     }
+    const textCols = (s) => (s.columns || []).filter((c) => c.type === 'string' && !c.masked).map((c) => c.name);
     const AGG = { sum: 'sum', min: 'min', max: 'max', avg: 'avg', count: 'count', distinct: 'distinct', median: 'median' };
     const ARROW = ARROW_MEDIA;
     function ulid(now) { return newUlid(now); }
@@ -330,7 +331,7 @@
     function rdpSource(o) {
       if (!o || !(o.base || o.bridge) || !o.table) { throw new Error('rdpSource needs a base address (or a bridge) and a table'); }
       const base = o.bridge ? '' : allowedBase(o), f = fetcher(o.fetch), table = encodeURIComponent(o.table);
-      const bridge = o.bridge ? new RdpBridge(o.bridge) : null, form = o.form || 'json';
+      const bridge = o.bridge ? new RdpBridge(o.bridge) : null, form = o.form || 'auto';
       const past = (v) => typeof v === 'string' && v !== '';             // PROTOCOL 6.4: text is a time or a position; an object a version
       let subId = null;                    // the windowed stream's subscription (its subd frame)
       let asOf = o.asOf || null, schemaP = null, baseP = null, notices = [], historical = false, version = null;
@@ -357,8 +358,8 @@
         const ask = (accept) => (get ? f(base + get, { method: 'GET', credentials: 'same-origin', headers: Object.assign({ Accept: accept }, o.headers) })
           : f(base + path, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: accept, 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) }));
         return self.schema().then((s) => {
-          if (form === 'arrow' && !(s.can || []).includes('arrow')) { return one(); }
-          if (form === 'arrow') {
+          if (form !== 'ndjson' && !(s.can || []).includes('arrow')) { return one(); }
+          if (form !== 'ndjson') {
             const read = (bytes) => arrowLib(o.arrow).then((A) => rdpArrowPage(A, bytes));
             if (bridge) { return bridge.request('POST', path, query, 'arrow').then(read); }
             return ask(ARROW).then((r) => (r.status === 200 ? r.arrayBuffer().then((b) => read(new Uint8Array(b))) : failed(r)));
@@ -430,6 +431,9 @@
             return self.page(q).then((p) => ({ values: p.rows.map((r) => (opts.counts ? { value: r[column], count: r.count } : { value: r[column] })), more: p.more }));
           });
         },
+        members(column, q = {}) {
+          return self.schema().then((s) => self.distinct(column, { limit: q.limit, filter: toRdpFilter(Object.assign({}, q.filterModel, { [column]: null }), { quickFilter: q.quickFilter, quickColumns: textCols(s), kinds: kindsOf(s) }) }));
+        },
         getRows(req) {
           req = rowRequest(req);
           return self.schema().then((s) => {
@@ -448,7 +452,7 @@
             const need = (cap, why) => { if (!can.includes(cap)) { throw new RdpError(0, { code: 'rdp.query.unsupported', message: 'This table cannot ' + why + '.', operation: cap }); } };
             if (req.sortModel.length) { need('sort', 'sort'); }
             const kinds = kindsOf(s);
-            const quickColumns = (s.columns || []).filter((c) => c.type === 'string' && !c.masked).map((c) => c.name);
+            const quickColumns = textCols(s);
             let filter = toRdpFilter(req.filterModel, { quickFilter: req.quickFilter, quickColumns: quickColumns, kinds: kinds });
             if (filter) { need('filter', 'filter'); }
             const q = Object.assign({}, o.query);

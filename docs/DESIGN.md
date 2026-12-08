@@ -233,6 +233,8 @@ state beside the frozen one: marked, read only when the value says so, a write r
 | `'panel'` | Build (the wells as lists, pivot mode, subtotal and grand-total switches, deferred update) and Fields (search, hierarchies, folders), closing to a rail | building and changing pivots all day |
 | `'terminal'` | a command line, compact wells, a dense grid, Explain in a split pane below, function keys at the foot | the keyboard |
 
+**Server-side rows II (drishti-grid-server, E07).** The `server-blocks` row model extends `ServerRowModel`: every block is a frame (an Arrow answer as it came, a JSON answer as one made from its rows) drawn through its row views; a level the source says is small (`fullBelow`, default 2,000 rows) is read whole and sorted here, a leaf level read unfiltered is also filtered here, and any other level is asked again; select-all is "all except these ids" so unloaded rows count; `applyTransaction` changes loaded blocks only; `members(colId)` is asked of the source (`rdpSource.members`, the Data Protocol's `distinct`). `serverSideSource` is the binding to Drishti's `/api/v1/pivot/blocks` (JSON or Arrow).
+
 **Features.** Virtual rows and columns (millions of rows); server-side rows in windows with prefetch and cancellation; column pinning, reorder, resize,
 autosize, groups, header menus; multi-column sort, Excel-style filters and a quick filter; tree data and grouping; cell ranges with a status bar (count,
 sum, average, min, max, and a warning when a range mixes measures or sums a non-additive one); copy and paste; editing with validation, undo and four

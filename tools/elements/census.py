@@ -92,6 +92,7 @@ LEFT_OUT = {
 NEW_DEMOS = {
     "columnar-data": "grid parity E04: the columnar vectors and kernels of drishti-data-core",
     "columnar-rows": "grid parity E04: the columnar row model of drishti-grid-columnar",
+    "server-blocks": "grid parity E07: the server-side row model, second form (drishti-grid-server)",
     "row-models": "grid parity E02: the row-model registry's demo (the grid library's)",
     "module-switcher": "the module model: the module switcher of drishti-modules",
 }

@@ -126,7 +126,7 @@ test('follow: a gap, a missed seq and another epoch resync; asOf is never follow
 
 test('asOf: a page asked through page() carries it', async () => {
   let doc = null;
-  const src = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', asOf: '2026-01-01T00:00:00Z', fetch: (url, init) => {
+  const src = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'sales', asOf: '2026-01-01T00:00:00Z', form: 'json', fetch: (url, init) => {
     if (url.endsWith('/tables/sales')) { return Promise.resolve(json(200, SCHEMA)); }
     if (url.endsWith('/rdp')) { return Promise.resolve(json(200, {})); }
     doc = init.body ? JSON.parse(init.body) : Object.fromEntries(new URL(url).searchParams);       // a plain read is GET rows (PROTOCOL 4): asOf is a parameter

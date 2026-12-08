@@ -28,7 +28,7 @@
    Each says what it can do (capabilities: sort, filter, group, pivot, live) so a page knows what a grid may offer. */
 import { compareRows, rowFilter, isBlank } from '../../drishti-values/src/drishti_index.js';
 import { fetcher } from '../../drishti-kernel/src/drishti_index.js';
-import { fetchFrame } from './drishti_arrow.js';
+import { fetchFrame, arrowLib, fromArrow, ARROW_MEDIA } from './drishti_arrow.js';
 import { ColumnTable } from './drishti_vectors.js';
 import { runQuery, queryable } from './drishti_query.js';
 
@@ -160,6 +160,10 @@ export function restSource(url, o) {
   };
 }
 
+/* serverSideSource's endpoint is Drishti's /api/v1/pivot/blocks. Arrow is asked first (Accept: application/vnd.apache.arrow.stream): the block's rows are the
+   record batch (rows as views over the columns, the frame in `frame`) and the rest of the answer (rowCount, kind, level, dim, totals, startRow, exactness,
+   notes, provenance, asOfNotices) rides in the schema metadata drishti.answer; an answer that cannot be Arrow is JSON with the same fields, and a page cannot
+   tell them apart. Options beyond fetch and headers: source and date (and asOf), sent in every request; arrow: false asks JSON only; Arrow: the Arrow JS. */
 /**
  * Drishti's server-side rows as a source: the grid's request POSTed as it is, {rows, rowCount} back (groups and pivots on the server).
  * @param {string} url
@@ -167,9 +171,33 @@ export function restSource(url, o) {
  * @returns {DataSource}
  */
 export function serverSideSource(url, o) {
-  const s = restSource(url, Object.assign({ method: 'POST' }, o));
-  s.capabilities = { sort: true, filter: true, group: true, pivot: true, live: false };
-  return s;
+  o = o || {};
+  const f = fetcher(o.fetch);
+  const answer = (b, extra) => Object.assign({ rows: b.rows || [], rowCount: typeof b.rowCount === 'number' ? b.rowCount : (b.rows || []).length }, extra, { kind: b.kind, level: b.level, dim: b.dim, startRow: b.startRow,
+    totals: b.totals, exactness: b.exactness, notes: b.notes, provenance: b.provenance, asOfNotices: b.asOfNotices });
+  return {
+    capabilities: { sort: true, filter: true, group: true, pivot: true, live: false },
+    getRows(req) {
+      req = rowRequest(req);
+      const body = Object.assign({}, req, o.source ? { source: o.source } : null, o.date ? { date: o.date } : null, o.asOf ? { asOf: o.asOf } : null);
+      delete body.signal;
+      const headers = Object.assign({ Accept: o.arrow === false ? 'application/json' : ARROW_MEDIA + ', application/json;q=0.9', 'Content-Type': 'application/json' }, o.headers);
+      return f(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: req.signal, credentials: 'same-origin' }).then((r) => {
+        if (r.ok && r.headers && (r.headers.get('content-type') || '').toLowerCase().indexOf(ARROW_MEDIA) >= 0) {
+          return arrowLib(o.Arrow).then((A) => r.arrayBuffer().then((buf) => {
+            const fr = fromArrow(buf, A);
+            return answer(Object.assign({}, fr.meta, { rows: fr.rows() }), { frame: fr });
+          }));
+        }
+        return r.text().then((t) => {
+          let b = {};
+          try { b = t ? JSON.parse(t) : {}; } catch (e) { b = { detail: t.slice(0, 200) }; }
+          if (!r.ok) { const e = new Error((b.code ? b.code + ' ' : '') + (b.detail || b.message || r.statusText || 'HTTP ' + r.status)); Object.assign(e, { status: r.status, body: b }); throw e; }
+          return answer(b);
+        });
+      });
+    }
+  };
 }
 
 /**

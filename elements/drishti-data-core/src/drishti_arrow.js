@@ -127,6 +127,8 @@ export class DataFrame {
   constructor(p) {
     Object.assign(this, { format: p.format, names: p.names, length: p.length, cols: p.columns, meta: p.meta || {}, bytes: p.bytes || 0 });
     this._rows = null;
+    /** @type {?{shape: string, at: string, absent: string[]}} the server's table description (schema metadata drishti.table), when it wrote one */
+    this.table = null;
   }
 
   /**
@@ -156,9 +158,9 @@ export class DataFrame {
    */
   rows() {
     if (this._rows) { return this._rows; }
-    const cols = this.cols, names = this.names;
+    const cols = this.cols, names = this.names, absent = new Set((this.table && this.table.absent) || []);    // a column some records leave out reads undefined, not null
     function Row(i) { this.$i = i; }
-    names.forEach((n) => Object.defineProperty(Row.prototype, n, { get() { return cols[n].get(this.$i); }, set(v) { Object.defineProperty(this, n, { value: v, writable: true, enumerable: true, configurable: true }); }, enumerable: true, configurable: true }));
+    names.forEach((n) => Object.defineProperty(Row.prototype, n, { get() { const v = cols[n].get(this.$i); return v === null && absent.has(n) ? undefined : v; }, set(v) { Object.defineProperty(this, n, { value: v, writable: true, enumerable: true, configurable: true }); }, enumerable: true, configurable: true }));
     Row.prototype.toObject = function () { const o = {}; names.forEach((n) => { o[n] = this[n]; }); return o; };
     Row.prototype.toJSON = Row.prototype.toObject;
     const out = new Array(this.length);
@@ -208,7 +210,9 @@ export function fromArrowTable(tb, A, bytes) {
   tb.schema.fields.forEach((f, i) => { cols[f.name] = readColumn(tb.getChildAt(i), f, A); });
   let answer = {};
   try { answer = JSON.parse((meta && meta.get('drishti.answer')) || '{}'); } catch (e) { answer = {}; }
-  return new DataFrame({ format: 'arrow', names: tb.schema.fields.map((f) => f.name), length: tb.numRows, columns: cols, meta: answer, bytes: bytes || 0 });
+  const fr = new DataFrame({ format: 'arrow', names: tb.schema.fields.map((f) => f.name), length: tb.numRows, columns: cols, meta: answer, bytes: bytes || 0 });
+  try { fr.table = JSON.parse((meta && meta.get('drishti.table')) || 'null'); } catch (e) { fr.table = null; }
+  return fr;
 }
 
 /**

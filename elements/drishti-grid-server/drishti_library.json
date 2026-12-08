@@ -1,0 +1,23 @@
+{
+  "name": "drishti-grid-server",
+  "title": "The server-side row model, second form: blocks held as frame slices, full and partial level stores, select-all carried as all-except, block transactions and members() asked of the source",
+  "summary": "Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions",
+  "requires": [
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-grid-model",
+    "drishti-data-core"
+  ],
+  "css": [],
+  "budget": {
+    "js": 16000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 3,
+  "provides": {
+    "grid.rowModel": [
+      "server-blocks"
+    ]
+  },
+  "since": "3.8.0"
+}

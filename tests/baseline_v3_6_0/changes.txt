@@ -111,3 +111,6 @@ elements/drishti-grid/src/drishti_grid-ag-api.js   # E07: a row's id on any stor
 elements/drishti-grid/src/drishti_grid-ag-events.js   # E07: the adapter's node list reads rows through rowOf
 elements/drishti-grid/src/drishti_grid-live.js   # E07: the live pivot's old row through rowOf
 elements/drishti-graph/src/drishti_graph-chrome.js   # 3.7.0 gate: renderStatus writes the status line and the badge only when their text changed (the flowing edges draw every 60 ms; a page never settled)
+elements/drishti-data/src/drishti_arrow.js   # grid parity E07: a frame reads the server's table description (drishti.table: a key some records leave out reads undefined)
+elements/drishti-data/src/drishti_sources.js   # grid parity E07: serverSideSource learns the Arrow answer of /api/v1/pivot/blocks and sends source, date and asOf
+elements/drishti-data/src/drishti_rdp.js   # grid parity E07: rdpSource asks Arrow pages where can has arrow by default and gains members()
