@@ -18,7 +18,7 @@
 
 The server-side row model, second form: blocks held as frame slices, full and partial level stores, select-all carried as all-except, block transactions and members() asked of the source
 
-Bundle `elements/drishti-grid-server/drishti_grid_server.js`, global `Drishti.elements.grid_server`, declarations `elements/drishti-grid-server/drishti-grid-server.d.ts`; layer 3, stability stable, since 3.8.0, bundle 14,752 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-server/drishti_grid_server.js`, global `Drishti.elements.grid_server`, declarations `elements/drishti-grid-server/drishti-grid-server.d.ts`; layer 3, stability stable, since 3.8.0, bundle 16,950 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -35,7 +35,7 @@ The server-side row model, second form.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `o` | `Object` | ServerRowModel's options, and: fullBelow (the most rows a level may have to be read whole; 0: never; default 2,000) |
+| `o` | `Object` | ServerRowModel's options (blockSize is at most 5,000), and: fullBelow (the most rows a level may have to be read whole; 0: never; default 2,000) |
 
 #### `BlockServerRowModel.isFull(keys)`
 
@@ -108,6 +108,17 @@ Drops what is held of a level (or of all) and asks again; a full level becomes p
 
 Returns `void`.
 
+#### `BlockServerRowModel.invalidateBlock(keys, block)`
+
+Forgets one block (asked again when in view); a block of a full level is the level: the level is asked again.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `keys` | `string[]` |  |
+| `block` | `number` |  |
+
+Returns `boolean`.
+
 #### `BlockServerRowModel.selectAll()`
 
 Selects every row of the filtered set, loaded or not (carried as "all except": none yet).
@@ -149,7 +160,7 @@ Returns `{all: boolean, ids: string[], except: string[], count: ?number, label: 
 
 #### `BlockServerRowModel.applyTransaction(tx)`
 
-Changes the rows held of one level ({keys: [] for the top, default}); rows the model does not hold are not touched, the source is not told. update: rows by id, their fields set; remove: ids; add: rows appended to a level whose end is held (or counted).
+Changes the rows held of one level ({keys: [] for the top, default}); rows the model does not hold are not touched, the source is not told. update: rows by id, their fields set; remove: ids; add: rows appended to a level whose end is held (or counted). On a partial level a removed id in a block that is not loaded is ignored, so later loaded blocks can be off by one row until the level is refreshed.
 
 | Parameter | Type | Meaning |
 |---|---|---|

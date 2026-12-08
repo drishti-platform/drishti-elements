@@ -167,20 +167,24 @@ export function restSource(url, o) {
 /**
  * Drishti's server-side rows as a source: the grid's request POSTed as it is, {rows, rowCount} back (groups and pivots on the server).
  * @param {string} url
- * @param {{fetch: Function, headers: Object}} [o]
+ * @param {{fetch: Function, headers: Object, source: string, date: string, asOf: string, arrow: boolean, Arrow: Object}} [o]
  * @returns {DataSource}
  */
 export function serverSideSource(url, o) {
   o = o || {};
   const f = fetcher(o.fetch);
-  const answer = (b, extra) => Object.assign({ rows: b.rows || [], rowCount: typeof b.rowCount === 'number' ? b.rowCount : (b.rows || []).length }, extra, { kind: b.kind, level: b.level, dim: b.dim, startRow: b.startRow,
+  const answer = (b, extra) => Object.assign({ rows: b.rows || [] }, typeof b.rowCount === 'number' ? { rowCount: b.rowCount } : null, extra, { kind: b.kind, level: b.level, dim: b.dim, startRow: b.startRow,
     totals: b.totals, exactness: b.exactness, notes: b.notes, provenance: b.provenance, asOfNotices: b.asOfNotices });
   return {
-    capabilities: { sort: true, filter: true, group: true, pivot: true, live: false },
+    capabilities: { sort: true, filter: true, group: true, pivot: false, live: false },
     getRows(req) {
       req = rowRequest(req);
       const body = Object.assign({}, req, o.source ? { source: o.source } : null, o.date ? { date: o.date } : null, o.asOf ? { asOf: o.asOf } : null);
       delete body.signal;
+      if (req.rowGroupCols.length > req.groupKeys.length) {             // a group level is sorted by its dimension, childCount or a value column (the server refuses another)
+        const dim = req.rowGroupCols[req.groupKeys.length];
+        body.sortModel = req.sortModel.filter((x) => x.colId === dim || x.colId === 'childCount' || req.valueCols.some((v) => v.colId === x.colId));
+      }
       const headers = Object.assign({ Accept: o.arrow === false ? 'application/json' : ARROW_MEDIA + ', application/json;q=0.9', 'Content-Type': 'application/json' }, o.headers);
       return f(url, { method: 'POST', headers: headers, body: JSON.stringify(body), signal: req.signal, credentials: 'same-origin' }).then((r) => {
         if (r.ok && r.headers && (r.headers.get('content-type') || '').toLowerCase().indexOf(ARROW_MEDIA) >= 0) {

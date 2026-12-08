@@ -32,6 +32,8 @@ import { fromJson } from '../../drishti-data-core/src/drishti_index.js';
 import { rowFilter, compareRows } from '../../drishti-values/src/drishti_index.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 
+/** The most rows one request asks for: Drishti's block form answers at most this many (BlockForm.MAX_BLOCK). */
+const MAX_BLOCK = 5000;
 const FRAMES = new WeakMap();           // a block's rows array to the frame it is the views of
 
 /** @private the answer with its rows as the views of a frame (a source's own frame is kept) */
@@ -54,10 +56,10 @@ function framedSource(ds) {
  */
 export class BlockServerRowModel extends ServerRowModel {
   /**
-   * @param {Object} o ServerRowModel's options, and: fullBelow (the most rows a level may have to be read whole; 0: never; default 2,000)
+   * @param {Object} o ServerRowModel's options (blockSize is at most 5,000), and: fullBelow (the most rows a level may have to be read whole; 0: never; default 2,000)
    */
   constructor(o) {
-    super(Object.assign({}, o, { datasource: framedSource(o.datasource) }));
+    super(Object.assign({}, o, { datasource: framedSource(o.datasource), blockSize: Math.min(o.blockSize || 100, MAX_BLOCK) }));
     this.source = o.datasource;
     this.fullBelow = o.fullBelow === undefined ? 2000 : o.fullBelow;
     this.allExcept = null;                    // select-all: the ids that are not selected; null when select-all is off
@@ -93,32 +95,59 @@ export class BlockServerRowModel extends ServerRowModel {
     return super.ensureBlock(levelKey, block).then(() => { if (stamp === this.stamp && lv) { return this.promote(levelKey, lv, stamp); } return undefined; });
   }
 
-  /** @private reads the rest of a small level in one request and makes it a full store */
+  /** @private forgets a level's full store (and what is in flight for it): the level is partial again and its blocks are asked again */
+  unfull(lv) {
+    lv.full = false;
+    lv.all = lv.view = null;
+    lv.rowCount = null;
+    lv.knownEnd = 0;
+    lv.epoch = (lv.epoch || 0) + 1;
+    if (lv.ctl) { lv.ctl.abort(); }
+    lv.promoting = null;
+  }
+
+  /** @private reads the rest of a small level (in requests of at most MAX_BLOCK rows) and makes it a full store; a failure is reported and not retried */
   promote(key, lv, stamp) {
     const n = lv.rowCount;
-    if (lv.full || lv.promoting || this.treeData || !(this.fullBelow > 0) || n === null || n > this.fullBelow || this.levels.get(key) !== lv || !lv.blocks.has(0)) { return lv.promoting || undefined; }
+    if (lv.full || lv.promoting || lv.noPromote || this.treeData || !(this.fullBelow > 0) || n === null || n > this.fullBelow || this.levels.get(key) !== lv || !lv.blocks.has(0)) { return lv.promoting || undefined; }
     const rows = [], names = new Set(), note = (rs) => { const fr = FRAMES.get(rs); if (fr) { fr.names.forEach((k) => names.add(k)); } };
     for (let b = 0; lv.blocks.has(b); b++) { const rs = lv.blocks.get(b).rows; note(rs); rs.forEach((r) => rows.push(r)); }
-    const done = (all) => {
-      if (stamp !== this.stamp || this.levels.get(key) !== lv) { return; }
+    const epoch = lv.epoch || 0, current = () => stamp === this.stamp && this.levels.get(key) === lv && (lv.epoch || 0) === epoch;
+    const done = () => {
       lv.full = true;
-      lv.all = all;
+      lv.all = rows;
       lv.names = Array.from(names);
       lv.sortedAtRead = this.sortModel.length > 0;
-      lv.readUnder = JSON.stringify([this.filterModel, this.quickFilter]);
-      lv.filtered = this.filterModel && Object.keys(this.filterModel).length > 0 || !!this.quickFilter;
+      lv.filtered = (this.filterModel && Object.keys(this.filterModel).length > 0) || !!this.quickFilter;
       lv.blocks.clear();
       this.lru = this.lru.filter((x) => x.level !== key);
       this.arrange(lv);
       this.display = null;
       this.events.emit('rowsChanged', { reason: 'full' });
     };
-    if (rows.length >= n) { done(rows); return undefined; }
-    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, q = this.request(lv, 0, ctl ? ctl.signal : undefined);
-    q.startRow = rows.length;
-    q.endRow = n;
-    lv.promoting = Promise.resolve().then(() => this.datasource.getRows(q)).then((a) => { lv.promoting = null; note(a && a.rows); done(rows.concat((a && a.rows) || [])); }, () => { lv.promoting = null; });
-    return lv.promoting;
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    lv.ctl = ctl;
+    const next = () => {
+      if (rows.length >= n) { return current() ? done() : undefined; }
+      const q = this.request(lv, 0, ctl ? ctl.signal : undefined);
+      q.startRow = rows.length;
+      q.endRow = Math.min(n, rows.length + MAX_BLOCK);
+      return Promise.resolve(this.datasource.getRows(q)).then((a) => {
+        if (!current()) { return undefined; }
+        if (!a || !a.rows || !a.rows.length) { throw new Error('the source answered no rows for ' + q.startRow + '..' + q.endRow + ' of a level of ' + n); }
+        note(a.rows);
+        a.rows.forEach((r) => rows.push(r));
+        return next();
+      });
+    };
+    const p = Promise.resolve().then(next).then(() => { if (lv.promoting === p) { lv.promoting = null; } }, (e) => {
+      if (lv.promoting === p) { lv.promoting = null; }
+      if (!current() || (e && (e.aborted || e.name === 'AbortError'))) { return; }
+      lv.noPromote = true;                                                // not asked again: the level stays partial
+      this.events.emit('loadFailed', { error: e, keys: lv.keys, block: 0 });
+    });
+    lv.promoting = p;
+    return p;
   }
 
   /** @private a full level's rows in display order: sorted here, and filtered here when it is a leaf level read unfiltered */
@@ -132,7 +161,7 @@ export class BlockServerRowModel extends ServerRowModel {
       if (test) { list = list.filter(test); }
     }
     const group = this.isGroup(lv), dim = group ? this.rowGroupCols[lv.keys.length] : null;
-    const sm = group ? this.sortModel.filter((s) => s.colId === dim || this.valueCols.some((v) => v.colId === s.colId)) : this.sortModel;
+    const sm = group ? this.sortModel.filter((s) => s.colId === dim || s.colId === 'childCount' || this.valueCols.some((v) => v.colId === s.colId)) : this.sortModel;
     if (sm.length) {
       const cmp = compareRows(sm, (id) => ({ id: id, field: id }), (r, c) => r[c.field]);
       list = list.map((r, i) => [r, i]).sort((a, b) => cmp(a[0], b[0]) || a[1] - b[1]).map((x) => x[0]);
@@ -172,10 +201,32 @@ export class BlockServerRowModel extends ServerRowModel {
     if (o && o.keys) {
       const k = o.keys.join(SEP);
       this.levels.forEach((lv, key) => {
-        if (lv.full && (key === k || key.indexOf(k ? k + SEP : '') === 0)) { lv.full = false; lv.all = lv.view = null; lv.rowCount = null; lv.knownEnd = 0; }
+        if ((lv.full || lv.promoting) && (key === k || key.indexOf(k ? k + SEP : '') === 0)) { this.unfull(lv); }
       });
     }
     super.refresh(o);
+  }
+
+  /** @private a full level holds no blocks: a notice that names its rows, its blocks or its level asks the level again (refresh) */
+  dataChanged(notice) {
+    const n = notice || {};
+    let hit = '';
+    if (!n.purge && (n.rows || n.blocks)) {
+      const ids = n.rows ? new Set(n.rows.map(String)) : null, mine = n.keys ? n.keys.join(SEP) : null;
+      Array.from(this.levels.values()).forEach((lv) => {
+        if (!lv.full) { return; }
+        if (ids ? lv.all.some((r, i) => ids.has(this.getRowId(r, i, lv.keys))) : lv.keys.join(SEP) === mine) { this.refresh({ keys: lv.keys }); hit = ids ? 'rows' : 'blocks'; }
+      });
+    }
+    const what = super.dataChanged(notice);
+    return what === 'nothing' && hit ? hit : what;
+  }
+
+  /** Forgets one block (asked again when in view); a block of a full level is the level: the level is asked again. @param {string[]} keys @param {number} block @returns {boolean} */
+  invalidateBlock(keys, block) {
+    const lv = this.levels.get(keys.join(SEP));
+    if (lv && lv.full) { this.refresh({ keys: keys }); return true; }
+    return super.invalidateBlock(keys, block);
   }
 
   // ---- selection ---------------------------------------------------------------------------------------------------------------------
@@ -221,13 +272,15 @@ export class BlockServerRowModel extends ServerRowModel {
 
   /**
    * Changes the rows held of one level ({keys: [] for the top, default}); rows the model does not hold are not touched, the source is not told.
-   * update: rows by id, their fields set; remove: ids; add: rows appended to a level whose end is held (or counted).
+   * update: rows by id, their fields set; remove: ids; add: rows appended to a level whose end is held (or counted). On a partial level a removed id in a block
+   * that is not loaded is ignored, so later loaded blocks can be off by one row until the level is refreshed.
    * @param {{keys: string[], add: Object[], update: Object[], remove: string[]}} tx
    * @returns {{add: Object[], update: Object[], remove: string[]}} what was done
    */
   applyTransaction(tx) {
     const t = tx || {}, keys = t.keys || [], lv = this.levels.get(keys.join(SEP)), out = { add: [], update: [], remove: [] };
     if (!lv) { return out; }
+    if (lv.promoting && !lv.full && (t.add || t.remove)) { lv.epoch = (lv.epoch || 0) + 1; if (lv.ctl) { lv.ctl.abort(); } lv.promoting = null; }     // a level being read whole is read again later
     const idOf = (r, i) => this.getRowId(r, i, keys), held = [];
     if (lv.full) { lv.all.forEach((r, i) => held.push([r, i, -1])); }
     else { lv.blocks.forEach((b, bi) => b.rows.forEach((r, i) => held.push([r, bi * this.blockSize + i, bi]))); }

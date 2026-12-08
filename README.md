@@ -106,7 +106,7 @@ cd dist/drishti-elements-<version> && python3 -m http.server 8765      # then op
 
 One version for every library, semantic versioning: `elements` in [elements/drishti_train.json](elements/drishti_train.json) (the index
 [elements/drishti_elements.json](elements/drishti_elements.json) is generated from it and from the libraries' manifests). The last release before it is **3.6.0**; this tree
-is **3.7.1 "Modular"**: the same behaviour, cut into libraries. 3.8.0 removes the old names. What changed is in [CHANGELOG.md](CHANGELOG.md).
+is **3.8.0 "Modular"**: the same behaviour, cut into libraries. 3.8.0 removes the old names. What changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Browser support
 

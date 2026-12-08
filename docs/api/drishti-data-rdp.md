@@ -88,7 +88,7 @@ A table of a Data Protocol host as a data source.
 | `[o.onNotices]` | `function(Object[]): void` | each answer's notices |
 | `[o.onRefused]` | `function(string): void` | a refusal in words (a restricted column asked to sort, filter or group) |
 | `[o.csrf]` | `string\|function(): string` | sent as X-Rachana-CSRF with a write |
-| `[o.form]` | `string` | the row form: 'auto' (default: Arrow where can has arrow), 'json', 'arrow' or 'ndjson' |
+| `[o.form]` | `string` | the row form: 'auto' (default), 'json', 'arrow' or 'ndjson' |
 | `[o.arrow]` | `Object` | the Arrow JS module (default: the page's, else the vendored one, loaded on the first Arrow page) |
 | `[o.bridge]` | `{post: function(Object), listen: function(function): function}` | the in-process bridge (PROTOCOL 12) instead of fetch |
 | `[o.filter]` | `Object` | (live) a filter tree for the change stream: only the matching rows (needs changes.filter) |

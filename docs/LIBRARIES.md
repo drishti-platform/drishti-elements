@@ -14,7 +14,7 @@
   See the LICENSE file in the root of this repository.
 -->
 
-# The libraries of Drishti Elements 3.7.1
+# The libraries of Drishti Elements 3.8.0
 
 Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **54 libraries** and 9 old names (each old name is a generated pack of the libraries that replaced it, removed in 3.8.0). A library requires only libraries of a lower layer, so there are 9 layers (0 to 8). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the old names is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
 
@@ -45,7 +45,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-data-core`](api/drishti-data-core.md) | 2 | 60,117 | One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker | `kernel`, `values` |
+| [`drishti-data-core`](api/drishti-data-core.md) | 2 | 60,513 | One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker | `kernel`, `values` |
 | [`drishti-data-rdp`](api/drishti-data-rdp.md) | 3 | 49,992 | The Data Protocol client: rdpSource and its wire | `kernel`, `values`, `data-core` |
 
 ## Designer
@@ -76,7 +76,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 |---|---|---|---|---|
 | [`drishti-grid-model`](api/drishti-grid-model.md) | 2 | 178,824 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
 | [`drishti-grid-columnar`](api/drishti-grid-columnar.md) | 3 | 18,355 | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `kernel`, `values`, `grid-model`, `data-core` |
-| [`drishti-grid-server`](api/drishti-grid-server.md) | 3 | 14,752 | Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions | `kernel`, `values`, `grid-model`, `data-core` |
+| [`drishti-grid-server`](api/drishti-grid-server.md) | 3 | 16,950 | Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-window`](api/drishti-grid-window.md) | 3 | 13,000 | The window row model for live sets and the pager over any row model | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-view`](api/drishti-grid-view.md) | 5 | 213,302 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
 | [`drishti-grid-ag`](api/drishti-grid-ag.md) | 6 | 81,488 | An AG Grid-style adapter over the grid | `kernel`, `grid-model`, `grid-view` |
@@ -142,7 +142,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-core`](api/drishti-core.md) | 3 | 262,247 | Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader | `kernel`, `values`, `visual`, `keys`, `resize`, `app` |
-| [`drishti-data`](api/drishti-data.md) | 4 | 109,369 | One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client | `core`, `data-core`, `data-rdp`, `kernel`, `values` |
+| [`drishti-data`](api/drishti-data.md) | 4 | 109,765 | One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client | `core`, `data-core`, `data-rdp`, `kernel`, `values` |
 | [`drishti-events`](api/drishti-events.md) | 4 | 200,944 | Events in the page, across tabs and with a server: topics, publish and subscribe, request and reply, streams | `core`, `events-core`, `events-link`, `kernel`, `values` |
 | [`drishti-inputs`](api/drishti-inputs.md) | 5 | 335,995 | Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part | `core`, `inputs-core`, `inputs-dates`, `inputs-code`, `inputs-forms`, `inputs-filters`, `kernel`, `values` |
 | [`drishti-views`](api/drishti-views.md) | 5 | 316,594 | Whole screens from a ViewModel: the specification and its validator, the painter and every kind (tables, dense screens, threads and board, select: multi), live frames, &lt;elements-view&gt;, the builders | `core`, `views-spec`, `views-core`, `views-kinds`, `kernel`, `values`, `visual` |

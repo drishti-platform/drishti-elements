@@ -18,7 +18,7 @@
 
 Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker
 
-Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability stable, since 3.7.0, bundle 60,117 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability stable, since 3.7.0, bundle 60,513 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -352,7 +352,7 @@ Drishti's server-side rows as a source: the grid's request POSTed as it is, {row
 | Parameter | Type | Meaning |
 |---|---|---|
 | `url` | `string` |  |
-| `[o]` | `{fetch: Function, headers: Object}` |  |
+| `[o]` | `{fetch: Function, headers: Object, source: string, date: string, asOf: string, arrow: boolean, Arrow: Object}` |  |
 
 Returns `DataSource`.
 

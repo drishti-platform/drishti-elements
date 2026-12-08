@@ -17,7 +17,7 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## 3.8.0 (in progress)
+## 3.8.0 (2026-12-08)
 
 **Grid parity E07, server row model II.** New library `drishti-grid-server` (lazy, row model `server-blocks`): blocks held as frame slices, each level
 a partial store (blocks) or a full one (a small level is read whole, then sorted, and for a leaf level read unfiltered filtered, here), select-all carried

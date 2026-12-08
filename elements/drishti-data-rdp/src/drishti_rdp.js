@@ -19,7 +19,7 @@
 
      schema, catalogue, base document      the table's columns, key and capabilities (can); the host's mask reasons are registered in
                                            drishti-core (registerMaskReasons) so every component says why a value is restricted
-     rows                                  getRows(request): sort, filter, one level of grouping and offset windows pushed down when the
+     rows                                  getRows(request): sort, filter, grouping (any depth) and offset windows pushed down when the
                                            table declares them; a table without offset is paged by its cursors, walking on from the last
      restricted columns                    a column the reader may not see is refused for sort, filter and group in words, before the host
                                            is asked (the host refuses too: rdp.forbidden)
@@ -33,7 +33,7 @@
      changes                               subscribe(fn): keyed patches in order of seq, resync on a gap, another epoch or a seq jump
      write                                 a change to a live table with its id (a ULID), answered applied, queued, held or refused
 
-   form                                  Arrow pages where can has arrow (default; the vendored Arrow JS loads on the first page), else JSON or NDJSON
+   form                                  Arrow pages where can has arrow (default), else JSON; NDJSON on request
      bridge                                the in-process bridge (PROTOCOL 12) instead of fetch: requests and changes as bridge messages
      follow options                        filter (only matching rows), everyMs (conflated), window({keys, top}) with setWindow(keys, top)
                                          (PROTOCOL 16), a host's own `subscribe`; a read as of a time is never followed
@@ -213,7 +213,7 @@ function asOfAllowed(s, v) {
  * @param {function(Object[]): void} [o.onNotices] each answer's notices
  * @param {function(string): void} [o.onRefused] a refusal in words (a restricted column asked to sort, filter or group)
  * @param {string|function(): string} [o.csrf] sent as X-Rachana-CSRF with a write
- * @param {string} [o.form] the row form: 'auto' (default: Arrow where can has arrow), 'json', 'arrow' or 'ndjson'
+ * @param {string} [o.form] the row form: 'auto' (default), 'json', 'arrow' or 'ndjson'
  * @param {Object} [o.arrow] the Arrow JS module (default: the page's, else the vendored one, loaded on the first Arrow page)
  * @param {{post: function(Object), listen: function(function): function}} [o.bridge] the in-process bridge (PROTOCOL 12) instead of fetch
  * @param {Object} [o.filter] (live) a filter tree for the change stream: only the matching rows (needs changes.filter)
@@ -241,7 +241,6 @@ export function rdpSource(o) {
       if (r.status !== 200 && !(ok && ok.includes(r.status))) { throw new RdpError(r.status, doc && doc.error); }
       return doc;
     }));
-  /** One page in the row form asked (Arrow only of a table whose can has arrow), read into the JSON page. */
   // PROTOCOL 4: GET {base}/tables/{name}/rows is the one read every host offers; it carries limit, cursor, offset and asOf (text). A read with
   // anything else (a filter, a sort, a group, columns, params, a sample ...) is the query document; over the bridge a read is always a query.
   const PLAIN = ['limit', 'cursor', 'offset', 'asOf'];
@@ -257,11 +256,11 @@ export function rdpSource(o) {
     const ask = (accept) => (get ? f(base + get, { method: 'GET', credentials: 'same-origin', headers: Object.assign({ Accept: accept }, o.headers) })
       : f(base + path, { method: 'POST', credentials: 'same-origin', headers: Object.assign({ Accept: accept, 'Content-Type': 'application/json' }, o.headers), body: JSON.stringify(query) }));
     return self.schema().then((s) => {
-      if (form !== 'ndjson' && !(s.can || []).includes('arrow')) { return one(); }
       if (form !== 'ndjson') {
-        const read = (bytes) => arrowLib(o.arrow).then((A) => rdpArrowPage(A, bytes));
-        if (bridge) { return bridge.request('POST', path, query, 'arrow').then(read); }
-        return ask(ARROW).then((r) => (r.status === 200 ? r.arrayBuffer().then((b) => read(new Uint8Array(b))) : failed(r)));
+        if (!(s.can || []).includes('arrow')) { return one(); }
+        const via = (bridge ? bridge.request('POST', path, query, 'arrow') : ask(ARROW).then((r) => (r.status === 200 ? r.arrayBuffer().then((b) => new Uint8Array(b)) : failed(r))))
+          .then((bytes) => arrowLib(o.arrow).then((A) => rdpArrowPage(A, bytes)));
+        return form === 'auto' ? via.catch(one) : via;
       }
       if (bridge) { return one(); }
       return ask('application/x-ndjson').then((r) => (r.status === 200 ? r.text().then(rdpNdjsonPage) : failed(r)));
@@ -354,11 +353,10 @@ export function rdpSource(o) {
         return self.page(q).then((p) => ({ values: p.rows.map((r) => (opts.counts ? { value: r[column], count: r.count } : { value: r[column] })), more: p.more }));
       });
     },
-    // the members a set filter offers: distinct (6.6) under the filter model's other columns
     members(column, q = {}) {
       return self.schema().then((s) => self.distinct(column, { limit: q.limit, filter: toRdpFilter(Object.assign({}, q.filterModel, { [column]: null }), { quickFilter: q.quickFilter, quickColumns: textCols(s), kinds: kindsOf(s) }) }));
     },
-    /** Every row the request matches: sort, filter and one level of grouping pushed down; the answer {rows, rowCount, notices, historical}. */
+    /** Every row the request matches: sort, filter and grouping pushed down; the answer {rows, rowCount, notices, historical}. */
     getRows(req) {
       req = rowRequest(req);
       return self.schema().then((s) => {

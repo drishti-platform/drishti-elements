@@ -267,3 +267,101 @@ test('the server-blocks row model is registered and the plain server model is un
   assert.ok(G.rowModelNames().includes('server'));
   assert.equal(G.rowModelProblems(new S.BlockServerRowModel({ datasource: { getRows: () => Promise.resolve({ rows: [] }) } })).length, 0);
 });
+
+// ---- the gate's fixes ---------------------------------------------------------------------------------------------------------------------------------------
+
+/** A source of n rows R0..: answers a range, the level's count with it; hook(req, answer) may answer another way. */
+const stub = (n, hook) => ({ calls: [], getRows(req) {
+  this.calls.push(req);
+  const a = { rows: Array.from({ length: Math.max(0, Math.min(req.endRow, n) - req.startRow) }, (_, i) => ({ id: 'R' + (req.startRow + i), v: req.startRow + i })), rowCount: n };
+  return hook ? hook(req, a) : Promise.resolve(a);
+} });
+
+test('M1: a live notice that names a row, a block or the level of a full level asks the level again', async () => {
+  for (const notice of [{ rows: ['R5'] }, { keys: [], blocks: [0] }, { keys: [] }]) {
+    const ds = stub(30), m = new S.BlockServerRowModel({ datasource: ds, blockSize: 10, fullBelow: 100 });
+    await settle(m);
+    assert.ok(m.isFull([]));
+    const n = ds.calls.length;
+    assert.notEqual(m.dataChanged(notice), 'nothing');
+    assert.ok(!m.isFull([]), 'the level is partial again');
+    await settle(m);
+    assert.ok(ds.calls.length > n, 'and asked again: ' + JSON.stringify(notice));
+  }
+  const ds = stub(30), m = new S.BlockServerRowModel({ datasource: ds, blockSize: 10, fullBelow: 100 });
+  await settle(m);
+  assert.equal(m.dataChanged({ rows: ['nobody'] }), 'nothing');
+  assert.ok(m.isFull([]), 'a notice for rows the level does not hold leaves it');
+});
+
+test('M2: a group-level request carries only the sorts the server accepts (dimension, childCount, a value column)', async () => {
+  const seen = [];
+  const f = d1Fetch(GROUP_ANSWER, [], seen);
+  const sort = [{ colId: 'notional', sort: 'desc' }, { colId: 'qty', sort: 'asc' }, { colId: 'productType', sort: 'asc' }, { colId: 'childCount', sort: 'desc' }, { colId: 'id', sort: 'asc' }];
+  const src = D.serverSideSource('u', { fetch: f, arrow: false });
+  const base = { sortModel: sort, rowGroupCols: ['productType', 'id'], valueCols: [{ colId: 'notional', aggFunc: 'sum' }] };
+  await src.getRows(Object.assign({ groupKeys: [] }, base));
+  assert.deepEqual(seen[0].body.sortModel.map((x) => x.colId), ['notional', 'productType', 'childCount']);
+  await src.getRows(Object.assign({ groupKeys: ['Swap', 'T1'] }, base));
+  assert.equal(seen[1].body.sortModel.length, 5, 'a leaf level keeps every sort');
+  assert.equal(src.capabilities.pivot, false);
+});
+
+test('M3: an answer without a rowCount leaves it undefined, so the model grows block by block', async () => {
+  const seen = [], rows = Array.from({ length: 3 }, (_, i) => ({ id: 'a' + i }));
+  const f = (url, init) => { seen.push(1); return Promise.resolve({ ok: true, status: 200, headers: { get: () => 'application/json' }, text: () => Promise.resolve(JSON.stringify({ rows: rows })) }); };
+  const a = await D.serverSideSource('u', { fetch: f, arrow: false }).getRows({});
+  assert.equal(a.rowCount, undefined);
+  assert.ok(!('rowCount' in a));
+  const b = await D.serverSideSource('u', { fetch: d1Fetch(GROUP_ANSWER, [], []), arrow: false }).getRows({});
+  assert.equal(b.rowCount, 3, 'a number the server sent is kept');
+});
+
+test('a level of more than 5,000 rows is read whole in requests of at most 5,000; blockSize is clamped to 5,000', async () => {
+  const ds = stub(12000), m = new S.BlockServerRowModel({ datasource: ds, blockSize: 100, fullBelow: 20000 });
+  await settle(m);
+  assert.ok(m.isFull([]));
+  assert.equal(m.rowCount(), 12000);
+  assert.ok(ds.calls.every((c) => c.endRow - c.startRow <= 5000), JSON.stringify(ds.calls.map((c) => [c.startRow, c.endRow])));
+  assert.equal(m.rowAt(11999).row.v, 11999);
+  assert.equal(new S.BlockServerRowModel({ datasource: stub(1), blockSize: 9999 }).blockSize, 5000);
+});
+
+test('S1: a failed read-whole is reported once and not retried; the first block still draws', async () => {
+  const ds = stub(30, (req, a) => (req.startRow > 0 ? Promise.reject(new Error('boom')) : Promise.resolve(a)));
+  const m = new S.BlockServerRowModel({ datasource: ds, blockSize: 10, fullBelow: 100 }), failed = [];
+  m.events.on('loadFailed', (e) => { if (e.block === 0) { failed.push(e); } });      // the read-whole's own failure (blocks 1 and 2 are asked too, and fail alike)
+  await settle(m);
+  const whole = () => ds.calls.filter((c) => c.startRow === 10 && c.endRow === 30).length;
+  await settle(m); await m.ensureRange(0, 5);
+  assert.equal(failed.length, 1);
+  assert.equal(failed[0].error.message, 'boom');
+  assert.ok(!m.isFull([]));
+  assert.equal(whole(), 1, 'the read-whole is not retried');
+  assert.equal(m.rowAt(0).row.v, 0);
+});
+
+test('S2: a refresh while a level is being read whole drops that read (its answer is not used)', async () => {
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  const ds = stub(30, (req, a) => (req.startRow > 0 ? gate.then(() => a) : Promise.resolve(a)));
+  const m = new S.BlockServerRowModel({ datasource: ds, blockSize: 10, fullBelow: 100 });
+  const first = m.ensureRange(0, 0);
+  await new Promise((r) => setTimeout(r, 5));
+  assert.ok(ds.calls.some((c) => c.startRow > 0), 'the rest of the level is being asked');
+  assert.ok(ds.calls.find((c) => c.startRow > 0).signal, 'with a signal that can abort it');
+  m.refresh({ keys: [] });
+  release();
+  await first;
+  await new Promise((r) => setTimeout(r, 5));
+  assert.ok(!m.isFull([]), 'the stale read did not make the level full');
+});
+
+test('S4: rdpSource in auto form falls back to JSON when the Arrow answer is not 200', async () => {
+  const h = host({ arrow: true }), inner = h.fetch;
+  const f = (url, init) => (/arrow/.test((init.headers || {}).Accept || '') ? Promise.resolve({ status: 406, text: () => Promise.resolve('{}') }) : inner(url, init));
+  const s = D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'trades', fetch: f, arrow: A });
+  const r = await s.getRows({ startRow: 0, endRow: 5 });
+  assert.equal(r.rows.length, 5);
+  assert.equal(r.rowCount, 48);
+});
