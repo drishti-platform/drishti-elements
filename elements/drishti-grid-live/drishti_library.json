@@ -15,7 +15,7 @@
     "elements/drishti-grid-live/drishti_grid-live.css"
   ],
   "budget": {
-    "js": 78000
+    "js": 82000
   },
   "entry": "src/drishti_index.js",
   "indexOrder": 2,

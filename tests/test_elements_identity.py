@@ -99,6 +99,10 @@ def only_added(then: str, now: str, elsewhere: frozenset = frozenset()) -> bool:
     import re
     # E07: serverSideSource's options grew (source, date, asOf, arrow, Arrow); the 3.6.0 line is the one before them
     now = re.sub(r"; source: string; date: string; asOf: string; arrow: boolean; Arrow: [^;}]+", " ", now)
+    # 3.8.1: the id of a record is a link to the full page: gridColumns takes the host's hrefOf and a record panel opens as a peek (hover, focus, long press); the 3.6.0 line is the one without them
+    now = re.sub(r", hrefOf\?: \(\(a0: \{ kind: string; id: string \}\) => string \| null\)", "", now)
+    now = now.replace("open(row: Record<string, any>, peeked?: boolean): void;", "open(row: Record<string, any>): void;")
+    now = now.replace("/** Opens a row's record panel (pinned: it docks beside the grid and stays until it is closed). */", "/** Opens a row's record panel. */")
     # M02a: register()'s options gained three optional fields; a line is the 3.6.0 line once they are taken out
     now = re.sub(r"(?:uses|provides|legacy): [^;]+; ", "", now)
     # the header of a declaration file names the library and the Elements version of its release: the baseline's 3.6.0 is this release's 3.7.0

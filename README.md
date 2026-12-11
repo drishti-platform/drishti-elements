@@ -106,7 +106,7 @@ cd dist/drishti-elements-<version> && python3 -m http.server 8765      # then op
 
 One version for every library, semantic versioning: `elements` in [elements/drishti_train.json](elements/drishti_train.json) (the index
 [elements/drishti_elements.json](elements/drishti_elements.json) is generated from it and from the libraries' manifests). This tree
-is **3.8.0 "Modular"**: the modular tree (the same behaviour, cut into libraries) and the grid's server row model II (`drishti-grid-server`). The nine old names stay for one more release; 3.9.0 removes them. What changed is in [CHANGELOG.md](CHANGELOG.md).
+is **3.8.1 "Modular"**: the modular tree (the same behaviour, cut into libraries) and the grid's server row model II (`drishti-grid-server`). The nine old names stay for one more release; 3.9.0 removes them. What changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Browser support
 

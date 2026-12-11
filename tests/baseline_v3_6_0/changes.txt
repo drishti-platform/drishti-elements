@@ -114,3 +114,4 @@ elements/drishti-graph/src/drishti_graph-chrome.js   # 3.7.0 gate: renderStatus 
 elements/drishti-data/src/drishti_arrow.js   # grid parity E07: a frame reads the server's table description (drishti.table: a key some records leave out reads undefined)
 elements/drishti-data/src/drishti_sources.js   # grid parity E07: serverSideSource learns the Arrow answer of /api/v1/pivot/blocks and sends source, date and asOf
 elements/drishti-data/src/drishti_rdp.js   # grid parity E07: rdpSource asks Arrow pages where can has arrow by default and gains members()
+elements/drishti-grid/drishti_grid.css   # 3.8.1: the record id is a link and the record panel a quick card (sheets.json re-recorded for this one sheet)

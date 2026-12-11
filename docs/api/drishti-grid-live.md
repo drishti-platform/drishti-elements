@@ -18,7 +18,7 @@
 
 The live set: live rows over a server table (windows, patches, versions), the record panel, live editing with undo, write-back and four eyes, and the LiveSetGrid that shows them
 
-Bundle `elements/drishti-grid-live/drishti_grid_live.js`, global `Drishti.elements.grid_live`, declarations `elements/drishti-grid-live/drishti-grid-live.d.ts`; layer 6, stability stable, since 3.7.0, bundle 75,760 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-live/drishti_grid_live.js`, global `Drishti.elements.grid_live`, declarations `elements/drishti-grid-live/drishti-grid-live.d.ts`; layer 6, stability stable, since 3.7.0, bundle 79,977 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -56,13 +56,14 @@ A server row as the grid's row: the record's fields, its key and its version.
 
 Returns `Object`.
 
-### `gridColumns(spec)`
+### `gridColumns(spec, hrefOf)`
 
 The declaration's columns as the grid's: the key pinned, a status drawn by its value, a list joined, the subtotal columns summed in groups.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `spec` | `Object` | the declaration as GET /live describes it |
+| `[hrefOf]` | `function({kind: string, id: string}): ?string` | the host's link hook: with it the id column is a link to the record's full page |
 
 Returns `Object[]`.
 
@@ -400,9 +401,20 @@ Groups the rows by a field (none: ungrouped); the subtotal columns follow the ti
 
 Returns `void`.
 
-#### `LiveSetGrid.open(row)`
+#### `LiveSetGrid.open(row, peeked)`
 
-Opens a row's record panel.
+Opens a row's record panel (pinned: it docks beside the grid and stays until it is closed).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `row` | `Object` | the grid's row |
+| `[peeked]` | `boolean` | the quick card of a hover, a focus or a long-press of the id: it floats over the grid (the grid does not move) and goes away when the pointer or the focus leaves; any use of it, or a click on a cell, pins it |
+
+Returns `void`.
+
+#### `LiveSetGrid.peek(row)`
+
+The quick card of a row: its record panel as a floating card. A panel the person pinned (clicked a cell, used the panel) is never replaced by a hover.
 
 | Parameter | Type | Meaning |
 |---|---|---|
