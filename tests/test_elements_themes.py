@@ -25,7 +25,7 @@ import pytest
 pytestmark = pytest.mark.static
 
 ROOT = Path(__file__).resolve().parents[1]
-LIST = json.loads((ROOT / "elements" / "drishti-kernel" / "src" / "drishti_themes.json").read_text(encoding="utf-8"))
+LIST = json.loads((ROOT / "elements" / "drishti-kernel" / "drishti_themes.json").read_text(encoding="utf-8"))
 IDS = [t["id"] for t in LIST["themes"]]
 SHEET = (ROOT / "css" / "drishti_tokens.css").read_text(encoding="utf-8")
 
