@@ -120,6 +120,8 @@
 .dsh-sw-terminal-green { background: linear-gradient(135deg, var(--d-swatch-terminal-green-ground) 50%, var(--d-swatch-terminal-green-mark) 50%); }
 .dsh-sw-terminal-crimson { background: linear-gradient(135deg, var(--d-swatch-terminal-crimson-ground) 50%, var(--d-swatch-terminal-crimson-mark) 50%); }
 .dsh-sw-terminal-blue { background: linear-gradient(135deg, var(--d-swatch-terminal-blue-ground) 50%, var(--d-swatch-terminal-blue-mark) 50%); }
+.dsh-sw-simple { background: linear-gradient(135deg, var(--d-swatch-simple-ground) 50%, var(--d-swatch-simple-mark) 50%); }
+.dsh-sw-simple-dark { background: linear-gradient(135deg, var(--d-swatch-simple-dark-ground) 50%, var(--d-swatch-simple-dark-mark) 50%); }
 .dsh-packs { width: 360px; max-width: 92vw; padding: 0; overflow: hidden; }
 .dsh-packs-h { display: flex; justify-content: space-between; align-items: baseline; padding: var(--d-sp-10_4) var(--d-sp-14_4) var(--d-sp-6_4); font-size: var(--d-fs-11_52); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--d-muted); }
 .dsh-fk { background: none; border: 0; padding: 0; color: var(--d-link); font: inherit; text-transform: none; letter-spacing: 0; font-weight: 500; cursor: pointer; }

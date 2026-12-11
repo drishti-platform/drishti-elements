@@ -18,7 +18,7 @@
 
 Small drawings and the canvas theme: tone and ramp colours, blend and fade, the sparkline, Explain's drawing, the figure tile and the formatter a spec's format names
 
-Bundle `elements/drishti-visual/drishti_visual.js`, global `Drishti.elements.visual`, declarations `elements/drishti-visual/drishti-visual.d.ts`; layer 2, stability stable, since 3.7.0, bundle 20,598 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-visual/drishti_visual.js`, global `Drishti.elements.visual`, declarations `elements/drishti-visual/drishti-visual.d.ts`; layer 2, stability stable, since 3.7.0, bundle 20,902 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

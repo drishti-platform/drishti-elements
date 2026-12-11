@@ -17,6 +17,18 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 3.9.0 (unreleased)
+
+**Two new themes, `simple` and `simple-dark`** (the look of the Rupaka studio mock-up: cool grey page, white panels, one blue accent, 1px hairlines, flat chrome, 8px panels). Each is one block of `css/drishti_tokens.css` and nothing else; the per-theme sheets (`themes/drishti-theme-simple.css`, `-simple-dark.css`) and the theme table are generated. Every text colour reads at 4.5:1 on its grounds (a small darkening of muted, ok and warn against the mock-up, and a dark label on the dark accent). Neither is the default (`terminal` stays).
+
+**One list of themes.** The build writes `elements/drishti-kernel/src/drishti_themes.json` (id, label, light or dark, menu order, the default) from the `@theme <id> "<label>" <position>` line before each theme block of the token sheet. Hosts read that file (the console's menu and allow-list, the server, the GenUI sample, the tests) instead of keeping a list of their own.
+
+**New tokens.** `--d-series-1..8` (chart colours; `visualTheme` draws its palette with them when a theme defines all eight, otherwise it keeps the palette computed from the theme's colours, so no other theme's charts change); `--d-ok-tint`, `--d-warn-tint`, `--d-bad-tint` (a status chip's ground, by default 14% of the status colour in every theme); `--d-cmd-bg`, `--d-cmd-ink` (the command strip); `--d-swatch-simple-*`, `--d-swatch-simple-dark-*`. Swatch classes `dsh-sw-simple`, `dsh-sw-simple-dark` in `drishti-views-shell`.
+
+The kernel bundle budget is 100,000 bytes (97.9 KB shipped, policy: shipped size + 2%, rounded up to 1,000): the generated theme table carries two more themes (each theme repeats the whole token set) and the three tints.
+
+The contrast guard covers the two themes and checks the series (each at 3:1 on the surface and the page ground, no two alike) and the tints (status and accent text on its tint at 4.5:1). The nine old names still stay for one more release (their removal is not part of this release).
+
 ## 3.8.1 (2026-12-11)
 
 **Entity ids open the full page at once.** `drishti-grid-live`: with the host's `hrefOf` hook the id column of a record grid is a real link (a click, a Ctrl/Cmd-click
