@@ -1420,7 +1420,7 @@ Returns `void`.
 | `[heading]` | `string` | a heading line instead of an item |
 | `[sep]` | `boolean` | a separator |
 | `[keep]` | `boolean` | the menu stays open after it runs (a member's check) |
-| `[input]` | `{placeholder: string, value: string, lines: boolean}` | an item with a field and an Apply button (lines: a pasted column's line breaks become commas) |
+| `[input]` | `{placeholder: string, value: string}` | an item with a field and an Apply button |
 
 ### `GridViewOptions` : `Object`
 

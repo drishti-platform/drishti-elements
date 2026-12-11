@@ -303,7 +303,7 @@ export function pivotMeasures(cols) {
  * @property {string} [heading] a heading line instead of an item
  * @property {boolean} [sep] a separator
  * @property {boolean} [keep] the menu stays open after it runs (a member's check)
- * @property {{placeholder: string, value: string, lines: boolean}} [input] an item with a field and an Apply button (lines: a pasted column's line breaks become commas)
+ * @property {{placeholder: string, value: string}} [input] an item with a field and an Apply button
  */
 
 /**

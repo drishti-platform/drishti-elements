@@ -119,3 +119,6 @@ elements/drishti-core/src/drishti_theme-table.js   # 3.9.0: generated from the t
 elements/drishti-core/src/drishti_visual.js   # 3.9.0: visualTheme's palette is the theme's --d-series-1..8 when it defines all eight (simple, simple-dark); every other theme keeps the computed palette
 elements/drishti-views-shell/drishti_views-shell.css   # 3.9.0: the swatches of the simple and simple-dark themes (sheets.json re-recorded for this sheet and the token sheet)
 elements/drishti-core/src/drishti_theme.js   # 3.9.0: the theme switch (chooseTheme, onThemeSaved, startTheme; setTheme calls the host's hook and keeps the menu's marks): Elements owns theme switching
+elements/drishti-grid/src/drishti_grid-ui.js   # 3.9.0: columnMenuItems offers "Is in a list" / "Is not in a list" (filter-in, filter-not-in) and parseValueList reads the pasted or typed values
+elements/drishti-grid/src/drishti_grid-actions.js   # 3.9.0: the two list filters run as a set filter (values / excluded)
+elements/drishti-grid/src/drishti_grid-dom.js   # 3.9.0: a menu field with input.lines turns a pasted column's line breaks into commas
