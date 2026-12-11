@@ -133,46 +133,46 @@
   ]
  },
  "drishti-views": {
-  "bundle": 303873,
-  "closure_css": 96930,
+  "bundle": 316594,
+  "closure_css": 103073,
   "closure_engine": 0,
-  "closure_js": 543119,
+  "closure_js": 589349,
   "parts": {
    "board": {
     "css": 3854,
-    "js": 26990
+    "js": 27558
    },
    "dense": {
     "css": 0,
-    "js": 7206
+    "js": 7629
    },
    "icons": {
     "css": 0,
-    "js": 181922
+    "js": 182209
    },
    "makers": {
     "css": 0,
-    "js": 57712
+    "js": 58832
    },
    "overlays": {
     "css": 5353,
-    "js": 26490
+    "js": 26965
    },
    "pages": {
     "css": 5394,
-    "js": 22603
+    "js": 23209
    },
    "shell": {
-    "css": 24617,
-    "js": 47242
+    "css": 24880,
+    "js": 47521
    },
    "tabletools": {
     "css": 0,
-    "js": 9694
+    "js": 10114
    },
    "threads": {
     "css": 3239,
-    "js": 29277
+    "js": 29838
    }
   },
   "requires": [

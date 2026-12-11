@@ -8,7 +8,7 @@
     "css/drishti_toast.css"
   ],
   "budget": {
-    "js": 100000
+    "js": 104000
   },
   "entry": "src/drishti_index.js",
   "indexOrder": 0,

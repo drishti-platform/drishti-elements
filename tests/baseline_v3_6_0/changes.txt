@@ -118,3 +118,4 @@ elements/drishti-grid/drishti_grid.css   # 3.8.1: the record id is a link and th
 elements/drishti-core/src/drishti_theme-table.js   # 3.9.0: generated from the token sheet: the simple and simple-dark themes and the three status tints (the table is not a 3.6.0 module body that may stay)
 elements/drishti-core/src/drishti_visual.js   # 3.9.0: visualTheme's palette is the theme's --d-series-1..8 when it defines all eight (simple, simple-dark); every other theme keeps the computed palette
 elements/drishti-views-shell/drishti_views-shell.css   # 3.9.0: the swatches of the simple and simple-dark themes (sheets.json re-recorded for this sheet and the token sheet)
+elements/drishti-core/src/drishti_theme.js   # 3.9.0: the theme switch (chooseTheme, onThemeSaved, startTheme; setTheme calls the host's hook and keeps the menu's marks): Elements owns theme switching
