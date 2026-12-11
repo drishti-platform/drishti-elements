@@ -18,7 +18,7 @@
    NAMES below, so a rename is one line; nothing here tests a contract or language level. Pure functions. */
 
 /** The ViewModel's names for linking and the clock: the only place this library spells them. */
-export const NAMES = { interact: 'interact', as: 'as', brush: 'brush', by: 'by', group: 'group', asOf: 'asOf', dataset: 'dataset' };
+export const NAMES = { interact: 'interact', as: 'as', brush: 'brush', by: 'by', group: 'group', asOf: 'asOf', entry: 'entry', dataset: 'dataset' };
 
 /** The group a panel joins when its mapping names none: the page's one group. */
 export const PAGE_GROUP = 'page';
@@ -49,11 +49,18 @@ export function readInteract(panel) {
 }
 
 /**
- * The dataset (data entry) a panel reads, by the view's own reference.
+ * The data entry a panel reads: the ViewModel's `PanelView.entry` (the compiler maps panel to base entry; the painter never infers it). A panel of an
+ * older view, with no such field, is read by its `data.dataset` reference.
  * @param {Object} panel
+ * @param {?string} [given] the host's own entry for a panel whose view carries none (used only then)
  * @returns {?string}
  */
-export function entryOf(panel) { return panel && panel.data && typeof panel.data[NAMES.dataset] === 'string' ? panel.data[NAMES.dataset] : null; }
+export function entryOf(panel, given) {
+  if (!panel) { return given || null; }
+  if (typeof panel[NAMES.entry] === 'string' && panel[NAMES.entry]) { return panel[NAMES.entry]; }
+  if (given) { return given; }
+  return panel.data && typeof panel.data[NAMES.dataset] === 'string' ? panel.data[NAMES.dataset] : null;
+}
 
 /**
  * The clock word of a panel's table: follow, fixed or a date (YYYY-MM-DD); null when the Sutra said nothing.

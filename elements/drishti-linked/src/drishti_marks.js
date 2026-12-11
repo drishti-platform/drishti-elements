@@ -13,29 +13,48 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The marks an answer carries: {version: {epoch, seq}, partial, cap, rowsSeen, thinned, rule, historical, stale}, read as given (the server says; the
-   browser never infers a mark from the rows it holds). A panel shows them in its status line, in words. An official or sign-off figure is refused when
-   an answer is partial or thinned, never cut (C1). Pure functions. */
+/* The marks an answer carries. The server's own are {partial, thinned, thinnedIn, thinnedOut, method, rule, cap, rowsSeen, cut, reason, why, order}, in
+   the answer's `marks` (/pivot/chart, /pivot/rows, the m4 detail); the page adds {version: {epoch, seq}, historical, stale, liveOnly, asOfNotices} beside
+   them. They are read as given: the browser never infers a mark from the rows it holds, and the server's `cut`, `rule` and `why` are words shown as
+   given, never re-worded. A panel shows them in its status line. An official or sign-off figure is refused when an answer is partial or thinned, never
+   cut (C1). Pure functions. */
+
+/** The names of the server's marks: the only place this library spells them (a renamed mark is one line). */
+export const MARK_NAMES = Object.freeze({
+  partial: 'partial', thinned: 'thinned', thinnedIn: 'thinnedIn', thinnedOut: 'thinnedOut', method: 'method', rule: 'rule', cap: 'cap', rowsSeen: 'rowsSeen',
+  cut: 'cut', reason: 'reason', why: 'why', order: 'order'
+});
+
+const text = (x) => (typeof x === 'string' ? x : null);
+const count = (x) => (typeof x === 'number' ? x : null);
 
 /**
  * The marks of an answer, normalised and frozen.
- * @param {?Object} a an answer ({version, partial, cap, rowsSeen, thinned, rule, historical, stale, asOfNotices?, liveOnly?})
- * @returns {Readonly<{version: ?{epoch: number, seq: number}, partial: boolean, cap: ?number, rowsSeen: ?number, thinned: boolean, rule: ?string, historical: boolean, stale: boolean, liveOnly: boolean, notices: string[]}>}
+ * @param {?Object} a an answer: the server's marks in `a.marks` (or the same names flat on `a`), and {version, historical, stale, liveOnly, asOfNotices?} on `a`
+ * @returns {Readonly<{version: ?{epoch: number, seq: number}, partial: boolean, cap: ?number, rowsSeen: ?number, cut: ?string, reason: ?string, why: ?string, order: ?string, thinned: boolean, thinnedIn: ?number, thinnedOut: ?number, method: ?string, rule: ?string, historical: boolean, stale: boolean, liveOnly: boolean, notices: string[]}>}
  */
 export function marksOf(a) {
   a = a || {};
+  const s = a.marks && typeof a.marks === 'object' ? a.marks : a, N = MARK_NAMES;
   const v = a.version && typeof a.version === 'object' ? { epoch: a.version.epoch, seq: a.version.seq } : null;
   return Object.freeze({
     version: v,
-    partial: !!a.partial,
-    cap: typeof a.cap === 'number' ? a.cap : null,
-    rowsSeen: typeof a.rowsSeen === 'number' ? a.rowsSeen : null,
-    thinned: !!a.thinned,
-    rule: typeof a.rule === 'string' ? a.rule : null,
+    partial: !!s[N.partial],
+    cap: count(s[N.cap]),
+    rowsSeen: count(s[N.rowsSeen]),
+    cut: text(s[N.cut]),
+    reason: text(s[N.reason]),
+    why: text(s[N.why]),
+    order: text(s[N.order]),
+    thinned: !!s[N.thinned],
+    thinnedIn: count(s[N.thinnedIn]),
+    thinnedOut: count(s[N.thinnedOut]),
+    method: text(s[N.method]),
+    rule: text(s[N.rule]),
     historical: !!a.historical,
     stale: !!a.stale,
     liveOnly: !!a.liveOnly,
-    notices: Array.isArray(a.asOfNotices) ? a.asOfNotices.map(String) : []
+    notices: Array.isArray(a.asOfNotices) ? a.asOfNotices.map(String) : (Array.isArray(a.notices) ? a.notices.map(String) : [])
   });
 }
 
@@ -58,15 +77,16 @@ export function sameVersion(a, b) { return !!a && !!b && a.epoch === b.epoch && 
 const nf = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
 /**
- * The marks in words, for a panel's status line (none when nothing is marked).
+ * The marks in words, for a panel's status line (none when nothing is marked). The server's `cut` and `rule` are the words of a partial and a thinned
+ * answer, as given; `why` (and `order`) stay on the marks for a tooltip.
  * @param {Object} m marksOf(...)
  * @returns {string[]}
  */
 export function markWords(m) {
   const out = [];
   if (m.liveOnly) { out.push('Live only'); }
-  if (m.partial) { out.push(m.rowsSeen !== null && m.cap !== null ? 'Partial: ' + nf(m.cap) + ' of ' + nf(m.rowsSeen) + ' rows' : 'Partial'); }
-  if (m.thinned) { out.push(m.rule ? 'Thinned (' + m.rule + ')' : 'Thinned'); }
+  if (m.partial) { out.push(m.cut || (m.rowsSeen !== null && m.cap !== null ? 'Partial: ' + nf(m.cap) + ' of ' + nf(m.rowsSeen) + ' rows' : 'Partial')); }
+  if (m.thinned) { out.push(m.rule || (m.thinnedIn !== null && m.thinnedOut !== null ? 'Thinned: ' + nf(m.thinnedIn) + ' points to ' + nf(m.thinnedOut) : 'Thinned')); }
   if (m.stale) { out.push('Stale'); }
   if (m.historical) { out.push('As of a past date'); }
   m.notices.forEach((n) => out.push(n));

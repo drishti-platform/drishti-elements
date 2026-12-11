@@ -21,7 +21,7 @@
    silently. The frame lives in the page: dispose() on sign-out or a change of identity. */
 import { ColumnTable } from '../../drishti-data-core/src/drishti_index.js';
 import { marksOf, withMarks } from './drishti_marks.js';
-import { bitsOf, treeKey, FilterRefused } from './drishti_contexts.js';
+import { bitsOf, treeKey, pruneTree } from './drishti_contexts.js';
 
 /** The proposed caps (C1 and the owner's decision of 2026-12-11): rows and bytes per entry, bytes per page. */
 export const LIMITS = { entryRows: 1000000, entryBytes: 64 * 1048576, pageBytes: 256 * 1048576 };
@@ -67,10 +67,16 @@ export class FrameView {
   get marks() { const s = this.frame.slotOf(this.entry); return s ? s.marks : marksOf(null); }
   /** @returns {string} held (every row is here, the frame filters) or windowed (pages; the server filters) */
   get mode() { const s = this.frame.slotOf(this.entry); return s ? s.mode : 'held'; }
-  /** @returns {{field: string, code: string}[]} the filter leaves the frame refused (a masked column) */
+  /** @returns {{field: string, code: string}[]} the filter leaves this view dropped, each alone (masked-column, or unknown-column: another entry's field) */
   get refused() { return this._refused.slice(); }
-  /** @returns {number} how many rows pass the filter among the rows held */
+  /** @returns {number} how many rows pass the filter among the rows held (rows in hand: for a count to SHOW, see heldCount) */
   get length() { return this.indices().length; }
+  /**
+   * The count of rows that may be shown as a count: only when the frame holds every row of the entry (not partial, not windowed, not let go). Otherwise
+   * null, and the count is the server's.
+   * @returns {?number}
+   */
+  get heldCount() { const s = this.frame.slotOf(this.entry); return s && s.table && s.mode === 'held' && !s.marks.partial ? this.length : null; }
 
   /**
    * Sets the filter (hide) and the highlight (mark) of this view. The change event fires when either differs from before.
@@ -81,7 +87,7 @@ export class FrameView {
     const fk = treeKey(f && f.filter), hk = treeKey(f && f.highlight);
     if (fk === this._fk && hk === this._hk) { return false; }
     this._filter = (f && f.filter) || null; this._highlight = (f && f.highlight) || null; this._fk = fk; this._hk = hk;
-    this._idx = null; this._hl = null;
+    this._idx = null; this._hl = null; this._refused = [];
     this._fire('filter');
     return true;
   }
@@ -98,7 +104,6 @@ export class FrameView {
   indices() {
     if (this._idx) { return this._idx; }
     const s = this.frame.slotOf(this.entry);
-    this._refused = [];
     if (!s || !s.table) { return (this._idx = new Uint32Array(0)); }
     this.frame._touch(s);
     let bits = null;
@@ -124,10 +129,9 @@ export class FrameView {
 
   /** @private */
   _bits(table, tree) {
-    try { return bitsOf(table, tree, { lenient: true }); } catch (e) {
-      if (e instanceof FilterRefused) { this._refused.push({ field: e.field, code: e.code }); return null; }
-      throw e;
-    }
+    const p = pruneTree(tree, (f) => { const v = table.vector(f); return !v ? 'unknown-column' : v.kind === 'masked' ? 'masked-column' : null; });
+    p.dropped.forEach((d) => { if (!this._refused.some((r) => r.field === d.field && r.code === d.code)) { this._refused.push(d); } });
+    return p.tree ? bitsOf(table, p.tree) : null;
   }
 
   /**
@@ -152,7 +156,7 @@ export class FrameView {
   /** @private */
   _fire(reason) { if (this._dead) { return; } const e = { reason: reason, length: this.length }; this._on.slice().forEach((fn) => fn(e)); }
   /** @private the frame says its data changed */
-  _data(reason) { this._idx = null; this._hl = null; this._fire(reason || 'data'); }
+  _data(reason) { this._idx = null; this._hl = null; this._refused = []; this._fire(reason || 'data'); }
 
   /**
    * Lets go of the view.
@@ -178,10 +182,23 @@ export class PageFrame {
   /**
    * Declares a data entry of the page.
    * @param {string} name
-   * @param {{key: ?string[], cap: ?number, detail: ?string, asOf: ?string, capabilities: ?Object}} [spec] key: the key columns; cap: the entry's row cap; asOf: follow | fixed | a date; capabilities: {asOf: false} for a table that cannot answer as-of
+   * @param {{key: ?string[], cap: ?number, detail: ?string, asOf: ?string, capabilities: ?Object, fields: ?string[], masked: ?string[]}} [spec] key: the key columns; cap: the entry's row cap; asOf: follow | fixed | a date; capabilities: {asOf: false} for a table that cannot answer as-of; fields, masked: the columns the entry has and the ones masked for this reader, when known before any rows are held (else the held table says)
    * @returns {PageFrame} this
    */
-  declare(name, spec) { this._entries.set(name, Object.assign({ key: [], cap: null, detail: 'auto', asOf: null, capabilities: null }, spec || {})); return this; }
+  declare(name, spec) { this._entries.set(name, Object.assign({ key: [], cap: null, detail: 'auto', asOf: null, capabilities: null, fields: null, masked: null }, spec || {})); return this; }
+
+  /**
+   * The columns of an entry as far as the frame knows: from the table it holds, else from what was declared. Null when unknown (a host table not yet read):
+   * a filter on it is then sent and the server's refusal is the drop.
+   * @param {string} name
+   * @returns {?{names: Set<string>, masked: Set<string>}}
+   */
+  columnsOf(name) {
+    const s = this.slotOf(name), spec = this._entries.get(name);
+    if (s && s.table) { const t = s.table; return { names: new Set(t.names), masked: new Set(t.names.filter((n) => t.vector(n).kind === 'masked')) }; }
+    if (spec && spec.fields) { return { names: new Set(spec.fields), masked: new Set(spec.masked || []) }; }
+    return null;
+  }
   /**
    * What was declared for an entry.
    * @param {string} name
@@ -212,10 +229,10 @@ export class PageFrame {
     if (table) {
       slot.bytes = table.bytes();
       slot.visible = Math.min(table.length, cap);
-      if (slot.bytes > this.limits.entryBytes) { slot.table = null; slot.visible = 0; slot.mode = 'windowed'; m = withMarks(m, { partial: true, cap: 0, rowsSeen: m.rowsSeen === null ? table.length : m.rowsSeen }); }
+      if (slot.bytes > this.limits.entryBytes) { slot.table = null; slot.visible = 0; slot.mode = 'windowed'; m = withMarks(m, { partial: true, cap: 0, rowsSeen: m.rowsSeen === null ? table.length : m.rowsSeen, cut: null, why: null }); }
       else {
         slot.table = table;
-        if (table.length > cap || m.partial) { slot.mode = 'windowed'; m = withMarks(m, { partial: true, cap: Math.min(cap, table.length), rowsSeen: m.rowsSeen === null ? table.length : m.rowsSeen }); }
+        if (table.length > cap || m.partial) { slot.mode = 'windowed'; m = withMarks(m, { partial: true, cap: Math.min(cap, table.length), rowsSeen: m.rowsSeen === null ? table.length : m.rowsSeen, cut: table.length > cap ? null : m.cut, why: table.length > cap ? null : m.why }); }
       }
     }
     slot.marks = m;

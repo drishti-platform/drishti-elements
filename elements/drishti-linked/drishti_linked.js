@@ -59,8 +59,7 @@
       }
       onChange(fn) { this._on.push(fn); return () => { this._on = this._on.filter((x) => x !== fn); }; }
       resolve(entry, word) {
-        if (!word) { return { mode: 'none', value: LIVE, pinned: false }; }
-        if (word === 'follow') { return { mode: 'follow', value: this._v, pinned: false }; }
+        if (!word || word === 'follow') { return { mode: 'follow', value: this._v, pinned: false }; }
         if (word === 'fixed') {
           if (!this._pins.has(entry)) { this._pins.set(entry, this._v); }
           return { mode: 'fixed', value: this._pins.get(entry), pinned: true };
@@ -68,7 +67,7 @@
         if (isDay(word)) { return { mode: 'date', value: normalizeAsOf({ date: word }), pinned: true }; }
         throw new Error('an as-of word that is not follow, fixed or a date: ' + word);
       }
-      follows(word) { return word === 'follow'; }
+      follows(word) { return !word || word === 'follow'; }
       liveOnly(entry, word, capabilities) {
         if (!capabilities || capabilities.asOf !== false) { return false; }
         const r = this.resolve(entry, word);
@@ -163,16 +162,31 @@
       if (vec.kind === 'masked') { throw new FilterRefused('masked-column', tree.field); }
       return columnBits(vec, leafTest(tree.op, tree.value));
     }
+    function pruneTree(tree, refuse) {
+      const dropped = [];
+      const walk = (t) => {
+        if (!t) { return null; }
+        if (t.and || t.or) {
+          const l = (t.and || t.or).map(walk);
+          if (t.and) { const k = l.filter(Boolean); return k.length === 0 ? null : k.length === 1 ? k[0] : { and: k }; }
+          return l.some((x) => !x) ? null : l.length === 1 ? l[0] : { or: l };
+        }
+        const code = refuse(t.field);
+        if (code) { if (!dropped.some((d) => d.field === t.field && d.code === code)) { dropped.push({ field: t.field, code: code }); } return null; }
+        return t;
+      };
+      return { tree: walk(tree), dropped: dropped };
+    }
     function fieldsOf(t, into) {
       const s = into || new Set();
       if (t) { if (t.and || t.or) { (t.and || t.or).forEach((x) => fieldsOf(x, s)); } else { s.add(t.field); } }
       return s;
     }
-    return { "keysContext": keysContext, "filterContext": filterContext, "rangeContext": rangeContext, "pickContext": pickContext, "isContext": isContext, "treeOf": treeOf, "andTrees": andTrees, "treeKey": treeKey, "FilterRefused": FilterRefused, "bitsOf": bitsOf, "fieldsOf": fieldsOf };
+    return { "keysContext": keysContext, "filterContext": filterContext, "rangeContext": rangeContext, "pickContext": pickContext, "isContext": isContext, "treeOf": treeOf, "andTrees": andTrees, "treeKey": treeKey, "FilterRefused": FilterRefused, "bitsOf": bitsOf, "pruneTree": pruneTree, "fieldsOf": fieldsOf };
   })();
   /* ---- src/drishti_interact.js ---- */
   __m["src/drishti_interact.js"] = (function () {
-    const NAMES = { interact: 'interact', as: 'as', brush: 'brush', by: 'by', group: 'group', asOf: 'asOf', dataset: 'dataset' };
+    const NAMES = { interact: 'interact', as: 'as', brush: 'brush', by: 'by', group: 'group', asOf: 'asOf', entry: 'entry', dataset: 'dataset' };
     const PAGE_GROUP = 'page';
     const DEFAULT_BRUSH = {
       grid: 'pick', table: 'pick', live: 'pick', chart: 'pick', bar: 'pick', pie: 'pick', heatmap: 'pick', pivot: 'pick', map: 'pick', tree: 'pick', ladder: 'pick', graph: 'pick',
@@ -189,26 +203,45 @@
       const brush = listenOnly ? null : (m[NAMES.brush] || DEFAULT_BRUSH[panel.kind] || null);
       return { joins: true, as: as, brush: brush, by: by, group: m[NAMES.group] || PAGE_GROUP, publishes: !listenOnly && !!brush };
     }
-    function entryOf(panel) { return panel && panel.data && typeof panel.data[NAMES.dataset] === 'string' ? panel.data[NAMES.dataset] : null; }
+    function entryOf(panel, given) {
+      if (!panel) { return given || null; }
+      if (typeof panel[NAMES.entry] === 'string' && panel[NAMES.entry]) { return panel[NAMES.entry]; }
+      if (given) { return given; }
+      return panel.data && typeof panel.data[NAMES.dataset] === 'string' ? panel.data[NAMES.dataset] : null;
+    }
     function clockWordOf(panel) { const w = panel && panel[NAMES.asOf]; return typeof w === 'string' && w ? w : null; }
     return { "NAMES": NAMES, "PAGE_GROUP": PAGE_GROUP, "DEFAULT_BRUSH": DEFAULT_BRUSH, "LISTEN_ONLY": LISTEN_ONLY, "readInteract": readInteract, "entryOf": entryOf, "clockWordOf": clockWordOf };
   })();
   /* ---- src/drishti_marks.js ---- */
   __m["src/drishti_marks.js"] = (function () {
+    const MARK_NAMES = Object.freeze({
+      partial: 'partial', thinned: 'thinned', thinnedIn: 'thinnedIn', thinnedOut: 'thinnedOut', method: 'method', rule: 'rule', cap: 'cap', rowsSeen: 'rowsSeen',
+      cut: 'cut', reason: 'reason', why: 'why', order: 'order'
+    });
+    const text = (x) => (typeof x === 'string' ? x : null);
+    const count = (x) => (typeof x === 'number' ? x : null);
     function marksOf(a) {
       a = a || {};
+      const s = a.marks && typeof a.marks === 'object' ? a.marks : a, N = MARK_NAMES;
       const v = a.version && typeof a.version === 'object' ? { epoch: a.version.epoch, seq: a.version.seq } : null;
       return Object.freeze({
         version: v,
-        partial: !!a.partial,
-        cap: typeof a.cap === 'number' ? a.cap : null,
-        rowsSeen: typeof a.rowsSeen === 'number' ? a.rowsSeen : null,
-        thinned: !!a.thinned,
-        rule: typeof a.rule === 'string' ? a.rule : null,
+        partial: !!s[N.partial],
+        cap: count(s[N.cap]),
+        rowsSeen: count(s[N.rowsSeen]),
+        cut: text(s[N.cut]),
+        reason: text(s[N.reason]),
+        why: text(s[N.why]),
+        order: text(s[N.order]),
+        thinned: !!s[N.thinned],
+        thinnedIn: count(s[N.thinnedIn]),
+        thinnedOut: count(s[N.thinnedOut]),
+        method: text(s[N.method]),
+        rule: text(s[N.rule]),
         historical: !!a.historical,
         stale: !!a.stale,
         liveOnly: !!a.liveOnly,
-        notices: Array.isArray(a.asOfNotices) ? a.asOfNotices.map(String) : []
+        notices: Array.isArray(a.asOfNotices) ? a.asOfNotices.map(String) : (Array.isArray(a.notices) ? a.notices.map(String) : [])
       });
     }
     function withMarks(marks, change) { return marksOf(Object.assign({}, marks, change)); }
@@ -217,8 +250,8 @@
     function markWords(m) {
       const out = [];
       if (m.liveOnly) { out.push('Live only'); }
-      if (m.partial) { out.push(m.rowsSeen !== null && m.cap !== null ? 'Partial: ' + nf(m.cap) + ' of ' + nf(m.rowsSeen) + ' rows' : 'Partial'); }
-      if (m.thinned) { out.push(m.rule ? 'Thinned (' + m.rule + ')' : 'Thinned'); }
+      if (m.partial) { out.push(m.cut || (m.rowsSeen !== null && m.cap !== null ? 'Partial: ' + nf(m.cap) + ' of ' + nf(m.rowsSeen) + ' rows' : 'Partial')); }
+      if (m.thinned) { out.push(m.rule || (m.thinnedIn !== null && m.thinnedOut !== null ? 'Thinned: ' + nf(m.thinnedIn) + ' points to ' + nf(m.thinnedOut) : 'Thinned')); }
       if (m.stale) { out.push('Stale'); }
       if (m.historical) { out.push('As of a past date'); }
       m.notices.forEach((n) => out.push(n));
@@ -230,19 +263,20 @@
       if (m.stale) { return 'the answer is stale: an official figure is not drawn from it'; }
       return null;
     }
-    return { "marksOf": marksOf, "withMarks": withMarks, "sameVersion": sameVersion, "markWords": markWords, "officialRefusal": officialRefusal };
+    return { "MARK_NAMES": MARK_NAMES, "marksOf": marksOf, "withMarks": withMarks, "sameVersion": sameVersion, "markWords": markWords, "officialRefusal": officialRefusal };
   })();
   /* ---- src/drishti_coordinator.js ---- */
   __m["src/drishti_coordinator.js"] = (function () {
     var readInteract = __m["src/drishti_interact.js"].readInteract, entryOf = __m["src/drishti_interact.js"].entryOf, clockWordOf = __m["src/drishti_interact.js"].clockWordOf, PAGE_GROUP = __m["src/drishti_interact.js"].PAGE_GROUP;
-    var isContext = __m["src/drishti_contexts.js"].isContext, treeOf = __m["src/drishti_contexts.js"].treeOf, andTrees = __m["src/drishti_contexts.js"].andTrees, treeKey = __m["src/drishti_contexts.js"].treeKey;
+    var isContext = __m["src/drishti_contexts.js"].isContext, treeOf = __m["src/drishti_contexts.js"].treeOf, andTrees = __m["src/drishti_contexts.js"].andTrees, treeKey = __m["src/drishti_contexts.js"].treeKey, fieldsOf = __m["src/drishti_contexts.js"].fieldsOf, pruneTree = __m["src/drishti_contexts.js"].pruneTree, keysContext = __m["src/drishti_contexts.js"].keysContext;
     var sameVersion = __m["src/drishti_marks.js"].sameVersion;
+    var selectionTopic = __lib("drishti-kernel").selectionTopic, filterTopic = __lib("drishti-kernel").filterTopic;
     class LinkCoordinator {
       constructor(o) {
         this.frame = o.frame; this.clock = o.clock || null;
         this.debounce = o.debounce === undefined ? 150 : o.debounce;
         this._schedule = o.schedule || ((fn, ms) => setTimeout(fn, ms)); this._cancel = o.cancel || ((h) => clearTimeout(h));
-        this.toWire = o.toWire || ((t) => t); this.fallback = o.fallback || null;
+        this.toWire = o.toWire || ((t) => t); this.fallback = o.fallback || null; this.bus = o.bus || null; this._models = new Map(); this._listeners = new Map();
         this._panels = new Map(); this._ctx = new Map(); this._seq = 0; this._timer = null; this._pending = new Set(); this._asked = new Map();
         this._ac = null; this._inflight = new Set(); this._stats = { asks: 0, reads: 0, aborted: 0, dropped: 0 };
         this._offClock = this.clock ? this.clock.onChange(() => this._step()) : null;
@@ -251,7 +285,7 @@
       register(panel, o) {
         o = o || {};
         const im = readInteract(panel) || (this.fallback ? readInteract({ id: panel.id, kind: panel.kind, interact: this.fallback }) : null);
-        const entry = o.entry || entryOf(panel);
+        const entry = entryOf(panel, o.entry);
         this._panels.set(panel.id, { panel: panel, im: im, entry: entry, view: o.view || null, ask: o.ask || null, onAnswer: o.onAnswer || null, clockWord: clockWordOf(panel) });
         return im;
       }
@@ -265,8 +299,14 @@
         if (!p || !p.im || !p.im.joins) { return { ok: false, reason: 'the panel is not linked' }; }
         if (!p.im.publishes) { return { ok: false, reason: 'the panel only listens' }; }
         if (!isContext(ctx)) { return { ok: false, reason: 'not a context' }; }
+        const cols = p.entry ? this.frame.columnsOf(p.entry) : null;
+        if (cols) {
+          const masked = Array.from(fieldsOf(treeOf(ctx, (this.frame.entry(p.entry) || {}).key))).filter((f) => cols.masked.has(f));
+          if (masked.length) { return { ok: false, reason: 'a brush by a masked field is refused: ' + masked.join(', ') }; }
+        }
         const g = this._group(p.im.group);
         g.set(id, ctx);
+        this._outward(p.im.group, id, ctx);
         this._changed(p.im.group);
         return { ok: true, reason: null };
       }
@@ -274,30 +314,58 @@
         const p = this._panels.get(id);
         if (!p || !p.im) { return false; }
         const g = this._ctx.get(p.im.group);
+        const had = g && g.get(id);
         if (!g || !g.delete(id)) { return false; }
+        this._outward(p.im.group, id, had && had.kind === 'keys' ? keysContext([]) : null);
         this._changed(p.im.group);
         return true;
       }
       clearGroup(group) {
         group = group || PAGE_GROUP;
         const g = this._ctx.get(group), n = g ? g.size : 0;
-        if (n) { g.clear(); this._changed(group); }
+        if (n) { const was = Array.from(g.entries()); g.clear(); was.forEach(([pid, c]) => this._outward(group, pid, c.kind === 'keys' ? keysContext([]) : null)); this._changed(group); }
         return n;
       }
       contexts(group) { const out = {}; (this._ctx.get(group || PAGE_GROUP) || new Map()).forEach((c, id) => { out[id] = c; }); return out; }
       filterFor(id) {
         const me = this._panels.get(id);
-        if (!me || !me.im || !me.im.joins) { return { filter: null, highlight: null, from: [] }; }
-        const spec = me.entry ? this.frame.entry(me.entry) : null, key = spec ? spec.key : [];
-        const f = [], h = [], from = [];
+        if (!me || !me.im || !me.im.joins) { return { filter: null, highlight: null, from: [], skipped: [] }; }
+        const cols = me.entry ? this.frame.columnsOf(me.entry) : null;
+        const refuse = (f) => (!cols ? null : cols.masked.has(f) ? 'masked-column' : cols.names.has(f) ? null : 'unknown-column');
+        const f = [], h = [], from = [], skipped = [];
         (this._ctx.get(me.im.group) || new Map()).forEach((ctx, pid) => {
           if (pid === id) { return; }
-          const tree = treeOf(ctx, key);
-          if (!tree) { return; }
+          const pub = this._panels.get(pid), spec = pub && pub.entry ? this.frame.entry(pub.entry) : null;
+          const tree = treeOf(ctx, spec ? spec.key : []);
+          if (!tree) { skipped.push({ from: pid, field: null, code: 'no-key' }); return; }
+          const pr = pruneTree(tree, refuse);
+          pr.dropped.forEach((d) => skipped.push({ from: pid, field: d.field, code: d.code }));
+          if (!pr.tree) { return; }
           from.push(pid);
-          (this._panels.get(pid).im.as === 'highlight' ? h : f).push(tree);
+          (pub.im.as === 'highlight' ? h : f).push(pr.tree);
         });
-        return { filter: andTrees(f), highlight: andTrees(h), from: from };
+        return { filter: andTrees(f), highlight: andTrees(h), from: from, skipped: skipped };
+      }
+      _outward(group, id, ctx) {
+        if (this.bus && ctx && ctx.kind === 'keys') { this.bus.emit(selectionTopic(group), { channel: group, ids: ctx.ids.slice(), source: id }); }
+      }
+      selectIds(channel, ids, source, o) {
+        const p = this._panels.get(source);
+        if (!p) { this.register({ id: source, kind: 'grid', interact: { as: 'filter', group: channel, brush: 'pick' } }, o); }
+        if (!ids || !ids.length) { this.clear(source); return { ok: true, reason: null }; }
+        return this.publish(source, keysContext(ids));
+      }
+      setFilterModel(channel, payload, source) {
+        const msg = Object.assign({ source: source }, payload);
+        this._models.set(channel, msg);
+        if (this.bus) { this.bus.emit(filterTopic(channel), msg); }
+        (this._listeners.get(channel) || []).slice().forEach((fn) => fn(msg));
+      }
+      onFilterModel(channel, fn) {
+        const l = this._listeners.get(channel) || [];
+        l.push(fn); this._listeners.set(channel, l);
+        if (this._models.has(channel)) { fn(this._models.get(channel)); }
+        return () => { this._listeners.set(channel, (this._listeners.get(channel) || []).filter((x) => x !== fn)); };
       }
       _group(name) { let g = this._ctx.get(name); if (!g) { g = new Map(); this._ctx.set(name, g); } return g; }
       _changed(group) {
@@ -367,7 +435,7 @@
         const f = this.filterFor(id), spec = p.entry ? this.frame.entry(p.entry) : null, word = this._word(p);
         if (this.clock && p.entry && this.clock.liveOnly(p.entry, word, spec && spec.capabilities)) { return; }
         const at = this.clock ? this.clock.resolve(p.entry, word).value : 'live';
-        const build = (version) => ({ panel: p.panel, entry: p.entry, filter: this.toWire(f.filter), highlight: this.toWire(f.highlight), asOf: at, snapshot: version, brush: seq, signal: ac.signal });
+        const build = (version) => ({ panel: p.panel, entry: p.entry, filter: this.toWire(f.filter), highlight: this.toWire(f.highlight), skipped: f.skipped, asOf: at, snapshot: version, brush: seq, signal: ac.signal });
         const once = async (version) => {
           this._stats.asks++;
           try { return await p.ask(build(version)); } catch (e) { if (ac.signal.aborted || (e && e.aborted)) { return null; } throw e; }
@@ -385,7 +453,7 @@
         if (stale) { a = Object.assign({}, a, { stale: true }); }
         this._asked.set(id, treeKey(f.filter) + '#' + treeKey(f.highlight));
         if (a.table || a.rows) { this.frame.ingest(p.entry, { query: f.filter ? { filter: f.filter } : null, asOf: at }, a); }
-        if (p.onAnswer) { p.onAnswer(a, { entry: p.entry, filter: f.filter, highlight: f.highlight, asOf: at, brush: seq }); }
+        if (p.onAnswer) { p.onAnswer(a, { entry: p.entry, filter: f.filter, highlight: f.highlight, skipped: f.skipped, asOf: at, brush: seq }); }
       }
       dispose() {
         this._abort();
@@ -400,7 +468,7 @@
   __m["src/drishti_page-frame.js"] = (function () {
     var ColumnTable = __lib("drishti-data-core").ColumnTable;
     var marksOf = __m["src/drishti_marks.js"].marksOf, withMarks = __m["src/drishti_marks.js"].withMarks;
-    var bitsOf = __m["src/drishti_contexts.js"].bitsOf, treeKey = __m["src/drishti_contexts.js"].treeKey, FilterRefused = __m["src/drishti_contexts.js"].FilterRefused;
+    var bitsOf = __m["src/drishti_contexts.js"].bitsOf, treeKey = __m["src/drishti_contexts.js"].treeKey, pruneTree = __m["src/drishti_contexts.js"].pruneTree;
     const LIMITS = { entryRows: 1000000, entryBytes: 64 * 1048576, pageBytes: 256 * 1048576 };
     const MAX_SLOTS_PER_ENTRY = 2;
     function tableOf(a) {
@@ -428,11 +496,12 @@
       get mode() { const s = this.frame.slotOf(this.entry); return s ? s.mode : 'held'; }
       get refused() { return this._refused.slice(); }
       get length() { return this.indices().length; }
+      get heldCount() { const s = this.frame.slotOf(this.entry); return s && s.table && s.mode === 'held' && !s.marks.partial ? this.length : null; }
       setFilter(f) {
         const fk = treeKey(f && f.filter), hk = treeKey(f && f.highlight);
         if (fk === this._fk && hk === this._hk) { return false; }
         this._filter = (f && f.filter) || null; this._highlight = (f && f.highlight) || null; this._fk = fk; this._hk = hk;
-        this._idx = null; this._hl = null;
+        this._idx = null; this._hl = null; this._refused = [];
         this._fire('filter');
         return true;
       }
@@ -441,7 +510,6 @@
       indices() {
         if (this._idx) { return this._idx; }
         const s = this.frame.slotOf(this.entry);
-        this._refused = [];
         if (!s || !s.table) { return (this._idx = new Uint32Array(0)); }
         this.frame._touch(s);
         let bits = null;
@@ -460,10 +528,9 @@
         return b;
       }
       _bits(table, tree) {
-        try { return bitsOf(table, tree, { lenient: true }); } catch (e) {
-          if (e instanceof FilterRefused) { this._refused.push({ field: e.field, code: e.code }); return null; }
-          throw e;
-        }
+        const p = pruneTree(tree, (f) => { const v = table.vector(f); return !v ? 'unknown-column' : v.kind === 'masked' ? 'masked-column' : null; });
+        p.dropped.forEach((d) => { if (!this._refused.some((r) => r.field === d.field && r.code === d.code)) { this._refused.push(d); } });
+        return p.tree ? bitsOf(table, p.tree) : null;
       }
       row(i) { const t = this.table; return t ? t.rowView(i) : null; }
       on(type, fn) {
@@ -472,7 +539,7 @@
         return () => { this._on = this._on.filter((x) => x !== fn); };
       }
       _fire(reason) { if (this._dead) { return; } const e = { reason: reason, length: this.length }; this._on.slice().forEach((fn) => fn(e)); }
-      _data(reason) { this._idx = null; this._hl = null; this._fire(reason || 'data'); }
+      _data(reason) { this._idx = null; this._hl = null; this._refused = []; this._fire(reason || 'data'); }
       dispose() { this._dead = true; this._on = []; this.frame._drop(this); }
     }
     class PageFrame {
@@ -482,7 +549,13 @@
         this.reader = o.reader || null;
         this._entries = new Map(); this._slots = new Map(); this._current = new Map(); this._views = new Set(); this._tick = 0; this._dead = false;
       }
-      declare(name, spec) { this._entries.set(name, Object.assign({ key: [], cap: null, detail: 'auto', asOf: null, capabilities: null }, spec || {})); return this; }
+      declare(name, spec) { this._entries.set(name, Object.assign({ key: [], cap: null, detail: 'auto', asOf: null, capabilities: null, fields: null, masked: null }, spec || {})); return this; }
+      columnsOf(name) {
+        const s = this.slotOf(name), spec = this._entries.get(name);
+        if (s && s.table) { const t = s.table; return { names: new Set(t.names), masked: new Set(t.names.filter((n) => t.vector(n).kind === 'masked')) }; }
+        if (spec && spec.fields) { return { names: new Set(spec.fields), masked: new Set(spec.masked || []) }; }
+        return null;
+      }
       entry(name) { return this._entries.get(name) || null; }
       entries() { return Array.from(this._entries.keys()); }
       ingest(name, request, answer) {
@@ -496,10 +569,10 @@
         if (table) {
           slot.bytes = table.bytes();
           slot.visible = Math.min(table.length, cap);
-          if (slot.bytes > this.limits.entryBytes) { slot.table = null; slot.visible = 0; slot.mode = 'windowed'; m = withMarks(m, { partial: true, cap: 0, rowsSeen: m.rowsSeen === null ? table.length : m.rowsSeen }); }
+          if (slot.bytes > this.limits.entryBytes) { slot.table = null; slot.visible = 0; slot.mode = 'windowed'; m = withMarks(m, { partial: true, cap: 0, rowsSeen: m.rowsSeen === null ? table.length : m.rowsSeen, cut: null, why: null }); }
           else {
             slot.table = table;
-            if (table.length > cap || m.partial) { slot.mode = 'windowed'; m = withMarks(m, { partial: true, cap: Math.min(cap, table.length), rowsSeen: m.rowsSeen === null ? table.length : m.rowsSeen }); }
+            if (table.length > cap || m.partial) { slot.mode = 'windowed'; m = withMarks(m, { partial: true, cap: Math.min(cap, table.length), rowsSeen: m.rowsSeen === null ? table.length : m.rowsSeen, cut: table.length > cap ? null : m.cut, why: table.length > cap ? null : m.why }); }
           }
         }
         slot.marks = m;
@@ -559,7 +632,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "NAMES": __m["src/drishti_interact.js"].NAMES, "PAGE_GROUP": __m["src/drishti_interact.js"].PAGE_GROUP, "DEFAULT_BRUSH": __m["src/drishti_interact.js"].DEFAULT_BRUSH, "readInteract": __m["src/drishti_interact.js"].readInteract, "entryOf": __m["src/drishti_interact.js"].entryOf, "clockWordOf": __m["src/drishti_interact.js"].clockWordOf, "keysContext": __m["src/drishti_contexts.js"].keysContext, "filterContext": __m["src/drishti_contexts.js"].filterContext, "rangeContext": __m["src/drishti_contexts.js"].rangeContext, "pickContext": __m["src/drishti_contexts.js"].pickContext, "isContext": __m["src/drishti_contexts.js"].isContext, "treeOf": __m["src/drishti_contexts.js"].treeOf, "andTrees": __m["src/drishti_contexts.js"].andTrees, "treeKey": __m["src/drishti_contexts.js"].treeKey, "bitsOf": __m["src/drishti_contexts.js"].bitsOf, "fieldsOf": __m["src/drishti_contexts.js"].fieldsOf, "FilterRefused": __m["src/drishti_contexts.js"].FilterRefused, "marksOf": __m["src/drishti_marks.js"].marksOf, "withMarks": __m["src/drishti_marks.js"].withMarks, "sameVersion": __m["src/drishti_marks.js"].sameVersion, "markWords": __m["src/drishti_marks.js"].markWords, "officialRefusal": __m["src/drishti_marks.js"].officialRefusal, "PageClock": __m["src/drishti_clock.js"].PageClock, "PageFrame": __m["src/drishti_page-frame.js"].PageFrame, "FrameView": __m["src/drishti_page-frame.js"].FrameView, "LIMITS": __m["src/drishti_page-frame.js"].LIMITS, "slotKey": __m["src/drishti_page-frame.js"].slotKey, "LinkCoordinator": __m["src/drishti_coordinator.js"].LinkCoordinator };
+    return { "NAMES": __m["src/drishti_interact.js"].NAMES, "PAGE_GROUP": __m["src/drishti_interact.js"].PAGE_GROUP, "DEFAULT_BRUSH": __m["src/drishti_interact.js"].DEFAULT_BRUSH, "readInteract": __m["src/drishti_interact.js"].readInteract, "entryOf": __m["src/drishti_interact.js"].entryOf, "clockWordOf": __m["src/drishti_interact.js"].clockWordOf, "keysContext": __m["src/drishti_contexts.js"].keysContext, "filterContext": __m["src/drishti_contexts.js"].filterContext, "rangeContext": __m["src/drishti_contexts.js"].rangeContext, "pickContext": __m["src/drishti_contexts.js"].pickContext, "isContext": __m["src/drishti_contexts.js"].isContext, "treeOf": __m["src/drishti_contexts.js"].treeOf, "andTrees": __m["src/drishti_contexts.js"].andTrees, "treeKey": __m["src/drishti_contexts.js"].treeKey, "bitsOf": __m["src/drishti_contexts.js"].bitsOf, "fieldsOf": __m["src/drishti_contexts.js"].fieldsOf, "pruneTree": __m["src/drishti_contexts.js"].pruneTree, "FilterRefused": __m["src/drishti_contexts.js"].FilterRefused, "MARK_NAMES": __m["src/drishti_marks.js"].MARK_NAMES, "marksOf": __m["src/drishti_marks.js"].marksOf, "withMarks": __m["src/drishti_marks.js"].withMarks, "sameVersion": __m["src/drishti_marks.js"].sameVersion, "markWords": __m["src/drishti_marks.js"].markWords, "officialRefusal": __m["src/drishti_marks.js"].officialRefusal, "PageClock": __m["src/drishti_clock.js"].PageClock, "PageFrame": __m["src/drishti_page-frame.js"].PageFrame, "FrameView": __m["src/drishti_page-frame.js"].FrameView, "LIMITS": __m["src/drishti_page-frame.js"].LIMITS, "slotKey": __m["src/drishti_page-frame.js"].slotKey, "LinkCoordinator": __m["src/drishti_coordinator.js"].LinkCoordinator };
   })();
   return Object.freeze(Object.assign({ library: "drishti-linked", version: "3.9.0" }, __m["src/drishti_index.js"]));
 });

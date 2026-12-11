@@ -21,6 +21,8 @@ import assert from 'node:assert/strict';
 import * as L from '../../elements/drishti-linked/src/drishti_index.js';
 import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
 import { EventBus } from '../../elements/drishti-kernel/src/drishti_index.js';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const DESKS = ['Rates', 'Credit', 'FX', 'Equity'];
 function rows(n) { const out = []; for (let i = 0; i < n; i++) { out.push({ id: 'T-' + i, desk: DESKS[i % 4], qty: i % 10 }); } return out; }
@@ -89,12 +91,22 @@ test('a tree selects rows by bitmap; a masked column is refused, an unknown one 
   assert.throws(() => L.bitsOf(m, { field: 'secret', op: 'gt', value: 3 }, { lenient: true }), (e) => e instanceof L.FilterRefused && e.code === 'masked-column');
 });
 
+/** the shape the server writes on /pivot/chart, /pivot/rows and the m4 detail (ScaleMarks.toMap) */
+const SERVER_MARKS = { partial: true, cap: 1000000, rowsSeen: 4200000, cut: 'only the first 1000000 of 4200000 rows are shown', reason: 'row-cap', why: 'a request returns at most 1000000 rows (the row cap)', order: 'ORDER BY ALL NULLS LAST', thinned: true, thinnedIn: 7449, thinnedOut: 1500, method: 'lttb', rule: '7449 points thinned to 1500 (lttb)' };
+
 test('marks are read from the answer, in words; an official figure is refused, never cut', () => {
-  const m = L.marksOf({ version: { epoch: 1, seq: 9 }, partial: true, cap: 1000000, rowsSeen: 4200000, thinned: true, rule: 'm4', stale: true, historical: true, asOfNotices: ['Marks are from 2026-11-20'] });
-  assert.deepEqual(L.markWords(m), ['Partial: 1,000,000 of 4,200,000 rows', 'Thinned (m4)', 'Stale', 'As of a past date', 'Marks are from 2026-11-20']);
+  const m = L.marksOf({ version: { epoch: 1, seq: 9 }, stale: true, historical: true, asOfNotices: ['Marks are from 2026-11-20'], marks: SERVER_MARKS });
+  assert.deepEqual(L.markWords(m), [SERVER_MARKS.cut, SERVER_MARKS.rule, 'Stale', 'As of a past date', 'Marks are from 2026-11-20']);
+  assert.equal(L.markWords(m)[0], 'only the first 1000000 of 4200000 rows are shown', 'the server\'s words, as given');
   assert.ok(Object.isFrozen(m));
   assert.deepEqual(L.markWords(L.marksOf(null)), []);
   assert.deepEqual(L.markWords(L.marksOf({ liveOnly: true })), ['Live only']);
+  assert.deepEqual(L.markWords(L.withMarks(m, { stale: false })), [SERVER_MARKS.cut, SERVER_MARKS.rule, 'As of a past date', 'Marks are from 2026-11-20'], 'withMarks keeps the server\'s words');
+  assert.deepEqual(Object.keys(L.MARK_NAMES).sort(), Object.keys(SERVER_MARKS).sort(), 'ONE names object holds exactly the server\'s twelve names');
+  ['partial', 'cap', 'rowsSeen', 'cut', 'reason', 'why', 'order', 'thinned', 'thinnedIn', 'thinnedOut', 'method', 'rule'].forEach((k) => assert.deepEqual(m[k], SERVER_MARKS[k], k));
+  assert.deepEqual(L.marksOf({ partial: true, cap: 5, rowsSeen: 9 }).cap, 5, 'the same names flat on an answer are read too');
+  assert.deepEqual(L.markWords(L.marksOf({ marks: { partial: true, cap: 5, rowsSeen: 9 } })), ['Partial: 5 of 9 rows'], 'no cut words: the counts');
+  assert.deepEqual(L.markWords(L.marksOf({ marks: { thinned: true, thinnedIn: 7449, thinnedOut: 1500 } })), ['Thinned: 7,449 points to 1,500']);
   assert.match(L.officialRefusal(m), /partial/);
   assert.match(L.officialRefusal(L.marksOf({ thinned: true })), /thinned/);
   assert.equal(L.officialRefusal(L.marksOf({ version: { epoch: 1, seq: 1 } })), null);
@@ -109,7 +121,7 @@ test('the page clock: follow, fixed, a date; one change event; the control\'s bu
   clock.onChange((e) => seen.push(e));
   assert.equal(clock.value, 'live');
   assert.equal(clock.resolve('t', 'follow').value, 'live');
-  assert.deepEqual(clock.resolve('t', null), { mode: 'none', value: 'live', pinned: false });
+  assert.deepEqual(clock.resolve('t', null), { mode: 'follow', value: 'live', pinned: false }, 'a Sutra that says nothing follows');
   const fixed = clock.resolve('t', 'fixed');
   assert.equal(fixed.pinned, true);
   bus.emit('asof.changed', { value: { date: '2026-11-20' } });
@@ -121,10 +133,11 @@ test('the page clock: follow, fixed, a date; one change event; the control\'s bu
   assert.equal(clock.resolve('t', 'fixed').value, 'live');                             // pinned where it was first read
   assert.deepEqual(clock.resolve('t', '2026-12-01'), { mode: 'date', value: { date: '2026-12-01' }, pinned: true });
   assert.throws(() => clock.resolve('t', 'yesterday'));
-  assert.ok(clock.follows('follow') && !clock.follows('fixed') && !clock.follows(null));
+  assert.ok(clock.follows('follow') && !clock.follows('fixed') && clock.follows(null) && !clock.follows('2026-12-01'));
   assert.equal(clock.liveOnly('t', 'follow', { asOf: false }), true);
   assert.equal(clock.liveOnly('t', 'follow', { asOf: true }), false);
   assert.equal(clock.liveOnly('t', 'follow'), false);
+  assert.equal(clock.liveOnly('t', null, { asOf: false }), true, 'no word on a past clock: live only, never today\'s rows unmarked');
   assert.equal(clock.liveOnly('x', '2026-12-01', { asOf: false }), true);
   clock.set('live');
   assert.equal(clock.liveOnly('t', 'follow', { asOf: false }), false);               // live: nothing to refuse
@@ -404,6 +417,190 @@ test('a quick stepping of the clock aborts the read in flight', async () => {
   p.clock.set({ date: '2026-11-19' });
   assert.ok(sigs[0].aborted);
   p.c.dispose();
+});
+
+/** a table whose `qty` is masked for this reader */
+function maskedTable(n) { const t = table(n); return new D.ColumnTable(['id', 'desk', 'qty'], [t.vector('id'), t.vector('desk'), new D.MaskedVector(t.vector('qty'), new Uint8Array(n).fill(1), null)]); }
+function coord(frame) { const tm = timers(); return { tm, c: new L.LinkCoordinator({ frame: frame, schedule: tm.set, cancel: tm.cancel }) }; }
+const answerOf = () => Promise.resolve({ value: 1, version: { epoch: 1, seq: 1 } });
+
+test('S0 fault 1: one refused leaf drops only that leaf, per panel, and says so', () => {
+  const f = new L.PageFrame().declare('trades', {});
+  f.ingest('trades', {}, { table: maskedTable(40) });
+  const v = f.view('trades');
+  v.setFilter({ filter: { and: [{ field: 'desk', op: 'eq', value: 'Rates' }, { field: 'qty', op: 'gt', value: 3 }] } });
+  assert.equal(v.length, 10, 'the valid leaf still filters');
+  assert.deepEqual(v.refused, [{ field: 'qty', code: 'masked-column' }]);
+  v.setFilter({ filter: { or: [{ field: 'desk', op: 'eq', value: 'Rates' }, { field: 'qty', op: 'gt', value: 3 }] } });
+  assert.equal(v.length, 40, 'an or holding a leaf that cannot apply passes every row (never zero rows)');
+  v.setFilter({ filter: { and: [{ field: 'qty', op: 'gt', value: 3 }, { field: 'nope', op: 'eq', value: 1 }] } });
+  assert.equal(v.length, 40);
+  assert.deepEqual(v.refused.map((r) => r.code).sort(), ['masked-column', 'unknown-column']);
+  const p = L.pruneTree({ and: [{ field: 'a', op: 'eq', value: 1 }, { or: [{ field: 'b', op: 'eq', value: 1 }, { field: 'a', op: 'eq', value: 2 }] }] }, (x) => (x === 'b' ? 'masked-column' : null));
+  assert.deepEqual(p.tree, { field: 'a', op: 'eq', value: 1 });
+  assert.deepEqual(p.dropped, [{ field: 'b', code: 'masked-column' }]);
+});
+
+test('S0 fault 2: a masked leaf is not sent to the server; it is ignored and reported, per panel; a brush by a masked field is refused at publish', async () => {
+  const f = new L.PageFrame().declare('book', { key: ['id'] }).declare('trades', { key: ['id'] });
+  f.ingest('book', {}, { table: table(100), version: { epoch: 1, seq: 1 } });
+  f.ingest('trades', {}, { table: maskedTable(100), version: { epoch: 1, seq: 1 } });
+  const { c } = coord(f), asks = [];
+  const pub = panel('pub', 'chart', { as: 'filter', brush: 'pick', by: ['desk'] }), open = panel('open', 'grid', { as: 'filter' }), shut = panel('shut', 'grid', { as: 'filter' });
+  const ask = (id) => (r) => { asks.push([id, r]); return answerOf(); };
+  c.register(pub, { entry: 'book', view: f.view('book', { id: 'pub' }) });
+  c.register(open, { entry: 'book', view: f.view('book', { id: 'open' }), ask: ask('open') });
+  c.register(shut, { entry: 'trades', view: f.view('trades', { id: 'shut' }), ask: ask('shut') });
+  assert.equal(c.publish('pub', L.filterContext({ and: [{ field: 'desk', op: 'eq', value: 'Rates' }, { field: 'qty', op: 'gt', value: 3 }] })).ok, true);
+  await c.flush();
+  const o = asks.find((a) => a[0] === 'open')[1], s = asks.find((a) => a[0] === 'shut')[1];
+  assert.deepEqual(o.filter, { and: [{ field: 'desk', op: 'eq', value: 'Rates' }, { field: 'qty', op: 'gt', value: 3 }] }, 'a panel that can read qty gets the leaf');
+  assert.deepEqual(s.filter, { field: 'desk', op: 'eq', value: 'Rates' }, 'the masked leaf is not sent for the panel that cannot');
+  assert.deepEqual(s.skipped, [{ from: 'pub', field: 'qty', code: 'masked-column' }]);
+  assert.deepEqual(o.skipped, []);
+  assert.equal(f.view('trades').length, 100);
+  // a brush by a masked field is refused where it is made
+  c.register(panel('mk', 'chart', { as: 'filter', brush: 'x', by: ['qty'] }), { entry: 'trades' });
+  assert.deepEqual(c.publish('mk', L.rangeContext('qty', 1, 5)), { ok: false, reason: 'a brush by a masked field is refused: qty' });
+  assert.deepEqual(c.contexts().mk, undefined);
+  assert.equal(c.publish('mk', L.pickContext(['desk'], [['FX']])).ok, true);
+  c.dispose();
+});
+
+test('S0 fault 3: a keys brush is resolved with the PUBLISHER\'s key, and applies only where the listener\'s entry has those fields', async () => {
+  const f = new L.PageFrame().declare('book', { key: ['id'] }).declare('legs', { key: ['leg'] }).declare('other', { key: ['k'], fields: ['k', 'desk'] });
+  f.ingest('book', {}, { table: table(20) });
+  f.ingest('legs', {}, { table: D.ColumnTable.fromRows(rows(20).map((r, i) => ({ leg: 'L-' + i, id: r.id, desk: r.desk }))) });
+  f.ingest('other', {}, { table: D.ColumnTable.fromRows([{ k: 1, desk: 'FX' }]) });
+  const { c } = coord(f);
+  c.register(panel('b', 'grid', { as: 'filter' }), { entry: 'book', view: f.view('book') });
+  c.register(panel('l', 'grid', { as: 'filter' }), { entry: 'legs', view: f.view('legs', { id: 'l' }) });
+  c.register(panel('o', 'grid', { as: 'filter' }), { entry: 'other', view: f.view('other', { id: 'o' }) });
+  c.publish('b', L.keysContext(['T-1', 'T-2']));
+  const fl = c.filterFor('l');
+  assert.deepEqual(fl.filter, { field: 'id', op: 'in', value: ['T-1', 'T-2'] }, 'the publisher\'s key (id), not the listener\'s (leg)');
+  assert.equal(f.view('legs', { id: 'x' }).length, 20);
+  const fo = c.filterFor('o');
+  assert.equal(fo.filter, null, 'entry other has no id column: the brush is dropped for it');
+  assert.deepEqual(fo.skipped, [{ from: 'b', field: 'id', code: 'unknown-column' }]);
+  assert.deepEqual(fo.from, []);
+  c.register(panel('n', 'grid', { as: 'filter' }), { entry: 'nokey' });                // a publisher whose entry has no key columns
+  c.publish('n', L.keysContext(['x']));
+  assert.deepEqual(c.filterFor('b').skipped, [{ from: 'n', field: null, code: 'no-key' }]);
+  c.dispose();
+});
+
+test('E4: an entry whose columns are not known yet is sent every leaf (the server\'s refusal is the same drop)', () => {
+  const f = new L.PageFrame().declare('book', { key: ['id'] }).declare('host', {});
+  f.ingest('book', {}, { table: table(10) });
+  const { c } = coord(f);
+  c.register(panel('b', 'grid', { as: 'filter' }), { entry: 'book' });
+  c.register(panel('h', 'grid', { as: 'filter' }), { entry: 'host' });
+  c.publish('b', L.keysContext(['T-1']));
+  assert.deepEqual(c.filterFor('h'), { filter: { field: 'id', op: 'in', value: ['T-1'] }, highlight: null, from: ['b'], skipped: [] });
+  c.dispose();
+});
+
+test('E3: a clock step reads an entry that says nothing, and a panel left out of linking (as none); a past clock shows "live only", never today\'s rows unmarked', async () => {
+  const reads = [];
+  const reader = (r) => { reads.push(r); return Promise.resolve({ rows: rows(7), version: { epoch: 1, seq: 11 } }); };
+  const p = page({ reader: reader });                                                  // the entry declares no as-of word
+  p.clock.set({ date: '2026-11-20' });
+  await p.c.flush();
+  assert.equal(reads.length, 1, 'no word follows the clock');
+  assert.deepEqual(reads[0].asOf, { date: '2026-11-20' });
+  assert.ok(p.asks.some((a) => a[0] === 'off'), 'a panel with interact none is still re-asked at the new date');
+  p.c.dispose();
+  const q = page({ reader: reader, entry: { capabilities: { asOf: false } } });
+  q.clock.set({ date: '2026-11-20' });
+  await q.c.flush();
+  assert.equal(reads.length, 1);
+  assert.equal(q.frame.slotOf('trades').marks.liveOnly, true);
+  assert.equal(q.asks.length, 0);
+  q.c.dispose();
+});
+
+test('E2: the entry is read from the view\'s PanelView.entry; the host\'s guess is used only when the field is absent', () => {
+  const f = new L.PageFrame().declare('a', {}).declare('b', {}).declare('c', {});
+  const { c } = coord(f);
+  c.register({ id: 'p1', kind: 'grid', entry: 'a', data: { dataset: 'c' }, interact: { as: 'filter' } }, { entry: 'b' });
+  c.register({ id: 'p2', kind: 'grid', data: { dataset: 'c' }, interact: { as: 'filter' } }, { entry: 'b' });
+  c.register({ id: 'p3', kind: 'grid', data: { dataset: 'c' }, interact: { as: 'filter' } });
+  assert.deepEqual(['p1', 'p2', 'p3'].map((id) => c._panels.get(id).entry), ['a', 'b', 'c']);
+  assert.equal(L.entryOf({ entry: 'x' }), 'x');
+  assert.equal(L.NAMES.entry, 'entry');
+  c.dispose();
+});
+
+test('E7: a count of held rows is offered only when the frame holds every row of the entry', () => {
+  const f = new L.PageFrame({ limits: { entryRows: 100, entryBytes: 1 << 30, pageBytes: 1 << 30 } });
+  f.ingest('whole', {}, { table: table(50) });
+  const w = f.view('whole');
+  assert.equal(w.heldCount, 50);
+  w.setFilter({ filter: { field: 'desk', op: 'eq', value: 'FX' } });
+  assert.equal(w.heldCount, 12);
+  f.mark('whole', { partial: true });
+  assert.equal(w.heldCount, null, 'a mark says the answer is cut: the count is the server\'s');
+  f.ingest('cut', {}, { table: table(250) });
+  const c = f.view('cut');
+  assert.equal(c.length, 100, 'rows in hand');
+  assert.equal(c.heldCount, null, 'windowed: not a count');
+  f.ingest('server-cut', {}, { table: table(10), partial: true });
+  assert.equal(f.view('server-cut').heldCount, null);
+  assert.equal(f.view('nothing-yet').heldCount, null);
+});
+
+test('E8: the coordinator links nothing the view does not say; the Rachana path never passes `fallback` (only the old options may)', () => {
+  const f = new L.PageFrame().declare('trades', {});
+  const { c } = coord(f);
+  assert.equal(c.register({ id: 'silent', kind: 'grid', entry: 'trades' }), null);
+  assert.deepEqual(c.publish('silent', L.keysContext(['x'])), { ok: false, reason: 'the panel is not linked' });
+  const old = new L.LinkCoordinator({ frame: f, fallback: { as: 'filter', group: 'ch' } });
+  assert.equal(old.register({ id: 'silent', kind: 'grid', entry: 'trades' }).group, 'ch');
+  old.dispose(); c.dispose();
+  // no file outside drishti-linked builds a coordinator with a fallback: a painter's path is the first one to be added here
+  const root = new URL('../../elements/', import.meta.url).pathname, hits = [];
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).forEach((e) => {
+    const p = join(d, e.name);
+    if (e.isDirectory()) { if (e.name !== 'drishti-linked' && e.name !== 'node_modules') { walk(p); } } else if (/\.m?js$/.test(e.name)) {
+      const t = readFileSync(p, 'utf8'); if (/new\s+(?:\w+\.)?LinkCoordinator\s*\(/.test(t) && /fallback/.test(t)) { hits.push(p); }
+    }
+  });
+  walk(root);
+  assert.deepEqual(hits, []);
+});
+
+test('E6: the old options call the coordinator (channel = group); the old topics go out from it and nowhere else', async () => {
+  const bus = new EventBus(), got = [], f = new L.PageFrame().declare('trades', { key: ['id'] });
+  f.ingest('trades', {}, { table: table(40) });
+  const tm = timers(), c = new L.LinkCoordinator({ frame: f, bus: bus, schedule: tm.set, cancel: tm.cancel });
+  bus.on('ui.selection.ch', (p) => got.push(p));
+  c.register({ id: 'listener', kind: 'chart', entry: 'trades', interact: { as: 'filter', group: 'ch', brush: 'pick' } }, { view: f.view('trades', { id: 'listener' }) });
+  assert.deepEqual(c.selectIds('ch', ['T-1', 'T-2'], 'oldgrid', { entry: 'trades' }), { ok: true, reason: null });
+  assert.deepEqual(got, [{ channel: 'ch', ids: ['T-1', 'T-2'], source: 'oldgrid' }]);
+  assert.equal(c.filterFor('listener').filter.value.length, 2, 'the new machinery sees the old panel\'s brush');
+  c.selectIds('ch', [], 'oldgrid');
+  assert.deepEqual(got[1], { channel: 'ch', ids: [], source: 'oldgrid' });
+  assert.equal(c.filterFor('listener').filter, null);
+  c.publish('listener', L.keysContext(['T-3']));                                      // a panel of the new path: the same one place
+  assert.deepEqual(got[2], { channel: 'ch', ids: ['T-3'], source: 'listener' });
+  assert.equal(got.length, 3);
+  c.dispose();
+});
+
+test('E6: the filter bar\'s channel goes through the coordinator; followFilters hears it, and the old topic goes out once', () => {
+  const bus = new EventBus(), topic = [], heard = [], c = new L.LinkCoordinator({ frame: new L.PageFrame(), bus: bus });
+  bus.on('ui.filter.risk', (p) => topic.push(p));
+  c.setFilterModel('risk', { model: { desk: { type: 'set', values: ['FX'] } }, quickFilter: '' }, 'bar-1');
+  const off = c.onFilterModel('risk', (m) => heard.push(m));
+  assert.equal(heard.length, 1, 'the current model at once');
+  c.setFilterModel('risk', { model: {}, quickFilter: 'fx' }, 'bar-1');
+  assert.equal(topic.length, 2);
+  assert.deepEqual(heard[1], { source: 'bar-1', model: {}, quickFilter: 'fx' });
+  off();
+  c.setFilterModel('risk', { model: {}, quickFilter: '' }, 'bar-1');
+  assert.equal(heard.length, 2);
+  c.dispose();
 });
 
 test('the same headless pieces hold 1,000,000 rows without a row object, and a brush on them is quick', () => {

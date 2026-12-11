@@ -68,7 +68,7 @@ LEANER = {"drishti-designer"}
 #: grid track adds to it; the modularization adds nothing. A name that is a pack carries the growth of its members.
 GROWTH = {"drishti-grid-model": 17_000,   # grid parity E02: the row-model contract and registry (+ the memory datasource's filters)
           "drishti-grid": 18_000,         # grid parity E03, E04, E08: the recycled body, the columnar glue the pack carries, the window row model and the pager (members of the pack): what a closure that holds the grid pack weighs beyond the 2%
-          "drishti-data": 29_000}         # grid parity E04 to E06: the old name is a pack of drishti-data-core, which holds the columnar vectors and kernels (data-columnar folded in), the query kernels and the Arrow stream
+          "drishti-data": 31_500}         # grid parity E04 to E06: the old name is a pack of drishti-data-core, which holds the columnar vectors and kernels (data-columnar folded in), the query kernels and the Arrow stream; i10b: +2,500 for the neutral filter tree in toRdpFilter (the one converter of a linked page)
 
 
 #: 3.9.0: the two themes simple and simple-dark: the token sheet grew 6,108 bytes (every closure that holds drishti-core's sheet) and the generated theme table

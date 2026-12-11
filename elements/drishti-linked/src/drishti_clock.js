@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The page clock: the one as-of value of a page (the string "live" or {date?, instant?, position?}, the AsOf control's value), owned here. A data entry
-   says how it reads it: `follow` (read again at each step), `fixed` (stays where it was first read), or a date YYYY-MM-DD (pinned to that day). A past clock
+   says how it reads it: `follow` (read again at each step; also what an entry that says nothing does), `fixed` (stays where it was first read), or a date YYYY-MM-DD (pinned to that day). A past clock
    makes an entry whose table cannot answer as-of show "live only"; it never draws today's rows unmarked. The clock is a plain object with listeners; with
    a bus it also hears the control's `asof.changed` and says it again to the page. Compare (two dates) is not here. */
 import { ASOF_TOPIC, LIVE, normalizeAsOf, asOfEquals, isHistorical } from '../../drishti-values/src/drishti_index.js';
@@ -66,12 +66,11 @@ export class PageClock {
   /**
    * How an entry reads the clock now.
    * @param {string} entry
-   * @param {?string} word follow | fixed | YYYY-MM-DD | null (null: says nothing, so it is read as today's: live)
-   * @returns {{mode: string, value: *, pinned: boolean}} mode: follow | fixed | date | none; value: the as-of to ask with; pinned: show the "pinned" chip
+   * @param {?string} word follow | fixed | YYYY-MM-DD | null (null: the Sutra said nothing, and following is the default, so it is read as follow)
+   * @returns {{mode: string, value: *, pinned: boolean}} mode: follow | fixed | date; value: the as-of to ask with; pinned: show the "pinned" chip
    */
   resolve(entry, word) {
-    if (!word) { return { mode: 'none', value: LIVE, pinned: false }; }
-    if (word === 'follow') { return { mode: 'follow', value: this._v, pinned: false }; }
+    if (!word || word === 'follow') { return { mode: 'follow', value: this._v, pinned: false }; }
     if (word === 'fixed') {
       if (!this._pins.has(entry)) { this._pins.set(entry, this._v); }
       return { mode: 'fixed', value: this._pins.get(entry), pinned: true };
@@ -81,11 +80,11 @@ export class PageClock {
   }
 
   /**
-   * Whether a step of the clock makes the entry read again (only an entry that follows it).
+   * Whether a step of the clock makes the entry read again: an entry that follows it, which is also an entry whose Sutra said nothing (follow is the default).
    * @param {?string} word
    * @returns {boolean}
    */
-  follows(word) { return word === 'follow'; }
+  follows(word) { return !word || word === 'follow'; }
 
   /**
    * Whether an entry cannot be shown at the clock now: the clock is in the past and the table cannot answer as-of.

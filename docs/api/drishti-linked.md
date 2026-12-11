@@ -18,7 +18,7 @@
 
 Linked and live, the headless part: one columnar frame per page (views over shared columns), typed selection contexts, the one coordinator that applies the other panels' brushes and asks the server for every figure again, the page clock (as-of follow, fixed or a date) and the partial, thinned and stale marks
 
-Bundle `elements/drishti-linked/drishti_linked.js`, global `Drishti.elements.linked`, declarations `elements/drishti-linked/drishti-linked.d.ts`; layer 3, stability stable, since 3.9.0, bundle 34,012 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-linked/drishti_linked.js`, global `Drishti.elements.linked`, declarations `elements/drishti-linked/drishti-linked.d.ts`; layer 3, stability stable, since 3.9.0, bundle 39,380 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -48,13 +48,14 @@ What a panel's `interact` says, resolved.
 
 Returns `?{joins: boolean, as: string, brush: ?string, by: string[], group: string, publishes: boolean}`: null: the view says nothing (the panel is not linked).
 
-### `entryOf(panel)`
+### `entryOf(panel, given)`
 
-The dataset (data entry) a panel reads, by the view's own reference.
+The data entry a panel reads: the ViewModel's `PanelView.entry` (the compiler maps panel to base entry; the painter never infers it). A panel of an older view, with no such field, is read by its `data.dataset` reference.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `panel` | `Object` |  |
+| `[given]` | `?string` | the host's own entry for a panel whose view carries none (used only then) |
 
 Returns `?string`.
 
@@ -177,6 +178,17 @@ The fields a tree names.
 
 Returns `Set&lt;string&gt;`.
 
+### `pruneTree(tree, refuse)`
+
+A tree without the leaves that cannot apply: a leaf `refuse(field)` names (a masked column, a column the entry lacks) is dropped ALONE, and it passes every row, so the rest of the tree keeps its meaning (in an `and` the leaf goes; an `or` holding such a leaf passes every row, so it goes too). Never zero rows: zero rows would say "no data", which is false.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `tree` | `?Object` |  |
+| `refuse` | `function(string): ?string` | the code a field is refused with (`masked-column`, `unknown-column`), or null/undefined when it applies |
+
+Returns `{tree: ?Object, dropped: {field: string, code: string}[]}`: tree null: nothing is left to filter by.
+
 ### class `FilterRefused`
 
 An error code a caller can read: `masked-column` (the field is masked), `unknown-column`.
@@ -190,15 +202,19 @@ An error code a caller can read: `masked-column` (the field is masked), `unknown
 
 ## drishti_marks.js
 
+### `MARK_NAMES`
+
+The names of the server's marks: the only place this library spells them (a renamed mark is one line).
+
 ### `marksOf(a)`
 
 The marks of an answer, normalised and frozen.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `a` | `?Object` | an answer ({version, partial, cap, rowsSeen, thinned, rule, historical, stale, asOfNotices?, liveOnly?}) |
+| `a` | `?Object` | an answer: the server's marks in `a.marks` (or the same names flat on `a`), and {version, historical, stale, liveOnly, asOfNotices?} on `a` |
 
-Returns `Readonly&lt;{version: ?{epoch: number, seq: number}, partial: boolean, cap: ?number, rowsSeen: ?number, thinned: boolean, rule: ?string, historical: boolean, stale: boolean, liveOnly: boolean, notices: string[]}&gt;`.
+Returns `Readonly&lt;{version: ?{epoch: number, seq: number}, partial: boolean, cap: ?number, rowsSeen: ?number, cut: ?string, reason: ?string, why: ?string, order: ?string, thinned: boolean, thinnedIn: ?number, thinnedOut: ?number, method: ?string, rule: ?string, historical: boolean, stale: boolean, liveOnly: boolean, notices: string[]}&gt;`.
 
 ### `withMarks(marks, change)`
 
@@ -224,7 +240,7 @@ Returns `boolean`.
 
 ### `markWords(m)`
 
-The marks in words, for a panel's status line (none when nothing is marked).
+The marks in words, for a panel's status line (none when nothing is marked). The server's `cut` and `rule` are the words of a partial and a thinned answer, as given; `why` (and `order`) stay on the marks for a tooltip.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -281,13 +297,13 @@ How an entry reads the clock now.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `entry` | `string` |  |
-| `word` | `?string` | follow \| fixed \| YYYY-MM-DD \| null (null: says nothing, so it is read as today's: live) |
+| `word` | `?string` | follow \| fixed \| YYYY-MM-DD \| null (null: the Sutra said nothing, and following is the default, so it is read as follow) |
 
-Returns `{mode: string, value: *, pinned: boolean}`: mode: follow \| fixed \| date \| none; value: the as-of to ask with; pinned: show the "pinned" chip.
+Returns `{mode: string, value: *, pinned: boolean}`: mode: follow \| fixed \| date; value: the as-of to ask with; pinned: show the "pinned" chip.
 
 #### `PageClock.follows(word)`
 
-Whether a step of the clock makes the entry read again (only an entry that follows it).
+Whether a step of the clock makes the entry read again: an entry that follows it, which is also an entry whose Sutra said nothing (follow is the default).
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -338,9 +354,19 @@ Declares a data entry of the page.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `name` | `string` |  |
-| `[spec]` | `{key: ?string[], cap: ?number, detail: ?string, asOf: ?string, capabilities: ?Object}` | key: the key columns; cap: the entry's row cap; asOf: follow \| fixed \| a date; capabilities: {asOf: false} for a table that cannot answer as-of |
+| `[spec]` | `{key: ?string[], cap: ?number, detail: ?string, asOf: ?string, capabilities: ?Object, fields: ?string[], masked: ?string[]}` | key: the key columns; cap: the entry's row cap; asOf: follow \| fixed \| a date; capabilities: {asOf: false} for a table that cannot answer as-of; fields, masked: the columns the entry has and the ones masked for this reader, when known before any rows are held (else the held table says) |
 
 Returns `PageFrame`: this.
+
+#### `PageFrame.columnsOf(name)`
+
+The columns of an entry as far as the frame knows: from the table it holds, else from what was declared. Null when unknown (a host table not yet read): a filter on it is then sent and the server's refusal is the drop.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `?{names: Set&lt;string&gt;, masked: Set&lt;string&gt;}`.
 
 #### `PageFrame.entry(name)`
 
@@ -517,7 +543,7 @@ The one coordinator of a page's linking.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `o` | `{frame: Object, clock: ?Object, debounce: ?number, schedule: ?function, cancel: ?function, toWire: ?function(Object): *, fallback: ?Object}` | frame: a PageFrame; clock: a PageClock; debounce: ms (default 150); schedule(fn, ms) and cancel(handle): timers (default setTimeout and clearTimeout); toWire(tree): the host's form of a filter tree (default: the tree itself); fallback: the mapping a panel without `interact` takes (default none: not linked) |
+| `o` | `{frame: Object, clock: ?Object, debounce: ?number, schedule: ?function, cancel: ?function, toWire: ?function(Object): *, fallback: ?Object, bus: ?Object}` | frame: a PageFrame; clock: a PageClock; debounce: ms (default 150); schedule(fn, ms) and cancel(handle): timers (default setTimeout and clearTimeout); toWire(tree): the host's form of a filter tree (default: the tree itself; a Data Protocol host passes drishti-data-rdp's toRdpFilter, the one converter); fallback: the mapping a panel without `interact` takes, FOR THE OLD OPTIONS ONLY (default none: not linked). The Rachana painter never passes it: a page links its panels only when it says so (`interact`), and a panel whose view says nothing stays out; bus: where the old topics are emitted outward (default none: nothing is emitted) |
 
 #### `LinkCoordinator.register(panel, o)`
 
@@ -525,8 +551,8 @@ Registers a panel.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `panel` | `Object` | a ViewModel panel ({id, kind, interact?, asOf?, data: {dataset}}) |
-| `[o]` | `{entry: ?string, view: ?Object, ask: ?function(Object): Promise&lt;Object&gt;, onAnswer: ?function(Object, Object): void}` | entry: the dataset (default: the panel's); view: its FrameView; ask(request): the server's answer for this panel's figures; onAnswer(answer, request) |
+| `panel` | `Object` | a ViewModel panel ({id, kind, interact?, asOf?, entry}) |
+| `[o]` | `{entry: ?string, view: ?Object, ask: ?function(Object): Promise&lt;Object&gt;, onAnswer: ?function(Object, Object): void}` | entry: only for a panel whose view carries none (the ViewModel's `PanelView.entry` wins: the painter never infers it); view: its FrameView; ask(request): the server's answer for this panel's figures; onAnswer(answer, request) |
 
 Returns `?Object`: the panel's resolved mapping, or null when it is not linked.
 
@@ -583,13 +609,49 @@ Returns `Object&lt;string, Object&gt;`.
 
 #### `LinkCoordinator.filterFor(id)`
 
-What a panel receives: the AND of the other panels' contexts of its group.
+What a panel receives: the AND of the other panels' contexts of its group, each resolved with its PUBLISHER's key and then pruned for THIS panel: a leaf on a masked column or on a field the panel's entry lacks is dropped alone (it is neither applied to the held rows nor sent) and listed in `skipped`. An entry whose columns are not known yet (a host table not read) is sent every leaf; the server's refusal is the same drop.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `id` | `string` |  |
 
-Returns `{filter: ?Object, highlight: ?Object, from: string[]}`.
+Returns `{filter: ?Object, highlight: ?Object, from: string[], skipped: {from: string, field: ?string, code: string}[]}`: from: the panels whose brush applies; skipped: what did not (code masked-column, unknown-column, or no-key for a keys brush whose publisher has no key columns).
+
+#### `LinkCoordinator.selectIds(channel, ids, source, o)`
+
+The old selection options (linkGrid, a chart's, graph's or tree's `link: {channel}`) call this instead of the bus: the ids a panel selected on a channel (channel = group). The panel is registered as a publisher on the channel when it is new; no ids clears its brush. The old topic goes out from here.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `channel` | `string` |  |
+| `ids` | `Array` |  |
+| `source` | `string` | the selecting panel's id |
+| `[o]` | `{entry: ?string, view: ?Object, ask: ?function}` | the panel's entry (a keys brush is resolved with the entry's key) and view, when it is new |
+
+Returns `{ok: boolean, reason: ?string}`.
+
+#### `LinkCoordinator.setFilterModel(channel, payload, source)`
+
+The old filter option (a filter bar's `channel`) calls this instead of the bus: the bar's model {model, quickFilter}. It is kept per channel, the old topic ui.filter.&lt;channel&gt; goes out from here, and `followFilters` listeners (onFilterModel) hear it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `channel` | `string` |  |
+| `payload` | `{model: Object, quickFilter: ?string}` |  |
+| `source` | `string` |  |
+
+Returns `void`.
+
+#### `LinkCoordinator.onFilterModel(channel, fn)`
+
+The old `followFilters` calls this: hears the filter model of a channel (and gets the current one at once).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `channel` | `string` |  |
+| `fn` | `function(Object): void` |  |
+
+Returns `function(): void`: stops listening.
 
 #### `LinkCoordinator.flush()`
 

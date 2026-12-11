@@ -53,6 +53,29 @@ function host(opts) {
   return { fetch, calls, rows };
 }
 
+test('toRdpFilter is also the ONE converter of a linked page\'s neutral tree: every op, an or of ands, typed literals', () => {
+  const c = (n) => ({ col: n }), l = (v, type) => (type ? { lit: v, type: type } : { lit: v });
+  const ops = { eq: '==', ne: '!=', lt: '<', lte: '<=', gt: '>', gte: '>=' };
+  Object.keys(ops).forEach((k) => assert.deepEqual(D.toRdpFilter({ field: 'qty', op: k, value: 3 }), { op: ops[k], args: [c('qty'), l(3)] }, k));
+  assert.deepEqual(D.toRdpFilter({ field: 'desk', op: 'in', value: ['FX', 'Rates'] }), { op: 'in', args: [c('desk'), { list: [l('FX'), l('Rates')] }] });
+  assert.deepEqual(D.toRdpFilter({ field: 'desk', op: 'nin', value: ['FX'] }), { op: '!', args: [{ op: 'in', args: [c('desk'), { list: [l('FX')] }] }] });
+  assert.deepEqual(D.toRdpFilter({ field: 'desk', op: 'in', value: [] }), l(false), 'a pick of nothing selects nothing');
+  assert.equal(D.toRdpFilter({ field: 'desk', op: 'nin', value: [] }), null, 'excluding nothing keeps every row');
+  assert.deepEqual(D.toRdpFilter({ field: 'desk', op: 'in', value: ['FX', null] }), { op: '||', args: [{ op: 'in', args: [c('desk'), { list: [l('FX')] }] }, { op: 'is-null', args: [c('desk')] }] });
+  assert.deepEqual(D.toRdpFilter({ field: 'desk', op: 'eq', value: null }), { op: 'is-null', args: [c('desk')] });
+  assert.deepEqual(D.toRdpFilter({ field: 'desk', op: 'ne', value: null }), { op: '!', args: [{ op: 'is-null', args: [c('desk')] }] });
+  const t = D.toRdpFilter({ or: [{ and: [{ field: 'desk', op: 'eq', value: 'FX' }, { field: 'n', op: 'eq', value: 1 }] }, { and: [{ field: 'desk', op: 'eq', value: 'Rates' }, { field: 'n', op: 'eq', value: 2 }] }] });
+  assert.equal(t.op, '||');
+  assert.equal(t.args.length, 2);
+  assert.deepEqual(t.args[1], { op: '&&', args: [{ op: '==', args: [c('desk'), l('Rates')] }, { op: '==', args: [c('n'), l(2)] }] });
+  assert.deepEqual(D.toRdpFilter({ and: [{ field: 'a', op: 'eq', value: 1 }] }), { op: '==', args: [c('a'), l(1)] }, 'a single child is not wrapped');
+  assert.deepEqual(D.toRdpFilter({ field: 'd', op: 'gte', value: '2026-01-05T00:00' }, { kinds: { d: 'date' } }), { op: '>=', args: [c('d'), l('2026-01-05', 'date')] });
+  assert.deepEqual(D.toRdpFilter({ field: 'p', op: 'gt', value: '1.50' }, { kinds: { p: 'decimal' } }), { op: '>', args: [c('p'), l('1.50', 'decimal')] });
+  assert.throws(() => D.toRdpFilter({ field: 'x', op: 'like', value: 1 }), (e) => e.code === 'rdp.query.unsupported');
+  assert.deepEqual(D.toRdpFilter({ region: { type: 'set', values: ['N'] } }), { op: 'in', args: [c('region'), { list: [l('N')] }] }, 'the grid model is told apart and unchanged');
+  assert.equal(D.toRdpFilter(null), null);
+});
+
 test('toRdpFilter: the grid filter model becomes the protocol filter tree, never text', () => {
   assert.equal(D.toRdpFilter({}), null);
   const t = D.toRdpFilter({ region: { type: 'set', values: ['N', 'S'] }, rev: { type: 'number', op: 'between', value: 2, valueTo: 9 }, id: { op: 'startsWith', value: 'T1' } });

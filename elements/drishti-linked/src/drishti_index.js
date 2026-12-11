@@ -18,8 +18,8 @@
    fixed or a date) and the partial, thinned and stale marks. No drawing and no page: the painters take views from it (a later slice); the core never
    imports this library. */
 export { NAMES, PAGE_GROUP, DEFAULT_BRUSH, readInteract, entryOf, clockWordOf } from './drishti_interact.js';
-export { keysContext, filterContext, rangeContext, pickContext, isContext, treeOf, andTrees, treeKey, bitsOf, fieldsOf, FilterRefused } from './drishti_contexts.js';
-export { marksOf, withMarks, sameVersion, markWords, officialRefusal } from './drishti_marks.js';
+export { keysContext, filterContext, rangeContext, pickContext, isContext, treeOf, andTrees, treeKey, bitsOf, fieldsOf, pruneTree, FilterRefused } from './drishti_contexts.js';
+export { MARK_NAMES, marksOf, withMarks, sameVersion, markWords, officialRefusal } from './drishti_marks.js';
 export { PageClock } from './drishti_clock.js';
 export { PageFrame, FrameView, LIMITS, slotKey } from './drishti_page-frame.js';
 export { LinkCoordinator } from './drishti_coordinator.js';

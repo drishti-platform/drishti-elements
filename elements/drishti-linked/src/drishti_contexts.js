@@ -173,6 +173,30 @@ export function bitsOf(table, tree, o) {
 }
 
 /**
+ * A tree without the leaves that cannot apply: a leaf `refuse(field)` names (a masked column, a column the entry lacks) is dropped ALONE, and it passes
+ * every row, so the rest of the tree keeps its meaning (in an `and` the leaf goes; an `or` holding such a leaf passes every row, so it goes too). Never
+ * zero rows: zero rows would say "no data", which is false.
+ * @param {?Object} tree
+ * @param {function(string): ?string} refuse the code a field is refused with (`masked-column`, `unknown-column`), or null/undefined when it applies
+ * @returns {{tree: ?Object, dropped: {field: string, code: string}[]}} tree null: nothing is left to filter by
+ */
+export function pruneTree(tree, refuse) {
+  const dropped = [];
+  const walk = (t) => {
+    if (!t) { return null; }
+    if (t.and || t.or) {
+      const l = (t.and || t.or).map(walk);
+      if (t.and) { const k = l.filter(Boolean); return k.length === 0 ? null : k.length === 1 ? k[0] : { and: k }; }
+      return l.some((x) => !x) ? null : l.length === 1 ? l[0] : { or: l };
+    }
+    const code = refuse(t.field);
+    if (code) { if (!dropped.some((d) => d.field === t.field && d.code === code)) { dropped.push({ field: t.field, code: code }); } return null; }
+    return t;
+  };
+  return { tree: walk(tree), dropped: dropped };
+}
+
+/**
  * The fields a tree names.
  * @param {?Object} t
  * @param {Set<string>} [into]
