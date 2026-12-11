@@ -228,3 +228,11 @@ test('G7 transport: a plain read (no filter, sort, group, columns, params) is GE
   const second = h.calls.filter((c) => c.path.endsWith('/query')).pop();
   assert.equal(second.plain, false); assert.equal(second.method, 'POST'); assert.equal(second.body.sort[0].col, 'rev');
 });
+
+test('toRdpFilter: an "is in a list" / "is not in a list" filter (a set of values / excluded) reaches the wire as in / not in, numbers as written', () => {
+  const c = { col: 'cpty' };
+  assert.deepEqual(D.toRdpFilter({ cpty: { type: 'set', values: ['A1', 'B2'] } }), { op: 'in', args: [c, { list: [{ lit: 'A1' }, { lit: 'B2' }] }] });
+  assert.deepEqual(D.toRdpFilter({ cpty: { type: 'set', excluded: ['A1', 'B2'] } }), { op: '!', args: [{ op: 'in', args: [c, { list: [{ lit: 'A1' }, { lit: 'B2' }] }] }] });
+  assert.deepEqual(D.toRdpFilter({ cpty: { type: 'set', excluded: ['A1'] }, desk: { type: 'set', values: ['FX'] } }).op, '&&', 'with another column the two are anded');
+  assert.deepEqual(D.toRdpFilter({ and: [{ field: 'cpty', op: 'nin', value: ['A1', 'B2'] }] }), { op: '!', args: [{ op: 'in', args: [c, { list: [{ lit: 'A1' }, { lit: 'B2' }] }] }] }, 'the neutral tree: the same node');
+});

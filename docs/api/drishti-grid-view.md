@@ -18,7 +18,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 213,302 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 216,451 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -416,6 +416,16 @@ Reads a value filter's condition as a person types it: "&gt; 400k", "&gt;= 1.5m"
 | `text` | `string` |  |
 
 Returns `?{op: string, value: number}`.
+
+### `parseValueList(text)`
+
+Reads a pasted or typed list of values for an "is in a list" filter: values separated by new lines, tabs, semicolons or commas (a column pasted from Excel, a line of ids); a value in double quotes keeps its commas ("Smith, J"); blanks are dropped and a value is kept once, in the order written.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+
+Returns `string[]`.
 
 ### `conditionText(f, fmt)`
 
@@ -1410,7 +1420,7 @@ Returns `void`.
 | `[heading]` | `string` | a heading line instead of an item |
 | `[sep]` | `boolean` | a separator |
 | `[keep]` | `boolean` | the menu stays open after it runs (a member's check) |
-| `[input]` | `{placeholder: string, value: string}` | an item with a field and an Apply button |
+| `[input]` | `{placeholder: string, value: string, lines: boolean}` | an item with a field and an Apply button (lines: a pasted column's line breaks become commas) |
 
 ### `GridViewOptions` : `Object`
 
