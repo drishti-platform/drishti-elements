@@ -74,6 +74,19 @@ test('the declaration becomes the grid columns: the key pinned, a list joined, s
   assert.equal(by.TRADE_STATUS.cellClass('AMENDED'), 'dg-live-st dg-live-st-amended');
 });
 
+test('the id column is a real link to the full page when the host answers an address, and plain text otherwise', () => {
+  const hrefOf = (l) => (l.kind === 'trade' ? '/v/trade/' + encodeURIComponent(l.id) : null);
+  const mk = () => { const el = { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, className: '', textContent: '' }; return el; };
+  const draw = (cols, row) => cols.find((c) => c.id === 'TRADE_ID').cellRenderer({ row: row, text: row.TRADE_ID, doc: { createElement: mk } });
+  const a = draw(G.gridColumns(spec, hrefOf), { [G.ROW_KEY]: 'IRS 1/2', TRADE_ID: 'IRS 1/2' });
+  assert.equal(a.attrs.href, '/v/trade/IRS%201%2F2');
+  assert.equal(a.attrs['data-peek'], 'IRS 1/2');
+  assert.match(a.className, /dg-live-id/);
+  assert.equal(G.gridColumns(spec).find((c) => c.id === 'TRADE_ID').cellRenderer, undefined, 'no link hook: no link');
+  assert.equal(draw(G.gridColumns(Object.assign({}, spec, { kind: 'book' }), hrefOf), { [G.ROW_KEY]: 'B1', TRADE_ID: 'B1' }), null, 'a kind the host does not name stays text');
+  assert.equal(G.gridColumns(spec, hrefOf).find((c) => c.id === 'PORTFOLIO').cellRenderer, undefined, 'only the id column links');
+});
+
 test('an edit lists only what changed, by the field the record binds; the form never offers the key for editing and asks for the reason', () => {
   const record = { TRADE_ID: 'T-1', PRICE: 1.05, TRADE_STATUS: 'NEW' };
   assert.deepEqual(G.editItems(record, { trade_id: 'T-1', price: 1.5, status: 'NEW', reason: 'x' }, spec.fields), [{ field: 'PRICE', from: 1.05, to: 1.5 }]);
