@@ -74,6 +74,8 @@ GROWTH = {"drishti-grid-model": 17_000,   # grid parity E02: the row-model contr
 #: 3.9.0: the two themes simple and simple-dark: the token sheet grew 6,108 bytes (every closure that holds drishti-core's sheet) and the generated theme table
 #: (every theme repeats the whole token set) and the tints 7,032 bytes (every bundle and closure that holds the kernel).
 THEMES_GROWTH = {"js": 7_100, "css": 6_200}
+#: i10b: the kernel's generated manifest names each new library (drishti-linked: a line of about 200 bytes in every closure that holds the kernel; the tree closure had 99 bytes to spare)
+MANIFEST_GROWTH = 500
 
 
 def near(now: int, then: int, extra: int = 0) -> bool:
@@ -152,7 +154,7 @@ def test_sizes_and_closures_stay_within_two_percent():
         for k in ("bundle", "closure_js", "closure_css", "closure_engine"):
             if lib in LEANER and k.startswith("closure") and got[k] <= want[k]:
                 continue
-            if not near(got[k], want[k], (extra + THEMES_GROWTH["js"]) if k in ("bundle", "closure_js") else (THEMES_GROWTH["css"] if k == "closure_css" else 0)):
+            if not near(got[k], want[k], (extra + THEMES_GROWTH["js"] + MANIFEST_GROWTH) if k in ("bundle", "closure_js") else (THEMES_GROWTH["css"] if k == "closure_css" else 0)):
                 problems.append(f"{lib}.{k}: {got[k]} against {want[k]} in 3.6.0")
         for part, w in want["parts"].items():
             g = got["parts"].get(part)
