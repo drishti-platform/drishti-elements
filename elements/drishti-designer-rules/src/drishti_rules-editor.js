@@ -14,12 +14,12 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The rules editor: the control a Format pane draws for the format schema's `x-control: rules` and `x-control: conditional`. A card per rule (its kind, what it
-   colours, the fields of its kind, a preview, the words of what is wrong), Add a rule with the kind to add, move up and down, remove; the 2.1 short form is rows of
+   colours, the fields of its kind, a preview, the words of what is wrong), Add a rule with the kind to add, move up and down, remove; the short form is rows of
    a measure, a comparison, a value and a colour. The value in and out is the JSON the key already holds (a list of rules); nothing is typed but numbers and
    names. A field that does not change the shape of a card is written without drawing it again, so a Tab goes on to the next field. Every control is a native one
    (the keyboard and the screen reader come with it), every colour a token, and below 640 px a card is one column of finger-sized controls. */
 import { h, buttonEl, announce } from '../../drishti-kernel/src/drishti_index.js';
-import { OPS, OP_WORDS, KINDS, KIND_WORDS, ICON_SETS, ICON_GLYPHS, defaultRule, defaultRow, changeKind, tidyAll, ruleProblem, rowProblem, describe, kindWord, move, given } from './drishti_rules-model.js';
+import { OPS, OP_WORDS, KINDS, KIND_WORDS, ICON_SETS, ICON_GLYPHS, defaultRule, defaultRow, changeKind, tidyAll, ruleProblem, rowProblem, describe, kindWord, move, given, contrastInk } from './drishti_rules-model.js';
 
 let SEQ = 0;
 /** @private the list a host gave, each rule copied (the editor never changes the host's own objects) */
@@ -27,7 +27,7 @@ const copyList = (v) => (Array.isArray(v) ? v.map((r) => (r && typeof r === 'obj
 
 /**
  * @typedef {Object} RulesOptions
- * @property {('rules'|'conditional')} [control] the key's x-control: rules (default) or conditional, the 2.1 short form
+ * @property {('rules'|'conditional')} [control] the key's x-control: rules (default) or conditional, the short form
  * @property {Array} [value] the list the key holds
  * @property {string[]} [measures] what a rule may colour (the visual's measures); none: a name is typed
  * @property {string[]} [fields] what a colour per value may colour (the visual's fields)
@@ -52,6 +52,7 @@ export class RulesEditor {
     this.doc = this.o.document || host.ownerDocument;
     this.id = 'dr' + (++SEQ);
     this.list = copyList(this.o.value);
+    this.open = -1;                                 // the card being edited or just added; the others show their header, summary and preview
     this.kind = this.o.control === 'conditional' ? 'rule' : 'gradient';
     this.render();
   }
@@ -77,6 +78,7 @@ export class RulesEditor {
    */
   setValue(v) {
     this.list = copyList(v);
+    this.open = -1;
     this.render();
   }
 
@@ -103,7 +105,8 @@ export class RulesEditor {
     this.list.forEach((r, i) => this.cards.appendChild(this.card(i)));
     if (!this.list.length) { this.cards.appendChild(this.el('p', { cls: 'dr-empty', text: this.short ? 'No colours yet.' : 'No rules yet.' })); }
     box.appendChild(this.cards);
-    if (!this.ro) { box.appendChild(this.addBar()); }
+    const bar = this.ro ? null : this.addBar();
+    if (bar) { box.appendChild(bar); }
     if (this.o.hint) { box.appendChild(this.el('small', { cls: 'dr-hint', text: this.o.hint })); }
     this.host.textContent = '';
     this.host.appendChild(box);
@@ -208,13 +211,26 @@ export class RulesEditor {
   }
 
   // ---- the cards
+  /** @private opens card i (-1: none) and closes the others; the toggle's aria-expanded follows */
+  setOpen(i) {
+    this.open = i;
+    Array.prototype.forEach.call(this.cards.children, (c, n) => {
+      const t = c.querySelector('.dr-toggle'), b = c.querySelector('.dr-fields');
+      if (!t || !b) { return; }
+      t.setAttribute('aria-expanded', String(n === i)); b.hidden = n !== i; c.classList.toggle('dr-open', n === i);
+    });
+  }
+
   /** @private a card */
   card(i) {
     const r = this.list[i], short = this.short;
     const known = r && typeof r === 'object' && (short || KINDS.indexOf(r.type) >= 0);
     const card = this.el('div', { cls: 'dr-card', attrs: { role: 'group', 'aria-label': (short ? 'Colour ' : 'Rule ') + (i + 1) + ', ' + describe(r) }, data: { rule: String(i), ruleType: short ? 'short' : String(r && r.type) } });
+    const open = this.open === i && known, bodyId = this.uid(i + '-body');
+    const toggle = this.button({ cls: 'dr-toggle', attrs: { type: 'button', 'aria-expanded': known ? String(open) : null, 'aria-controls': known ? bodyId : null, disabled: known ? null : true }, data: { rk: i + '.toggle' }, on: { click: () => this.setOpen(this.open === i ? -1 : i) } },
+      [(short ? 'Colour ' : 'Rule ') + (i + 1) + ' ', this.el('span', { cls: 'dr-chip', text: short ? 'short form' : kindWord(r && r.type) })]);
     const head = this.el('div', { cls: 'dr-card-head' }, [
-      this.el('strong', { cls: 'dr-title' }, [(short ? 'Colour ' : 'Rule ') + (i + 1) + ' ', this.el('span', { cls: 'dr-chip', text: short ? 'short form' : kindWord(r && r.type) })]),
+      this.el('strong', { cls: 'dr-title' }, [toggle]),
       this.el('span', { cls: 'dr-title-words', text: describe(r) })]);
     if (!this.ro) {
       const tools = this.el('span', { cls: 'dr-tools' });
@@ -234,10 +250,11 @@ export class RulesEditor {
       card.appendChild(this.el('p', { cls: 'dr-problem', attrs: { role: 'status' }, text: 'This rule is not one the editor knows; change it in Advanced. It is kept as it is.' }));
       return card;
     }
-    const body = this.el('div', { cls: 'dr-fields' });
+    card.appendChild(this.el('div', { cls: 'dr-preview', attrs: { 'aria-hidden': 'true' } }));
+    const body = this.el('div', { cls: 'dr-fields', attrs: { id: bodyId, hidden: open ? null : true } });
     (short ? this.shortFields(i, r) : this.kindFields(i, r)).forEach((f) => body.appendChild(f));
     card.appendChild(body);
-    card.appendChild(this.el('div', { cls: 'dr-preview', attrs: { 'aria-hidden': 'true' } }));
+    if (open) { card.classList.add('dr-open'); }
     const w = short ? rowProblem(r) : ruleProblem(r);
     card.appendChild(this.el('p', { cls: 'dr-problem', attrs: { role: 'status' }, text: w}));
     card.querySelector('.dr-problem').hidden = !w;
@@ -329,7 +346,13 @@ export class RulesEditor {
   /** @private a small picture of what the rule does (the viewer draws the real one) */
   preview(r, p) {
     p.textContent = '';
-    const sw = (colour, bg, text) => { const s = this.el('span', { cls: 'dr-sample', text: text || 'Aa' }); if (colour) { s.style.setProperty('color', colour); } if (bg) { s.style.setProperty('background', bg); } return s; };
+    const sw = (colour, bg, text) => {
+      const s = this.el('span', { cls: 'dr-sample', text: text || 'Aa' });
+      const ink = colour || (bg ? contrastInk(bg) : '');   // text on a fill the rule sets reads by contrast; the rule's own text colour stays what it says
+      if (ink) { s.style.setProperty('color', ink); }
+      if (bg) { s.style.setProperty('background', bg); }
+      return s;
+    };
     if (!r || typeof r !== 'object') { return; }
     if (this.short) { p.appendChild(sw(r.colour, null, r.measure ? '12' : 'Aa')); return; }
     if (r.type === 'rule') { p.appendChild(sw(r.colour, r.background, '12,345')); }
@@ -351,10 +374,7 @@ export class RulesEditor {
   /** @private the row that adds a rule */
   addBar() {
     const bar = this.el('div', { cls: 'dr-add' });
-    if (this.short) {
-      bar.appendChild(this.button({ cls: 'dr-btn dr-add-btn', attrs: { type: 'button' }, data: { rk: 'add-kind', addRule: '' }, text: 'Add a rule', on: { click: () => this.add() } }));
-      return bar;
-    }
+    if (this.short) { return null; }                  // one way to add: the short form only shows the rows a Sutra already has
     const s = this.el('select', { cls: 'dr-control', attrs: { id: this.uid('add'), 'aria-label': 'Kind of the new rule' }, data: { rk: 'add-kind', addRuleKind: '' } });
     KINDS.forEach((k, j) => s.appendChild(this.el('option', { attrs: { value: k }, text: KIND_WORDS[j] })));
     s.value = this.kind;
@@ -372,6 +392,7 @@ export class RulesEditor {
     const max = this.short ? 20 : 30;
     if (this.list.length >= max) { announce('No more than ' + max + ' rules', { document: this.doc }); return; }
     this.list.push(this.short ? defaultRow(this.env) : defaultRule(this.kind, this.env));
+    this.open = this.list.length - 1;
     this.render((this.list.length - 1) + (this.short ? '.measure' : '.type'));
     announce((this.short ? 'Colour ' : 'Rule ') + this.list.length + ' added', { document: this.doc });
     this.emit();
@@ -384,6 +405,7 @@ export class RulesEditor {
    */
   remove(i) {
     this.list.splice(i, 1);
+    this.open = -1;
     this.render(this.list.length ? Math.min(i, this.list.length - 1) + '.remove' : 'add-kind');
     announce((this.short ? 'Colour ' : 'Rule ') + (i + 1) + ' removed', { document: this.doc });
     this.emit();
@@ -399,6 +421,7 @@ export class RulesEditor {
     const j = i + by, next = move(this.list, i, j);
     if (next === this.list) { return; }
     this.list = next;
+    this.open = this.open === i ? j : (this.open === j ? i : this.open);
     this.render(j + '.' + (by < 0 ? (j === 0 ? 'down' : 'up') : (j === this.list.length - 1 ? 'up' : 'down')));
     announce((this.short ? 'Colour ' : 'Rule ') + (i + 1) + ' moved to place ' + (j + 1), { document: this.doc });
     this.emit();

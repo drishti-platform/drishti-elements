@@ -14,7 +14,7 @@
 """The rules editor of the Format pane in a real browser under the strict CSP, on tests/support/drishti_designer-rules.html (the designer's Inspector over a family
 shaped like Rachana's; the editor is the lazy part drishti-designer-rules, loaded by name the first time the field is drawn):
 
-* every kind of rule added, and the JSON the key holds checked key for key (a rule, a colour scale, icons, a colour per value); the 2.1 short form as rows;
+* every kind of rule added, and the JSON the key holds checked key for key (a rule, a colour scale, icons, a colour per value); the short form as rows (only for a Sutra that has them);
 * a rule edited with the keyboard alone (a comparison chosen, numbers typed, Add a rule with Enter), moved with the buttons and with Alt+Arrow, removed with the
   focus kept in the list; the last rule gone removes the key;
 * what is wrong with a rule in words under it; a document's list shown as it is (an unknown kind kept, nothing dropped); a read-only pane;
@@ -100,7 +100,7 @@ def test_every_kind_is_added_and_written_as_the_key_holds_it(browsers):
             {"type": "values", "apply": "DESK", "colours": {}}]
         assert await pg.locator(R + " [data-rule]").count() == 4
         assert await pg.evaluate("window.__harness.changes.every((c) => c.key === 'rules')")
-        assert await pg.evaluate("document.querySelector('[data-rules=conditional]') !== null"), "the short form is drawn too"
+        assert await pg.locator(S).count() == 0, "no short form in a Sutra that has none"
     run(browsers, body)
 
 
@@ -199,20 +199,61 @@ def test_rules_are_moved_and_removed_and_the_last_one_takes_the_key_away(browser
     run(browsers, body)
 
 
+SHORT = {"legacyConditional": [{"measure": "MTM", "op": "lt", "value": 0, "colour": "#b3261e"}, {"measure": "MTM", "op": "lt", "value": 0, "colour": "#b3261e"}]}
+
+
 def test_the_short_form_is_rows_of_a_measure_a_comparison_a_value_and_a_colour(browsers):
     async def body(pg):
-        await pg.click(S + " [data-add-rule]")
-        await pg.click(S + " [data-add-rule]")
-        assert (await fmt(pg))["legacyConditional"] == [{"measure": "MTM", "op": "lt", "value": 0, "colour": "#b3261e"}] * 2
+        assert await pg.locator(S + " [data-add-rule], " + S + " [data-add-rule-kind]").count() == 0, "one way to add a rule: not here"
+        assert "2.1" not in await pg.locator("body").inner_text()
+        await pg.click(S + ' [data-rk="1.toggle"]')
         await pg.select_option(S + ' [data-rule="1"] [data-rule-field=measure]', "Notional")
         await pg.select_option(S + ' [data-rule="1"] [data-rule-field=op]', "ge")
         await type_in(pg, S + ' [data-rule="1"] [data-rule-field=value]', "250.5")
         await pg.fill(S + ' [data-rule="1"] [data-rule-field=colour]', "#00aa00")
         assert (await fmt(pg))["legacyConditional"][1] == {"measure": "Notional", "op": "ge", "value": 250.5, "colour": "#00aa00"}
-        assert "between" not in await pg.locator(S + ' [data-rule="0"] [data-rule-field=op] option').all_text_contents()
+        assert "between" not in await pg.locator(S + ' [data-rule="1"] [data-rule-field=op] option').all_text_contents()
         await pg.click(S + ' [data-rk="0.remove"]')
         assert len((await fmt(pg))["legacyConditional"]) == 1
-    run(browsers, body)
+    run(browsers, body, query=with_format(SHORT))
+
+
+def test_cards_are_collapsed_and_only_the_edited_or_added_one_is_open(browsers):
+    start = {"rules": [{"type": "rule", "apply": "MTM", "op": "lt", "value": 1, "colour": "#b3261e"}, {"type": "icons", "apply": "Notional", "icons": "flags", "thresholds": [1]}]}
+
+    async def body(pg):
+        tog = lambda i: R + f' [data-rk="{i}.toggle"]'
+        state = lambda: pg.evaluate("Array.from(document.querySelectorAll('[data-rules=rules] [data-rule]')).map((c) => [c.querySelector('.dr-toggle').getAttribute('aria-expanded'), c.querySelector('.dr-fields').hidden])")
+        assert await state() == [["false", True], ["false", True]], "a document's rules open collapsed"
+        for i in (0, 1):                                     # header, summary and preview stay
+            assert await pg.locator(R + f' [data-rule="{i}"] .dr-title-words').is_visible() and await pg.locator(R + f' [data-rule="{i}"] .dr-preview').is_visible()
+        assert await pg.locator(R + ' [data-rule="0"] [data-rule-field=value]').is_hidden()
+        await pg.focus(tog(0))
+        await pg.keyboard.press("Enter")                     # the keyboard opens it; aria-expanded says so
+        assert await state() == [["true", False], ["false", True]]
+        await pg.click(tog(1))
+        assert await state() == [["false", True], ["true", False]], "opening another closes the first"
+        await pg.click(tog(1))
+        assert await state() == [["false", True], ["false", True]]
+        await add(pg, "gradient")                            # one just added is open, the rest closed
+        assert await state() == [["false", True], ["false", True], ["true", False]]
+        assert await key(pg) == "2.type"
+        assert await pg.evaluate("document.querySelector('[data-rk=\"2.toggle\"]').getAttribute('aria-controls') === document.querySelector('[data-rule=\"2\"] .dr-fields').id")
+    run(browsers, body, query=with_format(start))
+
+
+def test_the_chip_text_of_a_colour_per_value_reads_on_its_fill(browsers):
+    start = {"rules": [{"type": "values", "apply": "DESK", "target": "background", "colours": {"Rates": "#ffd54f", "FX": "#1565c0", "Cash": "#ffffff", "Eq": "#000000"}}]}
+
+    async def body(pg):
+        got = await pg.evaluate("""() => {
+          const rgb = (s) => s.match(/[\\d.]+/g).map(Number).slice(0, 3);
+          const lum = (c) => { const f = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+          return Array.from(document.querySelectorAll('.dr-sample')).map((s) => { const cs = getComputedStyle(s), a = lum(rgb(cs.color)), b = lum(rgb(cs.backgroundColor)); return [s.textContent, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)]; });
+        }""")
+        assert [g[0] for g in got] == ["Rates", "FX", "Cash", "Eq"] and min(g[1] for g in got) >= 4.5, got
+    for theme in ("light", "simple-dark"):
+        run(browsers, body, query="?theme=" + theme + "&" + with_format(start)[1:])
 
 
 def test_no_measures_offered_a_name_is_typed(browsers):
@@ -244,7 +285,8 @@ def test_a_document_list_is_shown_as_it_is_and_an_unknown_kind_is_kept(browsers)
     async def body(pg):
         assert await pg.locator(R + " [data-rule]").count() == 3
         assert "not one the editor knows" in await pg.locator(R + ' [data-rule="1"] .dr-problem').inner_text()
-        assert await pg.locator(R + ' [data-rule="1"] input, ' + R + ' [data-rule="1"] select').count() == 0
+        assert await pg.locator(R + ' [data-rule="1"] input, ' + R + ' [data-rule="1"] select').count() == 0 and await pg.locator(R + ' [data-rk="1.toggle"]').is_disabled()
+        await pg.click(R + ' [data-rk="0.toggle"]')
         await type_in(pg, R + ' [data-rule="0"] [data-rule-field=t1]', "2")
         got = (await fmt(pg))["rules"]
         assert got[0] == {"type": "icons", "apply": "Notional", "icons": "flags", "thresholds": [2], "fancy": True}, "a key the editor does not know is kept"
@@ -266,7 +308,7 @@ def test_phone_layout_nothing_scrolls_sideways_and_controls_are_finger_sized(bro
             await add(pg, kind)
         wide = await pg.evaluate("Array.from(document.querySelectorAll('body *')).filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1).map((e) => e.tagName + '.' + e.className).slice(0, 8)")
         assert await pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), wide
-        small = await pg.evaluate("Array.from(document.querySelectorAll('[data-rules] select, [data-rules] button, [data-rules] input[type=number], [data-rules] input[type=color]')).filter((c) => c.getBoundingClientRect().height < 40).length")
+        small = await pg.evaluate("Array.from(document.querySelectorAll('[data-rules] select, [data-rules] button, [data-rules] input[type=number], [data-rules] input[type=color]')).filter((c) => c.getBoundingClientRect().height > 0 && c.getBoundingClientRect().height < 40).length")
         assert small == 0
         assert await pg.evaluate("Array.from(document.querySelectorAll('.dr-card')).every((c) => c.scrollWidth <= c.clientWidth + 1)")
     run(browsers, body, width=390, height=800)

@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The rules of a Format pane, as data: the kinds of rule Rachana's format schema holds under `rules` (a rule on a measure, a colour scale, icons, a colour per
-   value) and the 2.1 short form under `conditional`, a new rule of each kind, what a rule keeps (only the keys it says), what is wrong with one, and the words
+   value) and the short form under `conditional`, a new rule of each kind, what a rule keeps (only the keys it says), what is wrong with one, and the words
    that describe it. Pure functions over the JSON the key already holds: no DOM, so Node tests them, and no key the schema does not define. */
 
 /** The comparisons of a rule, in the order the format schema lists them (`between` takes a second number, `to`).
@@ -43,6 +43,18 @@ export const COLOUR = /^#[0-9a-fA-F]{6}$/;
  * @returns {string}
  */
 export function kindWord(kind) { const i = KINDS.indexOf(kind); return i < 0 ? String(kind) : KIND_WORDS[i]; }
+
+/**
+ * The text colour that reads on a fill: dark on a light fill, white on a dark one (WCAG relative luminance; the one with the higher contrast ratio).
+ * @param {string} fill a #RRGGBB colour
+ * @returns {string} '#0d0d0d' or '#ffffff' ('' when the fill is not a #RRGGBB colour)
+ */
+export function contrastInk(fill) {
+  if (!COLOUR.test(fill || '')) { return ''; }
+  const c = [1, 3, 5].map((i) => { const v = parseInt(fill.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  return (l + 0.05) / 0.054 >= 1.05 / (l + 0.05) ? '#0d0d0d' : '#ffffff';
+}
 
 /**
  * Whether a value is a number (not NaN): a number a rule was given.
@@ -136,7 +148,7 @@ export function listProblem(list) {
 }
 
 /**
- * What is wrong with one row of the 2.1 short form, in words, or ''.
+ * What is wrong with one row of the short form, in words, or ''.
  * @param {*} r a row
  * @returns {string}
  */
@@ -149,7 +161,7 @@ export function rowProblem(r) {
 }
 
 /**
- * A new row of the 2.1 short form.
+ * A new row of the short form.
  * @param {{measures?: string[], bad?: string}} [env]
  * @returns {Object}
  */

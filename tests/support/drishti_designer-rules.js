@@ -19,13 +19,14 @@
   'use strict';
   var E = window.Drishti.elements, K = E.designer, h = window.__harness = { ready: false, format: {}, changes: [] };
   var family = { types: ['matrix'], order: ['Conditional formatting'], properties: {
-    legacyConditional: { type: 'array', maxItems: 20, items: { type: 'object' }, 'x-label': 'Conditional colours (short form)', 'x-hint': 'The 2.1 form; Conditional formatting holds every kind of rule.', 'x-control': 'conditional', 'x-group': 'Conditional formatting' },
+    legacyConditional: { type: 'array', maxItems: 20, items: { type: 'object' }, 'x-label': 'Conditional colours (short form)', 'x-control': 'conditional', 'x-group': 'Conditional formatting' },
     rules: { type: 'array', maxItems: 30, items: { type: 'object' }, 'x-label': 'Conditional formatting', 'x-hint': 'Colour a measure by a rule, a colour scale, icons or a colour per value.', 'x-control': 'rules', 'x-group': 'Conditional formatting' } } };
   try {
     var q = new URLSearchParams(location.search), theme = q.get('theme');
     if (theme) { document.documentElement.setAttribute('data-theme', theme); }
     var env = q.get('bare') ? {} : { measures: ['MTM', 'Notional', 'Delta'], fields: ['DESK', 'CCY'], modelMeasures: ['MTM', 'Notional', 'Delta', 'Vega'] };
     if (q.get('format')) { h.format = JSON.parse(q.get('format')); }
+    env.format = h.format;                      // as Rachana Studio gives it: the short form is drawn only when the Sutra already has it
     var sec = K.formatSections(family, 'matrix', env)[0], log = document.getElementById('log');
     var insp = new K.Inspector(document.getElementById('pane'), { schemaFor: function () { return sec.schema; }, valuesFor: function () { return K.formatValues(h.format, sec); }, empty: '', head: function () { return []; }, readOnly: !!q.get('ro') });
     insp.show(['p1']);

@@ -97,3 +97,21 @@ test('the Format pane draws x-control rules and conditional with the rules edito
   assert.deepEqual(K.formatChange(sec, 'rules', [], { rules: [] }), { key: 'rules', value: undefined }, 'the last rule gone: the key goes');
   assert.deepEqual(K.formatSections(FAMILY, 'matrix')[0].schema.properties.rules.options.measures, [], 'no offer: a name is typed');
 });
+
+test('the short form is offered only for a Sutra that already has it, with a caption without release words', () => {
+  const none = K.formatSections(FAMILY, 'matrix', { measures: ['MTM'], format: {} })[0].schema.properties;
+  assert.equal(none.legacyConditional, undefined, 'none in the format: no section');
+  assert.equal(none.rules.widget, 'drishti-rules');
+  const has = K.formatSections(FAMILY, 'matrix', { format: { legacyConditional: [{ measure: 'MTM', op: 'lt', value: 0, colour: '#b3261e' }] } })[0].schema.properties.legacyConditional;
+  assert.equal(has.options.control, 'conditional');
+  assert.doesNotMatch(has.description, /2\.1|release/i);
+  assert.ok(K.formatSections(FAMILY, 'matrix')[0].schema.properties.legacyConditional, 'no format given (the keys of a type): the key is listed');
+});
+
+test('contrastInk picks dark or white by contrast against the fill', () => {
+  const ratio = (a, b) => { const l = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0); const x = l(a), y = l(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  ['#ffffff', '#ffd54f', '#1565c0', '#b3261e', '#000000', '#1b873f', '#e0e0e0', '#808080'].forEach((f) => assert.ok(ratio(f, R.contrastInk(f)) >= 4.5, f));
+  assert.equal(R.contrastInk('#ffffff'), '#0d0d0d');
+  assert.equal(R.contrastInk('#000000'), '#ffffff');
+  assert.equal(R.contrastInk('red'), '');
+});

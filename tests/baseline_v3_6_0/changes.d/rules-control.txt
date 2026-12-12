@@ -1,1 +1,4 @@
 elements/drishti-designer/src/drishti_format-schema.js   # i10b canvas row 5: rules and conditional are drawn by the rules editor (drishti-designer-rules)
+elements/drishti-designer-rules/src/drishti_rules-editor.js   # i10b rules fix: cards collapse (aria-expanded), short form only when present, chip contrast, one-row add bar
+elements/drishti-designer-rules/src/drishti_rules-model.js   # i10b rules fix: contrastInk
+elements/drishti-designer-rules/src/drishti_index.js   # i10b rules fix: contrastInk exported

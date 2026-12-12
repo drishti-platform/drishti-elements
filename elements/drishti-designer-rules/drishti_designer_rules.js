@@ -45,6 +45,12 @@
     const ICON_GLYPHS = Object.freeze({ arrows: ['▼', '▶', '▲'], traffic: ['●', '●', '●'], signs: ['✖', '!', '✔'], flags: ['⚑', '⚑', '⚑'] });
     const COLOUR = /^#[0-9a-fA-F]{6}$/;
     function kindWord(kind) { const i = KINDS.indexOf(kind); return i < 0 ? String(kind) : KIND_WORDS[i]; }
+    function contrastInk(fill) {
+      if (!COLOUR.test(fill || '')) { return ''; }
+      const c = [1, 3, 5].map((i) => { const v = parseInt(fill.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+      const l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      return (l + 0.05) / 0.054 >= 1.05 / (l + 0.05) ? '#0d0d0d' : '#ffffff';
+    }
     const given = (x) => typeof x === 'number' && !isNaN(x);
     function defaultRule(kind, env) {
       env = env || {};
@@ -114,12 +120,12 @@
       out.splice(to, 0, x);
       return out;
     }
-    return { "OPS": OPS, "OP_WORDS": OP_WORDS, "KINDS": KINDS, "KIND_WORDS": KIND_WORDS, "ICON_SETS": ICON_SETS, "ICON_GLYPHS": ICON_GLYPHS, "COLOUR": COLOUR, "kindWord": kindWord, "given": given, "defaultRule": defaultRule, "tidy": tidy, "tidyAll": tidyAll, "changeKind": changeKind, "ruleProblem": ruleProblem, "listProblem": listProblem, "rowProblem": rowProblem, "defaultRow": defaultRow, "describe": describe, "move": move };
+    return { "OPS": OPS, "OP_WORDS": OP_WORDS, "KINDS": KINDS, "KIND_WORDS": KIND_WORDS, "ICON_SETS": ICON_SETS, "ICON_GLYPHS": ICON_GLYPHS, "COLOUR": COLOUR, "kindWord": kindWord, "contrastInk": contrastInk, "given": given, "defaultRule": defaultRule, "tidy": tidy, "tidyAll": tidyAll, "changeKind": changeKind, "ruleProblem": ruleProblem, "listProblem": listProblem, "rowProblem": rowProblem, "defaultRow": defaultRow, "describe": describe, "move": move };
   })();
   /* ---- src/drishti_rules-editor.js ---- */
   __m["src/drishti_rules-editor.js"] = (function () {
     var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, announce = __lib("drishti-kernel").announce;
-    var OPS = __m["src/drishti_rules-model.js"].OPS, OP_WORDS = __m["src/drishti_rules-model.js"].OP_WORDS, KINDS = __m["src/drishti_rules-model.js"].KINDS, KIND_WORDS = __m["src/drishti_rules-model.js"].KIND_WORDS, ICON_SETS = __m["src/drishti_rules-model.js"].ICON_SETS, ICON_GLYPHS = __m["src/drishti_rules-model.js"].ICON_GLYPHS, defaultRule = __m["src/drishti_rules-model.js"].defaultRule, defaultRow = __m["src/drishti_rules-model.js"].defaultRow, changeKind = __m["src/drishti_rules-model.js"].changeKind, tidyAll = __m["src/drishti_rules-model.js"].tidyAll, ruleProblem = __m["src/drishti_rules-model.js"].ruleProblem, rowProblem = __m["src/drishti_rules-model.js"].rowProblem, describe = __m["src/drishti_rules-model.js"].describe, kindWord = __m["src/drishti_rules-model.js"].kindWord, move = __m["src/drishti_rules-model.js"].move, given = __m["src/drishti_rules-model.js"].given;
+    var OPS = __m["src/drishti_rules-model.js"].OPS, OP_WORDS = __m["src/drishti_rules-model.js"].OP_WORDS, KINDS = __m["src/drishti_rules-model.js"].KINDS, KIND_WORDS = __m["src/drishti_rules-model.js"].KIND_WORDS, ICON_SETS = __m["src/drishti_rules-model.js"].ICON_SETS, ICON_GLYPHS = __m["src/drishti_rules-model.js"].ICON_GLYPHS, defaultRule = __m["src/drishti_rules-model.js"].defaultRule, defaultRow = __m["src/drishti_rules-model.js"].defaultRow, changeKind = __m["src/drishti_rules-model.js"].changeKind, tidyAll = __m["src/drishti_rules-model.js"].tidyAll, ruleProblem = __m["src/drishti_rules-model.js"].ruleProblem, rowProblem = __m["src/drishti_rules-model.js"].rowProblem, describe = __m["src/drishti_rules-model.js"].describe, kindWord = __m["src/drishti_rules-model.js"].kindWord, move = __m["src/drishti_rules-model.js"].move, given = __m["src/drishti_rules-model.js"].given, contrastInk = __m["src/drishti_rules-model.js"].contrastInk;
     let SEQ = 0;
     const copyList = (v) => (Array.isArray(v) ? v.map((r) => (r && typeof r === 'object' ? Object.assign({}, r) : r)) : []);
     class RulesEditor {
@@ -129,6 +135,7 @@
         this.doc = this.o.document || host.ownerDocument;
         this.id = 'dr' + (++SEQ);
         this.list = copyList(this.o.value);
+        this.open = -1;                                 // the card being edited or just added; the others show their header, summary and preview
         this.kind = this.o.control === 'conditional' ? 'rule' : 'gradient';
         this.render();
       }
@@ -140,6 +147,7 @@
       getValue() { return tidyAll(this.list).map((r) => (r && typeof r === 'object' ? JSON.parse(JSON.stringify(r)) : r)); }
       setValue(v) {
         this.list = copyList(v);
+        this.open = -1;
         this.render();
       }
       focus() { const f = this.host.querySelector('[data-rk]'); if (f) { f.focus(); } }
@@ -152,7 +160,8 @@
         this.list.forEach((r, i) => this.cards.appendChild(this.card(i)));
         if (!this.list.length) { this.cards.appendChild(this.el('p', { cls: 'dr-empty', text: this.short ? 'No colours yet.' : 'No rules yet.' })); }
         box.appendChild(this.cards);
-        if (!this.ro) { box.appendChild(this.addBar()); }
+        const bar = this.ro ? null : this.addBar();
+        if (bar) { box.appendChild(bar); }
         if (this.o.hint) { box.appendChild(this.el('small', { cls: 'dr-hint', text: this.o.hint })); }
         this.host.textContent = '';
         this.host.appendChild(box);
@@ -232,12 +241,23 @@
         if (prob) { prob.textContent = w; prob.hidden = !w; }
         card.setAttribute('aria-label', (this.short ? 'Colour ' : 'Rule ') + (i + 1) + ', ' + describe(r));
       }
+      setOpen(i) {
+        this.open = i;
+        Array.prototype.forEach.call(this.cards.children, (c, n) => {
+          const t = c.querySelector('.dr-toggle'), b = c.querySelector('.dr-fields');
+          if (!t || !b) { return; }
+          t.setAttribute('aria-expanded', String(n === i)); b.hidden = n !== i; c.classList.toggle('dr-open', n === i);
+        });
+      }
       card(i) {
         const r = this.list[i], short = this.short;
         const known = r && typeof r === 'object' && (short || KINDS.indexOf(r.type) >= 0);
         const card = this.el('div', { cls: 'dr-card', attrs: { role: 'group', 'aria-label': (short ? 'Colour ' : 'Rule ') + (i + 1) + ', ' + describe(r) }, data: { rule: String(i), ruleType: short ? 'short' : String(r && r.type) } });
+        const open = this.open === i && known, bodyId = this.uid(i + '-body');
+        const toggle = this.button({ cls: 'dr-toggle', attrs: { type: 'button', 'aria-expanded': known ? String(open) : null, 'aria-controls': known ? bodyId : null, disabled: known ? null : true }, data: { rk: i + '.toggle' }, on: { click: () => this.setOpen(this.open === i ? -1 : i) } },
+          [(short ? 'Colour ' : 'Rule ') + (i + 1) + ' ', this.el('span', { cls: 'dr-chip', text: short ? 'short form' : kindWord(r && r.type) })]);
         const head = this.el('div', { cls: 'dr-card-head' }, [
-          this.el('strong', { cls: 'dr-title' }, [(short ? 'Colour ' : 'Rule ') + (i + 1) + ' ', this.el('span', { cls: 'dr-chip', text: short ? 'short form' : kindWord(r && r.type) })]),
+          this.el('strong', { cls: 'dr-title' }, [toggle]),
           this.el('span', { cls: 'dr-title-words', text: describe(r) })]);
         if (!this.ro) {
           const tools = this.el('span', { cls: 'dr-tools' });
@@ -257,10 +277,11 @@
           card.appendChild(this.el('p', { cls: 'dr-problem', attrs: { role: 'status' }, text: 'This rule is not one the editor knows; change it in Advanced. It is kept as it is.' }));
           return card;
         }
-        const body = this.el('div', { cls: 'dr-fields' });
+        card.appendChild(this.el('div', { cls: 'dr-preview', attrs: { 'aria-hidden': 'true' } }));
+        const body = this.el('div', { cls: 'dr-fields', attrs: { id: bodyId, hidden: open ? null : true } });
         (short ? this.shortFields(i, r) : this.kindFields(i, r)).forEach((f) => body.appendChild(f));
         card.appendChild(body);
-        card.appendChild(this.el('div', { cls: 'dr-preview', attrs: { 'aria-hidden': 'true' } }));
+        if (open) { card.classList.add('dr-open'); }
         const w = short ? rowProblem(r) : ruleProblem(r);
         card.appendChild(this.el('p', { cls: 'dr-problem', attrs: { role: 'status' }, text: w}));
         card.querySelector('.dr-problem').hidden = !w;
@@ -344,7 +365,13 @@
       }
       preview(r, p) {
         p.textContent = '';
-        const sw = (colour, bg, text) => { const s = this.el('span', { cls: 'dr-sample', text: text || 'Aa' }); if (colour) { s.style.setProperty('color', colour); } if (bg) { s.style.setProperty('background', bg); } return s; };
+        const sw = (colour, bg, text) => {
+          const s = this.el('span', { cls: 'dr-sample', text: text || 'Aa' });
+          const ink = colour || (bg ? contrastInk(bg) : '');   // text on a fill the rule sets reads by contrast; the rule's own text colour stays what it says
+          if (ink) { s.style.setProperty('color', ink); }
+          if (bg) { s.style.setProperty('background', bg); }
+          return s;
+        };
         if (!r || typeof r !== 'object') { return; }
         if (this.short) { p.appendChild(sw(r.colour, null, r.measure ? '12' : 'Aa')); return; }
         if (r.type === 'rule') { p.appendChild(sw(r.colour, r.background, '12,345')); }
@@ -363,10 +390,7 @@
       }
       addBar() {
         const bar = this.el('div', { cls: 'dr-add' });
-        if (this.short) {
-          bar.appendChild(this.button({ cls: 'dr-btn dr-add-btn', attrs: { type: 'button' }, data: { rk: 'add-kind', addRule: '' }, text: 'Add a rule', on: { click: () => this.add() } }));
-          return bar;
-        }
+        if (this.short) { return null; }                  // one way to add: the short form only shows the rows a Sutra already has
         const s = this.el('select', { cls: 'dr-control', attrs: { id: this.uid('add'), 'aria-label': 'Kind of the new rule' }, data: { rk: 'add-kind', addRuleKind: '' } });
         KINDS.forEach((k, j) => s.appendChild(this.el('option', { attrs: { value: k }, text: KIND_WORDS[j] })));
         s.value = this.kind;
@@ -379,12 +403,14 @@
         const max = this.short ? 20 : 30;
         if (this.list.length >= max) { announce('No more than ' + max + ' rules', { document: this.doc }); return; }
         this.list.push(this.short ? defaultRow(this.env) : defaultRule(this.kind, this.env));
+        this.open = this.list.length - 1;
         this.render((this.list.length - 1) + (this.short ? '.measure' : '.type'));
         announce((this.short ? 'Colour ' : 'Rule ') + this.list.length + ' added', { document: this.doc });
         this.emit();
       }
       remove(i) {
         this.list.splice(i, 1);
+        this.open = -1;
         this.render(this.list.length ? Math.min(i, this.list.length - 1) + '.remove' : 'add-kind');
         announce((this.short ? 'Colour ' : 'Rule ') + (i + 1) + ' removed', { document: this.doc });
         this.emit();
@@ -393,6 +419,7 @@
         const j = i + by, next = move(this.list, i, j);
         if (next === this.list) { return; }
         this.list = next;
+        this.open = this.open === i ? j : (this.open === j ? i : this.open);
         this.render(j + '.' + (by < 0 ? (j === 0 ? 'down' : 'up') : (j === this.list.length - 1 ? 'up' : 'down')));
         announce((this.short ? 'Colour ' : 'Rule ') + (i + 1) + ' moved to place ' + (j + 1), { document: this.doc });
         this.emit();
@@ -407,7 +434,7 @@
     var model = __m["src/drishti_rules-model.js"];
     function mountRules(host, o) { return new RulesEditor(host, o); }
     provide('designer.control', 'rules', Object.freeze({ mount: mountRules, RulesEditor: RulesEditor, model: Object.freeze(Object.assign({}, model)) }));
-    return { "mountRules": mountRules, "RulesEditor": __m["src/drishti_rules-editor.js"].RulesEditor, "OPS": __m["src/drishti_rules-model.js"].OPS, "OP_WORDS": __m["src/drishti_rules-model.js"].OP_WORDS, "KINDS": __m["src/drishti_rules-model.js"].KINDS, "KIND_WORDS": __m["src/drishti_rules-model.js"].KIND_WORDS, "ICON_SETS": __m["src/drishti_rules-model.js"].ICON_SETS, "ICON_GLYPHS": __m["src/drishti_rules-model.js"].ICON_GLYPHS, "kindWord": __m["src/drishti_rules-model.js"].kindWord, "defaultRule": __m["src/drishti_rules-model.js"].defaultRule, "defaultRow": __m["src/drishti_rules-model.js"].defaultRow, "changeKind": __m["src/drishti_rules-model.js"].changeKind, "tidy": __m["src/drishti_rules-model.js"].tidy, "tidyAll": __m["src/drishti_rules-model.js"].tidyAll, "ruleProblem": __m["src/drishti_rules-model.js"].ruleProblem, "rowProblem": __m["src/drishti_rules-model.js"].rowProblem, "listProblem": __m["src/drishti_rules-model.js"].listProblem, "describe": __m["src/drishti_rules-model.js"].describe, "move": __m["src/drishti_rules-model.js"].move };
+    return { "mountRules": mountRules, "RulesEditor": __m["src/drishti_rules-editor.js"].RulesEditor, "OPS": __m["src/drishti_rules-model.js"].OPS, "OP_WORDS": __m["src/drishti_rules-model.js"].OP_WORDS, "KINDS": __m["src/drishti_rules-model.js"].KINDS, "KIND_WORDS": __m["src/drishti_rules-model.js"].KIND_WORDS, "ICON_SETS": __m["src/drishti_rules-model.js"].ICON_SETS, "ICON_GLYPHS": __m["src/drishti_rules-model.js"].ICON_GLYPHS, "kindWord": __m["src/drishti_rules-model.js"].kindWord, "contrastInk": __m["src/drishti_rules-model.js"].contrastInk, "defaultRule": __m["src/drishti_rules-model.js"].defaultRule, "defaultRow": __m["src/drishti_rules-model.js"].defaultRow, "changeKind": __m["src/drishti_rules-model.js"].changeKind, "tidy": __m["src/drishti_rules-model.js"].tidy, "tidyAll": __m["src/drishti_rules-model.js"].tidyAll, "ruleProblem": __m["src/drishti_rules-model.js"].ruleProblem, "rowProblem": __m["src/drishti_rules-model.js"].rowProblem, "listProblem": __m["src/drishti_rules-model.js"].listProblem, "describe": __m["src/drishti_rules-model.js"].describe, "move": __m["src/drishti_rules-model.js"].move };
   })();
   return Object.freeze(Object.assign({ library: "drishti-designer-rules", version: "4.0.0" }, __m["src/drishti_index.js"]));
 });

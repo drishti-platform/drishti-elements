@@ -1806,6 +1806,10 @@
       if (prop['x-hook']) { f.hook = prop['x-hook']; }
       const ctl = prop['x-control'];
       if (RULE_CONTROLS.indexOf(ctl) >= 0 && prop.type === 'array') {
+        if (ctl === 'conditional') {                   // the short form is shown only for a Sutra that already has it: one way to add a rule (Conditional formatting)
+          if (top && env && env.format && typeof env.format === 'object' && !(Array.isArray(env.format[key]) && env.format[key].length)) { return null; }
+          f.description = 'Colours this Sutra already has in the short form. Add new ones under Conditional formatting.';
+        }
         f.type = 'array'; f.items = { type: 'string' }; f.widget = RULES_WIDGET; f.noLabel = true; f['x-rules'] = ctl;
         f.options = { control: ctl, label: title, measures: (env && env.measures) || [], fields: (env && env.fields) || [], modelMeasures: (env && env.modelMeasures) || null };
         return f;
