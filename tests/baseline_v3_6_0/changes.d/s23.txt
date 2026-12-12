@@ -1,0 +1,2 @@
+# i10b s23 (live chart, explorer): the words of the makers part gain the live chart toolbar words and the explorer words
+elements/drishti-views/src/drishti_makers-words.js   # s23: liveWindows, liveOn, livePaused, liveStale, liveBehind, livePause, liveResume, liveStaleLine
