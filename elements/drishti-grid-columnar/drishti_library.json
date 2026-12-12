@@ -9,8 +9,11 @@
     "drishti-data-core"
   ],
   "css": [],
+  "workers": [
+    "drishti_pivot-worker.js"
+  ],
   "budget": {
-    "js": 19000
+    "js": 22000
   },
   "entry": "src/drishti_index.js",
   "indexOrder": 3,

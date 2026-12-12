@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 214,981 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 220,344 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -448,6 +448,22 @@ The open state of a pivot's nodes, rows and columns: which members are expanded 
 |---|---|---|
 | `[view]` | `{expanded: Array, expandTo: Object}` | the state a view holds |
 
+#### `PivotState.toPlain()`
+
+The state as plain data, to cross a message to a worker (PivotState.fromPlain makes it again).
+
+Returns `{expandTo: Object, open: Array, closed: Object}`.
+
+#### `static PivotState.fromPlain(p)`
+
+A state made again from toPlain's data.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `p` | `Object` |  |
+
+Returns `PivotState`.
+
 #### `PivotState.isOpen(axis, path)`
 
 Whether a node is open.
@@ -507,6 +523,30 @@ A pivot of rows the page holds, answered in the server's shape.
 | `[o.state]` | `PivotState` | the open state (default: the view's) |
 
 Returns `Object} {measures, rowDimensions, columnDimensions, rows, columns, cells, pending, computedBy: 'browser', notes`.
+
+## drishti_pivot-order.js
+
+### `sortPivotRows(answer, sort)`
+
+Orders the rows of every level by the figure of one pivot column: sort = {dimension: {by: a measure's label, desc, column: a column entry's key}}. A dimension with no `column` (or by "label") is left as the answer has it (the view's own sort did it). A member with no figure goes last whichever way the order runs; an Others row stays last; the grand total rows stay where the answer put them.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `answer` | `Object` | a pivot answer (its rows changed in place) |
+| `[sort]` | `Object&lt;string, {by: string, desc: boolean, column: string}&gt;` |  |
+
+Returns `boolean`: whether an order was applied.
+
+### `placeColumnTotals(answer, where)`
+
+Puts the column totals (the total of an open column group, the grand total) before the members they total, or after (the answer's own way).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `answer` | `Object` | a pivot answer (its columns changed in place) |
+| `[where]` | `('before'\|'after')` |  |
+
+Returns `boolean`: whether a column moved.
 
 ## drishti_pivot-answer.js
 

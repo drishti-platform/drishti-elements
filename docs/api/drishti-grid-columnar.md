@@ -18,7 +18,7 @@
 
 The columnar row model: rows held by column (typed arrays, dictionary-encoded words), filtered and sorted by the data kernels, drawn as row views
 
-Bundle `elements/drishti-grid-columnar/drishti_grid_columnar.js`, global `Drishti.elements.grid_columnar`, declarations `elements/drishti-grid-columnar/drishti-grid-columnar.d.ts`; layer 3, stability stable, since 3.7.0, bundle 18,600 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-columnar/drishti_grid_columnar.js`, global `Drishti.elements.grid_columnar`, declarations `elements/drishti-grid-columnar/drishti-grid-columnar.d.ts`; layer 3, stability stable, since 3.7.0, bundle 21,476 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -112,6 +112,17 @@ Filters, sorts, groups and flattens again: in the worker (answered later) or on 
 | `[reason]` | `string` |  |
 
 Returns `void`.
+
+#### `ColumnarRowModel.pivotAsync(view, o)`
+
+E11: the pivot of the rows that pass the filters, in the data worker for a large table (else on the page's thread); null when the view reads a field the kernels cannot (the grid then computes it from row views).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `view` | `Object` | a PivotView |
+| `o` | `{state: Object, nonAdditive: string[]}` | the open state and the fields that are not additive |
+
+Returns `(Object\|Promise&lt;Object&gt;\|null)`: the answer when the page's thread made it, a promise for the worker's, null when not eligible.
 
 #### `ColumnarRowModel.idle()`
 
