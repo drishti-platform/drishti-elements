@@ -68,12 +68,14 @@ LEANER = {"drishti-designer"}
 #: grid track adds to it; the modularization adds nothing. A name that is a pack carries the growth of its members.
 GROWTH = {"drishti-grid-model": 17_000,   # grid parity E02: the row-model contract and registry (+ the memory datasource's filters)
           "drishti-grid": 18_000,         # grid parity E03, E04, E08: the recycled body, the columnar glue the pack carries, the window row model and the pager (members of the pack): what a closure that holds the grid pack weighs beyond the 2%
-          "drishti-data": 29_000}         # grid parity E04 to E06: the old name is a pack of drishti-data-core, which holds the columnar vectors and kernels (data-columnar folded in), the query kernels and the Arrow stream
+          "drishti-data": 31_500}         # grid parity E04 to E06: the old name is a pack of drishti-data-core, which holds the columnar vectors and kernels (data-columnar folded in), the query kernels and the Arrow stream; i10b: +2,500 for the neutral filter tree in toRdpFilter (the one converter of a linked page)
 
 
 #: 3.9.0: the two themes simple and simple-dark: the token sheet grew 6,108 bytes (every closure that holds drishti-core's sheet) and the generated theme table
 #: (every theme repeats the whole token set) and the tints 7,032 bytes (every bundle and closure that holds the kernel).
 THEMES_GROWTH = {"js": 7_100, "css": 6_200}
+#: i10b: the kernel's generated manifest names each new library (drishti-linked: a line of about 200 bytes in every closure that holds the kernel; the tree closure had 99 bytes to spare)
+MANIFEST_GROWTH = 500
 
 
 def near(now: int, then: int, extra: int = 0) -> bool:
@@ -152,7 +154,7 @@ def test_sizes_and_closures_stay_within_two_percent():
         for k in ("bundle", "closure_js", "closure_css", "closure_engine"):
             if lib in LEANER and k.startswith("closure") and got[k] <= want[k]:
                 continue
-            if not near(got[k], want[k], (extra + THEMES_GROWTH["js"]) if k in ("bundle", "closure_js") else (THEMES_GROWTH["css"] if k == "closure_css" else 0)):
+            if not near(got[k], want[k], (extra + THEMES_GROWTH["js"] + MANIFEST_GROWTH) if k in ("bundle", "closure_js") else (THEMES_GROWTH["css"] if k == "closure_css" else 0)):
                 problems.append(f"{lib}.{k}: {got[k]} against {want[k]} in 3.6.0")
         for part, w in want["parts"].items():
             g = got["parts"].get(part)

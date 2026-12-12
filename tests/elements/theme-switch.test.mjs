@@ -16,7 +16,7 @@
    pick, the host's default, the sheet's default), the one hook a host registers, the one event, the menu's marks. A tiny stand-in document. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseTheme, setTheme, onThemeSaved, startTheme, themes, DEFAULT_THEME } from '../../elements/drishti-kernel/src/drishti_theme.js';
+import { chooseTheme, setTheme, onThemeSaved, startTheme, themes, DEFAULT_THEME } from '../../elements/drishti-kernel/src/drishti_index.js';
 
 function fakeDoc(attrs, stored) {
   const events = [], listeners = {}, store = Object.assign({}, stored);
