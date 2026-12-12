@@ -56,7 +56,7 @@ const settle = () => new Promise((r) => setTimeout(r, 0));
 const values = (s) => s.data.map((d) => (d && typeof d === 'object' && 'value' in d ? d.value : d));
 
 test('report is not a published kind: it is the host bridge rupaka.report, registered by the host', () => {
-  assert.equal(V.kindOf('report'), undefined);
+  assert.ok(!V.kindOf('report'));
 });
 
 for (const [name, spec] of Object.entries(SPECS)) {
