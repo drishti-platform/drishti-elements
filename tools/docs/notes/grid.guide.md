@@ -80,6 +80,10 @@ The lazy part `drishti-grid-chrome` draws what surrounds the rows. `sideBar: tru
 
 `pinRows: true` adds **Pin the row to the top** and **Pin the row to the bottom** to the cell menu (the row's data is copied into `pinnedTopRows` / `pinnedBottomRows`, and it stays in view as the rows scroll) and **Unpin the row** to a pinned row's context menu; `grid.pinRow(rowId, 'top' | 'bottom' | null)` does the same by code.
 
+### Row spanning
+
+A column's `rowSpan` (a number, a function `(row, index) => n`, or data `{ when: rule, span: n }`) makes the cell of a row take the `n - 1` rows after it in the same column: it is drawn as one tall cell and the cells it covers are hidden. The lazy part `drishti-grid-tools` draws it after the rows are painted, so the values, the sort, the selection and the export are the rows' own; the rows must keep one height. A span that starts above the rows in view goes on from the first row in view, with the words of its first row. This is the E34 row spanning; a column's `colSpan` is the other direction.
+
 ### Export
 
 The grid's Export menu and context menu offer CSV, Excel and **Excel: styled workbook**. `exportWorkbook(o)` writes several sheets (`more`), a merged title row and merged group headings (`groups`), fills, fonts and borders (`header`, `rowStyles`, `borders`), frozen rows and columns (`freeze`), formulas (a cell `{f, v}`), a totals row of SUBTOTAL formulas (`totals`), outline levels, list validation (a column's `list`) and deflate where the browser has `CompressionStream`. `exportCsvWith(o)` is the one CSV writer: `quote: 'all'`, `eol`, `decimal`, `heading: false`. `exportOnServer(hook)` hands the state and the shown columns to a function of the host, which makes the file on its own server (options `exportServer`, `exportTitle`).

@@ -66,6 +66,7 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {(string|function(*, Object): ?string)} [tooltip] the words a cell shows on hover or focus (a function of the value and the row), as a tooltip
  * @property {string} [tooltipField] a field of the row whose value is the cell's tooltip
  * @property {string} [headerTooltip] the words the heading shows on hover
+ * @property {(number|Function|{when: (Object|Array|Function), span: number})} [rowSpan] the rows a cell takes (itself and those after it in the same column; the cells it covers are hidden): a number, a function of the record and its place, or data {when: rule, span: n}; the rows keep one height (the lazy part drishti-grid-tools)
  * @property {string} [description] words for the field list
  * @property {('field'|'measure')} [role] the field pickers' group: a field to group or filter by, or a measure (default: a column with a
  *   server measure that cannot group rows is a measure)

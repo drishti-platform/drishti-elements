@@ -306,7 +306,8 @@
         "grid.detail",
         "grid.fill",
         "grid.headings",
-        "grid.chrome"
+        "grid.chrome",
+        "grid.tools"
       ]
     },
     "drishti-tables": {
@@ -904,6 +905,27 @@
         "drishti-events-link"
       ],
       "css": []
+    },
+    "drishti-grid-tools": {
+      "title": "The grid's optional tools, moved out of the view: find in the grid, the batch editing bar, the set filter panel and the advanced filter builder; a lazy part the grid asks for the first time each is used",
+      "summary": "Find, batch bar, set filter and advanced filter of a grid (a lazy part)",
+      "requires": [
+        "drishti-kernel",
+        "drishti-grid-model"
+      ],
+      "css": [
+        "elements/drishti-grid-tools/drishti_grid-tools.css"
+      ],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.tools": [
+          "find",
+          "batch",
+          "setfilter",
+          "advanced",
+          "spans"
+        ]
+      }
     },
     "drishti-events-agui": {
       "title": "The AG-UI codec for drishti-events and a turn view: AG-UI's events (run, step, text message, tool call, state snapshot and delta, custom, error) decoded from JSON or a server-sent-events stream, encoded again, and mapped to messages on a topic with no replay; a reducer that keeps one turn (text per message, tool calls, the state object with JSON Patch applied only to it, provisional until the host commits the journal step, resumed from the last committed step after a reconnect); a feed for the threads component's streaming API; and the turn view (a part of the events family, loaded when a page shows an agent's turn)",

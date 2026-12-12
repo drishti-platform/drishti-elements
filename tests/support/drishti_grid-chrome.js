@@ -42,6 +42,7 @@
       cell: [{ label: 'Host cell', run: function (c) { h.said = 'cell ' + c.rowId + ' ' + c.column; } }] };
     if (q.get('overlay')) { o.overlay = q.get('overlay'); }
   }
+  if (feature === 'spans') { cols[1].rowSpan = function (r) { return (r.QTY / 10 - 1) % 3 === 0 ? 3 : 1; }; o.checkboxes = false; }
   if (feature === 'rowdrag') {
     var small = rows.slice(0, 8).map(function (r) { return Object.assign({}, r, { ID: 'S-' + r.ID }); });
     o.rowDrag = { group: 'trades', onDrop: function (c) { h.dropped = c.ids; } };
