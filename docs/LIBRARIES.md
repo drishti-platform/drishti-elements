@@ -63,7 +63,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-events-core`](api/drishti-events-core.md) | 2 | 94,341 | Events in the page and across tabs: topics, publish and subscribe, request and reply, streams | `kernel`, `values` |
 | [`drishti-events-agui`](api/drishti-events-agui.md) | 3 | 42,829 | AG-UI codec, turn reducer and turn view (a lazy part) | `kernel`, `events-core` |
 | [`drishti-events-inspector`](api/drishti-events-inspector.md) | 3 | 18,165 | The events inspector on drishti-grid (loaded on demand) | `kernel`, `visual`, `events-core` |
-| [`drishti-events-link`](api/drishti-events-link.md) | 3 | 107,874 | Events with a server: connection, outbox, sequence, transports, status, the shared hub | `kernel`, `values`, `events-core` |
+| [`drishti-events-link`](api/drishti-events-link.md) | 3 | 108,123 | Events with a server: connection, outbox, sequence, transports, status, the shared hub | `kernel`, `values`, `events-core` |
 | [`drishti-events-mock`](api/drishti-events-mock.md) | 4 | 22,872 | The events mock server and MockTabs (loaded on demand) | `kernel`, `events-core`, `events-link` |
 
 ## Graph
