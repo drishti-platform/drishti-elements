@@ -19,6 +19,8 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 3.9.0 (unreleased)
 
+**A host panel's own marks, and a height for a report chart.** `marksOf` of a `host` panel is its `options.marks` (each with the server's `set` and `on`), so a click on a mark of a host component runs the server's rules like any mark. A report visual is NOT an Elements kind: it travels as a host component of the host (Rūpaka's `rupaka.report`), and the per-kind node tests in `tests/elements/views-report.test.mjs` hold the report part's output until DataChart takes those chart types.
+
 **Budget of the `makers` part: 61,000 bytes (was 59,000).** The merged 3D surface and rows-view work ships it at 59,252 bytes; policy: shipped size + 2%, rounded up to 1,000.
 
 **The surface's 3D button draws, and no failure is swallowed.** A view painted without a `gl` option (the console's way) never loaded the 3D engine, so 3D fell back to the heatmap without a word. drishti-views now loads the vendored ECharts GL itself; where it cannot (no WebGL), the panel says why under the chart and shows the heatmap. Every `.catch(() => undefined)` in the sources now shows a message on its panel or carries a one-line `silent:` reason; a guard test keeps it so.
