@@ -2574,7 +2574,7 @@
         if (row.tree && c === 0) { return row.treeKey; }
         if (row.kind === 'group' || row.kind === 'footer') {
           if (c === 0) { return row.value; }
-          if (row.tree && row.row) { return getValue(row.row, col); }
+          if (row.tree && row.row && !row.aggregates) { return getValue(row.row, col); }      // a rolled-up node (treeRollup) shows its figures
           const agg = row.aggregates || (row.row || {});
           return agg[col.id] !== undefined ? agg[col.id] : null;
         }

@@ -61,5 +61,7 @@ test('rollup: a node with a row shows its own row and everything below it', () =
   assert.equal(plain.rowAt(1).aggregates, null);                                                 // as before: the node's own row
   const roll = mk({ treeRollup: true });
   const q = (i) => roll.rowAt(i).aggregates.qty;
+  assert.equal(roll.cellValue(1, 1), 32);                                                        // the cell shows the rolled-up figure, not the row's own 2
+  assert.equal(plain.cellValue(1, 1), 2);
   assert.deepEqual([q(0), q(1), q(4)], [77, 32, 44]);                                            // bank 1 + 2 + 10 + 20 + 4 + 40
 });
