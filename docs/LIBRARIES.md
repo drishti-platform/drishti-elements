@@ -37,7 +37,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-chart-core`](api/drishti-chart-core.md) | 3 | 147,100 | The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, &lt;drishti-chart&gt; | `kernel`, `values`, `visual`, `inputs-core` |
 | [`drishti-chart-panels`](api/drishti-chart-panels.md) | 3 | 39,737 | The painter's charts: panelOption and PanelCharts | `kernel`, `values`, `visual` |
 | [`drishti-chart-kinds`](api/drishti-chart-kinds.md) | 4 | 38,152 | Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar | `kernel`, `chart-core` |
-| [`drishti-chart-report`](api/drishti-chart-report.md) | 4 | 78,492 | A report page's charts, drawn from the server's answers (loaded on demand) | `kernel`, `values`, `chart-core` |
+| [`drishti-chart-report`](api/drishti-chart-report.md) | 4 | 78,559 | A report page's charts, drawn from the server's answers (loaded on demand) | `kernel`, `values`, `chart-core` |
 | [`drishti-chart-vega`](api/drishti-chart-vega.md) | 4 | 20,281 | Vega-Lite translated into the chart spec | `values`, `chart-core` |
 | [`drishti-chart-maps`](api/drishti-chart-maps.md) | 5 | 37,362 | The chart's map kind and MapView (ranking and table modes) | `kernel`, `values`, `inputs-core`, `chart-core`, `maps` |
 
@@ -83,7 +83,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-headings`](api/drishti-grid-headings.md) | 1 | 16,835 | Heading drag, pin zones, group well, locks and keys of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-words`](api/drishti-grid-words.md) | 1 | 10,754 | The grid's word table, pseudo-locale and sample locales (a lazy part) | `kernel` |
 | [`drishti-grid-fill`](api/drishti-grid-fill.md) | 2 | 13,411 | Fill handle of a grid (a lazy part) | `kernel`, `values` |
-| [`drishti-grid-model`](api/drishti-grid-model.md) | 2 | 221,869 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
+| [`drishti-grid-model`](api/drishti-grid-model.md) | 2 | 222,019 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
 | [`drishti-grid-chrome`](api/drishti-grid-chrome.md) | 3 | 40,576 | Side bar, status panels, menu items, overlays, tooltips and cell notes of a grid (a lazy part) | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-columnar`](api/drishti-grid-columnar.md) | 3 | 21,476 | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-export`](api/drishti-grid-export.md) | 3 | 37,846 | Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part) | `kernel`, `values`, `grid-model` |
@@ -92,7 +92,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-tools`](api/drishti-grid-tools.md) | 3 | 36,299 | Find, batch bar, set filter and advanced filter of a grid (a lazy part) | `kernel`, `grid-model` |
 | [`drishti-grid-window`](api/drishti-grid-window.md) | 3 | 13,554 | The window row model for live sets and the pager over any row model | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-charts`](api/drishti-grid-charts.md) | 4 | 19,528 | Range charts and pivot charts of a grid (a lazy part) | `kernel`, `values`, `inputs-core`, `grid-model`, `chart-core` |
-| [`drishti-grid-view`](api/drishti-grid-view.md) | 5 | 257,608 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
+| [`drishti-grid-view`](api/drishti-grid-view.md) | 5 | 257,711 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
 | [`drishti-grid-ag`](api/drishti-grid-ag.md) | 6 | 82,667 | An AG Grid-style adapter over the grid | `kernel`, `grid-model`, `grid-view` |
 | [`drishti-grid-live`](api/drishti-grid-live.md) | 6 | 80,705 | A live table: live rows, the record panel and live editing | `kernel`, `values`, `inputs-core`, `inputs-forms`, `grid-model`, `grid-view`, `grid-window` |
 
@@ -149,7 +149,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-views-spec`](api/drishti-views-spec.md) | 0 | 60,732 | The contract of views: schema, validator and builders (no DOM) | nothing |
+| [`drishti-views-spec`](api/drishti-views-spec.md) | 0 | 61,118 | The contract of views: schema, validator and builders (no DOM) | nothing |
 | [`drishti-views-core`](api/drishti-views-core.md) | 3 | 210,160 | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `kernel`, `values`, `visual`, `views-spec` |
 | [`drishti-views-board`](api/drishti-views-board.md) | 4 | 27,596 | Board: cards in columns and lanes | `kernel`, `values`, `visual`, `views-core` |
 | [`drishti-views-dense`](api/drishti-views-dense.md) | 4 | 7,732 | Dense screens: tiles, a line or chips | `kernel`, `views-core` |
@@ -168,13 +168,13 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 100,609 bytes | 1 |
-| A grid | `grid-view` | 991,363 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,168,289 bytes | 13 |
+| A grid | `grid-view` | 991,616 bytes | 10 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,168,542 bytes | 13 |
 | A chart | `chart-core` | 448,011 bytes + ECharts | 5 |
 | An org chart | `tree-core` | 396,098 bytes | 5 |
 | A network | `graph-core` | 465,140 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 514,469 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 554,206 bytes + ECharts | 7 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 514,855 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 554,592 bytes + ECharts | 7 |
 | In-page events | `events-core` | 259,766 bytes | 3 |
 | The designer | `designer` | 776,051 bytes | 10 |
 
