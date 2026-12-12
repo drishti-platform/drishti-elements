@@ -104,6 +104,7 @@ export class GridModel extends GridModelBase {
     /** @type {EventBus} changed {what}: rows, columns, selection, focus, pivot, state; pivotError {error} */
     this.events = new EventBus();
     this.columns = new ColumnModel(o.rowNumbers ? [rowNumberColumn()].concat(o.columns) : o.columns);
+    if (Array.isArray(o.columnGroupsClosed)) { this.columns.setClosedGroups(o.columnGroupsClosed); }
     this.layout = LAYOUTS.indexOf(o.layout) >= 0 ? o.layout : 'wells';
     this.density = DENSITIES[o.density] ? o.density : 'compact';
     /** @type {?number} a row height of any size in px (E38), or null: the density's */

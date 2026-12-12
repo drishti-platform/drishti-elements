@@ -82,6 +82,9 @@ let seq = 0;
  *   takes the rows down to it, a drag down takes the rows between; a group row shows none
  * @property {boolean} [rangeHandle] a handle at the corner of the selected range, dragged over cells to stretch the range there (no cell is changed);
  *   with fillHandle the one handle fills instead; the part drishti-grid-fill is loaded on first use
+ * @property {string[]} [columnGroupsClosed] the column groups that start closed (a column's `group` with columnGroupShow columns; the heading has a toggle; the
+ *   model's columns.setGroupOpen(name, open) does the same by code; kept in the state)
+ * @property {number} [headingLines=1] the lines (1 to 4) a column heading's text may take: longer text wraps instead of being cut with an ellipsis
  * @property {boolean} [floatingFilters] a row of small inputs under the headings, one per column: text is a contains filter ("=x" equals, "!x" not contains,
  *   "^x" starts, "x$" ends), a number or date ">5" "<=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a
  *   × clears all; a list of records only (not a pivot)

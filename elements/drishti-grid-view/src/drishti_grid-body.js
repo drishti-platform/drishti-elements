@@ -207,6 +207,12 @@ export class GridBody extends GridPointer {
     return { labels: display.map((d) => (grouped ? [d.col.group || '', d.col.header] : [d.col.header])), entries: null };
   }
 
+  /** @private (E19) the spans at the top level that name a group which can open and close carry the toggle: a column group's span says its name and state */
+  markColumnGroups(row) {
+    const cm = this.model.columns, can = cm.collapsibleGroups();
+    row.forEach((s) => { if (s.label && can.indexOf(s.label) >= 0) { s.group = { column: true, name: s.label, open: cm.isGroupOpen(s.label) }; } });
+  }
+
   /** @private heading spans per pane (they never cross a pane) */
   paneSpans(disp) {
     const all = disp.all, lab = this.labels(all);
@@ -217,6 +223,7 @@ export class GridBody extends GridPointer {
       const idx = parts[p];
       const sp = headerSpans(idx.map((i) => lab.labels[i]));
       if (lab.entries) { markGroups(sp, idx.map((i) => lab.entries[i])); }
+      else if (sp.length > 1) { this.markColumnGroups(sp[0]); }
       out[p] = sp.map((row) => row.map((s) => Object.assign(s, { start: all[idx[s.start]].i, end: all[idx[s.end]].i })));
     });
     const levels = lab.labels.reduce((n, l) => Math.max(n, l.length), 1);
@@ -261,7 +268,11 @@ export class GridBody extends GridPointer {
     const pinned = grand && grand.where === 'top' ? (v.o.pinnedTopRows || []).concat([grand.data]) : v.o.pinnedTopRows || [];
     const bottom = grand && grand.where === 'bottom' ? (v.o.pinnedBottomRows || []).concat([grand.data]) : v.o.pinnedBottomRows || [];
     const floating = !!v.o.floatingFilters && !m.pivotMode;                    // E24: the row of filter inputs under the headings
-    const headH = sp.levels * hrh + (floating ? hrh : 0) + pinned.length * rh;
+    const lines = Math.max(1, Math.min(4, Math.floor(+v.o.headingLines) || 1));   // E19: a heading's text may take this many lines
+    const leafH = hrh * lines;
+    this.head.classList.toggle('dg-hwrap', lines > 1);
+    this.head.style.setProperty('--dg-heading-lines', String(lines));
+    const headH = (sp.levels - 1) * hrh + leafH + (floating ? hrh : 0) + pinned.length * rh;
     const footH = bottom.length * rh;
     if (bottom.length && !this.foot.parentNode) { this.canvas.appendChild(this.foot); } else if (!bottom.length && this.foot.parentNode) { this.foot.remove(); }
     if (v.o.stickyGroups && !this.sticky.parentNode) { this.canvas.insertBefore(this.sticky, this.area); } else if (!v.o.stickyGroups && this.sticky.parentNode) { this.sticky.remove(); }
@@ -280,7 +291,7 @@ export class GridBody extends GridPointer {
     const centerShown = disp.center.slice(Math.max(0, cr.first), cr.last + 1);
     const lead = disp.center.length && cr.first > 0 ? disp.offs[cr.first] : 0;
     const trail = disp.center.length ? disp.centerW - disp.offs[Math.min(disp.center.length, cr.last + 1)] : 0;
-    const pkey = [W, lead, trail, cr.first, cr.last, headH, rh, sp.levels, floating, pinned.length, bottom.length, this.version, grand ? grand.key : ''].join('|');
+    const pkey = [W, lead, trail, cr.first, cr.last, headH, rh, sp.levels, lines, floating, pinned.length, bottom.length, this.version, grand ? grand.key : ''].join('|');
     const keep = scrollOnly === true && pkey === this.paintKey && !!this.rowEls;
     this.paintKey = pkey;
     // headings
@@ -288,7 +299,7 @@ export class GridBody extends GridPointer {
     if (!keep) { this.head.textContent = ''; }
     for (let lv = 0; lv < sp.levels && !keep; lv++) {
       const leaf = lv === sp.levels - 1;
-      const row = h(doc, 'div', { cls: 'dg-hrow' + (leaf ? ' dg-hleaf' : ''), attrs: { role: 'row', 'aria-rowindex': String(lv + 1) }, style: { height: hrh + 'px' } });
+      const row = h(doc, 'div', { cls: 'dg-hrow' + (leaf ? ' dg-hleaf' : ''), attrs: { role: 'row', 'aria-rowindex': String(lv + 1) }, style: { height: (leaf ? leafH : hrh) + 'px' } });
       this.headPane(row, sp.out.left[lv] || [], disp, 'left', lv, leaf);
       if (lead) { row.appendChild(h(doc, 'div', { cls: 'dg-gap', attrs: { role: 'presentation' }, style: { width: lead + 'px' } })); }
       const firstI = centerShown.length ? centerShown[0].i : -1, lastI = centerShown.length ? centerShown[centerShown.length - 1].i : -2;

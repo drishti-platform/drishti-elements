@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 209,482 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 210,730 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -192,6 +192,49 @@ Sets a column's width, within its least and most.
 | `width` | `number` | px |
 
 Returns `number`: the width set.
+
+#### `ColumnModel.collapsibleGroups()`
+
+The groups that can open and close: those with a column that says columnGroupShow.
+
+Returns `string[]`: the group names, in column order.
+
+#### `ColumnModel.isGroupOpen(name)`
+
+Whether a column group is open (a group nobody closed is open).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `boolean`.
+
+#### `ColumnModel.setGroupOpen(name, open)`
+
+Opens or closes a column group (E19): its 'open' columns show or go, its 'closed' columns the other way.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | the group's name (a column's group) |
+| `[open]` | `boolean` | true to open, false to close; omitted: the other state |
+
+Returns `void`.
+
+#### `ColumnModel.getClosedGroups()`
+
+The closed groups, to keep (state) or to give back.
+
+Returns `string[]`.
+
+#### `ColumnModel.setClosedGroups(names)`
+
+Gives back the closed groups (every other column group is open).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `names` | `string[]` | the groups that are closed; every other is open |
+
+Returns `void`.
 
 #### `ColumnModel.setVisible(id, shown)`
 
@@ -2895,6 +2938,7 @@ A row as the grid sees it at a display index.
 | `[enablePivot]` | `boolean` | may be a column pivot (default: text and date columns) |
 | `[enableValue]` | `boolean` | may be a value (default: numbers) |
 | `[group]` | `string` | a heading above several columns |
+| `[columnGroupShow]` | `('open'\|'closed')` | with a group: 'open' = shown only while its group is open, 'closed' = only while it is closed (a summary column); unset = always shown. A group with such a column gets a toggle in its heading |
 | `[description]` | `string` | words for the field list |
 | `[role]` | `('field'\|'measure')` | the field pickers' group: a field to group or filter by, or a measure (default: a column with a server measure that cannot group rows is a measure) |
 | `[folder]` | `string` | its display folder in the pickers and the Fields pane (VaR, Contribution, Limits) |

@@ -72,7 +72,13 @@ export class GridPointer {
       return;
     }
     const ct = t.closest('.dg-ctoggle');
-    if (ct) { const sp = this.groupAt(ct); if (sp) { m.togglePivotNode('columns', sp.group.path); v.say((sp.group.open ? 'Collapsed ' : 'Expanded ') + sp.label); } return; }
+    if (ct) {
+      const sp = this.groupAt(ct);
+      if (!sp) { return; }
+      if (sp.group.column) { m.columns.setGroupOpen(sp.group.name, !sp.group.open); v.say((sp.group.open ? 'Closed ' : 'Opened ') + sp.label); }   // E19: a column group
+      else { m.togglePivotNode('columns', sp.group.path); v.say((sp.group.open ? 'Collapsed ' : 'Expanded ') + sp.label); }
+      return;
+    }
     const menu = t.closest('.dg-hmenu');
     if (menu) { e.stopPropagation(); v.openColumnMenu(+menu.dataset.c, menu); return; }
     if (t.closest('.dg-resize')) { return; }
