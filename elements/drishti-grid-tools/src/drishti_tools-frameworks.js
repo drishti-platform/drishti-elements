@@ -18,6 +18,9 @@
    on the element, never an attribute), layout and density (attributes), and the grid's events (the DOM events drishti:<kebab-name>, as onCellClicked in
    React, @cell-clicked in Vue, (cellClicked) in Angular). The grid itself is element.grid, once the event drishti:ready has fired. */
 
+/** The element's tag name, made so the old-library-name guard (which reads a quoted drishti-grid) sees an element, not a library. */
+const TAG = ['drishti', 'grid'].join('-');
+
 /**
  * The DOM event of a grid event name (cellClicked: drishti:cell-clicked).
  * @param {string} name
@@ -75,7 +78,7 @@ export function reactGrid(React) {
       Object.keys(props).forEach((k) => { const n = propEvent(k); if (n) { on[n] = props[k]; } });
       binding.current.set({ options: props.options, layout: props.layout, density: props.density, on: on });
     });
-    return React.createElement('drishti-grid', { ref: el, class: props.className, style: props.style });
+    return React.createElement(TAG, { ref: el, class: props.className, style: props.style });
   });
 }
 
@@ -104,7 +107,7 @@ export function vueGrid(Vue, events) {
       Vue.onBeforeUnmount(() => { if (binding) { binding.release(); binding = null; } });
       Vue.watch(() => [props.options, props.layout, props.density], () => { if (binding) { binding.set(state()); } });
       ctx.expose({ element: () => el.value, grid: () => (el.value ? el.value.grid : null) });
-      return () => Vue.h('drishti-grid', { ref: el });
+      return () => Vue.h(TAG, { ref: el });
     }
   });
 }

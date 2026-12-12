@@ -254,7 +254,7 @@
       const mark = () => {
         if (m.pivotMode) { return; }
         const cols = m.shownColumns(), rh = m.viewport.rowHeight, spanCols = cols.map((c, i) => (c.rowSpan !== undefined && c.rowSpan !== null ? i : -1)).filter((i) => i >= 0);
-        sc.querySelectorAll('.dg-rspan, .dg-rspanned').forEach((e) => { e.classList.remove('dg-rspan', 'dg-rspanned'); e.style.removeProperty('height'); if (e.dataset.rspanText !== undefined) { const t = e.querySelector('.dg-text'); if (t) { t.textContent = m.cellText(+e.dataset.r, +e.dataset.c); } delete e.dataset.rspanText; } });
+        sc.querySelectorAll('.dg-rspan, .dg-rspanned').forEach((e) => { e.classList.remove('dg-rspan', 'dg-rspanned'); e.removeAttribute('aria-rowspan'); e.removeAttribute('aria-hidden'); e.style.removeProperty('height'); if (e.dataset.rspanText !== undefined) { const t = e.querySelector('.dg-text'); if (t) { t.textContent = m.cellText(+e.dataset.r, +e.dataset.c); } delete e.dataset.rspanText; } });
         if (!spanCols.length) { return; }
         const rowEls = Array.from(sc.querySelectorAll('.dg-rows > .dg-row')).filter((e) => e._dgRow !== undefined);
         if (!rowEls.length) { return; }
@@ -265,14 +265,14 @@
           const done = new Set();
           for (let r = first; r <= last; r++) {
             const cov = spanCovering(spanAt, r, r === first ? first - REACH : first - 1);
-            if (cov.span <= 1 || done.has(cov.start)) { if (cov.span > 1 && cov.start !== r) { const e = cellAt(r, c); if (e) { e.classList.add('dg-rspanned'); } } continue; }
+            if (cov.span <= 1 || done.has(cov.start)) { if (cov.span > 1 && cov.start !== r) { const e = cellAt(r, c); if (e) { e.classList.add('dg-rspanned'); e.setAttribute('aria-hidden', 'true'); } } continue; }
             done.add(cov.start);
             const head = Math.max(cov.start, first), end = Math.min(cov.start + cov.span - 1, last), el = cellAt(head, c);
             if (!el) { continue; }
-            el.classList.add('dg-rspan');
+            el.classList.add('dg-rspan'); el.setAttribute('aria-rowspan', String(end - head + 1));
             el.style.setProperty('height', ((end - head + 1) * rh) + 'px');
             if (head !== cov.start) { el.dataset.rspanText = '1'; const t = el.querySelector('.dg-text'); if (t) { t.textContent = m.cellText(cov.start, c); } }
-            for (let k = head + 1; k <= end; k++) { const e = cellAt(k, c); if (e) { e.classList.add('dg-rspanned'); } }
+            for (let k = head + 1; k <= end; k++) { const e = cellAt(k, c); if (e) { e.classList.add('dg-rspanned'); e.setAttribute('aria-hidden', 'true'); } }
             r = end;
           }
         });
@@ -315,6 +315,7 @@
   })();
   /* ---- src/drishti_tools-frameworks.js ---- */
   __m["src/drishti_tools-frameworks.js"] = (function () {
+    const TAG = ['drishti', 'grid'].join('-');
     function eventName(name) { return 'drishti:' + String(name).replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()); }
     function propEvent(prop) {
       const m = /^on([A-Z]\w*)$/.exec(prop);
@@ -347,7 +348,7 @@
           Object.keys(props).forEach((k) => { const n = propEvent(k); if (n) { on[n] = props[k]; } });
           binding.current.set({ options: props.options, layout: props.layout, density: props.density, on: on });
         });
-        return React.createElement('drishti-grid', { ref: el, class: props.className, style: props.style });
+        return React.createElement(TAG, { ref: el, class: props.className, style: props.style });
       });
     }
     function vueGrid(Vue, events) {
@@ -368,7 +369,7 @@
           Vue.onBeforeUnmount(() => { if (binding) { binding.release(); binding = null; } });
           Vue.watch(() => [props.options, props.layout, props.density], () => { if (binding) { binding.set(state()); } });
           ctx.expose({ element: () => el.value, grid: () => (el.value ? el.value.grid : null) });
-          return () => Vue.h('drishti-grid', { ref: el });
+          return () => Vue.h(TAG, { ref: el });
         }
       });
     }

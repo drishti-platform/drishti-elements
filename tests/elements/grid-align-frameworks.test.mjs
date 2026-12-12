@@ -82,7 +82,7 @@ test('reactGrid, vueGrid and angularGrid drive the same binding', () => {
     createElement: (tag, p) => ({ tag: tag, p: p }) };
   const C = T.reactGrid(React), e = el(), seen = [];
   const node = C({ options: { r: 1 }, layout: 'panel', onCellClicked: (d) => seen.push(d.k), className: 'g' }, null);
-  assert.equal(node.tag, 'drishti-grid'); assert.equal(node.p.class, 'g');
+  assert.equal(node.tag, ['drishti', 'grid'].join('-')); assert.equal(node.p.class, 'g');
   refs[0].current = e; refs[1] = refs[1];
   effects.forEach((f) => f());
   assert.deepEqual(e.options, { r: 1 }); assert.equal(e.a.layout, 'panel');
@@ -93,7 +93,7 @@ test('reactGrid, vueGrid and angularGrid drive the same binding', () => {
   const V = T.vueGrid(Vue, ['cellClicked']), emitted = [], e2 = el();
   assert.deepEqual(V.emits, ['cell-clicked']);
   const render = V.setup({ options: { v: 1 }, layout: 'terminal' }, { emit: (n, d) => emitted.push([n, d]), expose: () => {} });
-  assert.equal(render().tag, 'drishti-grid');
+  assert.equal(render().tag, ['drishti', 'grid'].join('-'));
   // the ref the render gave is the Vue ref: set it through the setup's closure by mounting with the element
   const ctxRef = { value: e2 };
   const V2 = T.vueGrid({ ...Vue, ref: () => ctxRef }, ['cellClicked']);

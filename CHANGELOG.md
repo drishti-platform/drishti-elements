@@ -19,6 +19,7 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 4.0.0 (unreleased)
 
+- **E36, keyboard and ARIA pass over the grid's additions.** The side bar's tabs are one stop in the tab order with arrow, Home and End keys between them and `aria-controls` to their panel (named, with an id); a spanning cell carries `aria-rowspan` and the cells it covers `aria-hidden`; a browser audit checks names, roles and references of the side bar, group well and status panels.
 - **E40, aligned grids and framework bindings (drishti-grid-tools).** `alignedGrids` / `alignGrids(views)` keep columns (width, place, pin, shown) and the horizontal scroll of grids in step; `reactGrid(React)`, `vueGrid(Vue, events)` and `angularGrid(el, zoneRun)` bind `<drishti-grid>` with no framework imported; a node test audits that every emitted grid event is listed.
 - **E42, the AG Grid-style adapter refreshed.** `suppressMovable`, `lockPosition`, `lockPinned`, `tooltipField`, a column `rowSpan` (a function of `{data, node}`), a column `rowDrag` and the grid option `rowDragManaged` are mapped to the grid's own `movable`, locks, tooltips, `rowSpan` and `rowDrag` (AG_MAPPING rows 'mapped'; they are no longer reported as unsupported).
 
