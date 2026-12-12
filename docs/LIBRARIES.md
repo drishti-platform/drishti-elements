@@ -90,7 +90,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-window`](api/drishti-grid-window.md) | 3 | 13,554 | The window row model for live sets and the pager over any row model | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-charts`](api/drishti-grid-charts.md) | 4 | 19,528 | Range charts and pivot charts of a grid (a lazy part) | `kernel`, `values`, `inputs-core`, `grid-model`, `chart-core` |
 | [`drishti-grid-view`](api/drishti-grid-view.md) | 5 | 253,416 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
-| [`drishti-grid-ag`](api/drishti-grid-ag.md) | 6 | 81,660 | An AG Grid-style adapter over the grid | `kernel`, `grid-model`, `grid-view` |
+| [`drishti-grid-ag`](api/drishti-grid-ag.md) | 6 | 82,667 | An AG Grid-style adapter over the grid | `kernel`, `grid-model`, `grid-view` |
 | [`drishti-grid-live`](api/drishti-grid-live.md) | 6 | 80,705 | A live table: live rows, the record panel and live editing | `kernel`, `values`, `inputs-core`, `inputs-forms`, `grid-model`, `grid-view`, `grid-window` |
 
 ## Inputs
@@ -166,7 +166,7 @@ The libraries a page asks for, with everything they require (each once; the vend
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 100,121 bytes | 1 |
 | A grid | `grid-view` | 985,203 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,161,122 bytes | 13 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,162,129 bytes | 13 |
 | A chart | `chart-core` | 447,523 bytes + ECharts | 5 |
 | An org chart | `tree-core` | 395,102 bytes | 5 |
 | A network | `graph-core` | 464,652 bytes | 5 |

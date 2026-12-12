@@ -478,9 +478,11 @@ the grid's way), **no-op** (nothing to set: the grid does it always).
 | Events: `onGridReady`, `onFirstDataRendered`, `onCellClicked`, `onSelectionChanged`, `onSortChanged`, `onFilterChanged`, `onColumnPivotChanged` and the rest of AG_EVENTS | mapped | drishti-grid's typed events (GRID_EVENTS), with AG-shaped parameters |
 | `processPivotResultColDef`, `processPivotResultColGroupDef` | unsupported | the pivot's columns are drawn by drishti-grid; format a measure with its column's `valueFormatter` |
 | `getContextMenuItems`, `getMainMenuItems`, `cellRenderer`, `cellEditor`, `headerComponent`, overlays | unsupported | drishti-grid's own menus, cells and editors (by type) |
-| `getRowStyle`, `getRowClass`, `rowClassRules`, `headerHeight`, `localeText`, `tooltipField`, `suppressRowClickSelection` | unsupported | the column's `cellStyle` and `cellClass`, the density, drishti-grid's words, `headerTooltip`, `rowSelection.enableClickSelection` |
+| `getRowStyle`, `getRowClass`, `rowClassRules`, `headerHeight`, `localeText`, `suppressRowClickSelection` | unsupported | the column's `cellStyle` and `cellClass`, the density, drishti-grid's words, `rowSelection.enableClickSelection` |
+| `suppressMovable`, `lockPosition`, `lockPinned`, `tooltipField` | mapped | `movable: false`, `lockPosition`, `lockPinned` (the headings part) and the column's `tooltipField` (the chrome part) |
+| `rowSpan` (a function of `{data, node}`), `rowDrag: true` on a column, `rowDragManaged` | mapped | the column's `rowSpan` (the grid-tools part), and the grid's `rowDrag` grips (the chrome part); rows are reordered in the grid's own rows |
 | `pagination`, `paginationPageSize` | unsupported | virtual scrolling: every row is reachable without pages |
-| `enableCharts` (integrated charts), `masterDetail`, `rowDragManaged`, `theme`, `rowModelType: 'viewport'` | unsupported | drishti-chart on a range; Drishti's theme tokens; the rest is not covered in version 1 |
+| `enableCharts` (integrated charts), `masterDetail`, `theme`, `rowModelType: 'viewport'` | unsupported | drishti-chart on a range; Drishti's theme tokens; the rest is not covered in version 1 |
 
 Not covered in version 1: integrated charts (use drishti-chart on a range), AG Grid's master-detail options (use the grid's detail option), AG Grid's sparkline option (use sparklineCell, barCell and bulletCell as a column's cellRenderer), row dragging between grids, AG Grid's theming API and CSS classes (Drishti's theme applies), the viewport row model, pagination, custom cell renderers, editors and header components.
 

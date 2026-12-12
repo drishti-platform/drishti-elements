@@ -19,6 +19,7 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 4.0.0 (unreleased)
 
+- **E42, the AG Grid-style adapter refreshed.** `suppressMovable`, `lockPosition`, `lockPinned`, `tooltipField`, a column `rowSpan` (a function of `{data, node}`), a column `rowDrag` and the grid option `rowDragManaged` are mapped to the grid's own `movable`, locks, tooltips, `rowSpan` and `rowDrag` (AG_MAPPING rows 'mapped'; they are no longer reported as unsupported).
 - **Budgets down (lazy-split pass).** drishti-grid-model 223,000 -> 222,000 (bundle 220,389), drishti-views-makers 96,000 -> 95,600 (93,737) and drishti-kernel 104,000 -> 102,100 (100,121). Their optional parts are synchronous API (exportXlsx, the pivot, the wells) that a lazy part would turn asynchronous, so they stay; only the limits tighten.
 - **Docs: the tree and events guides** carry the run compare (`drishti-tree-compare`) and the AG-UI turn (`drishti-events-agui`) as sections of their own (notes in `tools/docs/notes/`); the 4.0.0 move off the old names is *Moving to the fine libraries* in USING.md.
 

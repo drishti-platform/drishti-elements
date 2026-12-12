@@ -435,3 +435,19 @@ test('options not covered: named once in a warning with drishti-grid\'s way, inf
   assert.ok(G.AG_MAPPING.length >= 30 && G.AG_MAPPING.every((x) => ['mapped', 'partial', 'unsupported', 'no-op'].indexOf(x.state) >= 0));
   assert.ok(/master-detail/.test(G.AG_NOT_COVERED));
 });
+
+test('column locks, tooltipField, rowSpan and row dragging are mapped to the grid parts, not reported', () => {
+  const said = [];
+  const t = G.translateAgOptions({ columnDefs: [{ field: 'desk', suppressMovable: true, lockPosition: 'left', lockPinned: true, tooltipField: 'note', rowDrag: true, rowSpan: (p) => (p.data.desk === 'A' ? 2 : 1) }, { field: 'b' }],
+    rowData: [{ desk: 'A', b: 1, note: 'n' }, { desk: 'B', b: 2 }], rowDragManaged: true }, { out: (s) => said.push(s) });
+  const c = t.options.columns[0];
+  assert.equal(c.movable, false);
+  assert.equal(c.lockPosition, true);
+  assert.equal(c.lockPinned, true);
+  assert.equal(c.tooltipField, 'note');
+  assert.equal(c.rowSpan({ desk: 'A' }, 0), 2);
+  assert.equal(c.rowSpan({ desk: 'B' }, 1), 1);
+  assert.equal(t.options.rowDrag, true);
+  assert.deepEqual(t.report.items.filter((x) => /lock|tooltip|rowSpan|rowDrag|suppressMovable/.test(x.option)), []);
+  assert.ok(G.AG_MAPPING.some((x) => x.state === 'mapped' && /rowSpan/.test(x.ag)) && !G.AG_UNSUPPORTED.rowDragManaged && !G.AG_UNSUPPORTED.tooltipField);
+});
