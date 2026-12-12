@@ -3033,7 +3033,7 @@
         return Promise.resolve();
       }
       idAt(r) { const x = this.rowAt(r); return !x ? null : x.kind === 'leaf' ? x.id : x.kind === 'pivot' && x.entry.kind !== 'header' ? x.id : null; }
-      detailEnabled() { return !!(this.o && this.o.detail && typeof this.o.detail.render === 'function'); }
+      detailEnabled() { const d = this.o && this.o.detail; return !!(d && (typeof d.render === 'function' || typeof d.load === 'function' || d.grid)); }
       key(e) {
         const before = this.navigator.focus ? Object.assign({}, this.navigator.focus) : null;
         const k = this.navigator.handleKey(e), f = this.navigator.focus;

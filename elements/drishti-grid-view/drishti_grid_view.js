@@ -130,7 +130,7 @@
   __m["src/drishti_grid-ui.js"] = (function () {
     var classesFor = __lib("drishti-grid-model").classesFor;
     const VIEW_EVENTS = Object.freeze(['layoutChanged', 'densityChanged', 'menuOpened', 'menuAction', 'chartRequested', 'drillThrough',
-      'viewSaved', 'measureSwitched', 'phoneChanged', 'explainShown', 'copied', 'cut', 'filled', 'exported', 'customizeChanged']);
+      'viewSaved', 'measureSwitched', 'phoneChanged', 'explainShown', 'copied', 'cut', 'filled', 'exported', 'customizeChanged', 'detailFailed']);
     const PHONE_WIDTH = 640;
     const FUNCTION_KEYS = Object.freeze([
       { key: 'F2', action: 'explain', label: 'Explain' }, { key: 'F3', action: 'expand-all', label: 'Expand' },
@@ -649,7 +649,7 @@
         case 'cut': runAction(v, 'cut'); break;
         case 'explain': v.explainFocused(); break;
         case 'open': if (f) { m.toggleRow(f.row); v.announceRow(f.row); } break;
-        case 'detail-open': case 'detail-close': if (f) { v.body.setDetail(f.row, res.action === 'detail-open'); } break;
+        case 'detail-open': case 'detail-close': if (f) { if (res.action === 'detail-open' && v.body.openDetails.has(f.row) && v.body.focusDetail(f.row)) { return; } v.body.setDetail(f.row, res.action === 'detail-open'); } break;
         case 'expand': case 'collapse': if (f) { v.announceRow(f.row); } break;
         case 'expand-all': runAction(v, 'expand-all'); break;
         case 'collapse-all': runAction(v, 'collapse-all'); break;
@@ -1441,6 +1441,7 @@
         this.scroller.append(this.canvas, this.empty);
         this.cfCache = new Map();
         this.openDetails = new Set();    // row indexes whose detail panel is open (closed with the lists when the rows change)
+        this.detailPanels = new Map();   // the panel of each (drishti_grid-detail.js), kept while it is open
         this.openLists = new Map();      // 'r:c' of each list cell expanded in place, to the px its row needs
         this.version = 0;
         this.drag = null;
@@ -1490,17 +1491,27 @@
         const again = this.rows.querySelector('.dg-cell[data-r="' + r + '"][data-c="' + cell.dataset.c + '"] .drishti-chips-toggle');
         if (again) { again.focus(); }
       }
-      detailOpts() { const d = this.view.o.detail; return d && typeof d.render === 'function' ? d : null; }
+      detailOpts() { const d = this.view.o.detail; return d && (typeof d.render === 'function' || typeof d.load === 'function' || d.grid) ? d : null; }
       setDetail(r, open) {
         const d = this.detailOpts(), x = this.model.rowAt(r);
         if (!d || !x || !x.row || !(x.kind === 'leaf' || x.tree) || (d.isMaster && !d.isMaster(x.row))) { return; }
         const now = open === undefined ? !this.openDetails.has(r) : open;
-        if (now) { this.openDetails.add(r); } else { this.openDetails.delete(r); }
-        this.model.viewport.setExtra(r, now ? (d.height || 160) : 0);
+        const part = provided('grid.detail', 'detail');
+        if (now && !part) { need('grid.detail', 'detail').then(() => this.setDetail(r, true), () => {}); return; }     // the part loads on first use
+        if (now) { this.openDetails.add(r); } else { this.openDetails.delete(r); if (part) { part.dropDetail(this, r); } }
+        this.model.viewport.setExtra(r, now ? part.detailHeight(d, this.detailPanels.get(r)) : 0);
         this.render();
         const again = this.rows.querySelector('.dg-dt[data-r="' + r + '"]');
         if (again && this.doc.activeElement !== this.scroller) { again.focus(); }
       }
+      focusDetail(r) {
+        const e = this.detailPanels.get(r);
+        if (!e) { return false; }
+        const inner = e.panel.querySelector('.dg-scroll, button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        (inner || e.panel).focus();
+        return true;
+      }
+      focusMaster(r) { const t = this.rows.querySelector('.dg-dt[data-r="' + r + '"]'); if (t) { t.focus(); } else { this.scroller.focus(); } }
       syncRowHeights(r) {
         let need = 0;
         this.openLists.forEach((px, key) => { if (+key.split(':')[0] === r) { need = Math.max(need, px); } });
@@ -1510,6 +1521,8 @@
         this.dirty = true;
         if (this.openLists.size) { this.openLists.clear(); }
         this.openDetails.clear();
+        const part = provided('grid.detail', 'detail');
+        if (part) { Array.from(this.detailPanels.keys()).forEach((r) => part.dropDetail(this, r)); }
         this.model.viewport.clearExtras();
       }
       cellOf(e) {
@@ -1897,10 +1910,8 @@
         const dt = this.detailOpts();
         if (dt && this.openDetails.has(r) && x.row) {
           row.classList.add('dg-has-detail');
-          const panel = h(doc, 'div', { cls: 'dg-detail', attrs: { role: 'region', 'aria-label': 'Details of the row' }, style: { top: m.viewport.rowHeight + 'px', height: (dt.height || 160) + 'px' } });
-          const body = dt.render(x.row, doc);
-          if (typeof body === 'string') { panel.textContent = body; } else if (body && body.nodeType) { panel.appendChild(body); }
-          row.appendChild(panel);
+          const part = provided('grid.detail', 'detail'), panel = part ? part.detailPanel(this, r, x, dt) : null;
+          if (panel) { row.appendChild(panel); }
         }
         return row;
       }

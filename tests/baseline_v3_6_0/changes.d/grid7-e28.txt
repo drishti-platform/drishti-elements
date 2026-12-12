@@ -1,0 +1,4 @@
+elements/drishti-grid/src/drishti_grid-body.js   # i10b grid7 E28: detail panels by the lazy part drishti-grid-detail (kept panel, focus keys)
+elements/drishti-grid/src/drishti_grid-actions.js   # i10b grid7 E28: Alt+Down on an open row moves into the panel
+elements/drishti-grid/src/drishti_grid-ui.js   # i10b grid7 E28: the view event detailFailed
+elements/drishti-grid/src/drishti_grid.js   # i10b grid7 E28: detail option takes load and grid

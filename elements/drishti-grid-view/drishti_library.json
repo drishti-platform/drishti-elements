@@ -30,6 +30,7 @@
     "grid.band",
     "grid.charts",
     "grid.clipboard",
+    "grid.detail",
     "grid.fill",
     "grid.headings"
   ],

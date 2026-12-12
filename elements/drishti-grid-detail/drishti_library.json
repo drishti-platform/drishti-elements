@@ -1,0 +1,20 @@
+{
+  "name": "drishti-grid-detail",
+  "title": "The grid's master-detail panels: a row's detail as a Node, a promise (loaded when the row opens) or a nested grid of the row's own rows, a fixed or automatic height, a panel kept while its row is open; a lazy part loaded when a row's detail is first opened",
+  "summary": "Master-detail panels of a grid (a lazy part)",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "css": [],
+  "budget": {
+    "js": 9000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 6,
+  "provides": {
+    "grid.detail": [
+      "detail"
+    ]
+  },
+  "since": "4.0.0"
+}

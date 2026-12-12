@@ -70,6 +70,7 @@ export class GridBody extends GridPointer {
     this.scroller.append(this.canvas, this.empty);
     this.cfCache = new Map();
     this.openDetails = new Set();    // row indexes whose detail panel is open (closed with the lists when the rows change)
+    this.detailPanels = new Map();   // the panel of each (drishti_grid-detail.js), kept while it is open
     this.openLists = new Map();      // 'r:c' of each list cell expanded in place, to the px its row needs
     this.version = 0;
     this.drag = null;
@@ -149,7 +150,7 @@ export class GridBody extends GridPointer {
   }
 
   /** @private the detail options when the grid has master-detail rows, else null */
-  detailOpts() { const d = this.view.o.detail; return d && typeof d.render === 'function' ? d : null; }
+  detailOpts() { const d = this.view.o.detail; return d && (typeof d.render === 'function' || typeof d.load === 'function' || d.grid) ? d : null; }
 
   /**
    * Opens or closes a leaf row's detail panel (the row grows by the panel's height, the rows below move down).
@@ -161,12 +162,30 @@ export class GridBody extends GridPointer {
     const d = this.detailOpts(), x = this.model.rowAt(r);
     if (!d || !x || !x.row || !(x.kind === 'leaf' || x.tree) || (d.isMaster && !d.isMaster(x.row))) { return; }
     const now = open === undefined ? !this.openDetails.has(r) : open;
-    if (now) { this.openDetails.add(r); } else { this.openDetails.delete(r); }
-    this.model.viewport.setExtra(r, now ? (d.height || 160) : 0);
+    const part = provided('grid.detail', 'detail');
+    if (now && !part) { need('grid.detail', 'detail').then(() => this.setDetail(r, true), () => {}); return; }     // the part loads on first use
+    if (now) { this.openDetails.add(r); } else { this.openDetails.delete(r); if (part) { part.dropDetail(this, r); } }
+    this.model.viewport.setExtra(r, now ? part.detailHeight(d, this.detailPanels.get(r)) : 0);
     this.render();
     const again = this.rows.querySelector('.dg-dt[data-r="' + r + '"]');
     if (again && this.doc.activeElement !== this.scroller) { again.focus(); }
   }
+
+  /**
+   * Moves the focus into a row's open detail panel (Alt+Down on an open row), or back to the row's toggle (Escape or Alt+Up inside the panel).
+   * @param {number} r the row
+   * @returns {boolean} whether the panel took the focus
+   */
+  focusDetail(r) {
+    const e = this.detailPanels.get(r);
+    if (!e) { return false; }
+    const inner = e.panel.querySelector('.dg-scroll, button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    (inner || e.panel).focus();
+    return true;
+  }
+
+  /** @param {number} r the row whose toggle takes the focus */
+  focusMaster(r) { const t = this.rows.querySelector('.dg-dt[data-r="' + r + '"]'); if (t) { t.focus(); } else { this.scroller.focus(); } }
 
   /** @private the row's extra height: the tallest expanded list cell in it needs, less the usual height */
   syncRowHeights(r) {
@@ -183,6 +202,8 @@ export class GridBody extends GridPointer {
     this.dirty = true;
     if (this.openLists.size) { this.openLists.clear(); }
     this.openDetails.clear();
+    const part = provided('grid.detail', 'detail');
+    if (part) { Array.from(this.detailPanels.keys()).forEach((r) => part.dropDetail(this, r)); }
     this.model.viewport.clearExtras();
   }
 
@@ -637,10 +658,8 @@ export class GridBody extends GridPointer {
     const dt = this.detailOpts();
     if (dt && this.openDetails.has(r) && x.row) {
       row.classList.add('dg-has-detail');
-      const panel = h(doc, 'div', { cls: 'dg-detail', attrs: { role: 'region', 'aria-label': 'Details of the row' }, style: { top: m.viewport.rowHeight + 'px', height: (dt.height || 160) + 'px' } });
-      const body = dt.render(x.row, doc);
-      if (typeof body === 'string') { panel.textContent = body; } else if (body && body.nodeType) { panel.appendChild(body); }
-      row.appendChild(panel);
+      const part = provided('grid.detail', 'detail'), panel = part ? part.detailPanel(this, r, x, dt) : null;
+      if (panel) { row.appendChild(panel); }
     }
     return row;
   }
