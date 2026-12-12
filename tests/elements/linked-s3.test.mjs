@@ -24,7 +24,7 @@ import * as K from '../../elements/drishti-linked-chips/src/drishti_chips-entry.
 import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
 import { EventBus } from '../../elements/drishti-kernel/src/drishti_index.js';
 import { asOfWords, LIVE } from '../../elements/drishti-values/src/drishti_index.js';
-import { AsOf } from '../../elements/drishti-core/src/drishti_index.js';
+import { AsOf } from '../../elements/drishti-app/src/drishti_index.js';
 import { makeDoc } from '../support/fake_dom.mjs';
 
 const timers = () => { const t = { fn: null, set: (fn) => { t.fn = fn; return 1; }, cancel: () => { t.fn = null; }, fire: () => { const f = t.fn; t.fn = null; if (f) { f(); } } }; return t; };

@@ -330,7 +330,7 @@ export class Inspector {
  */
 export function openInspector(events, el, o) {
   const opts = Object.assign({}, o);
-  return load('drishti-grid').then((grid) => {
+  return load('drishti-grid-view').then((grid) => {
     opts.gridLib = opts.gridLib || grid;
     if (el) { return new Inspector(el, events, opts); }
     const doc = (typeof document !== 'undefined' && document) || null;

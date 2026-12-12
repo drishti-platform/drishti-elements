@@ -15,18 +15,18 @@
  */
 /* the outline (drishti_tree-outline.js): a tree grid in a narrow panel; marks after a node's label; the detail under it */
 .dt-outline { display: block; min-width: 0; }
-.dt-outline .dt-shell { border-radius: 6px; }
+.dt-outline .dt-shell { border-radius: var(--d-radius-6); }
 .dt-oline { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
 .dt-oname { font-family: var(--d-font-mono); font-weight: 600; }
 .dt-mark { font-size: 0.9em; color: var(--d-muted); }
 .dt-mark.dt-badge { border: 1px solid currentColor; border-radius: var(--d-radius-pill); padding: 0 7px; font-size: 0.82em; font-weight: 600; }
 .dt-mark.dt-mono { font-family: var(--d-font-mono); }
 .dt-mark.dt-clip { max-width: 18em; overflow: hidden; text-overflow: ellipsis; }
-.dt-obtn { display: inline-flex; align-items: baseline; gap: 6px; background: none; border: 0; padding: 0 2px; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 3px; min-width: 0; }
+.dt-obtn { display: inline-flex; align-items: baseline; gap: 6px; background: none; border: 0; padding: 0 2px; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--d-radius-3); min-width: 0; }
 .dt-obtn:hover { background: var(--d-highlight, var(--d-surface-2)); }
 .dt-oline-text { display: inline-flex; align-items: baseline; gap: 6px; }
 a.dt-mark { text-decoration: underline; }
-.dt-oact { background: none; border: 1px solid var(--d-border); border-radius: 4px; color: var(--d-muted); font: inherit; font-size: 0.85em; padding: 0 6px; cursor: pointer; }
+.dt-oact { background: none; border: 1px solid var(--d-border); border-radius: var(--d-radius-4); color: var(--d-muted); font: inherit; font-size: 0.85em; padding: 0 6px; cursor: pointer; }
 .dt-oact:hover:not(:disabled) { color: var(--d-ink); }
 .dt-oact:disabled { opacity: .5; cursor: not-allowed; }
 .dt-tone-accent { color: var(--d-accent); }

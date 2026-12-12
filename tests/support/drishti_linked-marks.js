@@ -17,7 +17,7 @@
    run() brushes a country and the stub server answers each listener with its marks (partial and stale for the table, thinned for the bars). */
 (function () {
   'use strict';
-  const E = window.Drishti.elements, V = E.views, L = E.linked, D = E['data-core'] || E.libs['drishti-data-core'];
+  const E = window.Drishti.elements, V = E.views_core, L = E.linked, D = E['data-core'] || E.libs['drishti-data-core'];
   const q = new URLSearchParams(location.search), H = window.__harness = { ready: false, error: null, said: [] };
   if (q.get('theme')) { document.documentElement.setAttribute('data-theme', q.get('theme')); }
   const rows = []; for (let i = 0; i < 40; i++) { rows.push({ id: 'T-' + i, country: ['FRA', 'DEU', 'ESP', 'ITA'][i % 4] }); }
@@ -28,7 +28,7 @@
     orders: () => ({ historical: true, stale: true, marks: { asOf: '2026-11-06', staleSince: Date.now() - 4 * 60000, partial: true, cap: 200000, rowsSeen: 1412330, cut: 'only the first 200000 of 1412330 rows are shown', why: 'a request returns at most 200000 rows' } }),
     'by-country': () => ({ marks: { thinned: true, thinnedIn: 7449, thinnedOut: 1500, method: 'lttb', rule: 'keeps peaks and dips, at most 1500 points a series' } })
   };
-  const lp = H.lp = L.linkedPainter({ coordinator: co, announce: (t) => { H.said.push(t); E.core.announce(t); }, ask: (p) => (answers[p.id] ? async () => answers[p.id]() : null) });
+  const lp = H.lp = L.linkedPainter({ coordinator: co, announce: (t) => { H.said.push(t); E.kernel.announce(t); }, ask: (p) => (answers[p.id] ? async () => answers[p.id]() : null) });
   const el = document.getElementById('hx-view');
   fetch('../../elements/drishti-views-spec/spec/drishti_vectors.json').then((r) => r.json()).then((vec) => {
     const view = JSON.parse(JSON.stringify(vec.views[0].view));

@@ -17,7 +17,13 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## 3.9.0 (unreleased)
+## 4.0.0 (unreleased)
+
+**The nine old library names are removed (breaking).** `drishti-core`, `drishti-inputs`, `drishti-grid`, `drishti-chart`, `drishti-tree`, `drishti-graph`, `drishti-data`, `drishti-events` and `drishti-views` (and their lazy parts, as `loadPart('<old>', '<part>')` and `'<old>:<part>'`) no longer exist: their packs, aliases, `Drishti.elements.<old>` globals and generated sheets are gone. Name the fine libraries (59 of them; `docs/LIBRARIES.md`). `tools/elements/migrate.py --scan` lists every place of a host that still names an old library and the libraries to name instead; `docs/USING.md` holds the table of what each old name stood for.
+
+**The painter's lazy parts are registry parts.** The painter asks for `views.part/pages`, `tree.part/sequence` and the like (the key of a library that adds to the point); the libraries a host supplies in `options.libraries` use those keys, `drishti-maps` replaces `drishti-chart:geo` and `drishti-chart-report` replaces `drishti-chart:report`. The events worker is a part of `drishti-events-link`.
+
+**Every pill literal is the control radius.** No component sheet writes a radius in pixels: they draw the `--d-radius-*` tokens (`--d-radius-7` is new, 7px), so the Simple theme's one token reaches every control; the guard ratchet is 0.
 
 **Grid parity E09, the first slice: sticky group rows (a new lazy part, drishti-grid-groups) and pinned bottom rows (drishti-grid-view).** Option `stickyGroups`: a grouped grid keeps the group rows above the first row in view (one per level, outermost first) under the headings, drawn from the grid's own group rows (a client group's figure or the server's; no figure is computed by the part), hidden from a reader (the rows themselves carry the names), a click scrolls to the group, and a key that moves the focus up to a row never leaves it under them. The part loads on first use through the registry point `grid.band` (`need('grid.band', 'groups')`); a page without it draws the grid as before. Option `pinnedBottomRows`: rows kept under the body, drawn as `pinnedTopRows` are (a grand total the server computed is passed here; the grid sums nothing for it); `pinnedCellClicked` carries `where` (`top` or `bottom`). Group footers, group display modes and a grand row computed from held rows stay in E09.
 

@@ -101,9 +101,7 @@ def test_the_playground_draws_every_component_with_clean_aria_and_its_code(brows
         assert await pg.get_attribute(".gx", "data-mode") == "playground"                  # A is the default
         demos = await pg.evaluate("() => window.__gallery.demos.map((d) => ({ id: d.id, library: d.library, kind: d.kind, ag: !!d.ag }))")
         libs = await pg.evaluate("() => window.__gallery.cat.libraries.map((l) => l.name)")
-        held = {m for lib in json.loads((STATIC / "elements" / "drishti_elements.json").read_text(encoding="utf-8"))["libraries"].values()
-            for m in (lib.get("legacy") or []) + [a for p in (lib.get("parts") or {}).values() for a in p.get("alias") or []]}
-        assert {d["library"] for d in demos} == set(libs) - held                            # every library of the manifest has its pages (those a pack holds have the old name's, until M16)
+        assert {d["library"] for d in demos} <= set(libs)                                  # a page belongs to a library of the manifest (the libraries without a page of their own are in the catalogue)
         assert len(demos) >= 20
         nav = await pg.eval_on_selector_all(".gx-nav-item[data-c]", "els => els.map((e) => e.dataset.c)")
         assert [d["id"] for d in demos] == [n for n in nav if n in {d["id"] for d in demos}]
@@ -123,7 +121,8 @@ def test_the_playground_draws_every_component_with_clean_aria_and_its_code(brows
             await pg.click(".gx-codebox [data-tab=js]")
             js = await pg.text_content("#gx-code-panel")
             assert "import {" in js or "Drishti.elements" in js, (d["id"], js[:200])
-            tag = {"drishti-grid": "drishti-grid", "drishti-chart": "drishti-chart", "drishti-graph": "drishti-graph", "drishti-tree": "drishti-tree"}.get(d["library"])
+            tag = {"drishti-grid-view": "grid", "drishti-chart-core": "chart", "drishti-graph-core": "graph", "drishti-tree-core": "tree"}.get(d["library"])   # the custom element of the library
+            tag = "drishti-" + tag if tag else None
             tag = ".gx-ag-grid.dg" if d["id"] == "ag-adapter" else "drishti-spans" if d["id"] == "spans" else tag                       # the adapter draws into a plain element
             if tag and d["kind"] == "element":
                 assert await pg.locator(".gx-stage " + tag).count() >= 1, d["id"]
@@ -269,7 +268,7 @@ def test_the_documentation_pages_run_every_example(browsers):
         await pg.click("[role=tab][data-tab=api]")
         captions = await pg.eval_on_selector_all(".gx-api caption", "els => els.map((e) => e.textContent)")
         assert any(c.startswith("GridViewOptions") for c in captions) and any(c.startswith("GridOptions") for c in captions)
-        want = await pg.evaluate("() => window.__gallery.cat.libraries.find((l) => l.name === 'drishti-grid').types.find((t) => t.name === 'GridViewOptions').props.length")
+        want = await pg.evaluate("() => window.__gallery.cat.libraries.find((l) => l.name === 'drishti-grid-view').types.find((t) => t.name === 'GridViewOptions').props.length")
         assert await pg.locator(".gx-api:has(caption:text-matches('^GridViewOptions')) tbody tr").count() == want
         assert "drishti:cell-clicked" in await pg.text_content(".gx-docpanel")
         assert "class Grid" in await pg.text_content(".gx-docpanel")

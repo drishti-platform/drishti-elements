@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository.
 
 """drishti-inputs, drishti-data and the grid's cell editing in a real browser, against their static fixture harness
-(static/elements/drishti-inputs/drishti_harness.html): no Drishti server, the files served from the folder under a strict CSP (nothing
+(static/elements/drishti-inputs-core/drishti_harness.html): no Drishti server, the files served from the folder under a strict CSP (nothing
 inline), the per-worker browser only. The components are tested here once and deeply; screens test only their wiring.
 
 * the pickers: a business date typed (T-1) and refused (a holiday, in words), the calendar by the keyboard and its shortcuts, the range
@@ -39,7 +39,7 @@ pytestmark = pytest.mark.spread
 
 STATIC = Path(__file__).resolve().parents[1]
 ORIGIN = "http://render.test"
-PAGE = "/elements/drishti-inputs/drishti_harness.html"
+PAGE = "/elements/drishti-inputs-core/drishti_harness.html"
 HEADERS = {"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'"}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".json": "application/json"}
 ARROW = "application/vnd.apache.arrow.stream"
@@ -646,7 +646,7 @@ def test_the_studio_widgets_split_pane_tabs_navigator_list_and_column_mapping(br
 def test_the_json_mode_completes_from_a_schema_and_lints_with_lines_and_the_problems_are_reachable_by_keyboard(browsers):
     async def body(pg):
         await pg.evaluate("""() => {
-          const I = window.Drishti.elements.inputs, host = document.createElement('div'); host.id = 'json-ed'; document.body.appendChild(host);
+          const I = Object.assign({}, window.Drishti.elements.inputs_code, window.Drishti.elements.inputs_forms), host = document.createElement('div'); host.id = 'json-ed'; document.body.appendChild(host);
           const schema = { type: 'object', required: ['name'], additionalProperties: false, properties: { name: { type: 'string', description: 'What it is called' }, mode: { enum: ['fast', 'safe'], description: 'How it runs' } } };
           window.__json = new I.CodeEditor(host, { mode: 'json', jsonSchema: schema, value: '{\\n  "mode": "slow",\\n  "extra": 1\\n}', height: 160, lintDelay: 50 });
         }""")
@@ -675,7 +675,7 @@ def test_the_json_mode_completes_from_a_schema_and_lints_with_lines_and_the_prob
 def test_a_form_says_which_condition_it_cannot_read_and_draws_a_restricted_value_as_the_chip_never_an_input(browsers):
     async def body(pg):
         res = await pg.evaluate("""() => {
-          const I = window.Drishti.elements.inputs, host = document.createElement('div'); host.id = 'form-ed'; document.body.appendChild(host);
+          const I = Object.assign({}, window.Drishti.elements.inputs_code, window.Drishti.elements.inputs_forms), host = document.createElement('div'); host.id = 'form-ed'; document.body.appendChild(host);
           const schema = { type: 'object', properties: { kind: { type: 'string', title: 'Kind' }, rate: { type: 'number', title: 'Rate', when: { field: 'kind', equal: 'a' } },
             ghost: { type: 'string', title: 'Ghost', when: { field: 'nowhere', equals: 1 } }, salary: { type: 'number', title: 'Salary' }, city: { type: 'string', title: 'City' } } };
           const f = new I.Form(host, { schema: schema, value: { kind: 'z', salary: { $masked: true, reason: 'hr' }, city: 'X' }, actions: false });

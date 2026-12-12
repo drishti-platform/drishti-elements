@@ -21,8 +21,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import * as G from '../../elements/drishti-graph/src/drishti_index.js';
-import { visualTheme } from '../../elements/drishti-core/src/drishti_index.js';
+import * as G from '../../elements/drishti-graph-core/src/drishti_index.js';
+import { visualTheme } from '../../elements/drishti-visual/src/drishti_index.js';
 const cpuMs = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };   // CPU time, not wall time: a busy machine does not fail a budget
 
 const DATA = () => ({
@@ -243,9 +243,9 @@ test('the view\'s graph panel: groups as types, tree as layered, links kept, bro
 test('the bundle registers drishti-graph with the modes, events and layouts', () => {
   const require = createRequire(import.meta.url);
   globalThis.Drishti = globalThis.Drishti || {};
-  require('../../elements/drishti-core/drishti_core.js');
-  require('../../elements/drishti-grid/drishti_grid.js');
-  const B = require('../../elements/drishti-graph/drishti_graph.js');
+  require('../../elements/drishti-kernel/drishti_kernel.js');
+  require('../../elements/drishti-grid-model/drishti_grid_model.js');
+  const B = require('../../elements/drishti-graph-core/drishti_graph_core.js');
   assert.deepEqual(Array.from(B.GRAPH_MODES), ['inspector', 'table', 'terminal']);
   assert.ok(B.GRAPH_EVENTS.includes('pathFound') && B.GRAPH_EVENTS.includes('selectionChanged'));
   assert.deepEqual(Array.from(B.LAYOUTS), Array.from(G.LAYOUTS));

@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-views's threads part (threaded discussion over a dataset (lane V)); loaded beside the bundle by loadPart('drishti-views', 'threads') only when a page draws it. S0 stub: its lane fills it. */
+/* drishti-views's threads part (threaded discussion over a dataset (lane V)); loaded beside the bundle by need('views.part', 'threads') only when a page draws it. S0 stub: its lane fills it. */
 
 import { Threads, THREADS_EVENTS, THREADS_WORDS } from './drishti_threads-view.js';
 import { ThreadsModel, THREAD_ROW, timeOf } from './drishti_threads-model.js';

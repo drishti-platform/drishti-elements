@@ -26,11 +26,11 @@
 .dv-panel { position: relative; }
 .dl-zero { display: flex; gap: var(--d-sp-8, 8px); align-items: center; padding: var(--d-sp-6, 6px) var(--dv-pad, 8px); color: var(--d-ink); }
 .dl-zero[hidden] { display: none; }
-.dl-zero-clear { font: inherit; padding: 0 var(--d-sp-10, 10px); border: 1px solid var(--d-border); border-radius: var(--d-radius-4, 4px); background: var(--d-surface); color: var(--d-ink); cursor: pointer; }
+.dl-zero-clear { font: inherit; padding: 0 var(--d-sp-10, 10px); border: 1px solid var(--d-border); border-radius: var(--d-radius-4, var(--d-radius-4)); background: var(--d-surface); color: var(--d-ink); cursor: pointer; }
 
 /* ---- S2: the chip strip (Set 1): one fixed row, never wrapping ---- */
 .dl-strip { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--d-sp-8, 8px); box-sizing: border-box; min-height: 2.5rem; width: 100%; padding: var(--d-sp-4, 4px) var(--d-sp-8, 8px); position: relative;
-  grid-column: 1 / -1; border: 1px solid var(--d-border); border-radius: var(--d-radius-4, 4px); background: var(--d-surface); color: var(--d-ink); overflow: visible; }
+  grid-column: 1 / -1; border: 1px solid var(--d-border); border-radius: var(--d-radius-4, var(--d-radius-4)); background: var(--d-surface); color: var(--d-ink); overflow: visible; }
 .dl-chips { display: flex; flex-wrap: nowrap; gap: 6px; flex: 1 1 auto; min-width: 0; overflow: hidden; }
 .dl-hint { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--d-muted); }
 .dl-hint[hidden], .dl-more-btn[hidden], .dl-chip[hidden] { display: none; }
@@ -41,7 +41,7 @@
 .dl-mode { font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.04em; color: var(--d-accent); flex: none; }
 .dl-chip-text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .dl-mode-mixed { border-style: dashed; }
-.dl-more-btn, .dl-act { flex: none; font: inherit; padding: 0 var(--d-sp-8, 8px); line-height: 1.8; border: 1px solid var(--d-border); border-radius: var(--d-radius-4, 4px); background: var(--d-surface); color: var(--d-ink); cursor: pointer; white-space: nowrap; }
+.dl-more-btn, .dl-act { flex: none; font: inherit; padding: 0 var(--d-sp-8, 8px); line-height: 1.8; border: 1px solid var(--d-border); border-radius: var(--d-radius-4, var(--d-radius-4)); background: var(--d-surface); color: var(--d-ink); cursor: pointer; white-space: nowrap; }
 .dl-strip-acts { display: inline-flex; gap: 4px; flex: none; }
 .dl-act { display: inline-flex; gap: 4px; align-items: center; }
 .dl-act.dl-off { color: var(--d-muted); border-style: dashed; cursor: default; }

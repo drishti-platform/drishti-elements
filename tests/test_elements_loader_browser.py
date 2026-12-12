@@ -51,7 +51,7 @@ def throttled(fetched, flight, delays):
 
 
 def test_a_closure_is_fetched_together_and_runs_in_dependency_order_under_a_throttled_network(browsers):
-    lib = "drishti-grid"
+    lib = "drishti-grid-view"
     chain = [n for n in mini.closure(lib) if n != mini.KERNEL]
     paths = [mini.bundle(n) for n in chain]
     assert len(paths) >= 4, chain

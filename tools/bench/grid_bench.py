@@ -17,7 +17,7 @@
     python3 tools/bench/grid_bench.py --sizes 100000,1000000 --out ~/drishti-bench-scratch/elements-grid-bench/results/<label>.json \
         [--against ~/drishti-bench-scratch/elements-grid-bench/third-party/ag-grid-community-36.3.0] [--rows views|objects|columnar] [--repeats 5]
 
-Playwright with the pinned Chromium, one page at a time, the page elements/drishti-grid/drishti_bench.html (the grid built through the public
+Playwright with the pinned Chromium, one page at a time, the page elements/drishti-grid-view/drishti_bench.html (the grid built through the public
 Grid API only). Data: the files of tools/bench/gen_rows.mjs (default ~/drishti-bench-scratch/elements-grid-bench/data); nothing is written
 into the repository. --against names a folder holding an AG Grid Community build (ag-grid-community.min.js + its package.json), which the
 runner serves to the page from disk: it is never part of this repository or of a test that gates, and its version and licence are written
@@ -37,7 +37,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRATCH = Path.home() / "drishti-bench-scratch" / "elements-grid-bench"
-PAGE = "/elements/drishti-grid/drishti_bench.html"
+PAGE = "/elements/drishti-grid-view/drishti_bench.html"
 STEPS = ["sortNumber", "sortText", "sortThree", "sortClear", "filterText", "filterNumber", "filterSet50", "filterQuick", "filterClear",
          "groupOne", "groupThree", "expandAll", "groupClear"]
 RESET = {"sortNumber": "sortClear", "sortText": "sortClear", "sortThree": "sortClear", "filterText": "filterClear", "filterNumber": "filterClear",

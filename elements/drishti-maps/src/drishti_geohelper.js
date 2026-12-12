@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-chart's geography part (drishti_chart-geohelper.js, loaded by loadPart('drishti-chart', 'geo') only when a page draws a map
+/* drishti-chart's geography part (drishti_chart-geohelper.js, loaded by load('drishti-maps') only when a page draws a map
    panel): the map helper a view's map panels draw with (PanelCharts' option geo, drishti-views' default), over the vendored Natural
    Earth shapes (public domain: world-countries.json at 1:110m, world-points.json, regions/<ISO3>.json for every country's first-level
    regions, among them the United States' states and Canada's provinces and territories) and the projections of drishti_chart-geo.js

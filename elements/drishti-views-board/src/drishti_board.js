@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-views's board part (a board of cards in columns and lanes (lane V)); loaded beside the bundle by loadPart('drishti-views', 'board') only when a page draws it. S0 stub: its lane fills it. */
+/* drishti-views's board part (a board of cards in columns and lanes (lane V)); loaded beside the bundle by need('views.part', 'board') only when a page draws it. S0 stub: its lane fills it. */
 
 import { Board, BOARD_EVENTS, BOARD_WORDS } from './drishti_board-view.js';
 import { BoardModel, OTHER } from './drishti_board-model.js';

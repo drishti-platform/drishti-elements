@@ -9,6 +9,16 @@
     "drishti-events-core"
   ],
   "css": [],
+  "parts": {
+    "worker": {
+      "file": "drishti_events-worker.js",
+      "entry": "src/drishti_events-worker.js",
+      "worker": true,
+      "budget": {
+        "js": 2900
+      }
+    }
+  },
   "indexOrder": 8,
   "budget": {
     "js": 110000

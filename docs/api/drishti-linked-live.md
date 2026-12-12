@@ -18,7 +18,7 @@
 
 The live-delta adapter of a linked page: one adapter for an entry, fed by the server's live stream; row-level changes applied to the held rows, every aggregate asked of the server again (never summed, throttled), Paused counts the updates waiting and resuming catches up with one re-ask, the server's staleSince drives the stale mark (loaded only by a page whose entries stream)
 
-Bundle `elements/drishti-linked-live/drishti_linked_live.js`, global `Drishti.elements.linked_live`, declarations `elements/drishti-linked-live/drishti-linked-live.d.ts`; layer 4, stability stable, since 3.9.0, bundle 10,857 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-linked-live/drishti_linked_live.js`, global `Drishti.elements.linked_live`, declarations `elements/drishti-linked-live/drishti-linked-live.d.ts`; layer 4, stability stable, since 4.0.0, bundle 10,857 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

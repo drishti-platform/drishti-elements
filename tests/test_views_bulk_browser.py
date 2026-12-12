@@ -35,7 +35,7 @@ def vm(rows=ROWS):
     return v
 
 
-PAINT = """async (v) => { const C = window.Drishti.elements.core, H = window.__harness; window.__bus = C.createBus(); window.__runs = [];
+PAINT = """async (v) => { const C = window.Drishti.elements.kernel, H = window.__harness; window.__bus = C.createBus(); window.__runs = [];
   await H.paint(v, { asOf: window.__bus, host: { allowed: () => true, run: (e, where) => window.__runs.push({ action: e.action, keys: where.keys || null }) } }); }"""
 
 

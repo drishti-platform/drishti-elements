@@ -13,17 +13,17 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Starts the gallery page (drishti_gallery.html): every library of the manifest loaded by drishti-core's loader (with its style sheets
+/* Starts the gallery page (drishti_gallery.html): every library of the manifest loaded by the kernel's loader (with its style sheets
    and vendored engine), the map shapes' folder next to this page's static root, a light theme when the address asks (theme=light), and
    the instance as window.__gallery for the browser test. A library that cannot be loaded is named on the page; the rest still run. A
    script file, so the page holds under a strict CSP. */
 (function () {
   'use strict';
-  const NS = window.Drishti, G = NS.gallery, core = NS.elements.core;
+  const NS = window.Drishti, G = NS.gallery, core = NS.elements.kernel;
   const here = new URL('.', document.currentScript ? document.currentScript.src : location.href);
   const p = new URLSearchParams(location.search + '&' + location.hash.slice(1));
   if (p.get('theme') === 'light') { core.setTheme('light', { persist: false }); }
-  const names = Object.keys(core.manifest().libraries).filter((n) => n !== 'drishti-core');
+  const names = Object.keys(core.manifest().libraries).filter((n) => n !== 'drishti-kernel');
   const start = (problems) => {
     window.__gallery = G.start(document.getElementById('gallery'), { mapsBase: new URL('../vendor/echarts/maps/', here).href });
     window.__gallery.loadProblems = problems;

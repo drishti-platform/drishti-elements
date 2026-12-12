@@ -22,11 +22,10 @@ file, line, the text found and what to write instead:
 
 * ``reach-in``    a path into another library's SOURCE (``drishti-core/src/drishti_resize.js``): a module that is not an entry was never public.
   The report says which library holds that module now; the fix is the name from that library's entry (``import { ... } from '<entry>'``), not the path.
-* ``part-entry``  a path to a lazy part's entry module (``drishti-views/src/drishti_icons.js``): in 3.7.0 it is a real module that re-exports the library that
-  replaced the part; 3.9.0 deletes it. The fix is that library's entry.
+* ``part-entry``  a path to a lazy part's entry module (``drishti-views/src/drishti_icons.js``): it was removed in 4.0.0. The fix is the entry of the library that replaced the part.
 * ``old-name``    one of the ten 3.6.0 names (a quoted ``'drishti-grid'`` for ``load``, ``Drishti.elements.grid``, a ``drishti-grid/drishti_grid.js`` script or its
-  sheet, an old entry module ``drishti-grid/src/drishti_index.js``) or one of the sixteen parts (``loadPart('drishti-views', 'makers')``, ``'drishti-views:makers'``).
-  Each still works in 3.7.0 (a generated pack answers to it); 3.9.0 removes the packs. The fix is the fine libraries the name stands for.
+  sheet, an old entry module ``drishti-grid/src/drishti_index.js``) or one of the sixteen parts (``load('drishti-views-makers')``, ``'drishti-views:makers'``).
+  The packs were removed in 4.0.0: the name no longer loads. The fix is the fine libraries the name stood for.
 
 A path in a comment (a JSDoc ``import('...')`` type) is reported as ``type-ref``: it costs nothing at run time and is not counted by ``--strict``.
 
@@ -34,8 +33,8 @@ The folders it does not read: ``.git``, ``node_modules``, virtual environments, 
 source tree of the libraries themselves, one holding ``drishti-elements.json`` is a release tree, and a generated bundle is a file of one), because what
 they hold is the libraries, not a consumer of them. A host's own libraries (``drishti_elements.json`` alone) ARE read: they are consumers.
 
-The old-to-new table is generated from the manifests (the ``legacy`` list of each old name, the ``alias`` of each part that became a library); a library
-the plan names that is not in the tree yet is shown as planned, and the table changes by itself when its package merges."""
+The old-to-new table is the two constants below (OLD_MEMBERS, OLD_PART_LIBS): the nine old names were removed in 4.0.0 with their manifests, so the table
+is written down here, once, and the guard in tests/test_elements_migrate.py holds it to the libraries of the tree."""
 from __future__ import annotations
 
 import argparse
@@ -52,28 +51,36 @@ import manifest as manifest_reader          # the one reader of the library mani
 HOME = Path(__file__).resolve().parents[2]
 ELEMENTS = HOME / "elements"
 
-#: What the plan (docs/DESIGN.md, "The libraries") names for the old libraries whose packages have not merged yet. A name the tree already carries
-#: (its ``legacy`` list) wins; this table is read only for the rest and shows each as "planned".
-PLANNED_LIBRARIES = {
-    "drishti-graph": ["drishti-graph-core", "drishti-graph-table"],
+#: The nine old names of 3.6.0 to 3.9.0 (generated packs, removed in 4.0.0) and the fine libraries each stood for, in the order the pack held them.
+OLD_MEMBERS = {
+    "drishti-core": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app"],
+    "drishti-inputs": ["drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code", "drishti-inputs-forms", "drishti-inputs-filters"],
+    "drishti-grid": ["drishti-tables", "drishti-grid-model", "drishti-grid-window", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"],
+    "drishti-tree": ["drishti-tree-core", "drishti-tree-grid", "drishti-tree-spans", "drishti-tree-decomposition"],
     "drishti-data": ["drishti-data-core", "drishti-data-rdp"],
+    "drishti-chart": ["drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-maps", "drishti-chart-maps"],
+    "drishti-graph": ["drishti-graph-core", "drishti-graph-table"],
     "drishti-events": ["drishti-events-core", "drishti-events-link"],
     "drishti-views": ["drishti-views-spec", "drishti-views-core", "drishti-views-kinds"],
-    "drishti-chart": ["drishti-maps", "drishti-chart-maps"],             # added to the four the chart pack holds
 }
-PLANNED_PARTS = {
+#: The lazy parts of the old names that became libraries (``loadPart('<old>', '<part>')``, ``'<old>:<part>'``) and the library each became.
+OLD_PART_LIBS = {
+    "drishti-inputs:approval": ["drishti-inputs-approval"],
+    "drishti-tree:sequence": ["drishti-tree-sequence"],
     "drishti-chart:geo": ["drishti-maps"],
+    "drishti-chart:report": ["drishti-chart-report"],
+    "drishti-events:worker": ["drishti-events-link"],
     "drishti-events:mock": ["drishti-events-mock"],
     "drishti-events:inspector": ["drishti-events-inspector"],
-    "drishti-views:icons": ["drishti-icons"],
-    "drishti-views:shell": ["drishti-views-shell"],
-    "drishti-views:pages": ["drishti-views-pages"],
-    "drishti-views:overlays": ["drishti-views-overlays"],
-    "drishti-views:makers": ["drishti-views-makers"],
-    "drishti-views:tabletools": ["drishti-views-tabletools"],
     "drishti-views:threads": ["drishti-views-threads"],
     "drishti-views:board": ["drishti-views-board"],
+    "drishti-views:makers": ["drishti-views-makers"],
     "drishti-views:dense": ["drishti-views-dense"],
+    "drishti-views:tabletools": ["drishti-views-tabletools"],
+    "drishti-views:pages": ["drishti-views-pages"],
+    "drishti-views:icons": ["drishti-icons"],
+    "drishti-views:overlays": ["drishti-views-overlays"],
+    "drishti-views:shell": ["drishti-views-shell"],
 }
 #: The entry module of each of the sixteen lazy parts of 3.6.0 (its manifest, ``parts.<part>.entry``): a path to one of them is a part entry.
 OLD_PART_ENTRIES = {
@@ -83,9 +90,6 @@ OLD_PART_ENTRIES = {
     "drishti-views": {"threads": "drishti_threads.js", "board": "drishti_board.js", "makers": "drishti_makers.js", "dense": "drishti_dense.js",
                       "tabletools": "drishti_tabletools.js", "pages": "drishti_pages.js", "icons": "drishti_icons.js", "overlays": "drishti_overlays.js", "shell": "drishti_shell.js"},
 }
-#: The ten names of 3.6.0 and the sixteen parts, kept as written in the release (a name is old whether or not its pack exists in this tree yet).
-OLD_LIBRARIES = ["drishti-core", "drishti-inputs", "drishti-grid", "drishti-chart", "drishti-tree", "drishti-graph", "drishti-designer", "drishti-data",
-                 "drishti-events", "drishti-views"]
 TEXT = {".js", ".mjs", ".cjs", ".ts", ".html", ".htm", ".py", ".css", ".json", ".yaml", ".yml", ".md", ".txt", ".jinja", ".j2", ".tpl", ".xml", ".sh", ".cfg", ".toml"}
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", ".mypy_cache", ".pytest_cache", ".idea", ".tox", "dist", "build"}
 MAX_BYTES = 2_000_000
@@ -93,10 +97,12 @@ KINDS = ("reach-in", "part-entry", "old-name", "type-ref")
 STRICT_KINDS = ("reach-in", "part-entry", "old-name")
 
 PATH = re.compile(r"(?<![\w-])(drishti-[a-z0-9]+(?:-[a-z0-9]+)*)/src/([\w.\-]+\.js)")
-# 'drishti-views:makers', loadPart('drishti-views', 'makers'), load('drishti-grid'), libs['drishti-grid'], { requires: ['drishti-core'] }
+# 'drishti-views:makers', load('drishti-views-makers'), load('drishti-grid'), libs['drishti-grid'], { requires: ['drishti-core'] }
 QUOTED_PART = re.compile(r"""(['"`])(drishti-[a-z]+):([a-z]+)\1""")
 LOADPART = re.compile(r"""loadPart\(\s*(['"`])(drishti-[a-z]+)\1\s*,\s*(['"`])([a-z]+)\3""")
-QUOTED = re.compile(r"""(['"`])(drishti-[a-z]+)\1""")
+QUOTED = re.compile(r"""(['"`])(drishti-[a-z]+)\1(?!\s*\+)""")      # 'drishti-tree' + title: a name being built, not a library
+#: <drishti-grid>, <drishti-chart>, <drishti-tree> and <drishti-graph> are custom elements that stay: a quoted tag name is not a library name.
+TAG_CONTEXT = re.compile(r"""(?:createElement|querySelector(?:All)?|locator|get_attribute|eval_on_selector_all|wait_for_selector|closest|matches|customElements\.\w+|localName|tagName|\btag|ELEMENT\w*|ELEMENT_NAME\s*,|\bel|\bkind)\s*\(?\s*(?:[:=]=?=?)?\s*$""", re.I)
 GLOBAL = re.compile(r"\bDrishti\.elements\.([a-z]+)(?:_([a-z]+))?\b")
 FILE = re.compile(r"(?<![\w-])(drishti-[a-z]+)/drishti_([a-z_]+)\.(js|css)\b")
 SCRIPT_TAG = re.compile(r"""(?:src|href)\s*=\s*["'][^"']*?/?drishti_([a-z]+)\.(js|css)["']""")
@@ -116,32 +122,18 @@ class Tree:
             src = elements / name / "src"
             entry = Path(spec["entry"]).name
             self.entries[name] = {entry} | {Path(p["entry"]).name for p in (spec.get("parts") or {}).values() if p.get("entry")}
-            if spec.get("legacy") or not src.is_dir():
+            if not src.is_dir():
                 continue
             for f in sorted(src.glob("*.js")):
                 self.modules.setdefault(f.name, []).append(name)
 
     def members(self, old: str) -> tuple[list[str], bool]:
-        """The libraries an old name stands for, and whether they are planned (not in the tree yet)."""
-        spec = self.libs.get(old) or {}
-        if spec.get("legacy"):
-            got = list(spec["legacy"])
-            extra = [n for n in PLANNED_LIBRARIES.get(old, []) if n not in self.libs]
-            return got + extra, bool(extra)
-        planned = PLANNED_LIBRARIES.get(old)
-        if planned:
-            return list(planned), any(n not in self.libs for n in planned)
-        return [old], False
+        """The libraries an old name stood for (``[old]`` for a name that is still a library)."""
+        return list(OLD_MEMBERS.get(old, [old])), False
 
     def part(self, old: str, part: str) -> tuple[list[str], bool]:
-        """The library a lazy part became, and whether it is planned."""
-        spec = ((self.libs.get(old) or {}).get("parts") or {}).get(part) or {}
-        if spec.get("alias"):
-            return list(spec["alias"]), False
-        planned = PLANNED_PARTS.get(f"{old}:{part}")
-        if planned:
-            return list(planned), any(n not in self.libs for n in planned)
-        return [old], False
+        """The library a lazy part became."""
+        return list(OLD_PART_LIBS.get(f"{old}:{part}", [old])), False
 
     def part_of_entry(self, old: str, file: str) -> str | None:
         """The part of ``old`` whose entry module is ``file`` in 3.6.0."""
@@ -151,35 +143,27 @@ class Tree:
         return None
 
     def is_old(self, name: str) -> bool:
-        return name in OLD_LIBRARIES
+        return name in OLD_MEMBERS
 
 
 # ---- the table ----------------------------------------------------------------------------------------------------------------------------------
 
 def table_rows(tree: Tree) -> tuple[list[tuple[str, list[str], bool]], list[tuple[str, list[str], bool]]]:
-    libs, parts = [], []
-    for old in OLD_LIBRARIES:
-        names, planned = tree.members(old)
-        libs.append((old, names, planned))
-        for key in sorted({k for k in PLANNED_PARTS if k.startswith(old + ":")} | {f"{old}:{p}" for p in ((tree.libs.get(old) or {}).get("parts") or {})}):
-            part = key.split(":")[1]
-            got, pl = tree.part(old, part)
-            if got != [old]:
-                parts.append((key, got, pl))
+    libs = [(old, list(names), False) for old, names in OLD_MEMBERS.items()]
+    parts = [(key, list(names), False) for key, names in OLD_PART_LIBS.items()]
     return libs, parts
 
 
 def table_markdown(tree: Tree | None = None) -> str:
-    """The old-to-new name table of docs/USING.md, from the manifests."""
-    tree = tree or Tree(ELEMENTS)
-    libs, parts = table_rows(tree)
-    show = lambda names, planned: ", ".join(f"`{n}`" + (" (planned)" if n not in tree.libs else "") for n in names)       # noqa: E731
-    out = ["| 3.6.0 library | Stands for, in 3.7.0 |", "|---|---|"]
-    for old, names, planned in libs:
-        out.append(f"| `{old}` | " + ("unchanged" if names == [old] else show(names, planned)) + " |")
-    out += ["", "| 3.6.0 part (`loadPart`, `'<library>:<part>'`) | Is the library |", "|---|---|"]
-    for key, names, planned in parts:
-        out.append(f"| `{key}` | {show(names, planned)} |")
+    """The old-to-new name table of docs/USING.md (the two constants above)."""
+    libs, parts = table_rows(tree or Tree(ELEMENTS))
+    show = lambda names: ", ".join(f"`{n}`" for n in names)       # noqa: E731
+    out = ["| Old name (removed in 4.0.0) | Stood for |", "|---|---|"]
+    for old, names, _ in libs:
+        out.append(f"| `{old}` | " + show(names) + " |")
+    out += ["", "| Old part (`loadPart`, `'<library>:<part>'`) | Is the library |", "|---|---|"]
+    for key, names, _ in parts:
+        out.append(f"| `{key}` | {show(names)} |")
     return "\n".join(out) + "\n"
 
 
@@ -223,7 +207,7 @@ def classify_path(tree: Tree, lib: str, file: str) -> tuple[str, str] | None:
     if file == "drishti_index.js":
         if tree.is_old(lib):
             names, _ = tree.members(lib)
-            return "old-name", "the old entry module is generated for one more release; import from " + ", ".join(names)
+            return "old-name", "the old entry module was removed in 4.0.0; import from " + ", ".join(names)
         return None
     if tree.is_old(lib):
         part = tree.part_of_entry(lib, file)
@@ -231,9 +215,9 @@ def classify_path(tree: Tree, lib: str, file: str) -> tuple[str, str] | None:
             names, _ = tree.part(lib, part)
             return "part-entry", (f"the part '{part}' is " + ", ".join(names) + ": import from its entry") if names != [lib] else f"the part '{part}' is still a part of {lib}: load it by name"
     holders = tree.modules.get(file, [])
-    if spec and not spec.get("legacy") and lib in holders:
+    if spec and lib in holders:
         return None if file in tree.entries.get(lib, set()) else ("reach-in", "a module of " + lib + " that its entry does not export: import the name from the entry, or ask for it to be exported")
-    legacy = set(spec.get("legacy") or []) if spec else set()
+    legacy = set(OLD_MEMBERS.get(lib, []))
     homes = [h for h in holders if h in legacy] or holders
     if homes:
         where = ", ".join(homes)
@@ -282,15 +266,17 @@ def scan_file(tree: Tree, path: Path, rel: str, text: str) -> list[dict]:
                 add(n, "old-name", f"'{old}:{part}'", "use " + ", ".join(names))
         for m in QUOTED.finditer(line):
             old = m.group(2)
-            if tree.is_old(old):
+            if tree.is_old(old) and not TAG_CONTEXT.search(line[:m.start()]) and "custom element" not in line.lower():
                 names, _ = tree.members(old)
                 if names != [old]:
-                    add(n, "old-name", f"'{old}'", "name " + ", ".join(names) + " (or keep the old name for 3.7.0)")
+                    add(n, "old-name", f"'{old}'", "name " + ", ".join(names) + "")
         for m in GLOBAL.finditer(line):
             short = m.group(1)
             old = "drishti-" + short
             if tree.is_old(old) and old != "drishti-designer":
                 if m.group(2):
+                    if f"{old}-{m.group(2)}" in tree.libs or f"{old}:{m.group(2)}" not in OLD_PART_LIBS:
+                        continue                                # Drishti.elements.chart_core: a fine library's global, not an old part
                     names, _ = tree.part(old, m.group(2))
                     add(n, "old-name", m.group(0), "the part is " + ", ".join(names))
                 else:
@@ -301,13 +287,13 @@ def scan_file(tree: Tree, path: Path, rel: str, text: str) -> list[dict]:
             if tree.is_old(old) and not PATH.search(line[m.start():m.end() + 8]):
                 names, _ = tree.members(old)
                 if names != [old]:
-                    add(n, "old-name", m.group(0), "the file is a generated pack of " + ", ".join(names))
+                    add(n, "old-name", m.group(0), "the file was a generated pack, removed in 4.0.0, of " + ", ".join(names))
         for m in SCRIPT_TAG.finditer(line):
             old = "drishti-" + m.group(1)
             if tree.is_old(old) and not FILE.search(line):
                 names, _ = tree.members(old)
                 if names != [old]:
-                    add(n, "old-name", m.group(0), "the file is a generated pack of " + ", ".join(names))
+                    add(n, "old-name", m.group(0), "the file was a generated pack, removed in 4.0.0, of " + ", ".join(names))
     return out
 
 

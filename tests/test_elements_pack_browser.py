@@ -45,10 +45,10 @@ APP_JS = """(function () {
   var E = window.Drishti.elements;
   var rows = [{ desk: 'Rates', pnl: 1250000 }, { desk: 'Credit', pnl: -340000 }, { desk: 'FX', pnl: 560000 }, { desk: 'Equities', pnl: 90000 }];
   try {
-    var grid = new E.grid.Grid(document.getElementById('grid'), {
+    var grid = new E.grid_view.Grid(document.getElementById('grid'), {
       columns: [{ field: 'desk', header: 'Desk' }, { field: 'pnl', header: 'P&L', type: 'number', format: 'amount0' }],
       rows: rows, getRowId: function (r) { return r.desk; } });
-    var chart = new E.chart.Chart(document.getElementById('chart'),
+    var chart = new E.chart_core.Chart(document.getElementById('chart'),
       { kind: 'bar', title: 'P&L by desk', id: 'desk', data: { rows: rows }, x: 'desk', y: { field: 'pnl', format: 'money' } });
     window.__app = { grid: grid, chart: chart, libs: Object.keys(E.libs) };
     Promise.resolve(chart.ready).then(function () { window.__app.ready = true; }, function (e) { window.__app.error = String(e); });
@@ -59,8 +59,8 @@ APP_JS = """(function () {
 
 def test_a_static_page_with_only_the_packed_files_draws_a_grid_and_a_chart(browsers, tmp_path):
     site = tmp_path / "site"
-    rec = pack.pack(["grid", "chart"], site / "vendor" / "drishti", theme="light")
-    assert list(rec["libraries"]) == ["drishti-core", "drishti-inputs", "drishti-chart", "drishti-grid"]   # deepest first: the grid requires the chart (its bullet cells)
+    rec = pack.pack(["grid-view", "chart-core"], site / "vendor" / "drishti", theme="light")
+    assert {"drishti-kernel", "drishti-grid-view", "drishti-chart-core"} <= set(rec["libraries"]) and list(rec["libraries"])[0] == "drishti-kernel"   # deepest first
     (site / "index.html").write_text(PAGE, encoding="utf-8")
     (site / "app.css").write_text(APP_CSS, encoding="utf-8")
     (site / "app.js").write_text(APP_JS, encoding="utf-8")
@@ -83,7 +83,7 @@ def test_a_static_page_with_only_the_packed_files_draws_a_grid_and_a_chart(brows
             await pg.goto(ORIGIN + "/index.html")
             await pg.wait_for_function("() => window.__app && (window.__app.ready || window.__app.error)", timeout=30000)
             assert await pg.evaluate("window.__app.error || null") is None
-            assert set(await pg.evaluate("window.__app.libs")) >= {"drishti-core", "drishti-grid", "drishti-chart"}
+            assert set(await pg.evaluate("window.__app.libs")) >= {"drishti-kernel", "drishti-grid-view", "drishti-chart-core"}
             assert await pg.locator("#grid [role=grid]").count() == 1
             await pg.wait_for_function("() => document.querySelectorAll('#grid [role=gridcell]').length >= 8", timeout=15000)
             cells = await pg.eval_on_selector_all("#grid [role=gridcell]", "els => els.map((e) => e.textContent.trim())")
@@ -130,12 +130,32 @@ def test_the_whole_pack_loads_in_a_page_without_an_error_and_registers_every_lib
 WORKER_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Dist workers</title>
 <link rel="stylesheet" href="themes/drishti-theme-light.css">
-<link rel="stylesheet" href="elements/drishti-graph/drishti_graph.css">
-<script src="elements/drishti-core/drishti_core.js"></script>
-<script src="elements/drishti-inputs/drishti_inputs.js"></script>
-<script src="elements/drishti-chart/drishti_chart.js"></script>
-<script src="elements/drishti-grid/drishti_grid.js"></script>
-<script src="elements/drishti-graph/drishti_graph.js"></script>
+<link rel="stylesheet" href="elements/drishti-graph-core/drishti_graph-core.css">
+<script src="elements/drishti-kernel/drishti_kernel.js"></script>
+<script src="elements/drishti-values/drishti_values.js"></script>
+<script src="elements/drishti-visual/drishti_visual.js"></script>
+<script src="elements/drishti-keys/drishti_keys.js"></script>
+<script src="elements/drishti-resize/drishti_resize.js"></script>
+<script src="elements/drishti-app/drishti_app.js"></script>
+<script src="elements/drishti-inputs-core/drishti_inputs_core.js"></script>
+<script src="elements/drishti-inputs-dates/drishti_inputs_dates.js"></script>
+<script src="elements/drishti-inputs-code/drishti_inputs_code.js"></script>
+<script src="elements/drishti-inputs-forms/drishti_inputs_forms.js"></script>
+<script src="elements/drishti-inputs-filters/drishti_inputs_filters.js"></script>
+<script src="elements/drishti-chart-core/drishti_chart_core.js"></script>
+<script src="elements/drishti-chart-kinds/drishti_chart_kinds.js"></script>
+<script src="elements/drishti-chart-panels/drishti_chart_panels.js"></script>
+<script src="elements/drishti-chart-vega/drishti_chart_vega.js"></script>
+<script src="elements/drishti-maps/drishti_maps.js"></script>
+<script src="elements/drishti-chart-maps/drishti_chart_maps.js"></script>
+<script src="elements/drishti-tables/drishti_tables.js"></script>
+<script src="elements/drishti-grid-model/drishti_grid_model.js"></script>
+<script src="elements/drishti-grid-window/drishti_grid_window.js"></script>
+<script src="elements/drishti-grid-view/drishti_grid_view.js"></script>
+<script src="elements/drishti-grid-ag/drishti_grid_ag.js"></script>
+<script src="elements/drishti-grid-live/drishti_grid_live.js"></script>
+<script src="elements/drishti-graph-core/drishti_graph_core.js"></script>
+<script src="elements/drishti-graph-table/drishti_graph_table.js"></script>
 <script src="app.js" defer></script>
 </head><body><div id="g" style="height:500px"></div></body></html>
 """
@@ -144,7 +164,7 @@ WORKER_APP = """(function () {
   for (var i = 0; i < N; i++) { nodes.push({ id: 'n' + i, label: 'N' + i }); if (i) { edges.push({ source: 'n' + Math.floor(i / 2), target: 'n' + i }); } }
   window.__w = { ready: false };
   try {
-    var g = new E.graph.Graph(document.getElementById('g'), { data: { directed: true, nodes: nodes, edges: edges }, layout: 'layered', tables: false });
+    var g = new E.graph_core.Graph(document.getElementById('g'), { data: { directed: true, nodes: nodes, edges: edges }, layout: 'layered', tables: false });
     g.on('layoutDone', function () { window.__w.ready = true; window.__w.worker = !!g.lw && g.lw.usable(); });
   } catch (e) { window.__w = { ready: true, error: String((e && e.stack) || e) }; }
 })();
@@ -195,13 +215,12 @@ PARTS_PAGE = """<!doctype html>
 PARTS_APP = """(function () {
   var E = window.Drishti.elements, N = 2500, nodes = [], edges = [];
   window.__p = { parts: {}, ready: false };
-  var parts = [['drishti-tree', 'sequence'], ['drishti-views', 'threads'], ['drishti-views', 'board'], ['drishti-inputs', 'approval'],
-               ['drishti-chart', 'geo'], ['drishti-chart', 'report']];
+  var parts = ['drishti-tree-sequence', 'drishti-views-threads', 'drishti-views-board', 'drishti-inputs-approval', 'drishti-maps', 'drishti-chart-report'];
   Promise.all(parts.map(function (p) {
-    return E.core.loadPart(p[0], p[1]).then(function (api) { window.__p.parts[p.join(':')] = !!api; }, function (e) { window.__p.parts[p.join(':')] = String(e); });
+    return E.kernel.load(p).then(function (api) { window.__p.parts[p] = !!api; }, function (e) { window.__p.parts[p] = String(e); });
   })).then(function () {
     for (var i = 0; i < N; i++) { nodes.push({ id: 'n' + i, label: 'N' + i }); if (i) { edges.push({ source: 'n' + Math.floor(i / 2), target: 'n' + i }); } }
-    var g = new E.graph.Graph(document.getElementById('g'), { data: { directed: true, nodes: nodes, edges: edges }, layout: 'layered', tables: false });
+    var g = new E.graph_core.Graph(document.getElementById('g'), { data: { directed: true, nodes: nodes, edges: edges }, layout: 'layered', tables: false });
     g.on('layoutDone', function () { window.__p.worker = !!g.lw && g.lw.usable(); window.__p.ready = true; });
   }).catch(function (e) { window.__p.error = String((e && e.stack) || e); window.__p.ready = true; });
 })();
@@ -210,7 +229,7 @@ PARTS_APP = """(function () {
 
 def test_a_page_loading_from_a_pack_loads_every_lazy_part_and_runs_the_layout_worker(browsers, tmp_path):
     site = tmp_path / "site"
-    rec = pack.pack(["views", "tree", "inputs", "graph", "chart"], site / "vendor" / "drishti", theme="light")
+    rec = pack.pack(["views-core", "tree-sequence", "inputs-approval", "graph-core", "chart-report", "maps", "views-threads", "views-board"], site / "vendor" / "drishti", theme="light")
     assert "fixtures/fire_cases.json" in rec["files"]
     (site / "index.html").write_text(PARTS_PAGE, encoding="utf-8")
     (site / "app.js").write_text(PARTS_APP, encoding="utf-8")
@@ -236,7 +255,7 @@ def test_a_page_loading_from_a_pack_loads_every_lazy_part_and_runs_the_layout_wo
             await pg.wait_for_function("() => window.__p && window.__p.ready", timeout=60000)
             assert await pg.evaluate("window.__p.error || null") is None
             assert await pg.evaluate("window.__p.parts") == {k: True for k in (
-                "drishti-tree:sequence", "drishti-views:threads", "drishti-views:board", "drishti-inputs:approval", "drishti-chart:geo", "drishti-chart:report")}
+                "drishti-tree-sequence", "drishti-views-threads", "drishti-views-board", "drishti-inputs-approval", "drishti-maps", "drishti-chart-report")}
             assert await pg.evaluate("window.__p.worker") is True
             assert pg.errors == [], pg.errors
 

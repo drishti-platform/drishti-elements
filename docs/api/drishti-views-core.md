@@ -18,12 +18,12 @@
 
 The painter of views: paint and its handle, the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order), the cells, the state and the patches, the controls and the forms, the datasets, the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the registry of panel kinds (the kinds of words and the form are its own)
 
-Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability stable, since 3.7.0, bundle 206,171 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability stable, since 3.7.0, bundle 206,749 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-views-spec`](drishti-views-spec.md) |
-| May load at run time (uses) | [`drishti-inputs`](drishti-inputs.md), [`drishti-data`](drishti-data.md), [`drishti-events`](drishti-events.md), [`drishti-chart`](drishti-chart.md), [`drishti-graph`](drishti-graph.md) |
+| May load at run time (uses) | [`drishti-inputs-core`](drishti-inputs-core.md), [`drishti-inputs-dates`](drishti-inputs-dates.md), [`drishti-inputs-filters`](drishti-inputs-filters.md), [`drishti-inputs-forms`](drishti-inputs-forms.md), [`drishti-data-core`](drishti-data-core.md), [`drishti-events-link`](drishti-events-link.md), [`drishti-chart-core`](drishti-chart-core.md), [`drishti-chart-kinds`](drishti-chart-kinds.md), [`drishti-chart-panels`](drishti-chart-panels.md), [`drishti-maps`](drishti-maps.md), [`drishti-graph-core`](drishti-graph-core.md) |
 | Asks the registry for (needs) | `views.part`, `tree.part` |
 | Custom elements | `<elements-view>`, `<drishti-inert>` |
 

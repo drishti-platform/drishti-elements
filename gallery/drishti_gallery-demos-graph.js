@@ -71,7 +71,7 @@
 
   function graphDemo(spec) {
     return Object.assign({
-      library: 'drishti-graph', kind: 'element', about: 'drishti_graph-view.js', types: ['GraphOptions'], events: ['GRAPH_EVENTS'], keys: ['drishti_graph-pointer.js'], ag: false,
+      library: 'drishti-graph-core', kind: 'element', about: 'drishti_graph-view.js', types: ['GraphOptions'], events: ['GRAPH_EVENTS'], keys: ['drishti_graph-pointer.js'], ag: false,
       mount: function (host, values, ctx) { return mountGraph(host, this.build(values, ctx)); },
       sutra: () => null
     }, spec);
@@ -82,7 +82,7 @@
     const o = Object.assign({ types: s.types, measures: s.measures, explain: s.explain, expand: s.expand, download: ctx.download, link: { channel: 'gallery-graph' } },
       typed(values, SCALARS.filter((n) => n !== 'mode' && n !== 'density' && n !== 'layout')), more);
     const names = new Map([[s.data, 'data'], [s.types, 'types'], [s.measures, 'measures'], [s.explain, 'explain'], [s.expand, 'expand'], [ctx.download, 'download']]);
-    return { tag: 'drishti-graph', ctor: 'Graph', library: 'drishti-graph', attrs: { mode: values.mode, density: values.density, layout: values.layout }, data: s.data, options: Object.assign({ data: s.data }, o),
+    return { tag: 'drishti-graph', ctor: 'Graph', library: 'drishti-graph-core', attrs: { mode: values.mode, density: values.density, layout: values.layout }, data: s.data, options: Object.assign({ data: s.data }, o),
       jsOptions: typed(values, ['mode', 'density', 'layout']), names, given: Array.from(new Set(names.values())) };
   }
 
@@ -106,11 +106,11 @@
           { id: 'm0', label: 'Sales model', stage: 'model' }, { id: 'm1', label: 'Finance model', stage: 'model' },
           { id: 'r0', label: 'Daily sales', stage: 'report' }, { id: 'r1', label: 'Board pack', stage: 'report' }, { id: 'r2', label: 'Desk dashboard', stage: 'report', status: 'running' }],
         edges: [['s0', 't0'], ['s1', 't1'], ['s2', 't2'], ['t0', 't3'], ['t1', 't3'], ['t3', 'm0'], ['t2', 'm0'], ['t0', 'm1'], ['m0', 'r0'], ['m0', 'r2'], ['m1', 'r1'], ['t2', 'r1']].map(([a, b]) => ({ source: a, target: b })) }));
-      const o = ctx.E.graph.lineageOptions(spec, Object.assign({ download: ctx.download }, typed(values, ['title', 'height'])));
+      const o = ctx.E.graph_core.lineageOptions(spec, Object.assign({ download: ctx.download }, typed(values, ['title', 'height'])));
       const names = new Map([[o.data, 'data'], [ctx.download, 'download']]);
-      return { tag: 'drishti-graph', ctor: 'Graph', library: 'drishti-graph', attrs: { mode: values.mode, density: values.density }, data: o.data, options: o, jsOptions: typed(values, ['mode', 'density']), names, given: Array.from(new Set(names.values())) };
+      return { tag: 'drishti-graph', ctor: 'Graph', library: 'drishti-graph-core', attrs: { mode: values.mode, density: values.density }, data: o.data, options: o, jsOptions: typed(values, ['mode', 'density']), names, given: Array.from(new Set(names.values())) };
     },
-    code: function (values) { return presetCode('lineageOptions', 'drishti-graph', 'spec', values); }
+    code: function (values) { return presetCode('lineageOptions', 'drishti-graph-core', 'spec', values); }
   }));
 
   /** The services' network with the words of a review: some calls denied or pending, a caption with the host's count, a diff. */
@@ -146,9 +146,9 @@
     const imp = "import { " + fn + " } from '/elements/" + lib + "/src/drishti_index.js';";
     return {
       element: ['<drishti-graph' + (values.mode ? ' mode="' + values.mode + '"' : '') + '></drishti-graph>', '<script type="module">', imp,
-        "import '/elements/drishti-graph/src/drishti_index.js';", '// ' + args + ': your data',
+        "import '/elements/drishti-graph-core/src/drishti_index.js';", '// ' + args + ': your data',
         "document.querySelector('drishti-graph').options = " + fn + '(' + args + ');', '</script>'].join('\n'),
-      js: ["import { Graph } from '/elements/drishti-graph/src/drishti_index.js';", imp, '', '// ' + args + ': your data',
+      js: ["import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';", imp, '', '// ' + args + ': your data',
         "const graph = new Graph(document.getElementById('graph'), " + fn + '(' + args + ', ' + o + '));'].join('\n')
     };
   }
@@ -167,7 +167,7 @@
       g.setAttribute('density', values.density || 'compact');
       wrap.appendChild(g);
       g.options = { columns: [{ field: 'label', header: 'Node', width: 190 }, { field: 'team', header: 'Team' }, { field: 'rps', header: 'Requests/s', type: 'number', format: 'integer' }], rows: s.data.nodes.slice(), getRowId: (r) => r.id, rowSelection: 'multiple', title: 'Nodes' };
-      const unlink = ctx.E.core.linkGrid(g.grid, { channel: 'gallery-graph' });
+      const unlink = ctx.E.kernel.linkGrid(g.grid, { channel: 'gallery-graph' });
       m.target = wrap; m.grid = g.grid;
       m.destroy = () => { unlink(); g.grid.destroy(); wrap.remove(); };
       return m;

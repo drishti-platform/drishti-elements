@@ -18,8 +18,10 @@
    and "Caught up at" on the badge, and the reduced-detail (fidelity) state. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as E from '../../elements/drishti-events/src/drishti_index.js';
-import { EventBus } from '../../elements/drishti-core/src/drishti_index.js';
+import * as E_0 from '../../elements/drishti-events-core/src/drishti_index.js';
+import * as E_1 from '../../elements/drishti-events-link/src/drishti_index.js';
+const E = { ...E_0, ...E_1 };
+import { EventBus } from '../../elements/drishti-kernel/src/drishti_index.js';
 
 const flush = async () => { for (let i = 0; i < 3; i++) { await new Promise((r) => setImmediate(r)); } };
 class FakeWS extends EventTarget {

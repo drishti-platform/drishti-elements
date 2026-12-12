@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The loader: a page (or a domain module) loads a library only when it needs it. drishti-core is on the page already (it carries the
-   loader); load('drishti-grid') adds the libraries it requires first, then its style sheets, its vendored engine's scripts (ECharts for
+   loader); load('drishti-grid-view') adds the libraries it requires first, then its style sheets, its vendored engine's scripts (ECharts for
    drishti-chart: once, and not when the page has them) and its bundle (?v=<version>, so a new
    version is never read from a stale cache), once each, and resolves with the library's API. Where the files are: the folder
    drishti-core's bundle was loaded from, or configure({base}). The manifest is generated from drishti_elements.json by the build.
@@ -152,7 +152,7 @@ export const ELEMENTS_VERSION = MANIFEST.elements;
 
 /**
  * A library's version: the one Elements version (null when there is no such library).
- * @param {string} name for example "drishti-grid"
+ * @param {string} name for example "drishti-grid-view"
  * @returns {?string}
  */
 export function libraryVersion(name) { const l = lib(name); return l ? MANIFEST.elements : null; }
@@ -295,7 +295,7 @@ export function loadStyle(href) { const doc = root().document; if (doc) { addCss
 
 /**
  * Loads a part of a library (a file beside its bundle: drishti-events' inspector), after the library itself; resolves with the part's API.
- * @param {string} name the library ("drishti-events")
+ * @param {string} name the library ("drishti-events-link")
  * @param {string} part the part ("inspector")
  * @returns {Promise<Object>}
  */
@@ -327,9 +327,9 @@ function alias(key, name, part, apis) {
 
 /**
  * Loads libraries (and what they require) into the page, each once; resolves with the API of the one named, or the APIs in order.
- * @param {(string|string[])} names for example "drishti-grid"
+ * @param {(string|string[])} names for example "drishti-grid-view"
  * @returns {Promise<(Object|Object[])>}
- * @example Drishti.elements.core.load('drishti-grid').then((grid) => grid.createGridModel({...}))
+ * @example Drishti.elements.kernel.load('drishti-grid-model').then((grid) => grid.createGridModel({...}))
  */
 export function load(names) {
   const list = Array.isArray(names) ? names : [names];

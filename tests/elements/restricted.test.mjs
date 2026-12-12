@@ -18,7 +18,9 @@
    contrast of its ink are tested in test_elements_restricted_browser.py. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as C from '../../elements/drishti-core/src/drishti_index.js';
+import * as C_0 from '../../elements/drishti-kernel/src/drishti_index.js';
+import * as C_1 from '../../elements/drishti-values/src/drishti_index.js';
+const C = { ...C_0, ...C_1 };
 import { formatValue } from '../../elements/drishti-grid-model/src/drishti_columns.js';
 
 class Node_ {

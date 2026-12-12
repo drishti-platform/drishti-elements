@@ -56,7 +56,7 @@ const asList = (v) => (Array.isArray(v) ? v : (typeof v === 'string' && v ? v.sp
 /** @returns {Promise<Object[]>} the rows of another dataset a panel names (participants, counts) */
 const other = (ctx, name) => { const o = ctx.dataset(name); return o ? o.rows().then((r) => o.held || r) : Promise.reject(new Error('the dataset "' + name + '" is not in the view')); };
 
-const spans = flow('spans', 'drishti-tree', (T, box, panel, ds, ctx, d, raise) => {
+const spans = flow('spans', 'drishti-tree-spans', (T, box, panel, ds, ctx, d, raise) => {
   const measures = list(d.measures).filter((m) => m && m.field).map((m) => {
     const f = ds.field(m.field) || {}, fmt = m.fmt || f.fmt;
     return { field: m.field, label: m.label || f.label || m.field, additive: m.additive !== false, format: (v) => valueText(v, fmt, 'number') };
@@ -74,7 +74,7 @@ const spans = flow('spans', 'drishti-tree', (T, box, panel, ds, ctx, d, raise) =
   return { get component() { return sp; }, change: follow(row, (t) => sp.applyTransaction(t), mount), destroy() { if (sp) { sp.destroy(); } } };
 });
 
-const sequence = flow('sequence', 'drishti-tree:sequence', (S, box, panel, ds, ctx, d, raise) => {
+const sequence = flow('sequence', 'tree.part/sequence', (S, box, panel, ds, ctx, d, raise) => {
   const row = (r) => ({ id: String(r[d.id]), from: String(r[d.from]), to: d.to && r[d.to] !== null && r[d.to] !== undefined && r[d.to] !== '' ? String(r[d.to]) : undefined, at: r[d.at], label: r[d.label],
     kind: d.kind ? r[d.kind] : undefined, status: d.status ? r[d.status] : undefined });
   const people = d.participants ? other(ctx, d.participants.dataset) : Promise.resolve(null);
@@ -94,7 +94,7 @@ const sequence = flow('sequence', 'drishti-tree:sequence', (S, box, panel, ds, c
   });
 });
 
-const thread = flow('thread', 'drishti-views:threads', (P, box, panel, ds, ctx, d, raise) => {
+const thread = flow('thread', 'views.part/threads', (P, box, panel, ds, ctx, d, raise) => {
   const row = (r) => ({ id: String(r[d.id]), thread: d.thread ? r[d.thread] : undefined, author: r[d.author], role: d.role ? r[d.role] : undefined, at: r[d.at], body: r[d.body], state: d.state ? r[d.state] : undefined, labels: d.labels ? asList(r[d.labels]) : undefined });
   let t = null;
   const mount = () => {
@@ -107,7 +107,7 @@ const thread = flow('thread', 'drishti-views:threads', (P, box, panel, ds, ctx, 
   return { get component() { return t; }, change: follow(row, (x) => t.applyTransaction(x), mount), destroy() { if (t) { t.destroy(); } } };
 });
 
-const board = flow('board', 'drishti-views:board', (P, box, panel, ds, ctx, d, raise) => {
+const board = flow('board', 'views.part/board', (P, box, panel, ds, ctx, d, raise) => {
   if (!Array.isArray(d.columns) || !d.columns.length) { throw new Error('a board panel needs "columns": a list of {value, label}'); }
   const f = ds.field(d.measure) || {}, fmt = d.fmt || f.fmt;
   const counts = d.counts ? other(ctx, d.counts.dataset).then((rs) => {

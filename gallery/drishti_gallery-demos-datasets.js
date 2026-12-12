@@ -147,7 +147,7 @@
   };
 
   demos.push({
-    id: 'view-datasets', library: 'drishti-views', kind: 'function', title: 'Datasets: grids, trees and charts', about: 'drishti_views-datakinds.js', types: ['PaintOptions'],
+    id: 'view-datasets', library: 'drishti-views-kinds', kind: 'function', title: 'Datasets: grids, trees and charts', about: 'drishti_views-datakinds.js', types: ['PaintOptions'],
     events: ['select', 'drawn', 'patch'], keys: [], ag: false, sutra: () => null,
     summary: 'Contract 1.1: a view carries its rows as named datasets (raw values, each field with its format) and grid, tree and chart panels read them. Panels share a dataset, and a rows patch (by key) reaches all of them. The grid draws only the rows in view, groups, sorts and pivots in the browser; the tree draws in four modes; a chart combines rows per category itself.',
     extra: [{ name: 'example', control: { kind: 'select', values: ['blotter', 'hierarchy', 'charts', 'pivot'] }, desc: 'Which made-up view: 10,000 trades, a risk hierarchy, a year of desk performance, a pivot of positions.' },
@@ -159,7 +159,7 @@
       const doc = host.ownerDocument, box = ctx.h(doc, 'div', { cls: 'gx-fn' });
       host.appendChild(box);
       const which = VIEWS[values.example] ? values.example : 'blotter', vm = VIEWS[which]();
-      const handle = ctx.E.views.paint(box, vm, { density: 'compact', shadow: false, validate: 'off' });
+      const handle = ctx.E.views_core.paint(box, vm, { density: 'compact', shadow: false, validate: 'off' });
       ['select'].forEach((n) => handle.on(n, (e) => ctx.log(n, JSON.stringify(e.detail))));
       let timer = null, seq = 0;
       if (values.live && which === 'blotter') {
@@ -174,7 +174,7 @@
       }
       return { target: box, element: box, ready: handle.ready, destroy: () => { if (timer) { doc.defaultView.clearInterval(timer); } handle.dispose(); box.remove(); } };
     },
-    code: () => ({ js: "Drishti.elements.views.paint(document.getElementById('blotter'), {\n  contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },\n  datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],\n    values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },\n  panels: [{ id: 'trades', kind: 'grid', title: 'Trades', data: { dataset: 'trades', group: ['desk'], sort: [{ field: 'notional', desc: true }] } },\n    { id: 'by-desk', kind: 'chart', title: 'By desk', data: { dataset: 'trades', type: 'bar', x: 'desk', y: [{ field: 'notional', agg: 'sum' }] } }]\n});\n// a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })",
+    code: () => ({ js: "Drishti.elements.views_core.paint(document.getElementById('blotter'), {\n  contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },\n  datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],\n    values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },\n  panels: [{ id: 'trades', kind: 'grid', title: 'Trades', data: { dataset: 'trades', group: ['desk'], sort: [{ field: 'notional', desc: true }] } },\n    { id: 'by-desk', kind: 'chart', title: 'By desk', data: { dataset: 'trades', type: 'bar', x: 'desk', y: [{ field: 'notional', agg: 'sum' }] } }]\n});\n// a tick: handle.patch({ seq: 1, patches: [{ op: 'rows', dataset: 'trades', update: [{ id: 'T-100001', notional: 2600000 }] }] })",
       element: '<div id="blotter"></div>' })
   });
 }(typeof window !== 'undefined' ? window : null));

@@ -10,7 +10,7 @@ from test_elements_grid_browser import ORIGIN, opened, route
 pytestmark = pytest.mark.spread
 
 GO = """async () => {
-  const D = window.Drishti.elements.data;
+  const D = Object.assign({}, window.Drishti.elements.data_core, window.Drishti.elements.data_rdp);
   const A = await D.arrowLib();
   const fields = [new A.Field('id', new A.Utf8(), true, new Map()), new A.Field('secret', new A.Utf8(), true, new Map()),
     new A.Field('secret$masked', new A.Bool(), true, new Map([['rachana.masked', 'secret']]))];
@@ -36,7 +36,8 @@ def test_arrow_page_read_in_a_browser(browsers):
         async with browsers.page(1000, 700, route=route) as pg:
             await opened(pg)
             await pg.add_script_tag(url=ORIGIN + "/vendor/apache-arrow/21.1.0/Arrow.es2015.min.js")
-            await pg.add_script_tag(url=ORIGIN + "/elements/drishti-data/drishti_data.js")
+            await pg.add_script_tag(url=ORIGIN + "/elements/drishti-data-core/drishti_data_core.js")
+            await pg.add_script_tag(url=ORIGIN + "/elements/drishti-data-rdp/drishti_data_rdp.js")
             r = await pg.evaluate(GO)
             assert r["rows"] == [{"id": "T0", "secret": "a"}, {"id": "T1", "secret": {"$masked": True}}], r
             assert r["total"] == 2 and r["json"] == [{"id": "j"}], r

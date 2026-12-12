@@ -19,7 +19,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import * as I from '../../elements/drishti-inputs/src/drishti_index.js';
+import * as I_0 from '../../elements/drishti-inputs-core/src/drishti_index.js';
+import * as I_1 from '../../elements/drishti-inputs-dates/src/drishti_index.js';
+import * as I_2 from '../../elements/drishti-inputs-forms/src/drishti_index.js';
+const I = { ...I_0, ...I_1, ...I_2 };
 
 const require = createRequire(import.meta.url);
 
@@ -75,7 +78,7 @@ test('dependent lists: the values offered follow what the field they depend on h
 });
 
 test('the bundle carries the pickers and the form\'s new names', () => {
-  const B = require('../../elements/drishti-inputs/drishti_inputs.js');
+  const B = Object.assign({}, require('../../elements/drishti-inputs-dates/drishti_inputs_dates.js'), require('../../elements/drishti-inputs-forms/drishti_inputs_forms.js'));
   ['TimePicker', 'DateTimePicker', 'parseTime', 'parseDateTime', 'timeSlots', 'defineWidget', 'applyHook', 'currencyOf', 'offeredValues',
     'upgradeTimeInput', 'upgradeDateTimeInput', 'formOf', 'upgradeForms'].forEach((n) => assert.equal(typeof B[n], 'function', n));
 });

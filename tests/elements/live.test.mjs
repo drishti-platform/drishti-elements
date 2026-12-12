@@ -18,9 +18,13 @@
    group and pivot totals by difference, and the non-additive totals asked of the server again, debounced. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
-import * as EV from '../../elements/drishti-events/src/drishti_index.js';
-import { EventBus } from '../../elements/drishti-core/src/drishti_index.js';
+import * as G_0 from '../../elements/drishti-grid-live/src/drishti_index.js';
+import * as G_1 from '../../elements/drishti-grid-model/src/drishti_index.js';
+const G = { ...G_0, ...G_1 };
+import * as EV_0 from '../../elements/drishti-events-core/src/drishti_index.js';
+import * as EV_1 from '../../elements/drishti-events-link/src/drishti_index.js';
+const EV = { ...EV_0, ...EV_1 };
+import { EventBus } from '../../elements/drishti-kernel/src/drishti_index.js';
 
 const tick = (ms) => new Promise((r) => setTimeout(r, ms));
 const cpuMs = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };   // CPU time of this process: a busy machine (a parallel test run) does not slow it, so a budget is not a wall-clock race

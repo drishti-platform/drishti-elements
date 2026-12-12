@@ -18,8 +18,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import * as D from '../../elements/drishti-data/src/drishti_index.js';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
 const require = createRequire(import.meta.url);
 const Arrow = require('../../vendor/apache-arrow/21.1.0/Arrow.es2015.min.js');
@@ -104,7 +104,7 @@ test('Arrow: columns without a copy, types for a grid, row views, plain copies, 
 });
 
 test('the bundle: drishti-data is a CommonJS module under Node with every name', () => {
-  const B = require('../../elements/drishti-data/drishti_data.js');
-  assert.equal(B.library, 'drishti-data');
+  const B = require('../../elements/drishti-data-core/drishti_data_core.js');
+  assert.equal(B.library, 'drishti-data-core');
   ['ArrowClient', 'DataFrame', 'memorySource', 'restSource', 'serverSideSource', 'arrowSource', 'liveSource', 'readAll'].forEach((n) => assert.equal(typeof B[n], 'function', n));
 });

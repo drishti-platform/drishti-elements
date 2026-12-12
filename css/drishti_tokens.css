@@ -618,7 +618,7 @@
 
   /* radius (--d-radius stays the cards' and panels' radius) */
   --d-radius-1: 1px; --d-radius-2: 2px; --d-radius-3: 3px; --d-radius-3_2: 3.2px; --d-radius-4: 4px; --d-radius-4_8: 4.8px;
-  --d-radius-5: 5px; --d-radius-6: 6px; --d-radius-8: 8px; --d-radius-9: 9px; --d-radius-9_6: 9.6px; --d-radius-10: 10px;
+  --d-radius-5: 5px; --d-radius-6: 6px; --d-radius-7: 7px; --d-radius-8: 8px; --d-radius-9: 9px; --d-radius-9_6: 9.6px; --d-radius-10: 10px;
   --d-radius-12: 12px; --d-radius-13: 13px; --d-radius-14: 14px; --d-radius-15: 15px; --d-radius-16: 16px; --d-radius-17: 17px;
   --d-radius-18: 18px; --d-radius-22: 22px; --d-radius-26: 26px;
   --d-radius-pill: 999px;

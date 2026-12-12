@@ -104,7 +104,7 @@
 .drishti-checklist { padding: var(--d-sp-16); border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-surface); }
 .drishti-checklist ol { margin: var(--d-sp-8) 0 0; padding: 0; list-style: none; }
 .drishti-check { display: flex; align-items: center; gap: var(--d-sp-8); padding: var(--d-sp-6) 0; }
-.drishti-check-box { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--d-border); border-radius: 4px; font-size: var(--d-fs-12); }
+.drishti-check-box { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--d-border); border-radius: var(--d-radius-4); font-size: var(--d-fs-12); }
 .drishti-check-done .drishti-check-box { background: var(--d-ok); border-color: var(--d-ok); color: var(--d-on-color); }
 .drishti-check-done > a, .drishti-check-done > span:not(.drishti-check-box) { color: var(--d-muted); text-decoration: line-through; }
 .drishti-linkbutton { border: 0; background: transparent; color: var(--d-link); font: inherit; cursor: pointer; padding: 0; text-decoration: underline; }

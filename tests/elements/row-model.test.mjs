@@ -17,7 +17,7 @@
    and the conformance kit run over the client model and the server model. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import { runKit, ROWS, COLS } from './row-model-kit.mjs';
 
 const cols = () => new G.ColumnModel(COLS);

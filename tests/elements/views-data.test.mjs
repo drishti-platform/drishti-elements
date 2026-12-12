@@ -19,7 +19,10 @@
    made from a dataset. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as V from '../../elements/drishti-views/src/drishti_index.js';
+import * as V_0 from '../../elements/drishti-views-core/src/drishti_index.js';
+import * as V_1 from '../../elements/drishti-views-kinds/src/drishti_index.js';
+import * as V_2 from '../../elements/drishti-views-spec/src/drishti_index.js';
+const V = { ...V_0, ...V_1, ...V_2 };
 
 const FIELDS = [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string', label: 'Desk' }, { name: 'n', type: 'number', fmt: 'amount0' }];
 const ROWS = [['A', 'Rates', 10], ['B', 'FX', 5], ['C', 'Rates', 7]];

@@ -21,7 +21,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../../elements/drishti-chart-report/src/drishti_index.js';
-import { registerMaskReasons, clearMaskReasons } from '../../elements/drishti-core/src/drishti_index.js';
+import { registerMaskReasons, clearMaskReasons } from '../../elements/drishti-values/src/drishti_index.js';
 
 const T = { ink: '#111111', muted: '#777777', border: '#dddddd', surface: '#ffffff', 'surface-2': '#f4f4f4', link: '#1f5fbf', pos: '#2e8b57', neg: '#c62828', mono: 'monospace',
   accent: '#d9822b', ok: '#2ca02c', warn: '#9467bd', bad: '#8c564b', faint: '#cccccc' };

@@ -18,7 +18,7 @@
    server's text), an answer the host fetched itself (showAnswer, a patch), the open state given back, and a value's label kept. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
 const COLS = [{ field: 'DESK', header: 'Desk' }, { field: 'NOTIONAL', type: 'number', header: 'Notional' },
   { id: 'm:var', field: 'var', header: 'VaR', type: 'number', measure: 'var()', additive: false, enableRowGroup: false, enablePivot: false }];

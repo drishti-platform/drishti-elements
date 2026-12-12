@@ -73,7 +73,7 @@
 
   /**
    * The stand-in server's pivot: each cell's VaR and ES from its own trades (diversified), additive figures as sums.
-   * @param {Object} grid drishti-grid's bundle (Drishti.elements.grid)
+   * @param {Object} grid the grid libraries' globals merged (Drishti.elements.grid_model, grid_view ...)
    * @param {Object[]} data the trades
    * @param {number} [delay] milliseconds
    * @returns {function({view: Object}, AbortSignal, Object[]): Promise<Object>}

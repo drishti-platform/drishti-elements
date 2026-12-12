@@ -75,7 +75,7 @@ An icon: an aria-hidden SVG one em square in the colour of the text beside it (f
 Returns `?SVGElement`.
 
 ```js
-const ic = Drishti.elements.views_icons.iconEl('limit'); button.prepend(ic);
+const ic = Drishti.elements.icons.iconEl('limit'); button.prepend(ic);
 ```
 
 ### `icon(slot, name)`

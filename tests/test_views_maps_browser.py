@@ -38,14 +38,14 @@ DRAWN = "() => { const R = " + ROOT + "; return ['world', 'us', 'ca'].every((p) 
 
 def test_world_us_and_canada_map_panels_draw_with_the_geo_part(browsers):
     async def body(pg):
-        assert await pg.evaluate("!window.Drishti.elements.chart_geo")                       # a page of words loads no geo part
+        assert await pg.evaluate("!window.Drishti.elements.maps")                       # a page of words loads no geo part
         await pg.evaluate("(v) => window.__harness.paint(v, { validate: 'off' })", MAPS_VIEW)
         await pg.wait_for_function(DRAWN, timeout=30000)
         await frame(pg)
         got = await pg.evaluate("""() => { const R = """ + ROOT + """, E = window.echarts;
           const opt = (p) => E.getInstanceByDom(R.querySelector('[data-panel=' + p + '] .dv-chart')).getOption();
           return { maps: ['world', 'us', 'ca'].map((p) => opt(p).geo[0].map), states: R.querySelector('[data-panel=world]').dataset.state,
-            part: !!window.Drishti.elements.chart_geo,
+            part: !!window.Drishti.elements.maps,
             files: performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.includes('/maps/')).map((n) => n.split('/maps/')[1].split('?')[0]).sort(),
             shaded: opt('us').series[0].data.filter((d) => typeof d.value === 'number').length, legend: opt('ca').visualMap.length,
             table: [...R.querySelectorAll('[data-panel=ca] .dv-data tr')].map((r) => r.textContent) }; }""")
@@ -64,7 +64,7 @@ def test_world_us_and_canada_map_panels_draw_with_the_geo_part(browsers):
 def test_a_host_helper_overrides_the_part_and_geo_false_turns_maps_off(browsers):
     async def body(pg):
         await pg.evaluate("""(v) => { window.__asked = 0; return window.__harness.paint(v, { validate: 'off', geo: () => { window.__asked++;
-            return window.Drishti.elements.core.loadPart('drishti-chart', 'geo').then((P) => P.createGeoHelper({ base: window.Drishti.elements.core.staticUrl('vendor/echarts/maps/') })); } }); }""",
+            return window.Drishti.elements.kernel.load('drishti-maps').then((P) => P.createGeoHelper({ base: window.Drishti.elements.kernel.staticUrl('vendor/echarts/maps/') })); } }); }""",
                           {**MAPS_VIEW, "panels": MAPS_VIEW["panels"][:1]})
         await pg.wait_for_function("() => !!" + ROOT + ".querySelector('[data-panel=world] svg path')", timeout=30000)
         assert await pg.evaluate("window.__asked") >= 1
@@ -78,7 +78,7 @@ def test_a_host_helper_overrides_the_part_and_geo_false_turns_maps_off(browsers)
 def test_a_bubbles_layer_drawn_by_the_helper(browsers):
     async def body(pg):
         got = await pg.evaluate("""async () => {
-          const core = window.Drishti.elements.core, P = await core.loadPart('drishti-chart', 'geo');
+          const core = window.Drishti.elements.kernel, P = (await core.load('drishti-chart-core'), await core.load('drishti-maps'));
           const G = P.geoHelper({ base: core.staticUrl('vendor/echarts/maps/') }), w = await G.world(), us = await G.region('USA');
           const box = (id) => { const d = document.createElement('div'); d.id = id; d.style.cssText = 'width:800px;height:420px'; document.body.appendChild(d); return d; };
           const cw = window.echarts.init(box('bw'), null, { renderer: 'svg' }), cu = window.echarts.init(box('bu'), null, { renderer: 'svg' });

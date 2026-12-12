@@ -18,7 +18,7 @@
 
 The group display of a grouped grid: sticky group rows (the group rows above the first row in view, one per level, kept under the headings; the grid's own rows, no figure computed here), a lazy part loaded by a grid whose stickyGroups option is on
 
-Bundle `elements/drishti-grid-groups/drishti_grid_groups.js`, global `Drishti.elements.grid_groups`, declarations `elements/drishti-grid-groups/drishti-grid-groups.d.ts`; layer 1, stability stable, since 3.9.0, bundle 3,252 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-groups/drishti_grid_groups.js`, global `Drishti.elements.grid_groups`, declarations `elements/drishti-grid-groups/drishti-grid-groups.d.ts`; layer 1, stability stable, since 4.0.0, bundle 3,252 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

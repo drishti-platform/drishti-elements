@@ -19,10 +19,12 @@
    the next tab resuming by sequence) and in a SharedWorker (auth asked of a tab); the fallbacks. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as E0 from '../../elements/drishti-events/src/drishti_index.js';
+import * as E0_0 from '../../elements/drishti-events-core/src/drishti_index.js';
+import * as E0_1 from '../../elements/drishti-events-link/src/drishti_index.js';
+const E0 = { ...E0_0, ...E0_1 };
 import * as M from '../../elements/drishti-events-mock/src/drishti_index.js';
 const E = Object.assign({}, E0, M);
-import { EventBus } from '../../elements/drishti-core/src/drishti_index.js';
+import { EventBus } from '../../elements/drishti-kernel/src/drishti_index.js';
 
 const flush = async (n) => { for (let i = 0; i < (n || 12); i++) { await new Promise((r) => setImmediate(r)); } };
 
@@ -250,7 +252,7 @@ test('the shared hub in a SharedWorker: one connection held off the page, auth a
   const evs = [];
   for (let i = 0; i < 2; i++) {
     evs.push(E.connect('wss://example.org/events', { bus: new EventBus(), clock: clock, env: tabs.tab(), share: true, namespace: 'app.u1', auth: auth,
-      worker: '/elements/drishti-events/drishti_events-worker.js' }));
+      worker: '/elements/drishti-events-link/drishti_events-worker.js' }));
   }
   await flush(20);
   assert.equal(FakeWS.all.length, 1);

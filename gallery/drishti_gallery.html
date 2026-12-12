@@ -17,7 +17,7 @@
   The Drishti Elements gallery : the live documentation of every component. Static: it needs no
   server and opens from the file system too (the maps then cannot read their shapes); the console serves it at /elements. The mode by
   the address: #mode=playground (A, the default) or #mode=docs (B); #c=<component>; #tab=examples|api|a11y|changelog; #o={...} the
-  options. drishti-core is loaded here; the boot script loads every other library of the manifest with its loader (so a library added to
+  options. drishti-kernel is loaded here; the boot script loads every other library of the manifest with its loader (so a library added to
   drishti_elements.json is in the gallery with no change here). Nothing inline: it runs under a strict CSP.
 -->
 <html lang="en" data-theme="terminal">
@@ -39,7 +39,7 @@
 </head>
 <body>
 <div id="gallery" class="gx-root"><p class="gx-note">Loading the gallery…</p></div>
-<script src="../elements/drishti-core/drishti_core.js"></script>
+<script src="../elements/drishti-kernel/drishti_kernel.js"></script>
 <script src="drishti_catalogue.js"></script>
 <script src="drishti_gallery-code.js"></script>
 <script src="drishti_gallery-data.js"></script>

@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-views's shell part: the page chrome (the Shell and <elements-shell>) drawn from a host's shell model and a view's page asks. Loaded beside the bundle by
-   loadPart('drishti-views', 'shell') on a page that wants its chrome from Elements; a page without it never loads it (the eager bundle does not carry it). */
+   need('views.part', 'shell') on a page that wants its chrome from Elements; a page without it never loads it (the eager bundle does not carry it). */
 import { Shell } from './drishti_shell-view.js';
 import { defineShell } from './drishti_shell-element.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';

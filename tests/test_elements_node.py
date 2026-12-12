@@ -41,7 +41,7 @@ def test_the_libraries_unit_tests_pass_in_node():
 
 @pytest.mark.skipif(NODE is None, reason="needs Node.js")
 def test_an_exported_workbook_is_a_real_xlsx():
-    grid = ELEMENTS / "drishti-grid" / "drishti_grid.js"
+    grid = ELEMENTS / "drishti-grid-model" / "drishti_grid_model.js"
     code = ("const G = require(%s); const t = {columns: [{header: 'Desk', type: 'text'}, {header: 'Notional', type: 'number', format: 'amount2'},"
             " {header: 'Day', type: 'date'}], rows: [['RATES <NY> & co', 1234.5, '2026-11-06'], ['FX', -2, '2026-11-07']], levels: [0, 1], bold: [true, false]};"
             " process.stdout.write(Buffer.from(G.toXlsx(t, {sheetName: 'Trades'})).toString('base64'));") % json.dumps(str(grid))

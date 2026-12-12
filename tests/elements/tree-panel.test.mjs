@@ -18,7 +18,7 @@
    Chromium (test_tree_rows.py). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as T from '../../elements/drishti-tree/src/drishti_index.js';
+import * as T from '../../elements/drishti-tree-grid/src/drishti_index.js';
 
 /** A cell or row as the reader sees it: text, classes, attributes and the toggle. */
 function cell(text, cls) { return { textContent: text, className: cls || '', classList: { contains: (c) => (cls || '').split(' ').includes(c) } }; }

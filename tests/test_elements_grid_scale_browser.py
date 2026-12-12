@@ -30,7 +30,7 @@ from test_elements_grid_browser import ORIGIN, route as file_route
 
 pytestmark = pytest.mark.spread
 
-PAGE = "/elements/drishti-grid/drishti_bench.html"
+PAGE = "/elements/drishti-grid-view/drishti_bench.html"
 STREAM = {}                           # the Arrow stream the page asks for: /__stream.arrow (made by node from the vendored Arrow, once)
 
 

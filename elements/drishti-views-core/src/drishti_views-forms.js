@@ -91,8 +91,9 @@ const form = {
     body.appendChild(box);
     let drawn = null, gone = false;
     const id = String(panel.id), d = panel.data || {};
-    const more = formFields(panel).some((f) => EXTRA_TYPES.indexOf(f.type) >= 0), OV = 'drishti-views:overlays';       // contract 1.5's fields are drawn by the overlays part
-    Promise.all([ctx.library('drishti-inputs'), ctx.styles('drishti-inputs'), more ? ctx.library(OV) : null, more ? ctx.styles(OV) : null]).then(([I, , X]) => {
+    const more = formFields(panel).some((f) => EXTRA_TYPES.indexOf(f.type) >= 0), OV = 'views.part/overlays';       // contract 1.5's fields are drawn by the overlays part
+    Promise.all([ctx.library('drishti-inputs-forms'), ctx.styles('drishti-inputs-forms'), more ? ctx.library(OV) : null, more ? ctx.styles(OV) : null, more ? ctx.library('drishti-inputs-code') : null]).then(([F, , X, , K]) => {
+      const I = K ? Object.assign({}, K, F) : F;       // the overlays read the editor's modes (drishti-inputs-code) beside the form
       if (gone) { return; }
       const prep = X ? X.prepare(ctx, panel, I) : { schema: formSchema(panel), value: formValues(panel) };
       drawn = new I.Form(box, {

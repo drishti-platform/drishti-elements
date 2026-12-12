@@ -11,7 +11,13 @@
   ],
   "uses": [
     "drishti-grid-columnar",
-    "drishti-chart"
+    "drishti-grid-view",
+    "drishti-grid-live",
+    "drishti-tree-core",
+    "drishti-tree-spans",
+    "drishti-chart-core",
+    "drishti-chart-kinds",
+    "drishti-chart-report"
   ],
   "budget": {
     "js": 66000

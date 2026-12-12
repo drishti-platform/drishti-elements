@@ -121,7 +121,7 @@ def test_the_name_table_is_the_manifests_and_the_guide_carries_it():
 
 
 @pytest.mark.static
-def test_the_old_names_are_the_ten_libraries_and_sixteen_parts_of_the_baseline():
+def test_the_old_names_are_the_nine_libraries_and_sixteen_parts_of_the_baseline():
     recorded = json.loads((ROOT / "tests" / "baseline_v3_6_0" / "api_surface.json").read_text(encoding="utf-8"))
     parts = {f"{lib}:{part}" for lib, ps in migrate.OLD_PART_ENTRIES.items() for part in ps}
-    assert set(recorded) == set(migrate.OLD_LIBRARIES) | parts and len(parts) == 16
+    assert set(recorded) - {"drishti-designer"} == set(migrate.OLD_MEMBERS) | parts and len(parts) == 16

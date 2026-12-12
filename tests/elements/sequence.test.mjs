@@ -20,7 +20,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SequenceModel } from '../../elements/drishti-tree-sequence/src/drishti_sequence-model.js';
 import * as S from '../../elements/drishti-tree-sequence/src/drishti_sequence.js';
-import { restrictedValue } from '../../elements/drishti-core/src/drishti_index.js';
+import { restrictedValue } from '../../elements/drishti-values/src/drishti_index.js';
 
 const EV = () => [
   { id: 'e2', from: 'api', to: 'db', at: 20, label: 'query', kind: 'call' },

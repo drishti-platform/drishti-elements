@@ -15,7 +15,7 @@
  */
 /* code editor and diff */
 .di-code { display: flex; flex-direction: column; gap: 4px; }
-.di-code-box { border: 1px solid var(--d-border); border-radius: 8px; overflow: hidden; }
+.di-code-box { border: 1px solid var(--d-border); border-radius: var(--d-radius-8); overflow: hidden; }
 .di-code-box:focus-within { border-color: var(--d-accent); }
 .di-code.di-invalid .di-code-box { border-color: var(--d-bad); }
 .di-code-fallback { width: 100%; border: 0; border-radius: 0; font-family: var(--d-font-mono); resize: vertical; }
@@ -53,7 +53,7 @@
 .di-diff-head { display: flex; align-items: center; gap: 8px; }
 .di-diff-add { color: var(--d-ok); }
 .di-diff-del { color: var(--d-bad); }
-.di-diff { border: 1px solid var(--d-border); border-radius: 8px; overflow: auto; font-family: var(--d-font-mono); font-size: 12px; }
+.di-diff { border: 1px solid var(--d-border); border-radius: var(--d-radius-8); overflow: auto; font-family: var(--d-font-mono); font-size: 12px; }
 .di-diff-row { display: flex; }
 .di-diff-side .di-diff-row > .di-side { flex: 1; min-width: 0; display: flex; }
 .di-side + .di-side { border-left: 1px solid var(--d-border); }

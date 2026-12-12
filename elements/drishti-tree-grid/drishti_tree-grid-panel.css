@@ -18,7 +18,7 @@
 .dt-tp-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 0 6px; }
 .dt-tp .dt-search { width: 200px; max-width: 100%; }
 .dt-tp-view { position: relative; min-width: 0; }
-.dt-tp[data-mode="org"] .dt-tp-view { overflow: auto; max-height: 560px; border: 1px solid var(--d-border); border-radius: var(--d-radius, 10px); background: var(--d-bg-2); }
+.dt-tp[data-mode="org"] .dt-tp-view { overflow: auto; max-height: 560px; border: 1px solid var(--d-border); border-radius: var(--d-radius, var(--d-radius-10)); background: var(--d-bg-2); }
 .dt-tp-org { padding: 4px; }
 .dt-tp .dg-row.dt-tp-hl .dg-cell { background: var(--d-highlight); }
 .dt-tp-foot { display: flex; flex-direction: column; gap: 2px; padding: 4px 2px 0; color: var(--d-muted); font-family: var(--d-font-mono); font-size: 0.95em; }

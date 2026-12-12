@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import manifest as manifests  # noqa: E402
 
 COMMENT = re.compile(r"/\*.*?\*/|(?<![:\\'\"])//[^\n]*|\{#.*?#\}|<!--.*?-->", re.S)
-#: The kernel: imports nothing, is the lowest layer. (``drishti-core`` was its name until M04: it is now an old name, a pack of six libraries.)
+#: The kernel: imports nothing, is the lowest layer.
 KERNELS = ("drishti-kernel",)
 #: The files of the kernel that ARE the loader and the registry: they define the global table and the registry, so they read it.
 KERNEL_TABLE_FILES = ("drishti_loader.js", "drishti_registry.js", "drishti_index.js")
@@ -54,7 +54,7 @@ def libraries(root: Path) -> dict[str, dict]:
 
 
 def family(name: str) -> str | None:
-    """The family of a ``drishti-<family>-core|model|spec`` library (``drishti-tree-core`` -> ``drishti-tree``), else None."""
+    """The family of a ``drishti-<family>-core|model|spec`` library (``drishti-tree-core`` -> the tree family), else None."""
     m = re.fullmatch(r"(drishti-[a-z0-9]+(?:-[a-z0-9]+)*?)-(?:core|model|spec)", name)
     return m.group(1) if m and name not in KERNELS else None
 

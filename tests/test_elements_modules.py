@@ -40,8 +40,6 @@ import guard  # noqa: E402
 
 # ---- the baselines (today's findings; they only shrink) ----------------------------------------------------------------------------
 PATHS = {
-    'elements/drishti-grid-model/src/drishti_export.js|drishti_files.js': 1,
-    'elements/drishti-grid-view/src/drishti_grid-fields.js|drishti_field-picker.js': 1,
     'tests/elements/geohelper.test.mjs|drishti_chart-panel-draw.js': 1,
     'tests/elements/pivot-fields.test.mjs|drishti_grid-fields.js': 1,
     'tests/elements/restricted.test.mjs|drishti_columns.js': 1,

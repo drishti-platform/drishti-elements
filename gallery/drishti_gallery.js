@@ -43,7 +43,7 @@
       this.doc = el.ownerDocument;
       this.o = o;
       this.E = o.elements;
-      this.h = this.E.core.h;
+      this.h = this.E.kernel.h;
       this.cat = o.catalogue;
       this.code = o.code;
       const order = (d) => this.cat.libraries.findIndex((l) => l.name === d.library);
@@ -71,7 +71,9 @@
     demo(id) { return this.demos.find((d) => d.id === (id || this.id)) || null; }
     module(file) { for (const l of this.cat.libraries) { const m = l.modules.find((x) => x.file === file); if (m) { return { lib: l, module: m }; } } return null; }
     constant(name) { for (const l of this.cat.libraries) { if (l.constants[name]) { return l.constants[name]; } } return []; }
-    options(d) { return this.code.optionsOf(this.cat, d.typesFrom || d.library, d.types || []); }
+    typeNames(d) { return [].concat(d.library, this.cat.libraries.map((l) => l.name)); }   // the demo's own libraries first, then every one
+    typeLibs(d) { return this.typeNames(d).map((n) => this.lib(n)).filter(Boolean); }
+    options(d) { return this.code.optionsOf(this.cat, this.typeNames(d), d.types || []); }
     eventNames(d) { return [].concat(...(d.events || []).map((c) => this.constant(c)), d.domEvents || []); }
 
     initial(d) {
@@ -85,7 +87,7 @@
     makeContext() {
       const self = this;
       return {
-        E: this.E, data: this.o.data, code: this.code, h: this.h, mapsBase: this.o.mapsBase, downloads: this.downloads,
+        E: this.E, core: Object.assign({}, this.E.kernel, this.E.values, this.E.visual, this.E.keys, this.E.resize, this.E.app), data: this.o.data, code: this.code, h: this.h, mapsBase: this.o.mapsBase, downloads: this.downloads,
         getRowId: (r) => r.ID,
         download: (name, content) => { self.downloads.push({ name: name, size: content && (content.size || content.length) }); self.log('download', { name: name }); },
         memo: (key, make) => { if (!self.memoStore.has(key)) { self.memoStore.set(key, make()); } return self.memoStore.get(key); },
@@ -121,10 +123,10 @@
       this.el.textContent = '';
       this.el.classList.add('gx');
       this.modeGroup = h(doc, 'span', { cls: 'gx-seg' });
-      this.modes = new this.E.inputs.ButtonGroup(this.modeGroup, { label: 'Mode', mode: 'single', value: this.mode,
+      this.modes = new this.E.inputs_core.ButtonGroup(this.modeGroup, { label: 'Mode', mode: 'single', value: this.mode,
         buttons: MODES.map((m) => ({ label: m === 'playground' ? 'Playground' : 'Documentation', variant: 'bare', cls: 'gx-seg-btn', data: { mode: m, value: m } })) });
       this.modes.on('change', (e) => this.setMode(e.value));
-      this.themeBtn = this.E.inputs.button(doc, { label: 'Light / dark', action: 'theme', onClick: () => this.toggleTheme() });
+      this.themeBtn = this.E.inputs_core.button(doc, { label: 'Light / dark', action: 'theme', onClick: () => this.toggleTheme() });
       const top = h(doc, 'header', { cls: 'gx-top' }, [h(doc, 'span', { cls: 'gx-brand', text: 'DRISHTI' }), h(doc, 'span', { cls: 'gx-top-title', text: 'Elements · the gallery' }),
         h(doc, 'span', { cls: 'gx-train', text: 'release train ' + this.cat.elements }),
         this.modeGroup, h(doc, 'span', { cls: 'gx-sp' }), this.themeBtn]);
@@ -150,7 +152,7 @@
 
     setMode(mode) { if (MODES.indexOf(mode) >= 0 && mode !== this.mode) { this.mode = mode; this.render(); } }
     select(id) { if (id !== this.id) { this.id = id; this.events = []; this.render(); } }
-    toggleTheme() { const C = this.E.core; C.setTheme(C.scheme(C.currentTheme(this.doc)) === 'light' ? 'terminal' : 'light', { persist: false }); }
+    toggleTheme() { const C = this.E.kernel; C.setTheme(C.scheme(C.currentTheme(this.doc)) === 'light' ? 'terminal' : 'light', { persist: false }); }
 
     /** Sets an option (or an example control) of the current component; the component and its code follow. */
     setOption(name, value) {
@@ -171,7 +173,7 @@
         this.navList.appendChild(h(doc, 'section', { cls: 'gx-nav-lib', attrs: { 'aria-label': l.name } }, [
           h(doc, 'h2', { cls: 'gx-nav-head' }, [h(doc, 'span', { text: l.name }), h(doc, 'span', { cls: 'gx-ver', text: this.cat.elements }), this.badge(l.server)]),
           h(doc, 'ul', {}, items.map((d) => {
-            const item = this.E.inputs.button(doc, { label: d.title, variant: 'bare', cls: 'gx-nav-item', data: { c: d.id }, attrs: { 'aria-current': d.id === this.id ? 'page' : null }, onClick: () => this.select(d.id) });
+            const item = this.E.inputs_core.button(doc, { label: d.title, variant: 'bare', cls: 'gx-nav-item', data: { c: d.id }, attrs: { 'aria-current': d.id === this.id ? 'page' : null }, onClick: () => this.select(d.id) });
             item.appendChild(h(doc, 'span', { cls: 'gx-kind', text: d.kind === 'element' ? '</>' : 'fn', attrs: { 'aria-hidden': 'true' } }));
             return h(doc, 'li', {}, [item]);
           }))]));
@@ -287,9 +289,9 @@
         if (this.codeTab === 'ag') { extra.appendChild(this.agTable()); }
         list.querySelectorAll('[role="tab"]').forEach((b) => { const on = b.dataset.tab === this.codeTab; b.setAttribute('aria-selected', String(on)); b.setAttribute('tabindex', on ? '0' : '-1'); });
       };
-      const list = h(doc, 'div', { cls: 'gx-tabs', attrs: { role: 'tablist', 'aria-label': 'Code' } }, tabs.map((t) => this.E.inputs.button(doc, { label: t[1], variant: 'bare', cls: 'gx-tab', role: 'tab', data: { tab: t[0] }, attrs: { 'aria-controls': 'gx-code-panel' }, onClick: () => { this.codeTab = t[0]; show(); } })));
-      this.E.core.rovingTabindex(list, { selector: '[role="tab"]', onMove: (b) => { this.codeTab = b.dataset.tab; show(); } });
-      const copy = this.E.inputs.button(doc, { label: 'Copy', cls: 'gx-copy', action: 'copy', onClick: () => this.copy(code[this.codeTab]) });
+      const list = h(doc, 'div', { cls: 'gx-tabs', attrs: { role: 'tablist', 'aria-label': 'Code' } }, tabs.map((t) => this.E.inputs_core.button(doc, { label: t[1], variant: 'bare', cls: 'gx-tab', role: 'tab', data: { tab: t[0] }, attrs: { 'aria-controls': 'gx-code-panel' }, onClick: () => { this.codeTab = t[0]; show(); } })));
+      this.E.kernel.rovingTabindex(list, { selector: '[role="tab"]', onMove: (b) => { this.codeTab = b.dataset.tab; show(); } });
+      const copy = this.E.inputs_core.button(doc, { label: 'Copy', cls: 'gx-copy', action: 'copy', onClick: () => this.copy(code[this.codeTab]) });
       const box = h(doc, 'section', { cls: 'gx-codebox', attrs: { 'aria-label': 'Code' } }, [h(doc, 'div', { cls: 'gx-codehead' }, [list, copy]), pre, extra]);
       show();
       return box;
@@ -298,14 +300,14 @@
     agTable() {
       const doc = this.doc, h = this.h, ag = this.cat.agGrid;
       return h(doc, 'details', { cls: 'gx-ag', attrs: { open: true } }, [h(doc, 'summary', { text: (ag.built ? 'The adapter\'s mapping (drishti_grid-ag-map.js; the migration guide: docs/USING.md (Moving an AG Grid application))' : 'Planned: the adapter is not built yet. Its mapping') + ', version 1 scope: ' + ag.scope }),
-        h(doc, 'table', { cls: 'gx-table' }, [h(doc, 'thead', {}, [h(doc, 'tr', {}, [h(doc, 'th', { text: 'AG Grid Enterprise option (public API shape)', attrs: { scope: 'col' } }), h(doc, 'th', { text: 'State', attrs: { scope: 'col' } }), h(doc, 'th', { text: 'drishti-grid', attrs: { scope: 'col' } })])]),
+        h(doc, 'table', { cls: 'gx-table' }, [h(doc, 'thead', {}, [h(doc, 'tr', {}, [h(doc, 'th', { text: 'AG Grid Enterprise option (public API shape)', attrs: { scope: 'col' } }), h(doc, 'th', { text: 'State', attrs: { scope: 'col' } }), h(doc, 'th', { text: 'Drishti grid', attrs: { scope: 'col' } })])]),
           h(doc, 'tbody', {}, ag.mapping.map((r) => h(doc, 'tr', {}, [h(doc, 'td', {}, [this.prose(r.ag)]), h(doc, 'td', { text: r.state || '' }), h(doc, 'td', {}, [this.prose(r.drishti)])])))]),
         ag.notCovered ? h(doc, 'p', { cls: 'gx-note' }, ['Not covered in version 1 (named in the console when used): ', this.prose(ag.notCovered)]) : null]);
     }
 
     copy(text) {
       const w = this.doc.defaultView;
-      const done = () => { this.E.core.toast({ text: 'Copied', timeout: 1500 }); this.log('copied', { chars: text.length }); };
+      const done = () => { this.E.kernel.toast({ text: 'Copied', timeout: 1500 }); this.log('copied', { chars: text.length }); };
       try { w.navigator.clipboard.writeText(text).then(done, done); } catch (e) { done(); }
     }
 
@@ -318,7 +320,7 @@
         if (ctl && ctl.kind === 'select') {
           const vals = typeof ctl.values === 'function' ? ctl.values(this.ctx) : ctl.values;
           const unset = cur === undefined || cur === '' ? [{ value: '', label: def !== undefined && def !== null ? '(default ' + def + ')' : '(not set)' }] : [];   // drishti-inputs' Select
-          input = this.E.inputs.selectElement(doc, { label: name, options: unset.concat(vals.map((x) => ({ value: String(x), label: String(x) }))),
+          input = this.E.inputs_core.selectElement(doc, { label: name, options: unset.concat(vals.map((x) => ({ value: String(x), label: String(x) }))),
             value: unset.length ? '' : String(cur) }, { id: id, 'data-opt': name });
           input.component.on('change', (e) => this.setOption(name, e.value));
         } else if (ctl && ctl.kind === 'switch') {
@@ -346,7 +348,7 @@
       const doc = this.doc, h = this.h;
       const file = (text, path) => h(doc, 'li', {}, [text + ' ', h(doc, 'code', { text: path })]);
       return h(doc, 'section', { cls: 'gx-panel' }, [h(doc, 'h2', { text: 'Docs' }), h(doc, 'ul', { cls: 'gx-links' }, [
-        h(doc, 'li', {}, [this.E.inputs.button(doc, { label: 'This component\'s documentation page', variant: 'link', action: 'to-docs', onClick: () => this.setMode('docs') })]),
+        h(doc, 'li', {}, [this.E.inputs_core.button(doc, { label: 'This component\'s documentation page', variant: 'link', action: 'to-docs', onClick: () => this.setMode('docs') })]),
         file('API reference:', 'docs/API.md'), file('Libraries:', 'docs/LIBRARIES.md'), file('Design:', 'docs/DESIGN.md')])]);
     }
 
@@ -374,7 +376,7 @@
       this.evlog = null;
       this.main.appendChild(this.hero(d));
       const panel = h(doc, 'div', { cls: 'gx-docpanel', attrs: { role: 'tabpanel', id: 'gx-doc-panel', tabindex: '0' } });
-      const list = h(doc, 'div', { cls: 'gx-tabs gx-doctabs', attrs: { role: 'tablist', 'aria-label': 'Documentation' } }, DOC_TABS.map((t) => this.E.inputs.button(doc, { label: t[1], variant: 'bare', cls: 'gx-tab', role: 'tab', selected: t[0] === this.docTab, data: { tab: t[0] }, attrs: { tabindex: t[0] === this.docTab ? '0' : '-1', 'aria-controls': 'gx-doc-panel' }, onClick: () => { if (this.docTab !== t[0]) { this.docTab = t[0]; this.render(); } } })));
+      const list = h(doc, 'div', { cls: 'gx-tabs gx-doctabs', attrs: { role: 'tablist', 'aria-label': 'Documentation' } }, DOC_TABS.map((t) => this.E.inputs_core.button(doc, { label: t[1], variant: 'bare', cls: 'gx-tab', role: 'tab', selected: t[0] === this.docTab, data: { tab: t[0] }, attrs: { tabindex: t[0] === this.docTab ? '0' : '-1', 'aria-controls': 'gx-doc-panel' }, onClick: () => { if (this.docTab !== t[0]) { this.docTab = t[0]; this.render(); } } })));
       this.main.appendChild(list);
       this.main.appendChild(panel);
       if (this.docTab === 'examples') { this.renderExamples(d, panel); } else if (this.docTab === 'page') { GAL.renderPage(this, d, panel); } else if (this.docTab === 'api') { this.renderApi(d, panel); } else if (this.docTab === 'a11y') { this.renderA11y(d, panel); } else { this.renderChangelog(d, panel); }
@@ -386,7 +388,7 @@
         const v = Object.assign(this.initial(d), ex.values);
         const stage = h(doc, 'div', { cls: 'gx-stage gx-stage-ex', attrs: { 'data-demo': d.id, 'data-example': String(i) } });
         const card = h(doc, 'article', { cls: 'gx-example', attrs: { 'aria-label': ex.title } }, [h(doc, 'header', { cls: 'gx-ex-head' }, [h(doc, 'h2', { text: ex.title }), h(doc, 'span', { cls: 'gx-sp' }),
-          this.E.inputs.button(doc, { label: 'Open in playground', action: 'open-playground', onClick: () => { this.values[d.id] = v; this.mode = 'playground'; this.render(); } })]), stage,
+          this.E.inputs_core.button(doc, { label: 'Open in playground', action: 'open-playground', onClick: () => { this.values[d.id] = v; this.mode = 'playground'; this.render(); } })]), stage,
           h(doc, 'pre', { cls: 'gx-code gx-code-ex', text: this.snippets(d, v).js, attrs: { tabindex: '0', 'aria-label': ex.title + ', JavaScript' } }),
           h(doc, 'footer', { cls: 'gx-ex-foot', text: 'runs in the browser · ' + BADGES[l.server][1] })]);
         panel.appendChild(card);
@@ -403,8 +405,8 @@
     }
 
     renderApi(d, panel) {
-      const doc = this.doc, h = this.h, l = this.lib(d.typesFrom || d.library);
-      (d.types || []).forEach((tn) => { const t = l.types.find((x) => x.name === tn); if (t) { panel.appendChild(this.typeTable(t)); } });
+      const doc = this.doc, h = this.h, ls = this.typeLibs(d);
+      (d.types || []).forEach((tn) => { const t = ls.reduce((found, l) => found || l.types.find((x) => x.name === tn), null); if (t) { panel.appendChild(this.typeTable(t)); } });
       const names = this.eventNames(d);
       if (names.length) {
         panel.appendChild(h(doc, 'h2', { text: 'Events' }));
@@ -413,7 +415,7 @@
           h(doc, 'tbody', {}, names.map((n) => h(doc, 'tr', {}, [h(doc, 'td', {}, [h(doc, 'code', { text: n })]), h(doc, 'td', {}, [h(doc, 'code', { text: kebab(n) })])])))]));
       }
       const own = this.lib(d.library), mod = d.about;
-      const bySource = (file) => [own].concat(d.typesFrom ? [this.lib(d.typesFrom)] : []).reduce((found, l) => found.length ? found : l.symbols.filter((s) => s.module === file), []);   // a module is found in the demo's own library (two libraries may each have a module of the same file name), else in the library its types come from now (the bullet bar moved to drishti-visual; an old name that is a pack holds its members' symbols)
+      const bySource = (file) => [own].concat(this.typeLibs(d)).reduce((found, l) => found.length ? found : l.symbols.filter((s) => s.module === file), []);   // a module is found in the demo's own library (two libraries may each have a module of the same file name), else in the library its types come from now (the bullet bar moved to drishti-visual; an old name that is a pack holds its members' symbols)
       const syms = (d.aboutWith || []).concat([mod]).reduce((all, file) => all.concat(bySource(file)), []);
       if (syms.length) {
         panel.appendChild(h(doc, 'h2', { text: 'Functions and classes of ' + mod }));
@@ -438,10 +440,10 @@
       const doc = this.doc, h = this.h;
       panel.appendChild(h(doc, 'h2', { text: 'The keyboard' }));
       (d.keys || []).forEach((file) => { const m = this.module(file); if (m) { panel.appendChild(h(doc, 'pre', { cls: 'gx-keys', text: m.module.about, attrs: { 'aria-label': 'Keys, from ' + file } })); } });
-      if (d.functionKeys && this.E.grid && this.E.grid.FUNCTION_KEYS) {
+      if (d.functionKeys && this.E.grid_view && this.E.grid_view.FUNCTION_KEYS) {
         panel.appendChild(h(doc, 'table', { cls: 'gx-table' }, [h(doc, 'caption', { text: 'Function keys (the terminal layout\'s bar; FUNCTION_KEYS)' }),
           h(doc, 'thead', {}, [h(doc, 'tr', {}, ['Key', 'Does'].map((x) => h(doc, 'th', { text: x, attrs: { scope: 'col' } })))]),
-          h(doc, 'tbody', {}, this.E.grid.FUNCTION_KEYS.map((k) => h(doc, 'tr', {}, [h(doc, 'td', {}, [h(doc, 'kbd', { text: k.key })]), h(doc, 'td', { text: k.label })])))]));
+          h(doc, 'tbody', {}, this.E.grid_view.FUNCTION_KEYS.map((k) => h(doc, 'tr', {}, [h(doc, 'td', {}, [h(doc, 'kbd', { text: k.key })]), h(doc, 'td', { text: k.label })])))]));
       }
       if (!(d.keys || []).length) { panel.appendChild(h(doc, 'p', { text: 'A function: no keys of its own. Every control it draws is a native button or input.' })); }
       panel.appendChild(h(doc, 'h2', { text: 'Roles, names and the smoke check' }));

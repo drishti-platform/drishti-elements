@@ -31,7 +31,7 @@
 
   function model(values) {
     const m = JSON.parse(JSON.stringify(GAL.shellModel));
-    m.footer.version = String((NS.elements && NS.elements.core && NS.elements.core.ELEMENTS_VERSION) || '');   // the gallery's host is Elements itself: its one version, from the manifest the core bundle carries
+    m.footer.version = String((NS.elements && NS.elements.kernel && NS.elements.kernel.ELEMENTS_VERSION) || '');   // the gallery's host is Elements itself: its one version, from the manifest the core bundle carries
     m.path = values.path;
     if (!values.signedIn) { m.user.signed_in = false; m.menus = []; }
     if (values.past) { Object.assign(m.business_date, { asof: '2026-11-04', selected: '2026-11-04', live: false }); }
@@ -39,7 +39,7 @@
   }
 
   demos.push({
-    id: 'shell', library: 'drishti-views', typesFrom: 'drishti-views-shell', kind: 'function', title: 'Shell (the page chrome)', about: 'drishti_shell-view.js', types: ['PageShellOptions'],
+    id: 'shell', library: 'drishti-views-core', kind: 'function', title: 'Shell (the page chrome)', about: 'drishti_shell-view.js', types: ['PageShellOptions'],
     events: ['SHELL_EVENTS'], keys: [], ag: false, sutra: () => null,
     summary: 'A page\'s chrome drawn from the shell model a host\'s server builds once per request: the brand, the command line, the business date and Live, the menus as mega panels, the tools, the person\'s menu, the theme menu (kept in this browser), the section tabs or the rail of the page, the notices and the footer; a view\'s page asks add a title, a breadcrumb and head tools. Four modes (full, bare, embed, print) and a phone\'s chrome. A lazy part: a page loads it with loadPart(\'drishti-views\', \'shell\').',
     extra: [{ name: 'mode', control: { kind: 'select', values: ['full', 'bare', 'embed', 'print'] }, desc: 'The chrome mode.' },
@@ -54,7 +54,7 @@
       const doc = host.ownerDocument, box = ctx.h(doc, 'div', { cls: 'gx-fn gx-shell' }, [ctx.h(doc, 'p', { text: 'The page\'s own content is drawn here.' })]);
       host.appendChild(box);
       let sh = null;
-      const ready = ctx.E.core.loadPart('drishti-views', 'shell').then((S) => {
+      const ready = ctx.E.kernel.load('drishti-views-shell').then((S) => {
         sh = new S.Shell(box, { model: model(values), page: values.asks ? ASKS : null, mode: values.mode, rememberTheme: false, title: false, fromParam: 'from',
           routes: { approvals: '#approvals', bell: '#inbox', enter: '#open', signIn: '#sign-in' }, links: { route: () => '#admin' } });
         S.SHELL_EVENTS.forEach((n) => sh.on(n, (e) => { ctx.log(n, JSON.stringify(e.detail)); if (n === 'link' || n === 'route' || n === 'command' || n === 'asof' || n === 'live') { e.preventDefault(); } }));
@@ -62,6 +62,6 @@
       });
       return { target: box, element: box, ready: ready.then(() => {}), destroy: () => { if (sh) { sh.dispose(); } box.remove(); } };
     },
-    code: () => ({ js: "const S = await Drishti.elements.core.loadPart('drishti-views', 'shell');\nconst shell = new S.Shell(document.body, {\n  model: shellModel,            // the host's server builds it once per request\n  page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome\n  routes: { home: '/', approvals: '/approvals', bell: '/inbox', command: '/go?q={q}' },\n  icon: 'bi bi-'                // the host's icon font; default: the Sutra icon set by the nearest name\n});\nshell.on('theme', (e) => saveForThePerson(e.detail.theme));\nshell.on('action', (e) => run(e.detail.effects));", element: '<elements-shell mode="full"><!-- the page --></elements-shell>\n<script>el.options = { routes }; el.page = viewModel.page; el.model = shellModel;</script>' })
+    code: () => ({ js: "const S = await Drishti.elements.kernel.load('drishti-views-shell');\nconst shell = new S.Shell(document.body, {\n  model: shellModel,            // the host's server builds it once per request\n  page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome\n  routes: { home: '/', approvals: '/approvals', bell: '/inbox', command: '/go?q={q}' },\n  icon: 'bi bi-'                // the host's icon font; default: the Sutra icon set by the nearest name\n});\nshell.on('theme', (e) => saveForThePerson(e.detail.theme));\nshell.on('action', (e) => run(e.detail.effects));", element: '<elements-shell mode="full"><!-- the page --></elements-shell>\n<script>el.options = { routes }; el.page = viewModel.page; el.model = shellModel;</script>' })
   });
 }(typeof window !== 'undefined' ? window : globalThis));

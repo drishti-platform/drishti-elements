@@ -17,7 +17,7 @@
    summed by it (a group's figure is the one the row model holds). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import * as K from '../../elements/drishti-kernel/src/drishti_index.js';
 import * as P from '../../elements/drishti-grid-groups/src/drishti_index.js';
 

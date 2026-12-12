@@ -113,7 +113,7 @@ def resolve(name: str, module: Path, seen: int = 0) -> tuple[Path, str]:
             part = part.strip()
             if part and part.split(" as ")[-1].strip() == name:
                 return resolve(part.split(" as ")[0].strip(), (module.parent / m.group(2)).resolve(), seen + 1)
-    for m in re.finditer(r"^export\s*\*\s*from\s*'([^']+)'", module.read_text(encoding="utf-8"), re.M):   # a legacy name's entry: what its members export
+    for m in re.finditer(r"^export\s*\*\s*from\s*'([^']+)'", module.read_text(encoding="utf-8"), re.M):
         member = (module.parent / m.group(1)).resolve()
         if any(n == name for n, _ in exports_of(member)):
             return resolve(name, member, seen + 1)
@@ -134,7 +134,7 @@ def exports_of(entry: Path) -> list[tuple[str, Path]]:
     """(name, module) for every name the entry re-exports, in order (the module that declares it); plus the entry's own declarations."""
     text = entry.read_text(encoding="utf-8")
     out = []
-    for m in re.finditer(r"^export\s*\*\s*from\s*'([^']+)'", text, re.M):                      # a legacy name's entry: everything its members export
+    for m in re.finditer(r"^export\s*\*\s*from\s*'([^']+)'", text, re.M):
         out += exports_of((entry.parent / m.group(1)).resolve())
     for m in EXPORT_LIST.finditer(text):
         for part in m.group(1).split(","):
@@ -291,10 +291,6 @@ def lib_page(name: str, spec: dict, syms: list[dict], types: list[dict], written
         rows.append(("Custom elements", ", ".join(f"`<{x}>`" for x in spec["elements"])))
     if rows:
         out += ["| | |", "|---|---|", *[f"| {k} | {v} |" for k, v in rows], ""]
-    if spec.get("legacy"):                                    # an old name documents nothing twice: its names are its members'
-        out.append("The old name of " + ", ".join(f"[{m}]({m}.md)" for m in spec["legacy"]) + ": one file holding them all, with the names they export together "
-                   "(documented there, once). It is removed in 3.9.0.")
-        return "\n".join(out).rstrip() + "\n"
     by_module: dict[str, list[dict]] = {}
     for s in syms:
         by_module.setdefault(s["module"], []).append(s)
@@ -386,8 +382,6 @@ SCENARIOS = (("Nothing but the kernel", ["kernel"], ""),
 
 def family_of(name: str, spec: dict) -> str:
     short = name[len("drishti-"):]
-    if spec.get("legacy"):
-        return "Old names"
     return "Foundation" if short in FOUNDATION else short.split("-")[0].capitalize()
 
 
@@ -402,10 +396,10 @@ def libraries_table(manifest: dict) -> str:
     for name, spec in manifest["libraries"].items():
         families.setdefault(family_of(name, spec), []).append(name)
     c = counts(manifest)
-    rows = [f"Elements is **{c['fine']} libraries** in {c['layers']} layers, and {c['old']} old names that stay for one release as packs of them "
+    rows = [f"Elements is **{c['fine']} libraries** in {c['layers']} layers "
             "([docs/LIBRARIES.md](docs/LIBRARIES.md) has every library's layer, size and requirements).", "",
             "| Family | Libraries | In it |", "|---|---|---|"]
-    for fam in sorted(families, key=lambda f: (f == "Old names", f != "Foundation", f)):
+    for fam in sorted(families, key=lambda f: (f != "Foundation", f)):
         names = families[fam]
         rows.append(f"| {fam} | {len(names)} | " + ", ".join(f"[`{n}`](docs/api/{n}.md)" for n in names) + " |")
     return "\n".join(rows) + "\n"
@@ -413,8 +407,7 @@ def libraries_table(manifest: dict) -> str:
 
 def counts(manifest: dict) -> dict:
     libs = manifest["libraries"]
-    old = [n for n, s in libs.items() if s.get("legacy")]
-    return {"all": len(libs), "fine": len(libs) - len(old), "old": len(old), "layers": max(manifest_reader.layers(libs).values()) + 1}
+    return {"all": len(libs), "fine": len(libs), "layers": max(manifest_reader.layers(libs).values()) + 1}
 
 
 def libraries_page(manifest: dict) -> str:
@@ -425,14 +418,13 @@ def libraries_page(manifest: dict) -> str:
     out = ["<!--", *[f"  {ln}".rstrip() for ln in HEADER.splitlines()], "-->", "",
            f"# The libraries of Drishti Elements {manifest['elements']}", "",
            f"Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. "
-           f"Elements is **{c['fine']} libraries** and {c['old']} old names (each old name is a generated pack of the libraries that replaced it, "
-           f"removed in 3.9.0). A library requires only libraries of a lower layer, so there are {c['layers']} layers (0 to {c['layers'] - 1}). "
-           "A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the old "
-           "names is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).", ""]
+           f"Elements is **{c['fine']} libraries**. A library requires only libraries of a lower layer, so there are {c['layers']} layers (0 to {c['layers'] - 1}). "
+           "A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 "
+           "is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).", ""]
     families: dict[str, list[str]] = {}
     for name, spec in libs.items():
         families.setdefault(family_of(name, spec), []).append(name)
-    for fam in sorted(families, key=lambda f: (f == "Old names", f != "Foundation", f)):
+    for fam in sorted(families, key=lambda f: (f != "Foundation", f)):
         out += [f"## {fam}", "", "| Library | Layer | Bundle | What it is | Requires |", "|---|---|---|---|---|"]
         for n in sorted(families[fam], key=lambda n: (layer[n], n)):
             spec = libs[n]
@@ -477,13 +469,13 @@ def libraries_html(manifest: dict) -> str:
            f"<title>Drishti Elements · libraries</title>\n"
            '<link rel="stylesheet" href="../css/drishti_tokens.css">\n<link rel="stylesheet" href="drishti_libraries.css">\n</head>\n<body>\n<main class="lb-main">\n',
            f"<h1>The libraries of Drishti Elements {esc(manifest['elements'])}</h1>\n",
-           f"<p>{c['fine']} libraries in {c['layers']} layers, and {c['old']} old names that are packs of them for this release. A library requires only libraries of a lower layer; "
+           f"<p>{c['fine']} libraries in {c['layers']} layers. A library requires only libraries of a lower layer; "
            "a page loads only what it asks for and what those require. Sizes are the bundles' bytes. Every library has one page in the API reference "
            "(<code>docs/api/&lt;library&gt;.md</code> in the repository), and <code>docs/LIBRARIES.md</code> says the same in words.</p>\n"]
     families: dict[str, list[str]] = {}
     for name, spec in libs.items():
         families.setdefault(family_of(name, spec), []).append(name)
-    for fam in sorted(families, key=lambda f: (f == "Old names", f != "Foundation", f)):
+    for fam in sorted(families, key=lambda f: (f != "Foundation", f)):
         out.append(f'<h2>{esc(fam)}</h2>\n<table class="lb-table">\n<thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th>'
                    '<th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>\n<tbody>\n')
         for n in sorted(families[fam], key=lambda n: (layer[n], n)):
@@ -512,15 +504,12 @@ def build() -> tuple[dict[str, str], list[str], str, str, str]:
         entry = (ELEMENTS / name / spec["entry"]).resolve()
         syms = []
         entries = [entry] + [(ELEMENTS / name / p["entry"]).resolve() for p in (spec.get("parts") or {}).values() if p.get("entry")]   # its parts' too
-        entries += [(ELEMENTS / a / manifest["libraries"][a]["entry"]).resolve() for p in (spec.get("parts") or {}).values() for a in p.get("alias") or [] if a not in (spec.get("legacy") or [])]   # a part that became a library: that library's (a member of the pack is counted once)
         for e in entries:
             for sym_name, module in exports_of(e):
                 s = symbol(sym_name, module, problems)
                 if s:
                     syms.append(s)
         types = typedefs(entry.parent)
-        for member in spec.get("legacy") or []:                  # a legacy name documents what its members do, as it did before they were cut
-            types += typedefs((ELEMENTS / member / "src").resolve())
         libs.append((name, spec, syms, types))
     cat_data = elements_catalogue.catalogue(ROOT, manifest, libs)
     cat = elements_catalogue.script(cat_data, HEADER)

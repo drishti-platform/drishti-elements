@@ -16,7 +16,7 @@
 /* The AG Grid-style adapter: an application written for AG Grid Enterprise's option shapes (row grouping, pivoting,
    the server-side row model, tree data) gets a drishti-grid by changing its constructor call:
 
-     const api = createGridFromAgOptions(document.getElementById('grid'), gridOptions);   // or Drishti.elements.grid.agGrid(el, gridOptions)
+     const api = createGridFromAgOptions(document.getElementById('grid'), gridOptions);   // or Drishti.elements.grid_ag.agGrid(el, gridOptions)
 
    translateAgOptions turns the options into drishti-grid's (columns, rows or a datasource, the pivot's wells, totals, open levels, layout);
    the handle (drishti_grid-ag-api.js) answers the common grid API calls and raises the AG-named events from drishti-grid's own. Every

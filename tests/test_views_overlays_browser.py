@@ -75,7 +75,7 @@ def form(pid, fields, values=None, on=None, **more):
 
 
 def no_issues(pg):
-    return pg.evaluate("window.Drishti.elements.views.validate(window.__harness.handle.viewModel).issues.map((i) => i.path + ' ' + i.message).join('; ') || 0")
+    return pg.evaluate("window.Drishti.elements.views_spec.validate(window.__harness.handle.viewModel).issues.map((i) => i.path + ' ' + i.message).join('; ') || 0")
 
 
 def events(pg, name=None):
@@ -468,7 +468,7 @@ def test_a_host_kind_is_drawn_by_the_component_the_host_registered_or_as_its_alt
         await paint(pg, [hostpanel()], top)
         got = await ev(pg, "(() => { const a = R.querySelector('[data-panel=q3] .dv-host-alt'); return [a.textContent, a.dataset.hostKind, getComputedStyle(a).color === getComputedStyle(R.querySelector('.dv-view')).color]; })()")
         assert got[0] == "The Q3 sales report" and got[1] == "bi.report" and got[2] is False                  # muted words
-        await pg.evaluate("""window.Drishti.elements.views.registerKind('bi.report', { paint(body, panel, ctx) {
+        await pg.evaluate("""window.Drishti.elements.views_core.registerKind('bi.report', { paint(body, panel, ctx) {
           const b = document.createElement('button'); b.type = 'button'; b.textContent = 'report ' + panel.options.report + ' ' + panel.id + ' ' + panel.alt; body.appendChild(b);
           b.addEventListener('click', () => ctx.fire(panel.id, 'page-change', 0, { page: 3 })); return { dispose() { b.remove(); } }; } })""")
         await paint(pg, [hostpanel()], top)

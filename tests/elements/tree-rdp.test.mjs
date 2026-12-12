@@ -19,7 +19,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import * as T from '../../elements/drishti-tree/src/drishti_index.js';
+import * as T from '../../elements/drishti-tree-core/src/drishti_index.js';
 
 const ROWS = [{ id: 'a', parent: null, label: 'A' }, { id: 'b', parent: 'a', label: 'B' }, { id: 'c', parent: 'a', label: 'C' }, { id: 'd', parent: 'b', label: 'D' }];
 function fake(rows, log) {

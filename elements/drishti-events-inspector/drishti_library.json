@@ -17,7 +17,7 @@
     "css": 3600
   },
   "uses": [
-    "drishti-grid"
+    "drishti-grid-view"
   ],
   "provides": {
     "events.part": [

@@ -18,7 +18,9 @@
    server models: the rows and counts of each page, the page keys at the edge of a page, the status in words, the page after a sort, a transaction. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G_0 from '../../elements/drishti-grid-live/src/drishti_index.js';
+import * as G_1 from '../../elements/drishti-grid-model/src/drishti_index.js';
+const G = { ...G_0, ...G_1 };
 import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
 import * as W from '../../elements/drishti-grid-window/src/drishti_index.js';
 import '../../elements/drishti-grid-columnar/src/drishti_index.js';

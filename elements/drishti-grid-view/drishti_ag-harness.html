@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+
+  drishti-grid's AG Grid-style adapter harness: a grid configured purely with AG Grid Enterprise-shaped options (no AG Grid anywhere),
+  synthetic data, no server. ?mode=pivot (the default: row groups, pivot columns, sum and a non-additive VaR, totals, sideBar),
+  ?mode=server (an AG-shaped serverSideDatasource in the page), ?mode=tree (treeData with getDataPath). The browser test
+  (tests/test_elements_grid_browser.py) drives it. Nothing inline: it runs under a strict CSP.
+-->
+<html lang="en" data-theme="terminal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drishti-grid · AG Grid-style adapter harness</title>
+<link rel="stylesheet" href="../../css/drishti_tokens.css">
+<link rel="stylesheet" href="../../css/drishti_states.css">
+<link rel="stylesheet" href="../../css/drishti_command-palette.css">
+<link rel="stylesheet" href="../../css/drishti_dock.css">
+<link rel="stylesheet" href="../drishti-grid-view/drishti_grid-view.css">
+<link rel="stylesheet" href="../drishti-grid-live/drishti_grid-live.css">
+<link rel="stylesheet" href="../drishti-grid-view/drishti_grid-cells.css">
+<link rel="stylesheet" href="drishti_harness.css">
+</head>
+<body>
+<header class="hx-top"><b class="hx-brand">drishti-grid · from AG Grid-shaped options</b><span id="hx-log" class="hx-log" aria-live="off"></span></header>
+<main id="hx-stage" class="hx-stage"></main>
+<script src="../drishti-kernel/drishti_kernel.js"></script>
+<script src="../drishti-values/drishti_values.js"></script>
+<script src="../drishti-visual/drishti_visual.js"></script>
+<script src="../drishti-keys/drishti_keys.js"></script>
+<script src="../drishti-resize/drishti_resize.js"></script>
+<script src="../drishti-app/drishti_app.js"></script>
+<script src="../drishti-inputs-core/drishti_inputs_core.js"></script>
+<script src="../drishti-inputs-dates/drishti_inputs_dates.js"></script>
+<script src="../drishti-inputs-code/drishti_inputs_code.js"></script>
+<script src="../drishti-inputs-forms/drishti_inputs_forms.js"></script>
+<script src="../drishti-inputs-filters/drishti_inputs_filters.js"></script>
+<script src="../drishti-chart-core/drishti_chart_core.js"></script>
+<script src="../drishti-chart-kinds/drishti_chart_kinds.js"></script>
+<script src="../drishti-chart-panels/drishti_chart_panels.js"></script>
+<script src="../drishti-chart-vega/drishti_chart_vega.js"></script>
+<script src="../drishti-maps/drishti_maps.js"></script>
+<script src="../drishti-chart-maps/drishti_chart_maps.js"></script>
+<script src="../drishti-tables/drishti_tables.js"></script>
+<script src="../drishti-grid-model/drishti_grid_model.js"></script>
+<script src="../drishti-grid-window/drishti_grid_window.js"></script>
+<script src="../drishti-grid-view/drishti_grid_view.js"></script>
+<script src="../drishti-grid-ag/drishti_grid_ag.js"></script>
+<script src="../drishti-grid-live/drishti_grid_live.js"></script>
+<script src="drishti_ag-harness.js"></script>
+</body>
+</html>

@@ -16,11 +16,11 @@
 /* calendars */
 .di-cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .di-cal-title { flex: 1; text-align: center; font-weight: 650; }
-.di-cal-nav { background: none; border: 1px solid var(--d-border); border-radius: 6px; width: 28px; height: 26px; cursor: pointer; color: var(--d-muted); }
+.di-cal-nav { background: none; border: 1px solid var(--d-border); border-radius: var(--d-radius-6); width: 28px; height: 26px; cursor: pointer; color: var(--d-muted); }
 .di-cal-months { display: flex; gap: 16px; }
 .di-cal-row { display: grid; grid-template-columns: repeat(7, 32px); }
 .di-cal-dow span { text-align: center; color: var(--d-faint); font-size: 0.82em; padding: 2px 0; }
-.di-day { width: 32px; height: 30px; border: 0; background: none; border-radius: 6px; cursor: pointer; color: var(--d-ink); font-variant-numeric: tabular-nums; }
+.di-day { width: 32px; height: 30px; border: 0; background: none; border-radius: var(--d-radius-6); cursor: pointer; color: var(--d-ink); font-variant-numeric: tabular-nums; }
 .di-day:hover { background: var(--d-highlight); }
 .di-day.di-weekend { color: var(--d-faint); }
 .di-day.di-holiday { color: var(--d-warn); text-decoration: underline dotted; text-underline-offset: 3px; }
@@ -34,7 +34,7 @@
 .di-range-btn .di-range-text, .di-tree-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .di-range-box { display: flex; gap: 12px; }
 .di-presets { display: flex; flex-direction: column; gap: 2px; min-width: 190px; border-right: 1px solid var(--d-border); padding-right: 10px; }
-.di-preset { display: flex; flex-direction: column; align-items: flex-start; border: 0; background: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; color: var(--d-ink); text-align: left; }
+.di-preset { display: flex; flex-direction: column; align-items: flex-start; border: 0; background: none; padding: 4px 8px; border-radius: var(--d-radius-6); cursor: pointer; color: var(--d-ink); text-align: left; }
 .di-preset:hover { background: var(--d-highlight); }
 .di-preset.on { background: var(--d-accent-tint); color: var(--d-accent); }
 .di-preset-dates { color: var(--d-faint); font-size: 0.82em; }

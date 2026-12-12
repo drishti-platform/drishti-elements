@@ -66,9 +66,8 @@ its `stability`. There is **no version field**: one Elements version covers ever
 manifests (a hand edit is a stale file); the build, the distribution, the pack, the declarations, the reference and the budget test read through one reader
 (`tools/elements/manifest.py`).
 
-**The old names.** `drishti-core`, `-inputs`, `-chart`, `-grid`, `-data`, `-events`, `-tree`, `-graph` and `-views` are generated **packs** for this release: one file
-holding the libraries that replaced them, at the same path with the same global, so a page written for 3.6.0 loads unchanged. A pack of a name that is already
-registered keeps the first registration. They are removed in 3.9.0; [USING.md](USING.md#moving-to-the-fine-libraries) shows the scan that finds what to change.
+**The old names.** `drishti-core`, `-inputs`, `-chart`, `-grid`, `-data`, `-events`, `-tree`, `-graph` and `-views` were generated packs of the libraries that replaced
+them. They were removed in 4.0.0: a page names the fine libraries. [USING.md](USING.md#moving-to-the-fine-libraries) shows the scan that finds what to change.
 
 **Loading.** A page names the kernel's bundle; `load('<library>')` adds every script of the closure at once (fetched together, run in dependency order) and the
 sheets once each. A host of ES modules asks for module mode (`configure({ mode: 'module', styles: 'none' })`): `load` is then `import()` of the library's entry.
@@ -708,7 +707,7 @@ gallery's made-up sample data is the only place instruments and countries are na
 
 ## 9b. Linked and live: the page frame (drishti-linked)
 
-`drishti-linked` is the headless part of linked and live (Elements 3.9.0): no drawing, no page, and the core never imports it. It holds the rules the painters will share.
+`drishti-linked` is the headless part of linked and live (Elements 4.0.0): no drawing, no page, and the core never imports it. It holds the rules the painters will share.
 
 - **One frame per page** (`PageFrame`). A data entry's answer is kept by column (a `ColumnTable`: Arrow buffers in place, dictionary codes for text, `MaskedVector` for masked cells), keyed by entry, query and as-of. A panel asks for a **view** (`FrameView`): a row-index vector over the shared columns; a row object is made only when a caller asks for one row. Caps: an entry holds up to 1,000,000 rows and 64 MB, the page 256 MB (`LIMITS`); beyond that an entry is **windowed** (the server filters it) and marked `partial`, and the least recently used unviewed answer is let go. `dispose()` drops everything at sign-out.
 - **Typed contexts.** A brush is `keys` (row ids), `filter` (a tree on named fields: `and`, `or`, or `{field, op, value}`) or `range` (a field, from, to), published on a link group by the panel that holds it. A panel receives the AND of the **other** panels' contexts, split by what each publisher says (`as`: `filter` hides the rows, `highlight` marks them). A masked column cannot be filtered; the frame refuses the leaf and the view says which (`refused`). The host's wire form of a tree is one function (`toWire`).

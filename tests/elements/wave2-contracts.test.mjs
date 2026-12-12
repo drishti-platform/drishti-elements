@@ -29,7 +29,7 @@ test('lane T: the Sequence model steps, folds groups and applies transactions (C
   assert.equal(typeof S.defineSequenceElement, 'function');
 });
 test('lane V: the four flow kinds are registered and name their required fields (C3)', async () => {
-  const V = await import('../../elements/drishti-views/src/drishti_index.js');
+  const V = Object.assign({}, await import('../../elements/drishti-views-core/src/drishti_index.js'), await import('../../elements/drishti-views-kinds/src/drishti_index.js'), await import('../../elements/drishti-views-spec/src/drishti_index.js'));
   assert.deepEqual([...V.FLOW_KINDS], ['spans', 'sequence', 'thread', 'board']);
   V.FLOW_KINDS.forEach((k) => assert.ok(V.kinds().includes(k), k));
   assert.deepEqual(V.FLOW_REQUIRED.thread, ['id', 'author', 'at', 'body']);
@@ -39,7 +39,7 @@ test('lane V: the four flow kinds are registered and name their required fields 
   assert.equal(new BD.BoardModel({ rows: [], columns: { field: 'c', order: ['a'] } }).columns().length, 1);
 });
 test('lane G: rdpSource sends sample, around and distinct only when the table declares them (C4)', async () => {
-  const D = await import('../../elements/drishti-data/src/drishti_index.js');
+  const D = Object.assign({}, await import('../../elements/drishti-data-core/src/drishti_index.js'), await import('../../elements/drishti-data-rdp/src/drishti_index.js'));
   const asked = [];
   const mk = (can) => D.rdpSource({ base: 'http://h/rdp', origin: 'http://h', table: 'g.edges', fetch: (url, init) => {
     asked.push((init.method || 'GET') + ' ' + url.replace('http://h/rdp', ''));

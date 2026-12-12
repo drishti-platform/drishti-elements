@@ -15,7 +15,9 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as C from '../../elements/drishti-chart/src/drishti_index.js';
+import * as C_0 from '../../elements/drishti-chart-core/src/drishti_index.js';
+import * as C_1 from '../../elements/drishti-chart-kinds/src/drishti_index.js';
+const C = { ...C_0, ...C_1 };
 
 const th = C.chartTheme({ theme: 'terminal' });
 const env = { theme: th, fmt: C.formatterFor('integer'), xfmt: C.formatterFor() };

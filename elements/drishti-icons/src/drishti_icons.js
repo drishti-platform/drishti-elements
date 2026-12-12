@@ -16,7 +16,7 @@
 /* drishti-views's icons part: THE icon library of Drishti Elements. One set (Bootstrap Icons, MIT: vendor/bootstrap-icons/LICENSE), drawn as aria-hidden SVG
    in the colour of the text beside it, on a 16 by 16 grid. Rachana's closed set of icon names (the one table, spec/1/icons.yaml, copied into
    tools/icons/rachana-icons.yaml) names them semantically; a host may also draw any Bootstrap Icons id in the part's data (the ids of tools/icons/extra-icons.txt).
-   Loaded beside the bundle by loadPart('drishti-views', 'icons') the first time something draws an icon (a painter's panel, action, tab or alert; the Shell;
+   Loaded beside the bundle by need('views.part', 'icons') the first time something draws an icon (a painter's panel, action, tab or alert; the Shell;
    a host page): a page with no icon never loads it. A name the part does not have draws nothing, and whatever carries an icon keeps its words. */
 import { IDS, PATHS } from './drishti_icons-data.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
@@ -59,7 +59,7 @@ export function hasIcon(name) { return iconId(name) !== ''; }
  * @param {string} name a Rachana icon name (limit, breach, counterparty, gene) or a Bootstrap Icons id (gear-wide-connected)
  * @param {Document} [doc] the document that will own it; default the global one
  * @returns {?SVGElement}
- * @example const ic = Drishti.elements.views_icons.iconEl('limit'); button.prepend(ic);
+ * @example const ic = Drishti.elements.icons.iconEl('limit'); button.prepend(ic);
  */
 export function iconEl(name, doc) {
   const id = iconId(name), d = doc || (typeof document === 'undefined' ? null : document);

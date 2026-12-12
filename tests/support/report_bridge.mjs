@@ -76,7 +76,7 @@ export function paintReport(body, panel, ctx) {
   const draw = () => {
     const o = opts(cur), spec = o.visual;
     if (!spec || !o.answer || !Array.isArray(o.answer.columns) || !Array.isArray(o.answer.rows)) { words('noDataset', { name: String(spec && spec.id || id) }); return Promise.resolve(); }
-    return Promise.all([ctx.library('drishti-chart'), ctx.library('drishti-chart:report'), ctx.charts()]).then(([C, R]) => {
+    return Promise.all([ctx.library('drishti-chart-core'), ctx.library('drishti-chart-report'), ctx.charts()]).then(([C, R]) => {
       if (gone) { return; }
       const env = reportEnv(C, ctx, o, { update: updating,
         mark: (m) => {
@@ -85,7 +85,7 @@ export function paintReport(body, panel, ctx) {
           if (ix >= 0) { ctx.fire(id, 'point-click', ix); }
         },
         brush: (sel) => ctx.emit('select', { panel: id, field: sel.field, values: sel.values, range: sel.range === true }),
-        geo: () => { const E = doc.defaultView && doc.defaultView.Drishti && doc.defaultView.Drishti.elements, G = E && E.chart_geo; return G ? G.geoHelper({ base: o.mapsBase || E.core.staticUrl('vendor/echarts/maps/') }) : null; } });
+        geo: () => { const E = doc.defaultView && doc.defaultView.Drishti && doc.defaultView.Drishti.elements, G = E && E.chart_geo; return G ? G.geoHelper({ base: o.mapsBase || E.kernel.staticUrl('vendor/echarts/maps/') }) : null; } });
       if (handle) { handle.dispose(); handle = null; }
       host.textContent = '';
       handle = spec.type === 'calendar' ? calendar(C, host, spec, o.answer, env) : R.drawReport(host, spec, o.answer, env) || null;

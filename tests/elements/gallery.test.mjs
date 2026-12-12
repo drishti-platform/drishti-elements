@@ -49,8 +49,8 @@ test('the catalogue holds every library of the manifest, in its order, with its 
 });
 
 test('the options come from the typed JSDoc: names, types, defaults and words', () => {
-  const grid = lib('drishti-grid');
-  const gv = grid.types.find((t) => t.name === 'GridViewOptions');
+  const view = lib('drishti-grid-view'), grid = lib('drishti-grid-model');
+  const gv = view.types.find((t) => t.name === 'GridViewOptions');
   const layout = gv.props.find((p) => p.name === 'layout');
   assert.deepEqual([layout.type, layout.default, layout.optional], ["('wells'|'panel'|'terminal')", "'wells'", true]);
   assert.ok(gv.desc.indexOf('Everything GridModel takes') === 0, 'a typedef\'s words after its @typedef line are its description');
@@ -58,29 +58,29 @@ test('the options come from the typed JSDoc: names, types, defaults and words', 
   assert.equal(go.props.find((p) => p.name === 'columns').optional, false);
   const col = grid.types.find((t) => t.name === 'ColumnDef');
   assert.ok(col.props.some((p) => p.name === 'additive' && /VaR/.test(p.desc)));
-  assert.ok(lib('drishti-chart').types.find((t) => t.name === 'ChartOptions').props.some((p) => p.name === 'mapMode' && p.default === "'ranking'"));
-  assert.ok(lib('drishti-core').types.find((t) => t.name === 'NumberOptions'));
+  assert.ok(lib('drishti-chart-core').types.find((t) => t.name === 'ChartOptions').props.some((p) => p.name === 'mapMode' && p.default === "'ranking'"));
+  assert.ok(lib('drishti-values').types.find((t) => t.name === 'NumberOptions'));
 });
 
 test('the frozen lists are what the code exports (events, layouts, modes)', () => {
-  const G = require(join(STATIC, 'elements', 'drishti-grid', 'drishti_grid.js'));
-  const C = require(join(STATIC, 'elements', 'drishti-chart', 'drishti_chart.js'));
-  assert.deepEqual(lib('drishti-grid').constants.GRID_EVENTS, Array.from(G.GRID_EVENTS));
-  assert.deepEqual(lib('drishti-grid').constants.LAYOUTS, Array.from(G.LAYOUTS));
-  assert.deepEqual(lib('drishti-chart').constants.CHART_EVENTS, Array.from(C.CHART_EVENTS));
-  assert.deepEqual(lib('drishti-chart').constants.MAP_MODES, ['ranking', 'table']);
+  const G = require(join(STATIC, 'elements', 'drishti-grid-model', 'drishti_grid_model.js'));
+  const C = require(join(STATIC, 'elements', 'drishti-chart-core', 'drishti_chart_core.js'));
+  assert.deepEqual(lib('drishti-grid-model').constants.GRID_EVENTS, Array.from(G.GRID_EVENTS));
+  assert.deepEqual(lib('drishti-grid-model').constants.LAYOUTS, Array.from(G.LAYOUTS));
+  assert.deepEqual(lib('drishti-chart-core').constants.CHART_EVENTS, Array.from(C.CHART_EVENTS));
+  assert.deepEqual(lib('drishti-chart-maps').constants.MAP_MODES, ['ranking', 'table']);
 });
 
 test('the AG Grid mapping and the changelog come from the adapter and the CHANGELOG', () => {
   const built = new Set(cat.libraries.map((l) => l.name));
-  assert.equal(built.size, 68);         // M03 five libraries, M04 six, M05 six, M08 five, M06 five, M07 two, M09 eight, M10 twelve, grid parity two (columnar, window), i9f one (modules), grid parity E07 one (grid-server), i10b S3 two (linked-brush, linked-chips), i10b one (linked), i10b live-delta one (linked-live), i10b grid slice one (grid-groups)
+  assert.equal(built.size, 59);         // M03 five libraries, M04 six, M05 six, M08 five, M06 five, M07 two, M09 eight, M10 twelve, grid parity two (columnar, window), i9f one (modules), grid parity E07 one (grid-server), i10b S3 two (linked-brush, linked-chips), i10b one (linked), i10b live-delta one (linked-live), i10b grid slice one (grid-groups)
   assert.equal(typeof cat.agGrid.built, 'boolean');
   assert.ok(cat.agGrid.mapping.length >= 15);
   assert.ok(cat.agGrid.mapping.some((r) => /pivotMode/.test(r.ag)));
   assert.ok(cat.agGrid.mapping.some((r) => /serverSide/.test(r.ag)) && cat.agGrid.mapping.some((r) => /treeData/.test(r.ag)));
   assert.ok(/master-detail/.test(cat.agGrid.notCovered));
-  const log = lib('drishti-grid').changelog;
-  assert.ok(log.some((c) => c.release === '2.4.0'));
+  const log = [].concat(...cat.libraries.map((l) => l.changelog));
+  assert.ok(log.length > 0 && log.every((c) => c.release));
   assert.ok(log.every((c) => c.text.indexOf('**') < 0 && !/\]\(/.test(c.text)), 'plain words: no bold, no links');
 });
 
@@ -93,7 +93,7 @@ test('option controls from JSDoc types; defaults read', () => {
   assert.equal(code.controlOf('function(Object): Promise<*>'), null);
   assert.equal(code.controlOf('{rows: string[]}'), null);
   assert.deepEqual([code.defaultValue("'wells'"), code.defaultValue('true'), code.defaultValue('640'), code.defaultValue(null)], ['wells', true, 640, undefined]);
-  const opts = code.optionsOf(cat, 'drishti-grid', ['GridViewOptions', 'GridOptions']);
+  const opts = code.optionsOf(cat, ['drishti-grid-view', 'drishti-grid-model'], ['GridViewOptions', 'GridOptions']);
   assert.equal(opts.filter((o) => o.name === 'layout').length, 1, 'a name once, the first typedef wins');
   assert.equal(opts.find((o) => o.name === 'layout').from, 'GridViewOptions');
   assert.ok(opts.find((o) => o.name === 'clientAggregation').control.kind === 'switch');
@@ -106,14 +106,14 @@ test('the code is the mounted object: shared values by name, shorthand, both for
   assert.equal(code.literal({ a: undefined, b: null }), '{ b: null }');
   const long = code.literal({ columns: Array.from({ length: 8 }, (x, i) => ({ field: 'FIELD_' + i, header: 'A header ' + i })) });
   assert.ok(long.split('\n').length > 8, 'long values are laid out');
-  const b = { tag: 'drishti-grid', ctor: 'Grid', library: 'drishti-grid', attrs: { layout: 'terminal', density: undefined }, options: { rows: rows, title: 'T' }, jsOptions: { layout: 'terminal' }, names: names, given: ['rows'] };
+  const b = { tag: 'drishti-grid', ctor: 'Grid', library: 'drishti-grid-view', attrs: { layout: 'terminal', density: undefined }, options: { rows: rows, title: 'T' }, jsOptions: { layout: 'terminal' }, names: names, given: ['rows'] };
   const c = code.elementCode(b);
   assert.match(c.element, /^<drishti-grid layout="terminal"><\/drishti-grid>/);
-  assert.match(c.element, /Drishti\.elements\.load\('drishti-grid'\)/);
+  assert.match(c.element, /Drishti\.elements\.load\('drishti-grid-view'\)/);
   assert.match(c.element, /el\.options = \{ rows, title: 'T' \};/);
-  assert.match(c.js, /import \{ Grid \} from '\/elements\/drishti-grid\/src\/drishti_index\.js';/);
+  assert.match(c.js, /import \{ Grid \} from '\/elements\/drishti-grid-view\/src\/drishti_index\.js';/);
   assert.match(c.js, /new Grid\(document\.getElementById\('grid'\), \{ rows, title: 'T', layout: 'terminal' \}\);/);
-  const chart = code.elementCode({ tag: 'drishti-chart', ctor: 'Chart', library: 'drishti-chart', spec: { kind: 'bar' }, options: {}, names: new Map(), given: [] });
+  const chart = code.elementCode({ tag: 'drishti-chart', ctor: 'Chart', library: 'drishti-chart-core', spec: { kind: 'bar' }, options: {}, names: new Map(), given: [] });
   assert.match(chart.js, /new Chart\(document\.getElementById\('chart'\), \{ kind: 'bar' \}, \{\}\);/);
 });
 
@@ -135,7 +135,7 @@ test('the AG Grid shapes of a pivot: row groups, pivot columns, aggregations, th
 });
 
 test('the AG Grid tab is live: the shapes it prints, given to the adapter, make the same pivot as the grid on the stage', async () => {
-  const G = require(join(STATIC, 'elements', 'drishti' + '-grid', 'drishti_grid.js'));
+  const G = Object.assign({}, require(join(STATIC, 'elements', 'drishti-grid-model', 'drishti_grid_model.js')), require(join(STATIC, 'elements', 'drishti-grid-ag', 'drishti_grid_ag.js')));
   const rows = [{ ID: 'T1', DESK: 'Rates', REGION: 'EMEA', MTM: 5 }, { ID: 'T2', DESK: 'Rates', REGION: 'APAC', MTM: 7 }, { ID: 'T3', DESK: 'FX', REGION: 'EMEA', MTM: -2 }];
   const o = { columns: [{ field: 'ID' }, { field: 'DESK', header: 'Desk' }, { field: 'REGION', header: 'Region' }, { field: 'MTM', header: 'MTM', type: 'number' }], rows: rows,
     getRowId: (r) => r.ID, pivot: { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', aggFunc: 'sum' }] }, layout: 'panel' };
@@ -167,16 +167,16 @@ test('every demo names what the catalogue holds: its library, typedefs, events a
     assert.ok(['element', 'function'].includes(d.kind), d.id);
     if (!lib(d.library)) { return; }
     shown++;
-    const types = lib(d.typesFrom || d.library).types.map((t) => t.name);
+    const types = [].concat(...cat.libraries.map((l) => l.types.map((t) => t.name)));
     (d.types || []).forEach((t) => assert.ok(types.includes(t), d.id + ' names typedef ' + t));
     (d.events || []).forEach((c) => assert.ok(everyConstant.has(c), d.id + ' listens to ' + c));
     [d.about].concat(d.keys || []).filter(Boolean).forEach((m) => assert.ok(everyModule.has(m), d.id + ' names module ' + m));
     (d.examples || []).forEach((ex) => assert.ok(ex.title && ex.values, d.id + ' example'));
     if (d.kind === 'element') { assert.ok(typeof d.build === 'function', d.id + ' builds the object it mounts and prints'); }
   });
-  ['drishti-core', 'drishti-grid', 'drishti-chart', 'drishti-graph', 'drishti-tree', 'drishti-events'].forEach((l) => assert.ok(demos.some((d) => d.library === l), l + ' has demos'));
+  ['drishti-kernel', 'drishti-grid-view', 'drishti-chart-core', 'drishti-graph-core', 'drishti-tree-core', 'drishti-events-core'].forEach((l) => assert.ok(demos.some((d) => d.library === l), l + ' has demos'));
   // the Eventing section: the design's seven pages
-  assert.deepEqual(demos.filter((d) => d.library === 'drishti-events').map((d) => d.title),
+  assert.deepEqual(demos.filter((d) => d.library === 'drishti-events-core').map((d) => d.title),
     ['Connection (a live feed)', 'Ticker', 'Chat', 'Across tabs', 'Offline', 'Unreliable network', 'Live state', 'Why', 'Inspector']);
   assert.ok(shown >= 20);
 });

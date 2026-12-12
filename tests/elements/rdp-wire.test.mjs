@@ -18,8 +18,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import * as D from '../../elements/drishti-data/src/drishti_index.js';
-import * as C from '../../elements/drishti-core/src/drishti_index.js';
+import * as D from '../../elements/drishti-data-rdp/src/drishti_index.js';
+import * as C from '../../elements/drishti-values/src/drishti_index.js';
 
 const A = createRequire(import.meta.url)('../../vendor/apache-arrow/21.1.0/Arrow.es2015.min.js');
 const can = ['sort', 'filter', 'offset', 'count', 'changes', 'changes.filter', 'changes.window', 'asof', 'write', 'arrow'];

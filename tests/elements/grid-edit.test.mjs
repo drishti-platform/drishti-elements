@@ -19,8 +19,14 @@
    until a proposal is decided), and the grid following a filter bar's model on a bus. The drawn editors are tested in a browser. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
-import * as C from '../../elements/drishti-core/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
+import * as C_0 from '../../elements/drishti-app/src/drishti_index.js';
+import * as C_1 from '../../elements/drishti-kernel/src/drishti_index.js';
+import * as C_2 from '../../elements/drishti-keys/src/drishti_index.js';
+import * as C_3 from '../../elements/drishti-resize/src/drishti_index.js';
+import * as C_4 from '../../elements/drishti-values/src/drishti_index.js';
+import * as C_5 from '../../elements/drishti-visual/src/drishti_index.js';
+const C = { ...C_0, ...C_1, ...C_2, ...C_3, ...C_4, ...C_5 };
 
 const tick = (ms) => new Promise((r) => setTimeout(r, ms || 0));
 const COLS = [{ field: 'id' }, { field: 'desk', editable: true, options: ['Rates', 'FX'] }, { field: 'qty', header: 'Quantity', type: 'number', editable: true, required: true, min: 0 },

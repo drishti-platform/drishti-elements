@@ -15,5 +15,5 @@
   },
   "entry": "src/drishti_index.js",
   "indexOrder": 4,
-  "since": "3.9.0"
+  "since": "4.0.0"
 }

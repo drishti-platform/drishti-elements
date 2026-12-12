@@ -16,7 +16,7 @@
 /* drishti-views's overlays part (contract 1.5, part B): dialogs and drawers over the view (the effects open and close; at most two open; focus held inside and given
    back; Escape and the backdrop as `dismiss` says; the panels bound by the host's options.overlay), the form answer (FormAnswer: the problems at their fields or
    at the form, the notice, the effects), the form fields of password, checklist, radio, file, code and hidden, and an action's menu. Loaded beside the bundle by
-   loadPart('drishti-views', 'overlays') the first time a view opens an overlay, answers a form, draws one of those fields or opens a menu; a view of contract 1.4 never loads it. */
+   need('views.part', 'overlays') the first time a view opens an overlay, answers a form, draws one of those fields or opens a menu; a view of contract 1.4 never loads it. */
 import { OVERLAY_WORDS } from './drishti_overlays-words.js';
 import { OverlayManager } from './drishti_overlays-manager.js';
 import { answer, apply, noticeEl } from './drishti_overlays-answer.js';

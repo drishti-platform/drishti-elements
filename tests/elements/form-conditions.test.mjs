@@ -17,7 +17,7 @@
    name or a list that is not a list is said by field and reason, and the field stays shown (never silently hidden). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as I from '../../elements/drishti-inputs/src/drishti_index.js';
+import * as I from '../../elements/drishti-inputs-forms/src/drishti_index.js';
 
 const schema = (extra) => ({ type: 'object', properties: Object.assign({
   kind: { type: 'string', title: 'Kind', enum: ['a', 'b'] },

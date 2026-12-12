@@ -20,7 +20,7 @@ import { defineKind, kindOf } from '../../drishti-views-core/src/drishti_index.j
 
 /** The kinds the pages part draws. */
 export const PAGE_KINDS = Object.freeze(['group', 'prose', 'image', 'alert']);
-const PART = 'drishti-views:pages';
+const PART = 'views.part/pages';
 
 PAGE_KINDS.forEach((kind) => defineKind(kind, { paint(body, panel, ctx) {
   let P = null, drawn = null, gone = false, latest = panel;

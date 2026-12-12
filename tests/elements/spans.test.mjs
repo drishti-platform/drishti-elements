@@ -18,8 +18,8 @@
    line, additive and non-additive figures, transactions, the axis ticks, the layout in pixels, and the table alternative. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as T from '../../elements/drishti-tree/src/drishti_index.js';
-import { restrictedValue, registerMaskReasons, clearMaskReasons } from '../../elements/drishti-core/src/drishti_index.js';
+import * as T from '../../elements/drishti-tree-spans/src/drishti_index.js';
+import { restrictedValue, registerMaskReasons, clearMaskReasons } from '../../elements/drishti-values/src/drishti_index.js';
 
 const ROWS = () => [
   { id: 'run', label: 'Load run', kind: 'job', start: 0, end: 1000, status: 'ok', values: { rows: 90, p99: 7 } },

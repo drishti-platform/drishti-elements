@@ -17,7 +17,13 @@
 /* drishti-chart, wave 2 (lane G) without a page: interval marks (bounds from the row, one-sided, never summed, worded in the tooltip and the table). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as C from '../../elements/drishti-chart/src/drishti_index.js';
+import * as C_0 from '../../elements/drishti-chart-core/src/drishti_index.js';
+import * as C_1 from '../../elements/drishti-chart-kinds/src/drishti_index.js';
+import * as C_2 from '../../elements/drishti-chart-maps/src/drishti_index.js';
+import * as C_3 from '../../elements/drishti-chart-panels/src/drishti_index.js';
+import * as C_4 from '../../elements/drishti-chart-vega/src/drishti_index.js';
+import * as C_5 from '../../elements/drishti-maps/src/drishti_index.js';
+const C = { ...C_0, ...C_1, ...C_2, ...C_3, ...C_4, ...C_5 };
 
 const th = C.chartTheme({ theme: 'terminal' });
 const env = { theme: th, fmt: C.formatterFor('pct'), xfmt: C.formatterFor() };

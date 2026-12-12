@@ -20,7 +20,7 @@
    runKit(name, make, o): make(rows, columns) returns a model over those rows; o.skip lists case names a model is not asked (with a reason); o.coalesces: the model answers later and draws only the newest of quick changes. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
 export const COLS = [{ field: 'id' }, { field: 'desk' }, { field: 'ccy' }, { field: 'name' }, { field: 'qty', type: 'number', aggFunc: 'sum' },
   { field: 'price', type: 'number', aggFunc: 'sum' }, { field: 'note' }];

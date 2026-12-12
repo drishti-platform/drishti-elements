@@ -12,7 +12,7 @@ pytestmark = pytest.mark.spread
 LONG = "A long description that has to wrap onto several lines because the column is narrow and the words keep coming and coming. " * 2
 
 MOUNT = """(long) => {
-  const C = window.Drishti.elements.core;
+  const C = window.Drishti.elements.values;
   C.registerMaskReasons({ entitlement: 'no entitlement to this desk' });
   const mk = (id, h, opts) => { const el = document.createElement('drishti-grid'); el.id = id; el.style.height = h; el.style.width = '900px'; document.body.prepend(el); el.options = opts; return el; };
   mk('flex-grid', '200px', { layout: 'wells', density: 'compact', columns: [{ field: 'ID', width: 100 }, { field: 'NAME', flex: 1 }, { field: 'NOTE', flex: 2 }],

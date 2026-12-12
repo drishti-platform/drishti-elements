@@ -18,7 +18,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import * as C from '../../elements/drishti-core/src/drishti_index.js';
+import * as C_0 from '../../elements/drishti-app/src/drishti_index.js';
+import * as C_1 from '../../elements/drishti-kernel/src/drishti_index.js';
+import * as C_2 from '../../elements/drishti-keys/src/drishti_index.js';
+import * as C_3 from '../../elements/drishti-resize/src/drishti_index.js';
+import * as C_4 from '../../elements/drishti-values/src/drishti_index.js';
+import * as C_5 from '../../elements/drishti-visual/src/drishti_index.js';
+const C = { ...C_0, ...C_1, ...C_2, ...C_3, ...C_4, ...C_5 };
 
 const require = createRequire(import.meta.url);
 const M = '−';
@@ -256,24 +262,24 @@ test('roving tabindex arithmetic: arrows by orientation, wrap, Home and End, gri
 });
 
 test('the loader: versions and requirements from the manifest; under Node it says so', async () => {
-  assert.equal(C.libraryVersion('drishti-core'), C.manifest().elements);
+  assert.equal(C.libraryVersion('drishti-kernel'), C.manifest().elements);
   assert.equal(C.ELEMENTS_VERSION, C.manifest().elements);
-  assert.equal(C.manifest().libraries['drishti-core'].version, undefined);
-  assert.deepEqual(C.requirements('drishti-grid'), ['drishti-core', 'drishti-inputs', 'drishti-chart', 'drishti-grid']);
+  assert.equal(C.manifest().libraries['drishti-kernel'].version, undefined);
+  assert.deepEqual(C.requirements('drishti-grid-view'), ['drishti-kernel', 'drishti-values', 'drishti-visual', 'drishti-inputs-core', 'drishti-inputs-dates', 'drishti-inputs-code', 'drishti-inputs-forms', 'drishti-keys', 'drishti-grid-model', 'drishti-grid-view']);
   assert.throws(() => C.requirements('drishti-nothing'), /no library drishti-nothing/);
-  await assert.rejects(C.load('drishti-grid'), /no page to load it into|is not loaded/);
+  await assert.rejects(C.load('drishti-grid-view'), /no page to load it into|is not loaded/);
 });
 
 test('the loader: a registered library ships with its module and is refused where that module is not on for the person', async () => {
-  C.register('drishti-extra', { bundle: 'drishti-extra/drishti_extra.js', requires: ['drishti-grid'], module: 'finance' });
-  assert.equal(C.manifest().libraries['drishti-grid'].module, 'core');
-  assert.deepEqual(C.requirements('drishti-extra'), ['drishti-core', 'drishti-inputs', 'drishti-chart', 'drishti-grid', 'drishti-extra']);
+  C.register('drishti-extra', { bundle: 'drishti-extra/drishti_extra.js', requires: ['drishti-grid-view'], module: 'finance' });
+  assert.equal(C.manifest().libraries['drishti-grid-view'].module, 'core');
+  assert.deepEqual(C.requirements('drishti-extra'), ['drishti-kernel', 'drishti-values', 'drishti-visual', 'drishti-inputs-core', 'drishti-inputs-dates', 'drishti-inputs-code', 'drishti-inputs-forms', 'drishti-keys', 'drishti-grid-model', 'drishti-grid-view', 'drishti-extra']);
   assert.throws(() => C.register('drishti-bad', {}), /bundle .* is required/);
   assert.equal(C.refused('drishti-extra'), null);                              // nothing said (no host page): every library loads
   try {
     C.configure({ modules: ['economy'] });
     assert.match(C.refused('drishti-extra'), /drishti-extra belongs to the module 'finance', which is not available here/);
-    assert.equal(C.refused('drishti-chart'), null);                            // the core's libraries load everywhere
+    assert.equal(C.refused('drishti-chart-core'), null);                            // the core's libraries load everywhere
     await assert.rejects(C.load('drishti-extra'), /module 'finance'/);         // refused before any file is asked for
     C.configure({ modules: ['finance'] });
     assert.equal(C.refused('drishti-extra'), null);
@@ -290,11 +296,13 @@ test('the loader: the host says where its server is, and a component without an 
 });
 
 test('the bundle is the modules: the same names, the version from the manifest, registered on Drishti.elements', () => {
-  const b = require('../../elements/drishti-core/drishti_core.js');
+  const libs = ['kernel', 'values', 'visual', 'keys', 'resize', 'app'];
+  const bundles = libs.map((n) => require('../../elements/drishti-' + n + '/drishti_' + n + '.js'));
+  const b = Object.assign({}, ...bundles);
   const names = Object.keys(C).sort();
   assert.deepEqual(Object.keys(b).filter((k) => k !== 'library' && k !== 'version').sort(), names);
-  assert.equal(b.version, C.libraryVersion('drishti-core'));
-  assert.equal(globalThis.Drishti.elements.core, b);
+  assert.equal(b.version, C.libraryVersion('drishti-kernel'));
+  libs.forEach((n, i) => assert.equal(globalThis.Drishti.elements[n], bundles[i]));
   assert.equal(b.formatNamed('pct2', 0.5), '50.00%');
 });
 
@@ -331,5 +339,5 @@ test('escapeHtml: the one escape makes text and quoted attribute values safe, wi
     assert.ok(!/[<>"']/.test(out), out);                                // no markup, no quote survives
     assert.equal(out.replace(/&(amp|lt|gt|quot|#39);/g, (m) => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" })[m]), hostile);
   }
-  assert.equal(require('../../elements/drishti-core/drishti_core.js').escapeHtml('"'), '&quot;');   // the bundle too
+  assert.equal(require('../../elements/drishti-kernel/drishti_kernel.js').escapeHtml('"'), '&quot;');   // the bundle too
 });

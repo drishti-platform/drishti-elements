@@ -36,7 +36,7 @@
 .drishti-state-fix:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
 .drishti-skeleton { display: flex; flex-direction: column; gap: var(--d-sp-6); width: min(320px, 90%); }
 .drishti-state-compact .drishti-skeleton { width: 120px; }
-.drishti-skeleton-bar { display: block; height: 0.9em; border-radius: 3px; background: var(--drishti-skeleton-bg); background-size: 200% 100%;
+.drishti-skeleton-bar { display: block; height: 0.9em; border-radius: var(--d-radius-3); background: var(--drishti-skeleton-bg); background-size: 200% 100%;
   animation: drishti-shimmer var(--d-dur-shimmer) linear infinite; }
 .drishti-skeleton-short { width: 60%; }
 .drishti-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

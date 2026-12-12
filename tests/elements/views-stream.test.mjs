@@ -18,7 +18,9 @@
    in as text. The browser test of the painted result is tests/test_views_stream_browser.py. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as V from '../../elements/drishti-views/src/drishti_index.js';
+import * as V_0 from '../../elements/drishti-views-core/src/drishti_index.js';
+import * as V_1 from '../../elements/drishti-views-spec/src/drishti_index.js';
+const V = { ...V_0, ...V_1 };
 import { ViewHandle } from '../../elements/drishti-views-core/src/drishti_index.js';
 
 class El {
