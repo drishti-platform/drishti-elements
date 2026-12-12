@@ -19,7 +19,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { setLanguage, defineWords } from '../../elements/drishti-kernel/src/drishti_index.js';
-import { tr, trItem, directionOf } from '../../elements/drishti-grid-view/src/drishti_grid-words.js';
+import { tr, trItem, directionOf } from '../../elements/drishti-grid-view/src/drishti_index.js';
 import * as W from '../../elements/drishti-grid-words/src/drishti_index.js';
 
 const SRC = ['drishti_grid-ui.js', 'drishti_grid-actions.js', 'drishti_grid-wells-menus.js'].map((f) => readFileSync(new URL('../../elements/drishti-grid-view/src/' + f, import.meta.url), 'utf8')).join('\n');

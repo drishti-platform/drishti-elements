@@ -39,3 +39,4 @@ import { defineGridElement } from './drishti_grid-element.js';
  * @returns {void}
  */
 export function install(root) { if (root && root.document && root.customElements) { defineGridElement(root.customElements, root); } }
+export { tr, trItem, directionOf } from './drishti_grid-words.js';
