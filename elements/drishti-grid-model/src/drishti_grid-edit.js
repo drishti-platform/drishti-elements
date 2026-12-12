@@ -80,6 +80,7 @@ export function parseCellText(col, text, o) {
   const t = String(text === null || text === undefined ? '' : text).trim(), ed = editorOf(col), L = col.header;
   if (col.parse) { try { return { value: col.parse(t), error: null }; } catch (e) { return { value: undefined, error: e.message }; } }
   if (!t) { return { value: null, error: null }; }
+  if (col.hasCellFormulas && t.charAt(0) === '=') { return { value: t, error: null }; }       // E39: a formula is typed as it is and kept as text; the cell shows its figure
   if (ed === 'number') { const v = parseNumberText(t, o && o.locale); return v === null ? { value: undefined, error: L + ': "' + t + '" is not a number (write 1,250,000, 1.25m or −5k)' } : { value: v, error: null }; }
   if (ed === 'checkbox') {
     if (/^(true|yes|y|1|x|✓|☑)$/i.test(t)) { return { value: true, error: null }; }
@@ -218,7 +219,7 @@ export class GridEditing {
    */
   canEdit(r, c) {
     const g = this.grid, x = g.rowAt(r), col = g.shownColumns()[c];
-    if (!x || x.kind !== 'leaf' || !col || g.pivotMode || g.serverSide || col.valueGetter || col.rowHeader) { return false; }
+    if (!x || x.kind !== 'leaf' || !col || g.pivotMode || g.serverSide || (col.valueGetter && !col.hasCellFormulas) || col.rowHeader) { return false; }
     if (HOLDS.indexOf(this.marks.get(x.id + '\u001f' + col.id)) >= 0) { return false; }
     return typeof col.editable === 'function' ? !!col.editable(x.row, { rowId: x.id, colId: col.id, field: col.field, value: x.row[col.field] }) : !!col.editable;   // the rule sees the row and which cell
   }
