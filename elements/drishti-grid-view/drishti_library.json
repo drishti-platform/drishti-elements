@@ -23,11 +23,12 @@
   },
   "entry": "src/drishti_index.js",
   "indexOrder": 2,
-  "needs": [
-    "grid.clipboard"
-  ],
   "elements": [
     "drishti-grid"
+  ],
+  "needs": [
+    "grid.band",
+    "grid.clipboard"
   ],
   "since": "3.7.0"
 }

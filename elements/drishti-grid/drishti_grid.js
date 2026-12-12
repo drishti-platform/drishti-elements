@@ -2018,8 +2018,9 @@
         this.grid.events.emit('changed', { what: 'edit' });
         return true;
       }
-      paste(text, at) {
-        const g = this.grid, grid = Array.isArray(text) ? text : parseTsv(text), R = g.rowCount(), C = g.shownColumns().length, cells = [], problems = [];
+      paste(text, at) { return this.pasteBlock(parseTsv(text), at); }
+      pasteBlock(grid, at) {
+        const g = this.grid, R = g.rowCount(), C = g.shownColumns().length, cells = [], problems = [];
         if (!grid.length) { return Promise.resolve({ transaction: null, pasted: 0, skipped: 0, problems: [] }); }
         const bw = Math.max.apply(null, grid.map((x) => x.length)), proc = g.o && g.o.clipboard && g.o.clipboard.processCellFromClipboard, seen = new Set();
         let skipped = 0;
@@ -2046,9 +2047,10 @@
         plan.problems.forEach((x) => problems.push(x));
         return this.apply(plan.edits, 'paste').then((tx) => ({ transaction: tx.edits.length ? tx : null, pasted: plan.edits.length, skipped: skipped, problems: problems }));
       }
-      clear(range, source) {
+      clear(range) { return this.clearRanges([range], 'clear'); }
+      clearRanges(ranges, source) {
         const cells = [], seen = new Set();
-        (Array.isArray(range) ? range : [range]).forEach((q) => {
+        ranges.forEach((q) => {
           for (let r = Math.min(q.r1, q.r2); r <= Math.max(q.r1, q.r2); r++) {
             for (let c = Math.min(q.c1, q.c2); c <= Math.max(q.c1, q.c2); c++) { if (!seen.has(r + ':' + c) && this.canEdit(r, c)) { seen.add(r + ':' + c); cells.push({ r: r, c: c, value: null }); } }
           }
@@ -4146,7 +4148,7 @@
     function anyEditable(v) { return !v.model.pivotMode && v.model.shownColumns().some((c) => c.editable); }
     function htmlOf(v, o) {
       const part = provided('grid.clipboard', 'html');
-      if (!part) { need('grid.clipboard', 'html').catch(() => {}); return null; }
+      if (!part) { need('grid.clipboard', 'html').catch(() => {}); /* silent: without the part the copy is text only */ return null; }
       return part.toHtmlTable(v.model.copyBlock(o));
     }
     function copied(v, text, headers, html) {
@@ -4156,7 +4158,7 @@
       let rich = false;
       try {
         if (html && win.ClipboardItem && win.navigator.clipboard && win.navigator.clipboard.write) {
-          win.navigator.clipboard.write([new win.ClipboardItem({ 'text/plain': new win.Blob([text], { type: 'text/plain' }), 'text/html': new win.Blob([html], { type: 'text/html' }) })]).catch(() => {});
+          win.navigator.clipboard.write([new win.ClipboardItem({ 'text/plain': new win.Blob([text], { type: 'text/plain' }), 'text/html': new win.Blob([html], { type: 'text/html' }) })]).catch(() => {}); /* silent: copying is a courtesy, lastCopy holds the text */
           rich = true;
         }
       } catch (err) { rich = false; }
@@ -4170,7 +4172,7 @@
       copied(v, m.copy(), false, htmlOf(v));
       const ranges = m.selection.ranges.length ? m.selection.ranges.slice() : m.navigator.focus ? [{ r1: m.navigator.focus.row, r2: m.navigator.focus.row, c1: m.navigator.focus.col, c2: m.navigator.focus.col }] : [];
       if (!ranges.length || m.pivotMode) { return Promise.resolve(null); }
-      return m.editing.clear(ranges, 'cut').then((res) => {
+      return m.editing.clearRanges(ranges, 'clear').then((res) => {
         const n = res.transaction ? res.transaction.edits.length : 0;
         v.say('Cut ' + n + (n === 1 ? ' cell' : ' cells') + (res.problems.length ? '; ' + res.problems.length + ' kept: ' + res.problems[0].message : ''));
         v.emitView('cut', { cells: n, text: v.lastCopy });
@@ -4709,7 +4711,7 @@
   })();
   /* ---- src/drishti_grid-body.js ---- */
   __m["src/drishti_grid-body.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var h = __lib("drishti-kernel").h, need = __lib("drishti-kernel").need, provided = __lib("drishti-kernel").provided;
     var stateBlock = __lib("drishti-values").stateBlock, showState = __lib("drishti-values").showState, chipList = __lib("drishti-values").chipList, isListValue = __lib("drishti-values").isListValue, isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip;
     var GridPointer = __m["src/drishti_grid-pointer.js"].GridPointer;
     var DENSITIES = __lib("drishti-grid-model").DENSITIES;
@@ -4737,7 +4739,9 @@
         this.empty = stateBlock(doc, 'empty', { overlay: true });
         this.empty.hidden = true;
         this.area.appendChild(this.rows);
-        this.canvas.append(this.head, this.area);
+        this.sticky = h(doc, 'div', { cls: 'dg-sticky', attrs: { 'aria-hidden': 'true' } });      // the group rows above the first row in view (stickyGroups), drawn over the body
+        this.foot = h(doc, 'div', { cls: 'dg-foot', attrs: { role: 'rowgroup' } });               // the rows pinned under the body (pinnedBottomRows)
+        this.canvas.append(this.head, this.area);                      // the sticky and bottom layers join the canvas only when an option asks (a grid without them is as it was)
         this.scroller.append(this.canvas, this.empty);
         this.cfCache = new Map();
         this.openDetails = new Set();    // row indexes whose detail panel is open (closed with the lists when the rows change)
@@ -4864,11 +4868,15 @@
         const rh = vp.rowHeight, hrh = touch ? Math.max(44, rh + 4) : rh + 4;   // a heading is a target a finger can hit on a touch screen (44 px)
         const sp = this.paneSpans(disp);
         const pinned = v.o.pinnedTopRows || [];
+        const bottom = v.o.pinnedBottomRows || [];
         const headH = sp.levels * hrh + pinned.length * rh;
+        const footH = bottom.length * rh;
+        if (bottom.length && !this.foot.parentNode) { this.canvas.appendChild(this.foot); } else if (!bottom.length && this.foot.parentNode) { this.foot.remove(); }
+        if (v.o.stickyGroups && !this.sticky.parentNode) { this.canvas.insertBefore(this.sticky, this.area); } else if (!v.o.stickyGroups && this.sticky.parentNode) { this.sticky.remove(); }
         const W = disp.leftW + disp.centerW + disp.rightW;
         const fitN = v.o.fitRows || (v.o.autoHeight ? (typeof v.o.autoHeight === 'number' ? v.o.autoHeight : 40) : 0);
         if (fitN) { this.fit(headH, rh, W, fitN); }
-        vp.resize(Math.max(1, this.scroller.clientWidth), Math.max(rh, this.scroller.clientHeight - headH));
+        vp.resize(Math.max(1, this.scroller.clientWidth), Math.max(rh, this.scroller.clientHeight - headH - footH));
         vp.setRowCount(m.rowCount());
         vp.scrollTo(this.scroller.scrollTop, this.scroller.scrollLeft);
         this.canvas.style.width = W + 'px';
@@ -4880,7 +4888,7 @@
         const centerShown = disp.center.slice(Math.max(0, cr.first), cr.last + 1);
         const lead = disp.center.length && cr.first > 0 ? disp.offs[cr.first] : 0;
         const trail = disp.center.length ? disp.centerW - disp.offs[Math.min(disp.center.length, cr.last + 1)] : 0;
-        const pkey = [W, lead, trail, cr.first, cr.last, headH, rh, sp.levels, pinned.length, this.version].join('|');
+        const pkey = [W, lead, trail, cr.first, cr.last, headH, rh, sp.levels, pinned.length, bottom.length, this.version].join('|');
         const keep = scrollOnly === true && pkey === this.paintKey && !!this.rowEls;
         this.paintKey = pkey;
         if (!keep) { this.head.textContent = ''; }
@@ -4896,6 +4904,12 @@
           this.head.appendChild(row);
         }
         if (!keep) { pinned.forEach((data, k) => this.head.appendChild(this.pinnedRowEl(data, k, disp, centerShown, lead, trail, rh))); }
+        if (!keep) {
+          this.foot.textContent = '';
+          this.foot.style.height = footH + 'px';
+          bottom.forEach((data, k) => this.foot.appendChild(this.pinnedRowEl(data, k, disp, centerShown, lead, trail, rh, 'bottom')));
+        }
+        this.stickyRows(rows, headH, disp, centerShown, lead, trail, rh, keep);
         this.rows.style.top = rows.offset + 'px';
         this.rows.style.width = W + 'px';
         const focus = m.navigator.focus;
@@ -4929,6 +4943,51 @@
         this.empty.hidden = !why;
         if (why) { showState(this.empty, 'empty', { text: why, overlay: true }); }
         if (v.editor) { v.editor.place(); }
+      }
+      stickyRows(rows, headH, disp, centerShown, lead, trail, rh, keep) {
+        const v = this.view, m = this.model, vp = m.viewport, el = this.sticky;
+        const part = v.o.stickyGroups ? provided('grid.band', 'groups') : null;
+        if (v.o.stickyGroups && !part && !this.bandAsked) {
+          this.bandAsked = true;
+          need('grid.band', 'groups').then(() => this.schedule(), () => {});     // the part loads on first use; a page without it keeps the grid as it was
+        }
+        const top = part && !m.pivotMode ? vp.indexAt(vp.scrollTop) : -1;
+        const chain = part && top > 0 ? part.stickyChain(m, top) : [];
+        const key = chain.join(',') + '|' + this.paintKey + '|' + this.version;
+        if (key === this.stickyKey && keep) { return; }
+        this.stickyKey = key;
+        el.textContent = '';
+        el.style.top = headH + 'px';
+        chain.forEach((i, k) => {
+          const row = this.rowOfIndexEl(i, k, disp, centerShown, lead, trail, rh);
+          el.appendChild(row);
+        });
+        el.style.height = chain.length * rh + 'px';
+      }
+      rowOfIndexEl(i, k, disp, centerShown, lead, trail, rh) {
+        const doc = this.doc, m = this.model;
+        const row = h(doc, 'div', { cls: 'dg-row dg-k-group dg-sticky-row', data: { sticky: String(i) }, style: { height: rh + 'px', top: (k * rh) + 'px' } });
+        const cellOf = (d) => {
+          const num = d.col.type === 'number' && !d.col.rowHeader;
+          const style = { width: d.width + 'px' };
+          if (d.pane === 'left') { style.left = disp.leftOffset[d.i] + 'px'; }
+          if (d.pane === 'right') { style.right = disp.rightOffset[d.i] + 'px'; }
+          return h(doc, 'div', { cls: 'dg-cell dg-' + d.pane + (num ? ' dg-num dg-total' : ''), data: { c: String(d.i) }, style: style },
+            [h(doc, 'span', { cls: 'dg-text', text: m.cellText(i, d.i) })]);
+        };
+        disp.left.forEach((d) => row.appendChild(cellOf(d)));
+        if (lead) { row.appendChild(h(doc, 'div', { cls: 'dg-gap', style: { width: lead + 'px' } })); }
+        centerShown.forEach((d) => row.appendChild(cellOf(d)));
+        if (trail > 0) { row.appendChild(h(doc, 'div', { cls: 'dg-gap', style: { width: trail + 'px' } })); }
+        disp.right.forEach((d) => row.appendChild(cellOf(d)));
+        ['mousedown', 'mouseover', 'dblclick', 'contextmenu'].forEach((t) => row.addEventListener(t, (e) => e.stopPropagation()));    // the grid's pointer work is for its own cells
+        row.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const vp = this.model.viewport;
+          this.scroller.scrollTop = Math.min(vp.rowTop(i), this.scroller.scrollHeight);     // the group's own row comes to the top
+          this.schedule(true);
+        });
+        return row;
       }
       recycle(el) {
         if (this.pool.length < POOL_MAX && el.classList && !el.classList.contains('dg-has-detail')) { this.pool.push(el); }
@@ -4995,9 +5054,9 @@
         box.indeterminate = n > 0 && n < all;
         cell.appendChild(box);
       }
-      pinnedRowEl(data, k, disp, centerShown, lead, trail, rh) {
+      pinnedRowEl(data, k, disp, centerShown, lead, trail, rh, where) {
         const doc = this.doc;
-        const row = h(doc, 'div', { cls: 'dg-row dg-pinned-top', attrs: { role: 'row' }, data: { pinned: String(k) }, style: { height: rh + 'px' } });
+        const row = h(doc, 'div', { cls: 'dg-row dg-pinned-' + (where || 'top'), attrs: { role: 'row' }, data: { pinned: String(k) }, style: { height: rh + 'px' } });
         const cellOf = (d) => {
           const col = d.col, value = getValue(data, col), text = formatValue(value, col, data);
           const style = { width: d.width + 'px' };
@@ -5017,7 +5076,7 @@
         disp.right.forEach((d) => row.appendChild(cellOf(d)));
         row.addEventListener('pointerdown', (e) => {
           const c = e.target.closest('.dg-cell');
-          if (c) { this.model.live.emit('pinnedCellClicked', { pinned: k, col: +c.dataset.c, columnId: this.model.shownColumns()[+c.dataset.c].id, data: data }); }
+          if (c) { this.model.live.emit('pinnedCellClicked', { pinned: k, where: where || 'top', col: +c.dataset.c, columnId: this.model.shownColumns()[+c.dataset.c].id, data: data }); }
         });
         return row;
       }
@@ -5219,7 +5278,8 @@
         const top = this.scroller.scrollTop, room = vp.height;
         const real = vp.rowTop(f.row), tall = vp.heightOf(f.row);
         if (vp.contentHeight() <= vp.maxScrollHeight) {
-          if (real < top) { this.scroller.scrollTop = real; } else if (real + tall > top + room) { this.scroller.scrollTop = real + tall - room; }
+          const x = this.view.o.stickyGroups && !m.pivotMode ? m.rowAt(f.row) : null, cover = x && typeof x.depth === 'number' ? x.depth * rh : 0;
+          if (real - cover < top) { this.scroller.scrollTop = Math.max(0, real - cover); } else if (real + tall > top + room) { this.scroller.scrollTop = real + tall - room; }
         } else if (vp.scrollToRow(f.row) !== null) { this.scroller.scrollTop = vp.scrollTop; }
         const disp = this.view.displayColumns(), d = disp.byIndex[f.col];
         if (d && d.pane === 'center') {
@@ -6477,7 +6537,7 @@
   /* ---- src/drishti_grid-view.js ---- */
   __m["src/drishti_grid-view.js"] = (function () {
     var announce = __lib("drishti-kernel").announce, need = __lib("drishti-kernel").need, provided = __lib("drishti-kernel").provided;
-    var GridModel = __lib("drishti-grid-model").GridModel;
+    var GridModel = __lib("drishti-grid-model").GridModel, parseTsv = __lib("drishti-grid-model").parseTsv;
     var LAYOUTS = __lib("drishti-grid-model").LAYOUTS, DENSITIES = __lib("drishti-grid-model").DENSITIES;
     var GridBody = __m["src/drishti_grid-body.js"].GridBody;
     var WellsView = __m["src/drishti_grid-wells-ui.js"].WellsView;
@@ -6553,8 +6613,8 @@
           if (!html && !t) { return; }
           e.preventDefault();
           const part = html ? provided('grid.clipboard', 'html') : null;
-          if (html && !part) { need('grid.clipboard', 'html').then((p) => this.pasteText((p.parseHtmlTable(html)) || t), () => this.pasteText(t)); return; }
-          this.pasteText((part && part.parseHtmlTable(html)) || t);
+          if (html && !part) { need('grid.clipboard', 'html').then((p) => this.pasteRows(p.parseHtmlTable(html), t), () => this.pasteText(t)); return; }
+          this.pasteRows(part ? part.parseHtmlTable(html) : null, t);
         });
         this.body.scroller.addEventListener('cut', (e) => {
           if (e.target.closest && e.target.closest('.dg-editor')) { return; }
@@ -6642,11 +6702,12 @@
       stopEditing(cancel) { if (cancel) { this.editor.cancel(); return Promise.resolve(false); } return this.editor.commit(null); }
       undo() { return this.model.editing.undo().then((tx) => { this.say(tx ? 'Undone: ' + tx.edits.length + (tx.edits.length === 1 ? ' cell' : ' cells') : 'Nothing to undo'); return tx; }, (e) => { this.say('Not undone: ' + e.message); return null; }); }
       redo() { return this.model.editing.redo().then((tx) => { this.say(tx ? 'Redone: ' + tx.edits.length + (tx.edits.length === 1 ? ' cell' : ' cells') : 'Nothing to redo'); return tx; }, (e) => { this.say('Not redone: ' + e.message); return null; }); }
-      pasteText(text) {
+      pasteText(text) { return this.pasteRows(null, text); }
+      pasteRows(rows, text) {
         const m = this.model, f = m.navigator.focus, gs = m.selection.ranges;
         if (!f && !gs.length) { this.say('Pick a cell to paste into'); return Promise.resolve({ transaction: null, pasted: 0, skipped: 0, problems: [] }); }
         const ats = gs.map((g) => ({ r: Math.min(g.r1, g.r2), c: Math.min(g.c1, g.c2), r2: Math.max(g.r1, g.r2), c2: Math.max(g.c1, g.c2) })), at = ats.length > 1 ? ats : ats.length ? ats[0] : { r: f.row, c: f.col };
-        return m.editing.paste(text, at).then((res) => {
+        return m.editing.pasteBlock(rows || parseTsv(text), at).then((res) => {
           const words = 'Pasted ' + res.pasted + (res.pasted === 1 ? ' cell' : ' cells') + (res.skipped ? '; ' + res.skipped + ' cannot be edited' : '') + (res.problems.length ? '; ' + res.problems.length + ' not valid: ' + res.problems[0].message : '');
           this.say(words);
           return res;

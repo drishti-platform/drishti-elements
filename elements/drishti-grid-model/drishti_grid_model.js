@@ -1304,8 +1304,9 @@
         this.grid.events.emit('changed', { what: 'edit' });
         return true;
       }
-      paste(text, at) {
-        const g = this.grid, grid = Array.isArray(text) ? text : parseTsv(text), R = g.rowCount(), C = g.shownColumns().length, cells = [], problems = [];
+      paste(text, at) { return this.pasteBlock(parseTsv(text), at); }
+      pasteBlock(grid, at) {
+        const g = this.grid, R = g.rowCount(), C = g.shownColumns().length, cells = [], problems = [];
         if (!grid.length) { return Promise.resolve({ transaction: null, pasted: 0, skipped: 0, problems: [] }); }
         const bw = Math.max.apply(null, grid.map((x) => x.length)), proc = g.o && g.o.clipboard && g.o.clipboard.processCellFromClipboard, seen = new Set();
         let skipped = 0;
@@ -1332,9 +1333,10 @@
         plan.problems.forEach((x) => problems.push(x));
         return this.apply(plan.edits, 'paste').then((tx) => ({ transaction: tx.edits.length ? tx : null, pasted: plan.edits.length, skipped: skipped, problems: problems }));
       }
-      clear(range, source) {
+      clear(range) { return this.clearRanges([range], 'clear'); }
+      clearRanges(ranges, source) {
         const cells = [], seen = new Set();
-        (Array.isArray(range) ? range : [range]).forEach((q) => {
+        ranges.forEach((q) => {
           for (let r = Math.min(q.r1, q.r2); r <= Math.max(q.r1, q.r2); r++) {
             for (let c = Math.min(q.c1, q.c2); c <= Math.max(q.c1, q.c2); c++) { if (!seen.has(r + ':' + c) && this.canEdit(r, c)) { seen.add(r + ':' + c); cells.push({ r: r, c: c, value: null }); } }
           }

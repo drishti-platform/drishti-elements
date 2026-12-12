@@ -18,12 +18,12 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 218,912 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 223,544 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-inputs-core`](drishti-inputs-core.md), [`drishti-inputs-forms`](drishti-inputs-forms.md), [`drishti-grid-model`](drishti-grid-model.md), [`drishti-inputs-dates`](drishti-inputs-dates.md), [`drishti-inputs-code`](drishti-inputs-code.md) |
-| Asks the registry for (needs) | `grid.clipboard` |
+| Asks the registry for (needs) | `grid.band`, `grid.clipboard` |
 | Custom elements | `<drishti-grid>` |
 
 ## drishti_grid-fields.js
@@ -1155,7 +1155,18 @@ Pastes tab-separated text (from Excel) at the focus, or fills the selected range
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `text` | `(string\|string[][])` | tab-separated text, or the rows of cells read from an HTML table |
+| `text` | `string` |  |
+
+Returns `Promise&lt;Object&gt;} {transaction, pasted, skipped, problems`.
+
+#### `Grid.pasteRows(rows, text)`
+
+Pastes cells (the rows read from an HTML table, else the tab-separated text) at the focus or over the selected ranges; one transaction.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `rows` | `?string[][]` |  |
+| `text` | `string` | used when rows is null |
 
 Returns `Promise&lt;Object&gt;} {transaction, pasted, skipped, problems`.
 
@@ -1447,6 +1458,8 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[autoHeight]` | `(boolean\|number)` | the host as tall as its rows (a number: up to that many, default 40, then it scrolls), wrapped rows counted at their own height: a short table on a page needs no hand-set height |
 | `[fitRows]` | `number` | the host as tall as its rows, up to this many (then it scrolls): a screen's small table |
 | `[pinnedTopRows]` | `Object[]` | rows kept under the headings as the others scroll (a spreadsheet's header rows): drawn by the columns' formats, classes and renderers, not sorted, filtered or counted; a click is pinnedCellClicked |
+| `[pinnedBottomRows]` | `Object[]` | rows kept under the body as the others scroll (a grand total the server computed, a footer note): drawn as pinnedTopRows are, in the same columns, not sorted, filtered or counted; a click is pinnedCellClicked with where 'bottom' |
+| `[stickyGroups]` | `boolean` | a grouped grid keeps the group rows above the first row in view under the headings (one per level; the grid's own rows, no figure computed; a click scrolls to the group): the part drishti-grid-groups is loaded on first use |
 | `[getRowClass]` | `function(Object): ?string` | more classes for a leaf's row from its data |
 | `[getRowData]` | `function(Object): ?Object&lt;string, *&gt;` | data-* attributes for a leaf's row ({key: 'A-1'}: data-key) |
 | `[chrome=true]` | `boolean` | false: the grid without its layout's chrome (no command line, toolbar, wells or function keys; the status bar and Explain stay), for a small table inside a screen that has its own command line and keys |

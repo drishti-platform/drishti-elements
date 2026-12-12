@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 180,247 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 180,309 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -2503,25 +2503,46 @@ Returns `boolean`: whether there was such a proposal.
 
 #### `GridEditing.paste(text, at)`
 
-Pasted text (tab-separated, or rows of cells already read from an HTML table) from a cell down and right; a block smaller than the range is repeated over it (one value fills it). Several ranges: the block lands in each. Cells that cannot be edited are skipped; values that do not read or are not valid are left out and listed. The grid's clipboard.processCellFromClipboard may change each text. One transaction.
+Pasted text (tab-separated) from a cell down and right; one value over a larger range fills it. Cells that cannot be edited are skipped; values that do not read or are not valid are left out and listed. One transaction.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `text` | `(string\|string[][])` |  |
-| `at` | `({r: number, c: number, r2: number, c2: number}\|Array)` | the focus or the range (r2, c2: its far corner), or several |
+| `text` | `string` |  |
+| `at` | `{r: number, c: number, r2: number, c2: number}` | the focus or the range (r2, c2: its far corner) |
 
 Returns `Promise&lt;{transaction: ?EditTransaction, pasted: number, skipped: number, problems: Array&lt;{r: number, c: number, message: string}&gt;}&gt;`.
 
-#### `GridEditing.clear(range, source)`
+#### `GridEditing.pasteBlock(grid, at)`
+
+A block of cell text (rows of cells, as read from tab-separated text or an HTML table) pasted from a cell down and right; a block smaller than the range is repeated over it. Several ranges: the block lands in each, a cell once. The grid's clipboard.processCellFromClipboard may change each text. Cells that cannot be edited are skipped; values that do not read or are not valid are left out and listed. One transaction.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `grid` | `string[][]` |  |
+| `at` | `Object` | one range {r, c, r2, c2} (its first cell and far corner) or an array of them |
+
+Returns `Promise&lt;Object&gt;} {transaction, pasted, skipped, problems`.
+
+#### `GridEditing.clear(range)`
 
 Empties the editable cells of a range (Delete); a required cell is left as it is and listed.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `range` | `({r1: number, c1: number, r2: number, c2: number}\|Array)` | one range or several (one transaction) |
-| `[source]` | `string` | the transaction's source (default clear; a cut says cut) |
+| `range` | `{r1: number, c1: number, r2: number, c2: number}` |  |
 
 Returns `Promise&lt;{transaction: ?EditTransaction, problems: Array}&gt;`.
+
+#### `GridEditing.clearRanges(ranges, source)`
+
+Empties the editable cells of several ranges as one transaction (a cut: the copy is made first, by the view); a required cell is left as it is and listed.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ranges` | `Object[]` | {r1, c1, r2, c2} each |
+| `[source]` | `string` | the transaction's source (default clear) |
+
+Returns `Promise&lt;Object&gt;} {transaction, problems`.
 
 ## Types of drishti-grid-model
 
@@ -2613,7 +2634,7 @@ An edit transaction.
 | Name | Type | Meaning |
 |---|---|---|
 | `id` | `number` |  |
-| `source` | `('edit'\|'paste'\|'clear'\|'cut'\|'undo'\|'redo'\|'api')` |  |
+| `source` | `('edit'\|'paste'\|'clear'\|'undo'\|'redo'\|'api')` |  |
 | `edits` | `CellEdit[]` |  |
 | `status` | `('applied'\|'proposed'\|'refused'\|'pending')` |  |
 | `proposalId` | `?string` | the four-eyes proposal, when one was made |

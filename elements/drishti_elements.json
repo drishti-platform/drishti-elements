@@ -431,11 +431,12 @@
         "elements/drishti-visual/drishti_bullet-forced.css"
       ],
       "entry": "src/drishti_index.js",
-      "needs": [
-        "grid.clipboard"
-      ],
       "elements": [
         "drishti-grid"
+      ],
+      "needs": [
+        "grid.band",
+        "grid.clipboard"
       ]
     },
     "drishti-tables": {
@@ -677,6 +678,20 @@
       "provides": {
         "grid.clipboard": [
           "html"
+        ]
+      }
+    },
+    "drishti-grid-groups": {
+      "title": "The group display of a grouped grid: sticky group rows (the group rows above the first row in view, one per level, kept under the headings; the grid's own rows, no figure computed here), a lazy part loaded by a grid whose stickyGroups option is on",
+      "summary": "Sticky group rows of a grouped grid (a lazy part)",
+      "requires": [
+        "drishti-kernel"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.band": [
+          "groups"
         ]
       }
     },
