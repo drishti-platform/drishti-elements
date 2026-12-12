@@ -1,0 +1,5 @@
+elements/drishti-grid/src/drishti_grid-view.js   # i10b grid6 E20, E35: the options sideBar, statusPanels, menuItems, cellNotes, overlay and a column tooltip ask for the part drishti-grid-chrome on first use
+elements/drishti-grid/src/drishti_grid-dom.js   # i10b grid6 E35: a menu item with items opens a submenu (a Back item leads up)
+elements/drishti-grid/src/drishti_grid-actions.js   # i10b grid6 E35: the column and cell menus ask the menu hooks for the host's items and run them (hostRun)
+elements/drishti-grid/src/drishti_grid-body.js   # i10b grid6 E35: the paint hooks run after each paint (the notes' marks)
+elements/drishti-grid/src/drishti_columns.js   # i10b grid6 E35: ColumnDef documents tooltip, tooltipField, headerTooltip

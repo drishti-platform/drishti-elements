@@ -1,0 +1,211 @@
+#
+# Drishti Elements
+#
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+# All rights reserved.
+#
+# PROPRIETARY.
+#
+# This file is the proprietary property of Ashutosh Sinha.
+# Copying, use, modification or distribution of this file, via any medium,
+# is not permitted except with the express prior written permission of the
+# copyright holder.
+#
+"""The side bar, status panels, host menu items with submenus, overlays, tooltips and cell notes (grid parity E20, E35) in a real browser, in both Simple
+themes and at a phone width:
+
+* the side bar opens Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (clear one) and a host pane whose cleanup runs on close; Escape closes;
+* status panels (rows, selected, filtered, a host panel), a cell tooltip and a heading tooltip, notes with their mark, tooltip and cell-menu item;
+* the host's column and cell menu items, a submenu two deep and Back by the keys;
+* an overlay (loading, error, custom) covers the rows and goes away; a phone has the side bar under the grid."""
+from pathlib import Path
+
+import pytest
+
+pytestmark = pytest.mark.spread
+
+STATIC = Path(__file__).resolve().parents[1]
+ORIGIN = "http://render.test"
+PAGE = "/tests/support/drishti_grid-chrome.html"
+HEADERS = {"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:"}
+TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".json": "application/json"}
+CSP_JS = ("window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI));")
+READY = "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row')"
+SETTLE = "() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))))"
+M = "window.__harness.grid.model"
+
+
+def router():
+    async def route(r):
+        path = r.request.url[len(ORIGIN):].split("?")[0].split("#")[0]
+        f = STATIC / path[1:] if path.startswith("/") else None
+        if f and f.is_file():
+            headers = {"content-type": TYPES.get(f.suffix, "application/octet-stream")}
+            if f.suffix == ".html":
+                headers.update(HEADERS)
+            return await r.fulfill(status=200, body=f.read_bytes(), headers=headers)
+        return await r.fulfill(status=404, body="")
+    return route
+
+
+async def opened(pg, query=""):
+    await pg.add_init_script(CSP_JS)
+    await pg.goto(ORIGIN + PAGE + query)
+    await pg.wait_for_function(READY, timeout=30000)
+    await pg.evaluate(SETTLE)
+
+
+async def box(pg, sel):
+    return await pg.locator(sel).first.bounding_box()
+
+
+async def drag(pg, src, x, y):
+    b = await box(pg, src)
+    await pg.mouse.move(b["x"] + 14, b["y"] + b["height"] / 2)               # on the label, not on the menu button
+    await pg.mouse.down()
+    await pg.mouse.move(x, y, steps=8)
+    await pg.mouse.up()
+    await pg.evaluate(SETTLE)
+
+
+async def status(pg):
+    return await pg.evaluate("() => (document.querySelector('.dg-toast') || {}).textContent || ''")
+
+
+
+
+
+def head(label):
+    return ".dg-hcell.dg-leaf:has(.dg-hlabel:text-is('%s'))" % label
+
+
+async def toast(pg):
+    return await pg.evaluate("() => (document.querySelector('.dg-toast') || {}).textContent || ''")
+
+
+def test_the_side_bar_columns_filters_and_a_host_pane_in_both_themes(browsers):
+    async def go():
+        for theme in ("simple", "simple-dark"):
+            async with browsers.page(1000, 600, route=router()) as pg:
+                await opened(pg, "?feature=sidebar&theme=" + theme)
+                tabs = await pg.evaluate("() => Array.from(document.querySelectorAll('.dg-sb-tab')).map((b) => b.getAttribute('aria-label'))")
+                assert tabs == ["Columns", "Filters", "Notes"]
+                assert await pg.evaluate("() => document.querySelector('.dg-sb-pane').hidden")
+                await pg.click(".dg-sb-tab[data-pane=columns]")
+                await pg.wait_for_function("() => document.querySelectorAll('.dg-sb-item').length === 6")
+                await pg.click(".dg-sb-item[data-col=BOOK] input[type=checkbox]")                       # hide Book
+                await pg.wait_for_function("() => %s.columns.get('BOOK').hidden" % M)
+                await pg.click(".dg-sb-item[data-col=QTY] .dg-sb-pin >> nth=1")                          # pin Qty right
+                await pg.wait_for_function("() => %s.columns.get('QTY').pinned === 'right'" % M)
+                assert await pg.evaluate("() => document.querySelector('.dg-sb-item[data-col=ID] .dg-sb-pin').disabled") is True, 'a locked column cannot be pinned here either'
+                await pg.fill(".dg-sb-search", "mtm")
+                assert await pg.evaluate("() => document.querySelectorAll('.dg-sb-item').length") == 1
+                await pg.fill(".dg-sb-search", "")
+                before = await pg.evaluate("() => %s.columns.get('ID').width" % M)
+                await pg.click("text=Size to fit")
+                widths = await pg.evaluate("() => %s.columns.visible().filter((c) => !c.rowNumber).map((c) => c.width).reduce((a, b) => a + b, 0)" % M)
+                room = await pg.evaluate("() => document.querySelector('.dg-scroll').clientWidth")
+                assert abs(widths - room) <= 48, (widths, room)                                        # the check column is the rest
+                assert await pg.evaluate("() => %s.columns.get('ID').width" % M) != before
+                await pg.click("text=Autosize all")
+                await pg.click(".dg-sb-tab[data-pane=filters]")
+                assert await pg.evaluate("() => document.querySelector('.dg-sb-empty').textContent") == "No filters"
+                await pg.evaluate("() => %s.setFilterModel({ DESK: { type: 'text', op: 'equals', value: 'FX' } })" % M)
+                await pg.wait_for_function("() => document.querySelector('.dg-sb-item[data-col=DESK]')")
+                await pg.click(".dg-sb-x")
+                await pg.wait_for_function("() => Object.keys(%s.filterModel).length === 0" % M)
+                await pg.click(".dg-sb-tab[data-pane=host]")
+                assert await pg.evaluate("() => document.getElementById('host-text').textContent") == "Host pane for 60 trades"
+                await pg.keyboard.press("Escape")
+                assert await pg.evaluate("() => document.querySelector('.dg-sb-pane').hidden")
+                assert await pg.evaluate("() => window.__harness.hostClosed") == 1, "the host pane's cleanup ran"
+                assert pg.errors == [], pg.errors
+                assert await pg.evaluate("window.__csp") == []
+    browsers.run(go(), timeout=180)
+
+
+def test_the_side_bar_opens_at_the_start_and_a_phone_gets_it_under_the_grid(browsers):
+    async def go():
+        async with browsers.page(390, 700, route=router()) as pg:
+            await opened(pg, "?feature=sidebar&open=columns")
+            assert not await pg.evaluate("() => document.querySelector('.dg-sb-pane').hidden")
+            box = await pg.evaluate("() => { const a = document.querySelector('.dg-scroll').getBoundingClientRect(), b = document.querySelector('.dg-sidebar').getBoundingClientRect(); return [a.bottom, b.top, b.width]; }")
+            assert box[1] >= box[0] - 2 and box[2] <= 392, box
+            assert await pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")
+            await pg.click(".dg-sb-tab[data-pane=columns]")
+            assert await pg.evaluate("() => document.querySelector('.dg-sb-pane').hidden")
+            assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=120)
+
+
+def test_status_panels_tooltips_notes_and_menu_items_in_both_themes(browsers):
+    async def go():
+        for theme in ("simple", "simple-dark"):
+            async with browsers.page(1000, 600, route=router()) as pg:
+                await opened(pg, "?feature=extras&theme=" + theme)
+                text = await pg.evaluate("() => Array.from(document.querySelectorAll('.dg-spanel:not([hidden])')).map((e) => e.textContent)")
+                assert text == ["60 rows", "Grid 60"], text
+                await pg.evaluate("() => %s.selection.selectAll(['Rates-1', 'Rates-2'])" % M)
+                await pg.wait_for_function("() => Array.from(document.querySelectorAll('.dg-spanel:not([hidden])')).some((e) => e.textContent === '2 selected')")
+                # a cell tooltip: Qty over 150 (Rates-16 has 160)
+                await pg.evaluate("() => { document.querySelector('.dg-scroll').scrollTop = 0; }")
+                cell = pg.locator(".dg-cell[data-r='15'][data-c='3']")
+                await cell.scroll_into_view_if_needed()
+                await cell.hover()
+                await pg.wait_for_function("() => { const t = document.querySelector('.dg-celltip'); return t && !t.hidden && t.textContent === 'Large: Rates-16'; }")
+                await pg.mouse.move(5, 5)
+                await pg.wait_for_function("() => document.querySelector('.dg-celltip').hidden")
+                await pg.evaluate("() => { document.querySelector('.dg-scroll').scrollTop = 0; }")
+                hb = pg.locator(head("MTM"))
+                await hb.hover(position={"x": 12, "y": 8})
+                await pg.wait_for_function("() => { const t = document.querySelector('.dg-celltip'); return t && !t.hidden && t.textContent === 'Mark to market'; }")
+                # a note: the corner mark on Rates-1 Qty, its words in the tooltip, and the cell menu adds one
+                await pg.wait_for_function("() => document.querySelectorAll('.dg-has-note').length === 1")
+                await pg.locator(".dg-cell[data-r='0'][data-c='3']").hover()
+                await pg.wait_for_function("() => { const t = document.querySelector('.dg-celltip'); return t && !t.hidden && t.textContent.indexOf('check this') >= 0; }")
+                await pg.locator(".dg-cell[data-r='1'][data-c='3']").click(button="right")
+                await pg.click(".dg-menu-item:has-text('Add a note')")
+                await pg.fill(".dg-menu-input", "second note")
+                await pg.keyboard.press("Enter")
+                await pg.wait_for_function("() => document.querySelectorAll('.dg-has-note').length === 2")
+                assert (await pg.evaluate("() => window.__harness.grid.getNotes()"))["Rates-2"]["QTY"] == "second note"
+                # the host's items, one submenu deep and two
+                await pg.locator(".dg-cell[data-r='2'][data-c='1']").click(button="right")
+                await pg.click(".dg-menu-item:has-text('Host cell')")
+                assert await pg.evaluate("() => window.__harness.said") == "cell Rates-3 DESK"
+                await pg.hover(head("Book"))
+                await pg.click(head("Book") + " .dg-hmenu")
+                await pg.click(".dg-menu-item:has-text('Host column')")
+                items = await pg.evaluate("() => Array.from(document.querySelectorAll('.dg-menu-item')).map((e) => e.textContent)")
+                assert items[0].startswith("↩") or "Host column" in items[0], items
+                await pg.click(".dg-menu-item:has-text('Deeper')")
+                await pg.click(".dg-menu-item:has-text('Deepest')")
+                assert await pg.evaluate("() => window.__harness.said") == "deepest BOOK"
+                await pg.hover(head("Book"))
+                await pg.click(head("Book") + " .dg-hmenu")
+                await pg.click(".dg-menu-item:has-text('Host column')")
+                await pg.keyboard.press("ArrowDown")
+                await pg.keyboard.press("Enter")                                                       # the keys: Back
+                assert await pg.evaluate("() => document.querySelector('.dg-menu-item:has(.dg-menu-label)') !== null")
+                await pg.keyboard.press("Escape")
+                assert pg.errors == [], pg.errors
+                assert await pg.evaluate("window.__csp") == []
+    browsers.run(go(), timeout=180)
+
+
+def test_an_overlay_covers_the_rows_and_goes_away(browsers):
+    async def go():
+        async with browsers.page(390, 700, route=router()) as pg:
+            await opened(pg, "?feature=extras&overlay=loading")
+            assert await pg.evaluate("() => document.querySelector('.dg-overlay-loading .dg-overlay-text').textContent") == "Loading"
+            r = await pg.evaluate("() => { const a = document.querySelector('.dg-overlay').getBoundingClientRect(), b = document.querySelector('.dg-scroll').getBoundingClientRect(); return a.left <= b.left + 1 && a.right >= b.right - 1; }")
+            assert r
+            await pg.evaluate("() => window.__harness.grid.setOverlay('error', { text: 'The server said no' })")
+            assert await pg.evaluate("() => document.querySelector('.dg-overlay').getAttribute('role')") == "alert"
+            await pg.evaluate("() => window.__harness.grid.setOverlay('custom', { render: (el) => { el.setAttribute('data-mine', '1'); } })")
+            assert await pg.evaluate("() => !!document.querySelector('.dg-overlay[data-mine]')")
+            await pg.evaluate("() => window.__harness.grid.setOverlay(null)")
+            assert await pg.evaluate("() => document.querySelectorAll('.dg-overlay').length") == 0
+            assert await pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")
+            assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=120)

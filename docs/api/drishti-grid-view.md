@@ -18,12 +18,12 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 272,188 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 273,670 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-inputs-core`](drishti-inputs-core.md), [`drishti-inputs-forms`](drishti-inputs-forms.md), [`drishti-grid-model`](drishti-grid-model.md), [`drishti-inputs-dates`](drishti-inputs-dates.md), [`drishti-inputs-code`](drishti-inputs-code.md) |
-| Asks the registry for (needs) | `grid.band`, `grid.clipboard`, `grid.fill`, `grid.headings` |
+| Asks the registry for (needs) | `grid.band`, `grid.clipboard`, `grid.fill`, `grid.headings`, `grid.chrome` |
 | Custom elements | `<drishti-grid>` |
 
 ## drishti_grid-fields.js
@@ -1662,6 +1662,11 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[columnGroupsClosed]` | `string[]` | the column groups that start closed (a column's `group` with columnGroupShow columns; the heading has a toggle; the model's columns.setGroupOpen(name, open) does the same by code; kept in the state) |
 | `[headingDrag]` | `boolean` | a column heading is dragged (mouse, pen) to another place, into a pin zone at an edge (pin left, pin right) or onto the group well; Alt+Shift+Left/Right moves the focused cell's column, Alt+Shift+Home / End pins it left / right, Alt+Shift+Down unpins it. A column keeps its place with `lockPosition`, its pin with `lockPinned`, and `movable: false` makes its heading undraggable; the part drishti-grid-headings is loaded on first use |
 | `[groupWell]` | `boolean` | a bar above the grid with a chip per row group: a heading dropped on it groups the rows by that column, a chip's button takes it off |
+| `[sideBar]` | `(boolean\|{panes: Array, open: string})` | a bar at the grid's right edge with panes: Columns (show, hide and pin each column, search, Autosize all, Size to fit), Filters (each active filter in words, cleared one by one) and the host's own (`panes: ['columns', 'filters', {id, label, render(el, ctx)}]`; `open` names the one open at the start); the part drishti-grid-chrome is loaded on first use |
+| `[statusPanels]` | `Array&lt;string\|Object&gt;` | panels in a line under the grid: 'rows', 'selected', 'filtered' or `{id, align: 'left'\|'right', text(ctx)}` (ctx: the grid and its model) |
+| `[menuItems]` | `{column: Array, cell: Array}` | the host's own items of the column menu and the cell menu: `{label, icon, key, run(ctx), disabled(ctx), items: [...]}`; an item with `items` opens a submenu |
+| `[cellNotes]` | `(boolean\|Object)` | notes on cells (true, or the notes `{rowId: {colId: text}}`): a corner mark, the note as the cell's tooltip, "Add or edit a note" in the cell menu; setNote, getNotes |
+| `[overlay]` | `(string\|Object)` | a message over the rows: 'loading', 'error' or 'custom' with `{text, render(el)}`; setOverlay(kind, o) changes it, setOverlay(null) takes it away |
 | `[headingLines=1]` | `number` | the lines (1 to 4) a column heading's text may take: longer text wraps instead of being cut with an ellipsis |
 | `[getRowHeight]` | `function(Object, number): ?number` | the height (px, 16 to 160) of a list row by its record and place; nothing: the density's. The scroll stays exact (client rows, up to 100,000) |
 | `[rowHeightRules]` | `Array&lt;{when: (Object\|Array\|Function), height: number}&gt;` | the same as data: the first rule that holds gives the row's height; a rule is {field, op, value}, a list (all hold), {any: [...]} or {not: rule} |
