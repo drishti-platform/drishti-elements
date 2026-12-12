@@ -16,13 +16,13 @@
 
 # The libraries of Drishti Elements 3.9.0
 
-Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **62 libraries** and 9 old names (each old name is a generated pack of the libraries that replaced it, removed in 3.9.0). A library requires only libraries of a lower layer, so there are 9 layers (0 to 8). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the old names is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
+Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **63 libraries** and 9 old names (each old name is a generated pack of the libraries that replaced it, removed in 3.9.0). A library requires only libraries of a lower layer, so there are 9 layers (0 to 8). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the old names is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
 
 ## Foundation
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 103,369 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 103,612 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
 | [`drishti-icons`](api/drishti-icons.md) | 1 | 182,282 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | 1 | 12,218 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | 1 | 19,463 | Resize handles for panels and tables | `kernel` |
@@ -53,6 +53,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-designer`](api/drishti-designer.md) | 5 | 161,410 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
+| [`drishti-designer-graph`](api/drishti-designer-graph.md) | 6 | 56,343 | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) | `kernel`, `designer`, `graph-core` |
 
 ## Events
 
@@ -77,7 +78,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-clipboard`](api/drishti-grid-clipboard.md) | 1 | 4,798 | HTML table copy and paste of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-fill`](api/drishti-grid-fill.md) | 1 | 12,785 | Fill handle of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-groups`](api/drishti-grid-groups.md) | 1 | 3,252 | Sticky group rows of a grouped grid (a lazy part) | `kernel` |
-| [`drishti-grid-model`](api/drishti-grid-model.md) | 2 | 188,091 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
+| [`drishti-grid-model`](api/drishti-grid-model.md) | 2 | 190,728 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
 | [`drishti-grid-columnar`](api/drishti-grid-columnar.md) | 3 | 18,600 | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-export`](api/drishti-grid-export.md) | 3 | 21,154 | Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part) | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-server`](api/drishti-grid-server.md) | 3 | 16,950 | Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions | `kernel`, `values`, `grid-model`, `data-core` |
@@ -154,13 +155,13 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-core`](api/drishti-core.md) | 3 | 285,379 | Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader | `kernel`, `values`, `visual`, `keys`, `resize`, `app` |
+| [`drishti-core`](api/drishti-core.md) | 3 | 285,622 | Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader | `kernel`, `values`, `visual`, `keys`, `resize`, `app` |
 | [`drishti-data`](api/drishti-data.md) | 4 | 112,454 | One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client | `core`, `data-core`, `data-rdp`, `kernel`, `values` |
 | [`drishti-events`](api/drishti-events.md) | 4 | 201,473 | Events in the page, across tabs and with a server: topics, publish and subscribe, request and reply, streams | `core`, `events-core`, `events-link`, `kernel`, `values` |
 | [`drishti-inputs`](api/drishti-inputs.md) | 5 | 336,099 | Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part | `core`, `inputs-core`, `inputs-dates`, `inputs-code`, `inputs-forms`, `inputs-filters`, `kernel`, `values` |
 | [`drishti-views`](api/drishti-views.md) | 5 | 323,242 | Whole screens from a ViewModel: the specification and its validator, the painter and every kind (tables, dense screens, threads and board, select: multi), live frames, &lt;elements-view&gt;, the builders | `core`, `views-spec`, `views-core`, `views-kinds`, `kernel`, `values`, `visual` |
 | [`drishti-chart`](api/drishti-chart.md) | 6 | 326,073 | One chart spec over ECharts: the general kinds, maps from the world to first-level regions, Explain, export | `core`, `inputs`, `visual`, `chart-core`, `chart-kinds`, `chart-panels`, `chart-vega`, `maps`, `chart-maps`, `kernel`, `values`, `inputs-core` |
-| [`drishti-grid`](api/drishti-grid.md) | 7 | 638,563 | The grid and its pivot: virtual rows, tree data, ranges, editing, live sets, export, an AG Grid-style adapter | `core`, `kernel`, `values`, `inputs`, `chart`, `tables`, `grid-model`, `grid-window`, `grid-view`, `grid-ag`, `grid-live`, `visual`, `kernel`, `keys`, `values`, `inputs-core`, `inputs-forms`, `inputs-dates`, `inputs-code` |
+| [`drishti-grid`](api/drishti-grid.md) | 7 | 641,200 | The grid and its pivot: virtual rows, tree data, ranges, editing, live sets, export, an AG Grid-style adapter | `core`, `kernel`, `values`, `inputs`, `chart`, `tables`, `grid-model`, `grid-window`, `grid-view`, `grid-ag`, `grid-live`, `visual`, `kernel`, `keys`, `values`, `inputs-core`, `inputs-forms`, `inputs-dates`, `inputs-code` |
 | [`drishti-graph`](api/drishti-graph.md) | 8 | 175,025 | Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff | `core`, `inputs`, `grid`, `grid-model`, `grid-view`, `graph-core`, `graph-table`, `kernel`, `values`, `visual`, `inputs-core` |
 | [`drishti-tree`](api/drishti-tree.md) | 8 | 170,343 | Hierarchies as a tree grid, an org chart, a sunburst or an icicle, with measures and an edit mode, and sequence diagrams | `core`, `inputs`, `grid`, `inputs-core`, `grid-view`, `tree-core`, `tree-grid`, `tree-spans`, `tree-decomposition`, `kernel`, `values`, `visual` |
 
@@ -170,16 +171,16 @@ The libraries a page asks for, with everything they require (each once; the vend
 
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
-| Nothing but the kernel | `kernel` | 103,369 bytes | 1 |
-| A grid | `grid-view` | 933,972 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,109,891 bytes | 13 |
-| A chart | `chart-core` | 450,663 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 398,242 bytes | 5 |
-| A network | `graph-core` | 467,792 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 514,571 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 554,308 bytes + ECharts | 7 |
-| In-page events | `events-core` | 262,418 bytes | 3 |
-| The designer | `designer` | 770,627 bytes | 10 |
+| Nothing but the kernel | `kernel` | 103,612 bytes | 1 |
+| A grid | `grid-view` | 936,852 bytes | 10 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,112,771 bytes | 13 |
+| A chart | `chart-core` | 450,906 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 398,485 bytes | 5 |
+| A network | `graph-core` | 468,035 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 514,814 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 554,551 bytes + ECharts | 7 |
+| In-page events | `events-core` | 262,661 bytes | 3 |
+| The designer | `designer` | 770,870 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

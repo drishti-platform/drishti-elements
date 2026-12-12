@@ -25,6 +25,7 @@ Use it to build a design surface: the layout canvas over a layout model, the com
 | Library | What it is |
 |---|---|
 | [`drishti-designer`](../api/drishti-designer.md) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell |
+| [`drishti-designer-graph`](../api/drishti-designer-graph.md) | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) |
 
 Each library's layer, size and requirements are in [LIBRARIES.md](../LIBRARIES.md); every public name, with its words, is on the library's page and in the [searchable reference](../../gallery/drishti_reference.html).
 
@@ -50,6 +51,7 @@ Each link opens the gallery's Documentation page on the example, running; every 
 |---|---|---|
 | [A designer from the kit](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples) | The designer shell (Visual, YAML or both; versions, Validate, Preview, History, Impact, Propose for review) in its three layouts, with the palette, the layout canvas, the inspector, the outline and the YAML pane kept in step both ways. | [Studio (the default)](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=0), [Side by side](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=1), [Terminal](../../gallery/drishti_gallery.html#mode=docs&c=designer-kit&tab=examples&ex=2) |
 | [A flow canvas](../../gallery/drishti_gallery.html#mode=docs&c=flow-canvas&tab=examples) | A screen laid out in two columns: panels in order with a span in columns; drag one by its heading to a place in either column, Alt+arrows move it, Shift+arrows size it, Ctrl+Z takes it back. | [Main and side columns](../../gallery/drishti_gallery.html#mode=docs&c=flow-canvas&tab=examples&ex=0) |
+| [A formation on the graph canvas](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=examples) | Roles, a board and a topic as nodes with typed ports; messages as directed edges. Drag a node by its head, drag from a port to another port, drag an end of the selected connection, drag a kind from the palette. By keyboard: arrows pick the next node, C connects (source port, target node, target port), E walks a node's connections, R and Shift+R move an end, Alt+arrows move, Ctrl+Shift+arrows align, L arranges, Delete deletes, Ctrl+Z and Ctrl+Y undo and redo. A host lint marks nodes and connections by id. Every change tells the host the operation (see the log). | [Studio](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=examples&ex=0) |
 
 ## Where to go on
 
