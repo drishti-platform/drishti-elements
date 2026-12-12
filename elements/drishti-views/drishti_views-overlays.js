@@ -44,7 +44,14 @@
       fileFailed: 'The file could not be kept',
       fileNoHost: 'This page does not take files',
       fileClear: 'Remove the file',
-      menuOf: '{label} menu'
+      menuOf: '{label} menu',
+      cardDrill: 'Drill through',
+      cardFilter: 'Filter page',
+      cardClose: 'Close',
+      cardFailed: 'This could not be shown',
+      bookmarkNone: 'No saved views',
+      bookmarkSave: 'Save current view',
+      bookmarkNew: 'View {n}'
     });
     return { "OVERLAY_WORDS": OVERLAY_WORDS };
   })();
@@ -203,7 +210,7 @@
       iconInto(ctx, s, 'x');
       return s;
     }
-    return { "MAX_OPEN": MAX_OPEN, "OverlayManager": OverlayManager };
+    return { "TABBABLE": TABBABLE, "MAX_OPEN": MAX_OPEN, "OverlayManager": OverlayManager };
   })();
   /* ---- src/drishti_overlays-answer.js ---- */
   __m["src/drishti_overlays-answer.js"] = (function () {
@@ -266,6 +273,109 @@
       return { effects: done.ran, problems: [], state: handle.state.values(), outcome: String(a.outcome || 'sent') };
     }
     return { "noticeEl": noticeEl, "answer": answer, "apply": apply };
+  })();
+  /* ---- src/drishti_overlays-card.js ---- */
+  __m["src/drishti_overlays-card.js"] = (function () {
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, isObject = __lib("drishti-kernel").isObject;
+    var say = __lib("drishti-views-core").say;
+    var list = __lib("drishti-kernel").asList;
+    var TABBABLE = __m["src/drishti_overlays-manager.js"].TABBABLE;
+    const NARROW = 640;
+    const GAP = 8;
+    function markCard(handle, spec) {
+      const ctx = handle.ctx, doc = ctx.doc, view = doc.defaultView || window, mark = isObject(spec.mark) ? spec.mark : {};
+      if (handle.openMark) { handle.openMark.close('replaced'); }
+      const sheet = spec.sheet === true || (spec.sheet !== false && view.innerWidth <= NARROW);
+      const hid = ctx.uid('card-t'), before = handle.ovl ? handle.ovl.focused() : (spec.anchor && spec.anchor.focus ? spec.anchor : null);
+      const title = h(doc, 'h2', { cls: 'dv-card-title', text: String(spec.title || ''), attrs: { id: hid } });
+      const sub = mark.label !== undefined || mark.value !== undefined ? h(doc, 'p', { cls: 'dv-card-mark', text: (mark.field ? mark.field + ': ' : '') + String(mark.label !== undefined ? mark.label : mark.value) }) : null;
+      const body = h(doc, 'div', { cls: 'dv-card-body', attrs: { 'aria-busy': 'true' } });
+      const row = h(doc, 'div', { cls: 'dv-card-actions' });
+      const el = h(doc, 'div', { cls: 'dv-card ' + (sheet ? 'dv-card-sheet' : 'dv-card-anchored'), attrs: { role: 'dialog', 'aria-modal': sheet ? 'true' : 'false', 'aria-labelledby': hid, 'data-card': String(spec.id || ''),
+        'data-mark': mark.value === undefined ? null : String(mark.value), tabindex: '-1' } }, [title, sub, body, row]);
+      const scrim = sheet ? h(doc, 'div', { cls: 'dv-card-scrim', on: { click: () => close('dismiss') } }) : null;
+      const frames = new Map();
+      let closed = false;
+      const act = (id, extra) => {
+        const done = Object.assign({ id: id, card: String(spec.id || ''), mark: mark }, extra || {});
+        handle.emit('card', done);
+        if (typeof spec.onAction === 'function') { try { spec.onAction(done); } catch (e) { handle.emit('error', { code: 'view.card', error: e }); } }
+      };
+      const button = (id, label, primary, run) => buttonEl(doc, { cls: 'dv-btn dv-card-btn' + (primary ? ' dv-card-primary' : ''), text: label, attrs: { 'data-card-action': id },
+        on: { click: () => { close(id); run(); } } });
+      if (isObject(spec.drill) && spec.drill.page) {
+        row.appendChild(button('drill', say(ctx.messages, 'cardDrill'), true, () => {
+          const d = { page: String(spec.drill.page), field: spec.drill.field || mark.field || null, value: mark.value === undefined ? null : mark.value };
+          act('drill', d);
+          handle.runHost('analytic.goto-page', d, { panel: null, trigger: 'card' });
+        }));
+      }
+      if (typeof spec.onFilter === 'function') { row.appendChild(button('filter', say(ctx.messages, 'cardFilter'), false, () => { act('filter'); spec.onFilter(mark); })); }
+      row.appendChild(button('close', say(ctx.messages, 'cardClose'), false, () => {}));
+      function place() {
+        if (sheet) { return; }
+        const a = spec.anchor, r = a && a.getBoundingClientRect ? a.getBoundingClientRect() : { left: (a && a.x) || 0, top: (a && a.y) || 0, width: (a && a.width) || 0, height: (a && a.height) || 0 };
+        const w = el.offsetWidth || 320, hh = el.offsetHeight || 200, vw = view.innerWidth, vh = view.innerHeight;
+        let x = r.left + r.width + GAP, y = r.top;
+        if (x + w > vw - GAP) { x = r.left - w - GAP; }                          // no room to the right: to the left of the mark
+        if (x < GAP) { x = Math.max(GAP, Math.min(r.left, vw - w - GAP)); y = r.top + r.height + GAP; }   // neither: under the mark
+        y = Math.max(GAP, Math.min(y, vh - hh - GAP));
+        el.style.left = Math.round(x) + 'px';
+        el.style.top = Math.round(y) + 'px';
+      }
+      const away = (e) => { if (!el.contains(e.target) && !(spec.anchor && spec.anchor.contains && spec.anchor.contains(e.target))) { close('dismiss'); } };
+      const keys = (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close('dismiss'); return; }
+        if (e.key !== 'Tab' || !sheet) { return; }
+        const all = Array.from(el.querySelectorAll(TABBABLE)).filter((x) => x.getClientRects().length);
+        if (!all.length) { e.preventDefault(); el.focus(); return; }
+        const root = el.getRootNode(), now = root && root.activeElement, first = all[0], last = all[all.length - 1];
+        if (e.shiftKey && (now === first || now === el)) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && now === last) { e.preventDefault(); first.focus(); }
+      };
+      const layer = handle.ovl.root();
+      function close(by) {
+        if (closed) { return; }
+        closed = true;
+        if (handle.openMark === api) { handle.openMark = null; }
+        doc.removeEventListener('pointerdown', away, true);
+        doc.removeEventListener('keydown', keys, true);
+        frames.forEach((f) => { f.dispose(); });
+        frames.clear();
+        el.remove();
+        if (scrim) { scrim.remove(); }
+        if (before && before.focus && before.isConnected !== false) { before.focus(); }
+        handle.emit('card', { id: 'closed', card: String(spec.id || ''), by: by || 'close', mark: mark });
+      }
+      const api = { el: el, close: close };
+      handle.openMark = api;
+      if (scrim) { layer.appendChild(scrim); }
+      layer.appendChild(el);
+      place();
+      doc.addEventListener('keydown', keys, true);
+      if (!sheet) { setTimeout(() => { if (!closed) { doc.addEventListener('pointerdown', away, true); } }, 0); }
+      const first = row.querySelector('button');
+      (first || el).focus();
+      const draw = (got) => {
+        if (closed) { return; }
+        if (isObject(got) && typeof got.title === 'string' && got.title) { title.textContent = got.title; }
+        list(isObject(got) ? got.panels : got).filter(isObject).forEach((p) => {
+          const f = ctx.frame(ctx, p);
+          frames.set(String(p.id), f);
+          body.appendChild(f.element);
+        });
+        body.removeAttribute('aria-busy');
+        place();
+      };
+      const asked = typeof spec.ask === 'function' ? Promise.resolve().then(() => spec.ask(mark)) : Promise.resolve({ panels: spec.panels });
+      return asked.then((got) => { draw(got); return api; }, (e) => {
+        handle.emit('error', { code: 'view.card', error: e });
+        body.textContent = say(ctx.messages, 'cardFailed');
+        body.removeAttribute('aria-busy');
+        place();
+        return api;
+      });
+    }
+    return { "markCard": markCard };
   })();
   /* ---- src/drishti_overlays-fields.js ---- */
   __m["src/drishti_overlays-fields.js"] = (function () {
@@ -373,6 +483,59 @@
     }
     return { "menu": menu };
   })();
+  /* ---- src/drishti_overlays-star.js ---- */
+  __m["src/drishti_overlays-star.js"] = (function () {
+    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, isObject = __lib("drishti-kernel").isObject;
+    var say = __lib("drishti-views-core").say;
+    var list = __lib("drishti-kernel").asList;
+    const OPEN = new WeakMap();
+    function starMenu(handle, button, spec) {
+      if (OPEN.has(button)) { OPEN.get(button)('toggle'); return; }
+      const ctx = handle.ctx, doc = ctx.doc, root = button.getRootNode ? button.getRootNode() : doc, saved = list(spec.list).filter((b) => isObject(b) && typeof b.name === 'string');
+      const ul = h(doc, 'ul', { cls: 'dv-menu dv-star-menu', attrs: { role: 'menu', 'aria-label': say(ctx.messages, 'bookmarks') } });
+      const item = (label, attrs, run, cls) => {
+        const b = buttonEl(doc, { cls: 'dv-menu-item' + (cls ? ' ' + cls : ''), text: label, attrs: Object.assign({ role: 'menuitem', tabindex: '-1' }, attrs) });
+        b.addEventListener('click', () => { close(true); run(); });
+        ul.appendChild(h(doc, 'li', { attrs: { role: 'none' } }, [b]));
+        return b;
+      };
+      const items = saved.map((b) => item(b.label || b.name, { 'data-bookmark': b.name, role: 'menuitemradio', 'aria-checked': spec.current === b.name ? 'true' : 'false' }, () => {
+        handle.emit('bookmark', { action: 'apply', name: b.name });
+        if (typeof spec.onApply === 'function') { spec.onApply(b.name); } else { handle.runHost('analytic.apply-bookmark', { name: b.name }, { panel: null, trigger: 'bookmark' }); }
+      }, spec.current === b.name ? 'dv-star-on' : ''));
+      if (!saved.length) { ul.appendChild(h(doc, 'li', { cls: 'dv-star-none', text: say(ctx.messages, 'bookmarkNone'), attrs: { role: 'none' } })); }
+      if (spec.save) {
+        const sv = item('+ ' + say(ctx.messages, 'bookmarkSave'), { 'data-bookmark-save': '' }, () => {
+          const out = { name: say(ctx.messages, 'bookmarkNew', { n: saved.length + 1 }), state: handle.state.values() };
+          handle.emit('bookmark', { action: 'save', name: out.name, state: out.state });
+          if (typeof spec.onSave === 'function') { spec.onSave(out); }
+        }, 'dv-star-save');
+        items.push(sv);
+      }
+      const move = (to) => { if (items.length) { items[(to + items.length) % items.length].focus(); } };
+      ul.addEventListener('keydown', (e) => {
+        const at = items.findIndex((x) => x === (root.activeElement || doc.activeElement));
+        if (e.key === 'ArrowDown') { e.preventDefault(); move(at + 1); } else if (e.key === 'ArrowUp') { e.preventDefault(); move(at < 0 ? -1 : at - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); move(0); } else if (e.key === 'End') { e.preventDefault(); move(-1); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } else if (e.key === 'Tab') { close(false); }
+      });
+      const away = (e) => { if (!ul.contains(e.target) && e.target !== button && !button.contains(e.target)) { close(false); } };
+      function close(refocus) {
+        if (refocus === 'toggle') { refocus = true; }
+        root.removeEventListener('pointerdown', away, true);
+        ul.remove();
+        OPEN.delete(button);
+        button.setAttribute('aria-expanded', 'false');
+        if (refocus) { button.focus(); }
+      }
+      OPEN.set(button, close);
+      button.parentNode.appendChild(ul);
+      button.setAttribute('aria-expanded', 'true');
+      root.addEventListener('pointerdown', away, true);
+      if (items.length) { items[0].focus(); } else { ul.setAttribute('tabindex', '-1'); ul.focus(); }
+    }
+    return { "starMenu": starMenu };
+  })();
   /* ---- src/drishti_overlays.js ---- */
   __m["src/drishti_overlays.js"] = (function () {
     var OVERLAY_WORDS = __m["src/drishti_overlays-words.js"].OVERLAY_WORDS;
@@ -380,11 +543,13 @@
     var answer = __m["src/drishti_overlays-answer.js"].answer, apply = __m["src/drishti_overlays-answer.js"].apply, noticeEl = __m["src/drishti_overlays-answer.js"].noticeEl;
     var prepare = __m["src/drishti_overlays-fields.js"].prepare;
     var menu = __m["src/drishti_overlays-menu.js"].menu;
+    var markCard = __m["src/drishti_overlays-card.js"].markCard;
+    var starMenu = __m["src/drishti_overlays-star.js"].starMenu;
     var provide = __lib("drishti-kernel").provide;
     const OVERLAYS_PART = 'overlays';
     function overlays(handle) { return new OverlayManager(handle); }
     provide('views.part', 'overlays', 'drishti-views-overlays');
-    return { "OVERLAY_WORDS": OVERLAY_WORDS, "OverlayManager": OverlayManager, "answer": answer, "apply": apply, "noticeEl": noticeEl, "prepare": prepare, "menu": menu, "OVERLAYS_PART": OVERLAYS_PART, "overlays": overlays };
+    return { "OVERLAY_WORDS": OVERLAY_WORDS, "OverlayManager": OverlayManager, "answer": answer, "apply": apply, "noticeEl": noticeEl, "prepare": prepare, "menu": menu, "markCard": markCard, "starMenu": starMenu, "OVERLAYS_PART": OVERLAYS_PART, "overlays": overlays };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-overlays", version: "3.9.0" }, __m["src/drishti_overlays.js"]));
   });

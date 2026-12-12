@@ -18,7 +18,7 @@
 
 The painter of views: paint and its handle, the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order), the cells, the state and the patches, the controls and the forms, the datasets, the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the registry of panel kinds (the kinds of words and the form are its own)
 
-Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability stable, since 3.7.0, bundle 208,029 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability stable, since 3.7.0, bundle 209,489 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -524,6 +524,39 @@ Closes an overlay (the effect {do: close, overlay?}); with none named, the one o
 | `[id]` | `string` |  |
 
 Returns `Promise&lt;boolean&gt;`: whether one was closed.
+
+#### `ViewHandle.markCard(spec)`
+
+Opens the card of a mark (contract 1.6 `tooltip`, `drill-to`): a bottom sheet on a phone, a card anchored to the mark on a wide screen, over the view. Its panels are the tooltip page's, asked of the host's server (spec.ask) or given (spec.panels); buttons Drill through (spec.drill {page, field}: runs the host effect analytic.goto-page), Filter page (only with spec.onFilter) and Close; Escape closes it and gives the focus back. One card at a time.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `spec` | `{id?: string, title: string, mark?: Object, anchor?: Object, sheet?: boolean, ask?: function(Object): Promise&lt;Object&gt;, panels?: Object[], drill?: Object, onFilter?: function(Object): *, onAction?: function(Object): *}` |  |
+
+Returns `Promise&lt;{el: HTMLElement, close: function(string=): void}&gt;`.
+
+#### `ViewHandle.starMenu(button, spec)`
+
+Opens (or closes) the star menu of a page's bookmarks under a button.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `button` | `HTMLElement` |  |
+| `spec` | `Object` |  |
+
+Returns `Promise&lt;void&gt;`.
+
+#### `ViewHandle.runHost(action, withArgs, where)`
+
+Hands a host effect to the host (options.host.run and the `host` event) as an effect of the view runs one; Elements runs nothing itself.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `action` | `string` |  |
+| `[withArgs]` | `Object` |  |
+| `[where]` | `Object` |  |
+
+Returns `Promise&lt;void&gt;`.
 
 #### `ViewHandle.controlQuery()`
 

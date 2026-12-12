@@ -1,0 +1,1 @@
+elements/drishti-views/src/drishti_overlays-words.js   # i10b E5-3: the words of the card of a mark and of the star menu (cardDrill, cardFilter, cardClose, cardFailed, bookmarkNone, bookmarkSave, bookmarkNew)

@@ -100,8 +100,8 @@
         "elements/drishti-views/drishti_views-overlays.css"
       ],
       "budget": {
-        "js": 28000,
-        "css": 5600
+        "js": 39000,
+        "css": 8200
       },
       "alias": [
         "drishti-views-overlays"
@@ -123,7 +123,7 @@
   },
   "indexOrder": 9,
   "budget": {
-    "js": 329000
+    "js": 331000
   },
   "legacy": [
     "drishti-views-spec",

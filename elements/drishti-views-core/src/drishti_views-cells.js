@@ -79,6 +79,7 @@ export const MESSAGES = Object.freeze({
   fold: 'Fold {title}',
   unfold: 'Open {title}',
   keys: 'Function keys',
+  bookmarks: 'Bookmarks',
   divider: 'Divider between {a} and {b}: drag, or use the arrow keys',
   moreEvents: '{count} earlier events not shown',
   moreRows: '{count} more rows',
