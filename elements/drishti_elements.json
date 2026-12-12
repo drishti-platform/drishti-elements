@@ -860,6 +860,20 @@
         ]
       }
     },
+    "drishti-grid-words": {
+      "title": "The grid's words: the table of every fixed label the grid says (keyed by its English text), a pseudo-locale that marks what is not translated or does not fit, and sample French and Arabic locales; a lazy part",
+      "summary": "The grid's word table, pseudo-locale and sample locales (a lazy part)",
+      "requires": [
+        "drishti-kernel"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.words": [
+          "words"
+        ]
+      }
+    },
     "drishti-events-core": {
       "title": "Events in the page and across tabs: topics with wildcards, publish and subscribe, request and reply, streams as async iterators, typed topics and checked kinds, routes between the page and its tabs, the frame protocol, flow control into a grid, metrics, the trace and one clock for every timer",
       "summary": "Events in the page and across tabs: topics, publish and subscribe, request and reply, streams",

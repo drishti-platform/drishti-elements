@@ -1,0 +1,6 @@
+elements/drishti-grid/src/drishti_grid-body.js   # i10b grid7 E37: RTL (the pins on the other side, the scroll position counted from the right)
+elements/drishti-grid/src/drishti_grid-floating.js   # i10b grid7 E37: RTL pins in the floating row
+elements/drishti-grid/src/drishti_grid-pointer.js   # i10b grid7 E37: the resize drag follows the direction
+elements/drishti-grid/src/drishti_grid-view.js   # i10b grid7 E37: the direction and the words of a message
+elements/drishti-grid/src/drishti_grid-shell.js   # i10b grid7 E37: the root's dir, the function keys' words
+elements/drishti-grid/src/drishti_grid-dom.js   # i10b grid7 E37: a menu says its labels in the language and reads in the grid's direction

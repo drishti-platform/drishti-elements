@@ -17,6 +17,19 @@
 
 Each section names the options and methods; the exact types and words are on the library's page ([`drishti-grid-model`](../api/drishti-grid-model.md), [`drishti-grid-view`](../api/drishti-grid-view.md) and the lazy parts in the table above). A grid that does not write an option is drawn as it was without it. The grid computes no figure that a server owns: a total, a group figure or a percentile the server gives is shown as given.
 
+### Which lazy part a feature loads
+
+A grid pays only for what it uses. Each part below is a library the grid asks for by name the first time the option or action needs it; a page that packs its libraries (see [USING.md](../USING.md#pick-libraries-two-files)) lists them, or packs with `--with-uses`.
+
+| Feature | Option or action | Part (point) |
+|---|---|---|
+| Pivot in a worker on the columnar model | `rowModel: 'columnar'`, a pivot of 100,000 rows or more | `drishti-grid-columnar` (the data worker's `pivot` op) |
+| Charts: range, pivot, cross-filter | `charts`, F7 | `drishti-grid-charts` (`grid.charts`) |
+| Master-detail panels | `detail` | `drishti-grid-detail` (`grid.detail`) |
+| Calculated columns and cell formulas | a column's `formula`, `cellFormulas` | `drishti-grid-formula` (`grid.formula`) |
+| Styled workbook, CSV options, PDF, print | Export menu, `exportWorkbook`, `exportPdf`, `printGrid` | `drishti-grid-export` (`grid.export`) |
+| Word table, pseudo-language, sample locales | `need('grid.words', 'words')` | `drishti-grid-words` (`grid.words`) |
+
 ### Groups, footers and totals
 
 - `stickyGroups` keeps the group rows above the first row in view (one per level, the outermost first) under the headings; a click on one scrolls to its group. It loads the lazy part `drishti-grid-groups` the first time it is set.
@@ -50,6 +63,10 @@ A column with `formula: 'NOTIONAL * RATE / 10000'` is a calculated column: read 
 ### Print layout and PDF
 
 The Export menu has **PDF of the grid as shown** and **Print the grid**; in code `model.exportPdf(setup)` gives the PDF bytes, `model.printGrid(setup)` the print document (an HTML string; with `dialog: true` the browser's print dialog) and `model.printLayout(setup)` the page layout (how many pages, which rows and columns on each). The page setup is the grid option `printSetup` (or the argument): `paper` (a3, a4, a5, letter, legal, tabloid), `orientation` (portrait or landscape; a table of more than seven columns is landscape unless told), `margins` (mm, a number or `{top, right, bottom, left}`), `fit` (`'width'`, the default: a wide table is shrunk to the page, not below 40 percent; `'none'`: its columns are split into bands over several pages with the first column repeated; or a scale from 0.4 to 2), `fontSize` (pt), `repeatHeader` (the heading row on every page), `gridlines`, `zebra`, `title`, `header` and `footer` (`{left, center, right}` with `{page}`, `{pages}`, `{title}` and `{date}`; the footer is the title and "Page n of N" unless set), `dir` (`'rtl'` mirrors the columns). A print and a PDF read the same table as the CSV and Excel exports (the columns and rows as shown, with their named formats, group and total rows in bold, the first column indented by its level) and the same pagination. The PDF is written here (PDF 1.4, the standard Helvetica fonts, text and rules; a character the font lacks is printed as ?), so it needs no library and no server; the part is drishti-grid-export, loaded on first use.
+
+### Words and direction
+
+The grid says its fixed labels (menu items, headings, notes, reasons, the function keys, the status messages) through the kernel's words hook, with the English text itself as the key (`grid:Sort ascending`). A page that never sets a language sees English, unchanged; `setLanguage('fr')` after a locale library has called `defineWords('fr', table)` makes the next menu say its labels in French, and a label the table lacks stays English. The lazy part drishti-grid-words (`need('grid.words', 'words')`) carries the word table (`table`: every fixed label, kept equal to the sources by a guard test), a pseudo-language (`use('pseudo')`: accented letters in `[!! ... !!]`, a third longer, `{places}` kept, so a label still plain was not said through the table and a label that does not fit shows at once) and sample French and Arabic locales (`use('fr')`, `use('ar')`). Direction is the option `dir`: `'ltr'`, `'rtl'`, or `'auto'` (the default: the nearest `dir` attribute, then the page's, then the language, so `ar`, `he`, `fa` and `ur` read right to left). In an RTL grid the root and its menus carry `dir=rtl`, the columns flow from the right, a column pinned at the start stays on the right while the body scrolls, the resize handle is on the left edge of a heading, numbers align to the end, and the side panels, margins and borders mirror; `grid.rtl` says which it is.
 
 ### Filters
 

@@ -85,8 +85,8 @@ export function floatingRow(body, disp, centerShown, lead, trail, hrh) {
   const cell = (d) => {
     const col = d.col, set = m.filterModel[col.id];
     const style = { width: d.width + 'px' };
-    if (d.pane === 'left') { style.left = disp.leftOffset[d.i] + 'px'; }
-    if (d.pane === 'right') { style.right = disp.rightOffset[d.i] + 'px'; }
+    if (d.pane === 'left') { style[view.rtl ? 'right' : 'left'] = disp.leftOffset[d.i] + 'px'; }
+    if (d.pane === 'right') { style[view.rtl ? 'left' : 'right'] = disp.rightOffset[d.i] + 'px'; }
     const own = text[col.id] !== undefined && set;                          // the text the person typed, while its filter is the model's
     const el = h(doc, 'div', { cls: 'dg-fcell dg-' + d.pane + (set ? ' dg-fset' : ''), attrs: { role: 'gridcell', 'aria-colindex': String(d.i + 1) }, data: { c: String(d.i) }, style: style });
     if (d === first && (any || col.rowNumber)) {
