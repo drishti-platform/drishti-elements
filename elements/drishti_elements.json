@@ -662,14 +662,16 @@
       ]
     },
     "drishti-linked": {
-      "title": "Linked and live, the headless part: one columnar frame per page (views over shared columns), typed selection contexts, the one coordinator that applies the other panels' brushes and asks the server for every figure again, the page clock (as-of follow, fixed or a date) and the partial, thinned and stale marks",
-      "summary": "The page frame, selection contexts, the re-ask coordinator, the page clock and the answer marks (no drawing)",
+      "title": "Linked and live: one columnar frame per page (views over shared columns), typed selection contexts, the one coordinator that applies the other panels' brushes and asks the server for every figure again, the page clock (as-of follow, fixed or a date), the partial, thinned and stale marks, and the marks drawn as pills with popovers (the linked painter a view takes)",
+      "summary": "The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views)",
       "requires": [
         "drishti-kernel",
         "drishti-values",
         "drishti-data-core"
       ],
-      "css": [],
+      "css": [
+        "elements/drishti-linked/drishti_linked.css"
+      ],
       "entry": "src/drishti_index.js"
     },
     "drishti-data": {

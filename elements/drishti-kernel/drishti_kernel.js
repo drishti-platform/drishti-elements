@@ -368,7 +368,7 @@
         "drishti-tree-sequence": {"entry": "drishti-tree-sequence/src/drishti_sequence.js", "requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-tree-core", "drishti-tree-spans"], "css": ["elements/drishti-tree-sequence/drishti_tree-sequence.css"], "provides": {"tree.part": ["sequence"]}},
         "drishti-tree-spans": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-tree-core"], "css": ["elements/drishti-tree-spans/drishti_tree-spans.css"]},
         "drishti-designer": {"requires": ["drishti-kernel", "drishti-values", "drishti-keys", "drishti-inputs-core", "drishti-inputs-forms", "drishti-inputs-code", "drishti-tree-core"], "css": ["elements/drishti-designer/drishti_designer.css"]},
-        "drishti-linked": {"requires": ["drishti-kernel", "drishti-values", "drishti-data-core"]},
+        "drishti-linked": {"requires": ["drishti-kernel", "drishti-values", "drishti-data-core"], "css": ["elements/drishti-linked/drishti_linked.css"]},
         "drishti-data": {"requires": ["drishti-core", "drishti-data-core", "drishti-data-rdp", "drishti-kernel", "drishti-values"], "legacy": ["drishti-data-core", "drishti-data-rdp"]},
         "drishti-data-core": {"requires": ["drishti-kernel", "drishti-values"]},
         "drishti-data-rdp": {"requires": ["drishti-kernel", "drishti-values", "drishti-data-core"]},
@@ -1369,13 +1369,19 @@
   __m["src/drishti_link.js"] = (function () {
     var sharedBus = __m["src/drishti_events.js"].bus;
     var selectionTopic = __m["src/drishti_topics.js"].selectionTopic;
+    let seq = 0;
     function linkGrid(grid, o) {
-      const model = grid && grid.model ? grid.model : grid, b = (o && o.bus) || sharedBus, channel = o && o.channel;
+      const model = grid && grid.model ? grid.model : grid, b = (o && o.bus) || sharedBus, channel = o && o.channel, co = (o && o.coordinator) || null;
       if (!model || !model.events || !model.selection) { throw new Error('linkGrid: give a drishti-grid (Grid, the element\'s grid, or its model)'); }
+      const me = (o && o.id) || 'grid-' + (++seq);
       let applying = false;
-      const off1 = model.events.on('selectionChanged', (p) => { if (!applying) { b.emit(selectionTopic(channel), { channel: channel, ids: (p && p.ids) || [], source: model }); } });
+      const off1 = model.events.on('selectionChanged', (p) => {
+        if (applying) { return; }
+        const ids = (p && p.ids) || [];
+        if (co) { co.selectIds(channel, ids, me, o && o.panel); } else { b.emit(selectionTopic(channel), { channel: channel, ids: ids, source: model }); }
+      });
       const off2 = b.on(selectionTopic(channel), (p) => {
-        if (!p || p.source === model) { return; }
+        if (!p || p.source === model || p.source === me) { return; }
         applying = true;
         try { model.selection.selectAll(p.ids || []); } finally { applying = false; }
       });

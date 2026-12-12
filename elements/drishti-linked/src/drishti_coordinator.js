@@ -28,7 +28,7 @@
    group); the old topics (ui.selection.<channel>, ui.filter.<channel>) are emitted outward from this one place, and a topic published by hand is not read. */
 import { readInteract, entryOf, clockWordOf, PAGE_GROUP } from './drishti_interact.js';
 import { isContext, treeOf, andTrees, treeKey, fieldsOf, pruneTree, keysContext } from './drishti_contexts.js';
-import { sameVersion } from './drishti_marks.js';
+import { sameVersion, marksOf } from './drishti_marks.js';
 import { selectionTopic, filterTopic } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
@@ -49,7 +49,7 @@ export class LinkCoordinator {
     this._schedule = o.schedule || ((fn, ms) => setTimeout(fn, ms)); this._cancel = o.cancel || ((h) => clearTimeout(h));
     this.toWire = o.toWire || ((t) => t); this.fallback = o.fallback || null; this.bus = o.bus || null; this._models = new Map(); this._listeners = new Map();
     this._panels = new Map(); this._ctx = new Map(); this._seq = 0; this._timer = null; this._pending = new Set(); this._asked = new Map();
-    this._ac = null; this._inflight = new Set(); this._stats = { asks: 0, reads: 0, aborted: 0, dropped: 0 };
+    this._marks = new Map(); this._markFns = []; this._ac = null; this._inflight = new Set(); this._stats = { asks: 0, reads: 0, aborted: 0, dropped: 0 };
     this._offClock = this.clock ? this.clock.onChange(() => this._step()) : null;
   }
 
@@ -78,7 +78,7 @@ export class LinkCoordinator {
    */
   unregister(id) {
     const p = this._panels.get(id);
-    this._panels.delete(id);
+    this._panels.delete(id); this._marks.delete(id);
     if (p && p.im) { this.clear(id); }
   }
 
@@ -99,6 +99,7 @@ export class LinkCoordinator {
       if (masked.length) { return { ok: false, reason: 'a brush by a masked field is refused: ' + masked.join(', ') }; }
     }
     const g = this._group(p.im.group);
+    if (p.im.combine === 'single') { Array.from(g.keys()).forEach((other) => { if (other !== id) { g.delete(other); this._outward(p.im.group, other, null); } }); }
     g.set(id, ctx);
     this._outward(p.im.group, id, ctx);
     this._changed(p.im.group);
@@ -162,10 +163,33 @@ export class LinkCoordinator {
       const pr = pruneTree(tree, refuse);
       pr.dropped.forEach((d) => skipped.push({ from: pid, field: d.field, code: d.code }));
       if (!pr.tree) { return; }
+      const mode = pub.im.to[id] || pub.im.as;                     // the publisher's word for THIS target (`to`), else its own
+      if (mode === 'none') { return; }
       from.push(pid);
-      (pub.im.as === 'highlight' ? h : f).push(pr.tree);
+      (mode === 'highlight' ? h : f).push(pr.tree);
     });
     return { filter: andTrees(f), highlight: andTrees(h), from: from, skipped: skipped };
+  }
+
+  /**
+   * The marks of a panel's last answer (marksOf), as given: the browser infers none.
+   * @param {string} id
+   * @returns {?Object}
+   */
+  marksFor(id) { return this._marks.get(id) || null; }
+
+  /**
+   * Hears every change of a panel's marks (a painter draws them).
+   * @param {function(string, Object, ?Object): void} fn (panel id, marks, the earlier marks)
+   * @returns {function(): void} stops listening
+   */
+  onMarks(fn) { this._markFns.push(fn); return () => { this._markFns = this._markFns.filter((x) => x !== fn); }; }
+
+  /** @private */
+  _setMarks(id, a) {
+    const was = this._marks.get(id) || null, m = marksOf(a);
+    this._marks.set(id, m);
+    this._markFns.slice().forEach((fn) => fn(id, m, was));
   }
 
   /** @private the old topics, emitted outward from here and nowhere else: a keys brush is the old ui.selection.<channel> {channel, ids, source} */
@@ -306,7 +330,7 @@ export class LinkCoordinator {
     const p = this._panels.get(id);
     if (!p || !p.ask) { return; }
     const f = this.filterFor(id), spec = p.entry ? this.frame.entry(p.entry) : null, word = this._word(p);
-    if (this.clock && p.entry && this.clock.liveOnly(p.entry, word, spec && spec.capabilities)) { return; }
+    if (this.clock && p.entry && this.clock.liveOnly(p.entry, word, spec && spec.capabilities)) { this._setMarks(id, { liveOnly: true }); return; }
     const at = this.clock ? this.clock.resolve(p.entry, word).value : 'live';
     const build = (version) => ({ panel: p.panel, entry: p.entry, filter: this.toWire(f.filter), highlight: this.toWire(f.highlight), skipped: f.skipped, asOf: at, snapshot: version, brush: seq, signal: ac.signal });
     const once = async (version) => {
@@ -324,6 +348,7 @@ export class LinkCoordinator {
       stale = !sameVersion(a.version, fixed);
     }
     if (stale) { a = Object.assign({}, a, { stale: true }); }
+    this._setMarks(id, a);
     this._asked.set(id, treeKey(f.filter) + '#' + treeKey(f.highlight));
     if (a.table || a.rows) { this.frame.ingest(p.entry, { query: f.filter ? { filter: f.filter } : null, asOf: at }, a); }
     if (p.onAnswer) { p.onAnswer(a, { entry: p.entry, filter: f.filter, highlight: f.highlight, skipped: f.skipped, asOf: at, brush: seq }); }

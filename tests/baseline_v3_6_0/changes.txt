@@ -142,3 +142,5 @@ elements/drishti-events/src/drishti_connection.js   # i10b item 24: no silent ca
 elements/drishti-events/src/drishti_outbox.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface says why 3D did not draw
 elements/drishti-events/src/drishti_shared-hub.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface says why 3D did not draw
 elements/drishti-events/src/drishti_subscription.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface says why 3D did not draw
+elements/drishti-core/src/drishti_link.js   # i10b linked and live S1: linkGrid takes the page's coordinator (an option) and sends the selection to it
+elements/drishti-inputs/src/drishti_filter-bar.js   # i10b linked and live S1: the filter bar sends its model to the page's coordinator when given one

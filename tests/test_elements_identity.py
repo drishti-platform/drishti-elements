@@ -75,7 +75,7 @@ GROWTH = {"drishti-grid-model": 17_000,   # grid parity E02: the row-model contr
 #: (every theme repeats the whole token set) and the tints 7,032 bytes (every bundle and closure that holds the kernel).
 THEMES_GROWTH = {"js": 7_100, "css": 6_200}
 #: i10b: the kernel's generated manifest names each new library (drishti-linked: a line of about 200 bytes in every closure that holds the kernel; the tree closure had 99 bytes to spare)
-MANIFEST_GROWTH = 1_200   # i10b item 24: +700 for the one-line reasons on the silent catches that stay (the kernel's clipboard copy sits in the graph and tree closures)
+MANIFEST_GROWTH = 2_200   # i10b linked and live S1: +1,000 for the coordinator option of linkGrid in the kernel (a closure that holds the kernel); i10b item 24: +700 for the one-line reasons on the silent catches that stay (the kernel's clipboard copy sits in the graph and tree closures)
 
 
 def near(now: int, then: int, extra: int = 0) -> bool:

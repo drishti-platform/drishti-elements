@@ -716,7 +716,9 @@ gallery's made-up sample data is the only place instruments and countries are na
 - **The page clock** (`PageClock`) is the one as-of value (the `AsOf` control's `asof.changed`). An entry says `follow` (read again at each step, once per entry however many panels read it), `fixed` (stays where it was first read) or a date (pinned). A past clock on a table that cannot answer as-of gives the mark `liveOnly`; the rows are kept and marked, never passed off as the past. A step aborts what is in flight.
 - **Marks** (`marksOf`, `markWords`) are read from the answer: `version`, `partial`, `cap`, `rowsSeen`, `thinned`, `rule`, `historical`, `stale`, `liveOnly` and the server's as-of notices. An official or sign-off figure is refused for a partial, thinned or stale answer (`officialRefusal`), never cut.
 
-Not in this library yet: the painters taking views, the brush gestures, keys and announcements, the context bar and its undo history, the live-delta adapter, and the bridge of the old `ui.selection` and `ui.filter` topics.
+The painter (S1): `linkedPainter` is handed to a view as `options.linked`; the view calls `panel(frame, panel)` for each panel it draws and `gone(id)` when it leaves. `MarkPills` draws a panel's marks (`pillsOf` gives the pills; `drishti_linked.css` styles them with tokens, so every theme reads); the coordinator's `onMarks` feeds it from each answer.
+
+Not in this library yet: the brush gestures, keys and announcements, the context bar and its undo history, the live-delta adapter, and the bridge of the old `ui.selection` and `ui.filter` topics.
 
 ## 10. Packaging and versions
 

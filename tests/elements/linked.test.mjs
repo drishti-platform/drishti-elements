@@ -37,11 +37,11 @@ function timers() {
 
 test('the mapping is read as given', () => {
   assert.equal(L.readInteract(panel('a', 'grid')), null);
-  assert.deepEqual(L.readInteract(panel('a', 'grid', { as: 'filter' })), { joins: true, as: 'filter', brush: 'pick', by: [], group: 'page', publishes: true });
+  assert.deepEqual(L.readInteract(panel('a', 'grid', { as: 'filter' })), { joins: true, as: 'filter', brush: 'pick', by: [], group: 'page', publishes: true, to: {}, combine: 'all' });
   const m = L.readInteract(panel('b', 'chart', { as: 'highlight', brush: 'x', by: 'desk', group: 'risk' }));
-  assert.deepEqual(m, { joins: true, as: 'highlight', brush: 'x', by: ['desk'], group: 'risk', publishes: true });
+  assert.deepEqual(m, { joins: true, as: 'highlight', brush: 'x', by: ['desk'], group: 'risk', publishes: true, to: {}, combine: 'all' });
   assert.equal(L.readInteract(panel('c', 'metric', { as: 'filter' })).publishes, false);
-  assert.deepEqual(L.readInteract(panel('d', 'grid', { as: 'none' })), { joins: false, as: 'none', brush: null, by: [], group: 'page', publishes: false });
+  assert.deepEqual(L.readInteract(panel('d', 'grid', { as: 'none' })), { joins: false, as: 'none', brush: null, by: [], group: 'page', publishes: false, to: {}, combine: 'all' });
   assert.equal(L.readInteract(panel('l', 'line', { as: 'filter' })).brush, 'x');
   assert.equal(L.entryOf(panel('a', 'grid')), 'trades');
   assert.equal(L.clockWordOf({ asOf: 'follow' }), 'follow');

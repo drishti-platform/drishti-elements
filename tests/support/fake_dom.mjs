@@ -18,6 +18,7 @@
 class Ev {
   constructor(type, init) { Object.assign(this, { type: type, key: '', bubbles: true, defaultPrevented: false }, init); }
   preventDefault() { this.defaultPrevented = true; }
+  stopPropagation() { this.stopped = true; }
 }
 export class El {
   constructor(tag, doc) {
