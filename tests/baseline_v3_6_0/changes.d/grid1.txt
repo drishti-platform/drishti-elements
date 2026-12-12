@@ -1,0 +1,5 @@
+elements/drishti-core/src/drishti_aggregate.js   # i10b grid1 E10: median, the percentiles p0..p100 and the weighted average (wavg) beside the server's functions; aggFunc resolves them
+elements/drishti-core/src/drishti_filters.js   # i10b grid1 E22: compound filters (and/or), relative dates, caseSensitive and ignoreAccents; relativeDate; filterWords says a compound
+elements/drishti-grid/src/drishti_aggregate.js   # i10b grid1 E10: isServerMeasure sends a weighted average (it needs its weight column) to the server
+elements/drishti-grid/src/drishti_columns.js   # i10b grid1 E10: aggWeight and the new aggregation names in the column's description
+elements/drishti-grid/src/drishti_tree-data.js   # i10b grid1 E29: parent-id trees, node labels, the descendants filter mode, rollup

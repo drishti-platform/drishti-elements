@@ -54,6 +54,7 @@ export class GridBody extends GridPointer {
     const doc = this.doc = view.doc;
     this.uid = view.uid;
     this.scroller = h(doc, 'div', { cls: 'dg-scroll', attrs: { role: 'grid', tabindex: '0', 'aria-multiselectable': 'true', 'aria-label': view.o.label || 'Grid', id: this.uid + '-grid' } });
+    this.scroller.style.overflowAnchor = 'none';          // a restored scroll position stays as it was set (the browser would shift it when the sticky group rows above the first row change height)
     this.canvas = h(doc, 'div', { cls: 'dg-canvas', attrs: { role: 'presentation' } });
     this.head = h(doc, 'div', { cls: 'dg-head', attrs: { role: 'rowgroup' } });
     this.area = h(doc, 'div', { cls: 'dg-area', attrs: { role: 'presentation' } });

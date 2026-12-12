@@ -164,3 +164,14 @@ test('a page change is said politely, in words', () => {
   assert.equal(m.setPage(1), false);
   assert.equal(seen.length, 1);
 });
+
+test('state II (E21): the page and its size are kept with the grid state and given back after the sort', async () => {
+  const mk = () => G.createGridModel({ columns: [{ field: 'id' }, { field: 'qty', type: 'number' }], rows: Array.from({ length: 250 }, (_, i) => ({ id: 'r' + i, qty: i })), getRowId: (r) => r.id, pagination: { pageSize: 100 } });
+  const a = mk(); a.setSortModel([{ colId: 'qty', sort: 'desc' }]); a.rowModel.setPage(2);
+  const st = JSON.parse(JSON.stringify(a.getState()));
+  assert.deepEqual(st.paging, { page: 2, size: 100 });
+  const b = mk(); await b.setState(st);
+  assert.equal(b.rowModel.page, 2); assert.equal(b.rowAt(0).id, 'r49');                // the same page of the same order
+  const plain = G.createGridModel({ columns: [{ field: 'id' }], rows: [{ id: 'x' }], getRowId: (r) => r.id });
+  assert.equal(plain.getState().paging, null);                                      // no pager: nothing kept
+});
