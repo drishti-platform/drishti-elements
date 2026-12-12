@@ -1,5 +1,16 @@
 #
 # Drishti Elements
+#
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+# All rights reserved.
+#
+# PROPRIETARY.
+#
+# This file is the proprietary property of Ashutosh Sinha.
+# Copying, use, modification or distribution of this file, via any medium,
+# is not permitted except with the express prior written permission of the
+# copyright holder.
+#
 """Heading drag, pin zones, the group well, locks and the keys (grid parity E18) in a real browser, in both Simple themes and at a phone width:
 
 * a heading dragged beside another takes its place; dragged into the left or right pin zone it is pinned; dropped on the group well the rows are grouped;
