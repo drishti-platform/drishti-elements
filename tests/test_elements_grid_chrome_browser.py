@@ -323,3 +323,25 @@ def test_a_row_dropped_on_the_middle_of_a_tree_row_becomes_its_child_and_a_phone
             assert await pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")
             assert pg.errors == [], pg.errors
     browsers.run(go(), timeout=120)
+
+
+def test_a_row_is_pinned_and_unpinned_from_the_menu_in_both_themes(browsers):
+    async def go():
+        for theme in ("simple", "simple-dark"):
+            async with browsers.page(1000, 600, route=router()) as pg:
+                await opened(pg, "?feature=extras&theme=" + theme)
+                await pg.locator(".dg-cell[data-r='4'][data-c='1']").click(button="right")
+                await pg.click(".dg-menu-item:has-text('Pin the row to the top')")
+                await pg.wait_for_function("() => document.querySelectorAll('.dg-row.dg-pinned-top').length === 1")
+                assert await pg.evaluate("() => document.querySelector('.dg-row.dg-pinned-top').textContent.indexOf('Rates-5') >= 0")
+                await pg.locator(".dg-cell[data-r='6'][data-c='1']").click(button="right")
+                await pg.click(".dg-menu-item:has-text('Pin the row to the bottom')")
+                await pg.wait_for_function("() => document.querySelectorAll('.dg-row.dg-pinned-bottom').length === 1")
+                await pg.locator(".dg-row.dg-pinned-top").click(button="right")
+                await pg.click(".dg-menu-item:has-text('Unpin the row')")
+                await pg.wait_for_function("() => document.querySelectorAll('.dg-row.dg-pinned-top').length === 0")
+                assert await pg.evaluate("() => document.querySelectorAll('.dg-row.dg-pinned-bottom').length") == 1
+                await pg.evaluate("() => window.__harness.grid.pinRow('Rates-7', null)")
+                await pg.wait_for_function("() => document.querySelectorAll('.dg-row.dg-pinned-bottom').length === 0")
+                assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=180)

@@ -37,6 +37,7 @@
     cols[4].headerTooltip = 'Mark to market';
     o.statusPanels = ['rows', 'selected', 'filtered', { id: 'desk', align: 'right', text: function (c) { return 'Grid ' + c.model.rowCount(); } }];
     o.cellNotes = { 'Rates-1': { QTY: 'check this' } };
+    o.pinRows = true;
     o.menuItems = { column: [{ label: 'Host column', items: [{ label: 'Say hello', run: function (c) { h.said = 'hello ' + c.column; } }, { label: 'Deeper', items: [{ label: 'Deepest', run: function (c) { h.said = 'deepest ' + c.column; } }] }] }],
       cell: [{ label: 'Host cell', run: function (c) { h.said = 'cell ' + c.rowId + ' ' + c.column; } }] };
     if (q.get('overlay')) { o.overlay = q.get('overlay'); }
