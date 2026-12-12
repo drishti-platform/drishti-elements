@@ -80,6 +80,7 @@ export class Menu {
     list.forEach((it) => {
       if (it.sep) { el.appendChild(h(doc, 'div', { cls: 'dg-menu-sep', attrs: { role: 'separator' } })); return; }
       if (it.heading) { el.appendChild(h(doc, 'div', { cls: 'dg-menu-head', text: it.heading, attrs: { role: 'presentation' } })); return; }
+      if (it.panel) { el.appendChild(it.panel(el)); return; }                  // a panel of its own (the set filter): an element the item makes, kept between draws
       if (it.note) { el.appendChild(h(doc, 'div', { cls: 'dg-menu-note', text: it.note, attrs: { role: 'note' } })); return; }
       if (it.input) {
         const field = h(doc, 'input', { cls: 'dg-menu-input', attrs: { type: 'text', placeholder: it.input.placeholder || '', 'aria-label': it.label, value: it.input.value || '' } });

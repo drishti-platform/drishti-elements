@@ -409,6 +409,105 @@
     }
     return { "VIEW_EVENTS": VIEW_EVENTS, "PHONE_WIDTH": PHONE_WIDTH, "FUNCTION_KEYS": FUNCTION_KEYS, "CF_TYPES": CF_TYPES, "headerSpans": headerSpans, "pivotColumnLabels": pivotColumnLabels, "markGroups": markGroups, "isTotalCell": isTotalCell, "nonAdditiveNote": nonAdditiveNote, "colourScaleAlpha": colourScaleAlpha, "dataBarWidth": dataBarWidth, "cfBackground": cfBackground, "thresholdHit": thresholdHit, "figureRange": figureRange, "ruleFor": ruleFor, "cellLook": cellLook, "phoneColumns": phoneColumns, "pivotMeasures": pivotMeasures, "columnMenuItems": columnMenuItems, "cellMenuItems": cellMenuItems, "commandText": commandText, "parseCommand": parseCommand, "parseCondition": parseCondition, "parseValueList": parseValueList, "conditionText": conditionText, "statusItems": statusItems, "FlashTracker": FlashTracker };
   })();
+  /* ---- src/drishti_grid-setfilter.js ---- */
+  __m["src/drishti_grid-setfilter.js"] = (function () {
+    var h = __lib("drishti-kernel").h;
+    const ROW = 24, VIEW = 9;                                                       // a row's height, the rows in view
+    const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    function keptBy(f, members) {
+      const key = (x) => (x === null || x === undefined ? null : String(x));
+      if (!f || f.type !== 'set') { return new Set(members.map((x) => x.text)); }
+      if (f.values) { const want = new Set(f.values.map(key)); return new Set(members.filter((x) => want.has(key(x.value))).map((x) => x.text)); }
+      const out = new Set(f.excluded ? f.excluded.map(key) : []);
+      return new Set(members.filter((x) => !out.has(key(x.value))).map((x) => x.text));
+    }
+    function setFilterOf(kept, members) {
+      if (kept.size >= members.length) { return null; }
+      const left = members.length - kept.size;
+      const val = (x) => (x.value === undefined ? null : x.value);
+      return left <= kept.size ? { type: 'set', excluded: members.filter((x) => !kept.has(x.text)).map(val) } : { type: 'set', values: members.filter((x) => kept.has(x.text)).map(val) };
+    }
+    function openSetFilter(v, col, anchor) {
+      const m = v.model, doc = v.doc;
+      let members = [], shown = [], kept = new Set(), top = 0, active = 0, built = null;
+      const q = { text: '' };
+      const make = () => {
+        const search = h(doc, 'input', { cls: 'dg-sf-search', attrs: { type: 'search', placeholder: 'Search…', 'aria-label': 'Search ' + col.header, autocomplete: 'off' } });
+        const all = h(doc, 'input', { cls: 'dg-sf-all', attrs: { type: 'checkbox', id: 'dg-sf-all-' + col.id } });
+        const allLabel = h(doc, 'label', { cls: 'dg-sf-allrow', attrs: { for: 'dg-sf-all-' + col.id } }, [all, h(doc, 'span', { cls: 'dg-sf-alltext', text: '(Select all)' })]);
+        const spacer = h(doc, 'div', { cls: 'dg-sf-spacer' });
+        const rows = h(doc, 'div', { cls: 'dg-sf-rows' });
+        const list = h(doc, 'div', { cls: 'dg-sf-list', attrs: { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': col.header + ' members', tabindex: '0' } }, [spacer, rows]);
+        const note = h(doc, 'div', { cls: 'dg-sf-note', attrs: { role: 'status' } });
+        const root = h(doc, 'div', { cls: 'dg-sf', attrs: { role: 'group', 'aria-label': 'Filter ' + col.header } }, [search, allLabel, list, note]);
+        const apply = () => {
+          const fm = Object.assign({}, m.filterModel), f = setFilterOf(kept, members);
+          if (f) { fm[col.id] = f; } else { delete fm[col.id]; }
+          m.setFilterModel(fm);
+        };
+        const draw = () => {
+          spacer.style.height = shown.length * ROW + 'px';
+          const first = Math.max(0, Math.floor(list.scrollTop / ROW) - 2), last = Math.min(shown.length, first + VIEW + 5);
+          rows.textContent = '';
+          rows.style.transform = 'translateY(' + first * ROW + 'px)';
+          for (let i = first; i < last; i++) {
+            const x = shown[i], on = kept.has(x.text);
+            const box = h(doc, 'input', { attrs: { type: 'checkbox', tabindex: '-1', 'aria-hidden': 'true' } });
+            box.checked = on;
+            rows.appendChild(h(doc, 'div', { cls: 'dg-sf-row' + (on ? ' on' : '') + (i === active ? ' active' : ''), attrs: { role: 'option', 'aria-selected': String(on), id: 'dg-sf-' + i }, data: { i: String(i) },
+              style: { height: ROW + 'px' } }, [box, h(doc, 'span', { cls: 'dg-sf-text', text: x.text }), h(doc, 'span', { cls: 'dg-sf-count', text: x.count === undefined ? '' : String(x.count) })]));
+          }
+          list.setAttribute('aria-activedescendant', active < shown.length ? 'dg-sf-' + active : '');
+          const n = shown.filter((x) => kept.has(x.text)).length;
+          all.checked = shown.length > 0 && n === shown.length;
+          all.indeterminate = n > 0 && n < shown.length;
+          allLabel.querySelector('.dg-sf-alltext').textContent = q.text ? '(Select all results)' : '(Select all)';
+          note.textContent = kept.size + ' of ' + members.length + ' selected' + (q.text ? ', ' + shown.length + ' shown' : '');
+        };
+        const refilter = () => {
+          const words = fold(q.text).split(/\s+/).filter(Boolean);
+          shown = words.length ? members.filter((x) => { const t = fold(x.text); return words.every((w) => t.indexOf(w) >= 0); }) : members;
+          active = Math.min(active, Math.max(0, shown.length - 1));
+          list.scrollTop = 0;
+          draw();
+        };
+        const toggle = (i) => {
+          const x = shown[i];
+          if (!x) { return; }
+          if (kept.has(x.text)) { kept.delete(x.text); } else { kept.add(x.text); }
+          apply(); draw();
+        };
+        list.addEventListener('scroll', draw);
+        rows.addEventListener('click', (e) => { const r = e.target.closest('.dg-sf-row'); if (r) { active = +r.dataset.i; toggle(active); } });
+        all.addEventListener('change', () => {
+          shown.forEach((x) => { if (all.checked) { kept.add(x.text); } else { kept.delete(x.text); } });
+          apply(); draw();
+        });
+        search.addEventListener('input', () => { q.text = search.value; refilter(); });
+        root.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { return; }                                         // the menu closes
+          e.stopPropagation();
+          const mv = (to) => { active = Math.max(0, Math.min(shown.length - 1, to)); const lo = active * ROW; if (lo < list.scrollTop) { list.scrollTop = lo; } else if (lo + ROW > list.scrollTop + VIEW * ROW) { list.scrollTop = lo + ROW - VIEW * ROW; } draw(); };
+          if (e.key === 'ArrowDown') { e.preventDefault(); if (e.target === search) { list.focus(); } else { mv(active + 1); } }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); if (e.target === list && active === 0) { search.focus(); } else { mv(active - 1); } }
+          else if (e.key === 'PageDown') { e.preventDefault(); mv(active + VIEW); }
+          else if (e.key === 'PageUp') { e.preventDefault(); mv(active - VIEW); }
+          else if ((e.key === ' ' || e.key === 'Enter') && e.target === list) { e.preventDefault(); toggle(active); }
+        });
+        return { root: root, search: search, list: list, set: (next) => { members = next; kept = keptBy(m.filterModel[col.id], members); refilter(); } };
+      };
+      const panel = () => {
+        if (!built) { built = make(); }
+        const now = v.membersOf(col.id);
+        if (now !== members && (now.length !== members.length || !members.length)) { built.set(now); }
+        return built.root;
+      };
+      const menu = v.menu.open([{ heading: 'Show ' + col.header }, { panel: panel }], { anchor: anchor, label: 'Filter ' + col.header, theme: v.host, run: () => {} });
+      if (built) { built.search.focus(); }
+      return menu;
+    }
+    return { "keptBy": keptBy, "setFilterOf": setFilterOf, "openSetFilter": openSetFilter };
+  })();
   /* ---- src/drishti_grid-actions.js ---- */
   __m["src/drishti_grid-actions.js"] = (function () {
     var memberText = __lib("drishti-grid-model").memberText;
@@ -420,6 +519,7 @@
     var LAYOUTS = __lib("drishti-grid-model").LAYOUTS, DENSITIES = __lib("drishti-grid-model").DENSITIES;
     var openDialog = __lib("drishti-kernel").openDialog, h = __lib("drishti-kernel").h, drishtiUrl = __lib("drishti-kernel").url, copyText = __lib("drishti-kernel").copyText, need = __lib("drishti-kernel").need, provided = __lib("drishti-kernel").provided;
     var editorOf = __lib("drishti-grid-model").editorOf;
+    var openSetFilter = __m["src/drishti_grid-setfilter.js"].openSetFilter;
     function onKey(v, e) {
       const m = v.model, k = e.key, mod = e.ctrlKey || e.metaKey;
       if (e.target !== v.body.scroller && e.target.closest && e.target.closest('.dg-editor')) { return; }
@@ -554,7 +654,7 @@
         } });
         return;
       }
-      if (id === 'member-filter') { memberMenu(v, col, anchor); return; }
+      if (id === 'member-filter') { openSetFilter(v, col, anchor); return; }
       if (id === 'filter-in' || id === 'filter-not-in') { listMenu(v, col, anchor, id === 'filter-in'); return; }
       if (id === 'list-has' || id === 'list-any' || id === 'list-all') {              // a list column: contains, any of, all of (values separated by commas)
         const op = id === 'list-has' ? 'has' : id === 'list-any' ? 'anyOf' : 'allOf';
@@ -597,22 +697,6 @@
         if (!vs.length) { v.say('Write or paste at least one value, separated by commas or new lines'); return; }
         m.setFilterModel(Object.assign({}, m.filterModel, { [col.id]: inList ? { type: 'set', values: vs } : { type: 'set', excluded: vs } }));
         v.say(col.header + (inList ? ' is in ' : ' is not in ') + vs.length + (vs.length === 1 ? ' value' : ' values'));
-      } });
-    }
-    function memberMenu(v, col, anchor) {
-      const m = v.model;
-      const items = () => {
-        const f = m.filterModel[col.id], ex = new Set(f && f.excluded ? f.excluded.map(String) : []);
-        return [{ heading: 'Show ' + col.header }].concat(v.membersOf(col.id).slice(0, 200).map((x) => ({ id: 'member:' + x.text, label: x.text + (x.count !== undefined ? '  (' + x.count + ')' : ''), checked: !ex.has(x.text), keep: true })),
-          [{ sep: true }, { id: 'all', label: 'Select all' }]);
-      };
-      v.menu.open(items, { anchor: anchor, label: 'Filter ' + col.header, theme: v.host, run: (id) => {
-        const fm = Object.assign({}, m.filterModel);
-        if (id === 'all') { delete fm[col.id]; m.setFilterModel(fm); return; }
-        const t = id.slice(7), f = fm[col.id], ex = new Set(f && f.excluded ? f.excluded.map(String) : []);
-        if (ex.has(t)) { ex.delete(t); } else { ex.add(t); }
-        if (ex.size) { fm[col.id] = { type: 'set', excluded: Array.from(ex) }; } else { delete fm[col.id]; }
-        m.setFilterModel(fm);
       } });
     }
     function openCellMenu(v, r, c, at) {
@@ -872,7 +956,7 @@
           if (r && r.then && !cache[colId]) { r.then((list) => { cache[colId] = list || []; if (this.menu.isOpen()) { this.menu.fill(); } }); }
           return cache[colId] || [];
         }
-        return this.model.rowModel.members ? this.model.rowModel.members(colId, 500) : [];
+        return this.model.rowModel.members ? this.model.rowModel.members(colId, 200000) : [];
       }
       activeWells() { return this.draft || this.model.wells; }
       wellsChanged(what) {
@@ -1793,6 +1877,7 @@
         list.forEach((it) => {
           if (it.sep) { el.appendChild(h(doc, 'div', { cls: 'dg-menu-sep', attrs: { role: 'separator' } })); return; }
           if (it.heading) { el.appendChild(h(doc, 'div', { cls: 'dg-menu-head', text: it.heading, attrs: { role: 'presentation' } })); return; }
+          if (it.panel) { el.appendChild(it.panel(el)); return; }                  // a panel of its own (the set filter): an element the item makes, kept between draws
           if (it.note) { el.appendChild(h(doc, 'div', { cls: 'dg-menu-note', text: it.note, attrs: { role: 'note' } })); return; }
           if (it.input) {
             const field = h(doc, 'input', { cls: 'dg-menu-input', attrs: { type: 'text', placeholder: it.input.placeholder || '', 'aria-label': it.label, value: it.input.value || '' } });
@@ -3373,7 +3458,7 @@
   __m["src/drishti_index.js"] = (function () {
     var defineGridElement = __m["src/drishti_grid-element.js"].defineGridElement;
     function install(root) { if (root && root.document && root.customElements) { defineGridElement(root.customElements, root); } }
-    return { "install": install, "fieldIcon": __m["src/drishti_grid-fields.js"].fieldIcon, "fieldGroups": __m["src/drishti_grid-fields.js"].fieldGroups, "pickField": __m["src/drishti_grid-fields.js"].pickField, "openPicker": __m["src/drishti_grid-fields.js"].openPicker, "ViewPicker": __m["src/drishti_grid-views.js"].ViewPicker, "CellEditor": __m["src/drishti_grid-editors.js"].CellEditor, "VIEW_EVENTS": __m["src/drishti_grid-ui.js"].VIEW_EVENTS, "PHONE_WIDTH": __m["src/drishti_grid-ui.js"].PHONE_WIDTH, "FUNCTION_KEYS": __m["src/drishti_grid-ui.js"].FUNCTION_KEYS, "CF_TYPES": __m["src/drishti_grid-ui.js"].CF_TYPES, "headerSpans": __m["src/drishti_grid-ui.js"].headerSpans, "pivotColumnLabels": __m["src/drishti_grid-ui.js"].pivotColumnLabels, "markGroups": __m["src/drishti_grid-ui.js"].markGroups, "isTotalCell": __m["src/drishti_grid-ui.js"].isTotalCell, "nonAdditiveNote": __m["src/drishti_grid-ui.js"].nonAdditiveNote, "colourScaleAlpha": __m["src/drishti_grid-ui.js"].colourScaleAlpha, "dataBarWidth": __m["src/drishti_grid-ui.js"].dataBarWidth, "cfBackground": __m["src/drishti_grid-ui.js"].cfBackground, "thresholdHit": __m["src/drishti_grid-ui.js"].thresholdHit, "figureRange": __m["src/drishti_grid-ui.js"].figureRange, "ruleFor": __m["src/drishti_grid-ui.js"].ruleFor, "phoneColumns": __m["src/drishti_grid-ui.js"].phoneColumns, "pivotMeasures": __m["src/drishti_grid-ui.js"].pivotMeasures, "columnMenuItems": __m["src/drishti_grid-ui.js"].columnMenuItems, "cellMenuItems": __m["src/drishti_grid-ui.js"].cellMenuItems, "commandText": __m["src/drishti_grid-ui.js"].commandText, "parseCommand": __m["src/drishti_grid-ui.js"].parseCommand, "parseCondition": __m["src/drishti_grid-ui.js"].parseCondition, "parseValueList": __m["src/drishti_grid-ui.js"].parseValueList, "conditionText": __m["src/drishti_grid-ui.js"].conditionText, "statusItems": __m["src/drishti_grid-ui.js"].statusItems, "cellLook": __m["src/drishti_grid-ui.js"].cellLook, "FlashTracker": __m["src/drishti_grid-ui.js"].FlashTracker, "Menu": __m["src/drishti_grid-dom.js"].Menu, "Notes": __m["src/drishti_grid-dom.js"].Notes, "sparkline": __m["src/drishti_grid-explain.js"].sparkline, "renderExplain": __m["src/drishti_grid-explain.js"].renderExplain, "sparklineCell": __m["src/drishti_cells.js"].sparklineCell, "bulletCell": __m["src/drishti_cells.js"].bulletCell, "barCell": __m["src/drishti_cells.js"].barCell, "ruleText": __m["src/drishti_grid-rules.js"].ruleText, "ruleProblems": __m["src/drishti_grid-rules.js"].ruleProblems, "ruleFormSchema": __m["src/drishti_grid-rules.js"].ruleFormSchema, "openRuleBuilder": __m["src/drishti_grid-rules.js"].openRuleBuilder, "encodeView": __m["src/drishti_grid-rules.js"].encodeView, "decodeView": __m["src/drishti_grid-rules.js"].decodeView, "shareLink": __m["src/drishti_grid-rules.js"].shareLink, "readSharedView": __m["src/drishti_grid-rules.js"].readSharedView, "heatPivotPreset": __m["src/drishti_grid-rules.js"].heatPivotPreset, "localDrill": __m["src/drishti_grid-actions.js"].localDrill, "parseFloating": __m["src/drishti_grid-floating.js"].parseFloating, "applyFloating": __m["src/drishti_grid-floating.js"].applyFloating, "floatingRow": __m["src/drishti_grid-floating.js"].floatingRow, "GridBase": __m["src/drishti_grid-base.js"].GridBase, "Grid": __m["src/drishti_grid-view.js"].Grid, "ELEMENT_NAME": __m["src/drishti_grid-element.js"].ELEMENT_NAME, "defineGridElement": __m["src/drishti_grid-element.js"].defineGridElement };
+    return { "install": install, "fieldIcon": __m["src/drishti_grid-fields.js"].fieldIcon, "fieldGroups": __m["src/drishti_grid-fields.js"].fieldGroups, "pickField": __m["src/drishti_grid-fields.js"].pickField, "openPicker": __m["src/drishti_grid-fields.js"].openPicker, "ViewPicker": __m["src/drishti_grid-views.js"].ViewPicker, "CellEditor": __m["src/drishti_grid-editors.js"].CellEditor, "VIEW_EVENTS": __m["src/drishti_grid-ui.js"].VIEW_EVENTS, "PHONE_WIDTH": __m["src/drishti_grid-ui.js"].PHONE_WIDTH, "FUNCTION_KEYS": __m["src/drishti_grid-ui.js"].FUNCTION_KEYS, "CF_TYPES": __m["src/drishti_grid-ui.js"].CF_TYPES, "headerSpans": __m["src/drishti_grid-ui.js"].headerSpans, "pivotColumnLabels": __m["src/drishti_grid-ui.js"].pivotColumnLabels, "markGroups": __m["src/drishti_grid-ui.js"].markGroups, "isTotalCell": __m["src/drishti_grid-ui.js"].isTotalCell, "nonAdditiveNote": __m["src/drishti_grid-ui.js"].nonAdditiveNote, "colourScaleAlpha": __m["src/drishti_grid-ui.js"].colourScaleAlpha, "dataBarWidth": __m["src/drishti_grid-ui.js"].dataBarWidth, "cfBackground": __m["src/drishti_grid-ui.js"].cfBackground, "thresholdHit": __m["src/drishti_grid-ui.js"].thresholdHit, "figureRange": __m["src/drishti_grid-ui.js"].figureRange, "ruleFor": __m["src/drishti_grid-ui.js"].ruleFor, "phoneColumns": __m["src/drishti_grid-ui.js"].phoneColumns, "pivotMeasures": __m["src/drishti_grid-ui.js"].pivotMeasures, "columnMenuItems": __m["src/drishti_grid-ui.js"].columnMenuItems, "cellMenuItems": __m["src/drishti_grid-ui.js"].cellMenuItems, "commandText": __m["src/drishti_grid-ui.js"].commandText, "parseCommand": __m["src/drishti_grid-ui.js"].parseCommand, "parseCondition": __m["src/drishti_grid-ui.js"].parseCondition, "parseValueList": __m["src/drishti_grid-ui.js"].parseValueList, "conditionText": __m["src/drishti_grid-ui.js"].conditionText, "statusItems": __m["src/drishti_grid-ui.js"].statusItems, "cellLook": __m["src/drishti_grid-ui.js"].cellLook, "FlashTracker": __m["src/drishti_grid-ui.js"].FlashTracker, "Menu": __m["src/drishti_grid-dom.js"].Menu, "Notes": __m["src/drishti_grid-dom.js"].Notes, "sparkline": __m["src/drishti_grid-explain.js"].sparkline, "renderExplain": __m["src/drishti_grid-explain.js"].renderExplain, "sparklineCell": __m["src/drishti_cells.js"].sparklineCell, "bulletCell": __m["src/drishti_cells.js"].bulletCell, "barCell": __m["src/drishti_cells.js"].barCell, "ruleText": __m["src/drishti_grid-rules.js"].ruleText, "ruleProblems": __m["src/drishti_grid-rules.js"].ruleProblems, "ruleFormSchema": __m["src/drishti_grid-rules.js"].ruleFormSchema, "openRuleBuilder": __m["src/drishti_grid-rules.js"].openRuleBuilder, "encodeView": __m["src/drishti_grid-rules.js"].encodeView, "decodeView": __m["src/drishti_grid-rules.js"].decodeView, "shareLink": __m["src/drishti_grid-rules.js"].shareLink, "readSharedView": __m["src/drishti_grid-rules.js"].readSharedView, "heatPivotPreset": __m["src/drishti_grid-rules.js"].heatPivotPreset, "localDrill": __m["src/drishti_grid-actions.js"].localDrill, "parseFloating": __m["src/drishti_grid-floating.js"].parseFloating, "applyFloating": __m["src/drishti_grid-floating.js"].applyFloating, "floatingRow": __m["src/drishti_grid-floating.js"].floatingRow, "openSetFilter": __m["src/drishti_grid-setfilter.js"].openSetFilter, "keptBy": __m["src/drishti_grid-setfilter.js"].keptBy, "setFilterOf": __m["src/drishti_grid-setfilter.js"].setFilterOf, "GridBase": __m["src/drishti_grid-base.js"].GridBase, "Grid": __m["src/drishti_grid-view.js"].Grid, "ELEMENT_NAME": __m["src/drishti_grid-element.js"].ELEMENT_NAME, "defineGridElement": __m["src/drishti_grid-element.js"].defineGridElement };
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-view", version: "4.0.0" }, __m["src/drishti_index.js"]));
 });

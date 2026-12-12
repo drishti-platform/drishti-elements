@@ -1,0 +1,3 @@
+elements/drishti-grid/src/drishti_grid-actions.js   # i10b grid4 E23: the column menu's member filter opens the set filter panel (the old member menu is removed)
+elements/drishti-grid/src/drishti_grid-dom.js   # i10b grid4 E23: a menu item may be a panel of its own
+elements/drishti-grid/src/drishti_grid-base.js   # i10b grid4 E23: membersOf asks for up to 200,000 members

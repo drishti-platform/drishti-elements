@@ -185,6 +185,18 @@
 .dg-fclear { flex: none; border: 0; background: transparent; color: var(--d-accent); cursor: pointer; font: inherit; padding: 0 4px; }
 .dg-fclear:disabled { color: var(--d-muted); cursor: default; }
 .dg-hfiltered .dg-hlabel::after { content: " ●"; color: var(--d-accent); font-size: 9px; }
+.dg-sf { display: flex; flex-direction: column; gap: 4px; padding: 4px 8px; width: 260px; }
+.dg-sf-search { width: 100%; box-sizing: border-box; padding: 3px 6px; border: 1px solid var(--d-border); border-radius: var(--d-radius-5); background: var(--d-surface); color: var(--d-ink); font: inherit; }
+.dg-sf-allrow { display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 2px 0; }
+.dg-sf-list { position: relative; height: 216px; overflow-y: auto; border: 1px solid var(--d-border); border-radius: var(--d-radius-5); background: var(--d-surface); }
+.dg-sf-list:focus-visible { outline: 2px solid var(--d-accent); outline-offset: -1px; }
+.dg-sf-rows { position: absolute; left: 0; right: 0; top: 0; }
+.dg-sf-row { display: flex; align-items: center; gap: 6px; padding: 0 6px; box-sizing: border-box; cursor: pointer; white-space: nowrap; }
+.dg-sf-row.active { background: var(--d-surface-2); outline: 1px solid var(--d-accent); outline-offset: -1px; }
+.dg-sf-row:hover { background: var(--d-surface-2); }
+.dg-sf-text { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.dg-sf-count { color: var(--d-muted); font-variant-numeric: tabular-nums; }
+.dg-sf-note { color: var(--d-muted); font-size: 11px; }
 .dg-check { margin: 0 6px 0 0; accent-color: var(--d-accent); flex: none; }
 .dg-pending .dg-text, .dg-loading::after { color: transparent; display: inline-block; min-width: 46px; height: 0.9em; border-radius: var(--d-radius-3);
   background: var(--drishti-skeleton-bg); background-size: 200% 100%; animation: drishti-shimmer 1.2s linear infinite; }

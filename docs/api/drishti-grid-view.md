@@ -18,7 +18,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 240,662 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 247,112 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -799,6 +799,42 @@ The floating row, one cell per shown column.
 | `hrh` | `number` | the row's height |
 
 Returns `Element`.
+
+## drishti_grid-setfilter.js
+
+### `openSetFilter(v, col, anchor)`
+
+Opens a column's set filter panel under an anchor.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `Object` | the Grid |
+| `col` | `Object` | the column |
+| `anchor` | `Element` |  |
+
+Returns `void`.
+
+### `keptBy(f, members)`
+
+What a set filter keeps, as the members' texts.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `f` | `?Object` | the column's filter |
+| `members` | `Array&lt;{text: string, value: *}&gt;` |  |
+
+Returns `Set&lt;string&gt;`: the texts kept (all of them when the filter is not a set filter).
+
+### `setFilterOf(kept, members)`
+
+The set filter for the members kept (null when all are kept).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `kept` | `Set&lt;string&gt;` | texts |
+| `members` | `Array&lt;{text: string, value: *}&gt;` |  |
+
+Returns `?Object`.
 
 ## drishti_grid-base.js
 
