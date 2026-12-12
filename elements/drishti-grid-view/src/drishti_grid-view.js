@@ -30,6 +30,7 @@ import { GridBase } from './drishti_grid-base.js';
 import { buildShell, renderChrome, renderStatus, renderExplainArea } from './drishti_grid-shell.js';
 import { onKey, openColumnMenu, openCellMenu, runAction } from './drishti_grid-actions.js';
 import { CellEditor } from './drishti_grid-editors.js';
+import { attachFind } from './drishti_grid-find.js';
 
 let seq = 0;
 
@@ -83,6 +84,9 @@ let seq = 0;
  * @property {boolean} [floatingFilters] a row of small inputs under the headings, one per column: text is a contains filter ("=x" equals, "!x" not contains,
  *   "^x" starts, "x$" ends), a number or date ">5" "<=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a
  *   × clears all; a list of records only (not a pivot)
+ * @property {boolean} [advancedFilter] a toolbar button for the advanced filter: a condition over several columns with AND, OR and NOT, built from rows or
+ *   written as text (Desk = 'RATES' AND (Qty > 5 OR Qty < -5)); GridModel.setAdvancedFilter does the same by code; for the rows in the page
+ * @property {boolean} [findInGrid] Ctrl+F in the grid opens a find bar over the rows shown: matches marked, Enter and Shift+Enter walk them
  * @property {function(Object): ?string} [getRowClass] more classes for a leaf's row from its data
  * @property {function(Object): ?Object<string, *>} [getRowData] data-* attributes for a leaf's row ({key: 'A-1'}: data-key)
  * @property {boolean} [chrome=true] false: the grid without its layout's chrome (no command line, toolbar, wells or function keys; the
@@ -146,6 +150,7 @@ export class Grid extends GridBase {
     this.editor = new CellEditor(this);
     buildShell(this);
     this.wire();
+    if (o.findInGrid) { this.find = attachFind(this); }
     if (o.fillHandle || o.rangeHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
     if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
     if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }

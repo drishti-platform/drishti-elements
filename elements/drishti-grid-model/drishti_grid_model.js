@@ -35,6 +35,153 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (__lib) {
   'use strict';
   var __m = {};
+  /* ---- src/drishti_advanced-filter.js ---- */
+  __m["src/drishti_advanced-filter.js"] = (function () {
+    var passes = __lib("drishti-values").passes;
+    const WORD_OPS = { contains: 'contains', startswith: 'startsWith', endswith: 'endsWith', in: 'in' };
+    const SYMBOLS = { '=': 'equals', '==': 'equals', '!=': 'notEquals', '<>': 'notEquals', '>': 'gt', '>=': 'gte', '<': 'lt', '<=': 'lte' };
+    const TEXTS = { equals: '=', notEquals: '!=', gt: '>', gte: '>=', lt: '<', lte: '<=', contains: 'contains', notContains: 'not contains', startsWith: 'startsWith', endsWith: 'endsWith' };
+    function tokens(text) {
+      const out = [], s = String(text);
+      let i = 0;
+      while (i < s.length) {
+        const c = s[i];
+        if (/\s/.test(c)) { i++; continue; }
+        if (c === '(' || c === ')' || c === ',') { out.push({ t: c, v: c, at: i }); i++; continue; }
+        if (c === '\'' || c === '"') {
+          let j = i + 1, v = '';
+          while (j < s.length && s[j] !== c) { v += s[j] === '\\' && j + 1 < s.length ? s[++j] : s[j]; j++; }
+          if (j >= s.length) { throw new Error('a quote opened at ' + (i + 1) + ' is not closed'); }
+          out.push({ t: 'str', v: v, at: i }); i = j + 1; continue;
+        }
+        if (c === '[') {
+          const j = s.indexOf(']', i);
+          if (j < 0) { throw new Error('a [ opened at ' + (i + 1) + ' is not closed'); }
+          out.push({ t: 'field', v: s.slice(i + 1, j), at: i }); i = j + 1; continue;
+        }
+        const sym = /^(==|!=|<>|>=|<=|=|>|<)/.exec(s.slice(i));
+        if (sym) { out.push({ t: 'op', v: sym[1], at: i }); i += sym[1].length; continue; }
+        const w = /^[^\s()=,<>!'"[\]]+/.exec(s.slice(i));
+        if (!w) { throw new Error('unexpected "' + c + '" at ' + (i + 1)); }
+        out.push({ t: 'word', v: w[0], at: i }); i += w[0].length;
+      }
+      return out;
+    }
+    function parseAdvanced(text, columns) {
+      const toks = tokens(text);
+      if (!toks.length) { return null; }
+      const cols = columns.all().filter((c) => !c.system);
+      let p = 0;
+      const peek = () => toks[p], word = (w) => toks[p] && toks[p].t === 'word' && toks[p].v.toLowerCase() === w;
+      const fail = (m) => { throw new Error(m); };
+      const find = (name) => {
+        const n = String(name).toLowerCase();
+        const c = cols.find((x) => String(x.id).toLowerCase() === n) || cols.find((x) => String(x.field).toLowerCase() === n) || cols.find((x) => String(x.header).toLowerCase() === n);
+        if (!c) { fail('no column "' + name + '"'); }
+        return c;
+      };
+      const value = (col) => {
+        const t = toks[p++];
+        if (!t || (t.t !== 'word' && t.t !== 'str')) { return fail('a value is missing' + (t ? ' at ' + (t.at + 1) : ' at the end')); }
+        if (col.type === 'number' && (t.v === '' || isNaN(Number(t.v)))) { fail('"' + t.v + '" is not a number (' + col.header + ')'); }
+        return t.v;
+      };
+      const cond = () => {
+        const f = toks[p++];
+        if (!f || (f.t !== 'word' && f.t !== 'str' && f.t !== 'field')) { return fail('a column is expected' + (f ? ' at ' + (f.at + 1) : ' at the end')); }
+        const col = find(f.v), leaf = { column: col.id };
+        const o = peek();
+        if (!o) { return fail('what to test ' + col.header + ' for is missing'); }
+        if (o.t === 'op') { p++; leaf.op = SYMBOLS[o.v]; leaf.value = value(col); return leaf; }
+        if (word('not')) {
+          p++;
+          if (word('contains')) { p++; leaf.op = 'notContains'; leaf.value = value(col); return leaf; }
+          if (word('in')) { p++; leaf.op = 'notIn'; leaf.values = list(col); return leaf; }
+          return fail('after not: contains or in');
+        }
+        if (word('is')) {
+          p++;
+          const neg = word('not');
+          if (neg) { p++; }
+          if (!word('blank')) { fail('after is: blank or not blank'); }
+          p++; leaf.op = neg ? 'notBlank' : 'blank'; return leaf;
+        }
+        if (word('between')) { p++; leaf.op = 'between'; leaf.value = value(col); if (!word('and')) { fail('between a and b: and is missing'); } p++; leaf.valueTo = value(col); return leaf; }
+        const key = o.t === 'word' ? WORD_OPS[o.v.toLowerCase()] : null;
+        if (!key) { return fail('"' + o.v + '" is not a test (= != > >= < <= contains startsWith endsWith in between is blank)'); }
+        p++;
+        if (key === 'in') { leaf.op = 'in'; leaf.values = list(col); return leaf; }
+        leaf.op = key; leaf.value = value(col); return leaf;
+      };
+      const list = (col) => {
+        if (!peek() || peek().t !== '(') { fail('in ( a, b, ... ): the ( is missing'); }
+        p++;
+        const vs = [];
+        while (peek() && peek().t !== ')') { vs.push(value(col)); if (peek() && peek().t === ',') { p++; } }
+        if (!peek()) { fail('the list is not closed'); }
+        p++;
+        return vs;
+      };
+      const atom = () => {
+        if (peek() && peek().t === '(') {
+          p++;
+          const e = or();
+          if (!peek() || peek().t !== ')') { fail('a ( is not closed'); }
+          p++;
+          return e;
+        }
+        return cond();
+      };
+      const not = () => { if (word('not')) { p++; return { not: true, condition: not() }; } return atom(); };
+      const chain = (next, w) => {
+        const parts = [next()];
+        while (word(w)) { p++; parts.push(next()); }
+        return parts.length === 1 ? parts[0] : { join: w, conditions: parts };
+      };
+      const and = () => chain(not, 'and');
+      const or = () => chain(and, 'or');
+      const tree = or();
+      if (p < toks.length) { fail('"' + toks[p].v + '" at ' + (toks[p].at + 1) + ' does not belong here'); }
+      return tree;
+    }
+    const quote = (v) => (/^-?\d+(\.\d+)?$/.test(String(v)) || /^[A-Za-z_][\w.-]*$/.test(String(v)) ? String(v) : '\'' + String(v).replace(/\\/g, '\\\\').replace(/'/g, '\\\'') + '\'');
+    function formatAdvanced(tree, columns) {
+      const name = (id) => { const c = columns.get(id), h = c ? c.header : id; return /^[A-Za-z_][\w.-]*$/.test(h) ? h : '[' + h + ']'; };
+      const one = (n, top) => {
+        if (!n) { return ''; }
+        if (n.not) { return 'NOT ' + (n.condition && (n.condition.join || n.condition.not) ? '(' + one(n.condition, true) + ')' : one(n.condition, true)); }
+        if (n.join) { const t = n.conditions.map((x) => one(x, false)).join(' ' + n.join.toUpperCase() + ' '); return top ? t : '(' + t + ')'; }
+        const c = name(n.column);
+        if (n.op === 'blank') { return c + ' is blank'; }
+        if (n.op === 'notBlank') { return c + ' is not blank'; }
+        if (n.op === 'between') { return c + ' between ' + quote(n.value) + ' and ' + quote(n.valueTo); }
+        if (n.op === 'in' || n.op === 'notIn') { return c + (n.op === 'notIn' ? ' not in (' : ' in (') + (n.values || []).map(quote).join(', ') + ')'; }
+        return c + ' ' + (TEXTS[n.op] || n.op) + ' ' + quote(n.value);
+      };
+      return one(tree, true);
+    }
+    function compileAdvanced(tree, columns, value) {
+      if (!tree) { return null; }
+      const leaf = (n) => {
+        const col = columns.get(n.column);
+        if (!col) { throw new Error('no column ' + n.column); }
+        const kind = col.type === 'number' ? 'number' : col.type === 'date' ? 'date' : 'text';
+        let f;
+        if (n.op === 'blank' || n.op === 'notBlank') { f = { type: 'blank', op: n.op }; }
+        else if (n.op === 'in' || n.op === 'notIn') { f = { type: 'set', values: n.values || [] }; }
+        else { f = { type: kind, op: n.op, value: n.value, valueTo: n.valueTo }; }
+        const neg = n.op === 'notIn';
+        return (row) => { const ok = passes(value(row, col), f); return neg ? !ok : ok; };
+      };
+      const build = (n) => {
+        if (n.not) { const c = build(n.condition); return (r) => !c(r); }
+        if (n.join) { const parts = n.conditions.map(build); return n.join === 'or' ? (r) => parts.some((f) => f(r)) : (r) => parts.every((f) => f(r)); }
+        return leaf(n);
+      };
+      return build(tree);
+    }
+    return { "parseAdvanced": parseAdvanced, "formatAdvanced": formatAdvanced, "compileAdvanced": compileAdvanced };
+  })();
   /* ---- src/drishti_aggregate.js ---- */
   __m["src/drishti_aggregate.js"] = (function () {
     var aggFunc = __lib("drishti-values").aggFunc;
@@ -711,7 +858,11 @@
       }
       init() { /* nothing: the rows are objects */ }
       rowOf(i) { return this.rows[i]; }
-      rowTest() { return rowFilter(this.filterModel, this.quickFilter, this.quickFilter ? this.columns.visible() : this.columns.all(), (r, c) => this.value(r, c)); }
+      rowTest() {
+        const base = rowFilter(this.filterModel, this.quickFilter, this.quickFilter ? this.columns.visible() : this.columns.all(), (r, c) => this.value(r, c)), adv = this.advancedTest;
+        return adv ? (base ? (r) => base(r) && adv(r) : adv) : base;
+      }
+      setAdvancedTest(test) { this.advancedTest = test || null; this.refresh('filter'); }
       matching() {
         const test = this.rowTest(), n = this.rows.length;
         let idx = new Uint32Array(n), k = 0;
@@ -2477,6 +2628,7 @@
     var GridLive = __m["src/drishti_grid-live.js"].GridLive;
     var GridEditing = __m["src/drishti_grid-edit.js"].GridEditing;
     var GridModelBase = __m["src/drishti_grid-model-base.js"].GridModelBase, LAYOUTS = __m["src/drishti_grid-model-base.js"].LAYOUTS, DENSITIES = __m["src/drishti_grid-model-base.js"].DENSITIES;
+    var parseAdvanced = __m["src/drishti_advanced-filter.js"].parseAdvanced, formatAdvanced = __m["src/drishti_advanced-filter.js"].formatAdvanced, compileAdvanced = __m["src/drishti_advanced-filter.js"].compileAdvanced;
     var rowModelFor = __m["src/drishti_row-model.js"].rowModelFor;
     var rowHeightOf = __m["src/drishti_grid-look.js"].rowHeightOf, themeStyle = __m["src/drishti_grid-look.js"].themeStyle;
     var cycleSort = __lib("drishti-values").cycleSort;
@@ -2629,6 +2781,30 @@
         if (this.pivotMode) { this.runPivot(); }
       }
       setQuickFilter(q) { this.rowModel.setQuickFilter(q); this.live.emit('filterChanged', { quickFilter: q || '' }); }
+      setAdvancedFilter(input) {
+        if (!this.rowModel.setAdvancedTest) { return { ok: false, error: 'the advanced filter is for the rows in the page', text: this.advancedText() }; }
+        let tree;
+        try {
+          tree = typeof input === 'string' ? parseAdvanced(input, this.columns) : input || null;
+          const test = compileAdvanced(tree, this.columns, (r, c) => this.rowModel.value(r, c));
+          this.advanced = tree;
+          this.rowModel.setAdvancedTest(test);
+        } catch (e) { return { ok: false, error: e.message, text: this.advancedText() }; }
+        this.live.emit('filterChanged', { advancedFilter: this.advancedText() });
+        if (this.pivotMode) { this.runPivot(); }
+        return { ok: true, error: null, text: this.advancedText() };
+      }
+      getAdvancedFilter() { return this.advanced ? JSON.parse(JSON.stringify(this.advanced)) : null; }
+      advancedText() { return this.advanced ? formatAdvanced(this.advanced, this.columns) : ''; }
+      findCells(text, limit) {
+        const fold = (z) => String(z).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), q = fold(String(text || '').trim());
+        if (!q) { return []; }
+        const R = this.rowCount(), C = this.shownColumns().length, out = [], max = limit || 100000;
+        for (let r = 0; r < R && out.length < max; r++) {
+          for (let c = 0; c < C && out.length < max; c++) { if (fold(this.cellText(r, c)).indexOf(q) >= 0) { out.push({ row: r, col: c }); } }
+        }
+        return out;
+      }
       followFilters(bus, o) {
         o = o || {};
         const on = o.coordinator ? (f) => o.coordinator.onFilterModel(o.channel || 'default', f) : (f) => bus.on(filterTopic(o.channel), f);
@@ -3094,7 +3270,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "ADDITIVE_FUNCS": __m["src/drishti_columns.js"].ADDITIVE_FUNCS, "normalizeColumn": __m["src/drishti_columns.js"].normalizeColumn, "flexWidths": __m["src/drishti_columns.js"].flexWidths, "restrictedWords": __m["src/drishti_columns.js"].restrictedWords, "getValue": __m["src/drishti_columns.js"].getValue, "formatValue": __m["src/drishti_columns.js"].formatValue, "nestedText": __m["src/drishti_columns.js"].nestedText, "ColumnModel": __m["src/drishti_columns.js"].ColumnModel, "AGG_FUNCS": __m["src/drishti_aggregate.js"].AGG_FUNCS, "aggFunc": __m["src/drishti_aggregate.js"].aggFunc, "registerAggFunc": __m["src/drishti_aggregate.js"].registerAggFunc, "unregisterAggFunc": __m["src/drishti_aggregate.js"].unregisterAggFunc, "parseMeasure": __m["src/drishti_aggregate.js"].parseMeasure, "isServerMeasure": __m["src/drishti_aggregate.js"].isServerMeasure, "aggregate": __m["src/drishti_aggregate.js"].aggregate, "SEP": __m["src/drishti_pivot.js"].SEP, "BLANK": __m["src/drishti_pivot.js"].BLANK, "memberText": __m["src/drishti_pivot.js"].memberText, "valueLabel": __m["src/drishti_pivot.js"].valueLabel, "normalizeView": __m["src/drishti_pivot.js"].normalizeView, "serverRequest": __m["src/drishti_pivot.js"].serverRequest, "memberFilters": __m["src/drishti_pivot.js"].memberFilters, "PivotState": __m["src/drishti_pivot.js"].PivotState, "pivotLocal": __m["src/drishti_pivot.js"].pivotLocal, "pivotApplyUpdates": __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, "mergeAnswer": __m["src/drishti_pivot-answer.js"].mergeAnswer, "applyValueFilters": __m["src/drishti_pivot-answer.js"].applyValueFilters, "resultColumns": __m["src/drishti_pivot-answer.js"].resultColumns, "cellValue": __m["src/drishti_pivot-answer.js"].cellValue, "measureText": __m["src/drishti_pivot-answer.js"].measureText, "answerFormat": __m["src/drishti_pivot-answer.js"].answerFormat, "answerScales": __m["src/drishti_pivot-answer.js"].answerScales, "WELLS": __m["src/drishti_wells.js"].WELLS, "VALUE_FUNCS": __m["src/drishti_wells.js"].VALUE_FUNCS, "FUNC_LABELS": __m["src/drishti_wells.js"].FUNC_LABELS, "FUNC_ARGS": __m["src/drishti_wells.js"].FUNC_ARGS, "funcLabel": __m["src/drishti_wells.js"].funcLabel, "WellsModel": __m["src/drishti_wells.js"].WellsModel, "ROW_MODEL_CAPABILITIES": __m["src/drishti_row-model.js"].ROW_MODEL_CAPABILITIES, "ROW_MODEL_METHODS": __m["src/drishti_row-model.js"].ROW_MODEL_METHODS, "rowModelProblems": __m["src/drishti_row-model.js"].rowModelProblems, "registerRowModel": __m["src/drishti_row-model.js"].registerRowModel, "unregisterRowModel": __m["src/drishti_row-model.js"].unregisterRowModel, "rowModelNames": __m["src/drishti_row-model.js"].rowModelNames, "rowModelFor": __m["src/drishti_row-model.js"].rowModelFor, "autoRowModel": __m["src/drishti_row-model.js"].autoRowModel, "AUTO_ROWS": __m["src/drishti_row-model.js"].AUTO_ROWS, "AUTO_UNIQUE": __m["src/drishti_row-model.js"].AUTO_UNIQUE, "ClientRowModel": __m["src/drishti_client-rows.js"].ClientRowModel, "ServerRowModel": __m["src/drishti_server-rows.js"].ServerRowModel, "memoryDatasource": __m["src/drishti_server-rows.js"].memoryDatasource, "MAX_SCROLL_HEIGHT": __m["src/drishti_viewport.js"].MAX_SCROLL_HEIGHT, "columnAt": __m["src/drishti_viewport.js"].columnAt, "Viewport": __m["src/drishti_viewport.js"].Viewport, "SelectionModel": __m["src/drishti_selection.js"].SelectionModel, "rangeStats": __m["src/drishti_selection.js"].rangeStats, "toTsv": __m["src/drishti_selection.js"].toTsv, "rangeCells": __m["src/drishti_selection.js"].rangeCells, "crc32": __m["src/drishti_export.js"].crc32, "zipStore": __m["src/drishti_export.js"].zipStore, "excelFormat": __m["src/drishti_export.js"].excelFormat, "toXlsx": __m["src/drishti_export.js"].toXlsx, "XLSX_TYPE": __m["src/drishti_export.js"].XLSX_TYPE, "GridNavigator": __m["src/drishti_keyboard.js"].GridNavigator, "keyLabel": __m["src/drishti_keyboard.js"].keyLabel, "GridModel": __m["src/drishti_grid.js"].GridModel, "createGridModel": __m["src/drishti_grid.js"].createGridModel, "LAYOUTS": __m["src/drishti_grid-model-base.js"].LAYOUTS, "DENSITIES": __m["src/drishti_grid-model-base.js"].DENSITIES, "placeGrandRow": __m["src/drishti_grid-model-base.js"].placeGrandRow, "GridModelBase": __m["src/drishti_grid-model-base.js"].GridModelBase, "GRID_EVENTS": __m["src/drishti_grid-live.js"].GRID_EVENTS, "domEventName": __m["src/drishti_grid-live.js"].domEventName, "GridLive": __m["src/drishti_grid-live.js"].GridLive, "EDITORS": __m["src/drishti_grid-edit.js"].EDITORS, "editorOf": __m["src/drishti_grid-edit.js"].editorOf, "parseCellText": __m["src/drishti_grid-edit.js"].parseCellText, "validateCell": __m["src/drishti_grid-edit.js"].validateCell, "parseTsv": __m["src/drishti_grid-edit.js"].parseTsv, "GridEditing": __m["src/drishti_grid-edit.js"].GridEditing, "isMaskedValue": __lib("drishti-values").isMasked, "THEME_PARAMETERS": __m["src/drishti_grid-look.js"].THEME_PARAMETERS, "ROW_HEIGHT_MIN": __m["src/drishti_grid-look.js"].ROW_HEIGHT_MIN, "ROW_HEIGHT_MAX": __m["src/drishti_grid-look.js"].ROW_HEIGHT_MAX, "CLASS_RULE_OPS": __m["src/drishti_grid-look.js"].CLASS_RULE_OPS, "themeProblems": __m["src/drishti_grid-look.js"].themeProblems, "themeStyle": __m["src/drishti_grid-look.js"].themeStyle, "rowHeightOf": __m["src/drishti_grid-look.js"].rowHeightOf, "compileRule": __m["src/drishti_grid-look.js"].compileRule, "classesFor": __m["src/drishti_grid-look.js"].classesFor };
+    return { "parseAdvanced": __m["src/drishti_advanced-filter.js"].parseAdvanced, "formatAdvanced": __m["src/drishti_advanced-filter.js"].formatAdvanced, "compileAdvanced": __m["src/drishti_advanced-filter.js"].compileAdvanced, "ADDITIVE_FUNCS": __m["src/drishti_columns.js"].ADDITIVE_FUNCS, "normalizeColumn": __m["src/drishti_columns.js"].normalizeColumn, "flexWidths": __m["src/drishti_columns.js"].flexWidths, "restrictedWords": __m["src/drishti_columns.js"].restrictedWords, "getValue": __m["src/drishti_columns.js"].getValue, "formatValue": __m["src/drishti_columns.js"].formatValue, "nestedText": __m["src/drishti_columns.js"].nestedText, "ColumnModel": __m["src/drishti_columns.js"].ColumnModel, "AGG_FUNCS": __m["src/drishti_aggregate.js"].AGG_FUNCS, "aggFunc": __m["src/drishti_aggregate.js"].aggFunc, "registerAggFunc": __m["src/drishti_aggregate.js"].registerAggFunc, "unregisterAggFunc": __m["src/drishti_aggregate.js"].unregisterAggFunc, "parseMeasure": __m["src/drishti_aggregate.js"].parseMeasure, "isServerMeasure": __m["src/drishti_aggregate.js"].isServerMeasure, "aggregate": __m["src/drishti_aggregate.js"].aggregate, "SEP": __m["src/drishti_pivot.js"].SEP, "BLANK": __m["src/drishti_pivot.js"].BLANK, "memberText": __m["src/drishti_pivot.js"].memberText, "valueLabel": __m["src/drishti_pivot.js"].valueLabel, "normalizeView": __m["src/drishti_pivot.js"].normalizeView, "serverRequest": __m["src/drishti_pivot.js"].serverRequest, "memberFilters": __m["src/drishti_pivot.js"].memberFilters, "PivotState": __m["src/drishti_pivot.js"].PivotState, "pivotLocal": __m["src/drishti_pivot.js"].pivotLocal, "pivotApplyUpdates": __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, "mergeAnswer": __m["src/drishti_pivot-answer.js"].mergeAnswer, "applyValueFilters": __m["src/drishti_pivot-answer.js"].applyValueFilters, "resultColumns": __m["src/drishti_pivot-answer.js"].resultColumns, "cellValue": __m["src/drishti_pivot-answer.js"].cellValue, "measureText": __m["src/drishti_pivot-answer.js"].measureText, "answerFormat": __m["src/drishti_pivot-answer.js"].answerFormat, "answerScales": __m["src/drishti_pivot-answer.js"].answerScales, "WELLS": __m["src/drishti_wells.js"].WELLS, "VALUE_FUNCS": __m["src/drishti_wells.js"].VALUE_FUNCS, "FUNC_LABELS": __m["src/drishti_wells.js"].FUNC_LABELS, "FUNC_ARGS": __m["src/drishti_wells.js"].FUNC_ARGS, "funcLabel": __m["src/drishti_wells.js"].funcLabel, "WellsModel": __m["src/drishti_wells.js"].WellsModel, "ROW_MODEL_CAPABILITIES": __m["src/drishti_row-model.js"].ROW_MODEL_CAPABILITIES, "ROW_MODEL_METHODS": __m["src/drishti_row-model.js"].ROW_MODEL_METHODS, "rowModelProblems": __m["src/drishti_row-model.js"].rowModelProblems, "registerRowModel": __m["src/drishti_row-model.js"].registerRowModel, "unregisterRowModel": __m["src/drishti_row-model.js"].unregisterRowModel, "rowModelNames": __m["src/drishti_row-model.js"].rowModelNames, "rowModelFor": __m["src/drishti_row-model.js"].rowModelFor, "autoRowModel": __m["src/drishti_row-model.js"].autoRowModel, "AUTO_ROWS": __m["src/drishti_row-model.js"].AUTO_ROWS, "AUTO_UNIQUE": __m["src/drishti_row-model.js"].AUTO_UNIQUE, "ClientRowModel": __m["src/drishti_client-rows.js"].ClientRowModel, "ServerRowModel": __m["src/drishti_server-rows.js"].ServerRowModel, "memoryDatasource": __m["src/drishti_server-rows.js"].memoryDatasource, "MAX_SCROLL_HEIGHT": __m["src/drishti_viewport.js"].MAX_SCROLL_HEIGHT, "columnAt": __m["src/drishti_viewport.js"].columnAt, "Viewport": __m["src/drishti_viewport.js"].Viewport, "SelectionModel": __m["src/drishti_selection.js"].SelectionModel, "rangeStats": __m["src/drishti_selection.js"].rangeStats, "toTsv": __m["src/drishti_selection.js"].toTsv, "rangeCells": __m["src/drishti_selection.js"].rangeCells, "crc32": __m["src/drishti_export.js"].crc32, "zipStore": __m["src/drishti_export.js"].zipStore, "excelFormat": __m["src/drishti_export.js"].excelFormat, "toXlsx": __m["src/drishti_export.js"].toXlsx, "XLSX_TYPE": __m["src/drishti_export.js"].XLSX_TYPE, "GridNavigator": __m["src/drishti_keyboard.js"].GridNavigator, "keyLabel": __m["src/drishti_keyboard.js"].keyLabel, "GridModel": __m["src/drishti_grid.js"].GridModel, "createGridModel": __m["src/drishti_grid.js"].createGridModel, "LAYOUTS": __m["src/drishti_grid-model-base.js"].LAYOUTS, "DENSITIES": __m["src/drishti_grid-model-base.js"].DENSITIES, "placeGrandRow": __m["src/drishti_grid-model-base.js"].placeGrandRow, "GridModelBase": __m["src/drishti_grid-model-base.js"].GridModelBase, "GRID_EVENTS": __m["src/drishti_grid-live.js"].GRID_EVENTS, "domEventName": __m["src/drishti_grid-live.js"].domEventName, "GridLive": __m["src/drishti_grid-live.js"].GridLive, "EDITORS": __m["src/drishti_grid-edit.js"].EDITORS, "editorOf": __m["src/drishti_grid-edit.js"].editorOf, "parseCellText": __m["src/drishti_grid-edit.js"].parseCellText, "validateCell": __m["src/drishti_grid-edit.js"].validateCell, "parseTsv": __m["src/drishti_grid-edit.js"].parseTsv, "GridEditing": __m["src/drishti_grid-edit.js"].GridEditing, "isMaskedValue": __lib("drishti-values").isMasked, "THEME_PARAMETERS": __m["src/drishti_grid-look.js"].THEME_PARAMETERS, "ROW_HEIGHT_MIN": __m["src/drishti_grid-look.js"].ROW_HEIGHT_MIN, "ROW_HEIGHT_MAX": __m["src/drishti_grid-look.js"].ROW_HEIGHT_MAX, "CLASS_RULE_OPS": __m["src/drishti_grid-look.js"].CLASS_RULE_OPS, "themeProblems": __m["src/drishti_grid-look.js"].themeProblems, "themeStyle": __m["src/drishti_grid-look.js"].themeStyle, "rowHeightOf": __m["src/drishti_grid-look.js"].rowHeightOf, "compileRule": __m["src/drishti_grid-look.js"].compileRule, "classesFor": __m["src/drishti_grid-look.js"].classesFor };
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-model", version: "4.0.0" }, __m["src/drishti_index.js"]));
 });

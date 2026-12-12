@@ -18,7 +18,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 247,112 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 259,589 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -836,6 +836,30 @@ The set filter for the members kept (null when all are kept).
 
 Returns `?Object`.
 
+## drishti_grid-advanced.js
+
+### `openAdvancedFilter(v)`
+
+Opens the advanced filter dialog.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `Object` | the Grid |
+
+Returns `HTMLDialogElement`.
+
+## drishti_grid-find.js
+
+### `attachFind(v)`
+
+Puts the find bar on a grid.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `Object` | the Grid |
+
+Returns `{open: function(): void, close: function(): void, bar: Element}`.
+
 ## drishti_grid-base.js
 
 ### class `GridBase`
@@ -1568,6 +1592,8 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[rowNumbers]` | `boolean` | a narrow pinned column of row numbers (the place of each row in the view): a click selects the row's cells, Shift+click takes the rows down to it, a drag down takes the rows between; a group row shows none |
 | `[rangeHandle]` | `boolean` | a handle at the corner of the selected range, dragged over cells to stretch the range there (no cell is changed); with fillHandle the one handle fills instead; the part drishti-grid-fill is loaded on first use |
 | `[floatingFilters]` | `boolean` | a row of small inputs under the headings, one per column: text is a contains filter ("=x" equals, "!x" not contains, "^x" starts, "x$" ends), a number or date "&gt;5" "&lt;=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a × clears all; a list of records only (not a pivot) |
+| `[advancedFilter]` | `boolean` | a toolbar button for the advanced filter: a condition over several columns with AND, OR and NOT, built from rows or written as text (Desk = 'RATES' AND (Qty &gt; 5 OR Qty &lt; -5)); GridModel.setAdvancedFilter does the same by code; for the rows in the page |
+| `[findInGrid]` | `boolean` | Ctrl+F in the grid opens a find bar over the rows shown: matches marked, Enter and Shift+Enter walk them |
 | `[getRowClass]` | `function(Object): ?string` | more classes for a leaf's row from its data |
 | `[getRowData]` | `function(Object): ?Object&lt;string, *&gt;` | data-* attributes for a leaf's row ({key: 'A-1'}: data-key) |
 | `[chrome=true]` | `boolean` | false: the grid without its layout's chrome (no command line, toolbar, wells or function keys; the status bar and Explain stay), for a small table inside a screen that has its own command line and keys |

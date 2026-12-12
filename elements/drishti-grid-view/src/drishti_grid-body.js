@@ -615,6 +615,7 @@ export class GridBody extends GridPointer {
     if (total && col.additive === false && !pending) { cls += ' dg-nadd'; }
     if (pending) { cls += ' dg-pending'; }
     if (col.rowNumber) { cls += ' dg-rownum'; }
+    if (this.view.find) { const fs = this.view.find.stateOf(r, c); if (fs) { cls += ' ' + fs; } }
     if (col.wrap && x.kind === 'leaf') { cls += ' dg-wrap'; }
     if (loading) { cls += ' dg-loading'; }
     if (d.pane === 'right' && disp.right[0] === d) { cls += ' dg-edge'; }
