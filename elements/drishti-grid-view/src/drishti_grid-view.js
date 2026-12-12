@@ -505,7 +505,9 @@ export class Grid extends GridBase {
    */
   getState() {
     return Object.assign(this.model.getState(), { view: { pinTotals: this.ui.pinTotals, hidden: Array.from(this.ui.hidden), widths: Object.assign({}, this.ui.widths),
-      grandColumn: this.ui.grandColumn, groupTotals: this.ui.groupTotals, formats: this.formats.slice() } });
+      grandColumn: this.ui.grandColumn, groupTotals: this.ui.groupTotals, formats: this.formats.slice() },
+      scroll: { top: this.body.scroller.scrollTop, left: this.body.scroller.scrollLeft },
+      details: Array.from(this.body.openDetails).map((r) => this.model.idAt(r)).filter((id) => id !== null) });
   }
 
   /**
@@ -523,7 +525,12 @@ export class Grid extends GridBase {
       if (s.view.formats) { this.formats = s.view.formats.slice(); }
     }
     const layout = s.layout && s.layout !== this.model.layout ? s.layout : null;
-    return this.model.setState(s).then(() => { if (layout) { buildShell(this); } this.refresh(); });
+    return this.model.setState(s).then(() => {
+      if (layout) { buildShell(this); }
+      this.refresh();
+      (s.details || []).forEach((id) => { const r = this.model.rowModel.indexOfId(id); if (r >= 0) { this.body.setDetail(r, true); } });
+      if (s.scroll) { this.body.render(); this.body.scroller.scrollTop = +s.scroll.top || 0; this.body.scroller.scrollLeft = +s.scroll.left || 0; this.body.schedule(true); }
+    });
   }
 
   /**

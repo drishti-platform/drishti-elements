@@ -1639,6 +1639,14 @@
         this.groupRoot = root;
       }
       setGroupFooters(on) { this.groupFooters = !!on; this.flatten(); this.events.emit('rowsChanged', { reason: 'group' }); }
+      getOpen() { return { level: this.expandLevel === Infinity ? 'all' : this.expandLevel, toggled: Array.from(this.expanded).map((k) => k.split(SEP)) }; }
+      setOpen(o) {
+        if (!o) { return; }
+        this.expandLevel = o.level === 'all' ? Infinity : Math.max(0, +o.level || 0);
+        this.expanded = new Set((o.toggled || []).map((p) => p.join(SEP)));
+        this.flatten();
+        this.events.emit('rowsChanged', { reason: 'expand' });
+      }
       flatten() {
         if (this.treeData) { this.display = this.tree ? flattenTree(this) : new Int32Array(0); return; }
         if (!this.groupRoot) { this.display = null; return; }
@@ -2457,7 +2465,9 @@
         this.events.emit('changed', { what: 'state' });
       }
       getState() {
-        return { columns: this.columns.getState(), sort: this.sortModel.slice(), filters: JSON.parse(JSON.stringify(this.filterModel)), wells: this.wells.getState(),
+        const rm = this.rowModel, grouped = rm.getOpen && rm.groupBy && rm.groupBy.length;
+        return { version: 2, groupBy: grouped ? rm.groupBy.slice() : [], open: grouped ? rm.getOpen() : null, selected: this.selection.selectedIds(),
+          ranges: this.selection.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })), columns: this.columns.getState(), sort: this.sortModel.slice(), filters: JSON.parse(JSON.stringify(this.filterModel)), wells: this.wells.getState(),
           pivot: this.pivotMode, pivotView: this.pivotMode ? this.pivotView() : null, pivotOptions: Object.assign({}, this.pivotExtra), layout: this.layout, density: this.density };
       }
       setState(s) {
@@ -2465,6 +2475,10 @@
         if (s.layout) { this.setLayout(s.layout); }
         if (s.density) { this.setDensity(s.density); }
         if (s.sort) { this.setSortModel(s.sort); }
+        if (s.groupBy && s.groupBy.length && this.rowModel.setOpen) { this.setRowGroups(s.groupBy); }
+        if (s.open && this.rowModel.setOpen) { this.rowModel.setOpen(s.open); }
+        if (Array.isArray(s.selected)) { this.selection.selectAll(s.selected); }
+        if (Array.isArray(s.ranges)) { this.selection.ranges = s.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })); }
         if (s.filters) { this.filterModel = Object.assign({}, s.filters); this.rowModel.setFilterModel(this.filterModel); }
         if (s.wells) { this.wells.state = JSON.parse(JSON.stringify(s.wells)); }
         if (s.pivotOptions) { this.pivotExtra = Object.assign({}, s.pivotOptions); }
@@ -6776,7 +6790,9 @@
       focusCell(r, c) { this.model.cellClicked(r, c, {}); this.afterFocus(true); this.body.scroller.focus({ preventScroll: true }); }
       getState() {
         return Object.assign(this.model.getState(), { view: { pinTotals: this.ui.pinTotals, hidden: Array.from(this.ui.hidden), widths: Object.assign({}, this.ui.widths),
-          grandColumn: this.ui.grandColumn, groupTotals: this.ui.groupTotals, formats: this.formats.slice() } });
+          grandColumn: this.ui.grandColumn, groupTotals: this.ui.groupTotals, formats: this.formats.slice() },
+          scroll: { top: this.body.scroller.scrollTop, left: this.body.scroller.scrollLeft },
+          details: Array.from(this.body.openDetails).map((r) => this.model.idAt(r)).filter((id) => id !== null) });
       }
       setState(s) {
         if (s.view) {
@@ -6788,7 +6804,12 @@
           if (s.view.formats) { this.formats = s.view.formats.slice(); }
         }
         const layout = s.layout && s.layout !== this.model.layout ? s.layout : null;
-        return this.model.setState(s).then(() => { if (layout) { buildShell(this); } this.refresh(); });
+        return this.model.setState(s).then(() => {
+          if (layout) { buildShell(this); }
+          this.refresh();
+          (s.details || []).forEach((id) => { const r = this.model.rowModel.indexOfId(id); if (r >= 0) { this.body.setDetail(r, true); } });
+          if (s.scroll) { this.body.render(); this.body.scroller.scrollTop = +s.scroll.top || 0; this.body.scroller.scrollLeft = +s.scroll.left || 0; this.body.schedule(true); }
+        });
       }
       on(name, fn) { return this.model.on(name, fn); }
       emitView(name, detail) {

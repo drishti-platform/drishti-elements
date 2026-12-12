@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 181,718 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 182,896 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -1069,6 +1069,22 @@ Shows or hides the footers of the open groups.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `on` | `boolean` |  |
+
+Returns `void`.
+
+#### `ClientRowModel.getOpen()`
+
+The open state of the groups, to keep: the level opened by default and the groups that differ from it.
+
+Returns `{level: (number\|string), toggled: string[][]}`: level 'all' for every group open.
+
+#### `ClientRowModel.setOpen(o)`
+
+Gives back a kept open state (getOpen's).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{level: (number\|string), toggled: string[][]}` |  |
 
 Returns `void`.
 
