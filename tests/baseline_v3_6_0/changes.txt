@@ -147,3 +147,5 @@ elements/drishti-inputs/src/drishti_filter-bar.js   # i10b linked and live S1: t
 elements/drishti-chart/src/drishti_chart-report-kinds.js   # i10b chart17: the calendar kind, the server's tone colours, the funnel's order and the box without a count (the one option builder of a chart panel)
 elements/drishti-views/src/drishti_views-data.js   # i10b chart17: derive keeps the split value and the fields the server wrote per mark (tone, selected)
 elements/drishti-grid/src/drishti_grid-view.js   # 3.9.0: the options pinnedBottomRows and stickyGroups are documented
+elements/drishti-designer/src/drishti_shell.js   # i10b canvas S2: confirm(title, text, {yes, no}) asks on the shell's dialog (the Studio no longer uses window.confirm)
+elements/drishti-views/src/drishti_views-element.js   # i10b canvas S2: the selected attribute marks panels (data-selected, aria-current) without a repaint

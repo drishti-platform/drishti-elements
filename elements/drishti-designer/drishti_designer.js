@@ -1331,7 +1331,7 @@
   })();
   /* ---- src/drishti_shell.js ---- */
   __m["src/drishti_shell.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus, announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h, openDialog = __lib("drishti-kernel").openDialog, closeDialog = __lib("drishti-kernel").closeDialog, drishtiUrl = __lib("drishti-kernel").url;
+    var EventBus = __lib("drishti-kernel").EventBus, announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, openDialog = __lib("drishti-kernel").openDialog, closeDialog = __lib("drishti-kernel").closeDialog, drishtiUrl = __lib("drishti-kernel").url;
     var actionElement = __m["src/drishti_shell-parts.js"].actionElement, drawObjectGroups = __m["src/drishti_shell-parts.js"].drawObjectGroups, layoutPick = __m["src/drishti_shell-parts.js"].layoutPick, DocTabs = __m["src/drishti_shell-parts.js"].DocTabs, Dock = __m["src/drishti_shell-parts.js"].Dock;
     const SHELL_ACTIONS = Object.freeze([
       { id: 'validate', label: 'Validate', title: 'Check the definition now (Ctrl+Enter)' },
@@ -1600,6 +1600,17 @@
         this.dlgBody.textContent = '';
         this.dlgBody.appendChild(body);
         return openDialog(this.dlg, { within: this.dlgBody });
+      }
+      confirm(title, text, o) {
+        const w = Object.assign({ yes: 'OK', no: 'Cancel' }, o), doc = this.doc;
+        return new Promise((resolve) => {
+          let answer = false;
+          const yes = buttonEl(doc, { cls: 'dd-btn dd-primary', text: w.yes, attrs: { 'data-confirm-yes': '' }, on: { click: () => { answer = true; this.closeDialog(); } } });
+          const no = buttonEl(doc, { cls: 'dd-btn', text: w.no, attrs: { 'data-confirm-no': '' }, on: { click: () => { answer = false; this.closeDialog(); } } });
+          this.dlg.addEventListener('close', () => resolve(answer), { once: true });
+          this.dialog(title, h(doc, 'div', { cls: 'dd-form', attrs: { 'data-confirm': '' } }, [h(doc, 'p', { text }), h(doc, 'p', {}, [no, yes])]));
+          no.focus();
+        });
       }
       closeDialog() { closeDialog(this.dlg); }
       propose(name, submit) {
