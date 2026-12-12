@@ -274,6 +274,28 @@ export class GridModelBase {
   }
 
   /**
+   * The grid as shown as a PDF (the lazy part drishti-grid-export, loaded on first use): paper, orientation, margins, fit to the page's width or a scale, the heading row
+   * on every page, a title, a header and a footer with {page} {pages} {title} {date}.
+   * @param {{paper: string, orientation: string, margins: (number|Object), fit: (string|number), fontSize: number, repeatHeader: boolean, gridlines: boolean, title: string, header: Object, footer: Object, zebra: boolean, dir: string}} [o]
+   * @returns {Promise<Uint8Array>}
+   */
+  async exportPdf(o) { return (await need('grid.export', 'workbook')).toPdf(this.toTable(), o); }
+
+  /**
+   * The page layout a print or PDF of the grid would have: {pages, scale, widths, ...} (drishti-grid-export's layout).
+   * @param {Object} [o] as exportPdf
+   * @returns {Promise<Object>}
+   */
+  async printLayout(o) { return (await need('grid.export', 'workbook')).layout(this.toTable(), o); }
+
+  /**
+   * The print document of the grid as shown (an HTML document with @page, a repeated heading row and rows that do not split), or, with `dialog`, the browser's print dialog.
+   * @param {Object} [o] as exportPdf; dialog: true prints it
+   * @returns {Promise<(string|{pages: number})>}
+   */
+  async printGrid(o) { const part = await need('grid.export', 'workbook'); return o && o.dialog ? part.printTable(this.toTable(), o) : part.printHtml(this.toTable(), o); }
+
+  /**
    * CSV of the grid as shown, with the options of drishti-grid-export (separator, quote all, line ending, decimal comma, no heading).
    * @param {Object} [o] see toCsvWith
    * @returns {Promise<string>}
