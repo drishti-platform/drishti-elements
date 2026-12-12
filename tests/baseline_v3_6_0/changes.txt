@@ -149,3 +149,4 @@ elements/drishti-views/src/drishti_views-data.js   # i10b chart17: derive keeps 
 elements/drishti-grid/src/drishti_grid-view.js   # 3.9.0: the options pinnedBottomRows and stickyGroups are documented
 elements/drishti-designer/src/drishti_shell.js   # i10b canvas S2: confirm(title, text, {yes, no}) asks on the shell's dialog (the Studio no longer uses window.confirm)
 elements/drishti-views/src/drishti_views-element.js   # i10b canvas S2: the selected attribute marks panels (data-selected, aria-current) without a repaint
+elements/drishti-grid/src/drishti_grid-view.js   # 3.9.0: pasteRows (a paste of rows read from an HTML table), the cut event, and the lazy part drishti-grid-clipboard asked for on the first copy or paste

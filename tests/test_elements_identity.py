@@ -67,7 +67,7 @@ LEANER = {"drishti-designer"}
 #: Bytes a library may have grown since 3.6.0 by a CAPABILITY of the grid track (not by a move): {library: bytes}, each with its package. Only the
 #: grid track adds to it; the modularization adds nothing. A name that is a pack carries the growth of its members.
 GROWTH = {"drishti-grid-model": 17_000,   # grid parity E02: the row-model contract and registry (+ the memory datasource's filters)
-          "drishti-grid": 30_000,         # i10b grid1 E09: +4,000 for the group footers, wide group rows and the grand row; i10b grid slice: +4,500 for the pinned bottom rows and the sticky rows (grid parity E03, E04, E08: the recycled body, the columnar glue the pack carries, the window row model and the pager (members of the pack): what a closure that holds the grid pack weighs beyond the 2%
+          "drishti-grid": 35_000,         # i10b grid2 E14: +5,000 for clipboard II (cut, repeat-paste, several ranges, processors, the part drishti-grid-clipboard in a closure that holds it); i10b grid1 E09: +4,000 for the group footers, wide group rows and the grand row; i10b grid slice: +4,500 for the pinned bottom rows and the sticky rows (grid parity E03, E04, E08: the recycled body, the columnar glue the pack carries, the window row model and the pager (members of the pack): what a closure that holds the grid pack weighs beyond the 2%
           "drishti-data": 31_500}         # grid parity E04 to E06: the old name is a pack of drishti-data-core, which holds the columnar vectors and kernels (data-columnar folded in), the query kernels and the Arrow stream; i10b: +2,500 for the neutral filter tree in toRdpFilter (the one converter of a linked page)
 
 

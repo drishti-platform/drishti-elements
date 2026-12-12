@@ -80,7 +80,7 @@
   /* ---- src/drishti_grid-ui.js ---- */
   __m["src/drishti_grid-ui.js"] = (function () {
     const VIEW_EVENTS = Object.freeze(['layoutChanged', 'densityChanged', 'menuOpened', 'menuAction', 'chartRequested', 'drillThrough',
-      'viewSaved', 'measureSwitched', 'phoneChanged', 'explainShown', 'copied', 'exported', 'customizeChanged']);
+      'viewSaved', 'measureSwitched', 'phoneChanged', 'explainShown', 'copied', 'cut', 'exported', 'customizeChanged']);
     const PHONE_WIDTH = 640;
     const FUNCTION_KEYS = Object.freeze([
       { key: 'F2', action: 'explain', label: 'Explain' }, { key: 'F3', action: 'expand-all', label: 'Expand' },
@@ -367,7 +367,7 @@
     var XLSX_TYPE = __lib("drishti-grid-model").XLSX_TYPE;
     var columnMenuItems = __m["src/drishti_grid-ui.js"].columnMenuItems, cellMenuItems = __m["src/drishti_grid-ui.js"].cellMenuItems, FUNCTION_KEYS = __m["src/drishti_grid-ui.js"].FUNCTION_KEYS, parseCondition = __m["src/drishti_grid-ui.js"].parseCondition, parseValueList = __m["src/drishti_grid-ui.js"].parseValueList, pivotMeasures = __m["src/drishti_grid-ui.js"].pivotMeasures;
     var LAYOUTS = __lib("drishti-grid-model").LAYOUTS, DENSITIES = __lib("drishti-grid-model").DENSITIES;
-    var openDialog = __lib("drishti-kernel").openDialog, h = __lib("drishti-kernel").h, drishtiUrl = __lib("drishti-kernel").url, copyText = __lib("drishti-kernel").copyText;
+    var openDialog = __lib("drishti-kernel").openDialog, h = __lib("drishti-kernel").h, drishtiUrl = __lib("drishti-kernel").url, copyText = __lib("drishti-kernel").copyText, need = __lib("drishti-kernel").need, provided = __lib("drishti-kernel").provided;
     var editorOf = __lib("drishti-grid-model").editorOf;
     function onKey(v, e) {
       const m = v.model, k = e.key, mod = e.ctrlKey || e.metaKey;
@@ -392,7 +392,8 @@
       e.preventDefault();
       const f = m.navigator.focus;
       switch (res.action) {
-        case 'copy': copied(v, res.copy, false); break;
+        case 'copy': copied(v, res.copy, false, htmlOf(v)); break;
+        case 'cut': runAction(v, 'cut'); break;
         case 'explain': v.explainFocused(); break;
         case 'open': if (f) { m.toggleRow(f.row); v.announceRow(f.row); } break;
         case 'detail-open': case 'detail-close': if (f) { v.body.setDetail(f.row, res.action === 'detail-open'); } break;
@@ -416,12 +417,38 @@
       return false;
     }
     function anyEditable(v) { return !v.model.pivotMode && v.model.shownColumns().some((c) => c.editable); }
-    function copied(v, text, headers) {
+    function htmlOf(v, o) {
+      const part = provided('grid.clipboard', 'html');
+      if (!part) { need('grid.clipboard', 'html').catch(() => {}); /* silent: without the part the copy is text only */ return null; }
+      return part.toHtmlTable(v.model.copyBlock(o));
+    }
+    function copied(v, text, headers, html) {
       v.lastCopy = text;
-      copyText(v.doc.defaultView, text);                // a refusal leaves the text in lastCopy
+      v.lastCopyHtml = html || null;
+      const win = v.doc.defaultView;
+      let rich = false;
+      try {
+        if (html && win.ClipboardItem && win.navigator.clipboard && win.navigator.clipboard.write) {
+          win.navigator.clipboard.write([new win.ClipboardItem({ 'text/plain': new win.Blob([text], { type: 'text/plain' }), 'text/html': new win.Blob([html], { type: 'text/html' }) })]).catch(() => {}); /* silent: copying is a courtesy, lastCopy holds the text */
+          rich = true;
+        }
+      } catch (err) { rich = false; }
+      if (!rich) { copyText(win, text); }                // a refusal leaves the text in lastCopy
       const lines = text ? text.split('\n').length : 0;
       v.say('Copied ' + lines + (lines === 1 ? ' line' : ' lines') + (headers ? ' with headers' : '') + ' as tab-separated text');
       v.emitView('copied', { text: text, headers: !!headers });
+    }
+    function cutCells(v) {
+      const m = v.model;
+      copied(v, m.copy(), false, htmlOf(v));
+      const ranges = m.selection.ranges.length ? m.selection.ranges.slice() : m.navigator.focus ? [{ r1: m.navigator.focus.row, r2: m.navigator.focus.row, c1: m.navigator.focus.col, c2: m.navigator.focus.col }] : [];
+      if (!ranges.length || m.pivotMode) { return Promise.resolve(null); }
+      return m.editing.clearRanges(ranges, 'clear').then((res) => {
+        const n = res.transaction ? res.transaction.edits.length : 0;
+        v.say('Cut ' + n + (n === 1 ? ' cell' : ' cells') + (res.problems.length ? '; ' + res.problems.length + ' kept: ' + res.problems[0].message : ''));
+        v.emitView('cut', { cells: n, text: v.lastCopy });
+        return res;
+      }, (e) => { v.say('Not cut: ' + e.message); return null; });
     }
     function download(v, name, data, type) {
       const win = v.doc.defaultView, blob = new win.Blob([data], { type: type });
@@ -601,7 +628,8 @@
       const col = f ? m.shownColumns()[f.col] : null;
       switch (id) {
         case 'explain': return f ? v.explain(f.row, f.col) : v.say('Select a figure first');
-        case 'copy': case 'copy-headers': return copied(v, m.copy({ headers: id === 'copy-headers' }), id === 'copy-headers');
+        case 'copy': case 'copy-headers': return copied(v, m.copy({ headers: id === 'copy-headers' }), id === 'copy-headers', htmlOf(v, { headers: id === 'copy-headers' }));
+        case 'cut': return cutCells(v);
         case 'export-csv': { const t = m.exportCsv(); download(v, (v.o.fileName || 'grid') + '.csv', t, 'text/csv'); v.emitView('exported', { format: 'csv', size: t.length }); return v.say('CSV of the grid as shown'); }
         case 'export-xlsx': { const b = m.exportXlsx({ sheetName: v.o.title || 'Grid' }); download(v, (v.o.fileName || 'grid') + '.xlsx', b, XLSX_TYPE); v.emitView('exported', { format: 'xlsx', size: b.length }); return v.say('Excel workbook of the grid as shown'); }
         case 'chart': {
@@ -2803,8 +2831,8 @@
   })();
   /* ---- src/drishti_grid-view.js ---- */
   __m["src/drishti_grid-view.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce;
-    var GridModel = __lib("drishti-grid-model").GridModel;
+    var announce = __lib("drishti-kernel").announce, need = __lib("drishti-kernel").need, provided = __lib("drishti-kernel").provided;
+    var GridModel = __lib("drishti-grid-model").GridModel, parseTsv = __lib("drishti-grid-model").parseTsv;
     var LAYOUTS = __lib("drishti-grid-model").LAYOUTS, DENSITIES = __lib("drishti-grid-model").DENSITIES;
     var GridBody = __m["src/drishti_grid-body.js"].GridBody;
     var WellsView = __m["src/drishti_grid-wells-ui.js"].WellsView;
@@ -2876,8 +2904,17 @@
         this.body.scroller.addEventListener('keydown', (e) => onKey(this, e));
         this.body.scroller.addEventListener('paste', (e) => {
           if (e.target.closest && e.target.closest('.dg-editor')) { return; }
-          const t = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
-          if (t) { e.preventDefault(); this.pasteText(t); }
+          const cd = e.clipboardData, html = cd ? cd.getData('text/html') : '', t = cd ? cd.getData('text/plain') : '';
+          if (!html && !t) { return; }
+          e.preventDefault();
+          const part = html ? provided('grid.clipboard', 'html') : null;
+          if (html && !part) { need('grid.clipboard', 'html').then((p) => this.pasteRows(p.parseHtmlTable(html), t), () => this.pasteText(t)); return; }
+          this.pasteRows(part ? part.parseHtmlTable(html) : null, t);
+        });
+        this.body.scroller.addEventListener('cut', (e) => {
+          if (e.target.closest && e.target.closest('.dg-editor')) { return; }
+          e.preventDefault();
+          runAction(this, 'cut');
         });
         on('changed', (p) => { if (p.what === 'edit') { this.body.invalidate(); this.body.schedule(); } });
       }
@@ -2960,11 +2997,12 @@
       stopEditing(cancel) { if (cancel) { this.editor.cancel(); return Promise.resolve(false); } return this.editor.commit(null); }
       undo() { return this.model.editing.undo().then((tx) => { this.say(tx ? 'Undone: ' + tx.edits.length + (tx.edits.length === 1 ? ' cell' : ' cells') : 'Nothing to undo'); return tx; }, (e) => { this.say('Not undone: ' + e.message); return null; }); }
       redo() { return this.model.editing.redo().then((tx) => { this.say(tx ? 'Redone: ' + tx.edits.length + (tx.edits.length === 1 ? ' cell' : ' cells') : 'Nothing to redo'); return tx; }, (e) => { this.say('Not redone: ' + e.message); return null; }); }
-      pasteText(text) {
-        const m = this.model, f = m.navigator.focus, g = m.selection.ranges[m.selection.ranges.length - 1];
-        if (!f && !g) { this.say('Pick a cell to paste into'); return Promise.resolve({ transaction: null, pasted: 0, skipped: 0, problems: [] }); }
-        const at = g ? { r: Math.min(g.r1, g.r2), c: Math.min(g.c1, g.c2), r2: Math.max(g.r1, g.r2), c2: Math.max(g.c1, g.c2) } : { r: f.row, c: f.col };
-        return m.editing.paste(text, at).then((res) => {
+      pasteText(text) { return this.pasteRows(null, text); }
+      pasteRows(rows, text) {
+        const m = this.model, f = m.navigator.focus, gs = m.selection.ranges;
+        if (!f && !gs.length) { this.say('Pick a cell to paste into'); return Promise.resolve({ transaction: null, pasted: 0, skipped: 0, problems: [] }); }
+        const ats = gs.map((g) => ({ r: Math.min(g.r1, g.r2), c: Math.min(g.c1, g.c2), r2: Math.max(g.r1, g.r2), c2: Math.max(g.c1, g.c2) })), at = ats.length > 1 ? ats : ats.length ? ats[0] : { r: f.row, c: f.col };
+        return m.editing.pasteBlock(rows || parseTsv(text), at).then((res) => {
           const words = 'Pasted ' + res.pasted + (res.pasted === 1 ? ' cell' : ' cells') + (res.skipped ? '; ' + res.skipped + ' cannot be edited' : '') + (res.problems.length ? '; ' + res.problems.length + ' not valid: ' + res.problems[0].message : '');
           this.say(words);
           return res;
