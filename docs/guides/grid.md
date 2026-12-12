@@ -65,6 +65,19 @@ Each library's layer, size and requirements are in [LIBRARIES.md](../LIBRARIES.m
 
 Each section names the options and methods; the exact types and words are on the library's page ([`drishti-grid-model`](../api/drishti-grid-model.md), [`drishti-grid-view`](../api/drishti-grid-view.md) and the lazy parts in the table above). A grid that does not write an option is drawn as it was without it. The grid computes no figure that a server owns: a total, a group figure or a percentile the server gives is shown as given.
 
+### Which lazy part a feature loads
+
+A grid pays only for what it uses. Each part below is a library the grid asks for by name the first time the option or action needs it; a page that packs its libraries (see [USING.md](../USING.md#pick-libraries-two-files)) lists them, or packs with `--with-uses`.
+
+| Feature | Option or action | Part (point) |
+|---|---|---|
+| Pivot in a worker on the columnar model | `rowModel: 'columnar'`, a pivot of 100,000 rows or more | `drishti-grid-columnar` (the data worker's `pivot` op) |
+| Charts: range, pivot, cross-filter | `charts`, F7 | `drishti-grid-charts` (`grid.charts`) |
+| Master-detail panels | `detail` | `drishti-grid-detail` (`grid.detail`) |
+| Calculated columns and cell formulas | a column's `formula`, `cellFormulas` | `drishti-grid-formula` (`grid.formula`) |
+| Styled workbook, CSV options, PDF, print | Export menu, `exportWorkbook`, `exportPdf`, `printGrid` | `drishti-grid-export` (`grid.export`) |
+| Word table, pseudo-language, sample locales | `need('grid.words', 'words')` | `drishti-grid-words` (`grid.words`) |
+
 ### Groups, footers and totals
 
 - `stickyGroups` keeps the group rows above the first row in view (one per level, the outermost first) under the headings; a click on one scrolls to its group. It loads the lazy part `drishti-grid-groups` the first time it is set.

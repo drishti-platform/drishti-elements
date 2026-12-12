@@ -94,6 +94,8 @@ A page asks for the libraries of the screen it draws; each brings what it requir
 | whole screens from a ViewModel | `views-core` and `views-kinds`, with `views-shell`, `views-pages`, `views-board` ... as the screens need ([VIEWS.md](VIEWS.md)) |
 | the application shell, command line, dock | `app` |
 
+A grid loads its lazy parts by name when an option or an action first needs them (a calculated column, a chart dock, a detail panel, a PDF, a word table); to ship them in the pack, add them to `--libs` or use `--with-uses`. The grid guide's table "[Which lazy part a feature loads](guides/grid.md#which-lazy-part-a-feature-loads)" says which part each feature brings. A grid reads right to left when its `dir` option says so, or when the page or an ancestor carries `dir="rtl"`; its labels follow `setLanguage` once a locale is defined.
+
 ```
 python3 tools/elements/cli.py pack --libs grid-view,chart-maps --maps world,USA,CAN --theme dark --out web/vendor/drishti
 ```
