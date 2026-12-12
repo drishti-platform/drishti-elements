@@ -99,13 +99,11 @@
     ad.load({ rows: Object.keys(held).map((k) => ({ id: k, version: 1, doc: { id: k, amt: held[k] } })), names: ['id', 'amt'], version: { epoch: 1, seq: 1 } });
     const draw = () => { const s = frame.slotOf('t'); list.textContent = ''; for (let i = 0; i < s.table.length; i++) { list.appendChild(ctx.h(doc, 'li', { text: s.table.value('id', i) + ' = ' + s.table.value('amt', i) })); } };
     frame.view('t', { id: 'list' }).on('change', draw); draw();
-    const btn = ctx.h(doc, 'button', { attrs: { type: 'button' }, text: 'Pause' });
-    btn.addEventListener('click', () => { clock.pause(!clock.paused); btn.textContent = clock.paused ? 'Resume' : 'Pause'; });
+    const btn = ctx.E.inputs.button(doc, { label: 'Pause', onClick: () => { clock.pause(!clock.paused); btn.textContent = clock.paused ? 'Resume' : 'Pause'; } });
     bar.appendChild(btn); ad.mount(bar);
     let seq = 1, n = 0;
     const send = () => { seq++; n++; const id = 'abcdef'[n % 6], amt = 100 * ((n % 9) + 1); held[id] = amt; handlers.rows({ upserts: [{ id: id, version: seq, doc: { id: id, amt: amt } }], removes: [], seq: seq, epoch: 1 }); };
-    const more = ctx.h(doc, 'button', { attrs: { type: 'button' }, text: 'Send an update' });
-    more.addEventListener('click', send); bar.appendChild(more);
+    const more = ctx.E.inputs.button(doc, { label: 'Send an update', onClick: send }); bar.appendChild(more);
     const timer = values.auto ? setInterval(send, 700) : null;
     box.appendChild(total); box.appendChild(list); box.appendChild(bar);
     return { target: box, element: box, ready: Promise.resolve(), destroy: () => { if (timer) { clearInterval(timer); } ad.dispose(); box.remove(); } };

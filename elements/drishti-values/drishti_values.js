@@ -748,18 +748,21 @@
     var isoDate = __m["src/drishti_dates.js"].isoDate;
     function toCsv(t, o) {
       o = o || {};
-      const sep = o.separator || ',';
+      const sep = o.separator || ',', dec = o.decimal || '.', all = o.quote === 'all', eol = o.eol === 'lf' ? '\n' : '\r\n';
+      if (dec !== '.' && dec === sep) { throw new Error('the decimal mark and the separator are both "' + sep + '"'); }
       const cell = (v, c) => {
         let s;
         if (v === null || v === undefined) { s = ''; }
         else if (o.formatted && c && typeof c.format === 'string' && hasFormat(c.format)) { s = formatNamed(c.format, v); }
         else if (v instanceof Date) { s = isoDate(v); }
+        else if (typeof v === 'object' && 'f' in v) { s = v.v === undefined || v.v === null ? '' : String(v.v); }
+        else if (typeof v === 'number' && dec !== '.') { s = String(v).replace('.', dec); }
         else { s = String(v); }
-        return s.indexOf(sep) >= 0 || /["\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        return s.indexOf(sep) >= 0 || /["\r\n]/.test(s) || (all && s !== '') ? '"' + s.replace(/"/g, '""') + '"' : s;
       };
-      const lines = [t.columns.map((c) => cell(c.header)).join(sep)];
+      const lines = o.heading === false ? [] : [t.columns.map((c) => cell(c.header)).join(sep)];
       t.rows.forEach((r) => lines.push(r.map((v, i) => cell(v, t.columns[i])).join(sep)));
-      return (o.bom === false ? '' : '﻿') + lines.join('\r\n') + '\r\n';
+      return (o.bom === false ? '' : '\ufeff') + lines.join(eol) + (lines.length ? eol : '');
     }
     function download(doc, name, content, type) {
       const win = doc.defaultView;

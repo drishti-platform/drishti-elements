@@ -22,7 +22,7 @@ import pytest
 pytestmark = pytest.mark.static   # a quick file check: the gate runs it
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = [ROOT / "README.md", ROOT / "CHANGELOG.md", *sorted((ROOT / "docs").glob("*.md"))]
+DOCS = [ROOT / "README.md", ROOT / "CHANGELOG.md", *sorted((ROOT / "docs").glob("*.md")), *sorted((ROOT / "docs").glob("guides/*.md")), *sorted((ROOT / "docs").glob("tutorials/*.md"))]
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}")
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 
@@ -61,3 +61,22 @@ def test_the_libraries_page_and_the_reference_name_every_library_and_run_no_scri
         assert f"<code>{lib}</code>" in page and f"](api/{lib}.md)" in md and (ROOT / "docs" / "api" / f"{lib}.md").is_file(), lib
     assert "<script" not in page and " style=" not in page and "<style" not in page and "drishti_libraries.css" in page
     assert "What a page pays" in page and "What a page pays" in md
+
+
+def test_every_family_has_a_guide_and_a_tutorial_made_from_the_gallery_and_the_reference_page_is_static():
+    """4.0 docs wave: docs/guides/<family>.md and docs/tutorials/<family>.md are generated (tools/docs/elements_guides.py; elements_api.py --check holds their
+    text); here every family has both, every example of the gallery is a step of exactly one tutorial, and the searchable reference page is static and offline."""
+    import json
+    import subprocess
+    fams = [p.stem for p in (ROOT / "docs" / "guides").glob("*.md") if p.stem != "README"]
+    assert len(fams) >= 10
+    for f in fams:
+        assert (ROOT / "docs" / "tutorials" / f"{f}.md").is_file(), f
+    demos = json.loads(subprocess.run(["node", str(ROOT / "tools" / "docs" / "gallery_demos.mjs"), str(ROOT)], check=True, capture_output=True, text=True).stdout)
+    steps = "\n".join((ROOT / "docs" / "tutorials" / f"{f}.md").read_text(encoding="utf-8") for f in fams)
+    for d in demos:
+        assert steps.count(f"c={d['id']}&tab=examples)") == 1, d["id"]
+    page = (ROOT / "gallery" / "drishti_reference.html").read_text(encoding="utf-8")
+    assert "http://" not in page.replace("http://www.w3.org", "") and "https://" not in page and "<style" not in page and " style=" not in page
+    assert re.findall(r'<script src="([^"]+)"', page) == ["../elements/drishti-kernel/drishti_kernel.js", "drishti_catalogue.js", "drishti_reference.js"]
+    assert (ROOT / "docs" / "RECIPES.md").is_file()
