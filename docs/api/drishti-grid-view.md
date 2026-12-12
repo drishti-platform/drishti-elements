@@ -18,7 +18,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 262,773 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 267,928 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -860,6 +860,40 @@ Puts the find bar on a grid.
 
 Returns `{open: function(): void, close: function(): void, bar: Element}`.
 
+## drishti_grid-layout.js
+
+### `rowHeightRule(o)`
+
+The height a leaf row takes: the option `getRowHeight(row, index)` (px, or nothing for the usual height), or `rowHeightRules`, a list of `{when: rule, height: px}` of which the first that holds gives the height (a rule is the class rules' data form: {field, op, value}, a list, {any}, {not}).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | the grid's options |
+
+Returns `?function(Object, number): ?number`: null when the grid has neither.
+
+### `fullWidthRule(o)`
+
+The text of a full-width row (one cell over the whole width, no figure cells): the option `fullWidthRow` as a function (row, index) giving the text or nothing, or data `{when: rule, text: field}` (the field's value is the text; omitted: the first field's).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` | the grid's options |
+
+Returns `?function(Object, number): ?string`: null when the grid has none.
+
+### `colSpanOf(col, row, index)`
+
+How many columns a cell spans (1: its own): a column's `colSpan` is a number, a function (row, index), or data `{when: rule, span: n}`.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `col` | `Object` |  |
+| `row` | `Object` |  |
+| `index` | `number` |  |
+
+Returns `number`: at least 1.
+
 ## drishti_grid-base.js
 
 ### class `GridBase`
@@ -1594,6 +1628,9 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[rangeHandle]` | `boolean` | a handle at the corner of the selected range, dragged over cells to stretch the range there (no cell is changed); with fillHandle the one handle fills instead; the part drishti-grid-fill is loaded on first use |
 | `[columnGroupsClosed]` | `string[]` | the column groups that start closed (a column's `group` with columnGroupShow columns; the heading has a toggle; the model's columns.setGroupOpen(name, open) does the same by code; kept in the state) |
 | `[headingLines=1]` | `number` | the lines (1 to 4) a column heading's text may take: longer text wraps instead of being cut with an ellipsis |
+| `[getRowHeight]` | `function(Object, number): ?number` | the height (px, 16 to 160) of a list row by its record and place; nothing: the density's. The scroll stays exact (client rows, up to 100,000) |
+| `[rowHeightRules]` | `Array&lt;{when: (Object\|Array\|Function), height: number}&gt;` | the same as data: the first rule that holds gives the row's height; a rule is {field, op, value}, a list (all hold), {any: [...]} or {not: rule} |
+| `[fullWidthRow]` | `(function(Object, number): ?string\|{when: (Object\|Array\|Function), text: string})` | a row drawn as one cell over the whole width (a note, a section line): a function giving its text (or nothing for an ordinary row), or {when: rule, text: field}; a list of records |
 | `[floatingFilters]` | `boolean` | a row of small inputs under the headings, one per column: text is a contains filter ("=x" equals, "!x" not contains, "^x" starts, "x$" ends), a number or date "&gt;5" "&lt;=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a × clears all; a list of records only (not a pivot) |
 | `[advancedFilter]` | `boolean` | a toolbar button for the advanced filter: a condition over several columns with AND, OR and NOT, built from rows or written as text (Desk = 'RATES' AND (Qty &gt; 5 OR Qty &lt; -5)); GridModel.setAdvancedFilter does the same by code; for the rows in the page |
 | `[findInGrid]` | `boolean` | Ctrl+F in the grid opens a find bar over the rows shown: matches marked, Enter and Shift+Enter walk them |

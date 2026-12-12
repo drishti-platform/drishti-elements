@@ -85,6 +85,12 @@ let seq = 0;
  * @property {string[]} [columnGroupsClosed] the column groups that start closed (a column's `group` with columnGroupShow columns; the heading has a toggle; the
  *   model's columns.setGroupOpen(name, open) does the same by code; kept in the state)
  * @property {number} [headingLines=1] the lines (1 to 4) a column heading's text may take: longer text wraps instead of being cut with an ellipsis
+ * @property {function(Object, number): ?number} [getRowHeight] the height (px, 16 to 160) of a list row by its record and place; nothing: the density's. The
+ *   scroll stays exact (client rows, up to 100,000)
+ * @property {Array<{when: (Object|Array|Function), height: number}>} [rowHeightRules] the same as data: the first rule that holds gives the row's height; a
+ *   rule is {field, op, value}, a list (all hold), {any: [...]} or {not: rule}
+ * @property {(function(Object, number): ?string|{when: (Object|Array|Function), text: string})} [fullWidthRow] a row drawn as one cell over the whole width
+ *   (a note, a section line): a function giving its text (or nothing for an ordinary row), or {when: rule, text: field}; a list of records
  * @property {boolean} [floatingFilters] a row of small inputs under the headings, one per column: text is a contains filter ("=x" equals, "!x" not contains,
  *   "^x" starts, "x$" ends), a number or date ">5" "<=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a
  *   × clears all; a list of records only (not a pivot)

@@ -2939,6 +2939,7 @@ A row as the grid sees it at a display index.
 | `[enableValue]` | `boolean` | may be a value (default: numbers) |
 | `[group]` | `string` | a heading above several columns |
 | `[columnGroupShow]` | `('open'\|'closed')` | with a group: 'open' = shown only while its group is open, 'closed' = only while it is closed (a summary column); unset = always shown. A group with such a column gets a toggle in its heading |
+| `[colSpan]` | `(number\|Function\|{when: (Object\|Array\|Function), span: number})` | the columns a cell takes (itself and those after it in its pane, left or centre; the ones it covers are not drawn): a number, a function of the record and its place, or data {when: rule, span: n} |
 | `[description]` | `string` | words for the field list |
 | `[role]` | `('field'\|'measure')` | the field pickers' group: a field to group or filter by, or a measure (default: a column with a server measure that cannot group rows is a measure) |
 | `[folder]` | `string` | its display folder in the pickers and the Fields pane (VaR, Contribution, Limits) |

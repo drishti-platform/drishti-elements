@@ -56,6 +56,8 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {string} [group] a heading above several columns
  * @property {('open'|'closed')} [columnGroupShow] with a group: 'open' = shown only while its group is open, 'closed' = only while it is closed (a summary
  *   column); unset = always shown. A group with such a column gets a toggle in its heading
+ * @property {(number|Function|{when: (Object|Array|Function), span: number})} [colSpan] the columns a cell takes (itself and those after it in its pane, left or
+ *   centre; the ones it covers are not drawn): a number, a function of the record and its place, or data {when: rule, span: n}
  * @property {string} [description] words for the field list
  * @property {('field'|'measure')} [role] the field pickers' group: a field to group or filter by, or a measure (default: a column with a
  *   server measure that cannot group rows is a measure)
