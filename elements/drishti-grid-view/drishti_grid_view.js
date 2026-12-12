@@ -40,17 +40,66 @@
     var sparkline = __lib("drishti-visual").sparkline;
     var h = __lib("drishti-kernel").h;
     var bullet = __lib("drishti-visual").bullet;
+    var SVG_NS = __lib("drishti-kernel").SVG_NS;
     const pick = (spec, row, fallback) => (typeof spec === 'function' ? spec(row) : (typeof spec === 'string' ? (row ? row[spec] : undefined) : (spec === undefined ? fallback : spec)));
     const wrap = (doc, drawn, text, show) => h(doc, 'span', { cls: 'dg-cell-draw' }, [drawn, show ? h(doc, 'span', { cls: 'dg-cell-fig', text: text }) : null]);
+    const KINDS = ['line', 'area', 'column', 'winloss'];
+    const svgEl = (doc, name, attrs, title) => {
+      const e = doc.createElementNS(SVG_NS, name);
+      Object.keys(attrs).forEach((k) => e.setAttribute(k, String(attrs[k])));
+      if (title) { const t = doc.createElementNS(SVG_NS, 'title'); t.textContent = title; e.appendChild(t); }
+      return e;
+    };
+    function drawSpark(doc, nums, o, lim, fmt) {
+      const w = 280, ht = 90, pad = 8, n = nums.length, kind = o.kind || 'line';
+      const svg = svgEl(doc, 'svg', { viewBox: '0 0 ' + w + ' ' + ht, class: 'dg-cell-spark dg-cell-spark-' + kind, role: 'img', 'aria-label': 'trend of ' + n + ' points, last ' + fmt(nums[n - 1]) });
+      const lo0 = Math.min.apply(null, nums), hi0 = Math.max.apply(null, nums);
+      const zeroBased = kind === 'column' || kind === 'winloss' || kind === 'area';
+      const all = nums.concat(typeof lim === 'number' ? [lim] : [], zeroBased ? [0] : []);
+      const lo = Math.min.apply(null, all), hi = Math.max.apply(null, all), span = hi - lo || 1;
+      const y = (v) => ht - pad - (ht - 2 * pad) * (v - lo) / span;
+      const slot = (w - 4) / n;
+      const x = (i) => (n > 1 ? i * (w - 4) / (n - 1) + 2 : w / 2);
+      if (kind === 'column' || kind === 'winloss') {
+        const bw = Math.max(1, slot * 0.7), zero = y(0);
+        nums.forEach((v, i) => {
+          if (kind === 'winloss' && v === 0) { return; }
+          const cx = 2 + slot * i + (slot - bw) / 2;
+          const top = kind === 'winloss' ? (v > 0 ? zero - (ht / 2 - pad) * 0.8 : zero) : Math.min(y(v), zero);
+          const hh = kind === 'winloss' ? (ht / 2 - pad) * 0.8 : Math.max(1, Math.abs(y(v) - zero));
+          svg.appendChild(svgEl(doc, 'rect', { x: cx.toFixed(1), y: top.toFixed(1), width: bw.toFixed(1), height: hh.toFixed(1), class: 'dg-cell-spark-col ' + (v < 0 ? 'dg-cell-spark-neg' : 'dg-cell-spark-pos') }, fmt(v)));
+        });
+        svg.appendChild(svgEl(doc, 'line', { x1: 0, x2: w, y1: zero.toFixed(1), y2: zero.toFixed(1), class: 'dg-cell-spark-zero' }));
+      } else {
+        const pts = nums.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1));
+        if (kind === 'area') {
+          svg.appendChild(svgEl(doc, 'polygon', { points: x(0).toFixed(1) + ',' + y(0).toFixed(1) + ' ' + pts.join(' ') + ' ' + x(n - 1).toFixed(1) + ',' + y(0).toFixed(1), class: 'dg-cell-spark-area' }));
+        }
+        svg.appendChild(svgEl(doc, 'polyline', { points: pts.join(' '), class: 'dg-cell-spark-line' }));
+      }
+      if (typeof lim === 'number') { svg.appendChild(svgEl(doc, 'line', { x1: 0, x2: w, y1: y(lim).toFixed(1), y2: y(lim).toFixed(1), class: 'dg-cell-spark-limit' })); }
+      const m = o.markers;
+      if (m && kind !== 'column' && kind !== 'winloss') {
+        const marked = m === 'all' ? nums.map((_, i) => i) : (m === 'extremes' ? [nums.indexOf(lo0), nums.indexOf(hi0), n - 1] : [n - 1]);
+        marked.filter((i, k) => marked.indexOf(i) === k).forEach((i) => svg.appendChild(svgEl(doc, 'circle', { cx: x(i).toFixed(1), cy: y(nums[i]).toFixed(1), r: 3,
+          class: 'dg-cell-spark-mark' + (i === n - 1 ? ' dg-cell-spark-last' : (nums[i] === hi0 ? ' dg-cell-spark-high' : ' dg-cell-spark-low')) }, fmt(nums[i]))));
+      }
+      const tip = doc.createElementNS(SVG_NS, 'title');
+      tip.textContent = n + ' points: low ' + fmt(lo0) + ', high ' + fmt(hi0) + ', last ' + fmt(nums[n - 1]);
+      svg.insertBefore(tip, svg.firstChild);
+      return svg;
+    }
     function sparklineCell(o) {
       o = o || {};
+      if (o.kind !== undefined && KINDS.indexOf(o.kind) < 0) { throw new Error("sparklineCell: kind is one of " + KINDS.join(', ')); }
+      const plain = (!o.kind || o.kind === 'line') && !o.markers && !o.format;
       return (p) => {
         const series = o.values === undefined ? p.value : pick(o.values, p.row);
         if (!Array.isArray(series) || !series.length) { return null; }
         const nums = series.map(Number).filter(Number.isFinite);
         if (!nums.length) { return null; }
         const lim = pick(o.limit, p.row);
-        const svg = sparkline(p.doc, nums, typeof lim === 'number' ? lim : undefined, 'dg-cell');
+        const svg = plain ? sparkline(p.doc, nums, typeof lim === 'number' ? lim : undefined, 'dg-cell') : drawSpark(p.doc, nums, o, typeof lim === 'number' ? lim : undefined, o.format || String);
         return wrap(p.doc, svg, p.text, o.showValue);
       };
     }
