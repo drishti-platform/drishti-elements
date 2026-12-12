@@ -300,6 +300,7 @@
       ],
       "needs": [
         "grid.band",
+        "grid.charts",
         "grid.clipboard",
         "grid.fill",
         "grid.headings"
@@ -696,6 +697,26 @@
         "drishti-chart-core"
       ],
       "css": []
+    },
+    "drishti-grid-charts": {
+      "title": "The grid's charts: a chart docked beside or under the grid, linked to its last range or to its pivot, with a settings pane; a mark of a pivot chart filters the grid; the picture comes down as a PNG or an SVG; a lazy part loaded by a grid whose charts option is on",
+      "summary": "Range charts and pivot charts of a grid (a lazy part)",
+      "requires": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-inputs-core",
+        "drishti-grid-model",
+        "drishti-chart-core"
+      ],
+      "css": [
+        "elements/drishti-grid-charts/drishti_grid-charts.css"
+      ],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.charts": [
+          "charts"
+        ]
+      }
     },
     "drishti-grid-headings": {
       "title": "The grid's headings dragged and locked: a heading dragged to another place, into a pin zone at an edge (pin left, pin right) or onto the group well, locks (movable, lockPosition, lockPinned), the keyboard (Alt+Shift+arrows, Home, End) and the group well above the grid; a lazy part loaded by a grid whose headingDrag or groupWell option is on",

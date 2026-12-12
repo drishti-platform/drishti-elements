@@ -1,0 +1,26 @@
+{
+  "name": "drishti-grid-charts",
+  "title": "The grid's charts: a chart docked beside or under the grid, linked to its last range or to its pivot, with a settings pane; a mark of a pivot chart filters the grid; the picture comes down as a PNG or an SVG; a lazy part loaded by a grid whose charts option is on",
+  "summary": "Range charts and pivot charts of a grid (a lazy part)",
+  "requires": [
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-inputs-core",
+    "drishti-grid-model",
+    "drishti-chart-core"
+  ],
+  "css": [
+    "elements/drishti-grid-charts/drishti_grid-charts.css"
+  ],
+  "budget": {
+    "js": 24000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 6,
+  "provides": {
+    "grid.charts": [
+      "charts"
+    ]
+  },
+  "since": "4.0.0"
+}
