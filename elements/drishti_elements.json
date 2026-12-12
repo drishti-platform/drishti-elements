@@ -270,7 +270,10 @@
           "client",
           "server"
         ]
-      }
+      },
+      "needs": [
+        "grid.export"
+      ]
     },
     "drishti-grid-view": {
       "title": "The grid's look: Grid and <drishti-grid> in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views",
@@ -526,6 +529,22 @@
         "drishti-data-core"
       ],
       "css": []
+    },
+    "drishti-grid-export": {
+      "title": "Export of a grid II: a workbook writer with several sheets, fills, fonts, borders, merged headings and a title row, frozen panes, formulas and totals, outline levels, list validation and deflate; CSV options (separator, quoting, line ending, decimal comma, no heading); a server export hook. A lazy part loaded by the first workbook export",
+      "summary": "Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part)",
+      "requires": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-grid-model"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.export": [
+          "workbook"
+        ]
+      }
     },
     "drishti-chart-core": {
       "title": "The chart's core: one engine-neutral spec over the vendored ECharts (the spec and its checks, the axis kinds, layers and the map kind, the card and studio modes, the map's ranking and table modes), Explain on any mark, the data table, export, linked selection and live updates, and <drishti-chart>",
@@ -990,8 +1009,8 @@
       }
     },
     "drishti-linked-live": {
-      "title": "The live-delta adapter of a linked page: one adapter for an entry, fed by the server's live stream; row-level changes applied to the held rows, every aggregate asked of the server again (never summed, throttled), Paused counts the updates waiting and resuming catches up with one re-ask, the server's staleSince drives the stale mark (loaded only by a page whose entries stream)",
-      "summary": "Live-delta adapter of linked pages (a lazy part of drishti-linked)",
+      "title": "The live and frame part of a linked page: the live-delta adapter of an entry fed by the server's live stream (row-level changes applied to the held rows, every aggregate asked of the server again, never summed, throttled; Paused counts the updates waiting; staleSince drives the stale mark), the live chart (incremental drawing of a line or area, one apply per paint, a rolling window by count or time), the frame consumers (a chart, a map, a tree and a graph take their rows from the page's frame) and the link state of a route (brushes, link groups and as-of kept as text and read back); loaded only by a page that streams or keeps its link state",
+      "summary": "Live-delta adapter, incremental live chart, frame consumers and link state of linked pages (a lazy part of drishti-linked)",
       "entry": "src/drishti_live-entry.js",
       "requires": [
         "drishti-kernel",

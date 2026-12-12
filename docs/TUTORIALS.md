@@ -15,7 +15,7 @@
 -->
 # Tutorials
 
-Four hands-on tutorials, each with commands you can run. They need Python 3 and Node (see [the README](../README.md#requirements)); a browser opens the pages. On Windows use `py -3.13` for `python3`.
+Four hands-on tutorials, each with commands you can run. A tutorial for each family of libraries, one step for each example of the gallery, is under [tutorials/](guides/README.md); the hosts' recipes are in [RECIPES.md](RECIPES.md). They need Python 3 and Node (see [the README](../README.md#requirements)); a browser opens the pages. On Windows use `py -3.13` for `python3`.
 
 ## 1. Build the release tree and open the gallery
 

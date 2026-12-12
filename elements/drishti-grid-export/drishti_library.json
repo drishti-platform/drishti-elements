@@ -1,0 +1,22 @@
+{
+  "name": "drishti-grid-export",
+  "title": "Export of a grid II: a workbook writer with several sheets, fills, fonts, borders, merged headings and a title row, frozen panes, formulas and totals, outline levels, list validation and deflate; CSV options (separator, quoting, line ending, decimal comma, no heading); a server export hook. A lazy part loaded by the first workbook export",
+  "summary": "Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part)",
+  "requires": [
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-grid-model"
+  ],
+  "css": [],
+  "budget": {
+    "js": 26000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 5,
+  "provides": {
+    "grid.export": [
+      "workbook"
+    ]
+  },
+  "since": "4.0.0"
+}

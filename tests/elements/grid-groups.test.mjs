@@ -66,3 +66,36 @@ test('the look-back is bounded', () => {
   const big = { rowAt: () => ({ kind: 'leaf', depth: 1 }) };
   assert.deepEqual(P.stickyChain(big, 50000, 100), []);
 });
+
+test('group footers (E09): one footer after each open group, with the group\'s own figures', () => {
+  const m = G.rowModelFor({ rows: rows, getRowId: (r) => r.id, groupFooters: true }, cols()); m.setGroupBy(['desk', 'book']); m.expandToLevel(2);
+  const kinds = []; for (let i = 0; i < m.rowCount(); i++) { const x = m.rowAt(i); kinds.push(x.kind[0] + x.depth); }
+  assert.equal(kinds.slice(0, 6).join(','), 'g0,g1,l2,l2,l2,f2');
+  assert.equal(kinds.filter((k) => k[0] === 'f').length, 6, 'two desks and four books');
+  const foot = m.rowAt(5);
+  assert.equal(foot.kind, 'footer'); assert.equal(foot.aggregates.qty, 6); assert.equal(foot.aggregates, m.rowAt(1).aggregates, 'the same figures, not summed again');
+  assert.equal(m.indexOfId('Ax1'), 2);
+  m.setExpanded(['A', 'Ax'], false);
+  assert.equal(m.rowAt(1).kind, 'group'); assert.equal(m.rowAt(2).kind, 'group', 'a closed book has no footer');
+  m.setGroupFooters(false);
+  assert.ok(!Array.from({ length: m.rowCount() }, (_, i) => m.rowAt(i).kind).includes('footer'));
+});
+
+test('no option: no footer', () => {
+  const m = model();
+  for (let i = 0; i < m.rowCount(); i++) { assert.notEqual(m.rowAt(i).kind, 'footer'); }
+});
+
+test('state II (E21): the groups and which are open, the selection and the ranges are kept and given back', async () => {
+  const mk = () => new G.GridModel({ columns: [{ field: 'id' }, { field: 'desk' }, { field: 'book' }, { field: 'qty', type: 'number', aggFunc: 'sum' }], rows: rows, getRowId: (r) => r.id, rowModel: 'client' });
+  const a = mk(); a.setRowGroups(['desk', 'book']); a.rowModel.expandToLevel(1); a.rowModel.setExpanded(['A', 'Ax'], true);
+  a.selection.selectAll(['Ax1']); a.selection.startRange(1, 1);
+  const st = JSON.parse(JSON.stringify(a.getState()));
+  assert.equal(st.version, 2); assert.deepEqual(st.groupBy, ['desk', 'book']); assert.deepEqual(st.selected, ['Ax1']); assert.equal(st.ranges.length, 1);
+  const b = mk(); await b.setState(st);
+  assert.deepEqual(b.rowModel.groupBy, ['desk', 'book']);
+  assert.equal(b.rowCount(), a.rowCount()); assert.equal(b.rowAt(2).id, a.rowAt(2).id);
+  assert.deepEqual(b.selection.selectedIds(), ['Ax1']); assert.equal(b.selection.ranges.length, 1);
+  const old = mk(); await old.setState({ columns: a.columns.getState() });                // a state with no version: read as it was
+  assert.equal(old.rowModel.groupBy.length, 0);
+});

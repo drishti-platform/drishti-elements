@@ -107,7 +107,7 @@ export function markGroups(spans, entries) {
  * @returns {boolean}
  */
 export function isTotalCell(rowKind, colKind, expandable) {
-  return rowKind === 'group' || rowKind === 'grand' || rowKind === 'total' || !!expandable || colKind === 'total' || colKind === 'grand';
+  return rowKind === 'group' || rowKind === 'footer' || rowKind === 'grand' || rowKind === 'total' || !!expandable || colKind === 'total' || colKind === 'grand';
 }
 
 /**
@@ -370,7 +370,7 @@ export function cellMenuItems(c) {
     { id: 'explain', label: 'Explain this figure', key: 'E', icon: '?', disabled: !c.explain, why: c.explain ? null : 'this grid has no Explain hook' },
     { sep: true },
     { id: 'copy', label: 'Copy ' + cells, key: 'Ctrl+C', icon: '⧉' }, { id: 'copy-headers', label: 'Copy with headers', key: 'Ctrl+Shift+C' },
-    { id: 'export-csv', label: 'Export CSV (as shown)', icon: '⤓' }, { id: 'export-xlsx', label: 'Export Excel (values and outline)', key: 'F8' },
+    { id: 'export-csv', label: 'Export CSV (as shown)', icon: '⤓' }, { id: 'export-xlsx', label: 'Export Excel (values and outline)', key: 'F8' }, { id: 'export-report', label: 'Export Excel (styled workbook)' },
     { sep: true },
     { id: 'chart', label: 'Chart this range', key: 'F7', icon: '▤' },
     { id: 'drill', label: 'Show the rows behind it', key: 'F9', icon: '≡', disabled: !c.drill, why: c.drill ? null : 'no rows behind this cell' },

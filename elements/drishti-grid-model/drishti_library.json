@@ -9,7 +9,7 @@
   ],
   "css": [],
   "budget": {
-    "js": 180000
+    "js": 183000
   },
   "entry": "src/drishti_index.js",
   "indexOrder": 2,
@@ -19,5 +19,8 @@
       "server"
     ]
   },
+  "needs": [
+    "grid.export"
+  ],
   "since": "3.7.0"
 }

@@ -34,6 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "elements"))
 import elements_catalogue  # noqa: E402
+import elements_guides  # noqa: E402
 import manifest as manifest_reader  # noqa: E402
 import migrate  # noqa: E402
 import dist as dist_module  # noqa: E402
@@ -523,6 +524,7 @@ def build() -> tuple[dict[str, str], list[str], str, str, str]:
     files = render(libs)
     files["docs/LIBRARIES.md"] = libraries_page(manifest)
     files["gallery/drishti_libraries.html"] = libraries_html(manifest)
+    files.update(elements_guides.render(manifest, family_of, HEADER, manifest["elements"]))
     return files, problems, cat, with_name_table(with_ag_table(guide, elements_catalogue.ag_guide_table(cat_data["agGrid"]))), readme
 
 
@@ -532,7 +534,7 @@ def targets(files: dict[str, str], cat: str, guide: str, readme: str) -> list[tu
 
 def stale_pages(files: dict[str, str]) -> list[Path]:
     """Pages under docs/api/ that no library of the manifest owns any longer."""
-    return [f for f in sorted((ROOT / "docs" / "api").glob("*.md")) if f.relative_to(ROOT).as_posix() not in files]
+    return [f for sub in ("api", "guides", "tutorials") for f in sorted((ROOT / "docs" / sub).glob("*.md")) if f.relative_to(ROOT).as_posix() not in files]
 
 
 def main(argv: list[str] | None = None) -> int:

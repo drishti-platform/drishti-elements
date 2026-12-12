@@ -45,7 +45,7 @@ function whereIs(f) { return f.in && f.in.length ? 'in ' + f.in.map((w) => NAMES
  * The groups of fields for a well: hierarchies, fields by folder, measures by folder, more fields (collapsed).
  * @param {import('./drishti_wells.js').WellsModel} w
  * @param {string} well rows, columns, values or filters
- * @returns {Array<import('../../drishti-inputs/src/drishti_field-picker.js').PickerGroup>}
+ * @returns {Array<import('../../drishti-inputs-core/src/drishti_field-picker.js').PickerGroup>}
  */
 export function fieldGroups(w, well) {
   const fields = w.fieldList(''), byId = {};

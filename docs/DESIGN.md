@@ -66,8 +66,7 @@ its `stability`. There is **no version field**: one Elements version covers ever
 manifests (a hand edit is a stale file); the build, the distribution, the pack, the declarations, the reference and the budget test read through one reader
 (`tools/elements/manifest.py`).
 
-**The old names.** `drishti-core`, `-inputs`, `-chart`, `-grid`, `-data`, `-events`, `-tree`, `-graph` and `-views` were generated packs of the libraries that replaced
-them. They were removed in 4.0.0: a page names the fine libraries. [USING.md](USING.md#moving-to-the-fine-libraries) shows the scan that finds what to change.
+**The old names.** The nine old library names were generated packs of the libraries that replaced them. They were removed in 4.0.0: a page names the fine libraries. [USING.md](USING.md#moving-to-the-fine-libraries) shows the scan that finds what to change.
 
 **Loading.** A page names the kernel's bundle; `load('<library>')` adds every script of the closure at once (fetched together, run in dependency order) and the
 sheets once each. A host of ES modules asks for module mode (`configure({ mode: 'module', styles: 'none' })`): `load` is then `import()` of the library's entry.

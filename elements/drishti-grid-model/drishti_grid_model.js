@@ -658,6 +658,7 @@
     var memberText = __m["src/drishti_pivot.js"].memberText, SEP = __m["src/drishti_pivot.js"].SEP;
     var buildTree = __m["src/drishti_tree-data.js"].buildTree, flattenTree = __m["src/drishti_tree-data.js"].flattenTree, treeRow = __m["src/drishti_tree-data.js"].treeRow;
     var registerRowModel = __m["src/drishti_row-model.js"].registerRowModel;
+    const FOOTER = 0x40000000;   // the display codes of the footers start here (a code below -FOOTER); fewer groups than this exist
     class ClientRowModel {
       constructor(o) {
         this.columns = o.columns;
@@ -670,6 +671,8 @@
         this.groupBy = [];
         this.expanded = new Set();
         this.expandLevel = o.groupDefaultExpanded === -1 ? Infinity : (o.groupDefaultExpanded || 0);
+        this.groupFooters = !!o.groupFooters;
+        this.footerLabel = typeof o.groupFooterLabel === 'string' ? o.groupFooterLabel : 'Total';   // the word before the member in a footer's first cell
         this.treeData = !!o.treeData;
         if (this.treeData && typeof o.getDataPath !== 'function') { throw new Error('tree data needs getDataPath(row), the row\'s path from the top'); }
         this.getDataPath = o.getDataPath;
@@ -921,6 +924,15 @@
         });
         this.groupRoot = root;
       }
+      setGroupFooters(on) { this.groupFooters = !!on; this.flatten(); this.events.emit('rowsChanged', { reason: 'group' }); }
+      getOpen() { return { level: this.expandLevel === Infinity ? 'all' : this.expandLevel, toggled: Array.from(this.expanded).map((k) => k.split(SEP)) }; }
+      setOpen(o) {
+        if (!o) { return; }
+        this.expandLevel = o.level === 'all' ? Infinity : Math.max(0, +o.level || 0);
+        this.expanded = new Set((o.toggled || []).map((p) => p.join(SEP)));
+        this.flatten();
+        this.events.emit('rowsChanged', { reason: 'expand' });
+      }
       flatten() {
         if (this.treeData) { this.display = this.tree ? flattenTree(this) : new Int32Array(0); return; }
         if (!this.groupRoot) { this.display = null; return; }
@@ -931,6 +943,7 @@
             if (this.isExpanded(c.path)) { walk(c); }
           });
           if (g.path.length && this.isExpanded(g.path)) { g.rows.forEach((x) => out.push(x)); }
+          if (this.groupFooters && g.path.length && this.isExpanded(g.path)) { out.push(-(FOOTER + g.id + 1)); }
         };
         walk(this.groupRoot);
         this.display = Int32Array.from(out);
@@ -941,6 +954,11 @@
         if (i < 0 || i >= this.rowCount()) { return null; }
         const code = this.display ? this.display[i] : this.view[i];
         if (this.treeData) { return treeRow(this, this.tree.nodes[-code - 1]); }
+        if (code <= -FOOTER) {
+          const g = this.groupNodes[-code - 1 - FOOTER];
+          return { kind: 'footer', id: 'footer:' + g.path.join(SEP), depth: g.depth + 1, row: null, field: g.field, value: g.value, path: g.path, count: g.count,
+            expanded: false, aggregates: g.aggregates, pendingServer: g.pendingServer, label: this.footerLabel };
+        }
         if (code < 0) {
           const g = this.groupNodes[-code - 1];
           return { kind: 'group', id: 'group:' + g.path.join(SEP), depth: g.depth, row: null, field: g.field, value: g.value, path: g.path, count: g.count,
@@ -976,7 +994,7 @@
       priority: 0,
       match: () => true,
       create: (o, columns) => new ClientRowModel({ columns: columns, rows: o.rows || [], clientAggregation: o.clientAggregation, getDataPath: o.getDataPath, treeData: o.treeData,
-        groupDefaultExpanded: o.groupDefaultExpanded, getRowId: o.getRowId })
+        groupDefaultExpanded: o.groupDefaultExpanded, groupFooters: o.groupFooters, groupFooterLabel: o.groupFooterLabel, getRowId: o.getRowId })
     });
     return { "ClientRowModel": ClientRowModel };
   })();
@@ -992,16 +1010,16 @@
       let offset = 0;
       const dosTime = 0, dosDate = (2026 - 1980) << 9 | 1 << 5 | 1;      // a fixed stamp: the same rows make the same bytes
       files.forEach((f) => {
-        const name = utf8(f.name), data = typeof f.data === 'string' ? utf8(f.data) : f.data, crc = crc32(data);
+        const name = utf8(f.name), data = typeof f.data === 'string' ? utf8(f.data) : f.data, crc = f.crc === undefined ? crc32(data) : f.crc, method = f.method || 0, size = f.size === undefined ? data.length : f.size;
         const h = new DataView(new ArrayBuffer(30));
-        h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+        h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, method, true);
         h.setUint16(10, dosTime, true); h.setUint16(12, dosDate, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true);
-        h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+        h.setUint32(22, size, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
         parts.push(new Uint8Array(h.buffer), name, data);
         const c = new DataView(new ArrayBuffer(46));
-        c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+        c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, method, true);
         c.setUint16(12, dosTime, true); c.setUint16(14, dosDate, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true);
-        c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+        c.setUint32(24, size, true); c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
         central.push(new Uint8Array(c.buffer), name);
         offset += 30 + name.length + data.length;
       });
@@ -1591,6 +1609,7 @@
     var PivotState = __m["src/drishti_pivot.js"].PivotState, pivotLocal = __m["src/drishti_pivot.js"].pivotLocal, serverRequest = __m["src/drishti_pivot.js"].serverRequest;
     var pivotApplyUpdates = __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, mergeAnswer = __m["src/drishti_pivot-answer.js"].mergeAnswer, applyValueFilters = __m["src/drishti_pivot-answer.js"].applyValueFilters;
     var toXlsx = __m["src/drishti_export.js"].toXlsx;
+    var need = __lib("drishti-kernel").need;
     const LAYOUTS = Object.freeze(['wells', 'panel', 'terminal']);
     const DENSITIES = Object.freeze({ comfortable: 36, compact: 28, terminal: 22 });
     function placeGrandRow(answer, where) {
@@ -1708,6 +1727,16 @@
       }
       exportCsv(o) { return toCsv(this.toTable(), o); }
       exportXlsx(o) { return toXlsx(this.toTable(), o); }
+      async exportWorkbook(o) {
+        o = o || {};
+        const part = await need('grid.export', 'workbook');
+        const t = Object.assign(this.toTable(), { name: o.sheetName || 'Data' });
+        ['title', 'groups', 'totals', 'rowStyles', 'freeze'].forEach((k) => { if (o[k] !== undefined) { t[k] = o[k]; } });
+        const sheets = [t].concat(o.more || []);
+        return o.deflate === false ? part.toWorkbook(sheets, o) : part.toWorkbookDeflated(sheets, o);
+      }
+      async exportCsvWith(o) { return (await need('grid.export', 'workbook')).toCsvWith(this.toTable(), o); }
+      async exportOnServer(hook, o) { return (await need('grid.export', 'workbook')).serverExport(this, hook, o); }
       setDensity(d) {
         if (!DENSITIES[d]) { throw new Error('no density ' + d + ' (' + Object.keys(DENSITIES).join(', ') + ')'); }
         this.density = d;
@@ -1720,7 +1749,9 @@
         this.events.emit('changed', { what: 'state' });
       }
       getState() {
-        return { columns: this.columns.getState(), sort: this.sortModel.slice(), filters: JSON.parse(JSON.stringify(this.filterModel)), wells: this.wells.getState(),
+        const rm = this.rowModel, grouped = rm.getOpen && rm.groupBy && rm.groupBy.length;
+        return { version: 2, groupBy: grouped ? rm.groupBy.slice() : [], open: grouped ? rm.getOpen() : null, selected: this.selection.selectedIds(),
+          ranges: this.selection.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })), columns: this.columns.getState(), sort: this.sortModel.slice(), filters: JSON.parse(JSON.stringify(this.filterModel)), wells: this.wells.getState(),
           pivot: this.pivotMode, pivotView: this.pivotMode ? this.pivotView() : null, pivotOptions: Object.assign({}, this.pivotExtra), layout: this.layout, density: this.density };
       }
       setState(s) {
@@ -1728,6 +1759,10 @@
         if (s.layout) { this.setLayout(s.layout); }
         if (s.density) { this.setDensity(s.density); }
         if (s.sort) { this.setSortModel(s.sort); }
+        if (s.groupBy && s.groupBy.length && this.rowModel.setOpen) { this.setRowGroups(s.groupBy); }
+        if (s.open && this.rowModel.setOpen) { this.rowModel.setOpen(s.open); }
+        if (Array.isArray(s.selected)) { this.selection.selectAll(s.selected); }
+        if (Array.isArray(s.ranges)) { this.selection.ranges = s.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })); }
         if (s.filters) { this.filterModel = Object.assign({}, s.filters); this.rowModel.setFilterModel(this.filterModel); }
         if (s.wells) { this.wells.state = JSON.parse(JSON.stringify(s.wells)); }
         if (s.pivotOptions) { this.pivotExtra = Object.assign({}, s.pivotOptions); }
@@ -2355,7 +2390,7 @@
           return cellValue(this.answer, row.entry.key, col.colKey, col.measure).value;
         }
         if (row.tree && c === 0) { return row.treeKey; }
-        if (row.kind === 'group') {
+        if (row.kind === 'group' || row.kind === 'footer') {
           if (c === 0) { return row.value; }
           if (row.tree && row.row) { return getValue(row.row, col); }
           const agg = row.aggregates || (row.row || {});
@@ -2370,7 +2405,8 @@
         if (row.kind === 'loading') { return c === 0 ? '…' : ''; }
         const v = this.cellValue(r, c);
         if (row.kind === 'group' && c === 0) { return (v === null || v === undefined ? '(blank)' : String(v)) + (row.count !== undefined ? ' (' + row.count + ')' : ''); }
-        if (row.kind === 'group' && row.pendingServer && row.pendingServer.indexOf(col.id) >= 0) { return '…'; }
+        if (row.kind === 'footer' && c === 0) { return (row.label ? row.label + ' ' : '') + (v === null || v === undefined ? '(blank)' : String(v)); }
+        if ((row.kind === 'group' || row.kind === 'footer') && row.pendingServer && row.pendingServer.indexOf(col.id) >= 0) { return '…'; }
         if (row.kind === 'pivot') {
           if (col.rowHeader) { return String(v); }
           if (row.entry.kind === 'header') { return ''; }
@@ -2736,6 +2772,7 @@
           this.touch(levelKey, block);
           const end = block * this.blockSize + rows.length;
           lv.knownEnd = Math.max(lv.knownEnd, end);
+          if (a && a.grandTotal && typeof a.grandTotal === 'object' && levelKey === '') { this.grandTotal = a.grandTotal; }   // the server's figures for every row (the grid sums none of it)
           if (a && typeof a.rowCount === 'number') { lv.rowCount = a.rowCount; } else if (rows.length < this.blockSize) { lv.rowCount = end; }
           this.display = null;
           this.events.emit('blockLoaded', { keys: lv.keys, block: block });

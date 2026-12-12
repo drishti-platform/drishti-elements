@@ -27,16 +27,16 @@
 <body>
 <main class="lb-main">
 <h1>The libraries of Drishti Elements 4.0.0</h1>
-<p>59 libraries in 7 layers. A library requires only libraries of a lower layer; a page loads only what it asks for and what those require. Sizes are the bundles' bytes. Every library has one page in the API reference (<code>docs/api/&lt;library&gt;.md</code> in the repository), and <code>docs/LIBRARIES.md</code> says the same in words.</p>
+<p>60 libraries in 7 layers. A library requires only libraries of a lower layer; a page loads only what it asks for and what those require. Sizes are the bundles' bytes. Every library has one page in the API reference (<code>docs/api/&lt;library&gt;.md</code> in the repository), and <code>docs/LIBRARIES.md</code> says the same in words.</p>
 <h2>Foundation</h2>
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-kernel</code></th><td>0</td><td class="lb-num">97,440</td><td class="lb-num">104,000</td><td>3.7.0</td><td>The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library</td><td>nothing</td><td></td></tr>
+<tr><th scope="row"><code>drishti-kernel</code></th><td>0</td><td class="lb-num">97,637</td><td class="lb-num">104,000</td><td>3.7.0</td><td>The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library</td><td>nothing</td><td></td></tr>
 <tr><th scope="row"><code>drishti-icons</code></th><td>1</td><td class="lb-num">182,282</td><td class="lb-num">186,000</td><td>3.7.0</td><td>The icon library</td><td>kernel</td><td>provides views.part: icons</td></tr>
 <tr><th scope="row"><code>drishti-keys</code></th><td>1</td><td class="lb-num">12,218</td><td class="lb-num">13,000</td><td>3.7.0</td><td>The key registry and key maps (Drishti.GridKeys)</td><td>kernel</td><td></td></tr>
 <tr><th scope="row"><code>drishti-resize</code></th><td>1</td><td class="lb-num">19,463</td><td class="lb-num">20,000</td><td>3.7.0</td><td>Resize handles for panels and tables</td><td>kernel</td><td></td></tr>
-<tr><th scope="row"><code>drishti-values</code></th><td>1</td><td class="lb-num">59,463</td><td class="lb-num">60,000</td><td>3.7.0</td><td>Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value</td><td>kernel</td><td></td></tr>
+<tr><th scope="row"><code>drishti-values</code></th><td>1</td><td class="lb-num">60,965</td><td class="lb-num">62,000</td><td>3.7.0</td><td>Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value</td><td>kernel</td><td></td></tr>
 <tr><th scope="row"><code>drishti-app</code></th><td>2</td><td class="lb-num">72,266</td><td class="lb-num">74,000</td><td>3.7.0</td><td>The application shell, command line and palette, dock, as-of control, API client, route state, selection chip, tour</td><td>kernel, values, keys, resize</td><td></td></tr>
 <tr><th scope="row"><code>drishti-visual</code></th><td>2</td><td class="lb-num">20,902</td><td class="lb-num">22,000</td><td>3.7.0</td><td>Tone and ramp colours, sparkline, Explain&#x27;s drawing, the figure tile</td><td>kernel, values</td><td></td></tr>
 </tbody>
@@ -65,7 +65,7 @@
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-designer</code></th><td>5</td><td class="lb-num">151,468</td><td class="lb-num">156,000</td><td>before 3.7.0</td><td>The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell</td><td>kernel, values, keys, inputs-core, inputs-forms, inputs-code, tree-core</td><td></td></tr>
+<tr><th scope="row"><code>drishti-designer</code></th><td>5</td><td class="lb-num">161,410</td><td class="lb-num">168,000</td><td>before 3.7.0</td><td>The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell</td><td>kernel, values, keys, inputs-core, inputs-forms, inputs-code, tree-core</td><td></td></tr>
 </tbody>
 </table>
 <h2>Events</h2>
@@ -91,13 +91,14 @@
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
 <tr><th scope="row"><code>drishti-grid-groups</code></th><td>1</td><td class="lb-num">3,252</td><td class="lb-num">6,000</td><td>4.0.0</td><td>Sticky group rows of a grouped grid (a lazy part)</td><td>kernel</td><td>provides grid.band: groups</td></tr>
-<tr><th scope="row"><code>drishti-grid-model</code></th><td>2</td><td class="lb-num">179,022</td><td class="lb-num">180,000</td><td>3.7.0</td><td>The grid&#x27;s engine with no look: columns, row models, pivot, wells, selection, viewport, export</td><td>kernel, keys, values</td><td>provides grid.rowModel: client, server</td></tr>
-<tr><th scope="row"><code>drishti-grid-columnar</code></th><td>3</td><td class="lb-num">18,355</td><td class="lb-num">19,000</td><td>3.7.0</td><td>A grid row model with no object per row: typed-array columns, dictionary-encoded text</td><td>kernel, values, grid-model, data-core</td><td>provides grid.rowModel: columnar</td></tr>
+<tr><th scope="row"><code>drishti-grid-model</code></th><td>2</td><td class="lb-num">182,459</td><td class="lb-num">183,000</td><td>3.7.0</td><td>The grid&#x27;s engine with no look: columns, row models, pivot, wells, selection, viewport, export</td><td>kernel, keys, values</td><td>needs grid.export; provides grid.rowModel: client, server</td></tr>
+<tr><th scope="row"><code>drishti-grid-columnar</code></th><td>3</td><td class="lb-num">18,423</td><td class="lb-num">19,000</td><td>3.7.0</td><td>A grid row model with no object per row: typed-array columns, dictionary-encoded text</td><td>kernel, values, grid-model, data-core</td><td>provides grid.rowModel: columnar</td></tr>
+<tr><th scope="row"><code>drishti-grid-export</code></th><td>3</td><td class="lb-num">21,154</td><td class="lb-num">26,000</td><td>4.0.0</td><td>Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part)</td><td>kernel, values, grid-model</td><td>provides grid.export: workbook</td></tr>
 <tr><th scope="row"><code>drishti-grid-server</code></th><td>3</td><td class="lb-num">16,950</td><td class="lb-num">18,000</td><td>3.8.0</td><td>Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions</td><td>kernel, values, grid-model, data-core</td><td>provides grid.rowModel: server-blocks</td></tr>
-<tr><th scope="row"><code>drishti-grid-window</code></th><td>3</td><td class="lb-num">13,000</td><td class="lb-num">24,000</td><td>3.7.0</td><td>The window row model for live sets and the pager over any row model</td><td>kernel, values, grid-model</td><td>provides grid.rowModel: paged, window</td></tr>
-<tr><th scope="row"><code>drishti-grid-view</code></th><td>5</td><td class="lb-num">220,824</td><td class="lb-num">221,000</td><td>3.7.0</td><td>Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings</td><td>kernel, values, visual, inputs-core, inputs-forms, grid-model, inputs-dates, inputs-code</td><td>needs grid.band</td></tr>
+<tr><th scope="row"><code>drishti-grid-window</code></th><td>3</td><td class="lb-num">13,068</td><td class="lb-num">24,000</td><td>3.7.0</td><td>The window row model for live sets and the pager over any row model</td><td>kernel, values, grid-model</td><td>provides grid.rowModel: paged, window</td></tr>
+<tr><th scope="row"><code>drishti-grid-view</code></th><td>5</td><td class="lb-num">224,413</td><td class="lb-num">227,000</td><td>3.7.0</td><td>Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings</td><td>kernel, values, visual, inputs-core, inputs-forms, grid-model, inputs-dates, inputs-code</td><td>needs grid.band</td></tr>
 <tr><th scope="row"><code>drishti-grid-ag</code></th><td>6</td><td class="lb-num">81,660</td><td class="lb-num">83,000</td><td>3.7.0</td><td>An AG Grid-style adapter over the grid</td><td>kernel, grid-model, grid-view</td><td></td></tr>
-<tr><th scope="row"><code>drishti-grid-live</code></th><td>6</td><td class="lb-num">79,977</td><td class="lb-num">82,000</td><td>3.7.0</td><td>A live table: live rows, the record panel and live editing</td><td>kernel, values, inputs-core, inputs-forms, grid-model, grid-view, grid-window</td><td></td></tr>
+<tr><th scope="row"><code>drishti-grid-live</code></th><td>6</td><td class="lb-num">80,705</td><td class="lb-num">82,000</td><td>3.7.0</td><td>A live table: live rows, the record panel and live editing</td><td>kernel, values, inputs-core, inputs-forms, grid-model, grid-view, grid-window</td><td></td></tr>
 </tbody>
 </table>
 <h2>Inputs</h2>
@@ -116,10 +117,10 @@
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-linked</code></th><td>3</td><td class="lb-num">67,122</td><td class="lb-num">68,000</td><td>4.0.0</td><td>The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views)</td><td>kernel, values, data-core</td><td></td></tr>
+<tr><th scope="row"><code>drishti-linked</code></th><td>3</td><td class="lb-num">67,843</td><td class="lb-num">70,000</td><td>4.0.0</td><td>The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views)</td><td>kernel, values, data-core</td><td></td></tr>
 <tr><th scope="row"><code>drishti-linked-brush</code></th><td>4</td><td class="lb-num">30,654</td><td class="lb-num">32,000</td><td>4.0.0</td><td>Brushing of linked panels (a lazy part of drishti-linked)</td><td>kernel, linked</td><td>provides linked.part: brush</td></tr>
 <tr><th scope="row"><code>drishti-linked-chips</code></th><td>4</td><td class="lb-num">22,534</td><td class="lb-num">23,000</td><td>4.0.0</td><td>Chip strip and panel badges of linked pages (a lazy part of drishti-linked)</td><td>kernel, linked</td><td>provides linked.part: chips</td></tr>
-<tr><th scope="row"><code>drishti-linked-live</code></th><td>4</td><td class="lb-num">10,857</td><td class="lb-num">12,000</td><td>4.0.0</td><td>Live-delta adapter of linked pages (a lazy part of drishti-linked)</td><td>kernel, linked</td><td>provides linked.part: live</td></tr>
+<tr><th scope="row"><code>drishti-linked-live</code></th><td>4</td><td class="lb-num">20,245</td><td class="lb-num">30,000</td><td>4.0.0</td><td>Live-delta adapter, incremental live chart, frame consumers and link state of linked pages (a lazy part of drishti-linked)</td><td>kernel, linked</td><td>provides linked.part: live</td></tr>
 </tbody>
 </table>
 <h2>Maps</h2>
@@ -158,11 +159,11 @@
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-views-spec</code></th><td>0</td><td class="lb-num">60,122</td><td class="lb-num">62,000</td><td>3.7.0</td><td>The contract of views: schema, validator and builders (no DOM)</td><td>nothing</td><td></td></tr>
-<tr><th scope="row"><code>drishti-views-core</code></th><td>3</td><td class="lb-num">206,749</td><td class="lb-num">207,000</td><td>3.7.0</td><td>The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds</td><td>kernel, values, visual, views-spec</td><td>needs views.part; needs tree.part; uses drishti-inputs-core; uses drishti-inputs-dates; uses drishti-inputs-filters; uses drishti-inputs-forms; uses drishti-data-core; uses drishti-events-link; uses drishti-chart-core; uses drishti-chart-kinds; uses drishti-chart-panels; uses drishti-maps; uses drishti-graph-core</td></tr>
+<tr><th scope="row"><code>drishti-views-spec</code></th><td>0</td><td class="lb-num">60,327</td><td class="lb-num">62,000</td><td>3.7.0</td><td>The contract of views: schema, validator and builders (no DOM)</td><td>nothing</td><td></td></tr>
+<tr><th scope="row"><code>drishti-views-core</code></th><td>3</td><td class="lb-num">208,607</td><td class="lb-num">212,000</td><td>3.7.0</td><td>The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds</td><td>kernel, values, visual, views-spec</td><td>needs views.part; needs tree.part; uses drishti-inputs-core; uses drishti-inputs-dates; uses drishti-inputs-code; uses drishti-inputs-filters; uses drishti-inputs-forms; uses drishti-data-core; uses drishti-events-link; uses drishti-chart-core; uses drishti-chart-kinds; uses drishti-chart-panels; uses drishti-maps; uses drishti-graph-core</td></tr>
 <tr><th scope="row"><code>drishti-views-board</code></th><td>4</td><td class="lb-num">27,596</td><td class="lb-num">28,000</td><td>3.7.0</td><td>Board: cards in columns and lanes</td><td>kernel, values, visual, views-core</td><td>provides views.part: board</td></tr>
 <tr><th scope="row"><code>drishti-views-dense</code></th><td>4</td><td class="lb-num">7,732</td><td class="lb-num">8,000</td><td>3.7.0</td><td>Dense screens: tiles, a line or chips</td><td>kernel, views-core</td><td>provides views.part: dense</td></tr>
-<tr><th scope="row"><code>drishti-views-kinds</code></th><td>4</td><td class="lb-num">56,818</td><td class="lb-num">58,000</td><td>3.7.0</td><td>The standard kinds: tables, charts, tabs, data kinds, page kinds</td><td>kernel, values, views-core</td><td></td></tr>
+<tr><th scope="row"><code>drishti-views-kinds</code></th><td>4</td><td class="lb-num">57,230</td><td class="lb-num">58,000</td><td>3.7.0</td><td>The standard kinds: tables, charts, tabs, data kinds, page kinds</td><td>kernel, values, views-core</td><td></td></tr>
 <tr><th scope="row"><code>drishti-views-overlays</code></th><td>4</td><td class="lb-num">27,068</td><td class="lb-num">28,000</td><td>3.7.0</td><td>Overlays: dialogs, drawers, the form answer, menus</td><td>kernel, views-core</td><td>provides views.part: overlays</td></tr>
 <tr><th scope="row"><code>drishti-views-shell</code></th><td>4</td><td class="lb-num">47,624</td><td class="lb-num">49,000</td><td>3.7.0</td><td>The page chrome: the Shell and &lt;elements-shell&gt;</td><td>kernel, views-core</td><td>needs views.part; provides views.part: shell</td></tr>
 <tr><th scope="row"><code>drishti-views-threads</code></th><td>4</td><td class="lb-num">29,876</td><td class="lb-num">31,000</td><td>3.7.0</td><td>Threads: a discussion over a dataset</td><td>kernel, values, visual, views-core</td><td>provides views.part: threads</td></tr>
@@ -175,16 +176,16 @@
 <table class="lb-table">
 <thead><tr><th scope="col">A page that wants</th><th scope="col">Ask for</th><th scope="col">JavaScript</th><th scope="col">Libraries</th></tr></thead>
 <tbody>
-<tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">97,440 bytes</td><td>1</td></tr>
-<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">903,210 bytes</td><td>10</td></tr>
-<tr><th scope="row">A grid with its AG Grid-style adapter and live rows</th><td>grid-ag, grid-live</td><td class="lb-num">1,077,847 bytes</td><td>13</td></tr>
-<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">439,489 bytes + ECharts</td><td>5</td></tr>
-<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">387,068 bytes</td><td>5</td></tr>
-<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">456,618 bytes</td><td>5</td></tr>
-<tr><th scope="row">A painted view of words and tables</th><td>views-core, views-kinds</td><td class="lb-num">501,494 bytes</td><td>6</td></tr>
-<tr><th scope="row">A painted view with chart panels</th><td>views-core, views-kinds, chart-panels</td><td class="lb-num">541,231 bytes + ECharts</td><td>7</td></tr>
-<tr><th scope="row">In-page events</th><td>events-core</td><td class="lb-num">251,244 bytes</td><td>3</td></tr>
-<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">749,511 bytes</td><td>10</td></tr>
+<tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">97,637 bytes</td><td>1</td></tr>
+<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">911,935 bytes</td><td>10</td></tr>
+<tr><th scope="row">A grid with its AG Grid-style adapter and live rows</th><td>grid-ag, grid-live</td><td class="lb-num">1,087,368 bytes</td><td>13</td></tr>
+<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">441,188 bytes + ECharts</td><td>5</td></tr>
+<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">388,767 bytes</td><td>5</td></tr>
+<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">458,317 bytes</td><td>5</td></tr>
+<tr><th scope="row">A painted view of words and tables</th><td>views-core, views-kinds</td><td class="lb-num">505,668 bytes</td><td>6</td></tr>
+<tr><th scope="row">A painted view with chart panels</th><td>views-core, views-kinds, chart-panels</td><td class="lb-num">545,405 bytes + ECharts</td><td>7</td></tr>
+<tr><th scope="row">In-page events</th><td>events-core</td><td class="lb-num">252,943 bytes</td><td>3</td></tr>
+<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">761,152 bytes</td><td>10</td></tr>
 </tbody>
 </table>
 </main>

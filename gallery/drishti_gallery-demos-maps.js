@@ -67,7 +67,7 @@
   demos.push({
     id: 'geo-helper', library: 'drishti-maps', kind: 'function', title: 'The map helper: bubbles', about: 'drishti_geohelper.js', types: ['GeoMapConfig'],
     events: [], keys: [], ag: false, sutra: () => null,
-    summary: 'drishti-chart\'s geo part, loaded with loadPart(\'drishti-chart\', \'geo\'): the world and every country\'s first-level regions from the vendored shapes, lookups by ISO code or name, the projection and an ECharts option: a choropleth and a layer of bubbles at places or at a longitude and latitude (Alaska and Hawaii in their insets).',
+    summary: 'the drishti-maps library, loaded with load(\'drishti-maps\'): the world and every country\'s first-level regions from the vendored shapes, lookups by ISO code or name, the projection and an ECharts option: a choropleth and a layer of bubbles at places or at a longitude and latitude (Alaska and Hawaii in their insets).',
     extra: [{ name: 'level', control: { kind: 'select', values: ['world', 'us'] }, desc: 'The world, or the United States by state.' }],
     values: { level: 'world' },
     examples: [{ title: 'Financial centres', values: { level: 'world' } }, { title: 'US offices', values: { level: 'us' } }],

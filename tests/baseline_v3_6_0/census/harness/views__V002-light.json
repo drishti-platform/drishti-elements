@@ -1,0 +1,38 @@
+{
+ "harness:views:V002-light": {
+  "box": "90d0ebfa40555843c34993075e1f653d29a8c701308b120f16aeed6b9c4b89d4",
+  "classes": {
+   "dv-area": 1,
+   "dv-back": 1,
+   "dv-banners": 1,
+   "dv-cells": 1,
+   "dv-flow": 1,
+   "dv-grid": 1,
+   "dv-head": 1,
+   "dv-id": 1,
+   "dv-status": 1,
+   "dv-strip": 1,
+   "dv-title": 1,
+   "dv-titlebar": 1,
+   "dv-view": 1,
+   "hx-brand": 1,
+   "hx-stage": 1,
+   "hx-top": 1
+  },
+  "dom": "16eefdb3482d8f8f3015abf787c39f818c8b80fc76c54b4412fbb8edfde8b12b",
+  "nodes": 43,
+  "style": "f65fb86fa5bbb637e5204fb44c18c91f50b6f1c0bc73bca96f7093305a704f98",
+  "tags": {
+   "b": 1,
+   "button": 2,
+   "div": 9,
+   "dl": 1,
+   "h2": 1,
+   "header": 2,
+   "label": 1,
+   "main": 1,
+   "option": 24,
+   "select": 1
+  }
+ }
+}

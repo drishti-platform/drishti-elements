@@ -37,8 +37,8 @@ def fixture(name: str):
 
 
 def allowed() -> set[str]:
-    f = FIX / "changes.txt"
-    return {ln.split("#")[0].strip() for ln in f.read_text(encoding="utf-8").splitlines() if ln.split("#")[0].strip()} if f.is_file() else set()
+    files = [FIX / "changes.txt"] + sorted((FIX / "changes.d").glob("*.txt"))   # changes.d: one file per package (a new package adds its own file, so none conflict)
+    return {ln.split("#")[0].strip() for f in files if f.is_file() for ln in f.read_text(encoding="utf-8").splitlines() if ln.split("#")[0].strip()}
 
 
 @pytest.mark.static
@@ -94,7 +94,7 @@ def test_the_move_proof_tool_exits_one_on_a_loss(tmp_path):
     import subprocess
     tree = planted(tmp_path)
     (tree / "elements/drishti-kernel/src/drishti_dom.js").unlink()
-    cmd = [sys.executable, str(ROOT / "tools/elements/moved.py"), "--against", str(FIX / "bodies.json"), "--tree", str(tree), "--allow-file", str(FIX / "changes.txt")]
+    cmd = [sys.executable, str(ROOT / "tools/elements/moved.py"), "--against", str(FIX / "bodies.json"), "--tree", str(tree), "--allow-file", str(FIX / "changes.txt"), "--allow-dir", str(FIX / "changes.d")]
     r = subprocess.run(cmd, capture_output=True, text=True)
     assert r.returncode == 1 and "drishti_dom.js" in r.stderr, r.stderr
-    assert subprocess.run(cmd[:-4] + ["--tree", str(ROOT)] + cmd[-2:], capture_output=True, text=True).returncode == 0
+    assert subprocess.run(cmd[:-6] + ["--tree", str(ROOT)] + cmd[-4:], capture_output=True, text=True).returncode == 0
