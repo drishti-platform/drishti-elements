@@ -18,12 +18,12 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 271,323 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 271,490 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-inputs-core`](drishti-inputs-core.md), [`drishti-inputs-forms`](drishti-inputs-forms.md), [`drishti-grid-model`](drishti-grid-model.md), [`drishti-inputs-dates`](drishti-inputs-dates.md), [`drishti-inputs-code`](drishti-inputs-code.md) |
-| Asks the registry for (needs) | `grid.band`, `grid.clipboard`, `grid.fill` |
+| Asks the registry for (needs) | `grid.band`, `grid.charts`, `grid.clipboard`, `grid.fill` |
 | Custom elements | `<drishti-grid>` |
 
 ## drishti_grid-fields.js
@@ -1672,6 +1672,7 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[valueOptions]` | `function(Object, Object): {items: Array&lt;Object&gt;, run: function(string): void}` | a per-cell measure's options in its value menu (the VaR lens: horizon, confidence, scenario set) |
 | `[customFunctions]` | `Array&lt;{name: string, label: string}&gt;` | the custom functions the server has enabled, offered as ƒ in the value menus |
 | `[formulaEditor]` | `function({formula: string, field: Object, value: Object, done: function(string, string): void}): void` | the host's formula editor for Custom ƒ… (default: a text field; the server checks the formula when it answers) |
+| `[charts]` | `(boolean\|{open: ('range'\|'pivot'), dock: ('right'\|'bottom'), crossFilter: boolean, choice: Object})` | charts of the grid: a chart docked beside (dock right) or under (bottom) the grid, of its last range or its pivot, with a settings pane; with crossFilter a click on a mark of a pivot chart filters the grid; open docks one at once, else grid.charts.open('range' \| 'pivot') does; the part drishti-grid-charts is loaded on first use |
 | `[model]` | `GridModel` | draw this model rather than make one |
 | `[chrome=true]` | `boolean` | false: the grid alone, without toolbar, wells, status bar or Explain drawer (a panel inside a page that has its own; the keys, menus and Explain hook still work) |
 

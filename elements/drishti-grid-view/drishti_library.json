@@ -28,6 +28,7 @@
   ],
   "needs": [
     "grid.band",
+    "grid.charts",
     "grid.clipboard",
     "grid.fill"
   ],

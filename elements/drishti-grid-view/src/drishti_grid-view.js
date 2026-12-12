@@ -119,6 +119,9 @@ let seq = 0;
  * @property {Array<{name: string, label: string}>} [customFunctions] the custom functions the server has enabled, offered as ƒ in the value menus
  * @property {function({formula: string, field: Object, value: Object, done: function(string, string): void}): void} [formulaEditor] the
  *   host's formula editor for Custom ƒ… (default: a text field; the server checks the formula when it answers)
+ * @property {(boolean|{open: ('range'|'pivot'), dock: ('right'|'bottom'), crossFilter: boolean, choice: Object})} [charts] charts of the grid: a chart docked beside
+ *   (dock right) or under (bottom) the grid, of its last range or its pivot, with a settings pane; with crossFilter a click on a mark of a pivot chart
+ *   filters the grid; open docks one at once, else grid.charts.open('range' | 'pivot') does; the part drishti-grid-charts is loaded on first use
  * @property {GridModel} [model] draw this model rather than make one
  * @property {boolean} [chrome=true] false: the grid alone, without toolbar, wells, status bar or Explain drawer (a panel inside a page
  *   that has its own; the keys, menus and Explain hook still work)
@@ -166,6 +169,7 @@ export class Grid extends GridBase {
     if (o.findInGrid) { this.find = attachFind(this); }
     if (o.editing && o.editing.batch) { this.batch = attachBatch(this); }
     if (o.fillHandle || o.rangeHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
+    if (o.charts) { need('grid.charts', 'charts').then((p) => p.attach(this, o.charts), () => {}); }          // E30, E31: a chart docked beside or under the grid
     if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
     if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
     host.addEventListener('keydown', (e) => this.wells.hostKey(e));      // R C V F, Shift+V, \, Alt+arrows: the wells' keys

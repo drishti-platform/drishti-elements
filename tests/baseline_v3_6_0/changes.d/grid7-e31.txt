@@ -1,0 +1,1 @@
+elements/drishti-grid/src/drishti_grid-view.js   # i10b grid7 E30/E31: the charts option (loads drishti-grid-charts on first use)

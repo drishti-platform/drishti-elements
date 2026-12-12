@@ -300,6 +300,7 @@
       ],
       "needs": [
         "grid.band",
+        "grid.charts",
         "grid.clipboard",
         "grid.fill"
       ]
@@ -695,6 +696,26 @@
         "drishti-chart-core"
       ],
       "css": []
+    },
+    "drishti-grid-charts": {
+      "title": "The grid's charts: a chart docked beside or under the grid, linked to its last range or to its pivot, with a settings pane; a mark of a pivot chart filters the grid; the picture comes down as a PNG or an SVG; a lazy part loaded by a grid whose charts option is on",
+      "summary": "Range charts and pivot charts of a grid (a lazy part)",
+      "requires": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-inputs-core",
+        "drishti-grid-model",
+        "drishti-chart-core"
+      ],
+      "css": [
+        "elements/drishti-grid-charts/drishti_grid-charts.css"
+      ],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.charts": [
+          "charts"
+        ]
+      }
     },
     "drishti-maps": {
       "title": "Geography with no chart: the projections (Equal Earth, Albers, a fitted conic), the world's continents and sub-regions, the loader of the vendored Natural Earth shapes (the world and every country's first-level regions, read on demand) and the map helper a view's map panels draw with",
