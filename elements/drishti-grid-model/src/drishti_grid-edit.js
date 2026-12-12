@@ -184,6 +184,8 @@ export class GridEditing {
     this.marks = new Map();
     this.notes = new Map();
     this.proposals = new Map();
+    /** @private (E27, batch mode) cell key to what the cell held before the first unsaved change */
+    this.original = new Map();
   }
 
   /**
@@ -273,6 +275,7 @@ export class GridEditing {
     const g = this.grid;
     if (!edits.length) { return Promise.resolve({ id: 0, source: source, edits: [], status: 'applied', proposalId: null }); }
     const tx = { id: ++this.seq, source: source, edits: edits, status: 'pending', proposalId: null };
+    if (this.o.batch && !this.o.propose) { return Promise.resolve(this.stage(tx, source)); }
     if (this.o.propose && source !== 'undo' && source !== 'redo') {            // a live table: the hook sends it, the row stays as it is
       return Promise.resolve().then(() => this.o.propose(this.describe(tx))).then(() => tx);
     }
@@ -280,6 +283,12 @@ export class GridEditing {
     edits.forEach((e) => this.marks.set(e.rowId + '\u001f' + e.colId, this.o.fourEyes ? 'proposed' : 'edited'));
     if (source !== 'undo' && source !== 'redo') { this.undoStack.push(tx); if (this.undoStack.length > this.o.undoLimit) { this.undoStack.shift(); } this.redoStack = []; }
     edits.forEach((e) => g.live.emit('cellValueChanged', { rowId: e.rowId, colId: e.colId, old: e.old, value: e.value, source: source, transaction: tx.id }));
+    return this.send(tx);
+  }
+
+  /** @private tells the write-back hook (or settles without one) and gives the transaction its status; a refusal puts the old values back */
+  send(tx) {
+    const g = this.grid, edits = tx.edits;
     const settle = (res) => {
       res = res || {};
       if (res.status === 'refused') { return this.refuse(tx, res.message || 'The server refused the change'); }
@@ -295,6 +304,113 @@ export class GridEditing {
     };
     if (!this.o.writeBack) { return Promise.resolve(settle({ status: this.o.fourEyes ? 'proposed' : 'applied' })); }
     return Promise.resolve().then(() => this.o.writeBack(this.describe(tx))).then(settle, (err) => this.refuse(tx, err && err.message ? err.message : String(err)));
+  }
+
+  // ---- batch mode (E27) -------------------------------------------------------------------------------------------------------------------
+  /** @private a batch-mode edit: the rows show the value at once, the cell is marked dirty, and nothing is sent until commitBatch */
+  stage(tx, source) {
+    const g = this.grid, same = (a, b) => a === b || ((a === null || a === undefined) && (b === null || b === undefined));
+    this.write(tx.edits, 'value');
+    tx.edits.forEach((e) => {
+      const k = e.rowId + '\u001f' + e.colId;
+      if (!this.original.has(k)) { this.original.set(k, { rowId: e.rowId, colId: e.colId, field: e.field, old: e.old }); }
+      if (same(this.original.get(k).old, e.value)) { this.original.delete(k); this.marks.delete(k); this.notes.delete(k); }
+      else { this.marks.set(k, 'dirty'); this.notes.set(k, 'Not saved yet'); }
+    });
+    tx.status = 'staged';
+    tx.batch = true;
+    if (source !== 'undo' && source !== 'redo') { this.undoStack.push(tx); if (this.undoStack.length > this.o.undoLimit) { this.undoStack.shift(); } this.redoStack = []; }
+    tx.edits.forEach((e) => g.live.emit('cellValueChanged', { rowId: e.rowId, colId: e.colId, old: e.old, value: e.value, source: source, transaction: tx.id }));
+    g.events.emit('changed', { what: 'edit' });
+    return tx;
+  }
+
+  /** @private the unsaved edits of the given rows (all when none are named), each as what it was and what it is now */
+  pendingOf(rowIds) {
+    const g = this.grid, out = [], rows = new Map();
+    this.original.forEach((o) => {
+      if (rowIds && rowIds.indexOf(o.rowId) < 0) { return; }
+      let row = rows.get(o.rowId);
+      if (!row) { try { row = plain(g.rowModel.getRowById(o.rowId)); } catch (e) { row = null; } rows.set(o.rowId, row); }
+      if (row) { out.push({ rowId: o.rowId, colId: o.colId, field: o.field, old: o.old, value: row[o.field] === undefined ? null : row[o.field] }); }
+    });
+    return out;
+  }
+
+  /** @private the staged transactions touching these rows leave the undo and redo lists (they are settled, or gone) */
+  dropStaged(rowIds) {
+    const touches = (t) => t.batch && (!rowIds || t.edits.some((e) => rowIds.indexOf(e.rowId) >= 0));
+    this.undoStack = this.undoStack.filter((t) => !touches(t));
+    this.redoStack = this.redoStack.filter((t) => !touches(t));
+  }
+
+  /**
+   * Whether edits are kept as unsaved changes until commitBatch (the option editing.batch).
+   * @returns {boolean}
+   */
+  isBatch() { return !!this.o.batch; }
+
+  /**
+   * The unsaved changes: one per cell, from what it held to what it holds now.
+   * @param {string[]} [rowIds] only these rows
+   * @returns {CellEdit[]}
+   */
+  batchEdits(rowIds) { return this.pendingOf(rowIds); }
+
+  /**
+   * The rows with unsaved changes.
+   * @returns {string[]}
+   */
+  dirtyRows() { const seen = new Set(); this.original.forEach((o) => seen.add(o.rowId)); return Array.from(seen); }
+
+  /**
+   * What is wrong with the unsaved changes, in words: {rowId, colId, field, message} per cell the column's rules refuse in its row as it is now.
+   * @param {string[]} [rowIds]
+   * @returns {Array<{rowId: *, colId: string, field: string, message: string}>}
+   */
+  batchProblems(rowIds) {
+    const g = this.grid, out = [];
+    this.pendingOf(rowIds).forEach((e) => {
+      const col = g.columns.get(e.colId), row = plain(g.rowModel.getRowById(e.rowId));
+      const why = col ? validateCell(col, e.value, row) : null;
+      if (why) { out.push({ rowId: e.rowId, colId: e.colId, field: e.field, message: why }); }
+    });
+    return out;
+  }
+
+  /**
+   * Sends the unsaved changes as one transaction (source batch) to the write-back hook, validated first: a problem sends nothing.
+   * @param {string[]} [rowIds] only these rows (one row's changes: a row save)
+   * @returns {Promise<EditTransaction>} rejects with .problems, or the server's refusal (the old values come back)
+   */
+  commitBatch(rowIds) {
+    const problems = this.batchProblems(rowIds);
+    if (problems.length) { const e = new Error(problems[0].message); e.problems = problems; return Promise.reject(e); }
+    const edits = this.pendingOf(rowIds);
+    if (!edits.length) { return Promise.resolve({ id: 0, source: 'batch', edits: [], status: 'applied', proposalId: null }); }
+    const tx = { id: ++this.seq, source: 'batch', edits: edits, status: 'pending', proposalId: null };
+    const rows = rowIds || null;
+    this.original.forEach((o, k) => { if (!rows || rows.indexOf(o.rowId) >= 0) { this.original.delete(k); } });
+    this.dropStaged(rows);
+    edits.forEach((e) => { const k = e.rowId + '\u001f' + e.colId; this.marks.set(k, this.o.fourEyes ? 'proposed' : 'edited'); this.notes.delete(k); });
+    this.undoStack.push(tx);
+    return Promise.resolve().then(() => this.send(tx));
+  }
+
+  /**
+   * Puts the old values back and forgets the unsaved changes.
+   * @param {string[]} [rowIds] only these rows
+   * @returns {number} how many cells went back
+   */
+  discardBatch(rowIds) {
+    const edits = this.pendingOf(rowIds);
+    if (!edits.length) { return 0; }
+    this.write(edits, 'old');
+    edits.forEach((e) => { const k = e.rowId + '\u001f' + e.colId; this.original.delete(k); this.marks.delete(k); this.notes.delete(k); });
+    this.dropStaged(rowIds || null);
+    this.grid.live.emit('batchDiscarded', { cells: edits.length });
+    this.grid.events.emit('changed', { what: 'edit' });
+    return edits.length;
   }
 
   /** @private the server said no: the old values back, the transaction off the undo stack */

@@ -29,6 +29,7 @@ export { localDrill } from './drishti_grid-actions.js';
 export { parseFloating, applyFloating, floatingRow } from './drishti_grid-floating.js';
 export { openSetFilter, keptBy, setFilterOf } from './drishti_grid-setfilter.js';
 export { openAdvancedFilter } from './drishti_grid-advanced.js';
+export { attachBatch, batchWords } from './drishti_grid-batch.js';
 export { attachFind } from './drishti_grid-find.js';
 export { rowHeightRule, fullWidthRule, colSpanOf } from './drishti_grid-layout.js';
 export { GridBase } from './drishti_grid-base.js';

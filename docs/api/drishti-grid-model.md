@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 210,730 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 214,981 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -2738,6 +2738,58 @@ Applies prepared edits (by row and column id) as one transaction.
 | `source` | `string` |  |
 
 Returns `Promise&lt;EditTransaction&gt;`.
+
+#### `GridEditing.isBatch()`
+
+Whether edits are kept as unsaved changes until commitBatch (the option editing.batch).
+
+Returns `boolean`.
+
+#### `GridEditing.batchEdits(rowIds)`
+
+The unsaved changes: one per cell, from what it held to what it holds now.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[rowIds]` | `string[]` | only these rows |
+
+Returns `CellEdit[]`.
+
+#### `GridEditing.dirtyRows()`
+
+The rows with unsaved changes.
+
+Returns `string[]`.
+
+#### `GridEditing.batchProblems(rowIds)`
+
+What is wrong with the unsaved changes, in words: {rowId, colId, field, message} per cell the column's rules refuse in its row as it is now.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[rowIds]` | `string[]` |  |
+
+Returns `Array&lt;{rowId: *, colId: string, field: string, message: string}&gt;`.
+
+#### `GridEditing.commitBatch(rowIds)`
+
+Sends the unsaved changes as one transaction (source batch) to the write-back hook, validated first: a problem sends nothing.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[rowIds]` | `string[]` | only these rows (one row's changes: a row save) |
+
+Returns `Promise&lt;EditTransaction&gt;`: rejects with .problems, or the server's refusal (the old values come back).
+
+#### `GridEditing.discardBatch(rowIds)`
+
+Puts the old values back and forgets the unsaved changes.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[rowIds]` | `string[]` | only these rows |
+
+Returns `number`: how many cells went back.
 
 #### `GridEditing.undo()`
 
