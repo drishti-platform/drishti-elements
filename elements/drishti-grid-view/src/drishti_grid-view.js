@@ -30,8 +30,6 @@ import { GridBase } from './drishti_grid-base.js';
 import { buildShell, renderChrome, renderStatus, renderExplainArea } from './drishti_grid-shell.js';
 import { onKey, openColumnMenu, openCellMenu, runAction } from './drishti_grid-actions.js';
 import { CellEditor } from './drishti_grid-editors.js';
-import { attachFind } from './drishti_grid-find.js';
-import { attachBatch } from './drishti_grid-batch.js';
 
 let seq = 0;
 
@@ -182,12 +180,13 @@ export class Grid extends GridBase {
     this.editor = new CellEditor(this);
     buildShell(this);
     this.wire();
-    if (o.findInGrid) { this.find = attachFind(this); }
-    if (o.editing && o.editing.batch) { this.batch = attachBatch(this); }
+    if (o.findInGrid) { this.tool('find', (p) => { this.find = p.attachFind(this); this.body.schedule(); }); }
+    if (o.editing && o.editing.batch) { this.tool('batch', (p) => { this.batch = p.attachBatch(this); this.body.schedule(); }); }
     if (o.fillHandle || o.rangeHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
     if (o.charts) { need('grid.charts', 'charts').then((p) => p.attach(this, o.charts), () => {}); }          // E30, E31: a chart docked beside or under the grid
     if (o.headingDrag || o.groupWell) { need('grid.headings', 'headings').then((p) => p.attach(this), () => {}); }
     if (o.sideBar) { need('grid.chrome', 'sidebar').then((p) => p.attach(this), () => {}); }
+    if ((o.columns || []).some((c) => c.rowSpan !== undefined && c.rowSpan !== null)) { this.tool('spans', (p) => p.attach(this)); }
     if (o.rowDrag) { need('grid.chrome', 'rowdrag').then((p) => p.attach(this), () => {}); }
     if (o.statusPanels || o.menuItems || o.cellNotes || o.pinRows || o.overlay || (o.columns || []).some((c) => c.tooltip || c.tooltipField || c.headerTooltip)) { need('grid.chrome', 'extras').then((p) => p.attach(this), () => {}); }
     if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
@@ -203,6 +202,17 @@ export class Grid extends GridBase {
    * @returns {void}
    */
   onShell(fn) { (this.shellHooks = this.shellHooks || []).push(fn); fn(this, this.regions); }
+
+  /**
+   * Runs a function with an optional tool of drishti-grid-tools (find, batch, setfilter, advanced): now when the part is loaded, else when it has loaded.
+   * @param {string} name
+   * @param {function(Object): void} fn
+   * @returns {void}
+   */
+  tool(name, fn) {
+    const have = provided('grid.tools', name);
+    if (have) { fn(have); } else { need('grid.tools', name).then(fn, () => {}); }
+  }
 
   /** @private the model's events */
   wire() {
