@@ -23,6 +23,9 @@
   },
   "entry": "src/drishti_index.js",
   "indexOrder": 2,
+  "needs": [
+    "grid.clipboard"
+  ],
   "elements": [
     "drishti-grid"
   ],

@@ -1305,31 +1305,42 @@
         return true;
       }
       paste(text, at) {
-        const g = this.grid, grid = parseTsv(text), R = g.rowCount(), C = g.shownColumns().length, cells = [], problems = [];
+        const g = this.grid, grid = Array.isArray(text) ? text : parseTsv(text), R = g.rowCount(), C = g.shownColumns().length, cells = [], problems = [];
         if (!grid.length) { return Promise.resolve({ transaction: null, pasted: 0, skipped: 0, problems: [] }); }
-        const fill = grid.length === 1 && grid[0].length === 1 && at.r2 !== undefined && (at.r2 > at.r || at.c2 > at.c);
-        const rows = fill ? at.r2 - at.r + 1 : grid.length, cols = fill ? at.c2 - at.c + 1 : Math.max.apply(null, grid.map((x) => x.length));
+        const bw = Math.max.apply(null, grid.map((x) => x.length)), proc = g.o && g.o.clipboard && g.o.clipboard.processCellFromClipboard, seen = new Set();
         let skipped = 0;
-        for (let i = 0; i < rows && at.r + i < R; i++) {
-          for (let j = 0; j < cols && at.c + j < C; j++) {
-            const text1 = fill ? grid[0][0] : (grid[i] || [])[j];
-            if (text1 === undefined) { continue; }
-            const r = at.r + i, c = at.c + j;
-            if (!this.canEdit(r, c)) { skipped++; continue; }
-            const p = parseCellText(g.shownColumns()[c], text1, { locale: this.o.locale });
-            if (p.error) { problems.push({ r: r, c: c, message: p.error }); continue; }
-            cells.push({ r: r, c: c, value: p.value });
+        (Array.isArray(at) ? at : [at]).forEach((a) => {
+          const h = a.r2 === undefined ? 1 : a.r2 - a.r + 1, w = a.c2 === undefined ? 1 : a.c2 - a.c + 1;
+          const sh = { rows: Math.max(grid.length, h), cols: Math.max(bw, w) };
+          sh.repeat = sh.rows > grid.length || sh.cols > bw;      // a block smaller than the range is repeated over it
+          for (let i = 0; i < sh.rows && a.r + i < R; i++) {
+            for (let j = 0; j < sh.cols && a.c + j < C; j++) {
+              let text1 = sh.repeat ? (grid[i % grid.length] || [])[j % bw] : (grid[i] || [])[j];
+              if (text1 === undefined) { continue; }
+              const r = a.r + i, c = a.c + j, key = r + ':' + c;
+              if (seen.has(key)) { continue; }
+              seen.add(key);
+              if (!this.canEdit(r, c)) { skipped++; continue; }
+              if (proc) { text1 = String(proc({ row: r, col: c, columnId: g.shownColumns()[c].id, value: text1 })); }
+              const p = parseCellText(g.shownColumns()[c], text1, { locale: this.o.locale });
+              if (p.error) { problems.push({ r: r, c: c, message: p.error }); continue; }
+              cells.push({ r: r, c: c, value: p.value });
+            }
           }
-        }
+        });
         const plan = this.plan(cells);
         plan.problems.forEach((x) => problems.push(x));
         return this.apply(plan.edits, 'paste').then((tx) => ({ transaction: tx.edits.length ? tx : null, pasted: plan.edits.length, skipped: skipped, problems: problems }));
       }
-      clear(range) {
-        const cells = [];
-        for (let r = range.r1; r <= range.r2; r++) { for (let c = range.c1; c <= range.c2; c++) { if (this.canEdit(r, c)) { cells.push({ r: r, c: c, value: null }); } } }
+      clear(range, source) {
+        const cells = [], seen = new Set();
+        (Array.isArray(range) ? range : [range]).forEach((q) => {
+          for (let r = Math.min(q.r1, q.r2); r <= Math.max(q.r1, q.r2); r++) {
+            for (let c = Math.min(q.c1, q.c2); c <= Math.max(q.c1, q.c2); c++) { if (!seen.has(r + ':' + c) && this.canEdit(r, c)) { seen.add(r + ':' + c); cells.push({ r: r, c: c, value: null }); } }
+          }
+        });
         const plan = this.plan(cells);
-        return this.apply(plan.edits, 'clear').then((tx) => ({ transaction: tx.edits.length ? tx : null, problems: plan.problems }));
+        return this.apply(plan.edits, source || 'clear').then((tx) => ({ transaction: tx.edits.length ? tx : null, problems: plan.problems }));
       }
     }
     return { "EDITORS": EDITORS, "editorOf": editorOf, "parseCellText": parseCellText, "validateCell": validateCell, "parseTsv": parseTsv, "GridEditing": GridEditing };
@@ -1964,6 +1975,7 @@
         const k = e.key;
         const group = this.grid.isGroup ? this.grid.isGroup(f.row) : false;
         if (mod && !e.shiftKey && (k === 'c' || k === 'C')) { return { focus: null, action: 'copy', handled: true }; }
+        if (mod && !e.shiftKey && (k === 'x' || k === 'X')) { return { focus: null, action: 'cut', handled: true }; }
         if (mod && (k === 'a' || k === 'A')) { return { focus: null, action: 'select-all', handled: true }; }
         if (k === 'Escape') { return { focus: null, action: 'clear', handled: true }; }
         if (group && f.col === 0 && !mod && (k === 'ArrowRight' || k === 'ArrowLeft')) {
@@ -2002,7 +2014,7 @@
       }
       static help() {
         return [
-          { keys: 'Arrows', does: 'move' }, { keys: 'Shift+Arrows', does: 'select a range' }, { keys: 'Ctrl+C', does: 'copy' },
+          { keys: 'Arrows', does: 'move' }, { keys: 'Shift+Arrows', does: 'select a range' }, { keys: 'Ctrl+C', does: 'copy' }, { keys: 'Ctrl+X', does: 'cut (copy, then empty the editable cells)' },
           { keys: 'Space', does: 'select the row, or open a group' }, { keys: 'Right / Left', does: 'open / close a group' },
           { keys: 'Shift+Right / Left', does: 'open / close everything below' }, { keys: 'Enter', does: 'open or edit' }, { keys: 'E', does: 'Explain the figure' },
           { keys: 'Alt+Down / Up', does: 'open / close a row\'s detail' }, { keys: 'Ctrl+A', does: 'select all' }, { keys: 'Escape', does: 'clear' }
@@ -2476,13 +2488,16 @@
         for (let i = 0; i < rm.view.length; i++) { ids.push(rm.getRowId(rm.rowOf(rm.view[i]), rm.view[i])); }
         this.selection.selectAll(ids);
       }
-      copy(o) {
+      copyBlock(o) {
         let ranges = this.selection.ranges;
         if (!ranges.length && this.navigator.focus) { const f = this.navigator.focus; ranges = [{ r1: f.row, r2: f.row, c1: f.col, c2: f.col }]; }
-        const cols = this.shownColumns();
-        return toTsv(rangeCells(ranges, (r, c) => { const v = this.cellValue(r, c); return typeof v === 'number' ? String(v) : this.cellText(r, c); },
-          o && o.headers ? { headers: (j) => cols[j].header } : null));
+        const cols = this.shownColumns(), proc = this.o && this.o.clipboard && this.o.clipboard.processCellForClipboard;
+        return rangeCells(ranges, (r, c) => {
+          const v = this.cellValue(r, c), t = typeof v === 'number' ? String(v) : this.cellText(r, c);
+          return proc ? String(proc({ row: r, col: c, columnId: cols[c].id, value: v, text: t })) : t;
+        }, o && o.headers ? { headers: (j) => cols[j].header } : null);
       }
+      copy(o) { return toTsv(this.copyBlock(o)); }
       rangeStats() {
         const cols = this.shownColumns();
         return rangeStats(this.selection.ranges, (r, c) => this.cellValue(r, c), (j) => cols[j]);

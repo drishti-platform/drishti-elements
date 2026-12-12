@@ -431,6 +431,9 @@
         "elements/drishti-visual/drishti_bullet-forced.css"
       ],
       "entry": "src/drishti_index.js",
+      "needs": [
+        "grid.clipboard"
+      ],
       "elements": [
         "drishti-grid"
       ]
@@ -662,6 +665,20 @@
       "css": [
         "elements/drishti-designer/drishti_designer.css"
       ]
+    },
+    "drishti-grid-clipboard": {
+      "title": "The clipboard's HTML table form of a grid: a block of cells written as a table and a spreadsheet's table read back as cells, a lazy part loaded by a grid on its first copy or paste",
+      "summary": "HTML table copy and paste of a grid (a lazy part)",
+      "requires": [
+        "drishti-kernel"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.clipboard": [
+          "html"
+        ]
+      }
     },
     "drishti-linked": {
       "title": "Linked and live: one columnar frame per page (views over shared columns), typed selection contexts, the one coordinator that applies the other panels' brushes and asks the server for every figure again, the page clock (as-of follow, fixed or a date), the partial, thinned and stale marks, and the marks drawn as pills with popovers (the linked painter a view takes)",

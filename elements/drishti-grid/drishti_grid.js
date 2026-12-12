@@ -2019,31 +2019,42 @@
         return true;
       }
       paste(text, at) {
-        const g = this.grid, grid = parseTsv(text), R = g.rowCount(), C = g.shownColumns().length, cells = [], problems = [];
+        const g = this.grid, grid = Array.isArray(text) ? text : parseTsv(text), R = g.rowCount(), C = g.shownColumns().length, cells = [], problems = [];
         if (!grid.length) { return Promise.resolve({ transaction: null, pasted: 0, skipped: 0, problems: [] }); }
-        const fill = grid.length === 1 && grid[0].length === 1 && at.r2 !== undefined && (at.r2 > at.r || at.c2 > at.c);
-        const rows = fill ? at.r2 - at.r + 1 : grid.length, cols = fill ? at.c2 - at.c + 1 : Math.max.apply(null, grid.map((x) => x.length));
+        const bw = Math.max.apply(null, grid.map((x) => x.length)), proc = g.o && g.o.clipboard && g.o.clipboard.processCellFromClipboard, seen = new Set();
         let skipped = 0;
-        for (let i = 0; i < rows && at.r + i < R; i++) {
-          for (let j = 0; j < cols && at.c + j < C; j++) {
-            const text1 = fill ? grid[0][0] : (grid[i] || [])[j];
-            if (text1 === undefined) { continue; }
-            const r = at.r + i, c = at.c + j;
-            if (!this.canEdit(r, c)) { skipped++; continue; }
-            const p = parseCellText(g.shownColumns()[c], text1, { locale: this.o.locale });
-            if (p.error) { problems.push({ r: r, c: c, message: p.error }); continue; }
-            cells.push({ r: r, c: c, value: p.value });
+        (Array.isArray(at) ? at : [at]).forEach((a) => {
+          const h = a.r2 === undefined ? 1 : a.r2 - a.r + 1, w = a.c2 === undefined ? 1 : a.c2 - a.c + 1;
+          const sh = { rows: Math.max(grid.length, h), cols: Math.max(bw, w) };
+          sh.repeat = sh.rows > grid.length || sh.cols > bw;      // a block smaller than the range is repeated over it
+          for (let i = 0; i < sh.rows && a.r + i < R; i++) {
+            for (let j = 0; j < sh.cols && a.c + j < C; j++) {
+              let text1 = sh.repeat ? (grid[i % grid.length] || [])[j % bw] : (grid[i] || [])[j];
+              if (text1 === undefined) { continue; }
+              const r = a.r + i, c = a.c + j, key = r + ':' + c;
+              if (seen.has(key)) { continue; }
+              seen.add(key);
+              if (!this.canEdit(r, c)) { skipped++; continue; }
+              if (proc) { text1 = String(proc({ row: r, col: c, columnId: g.shownColumns()[c].id, value: text1 })); }
+              const p = parseCellText(g.shownColumns()[c], text1, { locale: this.o.locale });
+              if (p.error) { problems.push({ r: r, c: c, message: p.error }); continue; }
+              cells.push({ r: r, c: c, value: p.value });
+            }
           }
-        }
+        });
         const plan = this.plan(cells);
         plan.problems.forEach((x) => problems.push(x));
         return this.apply(plan.edits, 'paste').then((tx) => ({ transaction: tx.edits.length ? tx : null, pasted: plan.edits.length, skipped: skipped, problems: problems }));
       }
-      clear(range) {
-        const cells = [];
-        for (let r = range.r1; r <= range.r2; r++) { for (let c = range.c1; c <= range.c2; c++) { if (this.canEdit(r, c)) { cells.push({ r: r, c: c, value: null }); } } }
+      clear(range, source) {
+        const cells = [], seen = new Set();
+        (Array.isArray(range) ? range : [range]).forEach((q) => {
+          for (let r = Math.min(q.r1, q.r2); r <= Math.max(q.r1, q.r2); r++) {
+            for (let c = Math.min(q.c1, q.c2); c <= Math.max(q.c1, q.c2); c++) { if (!seen.has(r + ':' + c) && this.canEdit(r, c)) { seen.add(r + ':' + c); cells.push({ r: r, c: c, value: null }); } }
+          }
+        });
         const plan = this.plan(cells);
-        return this.apply(plan.edits, 'clear').then((tx) => ({ transaction: tx.edits.length ? tx : null, problems: plan.problems }));
+        return this.apply(plan.edits, source || 'clear').then((tx) => ({ transaction: tx.edits.length ? tx : null, problems: plan.problems }));
       }
     }
     return { "EDITORS": EDITORS, "editorOf": editorOf, "parseCellText": parseCellText, "validateCell": validateCell, "parseTsv": parseTsv, "GridEditing": GridEditing };
@@ -2678,6 +2689,7 @@
         const k = e.key;
         const group = this.grid.isGroup ? this.grid.isGroup(f.row) : false;
         if (mod && !e.shiftKey && (k === 'c' || k === 'C')) { return { focus: null, action: 'copy', handled: true }; }
+        if (mod && !e.shiftKey && (k === 'x' || k === 'X')) { return { focus: null, action: 'cut', handled: true }; }
         if (mod && (k === 'a' || k === 'A')) { return { focus: null, action: 'select-all', handled: true }; }
         if (k === 'Escape') { return { focus: null, action: 'clear', handled: true }; }
         if (group && f.col === 0 && !mod && (k === 'ArrowRight' || k === 'ArrowLeft')) {
@@ -2716,7 +2728,7 @@
       }
       static help() {
         return [
-          { keys: 'Arrows', does: 'move' }, { keys: 'Shift+Arrows', does: 'select a range' }, { keys: 'Ctrl+C', does: 'copy' },
+          { keys: 'Arrows', does: 'move' }, { keys: 'Shift+Arrows', does: 'select a range' }, { keys: 'Ctrl+C', does: 'copy' }, { keys: 'Ctrl+X', does: 'cut (copy, then empty the editable cells)' },
           { keys: 'Space', does: 'select the row, or open a group' }, { keys: 'Right / Left', does: 'open / close a group' },
           { keys: 'Shift+Right / Left', does: 'open / close everything below' }, { keys: 'Enter', does: 'open or edit' }, { keys: 'E', does: 'Explain the figure' },
           { keys: 'Alt+Down / Up', does: 'open / close a row\'s detail' }, { keys: 'Ctrl+A', does: 'select all' }, { keys: 'Escape', does: 'clear' }
@@ -3190,13 +3202,16 @@
         for (let i = 0; i < rm.view.length; i++) { ids.push(rm.getRowId(rm.rowOf(rm.view[i]), rm.view[i])); }
         this.selection.selectAll(ids);
       }
-      copy(o) {
+      copyBlock(o) {
         let ranges = this.selection.ranges;
         if (!ranges.length && this.navigator.focus) { const f = this.navigator.focus; ranges = [{ r1: f.row, r2: f.row, c1: f.col, c2: f.col }]; }
-        const cols = this.shownColumns();
-        return toTsv(rangeCells(ranges, (r, c) => { const v = this.cellValue(r, c); return typeof v === 'number' ? String(v) : this.cellText(r, c); },
-          o && o.headers ? { headers: (j) => cols[j].header } : null));
+        const cols = this.shownColumns(), proc = this.o && this.o.clipboard && this.o.clipboard.processCellForClipboard;
+        return rangeCells(ranges, (r, c) => {
+          const v = this.cellValue(r, c), t = typeof v === 'number' ? String(v) : this.cellText(r, c);
+          return proc ? String(proc({ row: r, col: c, columnId: cols[c].id, value: v, text: t })) : t;
+        }, o && o.headers ? { headers: (j) => cols[j].header } : null);
       }
+      copy(o) { return toTsv(this.copyBlock(o)); }
       rangeStats() {
         const cols = this.shownColumns();
         return rangeStats(this.selection.ranges, (r, c) => this.cellValue(r, c), (j) => cols[j]);
@@ -3792,7 +3807,7 @@
   /* ---- src/drishti_grid-ui.js ---- */
   __m["src/drishti_grid-ui.js"] = (function () {
     const VIEW_EVENTS = Object.freeze(['layoutChanged', 'densityChanged', 'menuOpened', 'menuAction', 'chartRequested', 'drillThrough',
-      'viewSaved', 'measureSwitched', 'phoneChanged', 'explainShown', 'copied', 'exported', 'customizeChanged']);
+      'viewSaved', 'measureSwitched', 'phoneChanged', 'explainShown', 'copied', 'cut', 'exported', 'customizeChanged']);
     const PHONE_WIDTH = 640;
     const FUNCTION_KEYS = Object.freeze([
       { key: 'F2', action: 'explain', label: 'Explain' }, { key: 'F3', action: 'expand-all', label: 'Expand' },
@@ -4079,7 +4094,7 @@
     var XLSX_TYPE = __lib("drishti-grid-model").XLSX_TYPE;
     var columnMenuItems = __m["src/drishti_grid-ui.js"].columnMenuItems, cellMenuItems = __m["src/drishti_grid-ui.js"].cellMenuItems, FUNCTION_KEYS = __m["src/drishti_grid-ui.js"].FUNCTION_KEYS, parseCondition = __m["src/drishti_grid-ui.js"].parseCondition, parseValueList = __m["src/drishti_grid-ui.js"].parseValueList, pivotMeasures = __m["src/drishti_grid-ui.js"].pivotMeasures;
     var LAYOUTS = __lib("drishti-grid-model").LAYOUTS, DENSITIES = __lib("drishti-grid-model").DENSITIES;
-    var openDialog = __lib("drishti-kernel").openDialog, h = __lib("drishti-kernel").h, drishtiUrl = __lib("drishti-kernel").url, copyText = __lib("drishti-kernel").copyText;
+    var openDialog = __lib("drishti-kernel").openDialog, h = __lib("drishti-kernel").h, drishtiUrl = __lib("drishti-kernel").url, copyText = __lib("drishti-kernel").copyText, need = __lib("drishti-kernel").need, provided = __lib("drishti-kernel").provided;
     var editorOf = __lib("drishti-grid-model").editorOf;
     function onKey(v, e) {
       const m = v.model, k = e.key, mod = e.ctrlKey || e.metaKey;
@@ -4104,7 +4119,8 @@
       e.preventDefault();
       const f = m.navigator.focus;
       switch (res.action) {
-        case 'copy': copied(v, res.copy, false); break;
+        case 'copy': copied(v, res.copy, false, htmlOf(v)); break;
+        case 'cut': runAction(v, 'cut'); break;
         case 'explain': v.explainFocused(); break;
         case 'open': if (f) { m.toggleRow(f.row); v.announceRow(f.row); } break;
         case 'detail-open': case 'detail-close': if (f) { v.body.setDetail(f.row, res.action === 'detail-open'); } break;
@@ -4128,12 +4144,38 @@
       return false;
     }
     function anyEditable(v) { return !v.model.pivotMode && v.model.shownColumns().some((c) => c.editable); }
-    function copied(v, text, headers) {
+    function htmlOf(v, o) {
+      const part = provided('grid.clipboard', 'html');
+      if (!part) { need('grid.clipboard', 'html').catch(() => {}); return null; }
+      return part.toHtmlTable(v.model.copyBlock(o));
+    }
+    function copied(v, text, headers, html) {
       v.lastCopy = text;
-      copyText(v.doc.defaultView, text);                // a refusal leaves the text in lastCopy
+      v.lastCopyHtml = html || null;
+      const win = v.doc.defaultView;
+      let rich = false;
+      try {
+        if (html && win.ClipboardItem && win.navigator.clipboard && win.navigator.clipboard.write) {
+          win.navigator.clipboard.write([new win.ClipboardItem({ 'text/plain': new win.Blob([text], { type: 'text/plain' }), 'text/html': new win.Blob([html], { type: 'text/html' }) })]).catch(() => {});
+          rich = true;
+        }
+      } catch (err) { rich = false; }
+      if (!rich) { copyText(win, text); }                // a refusal leaves the text in lastCopy
       const lines = text ? text.split('\n').length : 0;
       v.say('Copied ' + lines + (lines === 1 ? ' line' : ' lines') + (headers ? ' with headers' : '') + ' as tab-separated text');
       v.emitView('copied', { text: text, headers: !!headers });
+    }
+    function cutCells(v) {
+      const m = v.model;
+      copied(v, m.copy(), false, htmlOf(v));
+      const ranges = m.selection.ranges.length ? m.selection.ranges.slice() : m.navigator.focus ? [{ r1: m.navigator.focus.row, r2: m.navigator.focus.row, c1: m.navigator.focus.col, c2: m.navigator.focus.col }] : [];
+      if (!ranges.length || m.pivotMode) { return Promise.resolve(null); }
+      return m.editing.clear(ranges, 'cut').then((res) => {
+        const n = res.transaction ? res.transaction.edits.length : 0;
+        v.say('Cut ' + n + (n === 1 ? ' cell' : ' cells') + (res.problems.length ? '; ' + res.problems.length + ' kept: ' + res.problems[0].message : ''));
+        v.emitView('cut', { cells: n, text: v.lastCopy });
+        return res;
+      }, (e) => { v.say('Not cut: ' + e.message); return null; });
     }
     function download(v, name, data, type) {
       const win = v.doc.defaultView, blob = new win.Blob([data], { type: type });
@@ -4313,7 +4355,8 @@
       const col = f ? m.shownColumns()[f.col] : null;
       switch (id) {
         case 'explain': return f ? v.explain(f.row, f.col) : v.say('Select a figure first');
-        case 'copy': case 'copy-headers': return copied(v, m.copy({ headers: id === 'copy-headers' }), id === 'copy-headers');
+        case 'copy': case 'copy-headers': return copied(v, m.copy({ headers: id === 'copy-headers' }), id === 'copy-headers', htmlOf(v, { headers: id === 'copy-headers' }));
+        case 'cut': return cutCells(v);
         case 'export-csv': { const t = m.exportCsv(); download(v, (v.o.fileName || 'grid') + '.csv', t, 'text/csv'); v.emitView('exported', { format: 'csv', size: t.length }); return v.say('CSV of the grid as shown'); }
         case 'export-xlsx': { const b = m.exportXlsx({ sheetName: v.o.title || 'Grid' }); download(v, (v.o.fileName || 'grid') + '.xlsx', b, XLSX_TYPE); v.emitView('exported', { format: 'xlsx', size: b.length }); return v.say('Excel workbook of the grid as shown'); }
         case 'chart': {
@@ -6433,7 +6476,7 @@
   })();
   /* ---- src/drishti_grid-view.js ---- */
   __m["src/drishti_grid-view.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce;
+    var announce = __lib("drishti-kernel").announce, need = __lib("drishti-kernel").need, provided = __lib("drishti-kernel").provided;
     var GridModel = __lib("drishti-grid-model").GridModel;
     var LAYOUTS = __lib("drishti-grid-model").LAYOUTS, DENSITIES = __lib("drishti-grid-model").DENSITIES;
     var GridBody = __m["src/drishti_grid-body.js"].GridBody;
@@ -6506,8 +6549,17 @@
         this.body.scroller.addEventListener('keydown', (e) => onKey(this, e));
         this.body.scroller.addEventListener('paste', (e) => {
           if (e.target.closest && e.target.closest('.dg-editor')) { return; }
-          const t = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
-          if (t) { e.preventDefault(); this.pasteText(t); }
+          const cd = e.clipboardData, html = cd ? cd.getData('text/html') : '', t = cd ? cd.getData('text/plain') : '';
+          if (!html && !t) { return; }
+          e.preventDefault();
+          const part = html ? provided('grid.clipboard', 'html') : null;
+          if (html && !part) { need('grid.clipboard', 'html').then((p) => this.pasteText((p.parseHtmlTable(html)) || t), () => this.pasteText(t)); return; }
+          this.pasteText((part && part.parseHtmlTable(html)) || t);
+        });
+        this.body.scroller.addEventListener('cut', (e) => {
+          if (e.target.closest && e.target.closest('.dg-editor')) { return; }
+          e.preventDefault();
+          runAction(this, 'cut');
         });
         on('changed', (p) => { if (p.what === 'edit') { this.body.invalidate(); this.body.schedule(); } });
       }
@@ -6591,9 +6643,9 @@
       undo() { return this.model.editing.undo().then((tx) => { this.say(tx ? 'Undone: ' + tx.edits.length + (tx.edits.length === 1 ? ' cell' : ' cells') : 'Nothing to undo'); return tx; }, (e) => { this.say('Not undone: ' + e.message); return null; }); }
       redo() { return this.model.editing.redo().then((tx) => { this.say(tx ? 'Redone: ' + tx.edits.length + (tx.edits.length === 1 ? ' cell' : ' cells') : 'Nothing to redo'); return tx; }, (e) => { this.say('Not redone: ' + e.message); return null; }); }
       pasteText(text) {
-        const m = this.model, f = m.navigator.focus, g = m.selection.ranges[m.selection.ranges.length - 1];
-        if (!f && !g) { this.say('Pick a cell to paste into'); return Promise.resolve({ transaction: null, pasted: 0, skipped: 0, problems: [] }); }
-        const at = g ? { r: Math.min(g.r1, g.r2), c: Math.min(g.c1, g.c2), r2: Math.max(g.r1, g.r2), c2: Math.max(g.c1, g.c2) } : { r: f.row, c: f.col };
+        const m = this.model, f = m.navigator.focus, gs = m.selection.ranges;
+        if (!f && !gs.length) { this.say('Pick a cell to paste into'); return Promise.resolve({ transaction: null, pasted: 0, skipped: 0, problems: [] }); }
+        const ats = gs.map((g) => ({ r: Math.min(g.r1, g.r2), c: Math.min(g.c1, g.c2), r2: Math.max(g.r1, g.r2), c2: Math.max(g.c1, g.c2) })), at = ats.length > 1 ? ats : ats.length ? ats[0] : { r: f.row, c: f.col };
         return m.editing.paste(text, at).then((res) => {
           const words = 'Pasted ' + res.pasted + (res.pasted === 1 ? ' cell' : ' cells') + (res.skipped ? '; ' + res.skipped + ' cannot be edited' : '') + (res.problems.length ? '; ' + res.problems.length + ' not valid: ' + res.problems[0].message : '');
           this.say(words);
