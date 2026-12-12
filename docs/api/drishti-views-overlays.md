@@ -18,7 +18,7 @@
 
 Dialogs and drawers over the view (contract 1.5, part B), the form answer, the form fields of password, checklist, radio, file, code and hidden, and an action's menu
 
-Bundle `elements/drishti-views-overlays/drishti_views_overlays.js`, global `Drishti.elements.views_overlays`, declarations `elements/drishti-views-overlays/drishti-views-overlays.d.ts`; layer 4, stability stable, since 3.7.0, bundle 27,068 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-overlays/drishti_views_overlays.js`, global `Drishti.elements.views_overlays`, declarations `elements/drishti-views-overlays/drishti-views-overlays.d.ts`; layer 4, stability stable, since 3.7.0, bundle 38,004 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

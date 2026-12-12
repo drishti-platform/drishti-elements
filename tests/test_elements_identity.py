@@ -57,7 +57,8 @@ def allowed() -> set[str]:
 #: name pays it once; a page that names the fine libraries pays only the wrappers of the ones it loads. Only a package that adds a member may raise it.
 PACK_GROWTH = {"drishti-core": 26000, "drishti-chart": 10000}   # M06: the chart, a pack of four, measured +9.3 KB
 #: A lazy part that became a library is one file of the library and the old key's stub (M06: the chart's report part, +1.5 KB; a part's wrapper reads one name more of the kernel)
-PART_GROWTH = {"drishti-views:makers": 5500, "drishti-chart:report": 11500, "drishti-chart:geo": 12500, "drishti-events:inspector": 500, "drishti-events:mock": 600, "drishti-events:worker": 450, "drishti-inputs:approval": 200, "drishti-views:pages": 250, "drishti-views:board": 100, "drishti-views:dense": 400, "drishti-views:tabletools": 500}   # i10b P4: the second builder folds in (histogram, scatter, heatmap without by: +2.3 KB in the report part) and the pivot tools (+1 KB in makers); i10b chart17: the report part holds the one option builder of a chart panel (+7.4 KB: the panel adapter, the calendar, the tone colours, the mount shared by a report visual and a chart panel) and the makers part draws a chart panel through it (+4.0 KB); M12: the narrowed imports name the library each name comes from, a few bytes a line; M06: geo, +0.3 KB, takes the finite-number test from the kernel; M07: the part is the alias stub of drishti-maps, its 13 KB are the library
+PART_CSS_GROWTH = {"drishti-views:overlays": 2800}   # i10b E5-3: the sheet of the card of a mark and of the star menu (+2.7 KB)
+PART_GROWTH = {"drishti-views:overlays": 11100, "drishti-views:makers": 5500, "drishti-chart:report": 11500, "drishti-chart:geo": 12500, "drishti-events:inspector": 500, "drishti-events:mock": 600, "drishti-events:worker": 450, "drishti-inputs:approval": 200, "drishti-views:pages": 250, "drishti-views:board": 100, "drishti-views:dense": 400, "drishti-views:tabletools": 500}   # i10b E5-3: the overlays part holds the card of a mark and the star menu of bookmarks (+11 KB, 3 KB of sheet; not split, they share the part's dialog, focus trap and sheet code); i10b P4: the second builder folds in (histogram, scatter, heatmap without by: +2.3 KB in the report part) and the pivot tools (+1 KB in makers); i10b chart17: the report part holds the one option builder of a chart panel (+7.4 KB: the panel adapter, the calendar, the tone colours, the mount shared by a report visual and a chart panel) and the makers part draws a chart panel through it (+4.0 KB); M12: the narrowed imports name the library each name comes from, a few bytes a line; M06: geo, +0.3 KB, takes the finite-number test from the kernel; M07: the part is the alias stub of drishti-maps, its 13 KB are the library
 
 
 #: A library whose eager closure is meant to SHRINK (a requires named in fine libraries): it may weigh less than in 3.6.0, never more. M11: the designer
@@ -164,7 +165,7 @@ def test_sizes_and_closures_stay_within_two_percent():
                 problems.append(f"{lib}.{k}: {got[k]} against {want[k]} in 3.6.0")
         for part, w in want["parts"].items():
             g = got["parts"].get(part)
-            if g is None or not near(g["js"], w["js"], PART_GROWTH.get(f"{lib}:{part}", 0)) or not near(g["css"], w["css"]):
+            if g is None or not near(g["js"], w["js"], PART_GROWTH.get(f"{lib}:{part}", 0)) or not near(g["css"], w["css"], PART_CSS_GROWTH.get(f"{lib}:{part}", 0)):
                 problems.append(f"{lib}:{part}: {g} against {w} in 3.6.0")
     assert not problems, "\n".join(problems)
 

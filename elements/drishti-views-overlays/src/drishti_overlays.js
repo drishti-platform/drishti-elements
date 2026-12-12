@@ -22,8 +22,10 @@ import { OverlayManager } from './drishti_overlays-manager.js';
 import { answer, apply, noticeEl } from './drishti_overlays-answer.js';
 import { prepare } from './drishti_overlays-fields.js';
 import { menu } from './drishti_overlays-menu.js';
+import { markCard } from './drishti_overlays-card.js';
+import { starMenu } from './drishti_overlays-star.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
-export { OVERLAY_WORDS, OverlayManager, answer, apply, noticeEl, prepare, menu };
+export { OVERLAY_WORDS, OverlayManager, answer, apply, noticeEl, prepare, menu, markCard, starMenu };
 
 /** The part's name. */
 export const OVERLAYS_PART = 'overlays';

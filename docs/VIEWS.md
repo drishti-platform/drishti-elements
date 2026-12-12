@@ -279,6 +279,15 @@ Also exported: `validate(viewModel, { strict })` answering `{ok, issues}` (an is
 **The element.** `<elements-view>` reads the attributes `src`, `density`, `header`, `panels`, `locale`, `validate`, `label`, `live`, `complete` and
 `controls`; `.viewModel` and `.options` are its properties, `.handle` the handle once painted, and it raises `elements-view:painted`.
 
+## The card of a mark and the star of bookmarks (Rachana 1.6 keys, E5-3)
+
+A host that reads a Sutra with the analytic profile carries three things the ViewModel does not: a panel's `tooltip` page, its `drill-to` page and the document's `bookmarks`. The painter draws them for the host (the overlays part, loaded the first time):
+
+- `handle.markCard({ id, title, mark: {field, value, label}, anchor, ask(mark) | panels, drill: {page, field}, onFilter })` opens one card. Phone: a bottom sheet with a scrim. Wide screen: a card beside the mark. It is opened by the host on a tap or Enter on a mark. The panels are the tooltip page's ViewModel panels as the server answered them. Buttons: Drill through (the host effect `analytic.goto-page` with `{page, field, value}`), Filter page (only with `onFilter`) and Close; Escape closes and gives the focus back.
+- `options.bookmarks = { list: [{name}], current, save }` draws one star button in the page header. Choosing a saved view runs the host effect `analytic.apply-bookmark` with `{name}`; Save current view emits `bookmark` with the view state.
+
+Hosts run both effects through `options.host.run` (and the `host` event); Elements applies nothing itself.
+
 ## State and effects (contract 1.2)
 
 The painter keeps the ViewModel's `state[]` and, on a click, runs what the clicked mark carries, never evaluating an expression: a mark's `set`

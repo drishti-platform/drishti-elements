@@ -30,5 +30,12 @@ export const OVERLAY_WORDS = Object.assign(LAZY_MESSAGES, {
   fileFailed: 'The file could not be kept',
   fileNoHost: 'This page does not take files',
   fileClear: 'Remove the file',
-  menuOf: '{label} menu'
+  menuOf: '{label} menu',
+  cardDrill: 'Drill through',
+  cardFilter: 'Filter page',
+  cardClose: 'Close',
+  cardFailed: 'This could not be shown',
+  bookmarkNone: 'No saved views',
+  bookmarkSave: 'Save current view',
+  bookmarkNew: 'View {n}'
 });
