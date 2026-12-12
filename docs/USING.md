@@ -234,10 +234,26 @@ Components that draw something carry a `@media print` block and a `@media (force
 ### Choosing a theme
 
 - **Every theme, switched at run time**: load `css/drishti_tokens.css` and set `data-theme` on `<html>`: `terminal` (the default, dark), `light`,
-  `blue`, `green`, `wallstreet`, `crimson`, `crimson-dark`, `terminal-green`, `terminal-crimson` or `terminal-blue`. Without the attribute the default
+  `blue`, `green`, `wallstreet`, `crimson`, `crimson-dark`, `terminal-green`, `terminal-crimson`, `terminal-blue`, `simple` (light) or `simple-dark` (flat, one blue accent, hairlines; chart colours `--d-series-1..8`). The list of themes is generated from the sheet: `themes/drishti-themes.json` in the release tree (`elements/drishti-kernel/drishti_themes.json` in the repository) (id, label, light or dark, menu order); a host reads it instead of keeping a list. Without the attribute the default
   theme is used, and the light one when the reader's system prefers light. `Drishti.elements.kernel.setTheme('light')` does the same from code.
 - **One theme, fixed**: `themes/drishti-theme-<name>.css`, or `python3 tools/elements/cli.py pack --theme <name>` (`dark` and `light` name the
   default dark and the first light theme): every token on `:root`, no attribute needed.
+
+### Switching themes: Elements owns it
+
+A host page only includes Elements; it never writes `data-theme` itself.
+
+- **First paint, no flash**: `<script src=".../themes/drishti-theme-boot.js">` in the `<head>` (generated from the theme list; no inline script, so a strict
+  CSP allows it) puts the theme in force. The page may carry the person's saved preference as `data-user-theme="<name>"` and its default as
+  `data-default-theme="<name>"` on `<html>`; `data-bs-theme` on `<html>` (Bootstrap's colour modes) is kept true when the host has it.
+- **One rule** (`Drishti.theme.choose()`, `chooseTheme()`): an explicit pick now, else the host's preference (`data-user-theme`), else the pick this
+  browser kept (`localStorage` `drishti.theme`), else the host's default (`data-default-theme`), else the sheet's default.
+- **The menu**: any element with `data-theme-choice="<name>"` switches the theme when pressed (the entry of the theme in force is marked `active` and
+  `aria-pressed`); from code, `Drishti.theme.set('simple')` (or `setTheme`).
+- **One event**: `drishti:theme` on `document`, detail `{theme, scheme}`, whoever switched.
+- **One optional hook**: `Drishti.theme.onThemeSaved(function (name) { ... })` (or `onThemeSaved`): called after a person picked a theme (never at page load),
+  so the host can keep the preference for the person (the console calls its settings API; a returned promise that rejects is ignored, the browser still
+  remembers the pick).
 
 ### Your own theme
 

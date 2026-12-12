@@ -36,13 +36,20 @@
    "elements",
    "resize",
    "routePath",
+   "theme",
    "url"
   ],
   "elements": [
+   "app",
    "base",
    "core",
+   "kernel",
+   "keys",
    "libs",
-   "load"
+   "load",
+   "resize",
+   "values",
+   "visual"
   ],
   "errors": [],
   "globals": [
@@ -50,9 +57,16 @@
    "drishti_url"
   ],
   "libs": [
-   "drishti-core"
+   "drishti-app",
+   "drishti-core",
+   "drishti-kernel",
+   "drishti-keys",
+   "drishti-resize",
+   "drishti-values",
+   "drishti-visual"
   ],
   "listeners": {
+   "document:click": 1,
    "window:auxclick": 1,
    "window:click": 1,
    "window:contextmenu": 1,

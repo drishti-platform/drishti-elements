@@ -109,6 +109,27 @@ test('theme tokens come from drishti_tokens.css: every theme light or dark, text
   assert.equal(C.readableOn('#ffffff', ['#eeeeee', '#172440']), '#172440');
 });
 
+const over = (fg, bg, a) => { const f = C.parseColor(fg), b = C.parseColor(bg); const m = (x, y) => Math.round(x * a + y * (1 - a)); return `rgb(${m(f.r, b.r)}, ${m(f.g, b.g)}, ${m(f.b, b.b)})`; };
+
+test('a theme that names its chart colours (simple, simple-dark): eight series, 3:1 on the surface and the page, none alike; status and accent text 4.5:1 on its tint', () => {
+  const named = C.themes().map((t) => t.name).filter((n) => C.tokens(n)['--d-series-1']);
+  assert.deepEqual(named, ['simple', 'simple-dark']);
+  named.forEach((n) => {
+    const t = C.tokens(n), series = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => t['--d-series-' + i]);
+    assert.equal(new Set(series.map((c) => c.toLowerCase())).size, 8, n);
+    series.forEach((c, i) => ['--d-surface', '--d-bg'].forEach((g) => assert.ok(C.contrastRatio(c, t[g]) >= 3, `${n} series-${i + 1} on ${g}: ${C.contrastRatio(c, t[g]).toFixed(2)}`)));
+    assert.deepEqual(C.visualTheme({ theme: n }).palette, series, n);                    // the palette IS the series
+    ['ok', 'warn', 'bad'].forEach((k) => ['--d-surface'].forEach((g) => {      // a status chip sits on a panel
+      const tint = over(t['--d-' + k], t[g], 0.14);                                    // the default tint: 14% of the status colour over the ground
+      assert.ok(C.contrastRatio(t['--d-' + k], tint) >= 4.5, `${n} ${k} on its tint over ${g}`);
+    }));
+    ['--d-accent', '--d-ink'].forEach((k) => assert.ok(C.contrastRatio(t[k], over(t['--d-accent'], t['--d-surface'], k === '--d-ink' ? 0.16 : 0.12)) >= 4.5, `${n} ${k} on the accent tint`));
+  });
+  const other = C.visualTheme({ theme: 'terminal' }).palette;
+  assert.equal(other.length, 10);                                                          // every other theme keeps the computed palette
+  ['ok', 'warn', 'bad'].forEach((k) => assert.match(C.tokens('terminal')['--d-' + k + '-tint'], /^color-mix\(/));
+});
+
 test('the API client: errors in words with the DRS code, retries a GET on 503, never a POST, aborts, sends the as-of date', async () => {
   const calls = [];
   const replies = [{ status: 503, body: {} }, { status: 200, body: { ok: 1 } }];

@@ -2493,6 +2493,14 @@
    {
     "id": "terminal-blue",
     "label": "Blue Terminal"
+   },
+   {
+    "id": "simple",
+    "label": "Simple"
+   },
+   {
+    "id": "simple-dark",
+    "label": "Simple dark"
    }
   ],
   "user": {

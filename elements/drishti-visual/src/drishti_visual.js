@@ -20,7 +20,8 @@ import { token, parseColor } from '../../drishti-kernel/src/drishti_index.js';
 import { formatCompact, formatNumber, formatPercent, formatBasisPoints, formatCurrency, formatNamed, hasFormat } from '../../drishti-values/src/drishti_index.js';
 import { formatDate } from '../../drishti-values/src/drishti_index.js';
 
-const NAMES = ['bg', 'bg-2', 'surface', 'surface-2', 'border', 'ink', 'muted', 'faint', 'accent', 'accent-strong', 'link', 'pos', 'neg', 'ok', 'warn', 'bad', 'font-sans', 'font-mono'];
+const NAMES = ['bg', 'bg-2', 'surface', 'surface-2', 'border', 'ink', 'muted', 'faint', 'accent', 'accent-strong', 'link', 'pos', 'neg', 'ok', 'warn', 'bad', 'font-sans', 'font-mono',
+  'series-1', 'series-2', 'series-3', 'series-4', 'series-5', 'series-6', 'series-7', 'series-8'];
 
 /**
  * A colour between two (each a hex or rgb() colour), as rgb().
@@ -62,7 +63,8 @@ export function visualTheme(o) {
   const t = {};
   NAMES.forEach((n) => { t[n] = (o.tokens && o.tokens['--d-' + n]) || token('--d-' + n, { element: o.element, theme: o.theme }) || ''; });
   const dark = t.bg ? (parseColor(t.bg) ? (parseColor(t.bg).r + parseColor(t.bg).g + parseColor(t.bg).b) < 384 : true) : true;
-  const palette = [t.link, t.accent, t.ok, t.neg, blend(t.link, t.bad, 0.55), blend(t.ok, t.link, 0.5), t.warn, blend(t.accent, t.bad, 0.5), t.muted, blend(t.link, t.ink, 0.45)];
+  const series = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => t['series-' + i]);          // a theme that names its eight chart colours (simple, simple-dark) draws with them
+  const palette = series.every(Boolean) ? series : [t.link, t.accent, t.ok, t.neg, blend(t.link, t.bad, 0.55), blend(t.ok, t.link, 0.5), t.warn, blend(t.accent, t.bad, 0.5), t.muted, blend(t.link, t.ink, 0.45)];
   const density = DENSITIES.includes(o.density) ? o.density : 'compact';
   return {
     dark: dark, tokens: t, palette: palette, density: density,

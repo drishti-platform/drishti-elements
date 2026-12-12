@@ -36,8 +36,8 @@
   "sha256": "5a303cfdc834e7f25c93448b5ced7ece6de58a1fe30f5208e20470f08e27b18d"
  },
  "css/drishti_tokens.css": {
-  "bytes": 25238,
-  "sha256": "69b4a6c36fbba505138597d3c664d87aba8c8a45a3c4928d4dd557164ab73bd3"
+  "bytes": 31381,
+  "sha256": "0bedef1f1b566c4bc732068658974e6047c9b905ac43807bf338bd46779962b5"
  },
  "elements/drishti-chart/drishti_chart.css": {
   "bytes": 18970,
@@ -124,8 +124,8 @@
   "sha256": "4fa2213d4697ddb8f608d05e58e3c803d3e522eadef0c8da5a7b9803d288757d"
  },
  "elements/drishti-views/drishti_views-shell.css": {
-  "bytes": 24617,
-  "sha256": "383a29d753ad882bfe587193532b4e498607590b5f295bc90d9eb668a941b694"
+  "bytes": 24880,
+  "sha256": "f853ae906a906e6d4e53902fdb26f5ef9082a9ea5e800a3cef49bf68c377f699"
  },
  "elements/drishti-views/drishti_views-threads.css": {
   "bytes": 3239,

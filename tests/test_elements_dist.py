@@ -87,6 +87,7 @@ def test_the_zip_holds_every_library_with_matching_hashes(built):
     themes = dist.theme_names()
     assert set(man["themes"]) == set(themes) and all(f"themes/drishti-theme-{t}.css" in files for t in themes)
     assert files["css/drishti_tokens.css"] == (dist.ROOT / dist.TOKENS).read_bytes()
+    assert files["themes/drishti-themes.json"] == (dist.ELEMENTS / "drishti-kernel" / "drishti_themes.json").read_bytes()      # the one list of themes, beside the sheets
     assert not any("drishti_harness" in p or p.startswith("tests/") for p in files)            # harness pages and tests are not shipped
 
 
@@ -264,7 +265,7 @@ def test_themes_aliases_and_a_theme_sheet_carries_every_token():
     every = set(re.findall(r"(--d-[\w-]+)\s*:", tokens))
     for t in names:
         sheet = dist.theme_css(t, table)
-        assert every <= set(re.findall(r"(--d-[\w-]+)\s*:", sheet)), t
+        assert {k for k in every if not k.startswith("--d-series-")} <= set(re.findall(r"(--d-[\w-]+)\s*:", sheet)), t      # the chart series are named by the themes that have them (simple, simple-dark)
         assert ("@media print" in sheet) == ("@media print" in tokens) and "prefers-color-scheme" not in sheet
 
 
