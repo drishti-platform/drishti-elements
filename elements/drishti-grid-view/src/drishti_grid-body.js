@@ -22,7 +22,7 @@
 import { h, need, provided } from '../../drishti-kernel/src/drishti_index.js';
 import { stateBlock, showState, chipList, isListValue, isMasked, maskChip } from '../../drishti-values/src/drishti_index.js';
 import { GridPointer } from './drishti_grid-pointer.js';
-import { DENSITIES } from '../../drishti-grid-model/src/drishti_index.js';
+import { DENSITIES, classesFor } from '../../drishti-grid-model/src/drishti_index.js';
 import { getValue, formatValue } from '../../drishti-grid-model/src/drishti_index.js';
 import { headerSpans, pivotColumnLabels, markGroups, isTotalCell, nonAdditiveNote, cfBackground, figureRange, ruleFor, cellLook } from './drishti_grid-ui.js';
 
@@ -250,7 +250,8 @@ export class GridBody extends GridPointer {
     // rows that open and close (a tree, groups, a pivot) are 45 px tall (44 within the border) on a touch screen (a phone, a tablet), so the twisty is a target a
     // finger can hit (its 44 px width is the sheet's); every other grid keeps its density's height
     const twisty = touch && !!(m.pivotMode || m.rowModel.treeData || (m.rowModel.groupBy && m.rowModel.groupBy.length));
-    const want = twisty ? Math.max(45, DENSITIES[m.density] || 28) : DENSITIES[m.density] || vp.rowHeight;
+    const base = m.rowHeightPx || DENSITIES[m.density];
+    const want = twisty ? Math.max(45, base || 28) : base || vp.rowHeight;
     if (vp.rowHeight !== want) { vp.rowHeight = want; }
     const rh = vp.rowHeight, hrh = touch ? Math.max(44, rh + 4) : rh + 4;   // a heading is a target a finger can hit on a touch screen (44 px)
     const sp = this.paneSpans(disp);
@@ -535,6 +536,7 @@ export class GridBody extends GridPointer {
       if (rc) { row.className += ' ' + rc; }
       if (rd) { Object.keys(rd).forEach((k) => { if (rd[k] !== null && rd[k] !== undefined) { row.dataset[k] = String(rd[k]); } }); }
     }
+    if (o.rowClassRules && x.row && (x.kind === 'leaf' || x.tree)) { const rc = classesFor(o.rowClassRules, x.row, x.row, r); if (rc) { row.className += ' ' + rc; } }
     const rowKey = e ? 'p:' + e.key : x.kind === 'group' ? 'g:' + (x.path || x.keys || []).join('\u001f') : 'l:' + (x.id !== undefined ? x.id : r);
     const first = disp.all[0];
     if (x.kind === 'group' && !e && o.groupDisplay === 'wide' && first) {
@@ -632,7 +634,7 @@ export class GridBody extends GridPointer {
     if (blank) { cls += ' dg-blank'; }
     const focused = k.focus && k.focus.row === r && k.focus.col === c;
     if (focused) { cls += ' dg-focus'; }
-    if ((col.cellClass || col.cellStyle) && !loading && (x.kind === 'leaf' || x.kind === 'group' || x.tree)) {
+    if ((col.cellClass || col.cellStyle || col.cellClassRules) && !loading && (x.kind === 'leaf' || x.kind === 'group' || x.tree)) {
       const look = cellLook(col, value, x.row || {});
       if (look.cls) { cls += ' ' + look.cls; }
       Object.assign(style, look.style);
