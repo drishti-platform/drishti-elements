@@ -17,7 +17,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as K from '../../elements/drishti-designer/src/drishti_index.js';
-import { readYaml } from '../../elements/drishti-designer/src/drishti_yaml-pane.js';
 
 const DOC = ['# a page', 'title: T', 'pages:', '  - id: one   # first', '    panels:', '      - { id: a, kind: metric }', '      - id: b', '        kind: table', '        wells:', '          columns: [x, y]',
   '      # a note', '      - id: c', '        kind: chart', '  - id: two', '    panels: []', 'tail: 1'];
@@ -30,7 +29,7 @@ const shapes = {
 };
 const base = DOC.join('\n') + '\n';
 const lf = (t) => t.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
-const value = (t) => readYaml(lf(t)).value;
+const value = (t) => K.readYaml(lf(t)).value;
 
 for (const [name, shape] of Object.entries(shapes)) {
   test('patch primitives keep the other lines as found: ' + name, () => {
@@ -95,5 +94,5 @@ test('a scalar that starts with @ is quoted (a plain @ is not YAML), and dumped 
   assert.equal(K.yamlScalar('@.ORDER_ID'), '"@.ORDER_ID"');
   assert.equal(K.yamlScalar('$.rows'), '$.rows');
   const t = K.insertItem('panels:\n  - id: a\n', 'panels', 1, { id: 'b', bind: '@.X', rows: '$.orders' }).text;
-  assert.deepEqual(readYaml(t).value.panels[1], { id: 'b', bind: '@.X', rows: '$.orders' });
+  assert.deepEqual(K.readYaml(t).value.panels[1], { id: 'b', bind: '@.X', rows: '$.orders' });
 });

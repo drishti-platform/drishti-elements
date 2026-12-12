@@ -299,7 +299,8 @@
         "drishti-grid"
       ],
       "needs": [
-        "grid.band"
+        "grid.band",
+        "grid.clipboard"
       ]
     },
     "drishti-tables": {
@@ -475,6 +476,20 @@
       "css": [
         "elements/drishti-designer/drishti_designer.css"
       ]
+    },
+    "drishti-grid-clipboard": {
+      "title": "The clipboard's HTML table form of a grid: a block of cells written as a table and a spreadsheet's table read back as cells, a lazy part loaded by a grid on its first copy or paste",
+      "summary": "HTML table copy and paste of a grid (a lazy part)",
+      "requires": [
+        "drishti-kernel"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.clipboard": [
+          "html"
+        ]
+      }
     },
     "drishti-grid-groups": {
       "title": "The group display of a grouped grid: sticky group rows (the group rows above the first row in view, one per level, kept under the headings; the grid's own rows, no figure computed here), a lazy part loaded by a grid whose stickyGroups option is on",

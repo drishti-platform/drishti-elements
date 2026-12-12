@@ -42,7 +42,6 @@ import guard  # noqa: E402
 PATHS = {
     'elements/drishti-grid-model/src/drishti_export.js|drishti_files.js': 1,
     'elements/drishti-grid-view/src/drishti_grid-fields.js|drishti_field-picker.js': 1,
-    'tests/elements/yaml_patch.test.mjs|drishti_yaml-pane.js': 1,                # the canvas lane's S4 test (not this lane's)
     'tests/elements/geohelper.test.mjs|drishti_chart-panel-draw.js': 1,
     'tests/elements/pivot-fields.test.mjs|drishti_grid-fields.js': 1,
     'tests/elements/restricted.test.mjs|drishti_columns.js': 1,

@@ -138,7 +138,7 @@ model.selectionState().label;   // 'all except 1'
 
 ## Step 4: Grid cells: sparkline, bar, bullet
 
-A column's cellRenderer drawing a row's series as a sparkline, a figure as a bar, a figure against its limit as a bullet. The cell's text stays the figure: copy, export and sort use it.
+A column's cellRenderer drawing a row's series as a sparkline (a line, an area, columns or win/loss squares, with markers and the figures as tooltips), a figure as a bar, a figure against its limit as a bullet. The cell's text stays the figure: copy, export and sort use it.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=examples).
 

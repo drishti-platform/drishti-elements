@@ -152,7 +152,7 @@
   }
  },
  "gallery:row-models:docs:api": {
-  "box": "1e4513abf96ee62426154978e4694471e43d6b0b7acee44c2c9c10bba0eba1ad",
+  "box": "2b30c6e8b26577e7448e7f2cda4c54ea4f78829728d57af22080fd16ce5899a9",
   "classes": {
    "di": 1,
    "di-btn-bare": 112,
@@ -199,14 +199,14 @@
    "gx-type": 7,
    "gx-ver": 20
   },
-  "dom": "798c444685c836b0328de36fb5d18d63e8b6ef7f9d2812523cac0d08a6818adf",
-  "nodes": 1273,
-  "style": "c37ffae2e94c4d1ca6d8e5cce711f7c4ab7999cdef31d93a2d9b846cc86a1c0f",
+  "dom": "b89613e9878904d2b202c6420527ed2c3833dc124b4fbe1dc9d4fca49a75c2ff",
+  "nodes": 1278,
+  "style": "1da15c284b3d19dcb3214bbad1bfec549ea8c0eaaa024c3530012a8dc712a544",
   "tags": {
    "aside": 1,
    "button": 113,
    "caption": 2,
-   "code": 250,
+   "code": 252,
    "details": 1,
    "div": 16,
    "h1": 1,
@@ -223,10 +223,10 @@
    "summary": 1,
    "table": 3,
    "tbody": 3,
-   "td": 362,
+   "td": 364,
    "th": 10,
    "thead": 3,
-   "tr": 115,
+   "tr": 116,
    "ul": 25
   }
  },

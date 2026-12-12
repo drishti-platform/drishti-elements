@@ -1,0 +1,20 @@
+{
+  "name": "drishti-grid-clipboard",
+  "title": "The clipboard's HTML table form of a grid: a block of cells written as a table and a spreadsheet's table read back as cells, a lazy part loaded by a grid on its first copy or paste",
+  "summary": "HTML table copy and paste of a grid (a lazy part)",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "css": [],
+  "budget": {
+    "js": 6000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 4,
+  "provides": {
+    "grid.clipboard": [
+      "html"
+    ]
+  },
+  "since": "4.0.0"
+}

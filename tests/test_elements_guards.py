@@ -262,7 +262,7 @@ def test_no_catch_swallows_a_failure_without_saying_why():
 # ---- the radius tokens (Simple theme, phase B) --------------------------------------------------------
 # One token, --d-radius-control, shapes buttons and text inputs (a pill in the ten older themes, 6px in Simple and Simple dark). A
 # pill drawn on purpose (chip, count, switch, gauge) uses --d-radius-pill; the number 999px lives in the token sheet only.
-SHEETS = lambda: [p for p in sorted(ROOT.rglob("*.css")) if ".git" not in p.parts and "node_modules" not in p.parts and "vendor" not in p.parts]  # noqa: E731
+SHEETS = lambda: [p for p in sorted(ROOT.rglob("*.css")) if ".git" not in p.parts and "node_modules" not in p.parts and "vendor" not in p.parts and "target" not in p.parts]  # noqa: E731
 PX_RADIUS = re.compile(r"border-radius:\s*\d[\d.]*px")
 # 4.0.0: every px radius is a --d-radius-<n> token (the same pixels in every theme); the ratchet is at zero and stays there.
 PX_RADIUS_CEILING = 0
