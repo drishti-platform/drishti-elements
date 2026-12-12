@@ -21,3 +21,4 @@ export { MAX_NESTING } from './drishti_views-tabs.js';
 export { PAGE_KINDS } from './drishti_views-pagekinds.js';
 export { CHART_KINDS, chartTable } from './drishti_views-charts.js';
 export { DATASET_KINDS, FLOW_KINDS, FLOW_REQUIRED, gridColumns, chartSpec, gridChart } from './drishti_views-datakinds.js';
+export { REPORT_KIND } from './drishti_views-report.js';

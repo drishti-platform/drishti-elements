@@ -19,7 +19,9 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 3.9.0 (unreleased)
 
-**Budget of the `makers` part: 61,000 bytes (was 59,000).** The merged 3D surface and rows-view work ships it at 59,252 bytes; policy: shipped size + 2%, rounded up to 1,000.
+**The host kind `report`: a report visual drawn from the server's own answer.** The ViewModel has no panel kind for a combo, a funnel, a box plot or a calendar, and no place for the format-rich charts a report has (small multiples, a colour per point, the highlighted part over the faded whole, a second axis, a map that opens its regions). A host panel `{ kind: 'report', options: { visual, answer, marks, selected, formats } }` is drawn by drishti-chart's report part (the calendar by drishti-chart's `Chart`) from `answer` (`{columns, rows, meta, highlight}`): every figure, bin and box value is the server's; the browser formats and draws, it adds nothing. A click on a mark fires `point-click` on the server's mark with that value (`marksOf` of a host panel is its `options.marks`), a brush emits `select`, a failed library is said in words. The kind is registered by `drishti-views-kinds` and drawn by the lazy `makers` part (`paintReport`, `reportEnv`); node tests per kind in `tests/elements/views-report.test.mjs`.
+
+**Budget of the `makers` part: 66,000 bytes (was 59,000).** The merged 3D surface and rows-view work shipped it at 59,252 bytes, and the `report` host kind (below) takes it to 64,668; policy: shipped size + 2%, rounded up to 1,000.
 
 **The surface's 3D button draws, and no failure is swallowed.** A view painted without a `gl` option (the console's way) never loaded the 3D engine, so 3D fell back to the heatmap without a word. drishti-views now loads the vendored ECharts GL itself; where it cannot (no WebGL), the panel says why under the chart and shows the heatmap. Every `.catch(() => undefined)` in the sources now shows a message on its panel or carries a one-line `silent:` reason; a guard test keeps it so.
 

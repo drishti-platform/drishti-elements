@@ -686,6 +686,68 @@
     const pivot = (body, panel, ctx) => new PivotView(body, panel, ctx);
     return { "pivot": pivot };
   })();
+  /* ---- src/drishti_makers-report.js ---- */
+  __m["src/drishti_makers-report.js"] = (function () {
+    var h = __lib("drishti-kernel").h, list = __lib("drishti-kernel").asList;
+    var say = __lib("drishti-views-core").say;
+    const CLASSES = { chart: 'dv-report-chart', empty: 'dv-vis-empty', live: 'dv-visually-hidden', crumb: 'dv-report-crumb', up: 'dv-report-up', here: 'dv-report-here', note: 'dv-report-note', cut: 'dv-report-cut' };
+    function reportEnv(C, ctx, o, on) {
+      const th = C.chartTheme({ element: ctx.root, density: ctx.density || 'compact' });
+      const t = Object.assign({ mono: 'monospace', 'surface-2': th.tokens.surface || '#fff', 'accent-soft': 'rgba(127,127,127,0.18)' }, th.tokens);
+      const formats = o.formats && typeof o.formats === 'object' ? o.formats : {};
+      const column = (n) => { const c = list(o.answer && o.answer.columns).find((x) => x && x.name === n); return (c && c.format) || null; };
+      const fmt = (v, name, masked) => (v === null || v === undefined ? (masked ? '•••' : '–') : C.formatterFor(name || undefined)(v));
+      const win = ctx.doc.defaultView;
+      return { t, palette: th.palette, fmt, compact: (v) => C.formatterFor('compact')(v), numFmt: (m) => formats[m] || column(m), label: (f) => String(f), interactive: true,
+        selected: o.selected && typeof o.selected === 'object' ? o.selected : null, rolling: {}, classes: CLASSES, echarts: win && win.echarts, update: !!on.update,
+        onMark: on.mark, onBrush: on.brush, geo: o.visual && o.visual.type === 'map' && typeof on.geo === 'function' ? on.geo() : null };
+    }
+    function calendar(C, host, spec, answer, env) {
+      const names = answer.columns.map((c) => c.name), xf = list(spec.wells && spec.wells.axis)[0], vf = list(spec.wells && spec.wells.values)[0];
+      const xi = names.indexOf(xf), vi = names.indexOf(vf), doc = host.ownerDocument;
+      const box = h(doc, 'div', { cls: CLASSES.chart });
+      host.appendChild(box);
+      const rows = answer.rows.map((r) => ({ [xf]: r[xi], [vf]: r[vi] }));
+      const c = new C.Chart(box, { kind: 'calendar', x: { field: xf }, value: { field: vf, format: env.numFmt(vf) || undefined }, title: spec.title || '', onClick: 'none' }, { rows, height: host.clientHeight || 240 });
+      if (env.onMark) { c.on('markClicked', (m) => env.onMark({ visual: spec.id, field: xf, value: m.category, label: m.category }, { el: box })); }
+      return { dispose() { if (c.destroy) { c.destroy(); } else { c.dispose(); } }, resize() { if (c.resize) { c.resize(); } } };
+    }
+    function paintReport(body, panel, ctx) {
+      const doc = ctx.doc, id = String(panel.id);
+      let cur = panel, gone = false, handle = null, updating = false;
+      const host = h(doc, 'div', { cls: 'dv-report', attrs: { 'data-r-report': '', 'aria-label': panel.title || id } });
+      body.appendChild(host);
+      const words = (key, vars) => { host.textContent = ''; host.appendChild(h(doc, 'p', { cls: 'dv-muted', attrs: { role: 'status' }, text: say(ctx.messages, key, vars) })); };
+      const opts = (p) => { const d = p.data || p; return d.options && typeof d.options === 'object' ? d.options : {}; };
+      const markAt = (o, value) => list(o.marks).findIndex((m) => m && String(m.value) === String(value));
+      const draw = () => {
+        const o = opts(cur), spec = o.visual;
+        if (!spec || !o.answer || !Array.isArray(o.answer.columns) || !Array.isArray(o.answer.rows)) { words('noDataset', { name: String(spec && spec.id || id) }); return Promise.resolve(); }
+        return Promise.all([ctx.library('drishti-chart'), ctx.library('drishti-chart:report'), ctx.charts()]).then(([C, R]) => {
+          if (gone) { return; }
+          const env = reportEnv(C, ctx, o, { update: updating,
+            mark: (m) => {
+              ctx.emit('point', { panel: id, field: m.field, value: m.value, label: m.label });
+              const ix = markAt(o, m.value);
+              if (ix >= 0) { ctx.fire(id, 'point-click', ix); }
+            },
+            brush: (sel) => ctx.emit('select', { panel: id, field: sel.field, values: sel.values, range: sel.range === true }),
+            geo: () => { const E = doc.defaultView && doc.defaultView.Drishti && doc.defaultView.Drishti.elements, G = E && E.chart_geo; return G ? G.geoHelper({ base: o.mapsBase || E.core.staticUrl('vendor/echarts/maps/') }) : null; } });
+          if (handle) { handle.dispose(); handle = null; }
+          host.textContent = '';
+          handle = spec.type === 'calendar' ? calendar(C, host, spec, o.answer, env) : R.drawReport(host, spec, o.answer, env) || null;
+          host.setAttribute('data-type', String(spec.type));
+          host.setAttribute('data-rows', String(o.answer.rows.length));
+        }).catch((e) => { if (!gone) { words('partFailed', { reason: (e && e.message) || 'unknown' }); ctx.emit('error', { code: 'view.report', panel: id, error: e }); } });
+      };
+      draw();
+      return {
+        update(p) { cur = p; updating = true; return draw().then(() => { updating = false; }); },
+        dispose() { gone = true; if (handle) { handle.dispose(); } host.remove(); }
+      };
+    }
+    return { "reportEnv": reportEnv, "paintReport": paintReport };
+  })();
   /* ---- src/drishti_makers-states.js ---- */
   __m["src/drishti_makers-states.js"] = (function () {
     var h = __lib("drishti-kernel").h;
@@ -793,6 +855,7 @@
     var columnMenu = __m["src/drishti_makers-menu.js"].columnMenu;
     var drill = __m["src/drishti_makers-drill.js"].drill;
     var chartExtras = __m["src/drishti_makers-chart.js"].chartExtras;
+    var paintReport = __m["src/drishti_makers-report.js"].paintReport, reportEnv = __m["src/drishti_makers-report.js"].reportEnv;
     var phoneBody = __m["src/drishti_makers-states.js"].phoneBody, computeStrip = __m["src/drishti_makers-states.js"].computeStrip;
     var provide = __lib("drishti-kernel").provide;
     const MAKERS_PART = 'makers';
@@ -803,7 +866,7 @@
       return Promise.all([ctx.library(m.lib), ctx.styles(m.lib)]).then((both) => m.make(both[0], box, panel, ds, ctx));
     }
     provide('views.part', 'makers', 'drishti-views-makers');
-    return { "columnMenu": columnMenu, "MAKER_WORDS": MAKER_WORDS, "pivot": pivot, "drill": drill, "chartExtras": chartExtras, "phoneBody": phoneBody, "computeStrip": computeStrip, "MAKERS_PART": MAKERS_PART, "MAKERS": MAKERS, "make": make };
+    return { "columnMenu": columnMenu, "MAKER_WORDS": MAKER_WORDS, "pivot": pivot, "drill": drill, "chartExtras": chartExtras, "phoneBody": phoneBody, "computeStrip": computeStrip, "paintReport": paintReport, "reportEnv": reportEnv, "MAKERS_PART": MAKERS_PART, "MAKERS": MAKERS, "make": make };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-makers", version: "3.9.0" }, __m["src/drishti_makers.js"]));
   });

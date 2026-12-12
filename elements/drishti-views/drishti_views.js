@@ -800,6 +800,7 @@
       if (k === 'line' || k === 'area') {
         return list(d.x).map((x, i) => ({ set: list(d.set)[i] || null, on: list(d.on)[i] || null, ev: list(d.ev)[i] }));
       }
+      if (k === 'host') { return list(d.options && d.options.marks).filter(isObject); }          // a host panel's own marks (contract 1.5: options.marks, each with the server's set and on)
       if (k === 'metric' || k === 'gauge' || k === 'kv' || k === 'status') { return [d]; }
       return [];
     }
@@ -4359,10 +4360,24 @@
     for (const kind of FLOW_KINDS) { defineKind(kind, lazyKind(kind)); }
     return { "DATASET_KINDS": DATASET_KINDS, "FLOW_KINDS": FLOW_KINDS, "FLOW_REQUIRED": FLOW_REQUIRED, "gridColumns": gridColumns, "chartSpec": chartSpec, "datasetKind": datasetKind, "gridChart": gridChart };
   })();
+  /* ---- src/drishti_views-report.js ---- */
+  __m["src/drishti_views-report.js"] = (function () {
+    var defineKind = __lib("drishti-views-core").defineKind;
+    var say = __lib("drishti-views-core").say;
+    var h = __lib("drishti-kernel").h;
+    const REPORT_KIND = 'report';
+    defineKind(REPORT_KIND, { paint(body, panel, ctx) {
+      let inst = null, gone = false, latest = panel;
+      ctx.part('makers').then((M) => { if (!gone) { inst = M.paintReport(body, latest, ctx); } })
+        .catch((e) => { if (!gone) { body.appendChild(h(ctx.doc, 'p', { cls: 'dv-muted', attrs: { role: 'status' }, text: say(ctx.messages, 'partFailed', { reason: (e && e.message) || 'unknown' }) })); ctx.emit('error', { code: 'view.report', panel: String(panel.id), error: e }); } });
+      return { update(p) { latest = p; return inst ? inst.update(p) : undefined; }, dispose() { gone = true; if (inst) { inst.dispose(); } } };
+    } });
+    return { "REPORT_KIND": REPORT_KIND };
+  })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "PAGE_ROWS": __m["src/drishti_views-tables.js"].PAGE_ROWS, "tableView": __m["src/drishti_views-tables.js"].tableView, "numberOfText": __m["src/drishti_views-tables.js"].numberOfText, "parseCondition": __m["src/drishti_views-tables.js"].parseCondition, "presentOf": __m["src/drishti_views-tables.js"].presentOf, "cellText": __m["src/drishti_views-tables.js"].textOf, "cellLabel": __m["src/drishti_views-tables.js"].labelOf, "cellPasses": __m["src/drishti_views-tables.js"].cellPasses, "MAX_NESTING": __m["src/drishti_views-tabs.js"].MAX_NESTING, "PAGE_KINDS": __m["src/drishti_views-pagekinds.js"].PAGE_KINDS, "CHART_KINDS": __m["src/drishti_views-charts.js"].CHART_KINDS, "chartTable": __m["src/drishti_views-charts.js"].chartTable, "DATASET_KINDS": __m["src/drishti_views-datakinds.js"].DATASET_KINDS, "FLOW_KINDS": __m["src/drishti_views-datakinds.js"].FLOW_KINDS, "FLOW_REQUIRED": __m["src/drishti_views-datakinds.js"].FLOW_REQUIRED, "gridColumns": __m["src/drishti_views-datakinds.js"].gridColumns, "chartSpec": __m["src/drishti_views-datakinds.js"].chartSpec, "gridChart": __m["src/drishti_views-datakinds.js"].gridChart };
+    return { "PAGE_ROWS": __m["src/drishti_views-tables.js"].PAGE_ROWS, "tableView": __m["src/drishti_views-tables.js"].tableView, "numberOfText": __m["src/drishti_views-tables.js"].numberOfText, "parseCondition": __m["src/drishti_views-tables.js"].parseCondition, "presentOf": __m["src/drishti_views-tables.js"].presentOf, "cellText": __m["src/drishti_views-tables.js"].textOf, "cellLabel": __m["src/drishti_views-tables.js"].labelOf, "cellPasses": __m["src/drishti_views-tables.js"].cellPasses, "MAX_NESTING": __m["src/drishti_views-tabs.js"].MAX_NESTING, "PAGE_KINDS": __m["src/drishti_views-pagekinds.js"].PAGE_KINDS, "CHART_KINDS": __m["src/drishti_views-charts.js"].CHART_KINDS, "chartTable": __m["src/drishti_views-charts.js"].chartTable, "DATASET_KINDS": __m["src/drishti_views-datakinds.js"].DATASET_KINDS, "FLOW_KINDS": __m["src/drishti_views-datakinds.js"].FLOW_KINDS, "FLOW_REQUIRED": __m["src/drishti_views-datakinds.js"].FLOW_REQUIRED, "gridColumns": __m["src/drishti_views-datakinds.js"].gridColumns, "chartSpec": __m["src/drishti_views-datakinds.js"].chartSpec, "gridChart": __m["src/drishti_views-datakinds.js"].gridChart, "REPORT_KIND": __m["src/drishti_views-report.js"].REPORT_KIND };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-kinds", version: "3.9.0" }, __m["src/drishti_index.js"]));
   });

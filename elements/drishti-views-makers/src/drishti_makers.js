@@ -23,9 +23,10 @@ import { MAKER_WORDS } from './drishti_makers-words.js';
 import { columnMenu } from './drishti_makers-menu.js';
 import { drill } from './drishti_makers-drill.js';
 import { chartExtras } from './drishti_makers-chart.js';
+import { paintReport, reportEnv } from './drishti_makers-report.js';
 import { phoneBody, computeStrip } from './drishti_makers-states.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
-export { columnMenu, MAKER_WORDS, pivot, drill, chartExtras, phoneBody, computeStrip };
+export { columnMenu, MAKER_WORDS, pivot, drill, chartExtras, phoneBody, computeStrip, paintReport, reportEnv };
 
 /** The part's name. */
 export const MAKERS_PART = 'makers';

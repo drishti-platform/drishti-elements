@@ -372,6 +372,24 @@ layout: {
 * `place[<panel>].rows: n` shows at most n rows in the table's box, which then scrolls inside (the heading row stays).
 
 
+## A report visual from the server's answer: the host kind `report`
+
+A report page (Rūpaka's) draws charts the ViewModel's own chart kinds cannot: combo, funnel, box plot, calendar, small multiples, a colour per
+point, the highlighted part over the faded whole, a second axis, a map that opens its regions. They travel as one host panel (contract 1.5):
+
+```json
+{ "id": "pnl-by-desk", "kind": "host", "title": "P&L by desk",
+  "data": { "kind": "report", "alt": "P&L by desk, a column chart",
+    "options": { "visual": { "id": "v1", "type": "combo", "wells": { "axis": ["desk"], "values": ["pnl"], "secondary": ["var"] }, "format": {} },
+                 "answer": { "columns": [{ "name": "desk" }, { "name": "pnl" }, { "name": "var" }], "rows": [["FX", 10, 3]], "meta": { "masked": [] } },
+                 "marks": [{ "value": "FX", "set": { "desk": "FX" } }], "selected": { "visual": "v1", "values": ["FX"] }, "formats": { "pnl": "amount0" } } } }
+```
+
+`answer` is the server's `{columns, rows, meta, highlight}`; the painter hands it, unchanged, to drishti-chart's report part, so every figure, bin and
+box value is the server's and a masked column stays masked. `marks` are the server's marks (a click on the one whose `value` it names runs its `set` and `on`
+as any mark does, contract 1.2) and the view raises `point` for every click; a brush raises `select` with `{field, values, range}`. `selected` fades the rest as
+the report's own selection does. Without the chart library the panel says so in words. The part is loaded with `makers` the first time a view has one.
+
 ## Maps
 
 Maps come with Elements: the world's countries (Natural Earth 1:110m, the small ones as points) and every country's first-level regions
