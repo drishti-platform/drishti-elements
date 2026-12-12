@@ -148,3 +148,4 @@ elements/drishti-chart/src/drishti_chart-report-kinds.js   # i10b chart17: the c
 elements/drishti-views/src/drishti_views-data.js   # i10b chart17: derive keeps the split value and the fields the server wrote per mark (tone, selected)
 elements/drishti-designer/src/drishti_shell.js   # i10b canvas S2: confirm(title, text, {yes, no}) asks on the shell's dialog (the Studio no longer uses window.confirm)
 elements/drishti-views/src/drishti_views-element.js   # i10b canvas S2: the selected attribute marks panels (data-selected, aria-current) without a repaint
+elements/drishti-designer/src/drishti_yaml-write.js   # i10b canvas S4: the patch primitives (setKey, removeKey, insertItem, removeItem, moveItem) beside yamlRanges
