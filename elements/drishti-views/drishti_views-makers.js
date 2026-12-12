@@ -151,12 +151,48 @@
     }
     return { "chartExtras": chartExtras };
   })();
+  /* ---- src/drishti_makers-chartpanel.js ---- */
+  __m["src/drishti_makers-chartpanel.js"] = (function () {
+    var h = __lib("drishti-kernel").h, list = __lib("drishti-kernel").asList;
+    var say = __lib("drishti-views-core").say;
+    const CLASSES = { chart: 'dv-report-chart', empty: 'dv-vis-empty', live: 'dv-visually-hidden', crumb: 'dv-report-crumb', up: 'dv-report-up', here: 'dv-report-here', note: 'dv-report-note', cut: 'dv-report-cut' };
+    function chartEnv(C, ctx, ds, d, on) {
+      const th = C.chartTheme({ element: ctx.root, density: ctx.density || 'compact' });
+      const t = Object.assign({ mono: 'monospace', 'surface-2': th.tokens.surface || '#fff', 'accent-soft': 'rgba(127,127,127,0.18)' }, th.tokens);
+      const named = {};
+      list(d.y).concat(list(d.secondary)).forEach((m) => { if (m && m.field) { named[m.field] = m.fmt || (ds.field(m.field) || {}).fmt || null; } });
+      const win = ctx.doc.defaultView;
+      return { t, palette: th.palette, fmt: (v, name, masked) => (v === null || v === undefined ? (masked ? '•••' : '–') : C.formatterFor(name || undefined)(v)),
+        compact: (v) => C.formatterFor('compact')(v), numFmt: (m) => named[m] || (ds.field(m) || {}).fmt || null, label: (f) => (ds.field(f) || {}).label || String(f),
+        interactive: true, rolling: {}, classes: CLASSES, echarts: win && win.echarts, update: !!on.update, onMark: on.mark,
+        toneColour: (word) => th.tones[word] || null };
+    }
+    function paintChartPanel(R, C, box, panel, ds, ctx, rows) {
+      const d = panel.data, id = String(panel.id), doc = ctx.doc;
+      let handle = null, gone = false, first = true;
+      const draw = () => {
+        if (gone) { return; }
+        const env = chartEnv(C, ctx, ds, d, { update: !first, mark: (m) => { ctx.emit('point', { panel: id, field: m.field, value: m.value, label: m.label }); } });
+        handle = R.drawPanel(box, d, rows(), env, { id, title: panel.title || '' });
+        box.setAttribute('data-type', String(d.type || 'bar'));
+        first = false;
+      };
+      try { draw(); } catch (e) {
+        box.textContent = '';
+        box.appendChild(h(doc, 'p', { cls: 'dv-muted', attrs: { role: 'status' }, text: say(ctx.messages, 'partFailed', { reason: (e && e.message) || 'unknown' }) }));
+        ctx.emit('error', { code: 'view.chart', panel: id, error: e });
+      }
+      return { component: { resize() { if (handle && handle.resize) { handle.resize(); } } }, change: draw, destroy() { gone = true; if (handle) { handle.dispose(); } } };
+    }
+    return { "chartEnv": chartEnv, "paintChartPanel": paintChartPanel };
+  })();
   /* ---- src/drishti_makers-data.js ---- */
   __m["src/drishti_makers-data.js"] = (function () {
     var h = __lib("drishti-kernel").h;
     var formatCount = __lib("drishti-values").formatCount;
     var say = __lib("drishti-views-core").say, valueText = __lib("drishti-views-core").valueText, rowKey = __lib("drishti-views-core").rowKey, derive = __lib("drishti-views-core").derive, engineAgg = __lib("drishti-views-core").engineAgg;
     var gridColumns = __lib("drishti-views-kinds").gridColumns, gridChart = __lib("drishti-views-kinds").gridChart, chartSpec = __lib("drishti-views-kinds").chartSpec;
+    var paintChartPanel = __m["src/drishti_makers-chartpanel.js"].paintChartPanel;
     var list = __lib("drishti-kernel").asList;
     const SEP = '\u001f';
     const maker = (lib, make) => ({ lib, make });
@@ -235,13 +271,22 @@
       return { get component() { return t; }, change: redraw, destroy() { t.destroy(); } };
     }));
     const chart = maker('drishti-chart', (C, box, panel, ds, ctx) => ds.rows().then((rows) => {
-      const d = panel.data, q = { x: d.x, by: d.by, y: list(d.y), limit: d.limit || 0 };
+      const d = panel.data, q = { x: d.x, by: d.by, split: d.split, y: list(d.y).concat(list(d.secondary)).concat(d.highlight ? [{ field: d.highlight, agg: (list(d.y)[0] || {}).agg }] : []),
+        carry: [d.tone, d.selected].filter(Boolean), limit: d.limit || 0 };
       const win = ctx.doc.defaultView;
       if (!win.echarts) { throw new Error('no chart engine'); }
+      const derived = () => derive(ds.held || rows, q);
+      return ctx.library('drishti-chart:report').then((R) => {
+        if (!R.viaReport(d)) { return drawnByChart(C, box, panel, ds, ctx, d, q, rows); }
+        const p = paintChartPanel(R, C, box, panel, ds, ctx, derived);
+        return Object.assign(p, { change: later(ctx, p.change) });
+      });
+    }));
+    function drawnByChart(C, box, panel, ds, ctx, d, q, rows) {
       const c = new C.Chart(box, chartSpec(d, ds, derive(ds.held || rows, q)), { density: ctx.density || 'compact', height: (panel.height || 0) > 0 ? Math.max(160, panel.height * 32) : 280 });
       const redraw = later(ctx, () => { c.setSpec(chartSpec(d, ds, derive(ds.held || rows, q))); });
       return { component: c, change: redraw, destroy() { c.destroy(); } };
-    }));
+    }
     const live = maker('drishti-grid', (G, box, panel, ds, ctx) => {
       const d = panel.data, ref = ds.def.live || {}, t = ctx.tables(ref);
       if (!t) { throw new Error(say(ctx.messages, 'noTables', { name: String(ref.table) })); }

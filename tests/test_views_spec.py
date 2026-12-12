@@ -145,11 +145,12 @@ def test_the_vectors_have_stable_ids_and_the_budgets_are_named():
     assert {"calibration-ms", "first-paint-ms", "ready-ms", "patch-apply-ms", "patch-to-pixel-p99-ms", "validate-200kb-ms"} <= set(budget)
 
 
-def test_the_copy_is_contract_1_6_and_names_everything_the_pages_part_paints():
-    """Contract 1.6 (1.5 is Sutra level 1.4, part A; 1.6 adds Grid.rowModel and the feed members): the kinds, the whole-page state, the page arguments, the row actions, a cell's sub, the icons and the timeline's words."""
+def test_the_copy_is_contract_1_7_and_names_everything_the_pages_part_paints():
+    """Contract 1.7 (1.5 is Sutra level 1.4, part A; 1.6 adds Grid.rowModel and the feed members; 1.7 adds interact, asOf, entry, a control's page and the chart types and keys of DataChart): the kinds, the whole-page state, the page arguments, the row actions, a cell's sub, the icons and the timeline's words."""
     schema = json.loads((SPEC / "drishti_viewmodel.schema.json").read_text(encoding="utf-8"))
     d = schema["$defs"]
-    assert schema["x-contract"] == "1.6" and json.loads((SPEC / "drishti_viewmodel.pin.json").read_text(encoding="utf-8"))["contract"] == "1.6"
+    assert schema["x-contract"] == "1.7" and json.loads((SPEC / "drishti_viewmodel.pin.json").read_text(encoding="utf-8"))["contract"] == "1.7"
+    assert {"secondary", "split", "highlight", "tone", "selected"} <= set(d["DataChart"]["properties"]) and {"combo", "funnel", "box", "calendar"} <= set(d["DataChart"]["properties"]["type"]["enum"])
     assert all(f'"{w}"' in json.dumps(d) for w in ("rowModel", "feed", "everyMs", "tail", "flash", "FeedState"))
     assert {"group", "prose", "image", "alert"} <= set(d["PanelView"]["properties"]["kind"]["enum"])
     assert {"pageState", "args"} <= set(d["ViewModel"]["properties"])

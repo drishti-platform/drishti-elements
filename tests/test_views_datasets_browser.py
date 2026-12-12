@@ -109,7 +109,7 @@ def test_a_grid_of_ten_thousand_rows_and_a_chart_share_a_dataset_and_follow_its_
             rows: R.querySelectorAll('[data-panel=blotter] .dg-row').length,
             first: [...(R.querySelector('[data-panel=blotter] .dg-row') || { children: [] }).children].map((c) => c.textContent),
             pos: R.querySelectorAll('[data-panel=blotter] .dv-t-pos').length + R.querySelectorAll('[data-panel=blotter] .dv-t-neg').length,
-            bars: window.echarts.getInstanceByDom(R.querySelector('[data-panel=by-desk] .dc-canvas')).getOption().series[0].data.length,
+            bars: window.echarts.getInstanceByDom(R.querySelector('[data-panel=by-desk] :is(.dc-canvas, .dv-report-chart)')).getOption().series[0].data.length,
             issues: window.__harness.events.filter((e) => e.type === 'issues').length }""")
         assert got["state"] == "ready" and got["issues"] == 0
         assert 0 < got["rows"] < 200                                  # virtual: only the rows in view (and a margin) are in the DOM
@@ -125,7 +125,7 @@ def test_a_grid_of_ten_thousand_rows_and_a_chart_share_a_dataset_and_follow_its_
         await frame(pg)
         after = await ev(pg, """{ n: window.__harness.handle.dataset('trades').held.length,
             first: [...R.querySelector('[data-panel=blotter] .dg-row').children].map((c) => c.textContent),
-            fx: window.echarts.getInstanceByDom(R.querySelector('[data-panel=by-desk] .dc-canvas')).getOption().series[0].data.map((d) => (d && d.value !== undefined ? d.value : d)) }""")
+            fx: window.echarts.getInstanceByDom(R.querySelector('[data-panel=by-desk] :is(.dc-canvas, .dv-report-chart)')).getOption().series[0].data.map((d) => (d && d.value !== undefined ? d.value : d)) }""")
         assert after["n"] == before                                   # one added, one removed
         assert "99,900,000,000" in after["first"]                     # the updated row sorts first
         await pg.evaluate("() => window.__harness.handle.patch({ seq: 2, generation: 0, patches: [{ op: 'rows', dataset: 'trades', reset: [{ id: 'X-1', desk: 'Rates', notional: 5, pv: 1 }] }] })")
@@ -156,9 +156,9 @@ def test_a_tree_of_parents_and_charts_of_derived_reads(browsers):
         await pg.wait_for_function(DRAWN, arg=["org", "mix", "share", "spread"], timeout=60000)
         await frame(pg)
         got = await ev(pg, """{ tree: R.querySelector('[data-panel=org] .dv-ds').textContent,
-            books: new Set(window.echarts.getInstanceByDom(R.querySelector('[data-panel=mix] .dc-canvas')).getOption().xAxis[0].data).size,
-            series: window.echarts.getInstanceByDom(R.querySelector('[data-panel=mix] .dc-canvas')).getOption().series.length,
-            pie: window.echarts.getInstanceByDom(R.querySelector('[data-panel=share] .dc-canvas')).getOption().series[0].data.length }""")
+            books: new Set(window.echarts.getInstanceByDom(R.querySelector('[data-panel=mix] :is(.dc-canvas, .dv-report-chart)')).getOption().xAxis[0].data).size,
+            series: window.echarts.getInstanceByDom(R.querySelector('[data-panel=mix] :is(.dc-canvas, .dv-report-chart)')).getOption().series.length,
+            pie: window.echarts.getInstanceByDom(R.querySelector('[data-panel=share] :is(.dc-canvas, .dv-report-chart)')).getOption().series[0].data.length }""")
         assert "Group" in got["tree"] and "Rates" in got["tree"] and "RAT-EU" in got["tree"]
         assert got["books"] == 6 and got["series"] == 6 and got["pie"] == 6
         await shot(pg, "views-datasets-tree-charts.png")
@@ -202,7 +202,7 @@ def test_datasets_by_address_by_name_and_a_refused_origin(browsers):
         await frame(pg)
         got = await ev(pg, """{ paged: R.querySelectorAll('[data-panel=paged] .dg-row').length, served: R.querySelectorAll('[data-panel=served] .dg-row').length,
             far: R.querySelector('[data-panel=far]').textContent,
-            pie: window.echarts.getInstanceByDom(R.querySelector('[data-panel=handed] .dc-canvas')).getOption().series[0].data.length }""")
+            pie: window.echarts.getInstanceByDom(R.querySelector('[data-panel=handed] :is(.dc-canvas, .dv-report-chart)')).getOption().series[0].data.length }""")
         assert got["paged"] > 0 and got["served"] > 0 and got["pie"] == 5
         assert "The rows could not be read" in got["far"] and "not an allowed data origin" in got["far"]
         pages = [a for a in asked if a[0] != "server"]
@@ -248,7 +248,7 @@ def test_the_gallery_pages_of_datasets_draw_every_example_with_its_made_up_data(
         assert await pg.evaluate("() => document.querySelector('.gx-stage .dv-ds-grid .dg-row') !== null")
         await choose(pg, "[data-opt=example]", "blotter")
         await pg.wait_for_function("() => document.querySelectorAll('.gx-stage .dv-ds[data-drawn]').length === 3", timeout=60000)
-        pv = "() => { const c = document.querySelector('.gx-stage [data-panel=by-desk] .dc-canvas'); return c ? JSON.stringify(window.echarts.getInstanceByDom(c).getOption().series.map((x) => x.data)) : ''; }"
+        pv = "() => { const c = document.querySelector('.gx-stage [data-panel=by-desk] :is(.dc-canvas, .dv-report-chart)'); return c ? JSON.stringify(window.echarts.getInstanceByDom(c).getOption().series.map((x) => x.data)) : ''; }"
         await pg.wait_for_function(pv, timeout=20000)
         await pg.click("[data-opt=live]")                                               # the blotter ticks: rows patches every second
         await pg.wait_for_function("() => document.querySelectorAll('.gx-stage .dv-ds[data-drawn]').length === 3", timeout=60000)
@@ -423,7 +423,7 @@ def test_an_rdp_dataset_pages_a_grid_feeds_a_chart_and_says_when_the_table_has_m
         await pg.wait_for_function(DRAWN, arg=["paged", "pie"], timeout=60000)
         await pg.wait_for_function("() => " + ROOT + ".querySelectorAll('[data-panel=paged] .dg-row').length > 0", timeout=30000)
         await frame(pg)
-        got = await ev(pg, """{ rows: R.querySelectorAll('[data-panel=paged] .dg-row').length, pie: window.echarts.getInstanceByDom(R.querySelector('[data-panel=pie] .dc-canvas')).getOption().series[0].data.length,
+        got = await ev(pg, """{ rows: R.querySelectorAll('[data-panel=paged] .dg-row').length, pie: window.echarts.getInstanceByDom(R.querySelector('[data-panel=pie] :is(.dc-canvas, .dv-report-chart)')).getOption().series[0].data.length,
             note: [...R.querySelectorAll('[data-panel=pie] .dv-rdp-limit, [data-panel=paged] .dv-rdp-limit')].map((e) => e.textContent), refs: window.__rdp.refs, opts: window.__rdp.opts }""")
         assert got["rows"] > 0 and got["pie"] == 3
         assert got["note"] == ["First 100,000 of 150,000 rows."]            # the chart read the limit and says so; the grid pages the whole table

@@ -10,10 +10,11 @@
     "drishti-views-kinds"
   ],
   "uses": [
-    "drishti-grid-columnar"
+    "drishti-grid-columnar",
+    "drishti-chart"
   ],
   "budget": {
-    "js": 60000
+    "js": 64000
   },
   "indexOrder": 10,
   "provides": {
