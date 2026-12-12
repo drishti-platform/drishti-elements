@@ -106,6 +106,7 @@
       fold: 'Fold {title}',
       unfold: 'Open {title}',
       keys: 'Function keys',
+      bookmarks: 'Bookmarks',
       divider: 'Divider between {a} and {b}: drag, or use the arrow keys',
       moreEvents: '{count} earlier events not shown',
       moreRows: '{count} more rows',
@@ -2358,7 +2359,7 @@
     const SPECS = Object.freeze([Number(String(CONTRACT).split('.')[0])]);
     const PART_PREFIX = 'views.part/';
     const HANDLES = new WeakMap();
-    const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra', 'phone-all', 'route', 'overlay', 'answer'];
+    const EVENTS = ['ready', 'error', 'issues', 'link', 'key', 'patch', 'navigate', 'pick', 'select', 'state-change', 'notify', 'host', 'refused', 'bound', 'drawn', 'dispose', 'point', 'filter', 'chart-table', 'control-change', 'historical', 'blocked', 'lazy', 'pivot', 'sutra', 'phone-all', 'route', 'overlay', 'answer', 'card', 'bookmark'];
     const CANCELABLE = { link: true, key: true, route: true };
     let counter = 0;
     function isView(v) { return v !== null && typeof v === 'object' && !Array.isArray(v) && typeof v.then !== 'function' && !(typeof Response !== 'undefined' && v instanceof Response); }
@@ -2571,6 +2572,7 @@
         const panels = (Array.isArray(vm.panels) ? vm.panels : []).filter((p) => p && typeof p === 'object' && (!only || only.indexOf(String(p.id)) >= 0));
         ctx.label = this.options.label || (vm.title && (vm.title.pill || vm.title.id)) || (vm.ref && vm.ref.id) || '';
         this.screen = new Screen(ctx, vm, this.options.header);
+        this.star();
         if (this.linkState) { this.screen.setLink(this.linkState); }
         panels.forEach((p) => { if (!this.frames.has(String(p.id))) { this.frames.set(String(p.id), new PanelFrame(ctx, p)); } });
         this.layout = new Layout(ctx, arrange(Object.assign({}, vm, { panels: panels })), this.frames);
@@ -2813,6 +2815,18 @@
       openOverlay(id) { return this.overlayPart().then((P) => { this.ovl = this.ovl || P.overlays(this); return this.ovl.open(String(id)); }); }
       closeOverlay(id) { return this.ovl ? this.ovl.close(id === undefined || id === null || id === true ? null : String(id)) : Promise.resolve(false); }
       get openOverlays() { return this.ovl ? this.ovl.ids() : []; }
+      markCard(spec) { return this.overlayPart().then((P) => { this.ovl = this.ovl || P.overlays(this); return P.markCard(this, spec); }); }
+      get openCard() { return this.openMark || null; }
+      starMenu(button, spec) { return this.overlayPart().then((P) => P.starMenu(this, button, spec)).catch((e) => this.emit('error', { code: 'view.bookmarks', error: e })); }
+      runHost(action, withArgs, where) { return this.land({ ran: [{ do: 'host', action: String(action), with: withArgs || {} }], changed: [] }, where || { panel: null, trigger: 'host' }, []); }
+      star() {
+        const b = this.options.bookmarks, spec = Array.isArray(b) ? { list: b } : (b && typeof b === 'object' ? b : null), doc = this.el.ownerDocument;
+        if (!spec || (!(Array.isArray(spec.list) && spec.list.length) && !spec.save)) { return; }
+        const bar = this.screen.element.querySelector('.dv-titlebar') || this.screen.element;
+        const btn = h(doc, 'button', { cls: 'dv-star', text: '\u2605', attrs: { type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': say(this.ctx.messages, 'bookmarks'), title: say(this.ctx.messages, 'bookmarks'), 'data-star': '' },
+          on: { click: () => this.starMenu(btn, spec) } });
+        bar.appendChild(h(doc, 'span', { cls: 'dv-star-wrap' }, [btn]));
+      }
       menu(panel, a, button) { return this.overlayPart().then((P) => P.menu(this, String(panel), a, button)).catch((e) => this.emit('error', { code: 'view.menu', error: e })); }
       async rebind(changed, controls, only) {
         controls = controls || [];
@@ -3045,6 +3059,7 @@
       dispose() {
         if (this.disposed) { return; }
         this.clear();
+        if (this.openMark) { this.openMark.close('dispose'); }
         if (this.ovl) { this.ovl.dispose(); this.ovl = null; }
         if (this.panelCharts) { this.panelCharts.dispose(); }
         if (this.ro) { this.ro.disconnect(); }

@@ -11,7 +11,7 @@
     "elements/drishti-views-overlays/drishti_views-overlays.css"
   ],
   "budget": {
-    "js": 28000
+    "js": 39000
   },
   "indexOrder": 10,
   "provides": {

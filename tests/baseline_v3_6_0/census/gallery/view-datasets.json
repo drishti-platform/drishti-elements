@@ -1,6 +1,6 @@
 {
  "gallery:view-datasets:docs:a11y": {
-  "box": "5821ff97e6d3165a0a91e4121b53412353af40ba963471740282acd3cdb2f4ce",
+  "box": "c9c4d7c5d25a0572eeb25280274fe367896c9fd3c56406c589de31ed4690ca92",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -142,7 +142,7 @@
    "gx-train": 1,
    "gx-ver": 21
   },
-  "dom": "af454179500d0b17ea9612a5e50fe720cab4779ebb3e62bf85fd425e258bd9bf",
+  "dom": "09962528e6dccad57e9b815ae1a30ef3d465ccbe3ed05b663e8af0b181135b08",
   "nodes": 749,
   "style": "6c16fc8b877c4782b18466c55a4a6fe4a15d8a5f75c8ac4773ab0f51ce87bf50",
   "tags": {
@@ -313,7 +313,7 @@
   }
  },
  "gallery:view-datasets:docs:examples": {
-  "box": "cd5822906552eba6f6625fe562c87365302e2a9fc57021b57ce8c8d597047e5a",
+  "box": "57f8bac6eeeb6bf6cc486d787fe22c9183974a8b4d8c73558b7feed30136bf92",
   "classes": {
    "dg": 5,
    "dg-add": 16,
@@ -503,7 +503,7 @@
    "gx-ver": 21,
    "on": 2
   },
-  "dom": "e03b86312aed12168c89571d2ae46356c39ab7fc14959a3f644d553ee6a56bfc",
+  "dom": "c3c1aaf97c781f8db7306880fcc7ee2ad498518fe210e7b2594dfc57d7935ef6",
   "nodes": 2087,
   "style": "60fd4ef42d70831ac3129bc17526aa87ca86316ba1f16cce154ca5d46cdbcbca",
   "tags": {
@@ -600,7 +600,7 @@
   }
  },
  "gallery:view-datasets:playground": {
-  "box": "e9c31e1abfedf7a1ab6dff2bb75f177f4c5eee705e14330e829875551bb898ca",
+  "box": "eb040c866e14b575014c1b2b95d24a0235ade731f6c4b53b11c9f2b210507b4a",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -765,7 +765,7 @@
    "gx-train": 1,
    "gx-ver": 21
   },
-  "dom": "a9b2493cb4c6a966d79ba7161acaf4904f9d0d27f5f8c4ec9ef8e0f0a2e65a1f",
+  "dom": "d68f9c733e416e902d4b1ffe2bfd5701161dd56e66fba9b9c1532dec35bebbf5",
   "nodes": 936,
   "style": "9e1dd6b4374ced7a55837ea717ccbab299f85a1497e68f988e789b8d1e92ede6",
   "tags": {
