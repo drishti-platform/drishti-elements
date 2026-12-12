@@ -235,7 +235,7 @@ def test_the_move_proof_tool_exits_one_on_a_loss(tmp_path):
     cmd = [sys.executable, str(ROOT / "tools/elements/moved.py"), "--against", str(FIX / "bodies.json"), "--tree", str(tree), "--allow-file", str(FIX / "changes.txt"), "--allow-dir", str(FIX / "changes.d")]
     r = subprocess.run(cmd, capture_output=True, text=True)
     assert r.returncode == 1 and "drishti_dom.js" in r.stderr, r.stderr
-    assert subprocess.run(cmd[:-4] + ["--tree", str(ROOT)] + cmd[-2:], capture_output=True, text=True).returncode == 0
+    assert subprocess.run(cmd[:-4] + ["--tree", str(ROOT)] + cmd[-4:], capture_output=True, text=True).returncode == 0
 
 
 @pytest.mark.spread
