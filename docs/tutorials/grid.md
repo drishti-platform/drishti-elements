@@ -239,7 +239,7 @@ grid.options = {
 
 ## Step 7: Side bar, status panels, menus, overlays, tooltips and notes
 
-The tabs at the right edge open Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (each active filter in words) and a host pane. Under the grid are status panels. Hover Qty over 150 for its tooltip; right-click a cell for the host's item and "Add a note" (a corner mark shows a note); the column menu has a submenu of the host's own items.
+The tabs at the right edge open Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (each active filter in words) and a host pane. Under the grid are status panels. Drag a row by its grip to put it elsewhere (Ctrl+Alt+Up and Down move the focused row). Hover Qty over 150 for its tooltip; right-click a cell for the host's item and "Add a note" (a corner mark shows a note); the column menu has a submenu of the host's own items.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples).
 
@@ -257,6 +257,7 @@ grid.options = {
   sideBar: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use
   statusPanels: ['rows', 'selected', 'filtered'],
   cellNotes: true,
+  rowDrag: true,                                   // a grip on each row: reorder, between grids, a drop zone
   menuItems: { column: [{ label: 'More', items: [{ label: 'Do it', run: (ctx) => {} }] }] },
   overlay: 'loading',                               // or grid.setOverlay('error', { text })
 };
@@ -276,6 +277,7 @@ grid.options = {
   sideBar: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use
   statusPanels: ['rows', 'selected', 'filtered'],
   cellNotes: true,
+  rowDrag: true,                                   // a grip on each row: reorder, between grids, a drop zone
   menuItems: { column: [{ label: 'More', items: [{ label: 'Do it', run: (ctx) => {} }] }] },
   overlay: 'loading',                               // or grid.setOverlay('error', { text })
 };
@@ -520,7 +522,8 @@ Open the gallery's [Grid](../../gallery/drishti_gallery.html#mode=docs&c=grid&ta
 5. **Export a styled workbook.** Open the Export menu and choose **Excel: styled workbook**: the file has a merged title row, merged group headings, frozen headings and SUBTOTAL formulas in the totals row.
 6. **Headings.** Set `headingDrag: true` and `groupWell: true`: drag the Qty heading beside Desk, then to the right edge to pin it, then onto the bar above the grid to group by it. Give a column `lockPosition: true` and try to drag another heading across it: the grid says why it will not. Shift+click a second heading and the sort order numbers appear.
 7. **Side bar and notes.** Set `sideBar: true`, `statusPanels: ['rows', 'selected']` and `cellNotes: true`: open Columns and press Size to fit; right-click a cell and add a note; give a column `tooltip: (v) => v > 100 ? 'Large' : null` and hover it. `grid.setOverlay('loading')` covers the rows until `setOverlay(null)`.
-8. **Look.** In the console of the page, call `grid.setTheme({ accent: '#c0392b' })` and `grid.setRowHeight(32)`: the one grid is restyled with no reload and the rest of the page is untouched. Call `grid.getState()` and read the `theme` and `rowHeight` it keeps.
+8. **Row drag.** Set `rowDrag: true`: drag a row by its grip to a new place, select two rows and drag one of them, press Ctrl+Alt+Up on the focused row. Give two grids `rowDrag: { group: 'trades' }` and drag a row from one to the other; set `dropZone: '#bin'` and `onDrop` to take rows onto an element of your page.
+9. **Look.** In the console of the page, call `grid.setTheme({ accent: '#c0392b' })` and `grid.setRowHeight(32)`: the one grid is restyled with no reload and the rest of the page is untouched. Call `grid.getState()` and read the `theme` and `rowHeight` it keeps.
 
 Each step ends the same way: what you see is the grid's own state; reload with `setState(saved)` and it comes back.
 

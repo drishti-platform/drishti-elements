@@ -41,6 +41,26 @@
       cell: [{ label: 'Host cell', run: function (c) { h.said = 'cell ' + c.rowId + ' ' + c.column; } }] };
     if (q.get('overlay')) { o.overlay = q.get('overlay'); }
   }
+  if (feature === 'rowdrag') {
+    var small = rows.slice(0, 8).map(function (r) { return Object.assign({}, r, { ID: 'S-' + r.ID }); });
+    o.rowDrag = { group: 'trades', onDrop: function (c) { h.dropped = c.ids; } };
+    o.rows = rows.slice(0, 12);
+    o.checkboxes = true;
+    var other = document.createElement('drishti-grid');
+    other.id = 'other';
+    document.getElementById('stage').appendChild(other);
+    var zone = document.createElement('div'); zone.id = 'zone'; zone.textContent = 'Drop here'; document.getElementById('stage').appendChild(zone);
+    o.rowDrag.dropZone = '#zone';
+    other.options = { columns: cols, rows: small, getRowId: function (r) { return r.ID; }, layout: 'terminal', density: 'compact', label: 'Other', checkboxes: false, rowDrag: { group: 'trades' } };
+    h.other = other.grid;
+    if (q.get('tree')) {
+      var tree = [{ id: 'r1', name: 'Root one', parent: null, QTY: 1 }, { id: 'c1', name: 'Child one', parent: 'r1', QTY: 2 }, { id: 'c2', name: 'Child two', parent: 'r1', QTY: 3 }, { id: 'r2', name: 'Root two', parent: null, QTY: 4 }, { id: 'c3', name: 'Child three', parent: 'r2', QTY: 5 }];
+      var t = document.createElement('drishti-grid'); t.id = 'tree'; document.getElementById('stage').appendChild(t);
+      t.options = { columns: [{ field: 'name', header: 'Name' }, { field: 'QTY', header: 'Qty', type: 'number' }], rows: tree, getRowId: function (r) { return r.id; }, layout: 'terminal', density: 'compact', label: 'Tree', checkboxes: false,
+        treeData: true, parentIdField: 'parent', treeLabelField: 'name', groupDefaultExpanded: -1, rowDrag: {} };
+      h.tree = t.grid;
+    }
+  }
   el.options = o;
   h.grid = el.grid;
   h.ready = true;

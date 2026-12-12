@@ -130,7 +130,7 @@
   __m["src/drishti_grid-ui.js"] = (function () {
     var classesFor = __lib("drishti-grid-model").classesFor;
     const VIEW_EVENTS = Object.freeze(['layoutChanged', 'densityChanged', 'menuOpened', 'menuAction', 'chartRequested', 'drillThrough',
-      'viewSaved', 'measureSwitched', 'phoneChanged', 'explainShown', 'copied', 'cut', 'filled', 'exported', 'customizeChanged']);
+      'viewSaved', 'measureSwitched', 'phoneChanged', 'explainShown', 'copied', 'cut', 'filled', 'exported', 'customizeChanged', 'rowsMoved', 'rowsDropped']);
     const PHONE_WIDTH = 640;
     const FUNCTION_KEYS = Object.freeze([
       { key: 'F2', action: 'explain', label: 'Explain' }, { key: 'F3', action: 'expand-all', label: 'Expand' },
@@ -3459,6 +3459,7 @@
         if (o.charts) { need('grid.charts', 'charts').then((p) => p.attach(this, o.charts), () => {}); }          // E30, E31: a chart docked beside or under the grid
         if (o.headingDrag || o.groupWell) { need('grid.headings', 'headings').then((p) => p.attach(this), () => {}); }
         if (o.sideBar) { need('grid.chrome', 'sidebar').then((p) => p.attach(this), () => {}); }
+        if (o.rowDrag) { need('grid.chrome', 'rowdrag').then((p) => p.attach(this), () => {}); }
         if (o.statusPanels || o.menuItems || o.cellNotes || o.overlay || (o.columns || []).some((c) => c.tooltip || c.tooltipField || c.headerTooltip)) { need('grid.chrome', 'extras').then((p) => p.attach(this), () => {}); }
         if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
         if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }

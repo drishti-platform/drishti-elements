@@ -209,3 +209,117 @@ def test_an_overlay_covers_the_rows_and_goes_away(browsers):
             assert await pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")
             assert pg.errors == [], pg.errors
     browsers.run(go(), timeout=120)
+
+
+SRC = "() => window.__harness.grid.model.rowModel.rows.map((r) => r.ID)"
+OTHER = "() => window.__harness.other.model.rowModel.rows.map((r) => r.ID)"
+
+
+async def grip_drag(pg, grid, r, x, y, steps=8):
+    g = pg.locator("%s .dg-grip[data-r='%d']" % (grid, r))
+    await g.scroll_into_view_if_needed()
+    b = await g.bounding_box()
+    await pg.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2)
+    await pg.mouse.down()
+    await pg.mouse.move(x, y, steps=steps)
+    await pg.mouse.up()
+    await pg.evaluate(SETTLE)
+
+
+async def cell_box(pg, grid, r, c=1):
+    return await pg.locator("%s .dg-cell[data-r='%d'][data-c='%d']" % (grid, r, c)).first.bounding_box()
+
+
+def test_rows_are_dragged_into_a_new_order_one_or_several_in_both_themes(browsers):
+    async def go():
+        for theme in ("simple", "simple-dark"):
+            async with browsers.page(1000, 800, route=router()) as pg:
+                await opened(pg, "?feature=rowdrag&theme=" + theme)
+                assert await pg.evaluate("() => document.querySelectorAll('#stage > drishti-grid:first-child .dg-grip').length") > 5
+                first = (await pg.evaluate(SRC))[:4]
+                b = await cell_box(pg, "#stage > drishti-grid:first-child", 1)
+                await grip_drag(pg, "#stage > drishti-grid:first-child", 3, b["x"] + 80, b["y"] + 3)           # the top quarter of row 1: before it
+                assert (await pg.evaluate(SRC))[:4] == [first[0], first[3], first[1], first[2]]
+                # several: select two rows and drag one of them to the bottom quarter of the last row
+                ids = await pg.evaluate(SRC)
+                await pg.evaluate("(ids) => window.__harness.grid.model.selection.selectAll(ids)", [ids[0], ids[1]])
+                await pg.evaluate(SETTLE)
+                last = await cell_box(pg, "#stage > drishti-grid:first-child", 6)
+                await grip_drag(pg, "#stage > drishti-grid:first-child", 0, last["x"] + 80, last["y"] + last["height"] - 3)
+                after = await pg.evaluate(SRC)
+                assert after[:2] == [ids[2], ids[3]] and after.index(ids[0]) < after.index(ids[1]) and after.index(ids[0]) > 4, after
+                assert "rows moved" in await toast(pg)
+                # a sort refuses a new order, in words
+                await pg.evaluate("() => window.__harness.grid.model.setSortModel([{ colId: 'QTY', sort: 'desc' }])")
+                await pg.evaluate(SETTLE)
+                keep = await pg.evaluate(SRC)
+                b2 = await cell_box(pg, "#stage > drishti-grid:first-child", 1)
+                await grip_drag(pg, "#stage > drishti-grid:first-child", 3, b2["x"] + 80, b2["y"] + 3)
+                assert await pg.evaluate(SRC) == keep
+                assert "Clear the sort" in await toast(pg)
+                assert pg.errors == [], pg.errors
+                assert await pg.evaluate("window.__csp") == []
+    browsers.run(go(), timeout=240)
+
+
+def test_the_keys_move_the_focused_row(browsers):
+    async def go():
+        async with browsers.page(1000, 800, route=router()) as pg:
+            await opened(pg, "?feature=rowdrag")
+            ids = await pg.evaluate(SRC)
+            await pg.evaluate("() => window.__harness.grid.model.navigator.setFocus(2, 1)")
+            await pg.locator("#stage > drishti-grid:first-child .dg-scroll").focus()
+            await pg.keyboard.press("Control+Alt+ArrowDown")
+            assert (await pg.evaluate(SRC))[2:4] == [ids[3], ids[2]]
+            assert await pg.evaluate("() => window.__harness.grid.model.navigator.focus.row") == 3, "the focus follows the row"
+            await pg.keyboard.press("Control+Alt+ArrowUp")
+            await pg.keyboard.press("Control+Alt+ArrowUp")
+            assert (await pg.evaluate(SRC))[1:3] == [ids[2], ids[1]]
+            assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=120)
+
+
+def test_rows_go_to_another_grid_and_onto_a_drop_zone(browsers):
+    async def go():
+        async with browsers.page(1000, 800, route=router()) as pg:
+            await opened(pg, "?feature=rowdrag")
+            ids = await pg.evaluate(SRC)
+            other = await pg.evaluate(OTHER)
+            o = await cell_box(pg, "#other", 1)
+            await grip_drag(pg, "#stage > drishti-grid:first-child", 2, o["x"] + 80, o["y"] + o["height"] - 3)    # after the other's row 1
+            moved = await pg.evaluate(OTHER)
+            assert len(moved) == len(other) + 1 and moved[2] == ids[2], moved
+            assert ids[2] not in await pg.evaluate(SRC), "a move takes it out of the first grid"
+            z = await box(pg, "#zone")
+            await grip_drag(pg, "#stage > drishti-grid:first-child", 0, z["x"] + 40, z["y"] + 10)
+            assert await pg.evaluate("() => window.__harness.dropped") == [ids[0]]
+            assert "dropped" in await toast(pg)
+            assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=120)
+
+
+def test_a_row_dropped_on_the_middle_of_a_tree_row_becomes_its_child_and_a_phone_drags_too(browsers):
+    async def go():
+        async with browsers.page(390, 900, route=router()) as pg:
+            await opened(pg, "?feature=rowdrag&tree=1")
+            T = "#tree"
+            await pg.wait_for_function("() => document.querySelectorAll('#tree .dg-grip').length >= 4")
+            names = await pg.evaluate("() => Array.from(document.querySelectorAll('#tree .dg-row')).map((r) => r.textContent.replace(/[⋮\\s]+/g, ' ').trim().slice(0, 12))")
+            assert any("Root two" in n for n in names), names
+            # Child one (display row 1) onto the middle of Root two (display row 3): its parent becomes r2
+            tgt = await cell_box(pg, T, 3, 0)
+            await grip_drag(pg, T, 1, tgt["x"] + 60, tgt["y"] + tgt["height"] / 2)
+            parents = await pg.evaluate("() => Object.fromEntries(window.__harness.tree.model.rowModel.rows.map((r) => [r.id, r.parent]))")
+            assert parents["c1"] == "r2" and parents["c2"] == "r1", parents
+            # a row never becomes a child of its own child
+            await pg.wait_for_function("() => document.querySelectorAll('#tree .dg-grip').length >= 4")
+            rows = await pg.evaluate("() => Array.from({length: 6}, (_, i) => window.__harness.tree.model.rowAt(i)).filter(Boolean).map((x) => x.id)")
+            i2, ic = rows.index("r2"), rows.index("c1")
+            tgt = await cell_box(pg, T, ic, 0)
+            await grip_drag(pg, T, i2, tgt["x"] + 60, tgt["y"] + tgt["height"] / 2)
+            parents = await pg.evaluate("() => Object.fromEntries(window.__harness.tree.model.rowModel.rows.map((r) => [r.id, r.parent]))")
+            assert parents["r2"] is None and parents["c1"] == "r2", parents
+            assert "own child" in await pg.evaluate("() => document.querySelector('#tree .dg-toast').textContent")
+            assert await pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")
+            assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=120)

@@ -69,13 +69,13 @@
   }));
   demos.push(fn({
     id: 'grid-chrome', library: 'drishti-grid-chrome', title: 'Side bar, status panels, menus, overlays, tooltips and notes', about: 'drishti_sidebar.js',
-    summary: 'The tabs at the right edge open Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (each active filter in words) and a host pane. Under the grid are status panels. Hover Qty over 150 for its tooltip; right-click a cell for the host\'s item and "Add a note" (a corner mark shows a note); the column menu has a submenu of the host\'s own items.',
+    summary: 'The tabs at the right edge open Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (each active filter in words) and a host pane. Under the grid are status panels. Drag a row by its grip to put it elsewhere (Ctrl+Alt+Up and Down move the focused row). Hover Qty over 150 for its tooltip; right-click a cell for the host\'s item and "Add a note" (a corner mark shows a note); the column menu has a submenu of the host\'s own items.',
     extra: [{ name: 'sideBar', control: { kind: 'select', values: ['on', 'off'] }, desc: 'Show the side bar (loads drishti-grid-chrome on first use).' }],
     values: { sideBar: 'on' }, examples: [{ title: 'With the side bar', values: {} }, { title: 'Without it', values: { sideBar: 'off' } }],
     mount: mountGrid((v) => ({ sideBar: v.sideBar !== 'off' ? { panes: ['columns', 'filters', { id: 'host', label: 'Help', icon: '?', render: (el) => { el.textContent = 'The host draws what it likes here.'; } }] } : undefined,
-      statusPanels: ['rows', 'selected', 'filtered'], cellNotes: { T1: { qty: 'Check the size' } },
+      statusPanels: ['rows', 'selected', 'filtered'], cellNotes: { T1: { qty: 'Check the size' } }, rowDrag: true,
       menuItems: { column: [{ label: 'More', items: [{ label: 'Say the column', run: (c) => { /* the host's action */ void c; } }] }], cell: [{ label: 'Host action', run: () => {} }] },
       columns: COLUMNS.map((c) => (c.field === 'qty' ? Object.assign({ tooltip: (val) => (val > 60 ? 'Large' : null) }, c) : c)) })),
-    code: code("  sideBar: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use\n  statusPanels: ['rows', 'selected', 'filtered'],\n  cellNotes: true,\n  menuItems: { column: [{ label: 'More', items: [{ label: 'Do it', run: (ctx) => {} }] }] },\n  overlay: 'loading',                               // or grid.setOverlay('error', { text })")
+    code: code("  sideBar: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use\n  statusPanels: ['rows', 'selected', 'filtered'],\n  cellNotes: true,\n  rowDrag: true,                                   // a grip on each row: reorder, between grids, a drop zone\n  menuItems: { column: [{ label: 'More', items: [{ label: 'Do it', run: (ctx) => {} }] }] },\n  overlay: 'loading',                               // or grid.setOverlay('error', { text })")
   }));
 }(typeof window !== 'undefined' ? window : globalThis));
