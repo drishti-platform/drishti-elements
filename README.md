@@ -18,8 +18,9 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="brand/drishti_elements-logo-light.svg"><img src="brand/drishti_elements-logo.svg" alt="Drishti Elements" height="64"></picture></p>
 
 **Drishti Elements** is a set of plain JavaScript libraries for data-heavy screens: a grid with a pivot, charts and maps, inputs and forms, a data
-client, trees, graphs, events, whole screens painted from a ViewModel, and a designer kit. A small kernel and independent libraries: a page loads
-only the ones it uses. No framework, no build step, no CDN, and no server needed.
+client, trees, graphs, events, linked and live views that share one selection, whole screens painted from a ViewModel, and a designer kit. A small
+kernel and independent libraries: a page loads only the ones it uses. No framework, no build step, no CDN, and no server needed. The server computes
+every figure; Elements draws it.
 
 > **Proprietary. Copyright (c) 2026 Ashutosh Sinha. All rights reserved.** This repository is visible to the public, but no licence is granted: you may
 > not copy, use, modify or distribute this code without the copyright holder's written permission. See [LICENSE](LICENSE). Third-party libraries under
@@ -106,7 +107,9 @@ cd dist/drishti-elements-<version> && python3 -m http.server 8765      # then op
 
 One version for every library, semantic versioning: `elements` in [elements/drishti_train.json](elements/drishti_train.json) (the index
 [elements/drishti_elements.json](elements/drishti_elements.json) is generated from it and from the libraries' manifests). This tree
-is **4.0.0**: the nine old library names are removed (every consumer names the fine libraries), and every pill radius is the one token `--d-radius-control`; the behaviour is that of 3.9.0 "Modular". What changed is in [CHANGELOG.md](CHANGELOG.md).
+is **4.0.0**, the one pack that Drishti Rachana, Drishti Rūpaka, the Banking and Genomics applications, the Drishti framework and the GenUI sample pin
+for the platform release `v2.9.11.i_10b`; the exact pins per release are in the index repository's `COMPATIBILITY.md`. Every consumer names the fine
+libraries. What changed, release by release, is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Browser support
 
@@ -114,10 +117,11 @@ The current and previous major versions of Chrome, Edge, Firefox and Safari. No 
 
 ## Where it fits the Drishti platform
 
-Elements is the screen layer of the platform: Drishti Rachana paints its ViewModels with it, and Drishti serves its libraries to the console.
-It is JavaScript and Python only, so it is **not** a Maven artefact, and the platform's `build_all.py` (IntelliJ launcher `platform-clean-install`)
-does not build it: the Maven products build in the order Drishti Tools, Drishti Rachana, Drishti Lake, Drishti, and they take the Elements
-release tree as vendored files (`js/vendor/` in Rachana, `static/vendor/` in Drishti). Elements itself needs no Java and nothing in `~/.m2`.
+Elements is the screen layer of the platform: Drishti Rachana paints its ViewModels with it, Drishti Rūpaka and the GenUI sample vendor it, and Drishti
+serves its libraries to the console. It is JavaScript and Python only, so it is **not** a Maven artefact, and the platform's `build_all.py` does not
+build it: the Maven products build in the order Drishti Tools, Drishti Rachana, Drishti Lake, Drishti, and they take the Elements release tree as
+vendored files (`js/vendor/` in Rachana, `vendor/` in the framework and the GenUI sample). Elements itself needs no Java and nothing in `~/.m2`. The
+recipes for each host are in [docs/RECIPES.md](docs/RECIPES.md).
 
 ## Requirements
 
@@ -175,10 +179,12 @@ Each document has one job. Every other fact has one home and is linked, not repe
 | [docs/DESIGN.md](docs/DESIGN.md) | the libraries, their layers and the rules every library keeps; how the events library keeps its promises; how the painter is built |
 | [docs/API.md](docs/API.md) | the index of the reference, and one page per library under [docs/api/](docs/api/) (functions, classes, options, events; beside each library's `.d.ts`), generated from the typed JSDoc (never edited by hand) |
 | [docs/BENCHMARK.md](docs/BENCHMARK.md) | the one benchmark document: the method, the machine and every run (the grid at 100,000 and 1,000,000 rows); guides summarise and link here |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | designed but not built: what the painter may add next |
+| [docs/RECIPES.md](docs/RECIPES.md) | how a host (the Drishti console, Rūpaka, a GenUI page) gets the libraries and which it asks for |
+| [docs/guides/](docs/guides/README.md), [docs/tutorials/](docs/tutorials/) | one guide and one tutorial for each family of libraries, generated from the manifests and the gallery's examples |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | the designs for the painter that are not part of this release |
 
-Prepare once: `pip install -r tests/requirements.txt` and `playwright install chromium`. Windows: use `python` for `python3`; the Maven launchers need no bash (name the programs with `-Dnode=` / `-Dpython=` when they are not on the PATH). Elements needs no Java and no `~/.m2` artefact itself. The family's install order is Rachana (tag), then the tools, then Lake (tag), then Drishti; the Rachana and Lake jars land in
-`~/.m2/repository/com/ash/{rachana,lake}/` (Windows `C:\Users\<user>\.m2\repository`) (Elements itself is not a Maven artefact). The installation order, JDK 21 and the local Maven repository are described once, in [Drishti Rachana's java/README](https://github.com/drishti-platform/drishti-rachana/blob/g2/integration/java/README.md#build-and-run-in-the-ide).
+Prepare once: `python3 -m pip install -r tests/requirements.txt` and `python3 -m playwright install chromium`. On Windows use `py -3.13` for `python3`; the Maven
+launchers need no bash (name the programs with `-Dnode=` / `-Dpython=` when they are not on the PATH).
 
 The gallery (`gallery/drishti_gallery.html`) shows every component live. The release tree carries this README and the CHANGELOG only;
 the documents under `docs/` are in the source repository at the release's tag.
