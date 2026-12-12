@@ -1,0 +1,21 @@
+{
+  "name": "drishti-grid-formula",
+  "title": "The grid's formulas: calculated columns and cell formulas, spreadsheet-style arithmetic over the values the grid was supplied (a parser and evaluator with no eval; no pricing), errors as values (#DIV/0!, #NAME?, #CYCLE!); a lazy part loaded when a column has a formula or cellFormulas is on",
+  "summary": "Calculated columns and cell formulas of a grid (a lazy part)",
+  "requires": [
+    "drishti-kernel",
+    "drishti-grid-model"
+  ],
+  "css": [],
+  "budget": {
+    "js": 18000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 6,
+  "provides": {
+    "grid.formula": [
+      "formula"
+    ]
+  },
+  "since": "4.0.0"
+}

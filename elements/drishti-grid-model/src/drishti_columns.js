@@ -29,6 +29,8 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {string} [header] the heading (default: the field)
  * @property {('text'|'number'|'date'|'boolean')} [type='text']
  * @property {(string|Object|function(*, Object): string)} [format] a named format (amount0, pct2, compact, dmy), number options, or a function
+ * @property {string} [formula] a calculated column (E39): spreadsheet-style arithmetic over the row's other columns, e.g. "NOTIONAL * RATE / 10000" (drishti-grid-formula);
+ *   read only, a number unless the column has a type; no pricing, only the values the grid was supplied
  * @property {function(Object): *} [valueGetter] the value from the row (default: row[field])
  * @property {function(*, *): number} [comparator] the order of two values
  * @property {number} [width=120]
@@ -119,7 +121,7 @@ function chipRenderer(tones) {
 export function normalizeColumn(def, index) {
   const id = def.id || def.field;
   if (!id) { throw new Error('column ' + (index || 0) + ': give it an id or a field'); }
-  const type = def.type || 'text';
+  const type = def.type || (def.formula ? 'number' : 'text');             // a calculated column (E39) is a number unless it says otherwise
   const num = type === 'number';
   const drawn = !def.cellRenderer && (def.link || def.chips) ? { cellRenderer: def.link ? linkRenderer(def.link) : chipRenderer(def.chips) } : null;
   const shut = def.restricted ? { sortable: false, filterable: false, enableRowGroup: false, enablePivot: false, enableValue: false, editable: false, aggFunc: null } : null;

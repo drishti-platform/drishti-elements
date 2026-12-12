@@ -20,6 +20,10 @@ Each release lists what changed, by library. One version for every library: the 
 ## 4.0.0 (unreleased)
 
 - **E42, the AG Grid-style adapter refreshed.** `suppressMovable`, `lockPosition`, `lockPinned`, `tooltipField`, a column `rowSpan` (a function of `{data, node}`), a column `rowDrag` and the grid option `rowDragManaged` are mapped to the grid's own `movable`, locks, tooltips, `rowSpan` and `rowDrag` (AG_MAPPING rows 'mapped'; they are no longer reported as unsupported).
+
+**Grid parity E39: calculated columns and cell formulas (new lazy part drishti-grid-formula).** A column's `formula` makes it a calculated column; the option `cellFormulas` makes a supplied text that begins with `=` a formula of its row (shown as its figure, edited as its text). Spreadsheet-style arithmetic over supplied values (own parser and evaluator, no `eval`, no pricing): the row's other columns, another row by id (`NOTIONAL@T7`), `SUMC`/`AVGC`/`MINC`/`MAXC`/`COUNTC` over the rows that pass the filters, 30 functions; errors are values (`#DIV/0!`, `#NAME?`, `#VALUE!`, `#CYCLE!`, `#REF!`, `#ERR!`). The pointer hub's drag now swallows only the click that ends it (the next press takes the swallower off), so a quick click after a drag is not lost.
+
+
 - **Budgets down (lazy-split pass).** drishti-grid-model 223,000 -> 222,000 (bundle 220,389), drishti-views-makers 96,000 -> 95,600 (93,737) and drishti-kernel 104,000 -> 102,100 (100,121). Their optional parts are synchronous API (exportXlsx, the pivot, the wells) that a lazy part would turn asynchronous, so they stay; only the limits tighten.
 - **Docs: the tree and events guides** carry the run compare (`drishti-tree-compare`) and the AG-UI turn (`drishti-events-agui`) as sections of their own (notes in `tools/docs/notes/`); the 4.0.0 move off the old names is *Moving to the fine libraries* in USING.md.
 

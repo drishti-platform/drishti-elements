@@ -17,7 +17,7 @@
    (wells, open state, the answer: computed in the browser for rows in the page, asked of the server for the rest, non-additive totals
    always the server's), selection, keyboard focus, the viewport, export, copy and the Explain hook. It knows nothing of the DOM or of
    the layout: wells, panel and terminal are shells over the same state (getState carries the layout's name only to give it back). */
-import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
+import { EventBus, need } from '../../drishti-kernel/src/drishti_index.js';
 import { ColumnModel, getValue, formatValue, restrictedWords } from './drishti_columns.js';
 import { Viewport } from './drishti_viewport.js';
 import { SelectionModel, rangeStats, toTsv, rangeCells } from './drishti_selection.js';
@@ -64,6 +64,8 @@ import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
  *   pivot offers those its server knows)
  * @property {function(Object): ?(string|Object|function(*, Object): string)} [pivotFormat] a pivot measure's format, given the answer's
  *   measure ({label, id, kind, unit, showAs}); default: its value column's
+ * @property {boolean} [cellFormulas] a cell whose supplied value is text that begins with "=" is a formula of its row (E39: spreadsheet-style arithmetic over the row's
+ *   other columns, NOTIONAL@T7 for another row's; #DIV/0! and the like are values); the part drishti-grid-formula is loaded on first use. A column with `formula` is calculated
  * @property {{render: function(Object, Document): (Node|string|Promise), load: function(Object, Document): Promise, grid: (Object|function(Object): Object), height: (number|string), maxHeight: number, isMaster: function(Object): boolean}} [detail]
  *   master-detail rows: a leaf row opens a detail panel under it. The content is render (the row and the document to a Node or text, or a promise of them), load (a promise
  *   of a Node or text: the panel says Loading until it lands), or grid (a nested grid, {columns, rows: a function of the row | field: the row's own array, default
@@ -116,6 +118,7 @@ export class GridModel extends GridModelBase {
     this.theme = o.theme ? Object.assign({}, o.theme) : {};
     themeStyle(this.theme);
     this.rowModel = rowModelFor(o, this.columns);
+    if (this.wantsFormulas()) { this.askFormulas(); }       // E39: the lazy part makes the calculated columns work, then the grid draws again
     this.serverSide = !!o.datasource;
     this.viewport = new Viewport({ rowHeight: this.rowHeightPx || DENSITIES[this.density] });
     this.selection = new SelectionModel({ mode: o.rowSelection });
@@ -146,6 +149,7 @@ export class GridModel extends GridModelBase {
     this.rowModel.events.on('loadFailed', (p) => this.live.emit('blockFailed', p));
     const colEvent = { order: 'columnMoved', width: 'columnResized', pinned: 'columnPinned', visible: 'columnVisible' };
     this.columns.events.on('changed', (p) => {
+      if (p.what === 'columns' && !this.formulaAsk && this.wantsFormulas()) { this.askFormulas(); }
       this.events.emit('changed', { what: 'columns' });
       if (colEvent[p.what]) { const c = this.columns.get(p.id); this.live.emit(colEvent[p.what], { colId: p.id, width: c && c.width, pinned: c && c.pinned, visible: c && !c.hidden }); }
     });
@@ -156,6 +160,18 @@ export class GridModel extends GridModelBase {
     this.wells.events.on('changed', () => { if (this.pivotMode) { this.runPivot(); } });
     this.viewport.setRowCount(this.rowCount());
   }
+
+  /** @private loads drishti-grid-formula (on the page; in Node it is imported) and attaches it to the columns as they are now */
+  askFormulas() {
+    if (!this.formulaAsk) {
+      this.formulaAsk = need('grid.formula', 'formula').then((p) => { this.formulaPart = p; p.attach(this); }, () => {});
+      this.columns.events.on('changed', (e) => { if (e && e.what === 'columns' && this.formulaPart && this.wantsFormulas()) { this.formulaPart.attach(this); } });
+    }
+    return this.formulaAsk;
+  }
+
+  /** @private whether any column has a formula, or cell formulas are on */
+  wantsFormulas() { return !!(this.o.cellFormulas || this.columns.all().some((c) => c.formula)); }
 
   /**
    * Which row model the grid holds and why: {requested, name, reason} (shown in the grid's about).
