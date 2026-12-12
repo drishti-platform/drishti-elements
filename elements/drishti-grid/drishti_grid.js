@@ -1372,6 +1372,7 @@
     var memberText = __m["src/drishti_pivot.js"].memberText, SEP = __m["src/drishti_pivot.js"].SEP;
     var buildTree = __m["src/drishti_tree-data.js"].buildTree, flattenTree = __m["src/drishti_tree-data.js"].flattenTree, treeRow = __m["src/drishti_tree-data.js"].treeRow;
     var registerRowModel = __m["src/drishti_row-model.js"].registerRowModel;
+    const FOOTER = 0x40000000;   // the display codes of the footers start here (a code below -FOOTER); fewer groups than this exist
     class ClientRowModel {
       constructor(o) {
         this.columns = o.columns;
@@ -1384,6 +1385,8 @@
         this.groupBy = [];
         this.expanded = new Set();
         this.expandLevel = o.groupDefaultExpanded === -1 ? Infinity : (o.groupDefaultExpanded || 0);
+        this.groupFooters = !!o.groupFooters;
+        this.footerLabel = typeof o.groupFooterLabel === 'string' ? o.groupFooterLabel : 'Total';   // the word before the member in a footer's first cell
         this.treeData = !!o.treeData;
         if (this.treeData && typeof o.getDataPath !== 'function') { throw new Error('tree data needs getDataPath(row), the row\'s path from the top'); }
         this.getDataPath = o.getDataPath;
@@ -1635,6 +1638,7 @@
         });
         this.groupRoot = root;
       }
+      setGroupFooters(on) { this.groupFooters = !!on; this.flatten(); this.events.emit('rowsChanged', { reason: 'group' }); }
       flatten() {
         if (this.treeData) { this.display = this.tree ? flattenTree(this) : new Int32Array(0); return; }
         if (!this.groupRoot) { this.display = null; return; }
@@ -1645,6 +1649,7 @@
             if (this.isExpanded(c.path)) { walk(c); }
           });
           if (g.path.length && this.isExpanded(g.path)) { g.rows.forEach((x) => out.push(x)); }
+          if (this.groupFooters && g.path.length && this.isExpanded(g.path)) { out.push(-(FOOTER + g.id + 1)); }
         };
         walk(this.groupRoot);
         this.display = Int32Array.from(out);
@@ -1655,6 +1660,11 @@
         if (i < 0 || i >= this.rowCount()) { return null; }
         const code = this.display ? this.display[i] : this.view[i];
         if (this.treeData) { return treeRow(this, this.tree.nodes[-code - 1]); }
+        if (code <= -FOOTER) {
+          const g = this.groupNodes[-code - 1 - FOOTER];
+          return { kind: 'footer', id: 'footer:' + g.path.join(SEP), depth: g.depth + 1, row: null, field: g.field, value: g.value, path: g.path, count: g.count,
+            expanded: false, aggregates: g.aggregates, pendingServer: g.pendingServer, label: this.footerLabel };
+        }
         if (code < 0) {
           const g = this.groupNodes[-code - 1];
           return { kind: 'group', id: 'group:' + g.path.join(SEP), depth: g.depth, row: null, field: g.field, value: g.value, path: g.path, count: g.count,
@@ -1690,7 +1700,7 @@
       priority: 0,
       match: () => true,
       create: (o, columns) => new ClientRowModel({ columns: columns, rows: o.rows || [], clientAggregation: o.clientAggregation, getDataPath: o.getDataPath, treeData: o.treeData,
-        groupDefaultExpanded: o.groupDefaultExpanded, getRowId: o.getRowId })
+        groupDefaultExpanded: o.groupDefaultExpanded, groupFooters: o.groupFooters, groupFooterLabel: o.groupFooterLabel, getRowId: o.getRowId })
     });
     return { "ClientRowModel": ClientRowModel };
   })();
@@ -3069,7 +3079,7 @@
           return cellValue(this.answer, row.entry.key, col.colKey, col.measure).value;
         }
         if (row.tree && c === 0) { return row.treeKey; }
-        if (row.kind === 'group') {
+        if (row.kind === 'group' || row.kind === 'footer') {
           if (c === 0) { return row.value; }
           if (row.tree && row.row) { return getValue(row.row, col); }
           const agg = row.aggregates || (row.row || {});
@@ -3084,7 +3094,8 @@
         if (row.kind === 'loading') { return c === 0 ? '…' : ''; }
         const v = this.cellValue(r, c);
         if (row.kind === 'group' && c === 0) { return (v === null || v === undefined ? '(blank)' : String(v)) + (row.count !== undefined ? ' (' + row.count + ')' : ''); }
-        if (row.kind === 'group' && row.pendingServer && row.pendingServer.indexOf(col.id) >= 0) { return '…'; }
+        if (row.kind === 'footer' && c === 0) { return (row.label ? row.label + ' ' : '') + (v === null || v === undefined ? '(blank)' : String(v)); }
+        if ((row.kind === 'group' || row.kind === 'footer') && row.pendingServer && row.pendingServer.indexOf(col.id) >= 0) { return '…'; }
         if (row.kind === 'pivot') {
           if (col.rowHeader) { return String(v); }
           if (row.entry.kind === 'header') { return ''; }
@@ -3450,6 +3461,7 @@
           this.touch(levelKey, block);
           const end = block * this.blockSize + rows.length;
           lv.knownEnd = Math.max(lv.knownEnd, end);
+          if (a && a.grandTotal && typeof a.grandTotal === 'object' && levelKey === '') { this.grandTotal = a.grandTotal; }   // the server's figures for every row (the grid sums none of it)
           if (a && typeof a.rowCount === 'number') { lv.rowCount = a.rowCount; } else if (rows.length < this.blockSize) { lv.rowCount = end; }
           this.display = null;
           this.events.emit('blockLoaded', { keys: lv.keys, block: block });
@@ -3620,7 +3632,7 @@
       title: 'The rows a viewer holds of a set the server keeps current',
       priority: 10,
       match: () => false,
-      create: (o, columns) => new WindowRowModel({ columns: columns, rows: o.rows || [], clientAggregation: o.clientAggregation, groupDefaultExpanded: o.groupDefaultExpanded,
+      create: (o, columns) => new WindowRowModel({ columns: columns, rows: o.rows || [], clientAggregation: o.clientAggregation, groupDefaultExpanded: o.groupDefaultExpanded, groupFooters: o.groupFooters, groupFooterLabel: o.groupFooterLabel,
         windowKey: o.windowKey, windowVersion: o.windowVersion, windowRow: o.windowRow, windowTotal: o.windowTotal, windowSeq: o.windowSeq })
     }, { replace: true });
     return { "mergeWindow": mergeWindow, "windowIdsOf": windowIdsOf, "WindowRowModel": WindowRowModel };
@@ -3833,7 +3845,7 @@
       return spans;
     }
     function isTotalCell(rowKind, colKind, expandable) {
-      return rowKind === 'group' || rowKind === 'grand' || rowKind === 'total' || !!expandable || colKind === 'total' || colKind === 'grand';
+      return rowKind === 'group' || rowKind === 'footer' || rowKind === 'grand' || rowKind === 'total' || !!expandable || colKind === 'total' || colKind === 'grand';
     }
     function nonAdditiveNote(header, text) {
       return '◆ ' + header + ' ' + text + ' is the server\'s figure for this whole group, not the sum of its parts (' + header +
@@ -4666,7 +4678,7 @@
   })();
   /* ---- src/drishti_grid-body.js ---- */
   __m["src/drishti_grid-body.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var h = __lib("drishti-kernel").h, need = __lib("drishti-kernel").need, provided = __lib("drishti-kernel").provided;
     var stateBlock = __lib("drishti-values").stateBlock, showState = __lib("drishti-values").showState, chipList = __lib("drishti-values").chipList, isListValue = __lib("drishti-values").isListValue, isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip;
     var GridPointer = __m["src/drishti_grid-pointer.js"].GridPointer;
     var DENSITIES = __lib("drishti-grid-model").DENSITIES;
@@ -4694,7 +4706,9 @@
         this.empty = stateBlock(doc, 'empty', { overlay: true });
         this.empty.hidden = true;
         this.area.appendChild(this.rows);
-        this.canvas.append(this.head, this.area);
+        this.sticky = h(doc, 'div', { cls: 'dg-sticky', attrs: { 'aria-hidden': 'true' } });      // the group rows above the first row in view (stickyGroups), drawn over the body
+        this.foot = h(doc, 'div', { cls: 'dg-foot', attrs: { role: 'rowgroup' } });               // the rows pinned under the body (pinnedBottomRows)
+        this.canvas.append(this.head, this.area);                      // the sticky and bottom layers join the canvas only when an option asks (a grid without them is as it was)
         this.scroller.append(this.canvas, this.empty);
         this.cfCache = new Map();
         this.openDetails = new Set();    // row indexes whose detail panel is open (closed with the lists when the rows change)
@@ -4820,12 +4834,17 @@
         if (vp.rowHeight !== want) { vp.rowHeight = want; }
         const rh = vp.rowHeight, hrh = touch ? Math.max(44, rh + 4) : rh + 4;   // a heading is a target a finger can hit on a touch screen (44 px)
         const sp = this.paneSpans(disp);
-        const pinned = v.o.pinnedTopRows || [];
+        const grand = this.grandRow(disp);
+        const pinned = grand && grand.where === 'top' ? (v.o.pinnedTopRows || []).concat([grand.data]) : v.o.pinnedTopRows || [];
+        const bottom = grand && grand.where === 'bottom' ? (v.o.pinnedBottomRows || []).concat([grand.data]) : v.o.pinnedBottomRows || [];
         const headH = sp.levels * hrh + pinned.length * rh;
+        const footH = bottom.length * rh;
+        if (bottom.length && !this.foot.parentNode) { this.canvas.appendChild(this.foot); } else if (!bottom.length && this.foot.parentNode) { this.foot.remove(); }
+        if (v.o.stickyGroups && !this.sticky.parentNode) { this.canvas.insertBefore(this.sticky, this.area); } else if (!v.o.stickyGroups && this.sticky.parentNode) { this.sticky.remove(); }
         const W = disp.leftW + disp.centerW + disp.rightW;
         const fitN = v.o.fitRows || (v.o.autoHeight ? (typeof v.o.autoHeight === 'number' ? v.o.autoHeight : 40) : 0);
         if (fitN) { this.fit(headH, rh, W, fitN); }
-        vp.resize(Math.max(1, this.scroller.clientWidth), Math.max(rh, this.scroller.clientHeight - headH));
+        vp.resize(Math.max(1, this.scroller.clientWidth), Math.max(rh, this.scroller.clientHeight - headH - footH));
         vp.setRowCount(m.rowCount());
         vp.scrollTo(this.scroller.scrollTop, this.scroller.scrollLeft);
         this.canvas.style.width = W + 'px';
@@ -4837,7 +4856,7 @@
         const centerShown = disp.center.slice(Math.max(0, cr.first), cr.last + 1);
         const lead = disp.center.length && cr.first > 0 ? disp.offs[cr.first] : 0;
         const trail = disp.center.length ? disp.centerW - disp.offs[Math.min(disp.center.length, cr.last + 1)] : 0;
-        const pkey = [W, lead, trail, cr.first, cr.last, headH, rh, sp.levels, pinned.length, this.version].join('|');
+        const pkey = [W, lead, trail, cr.first, cr.last, headH, rh, sp.levels, pinned.length, bottom.length, this.version, grand ? grand.key : ''].join('|');
         const keep = scrollOnly === true && pkey === this.paintKey && !!this.rowEls;
         this.paintKey = pkey;
         if (!keep) { this.head.textContent = ''; }
@@ -4853,6 +4872,12 @@
           this.head.appendChild(row);
         }
         if (!keep) { pinned.forEach((data, k) => this.head.appendChild(this.pinnedRowEl(data, k, disp, centerShown, lead, trail, rh))); }
+        if (!keep) {
+          this.foot.textContent = '';
+          this.foot.style.height = footH + 'px';
+          bottom.forEach((data, k) => this.foot.appendChild(this.pinnedRowEl(data, k, disp, centerShown, lead, trail, rh, 'bottom')));
+        }
+        this.stickyRows(rows, headH, disp, centerShown, lead, trail, rh, keep);
         this.rows.style.top = rows.offset + 'px';
         this.rows.style.width = W + 'px';
         const focus = m.navigator.focus;
@@ -4886,6 +4911,51 @@
         this.empty.hidden = !why;
         if (why) { showState(this.empty, 'empty', { text: why, overlay: true }); }
         if (v.editor) { v.editor.place(); }
+      }
+      stickyRows(rows, headH, disp, centerShown, lead, trail, rh, keep) {
+        const v = this.view, m = this.model, vp = m.viewport, el = this.sticky;
+        const part = v.o.stickyGroups ? provided('grid.band', 'groups') : null;
+        if (v.o.stickyGroups && !part && !this.bandAsked) {
+          this.bandAsked = true;
+          need('grid.band', 'groups').then(() => this.schedule(), () => {});     // the part loads on first use; a page without it keeps the grid as it was
+        }
+        const top = part && !m.pivotMode ? vp.indexAt(vp.scrollTop) : -1;
+        const chain = part && top > 0 ? part.stickyChain(m, top) : [];
+        const key = chain.join(',') + '|' + this.paintKey + '|' + this.version;
+        if (key === this.stickyKey && keep) { return; }
+        this.stickyKey = key;
+        el.textContent = '';
+        el.style.top = headH + 'px';
+        chain.forEach((i, k) => {
+          const row = this.rowOfIndexEl(i, k, disp, centerShown, lead, trail, rh);
+          el.appendChild(row);
+        });
+        el.style.height = chain.length * rh + 'px';
+      }
+      rowOfIndexEl(i, k, disp, centerShown, lead, trail, rh) {
+        const doc = this.doc, m = this.model;
+        const row = h(doc, 'div', { cls: 'dg-row dg-k-group dg-sticky-row', data: { sticky: String(i) }, style: { height: rh + 'px', top: (k * rh) + 'px' } });
+        const cellOf = (d) => {
+          const num = d.col.type === 'number' && !d.col.rowHeader;
+          const style = { width: d.width + 'px' };
+          if (d.pane === 'left') { style.left = disp.leftOffset[d.i] + 'px'; }
+          if (d.pane === 'right') { style.right = disp.rightOffset[d.i] + 'px'; }
+          return h(doc, 'div', { cls: 'dg-cell dg-' + d.pane + (num ? ' dg-num dg-total' : ''), data: { c: String(d.i) }, style: style },
+            [h(doc, 'span', { cls: 'dg-text', text: m.cellText(i, d.i) })]);
+        };
+        disp.left.forEach((d) => row.appendChild(cellOf(d)));
+        if (lead) { row.appendChild(h(doc, 'div', { cls: 'dg-gap', style: { width: lead + 'px' } })); }
+        centerShown.forEach((d) => row.appendChild(cellOf(d)));
+        if (trail > 0) { row.appendChild(h(doc, 'div', { cls: 'dg-gap', style: { width: trail + 'px' } })); }
+        disp.right.forEach((d) => row.appendChild(cellOf(d)));
+        ['mousedown', 'mouseover', 'dblclick', 'contextmenu'].forEach((t) => row.addEventListener(t, (e) => e.stopPropagation()));    // the grid's pointer work is for its own cells
+        row.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const vp = this.model.viewport;
+          this.scroller.scrollTop = Math.min(vp.rowTop(i), this.scroller.scrollHeight);     // the group's own row comes to the top
+          this.schedule(true);
+        });
+        return row;
       }
       recycle(el) {
         if (this.pool.length < POOL_MAX && el.classList && !el.classList.contains('dg-has-detail')) { this.pool.push(el); }
@@ -4952,9 +5022,21 @@
         box.indeterminate = n > 0 && n < all;
         cell.appendChild(box);
       }
-      pinnedRowEl(data, k, disp, centerShown, lead, trail, rh) {
+      grandRow(disp) {
+        const o = this.view.o, where = o.grandTotalRow;
+        if (where !== 'top' && where !== 'bottom') { return null; }
+        const fig = o.grandTotal || (this.model.rowModel && this.model.rowModel.grandTotal);
+        if (!fig || typeof fig !== 'object') { return null; }
+        const first = disp.all[0] && disp.all[0].col, data = Object.assign({}, fig);
+        if (first && (data[first.field] === undefined || data[first.field] === null)) { data[first.field] = typeof o.grandTotalLabel === 'string' ? o.grandTotalLabel : 'Total'; }
+        const key = JSON.stringify(data);
+        if (this.grandCache && this.grandCache.key === key) { return { where: where, data: this.grandCache.data, key: key }; }   // the same object while the figures are the same
+        this.grandCache = { key: key, data: data };
+        return { where: where, data: data, key: key };
+      }
+      pinnedRowEl(data, k, disp, centerShown, lead, trail, rh, where) {
         const doc = this.doc;
-        const row = h(doc, 'div', { cls: 'dg-row dg-pinned-top', attrs: { role: 'row' }, data: { pinned: String(k) }, style: { height: rh + 'px' } });
+        const row = h(doc, 'div', { cls: 'dg-row dg-pinned-' + (where || 'top') + (this.grandCache && data === this.grandCache.data ? ' dg-grand' : ''), attrs: { role: 'row' }, data: { pinned: String(k) }, style: { height: rh + 'px' } });
         const cellOf = (d) => {
           const col = d.col, value = getValue(data, col), text = formatValue(value, col, data);
           const style = { width: d.width + 'px' };
@@ -4974,7 +5056,7 @@
         disp.right.forEach((d) => row.appendChild(cellOf(d)));
         row.addEventListener('pointerdown', (e) => {
           const c = e.target.closest('.dg-cell');
-          if (c) { this.model.live.emit('pinnedCellClicked', { pinned: k, col: +c.dataset.c, columnId: this.model.shownColumns()[+c.dataset.c].id, data: data }); }
+          if (c) { this.model.live.emit('pinnedCellClicked', { pinned: k, where: where || 'top', col: +c.dataset.c, columnId: this.model.shownColumns()[+c.dataset.c].id, data: data }); }
         });
         return row;
       }
@@ -5000,6 +5082,17 @@
         }
         const rowKey = e ? 'p:' + e.key : x.kind === 'group' ? 'g:' + (x.path || x.keys || []).join('\u001f') : 'l:' + (x.id !== undefined ? x.id : r);
         const first = disp.all[0];
+        if (x.kind === 'group' && !e && o.groupDisplay === 'wide' && first) {
+          const W = disp.leftW + disp.centerW + disp.rightW, wd = Object.assign({}, first, { pane: 'left', width: W });
+          const wdisp = Object.assign({}, disp, { leftOffset: Object.assign({}, disp.leftOffset, { [first.i]: 0 }) });
+          const cell = this.cellEl(r, x, wd, { kind: kind, expandable: expandable, expanded: expanded, first: true, focus: focus, flash: flash, rowKey: rowKey, selected: selected, old: null }, wdisp);
+          cell.classList.add('dg-wide');
+          if (focus && focus.row === r) { cell.classList.add('dg-focus'); }
+          cell.setAttribute('aria-colspan', String(disp.all.length));
+          row.classList.add('dg-wide-row');
+          row.appendChild(cell);
+          return row;
+        }
         const add = (d) => row.appendChild(this.cellEl(r, x, d, { kind: kind, expandable: expandable, expanded: expanded, first: d === first, focus: focus, flash: flash, rowKey: rowKey, selected: selected, old: old.get(String(d.i)) || null }, disp));
         disp.left.forEach(add);
         if (lead) { row.appendChild(h(doc, 'div', { cls: 'dg-gap', attrs: { role: 'presentation' }, style: { width: lead + 'px' } })); }
@@ -5176,7 +5269,8 @@
         const top = this.scroller.scrollTop, room = vp.height;
         const real = vp.rowTop(f.row), tall = vp.heightOf(f.row);
         if (vp.contentHeight() <= vp.maxScrollHeight) {
-          if (real < top) { this.scroller.scrollTop = real; } else if (real + tall > top + room) { this.scroller.scrollTop = real + tall - room; }
+          const x = this.view.o.stickyGroups && !m.pivotMode ? m.rowAt(f.row) : null, cover = x && typeof x.depth === 'number' ? x.depth * rh : 0;
+          if (real - cover < top) { this.scroller.scrollTop = Math.max(0, real - cover); } else if (real + tall > top + room) { this.scroller.scrollTop = real + tall - room; }
         } else if (vp.scrollToRow(f.row) !== null) { this.scroller.scrollTop = vp.scrollTop; }
         const disp = this.view.displayColumns(), d = disp.byIndex[f.col];
         if (d && d.pane === 'center') {

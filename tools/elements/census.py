@@ -95,6 +95,7 @@ NEW_DEMOS = {
     "server-blocks": "grid parity E07: the server-side row model, second form (drishti-grid-server)",
     "row-models": "grid parity E02: the row-model registry's demo (the grid library's)",
     "module-switcher": "the module model: the module switcher of drishti-modules",
+    "grid-groups": "i10b grid slice: sticky group rows (drishti-grid-groups)",
 }
 
 # Links the gallery's Documents list gained since 3.6.0 (the generated Libraries page, M16): on every gallery page, left out like a new demo.
