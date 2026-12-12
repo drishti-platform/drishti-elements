@@ -22,7 +22,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 99,511 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 99,877 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
 | [`drishti-icons`](api/drishti-icons.md) | 1 | 182,282 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | 1 | 12,218 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | 1 | 19,463 | Resize handles for panels and tables | `kernel` |
@@ -163,16 +163,16 @@ The libraries a page asks for, with everything they require (each once; the vend
 
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
-| Nothing but the kernel | `kernel` | 99,511 bytes | 1 |
-| A grid | `grid-view` | 1,006,040 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,181,959 bytes | 13 |
-| A chart | `chart-core` | 446,913 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 394,492 bytes | 5 |
-| A network | `graph-core` | 464,042 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 513,255 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 552,992 bytes + ECharts | 7 |
-| In-page events | `events-core` | 258,668 bytes | 3 |
-| The designer | `designer` | 771,574 bytes | 10 |
+| Nothing but the kernel | `kernel` | 99,877 bytes | 1 |
+| A grid | `grid-view` | 1,006,406 bytes | 10 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,182,325 bytes | 13 |
+| A chart | `chart-core` | 447,279 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 394,858 bytes | 5 |
+| A network | `graph-core` | 464,408 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 513,621 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 553,358 bytes + ECharts | 7 |
+| In-page events | `events-core` | 259,034 bytes | 3 |
+| The designer | `designer` | 771,940 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 
