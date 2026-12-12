@@ -15,7 +15,7 @@
  */
 /* A ViewModel chart panel (DataChart, contract 1.1 and 1.7) under Node: the ONE option builder. A chart panel's type, fields and keys are read with the rows of its
    dataset into the visual and the answer that drishti-chart's report part draws, so each type draws the SAME series, marks and colours as the report visual of the same
-   figures (the parity tests), and the contract-1.7 types and keys (combo, funnel, box, calendar; secondary, split, highlight, tone, selected) are the server's figures
+   figures (the parity tests), and the contract-1.7 types and keys (combo, funnel, box, calendar; secondary, split, highlight, toneBy, selected) are the server's figures
    and flags arranged, nothing added up. The drawn pictures are the browser tests'. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -129,12 +129,18 @@ test('highlight: the part of the first figure that belongs to the selection, ove
 
 test('tone: each mark is coloured by the server\'s tone word; a word the theme does not know keeps the series\' colour', () => {
   const rows = ROWS.map((r, i) => Object.assign({}, r, { tone: ['pos', 'neg', 'sparkly'][i] }));
-  const bar = R.panelOption({ type: 'bar', x: 'desk', y: y('pnl'), tone: 'tone' }, rows, env(), { id: 't' });
+  const bar = R.panelOption({ type: 'bar', x: 'desk', y: y('pnl'), toneBy: 'tone' }, rows, env(), { id: 't' });
   assert.deepEqual(bar.option.series[0].data.map((d) => d.itemStyle.color), [TONES.pos, TONES.neg, '#a00001']);
-  const pie = R.panelOption({ type: 'pie', x: 'desk', y: y('var'), tone: 'tone' }, rows, env(), { id: 't' });
+  const pie = R.panelOption({ type: 'pie', x: 'desk', y: y('var'), toneBy: 'tone' }, rows, env(), { id: 't' });
   assert.deepEqual(pie.option.series[0].data.map((d) => d.itemStyle.color), [TONES.pos, TONES.neg, undefined]);
-  const funnel = R.panelOption({ type: 'funnel', x: 'desk', y: y('var'), tone: 'tone' }, rows, env(), { id: 't' });
+  const funnel = R.panelOption({ type: 'funnel', x: 'desk', y: y('var'), toneBy: 'tone' }, rows, env(), { id: 't' });
   assert.deepEqual(funnel.option.series[0].data.map((d) => d.itemStyle.color), [TONES.pos, TONES.neg, undefined]);
+});
+
+test('a `tone` on a chart panel colours nothing: the key of the field is toneBy', () => {
+  const rows = ROWS.map((r, i) => Object.assign({}, r, { tone: ['pos', 'neg', 'sparkly'][i] }));
+  const bar = R.panelOption({ type: 'bar', x: 'desk', y: y('pnl'), tone: 'tone' }, rows, env(), { id: 't' });
+  assert.equal(bar.option.series[0].data.some((d) => d && d.itemStyle && d.itemStyle.color && d.itemStyle.color !== '#a00001'), false);
 });
 
 test('selected: the marks whose flag is true stay, the others fade; nothing selected fades nothing', () => {

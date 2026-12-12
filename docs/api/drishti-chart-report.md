@@ -444,7 +444,7 @@ The visual and the answer of a chart panel.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `d` | `Object` | the panel's data (DataChart: type, x, y, by, stack, horizontal, xLabel, yLabel, secondary, split, highlight, tone, selected) |
+| `d` | `Object` | the panel's data (DataChart: type, x, y, by, stack, horizontal, xLabel, yLabel, secondary, split, highlight, toneBy, selected) |
 | `rows` | `Object[]` | the rows to draw (already combined per x, by and split when the panel says agg) |
 | `[o]` | `{id: string, title: string}` |  |
 

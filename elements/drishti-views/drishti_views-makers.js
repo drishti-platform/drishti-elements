@@ -272,7 +272,7 @@
     }));
     const chart = maker('drishti-chart', (C, box, panel, ds, ctx) => ds.rows().then((rows) => {
       const d = panel.data, q = { x: d.x, by: d.by, split: d.split, y: list(d.y).concat(list(d.secondary)).concat(d.highlight ? [{ field: d.highlight, agg: (list(d.y)[0] || {}).agg }] : []),
-        carry: [d.tone, d.selected].filter(Boolean), limit: d.limit || 0 };
+        carry: [d.toneBy, d.selected].filter(Boolean), limit: d.limit || 0 };
       const win = ctx.doc.defaultView;
       if (!win.echarts) { throw new Error('no chart engine'); }
       const derived = () => derive(ds.held || rows, q);

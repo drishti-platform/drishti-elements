@@ -243,7 +243,7 @@ function selectedSet(env, spec) {
   return s.length ? new Set(s) : null;
 }
 /**
- * The colour of a mark from the server's tone word (a chart's `tone` field, contract 1.7): the theme's colour of the word, else null (the series' own colour).
+ * The colour of a mark from the server's tone word (the visual's `tone` field, which a chart panel fills from its `toneBy`, contract 1.7): the theme's colour of the word, else null (the series' own colour).
  * @param {Object} spec the visual (spec.tone names the field)
  * @param {ReportEnv} env (env.toneColour: the theme's colour of a tone word)
  * @param {Object} tb reportTable's answer

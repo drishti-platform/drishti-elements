@@ -122,7 +122,7 @@ is stamped `1.1` only when it uses what 1.1 adds.
 **Chart types and keys of contract 1.7.** One option builder draws a chart panel and a report visual: drishti-chart's report part (`panelVisual` arranges the panel's type, fields and
 the rows of its dataset into the visual and the answer `reportOption` draws). `type` takes `combo` (`y` as bars, `secondary` as lines on a second axis), `funnel` (`x` the stage, one `y`, in the order of the
 rows), `box` (`y` is five fields: min, q1, median, q3, max, the server's) and `calendar` (`x` a date, one `y` shades each day). The keys each name a field of the rows (the server wrote the
-figure): `split` (a small chart per value), `highlight` (a number: the part of the first `y` that belongs to the linked selection, drawn over the whole, which fades), `tone` (a text: the tone word of the mark,
+figure): `split` (a small chart per value), `highlight` (a number: the part of the first `y` that belongs to the linked selection, drawn over the whole, which fades), `toneBy` (a text: the tone word of the mark,
 drawn in the theme's colour of the word; an unknown word keeps the series' colour) and `selected` (true on the marks that stay; the others fade). A `histogram` and a `scatter` keep drishti-chart's own kinds.
 A chart draws in an element of class `dv-report-chart`; a click or the keyboard's Enter on a mark raises `point` with the field and the value.
 

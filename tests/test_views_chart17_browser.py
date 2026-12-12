@@ -13,7 +13,7 @@
 #
 # See the LICENSE file in the root of this repository.
 """The chart types and keys of contract 1.7 (Rachana SPEC 2.15.8) in a real browser: a ViewModel chart panel of type combo, funnel, box and calendar, and a bar that
-carries split, highlight, tone and selected, is drawn by the real engine through the report part (the one option builder). The series the engine holds are the
+carries split, highlight, toneBy and selected, is drawn by the real engine through the report part (the one option builder). The series the engine holds are the
 dataset's own figures (never added up in the browser), each type draws a canvas of a real height, and the keys do what they say: small multiples, the highlighted
 part over the faded whole, the server's colour of a mark, the fade of what is not selected."""
 import pytest
@@ -42,7 +42,7 @@ def vm():
         chart("fun", "stages", type="funnel", x="stage", y=[{"field": "n"}]),
         chart("bx", "months", type="box", x="month", y=[{"field": f} for f in ("lo", "q1", "med", "q3", "hi")]),
         chart("cal", "days", type="calendar", x="day", y=[{"field": "cnt"}]),
-        chart("keys", "months", type="bar", x="month", y=[{"field": "revenue"}], highlight="part", tone="tone", selected="pick"),
+        chart("keys", "months", type="bar", x="month", y=[{"field": "revenue"}], highlight="part", toneBy="tone", selected="pick"),
         chart("many", "months", type="bar", x="month", y=[{"field": "revenue"}], split="region"),
     ]
     ds = {"months": {"fields": FIELDS, "values": MONTHS},
@@ -90,7 +90,7 @@ def test_the_new_types_and_keys_draw_the_datasets_own_figures(browsers):
 def test_tone_and_selected_colour_and_fade_the_marks(browsers):
     async def body(pg):
         v = vm()
-        v["panels"] = [chart("t", "months", type="bar", x="month", y=[{"field": "revenue"}], tone="tone", selected="pick")]
+        v["panels"] = [chart("t", "months", type="bar", x="month", y=[{"field": "revenue"}], toneBy="tone", selected="pick")]
         await pg.evaluate("(v) => window.__harness.paint(v)", v)
         await pg.wait_for_function(DRAWN, arg=["t"], timeout=60000)
         await frame(pg)

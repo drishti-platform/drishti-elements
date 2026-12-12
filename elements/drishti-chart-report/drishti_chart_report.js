@@ -1018,7 +1018,7 @@
       const add = (n) => { if (n && names.indexOf(n) < 0) { names.push(n); } };
       [d.x, d.by, d.split].forEach(add);
       (type === 'box' ? y.slice(0, 5) : values.concat(wells.secondary)).forEach(add);
-      [d.highlight, d.tone, d.selected].forEach(add);
+      [d.highlight, d.toneBy, d.selected].forEach(add);
       const at = (n) => names.indexOf(n);
       const masked = new Set(), reasons = {};
       const table = rows.map((r) => names.map((n) => {
@@ -1033,7 +1033,7 @@
         res.highlight = { columns: res.columns, rows: table.map((r) => names.map((n, i) => (i === mi ? r[hi] : wells.secondary.indexOf(n) >= 0 || values.indexOf(n) >= 0 ? null : r[i]))), meta };
       }
       const format = { stacked: d.stack === 'sum', percent: d.stack === 'percent', axisTitles: { x: d.xLabel || '', y: d.yLabel || '' }, sort: type === 'funnel' ? 'none' : undefined, labels: type === 'funnel' ? true : undefined };
-      const spec = { id: o.id || 'chart', type: reportType(d), title: o.title || '', wells, format, tone: d.tone || undefined };
+      const spec = { id: o.id || 'chart', type: reportType(d), title: o.title || '', wells, format, tone: d.toneBy || undefined };
       let selected = null;
       if (d.selected && at(d.selected) >= 0 && d.x && at(d.x) >= 0) {
         const si = at(d.selected), xi = at(d.x);
