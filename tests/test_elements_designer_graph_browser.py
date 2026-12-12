@@ -75,6 +75,22 @@ async def drag(pg, a, b, steps=8):
     await pg.mouse.move((a["x"] + b["x"]) / 2, (a["y"] + b["y"]) / 2, steps=steps)
     await pg.mouse.move(b["x"], b["y"], steps=steps)
     await pg.mouse.up()
+    # the hub swallows the click that ends a drag until a 0 ms timer takes the swallower off (drishti_pointer.js): a click sent before that timer ran
+    # (a busy page) is swallowed too, so the next step waits for a timer queued after it
+    await pg.evaluate("() => new Promise((r) => setTimeout(r, 0))")
+
+
+EDGE_POINT = """(id) => {
+  // a point ON the connection's stroke that the pointer really reaches: the middle of its path is a node's body when the curve runs back over one, so walk
+  // along the path for the first point where the element under the pointer is this connection's own hit area
+  const hit = document.querySelector('.dg-edge[data-dg-edge="' + id + '"] .dg-hit'), m = hit.getScreenCTM(), len = hit.getTotalLength();
+  for (let k = 0; k <= 40; k++) {
+    const at = hit.getPointAtLength(len * (0.5 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) / 42)), x = m.a * at.x + m.c * at.y + m.e, y = m.b * at.x + m.d * at.y + m.f;
+    const top = document.elementFromPoint(x, y);
+    if (top && top.closest('.dg-edge') && top.closest('.dg-edge').getAttribute('data-dg-edge') === id) { return { x: x, y: y }; }
+  }
+  return null;
+}"""
 
 
 def port(node, name):
@@ -110,8 +126,11 @@ def test_pointer_move_connect_refuse_palette_and_undo(browsers):
         await drag(pg, await centre(pg, '[data-dd-entry="board"]'), {"x": area["x"] + 200, "y": area["y"] + 120})
         assert await pg.evaluate("window.__harness.doc.nodes.length") == 5 and await pg.evaluate("window.__harness.doc.nodes[4].kind") == "board"
         # the end of the selected connection dragged to another port
-        await pg.click(".dg-edge[data-dg-edge] .dg-hit >> nth=0", force=True)
-        assert await pg.evaluate("window.__harness.sel.list().length") == 1
+        first = await pg.evaluate("window.__harness.doc.edges[0].id")
+        spot = await pg.evaluate(EDGE_POINT, first)
+        assert spot, "a point of the connection that the pointer reaches"
+        await pg.mouse.click(spot["x"], spot["y"])
+        assert await pg.evaluate("window.__harness.sel.list()") == [first], "the connection, not a node under the click, is selected"
         await pg.wait_for_selector(".dg-handle[data-end=to]")
         await drag(pg, await centre(pg, ".dg-handle[data-end=to]"), await centre(pg, port("c", "notes")))
         assert (await edges(pg))[0] == "a.out>c.notes"
