@@ -113,7 +113,7 @@ test('the column menu: sort, filters, aggregation (a non-additive one says the s
 
 test('the context menu: Explain, copy, copy with headers, CSV and Excel, chart the range, the rows behind it, group, pin', () => {
   const items = G.cellMenuItems({ explain: true, pivot: true, cells: 6, drill: true, groupBy: 'Currency', pinTotals: false });
-  assert.deepEqual(items.filter((x) => x.id).map((x) => x.id), ['explain', 'copy', 'copy-headers', 'export-csv', 'export-xlsx', 'chart', 'drill', 'group', 'pin-totals']);
+  assert.deepEqual(items.filter((x) => x.id).map((x) => x.id), ['explain', 'copy', 'copy-headers', 'export-csv', 'export-xlsx', 'export-report', 'chart', 'drill', 'group', 'pin-totals']);
   assert.equal(items.find((x) => x.id === 'copy').label, 'Copy 6 cells');
   assert.equal(items.find((x) => x.id === 'group').label, 'Group rows by Currency');
   const none = G.cellMenuItems({ explain: false, pivot: false, cells: 1, drill: false, groupBy: null, pinned: null });
