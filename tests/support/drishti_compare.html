@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+
+  The run compare harness (tests/test_elements_compare_browser.py): two runs of a nightly load (one fixed, one retried), aligned by id, in a stage that fills the window. ?theme=simple|simple-dark|light|dark. Nothing inline: it runs under a strict CSP.
+-->
+<html lang="en" data-theme="simple">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>compare harness</title>
+<link rel="stylesheet" href="../../css/drishti_tokens.css">
+<link rel="stylesheet" href="../../css/drishti_chips.css">
+<link rel="stylesheet" href="../../css/drishti_states.css">
+<link rel="stylesheet" href="../../elements/drishti-inputs/drishti_inputs.css">
+<link rel="stylesheet" href="../../elements/drishti-tree-core/drishti_tree-core.css">
+<link rel="stylesheet" href="../../elements/drishti-tree-spans/drishti_tree-spans.css">
+<link rel="stylesheet" href="../../elements/drishti-tree-compare/drishti_tree-compare.css">
+<link rel="stylesheet" href="drishti_compare.css">
+</head>
+<body>
+<main id="stage"></main>
+<script src="../../elements/drishti-kernel/drishti_kernel.js"></script>
+<script src="../../elements/drishti-values/drishti_values.js"></script>
+<script src="../../elements/drishti-visual/drishti_visual.js"></script>
+<script src="../../elements/drishti-tree-core/drishti_tree_core.js"></script>
+<script src="../../elements/drishti-tree-spans/drishti_tree_spans.js"></script>
+<script src="../../elements/drishti-tree-compare/drishti_tree_compare.js"></script>
+<script src="drishti_compare.js"></script>
+</body>
+</html>

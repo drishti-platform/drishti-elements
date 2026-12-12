@@ -1,0 +1,73 @@
+{
+ "threadId": "t1",
+ "runId": "r1",
+ "status": "finished",
+ "result": null,
+ "error": null,
+ "messages": [
+  {
+   "id": "m1",
+   "role": "assistant",
+   "text": "Let me check the desk — café ✓.",
+   "complete": true,
+   "state": "provisional",
+   "stepRef": null
+  },
+  {
+   "id": "m2",
+   "role": "assistant",
+   "text": "FX is at 42.",
+   "complete": true,
+   "state": "provisional",
+   "stepRef": null
+  }
+ ],
+ "toolCalls": [
+  {
+   "id": "c1",
+   "name": "get_pnl",
+   "messageId": "m1",
+   "args": "{\"desk\":\"FX\"}",
+   "complete": true,
+   "state": "provisional",
+   "stepRef": null,
+   "argsValue": {
+    "desk": "FX"
+   },
+   "result": "42"
+  }
+ ],
+ "steps": [
+  {
+   "name": "plan",
+   "state": "done"
+  }
+ ],
+ "state": {
+  "pnl": {
+   "FX": 42
+  },
+  "n": 1,
+  "tags": [
+   "a",
+   "b"
+  ]
+ },
+ "custom": [
+  {
+   "name": "cost",
+   "value": {
+    "tokens": 123
+   }
+  }
+ ],
+ "stepRef": null,
+ "stats": {
+  "events": 21,
+  "invalid": 0,
+  "unknown": 0,
+  "ignored": 0,
+  "raw": 1
+ },
+ "problems": []
+}

@@ -1,0 +1,1 @@
+elements/drishti-tree/src/drishti_spans-view.js   # i10b ELM-025: the bar's drawing is the exported drawSpanBar and the row heights SPAN_ROW_HEIGHTS (the run compare draws the same bars)

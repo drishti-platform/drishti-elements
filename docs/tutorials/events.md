@@ -275,6 +275,42 @@ events.inspect(document.getElementById('dock'));   // into a dock's panel; inspe
 // or from the command palette: palette.register(inspectorCommand(events))
 ```
 
+## Step 10: AG-UI: an agent turn, token by token
+
+Recorded AG-UI frames (as server-sent events, cut at arbitrary points) go through the codec and the reducer into the turn view: text as it arrives, tool arguments and results, the state object with its patch. Everything is a Draft until the host's journal step lands (Commit step). Reconnect drops the drafts, shows the last committed step first and goes on with the live frames. Nothing the agent sends is run or drawn as markup.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=agui-turn&tab=examples).
+
+### Frame by frame
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=agui-turn&tab=examples&ex=0).
+
+```js
+import { AguiDecoder, TurnReducer, TurnView, fromMessage, feedReducer } from '/elements/drishti-events-agui/src/drishti_index.js';
+
+const reducer = new TurnReducer();
+new TurnView(el, { reducer });
+feedReducer(events, 'agui.>', reducer, fromMessage);   // or: new AguiDecoder().push(chunk).forEach((e) => reducer.apply(e))
+
+journal.onStep((step) => reducer.commit(step.ref));         // drafts become committed only now
+on('reconnect', async () => reducer.resume(await journal.lastCommitted()));
+```
+
+### Playing
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=agui-turn&tab=examples&ex=1). It differs from the first by `speed` = `"slow"`.
+
+```js
+import { AguiDecoder, TurnReducer, TurnView, fromMessage, feedReducer } from '/elements/drishti-events-agui/src/drishti_index.js';
+
+const reducer = new TurnReducer();
+new TurnView(el, { reducer });
+feedReducer(events, 'agui.>', reducer, fromMessage);   // or: new AguiDecoder().push(chunk).forEach((e) => reducer.apply(e))
+
+journal.onStep((step) => reducer.commit(step.ref));         // drafts become committed only now
+on('reconnect', async () => reducer.resume(await journal.lastCommitted()));
+```
+
 ## Where to go on
 
 [The guide](../guides/events.md), the [API reference](../API.md) and the [searchable reference](../../gallery/drishti_reference.html).

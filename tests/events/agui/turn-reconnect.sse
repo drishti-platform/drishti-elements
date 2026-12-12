@@ -1,0 +1,10 @@
+data: {"timestamp":1790000000000,"type":"RUN_STARTED","threadId":"t1","runId":"r1"}
+
+data: {"timestamp":1790000000000,"type":"TEXT_MESSAGE_CONTENT","messageId":"m1","delta":"ignored: m1 is committed"}
+
+data: {"timestamp":1790000000000,"type":"TEXT_MESSAGE_CONTENT","messageId":"m2","delta":"is at 42."}
+
+data: {"timestamp":1790000000000,"type":"TEXT_MESSAGE_END","messageId":"m2"}
+
+data: {"timestamp":1790000000000,"type":"RUN_FINISHED","threadId":"t1","runId":"r1"}
+
