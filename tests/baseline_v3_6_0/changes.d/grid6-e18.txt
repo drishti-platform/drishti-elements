@@ -1,0 +1,6 @@
+elements/drishti-grid/src/drishti_grid-view.js   # i10b grid6 E18: the options headingDrag and groupWell, onShell (a lazy part's regions drawn with every shell), the part drishti-grid-headings asked for on first use
+elements/drishti-grid/src/drishti_grid-shell.js   # i10b grid6 E18: the shell hooks of onShell run after each shell is built
+elements/drishti-grid/src/drishti_grid-body.js   # i10b grid6 E18: the sort badge numbers the columns of a sort of several
+elements/drishti-grid/src/drishti_grid-actions.js   # i10b grid6 E18: a column that is lock-pinned is not pinned or unpinned from the menu
+elements/drishti-grid/src/drishti_columns.js   # i10b grid6 E18: ColumnDef documents movable, lockPosition and lockPinned
+elements/drishti-grid/src/drishti_grid-view.css   # i10b grid6 E18: the sort badge's number

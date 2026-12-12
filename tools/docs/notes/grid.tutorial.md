@@ -22,6 +22,7 @@ Open the gallery's [Grid](../../gallery/drishti_gallery.html#mode=docs&c=grid&ta
 3. **A compound filter.** Open the filter of a date column and add a second condition, `or`; write `today-7d` as the value of the first. `filterWords` says the filter in words.
 4. **Group footers and a grand row.** Group by a column, then set `groupFooters: true` and `grandTotalRow: 'bottom'` with `grandTotal: { ... }` from your server: each group closes with its own figures and the grid sums nothing itself.
 5. **Export a styled workbook.** Open the Export menu and choose **Excel: styled workbook**: the file has a merged title row, merged group headings, frozen headings and SUBTOTAL formulas in the totals row.
-6. **Look.** In the console of the page, call `grid.setTheme({ accent: '#c0392b' })` and `grid.setRowHeight(32)`: the one grid is restyled with no reload and the rest of the page is untouched. Call `grid.getState()` and read the `theme` and `rowHeight` it keeps.
+6. **Headings.** Set `headingDrag: true` and `groupWell: true`: drag the Qty heading beside Desk, then to the right edge to pin it, then onto the bar above the grid to group by it. Give a column `lockPosition: true` and try to drag another heading across it: the grid says why it will not. Shift+click a second heading and the sort order numbers appear.
+7. **Look.** In the console of the page, call `grid.setTheme({ accent: '#c0392b' })` and `grid.setRowHeight(32)`: the one grid is restyled with no reload and the rest of the page is untouched. Call `grid.getState()` and read the `theme` and `rowHeight` it keeps.
 
 Each step ends the same way: what you see is the grid's own state; reload with `setState(saved)` and it comes back.

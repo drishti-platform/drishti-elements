@@ -58,6 +58,9 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  *   column); unset = always shown. A group with such a column gets a toggle in its heading
  * @property {(number|Function|{when: (Object|Array|Function), span: number})} [colSpan] the columns a cell takes (itself and those after it in its pane, left or
  *   centre; the ones it covers are not drawn): a number, a function of the record and its place, or data {when: rule, span: n}
+ * @property {boolean} [movable=true] false: its heading cannot be dragged (headingDrag)
+ * @property {boolean} [lockPosition=false] it stays where it is: not dragged, not pinned or unpinned, and no heading is dropped across it (headingDrag)
+ * @property {boolean} [lockPinned=false] its pin (left, right or none) stays as it is; it may still move inside its pane (headingDrag)
  * @property {string} [description] words for the field list
  * @property {('field'|'measure')} [role] the field pickers' group: a field to group or filter by, or a measure (default: a column with a
  *   server measure that cannot group rows is a measure)

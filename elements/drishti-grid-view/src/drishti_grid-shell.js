@@ -74,6 +74,7 @@ export function buildShell(v) {
     toolbarAction(v, b.dataset.act, b);
   });
   v.host.insertBefore(root, v.host.firstChild);
+  (v.shellHooks || []).forEach((f) => f(v, R));                       // a lazy part's own regions (the group well, the side bar): drawn again with every new shell
 }
 
 /**

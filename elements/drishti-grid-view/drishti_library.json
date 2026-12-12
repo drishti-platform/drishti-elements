@@ -29,7 +29,8 @@
   "needs": [
     "grid.band",
     "grid.clipboard",
-    "grid.fill"
+    "grid.fill",
+    "grid.headings"
   ],
   "since": "3.7.0"
 }

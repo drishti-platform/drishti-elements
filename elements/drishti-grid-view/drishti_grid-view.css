@@ -137,6 +137,7 @@
 .dg-hlabel { overflow: hidden; text-overflow: ellipsis; }
 .dg-hwrap .dg-leaf .dg-hlabel { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--dg-heading-lines, 2); line-clamp: var(--dg-heading-lines, 2); line-height: 1.2; }
 .dg-sort { color: var(--d-accent); font-size: 0.8em; }
+.dg-sortn { color: var(--d-accent); font-size: 0.7em; font-weight: 700; margin-left: -2px; }
 .dg-hmenu { visibility: hidden; }
 .dg-hcell:hover .dg-hmenu, .dg-hmenu:focus-visible { visibility: visible; }
 .dg-resize { position: absolute; top: 0; right: 0; width: 6px; height: 100%; cursor: col-resize; }

@@ -197,7 +197,47 @@ const bytes = await grid.grid.model.exportWorkbook({ header: true, totals: true 
 };
 ```
 
-## Step 6: Server-side rows as frame slices
+## Step 6: Headings: drag, pin zones, group well, locks
+
+Drag a heading to another place; drag it to an edge to pin it left or right; drop it on the bar above the grid to group the rows by it. Trade stays where it is (lockPosition), Desk keeps its pin (lockPinned). Alt+Shift+Left or Right moves the focused cell's column, Alt+Shift+Home and End pin it, Alt+Shift+Down unpins it. Shift+click a second heading to see the sort order numbers.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples).
+
+### With the group well
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples&ex=0).
+
+```js
+import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
+
+const grid = document.createElement('drishti-grid');
+document.body.appendChild(grid);
+grid.options = {
+  columns, rows,
+  headingDrag: true,                               // loads drishti-grid-headings on first use
+  groupWell: true,                                 // the bar above the grid
+  // a column: { field: 'id', lockPosition: true }, { field: 'desk', lockPinned: true }, { field: 'note', movable: false }
+};
+```
+
+### Without it
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples&ex=1). It differs from the first by `groupWell` = `"off"`.
+
+```js
+import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
+
+const grid = document.createElement('drishti-grid');
+document.body.appendChild(grid);
+grid.options = {
+  columns, rows,
+  headingDrag: true,                               // loads drishti-grid-headings on first use
+  groupWell: true,                                 // the bar above the grid
+  // a column: { field: 'id', lockPosition: true }, { field: 'desk', lockPinned: true }, { field: 'note', movable: false }
+};
+```
+
+## Step 7: Server-side rows as frame slices
 
 Blocks held as frames, a small level read whole and sorted here, select-all carried as "all except": deselect two rows and the state says "all except 2" while most rows are not loaded.
 
@@ -231,7 +271,7 @@ model.setSelected('T-1003', false);
 model.selectionState().label;   // 'all except 1'
 ```
 
-## Step 7: Grid cells: sparkline, bar, bullet
+## Step 8: Grid cells: sparkline, bar, bullet
 
 A column's cellRenderer drawing a row's series as a sparkline (a line, an area, columns or win/loss squares, with markers and the figures as tooltips), a figure as a bar, a figure against its limit as a bullet. The cell's text stays the figure: copy, export and sort use it.
 
@@ -250,7 +290,7 @@ grid.options = { rows, columns: [
 ] };
 ```
 
-## Step 8: Grid: rule builder, share link, heat pivot
+## Step 9: Grid: rule builder, share link, heat pivot
 
 The conditional-format rule builder (a form from a schema: compare with a figure, top share, scale, bars), a link that carries a saved view in its fragment, and the heat-cell pivot preset with its marginal totals.
 
@@ -268,7 +308,7 @@ const link = G.shareLink(location.href, grid.grid.getState());
 const view = G.readSharedView(location.href);
 ```
 
-## Step 9: Grid
+## Step 10: Grid
 
 Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export and the full keyboard; three layouts and three densities of one component.
 
@@ -286,7 +326,7 @@ Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export a
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=2). It differs from the first by `layout` = `"panel"`, `density` = `"comfortable"`.
 
-## Step 10: Row models
+## Step 11: Row models
 
 The rows of one grid held by a row model picked by name (the option rowModel; the registered models are listed by rowModelNames()): "client" keeps them in the page, "server" asks a datasource a block at a time. The grid draws the same either way.
 
@@ -300,7 +340,7 @@ The rows of one grid held by a row model picked by name (the option rowModel; th
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=examples&ex=1). It differs from the first by `model` = `"server"`.
 
-## Step 11: Pivot
+## Step 12: Pivot
 
 The grid as a pivot: wells, member and value filters, top N, collapsible column groups, pinned totals; VaR and ES totals asked of the server (◆), never summed.
 
@@ -318,7 +358,7 @@ The grid as a pivot: wells, member and value filters, top N, collapsible column 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=2). It differs from the first by `layout` = `"panel"`, `wells` = `"Desk \u00d7 region"`.
 
-## Step 12: AG Grid adapter
+## Step 13: AG Grid adapter
 
 A pivot made purely from AG Grid Enterprise-shaped options (columnDefs with rowGroup, pivot and aggFunc, pivotMode, the totals, sideBar) by createGridFromAgOptions: an application moves to drishti-grid by changing one call.
 
@@ -336,7 +376,7 @@ A pivot made purely from AG Grid Enterprise-shaped options (columnDefs with rowG
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=ag-adapter&tab=examples&ex=2). It differs from the first by `sideBar` = `"false"`, `wells` = `"Desk, book \u00d7 region, currency"`.
 
-## Step 13: Layouts × densities
+## Step 14: Layouts × densities
 
 The three layouts (wells, panel, terminal) in the three densities (comfortable, compact, terminal): nine grids of one component.
 
@@ -350,7 +390,7 @@ The three layouts (wells, panel, terminal) in the three densities (comfortable, 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=1). It differs from the first by `mode` = `"flat"`.
 
-## Step 14: Server-side rows
+## Step 15: Server-side rows
 
 Rows asked a block at a time with sort, filter and groups (a datasource), virtual scrolling, loading placeholders, refresh and purge.
 
@@ -364,7 +404,7 @@ Rows asked a block at a time with sort, filter and groups (a datasource), virtua
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=examples&ex=1). It differs from the first by `delay` = `"800"`, `rows` = `"20000"`.
 
-## Step 15: Server-side tree data
+## Step 16: Server-side tree data
 
 A tree the server answers a level at a time: a node's children asked when it opens (groupKeys its path), reopened from the cache, every open level asked again on a sort.
 
@@ -378,7 +418,7 @@ A tree the server answers a level at a time: a node's children asked when it ope
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=1). It differs from the first by `delay` = `"800"`.
 
-## Step 16: Live updates
+## Step 17: Live updates
 
 Transactions by row id from a feed (here a manual feed: SSE and WebSocket feeds take the same messages), batched, with the up and down flash.
 
@@ -388,7 +428,7 @@ Transactions by row id from a feed (here a manual feed: SSE and WebSocket feeds 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples&ex=0).
 
-## Step 17: Editing
+## Step 18: Editing
 
 Editable columns: a value set by row id becomes a transaction and a cellValueChanged event; server-side and computed columns are never editable.
 
@@ -398,7 +438,7 @@ Editable columns: a value set by row id becomes a transaction and a cellValueCha
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=editing&tab=examples&ex=0).
 
-## Step 18: Export (CSV, Excel)
+## Step 19: Export (CSV, Excel)
 
 CSV and a real .xlsx (values, outline levels, number formats) written in the browser by drishti-grid's own writer: no dependency.
 
@@ -434,7 +474,8 @@ Open the gallery's [Grid](../../gallery/drishti_gallery.html#mode=docs&c=grid&ta
 3. **A compound filter.** Open the filter of a date column and add a second condition, `or`; write `today-7d` as the value of the first. `filterWords` says the filter in words.
 4. **Group footers and a grand row.** Group by a column, then set `groupFooters: true` and `grandTotalRow: 'bottom'` with `grandTotal: { ... }` from your server: each group closes with its own figures and the grid sums nothing itself.
 5. **Export a styled workbook.** Open the Export menu and choose **Excel: styled workbook**: the file has a merged title row, merged group headings, frozen headings and SUBTOTAL formulas in the totals row.
-6. **Look.** In the console of the page, call `grid.setTheme({ accent: '#c0392b' })` and `grid.setRowHeight(32)`: the one grid is restyled with no reload and the rest of the page is untouched. Call `grid.getState()` and read the `theme` and `rowHeight` it keeps.
+6. **Headings.** Set `headingDrag: true` and `groupWell: true`: drag the Qty heading beside Desk, then to the right edge to pin it, then onto the bar above the grid to group by it. Give a column `lockPosition: true` and try to drag another heading across it: the grid says why it will not. Shift+click a second heading and the sort order numbers appear.
+7. **Look.** In the console of the page, call `grid.setTheme({ accent: '#c0392b' })` and `grid.setRowHeight(32)`: the one grid is restyled with no reload and the rest of the page is untouched. Call `grid.getState()` and read the `theme` and `rowHeight` it keeps.
 
 Each step ends the same way: what you see is the grid's own state; reload with `setState(saved)` and it comes back.
 
