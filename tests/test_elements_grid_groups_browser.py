@@ -168,11 +168,11 @@ def test_keys_over_footers_and_the_phone(browsers):
     browsers.run(go(), timeout=120)
 
 
-def test_state_two_brings_back_the_open_groups_and_the_scroll_in_both_themes_and_on_a_phone(browsers):
+def test_state_two_brings_back_the_open_groups_and_the_scroll_with_and_without_sticky_rows(browsers):
     async def go():
-        for theme, width in (("simple", 1000), ("simple-dark", 1000), ("simple", 390)):
+        for theme, width, sticky in (("simple", 1000, 0), ("simple-dark", 1000, 0), ("simple", 390, 0), ("simple", 1000, 1), ("simple-dark", 390, 1)):
             async with browsers.page(width, 600, route=router()) as pg:
-                await opened(pg, "?sticky=0&theme=" + theme)
+                await opened(pg, "?sticky=%d&theme=%s" % (sticky, theme))
                 await pg.evaluate("() => { const g = window.__harness.grid; g.model.rowModel.setExpanded(['FX'], false); }")
                 await scroll_to(pg, 30)
                 before = await pg.evaluate("() => { const g = window.__harness.grid, s = document.querySelector('.dg-scroll'); window.__st = JSON.parse(JSON.stringify(g.getState())); return [g.model.rowCount(), s.scrollTop, window.__st.version, window.__st.open.toggled.length]; }")
@@ -182,5 +182,25 @@ def test_state_two_brings_back_the_open_groups_and_the_scroll_in_both_themes_and
                 await pg.evaluate(SETTLE)
                 after = await pg.evaluate("() => [window.__harness.grid.model.rowCount(), document.querySelector('.dg-scroll').scrollTop]")
                 assert after[0] == before[0] and abs(after[1] - before[1]) < 2, (before, after)
+                assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=180)
+
+
+def test_groups_follow_their_figure_and_a_median_is_drawn_in_both_themes_and_on_a_phone(browsers):
+    async def go():
+        for theme, width in (("simple", 1000), ("simple-dark", 1000), ("simple", 390)):
+            async with browsers.page(width, 600, route=router()) as pg:
+                await opened(pg, "?sticky=0&bottom=0&theme=" + theme)
+                # the desks' figures: Rates 100s, FX 200s, Credit 300s; the figure sorted descending puts Credit first, ascending Rates first
+                for sort, want in (("desc", ["Credit", "FX", "Rates"]), ("asc", ["Rates", "FX", "Credit"])):
+                    await pg.evaluate("(s) => { const m = window.__harness.grid.model; m.rowModel.expandToLevel(0); m.setSortModel([{ colId: 'MTM', sort: s }]); }", sort)
+                    await pg.evaluate(SETTLE)
+                    got = await pg.evaluate("() => Array.from(document.querySelectorAll('.dg-row.dg-k-group')).map((e) => e.querySelector('.dg-text').textContent)")
+                    assert [x.split(' (')[0] for x in got[:3]] == want, (theme, width, sort, got)
+                await pg.evaluate("() => { const m = window.__harness.grid.model; m.setSortModel([]); m.columns.get('MTM').aggFunc = 'median'; m.setRowGroups(['DESK']); m.rowModel.expandToLevel(0); }")
+                await pg.evaluate(SETTLE)
+                med = await pg.evaluate("() => window.__harness.grid.model.rowAt(0).aggregates.MTM")
+                assert med == 135.5, med                                                   # Rates: 100 + book * 10 + trade, 80 trades: the middle two are 135 and 136
+                assert await pg.evaluate("() => document.querySelector('.dg-row.dg-k-group .dg-num') !== null")
                 assert pg.errors == [], pg.errors
     browsers.run(go(), timeout=180)

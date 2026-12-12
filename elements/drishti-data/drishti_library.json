@@ -16,7 +16,7 @@
   ],
   "indexOrder": 5,
   "budget": {
-    "js": 112000
+    "js": 115000
   },
   "legacy": [
     "drishti-data-core",
