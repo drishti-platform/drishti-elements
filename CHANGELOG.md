@@ -19,6 +19,9 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 4.0.0 (unreleased)
 
+**Grid parity E44: print layout and PDF export (in the lazy part drishti-grid-export).** `model.exportPdf`, `printGrid` and `printLayout`; Export menu items PDF and Print; option `printSetup` (paper, orientation, margins, fit to the width or a scale or split into column bands, repeated heading row, gridlines, zebra, title, header and footer with page, pages, title and date, RTL). One pagination serves the PDF writer (PDF 1.4, standard fonts) and the print document (@page, repeated thead, rows that do not split).
+
+
 - **E40, aligned grids and framework bindings (drishti-grid-tools).** `alignedGrids` / `alignGrids(views)` keep columns (width, place, pin, shown) and the horizontal scroll of grids in step; `reactGrid(React)`, `vueGrid(Vue, events)` and `angularGrid(el, zoneRun)` bind `<drishti-grid>` with no framework imported; a node test audits that every emitted grid event is listed.
 - **E42, the AG Grid-style adapter refreshed.** `suppressMovable`, `lockPosition`, `lockPinned`, `tooltipField`, a column `rowSpan` (a function of `{data, node}`), a column `rowDrag` and the grid option `rowDragManaged` are mapped to the grid's own `movable`, locks, tooltips, `rowSpan` and `rowDrag` (AG_MAPPING rows 'mapped'; they are no longer reported as unsupported).
 

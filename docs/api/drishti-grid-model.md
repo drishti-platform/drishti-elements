@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 221,486 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 221,869 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -2453,6 +2453,36 @@ A workbook of the grid as shown, with the second writer (the lazy part drishti-g
 | `[o]` | `{sheetName: string, title: string, groups: Array, totals: (boolean\|Object), more: Array&lt;Object&gt;, deflate: boolean, borders: boolean}` | `more` are further ExportTables (each with a name) written after the grid's sheet; `deflate` (default true) compresses |
 
 Returns `Promise&lt;Uint8Array&gt;`.
+
+#### `GridModelBase.exportPdf(o)`
+
+The grid as shown as a PDF (the lazy part drishti-grid-export, loaded on first use): paper, orientation, margins, fit to the page's width or a scale, the heading row on every page, a title, a header and a footer with {page} {pages} {title} {date}.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `{paper: string, orientation: string, margins: (number\|Object), fit: (string\|number), fontSize: number, repeatHeader: boolean, gridlines: boolean, title: string, header: Object, footer: Object, zebra: boolean, dir: string}` |  |
+
+Returns `Promise&lt;Uint8Array&gt;`.
+
+#### `GridModelBase.printLayout(o)`
+
+The page layout a print or PDF of the grid would have: {pages, scale, widths, ...} (drishti-grid-export's layout).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `Object` | as exportPdf |
+
+Returns `Promise&lt;Object&gt;`.
+
+#### `GridModelBase.printGrid(o)`
+
+The print document of the grid as shown (an HTML document with @page, a repeated heading row and rows that do not split), or, with `dialog`, the browser's print dialog.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `Object` | as exportPdf; dialog: true prints it |
+
+Returns `Promise&lt;(string\|{pages: number})&gt;`.
 
 #### `GridModelBase.exportCsvWith(o)`
 
