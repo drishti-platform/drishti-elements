@@ -28,6 +28,7 @@ import { Menu, Notes } from './drishti_grid-dom.js';
 import { FlashTracker, PHONE_WIDTH, VIEW_EVENTS } from './drishti_grid-ui.js';
 import { GridBase } from './drishti_grid-base.js';
 import { buildShell, renderChrome, renderStatus, renderExplainArea } from './drishti_grid-shell.js';
+import { directionOf, tr } from './drishti_grid-words.js';
 import { onKey, openColumnMenu, openCellMenu, runAction } from './drishti_grid-actions.js';
 import { CellEditor } from './drishti_grid-editors.js';
 
@@ -156,6 +157,8 @@ export class Grid extends GridBase {
     const o = this.o = Object.assign({}, options);
     this.host = host;
     this.doc = host.ownerDocument;
+    /** @type {boolean} the grid reads right to left (E37): the option dir 'rtl', or 'auto' (the default) when the page or an ancestor says dir=rtl; columns, pins, scroll and the resize handle mirror */
+    this.rtl = directionOf(host, o.dir) === 'rtl';
     this.uid = 'dg' + (++seq);
     this.model = o.model || new GridModel(o);
     this.model.setEventTarget(host);
@@ -387,7 +390,7 @@ export class Grid extends GridBase {
    * @param {string} text
    * @returns {void}
    */
-  say(text) { this.notes.say(text); }
+  say(text) { this.notes.say(tr(text)); }
 
   /**
    * Opens the column menu of a shown column.

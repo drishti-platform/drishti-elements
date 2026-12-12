@@ -1037,7 +1037,7 @@
         e.preventDefault();
         e.stopPropagation();
         const x0 = e.clientX, w0 = d.width, win = this.doc.defaultView;
-        const move = (ev) => { this.view.setColumnWidth(d, Math.max(40, w0 + ev.clientX - x0)); this.resized = true; };
+        const move = (ev) => { this.view.setColumnWidth(d, Math.max(40, w0 + (this.view.rtl ? x0 - ev.clientX : ev.clientX - x0))); this.resized = true; };
         const up = () => { win.removeEventListener('pointermove', move); win.removeEventListener('pointerup', up); };
         win.addEventListener('pointermove', move);
         win.addEventListener('pointerup', up);
@@ -1093,8 +1093,8 @@
       const cell = (d) => {
         const col = d.col, set = m.filterModel[col.id];
         const style = { width: d.width + 'px' };
-        if (d.pane === 'left') { style.left = disp.leftOffset[d.i] + 'px'; }
-        if (d.pane === 'right') { style.right = disp.rightOffset[d.i] + 'px'; }
+        if (d.pane === 'left') { style[view.rtl ? 'right' : 'left'] = disp.leftOffset[d.i] + 'px'; }
+        if (d.pane === 'right') { style[view.rtl ? 'left' : 'right'] = disp.rightOffset[d.i] + 'px'; }
         const own = text[col.id] !== undefined && set;                          // the text the person typed, while its filter is the model's
         const el = h(doc, 'div', { cls: 'dg-fcell dg-' + d.pane + (set ? ' dg-fset' : ''), attrs: { role: 'gridcell', 'aria-colindex': String(d.i + 1) }, data: { c: String(d.i) }, style: style });
         if (d === first && (any || col.rowNumber)) {
@@ -1383,7 +1383,7 @@
         vp.resize(Math.max(1, this.scroller.clientWidth), Math.max(rh, this.scroller.clientHeight - headH - footH));
         vp.setRowCount(m.rowCount());
         this.applyRuleHeights(rh);
-        vp.scrollTo(this.scroller.scrollTop, this.scroller.scrollLeft);
+        vp.scrollTo(this.scroller.scrollTop, Math.abs(this.scroller.scrollLeft));       // RTL: the browser counts scrollLeft from 0 down to a negative
         this.canvas.style.width = W + 'px';
         this.area.style.height = vp.scrollHeight() + 'px';
         this.head.style.height = headH + 'px';
@@ -1484,8 +1484,8 @@
         const cellOf = (d) => {
           const num = d.col.type === 'number' && !d.col.rowHeader;
           const style = { width: d.width + 'px' };
-          if (d.pane === 'left') { style.left = disp.leftOffset[d.i] + 'px'; }
-          if (d.pane === 'right') { style.right = disp.rightOffset[d.i] + 'px'; }
+          if (d.pane === 'left') { style[this.view.rtl ? 'right' : 'left'] = disp.leftOffset[d.i] + 'px'; }
+          if (d.pane === 'right') { style[this.view.rtl ? 'left' : 'right'] = disp.rightOffset[d.i] + 'px'; }
           return h(doc, 'div', { cls: 'dg-cell dg-' + d.pane + (num ? ' dg-num dg-total' : ''), data: { c: String(d.i) }, style: style },
             [h(doc, 'span', { cls: 'dg-text', text: m.cellText(i, d.i) })]);
         };
@@ -1531,8 +1531,8 @@
           for (let i = s.start; i <= s.end; i++) { if (byIndex[i]) { w += byIndex[i].width; } }
           const d = byIndex[s.start];
           const style = { width: w + 'px' };
-          if (pane === 'left') { style.left = offsetOf(s.start) + 'px'; }
-          if (pane === 'right') { style.right = rightOf(s.end) + 'px'; }
+          if (pane === 'left') { style[this.view.rtl ? 'right' : 'left'] = offsetOf(s.start) + 'px'; }
+          if (pane === 'right') { style[this.view.rtl ? 'left' : 'right'] = rightOf(s.end) + 'px'; }
           const cls = 'dg-hcell dg-' + pane + (leaf ? ' dg-leaf' : ' dg-hgroup') + (d && d.col.type === 'number' ? ' dg-num' : '') + (pane === 'right' && s.start === disp.right[0].i ? ' dg-edge' : '') + (d && this.model.filterModel[d.col.id] ? ' dg-hfiltered' : '');
           const cell = h(doc, 'div', { cls: cls, attrs: { role: 'columnheader', 'aria-colindex': String(s.start + 1), 'aria-colspan': s.end > s.start ? String(s.end - s.start + 1) : null }, data: { c: String(s.start) }, style: style });
           if (leaf && d) {
@@ -1588,8 +1588,8 @@
         const cellOf = (d) => {
           const col = d.col, value = getValue(data, col), text = formatValue(value, col, data);
           const style = { width: d.width + 'px' };
-          if (d.pane === 'left') { style.left = disp.leftOffset[d.i] + 'px'; }
-          if (d.pane === 'right') { style.right = disp.rightOffset[d.i] + 'px'; }
+          if (d.pane === 'left') { style[this.view.rtl ? 'right' : 'left'] = disp.leftOffset[d.i] + 'px'; }
+          if (d.pane === 'right') { style[this.view.rtl ? 'left' : 'right'] = disp.rightOffset[d.i] + 'px'; }
           const extra = col.cellClass ? col.cellClass(value, data) : null;
           const cell = h(doc, 'div', { cls: 'dg-cell dg-' + d.pane + (col.type === 'number' ? ' dg-num' : '') + (extra ? ' ' + extra : ''),
             attrs: { role: 'gridcell', 'aria-colindex': String(d.i + 1) }, data: { pinned: String(k), c: String(d.i) }, style: style });
@@ -1697,8 +1697,8 @@
       cellEl(r, x, d, k, disp) {
         const doc = this.doc, m = this.model, col = d.col, c = d.i;
         const style = { width: d.width + 'px' };
-        if (d.pane === 'left') { style.left = disp.leftOffset[c] + 'px'; }
-        if (d.pane === 'right') { style.right = disp.rightOffset[c] + 'px'; }
+        if (d.pane === 'left') { style[this.view.rtl ? 'right' : 'left'] = disp.leftOffset[c] + 'px'; }
+        if (d.pane === 'right') { style[this.view.rtl ? 'left' : 'right'] = disp.rightOffset[c] + 'px'; }
         const loading = x.kind === 'loading';
         const text = loading ? '' : m.cellText(r, c);
         const value = loading ? undefined : m.cellValue(r, c);
@@ -1847,8 +1847,8 @@
         } else if (vp.scrollToRow(f.row) !== null) { this.scroller.scrollTop = vp.scrollTop; }
         const disp = this.view.displayColumns(), d = disp.byIndex[f.col];
         if (d && d.pane === 'center') {
-          const left = disp.offs[disp.center.indexOf(d)], vis = this.scroller.clientWidth - disp.leftW - disp.rightW, sl = this.scroller.scrollLeft;
-          if (left < sl) { this.scroller.scrollLeft = left; } else if (left + d.width > sl + vis) { this.scroller.scrollLeft = left + d.width - vis; }
+          const left = disp.offs[disp.center.indexOf(d)], vis = this.scroller.clientWidth - disp.leftW - disp.rightW, sg = this.view.rtl ? -1 : 1, sl = this.scroller.scrollLeft * sg;
+          if (left < sl) { this.scroller.scrollLeft = left * sg; } else if (left + d.width > sl + vis) { this.scroller.scrollLeft = (left + d.width - vis) * sg; }
         }
       }
       destroy() {
@@ -1859,9 +1859,34 @@
     }
     return { "GridBody": GridBody };
   })();
+  /* ---- src/drishti_grid-words.js ---- */
+  __m["src/drishti_grid-words.js"] = (function () {
+    var words = __lib("drishti-kernel").words, language = __lib("drishti-kernel").language;
+    const RTL_LANGUAGES = /^(ar|he|iw|fa|ur|ps|sd|yi|dv|ug)(-|_|$)/i;
+    function tr(text) {
+      if (typeof text !== 'string' || !text || language() === 'en') { return text; }
+      return words('grid:' + text, text);
+    }
+    function trItem(it) {
+      if (language() === 'en' || !it || it.sep || it.panel) { return it; }
+      const c = Object.assign({}, it);
+      ['label', 'heading', 'note', 'why'].forEach((k) => { if (typeof c[k] === 'string') { c[k] = tr(c[k]); } });
+      if (c.input && typeof c.input.placeholder === 'string') { c.input = Object.assign({}, c.input, { placeholder: tr(c.input.placeholder) }); }
+      return c;
+    }
+    function directionOf(host, option) {
+      if (option === 'rtl' || option === 'ltr') { return option; }
+      const near = host && host.closest ? host.closest('[dir]') : null;
+      const said = near ? near.getAttribute('dir') : host && host.ownerDocument && host.ownerDocument.documentElement ? host.ownerDocument.documentElement.getAttribute('dir') : null;
+      if (said === 'rtl' || said === 'ltr') { return said; }
+      return RTL_LANGUAGES.test(language()) ? 'rtl' : 'ltr';
+    }
+    return { "tr": tr, "trItem": trItem, "directionOf": directionOf };
+  })();
   /* ---- src/drishti_grid-dom.js ---- */
   __m["src/drishti_grid-dom.js"] = (function () {
     var h = __lib("drishti-kernel").h, placeAt = __lib("drishti-kernel").placeAt;
+    var trItem = __m["src/drishti_grid-words.js"].trItem;
     let menuSeq = 0;
     class Menu {
       constructor(doc, o) {
@@ -1882,6 +1907,8 @@
         this.stack = null;
         const el = this.el = h(this.doc, 'div', { cls: this.o.className || 'dg-menu', attrs: { role: 'menu', id: 'dg-menu-' + (++menuSeq), 'aria-label': at.label || 'Menu', tabindex: '-1' } });
         if (at.theme) { ['data-density', 'data-layout'].forEach((a) => { if (at.theme.getAttribute(a)) { el.setAttribute(a, at.theme.getAttribute(a)); } }); }
+        const rt = at.theme && at.theme.querySelector ? at.theme.querySelector('.dg-root[dir]') : null;
+        if (rt && rt.getAttribute('dir') === 'rtl') { el.setAttribute('dir', 'rtl'); el.classList.add('dg-rtl'); }          // a menu of an RTL grid reads right to left too
         el.addEventListener('keydown', (e) => this.key(e));
         this.fill();
         (this.shadow || this.doc.body).appendChild(el);
@@ -1894,7 +1921,7 @@
       }
       focused() { return (this.shadow || this.doc).activeElement; }
       fill() {
-        const el = this.el, doc = this.doc, list = typeof this.items === 'function' ? this.items() : this.items;
+        const el = this.el, doc = this.doc, list = (typeof this.items === 'function' ? this.items() : this.items).map(trItem);
         el.textContent = '';
         list.forEach((it) => {
           if (it.sep) { el.appendChild(h(doc, 'div', { cls: 'dg-menu-sep', attrs: { role: 'separator' } })); return; }
@@ -2947,6 +2974,7 @@
   })();
   /* ---- src/drishti_grid-shell.js ---- */
   __m["src/drishti_grid-shell.js"] = (function () {
+    var tr = __m["src/drishti_grid-words.js"].tr;
     var h = __lib("drishti-kernel").h;
     var formatCount = __lib("drishti-values").formatCount, noticeSlot = __lib("drishti-values").noticeSlot;
     var formatValue = __lib("drishti-grid-model").formatValue;
@@ -2958,7 +2986,7 @@
     function buildShell(v) {
       const doc = v.doc, L = v.model.layout, R = v.regions = { layout: v.model.layout };
       if (v.root) { v.root.remove(); }
-      const root = v.root = h(doc, 'div', { cls: 'dg-root dg-layout-' + L + (v.o.chrome === false ? ' dg-bare' : '') });
+      const root = v.root = h(doc, 'div', { cls: 'dg-root dg-layout-' + L + (v.o.chrome === false ? ' dg-bare' : '') + (v.rtl ? ' dg-rtl' : ''), attrs: { dir: v.rtl ? 'rtl' : 'ltr' } });
       R.toolbar = h(doc, 'div', { cls: 'dg-toolbar', attrs: { role: 'toolbar', 'aria-label': (v.o.title || 'Grid') + ' tools' } });
       R.wells = h(doc, 'div', { cls: 'dg-wells' });
       R.status = h(doc, 'div', { cls: 'dg-status', attrs: { 'aria-label': 'Status' } });
@@ -3067,7 +3095,7 @@
       }
       if (R.fkeys) {
         R.fkeys.textContent = '';
-        FUNCTION_KEYS.forEach((k) => R.fkeys.append(h(doc, 'button', { cls: 'dg-fkey', attrs: { type: 'button', 'aria-keyshortcuts': k.key }, data: { act: k.action } }, [h(doc, 'b', { text: k.key }), ' ' + k.label])));
+        FUNCTION_KEYS.forEach((k) => R.fkeys.append(h(doc, 'button', { cls: 'dg-fkey', attrs: { type: 'button', 'aria-keyshortcuts': k.key }, data: { act: k.action } }, [h(doc, 'b', { text: k.key }), ' ' + tr(k.label)])));
       }
       renderStatus(v);
       renderExplainArea(v);
@@ -3138,6 +3166,7 @@
     var FlashTracker = __m["src/drishti_grid-ui.js"].FlashTracker, PHONE_WIDTH = __m["src/drishti_grid-ui.js"].PHONE_WIDTH, VIEW_EVENTS = __m["src/drishti_grid-ui.js"].VIEW_EVENTS;
     var GridBase = __m["src/drishti_grid-base.js"].GridBase;
     var buildShell = __m["src/drishti_grid-shell.js"].buildShell, renderChrome = __m["src/drishti_grid-shell.js"].renderChrome, renderStatus = __m["src/drishti_grid-shell.js"].renderStatus, renderExplainArea = __m["src/drishti_grid-shell.js"].renderExplainArea;
+    var directionOf = __m["src/drishti_grid-words.js"].directionOf, tr = __m["src/drishti_grid-words.js"].tr;
     var onKey = __m["src/drishti_grid-actions.js"].onKey, openColumnMenu = __m["src/drishti_grid-actions.js"].openColumnMenu, openCellMenu = __m["src/drishti_grid-actions.js"].openCellMenu, runAction = __m["src/drishti_grid-actions.js"].runAction;
     var CellEditor = __m["src/drishti_grid-editors.js"].CellEditor;
     let seq = 0;
@@ -3148,6 +3177,7 @@
         const o = this.o = Object.assign({}, options);
         this.host = host;
         this.doc = host.ownerDocument;
+        this.rtl = directionOf(host, o.dir) === 'rtl';
         this.uid = 'dg' + (++seq);
         this.model = o.model || new GridModel(o);
         this.model.setEventTarget(host);
@@ -3304,7 +3334,7 @@
         this.exOpen = false;
         renderExplainArea(this);
       }
-      say(text) { this.notes.say(text); }
+      say(text) { this.notes.say(tr(text)); }
       openColumnMenu(c, anchor) { openColumnMenu(this, c, anchor); }
       openCellMenu(r, c, at) { openCellMenu(this, r, c, at); }
       runAction(id, arg) { return runAction(this, id, arg); }

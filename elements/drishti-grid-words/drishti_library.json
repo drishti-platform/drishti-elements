@@ -1,0 +1,20 @@
+{
+  "name": "drishti-grid-words",
+  "title": "The grid's words: the table of every fixed label the grid says (keyed by its English text), a pseudo-locale that marks what is not translated or does not fit, and sample French and Arabic locales; a lazy part",
+  "summary": "The grid's word table, pseudo-locale and sample locales (a lazy part)",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "css": [],
+  "budget": {
+    "js": 14000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 7,
+  "provides": {
+    "grid.words": [
+      "words"
+    ]
+  },
+  "since": "4.0.0"
+}

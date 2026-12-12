@@ -22,6 +22,7 @@
    The toolbar (pivot, expand, collapse, pin totals, formatting, export, view), the status bar (the rows, the pivot's source, figures
    still asked of the server, the value filters, the selection's count, sum, average, min and max with the non-additive warning), the
    command line and the function keys are drawn here; what they run is drishti_grid-actions.js. */
+import { tr } from './drishti_grid-words.js';
 import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { formatCount, noticeSlot } from '../../drishti-values/src/drishti_index.js';
 import { formatValue } from '../../drishti-grid-model/src/drishti_index.js';
@@ -39,7 +40,7 @@ import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
 export function buildShell(v) {
   const doc = v.doc, L = v.model.layout, R = v.regions = { layout: v.model.layout };
   if (v.root) { v.root.remove(); }
-  const root = v.root = h(doc, 'div', { cls: 'dg-root dg-layout-' + L + (v.o.chrome === false ? ' dg-bare' : '') });
+  const root = v.root = h(doc, 'div', { cls: 'dg-root dg-layout-' + L + (v.o.chrome === false ? ' dg-bare' : '') + (v.rtl ? ' dg-rtl' : ''), attrs: { dir: v.rtl ? 'rtl' : 'ltr' } });
   R.toolbar = h(doc, 'div', { cls: 'dg-toolbar', attrs: { role: 'toolbar', 'aria-label': (v.o.title || 'Grid') + ' tools' } });
   R.wells = h(doc, 'div', { cls: 'dg-wells' });
   R.status = h(doc, 'div', { cls: 'dg-status', attrs: { 'aria-label': 'Status' } });
@@ -170,7 +171,7 @@ export function renderChrome(v) {
   }
   if (R.fkeys) {
     R.fkeys.textContent = '';
-    FUNCTION_KEYS.forEach((k) => R.fkeys.append(h(doc, 'button', { cls: 'dg-fkey', attrs: { type: 'button', 'aria-keyshortcuts': k.key }, data: { act: k.action } }, [h(doc, 'b', { text: k.key }), ' ' + k.label])));
+    FUNCTION_KEYS.forEach((k) => R.fkeys.append(h(doc, 'button', { cls: 'dg-fkey', attrs: { type: 'button', 'aria-keyshortcuts': k.key }, data: { act: k.action } }, [h(doc, 'b', { text: k.key }), ' ' + tr(k.label)])));
   }
   renderStatus(v);
   renderExplainArea(v);
