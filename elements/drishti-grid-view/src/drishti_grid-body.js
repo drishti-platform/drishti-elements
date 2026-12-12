@@ -23,6 +23,7 @@ import { h, need, provided } from '../../drishti-kernel/src/drishti_index.js';
 import { stateBlock, showState, chipList, isListValue, isMasked, maskChip } from '../../drishti-values/src/drishti_index.js';
 import { GridPointer } from './drishti_grid-pointer.js';
 import { floatingRow } from './drishti_grid-floating.js';
+import { rowHeightRule, fullWidthRule, colSpanOf } from './drishti_grid-layout.js';
 import { DENSITIES, classesFor } from '../../drishti-grid-model/src/drishti_index.js';
 import { getValue, formatValue } from '../../drishti-grid-model/src/drishti_index.js';
 import { headerSpans, pivotColumnLabels, markGroups, isTotalCell, nonAdditiveNote, cfBackground, figureRange, ruleFor, cellLook } from './drishti_grid-ui.js';
@@ -213,6 +214,32 @@ export class GridBody extends GridPointer {
     row.forEach((s) => { if (s.label && can.indexOf(s.label) >= 0) { s.group = { column: true, name: s.label, open: cm.isGroupOpen(s.label) }; } });
   }
 
+  /** @private (E34) the row layout rules of the options, made once */
+  layoutRules() {
+    if (!this._layoutRules) { const o = this.view.o; this._layoutRules = { height: rowHeightRule(o), full: fullWidthRule(o) }; }
+    return this._layoutRules;
+  }
+
+  /**
+   * @private (E34) the rows whose height a rule gives are taller or shorter than the usual by the difference (the viewport's extras), for every row of a list
+   * (up to 100,000), so the scroll stays exact; done again when the rows change
+   */
+  applyRuleHeights(rh) {
+    const rule = this.layoutRules().height, m = this.model, vp = m.viewport;
+    if (!rule || m.pivotMode) { return; }
+    const key = this.version + '|' + m.rowCount() + '|' + rh;
+    if (key === this.ruleKey) { return; }
+    this.ruleKey = key;
+    const n = Math.min(m.rowCount(), 100000), had = this.ruled || new Set(), now = new Set();
+    for (let r = 0; r < n; r++) {
+      const x = m.rowAt(r);
+      const px = x && x.row && (x.kind === 'leaf' || x.tree) ? rule(x.row, r) : null;
+      if (px !== null && px !== rh) { vp.setExtra(r, px - rh); now.add(r); }
+    }
+    had.forEach((r) => { if (!now.has(r)) { vp.setExtra(r, 0); } });
+    this.ruled = now;
+  }
+
   /** @private heading spans per pane (they never cross a pane) */
   paneSpans(disp) {
     const all = disp.all, lab = this.labels(all);
@@ -281,6 +308,7 @@ export class GridBody extends GridPointer {
     if (fitN) { this.fit(headH, rh, W, fitN); }
     vp.resize(Math.max(1, this.scroller.clientWidth), Math.max(rh, this.scroller.clientHeight - headH - footH));
     vp.setRowCount(m.rowCount());
+    this.applyRuleHeights(rh);
     vp.scrollTo(this.scroller.scrollTop, this.scroller.scrollLeft);
     this.canvas.style.width = W + 'px';
     this.area.style.height = vp.scrollHeight() + 'px';
@@ -573,7 +601,32 @@ export class GridBody extends GridPointer {
       row.appendChild(cell);
       return row;
     }
-    const add = (d) => row.appendChild(this.cellEl(r, x, d, { kind: kind, expandable: expandable, expanded: expanded, first: d === first, focus: focus, flash: flash, rowKey: rowKey, selected: selected, old: old.get(String(d.i)) || null }, disp));
+    const fullText = x.row && (x.kind === 'leaf' || x.tree) ? this.layoutRules().full : null;
+    const text = fullText ? fullText(x.row, r) : null;
+    if (text !== null && first) {
+      // E34: a full-width row: the host's text over the whole width, no figure cells
+      const W = disp.leftW + disp.centerW + disp.rightW;
+      const cell = h(doc, 'div', { cls: 'dg-cell dg-left dg-fullwidth' + (focus && focus.row === r ? ' dg-focus' : ''), attrs: { role: 'gridcell', id: this.uid + '-r' + r + '-c' + first.i, 'aria-colindex': '1', 'aria-colspan': String(disp.all.length) },
+        data: { r: String(r), c: String(first.i) }, style: { width: W + 'px', left: '0px' } }, [h(doc, 'span', { cls: 'dg-text', text: text })]);
+      row.classList.add('dg-fullwidth-row');
+      row.appendChild(cell);
+      return row;
+    }
+    const spanned = new Set();
+    const add = (d) => {
+      if (spanned.has(d.i)) { return; }
+      const span = d.pane === 'right' || m.pivotMode ? 1 : colSpanOf(d.col, x.row && (x.kind === 'leaf' || x.tree) ? x.row : null, r);
+      let dd = d;
+      if (span > 1) {                                                        // E34: a cell over the columns that follow it in its pane
+        const pane = d.pane === 'left' ? disp.left : disp.center, at = pane.indexOf(d);
+        const over = pane.slice(at + 1, at + span);
+        over.forEach((q) => spanned.add(q.i));
+        dd = Object.assign({}, d, { width: d.width + over.reduce((a, q) => a + q.width, 0) });
+      }
+      const cell = this.cellEl(r, x, dd, { kind: kind, expandable: expandable, expanded: expanded, first: d === first, focus: focus, flash: flash, rowKey: rowKey, selected: selected, old: old.get(String(d.i)) || null }, disp);
+      if (span > 1) { cell.setAttribute('aria-colspan', String(span)); cell.classList.add('dg-spans'); }
+      row.appendChild(cell);
+    };
     disp.left.forEach(add);
     if (lead) { row.appendChild(h(doc, 'div', { cls: 'dg-gap', attrs: { role: 'presentation' }, style: { width: lead + 'px' } })); }
     centerShown.forEach(add);
