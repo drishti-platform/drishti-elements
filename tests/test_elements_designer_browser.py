@@ -188,6 +188,24 @@ def test_the_studio_layout_palette_canvas_inspector_outline_yaml_and_four_eyes(b
     run(browsers, body)
 
 
+def test_the_shell_asks_a_question_on_its_own_dialog(browsers):
+    async def body(pg):
+        ask = "(t) => { window.__answers = window.__answers || []; window.__harness.shell.confirm(t, 'Sure?', { yes: 'Discard', no: 'Keep' }).then((a) => window.__answers.push(a)); }"
+        await pg.evaluate(ask, "Q1")
+        assert await pg.locator("[data-dialog]").evaluate("d => d.open") is True
+        assert await pg.text_content("[data-confirm-yes]") == "Discard" and await pg.text_content("[data-confirm-no]") == "Keep"
+        assert await pg.evaluate("document.activeElement.hasAttribute('data-confirm-no')")      # the safe answer has the focus
+        await pg.click("[data-confirm-yes]")
+        await pg.evaluate(ask, "Q2")
+        await pg.click("[data-confirm-no]")
+        await pg.evaluate(ask, "Q3")
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_function("() => window.__answers.length === 3")
+        assert await pg.evaluate("window.__answers") == [True, False, False]
+        assert await pg.locator("[data-dialog]").evaluate("d => d.open") is False
+    run(browsers, body)
+
+
 def test_the_side_by_side_and_terminal_layouts(browsers):
     async def side(pg):
         assert await h(pg, "getComputedStyle(document.querySelector('.dd-main')).display") == "grid"
