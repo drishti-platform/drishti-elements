@@ -21,7 +21,7 @@
    status bar, command line, keys) is drishti_grid-shell.js; menus, keys and actions drishti_grid-actions.js. */
 import { announce, need, provided } from '../../drishti-kernel/src/drishti_index.js';
 import { GridModel, parseTsv } from '../../drishti-grid-model/src/drishti_index.js';
-import { LAYOUTS, DENSITIES } from '../../drishti-grid-model/src/drishti_index.js';
+import { LAYOUTS, DENSITIES, themeStyle } from '../../drishti-grid-model/src/drishti_index.js';
 import { GridBody } from './drishti_grid-body.js';
 import { WellsView } from './drishti_grid-wells-ui.js';
 import { Menu, Notes } from './drishti_grid-dom.js';
@@ -132,6 +132,7 @@ export class Grid extends GridBase {
     host.setAttribute('data-layout', this.model.layout);
     host.setAttribute('data-density', this.model.density);
     if (o.chrome === false) { host.setAttribute('data-chrome', 'none'); }
+    this.paintTheme();
     this.notes = new Notes(host, this.uid);
     this.wells = new WellsView(this);
     this.body = new GridBody(this);
@@ -157,6 +158,7 @@ export class Grid extends GridBase {
       if (p.what === 'state') {
         this.host.setAttribute('data-layout', m.layout);
         this.host.setAttribute('data-density', m.density);
+        this.paintTheme();
       }
       this.body.schedule();
       this.statusSoon();
@@ -427,6 +429,29 @@ export class Grid extends GridBase {
     this.refresh();
     this.emitView('layoutChanged', { layout: layout });
   }
+
+  /** @private this grid's theme parameters as custom properties on its own element (the ones no longer set are taken off) */
+  paintTheme() {
+    const want = themeStyle(this.model.theme), st = this.host.style;
+    (this.themed || []).forEach((p) => { if (!(p in want)) { st.removeProperty(p); } });
+    Object.keys(want).forEach((p) => st.setProperty(p, want[p]));
+    this.themed = Object.keys(want);
+  }
+
+  /**
+   * Sets theme parameters of this grid only, with no reload (spacing, headSpacing, fontSize, rowLine, columnLine, stripe, hover, headBackground,
+   * accent; null clears one). Throws on a name or a value that is not allowed.
+   * @param {Object<string, (string|number|null)>} params
+   * @returns {void}
+   */
+  setTheme(params) { this.model.setTheme(params); this.body.invalidate(); this.refresh(); }
+
+  /**
+   * Sets a row height of any size (16 to 160 px) in place of the density's; null goes back to the density's.
+   * @param {?number} px
+   * @returns {void}
+   */
+  setRowHeight(px) { this.model.setRowHeight(px); this.body.invalidate(); this.refresh(); }
 
   /**
    * Changes the density: 'comfortable', 'compact' or 'terminal'.
