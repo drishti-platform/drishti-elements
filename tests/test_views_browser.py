@@ -574,6 +574,29 @@ def test_the_elements_view_element_inline_property_attributes_and_leaving_the_pa
     run(browsers, body, "view=V002")
 
 
+def test_the_selected_attribute_marks_panels_without_painting_again(browsers):
+    async def body(pg):
+        await pg.evaluate("""(v) => new Promise((done) => {
+            const el = document.createElement('elements-view'), s = document.createElement('script');
+            s.type = 'application/json'; s.textContent = JSON.stringify(v); el.appendChild(s); el.id = 'ev2';
+            el.addEventListener('elements-view:painted', () => done(), { once: true });
+            document.body.appendChild(el); })""", KINDS_VIEW)
+        marked = "() => [...document.getElementById('ev2').shadowRoot.querySelectorAll('[data-panel][data-selected]')].map((p) => p.dataset.panel)"
+        assert await pg.evaluate(marked) == []
+        await pg.evaluate("() => { window.__h2 = document.getElementById('ev2').handle; document.getElementById('ev2').setAttribute('selected', 'facts'); }")
+        assert await pg.evaluate(marked) == ["facts"]
+        assert await pg.evaluate("document.getElementById('ev2').shadowRoot.querySelector('[data-panel=facts]').getAttribute('aria-current')") == "true"
+        assert await pg.evaluate("getComputedStyle(document.getElementById('ev2').shadowRoot.querySelector('[data-panel=facts]')).outlineStyle") == "solid"
+        assert await pg.evaluate("document.getElementById('ev2').handle === window.__h2"), "no repaint"
+        await pg.evaluate("() => document.getElementById('ev2').setAttribute('selected', 'rows, fig')")
+        assert sorted(await pg.evaluate(marked)) == ["fig", "rows"]
+        await pg.evaluate("() => new Promise((done) => { const el = document.getElementById('ev2'); el.addEventListener('elements-view:painted', () => done(), { once: true }); el.setAttribute('density', 'compact'); })")
+        assert sorted(await pg.evaluate(marked)) == ["fig", "rows"], "kept across a repaint"
+        await pg.evaluate("() => document.getElementById('ev2').removeAttribute('selected')")
+        assert await pg.evaluate(marked) == []
+    run(browsers, body, "view=V002")
+
+
 def test_a_view_with_only_the_minimum_draws_without_the_ref_warning_when_asked_to_complete_it(browsers):
     async def body(pg):
         got = await pg.evaluate("""async () => {

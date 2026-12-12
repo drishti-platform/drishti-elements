@@ -1601,6 +1601,17 @@
         this.dlgBody.appendChild(body);
         return openDialog(this.dlg, { within: this.dlgBody });
       }
+      confirm(title, text, o) {
+        const w = Object.assign({ yes: 'OK', no: 'Cancel' }, o), doc = this.doc;
+        return new Promise((resolve) => {
+          let answer = false;
+          const yes = h(doc, 'button', { cls: 'dd-btn dd-primary', text: w.yes, attrs: { type: 'button', 'data-confirm-yes': '' }, on: { click: () => { answer = true; this.closeDialog(); } } });
+          const no = h(doc, 'button', { cls: 'dd-btn', text: w.no, attrs: { type: 'button', 'data-confirm-no': '' }, on: { click: () => { answer = false; this.closeDialog(); } } });
+          this.dlg.addEventListener('close', () => resolve(answer), { once: true });
+          this.dialog(title, h(doc, 'div', { cls: 'dd-form', attrs: { 'data-confirm': '' } }, [h(doc, 'p', { text }), h(doc, 'p', {}, [no, yes])]));
+          no.focus();
+        });
+      }
       closeDialog() { closeDialog(this.dlg); }
       propose(name, submit) {
         const doc = this.doc;
@@ -2242,12 +2253,11 @@
         let place = p.place;
         if (size === 'phone' && id !== 'status') { place = 'stack'; } else if (size === 'tablet' && (id === 'fields' || id === 'properties')) { place = 'drawer'; }
         let visible = true;
-        if (id === 'advanced') { visible = !!o.advanced; } else if (place === 'tab') { visible = id === tab; } else if (place === 'dock') { visible = !!o.passage; } else if (place === 'drawer') { visible = (o.drawers || []).indexOf(id) >= 0; }
+        if (id === 'advanced') { visible = !!o.advanced; } else if (place === 'tab') { visible = id === tab; } else if (place === 'dock') { visible = !!o.passage; } else if (place === 'drawer') { visible = (o.drawers || []).slice(-1)[0] === id; }
         return { id, place, visible, fr: place === 'column' || place === 'tab' ? p.fr : 0 };
       });
       const cols = panes.filter((p) => p.place === 'column' || (p.place === 'tab' && p.visible));
-      const fr = (p) => (p.place === 'tab' ? 4 : p.fr);
-      return { arrangement: row.id, size, panes, shell: row.shell, columns: size === 'wide' ? cols.map((p) => p.id + ' ' + fr(p) + 'fr') : size === 'tablet' ? cols.filter((p) => p.place !== 'drawer').map((p) => p.id + ' ' + fr(p) + 'fr') : [] };
+      return { arrangement: row.id, size, panes, shell: row.shell, columns: size === 'wide' ? cols.map((p) => p.id + ' ' + p.fr + 'fr') : size === 'tablet' ? cols.filter((p) => p.place !== 'drawer').map((p) => p.id + ' ' + p.fr + 'fr') : [] };
     }
     function nextPane(layout, current, dir) {
       const ring = layout.panes.filter((p) => p.id !== 'status' && (p.visible || p.place === 'drawer')).map((p) => p.id);

@@ -18,7 +18,7 @@
 
 The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review)
 
-Bundle `elements/drishti-designer/drishti_designer.js`, global `Drishti.elements.designer`, declarations `elements/drishti-designer/drishti-designer.d.ts`; layer 5, stability stable, since before 3.7.0, bundle 150,678 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-designer/drishti_designer.js`, global `Drishti.elements.designer`, declarations `elements/drishti-designer/drishti-designer.d.ts`; layer 5, stability stable, since before 3.7.0, bundle 151,461 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -2039,6 +2039,18 @@ A modal dialog with a title and a body (its first field focused; focus goes back
 | `body` | `Node` |  |
 
 Returns `HTMLDialogElement`.
+
+#### `DesignerShell.confirm(title, text, o)`
+
+A question on the shell's dialog, answered by a button: true for the first (`yes`), false for the second (`no`), for Escape, and for the dialog closing any other way (the asker is never left waiting). The focus goes to `no`, the safe answer.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `title` | `string` |  |
+| `text` | `string` |  |
+| `[o]` | `{yes?: string, no?: string}` | the words of the two buttons |
+
+Returns `Promise&lt;boolean&gt;`.
 
 #### `DesignerShell.closeDialog()`
 

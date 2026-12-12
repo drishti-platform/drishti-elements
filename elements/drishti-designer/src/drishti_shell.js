@@ -503,6 +503,26 @@ export class DesignerShell {
   }
 
   /**
+   * A question on the shell's dialog, answered by a button: true for the first (`yes`), false for the second (`no`), for Escape, and
+   * for the dialog closing any other way (the asker is never left waiting). The focus goes to `no`, the safe answer.
+   * @param {string} title
+   * @param {string} text
+   * @param {{yes?: string, no?: string}} [o] the words of the two buttons
+   * @returns {Promise<boolean>}
+   */
+  confirm(title, text, o) {
+    const w = Object.assign({ yes: 'OK', no: 'Cancel' }, o), doc = this.doc;
+    return new Promise((resolve) => {
+      let answer = false;
+      const yes = h(doc, 'button', { cls: 'dd-btn dd-primary', text: w.yes, attrs: { type: 'button', 'data-confirm-yes': '' }, on: { click: () => { answer = true; this.closeDialog(); } } });
+      const no = h(doc, 'button', { cls: 'dd-btn', text: w.no, attrs: { type: 'button', 'data-confirm-no': '' }, on: { click: () => { answer = false; this.closeDialog(); } } });
+      this.dlg.addEventListener('close', () => resolve(answer), { once: true });
+      this.dialog(title, h(doc, 'div', { cls: 'dd-form', attrs: { 'data-confirm': '' } }, [h(doc, 'p', { text }), h(doc, 'p', {}, [no, yes])]));
+      no.focus();
+    });
+  }
+
+  /**
    * Closes the dialog (the focus goes back where it was).
    * @returns {void}
    */
