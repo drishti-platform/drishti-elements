@@ -259,6 +259,7 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 
 /* the kinds of charts: a chart and its data table; bars and a gauge as elements */
 .dv-chart { width: 100%; height: calc(var(--dv-rows, 9) * var(--dv-row)); min-height: 180px; }
+.dv-report-chart { width: 100%; height: calc(var(--dv-rows, 9) * var(--dv-row)); min-height: 180px; }      /* a chart the report part draws (a ViewModel chart panel): it has a height of its own (an engine on an empty box draws at 0) */
 .dv-chart-off { color: var(--d-muted); padding: var(--d-sp-8) 0; }
 .dv-data { margin-top: var(--d-sp-4); font-size: var(--d-fs-12); }
 .dv-legend { display: flex; flex-wrap: wrap; gap: var(--d-sp-4) var(--d-sp-10); margin: var(--d-sp-4) 0 0; padding: 0; list-style: none; color: var(--d-muted); font-size: var(--d-fs-12); }

@@ -277,6 +277,7 @@
       if (k === 'line' || k === 'area') {
         return list(d.x).map((x, i) => ({ set: list(d.set)[i] || null, on: list(d.on)[i] || null, ev: list(d.ev)[i] }));
       }
+      if (k === 'host') { return list(d.options && d.options.marks).filter(isObject); }          // a host panel's own marks (contract 1.5: options.marks, each with the server's set and on)
       if (k === 'metric' || k === 'gauge' || k === 'kv' || k === 'status') { return [d]; }
       return [];
     }
@@ -1852,9 +1853,16 @@
       if (y.some((m) => m && m.agg)) {
         const groups = new Map();
         rows.forEach((r) => {
-          const k = (q.x ? String(r[q.x]) : '') + SEP + (q.by ? String(r[q.by]) : '');
+          const k = (q.x ? String(r[q.x]) : '') + SEP + (q.by ? String(r[q.by]) : '') + SEP + (q.split ? String(r[q.split]) : '');
           let g = groups.get(k);
-          if (!g) { g = { row: {}, members: [] }; if (q.x) { g.row[q.x] = r[q.x]; } if (q.by) { g.row[q.by] = r[q.by]; } groups.set(k, g); }
+          if (!g) {
+            g = { row: {}, members: [] };
+            if (q.x) { g.row[q.x] = r[q.x]; }
+            if (q.by) { g.row[q.by] = r[q.by]; }
+            if (q.split) { g.row[q.split] = r[q.split]; }
+            (q.carry || []).forEach((f) => { if (!(f in g.row)) { g.row[f] = r[f]; } });          // a field the server wrote per mark (its tone, whether it is selected): the first member's
+            groups.set(k, g);
+          }
           g.members.push(r);
         });
         out = Array.from(groups.values()).map((g) => {

@@ -48,7 +48,7 @@
     "makers": {
       "file": "drishti_views-makers.js",
       "budget": {
-        "js": 61000
+        "js": 65000
       },
       "alias": [
         "drishti-views-makers"

@@ -5,7 +5,7 @@
   "entry": "src/drishti_index.js",
   "requires": [],
   "budget": {
-    "js": 60000
+    "js": 62000
   },
   "indexOrder": 9,
   "since": "3.7.0"

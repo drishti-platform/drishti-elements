@@ -159,6 +159,10 @@
       const s = env.selected && env.selected.visual === spec.id ? env.selected.values.map(String) : [];
       return s.length ? new Set(s) : null;
     }
+    function toneOf(spec, env, tb) {
+      const i = spec.tone ? tb.at(spec.tone) : -1;
+      return i < 0 || !env.toneColour ? () => null : (row) => (row && typeof row[i] === 'string' ? env.toneColour(row[i]) : null);
+    }
     const empty = (text) => ({ empty: text || REPORT_NO_DATA });
     function category(spec, res, env) {
       const f = spec.format || {};
@@ -174,6 +178,7 @@
       const fixed = typeof f.colour === 'string' && HEX.test(f.colour) ? f.colour : null;
       const count = s.series.length;
       const secondary = type === 'combo' ? new Set(spec.wells.secondary || []) : new Set();
+      const toneColour = toneOf(spec, env, s.tb);
       const styler = percent || !env.styler ? null : env.styler(s.tb);
       const axisField = s.axis;
       const every = labelEvery(f, s.cats.length);
@@ -184,7 +189,7 @@
         const rows = s.tb.rows;
         const data = sr.values.map((v, i) => {
           const row = rows.find((r) => String(r[s.tb.at(axisField)]) === String(s.cats[i])) || null;
-          const cond = styler ? styler.point(sr.measure, v, row) || styler.point(axisField, s.cats[i], row) : null;
+          const cond = (styler ? styler.point(sr.measure, v, row) || styler.point(axisField, s.cats[i], row) : null) || (secondary.has(sr.measure) ? null : toneColour(row));
           const faded = (sel && !sel.has(String(s.cats[i]))) || !!hl;
           return { value: v, itemStyle: { color: cond || base, opacity: faded ? 0.35 : 1 } };
         });
@@ -278,7 +283,9 @@
       const sel = selectedSet(env, spec);
       const sr = s.series[0];
       const total = sr.values.reduce((a, v) => a + (typeof v === 'number' ? Math.max(v, 0) : 0), 0);
-      const data = s.labels.map((l, i) => ({ name: l, value: sr.values[i], itemStyle: Object.assign({ opacity: sel && !sel.has(String(s.cats[i])) ? 0.35 : 1 }, seriesColour(f, l, l) ? { color: seriesColour(f, l, l) } : {}) }));
+      const toneColour = toneOf(spec, env, s.tb), ai = s.tb.at(s.axis);
+      const colourOf = (l, i) => toneColour(s.tb.rows.find((r) => String(r[ai]) === String(s.cats[i]))) || seriesColour(f, l, l);
+      const data = s.labels.map((l, i) => ({ name: l, value: sr.values[i], itemStyle: Object.assign({ opacity: sel && !sel.has(String(s.cats[i])) ? 0.35 : 1 }, colourOf(l, i) ? { color: colourOf(l, i) } : {}) }));
       const lab = { percent: '{d}%', value: (p) => env.compact(p.value), name: '{b}', 'name-percent': '{b}: {d}%' }[f.labelStyle || 'name-percent'];
       const option = reportBase(spec, env, {
         legend: f.legend !== 'none', extra: {
@@ -443,12 +450,13 @@
       if (!s.cats.length) { return empty(); }
       const sr = s.series[0];
       const sel = selectedSet(env, spec);
-      const data = s.labels.map((l, i) => ({ name: l, value: typeof sr.values[i] === 'number' ? sr.values[i] : 0, itemStyle: { opacity: sel && !sel.has(String(s.cats[i])) ? 0.35 : 1 } }));
+      const toneColour = toneOf(spec, env, s.tb), ai = s.tb.at(s.axis);
+      const data = s.labels.map((l, i) => { const c = toneColour(s.tb.rows.find((r) => String(r[ai]) === String(s.cats[i]))); return { name: l, value: typeof sr.values[i] === 'number' ? sr.values[i] : 0, itemStyle: Object.assign({ opacity: sel && !sel.has(String(s.cats[i])) ? 0.35 : 1 }, c ? { color: c } : {}) }; });
       const t = env.t;
       const option = reportBase(spec, env, {
         legend: false, extra: {
           tooltip: Object.assign(tipOf(spec, env), { trigger: 'item', formatter: (p) => p.name + ': ' + fmtOf(env, s.tb, sr.measure)(p.value) }),
-          series: [{ type: 'funnel', sort: 'descending', left: '4%', right: '4%', top: 8, bottom: 8, gap: 2, data,
+          series: [{ type: 'funnel', sort: f.sort === 'none' ? 'none' : 'descending', left: '4%', right: '4%', top: 8, bottom: 8, gap: 2, data,
             label: { show: f.labels !== false, color: t.ink, fontSize: 11, position: 'inside', formatter: (p) => p.name + '  ' + env.compact(p.value) }, itemStyle: { borderColor: t.surface, borderWidth: 1 } }]
         }
       });
@@ -490,7 +498,7 @@
       const boxes = tb.rows.map((r) => [r[1], r[2], r[3], r[4], r[5]]);
       const outliers = [];
       tb.rows.forEach((r, i) => String(r[7] || '').split(',').map((x) => x.trim()).filter((x) => x !== '' && !isNaN(Number(x))).forEach((x) => outliers.push([i, Number(x)])));
-      const sel = selectedSet(env, spec);
+      const sel = selectedSet(env, spec), toneColour = toneOf(spec, env, tb);
       const option = reportBase(spec, env, {
         legend: false, extra: {
           xAxis: Object.assign({ type: 'category', data: names, boundaryGap: true }, reportAxis(t)),
@@ -498,20 +506,39 @@
           tooltip: Object.assign(tipOf(spec, env), { trigger: 'item', formatter: (p) => {
             if (p.seriesType === 'scatter') { return names[p.value[0]] + '\noutlier ' + F(p.value[1]); }
             const r = tb.rows[p.dataIndex];
-            return String(r[0]) + '\nmax ' + F(r[5]) + '\nQ3 ' + F(r[4]) + '\nmedian ' + F(r[3]) + '\nQ1 ' + F(r[2]) + '\nmin ' + F(r[1]) + '\nn ' + r[6];
+            return String(r[0]) + '\nmax ' + F(r[5]) + '\nQ3 ' + F(r[4]) + '\nmedian ' + F(r[3]) + '\nQ1 ' + F(r[2]) + '\nmin ' + F(r[1]) + (r.length > 6 ? '\nn ' + r[6] : '');
           } }),
           series: [
-            { type: 'boxplot', data: boxes.map((b, i) => ({ value: b, itemStyle: { opacity: sel && !sel.has(names[i]) ? 0.35 : 1 } })), itemStyle: { color: t['surface-2'] || t.surface, borderColor: env.palette[0], borderWidth: 2 }, boxWidth: ['20%', '60%'] },
+            { type: 'boxplot', data: boxes.map((b, i) => Object.assign({ value: b, itemStyle: Object.assign({ opacity: sel && !sel.has(names[i]) ? 0.35 : 1 }, toneColour(tb.rows[i]) ? { borderColor: toneColour(tb.rows[i]) } : {}) })), itemStyle: { color: t['surface-2'] || t.surface, borderColor: env.palette[0], borderWidth: 2 }, boxWidth: ['20%', '60%'] },
             { type: 'scatter', data: outliers, symbolSize: 6, itemStyle: { color: env.palette[1] || env.palette[0] } }
           ]
         }
       });
-      const items = names.map((n, i) => ({ value: tb.rows[i][0], label: n, text: n + ': median ' + F(tb.rows[i][3]) + ', ' + F(tb.rows[i][1]) + ' to ' + F(tb.rows[i][5]) + ', ' + tb.rows[i][6] + ' members' }));
+      const items = names.map((n, i) => ({ value: tb.rows[i][0], label: n, text: n + ': median ' + F(tb.rows[i][3]) + ', ' + F(tb.rows[i][1]) + ' to ' + F(tb.rows[i][5]) + (tb.rows[i].length > 6 ? ', ' + tb.rows[i][6] + ' members' : '') }));
       return { option, marks: { field: field && tb.names[0] === field ? field : null, items: field ? items : [], byName: (n) => (field ? items.find((q) => q.label === n) : null) } };
+    }
+    function calendar(spec, res, env) {
+      const tb = reportTable(res);
+      const xf = (spec.wells.axis || [])[0], m = (spec.wells.values || [])[0];
+      const xi = tb.at(xf), mi = tb.at(m), t = env.t;
+      const days = tb.rows.filter((r) => typeof r[xi] === 'string' && /^\d{4}-\d{2}-\d{2}/.test(r[xi])).map((r) => [String(r[xi]).slice(0, 10), r[mi], r]);
+      if (!days.length) { return empty(); }
+      const dates = days.map((d) => d[0]).sort(), sel = selectedSet(env, spec);
+      const nums = days.map((d) => d[1]).filter((v) => typeof v === 'number');
+      const F = (v) => env.fmt(v, env.numFmt(m), tb.isMasked(m));
+      const option = reportBase(spec, env, { legend: false, extra: {
+        tooltip: Object.assign(tipOf(spec, env), { formatter: (p) => p.value[0] + ': ' + F(p.value[1]) }),
+        visualMap: { min: Math.min(0, ...nums), max: Math.max(1, ...nums), calculable: false, orient: 'horizontal', left: 'center', bottom: 0, inRange: { color: [t['surface-2'] || t.surface, t.link] }, textStyle: { color: t.muted, fontSize: 10 } },
+        calendar: { range: [dates[0], dates[dates.length - 1]], top: 24, left: 36, right: 12, bottom: 40, cellSize: ['auto', 14], itemStyle: { borderWidth: 1, borderColor: t.border }, splitLine: { lineStyle: { color: t.border } },
+          yearLabel: { color: t.muted, fontSize: 10 }, monthLabel: { color: t.muted, fontSize: 10 }, dayLabel: { color: t.muted, fontSize: 10, firstDay: 1 } },
+        series: [{ type: 'heatmap', coordinateSystem: 'calendar', data: days.map((d) => ({ value: [d[0], d[1]], itemStyle: sel && !sel.has(d[0]) ? { opacity: 0.35 } : undefined })) }]
+      } });
+      const items = days.map((d) => ({ value: d[0], label: d[0], text: d[0] + ': ' + F(d[1]) }));
+      return { option, marks: { field: xf, items, byName: (n) => items.find((q) => q.label === n) } };
     }
     const splitOr = (spec, res, env) => ((spec.wells.split || []).length ? multiples(spec, res, env) : category(spec, res, env));
     const KINDS = { 'live-chart': rolling, bar: splitOr, column: splitOr, line: splitOr, area: splitOr, combo: category, pie, donut: pie, waterfall, treemap, heatmap, scatter,
-      bubble: scatter, funnel, histogram, box, gauge };
+      bubble: scatter, funnel, histogram, box, gauge, calendar };
     const REPORT_CHART_KINDS = Object.freeze(Object.keys(KINDS).concat(['map']));
     function reportOption(spec, res, env) {
       const fn = KINDS[spec.type];
@@ -669,7 +696,9 @@
     function drawReport(host, spec, res, env) {
       if (spec.type === 'map') { return reportMap(host, spec, res, env); }
       const built = reportOption(spec, res, env);
-      if (!built) { return null; }
+      return built ? drawBuilt(host, spec, built, env) : null;
+    }
+    function drawBuilt(host, spec, built, env) {
       if (built.empty) { return reportNote(host, built.empty, env); }
       const handle = mountReport(host, built, spec, env);
       const box = host.querySelector(':scope > .' + clsOf(env, 'chart').split(' ')[0]);
@@ -962,12 +991,72 @@
       });
       return base;
     }
-    return { "reportNote": reportNote, "OptionChart": OptionChart, "drawOption": drawOption, "mountReport": mountReport, "drawReport": drawReport, "sparkline": sparkline, "reportMap": reportMap, "pythonOption": pythonOption, "measureBarsOption": measureBarsOption, "tableChartPalette": tableChartPalette, "tableChartOption": tableChartOption, "REPORT_CHART_KINDS": __m["src/drishti_chart-report-kinds.js"].REPORT_CHART_KINDS, "REPORT_NO_DATA": __m["src/drishti_chart-report-kinds.js"].REPORT_NO_DATA, "reportTable": __m["src/drishti_chart-report-kinds.js"].reportTable, "reportSeries": __m["src/drishti_chart-report-kinds.js"].reportSeries, "reportMarks": __m["src/drishti_chart-report-kinds.js"].reportMarks, "reportOption": __m["src/drishti_chart-report-kinds.js"].reportOption, "reportBase": __m["src/drishti_chart-report-kinds.js"].reportBase, "reportAxis": __m["src/drishti_chart-report-kinds.js"].reportAxis, "reportBrush": __m["src/drishti_chart-report-kinds.js"].reportBrush, "sparklineOption": __m["src/drishti_chart-report-kinds.js"].sparklineOption, "valueAxisFormat": __m["src/drishti_chart-report-kinds.js"].valueAxisFormat, "categoryAxisFormat": __m["src/drishti_chart-report-kinds.js"].categoryAxisFormat, "labelEvery": __m["src/drishti_chart-report-kinds.js"].labelEvery, "labelPosition": __m["src/drishti_chart-report-kinds.js"].labelPosition, "percentOf": __m["src/drishti_chart-report-kinds.js"].percentOf, "seriesColour": __m["src/drishti_chart-report-kinds.js"].seriesColour };
+    return { "reportNote": reportNote, "OptionChart": OptionChart, "drawOption": drawOption, "mountReport": mountReport, "drawReport": drawReport, "drawBuilt": drawBuilt, "sparkline": sparkline, "reportMap": reportMap, "pythonOption": pythonOption, "measureBarsOption": measureBarsOption, "tableChartPalette": tableChartPalette, "tableChartOption": tableChartOption, "REPORT_CHART_KINDS": __m["src/drishti_chart-report-kinds.js"].REPORT_CHART_KINDS, "REPORT_NO_DATA": __m["src/drishti_chart-report-kinds.js"].REPORT_NO_DATA, "reportTable": __m["src/drishti_chart-report-kinds.js"].reportTable, "reportSeries": __m["src/drishti_chart-report-kinds.js"].reportSeries, "reportMarks": __m["src/drishti_chart-report-kinds.js"].reportMarks, "reportOption": __m["src/drishti_chart-report-kinds.js"].reportOption, "reportBase": __m["src/drishti_chart-report-kinds.js"].reportBase, "reportAxis": __m["src/drishti_chart-report-kinds.js"].reportAxis, "reportBrush": __m["src/drishti_chart-report-kinds.js"].reportBrush, "sparklineOption": __m["src/drishti_chart-report-kinds.js"].sparklineOption, "valueAxisFormat": __m["src/drishti_chart-report-kinds.js"].valueAxisFormat, "categoryAxisFormat": __m["src/drishti_chart-report-kinds.js"].categoryAxisFormat, "labelEvery": __m["src/drishti_chart-report-kinds.js"].labelEvery, "labelPosition": __m["src/drishti_chart-report-kinds.js"].labelPosition, "percentOf": __m["src/drishti_chart-report-kinds.js"].percentOf, "seriesColour": __m["src/drishti_chart-report-kinds.js"].seriesColour };
+  })();
+  /* ---- src/drishti_chart-report-panel.js ---- */
+  __m["src/drishti_chart-report-panel.js"] = (function () {
+    var isMasked = __lib("drishti-values").isMasked;
+    var reportOption = __m["src/drishti_chart-report-kinds.js"].reportOption;
+    var drawBuilt = __m["src/drishti_chart-report.js"].drawBuilt;
+    const PANEL_REPORT_TYPES = Object.freeze(['bar', 'line', 'area', 'pie', 'donut', 'heatmap', 'combo', 'funnel', 'box', 'calendar']);
+    const list = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
+    const field = (m) => (m && typeof m === 'object' ? m.field : m);
+    function viaReport(d) {
+      const t = d.type || 'bar';
+      return PANEL_REPORT_TYPES.indexOf(t) >= 0 && (t !== 'heatmap' || !!d.by) && list(d.y).length > 0;
+    }
+    function reportType(d) {
+      const t = d.type || 'bar';
+      return t === 'bar' && d.horizontal !== true ? 'column' : t;
+    }
+    function panelVisual(d, rows, o) {
+      o = o || {};
+      const type = d.type || 'bar', y = list(d.y).map(field).filter(Boolean), second = list(d.secondary).map(field).filter(Boolean);
+      const values = type === 'box' ? [y[2] || y[0]] : type === 'funnel' || type === 'calendar' ? y.slice(0, 1) : y;
+      const wells = { axis: d.x ? [d.x] : [], legend: d.by && type !== 'funnel' ? [d.by] : [], values, split: d.split ? [d.split] : [], secondary: type === 'combo' ? second : [] };
+      const names = [];
+      const add = (n) => { if (n && names.indexOf(n) < 0) { names.push(n); } };
+      [d.x, d.by, d.split].forEach(add);
+      (type === 'box' ? y.slice(0, 5) : values.concat(wells.secondary)).forEach(add);
+      [d.highlight, d.toneBy, d.selected].forEach(add);
+      const at = (n) => names.indexOf(n);
+      const masked = new Set(), reasons = {};
+      const table = rows.map((r) => names.map((n) => {
+        const v = r[n];
+        if (isMasked(v)) { masked.add(n); if (v.reason) { reasons[n] = v.reason; } return null; }
+        return v === undefined ? null : v;
+      }));
+      const meta = masked.size ? { masked: Array.from(masked), maskReasons: reasons } : {};
+      const res = { columns: names.map((n) => ({ name: n })), rows: table, meta };
+      if (d.highlight && at(d.highlight) >= 0 && values.length) {              // the part of the first figure that belongs to the linked selection, over the faded whole
+        const hi = at(d.highlight), mi = at(values[0]);
+        res.highlight = { columns: res.columns, rows: table.map((r) => names.map((n, i) => (i === mi ? r[hi] : wells.secondary.indexOf(n) >= 0 || values.indexOf(n) >= 0 ? null : r[i]))), meta };
+      }
+      const format = { stacked: d.stack === 'sum', percent: d.stack === 'percent', axisTitles: { x: d.xLabel || '', y: d.yLabel || '' }, sort: type === 'funnel' ? 'none' : undefined, labels: type === 'funnel' ? true : undefined };
+      const spec = { id: o.id || 'chart', type: reportType(d), title: o.title || '', wells, format, tone: d.toneBy || undefined };
+      let selected = null;
+      if (d.selected && at(d.selected) >= 0 && d.x && at(d.x) >= 0) {
+        const si = at(d.selected), xi = at(d.x);
+        const keys = table.filter((r) => r[si] === true || r[si] === 'true' || r[si] === 1).map((r) => String(r[xi]));
+        if (keys.length) { selected = { visual: spec.id, values: keys }; }
+      }
+      return { spec, res, selected };
+    }
+    function panelOption(d, rows, env, o) {
+      const v = panelVisual(d, rows, o);
+      return reportOption(v.spec, v.res, v.selected ? Object.assign({}, env, { selected: v.selected }) : env);
+    }
+    function drawPanel(host, d, rows, env, o) {
+      const v = panelVisual(d, rows, o), e = v.selected ? Object.assign({}, env, { selected: v.selected }) : env;
+      const built = reportOption(v.spec, v.res, e);
+      return built ? drawBuilt(host, v.spec, built, e) : null;
+    }
+    return { "PANEL_REPORT_TYPES": PANEL_REPORT_TYPES, "viaReport": viaReport, "panelVisual": panelVisual, "panelOption": panelOption, "drawPanel": drawPanel };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return Object.assign({}, __m["src/drishti_chart-report.js"], {  });
+    return Object.assign({}, __m["src/drishti_chart-report.js"], { "PANEL_REPORT_TYPES": __m["src/drishti_chart-report-panel.js"].PANEL_REPORT_TYPES, "viaReport": __m["src/drishti_chart-report-panel.js"].viaReport, "panelVisual": __m["src/drishti_chart-report-panel.js"].panelVisual, "panelOption": __m["src/drishti_chart-report-panel.js"].panelOption, "drawPanel": __m["src/drishti_chart-report-panel.js"].drawPanel });
   })();
   return Object.freeze(Object.assign({ library: "drishti-chart-report", version: "3.9.0" }, __m["src/drishti_index.js"]));
 });

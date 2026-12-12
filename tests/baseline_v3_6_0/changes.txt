@@ -144,3 +144,5 @@ elements/drishti-events/src/drishti_shared-hub.js   # i10b item 24: no silent ca
 elements/drishti-events/src/drishti_subscription.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface says why 3D did not draw
 elements/drishti-core/src/drishti_link.js   # i10b linked and live S1: linkGrid takes the page's coordinator (an option) and sends the selection to it
 elements/drishti-inputs/src/drishti_filter-bar.js   # i10b linked and live S1: the filter bar sends its model to the page's coordinator when given one
+elements/drishti-chart/src/drishti_chart-report-kinds.js   # i10b chart17: the calendar kind, the server's tone colours, the funnel's order and the box without a count (the one option builder of a chart panel)
+elements/drishti-views/src/drishti_views-data.js   # i10b chart17: derive keeps the split value and the fields the server wrote per mark (tone, selected)

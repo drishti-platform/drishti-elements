@@ -3,8 +3,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ajsinha.github.io/drishti-rachana/spec/1/viewmodel.schema.json",
   "title": "ViewModel",
-  "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.6: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; 1.3 appended a mask's reason, the host's reason words, panel notices and the as-of point with historical; 1.4 the flow kinds; 1.5 pages, arguments, overlays and the kinds group, prose, image and alert; 1.6 a live table's paint rate, tail and flash, the state of its feed and a grid's row model; version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
-  "x-contract": "1.6",
+  "description": "The JSON a Rachana runtime returns for every screen (contract 1.x, now 1.7: 1.1 appended datasets, the kinds grid, tree and chart, map points and the rows patch to 1.0; 1.2 appended state, events and effects, the form panel and action buttons; 1.3 appended a mask's reason, the host's reason words, panel notices and the as-of point with historical; 1.4 the flow kinds; 1.5 pages, arguments, overlays and the kinds group, prose, image and alert; 1.6 a live table's paint rate, tail and flash, the state of its feed and a grid's row model; 1.7 a panel's interact, asOf and entry (linked brushing and the page clock); version 1 keeps the reference implementation's field names). $defs.Frame is a frame event of the live stream. TRANSCRIBED BY READING from the reference implementation's Java records (Drishti engine/view/ViewModel, PanelData, ViewModelSchema; engine/live/Frame, Patch); REPLACED by the generated schema in R0 step H4. Each definition's x-java names its record and x-include its Jackson inclusion (ALWAYS: every component written, reference types nullable; NON_NULL, NON_DEFAULT, NON_EMPTY: components left out when null, default or empty, never null).",
+  "x-contract": "1.7",
   "x-status": "draft: transcribed by reading; replaced by the generated schema in R0 step H4",
   "$ref": "#/$defs/ViewModel",
   "$defs": {
@@ -191,7 +191,7 @@
         "contract"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#ViewModel",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#ViewModel",
       "x-include": "NON_NULL"
     },
     "Frame": {
@@ -251,7 +251,7 @@
         "p99Ms"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/live/Frame.java#Frame",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/live/Frame.java#Frame",
       "x-include": "ALWAYS"
     },
     "Bar": {
@@ -330,7 +330,7 @@
         "tone"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Bar",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Bar",
       "x-include": "ALWAYS"
     },
     "Bars": {
@@ -354,7 +354,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Bars",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Bars",
       "x-include": "NON_NULL"
     },
     "Bin": {
@@ -406,7 +406,7 @@
         "label"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Bin",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Bin",
       "x-include": "ALWAYS"
     },
     "Candle": {
@@ -515,7 +515,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Candle",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Candle",
       "x-include": "NON_NULL"
     },
     "Candles": {
@@ -559,7 +559,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Candles",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Candles",
       "x-include": "NON_NULL"
     },
     "Cell": {
@@ -638,7 +638,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#Cell",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#Cell",
       "x-include": "NON_DEFAULT"
     },
     "Chart": {
@@ -744,7 +744,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Chart",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Chart",
       "x-include": "NON_NULL"
     },
     "ControlView": {
@@ -838,10 +838,15 @@
           },
           "description": "the control's effect lists (I1): change to the effects a painter runs when the reader picks a new value, evaluated over the screen; an effect that reads the event (event) takes the new value; absent when it has none (contract 1.2)",
           "x-since": "1.2"
+        },
+        "page": {
+          "type": "string",
+          "description": "the one page the control belongs to (language 1.7, SPEC 2.14.5): it reaches that page's panels only and is shown on that page only; absent for a control of every page (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#ControlView",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#ControlView",
       "x-include": "NON_EMPTY"
     },
     "Edge": {
@@ -862,7 +867,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Edge",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Edge",
       "x-include": "NON_NULL"
     },
     "Event": {
@@ -916,7 +921,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Event",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Event",
       "x-include": "NON_NULL"
     },
     "Fields": {
@@ -963,7 +968,7 @@
         "fields"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Fields",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Fields",
       "x-include": "ALWAYS"
     },
     "Gauge": {
@@ -1043,7 +1048,7 @@
         "label"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Gauge",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Gauge",
       "x-include": "ALWAYS"
     },
     "GeoLink": {
@@ -1071,7 +1076,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#GeoLink",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#GeoLink",
       "x-include": "NON_NULL"
     },
     "GeoMap": {
@@ -1123,7 +1128,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#GeoMap",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#GeoMap",
       "x-include": "NON_NULL"
     },
     "GeoShade": {
@@ -1151,7 +1156,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#GeoShade",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#GeoShade",
       "x-include": "NON_NULL"
     },
     "Graph": {
@@ -1212,7 +1217,7 @@
         "more"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Graph",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Graph",
       "x-include": "ALWAYS"
     },
     "Histogram": {
@@ -1251,7 +1256,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Histogram",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Histogram",
       "x-include": "NON_NULL"
     },
     "KeyView": {
@@ -1290,7 +1295,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#KeyView",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#KeyView",
       "x-include": "NON_NULL"
     },
     "Level": {
@@ -1343,7 +1348,7 @@
         "numeric"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Level",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Level",
       "x-include": "ALWAYS"
     },
     "LinkItem": {
@@ -1420,7 +1425,7 @@
         "status"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#LinkItem",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#LinkItem",
       "x-include": "ALWAYS"
     },
     "LinkView": {
@@ -1467,7 +1472,7 @@
         "mnemonic"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#LinkView",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#LinkView",
       "x-include": "ALWAYS"
     },
     "Links": {
@@ -1493,7 +1498,7 @@
         "links"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Links",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Links",
       "x-include": "ALWAYS"
     },
     "Marker": {
@@ -1552,7 +1557,7 @@
         "tone"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Marker",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Marker",
       "x-include": "ALWAYS"
     },
     "Metric": {
@@ -1632,7 +1637,7 @@
         "caption"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Metric",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Metric",
       "x-include": "ALWAYS"
     },
     "Node": {
@@ -1665,7 +1670,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Node",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Node",
       "x-include": "NON_NULL"
     },
     "Opt": {
@@ -1700,7 +1705,7 @@
         "label"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#Opt",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#Opt",
       "x-include": "ALWAYS"
     },
     "PanelCompute": {
@@ -1743,7 +1748,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#PanelCompute",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#PanelCompute",
       "x-include": "NON_NULL"
     },
     "PanelData": {
@@ -1880,7 +1885,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#PanelProvenance",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#PanelProvenance",
       "x-include": "NON_NULL"
     },
     "PanelView": {
@@ -2057,6 +2062,21 @@
           "type": "object",
           "description": "a named region of the page ({role: navigation|region|form|search, label}, SPEC 2.11.22): the painter draws the element or role and the accessible name; left out when the panel is not one (contract 1.5)",
           "x-since": "1.5"
+        },
+        "interact": {
+          "type": "object",
+          "description": "how the panel joins the page's linked brushing ({as: filter|highlight|none, brush?: pick|x, by?: [fields], group?, to?: {panel id: filter|highlight|none}, combine?: single}, SPEC 2.15.2): the one resolved mapping of the page's word and the panel's own; left out for a panel the Sutra does not link (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "asOf": {
+          "type": "string",
+          "description": "the page clock the table the panel reads follows (SPEC 2.15.3): follow, fixed or a date; left out when the entry wrote no as-of (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "entry": {
+          "type": "string",
+          "description": "the name of the data: entry the panel's rows come from (rows: $.<entry>; for a panel with wells, its own lowered entry), SPEC 2.15.4; written only on a panel that carries interact or asOf (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "required": [
@@ -2064,7 +2084,7 @@
         "kind"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#PanelView",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#PanelView",
       "x-include": "NON_NULL",
       "allOf": [
         {
@@ -3163,7 +3183,7 @@
         "op"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/live/Patch.java#Patch",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/live/Patch.java#Patch",
       "x-include": "NON_NULL"
     },
     "Pivot": {
@@ -3246,7 +3266,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Pivot",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Pivot",
       "x-include": "NON_NULL"
     },
     "PivotRow": {
@@ -3299,7 +3319,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#PivotRow",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#PivotRow",
       "x-include": "NON_NULL"
     },
     "Point": {
@@ -3386,7 +3406,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Point",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Point",
       "x-include": "NON_NULL"
     },
     "Provenance": {
@@ -3539,7 +3559,7 @@
         "maskedPanels"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#Provenance",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#Provenance",
       "x-include": "ALWAYS"
     },
     "Ref": {
@@ -3574,7 +3594,7 @@
         "id"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#Ref",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#Ref",
       "x-include": "ALWAYS"
     },
     "RefreshView": {
@@ -3595,7 +3615,7 @@
         "userCanPause"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#RefreshView",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#RefreshView",
       "x-include": "ALWAYS"
     },
     "Row": {
@@ -3689,7 +3709,7 @@
         "path"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Row",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Row",
       "x-include": "ALWAYS"
     },
     "Scatter": {
@@ -3728,7 +3748,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Scatter",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Scatter",
       "x-include": "NON_NULL"
     },
     "SelectView": {
@@ -3778,7 +3798,7 @@
         "filter"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#SelectView",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#SelectView",
       "x-include": "ALWAYS"
     },
     "StateView": {
@@ -3825,7 +3845,7 @@
         "reads"
       ],
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/ViewModel.java#StateView",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/ViewModel.java#StateView",
       "x-include": "ALWAYS",
       "x-since": "1.2"
     },
@@ -3901,7 +3921,7 @@
         "tone"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Series",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Series",
       "x-include": "ALWAYS"
     },
     "ShadeItem": {
@@ -3948,7 +3968,7 @@
         "text"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#ShadeItem",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#ShadeItem",
       "x-include": "ALWAYS"
     },
     "Step": {
@@ -4057,7 +4077,7 @@
         "total"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Step",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Step",
       "x-include": "ALWAYS"
     },
     "Surface": {
@@ -4195,7 +4215,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Surface",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Surface",
       "x-include": "NON_NULL"
     },
     "Tab": {
@@ -4245,7 +4265,7 @@
         "fields"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Tab",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Tab",
       "x-include": "ALWAYS"
     },
     "Table": {
@@ -4324,7 +4344,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Table",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Table",
       "x-include": "NON_NULL"
     },
     "Tabs": {
@@ -4365,7 +4385,7 @@
         "tabs"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Tabs",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Tabs",
       "x-include": "ALWAYS"
     },
     "Text": {
@@ -4388,7 +4408,7 @@
         "text"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Text",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Text",
       "x-include": "ALWAYS"
     },
     "Timeline": {
@@ -4424,7 +4444,7 @@
         "more"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Timeline",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Timeline",
       "x-include": "ALWAYS"
     },
     "TitleView": {
@@ -4471,7 +4491,7 @@
         "with"
       ],
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#TitleView",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#TitleView",
       "x-include": "ALWAYS"
     },
     "Tone": {
@@ -4505,7 +4525,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/PanelData.java#Waterfall",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/PanelData.java#Waterfall",
       "x-include": "NON_NULL"
     },
     "Wire": {
@@ -4563,7 +4583,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishti/engine/view/ViewModel.java#Wire",
+      "x-java": "kernel/drishti-engine/src/main/java/com/ash/drishtiplatform/framework/engine/view/ViewModel.java#Wire",
       "x-include": "NON_EMPTY"
     },
     "Dataset": {
@@ -4683,7 +4703,7 @@
         "name"
       ],
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/ViewModel.java#DataField",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/ViewModel.java#DataField",
       "x-include": "NON_DEFAULT",
       "x-since": "1.1"
     },
@@ -4701,7 +4721,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/ViewModel.java#ArrowRef",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/ViewModel.java#ArrowRef",
       "x-include": "NON_DEFAULT",
       "x-since": "1.1"
     },
@@ -4744,7 +4764,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/ViewModel.java#PagesRef",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/ViewModel.java#PagesRef",
       "x-include": "NON_DEFAULT",
       "x-since": "1.1"
     },
@@ -4758,7 +4778,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/ViewModel.java#ServerRef",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/ViewModel.java#ServerRef",
       "x-include": "NON_DEFAULT",
       "x-since": "1.1"
     },
@@ -4821,7 +4841,7 @@
         "dataset"
       ],
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/PanelData.java#Grid",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/PanelData.java#Grid",
       "x-include": "NON_DEFAULT",
       "x-since": "1.1"
     },
@@ -4883,7 +4903,7 @@
         "field"
       ],
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/PanelData.java#GridColumn",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/PanelData.java#GridColumn",
       "x-include": "NON_DEFAULT",
       "x-since": "1.1"
     },
@@ -4904,7 +4924,7 @@
         "field"
       ],
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/PanelData.java#SortKey",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/PanelData.java#SortKey",
       "x-include": "NON_DEFAULT",
       "x-since": "1.1"
     },
@@ -4935,7 +4955,7 @@
         }
       },
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/PanelData.java#GridPivot",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/PanelData.java#GridPivot",
       "x-include": "NON_DEFAULT",
       "x-since": "1.1"
     },
@@ -4973,7 +4993,7 @@
         "field"
       ],
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/PanelData.java#Measure",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/PanelData.java#Measure",
       "x-include": "NON_DEFAULT",
       "x-since": "1.1"
     },
@@ -5027,7 +5047,7 @@
         "node"
       ],
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/PanelData.java#Tree",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/PanelData.java#Tree",
       "x-include": "NON_DEFAULT",
       "x-since": "1.1"
     },
@@ -5048,9 +5068,13 @@
             "pie",
             "donut",
             "heatmap",
-            "histogram"
+            "histogram",
+            "combo",
+            "funnel",
+            "box",
+            "calendar"
           ],
-          "description": "bar, line, area, scatter, pie, donut, heatmap or histogram"
+          "description": "bar, line, area, scatter, pie, donut, heatmap, histogram or, from contract 1.7, combo, funnel, box or calendar"
         },
         "x": {
           "type": "string",
@@ -5093,6 +5117,34 @@
         "limit": {
           "type": "integer",
           "description": "the most categories drawn, largest first"
+        },
+        "secondary": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Measure"
+          },
+          "description": "the figures drawn as lines on the second axis of a combo (language 1.7, SPEC 2.15.8); left out for the other types (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "split": {
+          "type": "string",
+          "description": "the field whose values each get a small chart, small multiples (language 1.7, SPEC 2.15.8) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "highlight": {
+          "type": "string",
+          "description": "the field that holds, per row, the part of the first figure that belongs to the linked selection: drawn over the whole, the whole fades (language 1.7, SPEC 2.15.8) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "toneBy": {
+          "type": "string",
+          "description": "the field that holds each mark's tone word, the server's conditional colour (language 1.7, SPEC 2.15.8) (contract 1.7)",
+          "x-since": "1.7"
+        },
+        "selected": {
+          "type": "string",
+          "description": "the field that is true on each selected mark; the others fade (language 1.7, SPEC 2.15.8) (contract 1.7)",
+          "x-since": "1.7"
         }
       },
       "required": [
@@ -5100,7 +5152,7 @@
         "type"
       ],
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/PanelData.java#DataChart",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/PanelData.java#DataChart",
       "x-include": "NON_DEFAULT",
       "x-since": "1.1"
     },
@@ -5171,7 +5223,7 @@
         "lon"
       ],
       "additionalProperties": false,
-      "x-java": "java/rachana-core/src/main/java/com/ash/rachana/view/PanelData.java#GeoPoint",
+      "x-java": "java/rachana-core/src/main/java/com/ash/drishtiplatform/rachana/view/PanelData.java#GeoPoint",
       "x-include": "NON_DEFAULT (lat and lon ALWAYS)",
       "x-since": "1.1"
     },
