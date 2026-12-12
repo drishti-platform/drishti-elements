@@ -17,7 +17,7 @@
    legacy pack in the loader (3.7.0, M02a). Under Node, with a stand-in page whose scripts "load" by running a function. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as C from '../../elements/drishti-core/src/drishti_index.js';
+import * as C from '../../elements/drishti-kernel/src/drishti_index.js';
 
 test('provide keeps the first registration, provided never loads, providers lists the manifest and the page', () => {
   assert.equal(C.provided('t.point', 'a'), undefined);

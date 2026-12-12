@@ -18,9 +18,11 @@
    answers for each step that can fail; the status badge's words for each state. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as E from '../../elements/drishti-events/src/drishti_index.js';
+import * as E_0 from '../../elements/drishti-events-core/src/drishti_index.js';
+import * as E_1 from '../../elements/drishti-events-link/src/drishti_index.js';
+const E = { ...E_0, ...E_1 };
 import { MockServer } from '../../elements/drishti-events-mock/src/drishti_index.js';
-import { EventBus } from '../../elements/drishti-core/src/drishti_index.js';
+import { EventBus } from '../../elements/drishti-kernel/src/drishti_index.js';
 
 const flush = async (n) => { for (let i = 0; i < (n || 10); i++) { await new Promise((r) => setImmediate(r)); } };
 

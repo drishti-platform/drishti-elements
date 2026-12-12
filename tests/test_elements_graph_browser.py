@@ -11,7 +11,7 @@
 # copyright holder.
 #
 # See the LICENSE file in the root of this repository.
-"""drishti-graph in a real browser, against its static fixture harness (static/elements/drishti-graph/drishti_harness.html): no Drishti
+"""drishti-graph in a real browser, against its static fixture harness (static/elements/drishti-graph-core/drishti_harness.html): no Drishti
 server, the files served from the folder under a strict CSP (nothing inline), the per-worker browser only. The component is tested here
 once and deeply; the screens that draw a graph test only their wiring.
 
@@ -37,7 +37,7 @@ pytestmark = pytest.mark.spread
 
 STATIC = Path(__file__).resolve().parents[1]
 ORIGIN = "http://render.test"
-PAGE = "/elements/drishti-graph/drishti_harness.html"
+PAGE = "/elements/drishti-graph-core/drishti_harness.html"
 HEADERS = {"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:"}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".json": "application/json"}
 SHOTS = os.environ.get("DRISHTI_GRAPH_SHOTS")
@@ -469,7 +469,7 @@ def test_wave2_edge_words_caption_expand_around_notices_and_forced_colours(brows
         # the adjacency table (the text alternative) carries the words
         await pg.click("#g-wave2 [data-tool='table']")
         await pg.wait_for_function("() => !document.querySelector('#g-wave2 .dn-adj').hidden", timeout=10000)
-        assert await pg.evaluate(f"() => window.Drishti.elements.graph.adjacencyRows({G}.visibleNodes(), {G}.visibleEdges(), true, (e) => {G}.edgeWords(e)).some((r) => r.out.some((t) => t.includes('Denied')))")
+        assert await pg.evaluate(f"() => window.Drishti.elements.graph_core.adjacencyRows({G}.visibleNodes(), {G}.visibleEdges(), true, (e) => {G}.edgeWords(e)).some((r) => r.out.some((t) => t.includes('Denied')))")
         assert "Denied" in await pg.evaluate(f"() => {G}.visibleEdges().map((e) => {G}.edgeWords(e)).join()")      # the Edges table's Type words
         # the caption is the host's number, never counted here
         assert await pg.locator("#g-wave2 .dn-caption[role='status']").is_visible()

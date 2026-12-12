@@ -16,8 +16,10 @@
 /* drishti-graph, wave 2 (lane G) without a page: edge types and status words (look, legend, tables, SVG). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-graph/src/drishti_index.js';
-import { visualTheme } from '../../elements/drishti-core/src/drishti_index.js';
+import * as G_0 from '../../elements/drishti-graph-core/src/drishti_index.js';
+import * as G_1 from '../../elements/drishti-graph-table/src/drishti_index.js';
+const G = { ...G_0, ...G_1 };
+import { visualTheme } from '../../elements/drishti-visual/src/drishti_index.js';
 
 const theme = visualTheme({});
 const nodes = ['a', 'b', 'c'].map((id) => ({ id }));

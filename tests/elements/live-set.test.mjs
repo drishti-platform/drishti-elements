@@ -19,8 +19,8 @@
    the masked paths of a record, and the HTTP calls' addresses. The behaviours on a real page are tests/test_live_grid_browser.py. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
-import { configure } from '../../elements/drishti-core/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-live/src/drishti_index.js';
+import { configure } from '../../elements/drishti-kernel/src/drishti_index.js';
 
 const spec = {
   id: 'trade', kind: 'trade', key: 'TRADE_ID', version: 'TRADE_VERSION', groupBy: [], subtotals: ['QUANTITY'], reason: 'required',

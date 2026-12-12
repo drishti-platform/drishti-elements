@@ -77,8 +77,8 @@ One data-source contract the grid and the chart share: rows in memory, REST page
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=examples&ex=0).
 
 ```js
-import { memorySource } from '/elements/drishti-data/src/drishti_index.js';
-import { Grid } from '/elements/drishti-grid/src/drishti_index.js';
+import { memorySource } from '/elements/drishti-data-core/src/drishti_index.js';
+import { Grid } from '/elements/drishti-grid-view/src/drishti_index.js';
 
 const datasource = memorySource(rows, { delay: 30 });   // or restSource(url), serverSideSource(url), arrowSource(url)
 new Grid(document.getElementById('grid'), { columns, datasource, getRowId, blockSize: 100 });
@@ -95,7 +95,7 @@ A frame: typed columns (numbers as Float64Array), rows as views over them, from 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=examples&ex=0).
 
 ```js
-import { ArrowClient, fromJson } from '/elements/drishti-data/src/drishti_index.js';
+import { ArrowClient, fromJson } from '/elements/drishti-data-core/src/drishti_index.js';
 
 const frame = await new ArrowClient({}).read({ url: '/api/v1/rows.arrow' });   // or fromJson(answer)
 const { columns, rows, getRowId } = frame.toGrid({ id: 'ID' });
@@ -112,8 +112,8 @@ A table of a Rachana Data Protocol host read into the grid: sort and filter go o
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=0).
 
 ```js
-import { rdpSource } from '/elements/drishti-data/src/drishti_index.js';
-import { noticeSlot } from '/elements/drishti-core/src/drishti_index.js';
+import { rdpSource } from '/elements/drishti-data-rdp/src/drishti_index.js';
+import { noticeSlot } from '/elements/drishti-values/src/drishti_index.js';
 
 const notices = noticeSlot(document, []);
 const source = rdpSource({
@@ -133,8 +133,8 @@ grid.options = {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=1). It differs from the first by `asOf` = `true`.
 
 ```js
-import { rdpSource } from '/elements/drishti-data/src/drishti_index.js';
-import { noticeSlot } from '/elements/drishti-core/src/drishti_index.js';
+import { rdpSource } from '/elements/drishti-data-rdp/src/drishti_index.js';
+import { noticeSlot } from '/elements/drishti-values/src/drishti_index.js';
 
 const notices = noticeSlot(document, []);
 const source = rdpSource({
@@ -161,7 +161,7 @@ A graph read through the protocol: the heaviest edges by sample, then their node
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=0).
 
 ```js
-import { rdpGraph } from '/elements/drishti-data/src/drishti_index.js';
+import { rdpGraph } from '/elements/drishti-data-rdp/src/drishti_index.js';
 
 const net = rdpGraph({ base: '/rdp', name: 'net' });   // net.nodes and net.edges
 const { nodes, edges, hidden } = await net.load({ top: 120, by: 'w' });
@@ -177,7 +177,7 @@ graph.options = {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=1). It differs from the first by `top` = `"240"`.
 
 ```js
-import { rdpGraph } from '/elements/drishti-data/src/drishti_index.js';
+import { rdpGraph } from '/elements/drishti-data-rdp/src/drishti_index.js';
 
 const net = rdpGraph({ base: '/rdp', name: 'net' });   // net.nodes and net.edges
 const { nodes, edges, hidden } = await net.load({ top: 240, by: 'w' });

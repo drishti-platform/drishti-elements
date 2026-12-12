@@ -364,7 +364,7 @@ GL_PAINT = """async ([c, step]) => {
   const H = window.__harness, w = window.__w = { binds: [], calls: [], bound: [], states: [] };
   const host = { bind: (req) => { w.binds.push(req); return JSON.parse(JSON.stringify(c.steps[step].viewModel)); },
     run: (e, x) => w.calls.push(['host', e, x]), notify: (e, x) => w.calls.push(['notify', e, x]) };
-  const gl = () => window.Drishti.elements.chart.ensure3d().then((ok) => { if (!ok) { throw new Error('no WebGL'); } });   // the vendored ECharts GL
+  const gl = () => window.Drishti.elements.load('drishti-chart-kinds').then((K) => K.ensure3d()).then((ok) => { if (!ok) { throw new Error('no WebGL'); } });   // the vendored ECharts GL
   await H.paint(JSON.parse(JSON.stringify(c.viewModel)), { host: host, gl: gl });
   H.handle.on('bound', (e) => w.bound.push(e.detail));
   H.handle.on('state-change', (e) => w.states.push(e.detail));

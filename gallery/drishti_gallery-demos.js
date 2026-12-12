@@ -49,7 +49,7 @@
   function toolbar(doc, ctx, label, buttons) {
     const h = ctx.h;
     return h(doc, 'div', { cls: 'gx-demo-bar', attrs: { role: 'toolbar', 'aria-label': label } },
-      buttons.map((b) => ctx.E.inputs.button(doc, { label: b.text, action: b.id, pressed: b.pressed, onClick: b.run })));
+      buttons.map((b) => ctx.E.inputs_core.button(doc, { label: b.text, action: b.id, pressed: b.pressed, onClick: b.run })));
   }
 
   const GRID_TYPES = ['GridViewOptions', 'GridOptions'];
@@ -62,14 +62,14 @@
 
   /** The grid's options from the panel's values: the sample trades, the stand-in server's hooks, and every typed option set. */
   function gridBuild(values, ctx, extra) {
-    const D = ctx.data, G = ctx.E.grid;
+    const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_ag, ctx.E.grid_live);
     const rows = ctx.memo('trades:' + values.rows, () => D.trades(+values.rows || 231));
     const explain = ctx.memo('explain:' + values.rows, () => D.gridExplain(G, rows));
     const o = Object.assign({ columns: D.COLUMNS }, extra && extra.datasource ? { datasource: extra.datasource } : { rows: rows },
       { getRowId: ctx.getRowId, explain: explain, download: ctx.download }, typed(values, GRID_SCALARS.filter((n) => n !== 'layout' && n !== 'density')), extra && extra.options);
     const names = new Map([[D.COLUMNS, 'columns'], [rows, 'rows'], [ctx.getRowId, 'getRowId'], [explain, 'explain'], [ctx.download, 'download']]);
     if (extra && extra.names) { extra.names.forEach((v, k) => names.set(k, v)); }
-    return { tag: 'drishti-grid', ctor: 'Grid', library: 'drishti-grid', attrs: { layout: values.layout, density: values.density }, options: o,
+    return { tag: 'drishti-grid', ctor: 'Grid', library: 'drishti-grid-view', attrs: { layout: values.layout, density: values.density }, options: o,
       jsOptions: typed(values, ['layout', 'density']), names: names, given: Array.from(new Set(names.values())) };
   }
 
@@ -85,7 +85,7 @@
 
   function gridDemo(spec) {
     return Object.assign({
-      library: 'drishti-grid', kind: 'element', about: 'drishti_grid-view.js', types: GRID_TYPES, events: ['GRID_EVENTS', 'VIEW_EVENTS'],
+      library: 'drishti-grid-view', kind: 'element', about: 'drishti_grid-view.js', types: GRID_TYPES, events: ['GRID_EVENTS', 'VIEW_EVENTS'],
       keys: ['drishti_keyboard.js'], ag: true, functionKeys: true,
       mount: function (host, values, ctx) {
         const m = mountElement(host, this.build(values, ctx));
@@ -113,7 +113,7 @@
     values: { model: 'client', rows: '2000', layout: 'terminal', density: 'compact', title: 'Trades' },
     examples: [{ title: 'Rows in the page', values: {} }, { title: 'Rows asked of a datasource in blocks', values: { model: 'server' } }],
     build: function (values, ctx) {
-      const G = ctx.E.grid;
+      const G = Object.assign({}, ctx.E.grid_model, ctx.E.grid_live);
       if (values.model !== 'server') { return gridBuild(values, ctx, { options: { rowModel: 'client' } }); }
       const rows = ctx.memo('trades:' + values.rows, () => ctx.data.trades(+values.rows || 231));
       const ds = ctx.memo('ds:' + values.rows, () => G.memoryDatasource(rows, { delay: 40 }));
@@ -130,7 +130,7 @@
     examples: [{ title: 'Wells (the default)', values: {} }, { title: 'Terminal, as VaR screens open', values: { layout: 'terminal', density: 'terminal' } },
       { title: 'Side panel, desk × region', values: { layout: 'panel', wells: 'Desk × region' } }],
     build: function (values, ctx) {
-      const D = ctx.data, G = ctx.E.grid;
+      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_ag, ctx.E.grid_live);
       const rows = ctx.memo('trades:' + values.rows, () => D.trades(+values.rows || 231));
       const serverPivot = ctx.memo('pivot:' + values.rows, () => D.serverPivot(G, rows, 40));
       const pivot = PIVOTS[values.wells] || PIVOTS[Object.keys(PIVOTS)[0]];
@@ -157,7 +157,7 @@
       return x;
     },
     build: function (values, ctx) {
-      const D = ctx.data, G = ctx.E.grid;
+      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_ag, ctx.E.grid_live);
       const rows = ctx.memo('trades:231', () => D.trades(231));
       const serverPivot = ctx.memo('pivot:231', () => D.serverPivot(G, rows, 40));
       return gridBuild({ rows: '231', layout: values.sideBar === 'false' ? 'wells' : 'panel', density: 'compact', title: 'Desk P&L and risk (from AG-shaped options)' }, ctx,
@@ -167,7 +167,7 @@
       const b = this.build(values, ctx), s = ctx.code.agShape(Object.assign({}, b.options, b.jsOptions), b.names, this.agExtra(values));
       const el = ctx.h(host.ownerDocument, 'div', { cls: 'gx-ag-grid', attrs: { 'data-adapter': 'ag' } });
       host.appendChild(el);
-      const api = ctx.E.grid.createGridFromAgOptions(el, s.options);
+      const api = ctx.E.grid_ag.createGridFromAgOptions(el, s.options);
       api.addEventListener('cellClicked', (e) => ctx.log('onCellClicked', { value: e.value, column: e.column && e.column.colId, rowIndex: e.rowIndex }));
       api.addEventListener('columnPivotChanged', () => ctx.log('onColumnPivotChanged', { pivot: api.getPivotColumns().map((c) => c.colId) }));
       el.agApi = api;
@@ -214,7 +214,7 @@
     values: { rows: '100000', delay: '40', layout: 'wells', density: 'compact', title: 'Every trade (server-side)', blockSize: 100 },
     examples: [{ title: '100,000 rows, a block at a time', values: {} }, { title: 'A slow server: the placeholders', values: { delay: '800', rows: '20000' } }],
     build: function (values, ctx) {
-      const D = ctx.data, G = ctx.E.grid;
+      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_ag, ctx.E.grid_live);
       const rows = ctx.memo('trades:' + values.rows, () => D.trades(+values.rows));
       const ds = ctx.memo('ds:' + values.rows + ':' + values.delay, () => G.memoryDatasource(rows, { delay: +values.delay }));
       return gridBuild(Object.assign({}, values, { rows: values.rows }), ctx, { datasource: ds, names: new Map([[ds, 'datasource']]) });
@@ -222,7 +222,7 @@
     agNote: 'rowModelType serverSide',
     page: function (values, ctx) {                                    // the page's datasource: a stand-in server over 2,000 rows written in it
       return GAL.writePage(this.build(values, ctx), { rows: ctx.data.trades(2000), code: { datasource: 'datasource' },
-        before: 'const datasource = Drishti.elements.grid.memoryDatasource(rows, { delay: ' + (+values.delay) + ' });' });
+        before: 'const datasource = Drishti.elements.grid_model.memoryDatasource(rows, { delay: ' + (+values.delay) + ' });' });
     },
     sutra: () => null
   }));
@@ -233,7 +233,7 @@
     values: { rows: '2000', delay: '250', layout: 'wells', density: 'compact', title: 'Bank › desk › book › trade (server-side tree)', blockSize: 100 },
     examples: [{ title: 'Bank, desks, books and trades', values: {} }, { title: 'A slow server: each level\'s placeholders', values: { delay: '800' } }],
     build: function (values, ctx) {
-      const D = ctx.data, G = ctx.E.grid;
+      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_ag, ctx.E.grid_live);
       const rows = ctx.memo('trades:' + values.rows, () => D.trades(+values.rows));
       const ds = ctx.memo('tree-ds:' + values.rows + ':' + values.delay, () => G.memoryDatasource(rows, { delay: +values.delay, keyField: 'ID', getDataPath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] }));
       const isGroup = (r) => r.treeGroup, key = (r) => r.treeKey;
@@ -244,7 +244,7 @@
     page: function (values, ctx) {
       return GAL.writePage(this.build(values, ctx), { rows: ctx.data.trades(+values.rows),
         code: { datasource: 'datasource', isServerSideGroup: '(r) => r.treeGroup', getServerSideGroupKey: '(r) => r.treeKey', getRowId: "(r, i, keys) => keys.concat([r.treeKey]).join('/')" },
-        before: 'const datasource = Drishti.elements.grid.memoryDatasource(rows, { delay: ' + (+values.delay) + ", keyField: 'ID', getDataPath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] });" });
+        before: 'const datasource = Drishti.elements.grid_model.memoryDatasource(rows, { delay: ' + (+values.delay) + ", keyField: 'ID', getDataPath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] });" });
     },
     sutra: () => null
   }));
@@ -256,7 +256,7 @@
     examples: [{ title: 'A manual feed', values: {} }],
     build: function (values, ctx) { return gridBuild(Object.assign({ rows: '231' }, values), ctx, { options: { live: { flashMs: 1200, serverDebounceMs: 60, asyncWaitMs: 50 } } }); },
     mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, G = ctx.E.grid, feed = G.manualFeed();
+      const doc = host.ownerDocument, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_ag, ctx.E.grid_live), feed = G.manualFeed();
       const rows = ctx.memo('trades:231', () => ctx.data.trades(231)), rnd = ctx.data.random(5).rnd;
       let timer = 0;
       const tick = () => {
@@ -277,7 +277,7 @@
     },
     code: function (values, ctx) {
       const c = ctx.code.elementCode(this.build(values, ctx));
-      const feed = "\n\n// a feed: Drishti.elements.grid.eventSourceFeed(url) or webSocketFeed(url) in a real page; a manual one here\nconst feed = manualFeed();\ngrid.connectLive(feed);\nfeed.push({ type: 'transaction', update: [{ ID: 'T7', MTM: 1250000 }] });";
+      const feed = "\n\n// a feed: a server-sent-events or WebSocket feed (your own, or the events link) in a real page; a manual one here\nconst feed = manualFeed();\ngrid.connectLive(feed);\nfeed.push({ type: 'transaction', update: [{ ID: 'T7', MTM: 1250000 }] });";
       c.js = c.js.replace("import { Grid }", 'import { Grid, manualFeed }') + feed;
       return c;
     },
@@ -344,7 +344,7 @@
 
   /* ---------------- drishti-core: functions, each with a small page of its own ---------------- */
   function fnDemo(spec) {
-    return Object.assign({ library: 'drishti-core', kind: 'function', events: [], keys: [], ag: false, sutra: () => null }, spec);
+    return Object.assign({ library: 'drishti-kernel', kind: 'function', events: [], keys: [], ag: false, sutra: () => null }, spec);
   }
   function table(doc, h, head, rows) {
     return h(doc, 'table', { cls: 'gx-table' }, [h(doc, 'thead', {}, [h(doc, 'tr', {}, head.map((x) => h(doc, 'th', { text: x, attrs: { scope: 'col' } })))]),
@@ -362,7 +362,7 @@
     examples: [{ title: 'Two decimals', values: {} }, { title: 'Compact (1.2m)', values: { fn: 'formatCompact' } }, { title: 'Money', values: { fn: 'formatCurrency', currency: 'JPY' } }],
     opts: (values) => typed(values, ['decimals', 'maxDecimals', 'grouping', 'sign', 'minus', 'scale', 'prefix', 'suffix', 'empty', 'locale']),
     mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, C = ctx.E.core, o = this.opts(values);
+      const doc = host.ownerDocument, C = ctx.core, o = this.opts(values);
       const f = (v) => (values.fn === 'formatCurrency' ? C.formatCurrency(v, values.currency, o) : C[values.fn](v, o));
       const el = ctx.h(doc, 'div', { cls: 'gx-fn' }, [table(doc, ctx.h, ['Value', values.fn + '(value' + (values.fn === 'formatCurrency' ? ", '" + values.currency + "'" : '') + ', options)'],
         SAMPLES.map((v) => [String(v), f(v)])), ctx.h(doc, 'p', { cls: 'gx-note', text: 'Named formats: ' + C.formatNames().join(', ') })]);
@@ -372,18 +372,18 @@
     code: function (values, ctx) {
       const lit = ctx.code.literal(this.opts(values));
       const call = values.fn === 'formatCurrency' ? "formatCurrency(-30205543.218, '" + values.currency + "', " + lit + ')' : values.fn + '(-30205543.218, ' + lit + ')';
-      return { js: "import { " + values.fn + " } from '/elements/drishti-core/src/drishti_index.js';\n\n" + call + ';', element: '<script src="/elements/drishti-core/drishti_core.js"></script>\n<script>\n  Drishti.elements.core.' + call + ';\n</script>' };
+      return { js: "import { " + values.fn + " } from '/elements/drishti-values/src/drishti_index.js';\n\n" + call + ';', element: '<script src="/elements/drishti-kernel/drishti_kernel.js"></script>\n<script>\n  Drishti.elements.values.' + call + ';\n</script>' };
     }
   }));
 
   demos.push(fnDemo({
     id: 'theme', title: 'Theme tokens', about: 'drishti_theme.js', types: [],
     summary: 'The theme as CSS custom properties generated from drishti_tokens.css: light and dark themes, the switch, and WCAG contrast arithmetic on every text token.',
-    extra: [{ name: 'theme', control: { kind: 'select', values: (ctx) => ctx.E.core.themes().map((t) => t.name) }, desc: 'The theme in force (the whole gallery follows it).' }],
+    extra: [{ name: 'theme', control: { kind: 'select', values: (ctx) => ctx.E.kernel.themes().map((t) => t.name) }, desc: 'The theme in force (the whole gallery follows it).' }],
     values: { theme: '' },
     examples: [{ title: 'The current theme\'s tokens', values: {} }],
     mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, C = ctx.E.core;
+      const doc = host.ownerDocument, C = ctx.core;
       if (values.theme) { C.setTheme(values.theme, { persist: false }); ctx.log('setTheme', values.theme); }
       const name = C.currentTheme(doc), tk = C.tokens(name), bg = tk['--d-bg'];
       const rows = Object.keys(tk).filter((k) => /^--d-/.test(k) && /^(#|rgb)/.test(String(tk[k]).trim())).map((k) => {
@@ -395,7 +395,7 @@
       host.appendChild(el);
       return done(el);
     },
-    code: (values) => ({ js: "import { setTheme, tokens, contrastRatio } from '/elements/drishti-core/src/drishti_index.js';\n\nsetTheme('" + (values.theme || 'light') + "', { persist: false });\nconst t = tokens();\ncontrastRatio(t['--d-ink'], t['--d-bg']);   // WCAG ratio", element: '<html data-theme="' + (values.theme || 'light') + '">   <!-- the tokens are CSS custom properties: css/drishti_tokens.css -->' })
+    code: (values) => ({ js: "import { setTheme, tokens, contrastRatio } from '/elements/drishti-kernel/src/drishti_index.js';\n\nsetTheme('" + (values.theme || 'light') + "', { persist: false });\nconst t = tokens();\ncontrastRatio(t['--d-ink'], t['--d-bg']);   // WCAG ratio", element: '<html data-theme="' + (values.theme || 'light') + '">   <!-- the tokens are CSS custom properties: css/drishti_tokens.css -->' })
   }));
 
   demos.push(fnDemo({
@@ -403,7 +403,7 @@
     summary: 'A typed event bus: on, once, off, emit, counts; the grid, the chart and linked selection talk through it.',
     values: {}, examples: [{ title: 'Emit and listen', values: {} }],
     mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, bus = ctx.E.core.createBus();
+      const doc = host.ownerDocument, bus = ctx.E.kernel.createBus();
       const out = ctx.h(doc, 'ol', { cls: 'gx-list', attrs: { 'aria-live': 'polite', 'aria-label': 'Heard' } });
       let n = 0;
       const offs = [bus.on('trade.booked', (p) => { out.appendChild(ctx.h(doc, 'li', { text: 'on trade.booked → ' + JSON.stringify(p) })); ctx.log('trade.booked', p); })];
@@ -416,7 +416,7 @@
       m.destroy = () => { offs.forEach((f) => f && f()); bus.clear(); el.remove(); };
       return m;
     },
-    code: () => ({ js: "import { createBus } from '/elements/drishti-core/src/drishti_index.js';\n\nconst bus = createBus();\nconst off = bus.on('trade.booked', (p) => console.log(p.id));\nbus.once('limit.breached', (p) => alert(p.desk));\nbus.emit('trade.booked', { id: 'T1' });\noff();" })
+    code: () => ({ js: "import { createBus } from '/elements/drishti-kernel/src/drishti_index.js';\n\nconst bus = createBus();\nconst off = bus.on('trade.booked', (p) => console.log(p.id));\nbus.once('limit.breached', (p) => alert(p.desk));\nbus.emit('trade.booked', { id: 'T1' });\noff();" })
   }));
 
   demos.push(fnDemo({
@@ -431,16 +431,16 @@
         h(doc, 'p', { text: '“Finally, what we do about it.”', attrs: { 'data-tour-say': '3' } }),
         h(doc, 'div', { cls: 'gx-note', text: 'Card A: shown at steps 1 and 2', attrs: { 'data-tour-steps': '1 2' } }),
         h(doc, 'div', { cls: 'gx-note', text: 'Card B: shown at steps 2 and 3', attrs: { 'data-tour-steps': '2 3' } }),
-        h(doc, 'div', { cls: 'gx-demo-bar' }, [ctx.E.inputs.button(doc, { label: '← Back', data: { tour: 'back' } }), h(doc, 'span', { attrs: { 'data-tour': 'at' } }),
-          ctx.E.inputs.button(doc, { label: 'Next →', data: { tour: 'next' } })])]);
+        h(doc, 'div', { cls: 'gx-demo-bar' }, [ctx.E.inputs_core.button(doc, { label: '← Back', data: { tour: 'back' } }), h(doc, 'span', { attrs: { 'data-tour': 'at' } }),
+          ctx.E.inputs_core.button(doc, { label: 'Next →', data: { tour: 'next' } })])]);
       host.appendChild(el);
-      const tour = new ctx.E.core.Tour(el, { onStep: (n) => ctx.log('step', { at: n }) });
+      const tour = new ctx.E.app.Tour(el, { onStep: (n) => ctx.log('step', { at: n }) });
       const m = done(el);
       m.tour = tour;
       m.destroy = () => { tour.destroy(); el.remove(); };
       return m;
     },
-    code: () => ({ js: "import { Tour } from '/elements/drishti-core/src/drishti_index.js';\n\n// mark the parts: data-tour-say=\"1\", data-tour-steps=\"2 3\", and the controls data-tour=\"back\", \"at\", \"next\"\nconst tour = new Tour(document.querySelector('#board'), { steps: 4, onStep: (n) => console.log('step', n) });" })
+    code: () => ({ js: "import { Tour } from '/elements/drishti-app/src/drishti_index.js';\n\n// mark the parts: data-tour-say=\"1\", data-tour-steps=\"2 3\", and the controls data-tour=\"back\", \"at\", \"next\"\nconst tour = new Tour(document.querySelector('#board'), { steps: 4, onStep: (n) => console.log('step', n) });" })
   }));
 
   demos.push(fnDemo({
@@ -449,11 +449,11 @@
     values: { text: 'Saved: the view is in your layouts', timeout: 4000 },
     examples: [{ title: 'Toast, dialog, drawer', values: {} }],
     mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, C = ctx.E.core, h = ctx.h;
+      const doc = host.ownerDocument, C = ctx.core, h = ctx.h;
       const dlg = h(doc, 'dialog', { cls: 'gx-dialog', attrs: { 'aria-label': 'A dialog' } }, [h(doc, 'p', { text: 'A modal dialog: focus moved in, and goes back when it closes.' }),
-        h(doc, 'label', {}, ['Name ', h(doc, 'input', { attrs: { type: 'text', value: 'Rates VaR' } })]), ctx.E.inputs.button(doc, { label: 'Close', onClick: () => C.closeDialog(dlg, 'ok') })]);
+        h(doc, 'label', {}, ['Name ', h(doc, 'input', { attrs: { type: 'text', value: 'Rates VaR' } })]), ctx.E.inputs_core.button(doc, { label: 'Close', onClick: () => C.closeDialog(dlg, 'ok') })]);
       const drawer = h(doc, 'aside', { cls: 'gx-drawer', attrs: { hidden: true, 'aria-label': 'A drawer' } }, [h(doc, 'p', { text: 'A drawer: Tab stays inside; Escape closes it.' }),
-        ctx.E.inputs.button(doc, { label: 'Close the drawer', onClick: () => close && close() })]);
+        ctx.E.inputs_core.button(doc, { label: 'Close the drawer', onClick: () => close && close() })]);
       let close = null;
       const bar = toolbar(doc, ctx, 'Overlays', [{ id: 'toast', text: 'Toast', run: () => { C.toast(this.opts(values)); ctx.log('toast', this.opts(values)); } },
         { id: 'dialog', text: 'Dialog', run: () => { C.openDialog(dlg); ctx.log('openDialog', ''); } },
@@ -465,7 +465,7 @@
       return m;
     },
     opts: (values) => typed(values, ['text', 'href', 'className', 'timeout']),
-    code: function (values, ctx) { return { js: "import { toast, openDialog, openDrawer } from '/elements/drishti-core/src/drishti_index.js';\n\ntoast(" + ctx.code.literal(this.opts(values)) + ");\nopenDialog(document.querySelector('dialog'));\nconst close = openDrawer(document.querySelector('aside'), { onClose: () => {} });" }; }
+    code: function (values, ctx) { return { js: "import { toast, openDialog, openDrawer } from '/elements/drishti-kernel/src/drishti_index.js';\n\ntoast(" + ctx.code.literal(this.opts(values)) + ");\nopenDialog(document.querySelector('dialog'));\nconst close = openDrawer(document.querySelector('aside'), { onClose: () => {} });" }; }
   }));
 
   demos.push(fnDemo({
@@ -480,10 +480,10 @@
     mount: function (host, values, ctx) {
       const doc = host.ownerDocument, el = ctx.h(doc, 'div', { cls: 'gx-fn gx-explain' });
       host.appendChild(el);
-      ctx.E.core.renderExplain(el, { result: this.result(values) }, values.mode, { prefix: 'dg', onClose: () => ctx.log('close', '') });
+      ctx.E.visual.renderExplain(el, { result: this.result(values) }, values.mode, { prefix: 'dg', onClose: () => ctx.log('close', '') });
       return done(el);
     },
-    code: function (values, ctx) { return { js: "import { renderExplain } from '/elements/drishti-core/src/drishti_index.js';\n\nrenderExplain(el, { result: " + ctx.code.literal(this.result(values)) + " }, '" + values.mode + "');" }; }
+    code: function (values, ctx) { return { js: "import { renderExplain } from '/elements/drishti-visual/src/drishti_index.js';\n\nrenderExplain(el, { result: " + ctx.code.literal(this.result(values)) + " }, '" + values.mode + "');" }; }
   }));
 
   demos.push(fnDemo({
@@ -498,7 +498,7 @@
         const json = (status, body) => resolve(new Response(JSON.stringify(body), { status: status, headers: { 'content-type': 'application/json' } }));
         if (/ok/.test(url)) { json(200, { rows: [{ desk: 'Rates', var99: 9.42e6 }] }); } else if (/problem/.test(url)) { json(404, { code: 'E-4040', title: 'No such desk', detail: 'There is no desk RATESX.', fix: 'Pick a desk from DESK <GO>.' }); } else { json(++flaky % 3 ? 503 : 200, flaky % 3 ? { title: 'Busy' } : { rows: [] }); }
       }, 60));
-      const client = ctx.E.core.createClient(Object.assign({ fetch: fakeFetch }, typed(values, ['base', 'credentials', 'retries', 'retryDelay', 'timeout', 'unreachable'])));
+      const client = ctx.E.app.createClient(Object.assign({ fetch: fakeFetch }, typed(values, ['base', 'credentials', 'retries', 'retryDelay', 'timeout', 'unreachable'])));
       const out = h(doc, 'pre', { cls: 'gx-out', attrs: { 'aria-live': 'polite' } });
       const ask = (path) => () => { const t0 = Date.now(); client.get(path).then((r) => { out.textContent = 'GET ' + path + ' → ' + JSON.stringify(r) + ' (' + (Date.now() - t0) + ' ms)'; ctx.log('answer', path); },
         (e) => { out.textContent = 'GET ' + path + ' → ' + e.message + (e.code ? ' [' + e.code + ']' : '') + ' (' + (Date.now() - t0) + ' ms)'; ctx.log('problem', e.message); }); };
@@ -507,7 +507,7 @@
       host.appendChild(el);
       return done(el);
     },
-    code: function (values, ctx) { return { js: "import { createClient } from '/elements/drishti-core/src/drishti_index.js';\n\nconst api = createClient(" + ctx.code.literal(typed(values, ['base', 'credentials', 'retries', 'retryDelay', 'timeout', 'unreachable'])) + ");\nconst desks = await api.get('/api/v1/desks');   // an ApiError with words, code and fix when it fails" }; }
+    code: function (values, ctx) { return { js: "import { createClient } from '/elements/drishti-app/src/drishti_index.js';\n\nconst api = createClient(" + ctx.code.literal(typed(values, ['base', 'credentials', 'retries', 'retryDelay', 'timeout', 'unreachable'])) + ");\nconst desks = await api.get('/api/v1/desks');   // an ApiError with words, code and fix when it fails" }; }
   }));
 
   demos.push(fnDemo({
@@ -515,8 +515,8 @@
     summary: 'A live region (announce), a roving tab index (one Tab stop, arrows inside), a focus trap: what every component uses for its keyboard.',
     values: {}, examples: [{ title: 'A toolbar with a roving tab index', values: {} }],
     mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, h = ctx.h, C = ctx.E.core;
-      const items = ['Day', 'Week', 'Month', 'Year'].map((t) => ctx.E.inputs.button(doc, { label: t, role: 'tab', selected: false }));
+      const doc = host.ownerDocument, h = ctx.h, C = ctx.core;
+      const items = ['Day', 'Week', 'Month', 'Year'].map((t) => ctx.E.inputs_core.button(doc, { label: t, role: 'tab', selected: false }));
       const list = h(doc, 'div', { cls: 'gx-demo-bar', attrs: { role: 'tablist', 'aria-label': 'Period' } }, items);
       const roving = C.rovingTabindex(list, { selector: '[role="tab"]', onMove: (el) => { items.forEach((x) => x.setAttribute('aria-selected', String(x === el))); C.announce(el.textContent + ' selected'); ctx.log('move', el.textContent); } });
       const el = h(doc, 'div', { cls: 'gx-fn' }, [h(doc, 'p', { text: 'Tab into the list, then the arrows, Home and End: one Tab stop, the choice announced.' }), list]);
@@ -525,6 +525,6 @@
       m.destroy = () => { roving.destroy(); el.remove(); };
       return m;
     },
-    code: () => ({ js: "import { rovingTabindex, announce } from '/elements/drishti-core/src/drishti_index.js';\n\nrovingTabindex(document.querySelector('[role=tablist]'), {\n  selector: '[role=tab]',\n  onMove: (el) => announce(el.textContent + ' selected')\n});" })
+    code: () => ({ js: "import { rovingTabindex, announce } from '/elements/drishti-kernel/src/drishti_index.js';\n\nrovingTabindex(document.querySelector('[role=tablist]'), {\n  selector: '[role=tab]',\n  onMove: (el) => announce(el.textContent + ' selected')\n});" })
   }));
 }(typeof window !== 'undefined' ? window : globalThis));

@@ -169,5 +169,5 @@ def test_the_validator_accepts_a_contract_1_5_view_of_every_new_kind(tmp_path):
     view = {"ref": {"kind": "page", "id": "x"}, "title": {"pill": "P", "id": "x"}, "strip": [], "keys": [], "provenance": {"source": "t", "fetchedAt": "2026-01-01T00:00:00Z"}, "timings": {}, "contract": "1.5",
             "pageState": {"is": "denied", "tone": "bad", "text": "No"}, "args": [{"id": "q", "value": None, "given": False, "reads": []}], "panels": []}
     script = ("const V = require(process.argv[1]); const r = V.validate(V.complete(JSON.parse(process.argv[2]), 'ViewModel')); console.log(JSON.stringify(r.issues.filter((i) => i.level === 'error').map((i) => i.path + ' ' + i.message)));")
-    out = subprocess.run([node, "-e", script, str(ROOT / "elements" / "drishti-views" / "drishti_views.js"), json.dumps(view)], capture_output=True, text=True, check=True, cwd=tmp_path)
+    out = subprocess.run([node, "-e", script, str(ROOT / "elements" / "drishti-views-spec" / "drishti_views_spec.js"), json.dumps(view)], capture_output=True, text=True, check=True, cwd=tmp_path)
     assert json.loads(out.stdout) == [], out.stdout

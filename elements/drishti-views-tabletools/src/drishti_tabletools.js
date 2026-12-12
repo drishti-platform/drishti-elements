@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-views's table tools part (the host's tableTools.tree and tableTools.menus): a table with children drawn as drishti-tree's tree grid or
-   org chart, and a table's column menu (sort, hide, pin). Loaded by loadPart('drishti-views', 'tabletools') the first time a table uses one. */
+   org chart, and a table's column menu (sort, hide, pin). Loaded by need('views.part', 'tabletools') the first time a table uses one. */
 import { LAZY_MESSAGES } from '../../drishti-views-core/src/drishti_index.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 

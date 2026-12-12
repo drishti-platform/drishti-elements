@@ -18,7 +18,7 @@
 
 The clipboard's HTML table form of a grid: a block of cells written as a table and a spreadsheet's table read back as cells, a lazy part loaded by a grid on its first copy or paste
 
-Bundle `elements/drishti-grid-clipboard/drishti_grid_clipboard.js`, global `Drishti.elements.grid_clipboard`, declarations `elements/drishti-grid-clipboard/drishti-grid-clipboard.d.ts`; layer 1, stability stable, since 3.9.0, bundle 4,798 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-clipboard/drishti_grid_clipboard.js`, global `Drishti.elements.grid_clipboard`, declarations `elements/drishti-grid-clipboard/drishti-grid-clipboard.d.ts`; layer 1, stability stable, since 4.0.0, bundle 4,798 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

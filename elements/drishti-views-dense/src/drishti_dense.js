@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-views's dense part: a table panel drawn as tiles, a line or chips (layout.place[panel].present; PresentView), loaded beside the bundle by
-   loadPart('drishti-views', 'dense') the first time a view asks for one. */
+   need('views.part', 'dense') the first time a view asks for one. */
 import { PresentView } from './drishti_views-present.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 

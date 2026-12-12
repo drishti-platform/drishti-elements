@@ -24,26 +24,26 @@
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   const demos = (GAL.demos = GAL.demos || []);
-  const ev = (spec) => Object.assign({ library: 'drishti-events', kind: 'function', ag: false, keys: [], events: [], sutra: () => null, types: [] }, spec);
-  const IMPORT = "import { connect } from '/elements/drishti-events/src/drishti_index.js';\n";
+  const ev = (spec) => Object.assign({ library: 'drishti-events-core', kind: 'function', ag: false, keys: [], events: [], sutra: () => null, types: [] }, spec);
+  const IMPORT = "import { connect } from '/elements/drishti-events-link/src/drishti_index.js';\n";
   const MOCK = "import { MockServer } from '/elements/drishti-events-mock/src/drishti_index.js';   // the mock part (drishti_events-mock.js)\n";
 
   /** The mock part, then fn(api): every page's start. Resolves with what fn answered. */
-  function withMock(ctx, fn) { return ctx.E.core.loadPart('drishti-events', 'mock').then(fn); }
+  function withMock(ctx, fn) { return ctx.E.kernel.load('drishti-events-mock').then(fn); }
 
   /** A toolbar of buttons: [label, action, run]. */
   function toolbar(ctx, doc, label, buttons, extra) {
     const h = ctx.h;
     return h(doc, 'div', { cls: 'gx-demo-bar', attrs: { role: 'toolbar', 'aria-label': label } },
-      buttons.map((b) => ctx.E.inputs.button(doc, { label: b[0], action: b[1], onClick: b[2] })).concat(extra || []));
+      buttons.map((b) => ctx.E.inputs_core.button(doc, { label: b[0], action: b[1], onClick: b[2] })).concat(extra || []));
   }
 
   /** The status badge and the inspector's button: what every Eventing page carries. */
   function chrome(ctx, doc, events) {
     const h = ctx.h, badge = h(doc, 'span', { cls: 'gx-ev-badge', attrs: { 'data-badge': '' } });
-    const stopBadge = ctx.E.events.statusBadge(badge, events);
+    const stopBadge = ctx.E.events_link.statusBadge(badge, events);
     let ins = null;
-    const open = ctx.E.inputs.button(doc, { label: 'Open the inspector', action: 'inspect', onClick: () => { if (ins && !ins.closed) { ins.close(); } events.inspect().then((i) => { ins = i; ctx.log('inspector', 'opened'); }); } });
+    const open = ctx.E.inputs_core.button(doc, { label: 'Open the inspector', action: 'inspect', onClick: () => { if (ins && !ins.closed) { ins.close(); } events.inspect().then((i) => { ins = i; ctx.log('inspector', 'opened'); }); } });
     const bar = h(doc, 'div', { cls: 'gx-demo-bar gx-ev-chrome' }, [badge, open]);
     return { bar: bar, destroy: () => { stopBadge(); if (ins && !ins.closed) { ins.close(); } bar.remove(); } };
   }
@@ -71,7 +71,7 @@
     extra: [{ name: 'heartbeatMs', control: { kind: 'select', values: ['0', '2000'] }, desc: 'Silence allowed before the connection is taken as dead (0: no watch).' }],
     values: { heartbeatMs: '0' }, examples: [{ title: 'A manual feed into a grid', values: {} }],
     mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, EV = ctx.E.events, h = ctx.h;
+      const doc = host.ownerDocument, EV = Object.assign({}, ctx.E.events_core, ctx.E.events_link), h = ctx.h;
       let es = null, n = 0;
       class ManualEventSource extends root.EventTarget {
         constructor(url) { super(); this.url = url; this.readyState = 0; es = this; setTimeout(() => { if (this.readyState !== 2) { this.readyState = 1; this.dispatchEvent(new root.Event('open')); } }, 5); }
@@ -136,10 +136,10 @@
     values: { rate: '10000', deliver: 'frame' }, examples: [{ title: '10,000 a second, once a frame', values: {} }, { title: '100 a second, at once', values: { rate: '100', deliver: 'now' } }],
     mount: function (host, values, ctx) {
       return later(host, ctx, (box, M) => {
-        const doc = box.ownerDocument, win = doc.defaultView, h = ctx.h, EV = ctx.E.events;
+        const doc = box.ownerDocument, win = doc.defaultView, h = ctx.h, EV = Object.assign({}, ctx.E.events_core, ctx.E.events_link);
         const list = ctx.memo('ticker-instruments', () => instruments(2000));
         const server = new M.MockServer({ address: null, heartbeatMs: 30000 });
-        const events = EV.connect(server, { bus: new ctx.E.core.EventBus() });
+        const events = EV.connect(server, { bus: new ctx.E.kernel.EventBus() });
         const c = chrome(ctx, doc, events);
         const figures = h(doc, 'span', { cls: 'gx-note gx-ev-figures', attrs: { 'data-figures': '' } });
         const g = doc.createElement('drishti-grid');
@@ -192,7 +192,7 @@
     values: { answerMs: '800' }, examples: [{ title: 'Answered in time', values: {} }, { title: 'Too slow: the request times out', values: { answerMs: '3000' } }],
     mount: function (host, values, ctx) {
       return later(host, ctx, (box, M) => {
-        const doc = box.ownerDocument, h = ctx.h, EV = ctx.E.events, win = doc.defaultView;
+        const doc = box.ownerDocument, h = ctx.h, EV = Object.assign({}, ctx.E.events_core, ctx.E.events_link), win = doc.defaultView;
         const server = new M.MockServer({ address: null });
         const answerMs = Number(values.answerMs) || 800;
         server.reply('chat.who', (m) => new Promise((resolve, reject) => {
@@ -200,14 +200,14 @@
           if (m.signal) { m.signal.addEventListener('abort', () => { win.clearTimeout(t); reject(new Error('cancelled')); }); }
         }));
         const people = ['Ann', 'Ben'].map((name) => {
-          const events = EV.connect(server, { bus: new ctx.E.core.EventBus(), source: name });
+          const events = EV.connect(server, { bus: new ctx.E.kernel.EventBus(), source: name });
           const said = lines(ctx, doc, name + '\'s room', 10);
           const off = events.on('chat.lobby', (m) => said.add(m.data.from + ': ' + m.data.text));
           const input = h(doc, 'input', { cls: 'gx-ev-input', attrs: { type: 'text', 'aria-label': name + '\'s message', value: 'Hello from ' + name } });
           const send = () => { const text = input.value.trim(); if (!text) { return; } events.publish('chat.lobby', { from: name, text: text }); ctx.log('publish', { from: name, text: text }); };
           input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { send(); } });
           const pane = h(doc, 'section', { cls: 'gx-ev-pane', attrs: { 'aria-label': name, 'data-person': name } }, [h(doc, 'h3', { text: name }), said.el,
-            h(doc, 'div', { cls: 'gx-demo-bar' }, [input, ctx.E.inputs.button(doc, { label: 'Send', action: 'send', onClick: send })])]);
+            h(doc, 'div', { cls: 'gx-demo-bar' }, [input, ctx.E.inputs_core.button(doc, { label: 'Send', action: 'send', onClick: send })])]);
           return { name: name, events: events, pane: pane, off: off };
         });
         const ann = people[0].events;
@@ -237,34 +237,34 @@
     values: {}, examples: [{ title: 'A selection shared across tabs', values: {} }],
     mount: function (host, values, ctx) {
       return later(host, ctx, (box, M) => {
-        const doc = box.ownerDocument, h = ctx.h, EV = ctx.E.events, win = doc.defaultView;
+        const doc = box.ownerDocument, h = ctx.h, EV = Object.assign({}, ctx.E.events_core, ctx.E.events_link), win = doc.defaultView;
         const tabs = new M.MockTabs({ worker: false });
         const panes = ['First tab', 'Second tab'].map((name, i) => {
-          const events = EV.createEvents({ env: tabs.tab(), namespace: 'gallery-tabs', bus: new ctx.E.core.EventBus(), source: 'tab-' + (i + 1) });
+          const events = EV.createEvents({ env: tabs.tab(), namespace: 'gallery-tabs', bus: new ctx.E.kernel.EventBus(), source: 'tab-' + (i + 1) });
           const unshare = events.share('ui.selection.>', { to: 'tabs' });
           const chosen = h(doc, 'output', { cls: 'gx-note', attrs: { 'aria-live': 'polite', 'data-chosen': '' }, text: 'Nothing chosen yet' });
           const off = events.on('ui.selection.colour', (m) => { chosen.textContent = 'Chosen: ' + m.data.ids.join(', ') + (m.scope === 'tabs' ? ' (from the other tab)' : ' (here)'); });
-          const btns = COLOURS.map((c) => ctx.E.inputs.button(doc, { label: c, data: { colour: c }, onClick: () => { events.publish('ui.selection.colour', { ids: [c] }); ctx.log('selection', { tab: name, colour: c }); } }));
+          const btns = COLOURS.map((c) => ctx.E.inputs_core.button(doc, { label: c, data: { colour: c }, onClick: () => { events.publish('ui.selection.colour', { ids: [c] }); ctx.log('selection', { tab: name, colour: c }); } }));
           const pane = h(doc, 'section', { cls: 'gx-ev-pane', attrs: { 'aria-label': name, 'data-tab': String(i + 1) } }, [h(doc, 'h3', { text: name }),
             h(doc, 'div', { cls: 'gx-demo-bar', attrs: { role: 'group', 'aria-label': 'Choose a colour in the ' + name.toLowerCase() } }, btns), chosen]);
           return { events: events, pane: pane, off: () => { off(); unshare(); } };
         });
         /* a real tab of this page (a real BroadcastChannel): what another tab chooses shows here */
-        const real = EV.createEvents({ namespace: 'gallery-real-tabs', bus: new ctx.E.core.EventBus() });
+        const real = EV.createEvents({ namespace: 'gallery-real-tabs', bus: new ctx.E.kernel.EventBus() });
         const realOut = h(doc, 'output', { cls: 'gx-note', attrs: { 'aria-live': 'polite' } });
         const realOff = real.on('ui.selection.colour', (m) => { realOut.textContent = 'Your other tab chose ' + m.data.ids.join(', '); });
         real.share('ui.selection.>', { to: 'tabs' });
         const can = typeof win.BroadcastChannel === 'function' && win.location.protocol !== 'file:';
         const realBar = h(doc, 'div', { cls: 'gx-demo-bar', attrs: { role: 'group', 'aria-label': 'Real tabs' } }, [
           h(doc, 'a', { cls: 'gx-linkbtn', text: 'Open a real second tab', attrs: { href: win.location.href, target: '_blank', rel: 'noopener' } }),
-          ctx.E.inputs.button(doc, { label: 'Choose Blue in every real tab', action: 'real', onClick: () => real.publish('ui.selection.colour', { ids: ['Blue'] }) }),
+          ctx.E.inputs_core.button(doc, { label: 'Choose Blue in every real tab', action: 'real', onClick: () => real.publish('ui.selection.colour', { ids: ['Blue'] }) }),
           realOut,
           h(doc, 'span', { cls: 'gx-note', text: can ? 'Real tabs of this page share selections through a BroadcastChannel.' : 'Opened from the file system: some browsers keep such pages apart, so real tabs may not hear each other here.' })]);
         box.append(h(doc, 'div', { cls: 'gx-ev-panes' }, panes.map((p) => p.pane)), realBar);
         return { ready: Promise.resolve(), destroy: () => { panes.forEach((p) => { p.off(); p.events.destroy(); }); realOff(); real.destroy(); } };
       });
     },
-    code: () => ({ js: "import { createEvents } from '/elements/drishti-events/src/drishti_index.js';\n\nconst events = createEvents({ namespace: 'my-app' });   // one namespace per application and signed-in person\nevents.share('ui.selection.>', { to: 'tabs' });   // selections reach the other tabs, and still this page\nevents.on('ui.selection.colour', (m) => show(m.data.ids));\nevents.publish('ui.selection.colour', { ids: ['Blue'] });" })
+    code: () => ({ js: "import { createEvents } from '/elements/drishti-events-core/src/drishti_index.js';\n\nconst events = createEvents({ namespace: 'my-app' });   // one namespace per application and signed-in person\nevents.share('ui.selection.>', { to: 'tabs' });   // selections reach the other tabs, and still this page\nevents.on('ui.selection.colour', (m) => show(m.data.ids));\nevents.publish('ui.selection.colour', { ids: ['Blue'] });" })
   }));
 
   /* ---------------- Offline: the queue, kept across a reload ---------------- */
@@ -274,9 +274,9 @@
     values: {}, examples: [{ title: 'Edits that wait', values: {} }],
     mount: function (host, values, ctx) {
       return later(host, ctx, (box, M) => {
-        const doc = box.ownerDocument, h = ctx.h, EV = ctx.E.events, win = doc.defaultView;
+        const doc = box.ownerDocument, h = ctx.h, EV = Object.assign({}, ctx.E.events_core, ctx.E.events_link), win = doc.defaultView;
         const server = new M.MockServer({ address: null });
-        const events = EV.connect(server, { bus: new ctx.E.core.EventBus(), namespace: 'gallery-offline', outbox: { persist: true }, backoff: { baseMs: 300, maxMs: 1500 } });
+        const events = EV.connect(server, { bus: new ctx.E.kernel.EventBus(), namespace: 'gallery-offline', outbox: { persist: true }, backoff: { baseMs: 300, maxMs: 1500 } });
         const c = chrome(ctx, doc, events);
         const heard = lines(ctx, doc, 'What the server took, in order', 12);
         const off = events.on('notes.>', (m) => heard.add('#' + m.data.n + ' ' + m.data.text + (m.data.at !== stamp ? ' (made before the reload)' : '')));
@@ -303,9 +303,9 @@
     values: {}, examples: [{ title: 'Faults on purpose', values: {} }],
     mount: function (host, values, ctx) {
       return later(host, ctx, (box, M) => {
-        const doc = box.ownerDocument, h = ctx.h, EV = ctx.E.events;
+        const doc = box.ownerDocument, h = ctx.h, EV = Object.assign({}, ctx.E.events_core, ctx.E.events_link);
         const server = new M.MockServer({ address: null });
-        const events = EV.connect(server, { bus: new ctx.E.core.EventBus(), backoff: { baseMs: 200, maxMs: 1000 } });
+        const events = EV.connect(server, { bus: new ctx.E.kernel.EventBus(), backoff: { baseMs: 200, maxMs: 1000 } });
         const c = chrome(ctx, doc, events);
         let k = 0;
         const stop = server.every(400, () => { k++; server.publish('counter.value', { n: k }, { stream: 'counter' }); });
@@ -335,9 +335,9 @@
     values: {}, examples: [{ title: 'Heal, catch up, reduce', values: {} }],
     mount: function (host, values, ctx) {
       return later(host, ctx, (box, M) => {
-        const doc = box.ownerDocument, h = ctx.h, EV = ctx.E.events;
+        const doc = box.ownerDocument, h = ctx.h, EV = Object.assign({}, ctx.E.events_core, ctx.E.events_link);
         const server = new M.MockServer({ address: null });
-        const events = EV.connect(server, { bus: new ctx.E.core.EventBus(), backoff: { baseMs: 200, maxMs: 1000 } });
+        const events = EV.connect(server, { bus: new ctx.E.kernel.EventBus(), backoff: { baseMs: 200, maxMs: 1000 } });
         const notice = h(doc, 'div', { cls: 'gx-ev-notice', attrs: { 'data-notice': '', role: 'status' } });
         const badge = h(doc, 'span', { cls: 'gx-ev-badge', attrs: { 'data-badge': '' } });
         const stopBadge = EV.statusBadge(badge, events, { onNotice: (n) => { notice.textContent = n ? n.text : ''; notice.setAttribute('data-tone', n ? n.tone : ''); } });
@@ -367,7 +367,7 @@
     values: { topic: 'weather.city.Paris' }, examples: [{ title: 'No listener matches', values: {} }, { title: 'Delivered', values: { topic: 'weather.town.Lyon' } }, { title: 'Filtered out', values: { topic: 'weather.town.Nice' } }],
     mount: function (host, values, ctx) {
       return later(host, ctx, (box, M) => {
-        const doc = box.ownerDocument, h = ctx.h, EV = ctx.E.events, C = ctx.E.core;
+        const doc = box.ownerDocument, h = ctx.h, EV = Object.assign({}, ctx.E.events_core, ctx.E.events_link), C = ctx.core;
         const server = new M.MockServer({ address: null });
         const events = EV.connect(server, { bus: new C.EventBus() });
         const c = chrome(ctx, doc, events);
@@ -386,7 +386,7 @@
         return { ready: ready, destroy: () => { sub.off(); c.destroy(); events.destroy(); server.close(); } };
       });
     },
-    code: (values) => ({ js: IMPORT + "\nconst events = connect('wss://example.org/events');\nevents.subscribe('weather.town.*', show, { where: (m) => m.topic !== 'weather.town.Nice' });\nconst why = events.explain({ topic: '" + values.topic + "' });   // the steps, the first failed one marked\nDrishti.elements.core.renderExplain(el, { result: why }, 'card');" })
+    code: (values) => ({ js: IMPORT + "\nconst events = connect('wss://example.org/events');\nevents.subscribe('weather.town.*', show, { where: (m) => m.topic !== 'weather.town.Nice' });\nconst why = events.explain({ topic: '" + values.topic + "' });   // the steps, the first failed one marked\nDrishti.elements.visual.renderExplain(el, { result: why }, 'card');" })
   }));
 
   /* ---------------- Inspector: docked ---------------- */
@@ -396,9 +396,9 @@
     values: {}, examples: [{ title: 'Docked', values: {} }],
     mount: function (host, values, ctx) {
       return later(host, ctx, (box, M) => {
-        const doc = box.ownerDocument, h = ctx.h, EV = ctx.E.events;
+        const doc = box.ownerDocument, h = ctx.h, EV = Object.assign({}, ctx.E.events_core, ctx.E.events_link);
         const server = new M.MockServer({ address: null });
-        const events = EV.connect(server, { bus: new ctx.E.core.EventBus(), recorder: { payloads: true } });
+        const events = EV.connect(server, { bus: new ctx.E.kernel.EventBus(), recorder: { payloads: true } });
         let k = 0;
         const stop = server.every(500, () => { k++; server.publish('prices.fx.' + SYMBOLS[k % 4], { bid: 1 + (k % 50) / 100 }, { key: SYMBOLS[k % 4], stream: 'prices.fx' }); });
         const sub = events.subscribe('prices.fx.*', () => undefined);

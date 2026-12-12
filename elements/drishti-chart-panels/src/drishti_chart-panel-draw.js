@@ -131,7 +131,7 @@ export function drawMap(E, G, el, d, t, onLink, chartsOut) {
  * @typedef {Object} PanelChartsOptions
  * @property {function(): Promise<Object>} engine loads the engine (ECharts) and resolves with it (the host's loader: its own policy for scripts)
  * @property {function(): Promise<void>} [gl] loads ECharts GL (the surface in 3D); without it a 3D surface is drawn as its heatmap
- * @property {function(): Promise<Object>} [geo] resolves with the map helper (loadPart('drishti-chart', 'geo').then((P) => P.geoHelper()), or a
+ * @property {function(): Promise<Object>} [geo] resolves with the map helper (load('drishti-maps').then((P) => P.geoHelper()), or a
  *   host's own of the same shape); without it a map says it did not load
  * @property {function(): Promise<Object>} [graph] loads drishti-graph and resolves with its API (drawGraphPanel draws a graph panel); without
  *   it a graph panel says it did not load

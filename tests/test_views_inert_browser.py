@@ -63,7 +63,7 @@ def test_panel_notices_and_the_historical_state(browsers):
             await pg.goto(ORIGIN + PAGE + "?view=V001&shadow=0")
             await pg.wait_for_function(READY, timeout=30000)
             await pg.evaluate("""async () => {
-              const C = window.Drishti.elements.core, H = window.__harness;
+              const C = window.Drishti.elements.kernel, H = window.__harness;
               window.__bus = C.createBus(); window.__seen = [];
               await H.paint(%s, { shadow: false, asOf: window.__bus, host: { allowed: () => true } });
               ['historical', 'blocked'].forEach((n) => H.handle.on(n, (e) => window.__seen.push([n, e.detail])));
@@ -107,7 +107,7 @@ def test_contract_1_3_mask_reasons_and_a_masked_cell(browsers):
         async with browsers.page(1200, 900, route=router()) as pg:
             await pg.goto(ORIGIN + PAGE + "?view=V001&shadow=0")
             await pg.wait_for_function(READY, timeout=30000)
-            await pg.evaluate("""async () => { window.Drishti.elements.core.clearMaskReasons(); await window.__harness.paint(%s, { shadow: false }); }""" % VM13)
+            await pg.evaluate("""async () => { window.Drishti.elements.values.clearMaskReasons(); await window.__harness.paint(%s, { shadow: false }); }""" % VM13)
             await frame(pg)
             chips = pg.locator("[data-panel=sum] .dv-masked .drishti-mask")
             assert await chips.count() == 1
@@ -120,7 +120,7 @@ def test_contract_1_3_mask_reasons_and_a_masked_cell(browsers):
 
 
 OPEN = """() => {
-  const I = window.Drishti.elements.inputs;
+  const I = window.Drishti.elements.inputs_forms;
   window.__answer = null;
   const o = Object.assign({ title: 'Switch off 2 engines', hash: 'sha256:abc',
     preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'], tone: 'warn' }, { id: 'esg', text: 'Switch off the ESG engine' }],

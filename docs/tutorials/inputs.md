@@ -43,9 +43,9 @@ A business date by a holiday calendar (US, UK, TARGET, CA, combined): T, T-1 and
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=0).
 
 ```js
-import { DatePicker } from '/elements/drishti-inputs/src/drishti_index.js';
+import { DatePicker } from '/elements/drishti-inputs-dates/src/drishti_index.js';
 
-const inputs = new DatePicker(document.getElementById('inputs'), { value: '2026-11-05', calendar: 'US', asOf: '2026-11-06', label: 'Business date' });
+const date = new DatePicker(document.getElementById('date'), { value: '2026-11-05', calendar: 'US', asOf: '2026-11-06', label: 'Business date' });
 ```
 
 ### TARGET, any day
@@ -53,9 +53,9 @@ const inputs = new DatePicker(document.getElementById('inputs'), { value: '2026-
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=1). It differs from the first by `calendar` = `"TARGET"`, `businessOnly` = `false`.
 
 ```js
-import { DatePicker } from '/elements/drishti-inputs/src/drishti_index.js';
+import { DatePicker } from '/elements/drishti-inputs-dates/src/drishti_index.js';
 
-const inputs = new DatePicker(document.getElementById('inputs'), { value: '2026-11-05', calendar: 'TARGET', asOf: '2026-11-06', businessOnly: false, label: 'Business date' });
+const date = new DatePicker(document.getElementById('date'), { value: '2026-11-05', calendar: 'TARGET', asOf: '2026-11-06', businessOnly: false, label: 'Business date' });
 ```
 
 ## Step 2: Date range
@@ -69,9 +69,9 @@ A range with presets (month to date, last quarter, year to date …) counted fro
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=examples&ex=0).
 
 ```js
-import { DateRangePicker } from '/elements/drishti-inputs/src/drishti_index.js';
+import { DateRangePicker } from '/elements/drishti-inputs-dates/src/drishti_index.js';
 
-const inputs = new DateRangePicker(document.getElementById('inputs'), { value: { preset: 'mtd' }, calendar: 'US', asOf: '2026-11-06', label: 'Period' });
+const dateRange = new DateRangePicker(document.getElementById('date-range'), { value: { preset: 'mtd' }, calendar: 'US', asOf: '2026-11-06', label: 'Period' });
 ```
 
 ## Step 3: Tree picker
@@ -85,10 +85,10 @@ A hierarchy (desks, books, traders): search, partial selection, a node standing 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-picker&tab=examples&ex=0).
 
 ```js
-import { TreePicker } from '/elements/drishti-inputs/src/drishti_index.js';
+import { TreePicker } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
 // nodes, loadChildren: your data and hooks (the gallery passes its sample ones)
-const inputs = new TreePicker(document.getElementById('inputs'), { nodes, loadChildren, inline: true, label: 'Books' });
+const treePicker = new TreePicker(document.getElementById('tree-picker'), { nodes, loadChildren, inline: true, label: 'Books' });
 ```
 
 ## Step 4: Multi-select
@@ -102,10 +102,10 @@ Many values with search, groups, chips with "+N", Select all and Clear, a most-p
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=0).
 
 ```js
-import { MultiSelect } from '/elements/drishti-inputs/src/drishti_index.js';
+import { MultiSelect } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
 // options: your data and hooks (the gallery passes its sample ones)
-const inputs = new MultiSelect(document.getElementById('inputs'), { options, value: ['USD', 'EUR'], maxChips: 3, label: 'Currencies' });
+const multiselect = new MultiSelect(document.getElementById('multiselect'), { options, value: ['USD', 'EUR'], maxChips: 3, label: 'Currencies' });
 ```
 
 ### At most three
@@ -113,10 +113,10 @@ const inputs = new MultiSelect(document.getElementById('inputs'), { options, val
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=1). It differs from the first by `max` = `3`.
 
 ```js
-import { MultiSelect } from '/elements/drishti-inputs/src/drishti_index.js';
+import { MultiSelect } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
 // options: your data and hooks (the gallery passes its sample ones)
-const inputs = new MultiSelect(document.getElementById('inputs'), { options, value: ['USD', 'EUR'], maxChips: 3, max: 3, label: 'Currencies' });
+const multiselect = new MultiSelect(document.getElementById('multiselect'), { options, value: ['USD', 'EUR'], maxChips: 3, max: 3, label: 'Currencies' });
 ```
 
 ## Step 5: Combobox
@@ -130,10 +130,10 @@ Type-ahead over a server search (debounced, cancelled when the text changes), or
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=combobox&tab=examples&ex=0).
 
 ```js
-import { Combobox } from '/elements/drishti-inputs/src/drishti_index.js';
+import { Combobox } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
 // search: your data and hooks (the gallery passes its sample ones)
-const inputs = new Combobox(document.getElementById('inputs'), { source: search, debounceMs: 120, label: 'Counterparty', placeholder: 'Type a name' });
+const combobox = new Combobox(document.getElementById('combobox'), { source: search, debounceMs: 120, label: 'Counterparty', placeholder: 'Type a name' });
 ```
 
 ## Step 6: Select
@@ -147,10 +147,10 @@ One value from a list (the ARIA select-only combobox): arrows, Home and End, Pag
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=0).
 
 ```js
-import { Select } from '/elements/drishti-inputs/src/drishti_index.js';
+import { Select } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
 // options: your data and hooks (the gallery passes its sample ones)
-const inputs = new Select(document.getElementById('inputs'), { options, value: 'USD', label: 'Reporting currency', search: 'auto' });
+const select = new Select(document.getElementById('select'), { options, value: 'USD', label: 'Reporting currency', search: 'auto' });
 ```
 
 ### Horizon, three choices
@@ -158,10 +158,10 @@ const inputs = new Select(document.getElementById('inputs'), { options, value: '
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=1). It differs from the first by `label` = `"Horizon"`, `short` = `true`.
 
 ```js
-import { Select } from '/elements/drishti-inputs/src/drishti_index.js';
+import { Select } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
 // options: your data and hooks (the gallery passes its sample ones)
-const inputs = new Select(document.getElementById('inputs'), { options, value: '1d', label: 'Horizon', search: 'auto' });
+const select = new Select(document.getElementById('select'), { options, value: '1d', label: 'Horizon', search: 'auto' });
 ```
 
 ### Nothing picked yet
@@ -169,10 +169,10 @@ const inputs = new Select(document.getElementById('inputs'), { options, value: '
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=2). It differs from the first by `placeholder` = `"Pick a currency"`.
 
 ```js
-import { Select } from '/elements/drishti-inputs/src/drishti_index.js';
+import { Select } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
 // options: your data and hooks (the gallery passes its sample ones)
-const inputs = new Select(document.getElementById('inputs'), { options, label: 'Reporting currency', placeholder: 'Pick a currency', search: 'auto' });
+const select = new Select(document.getElementById('select'), { options, label: 'Reporting currency', placeholder: 'Pick a currency', search: 'auto' });
 ```
 
 ## Step 7: Split pane
@@ -186,9 +186,9 @@ Two or more panes with a draggable separator: minimum and maximum sizes, the arr
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=0).
 
 ```js
-import { SplitPane } from '/elements/drishti-inputs/src/drishti_index.js';
+import { SplitPane } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
-const inputs = new SplitPane(document.getElementById('inputs'), {
+const split = new SplitPane(document.getElementById('split'), {
   panes: [
     { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
     { id: 'preview', content: 'Preview', size: 2, min: 120 },
@@ -204,9 +204,9 @@ const inputs = new SplitPane(document.getElementById('inputs'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=1). It differs from the first by `direction` = `"vertical"`.
 
 ```js
-import { SplitPane } from '/elements/drishti-inputs/src/drishti_index.js';
+import { SplitPane } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
-const inputs = new SplitPane(document.getElementById('inputs'), {
+const split = new SplitPane(document.getElementById('split'), {
   panes: [
     { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
     { id: 'preview', content: 'Preview', size: 2, min: 120 },
@@ -228,9 +228,9 @@ A tablist over panels: arrows, Home and End, a disabled tab skipped, a badge, a 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=0).
 
 ```js
-import { Tabs } from '/elements/drishti-inputs/src/drishti_index.js';
+import { Tabs } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
-const inputs = new Tabs(document.getElementById('inputs'), {
+const tabs = new Tabs(document.getElementById('tabs'), {
   tabs: [
     { id: 'overview', label: 'Overview', content: 'The overview panel.' },
     { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
@@ -247,9 +247,9 @@ const inputs = new Tabs(document.getElementById('inputs'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=1). It differs from the first by `orientation` = `"vertical"`, `manual` = `true`.
 
 ```js
-import { Tabs } from '/elements/drishti-inputs/src/drishti_index.js';
+import { Tabs } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
-const inputs = new Tabs(document.getElementById('inputs'), {
+const tabs = new Tabs(document.getElementById('tabs'), {
   tabs: [
     { id: 'overview', label: 'Overview', content: 'The overview panel.' },
     { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
@@ -273,10 +273,10 @@ A searchable list under headings that may nest into a tree: the search matches l
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=0).
 
 ```js
-import { NavList } from '/elements/drishti-inputs/src/drishti_index.js';
+import { NavList } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
 // items: your data and hooks (the gallery passes its sample ones)
-const inputs = new NavList(document.getElementById('inputs'), { items, label: 'Blocks', placeholder: 'Search blocks' });
+const navList = new NavList(document.getElementById('nav-list'), { items, label: 'Blocks', placeholder: 'Search blocks' });
 ```
 
 ### Branches open
@@ -284,10 +284,10 @@ const inputs = new NavList(document.getElementById('inputs'), { items, label: 'B
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=1). It differs from the first by `expanded` = `true`.
 
 ```js
-import { NavList } from '/elements/drishti-inputs/src/drishti_index.js';
+import { NavList } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
 // items: your data and hooks (the gallery passes its sample ones)
-const inputs = new NavList(document.getElementById('inputs'), { items, label: 'Blocks', placeholder: 'Search blocks', expanded: true });
+const navList = new NavList(document.getElementById('nav-list'), { items, label: 'Blocks', placeholder: 'Search blocks', expanded: true });
 ```
 
 ## Step 10: Column mapping
@@ -301,10 +301,10 @@ A table of a program's own columns, each with a select of your columns: the same
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=0).
 
 ```js
-import { ColumnMap } from '/elements/drishti-inputs/src/drishti_index.js';
+import { ColumnMap } from '/elements/drishti-inputs-forms/src/drishti_index.js';
 
 // targets, columns: your data and hooks (the gallery passes its sample ones)
-const inputs = new ColumnMap(document.getElementById('inputs'), { targets, columns, label: 'Trade columns', unique: false });
+const columnMap = new ColumnMap(document.getElementById('column-map'), { targets, columns, label: 'Trade columns', unique: false });
 ```
 
 ### Each column used once
@@ -312,10 +312,10 @@ const inputs = new ColumnMap(document.getElementById('inputs'), { targets, colum
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=1). It differs from the first by `unique` = `true`.
 
 ```js
-import { ColumnMap } from '/elements/drishti-inputs/src/drishti_index.js';
+import { ColumnMap } from '/elements/drishti-inputs-forms/src/drishti_index.js';
 
 // targets, columns: your data and hooks (the gallery passes its sample ones)
-const inputs = new ColumnMap(document.getElementById('inputs'), { targets, columns, label: 'Trade columns', unique: true });
+const columnMap = new ColumnMap(document.getElementById('column-map'), { targets, columns, label: 'Trade columns', unique: true });
 ```
 
 ## Step 11: File drop
@@ -329,9 +329,9 @@ A file to send: dropped or chosen, its type said and checked, then its name, a p
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=file-drop&tab=examples&ex=0).
 
 ```js
-import { FileDrop } from '/elements/drishti-inputs/src/drishti_index.js';
+import { FileDrop } from '/elements/drishti-inputs-core/src/drishti_index.js';
 
-const inputs = new FileDrop(document.getElementById('inputs'), { accept: ['.jsonl', '.gz', '.zip', '.tar', '.tar.gz'], label: 'Drop a data file here' });
+const fileDrop = new FileDrop(document.getElementById('file-drop'), { accept: ['.jsonl', '.gz', '.zip', '.tar', '.tar.gz'], label: 'Drop a data file here' });
 ```
 
 ## Step 12: Form
@@ -345,10 +345,10 @@ A form from a schema: validation in words, conditional fields, arrays, dates by 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=form&tab=examples&ex=0).
 
 ```js
-import { Form } from '/elements/drishti-inputs/src/drishti_index.js';
+import { Form } from '/elements/drishti-inputs-forms/src/drishti_index.js';
 
 // schema, fourEyes, value: your data and hooks (the gallery passes its sample ones)
-const inputs = new Form(document.getElementById('inputs'), { schema, value, fourEyes, submitLabel: 'Propose', layout: 'columns' });
+const form = new Form(document.getElementById('form'), { schema, value, fourEyes, submitLabel: 'Propose', layout: 'columns' });
 ```
 
 ### Read-only
@@ -356,10 +356,10 @@ const inputs = new Form(document.getElementById('inputs'), { schema, value, four
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=form&tab=examples&ex=1). It differs from the first by `readOnly` = `true`.
 
 ```js
-import { Form } from '/elements/drishti-inputs/src/drishti_index.js';
+import { Form } from '/elements/drishti-inputs-forms/src/drishti_index.js';
 
 // schema, fourEyes, value: your data and hooks (the gallery passes its sample ones)
-const inputs = new Form(document.getElementById('inputs'), { schema, value, fourEyes, submitLabel: 'Propose', readOnly: true, layout: 'columns' });
+const form = new Form(document.getElementById('form'), { schema, value, fourEyes, submitLabel: 'Propose', readOnly: true, layout: 'columns' });
 ```
 
 ## Step 13: Filter bar
@@ -383,10 +383,10 @@ The vendored CodeMirror with Rachana, YAML, JSON and Python modes, completion fr
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=0).
 
 ```js
-import { CodeEditor } from '/elements/drishti-inputs/src/drishti_index.js';
+import { CodeEditor } from '/elements/drishti-inputs-code/src/drishti_index.js';
 
 // catalogue, lint: your data and hooks (the gallery passes its sample ones)
-const inputs = new CodeEditor(document.getElementById('inputs'), {
+const code = new CodeEditor(document.getElementById('code'), {
   value: 'if(var(99, 1d) > 1.5m, "breach", "ok")
 round(sum(NOTIONAL) / 1e6, 2)',
   catalogue,
@@ -402,10 +402,10 @@ round(sum(NOTIONAL) / 1e6, 2)',
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=1). It differs from the first by `mode` = `"yaml"`, `readOnly` = `true`.
 
 ```js
-import { CodeEditor } from '/elements/drishti-inputs/src/drishti_index.js';
+import { CodeEditor } from '/elements/drishti-inputs-code/src/drishti_index.js';
 
 // catalogue, lint: your data and hooks (the gallery passes its sample ones)
-const inputs = new CodeEditor(document.getElementById('inputs'), {
+const code = new CodeEditor(document.getElementById('code'), {
   value: 'kind: view
 title: Desk risk
 panels:
@@ -425,10 +425,10 @@ panels:
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=2). It differs from the first by `mode` = `"json"`.
 
 ```js
-import { CodeEditor } from '/elements/drishti-inputs/src/drishti_index.js';
+import { CodeEditor } from '/elements/drishti-inputs-code/src/drishti_index.js';
 
 // jsonSchema: your data and hooks (the gallery passes its sample ones)
-const inputs = new CodeEditor(document.getElementById('inputs'), {
+const code = new CodeEditor(document.getElementById('code'), {
   value: '{
   "mode": "strict",
   "amount": "big",
@@ -459,9 +459,9 @@ Two versions side by side, lines added and removed marked, the counts in words (
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=examples&ex=0).
 
 ```js
-import { CodeDiff } from '/elements/drishti-inputs/src/drishti_index.js';
+import { CodeDiff } from '/elements/drishti-inputs-code/src/drishti_index.js';
 
-const inputs = new CodeDiff(document.getElementById('inputs'), {
+const codeDiff = new CodeDiff(document.getElementById('code-diff'), {
   mode: 'yaml',
   labels: ['Published', 'Draft'],
   original: 'kind: view
@@ -491,7 +491,7 @@ The careful way to change something that matters: a dialog shows what will happe
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=0).
 
 ```js
-const answer = await Drishti.elements.inputs.guardedAction({
+const answer = await Drishti.elements.inputs_forms.guardedAction({
   title: 'Switch off 2 engines',
   preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],
   form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },
@@ -507,7 +507,7 @@ if (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=1). It differs from the first by `typed` = `true`.
 
 ```js
-const answer = await Drishti.elements.inputs.guardedAction({
+const answer = await Drishti.elements.inputs_forms.guardedAction({
   title: 'Switch off 2 engines',
   preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],
   form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },
@@ -523,7 +523,7 @@ if (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=2). It differs from the first by `expires` = `"already"`.
 
 ```js
-const answer = await Drishti.elements.inputs.guardedAction({
+const answer = await Drishti.elements.inputs_forms.guardedAction({
   title: 'Switch off 2 engines',
   preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],
   form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },
@@ -545,7 +545,7 @@ The page a person reads before deciding on a proposed change: the fields to chec
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=0).
 
 ```js
-const AP = await Drishti.elements.core.loadPart('drishti-inputs', 'approval');
+const AP = await Drishti.elements.kernel.load('drishti-inputs-approval');
 const panel = new AP.ApprovalPanel(host, {
   request: { subject, payload, schema, hash, risky: ['limit.amount'], approvals },
   decide: ({ decision, hash, reason, amended }) => api.post('/decisions', { decision, hash, reason, amended }),   // the hash goes back unchanged
@@ -559,7 +559,7 @@ panel.on('decided', (d) => next());
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=1). It differs from the first by `reason` = `"required"`.
 
 ```js
-const AP = await Drishti.elements.core.loadPart('drishti-inputs', 'approval');
+const AP = await Drishti.elements.kernel.load('drishti-inputs-approval');
 const panel = new AP.ApprovalPanel(host, {
   request: { subject, payload, schema, hash, risky: ['limit.amount'], approvals },
   decide: ({ decision, hash, reason, amended }) => api.post('/decisions', { decision, hash, reason, amended }),   // the hash goes back unchanged
@@ -573,7 +573,7 @@ panel.on('decided', (d) => next());
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=2). It differs from the first by `deadline` = `"passed"`.
 
 ```js
-const AP = await Drishti.elements.core.loadPart('drishti-inputs', 'approval');
+const AP = await Drishti.elements.kernel.load('drishti-inputs-approval');
 const panel = new AP.ApprovalPanel(host, {
   request: { subject, payload, schema, hash, risky: ['limit.amount'], approvals },
   decide: ({ decision, hash, reason, amended }) => api.post('/decisions', { decision, hash, reason, amended }),   // the hash goes back unchanged
@@ -587,7 +587,7 @@ panel.on('decided', (d) => next());
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=3). It differs from the first by `stale` = `true`.
 
 ```js
-const AP = await Drishti.elements.core.loadPart('drishti-inputs', 'approval');
+const AP = await Drishti.elements.kernel.load('drishti-inputs-approval');
 const panel = new AP.ApprovalPanel(host, {
   request: { subject, payload, schema, hash, risky: ['limit.amount'], approvals },
   decide: ({ decision, hash, reason, amended }) => api.post('/decisions', { decision, hash, reason, amended }),   // the hash goes back unchanged
@@ -607,7 +607,7 @@ A slider, a stepper or a range for an assumption: the value is asked of the serv
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=0).
 
 ```js
-new Drishti.elements.inputs.WhatIf(host, {
+new Drishti.elements.inputs_filters.WhatIf(host, {
   mode: 'slider', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25,
   format: (v) => v + ' bp',
   call: (v) => fetch('/api/var?shock=' + v).then((r) => r.json()),
@@ -620,7 +620,7 @@ new Drishti.elements.inputs.WhatIf(host, {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=1). It differs from the first by `mode` = `"stepper"`.
 
 ```js
-new Drishti.elements.inputs.WhatIf(host, {
+new Drishti.elements.inputs_filters.WhatIf(host, {
   mode: 'slider', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25,
   format: (v) => v + ' bp',
   call: (v) => fetch('/api/var?shock=' + v).then((r) => r.json()),
@@ -633,7 +633,7 @@ new Drishti.elements.inputs.WhatIf(host, {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=2). It differs from the first by `mode` = `"range"`.
 
 ```js
-new Drishti.elements.inputs.WhatIf(host, {
+new Drishti.elements.inputs_filters.WhatIf(host, {
   mode: 'slider', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25,
   format: (v) => v + ' bp',
   call: (v) => fetch('/api/var?shock=' + v).then((r) => r.json()),
@@ -652,7 +652,7 @@ Conditions as chips joined by AND: pick a field, an operator and a value (Enter 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=query-builder&tab=examples&ex=0).
 
 ```js
-const q = new Drishti.elements.inputs.QueryBuilder(host, { fields: [{ id: 'desk', type: 'enum' }, { id: 'var', type: 'number' }] });
+const q = new Drishti.elements.inputs_filters.QueryBuilder(host, { fields: [{ id: 'desk', type: 'enum' }, { id: 'var', type: 'number' }] });
 q.on('change', ({ value, text }) => grid.setFilterModel(toFilter(value)));
 q.setValue('desk = Rates AND var > 100');
 ```

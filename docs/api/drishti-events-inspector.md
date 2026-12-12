@@ -18,12 +18,12 @@
 
 The events inspector: the live topics, the flow and the trace of a drishti-events Events, on drishti-grid (loaded on demand)
 
-Bundle `elements/drishti-events-inspector/drishti_events_inspector.js`, global `Drishti.elements.events_inspector`, declarations `elements/drishti-events-inspector/drishti-events-inspector.d.ts`; layer 3, stability stable, since 3.7.0, bundle 18,160 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-events-inspector/drishti_events_inspector.js`, global `Drishti.elements.events_inspector`, declarations `elements/drishti-events-inspector/drishti-events-inspector.d.ts`; layer 3, stability stable, since 3.7.0, bundle 18,165 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-visual`](drishti-visual.md), [`drishti-events-core`](drishti-events-core.md) |
-| May load at run time (uses) | [`drishti-grid`](drishti-grid.md) |
+| May load at run time (uses) | [`drishti-grid-view`](drishti-grid-view.md) |
 | Provides | `events.part`: `inspector` |
 
 ## drishti_inspector.js

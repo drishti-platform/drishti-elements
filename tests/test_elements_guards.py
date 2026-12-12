@@ -14,6 +14,8 @@
 """The guards of Drishti Elements: the generic libraries hold no domain vocabulary in their code, nothing is loaded from a CDN, and the
 hand-written sources of the libraries keep one implementation of each thing (no second ECharts call, no second number formatter)."""
 import re
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -30,8 +32,9 @@ COMMENT = re.compile(r"/\*.*?\*/|(?<![:\\'\"])//[^\n]*|\{#.*?#\}|<!--.*?-->", re
 # figure, a kind a domain library registers), never a domain's words in their code: a risk measure's name, a risk kind, a regulatory
 # rule. Comments and JSDoc are documentation and may use a domain's examples; so are the harness pages (the gallery's sample data). A
 # threshold (`limit`, a row cap or a line a caller draws) is a generic hook and is not listed.
-GENERIC = ("drishti-core", "drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app", "drishti-grid", "drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live", "drishti-chart", "drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-chart-report", "drishti-inputs", "drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code", "drishti-inputs-forms", "drishti-inputs-filters", "drishti-inputs-approval", "drishti-data", "drishti-graph", "drishti-tree", "drishti-events",
-           "drishti-views")
+GENERIC = ("drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app", "drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live", "drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-chart-report", "drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code", "drishti-inputs-forms", "drishti-inputs-filters", "drishti-inputs-approval", "drishti-data-core", "drishti-data-rdp",
+           "drishti-graph-core", "drishti-graph-table", "drishti-tree-core", "drishti-tree-grid", "drishti-tree-spans", "drishti-tree-decomposition", "drishti-events-core",
+           "drishti-events-link", "drishti-views-spec", "drishti-views-core", "drishti-views-kinds")
 DOMAIN_WORDS = re.compile(r"\b(?:VaR|VAR|var\d\d|ES|EEPE|EPE|PFE|MTM|DV01|FRTB|SIMM|P&L|[Ee]xposures?|[Bb]acktest\w*|Basel|[Tt]raffic light"
                           r"|[Nn]etting|[Cc]ounterpart(?:y|ies)|risk\.[a-z-]+)\b")
 # Documentation only: the generated manifest names every library with its title; the generated icon data holds Rachana's closed set of icon names
@@ -80,8 +83,8 @@ def test_no_source_loads_anything_from_a_cdn():
 
 # ---- one implementation of each thing, in the libraries --------------------------------------------------------------------------------
 ONE = {
-    "echarts": (re.compile(r"\becharts\s*\.\s*(?:init|getInstanceByDom|registerMap|connect|dispose|use)\b"), ("drishti-chart", "drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-chart-report")),
-    "live": (re.compile(r"\bnew\s+(?:[\w$.]*\.)?(?:EventSource|WebSocket|BroadcastChannel|SharedWorker)\b"), ("drishti-events",)),
+    "echarts": (re.compile(r"\becharts\s*\.\s*(?:init|getInstanceByDom|registerMap|connect|dispose|use)\b"), ("drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-chart-report")),
+    "live": (re.compile(r"\bnew\s+(?:[\w$.]*\.)?(?:EventSource|WebSocket|BroadcastChannel|SharedWorker)\b"), ("drishti-events-core", "drishti-events-link", "drishti-events-mock", "drishti-events-inspector")),
 }
 
 
@@ -101,14 +104,14 @@ def test_only_the_owning_library_keeps_the_implementation(rule):
 # A library draws its parts with class names of its own prefix; nearly all of them are styled by the shipped sheets (css/ and the
 # library's own). A sheet cut short or overwritten (the grid's once lost all but its last block) leaves the component drawn bare: the
 # share of its class names with no rule falls far below this floor. Class names that only mark a part for code are allowed under it.
-PREFIXES = {"drishti-grid": "dg", "drishti-chart": "dc", "drishti-tree": "dt", "drishti-graph": "dn", "drishti-inputs": "di", "drishti-designer": "dd"}
+PREFIXES = {"grid": "dg", "chart": "dc", "tree": "dt", "graph": "dn", "inputs": "di", "designer": "dd"}     # the family of libraries (drishti-<family>*) and its class prefix
 
 
 @pytest.mark.parametrize("library", sorted(PREFIXES))
 def test_a_library_styles_the_class_names_it_draws_with(library):
     sheets = list((ROOT / "css").glob("*.css")) + [p for p in (ROOT / "elements").glob("*/drishti_*.css") if "harness" not in p.name]
     defined = set(re.findall(r"\.([a-z][a-z0-9_-]*)", "".join(p.read_text(encoding="utf-8") for p in sheets)))
-    src = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "elements").glob(library + "*/src/*.js"))     # a family: the grid is five libraries (and the old name)
+    src = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "elements").glob("drishti-" + library + "*/src/*.js"))     # a family: the grid is five libraries
     used = set(re.findall(r"cls: '(%s(?:-[a-z0-9-]+)?)['\s]" % PREFIXES[library], src))
     missing = sorted(used - defined)
     assert used and len(missing) <= 0.2 * len(used), f"{library}: {len(missing)} of {len(used)} class names have no rule: {missing[:20]}"
@@ -126,7 +129,7 @@ def test_what_drishti_events_replaced_is_gone_and_its_parts_have_one_home():
     for p in sorted((ROOT / "elements").glob("*/src/*.js")) + sorted((ROOT / "gallery").glob("drishti_gallery*.js")) + sorted((ROOT / "tests" / "elements").glob("*.mjs")):
         text = p.read_text(encoding="utf-8")
         bad += [f"{p.relative_to(ROOT)}: {m.group()}" for m in GONE.finditer(text)]
-        if not p.parent.parent.name.startswith("drishti-events"):
+        if not p.parent.parent.name.startswith("drishti-events-"):
             bad += [f"{p.relative_to(ROOT)}: {m.group()}" for m in EVENTS_ONLY.finditer(text)]
     assert not bad, "\n".join(bad)
 
@@ -155,7 +158,7 @@ def test_drishti_events_names_no_host():
 def test_the_host_words_check_finds_them():
     for s in ("fetch('/api/live')", "headers['X-Drishti-As-Of']", "'drishti.events.url'", "code: 'DRS-6011'", "the trade blotter", "a Sutra"):
         assert HOST_WORDS.search(s), s
-    for s in ("Drishti.elements.events", "drishti_events.js", "drishti-events", "prices.fx.USDCAD", "wss://example.org/events"):
+    for s in ("Drishti.elements.events_core", "drishti_events-core.js", "drishti-events-core", "prices.fx.USDCAD", "wss://example.org/events"):
         assert not HOST_WORDS.search(s), s
     assert all(p.is_file() for p in _events_files())
 
@@ -168,7 +171,7 @@ ENTITY = re.compile(r"&(?:amp|lt|gt|quot|apos|#39|#x27);")
 
 def test_no_hand_written_html_escape_outside_drishti_core():
     bad = []
-    files = [p for p in (ROOT / "elements").glob("*/src/*.js") if p.parent.parent.name not in ("drishti-core", "drishti-kernel")] + list((ROOT / "gallery").glob("*.js"))
+    files = [p for p in (ROOT / "elements").glob("*/src/*.js") if p.parent.parent.name not in ("drishti-kernel",)] + list((ROOT / "gallery").glob("*.js"))
     for p in sorted(files):
         code = COMMENT.sub(lambda m: "\n" * m.group(0).count("\n"), p.read_text(encoding="utf-8"))
         bad += [f"{p.relative_to(ROOT)}: {line.strip()[:120]}" for line in code.splitlines() if ENTITY.search(line)]
@@ -259,10 +262,10 @@ def test_no_catch_swallows_a_failure_without_saying_why():
 # ---- the radius tokens (Simple theme, phase B) --------------------------------------------------------
 # One token, --d-radius-control, shapes buttons and text inputs (a pill in the ten older themes, 6px in Simple and Simple dark). A
 # pill drawn on purpose (chip, count, switch, gauge) uses --d-radius-pill; the number 999px lives in the token sheet only.
-SHEETS = lambda: [p for p in sorted(ROOT.rglob("*.css")) if ".git" not in p.parts and "node_modules" not in p.parts and "vendor" not in p.parts]  # noqa: E731
+SHEETS = lambda: [p for p in sorted(ROOT.rglob("*.css")) if ".git" not in p.parts and "node_modules" not in p.parts and "vendor" not in p.parts and "target" not in p.parts]  # noqa: E731
 PX_RADIUS = re.compile(r"border-radius:\s*\d[\d.]*px")
-# The count of px radius literals in the component sheets may only go down (the full fold is its own item, under the visual check).
-PX_RADIUS_CEILING = 329
+# 4.0.0: every px radius is a --d-radius-<n> token (the same pixels in every theme); the ratchet is at zero and stays there.
+PX_RADIUS_CEILING = 0
 
 
 def test_the_control_radius_is_defined_only_in_the_token_sheet():
@@ -284,6 +287,33 @@ def test_no_999px_outside_the_token_sheet():
     assert not bad, bad[:10]
 
 
-def test_the_px_radius_literals_only_go_down():
+def test_no_px_radius_literal_outside_the_token_sheet():
     n = sum(len(PX_RADIUS.findall(p.read_text(encoding="utf-8"))) for p in SHEETS() if p.name != "drishti_tokens.css")
-    assert n <= PX_RADIUS_CEILING, f"{n} px radius literals; the ceiling only goes down"
+    assert n <= PX_RADIUS_CEILING, f"{n} px radius literals: a radius is var(--d-radius-<n>) (or --d-radius-control / --d-radius-pill), never a number"
+    longhand = re.compile(r"border-(?:top|bottom)-(?:left|right)-radius:\s*\d[\d.]*px")
+    assert not [p.name for p in SHEETS() if p.name != "drishti_tokens.css" and longhand.search(p.read_text(encoding="utf-8"))]
+
+
+# ---- 4.0.0: the nine old library names are gone, everywhere ---------------------------------------------------------------------------
+#: The files that name the old libraries on purpose: the words of their removal (the changelog, the name table of the guide, the design and the README), the
+#: migration kit and its tests (which plant old names to find them), the 3.6.0 baseline (recorded under the names of 3.6.0), the planted trees of the
+#: module guard's tests, and what is generated from the changelogs (the catalogue and the API reference).
+OLD_NAMES_ALLOWED = ("CHANGELOG.md", "README.md", "docs/USING.md", "docs/DESIGN.md", "docs/api/", "gallery/drishti_catalogue.js", "tests/baseline_v3_6_0/",
+                     "tools/elements/migrate.py", "tools/docs/elements_catalogue.py", "tests/test_elements_migrate.py", "tests/test_elements_modules.py", "tests/test_elements_identity.py")
+
+
+def test_no_old_library_name_is_left_anywhere():
+    import subprocess
+    sys.path.insert(0, str(ROOT / "tools" / "elements"))
+    import migrate
+    tree = migrate.Tree(ROOT / "elements")
+    files = subprocess.run(["git", "-C", str(ROOT), "ls-files"], capture_output=True, text=True, check=True).stdout.split("\n")
+    bad = []
+    for rel in sorted(f for f in files if f and not f.startswith(OLD_NAMES_ALLOWED) and Path(f).suffix in migrate.TEXT and Path(f).suffix != ".json" and not re.fullmatch(r"elements/[^/]+/drishti_[a-z_]+\.js", f)):
+        path = ROOT / rel
+        if not path.is_file() or path.stat().st_size > migrate.MAX_BYTES:
+            continue
+        for f in migrate.scan_file(tree, path, rel, path.read_text(encoding="utf-8", errors="replace")):
+            if f["kind"] in ("old-name", "part-entry") or (f["kind"] == "reach-in" and f["found"].split("/")[0] in migrate.OLD_MEMBERS):
+                bad.append(f"{rel}:{f['line']}: {f['found']}")
+    assert not bad, "an old library name (removed in 4.0.0; python3 tools/elements/migrate.py --scan . says what to name instead):\n" + "\n".join(bad[:40])

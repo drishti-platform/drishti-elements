@@ -105,6 +105,12 @@ def tests_of(root: Path) -> dict[str, dict]:
     return out
 
 
+#: The nine old library names (removed in 4.0.0) and the library whose page shows the entries the changelog wrote under the old name.
+OLD_HOMES = {"drishti-core": "drishti-kernel", "drishti-inputs": "drishti-inputs-core", "drishti-grid": "drishti-grid-view", "drishti-chart": "drishti-chart-core",
+             "drishti-tree": "drishti-tree-core", "drishti-graph": "drishti-graph-core", "drishti-data": "drishti-data-core", "drishti-events": "drishti-events-core",
+             "drishti-views": "drishti-views-core"}
+
+
 def changelog(root: Path, names: list[str]) -> dict[str, list[dict]]:
     """Each library's entries of the product CHANGELOG: a release's bullets whose bold lead names the library (one home: the CHANGELOG).
     A release lists its entries under its own heading (``## 2.4.0``); an entry belongs to the release whose heading it is under."""
@@ -120,6 +126,10 @@ def changelog(root: Path, names: list[str]) -> dict[str, list[dict]]:
                     if re.search(r"\b" + re.escape(n) + r"\b", lead.group(1)):
                         v = VERSION.search(lead.group(1))
                         out[n].append({"release": release, "version": v.group(1) if v else None, "text": plain(text)})
+                for old, home in OLD_HOMES.items():          # an entry that names a removed old library is shown on the library its class lives in
+                    if home in out and re.search(r"(?<![\w-])" + old + r"(?![\w-])", lead.group(1)) and not any(e["text"] == plain(text) for e in out[home]):
+                        v = VERSION.search(lead.group(1))
+                        out[home].append({"release": release, "version": v.group(1) if v else None, "text": plain(text)})
     for line in (root / "CHANGELOG.md").read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
             flush()
@@ -174,19 +184,6 @@ def ag_guide_table(ag: dict) -> str:
 def catalogue(root: Path, manifest: dict, libs: list[tuple[str, dict, list[dict], list[dict]]]) -> dict:
     elements = root / "elements"
     tests = tests_of(root)
-    for n, spec in manifest["libraries"].items():                    # the tests of an old name include those of a part that became a library
-        for alias in [a for p in (spec.get("parts") or {}).values() for a in p.get("alias") or []]:
-            if alias in tests:
-                mine = tests.setdefault(n, {"node": 0, "files": [], "browser": []})
-                mine["node"] += tests[alias]["node"]
-                mine["files"] = sorted(set(mine["files"]) | set(tests[alias]["files"]))
-    for n, spec in manifest["libraries"].items():                    # the tests of an old name are the tests of the libraries its pack holds
-        for member in spec.get("legacy") or []:
-            tests.setdefault(member, tests.get(n, {"node": 0, "files": [], "browser": []}))
-    for n, spec in manifest["libraries"].items():                    # a part that became a library, with no test file of its own, is tested by the suites of the library it was a part of
-        for alias in [a for p in (spec.get("parts") or {}).values() for a in p.get("alias") or []]:
-            if alias not in tests and n in tests:
-                tests[alias] = tests[n]
     logs = changelog(root, [n for n, *_ in libs])
     import manifest as manifest_reader                                # tools/elements, on the path of the caller
     layer, written = manifest_reader.layers(manifest["libraries"]), manifest_reader.raw_libraries(elements)
@@ -197,15 +194,13 @@ def catalogue(root: Path, manifest: dict, libs: list[tuple[str, dict, list[dict]
         short = name[len("drishti-"):].replace("-", "_")
         bundle = folder / f"drishti_{short}.js"
         text = bundle.read_text(encoding="utf-8").replace("\r\n", "\n") if bundle.is_file() else ""
-        srcs = [f for f in sorted(entry.parent.glob("*.js"))]           # a legacy name's modules and constants are those of the libraries it holds
-        for member in list(spec.get("legacy") or []) + [a for p in (spec.get("parts") or {}).values() for a in p.get("alias") or []]:   # and of a part that became a library
-            srcs += [f for f in sorted((elements / member / "src").glob("*.js")) if f.name != "drishti_index.js"]
+        srcs = [f for f in sorted(entry.parent.glob("*.js"))]
         srcs.sort(key=lambda f: f.name)
         server = "licence" if spec.get("module") else ("server" if spec.get("server") else "none")
         out.append({
             "name": name, "title": spec.get("title", ""), "summary": spec.get("summary", ""), "requires": spec.get("requires", []),
             "layer": layer.get(name, 0), "since": (written.get(name) or {}).get("since", ""), "stability": (written.get(name) or {}).get("stability", "stable"),
-            "uses": spec.get("uses", []), "needs": spec.get("needs", []), "provides": spec.get("provides", {}), "legacy": spec.get("legacy", []),
+            "uses": spec.get("uses", []), "needs": spec.get("needs", []), "provides": spec.get("provides", {}),
             "budget": (written.get(name) or {}).get("budget", {}),
             "module": spec.get("module"), "server": server, "global": f"Drishti.elements.{short}",
             "bundle": {"path": f"{name}/{bundle.name}", "bytes": len(text.encode("utf-8")), "lines": text.count("\n")},

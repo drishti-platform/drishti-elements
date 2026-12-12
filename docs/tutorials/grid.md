@@ -73,8 +73,7 @@ Scroll into a book: its desk and book rows stay under the headings, and a click 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-groups&tab=examples&ex=0).
 
 ```js
-import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
-
+await Drishti.elements.load('drishti-grid-view');   // the grid element (the sticky rows load their part when the option is set)
 const grid = document.createElement('drishti-grid');
 document.body.appendChild(grid);
 grid.options = {
@@ -91,8 +90,7 @@ grid.grid.model.rowModel.expandToLevel(2);
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-groups&tab=examples&ex=1). It differs from the first by `stickyGroups` = `"off"`.
 
 ```js
-import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
-
+await Drishti.elements.load('drishti-grid-view');   // the grid element (the sticky rows load their part when the option is set)
 const grid = document.createElement('drishti-grid');
 document.body.appendChild(grid);
 grid.options = {
@@ -149,7 +147,7 @@ A column's cellRenderer drawing a row's series as a sparkline (a line, an area, 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=examples&ex=0).
 
 ```js
-const G = Drishti.elements.grid;
+const G = Drishti.elements.grid_view;
 grid.options = { rows, columns: [
   { field: 'var99', cellRenderer: G.bulletCell({ limit: 'limit', bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 160, tone: 'bad' }] }) },
   { field: 'notional', cellRenderer: G.barCell({ max: 1000 }) },
@@ -168,7 +166,7 @@ The conditional-format rule builder (a form from a schema: compare with a figure
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-rules&tab=examples&ex=0).
 
 ```js
-const G = Drishti.elements.grid;
+const G = Drishti.elements.grid_view;
 grid.options = Object.assign({ rows, columns }, G.heatPivotPreset(['var99', 'mtm']));
 G.openRuleBuilder(grid.grid);
 const link = G.shareLink(location.href, grid.grid.getState());

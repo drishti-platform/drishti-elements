@@ -17,9 +17,9 @@
    outcome), the Subscriptions, Queue and Connection views. The drawn inspector is tested in the browser. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as E from '../../elements/drishti-events/src/drishti_index.js';
+import * as E from '../../elements/drishti-events-core/src/drishti_index.js';
 import * as I from '../../elements/drishti-events-inspector/src/drishti_index.js';
-import { EventBus } from '../../elements/drishti-core/src/drishti_index.js';
+import { EventBus } from '../../elements/drishti-kernel/src/drishti_index.js';
 
 test('the inspector\'s rows: messages filtered by pattern and words, subscriptions, the connection, an empty queue without a server', async () => {
   const clock = E.testClock();

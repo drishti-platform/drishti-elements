@@ -17,7 +17,7 @@
    a flow canvas. The figures and names are invented. window.__harness is what the browser test drives. */
 (function () {
   'use strict';
-  const E = window.Drishti.elements, core = E.core, K = E.designer;
+  const E = window.Drishti.elements, core = Object.assign({}, E.kernel, E.values, E.visual, E.keys, E.resize, E.app), K = E.designer;
   const q = new URLSearchParams(location.search);
   const H = window.__harness = { events: [], proposals: [], modes: [] };
   const log = document.getElementById('hx-log');

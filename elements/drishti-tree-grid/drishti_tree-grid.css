@@ -22,7 +22,7 @@
 .dt-wait { color: var(--d-faint); }
 .dt-wait.dt-failed { color: var(--d-bad); }
 .dt-barcell { display: inline-flex; align-items: center; gap: 6px; }
-.dt-bar { display: inline-block; width: 64px; height: 7px; border-radius: 4px; background: var(--d-border); overflow: hidden; }
+.dt-bar { display: inline-block; width: 64px; height: 7px; border-radius: var(--d-radius-4); background: var(--d-border); overflow: hidden; }
 .dt-bar i { display: block; height: 100%; }
 .dt-editing .dt-view [data-r], .dt-editing .dt-box { cursor: grab; }
 

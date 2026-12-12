@@ -18,7 +18,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as V from '../../elements/drishti-views/src/drishti_index.js';
+import * as V from '../../elements/drishti-views-spec/src/drishti_index.js';
 
 const SPEC = new URL('../../elements/drishti-views-spec/spec/', import.meta.url);
 const VECTORS = JSON.parse(readFileSync(new URL('drishti_vectors.json', SPEC), 'utf8'));

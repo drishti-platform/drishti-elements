@@ -38,7 +38,7 @@ PAGE = "/gallery/drishti_minimal.html"
 HEADERS = {"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:"}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".json": "application/json"}
 PAGE_FILES = {PAGE, "/gallery/drishti_minimal.js"}
-KERNELS = ("drishti-kernel", "drishti-core")
+KERNELS = ("drishti-kernel",)
 
 LIBS = manifests.load(ROOT / "elements")["libraries"]
 KERNEL = next(n for n in KERNELS if n in LIBS)
@@ -46,10 +46,11 @@ KERNEL = next(n for n in KERNELS if n in LIBS)
 #: Custom elements a library defines but its manifest does not declare yet: {library: [element names]}. Only shrinks: the package that
 #: gives a library its `elements` field removes its line.
 UNDECLARED: dict[str, list[str]] = {
-    "drishti-tree": ["drishti-spans", "drishti-tree"],
-    "drishti-graph": ["drishti-graph"],
+    "drishti-tree-spans": ["drishti-spans"],
+    "drishti-tree-core": ["drishti-tree"],      # custom elements
+    "drishti-graph-core": ["drishti-graph"],      # custom elements
     "drishti-designer": ["drishti-designer-shell", "drishti-inspector", "drishti-layout-canvas", "drishti-outline", "drishti-palette", "drishti-yaml-pane"],
-    "drishti-views": ["drishti-inert", "elements-view"],
+    "drishti-views-core": ["drishti-inert", "elements-view"],
 }
 
 

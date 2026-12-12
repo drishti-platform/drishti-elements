@@ -76,7 +76,7 @@ def test_a_name_the_part_does_not_have_draws_nothing_and_the_words_stay(browsers
 
 def test_a_host_page_draws_an_icon_with_iconel_and_an_unknown_name_gives_null(browsers):
     async def body(pg):
-        got = await pg.evaluate("""async () => { const C = window.Drishti.elements.core, I = await C.loadPart('drishti-views', 'icons');
+        got = await pg.evaluate("""async () => { const C = window.Drishti.elements.kernel, I = await C.load('drishti-icons');
           const a = I.iconEl('limit'), b = I.iconEl('gear-wide-connected'), slot = document.createElement('span'), none = document.createElement('span');
           document.body.append(slot, none);
           return { limit: [a.tagName.toLowerCase(), a.getAttribute('aria-hidden'), a.getAttribute('fill'), a.dataset.icon], id: b && b.dataset.icon, nope: I.iconEl('nope'), empty: I.iconEl(''),
@@ -91,7 +91,7 @@ def test_a_host_page_draws_an_icon_with_iconel_and_an_unknown_name_gives_null(br
 
 def test_every_name_of_the_table_draws_the_glyph_of_its_bootstrap_id(browsers):
     async def body(pg):
-        got = await pg.evaluate("""async (t) => { const I = await window.Drishti.elements.core.loadPart('drishti-views', 'icons'), bad = [];
+        got = await pg.evaluate("""async (t) => { const I = await window.Drishti.elements.kernel.load('drishti-icons'), bad = [];
           Object.keys(t).forEach((n) => { const s = I.iconEl(n); if (!s || I.iconId(n) !== t[n] || !s.querySelector('path').getAttribute('d')) { bad.push(n); } });
           return bad; }""", TABLE["table"])
         assert got == []
@@ -108,7 +108,7 @@ def test_the_shell_draws_the_models_icon_names_as_svg_by_name_or_id_and_loads_th
           hidden: [...R.querySelectorAll('.dsh-ic svg')].every((s) => s.getAttribute('aria-hidden') === 'true' && s.parentElement.getAttribute('aria-hidden') === 'true'),
           ids: [...new Set([...R.querySelectorAll('.dsh-ic[data-icon]')].map((s) => s.dataset.icon))] }))()""")
         assert got["fonts"] == 0 and got["svgs"] > 50 and got["hidden"]
-        names = await pg.evaluate("""async (ids) => { const I = await window.Drishti.elements.core.loadPart('drishti-views', 'icons'), root = document.querySelector('.dsh');
+        names = await pg.evaluate("""async (ids) => { const I = await window.Drishti.elements.kernel.load('drishti-icons'), root = document.querySelector('.dsh');
           return ids.filter((n) => I.hasIcon(n)).map((n) => [n, [...root.querySelectorAll('.dsh-ic[data-icon="' + n + '"] svg path')].every((p) => p.getAttribute('d') === I.iconEl(n).querySelector('path').getAttribute('d'))]); }""", got["ids"])
         assert names and all(ok for _, ok in names), names                              # a name draws its own glyph, not the nearest of the set
         loaded = await pg.evaluate(RES)

@@ -64,7 +64,7 @@ process.stdout.write(JSON.stringify(out));
 
 
 def bundle_files(root: Path) -> dict[str, str]:
-    """Every bundle and part file the manifest names: key (``drishti-grid``, ``drishti-views:icons``) -> path under the root."""
+    """Every bundle and part file the manifest names: key (the names of 3.6.0: the baseline recorded the old libraries and their parts) -> path under the root."""
     m = json.loads((root / "elements" / "drishti_elements.json").read_text(encoding="utf-8"))
     out: dict[str, str] = {}
     for lib, spec in m["libraries"].items():

@@ -18,7 +18,7 @@
    figures, ids), including nulls, blanks, ties, a number stored as an Int32Array and a frame's typed arrays kept without a copy. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
 import { ColumnarRowModel } from '../../elements/drishti-grid-columnar/src/drishti_index.js';
 import { runKit, ROWS, COLS, shown } from './row-model-kit.mjs';

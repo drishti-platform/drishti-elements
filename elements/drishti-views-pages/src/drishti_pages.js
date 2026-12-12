@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-views's pages part: the painters of contract 1.5's documents and states (group, prose, image, alert), the whole-page state and the actions
-   of a table's rows. Loaded beside the bundle by loadPart('drishti-views', 'pages') the first time a view has one of them; a page of contract 1.4
+   of a table's rows. Loaded beside the bundle by need('views.part', 'pages') the first time a view has one of them; a page of contract 1.4
    never loads it. */
 import { PAGES_WORDS } from './drishti_pages-words.js';
 import { icon } from './drishti_pages-icons.js';

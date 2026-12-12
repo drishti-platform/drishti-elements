@@ -35,7 +35,7 @@ def test_the_gallery_shows_the_tests_shell_model():
     model = _model()
     model["footer"]["version"] = ""          # the gallery stamps its own host's version (Elements' one version) when it loads
     assert m and json.loads(m.group(1)) == model
-    assert "m.footer.version = String((NS.elements && NS.elements.core && NS.elements.core.ELEMENTS_VERSION)" in text
+    assert "m.footer.version = String((NS.elements && NS.elements.kernel && NS.elements.kernel.ELEMENTS_VERSION)" in text
     assert '<script src="drishti_gallery-demos-shell.js"></script>' in (ROOT / "gallery" / "drishti_gallery.html").read_text(encoding="utf-8")
 
 

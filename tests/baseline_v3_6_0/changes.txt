@@ -151,6 +151,13 @@ elements/drishti-core/src/drishti_formats-table.js   # i10b keys17: the generate
 elements/drishti-grid/src/drishti_grid-view.js   # 3.9.0: the options pinnedBottomRows and stickyGroups are documented
 elements/drishti-designer/src/drishti_shell.js   # i10b canvas S2: confirm(title, text, {yes, no}) asks on the shell's dialog (the Studio no longer uses window.confirm)
 elements/drishti-views/src/drishti_views-element.js   # i10b canvas S2: the selected attribute marks panels (data-selected, aria-current) without a repaint
+elements/drishti-events/src/drishti_events-worker.js   # 4.0.0: the worker is a part of drishti-events-link (its own address in the shared hub)
+elements/drishti-grid/src/drishti_grid-ag.js   # 4.0.0: a comment names the fine libraries, not the removed old names
+elements/drishti-inputs/src/drishti_approval.js   # 4.0.0: a comment names the fine libraries, not the removed old names
+elements/drishti-views/src/drishti_views-live.js   # 4.0.0: the events link is drishti-events-link
+elements/drishti-views/src/drishti_views-pagekinds.js   # 4.0.0: the pages part is views.part/pages
+elements/drishti-graph/src/drishti_index.js   # 4.0.0: a comment names the fine global (graph_core), not the removed old one
 elements/drishti-core/src/drishti_files.js   # i10b grid3 E15: toCsv takes quote, eol, decimal and heading (the one CSV writer; drishti-grid-export uses it)
 elements/drishti-grid/src/drishti_export.js   # i10b grid3 E15: zipStore takes an entry already deflated (method, size, crc)
 elements/drishti-designer/src/drishti_yaml-write.js   # i10b canvas S4: the patch primitives (setKey, removeKey, insertItem, removeItem, moveItem) beside yamlRanges
+elements/drishti-grid/src/drishti_grid-fields.js   # 4.0.0: the JSDoc type path names drishti-inputs-core, not the removed drishti-inputs

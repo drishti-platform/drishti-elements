@@ -18,7 +18,7 @@
    the arrangement for a width (fitMode). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as V from '../../elements/drishti-views/src/drishti_index.js';
+import * as V from '../../elements/drishti-views-core/src/drishti_index.js';
 
 test('a spark cell reads two or more numbers, oldest first; anything else is printed', () => {
   assert.deepEqual(V.parseSpark('1.2 1.4 -0.3 2e3'), [1.2, 1.4, -0.3, 2000]);

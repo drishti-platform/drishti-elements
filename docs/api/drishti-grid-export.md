@@ -18,7 +18,7 @@
 
 Export of a grid II: a workbook writer with several sheets, fills, fonts, borders, merged headings and a title row, frozen panes, formulas and totals, outline levels, list validation and deflate; CSV options (separator, quoting, line ending, decimal comma, no heading); a server export hook. A lazy part loaded by the first workbook export
 
-Bundle `elements/drishti-grid-export/drishti_grid_export.js`, global `Drishti.elements.grid_export`, declarations `elements/drishti-grid-export/drishti-grid-export.d.ts`; layer 3, stability stable, since 3.9.0, bundle 21,154 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-export/drishti_grid_export.js`, global `Drishti.elements.grid_export`, declarations `elements/drishti-grid-export/drishti-grid-export.d.ts`; layer 3, stability stable, since 4.0.0, bundle 21,154 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

@@ -20,7 +20,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G_0 from '../../elements/drishti-grid-model/src/drishti_index.js';
+import * as G_1 from '../../elements/drishti-grid-view/src/drishti_index.js';
+const G = { ...G_0, ...G_1 };
 
 const require = createRequire(import.meta.url);
 
@@ -182,7 +184,7 @@ test('the view\'s events are their own names; the bundle carries the visual laye
   assert.equal(G.ELEMENT_NAME, 'drishti-grid');
   assert.equal(G.defineGridElement(null, null), false);
   G.install({});
-  const B = require('../../elements/drishti-grid/drishti_grid.js');
+  const B = require('../../elements/drishti-grid-view/drishti_grid_view.js');
   assert.match(B.version, /^\d+\.\d+\.\d+(-rc\.\d+|-SNAPSHOT|-dev)?$/);
   ['Grid', 'GridBase', 'defineGridElement', 'headerSpans', 'parseCommand', 'FlashTracker', 'renderExplain', 'Menu'].forEach((n) => assert.equal(typeof B[n], 'function', n));
   assert.throws(() => new B.Grid(null, {}), /needs an element/);

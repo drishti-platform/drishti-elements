@@ -43,7 +43,7 @@ Contract 1.1: a view carries its rows as named datasets (raw values, each field 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=0).
 
 ```js
-Drishti.elements.views.paint(document.getElementById('blotter'), {
+Drishti.elements.views_core.paint(document.getElementById('blotter'), {
   contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },
   datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],
     values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },
@@ -58,7 +58,7 @@ Drishti.elements.views.paint(document.getElementById('blotter'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=1). It differs from the first by `example` = `"blotter"`, `live` = `true`.
 
 ```js
-Drishti.elements.views.paint(document.getElementById('blotter'), {
+Drishti.elements.views_core.paint(document.getElementById('blotter'), {
   contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },
   datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],
     values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },
@@ -73,7 +73,7 @@ Drishti.elements.views.paint(document.getElementById('blotter'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=2). It differs from the first by `example` = `"hierarchy"`.
 
 ```js
-Drishti.elements.views.paint(document.getElementById('blotter'), {
+Drishti.elements.views_core.paint(document.getElementById('blotter'), {
   contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },
   datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],
     values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },
@@ -88,7 +88,7 @@ Drishti.elements.views.paint(document.getElementById('blotter'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=3). It differs from the first by `example` = `"charts"`.
 
 ```js
-Drishti.elements.views.paint(document.getElementById('blotter'), {
+Drishti.elements.views_core.paint(document.getElementById('blotter'), {
   contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },
   datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],
     values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },
@@ -103,7 +103,7 @@ Drishti.elements.views.paint(document.getElementById('blotter'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=4). It differs from the first by `example` = `"pivot"`.
 
 ```js
-Drishti.elements.views.paint(document.getElementById('blotter'), {
+Drishti.elements.views_core.paint(document.getElementById('blotter'), {
   contract: '1.1', ref: { kind: 'desk', id: 'ALL' }, title: { pill: 'Blotter', id: 'ALL' },
   datasets: { trades: { key: ['id'], fields: [{ name: 'id', type: 'string' }, { name: 'desk', type: 'string' }, { name: 'notional', type: 'number', fmt: 'amount0' }],
     values: [['T-100001', 'Rates', 2500000], ['T-100002', 'FX', 700000]] } },
@@ -124,7 +124,7 @@ A map panel draws out of the box: drishti-views loads drishti-chart's geo part a
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=0).
 
 ```js
-Drishti.elements.views.paint(document.getElementById('book'), {
+Drishti.elements.views_core.paint(document.getElementById('book'), {
   contract: '1.0', ref: { kind: 'book', id: 'GLOBAL-1' }, title: { id: 'GLOBAL-1' },
   panels: [{ id: 'us', kind: 'map', title: 'Orders by state', data: { mode: 'region', region: 'USA',
     shade: { label: 'Orders', items: [{ code: 'US-CA', value: 910 }, { code: 'TX', value: 720 }] } } }]
@@ -136,7 +136,7 @@ Drishti.elements.views.paint(document.getElementById('book'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=1). It differs from the first by `map` = `"us"`.
 
 ```js
-Drishti.elements.views.paint(document.getElementById('book'), {
+Drishti.elements.views_core.paint(document.getElementById('book'), {
   contract: '1.0', ref: { kind: 'book', id: 'GLOBAL-1' }, title: { id: 'GLOBAL-1' },
   panels: [{ id: 'us', kind: 'map', title: 'Orders by state', data: { mode: 'region', region: 'USA',
     shade: { label: 'Orders', items: [{ code: 'US-CA', value: 910 }, { code: 'TX', value: 720 }] } } }]
@@ -148,7 +148,7 @@ Drishti.elements.views.paint(document.getElementById('book'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=2). It differs from the first by `map` = `"ca"`.
 
 ```js
-Drishti.elements.views.paint(document.getElementById('book'), {
+Drishti.elements.views_core.paint(document.getElementById('book'), {
   contract: '1.0', ref: { kind: 'book', id: 'GLOBAL-1' }, title: { id: 'GLOBAL-1' },
   panels: [{ id: 'us', kind: 'map', title: 'Orders by state', data: { mode: 'region', region: 'USA',
     shade: { label: 'Orders', items: [{ code: 'US-CA', value: 910 }, { code: 'TX', value: 720 }] } } }]
@@ -160,7 +160,7 @@ Drishti.elements.views.paint(document.getElementById('book'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-maps&tab=examples&ex=3). It differs from the first by `map` = `"hubs"`.
 
 ```js
-Drishti.elements.views.paint(document.getElementById('book'), {
+Drishti.elements.views_core.paint(document.getElementById('book'), {
   contract: '1.0', ref: { kind: 'book', id: 'GLOBAL-1' }, title: { id: 'GLOBAL-1' },
   panels: [{ id: 'us', kind: 'map', title: 'Orders by state', data: { mode: 'region', region: 'USA',
     shade: { label: 'Orders', items: [{ code: 'US-CA', value: 910 }, { code: 'TX', value: 720 }] } } }]
@@ -169,7 +169,7 @@ Drishti.elements.views.paint(document.getElementById('book'), {
 
 ## Step 3: Shell (the page chrome)
 
-A page's chrome drawn from the shell model a host's server builds once per request: the brand, the command line, the business date and Live, the menus as mega panels, the tools, the person's menu, the theme menu (kept in this browser), the section tabs or the rail of the page, the notices and the footer; a view's page asks add a title, a breadcrumb and head tools. Four modes (full, bare, embed, print) and a phone's chrome. A lazy part: a page loads it with loadPart('drishti-views', 'shell').
+A page's chrome drawn from the shell model a host's server builds once per request: the brand, the command line, the business date and Live, the menus as mega panels, the tools, the person's menu, the theme menu (kept in this browser), the section tabs or the rail of the page, the notices and the footer; a view's page asks add a title, a breadcrumb and head tools. Four modes (full, bare, embed, print) and a phone's chrome. A lazy part: a page loads it with load('drishti-views-shell').
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples).
 
@@ -178,7 +178,7 @@ A page's chrome drawn from the shell model a host's server builds once per reque
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=0).
 
 ```js
-const S = await Drishti.elements.core.loadPart('drishti-views', 'shell');
+const S = await Drishti.elements.kernel.load('drishti-views-shell');
 const shell = new S.Shell(document.body, {
   model: shellModel,            // the host's server builds it once per request
   page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome
@@ -194,7 +194,7 @@ shell.on('action', (e) => run(e.detail.effects));
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=1). It differs from the first by `path` = `"/bi/w/me"`.
 
 ```js
-const S = await Drishti.elements.core.loadPart('drishti-views', 'shell');
+const S = await Drishti.elements.kernel.load('drishti-views-shell');
 const shell = new S.Shell(document.body, {
   model: shellModel,            // the host's server builds it once per request
   page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome
@@ -210,7 +210,7 @@ shell.on('action', (e) => run(e.detail.effects));
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=2). It differs from the first by `asks` = `true`.
 
 ```js
-const S = await Drishti.elements.core.loadPart('drishti-views', 'shell');
+const S = await Drishti.elements.kernel.load('drishti-views-shell');
 const shell = new S.Shell(document.body, {
   model: shellModel,            // the host's server builds it once per request
   page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome
@@ -226,7 +226,7 @@ shell.on('action', (e) => run(e.detail.effects));
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=3). It differs from the first by `signedIn` = `false`.
 
 ```js
-const S = await Drishti.elements.core.loadPart('drishti-views', 'shell');
+const S = await Drishti.elements.kernel.load('drishti-views-shell');
 const shell = new S.Shell(document.body, {
   model: shellModel,            // the host's server builds it once per request
   page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome
@@ -242,7 +242,7 @@ shell.on('action', (e) => run(e.detail.effects));
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=4). It differs from the first by `mode` = `"print"`, `asks` = `true`.
 
 ```js
-const S = await Drishti.elements.core.loadPart('drishti-views', 'shell');
+const S = await Drishti.elements.kernel.load('drishti-views-shell');
 const shell = new S.Shell(document.body, {
   model: shellModel,            // the host's server builds it once per request
   page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome
@@ -258,7 +258,7 @@ shell.on('action', (e) => run(e.detail.effects));
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=shell&tab=examples&ex=5). It differs from the first by `past` = `true`, `path` = `"/t"`.
 
 ```js
-const S = await Drishti.elements.core.loadPart('drishti-views', 'shell');
+const S = await Drishti.elements.kernel.load('drishti-views-shell');
 const shell = new S.Shell(document.body, {
   model: shellModel,            // the host's server builds it once per request
   page: viewModel.page,         // what the page asks: title, breadcrumb, section, notices, tools, chrome
@@ -280,7 +280,7 @@ paint(el, viewModel) draws a whole screen a server describes as JSON: the title 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=0).
 
 ```js
-const view = Drishti.elements.views.paint(document.getElementById('orders'), '/views/orders.json', { density: 'compact' });
+const view = Drishti.elements.views_core.paint(document.getElementById('orders'), '/views/orders.json', { density: 'compact' });
 view.ready.then(() => view.patch({ seq: 8, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: '18,432,850' } }] }));
 ```
 
@@ -289,7 +289,7 @@ view.ready.then(() => view.patch({ seq: 8, patches: [{ op: 'strip', index: 0, ce
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=1). It differs from the first by `stale` = `true`.
 
 ```js
-const view = Drishti.elements.views.paint(document.getElementById('orders'), '/views/orders.json', { density: 'compact' });
+const view = Drishti.elements.views_core.paint(document.getElementById('orders'), '/views/orders.json', { density: 'compact' });
 view.ready.then(() => view.patch({ seq: 8, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: '18,432,850' } }] }));
 ```
 
@@ -298,7 +298,7 @@ view.ready.then(() => view.patch({ seq: 8, patches: [{ op: 'strip', index: 0, ce
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view&tab=examples&ex=2). It differs from the first by `density` = `"terminal"`.
 
 ```js
-const view = Drishti.elements.views.paint(document.getElementById('orders'), '/views/orders.json', { density: 'compact' });
+const view = Drishti.elements.views_core.paint(document.getElementById('orders'), '/views/orders.json', { density: 'compact' });
 view.ready.then(() => view.patch({ seq: 8, patches: [{ op: 'strip', index: 0, cell: { label: 'Booked', text: '18,432,850' } }] }));
 ```
 
@@ -313,7 +313,7 @@ Words from a source nobody here trusts (an AI answer, a comment, a news body, st
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=0).
 
 ```js
-const E = Drishti.elements.views;
+const E = Drishti.elements.views_core;
 const el = document.createElement('drishti-inert');
 el.setAttribute('label', 'From the assistant');
 el.setAttribute('max', '20000');
@@ -329,7 +329,7 @@ const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: '
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=1). It differs from the first by `content` = `"markup"`.
 
 ```js
-const E = Drishti.elements.views;
+const E = Drishti.elements.views_core;
 const el = document.createElement('drishti-inert');
 el.setAttribute('label', 'From the assistant');
 el.setAttribute('max', '20000');
@@ -345,7 +345,7 @@ const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: '
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=2). It differs from the first by `content` = `"bidi"`, `markup` = `"plain"`.
 
 ```js
-const E = Drishti.elements.views;
+const E = Drishti.elements.views_core;
 const el = document.createElement('drishti-inert');
 el.setAttribute('label', 'From the assistant');
 el.setAttribute('max', '20000');
@@ -361,7 +361,7 @@ const { nodes, truncated } = E.inertContent(document, untrustedText, { markup: '
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=inert&tab=examples&ex=3). It differs from the first by `content` = `"long"`, `max` = `300`.
 
 ```js
-const E = Drishti.elements.views;
+const E = Drishti.elements.views_core;
 const el = document.createElement('drishti-inert');
 el.setAttribute('label', 'From the assistant');
 el.setAttribute('max', '20000');
@@ -383,7 +383,7 @@ A view that follows an as-of control: the value of the past marks it (a line in 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=0).
 
 ```js
-const core = Drishti.elements.core, views = Drishti.elements.views;
+const core = Drishti.elements.app, views = Object.assign({}, Drishti.elements.views_spec, Drishti.elements.views_core, Drishti.elements.views_kinds);
 const view = views.paint(el, '/views/book.json', { asOf: true });   // true: the page's shared bus, or any bus
 view.on('blocked', (e) => say('Read only: this is a past view'));
 const asof = new core.AsOf(document, { kind: 'date', value: 'live' });   // publishes asof.changed
@@ -395,7 +395,7 @@ const asof = new core.AsOf(document, { kind: 'date', value: 'live' });   // publ
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=historical&tab=examples&ex=1). It differs from the first by `past` = `false`.
 
 ```js
-const core = Drishti.elements.core, views = Drishti.elements.views;
+const core = Drishti.elements.app, views = Object.assign({}, Drishti.elements.views_spec, Drishti.elements.views_core, Drishti.elements.views_kinds);
 const view = views.paint(el, '/views/book.json', { asOf: true });   // true: the page's shared bus, or any bus
 view.on('blocked', (e) => say('Read only: this is a past view'));
 const asof = new core.AsOf(document, { kind: 'date', value: 'live' });   // publishes asof.changed
@@ -413,7 +413,7 @@ A panel with select: multi (a table, a grid or a live table) gets a checkbox col
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=0).
 
 ```js
-const view = Drishti.elements.views.paint(el, '/views/orders.json', { host: { allowed: () => true, run: (effect, where) => send(effect.action, where.keys) } });
+const view = Drishti.elements.views_core.paint(el, '/views/orders.json', { host: { allowed: () => true, run: (effect, where) => send(effect.action, where.keys) } });
 view.on('select', (e) => say(e.detail.panel + ': ' + e.detail.keys.length + ' selected'));   // the panel's selection, in the order shown
 ```
 
@@ -422,7 +422,7 @@ view.on('select', (e) => say(e.detail.panel + ': ' + e.detail.keys.length + ' se
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bulk&tab=examples&ex=1). It differs from the first by `past` = `true`.
 
 ```js
-const view = Drishti.elements.views.paint(el, '/views/orders.json', { host: { allowed: () => true, run: (effect, where) => send(effect.action, where.keys) } });
+const view = Drishti.elements.views_core.paint(el, '/views/orders.json', { host: { allowed: () => true, run: (effect, where) => send(effect.action, where.keys) } });
 view.on('select', (e) => say(e.detail.panel + ': ' + e.detail.keys.length + ' selected'));   // the panel's selection, in the order shown
 ```
 
@@ -437,7 +437,7 @@ Messages grouped by thread, in order, each body drawn by the inert renderer (not
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=0).
 
 ```js
-const P = await Drishti.elements.core.loadPart('drishti-views', 'threads');
+const P = await Drishti.elements.kernel.load('drishti-views-threads');
 const threads = new P.Threads(el, { messages: rows, states: { open: { label: 'Open', tone: 'accent', glyph: '●' } }, counts: { 'Pricing review': 250 } });
 const s = threads.stream('s1', { author: 'Assistant' });   // a message being written
 s.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')
@@ -449,7 +449,7 @@ threads.on('select', (e) => open(e.link));
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=1). It differs from the first by `hostCounts` = `true`.
 
 ```js
-const P = await Drishti.elements.core.loadPart('drishti-views', 'threads');
+const P = await Drishti.elements.kernel.load('drishti-views-threads');
 const threads = new P.Threads(el, { messages: rows, states: { open: { label: 'Open', tone: 'accent', glyph: '●' } }, counts: { 'Pricing review': 250 } });
 const s = threads.stream('s1', { author: 'Assistant' });   // a message being written
 s.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')
@@ -461,7 +461,7 @@ threads.on('select', (e) => open(e.link));
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=2). It differs from the first by `stream` = `true`.
 
 ```js
-const P = await Drishti.elements.core.loadPart('drishti-views', 'threads');
+const P = await Drishti.elements.kernel.load('drishti-views-threads');
 const threads = new P.Threads(el, { messages: rows, states: { open: { label: 'Open', tone: 'accent', glyph: '●' } }, counts: { 'Pricing review': 250 } });
 const s = threads.stream('s1', { author: 'Assistant' });   // a message being written
 s.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')
@@ -473,7 +473,7 @@ threads.on('select', (e) => open(e.link));
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=threads&tab=examples&ex=3). It differs from the first by `open` = `"last"`.
 
 ```js
-const P = await Drishti.elements.core.loadPart('drishti-views', 'threads');
+const P = await Drishti.elements.kernel.load('drishti-views-threads');
 const threads = new P.Threads(el, { messages: rows, states: { open: { label: 'Open', tone: 'accent', glyph: '●' } }, counts: { 'Pricing review': 250 } });
 const s = threads.stream('s1', { author: 'Assistant' });   // a message being written
 s.append('Hello'); s.commit({ ref: 'm-9' });   // or s.abort('stopped')
@@ -491,7 +491,7 @@ Cards in columns, optionally in lanes, each column a scroll window (10,000 cards
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=0).
 
 ```js
-const P = await Drishti.elements.core.loadPart('drishti-views', 'board');
+const P = await Drishti.elements.kernel.load('drishti-views-board');
 const board = new P.Board(el, { rows: cards, columns: { field: 'status', order: ['todo', 'doing', 'done'] },
   card: { title: 'title', chips: ['prio'] }, counts: { todo: 140 }, move: true });
 board.on('move', (e) => host.move(e.id, e.to));   // the board changes nothing: answer with a transaction
@@ -503,7 +503,7 @@ board.applyTransaction({ update: [{ id: 'c1', status: 'doing' }] });
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=1). It differs from the first by `lanes` = `true`.
 
 ```js
-const P = await Drishti.elements.core.loadPart('drishti-views', 'board');
+const P = await Drishti.elements.kernel.load('drishti-views-board');
 const board = new P.Board(el, { rows: cards, columns: { field: 'status', order: ['todo', 'doing', 'done'] },
   card: { title: 'title', chips: ['prio'] }, counts: { todo: 140 }, move: true });
 board.on('move', (e) => host.move(e.id, e.to));   // the board changes nothing: answer with a transaction
@@ -515,7 +515,7 @@ board.applyTransaction({ update: [{ id: 'c1', status: 'doing' }] });
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=board&tab=examples&ex=2). It differs from the first by `hostCounts` = `true`.
 
 ```js
-const P = await Drishti.elements.core.loadPart('drishti-views', 'board');
+const P = await Drishti.elements.kernel.load('drishti-views-board');
 const board = new P.Board(el, { rows: cards, columns: { field: 'status', order: ['todo', 'doing', 'done'] },
   card: { title: 'title', chips: ['prio'] }, counts: { todo: 140 }, move: true });
 board.on('move', (e) => host.move(e.id, e.to));   // the board changes nothing: answer with a transaction

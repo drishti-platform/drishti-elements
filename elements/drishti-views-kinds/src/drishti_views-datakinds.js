@@ -165,7 +165,7 @@ export function gridChart(ctx, panel, cols) {
 }
 
 /** The part that holds the makers of every dataset kind and every flow kind: loaded beside the bundle the first time a page draws one. */
-const MAKERS_PART = 'drishti-views:makers';
+const MAKERS_PART = 'views.part/makers';
 
 /** A kind whose painter lives in the makers part: the dataset, the frame and the follow are here, the drawing is the part's. */
 const lazyKind = (kind) => datasetKind(MAKERS_PART, (M, box, panel, ds, ctx) => M.make(kind, box, panel, ds, ctx));

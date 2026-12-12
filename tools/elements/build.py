@@ -22,7 +22,7 @@ The libraries live under ``elements/<library>/`` and are listed, each with its v
 ``--root DIR`` is the folder holding the library folders, ``--manifest FILE`` their manifest, ``--header FILE`` the licence header, and
 ``--elements DIR`` this project's own ``elements/`` folder (the libraries they require; default: the one beside this tool). A library is plain ES modules under ``src/`` (usable as they are with
 ``import``) and one bundled file, ``drishti_<name>.js``, which this build writes: a classic script that registers the library on
-``window.Drishti.elements`` (``Drishti.elements.core``, ``Drishti.elements.libs['drishti-core']``) and is also a CommonJS module under Node.
+``window.Drishti.elements`` (``Drishti.elements.kernel``, ``Drishti.elements.libs['drishti-kernel']``) and is also a CommonJS module under Node.
 
 The build also writes the generated modules (the kernel's and the values'), each from its one home, so nothing is kept twice:
 

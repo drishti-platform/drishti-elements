@@ -39,9 +39,9 @@ function later(ctx, fn) {
 }
 
 /**
- * Bars in the cells of the columns that ask for one (contract 1.2 GridColumn.bar): drishti-grid's barCell against the column's largest
+ * Bars in the cells of the columns that ask for one (contract 1.2 GridColumn.bar): drishti-grid-view's barCell against the column's largest
  * magnitude among the rows now held.
- * @param {Object} G drishti-grid
+ * @param {Object} G drishti-grid-view
  * @param {Object[]} cols the grid's columns
  * @param {Object} d the panel's data
  * @param {function(): Object[]} rows the rows now held
@@ -75,7 +75,7 @@ const ROW_MODELS = Object.freeze(['columnar', 'client', 'auto']);
 /** The columnar row model is the grid's default for rows in the page; it registers itself when its library is loaded (a host without it keeps plain rows). */
 const withRowModels = (ctx, wanted) => (wanted === 'client' ? Promise.resolve() : Promise.resolve(ctx.library('drishti-grid-columnar')).catch(() => null) /* silent: without the columnar engine the table keeps its client row model */);
 
-const grid = maker('drishti-grid', (G, box, panel, ds, ctx) => ds.source().then((src) => withRowModels(ctx, panel.data && panel.data.rowModel).then(() => src)).then((src) => {
+const grid = maker('drishti-grid-view', (G, box, panel, ds, ctx) => ds.source().then((src) => withRowModels(ctx, panel.data && panel.data.rowModel).then(() => src)).then((src) => {
   const d = panel.data;
   const o = { columns: withBars(G, gridColumns(d, ds), d, () => (Array.isArray(src) ? ds.held || src : [])), layout: 'wells', density: ctx.density || 'compact', rowSelection: selectMode(ctx, panel), checkboxes: selectBoxes(ctx, panel),
     getRowId: (r, i) => rowKey(r, ds.key, i) };
@@ -110,7 +110,7 @@ function pathOf(v) {
   return v === null || v === undefined ? [] : String(v).split('/').filter(Boolean);
 }
 
-const tree = maker('drishti-tree', (T, box, panel, ds, ctx) => ds.rows().then((rows) => {
+const tree = maker('drishti-tree-core', (T, box, panel, ds, ctx) => ds.rows().then((rows) => {
   const d = panel.data;
   const measures = list(d.measures).filter((m) => m && m.field).map((m) => {
     const f = ds.field(m.field) || {}, fmt = m.fmt || f.fmt;
@@ -124,14 +124,14 @@ const tree = maker('drishti-tree', (T, box, panel, ds, ctx) => ds.rows().then((r
   return { get component() { return t; }, change: redraw, destroy() { t.destroy(); } };
 }));
 
-const chart = maker('drishti-chart', (C, box, panel, ds, ctx) => ds.rows().then((rows) => {
+const chart = maker('drishti-chart-core', (C, box, panel, ds, ctx) => ds.rows().then((rows) => {
   const d = panel.data, q = { x: d.x, by: d.by, split: d.split, y: list(d.y).concat(list(d.secondary)).concat(d.highlight ? [{ field: d.highlight, agg: (list(d.y)[0] || {}).agg }] : []),
     carry: [d.toneBy, d.selected].filter(Boolean), limit: d.limit || 0 };
   const win = ctx.doc.defaultView;
   if (!win.echarts) { throw new Error('no chart engine'); }
   const derived = () => derive(ds.held || rows, q);
   // the one option builder is the report part's: it takes the types it draws (R.viaReport); a histogram and a scatter keep drishti-chart's own kinds
-  return ctx.library('drishti-chart:report').then((R) => {
+  return Promise.all([ctx.library('drishti-chart-report'), ctx.library('drishti-chart-kinds')]).then(([R]) => {
     if (!R.viaReport(d)) { return drawnByChart(C, box, panel, ds, ctx, d, q, rows); }
     const p = paintChartPanel(R, C, box, panel, ds, ctx, derived);
     return Object.assign(p, { change: later(ctx, p.change) });
@@ -152,7 +152,8 @@ function drawnByChart(C, box, panel, ds, ctx, d, q, rows) {
  * (PROTOCOL 8.1, 16: reset, remove by key lists, update, add, total, top) is applied as one transaction (changed cells tick), rows past
  * the window leave from the bottom and the window follows the rows shown; a gap reads the page again. Nothing here decides rights.
  */
-const live = maker('drishti-grid', (G, box, panel, ds, ctx) => {
+const live = maker('drishti-grid-live', (L, box, panel, ds, ctx) => ctx.library('drishti-grid-view').then((V) => {
+  const G = Object.assign({}, V, L);
   const d = panel.data, ref = ds.def.live || {}, t = ctx.tables(ref);
   if (!t) { throw new Error(say(ctx.messages, 'noTables', { name: String(ref.table) })); }
   const size = ref.window > 0 ? ref.window : 200, key = ds.key;
@@ -241,7 +242,7 @@ const live = maker('drishti-grid', (G, box, panel, ds, ctx) => {
     change() { /* a live dataset is changed by its table's patches, never by the view's rows op */ },
     destroy() { gone = true; if (timer) { ctx.doc.defaultView.clearTimeout(timer); } if (f) { f.stop(); } if (edit) { edit.destroy(); } if (notices) { notices.destroy(); } if (panel.select === 'multi') { ctx.setSelection(panel.id, []); } if (g) { g.destroy(); } note.remove(); lane.remove(); editLane.remove(); }
   }));
-});
+}));
 
 
 export const DATA_MAKERS = Object.freeze({ grid, live, tree, chart });

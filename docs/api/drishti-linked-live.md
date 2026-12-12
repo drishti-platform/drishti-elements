@@ -18,7 +18,7 @@
 
 The live and frame part of a linked page: the live-delta adapter of an entry fed by the server's live stream (row-level changes applied to the held rows, every aggregate asked of the server again, never summed, throttled; Paused counts the updates waiting; staleSince drives the stale mark), the live chart (incremental drawing of a line or area, one apply per paint, a rolling window by count or time), the frame consumers (a chart, a map, a tree and a graph take their rows from the page's frame) and the link state of a route (brushes, link groups and as-of kept as text and read back); loaded only by a page that streams or keeps its link state
 
-Bundle `elements/drishti-linked-live/drishti_linked_live.js`, global `Drishti.elements.linked_live`, declarations `elements/drishti-linked-live/drishti-linked-live.d.ts`; layer 4, stability stable, since 3.9.0, bundle 20,245 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-linked-live/drishti_linked_live.js`, global `Drishti.elements.linked_live`, declarations `elements/drishti-linked-live/drishti-linked-live.d.ts`; layer 4, stability stable, since 4.0.0, bundle 20,245 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

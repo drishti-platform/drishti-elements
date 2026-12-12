@@ -18,7 +18,7 @@
    items), and lint with line numbers (parse error, type, required, enum, additionalProperties: false, a local $ref, a remote $ref never read). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as I from '../../elements/drishti-inputs/src/drishti_index.js';
+import * as I from '../../elements/drishti-inputs-code/src/drishti_index.js';
 
 const SCHEMA = { type: 'object', required: ['name'], additionalProperties: false, properties: {
   name: { type: 'string', description: 'What it is called' }, mode: { enum: ['fast', 'safe'], description: 'How it runs' }, count: { type: 'integer' },

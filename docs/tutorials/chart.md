@@ -212,7 +212,7 @@ Points in three dimensions joined in order, coloured by a figure, turned by a dr
 
 ## Step 14: The map helper: bubbles
 
-drishti-chart's geo part, loaded with loadPart('drishti-chart', 'geo'): the world and every country's first-level regions from the vendored shapes, lookups by ISO code or name, the projection and an ECharts option: a choropleth and a layer of bubbles at places or at a longitude and latitude (Alaska and Hawaii in their insets).
+the drishti-maps library, loaded with load('drishti-maps'): the world and every country's first-level regions from the vendored shapes, lookups by ISO code or name, the projection and an ECharts option: a choropleth and a layer of bubbles at places or at a longitude and latitude (Alaska and Hawaii in their insets).
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=examples).
 
@@ -221,8 +221,8 @@ drishti-chart's geo part, loaded with loadPart('drishti-chart', 'geo'): the worl
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=examples&ex=0).
 
 ```js
-const core = Drishti.elements.core;
-core.loadPart('drishti-chart', 'geo').then(async (P) => {
+const core = Drishti.elements.kernel;
+core.load('drishti-maps').then(async (P) => {
   const G = P.geoHelper(), us = await G.region('USA');
   echarts.init(document.getElementById('offices'), null, { renderer: 'svg' }).setOption(G.option({ level: 'region', geo: us,
     bubbles: [{ lon: -74.0, lat: 40.7, value: 650, name: 'New York' }, { lon: -149.9, lat: 61.2, value: 40, name: 'Anchorage' }] }));
@@ -234,8 +234,8 @@ core.loadPart('drishti-chart', 'geo').then(async (P) => {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=examples&ex=1). It differs from the first by `level` = `"us"`.
 
 ```js
-const core = Drishti.elements.core;
-core.loadPart('drishti-chart', 'geo').then(async (P) => {
+const core = Drishti.elements.kernel;
+core.load('drishti-maps').then(async (P) => {
   const G = P.geoHelper(), us = await G.region('USA');
   echarts.init(document.getElementById('offices'), null, { renderer: 'svg' }).setOption(G.option({ level: 'region', geo: us,
     bubbles: [{ lon: -74.0, lat: 40.7, value: 650, name: 'New York' }, { lon: -149.9, lat: 61.2, value: 40, name: 'Anchorage' }] }));
@@ -253,7 +253,7 @@ A figure against its limit and the bands behind it: horizontal or vertical, over
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=0).
 
 ```js
-host.appendChild(Drishti.elements.chart.bullet(document, {
+host.appendChild(Drishti.elements.chart_core.bullet(document, {
   value: 82, limit: 100, label: 'VaR 99% 1d',
   bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
 }));
@@ -264,7 +264,7 @@ host.appendChild(Drishti.elements.chart.bullet(document, {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=1). It differs from the first by `value` = `118`.
 
 ```js
-host.appendChild(Drishti.elements.chart.bullet(document, {
+host.appendChild(Drishti.elements.chart_core.bullet(document, {
   value: 82, limit: 100, label: 'VaR 99% 1d',
   bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
 }));
@@ -275,7 +275,7 @@ host.appendChild(Drishti.elements.chart.bullet(document, {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=2). It differs from the first by `orientation` = `"vertical"`.
 
 ```js
-host.appendChild(Drishti.elements.chart.bullet(document, {
+host.appendChild(Drishti.elements.chart_core.bullet(document, {
   value: 82, limit: 100, label: 'VaR 99% 1d',
   bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
 }));
@@ -292,7 +292,7 @@ A sequential or diverging scale with a midpoint: the colour of a figure and a le
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=0).
 
 ```js
-const scale = Drishti.elements.chart.colourScale({ type: 'diverging', domain: [-40, 100], midpoint: 0, ramp: theme.diverging });
+const scale = Drishti.elements.chart_core.colourScale({ type: 'diverging', domain: [-40, 100], midpoint: 0, ramp: theme.diverging });
 scale.colour(70);
 host.appendChild(scale.legend(document));
 ```
@@ -302,7 +302,7 @@ host.appendChild(scale.legend(document));
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=1). It differs from the first by `type` = `"sequential"`.
 
 ```js
-const scale = Drishti.elements.chart.colourScale({ type: 'diverging', domain: [-40, 100], midpoint: 0, ramp: theme.diverging });
+const scale = Drishti.elements.chart_core.colourScale({ type: 'diverging', domain: [-40, 100], midpoint: 0, ramp: theme.diverging });
 scale.colour(70);
 host.appendChild(scale.legend(document));
 ```
@@ -318,7 +318,7 @@ One chart per member of a field on one shared y scale, with the crosshair linked
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=examples&ex=0).
 
 ```js
-Drishti.elements.chart.facets(host, { kind: 'line', x: { field: 'day' }, y: { field: 'var' }, data: { rows } }, 'desk', { columns: 2 });
+Drishti.elements.chart_core.facets(host, { kind: 'line', x: { field: 'day' }, y: { field: 'var' }, data: { rows } }, 'desk', { columns: 2 });
 ```
 
 ## Step 18: Map: world regions
@@ -332,7 +332,7 @@ The world by continent, then a continent's sub-regions, then a sub-region's coun
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=examples&ex=0).
 
 ```js
-import { Chart } from '/elements/drishti-chart/src/drishti_index.js';   // the library (new Chart(el, spec)); it registers <drishti-chart> too
+import { Chart } from '/elements/drishti-chart-core/src/drishti_index.js';   // the library (new Chart(el, spec)); it registers <drishti-chart> too
 const chart = document.getElementById('chart');
 const spec = { kind: 'map', level: 'continents', place: 'code', data: { rows: byContinent },   // rows from the server, grouped by the same world-regions.yaml
   metrics: [{ field: 'ead', format: 'money' }] };

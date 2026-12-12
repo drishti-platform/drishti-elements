@@ -20,8 +20,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import * as I from '../../elements/drishti-inputs/src/drishti_index.js';
-import * as C from '../../elements/drishti-core/src/drishti_index.js';
+import * as I_0 from '../../elements/drishti-inputs-code/src/drishti_index.js';
+import * as I_1 from '../../elements/drishti-inputs-core/src/drishti_index.js';
+import * as I_2 from '../../elements/drishti-inputs-dates/src/drishti_index.js';
+import * as I_3 from '../../elements/drishti-inputs-filters/src/drishti_index.js';
+import * as I_4 from '../../elements/drishti-inputs-forms/src/drishti_index.js';
+const I = { ...I_0, ...I_1, ...I_2, ...I_3, ...I_4 };
+import * as C_0 from '../../elements/drishti-kernel/src/drishti_index.js';
+import * as C_1 from '../../elements/drishti-values/src/drishti_index.js';
+const C = { ...C_0, ...C_1 };
 
 const require = createRequire(import.meta.url);
 const tick = (ms) => new Promise((r) => setTimeout(r, ms || 0));
@@ -246,9 +253,10 @@ test('budget: code: the Rachana and YAML modes, completion from a catalogue, the
   assert.ok(cpuMs() - t0 < 500);
 });
 
-test('the bundle: drishti-inputs is a CommonJS module under Node, registered beside drishti-core, with every name', () => {
-  const B = require('../../elements/drishti-inputs/drishti_inputs.js');
-  assert.equal(B.library, 'drishti-inputs');
+test('the bundles: drishti-inputs-* are a CommonJS module under Node, registered beside drishti-kernel, with every name', () => {
+  const libs = ['core', 'dates', 'code', 'forms', 'filters'];
+  const B = Object.assign({}, ...libs.map((n) => require('../../elements/drishti-inputs-' + n + '/drishti_inputs_' + n + '.js')));
+  libs.forEach((n) => assert.equal(globalThis.Drishti.elements['inputs_' + n].library, 'drishti-inputs-' + n));
   ['DatePicker', 'DateRangePicker', 'TreePicker', 'MultiSelect', 'Combobox', 'Select', 'Form', 'FilterBar', 'CodeEditor', 'CodeDiff', 'HolidayCalendar', 'TypeAhead', 'defineInputElements', 'upgradeDateInput', 'upgradeCheckboxes', 'upgradeFields'].forEach((n) => assert.equal(typeof B[n], 'function', n));
   assert.equal(B.calendar('US').tMinus('2026-11-27', 1), '2026-11-25');
 });

@@ -18,7 +18,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import * as D from '../../elements/drishti-data/src/drishti_index.js';
+import * as D_0 from '../../elements/drishti-data-core/src/drishti_index.js';
+import * as D_1 from '../../elements/drishti-data-rdp/src/drishti_index.js';
+const D = { ...D_0, ...D_1 };
 import * as S from '../../elements/drishti-grid-server/src/drishti_index.js';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 

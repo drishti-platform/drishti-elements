@@ -21,7 +21,7 @@
   'use strict';
   const params = new URLSearchParams(location.search);
   const lib = params.get('lib') || 'drishti-kernel';
-  const KERNELS = ['drishti-kernel', 'drishti-core'];
+  const KERNELS = ['drishti-kernel'];
   const report = window.__minimal = { lib: lib, state: 'loading', error: null, libs: [], elements: [], registry: {}, sheets: [] };
   const root = document.getElementById('minimal');
 

@@ -24,7 +24,7 @@ pytestmark = pytest.mark.spread
 STAGE = ".gx-stage"
 
 MAKE = """(opts) => { const host = document.createElement('div'); host.id = 'bd-test'; document.body.prepend(host);
-  return window.Drishti.elements.core.loadPart('drishti-views', 'board').then((P) => { window.__bd = new P.Board(host, opts); window.__P = P; return true; }); }"""
+  return window.Drishti.elements.kernel.load('drishti-views-board').then((P) => { window.__bd = new P.Board(host, opts); window.__P = P; return true; }); }"""
 COLS = {"field": "status", "order": ["todo", "doing", "done"], "labels": {"todo": "To do"}}
 
 

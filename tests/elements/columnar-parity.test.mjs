@@ -17,7 +17,9 @@
    adapter's ids and nodes, tree data's visible fallback) run on the plain rows and on the columnar rows and must answer the same. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G_0 from '../../elements/drishti-grid-ag/src/drishti_index.js';
+import * as G_1 from '../../elements/drishti-grid-model/src/drishti_index.js';
+const G = { ...G_0, ...G_1 };
 import '../../elements/drishti-grid-columnar/src/drishti_index.js';
 
 const DESKS = ['Rates', 'FX', 'Credit'], REGIONS = ['EMEA', 'APAC', 'Americas'], BOOKS = ['A', 'B'];

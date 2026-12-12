@@ -18,7 +18,7 @@
    orders entry has country and week; the plans entry has week and cost only, so a country brush says "not filtered (no such field)" on the scatter. */
 (function () {
   'use strict';
-  const E = window.Drishti.elements, V = E.views, L = E.linked, D = E['data-core'] || E.libs['drishti-data-core'];
+  const E = window.Drishti.elements, V = E.views_core, L = E.linked, D = E['data-core'] || E.libs['drishti-data-core'];
   const q = new URLSearchParams(location.search), H = window.__harness = { ready: false, error: null, said: [], delay: Number(q.get('delay') || 0), asked: [] };
   if (q.get('theme')) { document.documentElement.setAttribute('data-theme', q.get('theme')); }
   const countries = ['FRA', 'DEU', 'ESP', 'ITA'], weeks = []; for (let i = 1; i <= 26; i++) { weeks.push('W' + i); }
@@ -28,7 +28,7 @@
   frame.ingest('plans', {}, { table: D.ColumnTable.fromRows([{ id: 'P-1', week: 'W1', cost: 3 }]) });
   const co = H.co = new L.LinkCoordinator({ frame: frame, debounce: 20 });
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const lp = H.lp = L.linkedPainter({ coordinator: co, announce: (t) => { H.said.push(t); E.core.announce(t); },
+  const lp = H.lp = L.linkedPainter({ coordinator: co, announce: (t) => { H.said.push(t); E.kernel.announce(t); },
     ask: (p) => (p.id === 'by-country' || p.id === 'orders' || p.id === 'trend' || p.id === 'sc' ? async (req) => { H.asked.push({ id: p.id, filter: req.filter, highlight: req.highlight }); if (H.delay) { await wait(H.delay); } return { count: p.id === "orders" ? 7 : 26, version: { epoch: 1, seq: 1 } }; } : null) });
   const el = document.getElementById('hx-view');
   fetch('../../elements/drishti-views-spec/spec/drishti_vectors.json').then((r) => r.json()).then((vec) => {

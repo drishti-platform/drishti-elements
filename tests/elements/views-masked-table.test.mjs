@@ -17,7 +17,7 @@
    reading it (a funnel value, an aria-label) is told the mask's words; the producer's text is never read. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as V from '../../elements/drishti-views/src/drishti_index.js';
+import * as V from '../../elements/drishti-views-kinds/src/drishti_index.js';
 
 const M = { $masked: true, reason: 'desk' };
 const secret = { text: '9,999 SECRET', masked: M };

@@ -52,7 +52,7 @@ def kv(pid, **more):
 
 
 def no_issues(pg):
-    return pg.evaluate("window.__harness.handle.options.validate === 'off' ? 0 : (window.Drishti.elements.views.validate(window.__harness.handle.viewModel).issues.map((i) => i.path + ' ' + i.message).join('; ') || 0)")
+    return pg.evaluate("window.__harness.handle.options.validate === 'off' ? 0 : (window.Drishti.elements.views_spec.validate(window.__harness.handle.viewModel).issues.map((i) => i.path + ' ' + i.message).join('; ') || 0)")
 
 
 def test_a_group_draws_its_items_with_titles_and_its_panels_in_frames(browsers):

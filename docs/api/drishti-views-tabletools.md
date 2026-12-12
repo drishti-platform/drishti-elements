@@ -18,12 +18,12 @@
 
 The host's tableTools: a table with children drawn as drishti-tree's tree grid or org chart, and a table's column menu (sort, hide, pin)
 
-Bundle `elements/drishti-views-tabletools/drishti_views_tabletools.js`, global `Drishti.elements.views_tabletools`, declarations `elements/drishti-views-tabletools/drishti-views-tabletools.d.ts`; layer 5, stability stable, since 3.7.0, bundle 10,217 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-tabletools/drishti_views_tabletools.js`, global `Drishti.elements.views_tabletools`, declarations `elements/drishti-views-tabletools/drishti-views-tabletools.d.ts`; layer 5, stability stable, since 3.7.0, bundle 10,227 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-views-core`](drishti-views-core.md), [`drishti-views-kinds`](drishti-views-kinds.md) |
-| May load at run time (uses) | [`drishti-tree`](drishti-tree.md) |
+| May load at run time (uses) | [`drishti-tree-grid`](drishti-tree-grid.md) |
 | Provides | `views.part`: `tabletools` |
 
 ## drishti_tabletools-menu.js

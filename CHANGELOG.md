@@ -17,7 +17,13 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## 3.9.0 (unreleased)
+## 4.0.0 (unreleased)
+
+**The nine old library names are removed (breaking).** `drishti-core`, `drishti-inputs`, `drishti-grid`, `drishti-chart`, `drishti-tree`, `drishti-graph`, `drishti-data`, `drishti-events` and `drishti-views` (and their lazy parts, as `loadPart('<old>', '<part>')` and `'<old>:<part>'`) no longer exist: their packs, aliases, `Drishti.elements.<old>` globals and generated sheets are gone. Name the fine libraries (59 of them; `docs/LIBRARIES.md`). `tools/elements/migrate.py --scan` lists every place of a host that still names an old library and the libraries to name instead; `docs/USING.md` holds the table of what each old name stood for.
+
+**The painter's lazy parts are registry parts.** The painter asks for `views.part/pages`, `tree.part/sequence` and the like (the key of a library that adds to the point); the libraries a host supplies in `options.libraries` use those keys, `drishti-maps` replaces `drishti-chart:geo` and `drishti-chart-report` replaces `drishti-chart:report`. The events worker is a part of `drishti-events-link`.
+
+**Every pill literal is the control radius.** No component sheet writes a radius in pixels: they draw the `--d-radius-*` tokens (`--d-radius-7` is new, 7px), so the Simple theme's one token reaches every control; the guard ratchet is 0.
 
 **Grid parity E38: the look of one grid (drishti-grid-model, drishti-grid-view).** Option and method `theme` / `setTheme({spacing, headSpacing, fontSize, rowLine, columnLine, stripe, hover, headBackground, accent})` set one CSS custom property each on that grid's element only (a plain length or colour; no url, no foreign variable; null clears one) and restyle with no reload; `rowHeight` / `setRowHeight(px)` is a row of any size from 16 to 160 px in place of the density's (null goes back); `rowClassRules` and a column's `cellClassRules` put class names on a leaf row or a cell by a rule written as data (`{field, op, value}`, a list for all, `{any}`, `{not}`; ops eq ne gt ge lt le in between empty filled) or by a function. Theme and row height are kept in `getState()`.
 

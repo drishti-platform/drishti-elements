@@ -17,7 +17,7 @@
    range, several ranges, named processors, a masked cell copied as its mask words, cut as one undo step. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import * as P from '../../elements/drishti-grid-clipboard/src/drishti_index.js';
 
 const COLS = [{ field: 'id' }, { field: 'desk', editable: true }, { field: 'qty', header: 'Quantity', type: 'number', editable: true },

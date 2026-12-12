@@ -70,7 +70,7 @@ export function treeTable(body, panel, ctx) {
     tp = new T.TreePanel(box, { tree: readTree(latest, ctx), mode: d.mode === 'org' || d.mode === 'grid' ? d.mode : undefined, label: latest.title || String(latest.id),
       search: d.search !== false, density: ctx.density || 'compact', state: state, onState: (s) => { state = s; } });
   };
-  return Promise.all([ctx.library('drishti-tree'), ctx.styles('drishti-tree')]).then((both) => {
+  return Promise.all([ctx.library('drishti-tree-grid'), ctx.styles('drishti-tree-grid')]).then((both) => {
     T = both[0];
     draw();
     return { update(p) { latest = p; draw(); }, dispose() { gone = true; if (tp) { tp.destroy(); } box.remove(); } };

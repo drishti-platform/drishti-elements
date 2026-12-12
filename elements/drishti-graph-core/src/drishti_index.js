@@ -17,7 +17,7 @@
    transactions, the algorithms (shortest path, rings, components, layers), the layouts (force with a seed, layered, radial, circular,
    grouped, preset), what is drawn (filters, collapse, groups, encodings, the legend), the canvas, export and the adjacency table, the
    component in its three modes (inspector, table, terminal) with its tables on drishti-grid, the terminal's commands, the lineage
-   preset, the view's graph panel and <drishti-graph>. In a page the bundle registers it as window.Drishti.elements.graph and install()
+   preset, the view's graph panel and <drishti-graph>. In a page the bundle registers it as window.Drishti.elements.graph_core and install()
    defines the element. */
 import { defineGraphElement } from './drishti_graph-element.js';
 

@@ -43,7 +43,7 @@ Networks, cyclic or acyclic, on a canvas for thousands of nodes: force (seeded),
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=0).
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -68,7 +68,7 @@ const graph = new Graph(document.getElementById('graph'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=1). It differs from the first by `mode` = `"table"`.
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -93,7 +93,7 @@ const graph = new Graph(document.getElementById('graph'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=2). It differs from the first by `mode` = `"terminal"`, `density` = `"terminal"`.
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -118,7 +118,7 @@ const graph = new Graph(document.getElementById('graph'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=3). It differs from the first by `layout` = `"layered"`.
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -143,7 +143,7 @@ const graph = new Graph(document.getElementById('graph'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=4). It differs from the first by `layout` = `"radial"`.
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -168,7 +168,7 @@ const graph = new Graph(document.getElementById('graph'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=5). It differs from the first by `layout` = `"grouped"`, `groupBy` = `""`.
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -193,7 +193,7 @@ const graph = new Graph(document.getElementById('graph'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=6). It differs from the first by `groupBy` = `"team"`.
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -219,7 +219,7 @@ const graph = new Graph(document.getElementById('graph'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=7). It differs from the first by `colourBy` = `"errors"`.
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -251,8 +251,8 @@ The lineage DAG, a preset of the layered layout: sources → tables → models �
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=examples&ex=0).
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
-import { lineageOptions } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
+import { lineageOptions } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // spec: your data
 const graph = new Graph(document.getElementById('graph'), lineageOptions(spec, {"mode":"inspector","density":"compact"}));
@@ -263,8 +263,8 @@ const graph = new Graph(document.getElementById('graph'), lineageOptions(spec, {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=examples&ex=1). It differs from the first by `mode` = `"table"`.
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
-import { lineageOptions } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
+import { lineageOptions } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // spec: your data
 const graph = new Graph(document.getElementById('graph'), lineageOptions(spec, {"mode":"table","density":"compact"}));
@@ -281,7 +281,7 @@ Edge types and status words drawn with a dash and an end (never colour alone), a
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=0).
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -312,7 +312,7 @@ const graph = new Graph(document.getElementById('graph'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=1). It differs from the first by `changes` = `true`.
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -343,7 +343,7 @@ const graph = new Graph(document.getElementById('graph'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=2). It differs from the first by `mode` = `"table"`, `changes` = `true`.
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -380,7 +380,7 @@ A drishti-grid and a graph on the same channel of drishti-core's bus: select nod
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-linked&tab=examples&ex=0).
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -412,7 +412,7 @@ What a host knows and the graph does not: the size of each folded group when its
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=0).
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -444,7 +444,7 @@ graph.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=1). It differs from the first by `toolbar` = `"overlay"`.
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {
@@ -476,7 +476,7 @@ graph.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=2). It differs from the first by `toolbar` = `"none"`.
 
 ```js
-import { Graph } from '/elements/drishti-graph/src/drishti_index.js';
+import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
 
 // data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
 const graph = new Graph(document.getElementById('graph'), {

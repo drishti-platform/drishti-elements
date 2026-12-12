@@ -19,7 +19,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as V from '../../elements/drishti-views/src/drishti_index.js';
+import * as V from '../../elements/drishti-views-core/src/drishti_index.js';
 
 const CASES = JSON.parse(readFileSync(new URL('../support/fire_cases.json', import.meta.url), 'utf8')).cases;
 
@@ -106,7 +106,7 @@ for (const c of CASES) {
 }
 
 test('the donut shape of an hbar: a slice carries its bar, so a click names the bar by its own object', async () => {
-  const C = await import('../../elements/drishti-chart/src/drishti_index.js');
+  const C = Object.assign({}, await import('../../elements/drishti-chart-core/src/drishti_index.js'), await import('../../elements/drishti-chart-kinds/src/drishti_index.js'), await import('../../elements/drishti-chart-maps/src/drishti_index.js'), await import('../../elements/drishti-chart-panels/src/drishti_index.js'), await import('../../elements/drishti-chart-vega/src/drishti_index.js'), await import('../../elements/drishti-maps/src/drishti_index.js'));
   const bars = [{ label: 'A', value: 3, text: '3', set: { d: 'A' } }, { label: 'skipped', value: null }, { label: 'C', value: 1, text: '1', on: { 'bar-click': [{ do: 'notify', text: 'x' }] } }];
   const opt = C.panelOption('donut', { bars }, { surface: '#fff', border: '#ccc', ink: '#000', muted: '#888', mono: 'monospace', palette: ['#1', '#2'] }, null);
   const data = opt.series[0].data;

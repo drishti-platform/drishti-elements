@@ -19,7 +19,10 @@
    filter models both ways, and every option not covered named in a warning and in reportUnsupported(). The data is invented. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G_0 from '../../elements/drishti-grid-ag/src/drishti_index.js';
+import * as G_1 from '../../elements/drishti-grid-model/src/drishti_index.js';
+import * as G_2 from '../../elements/drishti-grid-view/src/drishti_index.js';
+const G = { ...G_0, ...G_1, ...G_2 };
 
 const DESKS = ['Rates', 'FX', 'Credit'], REGIONS = ['EMEA', 'APAC', 'Americas'], BOOKS = ['A', 'B'];
 const DATA = () => {

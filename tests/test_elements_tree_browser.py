@@ -11,7 +11,7 @@
 # copyright holder.
 #
 # See the LICENSE file in the root of this repository.
-"""drishti-tree in a real browser, against its static fixture harness (static/elements/drishti-tree/drishti_harness.html): no Drishti
+"""drishti-tree in a real browser, against its static fixture harness (static/elements/drishti-tree-core/drishti_harness.html): no Drishti
 server, the files served from the folder under a strict CSP (nothing inline), the per-worker browser only. The component is tested
 here once and deeply; screens test only their wiring.
 
@@ -36,7 +36,7 @@ pytestmark = pytest.mark.spread
 
 STATIC = Path(__file__).resolve().parents[1]
 ORIGIN = "http://render.test"
-PAGE = "/elements/drishti-tree/drishti_harness.html"
+PAGE = "/elements/drishti-tree-core/drishti_harness.html"
 HEADERS = {"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:"}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".json": "application/json"}
 SHOTS = os.environ.get("DRISHTI_TREE_SHOTS")
@@ -257,7 +257,7 @@ def test_on_a_touch_screen_the_twisty_is_a_finger_sized_target(browsers):
 def test_a_nodes_status_word_is_a_chip_beside_its_label_in_the_grid_the_org_chart_and_the_outline_and_the_card_shows_notices(browsers):
     async def body(pg):
         made = await pg.evaluate("""() => {
-          const T = window.Drishti.elements.tree, doc = document;
+          const T = window.Drishti.elements.tree_core, doc = document;
           const host = (id) => { const d = doc.createElement('div'); d.id = id; doc.body.appendChild(d); return d; };
           const rows = [{ id: 'r', label: 'Root', kind: 'node' }, { id: 'a', parent: 'r', label: 'Alpha', kind: 'node', status: 'near' }, { id: 'b', parent: 'r', label: 'Beta', kind: 'node', status: 'odd' }, { id: 'c', parent: 'r', label: 'Gamma', kind: 'node' }];
           const common = { data: { rows: rows }, statusTones: { near: 'warn' }, notices: [{ id: 'p', text: 'Partial data: 3 of 4 answered', tone: 'warn' }], openDepth: -1, chrome: true };

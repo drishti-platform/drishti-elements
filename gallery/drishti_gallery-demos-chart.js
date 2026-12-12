@@ -32,7 +32,7 @@
   /** The chart harness's spec of each sample, over the gallery's series. */
   function specs(ctx) {
     return ctx.memo('chart-specs', () => {
-      const S = ctx.data.chart(), C = ctx.E.chart;
+      const S = ctx.data.chart(), C = Object.assign({}, ctx.E.chart_core, ctx.E.chart_kinds, ctx.E.chart_panels, ctx.E.chart_vega, ctx.E.maps, ctx.E.chart_maps);
       const vegaBar = C.fromVegaLite({ mark: { type: 'bar', cornerRadiusEnd: 3 }, encoding: { x: { field: 'DESK', type: 'nominal', sort: '-y', title: 'Desk' }, y: { field: 'MTM', type: 'quantitative', title: 'Net MTM' },
         color: { condition: { test: 'datum.MTM < 0', value: '#b3261e' }, value: '#4f7cff' }, tooltip: [{ field: 'DESK' }, { field: 'MTM', format: ',.0f' }] } },
       { rows: S.DESKS.map((d) => ({ DESK: d, MTM: S.trades.filter((t) => t.DESK === d).reduce((s, t) => s + t.MTM, 0) })), title: 'Net MTM by desk (Vega-Lite, translated)' });
@@ -86,8 +86,8 @@
   /** The hooks every chart gets from the gallery: Explain from the stand-in server, downloads kept, a country's rows. */
   function hooks(ctx) {
     return ctx.memo('chart-hooks', () => {
-      const maps = ctx.E.chart.geoLoader(ctx.mapsBase);
-      return { explain: ctx.data.chartExplain(ctx.E.chart.formatterFor('money')), placeData: ctx.data.placeData(maps), samples: null };
+      const maps = ctx.E.chart_maps.geoLoader(ctx.mapsBase);
+      return { explain: ctx.data.chartExplain(ctx.E.chart_core.formatterFor('money')), placeData: ctx.data.placeData(maps), samples: null };
     });
   }
 
@@ -98,7 +98,7 @@
       [S.deskRegion, 'rows'], [S.scenarios, 'rows'], [S.exposure, 'rows'], [S.dv01, 'rows'], [S.flows, 'rows'], [S.prices, 'rows'], [S.varSteps, 'rows'], [ctx.data.world, 'rows']]);
     if (more && more.samples) { names.set(more.samples, 'samples'); }
     if (spec.data && spec.data.rows && !names.has(spec.data.rows)) { names.set(spec.data.rows, 'rows'); }
-    return { tag: 'drishti-chart', ctor: 'Chart', library: 'drishti-chart',
+    return { tag: 'drishti-chart', ctor: 'Chart', library: 'drishti-chart-core',
       attrs: { mode: values.mode, density: values.density, 'map-mode': values.mapMode }, spec: spec, options: o, jsOptions: typed(values, ['mode', 'density', 'mapMode']),
       names: names, given: Array.from(new Set(names.values())) };
   }
@@ -129,7 +129,7 @@
 
   function chartDemo(spec) {
     return Object.assign({
-      library: 'drishti-chart', kind: 'element', about: 'drishti_chart-view.js', types: ['ChartOptions'], events: ['CHART_EVENTS'], keys: ['drishti_chart-view.js'], ag: false,
+      library: 'drishti-chart-core', kind: 'element', about: 'drishti_chart-view.js', types: ['ChartOptions'], events: ['CHART_EVENTS'], keys: ['drishti_chart-view.js'], ag: false,
       mount: function (host, values, ctx) { return mountElement(host, this.build(values, ctx)); }
     }, spec);
   }
@@ -173,7 +173,7 @@
       wrap.appendChild(g);
       g.options = { columns: [{ field: 'ID', header: 'Trade' }, { field: 'DESK', header: 'Desk' }, { field: 'REGION', header: 'Region' }, { field: 'MTM', header: 'MTM', type: 'number', format: 'compact' },
         { field: 'VAR', header: 'VaR', type: 'number', format: 'compact', additive: false }], rows: S.trades.slice(), getRowId: (r) => r.ID, rowSelection: 'multiple', title: 'Trades' };
-      const unlink = ctx.E.chart.linkGrid(g.grid, { channel: 'gallery-trades' });
+      const unlink = ctx.E.chart_core.linkGrid(g.grid, { channel: 'gallery-trades' });
       const m = mountElement(wrap, this.build(values, ctx));
       m.target = wrap;
       m.grid = g.grid;
@@ -216,8 +216,8 @@
         }
       };
       const bar = ctx.h(doc, 'div', { cls: 'gx-demo-bar', attrs: { role: 'toolbar', 'aria-label': 'Live' } }, [
-        ctx.E.inputs.button(doc, { label: 'Tick', action: 'tick', onClick: tick }),
-        ctx.E.inputs.button(doc, { label: 'Stream', action: 'stream', pressed: false, toggle: true, onClick: (e) => { const on = e.currentTarget.getAttribute('aria-pressed') === 'true'; clearInterval(timer); if (on) { timer = setInterval(tick, 300); } } })]);
+        ctx.E.inputs_core.button(doc, { label: 'Tick', action: 'tick', onClick: tick }),
+        ctx.E.inputs_core.button(doc, { label: 'Stream', action: 'stream', pressed: false, toggle: true, onClick: (e) => { const on = e.currentTarget.getAttribute('aria-pressed') === 'true'; clearInterval(timer); if (on) { timer = setInterval(tick, 300); } } })]);
       host.appendChild(bar);
       m = mountElement(host, this.build(values, ctx));
       m.tick = tick;
@@ -264,7 +264,7 @@
     },
     code: function (values, ctx) {
       const c = ctx.code.elementCode(this.build(values, ctx));
-      c.js = "import { Chart, fromVegaLite } from '/elements/drishti-chart/src/drishti_index.js';\n\nconst { spec, unsupported } = fromVegaLite({\n  mark: { type: 'bar', cornerRadiusEnd: 3 },\n  encoding: {\n    x: { field: 'DESK', type: 'nominal', sort: '-y' },\n    y: { field: 'MTM', type: 'quantitative' },\n    color: { condition: { test: 'datum.MTM < 0', value: '#b3261e' }, value: '#4f7cff' }\n  }\n}, { rows });\nnew Chart(document.getElementById('chart'), spec, { explain });";
+      c.js = "import { Chart } from '/elements/drishti-chart-core/src/drishti_index.js';\nimport { fromVegaLite } from '/elements/drishti-chart-vega/src/drishti_index.js';\n\nconst { spec, unsupported } = fromVegaLite({\n  mark: { type: 'bar', cornerRadiusEnd: 3 },\n  encoding: {\n    x: { field: 'DESK', type: 'nominal', sort: '-y' },\n    y: { field: 'MTM', type: 'quantitative' },\n    color: { condition: { test: 'datum.MTM < 0', value: '#b3261e' }, value: '#4f7cff' }\n  }\n}, { rows });\nnew Chart(document.getElementById('chart'), spec, { explain });";
       return c;
     },
     sutra: () => null
@@ -343,7 +343,7 @@
         g.setAttribute('density', values.density || 'compact');
         wrap.appendChild(g);
         g.options = { columns: [{ field: 'ID', header: 'Client' }, { field: 'GROUP', header: 'Group' }, { field: 'SCORE', header: 'Score', type: 'number' }], rows: more(ctx).points.slice(), getRowId: (r) => r.ID, rowSelection: 'multiple', title: 'Clients' };
-        const unlink = ctx.E.chart.linkGrid(g.grid, { channel: 'gallery-clients' });
+        const unlink = ctx.E.chart_core.linkGrid(g.grid, { channel: 'gallery-clients' });
         const m = mountElement(wrap, this.build(values, ctx));
         m.target = wrap;
         m.grid = g.grid;
@@ -362,17 +362,17 @@
     const cat = catalogue || GAL.catalogue;
     if (!cat.libraries.some((l) => l.name === v.library)) {
       cat.libraries.push({ name: v.library, title: 'The ' + v.module + " module's library (served while the module is on)",
-        requires: ['drishti-core', 'drishti-chart'], module: v.module, server: 'none', global: 'Drishti.elements.libs[\'' + v.library + '\']',
+        requires: ['drishti-kernel', 'drishti-chart-core'], module: v.module, server: 'none', global: 'Drishti.elements.libs[\'' + v.library + '\']',
         bundle: { path: v.script, bytes: 0, lines: 0 }, tests: { node: 0, files: [], browser: [] }, modules: [{ file: v.file, about: v.summary }],
         symbols: [], types: [], constants: {}, changelog: [] });
     }
     if (demos.some((d) => d.id === v.kind)) { return; }
     demos.push(chartDemo({
-      id: v.kind, library: v.library, typesFrom: 'drishti-chart', title: v.title, summary: v.summary, about: v.file, moduleVisual: v.module,
+      id: v.kind, library: v.library, title: v.title, summary: v.summary, about: v.file, moduleVisual: v.module,
       values: { density: 'compact', height: 320 },
       examples: [{ title: v.title, values: {} }],
       build: function (values, ctx) {
-        const C = ctx.E.chart, def = C.kindOf(v.kind), spec = def && def.sample ? def.sample() : { kind: v.kind, data: { rows: [] } };
+        const C = Object.assign({}, ctx.E.chart_core, ctx.E.chart_vega), def = C.kindOf(v.kind), spec = def && def.sample ? def.sample() : { kind: v.kind, data: { rows: [] } };
         return Object.assign(chartBuild(spec, values, ctx), { library: v.library });
       },
       sutra: () => null

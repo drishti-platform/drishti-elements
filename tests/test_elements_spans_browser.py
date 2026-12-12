@@ -108,7 +108,7 @@ def test_a_long_trace_draws_only_the_rows_in_view_and_a_live_transaction_grows_i
           const host = document.createElement('div'); host.id = 'long-spans'; document.body.prepend(host);
           const rows = [{ id: 'root', label: 'root', start: 0, end: 100000 }];
           for (let i = 0; i < 5000; i++) { rows.push({ id: 's' + i, parent: 'root', label: 'span ' + i, start: i * 10, end: i * 10 + 40 }); }
-          const S = window.Drishti.elements.tree;
+          const S = window.Drishti.elements.tree_spans;
           const sp = new S.Spans(host, { rows, openDepth: -1, height: 300, liveMs: 0, label: 'Long' });
           window.__long = sp;
           return rows.length;

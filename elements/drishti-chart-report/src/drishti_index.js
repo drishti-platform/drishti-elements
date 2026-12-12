@@ -15,6 +15,6 @@
  */
 /* drishti-chart-report: the charts of a report page, drawn from the server's answers (drawReport, reportMap, the sparkline under a card's figure,
    an option the server gave, the option of "Chart any table"), and the one-engine-instance chart they share. Loaded on demand: a page that
-   draws report visuals loads it beside drishti-chart-core; loadPart('drishti-chart', 'report') still does. */
+   draws report visuals loads it beside drishti-chart-core; load('drishti-chart-report') still does. */
 export * from './drishti_chart-report.js';
 export { PANEL_REPORT_TYPES, viaReport, panelVisual, panelOption, drawPanel } from './drishti_chart-report-panel.js';

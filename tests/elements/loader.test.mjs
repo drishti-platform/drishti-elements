@@ -19,7 +19,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { fileURLToPath } from 'node:url';
-import * as C from '../../elements/drishti-core/src/drishti_index.js';
+import * as C from '../../elements/drishti-kernel/src/drishti_index.js';
 
 const ELEMENTS = fileURLToPath(new URL('../../elements/', import.meta.url));
 

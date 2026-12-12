@@ -216,7 +216,7 @@ export class Dataset {
     if (this.held) { return Promise.resolve(this.held); }
     return this.source().then((src) => {
       if (Array.isArray(src)) { return src; }
-      return this.env.library('drishti-data').then((D) => D.readAll(src, {}, { limit: READ_LIMIT })).then((a) => {
+      return this.env.library('drishti-data-core').then((D) => D.readAll(src, {}, { limit: READ_LIMIT })).then((a) => {
         if (!this.fields) { this.fields = inferFields(a.rows); }
         if (this.form === 'rdp' && a.truncated) { this.cut = { shown: a.rows.length, total: a.rowCount }; }
         return a.rows;
@@ -239,19 +239,19 @@ export class Dataset {
         if (given === undefined) { throw new Error('the page handed no data named ' + d.name + ' (options.data.' + d.name + ')'); }
         if (Array.isArray(given)) { this.def = Object.assign({}, d, { rows: given }); this.form = 'rows'; this.hold(); return this.held; }
         if (given && typeof given.getRows === 'function') { return given; }
-        return env.library('drishti-data').then((D) => D.arrowSource(D.fromArrow(given)));
+        return env.library('drishti-data-core').then((D) => D.arrowSource(D.fromArrow(given)));
       }
       if (this.form === 'arrow') {
         const a = d.arrow || {};
         if (a.base64) {
-          return env.library('drishti-data').then((D) => D.arrowSource(D.fromArrow(base64Bytes(a.base64))));
+          return env.library('drishti-data-core').then((D) => D.arrowSource(D.fromArrow(base64Bytes(a.base64))));
         }
         const url = addr(a.url);
-        return env.library('drishti-data').then((D) => D.arrowSource(url, { paged: !!a.paged, fetch: env.fetch }));
+        return env.library('drishti-data-core').then((D) => D.arrowSource(url, { paged: !!a.paged, fetch: env.fetch }));
       }
       if (this.form === 'pages') {
         const p = d.pages || {}, url = addr(p.url);
-        return env.library('drishti-data').then((D) => D.restSource(url, { method: 'GET', fetch: env.fetch,
+        return env.library('drishti-data-core').then((D) => D.restSource(url, { method: 'GET', fetch: env.fetch,
           map: (b) => ({ rows: b.rows || b.items || [], rowCount: b.total !== undefined ? b.total : (b.rowCount !== undefined ? b.rowCount : p.total || undefined) }) }));
       }
       if (this.form === 'rdp') {
@@ -265,7 +265,7 @@ export class Dataset {
       }
       if (this.form === 'server') {
         const url = addr((d.server || {}).url);
-        return env.library('drishti-data').then((D) => D.serverSideSource(url, { fetch: env.fetch }));
+        return env.library('drishti-data-core').then((D) => D.serverSideSource(url, { fetch: env.fetch }));
       }
       return [];
     });

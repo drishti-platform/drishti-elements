@@ -19,7 +19,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import * as V from '../../elements/drishti-views/src/drishti_index.js';
+import * as V from '../../elements/drishti-views-core/src/drishti_index.js';
 import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
@@ -53,7 +53,7 @@ test('every control kind of the contract is drawn, and the bundle carries the co
   kinds.forEach((k) => assert.ok(V.CONTROL_KINDS.includes(k), k));
   assert.ok(V.CONTROL_KINDS.includes('slider'));                       // a slider: the contract's step and range
   assert.ok(V.TYPING_PAUSE_MS > 0);
-  const B = require('../../elements/drishti-views/drishti_views.js');
+  const B = require('../../elements/drishti-views-core/drishti_views_core.js');
   ['Controls', 'controlValues', 'controlQuery', 'controlText'].forEach((n) => assert.equal(typeof B[n], 'function', n));
   assert.deepEqual(B.CONTROL_KINDS, V.CONTROL_KINDS);
 });

@@ -15,7 +15,7 @@
 /* Ranges II (no page): Ctrl+Shift+arrows to the edge of the data, a whole column or row as a range, selectRange and getRanges. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
 const COLS = [{ field: 'id' }, { field: 'a', type: 'number' }, { field: 'b', type: 'number' }, { field: 'c', type: 'number' }];
 const ROWS = [

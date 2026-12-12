@@ -43,7 +43,7 @@ A connection to a server over Server-Sent Events or a WebSocket: reconnect with 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=connection&tab=examples&ex=0).
 
 ```js
-import { connect } from '/elements/drishti-events/src/drishti_index.js';
+import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
 
 const events = connect('https://example.org/feed', { protocol: 'raw' });   // a server's own JSON over SSE; wss:// for a WebSocket
 events.on('$events.state', (m) => console.log(m.data.state));
@@ -61,7 +61,7 @@ events.subscribe('feed', null, { deliver: 'frame' }).toGrid(grid, { getRowId: (r
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=examples&ex=0).
 
 ```js
-import { connect } from '/elements/drishti-events/src/drishti_index.js';
+import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
 import { MockServer } from '/elements/drishti-events-mock/src/drishti_index.js';   // the mock part (drishti_events-mock.js)
 
 const server = new MockServer();
@@ -77,7 +77,7 @@ statusBadge(document.getElementById('badge'), events);
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-ticker&tab=examples&ex=1). It differs from the first by `rate` = `"100"`, `deliver` = `"now"`.
 
 ```js
-import { connect } from '/elements/drishti-events/src/drishti_index.js';
+import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
 import { MockServer } from '/elements/drishti-events-mock/src/drishti_index.js';   // the mock part (drishti_events-mock.js)
 
 const server = new MockServer();
@@ -99,7 +99,7 @@ Two people on one room: publish and subscribe on chat.lobby, and a request ("who
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=examples&ex=0).
 
 ```js
-import { connect } from '/elements/drishti-events/src/drishti_index.js';
+import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
 
 const events = connect('wss://example.org/events');
 events.on('chat.lobby', (m) => show(m.data.from + ': ' + m.data.text));
@@ -117,7 +117,7 @@ events.reply('chat.who', () => ({ here: ['Ann', 'Ben'] }));
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-chat&tab=examples&ex=1). It differs from the first by `answerMs` = `"3000"`.
 
 ```js
-import { connect } from '/elements/drishti-events/src/drishti_index.js';
+import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
 
 const events = connect('wss://example.org/events');
 events.on('chat.lobby', (m) => show(m.data.from + ': ' + m.data.text));
@@ -141,7 +141,7 @@ Two panes in one page joined as two tabs (MockTabs: the in-memory BroadcastChann
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-tabs&tab=examples&ex=0).
 
 ```js
-import { createEvents } from '/elements/drishti-events/src/drishti_index.js';
+import { createEvents } from '/elements/drishti-events-core/src/drishti_index.js';
 
 const events = createEvents({ namespace: 'my-app' });   // one namespace per application and signed-in person
 events.share('ui.selection.>', { to: 'tabs' });   // selections reach the other tabs, and still this page
@@ -160,7 +160,7 @@ Switch the network off, make five edits, watch them wait in the queue (kept on d
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-offline&tab=examples&ex=0).
 
 ```js
-import { connect } from '/elements/drishti-events/src/drishti_index.js';
+import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
 
 const events = connect('wss://example.org/events', { namespace: 'my-app', outbox: { persist: true } });
 events.publish('notes.edit', { text: 'edit 1' }, { queue: 'persist' });   // waits while offline, survives a reload, sent once in order
@@ -178,7 +178,7 @@ A numbered stream, and buttons for the mock server's faults: drop the connection
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-faults&tab=examples&ex=0).
 
 ```js
-import { connect } from '/elements/drishti-events/src/drishti_index.js';
+import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
 import { MockServer } from '/elements/drishti-events-mock/src/drishti_index.js';   // the mock part (drishti_events-mock.js)
 
 const server = new MockServer();
@@ -201,7 +201,7 @@ What the badge says about a live stream, in exact words. Lose 3 leaves a gap the
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-live-state&tab=examples&ex=0).
 
 ```js
-import { connect } from '/elements/drishti-events/src/drishti_index.js';
+import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
 import { MockServer } from '/elements/drishti-events-mock/src/drishti_index.js';   // the mock part (drishti_events-mock.js)
 
 const events = connect('wss://example.org/events');
@@ -223,12 +223,12 @@ The page listens to weather.town.* but the server publishes weather.city.Paris; 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=0).
 
 ```js
-import { connect } from '/elements/drishti-events/src/drishti_index.js';
+import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
 
 const events = connect('wss://example.org/events');
 events.subscribe('weather.town.*', show, { where: (m) => m.topic !== 'weather.town.Nice' });
 const why = events.explain({ topic: 'weather.city.Paris' });   // the steps, the first failed one marked
-Drishti.elements.core.renderExplain(el, { result: why }, 'card');
+Drishti.elements.visual.renderExplain(el, { result: why }, 'card');
 ```
 
 ### Delivered
@@ -236,12 +236,12 @@ Drishti.elements.core.renderExplain(el, { result: why }, 'card');
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=1). It differs from the first by `topic` = `"weather.town.Lyon"`.
 
 ```js
-import { connect } from '/elements/drishti-events/src/drishti_index.js';
+import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
 
 const events = connect('wss://example.org/events');
 events.subscribe('weather.town.*', show, { where: (m) => m.topic !== 'weather.town.Nice' });
 const why = events.explain({ topic: 'weather.town.Lyon' });   // the steps, the first failed one marked
-Drishti.elements.core.renderExplain(el, { result: why }, 'card');
+Drishti.elements.visual.renderExplain(el, { result: why }, 'card');
 ```
 
 ### Filtered out
@@ -249,12 +249,12 @@ Drishti.elements.core.renderExplain(el, { result: why }, 'card');
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-why&tab=examples&ex=2). It differs from the first by `topic` = `"weather.town.Nice"`.
 
 ```js
-import { connect } from '/elements/drishti-events/src/drishti_index.js';
+import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
 
 const events = connect('wss://example.org/events');
 events.subscribe('weather.town.*', show, { where: (m) => m.topic !== 'weather.town.Nice' });
 const why = events.explain({ topic: 'weather.town.Nice' });   // the steps, the first failed one marked
-Drishti.elements.core.renderExplain(el, { result: why }, 'card');
+Drishti.elements.visual.renderExplain(el, { result: why }, 'card');
 ```
 
 ## Step 9: Inspector
@@ -268,7 +268,7 @@ The inspector docked in the page: Messages (filter by a topic pattern or words; 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events-inspector&tab=examples&ex=0).
 
 ```js
-import { connect } from '/elements/drishti-events/src/drishti_index.js';
+import { connect } from '/elements/drishti-events-link/src/drishti_index.js';
 
 const events = connect('wss://example.org/events');
 events.inspect(document.getElementById('dock'));   // into a dock's panel; inspect() alone opens a drawer

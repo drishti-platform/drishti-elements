@@ -11,7 +11,7 @@
 # copyright holder.
 #
 # See the LICENSE file in the root of this repository.
-"""drishti-views' painter in a real browser, against its static fixture harness (elements/drishti-views/drishti_harness.html, which paints
+"""drishti-views' painter in a real browser, against its static fixture harness (elements/drishti-views-core/drishti_harness.html, which paints
 a conformance vector): no server, the files served under a strict CSP (nothing inline), the per-worker browser only.
 
 * the screen: the title line, the strip, the freshness line and the function keys; every panel's frame with its
@@ -36,7 +36,7 @@ pytestmark = pytest.mark.spread
 
 STATIC = Path(__file__).resolve().parents[1]
 ORIGIN = "http://render.test"
-PAGE = "/elements/drishti-views/drishti_harness.html"
+PAGE = "/elements/drishti-views-core/drishti_harness.html"
 HEADERS = {"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:"}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".json": "application/json"}
 SHOTS = os.environ.get("DRISHTI_VIEWS_SHOTS")
@@ -132,7 +132,7 @@ def test_the_screen_and_every_panel_state_drawn_in_a_shadow_root_styled_in_both_
 def test_into_the_element_itself_styled_by_the_page(browsers):
     async def body(pg):
         assert await pg.evaluate("document.getElementById('hx-view').shadowRoot") is None
-        state = await pg.evaluate("[getComputedStyle(document.querySelector('#hx-view .dv-panel')).borderTopStyle, !!document.querySelector('link[href*=\"drishti_views.css\"]')]")
+        state = await pg.evaluate("[getComputedStyle(document.querySelector('#hx-view .dv-panel')).borderTopStyle, !!document.querySelector('link[href*=\"drishti_views-core.css\"]')]")
         assert state == ["solid", True]
     run(browsers, body, "view=V001&shadow=0")
 
@@ -140,7 +140,7 @@ def test_into_the_element_itself_styled_by_the_page(browsers):
 def test_a_kind_painter_is_drawn_updated_by_a_panel_patch_and_a_throwing_one_stays_in_its_panel(browsers):
     async def body(pg):
         await pg.evaluate("""() => {
-          const V = window.Drishti.elements.views, H = window.__harness;
+          const V = window.Drishti.elements.views_core, H = window.__harness;
           H.updates = 0;
           V.registerKind('kv', { paint(body, panel, ctx) {
             const ul = document.createElement('ul');
@@ -304,7 +304,7 @@ def test_cards_links_navigation_in_place_and_the_function_keys(browsers):
 def test_speed_first_paint_ready_and_patch_to_pixel_within_their_budgets(browsers):
     async def body(pg):
         r = await pg.evaluate("""async () => {
-          const H = window.__harness, V = window.Drishti.elements.views;
+          const H = window.__harness, V = Object.assign({}, window.Drishti.elements.views_spec, window.Drishti.elements.views_core, window.Drishti.elements.views_kinds);
           const cal = () => { const t = performance.now(); const d = document.createElement('div'); for (let i = 0; i < 3000; i++) { const s = document.createElement('span'); s.textContent = 'x' + i; d.appendChild(s); }
             const a = []; for (let i = 0; i < 30000; i++) { a.push((i * 7919) % 10007); } a.sort((x, y) => x - y); return performance.now() - t; };
           cal(); const c = [cal(), cal(), cal()].sort((a, b) => a - b)[1];
@@ -435,7 +435,7 @@ CHARTS_VIEW = {
 
 def test_the_kinds_of_charts_load_the_chart_library_only_then(browsers):
     async def body(pg):
-        assert await pg.evaluate("!window.echarts && !window.Drishti.elements.chart")          # a page of words loads no chart engine
+        assert await pg.evaluate("!window.echarts && !window.Drishti.elements.chart_panels")          # a page of words loads no chart engine
         await pg.evaluate("(v) => window.__harness.paint(v, { validate: 'off' })", CHARTS_VIEW)
         await pg.wait_for_function("() => window.__harness.handle.panelCharts && window.__harness.handle.panelCharts.instances().length >= 8", timeout=30000)
         await pg.wait_for_function("() => !!" + ROOT + ".querySelector('[data-panel=gr] .dv-chart').__drishtiGraph", timeout=30000)   # drishti-graph, loaded for it
@@ -494,8 +494,8 @@ def test_a_hidden_page_conflates_and_catches_up_in_one_paint_and_a_view_in_piece
 
 
 LIVE_SETUP = """async (v) => {
-  const C = window.Drishti.elements.core, H = window.__harness;
-  const EV = await C.load('drishti-events'); const M = await C.loadPart('drishti-events', 'mock');
+  const C = window.Drishti.elements.kernel, H = window.__harness;
+  const EV = await C.load('drishti-events-link'); const M = await C.load('drishti-events-mock');
   const server = new M.MockServer({ address: null, heartbeatMs: 30000 });
   const events = EV.connect(server, { bus: new C.EventBus(), backoff: { baseMs: 100, maxMs: 200 } });
   H.server = server; H.liveEvents = events;
@@ -600,7 +600,7 @@ def test_the_selected_attribute_marks_panels_without_painting_again(browsers):
 def test_a_view_with_only_the_minimum_draws_without_the_ref_warning_when_asked_to_complete_it(browsers):
     async def body(pg):
         got = await pg.evaluate("""async () => {
-            const V = window.Drishti.elements.views, warned = [], keep = console.warn, vm = () => ({ contract: '1.0', title: { id: 'Minimal' }, strip: [], panels: [], keys: [] });
+            const V = window.Drishti.elements.views_core, warned = [], keep = console.warn, vm = () => ({ contract: '1.0', title: { id: 'Minimal' }, strip: [], panels: [], keys: [] });
             console.warn = (...a) => { warned.push(String(a[0]) + ' ' + JSON.stringify(a[1] || [])); };
             const out = {};
             try {
@@ -682,8 +682,8 @@ def test_table_tools_column_funnels_combine_and_survive_a_patch_and_chart_any_ta
 def test_host_sheets_are_adopted_and_no_sheet_is_linked_and_the_host_loads_the_chart_engine(browsers):
     async def body(pg):
         got = await pg.evaluate("""async () => {
-            const V = window.Drishti.elements.views, core = window.Drishti.elements.core;
-            const C = await core.load('drishti-chart'), E = window.echarts;
+            const V = window.Drishti.elements.views_core, core = Object.assign({}, window.Drishti.elements.kernel, window.Drishti.elements.values, window.Drishti.elements.visual, window.Drishti.elements.keys, window.Drishti.elements.resize, window.Drishti.elements.app);
+            const C = await core.load('drishti-chart-core'), E = window.echarts;
             delete window.echarts;
             let asked = 0;
             const own = new CSSStyleSheet(); own.replaceSync('.dv-panel { border-top-style: dashed; }');
@@ -692,12 +692,12 @@ def test_host_sheets_are_adopted_and_no_sheet_is_linked_and_the_host_loads_the_c
             const before = document.querySelectorAll('link').length;
             const vm = { contract: '1.0', ref: { kind: 'b', id: '1' }, title: { id: 'Sheets' }, strip: [], keys: [],
               panels: [{ id: 'ln', kind: 'line', data: { x: ['a', 'b'], series: [{ label: 'S', values: [1, 2], tone: null }] } }] };
-            const h = V.paint(inner, vm, { shadow: false, sheets: [own], libraries: { 'drishti-chart': C }, engine: () => { asked++; window.echarts = E; return Promise.resolve(E); } });
+            const h = V.paint(inner, vm, { shadow: false, sheets: [own], libraries: { 'drishti-chart-core': C }, engine: () => { asked++; window.echarts = E; return Promise.resolve(E); } });
             await h.ready;
             for (let i = 0; i < 100 && !(h.panelCharts && h.panelCharts.instances().length); i++) { await new Promise((r) => setTimeout(r, 50)); }
             const out = { adopted: sr.adoptedStyleSheets.indexOf(own) >= 0, links: sr.querySelectorAll('link').length + document.querySelectorAll('link').length - before,
               dashed: getComputedStyle(sr.querySelector('.dv-panel')).borderTopStyle, asked: asked, charts: h.panelCharts ? h.panelCharts.instances().length : 0 };
-            const h2 = V.paint(document.body.appendChild(document.createElement('div')), vm, { sheets: [own], libraries: { 'drishti-chart': C } });
+            const h2 = V.paint(document.body.appendChild(document.createElement('div')), vm, { sheets: [own], libraries: { 'drishti-chart-core': C } });
             await h2.ready;
             out.shadowAdopted = h2.el.shadowRoot.adoptedStyleSheets.indexOf(own) >= 0;
             out.shadowLinks = h2.el.shadowRoot.querySelectorAll('link').length;

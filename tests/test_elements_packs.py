@@ -106,25 +106,10 @@ def test_a_part_that_became_a_library_is_an_alias_file(tree):
 
 
 @pytest.mark.static
-def test_the_runtime_table_names_the_pack_and_its_parts(tree):
-    m = (tree / "elements/drishti-kernel/src/drishti_manifest.js")
-    assert not m.exists()                              # a scratch tree has no core: the table is the real tree's, tested below
+def test_the_runtime_table_holds_no_old_name_and_names_the_registry_points():
     real = (ROOT / "elements/drishti-kernel/src/drishti_manifest.js").read_text(encoding="utf-8")
-    import re
-    held = re.findall(r'"(drishti-[a-z-]+)": \{[^\n]*"legacy": \[([^\]]*)\]', real)
-    assert [n for n, _ in held] == ["drishti-core", "drishti-inputs", "drishti-grid", "drishti-tree", "drishti-data", "drishti-chart", "drishti-graph", "drishti-events", "drishti-views"], "M03, M04, M05, M06, M07, M08, M09, M10: the core, the inputs, the grid, the tree, the data, the chart, the graph, the events and the views are the old names that are packs so far (the others say none of the new fields)"
-    members = {n: [x.strip().strip('"') for x in m.split(",")] for n, m in held}
-    assert members["drishti-core"] == ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app"]
-    assert members["drishti-tree"] == ["drishti-tree-core", "drishti-tree-grid", "drishti-tree-spans", "drishti-tree-decomposition"]
-    assert members["drishti-grid"] == ["drishti-tables", "drishti-grid-model", "drishti-grid-window", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"]
-    assert members["drishti-inputs"] == ["drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code", "drishti-inputs-forms", "drishti-inputs-filters"]
-    assert members["drishti-chart"] == ["drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-maps", "drishti-chart-maps"]
-    assert members["drishti-views"] == ["drishti-views-spec", "drishti-views-core", "drishti-views-kinds"]
-    assert '"alias": ["drishti-inputs-approval"]' in real, "the approval part of drishti-inputs became a library: the table keeps the old part as its alias"
-    assert members["drishti-data"] == ["drishti-data-core", "drishti-data-rdp"]
-    assert members["drishti-graph"] == ["drishti-graph-core", "drishti-graph-table"]
-    assert members["drishti-events"] == ["drishti-events-core", "drishti-events-link"]
-    assert real.count('"provides"') >= 2 and '"provides": {"tree.layout": ["grid"]}' in real and '"provides": {"graph.panel": ["tables"]}' in real, "M08, M09: the tree grid and the graph tables are the libraries that add to a registry point (M13 added the parts, the widgets and the inspector)"
+    assert '"legacy"' not in real and '"alias"' not in real, "4.0.0: the nine old names are gone, and with them every pack, legacy list and part alias of the real table"
+    assert real.count('"provides"') >= 2 and '"provides": {"tree.layout": ["grid"]}' in real and '"provides": {"graph.panel": ["tables"]}' in real, "M08, M09: the tree grid and the graph tables are the libraries that add to a registry point"
     assert '"provides": {"grid.rowModel": ["client", "server"]}' in real and '"provides": {"grid.rowModel": ["columnar"]}' in real and '"provides": {"grid.rowModel": ["paged", "window"]}' in real
     assert '"needs": ["tree.layout"]' in real and '"needs": ["graph.panel"]' in real
 

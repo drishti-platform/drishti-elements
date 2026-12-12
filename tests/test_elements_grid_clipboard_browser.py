@@ -9,7 +9,7 @@ from test_elements_grid_browser import opened, route, settle
 pytestmark = pytest.mark.spread
 
 MOUNT = """() => {
-  const C = window.Drishti.elements.core;
+  const C = window.Drishti.elements.values;
   C.registerMaskReasons({ entitlement: 'no entitlement to this desk' });
   const el = document.createElement('drishti-grid'); el.id = 'clip-grid'; el.style.height = '320px'; el.style.width = '900px'; document.body.prepend(el);
   el.options = { layout: 'wells', density: 'compact', getRowId: (r) => r.ID, columns: [{ field: 'ID' }, { field: 'DESK', editable: true }, { field: 'QTY', type: 'number', editable: true },

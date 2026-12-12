@@ -409,8 +409,8 @@ paint(el, { contract: '1.0', ref: { kind: 'book', id: 'B-1' }, title: { id: 'B-1
 A country is named by its ISO alpha-3 or alpha-2 code or its English name; a region by its ISO 3166-2 code (`US-CA`), the code without its
 country (`CA` on the United States' map) or its name. The options: `mapsBase` (the shapes are elsewhere; default the static root's
 `vendor/echarts/maps/`), `geo` (a function that resolves with your own map helper of the same shape: it overrides the library) and
-`geo: false` (no maps: a map panel says so in words). A page that gives its libraries itself (`libraries`) gives the helper too, under the key `'drishti-chart:geo'`
-(and a page library under `'drishti-views:<name>'`: `'drishti-views:shell'`, `'drishti-views:pages'` ...).
+`geo: false` (no maps: a map panel says so in words). A page that gives its libraries itself (`libraries`) gives the helper too, under the key `'drishti-maps'`
+(and a page library under its registry key, `'views.part/<name>'`: `'views.part/shell'`, `'views.part/pages'` ...).
 
 **The map helper itself**, for a page that draws its own maps (a choropleth and a layer of bubbles at places or at a longitude and
 latitude):

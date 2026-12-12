@@ -71,7 +71,7 @@ The five states every component shows in place of its content, drawn one way: em
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=0).
 
 ```js
-const block = Drishti.elements.core.stateBlock(document, 'error', {
+const block = Drishti.elements.values.stateBlock(document, 'error', {
   text: 'The VaR could not be computed.',
   fix: { label: 'Retry', run: () => reload() }
 });
@@ -83,7 +83,7 @@ host.appendChild(block);
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=1). It differs from the first by `state` = `"loading"`.
 
 ```js
-const block = Drishti.elements.core.stateBlock(document, 'error', {
+const block = Drishti.elements.values.stateBlock(document, 'error', {
   text: 'The VaR could not be computed.',
   fix: { label: 'Retry', run: () => reload() }
 });
@@ -95,7 +95,7 @@ host.appendChild(block);
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=2). It differs from the first by `state` = `"stale"`, `text` = `"These figures are old."`.
 
 ```js
-const block = Drishti.elements.core.stateBlock(document, 'error', {
+const block = Drishti.elements.values.stateBlock(document, 'error', {
   text: 'The VaR could not be computed.',
   fix: { label: 'Retry', run: () => reload() }
 });
@@ -107,7 +107,7 @@ host.appendChild(block);
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=3). It differs from the first by `state` = `"empty"`, `text` = `"No trades match this filter."`.
 
 ```js
-const block = Drishti.elements.core.stateBlock(document, 'error', {
+const block = Drishti.elements.values.stateBlock(document, 'error', {
   text: 'The VaR could not be computed.',
   fix: { label: 'Retry', run: () => reload() }
 });
@@ -125,7 +125,7 @@ A value the reader may not see is {"$masked": true, "reason": "..."}: the host r
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=examples&ex=0).
 
 ```js
-const core = Drishti.elements.core;
+const core = Object.assign({}, Drishti.elements.values, Drishti.elements.visual, Drishti.elements.keys, Drishti.elements.app);
 core.registerMaskReasons({ desk: 'your desk may not see this' });   // the host's words
 const chip = core.maskChip(document, { $masked: true, reason: 'desk' }, { words: true });
 const notices = core.noticeSlot(document, [{ id: 'partial', text: 'Partial data: 2 of 5 desks answered', tone: 'warn' }]);
@@ -138,7 +138,7 @@ core.maskText({ $masked: true, reason: 'desk' });   // 'Restricted (desk)' in a 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=examples&ex=1). It differs from the first by `reason` = `"unregistered"`, `words` = `false`.
 
 ```js
-const core = Drishti.elements.core;
+const core = Object.assign({}, Drishti.elements.values, Drishti.elements.visual, Drishti.elements.keys, Drishti.elements.app);
 core.registerMaskReasons({ desk: 'your desk may not see this' });   // the host's words
 const chip = core.maskChip(document, { $masked: true, reason: 'desk' }, { words: true });
 const notices = core.noticeSlot(document, [{ id: 'partial', text: 'Partial data: 2 of 5 desks answered', tone: 'warn' }]);
@@ -151,7 +151,7 @@ core.maskText({ $masked: true, reason: 'desk' });   // 'Restricted (desk)' in a 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=examples&ex=2). It differs from the first by `partial` = `false`.
 
 ```js
-const core = Drishti.elements.core;
+const core = Object.assign({}, Drishti.elements.values, Drishti.elements.visual, Drishti.elements.keys, Drishti.elements.app);
 core.registerMaskReasons({ desk: 'your desk may not see this' });   // the host's words
 const chip = core.maskChip(document, { $masked: true, reason: 'desk' }, { words: true });
 const notices = core.noticeSlot(document, [{ id: 'partial', text: 'Partial data: 2 of 5 desks answered', tone: 'warn' }]);
@@ -170,7 +170,7 @@ Ctrl+K (Cmd+K) opens a fuzzy-searched list of the commands, pages and words a pa
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=command-palette&tab=examples&ex=0).
 
 ```js
-const E = Drishti.elements.core;
+const E = Drishti.elements.app;
 const palette = new E.CommandPalette(document);
 palette.register({ id: 'go.var', title: 'Go to the VaR page', group: 'Pages', href: '/var' });
 E.bindPaletteKey(window, palette, Drishti.keys);
@@ -187,7 +187,7 @@ Panels in tab groups and splits, kept as a workspace: Split right and down, Pop 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=dock&tab=examples&ex=0).
 
 ```js
-const E = Drishti.elements.core;
+const E = Drishti.elements.app;
 const model = E.DockModel.of(['Positions', 'Limits', 'Notes']);
 new E.Dock(host, { model, title: (id) => id, render: (id) => panelFor(id) });
 const keep = E.workspaceStore('risk-desk');
@@ -206,7 +206,7 @@ What is selected across the cards of a page as one chip with a Clear, and a hist
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=selection-chip&tab=examples&ex=0).
 
 ```js
-const chip = new Drishti.elements.core.SelectionChip(host, { channel: 'trades' });
+const chip = new Drishti.elements.app.SelectionChip(host, { channel: 'trades' });
 // grids, charts and trees linked to 'trades' publish; chip.clear() clears for every card
 ```
 
@@ -221,7 +221,7 @@ The frame of a screen from options: a skip link, the top bar (brand, command lin
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=app-shell&tab=examples&ex=0).
 
 ```js
-const core = Drishti.elements.core;
+const core = Object.assign({}, Drishti.elements.values, Drishti.elements.visual, Drishti.elements.keys, Drishti.elements.app);
 const keys = core.createKeys();
 const shell = core.appShell(document, {
   brand: { text: 'Example', href: '/' },
@@ -241,7 +241,7 @@ host.appendChild(shell.el);
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=app-shell&tab=examples&ex=1). It differs from the first by `alerts` = `0`, `tab` = `"summary"`.
 
 ```js
-const core = Drishti.elements.core;
+const core = Object.assign({}, Drishti.elements.values, Drishti.elements.visual, Drishti.elements.keys, Drishti.elements.app);
 const keys = core.createKeys();
 const shell = core.appShell(document, {
   brand: { text: 'Example', href: '/' },
@@ -267,7 +267,7 @@ One as-of value ("live" or {date, instant, position}) and one control: a Live to
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=examples&ex=0).
 
 ```js
-const core = Drishti.elements.core;
+const core = Object.assign({}, Drishti.elements.values, Drishti.elements.visual, Drishti.elements.keys, Drishti.elements.app);
 const asOf = core.asOfControl(document, { kind: 'date', min: '2026-11-23', max: '2026-11-27' });
 core.bus.on('asof.changed', (p) => {
   reload(p.value);                   // 'live' or { date }
@@ -282,7 +282,7 @@ host.appendChild(asOf.el);
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=examples&ex=1). It differs from the first by `kind` = `"instant"`.
 
 ```js
-const core = Drishti.elements.core;
+const core = Object.assign({}, Drishti.elements.values, Drishti.elements.visual, Drishti.elements.keys, Drishti.elements.app);
 const asOf = core.asOfControl(document, { kind: 'date', min: '2026-11-23', max: '2026-11-27' });
 core.bus.on('asof.changed', (p) => {
   reload(p.value);                   // 'live' or { date }
@@ -297,7 +297,7 @@ host.appendChild(asOf.el);
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=examples&ex=2). It differs from the first by `kind` = `"position"`.
 
 ```js
-const core = Drishti.elements.core;
+const core = Object.assign({}, Drishti.elements.values, Drishti.elements.visual, Drishti.elements.keys, Drishti.elements.app);
 const asOf = core.asOfControl(document, { kind: 'date', min: '2026-11-23', max: '2026-11-27' });
 core.bus.on('asof.changed', (p) => {
   reload(p.value);                   // 'live' or { date }
@@ -318,7 +318,7 @@ A KPI tile: label, value, a delta told in an arrow and in words as well as a col
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=figure&tab=examples&ex=0).
 
 ```js
-const core = Drishti.elements.core;
+const core = Object.assign({}, Drishti.elements.values, Drishti.elements.visual, Drishti.elements.keys, Drishti.elements.app);
 host.appendChild(core.figure(document, {
   label: 'VaR 99% 1d', value: '82.4', unit: 'USD m',
   delta: { value: -2.1, label: 'prior day', goodWhen: 'down' },
@@ -331,7 +331,7 @@ host.appendChild(core.figure(document, {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=figure&tab=examples&ex=1). It differs from the first by `restricted` = `true`.
 
 ```js
-const core = Drishti.elements.core;
+const core = Object.assign({}, Drishti.elements.values, Drishti.elements.visual, Drishti.elements.keys, Drishti.elements.app);
 host.appendChild(core.figure(document, {
   label: 'VaR 99% 1d', value: '82.4', unit: 'USD m',
   delta: { value: -2.1, label: 'prior day', goodWhen: 'down' },
@@ -350,7 +350,7 @@ Numbers, money, percentages and basis points by the server's rules: half up on t
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=examples&ex=0).
 
 ```js
-import { formatNumber } from '/elements/drishti-core/src/drishti_index.js';
+import { formatNumber } from '/elements/drishti-values/src/drishti_index.js';
 
 formatNumber(-30205543.218, { decimals: 2 });
 ```
@@ -360,7 +360,7 @@ formatNumber(-30205543.218, { decimals: 2 });
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=examples&ex=1). It differs from the first by `fn` = `"formatCompact"`.
 
 ```js
-import { formatCompact } from '/elements/drishti-core/src/drishti_index.js';
+import { formatCompact } from '/elements/drishti-values/src/drishti_index.js';
 
 formatCompact(-30205543.218, { decimals: 2 });
 ```
@@ -370,7 +370,7 @@ formatCompact(-30205543.218, { decimals: 2 });
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=examples&ex=2). It differs from the first by `fn` = `"formatCurrency"`, `currency` = `"JPY"`.
 
 ```js
-import { formatCurrency } from '/elements/drishti-core/src/drishti_index.js';
+import { formatCurrency } from '/elements/drishti-values/src/drishti_index.js';
 
 formatCurrency(-30205543.218, 'JPY', { decimals: 2 });
 ```
@@ -386,7 +386,7 @@ The theme as CSS custom properties generated from drishti_tokens.css: light and 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=theme&tab=examples&ex=0).
 
 ```js
-import { setTheme, tokens, contrastRatio } from '/elements/drishti-core/src/drishti_index.js';
+import { setTheme, tokens, contrastRatio } from '/elements/drishti-kernel/src/drishti_index.js';
 
 setTheme('light', { persist: false });
 const t = tokens();
@@ -404,7 +404,7 @@ A typed event bus: on, once, off, emit, counts; the grid, the chart and linked s
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=events&tab=examples&ex=0).
 
 ```js
-import { createBus } from '/elements/drishti-core/src/drishti_index.js';
+import { createBus } from '/elements/drishti-kernel/src/drishti_index.js';
 
 const bus = createBus();
 const off = bus.on('trade.booked', (p) => console.log(p.id));
@@ -424,7 +424,7 @@ A page walked in steps: the parts marked for a step shown (data-tour-steps, data
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tour&tab=examples&ex=0).
 
 ```js
-import { Tour } from '/elements/drishti-core/src/drishti_index.js';
+import { Tour } from '/elements/drishti-app/src/drishti_index.js';
 
 // mark the parts: data-tour-say="1", data-tour-steps="2 3", and the controls data-tour="back", "at", "next"
 const tour = new Tour(document.querySelector('#board'), { steps: 4, onStep: (n) => console.log('step', n) });
@@ -441,7 +441,7 @@ A modal dialog that gives focus back, a drawer that keeps Tab inside and closes 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=overlays&tab=examples&ex=0).
 
 ```js
-import { toast, openDialog, openDrawer } from '/elements/drishti-core/src/drishti_index.js';
+import { toast, openDialog, openDrawer } from '/elements/drishti-kernel/src/drishti_index.js';
 
 toast({ text: 'Saved: the view is in your layouts', timeout: 4000 });
 openDialog(document.querySelector('dialog'));
@@ -459,7 +459,7 @@ How a figure was made, drawn the same for a grid cell, a chart mark and a map pl
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=explain&tab=examples&ex=0).
 
 ```js
-import { renderExplain } from '/elements/drishti-core/src/drishti_index.js';
+import { renderExplain } from '/elements/drishti-visual/src/drishti_index.js';
 
 renderExplain(el, { result: {
   partsTitle: 'Stand-alone by book',
@@ -488,7 +488,7 @@ renderExplain(el, { result: {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=explain&tab=examples&ex=1). It differs from the first by `mode` = `"split"`.
 
 ```js
-import { renderExplain } from '/elements/drishti-core/src/drishti_index.js';
+import { renderExplain } from '/elements/drishti-visual/src/drishti_index.js';
 
 renderExplain(el, { result: {
   partsTitle: 'Stand-alone by book',
@@ -523,7 +523,7 @@ fetch with the person's token: problems in words with their DRS code and fix, GE
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=api-client&tab=examples&ex=0).
 
 ```js
-import { createClient } from '/elements/drishti-core/src/drishti_index.js';
+import { createClient } from '/elements/drishti-app/src/drishti_index.js';
 
 const api = createClient({ retries: 2, retryDelay: 100, timeout: 0 });
 const desks = await api.get('/api/v1/desks');   // an ApiError with words, code and fix when it fails
@@ -540,7 +540,7 @@ A live region (announce), a roving tab index (one Tab stop, arrows inside), a fo
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=a11y&tab=examples&ex=0).
 
 ```js
-import { rovingTabindex, announce } from '/elements/drishti-core/src/drishti_index.js';
+import { rovingTabindex, announce } from '/elements/drishti-kernel/src/drishti_index.js';
 
 rovingTabindex(document.querySelector('[role=tablist]'), {
   selector: '[role=tab]',

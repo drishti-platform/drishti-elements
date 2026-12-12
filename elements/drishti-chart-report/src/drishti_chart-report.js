@@ -13,8 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-chart's report part (drishti_chart-report.js, a page that draws report visuals loads it beside the bundle; loadPart('drishti-chart',
-   'report') loads it on demand): the charts of a report page drawn from the server's answers, and the host's other option charts.
+/* drishti-chart's report part (drishti_chart-report.js, a page that draws report visuals loads it beside the bundle; load('drishti-chart-report') loads it on demand): the charts of a report page drawn from the server's answers, and the host's other option charts.
 
      const R = Drishti.elements.chart_report;
      R.drawReport(host, visual, answer, env)    a report visual's chart (reportOption), or its note; {dispose, resize}

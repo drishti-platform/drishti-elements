@@ -18,7 +18,7 @@
    column; the same on the client and the columnar model. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import * as V from '../../elements/drishti-values/src/drishti_index.js';
 import '../../elements/drishti-grid-columnar/src/drishti_index.js';
 

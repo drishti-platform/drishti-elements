@@ -18,7 +18,7 @@
    left for the server (clientAggregation off), the server's figures put in by path, and transactions. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
 const COLS = [{ field: 'name', header: 'Name' }, { field: 'mtm', header: 'MTM', type: 'number', aggFunc: 'sum' }, { field: 'var', header: 'VaR', type: 'number', aggFunc: 'sum', additive: false }];
 const ROWS = () => [

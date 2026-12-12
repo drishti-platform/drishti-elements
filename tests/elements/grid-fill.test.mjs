@@ -17,7 +17,7 @@
    per cell, one undo step, the drag's direction. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import * as F from '../../elements/drishti-grid-fill/src/drishti_index.js';
 
 const COLS = [{ field: 'id' }, { field: 'qty', type: 'number', editable: true, min: 0 }, { field: 'qty2', type: 'number', editable: true }, { field: 'day', type: 'date', editable: true },

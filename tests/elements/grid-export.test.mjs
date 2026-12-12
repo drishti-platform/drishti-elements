@@ -19,7 +19,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
 import * as K from '../../elements/drishti-kernel/src/drishti_index.js';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import * as X from '../../elements/drishti-grid-export/src/drishti_index.js';
 
 const table = (name) => ({ name: name, columns: [{ header: 'Desk', type: 'text', field: 'desk', list: ['RATES', 'FX'] }, { header: 'Qty', type: 'number', format: 'amount0', field: 'qty' }, { header: 'Day', type: 'date' }],

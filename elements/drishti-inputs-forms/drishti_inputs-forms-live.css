@@ -32,6 +32,6 @@
 @media (pointer: coarse) { .di-control, .di-field, .di-inline-field, .di-btn, .di-chip-btn, .di-option, .di-preset, .di-icon-btn, .di-chip-x { min-height: 44px; } }
 /* a page's code area or one-line formula field made a code editor: the element holds the value, out of sight */
 input[data-di-code-upgraded][hidden], textarea[data-di-code-upgraded][hidden] { display: none; }
-.di-code-line .di-code-box { border-radius: 6px; }
+.di-code-line .di-code-box { border-radius: var(--d-radius-6); }
 .di-code-line .CodeMirror-lines { padding: 5px 0; }
 

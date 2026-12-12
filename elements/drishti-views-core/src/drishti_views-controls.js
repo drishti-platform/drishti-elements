@@ -155,7 +155,9 @@ export class Controls {
     });
     screen.element.appendChild(this.status);
     if (this.subs.length) { this.view.part('pages').then((P) => { if (!this.gone) { P.submitBar(this); } }).catch((err) => { this.say(say(this.ctx.messages, 'partFailed', { reason: (err && err.message) || 'unknown' })); }); }
-    this.ready = Promise.all([this.view.library('drishti-inputs'), this.view.styles('drishti-inputs')]).then(([I]) => {
+    this.ready = Promise.all([this.view.library('drishti-inputs-core'), this.view.library('drishti-inputs-dates'), this.view.library('drishti-inputs-filters'), this.view.styles('drishti-inputs-filters'),
+      this.view.styles('drishti-inputs-dates')]).then(([core, dates, filters]) => {
+      const I = Object.assign({}, core, dates, filters);
       if (this.gone) { return; }
       this.defs.forEach((d) => this.fill(I, d));
       this.I = I;

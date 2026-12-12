@@ -47,7 +47,7 @@ The groups of fields for a well: hierarchies, fields by folder, measures by fold
 | `w` | `import('./drishti_wells.js').WellsModel` |  |
 | `well` | `string` | rows, columns, values or filters |
 
-Returns `Array&lt;import('../../drishti-inputs/src/drishti_field-picker.js').PickerGroup&gt;`.
+Returns `Array&lt;import('../../drishti-inputs-core/src/drishti_field-picker.js').PickerGroup&gt;`.
 
 ### `pickField(v, well, item, child)`
 

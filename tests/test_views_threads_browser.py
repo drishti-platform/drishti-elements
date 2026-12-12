@@ -25,7 +25,7 @@ pytestmark = pytest.mark.spread
 STAGE = ".gx-stage"
 
 MAKE = """(opts) => { const host = document.createElement('div'); host.id = 'th-test'; document.body.prepend(host);
-  return window.Drishti.elements.core.loadPart('drishti-views', 'threads').then((P) => { window.__th = new P.Threads(host, opts); window.__P = P; return true; }); }"""
+  return window.Drishti.elements.kernel.load('drishti-views-threads').then((P) => { window.__th = new P.Threads(host, opts); window.__P = P; return true; }); }"""
 
 
 def test_threads_group_by_thread_with_inert_bodies_restricted_chips_and_the_hosts_counts(browsers):

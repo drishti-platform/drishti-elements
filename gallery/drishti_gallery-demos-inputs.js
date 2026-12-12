@@ -48,12 +48,14 @@
 
   function inputDemo(spec) {
     return Object.assign({
-      library: 'drishti-inputs', kind: 'element', ag: false, keys: [], domEvents: INPUT_EVENTS, sutra: () => null,
+      library: 'drishti-inputs-core', kind: 'element', ag: false, keys: [], domEvents: INPUT_EVENTS, sutra: () => null,
       mount: function (host, values, ctx) { return mountInput(host, this.build(values, ctx)); }
     }, spec);
   }
+  /* the library that holds each class (the code, dates, forms and filters libraries beside the core of the inputs) */
+  const HOME = { DatePicker: 'dates', DateRangePicker: 'dates', CodeEditor: 'code', CodeDiff: 'code', Form: 'forms', ColumnMap: 'forms', FilterBar: 'filters' };
   function build(tag, ctor, options, names) {
-    return { tag: tag, ctor: ctor, library: 'drishti-inputs', attrs: {}, options: options, names: names || new Map(), given: Array.from((names || new Map()).values()) };
+    return { tag: tag, ctor: ctor, library: 'drishti-inputs-' + (HOME[ctor] || 'core'), attrs: {}, options: options, names: names || new Map(), given: Array.from((names || new Map()).values()) };
   }
 
   demos.push(inputDemo({
@@ -101,7 +103,7 @@
     values: { label: 'Counterparty', placeholder: 'Type a name', debounceMs: 120 },
     examples: [{ title: 'Counterparties from a stand-in search', values: {} }],
     build: function (values, ctx) {
-      const I = ctx.E.inputs;
+      const I = ctx.E.inputs_core;
       const source = ctx.memo('combo', () => (text, signal) => later(null, 60).then(() => { if (signal && signal.aborted) { const e = new Error('aborted'); e.name = 'AbortError'; throw e; } return I.searchOptions(I.normalizeOptions(CPTYS), text).slice(0, 20); }));
       return build('drishti-combobox', 'Combobox', Object.assign({ source: source }, typed(values, ['debounceMs', 'minChars', 'allowFree', 'label', 'placeholder'])), new Map([[source, 'search']]));
     }
@@ -198,7 +200,7 @@
     build: function (values, ctx) {
       const fields = ctx.memo('fbar-fields', () => [{ id: 'DESK', label: 'Desk', type: 'set', options: Object.keys(DESKS) }, { id: 'CCY', label: 'Currency', type: 'set', options: CCYS.slice(0, 6) },
         { id: 'MTM', label: 'MTM', type: 'number' }, { id: 'BOOK', label: 'Book', type: 'text' }]);
-      const bus = ctx.memo('fbar-bus', () => ctx.E.core.createBus());
+      const bus = ctx.memo('fbar-bus', () => ctx.E.kernel.createBus());
       return build('drishti-filter-bar', 'FilterBar', Object.assign({ fields: fields, bus: bus }, typed(values, ['quick', 'asOf', 'calendar', 'label', 'channel'])), new Map([[fields, 'fields'], [bus, 'bus']]));
     },
     mount: function (host, values, ctx) {
@@ -240,7 +242,7 @@
   }));
 
   /* ---------------- drishti-data ---------------- */
-  function dataDemo(spec) { return Object.assign({ library: 'drishti-data', kind: 'function', ag: false, keys: [], events: [], sutra: () => null }, spec); }
+  function dataDemo(spec) { return Object.assign({ library: 'drishti-data-core', kind: 'function', ag: false, keys: [], events: [], sutra: () => null }, spec); }
 
   demos.push(dataDemo({
     id: 'data-source', title: 'Data sources', about: 'drishti_sources.js', types: [],
@@ -248,14 +250,14 @@
     extra: [{ name: 'delay', control: { kind: 'select', values: ['30', '300'] }, desc: 'The source\'s answer time (ms), as a server\'s.' }],
     values: { delay: '30' }, examples: [{ title: '20,000 rows from a memory source', values: {} }],
     mount: function (host, values, ctx) {
-      const D = ctx.E.data, rows = ctx.memo('trades:20000', () => ctx.data.trades(20000));
+      const D = ctx.E.data_core, rows = ctx.memo('trades:20000', () => ctx.data.trades(20000));
       const src = D.memorySource(rows, { delay: +values.delay });
       const g = host.ownerDocument.createElement('drishti-grid');
       host.appendChild(g);
       g.options = { columns: ctx.data.COLUMNS, datasource: src, getRowId: ctx.getRowId, title: 'Trades (memorySource)', blockSize: 100 };
       return { target: g, element: g, ready: Promise.resolve(), destroy: () => { g.grid.destroy(); g.remove(); } };
     },
-    code: (values) => ({ js: "import { memorySource } from '/elements/drishti-data/src/drishti_index.js';\nimport { Grid } from '/elements/drishti-grid/src/drishti_index.js';\n\nconst datasource = memorySource(rows, { delay: " + values.delay + " });   // or restSource(url), serverSideSource(url), arrowSource(url)\nnew Grid(document.getElementById('grid'), { columns, datasource, getRowId, blockSize: 100 });" })
+    code: (values) => ({ js: "import { memorySource } from '/elements/drishti-data-core/src/drishti_index.js';\nimport { Grid } from '/elements/drishti-grid-view/src/drishti_index.js';\n\nconst datasource = memorySource(rows, { delay: " + values.delay + " });   // or restSource(url), serverSideSource(url), arrowSource(url)\nnew Grid(document.getElementById('grid'), { columns, datasource, getRowId, blockSize: 100 });" })
   }));
 
   demos.push(dataDemo({
@@ -263,7 +265,7 @@
     summary: 'A frame: typed columns (numbers as Float64Array), rows as views over them, from Arrow (Flight over HTTP where offered) or JSON; toGrid() gives a grid its columns and rows.',
     values: {}, examples: [{ title: 'A JSON answer as a frame and a grid', values: {} }],
     mount: function (host, values, ctx) {
-      const D = ctx.E.data, doc = host.ownerDocument;
+      const D = ctx.E.data_core, doc = host.ownerDocument;
       const json = { columns: ['ID', 'DESK', 'MTM', 'TRADE_DATE'], rows: ctx.data.trades(40).map((r, i) => [r.ID, r.DESK, r.MTM, '2026-10-' + String(1 + (i % 28)).padStart(2, '0')]) };
       const fr = D.fromJson(json), gg = fr.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
       const note = ctx.h(doc, 'p', { cls: 'gx-note', text: fr.length + ' rows, ' + fr.names.length + ' columns: ' + fr.fields().map((f) => f.name + ' ' + f.type).join(', ') });
@@ -273,11 +275,11 @@
       g.options = { columns: gg.columns, rows: gg.rows, getRowId: gg.getRowId, title: 'From a frame', checkboxes: false };
       return { target: g, element: g, ready: Promise.resolve(), destroy: () => { g.grid.destroy(); g.remove(); note.remove(); } };
     },
-    code: () => ({ js: "import { ArrowClient, fromJson } from '/elements/drishti-data/src/drishti_index.js';\n\nconst frame = await new ArrowClient({}).read({ url: '/api/v1/rows.arrow' });   // or fromJson(answer)\nconst { columns, rows, getRowId } = frame.toGrid({ id: 'ID' });" })
+    code: () => ({ js: "import { ArrowClient, fromJson } from '/elements/drishti-data-core/src/drishti_index.js';\n\nconst frame = await new ArrowClient({}).read({ url: '/api/v1/rows.arrow' });   // or fromJson(answer)\nconst { columns, rows, getRowId } = frame.toGrid({ id: 'ID' });" })
   }));
 
   demos.push({
-    id: 'guarded-action', library: 'drishti-inputs', kind: 'function', title: 'Guarded action', about: 'drishti_guarded-action.js', types: ['GuardedActionOptions', 'PreviewItem'],
+    id: 'guarded-action', library: 'drishti-inputs-forms', kind: 'function', title: 'Guarded action', about: 'drishti_guarded-action.js', types: ['GuardedActionOptions', 'PreviewItem'],
     events: [], keys: [], ag: false, sutra: () => null,
     summary: 'The careful way to change something that matters: a dialog shows what will happen and what each change blocks, takes the fields the action needs, asks for a reason, can ask for a typed word, expires, and hands the host one answer with the hash it gave. The host owns the words and the hook that applies it.',
     extra: [{ name: 'reason', control: { kind: 'select', values: ['required', 'optional', 'none'] }, desc: 'Whether a reason is asked.' },
@@ -288,9 +290,9 @@
     examples: [{ title: 'A reason, then apply', values: {} }, { title: 'Typed word', values: { typed: true } }, { title: 'An expired preview', values: { expires: 'already' } }],
     mount: function (host, values, ctx) {
       const doc = host.ownerDocument, out = doc.createElement('p');
-      const open = ctx.E.inputs.button(doc, { label: 'Review 2 changes…', onClick: () => {
+      const open = ctx.E.inputs_core.button(doc, { label: 'Review 2 changes…', onClick: () => {
         const at = values.expires === '5 minutes' ? Date.now() + 300000 : values.expires === 'already' ? Date.now() - 1000 : undefined;
-        ctx.E.inputs.guardedAction({
+        ctx.E.inputs_forms.guardedAction({
           title: 'Switch off 2 engines', intro: 'Each stops running everywhere at the next minute.',
           preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run', 'the credit dashboard'], tone: 'warn' }, { id: 'esg', text: 'Switch off the ESG engine' }],
           form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads', default: true } } },
@@ -302,7 +304,7 @@
       host.append(open, out);
       return { target: host, element: open, ready: Promise.resolve(), destroy: () => { open.remove(); out.remove(); } };
     },
-    code: () => ({ js: "const answer = await Drishti.elements.inputs.guardedAction({\n  title: 'Switch off 2 engines',\n  preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],\n  form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },\n  reason: 'required', typedConfirm: 'APPLY', expiresAt: preview.expiresAt, hash: preview.hash,\n  actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],\n  run: (a) => api.post('/switches', { ...a.values, reason: a.reason, hash: a.hash })   // the hash goes back unchanged\n});\nif (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }", element: '<!-- any host element; the dialog is placed in the body -->' })
+    code: () => ({ js: "const answer = await Drishti.elements.inputs_forms.guardedAction({\n  title: 'Switch off 2 engines',\n  preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],\n  form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },\n  reason: 'required', typedConfirm: 'APPLY', expiresAt: preview.expiresAt, hash: preview.hash,\n  actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],\n  run: (a) => api.post('/switches', { ...a.values, reason: a.reason, hash: a.hash })   // the hash goes back unchanged\n});\nif (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }", element: '<!-- any host element; the dialog is placed in the body -->' })
   });
 
   /** A synthetic change request: a limit raised on a desk, with the figure and the date to check. */
@@ -320,7 +322,7 @@
   }
 
   demos.push({
-    id: 'approval', library: 'drishti-inputs', typesFrom: 'drishti-inputs-approval', kind: 'function', title: 'Approval panel', about: 'drishti_approval.js', types: ['ApprovalOptions', 'ApprovalRequest', 'ApprovalEntry'], events: ['APPROVAL_EVENTS'], keys: [], ag: false, sutra: () => null,
+    id: 'approval', library: 'drishti-inputs-core', kind: 'function', title: 'Approval panel', about: 'drishti_approval.js', types: ['ApprovalOptions', 'ApprovalRequest', 'ApprovalEntry'], events: ['APPROVAL_EVENTS'], keys: [], ag: false, sutra: () => null,
     summary: 'The page a person reads before deciding on a proposed change: the fields to check first (marked by the word, not only the colour), the whole request as a read-only tree, the hash in full with a Copy button, the earlier approvals (a void one struck through and said), a reason, and the decisions. The hash sent back is the hash shown. An edit is a form; the host re-hashes it, earlier approvals read void on screen, and another person must approve. A change under the person is caught (a stale answer asks for a reload). A part of drishti-inputs, loaded when a page draws it.',
     extra: [{ name: 'reason', control: { kind: 'select', values: ['required', 'optional', 'none'] }, desc: 'Whether a reason is asked.' },
       { name: 'deadline', control: { kind: 'select', values: ['none', 'in 5 minutes', 'passed'] }, desc: 'When the request stops being open.' },
@@ -331,7 +333,7 @@
       const doc = host.ownerDocument, el = doc.createElement('div');
       host.appendChild(el);
       let panel = null;
-      const ready = ctx.E.core.loadPart('drishti-inputs', 'approval').then((AP) => {
+      const ready = ctx.E.kernel.load('drishti-inputs-approval').then((AP) => {
         panel = new AP.ApprovalPanel(el, { request: limitRequest(values), reason: values.reason, keys: true,
           decide: (d) => { ctx.log('decide', JSON.stringify({ decision: d.decision, hash: d.hash.slice(0, 14) + '…', reason: d.reason, amended: !!d.amended })); return values.stale ? Promise.reject(Object.assign(new Error('changed'), { stale: true })) : Promise.resolve(); },
           check: (amended) => Promise.resolve({ hash: 'sha256:' + Array.from(JSON.stringify(amended)).reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7).toString(16).padStart(8, '0') + '7d1e0c93b5a2468f' }) });
@@ -339,6 +341,6 @@
       });
       return { target: el, element: el, ready: ready.then(() => {}), destroy: () => { if (panel) { panel.destroy(); } el.remove(); } };
     },
-    code: () => ({ js: "const AP = await Drishti.elements.core.loadPart('drishti-inputs', 'approval');\nconst panel = new AP.ApprovalPanel(host, {\n  request: { subject, payload, schema, hash, risky: ['limit.amount'], approvals },\n  decide: ({ decision, hash, reason, amended }) => api.post('/decisions', { decision, hash, reason, amended }),   // the hash goes back unchanged\n  check: (amended) => api.post('/rehash', amended)                                                              // the server re-hashes an amendment\n});\npanel.on('decided', (d) => next());", element: '<!-- any host element; the panel fills it -->' })
+    code: () => ({ js: "const AP = await Drishti.elements.kernel.load('drishti-inputs-approval');\nconst panel = new AP.ApprovalPanel(host, {\n  request: { subject, payload, schema, hash, risky: ['limit.amount'], approvals },\n  decide: ({ decision, hash, reason, amended }) => api.post('/decisions', { decision, hash, reason, amended }),   // the hash goes back unchanged\n  check: (amended) => api.post('/rehash', amended)                                                              // the server re-hashes an amendment\n});\npanel.on('decided', (d) => next());", element: '<!-- any host element; the panel fills it -->' })
   });
 }(typeof window !== 'undefined' ? window : globalThis));

@@ -17,7 +17,7 @@
    and figures that roll up the rows of a node and everything below it. (Lazy children are the server model's: isServerSideGroup.) */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
 const rows = () => [
   { id: 'bank', parent: null, name: 'Bank', qty: 1 },

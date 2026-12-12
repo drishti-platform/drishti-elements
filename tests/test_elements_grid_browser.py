@@ -12,7 +12,7 @@
 #
 # See the LICENSE file in the root of this repository.
 
-"""drishti-grid's visual layer in a real browser, against its static fixture harness (static/elements/drishti-grid/drishti_harness.html):
+"""drishti-grid's visual layer in a real browser, against its static fixture harness (static/elements/drishti-grid-view/drishti_harness.html):
 no Drishti server, the files served from the folder under a strict CSP (nothing inline), the per-worker browser only. The component is
 tested here once and deeply; screens test only their wiring.
 
@@ -38,7 +38,7 @@ pytestmark = pytest.mark.spread
 
 STATIC = Path(__file__).resolve().parents[1]
 ORIGIN = "http://render.test"
-PAGE = "/elements/drishti-grid/drishti_harness.html"
+PAGE = "/elements/drishti-grid-view/drishti_harness.html"
 HEADERS = {"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'"}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".json": "application/json"}
 SHOTS = os.environ.get("DRISHTI_GRID_SHOTS")
@@ -493,7 +493,7 @@ def test_a_phone_pins_the_first_column_and_switches_the_pivot_measure(browsers):
     browsers.run(go(), timeout=120)
 
 
-AG_PAGE = "/elements/drishti-grid/drishti_ag-harness.html"
+AG_PAGE = "/elements/drishti-grid-view/drishti_ag-harness.html"
 AG_READY = ("() => window.__ag && window.__ag.ready && document.querySelector('.dg-row') && !document.querySelector('.dg-pending')"
             " && !document.querySelector('.dg-loading')")
 

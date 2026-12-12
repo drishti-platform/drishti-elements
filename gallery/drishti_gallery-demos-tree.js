@@ -88,7 +88,7 @@
 
   function treeDemo(spec) {
     return Object.assign({
-      library: 'drishti-tree', kind: 'element', about: 'drishti_tree-view.js', types: ['TreeOptions'], events: ['TREE_EVENTS'], keys: ['drishti_tree-io.js'], ag: false,
+      library: 'drishti-tree-core', kind: 'element', about: 'drishti_tree-view.js', types: ['TreeOptions'], events: ['TREE_EVENTS'], keys: ['drishti_tree-io.js'], ag: false,
       mount: function (host, values, ctx) { return mountTree(host, this.build(values, ctx)); },
       sutra: () => null
     }, spec);
@@ -99,7 +99,7 @@
     const data = { rows: c.rows, measures: c.measures };
     const o = Object.assign({ data: data, serverMeasures: c.server, explain: c.explain, download: ctx.download, link: { channel: 'gallery-tree' } }, typed(values, SCALARS.filter((n) => n !== 'mode' && n !== 'density')), more);
     const names = new Map([[c.rows, 'rows'], [c.measures, 'measures'], [c.server, 'serverMeasures'], [c.explain, 'explain'], [ctx.download, 'download']]);
-    return { tag: 'drishti-tree', ctor: 'Tree', library: 'drishti-tree', attrs: { mode: values.mode, density: values.density }, options: o, jsOptions: typed(values, ['mode', 'density']),
+    return { tag: 'drishti-tree', ctor: 'Tree', library: 'drishti-tree-core', attrs: { mode: values.mode, density: values.density }, options: o, jsOptions: typed(values, ['mode', 'density']),
       names: names, given: Array.from(new Set(names.values())) };
   }
 
@@ -137,7 +137,7 @@
       const rows = ctx.memo('tree-lineage', lineage), data = { rows: rows, measures: [{ field: 'rows', label: 'Rows', format: 'integer' }] };
       const o = Object.assign({ data: data, download: ctx.download }, typed(values, SCALARS.filter((n) => n !== 'mode' && n !== 'density')));
       const names = new Map([[rows, 'rows'], [ctx.download, 'download']]);
-      return { tag: 'drishti-tree', ctor: 'Tree', library: 'drishti-tree', attrs: { mode: values.mode, density: values.density }, options: o, jsOptions: typed(values, ['mode', 'density']), names: names, given: Array.from(new Set(names.values())) };
+      return { tag: 'drishti-tree', ctor: 'Tree', library: 'drishti-tree-core', attrs: { mode: values.mode, density: values.density }, options: o, jsOptions: typed(values, ['mode', 'density']), names: names, given: Array.from(new Set(names.values())) };
     }
   }));
   /** A synthetic load run as a trace: a job, its steps and calls, one still running, markers on the way; figures with a non-additive p99. */
@@ -168,11 +168,11 @@
       const rows = loadRun(ctx), measures = [{ field: 'rows', label: 'Rows', format: (v) => Number(v).toLocaleString('en-US') }, { field: 'p99', label: 'p99 ms', additive: false }];
       const o = Object.assign({ rows: rows, measures: measures, label: 'A nightly load', height: 320, liveMs: 0, now: () => 9800, tones: { warn: 'warn' } }, typed(values, ['openDepth', 'density', 'mode']));
       const names = new Map([[rows, 'rows'], [measures, 'measures']]);
-      return { tag: 'drishti-spans', ctor: 'Spans', library: 'drishti-tree', attrs: { mode: values.mode, density: values.density }, options: o, jsOptions: typed(values, ['mode', 'density']),
+      return { tag: 'drishti-spans', ctor: 'Spans', library: 'drishti-tree-spans', attrs: { mode: values.mode, density: values.density }, options: o, jsOptions: typed(values, ['mode', 'density']),
         names: names, given: Array.from(new Set(names.values())) };
     },
     mount: function (host, values, ctx) {
-      ctx.E.core.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
+      ctx.E.values.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
       const el = host.ownerDocument.createElement('drishti-spans'), b = this.build(values, ctx);
       Object.keys(b.attrs).forEach((k) => { if (b.attrs[k]) { el.setAttribute(k, String(b.attrs[k])); } });
       host.appendChild(el);
@@ -208,13 +208,13 @@
       const kinds = { call: { label: 'Call', opens: true }, reply: { label: 'Reply', closes: true, glyph: 'open' }, note: { label: 'Note', glyph: 'dot' } };
       const o = Object.assign({ participants: run.participants, events: run.events, statuses: statuses, kinds: kinds, critical: ['e7', 'e9'], label: 'A report request', height: 360, unit: 'ms' }, typed(values, ['axis', 'groups', 'density']));
       const names = new Map([[run.participants, 'participants'], [run.events, 'events'], [statuses, 'statuses'], [kinds, 'kinds']]);
-      return { tag: 'drishti-sequence', ctor: 'Sequence', library: 'drishti-tree', attrs: { axis: values.axis, density: values.density }, options: o, jsOptions: typed(values, ['axis', 'groups', 'density']), names: names, given: Array.from(new Set(names.values())) };
+      return { tag: 'drishti-sequence', ctor: 'Sequence', library: 'drishti-tree-core', attrs: { axis: values.axis, density: values.density }, options: o, jsOptions: typed(values, ['axis', 'groups', 'density']), names: names, given: Array.from(new Set(names.values())) };
     },
     mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, el = doc.createElement('drishti-sequence'), b = this.build(values, ctx), E = ctx.E.core;
+      const doc = host.ownerDocument, el = doc.createElement('drishti-sequence'), b = this.build(values, ctx), E = ctx.E.kernel;
       Object.keys(b.attrs).forEach((k) => { if (b.attrs[k]) { el.setAttribute(k, String(b.attrs[k])); } });
       host.appendChild(el);
-      const ready = E.loadPart('drishti-tree', 'sequence').then(() => { el.options = b.options; });
+      const ready = E.load('drishti-tree-sequence').then(() => { el.options = b.options; });
       return { target: el, element: el, ready: ready, destroy: () => el.remove() };
     }
   }));

@@ -11,7 +11,7 @@
 # copyright holder.
 #
 # See the LICENSE file in the root of this repository.
-"""drishti-events in a real browser, against its fixture harness (elements/drishti-events/drishti_harness.html) and the gallery's Eventing
+"""drishti-events in a real browser, against its fixture harness (elements/drishti-events-core/drishti_harness.html) and the gallery's Eventing
 pages. The files come from a real local HTTP server (a ThreadingHTTPServer on 127.0.0.1, strict CSP on every page) rather than a request
 interceptor: a SharedWorker's script and its Server-Sent Events stream are not seen by Playwright's routing. The server's /feed is a raw
 SSE stream (one JSON value every 50 ms, ids for resume: Last-Event-ID or lastEventId= in the address) and counts the streams it holds open.
@@ -36,7 +36,7 @@ import pytest
 pytestmark = pytest.mark.spread
 
 STATIC = Path(__file__).resolve().parents[1]
-PAGE = "/elements/drishti-events/drishti_harness.html"
+PAGE = "/elements/drishti-events-core/drishti_harness.html"
 CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'"
 READY = "() => window.__harness && (window.__harness.ready || window.__harness.error)"
 TICK_S = 0.05

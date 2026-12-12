@@ -56,15 +56,15 @@
   }
 
   demos.push({
-    id: 'rdp-source', library: 'drishti-data', kind: 'function', ag: false, keys: [], events: [], sutra: () => null, title: 'Data Protocol source', about: 'drishti_rdp.js', types: [],
+    id: 'rdp-source', library: 'drishti-data-rdp', kind: 'function', ag: false, keys: [], events: [], sutra: () => null, title: 'Data Protocol source', about: 'drishti_rdp.js', types: [],
     summary: 'A table of a Rachana Data Protocol host read into the grid: sort and filter go out as a filter tree, never text; a column the reader may not see is the restricted chip with the host\'s words, and a sort on it is refused in words; each answer\'s notices show once above the grid; a reading as of a date says it is historical.',
     extra: [{ name: 'asOf', control: { kind: 'switch' }, desc: 'Read the table as of 2026-11-01 (a historical answer: no live changes, no writes).' }],
     values: { asOf: false }, examples: [{ title: 'Now', values: {} }, { title: 'As of a date', values: { asOf: true } }],
     mount: function (host_, values, ctx) {
-      const E = ctx.E, doc = host_.ownerDocument, C = E.core;
+      const E = ctx.E, doc = host_.ownerDocument, C = ctx.core;
       const slot = C.noticeSlot(doc, []);
       host_.appendChild(slot.el);
-      const src = E.data.rdpSource({ base: '/rdp', table: 'positions', fetch: host(), asOf: values.asOf ? '2026-11-01' : undefined, onNotices: (n) => slot.set(n) });
+      const src = E.data_rdp.rdpSource({ base: '/rdp', table: 'positions', fetch: host(), asOf: values.asOf ? '2026-11-01' : undefined, onNotices: (n) => slot.set(n) });
       const g = doc.createElement('drishti-grid');
       host_.appendChild(g);
       g.options = { datasource: src, getRowId: (r) => r.id, title: 'Positions (Data Protocol)', blockSize: 100, checkboxes: false,
@@ -72,7 +72,7 @@
       src.schema().then(() => src.getRows({ startRow: 0, endRow: 1 }));
       return { target: g, element: g, ready: Promise.resolve(), destroy: () => { g.grid.destroy(); g.remove(); slot.el.remove(); } };
     },
-    code: (values) => ({ js: "import { rdpSource } from '/elements/drishti-data/src/drishti_index.js';\nimport { noticeSlot } from '/elements/drishti-core/src/drishti_index.js';\n\nconst notices = noticeSlot(document, []);\nconst source = rdpSource({\n  base: '/rdp', table: 'positions',\n  " + (values.asOf ? "asOf: '2026-11-01',          // a historical reading\n  " : '') + "onNotices: (list) => notices.set(list)   // scope facts, once each\n});\ngrid.options = {\n  datasource: source,                       // sort, filter, offset windows go to the host\n  getRowId: (r) => r.id,\n  columns: [{ field: 'id', flex: 1 }, { field: 'pnl', type: 'number' },\n    { field: 'limit', type: 'number', restricted: 'role' }]   // the host's reason words are registered from its base document\n};", element: '<drishti-grid></drishti-grid>' })
+    code: (values) => ({ js: "import { rdpSource } from '/elements/drishti-data-rdp/src/drishti_index.js';\nimport { noticeSlot } from '/elements/drishti-values/src/drishti_index.js';\n\nconst notices = noticeSlot(document, []);\nconst source = rdpSource({\n  base: '/rdp', table: 'positions',\n  " + (values.asOf ? "asOf: '2026-11-01',          // a historical reading\n  " : '') + "onNotices: (list) => notices.set(list)   // scope facts, once each\n});\ngrid.options = {\n  datasource: source,                       // sort, filter, offset windows go to the host\n  getRowId: (r) => r.id,\n  columns: [{ field: 'id', flex: 1 }, { field: 'pnl', type: 'number' },\n    { field: 'limit', type: 'number', restricted: 'role' }]   // the host's reason words are registered from its base document\n};", element: '<drishti-grid></drishti-grid>' })
   });
   /** A graph host in a function: 400 nodes in 8 clusters, about 1,100 weighted edges; `sample` answers the heaviest with the count it did not send, `around` the neighbourhood. */
   const GN = Array.from({ length: 400 }, (_, i) => ({ id: 'n' + i, label: 'Account ' + i, kind: ['hub', 'member', 'member', 'member'][i % 4] }));
@@ -96,13 +96,13 @@
   }
 
   demos.push({
-    id: 'rdp-graph', library: 'drishti-data', kind: 'function', ag: false, keys: [], events: [], sutra: () => null, title: 'Data Protocol graph', about: 'drishti_rdp-graph.js', types: [],
+    id: 'rdp-graph', library: 'drishti-data-rdp', kind: 'function', ag: false, keys: [], events: [], sutra: () => null, title: 'Data Protocol graph', about: 'drishti_rdp-graph.js', types: [],
     summary: 'A graph read through the protocol: the heaviest edges by sample, then their nodes by id; the caption says how many edges the host did not send (its number, never counted here); Expand around reads one node\'s neighbourhood by around.',
     extra: [{ name: 'top', control: { kind: 'select', values: ['60', '120', '240'] }, desc: 'How many of the heaviest edges to ask for.' }],
     values: { top: '120' }, examples: [{ title: 'The 120 heaviest edges', values: {} }, { title: 'The 240 heaviest', values: { top: '240' } }],
     mount: function (host_, values, ctx) {
       const E = ctx.E, doc = host_.ownerDocument;
-      const rg = E.data.rdpGraph({ base: '/rdp', name: 'net', fetch: graphHost() });
+      const rg = E.data_rdp.rdpGraph({ base: '/rdp', name: 'net', fetch: graphHost() });
       const el = doc.createElement('drishti-graph');
       el.setAttribute('density', 'compact');
       host_.appendChild(el);
@@ -112,6 +112,6 @@
       });
       return { target: el, element: el, ready: Promise.resolve(), destroy: () => el.remove() };
     },
-    code: (values) => ({ js: "import { rdpGraph } from '/elements/drishti-data/src/drishti_index.js';\n\nconst net = rdpGraph({ base: '/rdp', name: 'net' });   // net.nodes and net.edges\nconst { nodes, edges, hidden } = await net.load({ top: " + values.top + ", by: 'w' });\ngraph.options = {\n  data: { nodes, edges },\n  caption: { hidden },                          // the host's own count of the edges it did not send\n  expand: (n) => net.expand({ id: n.id, top: 40, by: 'w' })   // Expand around\n};", element: '<drishti-graph></drishti-graph>' })
+    code: (values) => ({ js: "import { rdpGraph } from '/elements/drishti-data-rdp/src/drishti_index.js';\n\nconst net = rdpGraph({ base: '/rdp', name: 'net' });   // net.nodes and net.edges\nconst { nodes, edges, hidden } = await net.load({ top: " + values.top + ", by: 'w' });\ngraph.options = {\n  data: { nodes, edges },\n  caption: { hidden },                          // the host's own count of the edges it did not send\n  expand: (n) => net.expand({ id: n.id, top: 40, by: 'w' })   // Expand around\n};", element: '<drishti-graph></drishti-graph>' })
   });
 }(typeof window !== 'undefined' ? window : globalThis));

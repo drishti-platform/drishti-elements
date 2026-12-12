@@ -60,7 +60,7 @@ const load = (function standIn() {
   };
   }());
 
-new Drishti.elements.tree.Decomposition(document.getElementById('visual'), {
+new Drishti.elements.tree_decomposition.Decomposition(document.getElementById('visual'), {
   title: '99% VaR',
   splits: [{"field":"desk","label":"Desk"},{"field":"region","label":"Region"},{"field":"risk","label":"Risk class"}],
   load
@@ -78,7 +78,7 @@ Hierarchies in four modes of one component: the tree grid (the default, on drish
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=0).
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, measures, serverMeasures, explain, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -99,7 +99,7 @@ const tree = new Tree(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=1). It differs from the first by `mode` = `"org"`.
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, measures, serverMeasures, explain, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -120,7 +120,7 @@ const tree = new Tree(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=2). It differs from the first by `mode` = `"sunburst"`.
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, measures, serverMeasures, explain, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -141,7 +141,7 @@ const tree = new Tree(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=3). It differs from the first by `mode` = `"icicle"`, `sizeBy` = `"cost"`.
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, measures, serverMeasures, explain, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -163,7 +163,7 @@ const tree = new Tree(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree&tab=examples&ex=4). It differs from the first by `density` = `"terminal"`, `openDepth` = `-1`.
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, measures, serverMeasures, explain, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -190,7 +190,7 @@ Size by an additive measure, colour by a non-additive one read per node: click a
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=sunburst&tab=examples&ex=0).
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, measures, serverMeasures, explain, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -211,7 +211,7 @@ const tree = new Tree(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=sunburst&tab=examples&ex=1). It differs from the first by `sizeBy` = `"cost"`.
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, measures, serverMeasures, explain, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -239,7 +239,7 @@ Size by an additive measure, colour by a non-additive one read per node: click a
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=icicle&tab=examples&ex=0).
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, measures, serverMeasures, explain, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -260,7 +260,7 @@ const tree = new Tree(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=icicle&tab=examples&ex=1). It differs from the first by `sizeBy` = `"cost"`.
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, measures, serverMeasures, explain, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -288,7 +288,7 @@ The edit mode: drag a node onto its new parent (or pick it from "Move to"); the 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-edit&tab=examples&ex=0).
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, measures, serverMeasures, explain, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -311,7 +311,7 @@ const tree = new Tree(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-edit&tab=examples&ex=1). It differs from the first by `mode` = `"grid"`.
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, measures, serverMeasures, explain, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -340,7 +340,7 @@ Sources, tables, models and reports drawn as an org chart; a node read from two 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=0).
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -358,7 +358,7 @@ const tree = new Tree(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=1). It differs from the first by `mode` = `"grid"`.
 
 ```js
-import { Tree } from '/elements/drishti-tree/src/drishti_index.js';
+import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // rows, download: your data and hooks (the gallery passes its sample ones)
 const tree = new Tree(document.getElementById('tree'), {
@@ -382,10 +382,10 @@ One time-axis component, three modes by configuration: a trace (parents above ch
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=0).
 
 ```js
-import { Spans } from '/elements/drishti-tree/src/drishti_index.js';
+import { Spans } from '/elements/drishti-tree-spans/src/drishti_index.js';
 
 // rows, measures: your data and hooks (the gallery passes its sample ones)
-const tree = new Spans(document.getElementById('tree'), {
+const spans = new Spans(document.getElementById('spans'), {
   rows,
   measures,
   label: 'A nightly load',
@@ -404,10 +404,10 @@ const tree = new Spans(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=1). It differs from the first by `mode` = `"gantt"`, `openDepth` = `-1`.
 
 ```js
-import { Spans } from '/elements/drishti-tree/src/drishti_index.js';
+import { Spans } from '/elements/drishti-tree-spans/src/drishti_index.js';
 
 // rows, measures: your data and hooks (the gallery passes its sample ones)
-const tree = new Spans(document.getElementById('tree'), {
+const spans = new Spans(document.getElementById('spans'), {
   rows,
   measures,
   label: 'A nightly load',
@@ -426,10 +426,10 @@ const tree = new Spans(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=2). It differs from the first by `mode` = `"timeline"`.
 
 ```js
-import { Spans } from '/elements/drishti-tree/src/drishti_index.js';
+import { Spans } from '/elements/drishti-tree-spans/src/drishti_index.js';
 
 // rows, measures: your data and hooks (the gallery passes its sample ones)
-const tree = new Spans(document.getElementById('tree'), {
+const spans = new Spans(document.getElementById('spans'), {
   rows,
   measures,
   label: 'A nightly load',
@@ -448,10 +448,10 @@ const tree = new Spans(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=spans&tab=examples&ex=3). It differs from the first by `density` = `"terminal"`, `openDepth` = `-1`.
 
 ```js
-import { Spans } from '/elements/drishti-tree/src/drishti_index.js';
+import { Spans } from '/elements/drishti-tree-spans/src/drishti_index.js';
 
 // rows, measures: your data and hooks (the gallery passes its sample ones)
-const tree = new Spans(document.getElementById('tree'), {
+const spans = new Spans(document.getElementById('spans'), {
   rows,
   measures,
   label: 'A nightly load',
@@ -476,10 +476,10 @@ Participants as lifelines, events as arrows between them. A status is drawn by i
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=0).
 
 ```js
-import { Sequence } from '/elements/drishti-tree/src/drishti_index.js';
+import { Sequence } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // participants, events, statuses, kinds: your data and hooks (the gallery passes its sample ones)
-const tree = new Sequence(document.getElementById('tree'), {
+const sequence = new Sequence(document.getElementById('sequence'), {
   participants,
   events,
   statuses,
@@ -499,10 +499,10 @@ const tree = new Sequence(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=1). It differs from the first by `axis` = `"time"`.
 
 ```js
-import { Sequence } from '/elements/drishti-tree/src/drishti_index.js';
+import { Sequence } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // participants, events, statuses, kinds: your data and hooks (the gallery passes its sample ones)
-const tree = new Sequence(document.getElementById('tree'), {
+const sequence = new Sequence(document.getElementById('sequence'), {
   participants,
   events,
   statuses,
@@ -522,10 +522,10 @@ const tree = new Sequence(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=2). It differs from the first by `groups` = `"folded"`.
 
 ```js
-import { Sequence } from '/elements/drishti-tree/src/drishti_index.js';
+import { Sequence } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // participants, events, statuses, kinds: your data and hooks (the gallery passes its sample ones)
-const tree = new Sequence(document.getElementById('tree'), {
+const sequence = new Sequence(document.getElementById('sequence'), {
   participants,
   events,
   statuses,
@@ -545,10 +545,10 @@ const tree = new Sequence(document.getElementById('tree'), {
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=3). It differs from the first by `density` = `"terminal"`.
 
 ```js
-import { Sequence } from '/elements/drishti-tree/src/drishti_index.js';
+import { Sequence } from '/elements/drishti-tree-core/src/drishti_index.js';
 
 // participants, events, statuses, kinds: your data and hooks (the gallery passes its sample ones)
-const tree = new Sequence(document.getElementById('tree'), {
+const sequence = new Sequence(document.getElementById('sequence'), {
   participants,
   events,
   statuses,

@@ -21,7 +21,7 @@
 .dc-scale { width: 100%; max-width: 280px; height: 2.4em; }
 .dc-scale-label { fill: var(--d-muted); font-size: var(--d-fs-9); }
 /* Chart any table (drishti_chart-table.js): a wide dialog beside the table, full screen on a phone */
-.dc-tc { width: min(1100px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--d-border); border-radius: var(--d-radius, 10px); background: var(--d-surface); color: var(--d-ink); }
+.dc-tc { width: min(1100px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--d-border); border-radius: var(--d-radius, var(--d-radius-10)); background: var(--d-surface); color: var(--d-ink); }
 .dc-tc::backdrop { background: rgba(0, 0, 0, 0.45); }
 .dc-tc-head { display: flex; align-items: center; gap: var(--d-space-md); padding: 10px 14px; border-bottom: 1px solid var(--d-border); }
 .dc-tc-title { flex: 1; margin: 0; font-size: var(--d-fs-14, 14px); font-weight: 600; }

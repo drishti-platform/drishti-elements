@@ -61,22 +61,22 @@
 
   /** the page: the time strip (optional), the view painted with a linked painter, a stand-in server */
   function page(host, values, ctx, o) {
-    const E = ctx.E, L = E.linked, V = E.views, D = E['data-core'] || E.libs['drishti-data-core'], doc = host.ownerDocument, box = ctx.h(doc, 'div', { cls: 'gx-fn' });
+    const E = ctx.E, L = E.linked, V = E.views_core, D = E['data-core'] || E.libs['drishti-data-core'], doc = host.ownerDocument, box = ctx.h(doc, 'div', { cls: 'gx-fn' });
     host.appendChild(box);
     const frame = new L.PageFrame().declare('trades', { key: ['id'] });
     frame.ingest('trades', {}, { table: D.ColumnTable.fromRows(ROWS) });
-    const clock = o.clock ? new L.PageClock({ bus: E.core.bus }) : null;
+    const clock = o.clock ? new L.PageClock({ bus: E.kernel.bus }) : null;
     const co = new L.LinkCoordinator(Object.assign({ frame: frame, debounce: 20 }, clock ? { clock: clock } : {}));
     let asOf = null;
     if (clock) {
       const bar = ctx.h(doc, 'div', { cls: 'gx-fn' });
-      asOf = E.core.asOfControl(doc, { kind: 'date', value: { date: '2026-11-20' }, min: '2026-11-02', max: '2026-11-27', strip: true, announce: false, label: 'Page as of' });
+      asOf = E.app.asOfControl(doc, { kind: 'date', value: { date: '2026-11-20' }, min: '2026-11-02', max: '2026-11-27', strip: true, announce: false, label: 'Page as of' });
       bar.appendChild(asOf.el); box.appendChild(bar);
     }
     const view = viewOf(o.title);
     const mount = ctx.h(doc, 'div', { cls: 'gx-fn' });
     box.appendChild(mount);
-    const say = (t) => { ctx.log('said', t); E.core.announce(t); };
+    const say = (t) => { ctx.log('said', t); E.kernel.announce(t); };
     const askOf = server({ marks: !!values.marks });
     const lp = L.linkedPainter({ coordinator: co, announce: say, strip: values.chips === false ? false : undefined, brush: values.brush !== false, live: asOf ? () => asOf.goLive() : undefined, ask: askOf });
     const handle = V.paint(mount, view, { density: 'compact', shadow: false, linked: lp, validate: 'off' });
@@ -99,11 +99,11 @@
     ad.load({ rows: Object.keys(held).map((k) => ({ id: k, version: 1, doc: { id: k, amt: held[k] } })), names: ['id', 'amt'], version: { epoch: 1, seq: 1 } });
     const draw = () => { const s = frame.slotOf('t'); list.textContent = ''; for (let i = 0; i < s.table.length; i++) { list.appendChild(ctx.h(doc, 'li', { text: s.table.value('id', i) + ' = ' + s.table.value('amt', i) })); } };
     frame.view('t', { id: 'list' }).on('change', draw); draw();
-    const btn = ctx.E.inputs.button(doc, { label: 'Pause', onClick: () => { clock.pause(!clock.paused); btn.textContent = clock.paused ? 'Resume' : 'Pause'; } });
+    const btn = ctx.E.inputs_core.button(doc, { label: 'Pause', onClick: () => { clock.pause(!clock.paused); btn.textContent = clock.paused ? 'Resume' : 'Pause'; } });
     bar.appendChild(btn); ad.mount(bar);
     let seq = 1, n = 0;
     const send = () => { seq++; n++; const id = 'abcdef'[n % 6], amt = 100 * ((n % 9) + 1); held[id] = amt; handlers.rows({ upserts: [{ id: id, version: seq, doc: { id: id, amt: amt } }], removes: [], seq: seq, epoch: 1 }); };
-    const more = ctx.E.inputs.button(doc, { label: 'Send an update', onClick: send }); bar.appendChild(more);
+    const more = ctx.E.inputs_core.button(doc, { label: 'Send an update', onClick: send }); bar.appendChild(more);
     const timer = values.auto ? setInterval(send, 700) : null;
     box.appendChild(total); box.appendChild(list); box.appendChild(bar);
     return { target: box, element: box, ready: Promise.resolve(), destroy: () => { if (timer) { clearInterval(timer); } ad.dispose(); box.remove(); } };
@@ -119,7 +119,7 @@
       { name: 'clock', control: { kind: 'switch' }, desc: 'The time strip above the page.' }],
     values: { marks: true, clock: true }, examples: [{ title: 'Marks and the time strip', values: {} }, { title: 'Just the figures', values: { marks: false, clock: false } }],
     mount: (host, values, ctx) => page(host, values, ctx, { title: 'marks and time', clock: !!values.clock }),
-    code: () => ({ js: "import { PageFrame, LinkCoordinator, PageClock, linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';\nimport { paint } from '/elements/drishti-views/src/drishti_index.js';\n\n" + PAINT + "\n// a pick on the bars: the table and the line are asked again, with the brush as a filter tree\n// the time strip: new PageClock({ bus }) beside asOfControl(document, { strip: true })", element: '<div id="page"></div>' })
+    code: () => ({ js: "import { PageFrame, LinkCoordinator, PageClock, linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';\nimport { paint } from '/elements/drishti-views-core/src/drishti_index.js';\n\n" + PAINT + "\n// a pick on the bars: the table and the line are asked again, with the brush as a filter tree\n// the time strip: new PageClock({ bus }) beside asOfControl(document, { strip: true })", element: '<div id="page"></div>' })
   }));
 
   demos.push(Object.assign({}, base, {

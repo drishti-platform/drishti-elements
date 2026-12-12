@@ -158,10 +158,14 @@ def test_the_tree_and_the_zip_are_the_same_bytes_and_reproducible(built, tmp_pat
     assert again
 
 
+PACK_CLOSURE = TRAIN.resolve(["grid-view", "chart-core"])
+GRID_VIEW_CLOSURE = ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code", "drishti-inputs-forms", "drishti-keys", "drishti-grid-model", "drishti-grid-view"]
+
+
 # -- the pack tool --------------------------------------------------------------------------------------------------------------------
 def test_dependencies_resolve_deepest_first_each_once():
-    assert TRAIN.resolve(["grid"]) == ["drishti-core", "drishti-inputs", "drishti-chart", "drishti-grid"]
-    assert TRAIN.resolve(["chart", "drishti-grid", "core"]) == ["drishti-core", "drishti-inputs", "drishti-chart", "drishti-grid"]
+    assert TRAIN.resolve(["grid-view"]) == GRID_VIEW_CLOSURE
+    assert TRAIN.resolve(["chart-core", "drishti-grid-view", "kernel"]) == GRID_VIEW_CLOSURE[:4] + ["drishti-chart-core"] + GRID_VIEW_CLOSURE[4:]
     assert TRAIN.resolve(["designer"])[-1] == "drishti-designer" and TRAIN.resolve(["designer"])[0] == "drishti-kernel"
     assert sorted(TRAIN.resolve(["all"])) == sorted(ALL)
     with pytest.raises(dist.DistError, match="no library nope"):
@@ -169,19 +173,19 @@ def test_dependencies_resolve_deepest_first_each_once():
 
 
 def test_the_pack_names_what_it_holds_and_carries_one_theme(tmp_path, capsys):
-    assert cli.main(["pack", "--libs", "grid", "--theme", "light", "--out", str(tmp_path), "--no-engines"]) == 0
+    assert cli.main(["pack", "--libs", "grid-view,chart-core", "--theme", "light", "--out", str(tmp_path), "--no-engines"]) == 0
     said = capsys.readouterr().out
-    assert said.startswith("packed: drishti-core ") and "drishti-grid" in said and "theme light" in said
+    assert said.startswith("packed: drishti-kernel ") and "drishti-grid-view" in said and "theme light" in said
     js = (tmp_path / pack.JS_NAME).read_text(encoding="utf-8")
     css = (tmp_path / pack.CSS_NAME).read_text(encoding="utf-8")
     head = js[:1500]
-    assert f"drishti-core {TRAIN.version}" in head and f"drishti-grid {TRAIN.version}" in head
+    assert f"drishti-kernel {TRAIN.version}" in head and f"drishti-grid-view {TRAIN.version}" in head
     assert "echarts" not in js.lower()[:5000] and js.count("PROPRIETARY") == 1
-    assert js.index("drishti-core ") < js.index("/* ---- drishti-grid")
+    assert js.index("drishti-kernel ") < js.index("/* ---- drishti-grid-view")
     assert re.findall(r'data-theme="([\w-]+)"', css) == ["light"]                                          # one theme, on :root
-    assert "--d-accent:" in css and "drishti_grid.css" in css and css.count("PROPRIETARY") == 1
+    assert "--d-accent:" in css and "drishti_grid-view.css" in css and css.count("PROPRIETARY") == 1
     rec = json.loads((tmp_path / pack.RECORD).read_text(encoding="utf-8"))
-    assert rec["libraries"] == {n: TRAIN.version for n in ("drishti-core", "drishti-inputs", "drishti-chart", "drishti-grid")}
+    assert rec["libraries"] == {n: TRAIN.version for n in PACK_CLOSURE}
     assert rec["files"][pack.JS_NAME]["integrity"] == sri((tmp_path / pack.JS_NAME).read_bytes())
     assert sorted(p.name for p in (tmp_path / "vendor").iterdir()) == ["codemirror", "echarts-gl"]         # the assets: the code editor's engine, the 3D trace's
     assert not (tmp_path / "vendor" / "echarts" / "maps").exists()                                           # no maps without --maps
@@ -223,9 +227,8 @@ def test_a_pack_puts_the_pack_that_holds_a_library_before_whatever_requires_that
 
 
 def test_a_pack_with_maps_carries_the_shapes(tmp_path):
-    assert cli.main(["pack", "--libs", "chart", "--maps", "--out", str(tmp_path), "--no-engines"]) == 0
+    assert cli.main(["pack", "--libs", "maps", "--maps", "--out", str(tmp_path), "--no-engines"]) == 0
     assert (tmp_path / "vendor" / "echarts" / "maps" / "regions" / "USA.json").is_file() and (tmp_path / "vendor" / "echarts" / "maps" / "world-countries.json").is_file()
-    assert (tmp_path / "elements" / "drishti-chart" / "drishti_chart-geohelper.js").is_file()                # the map helper is a part, a file like every part
 
 
 def test_pack_and_dist_ship_from_one_list_the_manifest(built, tmp_path):
@@ -248,7 +251,7 @@ def test_pack_and_dist_ship_from_one_list_the_manifest(built, tmp_path):
         for dest in spec.get("fixtures") or {}:
             assert dest in packed, dest
     assert "elements/drishti-graph-core/src/drishti_graph-layout-solve.js" in packed and "elements/drishti-data-core/src/drishti_data-compute.js" in packed
-    assert "fixtures/fire_cases.json" in packed and "elements/drishti-inputs/drishti_inputs-approval.js" in packed
+    assert "fixtures/fire_cases.json" in packed
     css = (out / pack.CSS_NAME).read_text(encoding="utf-8")
     for part_css in ("drishti_tree-sequence.css", "drishti_views-threads.css", "drishti_views-board.css", "drishti_inputs-approval.css"):
         assert part_css in css, part_css                                                  # a part's sheet is in the one sheet
@@ -317,7 +320,7 @@ def test_with_uses_adds_what_a_library_may_load_and_the_providers_of_what_it_nee
     plain = TRAIN.resolve(["views-core"])
     more = TRAIN.resolve(TRAIN.with_uses(["views-core"]))
     assert set(plain) < set(more)
-    for named in ("drishti-views-shell", "drishti-views-board", "drishti-icons", "drishti-tree-sequence", "drishti-chart", "drishti-grid"):
+    for named in ("drishti-views-shell", "drishti-views-board", "drishti-icons", "drishti-tree-sequence", "drishti-chart-core", "drishti-grid-view"):
         assert named in more and named not in plain, named              # the providers of views.part and tree.part, and the `uses` (chart; the grid through events)
     assert "drishti-tree-grid" in TRAIN.resolve(TRAIN.with_uses(["tree-core"])) and "drishti-tree-grid" not in TRAIN.resolve(["tree-core"])
     assert TRAIN.with_uses(["kernel"]) == ["drishti-kernel"] and TRAIN.with_uses(["all"]) == ["all"]
@@ -339,7 +342,7 @@ def test_the_index_carries_each_librarys_hashes_layer_and_registry(built):
         own = {p: b for p, b in files.items() if p.startswith(f"elements/{lib}/")}
         assert e["files"] == len(own) and e["bytes"] == sum(map(len, own.values())) and e["digest"] == dist.library_digest(files, lib)["digest"], lib
         assert e["layer"] == layers[lib] and all(layers[r] < e["layer"] for r in e["requires"]), lib
-        assert e["stability"] == "stable" and (("since" not in e) if lib in old or lib == "drishti-designer" else e["since"] == {"drishti-grid-server": "3.8.0", "drishti-linked": "3.9.0", "drishti-linked-brush": "3.9.0", "drishti-linked-chips": "3.9.0", "drishti-linked-live": "3.9.0", "drishti-designer-graph": "3.9.0", "drishti-grid-groups": "3.9.0", "drishti-grid-export": "3.9.0", "drishti-grid-clipboard": "3.9.0", "drishti-grid-fill": "3.9.0"}.get(lib, "3.7.0")), lib
+        assert e["stability"] == "stable" and (("since" not in e) if lib in old or lib == "drishti-designer" else e["since"] == {"drishti-grid-server": "3.8.0", "drishti-linked": "4.0.0", "drishti-linked-brush": "4.0.0", "drishti-designer-graph": "4.0.0", "drishti-grid-fill": "4.0.0", "drishti-grid-clipboard": "4.0.0", "drishti-grid-export": "4.0.0", "drishti-linked-chips": "4.0.0", "drishti-linked-live": "4.0.0", "drishti-grid-groups": "4.0.0"}.get(lib, "3.7.0")), lib
         for key in ("uses", "needs", "provides"):
             assert e[key] == (TRAIN.libs[lib].get(key) or ({} if key == "provides" else [])), (lib, key)
     assert man["libraries"]["drishti-tree-grid"]["provides"] == {"tree.layout": ["grid"]}

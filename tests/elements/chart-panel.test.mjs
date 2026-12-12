@@ -20,7 +20,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../../elements/drishti-chart-report/src/drishti_index.js';
-import * as V from '../../elements/drishti-views/src/drishti_index.js';
+import * as V from '../../elements/drishti-views-core/src/drishti_index.js';
 
 const T = { ink: '#111111', muted: '#777777', border: '#dddddd', surface: '#ffffff', 'surface-2': '#f4f4f4', link: '#1f5fbf', pos: '#2e8b57', neg: '#c62828', mono: 'monospace' };
 const TONES = { pos: '#2e8b57', neg: '#c62828', warn: '#d9822b', ok: '#2ca02c', bad: '#8c564b' };

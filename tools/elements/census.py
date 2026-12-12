@@ -208,11 +208,15 @@ LEFT_OUT["harness:events:ticker"] = "frames on a clock"
 LEFT_OUT["harness:events:hub"] = "needs a feed address"
 
 
+#: The library whose folder holds each harness (the nine old names were removed in 4.0.0; the page ids keep the name they were recorded under).
+HARNESS_HOME = {"chart": "chart-core", "events": "events-core", "graph": "graph-core", "grid": "grid-view", "inputs": "inputs-core", "tree": "tree-core", "views": "views-core"}
+
+
 def harness_pages() -> list[tuple[str, str, str, int]]:
     out: list[tuple[str, str, str, int]] = []
 
     def add(lib, name, page, query, ready, width=1400):
-        out.append((f"harness:{lib}:{name}", f"{H}drishti-{lib}/{page}" + (("?" + query) if query else ""), ready, width))
+        out.append((f"harness:{lib}:{name}", f"{H}drishti-{HARNESS_HOME.get(lib, lib)}/{page}" + (("?" + query) if query else ""), ready, width))
 
     for v in ("board", "studio", "map", "link", "wave2"):
         add("chart", v, "drishti_harness.html", f"view={v}", R_HARNESS)

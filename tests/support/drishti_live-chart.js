@@ -19,7 +19,7 @@
   var E = window.Drishti.elements, h = window.__harness = { ready: false, i: 0 };
   try {
     var spec = function () { return { kind: 'line', x: { field: 'TS', type: 'time' }, y: { field: 'PX' }, id: 'id', height: 220, live: { keep: 40, throttleMs: 0 } }; };
-    var live = new E.chart.Chart(document.getElementById('live'), spec(), { echarts: window.echarts }), ref = new E.chart.Chart(document.getElementById('ref'), spec(), { echarts: window.echarts });
+    var live = new E.chart_core.Chart(document.getElementById('live'), spec(), { echarts: window.echarts }), ref = new E.chart_core.Chart(document.getElementById('ref'), spec(), { echarts: window.echarts });
     var lc = new E.linked_live.LiveChart(live);
     var tick = function (i) { return { id: 'k' + i, TS: 1700000000000 + i * 10, PX: 100 + (i % 7) * 0.25 }; };
     h.push = function (n) { var rows = []; for (var k = 0; k < n; k++) { rows.push(tick(h.i++)); } lc.push(rows); };

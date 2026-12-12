@@ -2833,7 +2833,7 @@ A row as the grid sees it at a display index.
 | `[system=false]` | `boolean` | a column the grid adds (the AG Grid-style adapter's group column): never in the field list |
 | `[cellRenderer]` | `function({value: *, text: string, row: Object, doc: Document}): (Node\|string\|null)` | a leaf's cell content drawn by the host (a link, a button); null keeps the formatted text. Copy, export and sort still use the value and its text. |
 
-### `ExportTable` : `import('../../drishti-core/src/drishti_files.js').ExportTable`
+### `ExportTable` : `import('../../drishti-values/src/drishti_files.js').ExportTable`
 
 ### `CellEdit` : `Object`
 

@@ -21,7 +21,7 @@ from test_elements_grid_browser import opened, route, settle
 pytestmark = pytest.mark.spread
 
 MOUNT = """() => {
-  const C = window.Drishti.elements.core;
+  const C = window.Drishti.elements.values;
   C.registerMaskReasons({ desk: 'your desk may not see this' });
   const el = document.createElement('drishti-grid');
   el.id = 'mask-grid';

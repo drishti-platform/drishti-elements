@@ -18,8 +18,8 @@
    writes with an id. A fake host answers over fetch. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as D from '../../elements/drishti-data/src/drishti_index.js';
-import * as C from '../../elements/drishti-core/src/drishti_index.js';
+import * as D from '../../elements/drishti-data-rdp/src/drishti_index.js';
+import * as C from '../../elements/drishti-values/src/drishti_index.js';
 
 const SCHEMA = { name: 'sales', key: ['id'], can: ['sort', 'filter', 'group', 'offset', 'count', 'changes', 'asof', 'write'], version: { epoch: 'e1', seq: 5 },
   columns: [{ name: 'id', type: 'string' }, { name: 'region', type: 'string' }, { name: 'rev', type: 'decimal' }, { name: 'secret', type: 'string', masked: true, maskReason: 'entitlement' }] };

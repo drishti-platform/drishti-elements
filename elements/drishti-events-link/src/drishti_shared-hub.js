@@ -564,7 +564,7 @@ export function workerAddress(o) {
   if (typeof o.worker === 'string') { return o.worker; }
   const g = typeof globalThis !== 'undefined' ? globalThis : null;
   const base = g && g.Drishti && g.Drishti.elements && g.Drishti.elements.base;
-  return base ? base + 'drishti-events/drishti_events-worker.js' : null;
+  return base ? base + 'drishti-events-link/drishti_events-worker.js' : null;
 }
 
 /**

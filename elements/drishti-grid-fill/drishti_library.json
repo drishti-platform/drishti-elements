@@ -3,7 +3,8 @@
   "title": "The grid's fill handle: a range dragged on as a series (numbers by their step, dates by days) or copied, in four directions, and Ctrl+D and Ctrl+R, one undo step; a lazy part loaded by a grid whose fillHandle option is on",
   "summary": "Fill handle of a grid (a lazy part)",
   "requires": [
-    "drishti-kernel"
+    "drishti-kernel",
+    "drishti-values"
   ],
   "css": [],
   "budget": {
@@ -16,5 +17,5 @@
       "fill"
     ]
   },
-  "since": "3.9.0"
+  "since": "4.0.0"
 }

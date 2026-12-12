@@ -23,7 +23,16 @@
   const GAL = (NS.gallery = NS.gallery || {});
   const PAUSE_MS = 300;
   const DATA_START = '// ---- data ----', DATA_END = '// ---- end of data ----';
-  const JS_LIB = { 'drishti-chart': 'chart', 'drishti-tree': 'tree', 'drishti-graph': 'graph', 'drishti-grid': 'grid', 'drishti-inputs': 'inputs' };
+  /* a page is written for the families whose class a page constructs (<drishti-chart> ...): the libraries a page of one needs, as one set (a
+     chart's kinds are registered by the libraries beside the chart core) */
+  const FAMILIES = {
+    chart: ['drishti-chart-core', 'drishti-chart-kinds', 'drishti-chart-panels', 'drishti-chart-vega', 'drishti-maps', 'drishti-chart-maps'],
+    tree: ['drishti-tree-core', 'drishti-tree-grid', 'drishti-tree-spans', 'drishti-tree-decomposition'],
+    graph: ['drishti-graph-core', 'drishti-graph-table'],
+    grid: ['drishti-tables', 'drishti-grid-model', 'drishti-grid-window', 'drishti-grid-view', 'drishti-grid-ag', 'drishti-grid-live'],
+    inputs: ['drishti-inputs-core', 'drishti-inputs-dates', 'drishti-inputs-code', 'drishti-inputs-forms', 'drishti-inputs-filters']
+  };
+  const familyOf = (lib) => { const m = /^drishti-(chart|tree|graph|grid|inputs)(?:-|$)/.exec(lib || ''); return m ? m[1] : null; };
 
   /** A deep copy with the functions and DOM nodes left out, so it can be written as text. */
   function plain(x, drop) {
@@ -56,8 +65,8 @@
    */
   GAL.writePage = function (b, o) {
     o = o || {};
-    const short = JS_LIB[b.tag] || JS_LIB[b.library];
-    if (!short || !b.ctor) { return null; }
+    const family = familyOf(b.library);
+    if (!family || !b.ctor) { return null; }
     const found = rowsIn(b), rows = o.rows || found, drop = new Set(found ? [found] : []);
     const spec = b.spec ? plain(b.spec, drop) : null, options = plain(Object.assign({}, b.options || {}, b.jsOptions || {}), drop);
     const code = o.code || {};
@@ -68,9 +77,9 @@
     const put = (name, x) => 'const ' + name + ' = ' + JSON.stringify(x, null, 2) + ';\n';
     let js = [DATA_START, 'const rows = ' + JSON.stringify(rows || [], null, 2) + ';', DATA_END, '', o.before ? o.before + '\n' : '',
       (spec ? put('spec', spec) : '') + put('options', options),
-      'new Drishti.elements.' + short + '.' + b.ctor + "(document.getElementById('visual'), " + (spec ? 'spec, options' : 'options') + ');'].join('\n').replace(/"__ROWS__"/g, 'rows');
+      'new Drishti.elements.' + b.library.replace(/^drishti-/, '').replace(/-/g, '_') + '.' + b.ctor + "(document.getElementById('visual'), " + (spec ? 'spec, options' : 'options') + ');'].join('\n').replace(/"__ROWS__"/g, 'rows');
     Object.keys(code).forEach((k) => { js = js.split('"__CODE_' + k + '__"').join(code[k]); });
-    return { html: '<div id="visual" style="height: 360px"></div>', js: js.replace(/\n{3,}/g, '\n\n'), rows: rows, uses: 'drishti-' + short };
+    return { html: '<div id="visual" style="height: 360px"></div>', js: js.replace(/\n{3,}/g, '\n\n'), rows: rows, uses: FAMILIES[family] };
   };
 
   /** The libraries a page needs, deepest first (their bundles inlined in the sandbox: it can load nothing). */
@@ -82,7 +91,13 @@
       out.push(n);
     }
     libs.forEach(add);
-    return ['drishti-core'].concat(out.filter((n) => n !== 'drishti-core'));
+    /* a library that needs a registry point (the tree's layouts, the graph's panels) finds its providers loaded: the sandbox can load nothing */
+    for (let i = 0; i < out.length; i++) {
+      (manifest.libraries[out[i]].needs || []).forEach((point) => {
+        Object.keys(manifest.libraries).filter((n) => point in (manifest.libraries[n].provides || {}) && !/^drishti-views-/.test(n)).forEach(add);
+      });
+    }
+    return ['drishti-kernel'].concat(out.filter((n) => n !== 'drishti-kernel'));
   }
 
   const FETCHED = new Map();
@@ -93,7 +108,7 @@
 
   /** The page written in the sandbox: tokens and bundles inlined, the error reporter, then the person's code; the code is named drishti-playground-code.js, so an error thrown in a library still finds its line in it. */
   async function compose(g, libs, html, js) {
-    const M = g.E.core.manifest(), base = new URL('../elements/', location.href).href, stat = new URL('../', location.href).href;
+    const M = g.E.kernel.manifest(), base = new URL('../elements/', location.href).href, stat = new URL('../', location.href).href;
     const names = closure(M, libs), css = [stat + 'css/drishti_tokens.css'], scripts = [];
     names.forEach((n) => {
       const L = M.libraries[n];
@@ -103,13 +118,13 @@
     });
     /* the code editor's engine is loaded by the editor the first time (the loader names its address); the sandbox can load nothing, so
        a page that makes an editor gets CodeMirror with the libraries */
-    if (names.indexOf('drishti-inputs') >= 0 && /CodeEditor|CodeDiff|drishti-code/.test(html + js)) {
+    if (names.indexOf('drishti-inputs-code') >= 0 && /CodeEditor|CodeDiff|drishti-code/.test(html + js)) {
       css.push(stat + 'vendor/codemirror/codemirror.css');
       scripts.splice(1, 0, stat + 'vendor/codemirror/codemirror.js');
     }
     /* served: the files inlined (the sandbox's policy allows no network); from the file system a page cannot read files (fetch is
        refused), so the sandbox names them and reads them itself, as a file:// page may */
-    const esc = NS.elements.core.escapeHtml;
+    const esc = NS.elements.kernel.escapeHtml;
     let head, libsCode;
     if (location.protocol === 'file:') {
       head = css.map((u) => '<link rel="stylesheet" href="' + esc(u) + '">').join('');
@@ -136,7 +151,7 @@
     const doc = g.doc, h = g.h, values = g.values[d.id] || g.initial(d);
     const src = GAL.pageSource(d, values, g.makeContext());
     if (!src) { panel.appendChild(h(doc, 'p', { cls: 'gx-note', text: 'This component has no editable page yet: see Examples.' })); return; }
-    const libs = [d.library].concat(src.uses ? [src.uses] : []);
+    const libs = [d.library].concat(src.uses || []);
     const original = { html: src.html, js: src.js };
     let rows = src.rows ? src.rows.map((r) => Object.assign({}, r)) : null;
     const live = h(doc, 'div', { cls: 'gx-page-visual gx-stage', attrs: { 'data-page-live': d.id } });
@@ -150,7 +165,7 @@
       panel.appendChild(h(doc, 'h2', { text: 'Data' }));
       panel.appendChild(dataHost);
       const columns = Object.keys(rows[0] || {}).map((f) => ({ field: f, editable: true }));
-      gridRef = new (g.E.grid.Grid)(dataHost, { columns, rows, height: 240, density: 'compact' });
+      gridRef = new (g.E.grid_view.Grid)(dataHost, { columns, rows, height: 240, density: 'compact' });
       gridRef.on('cellValueChanged', (e) => {
         const r = rows.find((x, i) => String((x.id !== undefined ? x.id : i)) === String(e.rowId)) || rows[Number(e.rowId)];
         if (r) { r[e.colId] = isNaN(Number(e.value)) || e.value === '' ? e.value : Number(e.value); writeRows(); }
@@ -165,16 +180,16 @@
     panel.appendChild(h(doc, 'h2', { text: 'JavaScript' }));
     const jsHost = h(doc, 'div', { attrs: { 'data-page-code': 'js' } });
     panel.appendChild(jsHost);
-    const reset = g.E.inputs.button(doc, { label: 'Reset', action: 'page-reset' });
+    const reset = g.E.inputs_core.button(doc, { label: 'Reset', action: 'page-reset' });
     panel.appendChild(reset);
-    const CE = g.E.inputs.CodeEditor;
+    const CE = g.E.inputs_code.CodeEditor;
     const ed = { html: new CE(htmlHost, { mode: 'html', value: original.html, height: 80 }), js: new CE(jsHost, { mode: 'javascript', value: original.js, height: 320 }) };
 
     let frame = null, timer = 0, seq = 0, good = false, mark = null, draws = 0;
     function setError(msg, line) {
       errBox.hidden = false;
       errBox.textContent = '';
-      const go = g.E.inputs.button(doc, { label: 'Go to the line', onClick: () => { const cm = ed.js.cm; if (cm && line) { cm.focus(); cm.setCursor({ line: line - 1, ch: 0 }); } } });
+      const go = g.E.inputs_core.button(doc, { label: 'Go to the line', onClick: () => { const cm = ed.js.cm; if (cm && line) { cm.focus(); cm.setCursor({ line: line - 1, ch: 0 }); } } });
       errBox.appendChild(h(doc, 'span', { attrs: { 'data-page-error-text': '' }, text: (line ? 'Line ' + line + ': ' : '') + msg }));
       errBox.appendChild(go);
       status.textContent = 'The code failed; the last good drawing is kept.';

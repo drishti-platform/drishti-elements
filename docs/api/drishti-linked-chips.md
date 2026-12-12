@@ -18,7 +18,7 @@
 
 The chip strip of a linked page (one fixed row, undo and redo, per-panel effects), the Filtered-by badge and the re-asking state of a panel (loaded only by a page that says interact)
 
-Bundle `elements/drishti-linked-chips/drishti_linked_chips.js`, global `Drishti.elements.linked_chips`, declarations `elements/drishti-linked-chips/drishti-linked-chips.d.ts`; layer 4, stability stable, since 3.9.0, bundle 22,534 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-linked-chips/drishti_linked_chips.js`, global `Drishti.elements.linked_chips`, declarations `elements/drishti-linked-chips/drishti-linked-chips.d.ts`; layer 4, stability stable, since 4.0.0, bundle 22,534 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

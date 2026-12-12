@@ -18,7 +18,9 @@
    propose hook (the row is never changed, the cell carries a mark until the patch). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G_0 from '../../elements/drishti-grid-live/src/drishti_index.js';
+import * as G_1 from '../../elements/drishti-grid-model/src/drishti_index.js';
+const G = { ...G_0, ...G_1 };
 
 const SCHEMA = { key: ['id'], rowVersion: 'v', write: { columns: { qty: { type: 'number', min: 0, required: true }, status: { type: 'enum', options: ['NEW', 'DONE'] },
   code: { type: 'string', pattern: '[A-Z]{3}' } }, reason: 'optional' } };

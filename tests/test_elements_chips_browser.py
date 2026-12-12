@@ -23,7 +23,7 @@ from test_elements_grid_browser import menu_items, opened, route, settle
 pytestmark = pytest.mark.spread
 
 MOUNT = """() => {
-  const C = window.Drishti.elements.core;
+  const C = window.Drishti.elements.values;
   const host = C.chipList(document, '["fx","rates","credit","hedge","emea"]', { max: 2, label: 'Tags' });
   host.id = 'chips-under-test';
   document.body.appendChild(host);

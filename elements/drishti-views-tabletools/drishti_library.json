@@ -13,7 +13,7 @@
   },
   "indexOrder": 10,
   "uses": [
-    "drishti-tree"
+    "drishti-tree-grid"
   ],
   "provides": {
     "views.part": [

@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository.
 
 """drishti-chart (with its maps) in a real browser, against the chart's static fixture harness
-(static/elements/drishti-chart/drishti_harness.html): no Drishti server, the files served from the folder under a strict CSP (nothing
+(static/elements/drishti-chart-core/drishti_harness.html): no Drishti server, the files served from the folder under a strict CSP (nothing
 inline), the per-worker browser only. The component is tested here once and deeply; screens test only their wiring.
 
 * the board : a card of every kind, drawn with no error, in both themes and the three densities;
@@ -38,7 +38,7 @@ pytestmark = pytest.mark.spread
 
 STATIC = Path(__file__).resolve().parents[1]
 ORIGIN = "http://render.test"
-PAGE = "/elements/drishti-chart/drishti_harness.html"
+PAGE = "/elements/drishti-chart-core/drishti_harness.html"
 HEADERS = {"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:"}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".json": "application/json"}
 SHOTS = os.environ.get("DRISHTI_CHART_SHOTS")
@@ -263,7 +263,7 @@ def test_the_world_map_ranking_drill_into_the_states_and_canada_and_back(browser
         # back, then Canada by a double-click on the map
         await pg.click(".dc-crumb [data-go='world']")
         await pg.wait_for_function("() => window.__harness.charts.map.map.geo.level === 'world'")
-        xy = await pg.evaluate("() => window.Drishti.elements.chart.equalEarth(-105, 58)")
+        xy = await pg.evaluate("() => window.Drishti.elements.maps.equalEarth(-105, 58)")
         x, y = await at(pg, "map", {"geoIndex": 0}, xy)
         await pg.mouse.dblclick(x, y)
         await pg.wait_for_function("() => window.__harness.charts.map.map.geo.level === 'CAN'")
@@ -403,7 +403,7 @@ def test_hovering_a_chart_opens_its_tooltip_with_no_trusted_types_violation(brow
 
 
 REPORT_OPTIONS = """async () => {
-    const R = await window.Drishti.elements.core.load('drishti-chart-report');
+    const R = await window.Drishti.elements.kernel.load('drishti-chart-report');
     const t = window.__harness.charts.bar.envNow.theme.tokens;
     const o = { fmt: (v) => String(v), description: 'a chart' };
     const model = { x: ['EUR', 'USD', 'GBP'], xLabel: 'CCY', axis: 'category', others: [false, false, false],

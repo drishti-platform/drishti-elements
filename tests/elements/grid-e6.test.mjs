@@ -18,9 +18,11 @@
    autoHeight are measured in a browser: test_elements_grid_e6_browser.py. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
-import * as C from '../../elements/drishti-core/src/drishti_index.js';
-import * as D from '../../elements/drishti-data/src/drishti_index.js';
+import * as G_0 from '../../elements/drishti-grid-live/src/drishti_index.js';
+import * as G_1 from '../../elements/drishti-grid-model/src/drishti_index.js';
+const G = { ...G_0, ...G_1 };
+import * as C from '../../elements/drishti-values/src/drishti_index.js';
+import * as D from '../../elements/drishti-data-rdp/src/drishti_index.js';
 
 const rows = Array.from({ length: 12 }, (_, i) => ({ id: 'T' + i, desk: ['FX', 'RATES'][i % 2], pnl: i, secret: i }));
 const COLS = [{ field: 'id' }, { field: 'desk' }, { field: 'pnl', type: 'number' }, { field: 'secret', type: 'number', header: 'Secret', restricted: 'entitlement' }];

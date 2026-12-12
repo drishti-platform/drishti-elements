@@ -44,7 +44,7 @@ One page of a line, bars and a table over one coordinator. A brush on any panel 
 
 ```js
 import { PageFrame, LinkCoordinator, PageClock, linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-import { paint } from '/elements/drishti-views/src/drishti_index.js';
+import { paint } from '/elements/drishti-views-core/src/drishti_index.js';
 
 const frame = new PageFrame().declare('trades', { key: ['id'] });
 frame.ingest('trades', {}, { table: ColumnTable.fromRows(rows) });
@@ -64,7 +64,7 @@ const page = paint(el, view, { linked: painter });
 
 ```js
 import { PageFrame, LinkCoordinator, PageClock, linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-import { paint } from '/elements/drishti-views/src/drishti_index.js';
+import { paint } from '/elements/drishti-views-core/src/drishti_index.js';
 
 const frame = new PageFrame().declare('trades', { key: ['id'] });
 frame.ingest('trades', {}, { table: ColumnTable.fromRows(rows) });

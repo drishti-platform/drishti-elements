@@ -12,7 +12,7 @@
 #
 # See the LICENSE file in the root of this repository.
 """The Shell (drishti-views' shell part): a page's chrome drawn from a host's captured shell model (tests/support/drishti_shell-model.json) in the static shell
-harness (elements/drishti-views/drishti_shell-harness.html), under a strict CSP. Each region (the top bar, the menus, the tools, the person's menu, the theme menu,
+harness (elements/drishti-views-core/drishti_shell-harness.html), under a strict CSP. Each region (the top bar, the menus, the tools, the person's menu, the theme menu,
 the business date, Live, the section tabs, the rail, the notices, the page's head and the footer), each mode (full, bare, embed, print), the keys of the menus,
 the theme kept in the browser, a phone's width, the landmarks and names, and the host's own chrome of the same model (tests/support/drishti_shell-chrome.html)
 compared with the Shell's drawing of it. DRISHTI_SHELL_SHOTS names a folder for screenshots (none are taken otherwise)."""
@@ -26,7 +26,7 @@ from test_views_browser import ORIGIN, frame, router
 
 pytestmark = pytest.mark.spread
 
-PAGE = "/elements/drishti-views/drishti_shell-harness.html"
+PAGE = "/elements/drishti-views-core/drishti_shell-harness.html"
 SUPPORT = Path(__file__).resolve().parent / "support"
 MODEL = json.loads((SUPPORT / "drishti_shell-model.json").read_text(encoding="utf-8"))["model"]
 SHOTS = os.environ.get("DRISHTI_SHELL_SHOTS")

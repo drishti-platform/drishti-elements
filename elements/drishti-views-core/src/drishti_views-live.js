@@ -61,7 +61,7 @@ export class LiveLink {
   events() {
     if (this.o.events) { return Promise.resolve(this.o.events); }
     if (typeof this.o.url !== 'string' || !this.o.url) { return Promise.reject(new Error('live: give events (the page\'s Events) or url (the server\'s events address)')); }
-    return this.handle.library('drishti-events').then((EV) => {
+    return this.handle.library('drishti-events-link').then((EV) => {
       const topic = this.topic;
       const opts = Object.assign({}, this.o.connect || {}, this.o.raw ? { protocol: 'raw', transport: 'sse', events: ['view', 'frame'], topicOf: () => topic,
         kindOf: (v, meta) => (meta && meta.event === 'view' ? 'view' : 'view.frame') } : {});

@@ -20,9 +20,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeDoc } from '../support/fake_dom.mjs';
-import * as C from '../../elements/drishti-chart/src/drishti_index.js';
+import * as C_0 from '../../elements/drishti-chart-core/src/drishti_index.js';
+import * as C_1 from '../../elements/drishti-chart-kinds/src/drishti_index.js';
+import * as C_2 from '../../elements/drishti-chart-maps/src/drishti_index.js';
+import * as C_3 from '../../elements/drishti-chart-panels/src/drishti_index.js';
+import * as C_4 from '../../elements/drishti-chart-vega/src/drishti_index.js';
+import * as C_5 from '../../elements/drishti-maps/src/drishti_index.js';
+const C = { ...C_0, ...C_1, ...C_2, ...C_3, ...C_4, ...C_5 };
 import * as R from '../../elements/drishti-chart-report/src/drishti_index.js';
-import * as V from '../../elements/drishti-views/src/drishti_index.js';
+import * as V from '../../elements/drishti-views-core/src/drishti_index.js';
 import * as B from '../support/report_bridge.mjs';
 
 const DESKS = { columns: [{ name: 'desk' }, { name: 'pnl' }, { name: 'var' }], rows: [['FX', 10, 3], ['Rates', -4, 2], ['Credit', 7, 5]], meta: {} };
@@ -47,7 +53,7 @@ const HEAT = { columns: [{ name: 'desk' }, { name: 'ccy' }, { name: 'pnl' }], ro
 function stage(extra) {
   const doc = makeDoc(), body = doc.createElement('div'), fired = [], emitted = [], drawn = [];
   const real = { drawReport(host, spec, answer, env) { const b = R.reportOption(spec, answer, env); drawn.push({ spec, answer, env, built: b }); return { dispose() { drawn.disposed = true; } }; } };
-  const ctx = Object.assign({ doc, root: null, density: 'compact', messages: {}, library: (n) => Promise.resolve(n === 'drishti-chart' ? C : real), charts: () => Promise.resolve({}),
+  const ctx = Object.assign({ doc, root: null, density: 'compact', messages: {}, library: (n) => Promise.resolve(n === 'drishti-chart-core' ? C : real), charts: () => Promise.resolve({}),
     fire: (id, trigger, mark) => { fired.push([id, trigger, mark]); }, emit: (n, d) => { emitted.push([n, d]); } }, extra || {});
   return { doc, body, ctx, fired, emitted, drawn };
 }
@@ -104,7 +110,7 @@ test('report kind box (the server\'s five figures) draws the answer\'s own min, 
 test('report kind calendar is drishti-chart\'s Chart over the answer rows (date, figure) and a day click is the mark', async () => {
   const made = [];
   class FakeChart { constructor(box, spec, o) { made.push({ spec, rows: o.rows }); this.h = {}; } on(n, f) { this.h[n] = f; made.at(-1).fire = f; } destroy() { made.at(-1).gone = true; } }
-  const s = stage({ library: (n) => Promise.resolve(n === 'drishti-chart' ? Object.assign({}, C, { Chart: FakeChart }) : { drawReport() { throw new Error('not the report part'); } }) });
+  const s = stage({ library: (n) => Promise.resolve(n === 'drishti-chart-core' ? Object.assign({}, C, { Chart: FakeChart }) : { drawReport() { throw new Error('not the report part'); } }) });
   const answer = { columns: [{ name: 'day' }, { name: 'pnl' }], rows: [['2026-12-01', 5], ['2026-12-02', -1]], meta: {} };
   const inst = B.paintReport(s.body, panel({ visual: { id: 'c', type: 'calendar', wells: { axis: ['day'], values: ['pnl'] } }, answer, marks: [{ value: '2026-12-02', set: { day: '2026-12-02' } }] }), s.ctx);
   await settle();

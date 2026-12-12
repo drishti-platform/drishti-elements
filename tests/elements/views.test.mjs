@@ -22,7 +22,10 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import * as V from '../../elements/drishti-views/src/drishti_index.js';
+import * as V_0 from '../../elements/drishti-views-core/src/drishti_index.js';
+import * as V_1 from '../../elements/drishti-views-kinds/src/drishti_index.js';
+import * as V_2 from '../../elements/drishti-views-spec/src/drishti_index.js';
+const V = { ...V_0, ...V_1, ...V_2 };
 
 const require = createRequire(import.meta.url);
 const SPEC = new URL('../../elements/drishti-views-spec/spec/', import.meta.url);
@@ -110,7 +113,7 @@ test('budget: a 200 KB view is validated within its budget, and the validator is
 });
 
 test('the bundle loads under Node with no page and offers the same API', () => {
-  const B = require('../../elements/drishti-views/drishti_views.js');
+  const B = Object.assign({}, require('../../elements/drishti-views-spec/drishti_views_spec.js'), require('../../elements/drishti-views-core/drishti_views_core.js'));
   assert.equal(typeof B.paint, 'function');
   assert.equal(typeof B.validate, 'function');
   assert.equal(B.validate(VECTORS.views[0].view).ok, true);

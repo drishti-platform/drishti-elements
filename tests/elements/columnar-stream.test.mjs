@@ -20,7 +20,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
 import '../../elements/drishti-grid-columnar/src/drishti_index.js';
 

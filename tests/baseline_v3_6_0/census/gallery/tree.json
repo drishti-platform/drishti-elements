@@ -1,6 +1,6 @@
 {
  "gallery:tree:docs:a11y": {
-  "box": "16eed9b71c2ccffd06b6f5b364d022eb12a4be36918291bba649819a8315a69c",
+  "box": "9978262fc82ae1dade2a3b04583c6d35ba85563068e9e9fad4dafad5ad19ccf2",
   "classes": {
    "dg": 1,
    "dg-area": 1,
@@ -95,8 +95,8 @@
    "gx": 1,
    "gx-about": 1,
    "gx-audit": 1,
-   "gx-badge": 16,
-   "gx-badge-ok": 16,
+   "gx-badge": 22,
+   "gx-badge-ok": 22,
    "gx-body": 1,
    "gx-brand": 1,
    "gx-docpanel": 1,
@@ -107,9 +107,9 @@
    "gx-kind": 106,
    "gx-main": 1,
    "gx-nav": 1,
-   "gx-nav-head": 15,
+   "gx-nav-head": 21,
    "gx-nav-item": 106,
-   "gx-nav-lib": 15,
+   "gx-nav-lib": 21,
    "gx-nav-list": 1,
    "gx-note": 1,
    "gx-prose": 1,
@@ -128,11 +128,11 @@
    "gx-top": 1,
    "gx-top-title": 1,
    "gx-train": 1,
-   "gx-ver": 15
+   "gx-ver": 21
   },
-  "dom": "1beb9eca025ca013297e53cda3b7a5089f69ed5d2c6c43731e4d443406c1c023",
-  "nodes": 624,
-  "style": "3e4ef61a8138938c6020ca5b20a195cd5c71cb0b1834f1858abf5a933d072a06",
+  "dom": "bbc23e3ba50f5d580dce47b9567375b22782fb4633433c75cb97e812a6e5e446",
+  "nodes": 660,
+  "style": "484d0e194632b4f5d04145c26ed97b1430567ffd028cbf154eeb09b73ad16c28",
   "tags": {
    "aside": 3,
    "button": 135,
@@ -141,7 +141,7 @@
    "drishti-select": 1,
    "drishti-tree": 1,
    "h1": 1,
-   "h2": 17,
+   "h2": 23,
    "h3": 1,
    "header": 1,
    "i": 5,
@@ -151,14 +151,14 @@
    "nav": 2,
    "p": 5,
    "pre": 1,
-   "section": 15,
-   "span": 232,
+   "section": 21,
+   "span": 250,
    "summary": 1,
-   "ul": 15
+   "ul": 21
   }
  },
  "gallery:tree:docs:api": {
-  "box": "7b832b3dbda212da0d452c61d316f2fa2bffc4f061c6608135b1f900e322637d",
+  "box": "1b2703d91b5f6bbf2821cf4805df3350b84a4445eeb3a4a11422fa9b9c85f671",
   "classes": {
    "di": 1,
    "di-btn-bare": 113,
@@ -168,8 +168,8 @@
    "gx": 1,
    "gx-about": 1,
    "gx-api": 2,
-   "gx-badge": 16,
-   "gx-badge-ok": 16,
+   "gx-badge": 22,
+   "gx-badge-ok": 22,
    "gx-body": 1,
    "gx-brand": 1,
    "gx-class": 1,
@@ -180,9 +180,9 @@
    "gx-kind": 106,
    "gx-main": 1,
    "gx-nav": 1,
-   "gx-nav-head": 15,
+   "gx-nav-head": 21,
    "gx-nav-item": 106,
-   "gx-nav-lib": 15,
+   "gx-nav-lib": 21,
    "gx-nav-list": 1,
    "gx-note": 2,
    "gx-params": 14,
@@ -204,11 +204,11 @@
    "gx-top-title": 1,
    "gx-train": 1,
    "gx-type": 22,
-   "gx-ver": 15
+   "gx-ver": 21
   },
-  "dom": "96ec6e594a7011478520d852d6b1994244d61024602027e3caf491d2f5437fee",
-  "nodes": 947,
-  "style": "f7edec3444110cd25e94c83c196c6b9314d3d55068f23923ca5885f5159ad26d",
+  "dom": "54f7f69791cd39016e67d1d523a8ee224fbf8f493c1201ca1de1fddab8dafd4b",
+  "nodes": 983,
+  "style": "7e03da3404c21a15575c29be2fc7d65106b3809a88825958792c932831386d08",
   "tags": {
    "aside": 1,
    "button": 114,
@@ -217,7 +217,7 @@
    "details": 1,
    "div": 32,
    "h1": 1,
-   "h2": 17,
+   "h2": 23,
    "h3": 25,
    "header": 1,
    "input": 1,
@@ -225,8 +225,8 @@
    "main": 1,
    "nav": 1,
    "p": 49,
-   "section": 15,
-   "span": 180,
+   "section": 21,
+   "span": 198,
    "summary": 1,
    "table": 2,
    "tbody": 2,
@@ -234,11 +234,11 @@
    "th": 6,
    "thead": 2,
    "tr": 45,
-   "ul": 29
+   "ul": 35
   }
  },
  "gallery:tree:docs:changelog": {
-  "box": "4889169bc01850fd2a1a618868be333575b00726e479e2addeefe94d65c3c2d7",
+  "box": "c5ed84dedf6bcb6ed4594ae4c4d0e942769553e22b50865d39465932b18fd003",
   "classes": {
    "di": 1,
    "di-btn-bare": 113,
@@ -247,8 +247,8 @@
    "di-button-group": 1,
    "gx": 1,
    "gx-about": 1,
-   "gx-badge": 16,
-   "gx-badge-ok": 16,
+   "gx-badge": 22,
+   "gx-badge-ok": 22,
    "gx-body": 1,
    "gx-brand": 1,
    "gx-changelog": 1,
@@ -259,9 +259,9 @@
    "gx-kind": 106,
    "gx-main": 1,
    "gx-nav": 1,
-   "gx-nav-head": 15,
+   "gx-nav-head": 21,
    "gx-nav-item": 106,
-   "gx-nav-lib": 15,
+   "gx-nav-lib": 21,
    "gx-nav-list": 1,
    "gx-note": 1,
    "gx-prose": 3,
@@ -279,11 +279,11 @@
    "gx-top": 1,
    "gx-top-title": 1,
    "gx-train": 1,
-   "gx-ver": 15
+   "gx-ver": 21
   },
-  "dom": "02b941119ff3747a29a9c620fe5dd54f4e497f7b656705aa83cd3eeec8691fe8",
-  "nodes": 466,
-  "style": "2683709fe49abc72911c06f9a97e411dffc7dd8319022097a471982e7cb6c65e",
+  "dom": "831bedcf8522d7077f94bed88cc1b4117d5edf926be905cb27a69675b5784769",
+  "nodes": 502,
+  "style": "abd7f5c92145599ec2d10bbca5b3b01e5343382d96926bca737ca05299d89e8e",
   "tags": {
    "aside": 1,
    "button": 114,
@@ -291,15 +291,15 @@
    "details": 1,
    "div": 6,
    "h1": 1,
-   "h2": 15,
+   "h2": 21,
    "header": 1,
    "input": 1,
    "li": 106,
    "main": 1,
    "nav": 1,
    "p": 5,
-   "section": 15,
-   "span": 158,
+   "section": 21,
+   "span": 176,
    "summary": 1,
    "table": 1,
    "tbody": 1,
@@ -307,11 +307,11 @@
    "th": 3,
    "thead": 1,
    "tr": 3,
-   "ul": 15
+   "ul": 21
   }
  },
  "gallery:tree:docs:examples": {
-  "box": "38a643e85ea2c697b6e81104afc2ad1480f2e16f9d29b881bcf7689c7e98fd42",
+  "box": "d5204e693c3ee33e2e9927e3c1cd6d0fcd55f6089d0a32512fd71ac9fc10e9b7",
   "classes": {
    "dg": 2,
    "dg-area": 2,
@@ -426,8 +426,8 @@
    "dt-zoom": 1,
    "gx": 1,
    "gx-about": 1,
-   "gx-badge": 16,
-   "gx-badge-ok": 16,
+   "gx-badge": 22,
+   "gx-badge-ok": 22,
    "gx-body": 1,
    "gx-brand": 1,
    "gx-code": 5,
@@ -442,9 +442,9 @@
    "gx-kind": 106,
    "gx-main": 1,
    "gx-nav": 1,
-   "gx-nav-head": 15,
+   "gx-nav-head": 21,
    "gx-nav-item": 106,
-   "gx-nav-lib": 15,
+   "gx-nav-lib": 21,
    "gx-nav-list": 1,
    "gx-prose": 1,
    "gx-root": 1,
@@ -462,11 +462,11 @@
    "gx-top": 1,
    "gx-top-title": 1,
    "gx-train": 1,
-   "gx-ver": 15
+   "gx-ver": 21
   },
-  "dom": "1f4812ca6be073eda06c9a3456d273d722e8c7c5ad82f6dda200f899fa1d6928",
-  "nodes": 2333,
-  "style": "d648c9a0c1b29462a1311fbab95e8ccdff8c2f99426d725898bf96166e80bb20",
+  "dom": "5a6b62ad533361cb4be33ec3d7836c5eb0c05cbde53d55bdadb608c6a49bb8dc",
+  "nodes": 2369,
+  "style": "755cecfe29ec034eb3dc02d8807f3cfe367571bf6cee4fb3204dd455952dd438",
   "tags": {
    "article": 5,
    "aside": 8,
@@ -480,7 +480,7 @@
    "footer": 5,
    "g": 14,
    "h1": 1,
-   "h2": 20,
+   "h2": 26,
    "h3": 5,
    "header": 6,
    "i": 36,
@@ -492,8 +492,8 @@
    "path": 49,
    "pre": 5,
    "rect": 65,
-   "section": 15,
-   "span": 579,
+   "section": 21,
+   "span": 597,
    "summary": 1,
    "svg": 3,
    "table": 2,
@@ -504,11 +504,11 @@
    "thead": 2,
    "title": 90,
    "tr": 92,
-   "ul": 15
+   "ul": 21
   }
  },
  "gallery:tree:docs:page": {
-  "box": "5c8d3045c5421ff2a17e1f56287df7462b00b5baa9118336b3f6ac9a9948b3c9",
+  "box": "6854baed0a4fcdbb78c2f4921a74a12167826678c582f5e4c4be80b23e2ff935",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -605,8 +605,8 @@
    "drishti-state-text": 1,
    "gx": 1,
    "gx-about": 1,
-   "gx-badge": 16,
-   "gx-badge-ok": 16,
+   "gx-badge": 22,
+   "gx-badge-ok": 22,
    "gx-body": 1,
    "gx-brand": 1,
    "gx-docpanel": 1,
@@ -616,9 +616,9 @@
    "gx-kind": 106,
    "gx-main": 1,
    "gx-nav": 1,
-   "gx-nav-head": 15,
+   "gx-nav-head": 21,
    "gx-nav-item": 106,
-   "gx-nav-lib": 15,
+   "gx-nav-lib": 21,
    "gx-nav-list": 1,
    "gx-note": 1,
    "gx-opt": 26,
@@ -651,11 +651,11 @@
    "gx-top": 1,
    "gx-top-title": 1,
    "gx-train": 1,
-   "gx-ver": 15
+   "gx-ver": 21
   },
-  "dom": "5076ba4a4a456d460cb96a02730b515eeb36b40f7ae40fa16c2b24e6c0af47e6",
-  "nodes": 1283,
-  "style": "57b8ccc70fa1485e2b47cb4a45ec154810525513fbb8e912387fbba42b0eddb4",
+  "dom": "99271bf4ce63e5f51a581109d4f71b027f65511a2889384d5933a28af7647eb1",
+  "nodes": 1319,
+  "style": "98d6606dec9a941d739078f8e9308a2730c39f674dbdc8120e8f1828d8a8c0a5",
   "tags": {
    "aside": 2,
    "button": 131,
@@ -663,7 +663,7 @@
    "div": 453,
    "drishti-select": 2,
    "h1": 1,
-   "h2": 20,
+   "h2": 26,
    "h3": 1,
    "header": 1,
    "iframe": 1,
@@ -674,11 +674,11 @@
    "nav": 1,
    "p": 4,
    "pre": 29,
-   "section": 17,
-   "span": 418,
+   "section": 23,
+   "span": 436,
    "summary": 1,
    "textarea": 2,
-   "ul": 17
+   "ul": 23
   }
  },
  "gallery:tree:docs:page:frame1": {
@@ -785,7 +785,7 @@
   }
  },
  "gallery:tree:playground": {
-  "box": "aeae4b2c7711e4b96cba62757db0ce12f3b1fef246c0d6c06e19ac3a650303ab",
+  "box": "5f9482005853e1049ddeff844e7c40658d4418d962afd92d88b3e2909ac9f5fd",
   "classes": {
    "dg": 1,
    "dg-area": 1,
@@ -883,8 +883,8 @@
    "gx-a11y": 1,
    "gx-about": 1,
    "gx-at": 2,
-   "gx-badge": 16,
-   "gx-badge-ok": 16,
+   "gx-badge": 22,
+   "gx-badge-ok": 22,
    "gx-body": 1,
    "gx-brand": 1,
    "gx-code": 1,
@@ -901,9 +901,9 @@
    "gx-main": 1,
    "gx-ms": 1,
    "gx-nav": 1,
-   "gx-nav-head": 15,
+   "gx-nav-head": 21,
    "gx-nav-item": 106,
-   "gx-nav-lib": 15,
+   "gx-nav-lib": 21,
    "gx-nav-list": 1,
    "gx-note": 1,
    "gx-opt": 26,
@@ -931,11 +931,11 @@
    "gx-top": 1,
    "gx-top-title": 1,
    "gx-train": 1,
-   "gx-ver": 15
+   "gx-ver": 21
   },
-  "dom": "46889fb5862f9aadd6a7781fd338c45faaa70dfbf355dadb99e7c1de7784f9b5",
-  "nodes": 798,
-  "style": "897b8bda7e66d37d937655f7847a948ac875f90fa43d379d764651d3770298dc",
+  "dom": "3123580b72202a78b90ceddff8020d099c95dc21c57e9f25bef52b22ee7b9840",
+  "nodes": 834,
+  "style": "8a57c37aa5b261185dc33d58cadc4d0aec0e16af7e7a119e00035f9e27937c73",
   "tags": {
    "aside": 3,
    "b": 3,
@@ -946,7 +946,7 @@
    "drishti-select": 3,
    "drishti-tree": 1,
    "h1": 1,
-   "h2": 18,
+   "h2": 24,
    "h3": 2,
    "header": 1,
    "i": 5,
@@ -958,10 +958,10 @@
    "ol": 1,
    "p": 4,
    "pre": 1,
-   "section": 19,
-   "span": 256,
+   "section": 25,
+   "span": 274,
    "summary": 1,
-   "ul": 16
+   "ul": 22
   }
  }
 }

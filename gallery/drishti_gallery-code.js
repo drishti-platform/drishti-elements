@@ -45,10 +45,10 @@
    * @returns {Array<{name: string, type: string, default: ?string, desc: string, from: string, control: ?Object}>}
    */
   function optionsOf(catalogue, library, typeNames) {
-    const lib = catalogue.libraries.find((l) => l.name === library);
+    const names = [].concat(library), libs = catalogue.libraries.filter((l) => names.indexOf(l.name) >= 0);
     const seen = new Set(), out = [];
     (typeNames || []).forEach((tn) => {
-      const t = lib && lib.types.find((x) => x.name === tn);
+      const t = libs.reduce((found, l) => found || l.types.find((x) => x.name === tn), null);
       (t ? t.props : []).forEach((p) => {
         if (seen.has(p.name) || p.name.indexOf('.') >= 0) { return; }
         seen.add(p.name);
@@ -109,13 +109,13 @@
    * @returns {{element: string, js: string}}
    */
   function elementCode(b) {
-    const short = b.library.replace(/^drishti-/, '');
+    const short = b.tag.replace(/^drishti-/, '');
     const given = (b.given || []).length ? '// ' + b.given.join(', ') + ': your data and hooks (the gallery passes its sample ones)\n' : '';
     const attrs = Object.keys(b.attrs || {}).filter((k) => b.attrs[k] !== undefined && b.attrs[k] !== null).map((k) => ' ' + k + '="' + b.attrs[k] + '"').join('');
     const set = [];
     if (b.spec) { set.push('el.spec = ' + literal(b.spec, b.names) + ';'); }
     if (b.options && Object.keys(b.options).length) { set.push('el.options = ' + literal(b.options, b.names) + ';'); }
-    const lines = ['<' + b.tag + attrs + '></' + b.tag + '>', '<script src="/elements/drishti-core/drishti_core.js"></script>', '<script>',
+    const lines = ['<' + b.tag + attrs + '></' + b.tag + '>', '<script src="/elements/drishti-kernel/drishti_kernel.js"></script>', '<script>',
       "Drishti.elements.load('" + b.library + "').then(() => {", "  const el = document.querySelector('" + b.tag + "');"];
     if (given) { lines.push('  ' + given.trim()); }
     set.forEach((s) => lines.push('  ' + s.replace(/\n/g, '\n  ')));
@@ -187,7 +187,7 @@
     const s = agShape(o, names, extra);
     return "// AG Grid Enterprise's option shapes, as an application written for it passes them: the adapter builds this drishti-grid from\n" +
       "// them (no AG Grid anywhere; written from its public documentation). The keys under drishti are drishti-grid's own.\n" +
-      "import { createGridFromAgOptions } from '/elements/drishti-grid/src/drishti_index.js';\n\n" +
+      "import { createGridFromAgOptions } from '/elements/drishti-grid-ag/src/drishti_index.js';\n\n" +
       "const api = createGridFromAgOptions(document.getElementById('grid'), " + literal(s.options, s.names) + ');\n' +
       "api.reportUnsupported();   // every option not taken in full, with drishti-grid's way";
   }

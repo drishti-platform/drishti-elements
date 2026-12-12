@@ -21,7 +21,7 @@ from test_elements_gallery_browser import run, frames
 pytestmark = pytest.mark.spread
 
 MOUNT = """() => {
-  const C = window.Drishti.elements.core, doc = document;
+  const C = Object.assign({}, window.Drishti.elements.visual, window.Drishti.elements.keys, window.Drishti.elements.app), doc = document;
   const keys = C.createKeys();
   const shell = C.appShell(doc, { brand: { text: 'Example', href: '/' },
     commandLine: { mnemonics: [{ word: 'VAR', arg: 'desk', title: 'Open the VaR', go: (a) => { window.__ran = a; } }] },

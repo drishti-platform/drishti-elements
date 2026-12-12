@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* filter bar */
-.di-fb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--d-border); border-radius: 10px; background: var(--d-surface-2); }
+.di-fb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--d-border); border-radius: var(--d-radius-10); background: var(--d-surface-2); }
 .di-fb-label { font-size: 0.82em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--d-faint); font-weight: 700; }
 .di-fb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .di-fb-chip { border-color: color-mix(in srgb, var(--d-accent) 50%, var(--d-border)); }

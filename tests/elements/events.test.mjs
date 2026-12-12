@@ -18,8 +18,10 @@
    topics, and the test clock. Another scope is a stand-in adapter here (the connection's own tests are events-connection.test.mjs). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as E from '../../elements/drishti-events/src/drishti_index.js';
-import { EventBus, bus as coreBus } from '../../elements/drishti-core/src/drishti_index.js';
+import * as E_0 from '../../elements/drishti-events-core/src/drishti_index.js';
+import * as E_1 from '../../elements/drishti-events-link/src/drishti_index.js';
+const E = { ...E_0, ...E_1 };
+import { EventBus, bus as coreBus } from '../../elements/drishti-kernel/src/drishti_index.js';
 
 const flush = () => new Promise((r) => setImmediate(r));
 const fresh = (o) => E.createEvents(Object.assign({ bus: new EventBus(), clock: E.testClock() }, o));

@@ -21,7 +21,7 @@
 import { namedFormat, isoDate } from '../../drishti-values/src/drishti_index.js';
 import { escapeHtml } from '../../drishti-kernel/src/drishti_index.js';
 
-/** @typedef {import('../../drishti-core/src/drishti_files.js').ExportTable} ExportTable */
+/** @typedef {import('../../drishti-values/src/drishti_files.js').ExportTable} ExportTable */
 
 
 // ---- the zip (stored, no compression: every reader opens it) -----------------------------------------------------------------------
