@@ -64,9 +64,12 @@ import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
  *   pivot offers those its server knows)
  * @property {function(Object): ?(string|Object|function(*, Object): string)} [pivotFormat] a pivot measure's format, given the answer's
  *   measure ({label, id, kind, unit, showAs}); default: its value column's
- * @property {{render: function(Object, Document): (Node|string), height: number, isMaster: function(Object): boolean}} [detail] master-detail rows: a leaf row opens
- *   a detail panel under it (render: the row and the document to the panel's content; height in pixels, default 160; isMaster: which rows have one,
- *   default all); the twisty in the first cell, Alt+Down opens and Alt+Up closes the focused row's; a sort, a filter or a new answer closes them
+ * @property {{render: function(Object, Document): (Node|string|Promise), load: function(Object, Document): Promise, grid: (Object|function(Object): Object), height: (number|string), maxHeight: number, isMaster: function(Object): boolean}} [detail]
+ *   master-detail rows: a leaf row opens a detail panel under it. The content is render (the row and the document to a Node or text, or a promise of them), load (a promise
+ *   of a Node or text: the panel says Loading until it lands), or grid (a nested grid, {columns, rows: a function of the row | field: the row's own array, default
+ *   "children", maxHeight, options}, its rows at once or by promise); height in pixels (default 160) or "auto" (the content's height, up to maxHeight, 480);
+ *   isMaster: which rows have one, default all. The twisty in the first cell, Alt+Down opens (again: moves into the panel) and Alt+Up closes the focused row's
+ *   (inside the panel, Escape or Alt+Up goes back to the row); a sort, a filter or a new answer closes them
  * @property {function(Object): ?{cls: string, title: string, style: Object<string, string>, before: Node, content: Node, after: (string|Node)}} [decorateCell]
  *   a host's marks on a cell, given its context (cellContext with value and text): classes (a comment, a change since a date), a hover
  *   note, colours (color, background-color, font-weight, font-style: a conditional format), a node before the figure (an icon), a node
@@ -449,7 +452,7 @@ export class GridModel extends GridModelBase {
    * Whether the grid has master-detail rows (GridOptions.detail).
    * @returns {boolean}
    */
-  detailEnabled() { return !!(this.o && this.o.detail && typeof this.o.detail.render === 'function'); }
+  detailEnabled() { const d = this.o && this.o.detail; return !!(d && (typeof d.render === 'function' || typeof d.load === 'function' || d.grid)); }
 
   /**
    * A key press on the grid: moves the focus, changes the selection and runs the action the layout needs no part in
