@@ -534,6 +534,29 @@
       ],
       "entry": "src/drishti_index.js"
     },
+    "drishti-tree-compare": {
+      "title": "Run compare: two span waterfalls aligned by a matching the host gives (or by id), on one shared axis and window, with change tones, a changes-only filter, previous and next change, the deltas of duration and figures, and the table of pairs (a part of the tree family, loaded when a page compares two runs)",
+      "summary": "Run compare: two aligned span waterfalls with change tones and deltas (a lazy part)",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-visual",
+        "drishti-tree-core",
+        "drishti-tree-spans"
+      ],
+      "css": [
+        "elements/drishti-tree-compare/drishti_tree-compare.css"
+      ],
+      "elements": [
+        "drishti-spans-compare"
+      ],
+      "provides": {
+        "tree.part": [
+          "compare"
+        ]
+      }
+    },
     "drishti-data-core": {
       "title": "Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker",
       "summary": "One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker",
@@ -788,6 +811,26 @@
         "drishti-events-link"
       ],
       "css": []
+    },
+    "drishti-events-agui": {
+      "title": "The AG-UI codec for drishti-events and a turn view: AG-UI's events (run, step, text message, tool call, state snapshot and delta, custom, error) decoded from JSON or a server-sent-events stream, encoded again, and mapped to messages on a topic with no replay; a reducer that keeps one turn (text per message, tool calls, the state object with JSON Patch applied only to it, provisional until the host commits the journal step, resumed from the last committed step after a reconnect); a feed for the threads component's streaming API; and the turn view (a part of the events family, loaded when a page shows an agent's turn)",
+      "summary": "AG-UI codec, turn reducer and turn view (a lazy part)",
+      "entry": "src/drishti_index.js",
+      "requires": [
+        "drishti-kernel",
+        "drishti-events-core"
+      ],
+      "css": [
+        "elements/drishti-events-agui/drishti_events-agui.css"
+      ],
+      "elements": [
+        "drishti-turn"
+      ],
+      "provides": {
+        "events.part": [
+          "agui"
+        ]
+      }
     },
     "drishti-icons": {
       "title": "The one icon library of Drishti Elements: one set (Bootstrap Icons, MIT), drawn as aria-hidden SVG in the colour of the text beside it, on a 16 by 16 grid; Rachana's closed set of icon names names them semantically, a host may draw any Bootstrap Icons id",

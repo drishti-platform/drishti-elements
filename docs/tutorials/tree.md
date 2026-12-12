@@ -67,7 +67,85 @@ new Drishti.elements.tree_decomposition.Decomposition(document.getElementById('v
 });
 ```
 
-## Step 2: Tree
+## Step 2: Run compare: two waterfalls aligned
+
+Two runs of one job on one shared axis, row against row. A change is told by its tone, its mark and its word (Same, Changed, Added, Removed), never by colour alone; the bars of a run are its own offsets from its first start, so two nights line up. Changes only keeps the pairs that changed; ] and [ (or the Change buttons) walk them; the figures show their change (a restricted figure makes a restricted change); the table of pairs is under the drawing.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples).
+
+### Two runs
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=0).
+
+```js
+await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
+const el = document.createElement('drishti-spans-compare');
+document.body.appendChild(el);
+el.options = {
+  a: runA, b: runB,                  // the spans of each run (the rows of drishti-spans)
+  pairs,                             // optional: [{ a: 'write', b: 'write', change: 'changed' }]; default: by span id
+  labels: { a: 'Run 41', b: 'Run 42' },
+  measures: [{ field: 'rows' }, { field: 'p99', additive: false }],
+  changesOnly: true
+};
+el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));
+```
+
+### Changes only
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=1). It differs from the first by `changesOnly` = `true`.
+
+```js
+await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
+const el = document.createElement('drishti-spans-compare');
+document.body.appendChild(el);
+el.options = {
+  a: runA, b: runB,                  // the spans of each run (the rows of drishti-spans)
+  pairs,                             // optional: [{ a: 'write', b: 'write', change: 'changed' }]; default: by span id
+  labels: { a: 'Run 41', b: 'Run 42' },
+  measures: [{ field: 'rows' }, { field: 'p99', additive: false }],
+  changesOnly: true
+};
+el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));
+```
+
+### A matching the host gives
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=2). It differs from the first by `matching` = `"given by the host"`.
+
+```js
+await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
+const el = document.createElement('drishti-spans-compare');
+document.body.appendChild(el);
+el.options = {
+  a: runA, b: runB,                  // the spans of each run (the rows of drishti-spans)
+  pairs,                             // optional: [{ a: 'write', b: 'write', change: 'changed' }]; default: by span id
+  labels: { a: 'Run 41', b: 'Run 42' },
+  measures: [{ field: 'rows' }, { field: 'p99', additive: false }],
+  changesOnly: true
+};
+el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));
+```
+
+### Terminal density
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=3). It differs from the first by `density` = `"terminal"`.
+
+```js
+await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
+const el = document.createElement('drishti-spans-compare');
+document.body.appendChild(el);
+el.options = {
+  a: runA, b: runB,                  // the spans of each run (the rows of drishti-spans)
+  pairs,                             // optional: [{ a: 'write', b: 'write', change: 'changed' }]; default: by span id
+  labels: { a: 'Run 41', b: 'Run 42' },
+  measures: [{ field: 'rows' }, { field: 'p99', additive: false }],
+  changesOnly: true
+};
+el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));
+```
+
+## Step 3: Tree
 
 Hierarchies in four modes of one component: the tree grid (the default, on drishti-grid's tree data), the org chart, the sunburst and the icicle. Search with breadcrumbs, measures with non-additive ones (◆) asked of the server and never summed, Explain, linked selection, export, keyboard.
 
@@ -179,7 +257,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-## Step 3: Sunburst
+## Step 4: Sunburst
 
 Size by an additive measure, colour by a non-additive one read per node: click a part to select, Zoom in and out from the side panel.
 
@@ -228,7 +306,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-## Step 4: Icicle
+## Step 5: Icicle
 
 Size by an additive measure, colour by a non-additive one read per node: click a part to select, Zoom in and out from the side panel.
 
@@ -277,7 +355,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-## Step 5: Tree: propose a change
+## Step 6: Tree: propose a change
 
 The edit mode: drag a node onto its new parent (or pick it from "Move to"); the moves collect into one proposal for another person to approve (four eyes). Nothing changes until the host applies it.
 
@@ -329,7 +407,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-## Step 6: Tree: a lineage
+## Step 7: Tree: a lineage
 
 Sources, tables, models and reports drawn as an org chart; a node read from two parents is marked ⧉ and its second link is dashed.
 
@@ -371,7 +449,7 @@ const tree = new Tree(document.getElementById('tree'), {
 });
 ```
 
-## Step 7: Spans: trace, Gantt, timeline
+## Step 8: Spans: trace, Gantt, timeline
 
 One time-axis component, three modes by configuration: a trace (parents above children on a shared axis), a Gantt chart (the same rows with dependencies) and a timeline (parents ignored). A span with no end is open and grows with the clock; markers, figures (the non-additive one marked, never summed), zoom, pan, a cut line that says what was running, and a table of every span as the text alternative.
 
@@ -465,7 +543,7 @@ const spans = new Spans(document.getElementById('spans'), {
 });
 ```
 
-## Step 8: Sequence diagram
+## Step 9: Sequence diagram
 
 Participants as lifelines, events as arrows between them. A status is drawn by its line style and its end (dashed, dotted, a cross), never by colour alone; the host marks the kinds that open and close an activation; a group folds into one lifeline; the axis is steps or proportional time. Only the lifelines and rows in view are made, so a long trace stays light. The events are also a list in time order (each one focusable) and a table. A part of drishti-tree, loaded when a page draws it.
 

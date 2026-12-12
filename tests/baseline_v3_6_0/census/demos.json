@@ -68,6 +68,8 @@
   "rdp-graph",
   "columnar-data",
   "designer-graph",
+  "run-compare",
+  "agui-turn",
   "chart",
   "map",
   "linked",

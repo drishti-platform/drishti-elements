@@ -90,6 +90,8 @@ LEFT_OUT = {
 # Gallery demos newer than 3.6.0 (each with the package that added it): the gallery's list of demos is on every gallery page, and a page of 3.6.0 did not
 # list them. They are left out of the list the census reads (their own pages are covered by the library's tests); nothing else of a page is skipped.
 NEW_DEMOS = {
+    "run-compare": "i10b Vyuha ELM-025: run compare (drishti-tree-compare)",
+    "agui-turn": "i10b Vyuha ELM-026: the AG-UI codec, reducer and turn view (drishti-events-agui)",
     "columnar-data": "grid parity E04: the columnar vectors and kernels of drishti-data-core",
     "columnar-rows": "grid parity E04: the columnar row model of drishti-grid-columnar",
     "server-blocks": "grid parity E07: the server-side row model, second form (drishti-grid-server)",

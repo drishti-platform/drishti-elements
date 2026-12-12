@@ -1,0 +1,30 @@
+{
+  "name": "drishti-tree-compare",
+  "title": "Run compare: two span waterfalls aligned by a matching the host gives (or by id), on one shared axis and window, with change tones, a changes-only filter, previous and next change, the deltas of duration and figures, and the table of pairs (a part of the tree family, loaded when a page compares two runs)",
+  "summary": "Run compare: two aligned span waterfalls with change tones and deltas (a lazy part)",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-visual",
+    "drishti-tree-core",
+    "drishti-tree-spans"
+  ],
+  "css": [
+    "elements/drishti-tree-compare/drishti_tree-compare.css"
+  ],
+  "elements": [
+    "drishti-spans-compare"
+  ],
+  "budget": {
+    "js": 36000,
+    "css": 4000
+  },
+  "indexOrder": 4,
+  "provides": {
+    "tree.part": [
+      "compare"
+    ]
+  },
+  "since": "4.0.0"
+}
