@@ -19,8 +19,8 @@
    split pane, the function keys; the default of VaR screens). The density (comfortable, compact, terminal) is separate. Below 640 px a
    grid keeps its first column pinned and scrolls across; a pivot shows one value column with a measure switcher. The chrome (toolbar,
    status bar, command line, keys) is drishti_grid-shell.js; menus, keys and actions drishti_grid-actions.js. */
-import { announce } from '../../drishti-kernel/src/drishti_index.js';
-import { GridModel } from '../../drishti-grid-model/src/drishti_index.js';
+import { announce, need, provided } from '../../drishti-kernel/src/drishti_index.js';
+import { GridModel, parseTsv } from '../../drishti-grid-model/src/drishti_index.js';
 import { LAYOUTS, DENSITIES } from '../../drishti-grid-model/src/drishti_index.js';
 import { GridBody } from './drishti_grid-body.js';
 import { WellsView } from './drishti_grid-wells-ui.js';
@@ -74,6 +74,8 @@ let seq = 0;
  *   the grandTotal of the top level's answer; the grid sums none of it
  * @property {Object} [grandTotal] the grand row's figures by column field (a missing first-column value is grandTotalLabel)
  * @property {string} [grandTotalLabel='Total'] the grand row's first cell when its figures leave it empty
+ * @property {boolean} [fillHandle] a handle at the corner of the selected range drags the cells on as a series (numbers by their step, dates by days) or a
+ *   copy, four ways, and Ctrl+D / Ctrl+R copy the first row or column through the range; one undo step; the part drishti-grid-fill is loaded on first use
  * @property {function(Object): ?string} [getRowClass] more classes for a leaf's row from its data
  * @property {function(Object): ?Object<string, *>} [getRowData] data-* attributes for a leaf's row ({key: 'A-1'}: data-key)
  * @property {boolean} [chrome=true] false: the grid without its layout's chrome (no command line, toolbar, wells or function keys; the
@@ -136,6 +138,7 @@ export class Grid extends GridBase {
     this.editor = new CellEditor(this);
     buildShell(this);
     this.wire();
+    if (o.fillHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
     if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
     if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
     host.addEventListener('keydown', (e) => this.wells.hostKey(e));      // R C V F, Shift+V, \, Alt+arrows: the wells' keys
@@ -168,8 +171,18 @@ export class Grid extends GridBase {
     this.body.scroller.addEventListener('keydown', (e) => onKey(this, e));
     this.body.scroller.addEventListener('paste', (e) => {
       if (e.target.closest && e.target.closest('.dg-editor')) { return; }
-      const t = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
-      if (t) { e.preventDefault(); this.pasteText(t); }
+      const cd = e.clipboardData, html = cd ? cd.getData('text/html') : '', t = cd ? cd.getData('text/plain') : '';
+      if (!html && !t) { return; }
+      e.preventDefault();
+      // a spreadsheet's HTML table keeps its cells apart, whatever the text form did: read by the part drishti-grid-clipboard (loaded on first use)
+      const part = html ? provided('grid.clipboard', 'html') : null;
+      if (html && !part) { need('grid.clipboard', 'html').then((p) => this.pasteRows(p.parseHtmlTable(html), t), () => this.pasteText(t)); return; }
+      this.pasteRows(part ? part.parseHtmlTable(html) : null, t);
+    });
+    this.body.scroller.addEventListener('cut', (e) => {
+      if (e.target.closest && e.target.closest('.dg-editor')) { return; }
+      e.preventDefault();
+      runAction(this, 'cut');
     });
     on('changed', (p) => { if (p.what === 'edit') { this.body.invalidate(); this.body.schedule(); } });
   }
@@ -365,11 +378,19 @@ export class Grid extends GridBase {
    * @param {string} text
    * @returns {Promise<Object>} {transaction, pasted, skipped, problems}
    */
-  pasteText(text) {
-    const m = this.model, f = m.navigator.focus, g = m.selection.ranges[m.selection.ranges.length - 1];
-    if (!f && !g) { this.say('Pick a cell to paste into'); return Promise.resolve({ transaction: null, pasted: 0, skipped: 0, problems: [] }); }
-    const at = g ? { r: Math.min(g.r1, g.r2), c: Math.min(g.c1, g.c2), r2: Math.max(g.r1, g.r2), c2: Math.max(g.c1, g.c2) } : { r: f.row, c: f.col };
-    return m.editing.paste(text, at).then((res) => {
+  pasteText(text) { return this.pasteRows(null, text); }
+
+  /**
+   * Pastes cells (the rows read from an HTML table, else the tab-separated text) at the focus or over the selected ranges; one transaction.
+   * @param {?string[][]} rows
+   * @param {string} text used when rows is null
+   * @returns {Promise<Object>} {transaction, pasted, skipped, problems}
+   */
+  pasteRows(rows, text) {
+    const m = this.model, f = m.navigator.focus, gs = m.selection.ranges;
+    if (!f && !gs.length) { this.say('Pick a cell to paste into'); return Promise.resolve({ transaction: null, pasted: 0, skipped: 0, problems: [] }); }
+    const ats = gs.map((g) => ({ r: Math.min(g.r1, g.r2), c: Math.min(g.c1, g.c2), r2: Math.max(g.r1, g.r2), c2: Math.max(g.c1, g.c2) })), at = ats.length > 1 ? ats : ats.length ? ats[0] : { r: f.row, c: f.col };
+    return m.editing.pasteBlock(rows || parseTsv(text), at).then((res) => {
       const words = 'Pasted ' + res.pasted + (res.pasted === 1 ? ' cell' : ' cells') + (res.skipped ? '; ' + res.skipped + ' cannot be edited' : '') + (res.problems.length ? '; ' + res.problems.length + ' not valid: ' + res.problems[0].message : '');
       this.say(words);
       return res;

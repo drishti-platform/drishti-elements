@@ -19,7 +19,7 @@
     "elements/drishti-visual/drishti_bullet-forced.css"
   ],
   "budget": {
-    "js": 227000
+    "js": 233000
   },
   "entry": "src/drishti_index.js",
   "indexOrder": 2,
@@ -27,7 +27,9 @@
     "drishti-grid"
   ],
   "needs": [
-    "grid.band"
+    "grid.band",
+    "grid.clipboard",
+    "grid.fill"
   ],
   "since": "3.7.0"
 }

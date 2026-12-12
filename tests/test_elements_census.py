@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository.
 
 
-"""Every page of Elements draws as it did in 3.6.0 (tools/elements/census.py, tests/baseline_v3_6_0/census.json): each gallery demo in the
+"""Every page of Elements draws as it did in 3.6.0 (tools/elements/census.py, tests/baseline_v3_6_0/census/, one file per gallery demo and harness page): each gallery demo in the
 playground and in every tab of the documentation, and every mode of every harness page, compared by the signature of its DOM, its computed
 styles and its boxes (see the tool's description for what is read and what is masked, and why).
 
@@ -30,12 +30,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "elements"))
 import census  # noqa: E402
 
-RECORD = ROOT / "tests" / "baseline_v3_6_0" / "census.json"
+RECORD = census.BASELINE
 SLICES = 8
 
 
 def recorded() -> dict:
-    return json.loads(RECORD.read_text(encoding="utf-8"))
+    return census.load_record(RECORD)
 
 
 def slice_of(demos: list[str], i: int) -> list[str]:

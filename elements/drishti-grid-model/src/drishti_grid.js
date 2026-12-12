@@ -436,17 +436,27 @@ export class GridModel extends GridModelBase {
   }
 
   /**
+   * The cells to copy as rows of text: the ranges (each under the previous), else the focused cell; numbers raw, so Excel reads them as
+   * numbers; a masked cell as its mask words (never the value); the grid's clipboard.processCellForClipboard may change each text.
+   * @param {{headers: boolean}} [o]
+   * @returns {string[][]}
+   */
+  copyBlock(o) {
+    let ranges = this.selection.ranges;
+    if (!ranges.length && this.navigator.focus) { const f = this.navigator.focus; ranges = [{ r1: f.row, r2: f.row, c1: f.col, c2: f.col }]; }
+    const cols = this.shownColumns(), proc = this.o && this.o.clipboard && this.o.clipboard.processCellForClipboard;
+    return rangeCells(ranges, (r, c) => {
+      const v = this.cellValue(r, c), t = typeof v === 'number' ? String(v) : this.cellText(r, c);
+      return proc ? String(proc({ row: r, col: c, columnId: cols[c].id, value: v, text: t })) : t;
+    }, o && o.headers ? { headers: (j) => cols[j].header } : null);
+  }
+
+  /**
    * The selected cells as TSV (the ranges, else the focused cell): numbers raw, so Excel reads them as numbers.
    * @param {{headers: boolean}} [o]
    * @returns {string}
    */
-  copy(o) {
-    let ranges = this.selection.ranges;
-    if (!ranges.length && this.navigator.focus) { const f = this.navigator.focus; ranges = [{ r1: f.row, r2: f.row, c1: f.col, c2: f.col }]; }
-    const cols = this.shownColumns();
-    return toTsv(rangeCells(ranges, (r, c) => { const v = this.cellValue(r, c); return typeof v === 'number' ? String(v) : this.cellText(r, c); },
-      o && o.headers ? { headers: (j) => cols[j].header } : null));
-  }
+  copy(o) { return toTsv(this.copyBlock(o)); }
 
   /**
    * The figures of the selected range for the status line (count, sum, average, min, max; a non-additive column warns instead of summing).

@@ -15,8 +15,8 @@
 """The render census of Elements (package M00b of the 3.7.0 modularization): a signature of what every page draws, so that "the pages draw
 the same" is a comparison, not a belief.
 
-    python3 tools/elements/census.py record [--out FILE] [--only PREFIX]   # run on a tree at v3.6.0 (the recorded file is the baseline)
-    python3 tools/elements/census.py check  [--baseline FILE] [--only PREFIX]   # draw every page again and compare; exit 1 on a difference
+    python3 tools/elements/census.py record [--out FOLDER] [--only PREFIX]   # run on a tree at v3.6.0 (the recorded file is the baseline)
+    python3 tools/elements/census.py check  [--baseline FOLDER] [--only PREFIX]   # draw every page again and compare; exit 1 on a difference
     python3 tools/elements/census.py list                                 # the pages, by id
 
 A **page** is one of: every gallery demo in the playground and in each tab of the documentation (``gallery:<demo>:playground``,
@@ -48,7 +48,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 ROOT = HERE.parents[1]
-BASELINE = ROOT / "tests" / "baseline_v3_6_0" / "census.json"
+BASELINE = ROOT / "tests" / "baseline_v3_6_0" / "census"   # a folder: one file per gallery demo and per harness page (lanes re-record different pages without conflicts)
 ORIGIN = "http://render.test"
 DUMP: Path | None = None                   # --dump: the lines behind each hash are written here, to see what differs between two runs
 HEADERS = {"content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:"}
@@ -366,6 +366,42 @@ async def census(browsers, root: Path = ROOT, only: str = "", demos: list[str] |
     return dict(sorted(out.items()))
 
 
+def record_file(root: Path, page_id: str) -> Path:
+    """The file of a page's record: a gallery demo's pages (playground and every docs tab) share ``gallery/<demo>.json``; a harness page has
+    ``harness/<library>__<name>.json``; the list of demos is ``demos.json``."""
+    if page_id == "__demos__":
+        return root / "demos.json"
+    kind, _, rest = page_id.partition(":")
+    if kind == "gallery":
+        return root / "gallery" / (rest.split(":")[0] + ".json")
+    return root / "harness" / (rest.replace(":", "__") + ".json")
+
+
+def save_record(root: Path, got: dict, only: str = "") -> None:
+    """Writes ``got`` as one file per page group. A whole record (``only`` empty) replaces the folder's files; a partial one rewrites just its own."""
+    groups: dict[Path, dict] = {}
+    for k, v in got.items():
+        groups.setdefault(record_file(root, k), {})[k] = v
+    if not only:
+        for old in root.rglob("*.json"):
+            if old not in groups:
+                old.unlink()
+    for f, doc in groups.items():
+        if only and f.name == "demos.json":
+            continue
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def load_record(root: Path) -> dict:
+    """Reads the folder back into the one dict ``compare`` takes (and that ``census`` returns)."""
+    out: dict = {}
+    for f in sorted(root.rglob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        out.update(d)
+    return dict(sorted(out.items()))
+
+
 def compare(then: dict, now: dict, only: str = "") -> list[str]:
     """What differs between two censuses, in words: a missing page, an error, which hash, and the tags and classes that changed."""
     problems = []
@@ -397,8 +433,8 @@ def compare(then: dict, now: dict, only: str = "") -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("what", choices=["record", "check", "list"])
-    ap.add_argument("--out", default=str(BASELINE), help="record: the file written")
-    ap.add_argument("--baseline", default=str(BASELINE), help="check: the file compared with")
+    ap.add_argument("--out", default=str(BASELINE), help="record: the folder written")
+    ap.add_argument("--baseline", default=str(BASELINE), help="check: the folder compared with")
     ap.add_argument("--only", default="", help="only pages whose id starts with this (harness:grid, gallery:chart)")
     ap.add_argument("--dump", help="a folder: write the lines behind each hash there (diff two runs to see what moves)")
     a = ap.parse_args(argv)
@@ -417,11 +453,10 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         b.close()
     if a.what == "record":
-        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(a.out).write_text(json.dumps(got, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        save_record(Path(a.out), got, a.only)
         print(f"census: {len(got) - 1} documents recorded in {a.out}")
         return 0
-    problems = compare(json.loads(Path(a.baseline).read_text(encoding="utf-8")), got, a.only)
+    problems = compare(load_record(Path(a.baseline)), got, a.only)
     for p in problems:
         print(p, file=sys.stderr)
     print(f"census: {len(got) - 1} documents drawn, {len(problems)} differ")

@@ -1,0 +1,30 @@
+{
+ "harness:events:queue": {
+  "box": "c6d22fc4c53ca31fbc6b89d3fbd0cad78e8f84c54b4c032a7c9a987ecadc7a51",
+  "classes": {
+   "drishti-events-badge": 1,
+   "drishti-state": 1,
+   "drishti-state-compact": 1,
+   "drishti-state-empty": 1,
+   "drishti-state-text": 1,
+   "drishti-visually-hidden": 1,
+   "hx-brand": 1,
+   "hx-btn": 2,
+   "hx-line": 1,
+   "hx-note": 1,
+   "hx-stage": 1,
+   "hx-top": 1
+  },
+  "dom": "5a0b6f2a5e3d5b6cfa5eaa152bd9d2f452ce5a3c21a6cf8a69678ecf10feeab0",
+  "nodes": 11,
+  "style": "71c1d5c68b09018da6991a6892ebf02e3f69a665bc102a3845f1329c45b900ef",
+  "tags": {
+   "b": 1,
+   "button": 2,
+   "header": 1,
+   "main": 1,
+   "p": 1,
+   "span": 5
+  }
+ }
+}

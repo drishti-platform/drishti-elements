@@ -92,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tree", default=str(ROOT), help="the folder holding elements/ (default: this repository)")
     ap.add_argument("--allow", nargs="*", default=[], help="reference modules this package may change")
     ap.add_argument("--allow-file", help="a text file of allowed modules, one per line (# comments)")
+    ap.add_argument("--allow-dir", help="a folder of such files (*.txt): one per package, so that packages never conflict")
     ap.add_argument("--record", help="write this tree's module hashes to a JSON file and stop")
     a = ap.parse_args(argv)
     tree = Path(a.tree)
@@ -105,6 +106,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.allow_file:
         allow |= {ln.split("#")[0].strip() for ln in Path(a.allow_file).read_text(encoding="utf-8").splitlines() if ln.split("#")[0].strip()}
     ref = reference(a.against)
+    if a.allow_dir and Path(a.allow_dir).is_dir():
+        for f in sorted(Path(a.allow_dir).glob("*.txt")):
+            allow |= {ln.split("#")[0].strip() for ln in f.read_text(encoding="utf-8").splitlines() if ln.split("#")[0].strip()}
     lost = missing(ref, bodies_of_tree(tree), allow)
     if lost:
         print(f"moved: {len(lost)} of {len(ref)} module bodies of {a.against} are not in {tree}:", file=sys.stderr)
