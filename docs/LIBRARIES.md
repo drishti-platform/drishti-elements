@@ -22,7 +22,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 98,139 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 98,229 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
 | [`drishti-icons`](api/drishti-icons.md) | 1 | 182,282 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | 1 | 12,218 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | 1 | 19,463 | Resize handles for panels and tables | `kernel` |
@@ -147,7 +147,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-views-overlays`](api/drishti-views-overlays.md) | 4 | 38,004 | Overlays: dialogs, drawers, the form answer, menus | `kernel`, `views-core` |
 | [`drishti-views-shell`](api/drishti-views-shell.md) | 4 | 47,624 | The page chrome: the Shell and &lt;elements-shell&gt; | `kernel`, `views-core` |
 | [`drishti-views-threads`](api/drishti-views-threads.md) | 4 | 29,876 | Threads: a discussion over a dataset | `kernel`, `values`, `visual`, `views-core` |
-| [`drishti-views-makers`](api/drishti-views-makers.md) | 5 | 64,809 | Makers: pivot, drill and the painters of the dataset and flow kinds | `kernel`, `values`, `views-core`, `views-kinds` |
+| [`drishti-views-makers`](api/drishti-views-makers.md) | 5 | 89,700 | Makers: pivot, drill and the painters of the dataset and flow kinds | `kernel`, `values`, `views-core`, `views-kinds` |
 | [`drishti-views-pages`](api/drishti-views-pages.md) | 5 | 23,312 | Page kinds: group, prose, image, alert, row actions and the submit bar | `kernel`, `values`, `views-core`, `views-kinds` |
 | [`drishti-views-tabletools`](api/drishti-views-tabletools.md) | 5 | 10,227 | Table tools: the table as a tree, the column menu | `kernel`, `views-core`, `views-kinds` |
 
@@ -157,16 +157,16 @@ The libraries a page asks for, with everything they require (each once; the vend
 
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
-| Nothing but the kernel | `kernel` | 98,139 bytes | 1 |
-| A grid | `grid-view` | 939,089 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,115,008 bytes | 13 |
-| A chart | `chart-core` | 445,433 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 393,012 bytes | 5 |
-| A network | `graph-core` | 462,562 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 511,633 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 551,370 bytes + ECharts | 7 |
-| In-page events | `events-core` | 257,188 bytes | 3 |
-| The designer | `designer` | 765,397 bytes | 10 |
+| Nothing but the kernel | `kernel` | 98,229 bytes | 1 |
+| A grid | `grid-view` | 939,179 bytes | 10 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,115,098 bytes | 13 |
+| A chart | `chart-core` | 445,523 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 393,102 bytes | 5 |
+| A network | `graph-core` | 462,652 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 511,723 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 551,460 bytes + ECharts | 7 |
+| In-page events | `events-core` | 257,278 bytes | 3 |
+| The designer | `designer` | 765,487 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 
@@ -195,5 +195,5 @@ A library may name a library of another family it loads on use (its `uses`); the
 |---|---|
 | `drishti-events-inspector` | `drishti-grid-view` |
 | `drishti-views-core` | `drishti-inputs-core`, `drishti-inputs-dates`, `drishti-inputs-code`, `drishti-inputs-filters`, `drishti-inputs-forms`, `drishti-data-core`, `drishti-events-link`, `drishti-chart-core`, `drishti-chart-kinds`, `drishti-chart-panels`, `drishti-maps`, `drishti-graph-core` |
-| `drishti-views-makers` | `drishti-grid-columnar`, `drishti-grid-view`, `drishti-grid-live`, `drishti-tree-core`, `drishti-tree-spans`, `drishti-chart-core`, `drishti-chart-kinds`, `drishti-chart-report` |
+| `drishti-views-makers` | `drishti-grid-columnar`, `drishti-grid-view`, `drishti-grid-live`, `drishti-tree-core`, `drishti-tree-spans`, `drishti-chart-core`, `drishti-chart-kinds`, `drishti-chart-report`, `drishti-linked-live` |
 | `drishti-views-tabletools` | `drishti-tree-grid` |

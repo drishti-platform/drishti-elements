@@ -17,10 +17,11 @@
     "drishti-tree-spans",
     "drishti-chart-core",
     "drishti-chart-kinds",
-    "drishti-chart-report"
+    "drishti-chart-report",
+    "drishti-linked-live"
   ],
   "budget": {
-    "js": 66000
+    "js": 92000
   },
   "indexOrder": 10,
   "provides": {
@@ -28,5 +29,8 @@
       "makers"
     ]
   },
-  "since": "3.7.0"
+  "since": "3.7.0",
+  "css": [
+    "elements/drishti-views-makers/drishti_views-makers.css"
+  ]
 }

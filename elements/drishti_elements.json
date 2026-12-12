@@ -967,13 +967,17 @@
         "drishti-tree-spans",
         "drishti-chart-core",
         "drishti-chart-kinds",
-        "drishti-chart-report"
+        "drishti-chart-report",
+        "drishti-linked-live"
       ],
       "provides": {
         "views.part": [
           "makers"
         ]
-      }
+      },
+      "css": [
+        "elements/drishti-views-makers/drishti_views-makers.css"
+      ]
     },
     "drishti-views-overlays": {
       "title": "Dialogs and drawers over the view (contract 1.5, part B), the form answer, the form fields of password, checklist, radio, file, code and hidden, and an action's menu",
