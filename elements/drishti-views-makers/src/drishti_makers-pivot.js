@@ -80,18 +80,25 @@ class PivotView {
       (i === heads.length - 1 ? corner(1) : [h(doc, 'td', width > 1 ? { attrs: { colspan: String(width) } } : {})]).concat(cells))));
     const tbody = h(doc, 'tbody');
     const closed = [];
-    rows.forEach((r, i) => {
-      if (!r || typeof r !== 'object') { return; }
+    const bottom = tab && d.subtotalsAt === 'bottom';                                  // contract 1.7: a group's figures on a line under its rows (tabular), in tree order
+    const owed = [];                                                                   // the open groups whose figure line is still to come
+    const under = (next) => {
+      while (owed.length) {
+        const top = owed[owed.length - 1];
+        if (next && next.length > top.path.length && top.path.every((s, k) => s === next[k])) { return; }
+        owed.pop(); drawRow(top.r, top.i, 'under');
+      }
+    };
+    const drawRow = (r, i, mode) => {
       const path = list(r.path).map(String), depth = Math.max(0, path.length - 1), key = path.length ? path.join('\u0001') : String(i);
-      if (closed.some((p) => path.length > p.length && p.every((s, k) => s === path[k]))) { return; }
       const cells = list(r.cells), values = list(r.values), tots = totalsOf(r);
       for (let line = 0; line < (onRows ? M : 1); line++) {
-        const tr = h(doc, 'tr', { cls: r.group ? 'dv-group' : null, data: { depth: String(depth) }, style: { '--dv-depth': String(depth) } });
+        const tr = h(doc, 'tr', { cls: r.group ? 'dv-group' + (mode === 'under' ? ' dv-subtotal-line' : '') : null, data: { depth: String(depth) }, style: { '--dv-depth': String(depth) } });
         if (line === 0) {
           const head = h(doc, 'th', { attrs: Object.assign({ scope: 'row' }, onRows ? { rowspan: String(M) } : {}) });
-          if (r.group) {
+          if (r.group && mode !== 'under') {
             const open = this.open.has(key) ? this.open.get(key) : depth < expand;
-            if (!open) { closed.push(path); }
+            if (!open) { closed.push(path); } else if (bottom) { owed.push({ r, i, path }); mode = 'head'; }
             head.appendChild(tbtn(doc, { cls: 'dv-twisty', text: open ? '▾' : '▸', attrs: { type: 'button', 'aria-expanded': open ? 'true' : 'false',
               'aria-label': say(m, open ? 'collapseRow' : 'expandRow', { label: r.label || '' }) }, on: { click: () => { this.open.set(key, !open); this.draw(); } } }));
           }
@@ -107,8 +114,8 @@ class PivotView {
         const ms = onRows ? [line] : Array.from({ length: M }, (_, k) => k);
         for (let c = 0; c < nc; c++) {
           ms.forEach((k) => {
-            const at = c * M + k, td = h(doc, 'td', { cls: 'dv-num' }, [drawCell(ctx, cells[at], 'span')]);
-            this.markCell(td, cells[at], i * nc * M + at);                      // contract 1.2: a cell with a figure is a point-click mark
+            const at = c * M + k, td = h(doc, 'td', { cls: 'dv-num' }, mode === 'head' ? [] : [drawCell(ctx, cells[at], 'span')]);
+            if (mode !== 'head') { this.markCell(td, cells[at], i * nc * M + at); }                      // contract 1.2: a cell with a figure is a point-click mark
             const v = values[at];
             if (d.heat === true && typeof v === 'number' && isFinite(v) && hi > lo) {
               td.classList.add('dv-heat');
@@ -117,10 +124,18 @@ class PivotView {
             tr.appendChild(td);
           });
         }
-        if (withTotal) { ms.forEach((k) => tr.appendChild(h(doc, 'td', { cls: 'dv-num dv-total' }, [drawCell(ctx, tots.length > 1 ? tots[k] : tots[0], 'span')]))); }
+        if (withTotal) { ms.forEach((k) => tr.appendChild(h(doc, 'td', { cls: 'dv-num dv-total' }, mode === 'head' ? [] : [drawCell(ctx, tots.length > 1 ? tots[k] : tots[0], 'span')]))); }
         tbody.appendChild(tr);
       }
+    };
+    rows.forEach((r, i) => {
+      if (!r || typeof r !== 'object') { return; }
+      const path = list(r.path).map(String);
+      if (closed.some((p) => path.length > p.length && p.every((s, k) => s === path[k]))) { return; }
+      under(path);
+      drawRow(r, i, 'row');
     });
+    under(null);
     const tfoot = h(doc, 'tfoot');
     const foot = list(d.totals);
     if (foot.length) {
