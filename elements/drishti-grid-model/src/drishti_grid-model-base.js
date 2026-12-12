@@ -21,6 +21,7 @@ import { getValue } from './drishti_columns.js';
 import { PivotState, pivotLocal, serverRequest } from './drishti_pivot.js';
 import { pivotApplyUpdates, mergeAnswer, applyValueFilters } from './drishti_pivot-answer.js';
 import { toXlsx } from './drishti_export.js';
+import { rowHeightOf, themeStyle } from './drishti_grid-look.js';
 import { need } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The layouts a grid is drawn in (the visual shell; the model is the same). */
@@ -283,7 +284,31 @@ export class GridModelBase {
   setDensity(d) {
     if (!DENSITIES[d]) { throw new Error('no density ' + d + ' (' + Object.keys(DENSITIES).join(', ') + ')'); }
     this.density = d;
-    this.viewport.rowHeight = DENSITIES[d];
+    this.viewport.rowHeight = this.rowHeightPx || DENSITIES[d];
+    this.events.emit('changed', { what: 'state' });
+  }
+
+  /**
+   * Sets a row height of any size (16 to 160 px) in place of the density's, or null to go back to the density's (grid parity E38).
+   * @param {?number} px
+   * @returns {void}
+   */
+  setRowHeight(px) {
+    this.rowHeightPx = rowHeightOf(px);
+    this.viewport.rowHeight = this.rowHeightPx || DENSITIES[this.density];
+    this.events.emit('changed', { what: 'state' });
+  }
+
+  /**
+   * Sets theme parameters of this grid only (see THEME_PARAMETERS): the ones given change, a value of null or '' clears one. Throws on a problem.
+   * @param {Object<string, (string|number|null)>} params
+   * @returns {void}
+   */
+  setTheme(params) {
+    themeStyle(params);
+    const next = Object.assign({}, this.theme, params);
+    Object.keys(next).forEach((k) => { if (next[k] === null || next[k] === undefined || next[k] === '') { delete next[k]; } });
+    this.theme = next;
     this.events.emit('changed', { what: 'state' });
   }
 
@@ -326,7 +351,8 @@ export class GridModelBase {
     const rm = this.rowModel, grouped = rm.getOpen && rm.groupBy && rm.groupBy.length;
     return { version: 2, groupBy: grouped ? rm.groupBy.slice() : [], open: grouped ? rm.getOpen() : null, selected: this.selection.selectedIds(),
       ranges: this.selection.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })), columns: this.columns.getState(), sort: this.sortModel.slice(), filters: JSON.parse(JSON.stringify(this.filterModel)), wells: this.wells.getState(),
-      paging: rm.pager && rm.getPaging ? rm.getPaging() : null, pivot: this.pivotMode, pivotView: this.pivotMode ? this.pivotView() : null, pivotOptions: Object.assign({}, this.pivotExtra), layout: this.layout, density: this.density };
+      paging: rm.pager && rm.getPaging ? rm.getPaging() : null, pivot: this.pivotMode, pivotView: this.pivotMode ? this.pivotView() : null, pivotOptions: Object.assign({}, this.pivotExtra), layout: this.layout, density: this.density,
+      rowHeight: this.rowHeightPx, theme: Object.assign({}, this.theme) };
   }
 
   /**
@@ -338,6 +364,8 @@ export class GridModelBase {
     if (s.columns) { this.columns.setState(s.columns); }
     if (s.layout) { this.setLayout(s.layout); }
     if (s.density) { this.setDensity(s.density); }
+    if (s.rowHeight !== undefined) { this.setRowHeight(s.rowHeight); }
+    if (s.theme) { this.theme = {}; this.setTheme(s.theme); }
     if (s.sort) { this.setSortModel(s.sort); }
     if (s.groupBy && s.groupBy.length && this.rowModel.setOpen) { this.setRowGroups(s.groupBy); }
     if (s.open && this.rowModel.setOpen) { this.rowModel.setOpen(s.open); }

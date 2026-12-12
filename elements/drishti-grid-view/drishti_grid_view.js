@@ -128,6 +128,7 @@
   })();
   /* ---- src/drishti_grid-ui.js ---- */
   __m["src/drishti_grid-ui.js"] = (function () {
+    var classesFor = __lib("drishti-grid-model").classesFor;
     const VIEW_EVENTS = Object.freeze(['layoutChanged', 'densityChanged', 'menuOpened', 'menuAction', 'chartRequested', 'drillThrough',
       'viewSaved', 'measureSwitched', 'phoneChanged', 'explainShown', 'copied', 'cut', 'filled', 'exported', 'customizeChanged']);
     const PHONE_WIDTH = 640;
@@ -238,6 +239,7 @@
         c = Array.isArray(c) ? c : String(c || '').split(/\s+/);
         out.cls = c.filter((x) => /^[A-Za-z_][\w-]*$/.test(String(x))).join(' ');
       }
+      if (col.cellClassRules) { const rc = classesFor(col.cellClassRules, value, row, -1, true); if (rc) { out.cls += (out.cls ? ' ' : '') + rc; } }
       if (col.cellStyle) {
         const s = typeof col.cellStyle === 'function' ? col.cellStyle(value, row) : col.cellStyle;
         Object.keys(s || {}).forEach((k) => {
@@ -1040,7 +1042,7 @@
     var h = __lib("drishti-kernel").h, need = __lib("drishti-kernel").need, provided = __lib("drishti-kernel").provided;
     var stateBlock = __lib("drishti-values").stateBlock, showState = __lib("drishti-values").showState, chipList = __lib("drishti-values").chipList, isListValue = __lib("drishti-values").isListValue, isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip;
     var GridPointer = __m["src/drishti_grid-pointer.js"].GridPointer;
-    var DENSITIES = __lib("drishti-grid-model").DENSITIES;
+    var DENSITIES = __lib("drishti-grid-model").DENSITIES, classesFor = __lib("drishti-grid-model").classesFor;
     var getValue = __lib("drishti-grid-model").getValue, formatValue = __lib("drishti-grid-model").formatValue;
     var headerSpans = __m["src/drishti_grid-ui.js"].headerSpans, pivotColumnLabels = __m["src/drishti_grid-ui.js"].pivotColumnLabels, markGroups = __m["src/drishti_grid-ui.js"].markGroups, isTotalCell = __m["src/drishti_grid-ui.js"].isTotalCell, nonAdditiveNote = __m["src/drishti_grid-ui.js"].nonAdditiveNote, cfBackground = __m["src/drishti_grid-ui.js"].cfBackground, figureRange = __m["src/drishti_grid-ui.js"].figureRange, ruleFor = __m["src/drishti_grid-ui.js"].ruleFor, cellLook = __m["src/drishti_grid-ui.js"].cellLook;
     const CF_SCAN = 100000;
@@ -1190,7 +1192,8 @@
         const disp = v.displayColumns();
         const win = doc.defaultView, touch = !!(win && win.matchMedia && win.matchMedia('(pointer: coarse)').matches);
         const twisty = touch && !!(m.pivotMode || m.rowModel.treeData || (m.rowModel.groupBy && m.rowModel.groupBy.length));
-        const want = twisty ? Math.max(45, DENSITIES[m.density] || 28) : DENSITIES[m.density] || vp.rowHeight;
+        const base = m.rowHeightPx || DENSITIES[m.density];
+        const want = twisty ? Math.max(45, base || 28) : base || vp.rowHeight;
         if (vp.rowHeight !== want) { vp.rowHeight = want; }
         const rh = vp.rowHeight, hrh = touch ? Math.max(44, rh + 4) : rh + 4;   // a heading is a target a finger can hit on a touch screen (44 px)
         const sp = this.paneSpans(disp);
@@ -1440,6 +1443,7 @@
           if (rc) { row.className += ' ' + rc; }
           if (rd) { Object.keys(rd).forEach((k) => { if (rd[k] !== null && rd[k] !== undefined) { row.dataset[k] = String(rd[k]); } }); }
         }
+        if (o.rowClassRules && x.row && (x.kind === 'leaf' || x.tree)) { const rc = classesFor(o.rowClassRules, x.row, x.row, r); if (rc) { row.className += ' ' + rc; } }
         const rowKey = e ? 'p:' + e.key : x.kind === 'group' ? 'g:' + (x.path || x.keys || []).join('\u001f') : 'l:' + (x.id !== undefined ? x.id : r);
         const first = disp.all[0];
         if (x.kind === 'group' && !e && o.groupDisplay === 'wide' && first) {
@@ -1528,7 +1532,7 @@
         if (blank) { cls += ' dg-blank'; }
         const focused = k.focus && k.focus.row === r && k.focus.col === c;
         if (focused) { cls += ' dg-focus'; }
-        if ((col.cellClass || col.cellStyle) && !loading && (x.kind === 'leaf' || x.kind === 'group' || x.tree)) {
+        if ((col.cellClass || col.cellStyle || col.cellClassRules) && !loading && (x.kind === 'leaf' || x.kind === 'group' || x.tree)) {
           const look = cellLook(col, value, x.row || {});
           if (look.cls) { cls += ' ' + look.cls; }
           Object.assign(style, look.style);
@@ -2889,7 +2893,7 @@
   __m["src/drishti_grid-view.js"] = (function () {
     var announce = __lib("drishti-kernel").announce, need = __lib("drishti-kernel").need, provided = __lib("drishti-kernel").provided;
     var GridModel = __lib("drishti-grid-model").GridModel, parseTsv = __lib("drishti-grid-model").parseTsv;
-    var LAYOUTS = __lib("drishti-grid-model").LAYOUTS, DENSITIES = __lib("drishti-grid-model").DENSITIES;
+    var LAYOUTS = __lib("drishti-grid-model").LAYOUTS, DENSITIES = __lib("drishti-grid-model").DENSITIES, themeStyle = __lib("drishti-grid-model").themeStyle;
     var GridBody = __m["src/drishti_grid-body.js"].GridBody;
     var WellsView = __m["src/drishti_grid-wells-ui.js"].WellsView;
     var Menu = __m["src/drishti_grid-dom.js"].Menu, Notes = __m["src/drishti_grid-dom.js"].Notes;
@@ -2924,6 +2928,7 @@
         host.setAttribute('data-layout', this.model.layout);
         host.setAttribute('data-density', this.model.density);
         if (o.chrome === false) { host.setAttribute('data-chrome', 'none'); }
+        this.paintTheme();
         this.notes = new Notes(host, this.uid);
         this.wells = new WellsView(this);
         this.body = new GridBody(this);
@@ -2947,6 +2952,7 @@
           if (p.what === 'state') {
             this.host.setAttribute('data-layout', m.layout);
             this.host.setAttribute('data-density', m.density);
+            this.paintTheme();
           }
           this.body.schedule();
           this.statusSoon();
@@ -3075,6 +3081,14 @@
         this.refresh();
         this.emitView('layoutChanged', { layout: layout });
       }
+      paintTheme() {
+        const want = themeStyle(this.model.theme), st = this.host.style;
+        (this.themed || []).forEach((p) => { if (!(p in want)) { st.removeProperty(p); } });
+        Object.keys(want).forEach((p) => st.setProperty(p, want[p]));
+        this.themed = Object.keys(want);
+      }
+      setTheme(params) { this.model.setTheme(params); this.body.invalidate(); this.refresh(); }
+      setRowHeight(px) { this.model.setRowHeight(px); this.body.invalidate(); this.refresh(); }
       setDensity(density) {
         if (!DENSITIES[density]) { throw new Error('no density ' + density); }
         this.model.setDensity(density);

@@ -18,6 +18,7 @@
    (plain descriptions: an id, words, a key, checked or not, and why an item cannot be used), the terminal's command line (written from
    the wells and read back), the status bar's figures and the flash of a changed cell. The layouts (drishti_grid-view.js) draw these;
    Node tests them. */
+import { classesFor } from '../../drishti-grid-model/src/drishti_index.js';
 
 /** The view's own events (the engine's are GRID_EVENTS): dispatched on the element as drishti:<kebab-name> and on the grid's bus. */
 export const VIEW_EVENTS = Object.freeze(['layoutChanged', 'densityChanged', 'menuOpened', 'menuAction', 'chartRequested', 'drillThrough',
@@ -249,6 +250,7 @@ export function cellLook(col, value, row) {
     c = Array.isArray(c) ? c : String(c || '').split(/\s+/);
     out.cls = c.filter((x) => /^[A-Za-z_][\w-]*$/.test(String(x))).join(' ');
   }
+  if (col.cellClassRules) { const rc = classesFor(col.cellClassRules, value, row, -1, true); if (rc) { out.cls += (out.cls ? ' ' : '') + rc; } }
   if (col.cellStyle) {
     const s = typeof col.cellStyle === 'function' ? col.cellStyle(value, row) : col.cellStyle;
     Object.keys(s || {}).forEach((k) => {

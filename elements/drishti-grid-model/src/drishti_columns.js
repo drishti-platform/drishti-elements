@@ -64,6 +64,7 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {string} [unit] money, rate, pct, count: a rate or a percentage is never summed
  * @property {(string|function(*, Object): (string|string[]))} [cellClass] classes on a row's cell (letters, digits, - and _ only; others are
  *   dropped): a name, or a function of the value and the row
+ * @property {Object<string, (Function|Object|Array)>} [cellClassRules] class names to the rule that puts each on a row's cell: a function of the value and the row, or data ({op, value}, or {field, op, value} for another field of the row; a list for all, {any: [...]}, {not: rule})
  * @property {(Object|function(*, Object): Object)} [cellStyle] a row's cell's style, limited to colour, background, font weight and style,
  *   text alignment and decoration (anything else is dropped): an object, or a function of the value and the row
  * @property {(string|function(Object): string)} [link] a leaf's text as a link: an address with {FIELD} replaced by the row's value (encoded), or a

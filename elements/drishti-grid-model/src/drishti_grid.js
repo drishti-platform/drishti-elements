@@ -29,6 +29,7 @@ import { GridLive } from './drishti_grid-live.js';
 import { GridEditing } from './drishti_grid-edit.js';
 import { GridModelBase, LAYOUTS, DENSITIES } from './drishti_grid-model-base.js';
 import { rowModelFor } from './drishti_row-model.js';
+import { rowHeightOf, themeStyle } from './drishti_grid-look.js';
 import { cycleSort } from '../../drishti-values/src/drishti_index.js';
 import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
 
@@ -40,6 +41,9 @@ import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
  * @property {function(Object, number): string} [getRowId]
  * @property {('wells'|'panel'|'terminal')} [layout='wells']
  * @property {('comfortable'|'compact'|'terminal')} [density='compact']
+ * @property {number} [rowHeight] a row height of any size, 16 to 160 px, in place of the density's
+ * @property {Object<string, (string|number)>} [theme] this grid's theme parameters (spacing, headSpacing, fontSize, rowLine, columnLine, stripe, hover, headBackground, accent): each sets one CSS custom property on this grid only; changed with setTheme, no reload
+ * @property {Object<string, (Function|Object|Array)>} [rowClassRules] a class name to the rule that puts it on a leaf row: a function of the row and its place (a cell rule: of the value and the row), or data ({field, op, value}, a list for all, {any: [...]}, {not: rule}); a column's cellClassRules does the same for its cells
  * @property {function({view: Object}, AbortSignal, Object[]): Promise<Object>} [serverPivot] asks a server pivot (the body of the host's pivot query; the third argument: the rows in the page, for an inline pivot); needed for a pivot of server-side rows, for the non-additive
  *   totals of a local pivot, and for every pivot when clientAggregation is false
  * @property {boolean} [clientAggregation=true] false: the browser computes no figure (a server's policy): group
@@ -95,9 +99,14 @@ export class GridModel extends GridModelBase {
     this.columns = new ColumnModel(o.columns);
     this.layout = LAYOUTS.indexOf(o.layout) >= 0 ? o.layout : 'wells';
     this.density = DENSITIES[o.density] ? o.density : 'compact';
+    /** @type {?number} a row height of any size in px (E38), or null: the density's */
+    this.rowHeightPx = rowHeightOf(o.rowHeight);
+    /** @type {Object<string, (string|number)>} this grid's theme parameters (E38) */
+    this.theme = o.theme ? Object.assign({}, o.theme) : {};
+    themeStyle(this.theme);
     this.rowModel = rowModelFor(o, this.columns);
     this.serverSide = !!o.datasource;
-    this.viewport = new Viewport({ rowHeight: DENSITIES[this.density] });
+    this.viewport = new Viewport({ rowHeight: this.rowHeightPx || DENSITIES[this.density] });
     this.selection = new SelectionModel({ mode: o.rowSelection });
     this.wells = new WellsModel(this.columns);
     this.wells.serverFuncs = (o.serverFuncs || []).map((f) => (typeof f === 'string' ? { name: f, label: f } : { name: f.name, label: f.label || f.name }));

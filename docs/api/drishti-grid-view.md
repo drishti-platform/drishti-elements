@@ -18,7 +18,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 231,343 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 232,436 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -1199,6 +1199,26 @@ Changes the layout: 'wells', 'panel' or 'terminal'.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `layout` | `('wells'\|'panel'\|'terminal')` |  |
+
+Returns `void`.
+
+#### `Grid.setTheme(params)`
+
+Sets theme parameters of this grid only, with no reload (spacing, headSpacing, fontSize, rowLine, columnLine, stripe, hover, headBackground, accent; null clears one). Throws on a name or a value that is not allowed.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `params` | `Object&lt;string, (string\|number\|null)&gt;` |  |
+
+Returns `void`.
+
+#### `Grid.setRowHeight(px)`
+
+Sets a row height of any size (16 to 160 px) in place of the density's; null goes back to the density's.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `px` | `?number` |  |
 
 Returns `void`.
 
