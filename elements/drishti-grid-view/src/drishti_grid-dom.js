@@ -17,6 +17,7 @@
    items, headings, separators, an item with a field), the hover note and the short message at the grid's foot. The element maker and
    the placement are drishti-core's (h, placeAt), the one home of both. */
 import { h, placeAt } from '../../drishti-kernel/src/drishti_index.js';
+import { trItem } from './drishti_grid-words.js';
 
 let menuSeq = 0;
 
@@ -60,6 +61,8 @@ export class Menu {
     this.stack = null;
     const el = this.el = h(this.doc, 'div', { cls: this.o.className || 'dg-menu', attrs: { role: 'menu', id: 'dg-menu-' + (++menuSeq), 'aria-label': at.label || 'Menu', tabindex: '-1' } });
     if (at.theme) { ['data-density', 'data-layout'].forEach((a) => { if (at.theme.getAttribute(a)) { el.setAttribute(a, at.theme.getAttribute(a)); } }); }
+    const rt = at.theme && at.theme.querySelector ? at.theme.querySelector('.dg-root[dir]') : null;
+    if (rt && rt.getAttribute('dir') === 'rtl') { el.setAttribute('dir', 'rtl'); el.classList.add('dg-rtl'); }          // a menu of an RTL grid reads right to left too
     el.addEventListener('keydown', (e) => this.key(e));
     this.fill();
     (this.shadow || this.doc.body).appendChild(el);
@@ -76,7 +79,7 @@ export class Menu {
 
   /** @private draws the items */
   fill() {
-    const el = this.el, doc = this.doc, list = typeof this.items === 'function' ? this.items() : this.items;
+    const el = this.el, doc = this.doc, list = (typeof this.items === 'function' ? this.items() : this.items).map(trItem);
     el.textContent = '';
     list.forEach((it) => {
       if (it.sep) { el.appendChild(h(doc, 'div', { cls: 'dg-menu-sep', attrs: { role: 'separator' } })); return; }

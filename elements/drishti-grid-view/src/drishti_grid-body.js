@@ -330,7 +330,7 @@ export class GridBody extends GridPointer {
     vp.resize(Math.max(1, this.scroller.clientWidth), Math.max(rh, this.scroller.clientHeight - headH - footH));
     vp.setRowCount(m.rowCount());
     this.applyRuleHeights(rh);
-    vp.scrollTo(this.scroller.scrollTop, this.scroller.scrollLeft);
+    vp.scrollTo(this.scroller.scrollTop, Math.abs(this.scroller.scrollLeft));       // RTL: the browser counts scrollLeft from 0 down to a negative
     this.canvas.style.width = W + 'px';
     this.area.style.height = vp.scrollHeight() + 'px';
     this.head.style.height = headH + 'px';
@@ -443,8 +443,8 @@ export class GridBody extends GridPointer {
     const cellOf = (d) => {
       const num = d.col.type === 'number' && !d.col.rowHeader;
       const style = { width: d.width + 'px' };
-      if (d.pane === 'left') { style.left = disp.leftOffset[d.i] + 'px'; }
-      if (d.pane === 'right') { style.right = disp.rightOffset[d.i] + 'px'; }
+      if (d.pane === 'left') { style[this.view.rtl ? 'right' : 'left'] = disp.leftOffset[d.i] + 'px'; }
+      if (d.pane === 'right') { style[this.view.rtl ? 'left' : 'right'] = disp.rightOffset[d.i] + 'px'; }
       return h(doc, 'div', { cls: 'dg-cell dg-' + d.pane + (num ? ' dg-num dg-total' : ''), data: { c: String(d.i) }, style: style },
         [h(doc, 'span', { cls: 'dg-text', text: m.cellText(i, d.i) })]);
     };
@@ -500,8 +500,8 @@ export class GridBody extends GridPointer {
       for (let i = s.start; i <= s.end; i++) { if (byIndex[i]) { w += byIndex[i].width; } }
       const d = byIndex[s.start];
       const style = { width: w + 'px' };
-      if (pane === 'left') { style.left = offsetOf(s.start) + 'px'; }
-      if (pane === 'right') { style.right = rightOf(s.end) + 'px'; }
+      if (pane === 'left') { style[this.view.rtl ? 'right' : 'left'] = offsetOf(s.start) + 'px'; }
+      if (pane === 'right') { style[this.view.rtl ? 'left' : 'right'] = rightOf(s.end) + 'px'; }
       const cls = 'dg-hcell dg-' + pane + (leaf ? ' dg-leaf' : ' dg-hgroup') + (d && d.col.type === 'number' ? ' dg-num' : '') + (pane === 'right' && s.start === disp.right[0].i ? ' dg-edge' : '') + (d && this.model.filterModel[d.col.id] ? ' dg-hfiltered' : '');
       const cell = h(doc, 'div', { cls: cls, attrs: { role: 'columnheader', 'aria-colindex': String(s.start + 1), 'aria-colspan': s.end > s.start ? String(s.end - s.start + 1) : null }, data: { c: String(s.start) }, style: style });
       if (leaf && d) {
@@ -567,8 +567,8 @@ export class GridBody extends GridPointer {
     const cellOf = (d) => {
       const col = d.col, value = getValue(data, col), text = formatValue(value, col, data);
       const style = { width: d.width + 'px' };
-      if (d.pane === 'left') { style.left = disp.leftOffset[d.i] + 'px'; }
-      if (d.pane === 'right') { style.right = disp.rightOffset[d.i] + 'px'; }
+      if (d.pane === 'left') { style[this.view.rtl ? 'right' : 'left'] = disp.leftOffset[d.i] + 'px'; }
+      if (d.pane === 'right') { style[this.view.rtl ? 'left' : 'right'] = disp.rightOffset[d.i] + 'px'; }
       const extra = col.cellClass ? col.cellClass(value, data) : null;
       const cell = h(doc, 'div', { cls: 'dg-cell dg-' + d.pane + (col.type === 'number' ? ' dg-num' : '') + (extra ? ' ' + extra : ''),
         attrs: { role: 'gridcell', 'aria-colindex': String(d.i + 1) }, data: { pinned: String(k), c: String(d.i) }, style: style });
@@ -689,8 +689,8 @@ export class GridBody extends GridPointer {
   cellEl(r, x, d, k, disp) {
     const doc = this.doc, m = this.model, col = d.col, c = d.i;
     const style = { width: d.width + 'px' };
-    if (d.pane === 'left') { style.left = disp.leftOffset[c] + 'px'; }
-    if (d.pane === 'right') { style.right = disp.rightOffset[c] + 'px'; }
+    if (d.pane === 'left') { style[this.view.rtl ? 'right' : 'left'] = disp.leftOffset[c] + 'px'; }
+    if (d.pane === 'right') { style[this.view.rtl ? 'left' : 'right'] = disp.rightOffset[c] + 'px'; }
     const loading = x.kind === 'loading';
     const text = loading ? '' : m.cellText(r, c);
     const value = loading ? undefined : m.cellValue(r, c);
@@ -854,8 +854,8 @@ export class GridBody extends GridPointer {
     } else if (vp.scrollToRow(f.row) !== null) { this.scroller.scrollTop = vp.scrollTop; }
     const disp = this.view.displayColumns(), d = disp.byIndex[f.col];
     if (d && d.pane === 'center') {
-      const left = disp.offs[disp.center.indexOf(d)], vis = this.scroller.clientWidth - disp.leftW - disp.rightW, sl = this.scroller.scrollLeft;
-      if (left < sl) { this.scroller.scrollLeft = left; } else if (left + d.width > sl + vis) { this.scroller.scrollLeft = left + d.width - vis; }
+      const left = disp.offs[disp.center.indexOf(d)], vis = this.scroller.clientWidth - disp.leftW - disp.rightW, sg = this.view.rtl ? -1 : 1, sl = this.scroller.scrollLeft * sg;
+      if (left < sl) { this.scroller.scrollLeft = left * sg; } else if (left + d.width > sl + vis) { this.scroller.scrollLeft = (left + d.width - vis) * sg; }
     }
   }
 

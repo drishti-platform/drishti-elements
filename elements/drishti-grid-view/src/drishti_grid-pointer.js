@@ -112,7 +112,7 @@ export class GridPointer {
     e.preventDefault();
     e.stopPropagation();
     const x0 = e.clientX, w0 = d.width, win = this.doc.defaultView;
-    const move = (ev) => { this.view.setColumnWidth(d, Math.max(40, w0 + ev.clientX - x0)); this.resized = true; };
+    const move = (ev) => { this.view.setColumnWidth(d, Math.max(40, w0 + (this.view.rtl ? x0 - ev.clientX : ev.clientX - x0))); this.resized = true; };
     const up = () => { win.removeEventListener('pointermove', move); win.removeEventListener('pointerup', up); };
     win.addEventListener('pointermove', move);
     win.addEventListener('pointerup', up);
