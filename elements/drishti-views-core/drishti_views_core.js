@@ -1014,6 +1014,7 @@
         this.panel = null;
         this.draw(panel);
       }
+      plot() { return this.body.querySelector('[data-dv-plot]'); }
       level(n) { this.lv = n; this.tag(); }
       tag() {
         const t = this.title, none = this.panel && !this.panel.title, tag = none ? 'span' : 'h' + Math.min(6, this.lv || this.ctx.hl || 3);

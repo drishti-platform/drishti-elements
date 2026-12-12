@@ -102,7 +102,7 @@ export class PanelBrush {
 
   /** @private a chart: an overlay over the drawing (keys always; the mouse and touch for a range or a rectangle) */
   syncCanvas(spec) {
-    const body = this.frame.body, el = body.querySelector('.dv-chart');
+    const body = this.frame.body, el = typeof this.frame.plot === 'function' ? this.frame.plot() : body.querySelector('[data-dv-plot]');   // the frame knows its plot (no drawer's class is read here)
     if (!el) { return; }
     const box = el.parentNode;
     if (!this.overlay || this.overlay.parentNode !== box || this.chartEl !== el) {

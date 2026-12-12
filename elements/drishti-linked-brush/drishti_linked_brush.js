@@ -234,7 +234,7 @@
       }
       chartOf(el) { const win = this.doc.defaultView, E = win && win.echarts; return E && E.getInstanceByDom ? E.getInstanceByDom(el) : null; }
       syncCanvas(spec) {
-        const body = this.frame.body, el = body.querySelector('.dv-chart');
+        const body = this.frame.body, el = typeof this.frame.plot === 'function' ? this.frame.plot() : body.querySelector('[data-dv-plot]');   // the frame knows its plot (no drawer's class is read here)
         if (!el) { return; }
         const box = el.parentNode;
         if (!this.overlay || this.overlay.parentNode !== box || this.chartEl !== el) {

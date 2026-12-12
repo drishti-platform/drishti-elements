@@ -1,0 +1,3 @@
+elements/drishti-views-kinds/drishti_views_kinds.js   # i10b Q8: charts carry data-dv-plot (the frame answers plot() for the linked brush); the census pages that draw a chart gain the attribute
+elements/drishti-views-core/drishti_views_core.js   # i10b Q8: PanelFrame.plot()
+elements/drishti-linked-brush/drishti_linked_brush.js   # i10b Q8: the brush asks the frame for its plot
