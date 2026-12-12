@@ -19,6 +19,8 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 3.9.0 (unreleased)
 
+**Budget of the `makers` part: 61,000 bytes (was 59,000).** The merged 3D surface and rows-view work ships it at 59,252 bytes; policy: shipped size + 2%, rounded up to 1,000.
+
 **The surface's 3D button draws, and no failure is swallowed.** A view painted without a `gl` option (the console's way) never loaded the 3D engine, so 3D fell back to the heatmap without a word. drishti-views now loads the vendored ECharts GL itself; where it cannot (no WebGL), the panel says why under the chart and shows the heatmap. Every `.catch(() => undefined)` in the sources now shows a message on its panel or carries a one-line `silent:` reason; a guard test keeps it so.
 
 **Grid: "Is in a list" / "Is not in a list".** The column menu of a grid (not a pivot, not a list column) gains two items: type values separated by commas, or paste a column (new lines, tabs and semicolons separate values; a value in double quotes keeps its commas; a value is kept once). The filter is the set filter that already travels everywhere (`{type: 'set', values}` / `{type: 'set', excluded}`): the grid's own rows, `toRdpFilter` (`in`, or `!in`), the server's blocks. New: `parseValueList` (drishti-grid-view). The menu's one-line field turns a pasted column's line breaks into commas (`input.lines`).
