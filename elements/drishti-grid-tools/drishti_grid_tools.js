@@ -283,6 +283,104 @@
     }
     return { "rowSpanOf": rowSpanOf, "spanCovering": spanCovering, "attach": attach };
   })();
+  /* ---- src/drishti_tools-align.js ---- */
+  __m["src/drishti_tools-align.js"] = (function () {
+    function alignGrids(views, o) {
+      const opt = o || {}, list = (views || []).filter(Boolean), what = opt.what || ['width', 'order', 'pinned', 'visible'];
+      const offs = [];
+      let busy = false;
+      const carry = (from, fn) => { if (busy) { return; } busy = true; try { list.forEach((v) => { if (v !== from) { fn(v.model.columns); } }); } finally { busy = false; } };
+      const has = (cols, id) => !!cols.get(id);
+      list.forEach((v) => {
+        const m = v.model, on = (name, fn) => { offs.push(m.on(name, fn)); };
+        if (what.indexOf('width') >= 0) { on('columnResized', (p) => carry(v, (cols) => { if (has(cols, p.colId) && cols.get(p.colId).width !== p.width) { cols.setWidth(p.colId, p.width); } })); }
+        if (what.indexOf('order') >= 0) {
+          on('columnMoved', (p) => { const at = m.columns.cols.findIndex((c) => c.id === p.colId); carry(v, (cols) => { if (has(cols, p.colId) && at >= 0 && cols.cols.findIndex((c) => c.id === p.colId) !== at) { cols.move(p.colId, at); } }); });
+        }
+        if (what.indexOf('pinned') >= 0) { on('columnPinned', (p) => carry(v, (cols) => { if (has(cols, p.colId) && (cols.get(p.colId).pinned || null) !== (p.pinned || null)) { cols.pin(p.colId, p.pinned || null); } })); }
+        if (what.indexOf('visible') >= 0) { on('columnVisible', (p) => carry(v, (cols) => { if (has(cols, p.colId) && !cols.get(p.colId).hidden !== !!p.visible) { cols.setVisible(p.colId, !!p.visible); } })); }
+        if (opt.scroll !== false && v.body && v.body.scroller) {
+          const sc = v.body.scroller, fn = () => {
+            if (busy) { return; }
+            busy = true;
+            try { list.forEach((w) => { if (w !== v && w.body && w.body.scroller && w.body.scroller.scrollLeft !== sc.scrollLeft) { w.body.scroller.scrollLeft = sc.scrollLeft; } }); } finally { busy = false; }
+          };
+          sc.addEventListener('scroll', fn, { passive: true });
+          offs.push(() => sc.removeEventListener('scroll', fn));
+        }
+      });
+      return { views: list, release: () => { offs.splice(0).forEach((f) => { if (typeof f === 'function') { f(); } }); } };
+    }
+    return { "alignGrids": alignGrids };
+  })();
+  /* ---- src/drishti_tools-frameworks.js ---- */
+  __m["src/drishti_tools-frameworks.js"] = (function () {
+    function eventName(name) { return 'drishti:' + String(name).replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()); }
+    function propEvent(prop) {
+      const m = /^on([A-Z]\w*)$/.exec(prop);
+      return m ? m[1].charAt(0).toLowerCase() + m[1].slice(1) : null;
+    }
+    function bindGrid(el, s) {
+      let cur = { on: {} }, listeners = {};
+      const apply = (next) => {
+        const st = next || {};
+        if (st.layout && el.getAttribute('layout') !== st.layout) { el.setAttribute('layout', st.layout); }
+        if (st.density && el.getAttribute('density') !== st.density) { el.setAttribute('density', st.density); }
+        if (st.options && st.options !== cur.options) { el.options = st.options; }
+        Object.keys(listeners).forEach((n) => { el.removeEventListener(eventName(n), listeners[n]); });
+        listeners = {};
+        const on = st.on || {};
+        Object.keys(on).forEach((n) => { if (typeof on[n] === 'function') { listeners[n] = (e) => on[n](e.detail, e); el.addEventListener(eventName(n), listeners[n]); } });
+        cur = { options: st.options || cur.options, on: on };
+      };
+      apply(s);
+      return { set: apply, release: () => { apply({ on: {} }); } };
+    }
+    function reactGrid(React) {
+      return React.forwardRef(function DrishtiGrid(props, ref) {
+        const el = React.useRef(null), binding = React.useRef(null);
+        React.useImperativeHandle(ref, () => el.current, []);
+        React.useEffect(() => { binding.current = bindGrid(el.current, {}); return () => { binding.current.release(); binding.current = null; }; }, []);
+        React.useEffect(() => {
+          if (!binding.current) { return; }
+          const on = {};
+          Object.keys(props).forEach((k) => { const n = propEvent(k); if (n) { on[n] = props[k]; } });
+          binding.current.set({ options: props.options, layout: props.layout, density: props.density, on: on });
+        });
+        return React.createElement('drishti-grid', { ref: el, class: props.className, style: props.style });
+      });
+    }
+    function vueGrid(Vue, events) {
+      const names = (events || []).slice();
+      return Vue.defineComponent({
+        name: 'DrishtiGrid',
+        props: { options: Object, layout: String, density: String },
+        emits: names.map((n) => n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())),
+        setup(props, ctx) {
+          const el = Vue.ref(null);
+          let binding = null;
+          const state = () => {
+            const on = {};
+            names.forEach((n) => { on[n] = (d) => ctx.emit(n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), d); });
+            return { options: props.options, layout: props.layout, density: props.density, on: on };
+          };
+          Vue.onMounted(() => { binding = bindGrid(el.value, state()); });
+          Vue.onBeforeUnmount(() => { if (binding) { binding.release(); binding = null; } });
+          Vue.watch(() => [props.options, props.layout, props.density], () => { if (binding) { binding.set(state()); } });
+          ctx.expose({ element: () => el.value, grid: () => (el.value ? el.value.grid : null) });
+          return () => Vue.h('drishti-grid', { ref: el });
+        }
+      });
+    }
+    function angularGrid(el, zoneRun) {
+      const b = bindGrid(el, {}), run = typeof zoneRun === 'function' ? zoneRun : (f) => f();
+      return {
+        set: (s) => { const on = {}; Object.keys((s && s.on) || {}).forEach((n) => { on[n] = (d, e) => run(() => s.on[n](d, e)); }); b.set(Object.assign({}, s, { on: on })); },
+        release: b.release
+      };
+    }
+    return { "eventName": eventName, "propEvent": propEvent, "bindGrid": bindGrid, "reactGrid": reactGrid, "vueGrid": vueGrid, "angularGrid": angularGrid };
+  })();
   /* ---- src/drishti_tools-advanced.js ---- */
   __m["src/drishti_tools-advanced.js"] = (function () {
     var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, openDialog = __lib("drishti-kernel").openDialog;
@@ -391,13 +489,17 @@
     var attachBatch = __m["src/drishti_tools-batch.js"].attachBatch, batchWords = __m["src/drishti_tools-batch.js"].batchWords;
     var openSetFilter = __m["src/drishti_tools-setfilter.js"].openSetFilter, keptBy = __m["src/drishti_tools-setfilter.js"].keptBy, setFilterOf = __m["src/drishti_tools-setfilter.js"].setFilterOf;
     var attachSpans = __m["src/drishti_tools-spans.js"].attach, rowSpanOf = __m["src/drishti_tools-spans.js"].rowSpanOf, spanCovering = __m["src/drishti_tools-spans.js"].spanCovering;
+    var alignGrids = __m["src/drishti_tools-align.js"].alignGrids;
+    var eventName = __m["src/drishti_tools-frameworks.js"].eventName, propEvent = __m["src/drishti_tools-frameworks.js"].propEvent, bindGrid = __m["src/drishti_tools-frameworks.js"].bindGrid, reactGrid = __m["src/drishti_tools-frameworks.js"].reactGrid, vueGrid = __m["src/drishti_tools-frameworks.js"].vueGrid, angularGrid = __m["src/drishti_tools-frameworks.js"].angularGrid;
     var openAdvancedFilter = __m["src/drishti_tools-advanced.js"].openAdvancedFilter;
     provide('grid.tools', 'find', Object.freeze({ attachFind: attachFind }));
     provide('grid.tools', 'batch', Object.freeze({ attachBatch: attachBatch, batchWords: batchWords }));
     provide('grid.tools', 'setfilter', Object.freeze({ openSetFilter: openSetFilter, keptBy: keptBy, setFilterOf: setFilterOf }));
     provide('grid.tools', 'advanced', Object.freeze({ openAdvancedFilter: openAdvancedFilter }));
     provide('grid.tools', 'spans', Object.freeze({ attach: attachSpans, rowSpanOf: rowSpanOf, spanCovering: spanCovering }));
-    return { "attachFind": __m["src/drishti_tools-find.js"].attachFind, "attachBatch": __m["src/drishti_tools-batch.js"].attachBatch, "batchWords": __m["src/drishti_tools-batch.js"].batchWords, "openSetFilter": __m["src/drishti_tools-setfilter.js"].openSetFilter, "keptBy": __m["src/drishti_tools-setfilter.js"].keptBy, "setFilterOf": __m["src/drishti_tools-setfilter.js"].setFilterOf, "attachSpans": __m["src/drishti_tools-spans.js"].attach, "rowSpanOf": __m["src/drishti_tools-spans.js"].rowSpanOf, "spanCovering": __m["src/drishti_tools-spans.js"].spanCovering, "openAdvancedFilter": __m["src/drishti_tools-advanced.js"].openAdvancedFilter };
+    provide('grid.tools', 'align', Object.freeze({ alignGrids: alignGrids }));
+    provide('grid.tools', 'frameworks', Object.freeze({ eventName: eventName, propEvent: propEvent, bindGrid: bindGrid, reactGrid: reactGrid, vueGrid: vueGrid, angularGrid: angularGrid }));
+    return { "attachFind": __m["src/drishti_tools-find.js"].attachFind, "attachBatch": __m["src/drishti_tools-batch.js"].attachBatch, "batchWords": __m["src/drishti_tools-batch.js"].batchWords, "openSetFilter": __m["src/drishti_tools-setfilter.js"].openSetFilter, "keptBy": __m["src/drishti_tools-setfilter.js"].keptBy, "setFilterOf": __m["src/drishti_tools-setfilter.js"].setFilterOf, "attachSpans": __m["src/drishti_tools-spans.js"].attach, "rowSpanOf": __m["src/drishti_tools-spans.js"].rowSpanOf, "spanCovering": __m["src/drishti_tools-spans.js"].spanCovering, "alignGrids": __m["src/drishti_tools-align.js"].alignGrids, "eventName": __m["src/drishti_tools-frameworks.js"].eventName, "propEvent": __m["src/drishti_tools-frameworks.js"].propEvent, "bindGrid": __m["src/drishti_tools-frameworks.js"].bindGrid, "reactGrid": __m["src/drishti_tools-frameworks.js"].reactGrid, "vueGrid": __m["src/drishti_tools-frameworks.js"].vueGrid, "angularGrid": __m["src/drishti_tools-frameworks.js"].angularGrid, "openAdvancedFilter": __m["src/drishti_tools-advanced.js"].openAdvancedFilter };
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-tools", version: "4.0.0" }, __m["src/drishti_index.js"]));
 });

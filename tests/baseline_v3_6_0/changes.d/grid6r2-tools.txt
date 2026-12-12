@@ -3,3 +3,4 @@ elements/drishti-grid/src/drishti_grid-actions.js   # i10b grid6 r2: the set fil
 elements/drishti-grid/src/drishti_columns.js   # i10b grid6 r2 E34: ColumnDef documents rowSpan
 elements/drishti-grid-ag/src/drishti_grid-ag.js   # i10b grid6 r2 E42: locks, tooltipField, rowSpan, rowDrag mapped
 elements/drishti-grid/src/drishti_grid-ag-map.js   # i10b grid6 r2 E42: AG_MAPPING rows, unsupported lists
+elements/drishti-grid/src/drishti_grid-view.js   # i10b grid6 r2 E40: option alignedGrids

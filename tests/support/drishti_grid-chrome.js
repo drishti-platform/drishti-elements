@@ -63,6 +63,12 @@
       h.tree = t.grid;
     }
   }
+  if (feature === 'align') {
+    var low = document.createElement('drishti-grid'); low.id = 'low'; document.getElementById('stage').appendChild(low);
+    low.options = { columns: cols.map(function (c) { return Object.assign({}, c, { lockPosition: false, lockPinned: false, movable: true }); }), rows: rows.slice(0, 6), getRowId: function (r) { return r.ID; }, layout: 'terminal', density: 'compact', label: 'Totals', checkboxes: false };
+    h.other = low.grid;
+    o.alignedGrids = [low.grid];
+  }
   el.options = o;
   h.grid = el.grid;
   h.ready = true;

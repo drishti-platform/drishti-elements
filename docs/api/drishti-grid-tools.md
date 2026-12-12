@@ -18,12 +18,12 @@
 
 The grid's optional tools, moved out of the view: find in the grid, the batch editing bar, the set filter panel and the advanced filter builder; a lazy part the grid asks for the first time each is used
 
-Bundle `elements/drishti-grid-tools/drishti_grid_tools.js`, global `Drishti.elements.grid_tools`, declarations `elements/drishti-grid-tools/drishti-grid-tools.d.ts`; layer 3, stability stable, since 4.0.0, bundle 28,794 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-tools/drishti_grid_tools.js`, global `Drishti.elements.grid_tools`, declarations `elements/drishti-grid-tools/drishti-grid-tools.d.ts`; layer 3, stability stable, since 4.0.0, bundle 36,070 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-grid-model`](drishti-grid-model.md) |
-| Provides | `grid.tools`: `find`, `batch`, `setfilter`, `advanced`, `spans` |
+| Provides | `grid.tools`: `find`, `batch`, `setfilter`, `advanced`, `spans`, `align`, `frameworks` |
 
 ## drishti_tools-find.js
 
@@ -131,6 +131,84 @@ Where the span that covers a row starts, and its length.
 | `lo` | `number` | the first row to look at |
 
 Returns `{start: number, span: number}`: start === r with span 1 when no span covers it.
+
+## drishti_tools-align.js
+
+### `alignGrids(views, o)`
+
+Keeps the columns of grids in step.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `views` | `Object[]` | two or more Grids |
+| `[o]` | `{scroll: (boolean\|undefined), what: (string[]\|undefined)}` | scroll: follow the horizontal scroll (default true); what: a part of ['width', 'order', 'pinned', 'visible'] (default all four) |
+
+Returns `{release: function(): void, views: Object[]}`.
+
+## drishti_tools-frameworks.js
+
+### `eventName(name)`
+
+The DOM event of a grid event name (cellClicked: drishti:cell-clicked).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `string`.
+
+### `propEvent(prop)`
+
+The grid event a React prop stands for (onCellClicked: cellClicked).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `prop` | `string` |  |
+
+Returns `?string`: the event name, or null when the prop is no event handler.
+
+### `bindGrid(el, s)`
+
+Binds &lt;drishti-grid&gt; to options, attributes and event handlers (the one place the three adapters share).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `HTMLElement` | the &lt;drishti-grid&gt; element |
+| `[s]` | `{options: Object, layout: string, density: string, on: Object&lt;string, Function&gt;}` | the state to show |
+
+Returns `{set: function(Object): void, release: function(): void}`: set(state) applies a changed state (listeners are swapped, options are set only when they changed).
+
+### `reactGrid(React)`
+
+The React component: reactGrid(React) gives a function component taking options, layout, density, className, style and onCellClicked, onSelectionChanged ... (every on + grid event name); a ref gives the &lt;drishti-grid&gt; element (its .grid once drishti:ready fired).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `React` | `{createElement: Function, forwardRef: Function, useRef: Function, useEffect: Function, useImperativeHandle: Function}` |  |
+
+Returns `Function`.
+
+### `vueGrid(Vue, events)`
+
+The Vue 3 component: vueGrid(Vue) gives a component with props options, layout, density; it re-emits every grid event under its kebab name (@cell-clicked) with the event's detail.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `Vue` | `{defineComponent: Function, h: Function, ref: Function, onMounted: Function, onBeforeUnmount: Function, watch: Function}` |  |
+| `events` | `string[]` | the grid event names to re-emit (GRID_EVENTS and VIEW_EVENTS are a good list) |
+
+Returns `Object`.
+
+### `angularGrid(el, zoneRun)`
+
+The Angular binding: an Angular directive cannot be written without Angular's decorators, so this gives the function the application's own directive calls: angularGrid(elementRef.nativeElement, zoneRun) returns {set(state), release()}. In a standalone component: add CUSTOM_ELEMENTS_SCHEMA, put &lt;drishti-grid #g&gt;&lt;/drishti-grid&gt; in the template and call set in ngAfterViewInit and ngOnChanges; zoneRun wraps each handler (NgZone.run) when given.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `el` | `HTMLElement` |  |
+| `[zoneRun]` | `function(Function): *` |  |
+
+Returns `{set: function(Object): void, release: function(): void}`.
 
 ## drishti_tools-advanced.js
 

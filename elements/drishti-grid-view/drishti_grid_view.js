@@ -3180,6 +3180,7 @@
         if (o.headingDrag || o.groupWell) { need('grid.headings', 'headings').then((p) => p.attach(this), () => {}); }
         if (o.sideBar) { need('grid.chrome', 'sidebar').then((p) => p.attach(this), () => {}); }
         if ((o.columns || []).some((c) => c.rowSpan !== undefined && c.rowSpan !== null)) { this.tool('spans', (p) => p.attach(this)); }
+        if (o.alignedGrids && o.alignedGrids.length) { this.tool('align', (p) => p.alignGrids([this].concat(o.alignedGrids))); }
         if (o.rowDrag) { need('grid.chrome', 'rowdrag').then((p) => p.attach(this), () => {}); }
         if (o.statusPanels || o.menuItems || o.cellNotes || o.pinRows || o.overlay || (o.columns || []).some((c) => c.tooltip || c.tooltipField || c.headerTooltip)) { need('grid.chrome', 'extras').then((p) => p.attach(this), () => {}); }
         if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }

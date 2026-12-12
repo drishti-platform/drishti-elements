@@ -369,3 +369,26 @@ def test_a_cell_takes_the_rows_below_it_and_a_span_cut_by_the_scroll_is_continue
                 assert seen
                 assert pg.errors == [], pg.errors
     browsers.run(go(), timeout=180)
+
+
+def test_aligned_grids_keep_widths_pins_and_scroll_together(browsers):
+    async def go():
+        async with browsers.page(420, 700, route=router()) as pg:
+            await opened(pg, "?feature=align&theme=simple")
+            await pg.wait_for_function("() => window.__harness.other && window.__harness.grid.model.columns.get('QTY')")
+            await pg.evaluate(SETTLE)
+            # a width set in the first grid shows in the second, and the second's pin goes back
+            await pg.evaluate("() => { window.__harness.grid.model.columns.setWidth('QTY', 150); }")
+            w = await pg.evaluate("() => window.__harness.other.model.columns.get('QTY').width")
+            assert w == 150, w
+            await pg.evaluate("() => { window.__harness.other.model.columns.pin('BOOK', 'left'); }")
+            assert await pg.evaluate("() => window.__harness.grid.model.columns.get('BOOK').pinned") == "left"
+            # horizontal scroll follows, both ways
+            await pg.evaluate("() => { window.__harness.grid.body.scroller.scrollLeft = 120; }")
+            await pg.wait_for_function("() => window.__harness.other.body.scroller.scrollLeft > 0")
+            left = await pg.evaluate("() => [window.__harness.grid.body.scroller.scrollLeft, window.__harness.other.body.scroller.scrollLeft]")
+            assert abs(left[0] - left[1]) <= 1, left
+            await pg.evaluate("() => { window.__harness.other.body.scroller.scrollLeft = 30; }")
+            await pg.wait_for_function("() => Math.abs(window.__harness.grid.body.scroller.scrollLeft - 30) <= 1")
+            assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=120)
