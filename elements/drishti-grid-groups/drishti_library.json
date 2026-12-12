@@ -1,0 +1,20 @@
+{
+  "name": "drishti-grid-groups",
+  "title": "The group display of a grouped grid: sticky group rows (the group rows above the first row in view, one per level, kept under the headings; the grid's own rows, no figure computed here), a lazy part loaded by a grid whose stickyGroups option is on",
+  "summary": "Sticky group rows of a grouped grid (a lazy part)",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "css": [],
+  "budget": {
+    "js": 6000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 4,
+  "provides": {
+    "grid.band": [
+      "groups"
+    ]
+  },
+  "since": "3.9.0"
+}

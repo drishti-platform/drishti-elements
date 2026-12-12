@@ -339,7 +339,7 @@ def test_the_index_carries_each_librarys_hashes_layer_and_registry(built):
         own = {p: b for p, b in files.items() if p.startswith(f"elements/{lib}/")}
         assert e["files"] == len(own) and e["bytes"] == sum(map(len, own.values())) and e["digest"] == dist.library_digest(files, lib)["digest"], lib
         assert e["layer"] == layers[lib] and all(layers[r] < e["layer"] for r in e["requires"]), lib
-        assert e["stability"] == "stable" and (("since" not in e) if lib in old or lib == "drishti-designer" else e["since"] == {"drishti-grid-server": "3.8.0", "drishti-linked": "3.9.0", "drishti-linked-brush": "3.9.0", "drishti-linked-chips": "3.9.0", "drishti-linked-live": "3.9.0"}.get(lib, "3.7.0")), lib
+        assert e["stability"] == "stable" and (("since" not in e) if lib in old or lib == "drishti-designer" else e["since"] == {"drishti-grid-server": "3.8.0", "drishti-linked": "3.9.0", "drishti-linked-brush": "3.9.0", "drishti-linked-chips": "3.9.0", "drishti-linked-live": "3.9.0", "drishti-grid-groups": "3.9.0"}.get(lib, "3.7.0")), lib
         for key in ("uses", "needs", "provides"):
             assert e[key] == (TRAIN.libs[lib].get(key) or ({} if key == "provides" else [])), (lib, key)
     assert man["libraries"]["drishti-tree-grid"]["provides"] == {"tree.layout": ["grid"]}
