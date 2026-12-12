@@ -126,3 +126,61 @@ def test_phone_width_and_no_option_means_no_change(browsers):
             assert await pg.evaluate(STICKY) == []
             assert await pg.evaluate("() => document.querySelectorAll('.dg-foot, .dg-sticky').length") == 0         # a grid without the options is as it was
     browsers.run(go(), timeout=120)
+
+
+def test_footers_wide_group_rows_and_the_grand_row_in_both_simple_themes(browsers):
+    async def go():
+        for theme in ("simple", "simple-dark"):
+            async with browsers.page(1000, 600, route=router()) as pg:
+                await opened(pg, "?theme=" + theme + "&footers=1&display=wide&grand=bottom")
+                wide = await pg.evaluate("() => { const r = document.querySelector('.dg-k-group.dg-wide-row'); const c = r.querySelectorAll('.dg-cell'); return [c.length, c[0].getBoundingClientRect().width, r.getBoundingClientRect().width, c[0].textContent]; }")
+                assert wide[0] == 1 and wide[1] >= wide[2] - 2 and "Rates" in wide[3], wide
+                await scroll_to(pg, 20)
+                foot = await pg.evaluate("() => { const r = document.querySelector('.dg-k-footer'); return r ? Array.from(r.querySelectorAll('.dg-cell')).map((e) => e.textContent) : null; }")
+                assert foot and foot[0].startswith("Total Rates book 1") and foot[-1].replace(",", "") == "2410", foot      # 20 x (100 + 10) + (1..20) = 2410: the book's own figure
+                grand = await pg.evaluate("() => Array.from(document.querySelectorAll('.dg-foot .dg-grand .dg-cell')).map((e) => e.textContent)")
+                assert grand and grand[0] == "Total" and grand[-1].replace(",", "") == "424242", grand            # the server's figure, never summed
+                look = await pg.evaluate("() => [getComputedStyle(document.querySelector('.dg-k-footer .dg-cell')).fontWeight, getComputedStyle(document.querySelector('.dg-grand .dg-cell')).fontWeight]")
+                assert int(look[0]) >= 600 and int(look[1]) >= 600, look
+                assert pg.errors == [], pg.errors
+                assert await pg.evaluate("window.__csp") == []
+    browsers.run(go(), timeout=180)
+
+
+def test_keys_over_footers_and_the_phone(browsers):
+    async def go():
+        async with browsers.page(390, 700, route=router()) as pg:
+            await opened(pg, "?footers=1&display=wide&grand=top")
+            await pg.focus(".dg-scroll")
+            for _ in range(4):
+                await pg.keyboard.press("ArrowDown")
+            await pg.evaluate(SETTLE)
+            f = await pg.evaluate("() => window.__harness.grid.model.navigator.focus.row")
+            assert f >= 1
+            top = await pg.evaluate("() => document.querySelector('.dg-head .dg-grand') !== null")
+            assert top is True
+            ov = await pg.evaluate("() => document.querySelector('.dg-scroll').scrollWidth - document.querySelector('.dg-scroll').clientWidth")
+            assert ov >= 0
+            assert pg.errors == [], pg.errors
+        async with browsers.page(1000, 600, route=router()) as pg:
+            await opened(pg)
+            assert await pg.evaluate("() => document.querySelectorAll('.dg-k-footer, .dg-wide-row, .dg-grand').length") == 0      # the options off: as it was
+    browsers.run(go(), timeout=120)
+
+
+def test_state_two_brings_back_the_open_groups_and_the_scroll_in_both_themes_and_on_a_phone(browsers):
+    async def go():
+        for theme, width in (("simple", 1000), ("simple-dark", 1000), ("simple", 390)):
+            async with browsers.page(width, 600, route=router()) as pg:
+                await opened(pg, "?sticky=0&theme=" + theme)
+                await pg.evaluate("() => { const g = window.__harness.grid; g.model.rowModel.setExpanded(['FX'], false); }")
+                await scroll_to(pg, 30)
+                before = await pg.evaluate("() => { const g = window.__harness.grid, s = document.querySelector('.dg-scroll'); window.__st = JSON.parse(JSON.stringify(g.getState())); return [g.model.rowCount(), s.scrollTop, window.__st.version, window.__st.open.toggled.length]; }")
+                assert before[2] == 2 and before[3] == 1, before
+                await pg.evaluate("() => { const g = window.__harness.grid; g.model.rowModel.expandToLevel(0); document.querySelector('.dg-scroll').scrollTop = 0; }")
+                await pg.evaluate("() => window.__harness.grid.setState(window.__st)")
+                await pg.evaluate(SETTLE)
+                after = await pg.evaluate("() => [window.__harness.grid.model.rowCount(), document.querySelector('.dg-scroll').scrollTop]")
+                assert after[0] == before[0] and abs(after[1] - before[1]) < 2, (before, after)
+                assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=180)
