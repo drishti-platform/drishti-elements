@@ -34,6 +34,7 @@ def test_typing_in_the_floating_row_filters_and_marks_and_clear_all_clears(brows
             await pg.wait_for_function("() => (%s).rowCount() === 2" % M)
             await pg.locator("#fl .dg-fclear").click()
             await pg.wait_for_function("() => (%s).rowCount() === 12" % M)
+            await pg.wait_for_function("() => document.querySelectorAll('#fl .dg-hfiltered').length === 0")      # the heading marks repaint after the rows: wait on them
             assert await pg.locator("#fl .dg-hfiltered").count() == 0
             assert pg.errors == [], pg.errors
     browsers.run(go(), timeout=120)
