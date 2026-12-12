@@ -84,6 +84,20 @@ The lazy part `drishti-grid-chrome` draws what surrounds the rows. `sideBar: tru
 
 A column's `rowSpan` (a number, a function `(row, index) => n`, or data `{ when: rule, span: n }`) makes the cell of a row take the `n - 1` rows after it in the same column: it is drawn as one tall cell and the cells it covers are hidden. The lazy part `drishti-grid-tools` draws it after the rows are painted, so the values, the sort, the selection and the export are the rows' own; the rows must keep one height. A span that starts above the rows in view goes on from the first row in view, with the words of its first row. This is the E34 row spanning; a column's `colSpan` is the other direction.
 
+### Aligned grids
+
+Grids that show the same columns (a list over its totals row, a grid over its pinned summary) keep them in step with the option `alignedGrids: [otherGrid]` or `alignGrids([a, b, c])`: a column's width, its place, its pin and its being shown or hidden go to the other grids by the column's id (a grid without that column skips it), and the horizontal scroll follows, both ways. Sort, filter and rows stay each grid's own. `alignGrids(views, { scroll: false, what: ['width', 'order'] })` limits it; `release()` on its handle stops it. The lazy part is `drishti-grid-tools`.
+
+### React, Vue and Angular
+
+`<drishti-grid>` is the element all three bind to; `drishti-grid-tools` gives thin bindings that import no framework (the application passes its own, so Drishti takes no dependency):
+
+- React: `const DrishtiGrid = reactGrid(React);` then `<DrishtiGrid options={opts} layout="terminal" onCellClicked={(d) => ...} />`; the ref is the element and `ref.current.grid` the Grid once `drishti:ready` fired.
+- Vue 3: `const DrishtiGrid = vueGrid(Vue, GRID_EVENTS.concat(VIEW_EVENTS));` then `<DrishtiGrid :options="opts" @cell-clicked="..." />`.
+- Angular: add `CUSTOM_ELEMENTS_SCHEMA`, put `<drishti-grid #g></drishti-grid>` in the template and call `angularGrid(g.nativeElement, (f) => zone.run(f)).set({ options, on: { cellClicked: ... } })` in `ngAfterViewInit` and `ngOnChanges`.
+
+Every event is the DOM event `drishti:<kebab-name>` (`cellClicked` is `drishti:cell-clicked`) with the event's data in `detail`; `eventName(name)` gives it. A node test audits that every event the grid emits is in `GRID_EVENTS` or `VIEW_EVENTS`.
+
 ### Export
 
 The grid's Export menu and context menu offer CSV, Excel and **Excel: styled workbook**. `exportWorkbook(o)` writes several sheets (`more`), a merged title row and merged group headings (`groups`), fills, fonts and borders (`header`, `rowStyles`, `borders`), frozen rows and columns (`freeze`), formulas (a cell `{f, v}`), a totals row of SUBTOTAL formulas (`totals`), outline levels, list validation (a column's `list`) and deflate where the browser has `CompressionStream`. `exportCsvWith(o)` is the one CSV writer: `quote: 'all'`, `eol`, `decimal`, `heading: false`. `exportOnServer(hook)` hands the state and the shown columns to a function of the host, which makes the file on its own server (options `exportServer`, `exportTitle`).

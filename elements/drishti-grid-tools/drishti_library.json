@@ -10,7 +10,7 @@
     "elements/drishti-grid-tools/drishti_grid-tools.css"
   ],
   "budget": {
-    "js": 29500
+    "js": 36800
   },
   "entry": "src/drishti_index.js",
   "indexOrder": 8,
@@ -20,7 +20,9 @@
       "batch",
       "setfilter",
       "advanced",
-      "spans"
+      "spans",
+      "align",
+      "frameworks"
     ]
   },
   "since": "4.0.0"

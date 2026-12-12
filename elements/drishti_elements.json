@@ -923,7 +923,9 @@
           "batch",
           "setfilter",
           "advanced",
-          "spans"
+          "spans",
+          "align",
+          "frameworks"
         ]
       }
     },
