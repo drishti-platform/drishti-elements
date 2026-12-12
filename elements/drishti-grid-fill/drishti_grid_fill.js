@@ -37,10 +37,10 @@
   var __m = {};
   /* ---- src/drishti_series.js ---- */
   __m["src/drishti_series.js"] = (function () {
-    var isMasked = __lib("drishti-values").isMasked;
+    var isMasked = __lib("drishti-values").isMasked, ISO_DATE = __lib("drishti-values").ISO_DATE;
     const DAY = 86400000;
-    const ISO = /^\d{4}-\d\d-\d\d$/;
-    const masked = isMasked;
+    const ISO = ISO_DATE;
+    const masked = isMasked;   // the server's mask: a masked value is never copied
     function days(s) { const t = Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); return Math.round(t / DAY); }
     function isoOf(d) { return new Date(d * DAY).toISOString().slice(0, 10); }
     function series(values, count) {

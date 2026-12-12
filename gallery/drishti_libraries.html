@@ -36,7 +36,7 @@
 <tr><th scope="row"><code>drishti-icons</code></th><td>1</td><td class="lb-num">182,282</td><td class="lb-num">186,000</td><td>3.7.0</td><td>The icon library</td><td>kernel</td><td>provides views.part: icons</td></tr>
 <tr><th scope="row"><code>drishti-keys</code></th><td>1</td><td class="lb-num">12,218</td><td class="lb-num">13,000</td><td>3.7.0</td><td>The key registry and key maps (Drishti.GridKeys)</td><td>kernel</td><td></td></tr>
 <tr><th scope="row"><code>drishti-resize</code></th><td>1</td><td class="lb-num">19,463</td><td class="lb-num">20,000</td><td>3.7.0</td><td>Resize handles for panels and tables</td><td>kernel</td><td></td></tr>
-<tr><th scope="row"><code>drishti-values</code></th><td>1</td><td class="lb-num">64,708</td><td class="lb-num">66,000</td><td>3.7.0</td><td>Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value</td><td>kernel</td><td></td></tr>
+<tr><th scope="row"><code>drishti-values</code></th><td>1</td><td class="lb-num">64,816</td><td class="lb-num">66,000</td><td>3.7.0</td><td>Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value</td><td>kernel</td><td></td></tr>
 <tr><th scope="row"><code>drishti-app</code></th><td>2</td><td class="lb-num">72,266</td><td class="lb-num">74,000</td><td>3.7.0</td><td>The application shell, command line and palette, dock, as-of control, API client, route state, selection chip, tour</td><td>kernel, values, keys, resize</td><td></td></tr>
 <tr><th scope="row"><code>drishti-visual</code></th><td>2</td><td class="lb-num">20,902</td><td class="lb-num">22,000</td><td>3.7.0</td><td>Tone and ramp colours, sparkline, Explain&#x27;s drawing, the figure tile</td><td>kernel, values</td><td></td></tr>
 </tbody>
@@ -93,7 +93,7 @@
 <tbody>
 <tr><th scope="row"><code>drishti-grid-clipboard</code></th><td>1</td><td class="lb-num">4,798</td><td class="lb-num">6,000</td><td>4.0.0</td><td>HTML table copy and paste of a grid (a lazy part)</td><td>kernel</td><td>provides grid.clipboard: html</td></tr>
 <tr><th scope="row"><code>drishti-grid-groups</code></th><td>1</td><td class="lb-num">3,252</td><td class="lb-num">6,000</td><td>4.0.0</td><td>Sticky group rows of a grouped grid (a lazy part)</td><td>kernel</td><td>provides grid.band: groups</td></tr>
-<tr><th scope="row"><code>drishti-grid-fill</code></th><td>2</td><td class="lb-num">13,322</td><td class="lb-num">14,000</td><td>4.0.0</td><td>Fill handle of a grid (a lazy part)</td><td>kernel, values</td><td>provides grid.fill: fill</td></tr>
+<tr><th scope="row"><code>drishti-grid-fill</code></th><td>2</td><td class="lb-num">13,411</td><td class="lb-num">14,000</td><td>4.0.0</td><td>Fill handle of a grid (a lazy part)</td><td>kernel, values</td><td>provides grid.fill: fill</td></tr>
 <tr><th scope="row"><code>drishti-grid-model</code></th><td>2</td><td class="lb-num">198,118</td><td class="lb-num">200,000</td><td>3.7.0</td><td>The grid&#x27;s engine with no look: columns, row models, pivot, wells, selection, viewport, export</td><td>kernel, keys, values</td><td>needs grid.export; provides grid.rowModel: client, server</td></tr>
 <tr><th scope="row"><code>drishti-grid-columnar</code></th><td>3</td><td class="lb-num">18,600</td><td class="lb-num">19,000</td><td>3.7.0</td><td>A grid row model with no object per row: typed-array columns, dictionary-encoded text</td><td>kernel, values, grid-model, data-core</td><td>provides grid.rowModel: columnar</td></tr>
 <tr><th scope="row"><code>drishti-grid-export</code></th><td>3</td><td class="lb-num">21,154</td><td class="lb-num">26,000</td><td>4.0.0</td><td>Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part)</td><td>kernel, values, grid-model</td><td>provides grid.export: workbook</td></tr>
@@ -180,15 +180,15 @@
 <thead><tr><th scope="col">A page that wants</th><th scope="col">Ask for</th><th scope="col">JavaScript</th><th scope="col">Libraries</th></tr></thead>
 <tbody>
 <tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">98,229 bytes</td><td>1</td></tr>
-<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">940,960 bytes</td><td>10</td></tr>
-<tr><th scope="row">A grid with its AG Grid-style adapter and live rows</th><td>grid-ag, grid-live</td><td class="lb-num">1,116,879 bytes</td><td>13</td></tr>
-<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">445,523 bytes + ECharts</td><td>5</td></tr>
-<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">393,102 bytes</td><td>5</td></tr>
-<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">462,652 bytes</td><td>5</td></tr>
-<tr><th scope="row">A painted view of words and tables</th><td>views-core, views-kinds</td><td class="lb-num">511,723 bytes</td><td>6</td></tr>
-<tr><th scope="row">A painted view with chart panels</th><td>views-core, views-kinds, chart-panels</td><td class="lb-num">551,460 bytes + ECharts</td><td>7</td></tr>
-<tr><th scope="row">In-page events</th><td>events-core</td><td class="lb-num">257,278 bytes</td><td>3</td></tr>
-<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">770,184 bytes</td><td>10</td></tr>
+<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">941,068 bytes</td><td>10</td></tr>
+<tr><th scope="row">A grid with its AG Grid-style adapter and live rows</th><td>grid-ag, grid-live</td><td class="lb-num">1,116,987 bytes</td><td>13</td></tr>
+<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">445,631 bytes + ECharts</td><td>5</td></tr>
+<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">393,210 bytes</td><td>5</td></tr>
+<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">462,760 bytes</td><td>5</td></tr>
+<tr><th scope="row">A painted view of words and tables</th><td>views-core, views-kinds</td><td class="lb-num">511,831 bytes</td><td>6</td></tr>
+<tr><th scope="row">A painted view with chart panels</th><td>views-core, views-kinds, chart-panels</td><td class="lb-num">551,568 bytes + ECharts</td><td>7</td></tr>
+<tr><th scope="row">In-page events</th><td>events-core</td><td class="lb-num">257,386 bytes</td><td>3</td></tr>
+<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">770,292 bytes</td><td>10</td></tr>
 </tbody>
 </table>
 </main>
