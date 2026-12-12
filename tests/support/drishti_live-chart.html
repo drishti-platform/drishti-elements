@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+
+  The incremental live chart harness (tests/test_elements_live_chart_browser.py): two charts of one spec, one fed by LiveChart (points added to the series), one
+  rebuilt by the kind's builder from the same rows. Nothing inline: it runs under a strict CSP.
+-->
+<html lang="en" data-theme="simple">
+<head>
+<meta charset="utf-8">
+<title>drishti-chart · live chart harness</title>
+<link rel="stylesheet" href="../../css/drishti_tokens.css">
+<link rel="stylesheet" href="../../elements/drishti-chart/drishti_chart.css">
+</head>
+<body>
+<main><div id="live"></div><div id="ref"></div></main>
+<script src="../../elements/drishti-core/drishti_core.js"></script>
+<script src="../../elements/drishti-inputs/drishti_inputs.js"></script>
+<script src="../../vendor/echarts/echarts.min.js"></script>
+<script src="../../elements/drishti-chart/drishti_chart.js"></script>
+<script src="../../elements/drishti-data-core/drishti_data_core.js"></script>
+<script src="../../elements/drishti-linked/drishti_linked.js"></script>
+<script src="../../elements/drishti-linked-live/drishti_linked_live.js"></script>
+<script src="drishti_live-chart.js"></script>
+</body>
+</html>
