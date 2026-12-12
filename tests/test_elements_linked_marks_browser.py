@@ -79,6 +79,7 @@ def test_the_pills_say_their_numbers_and_each_mark_is_a_button_with_a_focus_mana
         assert await ev(pg, "!R.querySelector('[data-panel=by-country] .dl-note').offsetParent"), "a chart has no inline note"
         said = await pg.evaluate("window.__harness.said")
         assert said[:2] == ["Largest orders: stale 4 min", "Largest orders: partial 200,000 of 1,412,330"] and len(said) == 3 and "panel filtered" in said[2], said      # the marks, then (S2) the chip strip says the change once
+        await pg.wait_for_function("(w) => [...document.querySelectorAll('[data-drishti-live=polite]')].some((e) => e.textContent === w)", arg=said[-1])      # announce() fills the region 30 ms later: wait on the words
         live = await pg.evaluate("[...document.querySelectorAll('[data-drishti-live=polite]')].map((e) => e.textContent).join('|')")
         assert live == said[-1], live        # the live region carries the last one said
         # keyboard: Tab to the partial pill, Enter opens; the popover has focus and the server's words; Esc closes and focus returns

@@ -210,6 +210,7 @@ def test_canvas_zoom_pan_fit_minimap_click_lasso_drag_pin_tooltip_keys_and_the_t
         await pg.keyboard.press("e")
         await pg.wait_for_function("() => window.__harness.explained.length === 1")
         assert await pg.locator(".dn-insp .dn-explain:not([hidden]) .dn-ex-title").count() == 1
+        await pg.wait_for_function("() => Array.from(document.querySelectorAll('[aria-live]')).some((e) => e.textContent.includes('neighbours'))")      # announce() fills the region 30 ms later: wait on the words
         live = await pg.evaluate("() => Array.from(document.querySelectorAll('[aria-live]')).map((e) => e.textContent).join(' ')")
         assert "neighbours" in live
         # the adjacency table: a drishti-grid with a row per drawn node

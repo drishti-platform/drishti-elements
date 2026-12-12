@@ -229,6 +229,7 @@ def test_markers_by_id_are_drawn_and_announced(browsers):
         assert await pg.inner_text('[data-dg-node="b"] .dg-badge') == "Error"
         assert await pg.inner_text('[data-dg-node="c"] .dg-badge') == "Warning"
         assert "1 error and 2 warnings" in await pg.inner_text(".dg-status")
+        await pg.wait_for_function("() => Array.from(document.querySelectorAll('[aria-live]')).some((e) => e.textContent.includes('Writer has no board.'))")      # announce() fills the region 30 ms later: wait on the words
         assert "Writer has no board." in await pg.evaluate("Array.from(document.querySelectorAll('[aria-live]')).map((e) => e.textContent).join(' | ')")
         assert "Error: Writer has no board." in await pg.evaluate("document.querySelector('[data-dg-node=b]').getAttribute('aria-label')")
         assert await pg.evaluate("document.querySelector('.dg-edge.dg-warning .dg-emark text').textContent") == "Warn"
