@@ -81,7 +81,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-window`](api/drishti-grid-window.md) | 3 | 13,068 | The window row model for live sets and the pager over any row model | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-view`](api/drishti-grid-view.md) | 5 | 223,427 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
 | [`drishti-grid-ag`](api/drishti-grid-ag.md) | 6 | 81,660 | An AG Grid-style adapter over the grid | `kernel`, `grid-model`, `grid-view` |
-| [`drishti-grid-live`](api/drishti-grid-live.md) | 6 | 79,977 | A live table: live rows, the record panel and live editing | `kernel`, `values`, `inputs-core`, `inputs-forms`, `grid-model`, `grid-view`, `grid-window` |
+| [`drishti-grid-live`](api/drishti-grid-live.md) | 6 | 80,705 | A live table: live rows, the record panel and live editing | `kernel`, `values`, `inputs-core`, `inputs-forms`, `grid-model`, `grid-view`, `grid-window` |
 
 ## Inputs
 
@@ -157,7 +157,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-inputs`](api/drishti-inputs.md) | 5 | 336,099 | Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part | `core`, `inputs-core`, `inputs-dates`, `inputs-code`, `inputs-forms`, `inputs-filters`, `kernel`, `values` |
 | [`drishti-views`](api/drishti-views.md) | 5 | 323,242 | Whole screens from a ViewModel: the specification and its validator, the painter and every kind (tables, dense screens, threads and board, select: multi), live frames, &lt;elements-view&gt;, the builders | `core`, `views-spec`, `views-core`, `views-kinds`, `kernel`, `values`, `visual` |
 | [`drishti-chart`](api/drishti-chart.md) | 6 | 326,073 | One chart spec over ECharts: the general kinds, maps from the world to first-level regions, Explain, export | `core`, `inputs`, `visual`, `chart-core`, `chart-kinds`, `chart-panels`, `chart-vega`, `maps`, `chart-maps`, `kernel`, `values`, `inputs-core` |
-| [`drishti-grid`](api/drishti-grid.md) | 7 | 622,951 | The grid and its pivot: virtual rows, tree data, ranges, editing, live sets, export, an AG Grid-style adapter | `core`, `kernel`, `values`, `inputs`, `chart`, `tables`, `grid-model`, `grid-window`, `grid-view`, `grid-ag`, `grid-live`, `visual`, `kernel`, `keys`, `values`, `inputs-core`, `inputs-forms`, `inputs-dates`, `inputs-code` |
+| [`drishti-grid`](api/drishti-grid.md) | 7 | 623,679 | The grid and its pivot: virtual rows, tree data, ranges, editing, live sets, export, an AG Grid-style adapter | `core`, `kernel`, `values`, `inputs`, `chart`, `tables`, `grid-model`, `grid-window`, `grid-view`, `grid-ag`, `grid-live`, `visual`, `kernel`, `keys`, `values`, `inputs-core`, `inputs-forms`, `inputs-dates`, `inputs-code` |
 | [`drishti-graph`](api/drishti-graph.md) | 8 | 175,025 | Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff | `core`, `inputs`, `grid`, `grid-model`, `grid-view`, `graph-core`, `graph-table`, `kernel`, `values`, `visual`, `inputs-core` |
 | [`drishti-tree`](api/drishti-tree.md) | 8 | 170,343 | Hierarchies as a tree grid, an org chart, a sunburst or an icicle, with measures and an edit mode, and sequence diagrams | `core`, `inputs`, `grid`, `inputs-core`, `grid-view`, `tree-core`, `tree-grid`, `tree-spans`, `tree-decomposition`, `kernel`, `values`, `visual` |
 
@@ -169,7 +169,7 @@ The libraries a page asks for, with everything they require (each once; the vend
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 102,954 bytes | 1 |
 | A grid | `grid-view` | 914,936 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,089,641 bytes | 13 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,090,369 bytes | 13 |
 | A chart | `chart-core` | 446,025 bytes + ECharts | 5 |
 | An org chart | `tree-core` | 393,604 bytes | 5 |
 | A network | `graph-core` | 463,154 bytes | 5 |
