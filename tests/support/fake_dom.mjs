@@ -29,7 +29,7 @@ export class El {
   set hidden(v) { this._hidden = !!v; if (v) { this.attrs.hidden = ''; } else { delete this.attrs.hidden; } }
   get id() { return this.attrs.id || ''; }
   get isConnected() { let n = this; while (n.parentNode) { n = n.parentNode; } return n === this.ownerDocument.documentElement || n === this.ownerDocument.body; }
-  get classList() { const el = this, get = () => (el.className || '').split(/\s+/).filter(Boolean); return { add(...c) { el.className = get().concat(c.filter((x) => get().indexOf(x) < 0)).join(' '); }, remove(...c) { el.className = get().filter((x) => c.indexOf(x) < 0).join(' '); }, contains(c) { return get().indexOf(c) >= 0; } }; }
+  get classList() { const el = this, get = () => (el.className || '').split(/\s+/).filter(Boolean); return { add(...c) { el.className = get().concat(c.filter((x) => get().indexOf(x) < 0)).join(' '); }, remove(...c) { el.className = get().filter((x) => c.indexOf(x) < 0).join(' '); }, contains(c) { return get().indexOf(c) >= 0; }, toggle(c, on) { const has = get().indexOf(c) >= 0, want = on === undefined ? !has : !!on; if (want && !has) { this.add(c); } else if (!want && has) { this.remove(c); } return want; } }; }
   get firstChild() { return this.children[0] || null; }
   get nodeType() { return 1; }
   setAttribute(k, v) { this.attrs[k] = String(v); if (k === 'hidden') { this._hidden = true; } if (k === 'value') { this.value = String(v); } }
@@ -61,6 +61,8 @@ export class El {
     });
   }
   querySelectorAll(sel) { const out = []; const walk = (n) => n.children.forEach((c) => { if (c.matches(sel)) { out.push(c); } walk(c); }); walk(this); return out; }
+  contains(n) { for (; n; n = n.parentNode) { if (n === this) { return true; } } return false; }
+  closest(sel) { for (let n = this; n && n.matches; n = n.parentNode) { if (n.matches(sel)) { return n; } } return null; }
   querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
   find(sel) { return this.querySelector(sel); }
 }

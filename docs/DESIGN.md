@@ -718,7 +718,9 @@ gallery's made-up sample data is the only place instruments and countries are na
 
 The painter (S1): `linkedPainter` is handed to a view as `options.linked`; the view calls `panel(frame, panel)` for each panel it draws and `gone(id)` when it leaves. `MarkPills` draws a panel's marks (`pillsOf` gives the pills; `drishti_linked.css` styles them with tokens, so every theme reads); the coordinator's `onMarks` feeds it from each answer.
 
-Not in this library yet: the brush gestures, keys and announcements, the context bar and its undo history, the live-delta adapter, and the bridge of the old `ui.selection` and `ui.filter` topics.
+The brush and the chip strip (S2): `specOf(panel, interact)` reads what a panel can pick from its ViewModel data as given (a `range` of steps, a `rect` over two fields, or `items`); `BrushModel` holds the cursor and the selection and turns the keys into a context (`rangeContext`, `pickContext` or a box filter); `PanelBrush` draws it (an overlay over a chart drawing, the body of an element kind as the focus host; mouse, touch with a long press for a range, handles after a touch); `PanelState` is a panel's badge, its "re-asking…" state and "No rows match"; `ChipStrip` is the one fixed row of chips with undo and redo (the coordinator keeps the history). The mode of a chip is the Sutra's (`as`, `to`): the reader has no switch. The server's answer may carry `count` (rows left) and `highlighted` (labels of the panel's own marks); the page never adds a figure.
+
+Not in this library yet: the live-delta adapter and the bridge of the old `ui.selection` and `ui.filter` topics.
 
 ## 10. Packaging and versions
 

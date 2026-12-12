@@ -25,3 +25,7 @@ export { PageFrame, FrameView, LIMITS, slotKey } from './drishti_page-frame.js';
 export { LinkCoordinator } from './drishti_coordinator.js';
 export { MarkPills, pillsOf, partialNote, ageText, PILL_ORDER, ROW_LISTING, MAX_PILLS } from './drishti_mark-pills.js';
 export { linkedPainter } from './drishti_painter.js';
+export { specOf, BrushModel, fieldLabel, CANVAS_KINDS } from './drishti_brush.js';
+export { PanelBrush } from './drishti_brush-ui.js';
+export { PanelState } from './drishti_panel-state.js';
+export { ChipStrip, describeContext } from './drishti_chips.js';

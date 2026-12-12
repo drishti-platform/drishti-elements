@@ -28,6 +28,9 @@
    group); the old topics (ui.selection.<channel>, ui.filter.<channel>) are emitted outward from this one place, and a topic published by hand is not read. */
 import { readInteract, entryOf, clockWordOf, PAGE_GROUP } from './drishti_interact.js';
 import { isContext, treeOf, andTrees, treeKey, fieldsOf, pruneTree, keysContext } from './drishti_contexts.js';
+
+/** How many steps of undo are kept. */
+const HISTORY = 50;
 import { sameVersion, marksOf } from './drishti_marks.js';
 import { selectionTopic, filterTopic } from '../../drishti-kernel/src/drishti_index.js';
 
@@ -49,7 +52,8 @@ export class LinkCoordinator {
     this._schedule = o.schedule || ((fn, ms) => setTimeout(fn, ms)); this._cancel = o.cancel || ((h) => clearTimeout(h));
     this.toWire = o.toWire || ((t) => t); this.fallback = o.fallback || null; this.bus = o.bus || null; this._models = new Map(); this._listeners = new Map();
     this._panels = new Map(); this._ctx = new Map(); this._seq = 0; this._timer = null; this._pending = new Set(); this._asked = new Map();
-    this._marks = new Map(); this._markFns = []; this._ac = null; this._inflight = new Set(); this._stats = { asks: 0, reads: 0, aborted: 0, dropped: 0 };
+    this._marks = new Map(); this._markFns = []; this._ac = null;
+    this._hist = { undo: [], redo: [] }; this._last = null; this._changeFns = []; this._askFns = []; this._answerFns = []; this._settleFns = []; this._counts = new Map(); this._inflight = new Set(); this._stats = { asks: 0, reads: 0, aborted: 0, dropped: 0 };
     this._offClock = this.clock ? this.clock.onChange(() => this._step()) : null;
   }
 
@@ -78,8 +82,8 @@ export class LinkCoordinator {
    */
   unregister(id) {
     const p = this._panels.get(id);
-    this._panels.delete(id); this._marks.delete(id);
-    if (p && p.im) { this.clear(id); }
+    this._panels.delete(id); this._marks.delete(id); this._counts.delete(id);
+    if (p && p.im) { this.clear(id, true); }
   }
 
   /**
@@ -98,10 +102,12 @@ export class LinkCoordinator {
       const masked = Array.from(fieldsOf(treeOf(ctx, (this.frame.entry(p.entry) || {}).key))).filter((f) => cols.masked.has(f));
       if (masked.length) { return { ok: false, reason: 'a brush by a masked field is refused: ' + masked.join(', ') }; }
     }
+    this._remember();
     const g = this._group(p.im.group);
     if (p.im.combine === 'single') { Array.from(g.keys()).forEach((other) => { if (other !== id) { g.delete(other); this._outward(p.im.group, other, null); } }); }
     g.set(id, ctx);
     this._outward(p.im.group, id, ctx);
+    this._last = { type: 'publish', id: id, group: p.im.group };
     this._changed(p.im.group);
     return { ok: true, reason: null };
   }
@@ -109,17 +115,37 @@ export class LinkCoordinator {
   /**
    * Clears a panel's brush.
    * @param {string} id
+   * @param {boolean} [quiet] a panel leaving the page: not a step of the history
    * @returns {boolean} whether it had one
    */
-  clear(id) {
+  clear(id, quiet) {
     const p = this._panels.get(id);
     if (!p || !p.im) { return false; }
     const g = this._ctx.get(p.im.group);
     const had = g && g.get(id);
-    if (!g || !g.delete(id)) { return false; }
-    this._outward(p.im.group, id, had && had.kind === 'keys' ? keysContext([]) : null);
+    if (!g || !had) { return false; }
+    if (!quiet) { this._remember(); }
+    g.delete(id);
+    this._outward(p.im.group, id, had.kind === 'keys' ? keysContext([]) : null);
+    this._last = { type: 'clear', id: id, group: p.im.group };
     this._changed(p.im.group);
     return true;
+  }
+
+  /**
+   * Clears several panels' brushes as one step of the history ("No rows match" has a Clear beside it).
+   * @param {string[]} ids the publishing panels
+   * @returns {number} how many brushes went
+   */
+  clearMany(ids) {
+    const had = ids.filter((id) => { const p = this._panels.get(id), g = p && p.im ? this._ctx.get(p.im.group) : null; return g && g.has(id); });
+    if (!had.length) { return 0; }
+    this._remember();
+    let group = PAGE_GROUP;
+    had.forEach((id) => { const p = this._panels.get(id), g = this._ctx.get(p.im.group), c = g.get(id); group = p.im.group; g.delete(id); this._outward(group, id, c.kind === 'keys' ? keysContext([]) : null); });
+    this._last = { type: 'clearAll', id: null, group: group };
+    this._changed(group);
+    return had.length;
   }
 
   /**
@@ -130,7 +156,7 @@ export class LinkCoordinator {
   clearGroup(group) {
     group = group || PAGE_GROUP;
     const g = this._ctx.get(group), n = g ? g.size : 0;
-    if (n) { const was = Array.from(g.entries()); g.clear(); was.forEach(([pid, c]) => this._outward(group, pid, c.kind === 'keys' ? keysContext([]) : null)); this._changed(group); }
+    if (n) { this._remember(); const was = Array.from(g.entries()); g.clear(); this._last = { type: 'clearAll', id: null, group: group }; was.forEach(([pid, c]) => this._outward(group, pid, c.kind === 'keys' ? keysContext([]) : null)); this._changed(group); }
     return n;
   }
 
@@ -241,6 +267,155 @@ export class LinkCoordinator {
     return () => { this._listeners.set(channel, (this._listeners.get(channel) || []).filter((x) => x !== fn)); };
   }
 
+  /**
+   * Hears every change of the brushes (a chip strip and the badges draw from it).
+   * @param {function({type: string, id: ?string, group: string}): void} fn type: publish, clear, clearAll, undo or redo
+   * @returns {function(): void} stops listening
+   */
+  onChange(fn) { this._changeFns.push(fn); return () => { this._changeFns = this._changeFns.filter((x) => x !== fn); }; }
+
+  /**
+   * Hears a panel start and stop being asked ("re-asking...").
+   * @param {function(string, boolean): void} fn (panel id, asking)
+   * @returns {function(): void} stops listening
+   */
+  onAsk(fn) { this._askFns.push(fn); return () => { this._askFns = this._askFns.filter((x) => x !== fn); }; }
+
+  /**
+   * Hears each answer of the server (the painter draws what the answer says: its count, the marks it highlights).
+   * @param {function(string, Object): void} fn (panel id, answer)
+   * @returns {function(): void} stops listening
+   */
+  onAnswered(fn) { this._answerFns.push(fn); return () => { this._answerFns = this._answerFns.filter((x) => x !== fn); }; }
+
+  /**
+   * Hears the moment every figure of a change has come back (or been dropped): one call per change, with the change and the server's count.
+   * @param {function({change: ?Object, rows: ?number, counts: Object<string, number>}): void} fn rows: the count the server gave for the first row-listing panel that gave one, as given (never a sum)
+   * @returns {function(): void} stops listening
+   */
+  onSettled(fn) { this._settleFns.push(fn); return () => { this._settleFns = this._settleFns.filter((x) => x !== fn); }; }
+
+  /** @private */
+  _settled() {
+    const change = this._last, counts = {};
+    this._last = null;
+    this._counts.forEach((n, id) => { counts[id] = n; });
+    let rows = null;
+    this._panels.forEach((p, id) => { if (rows === null && this._counts.has(id) && ['grid', 'table', 'live', 'list', 'pivot'].indexOf(p.panel.kind) >= 0) { rows = this._counts.get(id); } });
+    if (rows === null) { this._counts.forEach((n) => { if (rows === null) { rows = n; } }); }
+    this._settleFns.slice().forEach((fn) => fn({ change: change, rows: rows, counts: counts }));
+  }
+
+  /** @private the brushes as they are now: one step of the history */
+  _snapshot() { const out = []; this._ctx.forEach((g, group) => g.forEach((c, id) => out.push([group, id, c]))); return out; }
+
+  /** @private called before a user's change */
+  _remember() { this._hist.undo.push(this._snapshot()); if (this._hist.undo.length > HISTORY) { this._hist.undo.shift(); } this._hist.redo.length = 0; }
+
+  /** @private puts a snapshot back: what went and what came are emitted outward and every group is applied again */
+  _restore(snap, type) {
+    const was = this._snapshot(), groups = new Set();
+    this._ctx.forEach((g, name) => { groups.add(name); });
+    snap.forEach((e) => groups.add(e[0]));
+    const next = new Map();
+    snap.forEach((e) => { if (!next.has(e[0])) { next.set(e[0], new Map()); } next.get(e[0]).set(e[1], e[2]); });
+    was.forEach((e) => { const now = next.has(e[0]) && next.get(e[0]).get(e[1]); if (!now) { this._outward(e[0], e[1], e[2].kind === 'keys' ? keysContext([]) : null); } });
+    snap.forEach((e) => this._outward(e[0], e[1], e[2]));
+    groups.forEach((name) => { this._ctx.set(name, next.get(name) || new Map()); });
+    this._last = { type: type, id: null, group: PAGE_GROUP };
+    groups.forEach((name) => this._changed(name));
+  }
+
+  /** @returns {boolean} whether there is a change to undo */
+  get canUndo() { return this._hist.undo.length > 0; }
+  /** @returns {boolean} whether there is an undone change to redo */
+  get canRedo() { return this._hist.redo.length > 0; }
+
+  /**
+   * Undoes the last change of the brushes.
+   * @returns {boolean} whether there was one
+   */
+  undo() {
+    if (!this._hist.undo.length) { return false; }
+    this._hist.redo.push(this._snapshot());
+    this._restore(this._hist.undo.pop(), 'undo');
+    return true;
+  }
+
+  /**
+   * Does the last undone change again.
+   * @returns {boolean} whether there was one
+   */
+  redo() {
+    if (!this._hist.redo.length) { return false; }
+    this._hist.undo.push(this._snapshot());
+    this._restore(this._hist.redo.pop(), 'redo');
+    return true;
+  }
+
+  /**
+   * The panels that join a group.
+   * @param {?string} [group]
+   * @returns {{id: string, title: string, kind: string, publishes: boolean}[]}
+   */
+  panelsOf(group) {
+    const out = [];
+    this._panels.forEach((p, id) => { if (p.im && p.im.joins && p.im.group === (group || PAGE_GROUP)) { out.push({ id: id, title: String(p.panel.title || id), kind: p.panel.kind, publishes: p.im.publishes }); } });
+    return out;
+  }
+
+  /**
+   * What a brush does to a panel: the publisher's word for it, and whether the panel can take its fields.
+   * @param {string} pubId the publishing panel
+   * @param {string} targetId
+   * @returns {{effect: string, mode: ?string, fields: string[], skipped: {field: ?string, code: string}[]}} effect: own (the publisher), filtered, highlighted, left-out (the Sutra's `none`), not-filtered (no such field), refused (restricted field)
+   */
+  effectOn(pubId, targetId) {
+    const pub = this._panels.get(pubId), t = this._panels.get(targetId), g = pub && pub.im ? this._ctx.get(pub.im.group) : null, ctx = g ? g.get(pubId) : null;
+    if (pubId === targetId) { return { effect: 'own', mode: null, fields: [], skipped: [] }; }
+    if (!pub || !t || !t.im || !t.im.joins || !ctx) { return { effect: 'left-out', mode: null, fields: [], skipped: [] }; }
+    const mode = pub.im.to[targetId] || pub.im.as;
+    if (mode === 'none') { return { effect: 'left-out', mode: mode, fields: [], skipped: [] }; }
+    const spec = pub.entry ? this.frame.entry(pub.entry) : null, tree = treeOf(ctx, spec ? spec.key : []), cols = t.entry ? this.frame.columnsOf(t.entry) : null;
+    if (!tree) { return { effect: 'not-filtered', mode: mode, fields: [], skipped: [{ field: null, code: 'no-key' }] }; }
+    const refuse = (f) => (!cols ? null : cols.masked.has(f) ? 'masked-column' : cols.names.has(f) ? null : 'unknown-column');
+    const fields = Array.from(fieldsOf(tree)), pr = pruneTree(tree, refuse);
+    if (!pr.tree) { return { effect: pr.dropped.some((d) => d.code === 'masked-column') ? 'refused' : 'not-filtered', mode: mode, fields: fields, skipped: pr.dropped }; }
+    return { effect: mode === 'highlight' ? 'highlighted' : 'filtered', mode: mode, fields: fields, skipped: pr.dropped };
+  }
+
+  /**
+   * The effect of a brush on every panel of its group, in page order.
+   * @param {string} pubId
+   * @returns {{id: string, title: string, effect: string, mode: ?string, fields: string[], skipped: Object[]}[]}
+   */
+  effectsOf(pubId) {
+    const pub = this._panels.get(pubId);
+    if (!pub || !pub.im) { return []; }
+    return this.panelsOf(pub.im.group).map((p) => Object.assign({ id: p.id, title: p.title }, this.effectOn(pubId, p.id)));
+  }
+
+  /**
+   * The mode of a brush over the panels it reaches: filter, highlight or mixed.
+   * @param {string} pubId
+   * @returns {string}
+   */
+  modeOf(pubId) {
+    const modes = new Set(this.effectsOf(pubId).filter((e) => e.effect === 'filtered' || e.effect === 'highlighted').map((e) => (e.effect === 'filtered' ? 'filter' : 'highlight')));
+    const pub = this._panels.get(pubId);
+    return modes.size > 1 ? 'mixed' : modes.size === 1 ? Array.from(modes)[0] : (pub && pub.im && pub.im.as === 'highlight' ? 'highlight' : 'filter');
+  }
+
+  /**
+   * A registered panel's mapping and title (what a chip says about the publisher).
+   * @param {string} id
+   * @returns {?{id: string, title: string, kind: string, by: string[], brush: ?string, group: string, entry: ?string}}
+   */
+  panelInfo(id) {
+    const p = this._panels.get(id);
+    return p ? { id: id, title: String(p.panel.title || id), kind: p.panel.kind, by: p.im ? p.im.by : [], brush: p.im ? p.im.brush : null, group: p.im ? p.im.group : PAGE_GROUP, entry: p.entry } : null;
+  }
+
   /** @private */
   _group(name) { let g = this._ctx.get(name); if (!g) { g = new Map(); this._ctx.set(name, g); } return g; }
 
@@ -251,9 +426,11 @@ export class LinkCoordinator {
       if (!p.im || !p.im.joins || p.im.group !== group) { return; }
       const f = this.filterFor(id), key = treeKey(f.filter) + '#' + treeKey(f.highlight);
       if (p.view) { p.view.setFilter(f); }
-      if (this._asked.get(id) !== key && (p.ask || (p.view && p.view.mode === 'windowed'))) { this._pending.add(id); }
+      if ((this._asked.has(id) ? this._asked.get(id) : '#') !== key && (p.ask || (p.view && p.view.mode === 'windowed'))) { this._pending.add(id); }
     });
     this._arm();
+    const last = this._last;
+    this._changeFns.slice().forEach((fn) => fn(last || { type: 'change', id: null, group: group }));
   }
 
   /** @private */
@@ -298,6 +475,8 @@ export class LinkCoordinator {
     this._ac = ac;
     const ids = Array.from(this._pending);
     this._pending.clear();
+    const asked = ids.filter((id) => { const p = this._panels.get(id); return p && p.ask; });
+    asked.forEach((id) => this._askFns.slice().forEach((fn) => fn(id, true)));
     const job = (async () => {
       const reads = [];
       (readEntries || new Set()).forEach((entry) => reads.push(this._read(entry, ac, seq)));
@@ -306,7 +485,11 @@ export class LinkCoordinator {
       await Promise.all(reads);
       await Promise.all(ids.map((id) => this._askPanel(id, ac, seq, snap, pinned)));
     })();
-    const done = job.catch((err) => { this._stats.failed = (this._stats.failed || 0) + 1; this.lastError = err; }).then(() => { this._inflight.delete(done); });
+    const done = job.catch((err) => { this._stats.failed = (this._stats.failed || 0) + 1; this.lastError = err; }).then(() => {
+      this._inflight.delete(done);
+      asked.forEach((id) => this._askFns.slice().forEach((fn) => fn(id, false)));
+      if (!this._inflight.size && this._timer === null && !this._pending.size) { this._settled(); }
+    });
     this._inflight.add(done);
   }
 
@@ -349,6 +532,9 @@ export class LinkCoordinator {
     }
     if (stale) { a = Object.assign({}, a, { stale: true }); }
     this._setMarks(id, a);
+    const n = typeof a.count === 'number' ? a.count : typeof a.rowCount === 'number' ? a.rowCount : null;
+    if (n !== null) { this._counts.set(id, n); } else { this._counts.delete(id); }
+    this._answerFns.slice().forEach((fn) => fn(id, a));
     this._asked.set(id, treeKey(f.filter) + '#' + treeKey(f.highlight));
     if (a.table || a.rows) { this.frame.ingest(p.entry, { query: f.filter ? { filter: f.filter } : null, asOf: at }, a); }
     if (p.onAnswer) { p.onAnswer(a, { entry: p.entry, filter: f.filter, highlight: f.highlight, skipped: f.skipped, asOf: at, brush: seq }); }
@@ -362,6 +548,6 @@ export class LinkCoordinator {
     this._abort();
     if (this._timer !== null) { this._cancel(this._timer); this._timer = null; }
     if (this._offClock) { this._offClock(); this._offClock = null; }
-    this._panels.clear(); this._ctx.clear(); this._pending.clear();
+    this._panels.clear(); this._ctx.clear(); this._pending.clear(); this._changeFns = []; this._askFns = []; this._answerFns = []; this._settleFns = [];
   }
 }

@@ -64,7 +64,11 @@ export function pillsOf(m, o) {
   return out;
 }
 
-/** The sentence the inline note carries for a partial answer: what the cut does and does not touch. */
+/**
+ * The sentence the inline note carries for a partial answer: what the cut does and does not touch.
+ * @param {Object} m marksOf(...)
+ * @returns {string}
+ */
 export function partialNote(m) { return 'List shows ' + (m.cap !== null ? 'the first ' + nf(m.cap) + ' rows' : 'only part of the rows') + '. Totals cover every row.'; }
 
 /**
@@ -168,6 +172,9 @@ export class MarkPills {
     if (op && op.isConnected) { op.setAttribute('aria-expanded', 'false'); op.removeAttribute('aria-controls'); if (restore) { op.focus(); } }
   }
 
-  /** @returns {void} */
+  /**
+   * Closes the popover and takes the pills and the note out of the page.
+   * @returns {void}
+   */
   dispose() { this.close(false); this.el.remove(); this.note.remove(); }
 }

@@ -124,7 +124,7 @@ test('S1: the linked painter registers each panel once with its mapping and draw
   tm.fire(); await co.flush();
   assert.equal(frames.g.head.parentNode.querySelector('.dl-note').hidden, false, 'a partial answer on a grid: the inline note');
   assert.match(frames.g.head.querySelector('.dl-marks').textContent, /Partial 5 of 40/);
-  assert.deepEqual(said, ['g: partial 5 of 40']);
+  assert.deepEqual(said, ['g: partial 5 of 40', 'Desk is Rates: 1 panel filtered'], 'the mark, then the chip strip says the change once (S2)');
   lp.gone('g');
   assert.equal(frames.g.head.querySelector('.dl-marks'), null);
   lp.dispose();
