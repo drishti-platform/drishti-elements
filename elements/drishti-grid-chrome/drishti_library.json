@@ -1,0 +1,25 @@
+{
+  "name": "drishti-grid-chrome",
+  "title": "The grid's chrome beyond the rows: a side bar (Columns with search, show, hide and pin, Filters in words, the host's own panes, autosize all, size to fit), status panels, the host's items in the column and cell menus with submenus, overlays (loading, error, custom), tooltips of cells and headings and notes on cells; a lazy part loaded by a grid whose sideBar, statusPanels, menuItems, cellNotes, overlay or a column tooltip is set",
+  "summary": "Side bar, status panels, menu items, overlays, tooltips and cell notes of a grid (a lazy part)",
+  "requires": [
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-grid-model"
+  ],
+  "css": [
+    "elements/drishti-grid-chrome/drishti_grid-chrome.css"
+  ],
+  "budget": {
+    "js": 24000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 7,
+  "provides": {
+    "grid.chrome": [
+      "sidebar",
+      "extras"
+    ]
+  },
+  "since": "4.0.0"
+}

@@ -28,6 +28,19 @@
   document.getElementById('stage').appendChild(el);
   var o = { columns: cols, rows: rows, getRowId: function (r) { return r.ID; }, layout: 'terminal', density: 'compact', label: 'Trades', title: 'Trades', checkboxes: false };
   if (feature === 'headings') { o.headingDrag = true; o.groupWell = true; }
+  if (feature === 'sidebar') {
+    o.sideBar = { panes: ['columns', 'filters', { id: 'host', label: 'Notes', icon: '✎', render: function (el) { el.setAttribute('data-host-pane', '1'); var p = document.createElement('p'); p.id = 'host-text'; p.textContent = 'Host pane for ' + rows.length + ' trades'; el.appendChild(p); return function () { h.hostClosed = (h.hostClosed || 0) + 1; }; } }] };
+    if (q.get('open')) { o.sideBar.open = q.get('open'); }
+  }
+  if (feature === 'extras') {
+    cols[3].tooltip = function (v, r) { return v > 150 ? 'Large: ' + r.ID : null; };
+    cols[4].headerTooltip = 'Mark to market';
+    o.statusPanels = ['rows', 'selected', 'filtered', { id: 'desk', align: 'right', text: function (c) { return 'Grid ' + c.model.rowCount(); } }];
+    o.cellNotes = { 'Rates-1': { QTY: 'check this' } };
+    o.menuItems = { column: [{ label: 'Host column', items: [{ label: 'Say hello', run: function (c) { h.said = 'hello ' + c.column; } }, { label: 'Deeper', items: [{ label: 'Deepest', run: function (c) { h.said = 'deepest ' + c.column; } }] }] }],
+      cell: [{ label: 'Host cell', run: function (c) { h.said = 'cell ' + c.rowId + ' ' + c.column; } }] };
+    if (q.get('overlay')) { o.overlay = q.get('overlay'); }
+  }
   el.options = o;
   h.grid = el.grid;
   h.ready = true;

@@ -155,7 +155,8 @@ export function openColumnMenu(v, c, anchor) {
     numeric: col.type === 'number', additive: col.additive, aggs: aggs, aggFunc: piv ? (vi >= 0 ? v.activeWells().state.values[vi].aggFunc : null) : col.aggFunc,
     pinned: col.pinned, pinTotals: v.ui.pinTotals, explain: !!v.o.explain, rowHeader: !!col.rowHeader, list: col.type === 'list' });
   if (piv && col.additive === false) { items.forEach((it) => { if (it.id === 'agg:server') { it.label = col.measure; } }); }
-  v.menu.open(items, { anchor: anchor, label: 'Column menu: ' + col.header, theme: v.host, run: (id, val) => columnAction(v, c, id, val, anchor) });
+  (v.menuHooks || []).forEach((f) => f('column', { column: col.id, header: col.header }, items));      // the host's items and a part's (E35)
+  v.menu.open(items, { anchor: anchor, label: 'Column menu: ' + col.header, theme: v.host, run: (id, val) => { if (!(v.hostRun && v.hostRun(id))) { columnAction(v, c, id, val, anchor); } } });
   v.emitView('menuOpened', { menu: 'column', column: col.id });
 }
 
@@ -263,7 +264,8 @@ export function openCellMenu(v, r, c, at) {
       { id: 'redo', label: 'Redo', key: 'Ctrl+Y', disabled: !hist.redo, why: hist.redo ? null : 'nothing to redo' },
       { id: 'clear-cells', label: 'Clear ' + (cells > 1 ? 'the ' + cells + ' cells' : 'the cell'), key: 'Delete' });
   }
-  v.menu.open(items, { x: at.x, y: at.y, label: 'Cell menu', theme: v.host, run: (id) => { v.emitView('menuAction', { menu: 'cell', action: id, row: r, column: col.id }); runAction(v, id, { row: r, col: c }); } });
+  (v.menuHooks || []).forEach((f) => f('cell', { row: r, rowId: m.idAt(r), column: col.id, at: at }, items));
+  v.menu.open(items, { x: at.x, y: at.y, label: 'Cell menu', theme: v.host, run: (id) => { if (v.hostRun && v.hostRun(id)) { return; } v.emitView('menuAction', { menu: 'cell', action: id, row: r, column: col.id }); runAction(v, id, { row: r, col: c }); } });
   v.emitView('menuOpened', { menu: 'cell', row: r, column: col.id });
 }
 

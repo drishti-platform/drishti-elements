@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The gallery's demos of the grid's lazy parts that have no page of their own: the fill handle (drishti-grid-fill), the clipboard's HTML form and cut
-   (drishti-grid-clipboard) and the workbook export (drishti-grid-export) and the headings' drag (drishti-grid-headings). Each part loads on first use; the grids here are the ordinary <drishti-grid>. */
+   (drishti-grid-clipboard) and the workbook export (drishti-grid-export) the headings' drag (drishti-grid-headings) and the chrome (drishti-grid-chrome). Each part loads on first use; the grids here are the ordinary <drishti-grid>. */
 (function (root) {
   'use strict';
   const NS = (root.Drishti = root.Drishti || {});
@@ -66,5 +66,16 @@
     values: { groupWell: 'on' }, examples: [{ title: 'With the group well', values: {} }, { title: 'Without it', values: { groupWell: 'off' } }],
     mount: mountGrid((v) => ({ headingDrag: true, groupWell: v.groupWell !== 'off', columns: COLUMNS.map((c) => (c.field === 'id' ? Object.assign({ lockPosition: true }, c) : c.field === 'desk' ? Object.assign({ lockPinned: true }, c) : c)) })),
     code: code("  headingDrag: true,                               // loads drishti-grid-headings on first use\n  groupWell: true,                                 // the bar above the grid\n  // a column: { field: 'id', lockPosition: true }, { field: 'desk', lockPinned: true }, { field: 'note', movable: false }")
+  }));
+  demos.push(fn({
+    id: 'grid-chrome', library: 'drishti-grid-chrome', title: 'Side bar, status panels, menus, overlays, tooltips and notes', about: 'drishti_sidebar.js',
+    summary: 'The tabs at the right edge open Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (each active filter in words) and a host pane. Under the grid are status panels. Hover Qty over 150 for its tooltip; right-click a cell for the host\'s item and "Add a note" (a corner mark shows a note); the column menu has a submenu of the host\'s own items.',
+    extra: [{ name: 'sideBar', control: { kind: 'select', values: ['on', 'off'] }, desc: 'Show the side bar (loads drishti-grid-chrome on first use).' }],
+    values: { sideBar: 'on' }, examples: [{ title: 'With the side bar', values: {} }, { title: 'Without it', values: { sideBar: 'off' } }],
+    mount: mountGrid((v) => ({ sideBar: v.sideBar !== 'off' ? { panes: ['columns', 'filters', { id: 'host', label: 'Help', icon: '?', render: (el) => { el.textContent = 'The host draws what it likes here.'; } }] } : undefined,
+      statusPanels: ['rows', 'selected', 'filtered'], cellNotes: { T1: { qty: 'Check the size' } },
+      menuItems: { column: [{ label: 'More', items: [{ label: 'Say the column', run: (c) => { /* the host's action */ void c; } }] }], cell: [{ label: 'Host action', run: () => {} }] },
+      columns: COLUMNS.map((c) => (c.field === 'qty' ? Object.assign({ tooltip: (val) => (val > 60 ? 'Large' : null) }, c) : c)) })),
+    code: code("  sideBar: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use\n  statusPanels: ['rows', 'selected', 'filtered'],\n  cellNotes: true,\n  menuItems: { column: [{ label: 'More', items: [{ label: 'Do it', run: (ctx) => {} }] }] },\n  overlay: 'loading',                               // or grid.setOverlay('error', { text })")
   }));
 }(typeof window !== 'undefined' ? window : globalThis));

@@ -61,6 +61,9 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {boolean} [movable=true] false: its heading cannot be dragged (headingDrag)
  * @property {boolean} [lockPosition=false] it stays where it is: not dragged, not pinned or unpinned, and no heading is dropped across it (headingDrag)
  * @property {boolean} [lockPinned=false] its pin (left, right or none) stays as it is; it may still move inside its pane (headingDrag)
+ * @property {(string|function(*, Object): ?string)} [tooltip] the words a cell shows on hover or focus (a function of the value and the row), as a tooltip
+ * @property {string} [tooltipField] a field of the row whose value is the cell's tooltip
+ * @property {string} [headerTooltip] the words the heading shows on hover
  * @property {string} [description] words for the field list
  * @property {('field'|'measure')} [role] the field pickers' group: a field to group or filter by, or a measure (default: a column with a
  *   server measure that cannot group rows is a measure)

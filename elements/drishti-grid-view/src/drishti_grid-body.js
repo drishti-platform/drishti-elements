@@ -408,6 +408,7 @@ export class GridBody extends GridPointer {
     this.empty.hidden = !why;
     if (why) { showState(this.empty, 'empty', { text: why, overlay: true }); }
     if (v.editor) { v.editor.place(); }
+    (v.paintHooks || []).forEach((f) => f());                      // a part's marks on the cells drawn (cell notes)
   }
 
   /**
