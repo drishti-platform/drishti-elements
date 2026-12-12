@@ -126,6 +126,22 @@ def test_a_range_is_dragged_with_the_mouse_and_a_single_click_picks_a_step(brows
     run(browsers, body)
 
 
+@pytest.mark.parametrize("theme", ["simple", "simple-dark"])
+def test_a_range_is_dragged_over_the_frames_plot_not_over_a_class_of_one_drawer(browsers, theme):
+    """The brush asks the panel's frame for its plot (the element every chart drawer marks `data-dv-plot`): with the drawer's class taken off, the overlay is laid again
+    over the marked plot and a drag over the bars of the chart still publishes the range (the report page's drag brush on a drawn chart, in both themes)."""
+    async def body(pg):
+        marked = await ev(pg, "(() => { const p = R.querySelector('[data-panel=trend] [data-dv-plot]'); p.className = 'some-other-drawer'; const b = window.__harness.lp.brush('trend'); b.detach(); b.sync(); "
+                              "const o = R.querySelector('[data-panel=trend] .dl-brush'); return [!!o, o && o.previousElementSibling === p, p.classList.contains('dv-chart')]; })()")
+        assert marked == [True, True, False], marked
+        x, y, w, h = await ev(pg, "(() => { const r = R.querySelector('[data-panel=trend] .dl-brush').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
+        await pg.mouse.move(x + w * 0.2, y + h / 2); await pg.mouse.down(); await pg.mouse.move(x + w * 0.5, y + h / 2, steps=5); await pg.mouse.up()
+        c = (await ctxs(pg))["trend"]
+        assert c["kind"] == "range" and c["field"] == "week" and c["from"] != c["to"], c
+        await pg.wait_for_function("() => window.__harness.asked.length >= 3", timeout=10000)
+    run(browsers, body, "theme=" + theme)
+
+
 def test_bars_are_picked_by_key_and_click_with_a_left_bar_and_the_rest_dim_when_the_page_highlights(browsers):
     async def body(pg):
         await ev(pg, "R.querySelector('[data-panel=by-country] .dv-panel-b').focus()")
