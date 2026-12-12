@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 208,458 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 209,482 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -2881,8 +2881,9 @@ A row as the grid sees it at a display index.
 | `[sortable=true]` | `boolean` |  |
 | `[filterable=true]` | `boolean` |  |
 | `[resizable=true]` | `boolean` |  |
-| `[editable=false]` | `boolean` | a person may change its values (setCellValue) |
-| `[editor]` | `('text'\|'number'\|'date'\|'select'\|'checkbox'\|'code')` | the cell editor (default: by type); 'code' is a one-line formula |
+| `[editable=false]` | `(boolean\|function(Object, {rowId: string, colId: string, field: string, value: *}): boolean)` | a person may change its values (setCellValue); a function is the rule per row (and says which cell) |
+| `[editor]` | `('text'\|'number'\|'date'\|'select'\|'checkbox'\|'code'\|'largeText'\|'datetime'\|string)` | the cell editor (default: by type); 'code' is a one-line formula, 'largeText' several lines, 'datetime' a date and a time; any other name is a host editor, registered in the grid's `editors` option |
+| `[loadOptions]` | `function(Object): (Array\|Promise&lt;Array&gt;)` | a select's options asked of the host when the editor opens (the row is given): the search then runs over what came back |
 | `[codeMode='rachana']` | `string` | the code editor's mode (rachana, yaml, python, text) for editor 'code' |
 | `[complete]` | `function(Object): (Array\|Promise&lt;Array&gt;)` | the code editor's completion hook for editor 'code' (drishti-inputs' CodeEditor) |
 | `[aggFunc]` | `string` | the aggregation of a value column (sum, count, min, max, avg, first, last, distinct, median, p0..p100, wavg, or a server measure) |

@@ -49,7 +49,8 @@ import { asOption } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The editors a column may name; a column without one gets its type's. 'code' is a formula: drishti-inputs' one-line CodeEditor (the
  *  column's codeMode, default Rachana, and its complete hook) when that library is on the page, else text. */
-export const EDITORS = Object.freeze(['text', 'number', 'date', 'select', 'checkbox', 'code']);
+export const EDITORS = Object.freeze(['text', 'number', 'date', 'select', 'checkbox', 'code', 'largeText', 'datetime']);
+/* largeText: several lines in a larger box (Enter is a new line, Ctrl+Enter saves); datetime: a date and a time to the minute (YYYY-MM-DDTHH:mm). */
 
 /**
  * A column's editor: its editor, else checkbox for a boolean, date for a date, number for a number, select when it has options, text.
@@ -60,7 +61,7 @@ export function editorOf(col) {
   if (col.editor && EDITORS.indexOf(col.editor) >= 0) { return col.editor; }
   if (col.type === 'boolean') { return 'checkbox'; }
   if (col.type === 'date') { return 'date'; }
-  if (col.options) { return 'select'; }
+  if (col.options || col.loadOptions) { return 'select'; }
   if (col.type === 'number') { return 'number'; }
   return 'text';
 }
@@ -93,6 +94,14 @@ export function parseCellText(col, text, o) {
     const ok = y && mo >= 1 && mo <= 12 && d >= 1 && d <= new Date(Date.UTC(y, mo, 0)).getUTCDate();
     return ok ? { value: String(y).padStart(4, '0') + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0'), error: null } : { value: undefined, error: L + ': "' + t + '" is not a date (write 2026-11-06 or 6 Nov 2026)' };
   }
+  if (ed === 'datetime') {
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})[T ]+(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(t), y = m && +m[1], mo = m && +m[2], d = m && +m[3], hh = m && +m[4], mi = m && +m[5], ss = m && m[6] ? +m[6] : 0;
+    const ok = m && mo >= 1 && mo <= 12 && d >= 1 && d <= new Date(Date.UTC(y, mo, 0)).getUTCDate() && hh <= 23 && mi <= 59 && ss <= 59;
+    const two = (n) => String(n).padStart(2, '0');
+    return ok ? { value: String(y).padStart(4, '0') + '-' + two(mo) + '-' + two(d) + 'T' + two(hh) + ':' + two(mi) + (m[6] ? ':' + two(ss) : ''), error: null }
+      : { value: undefined, error: L + ': "' + t + '" is not a date and time (write 2026-11-06 14:30)' };
+  }
+  if (ed === 'largeText') { return { value: String(text).replace(/\r\n?/g, '\n').replace(/^\s+|\s+$/g, ''), error: null }; }
   if (ed === 'select') {
     const opts = (col.options || []).map(opt), hit = opts.find((x) => x.label.toLowerCase() === t.toLowerCase() || String(x.value).toLowerCase() === t.toLowerCase());
     return hit ? { value: hit.value, error: null } : { value: undefined, error: L + ': "' + t + '" is not one of ' + opts.map((x) => x.label).slice(0, 8).join(', ') + (opts.length > 8 ? ', …' : '') };
@@ -116,7 +125,7 @@ export function validateCell(col, v, row) {
     if (col.max !== undefined && v > col.max) { return L + ' must be at most ' + col.max; }
   }
   if (typeof v === 'string' && col.maxLength && v.length > col.maxLength) { return L + ' may have at most ' + col.maxLength + ' characters'; }
-  if (col.options && editorOf(col) === 'select' && !(col.options.map(opt).some((x) => x.value === v))) { return L + ' must be one of the options'; }
+  if (col.options && !col.loadOptions && editorOf(col) === 'select' && !(col.options.map(opt).some((x) => x.value === v))) { return L + ' must be one of the options'; }
   if (col.validate) {
     const r = col.validate(v, row);
     if (typeof r === 'string' && r) { return r; }
@@ -209,7 +218,7 @@ export class GridEditing {
     const g = this.grid, x = g.rowAt(r), col = g.shownColumns()[c];
     if (!x || x.kind !== 'leaf' || !col || g.pivotMode || g.serverSide || col.valueGetter || col.rowHeader) { return false; }
     if (HOLDS.indexOf(this.marks.get(x.id + '\u001f' + col.id)) >= 0) { return false; }
-    return typeof col.editable === 'function' ? !!col.editable(x.row) : !!col.editable;
+    return typeof col.editable === 'function' ? !!col.editable(x.row, { rowId: x.id, colId: col.id, field: col.field, value: x.row[col.field] }) : !!col.editable;   // the rule sees the row and which cell
   }
 
   /**

@@ -129,3 +129,54 @@ def test_compound_and_text_option_filters_change_the_rows_in_both_themes_and_on_
                 assert pg.errors == [], pg.errors
                 assert await pg.evaluate("window.__csp") == []
     browsers.run(go(), timeout=180)
+
+
+async def edit_cell(pg, row, col, initial=None):
+    await pg.evaluate("([r, c, i]) => window.__harness.grid.startEditing(r, c, i ? { initial: i } : undefined)", [row, col, initial])
+    await pg.evaluate(SETTLE)
+
+
+def test_editors_two_large_text_date_time_host_editor_loaded_options_and_the_row_rule(browsers):
+    async def go():
+        for theme, width in (("simple", 1000), ("simple-dark", 1000), ("simple", 390)):
+            async with browsers.page(width, 600, route=router()) as pg:
+                await opened(pg, "?mode=edit&theme=" + theme)
+                # large text: Enter is a new line, Ctrl+Enter saves
+                await edit_cell(pg, 0, 1)
+                assert await pg.evaluate("() => document.querySelector('.dg-editor textarea.dg-editor-area') !== null")
+                assert await pg.evaluate("() => document.querySelector('.dg-editor').getBoundingClientRect().height") >= 90
+                await pg.keyboard.press("End")
+                await pg.keyboard.press("Enter")
+                await pg.keyboard.type("more")
+                assert await pg.evaluate("() => window.__harness.grid.editor.isActive()")
+                await pg.keyboard.press("Control+Enter")
+                await pg.evaluate(SETTLE)
+                assert await pg.evaluate("() => window.__harness.grid.model.cellValue(0, 1)") == "one\nmore"
+                # date and time: a date-time field; a typed value that is not one is refused in words and the editor stays
+                await edit_cell(pg, 1, 2)
+                assert await pg.evaluate("() => document.querySelector('.dg-editor input').type") == "datetime-local"
+                await pg.fill(".dg-editor input", "2026-12-24T09:15")
+                await pg.keyboard.press("Enter")
+                await pg.evaluate(SETTLE)
+                assert await pg.evaluate("() => window.__harness.grid.model.cellValue(1, 2)") == "2026-12-24T09:15"
+                # the options come from the host, asked when the editor opens, once per edit; a long list has the search field
+                await edit_cell(pg, 0, 3)
+                await pg.wait_for_selector(".di-select-search", state="visible", timeout=5000)
+                assert await pg.evaluate("() => window.__harness.loads") == 1
+                await pg.keyboard.type("Desk 12")
+                await pg.keyboard.press("Enter")
+                await pg.evaluate(SETTLE)
+                assert await pg.evaluate("() => window.__harness.grid.model.cellValue(0, 3)") == "Desk 12"
+                # a host editor by name: its element is in the box, its value is saved
+                await edit_cell(pg, 0, 4)
+                assert await pg.evaluate("() => document.querySelector('.dg-editor .host-stars').textContent") == "2"
+                await pg.click(".dg-editor .host-stars")
+                await pg.evaluate("() => window.__harness.grid.stopEditing(false)")
+                await pg.evaluate(SETTLE)
+                assert await pg.evaluate("() => window.__harness.grid.model.cellValue(0, 4)") == 3
+                # the per-row rule: row a is live, row b is not
+                assert await pg.evaluate("() => [window.__harness.grid.model.editing.canEdit(0, 5), window.__harness.grid.model.editing.canEdit(1, 5)]") == [True, False]
+                assert await pg.evaluate("() => window.__harness.grid.startEditing(1, 5)") is False
+                assert pg.errors == [], pg.errors
+                assert await pg.evaluate("window.__csp") == []
+    browsers.run(go(), timeout=240)
