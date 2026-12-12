@@ -18,11 +18,12 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 180,309 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 183,746 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-keys`](drishti-keys.md), [`drishti-values`](drishti-values.md) |
+| Asks the registry for (needs) | `grid.export` |
 | Provides | `grid.rowModel`: `client`, `server` |
 
 ## drishti_columns.js
@@ -1062,6 +1063,32 @@ Filters, sorts, groups and flattens again.
 
 Returns `void`.
 
+#### `ClientRowModel.setGroupFooters(on)`
+
+Shows or hides the footers of the open groups.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `on` | `boolean` |  |
+
+Returns `void`.
+
+#### `ClientRowModel.getOpen()`
+
+The open state of the groups, to keep: the level opened by default and the groups that differ from it.
+
+Returns `{level: (number\|string), toggled: string[][]}`: level 'all' for every group open.
+
+#### `ClientRowModel.setOpen(o)`
+
+Gives back a kept open state (getOpen's).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `{level: (number\|string), toggled: string[][]}` |  |
+
+Returns `void`.
+
 #### `ClientRowModel.rowCount()`
 
 How many rows are displayed (groups and the rows of open groups).
@@ -1616,7 +1643,7 @@ A zip archive of files, stored (no compression).
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `files` | `Array&lt;{name: string, data: (Uint8Array\|string)}&gt;` |  |
+| `files` | `Array&lt;{name: string, data: (Uint8Array\|string), method: number, size: number, crc: number}&gt;` | an entry may arrive compressed already (method 8, with its size and crc before compression; drishti-grid-export does that) |
 
 Returns `Uint8Array`.
 
@@ -2200,6 +2227,37 @@ An Excel workbook of the grid as shown.
 
 Returns `Uint8Array`.
 
+#### `GridModelBase.exportWorkbook(o)`
+
+A workbook of the grid as shown, with the second writer (the lazy part drishti-grid-export, loaded on first use): the grid's own sheet with its styles, a title, merged group headings, formulas, a totals row, list validation and deflate, and any more sheets.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `{sheetName: string, title: string, groups: Array, totals: (boolean\|Object), more: Array&lt;Object&gt;, deflate: boolean, borders: boolean}` | `more` are further ExportTables (each with a name) written after the grid's sheet; `deflate` (default true) compresses |
+
+Returns `Promise&lt;Uint8Array&gt;`.
+
+#### `GridModelBase.exportCsvWith(o)`
+
+CSV of the grid as shown, with the options of drishti-grid-export (separator, quote all, line ending, decimal comma, no heading).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `Object` | see toCsvWith |
+
+Returns `Promise&lt;string&gt;`.
+
+#### `GridModelBase.exportOnServer(hook, o)`
+
+The file the host's server makes of what the grid shows (every row, not the rows in the page): the hook gets the state and the shown columns.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `hook` | `function(Object): *` |  |
+| `[o]` | `{format: ('xlsx'\|'csv'), sheetName: string}` |  |
+
+Returns `Promise&lt;(string\|Uint8Array\|Blob)&gt;`.
+
 #### `GridModelBase.setDensity(d)`
 
 Sets the density (the row height follows).
@@ -2552,7 +2610,7 @@ A row as the grid sees it at a display index.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `kind` | `('leaf'\|'group')` |  |
+| `kind` | `('leaf'\|'group'\|'footer')` | a footer is the row closing an open group (the option groupFooters): the group's own figures, nothing new summed |
 | `id` | `string` | the row's id (a group's: "group:" and its path) |
 | `depth` | `number` | 0 for a row without groups; a group's level from 0; a leaf under groups: the number of groups |
 | `row` | `?Object` | the data (leaves) |
@@ -2742,6 +2800,7 @@ A row's update as the grid tells it: the row's id and each changed cell's old an
 |---|---|---|
 | `rows` | `Object[]` | the rows of the block (a group level's rows are its members: {[groupCol]: value, childCount, ...figures}) |
 | `[rowCount]` | `number` | how many rows the level has, when known (else the model grows as blocks come back short) |
+| `[grandTotal]` | `Object` | the top level's answer may carry the figures for every row ({column field: figure}): the grid shows them as its grand row (option grandTotalRow) and sums nothing |
 
 ### `Datasource` : `Object`
 

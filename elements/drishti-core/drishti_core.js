@@ -353,7 +353,7 @@
         "drishti-grid": {"requires": ["drishti-core", "drishti-kernel", "drishti-values", "drishti-inputs", "drishti-chart", "drishti-tables", "drishti-grid-model", "drishti-grid-window", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live", "drishti-visual", "drishti-kernel", "drishti-keys", "drishti-values", "drishti-inputs-core", "drishti-inputs-forms", "drishti-inputs-dates", "drishti-inputs-code"], "css": ["elements/drishti-grid/drishti_grid.css", "elements/drishti-chart/drishti_chart.css"], "legacy": ["drishti-tables", "drishti-grid-model", "drishti-grid-window", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"]},
         "drishti-grid-ag": {"requires": ["drishti-kernel", "drishti-grid-model", "drishti-grid-view"]},
         "drishti-grid-live": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-grid-view", "drishti-grid-window"], "css": ["elements/drishti-grid-live/drishti_grid-live.css"]},
-        "drishti-grid-model": {"requires": ["drishti-kernel", "drishti-keys", "drishti-values"], "provides": {"grid.rowModel": ["client", "server"]}},
+        "drishti-grid-model": {"requires": ["drishti-kernel", "drishti-keys", "drishti-values"], "needs": ["grid.export"], "provides": {"grid.rowModel": ["client", "server"]}},
         "drishti-grid-view": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-inputs-dates", "drishti-inputs-code"], "css": ["elements/drishti-grid-view/drishti_grid-view.css", "elements/drishti-grid-view/drishti_grid-cells.css", "elements/drishti-visual/drishti_bullet.css", "elements/drishti-visual/drishti_bullet-forced.css"], "needs": ["grid.band", "grid.clipboard", "grid.fill"]},
         "drishti-tables": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core"]},
         "drishti-grid-columnar": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model", "drishti-data-core"], "provides": {"grid.rowModel": ["columnar"]}},
@@ -373,6 +373,7 @@
         "drishti-data": {"requires": ["drishti-core", "drishti-data-core", "drishti-data-rdp", "drishti-kernel", "drishti-values"], "legacy": ["drishti-data-core", "drishti-data-rdp"]},
         "drishti-data-core": {"requires": ["drishti-kernel", "drishti-values"]},
         "drishti-data-rdp": {"requires": ["drishti-kernel", "drishti-values", "drishti-data-core"]},
+        "drishti-grid-export": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model"], "provides": {"grid.export": ["workbook"]}},
         "drishti-chart": {"requires": ["drishti-core", "drishti-inputs", "drishti-visual", "drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-maps", "drishti-chart-maps", "drishti-kernel", "drishti-values", "drishti-inputs-core"], "css": ["elements/drishti-chart/drishti_chart.css"], "scripts": ["vendor/echarts/echarts.min.js"], "legacy": ["drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-maps", "drishti-chart-maps"], "parts": {"geo": {"file": "drishti-chart/drishti_chart-geohelper.js", "css": [], "alias": ["drishti-maps"]}, "report": {"file": "drishti-chart/drishti_chart-report.js", "css": [], "alias": ["drishti-chart-report"]}}},
         "drishti-chart-core": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-inputs-core"], "css": ["elements/drishti-chart-core/drishti_chart-head.css", "elements/drishti-chart-core/drishti_chart-print.css", "elements/drishti-chart-core/drishti_chart-tail.css"], "scripts": ["vendor/echarts/echarts.min.js"]},
         "drishti-chart-kinds": {"requires": ["drishti-kernel", "drishti-chart-core"]},
@@ -1943,6 +1944,17 @@
   /* ---- src/drishti_formats-table.js ---- */
   __m["src/drishti_formats-table.js"] = (function () {
     const SERVER_FORMATS = Object.freeze({
+      "amount": {
+        "type": "number",
+        "decimals": 0,
+        "grouping": true,
+        "sign": "auto",
+        "scale": 1.0,
+        "suffix": null,
+        "pattern": null,
+        "maxDecimals": 2,
+        "since": "1.7"
+      },
       "amount0": {
         "type": "number",
         "decimals": 0,
@@ -2008,6 +2020,18 @@
         "suffix": null,
         "pattern": "dd MMM yyyy"
       },
+      "pct": {
+        "type": "number",
+        "decimals": 0,
+        "grouping": true,
+        "sign": "auto",
+        "scale": 100.0,
+        "suffix": "%",
+        "pattern": null,
+        "maxDecimals": 2,
+        "scaleUpTo": 1.0,
+        "since": "1.7"
+      },
       "pct0": {
         "type": "number",
         "decimals": 0,
@@ -2054,6 +2078,17 @@
         "suffix": null,
         "pattern": null,
         "since": "1.2"
+      },
+      "share": {
+        "type": "number",
+        "decimals": 0,
+        "grouping": true,
+        "sign": "auto",
+        "scale": 100.0,
+        "suffix": "%",
+        "pattern": null,
+        "maxDecimals": 2,
+        "since": "1.7"
       },
       "signed0": {
         "type": "number",
@@ -2158,7 +2193,7 @@
       const n = typeof v === 'number' ? v : Number(v);
       if (typeof v !== 'number' && (typeof v !== 'string' || isNaN(n))) { return String(v); }
       if (!isFinite(n)) { return o.empty !== undefined ? o.empty : EMPTY; }
-      const d = n * (o.scale === undefined ? 1 : o.scale);
+      const d = n * (o.scale === undefined || (o.scaleUpTo && Math.abs(n) > o.scaleUpTo) ? 1 : o.scale);
       const decimals = o.maxDecimals !== undefined ? Math.max(o.maxDecimals, o.decimals || 0) : (o.decimals || 0);
       let digits = roundHalfUp(d, decimals);
       if (o.maxDecimals !== undefined) { digits = trimZeros(digits, o.decimals || 0); }
@@ -2216,7 +2251,8 @@
       Object.keys(table || {}).forEach((k) => {
         const f = table[k] || {};
         named[k] = { type: f.type || 'number', decimals: f.decimals | 0, grouping: f.grouping !== false, sign: f.sign || 'auto',
-          scale: f.scale === undefined ? 1 : Number(f.scale), suffix: f.suffix === undefined ? null : f.suffix, pattern: f.pattern === undefined ? null : f.pattern };
+          scale: f.scale === undefined ? 1 : Number(f.scale), suffix: f.suffix === undefined ? null : f.suffix, pattern: f.pattern === undefined ? null : f.pattern,
+          maxDecimals: f.maxDecimals === undefined ? undefined : f.maxDecimals | 0, scaleUpTo: f.scaleUpTo === undefined ? undefined : Number(f.scaleUpTo) };
       });
     }
     function hasFormat(name) { return Object.prototype.hasOwnProperty.call(named, name); }
@@ -2233,7 +2269,7 @@
         return isNaN(n) ? '' : formatCompact(n, { decimals: spec.decimals, sign: spec.sign, empty: '' });
       }
       if (isNaN(n)) { return String(v); }
-      return formatNumber(n, { decimals: spec.decimals, grouping: spec.grouping, sign: spec.sign, scale: spec.scale, suffix: spec.suffix || '', empty: '' });
+      return formatNumber(n, { decimals: spec.decimals, grouping: spec.grouping, sign: spec.sign, scale: spec.scale, scaleUpTo: spec.scaleUpTo, maxDecimals: spec.maxDecimals, suffix: spec.suffix || '', empty: '' });
     }
     function formatNamed(name, v) {
       const s = name ? named[name] : null;
@@ -2298,18 +2334,21 @@
     var isoDate = __m["src/drishti_dates.js"].isoDate;
     function toCsv(t, o) {
       o = o || {};
-      const sep = o.separator || ',';
+      const sep = o.separator || ',', dec = o.decimal || '.', all = o.quote === 'all', eol = o.eol === 'lf' ? '\n' : '\r\n';
+      if (dec !== '.' && dec === sep) { throw new Error('the decimal mark and the separator are both "' + sep + '"'); }
       const cell = (v, c) => {
         let s;
         if (v === null || v === undefined) { s = ''; }
         else if (o.formatted && c && typeof c.format === 'string' && hasFormat(c.format)) { s = formatNamed(c.format, v); }
         else if (v instanceof Date) { s = isoDate(v); }
+        else if (typeof v === 'object' && 'f' in v) { s = v.v === undefined || v.v === null ? '' : String(v.v); }
+        else if (typeof v === 'number' && dec !== '.') { s = String(v).replace('.', dec); }
         else { s = String(v); }
-        return s.indexOf(sep) >= 0 || /["\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        return s.indexOf(sep) >= 0 || /["\r\n]/.test(s) || (all && s !== '') ? '"' + s.replace(/"/g, '""') + '"' : s;
       };
-      const lines = [t.columns.map((c) => cell(c.header)).join(sep)];
+      const lines = o.heading === false ? [] : [t.columns.map((c) => cell(c.header)).join(sep)];
       t.rows.forEach((r) => lines.push(r.map((v, i) => cell(v, t.columns[i])).join(sep)));
-      return (o.bom === false ? '' : '﻿') + lines.join('\r\n') + '\r\n';
+      return (o.bom === false ? '' : '\ufeff') + lines.join(eol) + (lines.length ? eol : '');
     }
     function download(doc, name, content, type) {
       const win = doc.defaultView;

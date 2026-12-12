@@ -48,8 +48,8 @@ def fixture(name: str):
 
 
 def allowed() -> set[str]:
-    f = FIX / "changes.txt"
-    return {ln.split("#")[0].strip() for ln in f.read_text(encoding="utf-8").splitlines() if ln.split("#")[0].strip()} if f.is_file() else set()
+    files = [FIX / "changes.txt"] + sorted((FIX / "changes.d").glob("*.txt"))   # changes.d: one file per package (a new package adds its own file, so none conflict)
+    return {ln.split("#")[0].strip() for f in files if f.is_file() for ln in f.read_text(encoding="utf-8").splitlines() if ln.split("#")[0].strip()}
 
 
 #: What an old name that is a pack of several libraries may weigh beyond the 2% (it carries one wrapper for each member, about 1.5 KB, and the lines that
@@ -67,7 +67,7 @@ LEANER = {"drishti-designer"}
 #: Bytes a library may have grown since 3.6.0 by a CAPABILITY of the grid track (not by a move): {library: bytes}, each with its package. Only the
 #: grid track adds to it; the modularization adds nothing. A name that is a pack carries the growth of its members.
 GROWTH = {"drishti-grid-model": 17_000,   # grid parity E02: the row-model contract and registry (+ the memory datasource's filters)
-          "drishti-grid": 31_000,         # i10b grid2 E14: +5,000 for clipboard II (cut, repeat-paste, several ranges, processors, the part drishti-grid-clipboard in a closure that holds it); i10b grid slice: +4,500 for the pinned bottom rows and the sticky rows (grid parity E03, E04, E08: the recycled body, the columnar glue the pack carries, the window row model and the pager (members of the pack): what a closure that holds the grid pack weighs beyond the 2%
+          "drishti-grid": 40_000,         # i10b grid2 E14: +5,000 for clipboard II (cut, repeat-paste, several ranges, processors, the part drishti-grid-clipboard in a closure that holds it); i10b grid3 E15, E16: +2,500 (the workbook, CSV and server-file methods of the model, the one CSV writer's options, zipStore's deflated entries, the menu item); i10b grid1 E21: +2,500 for state II (open groups, selection, ranges, scroll, details); i10b grid1 E09: +4,000 for the group footers, wide group rows and the grand row; i10b grid slice: +4,500 for the pinned bottom rows and the sticky rows (grid parity E03, E04, E08: the recycled body, the columnar glue the pack carries, the window row model and the pager (members of the pack): what a closure that holds the grid pack weighs beyond the 2%
           "drishti-data": 31_500}         # grid parity E04 to E06: the old name is a pack of drishti-data-core, which holds the columnar vectors and kernels (data-columnar folded in), the query kernels and the Arrow stream; i10b: +2,500 for the neutral filter tree in toRdpFilter (the one converter of a linked page)
 
 
@@ -82,6 +82,10 @@ MANIFEST_GROWTH = 2_200   # i10b linked and live S1: +1,000 for the coordinator 
 #: i10b S3: the time strip face of the AsOf control (drishti-app's drishti_asof.js, +4.3 KB, the kernel manifest and the painter's lines, ~1 KB, and drishti_asof-strip.css, a new sheet beside drishti_asof.css, +2.6 KB; drishti-values' asOfWords, +0.4 KB):
 #: in every closure that holds the app.
 STRIP_GROWTH = {"js": 5_600, "css": 2_700}
+
+#: i10b keys17 (ViewModel contract 1.7, the report words): a cell's bar, colour scale and icon, a metric's series, a gauge's min and tone (drishti-views-core and -kinds),
+#: and the formats amount, share and pct with maxDecimals and scaleUpTo (drishti-values): every bundle and closure that holds the views or the values.
+REPORT17_GROWTH = {"js": 3_600, "css": 400}
 
 
 def near(now: int, then: int, extra: int = 0) -> bool:
@@ -111,11 +115,15 @@ def only_added(then: str, now: str, elsewhere: frozenset = frozenset()) -> bool:
     import difflib
     import re
     # E07: serverSideSource's options grew (source, date, asOf, arrow, Arrow); the 3.6.0 line is the one before them
+    # i10b E09: a footer is a third kind of display row (the option groupFooters)
+    now = now.replace("kind: ('leaf' | 'group' | 'footer');", "kind: ('leaf' | 'group');")
     now = re.sub(r"; source: string; date: string; asOf: string; arrow: boolean; Arrow: [^;}]+", " ", now)
     # 3.8.1: the id of a record is a link to the full page: gridColumns takes the host's hrefOf and a record panel opens as a peek (hover, focus, long press); the 3.6.0 line is the one without them
     now = re.sub(r", hrefOf\?: \(\(a0: \{ kind: string; id: string \}\) => string \| null\)", "", now)
     now = now.replace("open(row: Record<string, any>, peeked?: boolean): void;", "open(row: Record<string, any>): void;")
     now = now.replace("/** Opens a row's record panel (pinned: it docks beside the grid and stays until it is closed). */", "/** Opens a row's record panel. */")
+    # i10b grid3 E15: toCsv's options grew (quote, eol, decimal, heading) and zipStore takes an entry already deflated (method, size, crc); the 3.6.0 line is the one before them
+    now = now.replace("; quote: ('needed' | 'all'); eol: ('crlf' | 'lf'); decimal: string; heading: boolean", "").replace("; method: number; size: number; crc: number", "")
     # M02a: register()'s options gained three optional fields; a line is the 3.6.0 line once they are taken out
     now = re.sub(r"(?:uses|provides|legacy): [^;]+; ", "", now)
     # the header of a declaration file names the library and the Elements version of its release: the baseline's 3.6.0 is this release's 3.7.0
@@ -160,7 +168,7 @@ def test_sizes_and_closures_stay_within_two_percent():
         for k in ("bundle", "closure_js", "closure_css", "closure_engine"):
             if lib in LEANER and k.startswith("closure") and got[k] <= want[k]:
                 continue
-            if not near(got[k], want[k], (extra + THEMES_GROWTH["js"] + MANIFEST_GROWTH + STRIP_GROWTH["js"]) if k in ("bundle", "closure_js") else (THEMES_GROWTH["css"] + STRIP_GROWTH["css"] if k == "closure_css" else 0)):
+            if not near(got[k], want[k], (extra + THEMES_GROWTH["js"] + MANIFEST_GROWTH + STRIP_GROWTH["js"] + REPORT17_GROWTH["js"]) if k in ("bundle", "closure_js") else (THEMES_GROWTH["css"] + STRIP_GROWTH["css"] + REPORT17_GROWTH["css"] if k == "closure_css" else 0)):
                 problems.append(f"{lib}.{k}: {got[k]} against {want[k]} in 3.6.0")
         for part, w in want["parts"].items():
             g = got["parts"].get(part)
@@ -172,7 +180,7 @@ def test_sizes_and_closures_stay_within_two_percent():
 @pytest.mark.static
 def test_every_module_body_of_3_6_0_is_in_the_tree():
     lost = moved.missing(fixture("bodies.json"), moved.bodies_of_tree(ROOT), allowed())
-    assert not lost, "module bodies of 3.6.0 changed or lost (a package lists the modules it may change in tests/baseline_v3_6_0/changes.txt): " + ", ".join(lost)
+    assert not lost, "module bodies of 3.6.0 changed or lost (a package lists the modules it may change in its own file tests/baseline_v3_6_0/changes.d/<package>.txt): " + ", ".join(lost)
 
 
 @pytest.mark.static
@@ -222,7 +230,7 @@ def test_the_move_proof_tool_exits_one_on_a_loss(tmp_path):
     import subprocess
     tree = planted(tmp_path)
     (tree / "elements/drishti-kernel/src/drishti_dom.js").unlink()
-    cmd = [sys.executable, str(ROOT / "tools/elements/moved.py"), "--against", str(FIX / "bodies.json"), "--tree", str(tree), "--allow-file", str(FIX / "changes.txt")]
+    cmd = [sys.executable, str(ROOT / "tools/elements/moved.py"), "--against", str(FIX / "bodies.json"), "--tree", str(tree), "--allow-file", str(FIX / "changes.txt"), "--allow-dir", str(FIX / "changes.d")]
     r = subprocess.run(cmd, capture_output=True, text=True)
     assert r.returncode == 1 and "drishti_dom.js" in r.stderr, r.stderr
     assert subprocess.run(cmd[:-4] + ["--tree", str(ROOT)] + cmd[-2:], capture_output=True, text=True).returncode == 0
