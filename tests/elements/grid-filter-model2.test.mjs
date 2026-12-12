@@ -18,7 +18,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as V from '../../elements/drishti-values/src/drishti_index.js';
-import * as R from '../../elements/drishti-data-rdp/src/drishti_rdp.js';
+import * as R from '../../elements/drishti-data-rdp/src/drishti_index.js';
 
 const NOW = { now: new Date(2026, 11, 12, 15, 0) };                                            // Saturday 2026-12-12
 
