@@ -1,1 +1,6 @@
 elements/drishti-grid/src/drishti_grid.js   # i10b grid1d E29: a rolled-up tree node (treeRollup) shows the figure of its rows below, not its own row's value
+elements/drishti-grid/src/drishti_grid-edit.js   # i10b grid1d E26: editors largeText and datetime, options loaded by the host, the per-row rule told the cell
+elements/drishti-grid/src/drishti_columns.js   # i10b grid1d E26: editor names, loadOptions, editable rule signature in the column's description
+elements/drishti-grid/src/drishti_grid-editors.js   # i10b grid1d E26: large text, date-time, host editors by name, options from the host
+elements/drishti-grid/src/drishti_grid-view.js   # i10b grid1d E26: the editors option in the description
+tests/baseline_v3_6_0/census/gallery/grid.json   # i10b grid1d E26: the grid pages' API tab gains the editors option, editor names and loadOptions rows (the gate records editing, export, grid, live, pivot, row-models, server-tree)

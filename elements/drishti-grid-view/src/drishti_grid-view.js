@@ -49,6 +49,7 @@ let seq = 0;
  * @property {boolean} [columnGroupTotals=true] the total column of each open pivot column group
  * @property {import('./drishti_grid-ui.js').ConditionalFormat[]} [conditionalFormats] colour scales and data bars
  * @property {boolean} [checkboxes=true] row checkboxes (when rows may be selected)
+ * @property {Object<string, function(Object): Object>} [editors] the host's own cell editors by name (a column names one in `editor`): the factory gets {host, value, row, column, label, initial, commit, cancel} and answers {getValue, focus?, destroy?, error?}
  * @property {function(Object): (Promise<Object[]>|Object[])} [drillThrough] the rows behind a cell (default: the rows in the page that
  *   match the cell's members)
  * @property {function(string): (Promise<Array<{text: string, count: number}>>|Array)} [members] a field's members for its filter (default:

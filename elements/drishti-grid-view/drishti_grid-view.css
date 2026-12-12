@@ -406,3 +406,5 @@
 .dg-bare > .dg-cmd, .dg-bare > .dg-wells, .dg-bare .dg-toolbar, .dg-bare > .dg-fkeys { display: none; }
 .dg:has(> .dg-bare) { min-height: 0; }
 
+.dg-editor-area { resize: none; padding: 4px 6px; line-height: 1.35; white-space: pre-wrap; }
+.dg-editor-host { width: 100%; height: 100%; }
