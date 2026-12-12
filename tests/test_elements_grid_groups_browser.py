@@ -166,3 +166,21 @@ def test_keys_over_footers_and_the_phone(browsers):
             await opened(pg)
             assert await pg.evaluate("() => document.querySelectorAll('.dg-k-footer, .dg-wide-row, .dg-grand').length") == 0      # the options off: as it was
     browsers.run(go(), timeout=120)
+
+
+def test_state_two_brings_back_the_open_groups_and_the_scroll_in_both_themes_and_on_a_phone(browsers):
+    async def go():
+        for theme, width in (("simple", 1000), ("simple-dark", 1000), ("simple", 390)):
+            async with browsers.page(width, 600, route=router()) as pg:
+                await opened(pg, "?sticky=0&theme=" + theme)
+                await pg.evaluate("() => { const g = window.__harness.grid; g.model.rowModel.setExpanded(['FX'], false); }")
+                await scroll_to(pg, 30)
+                before = await pg.evaluate("() => { const g = window.__harness.grid, s = document.querySelector('.dg-scroll'); window.__st = JSON.parse(JSON.stringify(g.getState())); return [g.model.rowCount(), s.scrollTop, window.__st.version, window.__st.open.toggled.length]; }")
+                assert before[2] == 2 and before[3] == 1, before
+                await pg.evaluate("() => { const g = window.__harness.grid; g.model.rowModel.expandToLevel(0); document.querySelector('.dg-scroll').scrollTop = 0; }")
+                await pg.evaluate("() => window.__harness.grid.setState(window.__st)")
+                await pg.evaluate(SETTLE)
+                after = await pg.evaluate("() => [window.__harness.grid.model.rowCount(), document.querySelector('.dg-scroll').scrollTop]")
+                assert after[0] == before[0] and abs(after[1] - before[1]) < 2, (before, after)
+                assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=180)
