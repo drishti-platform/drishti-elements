@@ -26,6 +26,7 @@ export { sparkline, renderExplain } from './drishti_grid-explain.js';
 export { sparklineCell, bulletCell, barCell } from './drishti_cells.js';
 export { ruleText, ruleProblems, ruleFormSchema, openRuleBuilder, encodeView, decodeView, shareLink, readSharedView, heatPivotPreset } from './drishti_grid-rules.js';
 export { localDrill } from './drishti_grid-actions.js';
+export { parseFloating, applyFloating, floatingRow } from './drishti_grid-floating.js';
 export { GridBase } from './drishti_grid-base.js';
 export { Grid } from './drishti_grid-view.js';
 export { ELEMENT_NAME, defineGridElement } from './drishti_grid-element.js';

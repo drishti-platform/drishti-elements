@@ -22,6 +22,7 @@
 import { h, need, provided } from '../../drishti-kernel/src/drishti_index.js';
 import { stateBlock, showState, chipList, isListValue, isMasked, maskChip } from '../../drishti-values/src/drishti_index.js';
 import { GridPointer } from './drishti_grid-pointer.js';
+import { floatingRow } from './drishti_grid-floating.js';
 import { DENSITIES, classesFor } from '../../drishti-grid-model/src/drishti_index.js';
 import { getValue, formatValue } from '../../drishti-grid-model/src/drishti_index.js';
 import { headerSpans, pivotColumnLabels, markGroups, isTotalCell, nonAdditiveNote, cfBackground, figureRange, ruleFor, cellLook } from './drishti_grid-ui.js';
@@ -259,7 +260,8 @@ export class GridBody extends GridPointer {
     const grand = this.grandRow(disp);
     const pinned = grand && grand.where === 'top' ? (v.o.pinnedTopRows || []).concat([grand.data]) : v.o.pinnedTopRows || [];
     const bottom = grand && grand.where === 'bottom' ? (v.o.pinnedBottomRows || []).concat([grand.data]) : v.o.pinnedBottomRows || [];
-    const headH = sp.levels * hrh + pinned.length * rh;
+    const floating = !!v.o.floatingFilters && !m.pivotMode;                    // E24: the row of filter inputs under the headings
+    const headH = sp.levels * hrh + (floating ? hrh : 0) + pinned.length * rh;
     const footH = bottom.length * rh;
     if (bottom.length && !this.foot.parentNode) { this.canvas.appendChild(this.foot); } else if (!bottom.length && this.foot.parentNode) { this.foot.remove(); }
     if (v.o.stickyGroups && !this.sticky.parentNode) { this.canvas.insertBefore(this.sticky, this.area); } else if (!v.o.stickyGroups && this.sticky.parentNode) { this.sticky.remove(); }
@@ -278,10 +280,11 @@ export class GridBody extends GridPointer {
     const centerShown = disp.center.slice(Math.max(0, cr.first), cr.last + 1);
     const lead = disp.center.length && cr.first > 0 ? disp.offs[cr.first] : 0;
     const trail = disp.center.length ? disp.centerW - disp.offs[Math.min(disp.center.length, cr.last + 1)] : 0;
-    const pkey = [W, lead, trail, cr.first, cr.last, headH, rh, sp.levels, pinned.length, bottom.length, this.version, grand ? grand.key : ''].join('|');
+    const pkey = [W, lead, trail, cr.first, cr.last, headH, rh, sp.levels, floating, pinned.length, bottom.length, this.version, grand ? grand.key : ''].join('|');
     const keep = scrollOnly === true && pkey === this.paintKey && !!this.rowEls;
     this.paintKey = pkey;
     // headings
+    const here = !keep && floating && doc.activeElement && doc.activeElement.classList && doc.activeElement.classList.contains('dg-finput') ? { col: doc.activeElement.dataset.col, at: doc.activeElement.selectionStart } : null;
     if (!keep) { this.head.textContent = ''; }
     for (let lv = 0; lv < sp.levels && !keep; lv++) {
       const leaf = lv === sp.levels - 1;
@@ -293,6 +296,13 @@ export class GridBody extends GridPointer {
       if (trail > 0) { row.appendChild(h(doc, 'div', { cls: 'dg-gap', attrs: { role: 'presentation' }, style: { width: trail + 'px' } })); }
       this.headPane(row, sp.out.right[lv] || [], disp, 'right', lv, leaf);
       this.head.appendChild(row);
+    }
+    if (floating && !keep) {
+      this.head.appendChild(floatingRow(this, disp, centerShown, lead, trail, hrh));
+      if (here) {                                                           // a filter typed repaints the grid: the person's caret stays where it was
+        const again = this.head.querySelector('.dg-finput[data-col="' + here.col + '"]');
+        if (again) { again.focus({ preventScroll: true }); try { again.setSelectionRange(here.at, here.at); } catch (e) { /* silent: an input kind without a caret */ } }
+      }
     }
     // rows pinned under the headings (pinnedTopRows: a spreadsheet's header rows), kept in view as the rows scroll
     if (!keep) { pinned.forEach((data, k) => this.head.appendChild(this.pinnedRowEl(data, k, disp, centerShown, lead, trail, rh))); }
@@ -431,7 +441,7 @@ export class GridBody extends GridPointer {
       const style = { width: w + 'px' };
       if (pane === 'left') { style.left = offsetOf(s.start) + 'px'; }
       if (pane === 'right') { style.right = rightOf(s.end) + 'px'; }
-      const cls = 'dg-hcell dg-' + pane + (leaf ? ' dg-leaf' : ' dg-hgroup') + (d && d.col.type === 'number' ? ' dg-num' : '') + (pane === 'right' && s.start === disp.right[0].i ? ' dg-edge' : '');
+      const cls = 'dg-hcell dg-' + pane + (leaf ? ' dg-leaf' : ' dg-hgroup') + (d && d.col.type === 'number' ? ' dg-num' : '') + (pane === 'right' && s.start === disp.right[0].i ? ' dg-edge' : '') + (d && this.model.filterModel[d.col.id] ? ' dg-hfiltered' : '');
       const cell = h(doc, 'div', { cls: cls, attrs: { role: 'columnheader', 'aria-colindex': String(s.start + 1), 'aria-colspan': s.end > s.start ? String(s.end - s.start + 1) : null }, data: { c: String(s.start) }, style: style });
       if (leaf && d) {
         const col = d.col, sort = this.view.sortOf(d);

@@ -80,6 +80,9 @@ let seq = 0;
  *   takes the rows down to it, a drag down takes the rows between; a group row shows none
  * @property {boolean} [rangeHandle] a handle at the corner of the selected range, dragged over cells to stretch the range there (no cell is changed);
  *   with fillHandle the one handle fills instead; the part drishti-grid-fill is loaded on first use
+ * @property {boolean} [floatingFilters] a row of small inputs under the headings, one per column: text is a contains filter ("=x" equals, "!x" not contains,
+ *   "^x" starts, "x$" ends), a number or date ">5" "<=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a
+ *   × clears all; a list of records only (not a pivot)
  * @property {function(Object): ?string} [getRowClass] more classes for a leaf's row from its data
  * @property {function(Object): ?Object<string, *>} [getRowData] data-* attributes for a leaf's row ({key: 'A-1'}: data-key)
  * @property {boolean} [chrome=true] false: the grid without its layout's chrome (no command line, toolbar, wells or function keys; the

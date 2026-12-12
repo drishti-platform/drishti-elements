@@ -1,0 +1,1 @@
+elements/drishti-grid/src/drishti_grid-body.js   # i10b grid4 E24: the floating filter row (floatingFilters) drawn under the headings and the filter mark on a heading
