@@ -27,12 +27,12 @@
 <body>
 <main class="lb-main">
 <h1>The libraries of Drishti Elements 4.0.0</h1>
-<p>63 libraries in 7 layers. A library requires only libraries of a lower layer; a page loads only what it asks for and what those require. Sizes are the bundles' bytes. Every library has one page in the API reference (<code>docs/api/&lt;library&gt;.md</code> in the repository), and <code>docs/LIBRARIES.md</code> says the same in words.</p>
+<p>65 libraries in 7 layers. A library requires only libraries of a lower layer; a page loads only what it asks for and what those require. Sizes are the bundles' bytes. Every library has one page in the API reference (<code>docs/api/&lt;library&gt;.md</code> in the repository), and <code>docs/LIBRARIES.md</code> says the same in words.</p>
 <h2>Foundation</h2>
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-kernel</code></th><td>0</td><td class="lb-num">98,229</td><td class="lb-num">104,000</td><td>3.7.0</td><td>The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library</td><td>nothing</td><td></td></tr>
+<tr><th scope="row"><code>drishti-kernel</code></th><td>0</td><td class="lb-num">98,673</td><td class="lb-num">104,000</td><td>3.7.0</td><td>The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library</td><td>nothing</td><td></td></tr>
 <tr><th scope="row"><code>drishti-icons</code></th><td>1</td><td class="lb-num">182,282</td><td class="lb-num">186,000</td><td>3.7.0</td><td>The icon library</td><td>kernel</td><td>provides views.part: icons</td></tr>
 <tr><th scope="row"><code>drishti-keys</code></th><td>1</td><td class="lb-num">12,218</td><td class="lb-num">13,000</td><td>3.7.0</td><td>The key registry and key maps (Drishti.GridKeys)</td><td>kernel</td><td></td></tr>
 <tr><th scope="row"><code>drishti-resize</code></th><td>1</td><td class="lb-num">19,463</td><td class="lb-num">20,000</td><td>3.7.0</td><td>Resize handles for panels and tables</td><td>kernel</td><td></td></tr>
@@ -74,6 +74,7 @@
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
 <tr><th scope="row"><code>drishti-events-core</code></th><td>2</td><td class="lb-num">94,341</td><td class="lb-num">97,000</td><td>3.7.0</td><td>Events in the page and across tabs: topics, publish and subscribe, request and reply, streams</td><td>kernel, values</td><td>needs events.part</td></tr>
+<tr><th scope="row"><code>drishti-events-agui</code></th><td>3</td><td class="lb-num">42,829</td><td class="lb-num">44,000</td><td>4.0.0</td><td>AG-UI codec, turn reducer and turn view (a lazy part)</td><td>kernel, events-core</td><td>provides events.part: agui</td></tr>
 <tr><th scope="row"><code>drishti-events-inspector</code></th><td>3</td><td class="lb-num">18,165</td><td class="lb-num">19,000</td><td>3.7.0</td><td>The events inspector on drishti-grid (loaded on demand)</td><td>kernel, visual, events-core</td><td>provides events.part: inspector; uses drishti-grid-view</td></tr>
 <tr><th scope="row"><code>drishti-events-link</code></th><td>3</td><td class="lb-num">107,874</td><td class="lb-num">110,000</td><td>3.7.0</td><td>Events with a server: connection, outbox, sequence, transports, status, the shared hub</td><td>kernel, values, events-core</td><td></td></tr>
 <tr><th scope="row"><code>drishti-events-mock</code></th><td>4</td><td class="lb-num">22,872</td><td class="lb-num">24,000</td><td>3.7.0</td><td>The events mock server and MockTabs (loaded on demand)</td><td>kernel, events-core, events-link</td><td></td></tr>
@@ -153,7 +154,8 @@
 <tbody>
 <tr><th scope="row"><code>drishti-tree-decomposition</code></th><td>2</td><td class="lb-num">11,710</td><td class="lb-num">12,000</td><td>3.7.0</td><td>The decomposition tree</td><td>kernel, values</td><td></td></tr>
 <tr><th scope="row"><code>drishti-tree-core</code></th><td>3</td><td class="lb-num">94,679</td><td class="lb-num">96,000</td><td>3.7.0</td><td>Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen</td><td>kernel, values, visual, inputs-core</td><td>needs tree.layout</td></tr>
-<tr><th scope="row"><code>drishti-tree-spans</code></th><td>4</td><td class="lb-num">38,803</td><td class="lb-num">40,000</td><td>3.7.0</td><td>Spans: a trace, a Gantt chart and a timeline of one shared time axis</td><td>kernel, values, visual, tree-core</td><td></td></tr>
+<tr><th scope="row"><code>drishti-tree-spans</code></th><td>4</td><td class="lb-num">39,374</td><td class="lb-num">40,000</td><td>3.7.0</td><td>Spans: a trace, a Gantt chart and a timeline of one shared time axis</td><td>kernel, values, visual, tree-core</td><td></td></tr>
+<tr><th scope="row"><code>drishti-tree-compare</code></th><td>5</td><td class="lb-num">34,318</td><td class="lb-num">36,000</td><td>4.0.0</td><td>Run compare: two aligned span waterfalls with change tones and deltas (a lazy part)</td><td>kernel, values, visual, tree-core, tree-spans</td><td>provides tree.part: compare</td></tr>
 <tr><th scope="row"><code>drishti-tree-sequence</code></th><td>5</td><td class="lb-num">41,702</td><td class="lb-num">43,000</td><td>3.7.0</td><td>Sequence diagrams</td><td>kernel, values, visual, tree-core, tree-spans</td><td>provides tree.part: sequence</td></tr>
 <tr><th scope="row"><code>drishti-tree-grid</code></th><td>6</td><td class="lb-num">28,931</td><td class="lb-num">30,000</td><td>3.7.0</td><td>The indented tree with measures, on the grid&#x27;s tree data, and the table tree</td><td>kernel, values, visual, tree-core, grid-view</td><td>provides tree.layout: grid</td></tr>
 </tbody>
@@ -179,16 +181,16 @@
 <table class="lb-table">
 <thead><tr><th scope="col">A page that wants</th><th scope="col">Ask for</th><th scope="col">JavaScript</th><th scope="col">Libraries</th></tr></thead>
 <tbody>
-<tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">98,229 bytes</td><td>1</td></tr>
-<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">954,736 bytes</td><td>10</td></tr>
-<tr><th scope="row">A grid with its AG Grid-style adapter and live rows</th><td>grid-ag, grid-live</td><td class="lb-num">1,130,655 bytes</td><td>13</td></tr>
-<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">445,631 bytes + ECharts</td><td>5</td></tr>
-<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">393,210 bytes</td><td>5</td></tr>
-<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">462,760 bytes</td><td>5</td></tr>
-<tr><th scope="row">A painted view of words and tables</th><td>views-core, views-kinds</td><td class="lb-num">511,831 bytes</td><td>6</td></tr>
-<tr><th scope="row">A painted view with chart panels</th><td>views-core, views-kinds, chart-panels</td><td class="lb-num">551,568 bytes + ECharts</td><td>7</td></tr>
-<tr><th scope="row">In-page events</th><td>events-core</td><td class="lb-num">257,386 bytes</td><td>3</td></tr>
-<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">770,292 bytes</td><td>10</td></tr>
+<tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">98,673 bytes</td><td>1</td></tr>
+<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">955,180 bytes</td><td>10</td></tr>
+<tr><th scope="row">A grid with its AG Grid-style adapter and live rows</th><td>grid-ag, grid-live</td><td class="lb-num">1,131,099 bytes</td><td>13</td></tr>
+<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">446,075 bytes + ECharts</td><td>5</td></tr>
+<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">393,654 bytes</td><td>5</td></tr>
+<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">463,204 bytes</td><td>5</td></tr>
+<tr><th scope="row">A painted view of words and tables</th><td>views-core, views-kinds</td><td class="lb-num">512,275 bytes</td><td>6</td></tr>
+<tr><th scope="row">A painted view with chart panels</th><td>views-core, views-kinds, chart-panels</td><td class="lb-num">552,012 bytes + ECharts</td><td>7</td></tr>
+<tr><th scope="row">In-page events</th><td>events-core</td><td class="lb-num">257,830 bytes</td><td>3</td></tr>
+<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">770,736 bytes</td><td>10</td></tr>
 </tbody>
 </table>
 </main>

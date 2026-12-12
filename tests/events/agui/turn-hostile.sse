@@ -1,0 +1,14 @@
+data: {"timestamp":1790000000000,"type":"RUN_STARTED","threadId":"t1","runId":"r1"}
+
+data: {"timestamp":1790000000000,"type":"STATE_SNAPSHOT","snapshot":{"a":{"b":1}}}
+
+data: {"timestamp":1790000000000,"type":"STATE_DELTA","delta":[{"op":"add","path":"/__proto__/polluted","value":true}]}
+
+data: {"timestamp":1790000000000,"type":"STATE_DELTA","delta":[{"op":"add","path":"/a/constructor/prototype/p","value":true}]}
+
+data: {"timestamp":1790000000000,"type":"STATE_DELTA","delta":[{"op":"replace","path":"/a/b","value":2},{"op":"remove","path":"/zzz"}]}
+
+data: {"timestamp":1790000000000,"type":"STATE_DELTA","delta":[{"op":"test","path":"/a/b","value":5},{"op":"add","path":"/a/c","value":3}]}
+
+data: {"timestamp":1790000000000,"type":"RUN_ERROR","message":"the model gave up","code":"model"}
+

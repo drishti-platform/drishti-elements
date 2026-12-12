@@ -1,0 +1,44 @@
+data: {"timestamp":1790000000000,"type":"RUN_STARTED","threadId":"t1","runId":"r1"}
+
+data: {"timestamp":1790000000000,"type":"STEP_STARTED","stepName":"plan"}
+
+data: {"timestamp":1790000000000,"type":"TEXT_MESSAGE_START","messageId":"m1","role":"assistant"}
+
+data: {"timestamp":1790000000000,"type":"TEXT_MESSAGE_CONTENT","messageId":"m1","delta":"Let me "}
+
+data: {"timestamp":1790000000000,"type":"TEXT_MESSAGE_CONTENT","messageId":"m1","delta":"check the "}
+
+data: {"timestamp":1790000000000,"type":"TEXT_MESSAGE_CONTENT","messageId":"m1","delta":"desk — café ✓."}
+
+data: {"timestamp":1790000000000,"type":"TEXT_MESSAGE_END","messageId":"m1"}
+
+data: {"timestamp":1790000000000,"type":"TOOL_CALL_START","toolCallId":"c1","toolCallName":"get_pnl","parentMessageId":"m1"}
+
+data: {"timestamp":1790000000000,"type":"TOOL_CALL_ARGS","toolCallId":"c1","delta":"{\"des"}
+
+data: {"timestamp":1790000000000,"type":"TOOL_CALL_ARGS","toolCallId":"c1","delta":"k\":\"FX\"}"}
+
+data: {"timestamp":1790000000000,"type":"TOOL_CALL_END","toolCallId":"c1"}
+
+data: {"timestamp":1790000000000,"type":"TOOL_CALL_RESULT","messageId":"m9","toolCallId":"c1","content":"42"}
+
+data: {"timestamp":1790000000000,"type":"STATE_SNAPSHOT","snapshot":{"pnl":{},"n":0,"tags":["a"]}}
+
+data: {"timestamp":1790000000000,"type":"STATE_DELTA","delta":[{"op":"add","path":"/pnl/FX","value":42},{"op":"replace","path":"/n","value":1},{"op":"add","path":"/tags/-","value":"b"}]}
+
+data: {"timestamp":1790000000000,"type":"CUSTOM","name":"cost","value":{"tokens":123}}
+
+data: {"timestamp":1790000000000,"type":"THINKING_START"}
+
+data: {"timestamp":1790000000000,"type":"RAW","event":{"x":1},"source":"engine"}
+
+data: {"timestamp":1790000000000,"type":"TEXT_MESSAGE_START","messageId":"m2","role":"assistant"}
+
+data: {"timestamp":1790000000000,"type":"TEXT_MESSAGE_CONTENT","messageId":"m2","delta":"FX is at 42."}
+
+data: {"timestamp":1790000000000,"type":"TEXT_MESSAGE_END","messageId":"m2"}
+
+data: {"timestamp":1790000000000,"type":"STEP_FINISHED","stepName":"plan"}
+
+data: {"timestamp":1790000000000,"type":"RUN_FINISHED","threadId":"t1","runId":"r1"}
+

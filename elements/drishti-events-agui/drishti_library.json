@@ -1,0 +1,27 @@
+{
+  "name": "drishti-events-agui",
+  "title": "The AG-UI codec for drishti-events and a turn view: AG-UI's events (run, step, text message, tool call, state snapshot and delta, custom, error) decoded from JSON or a server-sent-events stream, encoded again, and mapped to messages on a topic with no replay; a reducer that keeps one turn (text per message, tool calls, the state object with JSON Patch applied only to it, provisional until the host commits the journal step, resumed from the last committed step after a reconnect); a feed for the threads component's streaming API; and the turn view (a part of the events family, loaded when a page shows an agent's turn)",
+  "summary": "AG-UI codec, turn reducer and turn view (a lazy part)",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-kernel",
+    "drishti-events-core"
+  ],
+  "css": [
+    "elements/drishti-events-agui/drishti_events-agui.css"
+  ],
+  "elements": [
+    "drishti-turn"
+  ],
+  "budget": {
+    "js": 44000,
+    "css": 3600
+  },
+  "indexOrder": 9,
+  "provides": {
+    "events.part": [
+      "agui"
+    ]
+  },
+  "since": "4.0.0"
+}

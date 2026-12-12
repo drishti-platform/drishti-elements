@@ -18,7 +18,7 @@
 
 Spans: a trace, a Gantt chart and a timeline of one shared time axis
 
-Bundle `elements/drishti-tree-spans/drishti_tree_spans.js`, global `Drishti.elements.tree_spans`, declarations `elements/drishti-tree-spans/drishti-tree-spans.d.ts`; layer 4, stability stable, since 3.7.0, bundle 38,803 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-tree-spans/drishti_tree_spans.js`, global `Drishti.elements.tree_spans`, declarations `elements/drishti-tree-spans/drishti-tree-spans.d.ts`; layer 4, stability stable, since 3.7.0, bundle 39,374 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -397,6 +397,23 @@ Returns `Object`.
 Stops the clock and the watchers and empties the host.
 
 Returns `void`.
+
+### `drawSpanBar(d, parent, b, o)`
+
+Draws one bar of a layout (a rect, its clip marks and its markers, in a group) into an SVG: the one drawing of a span's bar, used by the spans component and by the run compare (drishti-tree-compare).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `d` | `Document` |  |
+| `parent` | `Element` | the SVG the group is added to |
+| `b` | `Object` | a bar of SpansModel.layout() ({x, w, row, hidden, open, tone, clipLeft, clipRight, markers}) |
+| `o` | `{rowH: number, id: string, title: string, timeText: function(number): string, selected?: boolean, onClick?: function(): void, tone?: string, cls?: string}` |  |
+
+Returns `?Element`: the group, or null for a bar outside the window.
+
+### `SPAN_ROW_HEIGHTS`
+
+The height of a row in pixels, by density (the run compare draws the same rows).
 
 ## drishti_spans-element.js
 
