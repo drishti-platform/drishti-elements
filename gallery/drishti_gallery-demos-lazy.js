@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The gallery's demos of the grid's lazy parts that have no page of their own: the fill handle (drishti-grid-fill), the clipboard's HTML form and cut
-   (drishti-grid-clipboard) and the workbook export (drishti-grid-export). Each part loads on first use; the grids here are the ordinary <drishti-grid>. */
+   (drishti-grid-clipboard) and the workbook export (drishti-grid-export) and the headings' drag (drishti-grid-headings). Each part loads on first use; the grids here are the ordinary <drishti-grid>. */
 (function (root) {
   'use strict';
   const NS = (root.Drishti = root.Drishti || {});
@@ -58,5 +58,13 @@
     extra: [], values: {}, examples: [{ title: 'The Export menu', values: {} }],
     mount: mountGrid(() => ({ title: 'Trades' })),
     code: code("  title: 'Trades',\n};\nconst bytes = await grid.grid.model.exportWorkbook({ header: true, totals: true });   // the part loads here")
+  }));
+  demos.push(fn({
+    id: 'grid-headings', library: 'drishti-grid-headings', title: 'Headings: drag, pin zones, group well, locks', about: 'drishti_plan.js',
+    summary: 'Drag a heading to another place; drag it to an edge to pin it left or right; drop it on the bar above the grid to group the rows by it. Trade stays where it is (lockPosition), Desk keeps its pin (lockPinned). Alt+Shift+Left or Right moves the focused cell\'s column, Alt+Shift+Home and End pin it, Alt+Shift+Down unpins it. Shift+click a second heading to see the sort order numbers.',
+    extra: [{ name: 'groupWell', control: { kind: 'select', values: ['on', 'off'] }, desc: 'Show the group well above the grid (a heading dropped on it groups the rows).' }],
+    values: { groupWell: 'on' }, examples: [{ title: 'With the group well', values: {} }, { title: 'Without it', values: { groupWell: 'off' } }],
+    mount: mountGrid((v) => ({ headingDrag: true, groupWell: v.groupWell !== 'off', columns: COLUMNS.map((c) => (c.field === 'id' ? Object.assign({ lockPosition: true }, c) : c.field === 'desk' ? Object.assign({ lockPinned: true }, c) : c)) })),
+    code: code("  headingDrag: true,                               // loads drishti-grid-headings on first use\n  groupWell: true,                                 // the bar above the grid\n  // a column: { field: 'id', lockPosition: true }, { field: 'desk', lockPinned: true }, { field: 'note', movable: false }")
   }));
 }(typeof window !== 'undefined' ? window : globalThis));

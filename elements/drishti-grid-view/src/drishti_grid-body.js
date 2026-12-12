@@ -489,6 +489,8 @@ export class GridBody extends GridPointer {
         cell.appendChild(h(doc, 'span', { cls: 'dg-hlabel', text: s.label }));
         if (col.additive === false && col.type === 'number') { cell.appendChild(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { title: 'Not additive: every total is the server\'s own figure for its group', 'aria-label': 'not additive' } })); }
         if (sort) { cell.appendChild(h(doc, 'span', { cls: 'dg-sort', text: sort === 'asc' ? '▲' : '▼', attrs: { 'aria-hidden': 'true' } })); }
+        const rank = !m.pivotMode && m.sortModel.length > 1 ? m.sortModel.findIndex((x) => x.colId === col.id) + 1 : 0;      // E18: a sort of several columns numbers them
+        if (rank > 0) { cell.appendChild(h(doc, 'span', { cls: 'dg-sortn', text: String(rank), attrs: { 'aria-hidden': 'true', title: 'Sort order ' + rank } })); }
         cell.appendChild(h(doc, 'button', { cls: 'dg-hmenu', text: '☰', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Column menu: ' + s.label }, data: { c: String(s.start) } }));
         const rz = h(doc, 'div', { cls: 'dg-resize', attrs: { role: 'presentation', title: 'Drag to resize; double-click to fit' }, data: { c: String(s.start) } });
         rz.addEventListener('pointerdown', (e) => this.resizeStart(e, d));

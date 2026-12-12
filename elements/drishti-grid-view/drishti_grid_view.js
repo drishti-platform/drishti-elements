@@ -780,7 +780,7 @@
       if (id === 'show-all') { if (piv) { v.ui.hidden.clear(); v.refresh(); } else { m.columns.all().forEach((x) => { if (x.hidden) { m.columns.setVisible(x.id, true); } }); } return; }
       if (id === 'autosize') { v.autosize(c); return; }
       if (id === 'autosize-all') { v.autosize(-1); return; }
-      if (id === 'pin-left' || id === 'pin-right' || id === 'unpin') { m.columns.pin(col.id, id === 'unpin' ? null : id === 'pin-left' ? 'left' : 'right'); return; }
+      if (id === 'pin-left' || id === 'pin-right' || id === 'unpin') { if (col.lockPinned || col.lockPosition) { v.say(col.header + ' stays ' + (col.pinned ? 'pinned ' + col.pinned : 'unpinned')); return; } m.columns.pin(col.id, id === 'unpin' ? null : id === 'pin-left' ? 'left' : 'right'); return; }
       if (id === 'pin-totals') { runAction(v, 'pin-totals'); return; }
       if (id === 'explain-column') {
         let r = 0;
@@ -1764,6 +1764,8 @@
             cell.appendChild(h(doc, 'span', { cls: 'dg-hlabel', text: s.label }));
             if (col.additive === false && col.type === 'number') { cell.appendChild(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { title: 'Not additive: every total is the server\'s own figure for its group', 'aria-label': 'not additive' } })); }
             if (sort) { cell.appendChild(h(doc, 'span', { cls: 'dg-sort', text: sort === 'asc' ? '▲' : '▼', attrs: { 'aria-hidden': 'true' } })); }
+            const rank = !m.pivotMode && m.sortModel.length > 1 ? m.sortModel.findIndex((x) => x.colId === col.id) + 1 : 0;      // E18: a sort of several columns numbers them
+            if (rank > 0) { cell.appendChild(h(doc, 'span', { cls: 'dg-sortn', text: String(rank), attrs: { 'aria-hidden': 'true', title: 'Sort order ' + rank } })); }
             cell.appendChild(h(doc, 'button', { cls: 'dg-hmenu', text: '☰', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Column menu: ' + s.label }, data: { c: String(s.start) } }));
             const rz = h(doc, 'div', { cls: 'dg-resize', attrs: { role: 'presentation', title: 'Drag to resize; double-click to fit' }, data: { c: String(s.start) } });
             rz.addEventListener('pointerdown', (e) => this.resizeStart(e, d));
@@ -3205,6 +3207,7 @@
         toolbarAction(v, b.dataset.act, b);
       });
       v.host.insertBefore(root, v.host.firstChild);
+      (v.shellHooks || []).forEach((f) => f(v, R));                       // a lazy part's own regions (the group well, the side bar): drawn again with every new shell
     }
     function setGridNotices(v, list) {
       v.regions.notices.set(list);
@@ -3441,12 +3444,14 @@
         if (o.editing && o.editing.batch) { this.batch = attachBatch(this); }
         if (o.fillHandle || o.rangeHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
         if (o.charts) { need('grid.charts', 'charts').then((p) => p.attach(this, o.charts), () => {}); }          // E30, E31: a chart docked beside or under the grid
+        if (o.headingDrag || o.groupWell) { need('grid.headings', 'headings').then((p) => p.attach(this), () => {}); }
         if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
         if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
         host.addEventListener('keydown', (e) => this.wells.hostKey(e));      // R C V F, Shift+V, \, Alt+arrows: the wells' keys
         this.watchSize();
         this.refresh();
       }
+      onShell(fn) { (this.shellHooks = this.shellHooks || []).push(fn); fn(this, this.regions); }
       wire() {
         const m = this.model;
         const on = (name, fn) => this.listeners.push(m.on(name, fn));

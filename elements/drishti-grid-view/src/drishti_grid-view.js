@@ -85,6 +85,10 @@ let seq = 0;
  *   with fillHandle the one handle fills instead; the part drishti-grid-fill is loaded on first use
  * @property {string[]} [columnGroupsClosed] the column groups that start closed (a column's `group` with columnGroupShow columns; the heading has a toggle; the
  *   model's columns.setGroupOpen(name, open) does the same by code; kept in the state)
+ * @property {boolean} [headingDrag] a column heading is dragged (mouse, pen) to another place, into a pin zone at an edge (pin left, pin right) or onto the group well;
+ *   Alt+Shift+Left/Right moves the focused cell's column, Alt+Shift+Home / End pins it left / right, Alt+Shift+Down unpins it. A column keeps its place with
+ *   `lockPosition`, its pin with `lockPinned`, and `movable: false` makes its heading undraggable; the part drishti-grid-headings is loaded on first use
+ * @property {boolean} [groupWell] a bar above the grid with a chip per row group: a heading dropped on it groups the rows by that column, a chip's button takes it off
  * @property {number} [headingLines=1] the lines (1 to 4) a column heading's text may take: longer text wraps instead of being cut with an ellipsis
  * @property {function(Object, number): ?number} [getRowHeight] the height (px, 16 to 160) of a list row by its record and place; nothing: the density's. The
  *   scroll stays exact (client rows, up to 100,000)
@@ -170,12 +174,20 @@ export class Grid extends GridBase {
     if (o.editing && o.editing.batch) { this.batch = attachBatch(this); }
     if (o.fillHandle || o.rangeHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
     if (o.charts) { need('grid.charts', 'charts').then((p) => p.attach(this, o.charts), () => {}); }          // E30, E31: a chart docked beside or under the grid
+    if (o.headingDrag || o.groupWell) { need('grid.headings', 'headings').then((p) => p.attach(this), () => {}); }
     if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
     if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
     host.addEventListener('keydown', (e) => this.wells.hostKey(e));      // R C V F, Shift+V, \, Alt+arrows: the wells' keys
     this.watchSize();
     this.refresh();
   }
+
+  /**
+   * Runs a function now and after every new shell (a layout change draws the regions again): for the regions a lazy part adds.
+   * @param {function(Object, Object): void} fn called with the grid and its regions
+   * @returns {void}
+   */
+  onShell(fn) { (this.shellHooks = this.shellHooks || []).push(fn); fn(this, this.regions); }
 
   /** @private the model's events */
   wire() {

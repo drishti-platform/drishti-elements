@@ -302,7 +302,8 @@
         "grid.band",
         "grid.charts",
         "grid.clipboard",
-        "grid.fill"
+        "grid.fill",
+        "grid.headings"
       ]
     },
     "drishti-tables": {
@@ -714,6 +715,22 @@
       "provides": {
         "grid.charts": [
           "charts"
+        ]
+      }
+    },
+    "drishti-grid-headings": {
+      "title": "The grid's headings dragged and locked: a heading dragged to another place, into a pin zone at an edge (pin left, pin right) or onto the group well, locks (movable, lockPosition, lockPinned), the keyboard (Alt+Shift+arrows, Home, End) and the group well above the grid; a lazy part loaded by a grid whose headingDrag or groupWell option is on",
+      "summary": "Heading drag, pin zones, group well, locks and keys of a grid (a lazy part)",
+      "requires": [
+        "drishti-kernel"
+      ],
+      "css": [
+        "elements/drishti-grid-headings/drishti_grid-headings.css"
+      ],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.headings": [
+          "headings"
         ]
       }
     },
