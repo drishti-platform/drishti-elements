@@ -66,6 +66,18 @@ test('a tablet: fields and properties are drawers, closed until opened', () => {
   assert.deepEqual(ids(K.layoutFor('B', 900, { drawers: ['fields'] }), (p) => p.place === 'drawer' && p.visible), ['fields']);
 });
 
+test('a tablet shows at most one drawer: the last one named', () => {
+  assert.deepEqual(ids(K.layoutFor('B', 900, { drawers: ['fields', 'properties'] }), (p) => p.place === 'drawer' && p.visible), ['properties']);
+  assert.deepEqual(ids(K.layoutFor('B', 900, { drawers: ['properties', 'fields'] }), (p) => p.place === 'drawer' && p.visible), ['fields']);
+});
+
+test('the column shares are the arrangement rows, in every arrangement (no literal in the model)', () => {
+  for (const a of ['A', 'B', 'C']) {
+    const l = K.layoutFor(a, 1440);
+    for (const c of l.columns) { const [id, fr] = c.split(' '); assert.equal(fr, K.PANE_ARRANGEMENTS[a].panes[id].fr + 'fr', a + ' ' + id); }
+  }
+});
+
 test('a phone: every pane stacked, passage first, no columns', () => {
   const l = K.layoutFor('B', 390);
   assert.equal(l.size, 'phone');

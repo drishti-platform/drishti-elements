@@ -52,7 +52,8 @@ export function paneSize(width) { return width < PANE_BREAKPOINTS.phone ? 'phone
  * @param {string} arrangement 'A', 'B' or 'C' (anything else is the default)
  * @param {number} width the window width in px
  * @param {{tab?: string, advanced?: boolean, passage?: boolean, drawers?: string[]}} [open] the tab shown in A ('page' or 'passage'), the
- *   advanced dock on or off, the passage dock opened (C), the drawers opened (tablet)
+ *   advanced dock on or off, the passage dock opened (C), the drawers opened (tablet: at most
+ *   ONE shows, the last named; two 340 px drawers would cover a 700 px window)
  * @returns {{arrangement: string, size: string, panes: Array<{id: string, place: string, visible: boolean, fr: number}>, columns: string[], shell: string}}
  */
 export function layoutFor(arrangement, width, open) {
@@ -63,12 +64,11 @@ export function layoutFor(arrangement, width, open) {
     let place = p.place;
     if (size === 'phone' && id !== 'status') { place = 'stack'; } else if (size === 'tablet' && (id === 'fields' || id === 'properties')) { place = 'drawer'; }
     let visible = true;
-    if (id === 'advanced') { visible = !!o.advanced; } else if (place === 'tab') { visible = id === tab; } else if (place === 'dock') { visible = !!o.passage; } else if (place === 'drawer') { visible = (o.drawers || []).indexOf(id) >= 0; }
+    if (id === 'advanced') { visible = !!o.advanced; } else if (place === 'tab') { visible = id === tab; } else if (place === 'dock') { visible = !!o.passage; } else if (place === 'drawer') { visible = (o.drawers || []).slice(-1)[0] === id; }
     return { id, place, visible, fr: place === 'column' || place === 'tab' ? p.fr : 0 };
   });
   const cols = panes.filter((p) => p.place === 'column' || (p.place === 'tab' && p.visible));
-  const fr = (p) => (p.place === 'tab' ? 4 : p.fr);
-  return { arrangement: row.id, size, panes, shell: row.shell, columns: size === 'wide' ? cols.map((p) => p.id + ' ' + fr(p) + 'fr') : size === 'tablet' ? cols.filter((p) => p.place !== 'drawer').map((p) => p.id + ' ' + fr(p) + 'fr') : [] };
+  return { arrangement: row.id, size, panes, shell: row.shell, columns: size === 'wide' ? cols.map((p) => p.id + ' ' + p.fr + 'fr') : size === 'tablet' ? cols.filter((p) => p.place !== 'drawer').map((p) => p.id + ' ' + p.fr + 'fr') : [] };
 }
 
 /**
