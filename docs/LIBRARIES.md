@@ -16,13 +16,13 @@
 
 # The libraries of Drishti Elements 4.0.0
 
-Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **63 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
+Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **65 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
 
 ## Foundation
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 98,229 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 98,673 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
 | [`drishti-icons`](api/drishti-icons.md) | 1 | 182,282 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | 1 | 12,218 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | 1 | 19,463 | Resize handles for panels and tables | `kernel` |
@@ -60,6 +60,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-events-core`](api/drishti-events-core.md) | 2 | 94,341 | Events in the page and across tabs: topics, publish and subscribe, request and reply, streams | `kernel`, `values` |
+| [`drishti-events-agui`](api/drishti-events-agui.md) | 3 | 42,829 | AG-UI codec, turn reducer and turn view (a lazy part) | `kernel`, `events-core` |
 | [`drishti-events-inspector`](api/drishti-events-inspector.md) | 3 | 18,165 | The events inspector on drishti-grid (loaded on demand) | `kernel`, `visual`, `events-core` |
 | [`drishti-events-link`](api/drishti-events-link.md) | 3 | 107,874 | Events with a server: connection, outbox, sequence, transports, status, the shared hub | `kernel`, `values`, `events-core` |
 | [`drishti-events-mock`](api/drishti-events-mock.md) | 4 | 22,872 | The events mock server and MockTabs (loaded on demand) | `kernel`, `events-core`, `events-link` |
@@ -131,7 +132,8 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 |---|---|---|---|---|
 | [`drishti-tree-decomposition`](api/drishti-tree-decomposition.md) | 2 | 11,710 | The decomposition tree | `kernel`, `values` |
 | [`drishti-tree-core`](api/drishti-tree-core.md) | 3 | 94,679 | Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen | `kernel`, `values`, `visual`, `inputs-core` |
-| [`drishti-tree-spans`](api/drishti-tree-spans.md) | 4 | 38,803 | Spans: a trace, a Gantt chart and a timeline of one shared time axis | `kernel`, `values`, `visual`, `tree-core` |
+| [`drishti-tree-spans`](api/drishti-tree-spans.md) | 4 | 39,374 | Spans: a trace, a Gantt chart and a timeline of one shared time axis | `kernel`, `values`, `visual`, `tree-core` |
+| [`drishti-tree-compare`](api/drishti-tree-compare.md) | 5 | 34,318 | Run compare: two aligned span waterfalls with change tones and deltas (a lazy part) | `kernel`, `values`, `visual`, `tree-core`, `tree-spans` |
 | [`drishti-tree-sequence`](api/drishti-tree-sequence.md) | 5 | 41,702 | Sequence diagrams | `kernel`, `values`, `visual`, `tree-core`, `tree-spans` |
 | [`drishti-tree-grid`](api/drishti-tree-grid.md) | 6 | 28,931 | The indented tree with measures, on the grid's tree data, and the table tree | `kernel`, `values`, `visual`, `tree-core`, `grid-view` |
 
@@ -157,16 +159,16 @@ The libraries a page asks for, with everything they require (each once; the vend
 
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
-| Nothing but the kernel | `kernel` | 98,229 bytes | 1 |
-| A grid | `grid-view` | 948,286 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,124,205 bytes | 13 |
-| A chart | `chart-core` | 445,631 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 393,210 bytes | 5 |
-| A network | `graph-core` | 462,760 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 511,831 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 551,568 bytes + ECharts | 7 |
-| In-page events | `events-core` | 257,386 bytes | 3 |
-| The designer | `designer` | 770,292 bytes | 10 |
+| Nothing but the kernel | `kernel` | 98,673 bytes | 1 |
+| A grid | `grid-view` | 948,730 bytes | 10 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,124,649 bytes | 13 |
+| A chart | `chart-core` | 446,075 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 393,654 bytes | 5 |
+| A network | `graph-core` | 463,204 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 512,275 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 552,012 bytes + ECharts | 7 |
+| In-page events | `events-core` | 257,830 bytes | 3 |
+| The designer | `designer` | 770,736 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 
@@ -174,7 +176,7 @@ A library never imports a feature of a sibling by name: it *needs* a point (`vie
 
 | Point | Provided by | Needed by |
 |---|---|---|
-| `events.part` | [`drishti-events-inspector`](api/drishti-events-inspector.md): `inspector` | `events-core` |
+| `events.part` | [`drishti-events-inspector`](api/drishti-events-inspector.md): `inspector`; [`drishti-events-agui`](api/drishti-events-agui.md): `agui` | `events-core` |
 | `graph.panel` | [`drishti-graph-table`](api/drishti-graph-table.md): `tables` | `graph-core` |
 | `grid.band` | [`drishti-grid-groups`](api/drishti-grid-groups.md): `groups` | `grid-view` |
 | `grid.clipboard` | [`drishti-grid-clipboard`](api/drishti-grid-clipboard.md): `html` | `grid-view` |
@@ -184,7 +186,7 @@ A library never imports a feature of a sibling by name: it *needs* a point (`vie
 | `inputs.widget` | [`drishti-inputs-code`](api/drishti-inputs-code.md): `CodeEditor`; [`drishti-inputs-core`](api/drishti-inputs-core.md): `Select`; [`drishti-inputs-dates`](api/drishti-inputs-dates.md): `DatePicker` | a host |
 | `linked.part` | [`drishti-linked-brush`](api/drishti-linked-brush.md): `brush`; [`drishti-linked-chips`](api/drishti-linked-chips.md): `chips`; [`drishti-linked-live`](api/drishti-linked-live.md): `live` | a host |
 | `tree.layout` | [`drishti-tree-grid`](api/drishti-tree-grid.md): `grid` | `tree-core` |
-| `tree.part` | [`drishti-tree-sequence`](api/drishti-tree-sequence.md): `sequence` | `views-core` |
+| `tree.part` | [`drishti-tree-sequence`](api/drishti-tree-sequence.md): `sequence`; [`drishti-tree-compare`](api/drishti-tree-compare.md): `compare` | `views-core` |
 | `views.part` | [`drishti-icons`](api/drishti-icons.md): `icons`; [`drishti-views-shell`](api/drishti-views-shell.md): `shell`; [`drishti-views-board`](api/drishti-views-board.md): `board`; [`drishti-views-dense`](api/drishti-views-dense.md): `dense`; [`drishti-views-makers`](api/drishti-views-makers.md): `makers`; [`drishti-views-overlays`](api/drishti-views-overlays.md): `overlays`; [`drishti-views-pages`](api/drishti-views-pages.md): `pages`; [`drishti-views-tabletools`](api/drishti-views-tabletools.md): `tabletools`; [`drishti-views-threads`](api/drishti-views-threads.md): `threads` | `views-core`, `views-shell`, `views-pages` |
 
 ## What a library may load at run time
