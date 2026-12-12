@@ -19,5 +19,8 @@
       "server"
     ]
   },
+  "needs": [
+    "grid.export"
+  ],
   "since": "3.7.0"
 }

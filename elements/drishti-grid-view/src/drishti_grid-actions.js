@@ -342,7 +342,7 @@ function drill(v, at) {
 /**
  * Runs one of the view's actions (a toolbar button, a function key, a menu item).
  * @param {Object} v the Grid
- * @param {string} id explain, copy, copy-headers, export-csv, export-xlsx, chart, drill, group, pin-totals, pin-left, unpin, expand-all,
+ * @param {string} id explain, copy, copy-headers, export-csv, export-xlsx, export-report, chart, drill, group, pin-totals, pin-left, unpin, expand-all,
  *   collapse-all, toggle-pivot, save-view, toggle-fields
  * @param {{row: number, col: number}} [at] the cell (default: the focus)
  * @returns {*}
@@ -356,6 +356,12 @@ export function runAction(v, id, at) {
     case 'cut': return cutCells(v);
     case 'export-csv': { const t = m.exportCsv(); download(v, (v.o.fileName || 'grid') + '.csv', t, 'text/csv'); v.emitView('exported', { format: 'csv', size: t.length }); return v.say('CSV of the grid as shown'); }
     case 'export-xlsx': { const b = m.exportXlsx({ sheetName: v.o.title || 'Grid' }); download(v, (v.o.fileName || 'grid') + '.xlsx', b, XLSX_TYPE); v.emitView('exported', { format: 'xlsx', size: b.length }); return v.say('Excel workbook of the grid as shown'); }
+    case 'export-report': {                                            // the second writer (drishti-grid-export, loaded now): styles, a title, deflate; or the host's server makes the file
+      const server = typeof v.o.exportServer === 'function' ? v.o.exportServer : null;
+      const done = (b) => { const size = b.length === undefined ? b.size : b.length; download(v, (v.o.fileName || 'grid') + '.xlsx', b, XLSX_TYPE); v.emitView('exported', { format: 'xlsx', size: size, report: true }); v.say('Excel workbook made'); };
+      (server ? m.exportOnServer(server, { format: 'xlsx', sheetName: v.o.title || 'Grid' }) : m.exportWorkbook({ sheetName: v.o.title || 'Grid', title: v.o.exportTitle, borders: true })).then(done, (e) => v.say('The workbook could not be made: ' + e.message));
+      return v.say('Making the workbook');
+    }
     case 'chart': {
       const ranges = m.selection.ranges.slice(), cols = m.shownColumns(), table = { columns: [], rows: [] };
       if (ranges.length) {
@@ -436,7 +442,7 @@ export function toolbarAction(v, act, btn) {
     return;
   }
   if (act === 'menu-export') {
-    v.menu.open([{ id: 'export-csv', label: 'CSV of the grid as shown', icon: '⤓' }, { id: 'export-xlsx', label: 'Excel: values and outline', key: 'F8' },
+    v.menu.open([{ id: 'export-csv', label: 'CSV of the grid as shown', icon: '⤓' }, { id: 'export-xlsx', label: 'Excel: values and outline', key: 'F8' }, { id: 'export-report', label: 'Excel: styled workbook' },
       { sep: true }, { id: 'copy-headers', label: 'Copy the selection with headers', key: 'Ctrl+Shift+C' }, { id: 'save-view', label: 'Save the view', key: 'F10' }],
     { anchor: btn, label: 'Export', theme: v.host, run: (id) => runAction(v, id) });
     return;

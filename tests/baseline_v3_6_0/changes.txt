@@ -152,4 +152,6 @@ elements/drishti-grid/src/drishti_grid-view.js   # 3.9.0: the options pinnedBott
 elements/drishti-designer/src/drishti_shell.js   # i10b canvas S2: confirm(title, text, {yes, no}) asks on the shell's dialog (the Studio no longer uses window.confirm)
 elements/drishti-views/src/drishti_views-element.js   # i10b canvas S2: the selected attribute marks panels (data-selected, aria-current) without a repaint
 elements/drishti-grid/src/drishti_grid-view.js   # 3.9.0: pasteRows (a paste of rows read from an HTML table), the cut event, and the lazy part drishti-grid-clipboard asked for on the first copy or paste
+elements/drishti-core/src/drishti_files.js   # i10b grid3 E15: toCsv takes quote, eol, decimal and heading (the one CSV writer; drishti-grid-export uses it)
+elements/drishti-grid/src/drishti_export.js   # i10b grid3 E15: zipStore takes an entry already deflated (method, size, crc)
 elements/drishti-designer/src/drishti_yaml-write.js   # i10b canvas S4: the patch primitives (setKey, removeKey, insertItem, removeItem, moveItem) beside yamlRanges
