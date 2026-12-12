@@ -18,7 +18,7 @@
 
 Linked and live, the headless part: one columnar frame per page (views over shared columns), typed selection contexts, the one coordinator that applies the other panels' brushes and asks the server for every figure again, the page clock (as-of follow, fixed or a date) and the partial, thinned and stale marks
 
-Bundle `elements/drishti-linked/drishti_linked.js`, global `Drishti.elements.linked`, declarations `elements/drishti-linked/drishti-linked.d.ts`; layer 3, stability stable, since 3.9.0, bundle 39,458 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-linked/drishti_linked.js`, global `Drishti.elements.linked`, declarations `elements/drishti-linked/drishti-linked.d.ts`; layer 3, stability stable, since 3.9.0, bundle 39,765 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -214,7 +214,7 @@ The marks of an answer, normalised and frozen.
 |---|---|---|
 | `a` | `?Object` | an answer: the server's marks in `a.marks` (or the same names flat on `a`), and {version, historical, stale, liveOnly, asOfNotices?} on `a` |
 
-Returns `Readonly&lt;{version: ?{epoch: number, seq: number}, partial: boolean, cap: ?number, rowsSeen: ?number, cut: ?string, reason: ?string, why: ?string, order: ?string, thinned: boolean, thinnedIn: ?number, thinnedOut: ?number, method: ?string, rule: ?string, historical: boolean, stale: boolean, liveOnly: boolean, notices: string[]}&gt;`.
+Returns `Readonly&lt;{version: ?{epoch: number, seq: number}, partial: boolean, cap: ?number, rowsSeen: ?number, cut: ?string, reason: ?string, why: ?string, order: ?string, thinned: boolean, thinnedIn: ?number, thinnedOut: ?number, method: ?string, rule: ?string, asOf: ?string, staleSince: ?number, count: ?number, highlighted: string[], historical: boolean, stale: boolean, liveOnly: boolean, notices: string[]}&gt;`.
 
 ### `withMarks(marks, change)`
 

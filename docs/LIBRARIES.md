@@ -97,7 +97,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-linked`](api/drishti-linked.md) | 3 | 39,458 | The page frame, selection contexts, the re-ask coordinator, the page clock and the answer marks (no drawing) | `kernel`, `values`, `data-core` |
+| [`drishti-linked`](api/drishti-linked.md) | 3 | 39,765 | The page frame, selection contexts, the re-ask coordinator, the page clock and the answer marks (no drawing) | `kernel`, `values`, `data-core` |
 
 ## Maps
 
