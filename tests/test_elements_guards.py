@@ -235,3 +235,22 @@ def test_the_entity_address_check_finds_a_pattern_and_leaves_documentation_alone
     assert _entity_addresses("const a = drishtiUrl('/v/' + kind + '/' + id);")
     assert _entity_addresses("const a = `/v/${kind}/${id}`;")
     assert not _entity_addresses("/** the host's address, e.g. /v/trade/T1 */\nconst a = o.hrefOf(link);")
+
+
+# ---- no silent catch -------------------------------------------------------------------------------------
+# A promise whose failure is swallowed (`.catch(() => undefined)`, `.catch(() => {})`, `.catch(() => null)`) hid the 3D surface that never drew. Each one
+# says its reason on the same line, as `silent: <why nothing needs to be shown>`; any other failure is shown in words on the panel.
+SILENT_CATCH = re.compile(r"\.catch\(\s*\(\s*\w*\s*\)\s*=>\s*(?:undefined|null|\{\s*\})\s*\)")
+
+
+def test_no_catch_swallows_a_failure_without_saying_why():
+    bad = []
+    for folder in ("elements", "gallery"):
+        for f in sorted((ROOT / folder).rglob("*.js")):
+            rel = f.relative_to(ROOT).as_posix()
+            if "/src/" not in rel and folder == "elements" or "/vendor/" in rel or rel.endswith(".min.js"):
+                continue
+            for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                if SILENT_CATCH.search(line) and "silent:" not in line:
+                    bad.append(f"{rel}:{n}: {line.strip()[:110]}")
+    assert not bad, "a catch that shows and says nothing needs `silent: <reason>` on its line, or a message on the panel:\n" + "\n".join(bad)

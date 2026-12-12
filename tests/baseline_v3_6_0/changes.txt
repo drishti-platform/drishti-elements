@@ -53,8 +53,6 @@ elements/drishti-chart/src/drishti_chart-report.js   # M06: the finite-number te
 elements/drishti-chart/src/drishti_chart-kinds.js   # M06: frame, yAxisOf and xAxisOf are exported to the other chart libraries: typed JSDoc
 elements/drishti-chart/src/drishti_index.js   # M06: the entry is split among the entries of the four fine libraries (the old name's is generated); the registrations and install go with their kinds
 elements/drishti-chart/src/drishti_chart-view.js   # M07: the map's view is asked of the kind (a kind may bring a view), not imported
-elements/drishti-chart/src/drishti_chart-spec.js   # M07: a kind may bring a view (documented)
-elements/drishti-data/src/drishti_rdp.js   # M09: the Arrow media type from the data core (one home)
 elements/drishti-events/src/drishti_inspector.js   # M09: the safe topic match is the trace's (one home)
 elements/drishti-events/src/drishti_index.js   # M09: the entry is split among drishti-events-core (segment) and drishti-events-link (connect, registerMock)
 elements/drishti-data/src/drishti_index.js   # M09: the entry is split between drishti-data-core and drishti-data-rdp (ulid)
@@ -69,10 +67,8 @@ elements/drishti-events/src/drishti_tabs.js   # M09: wireOf, messageFromWire, br
 elements/drishti-views/src/drishti_index.js          # M10: generated; the old name's entry re-exports the fine libraries, and the registrations and install go with their kinds
 elements/drishti-views/src/drishti_views-schema.js   # M10: the generated comment names the schema's new folder (drishti-views-spec/spec)
 elements/drishti-views/src/drishti_pages-submit.js   # M10: the value handed to change() is the one of drishti-views-core's controls (one home)
-elements/drishti-views/src/drishti_makers-pivot.js   # M10: the table button is the one of drishti-views-kinds (one home)
 elements/drishti-views/src/drishti_views-panels.js   # M10: PanelFrame is exported to drishti-views-kinds (the tabs): its public members are typed
 elements/drishti-views/src/drishti_views-controls.js   # M10: handed is exported to drishti-views-pages: typed JSDoc
-elements/drishti-views/src/drishti_views-tables.js   # M10: the table button is the one of drishti-views-core (one home)
 elements/drishti-events/src/drishti_events-hub.js   # M13: the inspector part is asked of the registry (events.part)
 elements/drishti-grid/src/drishti_grid-editors.js   # M13: the editors ask inputs.widget
 elements/drishti-inputs/src/drishti_code-editor.js   # M13: adds CodeEditor to inputs.widget
@@ -97,7 +93,6 @@ elements/drishti-grid/src/drishti_grid-model-base.js   # grid parity E02: rowMod
 elements/drishti-grid/src/drishti_grid-body.js          # grid parity E03: row and cell recycling, a scroll keeps the rows in view (now elements/drishti-grid-view)
 elements/drishti-grid/src/drishti_grid.js               # grid parity E04: selectAll reads a row through the model's rowOf (now elements/drishti-grid-model)
 elements/drishti-data/src/drishti_sources.js            # grid parity E06: arrowSource answers blocks from the columns (the query kernels) and makes the frame's row views only for a grouped block
-elements/drishti-data/src/drishti_data-worker-client.js   # grid parity E05: the worker also holds tables and answers queries (putTable, query, cancelQuery)
 elements/drishti-data/src/drishti_data-worker.js        # grid parity E05: the worker's query, column, cancel and drop operations
 elements/drishti-grid/src/drishti_keyboard.js           # grid parity E08: PageDown and PageUp at the edge of a page turn the pager's page
 elements/drishti-grid/src/drishti_grid-shell.js         # grid parity E08: the status bar carries the controls a row model brings (the pager's)
@@ -112,8 +107,6 @@ elements/drishti-grid/src/drishti_grid-ag-events.js   # E07: the adapter's node 
 elements/drishti-grid/src/drishti_grid-live.js   # E07: the live pivot's old row through rowOf
 elements/drishti-graph/src/drishti_graph-chrome.js   # 3.7.0 gate: renderStatus writes the status line and the badge only when their text changed (the flowing edges draw every 60 ms; a page never settled)
 elements/drishti-data/src/drishti_arrow.js   # grid parity E07: a frame reads the server's table description (drishti.table: a key some records leave out reads undefined)
-elements/drishti-data/src/drishti_sources.js   # grid parity E07: serverSideSource learns the Arrow answer of /api/v1/pivot/blocks and sends source, date and asOf
-elements/drishti-data/src/drishti_rdp.js   # grid parity E07: rdpSource asks Arrow pages where can has arrow by default and gains members()
 elements/drishti-grid/drishti_grid.css   # 3.8.1: the record id is a link and the record panel a quick card (sheets.json re-recorded for this one sheet)
 elements/drishti-core/src/drishti_theme-table.js   # 3.9.0: generated from the token sheet: the simple and simple-dark themes and the three status tints (the table is not a 3.6.0 module body that may stay)
 elements/drishti-core/src/drishti_visual.js   # 3.9.0: visualTheme's palette is the theme's --d-series-1..8 when it defines all eight (simple, simple-dark); every other theme keeps the computed palette
@@ -122,3 +115,30 @@ elements/drishti-core/src/drishti_theme.js   # 3.9.0: the theme switch (chooseTh
 elements/drishti-grid/src/drishti_grid-ui.js   # 3.9.0: columnMenuItems offers "Is in a list" / "Is not in a list" (filter-in, filter-not-in) and parseValueList reads the pasted or typed values
 elements/drishti-grid/src/drishti_grid-actions.js   # 3.9.0: the two list filters run as a set filter (values / excluded)
 elements/drishti-grid/src/drishti_grid-dom.js   # 3.9.0: a menu field with input.lines turns a pasted column's line breaks into commas
+elements/drishti-chart-core/src/drishti_chart-view.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-chart-panels/src/drishti_chart-panel-draw.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-data-rdp/src/drishti_rdp.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-events-core/src/drishti_subscription.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-events-link/src/drishti_connection.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-events-link/src/drishti_outbox.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-events-link/src/drishti_shared-hub.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-grid-ag/src/drishti_grid-ag-api.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-grid-model/src/drishti_grid.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-kernel/src/drishti_util.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-linked/src/drishti_coordinator.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-tree-core/src/drishti_tree-view.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-views-core/src/drishti_views-cells.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-views-core/src/drishti_views-controls.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-views-core/src/drishti_views-paint.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-views-core/src/drishti_views-panels.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-views-kinds/src/drishti_views-charts.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-views-kinds/src/drishti_views-datakinds.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-views-kinds/src/drishti_views-tables.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-views-makers/src/drishti_makers-chart.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-views-makers/src/drishti_makers-data.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface's 3D loader and its words
+elements/drishti-chart/src/drishti_chart-panel-draw.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface says why 3D did not draw
+elements/drishti-core/src/drishti_util.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface says why 3D did not draw
+elements/drishti-events/src/drishti_connection.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface says why 3D did not draw
+elements/drishti-events/src/drishti_outbox.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface says why 3D did not draw
+elements/drishti-events/src/drishti_shared-hub.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface says why 3D did not draw
+elements/drishti-events/src/drishti_subscription.js   # i10b item 24: no silent catch (a message on the panel or a one-line reason); the surface says why 3D did not draw

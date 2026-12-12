@@ -282,7 +282,7 @@ export class LinkCoordinator {
       await Promise.all(reads);
       await Promise.all(ids.map((id) => this._askPanel(id, ac, seq, snap, pinned)));
     })();
-    const done = job.catch(() => {}).then(() => { this._inflight.delete(done); });
+    const done = job.catch((err) => { this._stats.failed = (this._stats.failed || 0) + 1; this.lastError = err; }).then(() => { this._inflight.delete(done); });
     this._inflight.add(done);
   }
 

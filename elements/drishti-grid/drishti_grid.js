@@ -3231,7 +3231,7 @@
       setCellValue(r, c, value) {
         const p = this.editing.plan([{ r: r, c: c, value: value }]);
         if (p.problems.length) { return false; }
-        this.editing.apply(p.edits, 'api').catch(() => {});
+        this.editing.apply(p.edits, 'api').catch(() => {});   // silent: a refused write-back is reported by the transaction's own refused event
         return true;
       }
       applyTransaction(tx) { return this.live.apply(tx); }
@@ -7713,8 +7713,8 @@
       clearCellSelection() { this.model.selection.clearRanges(); }
       startEditingCell(p) { if (this.grid) { this.grid.startEditing(p.rowIndex, this.model.shownColumns().findIndex((c) => c.id === p.colKey)); } }
       stopEditing(cancel) { if (this.grid) { this.grid.stopEditing(cancel); } }
-      undoCellEditing() { this.model.editing.undo().catch(() => {}); }
-      redoCellEditing() { this.model.editing.redo().catch(() => {}); }
+      undoCellEditing() { this.model.editing.undo().catch(() => {}); /* silent: a refused write-back is reported by the transaction's own refused event */ }
+      redoCellEditing() { this.model.editing.redo().catch(() => {}); /* silent: a refused write-back is reported by the transaction's own refused event */ }
       addEventListener(type, fn) { this.events.add(type, fn); }
       removeEventListener(type, fn) { this.events.remove(type, fn); }
       reportUnsupported() { return this.report.items.map((x) => Object.assign({}, x)); }
