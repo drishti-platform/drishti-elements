@@ -1313,7 +1313,7 @@
           return baseP;
         },
         schema() {
-          return schemaP || (schemaP = Promise.all([self.baseDocument().catch(() => null), send('GET', '/tables/' + table)]).then((a) => {
+          return schemaP || (schemaP = Promise.all([self.baseDocument().catch(() => null) /* silent: no base document means the table's own schema alone is used */, send('GET', '/tables/' + table)]).then((a) => {
             const s = a[1], can = s.can || [];
             self.capabilities = { sort: can.includes('sort'), filter: can.includes('filter'), group: can.includes('group'), pivot: false, live: !!o.live && can.includes('changes') && !past(asOf) };
             return s;
