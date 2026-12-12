@@ -79,3 +79,12 @@ test('a field parameter\'s choice is one field of the panel\'s data: each choice
   assert.deepEqual(seen['desk/var'].res.rows.map((r) => r[1]), [3, 2, 5]);
   assert.deepEqual(seen['region/pnl'].res.rows.map((r) => r[0]), ['EU', 'EU', 'US']);
 });
+
+test('the server\'s labels and smooth words reach the chart spec; a chart that writes neither keeps its spec as before', () => {
+  const rows = [{ m: 'a', v: 1 }, { m: 'b', v: 2 }];
+  const f = (d) => R.panelVisual(Object.assign({ type: 'line', x: 'm', y: [{ field: 'v' }] }, d), rows, { id: 'c' }).spec.format;
+  assert.equal(f({ labels: true, smooth: true }).labels, true);
+  assert.equal(f({ labels: true, smooth: true }).smooth, true);
+  assert.equal(f({}).labels, undefined);
+  assert.equal(f({}).smooth, undefined);
+});
