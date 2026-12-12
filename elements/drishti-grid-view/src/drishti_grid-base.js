@@ -162,7 +162,7 @@ export class GridBase {
       if (r && r.then && !cache[colId]) { r.then((list) => { cache[colId] = list || []; if (this.menu.isOpen()) { this.menu.fill(); } }); }
       return cache[colId] || [];
     }
-    return this.model.rowModel.members ? this.model.rowModel.members(colId, 500) : [];
+    return this.model.rowModel.members ? this.model.rowModel.members(colId, 200000) : [];
   }
 
   // ---- changes a layout asks for --------------------------------------------------------------------------------------------------------

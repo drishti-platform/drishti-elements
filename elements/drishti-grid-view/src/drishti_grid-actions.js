@@ -27,6 +27,7 @@ import { columnMenuItems, cellMenuItems, FUNCTION_KEYS, parseCondition, parseVal
 import { LAYOUTS, DENSITIES } from '../../drishti-grid-model/src/drishti_index.js';
 import { openDialog, h, url as drishtiUrl, copyText, need, provided } from '../../drishti-kernel/src/drishti_index.js';
 import { editorOf } from '../../drishti-grid-model/src/drishti_index.js';
+import { openSetFilter } from './drishti_grid-setfilter.js';
 
 /**
  * A key on the grid: the view's own keys first, then the engine's navigator; the focus scrolled into view.
@@ -192,7 +193,7 @@ function columnAction(v, c, id, val, anchor) {
     } });
     return;
   }
-  if (id === 'member-filter') { memberMenu(v, col, anchor); return; }
+  if (id === 'member-filter') { openSetFilter(v, col, anchor); return; }
   if (id === 'filter-in' || id === 'filter-not-in') { listMenu(v, col, anchor, id === 'filter-in'); return; }
   if (id === 'list-has' || id === 'list-any' || id === 'list-all') {              // a list column: contains, any of, all of (values separated by commas)
     const op = id === 'list-has' ? 'has' : id === 'list-any' ? 'anyOf' : 'allOf';
@@ -237,24 +238,6 @@ function listMenu(v, col, anchor, inList) {
     if (!vs.length) { v.say('Write or paste at least one value, separated by commas or new lines'); return; }
     m.setFilterModel(Object.assign({}, m.filterModel, { [col.id]: inList ? { type: 'set', values: vs } : { type: 'set', excluded: vs } }));
     v.say(col.header + (inList ? ' is in ' : ' is not in ') + vs.length + (vs.length === 1 ? ' value' : ' values'));
-  } });
-}
-
-/** @private a grid column's member filter (a check per member, kept open) */
-function memberMenu(v, col, anchor) {
-  const m = v.model;
-  const items = () => {
-    const f = m.filterModel[col.id], ex = new Set(f && f.excluded ? f.excluded.map(String) : []);
-    return [{ heading: 'Show ' + col.header }].concat(v.membersOf(col.id).slice(0, 200).map((x) => ({ id: 'member:' + x.text, label: x.text + (x.count !== undefined ? '  (' + x.count + ')' : ''), checked: !ex.has(x.text), keep: true })),
-      [{ sep: true }, { id: 'all', label: 'Select all' }]);
-  };
-  v.menu.open(items, { anchor: anchor, label: 'Filter ' + col.header, theme: v.host, run: (id) => {
-    const fm = Object.assign({}, m.filterModel);
-    if (id === 'all') { delete fm[col.id]; m.setFilterModel(fm); return; }
-    const t = id.slice(7), f = fm[col.id], ex = new Set(f && f.excluded ? f.excluded.map(String) : []);
-    if (ex.has(t)) { ex.delete(t); } else { ex.add(t); }
-    if (ex.size) { fm[col.id] = { type: 'set', excluded: Array.from(ex) }; } else { delete fm[col.id]; }
-    m.setFilterModel(fm);
   } });
 }
 
