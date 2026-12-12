@@ -95,6 +95,7 @@ let seq = 0;
  * @property {Array<string|Object>} [statusPanels] panels in a line under the grid: 'rows', 'selected', 'filtered' or `{id, align: 'left'|'right', text(ctx)}` (ctx: the grid and its model)
  * @property {{column: Array, cell: Array}} [menuItems] the host's own items of the column menu and the cell menu: `{label, icon, key, run(ctx), disabled(ctx), items: [...]}`; an item with `items` opens a submenu
  * @property {(boolean|Object)} [cellNotes] notes on cells (true, or the notes `{rowId: {colId: text}}`): a corner mark, the note as the cell's tooltip, "Add or edit a note" in the cell menu; setNote, getNotes
+ * @property {boolean} [pinRows] "Pin the row to the top" and "Pin the row to the bottom" in the cell menu (the row's data joins pinnedTopRows or pinnedBottomRows), "Unpin the row" on a pinned row; pinRow(rowId, 'top'|'bottom'|null) does the same by code
  * @property {(string|Object)} [overlay] a message over the rows: 'loading', 'error' or 'custom' with `{text, render(el)}`; setOverlay(kind, o) changes it, setOverlay(null) takes it away
  * @property {(boolean|Object)} [rowDrag] a grip at the left of each row: a row (or the selected rows) is dragged to another place in the grid, to another grid of the same
  *   `group`, onto the host's `dropZone` (an element or selector) or, in a tree of rows that name their parent (`parentIdField`), onto the middle of a row to become its
@@ -188,7 +189,7 @@ export class Grid extends GridBase {
     if (o.headingDrag || o.groupWell) { need('grid.headings', 'headings').then((p) => p.attach(this), () => {}); }
     if (o.sideBar) { need('grid.chrome', 'sidebar').then((p) => p.attach(this), () => {}); }
     if (o.rowDrag) { need('grid.chrome', 'rowdrag').then((p) => p.attach(this), () => {}); }
-    if (o.statusPanels || o.menuItems || o.cellNotes || o.overlay || (o.columns || []).some((c) => c.tooltip || c.tooltipField || c.headerTooltip)) { need('grid.chrome', 'extras').then((p) => p.attach(this), () => {}); }
+    if (o.statusPanels || o.menuItems || o.cellNotes || o.pinRows || o.overlay || (o.columns || []).some((c) => c.tooltip || c.tooltipField || c.headerTooltip)) { need('grid.chrome', 'extras').then((p) => p.attach(this), () => {}); }
     if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
     if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
     host.addEventListener('keydown', (e) => this.wells.hostKey(e));      // R C V F, Shift+V, \, Alt+arrows: the wells' keys

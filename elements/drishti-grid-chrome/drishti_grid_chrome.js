@@ -153,6 +153,32 @@
         markNotes();
         view.say(text ? 'Note saved' : 'Note removed');
       };
+      const pinned = (where) => (where === 'bottom' ? o.pinnedBottomRows : o.pinnedTopRows) || [];
+      const pinRow = (rowId, where) => {
+        const id = String(rowId), idOfRow = (r) => String(m.rowModel.getRowId(r, -1));
+        o.pinnedTopRows = pinned('top').filter((r) => idOfRow(r) !== id); o.pinnedBottomRows = pinned('bottom').filter((r) => idOfRow(r) !== id);
+        if (where === 'top' || where === 'bottom') {
+          const i = m.rowModel.idIndex ? m.rowModel.idIndex.get(id) : undefined, row = i === undefined ? null : m.rowModel.rows[i];
+          if (!row) { return false; }
+          const key = where === 'top' ? 'pinnedTopRows' : 'pinnedBottomRows';
+          o[key] = o[key].concat([Object.assign({}, row)]);
+        }
+        view.body.invalidate(); view.body.schedule();
+        view.say(where ? 'Row pinned to the ' + where : 'Row unpinned');
+        return true;
+      };
+      view.pinRow = pinRow;
+      if (o.pinRows) {
+        sc.addEventListener('contextmenu', (e) => {
+          const row = e.target.closest ? e.target.closest('.dg-row.dg-pinned-top, .dg-row.dg-pinned-bottom') : null;
+          if (!row || row.classList.contains('dg-grand')) { return; }
+          const list = row.classList.contains('dg-pinned-top') ? pinned('top') : pinned('bottom'), data = list[+row.dataset.pinned];
+          if (!data) { return; }
+          e.preventDefault(); e.stopPropagation();
+          const id = m.rowModel.getRowId(data, -1);
+          view.menu.open([{ id: 'unpin', label: 'Unpin the row', icon: '⇲' }], { x: e.clientX, y: e.clientY, label: 'Pinned row menu', theme: view.host, run: () => pinRow(id, null) });
+        }, true);
+      }
       const hook = (kind, ctx, items) => {
         runs = new Map();
         const mine = hostItems(o.menuItems && o.menuItems[kind], ctx, runs, kind);
@@ -164,6 +190,10 @@
             view.menu.open([{ heading: 'Note on ' + (m.columns.get(ctx.column) || {}).header }, { id: 'note', label: 'Note', input: { value: have || '', placeholder: 'Write a note (empty removes it)' } }],
               { x: ctx.at.x, y: ctx.at.y, label: 'Cell note', theme: view.host, run: (x, text) => setNote(ctx.rowId, ctx.column, String(text || '').slice(0, 500)) });
           });
+        }
+        if (kind === 'cell' && o.pinRows && ctx.rowId !== null && ctx.rowId !== undefined && m.rowModel.idIndex && m.rowModel.idIndex.has(String(ctx.rowId))) {
+          runs.set('host:pin-top', () => pinRow(ctx.rowId, 'top')); runs.set('host:pin-bottom', () => pinRow(ctx.rowId, 'bottom'));
+          mine.push({ id: 'host:pin-top', label: 'Pin the row to the top', icon: '⇱' }, { id: 'host:pin-bottom', label: 'Pin the row to the bottom', icon: '⇲' });
         }
         if (mine.length) { items.push({ sep: true }); mine.forEach((x) => items.push(x)); }
       };
