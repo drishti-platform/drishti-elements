@@ -95,6 +95,26 @@ const canvas = new LayoutCanvas(screen, { model, selection: new Selection(), key
 canvas.adopt(panelsById, { main, right });
 ```
 
+## Step 3: A formation on the graph canvas
+
+Roles, a board and a topic as nodes with typed ports; messages as directed edges. Drag a node by its head, drag from a port to another port, drag an end of the selected connection, drag a kind from the palette. By keyboard: arrows pick the next node, C connects (source port, target node, target port), E walks a node's connections, R and Shift+R move an end, Alt+arrows move, Ctrl+Shift+arrows align, L arranges, Delete deletes, Ctrl+Z and Ctrl+Y undo and redo. A host lint marks nodes and connections by id. Every change tells the host the operation (see the log).
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=examples).
+
+### Studio
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=designer-graph&tab=examples&ex=0).
+
+```js
+import { CommandStack, Selection, DragHub } from '/elements/drishti-designer/src/drishti_index.js';
+import { GraphDoc, GraphCanvas } from '/elements/drishti-designer-graph/src/drishti_graph-entry.js';
+
+const kinds = { role: { label: 'Role', ports: [{ id: 'in', dir: 'in', type: 'message', label: 'In' }, { id: 'out', dir: 'out', type: 'message', label: 'Out' }] } };
+const doc = new GraphDoc({ kinds, stack: new CommandStack() });
+doc.on('ops', (e) => patchTheText(e.ops));   // setKey, insertItem, removeItem ... for the yaml-write primitives
+new GraphCanvas(el, { doc, selection: new Selection(), hub: new DragHub() });
+```
+
 ## Where to go on
 
 [The guide](../guides/designer.md), the [API reference](../API.md) and the [searchable reference](../../gallery/drishti_reference.html).

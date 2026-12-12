@@ -106,7 +106,7 @@ export class GridModel extends GridModelBase {
     this.sortModel = [];
     this.filterModel = {};
     this.navigator = new GridNavigator({
-      rowCount: () => this.rowCount(), columnCount: () => this.shownColumns().length,
+      rowCount: () => this.rowCount(), edgeOf: (r, c, dr, dc) => this.edgeOf(r, c, dr, dc), columnCount: () => this.shownColumns().length,
       pageSize: () => Math.max(1, Math.floor(this.viewport.height / this.viewport.rowHeight) - 1),
       isGroup: (r) => { const x = this.rowAt(r); return !!x && (x.kind === 'group' || (x.kind === 'pivot' && x.entry.expandable)); },
       isExpanded: (r) => { const x = this.rowAt(r); return !!x && (x.kind === 'group' ? x.expanded : x.kind === 'pivot' ? !!x.entry.expanded : false); },
@@ -410,6 +410,7 @@ export class GridModel extends GridModelBase {
     switch (k.action) {
       case 'copy': out.copy = this.copy(); break;
       case 'select-all': this.selectAll(); break;
+      case 'select-column': this.selectColumn(f.col); break;
       case 'select-row': this.selection.clickRow(f.row, (i) => this.idAt(i), { ctrl: true }); break;
       case 'toggle-row': this.selection.clickRow(f.row, (i) => this.idAt(i), { ctrl: true }); break;
       case 'expand': this.toggleRow(f.row, true); break;
@@ -419,6 +420,80 @@ export class GridModel extends GridModelBase {
     }
     return out;
   }
+
+  /**
+   * Where Ctrl+Arrow goes from a cell, in the direction (dr, dc), as a spreadsheet does: from a filled cell with a filled neighbour to the last filled
+   * cell of the run; otherwise to the next filled cell; otherwise to the edge of the grid.
+   * @param {number} r
+   * @param {number} c
+   * @param {number} dr -1, 0 or 1
+   * @param {number} dc -1, 0 or 1
+   * @returns {{row: number, col: number}}
+   */
+  edgeOf(r, c, dr, dc) {
+    const R = this.rowCount(), C = this.shownColumns().length;
+    const inside = (i, j) => i >= 0 && i < R && j >= 0 && j < C;
+    const filled = (i, j) => { const v = this.cellValue(i, j); return v !== null && v !== undefined && v !== ''; };
+    let i = r, j = c;
+    if (!inside(i + dr, j + dc)) { return { row: r, col: c }; }
+    const run = filled(i, j) && filled(i + dr, j + dc);
+    i += dr; j += dc;
+    if (run) { while (inside(i + dr, j + dc) && filled(i + dr, j + dc)) { i += dr; j += dc; } return { row: i, col: j }; }
+    while (inside(i, j) && !filled(i, j)) { i += dr; j += dc; }
+    return inside(i, j) ? { row: i, col: j } : { row: Math.max(0, Math.min(R - 1, i - dr)), col: Math.max(0, Math.min(C - 1, j - dc)) };
+  }
+
+  /**
+   * Selects a whole column as a cell range (every row, the shown column c); Ctrl adds it to the ranges already selected.
+   * @param {number} c
+   * @param {{ctrl: boolean}} [mods]
+   * @returns {?CellRange}
+   */
+  selectColumn(c, mods) {
+    const R = this.rowCount();
+    if (!R || c < 0 || c >= this.shownColumns().length) { return null; }
+    return this.selectRange(0, c, R - 1, c, mods);
+  }
+
+  /**
+   * Selects a whole row as a cell range (every shown column of the display row r); Ctrl adds it. It is the cells, not the row's selection by id.
+   * @param {number} r
+   * @param {{ctrl: boolean}} [mods]
+   * @returns {?CellRange}
+   */
+  selectRowCells(r, mods) {
+    const C = this.shownColumns().length;
+    if (!C || r < 0 || r >= this.rowCount()) { return null; }
+    return this.selectRange(r, 0, r, C - 1, mods);
+  }
+
+  /**
+   * Selects a rectangle of cells (display rows by shown columns), clamped to the grid; Ctrl adds it to the ranges already selected. The focus goes to its
+   * first cell and rangeAnchor to its first corner, so Shift+arrows stretch it.
+   * @param {number} r1
+   * @param {number} c1
+   * @param {number} r2
+   * @param {number} c2
+   * @param {{ctrl: boolean}} [mods]
+   * @returns {?CellRange} the range as selected
+   */
+  selectRange(r1, c1, r2, c2, mods) {
+    const R = this.rowCount(), C = this.shownColumns().length;
+    if (!R || !C) { return null; }
+    const cl = (v, n) => Math.max(0, Math.min(n - 1, v));
+    const a = cl(r1, R), b = cl(c1, C), x = cl(r2, R), y = cl(c2, C);
+    this.navigator.setFocus(a, b);
+    this.selection.startRange(a, b, mods);
+    this.selection.extendRange(x, y);
+    this.events.emit('changed', { what: 'focus' });
+    return Object.assign({}, this.selection.ranges[this.selection.ranges.length - 1]);
+  }
+
+  /**
+   * The cell ranges selected, as copies ({r1, c1, r2, c2}, display rows by shown columns).
+   * @returns {CellRange[]}
+   */
+  getRanges() { return this.selection.ranges.map((q) => Object.assign({}, q)); }
 
   /**
    * Selects every row that passes the filters (client-side), or clears.

@@ -18,12 +18,12 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 230,973 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 231,141 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-inputs-core`](drishti-inputs-core.md), [`drishti-inputs-forms`](drishti-inputs-forms.md), [`drishti-grid-model`](drishti-grid-model.md), [`drishti-inputs-dates`](drishti-inputs-dates.md), [`drishti-inputs-code`](drishti-inputs-code.md) |
-| Asks the registry for (needs) | `grid.band`, `grid.clipboard` |
+| Asks the registry for (needs) | `grid.band`, `grid.clipboard`, `grid.fill` |
 | Custom elements | `<drishti-grid>` |
 
 ## drishti_grid-fields.js
@@ -1468,6 +1468,7 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[grandTotalRow]` | `('top'\|'bottom')` | a grand row pinned over or under the rows: its figures are grandTotal (the host's) or, for server rows, the grandTotal of the top level's answer; the grid sums none of it |
 | `[grandTotal]` | `Object` | the grand row's figures by column field (a missing first-column value is grandTotalLabel) |
 | `[grandTotalLabel='Total']` | `string` | the grand row's first cell when its figures leave it empty |
+| `[fillHandle]` | `boolean` | a handle at the corner of the selected range drags the cells on as a series (numbers by their step, dates by days) or a copy, four ways, and Ctrl+D / Ctrl+R copy the first row or column through the range; one undo step; the part drishti-grid-fill is loaded on first use |
 | `[getRowClass]` | `function(Object): ?string` | more classes for a leaf's row from its data |
 | `[getRowData]` | `function(Object): ?Object&lt;string, *&gt;` | data-* attributes for a leaf's row ({key: 'A-1'}: data-key) |
 | `[chrome=true]` | `boolean` | false: the grid without its layout's chrome (no command line, toolbar, wells or function keys; the status bar and Explain stay), for a small table inside a screen that has its own command line and keys |

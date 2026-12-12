@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+
+  The harness of the designer graph canvas (tests/test_elements_designer_graph_browser.py): the palette and the canvas on one selection, one drag hub and one
+  command stack, a line that says the selection and the operations told to the host. ?theme=light|simple|simple-dark. Nothing inline: it runs under a strict CSP.
+-->
+<html lang="en" data-theme="simple">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drishti-designer-graph · harness</title>
+<link rel="stylesheet" href="../../css/drishti_tokens.css">
+<link rel="stylesheet" href="../../elements/drishti-inputs/drishti_inputs.css">
+<link rel="stylesheet" href="../../elements/drishti-designer/drishti_designer.css">
+<link rel="stylesheet" href="../../elements/drishti-designer-graph/drishti_designer-graph.css">
+<link rel="stylesheet" href="drishti_designer-graph.css">
+</head>
+<body>
+<main class="hx-main"><div id="palette" class="hx-palette"></div><div id="canvas" class="hx-canvas"></div></main>
+<p id="selection" aria-live="off"></p>
+<script src="../../elements/drishti-core/drishti_core.js"></script>
+<script src="../../elements/drishti-inputs/drishti_inputs.js"></script>
+<script src="../../elements/drishti-tree-core/drishti_tree_core.js"></script>
+<script src="../../elements/drishti-graph-core/drishti_graph_core.js"></script>
+<script src="../../elements/drishti-designer/drishti_designer.js"></script>
+<script src="../../elements/drishti-designer-graph/drishti_designer_graph.js"></script>
+<script src="drishti_designer-graph.js"></script>
+</body>
+</html>
