@@ -19,6 +19,8 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 4.0.0 (unreleased)
 
+**Linked brush: the frame answers `plot()`.** `PanelFrame.plot()` returns the one element every chart drawer marks `data-dv-plot` (the chart kinds of drishti-views-kinds set it); the brush of drishti-linked lays its overlay over that element instead of reading the class `.dv-chart` of one drawer, so a drag over a drawn chart brushes whichever drawer made it. Browser case: a drag over a line and a rectangle over a scatter with the drawer's class taken off, in Simple and Simple dark.
+
 **Grid parity E43: the grid documentation wave.** The grid guide gains the table "Which lazy part a feature loads"; the grid tutorial gains steps 10 to 15 (a pivot ordered by a column, charts beside the grid, a row's detail, a calculated column and a cell formula, print and PDF, words and right to left), each with the options and a command-line path with real output and a screenshot marker; USING says how the lazy parts are packed and when a grid reads right to left; DESIGN records the lazy-part rule, arithmetic without valuation, one table for every export, and words and direction.
 
 **Grid parity E37: words and direction in the grid (new lazy part drishti-grid-words).** The grid's menus, function keys and messages are said through the words hook keyed by their English text; a word table, a pseudo-language and sample French and Arabic locales; option `dir` (ltr, rtl, auto) mirrors the columns, pins, scroll, resize handle, alignment and side panels.

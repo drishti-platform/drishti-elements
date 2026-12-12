@@ -139,6 +139,13 @@ def test_a_range_is_dragged_over_the_frames_plot_not_over_a_class_of_one_drawer(
         c = (await ctxs(pg))["trend"]
         assert c["kind"] == "range" and c["field"] == "week" and c["from"] != c["to"], c
         await pg.wait_for_function("() => window.__harness.asked.length >= 3", timeout=10000)
+        # the scatter too (the page's drag over points): a rectangle over the marked plot reaches the coordinator, i.e. the page's selection
+        marked = await ev(pg, "(() => { const p = R.querySelector('[data-panel=sc] [data-dv-plot]'); p.className = 'some-other-drawer'; const b = window.__harness.lp.brush('sc'); b.detach(); b.sync(); return !!R.querySelector('[data-panel=sc] .dl-brush'); })()")
+        assert marked
+        x, y, w, h = await ev(pg, "(() => { const r = R.querySelector('[data-panel=sc] .dl-brush').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
+        await pg.mouse.move(x + w * 0.1, y + h * 0.1); await pg.mouse.down(); await pg.mouse.move(x + w * 0.9, y + h * 0.9, steps=6); await pg.mouse.up()
+        t = (await ctxs(pg))["sc"]["tree"]["and"]
+        assert [l["field"] for l in t] == ["week", "week", "cost", "cost"], t
     run(browsers, body, "theme=" + theme)
 
 
