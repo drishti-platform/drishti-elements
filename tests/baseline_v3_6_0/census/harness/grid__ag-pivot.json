@@ -1,6 +1,6 @@
 {
  "harness:grid:ag-pivot": {
-  "box": "f06f2b4f1c33c95d40d070cb822c56df5a0b459b05219d4db8fefa682b6273b5",
+  "box": "01a43c87ab972bf369fd3b4fb38cb45a023f39f5755d91d7a1e6f4f8ef676178",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -64,7 +64,7 @@
    "dg-st-mode": 1,
    "dg-st-nadd": 1,
    "dg-status": 1,
-   "dg-switch": 4,
+   "dg-switch": 5,
    "dg-switches": 1,
    "dg-text": 45,
    "dg-tip": 1,
@@ -92,17 +92,17 @@
    "hx-top": 1,
    "on": 1
   },
-  "dom": "2dfc9917eba0d71d609ee794e2c08e962eadeb6cd3ce9ffdce244d8543b06521",
-  "nodes": 281,
-  "style": "3793a418ad2270bbff2061ced0d5729400cce6b651c5e64b55a9be6d0828b070",
+  "dom": "8f86d4123cda1f753a43431cc4b305e7cd5ed17232afc83c990d84ef1dec09a7",
+  "nodes": 283,
+  "style": "dc17c54efb2ed2f44f773cd962e24cc6a83e886c1180d50d5ee6394aeff6300a",
   "tags": {
    "aside": 1,
    "b": 1,
    "button": 38,
    "div": 110,
    "header": 1,
-   "input": 16,
-   "label": 4,
+   "input": 17,
+   "label": 5,
    "main": 1,
    "section": 2,
    "span": 107
