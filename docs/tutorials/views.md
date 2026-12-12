@@ -522,6 +522,34 @@ board.on('move', (e) => host.move(e.id, e.to));   // the board changes nothing: 
 board.applyTransaction({ update: [{ id: 'c1', status: 'doing' }] });
 ```
 
+## Step 10: Field parameters (the page parameter bar)
+
+A field parameter is a page control whose choice names the field or measure a visual draws. The bar is the page's controls row (Measure, Axis, Sort); one pick asks the host's bind, the answer writes the chosen field into the chart's and the table's data, and both are drawn again while the rest of the page stays. On a phone the bar wraps.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples).
+
+### PnL by desk
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=0).
+
+```js
+const view = Drishti.elements.views_core.paint(el, viewModel, {
+  host: { bind: (req) => fetch('/views/desk?' + req.query).then((r) => r.json()) }   // the server writes the chosen field into the panels' data
+});
+view.on('control-change', (e) => console.log(e.detail.control, e.detail.value));
+```
+
+### VaR by region
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=field-parameters&tab=examples&ex=1). It differs from the first by `measure` = `"VaR"`, `axis` = `"region"`.
+
+```js
+const view = Drishti.elements.views_core.paint(el, viewModel, {
+  host: { bind: (req) => fetch('/views/desk?' + req.query).then((r) => r.json()) }   // the server writes the chosen field into the panels' data
+});
+view.on('control-change', (e) => console.log(e.detail.control, e.detail.value));
+```
+
 ## More steps, written by hand
 
 <!--
