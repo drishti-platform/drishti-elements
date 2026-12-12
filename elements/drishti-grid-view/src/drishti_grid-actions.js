@@ -218,7 +218,7 @@ function columnAction(v, c, id, val, anchor) {
   if (id === 'show-all') { if (piv) { v.ui.hidden.clear(); v.refresh(); } else { m.columns.all().forEach((x) => { if (x.hidden) { m.columns.setVisible(x.id, true); } }); } return; }
   if (id === 'autosize') { v.autosize(c); return; }
   if (id === 'autosize-all') { v.autosize(-1); return; }
-  if (id === 'pin-left' || id === 'pin-right' || id === 'unpin') { m.columns.pin(col.id, id === 'unpin' ? null : id === 'pin-left' ? 'left' : 'right'); return; }
+  if (id === 'pin-left' || id === 'pin-right' || id === 'unpin') { if (col.lockPinned || col.lockPosition) { v.say(col.header + ' stays ' + (col.pinned ? 'pinned ' + col.pinned : 'unpinned')); return; } m.columns.pin(col.id, id === 'unpin' ? null : id === 'pin-left' ? 'left' : 'right'); return; }
   if (id === 'pin-totals') { runAction(v, 'pin-totals'); return; }
   if (id === 'explain-column') {
     let r = 0;

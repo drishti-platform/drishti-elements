@@ -18,12 +18,12 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 271,323 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 272,188 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-inputs-core`](drishti-inputs-core.md), [`drishti-inputs-forms`](drishti-inputs-forms.md), [`drishti-grid-model`](drishti-grid-model.md), [`drishti-inputs-dates`](drishti-inputs-dates.md), [`drishti-inputs-code`](drishti-inputs-code.md) |
-| Asks the registry for (needs) | `grid.band`, `grid.clipboard`, `grid.fill` |
+| Asks the registry for (needs) | `grid.band`, `grid.clipboard`, `grid.fill`, `grid.headings` |
 | Custom elements | `<drishti-grid>` |
 
 ## drishti_grid-fields.js
@@ -1167,6 +1167,16 @@ The grid, drawn: a layout around the engine's model, with the plain JavaScript A
 | `host` | `HTMLElement` | the element the grid fills |
 | `options` | `GridViewOptions` |  |
 
+#### `Grid.onShell(fn)`
+
+Runs a function now and after every new shell (a layout change draws the regions again): for the regions a lazy part adds.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fn` | `function(Object, Object): void` | called with the grid and its regions |
+
+Returns `void`.
+
 #### `Grid.refresh()`
 
 Draws everything again now (the chrome and the rows in view).
@@ -1650,6 +1660,8 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[rowNumbers]` | `boolean` | a narrow pinned column of row numbers (the place of each row in the view): a click selects the row's cells, Shift+click takes the rows down to it, a drag down takes the rows between; a group row shows none |
 | `[rangeHandle]` | `boolean` | a handle at the corner of the selected range, dragged over cells to stretch the range there (no cell is changed); with fillHandle the one handle fills instead; the part drishti-grid-fill is loaded on first use |
 | `[columnGroupsClosed]` | `string[]` | the column groups that start closed (a column's `group` with columnGroupShow columns; the heading has a toggle; the model's columns.setGroupOpen(name, open) does the same by code; kept in the state) |
+| `[headingDrag]` | `boolean` | a column heading is dragged (mouse, pen) to another place, into a pin zone at an edge (pin left, pin right) or onto the group well; Alt+Shift+Left/Right moves the focused cell's column, Alt+Shift+Home / End pins it left / right, Alt+Shift+Down unpins it. A column keeps its place with `lockPosition`, its pin with `lockPinned`, and `movable: false` makes its heading undraggable; the part drishti-grid-headings is loaded on first use |
+| `[groupWell]` | `boolean` | a bar above the grid with a chip per row group: a heading dropped on it groups the rows by that column, a chip's button takes it off |
 | `[headingLines=1]` | `number` | the lines (1 to 4) a column heading's text may take: longer text wraps instead of being cut with an ellipsis |
 | `[getRowHeight]` | `function(Object, number): ?number` | the height (px, 16 to 160) of a list row by its record and place; nothing: the density's. The scroll stays exact (client rows, up to 100,000) |
 | `[rowHeightRules]` | `Array&lt;{when: (Object\|Array\|Function), height: number}&gt;` | the same as data: the first rule that holds gives the row's height; a rule is {field, op, value}, a list (all hold), {any: [...]} or {not: rule} |
