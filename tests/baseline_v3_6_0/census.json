@@ -28134,7 +28134,7 @@
    "gx-train": 1,
    "gx-ver": 14
   },
-  "dom": "2e2517dd6263a517ddbff1e7dee990437562ab4a0e8116d43a5a950cbcfffb44",
+  "dom": "2112c08d709eeb656c69fe9af38316ad3750e50523fd2e76bbed95372454721a",
   "nodes": 463,
   "style": "e735a71b6140ea729c926c01247768d24d6a24d3ea6a57b2a66eda7b50fa8c31",
   "tags": {
@@ -28163,7 +28163,7 @@
   }
  },
  "gallery:formats:docs:api": {
-  "box": "9615f3f46c2fc3ec4ecff3f4364684e3db530032d32ad7346942a7b57df14cc4",
+  "box": "09893cb1fffc3729ca7da2d5b96ac370e868125b677b911bd75ed29b8943569e",
   "classes": {
    "di": 1,
    "di-btn-bare": 112,
@@ -28210,14 +28210,14 @@
    "gx-type": 36,
    "gx-ver": 14
   },
-  "dom": "13ae001554468a0760e5fade5398e460a88484321e435a5a01d4afef4caf725b",
-  "nodes": 785,
-  "style": "84c1e1db031e902f9f7a1bb4621c4e5681eea3a60c8b7959687bb02e66af45bf",
+  "dom": "4577bf649acfc517f103868366815b929de7af2f9e7d7bde0cb57cd9fef6bb96",
+  "nodes": 792,
+  "style": "72a4da006976a54fc07ba1736145f24315ced26645506cb3b7c11f02e32ecdee",
   "tags": {
    "aside": 1,
    "button": 113,
    "caption": 1,
-   "code": 103,
+   "code": 105,
    "details": 1,
    "div": 32,
    "h1": 1,
@@ -28234,10 +28234,10 @@
    "summary": 1,
    "table": 1,
    "tbody": 1,
-   "td": 40,
+   "td": 44,
    "th": 4,
    "thead": 1,
-   "tr": 11,
+   "tr": 12,
    "ul": 34
   }
  },
@@ -28365,7 +28365,7 @@
    "gx-train": 1,
    "gx-ver": 14
   },
-  "dom": "c920c07611a9b6b7c1f30b80f10d60d2c4f918c34af464b5bf6a89b267c74e8e",
+  "dom": "f3aaad53f9e9b8a56e5693ce2b1aeea955aace958155d63e3eeb5e2736f516c5",
   "nodes": 532,
   "style": "7a4cdd00e3e5caab6fcfdd5afeed3985157d001605a0004378315132fed75411",
   "tags": {
@@ -28461,7 +28461,7 @@
   }
  },
  "gallery:formats:playground": {
-  "box": "bb2f71c7ec6426ca67b97f6b3261aefbfb5f82f25868a1cc57db5d913b6bb0bf",
+  "box": "4b19e1dcedd1083505e285e489ed161e3a5e33df3dd1b77f5d45ce902c80a26d",
   "classes": {
    "di": 4,
    "di-btn-bare": 110,
@@ -28500,10 +28500,10 @@
    "gx-nav-lib": 14,
    "gx-nav-list": 1,
    "gx-note": 3,
-   "gx-opt": 12,
-   "gx-opt-desc": 12,
-   "gx-opt-head": 12,
-   "gx-opt-type": 12,
+   "gx-opt": 13,
+   "gx-opt-desc": 13,
+   "gx-opt-head": 13,
+   "gx-opt-type": 13,
    "gx-options": 1,
    "gx-panel": 3,
    "gx-prose": 1,
@@ -28526,23 +28526,23 @@
    "gx-train": 1,
    "gx-ver": 14
   },
-  "dom": "e8a04fc0bd82a3637b27fe5c86fe9f527d2169dc0d17c172e67eb4a5bda4c5a2",
-  "nodes": 564,
-  "style": "bc38f9cab62a8f904e4b609dc6e56607d2e4f1d0ae4a5094b7bd756ae93d7545",
+  "dom": "f79eb3d06ec543d1ec28b3daf69ffbb4959551f9ccd85cdf5b97c7287c352866",
+  "nodes": 570,
+  "style": "9f1f1934a8da63c2d5e768e275cdf63fab09d3dbd26634f1e4ef7aad3179b520",
   "tags": {
    "aside": 1,
    "b": 1,
    "button": 113,
    "code": 2,
    "details": 1,
-   "div": 61,
+   "div": 65,
    "drishti-select": 3,
    "h1": 1,
    "h2": 17,
    "h3": 2,
    "header": 1,
-   "input": 10,
-   "label": 12,
+   "input": 11,
+   "label": 13,
    "li": 109,
    "main": 1,
    "nav": 1,

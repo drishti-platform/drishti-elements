@@ -146,7 +146,10 @@ elements/drishti-core/src/drishti_link.js   # i10b linked and live S1: linkGrid 
 elements/drishti-inputs/src/drishti_filter-bar.js   # i10b linked and live S1: the filter bar sends its model to the page's coordinator when given one
 elements/drishti-chart/src/drishti_chart-report-kinds.js   # i10b chart17: the calendar kind, the server's tone colours, the funnel's order and the box without a count (the one option builder of a chart panel)
 elements/drishti-views/src/drishti_views-data.js   # i10b chart17: derive keeps the split value and the fields the server wrote per mark (tone, selected)
+elements/drishti-core/src/drishti_format.js   # i10b keys17: formatNumber and the named formats take maxDecimals and scaleUpTo (the formats amount, share, pct of language 1.7)
+elements/drishti-core/src/drishti_formats-table.js   # i10b keys17: the generated table of the server's named formats (data/formats.yaml) holds amount, share and pct
 elements/drishti-grid/src/drishti_grid-view.js   # 3.9.0: the options pinnedBottomRows and stickyGroups are documented
 elements/drishti-designer/src/drishti_shell.js   # i10b canvas S2: confirm(title, text, {yes, no}) asks on the shell's dialog (the Studio no longer uses window.confirm)
 elements/drishti-views/src/drishti_views-element.js   # i10b canvas S2: the selected attribute marks panels (data-selected, aria-current) without a repaint
 elements/drishti-grid/src/drishti_grid-view.js   # 3.9.0: pasteRows (a paste of rows read from an HTML table), the cut event, and the lazy part drishti-grid-clipboard asked for on the first copy or paste
+elements/drishti-designer/src/drishti_yaml-write.js   # i10b canvas S4: the patch primitives (setKey, removeKey, insertItem, removeItem, moveItem) beside yamlRanges
