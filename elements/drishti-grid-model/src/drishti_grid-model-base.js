@@ -350,7 +350,7 @@ export class GridModelBase {
   getState() {
     const rm = this.rowModel, grouped = rm.getOpen && rm.groupBy && rm.groupBy.length;
     return { version: 2, groupBy: grouped ? rm.groupBy.slice() : [], open: grouped ? rm.getOpen() : null, selected: this.selection.selectedIds(),
-      ranges: this.selection.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })), columns: this.columns.getState(), sort: this.sortModel.slice(), filters: JSON.parse(JSON.stringify(this.filterModel)), wells: this.wells.getState(),
+      ranges: this.selection.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })), columns: this.columns.getState(), closedGroups: this.columns.getClosedGroups(), sort: this.sortModel.slice(), filters: JSON.parse(JSON.stringify(this.filterModel)), wells: this.wells.getState(),
       paging: rm.pager && rm.getPaging ? rm.getPaging() : null, pivot: this.pivotMode, pivotView: this.pivotMode ? this.pivotView() : null, pivotOptions: Object.assign({}, this.pivotExtra), layout: this.layout, density: this.density,
       rowHeight: this.rowHeightPx, theme: Object.assign({}, this.theme) };
   }
@@ -362,6 +362,7 @@ export class GridModelBase {
    */
   setState(s) {
     if (s.columns) { this.columns.setState(s.columns); }
+    if (s.closedGroups) { this.columns.setClosedGroups(s.closedGroups); }
     if (s.layout) { this.setLayout(s.layout); }
     if (s.density) { this.setDensity(s.density); }
     if (s.rowHeight !== undefined) { this.setRowHeight(s.rowHeight); }

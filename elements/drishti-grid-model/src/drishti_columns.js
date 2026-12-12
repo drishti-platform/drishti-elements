@@ -54,6 +54,8 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {boolean} [enablePivot] may be a column pivot (default: text and date columns)
  * @property {boolean} [enableValue] may be a value (default: numbers)
  * @property {string} [group] a heading above several columns
+ * @property {('open'|'closed')} [columnGroupShow] with a group: 'open' = shown only while its group is open, 'closed' = only while it is closed (a summary
+ *   column); unset = always shown. A group with such a column gets a toggle in its heading
  * @property {string} [description] words for the field list
  * @property {('field'|'measure')} [role] the field pickers' group: a field to group or filter by, or a measure (default: a column with a
  *   server measure that cannot group rows is a measure)
@@ -217,6 +219,7 @@ export class ColumnModel {
   constructor(defs) {
     /** @type {EventBus} column events: changed {what, id} */
     this.events = new EventBus();
+    /** @private the names of the column groups that are closed (E19) */ this.closed = new Set();
     this.setColumns(defs || []);
   }
 
@@ -260,7 +263,7 @@ export class ColumnModel {
    * @returns {Object[]}
    */
   visible() {
-    const v = this.cols.filter((c) => !c.hidden);
+    const v = this.cols.filter((c) => !c.hidden && this.shownByGroup(c));
     return v.filter((c) => c.pinned === 'left').concat(v.filter((c) => !c.pinned), v.filter((c) => c.pinned === 'right'));
   }
 
@@ -292,6 +295,55 @@ export class ColumnModel {
     this.changed('width', id);
     return c.width;
   }
+
+  /** @private whether a column's group state lets it show: 'open' columns need their group open, 'closed' ones need it closed */
+  shownByGroup(c) {
+    if (!c.group || !c.columnGroupShow) { return true; }
+    return c.columnGroupShow === 'open' ? !this.closed.has(c.group) : this.closed.has(c.group);
+  }
+
+  /**
+   * The groups that can open and close: those with a column that says columnGroupShow.
+   * @returns {string[]} the group names, in column order
+   */
+  collapsibleGroups() {
+    const out = [];
+    this.cols.forEach((c) => { if (c.group && c.columnGroupShow && out.indexOf(c.group) < 0) { out.push(c.group); } });
+    return out;
+  }
+
+  /**
+   * Whether a column group is open (a group nobody closed is open).
+   * @param {string} name
+   * @returns {boolean}
+   */
+  isGroupOpen(name) { return !this.closed.has(name); }
+
+  /**
+   * Opens or closes a column group (E19): its 'open' columns show or go, its 'closed' columns the other way.
+   * @param {string} name the group's name (a column's group)
+   * @param {boolean} [open] true to open, false to close; omitted: the other state
+   * @returns {void}
+   */
+  setGroupOpen(name, open) {
+    const on = open === undefined ? this.closed.has(name) : !!open;
+    if (on === !this.closed.has(name)) { return; }
+    if (on) { this.closed.delete(name); } else { this.closed.add(name); }
+    this.changed('groups', name);
+  }
+
+  /**
+   * The closed groups, to keep (state) or to give back.
+   * @returns {string[]}
+   */
+  getClosedGroups() { return Array.from(this.closed); }
+
+  /**
+   * Gives back the closed groups (every other column group is open).
+   * @param {string[]} names the groups that are closed; every other is open
+   * @returns {void}
+   */
+  setClosedGroups(names) { this.closed = new Set(names || []); this.changed('groups'); }
 
   /**
    * Shows or hides a column.

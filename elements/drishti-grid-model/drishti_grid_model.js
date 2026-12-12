@@ -281,6 +281,7 @@
     class ColumnModel {
       constructor(defs) {
         this.events = new EventBus();
+        /** @private the names of the column groups that are closed (E19) */ this.closed = new Set();
         this.setColumns(defs || []);
       }
       setColumns(defs) {
@@ -298,7 +299,7 @@
       get(id) { return this.cols.find((c) => c.id === id) || null; }
       need(id) { const c = this.get(id); if (!c) { throw new Error('no column ' + id); } return c; }
       visible() {
-        const v = this.cols.filter((c) => !c.hidden);
+        const v = this.cols.filter((c) => !c.hidden && this.shownByGroup(c));
         return v.filter((c) => c.pinned === 'left').concat(v.filter((c) => !c.pinned), v.filter((c) => c.pinned === 'right'));
       }
       layout() {
@@ -318,6 +319,24 @@
         this.changed('width', id);
         return c.width;
       }
+      shownByGroup(c) {
+        if (!c.group || !c.columnGroupShow) { return true; }
+        return c.columnGroupShow === 'open' ? !this.closed.has(c.group) : this.closed.has(c.group);
+      }
+      collapsibleGroups() {
+        const out = [];
+        this.cols.forEach((c) => { if (c.group && c.columnGroupShow && out.indexOf(c.group) < 0) { out.push(c.group); } });
+        return out;
+      }
+      isGroupOpen(name) { return !this.closed.has(name); }
+      setGroupOpen(name, open) {
+        const on = open === undefined ? this.closed.has(name) : !!open;
+        if (on === !this.closed.has(name)) { return; }
+        if (on) { this.closed.delete(name); } else { this.closed.add(name); }
+        this.changed('groups', name);
+      }
+      getClosedGroups() { return Array.from(this.closed); }
+      setClosedGroups(names) { this.closed = new Set(names || []); this.changed('groups'); }
       setVisible(id, shown) { this.need(id).hidden = !shown; this.changed('visible', id); }
       pin(id, side) {
         if (side !== null && side !== 'left' && side !== 'right') { throw new Error('pin: left, right or null'); }
@@ -2077,12 +2096,13 @@
       getState() {
         const rm = this.rowModel, grouped = rm.getOpen && rm.groupBy && rm.groupBy.length;
         return { version: 2, groupBy: grouped ? rm.groupBy.slice() : [], open: grouped ? rm.getOpen() : null, selected: this.selection.selectedIds(),
-          ranges: this.selection.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })), columns: this.columns.getState(), sort: this.sortModel.slice(), filters: JSON.parse(JSON.stringify(this.filterModel)), wells: this.wells.getState(),
+          ranges: this.selection.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })), columns: this.columns.getState(), closedGroups: this.columns.getClosedGroups(), sort: this.sortModel.slice(), filters: JSON.parse(JSON.stringify(this.filterModel)), wells: this.wells.getState(),
           paging: rm.pager && rm.getPaging ? rm.getPaging() : null, pivot: this.pivotMode, pivotView: this.pivotMode ? this.pivotView() : null, pivotOptions: Object.assign({}, this.pivotExtra), layout: this.layout, density: this.density,
           rowHeight: this.rowHeightPx, theme: Object.assign({}, this.theme) };
       }
       setState(s) {
         if (s.columns) { this.columns.setState(s.columns); }
+        if (s.closedGroups) { this.columns.setClosedGroups(s.closedGroups); }
         if (s.layout) { this.setLayout(s.layout); }
         if (s.density) { this.setDensity(s.density); }
         if (s.rowHeight !== undefined) { this.setRowHeight(s.rowHeight); }
@@ -2652,6 +2672,7 @@
         this.o = o;
         this.events = new EventBus();
         this.columns = new ColumnModel(o.rowNumbers ? [rowNumberColumn()].concat(o.columns) : o.columns);
+        if (Array.isArray(o.columnGroupsClosed)) { this.columns.setClosedGroups(o.columnGroupsClosed); }
         this.layout = LAYOUTS.indexOf(o.layout) >= 0 ? o.layout : 'wells';
         this.density = DENSITIES[o.density] ? o.density : 'compact';
         this.rowHeightPx = rowHeightOf(o.rowHeight);
