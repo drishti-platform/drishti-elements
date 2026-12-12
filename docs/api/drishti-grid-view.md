@@ -18,7 +18,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 233,444 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 240,662 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -760,6 +760,46 @@ The rows in the page behind a cell's context (a pivot cell's members, a group's 
 
 Returns `Object[]`.
 
+## drishti_grid-floating.js
+
+### `parseFloating(col, text)`
+
+The filter a floating cell's text means for a column, or null for no text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `col` | `{type: string}` |  |
+| `text` | `string` |  |
+
+Returns `?Object`: a column filter (drishti-values), null when the text is empty.
+
+### `applyFloating(model, col, text)`
+
+Sets a column's filter from its floating text (a bad number or date text keeps the old filter and marks the cell).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `model` | `Object` | the GridModel |
+| `col` | `Object` | the column |
+| `text` | `string` |  |
+
+Returns `boolean`: false: the text is not a filter of the column's type.
+
+### `floatingRow(body, disp, centerShown, lead, trail, hrh)`
+
+The floating row, one cell per shown column.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `body` | `Object` | the GridBody |
+| `disp` | `Object` | the panes' columns |
+| `centerShown` | `Object[]` | the center columns in the window |
+| `lead` | `number` | px before them |
+| `trail` | `number` | px after them |
+| `hrh` | `number` | the row's height |
+
+Returns `Element`.
+
 ## drishti_grid-base.js
 
 ### class `GridBase`
@@ -1491,6 +1531,7 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[fillHandle]` | `boolean` | a handle at the corner of the selected range drags the cells on as a series (numbers by their step, dates by days) or a copy, four ways, and Ctrl+D / Ctrl+R copy the first row or column through the range; one undo step; the part drishti-grid-fill is loaded on first use |
 | `[rowNumbers]` | `boolean` | a narrow pinned column of row numbers (the place of each row in the view): a click selects the row's cells, Shift+click takes the rows down to it, a drag down takes the rows between; a group row shows none |
 | `[rangeHandle]` | `boolean` | a handle at the corner of the selected range, dragged over cells to stretch the range there (no cell is changed); with fillHandle the one handle fills instead; the part drishti-grid-fill is loaded on first use |
+| `[floatingFilters]` | `boolean` | a row of small inputs under the headings, one per column: text is a contains filter ("=x" equals, "!x" not contains, "^x" starts, "x$" ends), a number or date "&gt;5" "&lt;=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a × clears all; a list of records only (not a pivot) |
 | `[getRowClass]` | `function(Object): ?string` | more classes for a leaf's row from its data |
 | `[getRowData]` | `function(Object): ?Object&lt;string, *&gt;` | data-* attributes for a leaf's row ({key: 'A-1'}: data-key) |
 | `[chrome=true]` | `boolean` | false: the grid without its layout's chrome (no command line, toolbar, wells or function keys; the status bar and Explain stay), for a small table inside a screen that has its own command line and keys |
