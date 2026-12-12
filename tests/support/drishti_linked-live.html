@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+
+  The live-delta harness (tests/test_elements_linked_live_browser.py): a stand-in stream drives the adapter; a list shows the held rows, a metric shows the
+  stand-in server's count. Nothing inline: it runs under a strict CSP.
+-->
+<html lang="en" data-theme="simple">
+<head>
+<meta charset="utf-8">
+<title>drishti-linked · live harness</title>
+<link rel="stylesheet" href="../../css/drishti_tokens.css">
+<link rel="stylesheet" href="../../elements/drishti-linked/drishti_linked.css">
+</head>
+<body>
+<main><div id="status"></div><ul id="list"></ul><div id="metric"></div></main>
+<script src="../../elements/drishti-core/drishti_core.js"></script>
+<script src="../../elements/drishti-data-core/drishti_data_core.js"></script>
+<script src="../../elements/drishti-linked/drishti_linked.js"></script>
+<script src="../../elements/drishti-linked-live/drishti_linked_live.js"></script>
+<script src="drishti_linked-live.js"></script>
+</body>
+</html>
