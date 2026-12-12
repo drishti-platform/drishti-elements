@@ -20,7 +20,7 @@
 import { parseYamlTree } from './drishti_yaml-read.js';
 import { isObject } from '../../drishti-kernel/src/drishti_index.js';
 
-const PLAIN = /^[A-Za-z_/$@(][^\n#{}[\],"'`]*$/;
+const PLAIN = /^[A-Za-z_/$(][^\n#{}[\],"'`]*$/;
 const RESERVED = /^(true|false|null|yes|no|on|off|~|-?\d+(\.\d+)?([eE][-+]?\d+)?)$/i;
 
 /**

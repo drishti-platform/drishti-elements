@@ -1053,7 +1053,7 @@
   __m["src/drishti_yaml-write.js"] = (function () {
     var parseYamlTree = __m["src/drishti_yaml-read.js"].parseYamlTree;
     var isObject = __lib("drishti-kernel").isObject;
-    const PLAIN = /^[A-Za-z_/$@(][^\n#{}[\],"'`]*$/;
+    const PLAIN = /^[A-Za-z_/$(][^\n#{}[\],"'`]*$/;
     const RESERVED = /^(true|false|null|yes|no|on|off|~|-?\d+(\.\d+)?([eE][-+]?\d+)?)$/i;
     function yamlScalar(v) {
       if (v === null || v === undefined) { return 'null'; }

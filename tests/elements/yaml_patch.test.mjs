@@ -90,3 +90,10 @@ test('the same text comes back when nothing changes, and a missing document is a
   assert.equal(K.moveItem(base, 'pages[0].panels', 1, 1).text, base);
   assert.equal(K.setKey('', '', 'a', 1).text, 'a: 1\n');
 });
+
+test('a scalar that starts with @ is quoted (a plain @ is not YAML), and dumped values read back', () => {
+  assert.equal(K.yamlScalar('@.ORDER_ID'), '"@.ORDER_ID"');
+  assert.equal(K.yamlScalar('$.rows'), '$.rows');
+  const t = K.insertItem('panels:\n  - id: a\n', 'panels', 1, { id: 'b', bind: '@.X', rows: '$.orders' }).text;
+  assert.deepEqual(readYaml(t).value.panels[1], { id: 'b', bind: '@.X', rows: '$.orders' });
+});
