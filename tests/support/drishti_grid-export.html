@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+
+  The export harness (tests/test_elements_grid_export_browser.py): a grid of 3 desks by 4 books by 20 trades, grouped by desk and book, with a title for
+  the styled workbook. ?theme=simple|simple-dark|light|dark. Nothing inline: it runs under a strict CSP.
+-->
+<html lang="en" data-theme="simple">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>drishti-grid · export harness</title>
+<link rel="stylesheet" href="../../css/drishti_tokens.css">
+<link rel="stylesheet" href="../../css/drishti_chips.css">
+<link rel="stylesheet" href="../../css/drishti_states.css">
+<link rel="stylesheet" href="../../elements/drishti-inputs/drishti_inputs.css">
+<link rel="stylesheet" href="../../elements/drishti-grid/drishti_grid.css">
+<link rel="stylesheet" href="drishti_grid-export.css">
+</head>
+<body>
+<main id="stage"></main>
+<script src="../../elements/drishti-core/drishti_core.js"></script>
+<script src="../../elements/drishti-inputs/drishti_inputs.js"></script>
+<script src="../../elements/drishti-grid/drishti_grid.js"></script>
+<script src="../../elements/drishti-grid-export/drishti_grid_export.js"></script>
+<script src="drishti_grid-export.js"></script>
+</body>
+</html>

@@ -60,6 +60,9 @@ let seq = 0;
  *   columns' formats, classes and renderers, not sorted, filtered or counted; a click is pinnedCellClicked
  * @property {Object[]} [pinnedBottomRows] rows kept under the body as the others scroll (a grand total the server computed, a footer note): drawn as
  *   pinnedTopRows are, in the same columns, not sorted, filtered or counted; a click is pinnedCellClicked with where 'bottom'
+ * @property {function(Object): *} [exportServer] the host's function that makes the workbook on its server (every row): it gets the state and the shown columns
+ *   (GridModel.exportOnServer) and answers with the bytes; the menu's styled workbook uses it when it is given
+ * @property {string} [exportTitle] the title row of the styled workbook (merged across the columns)
  * @property {boolean} [stickyGroups] a grouped grid keeps the group rows above the first row in view under the headings (one per level; the grid's own
  *   rows, no figure computed; a click scrolls to the group): the part drishti-grid-groups is loaded on first use
  * @property {function(Object): ?string} [getRowClass] more classes for a leaf's row from its data

@@ -18,7 +18,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 220,824 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 221,810 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -1448,6 +1448,8 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[fitRows]` | `number` | the host as tall as its rows, up to this many (then it scrolls): a screen's small table |
 | `[pinnedTopRows]` | `Object[]` | rows kept under the headings as the others scroll (a spreadsheet's header rows): drawn by the columns' formats, classes and renderers, not sorted, filtered or counted; a click is pinnedCellClicked |
 | `[pinnedBottomRows]` | `Object[]` | rows kept under the body as the others scroll (a grand total the server computed, a footer note): drawn as pinnedTopRows are, in the same columns, not sorted, filtered or counted; a click is pinnedCellClicked with where 'bottom' |
+| `[exportServer]` | `function(Object): *` | the host's function that makes the workbook on its server (every row): it gets the state and the shown columns (GridModel.exportOnServer) and answers with the bytes; the menu's styled workbook uses it when it is given |
+| `[exportTitle]` | `string` | the title row of the styled workbook (merged across the columns) |
 | `[stickyGroups]` | `boolean` | a grouped grid keeps the group rows above the first row in view under the headings (one per level; the grid's own rows, no figure computed; a click scrolls to the group): the part drishti-grid-groups is loaded on first use |
 | `[getRowClass]` | `function(Object): ?string` | more classes for a leaf's row from its data |
 | `[getRowData]` | `function(Object): ?Object&lt;string, *&gt;` | data-* attributes for a leaf's row ({key: 'A-1'}: data-key) |
