@@ -17,7 +17,7 @@
    column's type: text "x" contains, "=x" equals, "!x" does not contain, "^x" starts with, "x$" ends with; a number or a date ">5", ">=5", "<5", "<=5",
    "=5", "!=5", "5..10" (between; a date as 2026-01-01..today); "blank" and "!blank" for any type. A filter set elsewhere shows as a mark and its words
    as the cell's title. A clear-all button leaves the row when no filter is set. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 import { filterWords } from '../../drishti-values/src/drishti_index.js';
 
 const OPS = [['>=', 'gte'], ['<=', 'lte'], ['!=', 'notEquals'], ['>', 'gt'], ['<', 'lt'], ['=', 'equals']];
@@ -90,7 +90,7 @@ export function floatingRow(body, disp, centerShown, lead, trail, hrh) {
     const own = text[col.id] !== undefined && set;                          // the text the person typed, while its filter is the model's
     const el = h(doc, 'div', { cls: 'dg-fcell dg-' + d.pane + (set ? ' dg-fset' : ''), attrs: { role: 'gridcell', 'aria-colindex': String(d.i + 1) }, data: { c: String(d.i) }, style: style });
     if (d === first && (any || col.rowNumber)) {
-      const b = h(doc, 'button', { cls: 'dg-fclear', text: '×', attrs: { type: 'button', 'aria-label': 'Clear all filters', title: any ? words : 'No filter' } });
+      const b = buttonEl(doc, { cls: 'dg-fclear', text: '×', attrs: { type: 'button', 'aria-label': 'Clear all filters', title: any ? words : 'No filter' } });
       b.disabled = !any;
       b.addEventListener('click', (e) => { e.stopPropagation(); view.floatText = {}; m.setFilterModel({}); });
       el.appendChild(b);
