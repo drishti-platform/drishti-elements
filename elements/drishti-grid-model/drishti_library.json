@@ -20,7 +20,8 @@
     ]
   },
   "needs": [
-    "grid.export"
+    "grid.export",
+    "grid.formula"
   ],
   "since": "3.7.0"
 }

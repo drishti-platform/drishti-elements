@@ -219,7 +219,7 @@
     function normalizeColumn(def, index) {
       const id = def.id || def.field;
       if (!id) { throw new Error('column ' + (index || 0) + ': give it an id or a field'); }
-      const type = def.type || 'text';
+      const type = def.type || (def.formula ? 'number' : 'text');             // a calculated column (E39) is a number unless it says otherwise
       const num = type === 'number';
       const drawn = !def.cellRenderer && (def.link || def.chips) ? { cellRenderer: def.link ? linkRenderer(def.link) : chipRenderer(def.chips) } : null;
       const shut = def.restricted ? { sortable: false, filterable: false, enableRowGroup: false, enablePivot: false, enableValue: false, editable: false, aggFunc: null } : null;
@@ -1380,6 +1380,7 @@
       const t = String(text === null || text === undefined ? '' : text).trim(), ed = editorOf(col), L = col.header;
       if (col.parse) { try { return { value: col.parse(t), error: null }; } catch (e) { return { value: undefined, error: e.message }; } }
       if (!t) { return { value: null, error: null }; }
+      if (col.hasCellFormulas && t.charAt(0) === '=') { return { value: t, error: null }; }       // E39: a formula is typed as it is and kept as text; the cell shows its figure
       if (ed === 'number') { const v = parseNumberText(t, o && o.locale); return v === null ? { value: undefined, error: L + ': "' + t + '" is not a number (write 1,250,000, 1.25m or −5k)' } : { value: v, error: null }; }
       if (ed === 'checkbox') {
         if (/^(true|yes|y|1|x|✓|☑)$/i.test(t)) { return { value: true, error: null }; }
@@ -1464,7 +1465,7 @@
       noteOf(rowId, colId) { return this.notes.get(rowId + '\u001f' + colId) || null; }
       canEdit(r, c) {
         const g = this.grid, x = g.rowAt(r), col = g.shownColumns()[c];
-        if (!x || x.kind !== 'leaf' || !col || g.pivotMode || g.serverSide || col.valueGetter || col.rowHeader) { return false; }
+        if (!x || x.kind !== 'leaf' || !col || g.pivotMode || g.serverSide || (col.valueGetter && !col.hasCellFormulas) || col.rowHeader) { return false; }
         if (HOLDS.indexOf(this.marks.get(x.id + '\u001f' + col.id)) >= 0) { return false; }
         return typeof col.editable === 'function' ? !!col.editable(x.row, { rowId: x.id, colId: col.id, field: col.field, value: x.row[col.field] }) : !!col.editable;   // the rule sees the row and which cell
       }
@@ -2807,7 +2808,7 @@
   })();
   /* ---- src/drishti_grid.js ---- */
   __m["src/drishti_grid.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus;
+    var EventBus = __lib("drishti-kernel").EventBus, need = __lib("drishti-kernel").need;
     var ColumnModel = __m["src/drishti_columns.js"].ColumnModel, getValue = __m["src/drishti_columns.js"].getValue, formatValue = __m["src/drishti_columns.js"].formatValue, restrictedWords = __m["src/drishti_columns.js"].restrictedWords;
     var Viewport = __m["src/drishti_viewport.js"].Viewport;
     var SelectionModel = __m["src/drishti_selection.js"].SelectionModel, rangeStats = __m["src/drishti_selection.js"].rangeStats, toTsv = __m["src/drishti_selection.js"].toTsv, rangeCells = __m["src/drishti_selection.js"].rangeCells;
@@ -2841,6 +2842,7 @@
         this.theme = o.theme ? Object.assign({}, o.theme) : {};
         themeStyle(this.theme);
         this.rowModel = rowModelFor(o, this.columns);
+        if (this.wantsFormulas()) { this.askFormulas(); }       // E39: the lazy part makes the calculated columns work, then the grid draws again
         this.serverSide = !!o.datasource;
         this.viewport = new Viewport({ rowHeight: this.rowHeightPx || DENSITIES[this.density] });
         this.selection = new SelectionModel({ mode: o.rowSelection });
@@ -2869,6 +2871,7 @@
         this.rowModel.events.on('loadFailed', (p) => this.live.emit('blockFailed', p));
         const colEvent = { order: 'columnMoved', width: 'columnResized', pinned: 'columnPinned', visible: 'columnVisible' };
         this.columns.events.on('changed', (p) => {
+          if (p.what === 'columns' && !this.formulaAsk && this.wantsFormulas()) { this.askFormulas(); }
           this.events.emit('changed', { what: 'columns' });
           if (colEvent[p.what]) { const c = this.columns.get(p.id); this.live.emit(colEvent[p.what], { colId: p.id, width: c && c.width, pinned: c && c.pinned, visible: c && !c.hidden }); }
         });
@@ -2879,6 +2882,14 @@
         this.wells.events.on('changed', () => { if (this.pivotMode) { this.runPivot(); } });
         this.viewport.setRowCount(this.rowCount());
       }
+      askFormulas() {
+        if (!this.formulaAsk) {
+          this.formulaAsk = need('grid.formula', 'formula').then((p) => { this.formulaPart = p; p.attach(this); }, () => {});
+          this.columns.events.on('changed', (e) => { if (e && e.what === 'columns' && this.formulaPart && this.wantsFormulas()) { this.formulaPart.attach(this); } });
+        }
+        return this.formulaAsk;
+      }
+      wantsFormulas() { return !!(this.o.cellFormulas || this.columns.all().some((c) => c.formula)); }
       get rowModelChoice() { return this.rowModel.choice || { requested: 'default', name: 'client', reason: 'the default' }; }
       rowCount() {
         if (this.pivotMode) { return this.answer ? this.pivotRows().length : 0; }

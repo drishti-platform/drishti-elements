@@ -1,0 +1,4 @@
+elements/drishti-grid/src/drishti_columns.js   # i10b grid7 E39: a column with a formula is a number column unless it says otherwise
+elements/drishti-grid/src/drishti_grid.js   # i10b grid7 E39: the formula part is asked for when a column has a formula or cellFormulas is on
+elements/drishti-grid/src/drishti_grid-edit.js   # i10b grid7 E39: a cell formula is editable and typed as text
+elements/drishti-grid/src/drishti_grid-editors.js   # i10b grid7 E39: a cell formula opens in the editor as its text

@@ -59,7 +59,7 @@ export class CellEditor {
     if (this.at) { this.cancel(); }
     if (!m.editing.canEdit(r, c)) { v.say(m.pivotMode ? 'A pivot\'s figures are computed: edit the rows behind them' : 'This cell cannot be edited'); return false; }
     const col = m.shownColumns()[c], hostMake = col.editor && v.o.editors && typeof v.o.editors[col.editor] === 'function' ? v.o.editors[col.editor] : null;
-    const ed = hostMake ? 'host' : editorOf(col), cur = m.cellValue(r, c);
+    const ed = hostMake ? 'host' : editorOf(col), shown = m.cellValue(r, c), rowX = m.rowAt(r), own = m.formulas && rowX && rowX.row && col.hasCellFormulas ? m.formulas.formulaOf(rowX.row, col.id) : null, cur = own || shown;     // a cell formula is edited as its text, not its figure
     if (ed === 'select' && col.loadOptions && !(o && o.loaded)) {      // the options are the host's to give (a search over a server's list): ask, then open on them
       const row = m.rowAt(r);
       Promise.resolve(col.loadOptions(row && row.row)).then((list) => { if (!this.at) { this.start(r, c, Object.assign({}, o, { loaded: list || [] })); } }, (err) => v.say('Not loaded: ' + (err && err.message)));
@@ -113,7 +113,7 @@ export class CellEditor {
       const big = ed === 'largeText';
       const inp = this.input = h(this.doc, big ? 'textarea' : 'input', { cls: 'dg-editor-input' + (ed === 'number' ? ' dg-num' : '') + (big ? ' dg-editor-area' : ''), attrs: { type: big ? null : ed === 'date' ? 'date' : ed === 'datetime' ? 'datetime-local' : 'text', 'aria-label': label,
         'aria-describedby': msg.id, inputmode: ed === 'number' ? 'decimal' : null, spellcheck: 'false', autocomplete: 'off', rows: big ? '4' : null } });
-      inp.value = o && o.initial ? o.initial : ed === 'number' ? numberEditText(cur, m.editing.o.locale) : ed === 'date' ? isoDate(cur) : ed === 'datetime' ? String(cur === null || cur === undefined ? '' : cur).slice(0, 16) : cur === null || cur === undefined ? '' : String(cur);
+      inp.value = o && o.initial ? o.initial : ed === 'number' && !own ? numberEditText(cur, m.editing.o.locale) : ed === 'date' ? isoDate(cur) : ed === 'datetime' ? String(cur === null || cur === undefined ? '' : cur).slice(0, 16) : cur === null || cur === undefined ? '' : String(cur);
       box.appendChild(inp);
     }
     box.appendChild(msg);
