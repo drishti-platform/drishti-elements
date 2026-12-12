@@ -18,7 +18,7 @@
 
 A report page's visuals: the charts of a report drawn from the server's answers, the map visual, the sparkline under a card's figure, the option charts a host gives, and the option of Chart any table. Loaded on demand
 
-Bundle `elements/drishti-chart-report/drishti_chart_report.js`, global `Drishti.elements.chart_report`, declarations `elements/drishti-chart-report/drishti-chart-report.d.ts`; layer 4, stability stable, since 3.7.0, bundle 76,172 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-chart-report/drishti_chart_report.js`, global `Drishti.elements.chart_report`, declarations `elements/drishti-chart-report/drishti-chart-report.d.ts`; layer 4, stability stable, since 3.7.0, bundle 78,492 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -426,11 +426,11 @@ Returns `Object`.
 
 ### `PANEL_REPORT_TYPES`
 
-The DataChart types the report part draws (histogram and scatter keep drishti-chart's own kinds: their marks are laid out from the rows' points).
+The DataChart types the report part draws: every one of the schema's (the one option builder).
 
 ### `viaReport(d)`
 
-Whether the report part draws a chart panel (its type, and for a heatmap its second field).
+Whether the report part draws a chart panel (its type, and its figure).
 
 | Parameter | Type | Meaning |
 |---|---|---|

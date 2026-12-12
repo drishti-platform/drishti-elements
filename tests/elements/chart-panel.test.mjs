@@ -34,10 +34,10 @@ const DESKS = answer(['desk', 'pnl', 'var'], [['FX', 10, 3], ['Rates', -4, 2], [
 const y = (...fs) => fs.map((field) => ({ field }));
 
 test('the report part says which chart panels it draws', () => {
-  assert.equal(R.viaReport({ type: 'heatmap', x: 'a', y: y('b') }), false);          // a heatmap without its second field keeps drishti-chart's own
+  assert.equal(R.viaReport({ type: 'heatmap', x: 'a', y: y('b') }), true);           // every type of the schema: no second builder is left
   assert.equal(R.viaReport({ type: 'bar', x: 'a', y: y('b') }), true);
-  assert.equal(R.viaReport({ type: 'histogram', y: y('b') }), false);
-  assert.equal(R.viaReport({ type: 'scatter', x: 'a', y: y('b') }), false);
+  assert.equal(R.viaReport({ type: 'histogram', y: y('b') }), true);
+  assert.equal(R.viaReport({ type: 'scatter', x: 'a', y: y('b') }), true);
 });
 
 // ---- parity: the panel and the report visual of the same figures give the same series --------------------------------------------------------------
@@ -170,4 +170,40 @@ test('marksOf of a host panel are its own marks (the server\'s set and on)', () 
   const p = { id: 'h', kind: 'host', data: { kind: 'x', options: { marks: [{ value: 'FX', set: { desk: 'FX' } }, { value: 'Rates' }] } } };
   assert.equal(V.marksOf(p).length, 2);
   assert.deepEqual(V.effectsOf(V.marksOf(p)[0], 'point-click'), [{ do: 'set', state: 'desk', value: 'FX' }]);
+});
+
+// ---- histogram, scatter and the heatmap without a second field: the folded second builder ----------------------------------------------------------
+
+test('histogram: the bins are drishti-chart\'s own (equal widths, the same counts), drawn by the one builder', async () => {
+  const C = await import('../../elements/drishti-chart-core/src/drishti_index.js');
+  const rows = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9].map((v) => ({ pv: v }));
+  const a = R.panelOption({ type: 'histogram', y: y('pv'), bins: 4 }, rows, env(), { id: 'h' });
+  const want = C.bin(rows.map((r) => r.pv), { bins: 4 });
+  assert.deepEqual(a.option.series[0].data, want.map((b) => b.count));
+  assert.equal(a.option.series[0].data.reduce((p, c) => p + c, 0), rows.length);
+  const served = R.panelOption({ type: 'histogram', y: y('pv') }, [{ bin: '0-5', count: 7, from: 0, to: 5 }, { bin: '5-10', count: 8, from: 5, to: 10 }], env(), { id: 'h' });
+  assert.deepEqual(served.option.series[0].data, [7, 8]);                                   // the server's bins are drawn as they are
+});
+
+test('histogram: a figure the viewer may not see says so in words', () => {
+  const a = R.panelOption({ type: 'histogram', y: y('pv') }, [{ pv: { masked: true, reason: 'no right' } }], env(), { id: 'h' });
+  assert.ok(a.empty, JSON.stringify(a));
+});
+
+test('scatter: one point per row; `by` groups are one series each, in the order they come', () => {
+  const rows = [{ v: 1, m: 5, g: 'A', n: 'a' }, { v: 2, m: 6, g: 'B', n: 'b' }, { v: 3, m: 7, g: 'A', n: 'c' }];
+  const plainOne = R.panelOption({ type: 'scatter', x: 'v', y: y('m') }, rows, env(), { id: 's' });
+  const r = R.reportOption({ id: 's', type: 'scatter', wells: { x: ['v'], y: ['m'], details: ['n'] } }, answer(['v', 'm', 'n'], rows.map((q) => [q.v, q.m, q.n])), env());
+  assert.deepEqual(plainOne.option.series[0].data.map((d) => d.value), r.option.series[0].data.map((d) => d.value));
+  const g = R.panelOption({ type: 'scatter', x: 'v', y: y('m'), by: 'g' }, rows, env(), { id: 's' });
+  assert.deepEqual(g.option.series.map((s) => [s.name, s.data.map((d) => d.value)]), [['A', [[1, 5], [3, 7]]], ['B', [[2, 6]]]]);
+  assert.notEqual(g.option.series[0].itemStyle.color, g.option.series[1].itemStyle.color);
+  const sized = R.panelOption({ type: 'scatter', x: 'v', y: y('m', 'v') }, rows, env(), { id: 's' });
+  assert.ok(sized.option.series[0].data[2].symbolSize > sized.option.series[0].data[0].symbolSize);   // the second figure is the size
+});
+
+test('heatmap without a second field: one row of cells, the figure the shade', () => {
+  const a = R.panelOption({ type: 'heatmap', x: 'desk', y: y('pnl') }, ROWS, env(), { id: 'h' });
+  assert.deepEqual(a.option.yAxis.data, ['']);
+  assert.deepEqual(a.option.series[0].data.map((d) => d.value ? d.value : d), [[0, 0, 10], [1, 0, -4], [2, 0, 7]]);
 });

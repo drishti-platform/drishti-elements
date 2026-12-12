@@ -45,3 +45,23 @@ def test_a_pivot_is_busy_until_the_makers_part_has_drawn_its_cells(browsers, wid
         texts = await ev(pg, "[...R.querySelectorAll('.dv-pivot td')].map((c) => c.textContent)")
         assert "274.9k" in texts and "\u221241.3k" in texts and len(texts) >= 17 * 2
     run(browsers, body, "view=V001", width=width)
+
+
+def test_a_nested_pivot_opens_and_closes_all_and_lays_out_as_a_table(browsers):
+    """The reader's own tools on the server's rows (gap E): open all, close all, stepped or tabular (a column per level); nothing is recomputed."""
+    async def body(pg):
+        await pg.evaluate("(v) => window.__harness.paint(v)", VIEW)
+        await pg.wait_for_function("() => document.getElementById('hx-view').shadowRoot.querySelector('.dv-pivot-tools')", timeout=60000)
+        click = "(i) => document.getElementById('hx-view').shadowRoot.querySelector('[data-panel=nested] .dv-pivot-tools').children[i].click()"
+        await pg.evaluate(click, 0)                                # open all
+        assert await ev(pg, "R.querySelectorAll('[data-panel=nested] .dv-twisty[aria-expanded=false]').length") == 0
+        rows_open = await ev(pg, "R.querySelectorAll('[data-panel=nested] tbody tr').length")
+        await pg.evaluate(click, 1)                                # close all
+        assert await ev(pg, "R.querySelectorAll('[data-panel=nested] .dv-twisty[aria-expanded=true]').length") == 0
+        assert await ev(pg, "R.querySelectorAll('[data-panel=nested] tbody tr').length") < rows_open
+        await pg.evaluate(click, 0)
+        await pg.evaluate(click, 3)                                # tabular: one heading per level
+        heads = await ev(pg, "R.querySelector('[data-panel=nested] thead tr:last-child').querySelectorAll('th').length")
+        await pg.evaluate(click, 2)                                # stepped again
+        assert heads > await ev(pg, "R.querySelector('[data-panel=nested] thead tr:last-child').querySelectorAll('th').length")
+    run(browsers, body, "view=V001")

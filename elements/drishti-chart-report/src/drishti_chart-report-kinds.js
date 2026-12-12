@@ -448,9 +448,9 @@ function heatmap(spec, res, env) {
   const xf = spec.wells.axis[0], yf = spec.wells.legend[0], m = spec.wells.values[0];
   const xi = tb.at(xf), yi = tb.at(yf), mi = tb.at(m);
   if (!tb.rows.length) { return empty(); }
-  const xs = [], ys = [];
-  tb.rows.forEach((r) => { if (xs.indexOf(String(r[xi])) < 0) { xs.push(String(r[xi])); } if (ys.indexOf(String(r[yi])) < 0) { ys.push(String(r[yi])); } });
-  const vals = tb.rows.map((r) => [xs.indexOf(String(r[xi])), ys.indexOf(String(r[yi])), r[mi]]);
+  const xs = [], ys = [], rowOf = (r) => (yi >= 0 ? String(r[yi]) : '');            // without a second field the grid is one row
+  tb.rows.forEach((r) => { if (xs.indexOf(String(r[xi])) < 0) { xs.push(String(r[xi])); } if (ys.indexOf(rowOf(r)) < 0) { ys.push(rowOf(r)); } });
+  const vals = tb.rows.map((r) => [xs.indexOf(String(r[xi])), ys.indexOf(rowOf(r)), r[mi]]);
   const nums = vals.map((v) => v[2]).filter((v) => typeof v === 'number');
   const t = env.t;
   const option = reportBase(spec, env, {
@@ -468,26 +468,31 @@ function heatmap(spec, res, env) {
 
 function scatter(spec, res, env) {
   const tb = reportTable(res);
-  const d = spec.wells.details[0], xm = spec.wells.x[0], ym = spec.wells.y[0], sm = (spec.wells.size || [])[0];
+  const d = (spec.wells.details || [])[0], xm = spec.wells.x[0], ym = spec.wells.y[0], sm = (spec.wells.size || [])[0], gm = (spec.wells.legend || [])[0];
   if (!tb.rows.length) { return empty(); }
-  const di = tb.at(d), xi = tb.at(xm), yi = tb.at(ym), si = sm ? tb.at(sm) : -1;
+  const di = d ? tb.at(d) : -1, xi = tb.at(xm), yi = tb.at(ym), si = sm ? tb.at(sm) : -1, gi = gm ? tb.at(gm) : -1;
   const sizes = si >= 0 ? tb.rows.map((r) => Math.abs(Number(r[si]) || 0)) : [];
   const maxS = Math.max(1, ...sizes);
   const t = env.t;
   const fx = (v) => env.fmt(v, env.numFmt(xm)), fy = (v) => env.fmt(v, env.numFmt(ym));
-  const data = tb.rows.map((r) => ({ name: String(r[di]), value: [r[xi], r[yi]], symbolSize: si >= 0 ? 8 + 28 * Math.sqrt(Math.abs(Number(r[si]) || 0) / maxS) : 10 }));
+  const nameOf = (r, n) => (di >= 0 ? String(r[di]) : gi >= 0 ? String(r[gi]) : String(n + 1));
+  const groups = [];                                                  // `by`: one series, one palette colour per member, in the order they come
+  if (gi >= 0) { tb.rows.forEach((r) => { if (groups.indexOf(String(r[gi])) < 0) { groups.push(String(r[gi])); } }); }
+  const point = (r, n) => ({ name: nameOf(r, n), value: [r[xi], r[yi]], symbolSize: si >= 0 ? 8 + 28 * Math.sqrt(Math.abs(Number(r[si]) || 0) / maxS) : 10 });
   const lab = { formatter: (v) => env.compact(v), color: t.muted, fontSize: 10 };
+  const series = gi < 0 ? [{ type: 'scatter', data: tb.rows.map(point), itemStyle: { color: env.palette[0], opacity: 0.8 } }]
+    : groups.map((g, k) => ({ type: 'scatter', name: g, data: tb.rows.filter((r) => String(r[gi]) === g).map(point), itemStyle: { color: env.palette[k % env.palette.length], opacity: 0.8 } }));
   const option = reportBase(spec, env, {
-    legend: false, extra: {
+    legend: groups.length > 1, extra: {
       xAxis: Object.assign({ type: 'value', name: xm, nameLocation: 'middle', nameGap: 26 }, reportAxis(t), { axisLabel: lab }),
       yAxis: Object.assign({ type: 'value', name: ym }, reportAxis(t), { axisLabel: lab }),
-      grid: { left: 8, right: 16, top: 24, bottom: 34, containLabel: true },
+      grid: { left: 8, right: 16, top: 24, bottom: groups.length > 1 ? 56 : 34, containLabel: true },
       tooltip: Object.assign(tipOf(spec, env), { formatter: (p) => p.name + '\n' + xm + ': ' + fx(p.value[0]) + '\n' + ym + ': ' + fy(p.value[1]) }),
-      series: [{ type: 'scatter', data, itemStyle: { color: env.palette[0], opacity: 0.8 } }]
+      series: series
     }
   });
-  const items = tb.rows.map((r) => ({ value: r[di], label: String(r[di]), text: String(r[di]) + ': ' + fx(r[xi]) + ', ' + fy(r[yi]) }));
-  return { option, marks: { field: d, items, byName: (n) => items.find((q) => q.label === n) } };
+  const items = tb.rows.map((r, n) => ({ value: di >= 0 ? r[di] : nameOf(r, n), label: nameOf(r, n), text: nameOf(r, n) + ': ' + fx(r[xi]) + ', ' + fy(r[yi]) }));
+  return { option, marks: { field: d || gm || null, items, byName: (n) => items.find((q) => q.label === n) } };
 }
 
 function gauge(spec, res, env) {

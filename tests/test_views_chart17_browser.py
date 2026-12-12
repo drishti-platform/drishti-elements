@@ -100,3 +100,30 @@ def test_tone_and_selected_colour_and_fade_the_marks(browsers):
         assert got["colours"][0] == got["colours"][3] and got["colours"][0] != got["colours"][1] != got["colours"][2]   # pos, warn, bad: the theme's colour of each word
         await pg.evaluate("window.__harness.handle.dispose()")
     run_with(browsers, body)
+
+
+def test_histogram_scatter_and_a_heatmap_without_by_draw_through_the_one_builder(browsers):
+    """The folded second builder: the three types the report part took over are drawn by the real engine from the dataset's own rows."""
+    async def body(pg):
+        v = vm()
+        v["datasets"]["pts"] = {"fields": [{"name": "k", "type": "number"}, {"name": "m", "type": "number"}, {"name": "g", "type": "string"}],
+                                "values": [[1, 5, "A"], [2, 6, "B"], [3, 7, "A"], [4, 9, "B"], [5, 2, "A"], [6, 4, "B"]]}
+        v["panels"] = [chart("hist", "pts", type="histogram", y=[{"field": "m"}], bins=4),
+                       chart("sc", "pts", type="scatter", x="k", y=[{"field": "m"}], by="g"),
+                       chart("hm", "months", type="heatmap", x="month", y=[{"field": "revenue"}])]
+        ids = ["hist", "sc", "hm"]
+        await pg.evaluate("(v) => window.__harness.paint(v)", v)
+        await pg.wait_for_function(DRAWN, arg=ids, timeout=60000)
+        await frame(pg)
+        got = await pg.evaluate("""(ids) => ids.map((id) => {
+          const root = window.__harness.handle.panel(id).body, box = root.querySelector('.dv-report-chart'), o = window.echarts.getInstanceByDom(box).getOption();
+          return { id, h: box.getBoundingClientRect().height, canvas: box.querySelectorAll('canvas').length, type: o.series.map((s) => s.type),
+                   data: o.series.map((s) => (s.data || []).map((d) => (d && typeof d === 'object' && 'value' in d ? d.value : d))), names: o.series.map((s) => s.name || '') };
+        })""", ids)
+        by = {g["id"]: g for g in got}
+        assert all(g["h"] >= 100 and g["canvas"] > 0 for g in got), [(g["id"], g["h"], g["canvas"]) for g in got]
+        assert by["hist"]["type"] == ["bar"] and sum(by["hist"]["data"][0]) == 6 and len(by["hist"]["data"][0]) == 4
+        assert by["sc"]["type"] == ["scatter", "scatter"] and by["sc"]["names"] == ["A", "B"] and by["sc"]["data"][0] == [[1, 5], [3, 7], [5, 2]]
+        assert by["hm"]["type"] == ["heatmap"] and [d[2] for d in by["hm"]["data"][0]] == [120, 135, 98, 110]
+        await pg.evaluate("window.__harness.handle.dispose()")
+    run_with(browsers, body)
