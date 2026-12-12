@@ -1,6 +1,6 @@
 {
  "harness:grid:matrix": {
-  "box": "5f62f31e94501ce4d3f1e18a924f5dc08acb9ec92148c086b8cfa07e0a1615c7",
+  "box": "85ccb333381240cb2aff643e466150a1dacc108e475821dae59657031f8c1719",
   "classes": {
    "dg": 9,
    "dg-add": 24,
@@ -81,7 +81,7 @@
    "dg-st-mode": 9,
    "dg-st-nadd": 9,
    "dg-status": 9,
-   "dg-switch": 12,
+   "dg-switch": 15,
    "dg-switches": 3,
    "dg-text": 190,
    "dg-tip": 9,
@@ -121,9 +121,9 @@
    "hx-top": 1,
    "on": 20
   },
-  "dom": "afbb5fba574c8670466d177e8aa931b73328dd99ede2f7b5463d24e8f1971a1a",
-  "nodes": 1938,
-  "style": "7c46748b7f6e88abcad4f160f5ff7bac0850f9d336f83fd044386b9b6c8d248b",
+  "dom": "c30ba783970e612b7265eef526e768d4e4f9f3a9b085f6fe85762aad09512374",
+  "nodes": 1944,
+  "style": "efe02011458d717c322273659061e8ef9f24b44cf38ba827c5101dccdeb6c61c",
   "tags": {
    "aside": 6,
    "b": 25,
@@ -134,8 +134,8 @@
    "h2": 9,
    "h3": 3,
    "header": 1,
-   "input": 131,
-   "label": 12,
+   "input": 134,
+   "label": 15,
    "main": 1,
    "p": 3,
    "section": 18,
