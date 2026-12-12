@@ -1,0 +1,73 @@
+<!--
+  Drishti Elements
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY.
+
+  This file is the proprietary property of Ashutosh Sinha.
+  Copying, use, modification or distribution of this file, via any medium,
+  is not permitted except with the express prior written permission of the
+  copyright holder.
+
+  See the LICENSE file in the root of this repository.
+
+## What the grid does beyond rows and columns
+
+Each section names the options and methods; the exact types and words are on the library's page ([`drishti-grid-model`](../api/drishti-grid-model.md), [`drishti-grid-view`](../api/drishti-grid-view.md) and the lazy parts in the table above). A grid that does not write an option is drawn as it was without it. The grid computes no figure that a server owns: a total, a group figure or a percentile the server gives is shown as given.
+
+### Groups, footers and totals
+
+- `stickyGroups` keeps the group rows above the first row in view (one per level, the outermost first) under the headings; a click on one scrolls to its group. It loads the lazy part `drishti-grid-groups` the first time it is set.
+- `groupFooters` closes each open group with a footer row that carries the group's own figures (nothing is summed again); `groupFooterLabel` words it. `groupDisplay: 'wide'` draws a group row as its member and count over the whole width.
+- `grandTotalRow: 'top' | 'bottom'` draws a grand row from `grandTotal` (the host's figures) or from the `grandTotal` of a server datasource's top-level answer; `grandTotalLabel` words it. `pinnedBottomRows` keeps any rows under the body, as `pinnedTopRows` keeps them above; `pinnedCellClicked` says which band (`where`: `top` or `bottom`).
+
+```js
+grid.options = { /* columns, rows, getRowId ... */ stickyGroups: true, groupFooters: true, grandTotalRow: 'bottom', grandTotal: { mtm: 98765 } };
+```
+
+### Aggregation, in the page
+
+`median`, the percentiles `p0` to `p100` (linear ranks) and `wavg` (a weighted average; the column's `aggWeight` names the weights) are computed from a group's own members on the client row model and the columnar one alike. A weighted average with no `aggWeight` shows the server's figure. `grid.aggregateOver(colId, func, scope)` gives a column's figure over the filtered rows (the default) or the selected rows. When the sort is on a value column, the groups of every level follow the order of their figures.
+
+### Filters
+
+A column's filter may be `{ type: 'compound', join: 'and' | 'or', conditions: [...] }`: two or more filters of that column, of any kinds. A date filter's value may be relative (`today`, `today-7d`, `today+1m`, `startOfWeek`, `endOfMonth`, `startOfQuarter`, `startOfYear`), read by the clock when the rows are tested; a text filter takes `caseSensitive` and `ignoreAccents`. `filterWords` says a compound filter in words, and `toRdpFilter` writes it as the data protocol's tree (relative dates as the day they are; `ignoreAccents` is the browser's, so a server request that asks for it is refused as unsupported).
+
+```js
+{ field: 'tradeDate', filter: { type: 'compound', join: 'and', conditions: [
+  { type: 'date', op: 'gte', value: 'today-7d' }, { type: 'date', op: 'lte', value: 'today' } ] } }
+```
+
+### Cell ranges, the fill handle and the clipboard
+
+- **Ranges.** Ctrl+Shift+Arrow stretches the range to the edge of the data block as a spreadsheet does (the end of a filled run, else the next filled cell, else the edge of the grid); Ctrl+Space selects the whole column. From code: `selectColumn`, `selectRowCells`, `selectRange(r1, c1, r2, c2, mods)` (clamped; Ctrl adds) and `getRanges()`.
+- **Fill handle** (`fillHandle: true`; the lazy part `drishti-grid-fill`). A handle at the corner of the selected range is dragged down, up, left or right and the cells continue as a series: 1, 2 gives 3, 4, 5; a date steps by its difference in days (one date, by a day); text repeats; one number is copied. Ctrl+D and Ctrl+R copy the first row or column through the range. A cell that cannot be edited is skipped and counted, a value a column's rules refuse is left out and listed, a masked cell is never copied, and the whole fill is one undo step. The view event `filled` says what happened.
+- **Clipboard** (the lazy part `drishti-grid-clipboard`, loaded on the first copy or paste). Ctrl+X copies the selected cells and empties the editable ones as one undo step; a paste repeats a block smaller than the selected range over it, lands in each of several ranges and reads a spreadsheet's HTML table so cells keep their types. `clipboard.processCellForClipboard` and `clipboard.processCellFromClipboard` change each text on the way out and in. A masked cell is copied as its words, never its value.
+
+### Export
+
+The grid's Export menu and context menu offer CSV, Excel and **Excel: styled workbook**. `exportWorkbook(o)` writes several sheets (`more`), a merged title row and merged group headings (`groups`), fills, fonts and borders (`header`, `rowStyles`, `borders`), frozen rows and columns (`freeze`), formulas (a cell `{f, v}`), a totals row of SUBTOTAL formulas (`totals`), outline levels, list validation (a column's `list`) and deflate where the browser has `CompressionStream`. `exportCsvWith(o)` is the one CSV writer: `quote: 'all'`, `eol`, `decimal`, `heading: false`. `exportOnServer(hook)` hands the state and the shown columns to a function of the host, which makes the file on its own server (options `exportServer`, `exportTitle`).
+
+### Sparklines in a cell
+
+`sparklineCell({ kind, markers, format })` draws a row's series in a cell: `kind` is `line` (the default), `area`, `column` (negatives under the zero line) or `winloss` (equal squares up or down, none for zero); `markers` is `last`, `extremes` or `all`; each point and the whole drawing carry their figures as tooltips, shaped by `format`. Forced colours and the theme's tokens are honoured. The gallery's grid-cells example shows an area with extremes and a win/loss column.
+
+### Tree data from parent ids
+
+Rows may name their parent instead of a path: `getParentId(row)` (or `parentIdField`) with `getRowId`. A parent that is not among the rows makes a top row; a row that is its own ancestor is refused. `getTreeLabel` / `treeLabelField` give a node's words. `treeFilterMode: 'descendants'` keeps what is below a row that passes the filters (the default, `'ancestors'`, keeps the nodes above it); `treeRollup: true` shows, for a node with a row and children, the figures of its own row and everything below it. Lazy children stay the server row model's (`isServerSideGroup`).
+
+### Saving a view: `getState()` and `setState()`
+
+`getState()` is versioned (`version: 2`) and keeps the columns' order, widths, pins and hidden flags, the groups and which are open (`groupBy`, `open`), the selected rows, the cell ranges, the scroll position, the open detail panels, the look of the grid (below) and, for a pager, `paging: { page, size }`. A state without a version is read as it was. Give the state back with `setState()`: the page is kept in range and the scroll position stays as set.
+
+### The look of one grid
+
+`theme` (and `setTheme(...)`) sets one CSS custom property each on that grid's element only, from `spacing`, `headSpacing`, `fontSize`, `rowLine`, `columnLine`, `stripe`, `hover`, `headBackground` and `accent`. A value is a plain length or colour (no `url`, no foreign variable); `null` clears one. `rowHeight` / `setRowHeight(px)` is a row of any size from 16 to 160 px in place of the density's. `rowClassRules` and a column's `cellClassRules` put class names on a leaf row or a cell by a rule written as data (`{ field, op, value }`; a list means all, `{ any }`, `{ not }`; ops `eq ne gt ge lt le in between empty filled`) or by a function.
+
+```js
+grid.setTheme({ stripe: '#f6f8fb', accent: '#0b6bcb', fontSize: '13px' });
+grid.setRowHeight(28);
+grid.options = { /* ... */ rowClassRules: { 'is-loss': { field: 'mtm', op: 'lt', value: 0 } } };
+```

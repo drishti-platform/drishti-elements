@@ -183,6 +183,11 @@ The names, from the table the kit carries (`OLD_MEMBERS` and `OLD_PART_LIBS` in 
 
 <!-- /name-table -->
 
+Two more things change for a host in 4.0.0:
+
+- **The painter's lazy parts are libraries.** A host that supplies its own libraries to the painter (`options.libraries`) names them by the key of the point they add to (`views.part/pages`, `tree.part/sequence`, and so on). The map part is `drishti-maps` (it replaces `drishti-chart:geo`), the report charts are `drishti-chart-report` (they replace `drishti-chart:report`), and the events worker is a part of `drishti-events-link`.
+- **A control's corner is a token.** No component sheet writes a radius in pixels: they draw the `--d-radius-*` tokens (`--d-radius-7` is new), so a theme that sets one token reaches every control. A host sheet that overrode a pill's pixels should set the token instead.
+
 ## The module switcher and My modules
 
 `drishti-modules` draws the parts of the module model for a host that has modules (a Drishti console): the switcher in the top bar, the My modules page, the tabs, drawer and node strip of an administrator's Modules page, and the first run of an empty installation. The library asks no server: the host reads its own API and hands the parts what they draw, and answers what the person does.
