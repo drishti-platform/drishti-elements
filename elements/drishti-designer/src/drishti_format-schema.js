@@ -19,26 +19,38 @@
    boolean is a checkbox, an enum a choice, a number its range, a nested object a group, and a property that needs a widget of its own (a list of rules, a
    colour per series, a JSON object) a code field holding its JSON text. A property the visual's type does not use is left out. formatValues and formatFrom
    turn the format a panel holds into the form's values and back, so that nothing but a change of the person's reaches the text: an empty field removes its
-   key, an object whose keys are all removed goes with them. */
+   key, an object whose keys are all removed goes with them. The two rule controls (rules, conditional) are not JSON text: their field is the rules editor
+   (drishti-designer-rules, a lazy part loaded the first time one is drawn), whose value in and out is the list the key holds. */
+import { need, h } from '../../drishti-kernel/src/drishti_index.js';
+import { defineWidget } from '../../drishti-inputs-forms/src/drishti_index.js';
 
 /** The x-control words whose value has no plain form control: their JSON text is edited in a code field. */
-const JSON_CONTROLS = ['json', 'vega-spec', 'series-colours', 'rules', 'conditional'];
+const JSON_CONTROLS = ['json', 'vega-spec', 'series-colours'];
+/** The x-control words drawn by the rules editor. */
+const RULE_CONTROLS = ['rules', 'conditional'];
+/** The name of the Form widget that is the rules editor. */
+export const RULES_WIDGET = 'drishti-rules';
 const COLOUR = /0-9a-fA-F/;
 
 /** @private one property as a form field (null when the visual's type does not use it). */
-function fieldOf(prop, key, type, top) {
+function fieldOf(prop, key, type, top, env) {
   if (top && Array.isArray(prop['x-types']) && prop['x-types'].length && type && prop['x-types'].indexOf(type) < 0) { return null; }
   const title = prop['x-label'] || key, f = { title: title };
   if (prop['x-hint']) { f.description = prop['x-hint']; }
   if (prop['x-hook']) { f.hook = prop['x-hook']; }
   const ctl = prop['x-control'];
+  if (RULE_CONTROLS.indexOf(ctl) >= 0 && prop.type === 'array') {
+    f.type = 'array'; f.items = { type: 'string' }; f.widget = RULES_WIDGET; f.noLabel = true; f['x-rules'] = ctl;
+    f.options = { control: ctl, label: title, measures: (env && env.measures) || [], fields: (env && env.fields) || [], modelMeasures: (env && env.modelMeasures) || null };
+    return f;
+  }
   if (JSON_CONTROLS.indexOf(ctl) >= 0 || (prop.type === 'array' && !(prop.items && prop.items.enum)) || (prop.type === 'object' && !prop.properties)) {
     f.type = 'string'; f.widget = 'code'; f.options = { height: 90 }; f['x-json'] = true;
     return f;
   }
   if (prop.type === 'object') {
     f.type = 'object'; f.properties = {};
-    Object.keys(prop.properties).forEach((k) => { const sub = fieldOf(prop.properties[k], k, type, false); if (sub) { f.properties[k] = sub; } });
+    Object.keys(prop.properties).forEach((k) => { const sub = fieldOf(prop.properties[k], k, type, false, env); if (sub) { f.properties[k] = sub; } });
     return Object.keys(f.properties).length ? f : null;
   }
   if (prop.type === 'array') { f.type = 'array'; f.widget = 'checkboxes'; f.items = { type: 'string', enum: prop.items.enum }; return f; }
@@ -54,12 +66,14 @@ function fieldOf(prop, key, type, top) {
  * The sections of the Format pane of one visual type.
  * @param {{types?: string[], order?: string[], properties: Object<string, Object>}} family the resolved family (a host serves it)
  * @param {string} type the visual type ("bar", "table", "matrix" ...)
+ * @param {{measures?: string[], fields?: string[], modelMeasures?: string[]}} [env] what the rules editor may offer: the visual's measures (what a rule colours), its fields
+ *   (what a colour per value colours) and the model's measures (what a rule may be judged on); none: a name is typed
  * @returns {Array<{id: string, title: string, schema: Object, json: string[]}>} schema: an object schema the Inspector draws; json: the keys held as JSON text
  */
-export function formatSections(family, type) {
+export function formatSections(family, type, env) {
   const groups = new Map();
   Object.keys((family && family.properties) || {}).forEach((key) => {
-    const prop = family.properties[key], f = fieldOf(prop, key, type, true);
+    const prop = family.properties[key], f = fieldOf(prop, key, type, true, env);
     if (!f) { return; }
     const g = prop['x-group'] || 'More';
     if (!groups.has(g)) { groups.set(g, { id: g, title: g, schema: { type: 'object', title: g, properties: {} }, json: [] }); }
@@ -117,3 +131,31 @@ export function formatChange(section, path, value, values) {
   const v = prune(values[key]);
   return { key: key, value: empty(v) || (v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length) ? undefined : v };
 }
+
+/**
+ * The Form widget of the rules editor: draws a holder at once, asks for drishti-designer-rules (a lazy part) and mounts the editor in it; the value goes out as the list the
+ * key holds. When the part cannot load, the list is a code field of its JSON text, so nothing is lost.
+ * @private
+ */
+function rulesWidget(ctx) {
+  const doc = ctx.form.doc, o = ctx.field.options || {}, el = h(doc, 'div', { cls: 'dr-holder', data: { rulesHolder: '' } });
+  let editor = null, value = Array.isArray(ctx.value) ? ctx.value : [], gone = false;
+  const out = { el: el, input: null, setValue: (v) => { value = Array.isArray(v) ? v : []; if (editor) { editor.setValue(value); } }, focus: () => { if (editor) { editor.focus(); } }, destroy: () => { gone = true; if (editor) { editor.destroy(); } } };
+  el.textContent = 'Loading the rules editor...';
+  need('designer.control', 'rules').then((part) => {
+    if (gone) { return; }
+    el.textContent = '';
+    editor = part.mount(el, { control: o.control, value: value, label: o.label, measures: o.measures, fields: o.fields, modelMeasures: o.modelMeasures || undefined, readOnly: ctx.readOnly,
+      document: doc, onChange: (list) => { value = list; ctx.set(list); ctx.touch(); } });
+  }, () => {
+    if (gone) { return; }
+    el.textContent = '';
+    const t = h(doc, 'textarea', { cls: 'di-code', attrs: { rows: 5, 'aria-label': (o.label || 'Rules') + ' as JSON', disabled: ctx.readOnly || null } });
+    t.value = JSON.stringify(value, null, 1);
+    t.addEventListener('change', () => { try { const v = JSON.parse(t.value || '[]'); if (Array.isArray(v)) { value = v; ctx.set(v); } } catch (e) { /* not JSON yet: nothing written */ } });
+    el.appendChild(h(doc, 'p', { text: 'The rules editor could not load; the rules are shown as JSON.' }));
+    el.appendChild(t);
+  });
+  return out;
+}
+defineWidget(RULES_WIDGET, rulesWidget);

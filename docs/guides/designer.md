@@ -26,6 +26,7 @@ Use it to build a design surface: the layout canvas over a layout model, the com
 |---|---|
 | [`drishti-designer`](../api/drishti-designer.md) | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell |
 | [`drishti-designer-graph`](../api/drishti-designer-graph.md) | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) |
+| [`drishti-designer-rules`](../api/drishti-designer-rules.md) | The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer) |
 
 Each library's layer, size and requirements are in [LIBRARIES.md](../LIBRARIES.md); every public name, with its words, is on the library's page and in the [searchable reference](../../gallery/drishti_reference.html).
 
@@ -43,6 +44,14 @@ Each library's layer, size and requirements are in [LIBRARIES.md](../LIBRARIES.m
   copyright holder.
 
   See the LICENSE file in the root of this repository.
+
+## The rules editor
+
+[`drishti-designer-rules`](../api/drishti-designer-rules.md) (a lazy part, since 4.0.0) is the control the Format pane draws for a format schema's `x-control: rules` and `x-control: conditional`. `formatSections(family, type, env)` gives such a property the widget `drishti-rules` (a list, not JSON text); the designer loads the part by name the first time one is drawn, so a pane with no rules property never pays for it. The value in and out is exactly the list the key holds, so a host writes it as it wrote the text: `formatChange` answers the key and the list, and an empty list removes the key. `env` is `{measures, fields, modelMeasures}`: what a rule may colour, what a colour per value may colour, and what a rule may be judged on; with none, a name is typed.
+
+- **Cards.** One card per rule, its kind (Rule, Colour scale, Icons, Colour per value) chosen on the card; changing the kind starts that kind's defaults and keeps what is coloured when it still can be. Add a rule takes the kind from the list beside it.
+- **Keyboard.** Every control is a native one. Alt+Up and Alt+Down move the rule the focus is in; Remove puts the focus on the rule that took its place, or on Add when none is left. Numbers are written when the field is left or Enter is pressed, so a Tab goes on to the next field.
+- **What is wrong** is said in words under the rule (a comparison with no value, a scale with no colour, thresholds out of order); the list is still written, as the old designer did. A rule of a kind the editor does not know, and any key it does not know, is kept as it is.
 
 ## The graph canvas
 

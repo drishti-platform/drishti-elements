@@ -16,13 +16,13 @@
 
 # The libraries of Drishti Elements 4.0.0
 
-Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **71 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
+Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **72 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
 
 ## Foundation
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 100,291 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 100,506 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
 | [`drishti-icons`](api/drishti-icons.md) | 1 | 182,282 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | 1 | 12,218 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | 1 | 19,463 | Resize handles for panels and tables | `kernel` |
@@ -52,7 +52,8 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-designer`](api/drishti-designer.md) | 5 | 166,107 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
+| [`drishti-designer-rules`](api/drishti-designer-rules.md) | 1 | 31,736 | The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer) | `kernel` |
+| [`drishti-designer`](api/drishti-designer.md) | 5 | 168,427 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
 | [`drishti-designer-graph`](api/drishti-designer-graph.md) | 6 | 56,343 | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) | `kernel`, `designer`, `graph-core` |
 
 ## Events
@@ -165,16 +166,16 @@ The libraries a page asks for, with everything they require (each once; the vend
 
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
-| Nothing but the kernel | `kernel` | 100,291 bytes | 1 |
-| A grid | `grid-view` | 988,408 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,165,334 bytes | 13 |
-| A chart | `chart-core` | 447,693 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 395,272 bytes | 5 |
-| A network | `graph-core` | 464,822 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 514,035 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 553,772 bytes + ECharts | 7 |
-| In-page events | `events-core` | 259,448 bytes | 3 |
-| The designer | `designer` | 772,354 bytes | 10 |
+| Nothing but the kernel | `kernel` | 100,506 bytes | 1 |
+| A grid | `grid-view` | 988,623 bytes | 10 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,165,549 bytes | 13 |
+| A chart | `chart-core` | 447,908 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 395,487 bytes | 5 |
+| A network | `graph-core` | 465,037 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 514,250 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 553,987 bytes + ECharts | 7 |
+| In-page events | `events-core` | 259,663 bytes | 3 |
+| The designer | `designer` | 774,889 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 
@@ -182,6 +183,7 @@ A library never imports a feature of a sibling by name: it *needs* a point (`vie
 
 | Point | Provided by | Needed by |
 |---|---|---|
+| `designer.control` | [`drishti-designer-rules`](api/drishti-designer-rules.md): `rules` | `designer` |
 | `events.part` | [`drishti-events-inspector`](api/drishti-events-inspector.md): `inspector`; [`drishti-events-agui`](api/drishti-events-agui.md): `agui` | `events-core` |
 | `graph.panel` | [`drishti-graph-table`](api/drishti-graph-table.md): `tables` | `graph-core` |
 | `grid.band` | [`drishti-grid-groups`](api/drishti-grid-groups.md): `groups` | `grid-view` |

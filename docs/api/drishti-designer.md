@@ -18,11 +18,12 @@
 
 The designer kit: the layout canvas over a layout model (grid or flow: place, move, resize with snap, multi-select, align, distribute, z-order, groups, copy and paste, a phone's order, the keys, undo and redo on one command stack), the palette, the inspector (a form from a schema), the outline (drishti-tree's, drag to re-order or re-parent), the YAML pane kept in step with the model both ways (completion and lint from a JSON Schema) and the designer shell (three panes, Visual / YAML / Both, versions, Validate, Preview, History, Impact, Propose for review)
 
-Bundle `elements/drishti-designer/drishti_designer.js`, global `Drishti.elements.designer`, declarations `elements/drishti-designer/drishti-designer.d.ts`; layer 5, stability stable, since before 3.7.0, bundle 166,107 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-designer/drishti_designer.js`, global `Drishti.elements.designer`, declarations `elements/drishti-designer/drishti-designer.d.ts`; layer 5, stability stable, since before 3.7.0, bundle 168,427 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-keys`](drishti-keys.md), [`drishti-inputs-core`](drishti-inputs-core.md), [`drishti-inputs-forms`](drishti-inputs-forms.md), [`drishti-inputs-code`](drishti-inputs-code.md), [`drishti-tree-core`](drishti-tree-core.md) |
+| Asks the registry for (needs) | `designer.control` |
 
 ## drishti_commands.js
 
@@ -1172,7 +1173,7 @@ Returns `Object&lt;string, string&gt;`.
 
 ## drishti_format-schema.js
 
-### `formatSections(family, type)`
+### `formatSections(family, type, env)`
 
 The sections of the Format pane of one visual type.
 
@@ -1180,6 +1181,7 @@ The sections of the Format pane of one visual type.
 |---|---|---|
 | `family` | `{types?: string[], order?: string[], properties: Object&lt;string, Object&gt;}` | the resolved family (a host serves it) |
 | `type` | `string` | the visual type ("bar", "table", "matrix" ...) |
+| `[env]` | `{measures?: string[], fields?: string[], modelMeasures?: string[]}` | what the rules editor may offer: the visual's measures (what a rule colours), its fields (what a colour per value colours) and the model's measures (what a rule may be judged on); none: a name is typed |
 
 Returns `Array&lt;{id: string, title: string, schema: Object, json: string[]}&gt;`: schema: an object schema the Inspector draws; json: the keys held as JSON text.
 
