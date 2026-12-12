@@ -83,6 +83,10 @@ MANIFEST_GROWTH = 2_200   # i10b linked and live S1: +1,000 for the coordinator 
 #: in every closure that holds the app.
 STRIP_GROWTH = {"js": 5_600, "css": 2_700}
 
+#: i10b keys17 (ViewModel contract 1.7, the report words): a cell's bar, colour scale and icon, a metric's series, a gauge's min and tone (drishti-views-core and -kinds),
+#: and the formats amount, share and pct with maxDecimals and scaleUpTo (drishti-values): every bundle and closure that holds the views or the values.
+REPORT17_GROWTH = {"js": 3_600, "css": 400}
+
 
 def near(now: int, then: int, extra: int = 0) -> bool:
     return abs(now - then) <= max(1, int(then * TOL)) + extra
@@ -160,7 +164,7 @@ def test_sizes_and_closures_stay_within_two_percent():
         for k in ("bundle", "closure_js", "closure_css", "closure_engine"):
             if lib in LEANER and k.startswith("closure") and got[k] <= want[k]:
                 continue
-            if not near(got[k], want[k], (extra + THEMES_GROWTH["js"] + MANIFEST_GROWTH + STRIP_GROWTH["js"]) if k in ("bundle", "closure_js") else (THEMES_GROWTH["css"] + STRIP_GROWTH["css"] if k == "closure_css" else 0)):
+            if not near(got[k], want[k], (extra + THEMES_GROWTH["js"] + MANIFEST_GROWTH + STRIP_GROWTH["js"] + REPORT17_GROWTH["js"]) if k in ("bundle", "closure_js") else (THEMES_GROWTH["css"] + STRIP_GROWTH["css"] + REPORT17_GROWTH["css"] if k == "closure_css" else 0)):
                 problems.append(f"{lib}.{k}: {got[k]} against {want[k]} in 3.6.0")
         for part, w in want["parts"].items():
             g = got["parts"].get(part)
