@@ -4,3 +4,4 @@ elements/drishti-grid/src/drishti_grid-actions.js   # i10b grid6 E35: the column
 elements/drishti-grid/src/drishti_grid-body.js   # i10b grid6 E35: the paint hooks run after each paint (the notes' marks)
 elements/drishti-grid/src/drishti_columns.js   # i10b grid6 E35: ColumnDef documents tooltip, tooltipField, headerTooltip
 elements/drishti-grid/src/drishti_grid-ui.js   # i10b grid6 E33: the view events rowsMoved and rowsDropped
+elements/drishti-grid/src/drishti_grid-view.js   # i10b grid6 E34: the option pinRows asks for the part drishti-grid-chrome
