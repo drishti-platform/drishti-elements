@@ -2242,12 +2242,11 @@
         let place = p.place;
         if (size === 'phone' && id !== 'status') { place = 'stack'; } else if (size === 'tablet' && (id === 'fields' || id === 'properties')) { place = 'drawer'; }
         let visible = true;
-        if (id === 'advanced') { visible = !!o.advanced; } else if (place === 'tab') { visible = id === tab; } else if (place === 'dock') { visible = !!o.passage; } else if (place === 'drawer') { visible = (o.drawers || []).indexOf(id) >= 0; }
+        if (id === 'advanced') { visible = !!o.advanced; } else if (place === 'tab') { visible = id === tab; } else if (place === 'dock') { visible = !!o.passage; } else if (place === 'drawer') { visible = (o.drawers || []).slice(-1)[0] === id; }
         return { id, place, visible, fr: place === 'column' || place === 'tab' ? p.fr : 0 };
       });
       const cols = panes.filter((p) => p.place === 'column' || (p.place === 'tab' && p.visible));
-      const fr = (p) => (p.place === 'tab' ? 4 : p.fr);
-      return { arrangement: row.id, size, panes, shell: row.shell, columns: size === 'wide' ? cols.map((p) => p.id + ' ' + fr(p) + 'fr') : size === 'tablet' ? cols.filter((p) => p.place !== 'drawer').map((p) => p.id + ' ' + fr(p) + 'fr') : [] };
+      return { arrangement: row.id, size, panes, shell: row.shell, columns: size === 'wide' ? cols.map((p) => p.id + ' ' + p.fr + 'fr') : size === 'tablet' ? cols.filter((p) => p.place !== 'drawer').map((p) => p.id + ' ' + p.fr + 'fr') : [] };
     }
     function nextPane(layout, current, dir) {
       const ring = layout.panes.filter((p) => p.id !== 'status' && (p.visible || p.place === 'drawer')).map((p) => p.id);

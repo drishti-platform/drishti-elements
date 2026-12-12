@@ -26,5 +26,8 @@
   "elements": [
     "drishti-grid"
   ],
+  "needs": [
+    "grid.band"
+  ],
   "since": "3.7.0"
 }
