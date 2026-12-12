@@ -92,7 +92,7 @@ test('a tree selects rows by bitmap; a masked column is refused, an unknown one 
 });
 
 /** the shape the server writes on /pivot/chart, /pivot/rows and the m4 detail (ScaleMarks.toMap) */
-const SERVER_MARKS = { partial: true, cap: 1000000, rowsSeen: 4200000, cut: 'only the first 1000000 of 4200000 rows are shown', reason: 'row-cap', why: 'a request returns at most 1000000 rows (the row cap)', order: 'ORDER BY ALL NULLS LAST', thinned: true, thinnedIn: 7449, thinnedOut: 1500, method: 'lttb', rule: '7449 points thinned to 1500 (lttb)' };
+const SERVER_MARKS = { partial: true, cap: 1000000, rowsSeen: 4200000, cut: 'only the first 1000000 of 4200000 rows are shown', reason: 'row-cap', why: 'a request returns at most 1000000 rows (the row cap)', order: 'ORDER BY ALL NULLS LAST', thinned: true, thinnedIn: 7449, thinnedOut: 1500, method: 'lttb', rule: '7449 points thinned to 1500 (lttb)', asOf: '2026-12-10', staleSince: 1765500000000, count: 3200000, highlighted: ['EMEA'] };
 
 test('marks are read from the answer, in words; an official figure is refused, never cut', () => {
   const m = L.marksOf({ version: { epoch: 1, seq: 9 }, stale: true, historical: true, asOfNotices: ['Marks are from 2026-11-20'], marks: SERVER_MARKS });
@@ -102,8 +102,9 @@ test('marks are read from the answer, in words; an official figure is refused, n
   assert.deepEqual(L.markWords(L.marksOf(null)), []);
   assert.deepEqual(L.markWords(L.marksOf({ liveOnly: true })), ['Live only']);
   assert.deepEqual(L.markWords(L.withMarks(m, { stale: false })), [SERVER_MARKS.cut, SERVER_MARKS.rule, 'As of a past date', 'Marks are from 2026-11-20'], 'withMarks keeps the server\'s words');
-  assert.deepEqual(Object.keys(L.MARK_NAMES).sort(), Object.keys(SERVER_MARKS).sort(), 'ONE names object holds exactly the server\'s twelve names');
-  ['partial', 'cap', 'rowsSeen', 'cut', 'reason', 'why', 'order', 'thinned', 'thinnedIn', 'thinnedOut', 'method', 'rule'].forEach((k) => assert.deepEqual(m[k], SERVER_MARKS[k], k));
+  assert.deepEqual(Object.keys(L.MARK_NAMES).sort(), Object.keys(SERVER_MARKS).sort(), 'ONE names object holds exactly the server\'s sixteen names (ScaleMarks.Names.ALL)');
+  ['partial', 'cap', 'rowsSeen', 'cut', 'reason', 'why', 'order', 'thinned', 'thinnedIn', 'thinnedOut', 'method', 'rule', 'asOf', 'staleSince', 'count', 'highlighted'].forEach((k) => assert.deepEqual(m[k], SERVER_MARKS[k], k));
+  assert.deepEqual(L.marksOf(null).highlighted, [], 'no highlight is an empty list'); assert.equal(L.marksOf(null).count, null);
   assert.deepEqual(L.marksOf({ partial: true, cap: 5, rowsSeen: 9 }).cap, 5, 'the same names flat on an answer are read too');
   assert.deepEqual(L.markWords(L.marksOf({ marks: { partial: true, cap: 5, rowsSeen: 9 } })), ['Partial: 5 of 9 rows'], 'no cut words: the counts');
   assert.deepEqual(L.markWords(L.marksOf({ marks: { thinned: true, thinnedIn: 7449, thinnedOut: 1500 } })), ['Thinned: 7,449 points to 1,500']);

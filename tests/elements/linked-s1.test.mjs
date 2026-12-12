@@ -63,7 +63,7 @@ test('S1: `combine: single` keeps one brush in the group; the default combines a
 });
 
 test('S1: the pills: fixed order, the warn numbers, at most two then +N, words as the server gave them', () => {
-  const m = L.marksOf({ stale: true, staleSince: 1000, historical: true, asOf: '2026-11-06', liveOnly: true, marks: { partial: true, cap: 200000, rowsSeen: 1412330, cut: 'row cap reached', thinned: true, thinnedIn: 7449, thinnedOut: 1500, method: 'lttb', rule: 'keeps peaks and dips' } });
+  const m = L.marksOf({ stale: true, historical: true, liveOnly: true, marks: { staleSince: 1000, asOf: '2026-11-06', partial: true, cap: 200000, rowsSeen: 1412330, cut: 'row cap reached', thinned: true, thinnedIn: 7449, thinnedOut: 1500, method: 'lttb', rule: 'keeps peaks and dips' } });
   const pills = L.pillsOf(m, { now: 1000 + 4 * 60000 });
   assert.deepEqual(pills.map((p) => p.key), ['stale', 'partial', 'thinned', 'asOf', 'liveOnly']);
   assert.deepEqual(pills.map((p) => p.text), ['Stale 4 min', 'Partial 200,000 of 1,412,330', 'Thinned 7,449 → 1,500', 'As of 2026-11-06', 'Live only']);
@@ -77,7 +77,7 @@ const open = (mp) => mp.el.children[0];
 test('S1: every mark is a real button; the popover takes focus, shows the server\'s words, closes on Esc and gives focus back; one announcement', () => {
   const doc = makeDoc(), said = [], mp = new L.MarkPills(doc, { title: 'Tasks', announce: (t) => said.push(t), now: () => 1000 + 240000 });
   const panel = doc.createElement('section'); doc.body.appendChild(panel); panel.appendChild(mp.el); panel.appendChild(mp.note);
-  const m = L.marksOf({ stale: true, staleSince: 1000, marks: { partial: true, cap: 200000, rowsSeen: 1412330, cut: 'only the first 200000 rows', why: 'the row cap was reached' }, historical: true, asOf: '2026-11-06' });
+  const m = L.marksOf({ stale: true, marks: { staleSince: 1000, asOf: '2026-11-06', partial: true, cap: 200000, rowsSeen: 1412330, cut: 'only the first 200000 rows', why: 'the row cap was reached' }, historical: true });
   mp.set(m, { rowListing: true });
   const btns = mp.el.children;
   assert.deepEqual(btns.map((b) => b.tagName), ['BUTTON', 'BUTTON', 'BUTTON'], 'two pills and +1, all real buttons');

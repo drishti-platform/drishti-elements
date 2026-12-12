@@ -25,7 +25,7 @@
   frame.ingest('orders', {}, { table: D.ColumnTable.fromRows(rows) });
   const co = H.co = new L.LinkCoordinator({ frame: frame, debounce: 10 });
   const answers = {
-    orders: () => ({ historical: true, asOf: '2026-11-06', stale: true, staleSince: Date.now() - 4 * 60000, marks: { partial: true, cap: 200000, rowsSeen: 1412330, cut: 'only the first 200000 of 1412330 rows are shown', why: 'a request returns at most 200000 rows' } }),
+    orders: () => ({ historical: true, stale: true, marks: { asOf: '2026-11-06', staleSince: Date.now() - 4 * 60000, partial: true, cap: 200000, rowsSeen: 1412330, cut: 'only the first 200000 of 1412330 rows are shown', why: 'a request returns at most 200000 rows' } }),
     'by-country': () => ({ marks: { thinned: true, thinnedIn: 7449, thinnedOut: 1500, method: 'lttb', rule: 'keeps peaks and dips, at most 1500 points a series' } })
   };
   const lp = H.lp = L.linkedPainter({ coordinator: co, announce: (t) => { H.said.push(t); E.core.announce(t); }, ask: (p) => (answers[p.id] ? async () => answers[p.id]() : null) });
