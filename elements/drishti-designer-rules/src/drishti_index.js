@@ -14,14 +14,14 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-designer-rules: the editor of the Format pane's rules and conditional formats (a lazy part of drishti-designer): a card per rule (a rule on a measure, a
-   colour scale, icons, a colour per value), Add a rule, move and remove, and the 2.1 short form as rows. The value in and out is the JSON the format key already
+   colour scale, icons, a colour per value), Add a rule, move and remove, and the short form as rows. The value in and out is the JSON the format key already
    holds. The designer's Format pane asks for it by name (need('designer.control', 'rules')) the first time a rules field is drawn. */
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 import { RulesEditor } from './drishti_rules-editor.js';
 import * as model from './drishti_rules-model.js';
 
 export { RulesEditor } from './drishti_rules-editor.js';
-export { OPS, OP_WORDS, KINDS, KIND_WORDS, ICON_SETS, ICON_GLYPHS, kindWord, defaultRule, defaultRow, changeKind, tidy, tidyAll, ruleProblem, rowProblem, listProblem, describe, move } from './drishti_rules-model.js';
+export { OPS, OP_WORDS, KINDS, KIND_WORDS, ICON_SETS, ICON_GLYPHS, kindWord, contrastInk, defaultRule, defaultRow, changeKind, tidy, tidyAll, ruleProblem, rowProblem, listProblem, describe, move } from './drishti_rules-model.js';
 
 /**
  * Draws the editor into a host.

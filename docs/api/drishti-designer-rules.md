@@ -18,7 +18,7 @@
 
 The rules editor of a designer's Format pane: the conditional formatting a format schema holds under x-control rules and conditional, as a card per rule (a rule on a measure, a colour scale, icons, a colour per value) with Add a rule, move, remove, a preview and the words of what is wrong, and the 2.1 short form as rows; the value in and out is the JSON the key already holds (loaded only by a Format pane that draws such a key)
 
-Bundle `elements/drishti-designer-rules/drishti_designer_rules.js`, global `Drishti.elements.designer_rules`, declarations `elements/drishti-designer-rules/drishti-designer-rules.d.ts`; layer 1, stability stable, since 4.0.0, bundle 31,736 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-designer-rules/drishti_designer_rules.js`, global `Drishti.elements.designer_rules`, declarations `elements/drishti-designer-rules/drishti-designer-rules.d.ts`; layer 1, stability stable, since 4.0.0, bundle 33,589 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -129,6 +129,16 @@ The words of a rule kind.
 
 Returns `string`.
 
+### `contrastInk(fill)`
+
+The text colour that reads on a fill: dark on a light fill, white on a dark one (WCAG relative luminance; the one with the higher contrast ratio).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fill` | `string` | a #RRGGBB colour |
+
+Returns `string`: '#0d0d0d' or '#ffffff' ('' when the fill is not a #RRGGBB colour).
+
 ### `defaultRule(kind, env)`
 
 A new rule of a kind, as the old designer made it: a colour scale from red to green, icons with thresholds 0 and 1,000,000, a colour per value with none yet, a rule "less than 0" in red. `env` names what may be coloured: {measures, fields, bad, good}.
@@ -142,7 +152,7 @@ Returns `Object`.
 
 ### `defaultRow(env)`
 
-A new row of the 2.1 short form.
+A new row of the short form.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -194,7 +204,7 @@ Returns `string`.
 
 ### `rowProblem(r)`
 
-What is wrong with one row of the 2.1 short form, in words, or ''.
+What is wrong with one row of the short form, in words, or ''.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -253,7 +263,7 @@ Returns `RulesEditor`.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[control]` | `('rules'\|'conditional')` | the key's x-control: rules (default) or conditional, the 2.1 short form |
+| `[control]` | `('rules'\|'conditional')` | the key's x-control: rules (default) or conditional, the short form |
 | `[value]` | `Array` | the list the key holds |
 | `[measures]` | `string[]` | what a rule may colour (the visual's measures); none: a name is typed |
 | `[fields]` | `string[]` | what a colour per value may colour (the visual's fields) |

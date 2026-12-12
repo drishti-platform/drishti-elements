@@ -52,8 +52,8 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-designer-rules`](api/drishti-designer-rules.md) | 1 | 31,736 | The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer) | `kernel` |
-| [`drishti-designer`](api/drishti-designer.md) | 5 | 168,427 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
+| [`drishti-designer-rules`](api/drishti-designer-rules.md) | 1 | 33,589 | The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer) | `kernel` |
+| [`drishti-designer`](api/drishti-designer.md) | 5 | 168,880 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
 | [`drishti-designer-graph`](api/drishti-designer-graph.md) | 6 | 56,343 | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) | `kernel`, `designer`, `graph-core` |
 
 ## Events
@@ -112,7 +112,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-linked`](api/drishti-linked.md) | 3 | 67,843 | The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views) | `kernel`, `values`, `data-core` |
-| [`drishti-linked-brush`](api/drishti-linked-brush.md) | 4 | 30,782 | Brushing of linked panels (a lazy part of drishti-linked) | `kernel`, `linked` |
+| [`drishti-linked-brush`](api/drishti-linked-brush.md) | 4 | 31,733 | Brushing of linked panels (a lazy part of drishti-linked) | `kernel`, `linked` |
 | [`drishti-linked-chips`](api/drishti-linked-chips.md) | 4 | 22,534 | Chip strip and panel badges of linked pages (a lazy part of drishti-linked) | `kernel`, `linked` |
 | [`drishti-linked-live`](api/drishti-linked-live.md) | 4 | 20,245 | Live-delta adapter, incremental live chart, frame consumers and link state of linked pages (a lazy part of drishti-linked) | `kernel`, `linked` |
 
@@ -176,7 +176,7 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A painted view of words and tables | `views-core`, `views-kinds` | 514,469 bytes | 6 |
 | A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 554,206 bytes + ECharts | 7 |
 | In-page events | `events-core` | 259,766 bytes | 3 |
-| The designer | `designer` | 775,500 bytes | 10 |
+| The designer | `designer` | 775,953 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 
