@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 183,746 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 186,383 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -1902,6 +1902,61 @@ A key press on the grid: moves the focus, changes the selection and runs the act
 | `e` | `KeyboardEvent` |  |
 
 Returns `{handled: boolean, action: ?string, focus: ?Object, copy: ?string}`.
+
+#### `GridModel.edgeOf(r, c, dr, dc)`
+
+Where Ctrl+Arrow goes from a cell, in the direction (dr, dc), as a spreadsheet does: from a filled cell with a filled neighbour to the last filled cell of the run; otherwise to the next filled cell; otherwise to the edge of the grid.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `r` | `number` |  |
+| `c` | `number` |  |
+| `dr` | `number` | -1, 0 or 1 |
+| `dc` | `number` | -1, 0 or 1 |
+
+Returns `{row: number, col: number}`.
+
+#### `GridModel.selectColumn(c, mods)`
+
+Selects a whole column as a cell range (every row, the shown column c); Ctrl adds it to the ranges already selected.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `c` | `number` |  |
+| `[mods]` | `{ctrl: boolean}` |  |
+
+Returns `?CellRange`.
+
+#### `GridModel.selectRowCells(r, mods)`
+
+Selects a whole row as a cell range (every shown column of the display row r); Ctrl adds it. It is the cells, not the row's selection by id.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `r` | `number` |  |
+| `[mods]` | `{ctrl: boolean}` |  |
+
+Returns `?CellRange`.
+
+#### `GridModel.selectRange(r1, c1, r2, c2, mods)`
+
+Selects a rectangle of cells (display rows by shown columns), clamped to the grid; Ctrl adds it to the ranges already selected. The focus goes to its first cell and rangeAnchor to its first corner, so Shift+arrows stretch it.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `r1` | `number` |  |
+| `c1` | `number` |  |
+| `r2` | `number` |  |
+| `c2` | `number` |  |
+| `[mods]` | `{ctrl: boolean}` |  |
+
+Returns `?CellRange`: the range as selected.
+
+#### `GridModel.getRanges()`
+
+The cell ranges selected, as copies ({r1, c1, r2, c2}, display rows by shown columns).
+
+Returns `CellRange[]`.
 
 #### `GridModel.selectAll()`
 
