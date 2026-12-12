@@ -45,7 +45,7 @@ function fieldOf(prop, key, type, top, env) {
       f.description = 'Colours this Sutra already has in the short form. Add new ones under Conditional formatting.';
     }
     f.type = 'array'; f.items = { type: 'string' }; f.widget = RULES_WIDGET; f.noLabel = true; f['x-rules'] = ctl;
-    f.options = { control: ctl, label: title, measures: (env && env.measures) || [], fields: (env && env.fields) || [], modelMeasures: (env && env.modelMeasures) || null };
+    f.options = { control: ctl, label: title, measures: (env && env.measures) || [], fields: (env && env.fields) || [], modelMeasures: (env && env.modelMeasures) || null, stateKey: env && env.stateKey ? env.stateKey + '/' + key : '' };
     return f;
   }
   if (JSON_CONTROLS.indexOf(ctl) >= 0 || (prop.type === 'array' && !(prop.items && prop.items.enum)) || (prop.type === 'object' && !prop.properties)) {
@@ -70,7 +70,7 @@ function fieldOf(prop, key, type, top, env) {
  * The sections of the Format pane of one visual type.
  * @param {{types?: string[], order?: string[], properties: Object<string, Object>}} family the resolved family (a host serves it)
  * @param {string} type the visual type ("bar", "table", "matrix" ...)
- * @param {{measures?: string[], fields?: string[], modelMeasures?: string[], format?: Object}} [env] what the rules editor may offer (format: the panel's format; given, the short-form section shows only when it already holds short-form rules): the visual's measures (what a rule colours), its fields
+ * @param {{measures?: string[], fields?: string[], modelMeasures?: string[], format?: Object, stateKey?: string}} [env] what the rules editor may offer (format: the panel's format; given, the short-form section shows only when it already holds short-form rules; stateKey: names the panel, so a pane drawn again keeps the open card of each rules editor): the visual's measures (what a rule colours), its fields
  *   (what a colour per value colours) and the model's measures (what a rule may be judged on); none: a name is typed
  * @returns {Array<{id: string, title: string, schema: Object, json: string[]}>} schema: an object schema the Inspector draws; json: the keys held as JSON text
  */
@@ -149,7 +149,7 @@ function rulesWidget(ctx) {
   need('designer.control', 'rules').then((part) => {
     if (gone) { return; }
     el.textContent = '';
-    editor = part.mount(el, { control: o.control, value: value, label: o.label, measures: o.measures, fields: o.fields, modelMeasures: o.modelMeasures || undefined, readOnly: ctx.readOnly,
+    editor = part.mount(el, { control: o.control, value: value, label: o.label, measures: o.measures, fields: o.fields, modelMeasures: o.modelMeasures || undefined, stateKey: o.stateKey || undefined, readOnly: ctx.readOnly,
       document: doc, onChange: (list) => { value = list; ctx.set(list); ctx.touch(); } });
   }, () => {
     if (gone) { return; }

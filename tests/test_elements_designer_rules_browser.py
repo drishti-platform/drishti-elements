@@ -238,6 +238,9 @@ def test_cards_are_collapsed_and_only_the_edited_or_added_one_is_open(browsers):
         await add(pg, "gradient")                            # one just added is open, the rest closed
         assert await state() == [["false", True], ["false", True], ["true", False]]
         assert await key(pg) == "2.type"
+        await pg.evaluate("window.__harness.inspector.show(['p1'])")    # the host draws the pane again after a change (Rachana Studio does)
+        await pg.wait_for_selector(R)
+        assert await state() == [["false", True], ["false", True], ["true", False]], "the open card stays open"
         assert await pg.evaluate("document.querySelector('[data-rk=\"2.toggle\"]').getAttribute('aria-controls') === document.querySelector('[data-rule=\"2\"] .dr-fields').id")
     run(browsers, body, query=with_format(start))
 

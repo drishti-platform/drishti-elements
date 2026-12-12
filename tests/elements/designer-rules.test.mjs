@@ -115,3 +115,9 @@ test('contrastInk picks dark or white by contrast against the fill', () => {
   assert.equal(R.contrastInk('#000000'), '#ffffff');
   assert.equal(R.contrastInk('red'), '');
 });
+
+test('the editor is named by the panel and the key, so a pane drawn again keeps the open card', () => {
+  const o = K.formatSections(FAMILY, 'matrix', { stateKey: 'panels[0]' })[0].schema.properties.rules.options;
+  assert.equal(o.stateKey, 'panels[0]/rules');
+  assert.equal(K.formatSections(FAMILY, 'matrix')[0].schema.properties.rules.options.stateKey, '');
+});

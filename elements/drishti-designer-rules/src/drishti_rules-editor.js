@@ -37,9 +37,12 @@ const copyList = (v) => (Array.isArray(v) ? v.map((r) => (r && typeof r === 'obj
  * @property {boolean} [readOnly]
  * @property {string} [bad] the colour a new rule starts with for bad
  * @property {string} [good] the colour a new colour scale ends with
+ * @property {string} [stateKey] names the editor for the host that draws the pane again after a change: the card that was open stays open
  * @property {function(Array): void} [onChange] called with the whole list after each change (an empty list when the last rule goes)
  * @property {Document} [document]
  */
+/** Which card was open, by the state key of an editor (the host draws the pane again after a change; a new editor of the same key opens the same card while the list has the length it had). */
+const OPEN = new Map();
 /** The rules editor of a Format pane: the cards of the rules of one key, drawn into a host, writing the whole list through onChange. */
 export class RulesEditor {
   /**
@@ -52,7 +55,9 @@ export class RulesEditor {
     this.doc = this.o.document || host.ownerDocument;
     this.id = 'dr' + (++SEQ);
     this.list = copyList(this.o.value);
-    this.open = -1;                                 // the card being edited or just added; the others show their header, summary and preview
+    this.sk = this.o.stateKey || '';
+    const kept = this.sk ? OPEN.get(this.sk) : null;
+    this.open = kept && kept.n === this.list.length ? kept.i : -1;   // the card being edited or just added; the others show their header, summary and preview
     this.kind = this.o.control === 'conditional' ? 'rule' : 'gradient';
     this.render();
   }
@@ -77,8 +82,9 @@ export class RulesEditor {
    * @returns {void}
    */
   setValue(v) {
+    const n = this.list.length;
     this.list = copyList(v);
-    this.open = -1;
+    if (this.list.length !== n) { this.open = -1; }   // another list (an undo, another panel): all closed; the same count (the host's echo of a change): the open card stays
     this.render();
   }
 
@@ -94,8 +100,12 @@ export class RulesEditor {
    */
   destroy() { this.host.textContent = ''; }
 
+  /** @private keeps which card is open for the next editor of this key */
+  remember() { if (this.sk) { OPEN.set(this.sk, { i: this.open, n: this.list.length }); } }
+
   /** @private tells the host: the whole list, tidied */
-  emit() { if (this.o.onChange) { this.o.onChange(this.getValue()); } }
+  emit() {
+    this.remember(); if (this.o.onChange) { this.o.onChange(this.getValue()); } }
 
   /** @private draws the whole editor; focus goes to the control with this key when given */
   render(focusKey) {
@@ -214,6 +224,7 @@ export class RulesEditor {
   /** @private opens card i (-1: none) and closes the others; the toggle's aria-expanded follows */
   setOpen(i) {
     this.open = i;
+    this.remember();
     Array.prototype.forEach.call(this.cards.children, (c, n) => {
       const t = c.querySelector('.dr-toggle'), b = c.querySelector('.dr-fields');
       if (!t || !b) { return; }

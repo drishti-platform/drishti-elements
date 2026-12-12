@@ -128,6 +128,7 @@
     var OPS = __m["src/drishti_rules-model.js"].OPS, OP_WORDS = __m["src/drishti_rules-model.js"].OP_WORDS, KINDS = __m["src/drishti_rules-model.js"].KINDS, KIND_WORDS = __m["src/drishti_rules-model.js"].KIND_WORDS, ICON_SETS = __m["src/drishti_rules-model.js"].ICON_SETS, ICON_GLYPHS = __m["src/drishti_rules-model.js"].ICON_GLYPHS, defaultRule = __m["src/drishti_rules-model.js"].defaultRule, defaultRow = __m["src/drishti_rules-model.js"].defaultRow, changeKind = __m["src/drishti_rules-model.js"].changeKind, tidyAll = __m["src/drishti_rules-model.js"].tidyAll, ruleProblem = __m["src/drishti_rules-model.js"].ruleProblem, rowProblem = __m["src/drishti_rules-model.js"].rowProblem, describe = __m["src/drishti_rules-model.js"].describe, kindWord = __m["src/drishti_rules-model.js"].kindWord, move = __m["src/drishti_rules-model.js"].move, given = __m["src/drishti_rules-model.js"].given, contrastInk = __m["src/drishti_rules-model.js"].contrastInk;
     let SEQ = 0;
     const copyList = (v) => (Array.isArray(v) ? v.map((r) => (r && typeof r === 'object' ? Object.assign({}, r) : r)) : []);
+    const OPEN = new Map();
     class RulesEditor {
       constructor(host, o) {
         this.o = Object.assign({ control: 'rules' }, o);
@@ -135,7 +136,9 @@
         this.doc = this.o.document || host.ownerDocument;
         this.id = 'dr' + (++SEQ);
         this.list = copyList(this.o.value);
-        this.open = -1;                                 // the card being edited or just added; the others show their header, summary and preview
+        this.sk = this.o.stateKey || '';
+        const kept = this.sk ? OPEN.get(this.sk) : null;
+        this.open = kept && kept.n === this.list.length ? kept.i : -1;   // the card being edited or just added; the others show their header, summary and preview
         this.kind = this.o.control === 'conditional' ? 'rule' : 'gradient';
         this.render();
       }
@@ -146,13 +149,16 @@
       get env() { return { measures: this.o.measures, fields: this.o.fields, bad: this.o.bad, good: this.o.good }; }
       getValue() { return tidyAll(this.list).map((r) => (r && typeof r === 'object' ? JSON.parse(JSON.stringify(r)) : r)); }
       setValue(v) {
+        const n = this.list.length;
         this.list = copyList(v);
-        this.open = -1;
+        if (this.list.length !== n) { this.open = -1; }   // another list (an undo, another panel): all closed; the same count (the host's echo of a change): the open card stays
         this.render();
       }
       focus() { const f = this.host.querySelector('[data-rk]'); if (f) { f.focus(); } }
       destroy() { this.host.textContent = ''; }
-      emit() { if (this.o.onChange) { this.o.onChange(this.getValue()); } }
+      remember() { if (this.sk) { OPEN.set(this.sk, { i: this.open, n: this.list.length }); } }
+      emit() {
+        this.remember(); if (this.o.onChange) { this.o.onChange(this.getValue()); } }
       render(focusKey) {
         const box = this.el('fieldset', { cls: 'dr-rules', data: { rules: this.o.control }, attrs: { 'aria-label': this.o.label || (this.short ? 'Conditional colours' : 'Conditional formatting') } });
         box.appendChild(this.el('legend', { cls: 'dr-legend', text: this.o.label || (this.short ? 'Conditional colours' : 'Conditional formatting') }));
@@ -243,6 +249,7 @@
       }
       setOpen(i) {
         this.open = i;
+        this.remember();
         Array.prototype.forEach.call(this.cards.children, (c, n) => {
           const t = c.querySelector('.dr-toggle'), b = c.querySelector('.dr-fields');
           if (!t || !b) { return; }

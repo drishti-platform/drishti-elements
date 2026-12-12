@@ -1811,7 +1811,7 @@
           f.description = 'Colours this Sutra already has in the short form. Add new ones under Conditional formatting.';
         }
         f.type = 'array'; f.items = { type: 'string' }; f.widget = RULES_WIDGET; f.noLabel = true; f['x-rules'] = ctl;
-        f.options = { control: ctl, label: title, measures: (env && env.measures) || [], fields: (env && env.fields) || [], modelMeasures: (env && env.modelMeasures) || null };
+        f.options = { control: ctl, label: title, measures: (env && env.measures) || [], fields: (env && env.fields) || [], modelMeasures: (env && env.modelMeasures) || null, stateKey: env && env.stateKey ? env.stateKey + '/' + key : '' };
         return f;
       }
       if (JSON_CONTROLS.indexOf(ctl) >= 0 || (prop.type === 'array' && !(prop.items && prop.items.enum)) || (prop.type === 'object' && !prop.properties)) {
@@ -1883,7 +1883,7 @@
       need('designer.control', 'rules').then((part) => {
         if (gone) { return; }
         el.textContent = '';
-        editor = part.mount(el, { control: o.control, value: value, label: o.label, measures: o.measures, fields: o.fields, modelMeasures: o.modelMeasures || undefined, readOnly: ctx.readOnly,
+        editor = part.mount(el, { control: o.control, value: value, label: o.label, measures: o.measures, fields: o.fields, modelMeasures: o.modelMeasures || undefined, stateKey: o.stateKey || undefined, readOnly: ctx.readOnly,
           document: doc, onChange: (list) => { value = list; ctx.set(list); ctx.touch(); } });
       }, () => {
         if (gone) { return; }
