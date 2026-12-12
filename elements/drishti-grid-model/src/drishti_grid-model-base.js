@@ -21,6 +21,7 @@ import { getValue } from './drishti_columns.js';
 import { PivotState, pivotLocal, serverRequest } from './drishti_pivot.js';
 import { pivotApplyUpdates, mergeAnswer, applyValueFilters } from './drishti_pivot-answer.js';
 import { toXlsx } from './drishti_export.js';
+import { need } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The layouts a grid is drawn in (the visual shell; the model is the same). */
 export const LAYOUTS = Object.freeze(['wells', 'panel', 'terminal']);
@@ -241,6 +242,37 @@ export class GridModelBase {
    * @returns {Uint8Array}
    */
   exportXlsx(o) { return toXlsx(this.toTable(), o); }
+
+  /**
+   * A workbook of the grid as shown, with the second writer (the lazy part drishti-grid-export, loaded on first use): the grid's own sheet
+   * with its styles, a title, merged group headings, formulas, a totals row, list validation and deflate, and any more sheets.
+   * @param {{sheetName: string, title: string, groups: Array, totals: (boolean|Object), more: Array<Object>, deflate: boolean, borders: boolean}} [o]
+   *   `more` are further ExportTables (each with a name) written after the grid's sheet; `deflate` (default true) compresses
+   * @returns {Promise<Uint8Array>}
+   */
+  async exportWorkbook(o) {
+    o = o || {};
+    const part = await need('grid.export', 'workbook');
+    const t = Object.assign(this.toTable(), { name: o.sheetName || 'Data' });
+    ['title', 'groups', 'totals', 'rowStyles', 'freeze'].forEach((k) => { if (o[k] !== undefined) { t[k] = o[k]; } });
+    const sheets = [t].concat(o.more || []);
+    return o.deflate === false ? part.toWorkbook(sheets, o) : part.toWorkbookDeflated(sheets, o);
+  }
+
+  /**
+   * CSV of the grid as shown, with the options of drishti-grid-export (separator, quote all, line ending, decimal comma, no heading).
+   * @param {Object} [o] see toCsvWith
+   * @returns {Promise<string>}
+   */
+  async exportCsvWith(o) { return (await need('grid.export', 'workbook')).toCsvWith(this.toTable(), o); }
+
+  /**
+   * The file the host's server makes of what the grid shows (every row, not the rows in the page): the hook gets the state and the shown columns.
+   * @param {function(Object): *} hook
+   * @param {{format: ('xlsx'|'csv'), sheetName: string}} [o]
+   * @returns {Promise<(string|Uint8Array|Blob)>}
+   */
+  async exportOnServer(hook, o) { return (await need('grid.export', 'workbook')).serverExport(this, hook, o); }
 
   // ---- state -----------------------------------------------------------------------------------------------------------------------------
   /**

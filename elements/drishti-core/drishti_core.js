@@ -353,7 +353,7 @@
         "drishti-grid": {"requires": ["drishti-core", "drishti-kernel", "drishti-values", "drishti-inputs", "drishti-chart", "drishti-tables", "drishti-grid-model", "drishti-grid-window", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live", "drishti-visual", "drishti-kernel", "drishti-keys", "drishti-values", "drishti-inputs-core", "drishti-inputs-forms", "drishti-inputs-dates", "drishti-inputs-code"], "css": ["elements/drishti-grid/drishti_grid.css", "elements/drishti-chart/drishti_chart.css"], "legacy": ["drishti-tables", "drishti-grid-model", "drishti-grid-window", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"]},
         "drishti-grid-ag": {"requires": ["drishti-kernel", "drishti-grid-model", "drishti-grid-view"]},
         "drishti-grid-live": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-grid-view", "drishti-grid-window"], "css": ["elements/drishti-grid-live/drishti_grid-live.css"]},
-        "drishti-grid-model": {"requires": ["drishti-kernel", "drishti-keys", "drishti-values"], "provides": {"grid.rowModel": ["client", "server"]}},
+        "drishti-grid-model": {"requires": ["drishti-kernel", "drishti-keys", "drishti-values"], "needs": ["grid.export"], "provides": {"grid.rowModel": ["client", "server"]}},
         "drishti-grid-view": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-inputs-dates", "drishti-inputs-code"], "css": ["elements/drishti-grid-view/drishti_grid-view.css", "elements/drishti-grid-view/drishti_grid-cells.css", "elements/drishti-visual/drishti_bullet.css", "elements/drishti-visual/drishti_bullet-forced.css"], "needs": ["grid.band"]},
         "drishti-tables": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core"]},
         "drishti-grid-columnar": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model", "drishti-data-core"], "provides": {"grid.rowModel": ["columnar"]}},
@@ -371,6 +371,7 @@
         "drishti-data": {"requires": ["drishti-core", "drishti-data-core", "drishti-data-rdp", "drishti-kernel", "drishti-values"], "legacy": ["drishti-data-core", "drishti-data-rdp"]},
         "drishti-data-core": {"requires": ["drishti-kernel", "drishti-values"]},
         "drishti-data-rdp": {"requires": ["drishti-kernel", "drishti-values", "drishti-data-core"]},
+        "drishti-grid-export": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model"], "provides": {"grid.export": ["workbook"]}},
         "drishti-chart": {"requires": ["drishti-core", "drishti-inputs", "drishti-visual", "drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-maps", "drishti-chart-maps", "drishti-kernel", "drishti-values", "drishti-inputs-core"], "css": ["elements/drishti-chart/drishti_chart.css"], "scripts": ["vendor/echarts/echarts.min.js"], "legacy": ["drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-maps", "drishti-chart-maps"], "parts": {"geo": {"file": "drishti-chart/drishti_chart-geohelper.js", "css": [], "alias": ["drishti-maps"]}, "report": {"file": "drishti-chart/drishti_chart-report.js", "css": [], "alias": ["drishti-chart-report"]}}},
         "drishti-chart-core": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-inputs-core"], "css": ["elements/drishti-chart-core/drishti_chart-head.css", "elements/drishti-chart-core/drishti_chart-print.css", "elements/drishti-chart-core/drishti_chart-tail.css"], "scripts": ["vendor/echarts/echarts.min.js"]},
         "drishti-chart-kinds": {"requires": ["drishti-kernel", "drishti-chart-core"]},
@@ -2331,18 +2332,21 @@
     var isoDate = __m["src/drishti_dates.js"].isoDate;
     function toCsv(t, o) {
       o = o || {};
-      const sep = o.separator || ',';
+      const sep = o.separator || ',', dec = o.decimal || '.', all = o.quote === 'all', eol = o.eol === 'lf' ? '\n' : '\r\n';
+      if (dec !== '.' && dec === sep) { throw new Error('the decimal mark and the separator are both "' + sep + '"'); }
       const cell = (v, c) => {
         let s;
         if (v === null || v === undefined) { s = ''; }
         else if (o.formatted && c && typeof c.format === 'string' && hasFormat(c.format)) { s = formatNamed(c.format, v); }
         else if (v instanceof Date) { s = isoDate(v); }
+        else if (typeof v === 'object' && 'f' in v) { s = v.v === undefined || v.v === null ? '' : String(v.v); }
+        else if (typeof v === 'number' && dec !== '.') { s = String(v).replace('.', dec); }
         else { s = String(v); }
-        return s.indexOf(sep) >= 0 || /["\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        return s.indexOf(sep) >= 0 || /["\r\n]/.test(s) || (all && s !== '') ? '"' + s.replace(/"/g, '""') + '"' : s;
       };
-      const lines = [t.columns.map((c) => cell(c.header)).join(sep)];
+      const lines = o.heading === false ? [] : [t.columns.map((c) => cell(c.header)).join(sep)];
       t.rows.forEach((r) => lines.push(r.map((v, i) => cell(v, t.columns[i])).join(sep)));
-      return (o.bom === false ? '' : '﻿') + lines.join('\r\n') + '\r\n';
+      return (o.bom === false ? '' : '\ufeff') + lines.join(eol) + (lines.length ? eol : '');
     }
     function download(doc, name, content, type) {
       const win = doc.defaultView;

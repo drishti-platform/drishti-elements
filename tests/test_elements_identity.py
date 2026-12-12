@@ -67,7 +67,7 @@ LEANER = {"drishti-designer"}
 #: Bytes a library may have grown since 3.6.0 by a CAPABILITY of the grid track (not by a move): {library: bytes}, each with its package. Only the
 #: grid track adds to it; the modularization adds nothing. A name that is a pack carries the growth of its members.
 GROWTH = {"drishti-grid-model": 17_000,   # grid parity E02: the row-model contract and registry (+ the memory datasource's filters)
-          "drishti-grid": 32_500,         # i10b grid1 E21: +2,500 for state II (open groups, selection, ranges, scroll, details); i10b grid1 E09: +4,000 for the group footers, wide group rows and the grand row; i10b grid slice: +4,500 for the pinned bottom rows and the sticky rows (grid parity E03, E04, E08: the recycled body, the columnar glue the pack carries, the window row model and the pager (members of the pack): what a closure that holds the grid pack weighs beyond the 2%
+          "drishti-grid": 35_000,         # i10b grid3 E15, E16: +2,500 (the workbook, CSV and server-file methods of the model, the one CSV writer's options, zipStore's deflated entries, the menu item); i10b grid1 E21: +2,500 for state II (open groups, selection, ranges, scroll, details); i10b grid1 E09: +4,000 for the group footers, wide group rows and the grand row; i10b grid slice: +4,500 for the pinned bottom rows and the sticky rows (grid parity E03, E04, E08: the recycled body, the columnar glue the pack carries, the window row model and the pager (members of the pack): what a closure that holds the grid pack weighs beyond the 2%
           "drishti-data": 31_500}         # grid parity E04 to E06: the old name is a pack of drishti-data-core, which holds the columnar vectors and kernels (data-columnar folded in), the query kernels and the Arrow stream; i10b: +2,500 for the neutral filter tree in toRdpFilter (the one converter of a linked page)
 
 
@@ -122,6 +122,8 @@ def only_added(then: str, now: str, elsewhere: frozenset = frozenset()) -> bool:
     now = re.sub(r", hrefOf\?: \(\(a0: \{ kind: string; id: string \}\) => string \| null\)", "", now)
     now = now.replace("open(row: Record<string, any>, peeked?: boolean): void;", "open(row: Record<string, any>): void;")
     now = now.replace("/** Opens a row's record panel (pinned: it docks beside the grid and stays until it is closed). */", "/** Opens a row's record panel. */")
+    # i10b grid3 E15: toCsv's options grew (quote, eol, decimal, heading) and zipStore takes an entry already deflated (method, size, crc); the 3.6.0 line is the one before them
+    now = now.replace("; quote: ('needed' | 'all'); eol: ('crlf' | 'lf'); decimal: string; heading: boolean", "").replace("; method: number; size: number; crc: number", "")
     # M02a: register()'s options gained three optional fields; a line is the 3.6.0 line once they are taken out
     now = re.sub(r"(?:uses|provides|legacy): [^;]+; ", "", now)
     # the header of a declaration file names the library and the Elements version of its release: the baseline's 3.6.0 is this release's 3.7.0
