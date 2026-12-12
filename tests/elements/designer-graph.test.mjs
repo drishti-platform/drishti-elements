@@ -18,6 +18,7 @@
    auto layout through the shared rules, markers keyed by id, the outline. The drawn canvas is tested in a browser (test_elements_designer_graph_browser.py). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as K from '../../elements/drishti-designer/src/drishti_index.js';
 import { CommandStack } from '../../elements/drishti-designer/src/drishti_index.js';
 import * as G from '../../elements/drishti-designer-graph/src/drishti_graph-entry.js';
 
@@ -187,4 +188,27 @@ test('a document that is loaded is not a step; a node of an unknown kind is not 
   const ids = [doc.addNode('role', { x: 0, y: 0 }), doc.addNode('role', { x: 0, y: 0 })];
   assert.notEqual(ids[0], ids[1]);
   assert.throws(() => new G.GraphDoc({ kinds: KINDS }), /command stack/);
+});
+
+test('the operations patch the text of an unedited document with the real yaml-write primitives: comments, key order and unknown keys survive', () => {
+  const text = ['# formation of the review team', 'formation: review   # not ours', 'nodes:', '  # the planner', '  - id: a', '    kind: role', '    label: Planner', '    at: {x: 0, y: 0}', '    owner: ana   # extension key',
+    '  - id: b', '    kind: role', '    label: Writer', '    at:', '      x: 300', '      y: 0', 'edges: []', 'extra: keep'].join('\n') + '\n';
+  const { doc, stack, told } = make();
+  // the document the host holds is the text's own values
+  const model = { nodes: [{ id: 'a', kind: 'role', label: 'Planner', at: { x: 0, y: 0 }, owner: 'ana' }, { id: 'b', kind: 'role', label: 'Writer', at: { x: 300, y: 0 } }], edges: [] };
+  doc.load(model); told.length = 0;
+  doc.move(['b'], 24, 0); doc.connect('a.out', 'b.in'); doc.rename('a', 'Lead');
+  const r = G.applyOps(text, told.flatMap((e) => e.ops), K);
+  assert.equal(r.error, undefined, r.error);
+  assert.ok(r.text.includes('# formation of the review team') && r.text.includes('formation: review   # not ours') && r.text.includes('# the planner') && r.text.includes('owner: ana   # extension key'));
+  assert.ok(r.text.includes('extra: keep'));
+  assert.ok(/label: Lead/.test(r.text) && /x: 324/.test(r.text) && /from: a\.out/.test(r.text) && /to: b\.in/.test(r.text));
+  assert.ok(r.text.includes('    label: Writer'), 'the node nobody renamed keeps its bytes');
+  // undo is the inverse operations: the text comes back
+  stack.undo(); stack.undo(); stack.undo();
+  const back = G.applyOps(r.text, told.slice(told.length - 3).flatMap((e) => e.ops), K);
+  assert.equal(back.error, undefined, back.error);
+  assert.ok(back.text.includes('label: Planner') && back.text.includes('x: 300') && !back.text.includes('from: a.out'));
+  const parsed = K.parseYamlTree(back.text);
+  assert.ok(parsed);
 });
