@@ -22,7 +22,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 102,338 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 102,826 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
 | [`drishti-icons`](api/drishti-icons.md) | 1 | 182,282 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | 1 | 12,218 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | 1 | 19,463 | Resize handles for panels and tables | `kernel` |
@@ -150,7 +150,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-core`](api/drishti-core.md) | 3 | 279,103 | Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader | `kernel`, `values`, `visual`, `keys`, `resize`, `app` |
+| [`drishti-core`](api/drishti-core.md) | 3 | 279,591 | Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader | `kernel`, `values`, `visual`, `keys`, `resize`, `app` |
 | [`drishti-data`](api/drishti-data.md) | 4 | 111,750 | One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client | `core`, `data-core`, `data-rdp`, `kernel`, `values` |
 | [`drishti-events`](api/drishti-events.md) | 4 | 201,473 | Events in the page, across tabs and with a server: topics, publish and subscribe, request and reply, streams | `core`, `events-core`, `events-link`, `kernel`, `values` |
 | [`drishti-inputs`](api/drishti-inputs.md) | 5 | 336,099 | Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part | `core`, `inputs-core`, `inputs-dates`, `inputs-code`, `inputs-forms`, `inputs-filters`, `kernel`, `values` |
@@ -166,16 +166,16 @@ The libraries a page asks for, with everything they require (each once; the vend
 
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
-| Nothing but the kernel | `kernel` | 102,338 bytes | 1 |
-| A grid | `grid-view` | 903,735 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,078,372 bytes | 13 |
-| A chart | `chart-core` | 444,387 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 391,966 bytes | 5 |
-| A network | `graph-core` | 461,516 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 505,180 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 544,917 bytes + ECharts | 7 |
-| In-page events | `events-core` | 256,142 bytes | 3 |
-| The designer | `designer` | 749,581 bytes | 10 |
+| Nothing but the kernel | `kernel` | 102,826 bytes | 1 |
+| A grid | `grid-view` | 904,223 bytes | 10 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,078,860 bytes | 13 |
+| A chart | `chart-core` | 444,875 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 392,454 bytes | 5 |
+| A network | `graph-core` | 462,004 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 505,668 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 545,405 bytes + ECharts | 7 |
+| In-page events | `events-core` | 256,630 bytes | 3 |
+| The designer | `designer` | 750,069 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

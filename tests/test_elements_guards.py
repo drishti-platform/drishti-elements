@@ -254,3 +254,36 @@ def test_no_catch_swallows_a_failure_without_saying_why():
                 if SILENT_CATCH.search(line) and "silent:" not in line:
                     bad.append(f"{rel}:{n}: {line.strip()[:110]}")
     assert not bad, "a catch that shows and says nothing needs `silent: <reason>` on its line, or a message on the panel:\n" + "\n".join(bad)
+
+
+# ---- the radius tokens (Simple theme, phase B) --------------------------------------------------------
+# One token, --d-radius-control, shapes buttons and text inputs (a pill in the ten older themes, 6px in Simple and Simple dark). A
+# pill drawn on purpose (chip, count, switch, gauge) uses --d-radius-pill; the number 999px lives in the token sheet only.
+SHEETS = lambda: [p for p in sorted(ROOT.rglob("*.css")) if ".git" not in p.parts and "node_modules" not in p.parts and "vendor" not in p.parts]  # noqa: E731
+PX_RADIUS = re.compile(r"border-radius:\s*\d[\d.]*px")
+# The count of px radius literals in the component sheets may only go down (the full fold is its own item, under the visual check).
+PX_RADIUS_CEILING = 329
+
+
+def test_the_control_radius_is_defined_only_in_the_token_sheet():
+    tokens = ROOT / "css" / "drishti_tokens.css"
+    for p in SHEETS():
+        if p != tokens:
+            assert "--d-radius-control:" not in p.read_text(encoding="utf-8"), p.name
+    text = tokens.read_text(encoding="utf-8")
+    first = text[:text.index(':root[data-theme="light"]')]
+    assert "--d-radius-control: 999px;" in first
+    for theme in ("simple", "simple-dark"):
+        block = text[text.index(f':root[data-theme="{theme}"]'):]
+        assert "--d-radius-control: 6px;" in block[:block.index("\n}")], theme
+
+
+def test_no_999px_outside_the_token_sheet():
+    bad = [f"{p.relative_to(ROOT)}:{n}" for p in SHEETS() if p.name != "drishti_tokens.css"
+           for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) if re.search(r"(?<![\d-])999px", line)]
+    assert not bad, bad[:10]
+
+
+def test_the_px_radius_literals_only_go_down():
+    n = sum(len(PX_RADIUS.findall(p.read_text(encoding="utf-8"))) for p in SHEETS() if p.name != "drishti_tokens.css")
+    assert n <= PX_RADIUS_CEILING, f"{n} px radius literals; the ceiling only goes down"
