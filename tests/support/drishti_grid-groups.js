@@ -26,7 +26,9 @@
   el.setAttribute('layout', 'terminal'); el.setAttribute('density', q.get('density') || 'compact');
   document.getElementById('stage').appendChild(el);
   el.options = { columns: cols, rows: rows, getRowId: function (r) { return r.ID; }, layout: 'terminal', density: q.get('density') || 'compact', label: 'Trades by desk and book',
-    stickyGroups: q.get('sticky') !== '0', pinnedBottomRows: q.get('bottom') === '0' ? [] : [h.bottom] };
+    stickyGroups: q.get('sticky') !== '0', pinnedBottomRows: q.get('bottom') === '0' || q.get('grand') ? [] : [h.bottom],
+    groupFooters: q.get('footers') === '1', groupDisplay: q.get('display') || 'first',
+    grandTotalRow: q.get('grand') || undefined, grandTotal: q.get('grand') ? { MTM: 424242 } : undefined };
   h.grid = el.grid;
   el.grid.model.setRowGroups(['DESK', 'BOOK']);
   el.grid.model.rowModel.expandToLevel(2);

@@ -66,3 +66,22 @@ test('the look-back is bounded', () => {
   const big = { rowAt: () => ({ kind: 'leaf', depth: 1 }) };
   assert.deepEqual(P.stickyChain(big, 50000, 100), []);
 });
+
+test('group footers (E09): one footer after each open group, with the group\'s own figures', () => {
+  const m = G.rowModelFor({ rows: rows, getRowId: (r) => r.id, groupFooters: true }, cols()); m.setGroupBy(['desk', 'book']); m.expandToLevel(2);
+  const kinds = []; for (let i = 0; i < m.rowCount(); i++) { const x = m.rowAt(i); kinds.push(x.kind[0] + x.depth); }
+  assert.equal(kinds.slice(0, 6).join(','), 'g0,g1,l2,l2,l2,f2');
+  assert.equal(kinds.filter((k) => k[0] === 'f').length, 6, 'two desks and four books');
+  const foot = m.rowAt(5);
+  assert.equal(foot.kind, 'footer'); assert.equal(foot.aggregates.qty, 6); assert.equal(foot.aggregates, m.rowAt(1).aggregates, 'the same figures, not summed again');
+  assert.equal(m.indexOfId('Ax1'), 2);
+  m.setExpanded(['A', 'Ax'], false);
+  assert.equal(m.rowAt(1).kind, 'group'); assert.equal(m.rowAt(2).kind, 'group', 'a closed book has no footer');
+  m.setGroupFooters(false);
+  assert.ok(!Array.from({ length: m.rowCount() }, (_, i) => m.rowAt(i).kind).includes('footer'));
+});
+
+test('no option: no footer', () => {
+  const m = model();
+  for (let i = 0; i < m.rowCount(); i++) { assert.notEqual(m.rowAt(i).kind, 'footer'); }
+});
