@@ -52,7 +52,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-designer`](api/drishti-designer.md) | 5 | 161,410 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
+| [`drishti-designer`](api/drishti-designer.md) | 5 | 166,107 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
 | [`drishti-designer-graph`](api/drishti-designer-graph.md) | 6 | 56,343 | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) | `kernel`, `designer`, `graph-core` |
 
 ## Events
@@ -166,7 +166,7 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A painted view of words and tables | `views-core`, `views-kinds` | 511,723 bytes | 6 |
 | A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 551,460 bytes + ECharts | 7 |
 | In-page events | `events-core` | 257,278 bytes | 3 |
-| The designer | `designer` | 765,487 bytes | 10 |
+| The designer | `designer` | 770,184 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

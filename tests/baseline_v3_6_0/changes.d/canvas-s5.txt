@@ -1,0 +1,1 @@
+elements/drishti-designer/src/drishti_format-schema.js   # i10b canvas S5: formatSections, formatValues, formatChange (a new file; the designer's bundle gains it)
