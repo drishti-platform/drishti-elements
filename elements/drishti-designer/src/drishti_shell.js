@@ -26,7 +26,7 @@
    may not approve their own proposal. The panes' contents are the host's (a LayoutCanvas, an Inspector, a YamlPane, a preview).
    A studio that edits several objects in turn adds the open documents above the editor (docs), a dock of panes under it (dock: problems,
    a query) and a left rail that folds away (collapsible); its header's actions may be links, toggles and choices too (drishti_shell-parts.js). */
-import { EventBus, announce, h, openDialog, closeDialog, url as drishtiUrl } from '../../drishti-kernel/src/drishti_index.js';
+import { EventBus, announce, h, buttonEl, openDialog, closeDialog, url as drishtiUrl } from '../../drishti-kernel/src/drishti_index.js';
 import { actionElement, drawObjectGroups, layoutPick, DocTabs, Dock } from './drishti_shell-parts.js';
 
 /** The header's actions, in order, with their words. */
@@ -514,8 +514,8 @@ export class DesignerShell {
     const w = Object.assign({ yes: 'OK', no: 'Cancel' }, o), doc = this.doc;
     return new Promise((resolve) => {
       let answer = false;
-      const yes = h(doc, 'button', { cls: 'dd-btn dd-primary', text: w.yes, attrs: { type: 'button', 'data-confirm-yes': '' }, on: { click: () => { answer = true; this.closeDialog(); } } });
-      const no = h(doc, 'button', { cls: 'dd-btn', text: w.no, attrs: { type: 'button', 'data-confirm-no': '' }, on: { click: () => { answer = false; this.closeDialog(); } } });
+      const yes = buttonEl(doc, { cls: 'dd-btn dd-primary', text: w.yes, attrs: { 'data-confirm-yes': '' }, on: { click: () => { answer = true; this.closeDialog(); } } });
+      const no = buttonEl(doc, { cls: 'dd-btn', text: w.no, attrs: { 'data-confirm-no': '' }, on: { click: () => { answer = false; this.closeDialog(); } } });
       this.dlg.addEventListener('close', () => resolve(answer), { once: true });
       this.dialog(title, h(doc, 'div', { cls: 'dd-form', attrs: { 'data-confirm': '' } }, [h(doc, 'p', { text }), h(doc, 'p', {}, [no, yes])]));
       no.focus();
