@@ -119,9 +119,14 @@ export class GridBody extends GridPointer {
   /**
    * Whether figures asked of the server have not been answered yet (a pivot's server measures): the grid is not finished until they have, and its
    * ``data-dg-drawing`` stays, so a capture never reads a pivot whose cells still say "…". The answer's merge emits ``changed``, which draws again.
+   * Blocks of a server-side row model still in flight count too (their rows show as loading placeholders); a block's answer, or its failure,
+   * emits ``rowsChanged``, which draws again.
    * @returns {boolean}
    */
-  figuresPending() { return this.model.asking > 0; }
+  figuresPending() {
+    const rm = this.model.rowModel;
+    return this.model.asking > 0 || !!(rm && rm.inFlight && rm.inFlight.size > 0);
+  }
 
   /**
    * The data changed: conditional-format ranges are measured again.
