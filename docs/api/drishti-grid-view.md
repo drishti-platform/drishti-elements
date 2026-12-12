@@ -18,7 +18,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 267,928 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 270,918 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -848,6 +848,29 @@ Opens the advanced filter dialog.
 
 Returns `HTMLDialogElement`.
 
+## drishti_grid-batch.js
+
+### `attachBatch(v)`
+
+Puts the batch bar on a grid (it shows only while there is something unsaved).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `Object` | the Grid |
+
+Returns `{bar: Element, save: function(): Promise&lt;*&gt;, discard: function(): number, problems: function(): Array}`.
+
+### `batchWords(cells, rows)`
+
+The words of a batch's state.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `cells` | `number` | unsaved cells |
+| `rows` | `number` | rows with unsaved cells |
+
+Returns `string`: "" when there is none.
+
 ## drishti_grid-find.js
 
 ### `attachFind(v)`
@@ -1631,6 +1654,7 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[getRowHeight]` | `function(Object, number): ?number` | the height (px, 16 to 160) of a list row by its record and place; nothing: the density's. The scroll stays exact (client rows, up to 100,000) |
 | `[rowHeightRules]` | `Array&lt;{when: (Object\|Array\|Function), height: number}&gt;` | the same as data: the first rule that holds gives the row's height; a rule is {field, op, value}, a list (all hold), {any: [...]} or {not: rule} |
 | `[fullWidthRow]` | `(function(Object, number): ?string\|{when: (Object\|Array\|Function), text: string})` | a row drawn as one cell over the whole width (a note, a section line): a function giving its text (or nothing for an ordinary row), or {when: rule, text: field}; a list of records |
+| `[editing]` | `Object` | cell editing: writeBack(transaction), fourEyes, undoLimit, and batch: true (E27) to keep edits as unsaved changes (dirty marks, a bar with Save changes and Discard, what the rules refuse listed; GridModel.editing.commitBatch(rowIds), discardBatch(rowIds), batchEdits(), batchProblems() do the same by code) |
 | `[floatingFilters]` | `boolean` | a row of small inputs under the headings, one per column: text is a contains filter ("=x" equals, "!x" not contains, "^x" starts, "x$" ends), a number or date "&gt;5" "&lt;=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a × clears all; a list of records only (not a pivot) |
 | `[advancedFilter]` | `boolean` | a toolbar button for the advanced filter: a condition over several columns with AND, OR and NOT, built from rows or written as text (Desk = 'RATES' AND (Qty &gt; 5 OR Qty &lt; -5)); GridModel.setAdvancedFilter does the same by code; for the rows in the page |
 | `[findInGrid]` | `boolean` | Ctrl+F in the grid opens a find bar over the rows shown: matches marked, Enter and Shift+Enter walk them |

@@ -1,0 +1,1 @@
+elements/drishti-grid/src/drishti_grid-body.js   # i10b grid5 E27: batch editing option documented on the grid page

@@ -31,6 +31,7 @@ import { buildShell, renderChrome, renderStatus, renderExplainArea } from './dri
 import { onKey, openColumnMenu, openCellMenu, runAction } from './drishti_grid-actions.js';
 import { CellEditor } from './drishti_grid-editors.js';
 import { attachFind } from './drishti_grid-find.js';
+import { attachBatch } from './drishti_grid-batch.js';
 
 let seq = 0;
 
@@ -91,6 +92,8 @@ let seq = 0;
  *   rule is {field, op, value}, a list (all hold), {any: [...]} or {not: rule}
  * @property {(function(Object, number): ?string|{when: (Object|Array|Function), text: string})} [fullWidthRow] a row drawn as one cell over the whole width
  *   (a note, a section line): a function giving its text (or nothing for an ordinary row), or {when: rule, text: field}; a list of records
+ * @property {Object} [editing] cell editing: writeBack(transaction), fourEyes, undoLimit, and batch: true (E27) to keep edits as unsaved changes (dirty marks, a bar with
+ *   Save changes and Discard, what the rules refuse listed; GridModel.editing.commitBatch(rowIds), discardBatch(rowIds), batchEdits(), batchProblems() do the same by code)
  * @property {boolean} [floatingFilters] a row of small inputs under the headings, one per column: text is a contains filter ("=x" equals, "!x" not contains,
  *   "^x" starts, "x$" ends), a number or date ">5" "<=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a
  *   × clears all; a list of records only (not a pivot)
@@ -161,6 +164,7 @@ export class Grid extends GridBase {
     buildShell(this);
     this.wire();
     if (o.findInGrid) { this.find = attachFind(this); }
+    if (o.editing && o.editing.batch) { this.batch = attachBatch(this); }
     if (o.fillHandle || o.rangeHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
     if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
     if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
