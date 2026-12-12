@@ -52,7 +52,7 @@
     examples: [{ title: 'Two runs', values: {} }, { title: 'Changes only', values: { changesOnly: true } }, { title: 'A matching the host gives', values: { matching: 'given by the host' } }, { title: 'Terminal density', values: { density: 'terminal' } }],
     mount: function (host, values, ctx) {
       const doc = host.ownerDocument, el = doc.createElement('drishti-spans-compare'), r = runs();
-      ctx.E.core.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
+      ctx.E.values.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
       host.appendChild(el);
       const pairs = values.matching === 'given by the host'
         ? [{ a: 'run', b: 'run' }, { a: 'read', b: 'read' }, { a: 'parse', b: 'parse' }, { a: 'write', b: 'write' }, { a: 'retry', b: 'index', change: 'changed' }, { a: 'audit', b: 'audit' }, { a: 'tidy', b: 'tidy' }] : undefined;
@@ -61,7 +61,7 @@
       ['select', 'changesOnlyChanged', 'windowChanged'].forEach((n) => el.addEventListener('drishti:compare-' + n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), (e) => ctx.log(n, JSON.stringify(e.detail.key || e.detail))));
       return { target: el, element: el, ready: Promise.resolve(), destroy: () => el.remove() };
     },
-    code: () => ({ js: "await Drishti.elements.core.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>\nconst el = document.createElement('drishti-spans-compare');\ndocument.body.appendChild(el);\nel.options = {\n  a: runA, b: runB,                  // the spans of each run (the rows of drishti-spans)\n  pairs,                             // optional: [{ a: 'write', b: 'write', change: 'changed' }]; default: by span id\n  labels: { a: 'Run 41', b: 'Run 42' },\n  measures: [{ field: 'rows' }, { field: 'p99', additive: false }],\n  changesOnly: true\n};\nel.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));", element: '<drishti-spans-compare></drishti-spans-compare>' })
+    code: () => ({ js: "await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>\nconst el = document.createElement('drishti-spans-compare');\ndocument.body.appendChild(el);\nel.options = {\n  a: runA, b: runB,                  // the spans of each run (the rows of drishti-spans)\n  pairs,                             // optional: [{ a: 'write', b: 'write', change: 'changed' }]; default: by span id\n  labels: { a: 'Run 41', b: 'Run 42' },\n  measures: [{ field: 'rows' }, { field: 'p99', additive: false }],\n  changesOnly: true\n};\nel.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b));", element: '<drishti-spans-compare></drishti-spans-compare>' })
   }));
 
   /** The recorded stream: the frames an agent run sent (made up). */
@@ -90,7 +90,7 @@
         view.flush();
         return !!e || cut < sse.length;
       };
-      const btn = (label, action, on) => ctx.E.inputs.button(doc, { label: label, action: action, onClick: on });
+      const btn = (label, action, on) => ctx.E.inputs_core.button(doc, { label: label, action: action, onClick: on });
       const bar = h(doc, 'div', { cls: 'gx-demo-bar', attrs: { role: 'toolbar', 'aria-label': 'The stand-in stream' } }, [
         btn('Next frame', 'next', () => { next(); }), btn('Commit step', 'commit', () => { step++; const done = reducer.commit('step-' + step); ctx.log('commit', done.messages.concat(done.toolCalls).join(',')); view.flush(); }),
         btn('Reconnect', 'reconnect', () => {

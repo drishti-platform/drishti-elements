@@ -78,7 +78,7 @@ Two runs of one job on one shared axis, row against row. A change is told by its
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=0).
 
 ```js
-await Drishti.elements.core.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
+await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
 const el = document.createElement('drishti-spans-compare');
 document.body.appendChild(el);
 el.options = {
@@ -96,7 +96,7 @@ el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=1). It differs from the first by `changesOnly` = `true`.
 
 ```js
-await Drishti.elements.core.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
+await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
 const el = document.createElement('drishti-spans-compare');
 document.body.appendChild(el);
 el.options = {
@@ -114,7 +114,7 @@ el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=2). It differs from the first by `matching` = `"given by the host"`.
 
 ```js
-await Drishti.elements.core.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
+await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
 const el = document.createElement('drishti-spans-compare');
 document.body.appendChild(el);
 el.options = {
@@ -132,7 +132,7 @@ el.addEventListener('drishti:compare-select', (e) => open(e.detail.a, e.detail.b
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=run-compare&tab=examples&ex=3). It differs from the first by `density` = `"terminal"`.
 
 ```js
-await Drishti.elements.core.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
+await Drishti.elements.load('drishti-tree-compare');       // the lazy part; it defines <drishti-spans-compare>
 const el = document.createElement('drishti-spans-compare');
 document.body.appendChild(el);
 el.options = {
