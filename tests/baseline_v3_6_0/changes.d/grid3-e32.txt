@@ -1,0 +1,1 @@
+elements/drishti-grid/src/drishti_cells.js   # i10b grid3 E32: sparklineCell takes kind (area, column, winloss), markers and format; the drawing and tooltips of the new kinds

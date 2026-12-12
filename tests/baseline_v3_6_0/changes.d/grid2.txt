@@ -1,0 +1,1 @@
+elements/drishti-grid/src/drishti_grid-view.js   # 3.9.0 grid2: pasteRows (a paste of rows read from an HTML table), the cut event, the fillHandle option and the lazy parts drishti-grid-clipboard and drishti-grid-fill asked for on first use
