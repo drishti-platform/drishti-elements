@@ -1,0 +1,1 @@
+gallery/drishti_catalogue.js   # i10b census: gallery:field-parameters recorded after dfa4495; its 6 documents differ only by the gallery nav (five more library entries: drishti-grid-charts, -detail, -formula, -headings, -chrome, -words, -tools from the grid merges E18, E20/E35, E33 etc.); the page body is unchanged
