@@ -168,11 +168,11 @@ def test_keys_over_footers_and_the_phone(browsers):
     browsers.run(go(), timeout=120)
 
 
-def test_state_two_brings_back_the_open_groups_and_the_scroll_in_both_themes_and_on_a_phone(browsers):
+def test_state_two_brings_back_the_open_groups_and_the_scroll_with_and_without_sticky_rows(browsers):
     async def go():
-        for theme, width in (("simple", 1000), ("simple-dark", 1000), ("simple", 390)):
+        for theme, width, sticky in (("simple", 1000, 0), ("simple-dark", 1000, 0), ("simple", 390, 0), ("simple", 1000, 1), ("simple-dark", 390, 1)):
             async with browsers.page(width, 600, route=router()) as pg:
-                await opened(pg, "?sticky=0&theme=" + theme)
+                await opened(pg, "?sticky=%d&theme=%s" % (sticky, theme))
                 await pg.evaluate("() => { const g = window.__harness.grid; g.model.rowModel.setExpanded(['FX'], false); }")
                 await scroll_to(pg, 30)
                 before = await pg.evaluate("() => { const g = window.__harness.grid, s = document.querySelector('.dg-scroll'); window.__st = JSON.parse(JSON.stringify(g.getState())); return [g.model.rowCount(), s.scrollTop, window.__st.version, window.__st.open.toggled.length]; }")
