@@ -18,7 +18,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 257,453 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 257,608 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -1479,6 +1479,39 @@ Defines &lt;drishti-grid&gt; in a registry (once; the bundle does it when it loa
 | `[win]` | `Window` | the window whose HTMLElement the element extends (default: the page's) |
 
 Returns `boolean`: whether it was defined now (false: no registry, or defined already).
+
+## drishti_grid-words.js
+
+### `tr(text)`
+
+A label in the current language: its entry in the words table keyed "grid:" + the English text, else the English text.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` | the English label |
+
+Returns `string`.
+
+### `trItem(it)`
+
+A menu item, its label, heading, note and the reason it is off said in the current language (the item itself when the language is English).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `it` | `Object` | a menu item |
+
+Returns `Object`.
+
+### `directionOf(host, option)`
+
+The direction a grid reads: the option when it says ltr or rtl; else the nearest dir attribute from the element up, else the page's, else the language's.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `host` | `Element` |  |
+| `[option]` | `string` | ltr, rtl or auto |
+
+Returns `('ltr'\|'rtl')`.
 
 ## drishti_index.js
 

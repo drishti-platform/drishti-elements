@@ -1,0 +1,1 @@
+elements/drishti-designer/src/drishti_format-schema.js   # i10b canvas row 5: rules and conditional are drawn by the rules editor (drishti-designer-rules)

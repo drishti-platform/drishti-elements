@@ -1,0 +1,19 @@
+/*
+ * Drishti Elements
+ *
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+ * All rights reserved.
+ *
+ * PROPRIETARY.
+ *
+ * This file is the proprietary property of Ashutosh Sinha.
+ * Copying, use, modification or distribution of this file, via any medium,
+ * is not permitted except with the express prior written permission of the
+ * copyright holder.
+ *
+ * See the LICENSE file in the root of this repository.
+ */
+/* The harness of the rules editor: a Format pane's section drawn by the designer's Inspector over a family shaped like Rachana's; below 640 px a narrow column. */
+body { margin: 0; background: var(--d-bg); color: var(--d-ink); font-family: var(--d-font, system-ui, sans-serif); }
+.hx-main { padding: 10px; max-width: 420px; }
+#log { margin: 0 10px; font-size: 12px; color: var(--d-muted); white-space: pre-wrap; overflow-wrap: anywhere; }

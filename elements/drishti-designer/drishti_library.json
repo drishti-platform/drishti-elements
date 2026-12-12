@@ -15,8 +15,11 @@
   "css": [
     "elements/drishti-designer/drishti_designer.css"
   ],
+  "needs": [
+    "designer.control"
+  ],
   "indexOrder": 4,
   "budget": {
-    "js": 168000
+    "js": 169000
   }
 }

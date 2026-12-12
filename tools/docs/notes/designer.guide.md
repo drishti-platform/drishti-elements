@@ -13,6 +13,14 @@
 
   See the LICENSE file in the root of this repository.
 
+## The rules editor
+
+[`drishti-designer-rules`](../api/drishti-designer-rules.md) (a lazy part, since 4.0.0) is the control the Format pane draws for a format schema's `x-control: rules` and `x-control: conditional`. `formatSections(family, type, env)` gives such a property the widget `drishti-rules` (a list, not JSON text); the designer loads the part by name the first time one is drawn, so a pane with no rules property never pays for it. The value in and out is exactly the list the key holds, so a host writes it as it wrote the text: `formatChange` answers the key and the list, and an empty list removes the key. `env` is `{measures, fields, modelMeasures}`: what a rule may colour, what a colour per value may colour, and what a rule may be judged on; with none, a name is typed.
+
+- **Cards.** One card per rule, its kind (Rule, Colour scale, Icons, Colour per value) chosen on the card; changing the kind starts that kind's defaults and keeps what is coloured when it still can be. Add a rule takes the kind from the list beside it.
+- **Keyboard.** Every control is a native one. Alt+Up and Alt+Down move the rule the focus is in; Remove puts the focus on the rule that took its place, or on Add when none is left. Numbers are written when the field is left or Enter is pressed, so a Tab goes on to the next field.
+- **What is wrong** is said in words under the rule (a comparison with no value, a scale with no colour, thresholds out of order); the list is still written, as the old designer did. A rule of a kind the editor does not know, and any key it does not know, is kept as it is.
+
 ## The graph canvas
 
 [`drishti-designer-graph`](../api/drishti-designer-graph.md) (a lazy part of the designer kit, since 4.0.0) is the design surface of a graph: nodes with typed ports and directed edges. A host that designs a formation of roles, a flow of steps or a lineage uses it as the layout canvas is used for pages; it adds no second command stack and no second drag system.

@@ -1,0 +1,23 @@
+{
+  "name": "drishti-designer-rules",
+  "title": "The rules editor of a designer's Format pane: the conditional formatting a format schema holds under x-control rules and conditional, as a card per rule (a rule on a measure, a colour scale, icons, a colour per value) with Add a rule, move, remove, a preview and the words of what is wrong, and the 2.1 short form as rows; the value in and out is the JSON the key already holds (loaded only by a Format pane that draws such a key)",
+  "summary": "The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer)",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "css": [
+    "elements/drishti-designer-rules/drishti_designer-rules.css"
+  ],
+  "provides": {
+    "designer.control": [
+      "rules"
+    ]
+  },
+  "budget": {
+    "js": 40000,
+    "css": 5000
+  },
+  "indexOrder": 6,
+  "since": "4.0.0"
+}
