@@ -18,7 +18,7 @@
 
 Export of a grid II: a workbook writer with several sheets, fills, fonts, borders, merged headings and a title row, frozen panes, formulas and totals, outline levels, list validation and deflate; CSV options (separator, quoting, line ending, decimal comma, no heading); a server export hook. A lazy part loaded by the first workbook export
 
-Bundle `elements/drishti-grid-export/drishti_grid_export.js`, global `Drishti.elements.grid_export`, declarations `elements/drishti-grid-export/drishti-grid-export.d.ts`; layer 3, stability stable, since 4.0.0, bundle 21,154 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-export/drishti_grid_export.js`, global `Drishti.elements.grid_export`, declarations `elements/drishti-grid-export/drishti-grid-export.d.ts`; layer 3, stability stable, since 4.0.0, bundle 37,846 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -80,6 +80,78 @@ The table to export from a grid model (shown columns and rows as shown).
 | `model` | `{toTable: function(): Object}` |  |
 
 Returns `Object`.
+
+## drishti_print.js
+
+### `toPdf(table, o)`
+
+The table as a PDF (bytes): a page per layout page, the heading row repeated, the title, header and footer, numbers right-aligned, bold rows (groups, totals).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `Object` | toTable's answer |
+| `[o]` | `Object` | pageSetup's options |
+
+Returns `Uint8Array`.
+
+### `printHtml(table, o)`
+
+A print document for the browser's own print dialog: @page with the paper, orientation and margins, the heading row repeated on every page (thead), rows that do not split, the title, and the header and footer as page margin boxes ({page}, {pages}); numbers right-aligned, bold rows, the first column indented by the row's level.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `Object` |  |
+| `[o]` | `Object` | pageSetup's options |
+
+Returns `string`: an HTML document.
+
+### `printTable(table, o)`
+
+Prints the table with the browser's print dialog: a hidden frame holding printHtml, printed, then removed.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `Object` |  |
+| `[o]` | `Object` | pageSetup's options, and doc (the Document to print from; default the page's) |
+
+Returns `Promise&lt;{pages: number}&gt;`: when the dialog has been asked for (the page count is the PDF layout's, a guide).
+
+### `layout(table, o)`
+
+Lays a table out on pages: the same answer for the PDF and for a test. Columns are as wide as the grid's own columns (width px) or their content; a table wider than the page is shrunk to it (fit 'width', not below 40 percent, then its columns split) or split into bands of columns with the first column repeated (fit 'none').
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `table` | `Object` | toTable's answer: {columns:[{header,type,format,width}], rows, levels, bold} |
+| `[o]` | `Object` | pageSetup's options |
+
+Returns `{setup: Object, page: number[], pages: Array&lt;{band: number, from: number, to: number, cols: number[], number: number}&gt;, scale: number, widths: number[], rowHeight: number, headHeight: number, bands: number[][], bodyHeight: number}`.
+
+### `pageSetup(o)`
+
+The page setup with every default filled in and every value checked.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `[o]` | `Object` | paper (a4), orientation (portrait\|landscape; default landscape when the table is wider than tall), margins (mm: a number or {top,right,bottom,left}; default 12), fit ('width': shrink a wide table to the page; 'none': split its columns across pages with the first column repeated; or a scale 0.4..2), fontSize (pt, 8), repeatHeader (true), gridlines (true), title, header and footer ({left, center, right} with {page} {pages} {title} {date}), date, zebra (false), dir (ltr\|rtl) |
+
+Returns `Object`.
+
+### `textWidth(s, size, bold)`
+
+The width of a text in points at a font size.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `s` | `string` |  |
+| `size` | `number` |  |
+| `[bold]` | `boolean` |  |
+
+Returns `number`.
+
+### `PAPER`
+
+The paper sizes in points (portrait).
 
 ## drishti_zip.js
 

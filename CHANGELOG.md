@@ -19,6 +19,8 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 4.0.0 (unreleased)
 
+**Grid parity E44: print layout and PDF export (in the lazy part drishti-grid-export).** `model.exportPdf`, `printGrid` and `printLayout`; Export menu items PDF and Print; option `printSetup` (paper, orientation, margins, fit to the width or a scale or split into column bands, repeated heading row, gridlines, zebra, title, header and footer with page, pages, title and date, RTL). One pagination serves the PDF writer (PDF 1.4, standard fonts) and the print document (@page, repeated thead, rows that do not split).
+
 **Grid parity E39: calculated columns and cell formulas (new lazy part drishti-grid-formula).** A column's `formula` makes it a calculated column; the option `cellFormulas` makes a supplied text that begins with `=` a formula of its row (shown as its figure, edited as its text). Spreadsheet-style arithmetic over supplied values (own parser and evaluator, no `eval`, no pricing): the row's other columns, another row by id (`NOTIONAL@T7`), `SUMC`/`AVGC`/`MINC`/`MAXC`/`COUNTC` over the rows that pass the filters, 30 functions; errors are values (`#DIV/0!`, `#NAME?`, `#VALUE!`, `#CYCLE!`, `#REF!`, `#ERR!`). The pointer hub's drag now swallows only the click that ends it (the next press takes the swallower off), so a quick click after a drag is not lost.
 
 

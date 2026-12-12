@@ -326,7 +326,7 @@ function drill(v, at) {
 /**
  * Runs one of the view's actions (a toolbar button, a function key, a menu item).
  * @param {Object} v the Grid
- * @param {string} id explain, copy, copy-headers, export-csv, export-xlsx, export-report, chart, drill, group, pin-totals, pin-left, unpin, expand-all,
+ * @param {string} id explain, copy, copy-headers, export-csv, export-xlsx, export-report, export-pdf, print, chart, drill, group, pin-totals, pin-left, unpin, expand-all,
  *   collapse-all, toggle-pivot, save-view, toggle-fields
  * @param {{row: number, col: number}} [at] the cell (default: the focus)
  * @returns {*}
@@ -347,6 +347,14 @@ export function runAction(v, id, at) {
       const done = (b) => { const size = b.length === undefined ? b.size : b.length; download(v, (v.o.fileName || 'grid') + '.xlsx', b, XLSX_TYPE); v.emitView('exported', { format: 'xlsx', size: size, report: true }); v.say('Excel workbook made'); };
       (server ? m.exportOnServer(server, { format: 'xlsx', sheetName: v.o.title || 'Grid' }) : m.exportWorkbook({ sheetName: v.o.title || 'Grid', title: v.o.exportTitle, borders: true })).then(done, (e) => v.say('The workbook could not be made: ' + e.message));
       return v.say('Making the workbook');
+    }
+    case 'export-pdf': case 'print': {                                // E44: the page setup is the grid's option printSetup (paper, orientation, margins, fit, header, footer)
+      const setup = Object.assign({ title: v.o.title || v.o.exportTitle || '' }, v.o.printSetup || {}, { dir: v.o.dir || (v.doc.documentElement && v.doc.documentElement.dir === 'rtl' ? 'rtl' : 'ltr') });
+      const pdf = id === 'export-pdf';
+      (pdf ? m.exportPdf(setup).then((b) => { download(v, (v.o.fileName || 'grid') + '.pdf', b, 'application/pdf'); v.emitView('exported', { format: 'pdf', size: b.length }); v.say('PDF of the grid as shown'); })
+        : m.printGrid(Object.assign({ dialog: true, doc: v.doc }, setup)).then((r) => { v.emitView('exported', { format: 'print', pages: r.pages }); v.say('Print dialog opened'); }))
+        .catch((e) => v.say('The ' + (pdf ? 'PDF' : 'print') + ' could not be made: ' + e.message));
+      return v.say(pdf ? 'Making the PDF' : 'Preparing the print');
     }
     case 'chart': {
       const ranges = m.selection.ranges.slice(), cols = m.shownColumns(), table = { columns: [], rows: [] };
@@ -428,7 +436,7 @@ export function toolbarAction(v, act, btn) {
     return;
   }
   if (act === 'menu-export') {
-    v.menu.open([{ id: 'export-csv', label: 'CSV of the grid as shown', icon: '⤓' }, { id: 'export-xlsx', label: 'Excel: values and outline', key: 'F8' }, { id: 'export-report', label: 'Excel: styled workbook' },
+    v.menu.open([{ id: 'export-csv', label: 'CSV of the grid as shown', icon: '⤓' }, { id: 'export-xlsx', label: 'Excel: values and outline', key: 'F8' }, { id: 'export-report', label: 'Excel: styled workbook' }, { id: 'export-pdf', label: 'PDF of the grid as shown' }, { id: 'print', label: 'Print the grid' },
       { sep: true }, { id: 'copy-headers', label: 'Copy the selection with headers', key: 'Ctrl+Shift+C' }, { id: 'save-view', label: 'Save the view', key: 'F10' }],
     { anchor: btn, label: 'Export', theme: v.host, run: (id) => runAction(v, id) });
     return;

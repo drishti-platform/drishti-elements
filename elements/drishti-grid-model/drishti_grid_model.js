@@ -2220,6 +2220,9 @@
         const sheets = [t].concat(o.more || []);
         return o.deflate === false ? part.toWorkbook(sheets, o) : part.toWorkbookDeflated(sheets, o);
       }
+      async exportPdf(o) { return (await need('grid.export', 'workbook')).toPdf(this.toTable(), o); }
+      async printLayout(o) { return (await need('grid.export', 'workbook')).layout(this.toTable(), o); }
+      async printGrid(o) { const part = await need('grid.export', 'workbook'); return o && o.dialog ? part.printTable(this.toTable(), o) : part.printHtml(this.toTable(), o); }
       async exportCsvWith(o) { return (await need('grid.export', 'workbook')).toCsvWith(this.toTable(), o); }
       async exportOnServer(hook, o) { return (await need('grid.export', 'workbook')).serverExport(this, hook, o); }
       setDensity(d) {

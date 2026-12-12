@@ -300,7 +300,7 @@
         { id: 'explain', label: 'Explain this figure', key: 'E', icon: '?', disabled: !c.explain, why: c.explain ? null : 'this grid has no Explain hook' },
         { sep: true },
         { id: 'copy', label: 'Copy ' + cells, key: 'Ctrl+C', icon: '⧉' }, { id: 'copy-headers', label: 'Copy with headers', key: 'Ctrl+Shift+C' },
-        { id: 'export-csv', label: 'Export CSV (as shown)', icon: '⤓' }, { id: 'export-xlsx', label: 'Export Excel (values and outline)', key: 'F8' }, { id: 'export-report', label: 'Export Excel (styled workbook)' },
+        { id: 'export-csv', label: 'Export CSV (as shown)', icon: '⤓' }, { id: 'export-xlsx', label: 'Export Excel (values and outline)', key: 'F8' }, { id: 'export-report', label: 'Export Excel (styled workbook)' }, { id: 'export-pdf', label: 'Export PDF (as shown)' }, { id: 'print', label: 'Print' },
         { sep: true },
         { id: 'chart', label: 'Chart this range', key: 'F7', icon: '▤' },
         { id: 'drill', label: 'Show the rows behind it', key: 'F9', icon: '≡', disabled: !c.drill, why: c.drill ? null : 'no rows behind this cell' },
@@ -677,6 +677,14 @@
           (server ? m.exportOnServer(server, { format: 'xlsx', sheetName: v.o.title || 'Grid' }) : m.exportWorkbook({ sheetName: v.o.title || 'Grid', title: v.o.exportTitle, borders: true })).then(done, (e) => v.say('The workbook could not be made: ' + e.message));
           return v.say('Making the workbook');
         }
+        case 'export-pdf': case 'print': {                                // E44: the page setup is the grid's option printSetup (paper, orientation, margins, fit, header, footer)
+          const setup = Object.assign({ title: v.o.title || v.o.exportTitle || '' }, v.o.printSetup || {}, { dir: v.o.dir || (v.doc.documentElement && v.doc.documentElement.dir === 'rtl' ? 'rtl' : 'ltr') });
+          const pdf = id === 'export-pdf';
+          (pdf ? m.exportPdf(setup).then((b) => { download(v, (v.o.fileName || 'grid') + '.pdf', b, 'application/pdf'); v.emitView('exported', { format: 'pdf', size: b.length }); v.say('PDF of the grid as shown'); })
+            : m.printGrid(Object.assign({ dialog: true, doc: v.doc }, setup)).then((r) => { v.emitView('exported', { format: 'print', pages: r.pages }); v.say('Print dialog opened'); }))
+            .catch((e) => v.say('The ' + (pdf ? 'PDF' : 'print') + ' could not be made: ' + e.message));
+          return v.say(pdf ? 'Making the PDF' : 'Preparing the print');
+        }
         case 'chart': {
           const ranges = m.selection.ranges.slice(), cols = m.shownColumns(), table = { columns: [], rows: [] };
           if (ranges.length) {
@@ -749,7 +757,7 @@
         return;
       }
       if (act === 'menu-export') {
-        v.menu.open([{ id: 'export-csv', label: 'CSV of the grid as shown', icon: '⤓' }, { id: 'export-xlsx', label: 'Excel: values and outline', key: 'F8' }, { id: 'export-report', label: 'Excel: styled workbook' },
+        v.menu.open([{ id: 'export-csv', label: 'CSV of the grid as shown', icon: '⤓' }, { id: 'export-xlsx', label: 'Excel: values and outline', key: 'F8' }, { id: 'export-report', label: 'Excel: styled workbook' }, { id: 'export-pdf', label: 'PDF of the grid as shown' }, { id: 'print', label: 'Print the grid' },
           { sep: true }, { id: 'copy-headers', label: 'Copy the selection with headers', key: 'Ctrl+Shift+C' }, { id: 'save-view', label: 'Save the view', key: 'F10' }],
         { anchor: btn, label: 'Export', theme: v.host, run: (id) => runAction(v, id) });
         return;
