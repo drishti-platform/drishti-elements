@@ -152,7 +152,7 @@
   }
  },
  "gallery:grid-cells:docs:api": {
-  "box": "864be59f5efd565d8043cd9270d2f15ea75b3178f604a0bff743a13d5f647b7a",
+  "box": "95f6f4013f7bd643368b57615135fe50bd4e8f669041a1a79fa6c6e73a7c9060",
   "classes": {
    "di": 1,
    "di-btn-bare": 112,
@@ -199,7 +199,7 @@
    "gx-type": 3,
    "gx-ver": 14
   },
-  "dom": "940d974998c5a0b29f4c88607f0a29f8066475c83c6ac4a811fe02b836e01766",
+  "dom": "0f90702a8e85110d6e5e46386869f8449fa3d9dfdd31ccec5d67bbd0eb83992d",
   "nodes": 480,
   "style": "e799074af0827e1600581ab0c87a25f3a4cf2126fb2b2a5e412b18462f00acb6",
   "tags": {
