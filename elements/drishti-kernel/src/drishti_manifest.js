@@ -71,7 +71,7 @@ export const MANIFEST = Object.freeze(expand({
     "drishti-maps": {"requires": ["drishti-kernel", "drishti-visual", "drishti-chart-panels"]},
     "drishti-graph-core": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-inputs-core"], "css": ["elements/drishti-graph-core/drishti_graph-core.css"], "needs": ["graph.panel"]},
     "drishti-graph-table": {"requires": ["drishti-kernel", "drishti-graph-core", "drishti-grid-model", "drishti-grid-view"], "provides": {"graph.panel": ["tables"]}},
-    "drishti-grid-chrome": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model"], "css": ["elements/drishti-grid-chrome/drishti_grid-chrome.css"], "provides": {"grid.chrome": ["sidebar", "extras"]}},
+    "drishti-grid-chrome": {"requires": ["drishti-kernel", "drishti-values", "drishti-grid-model"], "css": ["elements/drishti-grid-chrome/drishti_grid-chrome.css"], "provides": {"grid.chrome": ["sidebar", "extras", "rowdrag"]}},
     "drishti-events-core": {"requires": ["drishti-kernel", "drishti-values"], "css": ["elements/drishti-events-core/drishti_events-core.css"], "needs": ["events.part"]},
     "drishti-events-inspector": {"requires": ["drishti-kernel", "drishti-visual", "drishti-events-core"], "css": ["elements/drishti-events-inspector/drishti_events-inspector.css"], "uses": ["drishti-grid-view"], "provides": {"events.part": ["inspector"]}},
     "drishti-events-link": {"requires": ["drishti-kernel", "drishti-values", "drishti-events-core"], "parts": {"worker": {"file": "drishti-events-link/drishti_events-worker.js", "css": []}}},

@@ -16,3 +16,6 @@
 html, body { height: 100%; margin: 0; }
 #stage { height: 100vh; display: flex; }
 #stage drishti-grid { flex: 1; min-width: 0; }
+#stage:has(#zone) { flex-direction: column; }
+#stage:has(#zone) drishti-grid { flex: 1 1 0; min-height: 0; }
+#zone { flex: none; height: 40px; border: 1px dashed currentColor; display: flex; align-items: center; justify-content: center; }
