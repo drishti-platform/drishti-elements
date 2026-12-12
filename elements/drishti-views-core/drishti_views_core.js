@@ -141,6 +141,7 @@
       layoutTabular: 'Tabular',
       layoutLabel: 'Row layout',
       total: 'Total',
+      measure: 'Measure',
       tooDeep: 'Panels nest at most four deep',
       dataTable: 'Data table',
       noDataset: 'The dataset "{name}" is not in this view',
