@@ -40,6 +40,7 @@ Use it for rows and columns: virtual scrolling, pivot, tree data, editing with u
 | [`drishti-grid-detail`](../api/drishti-grid-detail.md) | Master-detail panels of a grid (a lazy part) |
 | [`drishti-grid-headings`](../api/drishti-grid-headings.md) | Heading drag, pin zones, group well, locks and keys of a grid (a lazy part) |
 | [`drishti-grid-chrome`](../api/drishti-grid-chrome.md) | Side bar, status panels, menu items, overlays, tooltips and cell notes of a grid (a lazy part) |
+| [`drishti-grid-tools`](../api/drishti-grid-tools.md) | Find, batch bar, set filter and advanced filter of a grid (a lazy part) |
 
 Each library's layer, size and requirements are in [LIBRARIES.md](../LIBRARIES.md); every public name, with its words, is on the library's page and in the [searchable reference](../../gallery/drishti_reference.html).
 
@@ -120,6 +121,10 @@ The lazy part `drishti-grid-chrome` draws what surrounds the rows. `sideBar: tru
 `rowDrag: true` (the lazy part `drishti-grid-chrome`) puts a grip at the left of each row. Drag a row, or, when it is selected, all the selected rows (`multi`, on by default), to a place in the same grid (a line shows before or after the row under the pointer), to another grid with the same `rowDrag.group` (`mode: 'move'` or `'copy'`; rows whose id the other grid already has are left out and said), onto the host's `dropZone` (an element or a selector; `onDrop({ rows, ids, zone })` takes them) or, in a tree of rows that name their parent (`parentIdField`), onto the middle of a row to make the moved rows its children. A row never becomes a child of itself or of its own descendants, and a reorder of a sorted or grouped list is refused in words ("Clear the sort to put rows in a new order"). The part changes the rows the grid owns (`managed`, on by default); with `managed: false`, or on server rows, the host does it from `rowsDropped` and `canDrop({ rows, target, where, to })`. Ctrl+Alt+Up and Down move the focused row (or the selected rows) one place and the focus follows. Events (view events): `rowsMoved`, `rowsDropped`. A grip is a target a finger can use on a phone; the rest of the row scrolls as always.
 
 `pinRows: true` adds **Pin the row to the top** and **Pin the row to the bottom** to the cell menu (the row's data is copied into `pinnedTopRows` / `pinnedBottomRows`, and it stays in view as the rows scroll) and **Unpin the row** to a pinned row's context menu; `grid.pinRow(rowId, 'top' | 'bottom' | null)` does the same by code.
+
+### Row spanning
+
+A column's `rowSpan` (a number, a function `(row, index) => n`, or data `{ when: rule, span: n }`) makes the cell of a row take the `n - 1` rows after it in the same column: it is drawn as one tall cell and the cells it covers are hidden. The lazy part `drishti-grid-tools` draws it after the rows are painted, so the values, the sort, the selection and the export are the rows' own; the rows must keep one height. A span that starts above the rows in view goes on from the first row in view, with the words of its first row. This is the E34 row spanning; a column's `colSpan` is the other direction.
 
 ### Export
 

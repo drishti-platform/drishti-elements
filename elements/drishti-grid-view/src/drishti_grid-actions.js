@@ -27,8 +27,6 @@ import { columnMenuItems, cellMenuItems, FUNCTION_KEYS, parseCondition, parseVal
 import { LAYOUTS, DENSITIES } from '../../drishti-grid-model/src/drishti_index.js';
 import { openDialog, h, url as drishtiUrl, copyText, need, provided } from '../../drishti-kernel/src/drishti_index.js';
 import { editorOf } from '../../drishti-grid-model/src/drishti_index.js';
-import { openAdvancedFilter } from './drishti_grid-advanced.js';
-import { openSetFilter } from './drishti_grid-setfilter.js';
 
 /**
  * A key on the grid: the view's own keys first, then the engine's navigator; the focus scrolled into view.
@@ -195,7 +193,7 @@ function columnAction(v, c, id, val, anchor) {
     } });
     return;
   }
-  if (id === 'member-filter') { openSetFilter(v, col, anchor); return; }
+  if (id === 'member-filter') { v.tool('setfilter', (p) => p.openSetFilter(v, col, anchor)); return; }
   if (id === 'filter-in' || id === 'filter-not-in') { listMenu(v, col, anchor, id === 'filter-in'); return; }
   if (id === 'list-has' || id === 'list-any' || id === 'list-all') {              // a list column: contains, any of, all of (values separated by commas)
     const op = id === 'list-has' ? 'has' : id === 'list-any' ? 'anyOf' : 'allOf';
@@ -337,8 +335,8 @@ export function runAction(v, id, at) {
   const m = v.model, f = at || m.navigator.focus;
   const col = f ? m.shownColumns()[f.col] : null;
   switch (id) {
-    case 'advanced-filter': return m.pivotMode ? v.say('The advanced filter is for a list of records') : openAdvancedFilter(v);
-    case 'find': return v.find ? v.find.open() : v.say('Find in the grid is not on (option findInGrid)');
+    case 'advanced-filter': return m.pivotMode ? v.say('The advanced filter is for a list of records') : v.tool('advanced', (p) => p.openAdvancedFilter(v));
+    case 'find': return v.find ? v.find.open() : v.o.findInGrid ? v.tool('find', () => v.find && v.find.open()) : v.say('Find in the grid is not on (option findInGrid)');
     case 'explain': return f ? v.explain(f.row, f.col) : v.say('Select a figure first');
     case 'copy': case 'copy-headers': return copied(v, m.copy({ headers: id === 'copy-headers' }), id === 'copy-headers', htmlOf(v, { headers: id === 'copy-headers' }));
     case 'cut': return cutCells(v);

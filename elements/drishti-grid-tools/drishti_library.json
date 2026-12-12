@@ -1,0 +1,27 @@
+{
+  "name": "drishti-grid-tools",
+  "title": "The grid's optional tools, moved out of the view: find in the grid, the batch editing bar, the set filter panel and the advanced filter builder; a lazy part the grid asks for the first time each is used",
+  "summary": "Find, batch bar, set filter and advanced filter of a grid (a lazy part)",
+  "requires": [
+    "drishti-kernel",
+    "drishti-grid-model"
+  ],
+  "css": [
+    "elements/drishti-grid-tools/drishti_grid-tools.css"
+  ],
+  "budget": {
+    "js": 29500
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 8,
+  "provides": {
+    "grid.tools": [
+      "find",
+      "batch",
+      "setfilter",
+      "advanced",
+      "spans"
+    ]
+  },
+  "since": "4.0.0"
+}

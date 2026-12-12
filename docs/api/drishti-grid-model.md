@@ -3038,6 +3038,7 @@ A row as the grid sees it at a display index.
 | `[tooltip]` | `(string\|function(*, Object): ?string)` | the words a cell shows on hover or focus (a function of the value and the row), as a tooltip |
 | `[tooltipField]` | `string` | a field of the row whose value is the cell's tooltip |
 | `[headerTooltip]` | `string` | the words the heading shows on hover |
+| `[rowSpan]` | `(number\|Function\|{when: (Object\|Array\|Function), span: number})` | the rows a cell takes (itself and those after it in the same column; the cells it covers are hidden): a number, a function of the record and its place, or data {when: rule, span: n}; the rows keep one height (the lazy part drishti-grid-tools) |
 | `[description]` | `string` | words for the field list |
 | `[role]` | `('field'\|'measure')` | the field pickers' group: a field to group or filter by, or a measure (default: a column with a server measure that cannot group rows is a measure) |
 | `[folder]` | `string` | its display folder in the pickers and the Fields pane (VaR, Contribution, Limits) |

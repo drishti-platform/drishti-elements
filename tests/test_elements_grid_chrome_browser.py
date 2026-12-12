@@ -345,3 +345,27 @@ def test_a_row_is_pinned_and_unpinned_from_the_menu_in_both_themes(browsers):
                 await pg.wait_for_function("() => document.querySelectorAll('.dg-row.dg-pinned-bottom').length === 0")
                 assert pg.errors == [], pg.errors
     browsers.run(go(), timeout=180)
+
+
+def test_a_cell_takes_the_rows_below_it_and_a_span_cut_by_the_scroll_is_continued(browsers):
+    async def go():
+        for theme, width in (("simple", 1000), ("simple-dark", 1000), ("simple", 390)):
+            async with browsers.page(width, 600, route=router()) as pg:
+                await opened(pg, "?feature=spans&theme=" + theme)
+                await pg.wait_for_function("() => document.querySelector('.dg-cell.dg-rspan')")
+                first = await pg.evaluate("() => { const e = document.querySelector('.dg-cell[data-r=\\'0\\'][data-c=\\'1\\']'), r = e.getBoundingClientRect(); const rh = %s.viewport.rowHeight; return [e.classList.contains('dg-rspan'), Math.round(r.height), rh, document.querySelector('.dg-cell[data-r=\\'1\\'][data-c=\\'1\\']').classList.contains('dg-rspanned'), document.querySelector('.dg-cell[data-r=\\'2\\'][data-c=\\'1\\']').classList.contains('dg-rspanned'), document.querySelector('.dg-cell[data-r=\\'3\\'][data-c=\\'1\\']').classList.contains('dg-rspan')]; }" % M)
+                assert first[0] and abs(first[1] - 3 * first[2]) <= 2 and first[3] and first[4] and first[5], first
+                # scrolled so the first row drawn is inside a span that began above it: the span goes on from that row with the words of its first row
+                seen = False
+                for target in range(30, 44):
+                    await pg.evaluate("(t) => { document.querySelector('.dg-scroll').scrollTop = %s.viewport.rowTop(t); }" % M, target)
+                    await pg.evaluate(SETTLE)
+                    info = await pg.evaluate("() => { const rows = Array.from(document.querySelectorAll('.dg-rows > .dg-row')).map((e) => e._dgRow), f = Math.min.apply(null, rows), e = document.querySelector('.dg-cell[data-r=\\'' + f + '\\'][data-c=\\'1\\']'); return [f, e.classList.contains('dg-rspan'), e.textContent]; }")
+                    f = info[0]
+                    if f % 20 <= 18 and (f % 20) % 3 != 0:
+                        assert info[1] and info[2].strip() == "Rates" or info[2].strip() in ("FX", "Credit"), info
+                        seen = True
+                        break
+                assert seen
+                assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=180)
