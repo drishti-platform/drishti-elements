@@ -95,7 +95,7 @@ test('a phone: a grid pins its first column; a pivot keeps its row headings and 
 test('the column menu: sort, filters, aggregation (a non-additive one says the server computes it), hide, autosize, pin, Explain', () => {
   const ids = (items) => items.filter((x) => x.id).map((x) => x.id);
   const grid = G.columnMenuItems({ header: 'Desk', pivot: false, sort: 'asc', numeric: false, additive: true, explain: true });
-  assert.deepEqual(ids(grid), ['sort-desc', 'sort-asc', 'sort-clear', 'member-filter', 'clear-filter', 'hide', 'show-all', 'autosize', 'autosize-all', 'pin-left', 'pin-right', 'unpin', 'explain-column']);
+  assert.deepEqual(ids(grid), ['sort-desc', 'sort-asc', 'sort-clear', 'member-filter', 'filter-in', 'filter-not-in', 'clear-filter', 'hide', 'show-all', 'autosize', 'autosize-all', 'pin-left', 'pin-right', 'unpin', 'explain-column']);
   assert.equal(grid.find((x) => x.id === 'sort-asc').checked, true);
   assert.equal(grid.find((x) => x.id === 'unpin').disabled, true);
   const aggs = G.VALUE_FUNCS.map((f) => ({ name: f, label: G.aggFunc(f).label }));
@@ -186,4 +186,18 @@ test('the view\'s events are their own names; the bundle carries the visual laye
   assert.match(B.version, /^\d+\.\d+\.\d+(-rc\.\d+|-SNAPSHOT|-dev)?$/);
   ['Grid', 'GridBase', 'defineGridElement', 'headerSpans', 'parseCommand', 'FlashTracker', 'renderExplain', 'Menu'].forEach((n) => assert.equal(typeof B[n], 'function', n));
   assert.throws(() => new B.Grid(null, {}), /needs an element/);
+});
+
+test('an "is in a list" filter reads a pasted column or a line of values, once each, in the order written', () => {
+  assert.deepEqual(G.parseValueList('A, B;C\tD\r\nE\n\nA'), ['A', 'B', 'C', 'D', 'E']);
+  assert.deepEqual(G.parseValueList(' US Treasury ,  "Smith, J" , "say ""hi"""'), ['US Treasury', 'Smith, J', 'say "hi"']);
+  assert.deepEqual(G.parseValueList('"  keep  "'), ['  keep  '], 'a quoted value keeps its spaces');
+  assert.deepEqual(G.parseValueList(''), []);
+  assert.deepEqual(G.parseValueList(null), []);
+  assert.deepEqual(G.parseValueList(' , ;\n'), []);
+  const list = (pivot, numeric) => G.columnMenuItems({ header: 'Desk', pivot: pivot, numeric: numeric, additive: true }).filter((x) => x.id && x.id.indexOf('filter-') === 0).map((x) => x.id);
+  assert.deepEqual(list(false, false), ['filter-in', 'filter-not-in'], 'a text column');
+  assert.deepEqual(list(false, true), ['filter-in', 'filter-not-in'], 'a number column (ids)');
+  assert.deepEqual(list(true, false), [], 'the pivot has its own wells');
+  assert.deepEqual(G.columnMenuItems({ header: 'Tags', list: true, additive: true }).filter((x) => x.id && x.id.indexOf('filter-') === 0), [], 'a list column has contains / any of / all of');
 });
