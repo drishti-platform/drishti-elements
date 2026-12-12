@@ -26,7 +26,7 @@
     if (theme) { document.documentElement.setAttribute('data-theme', theme); }
     var env = q.get('bare') ? {} : { measures: ['MTM', 'Notional', 'Delta'], fields: ['DESK', 'CCY'], modelMeasures: ['MTM', 'Notional', 'Delta', 'Vega'] };
     if (q.get('format')) { h.format = JSON.parse(q.get('format')); }
-    env.format = h.format;                      // as Rachana Studio gives it: the short form is drawn only when the Sutra already has it
+    env.format = h.format; env.stateKey = 'harness';                      // as Rachana Studio gives it: the short form is drawn only when the Sutra already has it
     var sec = K.formatSections(family, 'matrix', env)[0], log = document.getElementById('log');
     var insp = new K.Inspector(document.getElementById('pane'), { schemaFor: function () { return sec.schema; }, valuesFor: function () { return K.formatValues(h.format, sec); }, empty: '', head: function () { return []; }, readOnly: !!q.get('ro') });
     insp.show(['p1']);
