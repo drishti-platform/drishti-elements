@@ -1,0 +1,20 @@
+{
+  "name": "drishti-designer-graph",
+  "title": "The graph canvas of a designer: nodes with typed ports and directed edges over a node and edge document, on the designer's own command stack, selection and drag hub (connect by drag or by keyboard, delete and reconnect edges, multi-select and align, auto layout by the graph layouts, validation markers keyed by id, outline sync, a minimap), and path-addressed operations a host patches the YAML text with (loaded only by a page that draws a graph)",
+  "summary": "Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer)",
+  "entry": "src/drishti_graph-entry.js",
+  "requires": [
+    "drishti-kernel",
+    "drishti-designer",
+    "drishti-graph-core"
+  ],
+  "css": [
+    "elements/drishti-designer-graph/drishti_designer-graph.css"
+  ],
+  "budget": {
+    "js": 58000,
+    "css": 8000
+  },
+  "indexOrder": 5,
+  "since": "3.9.0"
+}
