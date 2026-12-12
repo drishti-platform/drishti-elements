@@ -1,0 +1,68 @@
+/*
+ * Drishti Elements
+ *
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+ * All rights reserved.
+ *
+ * PROPRIETARY.
+ *
+ * This file is the proprietary property of Ashutosh Sinha.
+ * Copying, use, modification or distribution of this file, via any medium,
+ * is not permitted except with the express prior written permission of the
+ * copyright holder.
+ *
+ * See the LICENSE file in the root of this repository.
+ */
+/* Grid parity E09 (the slice): sticky group rows. stickyChain gives the group rows above a row, outermost first, from the grid's own rows; nothing is
+   summed by it (a group's figure is the one the row model holds). */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as G from '../../elements/drishti-grid/src/drishti_index.js';
+import * as K from '../../elements/drishti-kernel/src/drishti_index.js';
+import * as P from '../../elements/drishti-grid-groups/src/drishti_index.js';
+
+const rows = [];
+['A', 'B'].forEach((d) => ['x', 'y'].forEach((b) => { for (let t = 1; t <= 3; t++) { rows.push({ id: d + b + t, desk: d, book: d + b, qty: t }); } }));
+const cols = () => new G.ColumnModel([{ field: 'id' }, { field: 'desk' }, { field: 'book' }, { field: 'qty', type: 'number', aggFunc: 'sum' }]);
+const model = () => { const m = G.rowModelFor({ rows: rows, getRowId: (r) => r.id }, cols()); m.setGroupBy(['desk', 'book']); m.expandToLevel(2); return m; };
+
+test('the part registers itself under grid.band', () => {
+  assert.equal(K.provided('grid.band', 'groups').stickyChain, P.stickyChain);
+});
+
+test('a leaf below two levels has both group rows above it, outermost first', () => {
+  const m = model();
+  const kinds = []; for (let i = 0; i < m.rowCount(); i++) { const x = m.rowAt(i); kinds.push(x.kind[0] + x.depth); }
+  assert.equal(kinds.slice(0, 5).join(','), 'g0,g1,l2,l2,l2');
+  assert.deepEqual(P.stickyChain(m, 3), [0, 1]);
+  assert.deepEqual(P.stickyChain(m, 4), [0, 1]);
+});
+
+test('a group row has only the levels above it; a top-level group and a missing row have none', () => {
+  const m = model();
+  assert.deepEqual(P.stickyChain(m, 5), [0], 'the second book (level 1): its desk');
+  assert.deepEqual(P.stickyChain(m, 0), []);
+  assert.deepEqual(P.stickyChain(m, -1), []);
+  assert.deepEqual(P.stickyChain(m, 9999), []);
+});
+
+test('the chain follows the open state: a closed first book leaves the desk and the next book', () => {
+  const m = model();
+  m.setExpanded(['A', 'Ax'], false);
+  assert.equal(m.rowAt(2).kind, 'group');
+  assert.deepEqual(P.stickyChain(m, 3), [0, 2]);
+});
+
+test('the chain reads rows only: the figures are the model\'s, none is made here', () => {
+  const m = model();
+  const seen = []; const rowAt = m.rowAt.bind(m);
+  const spy = { rowAt: (i) => { seen.push(i); return rowAt(i); } };
+  P.stickyChain(spy, 4);
+  assert.ok(seen.every((i) => i <= 4));
+  assert.equal(m.rowAt(1).aggregates.qty, 6, 'the group figure is the row model\'s');
+});
+
+test('the look-back is bounded', () => {
+  const big = { rowAt: () => ({ kind: 'leaf', depth: 1 }) };
+  assert.deepEqual(P.stickyChain(big, 50000, 100), []);
+});
