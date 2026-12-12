@@ -344,9 +344,9 @@
       const xf = spec.wells.axis[0], yf = spec.wells.legend[0], m = spec.wells.values[0];
       const xi = tb.at(xf), yi = tb.at(yf), mi = tb.at(m);
       if (!tb.rows.length) { return empty(); }
-      const xs = [], ys = [];
-      tb.rows.forEach((r) => { if (xs.indexOf(String(r[xi])) < 0) { xs.push(String(r[xi])); } if (ys.indexOf(String(r[yi])) < 0) { ys.push(String(r[yi])); } });
-      const vals = tb.rows.map((r) => [xs.indexOf(String(r[xi])), ys.indexOf(String(r[yi])), r[mi]]);
+      const xs = [], ys = [], rowOf = (r) => (yi >= 0 ? String(r[yi]) : '');            // without a second field the grid is one row
+      tb.rows.forEach((r) => { if (xs.indexOf(String(r[xi])) < 0) { xs.push(String(r[xi])); } if (ys.indexOf(rowOf(r)) < 0) { ys.push(rowOf(r)); } });
+      const vals = tb.rows.map((r) => [xs.indexOf(String(r[xi])), ys.indexOf(rowOf(r)), r[mi]]);
       const nums = vals.map((v) => v[2]).filter((v) => typeof v === 'number');
       const t = env.t;
       const option = reportBase(spec, env, {
@@ -363,26 +363,31 @@
     }
     function scatter(spec, res, env) {
       const tb = reportTable(res);
-      const d = spec.wells.details[0], xm = spec.wells.x[0], ym = spec.wells.y[0], sm = (spec.wells.size || [])[0];
+      const d = (spec.wells.details || [])[0], xm = spec.wells.x[0], ym = spec.wells.y[0], sm = (spec.wells.size || [])[0], gm = (spec.wells.legend || [])[0];
       if (!tb.rows.length) { return empty(); }
-      const di = tb.at(d), xi = tb.at(xm), yi = tb.at(ym), si = sm ? tb.at(sm) : -1;
+      const di = d ? tb.at(d) : -1, xi = tb.at(xm), yi = tb.at(ym), si = sm ? tb.at(sm) : -1, gi = gm ? tb.at(gm) : -1;
       const sizes = si >= 0 ? tb.rows.map((r) => Math.abs(Number(r[si]) || 0)) : [];
       const maxS = Math.max(1, ...sizes);
       const t = env.t;
       const fx = (v) => env.fmt(v, env.numFmt(xm)), fy = (v) => env.fmt(v, env.numFmt(ym));
-      const data = tb.rows.map((r) => ({ name: String(r[di]), value: [r[xi], r[yi]], symbolSize: si >= 0 ? 8 + 28 * Math.sqrt(Math.abs(Number(r[si]) || 0) / maxS) : 10 }));
+      const nameOf = (r, n) => (di >= 0 ? String(r[di]) : gi >= 0 ? String(r[gi]) : String(n + 1));
+      const groups = [];                                                  // `by`: one series, one palette colour per member, in the order they come
+      if (gi >= 0) { tb.rows.forEach((r) => { if (groups.indexOf(String(r[gi])) < 0) { groups.push(String(r[gi])); } }); }
+      const point = (r, n) => ({ name: nameOf(r, n), value: [r[xi], r[yi]], symbolSize: si >= 0 ? 8 + 28 * Math.sqrt(Math.abs(Number(r[si]) || 0) / maxS) : 10 });
       const lab = { formatter: (v) => env.compact(v), color: t.muted, fontSize: 10 };
+      const series = gi < 0 ? [{ type: 'scatter', data: tb.rows.map(point), itemStyle: { color: env.palette[0], opacity: 0.8 } }]
+        : groups.map((g, k) => ({ type: 'scatter', name: g, data: tb.rows.filter((r) => String(r[gi]) === g).map(point), itemStyle: { color: env.palette[k % env.palette.length], opacity: 0.8 } }));
       const option = reportBase(spec, env, {
-        legend: false, extra: {
+        legend: groups.length > 1, extra: {
           xAxis: Object.assign({ type: 'value', name: xm, nameLocation: 'middle', nameGap: 26 }, reportAxis(t), { axisLabel: lab }),
           yAxis: Object.assign({ type: 'value', name: ym }, reportAxis(t), { axisLabel: lab }),
-          grid: { left: 8, right: 16, top: 24, bottom: 34, containLabel: true },
+          grid: { left: 8, right: 16, top: 24, bottom: groups.length > 1 ? 56 : 34, containLabel: true },
           tooltip: Object.assign(tipOf(spec, env), { formatter: (p) => p.name + '\n' + xm + ': ' + fx(p.value[0]) + '\n' + ym + ': ' + fy(p.value[1]) }),
-          series: [{ type: 'scatter', data, itemStyle: { color: env.palette[0], opacity: 0.8 } }]
+          series: series
         }
       });
-      const items = tb.rows.map((r) => ({ value: r[di], label: String(r[di]), text: String(r[di]) + ': ' + fx(r[xi]) + ', ' + fy(r[yi]) }));
-      return { option, marks: { field: d, items, byName: (n) => items.find((q) => q.label === n) } };
+      const items = tb.rows.map((r, n) => ({ value: di >= 0 ? r[di] : nameOf(r, n), label: nameOf(r, n), text: nameOf(r, n) + ': ' + fx(r[xi]) + ', ' + fy(r[yi]) }));
+      return { option, marks: { field: d || gm || null, items, byName: (n) => items.find((q) => q.label === n) } };
     }
     function gauge(spec, res, env) {
       const tb = reportTable(res);
@@ -992,12 +997,23 @@
     var isMasked = __lib("drishti-values").isMasked;
     var reportOption = __m["src/drishti_chart-report-kinds.js"].reportOption;
     var drawBuilt = __m["src/drishti_chart-report.js"].drawBuilt;
-    const PANEL_REPORT_TYPES = Object.freeze(['bar', 'line', 'area', 'pie', 'donut', 'heatmap', 'combo', 'funnel', 'box', 'calendar']);
+    const PANEL_REPORT_TYPES = Object.freeze(['bar', 'line', 'area', 'pie', 'donut', 'heatmap', 'combo', 'funnel', 'box', 'calendar', 'histogram', 'scatter']);
     const list = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
     const field = (m) => (m && typeof m === 'object' ? m.field : m);
+    function histogramRows(rows, field, n) {
+      if (rows.length && rows[0] && 'bin' in rows[0] && 'count' in rows[0]) { return rows; }
+      const xs = rows.map((r) => r[field]).filter((v) => typeof v === 'number' && isFinite(v));
+      if (!xs.length) { return []; }
+      let lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
+      if (hi === lo) { lo -= 0.5; hi += 0.5; }
+      const k = n > 0 ? Math.round(n) : 20, w = (hi - lo) / k, out = [];
+      for (let i = 0; i < k; i++) { const a = lo + i * w, b = i === k - 1 ? hi : lo + (i + 1) * w; out.push({ bin: a + ' to ' + b, from: a, to: b, count: 0 }); }
+      xs.forEach((v) => { out[Math.min(k - 1, Math.floor((v - lo) / w))].count++; });
+      return out;
+    }
     function viaReport(d) {
       const t = d.type || 'bar';
-      return PANEL_REPORT_TYPES.indexOf(t) >= 0 && (t !== 'heatmap' || !!d.by) && list(d.y).length > 0;
+      return PANEL_REPORT_TYPES.indexOf(t) >= 0 && list(d.y).length > 0;
     }
     function reportType(d) {
       const t = d.type || 'bar';
@@ -1008,10 +1024,14 @@
       const type = d.type || 'bar', y = list(d.y).map(field).filter(Boolean), second = list(d.secondary).map(field).filter(Boolean);
       const values = type === 'box' ? [y[2] || y[0]] : type === 'funnel' || type === 'calendar' ? y.slice(0, 1) : y;
       const wells = { axis: d.x ? [d.x] : [], legend: d.by && type !== 'funnel' ? [d.by] : [], values, split: d.split ? [d.split] : [], secondary: type === 'combo' ? second : [] };
+      if (type === 'scatter') { Object.assign(wells, { x: d.x ? [d.x] : [], y: y.slice(0, 1), details: [], size: y[1] ? [y[1]] : [] }); }
+      const held = [];                                                    // a histogram's figure the viewer may not see: the note says so (the rows hold no number)
+      if (type === 'histogram') { if (rows.length && rows.every((r) => isMasked(r[y[0]]))) { held.push(rows[0][y[0]]); } rows = histogramRows(rows, y[0], d.bins); }
       const names = [];
       const add = (n) => { if (n && names.indexOf(n) < 0) { names.push(n); } };
       [d.x, d.by, d.split].forEach(add);
-      (type === 'box' ? y.slice(0, 5) : values.concat(wells.secondary)).forEach(add);
+      (type === 'box' ? y.slice(0, 5) : type === 'histogram' ? ['bin', 'count', 'from', 'to'].concat(values) : values.concat(wells.secondary)).forEach(add);
+      if (type === 'scatter') { wells.size.forEach(add); }
       [d.highlight, d.toneBy, d.selected].forEach(add);
       const at = (n) => names.indexOf(n);
       const masked = new Set(), reasons = {};
@@ -1020,6 +1040,7 @@
         if (isMasked(v)) { masked.add(n); if (v.reason) { reasons[n] = v.reason; } return null; }
         return v === undefined ? null : v;
       }));
+      if (held.length) { masked.add(y[0]); if (held[0].reason) { reasons[y[0]] = held[0].reason; } }
       const meta = masked.size ? { masked: Array.from(masked), maskReasons: reasons } : {};
       const res = { columns: names.map((n) => ({ name: n })), rows: table, meta };
       if (d.highlight && at(d.highlight) >= 0 && values.length) {              // the part of the first figure that belongs to the linked selection, over the faded whole
@@ -1045,7 +1066,7 @@
       const built = reportOption(v.spec, v.res, e);
       return built ? drawBuilt(host, v.spec, built, e) : null;
     }
-    return { "PANEL_REPORT_TYPES": PANEL_REPORT_TYPES, "viaReport": viaReport, "panelVisual": panelVisual, "panelOption": panelOption, "drawPanel": drawPanel };
+    return { "PANEL_REPORT_TYPES": PANEL_REPORT_TYPES, "histogramRows": histogramRows, "viaReport": viaReport, "panelVisual": panelVisual, "panelOption": panelOption, "drawPanel": drawPanel };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

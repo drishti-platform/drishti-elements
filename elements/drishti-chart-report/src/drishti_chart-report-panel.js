@@ -26,20 +26,40 @@ import { isMasked } from '../../drishti-values/src/drishti_index.js';
 import { reportOption } from './drishti_chart-report-kinds.js';
 import { drawBuilt } from './drishti_chart-report.js';
 
-/** The DataChart types the report part draws (histogram and scatter keep drishti-chart's own kinds: their marks are laid out from the rows' points). */
-export const PANEL_REPORT_TYPES = Object.freeze(['bar', 'line', 'area', 'pie', 'donut', 'heatmap', 'combo', 'funnel', 'box', 'calendar']);
+/** The DataChart types the report part draws: every one of the schema's (the one option builder). */
+export const PANEL_REPORT_TYPES = Object.freeze(['bar', 'line', 'area', 'pie', 'donut', 'heatmap', 'combo', 'funnel', 'box', 'calendar', 'histogram', 'scatter']);
 
 const list = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
 const field = (m) => (m && typeof m === 'object' ? m.field : m);
 
 /**
- * Whether the report part draws a chart panel (its type, and for a heatmap its second field).
+ * The bins of a histogram: equal widths from the smallest value to the largest (the 1.1 arrangement; `bins` default 20), as the columns the report histogram reads
+ * (bin, count, from, to). Rows that already carry `bin` and `count` are the server's bins and are drawn as they are.
+ * @param {Object[]} rows
+ * @param {string} field the figure
+ * @param {number} [n] number of bins
+ * @returns {Object[]}
+ */
+export function histogramRows(rows, field, n) {
+  if (rows.length && rows[0] && 'bin' in rows[0] && 'count' in rows[0]) { return rows; }
+  const xs = rows.map((r) => r[field]).filter((v) => typeof v === 'number' && isFinite(v));
+  if (!xs.length) { return []; }
+  let lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
+  if (hi === lo) { lo -= 0.5; hi += 0.5; }
+  const k = n > 0 ? Math.round(n) : 20, w = (hi - lo) / k, out = [];
+  for (let i = 0; i < k; i++) { const a = lo + i * w, b = i === k - 1 ? hi : lo + (i + 1) * w; out.push({ bin: a + ' to ' + b, from: a, to: b, count: 0 }); }
+  xs.forEach((v) => { out[Math.min(k - 1, Math.floor((v - lo) / w))].count++; });
+  return out;
+}
+
+/**
+ * Whether the report part draws a chart panel (its type, and its figure).
  * @param {Object} d the panel's data (DataChart)
  * @returns {boolean}
  */
 export function viaReport(d) {
   const t = d.type || 'bar';
-  return PANEL_REPORT_TYPES.indexOf(t) >= 0 && (t !== 'heatmap' || !!d.by) && list(d.y).length > 0;
+  return PANEL_REPORT_TYPES.indexOf(t) >= 0 && list(d.y).length > 0;
 }
 
 /** The report type a panel draws as: bars lying down are `bar`, standing up `column`. */
@@ -60,10 +80,14 @@ export function panelVisual(d, rows, o) {
   const type = d.type || 'bar', y = list(d.y).map(field).filter(Boolean), second = list(d.secondary).map(field).filter(Boolean);
   const values = type === 'box' ? [y[2] || y[0]] : type === 'funnel' || type === 'calendar' ? y.slice(0, 1) : y;
   const wells = { axis: d.x ? [d.x] : [], legend: d.by && type !== 'funnel' ? [d.by] : [], values, split: d.split ? [d.split] : [], secondary: type === 'combo' ? second : [] };
+  if (type === 'scatter') { Object.assign(wells, { x: d.x ? [d.x] : [], y: y.slice(0, 1), details: [], size: y[1] ? [y[1]] : [] }); }
+  const held = [];                                                    // a histogram's figure the viewer may not see: the note says so (the rows hold no number)
+  if (type === 'histogram') { if (rows.length && rows.every((r) => isMasked(r[y[0]]))) { held.push(rows[0][y[0]]); } rows = histogramRows(rows, y[0], d.bins); }
   const names = [];
   const add = (n) => { if (n && names.indexOf(n) < 0) { names.push(n); } };
   [d.x, d.by, d.split].forEach(add);
-  (type === 'box' ? y.slice(0, 5) : values.concat(wells.secondary)).forEach(add);
+  (type === 'box' ? y.slice(0, 5) : type === 'histogram' ? ['bin', 'count', 'from', 'to'].concat(values) : values.concat(wells.secondary)).forEach(add);
+  if (type === 'scatter') { wells.size.forEach(add); }
   [d.highlight, d.toneBy, d.selected].forEach(add);
   const at = (n) => names.indexOf(n);
   const masked = new Set(), reasons = {};
@@ -72,6 +96,7 @@ export function panelVisual(d, rows, o) {
     if (isMasked(v)) { masked.add(n); if (v.reason) { reasons[n] = v.reason; } return null; }
     return v === undefined ? null : v;
   }));
+  if (held.length) { masked.add(y[0]); if (held[0].reason) { reasons[y[0]] = held[0].reason; } }
   const meta = masked.size ? { masked: Array.from(masked), maskReasons: reasons } : {};
   const res = { columns: names.map((n) => ({ name: n })), rows: table, meta };
   if (d.highlight && at(d.highlight) >= 0 && values.length) {              // the part of the first figure that belongs to the linked selection, over the faded whole
