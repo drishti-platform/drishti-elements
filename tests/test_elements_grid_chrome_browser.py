@@ -392,3 +392,56 @@ def test_aligned_grids_keep_widths_pins_and_scroll_together(browsers):
             await pg.wait_for_function("() => Math.abs(window.__harness.grid.body.scroller.scrollLeft - 30) <= 1")
             assert pg.errors == [], pg.errors
     browsers.run(go(), timeout=120)
+
+
+AUDIT = """() => {
+  const bad = [];
+  const name = (e) => (e.getAttribute('aria-label') || e.getAttribute('title') || (e.labels && e.labels[0] && e.labels[0].textContent) || e.textContent || '').trim();
+  document.querySelectorAll('.dg-sidebar button, .dg-sidebar input, .dg-sidebar select, .dg-gw button, .dg-statuspanels button, .dg-gw').forEach((e) => {
+    if (e.matches('.dg-gw')) { if (!e.getAttribute('aria-label') && !e.getAttribute('aria-labelledby')) { bad.push('no name: ' + e.className); } return; }
+    if (!name(e)) { bad.push('no name: ' + e.tagName + '.' + e.className); }
+  });
+  document.querySelectorAll('[aria-controls],[aria-labelledby],[aria-describedby]').forEach((e) => {
+    ['aria-controls', 'aria-labelledby', 'aria-describedby'].forEach((a) => { const v = e.getAttribute(a); if (v && v.split(' ').some((id) => !document.getElementById(id))) { bad.push(a + ' points nowhere: ' + e.className); } });
+  });
+  document.querySelectorAll('[role=tab]').forEach((e) => { if (!e.closest('[role=tablist]')) { bad.push('tab outside a tablist'); } if (!e.hasAttribute('aria-selected')) { bad.push('tab without aria-selected'); } if (!e.getAttribute('aria-controls')) { bad.push('tab without aria-controls: ' + e.getAttribute('aria-label')); } });
+  document.querySelectorAll('[role=tabpanel]').forEach((e) => { if (!e.id) { bad.push('tabpanel without id'); } if (!e.getAttribute('aria-labelledby') && !e.getAttribute('aria-label')) { bad.push('tabpanel without a name'); } });
+  document.querySelectorAll('[role=tablist]').forEach((l) => { const t = Array.from(l.querySelectorAll('[role=tab]')); if (t.filter((x) => x.tabIndex === 0).length > 1) { bad.push('more than one tab in the tab order'); } });
+  return bad;
+}"""
+
+
+def test_the_chrome_parts_have_names_roles_and_a_tab_order(browsers):
+    async def go():
+        async with browsers.page(1000, 700, route=router()) as pg:
+            await opened(pg, "?feature=sidebar&open=columns&theme=simple")
+            assert await pg.evaluate(AUDIT) == []
+            # arrow keys move between the tabs (one tab is in the tab order); Home and End go to the ends
+            await pg.evaluate("() => document.querySelector('.dg-sb-tab[aria-selected=true]').focus()")
+            first = await pg.evaluate("() => document.activeElement.getAttribute('aria-label')")
+            await pg.keyboard.press("ArrowDown")
+            second = await pg.evaluate("() => document.activeElement.getAttribute('aria-label')")
+            assert second and second != first, (first, second)
+            await pg.keyboard.press("End")
+            last = await pg.evaluate("() => document.activeElement.getAttribute('aria-label')")
+            await pg.keyboard.press("Home")
+            assert await pg.evaluate("() => document.activeElement.getAttribute('aria-label')") != last
+            assert pg.errors == [], pg.errors
+        async with browsers.page(1000, 700, route=router()) as pg:
+            await opened(pg, "?feature=headings&theme=simple")
+            assert await pg.evaluate(AUDIT) == []
+        async with browsers.page(1000, 700, route=router()) as pg:
+            await opened(pg, "?feature=extras&theme=simple")
+            assert await pg.evaluate(AUDIT) == []
+    browsers.run(go(), timeout=150)
+
+
+def test_a_spanning_cell_says_how_many_rows_it_takes_and_the_covered_cells_are_hidden(browsers):
+    async def go():
+        async with browsers.page(1000, 600, route=router()) as pg:
+            await opened(pg, "?feature=spans&theme=simple")
+            await pg.wait_for_function("() => document.querySelector('.dg-cell.dg-rspan')")
+            got = await pg.evaluate("() => [document.querySelector('.dg-cell.dg-rspan').getAttribute('aria-rowspan'), document.querySelector('.dg-cell.dg-rspanned').getAttribute('aria-hidden')]")
+            assert got == ["3", "true"], got
+            assert pg.errors == [], pg.errors
+    browsers.run(go(), timeout=90)

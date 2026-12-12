@@ -21,6 +21,8 @@ Each release lists what changed, by library. One version for every library: the 
 
 **Grid parity E37: words and direction in the grid (new lazy part drishti-grid-words).** The grid's menus, function keys and messages are said through the words hook keyed by their English text; a word table, a pseudo-language and sample French and Arabic locales; option `dir` (ltr, rtl, auto) mirrors the columns, pins, scroll, resize handle, alignment and side panels.
 
+- **E36, keyboard and ARIA pass over the grid's additions.** The side bar's tabs are one stop in the tab order with arrow, Home and End keys between them and `aria-controls` to their panel (named, with an id); a spanning cell carries `aria-rowspan` and the cells it covers `aria-hidden`; a browser audit checks names, roles and references of the side bar, group well and status panels.
+
 **Grid parity E44: print layout and PDF export (in the lazy part drishti-grid-export).** `model.exportPdf`, `printGrid` and `printLayout`; Export menu items PDF and Print; option `printSetup` (paper, orientation, margins, fit to the width or a scale or split into column bands, repeated heading row, gridlines, zebra, title, header and footer with page, pages, title and date, RTL). One pagination serves the PDF writer (PDF 1.4, standard fonts) and the print document (@page, repeated thead, rows that do not split).
 
 

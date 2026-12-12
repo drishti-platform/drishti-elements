@@ -64,7 +64,7 @@ export function attach(view) {
   const mark = () => {
     if (m.pivotMode) { return; }
     const cols = m.shownColumns(), rh = m.viewport.rowHeight, spanCols = cols.map((c, i) => (c.rowSpan !== undefined && c.rowSpan !== null ? i : -1)).filter((i) => i >= 0);
-    sc.querySelectorAll('.dg-rspan, .dg-rspanned').forEach((e) => { e.classList.remove('dg-rspan', 'dg-rspanned'); e.style.removeProperty('height'); if (e.dataset.rspanText !== undefined) { const t = e.querySelector('.dg-text'); if (t) { t.textContent = m.cellText(+e.dataset.r, +e.dataset.c); } delete e.dataset.rspanText; } });
+    sc.querySelectorAll('.dg-rspan, .dg-rspanned').forEach((e) => { e.classList.remove('dg-rspan', 'dg-rspanned'); e.removeAttribute('aria-rowspan'); e.removeAttribute('aria-hidden'); e.style.removeProperty('height'); if (e.dataset.rspanText !== undefined) { const t = e.querySelector('.dg-text'); if (t) { t.textContent = m.cellText(+e.dataset.r, +e.dataset.c); } delete e.dataset.rspanText; } });
     if (!spanCols.length) { return; }
     const rowEls = Array.from(sc.querySelectorAll('.dg-rows > .dg-row')).filter((e) => e._dgRow !== undefined);
     if (!rowEls.length) { return; }
@@ -75,14 +75,14 @@ export function attach(view) {
       const done = new Set();
       for (let r = first; r <= last; r++) {
         const cov = spanCovering(spanAt, r, r === first ? first - REACH : first - 1);
-        if (cov.span <= 1 || done.has(cov.start)) { if (cov.span > 1 && cov.start !== r) { const e = cellAt(r, c); if (e) { e.classList.add('dg-rspanned'); } } continue; }
+        if (cov.span <= 1 || done.has(cov.start)) { if (cov.span > 1 && cov.start !== r) { const e = cellAt(r, c); if (e) { e.classList.add('dg-rspanned'); e.setAttribute('aria-hidden', 'true'); } } continue; }
         done.add(cov.start);
         const head = Math.max(cov.start, first), end = Math.min(cov.start + cov.span - 1, last), el = cellAt(head, c);
         if (!el) { continue; }
-        el.classList.add('dg-rspan');
+        el.classList.add('dg-rspan'); el.setAttribute('aria-rowspan', String(end - head + 1));
         el.style.setProperty('height', ((end - head + 1) * rh) + 'px');
         if (head !== cov.start) { el.dataset.rspanText = '1'; const t = el.querySelector('.dg-text'); if (t) { t.textContent = m.cellText(cov.start, c); } }
-        for (let k = head + 1; k <= end; k++) { const e = cellAt(k, c); if (e) { e.classList.add('dg-rspanned'); } }
+        for (let k = head + 1; k <= end; k++) { const e = cellAt(k, c); if (e) { e.classList.add('dg-rspanned'); e.setAttribute('aria-hidden', 'true'); } }
         r = end;
       }
     });

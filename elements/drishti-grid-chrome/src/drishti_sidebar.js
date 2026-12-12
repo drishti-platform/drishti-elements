@@ -27,6 +27,9 @@ function panesOf(o, builtins) {
   return want.map((p) => (typeof p === 'string' ? builtins[p] : p && p.id && typeof p.render === 'function' ? { id: p.id, label: p.label || p.id, icon: p.icon || '▤', render: p.render } : null)).filter(Boolean);
 }
 
+/** @private a number for each panel's id */
+let paneSeq = 0;
+
 /**
  * Puts the side bar on a grid.
  * @param {Object} view the Grid
@@ -93,6 +96,11 @@ export function attach(view) {
   const builtins = { columns: { id: 'columns', label: 'Columns', icon: '▥', render: columnsPane }, filters: { id: 'filters', label: 'Filters', icon: '⏷', render: filtersPane } };
   const panes = panesOf(opt, builtins);
 
+  /** @private the one tab in the tab order */
+  const rove = (id) => {
+    const list = Array.from(tabs.children), at = list.findIndex((b) => b.getAttribute('data-pane') === id);
+    list.forEach((b, i) => { b.tabIndex = i === (at < 0 ? 0 : at) ? 0 : -1; });
+  };
   const show = (id) => {
     if (cleanup) { cleanup(); cleanup = null; }
     pane.textContent = '';
@@ -100,6 +108,7 @@ export function attach(view) {
     el.setAttribute('data-open', id || '');
     pane.hidden = !id;
     Array.from(tabs.children).forEach((b) => { const on = b.getAttribute('data-pane') === id; b.setAttribute('aria-selected', String(on)); b.classList.toggle('on', on); });
+    rove(id);
     if (!id) { return; }
     const p = panes.find((x) => x.id === id);
     pane.setAttribute('aria-label', p.label);
@@ -127,6 +136,19 @@ export function attach(view) {
       b.append(g, t); tabs.appendChild(b);
     });
     pane = doc.createElement('div'); pane.className = 'dg-sb-pane'; pane.setAttribute('role', 'tabpanel'); pane.hidden = true;
+    pane.id = 'dg-sbp-' + (++paneSeq);
+    Array.from(tabs.children).forEach((b) => b.setAttribute('aria-controls', pane.id));
+    tabs.addEventListener('keydown', (e) => {
+      const list = Array.from(tabs.children), at = list.indexOf(doc.activeElement);
+      if (at < 0 || e.altKey || e.ctrlKey || e.metaKey) { return; }
+      const to = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? (at + 1) % list.length : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? (at + list.length - 1) % list.length
+        : e.key === 'Home' ? 0 : e.key === 'End' ? list.length - 1 : -1;
+      if (to < 0) { return; }
+      e.preventDefault(); e.stopPropagation();
+      rove(list[to].getAttribute('data-pane') === openId ? openId : null);
+      list[to].tabIndex = 0; list[to].focus();
+    });
+    rove(null);
     el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openId) { e.stopPropagation(); const id = openId; api.close(); const b = tabs.querySelector('[data-pane="' + id + '"]'); if (b) { b.focus(); } } });
     el.append(pane, tabs);
     R.main.insertBefore(el, R.center.nextSibling);

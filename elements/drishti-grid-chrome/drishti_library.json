@@ -11,7 +11,7 @@
     "elements/drishti-grid-chrome/drishti_grid-chrome.css"
   ],
   "budget": {
-    "js": 40500
+    "js": 41000
   },
   "entry": "src/drishti_index.js",
   "indexOrder": 7,

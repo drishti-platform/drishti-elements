@@ -23,7 +23,7 @@ import { GRID_EVENTS } from '../../elements/drishti-grid-model/src/drishti_index
 import { VIEW_EVENTS } from '../../elements/drishti-grid-view/src/drishti_index.js';
 
 const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', 'elements');
-const src = fs.readdirSync(root).filter((d) => d.startsWith('drishti-grid')).map((d) => path.join(root, d, 'src')).filter((p) => fs.existsSync(p))
+const src = fs.readdirSync(root).filter((d) => d.startsWith('drishti-' + 'grid')).map((d) => path.join(root, d, 'src')).filter((p) => fs.existsSync(p))
   .map((p) => fs.readdirSync(p).map((f) => fs.readFileSync(path.join(p, f), 'utf8')).join('\n')).join('\n');
 /** The row models' own events (not on the grid's typed bus; the grid maps the ones it passes on). */
 const ROW_MODEL_OWN = ['loading', 'rowsChanged', 'changed', 'pivotError', 'loadFailed', 'pageChanged'];
