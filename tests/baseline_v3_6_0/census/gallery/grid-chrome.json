@@ -1,6 +1,6 @@
 {
  "gallery:grid-chrome:docs:a11y": {
-  "box": "959bc3e9b5731e8a81df57ca54b3a07355a8e39a3eb808801d98bc561edcf2c4",
+  "box": "b72fedcd9552fc655f4d3873e880161977c1e510e87b6015e4888b9651c75082",
   "classes": {
    "dg": 1,
    "dg-area": 1,
@@ -25,6 +25,7 @@
    "dg-fkeys": 1,
    "dg-go": 1,
    "dg-gridarea": 1,
+   "dg-grip": 12,
    "dg-has-note": 1,
    "dg-hcell": 5,
    "dg-head": 1,
@@ -45,6 +46,7 @@
    "dg-resize": 5,
    "dg-root": 1,
    "dg-row": 12,
+   "dg-rowdrag": 1,
    "dg-rows": 1,
    "dg-sb-label": 3,
    "dg-sb-pane": 1,
@@ -118,9 +120,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "5d45b4765b4e12d6a6a523bf571be2ce3d9b3055a764f40d09d44b4ed78fee25",
-  "nodes": 785,
-  "style": "123be9bc494025ffaf40d0b3b2716ccfc661209c1e2d6aacc2f3f8a828f37457",
+  "dom": "63fd50d61a6e92bd6ca819ec150e190b9e1c92ade8d6cdb7a94efe33e5f97b78",
+  "nodes": 797,
+  "style": "5b00136ac73caa23b20ea611ff88714dbd486976d84ba7e4e92dbf0fa888c3ef",
   "tags": {
    "aside": 2,
    "b": 8,
@@ -139,7 +141,7 @@
    "nav": 1,
    "p": 6,
    "section": 27,
-   "span": 298,
+   "span": 310,
    "summary": 1,
    "ul": 26
   }
@@ -190,7 +192,7 @@
    "gx-type": 1,
    "gx-ver": 26
   },
-  "dom": "e40b472e15fca592ad2e13f957bbf2f7377a9f2316eb4d3d392fab292ce70336",
+  "dom": "41c8c3f06791371ca10307bbcfbd479156736de1409bad5a284fe94953ac69bc",
   "nodes": 536,
   "style": "7e99548d3fd3b349356ae5b7ca5d09f21bc6d924f0bf333045df2f50a421b064",
   "tags": {
@@ -255,7 +257,7 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "351ca326ee0deaf814c2a66defc211322725b8e7fdbb6741bbf4b8f3aff99a6a",
+  "dom": "d60d4db5d0473b5140efba4d045c61d87589fea120d21db2f42ab839692717f3",
   "nodes": 525,
   "style": "9a2c43df7a1bb2ec2d2b5003d170e941307e3f49bb908259e9247374a70b9436",
   "tags": {
@@ -279,7 +281,7 @@
   }
  },
  "gallery:grid-chrome:docs:examples": {
-  "box": "b06e110232cb18113592f6ca9962609a4872072bf82d02373b3e66ff8658ec4f",
+  "box": "bfd4d70e11676ac3113509eaf8aeb5fdaf2c89a84de81c43dc2ffc0532a6fc19",
   "classes": {
    "dg": 2,
    "dg-area": 2,
@@ -304,6 +306,7 @@
    "dg-fkeys": 2,
    "dg-go": 2,
    "dg-gridarea": 2,
+   "dg-grip": 24,
    "dg-has-note": 2,
    "dg-hcell": 10,
    "dg-head": 2,
@@ -324,6 +327,7 @@
    "dg-resize": 10,
    "dg-root": 2,
    "dg-row": 24,
+   "dg-rowdrag": 2,
    "dg-rows": 2,
    "dg-sb-label": 3,
    "dg-sb-pane": 1,
@@ -400,9 +404,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "038976df5e39da95622d4fb86b9482b66176af87c05a7449bd64c72c831a7ee2",
-  "nodes": 1038,
-  "style": "692c009c7b18ba7c83f821b07c67b94f7712bf4eaf8b9295fc92f40a80bc1066",
+  "dom": "18e3ebb356b2fa1fac9e7b3477e17d451c31cc5e85769bbf65aee1f5bef0ef24",
+  "nodes": 1062,
+  "style": "f38e053a745eaba26e4887f9995f48a20bc48fbcfa4388fbabcf42a028ed0f1e",
   "tags": {
    "article": 2,
    "aside": 2,
@@ -424,7 +428,7 @@
    "p": 4,
    "pre": 2,
    "section": 28,
-   "span": 395,
+   "span": 419,
    "summary": 1,
    "ul": 26
   }
@@ -471,7 +475,7 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "80ba0668cba632d0eaa0bdf01bc6499a1a1cd0ff3eab4100260205944942cd91",
+  "dom": "3f0bf2dfcffce6a4cc4d6edb770e8eec063d16ed6722afcbd23a781f678b0133",
   "nodes": 525,
   "style": "09f9246039724b3bf3eebd1221ee88924d0e93ab528c285005c044b10c00741f",
   "tags": {
@@ -495,7 +499,7 @@
   }
  },
  "gallery:grid-chrome:playground": {
-  "box": "04dd9462b3dfbf5cb6e0267dc9646dbf13c757fcf6e4530a69eb98819b276fb8",
+  "box": "caa3dae9dcd66d757ea7e23f430c2c6adc791faa7b039a046dbdf1d6ba235fd1",
   "classes": {
    "dg": 1,
    "dg-area": 1,
@@ -520,6 +524,7 @@
    "dg-fkeys": 1,
    "dg-go": 1,
    "dg-gridarea": 1,
+   "dg-grip": 12,
    "dg-has-note": 1,
    "dg-hcell": 5,
    "dg-head": 1,
@@ -540,6 +545,7 @@
    "dg-resize": 5,
    "dg-root": 1,
    "dg-row": 12,
+   "dg-rowdrag": 1,
    "dg-rows": 1,
    "dg-sb-label": 3,
    "dg-sb-pane": 1,
@@ -632,9 +638,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "25f1bc48b3a6d7e8b7096374d25626a79699a815cb7a268fb6999eac3ffe64f1",
-  "nodes": 812,
-  "style": "589335a399fe9e798cd3e0b17076ddec0e2f08737b52203e291c051c15545fb5",
+  "dom": "808eea8c7190115e031902cd24ba29fa5375eafa86844a7ce250ef7750a864ee",
+  "nodes": 824,
+  "style": "65caf3664030cfa939130e4148d0233938784c886ac7a3fa2e2cfcdd38050217",
   "tags": {
    "aside": 2,
    "b": 9,
@@ -657,7 +663,7 @@
    "p": 3,
    "pre": 1,
    "section": 31,
-   "span": 304,
+   "span": 316,
    "summary": 1,
    "ul": 27
   }

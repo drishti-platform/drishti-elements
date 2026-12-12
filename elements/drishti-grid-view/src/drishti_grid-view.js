@@ -96,6 +96,10 @@ let seq = 0;
  * @property {{column: Array, cell: Array}} [menuItems] the host's own items of the column menu and the cell menu: `{label, icon, key, run(ctx), disabled(ctx), items: [...]}`; an item with `items` opens a submenu
  * @property {(boolean|Object)} [cellNotes] notes on cells (true, or the notes `{rowId: {colId: text}}`): a corner mark, the note as the cell's tooltip, "Add or edit a note" in the cell menu; setNote, getNotes
  * @property {(string|Object)} [overlay] a message over the rows: 'loading', 'error' or 'custom' with `{text, render(el)}`; setOverlay(kind, o) changes it, setOverlay(null) takes it away
+ * @property {(boolean|Object)} [rowDrag] a grip at the left of each row: a row (or the selected rows) is dragged to another place in the grid, to another grid of the same
+ *   `group`, onto the host's `dropZone` (an element or selector) or, in a tree of rows that name their parent (`parentIdField`), onto the middle of a row to become its
+ *   child; Ctrl+Alt+Up and Down move the focused row. Options: `group`, `multi` (default on), `mode` 'move'|'copy', `managed` (default on: the part changes the grid's own
+ *   rows), `accept` false, `onDrop({rows, ids, zone})`, `canDrop({rows, target, where, to})`; the events rowsMoved and rowsDropped; the part drishti-grid-chrome is loaded on first use
  * @property {number} [headingLines=1] the lines (1 to 4) a column heading's text may take: longer text wraps instead of being cut with an ellipsis
  * @property {function(Object, number): ?number} [getRowHeight] the height (px, 16 to 160) of a list row by its record and place; nothing: the density's. The
  *   scroll stays exact (client rows, up to 100,000)
@@ -183,6 +187,7 @@ export class Grid extends GridBase {
     if (o.charts) { need('grid.charts', 'charts').then((p) => p.attach(this, o.charts), () => {}); }          // E30, E31: a chart docked beside or under the grid
     if (o.headingDrag || o.groupWell) { need('grid.headings', 'headings').then((p) => p.attach(this), () => {}); }
     if (o.sideBar) { need('grid.chrome', 'sidebar').then((p) => p.attach(this), () => {}); }
+    if (o.rowDrag) { need('grid.chrome', 'rowdrag').then((p) => p.attach(this), () => {}); }
     if (o.statusPanels || o.menuItems || o.cellNotes || o.overlay || (o.columns || []).some((c) => c.tooltip || c.tooltipField || c.headerTooltip)) { need('grid.chrome', 'extras').then((p) => p.attach(this), () => {}); }
     if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
     if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
