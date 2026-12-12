@@ -143,6 +143,8 @@ export function renderChrome(v) {
     q.addEventListener('input', () => m.setQuickFilter(q.value));
     tb.append(q);
     if (quickFocused) { q.focus(); }
+    if (v.o.advancedFilter) { tb.append(button(doc, 'advanced-filter', 'Advanced ▾', { pressed: !!m.advanced, title: m.advanced ? m.advancedText() : 'Advanced filter' })); }
+    if (v.o.findInGrid) { tb.append(button(doc, 'find', 'Find', { title: 'Find in the grid (Ctrl+F)' })); }
   }
   if (v.o.pivotToggle !== false) { tb.append(button(doc, 'toggle-pivot', 'Pivot', { pressed: piv, title: 'Pivot ⇄ flat (F5)' })); }
   if (piv) {

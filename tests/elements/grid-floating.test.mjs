@@ -16,7 +16,7 @@
 /* The floating filter row (E24, no page): what a typed text means by the column's type, and applying it to a model. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFloating, applyFloating } from '../../elements/drishti-grid-view/src/drishti_grid-floating.js';
+import { parseFloating, applyFloating } from '../../elements/drishti-grid-view/src/drishti_index.js';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
 const NUM = { type: 'number' }, TXT = { type: 'text' }, DAT = { type: 'date' };

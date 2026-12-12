@@ -28,6 +28,8 @@ export { ruleText, ruleProblems, ruleFormSchema, openRuleBuilder, encodeView, de
 export { localDrill } from './drishti_grid-actions.js';
 export { parseFloating, applyFloating, floatingRow } from './drishti_grid-floating.js';
 export { openSetFilter, keptBy, setFilterOf } from './drishti_grid-setfilter.js';
+export { openAdvancedFilter } from './drishti_grid-advanced.js';
+export { attachFind } from './drishti_grid-find.js';
 export { GridBase } from './drishti_grid-base.js';
 export { Grid } from './drishti_grid-view.js';
 export { ELEMENT_NAME, defineGridElement } from './drishti_grid-element.js';

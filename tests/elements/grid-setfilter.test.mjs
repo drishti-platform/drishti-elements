@@ -17,7 +17,7 @@
 /* The set filter panel (E23, no page): what a set filter keeps and the filter a choice makes. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { keptBy, setFilterOf } from '../../elements/drishti-grid-view/src/drishti_grid-setfilter.js';
+import { keptBy, setFilterOf } from '../../elements/drishti-grid-view/src/drishti_index.js';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
 const MEM = [{ text: 'A', value: 'A', count: 2 }, { text: 'B', value: 'B', count: 1 }, { text: 'C', value: 'C', count: 3 }, { text: '(blank)', value: null, count: 1 }];

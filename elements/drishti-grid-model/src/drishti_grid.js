@@ -28,6 +28,7 @@ import { resultColumns, cellValue } from './drishti_pivot-answer.js';
 import { GridLive } from './drishti_grid-live.js';
 import { GridEditing } from './drishti_grid-edit.js';
 import { GridModelBase, LAYOUTS, DENSITIES } from './drishti_grid-model-base.js';
+import { parseAdvanced, formatAdvanced, compileAdvanced } from './drishti_advanced-filter.js';
 import { rowModelFor } from './drishti_row-model.js';
 import { rowHeightOf, themeStyle } from './drishti_grid-look.js';
 import { cycleSort } from '../../drishti-values/src/drishti_index.js';
@@ -327,6 +328,48 @@ export class GridModel extends GridModelBase {
    * @returns {void}
    */
   setQuickFilter(q) { this.rowModel.setQuickFilter(q); this.live.emit('filterChanged', { quickFilter: q || '' }); }
+
+  /**
+   * Sets the advanced filter (E25): a condition over several columns with AND, OR and NOT, as text (`Desk = 'RATES' AND (Qty > 5 OR Qty < -5)`) or a tree
+   * ({join, conditions} / {not, condition} / {column, op, value}); null or an empty text clears it. It narrows the rows beside the column filters.
+   * @param {(string|Object|null)} input
+   * @returns {{ok: boolean, error: ?string, text: string}} a text that is not a filter changes nothing and says why
+   */
+  setAdvancedFilter(input) {
+    if (!this.rowModel.setAdvancedTest) { return { ok: false, error: 'the advanced filter is for the rows in the page', text: this.advancedText() }; }
+    let tree;
+    try {
+      tree = typeof input === 'string' ? parseAdvanced(input, this.columns) : input || null;
+      const test = compileAdvanced(tree, this.columns, (r, c) => this.rowModel.value(r, c));
+      this.advanced = tree;
+      this.rowModel.setAdvancedTest(test);
+    } catch (e) { return { ok: false, error: e.message, text: this.advancedText() }; }
+    this.live.emit('filterChanged', { advancedFilter: this.advancedText() });
+    if (this.pivotMode) { this.runPivot(); }
+    return { ok: true, error: null, text: this.advancedText() };
+  }
+
+  /** The advanced filter's tree (a copy), or null. @returns {?Object} */
+  getAdvancedFilter() { return this.advanced ? JSON.parse(JSON.stringify(this.advanced)) : null; }
+
+  /** The advanced filter as text ('' for none). @returns {string} */
+  advancedText() { return this.advanced ? formatAdvanced(this.advanced, this.columns) : ''; }
+
+  /**
+   * The cells of the rows shown whose text has the words (case and accents ignored), in reading order: what a find in the grid walks.
+   * @param {string} text
+   * @param {number} [limit=100000]
+   * @returns {Array<{row: number, col: number}>}
+   */
+  findCells(text, limit) {
+    const fold = (z) => String(z).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(), q = fold(String(text || '').trim());
+    if (!q) { return []; }
+    const R = this.rowCount(), C = this.shownColumns().length, out = [], max = limit || 100000;
+    for (let r = 0; r < R && out.length < max; r++) {
+      for (let c = 0; c < C && out.length < max; c++) { if (fold(this.cellText(r, c)).indexOf(q) >= 0) { out.push({ row: r, col: c }); } }
+    }
+    return out;
+  }
 
   /**
    * Follows a filter bar (drishti-inputs) or any page part that emits the filter model on a bus under the topic 'ui.filter.<channel>': each payload's

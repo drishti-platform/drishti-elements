@@ -39,8 +39,9 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {boolean} [sortable=true]
  * @property {boolean} [filterable=true]
  * @property {boolean} [resizable=true]
- * @property {boolean} [editable=false] a person may change its values (setCellValue)
- * @property {('text'|'number'|'date'|'select'|'checkbox'|'code')} [editor] the cell editor (default: by type); 'code' is a one-line formula
+ * @property {(boolean|function(Object, {rowId: string, colId: string, field: string, value: *}): boolean)} [editable=false] a person may change its values (setCellValue); a function is the rule per row (and says which cell)
+ * @property {('text'|'number'|'date'|'select'|'checkbox'|'code'|'largeText'|'datetime'|string)} [editor] the cell editor (default: by type); 'code' is a one-line formula, 'largeText' several lines, 'datetime' a date and a time; any other name is a host editor, registered in the grid's `editors` option
+ * @property {function(Object): (Array|Promise<Array>)} [loadOptions] a select's options asked of the host when the editor opens (the row is given): the search then runs over what came back
  * @property {string} [codeMode='rachana'] the code editor's mode (rachana, yaml, python, text) for editor 'code'
  * @property {function(Object): (Array|Promise<Array>)} [complete] the code editor's completion hook for editor 'code' (drishti-inputs' CodeEditor)
  * @property {string} [aggFunc] the aggregation of a value column (sum, count, min, max, avg, first, last, distinct, median, p0..p100, wavg, or a server measure)

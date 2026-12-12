@@ -18,13 +18,49 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 198,118 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 209,482 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-keys`](drishti-keys.md), [`drishti-values`](drishti-values.md) |
 | Asks the registry for (needs) | `grid.export` |
 | Provides | `grid.rowModel`: `client`, `server` |
+
+## drishti_advanced-filter.js
+
+### `parseAdvanced(text, columns)`
+
+Reads the text of an advanced filter into its tree.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+| `columns` | `{all: function(): Object[]}` | the grid's columns (its ColumnModel) |
+
+Returns `?Object`: the tree, or null for an empty text.
+
+### `formatAdvanced(tree, columns)`
+
+The text of an advanced filter's tree.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `tree` | `?Object` |  |
+| `columns` | `{get: function(string): Object}` |  |
+
+Returns `string`.
+
+### `compileAdvanced(tree, columns, value)`
+
+A test of a row from an advanced filter's tree.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `tree` | `?Object` |  |
+| `columns` | `{get: function(string): Object}` |  |
+| `value` | `function(Object, Object): *` | a row's value in a column |
+
+Returns `?function(Object): boolean`: null for no tree.
 
 ## drishti_columns.js
 
@@ -911,6 +947,16 @@ Returns `Object`.
 The filter and the quick filter as one test of a row.
 
 Returns `?function(Object): boolean`: null when every row passes.
+
+#### `ClientRowModel.setAdvancedTest(test)`
+
+The advanced filter's test of a row (E25), or null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `test` | `?function(Object): boolean` |  |
+
+Returns `void`.
 
 #### `ClientRowModel.matching()`
 
@@ -1844,6 +1890,39 @@ Filters by words across the shown columns.
 | `q` | `string` |  |
 
 Returns `void`.
+
+#### `GridModel.setAdvancedFilter(input)`
+
+Sets the advanced filter (E25): a condition over several columns with AND, OR and NOT, as text (`Desk = 'RATES' AND (Qty &gt; 5 OR Qty &lt; -5)`) or a tree ({join, conditions} / {not, condition} / {column, op, value}); null or an empty text clears it. It narrows the rows beside the column filters.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `input` | `(string\|Object\|null)` |  |
+
+Returns `{ok: boolean, error: ?string, text: string}`: a text that is not a filter changes nothing and says why.
+
+#### `GridModel.getAdvancedFilter()`
+
+The advanced filter's tree (a copy), or null.
+
+Returns `?Object`.
+
+#### `GridModel.advancedText()`
+
+The advanced filter as text ('' for none).
+
+Returns `string`.
+
+#### `GridModel.findCells(text, limit)`
+
+The cells of the rows shown whose text has the words (case and accents ignored), in reading order: what a find in the grid walks.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` |  |
+| `[limit=100000]` | `number` |  |
+
+Returns `Array&lt;{row: number, col: number}&gt;`.
 
 #### `GridModel.followFilters(bus, o)`
 
@@ -2802,8 +2881,9 @@ A row as the grid sees it at a display index.
 | `[sortable=true]` | `boolean` |  |
 | `[filterable=true]` | `boolean` |  |
 | `[resizable=true]` | `boolean` |  |
-| `[editable=false]` | `boolean` | a person may change its values (setCellValue) |
-| `[editor]` | `('text'\|'number'\|'date'\|'select'\|'checkbox'\|'code')` | the cell editor (default: by type); 'code' is a one-line formula |
+| `[editable=false]` | `(boolean\|function(Object, {rowId: string, colId: string, field: string, value: *}): boolean)` | a person may change its values (setCellValue); a function is the rule per row (and says which cell) |
+| `[editor]` | `('text'\|'number'\|'date'\|'select'\|'checkbox'\|'code'\|'largeText'\|'datetime'\|string)` | the cell editor (default: by type); 'code' is a one-line formula, 'largeText' several lines, 'datetime' a date and a time; any other name is a host editor, registered in the grid's `editors` option |
+| `[loadOptions]` | `function(Object): (Array\|Promise&lt;Array&gt;)` | a select's options asked of the host when the editor opens (the row is given): the search then runs over what came back |
 | `[codeMode='rachana']` | `string` | the code editor's mode (rachana, yaml, python, text) for editor 'code' |
 | `[complete]` | `function(Object): (Array\|Promise&lt;Array&gt;)` | the code editor's completion hook for editor 'code' (drishti-inputs' CodeEditor) |
 | `[aggFunc]` | `string` | the aggregation of a value column (sum, count, min, max, avg, first, last, distinct, median, p0..p100, wavg, or a server measure) |

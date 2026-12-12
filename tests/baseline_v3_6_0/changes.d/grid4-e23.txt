@@ -1,3 +1,8 @@
 elements/drishti-grid/src/drishti_grid-actions.js   # i10b grid4 E23: the column menu's member filter opens the set filter panel (the old member menu is removed)
 elements/drishti-grid/src/drishti_grid-dom.js   # i10b grid4 E23: a menu item may be a panel of its own
 elements/drishti-grid/src/drishti_grid-base.js   # i10b grid4 E23: membersOf asks for up to 200,000 members
+elements/drishti-grid/src/drishti_grid-body.js   # i10b grid4 E25: a found cell's class
+elements/drishti-grid/src/drishti_grid.js   # i10b grid4 E25: setAdvancedFilter, getAdvancedFilter, advancedText, findCells
+elements/drishti-grid/src/drishti_client-rows.js   # i10b grid4 E25: rowTest takes the advanced filter's test
+elements/drishti-grid/src/drishti_grid-actions.js   # i10b grid4 E25: the advanced-filter and find actions
+elements/drishti-grid/src/drishti_grid-shell.js   # i10b grid4 E25: the Advanced and Find toolbar buttons
