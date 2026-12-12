@@ -1,0 +1,29 @@
+{
+ "harness:views:V015": {
+  "box": "4bd31ee45006d9f721271f2a5ee62dd7f32025497ffd52999355d1c3604768fa",
+  "classes": {
+   "dv-problem": 1,
+   "dv-problem-detail": 1,
+   "dv-problem-title": 1,
+   "dv-view": 1,
+   "hx-brand": 1,
+   "hx-stage": 1,
+   "hx-top": 1
+  },
+  "dom": "f1b6c249be2ea85f1d3cbf04ef06a6414da800ac05675fc5d27ab098e27d2f6e",
+  "nodes": 35,
+  "style": "cd9e6ba0bbb759190e58ad3cd7eb1bc93ab62f7aced88df4b121b189407d2870",
+  "tags": {
+   "b": 1,
+   "button": 1,
+   "div": 3,
+   "header": 1,
+   "label": 1,
+   "main": 1,
+   "option": 24,
+   "p": 1,
+   "select": 1,
+   "strong": 1
+  }
+ }
+}
