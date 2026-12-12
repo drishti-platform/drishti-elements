@@ -3387,6 +3387,7 @@
           this.inFlight.delete(id);
           if (stamp !== this.stamp || (e && (e.aborted || e.name === 'AbortError'))) { return; }
           this.events.emit('loadFailed', { error: e, keys: lv.keys, block: block });
+          this.events.emit('rowsChanged', { reason: 'block' });         // draws again, so a grid waiting on its blocks (data-dg-drawing) is finished
         });
         this.inFlight.set(id, { p: p, ctl: ctl });
         return p;

@@ -1240,7 +1240,10 @@
           try { this.render(pure); } finally { if (!this.frame && !this.figuresPending()) { this.scroller.removeAttribute('data-dg-drawing'); } }
         });
       }
-      figuresPending() { return this.model.asking > 0; }
+      figuresPending() {
+        const rm = this.model.rowModel;
+        return this.model.asking > 0 || !!(rm && rm.inFlight && rm.inFlight.size > 0);
+      }
       invalidate() { this.version++; this.cfCache.clear(); this.spans = null; this.dirty = true; }
       listToggled(e) {
         const cell = e.target.closest ? e.target.closest('.dg-cell') : null;
