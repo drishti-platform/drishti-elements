@@ -1,0 +1,1 @@
+elements/drishti-core/src/drishti_pointer.js   # i10b grid7: the click that ends a drag is swallowed until the next press or the timer, so a quick click is not lost
