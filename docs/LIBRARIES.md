@@ -78,7 +78,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-clipboard`](api/drishti-grid-clipboard.md) | 1 | 4,798 | HTML table copy and paste of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-groups`](api/drishti-grid-groups.md) | 1 | 3,252 | Sticky group rows of a grouped grid (a lazy part) | `kernel` |
 | [`drishti-grid-fill`](api/drishti-grid-fill.md) | 2 | 12,829 | Fill handle of a grid (a lazy part) | `kernel`, `values` |
-| [`drishti-grid-model`](api/drishti-grid-model.md) | 2 | 197,345 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
+| [`drishti-grid-model`](api/drishti-grid-model.md) | 2 | 197,420 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
 | [`drishti-grid-columnar`](api/drishti-grid-columnar.md) | 3 | 18,600 | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-export`](api/drishti-grid-export.md) | 3 | 21,154 | Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part) | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-server`](api/drishti-grid-server.md) | 3 | 16,950 | Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions | `kernel`, `values`, `grid-model`, `data-core` |
@@ -158,8 +158,8 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 98,229 bytes | 1 |
-| A grid | `grid-view` | 939,179 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,115,098 bytes | 13 |
+| A grid | `grid-view` | 939,254 bytes | 10 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,115,173 bytes | 13 |
 | A chart | `chart-core` | 445,523 bytes + ECharts | 5 |
 | An org chart | `tree-core` | 393,102 bytes | 5 |
 | A network | `graph-core` | 462,652 bytes | 5 |

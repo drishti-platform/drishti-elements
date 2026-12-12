@@ -94,7 +94,7 @@
 <tr><th scope="row"><code>drishti-grid-clipboard</code></th><td>1</td><td class="lb-num">4,798</td><td class="lb-num">6,000</td><td>4.0.0</td><td>HTML table copy and paste of a grid (a lazy part)</td><td>kernel</td><td>provides grid.clipboard: html</td></tr>
 <tr><th scope="row"><code>drishti-grid-groups</code></th><td>1</td><td class="lb-num">3,252</td><td class="lb-num">6,000</td><td>4.0.0</td><td>Sticky group rows of a grouped grid (a lazy part)</td><td>kernel</td><td>provides grid.band: groups</td></tr>
 <tr><th scope="row"><code>drishti-grid-fill</code></th><td>2</td><td class="lb-num">12,829</td><td class="lb-num">13,000</td><td>4.0.0</td><td>Fill handle of a grid (a lazy part)</td><td>kernel, values</td><td>provides grid.fill: fill</td></tr>
-<tr><th scope="row"><code>drishti-grid-model</code></th><td>2</td><td class="lb-num">197,345</td><td class="lb-num">200,000</td><td>3.7.0</td><td>The grid&#x27;s engine with no look: columns, row models, pivot, wells, selection, viewport, export</td><td>kernel, keys, values</td><td>needs grid.export; provides grid.rowModel: client, server</td></tr>
+<tr><th scope="row"><code>drishti-grid-model</code></th><td>2</td><td class="lb-num">197,420</td><td class="lb-num">200,000</td><td>3.7.0</td><td>The grid&#x27;s engine with no look: columns, row models, pivot, wells, selection, viewport, export</td><td>kernel, keys, values</td><td>needs grid.export; provides grid.rowModel: client, server</td></tr>
 <tr><th scope="row"><code>drishti-grid-columnar</code></th><td>3</td><td class="lb-num">18,600</td><td class="lb-num">19,000</td><td>3.7.0</td><td>A grid row model with no object per row: typed-array columns, dictionary-encoded text</td><td>kernel, values, grid-model, data-core</td><td>provides grid.rowModel: columnar</td></tr>
 <tr><th scope="row"><code>drishti-grid-export</code></th><td>3</td><td class="lb-num">21,154</td><td class="lb-num">26,000</td><td>4.0.0</td><td>Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part)</td><td>kernel, values, grid-model</td><td>provides grid.export: workbook</td></tr>
 <tr><th scope="row"><code>drishti-grid-server</code></th><td>3</td><td class="lb-num">16,950</td><td class="lb-num">18,000</td><td>3.8.0</td><td>Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions</td><td>kernel, values, grid-model, data-core</td><td>provides grid.rowModel: server-blocks</td></tr>
@@ -180,8 +180,8 @@
 <thead><tr><th scope="col">A page that wants</th><th scope="col">Ask for</th><th scope="col">JavaScript</th><th scope="col">Libraries</th></tr></thead>
 <tbody>
 <tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">98,229 bytes</td><td>1</td></tr>
-<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">939,179 bytes</td><td>10</td></tr>
-<tr><th scope="row">A grid with its AG Grid-style adapter and live rows</th><td>grid-ag, grid-live</td><td class="lb-num">1,115,098 bytes</td><td>13</td></tr>
+<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">939,254 bytes</td><td>10</td></tr>
+<tr><th scope="row">A grid with its AG Grid-style adapter and live rows</th><td>grid-ag, grid-live</td><td class="lb-num">1,115,173 bytes</td><td>13</td></tr>
 <tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">445,523 bytes + ECharts</td><td>5</td></tr>
 <tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">393,102 bytes</td><td>5</td></tr>
 <tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">462,652 bytes</td><td>5</td></tr>
