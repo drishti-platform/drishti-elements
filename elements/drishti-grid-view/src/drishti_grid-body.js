@@ -436,7 +436,7 @@ export class GridBody extends GridPointer {
       if (leaf && d) {
         const col = d.col, sort = this.view.sortOf(d);
         if (sort) { cell.setAttribute('aria-sort', sort === 'asc' ? 'ascending' : 'descending'); }
-        if (col.rowHeader || (!m.pivotMode && s.start === all[0].i)) { this.allCheck(cell); }
+        if (col.rowHeader || (!m.pivotMode && s.start === (all.find((q) => !q.col.rowNumber) || all[0]).i)) { this.allCheck(cell); }
         cell.appendChild(h(doc, 'span', { cls: 'dg-hlabel', text: s.label }));
         if (col.additive === false && col.type === 'number') { cell.appendChild(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { title: 'Not additive: every total is the server\'s own figure for its group', 'aria-label': 'not additive' } })); }
         if (sort) { cell.appendChild(h(doc, 'span', { cls: 'dg-sort', text: sort === 'asc' ? '▲' : '▼', attrs: { 'aria-hidden': 'true' } })); }
@@ -479,7 +479,7 @@ export class GridBody extends GridPointer {
     if (where !== 'top' && where !== 'bottom') { return null; }
     const fig = o.grandTotal || (this.model.rowModel && this.model.rowModel.grandTotal);
     if (!fig || typeof fig !== 'object') { return null; }
-    const first = disp.all[0] && disp.all[0].col, data = Object.assign({}, fig);
+    const first = (disp.all.find((d) => !d.col.rowNumber) || {}).col, data = Object.assign({}, fig);
     if (first && (data[first.field] === undefined || data[first.field] === null)) { data[first.field] = typeof o.grandTotalLabel === 'string' ? o.grandTotalLabel : 'Total'; }
     const key = JSON.stringify(data);
     if (this.grandCache && this.grandCache.key === key) { return { where: where, data: this.grandCache.data, key: key }; }   // the same object while the figures are the same
@@ -539,7 +539,7 @@ export class GridBody extends GridPointer {
     }
     if (o.rowClassRules && x.row && (x.kind === 'leaf' || x.tree)) { const rc = classesFor(o.rowClassRules, x.row, x.row, r); if (rc) { row.className += ' ' + rc; } }
     const rowKey = e ? 'p:' + e.key : x.kind === 'group' ? 'g:' + (x.path || x.keys || []).join('\u001f') : 'l:' + (x.id !== undefined ? x.id : r);
-    const first = disp.all[0];
+    const first = disp.all.find((d) => !d.col.rowNumber) || disp.all[0];     // the row-number column is not the one that carries the twisty and the check
     if (x.kind === 'group' && !e && o.groupDisplay === 'wide' && first) {
       // a wide group row: its member and count over the whole width, no figure cells (the footer, or the grand row, carries the figures)
       const W = disp.leftW + disp.centerW + disp.rightW, wd = Object.assign({}, first, { pane: 'left', width: W });
@@ -604,6 +604,7 @@ export class GridBody extends GridPointer {
     let cls = 'dg-cell dg-' + d.pane + (num ? ' dg-num' : '') + (typeof value === 'number' && value < 0 ? ' dg-neg' : '') + (total ? ' dg-total' : '');
     if (total && col.additive === false && !pending) { cls += ' dg-nadd'; }
     if (pending) { cls += ' dg-pending'; }
+    if (col.rowNumber) { cls += ' dg-rownum'; }
     if (col.wrap && x.kind === 'leaf') { cls += ' dg-wrap'; }
     if (loading) { cls += ' dg-loading'; }
     if (d.pane === 'right' && disp.right[0] === d) { cls += ' dg-edge'; }

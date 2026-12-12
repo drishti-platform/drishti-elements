@@ -85,6 +85,12 @@ import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
  * @property {number} [groupDefaultExpanded=0] groups and tree nodes open down to this level (-1: all)
  */
 
+/** @private E12: the row-number column (option rowNumbers): pinned left, the view position of each row, a handle that selects the row's cells */
+function rowNumberColumn() {
+  return { id: '__rownum', field: '__rownum', header: '#', rowNumber: true, system: true, pinned: 'left', width: 48, minWidth: 36, sortable: false, filterable: false,
+    resizable: false, enableRowGroup: false, enablePivot: false, enableValue: false, aggFunc: null, additive: false, type: 'text' };
+}
+
 /**
  * The grid model.
  */
@@ -96,7 +102,7 @@ export class GridModel extends GridModelBase {
     this.o = o;
     /** @type {EventBus} changed {what}: rows, columns, selection, focus, pivot, state; pivotError {error} */
     this.events = new EventBus();
-    this.columns = new ColumnModel(o.columns);
+    this.columns = new ColumnModel(o.rowNumbers ? [rowNumberColumn()].concat(o.columns) : o.columns);
     this.layout = LAYOUTS.indexOf(o.layout) >= 0 ? o.layout : 'wells';
     this.density = DENSITIES[o.density] ? o.density : 'compact';
     /** @type {?number} a row height of any size in px (E38), or null: the density's */
@@ -213,6 +219,7 @@ export class GridModel extends GridModelBase {
   cellValue(r, c) {
     const row = this.rowAt(r), col = this.shownColumns()[c];
     if (!row || !col) { return undefined; }
+    if (col.rowNumber) { return row.kind === 'leaf' || row.kind === 'pivot' || row.tree ? r + 1 : null; }          // E12: the row's place in the view
     if (row.kind === 'pivot') {
       if (col.rowHeader) { return row.entry.label; }
       if (row.entry.kind === 'header') { return null; }
@@ -475,9 +482,9 @@ export class GridModel extends GridModelBase {
    * @returns {?CellRange}
    */
   selectRowCells(r, mods) {
-    const C = this.shownColumns().length;
-    if (!C || r < 0 || r >= this.rowCount()) { return null; }
-    return this.selectRange(r, 0, r, C - 1, mods);
+    const cols = this.shownColumns(), C = cols.length, first = cols.length && cols[0].rowNumber ? 1 : 0;   // the row-number column is the handle, not a cell of the range
+    if (C <= first || r < 0 || r >= this.rowCount()) { return null; }
+    return this.selectRange(r, first, r, C - 1, mods);
   }
 
   /**

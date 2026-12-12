@@ -1,0 +1,1 @@
+elements/drishti-grid/src/drishti_grid-pointer.js   # i10b grid4 E12: a row-number cell selects its row's cells (rowNumbers)
