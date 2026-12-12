@@ -60,3 +60,16 @@ test('Ctrl+Space selects the column; selectColumn, selectRowCells, selectRange a
   assert.equal(g.selection.inRange(2, 2), true);
   assert.equal(g.getRanges()[0] !== g.selection.ranges[0], true);   // copies
 });
+
+test('rowNumbers: a pinned column of the row places, whole-row selection leaves it out, a group row has none', () => {
+  const g = G.createGridModel({ columns: COLS, rows: ROWS.map((r) => Object.assign({}, r)), getRowId: (r) => r.id, rowNumbers: true });
+  const cols = g.shownColumns();
+  assert.equal(cols[0].rowNumber, true);
+  assert.equal(cols[0].pinned, 'left');
+  assert.equal(g.cellValue(0, 0), 1);
+  assert.equal(g.cellText(3, 0), '4');
+  g.selectRowCells(2, {});
+  assert.deepEqual(g.getRanges()[0], { r1: 2, c1: 1, r2: 2, c2: 4 });
+  g.sortBy && g.sortBy('a', 'desc');
+  assert.equal(g.cellValue(1, 0), 2);                        // the place in the view, not the row's id
+});

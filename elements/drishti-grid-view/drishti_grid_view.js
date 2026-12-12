@@ -966,6 +966,15 @@
         if (!x) { return; }
         e.preventDefault();
         this.scroller.focus({ preventScroll: true });
+        const col = this.model.shownColumns()[x.c];
+        if (col && col.rowNumber) {                                     // E12: a row number selects the row's cells; dragged down it takes the rows between
+          const anchor = this.model.selection.ranges.length ? this.model.selection.ranges[this.model.selection.ranges.length - 1] : null;
+          if (e.shiftKey && anchor) { this.model.selectRange(anchor.r1, anchor.c1, x.r, anchor.c2, {}); }
+          else { this.model.selectRowCells(x.r, { ctrl: e.ctrlKey || e.metaKey }); }
+          this.drag = { r: x.r, c: x.c, rows: true };
+          this.view.afterFocus(false);
+          return;
+        }
         this.model.cellClicked(x.r, x.c, { shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey });
         this.drag = { r: x.r, c: x.c };
         this.view.afterFocus(false);
@@ -973,8 +982,9 @@
       over(e) {
         const x = this.cellOf(e);
         if (this.drag && x && (x.r !== this.drag.r || x.c !== this.drag.c)) {
-          this.drag = { r: x.r, c: x.c };
-          this.model.selection.extendRange(x.r, x.c);
+          const rows = this.drag.rows;
+          this.drag = { r: x.r, c: x.c, rows: rows };
+          this.model.selection.extendRange(x.r, rows ? this.model.shownColumns().length - 1 : x.c);
         }
         if (x && x.el.classList.contains('dg-nadd') && !this.drag) {
           const col = this.model.shownColumns()[x.c];
@@ -1355,7 +1365,7 @@
           if (leaf && d) {
             const col = d.col, sort = this.view.sortOf(d);
             if (sort) { cell.setAttribute('aria-sort', sort === 'asc' ? 'ascending' : 'descending'); }
-            if (col.rowHeader || (!m.pivotMode && s.start === all[0].i)) { this.allCheck(cell); }
+            if (col.rowHeader || (!m.pivotMode && s.start === (all.find((q) => !q.col.rowNumber) || all[0]).i)) { this.allCheck(cell); }
             cell.appendChild(h(doc, 'span', { cls: 'dg-hlabel', text: s.label }));
             if (col.additive === false && col.type === 'number') { cell.appendChild(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { title: 'Not additive: every total is the server\'s own figure for its group', 'aria-label': 'not additive' } })); }
             if (sort) { cell.appendChild(h(doc, 'span', { cls: 'dg-sort', text: sort === 'asc' ? '▲' : '▼', attrs: { 'aria-hidden': 'true' } })); }
@@ -1390,7 +1400,7 @@
         if (where !== 'top' && where !== 'bottom') { return null; }
         const fig = o.grandTotal || (this.model.rowModel && this.model.rowModel.grandTotal);
         if (!fig || typeof fig !== 'object') { return null; }
-        const first = disp.all[0] && disp.all[0].col, data = Object.assign({}, fig);
+        const first = (disp.all.find((d) => !d.col.rowNumber) || {}).col, data = Object.assign({}, fig);
         if (first && (data[first.field] === undefined || data[first.field] === null)) { data[first.field] = typeof o.grandTotalLabel === 'string' ? o.grandTotalLabel : 'Total'; }
         const key = JSON.stringify(data);
         if (this.grandCache && this.grandCache.key === key) { return { where: where, data: this.grandCache.data, key: key }; }   // the same object while the figures are the same
@@ -1445,7 +1455,7 @@
         }
         if (o.rowClassRules && x.row && (x.kind === 'leaf' || x.tree)) { const rc = classesFor(o.rowClassRules, x.row, x.row, r); if (rc) { row.className += ' ' + rc; } }
         const rowKey = e ? 'p:' + e.key : x.kind === 'group' ? 'g:' + (x.path || x.keys || []).join('\u001f') : 'l:' + (x.id !== undefined ? x.id : r);
-        const first = disp.all[0];
+        const first = disp.all.find((d) => !d.col.rowNumber) || disp.all[0];     // the row-number column is not the one that carries the twisty and the check
         if (x.kind === 'group' && !e && o.groupDisplay === 'wide' && first) {
           const W = disp.leftW + disp.centerW + disp.rightW, wd = Object.assign({}, first, { pane: 'left', width: W });
           const wdisp = Object.assign({}, disp, { leftOffset: Object.assign({}, disp.leftOffset, { [first.i]: 0 }) });
@@ -1501,6 +1511,7 @@
         let cls = 'dg-cell dg-' + d.pane + (num ? ' dg-num' : '') + (typeof value === 'number' && value < 0 ? ' dg-neg' : '') + (total ? ' dg-total' : '');
         if (total && col.additive === false && !pending) { cls += ' dg-nadd'; }
         if (pending) { cls += ' dg-pending'; }
+        if (col.rowNumber) { cls += ' dg-rownum'; }
         if (col.wrap && x.kind === 'leaf') { cls += ' dg-wrap'; }
         if (loading) { cls += ' dg-loading'; }
         if (d.pane === 'right' && disp.right[0] === d) { cls += ' dg-edge'; }
@@ -2935,7 +2946,7 @@
         this.editor = new CellEditor(this);
         buildShell(this);
         this.wire();
-        if (o.fillHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
+        if (o.fillHandle || o.rangeHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
         if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
         if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
         host.addEventListener('keydown', (e) => this.wells.hostKey(e));      // R C V F, Shift+V, \, Alt+arrows: the wells' keys

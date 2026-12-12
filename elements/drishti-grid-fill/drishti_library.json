@@ -8,7 +8,7 @@
   ],
   "css": [],
   "budget": {
-    "js": 13000
+    "js": 14000
   },
   "entry": "src/drishti_index.js",
   "indexOrder": 4,

@@ -28,6 +28,15 @@ export class GridPointer {
     if (!x) { return; }
     e.preventDefault();
     this.scroller.focus({ preventScroll: true });
+    const col = this.model.shownColumns()[x.c];
+    if (col && col.rowNumber) {                                     // E12: a row number selects the row's cells; dragged down it takes the rows between
+      const anchor = this.model.selection.ranges.length ? this.model.selection.ranges[this.model.selection.ranges.length - 1] : null;
+      if (e.shiftKey && anchor) { this.model.selectRange(anchor.r1, anchor.c1, x.r, anchor.c2, {}); }
+      else { this.model.selectRowCells(x.r, { ctrl: e.ctrlKey || e.metaKey }); }
+      this.drag = { r: x.r, c: x.c, rows: true };
+      this.view.afterFocus(false);
+      return;
+    }
     this.model.cellClicked(x.r, x.c, { shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey });
     this.drag = { r: x.r, c: x.c };
     this.view.afterFocus(false);
@@ -37,8 +46,9 @@ export class GridPointer {
   over(e) {
     const x = this.cellOf(e);
     if (this.drag && x && (x.r !== this.drag.r || x.c !== this.drag.c)) {
-      this.drag = { r: x.r, c: x.c };
-      this.model.selection.extendRange(x.r, x.c);
+      const rows = this.drag.rows;
+      this.drag = { r: x.r, c: x.c, rows: rows };
+      this.model.selection.extendRange(x.r, rows ? this.model.shownColumns().length - 1 : x.c);
     }
     if (x && x.el.classList.contains('dg-nadd') && !this.drag) {
       const col = this.model.shownColumns()[x.c];
