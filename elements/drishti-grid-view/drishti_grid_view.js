@@ -80,7 +80,7 @@
   /* ---- src/drishti_grid-ui.js ---- */
   __m["src/drishti_grid-ui.js"] = (function () {
     const VIEW_EVENTS = Object.freeze(['layoutChanged', 'densityChanged', 'menuOpened', 'menuAction', 'chartRequested', 'drillThrough',
-      'viewSaved', 'measureSwitched', 'phoneChanged', 'explainShown', 'copied', 'cut', 'exported', 'customizeChanged']);
+      'viewSaved', 'measureSwitched', 'phoneChanged', 'explainShown', 'copied', 'cut', 'filled', 'exported', 'customizeChanged']);
     const PHONE_WIDTH = 640;
     const FUNCTION_KEYS = Object.freeze([
       { key: 'F2', action: 'explain', label: 'Explain' }, { key: 'F3', action: 'expand-all', label: 'Expand' },
@@ -2850,6 +2850,7 @@
         this.editor = new CellEditor(this);
         buildShell(this);
         this.wire();
+        if (o.fillHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
         if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
         if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
         host.addEventListener('keydown', (e) => this.wells.hostKey(e));      // R C V F, Shift+V, \, Alt+arrows: the wells' keys

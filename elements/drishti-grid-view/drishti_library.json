@@ -28,7 +28,8 @@
   ],
   "needs": [
     "grid.band",
-    "grid.clipboard"
+    "grid.clipboard",
+    "grid.fill"
   ],
   "since": "3.7.0"
 }
