@@ -18,7 +18,7 @@
 
 Values and their meaning: the server's number and date formats, business dates, parsing typed numbers, the CSV writer, the filter and sort model, chips for list attributes, aggregation functions, restricted values and their notices, component states, and the as-of value
 
-Bundle `elements/drishti-values/drishti_values.js`, global `Drishti.elements.values`, declarations `elements/drishti-values/drishti-values.d.ts`; layer 1, stability stable, since 3.7.0, bundle 64,708 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-values/drishti_values.js`, global `Drishti.elements.values`, declarations `elements/drishti-values/drishti-values.d.ts`; layer 1, stability stable, since 3.7.0, bundle 64,816 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -969,6 +969,10 @@ Hands the person a file: text, bytes or a data: URL, through a blob link (nothin
 Returns `void`.
 
 ## drishti_asof-model.js
+
+### `ISO_DATE`
+
+A calendar date as text, YYYY-MM-DD (the one test of it: the as-of's date, a filled series).
 
 ### `ASOF_TOPIC`
 
