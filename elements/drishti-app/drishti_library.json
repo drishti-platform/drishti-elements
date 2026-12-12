@@ -12,10 +12,11 @@
     "css/drishti_command-palette.css",
     "css/drishti_dock.css",
     "css/drishti_shell.css",
-    "css/drishti_asof.css"
+    "css/drishti_asof.css",
+    "css/drishti_asof-strip.css"
   ],
   "budget": {
-    "js": 70000,
+    "js": 74000,
     "css": {
       "drishti_command-palette.css": 5000,
       "drishti_dock.css": 5000

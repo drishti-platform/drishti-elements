@@ -1,0 +1,24 @@
+{
+  "name": "drishti-linked-chips",
+  "title": "The chip strip of a linked page (one fixed row, undo and redo, per-panel effects), the Filtered-by badge and the re-asking state of a panel (loaded only by a page that says interact)",
+  "summary": "Chip strip and panel badges of linked pages (a lazy part of drishti-linked)",
+  "entry": "src/drishti_chips-entry.js",
+  "requires": [
+    "drishti-kernel",
+    "drishti-linked"
+  ],
+  "css": [
+    "elements/drishti-linked-chips/drishti_linked-chips.css"
+  ],
+  "budget": {
+    "js": 23000,
+    "css": 5000
+  },
+  "provides": {
+    "linked.part": [
+      "chips"
+    ]
+  },
+  "indexOrder": 10,
+  "since": "3.9.0"
+}

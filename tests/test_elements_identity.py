@@ -75,7 +75,12 @@ GROWTH = {"drishti-grid-model": 17_000,   # grid parity E02: the row-model contr
 #: (every theme repeats the whole token set) and the tints 7,032 bytes (every bundle and closure that holds the kernel).
 THEMES_GROWTH = {"js": 7_100, "css": 6_200}
 #: i10b: the kernel's generated manifest names each new library (drishti-linked: a line of about 200 bytes in every closure that holds the kernel; the tree closure had 99 bytes to spare)
-MANIFEST_GROWTH = 1_200   # i10b item 24: +700 for the one-line reasons on the silent catches that stay (the kernel's clipboard copy sits in the graph and tree closures)
+MANIFEST_GROWTH = 2_200   # i10b linked and live S1: +1,000 for the coordinator option of linkGrid in the kernel (a closure that holds the kernel); i10b item 24: +700 for the one-line reasons on the silent catches that stay (the kernel's clipboard copy sits in the graph and tree closures)
+
+
+#: i10b S3: the time strip face of the AsOf control (drishti-app's drishti_asof.js, +4.3 KB, the kernel manifest and the painter's lines, ~1 KB, and drishti_asof-strip.css, a new sheet beside drishti_asof.css, +2.6 KB; drishti-values' asOfWords, +0.4 KB):
+#: in every closure that holds the app.
+STRIP_GROWTH = {"js": 5_600, "css": 2_700}
 
 
 def near(now: int, then: int, extra: int = 0) -> bool:
@@ -154,7 +159,7 @@ def test_sizes_and_closures_stay_within_two_percent():
         for k in ("bundle", "closure_js", "closure_css", "closure_engine"):
             if lib in LEANER and k.startswith("closure") and got[k] <= want[k]:
                 continue
-            if not near(got[k], want[k], (extra + THEMES_GROWTH["js"] + MANIFEST_GROWTH) if k in ("bundle", "closure_js") else (THEMES_GROWTH["css"] if k == "closure_css" else 0)):
+            if not near(got[k], want[k], (extra + THEMES_GROWTH["js"] + MANIFEST_GROWTH + STRIP_GROWTH["js"]) if k in ("bundle", "closure_js") else (THEMES_GROWTH["css"] + STRIP_GROWTH["css"] if k == "closure_css" else 0)):
                 problems.append(f"{lib}.{k}: {got[k]} against {want[k]} in 3.6.0")
         for part, w in want["parts"].items():
             g = got["parts"].get(part)

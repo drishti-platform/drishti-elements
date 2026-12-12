@@ -36,7 +36,7 @@
   },
   "indexOrder": 1,
   "budget": {
-    "js": 336000
+    "js": 337000
   },
   "legacy": [
     "drishti-inputs-core",
