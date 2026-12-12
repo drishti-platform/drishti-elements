@@ -18,7 +18,10 @@
    strip (one row, the mode as glyph and word, the keys, one announcement with the server's count). Synthetic data only. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as L from '../../elements/drishti-linked/src/drishti_index.js';
+import * as C from '../../elements/drishti-linked/src/drishti_index.js';
+import * as B from '../../elements/drishti-linked-brush/src/drishti_brush-entry.js';
+import * as K from '../../elements/drishti-linked-chips/src/drishti_chips-entry.js';
+const L = Object.assign({}, C, B, K);      // core, brush part, chips part
 import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
 import { makeDoc, keyEvent } from '../support/fake_dom.mjs';
 

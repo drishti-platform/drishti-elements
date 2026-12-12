@@ -21,6 +21,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import * as L from '../../elements/drishti-linked/src/drishti_index.js';
+import * as B from '../../elements/drishti-linked-brush/src/drishti_brush-entry.js';
+import * as K from '../../elements/drishti-linked-chips/src/drishti_chips-entry.js';
 import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
 import { EventBus, linkGrid } from '../../elements/drishti-kernel/src/drishti_index.js';
 import { makeDoc } from '../support/fake_dom.mjs';
@@ -115,7 +117,7 @@ test('S1: the linked painter registers each panel once with its mapping and draw
   const doc = makeDoc(), { co, tm } = setup(), said = [];
   const frames = {};
   const mk = (id, kind) => { const section = doc.createElement('section'), head = doc.createElement('header'), acts = doc.createElement('span'); head.appendChild(acts); section.appendChild(head); doc.body.appendChild(section); return (frames[id] = { id: id, element: section, head: head, acts: acts, panel: { id: id, kind: kind, title: id } }); };
-  const lp = L.linkedPainter({ coordinator: co, announce: (t) => said.push(t), now: () => 5000, ask: (p) => (p.id === 'g' ? async () => ({ marks: { partial: true, cap: 5, rowsSeen: 40 } }) : null) });
+  const lp = L.linkedPainter({ coordinator: co, parts: { brush: B, chips: K }, announce: (t) => said.push(t), now: () => 5000, ask: (p) => (p.id === 'g' ? async () => ({ marks: { partial: true, cap: 5, rowsSeen: 40 } }) : null) });
   const pa = P('a', 'bar', { as: 'filter', by: 'desk' }), pg = P('g', 'grid', { as: 'filter' }), pn = P('n', 'grid');
   lp.panel(mk('a', 'bar'), pa); lp.panel(mk('g', 'grid'), pg); lp.panel(mk('n', 'grid'), pn); lp.panel(frames.g, pg);
   assert.deepEqual(co.contexts(), {});
@@ -169,6 +171,6 @@ test('S1: the core libraries never import drishti-linked (the coordinator is inj
     const f = join(d, n);
     if (statSync(f).isDirectory()) { walk(f); } else if (n.endsWith('.js') && /from\s+['"][^'"]*drishti-linked/.test(readFileSync(f, 'utf8'))) { bad.push(f); }
   });
-  readdirSync(root).filter((n) => n !== 'drishti-linked').forEach((n) => { const d = join(root, n); if (statSync(d).isDirectory()) { walk(d); } });
+  readdirSync(root).filter((n) => n !== 'drishti-linked' && n.indexOf('drishti-linked-') !== 0).forEach((n) => { const d = join(root, n); if (statSync(d).isDirectory()) { walk(d); } });
   assert.deepEqual(bad, []);
 });

@@ -19,12 +19,9 @@
    extend, Ctrl+Space adds, Esc clears this panel. The model publishes nothing and adds nothing up: it names the picked values and the fields; the server
    answers with every figure. Pure functions and one class. */
 import { asList as list } from '../../drishti-kernel/src/drishti_index.js';
-import { rangeContext, pickContext, filterContext } from './drishti_contexts.js';
+import { rangeContext, pickContext, filterContext } from '../../drishti-linked/src/drishti_index.js';
 
 const text = (x) => (x === null || x === undefined ? '' : String(x));
-
-/** The words of a field's label when the host gives none: `week_no` reads "Week no". */
-export const fieldLabel = (f) => { const s = String(f).replace(/[_.]+/g, ' ').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
 
 /** The kinds drawn on a canvas by the chart engine (the brush sits over them); every other kind has marks that are elements. */
 export const CANVAS_KINDS = Object.freeze(['line', 'area', 'scatter', 'waterfall', 'histogram', 'candlestick', 'treemap', 'map']);

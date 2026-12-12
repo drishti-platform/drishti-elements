@@ -18,7 +18,7 @@
    (the old figure stays, dimmed, with aria-busy; no blank flash, the panel keeps its height), and "No rows match" with Clear beside it. */
 import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 import { describeContext } from './drishti_chips.js';
-import { fieldLabel } from './drishti_brush.js';
+import { fieldLabel } from '../../drishti-linked/src/drishti_index.js';
 
 /**
  * The state words of one panel.

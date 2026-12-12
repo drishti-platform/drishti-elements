@@ -70,3 +70,6 @@ export function entryOf(panel, given) {
  * @returns {?string}
  */
 export function clockWordOf(panel) { const w = panel && panel[NAMES.asOf]; return typeof w === 'string' && w ? w : null; }
+
+/** The words of a field's label when the host gives none: `week_no` reads "Week no". */
+export const fieldLabel = (f) => { const s = String(f).replace(/[_.]+/g, ' ').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };

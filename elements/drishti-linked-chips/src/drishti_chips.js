@@ -20,8 +20,7 @@
    move, Delete or Backspace removes a chip and focus goes to the next, Enter opens the menu, Ctrl+Z and Ctrl+Y outside an editor, Shift+Esc clears all.
    One polite announcement per change with the server's count; the browser makes no count. */
 import { h, buttonEl, announce as kernelAnnounce } from '../../drishti-kernel/src/drishti_index.js';
-import { fieldLabel } from './drishti_brush.js';
-import { fieldsOf } from './drishti_contexts.js';
+import { fieldLabel, fieldsOf } from '../../drishti-linked/src/drishti_index.js';
 
 const GLYPH = { filter: '▽', highlight: '◈', mixed: '◧' };
 const WORD = { filter: 'filter', highlight: 'highlight', mixed: 'mixed' };

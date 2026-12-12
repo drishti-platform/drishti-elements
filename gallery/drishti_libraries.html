@@ -27,17 +27,17 @@
 <body>
 <main class="lb-main">
 <h1>The libraries of Drishti Elements 3.9.0</h1>
-<p>55 libraries in 9 layers, and 9 old names that are packs of them for this release. A library requires only libraries of a lower layer; a page loads only what it asks for and what those require. Sizes are the bundles' bytes. Every library has one page in the API reference (<code>docs/api/&lt;library&gt;.md</code> in the repository), and <code>docs/LIBRARIES.md</code> says the same in words.</p>
+<p>57 libraries in 9 layers, and 9 old names that are packs of them for this release. A library requires only libraries of a lower layer; a page loads only what it asks for and what those require. Sizes are the bundles' bytes. Every library has one page in the API reference (<code>docs/api/&lt;library&gt;.md</code> in the repository), and <code>docs/LIBRARIES.md</code> says the same in words.</p>
 <h2>Foundation</h2>
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-kernel</code></th><td>0</td><td class="lb-num">101,579</td><td class="lb-num">104,000</td><td>3.7.0</td><td>The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library</td><td>nothing</td><td></td></tr>
+<tr><th scope="row"><code>drishti-kernel</code></th><td>0</td><td class="lb-num">102,141</td><td class="lb-num">104,000</td><td>3.7.0</td><td>The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library</td><td>nothing</td><td></td></tr>
 <tr><th scope="row"><code>drishti-icons</code></th><td>1</td><td class="lb-num">182,282</td><td class="lb-num">186,000</td><td>3.7.0</td><td>The icon library</td><td>kernel</td><td>provides views.part: icons</td></tr>
 <tr><th scope="row"><code>drishti-keys</code></th><td>1</td><td class="lb-num">12,218</td><td class="lb-num">13,000</td><td>3.7.0</td><td>The key registry and key maps (Drishti.GridKeys)</td><td>kernel</td><td></td></tr>
 <tr><th scope="row"><code>drishti-resize</code></th><td>1</td><td class="lb-num">19,463</td><td class="lb-num">20,000</td><td>3.7.0</td><td>Resize handles for panels and tables</td><td>kernel</td><td></td></tr>
-<tr><th scope="row"><code>drishti-values</code></th><td>1</td><td class="lb-num">58,771</td><td class="lb-num">60,000</td><td>3.7.0</td><td>Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value</td><td>kernel</td><td></td></tr>
-<tr><th scope="row"><code>drishti-app</code></th><td>2</td><td class="lb-num">67,851</td><td class="lb-num">70,000</td><td>3.7.0</td><td>The application shell, command line and palette, dock, as-of control, API client, route state, selection chip, tour</td><td>kernel, values, keys, resize</td><td></td></tr>
+<tr><th scope="row"><code>drishti-values</code></th><td>1</td><td class="lb-num">59,463</td><td class="lb-num">60,000</td><td>3.7.0</td><td>Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value</td><td>kernel</td><td></td></tr>
+<tr><th scope="row"><code>drishti-app</code></th><td>2</td><td class="lb-num">72,266</td><td class="lb-num">74,000</td><td>3.7.0</td><td>The application shell, command line and palette, dock, as-of control, API client, route state, selection chip, tour</td><td>kernel, values, keys, resize</td><td></td></tr>
 <tr><th scope="row"><code>drishti-visual</code></th><td>2</td><td class="lb-num">20,902</td><td class="lb-num">22,000</td><td>3.7.0</td><td>Tone and ramp colours, sparkline, Explain&#x27;s drawing, the figure tile</td><td>kernel, values</td><td></td></tr>
 </tbody>
 </table>
@@ -115,7 +115,9 @@
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-linked</code></th><td>3</td><td class="lb-num">110,495</td><td class="lb-num">113,000</td><td>3.9.0</td><td>The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views)</td><td>kernel, values, data-core</td><td></td></tr>
+<tr><th scope="row"><code>drishti-linked</code></th><td>3</td><td class="lb-num">66,611</td><td class="lb-num">68,000</td><td>3.9.0</td><td>The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views)</td><td>kernel, values, data-core</td><td></td></tr>
+<tr><th scope="row"><code>drishti-linked-brush</code></th><td>4</td><td class="lb-num">30,654</td><td class="lb-num">32,000</td><td>3.9.0</td><td>Brushing of linked panels (a lazy part of drishti-linked)</td><td>kernel, linked</td><td>provides linked.part: brush</td></tr>
+<tr><th scope="row"><code>drishti-linked-chips</code></th><td>4</td><td class="lb-num">22,534</td><td class="lb-num">23,000</td><td>3.9.0</td><td>Chip strip and panel badges of linked pages (a lazy part of drishti-linked)</td><td>kernel, linked</td><td>provides linked.part: chips</td></tr>
 </tbody>
 </table>
 <h2>Maps</h2>
@@ -171,7 +173,7 @@
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>drishti-core</code></th><td>3</td><td class="lb-num">273,237</td><td class="lb-num">279,000</td><td>before 3.7.0</td><td>Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader</td><td>kernel, values, visual, keys, resize, app</td><td></td></tr>
+<tr><th scope="row"><code>drishti-core</code></th><td>3</td><td class="lb-num">278,906</td><td class="lb-num">279,000</td><td>before 3.7.0</td><td>Formats, theme tokens, the API client, events, accessibility, dialogs, toasts, the state kit, the command palette and the loader</td><td>kernel, values, visual, keys, resize, app</td><td></td></tr>
 <tr><th scope="row"><code>drishti-data</code></th><td>4</td><td class="lb-num">111,750</td><td class="lb-num">112,000</td><td>before 3.7.0</td><td>One data-source contract (memory, REST, server-side rows, Arrow, live) and the Arrow client</td><td>core, data-core, data-rdp, kernel, values</td><td></td></tr>
 <tr><th scope="row"><code>drishti-events</code></th><td>4</td><td class="lb-num">201,473</td><td class="lb-num">203,000</td><td>before 3.7.0</td><td>Events in the page, across tabs and with a server: topics, publish and subscribe, request and reply, streams</td><td>core, events-core, events-link, kernel, values</td><td></td></tr>
 <tr><th scope="row"><code>drishti-inputs</code></th><td>5</td><td class="lb-num">336,099</td><td class="lb-num">337,000</td><td>before 3.7.0</td><td>Date and range pickers, multi-select, combobox, forms from a schema, the filter bar, the code editor, the approval part</td><td>core, inputs-core, inputs-dates, inputs-code, inputs-forms, inputs-filters, kernel, values</td><td></td></tr>
@@ -186,16 +188,16 @@
 <table class="lb-table">
 <thead><tr><th scope="col">A page that wants</th><th scope="col">Ask for</th><th scope="col">JavaScript</th><th scope="col">Libraries</th></tr></thead>
 <tbody>
-<tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">101,579 bytes</td><td>1</td></tr>
-<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">902,284 bytes</td><td>10</td></tr>
-<tr><th scope="row">A grid with its AG Grid-style adapter and live rows</th><td>grid-ag, grid-live</td><td class="lb-num">1,076,921 bytes</td><td>13</td></tr>
-<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">442,936 bytes + ECharts</td><td>5</td></tr>
-<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">390,515 bytes</td><td>5</td></tr>
-<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">460,065 bytes</td><td>5</td></tr>
-<tr><th scope="row">A painted view of words and tables</th><td>views-core, views-kinds</td><td class="lb-num">502,530 bytes</td><td>6</td></tr>
-<tr><th scope="row">A painted view with chart panels</th><td>views-core, views-kinds, chart-panels</td><td class="lb-num">542,267 bytes + ECharts</td><td>7</td></tr>
-<tr><th scope="row">In-page events</th><td>events-core</td><td class="lb-num">254,691 bytes</td><td>3</td></tr>
-<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">748,130 bytes</td><td>10</td></tr>
+<tr><th scope="row">Nothing but the kernel</th><td>kernel</td><td class="lb-num">102,141 bytes</td><td>1</td></tr>
+<tr><th scope="row">A grid</th><td>grid-view</td><td class="lb-num">903,538 bytes</td><td>10</td></tr>
+<tr><th scope="row">A grid with its AG Grid-style adapter and live rows</th><td>grid-ag, grid-live</td><td class="lb-num">1,078,175 bytes</td><td>13</td></tr>
+<tr><th scope="row">A chart</th><td>chart-core</td><td class="lb-num">444,190 bytes + ECharts</td><td>5</td></tr>
+<tr><th scope="row">An org chart</th><td>tree-core</td><td class="lb-num">391,769 bytes</td><td>5</td></tr>
+<tr><th scope="row">A network</th><td>graph-core</td><td class="lb-num">461,319 bytes</td><td>5</td></tr>
+<tr><th scope="row">A painted view of words and tables</th><td>views-core, views-kinds</td><td class="lb-num">503,784 bytes</td><td>6</td></tr>
+<tr><th scope="row">A painted view with chart panels</th><td>views-core, views-kinds, chart-panels</td><td class="lb-num">543,521 bytes + ECharts</td><td>7</td></tr>
+<tr><th scope="row">In-page events</th><td>events-core</td><td class="lb-num">255,945 bytes</td><td>3</td></tr>
+<tr><th scope="row">The designer</th><td>designer</td><td class="lb-num">749,384 bytes</td><td>10</td></tr>
 </tbody>
 </table>
 </main>

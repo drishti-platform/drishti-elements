@@ -1,0 +1,24 @@
+{
+  "name": "drishti-linked-brush",
+  "title": "The brush of a linked panel: a range dragged on a line or area, a rectangle on a scatter, marks picked on bars, rows and points; touch and keys on every kind (loaded only by a page that says interact)",
+  "summary": "Brushing of linked panels (a lazy part of drishti-linked)",
+  "entry": "src/drishti_brush-entry.js",
+  "requires": [
+    "drishti-kernel",
+    "drishti-linked"
+  ],
+  "css": [
+    "elements/drishti-linked-brush/drishti_linked-brush.css"
+  ],
+  "budget": {
+    "js": 32000,
+    "css": 3000
+  },
+  "provides": {
+    "linked.part": [
+      "brush"
+    ]
+  },
+  "indexOrder": 10,
+  "since": "3.9.0"
+}

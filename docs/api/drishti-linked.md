@@ -18,7 +18,7 @@
 
 Linked and live: one columnar frame per page (views over shared columns), typed selection contexts, the one coordinator that applies the other panels' brushes and asks the server for every figure again, the page clock (as-of follow, fixed or a date), the partial, thinned and stale marks, and the marks drawn as pills with popovers (the linked painter a view takes)
 
-Bundle `elements/drishti-linked/drishti_linked.js`, global `Drishti.elements.linked`, declarations `elements/drishti-linked/drishti-linked.d.ts`; layer 3, stability stable, since 3.9.0, bundle 110,495 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-linked/drishti_linked.js`, global `Drishti.elements.linked`, declarations `elements/drishti-linked/drishti-linked.d.ts`; layer 3, stability stable, since 3.9.0, bundle 66,611 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -68,6 +68,10 @@ The clock word of a panel's table: follow, fixed or a date (YYYY-MM-DD); null wh
 | `panel` | `Object` |  |
 
 Returns `?string`.
+
+### `fieldLabel`
+
+The words of a field's label when the host gives none: `week_no` reads "Week no".
 
 ## drishti_contexts.js
 
@@ -279,6 +283,26 @@ Moves the clock; listeners hear one change when the value is different.
 | `v` | `*` |  |
 
 Returns `boolean`: whether it changed.
+
+#### `PageClock.pause(on)`
+
+Pauses or resumes. A pause never reads anything again: the value is the same, the page only stops taking live changes.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `on` | `boolean` |  |
+
+Returns `boolean`: whether it changed.
+
+#### `PageClock.onPause(fn)`
+
+Listens to a pause or a resume.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `fn` | `function(Object): void` |  |
+
+Returns `function(): void`: stops listening.
 
 #### `PageClock.onChange(fn)`
 
@@ -901,317 +925,6 @@ A linked painter.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `o` | `{coordinator: Object, views: ?function(Object): ?Object, ask: ?function(Object): ?function(Object): Promise&lt;Object&gt;, now: ?function(): number, announce: ?function(string): void, strip: ?(boolean\|{host: ?Element, group: ?string}), labels: ?function(string): string, brush: ?boolean}` | strip: the chip strip: false for none, {host} for where it goes (default: the top of the panels' container; it exists only on a page whose panels say `interact`); labels(field): a field's label; brush: false turns the dragging and picking off; coordinator: a LinkCoordinator; views(panel): the panel's FrameView, when the host keeps one; ask(panel): the panel's request function (the server's figures) |
+| `o` | `{live: ?function(): void, parts: ?Object, coordinator: Object, views: ?function(Object): ?Object, ask: ?function(Object): ?function(Object): Promise&lt;Object&gt;, now: ?function(): number, announce: ?function(string): void, strip: ?(boolean\|{host: ?Element, group: ?string}), labels: ?function(string): string, brush: ?boolean}` | strip: the chip strip: false for none, {host} for where it goes (default: the top of the panels' container; it exists only on a page whose panels say `interact`); labels(field): a field's label; brush: false turns the dragging and picking off; coordinator: a LinkCoordinator; views(panel): the panel's FrameView, when the host keeps one; ask(panel): the panel's request function (the server's figures) |
 
 Returns `{coordinator: Object, panel: function(Object, Object): void, gone: function(string): void, pills: function(string): ?Object, dispose: function(): void}`.
-
-## drishti_brush.js
-
-### `specOf(panel, im)`
-
-What a panel can pick, from its ViewModel data as given.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `panel` | `Object` | a ViewModel panel ({kind, data}) |
-| `im` | `{brush: ?string, by: string[]}` | its resolved `interact` (readInteract) |
-
-Returns `?{shape: string, canvas: boolean, kind: string, fields: string[], items: {label: string, value: *, x: ?number, y: ?number}[], order: number[]}`: null: nothing to pick here (the panel only listens); order: item indexes in reading order (a scatter reads by x).
-
-### class `BrushModel`
-
-The brush of one panel: the cursor, the selection, the keys.
-
-#### `new BrushModel(spec)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` | specOf(...) |
-
-#### `BrushModel.rebind(spec)`
-
-Replaces the data (the panel was drawn again): the selection follows its values.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `spec` | `Object` |  |
-
-Returns `void`.
-
-#### `BrushModel.selectedValues()`
-
-The values of what is picked, in reading order (a range names a scatter by x).
-
-Returns `Array`.
-
-#### `BrushModel.selectedLabels()`
-
-The labels of what is picked, in reading order.
-
-Returns `string[]`.
-
-#### `BrushModel.words()`
-
-The words of the selection, for the live status ("W10 to W17", "Data, Design").
-
-Returns `string`.
-
-#### `BrushModel.clear()`
-
-Clears the selection.
-
-Returns `boolean`: whether there was one.
-
-#### `BrushModel.move(p)`
-
-Moves the cursor to a reading position (clamped).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `p` | `number` |  |
-
-Returns `number`: the position.
-
-#### `BrushModel.pick(item, o)`
-
-A click or tap on a mark by item index.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `item` | `number` |  |
-| `[o]` | `{add: boolean}` | add: Shift, Ctrl or Meta, or a second tap on a touch screen |
-
-Returns `void`.
-
-#### `BrushModel.setRange(a, b)`
-
-A drag: an interval of reading positions.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `a` | `number` |  |
-| `b` | `number` |  |
-
-Returns `void`.
-
-#### `BrushModel.setBox(x0, x1, y0, y1)`
-
-A drag of a rectangle (a scatter, `brush: xy`), in data coordinates.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `x0` | `number` |  |
-| `x1` | `number` |  |
-| `y0` | `number` |  |
-| `y1` | `number` |  |
-
-Returns `void`.
-
-#### `BrushModel.key(e)`
-
-A key on the panel. Arrows move the cursor, Home and End go to the ends, Space and Enter pick, Shift+arrows extend from the anchor, Ctrl+Space adds, Esc clears this panel.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `e` | `{key: string, shiftKey: ?boolean, ctrlKey: ?boolean, metaKey: ?boolean}` |  |
-
-Returns `?{moved: boolean, changed: boolean, cleared: boolean}`: null when the key is not the brush's.
-
-#### `BrushModel.context()`
-
-The context the selection stands for (null when nothing is picked): a range of one field, a box over two, or a pick of values.
-
-Returns `?Object`.
-
-#### `BrushModel.adopt(ctx)`
-
-Takes a context back as the selection (undo, a chip removed elsewhere, a page restored).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ctx` | `?Object` |  |
-
-Returns `void`.
-
-### `fieldLabel`
-
-The words of a field's label when the host gives none: `week_no` reads "Week no".
-
-### `CANVAS_KINDS`
-
-The kinds drawn on a canvas by the chart engine (the brush sits over them); every other kind has marks that are elements.
-
-## drishti_brush-ui.js
-
-### class `PanelBrush`
-
-The brush of one panel.
-
-#### `new PanelBrush(frame, panel, im, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `frame` | `Object` | the view's panel frame ({id, element, head, body}) |
-| `panel` | `Object` | the ViewModel panel |
-| `im` | `Object` | its resolved `interact` |
-| `o` | `{coordinator: Object, announce: ?function(string): void, labels: ?function(string): string}` |  |
-
-#### `PanelBrush.update(panel, im)`
-
-The panel was drawn again: the model follows the data.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `panel` | `Object` |  |
-| `im` | `Object` |  |
-
-Returns `boolean`: whether the panel can brush.
-
-#### `PanelBrush.sync()`
-
-Finds the panel's marks in the body and wires them (idempotent).
-
-Returns `void`.
-
-#### `PanelBrush.setHighlighted(labels)`
-
-The marks the server's answer highlights (their labels), or null for none.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `labels` | `?string[]` |  |
-
-Returns `void`.
-
-#### `PanelBrush.paint()`
-
-Draws the band, the cursor, the picked marks and the dim.
-
-Returns `void`.
-
-#### `PanelBrush.detach()`
-
-Removes what the brush added to the panel.
-
-Returns `void`.
-
-#### `PanelBrush.dispose()`
-
-Stops listening and takes what the brush added out of the panel.
-
-Returns `void`.
-
-## drishti_panel-state.js
-
-### class `PanelState`
-
-The state words of one panel.
-
-#### `new PanelState(frame, co, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `frame` | `Object` | the view's panel frame ({id, element, head, body}) |
-| `co` | `Object` | the LinkCoordinator |
-| `[o]` | `{group: ?string, labels: ?function(string): string, strip: ?function(): ?Object}` | strip(): the chip strip, when the page has one |
-
-#### `PanelState.refresh()`
-
-Draws the badge from the coordinator's state.
-
-Returns `void`.
-
-#### `PanelState.asking(on)`
-
-The server's figures are being asked again ("re-asking..."): the old figure stays, dimmed, and the panel keeps its height.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `on` | `boolean` |  |
-
-Returns `void`.
-
-#### `PanelState.release()`
-
-Lets the panel's height go (every figure of a change has come back).
-
-Returns `void`.
-
-#### `PanelState.answered(a)`
-
-The server answered: zero rows says "No rows match".
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `a` | `Object` | the answer |
-
-Returns `void`.
-
-#### `PanelState.dispose()`
-
-Takes the badge, the tag and the zero-rows note out of the panel.
-
-Returns `void`.
-
-## drishti_chips.js
-
-### class `ChipStrip`
-
-The chip strip of a page.
-
-#### `new ChipStrip(doc, co, o)`
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `doc` | `Document` |  |
-| `co` | `Object` | the page's LinkCoordinator |
-| `[o]` | `{host: ?Element, group: ?string, labels: ?function(string): string, announce: ?function(string): void}` |  |
-
-#### `ChipStrip.rows()`
-
-The chips, in the order the brushes were made.
-
-Returns `{id: string, ctx: Object, info: ?Object, mode: string, text: string, badge: string, from: string}[]`.
-
-#### `ChipStrip.render()`
-
-Draws the chips again.
-
-Returns `void`.
-
-#### `ChipStrip.focusChip(id)`
-
-Moves focus to the chip of a panel's brush (the badge of a panel does this).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `id` | `string` | the publishing panel |
-
-Returns `boolean`: whether there was such a chip.
-
-#### `ChipStrip.closeMenu(restore)`
-
-Closes the menu.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `[restore]` | `boolean` | give focus back to the chip |
-
-Returns `void`.
-
-#### `ChipStrip.dispose()`
-
-Stops listening and takes the strip out of the page.
-
-Returns `void`.
-
-### `describeContext(ctx, o)`
-
-A context in words, for a chip and a badge.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `ctx` | `Object` | a context |
-| `[o]` | `{labels: ?function(string): string, key: ?string[]}` | labels(field): the field's label; key: the publisher's key columns (a keys context) |
-
-Returns `{chip: string, badge: string, fields: string[]}`: chip: "Team is Data"; badge: "Team Data" (after "Filtered by").

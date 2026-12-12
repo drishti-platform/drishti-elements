@@ -81,6 +81,8 @@ version above (not Drishti's own).
 | [drishti-views-kinds](api/drishti-views-kinds.md) | The standard kinds of contract 1 beyond words: tables, ladders and pivots, tabs, the page kinds, charts and maps (the chart engine loaded only when a view has a chart) and the kinds that read a dataset or a flow |
 | [drishti-views-shell](api/drishti-views-shell.md) | The page chrome (the Shell and &lt;elements-shell&gt;) drawn from a host's shell model and a view's page asks |
 | [drishti-views-spec](api/drishti-views-spec.md) | The specification of views: the pinned copy of contract 1.x (drishti-rachana's spec/1/viewmodel.schema.json), its validator (normal and strict, the bounds, the refused keys) and the fluent builders of views and frames. No DOM, no other library: it runs under Node and on a server as in a page |
+| [drishti-linked-brush](api/drishti-linked-brush.md) | The brush of a linked panel: a range dragged on a line or area, a rectangle on a scatter, marks picked on bars, rows and points; touch and keys on every kind (loaded only by a page that says interact) |
+| [drishti-linked-chips](api/drishti-linked-chips.md) | The chip strip of a linked page (one fixed row, undo and redo, per-panel effects), the Filtered-by badge and the re-asking state of a panel (loaded only by a page that says interact) |
 | [drishti-views-board](api/drishti-views-board.md) | A board of cards in columns and lanes |
 | [drishti-views-dense](api/drishti-views-dense.md) | A table panel drawn as tiles, a line or chips (layout.place[panel].present) |
 | [drishti-views-makers](api/drishti-views-makers.md) | The pivot kind, the drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board) |

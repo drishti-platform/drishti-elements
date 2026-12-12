@@ -17,7 +17,7 @@
    contexts, the one coordinator that applies the other panels' brushes and asks the server for every figure again, the page clock (as-of follow,
    fixed or a date), the partial, thinned and stale marks, and (S1) the marks drawn as pills with popovers and the linked painter a view takes as options.linked.
    The core never imports this library. */
-export { NAMES, PAGE_GROUP, DEFAULT_BRUSH, readInteract, entryOf, clockWordOf } from './drishti_interact.js';
+export { NAMES, PAGE_GROUP, DEFAULT_BRUSH, readInteract, entryOf, clockWordOf, fieldLabel } from './drishti_interact.js';
 export { keysContext, filterContext, rangeContext, pickContext, isContext, treeOf, andTrees, treeKey, bitsOf, fieldsOf, pruneTree, FilterRefused } from './drishti_contexts.js';
 export { MARK_NAMES, marksOf, withMarks, sameVersion, markWords, officialRefusal } from './drishti_marks.js';
 export { PageClock } from './drishti_clock.js';
@@ -25,7 +25,3 @@ export { PageFrame, FrameView, LIMITS, slotKey } from './drishti_page-frame.js';
 export { LinkCoordinator } from './drishti_coordinator.js';
 export { MarkPills, pillsOf, partialNote, ageText, PILL_ORDER, ROW_LISTING, MAX_PILLS } from './drishti_mark-pills.js';
 export { linkedPainter } from './drishti_painter.js';
-export { specOf, BrushModel, fieldLabel, CANVAS_KINDS } from './drishti_brush.js';
-export { PanelBrush } from './drishti_brush-ui.js';
-export { PanelState } from './drishti_panel-state.js';
-export { ChipStrip, describeContext } from './drishti_chips.js';
