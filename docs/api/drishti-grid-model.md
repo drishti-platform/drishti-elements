@@ -3035,6 +3035,9 @@ A row as the grid sees it at a display index.
 | `[movable=true]` | `boolean` | false: its heading cannot be dragged (headingDrag) |
 | `[lockPosition=false]` | `boolean` | it stays where it is: not dragged, not pinned or unpinned, and no heading is dropped across it (headingDrag) |
 | `[lockPinned=false]` | `boolean` | its pin (left, right or none) stays as it is; it may still move inside its pane (headingDrag) |
+| `[tooltip]` | `(string\|function(*, Object): ?string)` | the words a cell shows on hover or focus (a function of the value and the row), as a tooltip |
+| `[tooltipField]` | `string` | a field of the row whose value is the cell's tooltip |
+| `[headerTooltip]` | `string` | the words the heading shows on hover |
 | `[description]` | `string` | words for the field list |
 | `[role]` | `('field'\|'measure')` | the field pickers' group: a field to group or filter by, or a measure (default: a column with a server measure that cannot group rows is a measure) |
 | `[folder]` | `string` | its display folder in the pickers and the Fields pane (VaR, Contribution, Limits) |

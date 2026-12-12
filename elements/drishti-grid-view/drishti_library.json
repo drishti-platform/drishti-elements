@@ -31,7 +31,8 @@
     "grid.charts",
     "grid.clipboard",
     "grid.fill",
-    "grid.headings"
+    "grid.headings",
+    "grid.chrome"
   ],
   "since": "3.7.0"
 }

@@ -89,6 +89,13 @@ let seq = 0;
  *   Alt+Shift+Left/Right moves the focused cell's column, Alt+Shift+Home / End pins it left / right, Alt+Shift+Down unpins it. A column keeps its place with
  *   `lockPosition`, its pin with `lockPinned`, and `movable: false` makes its heading undraggable; the part drishti-grid-headings is loaded on first use
  * @property {boolean} [groupWell] a bar above the grid with a chip per row group: a heading dropped on it groups the rows by that column, a chip's button takes it off
+ * @property {(boolean|{panes: Array, open: string})} [sideBar] a bar at the grid's right edge with panes: Columns (show, hide and pin each column, search, Autosize all, Size to fit),
+ *   Filters (each active filter in words, cleared one by one) and the host's own (`panes: ['columns', 'filters', {id, label, render(el, ctx)}]`; `open` names the one open at the start);
+ *   the part drishti-grid-chrome is loaded on first use
+ * @property {Array<string|Object>} [statusPanels] panels in a line under the grid: 'rows', 'selected', 'filtered' or `{id, align: 'left'|'right', text(ctx)}` (ctx: the grid and its model)
+ * @property {{column: Array, cell: Array}} [menuItems] the host's own items of the column menu and the cell menu: `{label, icon, key, run(ctx), disabled(ctx), items: [...]}`; an item with `items` opens a submenu
+ * @property {(boolean|Object)} [cellNotes] notes on cells (true, or the notes `{rowId: {colId: text}}`): a corner mark, the note as the cell's tooltip, "Add or edit a note" in the cell menu; setNote, getNotes
+ * @property {(string|Object)} [overlay] a message over the rows: 'loading', 'error' or 'custom' with `{text, render(el)}`; setOverlay(kind, o) changes it, setOverlay(null) takes it away
  * @property {number} [headingLines=1] the lines (1 to 4) a column heading's text may take: longer text wraps instead of being cut with an ellipsis
  * @property {function(Object, number): ?number} [getRowHeight] the height (px, 16 to 160) of a list row by its record and place; nothing: the density's. The
  *   scroll stays exact (client rows, up to 100,000)
@@ -175,6 +182,8 @@ export class Grid extends GridBase {
     if (o.fillHandle || o.rangeHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
     if (o.charts) { need('grid.charts', 'charts').then((p) => p.attach(this, o.charts), () => {}); }          // E30, E31: a chart docked beside or under the grid
     if (o.headingDrag || o.groupWell) { need('grid.headings', 'headings').then((p) => p.attach(this), () => {}); }
+    if (o.sideBar) { need('grid.chrome', 'sidebar').then((p) => p.attach(this), () => {}); }
+    if (o.statusPanels || o.menuItems || o.cellNotes || o.overlay || (o.columns || []).some((c) => c.tooltip || c.tooltipField || c.headerTooltip)) { need('grid.chrome', 'extras').then((p) => p.attach(this), () => {}); }
     if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
     if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
     host.addEventListener('keydown', (e) => this.wells.hostKey(e));      // R C V F, Shift+V, \, Alt+arrows: the wells' keys

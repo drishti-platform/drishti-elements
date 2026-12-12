@@ -57,6 +57,7 @@ export class Menu {
     this.before = this.focused();
     this.at = at;
     this.items = items;
+    this.stack = null;
     const el = this.el = h(this.doc, 'div', { cls: this.o.className || 'dg-menu', attrs: { role: 'menu', id: 'dg-menu-' + (++menuSeq), 'aria-label': at.label || 'Menu', tabindex: '-1' } });
     if (at.theme) { ['data-density', 'data-layout'].forEach((a) => { if (at.theme.getAttribute(a)) { el.setAttribute(a, at.theme.getAttribute(a)); } }); }
     el.addEventListener('keydown', (e) => this.key(e));
@@ -109,7 +110,7 @@ export class Menu {
         data: { action: it.id }
       }, [h(doc, 'span', { cls: 'dg-menu-ic', text: it.checked ? '✓' : (it.icon || ''), attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dg-menu-label', text: it.label }),
         it.disabled && it.why && it.showWhy ? h(doc, 'span', { cls: 'dg-menu-why', text: it.why }) : null,
-        it.key ? h(doc, 'span', { cls: 'dg-menu-key', text: it.key }) : null]);
+        it.key || it.items ? h(doc, 'span', { cls: 'dg-menu-key', text: it.items ? '▸' : it.key }) : null]);
       item.addEventListener('click', (e) => { e.stopPropagation(); this.run(it); });
       item.addEventListener('mousemove', () => { if (this.focused() !== item) { item.focus(); } });
       el.appendChild(item);
@@ -122,6 +123,14 @@ export class Menu {
   /** @private runs an item */
   run(it, value) {
     if (it.disabled) { return; }
+    if (it.items || it.id === '__back') {                              // a submenu drills in (a back item above its items); Back goes up one level
+      const up = it.id === '__back', now = typeof this.items === 'function' ? this.items() : this.items;
+      this.stack = this.stack || [];
+      if (up) { this.items = this.stack.pop(); } else { this.stack.push(now); this.items = [{ id: '__back', label: '‹ ' + it.label, icon: '↩' }].concat(it.items); }
+      this.fill();
+      (this.enabled()[up ? 0 : 1] || this.enabled()[0] || this.el).focus();
+      return;
+    }
     const keep = it.keep && typeof this.items === 'function';
     const at = this.at;
     if (!keep) { this.close(); }
@@ -160,6 +169,7 @@ export class Menu {
     if (!this.el) { return; }
     this.el.remove();
     this.el = null;
+    this.stack = null;
     this.doc.removeEventListener('mousedown', this.onDown, true);
     if (refocus && this.before && this.before.focus) { this.before.focus(); }
     if (this.o.onClose) { this.o.onClose(); }

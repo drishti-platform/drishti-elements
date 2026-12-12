@@ -721,7 +721,8 @@
         numeric: col.type === 'number', additive: col.additive, aggs: aggs, aggFunc: piv ? (vi >= 0 ? v.activeWells().state.values[vi].aggFunc : null) : col.aggFunc,
         pinned: col.pinned, pinTotals: v.ui.pinTotals, explain: !!v.o.explain, rowHeader: !!col.rowHeader, list: col.type === 'list' });
       if (piv && col.additive === false) { items.forEach((it) => { if (it.id === 'agg:server') { it.label = col.measure; } }); }
-      v.menu.open(items, { anchor: anchor, label: 'Column menu: ' + col.header, theme: v.host, run: (id, val) => columnAction(v, c, id, val, anchor) });
+      (v.menuHooks || []).forEach((f) => f('column', { column: col.id, header: col.header }, items));      // the host's items and a part's (E35)
+      v.menu.open(items, { anchor: anchor, label: 'Column menu: ' + col.header, theme: v.host, run: (id, val) => { if (!(v.hostRun && v.hostRun(id))) { columnAction(v, c, id, val, anchor); } } });
       v.emitView('menuOpened', { menu: 'column', column: col.id });
     }
     function valueIndex(v, label) { return v.activeWells().toView().values.map((x) => x.as).indexOf(label); }
@@ -814,7 +815,8 @@
           { id: 'redo', label: 'Redo', key: 'Ctrl+Y', disabled: !hist.redo, why: hist.redo ? null : 'nothing to redo' },
           { id: 'clear-cells', label: 'Clear ' + (cells > 1 ? 'the ' + cells + ' cells' : 'the cell'), key: 'Delete' });
       }
-      v.menu.open(items, { x: at.x, y: at.y, label: 'Cell menu', theme: v.host, run: (id) => { v.emitView('menuAction', { menu: 'cell', action: id, row: r, column: col.id }); runAction(v, id, { row: r, col: c }); } });
+      (v.menuHooks || []).forEach((f) => f('cell', { row: r, rowId: m.idAt(r), column: col.id, at: at }, items));
+      v.menu.open(items, { x: at.x, y: at.y, label: 'Cell menu', theme: v.host, run: (id) => { if (v.hostRun && v.hostRun(id)) { return; } v.emitView('menuAction', { menu: 'cell', action: id, row: r, column: col.id }); runAction(v, id, { row: r, col: c }); } });
       v.emitView('menuOpened', { menu: 'cell', row: r, column: col.id });
     }
     function drillable(v, x) {
@@ -1679,6 +1681,7 @@
         this.empty.hidden = !why;
         if (why) { showState(this.empty, 'empty', { text: why, overlay: true }); }
         if (v.editor) { v.editor.place(); }
+        (v.paintHooks || []).forEach((f) => f());                      // a part's marks on the cells drawn (cell notes)
       }
       stickyRows(rows, headH, disp, centerShown, lead, trail, rh, keep) {
         const v = this.view, m = this.model, vp = m.viewport, el = this.sticky;
@@ -2103,6 +2106,7 @@
         this.before = this.focused();
         this.at = at;
         this.items = items;
+        this.stack = null;
         const el = this.el = h(this.doc, 'div', { cls: this.o.className || 'dg-menu', attrs: { role: 'menu', id: 'dg-menu-' + (++menuSeq), 'aria-label': at.label || 'Menu', tabindex: '-1' } });
         if (at.theme) { ['data-density', 'data-layout'].forEach((a) => { if (at.theme.getAttribute(a)) { el.setAttribute(a, at.theme.getAttribute(a)); } }); }
         el.addEventListener('keydown', (e) => this.key(e));
@@ -2151,7 +2155,7 @@
             data: { action: it.id }
           }, [h(doc, 'span', { cls: 'dg-menu-ic', text: it.checked ? '✓' : (it.icon || ''), attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dg-menu-label', text: it.label }),
             it.disabled && it.why && it.showWhy ? h(doc, 'span', { cls: 'dg-menu-why', text: it.why }) : null,
-            it.key ? h(doc, 'span', { cls: 'dg-menu-key', text: it.key }) : null]);
+            it.key || it.items ? h(doc, 'span', { cls: 'dg-menu-key', text: it.items ? '▸' : it.key }) : null]);
           item.addEventListener('click', (e) => { e.stopPropagation(); this.run(it); });
           item.addEventListener('mousemove', () => { if (this.focused() !== item) { item.focus(); } });
           el.appendChild(item);
@@ -2160,6 +2164,14 @@
       enabled() { return this.el ? Array.from(this.el.querySelectorAll('.dg-menu-item:not(.off), .dg-menu-input')) : []; }
       run(it, value) {
         if (it.disabled) { return; }
+        if (it.items || it.id === '__back') {                              // a submenu drills in (a back item above its items); Back goes up one level
+          const up = it.id === '__back', now = typeof this.items === 'function' ? this.items() : this.items;
+          this.stack = this.stack || [];
+          if (up) { this.items = this.stack.pop(); } else { this.stack.push(now); this.items = [{ id: '__back', label: '‹ ' + it.label, icon: '↩' }].concat(it.items); }
+          this.fill();
+          (this.enabled()[up ? 0 : 1] || this.enabled()[0] || this.el).focus();
+          return;
+        }
         const keep = it.keep && typeof this.items === 'function';
         const at = this.at;
         if (!keep) { this.close(); }
@@ -2190,6 +2202,7 @@
         if (!this.el) { return; }
         this.el.remove();
         this.el = null;
+        this.stack = null;
         this.doc.removeEventListener('mousedown', this.onDown, true);
         if (refocus && this.before && this.before.focus) { this.before.focus(); }
         if (this.o.onClose) { this.o.onClose(); }
@@ -3445,6 +3458,8 @@
         if (o.fillHandle || o.rangeHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
         if (o.charts) { need('grid.charts', 'charts').then((p) => p.attach(this, o.charts), () => {}); }          // E30, E31: a chart docked beside or under the grid
         if (o.headingDrag || o.groupWell) { need('grid.headings', 'headings').then((p) => p.attach(this), () => {}); }
+        if (o.sideBar) { need('grid.chrome', 'sidebar').then((p) => p.attach(this), () => {}); }
+        if (o.statusPanels || o.menuItems || o.cellNotes || o.overlay || (o.columns || []).some((c) => c.tooltip || c.tooltipField || c.headerTooltip)) { need('grid.chrome', 'extras').then((p) => p.attach(this), () => {}); }
         if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
         if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
         host.addEventListener('keydown', (e) => this.wells.hostKey(e));      // R C V F, Shift+V, \, Alt+arrows: the wells' keys
