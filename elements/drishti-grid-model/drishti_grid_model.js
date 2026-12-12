@@ -2024,6 +2024,12 @@
         if (e.altKey && !mod && (k === 'ArrowDown' || k === 'ArrowUp') && this.grid.detailEnabled && this.grid.detailEnabled()) {
           return { focus: null, action: k === 'ArrowDown' ? 'detail-open' : 'detail-close', handled: true };
         }
+        if (mod && !e.shiftKey && (k === ' ' || k === 'Spacebar')) { return { focus: null, action: 'select-column', handled: true }; }
+        const arrow = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
+        if (mod && e.shiftKey && arrow && this.grid.edgeOf) {       // Ctrl+Shift+Arrow: stretch the range to the edge of the data block
+          const t = this.grid.edgeOf(f.row, f.col, arrow[0], arrow[1]);
+          return move(t.row, t.col, 'extend-range');
+        }
         const ext = e.shiftKey && !mod ? 'extend-range' : null;
         switch (k) {
           case 'ArrowUp': return move(mod ? 0 : f.row - 1, f.col, ext);
@@ -2054,7 +2060,7 @@
           { keys: 'Arrows', does: 'move' }, { keys: 'Shift+Arrows', does: 'select a range' }, { keys: 'Ctrl+C', does: 'copy' }, { keys: 'Ctrl+X', does: 'cut (copy, then empty the editable cells)' },
           { keys: 'Space', does: 'select the row, or open a group' }, { keys: 'Right / Left', does: 'open / close a group' },
           { keys: 'Shift+Right / Left', does: 'open / close everything below' }, { keys: 'Enter', does: 'open or edit' }, { keys: 'E', does: 'Explain the figure' },
-          { keys: 'Alt+Down / Up', does: 'open / close a row\'s detail' }, { keys: 'Ctrl+A', does: 'select all' }, { keys: 'Escape', does: 'clear' }
+          { keys: 'Alt+Down / Up', does: 'open / close a row\'s detail' }, { keys: 'Ctrl+Shift+Arrows', does: 'stretch the range to the edge of the data' }, { keys: 'Ctrl+Space', does: 'select the column' }, { keys: 'Ctrl+A', does: 'select all' }, { keys: 'Escape', does: 'clear' }
         ];
       }
     }
@@ -2340,7 +2346,7 @@
         this.sortModel = [];
         this.filterModel = {};
         this.navigator = new GridNavigator({
-          rowCount: () => this.rowCount(), columnCount: () => this.shownColumns().length,
+          rowCount: () => this.rowCount(), edgeOf: (r, c, dr, dc) => this.edgeOf(r, c, dr, dc), columnCount: () => this.shownColumns().length,
           pageSize: () => Math.max(1, Math.floor(this.viewport.height / this.viewport.rowHeight) - 1),
           isGroup: (r) => { const x = this.rowAt(r); return !!x && (x.kind === 'group' || (x.kind === 'pivot' && x.entry.expandable)); },
           isExpanded: (r) => { const x = this.rowAt(r); return !!x && (x.kind === 'group' ? x.expanded : x.kind === 'pivot' ? !!x.entry.expanded : false); },
@@ -2511,6 +2517,7 @@
         switch (k.action) {
           case 'copy': out.copy = this.copy(); break;
           case 'select-all': this.selectAll(); break;
+          case 'select-column': this.selectColumn(f.col); break;
           case 'select-row': this.selection.clickRow(f.row, (i) => this.idAt(i), { ctrl: true }); break;
           case 'toggle-row': this.selection.clickRow(f.row, (i) => this.idAt(i), { ctrl: true }); break;
           case 'expand': this.toggleRow(f.row, true); break;
@@ -2520,6 +2527,40 @@
         }
         return out;
       }
+      edgeOf(r, c, dr, dc) {
+        const R = this.rowCount(), C = this.shownColumns().length;
+        const inside = (i, j) => i >= 0 && i < R && j >= 0 && j < C;
+        const filled = (i, j) => { const v = this.cellValue(i, j); return v !== null && v !== undefined && v !== ''; };
+        let i = r, j = c;
+        if (!inside(i + dr, j + dc)) { return { row: r, col: c }; }
+        const run = filled(i, j) && filled(i + dr, j + dc);
+        i += dr; j += dc;
+        if (run) { while (inside(i + dr, j + dc) && filled(i + dr, j + dc)) { i += dr; j += dc; } return { row: i, col: j }; }
+        while (inside(i, j) && !filled(i, j)) { i += dr; j += dc; }
+        return inside(i, j) ? { row: i, col: j } : { row: Math.max(0, Math.min(R - 1, i - dr)), col: Math.max(0, Math.min(C - 1, j - dc)) };
+      }
+      selectColumn(c, mods) {
+        const R = this.rowCount();
+        if (!R || c < 0 || c >= this.shownColumns().length) { return null; }
+        return this.selectRange(0, c, R - 1, c, mods);
+      }
+      selectRowCells(r, mods) {
+        const C = this.shownColumns().length;
+        if (!C || r < 0 || r >= this.rowCount()) { return null; }
+        return this.selectRange(r, 0, r, C - 1, mods);
+      }
+      selectRange(r1, c1, r2, c2, mods) {
+        const R = this.rowCount(), C = this.shownColumns().length;
+        if (!R || !C) { return null; }
+        const cl = (v, n) => Math.max(0, Math.min(n - 1, v));
+        const a = cl(r1, R), b = cl(c1, C), x = cl(r2, R), y = cl(c2, C);
+        this.navigator.setFocus(a, b);
+        this.selection.startRange(a, b, mods);
+        this.selection.extendRange(x, y);
+        this.events.emit('changed', { what: 'focus' });
+        return Object.assign({}, this.selection.ranges[this.selection.ranges.length - 1]);
+      }
+      getRanges() { return this.selection.ranges.map((q) => Object.assign({}, q)); }
       selectAll() {
         if (this.serverSide || this.pivotMode) { this.selection.startRange(0, 0); this.selection.extendRange(this.rowCount() - 1, this.shownColumns().length - 1); return; }
         const rm = this.rowModel, ids = [];

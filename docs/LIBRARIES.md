@@ -16,13 +16,13 @@
 
 # The libraries of Drishti Elements 4.0.0
 
-Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **61 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
+Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **63 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
 
 ## Foundation
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 97,765 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 98,139 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
 | [`drishti-icons`](api/drishti-icons.md) | 1 | 182,282 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | 1 | 12,218 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | 1 | 19,463 | Resize handles for panels and tables | `kernel` |
@@ -53,6 +53,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-designer`](api/drishti-designer.md) | 5 | 161,410 | The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell | `kernel`, `values`, `keys`, `inputs-core`, `inputs-forms`, `inputs-code`, `tree-core` |
+| [`drishti-designer-graph`](api/drishti-designer-graph.md) | 6 | 56,343 | Designer graph canvas: nodes, typed ports, edges, keyboard connect, markers, minimap (a lazy part of drishti-designer) | `kernel`, `designer`, `graph-core` |
 
 ## Events
 
@@ -76,12 +77,13 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 |---|---|---|---|---|
 | [`drishti-grid-clipboard`](api/drishti-grid-clipboard.md) | 1 | 4,798 | HTML table copy and paste of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-groups`](api/drishti-grid-groups.md) | 1 | 3,252 | Sticky group rows of a grouped grid (a lazy part) | `kernel` |
-| [`drishti-grid-model`](api/drishti-grid-model.md) | 2 | 183,746 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
+| [`drishti-grid-fill`](api/drishti-grid-fill.md) | 2 | 12,829 | Fill handle of a grid (a lazy part) | `kernel`, `values` |
+| [`drishti-grid-model`](api/drishti-grid-model.md) | 2 | 186,383 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
 | [`drishti-grid-columnar`](api/drishti-grid-columnar.md) | 3 | 18,423 | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-export`](api/drishti-grid-export.md) | 3 | 21,154 | Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part) | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-server`](api/drishti-grid-server.md) | 3 | 16,950 | Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-window`](api/drishti-grid-window.md) | 3 | 13,068 | The window row model for live sets and the pager over any row model | `kernel`, `values`, `grid-model` |
-| [`drishti-grid-view`](api/drishti-grid-view.md) | 5 | 230,973 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
+| [`drishti-grid-view`](api/drishti-grid-view.md) | 5 | 231,141 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
 | [`drishti-grid-ag`](api/drishti-grid-ag.md) | 6 | 81,660 | An AG Grid-style adapter over the grid | `kernel`, `grid-model`, `grid-view` |
 | [`drishti-grid-live`](api/drishti-grid-live.md) | 6 | 80,705 | A live table: live rows, the record panel and live editing | `kernel`, `values`, `inputs-core`, `inputs-forms`, `grid-model`, `grid-view`, `grid-window` |
 
@@ -155,16 +157,16 @@ The libraries a page asks for, with everything they require (each once; the vend
 
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
-| Nothing but the kernel | `kernel` | 97,765 bytes | 1 |
-| A grid | `grid-view` | 919,910 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,095,343 bytes | 13 |
-| A chart | `chart-core` | 441,316 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 388,895 bytes | 5 |
-| A network | `graph-core` | 458,445 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 505,796 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 545,533 bytes + ECharts | 7 |
-| In-page events | `events-core` | 253,071 bytes | 3 |
-| The designer | `designer` | 761,280 bytes | 10 |
+| Nothing but the kernel | `kernel` | 98,139 bytes | 1 |
+| A grid | `grid-view` | 923,089 bytes | 10 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,098,522 bytes | 13 |
+| A chart | `chart-core` | 441,690 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 389,269 bytes | 5 |
+| A network | `graph-core` | 458,819 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 506,170 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 545,907 bytes + ECharts | 7 |
+| In-page events | `events-core` | 253,445 bytes | 3 |
+| The designer | `designer` | 761,654 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 
@@ -177,6 +179,7 @@ A library never imports a feature of a sibling by name: it *needs* a point (`vie
 | `grid.band` | [`drishti-grid-groups`](api/drishti-grid-groups.md): `groups` | `grid-view` |
 | `grid.clipboard` | [`drishti-grid-clipboard`](api/drishti-grid-clipboard.md): `html` | `grid-view` |
 | `grid.export` | [`drishti-grid-export`](api/drishti-grid-export.md): `workbook` | `grid-model` |
+| `grid.fill` | [`drishti-grid-fill`](api/drishti-grid-fill.md): `fill` | `grid-view` |
 | `grid.rowModel` | [`drishti-grid-model`](api/drishti-grid-model.md): `client`, `server`; [`drishti-grid-columnar`](api/drishti-grid-columnar.md): `columnar`; [`drishti-grid-server`](api/drishti-grid-server.md): `server-blocks`; [`drishti-grid-window`](api/drishti-grid-window.md): `paged`, `window` | a host |
 | `inputs.widget` | [`drishti-inputs-code`](api/drishti-inputs-code.md): `CodeEditor`; [`drishti-inputs-core`](api/drishti-inputs-core.md): `Select`; [`drishti-inputs-dates`](api/drishti-inputs-dates.md): `DatePicker` | a host |
 | `linked.part` | [`drishti-linked-brush`](api/drishti-linked-brush.md): `brush`; [`drishti-linked-chips`](api/drishti-linked-chips.md): `chips`; [`drishti-linked-live`](api/drishti-linked-live.md): `live` | a host |

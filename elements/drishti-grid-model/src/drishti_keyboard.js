@@ -91,6 +91,12 @@ export class GridNavigator {
     if (e.altKey && !mod && (k === 'ArrowDown' || k === 'ArrowUp') && this.grid.detailEnabled && this.grid.detailEnabled()) {
       return { focus: null, action: k === 'ArrowDown' ? 'detail-open' : 'detail-close', handled: true };
     }
+    if (mod && !e.shiftKey && (k === ' ' || k === 'Spacebar')) { return { focus: null, action: 'select-column', handled: true }; }
+    const arrow = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
+    if (mod && e.shiftKey && arrow && this.grid.edgeOf) {       // Ctrl+Shift+Arrow: stretch the range to the edge of the data block
+      const t = this.grid.edgeOf(f.row, f.col, arrow[0], arrow[1]);
+      return move(t.row, t.col, 'extend-range');
+    }
     const ext = e.shiftKey && !mod ? 'extend-range' : null;
     switch (k) {
       case 'ArrowUp': return move(mod ? 0 : f.row - 1, f.col, ext);
@@ -126,7 +132,7 @@ export class GridNavigator {
       { keys: 'Arrows', does: 'move' }, { keys: 'Shift+Arrows', does: 'select a range' }, { keys: 'Ctrl+C', does: 'copy' }, { keys: 'Ctrl+X', does: 'cut (copy, then empty the editable cells)' },
       { keys: 'Space', does: 'select the row, or open a group' }, { keys: 'Right / Left', does: 'open / close a group' },
       { keys: 'Shift+Right / Left', does: 'open / close everything below' }, { keys: 'Enter', does: 'open or edit' }, { keys: 'E', does: 'Explain the figure' },
-      { keys: 'Alt+Down / Up', does: 'open / close a row\'s detail' }, { keys: 'Ctrl+A', does: 'select all' }, { keys: 'Escape', does: 'clear' }
+      { keys: 'Alt+Down / Up', does: 'open / close a row\'s detail' }, { keys: 'Ctrl+Shift+Arrows', does: 'stretch the range to the edge of the data' }, { keys: 'Ctrl+Space', does: 'select the column' }, { keys: 'Ctrl+A', does: 'select all' }, { keys: 'Escape', does: 'clear' }
     ];
   }
 }

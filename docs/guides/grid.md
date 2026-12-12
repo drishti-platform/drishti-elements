@@ -33,6 +33,7 @@ Use it for rows and columns: virtual scrolling, pivot, tree data, editing with u
 | [`drishti-grid-server`](../api/drishti-grid-server.md) | Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions |
 | [`drishti-grid-window`](../api/drishti-grid-window.md) | The window row model for live sets and the pager over any row model |
 | [`drishti-grid-clipboard`](../api/drishti-grid-clipboard.md) | HTML table copy and paste of a grid (a lazy part) |
+| [`drishti-grid-fill`](../api/drishti-grid-fill.md) | Fill handle of a grid (a lazy part) |
 | [`drishti-grid-groups`](../api/drishti-grid-groups.md) | Sticky group rows of a grouped grid (a lazy part) |
 | [`drishti-grid-export`](../api/drishti-grid-export.md) | Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part) |
 
