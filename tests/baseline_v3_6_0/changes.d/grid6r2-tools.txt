@@ -1,3 +1,5 @@
 elements/drishti-grid/src/drishti_grid-view.js   # i10b grid6 r2: find and the batch bar are asked of drishti-grid-tools on first use (grid.tool)
 elements/drishti-grid/src/drishti_grid-actions.js   # i10b grid6 r2: the set filter and the advanced filter are asked of drishti-grid-tools on first use
 elements/drishti-grid/src/drishti_columns.js   # i10b grid6 r2 E34: ColumnDef documents rowSpan
+elements/drishti-grid-ag/src/drishti_grid-ag.js   # i10b grid6 r2 E42: locks, tooltipField, rowSpan, rowDrag mapped
+elements/drishti-grid/src/drishti_grid-ag-map.js   # i10b grid6 r2 E42: AG_MAPPING rows, unsupported lists
