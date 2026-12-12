@@ -85,3 +85,17 @@ test('no option: no footer', () => {
   const m = model();
   for (let i = 0; i < m.rowCount(); i++) { assert.notEqual(m.rowAt(i).kind, 'footer'); }
 });
+
+test('state II (E21): the groups and which are open, the selection and the ranges are kept and given back', async () => {
+  const mk = () => new G.GridModel({ columns: [{ field: 'id' }, { field: 'desk' }, { field: 'book' }, { field: 'qty', type: 'number', aggFunc: 'sum' }], rows: rows, getRowId: (r) => r.id, rowModel: 'client' });
+  const a = mk(); a.setRowGroups(['desk', 'book']); a.rowModel.expandToLevel(1); a.rowModel.setExpanded(['A', 'Ax'], true);
+  a.selection.selectAll(['Ax1']); a.selection.startRange(1, 1);
+  const st = JSON.parse(JSON.stringify(a.getState()));
+  assert.equal(st.version, 2); assert.deepEqual(st.groupBy, ['desk', 'book']); assert.deepEqual(st.selected, ['Ax1']); assert.equal(st.ranges.length, 1);
+  const b = mk(); await b.setState(st);
+  assert.deepEqual(b.rowModel.groupBy, ['desk', 'book']);
+  assert.equal(b.rowCount(), a.rowCount()); assert.equal(b.rowAt(2).id, a.rowAt(2).id);
+  assert.deepEqual(b.selection.selectedIds(), ['Ax1']); assert.equal(b.selection.ranges.length, 1);
+  const old = mk(); await old.setState({ columns: a.columns.getState() });                // a state with no version: read as it was
+  assert.equal(old.rowModel.groupBy.length, 0);
+});

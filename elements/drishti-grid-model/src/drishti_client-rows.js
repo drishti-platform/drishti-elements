@@ -456,6 +456,25 @@ export class ClientRowModel {
    */
   setGroupFooters(on) { this.groupFooters = !!on; this.flatten(); this.events.emit('rowsChanged', { reason: 'group' }); }
 
+  /**
+   * The open state of the groups, to keep: the level opened by default and the groups that differ from it.
+   * @returns {{level: (number|string), toggled: string[][]}} level 'all' for every group open
+   */
+  getOpen() { return { level: this.expandLevel === Infinity ? 'all' : this.expandLevel, toggled: Array.from(this.expanded).map((k) => k.split(SEP)) }; }
+
+  /**
+   * Gives back a kept open state (getOpen's).
+   * @param {{level: (number|string), toggled: string[][]}} o
+   * @returns {void}
+   */
+  setOpen(o) {
+    if (!o) { return; }
+    this.expandLevel = o.level === 'all' ? Infinity : Math.max(0, +o.level || 0);
+    this.expanded = new Set((o.toggled || []).map((p) => p.join(SEP)));
+    this.flatten();
+    this.events.emit('rowsChanged', { reason: 'expand' });
+  }
+
   /** @private the display codes: a row number (>= 0), a group (-(id + 1)) or a group's footer (-(FOOTER + id + 1)) */
   flatten() {
     if (this.treeData) { this.display = this.tree ? flattenTree(this) : new Int32Array(0); return; }
