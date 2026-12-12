@@ -18,7 +18,7 @@
 
 The tree: hierarchies as an org chart, a sunburst and an icicle (the indented tree with measures is drawn by drishti-tree-grid); expand and collapse, search with breadcrumbs, measures on nodes with non-additive ones (◆) asked of the server and never summed, Explain, re-parenting in an edit mode that proposes the move for four eyes, the outline of an authoring screen (marks, a hiding filter, a designer's selection followed both ways, moves by drag or Alt+arrows), export, keyboard and ARIA
 
-Bundle `elements/drishti-tree-core/drishti_tree_core.js`, global `Drishti.elements.tree_core`, declarations `elements/drishti-tree-core/drishti-tree-core.d.ts`; layer 3, stability stable, since 3.7.0, bundle 94,679 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-tree-core/drishti_tree_core.js`, global `Drishti.elements.tree_core`, declarations `elements/drishti-tree-core/drishti-tree-core.d.ts`; layer 3, stability stable, since 3.7.0, bundle 95,187 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -411,7 +411,7 @@ Returns `SVGElement`.
 
 ### `nodeColour(c, n)`
 
-A node's fill: the tone of its status on the colourBy measure's bar (none: the no-data colour), else its kind's colour of the palette.
+A node's fill: its own tone word (the toneField option), else the tone of its status on the colourBy measure's bar (none: the no-data colour), else its kind's colour of the palette.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -1254,6 +1254,7 @@ The options of a tree.
 | `[shown]` | `string[]` | the measures an org chart box shows (default: the first two) |
 | `[openDepth=1]` | `number` | nodes open down to this depth at the start (-1: all) |
 | `[status]` | `string[]` | more words for the status line (the business date) |
+| `[toneField]` | `string` | the node's field holding its tone word (ok, warn, bad, ...): it colours the node's mark (sunburst, icicle) in place of its kind; a node without a known word keeps the default colour |
 | `[statusField='status']` | `string` | the node's field holding its status word, drawn as a chip beside the label in the grid, the org chart and the outline (the word is always shown) |
 | `[statusTones]` | `Object&lt;string, string&gt;` | the host's status words to tones (good, warn, bad, info, muted): a word not named is drawn muted |
 | `[notices]` | `Array&lt;{id: string, text: string, tone: string}&gt;` | facts about the whole tree ("partial data", "as of 10:04"), one status line in the card chrome, announced once (setNotices changes them) |

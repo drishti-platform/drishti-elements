@@ -112,7 +112,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-linked`](api/drishti-linked.md) | 3 | 67,843 | The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views) | `kernel`, `values`, `data-core` |
-| [`drishti-linked-brush`](api/drishti-linked-brush.md) | 4 | 30,654 | Brushing of linked panels (a lazy part of drishti-linked) | `kernel`, `linked` |
+| [`drishti-linked-brush`](api/drishti-linked-brush.md) | 4 | 30,782 | Brushing of linked panels (a lazy part of drishti-linked) | `kernel`, `linked` |
 | [`drishti-linked-chips`](api/drishti-linked-chips.md) | 4 | 22,534 | Chip strip and panel badges of linked pages (a lazy part of drishti-linked) | `kernel`, `linked` |
 | [`drishti-linked-live`](api/drishti-linked-live.md) | 4 | 20,245 | Live-delta adapter, incremental live chart, frame consumers and link state of linked pages (a lazy part of drishti-linked) | `kernel`, `linked` |
 
@@ -139,7 +139,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-tree-decomposition`](api/drishti-tree-decomposition.md) | 2 | 11,710 | The decomposition tree | `kernel`, `values` |
-| [`drishti-tree-core`](api/drishti-tree-core.md) | 3 | 94,679 | Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen | `kernel`, `values`, `visual`, `inputs-core` |
+| [`drishti-tree-core`](api/drishti-tree-core.md) | 3 | 95,187 | Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen | `kernel`, `values`, `visual`, `inputs-core` |
 | [`drishti-tree-spans`](api/drishti-tree-spans.md) | 4 | 39,374 | Spans: a trace, a Gantt chart and a timeline of one shared time axis | `kernel`, `values`, `visual`, `tree-core` |
 | [`drishti-tree-compare`](api/drishti-tree-compare.md) | 5 | 34,318 | Run compare: two aligned span waterfalls with change tones and deltas (a lazy part) | `kernel`, `values`, `visual`, `tree-core`, `tree-spans` |
 | [`drishti-tree-sequence`](api/drishti-tree-sequence.md) | 5 | 41,702 | Sequence diagrams | `kernel`, `values`, `visual`, `tree-core`, `tree-spans` |
@@ -149,15 +149,15 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-views-spec`](api/drishti-views-spec.md) | 0 | 60,703 | The contract of views: schema, validator and builders (no DOM) | nothing |
-| [`drishti-views-core`](api/drishti-views-core.md) | 3 | 210,093 | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `kernel`, `values`, `visual`, `views-spec` |
+| [`drishti-views-spec`](api/drishti-views-spec.md) | 0 | 60,732 | The contract of views: schema, validator and builders (no DOM) | nothing |
+| [`drishti-views-core`](api/drishti-views-core.md) | 3 | 210,160 | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `kernel`, `values`, `visual`, `views-spec` |
 | [`drishti-views-board`](api/drishti-views-board.md) | 4 | 27,596 | Board: cards in columns and lanes | `kernel`, `values`, `visual`, `views-core` |
 | [`drishti-views-dense`](api/drishti-views-dense.md) | 4 | 7,732 | Dense screens: tiles, a line or chips | `kernel`, `views-core` |
-| [`drishti-views-kinds`](api/drishti-views-kinds.md) | 4 | 57,230 | The standard kinds: tables, charts, tabs, data kinds, page kinds | `kernel`, `values`, `views-core` |
+| [`drishti-views-kinds`](api/drishti-views-kinds.md) | 4 | 57,250 | The standard kinds: tables, charts, tabs, data kinds, page kinds | `kernel`, `values`, `views-core` |
 | [`drishti-views-overlays`](api/drishti-views-overlays.md) | 4 | 38,004 | Overlays: dialogs, drawers, the form answer, menus | `kernel`, `views-core` |
 | [`drishti-views-shell`](api/drishti-views-shell.md) | 4 | 47,624 | The page chrome: the Shell and &lt;elements-shell&gt; | `kernel`, `views-core` |
 | [`drishti-views-threads`](api/drishti-views-threads.md) | 4 | 29,876 | Threads: a discussion over a dataset | `kernel`, `values`, `visual`, `views-core` |
-| [`drishti-views-makers`](api/drishti-views-makers.md) | 5 | 93,737 | Makers: pivot, drill and the painters of the dataset and flow kinds | `kernel`, `values`, `views-core`, `views-kinds` |
+| [`drishti-views-makers`](api/drishti-views-makers.md) | 5 | 94,774 | Makers: pivot, drill and the painters of the dataset and flow kinds | `kernel`, `values`, `views-core`, `views-kinds` |
 | [`drishti-views-pages`](api/drishti-views-pages.md) | 5 | 23,312 | Page kinds: group, prose, image, alert, row actions and the submit bar | `kernel`, `values`, `views-core`, `views-kinds` |
 | [`drishti-views-tabletools`](api/drishti-views-tabletools.md) | 5 | 10,227 | Table tools: the table as a tree, the column menu | `kernel`, `views-core`, `views-kinds` |
 
@@ -171,12 +171,12 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A grid | `grid-view` | 991,363 bytes | 10 |
 | A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,168,289 bytes | 13 |
 | A chart | `chart-core` | 448,011 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 395,590 bytes | 5 |
+| An org chart | `tree-core` | 396,098 bytes | 5 |
 | A network | `graph-core` | 465,140 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 514,353 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 554,090 bytes + ECharts | 7 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 514,469 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 554,206 bytes + ECharts | 7 |
 | In-page events | `events-core` | 259,766 bytes | 3 |
-| The designer | `designer` | 774,992 bytes | 10 |
+| The designer | `designer` | 775,500 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 
