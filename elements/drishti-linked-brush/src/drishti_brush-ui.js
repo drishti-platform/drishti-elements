@@ -221,7 +221,7 @@ export class PanelBrush {
     if (chart && chart.convertToPixel) {
       for (let p = 0; p < n; p++) {
         const it = m.spec.items[m.spec.order[p]];
-        const v = m.spec.kind === 'scatter' ? chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [it.x, it.y]) : chart.convertToPixel({ xAxisIndex: 0 }, it.label);
+        const v = m.spec.kind === 'scatter' ? chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [it.x, it.y]) : chart.convertToPixel({ xAxisIndex: 0 }, m.spec.kind === 'histogram' ? it.mid : it.label);   // a histogram's axis is values: a bin sits at its middle
         const x = Array.isArray(v) ? v[0] : v;
         if (typeof x !== 'number' || !isFinite(x)) { out.length = 0; break; }
         out.push(x);

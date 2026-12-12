@@ -254,3 +254,14 @@ test('S2: the state words of a panel: "Filtered by Week W10–W17, Team Data", P
   st.zero.children[1].click(); assert.deepEqual(co.contexts(), {}, 'Clear takes the selections that hide every row off, together'); assert.equal(co.canUndo, true);
   co.undo(); assert.equal(Object.keys(co.contexts()).length, 2, 'as one step');
 });
+
+test('S2: a histogram: `brush: x` is a range of the field the bins cover (the first bin\'s start to the last bin\'s end), and a context comes back as the bins', () => {
+  const bins = [0, 1, 2, 3, 4].map((i) => ({ from: i * 10, to: (i + 1) * 10, count: i + 1, label: (i * 10) + ' to ' + ((i + 1) * 10) }));
+  const hist = { id: 'h', kind: 'histogram', title: 'Cost bins', entry: 'tasks', interact: { as: 'filter', brush: 'x', by: ['cost'] }, data: { bins } };
+  const s = L.specOf(hist, im(hist));
+  assert.equal(s.shape, 'range'); assert.equal(s.canvas, true);
+  const m = new L.BrushModel(s);
+  m.setRange(1, 3); assert.deepEqual(m.context(), L.rangeContext('cost', 10, 40));
+  m.clear(); m.pick(2); assert.deepEqual(m.context(), L.rangeContext('cost', 20, 30), 'a click is one bin');
+  m.adopt(L.rangeContext('cost', 10, 40)); assert.deepEqual(m.range, [1, 3]);
+});

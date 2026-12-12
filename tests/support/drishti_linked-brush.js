@@ -29,7 +29,7 @@
   const co = H.co = new L.LinkCoordinator({ frame: frame, debounce: 20 });
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const lp = H.lp = L.linkedPainter({ coordinator: co, announce: (t) => { H.said.push(t); E.kernel.announce(t); },
-    ask: (p) => (p.id === 'by-country' || p.id === 'orders' || p.id === 'trend' || p.id === 'sc' ? async (req) => { H.asked.push({ id: p.id, filter: req.filter, highlight: req.highlight }); if (H.delay) { await wait(H.delay); } return { count: p.id === "orders" ? 7 : 26, version: { epoch: 1, seq: 1 } }; } : null) });
+    ask: (p) => (p.id === 'by-country' || p.id === 'orders' || p.id === 'trend' || p.id === 'sc' || p.id === 'hist' ? async (req) => { H.asked.push({ id: p.id, filter: req.filter, highlight: req.highlight }); if (H.delay) { await wait(H.delay); } return { count: p.id === "orders" ? 7 : 26, version: { epoch: 1, seq: 1 } }; } : null) });
   const el = document.getElementById('hx-view');
   fetch('../../elements/drishti-views-spec/spec/drishti_vectors.json').then((r) => r.json()).then((vec) => {
     const view = JSON.parse(JSON.stringify(vec.views[0].view)), by = {};
@@ -41,6 +41,10 @@
     orders.entry = 'orders'; orders.interact = { as: 'filter', brush: 'pick', by: 'country' };
     const sc = { id: 'sc', kind: 'scatter', title: 'Cost by week', area: 'main', inferred: false, empty: false, entry: 'plans', interact: { as: 'filter', brush: 'xy', by: ['week', 'cost'] }, data: { points: [{ x: 1, y: 9, label: 'a' }, { x: 5, y: 3, label: 'b' }, { x: 3, y: 4, label: 'c' }, { x: 8, y: 8, label: 'd' }], xLabel: 'week', yLabel: 'cost' } };
     view.panels = [trend, bars, orders, sc];
+    if (q.get('hist')) {      // a histogram of bins the server computed: a drag over its bins ranges the field they cover (from the first bin's start to the last bin's end)
+      const bins = []; for (let i = 0; i < 10; i++) { bins.push({ from: i * 10, to: (i + 1) * 10, count: 3 + (i * 5) % 7, label: (i * 10) + ' to ' + ((i + 1) * 10) }); }
+      view.panels.push({ id: 'hist', kind: 'histogram', title: 'Cost bins', area: 'main', inferred: false, empty: false, entry: 'plans', interact: { as: 'filter', brush: 'x', by: ['cost'] }, data: { bins: bins, count: 100, fmt: null } });
+    }
     H.handle = V.paint(el, view, { shadow: q.get('shadow') !== '0', linked: lp, validate: 'off' });
     return H.handle.ready;
   }).then(() => { H.ready = true; }, (e) => { H.error = String(e && e.stack || e); H.ready = true; });
