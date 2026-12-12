@@ -325,6 +325,9 @@
         "drishti-data-core"
       ],
       "css": [],
+      "workers": [
+        "drishti_pivot-worker.js"
+      ],
       "entry": "src/drishti_index.js",
       "provides": {
         "grid.rowModel": [

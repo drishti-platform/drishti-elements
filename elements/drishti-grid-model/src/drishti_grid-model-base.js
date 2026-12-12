@@ -20,6 +20,7 @@ import { toCsv, aggFunc } from '../../drishti-values/src/drishti_index.js';
 import { getValue } from './drishti_columns.js';
 import { PivotState, pivotLocal, serverRequest } from './drishti_pivot.js';
 import { pivotApplyUpdates, mergeAnswer, applyValueFilters } from './drishti_pivot-answer.js';
+import { sortPivotRows, placeColumnTotals } from './drishti_pivot-order.js';
 import { toXlsx } from './drishti_export.js';
 import { rowHeightOf, themeStyle } from './drishti_grid-look.js';
 import { need } from '../../drishti-kernel/src/drishti_index.js';
@@ -93,6 +94,8 @@ export class GridModelBase {
     const done = (a) => {
       if (ctl && ctl.signal.aborted) { return; }
       placeGrandRow(a, this.pivotExtra.grandTotalRow);
+      placeColumnTotals(a, this.pivotExtra.columnTotals);
+      sortPivotRows(a, view.sort);                                 // the order by one column of the pivot (a heading's click), on any answer
       this.answer = a;
       this._pivotCols = null;
       this.viewport.setRowCount(this.rowCount());
@@ -106,15 +109,25 @@ export class GridModelBase {
     }
     const byField = {};
     this.columns.all().forEach((c) => { byField[c.field] = c; });
+    const nonAdditive = this.columns.all().filter((c) => c.additive === false).map((c) => c.field);
+    const asked = this.rowModel.pivotAsync ? this.rowModel.pivotAsync(view, { state: this.pivotState, nonAdditive: nonAdditive }) : null;     // E11: a columnar model pivots in the data worker
+    if (asked && !asked.then) { return this.finishLocalPivot(asked, view, ctl, done, fail); }
+    if (asked) { return asked.then((a) => this.finishLocalPivot(a, view, ctl, done, fail), fail); }
     const rows = this.rowModel.filteredRows();
     const a = pivotLocal(rows, view, { state: this.pivotState, column: (f) => byField[f] || null, value: (r, f) => (byField[f] ? getValue(r, byField[f]) : r[f]) });
+    return this.finishLocalPivot(a, view, ctl, done, fail);
+  }
+
+  /** @private a local pivot's answer is shown, and the figures a server owns asked */
+  finishLocalPivot(a, view, ctl, done, fail) {
+    if (ctl && ctl.signal.aborted) { return Promise.resolve(); }
     done(a);
     if (a.pending.length && this.o.serverPivot) {
       const only = Array.from(new Set(a.pending.map((p) => p.measure)));
       this.asking = (this.asking || 0) + 1;                      // figures asked of the server and not yet answered: the grid is not finished
       const answered = () => { if (--this.asking === 0) { this.events.emit('changed', { what: 'pivot' }); } };   // the last answer, of whatever kind, draws the grid once more
       return this.o.serverPivot(serverRequest(view, { only: only }), ctl && ctl.signal, this.rowModel.rowsForServer()).then((s) => {
-        if (this.answer === a) { mergeAnswer(a, s); this.events.emit('changed', { what: 'pivot' }); }
+        if (this.answer === a) { mergeAnswer(a, s); sortPivotRows(a, view.sort); this.events.emit('changed', { what: 'pivot' }); }
         answered();
       }, (e) => { fail(e); answered(); });
     }

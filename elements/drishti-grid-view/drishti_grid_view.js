@@ -1030,7 +1030,7 @@
         const s = dims.length ? sort[dims[0]] : null;
         if (!s) { return null; }
         if (col.rowHeader) { return s.by === 'label' ? (s.desc ? 'desc' : 'asc') : null; }
-        return s.by === col.measure && col.kind === 'grand' ? (s.desc ? 'desc' : 'asc') : null;
+        return s.by === col.measure && (s.column || '') === (col.colKey || '') ? (s.desc ? 'desc' : 'asc') : null;      // the column the rows are ordered by (E11: any column of the pivot)
       }
       sourceOf(col) {
         if (!this.model.pivotMode || !col.measure) { return col.id; }
@@ -1082,6 +1082,7 @@
         const m = this.model;
         if (id === 'pivot') { this.setPivotMode(on); return; }
         if (id === 'grand') { this.ui.grandColumn = on; this._disp = null; this.refresh(); return; }
+        if (id === 'colbefore') { this.setPivotOptions({ columnTotals: on ? 'before' : 'after' }, 'Column totals ' + (on ? 'before' : 'after') + ' their members'); return; }
         if (id === 'above') { this.setPivotOptions({ subtotals: on ? 'above' : 'below' }, 'Subtotals ' + (on ? 'above' : 'below')); return; }
         if (id === 'defer') {
           if (on) { this.draft = new WellsModel(m.columns, m.wells.getState()); this.draft.serverFuncs = m.wells.serverFuncs; this.draft.allowedFuncs = m.wells.allowedFuncs; this.draft.hierarchies = m.wells.hierarchies; this.draftDirty = false; } else { const d = this.draftDirty; if (d) { this.applyDraft(); } this.draft = null; }
@@ -1098,7 +1099,7 @@
         const dims = m.answer ? m.answer.rowDimensions : [], cur = this.sortOf({ col: col });
         const sort = {};
         if (col.rowHeader) { dims.forEach((d) => { sort[d] = { by: 'label', desc: cur === 'asc' }; }); }
-        else if (cur !== 'asc') { dims.forEach((d) => { sort[d] = { by: col.measure, desc: cur !== 'desc' }; }); }
+        else if (cur !== 'asc') { dims.forEach((d) => { sort[d] = Object.assign({ by: col.measure, desc: cur !== 'desc' }, col.colKey ? { column: col.colKey } : {}); }); }
         this.setPivotOptions({ sort: sort }, Object.keys(sort).length ? 'Rows ordered by ' + (col.rowHeader ? 'name' : col.measure) : 'Order cleared');
       }
       setColumnWidth(d, w) {
@@ -2893,7 +2894,7 @@
         const doc = this.doc, v = this.view, m = v.model;
         const sw = (id, label, on) => { const b = h(doc, 'input', { attrs: { type: 'checkbox' }, data: { sw: id } }); b.checked = !!on; return h(doc, 'label', { cls: 'dg-switch' }, [b, ' ' + label]); };
         return h(doc, 'div', { cls: 'dg-switches' }, [sw('pivot', 'Pivot mode', m.pivotMode), sw('grand', 'Grand total column', v.ui.grandColumn),
-          sw('above', 'Subtotals above', m.pivotExtra.subtotals === 'above'), sw('defer', 'Defer update', !!v.draft),
+          sw('above', 'Subtotals above', m.pivotExtra.subtotals === 'above'), sw('colbefore', 'Column totals before', m.pivotExtra.columnTotals === 'before'), sw('defer', 'Defer update', !!v.draft),
           h(doc, 'button', { cls: 'dg-btn', text: 'Update', attrs: { type: 'button', disabled: !v.draft || !v.draftDirty }, data: { act: 'apply-draft' } })]);
       }
       unusedChips() { return this.w().fieldList(this.search).filter((f) => !f.in.length && !f.more && !f.hierarchy).map((f) => this.chip(f.id, '', -1)); }

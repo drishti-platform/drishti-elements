@@ -18,7 +18,7 @@
 
 Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker
 
-Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability stable, since 3.7.0, bundle 60,513 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability stable, since 3.7.0, bundle 61,426 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -294,6 +294,18 @@ Filters, sorts and groups a table put with putTable by a specification (drishti_
 | `spec` | `Object` |  |
 
 Returns `Promise&lt;Object&gt;`: the promise carries requestId, for cancelQuery.
+
+#### `DataWorker.run(op, key, payload)`
+
+Runs an operation a library added to the worker (registerOp) over a table put with putTable: in the worker, or on the page's thread when there is none (the operation must be registered on the page too: its library's module does that).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `op` | `string` | the operation's name |
+| `key` | `string` | the table |
+| `[payload]` | `Object` | plain data the operation reads |
+
+Returns `Promise&lt;*&gt;`.
 
 #### `DataWorker.cancelQuery(p)`
 
@@ -775,6 +787,23 @@ The buffers of an answer, to hand to postMessage as the transfer list.
 | `a` | `{view: Uint32Array, groups: ?Object}` |  |
 
 Returns `ArrayBuffer[]`.
+
+## drishti_worker-ops.js
+
+### `OPS`
+
+The operations added to the data worker, by name (registerOp fills it; the worker and the page's thread read it).
+
+### `registerOp(name, fn)`
+
+Adds an operation to the data worker (and to the page's thread, for a table held without a worker).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+| `fn` | `function(Object, {tableOf: function(string): Object}): *` |  |
+
+Returns `void`.
 
 ## drishti_stream.js
 
