@@ -44,7 +44,7 @@
     }
     function isServerMeasure(measure, column) {
       const p = parseMeasure(measure);
-      if (!p || !aggFunc(p.func)) { return true; }
+      if (!p || !aggFunc(p.func) || aggFunc(p.func).weighted) { return true; }          // (a weighted average needs its weight column: a measure's text has none)
       if (p.field && column) { const c = column(p.field); if (c && c.additive === false) { return true; } }
       return false;
     }
@@ -510,7 +510,24 @@
   __m["src/drishti_tree-data.js"] = (function () {
     var aggFunc = __m["src/drishti_aggregate.js"].aggFunc;
     var SEP = __m["src/drishti_pivot.js"].SEP;
+    function parentPaths(model) {
+      const rows = model.rows, ids = rows.map((r, i) => String(model.getRowId(r, i))), at = new Map();
+      ids.forEach((id, i) => { if (at.has(id)) { throw new Error('tree data: two rows have the id ' + id); } at.set(id, i); });
+      const out = new Array(rows.length), busy = new Set();
+      const pathOf = (i) => {
+        if (out[i]) { return out[i]; }
+        if (busy.has(i)) { throw new Error('tree data: the row ' + ids[i] + ' is its own ancestor'); }
+        busy.add(i);
+        const pid = model.getParentId(rows[i]), j = pid === null || pid === undefined || pid === '' ? undefined : at.get(String(pid));
+        out[i] = (j === undefined ? [] : pathOf(j)).concat([ids[i]]);
+        busy.delete(i);
+        return out[i];
+      };
+      for (let i = 0; i < rows.length; i++) { pathOf(i); }
+      return out;
+    }
     function buildTree(model, order, test) {
+      const paths = model.getParentId ? parentPaths(model) : null;
       const nodes = [], byKey = new Map(), root = { id: -1, path: [], depth: -1, row: -1, children: [], keep: false };
       const node = (path) => {
         const key = path.join(SEP);
@@ -524,7 +541,7 @@
         return n;
       };
       for (let i = 0; i < order.length; i++) {
-        const r = order[i], p = model.getDataPath(model.rows[r]);
+        const r = order[i], p = paths ? paths[r] : model.getDataPath(model.rows[r]);
         if (!Array.isArray(p) || !p.length) { throw new Error('tree data: getDataPath gave no path for row ' + r); }
         const n = node(p.map(String));
         if (n.row >= 0) { throw new Error('tree data: two rows have the path ' + p.join(' / ')); }
@@ -534,8 +551,15 @@
       for (let i = 0; i < order.length; i++) { at.set(order[i], i); }
       const rank = (n) => { let r = n.row >= 0 ? at.get(n.row) : Infinity; n.children.forEach((c) => { const x = rank(c); if (n.row < 0 && x < r) { r = x; } }); n.children.sort((x, y) => x.rank - y.rank); n.rank = r; return r; };
       rank(root);
-      const keep = (n) => { let k = n.row >= 0 && (!test || test(model.rows[n.row])); n.children.forEach((c) => { if (keep(c)) { k = true; } }); n.keep = k; return k; };
-      root.children.forEach(keep);
+      const below = model.treeFilterMode === 'descendants';
+      const keep = (n, under) => {
+        const hit = n.row >= 0 && (!test || test(model.rows[n.row]));
+        let k = hit || under;
+        n.children.forEach((c) => { if (keep(c, below && (under || hit))) { k = true; } });
+        n.keep = k;
+        return k;
+      };
+      root.children.forEach((c) => keep(c, false));
       const prune = (n) => { n.children = n.children.filter((c) => c.keep); n.children.forEach(prune); };
       prune(root);
       const view = [];
@@ -548,8 +572,8 @@
       const valueCols = model.columns.all().filter((c) => c.aggFunc && c.type === 'number');
       const rowsUnder = (n, out) => { if (n.row >= 0) { out.push(n.row); } n.children.forEach((c) => rowsUnder(c, out)); return out; };
       nodes.forEach((n) => {
-        if (n.row >= 0 || !n.children.length) { return; }
-        const rows = [];
+        if ((n.row >= 0 && !model.treeRollup) || !n.children.length) { return; }
+        const rows = n.row >= 0 ? [n.row] : [];                 // a node with a row of its own counts it too when the figures roll up
         n.children.forEach((c) => rowsUnder(c, rows));
         valueCols.forEach((c) => {
           const f = aggFunc(c.aggFunc);
@@ -568,12 +592,12 @@
       return Int32Array.from(out);
     }
     function treeRow(model, n) {
-      const row = n.row >= 0 ? model.rows[n.row] : null, key = n.path[n.path.length - 1];
+      const row = n.row >= 0 ? model.rows[n.row] : null, key = row && model.treeLabel ? String(model.treeLabel(row)) : n.path[n.path.length - 1];
       if (!n.children.length) { return { kind: 'leaf', tree: true, treeKey: key, id: model.getRowId(row, n.row), depth: n.depth, row: row, index: n.row, path: n.path }; }
       return { kind: 'group', tree: true, treeKey: key, id: row ? model.getRowId(row, n.row) : 'group:' + n.path.join(SEP), depth: n.depth, row: row, index: n.row >= 0 ? n.row : undefined,
-        field: null, value: key, path: n.path, expanded: model.isExpanded(n.path), aggregates: row ? null : n.aggregates, pendingServer: row ? [] : n.pendingServer };
+        field: null, value: key, path: n.path, expanded: model.isExpanded(n.path), aggregates: row && !model.treeRollup ? null : n.aggregates, pendingServer: row && !model.treeRollup ? [] : n.pendingServer };
     }
-    return { "buildTree": buildTree, "flattenTree": flattenTree, "treeRow": treeRow };
+    return { "parentPaths": parentPaths, "buildTree": buildTree, "flattenTree": flattenTree, "treeRow": treeRow };
   })();
   /* ---- src/drishti_row-model.js ---- */
   __m["src/drishti_row-model.js"] = (function () {
@@ -674,7 +698,11 @@
         this.groupFooters = !!o.groupFooters;
         this.footerLabel = typeof o.groupFooterLabel === 'string' ? o.groupFooterLabel : 'Total';   // the word before the member in a footer's first cell
         this.treeData = !!o.treeData;
-        if (this.treeData && typeof o.getDataPath !== 'function') { throw new Error('tree data needs getDataPath(row), the row\'s path from the top'); }
+        this.getParentId = typeof o.getParentId === 'function' ? o.getParentId : typeof o.parentIdField === 'string' ? (r) => r && r[o.parentIdField] : null;      // rows that name their parent: no path to give
+        this.treeLabel = typeof o.getTreeLabel === 'function' ? o.getTreeLabel : typeof o.treeLabelField === 'string' ? (r) => r && r[o.treeLabelField] : null;
+        this.treeFilterMode = o.treeFilterMode === 'descendants' ? 'descendants' : 'ancestors';
+        this.treeRollup = !!o.treeRollup;
+        if (this.treeData && !this.getParentId && typeof o.getDataPath !== 'function') { throw new Error('tree data needs getDataPath(row), the row\'s path from the top, or getParentId(row)'); }
         this.getDataPath = o.getDataPath;
         this.tree = null;
         this.capabilities = Object.freeze({ sort: 'here', filter: 'here', group: 'here', aggregate: this.clientAggregation ? 'here' : false, pivot: false, tree: 'here', live: 'here', selectAll: 'here', write: 'here' });
@@ -782,7 +810,7 @@
               if (!c || !(colId in g.aggregates)) { return; }
               if (g.serverCols.indexOf(colId) >= 0) { stale.set(g.path.join(SEP), g.path); return; }
               const f = aggFunc(c.aggFunc), st = g.states[colId];
-              if (f.name === 'sum' || f.name === 'avg') {
+              if ((f.name === 'sum' || f.name === 'avg') && !f.weighted) {
                 const o = x.cells[colId].old, n = x.cells[colId].value;
                 const on = typeof o === 'number' && isFinite(o), nn = typeof n === 'number' && isFinite(n);
                 st.s += (nn ? n : 0) - (on ? o : 0);
@@ -799,12 +827,17 @@
         });
         return Array.from(stale.values());
       }
+      figureOf(r, c, f) {
+        if (!f.weighted) { return this.value(r, c); }
+        const w = c.aggWeight ? this.columns.get(c.aggWeight) : null;
+        return [this.value(r, c), w ? this.value(r, w) : null];
+      }
       groupState(g, c, f) {
         const leaves = [];
         const walk = (n) => { n.rows.forEach((x) => leaves.push(x)); n.children.forEach(walk); };
         walk(g);
         let st = f.init();
-        for (let j = 0; j < leaves.length; j++) { st = f.add(st, this.value(this.rows[leaves[j]], c)); }
+        for (let j = 0; j < leaves.length; j++) { st = f.add(st, this.figureOf(this.rows[leaves[j]], c, f)); }
         return st;
       }
       setGroupServerValues(path, values) {
@@ -914,15 +947,30 @@
           g.serverCols = [];
           valueCols.forEach((c) => {
             const f = aggFunc(c.aggFunc);
-            if (c.additive === false || !f || !this.clientAggregation) { g.aggregates[c.id] = null; g.serverCols.push(c.id); return; }
+            if (c.additive === false || !f || !this.clientAggregation || (f.weighted && !c.aggWeight)) { g.aggregates[c.id] = null; g.serverCols.push(c.id); return; }
             let st = f.init();
-            for (let j = 0; j < leaves.length; j++) { st = f.add(st, this.value(this.rows[leaves[j]], c)); }
+            for (let j = 0; j < leaves.length; j++) { st = f.add(st, this.figureOf(this.rows[leaves[j]], c, f)); }
             g.states[c.id] = st;
             g.aggregates[c.id] = f.result(st);
           });
           g.pendingServer = g.serverCols.slice();
         });
         this.groupRoot = root;
+        this.sortGroups(root, valueCols);
+      }
+      sortGroups(root, valueCols) {
+        const ids = new Set(valueCols.map((c) => c.id)), by = (this.sortModel || []).filter((s) => ids.has(s.colId));
+        if (!by.length) { return; }
+        const cmp = (a, b) => {
+          for (const s of by) {
+            const x = a.aggregates[s.colId], y = b.aggregates[s.colId], nx = x === null || x === undefined || typeof x === 'object', ny = y === null || y === undefined || typeof y === 'object';
+            if (nx || ny) { if (nx && ny) { continue; } return nx ? 1 : -1; }
+            if (x !== y) { return (x < y ? -1 : 1) * (s.sort === 'desc' ? -1 : 1); }
+          }
+          return 0;
+        };
+        const walk = (n) => { n.children.sort(cmp); n.children.forEach(walk); };
+        walk(root);
       }
       setGroupFooters(on) { this.groupFooters = !!on; this.flatten(); this.events.emit('rowsChanged', { reason: 'group' }); }
       getOpen() { return { level: this.expandLevel === Infinity ? 'all' : this.expandLevel, toggled: Array.from(this.expanded).map((k) => k.split(SEP)) }; }
@@ -993,8 +1041,8 @@
       title: 'The rows in the page',
       priority: 0,
       match: () => true,
-      create: (o, columns) => new ClientRowModel({ columns: columns, rows: o.rows || [], clientAggregation: o.clientAggregation, getDataPath: o.getDataPath, treeData: o.treeData,
-        groupDefaultExpanded: o.groupDefaultExpanded, groupFooters: o.groupFooters, groupFooterLabel: o.groupFooterLabel, getRowId: o.getRowId })
+      create: (o, columns) => new ClientRowModel({ columns: columns, rows: o.rows || [], clientAggregation: o.clientAggregation, getDataPath: o.getDataPath, treeData: o.treeData, getParentId: o.getParentId, parentIdField: o.parentIdField, getTreeLabel: o.getTreeLabel, treeLabelField: o.treeLabelField,
+        treeFilterMode: o.treeFilterMode, treeRollup: o.treeRollup, groupDefaultExpanded: o.groupDefaultExpanded, groupFooters: o.groupFooters, groupFooterLabel: o.groupFooterLabel, getRowId: o.getRowId })
     });
     return { "ClientRowModel": ClientRowModel };
   })();
@@ -1604,7 +1652,7 @@
   })();
   /* ---- src/drishti_grid-model-base.js ---- */
   __m["src/drishti_grid-model-base.js"] = (function () {
-    var toCsv = __lib("drishti-values").toCsv;
+    var toCsv = __lib("drishti-values").toCsv, aggFunc = __lib("drishti-values").aggFunc;
     var getValue = __m["src/drishti_columns.js"].getValue;
     var PivotState = __m["src/drishti_pivot.js"].PivotState, pivotLocal = __m["src/drishti_pivot.js"].pivotLocal, serverRequest = __m["src/drishti_pivot.js"].serverRequest;
     var pivotApplyUpdates = __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, mergeAnswer = __m["src/drishti_pivot-answer.js"].mergeAnswer, applyValueFilters = __m["src/drishti_pivot-answer.js"].applyValueFilters;
@@ -1737,11 +1785,22 @@
         this.layout = l;
         this.events.emit('changed', { what: 'state' });
       }
+      aggregateOver(colId, func, scope) {
+        const c = this.columns.get(colId), rm = this.rowModel, f = aggFunc(func || (c && c.aggFunc));
+        if (!c || !f) { return null; }
+        const rows = scope === 'selected' ? this.selection.selectedIds().map((id) => rm.getRowById && rm.getRowById(id)).filter((r) => r) : rm.filteredRows && rm.filteredRows();
+        if (!rows) { return null; }
+        const w = f.weighted ? (c.aggWeight ? this.columns.get(c.aggWeight) : null) : null;
+        if (f.weighted && !w) { return null; }
+        let st = f.init();
+        rows.forEach((r) => { st = f.add(st, f.weighted ? [getValue(r, c), getValue(r, w)] : getValue(r, c)); });
+        return f.result(st);
+      }
       getState() {
         const rm = this.rowModel, grouped = rm.getOpen && rm.groupBy && rm.groupBy.length;
         return { version: 2, groupBy: grouped ? rm.groupBy.slice() : [], open: grouped ? rm.getOpen() : null, selected: this.selection.selectedIds(),
           ranges: this.selection.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })), columns: this.columns.getState(), sort: this.sortModel.slice(), filters: JSON.parse(JSON.stringify(this.filterModel)), wells: this.wells.getState(),
-          pivot: this.pivotMode, pivotView: this.pivotMode ? this.pivotView() : null, pivotOptions: Object.assign({}, this.pivotExtra), layout: this.layout, density: this.density };
+          paging: rm.pager && rm.getPaging ? rm.getPaging() : null, pivot: this.pivotMode, pivotView: this.pivotMode ? this.pivotView() : null, pivotOptions: Object.assign({}, this.pivotExtra), layout: this.layout, density: this.density };
       }
       setState(s) {
         if (s.columns) { this.columns.setState(s.columns); }
@@ -1756,7 +1815,8 @@
         if (s.wells) { this.wells.state = JSON.parse(JSON.stringify(s.wells)); }
         if (s.pivotOptions) { this.pivotExtra = Object.assign({}, s.pivotOptions); }
         if (s.pivotView) { this.pivotState = new PivotState(s.pivotView); }
-        return this.setPivotMode(!!s.pivot);
+        const paging = s.paging && this.rowModel.setPaging ? s.paging : null;
+        return this.setPivotMode(!!s.pivot).then(() => { if (paging) { this.rowModel.setPaging(paging); } });      // after the rows are in place: the page of the kept state
       }
       headWidth() {
         let w = 220;

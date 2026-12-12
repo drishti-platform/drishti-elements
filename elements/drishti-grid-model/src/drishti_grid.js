@@ -70,6 +70,10 @@ import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
  *   its figures as a group (the server's when clientAggregation is false); the first shown column holds the node's key. With a
  *   datasource, the server answers the tree a level at a time (isServerSideGroup, getServerSideGroupKey)
  * @property {function(Object): string[]} [getDataPath] a row's path from the top (tree data)
+ * @property {(function(Object): *)|string} [getParentId] tree data: rows that name their parent (the parent's row id; none for a top row) instead of a path: a function of the row, or `parentIdField` the field
+ * @property {(function(Object): string)|string} [getTreeLabel] tree data with getParentId: the words the tree column shows for a node (default: its id); `treeLabelField` the field
+ * @property {('ancestors'|'descendants')} [treeFilterMode='ancestors'] tree data: a row that passes the filters keeps the nodes above it; 'descendants' keeps what is below it as well
+ * @property {boolean} [treeRollup=false] tree data: a node that has a row and children shows the figures of its own row and everything below it (default: its own row's)
  * @property {function(Object): boolean} [isServerSideGroup] tree data on server-side rows (treeData with a datasource): whether a row
  *   the server sent is a node that opens; opening it asks the server for its level with groupKeys = the node's path
  * @property {function(Object): string} [getServerSideGroupKey] tree data on server-side rows: a row's key at its level (the tree column

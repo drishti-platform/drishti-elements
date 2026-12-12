@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 181,609 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 185,954 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -223,7 +223,7 @@ The functions by name.
 
 ### `aggFunc(name)`
 
-A function by its name (the server's: sum, count, count_distinct, avg ...), or a registered one; null when the browser does not compute it.
+A function by its name (the server's: sum, count, count_distinct, avg ...; median and p0..p100 over the members; wavg with a weight column), or a registered one; null when the browser does not compute it.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -2236,6 +2236,18 @@ Sets the layout's name (the shell draws it; nothing in the model changes).
 
 Returns `void`.
 
+#### `GridModelBase.aggregateOver(colId, func, scope)`
+
+One figure of a column over some of the rows the grid holds, computed from those rows' own values (never from other figures): the rows that pass the filters (the default) or the selected rows. A weighted average takes the column's aggWeight. Rows the browser does not hold (a server model) give null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `colId` | `string` |  |
+| `[func]` | `string` | a function of drishti-values (default: the column's own aggFunc) |
+| `[scope]` | `('filtered'\|'selected')` |  |
+
+Returns `*`: the figure, or null when the browser holds no rows or does not compute the function.
+
 #### `GridModelBase.getState()`
 
 Everything a person set, to keep with a view or a link: columns, sort, filters, wells, pivot mode and open state, layout, density.
@@ -2582,7 +2594,8 @@ A row as the grid sees it at a display index.
 | `[editor]` | `('text'\|'number'\|'date'\|'select'\|'checkbox'\|'code')` | the cell editor (default: by type); 'code' is a one-line formula |
 | `[codeMode='rachana']` | `string` | the code editor's mode (rachana, yaml, python, text) for editor 'code' |
 | `[complete]` | `function(Object): (Array\|Promise&lt;Array&gt;)` | the code editor's completion hook for editor 'code' (drishti-inputs' CodeEditor) |
-| `[aggFunc]` | `string` | the aggregation of a value column (sum, count, min, max, avg, first, last, distinct, or a server measure) |
+| `[aggFunc]` | `string` | the aggregation of a value column (sum, count, min, max, avg, first, last, distinct, median, p0..p100, wavg, or a server measure) |
+| `[aggWeight]` | `string` | the column of the weights when aggFunc is wavg (a weighted average: without it the figure is the server's) |
 | `[additive]` | `boolean` | whether its figures may be summed: false for VaR, ES, ratios (a total is asked of the server); default: true for numbers |
 | `[aggregate]` | `string` | 'server': the same as additive false |
 | `[measure]` | `string` | the server's measure text when it is not func(field) (var(99, 1d)) |
@@ -2668,6 +2681,10 @@ A row's update as the grid tells it: the row's id and each changed cell's old an
 | `[decorateCell]` | `function(Object): ?{cls: string, title: string, style: Object&lt;string, string&gt;, before: Node, content: Node, after: (string\|Node)}` | a host's marks on a cell, given its context (cellContext with value and text): classes (a comment, a change since a date), a hover note, colours (color, background-color, font-weight, font-style: a conditional format), a node before the figure (an icon), a node in its place (a link holding the same text), and a node or words after it (a sparkline, a delta); it shows, it never changes a figure |
 | `[treeData=false]` | `boolean` | the rows make a tree by their paths (getDataPath): nodes open and close, a node no row names carries its figures as a group (the server's when clientAggregation is false); the first shown column holds the node's key. With a datasource, the server answers the tree a level at a time (isServerSideGroup, getServerSideGroupKey) |
 | `[getDataPath]` | `function(Object): string[]` | a row's path from the top (tree data) |
+| `[getParentId]` | `(function(Object): *)\|string` | tree data: rows that name their parent (the parent's row id; none for a top row) instead of a path: a function of the row, or `parentIdField` the field |
+| `[getTreeLabel]` | `(function(Object): string)\|string` | tree data with getParentId: the words the tree column shows for a node (default: its id); `treeLabelField` the field |
+| `[treeFilterMode='ancestors']` | `('ancestors'\|'descendants')` | tree data: a row that passes the filters keeps the nodes above it; 'descendants' keeps what is below it as well |
+| `[treeRollup=false]` | `boolean` | tree data: a node that has a row and children shows the figures of its own row and everything below it (default: its own row's) |
 | `[isServerSideGroup]` | `function(Object): boolean` | tree data on server-side rows (treeData with a datasource): whether a row the server sent is a node that opens; opening it asks the server for its level with groupKeys = the node's path |
 | `[getServerSideGroupKey]` | `function(Object): string` | tree data on server-side rows: a row's key at its level (the tree column shows it; a node's path is its ancestors' keys and this one) |
 | `[groupDefaultExpanded=0]` | `number` | groups and tree nodes open down to this level (-1: all) |

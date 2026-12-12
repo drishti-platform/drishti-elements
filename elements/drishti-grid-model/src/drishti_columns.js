@@ -43,7 +43,8 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {('text'|'number'|'date'|'select'|'checkbox'|'code')} [editor] the cell editor (default: by type); 'code' is a one-line formula
  * @property {string} [codeMode='rachana'] the code editor's mode (rachana, yaml, python, text) for editor 'code'
  * @property {function(Object): (Array|Promise<Array>)} [complete] the code editor's completion hook for editor 'code' (drishti-inputs' CodeEditor)
- * @property {string} [aggFunc] the aggregation of a value column (sum, count, min, max, avg, first, last, distinct, or a server measure)
+ * @property {string} [aggFunc] the aggregation of a value column (sum, count, min, max, avg, first, last, distinct, median, p0..p100, wavg, or a server measure)
+ * @property {string} [aggWeight] the column of the weights when aggFunc is wavg (a weighted average: without it the figure is the server's)
  * @property {boolean} [additive] whether its figures may be summed: false for VaR, ES, ratios (a total is asked of the server);
  *   default: true for numbers
  * @property {string} [aggregate] 'server': the same as additive false

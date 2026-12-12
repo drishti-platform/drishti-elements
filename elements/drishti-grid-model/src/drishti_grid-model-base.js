@@ -16,7 +16,7 @@
 /* The grid model's pivot, export and kept state (GridModel, drishti_grid.js, extends this): the pivot computed in the browser for rows in
    the page or asked of the server, a server's "data changed" notice, the table to export (CSV, xlsx), the layout, the density, and the
    state a person keeps with a view. Every member works on the GridModel's own fields (columns, row model, wells, the answer). */
-import { toCsv } from '../../drishti-values/src/drishti_index.js';
+import { toCsv, aggFunc } from '../../drishti-values/src/drishti_index.js';
 import { getValue } from './drishti_columns.js';
 import { PivotState, pivotLocal, serverRequest } from './drishti_pivot.js';
 import { pivotApplyUpdates, mergeAnswer, applyValueFilters } from './drishti_pivot-answer.js';
@@ -267,6 +267,26 @@ export class GridModelBase {
   }
 
   /**
+   * One figure of a column over some of the rows the grid holds, computed from those rows' own values (never from other figures): the rows that pass the
+   * filters (the default) or the selected rows. A weighted average takes the column's aggWeight. Rows the browser does not hold (a server model) give null.
+   * @param {string} colId
+   * @param {string} [func] a function of drishti-values (default: the column's own aggFunc)
+   * @param {('filtered'|'selected')} [scope]
+   * @returns {*} the figure, or null when the browser holds no rows or does not compute the function
+   */
+  aggregateOver(colId, func, scope) {
+    const c = this.columns.get(colId), rm = this.rowModel, f = aggFunc(func || (c && c.aggFunc));
+    if (!c || !f) { return null; }
+    const rows = scope === 'selected' ? this.selection.selectedIds().map((id) => rm.getRowById && rm.getRowById(id)).filter((r) => r) : rm.filteredRows && rm.filteredRows();
+    if (!rows) { return null; }
+    const w = f.weighted ? (c.aggWeight ? this.columns.get(c.aggWeight) : null) : null;
+    if (f.weighted && !w) { return null; }
+    let st = f.init();
+    rows.forEach((r) => { st = f.add(st, f.weighted ? [getValue(r, c), getValue(r, w)] : getValue(r, c)); });
+    return f.result(st);
+  }
+
+  /**
    * Everything a person set, to keep with a view or a link: columns, sort, filters, wells, pivot mode and open state, layout, density.
    * @returns {Object}
    */
@@ -274,7 +294,7 @@ export class GridModelBase {
     const rm = this.rowModel, grouped = rm.getOpen && rm.groupBy && rm.groupBy.length;
     return { version: 2, groupBy: grouped ? rm.groupBy.slice() : [], open: grouped ? rm.getOpen() : null, selected: this.selection.selectedIds(),
       ranges: this.selection.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })), columns: this.columns.getState(), sort: this.sortModel.slice(), filters: JSON.parse(JSON.stringify(this.filterModel)), wells: this.wells.getState(),
-      pivot: this.pivotMode, pivotView: this.pivotMode ? this.pivotView() : null, pivotOptions: Object.assign({}, this.pivotExtra), layout: this.layout, density: this.density };
+      paging: rm.pager && rm.getPaging ? rm.getPaging() : null, pivot: this.pivotMode, pivotView: this.pivotMode ? this.pivotView() : null, pivotOptions: Object.assign({}, this.pivotExtra), layout: this.layout, density: this.density };
   }
 
   /**
@@ -295,7 +315,8 @@ export class GridModelBase {
     if (s.wells) { this.wells.state = JSON.parse(JSON.stringify(s.wells)); }
     if (s.pivotOptions) { this.pivotExtra = Object.assign({}, s.pivotOptions); }
     if (s.pivotView) { this.pivotState = new PivotState(s.pivotView); }
-    return this.setPivotMode(!!s.pivot);
+    const paging = s.paging && this.rowModel.setPaging ? s.paging : null;
+    return this.setPivotMode(!!s.pivot).then(() => { if (paging) { this.rowModel.setPaging(paging); } });      // after the rows are in place: the page of the kept state
   }
 
   /**
