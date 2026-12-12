@@ -149,6 +149,26 @@ def test_a_range_is_dragged_over_the_frames_plot_not_over_a_class_of_one_drawer(
     run(browsers, body, "theme=" + theme)
 
 
+@pytest.mark.parametrize("theme", ["simple", "simple-dark"])
+def test_a_range_is_dragged_over_the_bins_of_a_histogram_and_names_the_value_range_of_its_field(browsers, theme):
+    """A histogram's bins sit on a value axis: a drag from the third bin to the sixth publishes the range of the field the bins cover, from the third bin's start (20)
+    to the sixth bin's end (60), the same range context a line gives (so the coordinator and the report page's selection take it); a click on one bin then picks that bin's own edges."""
+    async def body(pg):
+        await pg.wait_for_function("() => { const r = (document.getElementById('hx-view').shadowRoot || document.getElementById('hx-view')); return !!r.querySelector('[data-panel=hist] .dl-brush'); }", timeout=20000)
+        await ev(pg, "R.querySelector('[data-panel=hist] .dl-brush').scrollIntoView({ block: 'center' })")
+        x, y, w, h = await ev(pg, "(() => { const r = R.querySelector('[data-panel=hist] .dl-brush').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
+        centres = await ev(pg, "(() => { const c = window.echarts.getInstanceByDom(R.querySelector('[data-panel=hist] [data-dv-plot]')); return [2, 5].map((i) => c.convertToPixel({ xAxisIndex: 0 }, i * 10 + 5)); })()")
+        r0 = await ev(pg, "(() => { const r = R.querySelector('[data-panel=hist] [data-dv-plot]').getBoundingClientRect(); return r.left; })()")
+        await pg.mouse.move(r0 + centres[0], y + h / 2); await pg.mouse.down(); await pg.mouse.move(r0 + centres[1], y + h / 2, steps=5); await pg.mouse.up()
+        c = (await ctxs(pg))["hist"]
+        assert c["kind"] == "range" and c["field"] == "cost" and (c["from"], c["to"]) == (20, 60), c
+        # a click on one bin picks it (the fallback of the drag): its own edges
+        await pg.mouse.click(r0 + centres[0], y + h / 2)
+        c = (await ctxs(pg))["hist"]
+        assert (c["from"], c["to"]) == (20, 30), c
+    run(browsers, body, "hist=1&theme=" + theme)
+
+
 def test_bars_are_picked_by_key_and_click_with_a_left_bar_and_the_rest_dim_when_the_page_highlights(browsers):
     async def body(pg):
         await ev(pg, "R.querySelector('[data-panel=by-country] .dv-panel-b').focus()")
