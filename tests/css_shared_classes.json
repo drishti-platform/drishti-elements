@@ -1,0 +1,408 @@
+{
+ "about": "Classes defined in the style sheets of more than one library (part), audited 2026-12-12 for Elements 4.0.1. Each is the deliberate split of one family across the fine libraries (the same class styled by the library that owns it and the one that extends it, or a forced-colors / phone twin), or a third party's class (CodeMirror). Never add an entry to make a collision pass: give the second library a prefix of its own. The test fails when an entry is no longer shared.",
+ "classes": {
+  "CodeMirror": [
+   "drishti-grid-view",
+   "drishti-inputs-code"
+  ],
+  "dc-bullet": [
+   "drishti-grid-view",
+   "drishti-visual"
+  ],
+  "dc-bullet-band-bad": [
+   "drishti-grid-view",
+   "drishti-visual"
+  ],
+  "dc-bullet-band-none": [
+   "drishti-grid-view",
+   "drishti-visual"
+  ],
+  "dc-bullet-band-ok": [
+   "drishti-grid-view",
+   "drishti-visual"
+  ],
+  "dc-bullet-band-warn": [
+   "drishti-grid-view",
+   "drishti-visual"
+  ],
+  "dc-bullet-horizontal": [
+   "drishti-grid-view",
+   "drishti-visual"
+  ],
+  "dc-bullet-limit": [
+   "drishti-grid-view",
+   "drishti-visual"
+  ],
+  "dc-bullet-over": [
+   "drishti-grid-view",
+   "drishti-visual"
+  ],
+  "dc-bullet-value": [
+   "drishti-grid-view",
+   "drishti-visual"
+  ],
+  "dc-bullet-vertical": [
+   "drishti-grid-view",
+   "drishti-visual"
+  ],
+  "dd-dragging": [
+   "drishti-designer",
+   "drishti-designer-graph"
+  ],
+  "dg": [
+   "drishti-grid-chrome",
+   "drishti-grid-view"
+  ],
+  "dg-cell": [
+   "drishti-grid-chrome",
+   "drishti-grid-tools",
+   "drishti-grid-view",
+   "drishti-tree-core",
+   "drishti-tree-grid"
+  ],
+  "dg-gridarea": [
+   "drishti-grid-chrome",
+   "drishti-grid-view"
+  ],
+  "dg-main": [
+   "drishti-grid-chrome",
+   "drishti-grid-view"
+  ],
+  "dg-over": [
+   "drishti-grid-headings",
+   "drishti-grid-view"
+  ],
+  "dg-refused": [
+   "drishti-grid-chrome",
+   "drishti-grid-headings"
+  ],
+  "dg-row": [
+   "drishti-grid-chrome",
+   "drishti-grid-view",
+   "drishti-tree-core",
+   "drishti-tree-grid"
+  ],
+  "dg-sidebar": [
+   "drishti-grid-chrome",
+   "drishti-grid-view"
+  ],
+  "di-btn": [
+   "drishti-inputs-approval",
+   "drishti-inputs-core",
+   "drishti-inputs-forms"
+  ],
+  "di-chip-btn": [
+   "drishti-inputs-core",
+   "drishti-inputs-forms"
+  ],
+  "di-chip-x": [
+   "drishti-inputs-core",
+   "drishti-inputs-forms"
+  ],
+  "di-code-box": [
+   "drishti-grid-view",
+   "drishti-inputs-code",
+   "drishti-inputs-forms"
+  ],
+  "di-control": [
+   "drishti-grid-view",
+   "drishti-inputs-core",
+   "drishti-inputs-dates",
+   "drishti-inputs-forms"
+  ],
+  "di-dialog": [
+   "drishti-inputs-core",
+   "drishti-inputs-forms"
+  ],
+  "di-field": [
+   "drishti-inputs-core",
+   "drishti-inputs-dates",
+   "drishti-inputs-filters",
+   "drishti-inputs-forms"
+  ],
+  "di-help": [
+   "drishti-inputs-core",
+   "drishti-inputs-forms"
+  ],
+  "di-icon-btn": [
+   "drishti-inputs-core",
+   "drishti-inputs-forms"
+  ],
+  "di-inline": [
+   "drishti-inputs-core",
+   "drishti-inputs-forms"
+  ],
+  "di-inline-field": [
+   "drishti-inputs-core",
+   "drishti-inputs-forms"
+  ],
+  "di-invalid": [
+   "drishti-inputs-code",
+   "drishti-inputs-core",
+   "drishti-inputs-forms"
+  ],
+  "di-label": [
+   "drishti-designer",
+   "drishti-inputs-forms"
+  ],
+  "di-link": [
+   "drishti-inputs-code",
+   "drishti-inputs-core"
+  ],
+  "di-listbox": [
+   "drishti-inputs-core",
+   "drishti-inputs-dates"
+  ],
+  "di-msg": [
+   "drishti-grid-view",
+   "drishti-inputs-approval",
+   "drishti-inputs-core",
+   "drishti-inputs-dates",
+   "drishti-inputs-forms"
+  ],
+  "di-option": [
+   "drishti-inputs-core",
+   "drishti-inputs-forms"
+  ],
+  "di-preset": [
+   "drishti-inputs-dates",
+   "drishti-inputs-forms"
+  ],
+  "di-problems": [
+   "drishti-grid-view",
+   "drishti-inputs-code"
+  ],
+  "di-select": [
+   "drishti-chart-core",
+   "drishti-inputs-core"
+  ],
+  "di-select-control": [
+   "drishti-inputs-core",
+   "drishti-inputs-forms"
+  ],
+  "di-t-bad": [
+   "drishti-inputs-approval",
+   "drishti-inputs-forms"
+  ],
+  "dl-pop": [
+   "drishti-linked",
+   "drishti-linked-chips"
+  ],
+  "drishti-chip": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-mask": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-mask-compact": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-mask-dots": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-mask-words": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-notice": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-notice-bad": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-notice-good": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-notice-warn": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-notices": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-skeleton": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-skeleton-bar": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-skeleton-short": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-state": [
+   "drishti-modules",
+   "drishti-values",
+   "drishti-views-core"
+  ],
+  "drishti-state-compact": [
+   "drishti-events-core",
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-state-detail": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-state-empty": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-state-error": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-state-fix": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-state-overlay": [
+   "drishti-grid-view",
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-state-restricted": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-state-stale": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "drishti-visually-hidden": [
+   "drishti-modules",
+   "drishti-values"
+  ],
+  "ds-bar": [
+   "drishti-tree-compare",
+   "drishti-tree-spans"
+  ],
+  "ds-fig": [
+   "drishti-tree-compare",
+   "drishti-tree-spans"
+  ],
+  "ds-hm": [
+   "drishti-tree-compare",
+   "drishti-tree-spans"
+  ],
+  "ds-kind": [
+   "drishti-tree-compare",
+   "drishti-tree-spans"
+  ],
+  "ds-on": [
+   "drishti-tree-compare",
+   "drishti-tree-spans"
+  ],
+  "ds-t-bad": [
+   "drishti-tree-compare",
+   "drishti-tree-spans"
+  ],
+  "ds-t-good": [
+   "drishti-tree-compare",
+   "drishti-tree-spans"
+  ],
+  "ds-t-muted": [
+   "drishti-tree-compare",
+   "drishti-tree-spans"
+  ],
+  "ds-t-warn": [
+   "drishti-tree-compare",
+   "drishti-tree-spans"
+  ],
+  "dt": [
+   "drishti-tree-core",
+   "drishti-tree-grid"
+  ],
+  "dt-box": [
+   "drishti-tree-core",
+   "drishti-tree-decomposition",
+   "drishti-tree-grid"
+  ],
+  "dt-btn": [
+   "drishti-tree-core",
+   "drishti-tree-sequence"
+  ],
+  "dt-hit": [
+   "drishti-tree-core",
+   "drishti-tree-grid"
+  ],
+  "dt-line": [
+   "drishti-tree-core",
+   "drishti-tree-decomposition"
+  ],
+  "dt-moved": [
+   "drishti-tree-core",
+   "drishti-tree-grid"
+  ],
+  "dt-n": [
+   "drishti-tree-core",
+   "drishti-tree-spans"
+  ],
+  "dt-search": [
+   "drishti-tree-core",
+   "drishti-tree-grid"
+  ],
+  "dt-seg": [
+   "drishti-tree-core",
+   "drishti-tree-sequence"
+  ],
+  "dt-view": [
+   "drishti-tree-core",
+   "drishti-tree-grid"
+  ],
+  "dv-banner": [
+   "drishti-views-core",
+   "drishti-views-pages"
+  ],
+  "dv-ds-host": [
+   "drishti-views-core",
+   "drishti-views-makers"
+  ],
+  "dv-group": [
+   "drishti-views-core",
+   "drishti-views-pages"
+  ],
+  "dv-narrow": [
+   "drishti-views-core",
+   "drishti-views-pages"
+  ],
+  "dv-panel": [
+   "drishti-linked-chips",
+   "drishti-views-core",
+   "drishti-views-overlays",
+   "drishti-views-pages"
+  ],
+  "dv-panel-b": [
+   "drishti-linked",
+   "drishti-views-core"
+  ],
+  "dv-panel-h": [
+   "drishti-linked",
+   "drishti-views-core"
+  ],
+  "dv-why": [
+   "drishti-views-core",
+   "drishti-views-overlays"
+  ],
+  "is-selected": [
+   "drishti-views-board",
+   "drishti-views-threads"
+  ],
+  "on": [
+   "drishti-grid-chrome",
+   "drishti-grid-live",
+   "drishti-grid-view",
+   "drishti-inputs-dates"
+  ]
+ }
+}
