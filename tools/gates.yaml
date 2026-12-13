@@ -1,0 +1,46 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary: see LICENSE.
+#
+# The gate list of this repository (i11 test plan, section 1): the ONE place a builder, a gate runner and the drill chain read what to run.
+# Read by quick.py of the index repository (python3 <index>/quick.py list|commit|doctor). Subset of YAML (see guards/guard_lib.py there).
+# Every line below comes from a command this repository already has (its own gate, its tools' --check lines, its documented test commands);
+# a suite that is not named here is not run by quick.py. Nothing in this file runs a JVM at tier 0.
+# Source: tools/run_tests.py (the standard test command), pytest.ini (the static marker), tools/elements/census.py, each generator's --check line.
+repo: drishti-elements
+generators:
+  - name: build
+    run: python3 tools/elements/build.py --check
+  - name: icons
+    run: python3 tools/icons/build_icons.py --check
+  - name: views
+    run: python3 tools/views/gen.py --check
+  - name: api-docs
+    run: python3 tools/docs/elements_api.py --check
+commit:
+  - name: license-headers
+    run: python3 tools/license_headers.py
+  - name: static-tests
+    run: python3 -m pytest -q -p no:cacheprovider -m static tests
+    paths: [elements/**, tests/**, tools/**, css/**, config/**, data/**]
+  - name: node-tests
+    run: node tools/node_tests.mjs tests/elements
+    paths: [elements/**, tests/elements/**]
+    needs: node
+merge:
+  - name: guards-budget-identity-modules
+    run: python3 -m pytest -q -p no:cacheprovider tests/test_elements_guards.py tests/test_elements_budget.py tests/test_elements_identity.py tests/test_elements_modules.py
+    heavy: quick
+  - name: census-own
+    run: python3 tools/elements/census.py check --only <prefix>
+    heavy: quick
+  - name: node-tests
+    run: node tools/node_tests.mjs tests/elements
+    heavy: quick
+    needs: node
+batch:
+  - name: run-tests
+    run: python3 tools/run_tests.py -n 4
+    heavy: slot
+  - name: census
+    run: python3 tools/elements/census.py check
+    heavy: slot
