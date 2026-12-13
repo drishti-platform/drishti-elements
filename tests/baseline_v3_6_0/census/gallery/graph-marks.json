@@ -1,6 +1,6 @@
 {
  "gallery:graph-marks:docs:a11y": {
-  "box": "f719e8de20ad5a906cbc574dde675780f3fc25cedbbc9324c013f8d96ec637a1",
+  "box": "b59f2fa7e8fd8dc3b5d9079b0f927785fbeedaa73e3d1b97814b4da44bb6a4e1",
   "classes": {
    "dg": 1,
    "dg-area": 1,
@@ -146,7 +146,7 @@
   },
   "dom": "5445870c77329df815a1fc71cbb81c2109ce06fda16568940a13af931f4a0e40",
   "nodes": 704,
-  "style": "825d06aea88873b5482b6517141f7124110a957b51bc0e84b2ea25cd70c318bd",
+  "style": "614e8433dcee003cc6ddbdf51f7c672b0a909ced52e7619f737e9a2249e6622c",
   "tags": {
    "aside": 2,
    "b": 2,
@@ -326,7 +326,7 @@
   }
  },
  "gallery:graph-marks:docs:examples": {
-  "box": "20b4178e2fb6359e0e3ccbcff8d57807317b5a3ed1421762942a709f61ba28a2",
+  "box": "146dd4890e39c0a935962cb40120d6993a791acb4575fbe7c3cd957330a7fee9",
   "classes": {
    "dg": 3,
    "dg-area": 3,
@@ -475,7 +475,7 @@
   },
   "dom": "6980915e259140790d1fbe10c871d2a2a67a889b81c27f8ac6a9a724f18cbfc8",
   "nodes": 1070,
-  "style": "0f173f6d4011ecb49b1dc644712b4af74a1924fcfe52fd1a7aa3ecf295b037b4",
+  "style": "99c7ead8329a1a911b70d1c068134380657077792663eb5fe647ce5110fa1845",
   "tags": {
    "article": 3,
    "aside": 4,
@@ -748,7 +748,7 @@
   }
  },
  "gallery:graph-marks:playground": {
-  "box": "7a53e65507faf2aa17142dd10b29b56c0446526638da483b1e548728cd5ea489",
+  "box": "75c160312d7caf94c3e2538fc1f252ecae49d910d7b9873c1cbdc3cd2bcd8004",
   "classes": {
    "dg": 1,
    "dg-area": 1,
@@ -912,7 +912,7 @@
   },
   "dom": "3db4363ce0db80f52d9ea0b906090c2f1944a92526d8f818776976accdcf3ebc",
   "nodes": 902,
-  "style": "572c9d9e342f2db683f0e716e40ad8f067f6c5b526467b3a079b23b9825647f8",
+  "style": "fbcd2d8d090929bb3b89ff2b32d73c011c35fdd907ef53272c8de23f9307b113",
   "tags": {
    "aside": 2,
    "b": 5,

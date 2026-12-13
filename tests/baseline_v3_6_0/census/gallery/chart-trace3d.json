@@ -382,7 +382,7 @@
   }
  },
  "gallery:chart-trace3d:docs:page": {
-  "box": "6981fd27d1455ecc79f2ea2274252992c2ef893be0bb691725c77798fbea4593",
+  "box": "91ddc051165f3071bf007701fb57dcae6178792c1c8098650e0b185c2dc5559e",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -530,7 +530,7 @@
   },
   "dom": "609390e3d4f91905b74aee6604d07f76816d0caca107eec893b55f3bd24aa1aa",
   "nodes": 2881,
-  "style": "b3a4c2b76a36b9f5d86328f5633d08d9e765d386dd8899fd363d066086a2f8a5",
+  "style": "7b478e1138dec4047db9178f4f89883baaaa05bb6f90c1c8b0d7e40a7c627475",
   "tags": {
    "aside": 2,
    "button": 139,

@@ -437,7 +437,7 @@
   }
  },
  "gallery:map:docs:page": {
-  "box": "5f9b61cc9ffcac5a82593c1818ba02bed729a30ac9516d7180584621e0158753",
+  "box": "b67ab175fc55d63c0179f9a345f832a0cedb218d81bf6b0a3a5bfd039138e2cb",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -584,7 +584,7 @@
   },
   "dom": "d43f2ed47b7a149a077944fb89258eba88edf4582677a2267d3964f22432ddd5",
   "nodes": 1657,
-  "style": "e7e8219c14be064bf4a07a7e01361d8fcdb813a32f009c0f6276bde4e07fea68",
+  "style": "a47e0f4a1c7a11cfbaf621e9af712fb1e67117aef9e9f3c9fd7e43b70d55e67e",
   "tags": {
    "aside": 2,
    "button": 139,

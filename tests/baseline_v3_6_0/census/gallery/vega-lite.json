@@ -383,7 +383,7 @@
   }
  },
  "gallery:vega-lite:docs:page": {
-  "box": "04f73570d2af8c67e9b3bdbbe566e5a795a73c89ae7e69d2fff71c4afa6fa565",
+  "box": "d867216c0ca92d25e985445ca8ce443158b1ee2c7ec927d4e884419c6682328f",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -531,7 +531,7 @@
   },
   "dom": "d7e9631db078e00196bd76a3b03edd2384c9a5bb1ab4d8fb702544ec2dc9fa72",
   "nodes": 960,
-  "style": "fc1178ecce24014e5c16e1bdeb6f263d421c8be8a9f6b12ced15f38352705e15",
+  "style": "c1e35c4f0d56dd3278f851550aa7adf11b779d25771c6f3e32cd30c38dff68f2",
   "tags": {
    "aside": 2,
    "button": 136,

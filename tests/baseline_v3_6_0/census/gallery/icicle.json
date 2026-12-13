@@ -411,7 +411,7 @@
   }
  },
  "gallery:icicle:docs:page": {
-  "box": "d6d3c14b571335a843f4100171dfee8b4d9c2e08bf400b0ab860a738d13aacde",
+  "box": "6fb56247a99be003a9edee6362c52a711ca92a6711330eaedb7e5b0d8cdc393c",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -558,7 +558,7 @@
   },
   "dom": "dd57e4fc1127f781cc5eaa35c81503e7852fe13144efa86c81b2e83a9dd03727",
   "nodes": 1373,
-  "style": "d7b8e1dad158fc04629fced2270c401e1f3841eccc8e96f9c4e325adc37bcb0f",
+  "style": "f749525475cffb51925c152ea1174151e44d1447158342ad4ca2493f13d4e7da",
   "tags": {
    "aside": 2,
    "button": 137,

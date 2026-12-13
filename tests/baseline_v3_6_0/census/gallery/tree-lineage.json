@@ -272,7 +272,7 @@
   }
  },
  "gallery:tree-lineage:docs:examples": {
-  "box": "a6585442bf13774399930568351624ca93f518b4723b2a894cae186b724d5899",
+  "box": "d94896f1b03fe01833d03b883779e92dad0fb76028280634991d6461c38cfdfe",
   "classes": {
    "dg": 1,
    "dg-area": 1,
@@ -411,7 +411,7 @@
   },
   "dom": "190a8e82822490e92be1c04e30c69a572c64003372e2c9d108d32d1e6b63350a",
   "nodes": 804,
-  "style": "4db9ede89195b813f5ab1cb5c95a841f5b825df85571bc02aa0243c464e73f43",
+  "style": "90c305d1bb2928347882c209932fb793b69797e2394f0642fa242a8b18499d56",
   "tags": {
    "article": 2,
    "aside": 4,
@@ -443,7 +443,7 @@
   }
  },
  "gallery:tree-lineage:docs:page": {
-  "box": "a2442e217850bbe334de42e25d975c6efb0efd73ed7469b3a4c6ad6c16e06b2b",
+  "box": "1506e568d11ba6b96fd6e60de46caf2c8610f870c21c70737f1609bc93b229c8",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -590,7 +590,7 @@
   },
   "dom": "64e74a2066400b2de4cb4c07bb1aa0756dc604613c4e272c6d21f52aa9685a41",
   "nodes": 1084,
-  "style": "90e9723fcb4ddcd709699062d74a3ab42b5f6780959cc1f2f07e5baf9b9574b8",
+  "style": "98b8e8e9d9c0a22ad5cc51ae8ff76947e64693c5159eaa5566fb440fdbddcf37",
   "tags": {
    "aside": 2,
    "button": 137,

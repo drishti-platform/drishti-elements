@@ -411,7 +411,7 @@
   }
  },
  "gallery:sunburst:docs:page": {
-  "box": "d6d3c14b571335a843f4100171dfee8b4d9c2e08bf400b0ab860a738d13aacde",
+  "box": "6fb56247a99be003a9edee6362c52a711ca92a6711330eaedb7e5b0d8cdc393c",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -558,7 +558,7 @@
   },
   "dom": "dbfafb24a2fb2825005eb7ac3e73d6d68a56aec32cee68dd19240072ea07be50",
   "nodes": 1373,
-  "style": "f543e67525761a6d31c159b4b418e4b2daa0456d7ddd583069677284d558163b",
+  "style": "0afc279b5fd5caba65f9c5217ac6026db19fb34d70326c7d52058e2b889da6b2",
   "tags": {
    "aside": 2,
    "button": 137,
