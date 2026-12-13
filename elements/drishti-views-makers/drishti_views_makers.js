@@ -1277,7 +1277,7 @@
     var FLOW_MAKERS = __m["src/drishti_makers-flow.js"].FLOW_MAKERS;
     var pivot = __m["src/drishti_makers-pivot.js"].pivot;
     var MAKER_WORDS = __m["src/drishti_makers-words.js"].MAKER_WORDS;
-    var liveChart = __m["src/drishti_makers-livechart.js"].liveChart, LiveWindow = __m["src/drishti_makers-livechart.js"].LiveWindow, lastChoices = __m["src/drishti_makers-livechart.js"].lastChoices, windowText = __m["src/drishti_makers-livechart.js"].windowText;
+    var liveChart = __m["src/drishti_makers-livechart.js"].liveChart, LiveWindow = __m["src/drishti_makers-livechart.js"].LiveWindow, lastChoices = __m["src/drishti_makers-livechart.js"].lastChoices, windowText = __m["src/drishti_makers-livechart.js"].windowText, bucketOf = __m["src/drishti_makers-livechart.js"].bucketOf;
     var explorer = __m["src/drishti_makers-explorer.js"].explorer, asksExplorer = __m["src/drishti_makers-explorer.js"].asksExplorer, explorerFields = __m["src/drishti_makers-explorer.js"].explorerFields, pivotChart = __m["src/drishti_makers-explorer.js"].pivotChart, chartSpecOf = __m["src/drishti_makers-explorer.js"].chartSpecOf, EXPLORER_VIEWS = __m["src/drishti_makers-explorer.js"].EXPLORER_VIEWS;
     var columnMenu = __m["src/drishti_makers-menu.js"].columnMenu;
     var drill = __m["src/drishti_makers-drill.js"].drill;
@@ -1292,7 +1292,7 @@
       return Promise.all([ctx.library(m.lib), ctx.styles(m.lib)]).then((both) => m.make(both[0], box, panel, ds, ctx));
     }
     provide('views.part', 'makers', 'drishti-views-makers');
-    return { "columnMenu": columnMenu, "MAKER_WORDS": MAKER_WORDS, "pivot": pivot, "drill": drill, "chartExtras": chartExtras, "phoneBody": phoneBody, "computeStrip": computeStrip, "liveChart": liveChart, "LiveWindow": LiveWindow, "lastChoices": lastChoices, "windowText": windowText, "explorer": explorer, "asksExplorer": asksExplorer, "explorerFields": explorerFields, "pivotChart": pivotChart, "chartSpecOf": chartSpecOf, "EXPLORER_VIEWS": EXPLORER_VIEWS, "MAKERS_PART": MAKERS_PART, "MAKERS": MAKERS, "make": make };
+    return { "columnMenu": columnMenu, "MAKER_WORDS": MAKER_WORDS, "pivot": pivot, "drill": drill, "chartExtras": chartExtras, "phoneBody": phoneBody, "computeStrip": computeStrip, "liveChart": liveChart, "LiveWindow": LiveWindow, "lastChoices": lastChoices, "windowText": windowText, "bucketOf": bucketOf, "explorer": explorer, "asksExplorer": asksExplorer, "explorerFields": explorerFields, "pivotChart": pivotChart, "chartSpecOf": chartSpecOf, "EXPLORER_VIEWS": EXPLORER_VIEWS, "MAKERS_PART": MAKERS_PART, "MAKERS": MAKERS, "make": make };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-makers", version: "4.0.1" }, __m["src/drishti_makers.js"]));
 });
