@@ -54,9 +54,8 @@ Elements is **73 libraries** in 7 layers ([docs/LIBRARIES.md](docs/LIBRARIES.md)
 Each library is ES modules under `elements/<library>/src/`, one entry, one bundled classic script, its own manifest (`drishti_library.json`), its own
 size budget and its own page in the [API reference](docs/API.md). A library requires only libraries of a lower layer, and nothing reaches into another
 library's `src/`: a guard in the gate holds both. [docs/LIBRARIES.md](docs/LIBRARIES.md) lists every library with its layer, size and requirements, what a page
-pays for the common screens and the registry points; [docs/DESIGN.md](docs/DESIGN.md#2-the-libraries) says how they fit together. The nine old library names
-(`drishti-core`, `drishti-grid` and the rest) were removed in 4.0.0: a page names the libraries that replaced them, and
-[docs/USING.md](docs/USING.md#moving-to-the-fine-libraries) shows how to move (a scan finds every old name in a folder).
+pays for the common screens and the registry points; [docs/DESIGN.md](docs/DESIGN.md#2-the-libraries) says how they fit together. A page names the fine libraries it uses (`drishti-grid-view`, not a
+coarse `drishti-grid`); [docs/USING.md](docs/USING.md#moving-to-the-fine-libraries) shows how to rename the libraries in an existing page (a scan finds every coarse name in a folder).
 
 ## Quick start for a plain HTML page
 
@@ -107,9 +106,9 @@ cd dist/drishti-elements-<version> && python3 -m http.server 8765      # then op
 
 One version for every library, semantic versioning: `elements` in [elements/drishti_train.json](elements/drishti_train.json) (the index
 [elements/drishti_elements.json](elements/drishti_elements.json) is generated from it and from the libraries' manifests). This tree
-is **4.0.1**, the one pack that Drishti Rachana, Drishti Rūpaka, the applications built on the framework, the Drishti framework and the GenUI sample pin
-for the platform release `v2.9.11.i_10b`; the exact pins per release are in the index repository's `COMPATIBILITY.md`. Every consumer names the fine
-libraries. What changed, release by release, is in [CHANGELOG.md](CHANGELOG.md).
+is the one pack that Drishti Rachana, Drishti Rūpaka, the applications built on the framework, the Drishti framework and the GenUI sample pin; the
+versions that go together are in the index repository's [COMPATIBILITY.md](https://github.com/drishti-platform/drishti-platform/blob/main/COMPATIBILITY.md).
+What changed, release by release, is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Browser support
 
@@ -171,7 +170,7 @@ Each document has one job. Every other fact has one home and is linked, not repe
 | [README.md](README.md) | this page: what Elements is, the libraries, the release tree, building and testing, the documentation map |
 | [CHANGELOG.md](CHANGELOG.md) | what changed when, release by release; the only home of history (breaking changes and their replacements included) |
 | [docs/LIBRARIES.md](docs/LIBRARIES.md) | every library with its layer, size and requirements; what a page pays for the common screens; the registry (generated) |
-| [docs/USING.md](docs/USING.md) | installing the release tree, a first page, picking libraries, packing two files, module mode, moving off the old names, theming, connecting to a server, integrity and CSP, and moving an AG Grid application |
+| [docs/USING.md](docs/USING.md) | installing the release tree, a first page, picking libraries, packing two files, module mode, renaming the libraries of an existing page, theming, connecting to a server, integrity and CSP, and moving an AG Grid application |
 | [docs/VIEWS.md](docs/VIEWS.md) | the painter: paint a ViewModel, `<elements-view>`, live frames, datasets, the builders, the handle, options and events, states, what a view may do, maps, the page chrome (the Shell and the icon library), heading levels, table tools and the link hooks |
 | [docs/EVENTS.md](docs/EVENTS.md) | drishti-events: topics, publish and subscribe, a server, tabs, the inspector, a persistent queue |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | the shapes a host's server answers in: errors, live sets, data capabilities, Explain, pivots, the ViewModel and its live stream, the events protocol |
@@ -181,7 +180,7 @@ Each document has one job. Every other fact has one home and is linked, not repe
 | [docs/BENCHMARK.md](docs/BENCHMARK.md) | the one benchmark document: the method, the machine and every run (the grid at 100,000 and 1,000,000 rows); guides summarise and link here |
 | [docs/RECIPES.md](docs/RECIPES.md) | how a host (the Drishti console, Rūpaka, a GenUI page) gets the libraries and which it asks for |
 | [docs/guides/](docs/guides/README.md), [docs/tutorials/](docs/tutorials/) | one guide and one tutorial for each family of libraries, generated from the manifests and the gallery's examples |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | the designs for the painter that are not part of this release |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | the designs for the painter that are not built |
 
 Prepare once: `python3 -m pip install -r tests/requirements.txt` and `python3 -m playwright install chromium`. On Windows use `py -3.13` for `python3`; the Maven
 launchers need no bash (name the programs with `-Dnode=` / `-Dpython=` when they are not on the PATH).
