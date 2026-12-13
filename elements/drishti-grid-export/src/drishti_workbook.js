@@ -19,7 +19,8 @@
    well-formed XML written here; nothing is read from a server. */
 import { escapeHtml } from '../../drishti-kernel/src/drishti_index.js';
 import { isoDate } from '../../drishti-values/src/drishti_index.js';
-import { excelFormat, zipStore, XLSX_TYPE } from '../../drishti-grid-model/src/drishti_index.js';
+import { XLSX_TYPE } from '../../drishti-grid-model/src/drishti_index.js';
+import { excelFormat, zipStore } from '../../drishti-grid-xlsx/src/drishti_index.js';
 import { zipEntries } from './drishti_zip.js';
 
 /** The media type of an .xlsx file. */

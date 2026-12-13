@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-grid-export: the grid's export II (grid parity E15, E16). A lazy part: GridModelBase.exportWorkbook asks for it by the point
-   grid.export. The first writer (drishti-grid-model's toXlsx, one sheet, stored) stays for the plain case; this one adds what a report needs. */
+   grid.export. The first writer (drishti-grid-xlsx's toXlsx, one sheet, stored) stays for the plain case; this one adds what a report needs. */
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 import { toWorkbook, toWorkbookDeflated, WORKBOOK_TYPE } from './drishti_workbook.js';
 import { toCsvWith, serverExport, tableOf } from './drishti_formats.js';

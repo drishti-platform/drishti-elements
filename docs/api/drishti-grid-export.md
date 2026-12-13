@@ -18,11 +18,11 @@
 
 Export of a grid II: a workbook writer with several sheets, fills, fonts, borders, merged headings and a title row, frozen panes, formulas and totals, outline levels, list validation and deflate; CSV options (separator, quoting, line ending, decimal comma, no heading); a server export hook. A lazy part loaded by the first workbook export
 
-Bundle `elements/drishti-grid-export/drishti_grid_export.js`, global `Drishti.elements.grid_export`, declarations `elements/drishti-grid-export/drishti-grid-export.d.ts`; layer 3, stability stable, since 4.0.0, bundle 37,846 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-export/drishti_grid_export.js`, global `Drishti.elements.grid_export`, declarations `elements/drishti-grid-export/drishti-grid-export.d.ts`; layer 4, stability stable, since 4.0.0, bundle 37,916 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
-| Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-grid-model`](drishti-grid-model.md) |
+| Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-grid-model`](drishti-grid-model.md), [`drishti-grid-xlsx`](drishti-grid-xlsx.md) |
 | Provides | `grid.export`: `workbook` |
 
 ## drishti_workbook.js
@@ -167,7 +167,7 @@ Returns `Promise&lt;?Uint8Array&gt;`.
 
 ### `zipEntries(files, o)`
 
-The zip of entries: drishti-grid-model's zipStore, each entry deflated first when it gets smaller.
+The zip of entries: drishti-grid-xlsx's zipStore, each entry deflated first when it gets smaller.
 
 | Parameter | Type | Meaning |
 |---|---|---|

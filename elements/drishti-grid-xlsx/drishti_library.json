@@ -1,0 +1,22 @@
+{
+  "name": "drishti-grid-xlsx",
+  "title": "The grid's plain Excel writer, moved out of the grid model: one sheet, stored (numbers stay numbers with the column's format, dates are dates, a bold frozen heading row, outline levels), with the zip writer and the Excel number formats the workbook writer of drishti-grid-export builds on; a lazy part loaded by the first Excel export",
+  "summary": "Plain Excel export, the zip writer and Excel formats (a lazy part)",
+  "requires": [
+    "drishti-kernel",
+    "drishti-values",
+    "drishti-grid-model"
+  ],
+  "css": [],
+  "budget": {
+    "js": 14500
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 4,
+  "provides": {
+    "grid.xlsx": [
+      "plain"
+    ]
+  },
+  "since": "4.0.2"
+}

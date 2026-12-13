@@ -956,7 +956,7 @@
       getDataAsCsv(p) { return this.model.exportCsv(p && p.columnSeparator ? { separator: p.columnSeparator } : undefined); }
       getDataAsExcel(p) { return this.model.exportXlsx({ sheetName: (p && p.sheetName) || 'Grid' }); }
       exportDataAsCsv(p) { this.events.download((p && p.fileName) || 'export.csv', this.getDataAsCsv(p), 'text/csv'); }
-      exportDataAsExcel(p) { this.events.download((p && p.fileName) || 'export.xlsx', this.getDataAsExcel(p), XLSX_TYPE); }
+      exportDataAsExcel(p) { return this.getDataAsExcel(p).then((b) => this.events.download((p && p.fileName) || 'export.xlsx', b, XLSX_TYPE)); }
       refreshCells() { if (this.grid) { this.grid.refresh(); } }
       redrawRows() { this.refreshCells(); }
       ensureIndexVisible(i) { this.model.viewport.scrollToRow(i); if (this.grid) { this.grid.body.schedule(); } }

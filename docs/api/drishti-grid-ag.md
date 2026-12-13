@@ -18,7 +18,7 @@
 
 The AG Grid-style adapter: AG's grid options, column definitions, events and API (createGridFromAgOptions) translated onto the grid
 
-Bundle `elements/drishti-grid-ag/drishti_grid_ag.js`, global `Drishti.elements.grid_ag`, declarations `elements/drishti-grid-ag/drishti-grid-ag.d.ts`; layer 6, stability stable, since 3.7.0, bundle 82,667 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-ag/drishti_grid_ag.js`, global `Drishti.elements.grid_ag`, declarations `elements/drishti-grid-ag/drishti-grid-ag.d.ts`; layer 6, stability stable, since 3.7.0, bundle 82,689 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -782,13 +782,13 @@ Returns `string`.
 
 #### `AgGridApi.getDataAsExcel(p)`
 
-The grid as shown as an Excel workbook's bytes.
+The grid as shown as an Excel workbook's bytes (the writer is the lazy part drishti-grid-xlsx, loaded on first use).
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `[p]` | `{sheetName: string}` |  |
 
-Returns `Uint8Array`.
+Returns `Promise&lt;Uint8Array&gt;`.
 
 #### `AgGridApi.exportDataAsCsv(p)`
 
@@ -808,7 +808,7 @@ Hands the person an Excel workbook of the grid as shown (values and outline).
 |---|---|---|
 | `[p]` | `{fileName: string, sheetName: string}` |  |
 
-Returns `void`.
+Returns `Promise&lt;void&gt;`.
 
 #### `AgGridApi.refreshCells()`
 

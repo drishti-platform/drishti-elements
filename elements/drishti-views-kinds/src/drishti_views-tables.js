@@ -399,7 +399,7 @@ function pivotButton(body, panel, ctx) {
   return p;
 }
 
-/** A kind the makers part draws (the drill table, the pivot): the body is aria-busy and 'drawn' is emitted once the part has drawn it, so a reader that waits for the view to settle sees its cells. */
+/** A kind a lazy part draws (the drill table of the makers part, the pivot of the tabletools part): the body is aria-busy and 'drawn' is emitted once the part has drawn it, so a reader that waits for the view to settle sees its cells. */
 function lazyKind(make, code, body, panel, ctx, part) {
   let drawn = null, gone = false, latest = panel;
   body.setAttribute('aria-busy', 'true');
@@ -428,8 +428,8 @@ const tableKind = (ladder) => ({ paint: (body, panel, ctx) => {
   return { update: (p) => { if (typeof inst.update === 'function') { inst.update(p); } }, dispose: () => { btn.remove(); inst.dispose(); }, instance: inst };
 } });
 
-/* ---- pivot: rows nested by their path, totals, heat (drawn by the makers part, loaded the first time a view has a pivot) ---- */
-const pivotKind = { paint: (body, panel, ctx) => lazyKind('pivot', 'view.pivot', body, panel, ctx) };
+/* ---- pivot: rows nested by their path, totals, heat (drawn by the tabletools part, loaded the first time a view has a pivot) ---- */
+const pivotKind = { paint: (body, panel, ctx) => lazyKind('pivot', 'view.pivot', body, panel, ctx, 'tabletools') };
 
 defineKind('table', tableKind(false));
 defineKind('ladder', tableKind(true));

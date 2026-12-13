@@ -35,6 +35,7 @@ Use it for rows and columns: virtual scrolling, pivot, tree data, editing with u
 | [`drishti-grid-clipboard`](../api/drishti-grid-clipboard.md) | HTML table copy and paste of a grid (a lazy part) |
 | [`drishti-grid-fill`](../api/drishti-grid-fill.md) | Fill handle of a grid (a lazy part) |
 | [`drishti-grid-groups`](../api/drishti-grid-groups.md) | Sticky group rows of a grouped grid (a lazy part) |
+| [`drishti-grid-xlsx`](../api/drishti-grid-xlsx.md) | Plain Excel export, the zip writer and Excel formats (a lazy part) |
 | [`drishti-grid-export`](../api/drishti-grid-export.md) | Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part) |
 | [`drishti-grid-charts`](../api/drishti-grid-charts.md) | Range charts and pivot charts of a grid (a lazy part) |
 | [`drishti-grid-detail`](../api/drishti-grid-detail.md) | Master-detail panels of a grid (a lazy part) |

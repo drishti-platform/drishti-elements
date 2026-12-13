@@ -1,7 +1,7 @@
 {
   "name": "drishti-views-makers",
-  "title": "The pivot kind, the drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board)",
-  "summary": "Makers: pivot, drill and the painters of the dataset and flow kinds",
+  "title": "The drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board)",
+  "summary": "Makers: drill and the painters of the dataset and flow kinds",
   "entry": "src/drishti_makers.js",
   "requires": [
     "drishti-kernel",
@@ -21,7 +21,7 @@
     "drishti-linked-live"
   ],
   "budget": {
-    "js": 95600
+    "js": 84000
   },
   "indexOrder": 10,
   "provides": {

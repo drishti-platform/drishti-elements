@@ -18,12 +18,12 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 222,019 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 210,279 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-keys`](drishti-keys.md), [`drishti-values`](drishti-values.md) |
-| Asks the registry for (needs) | `grid.export`, `grid.formula` |
+| Asks the registry for (needs) | `grid.export`, `grid.formula`, `grid.xlsx` |
 | Provides | `grid.rowModel`: `client`, `server` |
 
 ## drishti_advanced-filter.js
@@ -1754,57 +1754,6 @@ The cells of the ranges as rows of text (each range's rows under the previous), 
 
 Returns `Array&lt;Array&lt;string&gt;&gt;`.
 
-## drishti_export.js
-
-### `crc32(b)`
-
-CRC-32 of bytes (the zip's checksum).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `b` | `Uint8Array` |  |
-
-Returns `number`.
-
-### `zipStore(files)`
-
-A zip archive of files, stored (no compression).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `files` | `Array&lt;{name: string, data: (Uint8Array\|string), method: number, size: number, crc: number}&gt;` | an entry may arrive compressed already (method 8, with its size and crc before compression; drishti-grid-export does that) |
-
-Returns `Uint8Array`.
-
-### `excelFormat(c)`
-
-A column's Excel number format: from its named format (decimals, grouping, a sign always, a percentage), or its options.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `c` | `{type: string, format: *}` |  |
-
-Returns `?string`: null: General.
-
-### `toXlsx(t, o)`
-
-The table as an Excel workbook (.xlsx bytes).
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `t` | `ExportTable` |  |
-| `[o]` | `{sheetName: string, title: string}` | sheetName default "Data" |
-
-Returns `Uint8Array`.
-
-```js
-const bytes = toXlsx(table); new Blob([bytes], {type: XLSX_TYPE})
-```
-
-### `XLSX_TYPE`
-
-The media type of an .xlsx file.
-
 ## drishti_keyboard.js
 
 ### class `GridNavigator`
@@ -2301,6 +2250,10 @@ The layouts a grid is drawn in (the visual shell; the model is the same).
 
 The densities, with their row heights in px.
 
+### `XLSX_TYPE`
+
+The media type of an Excel workbook (the file the grid's exports hand out).
+
 ### `placeGrandRow(answer, where)`
 
 Puts a pivot answer's grand total row where a view asks (its pivotOptions' grandTotalRow): 'top', 'bottom', or 'none' (left out); anything else keeps the answer's own place (with the subtotals: below them at the bottom, above them at the top).
@@ -2436,13 +2389,13 @@ Returns `string`.
 
 #### `GridModelBase.exportXlsx(o)`
 
-An Excel workbook of the grid as shown.
+An Excel workbook of the grid as shown. The first writer (one sheet, stored) of the lazy part drishti-grid-xlsx, loaded on first use.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `[o]` | `{sheetName: string}` |  |
 
-Returns `Uint8Array`.
+Returns `Promise&lt;Uint8Array&gt;`.
 
 #### `GridModelBase.exportWorkbook(o)`
 
@@ -3087,8 +3040,6 @@ A row as the grid sees it at a display index.
 | `[restricted=false]` | `(boolean\|string)` | the reader may not see this column (true, or the reason word the host registered): it is never sorted, filtered, grouped, pivoted or summed, and a try is refused in words (restrictedWords); its cells are the restricted chip |
 | `[system=false]` | `boolean` | a column the grid adds (the AG Grid-style adapter's group column): never in the field list |
 | `[cellRenderer]` | `function({value: *, text: string, row: Object, doc: Document}): (Node\|string\|null)` | a leaf's cell content drawn by the host (a link, a button); null keeps the formatted text. Copy, export and sort still use the value and its text. |
-
-### `ExportTable` : `import('../../drishti-values/src/drishti_files.js').ExportTable`
 
 ### `CellEdit` : `Object`
 

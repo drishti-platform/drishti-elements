@@ -13,12 +13,11 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-views's makers part: the pivot kind, the drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board),
+/* drishti-views's makers part: the drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board),
    loaded beside the bundle by need('views.part', 'makers') the first time a page draws one of them; a page of words, tables and charts of
    contract 1.0 never loads it. */
 import { DATA_MAKERS } from './drishti_makers-data.js';
 import { FLOW_MAKERS } from './drishti_makers-flow.js';
-import { pivot } from './drishti_makers-pivot.js';
 import { MAKER_WORDS } from './drishti_makers-words.js';
 import { liveChart, LiveWindow, lastChoices, windowText, bucketOf } from './drishti_makers-livechart.js';
 import { explorer, asksExplorer, explorerFields, pivotChart, chartSpecOf, EXPLORER_VIEWS } from './drishti_makers-explorer.js';
@@ -27,7 +26,7 @@ import { drill } from './drishti_makers-drill.js';
 import { chartExtras } from './drishti_makers-chart.js';
 import { phoneBody, computeStrip } from './drishti_makers-states.js';
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
-export { columnMenu, MAKER_WORDS, pivot, drill, chartExtras, phoneBody, computeStrip, liveChart, LiveWindow, lastChoices, windowText, bucketOf, explorer, asksExplorer, explorerFields, pivotChart, chartSpecOf, EXPLORER_VIEWS };
+export { columnMenu, MAKER_WORDS, drill, chartExtras, phoneBody, computeStrip, liveChart, LiveWindow, lastChoices, windowText, bucketOf, explorer, asksExplorer, explorerFields, pivotChart, chartSpecOf, EXPLORER_VIEWS };
 
 /** The part's name. */
 export const MAKERS_PART = 'makers';

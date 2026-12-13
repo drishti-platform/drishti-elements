@@ -250,9 +250,9 @@ export class AgGridApi extends AgColumnsApi {
   getDataAsCsv(p) { return this.model.exportCsv(p && p.columnSeparator ? { separator: p.columnSeparator } : undefined); }
 
   /**
-   * The grid as shown as an Excel workbook's bytes.
+   * The grid as shown as an Excel workbook's bytes (the writer is the lazy part drishti-grid-xlsx, loaded on first use).
    * @param {{sheetName: string}} [p]
-   * @returns {Uint8Array}
+   * @returns {Promise<Uint8Array>}
    */
   getDataAsExcel(p) { return this.model.exportXlsx({ sheetName: (p && p.sheetName) || 'Grid' }); }
 
@@ -266,9 +266,9 @@ export class AgGridApi extends AgColumnsApi {
   /**
    * Hands the person an Excel workbook of the grid as shown (values and outline).
    * @param {{fileName: string, sheetName: string}} [p]
-   * @returns {void}
+   * @returns {Promise<void>}
    */
-  exportDataAsExcel(p) { this.events.download((p && p.fileName) || 'export.xlsx', this.getDataAsExcel(p), XLSX_TYPE); }
+  exportDataAsExcel(p) { return this.getDataAsExcel(p).then((b) => this.events.download((p && p.fileName) || 'export.xlsx', b, XLSX_TYPE)); }
 
   // ---- drawing, focus, editing ------------------------------------------------------------------------------------------------------------
   /**
