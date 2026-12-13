@@ -136,7 +136,8 @@ export function resultColumns(answer, o) {
   (answer.measures || []).forEach((m) => { server[m.label] = !!m.server || m.kind === 'holistic' || m.kind === 'server'; });
   answer.columns.forEach((c) => {
     if (o && o.hideTotals && (c.kind === 'total' || c.kind === 'grand') && answer.columns.length > 1) { return; }
-    const path = c.path && c.path.length ? c.path.map((p) => (p[1] === null ? c.label : p[1])) : c.kind === 'grand' ? [] : [c.label];   // an answer without paths: its label
+    // an answer without paths: its label
+    const path = c.path && c.path.length ? c.path.map((p) => (p[1] === null ? c.label : p[1])) : c.kind === 'grand' ? [] : [c.label];
     if (c.kind === 'total') { path[path.length - 1] = path[path.length - 1] + ' total'; }
     if (c.kind === 'grand') { path.push('Grand total'); }
     (answer.measures || []).forEach((m) => {
@@ -174,9 +175,11 @@ export function measureText(v, m) {
   const showAs = m && m.showAs ? String(m.showAs) : '';
   if (showAs.indexOf('pct') === 0) { return (v * 100).toFixed(2) + '%'; }
   const whole = showAs === 'rank' || showAs.indexOf('ntile:') === 0
-    || (m && (m.unit === 'count' || ((m.unit === null || m.unit === undefined) && /^count/.test(m.id || ''))));   // no unit: a count by its function
+    // no unit: a count by its function
+    || (m && (m.unit === 'count' || ((m.unit === null || m.unit === undefined) && /^count/.test(m.id || ''))));
   if (whole) { return Math.round(v).toLocaleString('en-US'); }
-  if (m && m.scale) { return formatScaled(v, m.scale); }        // the column's one unit (answerScales): every figure of the measure in it
+  // the column's one unit (answerScales): every figure of the measure in it
+  if (m && m.scale) { return formatScaled(v, m.scale); }
   const a = Math.abs(v);
   if (a >= 1e9) { return (v / 1e9).toFixed(2) + ' bn'; }
   if (a >= 1e6) { return (v / 1e6).toFixed(2) + ' m'; }

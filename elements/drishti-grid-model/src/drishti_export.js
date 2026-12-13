@@ -45,7 +45,8 @@ const utf8 = (s) => new TextEncoder().encode(s);
 export function zipStore(files) {
   const parts = [], central = [];
   let offset = 0;
-  const dosTime = 0, dosDate = (2026 - 1980) << 9 | 1 << 5 | 1;      // a fixed stamp: the same rows make the same bytes
+  // a fixed stamp: the same rows make the same bytes
+  const dosTime = 0, dosDate = (2026 - 1980) << 9 | 1 << 5 | 1;
   files.forEach((f) => {
     const name = utf8(f.name), data = typeof f.data === 'string' ? utf8(f.data) : f.data, crc = f.crc === undefined ? crc32(data) : f.crc, method = f.method || 0, size = f.size === undefined ? data.length : f.size;
     const h = new DataView(new ArrayBuffer(30));
@@ -115,7 +116,8 @@ export function toXlsx(t, o) {
     const f = excelFormat(c);
     if (!f) { return 0; }
     if (!(f in fmtIndex)) { fmtIndex[f] = fmts.length; fmts.push(f); }
-    return 2 + fmtIndex[f] * 2;                                 // two styles per format: plain and bold
+    // two styles per format: plain and bold
+    return 2 + fmtIndex[f] * 2;
   });
   const numFmts = fmts.map((f, i) => '<numFmt numFmtId="' + (164 + i) + '" formatCode="' + esc(f) + '"/>').join('');
   const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>', '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>']

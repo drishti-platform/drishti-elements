@@ -319,7 +319,8 @@ export class ServerRowModel {
       const keys = this.childKeys(lv, r), id = this.getRowId(r, n, lv.keys);
       if (!keys) { return { kind: 'leaf', tree: true, treeKey: String(this.getServerSideGroupKey(r)), id: id, depth: depth, row: r, keys: lv.keys }; }
       return { kind: 'group', tree: true, treeKey: keys[keys.length - 1], id: id, depth: depth, row: r, keys: keys, path: keys, field: null, value: keys[keys.length - 1],
-        expanded: this.isOpen(keys.join(SEP), depth) };                       // the tree column shows the key alone, as the client tree does
+        // the tree column shows the key alone, as the client tree does
+        expanded: this.isOpen(keys.join(SEP), depth) };
     }
     if (depth < this.rowGroupCols.length) {
       const keys = lv.keys.concat([String(r[this.rowGroupCols[depth]])]);
@@ -370,13 +371,15 @@ export class ServerRowModel {
     const stamp = this.stamp, ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const p = Promise.resolve().then(() => this.datasource.getRows(this.request(lv, block, ctl ? ctl.signal : undefined))).then((a) => {
       this.inFlight.delete(id);
-      if (stamp !== this.stamp) { return; }                         // the sort or filter changed meanwhile: a stale answer is dropped
+      // the sort or filter changed meanwhile: a stale answer is dropped
+      if (stamp !== this.stamp) { return; }
       const rows = (a && a.rows) || [];
       lv.blocks.set(block, { rows: rows });
       this.touch(levelKey, block);
       const end = block * this.blockSize + rows.length;
       lv.knownEnd = Math.max(lv.knownEnd, end);
-      if (a && a.grandTotal && typeof a.grandTotal === 'object' && levelKey === '') { this.grandTotal = a.grandTotal; }   // the server's figures for every row (the grid sums none of it)
+      // the server's figures for every row (the grid sums none of it)
+      if (a && a.grandTotal && typeof a.grandTotal === 'object' && levelKey === '') { this.grandTotal = a.grandTotal; }
       if (a && typeof a.rowCount === 'number') { lv.rowCount = a.rowCount; } else if (rows.length < this.blockSize) { lv.rowCount = end; }
       this.display = null;
       this.events.emit('blockLoaded', { keys: lv.keys, block: block });
@@ -385,7 +388,8 @@ export class ServerRowModel {
       this.inFlight.delete(id);
       if (stamp !== this.stamp || (e && (e.aborted || e.name === 'AbortError'))) { return; }
       this.events.emit('loadFailed', { error: e, keys: lv.keys, block: block });
-      this.events.emit('rowsChanged', { reason: 'block' });         // draws again, so a grid waiting on its blocks (data-dg-drawing) is finished
+      // draws again, so a grid waiting on its blocks (data-dg-drawing) is finished
+      this.events.emit('rowsChanged', { reason: 'block' });
     });
     this.inFlight.set(id, { p: p, ctl: ctl });
     return p;

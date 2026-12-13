@@ -80,7 +80,8 @@ export function parseCellText(col, text, o) {
   const t = String(text === null || text === undefined ? '' : text).trim(), ed = editorOf(col), L = col.header;
   if (col.parse) { try { return { value: col.parse(t), error: null }; } catch (e) { return { value: undefined, error: e.message }; } }
   if (!t) { return { value: null, error: null }; }
-  if (col.hasCellFormulas && t.charAt(0) === '=') { return { value: t, error: null }; }       // E39: a formula is typed as it is and kept as text; the cell shows its figure
+  // E39: a formula is typed as it is and kept as text; the cell shows its figure
+  if (col.hasCellFormulas && t.charAt(0) === '=') { return { value: t, error: null }; }
   if (ed === 'number') { const v = parseNumberText(t, o && o.locale); return v === null ? { value: undefined, error: L + ': "' + t + '" is not a number (write 1,250,000, 1.25m or −5k)' } : { value: v, error: null }; }
   if (ed === 'checkbox') {
     if (/^(true|yes|y|1|x|✓|☑)$/i.test(t)) { return { value: true, error: null }; }
@@ -221,7 +222,8 @@ export class GridEditing {
     const g = this.grid, x = g.rowAt(r), col = g.shownColumns()[c];
     if (!x || x.kind !== 'leaf' || !col || g.pivotMode || g.serverSide || (col.valueGetter && !col.hasCellFormulas) || col.rowHeader) { return false; }
     if (HOLDS.indexOf(this.marks.get(x.id + '\u001f' + col.id)) >= 0) { return false; }
-    return typeof col.editable === 'function' ? !!col.editable(x.row, { rowId: x.id, colId: col.id, field: col.field, value: x.row[col.field] }) : !!col.editable;   // the rule sees the row and which cell
+    // the rule sees the row and which cell
+    return typeof col.editable === 'function' ? !!col.editable(x.row, { rowId: x.id, colId: col.id, field: col.field, value: x.row[col.field] }) : !!col.editable;
   }
 
   /**
@@ -277,7 +279,8 @@ export class GridEditing {
     if (!edits.length) { return Promise.resolve({ id: 0, source: source, edits: [], status: 'applied', proposalId: null }); }
     const tx = { id: ++this.seq, source: source, edits: edits, status: 'pending', proposalId: null };
     if (this.o.batch && !this.o.propose) { return Promise.resolve(this.stage(tx, source)); }
-    if (this.o.propose && source !== 'undo' && source !== 'redo') {            // a live table: the hook sends it, the row stays as it is
+    // a live table: the hook sends it, the row stays as it is
+    if (this.o.propose && source !== 'undo' && source !== 'redo') {
       return Promise.resolve().then(() => this.o.propose(this.describe(tx))).then(() => tx);
     }
     this.write(edits, 'value');
@@ -515,7 +518,8 @@ export class GridEditing {
     (Array.isArray(at) ? at : [at]).forEach((a) => {
       const h = a.r2 === undefined ? 1 : a.r2 - a.r + 1, w = a.c2 === undefined ? 1 : a.c2 - a.c + 1;
       const sh = { rows: Math.max(grid.length, h), cols: Math.max(bw, w) };
-      sh.repeat = sh.rows > grid.length || sh.cols > bw;      // a block smaller than the range is repeated over it
+      // a block smaller than the range is repeated over it
+      sh.repeat = sh.rows > grid.length || sh.cols > bw;
       for (let i = 0; i < sh.rows && a.r + i < R; i++) {
         for (let j = 0; j < sh.cols && a.c + j < C; j++) {
           let text1 = sh.repeat ? (grid[i % grid.length] || [])[j % bw] : (grid[i] || [])[j];

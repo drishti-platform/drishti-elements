@@ -328,7 +328,8 @@ export class WellsModel {
       if (!(q >= 0 && q <= 1)) { return { ok: false, why: funcLabel(func) + ' needs a quantile between 0 and 1 (0.95)' }; }
       args = [q];
     }
-    if (v.as && (v.as === this.measureOf(v) || v.as === this.labelOf(v))) { delete v.as; }   // a label that was only the measure's text follows the new function
+    // a label that was only the measure's text follows the new function
+    if (v.as && (v.as === this.measureOf(v) || v.as === this.labelOf(v))) { delete v.as; }
     v.aggFunc = func;
     delete v.formula;
     if (args && args.length) { v.args = args.slice(); } else { delete v.args; }

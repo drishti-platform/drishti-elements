@@ -121,7 +121,8 @@ function chipRenderer(tones) {
 export function normalizeColumn(def, index) {
   const id = def.id || def.field;
   if (!id) { throw new Error('column ' + (index || 0) + ': give it an id or a field'); }
-  const type = def.type || (def.formula ? 'number' : 'text');             // a calculated column (E39) is a number unless it says otherwise
+  // a calculated column (E39) is a number unless it says otherwise
+  const type = def.type || (def.formula ? 'number' : 'text');
   const num = type === 'number';
   const drawn = !def.cellRenderer && (def.link || def.chips) ? { cellRenderer: def.link ? linkRenderer(def.link) : chipRenderer(def.chips) } : null;
   const shut = def.restricted ? { sortable: false, filterable: false, enableRowGroup: false, enablePivot: false, enableValue: false, editable: false, aggFunc: null } : null;
@@ -181,7 +182,8 @@ export function restrictedWords(col, what) {
  */
 export function getValue(row, col) {
   if (!row) { return undefined; }
-  if (col.restricted) { return restrictedValue(typeof col.restricted === 'string' ? col.restricted : ''); }   // the whole column is restricted: every cell is the one value
+  // the whole column is restricted: every cell is the one value
+  if (col.restricted) { return restrictedValue(typeof col.restricted === 'string' ? col.restricted : ''); }
   return col.valueGetter ? col.valueGetter(row) : row[col.field];
 }
 
@@ -193,7 +195,8 @@ export function getValue(row, col) {
  * @returns {string}
  */
 export function formatValue(v, col, row) {
-  if (isMasked(v)) { return maskText(v); }                              // a restricted value: its words in a copy, an export and a header-less read
+  // a restricted value: its words in a copy, an export and a header-less read
+  if (isMasked(v)) { return maskText(v); }
   const f = col.format;
   if (typeof f === 'function') { return f(v, row); }
   if (typeof f === 'string' && hasFormat(f)) { return formatNamed(f, v); }
@@ -302,7 +305,8 @@ export class ColumnModel {
   setWidth(id, width) {
     const c = this.need(id);
     c.width = Math.max(c.minWidth, c.maxWidth ? Math.min(c.maxWidth, width) : width);
-    if (c.flex) { c.flex = null; }                                       // a width of the person's own ends the share
+    // a width of the person's own ends the share
+    if (c.flex) { c.flex = null; }
     this.changed('width', id);
     return c.width;
   }

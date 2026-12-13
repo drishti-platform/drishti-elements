@@ -95,7 +95,8 @@ export class GridModelBase {
       if (ctl && ctl.signal.aborted) { return; }
       placeGrandRow(a, this.pivotExtra.grandTotalRow);
       placeColumnTotals(a, this.pivotExtra.columnTotals);
-      sortPivotRows(a, view.sort);                                 // the order by one column of the pivot (a heading's click), on any answer
+      // the order by one column of the pivot (a heading's click), on any answer
+      sortPivotRows(a, view.sort);
       this.answer = a;
       this._pivotCols = null;
       this.viewport.setRowCount(this.rowCount());
@@ -110,7 +111,8 @@ export class GridModelBase {
     const byField = {};
     this.columns.all().forEach((c) => { byField[c.field] = c; });
     const nonAdditive = this.columns.all().filter((c) => c.additive === false).map((c) => c.field);
-    const asked = this.rowModel.pivotAsync ? this.rowModel.pivotAsync(view, { state: this.pivotState, nonAdditive: nonAdditive }) : null;     // E11: a columnar model pivots in the data worker
+    // E11: a columnar model pivots in the data worker
+    const asked = this.rowModel.pivotAsync ? this.rowModel.pivotAsync(view, { state: this.pivotState, nonAdditive: nonAdditive }) : null;
     if (asked && !asked.then) { return this.finishLocalPivot(asked, view, ctl, done, fail); }
     if (asked) { return asked.then((a) => this.finishLocalPivot(a, view, ctl, done, fail), fail); }
     const rows = this.rowModel.filteredRows();
@@ -124,8 +126,10 @@ export class GridModelBase {
     done(a);
     if (a.pending.length && this.o.serverPivot) {
       const only = Array.from(new Set(a.pending.map((p) => p.measure)));
-      this.asking = (this.asking || 0) + 1;                      // figures asked of the server and not yet answered: the grid is not finished
-      const answered = () => { if (--this.asking === 0) { this.events.emit('changed', { what: 'pivot' }); } };   // the last answer, of whatever kind, draws the grid once more
+      // figures asked of the server and not yet answered: the grid is not finished
+      this.asking = (this.asking || 0) + 1;
+      // the last answer, of whatever kind, draws the grid once more
+      const answered = () => { if (--this.asking === 0) { this.events.emit('changed', { what: 'pivot' }); } };
       return this.o.serverPivot(serverRequest(view, { only: only }), ctl && ctl.signal, this.rowModel.rowsForServer()).then((s) => {
         if (this.answer === a) { mergeAnswer(a, s); sortPivotRows(a, view.sort); this.events.emit('changed', { what: 'pivot' }); }
         answered();
@@ -412,7 +416,8 @@ export class GridModelBase {
     if (s.pivotOptions) { this.pivotExtra = Object.assign({}, s.pivotOptions); }
     if (s.pivotView) { this.pivotState = new PivotState(s.pivotView); }
     const paging = s.paging && this.rowModel.setPaging ? s.paging : null;
-    return this.setPivotMode(!!s.pivot).then(() => { if (paging) { this.rowModel.setPaging(paging); } });      // after the rows are in place: the page of the kept state
+    // after the rows are in place: the page of the kept state
+    return this.setPivotMode(!!s.pivot).then(() => { if (paging) { this.rowModel.setPaging(paging); } });
   }
 
   /**

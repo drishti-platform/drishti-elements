@@ -42,7 +42,8 @@ export function memberText(v) {
   if (typeof v === 'number') { return !isFinite(v) ? BLANK : v === 0 ? '0' : PLAIN ? PLAIN.format(v) : String(Number(v.toPrecision(15))); }
   if (typeof v === 'boolean') { return v ? 'true' : 'false'; }
   if (v instanceof Date) { return v.toISOString().slice(0, 10); }
-  if (isMasked(v)) { return maskText(v); }                       // a restricted member: one label ("Restricted (reason)"), never an object
+  // a restricted member: one label ("Restricted (reason)"), never an object
+  if (isMasked(v)) { return maskText(v); }
   return String(v);
 }
 

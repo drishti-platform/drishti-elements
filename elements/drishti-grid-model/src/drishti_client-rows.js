@@ -26,7 +26,8 @@ import { memberText, SEP } from './drishti_pivot.js';
 import { buildTree, flattenTree, treeRow } from './drishti_tree-data.js';
 import { registerRowModel } from './drishti_row-model.js';
 
-const FOOTER = 0x40000000;   // the display codes of the footers start here (a code below -FOOTER); fewer groups than this exist
+// the display codes of the footers start here (a code below -FOOTER); fewer groups than this exist
+const FOOTER = 0x40000000;
 
 /**
  * A row as the grid sees it at a display index.
@@ -68,9 +69,11 @@ export class ClientRowModel {
     this.expanded = new Set();
     this.expandLevel = o.groupDefaultExpanded === -1 ? Infinity : (o.groupDefaultExpanded || 0);
     this.groupFooters = !!o.groupFooters;
-    this.footerLabel = typeof o.groupFooterLabel === 'string' ? o.groupFooterLabel : 'Total';   // the word before the member in a footer's first cell
+    // the word before the member in a footer's first cell
+    this.footerLabel = typeof o.groupFooterLabel === 'string' ? o.groupFooterLabel : 'Total';
     this.treeData = !!o.treeData;
-    this.getParentId = typeof o.getParentId === 'function' ? o.getParentId : typeof o.parentIdField === 'string' ? (r) => r && r[o.parentIdField] : null;      // rows that name their parent: no path to give
+    // rows that name their parent: no path to give
+    this.getParentId = typeof o.getParentId === 'function' ? o.getParentId : typeof o.parentIdField === 'string' ? (r) => r && r[o.parentIdField] : null;
     this.treeLabel = typeof o.getTreeLabel === 'function' ? o.getTreeLabel : typeof o.treeLabelField === 'string' ? (r) => r && r[o.treeLabelField] : null;
     this.treeFilterMode = o.treeFilterMode === 'descendants' ? 'descendants' : 'ancestors';
     this.treeRollup = !!o.treeRollup;

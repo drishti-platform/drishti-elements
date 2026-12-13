@@ -150,7 +150,8 @@ export function rowModelFor(o, columns) {
     choice = { requested: 'default', name: spec.name, reason: 'the default for these options' };
   }
   let model;
-  if (o.pagination) {                                                       // paging is a presenter over whichever model the options pick (a library that provides it)
+  // paging is a presenter over whichever model the options pick (a library that provides it)
+  if (o.pagination) {
     const pager = specOf('paged');
     if (!pager) { throw new Error('the option pagination needs the pager row model: load the library that provides it (grid.rowModel \'paged\')'); }
     model = spec !== pager ? pager.create(o, columns) : spec.create(o, columns);

@@ -32,7 +32,8 @@ function blocksOf(list) {
   while (i < list.length) {
     const e = list[i];
     let j = i + 1, tail = null;
-    if (e.kind === 'header') {                                                     // group, its members, then its total (the same key)
+    // group, its members, then its total (the same key)
+    if (e.kind === 'header') {
       while (j < list.length && !(list[j].kind === 'total' && list[j].key === e.key)) { j++; }
       if (j < list.length) { tail = list[j]; }
       out.push({ head: e, inner: list.slice(i + 1, j), tail: tail });

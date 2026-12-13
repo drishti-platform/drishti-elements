@@ -85,7 +85,8 @@ export function buildTree(model, order, test) {
     if (n.row >= 0) { throw new Error('tree data: two rows have the path ' + p.join(' / ')); }
     n.row = r;
   }
-  const at = new Map();                                    // siblings go in the sort order of their own rows (a node with a row is placed by it, not by its first descendant); a node with none by its first row under it
+  // siblings go in the sort order of their own rows (a node with a row is placed by it, not by its first descendant); a node with none by its first row under it
+  const at = new Map();
   for (let i = 0; i < order.length; i++) { at.set(order[i], i); }
   const rank = (n) => { let r = n.row >= 0 ? at.get(n.row) : Infinity; n.children.forEach((c) => { const x = rank(c); if (n.row < 0 && x < r) { r = x; } }); n.children.sort((x, y) => x.rank - y.rank); n.rank = r; return r; };
   rank(root);
@@ -114,7 +115,8 @@ function figures(model, nodes) {
   const rowsUnder = (n, out) => { if (n.row >= 0) { out.push(n.row); } n.children.forEach((c) => rowsUnder(c, out)); return out; };
   nodes.forEach((n) => {
     if ((n.row >= 0 && !model.treeRollup) || !n.children.length) { return; }
-    const rows = n.row >= 0 ? [n.row] : [];                 // a node with a row of its own counts it too when the figures roll up
+    // a node with a row of its own counts it too when the figures roll up
+    const rows = n.row >= 0 ? [n.row] : [];
     n.children.forEach((c) => rowsUnder(c, rows));
     valueCols.forEach((c) => {
       const f = aggFunc(c.aggFunc);

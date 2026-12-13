@@ -18,14 +18,22 @@
 
 /** The theme parameters of a grid and the CSS custom property each one sets on that grid's element only (no other grid, no page). */
 export const THEME_PARAMETERS = Object.freeze({
-  spacing: '--dg-pad-x',          // the cell's side padding: a length (8px)
-  headSpacing: '--dg-head-pad-x', // the heading's side padding
-  fontSize: '--dg-font-size',     // the size of the text in the body
-  rowLine: '--dg-row-line',       // the line under a row: a colour (transparent for none)
-  columnLine: '--dg-col-line',    // the line between headings
-  stripe: '--dg-stripe',          // the background of every second leaf row: a colour
-  hover: '--dg-hover',            // the hovered row's tint
-  headBackground: '--dg-head-bg', // the heading's background
+  // the cell's side padding: a length (8px)
+  spacing: '--dg-pad-x',
+  // the heading's side padding
+  headSpacing: '--dg-head-pad-x',
+  // the size of the text in the body
+  fontSize: '--dg-font-size',
+  // the line under a row: a colour (transparent for none)
+  rowLine: '--dg-row-line',
+  // the line between headings
+  columnLine: '--dg-col-line',
+  // the background of every second leaf row: a colour
+  stripe: '--dg-stripe',
+  // the hovered row's tint
+  hover: '--dg-hover',
+  // the heading's background
+  headBackground: '--dg-head-bg',
   accent: '--dg-accent'           // the focus ring and the selection's tint
 });
 
@@ -48,7 +56,8 @@ export function themeProblems(params) {
   Object.keys(params || {}).forEach((k) => {
     if (!THEME_PARAMETERS[k]) { out.push('No theme parameter ' + k + ' (' + Object.keys(THEME_PARAMETERS).join(', ') + ')'); return; }
     const v = params[k];
-    if (v === null || v === undefined || v === '') { return; }        // cleared
+    // cleared
+    if (v === null || v === undefined || v === '') { return; }
     const s = typeof v === 'number' ? v + 'px' : String(v);
     if (!VALUE.test(s) || FORBIDDEN.test(s)) { out.push('The value of ' + k + ' is a plain length or colour'); }
   });

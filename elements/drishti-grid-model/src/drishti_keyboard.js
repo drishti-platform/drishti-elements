@@ -93,7 +93,8 @@ export class GridNavigator {
     }
     if (mod && !e.shiftKey && (k === ' ' || k === 'Spacebar')) { return { focus: null, action: 'select-column', handled: true }; }
     const arrow = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
-    if (mod && e.shiftKey && arrow && this.grid.edgeOf) {       // Ctrl+Shift+Arrow: stretch the range to the edge of the data block
+    // Ctrl+Shift+Arrow: stretch the range to the edge of the data block
+    if (mod && e.shiftKey && arrow && this.grid.edgeOf) {
       const t = this.grid.edgeOf(f.row, f.col, arrow[0], arrow[1]);
       return move(t.row, t.col, 'extend-range');
     }
@@ -105,7 +106,8 @@ export class GridNavigator {
       case 'ArrowRight': return move(f.row, mod ? C - 1 : f.col + 1, ext);
       case 'Home': return move(mod ? 0 : f.row, 0, e.shiftKey ? 'extend-range' : null);
       case 'End': return move(mod ? R - 1 : f.row, C - 1, e.shiftKey ? 'extend-range' : null);
-      case 'PageUp': { const t = !ext && this.grid.pageTurn ? this.grid.pageTurn(-1, f.row) : null; return t ? move(t.row, f.col) : move(f.row - page, f.col, ext); }    // a pager turns the page at the edge
+      // a pager turns the page at the edge
+      case 'PageUp': { const t = !ext && this.grid.pageTurn ? this.grid.pageTurn(-1, f.row) : null; return t ? move(t.row, f.col) : move(f.row - page, f.col, ext); }
       case 'PageDown': { const t = !ext && this.grid.pageTurn ? this.grid.pageTurn(1, f.row) : null; return t ? move(t.row, f.col) : move(f.row + page, f.col, ext); }
       case 'Tab': {
         if (e.shiftKey) { return f.col > 0 ? move(f.row, f.col - 1) : f.row > 0 ? move(f.row - 1, C - 1) : none; }

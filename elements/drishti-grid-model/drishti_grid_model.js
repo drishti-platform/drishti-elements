@@ -191,7 +191,7 @@
     }
     function isServerMeasure(measure, column) {
       const p = parseMeasure(measure);
-      if (!p || !aggFunc(p.func) || aggFunc(p.func).weighted) { return true; }          // (a weighted average needs its weight column: a measure's text has none)
+      if (!p || !aggFunc(p.func) || aggFunc(p.func).weighted) { return true; }
       if (p.field && column) { const c = column(p.field); if (c && c.additive === false) { return true; } }
       return false;
     }
@@ -219,7 +219,7 @@
     function normalizeColumn(def, index) {
       const id = def.id || def.field;
       if (!id) { throw new Error('column ' + (index || 0) + ': give it an id or a field'); }
-      const type = def.type || (def.formula ? 'number' : 'text');             // a calculated column (E39) is a number unless it says otherwise
+      const type = def.type || (def.formula ? 'number' : 'text');
       const num = type === 'number';
       const drawn = !def.cellRenderer && (def.link || def.chips) ? { cellRenderer: def.link ? linkRenderer(def.link) : chipRenderer(def.chips) } : null;
       const shut = def.restricted ? { sortable: false, filterable: false, enableRowGroup: false, enablePivot: false, enableValue: false, editable: false, aggFunc: null } : null;
@@ -256,11 +256,11 @@
     }
     function getValue(row, col) {
       if (!row) { return undefined; }
-      if (col.restricted) { return restrictedValue(typeof col.restricted === 'string' ? col.restricted : ''); }   // the whole column is restricted: every cell is the one value
+      if (col.restricted) { return restrictedValue(typeof col.restricted === 'string' ? col.restricted : ''); }
       return col.valueGetter ? col.valueGetter(row) : row[col.field];
     }
     function formatValue(v, col, row) {
-      if (isMasked(v)) { return maskText(v); }                              // a restricted value: its words in a copy, an export and a header-less read
+      if (isMasked(v)) { return maskText(v); }
       const f = col.format;
       if (typeof f === 'function') { return f(v, row); }
       if (typeof f === 'string' && hasFormat(f)) { return formatNamed(f, v); }
@@ -315,7 +315,7 @@
       setWidth(id, width) {
         const c = this.need(id);
         c.width = Math.max(c.minWidth, c.maxWidth ? Math.min(c.maxWidth, width) : width);
-        if (c.flex) { c.flex = null; }                                       // a width of the person's own ends the share
+        if (c.flex) { c.flex = null; }
         this.changed('width', id);
         return c.width;
       }
@@ -384,7 +384,7 @@
       if (typeof v === 'number') { return !isFinite(v) ? BLANK : v === 0 ? '0' : PLAIN ? PLAIN.format(v) : String(Number(v.toPrecision(15))); }
       if (typeof v === 'boolean') { return v ? 'true' : 'false'; }
       if (v instanceof Date) { return v.toISOString().slice(0, 10); }
-      if (isMasked(v)) { return maskText(v); }                       // a restricted member: one label ("Restricted (reason)"), never an object
+      if (isMasked(v)) { return maskText(v); }
       return String(v);
     }
     function valueLabel(v) { return v.as || v.measure; }
@@ -728,7 +728,7 @@
         if (n.row >= 0) { throw new Error('tree data: two rows have the path ' + p.join(' / ')); }
         n.row = r;
       }
-      const at = new Map();                                    // siblings go in the sort order of their own rows (a node with a row is placed by it, not by its first descendant); a node with none by its first row under it
+      const at = new Map();
       for (let i = 0; i < order.length; i++) { at.set(order[i], i); }
       const rank = (n) => { let r = n.row >= 0 ? at.get(n.row) : Infinity; n.children.forEach((c) => { const x = rank(c); if (n.row < 0 && x < r) { r = x; } }); n.children.sort((x, y) => x.rank - y.rank); n.rank = r; return r; };
       rank(root);
@@ -754,7 +754,7 @@
       const rowsUnder = (n, out) => { if (n.row >= 0) { out.push(n.row); } n.children.forEach((c) => rowsUnder(c, out)); return out; };
       nodes.forEach((n) => {
         if ((n.row >= 0 && !model.treeRollup) || !n.children.length) { return; }
-        const rows = n.row >= 0 ? [n.row] : [];                 // a node with a row of its own counts it too when the figures roll up
+        const rows = n.row >= 0 ? [n.row] : [];
         n.children.forEach((c) => rowsUnder(c, rows));
         valueCols.forEach((c) => {
           const f = aggFunc(c.aggFunc);
@@ -844,7 +844,7 @@
         choice = { requested: 'default', name: spec.name, reason: 'the default for these options' };
       }
       let model;
-      if (o.pagination) {                                                       // paging is a presenter over whichever model the options pick (a library that provides it)
+      if (o.pagination) {
         const pager = specOf('paged');
         if (!pager) { throw new Error('the option pagination needs the pager row model: load the library that provides it (grid.rowModel \'paged\')'); }
         model = spec !== pager ? pager.create(o, columns) : spec.create(o, columns);
@@ -863,7 +863,7 @@
     var memberText = __m["src/drishti_pivot.js"].memberText, SEP = __m["src/drishti_pivot.js"].SEP;
     var buildTree = __m["src/drishti_tree-data.js"].buildTree, flattenTree = __m["src/drishti_tree-data.js"].flattenTree, treeRow = __m["src/drishti_tree-data.js"].treeRow;
     var registerRowModel = __m["src/drishti_row-model.js"].registerRowModel;
-    const FOOTER = 0x40000000;   // the display codes of the footers start here (a code below -FOOTER); fewer groups than this exist
+    const FOOTER = 0x40000000;
     class ClientRowModel {
       constructor(o) {
         this.columns = o.columns;
@@ -877,9 +877,9 @@
         this.expanded = new Set();
         this.expandLevel = o.groupDefaultExpanded === -1 ? Infinity : (o.groupDefaultExpanded || 0);
         this.groupFooters = !!o.groupFooters;
-        this.footerLabel = typeof o.groupFooterLabel === 'string' ? o.groupFooterLabel : 'Total';   // the word before the member in a footer's first cell
+        this.footerLabel = typeof o.groupFooterLabel === 'string' ? o.groupFooterLabel : 'Total';
         this.treeData = !!o.treeData;
-        this.getParentId = typeof o.getParentId === 'function' ? o.getParentId : typeof o.parentIdField === 'string' ? (r) => r && r[o.parentIdField] : null;      // rows that name their parent: no path to give
+        this.getParentId = typeof o.getParentId === 'function' ? o.getParentId : typeof o.parentIdField === 'string' ? (r) => r && r[o.parentIdField] : null;
         this.treeLabel = typeof o.getTreeLabel === 'function' ? o.getTreeLabel : typeof o.treeLabelField === 'string' ? (r) => r && r[o.treeLabelField] : null;
         this.treeFilterMode = o.treeFilterMode === 'descendants' ? 'descendants' : 'ancestors';
         this.treeRollup = !!o.treeRollup;
@@ -1241,7 +1241,7 @@
     function zipStore(files) {
       const parts = [], central = [];
       let offset = 0;
-      const dosTime = 0, dosDate = (2026 - 1980) << 9 | 1 << 5 | 1;      // a fixed stamp: the same rows make the same bytes
+      const dosTime = 0, dosDate = (2026 - 1980) << 9 | 1 << 5 | 1;
       files.forEach((f) => {
         const name = utf8(f.name), data = typeof f.data === 'string' ? utf8(f.data) : f.data, crc = f.crc === undefined ? crc32(data) : f.crc, method = f.method || 0, size = f.size === undefined ? data.length : f.size;
         const h = new DataView(new ArrayBuffer(30));
@@ -1294,7 +1294,7 @@
         const f = excelFormat(c);
         if (!f) { return 0; }
         if (!(f in fmtIndex)) { fmtIndex[f] = fmts.length; fmts.push(f); }
-        return 2 + fmtIndex[f] * 2;                                 // two styles per format: plain and bold
+        return 2 + fmtIndex[f] * 2;
       });
       const numFmts = fmts.map((f, i) => '<numFmt numFmtId="' + (164 + i) + '" formatCode="' + esc(f) + '"/>').join('');
       const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>', '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>']
@@ -1380,7 +1380,7 @@
       const t = String(text === null || text === undefined ? '' : text).trim(), ed = editorOf(col), L = col.header;
       if (col.parse) { try { return { value: col.parse(t), error: null }; } catch (e) { return { value: undefined, error: e.message }; } }
       if (!t) { return { value: null, error: null }; }
-      if (col.hasCellFormulas && t.charAt(0) === '=') { return { value: t, error: null }; }       // E39: a formula is typed as it is and kept as text; the cell shows its figure
+      if (col.hasCellFormulas && t.charAt(0) === '=') { return { value: t, error: null }; }
       if (ed === 'number') { const v = parseNumberText(t, o && o.locale); return v === null ? { value: undefined, error: L + ': "' + t + '" is not a number (write 1,250,000, 1.25m or −5k)' } : { value: v, error: null }; }
       if (ed === 'checkbox') {
         if (/^(true|yes|y|1|x|✓|☑)$/i.test(t)) { return { value: true, error: null }; }
@@ -1467,7 +1467,7 @@
         const g = this.grid, x = g.rowAt(r), col = g.shownColumns()[c];
         if (!x || x.kind !== 'leaf' || !col || g.pivotMode || g.serverSide || (col.valueGetter && !col.hasCellFormulas) || col.rowHeader) { return false; }
         if (HOLDS.indexOf(this.marks.get(x.id + '\u001f' + col.id)) >= 0) { return false; }
-        return typeof col.editable === 'function' ? !!col.editable(x.row, { rowId: x.id, colId: col.id, field: col.field, value: x.row[col.field] }) : !!col.editable;   // the rule sees the row and which cell
+        return typeof col.editable === 'function' ? !!col.editable(x.row, { rowId: x.id, colId: col.id, field: col.field, value: x.row[col.field] }) : !!col.editable;
       }
       markOf(rowId, colId) { return this.marks.get(rowId + '\u001f' + colId) || null; }
       plan(cells) {
@@ -1496,7 +1496,7 @@
         if (!edits.length) { return Promise.resolve({ id: 0, source: source, edits: [], status: 'applied', proposalId: null }); }
         const tx = { id: ++this.seq, source: source, edits: edits, status: 'pending', proposalId: null };
         if (this.o.batch && !this.o.propose) { return Promise.resolve(this.stage(tx, source)); }
-        if (this.o.propose && source !== 'undo' && source !== 'redo') {            // a live table: the hook sends it, the row stays as it is
+        if (this.o.propose && source !== 'undo' && source !== 'redo') {
           return Promise.resolve().then(() => this.o.propose(this.describe(tx))).then(() => tx);
         }
         this.write(edits, 'value');
@@ -1645,7 +1645,7 @@
         (Array.isArray(at) ? at : [at]).forEach((a) => {
           const h = a.r2 === undefined ? 1 : a.r2 - a.r + 1, w = a.c2 === undefined ? 1 : a.c2 - a.c + 1;
           const sh = { rows: Math.max(grid.length, h), cols: Math.max(bw, w) };
-          sh.repeat = sh.rows > grid.length || sh.cols > bw;      // a block smaller than the range is repeated over it
+          sh.repeat = sh.rows > grid.length || sh.cols > bw;
           for (let i = 0; i < sh.rows && a.r + i < R; i++) {
             for (let j = 0; j < sh.cols && a.c + j < C; j++) {
               let text1 = sh.repeat ? (grid[i % grid.length] || [])[j % bw] : (grid[i] || [])[j];
@@ -1712,7 +1712,7 @@
         if (g.serverSide) { throw new Error('the rows are the server\'s: send a dataChanged notice (dataChanged(notice))'); }
         const before = g.pivotMode && g.answer && g.answer.incremental ? (tx.update || []).map((r) => {
           const id = g.rowModel.getRowId(r, -1), i = g.rowModel.idIndex.get(id);
-          return i === undefined ? null : { old: g.rowModel.rowOf ? g.rowModel.rowOf(i) : g.rowModel.rows[i], value: r };       // rowOf: the row as an object on every store (a columnar row is a view of the table as it was)
+          return i === undefined ? null : { old: g.rowModel.rowOf ? g.rowModel.rowOf(i) : g.rowModel.rows[i], value: r };
         }).filter(Boolean) : null;
         const res = g.rowModel.applyTransaction(tx);
         const t = this.o.now();
@@ -1801,14 +1801,14 @@
   /* ---- src/drishti_grid-look.js ---- */
   __m["src/drishti_grid-look.js"] = (function () {
     const THEME_PARAMETERS = Object.freeze({
-      spacing: '--dg-pad-x',          // the cell's side padding: a length (8px)
-      headSpacing: '--dg-head-pad-x', // the heading's side padding
-      fontSize: '--dg-font-size',     // the size of the text in the body
-      rowLine: '--dg-row-line',       // the line under a row: a colour (transparent for none)
-      columnLine: '--dg-col-line',    // the line between headings
-      stripe: '--dg-stripe',          // the background of every second leaf row: a colour
-      hover: '--dg-hover',            // the hovered row's tint
-      headBackground: '--dg-head-bg', // the heading's background
+      spacing: '--dg-pad-x',
+      headSpacing: '--dg-head-pad-x',
+      fontSize: '--dg-font-size',
+      rowLine: '--dg-row-line',
+      columnLine: '--dg-col-line',
+      stripe: '--dg-stripe',
+      hover: '--dg-hover',
+      headBackground: '--dg-head-bg',
       accent: '--dg-accent'           // the focus ring and the selection's tint
     });
     const ROW_HEIGHT_MIN = 16;
@@ -1820,7 +1820,7 @@
       Object.keys(params || {}).forEach((k) => {
         if (!THEME_PARAMETERS[k]) { out.push('No theme parameter ' + k + ' (' + Object.keys(THEME_PARAMETERS).join(', ') + ')'); return; }
         const v = params[k];
-        if (v === null || v === undefined || v === '') { return; }        // cleared
+        if (v === null || v === undefined || v === '') { return; }
         const s = typeof v === 'number' ? v + 'px' : String(v);
         if (!VALUE.test(s) || FORBIDDEN.test(s)) { out.push('The value of ' + k + ' is a plain length or colour'); }
       });
@@ -1969,7 +1969,7 @@
       (answer.measures || []).forEach((m) => { server[m.label] = !!m.server || m.kind === 'holistic' || m.kind === 'server'; });
       answer.columns.forEach((c) => {
         if (o && o.hideTotals && (c.kind === 'total' || c.kind === 'grand') && answer.columns.length > 1) { return; }
-        const path = c.path && c.path.length ? c.path.map((p) => (p[1] === null ? c.label : p[1])) : c.kind === 'grand' ? [] : [c.label];   // an answer without paths: its label
+        const path = c.path && c.path.length ? c.path.map((p) => (p[1] === null ? c.label : p[1])) : c.kind === 'grand' ? [] : [c.label];
         if (c.kind === 'total') { path[path.length - 1] = path[path.length - 1] + ' total'; }
         if (c.kind === 'grand') { path.push('Grand total'); }
         (answer.measures || []).forEach((m) => {
@@ -1989,9 +1989,9 @@
       const showAs = m && m.showAs ? String(m.showAs) : '';
       if (showAs.indexOf('pct') === 0) { return (v * 100).toFixed(2) + '%'; }
       const whole = showAs === 'rank' || showAs.indexOf('ntile:') === 0
-        || (m && (m.unit === 'count' || ((m.unit === null || m.unit === undefined) && /^count/.test(m.id || ''))));   // no unit: a count by its function
+        || (m && (m.unit === 'count' || ((m.unit === null || m.unit === undefined) && /^count/.test(m.id || ''))));
       if (whole) { return Math.round(v).toLocaleString('en-US'); }
-      if (m && m.scale) { return formatScaled(v, m.scale); }        // the column's one unit (answerScales): every figure of the measure in it
+      if (m && m.scale) { return formatScaled(v, m.scale); }
       const a = Math.abs(v);
       if (a >= 1e9) { return (v / 1e9).toFixed(2) + ' bn'; }
       if (a >= 1e6) { return (v / 1e6).toFixed(2) + ' m'; }
@@ -2020,7 +2020,7 @@
       while (i < list.length) {
         const e = list[i];
         let j = i + 1, tail = null;
-        if (e.kind === 'header') {                                                     // group, its members, then its total (the same key)
+        if (e.kind === 'header') {
           while (j < list.length && !(list[j].kind === 'total' && list[j].key === e.key)) { j++; }
           if (j < list.length) { tail = list[j]; }
           out.push({ head: e, inner: list.slice(i + 1, j), tail: tail });
@@ -2120,7 +2120,7 @@
           if (ctl && ctl.signal.aborted) { return; }
           placeGrandRow(a, this.pivotExtra.grandTotalRow);
           placeColumnTotals(a, this.pivotExtra.columnTotals);
-          sortPivotRows(a, view.sort);                                 // the order by one column of the pivot (a heading's click), on any answer
+          sortPivotRows(a, view.sort);
           this.answer = a;
           this._pivotCols = null;
           this.viewport.setRowCount(this.rowCount());
@@ -2135,7 +2135,7 @@
         const byField = {};
         this.columns.all().forEach((c) => { byField[c.field] = c; });
         const nonAdditive = this.columns.all().filter((c) => c.additive === false).map((c) => c.field);
-        const asked = this.rowModel.pivotAsync ? this.rowModel.pivotAsync(view, { state: this.pivotState, nonAdditive: nonAdditive }) : null;     // E11: a columnar model pivots in the data worker
+        const asked = this.rowModel.pivotAsync ? this.rowModel.pivotAsync(view, { state: this.pivotState, nonAdditive: nonAdditive }) : null;
         if (asked && !asked.then) { return this.finishLocalPivot(asked, view, ctl, done, fail); }
         if (asked) { return asked.then((a) => this.finishLocalPivot(a, view, ctl, done, fail), fail); }
         const rows = this.rowModel.filteredRows();
@@ -2147,8 +2147,8 @@
         done(a);
         if (a.pending.length && this.o.serverPivot) {
           const only = Array.from(new Set(a.pending.map((p) => p.measure)));
-          this.asking = (this.asking || 0) + 1;                      // figures asked of the server and not yet answered: the grid is not finished
-          const answered = () => { if (--this.asking === 0) { this.events.emit('changed', { what: 'pivot' }); } };   // the last answer, of whatever kind, draws the grid once more
+          this.asking = (this.asking || 0) + 1;
+          const answered = () => { if (--this.asking === 0) { this.events.emit('changed', { what: 'pivot' }); } };
           return this.o.serverPivot(serverRequest(view, { only: only }), ctl && ctl.signal, this.rowModel.rowsForServer()).then((s) => {
             if (this.answer === a) { mergeAnswer(a, s); sortPivotRows(a, view.sort); this.events.emit('changed', { what: 'pivot' }); }
             answered();
@@ -2283,7 +2283,7 @@
         if (s.pivotOptions) { this.pivotExtra = Object.assign({}, s.pivotOptions); }
         if (s.pivotView) { this.pivotState = new PivotState(s.pivotView); }
         const paging = s.paging && this.rowModel.setPaging ? s.paging : null;
-        return this.setPivotMode(!!s.pivot).then(() => { if (paging) { this.rowModel.setPaging(paging); } });      // after the rows are in place: the page of the kept state
+        return this.setPivotMode(!!s.pivot).then(() => { if (paging) { this.rowModel.setPaging(paging); } });
       }
       headWidth() {
         let w = 220;
@@ -2373,7 +2373,7 @@
         const firstVisible = this.indexAt(real);
         const lastVisible = Math.max(firstVisible, this.indexAt(real + this.height - 0.001));
         const first = Math.max(0, firstVisible - this.overscanRows), last = Math.min(this.rowCount - 1, lastVisible + this.overscanRows);
-        const offset = this.scrollTop + (this.rowTop(first) - real);       // in the scroller's coordinates: where the first drawn row sits
+        const offset = this.scrollTop + (this.rowTop(first) - real);
         return { first: first, last: last, offset: offset, firstVisible: firstVisible, lastVisible: lastVisible };
       }
       scrollToRow(index) {
@@ -2529,7 +2529,7 @@
         }
         if (mod && !e.shiftKey && (k === ' ' || k === 'Spacebar')) { return { focus: null, action: 'select-column', handled: true }; }
         const arrow = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
-        if (mod && e.shiftKey && arrow && this.grid.edgeOf) {       // Ctrl+Shift+Arrow: stretch the range to the edge of the data block
+        if (mod && e.shiftKey && arrow && this.grid.edgeOf) {
           const t = this.grid.edgeOf(f.row, f.col, arrow[0], arrow[1]);
           return move(t.row, t.col, 'extend-range');
         }
@@ -2541,7 +2541,7 @@
           case 'ArrowRight': return move(f.row, mod ? C - 1 : f.col + 1, ext);
           case 'Home': return move(mod ? 0 : f.row, 0, e.shiftKey ? 'extend-range' : null);
           case 'End': return move(mod ? R - 1 : f.row, C - 1, e.shiftKey ? 'extend-range' : null);
-          case 'PageUp': { const t = !ext && this.grid.pageTurn ? this.grid.pageTurn(-1, f.row) : null; return t ? move(t.row, f.col) : move(f.row - page, f.col, ext); }    // a pager turns the page at the edge
+          case 'PageUp': { const t = !ext && this.grid.pageTurn ? this.grid.pageTurn(-1, f.row) : null; return t ? move(t.row, f.col) : move(f.row - page, f.col, ext); }
           case 'PageDown': { const t = !ext && this.grid.pageTurn ? this.grid.pageTurn(1, f.row) : null; return t ? move(t.row, f.col) : move(f.row + page, f.col, ext); }
           case 'Tab': {
             if (e.shiftKey) { return f.col > 0 ? move(f.row, f.col - 1) : f.row > 0 ? move(f.row - 1, C - 1) : none; }
@@ -2732,7 +2732,7 @@
           if (!(q >= 0 && q <= 1)) { return { ok: false, why: funcLabel(func) + ' needs a quantile between 0 and 1 (0.95)' }; }
           args = [q];
         }
-        if (v.as && (v.as === this.measureOf(v) || v.as === this.labelOf(v))) { delete v.as; }   // a label that was only the measure's text follows the new function
+        if (v.as && (v.as === this.measureOf(v) || v.as === this.labelOf(v))) { delete v.as; }
         v.aggFunc = func;
         delete v.formula;
         if (args && args.length) { v.args = args.slice(); } else { delete v.args; }
@@ -2845,14 +2845,14 @@
         this.theme = o.theme ? Object.assign({}, o.theme) : {};
         themeStyle(this.theme);
         this.rowModel = rowModelFor(o, this.columns);
-        if (this.wantsFormulas()) { this.askFormulas(); }       // E39: the lazy part makes the calculated columns work, then the grid draws again
+        if (this.wantsFormulas()) { this.askFormulas(); }
         this.serverSide = !!o.datasource;
         this.viewport = new Viewport({ rowHeight: this.rowHeightPx || DENSITIES[this.density] });
         this.selection = new SelectionModel({ mode: o.rowSelection });
         this.wells = new WellsModel(this.columns);
         this.wells.serverFuncs = (o.serverFuncs || []).map((f) => (typeof f === 'string' ? { name: f, label: f } : { name: f.name, label: f.label || f.name }));
         this.wells.allowedFuncs = o.valueFuncs ? o.valueFuncs.slice() : null;
-        this.wells.setHierarchies(o.hierarchies); this.showAs = (o.showAs || []).slice();   // one item per hierarchy; the forms of Show value as
+        this.wells.setHierarchies(o.hierarchies); this.showAs = (o.showAs || []).slice();
         this.pivotState = new PivotState();
         this.pivotMode = false;
         this.pivotExtra = {};
@@ -2865,7 +2865,7 @@
           isGroup: (r) => { const x = this.rowAt(r); return !!x && (x.kind === 'group' || (x.kind === 'pivot' && x.entry.expandable)); },
           isExpanded: (r) => { const x = this.rowAt(r); return !!x && (x.kind === 'group' ? x.expanded : x.kind === 'pivot' ? !!x.entry.expanded : false); },
           explain: !!o.explain, detailEnabled: () => this.detailEnabled(),
-          pageTurn: (dir, row) => (this.rowModel.pageTurn ? this.rowModel.pageTurn(dir, row) : null)         // a pager turns the page at the edge of one
+          pageTurn: (dir, row) => (this.rowModel.pageTurn ? this.rowModel.pageTurn(dir, row) : null)
         });
         this.live = new GridLive(this, o.live);
         this.editing = new GridEditing(this, Object.assign({ locale: o.locale }, o.editing));
@@ -2927,7 +2927,7 @@
       cellValue(r, c) {
         const row = this.rowAt(r), col = this.shownColumns()[c];
         if (!row || !col) { return undefined; }
-        if (col.rowNumber) { return row.kind === 'leaf' || row.kind === 'pivot' || row.tree ? r + 1 : null; }          // E12: the row's place in the view
+        if (col.rowNumber) { return row.kind === 'leaf' || row.kind === 'pivot' || row.tree ? r + 1 : null; }
         if (row.kind === 'pivot') {
           if (col.rowHeader) { return row.entry.label; }
           if (row.entry.kind === 'header') { return null; }
@@ -2936,7 +2936,7 @@
         if (row.tree && c === 0) { return row.treeKey; }
         if (row.kind === 'group' || row.kind === 'footer') {
           if (c === 0) { return row.value; }
-          if (row.tree && row.row && !row.aggregates) { return getValue(row.row, col); }      // a rolled-up node (treeRollup) shows its figures
+          if (row.tree && row.row && !row.aggregates) { return getValue(row.row, col); }
           const agg = row.aggregates || (row.row || {});
           return agg[col.id] !== undefined ? agg[col.id] : null;
         }
@@ -3093,7 +3093,7 @@
         return this.selectRange(0, c, R - 1, c, mods);
       }
       selectRowCells(r, mods) {
-        const cols = this.shownColumns(), C = cols.length, first = cols.length && cols[0].rowNumber ? 1 : 0;   // the row-number column is the handle, not a cell of the range
+        const cols = this.shownColumns(), C = cols.length, first = cols.length && cols[0].rowNumber ? 1 : 0;
         if (C <= first || r < 0 || r >= this.rowCount()) { return null; }
         return this.selectRange(r, first, r, C - 1, mods);
       }
@@ -3337,7 +3337,7 @@
           const keys = this.childKeys(lv, r), id = this.getRowId(r, n, lv.keys);
           if (!keys) { return { kind: 'leaf', tree: true, treeKey: String(this.getServerSideGroupKey(r)), id: id, depth: depth, row: r, keys: lv.keys }; }
           return { kind: 'group', tree: true, treeKey: keys[keys.length - 1], id: id, depth: depth, row: r, keys: keys, path: keys, field: null, value: keys[keys.length - 1],
-            expanded: this.isOpen(keys.join(SEP), depth) };                       // the tree column shows the key alone, as the client tree does
+            expanded: this.isOpen(keys.join(SEP), depth) };
         }
         if (depth < this.rowGroupCols.length) {
           const keys = lv.keys.concat([String(r[this.rowGroupCols[depth]])]);
@@ -3372,13 +3372,13 @@
         const stamp = this.stamp, ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const p = Promise.resolve().then(() => this.datasource.getRows(this.request(lv, block, ctl ? ctl.signal : undefined))).then((a) => {
           this.inFlight.delete(id);
-          if (stamp !== this.stamp) { return; }                         // the sort or filter changed meanwhile: a stale answer is dropped
+          if (stamp !== this.stamp) { return; }
           const rows = (a && a.rows) || [];
           lv.blocks.set(block, { rows: rows });
           this.touch(levelKey, block);
           const end = block * this.blockSize + rows.length;
           lv.knownEnd = Math.max(lv.knownEnd, end);
-          if (a && a.grandTotal && typeof a.grandTotal === 'object' && levelKey === '') { this.grandTotal = a.grandTotal; }   // the server's figures for every row (the grid sums none of it)
+          if (a && a.grandTotal && typeof a.grandTotal === 'object' && levelKey === '') { this.grandTotal = a.grandTotal; }
           if (a && typeof a.rowCount === 'number') { lv.rowCount = a.rowCount; } else if (rows.length < this.blockSize) { lv.rowCount = end; }
           this.display = null;
           this.events.emit('blockLoaded', { keys: lv.keys, block: block });
@@ -3387,7 +3387,7 @@
           this.inFlight.delete(id);
           if (stamp !== this.stamp || (e && (e.aborted || e.name === 'AbortError'))) { return; }
           this.events.emit('loadFailed', { error: e, keys: lv.keys, block: block });
-          this.events.emit('rowsChanged', { reason: 'block' });         // draws again, so a grid waiting on its blocks (data-dg-drawing) is finished
+          this.events.emit('rowsChanged', { reason: 'block' });
         });
         this.inFlight.set(id, { p: p, ctl: ctl });
         return p;

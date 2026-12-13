@@ -173,7 +173,8 @@ export class Viewport {
     const firstVisible = this.indexAt(real);
     const lastVisible = Math.max(firstVisible, this.indexAt(real + this.height - 0.001));
     const first = Math.max(0, firstVisible - this.overscanRows), last = Math.min(this.rowCount - 1, lastVisible + this.overscanRows);
-    const offset = this.scrollTop + (this.rowTop(first) - real);       // in the scroller's coordinates: where the first drawn row sits
+    // in the scroller's coordinates: where the first drawn row sits
+    const offset = this.scrollTop + (this.rowTop(first) - real);
     return { first: first, last: last, offset: offset, firstVisible: firstVisible, lastVisible: lastVisible };
   }
 

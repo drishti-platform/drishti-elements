@@ -118,14 +118,16 @@ export class GridModel extends GridModelBase {
     this.theme = o.theme ? Object.assign({}, o.theme) : {};
     themeStyle(this.theme);
     this.rowModel = rowModelFor(o, this.columns);
-    if (this.wantsFormulas()) { this.askFormulas(); }       // E39: the lazy part makes the calculated columns work, then the grid draws again
+    // E39: the lazy part makes the calculated columns work, then the grid draws again
+    if (this.wantsFormulas()) { this.askFormulas(); }
     this.serverSide = !!o.datasource;
     this.viewport = new Viewport({ rowHeight: this.rowHeightPx || DENSITIES[this.density] });
     this.selection = new SelectionModel({ mode: o.rowSelection });
     this.wells = new WellsModel(this.columns);
     this.wells.serverFuncs = (o.serverFuncs || []).map((f) => (typeof f === 'string' ? { name: f, label: f } : { name: f.name, label: f.label || f.name }));
     this.wells.allowedFuncs = o.valueFuncs ? o.valueFuncs.slice() : null;
-    this.wells.setHierarchies(o.hierarchies); this.showAs = (o.showAs || []).slice();   // one item per hierarchy; the forms of Show value as
+    // one item per hierarchy; the forms of Show value as
+    this.wells.setHierarchies(o.hierarchies); this.showAs = (o.showAs || []).slice();
     this.pivotState = new PivotState();
     this.pivotMode = false;
     this.pivotExtra = {};
@@ -138,7 +140,8 @@ export class GridModel extends GridModelBase {
       isGroup: (r) => { const x = this.rowAt(r); return !!x && (x.kind === 'group' || (x.kind === 'pivot' && x.entry.expandable)); },
       isExpanded: (r) => { const x = this.rowAt(r); return !!x && (x.kind === 'group' ? x.expanded : x.kind === 'pivot' ? !!x.entry.expanded : false); },
       explain: !!o.explain, detailEnabled: () => this.detailEnabled(),
-      pageTurn: (dir, row) => (this.rowModel.pageTurn ? this.rowModel.pageTurn(dir, row) : null)         // a pager turns the page at the edge of one
+      // a pager turns the page at the edge of one
+      pageTurn: (dir, row) => (this.rowModel.pageTurn ? this.rowModel.pageTurn(dir, row) : null)
     });
     /** @type {GridLive} the typed events and the live data */
     this.live = new GridLive(this, o.live);
@@ -240,7 +243,8 @@ export class GridModel extends GridModelBase {
   cellValue(r, c) {
     const row = this.rowAt(r), col = this.shownColumns()[c];
     if (!row || !col) { return undefined; }
-    if (col.rowNumber) { return row.kind === 'leaf' || row.kind === 'pivot' || row.tree ? r + 1 : null; }          // E12: the row's place in the view
+    // E12: the row's place in the view
+    if (col.rowNumber) { return row.kind === 'leaf' || row.kind === 'pivot' || row.tree ? r + 1 : null; }
     if (row.kind === 'pivot') {
       if (col.rowHeader) { return row.entry.label; }
       if (row.entry.kind === 'header') { return null; }
@@ -249,7 +253,8 @@ export class GridModel extends GridModelBase {
     if (row.tree && c === 0) { return row.treeKey; }
     if (row.kind === 'group' || row.kind === 'footer') {
       if (c === 0) { return row.value; }
-      if (row.tree && row.row && !row.aggregates) { return getValue(row.row, col); }      // a rolled-up node (treeRollup) shows its figures
+      // a rolled-up node (treeRollup) shows its figures
+      if (row.tree && row.row && !row.aggregates) { return getValue(row.row, col); }
       const agg = row.aggregates || (row.row || {});
       return agg[col.id] !== undefined ? agg[col.id] : null;
     }
@@ -545,7 +550,8 @@ export class GridModel extends GridModelBase {
    * @returns {?CellRange}
    */
   selectRowCells(r, mods) {
-    const cols = this.shownColumns(), C = cols.length, first = cols.length && cols[0].rowNumber ? 1 : 0;   // the row-number column is the handle, not a cell of the range
+    // the row-number column is the handle, not a cell of the range
+    const cols = this.shownColumns(), C = cols.length, first = cols.length && cols[0].rowNumber ? 1 : 0;
     if (C <= first || r < 0 || r >= this.rowCount()) { return null; }
     return this.selectRange(r, first, r, C - 1, mods);
   }
