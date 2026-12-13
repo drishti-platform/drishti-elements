@@ -19,6 +19,7 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## Unreleased (i11a)
 
+- **`tools/gates.yaml` (the gate list of this repository).** The generators with their `--check` lines, the tier-0 commit checks, the guards, and the merge and batch commands the gates and the drill chain run, in one file read by `quick.py` of the index repository (`python3 quick.py commit`, `merge`, `batch`, `doctor`, `list`). No suite is new; the file only names them.
 **Painter keys (i11a A3b; Rachana language 1.8 and ViewModel contract 1.8).**
 
 - **A figure with its own format (K8).** The chart report part writes each value axis' ticks in the format of that axis' first figure and a mark's label in its series' own (`Measure.fmt`; the combo's second axis its own); a figure with no format keeps the compact ticks and labels.
@@ -41,7 +42,6 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 4.0.0 (2026-12-12)
 
-- **`tools/gates.yaml` (the gate list of this repository).** The generators with their `--check` lines, the tier-0 commit checks and the merge and batch commands this repository already has, in one file read by `quick.py` of the index repository (`python3 quick.py commit`, `doctor`, `list`). No suite is new; the file only names them.
 **Part of Drishti i10b (2026-12-12).** Elements 4.0.0 is the one pack every product of the release pins (no `-dev` label). The versions that go together are the index repository's `COMPATIBILITY.md`, row `i10b`.
 
 **Upgrade from 3.8.1.** The nine old library names (`drishti-core`, `drishti-grid`, the rest) are gone: a page names the fine libraries that replaced them (`docs/LIBRARIES.md`, `tools/elements/migrate.py`). A fix after this release is 4.0.1 with a full consumer re-pin.
