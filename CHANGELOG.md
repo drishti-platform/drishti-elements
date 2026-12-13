@@ -41,6 +41,7 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 4.0.0 (2026-12-12)
 
+- **`tools/gates.yaml` (the gate list of this repository).** The generators with their `--check` lines, the tier-0 commit checks and the merge and batch commands this repository already has, in one file read by `quick.py` of the index repository (`python3 quick.py commit`, `doctor`, `list`). No suite is new; the file only names them.
 **Part of Drishti i10b (2026-12-12).** Elements 4.0.0 is the one pack every product of the release pins (no `-dev` label). The versions that go together are the index repository's `COMPATIBILITY.md`, row `i10b`.
 
 **Upgrade from 3.8.1.** The nine old library names (`drishti-core`, `drishti-grid`, the rest) are gone: a page names the fine libraries that replaced them (`docs/LIBRARIES.md`, `tools/elements/migrate.py`). A fix after this release is 4.0.1 with a full consumer re-pin.
