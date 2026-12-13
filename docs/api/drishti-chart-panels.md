@@ -18,11 +18,12 @@
 
 The painter's charts: what a ViewModel chart panel draws with (the option of each panel kind, its tokens, compact formats and tooltips, and PanelCharts over the page's or the host's ECharts)
 
-Bundle `elements/drishti-chart-panels/drishti_chart_panels.js`, global `Drishti.elements.chart_panels`, declarations `elements/drishti-chart-panels/drishti-chart-panels.d.ts`; layer 3, stability stable, since 3.7.0, bundle 41,488 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-chart-panels/drishti_chart_panels.js`, global `Drishti.elements.chart_panels`, declarations `elements/drishti-chart-panels/drishti-chart-panels.d.ts`; layer 3, stability stable, since 3.7.0, bundle 35,366 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md) |
+| Asks the registry for (needs) | `chart.map` |
 
 ## drishti_chart-panels.js
 
@@ -106,22 +107,6 @@ A panel's chart option: the console's, from the panel's data and the theme's tok
 Returns `Object`: the engine's option.
 
 ## drishti_chart-panel-draw.js
-
-### `drawMap(E, G, el, d, t, onLink, chartsOut)`
-
-Draws a map panel with a map helper; resolves with its clickable places and its note.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `E` | `Object` | the engine (echarts) |
-| `G` | `Object` | the map helper (world, region, find, option, codeOf): drishti-chart's geo part (createGeoHelper) or a host's own |
-| `el` | `HTMLElement` | the chart's container |
-| `d` | `Object` | the map panel's data (mode, region, highlight, shade, link, unit; contract 1.1: points, drawn as the helper's bubbles; contract 1.8: drill, a click on a shaded country zooms the map to that country's regions and a crumb leads back to the world; the painter asks and works out nothing) |
-| `t` | `Object&lt;string, string&gt;` | panelTokens of the view |
-| `onLink` | `function(Object): void` | a clicked place that names an entity ({kind, id}) |
-| `chartsOut` | `Object[]` | the engine instances drawn (the map's is added) |
-
-Returns `Promise&lt;?{places: Array&lt;{name: string, link: Object, text: string}&gt;, note: string}&gt;`: null when a later draw replaced this one.
 
 ### class `PanelCharts`
 

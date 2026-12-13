@@ -11,7 +11,10 @@
   "css": [],
   "indexOrder": 6,
   "budget": {
-    "js": 40000
+    "js": 35700
   },
-  "since": "3.7.0"
+  "since": "3.7.0",
+  "needs": [
+    "chart.map"
+  ]
 }

@@ -700,7 +700,10 @@
         "drishti-values",
         "drishti-visual"
       ],
-      "css": []
+      "css": [],
+      "needs": [
+        "chart.map"
+      ]
     },
     "drishti-chart-report": {
       "title": "A report page's visuals: the charts of a report drawn from the server's answers, the map visual, the sparkline under a card's figure, the option charts a host gives, and the option of Chart any table. Loaded on demand",
@@ -817,6 +820,21 @@
       "assets": [
         "vendor/echarts/maps/"
       ]
+    },
+    "drishti-chart-map": {
+      "title": "The painter's map panel, moved out of the chart panels: drawMap draws a map panel with a map helper (world and region modes, shading, links, bubbles, drill with a crumb back to the world); a lazy part loaded by the first map panel",
+      "summary": "The map panel of the painter's charts (a lazy part)",
+      "requires": [
+        "drishti-kernel",
+        "drishti-chart-panels"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "chart.map": [
+          "draw"
+        ]
+      }
     },
     "drishti-graph-core": {
       "title": "The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel",

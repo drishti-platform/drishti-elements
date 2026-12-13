@@ -16,4 +16,4 @@
 /* drishti-chart-panels: the painter's charts. What a ViewModel chart panel draws with: the option of each panel kind (panelOption), its tokens,
    compact formats and tooltips, and PanelCharts, which draws and sizes them over ECharts. */
 export { PANEL_KINDS, elementTooltips, escapeTip, panelCompact, panelLineCompact, panelTokens, labelFit, panelOption } from './drishti_chart-panels.js';
-export { drawMap, PanelCharts, pointOf } from './drishti_chart-panel-draw.js';
+export { PanelCharts, pointOf } from './drishti_chart-panel-draw.js';
