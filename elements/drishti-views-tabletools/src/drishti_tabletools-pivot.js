@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The pivot kind (contract 1): rows nested by their path, totals and heat; drawn by the makers part. */
+/* The pivot kind (contract 1): rows nested by their path, totals and heat; drawn by the tabletools part (moved from the makers part: the makers bundle is back under its budget). */
 import { h } from '../../drishti-kernel/src/drishti_index.js';
 import { formatCount } from '../../drishti-values/src/drishti_index.js';
 import { say, drawCell, clickable, tbtn } from '../../drishti-views-core/src/drishti_index.js';

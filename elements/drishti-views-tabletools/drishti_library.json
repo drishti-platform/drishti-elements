@@ -1,15 +1,16 @@
 {
   "name": "drishti-views-tabletools",
-  "title": "The host's tableTools: a table with children drawn as drishti-tree's tree grid or org chart, and a table's column menu (sort, hide, pin)",
-  "summary": "Table tools: the table as a tree, the column menu",
+  "title": "The host's tableTools: a table with children drawn as drishti-tree's tree grid or org chart, a table's column menu (sort, hide, pin), and the pivot kind (the matrix the server lays out)",
+  "summary": "Table tools: the table as a tree, the column menu, the pivot",
   "entry": "src/drishti_tabletools.js",
   "requires": [
     "drishti-kernel",
+    "drishti-values",
     "drishti-views-core",
     "drishti-views-kinds"
   ],
   "budget": {
-    "js": 11000
+    "js": 24000
   },
   "indexOrder": 10,
   "uses": [

@@ -360,7 +360,7 @@
       if (!btn) { return inst; }
       return { update: (p) => { if (typeof inst.update === 'function') { inst.update(p); } }, dispose: () => { btn.remove(); inst.dispose(); }, instance: inst };
     } });
-    const pivotKind = { paint: (body, panel, ctx) => lazyKind('pivot', 'view.pivot', body, panel, ctx) };
+    const pivotKind = { paint: (body, panel, ctx) => lazyKind('pivot', 'view.pivot', body, panel, ctx, 'tabletools') };
     defineKind('table', tableKind(false));
     defineKind('ladder', tableKind(true));
     defineKind('pivot', pivotKind);

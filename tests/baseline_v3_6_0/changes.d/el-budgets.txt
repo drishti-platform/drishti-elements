@@ -1,0 +1,4 @@
+elements/drishti-views-kinds/src/drishti_views-tables.js   # i11a el-budgets: the pivot kind asks the tabletools part (was makers); same drawing
+elements/drishti-grid/src/drishti_pivot-answer.js   # i11a el-budgets: a comment written after code moved to its own line above it (the bundle leaves it out); the code is the same
+elements/drishti-grid/src/drishti_viewport.js   # i11a el-budgets: as above
+elements/drishti-grid/src/drishti_wells.js   # i11a el-budgets: as above

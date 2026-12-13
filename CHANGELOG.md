@@ -17,6 +17,10 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## Unreleased (i11a, lane el-budgets)
+
+**Budgets back under their size, by moving code, not by raising a number (no behaviour change).** The pivot kind (the matrix the server lays out) moved out of drishti-views-makers into the lazy part drishti-views-tabletools: `lazyKind` asks the `tabletools` part for it, so a page loads it only when it has a pivot, and it loads under the same CSP and from the same vendored tree as before (a part is a library). drishti-views-makers 94,774 -> 81,829 bytes, its budget 95,600 -> 84,000; drishti-views-tabletools 10,227 -> 23,218 bytes, its budget 11,000 -> 24,000 (it now requires drishti-values). The makers part no longer exports `pivot`; the tabletools part does. drishti-grid-model 222,019 -> 218,321 bytes (budget unchanged, 222,000): the 52 comments written after code on the same line moved to their own line above it, which the bundle leaves out; the code is the same. The events worker part `drishti_events-worker.js` is 3,122 bytes of generated wrapper around 1,148 of source, with nothing left to move out: its budget is 3,200 with the reason beside it in its manifest; a new static test (`tests/test_elements_worker_paths.py`) checks that the files its `importScripts` prologue names exist beside it and are the library's requirements in order.
+
 ## 4.0.0 (2026-12-12)
 
 **Part of Drishti i10b (2026-12-12).** Elements 4.0.0 is the one pack every product of the release pins (no `-dev` label). The versions that go together are the index repository's `COMPATIBILITY.md`, row `i10b`.
