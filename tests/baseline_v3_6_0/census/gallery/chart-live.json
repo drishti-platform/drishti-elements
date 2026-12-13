@@ -390,7 +390,7 @@
   }
  },
  "gallery:chart-live:docs:page": {
-  "box": "efacab9f681c62f5ba46891e4bbef66b2e02dd1cbf1af9a44e0bc1bc17f1e565",
+  "box": "263953f58e7aadfd121f449d8ca7954b924d8d7062a757429545d156173c078b",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -538,7 +538,7 @@
   },
   "dom": "e2d83cdd19ecf8d9c8399990d5ecf176fe844de76e1fa77342db55a41be5b8e4",
   "nodes": 3452,
-  "style": "5a3bf06b75f924a3461232f9c5be055ecfe73707387f8082496ff7bc1881e4a2",
+  "style": "4cb329a316f509f59182ad8c388806a4099379e3873643f6c677e3c52a5bc998",
   "tags": {
    "aside": 2,
    "button": 138,

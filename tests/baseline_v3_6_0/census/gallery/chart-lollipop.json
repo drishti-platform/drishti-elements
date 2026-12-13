@@ -382,7 +382,7 @@
   }
  },
  "gallery:chart-lollipop:docs:page": {
-  "box": "807c2e33fb88620945d5e08a919deed0e5baa4e058e268f51609b87a1793e07d",
+  "box": "6d48f478c58216531d662e7cca3ea18baee5369b216bf1fc1b89944265b5bc75",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -530,7 +530,7 @@
   },
   "dom": "de7fa41f39df599002de7f26e70f5bcbc6537c69e81ed43761f70a2f0fbe6990",
   "nodes": 1182,
-  "style": "88c12889d9497b81c316ccb9a45e04eb165b742a1333593a94d3252600053110",
+  "style": "1e022cbb8ab35d4e1122de17f9d41ea1d45571c93f06e3bbccf3cc3da9ae7597",
   "tags": {
    "aside": 2,
    "button": 138,

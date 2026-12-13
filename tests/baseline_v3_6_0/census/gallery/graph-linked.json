@@ -1,6 +1,6 @@
 {
  "gallery:graph-linked:docs:a11y": {
-  "box": "191224ca2aa80fed7c8b5866d01a1286bc5961b11c0b127ccc377a6227f16c7f",
+  "box": "7cd1af6ec3d57eb66c1616b5f2da66c9fbf70c2f596fa3f4b2f8cb756d33e54b",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -155,7 +155,7 @@
   },
   "dom": "91fd711e0d4deca72e3fb560725afcc9c1b831104b82497eb6f2560e5a3a6cc0",
   "nodes": 824,
-  "style": "add50e5306d52da36d0dba425b84fa9883f5978606aa4261b9a85dd9f73b5d94",
+  "style": "b37979920ef58b3832c2a3960ee5af05a2a2a41c4097579d7708ee239667bb3f",
   "tags": {
    "aside": 2,
    "b": 2,
@@ -335,7 +335,7 @@
   }
  },
  "gallery:graph-linked:docs:examples": {
-  "box": "36c8ac2dbc76d38dde9e7177dac05ea4db39c6d3911a1f76a6bcca7c80eeda38",
+  "box": "ddcd5fd0dfbba428f20fb012c891fd59409a390428c23947da5ae95970159c5a",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -492,7 +492,7 @@
   },
   "dom": "148ff1ce6b809261c21d87735160fe8bebf62f687847e9cf6c0296f743757d79",
   "nodes": 826,
-  "style": "1b5cc17fc60e302e2697c99b7618f6d846c356ac41780908aee24b11b3c84271",
+  "style": "d15268bd52bd98b14b30b18561f2c87bcd8912790e8299b57520fcb8982adfb4",
   "tags": {
    "article": 1,
    "aside": 2,
@@ -723,16 +723,16 @@
   }
  },
  "gallery:graph-linked:playground": {
-  "box": "c69346718ae2a7ab6700af1e5f6d0d4982ad416954833b6212317a4eb06aa3f2",
+  "box": "c6516b11aa75e869cd8b4b83786d10b62e83a59854bb0a4f2d0862759132d138",
   "classes": {
    "dg": 1,
    "dg-add": 4,
    "dg-area": 1,
    "dg-btn": 5,
    "dg-canvas": 1,
-   "dg-cell": 42,
-   "dg-center": 30,
-   "dg-check": 15,
+   "dg-cell": 45,
+   "dg-center": 32,
+   "dg-check": 16,
    "dg-customize": 1,
    "dg-dotsep": 3,
    "dg-drawer": 1,
@@ -743,19 +743,19 @@
    "dg-hleaf": 1,
    "dg-hmenu": 3,
    "dg-hrow": 1,
-   "dg-k-leaf": 14,
+   "dg-k-leaf": 15,
    "dg-layout-wells": 1,
    "dg-leaf": 3,
-   "dg-left": 15,
+   "dg-left": 16,
    "dg-main": 1,
    "dg-note": 1,
-   "dg-num": 15,
+   "dg-num": 16,
    "dg-odd": 7,
    "dg-pick": 4,
    "dg-quick": 1,
    "dg-resize": 3,
    "dg-root": 1,
-   "dg-row": 14,
+   "dg-row": 15,
    "dg-rows": 1,
    "dg-scroll": 1,
    "dg-sp": 3,
@@ -763,7 +763,7 @@
    "dg-st-count": 1,
    "dg-st-mode": 1,
    "dg-status": 1,
-   "dg-text": 42,
+   "dg-text": 45,
    "dg-tip": 1,
    "dg-title": 1,
    "dg-toast": 1,
@@ -891,9 +891,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "2b0c493ad98f75f67797c90b6b91dc14b302c14ac2eb601213dbd0d81df6e23f",
-  "nodes": 1007,
-  "style": "2aed4d9b2c0661aa7f6523ab9e8ce2b2517a5aeec016fcdcc11931d5293f2a08",
+  "dom": "d6cc4fe8ed588526bb751b85f6e53e9093a7faab81222d6ebcbfb9ecc2adcd71",
+  "nodes": 1015,
+  "style": "042e4a19e4171c83d7f419b70889be1d3f27060937a986e6ec5a2f2fbb50d85a",
   "tags": {
    "aside": 2,
    "b": 3,
@@ -901,7 +901,7 @@
    "canvas": 2,
    "code": 2,
    "details": 1,
-   "div": 246,
+   "div": 250,
    "drishti-graph": 1,
    "drishti-grid": 1,
    "drishti-select": 7,
@@ -910,7 +910,7 @@
    "h3": 4,
    "header": 1,
    "i": 8,
-   "input": 28,
+   "input": 29,
    "label": 12,
    "li": 120,
    "main": 1,
@@ -919,7 +919,7 @@
    "p": 3,
    "pre": 1,
    "section": 30,
-   "span": 316,
+   "span": 319,
    "summary": 1,
    "ul": 28
   }

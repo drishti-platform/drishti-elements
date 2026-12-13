@@ -1,6 +1,6 @@
 {
  "gallery:live:docs:a11y": {
-  "box": "d4a04bf34b38d553b43a0f88e1df736cf622f0dcbab9abc4715701b8ca162774",
+  "box": "e6e3499833c92a0a4b93a169299432793555a7873a862455eed9e8bc466fa5ef",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -108,7 +108,7 @@
   },
   "dom": "3d1ea09a25a2c0399ac831cff0a8c9edb3eb4277c9b8d9add91365aa8eb465a4",
   "nodes": 1029,
-  "style": "bfd29ad13622ee96e172d22ddb0f5a3c33699a1c2f20e1411261afe0526c3303",
+  "style": "fdd6baf07f6b7991ca72d299525e00ff97e99d9bb01fd52c6d8088d1cbf37baa",
   "tags": {
    "aside": 2,
    "button": 149,
@@ -292,7 +292,7 @@
   }
  },
  "gallery:live:docs:examples": {
-  "box": "6df3b19e20011d3694d3bab5bd30bf9b8b3c2df9959177ea6f63132e0de45c3f",
+  "box": "c64167837cefdb9f88b83ebc81818f2dbe5e22e6c27eeb5b87403071bdab8712",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -401,7 +401,7 @@
   },
   "dom": "cf9e24ccfb120e6527e40df7185a3b625274a1106ba9b65f33bf8ed99d9cf725",
   "nodes": 992,
-  "style": "200a3ffaf239b3c92fe4078d55b90bf8cd4c4f0599a94f98b0f5833b89ba1074",
+  "style": "ed30f2005e680f1074acbe46a18d05875d2301004112d5b8f90065b6defd98fc",
   "tags": {
    "article": 1,
    "aside": 2,
@@ -426,7 +426,7 @@
   }
  },
  "gallery:live:docs:page": {
-  "box": "20b99d55e02a7f9f7c8da599ef52f7754a68c654e9eaf9bbc0fcd54cfc9d1781",
+  "box": "a6eb125cb4ad1d055c78df36a6190a0ca70da2953955d3ddd62cb18f856a017e",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -574,7 +574,7 @@
   },
   "dom": "168803064742fb046097761968f60e7524af7e1a4f4f0c3d8e40e856fbbe51ac",
   "nodes": 6527,
-  "style": "0efeb95b1957888d0bf8a14815f532dbae91fd40fbcbcd3fb8c845c109004e13",
+  "style": "871f6e5989bcaa36ab4a3a7cc1ef4159725a917ec58076973b75ebbf634a89f5",
   "tags": {
    "aside": 2,
    "button": 144,
@@ -673,7 +673,7 @@
   }
  },
  "gallery:live:playground": {
-  "box": "7c0ca0ab441483694dec4984701946702e36666cbd81026dd61943844cc4cb0d",
+  "box": "e30e424f70762ce9f3f3098bdb94e356e96174f251bba0a2960da2d4e80b88aa",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -800,7 +800,7 @@
   },
   "dom": "939bd091844278c35a23567091cf64c50ba440e7906eb2b5736997e0ba91da7a",
   "nodes": 1584,
-  "style": "ed76dbaae4929ff9dab0f2d3d0537b90f2e3b66b45b908ab7ae83de4bcdbfc0b",
+  "style": "1a82282d4840866c44b89eba4546b345203e6697b00f225f137e504222d7f115",
   "tags": {
    "aside": 2,
    "b": 1,
