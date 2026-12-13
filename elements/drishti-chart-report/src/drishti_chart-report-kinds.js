@@ -169,7 +169,7 @@ const fmtOf = (env, tb, measure) => (v) => env.fmt(v, env.numFmt(measure), tb.is
 function valueAxis(spec, env, measure) {
   const t = env.t, nf = env.numFmt(measure);
   return Object.assign({ type: 'value', name: (spec.format && spec.format.axisTitles && spec.format.axisTitles.y) || '' }, reportAxis(t),
-    { axisLabel: { color: t.muted, fontFamily: t.mono, fontSize: 10, formatter: (v) => (nf === 'pct' ? env.fmt(v, 'pct') : env.compact(v)) } });
+    { axisLabel: { color: t.muted, fontFamily: t.mono, fontSize: 10, formatter: (v) => (nf ? env.fmt(v, nf) : env.compact(v)) } });   // the ticks speak the format of this axis' first figure (Rachana 1.8, SPEC 2.16.1); none named: compact
 }
 
 /* ---- series and marks --------------------------------------------------------------------------------------------------------- */
@@ -278,6 +278,7 @@ function category(spec, res, env) {
   const series = [];
   s.series.forEach((sr, si) => {
     const isLine = type === 'line' || type === 'area' || secondary.has(sr.measure);
+    const own = env.numFmt(sr.measure);
     const base = seriesColour(f, sr.name, sr.measure) || (fixed && count === 1 ? fixed : env.palette[si % env.palette.length]);
     const rows = s.tb.rows;
     const data = sr.values.map((v, i) => {
@@ -290,7 +291,7 @@ function category(spec, res, env) {
       name: sr.name, type: isLine ? 'line' : 'bar', data, yAxisIndex: secondary.has(sr.measure) ? 1 : 0, smooth: !!f.smooth, symbol: 'circle', symbolSize: 5,
       areaStyle: type === 'area' ? { opacity: hl ? 0.1 : 0.25 } : undefined, stack: (f.stacked || percent) && !isLine || percent && type === 'area' ? 'total' : undefined,
       lineStyle: { color: base, width: 2, opacity: hl && isLine ? 0.35 : 1 }, emphasis: { focus: 'none' },
-      label: { show: !!f.labels, position: labelPosition(f, horizontal), color: t.ink, fontSize: 10, formatter: (p) => (p.dataIndex % every ? '' : percent ? Math.round(p.value * 100) + '%' : env.compact(p.value)) },
+      label: { show: !!f.labels, position: labelPosition(f, horizontal), color: t.ink, fontSize: 10, formatter: (p) => (p.dataIndex % every ? '' : percent ? Math.round(p.value * 100) + '%' : own ? env.fmt(p.value, own) : env.compact(p.value)) },   // a label speaks its series' own format
       barMaxWidth: 36
     });
     if (hl) {                                                                       // the highlighted part over the faded whole
@@ -598,7 +599,14 @@ function histogram(spec, res, env) {
   return { option, marks: noMarks() };
 }
 
-/* A box plot arrives summarised by the server (columns: the category, min, q1, median, q3, max, count, outliers). */
+/* A box plot arrives summarised by the server (columns: the category, min, q1, median, q3, max, count, outliers). A chart panel names the count and the outliers
+   by field (DataChart.count, .outliers, Rachana 1.8, SPEC 2.16.3: spec.wells.count and .outliers); a report answer holds them in columns 6 and 7. The outliers are the
+   server's: a list of numbers, or a text of numbers (the report's); nothing is worked out here. */
+export function outlierValues(v) {
+  const l = Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : [];
+  return l.map((x) => (typeof x === 'string' ? x.trim() : x)).filter((x) => x !== '' && x !== null && x !== undefined && isFinite(Number(x))).map(Number);
+}
+
 function box(spec, res, env) {
   const tb = reportTable(res);
   const measure = (spec.wells.values || [])[0];
@@ -609,8 +617,10 @@ function box(spec, res, env) {
   const nf = env.numFmt(measure), F = (v) => env.fmt(v, nf);
   const names = tb.rows.map((r) => String(r[0]));
   const boxes = tb.rows.map((r) => [r[1], r[2], r[3], r[4], r[5]]);
+  const well = (k, at) => (spec.wells[k] && spec.wells[k][0] ? tb.at(spec.wells[k][0]) : at);
+  const ci = well('count', 6), oi = well('outliers', 7), count = (r) => (ci >= 0 && r[ci] !== undefined && r[ci] !== null && r[ci] !== '' ? r[ci] : null);
   const outliers = [];
-  tb.rows.forEach((r, i) => String(r[7] || '').split(',').map((x) => x.trim()).filter((x) => x !== '' && !isNaN(Number(x))).forEach((x) => outliers.push([i, Number(x)])));
+  tb.rows.forEach((r, i) => (oi >= 0 ? outlierValues(r[oi]) : []).forEach((x) => outliers.push([i, x])));
   const sel = selectedSet(env, spec), toneColour = toneOf(spec, env, tb);
   const option = reportBase(spec, env, {
     legend: false, extra: {
@@ -619,7 +629,7 @@ function box(spec, res, env) {
       tooltip: Object.assign(tipOf(spec, env), { trigger: 'item', formatter: (p) => {
         if (p.seriesType === 'scatter') { return names[p.value[0]] + '\noutlier ' + F(p.value[1]); }
         const r = tb.rows[p.dataIndex];
-        return String(r[0]) + '\nmax ' + F(r[5]) + '\nQ3 ' + F(r[4]) + '\nmedian ' + F(r[3]) + '\nQ1 ' + F(r[2]) + '\nmin ' + F(r[1]) + (r.length > 6 ? '\nn ' + r[6] : '');
+        return String(r[0]) + '\nmax ' + F(r[5]) + '\nQ3 ' + F(r[4]) + '\nmedian ' + F(r[3]) + '\nQ1 ' + F(r[2]) + '\nmin ' + F(r[1]) + (count(r) !== null ? '\nn ' + count(r) : '');
       } }),
       series: [
         { type: 'boxplot', data: boxes.map((b, i) => Object.assign({ value: b, itemStyle: Object.assign({ opacity: sel && !sel.has(names[i]) ? 0.35 : 1 }, toneColour(tb.rows[i]) ? { borderColor: toneColour(tb.rows[i]) } : {}) })), itemStyle: { color: t['surface-2'] || t.surface, borderColor: env.palette[0], borderWidth: 2 }, boxWidth: ['20%', '60%'] },
@@ -627,7 +637,7 @@ function box(spec, res, env) {
       ]
     }
   });
-  const items = names.map((n, i) => ({ value: tb.rows[i][0], label: n, text: n + ': median ' + F(tb.rows[i][3]) + ', ' + F(tb.rows[i][1]) + ' to ' + F(tb.rows[i][5]) + (tb.rows[i].length > 6 ? ', ' + tb.rows[i][6] + ' members' : '') }));
+  const items = names.map((n, i) => ({ value: tb.rows[i][0], label: n, text: n + ': median ' + F(tb.rows[i][3]) + ', ' + F(tb.rows[i][1]) + ' to ' + F(tb.rows[i][5]) + (count(tb.rows[i]) !== null ? ', ' + count(tb.rows[i]) + ' members' : '') }));
   return { option, marks: { field: field && tb.names[0] === field ? field : null, items: field ? items : [], byName: (n) => (field ? items.find((q) => q.label === n) : null) } };
 }
 

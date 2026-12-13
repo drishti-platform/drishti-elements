@@ -62,6 +62,7 @@ export const MAKER_WORDS = Object.assign(LAZY_MESSAGES, {
   livePaused: 'Paused',
   liveStale: 'Stale',
   liveBehind: '{count} new',
+  liveBucket: '{width} buckets',
   livePause: 'Pause',
   liveResume: 'Resume',
   liveStaleLine: 'Feed stale. {reason} The line is greyed and not extended; nothing is invented.',

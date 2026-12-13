@@ -19,6 +19,7 @@
    heatmap and 3D, draws a map with a map helper (the option geo: drishti-chart's geo part, or a host's own) and hands a graph panel to drishti-graph (loaded
    by the host's graph hook: drishti-chart does not import it). One chart that cannot be drawn says so in words and leaves the others.
    Every engine call of a panel chart is in this module. */
+import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 import { panelOption, panelTokens, panelCompact, elementTooltips } from './drishti_chart-panels.js';
 
 const TOKEN = /\{(iso3|iso2|code)\}/;
@@ -58,29 +59,48 @@ export function pointOf(kind, d, p) {
 }
 
 /**
+ * The crumb of a map that drills (Rachana 1.8, SPEC 2.16.2): "World > Australia" with the world a button, only while the map is zoomed to a country.
+ * @param {HTMLElement} el the map's container (the crumb sits before it)
+ * @param {?{name: string, back: function(): void}} zoom the country zoomed to, {} when the map drills but shows the world, null when it does not drill
+ */
+function mapCrumb(el, zoom) {
+  const doc = el.ownerDocument, old = el.__crumb;
+  if (old && old.parentNode) { old.parentNode.removeChild(old); }
+  el.__crumb = null;
+  if (!zoom || !zoom.back || !el.parentNode) { return; }
+  const up = buttonEl(doc, { cls: 'dv-map-up', text: 'World', attrs: { 'aria-label': 'Back to the world' }, on: { click: zoom.back } });
+  const nav = h(doc, 'nav', { cls: 'dv-map-crumb', attrs: { 'aria-label': 'Map level' } }, [up, h(doc, 'span', { cls: 'dv-map-here', text: ' \u203a ' + zoom.name, attrs: { 'aria-current': 'page' } })]);
+  el.parentNode.insertBefore(nav, el);
+  el.__crumb = nav;
+}
+
+/**
  * Draws a map panel with a map helper; resolves with its clickable places and its note.
  * @param {Object} E the engine (echarts)
  * @param {Object} G the map helper (world, region, find, option, codeOf): drishti-chart's geo part (createGeoHelper) or a host's own
  * @param {HTMLElement} el the chart's container
- * @param {Object} d the map panel's data (mode, region, highlight, shade, link, unit; contract 1.1: points, drawn as the helper's bubbles)
+ * @param {Object} d the map panel's data (mode, region, highlight, shade, link, unit; contract 1.1: points, drawn as the helper's bubbles; contract 1.8: drill,
+ *   a click on a shaded country zooms the map to that country's regions and a crumb leads back to the world; the painter asks and works out nothing)
  * @param {Object<string, string>} t panelTokens of the view
  * @param {function(Object): void} onLink a clicked place that names an entity ({kind, id})
  * @param {Object[]} chartsOut the engine instances drawn (the map's is added)
  * @returns {Promise<?{places: Array<{name: string, link: Object, text: string}>, note: string}>} null when a later draw replaced this one
  */
 export function drawMap(E, G, el, d, t, onLink, chartsOut) {
-  const isRegion = d.mode === 'region', tick = el.__tick = (el.__tick || 0) + 1;
+  const drilled = d.drill === true && d.mode !== 'region' && typeof el.__drill === 'string' ? el.__drill : null;      // the country the reader zoomed to (the reader's state, never a key)
+  if (d.drill !== true) { el.__drill = null; }
+  const isRegion = d.mode === 'region' || !!drilled, tick = el.__tick = (el.__tick || 0) + 1;
   return G.world().then((w) => {
-    const c = isRegion ? G.find(w, d.region) : null;
+    const c = isRegion ? G.find(w, drilled || d.region) : null;
     if (isRegion && !c) { throw new Error('unknown country'); }
     return (isRegion ? G.region(c.iso3) : Promise.resolve(w)).then((geo) => ({ w, geo }));
   }).then(({ w, geo }) => {
     if (tick !== el.__tick) { return null; }
-    const link = d.link, shade = d.shade, notes = [];
+    const link = drilled ? null : d.link, shade = drilled ? null : d.shade, notes = [];                                // zoomed in: the country's regions, with the shading and the links of the world left behind
     const codeFor = (raw) => { if (isRegion) { return upper(raw); } const f = G.find(w, raw); return f ? f.iso3 : null; };
     const items = ((shade && shade.items) || []).map((i) => { const k = codeFor(i.code); return k ? { code: k, value: i.value, text: i.text } : null; }).filter(Boolean);
-    const highlight = d.highlight == null ? [] : [codeFor(d.highlight)].filter(Boolean);
-    if (d.highlight != null && !highlight.length) { notes.push('Not on the map: ' + d.highlight); }
+    const highlight = d.highlight == null || drilled ? [] : [codeFor(d.highlight)].filter(Boolean);
+    if (d.highlight != null && !drilled && !highlight.length) { notes.push('Not on the map: ' + d.highlight); }
     if (shade && shade.note) { notes.push('Not shaded: ' + shade.note); }
     if (items.length) { notes.push('Shaded by ' + ((shade && shade.label) || 'value') + (d.unit ? ' (' + d.unit + ')' : '')); }
     let clickable = null, make = null;
@@ -94,14 +114,16 @@ export function drawMap(E, G, el, d, t, onLink, chartsOut) {
       };
       if (link.note) { notes.push('Nothing to open: ' + link.note); }
     }
-    const points = Array.isArray(d.points) ? d.points.filter((p) => p && isFinite(Number(p.lat)) && isFinite(Number(p.lon))) : [];
+    const points = Array.isArray(d.points) && !drilled ? d.points.filter((p) => p && isFinite(Number(p.lat)) && isFinite(Number(p.lon))) : [];
     const bubbles = points.map((p) => ({ lon: Number(p.lon), lat: Number(p.lat), value: Number(p.value) || 0, name: p.label || '', text: p.text || '' }));
     if (points.length) { notes.push(points.length + (points.length === 1 ? ' place' : ' places') + ' as bubbles'); }
     const chart = E.getInstanceByDom(el) || E.init(el, null, { renderer: 'svg' });
     chart.setOption(elementTooltips(G.option({ level: isRegion ? 'region' : 'world', geo, t, items, highlight, clickable, linked: !!(link && !link.note), bubbles,
       legend: shade && shade.label, unit: d.unit || (shade && shade.unit) || '', numText: panelCompact, width: el.clientWidth || 800, height: el.clientHeight || 400 })), true);
     if (!chartsOut.includes(chart)) { chartsOut.push(chart); }
-    el.__places = { make, clickable, points };
+    const redraw = () => drawMap(E, G, el, d, t, onLink, chartsOut);
+    el.__places = { make, clickable, points, drill: d.drill === true && !isRegion ? (code) => { el.__drill = code; redraw(); } : null, shaded: items.map((i) => i.code) };
+    mapCrumb(el, d.drill === true ? (drilled ? { name: (w.by.iso3[drilled] || {}).name || drilled, back: () => { el.__drill = null; redraw(); } } : {}) : null);
     if (!el.__clicks) {
       el.__clicks = true;
       chart.on('click', (p) => {
@@ -112,6 +134,7 @@ export function drawMap(E, G, el, d, t, onLink, chartsOut) {
           return;
         }
         const code = G.codeOf(p);
+        if (code && pl && pl.drill && pl.shaded.includes(code)) { pl.drill(code); return; }             // drill: a shaded country zooms (the places list still opens its link)
         if (code && pl && pl.make && (!pl.clickable || pl.clickable.includes(code))) { const l = pl.make(code); if (l) { onLink(l); } }
       });
     }

@@ -17,6 +17,16 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## Unreleased (i11a)
+
+**Painter keys (i11a A3b; Rachana language 1.8 and ViewModel contract 1.8).**
+
+- **A figure with its own format (K8).** The chart report part writes each value axis' ticks in the format of that axis' first figure and a mark's label in its series' own (`Measure.fmt`; the combo's second axis its own); a figure with no format keeps the compact ticks and labels.
+- **`Map.drill` (K9).** `drawMap` zooms to a clicked shaded country (its regions) and draws a crumb back to the world (`dv-map-crumb`); the zoom is the reader's state. A map that does not take `on:` keeps its link on a click when `drill` is off; with it the places list still opens a link.
+- **`DataChart.outliers` and `DataChart.count` (K10).** A chart panel of type `box` names the server's outlier list and member count by field (`wells.count`, `wells.outliers` of the visual); a report answer's columns 6 and 7 read as before.
+- **`DataChart.bucketMs` (K11).** A live chart panel asks the table with `bucket: { x, ms }` and says the width in a chip (`liveBucket`); nothing is added up in the browser.
+- The pinned ViewModel schema is the 1.8 one.
+
 ## 4.0.1 (2026-12-12)
 
 **Part of Drishti i10b (2026-12-12).** Elements 4.0.1 is the one pack every product of the release pins; 4.0.0 was never tagged and no pack of it was released.

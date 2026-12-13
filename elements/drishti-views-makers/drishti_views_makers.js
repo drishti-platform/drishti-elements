@@ -213,6 +213,9 @@
       if (!choices.length) { return null; }
       return { choices: choices, def: choices.indexOf(l.defaultMs) >= 0 ? l.defaultMs : choices[0] };
     }
+    function bucketOf(d) {
+      return d && typeof d.bucketMs === 'number' && isFinite(d.bucketMs) && d.bucketMs > 0 ? d.bucketMs : 0;
+    }
     function windowText(ms) {
       if (ms % 3600000 === 0) { return ms / 3600000 + 'h'; }
       if (ms % 60000 === 0) { return ms / 60000 + 'm'; }
@@ -267,7 +270,8 @@
       const pz = tbtn(doc, { cls: 'dv-live-pause', attrs: { 'aria-pressed': 'false' } });
       const st = h(doc, 'span', { cls: 'dv-chip dv-live-status', attrs: { role: 'status', 'aria-live': 'polite' } });
       const banner = h(doc, 'p', { cls: 'dv-live-stale dv-hide', attrs: { role: 'status' } });
-      [st, h(doc, 'span', { cls: 'dv-live-gap' }), chips, pz].forEach((e) => bar.appendChild(e));
+      const bw = h(doc, 'span', { cls: 'dv-chip dv-live-bucket', text: bucketOf(d) ? say(ctx.messages, 'liveBucket', { width: windowText(bucketOf(d)) }) : '' });
+      [st].concat(bucketOf(d) ? [bw] : [], [h(doc, 'span', { cls: 'dv-live-gap' }), chips, pz]).forEach((e) => bar.appendChild(e));
       box.parentNode.insertBefore(bar, box);
       box.parentNode.insertBefore(banner, box);
       let chart = null, live = null, gone = false, timer = null, lastApply = 0, queued = [], dirty = false, schemaTimer = null;
@@ -308,7 +312,7 @@
         const r = win.apply(p);
         if (!win.paused) { if (r.rebuild) { dirty = true; } else { queued = queued.concat(r.added); } want(); } else { paintBar(); }
       };
-      const query = Object.assign({ limit: size, sort: [{ col: d.x, dir: 'desc' }] }, ref.filter ? { filter: ref.filter } : {});
+      const query = Object.assign({ limit: size, sort: [{ col: d.x, dir: 'desc' }] }, ref.filter ? { filter: ref.filter } : {}, bucketOf(d) ? { bucket: { x: d.x, ms: bucketOf(d) } } : {});   // the server buckets (SPEC 2.16.4)
       let follow = null;
       const read = () => t.page(query).then((page) => {
         if (gone) { return null; }
@@ -355,7 +359,7 @@
         };
       });
     }
-    return { "timeOf": timeOf, "lastChoices": lastChoices, "windowText": windowText, "LiveWindow": LiveWindow, "liveChart": liveChart };
+    return { "timeOf": timeOf, "lastChoices": lastChoices, "bucketOf": bucketOf, "windowText": windowText, "LiveWindow": LiveWindow, "liveChart": liveChart };
   })();
   /* ---- src/drishti_makers-explorer.js ---- */
   __m["src/drishti_makers-explorer.js"] = (function () {
@@ -1242,6 +1246,7 @@
       livePaused: 'Paused',
       liveStale: 'Stale',
       liveBehind: '{count} new',
+      liveBucket: '{width} buckets',
       livePause: 'Pause',
       liveResume: 'Resume',
       liveStaleLine: 'Feed stale. {reason} The line is greyed and not extended; nothing is invented.',

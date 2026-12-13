@@ -95,3 +95,14 @@ test('the chart kind of the makers part is the live chart maker for a chart that
   assert.equal(typeof MAKERS.chart.make, 'function');
   assert.equal(MAKERS.chart.lib, 'drishti-chart-core');
 });
+
+test('the width of a bucket (DataChart.bucketMs, Rachana 1.8): read as milliseconds, none when it is none; the words say it', async () => {
+  const { bucketOf } = await import('../../elements/drishti-views-makers/src/drishti_makers-livechart.js');
+  const { MAKER_WORDS } = await import('../../elements/drishti-views-makers/src/drishti_makers-words.js');
+  assert.equal(bucketOf({ bucketMs: 5000 }), 5000);
+  assert.equal(bucketOf({}), 0);
+  assert.equal(bucketOf({ bucketMs: -1 }), 0);
+  assert.equal(bucketOf({ bucketMs: 'x' }), 0);
+  assert.equal(bucketOf(null), 0);
+  assert.equal(MAKER_WORDS.liveBucket, '{width} buckets');
+});

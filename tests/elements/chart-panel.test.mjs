@@ -207,3 +207,42 @@ test('heatmap without a second field: one row of cells, the figure the shade', (
   assert.deepEqual(a.option.yAxis.data, ['']);
   assert.deepEqual(a.option.series[0].data.map((d) => d.value ? d.value : d), [[0, 0, 10], [1, 0, -4], [2, 0, 7]]);
 });
+
+// ---- Rachana 1.8: a figure's own format, a box's count and outliers ------------------------------------------------------------------------------------
+
+test('K8: each value axis speaks the format of its first figure, a label and the tooltip the series\' own; no format keeps the compact ticks', () => {
+  const FMT = { pct1: 'pct1', amount0: 'amount0' };
+  const e = env({ numFmt: (m) => (m === 'margin' ? FMT.pct1 : m === 'revenue' ? FMT.amount0 : null), fmt: (v, name) => (name ? name + ':' + v : String(v)), compact: (v) => 'c' + v });
+  const rows = [{ m: 'a', revenue: 1200, margin: 0.31, vol: 5 }, { m: 'b', revenue: 900, margin: 0.28, vol: 7 }];
+  const combo = R.panelOption({ type: 'combo', x: 'm', y: [{ field: 'revenue', fmt: 'amount0' }], secondary: [{ field: 'margin', fmt: 'pct1' }], labels: true }, rows, e, { id: 'c' }).option;
+  assert.equal(combo.yAxis[0].axisLabel.formatter(1200), 'amount0:1200');           // the first axis: its first figure's format
+  assert.equal(combo.yAxis[1].axisLabel.formatter(0.3), 'pct1:0.3');                // the second axis: its own
+  const bars = combo.series.find((s) => s.type === 'bar'), line = combo.series.find((s) => s.type === 'line');
+  assert.equal(bars.label.formatter({ dataIndex: 0, value: 1200 }), 'amount0:1200');
+  assert.equal(line.label.formatter({ dataIndex: 0, value: 0.31 }), 'pct1:0.31');
+  const none = R.panelOption({ type: 'bar', x: 'm', y: y('vol') }, rows, e, { id: 'n' }).option;
+  assert.equal(none.yAxis.axisLabel.formatter(5), 'c5');                            // no format named: compact, as before
+});
+
+test('K10: a box names the server\'s outliers and count by field: points beside the box, the count in the tooltip', () => {
+  const rows = [{ g: 'a', lo: 1, q1: 2, md: 3, q3: 4, hi: 5, beyond: [9, 11], n: 40 }, { g: 'b', lo: 2, q1: 3, md: 4, q3: 5, hi: 6, beyond: [], n: 25 }];
+  const d = { type: 'box', x: 'g', y: y('lo', 'q1', 'md', 'q3', 'hi'), outliers: 'beyond', count: 'n' };
+  const built = R.panelOption(d, rows, env(), { id: 'b' });
+  const scatter = built.option.series.find((s) => s.type === 'scatter');
+  assert.deepEqual(scatter.data, [[0, 9], [0, 11]]);
+  const tip = built.option.tooltip.formatter({ seriesType: 'boxplot', dataIndex: 0 });
+  assert.match(tip, /\nn 40$/);
+  assert.match(built.marks.items[1].text, /25 members/);
+  const bare = R.panelOption({ type: 'box', x: 'g', y: y('lo', 'q1', 'md', 'q3', 'hi') }, rows, env(), { id: 'b' });          // none named: no points, no count
+  assert.deepEqual(bare.option.series.find((s) => s.type === 'scatter').data, []);
+  assert.doesNotMatch(bare.option.tooltip.formatter({ seriesType: 'boxplot', dataIndex: 0 }), /\nn /);
+  const only = R.panelOption({ type: 'box', x: 'g', y: y('lo', 'q1', 'md', 'q3', 'hi'), outliers: 'beyond' }, rows, env(), { id: 'b' });   // outliers without a count
+  assert.deepEqual(only.option.series.find((s) => s.type === 'scatter').data, [[0, 9], [0, 11]]);
+});
+
+test('a report box answer still reads its count and outliers from columns 6 and 7', () => {
+  const ans = answer(['g', 'min', 'q1', 'med', 'q3', 'max', 'n', 'out'], [['a', 1, 2, 3, 4, 5, 40, '9, 11']]);
+  const built = R.reportOption({ id: 'v', type: 'box', wells: { axis: ['g'], values: ['med'] } }, ans, env());
+  assert.deepEqual(built.option.series.find((s) => s.type === 'scatter').data, [[0, 9], [0, 11]]);
+  assert.match(built.option.tooltip.formatter({ seriesType: 'boxplot', dataIndex: 0 }), /\nn 40$/);
+});
