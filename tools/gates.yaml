@@ -17,6 +17,20 @@ generators:
   - name: api-docs
     run: python3 tools/docs/elements_api.py --check
 commit:
+  - name: guard-sutra-levels
+    run: guard sutra-levels
+  - name: guard-pins
+    run: guard pins
+  - name: guard-vendor-refs
+    run: guard vendor-refs
+  - name: guard-pack-sha
+    run: guard pack-sha
+  - name: guard-generator-registry
+    run: guard generator-registry
+  - name: guard-leg-commands
+    run: guard leg-commands
+  - name: guard-parse
+    run: guard parse
   - name: license-headers
     run: python3 tools/license_headers.py
   - name: static-tests
