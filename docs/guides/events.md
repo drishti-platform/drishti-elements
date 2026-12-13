@@ -34,7 +34,7 @@ Each library's layer, size and requirements are in [LIBRARIES.md](../LIBRARIES.m
 
 ## AG-UI: an agent turn
 
-[`drishti-events-agui`](../api/drishti-events-agui.md) (a lazy part of the events family, since 4.0.0) reads the AG-UI protocol an agent speaks and shows one turn, token by token.
+[`drishti-events-agui`](../api/drishti-events-agui.md) (a lazy part of the events family) reads the AG-UI protocol an agent speaks and shows one turn, token by token.
 
 - **The codec.** `decodeEvent`, `encodeEvent` and `AguiDecoder` read and write AG-UI's events (run, step, text message, tool call, state snapshot and delta, messages snapshot, custom, raw) as JSON or as a server-sent-events stream cut anywhere; any other type is kept as `unknown` and counted, not an error. `toMessage` and `fromMessage` put an event on the topic `agui.<thread>` with no sequence and no stream, so nothing is replayed.
 - **The turn.** `TurnReducer` keeps one turn: text per message, tool calls (arguments as they stream, then the result), steps, the run's status and one state object that a state snapshot replaces and a state delta patches with JSON Patch. A patch through `__proto__`, `constructor` or `prototype` is refused, and a failed patch changes nothing.

@@ -16,7 +16,7 @@
 
 ## Run compare
 
-[`drishti-tree-compare`](../api/drishti-tree-compare.md) (a lazy part of the tree family, since 4.0.0) draws two runs of spans side by side on one shared axis and window, row against row: `<drishti-spans-compare>`. Two nights of one job line up because each run's times are rebased to its own first start.
+[`drishti-tree-compare`](../api/drishti-tree-compare.md) (a lazy part of the tree family) draws two runs of spans side by side on one shared axis and window, row against row: `<drishti-spans-compare>`. Two nights of one job line up because each run's times are rebased to its own first start.
 
 - **Matching.** The host gives the pairs (`pairs: [{a, b, change}]`), or the rows are matched by span id (`matchById`). A span no pair names is appended as added or removed, never dropped.
 - **Changes are words.** `same`, `changed`, `moved`, `added`, `removed`, or the host's own word (with `changeTones`): each is drawn by its tone (a band across the row), a mark and its word, never by colour alone. A figure the reader may not see makes a restricted delta.
