@@ -21,9 +21,11 @@ import { getValue } from './drishti_columns.js';
 import { PivotState, pivotLocal, serverRequest } from './drishti_pivot.js';
 import { pivotApplyUpdates, mergeAnswer, applyValueFilters } from './drishti_pivot-answer.js';
 import { sortPivotRows, placeColumnTotals } from './drishti_pivot-order.js';
-import { toXlsx } from './drishti_export.js';
 import { rowHeightOf, themeStyle } from './drishti_grid-look.js';
 import { need } from '../../drishti-kernel/src/drishti_index.js';
+
+/** The media type of an Excel workbook (the file the grid's exports hand out). */
+export const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 /** The layouts a grid is drawn in (the visual shell; the model is the same). */
 export const LAYOUTS = Object.freeze(['wells', 'panel', 'terminal']);
@@ -252,10 +254,11 @@ export class GridModelBase {
 
   /**
    * An Excel workbook of the grid as shown.
+   * The first writer (one sheet, stored) of the lazy part drishti-grid-xlsx, loaded on first use.
    * @param {{sheetName: string}} [o]
-   * @returns {Uint8Array}
+   * @returns {Promise<Uint8Array>}
    */
-  exportXlsx(o) { return toXlsx(this.toTable(), o); }
+  async exportXlsx(o) { return (await need('grid.xlsx', 'plain')).toXlsx(this.toTable(), o); }
 
   /**
    * A workbook of the grid as shown, with the second writer (the lazy part drishti-grid-export, loaded on first use): the grid's own sheet

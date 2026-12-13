@@ -21,7 +21,7 @@
   var D = root.Drishti = root.Drishti || {}, E = D.elements = D.elements || {}, libs = E.libs = E.libs || {};
   var cs = typeof document !== 'undefined' && document.currentScript;
   if (!E.base && cs && cs.src) { E.base = cs.src.replace(/[^/]*\/[^/]*(\?.*)?$/, ''); }   /* .../elements/ */
-  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js"};
+  var needs = {"drishti-kernel": "../drishti-kernel/drishti_kernel.js", "drishti-values": "../drishti-values/drishti_values.js", "drishti-grid-model": "../drishti-grid-model/drishti_grid_model.js", "drishti-grid-xlsx": "../drishti-grid-xlsx/drishti_grid_xlsx.js"};
   var lib = function (name) {
     if (libs[name]) { return libs[name]; }
     if (typeof module === 'object' && module && typeof require === 'function' && needs[name]) { return require(needs[name]); }
@@ -51,7 +51,7 @@
   })();
   /* ---- src/drishti_zip.js ---- */
   __m["src/drishti_zip.js"] = (function () {
-    var crc32 = __lib("drishti-grid-model").crc32, zipStore = __lib("drishti-grid-model").zipStore;
+    var crc32 = __lib("drishti-grid-xlsx").crc32, zipStore = __lib("drishti-grid-xlsx").zipStore;
     async function deflateRaw(bytes) {
       if (typeof CompressionStream === 'undefined') { return null; }
       const out = await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
@@ -71,7 +71,8 @@
   __m["src/drishti_workbook.js"] = (function () {
     var escapeHtml = __lib("drishti-kernel").escapeHtml;
     var isoDate = __lib("drishti-values").isoDate;
-    var excelFormat = __lib("drishti-grid-model").excelFormat, zipStore = __lib("drishti-grid-model").zipStore, XLSX_TYPE = __lib("drishti-grid-model").XLSX_TYPE;
+    var XLSX_TYPE = __lib("drishti-grid-model").XLSX_TYPE;
+    var excelFormat = __lib("drishti-grid-xlsx").excelFormat, zipStore = __lib("drishti-grid-xlsx").zipStore;
     var zipEntries = __m["src/drishti_zip.js"].zipEntries;
     const WORKBOOK_TYPE = XLSX_TYPE;
     const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';

@@ -273,7 +273,8 @@
       },
       "needs": [
         "grid.export",
-        "grid.formula"
+        "grid.formula",
+        "grid.xlsx"
       ]
     },
     "drishti-grid-view": {
@@ -533,6 +534,22 @@
         ]
       }
     },
+    "drishti-grid-xlsx": {
+      "title": "The grid's plain Excel writer, moved out of the grid model: one sheet, stored (numbers stay numbers with the column's format, dates are dates, a bold frozen heading row, outline levels), with the zip writer and the Excel number formats the workbook writer of drishti-grid-export builds on; a lazy part loaded by the first Excel export",
+      "summary": "Plain Excel export, the zip writer and Excel formats (a lazy part)",
+      "requires": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-grid-model"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.xlsx": [
+          "plain"
+        ]
+      }
+    },
     "drishti-linked": {
       "title": "Linked and live: one columnar frame per page (views over shared columns), typed selection contexts, the one coordinator that applies the other panels' brushes and asks the server for every figure again, the page clock (as-of follow, fixed or a date), the partial, thinned and stale marks, and the marks drawn as pills with popovers (the linked painter a view takes)",
       "summary": "The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views)",
@@ -615,7 +632,8 @@
       "requires": [
         "drishti-kernel",
         "drishti-values",
-        "drishti-grid-model"
+        "drishti-grid-model",
+        "drishti-grid-xlsx"
       ],
       "css": [],
       "entry": "src/drishti_index.js",

@@ -182,4 +182,3 @@ export function toXlsx(t, o) {
 }
 
 /** The media type of an .xlsx file. */
-export const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
