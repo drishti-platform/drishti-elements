@@ -85,7 +85,7 @@ export function paintReport(body, panel, ctx) {
           if (ix >= 0) { ctx.fire(id, 'point-click', ix); }
         },
         brush: (sel) => ctx.emit('select', { panel: id, field: sel.field, values: sel.values, range: sel.range === true }),
-        geo: () => { const E = doc.defaultView && doc.defaultView.Drishti && doc.defaultView.Drishti.elements, G = E && E.chart_geo; return G ? G.geoHelper({ base: o.mapsBase || E.kernel.staticUrl('vendor/echarts/maps/') }) : null; } });
+        geo: () => { const E = doc.defaultView && doc.defaultView.Drishti && doc.defaultView.Drishti.elements, G = E && E.maps; return G ? G.geoHelper({ base: o.mapsBase || E.kernel.staticUrl('vendor/echarts/maps/') }) : null; } });
       if (handle) { handle.dispose(); handle = null; }
       host.textContent = '';
       handle = spec.type === 'calendar' ? calendar(C, host, spec, o.answer, env) : R.drawReport(host, spec, o.answer, env) || null;

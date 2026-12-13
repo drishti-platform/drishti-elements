@@ -17,6 +17,18 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 4.0.1 (2026-12-12)
+
+**Part of Drishti i10b (2026-12-12).** Elements 4.0.1 is the one pack every product of the release pins; 4.0.0 was never tagged and no pack of it was released.
+
+**Fix: the grid's column names under column groups.** The designer graph (new in 3.9.0) defined its classes with the grid's own prefix, `dg-`, and its style sheet set `.dg-head {display: flex}` for the graph's node heads. On a page that loads both, the grid's two heading rows (the group row and the column-name row, both `.dg-head`) were laid side by side: the column names stood to the right of the groups and the grid was narrower than its host. The graph's classes are `dgn-` now (`dgn-node`, `dgn-edge`, `dgn-head` and the rest); the `data-dg-node` and `data-dg-edge` attributes are unchanged. A page, a theme or a test that styled or selected the graph by its old `dg-` classes follows the rename; no consumer in the platform did. The gallery test asserts that the column names sit under their groups.
+
+**Guard: one class name, one part.** `tests/test_elements_css_unique.py` fails when a class name is defined in the style sheets of two libraries, unless `tests/css_shared_classes.json` lists it with exactly those libraries (a ratchet: a new shared class, a library joining one, or an entry that is no longer shared all fail). The first run found 95 classes in that list, each one family split across the fine libraries (the owner and the library that extends it, a forced-colors twin) or CodeMirror's own; none of them across two families, so the graph was the only accidental collision. A second test keeps the graph off the grid's prefix.
+
+**Test support.** The report bridge of the views tests reads the map helper from `drishti-maps` (`E.maps`), the global of the part that was `chart_geo` before the 3.7 split; the shipped libraries already did.
+
+**Which releases carry the fault.** 3.9.0 (the version that added the graph) was never tagged or released, and 4.0.0 was never tagged. The released packs (3.8.1 in i10a, 3.8.0 in i9f and the older ones) have no designer graph, so none of them has the fault; only development builds from 3.9.0 until this release do (the i10/develop packs of the framework, Rachana, Rūpaka and the GenUI sample, replaced by this one).
+
 ## 4.0.0 (2026-12-12)
 
 **Part of Drishti i10b (2026-12-12).** Elements 4.0.0 is the one pack every product of the release pins (no `-dev` label). The versions that go together are the index repository's `COMPATIBILITY.md`, row `i10b`.
