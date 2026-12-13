@@ -15,7 +15,8 @@
       "entry": "src/drishti_events-worker.js",
       "worker": true,
       "budget": {
-        "js": 2900
+        "js": 3200,
+        "why": "3,122 bytes shipped: 1,148 of source (one import and one call) under the licence header and the generated wrapper; the largest piece is the importScripts prologue that resolves the kernel files from the worker's own address (the 4.0.0 stuck-Connecting fix). Nothing is left to move out, so the budget follows the generated size + 2%"
       }
     }
   },
