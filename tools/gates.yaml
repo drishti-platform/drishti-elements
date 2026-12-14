@@ -53,7 +53,7 @@ merge:
     needs: node
 batch:
   - name: run-tests
-    run: python3 tools/run_tests.py -n 4
+    run: env -u DRISHTI_RACHANA_HOME python3 tools/run_tests.py -n 4   # DRISHTI_RACHANA_HOME (the batch env) would name a Rachana checkout other than the PINNED commit the live-edit tests check out and build
     heavy: slot
   - name: census
     run: python3 tools/elements/census.py check
