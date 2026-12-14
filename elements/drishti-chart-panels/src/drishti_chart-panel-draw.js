@@ -19,10 +19,9 @@
    heatmap and 3D, draws a map with a map helper (the option geo: drishti-chart's geo part, or a host's own) and hands a graph panel to drishti-graph (loaded
    by the host's graph hook: drishti-chart does not import it). One chart that cannot be drawn says so in words and leaves the others.
    Every engine call of a panel chart is in this module. */
-import { panelOption, panelTokens, panelCompact, elementTooltips } from './drishti_chart-panels.js';
+import { need } from '../../drishti-kernel/src/drishti_index.js';
+import { panelOption, panelTokens } from './drishti_chart-panels.js';
 
-const TOKEN = /\{(iso3|iso2|code)\}/;
-const upper = (v) => String(v == null ? '' : v).trim().toUpperCase();
 const panelOf = (el) => { const p = el.closest('.pnl'); return p ? p.getAttribute('data-panel') : null; };
 
 /**
@@ -55,76 +54,6 @@ export function pointOf(kind, d, p) {
   const rec = p.data && (p.data.point || p.data.step || p.data.candle || p.data.event || p.data.cell || p.data.rec);
   if (rec && rec.ev !== undefined && rec.ev !== null) { return Object.assign({ ev: String(rec.ev) }, rec.set ? { set: rec.set } : {}); }
   return null;
-}
-
-/**
- * Draws a map panel with a map helper; resolves with its clickable places and its note.
- * @param {Object} E the engine (echarts)
- * @param {Object} G the map helper (world, region, find, option, codeOf): drishti-chart's geo part (createGeoHelper) or a host's own
- * @param {HTMLElement} el the chart's container
- * @param {Object} d the map panel's data (mode, region, highlight, shade, link, unit; contract 1.1: points, drawn as the helper's bubbles)
- * @param {Object<string, string>} t panelTokens of the view
- * @param {function(Object): void} onLink a clicked place that names an entity ({kind, id})
- * @param {Object[]} chartsOut the engine instances drawn (the map's is added)
- * @returns {Promise<?{places: Array<{name: string, link: Object, text: string}>, note: string}>} null when a later draw replaced this one
- */
-export function drawMap(E, G, el, d, t, onLink, chartsOut) {
-  const isRegion = d.mode === 'region', tick = el.__tick = (el.__tick || 0) + 1;
-  return G.world().then((w) => {
-    const c = isRegion ? G.find(w, d.region) : null;
-    if (isRegion && !c) { throw new Error('unknown country'); }
-    return (isRegion ? G.region(c.iso3) : Promise.resolve(w)).then((geo) => ({ w, geo }));
-  }).then(({ w, geo }) => {
-    if (tick !== el.__tick) { return null; }
-    const link = d.link, shade = d.shade, notes = [];
-    const codeFor = (raw) => { if (isRegion) { return upper(raw); } const f = G.find(w, raw); return f ? f.iso3 : null; };
-    const items = ((shade && shade.items) || []).map((i) => { const k = codeFor(i.code); return k ? { code: k, value: i.value, text: i.text } : null; }).filter(Boolean);
-    const highlight = d.highlight == null ? [] : [codeFor(d.highlight)].filter(Boolean);
-    if (d.highlight != null && !highlight.length) { notes.push('Not on the map: ' + d.highlight); }
-    if (shade && shade.note) { notes.push('Not shaded: ' + shade.note); }
-    if (items.length) { notes.push('Shaded by ' + ((shade && shade.label) || 'value') + (d.unit ? ' (' + d.unit + ')' : '')); }
-    let clickable = null, make = null;
-    if (link) {
-      const tk = TOKEN.exec(link.template);
-      clickable = (link.codes || []).map((x) => (tk && tk[1] === 'iso2' ? codeFor(x) : upper(x))).filter(Boolean);
-      make = (place) => {
-        const rec = isRegion ? { code: place, iso2: null, iso3: geo.iso3 } : G.find(w, place);
-        const v = tk[1] === 'code' ? place : tk[1] === 'iso2' ? rec && rec.iso2 : rec && rec.iso3;
-        return v ? { kind: link.kind, id: link.template.replace(TOKEN, v) } : null;
-      };
-      if (link.note) { notes.push('Nothing to open: ' + link.note); }
-    }
-    const points = Array.isArray(d.points) ? d.points.filter((p) => p && isFinite(Number(p.lat)) && isFinite(Number(p.lon))) : [];
-    const bubbles = points.map((p) => ({ lon: Number(p.lon), lat: Number(p.lat), value: Number(p.value) || 0, name: p.label || '', text: p.text || '' }));
-    if (points.length) { notes.push(points.length + (points.length === 1 ? ' place' : ' places') + ' as bubbles'); }
-    const chart = E.getInstanceByDom(el) || E.init(el, null, { renderer: 'svg' });
-    chart.setOption(elementTooltips(G.option({ level: isRegion ? 'region' : 'world', geo, t, items, highlight, clickable, linked: !!(link && !link.note), bubbles,
-      legend: shade && shade.label, unit: d.unit || (shade && shade.unit) || '', numText: panelCompact, width: el.clientWidth || 800, height: el.clientHeight || 400 })), true);
-    if (!chartsOut.includes(chart)) { chartsOut.push(chart); }
-    el.__places = { make, clickable, points };
-    if (!el.__clicks) {
-      el.__clicks = true;
-      chart.on('click', (p) => {
-        const pl = el.__places;
-        if (p && p.data && p.data.bubble) {                    // a point's bubble opens the point's link, when it has one
-          const hit = pl && pl.points && pl.points.find((x) => (x.label || '') === p.data.name && x.link);
-          if (hit) { onLink(hit.link); }
-          return;
-        }
-        const code = G.codeOf(p);
-        if (code && pl && pl.make && (!pl.clickable || pl.clickable.includes(code))) { const l = pl.make(code); if (l) { onLink(l); } }
-      });
-    }
-    const places = [];
-    if (make) {
-      const names = (code) => { if (isRegion) { const r = geo.by.code[code]; return r ? r.name : code; } const f = w.by.iso3[code]; return f ? f.name : code; };
-      const byCode = {};
-      items.forEach((i) => { byCode[i.code] = i; });
-      clickable.forEach((code) => { const l = make(code); if (l) { places.push({ name: names(code), link: l, text: byCode[code] ? byCode[code].text : '' }); } });
-      places.sort((a, b) => a.name.localeCompare(b.name));
-    }
-    return { places, note: notes.join(' · ') };
-  });
 }
 
 /**
@@ -204,7 +133,7 @@ export class PanelCharts {
       try {
         if (!this.o.geo) { throw new Error('no map helper'); }
         const G = await this.o.geo();
-        const got = await drawMap(E, G, el, data || {}, t, (l) => this.link(l, el), this.all);
+        const got = await (await need('chart.map', 'draw')).drawMap(E, G, el, data || {}, t, (l) => this.link(l, el), this.all);
         if (got && this.o.onPlaces) { this.o.onPlaces(el, got.places, got.note); }
       } catch (e) { this.broken(E, el, data && data.mode === 'region' ? 'No regions available for this country' : 'The map did not load'); }
       return;

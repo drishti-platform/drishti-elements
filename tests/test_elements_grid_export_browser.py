@@ -118,3 +118,35 @@ def test_the_hosts_server_makes_the_file_and_a_phone_gets_it_too(browsers):
             check_workbook(await downloaded(pg, "export-report"))
             assert await pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1")
     browsers.run(go(), timeout=120)
+
+
+def lazy_router():
+    """The router with the page served WITHOUT the two export scripts, so the grid has to load the part itself."""
+    inner = router()
+
+    async def route(r):
+        path = r.request.url[len(ORIGIN):].split("?")[0]
+        if path != PAGE:
+            return await inner(r)
+        html = (STATIC / PAGE[1:]).read_text(encoding="utf-8")
+        for lib in ("grid-xlsx/drishti_grid_xlsx", "grid-export/drishti_grid_export"):
+            html = "\n".join(line for line in html.split("\n") if lib not in line)
+        return await r.fulfill(status=200, body=html, headers={"content-type": TYPES[".html"], **HEADERS})
+    return route
+
+
+def test_the_plain_excel_export_loads_its_own_lazy_part_under_the_csp(browsers):
+    """The plain writer (drishti-grid-xlsx) is a lazy part of its own: it is not on the page until the first plain Excel export, loads from the vendored tree
+    under the page's CSP (script-src 'self'), and the file that comes down is a stored zip of one sheet."""
+    async def go():
+        async with browsers.page(1000, 600, route=lazy_router()) as pg:
+            await opened(pg)
+            assert await pg.evaluate("() => !document.querySelector(\"script[src*='drishti_grid_xlsx']\")"), "not loaded before use"
+            data = await downloaded(pg, "export-xlsx")
+            z = zipfile.ZipFile(io.BytesIO(data))
+            assert z.testzip() is None and all(i.compress_type == zipfile.ZIP_STORED for i in z.infolist())
+            assert len(ElementTree.fromstring(z.read("xl/worksheets/sheet1.xml")).findall(".//m:sheetData/m:row", NS)) >= 2
+            assert await pg.evaluate("() => !!document.querySelector(\"script[src*='drishti_grid_xlsx']\")"), "the part came from a script of the vendored tree"
+            assert pg.errors == [], pg.errors
+            assert await pg.evaluate("window.__csp") == []
+    browsers.run(go(), timeout=120)

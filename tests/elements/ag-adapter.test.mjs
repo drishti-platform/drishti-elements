@@ -20,6 +20,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G_0 from '../../elements/drishti-grid-ag/src/drishti_index.js';
+import '../../elements/drishti-grid-xlsx/src/drishti_index.js';
 import * as G_1 from '../../elements/drishti-grid-model/src/drishti_index.js';
 import * as G_2 from '../../elements/drishti-grid-view/src/drishti_index.js';
 const G = { ...G_0, ...G_1, ...G_2 };
@@ -357,7 +358,7 @@ test('the grid API: transactions, selection, nodes, CSV and Excel, filter and co
   const done = await api.applyTransactionAsync({ update: [{ id: 'N1', desk: 'Equities', region: 'EMEA', mtm: 6 }] });
   assert.equal(done.update[0].data.mtm, 6);
   assert.match(api.getDataAsCsv().split('\r\n')[0], /desk,region,mtm/);
-  const xlsx = api.getDataAsExcel({ sheetName: 'T' });
+  const xlsx = await api.getDataAsExcel({ sheetName: 'T' });
   assert.deepEqual([xlsx[0], xlsx[1]], [0x50, 0x4b]);                                             // a zip
   api.setFilterModel({ desk: { filterType: 'set', values: ['FX'] }, mtm: { filterType: 'number', operator: 'AND', conditions: [{ type: 'inRange', filter: 90, filterTo: 300 }, { type: 'lessThan', filter: 9 }] } });
   assert.deepEqual(api.model.filterModel, { desk: { type: 'set', values: ['FX'] }, mtm: { type: 'number', op: 'between', value: 90, valueTo: 300 } });

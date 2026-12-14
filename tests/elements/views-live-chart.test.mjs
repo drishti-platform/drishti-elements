@@ -18,7 +18,7 @@
    The toolbar and the drawing are tested in a browser (tests/test_views_live_chart_panel_browser.py). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LiveWindow, lastChoices, windowText, MAKERS } from '../../elements/drishti-views-makers/src/drishti_makers.js';
+import { LiveWindow, lastChoices, windowText, bucketOf, MAKER_WORDS, MAKERS } from '../../elements/drishti-views-makers/src/drishti_makers.js';
 
 const at = (s) => '2026-01-15T10:' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') + 'Z';
 const tick = (i, s) => ({ id: 'T-' + i, at: at(s), px: 100 + i });
@@ -94,4 +94,13 @@ test('a stale feed says stale, and the reader\'s pause says paused first; the li
 test('the chart kind of the makers part is the live chart maker for a chart that follows a table with last', () => {
   assert.equal(typeof MAKERS.chart.make, 'function');
   assert.equal(MAKERS.chart.lib, 'drishti-chart-core');
+});
+
+test('the width of a bucket (DataChart.bucketMs, Rachana 1.8): read as milliseconds, none when it is none; the words say it', async () => {
+  assert.equal(bucketOf({ bucketMs: 5000 }), 5000);
+  assert.equal(bucketOf({}), 0);
+  assert.equal(bucketOf({ bucketMs: -1 }), 0);
+  assert.equal(bucketOf({ bucketMs: 'x' }), 0);
+  assert.equal(bucketOf(null), 0);
+  assert.equal(MAKER_WORDS.liveBucket, '{width} buckets');
 });

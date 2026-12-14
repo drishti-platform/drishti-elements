@@ -30,10 +30,10 @@ Use it to paint a whole screen from a ViewModel that a server wrote: the painter
 | [`drishti-views-spec`](../api/drishti-views-spec.md) | The contract of views: schema, validator and builders (no DOM) |
 | [`drishti-views-board`](../api/drishti-views-board.md) | Board: cards in columns and lanes |
 | [`drishti-views-dense`](../api/drishti-views-dense.md) | Dense screens: tiles, a line or chips |
-| [`drishti-views-makers`](../api/drishti-views-makers.md) | Makers: pivot, drill and the painters of the dataset and flow kinds |
+| [`drishti-views-makers`](../api/drishti-views-makers.md) | Makers: drill and the painters of the dataset and flow kinds |
 | [`drishti-views-overlays`](../api/drishti-views-overlays.md) | Overlays: dialogs, drawers, the form answer, menus |
 | [`drishti-views-pages`](../api/drishti-views-pages.md) | Page kinds: group, prose, image, alert, row actions and the submit bar |
-| [`drishti-views-tabletools`](../api/drishti-views-tabletools.md) | Table tools: the table as a tree, the column menu |
+| [`drishti-views-tabletools`](../api/drishti-views-tabletools.md) | Table tools: the table as a tree, the column menu, the pivot |
 | [`drishti-views-threads`](../api/drishti-views-threads.md) | Threads: a discussion over a dataset |
 
 Each library's layer, size and requirements are in [LIBRARIES.md](../LIBRARIES.md); every public name, with its words, is on the library's page and in the [searchable reference](../../gallery/drishti_reference.html).

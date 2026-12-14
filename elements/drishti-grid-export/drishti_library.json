@@ -5,7 +5,8 @@
   "requires": [
     "drishti-kernel",
     "drishti-values",
-    "drishti-grid-model"
+    "drishti-grid-model",
+    "drishti-grid-xlsx"
   ],
   "css": [],
   "budget": {

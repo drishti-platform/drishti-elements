@@ -229,7 +229,7 @@
   },
   "dom": "f980ed98748c8f18296e384f4c2560633901e05f5637d527a7644064167aed13",
   "nodes": 905,
-  "style": "6e42928860ac87d3875e2d444bd0fffba9877cf7db454d8cb2bfb4944f674af5",
+  "style": "1e3690bb77d95459634b17e16f55386f89de44ac5ce30c5a3ffbb5dff4b13308",
   "tags": {
    "aside": 6,
    "b": 6,
@@ -408,7 +408,7 @@
   }
  },
  "gallery:designer-kit:docs:examples": {
-  "box": "1e1a47ae4d9df13adf2a075102a46f0991a74fc87b0af930dfb535ae6ab59b49",
+  "box": "ab6dc30faa79421f86dd959b7884aa3950b366cd712e2bbe91a4e150b4b2cafb",
   "classes": {
    "CodeMirror": 3,
    "CodeMirror-code": 3,
@@ -643,7 +643,7 @@
   },
   "dom": "ce465057acdcb4d5150538889d2e228efddb98573ade6c3336615943226909b1",
   "nodes": 1675,
-  "style": "42402bb23a72023a734cb4812e798df693b9a5debcd2937320302c303a1fc966",
+  "style": "560fc523f76ca0d3adbc36bd000a1642e2818f8d14f5f5268151b134b8d6965d",
   "tags": {
    "article": 3,
    "aside": 16,
@@ -974,7 +974,7 @@
   },
   "dom": "16ab123c7d55d94aa76bd1890497a1545338ef74f6ca975c534f3c4809c17b97",
   "nodes": 992,
-  "style": "03670b1e47dd8374dc5eaaa50e48937142f1e4d09fafde40d2243ebfaf31fa68",
+  "style": "0b50eb8b336cd7d6e9e7e65bd90979a858b886409e3219623b76075dc715a5bd",
   "tags": {
    "aside": 6,
    "b": 7,

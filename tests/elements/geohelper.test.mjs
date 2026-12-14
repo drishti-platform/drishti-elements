@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createGeoHelper, geoHelper, buildGeoOption } from '../../elements/drishti-maps/src/drishti_index.js';
-import { drawMap } from '../../elements/drishti-chart-panels/src/drishti_chart-panel-draw.js';
+import { drawMap } from '../../elements/drishti-chart-map/src/drishti_index.js';
 
 const MAPS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'vendor', 'echarts', 'maps') + path.sep;
 const read = (u) => Promise.resolve(JSON.parse(fs.readFileSync(u, 'utf8')));
@@ -141,4 +141,28 @@ test('drawMap draws a view map panel with the helper: world and region modes, li
   await drawMap(engine, G, el, { mode: 'region', region: 'Canada', shade: { label: 'Orders', items: [{ code: 'CA-ON', value: 4 }] } }, {}, () => {}, out);
   assert.equal(set.geo.map, 'drishti-geo-CAN');
   await assert.rejects(drawMap(engine, G, el, { mode: 'region', region: 'Atlantis' }, {}, () => {}, out), /unknown country/);
+});
+
+test('drill (Rachana 1.8): a click on a shaded country zooms to its regions, a crumb leads back, the reader\'s zoom is never a key', async () => {
+  const E = fakeEngine(), G = helper(E);
+  let set = null, clicks = null;
+  const chart = { setOption: (o) => { set = o; }, on: (n, f) => { clicks = f; } };
+  const engine = { getInstanceByDom: () => chart, init: () => chart };
+  const el = { clientWidth: 600, clientHeight: 300 }, out = [], opened = [];
+  const data = { mode: 'world', drill: true, shade: { label: 'Orders', items: [{ code: 'USA', value: 4 }, { code: 'DEU', value: 2 }] },
+    link: { kind: 'country', template: 'country/{iso3}', codes: ['USA', 'DEU'] } };
+  await drawMap(engine, G, el, data, {}, (l) => opened.push(l), out);
+  assert.equal(set.geo.map, 'drishti-geo-world');
+  clicks({ seriesType: 'map', name: 'USA' });                                   // a shaded country: zoom, not the link
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(el.__drill, 'USA');
+  assert.equal(set.geo.map, 'drishti-geo-USA', 'its regions');
+  assert.deepEqual(opened, [], 'the click zoomed; it opened nothing');
+  await drawMap(engine, G, el, Object.assign({}, data, { drill: false }), {}, () => {}, out);   // a view without drill forgets the zoom
+  assert.equal(el.__drill, null);
+  assert.equal(set.geo.map, 'drishti-geo-world');
+  const plain = Object.assign({}, data); delete plain.drill;
+  await drawMap(engine, G, el, plain, {}, (l) => opened.push(l), out);          // without drill the click opens the link, as before
+  clicks({ seriesType: 'map', name: 'DEU' });
+  assert.deepEqual(opened, [{ kind: 'country', id: 'country/DEU' }]);
 });

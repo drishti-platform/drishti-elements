@@ -26,7 +26,8 @@ import * as G_2 from '../../elements/drishti-grid-model/src/drishti_index.js';
 import * as G_3 from '../../elements/drishti-grid-view/src/drishti_index.js';
 import * as G_4 from '../../elements/drishti-tables/src/drishti_index.js';
 import * as G_5 from '../../elements/drishti-grid-window/src/drishti_index.js';
-const G = { ...G_0, ...G_1, ...G_2, ...G_3, ...G_4, ...G_5 };
+import * as G_6 from '../../elements/drishti-grid-xlsx/src/drishti_index.js';
+const G = { ...G_0, ...G_1, ...G_2, ...G_3, ...G_4, ...G_5, ...G_6 };
 import * as C_0 from '../../elements/drishti-app/src/drishti_index.js';
 import * as C_1 from '../../elements/drishti-kernel/src/drishti_index.js';
 import * as C_2 from '../../elements/drishti-keys/src/drishti_index.js';
@@ -424,7 +425,7 @@ test('the grid model: grid and pivot on one model, keys, copy, range figures, th
   const ctx = g.cellContext(0, 1);
   assert.equal(ctx.kind, 'pivot');
   assert.ok(ctx.coords.DESK && ctx.coords.CCY);
-  const xlsx = g.exportXlsx();
+  const xlsx = await g.exportXlsx();
   assert.ok(xlsx.length > 1000);
   g.setDensity('comfortable');
   assert.equal(g.viewport.rowHeight, 36);
@@ -487,7 +488,7 @@ test('the keys: arrows, edges, pages, tab wraps, groups open and close, explain 
 });
 
 test('the bundle is the modules and finds drishti-core', () => {
-  const libs = ['tables', 'grid-model', 'grid-window', 'grid-view', 'grid-ag', 'grid-live'];
+  const libs = ['tables', 'grid-model', 'grid-window', 'grid-view', 'grid-ag', 'grid-live', 'grid-xlsx'];
   const b = Object.assign({}, ...libs.map((n) => require('../../elements/drishti-' + n + '/drishti_' + n.replace(/-/g, '_') + '.js')));
   assert.deepEqual(Object.keys(b).filter((k) => k !== 'library' && k !== 'version').sort(), Object.keys(G).sort());
   const g = b.createGridModel({ columns: [{ field: 'A', type: 'number', format: 'amount2' }], rows: [{ A: -1.005 }] });

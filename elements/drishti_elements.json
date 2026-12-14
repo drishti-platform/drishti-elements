@@ -1,5 +1,5 @@
 {
-  "elements": "4.0.0",
+  "elements": "4.0.1",
   "about": "Drishti Elements: reusable JavaScript libraries. Each library: ES modules under src/ and one bundled file written by tools/elements/build.py. css and scripts (a vendored engine) paths are relative to the root of the release tree; module: the host's own grouping of libraries (a host may allow only some modules); assets: folders under that root a library reads at run time (map shapes, the code editor's engine), shipped with it by the distribution (tools/elements/dist.py); workers: hand-written module-worker files beside a library's bundle (not generated: a page starts them by address), shipped by the distribution next to the bundle.",
   "libraries": {
     "drishti-app": {
@@ -273,7 +273,8 @@
       },
       "needs": [
         "grid.export",
-        "grid.formula"
+        "grid.formula",
+        "grid.xlsx"
       ]
     },
     "drishti-grid-view": {
@@ -533,6 +534,22 @@
         ]
       }
     },
+    "drishti-grid-xlsx": {
+      "title": "The grid's plain Excel writer, moved out of the grid model: one sheet, stored (numbers stay numbers with the column's format, dates are dates, a bold frozen heading row, outline levels), with the zip writer and the Excel number formats the workbook writer of drishti-grid-export builds on; a lazy part loaded by the first Excel export",
+      "summary": "Plain Excel export, the zip writer and Excel formats (a lazy part)",
+      "requires": [
+        "drishti-kernel",
+        "drishti-values",
+        "drishti-grid-model"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "grid.xlsx": [
+          "plain"
+        ]
+      }
+    },
     "drishti-linked": {
       "title": "Linked and live: one columnar frame per page (views over shared columns), typed selection contexts, the one coordinator that applies the other panels' brushes and asks the server for every figure again, the page clock (as-of follow, fixed or a date), the partial, thinned and stale marks, and the marks drawn as pills with popovers (the linked painter a view takes)",
       "summary": "The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views)",
@@ -615,7 +632,8 @@
       "requires": [
         "drishti-kernel",
         "drishti-values",
-        "drishti-grid-model"
+        "drishti-grid-model",
+        "drishti-grid-xlsx"
       ],
       "css": [],
       "entry": "src/drishti_index.js",
@@ -682,7 +700,10 @@
         "drishti-values",
         "drishti-visual"
       ],
-      "css": []
+      "css": [],
+      "needs": [
+        "chart.map"
+      ]
     },
     "drishti-chart-report": {
       "title": "A report page's visuals: the charts of a report drawn from the server's answers, the map visual, the sparkline under a card's figure, the option charts a host gives, and the option of Chart any table. Loaded on demand",
@@ -799,6 +820,21 @@
       "assets": [
         "vendor/echarts/maps/"
       ]
+    },
+    "drishti-chart-map": {
+      "title": "The painter's map panel, moved out of the chart panels: drawMap draws a map panel with a map helper (world and region modes, shading, links, bubbles, drill with a crumb back to the world); a lazy part loaded by the first map panel",
+      "summary": "The map panel of the painter's charts (a lazy part)",
+      "requires": [
+        "drishti-kernel",
+        "drishti-chart-panels"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "chart.map": [
+          "draw"
+        ]
+      }
     },
     "drishti-graph-core": {
       "title": "The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel",
@@ -1143,8 +1179,8 @@
       }
     },
     "drishti-views-makers": {
-      "title": "The pivot kind, the drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board)",
-      "summary": "Makers: pivot, drill and the painters of the dataset and flow kinds",
+      "title": "The drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board)",
+      "summary": "Makers: drill and the painters of the dataset and flow kinds",
       "entry": "src/drishti_makers.js",
       "requires": [
         "drishti-kernel",
@@ -1212,11 +1248,12 @@
       }
     },
     "drishti-views-tabletools": {
-      "title": "The host's tableTools: a table with children drawn as drishti-tree's tree grid or org chart, and a table's column menu (sort, hide, pin)",
-      "summary": "Table tools: the table as a tree, the column menu",
+      "title": "The host's tableTools: a table with children drawn as drishti-tree's tree grid or org chart, a table's column menu (sort, hide, pin), and the pivot kind (the matrix the server lays out)",
+      "summary": "Table tools: the table as a tree, the column menu, the pivot",
       "entry": "src/drishti_tabletools.js",
       "requires": [
         "drishti-kernel",
+        "drishti-values",
         "drishti-views-core",
         "drishti-views-kinds"
       ],

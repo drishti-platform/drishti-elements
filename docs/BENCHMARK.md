@@ -19,11 +19,11 @@ The one benchmark document of Drishti Elements: the method, the machine and ever
 
 ## Grid
 
-**Method.** `tools/bench/gen_rows.mjs` writes the same seeded rows for every run and every grid (20 columns: 4 low-cardinality text, 2 ids, 3 dates, 10 numbers of which two hold nulls, 1 boolean; 100,000 and 1,000,000 rows as an Arrow file, 100,000 also as JSON). The page `elements/drishti-grid/drishti_bench.html` builds a grid through the public `Grid` API only and `tools/bench/grid_bench.py` drives it with Playwright and the pinned Chromium, one page at a time. First paint is the median of three fresh pages; every other step runs five times and reports the median, in milliseconds and as a ratio to a calibration loop run in the same page (a fixed amount of plain arithmetic, about 40 ms on the machine below), so a slower machine moves the milliseconds and not the ratios. A step is the call to the rows redrawn, two animation frames after the work, so a figure under 70 ms is one or two frames. Scroll is scripted: 24 rows a frame for 2.5 s down, then 2.5 s across; "fast" is 150 rows a frame; frame times come from `requestAnimationFrame`. Memory is Chromium's JS heap after a forced collection; the Arrow bytes (136 MB at 1,000,000 rows) live outside the JS heap and are not in that figure. Both grids are given the same rows: row views over the Arrow columns, as `arrowSource` gives them (`rows=views`).
+**Method.** `tools/bench/gen_rows.mjs` writes the same seeded rows for every run and every grid (20 columns: 4 low-cardinality text, 2 ids, 3 dates, 10 numbers of which two hold nulls, 1 boolean; 100,000 and 1,000,000 rows as an Arrow file, 100,000 also as JSON). The page `elements/drishti-grid-view/drishti_bench.html` builds a grid through the public `Grid` API only and `tools/bench/grid_bench.py` drives it with Playwright and the pinned Chromium, one page at a time. First paint is the median of three fresh pages; every other step runs five times and reports the median, in milliseconds and as a ratio to a calibration loop run in the same page (a fixed amount of plain arithmetic, about 40 ms on the machine below), so a slower machine moves the milliseconds and not the ratios. A step is the call to the rows redrawn, two animation frames after the work, so a figure under 70 ms is one or two frames. Scroll is scripted: 24 rows a frame for 2.5 s down, then 2.5 s across; "fast" is 150 rows a frame; frame times come from `requestAnimationFrame`. Memory is Chromium's JS heap after a forced collection; the Arrow bytes (136 MB at 1,000,000 rows) live outside the JS heap and are not in that figure. Both grids are given the same rows: row views over the Arrow columns, as `arrowSource` gives them (`rows=views`).
 
 **Machine.** 24 CPUs, 61 GB, Chromium 156.0.8078.4, run alone on the machine (no drill, one run at a time through `heavy.sh`).
 
-**Comparison.** AG Grid Community 36.3.0 (licence MIT), downloaded once for this benchmark into `~/drishti-bench-scratch/elements-grid-bench/third-party/` and used only there: it is outside every repository, never vendored, committed or shipped, and no test that gates uses it. The runner loads it only when `--against <folder>` is given. Community has no row grouping, pivot or set filter, so those cells say n/a. AG Grid Enterprise is under a commercial licence and is not benchmarked. The figures stay internal.
+**Comparison.** AG Grid Community 36.3.0 (licence MIT), downloaded once for this benchmark into a folder outside the repository and used only there: it is outside every repository, never vendored, committed or shipped, and no test that gates uses it. The runner loads it only when `--against <folder>` is given. Community has no row grouping, pivot or set filter, so those cells say n/a. AG Grid Enterprise is under a commercial licence and is not benchmarked. The figures stay internal.
 
 ### Baseline: Elements 3.6.0
 
@@ -77,14 +77,14 @@ The one benchmark document of Drishti Elements: the method, the machine and ever
 
 **Reading the baseline.** At 100,000 rows both grids hold 60 frames a second at a steady scroll; Drishti's sorts and filters are well under AG Grid Community's (a two-word quick filter is the exception: 413 ms against 328 ms). At 1,000,000 rows Drishti sorts in under a second (AG Grid Community: 1.7 to 8.8 s) and filters a number or a text in about 0.2 s, but a set filter (1.6 s), a two-word quick filter (3.1 s), grouping three levels (5.6 s) and a pivot (2.7 s) are the figures the track sets out to lower (E04 to E11). The body is cleared and drawn again on every paint, which shows as 5% of frames over budget at a steady scroll and 32% at 100,000 rows on a fast fling (E03).
 
-The raw results (every repeat, the memory after every step) are kept with the data in `~/drishti-bench-scratch/elements-grid-bench/results/`; none is committed. Run it again with:
+The raw results (every repeat, the memory after every step) are kept with the data in a results folder beside the data; none is committed. Run it again with:
 
 ```
 node tools/bench/gen_rows.mjs <data folder> 100000 1000000
 python3 tools/bench/grid_bench.py --sizes 100000,1000000 --out <results>.json [--against <AG Grid Community folder>] [--root <older tree>]
 ```
 
-(`DRISHTI_BENCH_DATA` names the data folder; a 1,000,000-row run holds over 1 GB in the page: start it through `~/.cache/drishti-lanes/heavy.sh`, never during a drill; the runner refuses to start while `i9d-drill` or `i9d-rehearsal` is active.)
+(`DRISHTI_BENCH_DATA` names the data folder; a 1,000,000-row run holds over 1 GB in the page: run it on its own, not beside other heavy work.)
 
 ### After E03 (the recycled body) and E04 (the columnar row model)
 
@@ -127,9 +127,8 @@ Each step's ratio uses a calibration measured around that step. The machine is s
 
 What the tests (not the runner) show on the benchmark page's synthetic data, which any machine can make (`?synthetic=1`, 20 columns from typed arrays):
 
-* **A sort does not block the page.** At 1,000,000 rows with the data worker, a sort of a number column, a sort of a text column, a numeric filter and a two-level grouping each leave no gap between two animation frames longer than 50 ms times the machine's calibration ratio (`tests/test_elements_grid_scale_browser.py`, the third test; the same steps on the page's thread are the old behaviour).
+* **A sort does not block the page.** At 1,000,000 rows with the data worker, a sort of a number column, a sort of a text column, a numeric filter and a two-level grouping each leave no gap between two animation frames longer than 50 ms times the machine's calibration ratio (`tests/test_elements_grid_scale_browser.py`, the third test; the same steps on the page's thread block it).
 * **Same answers with the worker on and off.** At 200,000 rows a sort, a filter, a quick filter, a two-level grouping and an expanded grouping give the same rows and the same counts and figures in the worker and on the page (the Node suite also compares both with the client model, group figures to the bit).
 * **First rows before the last batch.** A throttled stream of 30,000 rows in 60 chunks draws its first rows after a handful of chunks and the grid scrolls to row 200 while it loads.
 
-The runner's 100,000 and 1,000,000 row runs of the worker form (`--rows columnar`) against the 3.6.0 baseline above are **not recorded here yet**: the owner put the i9e drill first and the machine is shared, so they follow it (one heavy run at a time, through `heavy.sh`, the calibration ratio beside every figure).
 

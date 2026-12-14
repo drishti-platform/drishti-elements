@@ -1,6 +1,6 @@
 {
  "gallery:server-tree:docs:a11y": {
-  "box": "c3f604391f2515c504bdb262463e8cda0f4099eaf6cad669fbe9b893873f282a",
+  "box": "c34d910c89ecc7cc127097ab4324c3bc18aee868197d9151a0149604f2b0794f",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -108,7 +108,7 @@
   },
   "dom": "a4e8bee47140b70a205b685c1294ceee419acc8ce31ef3848c5d387ab219b03c",
   "nodes": 783,
-  "style": "008fa02fb833c4f0e6a4ea48a58c3992b6ddeeaadbdd6b992136e215470302a0",
+  "style": "7375baf011e6bfd5522ff6df32ac24f70a9d250a79538e3b76630ff19d09405e",
   "tags": {
    "aside": 2,
    "button": 147,
@@ -292,7 +292,7 @@
   }
  },
  "gallery:server-tree:docs:examples": {
-  "box": "ebe8a670f84d3708238492fb314a64345153a161ef9740cfdfa153120be14956",
+  "box": "37266ed3de976d553584cea9a418e21b2d5b37e81f186f1a86edbbbdfd5f266f",
   "classes": {
    "dg": 2,
    "dg-add": 8,
@@ -401,7 +401,7 @@
   },
   "dom": "c646def393333c46223b49859187fbf6c0f240474aee82732f9a2fae89cfcfcf",
   "nodes": 969,
-  "style": "5ff282f52dbc505c3abd21fbcb9fbb6ee984b6272fc38f6ed8f1fb7daee9414a",
+  "style": "072f66f95bcec694b0e7c2ce72ad4d4c8aebf277f142c32494e7042402a45c6e",
   "tags": {
    "article": 2,
    "aside": 3,
@@ -426,7 +426,7 @@
   }
  },
  "gallery:server-tree:docs:page": {
-  "box": "554963a4cff7fe77bf3a66fb6c4d704c86aa970c3319ff01e701f4b173f5b6ea",
+  "box": "09c88dd591ce87becda849f4bcb1236c2c16df9bb87c4280c3bf6c15a56671c5",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -574,7 +574,7 @@
   },
   "dom": "2fbd16d54697430686dfc8f820b9c35bde36baae1c89315a80692e6e6ee9ec4e",
   "nodes": 45445,
-  "style": "7db4d9533a1b4c1ba51a0627e00257aac89f98dd9569d257833bafef6944c8b8",
+  "style": "1c4c39feff2a351f212e0fb74fbf44413ed08ce6946da2cc1cf871be2dd2ff4f",
   "tags": {
    "aside": 2,
    "button": 144,
@@ -676,7 +676,7 @@
   }
  },
  "gallery:server-tree:playground": {
-  "box": "51f582aefe50f342ffadca3fdd77ec7d8fcf2dd86d5ab6ab2ae803dd7ce4660b",
+  "box": "f6e0fd24472582a877b8ce90a122ddbebbe0fa2bc33dd50cca2a177c0de435b2",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -805,7 +805,7 @@
   },
   "dom": "bc4e20501b853e3d81b62181d7db0a348f0b5ca8f4ef583645232173a2807a01",
   "nodes": 1323,
-  "style": "4ce43987e3bca00cb2184c5314f2cc5b5403b58d9b2a2d33d8458f606c82e7e1",
+  "style": "5a0dea6b0678b95c512e2718c4dbc93f01771363b29954b56d70b7b620cb982d",
   "tags": {
    "aside": 2,
    "b": 3,

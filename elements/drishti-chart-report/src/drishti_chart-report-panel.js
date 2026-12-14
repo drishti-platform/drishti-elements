@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The ONE option builder of a ViewModel chart panel (contract 1.7, Rachana SPEC 2.15.8): a DataChart's type, fields and keys, read with the rows of its
+/* The ONE option builder of a ViewModel chart panel (contract 1.7, Rachana SPEC 2.15.8; a box's count and outliers, contract 1.8, SPEC 2.16.3): a DataChart's type, fields and keys, read with the rows of its
    dataset, become the visual and the answer the report part's reportOption draws. DataChart (drishti-views) and a report visual are therefore drawn by the
    same code: the same stacks, second axis, small multiples, highlight over the faded whole, colours by the server's tone and fade of what is not selected.
    Every figure, tone word and flag is a field of the rows (the server wrote it); this module only arranges them (a column per field, a row per row) and
@@ -70,7 +70,7 @@ function reportType(d) {
 
 /**
  * The visual and the answer of a chart panel.
- * @param {Object} d the panel's data (DataChart: type, x, y, by, stack, horizontal, xLabel, yLabel, secondary, split, highlight, toneBy, selected)
+ * @param {Object} d the panel's data (DataChart: type, x, y, by, stack, horizontal, xLabel, yLabel, secondary, split, highlight, toneBy, selected, count, outliers)
  * @param {Object[]} rows the rows to draw (already combined per x, by and split when the panel says agg)
  * @param {{id: string, title: string}} [o]
  * @returns {{spec: Object, res: Object, selected: ?{visual: string, values: string[]}}}
@@ -80,6 +80,7 @@ export function panelVisual(d, rows, o) {
   const type = d.type || 'bar', y = list(d.y).map(field).filter(Boolean), second = list(d.secondary).map(field).filter(Boolean);
   const values = type === 'box' ? [y[2] || y[0]] : type === 'funnel' || type === 'calendar' ? y.slice(0, 1) : y;
   const wells = { axis: d.x ? [d.x] : [], legend: d.by && type !== 'funnel' ? [d.by] : [], values, split: d.split ? [d.split] : [], secondary: type === 'combo' ? second : [] };
+  if (type === 'box') { Object.assign(wells, d.count ? { count: [d.count] } : {}, d.outliers ? { outliers: [d.outliers] } : {}); }
   if (type === 'scatter') { Object.assign(wells, { x: d.x ? [d.x] : [], y: y.slice(0, 1), details: [], size: y[1] ? [y[1]] : [] }); }
   const held = [];                                                    // a histogram's figure the viewer may not see: the note says so (the rows hold no number)
   if (type === 'histogram') { if (rows.length && rows.every((r) => isMasked(r[y[0]]))) { held.push(rows[0][y[0]]); } rows = histogramRows(rows, y[0], d.bins); }
@@ -88,6 +89,7 @@ export function panelVisual(d, rows, o) {
   [d.x, d.by, d.split].forEach(add);
   (type === 'box' ? y.slice(0, 5) : type === 'histogram' ? ['bin', 'count', 'from', 'to'].concat(values) : values.concat(wells.secondary)).forEach(add);
   if (type === 'scatter') { wells.size.forEach(add); }
+  if (type === 'box') { [d.count, d.outliers].forEach(add); }          // Rachana 1.8 (SPEC 2.16.3): the server's count and list of outliers, by field
   [d.highlight, d.toneBy, d.selected].forEach(add);
   const at = (n) => names.indexOf(n);
   const masked = new Set(), reasons = {};

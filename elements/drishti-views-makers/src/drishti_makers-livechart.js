@@ -49,6 +49,16 @@ export function lastChoices(d) {
   return { choices: choices, def: choices.indexOf(l.defaultMs) >= 0 ? l.defaultMs : choices[0] };
 }
 
+/**
+ * The width of a time bucket a chart panel asks for (DataChart.bucketMs, Rachana 1.8, SPEC 2.16.4), or 0. The SERVER buckets the time x and combines the rows of a
+ * bucket with the panel's agg on every re-ask: the painter asks with the width and never adds up.
+ * @param {Object} d the panel's data
+ * @returns {number} milliseconds
+ */
+export function bucketOf(d) {
+  return d && typeof d.bucketMs === 'number' && isFinite(d.bucketMs) && d.bucketMs > 0 ? d.bucketMs : 0;
+}
+
 /** A window as the chip says it: 30000 is 30s, 60000 is 1m, 3600000 is 1h. */
 export function windowText(ms) {
   if (ms % 3600000 === 0) { return ms / 3600000 + 'h'; }
@@ -143,7 +153,8 @@ export function liveChart(C, box, panel, ds, ctx) {
   const pz = tbtn(doc, { cls: 'dv-live-pause', attrs: { 'aria-pressed': 'false' } });
   const st = h(doc, 'span', { cls: 'dv-chip dv-live-status', attrs: { role: 'status', 'aria-live': 'polite' } });
   const banner = h(doc, 'p', { cls: 'dv-live-stale dv-hide', attrs: { role: 'status' } });
-  [st, h(doc, 'span', { cls: 'dv-live-gap' }), chips, pz].forEach((e) => bar.appendChild(e));
+  const bw = h(doc, 'span', { cls: 'dv-chip dv-live-bucket', text: bucketOf(d) ? say(ctx.messages, 'liveBucket', { width: windowText(bucketOf(d)) }) : '' });
+  [st].concat(bucketOf(d) ? [bw] : [], [h(doc, 'span', { cls: 'dv-live-gap' }), chips, pz]).forEach((e) => bar.appendChild(e));
   box.parentNode.insertBefore(bar, box);
   box.parentNode.insertBefore(banner, box);
   let chart = null, live = null, gone = false, timer = null, lastApply = 0, queued = [], dirty = false, schemaTimer = null;
@@ -184,7 +195,7 @@ export function liveChart(C, box, panel, ds, ctx) {
     const r = win.apply(p);
     if (!win.paused) { if (r.rebuild) { dirty = true; } else { queued = queued.concat(r.added); } want(); } else { paintBar(); }
   };
-  const query = Object.assign({ limit: size, sort: [{ col: d.x, dir: 'desc' }] }, ref.filter ? { filter: ref.filter } : {});
+  const query = Object.assign({ limit: size, sort: [{ col: d.x, dir: 'desc' }] }, ref.filter ? { filter: ref.filter } : {}, bucketOf(d) ? { bucket: { x: d.x, ms: bucketOf(d) } } : {});   // the server buckets (SPEC 2.16.4)
   let follow = null;
   const read = () => t.page(query).then((page) => {
     if (gone) { return null; }

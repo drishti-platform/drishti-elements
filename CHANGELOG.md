@@ -17,9 +17,36 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## Unreleased (i11a)
+
+- **`tools/gates.yaml` (the gate list of this repository).** The generators with their `--check` lines, the tier-0 commit checks, the guards, and the merge and batch commands the gates and the drill chain run, in one file read by `quick.py` of the index repository (`python3 quick.py commit`, `merge`, `batch`, `doctor`, `list`). No suite is new; the file only names them.
+**Painter keys (i11a A3b; Rachana language 1.8 and ViewModel contract 1.8).**
+
+- **A figure with its own format (K8).** The chart report part writes each value axis' ticks in the format of that axis' first figure and a mark's label in its series' own (`Measure.fmt`; the combo's second axis its own); a figure with no format keeps the compact ticks and labels.
+- **`Map.drill` (K9).** `drawMap` zooms to a clicked shaded country (its regions) and draws a crumb back to the world (`dv-map-crumb`); the zoom is the reader's state. A map that does not take `on:` keeps its link on a click when `drill` is off; with it the places list still opens a link.
+- **`DataChart.outliers` and `DataChart.count` (K10).** A chart panel of type `box` names the server's outlier list and member count by field (`wells.count`, `wells.outliers` of the visual); a report answer's columns 6 and 7 read as before.
+- **`DataChart.bucketMs` (K11).** A live chart panel asks the table with `bucket: { x, ms }` and says the width in a chip (`liveBucket`); nothing is added up in the browser.
+- The pinned ViewModel schema is the 1.8 one.
+
+**Budgets back under their size, by moving code, not by raising a number (no behaviour change).** The pivot kind (the matrix the server lays out) moved out of drishti-views-makers into the lazy part drishti-views-tabletools: `lazyKind` asks the `tabletools` part for it, so a page loads it only when it has a pivot, and it loads under the same CSP and from the same vendored tree as before (a part is a library). drishti-views-makers 94,774 -> 81,829 bytes, its budget 95,600 -> 84,000; drishti-views-tabletools 10,227 -> 23,218 bytes, its budget 11,000 -> 24,000 (it now requires drishti-values). The makers part no longer exports `pivot`; the tabletools part does. The events worker part `drishti_events-worker.js` is 3,122 bytes of generated wrapper around 1,148 of source, with nothing left to move out: its budget is 3,200 with the reason beside it in its manifest; a new static test (`tests/test_elements_worker_paths.py`) checks that the files its `importScripts` prologue names exist beside it and are the library's requirements in order.
+
+- **The map panel is a lazy part of its own (chart-panels split, i11).** `drawMap` and the crumb of a drilled map moved out of drishti-chart-panels into the new lazy part **drishti-chart-map** (point `chart.map`; budget 8,780, built 8,696), which `PanelCharts` loads when the first map panel is drawn. drishti-chart-panels 41,488 -> 35,366 bytes, its budget 40,000 -> 35,700: a page with no map panel no longer carries the map code. `drawMap` is exported by drishti-chart-map instead of drishti-chart-panels (same signature; it already returned a promise); `PanelCharts` draws a map as before. A page that loads the libraries by script tags (not by the kernel's loader) adds `drishti_chart_map.js` after `drishti_chart_panels.js` when it draws maps.
+- **The plain Excel writer is a lazy part of its own (grid-model split, i11).** `drishti_export.js` (the one-sheet stored writer `toXlsx`, the zip writer `crc32` and `zipStore`, and `excelFormat`) moved out of drishti-grid-model into the new lazy part **drishti-grid-xlsx** (point `grid.xlsx`; budget 14,500, built 14,364), which drishti-grid-export now builds on. drishti-grid-model 222,019 -> 210,279 bytes, its budget 222,000 -> 211,000: a page that never exports to Excel no longer carries the writer. Behaviour change: `GridModelBase.exportXlsx`, the AG-style `getDataAsExcel` and `exportDataAsExcel` return a promise (the part loads on first use); `crc32`, `zipStore`, `excelFormat` and `toXlsx` are exported by drishti-grid-xlsx, no longer by drishti-grid-model; `XLSX_TYPE` stays in the model. A browser test checks that the part loads under the page's CSP from the vendored tree on the first plain export.
+
+## 4.0.1 (2026-12-12)
+
+**Part of Drishti i10b (2026-12-12).** Elements 4.0.1 is the one pack every product of the release pins; 4.0.0 was never tagged and no pack of it was released.
+
+**Fix: the grid's column names under column groups.** The designer graph (new in 3.9.0) defined its classes with the grid's own prefix, `dg-`, and its style sheet set `.dg-head {display: flex}` for the graph's node heads. On a page that loads both, the grid's two heading rows (the group row and the column-name row, both `.dg-head`) were laid side by side: the column names stood to the right of the groups and the grid was narrower than its host. The graph's classes are `dgn-` now (`dgn-node`, `dgn-edge`, `dgn-head` and the rest); the `data-dg-node` and `data-dg-edge` attributes are unchanged. A page, a theme or a test that styled or selected the graph by its old `dg-` classes follows the rename; no consumer in the platform did. The gallery test asserts that the column names sit under their groups.
+
+**Guard: one class name, one part.** `tests/test_elements_css_unique.py` fails when a class name is defined in the style sheets of two libraries, unless `tests/css_shared_classes.json` lists it with exactly those libraries (a ratchet: a new shared class, a library joining one, or an entry that is no longer shared all fail). The first run found 95 classes in that list, each one family split across the fine libraries (the owner and the library that extends it, a forced-colors twin) or CodeMirror's own; none of them across two families, so the graph was the only accidental collision. A second test keeps the graph off the grid's prefix.
+
+**Test support.** The report bridge of the views tests reads the map helper from `drishti-maps` (`E.maps`), the global of the part that was `chart_geo` before the 3.7 split; the shipped libraries already did.
+
+**Which releases carry the fault.** 3.9.0 (the version that added the graph) was never tagged or released, and 4.0.0 was never tagged. The released packs (3.8.1 in i10a, 3.8.0 in i9f and the older ones) have no designer graph, so none of them has the fault; only development builds from 3.9.0 until this release do (the i10/develop packs of the framework, Rachana, Rūpaka and the GenUI sample, replaced by this one).
+
 ## 4.0.0 (2026-12-12)
 
-- **`tools/gates.yaml` (the gate list of this repository).** The generators with their `--check` lines, the tier-0 commit checks and the merge and batch commands this repository already has, in one file read by `quick.py` of the index repository (`python3 quick.py commit`, `doctor`, `list`). No suite is new; the file only names them.
 **Part of Drishti i10b (2026-12-12).** Elements 4.0.0 is the one pack every product of the release pins (no `-dev` label). The versions that go together are the index repository's `COMPATIBILITY.md`, row `i10b`.
 
 **Upgrade from 3.8.1.** The nine old library names (`drishti-core`, `drishti-grid`, the rest) are gone: a page names the fine libraries that replaced them (`docs/LIBRARIES.md`, `tools/elements/migrate.py`). A fix after this release is 4.0.1 with a full consumer re-pin.

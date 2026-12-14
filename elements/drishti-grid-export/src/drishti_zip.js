@@ -15,7 +15,7 @@
  */
 /* A zip with each entry stored or deflated (method 8, raw deflate by the platform's CompressionStream, so no library): the same bytes for the
    same entries (a fixed time stamp). Deflate is asynchronous; a context without CompressionStream stores. */
-import { crc32, zipStore } from '../../drishti-grid-model/src/drishti_index.js';
+import { crc32, zipStore } from '../../drishti-grid-xlsx/src/drishti_index.js';
 
 /**
  * Raw deflate of bytes, or null where the platform has no CompressionStream.
@@ -29,7 +29,7 @@ export async function deflateRaw(bytes) {
 }
 
 /**
- * The zip of entries: drishti-grid-model's zipStore, each entry deflated first when it gets smaller.
+ * The zip of entries: drishti-grid-xlsx's zipStore, each entry deflated first when it gets smaller.
  * @param {Array<{name: string, data: (Uint8Array|string)}>} files
  * @param {{deflate: boolean}} [o] deflate: compress each entry that gets smaller (default false)
  * @returns {Promise<Uint8Array>}

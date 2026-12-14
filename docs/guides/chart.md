@@ -31,6 +31,7 @@ Use it to draw figures: one engine-neutral chart spec over the vendored ECharts,
 | [`drishti-chart-report`](../api/drishti-chart-report.md) | A report page's charts, drawn from the server's answers (loaded on demand) |
 | [`drishti-chart-vega`](../api/drishti-chart-vega.md) | Vega-Lite translated into the chart spec |
 | [`drishti-maps`](../api/drishti-maps.md) | Map projections, the world's regions, the shape loader and the map helper |
+| [`drishti-chart-map`](../api/drishti-chart-map.md) | The map panel of the painter's charts (a lazy part) |
 
 Each library's layer, size and requirements are in [LIBRARIES.md](../LIBRARIES.md); every public name, with its words, is on the library's page and in the [searchable reference](../../gallery/drishti_reference.html).
 

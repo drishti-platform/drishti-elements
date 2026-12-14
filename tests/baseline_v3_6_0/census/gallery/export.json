@@ -1,6 +1,6 @@
 {
  "gallery:export:docs:a11y": {
-  "box": "aa39a48e9b5de92b2cbda54adec2d5ca24785d262cffb30730df5449d4a7565c",
+  "box": "e4cbc18370665e976507f9eee827fb142e889c36485438831c5f475592d57ad2",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -123,7 +123,7 @@
   },
   "dom": "7ba5187070063dacea458a85ca5dcacba76459d5847595e0c2f2b6041827c113",
   "nodes": 858,
-  "style": "e5302814f9149f9bd5cf249f41e31e955fba36a4bec6cbdbbcc0a46d291999bc",
+  "style": "66727997f1dfd56b3b5464c200920a0a69e67c6b0bc698bf1e4bacfe09a9812a",
   "tags": {
    "aside": 2,
    "button": 162,
@@ -307,7 +307,7 @@
   }
  },
  "gallery:export:docs:examples": {
-  "box": "12487ef8590a70f685d88692eb5a09572576ec00a72664f2fc75e24db70716af",
+  "box": "de45d4df552d747872dec12dedf9a33dc0e41977dc121481479da3fdce340dfc",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -432,7 +432,7 @@
   },
   "dom": "7391f15dc989df63d1d380bedcbebbe79b50b1c4ad0703c7d058aa53189dee44",
   "nodes": 821,
-  "style": "fc9146f8ce67c66c12839983f7c57767675869793aec5a948354005fa2568edf",
+  "style": "31213d002fb36f9a1ad909efc1865ad12763c81bdcc29889d5b7eb68323fd074",
   "tags": {
    "article": 1,
    "aside": 2,
@@ -457,7 +457,7 @@
   }
  },
  "gallery:export:docs:page": {
-  "box": "5a37bfcf60663f880c4c4ad3716d98ce3e988975768cd29a9967b558f03fe9fe",
+  "box": "682b8ddcf156c93ee6b400b90c1ae185ae132ceef577165d042d9e10408ff37b",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -605,7 +605,7 @@
   },
   "dom": "ef88e37ca3cbce5cb7ab6e9a5b2789e2bd53641d731f59b3d7b2043b2c677615",
   "nodes": 6518,
-  "style": "496400318f458855520e6c8df7b1c08ddf4826bd9a1b441fdd790fd9ad9d8b73",
+  "style": "ac71dd2469f8d16cf8909611f7a4ae0d0d5dc8ed3095d1b6109aba7a542babf6",
   "tags": {
    "aside": 2,
    "button": 144,
@@ -721,7 +721,7 @@
   }
  },
  "gallery:export:playground": {
-  "box": "9c145a827435d770d57c363da21be5f8c9322018f8c48c1f212853e7e2b2c6f6",
+  "box": "c17f441d842a1deab7d2085a37fb205d6c682e2178947e349e68ab737229e77e",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -863,7 +863,7 @@
   },
   "dom": "c1cdf7bd7e987c9aab0c62ad92a0c9ae0cc9323fdfeffc3bd23f1a668be13d17",
   "nodes": 1334,
-  "style": "78ce22ae3df521096ebaff7be03043cd2a960ad01c77a44f01ead35f9880cbc1",
+  "style": "01f2d4ca7f3b1484f429e63a0e02721681292e89a7019f2167a8f0d48eb4ec19",
   "tags": {
    "aside": 2,
    "b": 1,

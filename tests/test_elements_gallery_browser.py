@@ -138,6 +138,15 @@ def test_options_from_the_jsdoc_change_the_component_and_its_code_and_the_addres
         names = await pg.eval_on_selector_all(".gx-options [data-opt]", "els => els.map((e) => e.dataset.opt)")
         for n in ("rows", "layout", "density", "title", "pinTotals", "checkboxes", "phoneWidth", "clientAggregation", "rowSelection"):
             assert n in names, n
+        # the wells example draws two heading rows, the groups and, UNDER them, the column names, across the panel (the designer graph's
+        # stylesheet once took the grid's .dg-head and laid the two rows side by side: the names fell off to the right)
+        rows = await pg.evaluate("""() => { const g = document.querySelector('.gx-stage drishti-grid'), box = g.getBoundingClientRect(), r = (e) => e.getBoundingClientRect();
+          const groups = g.querySelector('.dg-hrow:not(.dg-hleaf)'), leaf = g.querySelector('.dg-hrow.dg-hleaf'), first = leaf.querySelector('.dg-hcell.dg-leaf');
+          return { groupBottom: r(groups).bottom, leafTop: r(leaf).top, leafLeft: r(leaf).left, groupLeft: r(groups).left, boxRight: box.right, firstRight: r(first).right,
+                   text: first.textContent, last: r(g.querySelector('.dg-hrow.dg-hleaf .dg-hcell:last-child')).right }; }""")
+        assert rows["leafTop"] >= rows["groupBottom"] - 1 and abs(rows["leafLeft"] - rows["groupLeft"]) < 2, rows
+        assert "Trade" in rows["text"] and rows["firstRight"] <= rows["boxRight"], rows
+        assert await pg.evaluate("() => getComputedStyle(document.querySelector('.gx-stage drishti-grid .dg-head')).display") == "block"
         assert await pg.locator(".gx-options .gx-opt-code").count() >= 5                   # objects and functions: set in code
         await choose(pg, "[data-opt=layout]", "terminal")
         await pg.wait_for_selector(".gx-stage drishti-grid[layout=terminal].dg")

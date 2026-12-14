@@ -34,7 +34,7 @@ commit:
   - name: license-headers
     run: python3 tools/license_headers.py
   - name: static-tests
-    run: python3 -m pytest -q -p no:cacheprovider -m static tests
+    run: python3 -m pytest -q -rs -p no:cacheprovider -m static tests
     paths: [elements/**, tests/**, tools/**, css/**, config/**, data/**]
   - name: node-tests
     run: node tools/node_tests.mjs tests/elements
@@ -42,7 +42,7 @@ commit:
     needs: node
 merge:
   - name: guards-budget-identity-modules
-    run: python3 -m pytest -q -p no:cacheprovider tests/test_elements_guards.py tests/test_elements_budget.py tests/test_elements_identity.py tests/test_elements_modules.py
+    run: python3 -m pytest -q -rs -p no:cacheprovider tests/test_elements_guards.py tests/test_elements_budget.py tests/test_elements_identity.py tests/test_elements_modules.py
     heavy: quick
   - name: census-own
     run: python3 tools/elements/census.py check --only <prefix>
@@ -53,7 +53,7 @@ merge:
     needs: node
 batch:
   - name: run-tests
-    run: python3 tools/run_tests.py -n 4
+    run: env -u DRISHTI_RACHANA_HOME python3 tools/run_tests.py -n 4   # DRISHTI_RACHANA_HOME (the batch env) would name a Rachana checkout other than the PINNED commit the live-edit tests check out and build
     heavy: slot
   - name: census
     run: python3 tools/elements/census.py check
