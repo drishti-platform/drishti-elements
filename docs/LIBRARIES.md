@@ -38,7 +38,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-chart-panels`](api/drishti-chart-panels.md) | 3 | 35,502 | The painter's charts: panelOption and PanelCharts | `kernel`, `values`, `visual` |
 | [`drishti-chart-kinds`](api/drishti-chart-kinds.md) | 4 | 38,152 | Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar | `kernel`, `chart-core` |
 | [`drishti-chart-map`](api/drishti-chart-map.md) | 4 | 8,696 | The map panel of the painter's charts (a lazy part) | `kernel`, `chart-panels` |
-| [`drishti-chart-report`](api/drishti-chart-report.md) | 4 | 79,580 | A report page's charts, drawn from the server's answers (loaded on demand) | `kernel`, `values`, `chart-core` |
+| [`drishti-chart-report`](api/drishti-chart-report.md) | 4 | 79,889 | A report page's charts, drawn from the server's answers (loaded on demand) | `kernel`, `values`, `chart-core` |
 | [`drishti-chart-vega`](api/drishti-chart-vega.md) | 4 | 20,281 | Vega-Lite translated into the chart spec | `values`, `chart-core` |
 | [`drishti-chart-maps`](api/drishti-chart-maps.md) | 5 | 37,362 | The chart's map kind and MapView (ranking and table modes) | `kernel`, `values`, `inputs-core`, `chart-core`, `maps` |
 

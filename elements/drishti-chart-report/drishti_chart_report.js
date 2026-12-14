@@ -611,11 +611,16 @@
         if (!this.E) { throw new Error('drishti-chart needs ECharts (vendor/echarts/echarts.min.js): load it first'); }
         const size = this.o.width ? { width: this.o.width, height: this.o.height } : {};
         this.engine = this.E.init(el, null, Object.assign({ renderer: this.o.renderer || 'canvas' }, size));
+        const win = el.ownerDocument && el.ownerDocument.defaultView;
+        if (!size.width && win && typeof win.ResizeObserver === 'function') {
+          this.ro = new win.ResizeObserver(() => this.resize());
+          this.ro.observe(el);
+        }
       }
       get disposed() { return !this.engine || this.engine.isDisposed(); }
       draw(option, merge) { this.engine.setOption(option, !merge); return this; }
       resize() { if (!this.disposed) { this.engine.resize(); } }
-      dispose() { if (!this.disposed) { this.engine.dispose(); } }
+      dispose() { if (this.ro) { this.ro.disconnect(); this.ro = null; } if (!this.disposed) { this.engine.dispose(); } }
       on(name, fn) { this.engine.on(name, fn); }
       tip(seriesIndex, dataIndex) { this.engine.dispatchAction({ type: 'showTip', seriesIndex, dataIndex }); }
       highlight(dataIndex, on) { this.engine.dispatchAction({ type: on ? 'highlight' : 'downplay', seriesIndex: 0, dataIndex }); }

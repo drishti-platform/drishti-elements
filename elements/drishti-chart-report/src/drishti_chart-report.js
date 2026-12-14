@@ -74,6 +74,13 @@ export class OptionChart {
     if (!this.E) { throw new Error('drishti-chart needs ECharts (vendor/echarts/echarts.min.js): load it first'); }
     const size = this.o.width ? { width: this.o.width, height: this.o.height } : {};
     this.engine = this.E.init(el, null, Object.assign({ renderer: this.o.renderer || 'canvas' }, size));
+    // an element that is laid out after the instance was made (its style sheet arrives late, or it was drawn while hidden) is measured at 0: a box that changes
+    // size fits the drawing again (an instance given a fixed width and height keeps it)
+    const win = el.ownerDocument && el.ownerDocument.defaultView;
+    if (!size.width && win && typeof win.ResizeObserver === 'function') {
+      this.ro = new win.ResizeObserver(() => this.resize());
+      this.ro.observe(el);
+    }
   }
   /** @returns {boolean} whether the instance is gone */
   get disposed() { return !this.engine || this.engine.isDisposed(); }
@@ -93,7 +100,7 @@ export class OptionChart {
    * Ends the instance.
    * @returns {void}
    */
-  dispose() { if (!this.disposed) { this.engine.dispose(); } }
+  dispose() { if (this.ro) { this.ro.disconnect(); this.ro = null; } if (!this.disposed) { this.engine.dispose(); } }
   /**
    * Listens to the engine's events (click, mouseover, mouseout, globalout).
    * @param {string} name
