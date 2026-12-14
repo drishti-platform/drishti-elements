@@ -35,7 +35,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-chart-core`](api/drishti-chart-core.md) | 3 | 147,100 | The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, &lt;drishti-chart&gt; | `kernel`, `values`, `visual`, `inputs-core` |
-| [`drishti-chart-panels`](api/drishti-chart-panels.md) | 3 | 35,366 | The painter's charts: panelOption and PanelCharts | `kernel`, `values`, `visual` |
+| [`drishti-chart-panels`](api/drishti-chart-panels.md) | 3 | 35,502 | The painter's charts: panelOption and PanelCharts | `kernel`, `values`, `visual` |
 | [`drishti-chart-kinds`](api/drishti-chart-kinds.md) | 4 | 38,152 | Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar | `kernel`, `chart-core` |
 | [`drishti-chart-map`](api/drishti-chart-map.md) | 4 | 8,696 | The map panel of the painter's charts (a lazy part) | `kernel`, `chart-panels` |
 | [`drishti-chart-report`](api/drishti-chart-report.md) | 4 | 79,580 | A report page's charts, drawn from the server's answers (loaded on demand) | `kernel`, `values`, `chart-core` |
@@ -176,7 +176,7 @@ The libraries a page asks for, with everything they require (each once; the vend
 | An org chart | `tree-core` | 396,439 bytes | 5 |
 | A network | `graph-core` | 465,481 bytes | 5 |
 | A painted view of words and tables | `views-core`, `views-kinds` | 515,210 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 550,576 bytes + ECharts | 7 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 550,712 bytes + ECharts | 7 |
 | In-page events | `events-core` | 260,107 bytes | 3 |
 | The designer | `designer` | 776,392 bytes | 10 |
 

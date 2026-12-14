@@ -19,6 +19,7 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## Unreleased (i11a)
 
+- **drishti-chart-panels: the surface's 3D button works on a host that marks surfaces with its own attribute.** `PanelCharts.surfaceButton` looked for `.surface[<attr>]` (the attribute that marks a chart still to draw, `data-chart` in the console) and found nothing where the host marks a surface with `data-surface`: the Heatmap | 3D buttons did nothing. It now finds the surface by the host's `selector`.
 - **`tools/gates.yaml` (the gate list of this repository).** The generators with their `--check` lines, the tier-0 commit checks, the guards, and the merge and batch commands the gates and the drill chain run, in one file read by `quick.py` of the index repository (`python3 quick.py commit`, `merge`, `batch`, `doctor`, `list`). No suite is new; the file only names them.
 **Painter keys (i11a A3b; Rachana language 1.8 and ViewModel contract 1.8).**
 

@@ -452,7 +452,7 @@
       surfaceButton(e) {
         const b = e.target.closest && e.target.closest('[data-surface-view]');
         if (!b) { return; }
-        const box = b.closest('.pnl-b'), el = box && box.querySelector('.surface[' + this.o.attr + ']');
+        const box = b.closest('.pnl-b'), el = box && Array.from(box.querySelectorAll('.surface')).find((n) => n.matches(this.o.selector));   // the host's own marker (the console: data-surface), not the attr that marks a chart still to draw
         if (!el) { return; }
         box.querySelectorAll('[data-surface-view]').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
         el.setAttribute('data-view', b.getAttribute('data-surface-view'));
