@@ -1,0 +1,2 @@
+elements/drishti-chart-report/src/drishti_chart-report-kinds.js   # A4b chart looks (owner-approved 2026-12-15, budget 80,000 -> 81,500): tones through seriesColour, labelStyle on a funnel, legend place on pie and multiples, the hue and legend of heatmap and calendar; a chart that writes none of the looks draws as before
+elements/drishti-chart-report/src/drishti_chart-report-panel.js   # A4b chart looks: a DataChart's looks reach the format (the one option builder)

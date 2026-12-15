@@ -18,7 +18,7 @@
 
 A report page's visuals: the charts of a report drawn from the server's answers, the map visual, the sparkline under a card's figure, the option charts a host gives, and the option of Chart any table. Loaded on demand
 
-Bundle `elements/drishti-chart-report/drishti_chart_report.js`, global `Drishti.elements.chart_report`, declarations `elements/drishti-chart-report/drishti-chart-report.d.ts`; layer 4, stability stable, since 3.7.0, bundle 79,889 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-chart-report/drishti_chart_report.js`, global `Drishti.elements.chart_report`, declarations `elements/drishti-chart-report/drishti-chart-report.d.ts`; layer 4, stability stable, since 3.7.0, bundle 81,177 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -182,15 +182,16 @@ Returns `string`.
 
 Returns `Array&lt;Object&gt;`.
 
-### `seriesColour(f, name, measure)`
+### `seriesColour(f, name, measure, env)`
 
-A series' colour from the format (seriesColours by series name or measure), else null.
+A series' colour from the format (seriesColours by series name or measure: a hex of an old report; else tones: the tone word of the name or the measure, as the theme draws it), else null.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `f` | `Object` |  |
 | `name` | `string` |  |
 | `measure` | `string` |  |
+| `[env]` | `ReportEnv` | the theme (env.toneColour) that tones are read through |
 
 Returns `string\|null`.
 
@@ -444,7 +445,7 @@ The visual and the answer of a chart panel.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `d` | `Object` | the panel's data (DataChart: type, x, y, by, stack, horizontal, xLabel, yLabel, secondary, split, highlight, toneBy, selected, count, outliers) |
+| `d` | `Object` | the panel's data (DataChart: type, x, y, by, stack, horizontal, xLabel, yLabel, secondary, split, highlight, toneBy, selected, count, outliers; labelDensity, labelPosition, labelStyle, valueAxis, categoryAxis, legend, tones, multiples) |
 | `rows` | `Object[]` | the rows to draw (already combined per x, by and split when the panel says agg) |
 | `[o]` | `{id: string, title: string}` |  |
 

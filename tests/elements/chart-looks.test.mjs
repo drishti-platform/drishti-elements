@@ -113,10 +113,10 @@ test('multiples: columns, max and sharedAxis reach the small charts', () => {
   const shared = R.panelOption(Object.assign({ multiples: { columns: 1, max: 2 } }, d), rows, ENV, { id: 'c' });
   assert.equal(shared.option.grid.length, 2);                              // at most max small charts
   assert.equal(shared.multiples.cut.of, 3);
-  assert.equal(shared.option.yAxis[0].min, -3);                             // shared (the default): one scale for all
+  assert.equal(shared.option.yAxis[0].max, 9);                              // shared (the default): one scale for all
   const own = R.panelOption(Object.assign({ multiples: { columns: 3, sharedAxis: false } }, d), rows, ENV, { id: 'c' });
   assert.equal(own.option.grid.length, 3);
-  assert.equal(own.option.yAxis[0].min, undefined);                         // not shared: each its own
+  assert.equal(own.option.yAxis[0].max, undefined);                         // not shared: each its own
   assert.equal(parseFloat(own.option.grid[1].left) > parseFloat(own.option.grid[0].left), true);   // three columns: side by side
 });
 

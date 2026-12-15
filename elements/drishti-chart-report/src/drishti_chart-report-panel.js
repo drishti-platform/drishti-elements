@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The ONE option builder of a ViewModel chart panel (contract 1.7, Rachana SPEC 2.15.8; a box's count and outliers, contract 1.8, SPEC 2.16.3): a DataChart's type, fields and keys, read with the rows of its
+/* The ONE option builder of a ViewModel chart panel (contract 1.7, Rachana SPEC 2.15.8; a box's count and outliers, contract 1.8, SPEC 2.16.3; the looks, contract 1.8, SPEC 2.16.7): a DataChart's type, fields and keys, read with the rows of its
    dataset, become the visual and the answer the report part's reportOption draws. DataChart (drishti-views) and a report visual are therefore drawn by the
    same code: the same stacks, second axis, small multiples, highlight over the faded whole, colours by the server's tone and fade of what is not selected.
    Every figure, tone word and flag is a field of the rows (the server wrote it); this module only arranges them (a column per field, a row per row) and
@@ -29,6 +29,7 @@ import { drawBuilt } from './drishti_chart-report.js';
 /** The DataChart types the report part draws: every one of the schema's (the one option builder). */
 export const PANEL_REPORT_TYPES = Object.freeze(['bar', 'line', 'area', 'pie', 'donut', 'heatmap', 'combo', 'funnel', 'box', 'calendar', 'histogram', 'scatter']);
 
+const LOOKS = ['labelDensity', 'labelPosition', 'labelStyle', 'valueAxis', 'categoryAxis', 'legend', 'tones', 'multiples'];
 const list = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
 const field = (m) => (m && typeof m === 'object' ? m.field : m);
 
@@ -70,7 +71,7 @@ function reportType(d) {
 
 /**
  * The visual and the answer of a chart panel.
- * @param {Object} d the panel's data (DataChart: type, x, y, by, stack, horizontal, xLabel, yLabel, secondary, split, highlight, toneBy, selected, count, outliers)
+ * @param {Object} d the panel's data (DataChart: type, x, y, by, stack, horizontal, xLabel, yLabel, secondary, split, highlight, toneBy, selected, count, outliers; labelDensity, labelPosition, labelStyle, valueAxis, categoryAxis, legend, tones, multiples)
  * @param {Object[]} rows the rows to draw (already combined per x, by and split when the panel says agg)
  * @param {{id: string, title: string}} [o]
  * @returns {{spec: Object, res: Object, selected: ?{visual: string, values: string[]}}}
@@ -106,6 +107,7 @@ export function panelVisual(d, rows, o) {
     res.highlight = { columns: res.columns, rows: table.map((r) => names.map((n, i) => (i === mi ? r[hi] : wells.secondary.indexOf(n) >= 0 || values.indexOf(n) >= 0 ? null : r[i]))), meta };
   }
   const format = { stacked: d.stack === 'sum', percent: d.stack === 'percent', axisTitles: { x: d.xLabel || '', y: d.yLabel || '' }, sort: type === 'funnel' ? 'none' : undefined, labels: type === 'funnel' || d.labels === true ? true : undefined, smooth: d.smooth === true ? true : undefined };
+  LOOKS.forEach((k) => { if (d[k] !== undefined && d[k] !== null) { format[k] = d[k]; } });         // Rachana 1.8 (SPEC 2.16.7): the looks, named as the format names them
   const spec = { id: o.id || 'chart', type: reportType(d), title: o.title || '', wells, format, tone: d.toneBy || undefined };
   let selected = null;
   if (d.selected && at(d.selected) >= 0 && d.x && at(d.x) >= 0) {
