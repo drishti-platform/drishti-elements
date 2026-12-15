@@ -18,7 +18,7 @@
    the datasets, the live link, <elements-view>, and the registry of panel kinds (defineKind; the kinds of words and the form are its own, the standard kinds of tables,
    tabs, pages, charts and datasets are drishti-views-kinds). It draws nothing another library draws, and computes nothing: every figure is the producer's text. */
 export { MESSAGES, TONES, toneClass, say, drawCell, cellMask, linkTo, iconInto, safeHref, LAZY_MESSAGES } from './drishti_views-cells.js';
-export { PANEL_STATES, PanelFrame } from './drishti_views-panels.js';
+export { PANEL_STATES, PanelFrame, feedChipOf } from './drishti_views-panels.js';
 export { WIDTHS, arrange, fitMode } from './drishti_views-layout.js';
 export { PRESENTS, drawnCell, DRAWS, DRAW_TONES, parseSpark, parseBullet, parseStrip, parseChip, stripWords, drawsOf } from './drishti_views-drawn.js';
 export { OPS, conflate, Patcher } from './drishti_views-patch.js';

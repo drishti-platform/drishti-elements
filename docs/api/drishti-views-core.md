@@ -18,7 +18,7 @@
 
 The painter of views: paint and its handle, the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order), the cells, the state and the patches, the controls and the forms, the datasets, the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the registry of panel kinds (the kinds of words and the form are its own)
 
-Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability stable, since 3.7.0, bundle 210,160 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability stable, since 3.7.0, bundle 211,440 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -204,6 +204,17 @@ Returns `void`.
 Disposes the kind's drawing; the frame leaves the page with its container.
 
 Returns `void`.
+
+### `feedChipOf(ctx, panel)`
+
+The feed chip of a grid, chart or live panel over a dataset with a feed (contract 1.6, Dataset.feed as first painted): Waiting, Stale or Off with the reason as its title, in the one chip style; a feed that is live shows nothing. Words only: the state is the host's, never a source, a tool or a cursor.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `ctx` | `Object` | the paint's context (dataset(name), messages) |
+| `panel` | `Object` | the specification's PanelView |
+
+Returns `?{state: string, text: string, tone: string, title: string}`: null when there is nothing to show.
 
 ## drishti_views-layout.js
 
