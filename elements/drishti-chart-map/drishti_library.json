@@ -17,5 +17,8 @@
       "draw"
     ]
   },
-  "since": "4.0.2"
+  "since": "4.0.2",
+  "needs": [
+    "chart.map"
+  ]
 }

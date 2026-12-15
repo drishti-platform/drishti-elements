@@ -66,6 +66,7 @@ export function pointOf(kind, d, p) {
  *   it a graph panel says it did not load
  * @property {function(Object, HTMLElement): void} [onLink] a point, a node or a place that names an entity was clicked ({kind, id}, the container)
  * @property {function(Object, HTMLElement): void} [onPoint] a mark that carries its row was clicked ({ev, series?, set?}, the container; contract 1.2)
+ * @property {function(HTMLElement): ?Object} [interactOf] a container's panel's interact mapping ({as, by}); a map with `by` reports the place a click picks through onPoint
  * @property {function(HTMLElement, Array<{name: string, link: Object, text: string}>, string): void} [onPlaces] a map's clickable places and its note, for the host to list
  * @property {string} [selector='[data-r-chart]'] the chart containers
  * @property {function(HTMLElement): ?{kind: string, data: Object}} [specOf] a container's kind and data (default el.__drishti)
@@ -134,7 +135,7 @@ export class PanelCharts {
         if (!this.o.geo) { throw new Error('no map helper'); }
         const G = await this.o.geo();
         const got = await (await need('chart.map', 'draw')).drawMap(E, G, el, data || {}, t, (l) => this.link(l, el), this.all,
-          spec.by && this.o.onPoint ? (place) => this.o.onPoint({ field: spec.by, value: place.code, label: place.name }, el) : null);
+          this.o.interactOf && this.o.onPoint ? { ia: this.o.interactOf(el), emit: (m) => this.o.onPoint(m, el) } : null);
         if (got && this.o.onPlaces) { this.o.onPlaces(el, got.places, got.note); }
       } catch (e) { this.broken(E, el, data && data.mode === 'region' ? 'No regions available for this country' : 'The map did not load'); }
       return;

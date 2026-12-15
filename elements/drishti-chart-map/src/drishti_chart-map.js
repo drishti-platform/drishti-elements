@@ -16,28 +16,11 @@
 /* drishti-chart-map: the map panel of the painter's charts, moved out of drishti-chart-panels (a lazy part). drawMap draws a map panel with a map helper
    (world and region modes, shading, links, bubbles, drill with a crumb back to the world) and resolves with its clickable places and its note.
    PanelCharts asks for it by the point chart.map when the first map panel is drawn. */
-import { h, buttonEl, provide } from '../../drishti-kernel/src/drishti_index.js';
+import { need, provide } from '../../drishti-kernel/src/drishti_index.js';
 import { panelCompact, elementTooltips } from '../../drishti-chart-panels/src/drishti_index.js';
 
-const REGION_CODE = /^[A-Za-z]{2}-[A-Za-z0-9]{1,3}$/;        // an ISO 3166-2 code (AU-NSW): a region, drawn only on a map zoomed to its country
 const TOKEN = /\{(iso3|iso2|code)\}/;
 const upper = (v) => String(v == null ? '' : v).trim().toUpperCase();
-
-/**
- * The crumb of a map that drills (Rachana 1.8, SPEC 2.16.2): "World > Australia" with the world a button, only while the map is zoomed to a country.
- * @param {HTMLElement} el the map's container (the crumb sits before it)
- * @param {?{name: string, back: function(): void}} zoom the country zoomed to, {} when the map drills but shows the world, null when it does not drill
- */
-function mapCrumb(el, zoom) {
-  const doc = el.ownerDocument, old = el.__crumb;
-  if (old && old.parentNode) { old.parentNode.removeChild(old); }
-  el.__crumb = null;
-  if (!zoom || !zoom.back || !el.parentNode) { return; }
-  const up = buttonEl(doc, { cls: 'dv-map-up', text: 'World', attrs: { 'aria-label': 'Back to the world' }, on: { click: zoom.back } });
-  const nav = h(doc, 'nav', { cls: 'dv-map-crumb', attrs: { 'aria-label': 'Map level' } }, [up, h(doc, 'span', { cls: 'dv-map-here', text: ' \u203a ' + zoom.name, attrs: { 'aria-current': 'page' } })]);
-  el.parentNode.insertBefore(nav, el);
-  el.__crumb = nav;
-}
 
 /**
  * Draws a map panel with a map helper; resolves with its clickable places and its note.
@@ -49,23 +32,22 @@ function mapCrumb(el, zoom) {
  * @param {Object<string, string>} t panelTokens of the view
  * @param {function(Object): void} onLink a clicked place that names an entity ({kind, id})
  * @param {Object[]} chartsOut the engine instances drawn (the map's is added)
- * @param {?function({code: string, name: string}): void} [onPlace] given only when the panel has interact.by: a click on a shaded place reports it, before any drill
+ * @param {?{ia: ?Object, emit: function(Object): void}} [pick] given when the panel has an interact mapping: a click on a shaded place reports the point (when the mapping has by), before any drill
  * @returns {Promise<?{places: Array<{name: string, link: Object, text: string}>, note: string}>} null when a later draw replaced this one
  */
-export function drawMap(E, G, el, d, t, onLink, chartsOut, onPlace) {
+export function drawMap(E, G, el, d, t, onLink, chartsOut, pick) {
   const drilled = d.drill === true && d.mode !== 'region' && typeof el.__drill === 'string' ? el.__drill : null;      // the country the reader zoomed to (the reader's state, never a key)
   if (d.drill !== true) { el.__drill = null; }
   const isRegion = d.mode === 'region' || !!drilled, tick = el.__tick = (el.__tick || 0) + 1;
-  return G.world().then((w) => {
+  const zoom = d.drill === true || pick || el.__crumb ? need('chart.map', 'zoom') : null;                    // the lazy part of a map that drills or picks
+  return Promise.all([G.world(), zoom]).then(([w, Z]) => {
     const c = isRegion ? G.find(w, drilled || d.region) : null;
     if (isRegion && !c) { throw new Error('unknown country'); }
-    return (isRegion ? G.region(c.iso3) : Promise.resolve(w)).then((geo) => ({ w, geo }));
-  }).then(({ w, geo }) => {
+    return (isRegion ? G.region(c.iso3) : Promise.resolve(w)).then((geo) => ({ w, geo, Z }));
+  }).then(({ w, geo, Z }) => {
     if (tick !== el.__tick) { return null; }
-    const link = drilled ? null : d.link, notes = [];                                                              // zoomed in: the links of the world are left behind
-    const regionShade = drilled && d.shade && Array.isArray(d.shade.items) ? d.shade.items.filter((i) => i && geo.by.code[upper(i.code)]) : [];   // the items whose region code belongs to this country (ISO 3166-2); the painter adds nothing up
-    const shade = drilled ? (regionShade.length ? Object.assign({}, d.shade, { items: regionShade }) : null) : d.shade;
-    const codeFor = (raw) => { if (isRegion) { return upper(raw); } if (REGION_CODE.test(String(raw))) { return null; } const f = G.find(w, raw); return f ? f.iso3 : null; };   // a region code is drawn only when zoomed
+    const link = drilled ? null : d.link, shade = drilled ? Z.regionShade(d.shade, geo) : d.shade, notes = [];       // zoomed in: the country's regions, with their own shading, and the links of the world left behind
+    const codeFor = (raw) => { if (isRegion) { return upper(raw); } const f = G.find(w, raw); return f ? f.iso3 : null; };
     const items = ((shade && shade.items) || []).map((i) => { const k = codeFor(i.code); return k ? { code: k, value: i.value, text: i.text } : null; }).filter(Boolean);
     const highlight = d.highlight == null || drilled ? [] : [codeFor(d.highlight)].filter(Boolean);
     if (d.highlight != null && !drilled && !highlight.length) { notes.push('Not on the map: ' + d.highlight); }
@@ -90,9 +72,9 @@ export function drawMap(E, G, el, d, t, onLink, chartsOut, onPlace) {
       legend: shade && shade.label, unit: d.unit || (shade && shade.unit) || '', numText: panelCompact, width: el.clientWidth || 800, height: el.clientHeight || 400 })), true);
     if (!chartsOut.includes(chart)) { chartsOut.push(chart); }
     const redraw = () => drawMap(E, G, el, d, t, onLink, chartsOut);
-    el.__places = { make, clickable, points, drill: d.drill === true && !isRegion ? (code) => { el.__drill = code; redraw(); } : null, shaded: items.map((i) => i.code), onPlace: typeof onPlace === 'function' ? onPlace : null,
-      nameOf: (code) => { if (isRegion) { const r = geo.by.code[code]; return r ? r.name : code; } const f = w.by.iso3[code]; return f ? f.name : code; } };
-    mapCrumb(el, d.drill === true ? (drilled ? { name: (w.by.iso3[drilled] || {}).name || drilled, back: () => { el.__drill = null; redraw(); } } : {}) : null);
+    const nameOf = (code) => { if (isRegion) { const r = geo.by.code[code]; return r ? r.name : code; } const f = w.by.iso3[code]; return f ? f.name : code; };
+    el.__places = { make, clickable, points, drill: d.drill === true && !isRegion ? (code) => { el.__drill = code; redraw(); } : null, shaded: items.map((i) => i.code), pick: pick || null, nameOf, Z };
+    if (Z) { Z.mapCrumb(el, d.drill === true ? (drilled ? { name: (w.by.iso3[drilled] || {}).name || drilled, back: () => { el.__drill = null; redraw(); } } : {}) : null); }
     if (!el.__clicks) {
       el.__clicks = true;
       chart.on('click', (p) => {
@@ -103,14 +85,14 @@ export function drawMap(E, G, el, d, t, onLink, chartsOut, onPlace) {
           return;
         }
         const code = G.codeOf(p);
-        if (code && pl && pl.onPlace && pl.shaded.includes(code)) { pl.onPlace({ code, name: pl.nameOf(code) }); }   // interact.by: the place is the reader's pick
+        if (pl && pl.Z) { pl.Z.pickPlace(pl, code); }                                                    // interact.by: the place is the reader's pick, then it drills
         if (code && pl && pl.drill && pl.shaded.includes(code)) { pl.drill(code); return; }             // drill: a shaded country zooms (the places list still opens its link)
         if (code && pl && pl.make && (!pl.clickable || pl.clickable.includes(code))) { const l = pl.make(code); if (l) { onLink(l); } }
       });
     }
     const places = [];
     if (make) {
-      const names = (code) => { if (isRegion) { const r = geo.by.code[code]; return r ? r.name : code; } const f = w.by.iso3[code]; return f ? f.name : code; };
+      const names = nameOf;
       const byCode = {};
       items.forEach((i) => { byCode[i.code] = i; });
       clickable.forEach((code) => { const l = make(code); if (l) { places.push({ name: names(code), link: l, text: byCode[code] ? byCode[code].text : '' }); } });

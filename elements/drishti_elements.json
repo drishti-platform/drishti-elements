@@ -834,7 +834,10 @@
         "chart.map": [
           "draw"
         ]
-      }
+      },
+      "needs": [
+        "chart.map"
+      ]
     },
     "drishti-graph-core": {
       "title": "The graph: networks cyclic or acyclic on a canvas for thousands of nodes; force (seeded), layered (DAG), radial, circular and grouped layouts; zoom, pan, minimap and fit; neighbours expanded on demand; the shortest path; groups collapsed by an attribute and filters by type; size and colour by a measure with a legend; pin, multi-select and lasso; a selection panel with Explain; linked selection; export (PNG, SVG, data); keyboard and an adjacency table; live updates; the lineage preset; the view's graph panel",
@@ -907,6 +910,20 @@
       "provides": {
         "grid.words": [
           "words"
+        ]
+      }
+    },
+    "drishti-chart-map-zoom": {
+      "title": "The map's drill and pick, moved out of drishti-chart-map: the crumb back to the world, the shading of a zoomed country's regions (ISO 3166-2 items of the shade), and the report of a clicked place (interact.by); a lazy part loaded by the first map that says drill or interact.by",
+      "summary": "The drill crumb, region shading and place pick of a map (a lazy part)",
+      "requires": [
+        "drishti-kernel"
+      ],
+      "css": [],
+      "entry": "src/drishti_index.js",
+      "provides": {
+        "chart.map": [
+          "zoom"
         ]
       }
     },

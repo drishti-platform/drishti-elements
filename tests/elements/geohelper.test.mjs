@@ -25,6 +25,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createGeoHelper, geoHelper, buildGeoOption } from '../../elements/drishti-maps/src/drishti_index.js';
 import { drawMap } from '../../elements/drishti-chart-map/src/drishti_index.js';
+import '../../elements/drishti-chart-map-zoom/src/drishti_index.js';
 
 const MAPS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'vendor', 'echarts', 'maps') + path.sep;
 const read = (u) => Promise.resolve(JSON.parse(fs.readFileSync(u, 'utf8')));
@@ -174,12 +175,12 @@ test('interact.by (A3b follow-up): a click on a shaded place reports it, then dr
   const engine = { getInstanceByDom: () => chart, init: () => chart };
   const el = { clientWidth: 600, clientHeight: 300 }, out = [], opened = [], picked = [];
   const data = { mode: 'world', drill: true, shade: { label: 'Orders', items: [{ code: 'USA', value: 4 }, { code: 'DEU', value: 2 }] } };
-  await drawMap(engine, G, el, data, {}, (l) => opened.push(l), out, (p) => picked.push(p));
+  await drawMap(engine, G, el, data, {}, (l) => opened.push(l), out, { ia: { as: 'filter', by: ['country'] }, emit: (p) => picked.push(p) });
   clicks({ seriesType: 'map', name: 'DEU' });
-  assert.deepEqual(picked, [{ code: 'DEU', name: 'Germany' }]);
+  assert.deepEqual(picked, [{ field: 'country', value: 'DEU', label: 'Germany' }]);
   clicks({ seriesType: 'map', name: 'USA' });                                   // reported first, then the zoom
   await new Promise((r) => setTimeout(r, 50));
-  assert.deepEqual(picked.map((p) => p.code), ['DEU', 'USA']);
+  assert.deepEqual(picked.map((p) => p.value), ['DEU', 'USA']);
   assert.equal(el.__drill, 'USA');
   const quiet = { clientWidth: 600, clientHeight: 300 };
   await drawMap(engine, G, quiet, Object.assign({}, data, { drill: false }), {}, () => {}, out);

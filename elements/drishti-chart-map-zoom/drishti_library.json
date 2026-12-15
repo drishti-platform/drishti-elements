@@ -1,0 +1,20 @@
+{
+  "name": "drishti-chart-map-zoom",
+  "title": "The map's drill and pick, moved out of drishti-chart-map: the crumb back to the world, the shading of a zoomed country's regions (ISO 3166-2 items of the shade), and the report of a clicked place (interact.by); a lazy part loaded by the first map that says drill or interact.by",
+  "summary": "The drill crumb, region shading and place pick of a map (a lazy part)",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "css": [],
+  "budget": {
+    "js": 5000
+  },
+  "entry": "src/drishti_index.js",
+  "indexOrder": 8,
+  "provides": {
+    "chart.map": [
+      "zoom"
+    ]
+  },
+  "since": "4.0.2"
+}

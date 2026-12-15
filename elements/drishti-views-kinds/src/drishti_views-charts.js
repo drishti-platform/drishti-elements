@@ -94,12 +94,6 @@ function dataTable(ctx, kind, d) {
   return h(doc, 'details', { cls: 'dv-data' }, [h(doc, 'summary', { text: say(ctx.messages, 'dataTable') }), h(doc, 'div', { cls: 'dv-tbl-scroll' }, [table])]);
 }
 
-/** The field a map's click picks (its panel's interact.by, first), or null: the click then only opens a link or zooms. */
-function pickBy(kind, panel) {
-  const m = kind === 'map' ? panel.interact : null;
-  return m && typeof m === 'object' && m.as !== 'none' && m.by !== undefined && m.by !== null ? ([].concat(m.by)[0] || null) : null;
-}
-
 /** A chart drawn by drishti-chart's panel charts. */
 function engineKind(kind) {
   return {
@@ -108,7 +102,7 @@ function engineKind(kind) {
       const doc = ctx.doc;
       const k = kind === 'hbar' ? 'donut' : kind;
       const el = h(doc, 'div', { cls: 'dv-chart dv-chart-' + k, attrs: { 'data-r-chart': '', 'data-dv-plot': '', role: 'img', 'aria-label': panel.title || panel.id, 'data-view': panel.data.view || null } });
-      el.__drishti = { kind: k, data: panel.data, by: pickBy(kind, panel) };
+      el.__drishti = { kind: k, data: panel.data };
       let table = dataTable(ctx, kind, panel.data);
       const box = h(doc, 'div', { cls: 'dv-chart-box' }, [el, table]);
       body.appendChild(box);
@@ -142,7 +136,7 @@ function engineKind(kind) {
       return {
         update(p) {
           cur = p;
-          el.__drishti = { kind: k, data: p.data, by: pickBy(kind, p) };
+          el.__drishti = { kind: k, data: p.data };
           const fresh = dataTable(ctx, kind, p.data);
           fresh.open = table.open;
           table.replaceWith(fresh);
