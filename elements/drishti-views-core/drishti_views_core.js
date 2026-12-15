@@ -2575,6 +2575,7 @@
         return this.settle(t0);
       }
       build(vm) {
+        if (this.repaint(vm)) { return; }
         const focus = this.controls ? this.controls.focused() : null;
         this.clear();
         this.vm = vm;
@@ -2608,6 +2609,22 @@
         this.layout.mounted();
         this.markPicked();
         if (vm.historical === true && !this.past.on) { this.past.set(true, { value: vm.asOf, actionsDisabled: true }); } else { this.past.apply(); }
+      }
+      repaint(vm) {
+        const old = this.vm;
+        if (!old || !this.layout || !this.screen || this.disposed || old.pageState || vm.pageState) { return false; }
+        const ids = (v) => (Array.isArray(v.panels) ? v.panels.map((p) => String(p && p.id) + ':' + String(p && p.kind)).join('\u0001') : '');
+        const shape = (v) => JSON.stringify(Object.assign({}, v, { panels: null, strip: null, provenance: null, state: null }));
+        if (ids(old) !== ids(vm) || shape(old) !== shape(vm)) { return false; }
+        this.vm = vm;
+        this.state.load(vm.state);
+        if (vm.maskReasons && typeof vm.maskReasons === 'object' && !Array.isArray(vm.maskReasons)) { registerMaskReasons(vm.maskReasons); }
+        (Array.isArray(vm.strip) ? vm.strip : []).forEach((c, i) => this.screen.setCell(i, c));
+        this.screen.setProvenance(vm.provenance);
+        if (this.linkState) { this.screen.setLink(this.linkState); }
+        vm.panels.forEach((p) => { const f = p && this.frames.get(String(p.id)); if (f) { f.draw(p); } });
+        this.markPicked();
+        return true;
       }
       card(o) {
         this.clear();
