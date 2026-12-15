@@ -57,6 +57,16 @@ library's `src/`: a guard in the gate holds both. [docs/LIBRARIES.md](docs/LIBRA
 pays for the common screens and the registry points; [docs/DESIGN.md](docs/DESIGN.md#2-the-libraries) says how they fit together. A page names the fine libraries it uses (`drishti-grid-view`, not a
 coarse `drishti-grid`); [docs/USING.md](docs/USING.md#moving-to-the-fine-libraries) shows how to rename the libraries in an existing page (a scan finds every coarse name in a folder).
 
+## What a painted view does
+
+The painter (`drishti-views-*`, [docs/VIEWS.md](docs/VIEWS.md)) draws a whole screen from a ViewModel, and the server has already worked out every figure:
+
+- **Charts** take their looks as words of the panel (label density and position, label style, value and category axes, legend, tones, small multiples); the theme owns the colour. A figure may carry its own format.
+- **Maps** zoom into a clicked country and draw a crumb back (the lazy library `drishti-chart-map-zoom`), shade a zoomed country's regions, and raise `point` for the place a reader picks.
+- **Tables** are read by the keyboard (Down, Up, Home, End between the rows that can be picked) and a **live** table shows a chip when its feed is waiting, stale or off.
+- **A view asked again** with the same shape is redrawn in place: scroll position, selection and focus stay.
+- Every library is loaded on demand, within its own size budget.
+
 ## Quick start for a plain HTML page
 
 Serve a copy of the release tree (`python3 tools/elements/cli.py dist`) from your own web server, then:
