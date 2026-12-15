@@ -25,6 +25,9 @@ import { say, iconInto } from './drishti_views-cells.js';
 import { drawActions, drawBulk, bulkCount } from './drishti_views-forms.js';
 import { PRESENTS } from './drishti_views-drawn.js';
 
+/** The feed states that show a chip (contract 1.6): the word and the tone class; live shows none. */
+const FEED_WORDS = Object.freeze({ waiting: { say: 'feedWaiting', tone: 'dv-t-warn' }, stale: { say: 'feedStale', tone: 'dv-t-warn' }, off: { say: 'feedOff', tone: 'dv-t-muted' } });
+
 /** The states a panel's frame is drawn in (data-state on the frame). */
 export const PANEL_STATES = Object.freeze(['ready', 'error', 'denied', 'waiting', 'computing', 'stale', 'failed', 'empty', 'unknown-kind', 'lazy', 'phone']);
 
@@ -50,6 +53,21 @@ function stateOf(p) {
   const heads = p.kind === 'table' && p.data && Array.isArray(p.data.columns) && p.data.columns.length > 0 && !(Array.isArray(p.data.rows) && p.data.rows.length);       // an empty table (no rows) keeps its column headers
   if ((p.empty === true && !(p.kind === 'image' && p.data) && !heads) || p.data === null || p.data === undefined) { return 'empty'; }      // an image the host did not resolve is drawn: its alt words
   return kindOf(p.kind) ? 'ready' : 'unknown-kind';
+}
+
+/**
+ * The feed chip of a grid, chart or live panel over a dataset with a feed (contract 1.6, Dataset.feed as first painted): Waiting, Stale or Off with the
+ * reason as its title, in the one chip style; a feed that is live shows nothing. Words only: the state is the host's, never a source, a tool or a cursor.
+ * @param {Object} ctx the paint's context (dataset(name), messages)
+ * @param {Object} panel the specification's PanelView
+ * @returns {?{state: string, text: string, tone: string, title: string}} null when there is nothing to show
+ */
+export function feedChipOf(ctx, panel) {
+  const d = panel && panel.data, kind = panel && panel.kind;
+  if (!d || typeof d.dataset !== 'string' || (kind !== 'grid' && kind !== 'chart' && kind !== 'live')) { return null; }
+  const ds = ctx.dataset(d.dataset), feed = ds && ds.def ? ds.def.feed : null;
+  const word = feed && typeof feed === 'object' && Object.prototype.hasOwnProperty.call(FEED_WORDS, feed.state) ? FEED_WORDS[feed.state] : null;
+  return word ? { state: feed.state, text: say(ctx.messages, word.say), tone: word.tone, title: typeof feed.reason === 'string' ? feed.reason : '' } : null;
 }
 
 /** One panel: its frame (kept for the life of the panel, so a patch never moves it) and its body. */
@@ -225,6 +243,13 @@ export class PanelFrame {
       t.appendChild(h(doc, 'span', { cls: 'dv-chip dv-t-warn', text: say(m, 'stalePanel'), attrs: { title: hint || null } }));
     }
     this.element.classList.toggle('dv-stale', !!stale);
+    this.feedChip(panel);
+  }
+
+  /** @private the feed chip of the panel (see feedChipOf), appended to the tags. */
+  feedChip(panel) {
+    const c = feedChipOf(this.ctx, panel);
+    if (c) { this.tags.appendChild(h(this.ctx.doc, 'span', { cls: 'dv-chip dv-feed dv-feed-' + c.state + ' ' + c.tone, text: c.text, attrs: { title: c.title || null } })); }
   }
 
   /** @private draws the panel's kind into the body; a kind that throws shows the error state. */

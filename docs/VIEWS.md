@@ -174,8 +174,11 @@ and the stream's end says `matched: false`. A host that sees that in the end pai
 `panel-replace` replace the panel's own dataset.
 
 **Contract 1.6 in the painter.** `Grid.rowModel` is drawn: a grid panel names the row model it is held by (`rowModel`, one of the words the grid knows;
-another word is left to the grid's default, and a server source is its own model). The live-table members `feed` (a `FeedState`), `everyMs`, `tail` and
-`flash` are validated and carried, and not drawn yet: a panel that sets them shows the table as without them.
+another word is left to the grid's default, and a server source is its own model). `everyMs`, `tail` and `flash` are drawn (the live chart's
+throttle, the tail and the flash of changed rows). `Dataset.feed` (a `FeedState`) is drawn as one chip in the head of a `grid`, `chart` or `live` panel that
+reads the dataset: **Feed waiting**, **Feed stale** or **Feed off**, the reason as its title, in the chip style of the live chart (`dv-chip`, tone `warn` for
+waiting and stale, `muted` for off); a feed that is `live` shows no chip. The words are the view's (`feedWaiting`, `feedStale`, `feedOff`); the state is
+the host's, as the view was built, and nothing in it names a source, a tool or a cursor.
 
 ## Flow kinds, Data Protocol datasets and lazy panels (contract 1.4)
 

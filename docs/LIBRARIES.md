@@ -152,7 +152,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-views-spec`](api/drishti-views-spec.md) | 0 | 61,118 | The contract of views: schema, validator and builders (no DOM) | nothing |
-| [`drishti-views-core`](api/drishti-views-core.md) | 3 | 210,160 | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `kernel`, `values`, `visual`, `views-spec` |
+| [`drishti-views-core`](api/drishti-views-core.md) | 3 | 211,440 | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `kernel`, `values`, `visual`, `views-spec` |
 | [`drishti-views-board`](api/drishti-views-board.md) | 4 | 27,596 | Board: cards in columns and lanes | `kernel`, `values`, `visual`, `views-core` |
 | [`drishti-views-dense`](api/drishti-views-dense.md) | 4 | 7,732 | Dense screens: tiles, a line or chips | `kernel`, `views-core` |
 | [`drishti-views-kinds`](api/drishti-views-kinds.md) | 4 | 57,264 | The standard kinds: tables, charts, tabs, data kinds, page kinds | `kernel`, `values`, `views-core` |
@@ -175,8 +175,8 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A chart | `chart-core` | 448,352 bytes + ECharts | 5 |
 | An org chart | `tree-core` | 396,439 bytes | 5 |
 | A network | `graph-core` | 465,481 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 515,210 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 550,712 bytes + ECharts | 7 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 516,490 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 551,992 bytes + ECharts | 7 |
 | In-page events | `events-core` | 260,107 bytes | 3 |
 | The designer | `designer` | 776,392 bytes | 10 |
 
