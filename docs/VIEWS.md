@@ -250,7 +250,7 @@ handle that was there.
 |---|---|
 | `handle.ready` | a promise, resolved when the first paint is done (every panel drawn or in a state) |
 | `handle.viewModel` | the ViewModel as it stands, patches applied |
-| `handle.update(source)` | a new ViewModel (or address) for the same container; answers the new `ready` |
+| `handle.update(source)` | a new ViewModel (or address) for the same container; answers the new `ready`. A ViewModel of the shape already painted (the same panels of the same kinds in the same order; the same title, controls, layout and datasets) is drawn into the panels in place: the chart, the table and the controls keep their elements, the strip, the provenance and each panel's content change. Any other is built from nothing |
 | `handle.patch(frameOrPatches)` | applies a frame `{seq, generation, patches}` or a list of patches in the next animation frame; `false` when the frame was dropped (not newer than the last applied) |
 | `handle.panel(id)` | `{element, body, panel, state}` of one panel, or null |
 | `handle.dataset(name)` | a dataset (its fields and the rows it holds), or null |
@@ -389,7 +389,7 @@ layout: {
   is clickable (Enter and Space too) exactly as a table row is.
 * `place[<panel>].wrap` lists the header labels of free-text columns (`wrap: ['Why']`): their cells wrap (at least 12 em wide) instead of
   being cut. Every other cell carries its full text as a `title`, so a cell the width cuts reads in full on hover; a table wider than its
-  box shows a soft edge on the side that has more to scroll to (the box is keyboard focusable).
+  box shows a soft edge on the side that has more to scroll to (the box is keyboard focusable: Down on it goes to the first row that can be picked, Up and Down move between those rows, Home and End go to the first and last; Enter or Space picks the focused row, and Space ticks the row of a table that selects many).
 * `place[<panel>].draw` maps a column's header label to how its cells are drawn; the text is the server's, and a text that does not read
   is printed as it is:
 

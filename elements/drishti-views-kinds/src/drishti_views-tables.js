@@ -121,7 +121,7 @@ class TableView {
     this.note = h(doc, 'p', { cls: 'dv-more' });
     this.box.append(this.bar, this.scroll, this.more, this.note);
     this.tbody.addEventListener('click', (e) => this.onPick(e));
-    this.tbody.addEventListener('keydown', (e) => { if (e.key === 'Enter') { this.onPick(e); } });
+    this.scroll.addEventListener('keydown', (e) => this.onKey(e));
     body.appendChild(this.box);
     this.update(panel);
   }
@@ -273,7 +273,7 @@ class TableView {
     const doc = this.ctx.doc, cells = list(r.cells);
     const picks = typeof r.pick === 'string' && r.pick, mark = this.marks.get(r), evr = typeof r.ev === 'string' && r.ev, dr = Number.isInteger(r.drill) ? r.drill : -1;   // drill: a row the drill view opens (its place)
     const tr = h(doc, 'tr', { cls: [cls, r.highlight ? 'dv-hl' : '', picks || mark !== undefined || dr >= 0 ? 'dv-pick' : ''].filter(Boolean).join(' ') || null,
-      attrs: { 'aria-current': r.highlight && this.o.ladder ? 'true' : null, tabindex: picks || evr || mark !== undefined || dr >= 0 ? '0' : null, title: typeof r.crumb === 'string' ? r.crumb : null },
+      attrs: { 'aria-current': r.highlight && this.o.ladder ? 'true' : null, tabindex: picks || evr || mark !== undefined || dr >= 0 || (this.multi && key !== undefined) ? '0' : null, title: typeof r.crumb === 'string' ? r.crumb : null },
       data: Object.assign({ depth: String(depth) }, picks ? { pick: r.pick } : {}, evr ? { ev: r.ev } : {}, typeof r.path === 'string' && r.path ? { path: r.path } : {}, mark !== undefined ? { mark: String(mark) } : {}, dr >= 0 ? { drow: String(dr) } : {}),
       style: { '--dv-depth': String(depth) } });
     const n = Math.max(cells.length, this.columns.length);
@@ -354,6 +354,19 @@ class TableView {
     const keys = this.rowKeys(true).filter((k) => this.chosen.has(k));
     this.syncAll();
     if (this.ctx.setSelection) { this.ctx.setSelection(this.panel.id, keys); }
+  }
+
+  /** @private the keys of a table: Enter, or Space on a row, picks it (Space ticks a row with a box); Up, Down, Home and End move between the rows that can be picked, the region itself takes the first */
+  onKey(e) {
+    const k = e.key, t = e.target, rows = Array.from(this.tbody.querySelectorAll('tr[tabindex="0"]')), at = rows.indexOf(t), n = rows.length - 1, up = k === 'ArrowUp' || k === 'End';
+    if (k === 'Enter') { this.onPick(e); } else if (k === ' ' && at >= 0) {
+      const box = t.querySelector('input[data-select-row]');
+      e.preventDefault();
+      if (box) { box.click(); } else { this.onPick(e); }
+    } else if (/^(ArrowDown|ArrowUp|Home|End)$/.test(k) && n >= 0 && (t === this.scroll || at >= 0)) {
+      e.preventDefault();
+      rows[at < 0 ? (up ? n : 0) : Math.max(0, Math.min(n, k === 'Home' ? 0 : k === 'End' ? n : at + (up ? -1 : 1)))].focus();
+    }
   }
 
   onPick(e) {
