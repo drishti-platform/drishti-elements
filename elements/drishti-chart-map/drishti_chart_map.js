@@ -39,6 +39,7 @@
   __m["src/drishti_chart-map.js"] = (function () {
     var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, provide = __lib("drishti-kernel").provide;
     var panelCompact = __lib("drishti-chart-panels").panelCompact, elementTooltips = __lib("drishti-chart-panels").elementTooltips;
+    const REGION_CODE = /^[A-Za-z]{2}-[A-Za-z0-9]{1,3}$/;        // an ISO 3166-2 code (AU-NSW): a region, drawn only on a map zoomed to its country
     const TOKEN = /\{(iso3|iso2|code)\}/;
     const upper = (v) => String(v == null ? '' : v).trim().toUpperCase();
     function mapCrumb(el, zoom) {
@@ -51,7 +52,7 @@
       el.parentNode.insertBefore(nav, el);
       el.__crumb = nav;
     }
-    function drawMap(E, G, el, d, t, onLink, chartsOut) {
+    function drawMap(E, G, el, d, t, onLink, chartsOut, onPlace) {
       const drilled = d.drill === true && d.mode !== 'region' && typeof el.__drill === 'string' ? el.__drill : null;      // the country the reader zoomed to (the reader's state, never a key)
       if (d.drill !== true) { el.__drill = null; }
       const isRegion = d.mode === 'region' || !!drilled, tick = el.__tick = (el.__tick || 0) + 1;
@@ -61,8 +62,10 @@
         return (isRegion ? G.region(c.iso3) : Promise.resolve(w)).then((geo) => ({ w, geo }));
       }).then(({ w, geo }) => {
         if (tick !== el.__tick) { return null; }
-        const link = drilled ? null : d.link, shade = drilled ? null : d.shade, notes = [];                                // zoomed in: the country's regions, with the shading and the links of the world left behind
-        const codeFor = (raw) => { if (isRegion) { return upper(raw); } const f = G.find(w, raw); return f ? f.iso3 : null; };
+        const link = drilled ? null : d.link, notes = [];                                                              // zoomed in: the links of the world are left behind
+        const regionShade = drilled && d.shade && Array.isArray(d.shade.items) ? d.shade.items.filter((i) => i && geo.by.code[upper(i.code)]) : [];   // the items whose region code belongs to this country (ISO 3166-2); the painter adds nothing up
+        const shade = drilled ? (regionShade.length ? Object.assign({}, d.shade, { items: regionShade }) : null) : d.shade;
+        const codeFor = (raw) => { if (isRegion) { return upper(raw); } if (REGION_CODE.test(String(raw))) { return null; } const f = G.find(w, raw); return f ? f.iso3 : null; };   // a region code is drawn only when zoomed
         const items = ((shade && shade.items) || []).map((i) => { const k = codeFor(i.code); return k ? { code: k, value: i.value, text: i.text } : null; }).filter(Boolean);
         const highlight = d.highlight == null || drilled ? [] : [codeFor(d.highlight)].filter(Boolean);
         if (d.highlight != null && !drilled && !highlight.length) { notes.push('Not on the map: ' + d.highlight); }
@@ -87,7 +90,8 @@
           legend: shade && shade.label, unit: d.unit || (shade && shade.unit) || '', numText: panelCompact, width: el.clientWidth || 800, height: el.clientHeight || 400 })), true);
         if (!chartsOut.includes(chart)) { chartsOut.push(chart); }
         const redraw = () => drawMap(E, G, el, d, t, onLink, chartsOut);
-        el.__places = { make, clickable, points, drill: d.drill === true && !isRegion ? (code) => { el.__drill = code; redraw(); } : null, shaded: items.map((i) => i.code) };
+        el.__places = { make, clickable, points, drill: d.drill === true && !isRegion ? (code) => { el.__drill = code; redraw(); } : null, shaded: items.map((i) => i.code), onPlace: typeof onPlace === 'function' ? onPlace : null,
+          nameOf: (code) => { if (isRegion) { const r = geo.by.code[code]; return r ? r.name : code; } const f = w.by.iso3[code]; return f ? f.name : code; } };
         mapCrumb(el, d.drill === true ? (drilled ? { name: (w.by.iso3[drilled] || {}).name || drilled, back: () => { el.__drill = null; redraw(); } } : {}) : null);
         if (!el.__clicks) {
           el.__clicks = true;
@@ -99,6 +103,7 @@
               return;
             }
             const code = G.codeOf(p);
+            if (code && pl && pl.onPlace && pl.shaded.includes(code)) { pl.onPlace({ code, name: pl.nameOf(code) }); }   // interact.by: the place is the reader's pick
             if (code && pl && pl.drill && pl.shaded.includes(code)) { pl.drill(code); return; }             // drill: a shaded country zooms (the places list still opens its link)
             if (code && pl && pl.make && (!pl.clickable || pl.clickable.includes(code))) { const l = pl.make(code); if (l) { onLink(l); } }
           });

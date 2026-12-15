@@ -18,7 +18,7 @@
 
 The painter's map panel, moved out of the chart panels: drawMap draws a map panel with a map helper (world and region modes, shading, links, bubbles, drill with a crumb back to the world); a lazy part loaded by the first map panel
 
-Bundle `elements/drishti-chart-map/drishti_chart_map.js`, global `Drishti.elements.chart_map`, declarations `elements/drishti-chart-map/drishti-chart-map.d.ts`; layer 4, stability stable, since 4.0.2, bundle 8,696 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-chart-map/drishti_chart_map.js`, global `Drishti.elements.chart_map`, declarations `elements/drishti-chart-map/drishti-chart-map.d.ts`; layer 4, stability stable, since 4.0.2, bundle 9,662 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -27,7 +27,7 @@ Bundle `elements/drishti-chart-map/drishti_chart_map.js`, global `Drishti.elemen
 
 ## drishti_chart-map.js
 
-### `drawMap(E, G, el, d, t, onLink, chartsOut)`
+### `drawMap(E, G, el, d, t, onLink, chartsOut, onPlace)`
 
 Draws a map panel with a map helper; resolves with its clickable places and its note.
 
@@ -40,5 +40,6 @@ Draws a map panel with a map helper; resolves with its clickable places and its 
 | `t` | `Object&lt;string, string&gt;` | panelTokens of the view |
 | `onLink` | `function(Object): void` | a clicked place that names an entity ({kind, id}) |
 | `chartsOut` | `Object[]` | the engine instances drawn (the map's is added) |
+| `[onPlace]` | `?function({code: string, name: string}): void` | given only when the panel has interact.by: a click on a shaded place reports it, before any drill |
 
 Returns `Promise&lt;?{places: Array&lt;{name: string, link: Object, text: string}&gt;, note: string}&gt;`: null when a later draw replaced this one.

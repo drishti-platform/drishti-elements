@@ -166,3 +166,46 @@ test('drill (Rachana 1.8): a click on a shaded country zooms to its regions, a c
   clicks({ seriesType: 'map', name: 'DEU' });
   assert.deepEqual(opened, [{ kind: 'country', id: 'country/DEU' }]);
 });
+
+test('interact.by (A3b follow-up): a click on a shaded place reports it, then drills; a map without onPlace reports nothing', async () => {
+  const E = fakeEngine(), G = helper(E);
+  let set = null, clicks = null;
+  const chart = { setOption: (o) => { set = o; }, on: (n, f) => { clicks = f; } };
+  const engine = { getInstanceByDom: () => chart, init: () => chart };
+  const el = { clientWidth: 600, clientHeight: 300 }, out = [], opened = [], picked = [];
+  const data = { mode: 'world', drill: true, shade: { label: 'Orders', items: [{ code: 'USA', value: 4 }, { code: 'DEU', value: 2 }] } };
+  await drawMap(engine, G, el, data, {}, (l) => opened.push(l), out, (p) => picked.push(p));
+  clicks({ seriesType: 'map', name: 'DEU' });
+  assert.deepEqual(picked, [{ code: 'DEU', name: 'Germany' }]);
+  clicks({ seriesType: 'map', name: 'USA' });                                   // reported first, then the zoom
+  await new Promise((r) => setTimeout(r, 50));
+  assert.deepEqual(picked.map((p) => p.code), ['DEU', 'USA']);
+  assert.equal(el.__drill, 'USA');
+  const quiet = { clientWidth: 600, clientHeight: 300 };
+  await drawMap(engine, G, quiet, Object.assign({}, data, { drill: false }), {}, () => {}, out);
+  clicks({ seriesType: 'map', name: 'DEU' });
+  assert.equal(picked.length, 2, 'no interact.by, no report');
+});
+
+test('region shade items (SPEC 2.16.2): shaded only when zoomed to their country; the world draws country codes only; none, no shade as before', async () => {
+  const E = fakeEngine(), G = helper(E);
+  let set = null;
+  const chart = { setOption: (o) => { set = o; }, on: () => {} };
+  const engine = { getInstanceByDom: () => chart, init: () => chart };
+  const el = { clientWidth: 600, clientHeight: 300 }, out = [];
+  const items = [{ code: 'USA', value: 4, text: '4' }, { code: 'US-CA', value: 3, text: '3' }, { code: 'US-NY', value: 1, text: '1' }, { code: 'CA-ON', value: 9, text: '9' }];
+  const data = { mode: 'world', drill: true, shade: { label: 'Orders', items } };
+  await drawMap(engine, G, el, data, {}, () => {}, out);
+  const world = JSON.stringify(set.series);
+  assert.ok(!/US-CA|CA-ON/.test(world), 'the world level draws countries only');
+  el.__drill = 'USA';
+  await drawMap(engine, G, el, data, {}, () => {}, out);
+  assert.equal(set.geo.map, 'drishti-geo-USA');
+  const zoomed = JSON.stringify(set);
+  assert.ok(/US-CA/.test(zoomed) && /US-NY/.test(zoomed), 'the regions of the country are shaded');
+  assert.ok(!/CA-ON/.test(zoomed), 'another country\'s region is not');
+  const bare = { mode: 'world', drill: true, shade: { label: 'Orders', items: [{ code: 'USA', value: 4 }] } };
+  el.__drill = 'USA';
+  await drawMap(engine, G, el, bare, {}, () => {}, out);
+  assert.ok(!set.visualMap, 'no region items: zoomed means unshaded, as before');
+});

@@ -1,0 +1,2 @@
+elements/drishti-chart-map/src/drishti_chart-map.js   # A3b follow-up: drawMap takes an optional onPlace (interact.by pick of a shaded place) and shades the region items of a drilled country
+elements/drishti-chart-panels/src/drishti_chart-panel-draw.js   # A3b follow-up: a map panel's by field (interact.by) reaches drawMap as onPlace through onPoint

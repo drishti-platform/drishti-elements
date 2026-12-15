@@ -540,6 +540,10 @@
         }))))]);
       return h(doc, 'details', { cls: 'dv-data' }, [h(doc, 'summary', { text: say(ctx.messages, 'dataTable') }), h(doc, 'div', { cls: 'dv-tbl-scroll' }, [table])]);
     }
+    function pickBy(kind, panel) {
+      const m = kind === 'map' ? panel.interact : null;
+      return m && typeof m === 'object' && m.as !== 'none' && m.by !== undefined && m.by !== null ? ([].concat(m.by)[0] || null) : null;
+    }
     function engineKind(kind) {
       return {
         chart: true,
@@ -547,7 +551,7 @@
           const doc = ctx.doc;
           const k = kind === 'hbar' ? 'donut' : kind;
           const el = h(doc, 'div', { cls: 'dv-chart dv-chart-' + k, attrs: { 'data-r-chart': '', 'data-dv-plot': '', role: 'img', 'aria-label': panel.title || panel.id, 'data-view': panel.data.view || null } });
-          el.__drishti = { kind: k, data: panel.data };
+          el.__drishti = { kind: k, data: panel.data, by: pickBy(kind, panel) };
           let table = dataTable(ctx, kind, panel.data);
           const box = h(doc, 'div', { cls: 'dv-chart-box' }, [el, table]);
           body.appendChild(box);
@@ -579,7 +583,7 @@
           return {
             update(p) {
               cur = p;
-              el.__drishti = { kind: k, data: p.data };
+              el.__drishti = { kind: k, data: p.data, by: pickBy(kind, p) };
               const fresh = dataTable(ctx, kind, p.data);
               fresh.open = table.open;
               table.replaceWith(fresh);

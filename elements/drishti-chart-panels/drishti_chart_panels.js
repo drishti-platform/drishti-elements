@@ -352,7 +352,8 @@
           try {
             if (!this.o.geo) { throw new Error('no map helper'); }
             const G = await this.o.geo();
-            const got = await (await need('chart.map', 'draw')).drawMap(E, G, el, data || {}, t, (l) => this.link(l, el), this.all);
+            const got = await (await need('chart.map', 'draw')).drawMap(E, G, el, data || {}, t, (l) => this.link(l, el), this.all,
+              spec.by && this.o.onPoint ? (place) => this.o.onPoint({ field: spec.by, value: place.code, label: place.name }, el) : null);
             if (got && this.o.onPlaces) { this.o.onPlaces(el, got.places, got.note); }
           } catch (e) { this.broken(E, el, data && data.mode === 'region' ? 'No regions available for this country' : 'The map did not load'); }
           return;
