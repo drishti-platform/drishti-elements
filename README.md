@@ -167,9 +167,11 @@ Open the **repository root**; there is no Java here.
 
 | IDE | Opens | Launcher groups |
 |---|---|---|
-| **PyCharm** | the repository root, a Python 3.13 interpreter you choose | **PyCharm-elements-build** (build all, build dist), **PyCharm-elements-check** (check bundles, check API docs, check licence headers), **PyCharm-elements-test** (test, test static, test one file) |
+| **PyCharm** | the repository root, a Python 3.13 interpreter you choose (Settings, Project, Python Interpreter) with `tests/requirements.txt` installed into it | **PyCharm-elements-build** (build all, build dist), **PyCharm-elements-check** (check bundles, check API docs, check licence headers), **PyCharm-elements-test** (test, test static, test one file) |
 | **IntelliJ IDEA** (Community has no Python or Node support) | the repository root, `pom.xml` (exec-maven-plugin; Node and Python on the PATH, or `-Dnode=` / `-Dpython=` on the goals) | **IntelliJ-elements-test** (test Node), **IntelliJ-elements-run** (run gallery server) |
-| **VS Code** | `drishti-elements.code-workspace` (File, Open Workspace from File) | tasks (checks, build, dist, Node and pytest suites, gallery server) and Run and Debug configurations; recommended extensions: Python and Pylance, ESLint, YAML |
+| **VS Code** | `drishti-elements.code-workspace` (File, Open Workspace from File) | tasks for every launcher (checks, build, dist, the Node and pytest suites, the gallery server on port 8765) and Run and Debug configurations for the Python ones (build, checks, tests); recommended extensions: Python and Pylance, ESLint, YAML |
+
+`Elements: test one file` runs `tests/test_elements_grid_browser.py`; edit the launcher to name another file. The launchers carry the same names in every IDE.
 
 ## Documentation
 

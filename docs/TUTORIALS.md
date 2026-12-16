@@ -24,7 +24,7 @@ python3 tools/elements/cli.py dist --out dist          # writes dist/drishti-ele
 cd dist/drishti-elements-*/ && python3 -m http.server 8765
 ```
 
-Open `http://127.0.0.1:8765/gallery/drishti_gallery.html`. Every component is live there: pick one in the list, change its options, read its events and the code that makes it. The PyCharm and VS Code launchers (`Elements dist`, `Elements gallery server`) run the same commands.
+Open `http://127.0.0.1:8765/gallery/drishti_gallery.html`. Every component is live there: pick one in the list, change its options, read its events and the code that makes it. The PyCharm and VS Code launchers (`Elements: build dist`, `Elements: run gallery server`) run the same commands.
 
 ## 2. A page with a grid and a whole screen
 

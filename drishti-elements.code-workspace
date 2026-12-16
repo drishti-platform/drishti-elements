@@ -2,8 +2,7 @@
 // Drishti Elements. Proprietary: see LICENSE.
 //
 // Elements in VS Code: File, Open Workspace from File. The tasks and launch configurations carry the SAME names as the JetBrains run
-// configurations in run-configs/ (the launcher standard: docs/plans/LAUNCHER_STANDARD.md in the Drishti repository). JDK 21: change the
-// Java path below (Windows: C:\\jdk-21). Build and run in the IDE: README.md#build-and-run-in-the-ide.
+// configurations in run-configs/. There is no Java here: Python 3.13 and Node 20+ on the PATH. Build and run in the IDE: README.md#build-and-run-in-the-ide.
 {
   "folders": [{"name": "elements", "path": "."}],
   "extensions": {"recommendations": ["ms-python.python", "ms-python.vscode-pylance", "ms-python.debugpy", "dbaeumer.vscode-eslint", "redhat.vscode-yaml"]},
