@@ -17,7 +17,7 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## Unreleased (i11a)
+## 4.1.0 (2026-12-15)
 
 - **drishti-chart-map-zoom (new lazy part), drishti-chart-map, drishti-chart-panels, drishti-views-core: a map picks a place and shades a zoomed country's regions (A3b follow-up).** A click on a shaded place gives the painter's `point` event `{ panel, field: interact.by[0], value: <place code>, label: <place name> }` only when the panel's `interact` has `by` (then it still drills when `drill`); a drilled map shades the `shade.items` whose ISO 3166-2 code is a region of the country (the world draws country codes only; the painter adds nothing up). A map without region items or without `interact.by` behaves as before. The drill crumb moved out of drishti-chart-map into the new lazy part `drishti-chart-map-zoom` (point `chart.map` `zoom`, loaded by the first map that says `drill` or has an `interact`; 5,000 budget), so drishti-chart-map is smaller than before (8,442 of 8,780) and no budget rose. `PanelCharts` takes the optional `interactOf(el)` (drishti-views-core hands the panel's `interact`); `drawMap` takes an optional `pick`. Tests: `geohelper.test.mjs`.
 
