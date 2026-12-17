@@ -21,8 +21,15 @@
    Every engine call of a panel chart is in this module. */
 import { need } from '../../drishti-kernel/src/drishti_index.js';
 import { panelOption, panelTokens } from './drishti_chart-panels.js';
+import { VIA_REPORT, panelVisualOf, panelReportEnv } from './drishti_chart-panels-visual.js';
 
 const panelOf = (el) => { const p = el.closest('.pnl'); return p ? p.getAttribute('data-panel') : null; };
+
+/** The mark of a panel a click on the report part's chart chose: by the name the option gives it (and, among marks of one name, by series and position). */
+function markOf(evs, p) {
+  const named = (evs || []).filter((x) => x.name === p.name);
+  return named.find((x) => x.s === p.seriesIndex && x.i === p.dataIndex) || named[0] || null;
+}
 
 /**
  * The mark a click on a panel chart chose, when it carries its row (contract 1.2 ev): a line's or an area's point (the series' ev
@@ -64,6 +71,8 @@ export function pointOf(kind, d, p) {
  *   host's own of the same shape); without it a map says it did not load
  * @property {function(): Promise<Object>} [graph] loads drishti-graph and resolves with its API (drawGraphPanel draws a graph panel); without
  *   it a graph panel says it did not load
+ * @property {function(): Promise<Object>} [report] loads drishti-chart-report and resolves with its API (reportOption draws the panel kinds of VIA_REPORT: one option builder for a console panel
+ *   and a report visual); without it such a panel says it did not load
  * @property {function(Object, HTMLElement): void} [onLink] a point, a node or a place that names an entity was clicked ({kind, id}, the container)
  * @property {function(Object, HTMLElement): void} [onPoint] a mark that carries its row was clicked ({ev, series?, set?}, the container; contract 1.2)
  * @property {function(HTMLElement): ?Object} [interactOf] a container's panel's interact mapping ({as, by}); a map with `by` reports the place a click picks through onPoint
@@ -142,6 +151,7 @@ export class PanelCharts {
     }
     if (kind === 'surface') { await this.surface(E, el, t, el.getAttribute('data-view') || 'heatmap'); return; }
     if (kind === 'graph') { await this.graph(el, data || {}); return; }
+    if (VIA_REPORT.includes(kind)) { await this.viaReport(E, el, t, kind, data || {}); return; }
     try {
       const c = E.getInstanceByDom(el) || E.init(el, null, { renderer: 'svg' });
       c.setOption(panelOption(kind, data || {}, t, { width: el.clientWidth || 800, height: el.clientHeight || 360 }), true);
@@ -156,6 +166,28 @@ export class PanelCharts {
         });
       }
     } catch (e) { this.broken(E, el); }
+  }
+
+  /** @private a panel kind the report part draws: its visual from the panel's data, its option from reportOption; a click is mapped back to the panel's mark (ev, set, link) */
+  async viaReport(E, el, t, kind, data) {
+    try {
+      if (!this.o.report) { throw new Error('no report part'); }
+      const R = await this.o.report(), v = panelVisualOf(kind, data), built = R.reportOption(v.spec, v.res, panelReportEnv(t));
+      if (!built || !built.option) { this.broken(E, el); return; }
+      const c = E.getInstanceByDom(el) || E.init(el, null, { renderer: 'svg' });
+      c.setOption(built.option, true);
+      el.__evs = v.evs;
+      el.__markAt = (p) => { const m = markOf(el.__evs, p); return m ? m.at : -1; };     // where the mark is in the panel's own list (bars, points, steps, cells): a views painter fires the mark's effects by it
+      if (!this.all.includes(c)) { this.all.push(c); }
+      if (!el.__clicksR) {
+        el.__clicksR = true;
+        c.on('click', (p) => {
+          const m = markOf(el.__evs, p) || {};
+          if (m.link && m.link.kind && m.link.id) { this.link(m.link, el); }
+          if (m.ev !== undefined && this.o.onPoint) { this.o.onPoint(Object.assign({ ev: m.ev }, m.set ? { set: m.set } : {}), el); }
+        });
+      }
+    } catch (e) { this.broken(E, el, e && /no report part/.test(e.message) ? 'The chart did not load' : undefined); }
   }
 
   /** @private a graph panel: drawn by drishti-graph, which follows its size and the page's theme itself (drawn again only for new data) */
@@ -254,6 +286,7 @@ export class PanelCharts {
     if (!spec || spec.kind === 'map' || spec.kind === 'surface' || spec.kind === 'graph') { return this.draw(el.parentNode || this.root); }
     const E = await this.o.engine(), c = E.getInstanceByDom(el);
     if (!c) { return this.draw(el.parentNode || this.root); }
+    if (VIA_REPORT.includes(spec.kind)) { return this.viaReport(E, el, this.tokens(), spec.kind, spec.data || {}); }
     c.setOption(panelOption(spec.kind, spec.data || {}, this.tokens(), { width: el.clientWidth || 800, height: el.clientHeight || 360 }), false);
   }
 

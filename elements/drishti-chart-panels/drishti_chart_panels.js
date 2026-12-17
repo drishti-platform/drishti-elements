@@ -156,24 +156,6 @@
           }, markLine: { symbol: 'none', silent: true, data: markers } }]
       };
     }
-    function scatter(d, t) {
-      const pts = d.points || [], colours = palette(t), A = axis(t);
-      let groups = [];
-      pts.forEach((q) => { if (!groups.includes(q.group || '')) { groups.push(q.group || ''); } });
-      if (!groups.length) { groups = ['']; }
-      const maxSize = pts.reduce((m, q) => (num(q.size) ? Math.max(m, q.size) : m), 0);
-      const size = (v) => (d.sized && num(v[2]) && maxSize ? 6 + 22 * Math.sqrt(v[2] / maxSize) : 9);
-      return {
-        animationDuration: 400, grid: { left: 56, right: 20, top: groups.length > 1 ? 30 : 16, bottom: 36 },
-        legend: groups.length > 1 ? { top: 0, textStyle: { color: t.muted, fontSize: 10 }, itemHeight: 8 } : undefined,
-        tooltip: tip(t, { formatter: (p) => { const q = p.data.point; return (q.label ? '<b>' + esc(q.label) + '</b>' + (q.group ? ' · ' + esc(q.group) : '') + '<br>' : '') + esc(d.xLabel) + ' ' + esc(q.xText) + '<br>' + esc(d.yLabel) + ' ' + esc(q.yText); } }),
-        xAxis: Object.assign({ type: 'value', scale: true, name: d.xLabel, nameLocation: 'middle', nameGap: 22 }, A, { axisLabel: Object.assign({}, A.axisLabel, { formatter: panelCompact }) }),
-        yAxis: Object.assign({ type: 'value', scale: true, name: d.yLabel, nameLocation: 'middle', nameGap: 42 }, A, { axisLabel: Object.assign({}, A.axisLabel, { formatter: panelCompact }) }),
-        series: groups.map((g, i) => ({ type: 'scatter', name: g || (d.yLabel || ''), symbolSize: size, itemStyle: { color: colours[i % colours.length], opacity: 0.85 },
-          emphasis: { focus: 'series' }, cursor: 'pointer', data: pts.filter((q) => (q.group || '') === g).map((q) => ({ value: [q.x, q.y, q.size], point: q })),
-          label: { show: pts.length <= 24, position: 'right', color: t.muted, fontSize: 9, formatter: (p) => p.data.point.label || '' } }))
-      };
-    }
     function candlestick(d, t) {
       const cs = d.candles || [], A = axis(t), vol = !!d.volume, x = cs.map((c) => c.x);
       const grids = vol ? [{ left: 56, right: 14, top: 12, height: '62%' }, { left: 56, right: 14, top: '80%', bottom: 22 }] : [{ left: 56, right: 14, top: 12, bottom: 26 }];
@@ -192,14 +174,6 @@
           const c = cs[ps[0].dataIndex];
           return c ? esc(c.x) + '<br>O ' + esc(c.open) + '  H ' + esc(c.high) + '<br>L ' + esc(c.low) + '  C <b>' + esc(c.close) + '</b>' + (num(c.volume) ? '<br>Vol ' + panelCompact(c.volume) : '') : '';
         } }) };
-    }
-    function donut(d, t) {
-      const bars = (d.bars || []).filter((b) => num(b.value)), colours = palette(t);
-      return { animationDuration: 400,
-        tooltip: tip(t, { trigger: 'item', formatter: (p) => esc(p.name) + ': <b>' + esc(p.data.text) + '</b> (' + p.percent + '%)' }),
-        title: { text: d.total || '', left: 'center', top: 'middle', textStyle: { color: t.ink, fontSize: 13, fontWeight: 600 } },
-        series: [{ type: 'pie', radius: ['52%', '78%'], avoidLabelOverlap: true, label: { show: false }, itemStyle: { borderColor: t.surface, borderWidth: 1 },
-          data: bars.map((b, i) => ({ name: b.label, value: Math.abs(b.value), text: b.text, bar: b, itemStyle: { color: colours[i % colours.length] } })) }] };
     }
     function surfaceOption(d, t, view) {
       const x = d.x || [], y = d.y || [], z = d.z || [], cells = [];
@@ -223,25 +197,7 @@
         visualMap: visual,
         series: [{ type: 'heatmap', data: cells, label: { show: x.length * y.length <= 72, color: t.ink, fontFamily: t.mono, fontSize: 10, formatter: (p) => Math.round(p.value[2] * 100) / 100 } }] };
     }
-    function treemap(d, t) {
-      const cells = (d && d.cells) || [], pal = palette(t), groups = new Map();
-      const item = (c) => ({ name: String(c.label), value: c.value, text: c.text, cell: c,   // the ViewModel's own cell: its ev, set and on (a click finds the mark by it)
-        itemStyle: c.tone ? { color: tone(t, c.tone === 'pos' ? 'ok' : 'neg') } : undefined });
-      const top = [];
-      cells.forEach((c) => {
-        if (c.group === undefined || c.group === null) { top.push(item(c)); return; }
-        let g = groups.get(c.group);
-        if (!g) { g = { name: String(c.group), children: [], itemStyle: { color: pal[groups.size % pal.length] } }; groups.set(c.group, g); top.push(g); }
-        g.children.push(item(c));
-      });
-      return { tooltip: { formatter: (p) => esc(p.name) + (p.data && p.data.text ? ': ' + esc(p.data.text) : '') },
-        series: [{ type: 'treemap', data: top, roam: false, nodeClick: false, breadcrumb: { show: false }, width: '100%', height: '100%', top: 0, left: 0,
-          label: { show: true, color: t.ink, fontFamily: t.mono, fontSize: 10, formatter: (p) => p.name + (p.data && p.data.text ? '\n' + p.data.text : '') },
-          upperLabel: { show: groups.size > 0, height: 16, color: t.muted, fontFamily: t.mono, fontSize: 10 },
-          itemStyle: { borderColor: t.surface, borderWidth: 1, gapWidth: 1 },
-          levels: [{ itemStyle: { borderColor: t.border, borderWidth: 1, gapWidth: 2 } }, { itemStyle: { gapWidth: 1 }, colorSaturation: [0.35, 0.6] }] }] };
-    }
-    const BUILD = { line: (d, t) => line(d, t, 'line'), area: (d, t) => line(d, t, 'area'), waterfall, histogram, scatter, candlestick, donut, treemap,
+    const BUILD = { line: (d, t) => line(d, t, 'line'), area: (d, t) => line(d, t, 'area'), waterfall, histogram, candlestick,
       surface: (d, t, s, view) => surfaceOption(d, t, view || 'heatmap') };
     function panelOption(kind, data, tokens, size, view) {
       const b = BUILD[kind];
@@ -288,11 +244,60 @@
     }
     return { "PANEL_KINDS": PANEL_KINDS, "escapeTip": escapeTip, "panelCompact": panelCompact, "panelLineCompact": panelLineCompact, "panelTokens": panelTokens, "labelFit": labelFit, "panelOption": panelOption, "elementTooltips": elementTooltips };
   })();
+  /* ---- src/drishti_chart-panels-visual.js ---- */
+  __m["src/drishti_chart-panels-visual.js"] = (function () {
+    var panelCompact = __m["src/drishti_chart-panels.js"].panelCompact, panelLineCompact = __m["src/drishti_chart-panels.js"].panelLineCompact;
+    const num = (v) => typeof v === 'number' && isFinite(v);
+    const table = (names, rows) => ({ columns: names.map((name) => ({ name })), rows, meta: {} });
+    const ev = (r) => (r && r.ev !== undefined && r.ev !== null ? { ev: String(r.ev) } : {});
+    const ADAPT = {
+      donut(d) {
+        const bars = (d.bars || []).filter((b) => num(b.value));
+        return { spec: { type: 'donut', wells: { axis: ['label'], values: ['value'] }, format: { legend: 'none', total: d.total || '', texts: Object.fromEntries(bars.map((b) => [b.label, b.text])) } },
+          res: table(['label', 'value'], bars.map((b) => [b.label, Math.abs(b.value)])), evs: bars.map((b) => ({ name: b.label, at: d.bars.indexOf(b) })) };
+      },
+      scatter(d) {
+        const pts = d.points || [], X = d.xLabel || 'x', Y = d.yLabel && d.yLabel !== X ? d.yLabel : (d.yLabel || 'y') + ' ', groups = [];
+        pts.forEach((q) => { if (!groups.includes(q.group || '')) { groups.push(q.group || ''); } });
+        const multi = groups.length > 1, name = (q, n) => q.label || q.group || String(n + 1), rows = pts.map((q, n) => [q.x, q.y, num(q.size) ? q.size : 0, name(q, n), q.group || '']);
+        return { spec: { type: d.sized ? 'bubble' : 'scatter', wells: { x: [X], y: [Y], size: d.sized ? ['size'] : [], details: ['name'], legend: multi ? ['group'] : [] },
+          format: { texts: pts.map((q) => [q.xText, q.yText]), labels: pts.length <= 24 } },
+          res: table([X, Y, 'size', 'name', 'group'], rows), evs: pts.map((q, n) => { const g = multi ? groups.indexOf(q.group || '') : 0;
+            return Object.assign({ name: name(q, n), at: n, s: g, i: pts.slice(0, n).filter((o) => !multi || (o.group || '') === (q.group || '')).length }, ev(q), q.set ? { set: q.set } : {}, q.link ? { link: q.link } : {}); }) };
+      },
+      treemap(d) {
+        const cells = d.cells || [], grouped = cells.some((c) => c.group !== undefined && c.group !== null);
+        const rows = cells.map((c) => [grouped ? (c.group === undefined || c.group === null ? c.label : c.group) : c.label, c.label, Math.max(0, c.value), c.tone ? (c.tone === 'pos' ? 'ok' : 'neg') : null]);
+        return { spec: { type: 'treemap', wells: { axis: grouped ? ['group', 'label'] : ['label'], values: ['value'] }, tone: 'tone', format: { texts: Object.fromEntries(cells.map((c) => [c.label, c.text])) } },
+          res: table(['group', 'label', 'value', 'tone'], rows), evs: cells.map((c, i) => Object.assign({ name: c.label, at: i }, ev(c), c.set ? { set: c.set } : {})) };
+      }
+    };
+    const VIA_REPORT = Object.freeze(Object.keys(ADAPT));
+    function panelVisualOf(kind, data) {
+      const a = ADAPT[kind];
+      if (!a) { throw new Error('no report visual for panel kind ' + kind + ' (' + VIA_REPORT.join(', ') + ')'); }
+      const out = a(data || {});
+      out.spec = Object.assign({ id: 'panel', title: '' }, out.spec);
+      return out;
+    }
+    function panelReportEnv(t) {
+      const tokens = Object.assign({ 'surface-2': t['bg-2'] }, t);
+      const tones = { ok: t.ok, bad: t.bad, pos: t.pos, neg: t.neg, warn: t.warn, accent: t.accent, link: t.link };
+      return { t: tokens, palette: [t.link, t.accent, t.ok, t.neg, t.warn, t.bad, t.muted, t.ink], numFmt: () => null, label: (f) => f,
+        compact: panelCompact, fmt: (v) => (v === null || v === undefined ? '–' : num(v) ? panelCompact(v) : String(v)), toneColour: (w) => tones[w] || null, lineCompact: panelLineCompact };
+    }
+    return { "VIA_REPORT": VIA_REPORT, "panelVisualOf": panelVisualOf, "panelReportEnv": panelReportEnv };
+  })();
   /* ---- src/drishti_chart-panel-draw.js ---- */
   __m["src/drishti_chart-panel-draw.js"] = (function () {
     var need = __lib("drishti-kernel").need;
     var panelOption = __m["src/drishti_chart-panels.js"].panelOption, panelTokens = __m["src/drishti_chart-panels.js"].panelTokens;
+    var VIA_REPORT = __m["src/drishti_chart-panels-visual.js"].VIA_REPORT, panelVisualOf = __m["src/drishti_chart-panels-visual.js"].panelVisualOf, panelReportEnv = __m["src/drishti_chart-panels-visual.js"].panelReportEnv;
     const panelOf = (el) => { const p = el.closest('.pnl'); return p ? p.getAttribute('data-panel') : null; };
+    function markOf(evs, p) {
+      const named = (evs || []).filter((x) => x.name === p.name);
+      return named.find((x) => x.s === p.seriesIndex && x.i === p.dataIndex) || named[0] || null;
+    }
     function pointOf(kind, d, p) {
       if (!d || !p) { return null; }
       const i = p.dataIndex;
@@ -360,6 +365,7 @@
         }
         if (kind === 'surface') { await this.surface(E, el, t, el.getAttribute('data-view') || 'heatmap'); return; }
         if (kind === 'graph') { await this.graph(el, data || {}); return; }
+        if (VIA_REPORT.includes(kind)) { await this.viaReport(E, el, t, kind, data || {}); return; }
         try {
           const c = E.getInstanceByDom(el) || E.init(el, null, { renderer: 'svg' });
           c.setOption(panelOption(kind, data || {}, t, { width: el.clientWidth || 800, height: el.clientHeight || 360 }), true);
@@ -374,6 +380,26 @@
             });
           }
         } catch (e) { this.broken(E, el); }
+      }
+      async viaReport(E, el, t, kind, data) {
+        try {
+          if (!this.o.report) { throw new Error('no report part'); }
+          const R = await this.o.report(), v = panelVisualOf(kind, data), built = R.reportOption(v.spec, v.res, panelReportEnv(t));
+          if (!built || !built.option) { this.broken(E, el); return; }
+          const c = E.getInstanceByDom(el) || E.init(el, null, { renderer: 'svg' });
+          c.setOption(built.option, true);
+          el.__evs = v.evs;
+          el.__markAt = (p) => { const m = markOf(el.__evs, p); return m ? m.at : -1; };     // where the mark is in the panel's own list (bars, points, steps, cells): a views painter fires the mark's effects by it
+          if (!this.all.includes(c)) { this.all.push(c); }
+          if (!el.__clicksR) {
+            el.__clicksR = true;
+            c.on('click', (p) => {
+              const m = markOf(el.__evs, p) || {};
+              if (m.link && m.link.kind && m.link.id) { this.link(m.link, el); }
+              if (m.ev !== undefined && this.o.onPoint) { this.o.onPoint(Object.assign({ ev: m.ev }, m.set ? { set: m.set } : {}), el); }
+            });
+          }
+        } catch (e) { this.broken(E, el, e && /no report part/.test(e.message) ? 'The chart did not load' : undefined); }
       }
       async graph(el, data) {
         if (el.__drishtiGraph && el.__drishtiGraphData === data) { return; }
@@ -447,6 +473,7 @@
         if (!spec || spec.kind === 'map' || spec.kind === 'surface' || spec.kind === 'graph') { return this.draw(el.parentNode || this.root); }
         const E = await this.o.engine(), c = E.getInstanceByDom(el);
         if (!c) { return this.draw(el.parentNode || this.root); }
+        if (VIA_REPORT.includes(spec.kind)) { return this.viaReport(E, el, this.tokens(), spec.kind, spec.data || {}); }
         c.setOption(panelOption(spec.kind, spec.data || {}, this.tokens(), { width: el.clientWidth || 800, height: el.clientHeight || 360 }), false);
       }
       instances() { return this.live().slice(); }
@@ -473,7 +500,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "PANEL_KINDS": __m["src/drishti_chart-panels.js"].PANEL_KINDS, "elementTooltips": __m["src/drishti_chart-panels.js"].elementTooltips, "escapeTip": __m["src/drishti_chart-panels.js"].escapeTip, "panelCompact": __m["src/drishti_chart-panels.js"].panelCompact, "panelLineCompact": __m["src/drishti_chart-panels.js"].panelLineCompact, "panelTokens": __m["src/drishti_chart-panels.js"].panelTokens, "labelFit": __m["src/drishti_chart-panels.js"].labelFit, "panelOption": __m["src/drishti_chart-panels.js"].panelOption, "PanelCharts": __m["src/drishti_chart-panel-draw.js"].PanelCharts, "pointOf": __m["src/drishti_chart-panel-draw.js"].pointOf };
+    return { "PANEL_KINDS": __m["src/drishti_chart-panels.js"].PANEL_KINDS, "elementTooltips": __m["src/drishti_chart-panels.js"].elementTooltips, "escapeTip": __m["src/drishti_chart-panels.js"].escapeTip, "panelCompact": __m["src/drishti_chart-panels.js"].panelCompact, "panelLineCompact": __m["src/drishti_chart-panels.js"].panelLineCompact, "panelTokens": __m["src/drishti_chart-panels.js"].panelTokens, "labelFit": __m["src/drishti_chart-panels.js"].labelFit, "panelOption": __m["src/drishti_chart-panels.js"].panelOption, "PanelCharts": __m["src/drishti_chart-panel-draw.js"].PanelCharts, "pointOf": __m["src/drishti_chart-panel-draw.js"].pointOf, "VIA_REPORT": __m["src/drishti_chart-panels-visual.js"].VIA_REPORT, "panelVisualOf": __m["src/drishti_chart-panels-visual.js"].panelVisualOf, "panelReportEnv": __m["src/drishti_chart-panels-visual.js"].panelReportEnv };
   })();
   return Object.freeze(Object.assign({ library: "drishti-chart-panels", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

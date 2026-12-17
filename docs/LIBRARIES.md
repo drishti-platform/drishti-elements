@@ -36,10 +36,10 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 |---|---|---|---|---|
 | [`drishti-chart-map-zoom`](api/drishti-chart-map-zoom.md) | 1 | 4,259 | The drill crumb, region shading and place pick of a map (a lazy part) | `kernel` |
 | [`drishti-chart-core`](api/drishti-chart-core.md) | 3 | 147,100 | The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, &lt;drishti-chart&gt; | `kernel`, `values`, `visual`, `inputs-core` |
-| [`drishti-chart-panels`](api/drishti-chart-panels.md) | 3 | 35,628 | The painter's charts: panelOption and PanelCharts | `kernel`, `values`, `visual` |
+| [`drishti-chart-panels`](api/drishti-chart-panels.md) | 3 | 37,479 | The painter's charts: panelOption and PanelCharts | `kernel`, `values`, `visual` |
 | [`drishti-chart-kinds`](api/drishti-chart-kinds.md) | 4 | 38,152 | Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar | `kernel`, `chart-core` |
 | [`drishti-chart-map`](api/drishti-chart-map.md) | 4 | 8,686 | The map panel of the painter's charts (a lazy part) | `kernel`, `chart-panels` |
-| [`drishti-chart-report`](api/drishti-chart-report.md) | 4 | 81,177 | A report page's charts, drawn from the server's answers (loaded on demand) | `kernel`, `values`, `chart-core` |
+| [`drishti-chart-report`](api/drishti-chart-report.md) | 4 | 82,396 | A report page's charts, drawn from the server's answers (loaded on demand) | `kernel`, `values`, `chart-core` |
 | [`drishti-chart-vega`](api/drishti-chart-vega.md) | 4 | 20,281 | Vega-Lite translated into the chart spec | `values`, `chart-core` |
 | [`drishti-chart-maps`](api/drishti-chart-maps.md) | 5 | 37,362 | The chart's map kind and MapView (ranking and table modes) | `kernel`, `values`, `inputs-core`, `chart-core`, `maps` |
 
@@ -156,7 +156,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-views-core`](api/drishti-views-core.md) | 3 | 213,774 | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `kernel`, `values`, `visual`, `views-spec` |
 | [`drishti-views-board`](api/drishti-views-board.md) | 4 | 27,596 | Board: cards in columns and lanes | `kernel`, `values`, `visual`, `views-core` |
 | [`drishti-views-dense`](api/drishti-views-dense.md) | 4 | 7,732 | Dense screens: tiles, a line or chips | `kernel`, `views-core` |
-| [`drishti-views-kinds`](api/drishti-views-kinds.md) | 4 | 57,995 | The standard kinds: tables, charts, tabs, data kinds, page kinds | `kernel`, `values`, `views-core` |
+| [`drishti-views-kinds`](api/drishti-views-kinds.md) | 4 | 57,906 | The standard kinds: tables, charts, tabs, data kinds, page kinds | `kernel`, `values`, `views-core` |
 | [`drishti-views-overlays`](api/drishti-views-overlays.md) | 4 | 38,004 | Overlays: dialogs, drawers, the form answer, menus | `kernel`, `views-core` |
 | [`drishti-views-shell`](api/drishti-views-shell.md) | 4 | 47,624 | The page chrome: the Shell and &lt;elements-shell&gt; | `kernel`, `views-core` |
 | [`drishti-views-threads`](api/drishti-views-threads.md) | 4 | 29,876 | Threads: a discussion over a dataset | `kernel`, `values`, `visual`, `views-core` |
@@ -176,8 +176,8 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A chart | `chart-core` | 449,497 bytes + ECharts | 5 |
 | An org chart | `tree-core` | 397,584 bytes | 5 |
 | A network | `graph-core` | 466,626 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 520,905 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 556,533 bytes + ECharts | 7 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 520,816 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 558,295 bytes + ECharts | 7 |
 | In-page events | `events-core` | 261,252 bytes | 3 |
 | The designer | `designer` | 777,537 bytes | 10 |
 

@@ -14,8 +14,8 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The ViewModel's panel charts, moved here from the client renderer (1.2.0's m/charts.js): the
-   options of the console's drishti_view.js (line, area) and drishti_charts.js (waterfall, histogram, scatter, candlestick, graph,
-   donut, the surface as a heatmap or in 3D), built from a panel's data and the console's colour tokens (--d-*). The series are the
+   options of the console's drishti_view.js (line, area) and drishti_charts.js (waterfall, histogram, candlestick, graph,
+   the surface as a heatmap or in 3D; the kinds drishti_chart-panels-visual.js hands to the report part have no builder here), built from a panel's data and the console's colour tokens (--d-*). The series are the
    console's, point for point, so the renderer and the console's pages draw the same chart (the parity suite compares them); axis
    ticks are drishti-core's formatCompact. Tooltips are markup written by the engine: every formatter escapes what it prints. The
    drawing (the engine, sizes, clicks, the map) is drishti_chart-panel-draw.js. */
@@ -178,25 +178,6 @@ function histogram(d, t) {
   };
 }
 
-function scatter(d, t) {
-  const pts = d.points || [], colours = palette(t), A = axis(t);
-  let groups = [];
-  pts.forEach((q) => { if (!groups.includes(q.group || '')) { groups.push(q.group || ''); } });
-  if (!groups.length) { groups = ['']; }
-  const maxSize = pts.reduce((m, q) => (num(q.size) ? Math.max(m, q.size) : m), 0);
-  const size = (v) => (d.sized && num(v[2]) && maxSize ? 6 + 22 * Math.sqrt(v[2] / maxSize) : 9);
-  return {
-    animationDuration: 400, grid: { left: 56, right: 20, top: groups.length > 1 ? 30 : 16, bottom: 36 },
-    legend: groups.length > 1 ? { top: 0, textStyle: { color: t.muted, fontSize: 10 }, itemHeight: 8 } : undefined,
-    tooltip: tip(t, { formatter: (p) => { const q = p.data.point; return (q.label ? '<b>' + esc(q.label) + '</b>' + (q.group ? ' · ' + esc(q.group) : '') + '<br>' : '') + esc(d.xLabel) + ' ' + esc(q.xText) + '<br>' + esc(d.yLabel) + ' ' + esc(q.yText); } }),
-    xAxis: Object.assign({ type: 'value', scale: true, name: d.xLabel, nameLocation: 'middle', nameGap: 22 }, A, { axisLabel: Object.assign({}, A.axisLabel, { formatter: panelCompact }) }),
-    yAxis: Object.assign({ type: 'value', scale: true, name: d.yLabel, nameLocation: 'middle', nameGap: 42 }, A, { axisLabel: Object.assign({}, A.axisLabel, { formatter: panelCompact }) }),
-    series: groups.map((g, i) => ({ type: 'scatter', name: g || (d.yLabel || ''), symbolSize: size, itemStyle: { color: colours[i % colours.length], opacity: 0.85 },
-      emphasis: { focus: 'series' }, cursor: 'pointer', data: pts.filter((q) => (q.group || '') === g).map((q) => ({ value: [q.x, q.y, q.size], point: q })),
-      label: { show: pts.length <= 24, position: 'right', color: t.muted, fontSize: 9, formatter: (p) => p.data.point.label || '' } }))
-  };
-}
-
 function candlestick(d, t) {
   const cs = d.candles || [], A = axis(t), vol = !!d.volume, x = cs.map((c) => c.x);
   const grids = vol ? [{ left: 56, right: 14, top: 12, height: '62%' }, { left: 56, right: 14, top: '80%', bottom: 22 }] : [{ left: 56, right: 14, top: 12, bottom: 26 }];
@@ -215,15 +196,6 @@ function candlestick(d, t) {
       const c = cs[ps[0].dataIndex];
       return c ? esc(c.x) + '<br>O ' + esc(c.open) + '  H ' + esc(c.high) + '<br>L ' + esc(c.low) + '  C <b>' + esc(c.close) + '</b>' + (num(c.volume) ? '<br>Vol ' + panelCompact(c.volume) : '') : '';
     } }) };
-}
-
-function donut(d, t) {
-  const bars = (d.bars || []).filter((b) => num(b.value)), colours = palette(t);
-  return { animationDuration: 400,
-    tooltip: tip(t, { trigger: 'item', formatter: (p) => esc(p.name) + ': <b>' + esc(p.data.text) + '</b> (' + p.percent + '%)' }),
-    title: { text: d.total || '', left: 'center', top: 'middle', textStyle: { color: t.ink, fontSize: 13, fontWeight: 600 } },
-    series: [{ type: 'pie', radius: ['52%', '78%'], avoidLabelOverlap: true, label: { show: false }, itemStyle: { borderColor: t.surface, borderWidth: 1 },
-      data: bars.map((b, i) => ({ name: b.label, value: Math.abs(b.value), text: b.text, bar: b, itemStyle: { color: colours[i % colours.length] } })) }] };
 }
 
 function surfaceOption(d, t, view) {
@@ -249,33 +221,13 @@ function surfaceOption(d, t, view) {
     series: [{ type: 'heatmap', data: cells, label: { show: x.length * y.length <= 72, color: t.ink, fontFamily: t.mono, fontSize: 10, formatter: (p) => Math.round(p.value[2] * 100) / 100 } }] };
 }
 
-// ---- treemap (contract 1.2) ------------------------------------------------------------------------------------------------------
-function treemap(d, t) {
-  const cells = (d && d.cells) || [], pal = palette(t), groups = new Map();
-  const item = (c) => ({ name: String(c.label), value: c.value, text: c.text, cell: c,   // the ViewModel's own cell: its ev, set and on (a click finds the mark by it)
-    itemStyle: c.tone ? { color: tone(t, c.tone === 'pos' ? 'ok' : 'neg') } : undefined });
-  const top = [];
-  cells.forEach((c) => {
-    if (c.group === undefined || c.group === null) { top.push(item(c)); return; }
-    let g = groups.get(c.group);
-    if (!g) { g = { name: String(c.group), children: [], itemStyle: { color: pal[groups.size % pal.length] } }; groups.set(c.group, g); top.push(g); }
-    g.children.push(item(c));
-  });
-  return { tooltip: { formatter: (p) => esc(p.name) + (p.data && p.data.text ? ': ' + esc(p.data.text) : '') },
-    series: [{ type: 'treemap', data: top, roam: false, nodeClick: false, breadcrumb: { show: false }, width: '100%', height: '100%', top: 0, left: 0,
-      label: { show: true, color: t.ink, fontFamily: t.mono, fontSize: 10, formatter: (p) => p.name + (p.data && p.data.text ? '\n' + p.data.text : '') },
-      upperLabel: { show: groups.size > 0, height: 16, color: t.muted, fontFamily: t.mono, fontSize: 10 },
-      itemStyle: { borderColor: t.surface, borderWidth: 1, gapWidth: 1 },
-      levels: [{ itemStyle: { borderColor: t.border, borderWidth: 1, gapWidth: 2 } }, { itemStyle: { gapWidth: 1 }, colorSaturation: [0.35, 0.6] }] }] };
-}
-
-const BUILD = { line: (d, t) => line(d, t, 'line'), area: (d, t) => line(d, t, 'area'), waterfall, histogram, scatter, candlestick, donut, treemap,
+const BUILD = { line: (d, t) => line(d, t, 'line'), area: (d, t) => line(d, t, 'area'), waterfall, histogram, candlestick,
   surface: (d, t, s, view) => surfaceOption(d, t, view || 'heatmap') };
 
 /**
  * A panel's chart option: the console's, from the panel's data and the theme's tokens (panelTokens).
- * @param {string} kind one of PANEL_KINDS but map and graph (line, area, waterfall, histogram, scatter, candlestick, donut, surface; a graph panel
- *   is drishti-graph's: PanelCharts hands it over)
+ * @param {string} kind one of PANEL_KINDS but map, graph and the kinds of VIA_REPORT (A9a: a donut, treemap, ... is drawn by drishti-chart-report's reportOption from panelVisualOf; here: line, area,
+ *   waterfall, histogram, candlestick, surface; a graph panel is drishti-graph's: PanelCharts hands it over)
  * @param {Object} data the panel's data
  * @param {Object<string, string>} tokens panelTokens of the view
  * @param {{width: number, height: number}} [size] the drawing's size (the waterfall's labels use it)

@@ -1,0 +1,287 @@
+{
+ "donut": {
+  "facts": {
+   "total": "9.0m",
+   "slices": [
+    {
+     "label": "Rates",
+     "value": 4500000,
+     "text": "4.5m"
+    },
+    {
+     "label": "FX",
+     "value": 3000000,
+     "text": "−3.0m"
+    },
+    {
+     "label": "Credit",
+     "value": 1500000,
+     "text": "1.5m"
+    }
+   ]
+  },
+  "point": null
+ },
+ "treemap grouped": {
+  "facts": [
+   {
+    "label": "A1",
+    "group": "Rates",
+    "value": 5,
+    "text": "5",
+    "tone": 0
+   },
+   {
+    "label": "A2",
+    "group": "Rates",
+    "value": 3,
+    "text": "3",
+    "tone": 0
+   },
+   {
+    "label": "B1",
+    "group": "FX",
+    "value": 4,
+    "text": "4",
+    "tone": 1
+   }
+  ],
+  "point": {
+   "ev": "c1"
+  }
+ },
+ "treemap flat": {
+  "facts": [
+   {
+    "label": "X",
+    "group": null,
+    "value": 2,
+    "text": "2",
+    "tone": 0
+   },
+   {
+    "label": "Y",
+    "group": null,
+    "value": 6,
+    "text": "6",
+    "tone": 1
+   }
+  ],
+  "point": null
+ },
+ "scatter groups": {
+  "facts": {
+   "x": "X",
+   "y": "Y",
+   "points": [
+    {
+     "x": 1,
+     "y": 2,
+     "size": 4,
+     "label": "one",
+     "group": "g1",
+     "xText": "1",
+     "yText": "2"
+    },
+    {
+     "x": 2,
+     "y": 1,
+     "size": 9,
+     "label": "two",
+     "group": "g2",
+     "xText": "2",
+     "yText": "1"
+    }
+   ]
+  },
+  "point": {
+   "ev": "p1"
+  }
+ },
+ "scatter plain": {
+  "facts": {
+   "x": "MTM (USD)",
+   "y": "Trades",
+   "points": [
+    {
+     "x": 1486851,
+     "y": 37,
+     "size": null,
+     "label": "RATES-A",
+     "group": null,
+     "xText": "1.5m",
+     "yText": "37"
+    },
+    {
+     "x": -4871775,
+     "y": 43,
+     "size": null,
+     "label": "RATES-B",
+     "group": null,
+     "xText": "−4.9m",
+     "yText": "43"
+    }
+   ]
+  },
+  "point": null
+ },
+ "histogram markers": {
+  "facts": {
+   "bins": [
+    {
+     "from": 0,
+     "to": 1,
+     "count": 3,
+     "label": "0 to 1"
+    },
+    {
+     "from": 1,
+     "to": 2,
+     "count": 1,
+     "label": "1 to 2"
+    },
+    {
+     "from": 2,
+     "to": 3,
+     "count": 6,
+     "label": "2 to 3"
+    }
+   ],
+   "markers": [
+    {
+     "value": 0.5,
+     "text": "VaR 0.5"
+    },
+    {
+     "value": 1.5,
+     "text": "1.5"
+    }
+   ]
+  },
+  "point": null
+ },
+ "waterfall": {
+  "facts": [
+   {
+    "label": "Open",
+    "from": 0,
+    "to": 100,
+    "text": "+100",
+    "total": false
+   },
+   {
+    "label": "Move",
+    "from": 100,
+    "to": 70,
+    "text": "−30",
+    "total": false
+   },
+   {
+    "label": "Carry",
+    "from": 70,
+    "to": 75,
+    "text": "+5",
+    "total": false
+   },
+   {
+    "label": "Close",
+    "from": 0,
+    "to": 75,
+    "text": "75",
+    "total": true
+   }
+  ],
+  "point": {
+   "ev": "s1"
+  }
+ },
+ "line": {
+  "facts": {
+   "x": [
+    "1M",
+    "3M",
+    "1Y",
+    "5Y"
+   ],
+   "series": [
+    {
+     "name": "SOFR",
+     "type": "line",
+     "values": [
+      3.9,
+      null,
+      3.7,
+      3.6
+     ],
+     "area": false,
+     "axis": 0,
+     "step": "end",
+     "limit": 3.95,
+     "point": [
+      3,
+      3.6
+     ]
+    },
+    {
+     "name": "Old",
+     "type": "scatter",
+     "values": [
+      4,
+      3.9,
+      3.8,
+      null
+     ],
+     "area": false,
+     "axis": 0,
+     "step": null,
+     "limit": null,
+     "point": null
+    }
+   ]
+  },
+  "point": {
+   "ev": "a",
+   "series": "SOFR"
+  }
+ },
+ "area right axis": {
+  "facts": {
+   "x": [
+    "a",
+    "b",
+    "c"
+   ],
+   "series": [
+    {
+     "name": "EE",
+     "type": "line",
+     "values": [
+      1,
+      2,
+      3
+     ],
+     "area": true,
+     "axis": 0,
+     "step": null,
+     "limit": 2.5,
+     "point": null
+    },
+    {
+     "name": "Rate",
+     "type": "bar",
+     "values": [
+      10,
+      20,
+      15
+     ],
+     "area": false,
+     "axis": 1,
+     "step": null,
+     "limit": null,
+     "point": null
+    }
+   ]
+  },
+  "point": null
+ }
+}

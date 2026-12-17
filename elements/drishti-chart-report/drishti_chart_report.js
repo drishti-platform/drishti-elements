@@ -296,11 +296,12 @@
       const lab = LABEL_STYLE(env)[f.labelStyle || 'name-percent'];
       const option = reportBase(spec, env, {
         legend: f.legend !== 'none', extra: {
-          tooltip: Object.assign(tipOf(spec, env), { trigger: 'item', formatter: (p) => p.name + ': ' + fmtOf(env, s.tb, sr.measure)(p.value) + ' (' + (total ? Math.round(100 * p.value / total) : 0) + '%)' }),
+          tooltip: Object.assign(tipOf(spec, env), { trigger: 'item', formatter: (p) => p.name + ': ' + (f.texts && f.texts[p.name] !== undefined ? f.texts[p.name] : fmtOf(env, s.tb, sr.measure)(p.value)) + ' (' + (total ? Math.round(100 * p.value / total) : 0) + '%)' }),
           series: [{ type: 'pie', radius: spec.type === 'donut' ? ['45%', '70%'] : [0, '70%'], center: ['50%', '45%'], data, label: { show: !!f.labels, color: env.t.ink, fontSize: 10, formatter: lab }, itemStyle: { borderColor: env.t.surface, borderWidth: 1 } }]
         }
       });
       if (f.legend !== 'none') { legendAt(option, f); }
+      if (f.total) { option.title = { text: f.total, left: 'center', top: '40%', textStyle: { color: env.t.ink, fontSize: 13, fontWeight: 600 } }; }   // a donut's figure in its hole (a panel's: the server's words)
       return { option, marks: reportMarks(s.axis, s, env) };
     }
     function waterfall(spec, res, env) {
@@ -328,11 +329,12 @@
       return { option, marks: reportMarks(s.axis, s, env) };
     }
     function treemap(spec, res, env) {
-      const tb = reportTable(res);
+      const tb = reportTable(res), f0 = spec.format || {};
       const axes = spec.wells.axis || [];
       const m = spec.wells.values[0], mi = tb.at(m);
       const cols = axes.map((a) => tb.at(a));
       if (!tb.rows.length) { return empty(); }
+      const tone = toneOf(spec, env, tb), colour = (r) => (tone(r) ? { itemStyle: { color: tone(r) } } : {});
       const roots = new Map();
       tb.rows.forEach((r) => {
         const v = typeof r[mi] === 'number' ? Math.max(r[mi], 0) : 0;
@@ -340,17 +342,18 @@
         if (!roots.has(k0)) { roots.set(k0, { name: k0, raw: r[cols[0]], value: 0, children: [] }); }
         const node = roots.get(k0);
         node.value += v;
-        if (cols.length > 1) { node.children.push({ name: String(r[cols[1]]), raw: r[cols[1]], value: v }); }
+        if (cols.length > 1) { node.children.push(Object.assign({ name: String(r[cols[1]]), raw: r[cols[1]], value: v }, colour(r))); } else { Object.assign(node, colour(r)); }
       });
-      const data = [...roots.values()].map((n) => (cols.length > 1 ? n : { name: n.name, value: n.value, raw: n.raw }));
-      const f = fmtOf(env, tb, m);
+      const data = [...roots.values()].map((n) => (cols.length > 1 ? n : { name: n.name, value: n.value, raw: n.raw, itemStyle: n.itemStyle }));
+      const f = fmtOf(env, tb, m), say = (n, v) => (f0.texts && f0.texts[n] !== undefined ? f0.texts[n] : f(v));       // a panel's own words of a figure (format.texts, by name)
       const items = data.map((n) => ({ value: n.raw !== undefined ? n.raw : n.name, label: n.name, text: n.name + ': ' + f(n.value) }));
       const option = reportBase(spec, env, {
         legend: false, extra: {
-          tooltip: Object.assign(tipOf(spec, env), { formatter: (p) => p.name + ': ' + f(p.value) }),
+          tooltip: Object.assign(tipOf(spec, env), { formatter: (p) => p.name + ': ' + say(p.name, p.value) }),
           series: [{ type: 'treemap', data, roam: false, nodeClick: false, breadcrumb: { show: false }, label: { color: env.t.ink, fontSize: 11 }, itemStyle: { borderColor: env.t.surface, borderWidth: 1 }, levels: [{ itemStyle: { borderWidth: 2, borderColor: env.t.surface, gapWidth: 2 } }] }]
         }
       });
+      if (f0.texts) { option.series[0].label.formatter = (p) => p.name + '\n' + say(p.name, p.value); }
       return { option, marks: { field: axes[0], items, byName: (n) => items.find((x) => x.label === n) } };
     }
     function hue(f, m, env, vm) {
@@ -395,16 +398,19 @@
       const nameOf = (r, n) => (di >= 0 ? String(r[di]) : gi >= 0 ? String(r[gi]) : String(n + 1));
       const groups = [];                                                  // `by`: one series, one palette colour per member, in the order they come
       if (gi >= 0) { tb.rows.forEach((r) => { if (groups.indexOf(String(r[gi])) < 0) { groups.push(String(r[gi])); } }); }
-      const point = (r, n) => ({ name: nameOf(r, n), value: [r[xi], r[yi]], symbolSize: si >= 0 ? 8 + 28 * Math.sqrt(Math.abs(Number(r[si]) || 0) / maxS) : 10 });
+      const f0 = spec.format || {}, tx = f0.texts || [];                    // a panel's own words of each point's two figures (format.texts, by row)
+      const point = (r, n) => ({ name: nameOf(r, n), value: [r[xi], r[yi]], tx: tx[n], symbolSize: si >= 0 ? 8 + 28 * Math.sqrt(Math.abs(Number(r[si]) || 0) / maxS) : 10 });
       const lab = { formatter: (v) => env.compact(v), color: t.muted, fontSize: 10 };
-      const series = gi < 0 ? [{ type: 'scatter', data: tb.rows.map(point), itemStyle: { color: env.palette[0], opacity: 0.8 } }]
-        : groups.map((g, k) => ({ type: 'scatter', name: g, data: tb.rows.filter((r) => String(r[gi]) === g).map(point), itemStyle: { color: env.palette[k % env.palette.length], opacity: 0.8 } }));
+      const pl = f0.labels ? { label: { show: true, position: 'right', color: t.muted, fontSize: 9, formatter: (p) => p.name } } : {};
+      const of = (g) => tb.rows.map((r, n) => [r, n]).filter(([r]) => gi < 0 || String(r[gi]) === g).map(([r, n]) => point(r, n));
+      const series = gi < 0 ? [Object.assign({ type: 'scatter', data: of(), itemStyle: { color: env.palette[0], opacity: 0.8 } }, pl)]
+        : groups.map((g, k) => Object.assign({ type: 'scatter', name: g, data: of(g), itemStyle: { color: env.palette[k % env.palette.length], opacity: 0.8 } }, pl));
       const option = reportBase(spec, env, {
         legend: groups.length > 1, extra: {
           xAxis: Object.assign({ type: 'value', name: xm, nameLocation: 'middle', nameGap: 26 }, reportAxis(t), { axisLabel: lab }),
           yAxis: Object.assign({ type: 'value', name: ym }, reportAxis(t), { axisLabel: lab }),
           grid: { left: 8, right: 16, top: 24, bottom: groups.length > 1 ? 56 : 34, containLabel: true },
-          tooltip: Object.assign(tipOf(spec, env), { formatter: (p) => p.name + '\n' + xm + ': ' + fx(p.value[0]) + '\n' + ym + ': ' + fy(p.value[1]) }),
+          tooltip: Object.assign(tipOf(spec, env), { formatter: (p) => p.name + '\n' + xm + ': ' + (p.data.tx ? p.data.tx[0] : fx(p.value[0])) + '\n' + ym + ': ' + (p.data.tx ? p.data.tx[1] : fy(p.value[1])) }),
           series: series
         }
       });
