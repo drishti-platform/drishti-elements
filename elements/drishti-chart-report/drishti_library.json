@@ -11,8 +11,8 @@
   "css": [],
   "indexOrder": 6,
   "budget": {
-    "js": 81500,
-    "reason": "A4b chart looks: looks keys carried by the report part; owner-approved 2026-12-15"
+    "js": 85000,
+    "reason": "A4b chart looks (owner-approved 2026-12-15, 80,000 -> 81,500); A9a one chart path: owner OK 2026-12-17 (-> 85,000), panels budget lowered by the same order"
   },
   "since": "3.7.0"
 }
