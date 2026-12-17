@@ -171,7 +171,7 @@
   }
  },
  "gallery:view-datasets:docs:api": {
-  "box": "aa4005d55ed997c94c154acf2b725988cbac3edd91db2bdf22430c569c98ac9e",
+  "box": "5c1f7a4c7cbb1a00e9c5141cfb576fba830b20bb1723f3a89b3a21af3a26b0da",
   "classes": {
    "di": 1,
    "di-btn-bare": 119,
@@ -218,14 +218,14 @@
    "gx-type": 8,
    "gx-ver": 26
   },
-  "dom": "d1a24f95c23b2188f540cf646782612e69e4fc67564429f39a84b66e8a24c226",
-  "nodes": 788,
-  "style": "cc1d60bf2b7df895f138ff7e0e204a94df454398a8897963dea8256b9c9c4afb",
+  "dom": "153a6ac6ff7d4b904d66f17b9b9615e14d8582be4f7f6c895b3162ae53f823ae",
+  "nodes": 795,
+  "style": "99dbd0a867aba5f50238755ede15f29bd2ae7d54adc16a9aecfe6b527baa39d8",
   "tags": {
    "aside": 1,
    "button": 120,
    "caption": 1,
-   "code": 73,
+   "code": 75,
    "details": 1,
    "div": 13,
    "h1": 1,
@@ -242,10 +242,10 @@
    "summary": 1,
    "table": 1,
    "tbody": 1,
-   "td": 112,
+   "td": 116,
    "th": 4,
    "thead": 1,
-   "tr": 29,
+   "tr": 30,
    "ul": 29
   }
  },
@@ -610,7 +610,7 @@
   }
  },
  "gallery:view-datasets:playground": {
-  "box": "657b3b8734b7cfbdd7b1fc2961284743a25c9263677dfd37f723232bc1dd2dc1",
+  "box": "cc930283c3552668e6c84e3f47bf93b2755460631fa78dd026473aba56e06309",
   "classes": {
    "dg": 1,
    "dg-add": 4,
@@ -748,12 +748,12 @@
    "gx-nav-lib": 26,
    "gx-nav-list": 1,
    "gx-note": 2,
-   "gx-opt": 30,
+   "gx-opt": 31,
    "gx-opt-code": 17,
-   "gx-opt-desc": 30,
-   "gx-opt-head": 30,
+   "gx-opt-desc": 31,
+   "gx-opt-head": 31,
    "gx-opt-name": 17,
-   "gx-opt-type": 30,
+   "gx-opt-type": 31,
    "gx-options": 1,
    "gx-panel": 3,
    "gx-prose": 1,
@@ -775,9 +775,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "3ed5bbe6c7a0ae58797907310fa69eeb811b8d0901a0c8dedb219eb7a15da0e7",
-  "nodes": 984,
-  "style": "a94ea556d55215f3c4b6299d31f1157e8e4123757e46d22c2d74c216cca14c53",
+  "dom": "c34b6ef6a4d4c5e5d996b6a7c06e166deb0141089182c38a0af7f48568cd578d",
+  "nodes": 990,
+  "style": "870a40f4f8ad9fd8c029110d103e7514eb9f2ae7fdcd2f3a0b2bf73281f0e841",
   "tags": {
    "aside": 2,
    "b": 1,
@@ -786,7 +786,7 @@
    "code": 2,
    "dd": 2,
    "details": 1,
-   "div": 262,
+   "div": 266,
    "dl": 1,
    "drishti-select": 4,
    "dt": 2,
@@ -794,8 +794,8 @@
    "h2": 30,
    "h3": 5,
    "header": 5,
-   "input": 12,
-   "label": 13,
+   "input": 13,
+   "label": 14,
    "li": 116,
    "main": 1,
    "nav": 1,

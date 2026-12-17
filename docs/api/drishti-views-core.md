@@ -18,7 +18,7 @@
 
 The painter of views: paint and its handle, the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order), the cells, the state and the patches, the controls and the forms, the datasets, the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the &lt;elements-view&gt; element; the registry of panel kinds (the kinds of words and the form are its own)
 
-Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability stable, since 3.7.0, bundle 213,998 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elements.views_core`, declarations `elements/drishti-views-core/drishti-views-core.d.ts`; layer 3, stability stable, since 3.7.0, bundle 213,774 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -1471,6 +1471,7 @@ Returns `void`.
 | `[panels]` | `string[]` | draw only these panel ids |
 | `[validate='warn']` | `('off'\|'warn'\|'refuse')` | warn: paint and report the issues; refuse: do not paint an invalid view |
 | `[complete=false]` | `boolean` | fill the fields contract 1 requires and the producer left out (ref, provenance, timings, a title's pill ...) with null or the type's empty value before checking, on a copy: a view made by hand, or by a producer that sends the minimum, then draws without the console warning "has no ref" (the contract still requires them of a producer that claims to follow it) |
+| `[liveMinMs]` | `number` | the live redraw rule for frames pushed with handle.patch (live frames and the streaming ops): at most one paint per this many ms, always the newest values (Drishti.pace); unset: a paint in the next animation frame, as before |
 | `[keys=false]` | `boolean` | the view's function keys answer the keyboard (inside the view) |
 | `[links]` | `{href: function(Object): ?string, resolveView: function(Object): *, pivot: ?function(string): ?string, help: ?function(Object): ?string, sutra: ?function(string, string, ?Object): ?string}` | href: an address for a Link (else a link is a button that raises the link event); resolveView: a ViewModel, an address or a promise of either for a Link, painted in place with a back step Host hooks in the same object: pivot(source) answers an address, and a table that names its pivot source ({data.pivot.source}) draws a Pivot button to it; sutra(name, version, ref) answers an address, and a provenance "Layout" field "Sutra &lt;name&gt; v&lt;N&gt;" draws the Sutra as a link to it; connector(name, ref) answers an address, and a provenance "Source" field "&lt;connector&gt;[, gen N]" draws the connector's name as a link to it |
 | `[fetch]` | `function(string, Object): Promise&lt;Response&gt;` | the host's fetch, for a view given by its address |

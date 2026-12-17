@@ -17,9 +17,15 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## 4.1.0 (2026-12-15)
+## 4.2.0 (2026-12-17)
 
 - **drishti-kernel: the live redraw rule, in one place (`Drishti.pace(draw, {minMs})`).** A visual that follows a live stream draws at most once per `minMs` (default 250 ms, 4 a second) and always its newest value: the leading answer draws at once, older pending answers are dropped, the last one always draws, and a hidden tab draws nothing until it is shown again, then the newest once. A host gives each visual its own pace; no painter keeps its own throttle.
+
+- **drishti-chart-map, drishti-chart-map-zoom: a map says what it cannot place.** The shaded places a map cannot place are named in the map's note (*Not on the map*), and a map zoomed to a country with no shaded region says that the location field holds countries.
+- **drishti-views-core: the live redraw rule for a painted view's patches (`paint` option `liveMinMs`).** Frames pushed to a view (`handle.patch`, a live view's frames, the GenUI `Streamer` ops they carry) paint in the next animation frame, as before, up to 60 times a second. With `liveMinMs` (ms; the console passes the page's 250) the handle paints through `Drishti.pace`: at most one paint per `liveMinMs`, the newest values, a hidden tab paints once on return. Unset: nothing changes. The bundle holds its budget (comments on code lines were shortened; no code changed).
+- **drishti-views-core: repeated `panel-replace` of one panel conflate.** Several `panel-replace` patches of one panel in one flush draw it once, with the newest; a `panel-replace` that brings `datasets` is never dropped (a later one may not repeat the rows).
+
+## 4.1.0 (2026-12-15)
 
 - **drishti-chart-map-zoom (new lazy part), drishti-chart-map, drishti-chart-panels, drishti-views-core: a map picks a place and shades a zoomed country's regions (A3b follow-up).** A click on a shaded place gives the painter's `point` event `{ panel, field: interact.by[0], value: <place code>, label: <place name> }` only when the panel's `interact` has `by` (then it still drills when `drill`); a drilled map shades the `shade.items` whose ISO 3166-2 code is a region of the country (the world draws country codes only; the painter adds nothing up). A map without region items or without `interact.by` behaves as before. The drill crumb moved out of drishti-chart-map into the new lazy part `drishti-chart-map-zoom` (point `chart.map` `zoom`, loaded by the first map that says `drill` or has an `interact`; 5,000 budget), so drishti-chart-map is smaller than before (8,442 of 8,780) and no budget rose. `PanelCharts` takes the optional `interactOf(el)` (drishti-views-core hands the panel's `interact`); `drawMap` takes an optional `pick`. Tests: `geohelper.test.mjs`.
 

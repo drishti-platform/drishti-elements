@@ -126,7 +126,7 @@
   }
  },
  "gallery:view-maps:docs:api": {
-  "box": "2a5ae318f7f684e115070b37252c2b0a0d2fbff37d7885e8443150c45774f5e4",
+  "box": "ca3906224c8f4ff22d766893eb6ef8880dd80a4be4110d934f9d3a65a633290c",
   "classes": {
    "di": 1,
    "di-btn-bare": 119,
@@ -173,14 +173,14 @@
    "gx-type": 3,
    "gx-ver": 26
   },
-  "dom": "d55894f6d8dda1d8e8e4f11f4be7df104d099f9a3259dc5bc65e73dc7403009a",
-  "nodes": 750,
-  "style": "ee682915ff8d614785c3c9824c71c3c0111fc7432b72f32cda179afba5725fd6",
+  "dom": "eed7819267c06c02b60fa3214e6945882caa8c37cc2f53f19664caef9433b51d",
+  "nodes": 757,
+  "style": "c34e121efcad30a0cc02a9aa1809c20926868f65a9a1ba13a47c4f9f3b5da6ed",
   "tags": {
    "aside": 1,
    "button": 120,
    "caption": 1,
-   "code": 62,
+   "code": 64,
    "details": 1,
    "div": 8,
    "h1": 1,
@@ -197,10 +197,10 @@
    "summary": 1,
    "table": 1,
    "tbody": 1,
-   "td": 112,
+   "td": 116,
    "th": 4,
    "thead": 1,
-   "tr": 29,
+   "tr": 30,
    "ul": 27
   }
  },
@@ -474,7 +474,7 @@
   }
  },
  "gallery:view-maps:playground": {
-  "box": "d160e7b148888245ba1ddedf8404ba2e5b6cd15bf9a124e8db516a6b3c634fe6",
+  "box": "8144a7fa870a1d19585f355fd364f3a8db601f43e270e8c6d172733bfe31f141",
   "classes": {
    "di": 5,
    "di-btn-bare": 117,
@@ -554,12 +554,12 @@
    "gx-nav-lib": 26,
    "gx-nav-list": 1,
    "gx-note": 2,
-   "gx-opt": 29,
+   "gx-opt": 30,
    "gx-opt-code": 17,
-   "gx-opt-desc": 29,
-   "gx-opt-head": 29,
+   "gx-opt-desc": 30,
+   "gx-opt-head": 30,
    "gx-opt-name": 17,
-   "gx-opt-type": 29,
+   "gx-opt-type": 30,
    "gx-options": 1,
    "gx-panel": 3,
    "gx-prose": 1,
@@ -581,9 +581,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "e8561186f445cc434b12b10a8b129325db04048b21fb7cd58bc9f11716c2df68",
-  "nodes": 1898,
-  "style": "c1304f16b4a844a3b7e0182b0f82f4126f64796718d4ffc683c38cc941ef51bd",
+  "dom": "ce80375e48243b6c1e5b0200759f23ea449baeef3836797b6eb5564345db2847",
+  "nodes": 1904,
+  "style": "19008660bfee2dc2e118f577cc27a28eb333c8d5a32180ef9dad91af1945a368",
   "tags": {
    "aside": 1,
    "b": 1,
@@ -592,7 +592,7 @@
    "code": 2,
    "defs": 3,
    "details": 7,
-   "div": 165,
+   "div": 169,
    "dl": 1,
    "drishti-select": 4,
    "g": 6,
@@ -600,9 +600,9 @@
    "h2": 30,
    "h3": 5,
    "header": 5,
-   "input": 9,
+   "input": 10,
    "kbd": 1,
-   "label": 12,
+   "label": 13,
    "li": 121,
    "lineargradient": 6,
    "main": 1,

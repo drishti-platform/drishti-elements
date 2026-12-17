@@ -247,7 +247,7 @@ export function drawCell(ctx, cell, tag) {
   if (level !== null && !mask) { node.style.setProperty('--dv-level', String(level)); }
   if (typeof cell.icon === 'string' && cell.icon && !mask) { iconInto(ctx, node, cell.icon); }      // contract 1.7: an icon name of the one icon set; the text beside it names the thing
   if (typeof cell.sub === 'string' && cell.sub) { node.appendChild(h(doc, 'span', { cls: 'dv-sub', text: cell.sub })); }      // contract 1.5: a second, quieter line, never formatted or toned
-  if (inactive) {                                  // colour is never the whole signal: the words, hidden visually, and a tooltip
+  if (inactive) {
     node.setAttribute('title', say(ctx.messages, 'inactiveTitle'));
     node.appendChild(h(doc, 'span', { cls: 'drishti-visually-hidden', text: ' ' + say(ctx.messages, 'inactive') }));
   }

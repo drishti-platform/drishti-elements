@@ -228,7 +228,7 @@
       if (level !== null && !mask) { node.style.setProperty('--dv-level', String(level)); }
       if (typeof cell.icon === 'string' && cell.icon && !mask) { iconInto(ctx, node, cell.icon); }      // contract 1.7: an icon name of the one icon set; the text beside it names the thing
       if (typeof cell.sub === 'string' && cell.sub) { node.appendChild(h(doc, 'span', { cls: 'dv-sub', text: cell.sub })); }      // contract 1.5: a second, quieter line, never formatted or toned
-      if (inactive) {                                  // colour is never the whole signal: the words, hidden visually, and a tooltip
+      if (inactive) {
         node.setAttribute('title', say(ctx.messages, 'inactiveTitle'));
         node.appendChild(h(doc, 'span', { cls: 'drishti-visually-hidden', text: ' ' + say(ctx.messages, 'inactive') }));
       }
@@ -1651,7 +1651,7 @@
   })();
   /* ---- src/drishti_views-patch.js ---- */
   __m["src/drishti_views-patch.js"] = (function () {
-    var now = __lib("drishti-kernel").now;
+    var now = __lib("drishti-kernel").now, pace = __lib("drishti-kernel").pace;
     var STREAM_OPS = __lib("drishti-views-spec").STREAM_OPS;
     var Streamer = __m["src/drishti_views-stream.js"].Streamer;
     const OPS = Object.freeze(['strip', 'panel', 'provenance', 'deleted', 'restored', 'rows'].concat(STREAM_OPS));
@@ -1674,6 +1674,7 @@
       if (!p || typeof p !== 'object') { return null; }
       if (p.op === 'strip' && Number.isInteger(p.index)) { return 's' + p.index; }
       if (p.op === 'panel' && p.panel && typeof p.panel === 'object' && p.panel.id !== undefined) { return 'p' + String(p.panel.id); }
+      if (p.op === 'panel-replace' && p.panel && p.panel.id !== undefined && !p.datasets) { return 'r' + String(p.panel.id); }
       if (p.op === 'provenance') { return 'v'; }
       return null;
     }
@@ -1702,9 +1703,14 @@
         }
         if (!this.scheduled) {
           this.scheduled = true;
-          this.view.raf(() => this.flush());
+          this.later();
         }
         return true;
+      }
+      later() {
+        const ms = this.view.options.liveMinMs;
+        if (!ms) { this.view.raf(() => this.flush()); return; }
+        (this.pacer || (this.pacer = pace(() => this.view.raf(() => this.flush()), { minMs: ms }))).push(1);
       }
       hidden() { const d = this.view.el.ownerDocument; return !!(d && d.hidden); }
       compact() {
@@ -1723,12 +1729,14 @@
           if (d.hidden) { return; }
           d.removeEventListener('visibilitychange', this.waitingShow);
           this.waitingShow = null;
-          if (!this.scheduled && this.queue.length) { this.scheduled = true; this.view.raf(() => this.flush()); }
+          if (!this.scheduled && this.queue.length) { this.scheduled = true; this.later(); }
         };
         d.addEventListener('visibilitychange', this.waitingShow);
       }
       stop() {
         if (this.waitingShow) { this.view.el.ownerDocument.removeEventListener('visibilitychange', this.waitingShow); this.waitingShow = null; }
+        this.pacer && this.pacer.cancel();
+        this.pacer = null;
         this.queue.length = 0;
       }
       flush() {
@@ -2392,7 +2400,7 @@
         this.history = [];
         this.frames = new Map();
         this.picks = new Map();                                       // a select: multi panel's selected row keys (contract 1.4)
-        this.ovl = null;                                              // the overlays' manager (contract 1.5), made when the first one opens
+        this.ovl = null;
         this.vm = null;
         this.state = new StateStore();
         const given = controlValues(this.options.controls);
@@ -2430,12 +2438,12 @@
           viewRef: () => (self.vm && self.vm.ref && typeof self.vm.ref === 'object' ? self.vm.ref : null),         // the record the view is of: the ref a host hook answers with when the panel names none
           sutraHref: (name, version, ref) => (o.links && typeof o.links.sutra === 'function' ? safeHref(o.links.sutra(name, version, ref)) : null),   // host hook: where a Sutra opens
           connectorHref: (name, ref) => (o.links && typeof o.links.connector === 'function' ? safeHref(o.links.connector(name, ref)) : null),     // host hook: where a connector (a provenance Source) opens
-          drillAt: (id) => (typeof o.drillAt === 'function' ? o.drillAt(id) : ''),                                                          // host hook: the address of the drill level to open first ("1.6")
+          drillAt: (id) => (typeof o.drillAt === 'function' ? o.drillAt(id) : ''),
           open: (link, how) => self.openLink(link, how),
           frame: (c, p) => new PanelFrame(c, p),                      // a panel's own frame in a context (a group draws its panels in frames of their own)
           routeHref: (ref) => (o.links && typeof o.links.route === 'function' ? safeHref(o.links.route(ref)) : null),      // contract 1.5: host hook: the address of a RouteRef; the painter never builds one
-          route: (ref) => self.emit('route', { route: ref }),                                                                // the cancelable route event: the host navigates; false when a listener cancelled it
-          linked: o.linked && typeof o.linked.panel === 'function' ? o.linked : null,              // options.linked: a painter from drishti-linked (it registers each panel with the coordinator and draws its marks); this library never imports it
+          route: (ref) => self.emit('route', { route: ref }),
+          linked: o.linked && typeof o.linked.panel === 'function' ? o.linked : null,
           styles: (name) => self.styles(name),
           emit: (name, detail) => self.emit(name, detail),
           selecting: (id) => !!(self.vm && Array.isArray(self.vm.selects) && self.vm.selects.some((x) => x && String(x.panel) === String(id) && x.by)),
