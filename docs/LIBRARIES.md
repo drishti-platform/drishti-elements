@@ -38,7 +38,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-chart-core`](api/drishti-chart-core.md) | 3 | 147,100 | The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, &lt;drishti-chart&gt; | `kernel`, `values`, `visual`, `inputs-core` |
 | [`drishti-chart-panels`](api/drishti-chart-panels.md) | 3 | 35,628 | The painter's charts: panelOption and PanelCharts | `kernel`, `values`, `visual` |
 | [`drishti-chart-kinds`](api/drishti-chart-kinds.md) | 4 | 38,152 | Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar | `kernel`, `chart-core` |
-| [`drishti-chart-map`](api/drishti-chart-map.md) | 4 | 8,442 | The map panel of the painter's charts (a lazy part) | `kernel`, `chart-panels` |
+| [`drishti-chart-map`](api/drishti-chart-map.md) | 4 | 8,585 | The map panel of the painter's charts (a lazy part) | `kernel`, `chart-panels` |
 | [`drishti-chart-report`](api/drishti-chart-report.md) | 4 | 81,177 | A report page's charts, drawn from the server's answers (loaded on demand) | `kernel`, `values`, `chart-core` |
 | [`drishti-chart-vega`](api/drishti-chart-vega.md) | 4 | 20,281 | Vega-Lite translated into the chart spec | `values`, `chart-core` |
 | [`drishti-chart-maps`](api/drishti-chart-maps.md) | 5 | 37,362 | The chart's map kind and MapView (ranking and table modes) | `kernel`, `values`, `inputs-core`, `chart-core`, `maps` |
@@ -153,7 +153,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-views-spec`](api/drishti-views-spec.md) | 0 | 61,323 | The contract of views: schema, validator and builders (no DOM) | nothing |
-| [`drishti-views-core`](api/drishti-views-core.md) | 3 | 212,740 | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `kernel`, `values`, `visual`, `views-spec` |
+| [`drishti-views-core`](api/drishti-views-core.md) | 3 | 213,031 | The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, &lt;elements-view&gt;, the registry of kinds | `kernel`, `values`, `visual`, `views-spec` |
 | [`drishti-views-board`](api/drishti-views-board.md) | 4 | 27,596 | Board: cards in columns and lanes | `kernel`, `values`, `visual`, `views-core` |
 | [`drishti-views-dense`](api/drishti-views-dense.md) | 4 | 7,732 | Dense screens: tiles, a line or chips | `kernel`, `views-core` |
 | [`drishti-views-kinds`](api/drishti-views-kinds.md) | 4 | 57,995 | The standard kinds: tables, charts, tabs, data kinds, page kinds | `kernel`, `values`, `views-core` |
@@ -176,8 +176,8 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A chart | `chart-core` | 448,481 bytes + ECharts | 5 |
 | An org chart | `tree-core` | 396,568 bytes | 5 |
 | A network | `graph-core` | 465,610 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 518,855 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 554,483 bytes + ECharts | 7 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 519,146 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 554,774 bytes + ECharts | 7 |
 | In-page events | `events-core` | 260,236 bytes | 3 |
 | The designer | `designer` | 776,521 bytes | 10 |
 
