@@ -566,26 +566,6 @@
         "icon": "calculator",
         "label": "FRTB-SA Playground",
         "match": "/play/frtb"
-       },
-       {
-        "active": false,
-        "cmd": "SIMM",
-        "desc": "Initial margin per netting set, collect and post",
-        "fill": false,
-        "href": "/go?q=SIMM%20%3CGO%3E",
-        "icon": "shield-lock",
-        "label": "SIMM by netting set",
-        "match": "/simm"
-       },
-       {
-        "active": false,
-        "cmd": "PLAY SIMM EXAMPLE",
-        "desc": "Every SIMM figure worked in a grid and a workbook of formulas",
-        "fill": false,
-        "href": "/go?q=PLAY%20SIMM%20EXAMPLE%20%3CGO%3E",
-        "icon": "calculator",
-        "label": "SIMM Playground",
-        "match": "/play/simm"
        }
       ],
       "title": "Risk · Capital and margin"
@@ -1747,7 +1727,7 @@
    },
    {
     "active": true,
-    "description": "ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral, margin calls and SIMM.",
+    "description": "ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral and margin calls.",
     "name": "counterparty-risk",
     "title": "Counterparty credit risk"
    },
