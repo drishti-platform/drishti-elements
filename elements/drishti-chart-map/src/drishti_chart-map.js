@@ -51,6 +51,7 @@ export function drawMap(E, G, el, d, t, onLink, chartsOut, pick) {
     const lost = [], items = ((shade && shade.items) || []).map((i) => { const k = codeFor(i.code); if (!k) { lost.push(String(i.code)); } return k ? { code: k, value: i.value, text: i.text } : null; }).filter(Boolean);
     const highlight = d.highlight == null || drilled ? [] : [codeFor(d.highlight)].filter(Boolean);
     if (d.highlight != null && !drilled && !highlight.length) { notes.push('Not on the map: ' + d.highlight); }
+    if (drilled && !shade) { notes.push(Z.noRegions(G.find(w, drilled) || { name: drilled })); }
     if (lost.length) { notes.push('Not on the map: ' + [...new Set(lost)].join(', ')); }
     if (shade && shade.note) { notes.push('Not shaded: ' + shade.note); }
     if (items.length) { notes.push('Shaded by ' + ((shade && shade.label) || 'value') + (d.unit ? ' (' + d.unit + ')' : '')); }

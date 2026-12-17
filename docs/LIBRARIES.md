@@ -34,11 +34,11 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-chart-map-zoom`](api/drishti-chart-map-zoom.md) | 1 | 4,070 | The drill crumb, region shading and place pick of a map (a lazy part) | `kernel` |
+| [`drishti-chart-map-zoom`](api/drishti-chart-map-zoom.md) | 1 | 4,259 | The drill crumb, region shading and place pick of a map (a lazy part) | `kernel` |
 | [`drishti-chart-core`](api/drishti-chart-core.md) | 3 | 147,100 | The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, &lt;drishti-chart&gt; | `kernel`, `values`, `visual`, `inputs-core` |
 | [`drishti-chart-panels`](api/drishti-chart-panels.md) | 3 | 35,628 | The painter's charts: panelOption and PanelCharts | `kernel`, `values`, `visual` |
 | [`drishti-chart-kinds`](api/drishti-chart-kinds.md) | 4 | 38,152 | Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar | `kernel`, `chart-core` |
-| [`drishti-chart-map`](api/drishti-chart-map.md) | 4 | 8,585 | The map panel of the painter's charts (a lazy part) | `kernel`, `chart-panels` |
+| [`drishti-chart-map`](api/drishti-chart-map.md) | 4 | 8,686 | The map panel of the painter's charts (a lazy part) | `kernel`, `chart-panels` |
 | [`drishti-chart-report`](api/drishti-chart-report.md) | 4 | 81,177 | A report page's charts, drawn from the server's answers (loaded on demand) | `kernel`, `values`, `chart-core` |
 | [`drishti-chart-vega`](api/drishti-chart-vega.md) | 4 | 20,281 | Vega-Lite translated into the chart spec | `values`, `chart-core` |
 | [`drishti-chart-maps`](api/drishti-chart-maps.md) | 5 | 37,362 | The chart's map kind and MapView (ranking and table modes) | `kernel`, `values`, `inputs-core`, `chart-core`, `maps` |
