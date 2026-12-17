@@ -28,7 +28,7 @@ const plain = (x) => JSON.parse(JSON.stringify(x));
 const caseOf = (name) => CASES.find((c) => c.name === name);
 const env = () => P.panelReportEnv(TOK, { width: 640, height: 300 });
 /** What the report part draws for a case: {v: the visual, built: the option and marks}. */
-const drawn = (name) => { const c = caseOf(name), v = P.panelVisualOf(c.kind, c.data), built = R.reportOption(v.spec, v.res, env()); return { c, v, built }; };
+const drawn = (name) => { const c = caseOf(name), v = P.panelVisualOf(c.kind, c.data, env()), built = R.reportOption(v.spec, v.res, env()); return { c, v, built }; };
 /** The text of a tooltip the option's formatter writes for one mark. */
 const tipOf = (opt, p) => String(opt.tooltip.formatter(p));
 /** The point a click on the first mark gives (the draw's own mapping). */
@@ -123,13 +123,13 @@ test('PanelCharts draws a moved kind through the report hook; a click names the 
 
 test('waterfall: the step labels are flat, turned up or left out as labelFit says for the step count and the size; the grid keeps room for them', () => {
   const steps = (n) => Array.from({ length: n }, (_, i) => ({ label: 'S' + i, from: i, to: i + 1, value: 1, text: '+12,345,678' }));
-  const fit = (n, w, h) => R.labelFit(steps(n), { width: w, height: h || 360 });
+  const fit = (n, w, h) => P.labelFit(steps(n), { width: w, height: h || 360 });
   assert.equal(fit(3, 900).mode, 'flat');
   assert.equal(fit(10, 600).mode, 'up');
   assert.equal(fit(60, 400).mode, 'none');
   for (const n of [3, 10, 60]) {
-    const v = P.panelVisualOf('waterfall', { steps: steps(n) }), o = R.reportOption(v.spec, v.res, P.panelReportEnv(TOK, { width: n === 3 ? 900 : n === 10 ? 600 : 400, height: 360 })).option;
-    assert.equal(o.grid.top, R.labelFit(steps(n), { width: n === 3 ? 900 : n === 10 ? 600 : 400, height: 360 }).top);
+    const e = P.panelReportEnv(TOK, { width: n === 3 ? 900 : n === 10 ? 600 : 400, height: 360 }), v = P.panelVisualOf('waterfall', { steps: steps(n) }, e), o = R.reportOption(v.spec, v.res, e).option;
+    assert.equal(o.grid.top, P.labelFit(steps(n), { width: n === 3 ? 900 : n === 10 ? 600 : 400, height: 360 }).top);
     assert.equal(o.xAxis.axisLabel.rotate, n > 6 ? 30 : 0);
   }
 });

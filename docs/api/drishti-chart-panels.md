@@ -18,7 +18,7 @@
 
 The painter's charts: what a ViewModel chart panel draws with (the option of each panel kind, its tokens, compact formats and tooltips, and PanelCharts over the page's or the host's ECharts)
 
-Bundle `elements/drishti-chart-panels/drishti_chart_panels.js`, global `Drishti.elements.chart_panels`, declarations `elements/drishti-chart-panels/drishti-chart-panels.d.ts`; layer 3, stability stable, since 3.7.0, bundle 31,032 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-chart-panels/drishti_chart_panels.js`, global `Drishti.elements.chart_panels`, declarations `elements/drishti-chart-panels/drishti-chart-panels.d.ts`; layer 3, stability stable, since 3.7.0, bundle 32,757 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -174,7 +174,18 @@ Returns `?{ev: string, series: (string\|undefined), set: (Object\|undefined)}`.
 
 The panel kinds drawn by the report part (the others are PanelCharts' own: candlestick, graph, surface).
 
-### `panelVisualOf(kind, data)`
+### `labelFit(steps, size)`
+
+Where a waterfall's step labels go: flat above the bars, turned up, or none, from the step count and the chart's size.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `steps` | `Array&lt;{text: string}&gt;` |  |
+| `[size]` | `{width: number, height: number}` |  |
+
+Returns `{mode: ('flat'\|'up'\|'none'), top: number}`.
+
+### `panelVisualOf(kind, data, env)`
 
 The visual and the answer of a console panel kind, for the report part's reportOption.
 
@@ -182,6 +193,7 @@ The visual and the answer of a console panel kind, for the report part's reportO
 |---|---|---|
 | `kind` | `string` | one of VIA_REPORT |
 | `data` | `Object` | the panel's data |
+| `[env]` | `Object` | panelReportEnv of the view (a waterfall's colours and the size its labels are fitted to) |
 
 Returns `{spec: Object, res: Object, evs: Array&lt;Object&gt;}} evs: per mark, in the order of the answer's rows, {name, at, s?, i?, ev?, set?, link?`.
 
