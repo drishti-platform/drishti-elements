@@ -23,11 +23,39 @@ const num = (v) => typeof v === 'number' && isFinite(v);
 const table = (names, rows) => ({ columns: names.map((name) => ({ name })), rows, meta: {} });
 const ev = (r) => (r && r.ev !== undefined && r.ev !== null ? { ev: String(r.ev) } : {});
 
+/* line and area: one column per series (named by its label, made unique), one row per x; each series' own look, the step, the mark at an x and the limit are the visual's format. */
+const lineOf = (type) => (d) => {
+  const x = d.x || [], src = d.series || [], names = [];
+  src.forEach((q, i) => { let n = String(q.label === undefined || q.label === null ? 'series ' + (i + 1) : q.label); while (names.includes(n)) { n += ' '; } names.push(n); });
+  const looks = {}, tones = {};
+  src.forEach((q, i) => { if (q.mark || q.axis === 'right') { looks[names[i]] = { mark: q.mark, axis: q.axis }; } if (q.tone) { tones[names[i]] = q.tone; } });
+  const bars = src.some((q) => q.mark === 'bar'), evs = [];
+  src.forEach((q, si) => x.forEach((_, i) => {
+    const e = Array.isArray(q.ev) ? q.ev[i] : Array.isArray(d.ev) ? d.ev[i] : null;
+    if (e !== null && e !== undefined) { evs.push(Object.assign({ name: String(x[i]), at: i, s: si, i, ev: String(e), series: q.label }, Array.isArray(d.set) && d.set[i] ? { set: d.set[i] } : {})); }
+  }));
+  return { spec: { type, wells: { axis: ['x'], values: names }, format: { legend: 'none', series: looks, tones, step: d.step ? true : undefined, markAt: d.mark, valueAxis: { scale: type !== 'area' && !bars },
+      limit: num(d.limit) ? { value: d.limit, label: d.limitLabel } : undefined } },
+    res: table(['x'].concat(names), x.map((v, i) => [v].concat(src.map((q) => { const y = (q.values || [])[i]; return num(y) ? y : null; })))), evs };
+};
+
 const ADAPT = {
+  line: lineOf('line'),
+  area: lineOf('area'),
   donut(d) {
     const bars = (d.bars || []).filter((b) => num(b.value));
     return { spec: { type: 'donut', wells: { axis: ['label'], values: ['value'] }, format: { legend: 'none', total: d.total || '', texts: Object.fromEntries(bars.map((b) => [b.label, b.text])) } },
       res: table(['label', 'value'], bars.map((b) => [b.label, Math.abs(b.value)])), evs: bars.map((b) => ({ name: b.label, at: d.bars.indexOf(b) })) };
+  },
+  waterfall(d) {
+    const steps = d.steps || [];
+    return { spec: { type: 'waterfall', wells: { axis: ['label'], values: ['value'] }, format: { axisTitles: { x: '', y: d.unit || '' }, steps } },
+      res: table(['label', 'value'], steps.map((x) => [x.label, x.value])), evs: steps.map((x, i) => Object.assign({ name: x.label, at: i, s: 0, i }, ev(x), x.set ? { set: x.set } : {})) };
+  },
+  histogram(d) {
+    const bins = d.bins || [];
+    return { spec: { type: 'histogram', wells: { axis: [], values: [] }, format: { axisTitles: { x: d.unit || '', y: '' }, markers: d.markers || [] } },
+      res: table(['bin', 'count', 'from', 'to'], bins.map((b) => [b.label || String(b.from), b.count, b.from, b.to])), evs: [] };
   },
   scatter(d) {
     const pts = d.points || [], X = d.xLabel || 'x', Y = d.yLabel && d.yLabel !== X ? d.yLabel : (d.yLabel || 'y') + ' ', groups = [];
@@ -66,11 +94,13 @@ export function panelVisualOf(kind, data) {
 /**
  * The report part's adapter for a console panel: the view's colour tokens, palette and number words (the panel's figures are the server's text or the compact tick).
  * @param {Object<string, string>} t panelTokens of the view
+ * @param {{width: number, height: number}} [size] the drawing's size (a waterfall's labels are fitted to it)
+ * @param {string} [kind] the panel kind (a line's and an area's ticks are the console's own: fixed decimals)
  * @returns {Object} ReportEnv
  */
-export function panelReportEnv(t) {
+export function panelReportEnv(t, size, kind) {
   const tokens = Object.assign({ 'surface-2': t['bg-2'] }, t);
   const tones = { ok: t.ok, bad: t.bad, pos: t.pos, neg: t.neg, warn: t.warn, accent: t.accent, link: t.link };
-  return { t: tokens, palette: [t.link, t.accent, t.ok, t.neg, t.warn, t.bad, t.muted, t.ink], numFmt: () => null, label: (f) => f,
-    compact: panelCompact, fmt: (v) => (v === null || v === undefined ? '–' : num(v) ? panelCompact(v) : String(v)), toneColour: (w) => tones[w] || null, lineCompact: panelLineCompact };
+  return { size, t: tokens, palette: [t.link, t.accent, t.ok, t.neg, t.warn, t.bad, t.muted, t.ink], numFmt: () => null, label: (f) => f,
+    compact: kind === 'line' || kind === 'area' ? panelLineCompact : panelCompact, fmt: (v) => (v === null || v === undefined ? '–' : num(v) ? panelCompact(v) : String(v)), toneColour: (w) => tones[w] || null };
 }

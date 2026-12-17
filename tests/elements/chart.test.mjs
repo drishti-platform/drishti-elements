@@ -26,6 +26,7 @@ import * as C_3 from '../../elements/drishti-chart-panels/src/drishti_index.js';
 import * as C_4 from '../../elements/drishti-chart-vega/src/drishti_index.js';
 import * as C_5 from '../../elements/drishti-maps/src/drishti_index.js';
 const C = { ...C_0, ...C_1, ...C_2, ...C_3, ...C_4, ...C_5 };
+import * as C_R from '../../elements/drishti-chart-report/src/drishti_index.js';
 import { EventBus } from '../../elements/drishti-kernel/src/drishti_index.js';
 import * as fs from 'node:fs';
 
@@ -334,28 +335,30 @@ test('the segmented scatter and the matrix: thresholds and segments; category ce
   assert.ok(t.flat && t.preferTable);
 });
 
-test('a line panel of several series (contract 1.2): bars, points and areas by mark, a right axis, a legend; a click hands back the row', () => {
+test('a line panel of several series (contract 1.2): bars, points and areas by mark, a right axis, the host\'s legend; a click hands back the row', () => {
   const T = { link: '#1', accent: '#2', ok: '#3', neg: '#4', warn: '#5', bad: '#6', muted: '#7', ink: '#8', border: '#9', surface: '#a', mono: 'm' };
+  const R = C_R, env = C.panelReportEnv(T, { width: 600, height: 300 }, 'line');
   const d = { x: ['a', 'b'], series: [{ label: 'P&L', values: [1, -2], tone: 'accent', mark: 'bar' }, { label: 'VaR', values: [3, 3], tone: 'warn', axis: 'right' },
     { label: 'Limit', values: [4, 4], mark: 'point', axis: 'right' }], ev: ['0', '1'] };
-  const o = C.panelOption('line', d, T, { width: 600, height: 300 });
+  const v = C.panelVisualOf('line', d), o = R.reportOption(v.spec, v.res, env).option;
   assert.deepEqual(o.series.map((s) => s.type), ['bar', 'line', 'scatter']);
   assert.deepEqual(o.series.map((s) => s.yAxisIndex || 0), [0, 1, 1]);
   assert.equal(o.yAxis.length, 2);
-  assert.deepEqual(o.legend, { show: false, data: ["P&L", "VaR", "Limit"] });
-  assert.equal(o.xAxis.boundaryGap, true);
-  assert.deepEqual(C.pointOf('line', d, { seriesIndex: 1, dataIndex: 1 }), { ev: '1', series: 'VaR' });
+  assert.equal(o.legend.show, false);                                   // the host draws the legend
+  assert.notEqual(o.xAxis.boundaryGap, false);                          // a bar needs its gap
+  assert.deepEqual(v.evs.find((m) => m.s === 1 && m.i === 1), { name: 'b', at: 1, s: 1, i: 1, ev: '1', series: 'VaR' });
   const split = { x: ['1Y', '5Y'], series: [{ label: 'Today', values: [1, 2], ev: ['0', '1'] }, { label: 'Yesterday', values: [1, null], ev: ['2', null] }] };
-  assert.deepEqual(C.pointOf('line', split, { seriesIndex: 1, dataIndex: 0 }), { ev: '2', series: 'Yesterday' });
-  assert.equal(C.pointOf('line', split, { seriesIndex: 1, dataIndex: 1 }), null);
-  assert.equal(C.pointOf('line', { x: ['a'], series: [{ values: [1] }] }, { seriesIndex: 0, dataIndex: 0 }), null);
+  const vs = C.panelVisualOf('line', split).evs;
+  assert.deepEqual(vs.find((m) => m.s === 1 && m.i === 0), { name: '1Y', at: 0, s: 1, i: 0, ev: '2', series: 'Yesterday' });
+  assert.equal(vs.find((m) => m.s === 1 && m.i === 1), undefined);
+  assert.equal(C.panelVisualOf('line', { x: ['a'], series: [{ values: [1] }] }).evs.length, 0);
   const surf = { x: ['90', '110'], y: ['1M', '1Y'], z: [[1, 2], [null, 3]], ev: [['0', '1'], [null, '3']], set: [[null, null], [null, { at: 'x' }]] };
   assert.deepEqual(C.pointOf('surface', surf, { data: [1, 1, 3] }), { ev: '3', set: { at: 'x' } });   // [column, row, value]
   assert.deepEqual(C.pointOf('surface', surf, { data: [1, 0, 2] }), { ev: '1' });
   assert.equal(C.pointOf('surface', { x: ['a'], z: [[1]] }, { data: [0, 0, 1] }), null);            // no ev: not a mark
-  const one = C.panelOption('line', { x: ['a'], series: [{ label: 'x', values: [1], tone: 'link' }] }, T, {});
-  assert.equal(one.legend, undefined);
-  assert.equal(one.yAxis.type, 'value');
+  const one = C.panelVisualOf('line', { x: ['a'], series: [{ label: 'x', values: [1], tone: 'link' }] }), oo = R.reportOption(one.spec, one.res, env).option;
+  assert.equal(oo.legend.show, false);
+  assert.equal(oo.yAxis.type, 'value');
 });
 
 test('Chart any table: columns typed from their cells, the smart default and the reader\'s choice', () => {

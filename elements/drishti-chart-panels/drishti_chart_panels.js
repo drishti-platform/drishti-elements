@@ -67,95 +67,6 @@
         splitLine: { lineStyle: { color: t.border, opacity: 0.5 } }, nameTextStyle: { color: t.muted, fontSize: 10 } };
     }
     const tip = (t, extra) => Object.assign({ backgroundColor: t.surface, borderColor: t.border, textStyle: { color: t.ink, fontFamily: t.mono, fontSize: 11 } }, extra || {});
-    function line(d0, t, kind) {
-      const d = JSON.parse(JSON.stringify(d0 || {})), area = kind === 'area';
-      d.x = d.x || []; d.series = d.series || [];
-      const pal = palette(t), many = d.series.length > 1;
-      const right = d.series.some((s) => s && s.axis === 'right'), bars = d.series.some((s) => s && s.mark === 'bar');
-      const series = d.series.map((s, si) => {
-        const values = (s.values || []).map((v) => (num(v) ? v : null));
-        const colour = s.tone && t[s.tone] ? t[s.tone] : many && si > 0 ? pal[si % pal.length] : tone(t, s.tone);
-        const o = { type: 'line', name: s.label, data: values, connectNulls: false, smooth: false, symbol: 'circle', symbolSize: 5,
-          lineStyle: { width: 1.6, color: colour }, itemStyle: { color: colour } };
-        if (s.mark === 'bar') { Object.assign(o, { type: 'bar', barMaxWidth: 28, itemStyle: { color: colour, borderRadius: [2, 2, 0, 0] } }); delete o.lineStyle; delete o.symbol; delete o.symbolSize; delete o.smooth; delete o.connectNulls; }
-        if (s.mark === 'point') { Object.assign(o, { type: 'scatter', symbolSize: 7 }); delete o.lineStyle; delete o.smooth; delete o.connectNulls; }
-        if ((area && !s.mark) || s.mark === 'area') { o.areaStyle = { color: colour, opacity: 0.12 }; o.symbol = 'none'; }
-        if (s.axis === 'right') { o.yAxisIndex = 1; }
-        if (d.step && o.type === 'line') { o.step = 'end'; o.symbol = 'none'; }
-        if (d.mark && si === 0) {
-          const i = d.x.indexOf(d.mark);
-          if (i >= 0) { o.markPoint = { symbol: 'circle', symbolSize: 10, itemStyle: { color: t.accent }, label: { show: false }, data: [{ coord: [i, values[i]] }] }; }
-        }
-        return o;
-      });
-      if (d.limit != null && series.length) {
-        series[0].markLine = { symbol: 'none', silent: true, lineStyle: { type: 'dashed', color: t.neg },
-          label: { position: 'insideEndTop', formatter: (d.limitLabel || 'limit') + ' ' + panelLineCompact(d.limit), color: t.neg, fontSize: 10 }, data: [{ yAxis: d.limit }] };
-      }
-      const A = { axisLine: { lineStyle: { color: t.border } }, axisLabel: { color: t.muted, fontFamily: t.mono, fontSize: 10 }, splitLine: { lineStyle: { color: t.border, opacity: 0.5 } } };
-      const yAxis = { type: 'value', scale: !area && !bars, axisLabel: { color: t.muted, fontFamily: t.mono, fontSize: 10, formatter: panelLineCompact }, axisLine: A.axisLine, splitLine: A.splitLine };
-      if (num(d.limit)) {
-        yAxis.max = (v) => { const m = Math.max(v.max, d.limit); return m + Math.abs(m - Math.min(v.min, d.limit)) * 0.05; };
-        yAxis.min = (v) => { const m = Math.min(v.min, d.limit); return area && m >= 0 ? 0 : m - Math.abs(Math.max(v.max, d.limit) - m) * 0.05; };
-      }
-      const yAxes = right ? [yAxis, { type: 'value', scale: true, position: 'right', axisLabel: yAxis.axisLabel, axisLine: A.axisLine, splitLine: { show: false } }] : yAxis;
-      const legend = many ? { legend: { show: false, data: series.map((s) => s.name) } } : {};   // the host draws the legend (no inline styles)
-      return Object.assign({ animationDuration: 500, grid: { left: 44, right: right ? 44 : 12, top: 12, bottom: 22 },
-        tooltip: { trigger: 'axis', backgroundColor: t.surface, borderColor: t.border, textStyle: { color: t.ink, fontFamily: t.mono, fontSize: 11 } },
-        xAxis: Object.assign({ type: 'category', data: d.x, boundaryGap: bars }, A), yAxis: yAxes, series }, legend);
-    }
-    const CHAR_W = 6.4, LINE_H = 12, GRID_LEFT = 52, GRID_RIGHT = 12;
-    function labelFit(steps, size) {
-      const width = (size && size.width) || 800, height = (size && size.height) || 360;
-      const band = Math.max(1, (width - GRID_LEFT - GRID_RIGHT) / Math.max(1, steps.length));
-      const longest = steps.reduce((m, s) => Math.max(m, String(s.text == null ? '' : s.text).length), 0) * CHAR_W;
-      if (band >= longest + 6) { return { mode: 'flat', top: 18 }; }
-      if (band >= LINE_H + 2 && longest + 10 <= height * 0.4) { return { mode: 'up', top: Math.ceil(longest) + 12 }; }
-      return { mode: 'none', top: 18 };
-    }
-    function waterfall(d, t, size) {
-      const steps = d.steps || [], A = axis(t), many = steps.length > 6, range = {}, fit = labelFit(steps, size), ends = [];
-      steps.forEach((s) => { if (s.total) { ends.push(s.value); } else { ends.push(s.from, s.to); } });
-      const lo = Math.min(...(ends.length ? ends : [0])), hi = Math.max(...(ends.length ? ends : [0]));
-      if (lo > 0 && hi - lo < 0.5 * hi) { range.min = Math.max(0, lo - (hi - lo) * 0.6); } else if (hi < 0 && hi - lo < 0.5 * -lo) { range.max = Math.min(0, hi + (hi - lo) * 0.6); }
-      return {
-        animationDuration: 400, grid: { left: GRID_LEFT, right: GRID_RIGHT, top: fit.top, bottom: many ? 58 : 26 },
-        tooltip: tip(t, { formatter: (p) => { const s = p.data && p.data.step; return s ? esc(s.label) + ': <b>' + esc(s.text) + '</b>' + (s.total ? '' : '<br>running total ' + esc(panelCompact(s.to))) : ''; } }),
-        xAxis: { type: 'category', data: steps.map((s) => s.label), axisLine: A.axisLine, axisLabel: Object.assign({}, A.axisLabel, { interval: 0, rotate: many ? 30 : 0 }) },
-        yAxis: Object.assign({ type: 'value', name: d.unit || '', axisLine: A.axisLine, splitLine: A.splitLine, nameTextStyle: A.nameTextStyle, axisLabel: Object.assign({}, A.axisLabel, { formatter: panelCompact }) }, range),
-        series: [{ type: 'custom', clip: true, data: steps.map((s, i) => ({ value: [i, s.from, s.to], step: s })), encode: { x: 0, y: [1, 2] },
-          renderItem: (params, api) => {
-            const s = steps[params.dataIndex], a = api.coord([api.value(0), api.value(1)]), b = api.coord([api.value(0), api.value(2)]);
-            const w = Math.min(46, api.size([1, 0])[0] * 0.6), top = Math.min(a[1], b[1]);
-            const fill = s.tone ? tone(t, s.tone) : s.total ? t.muted : s.value < 0 ? t.bad : t.ok;
-            const kids = [{ type: 'rect', shape: { x: a[0] - w / 2, y: top, width: w, height: Math.max(1, Math.abs(b[1] - a[1])) }, style: { fill } }];
-            if (fit.mode === 'flat') { kids.push({ type: 'text', style: { text: s.text, x: a[0], y: top - 3, textAlign: 'center', textVerticalAlign: 'bottom', fill: t.muted, font: '10px ' + t.mono } }); }
-            else if (fit.mode === 'up') { kids.push({ type: 'text', x: a[0], y: top - 3, rotation: -Math.PI / 2, style: { text: s.text, x: 0, y: 0, textAlign: 'left', textVerticalAlign: 'middle', fill: t.muted, font: '10px ' + t.mono } }); }
-            return { type: 'group', children: kids };
-          } }]
-      };
-    }
-    function histogram(d, t) {
-      const bins = d.bins || [], A = axis(t);
-      const markers = (d.markers || []).filter((m) => num(m.value)).map((m, i) => {
-        const c = tone(t, m.tone || 'accent');
-        return { xAxis: m.value, lineStyle: { color: c, type: 'dashed', width: 1.5 }, label: { formatter: (m.label ? m.label + ' ' : '') + m.text, color: c, fontSize: 10, position: i % 2 ? 'insideEndBottom' : 'insideEndTop' } };
-      });
-      let lo = bins.length ? bins[0].from : 0, hi = bins.length ? bins[bins.length - 1].to : 1;
-      (d.markers || []).forEach((m) => { if (num(m.value)) { lo = Math.min(lo, m.value); hi = Math.max(hi, m.value); } });
-      const pad = (hi - lo) * 0.03 || 1;
-      return {
-        animationDuration: 400, grid: { left: 44, right: 16, top: 18, bottom: 26 },
-        tooltip: tip(t, { formatter: (p) => (p.data && p.data.label ? esc(p.data.label) + ': <b>' + p.data.value[2] + '</b>' : '') }),
-        xAxis: Object.assign({ type: 'value', min: lo - pad, max: hi + pad, name: d.unit || '', nameLocation: 'end' }, A, { axisLabel: Object.assign({}, A.axisLabel, { formatter: panelCompact }), splitLine: { show: false } }),
-        yAxis: Object.assign({ type: 'value', minInterval: 1 }, A),
-        series: [{ type: 'custom', data: bins.map((b) => ({ value: [b.from, b.to, b.count], label: b.label })), encode: { x: [0, 1], y: 2 },
-          renderItem: (params, api) => {
-            const a = api.coord([api.value(0), api.value(2)]), b = api.coord([api.value(1), 0]);
-            return { type: 'rect', shape: { x: a[0] + 0.5, y: a[1], width: Math.max(1, b[0] - a[0] - 1), height: b[1] - a[1] }, style: { fill: t.link, opacity: 0.8 } };
-          }, markLine: { symbol: 'none', silent: true, data: markers } }]
-      };
-    }
     function candlestick(d, t) {
       const cs = d.candles || [], A = axis(t), vol = !!d.volume, x = cs.map((c) => c.x);
       const grids = vol ? [{ left: 56, right: 14, top: 12, height: '62%' }, { left: 56, right: 14, top: '80%', bottom: 22 }] : [{ left: 56, right: 14, top: 12, bottom: 26 }];
@@ -197,7 +108,7 @@
         visualMap: visual,
         series: [{ type: 'heatmap', data: cells, label: { show: x.length * y.length <= 72, color: t.ink, fontFamily: t.mono, fontSize: 10, formatter: (p) => Math.round(p.value[2] * 100) / 100 } }] };
     }
-    const BUILD = { line: (d, t) => line(d, t, 'line'), area: (d, t) => line(d, t, 'area'), waterfall, histogram, candlestick,
+    const BUILD = { candlestick,
       surface: (d, t, s, view) => surfaceOption(d, t, view || 'heatmap') };
     function panelOption(kind, data, tokens, size, view) {
       const b = BUILD[kind];
@@ -242,7 +153,7 @@
       if (option) { fix(option.tooltip); (Array.isArray(option.series) ? option.series : []).forEach((s) => fix(s && s.tooltip)); }
       return option;
     }
-    return { "PANEL_KINDS": PANEL_KINDS, "escapeTip": escapeTip, "panelCompact": panelCompact, "panelLineCompact": panelLineCompact, "panelTokens": panelTokens, "labelFit": labelFit, "panelOption": panelOption, "elementTooltips": elementTooltips };
+    return { "PANEL_KINDS": PANEL_KINDS, "escapeTip": escapeTip, "panelCompact": panelCompact, "panelLineCompact": panelLineCompact, "panelTokens": panelTokens, "panelOption": panelOption, "elementTooltips": elementTooltips };
   })();
   /* ---- src/drishti_chart-panels-visual.js ---- */
   __m["src/drishti_chart-panels-visual.js"] = (function () {
@@ -250,11 +161,37 @@
     const num = (v) => typeof v === 'number' && isFinite(v);
     const table = (names, rows) => ({ columns: names.map((name) => ({ name })), rows, meta: {} });
     const ev = (r) => (r && r.ev !== undefined && r.ev !== null ? { ev: String(r.ev) } : {});
+    const lineOf = (type) => (d) => {
+      const x = d.x || [], src = d.series || [], names = [];
+      src.forEach((q, i) => { let n = String(q.label === undefined || q.label === null ? 'series ' + (i + 1) : q.label); while (names.includes(n)) { n += ' '; } names.push(n); });
+      const looks = {}, tones = {};
+      src.forEach((q, i) => { if (q.mark || q.axis === 'right') { looks[names[i]] = { mark: q.mark, axis: q.axis }; } if (q.tone) { tones[names[i]] = q.tone; } });
+      const bars = src.some((q) => q.mark === 'bar'), evs = [];
+      src.forEach((q, si) => x.forEach((_, i) => {
+        const e = Array.isArray(q.ev) ? q.ev[i] : Array.isArray(d.ev) ? d.ev[i] : null;
+        if (e !== null && e !== undefined) { evs.push(Object.assign({ name: String(x[i]), at: i, s: si, i, ev: String(e), series: q.label }, Array.isArray(d.set) && d.set[i] ? { set: d.set[i] } : {})); }
+      }));
+      return { spec: { type, wells: { axis: ['x'], values: names }, format: { legend: 'none', series: looks, tones, step: d.step ? true : undefined, markAt: d.mark, valueAxis: { scale: type !== 'area' && !bars },
+          limit: num(d.limit) ? { value: d.limit, label: d.limitLabel } : undefined } },
+        res: table(['x'].concat(names), x.map((v, i) => [v].concat(src.map((q) => { const y = (q.values || [])[i]; return num(y) ? y : null; })))), evs };
+    };
     const ADAPT = {
+      line: lineOf('line'),
+      area: lineOf('area'),
       donut(d) {
         const bars = (d.bars || []).filter((b) => num(b.value));
         return { spec: { type: 'donut', wells: { axis: ['label'], values: ['value'] }, format: { legend: 'none', total: d.total || '', texts: Object.fromEntries(bars.map((b) => [b.label, b.text])) } },
           res: table(['label', 'value'], bars.map((b) => [b.label, Math.abs(b.value)])), evs: bars.map((b) => ({ name: b.label, at: d.bars.indexOf(b) })) };
+      },
+      waterfall(d) {
+        const steps = d.steps || [];
+        return { spec: { type: 'waterfall', wells: { axis: ['label'], values: ['value'] }, format: { axisTitles: { x: '', y: d.unit || '' }, steps } },
+          res: table(['label', 'value'], steps.map((x) => [x.label, x.value])), evs: steps.map((x, i) => Object.assign({ name: x.label, at: i, s: 0, i }, ev(x), x.set ? { set: x.set } : {})) };
+      },
+      histogram(d) {
+        const bins = d.bins || [];
+        return { spec: { type: 'histogram', wells: { axis: [], values: [] }, format: { axisTitles: { x: d.unit || '', y: '' }, markers: d.markers || [] } },
+          res: table(['bin', 'count', 'from', 'to'], bins.map((b) => [b.label || String(b.from), b.count, b.from, b.to])), evs: [] };
       },
       scatter(d) {
         const pts = d.points || [], X = d.xLabel || 'x', Y = d.yLabel && d.yLabel !== X ? d.yLabel : (d.yLabel || 'y') + ' ', groups = [];
@@ -280,11 +217,11 @@
       out.spec = Object.assign({ id: 'panel', title: '' }, out.spec);
       return out;
     }
-    function panelReportEnv(t) {
+    function panelReportEnv(t, size, kind) {
       const tokens = Object.assign({ 'surface-2': t['bg-2'] }, t);
       const tones = { ok: t.ok, bad: t.bad, pos: t.pos, neg: t.neg, warn: t.warn, accent: t.accent, link: t.link };
-      return { t: tokens, palette: [t.link, t.accent, t.ok, t.neg, t.warn, t.bad, t.muted, t.ink], numFmt: () => null, label: (f) => f,
-        compact: panelCompact, fmt: (v) => (v === null || v === undefined ? '–' : num(v) ? panelCompact(v) : String(v)), toneColour: (w) => tones[w] || null, lineCompact: panelLineCompact };
+      return { size, t: tokens, palette: [t.link, t.accent, t.ok, t.neg, t.warn, t.bad, t.muted, t.ink], numFmt: () => null, label: (f) => f,
+        compact: kind === 'line' || kind === 'area' ? panelLineCompact : panelCompact, fmt: (v) => (v === null || v === undefined ? '–' : num(v) ? panelCompact(v) : String(v)), toneColour: (w) => tones[w] || null };
     }
     return { "VIA_REPORT": VIA_REPORT, "panelVisualOf": panelVisualOf, "panelReportEnv": panelReportEnv };
   })();
@@ -295,20 +232,12 @@
     var VIA_REPORT = __m["src/drishti_chart-panels-visual.js"].VIA_REPORT, panelVisualOf = __m["src/drishti_chart-panels-visual.js"].panelVisualOf, panelReportEnv = __m["src/drishti_chart-panels-visual.js"].panelReportEnv;
     const panelOf = (el) => { const p = el.closest('.pnl'); return p ? p.getAttribute('data-panel') : null; };
     function markOf(evs, p) {
-      const named = (evs || []).filter((x) => x.name === p.name);
-      return named.find((x) => x.s === p.seriesIndex && x.i === p.dataIndex) || named[0] || null;
+      const all = evs || [], named = all.filter((x) => x.name === p.name);
+      return named.find((x) => x.s === p.seriesIndex && x.i === p.dataIndex) || named[0] || all.find((x) => x.s === (p.seriesIndex || 0) && x.i === p.dataIndex) || null;     // a custom series' mark has no name: its place is its series and position
     }
     function pointOf(kind, d, p) {
       if (!d || !p) { return null; }
       const i = p.dataIndex;
-      if (kind === 'line' || kind === 'area') {
-        const s = (d.series || [])[p.seriesIndex] || {};
-        const ev = Array.isArray(s.ev) ? s.ev[i] : Array.isArray(d.ev) ? d.ev[i] : null;
-        if (ev === null || ev === undefined) { return null; }
-        const out = { ev: String(ev), series: s.label };
-        if (Array.isArray(d.set) && d.set[i]) { out.set = d.set[i]; }
-        return out;
-      }
       if (kind === 'surface') {                                           // a heatmap cell: the engine's datum is [column, row, value]
         const v = Array.isArray(p.data) ? p.data : p.data && p.data.value, row = Array.isArray(v) && Array.isArray(d.ev) ? d.ev[v[1]] : null;
         const ev = Array.isArray(row) ? row[v[0]] : null;
@@ -384,7 +313,7 @@
       async viaReport(E, el, t, kind, data) {
         try {
           if (!this.o.report) { throw new Error('no report part'); }
-          const R = await this.o.report(), v = panelVisualOf(kind, data), built = R.reportOption(v.spec, v.res, panelReportEnv(t));
+          const R = await this.o.report(), v = panelVisualOf(kind, data), built = R.reportOption(v.spec, v.res, panelReportEnv(t, { width: el.clientWidth || 800, height: el.clientHeight || 360 }, kind));
           if (!built || !built.option) { this.broken(E, el); return; }
           const c = E.getInstanceByDom(el) || E.init(el, null, { renderer: 'svg' });
           c.setOption(built.option, true);
@@ -396,7 +325,7 @@
             c.on('click', (p) => {
               const m = markOf(el.__evs, p) || {};
               if (m.link && m.link.kind && m.link.id) { this.link(m.link, el); }
-              if (m.ev !== undefined && this.o.onPoint) { this.o.onPoint(Object.assign({ ev: m.ev }, m.set ? { set: m.set } : {}), el); }
+              if (m.ev !== undefined && this.o.onPoint) { this.o.onPoint(Object.assign({ ev: m.ev }, m.series !== undefined ? { series: m.series } : {}, m.set ? { set: m.set } : {}), el); }
             });
           }
         } catch (e) { this.broken(E, el, e && /no report part/.test(e.message) ? 'The chart did not load' : undefined); }
@@ -500,7 +429,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "PANEL_KINDS": __m["src/drishti_chart-panels.js"].PANEL_KINDS, "elementTooltips": __m["src/drishti_chart-panels.js"].elementTooltips, "escapeTip": __m["src/drishti_chart-panels.js"].escapeTip, "panelCompact": __m["src/drishti_chart-panels.js"].panelCompact, "panelLineCompact": __m["src/drishti_chart-panels.js"].panelLineCompact, "panelTokens": __m["src/drishti_chart-panels.js"].panelTokens, "labelFit": __m["src/drishti_chart-panels.js"].labelFit, "panelOption": __m["src/drishti_chart-panels.js"].panelOption, "PanelCharts": __m["src/drishti_chart-panel-draw.js"].PanelCharts, "pointOf": __m["src/drishti_chart-panel-draw.js"].pointOf, "VIA_REPORT": __m["src/drishti_chart-panels-visual.js"].VIA_REPORT, "panelVisualOf": __m["src/drishti_chart-panels-visual.js"].panelVisualOf, "panelReportEnv": __m["src/drishti_chart-panels-visual.js"].panelReportEnv };
+    return { "PANEL_KINDS": __m["src/drishti_chart-panels.js"].PANEL_KINDS, "elementTooltips": __m["src/drishti_chart-panels.js"].elementTooltips, "escapeTip": __m["src/drishti_chart-panels.js"].escapeTip, "panelCompact": __m["src/drishti_chart-panels.js"].panelCompact, "panelLineCompact": __m["src/drishti_chart-panels.js"].panelLineCompact, "panelTokens": __m["src/drishti_chart-panels.js"].panelTokens, "panelOption": __m["src/drishti_chart-panels.js"].panelOption, "PanelCharts": __m["src/drishti_chart-panel-draw.js"].PanelCharts, "pointOf": __m["src/drishti_chart-panel-draw.js"].pointOf, "VIA_REPORT": __m["src/drishti_chart-panels-visual.js"].VIA_REPORT, "panelVisualOf": __m["src/drishti_chart-panels-visual.js"].panelVisualOf, "panelReportEnv": __m["src/drishti_chart-panels-visual.js"].panelReportEnv };
   })();
   return Object.freeze(Object.assign({ library: "drishti-chart-panels", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

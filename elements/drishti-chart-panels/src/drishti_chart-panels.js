@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The ViewModel's panel charts, moved here from the client renderer (1.2.0's m/charts.js): the
-   options of the console's drishti_view.js (line, area) and drishti_charts.js (waterfall, histogram, candlestick, graph,
+   options of the console's drishti_view.js (line, area) and drishti_charts.js (candlestick, graph,
    the surface as a heatmap or in 3D; the kinds drishti_chart-panels-visual.js hands to the report part have no builder here), built from a panel's data and the console's colour tokens (--d-*). The series are the
    console's, point for point, so the renderer and the console's pages draw the same chart (the parity suite compares them); axis
    ticks are drishti-core's formatCompact. Tooltips are markup written by the engine: every formatter escapes what it prints. The
@@ -78,106 +78,6 @@ function axis(t) {
 }
 const tip = (t, extra) => Object.assign({ backgroundColor: t.surface, borderColor: t.border, textStyle: { color: t.ink, fontFamily: t.mono, fontSize: 11 } }, extra || {});
 
-// ---- line and area -----------------------------------------------------------------------------------------------------------
-function line(d0, t, kind) {
-  const d = JSON.parse(JSON.stringify(d0 || {})), area = kind === 'area';
-  d.x = d.x || []; d.series = d.series || [];
-  const pal = palette(t), many = d.series.length > 1;
-  const right = d.series.some((s) => s && s.axis === 'right'), bars = d.series.some((s) => s && s.mark === 'bar');
-  const series = d.series.map((s, si) => {
-    const values = (s.values || []).map((v) => (num(v) ? v : null));
-    const colour = s.tone && t[s.tone] ? t[s.tone] : many && si > 0 ? pal[si % pal.length] : tone(t, s.tone);
-    const o = { type: 'line', name: s.label, data: values, connectNulls: false, smooth: false, symbol: 'circle', symbolSize: 5,
-      lineStyle: { width: 1.6, color: colour }, itemStyle: { color: colour } };
-    if (s.mark === 'bar') { Object.assign(o, { type: 'bar', barMaxWidth: 28, itemStyle: { color: colour, borderRadius: [2, 2, 0, 0] } }); delete o.lineStyle; delete o.symbol; delete o.symbolSize; delete o.smooth; delete o.connectNulls; }
-    if (s.mark === 'point') { Object.assign(o, { type: 'scatter', symbolSize: 7 }); delete o.lineStyle; delete o.smooth; delete o.connectNulls; }
-    if ((area && !s.mark) || s.mark === 'area') { o.areaStyle = { color: colour, opacity: 0.12 }; o.symbol = 'none'; }
-    if (s.axis === 'right') { o.yAxisIndex = 1; }
-    if (d.step && o.type === 'line') { o.step = 'end'; o.symbol = 'none'; }
-    if (d.mark && si === 0) {
-      const i = d.x.indexOf(d.mark);
-      if (i >= 0) { o.markPoint = { symbol: 'circle', symbolSize: 10, itemStyle: { color: t.accent }, label: { show: false }, data: [{ coord: [i, values[i]] }] }; }
-    }
-    return o;
-  });
-  if (d.limit != null && series.length) {
-    series[0].markLine = { symbol: 'none', silent: true, lineStyle: { type: 'dashed', color: t.neg },
-      label: { position: 'insideEndTop', formatter: (d.limitLabel || 'limit') + ' ' + panelLineCompact(d.limit), color: t.neg, fontSize: 10 }, data: [{ yAxis: d.limit }] };
-  }
-  const A = { axisLine: { lineStyle: { color: t.border } }, axisLabel: { color: t.muted, fontFamily: t.mono, fontSize: 10 }, splitLine: { lineStyle: { color: t.border, opacity: 0.5 } } };
-  const yAxis = { type: 'value', scale: !area && !bars, axisLabel: { color: t.muted, fontFamily: t.mono, fontSize: 10, formatter: panelLineCompact }, axisLine: A.axisLine, splitLine: A.splitLine };
-  if (num(d.limit)) {
-    yAxis.max = (v) => { const m = Math.max(v.max, d.limit); return m + Math.abs(m - Math.min(v.min, d.limit)) * 0.05; };
-    yAxis.min = (v) => { const m = Math.min(v.min, d.limit); return area && m >= 0 ? 0 : m - Math.abs(Math.max(v.max, d.limit) - m) * 0.05; };
-  }
-  const yAxes = right ? [yAxis, { type: 'value', scale: true, position: 'right', axisLabel: yAxis.axisLabel, axisLine: A.axisLine, splitLine: { show: false } }] : yAxis;
-  const legend = many ? { legend: { show: false, data: series.map((s) => s.name) } } : {};   // the host draws the legend (no inline styles)
-  return Object.assign({ animationDuration: 500, grid: { left: 44, right: right ? 44 : 12, top: 12, bottom: 22 },
-    tooltip: { trigger: 'axis', backgroundColor: t.surface, borderColor: t.border, textStyle: { color: t.ink, fontFamily: t.mono, fontSize: 11 } },
-    xAxis: Object.assign({ type: 'category', data: d.x, boundaryGap: bars }, A), yAxis: yAxes, series }, legend);
-}
-
-// ---- waterfall ------------------------------------------------------------------------------------------------------------------
-const CHAR_W = 6.4, LINE_H = 12, GRID_LEFT = 52, GRID_RIGHT = 12;
-/**
- * Where a waterfall's step labels go: flat above the bars, turned up, or none, from the step count and the chart's size.
- * @param {Array<{text: string}>} steps
- * @param {{width: number, height: number}} [size]
- * @returns {{mode: ('flat'|'up'|'none'), top: number}}
- */
-export function labelFit(steps, size) {
-  const width = (size && size.width) || 800, height = (size && size.height) || 360;
-  const band = Math.max(1, (width - GRID_LEFT - GRID_RIGHT) / Math.max(1, steps.length));
-  const longest = steps.reduce((m, s) => Math.max(m, String(s.text == null ? '' : s.text).length), 0) * CHAR_W;
-  if (band >= longest + 6) { return { mode: 'flat', top: 18 }; }
-  if (band >= LINE_H + 2 && longest + 10 <= height * 0.4) { return { mode: 'up', top: Math.ceil(longest) + 12 }; }
-  return { mode: 'none', top: 18 };
-}
-function waterfall(d, t, size) {
-  const steps = d.steps || [], A = axis(t), many = steps.length > 6, range = {}, fit = labelFit(steps, size), ends = [];
-  steps.forEach((s) => { if (s.total) { ends.push(s.value); } else { ends.push(s.from, s.to); } });
-  const lo = Math.min(...(ends.length ? ends : [0])), hi = Math.max(...(ends.length ? ends : [0]));
-  if (lo > 0 && hi - lo < 0.5 * hi) { range.min = Math.max(0, lo - (hi - lo) * 0.6); } else if (hi < 0 && hi - lo < 0.5 * -lo) { range.max = Math.min(0, hi + (hi - lo) * 0.6); }
-  return {
-    animationDuration: 400, grid: { left: GRID_LEFT, right: GRID_RIGHT, top: fit.top, bottom: many ? 58 : 26 },
-    tooltip: tip(t, { formatter: (p) => { const s = p.data && p.data.step; return s ? esc(s.label) + ': <b>' + esc(s.text) + '</b>' + (s.total ? '' : '<br>running total ' + esc(panelCompact(s.to))) : ''; } }),
-    xAxis: { type: 'category', data: steps.map((s) => s.label), axisLine: A.axisLine, axisLabel: Object.assign({}, A.axisLabel, { interval: 0, rotate: many ? 30 : 0 }) },
-    yAxis: Object.assign({ type: 'value', name: d.unit || '', axisLine: A.axisLine, splitLine: A.splitLine, nameTextStyle: A.nameTextStyle, axisLabel: Object.assign({}, A.axisLabel, { formatter: panelCompact }) }, range),
-    series: [{ type: 'custom', clip: true, data: steps.map((s, i) => ({ value: [i, s.from, s.to], step: s })), encode: { x: 0, y: [1, 2] },
-      renderItem: (params, api) => {
-        const s = steps[params.dataIndex], a = api.coord([api.value(0), api.value(1)]), b = api.coord([api.value(0), api.value(2)]);
-        const w = Math.min(46, api.size([1, 0])[0] * 0.6), top = Math.min(a[1], b[1]);
-        const fill = s.tone ? tone(t, s.tone) : s.total ? t.muted : s.value < 0 ? t.bad : t.ok;
-        const kids = [{ type: 'rect', shape: { x: a[0] - w / 2, y: top, width: w, height: Math.max(1, Math.abs(b[1] - a[1])) }, style: { fill } }];
-        if (fit.mode === 'flat') { kids.push({ type: 'text', style: { text: s.text, x: a[0], y: top - 3, textAlign: 'center', textVerticalAlign: 'bottom', fill: t.muted, font: '10px ' + t.mono } }); }
-        else if (fit.mode === 'up') { kids.push({ type: 'text', x: a[0], y: top - 3, rotation: -Math.PI / 2, style: { text: s.text, x: 0, y: 0, textAlign: 'left', textVerticalAlign: 'middle', fill: t.muted, font: '10px ' + t.mono } }); }
-        return { type: 'group', children: kids };
-      } }]
-  };
-}
-
-function histogram(d, t) {
-  const bins = d.bins || [], A = axis(t);
-  const markers = (d.markers || []).filter((m) => num(m.value)).map((m, i) => {
-    const c = tone(t, m.tone || 'accent');
-    return { xAxis: m.value, lineStyle: { color: c, type: 'dashed', width: 1.5 }, label: { formatter: (m.label ? m.label + ' ' : '') + m.text, color: c, fontSize: 10, position: i % 2 ? 'insideEndBottom' : 'insideEndTop' } };
-  });
-  let lo = bins.length ? bins[0].from : 0, hi = bins.length ? bins[bins.length - 1].to : 1;
-  (d.markers || []).forEach((m) => { if (num(m.value)) { lo = Math.min(lo, m.value); hi = Math.max(hi, m.value); } });
-  const pad = (hi - lo) * 0.03 || 1;
-  return {
-    animationDuration: 400, grid: { left: 44, right: 16, top: 18, bottom: 26 },
-    tooltip: tip(t, { formatter: (p) => (p.data && p.data.label ? esc(p.data.label) + ': <b>' + p.data.value[2] + '</b>' : '') }),
-    xAxis: Object.assign({ type: 'value', min: lo - pad, max: hi + pad, name: d.unit || '', nameLocation: 'end' }, A, { axisLabel: Object.assign({}, A.axisLabel, { formatter: panelCompact }), splitLine: { show: false } }),
-    yAxis: Object.assign({ type: 'value', minInterval: 1 }, A),
-    series: [{ type: 'custom', data: bins.map((b) => ({ value: [b.from, b.to, b.count], label: b.label })), encode: { x: [0, 1], y: 2 },
-      renderItem: (params, api) => {
-        const a = api.coord([api.value(0), api.value(2)]), b = api.coord([api.value(1), 0]);
-        return { type: 'rect', shape: { x: a[0] + 0.5, y: a[1], width: Math.max(1, b[0] - a[0] - 1), height: b[1] - a[1] }, style: { fill: t.link, opacity: 0.8 } };
-      }, markLine: { symbol: 'none', silent: true, data: markers } }]
-  };
-}
-
 function candlestick(d, t) {
   const cs = d.candles || [], A = axis(t), vol = !!d.volume, x = cs.map((c) => c.x);
   const grids = vol ? [{ left: 56, right: 14, top: 12, height: '62%' }, { left: 56, right: 14, top: '80%', bottom: 22 }] : [{ left: 56, right: 14, top: 12, bottom: 26 }];
@@ -221,13 +121,13 @@ function surfaceOption(d, t, view) {
     series: [{ type: 'heatmap', data: cells, label: { show: x.length * y.length <= 72, color: t.ink, fontFamily: t.mono, fontSize: 10, formatter: (p) => Math.round(p.value[2] * 100) / 100 } }] };
 }
 
-const BUILD = { line: (d, t) => line(d, t, 'line'), area: (d, t) => line(d, t, 'area'), waterfall, histogram, candlestick,
+const BUILD = { candlestick,
   surface: (d, t, s, view) => surfaceOption(d, t, view || 'heatmap') };
 
 /**
  * A panel's chart option: the console's, from the panel's data and the theme's tokens (panelTokens).
  * @param {string} kind one of PANEL_KINDS but map, graph and the kinds of VIA_REPORT (A9a: a donut, treemap, ... is drawn by drishti-chart-report's reportOption from panelVisualOf; here: line, area,
- *   waterfall, histogram, candlestick, surface; a graph panel is drishti-graph's: PanelCharts hands it over)
+ *   candlestick, surface; a graph panel is drishti-graph's: PanelCharts hands it over)
  * @param {Object} data the panel's data
  * @param {Object<string, string>} tokens panelTokens of the view
  * @param {{width: number, height: number}} [size] the drawing's size (the waterfall's labels use it)

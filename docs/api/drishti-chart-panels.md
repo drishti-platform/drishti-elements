@@ -18,7 +18,7 @@
 
 The painter's charts: what a ViewModel chart panel draws with (the option of each panel kind, its tokens, compact formats and tooltips, and PanelCharts over the page's or the host's ECharts)
 
-Bundle `elements/drishti-chart-panels/drishti_chart_panels.js`, global `Drishti.elements.chart_panels`, declarations `elements/drishti-chart-panels/drishti-chart-panels.d.ts`; layer 3, stability stable, since 3.7.0, bundle 37,479 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-chart-panels/drishti_chart_panels.js`, global `Drishti.elements.chart_panels`, declarations `elements/drishti-chart-panels/drishti-chart-panels.d.ts`; layer 3, stability stable, since 3.7.0, bundle 31,032 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -81,24 +81,13 @@ The theme's colours as the console names them (--d-ink, --d-link, ...) and its m
 
 Returns `Object&lt;string, string&gt;`: ink, muted, faint, border, link, accent, neg, pos, ok, warn, bad, surface, bg-2, mono.
 
-### `labelFit(steps, size)`
-
-Where a waterfall's step labels go: flat above the bars, turned up, or none, from the step count and the chart's size.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `steps` | `Array&lt;{text: string}&gt;` |  |
-| `[size]` | `{width: number, height: number}` |  |
-
-Returns `{mode: ('flat'\|'up'\|'none'), top: number}`.
-
 ### `panelOption(kind, data, tokens, size, view)`
 
 A panel's chart option: the console's, from the panel's data and the theme's tokens (panelTokens).
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `kind` | `string` | one of PANEL_KINDS but map, graph and the kinds of VIA_REPORT (A9a: a donut, treemap, ... is drawn by drishti-chart-report's reportOption from panelVisualOf; here: line, area, waterfall, histogram, candlestick, surface; a graph panel is drishti-graph's: PanelCharts hands it over) |
+| `kind` | `string` | one of PANEL_KINDS but map, graph and the kinds of VIA_REPORT (A9a: a donut, treemap, ... is drawn by drishti-chart-report's reportOption from panelVisualOf; here: line, area, candlestick, surface; a graph panel is drishti-graph's: PanelCharts hands it over) |
 | `data` | `Object` | the panel's data |
 | `tokens` | `Object&lt;string, string&gt;` | panelTokens of the view |
 | `[size]` | `{width: number, height: number}` | the drawing's size (the waterfall's labels use it) |
@@ -169,7 +158,7 @@ Returns `void`.
 
 ### `pointOf(kind, d, p)`
 
-The mark a click on a panel chart chose, when it carries its row (contract 1.2 ev): a line's or an area's point (the series' ev beside x, else the chart's), a surface's cell (its ev), else the record the option item holds (a point, a step, a candle, an event).
+The mark a click on a panel chart chose, when it carries its row (contract 1.2 ev): a surface's cell (its ev), else the record the option item holds (a point, a step, a candle, an event).
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -196,13 +185,15 @@ The visual and the answer of a console panel kind, for the report part's reportO
 
 Returns `{spec: Object, res: Object, evs: Array&lt;Object&gt;}} evs: per mark, in the order of the answer's rows, {name, at, s?, i?, ev?, set?, link?`.
 
-### `panelReportEnv(t)`
+### `panelReportEnv(t, size, kind)`
 
 The report part's adapter for a console panel: the view's colour tokens, palette and number words (the panel's figures are the server's text or the compact tick).
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `t` | `Object&lt;string, string&gt;` | panelTokens of the view |
+| `[size]` | `{width: number, height: number}` | the drawing's size (a waterfall's labels are fitted to it) |
+| `[kind]` | `string` | the panel kind (a line's and an area's ticks are the console's own: fixed decimals) |
 
 Returns `Object`: ReportEnv.
 

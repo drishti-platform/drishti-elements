@@ -18,7 +18,7 @@
 
 A report page's visuals: the charts of a report drawn from the server's answers, the map visual, the sparkline under a card's figure, the option charts a host gives, and the option of Chart any table. Loaded on demand
 
-Bundle `elements/drishti-chart-report/drishti_chart_report.js`, global `Drishti.elements.chart_report`, declarations `elements/drishti-chart-report/drishti-chart-report.d.ts`; layer 4, stability stable, since 3.7.0, bundle 82,396 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-chart-report/drishti_chart_report.js`, global `Drishti.elements.chart_report`, declarations `elements/drishti-chart-report/drishti-chart-report.d.ts`; layer 4, stability stable, since 3.7.0, bundle 88,079 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -33,6 +33,17 @@ The report visuals drawn as charts by reportOption (the map is reportMap's).
 ### `REPORT_NO_DATA`
 
 The note of a visual with no rows.
+
+### `labelFit(steps, size)`
+
+Where a waterfall's step labels go: flat above the bars, turned up, or none, from the step count and the chart's size.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `steps` | `Array&lt;{text: string}&gt;` |  |
+| `[size]` | `{width: number, height: number}` |  |
+
+Returns `{mode: ('flat'\|'up'\|'none'), top: number}`.
 
 ### `reportTable(res)`
 

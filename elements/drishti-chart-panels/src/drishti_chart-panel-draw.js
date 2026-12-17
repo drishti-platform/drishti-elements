@@ -27,13 +27,12 @@ const panelOf = (el) => { const p = el.closest('.pnl'); return p ? p.getAttribut
 
 /** The mark of a panel a click on the report part's chart chose: by the name the option gives it (and, among marks of one name, by series and position). */
 function markOf(evs, p) {
-  const named = (evs || []).filter((x) => x.name === p.name);
-  return named.find((x) => x.s === p.seriesIndex && x.i === p.dataIndex) || named[0] || null;
+  const all = evs || [], named = all.filter((x) => x.name === p.name);
+  return named.find((x) => x.s === p.seriesIndex && x.i === p.dataIndex) || named[0] || all.find((x) => x.s === (p.seriesIndex || 0) && x.i === p.dataIndex) || null;     // a custom series' mark has no name: its place is its series and position
 }
 
 /**
- * The mark a click on a panel chart chose, when it carries its row (contract 1.2 ev): a line's or an area's point (the series' ev
- * beside x, else the chart's), a surface's cell (its ev), else the record the option item holds (a point, a step, a candle, an event).
+ * The mark a click on a panel chart chose, when it carries its row (contract 1.2 ev): a surface's cell (its ev), else the record the option item holds (a point, a step, a candle, an event).
  * @param {string} kind
  * @param {Object} d the panel's data
  * @param {Object} p the engine's click (seriesIndex, dataIndex, data)
@@ -42,14 +41,6 @@ function markOf(evs, p) {
 export function pointOf(kind, d, p) {
   if (!d || !p) { return null; }
   const i = p.dataIndex;
-  if (kind === 'line' || kind === 'area') {
-    const s = (d.series || [])[p.seriesIndex] || {};
-    const ev = Array.isArray(s.ev) ? s.ev[i] : Array.isArray(d.ev) ? d.ev[i] : null;
-    if (ev === null || ev === undefined) { return null; }
-    const out = { ev: String(ev), series: s.label };
-    if (Array.isArray(d.set) && d.set[i]) { out.set = d.set[i]; }
-    return out;
-  }
   if (kind === 'surface') {                                           // a heatmap cell: the engine's datum is [column, row, value]
     const v = Array.isArray(p.data) ? p.data : p.data && p.data.value, row = Array.isArray(v) && Array.isArray(d.ev) ? d.ev[v[1]] : null;
     const ev = Array.isArray(row) ? row[v[0]] : null;
@@ -172,7 +163,7 @@ export class PanelCharts {
   async viaReport(E, el, t, kind, data) {
     try {
       if (!this.o.report) { throw new Error('no report part'); }
-      const R = await this.o.report(), v = panelVisualOf(kind, data), built = R.reportOption(v.spec, v.res, panelReportEnv(t));
+      const R = await this.o.report(), v = panelVisualOf(kind, data), built = R.reportOption(v.spec, v.res, panelReportEnv(t, { width: el.clientWidth || 800, height: el.clientHeight || 360 }, kind));
       if (!built || !built.option) { this.broken(E, el); return; }
       const c = E.getInstanceByDom(el) || E.init(el, null, { renderer: 'svg' });
       c.setOption(built.option, true);
@@ -184,7 +175,7 @@ export class PanelCharts {
         c.on('click', (p) => {
           const m = markOf(el.__evs, p) || {};
           if (m.link && m.link.kind && m.link.id) { this.link(m.link, el); }
-          if (m.ev !== undefined && this.o.onPoint) { this.o.onPoint(Object.assign({ ev: m.ev }, m.set ? { set: m.set } : {}), el); }
+          if (m.ev !== undefined && this.o.onPoint) { this.o.onPoint(Object.assign({ ev: m.ev }, m.series !== undefined ? { series: m.series } : {}, m.set ? { set: m.set } : {}), el); }
         });
       }
     } catch (e) { this.broken(E, el, e && /no report part/.test(e.message) ? 'The chart did not load' : undefined); }
