@@ -17,9 +17,11 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## Unreleased
+## 4.1.1 (2026-12-17)
 
 - **SIMM removed from the examples and comments (owner decision 2026-12-17).** The Shell test model and chrome fixture no longer list the SIMM and SIMM Playground menu entries, and the comments of the token sheet and the grid Excel writer no longer name SIMM; the regenerated catalogue and gallery shell model follow. No library behaviour changes.
+
+No behaviour change: the version, the regenerated bundles and docs, and the texts above. Vendoring copies of 4.1.0 stay valid; Drishti, Rūpaka, GenUI sample and Rachana re-vendor with their next release.
 
 ## 4.1.0 (2026-12-15)
 
