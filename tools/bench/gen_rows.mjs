@@ -25,7 +25,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const A = createRequire(import.meta.url)(join(here, '../../vendor/apache-arrow/21.1.0/Arrow.es2015.min.js'));
+const A = createRequire(import.meta.url)(join(here, '../../vendor/apache-arrow/21.2.0/Arrow.es2015.min.js'));
 
 /** mulberry32: a small seeded generator. */
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

@@ -22,7 +22,7 @@ import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
 const require = createRequire(import.meta.url);
-const Arrow = require('../../vendor/apache-arrow/21.1.0/Arrow.es2015.min.js');
+const Arrow = require('../../vendor/apache-arrow/21.2.0/Arrow.es2015.min.js');
 const tick = (ms) => new Promise((r) => setTimeout(r, ms || 0));
 
 test('data sources: in memory (filter, sort, groups, windows), REST by POST and by GET, readAll for a chart, a live source', async () => {

@@ -35,7 +35,7 @@ def test_arrow_page_read_in_a_browser(browsers):
     async def go():
         async with browsers.page(1000, 700, route=route) as pg:
             await opened(pg)
-            await pg.add_script_tag(url=ORIGIN + "/vendor/apache-arrow/21.1.0/Arrow.es2015.min.js")
+            await pg.add_script_tag(url=ORIGIN + "/vendor/apache-arrow/21.2.0/Arrow.es2015.min.js")
             await pg.add_script_tag(url=ORIGIN + "/elements/drishti-data-core/drishti_data_core.js")
             await pg.add_script_tag(url=ORIGIN + "/elements/drishti-data-rdp/drishti_data_rdp.js")
             r = await pg.evaluate(GO)

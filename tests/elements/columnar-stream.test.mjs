@@ -24,7 +24,7 @@ import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import * as D from '../../elements/drishti-data-core/src/drishti_index.js';
 import '../../elements/drishti-grid-columnar/src/drishti_index.js';
 
-const Arrow = createRequire(import.meta.url)('../../vendor/apache-arrow/21.1.0/Arrow.es2015.min.js');
+const Arrow = createRequire(import.meta.url)('../../vendor/apache-arrow/21.2.0/Arrow.es2015.min.js');
 const BATCH = 500, BATCHES = 6, N = BATCH * BATCHES;
 
 /** N rows in BATCHES record batches: an id, an exact 64-bit integer (past 2^53 on some rows), a decimal with scale 2, a desk with a mask and a reason beside it. */

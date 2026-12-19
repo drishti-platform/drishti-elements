@@ -24,7 +24,7 @@ const D = { ...D_0, ...D_1 };
 import * as S from '../../elements/drishti-grid-server/src/drishti_index.js';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
-const A = createRequire(import.meta.url)('../../vendor/apache-arrow/21.1.0/Arrow.es2015.min.js');
+const A = createRequire(import.meta.url)('../../vendor/apache-arrow/21.2.0/Arrow.es2015.min.js');
 
 // ---- the reference Data Protocol host: a table, its schema, query (filter tree, sort, group, offset, distinct), JSON or Arrow pages ----------------------
 

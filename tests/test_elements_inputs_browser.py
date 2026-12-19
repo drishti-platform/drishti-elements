@@ -57,7 +57,7 @@ def arrow_bytes() -> bytes:
         node = shutil.which("node")
         if not node:
             pytest.skip("needs Node.js to write the Arrow fixture")
-        js = ARROW_JS % json.dumps(str(STATIC / "vendor" / "apache-arrow" / "21.1.0" / "Arrow.es2015.min.js"))
+        js = ARROW_JS % json.dumps(str(STATIC / "vendor" / "apache-arrow" / "21.2.0" / "Arrow.es2015.min.js"))
         _arrow["b"] = base64.b64decode(subprocess.run([node, "-e", js], capture_output=True, text=True, timeout=60, check=True).stdout)
     return _arrow["b"]
 

@@ -21,7 +21,7 @@ import { createRequire } from 'node:module';
 import * as D from '../../elements/drishti-data-rdp/src/drishti_index.js';
 import * as C from '../../elements/drishti-values/src/drishti_index.js';
 
-const A = createRequire(import.meta.url)('../../vendor/apache-arrow/21.1.0/Arrow.es2015.min.js');
+const A = createRequire(import.meta.url)('../../vendor/apache-arrow/21.2.0/Arrow.es2015.min.js');
 const can = ['sort', 'filter', 'offset', 'count', 'changes', 'changes.filter', 'changes.window', 'asof', 'write', 'arrow'];
 const SCHEMA = { name: 'sales', key: ['id'], can: can, version: { epoch: 'e1', seq: 5 }, columns: [{ name: 'id', type: 'string' }, { name: 'rev', type: 'decimal' }] };
 const json = (status, body) => ({ status: status, text: () => Promise.resolve(JSON.stringify(body)) });

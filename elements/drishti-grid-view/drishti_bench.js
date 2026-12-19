@@ -78,7 +78,7 @@
   /** E06: builds the grid over an empty columnar model and fills it from an Arrow stream the page fetches from url and then hands on in `chunks` pieces a delay apart
    *  (a throttled stream); reports what was on screen when the first rows were drawn and how many chunks had been sent by then. */
   B.stream = async function (url, chunks, delay) {
-    await script('../../vendor/apache-arrow/21.1.0/Arrow.es2015.min.js');
+    await script('../../vendor/apache-arrow/21.2.0/Arrow.es2015.min.js');
     const A = window.Arrow, bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
     const size = Math.ceil(bytes.length / chunks), state = { sent: 0, chunks: Math.ceil(bytes.length / size) };
     let at = 0;
@@ -98,7 +98,7 @@
   B.load = async function () {
     const t = performance.now();
     if (q.get('synthetic')) { table = synthetic(N); rows = null; B.table = table; return { fetchMs: 0, decodeMs: performance.now() - t, rows: table.length }; }
-    await script('../../vendor/apache-arrow/21.1.0/Arrow.es2015.min.js');
+    await script('../../vendor/apache-arrow/21.2.0/Arrow.es2015.min.js');
     const buf = await (await fetch('/__data/rows-' + N + '.arrow')).arrayBuffer();
     const t1 = performance.now();
     const D = window.Drishti.elements.data_core, fr = D.fromArrow(buf, window.Arrow);

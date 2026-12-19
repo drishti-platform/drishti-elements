@@ -23,7 +23,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-kernel`](api/drishti-kernel.md) | 0 | 101,540 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
-| [`drishti-icons`](api/drishti-icons.md) | 1 | 182,282 | The icon library | `kernel` |
+| [`drishti-icons`](api/drishti-icons.md) | 1 | 183,041 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | 1 | 12,218 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | 1 | 19,463 | Resize handles for panels and tables | `kernel` |
 | [`drishti-values`](api/drishti-values.md) | 1 | 64,816 | Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value | `kernel` |

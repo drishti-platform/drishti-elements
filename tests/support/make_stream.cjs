@@ -1,6 +1,6 @@
 // Writes an Arrow IPC stream of n rows in batches (grid parity E06's browser test): node make_stream.cjs <n> <batchRows> <out>
 const fs = require('fs'), path = require('path');
-const A = require(path.join(__dirname, '../../vendor/apache-arrow/21.1.0/Arrow.es2015.min.js'));
+const A = require(path.join(__dirname, '../../vendor/apache-arrow/21.2.0/Arrow.es2015.min.js'));
 const n = +process.argv[2], batch = +process.argv[3], desks = ['Rates', 'Credit', 'FX', 'Equities'];
 const t0 = A.tableFromArrays({ id: Int32Array.from({ length: n }, (_, i) => i), desk: Array.from({ length: n }, (_, i) => desks[i % 4]), 'desk$masked': Array.from({ length: n }, (_, i) => i % 10 === 3),
   'desk$reason': Array.from({ length: n }, (_, i) => (i % 10 === 3 ? 'no entitlement' : null)), qty: Float64Array.from({ length: n }, (_, i) => (i * 7) % 31),

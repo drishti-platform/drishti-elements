@@ -22,7 +22,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import * as D from '../../elements/drishti-data-rdp/src/drishti_index.js';
 
-const A = createRequire(import.meta.url)('../../vendor/apache-arrow/21.1.0/Arrow.es2015.min.js');
+const A = createRequire(import.meta.url)('../../vendor/apache-arrow/21.2.0/Arrow.es2015.min.js');
 const json = (status, body) => ({ status, text: () => Promise.resolve(JSON.stringify(body)) });
 const NODE_SCHEMA = (can) => ({ name: 'g.nodes', key: ['id'], can, columns: [{ name: 'id', type: 'string' }, { name: 'label', type: 'string' }, { name: 'secret', type: 'string', masked: true }], graph: { role: 'nodes', pair: 'g.edges' } });
 const EDGE_SCHEMA = (can) => ({ name: 'g.edges', key: ['id'], can, columns: [{ name: 'id', type: 'string' }, { name: 'source', type: 'string' }, { name: 'target', type: 'string' }, { name: 'w', type: 'float' }],
