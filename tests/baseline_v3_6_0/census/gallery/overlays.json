@@ -153,7 +153,7 @@
   }
  },
  "gallery:overlays:docs:changelog": {
-  "box": "b8acca8cc563e93c9e1e819f4cbd7ccdc2aac3d8113e2ef91a8fd443301dcda4",
+  "box": "cee09070086459a1a6b60ee952ab7e2afb4783c4ec27a619645b22ec6f9b92cd",
   "classes": {
    "di": 1,
    "di-btn-bare": 119,
@@ -179,7 +179,7 @@
    "gx-nav-lib": 26,
    "gx-nav-list": 1,
    "gx-note": 1,
-   "gx-prose": 7,
+   "gx-prose": 8,
    "gx-root": 1,
    "gx-search": 1,
    "gx-seg": 1,
@@ -196,13 +196,13 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "5f1871b7220c5b330fd5ced4d2501f34e9550c7b3bef7ca2c1951089664b6154",
-  "nodes": 602,
-  "style": "0a9e973f878ab4ab0574fc0d45d05ef08efa87e57564185d96bed0a1fb4f9a4b",
+  "dom": "50f1cd492ef50252a6077b52685d88c43d243b866c0e738e06c2330bf6fd8f09",
+  "nodes": 612,
+  "style": "1be97dbc0b8e7616a12a3a8fb6c45ab346860f8a6708b01d8e80ec9bc71a821b",
   "tags": {
    "aside": 1,
    "button": 120,
-   "code": 41,
+   "code": 46,
    "details": 1,
    "div": 6,
    "h1": 1,
@@ -212,16 +212,16 @@
    "li": 112,
    "main": 1,
    "nav": 1,
-   "p": 9,
+   "p": 10,
    "section": 26,
    "span": 197,
    "summary": 1,
    "table": 1,
    "tbody": 1,
-   "td": 18,
+   "td": 21,
    "th": 3,
    "thead": 1,
-   "tr": 7,
+   "tr": 8,
    "ul": 26
   }
  },
