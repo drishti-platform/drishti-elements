@@ -1,6 +1,6 @@
 {
  "harness:views:V007": {
-  "box": "0be969cb4e9b5fa4a8b0e9224fd48ae8f532adb414db98b7ed5ac1d884580218",
+  "box": "bf388d824f01fb8674e897b211c78eff497161b1a76aac9a635bdf138cec04b6",
   "classes": {
    "drishti-notices": 9,
    "drishti-state": 4,
@@ -97,9 +97,9 @@
    "hx-stage": 1,
    "hx-top": 1
   },
-  "dom": "1c56cd7b45c4f6808d2a4968b89266e8f95ab0d06553d03d3e36fcf3656edb79",
-  "nodes": 291,
-  "style": "1fd67837cc9cad8f8d4db948c44ea51681472e14a29af94dc5d7abe545d3b4a1",
+  "dom": "7895872ebb9ad3690eac506a48509c59c35d65a7acde29fd6f472833e694cb82",
+  "nodes": 287,
+  "style": "9ec80500bbd44592979a469539a55e3172ef09a416daf29eae111dc7edf04c1a",
   "tags": {
    "a": 1,
    "b": 1,
@@ -109,7 +109,7 @@
    "dd": 6,
    "defs": 1,
    "details": 1,
-   "div": 67,
+   "div": 66,
    "dl": 2,
    "dt": 6,
    "g": 2,
@@ -123,7 +123,7 @@
    "nav": 1,
    "option": 24,
    "p": 3,
-   "path": 16,
+   "path": 13,
    "rect": 1,
    "section": 9,
    "select": 1,

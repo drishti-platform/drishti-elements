@@ -21,7 +21,7 @@
    other than restored are ignored. Frames that arrive faster than the page paints are conflated: the newest strip cell per index,
    panel per id and provenance win, in the order of their last arrival, never across a deleted or restored. A hidden page paints
    nothing: it keeps only the conflated pending state and catches up in one paint when shown. */
-import { now } from '../../drishti-kernel/src/drishti_index.js';
+import { now, pace } from '../../drishti-kernel/src/drishti_index.js';
 import { STREAM_OPS } from '../../drishti-views-spec/src/drishti_index.js';
 import { Streamer } from './drishti_views-stream.js';
 
@@ -54,6 +54,7 @@ function identity(p) {
   if (!p || typeof p !== 'object') { return null; }
   if (p.op === 'strip' && Number.isInteger(p.index)) { return 's' + p.index; }
   if (p.op === 'panel' && p.panel && typeof p.panel === 'object' && p.panel.id !== undefined) { return 'p' + String(p.panel.id); }
+  if (p.op === 'panel-replace' && p.panel && p.panel.id !== undefined && !p.datasets) { return 'r' + String(p.panel.id); }
   if (p.op === 'provenance') { return 'v'; }
   return null;
 }
@@ -93,9 +94,16 @@ export class Patcher {
     }
     if (!this.scheduled) {
       this.scheduled = true;
-      this.view.raf(() => this.flush());
+      this.later();
     }
     return true;
+  }
+
+  /** @private the next paint: in the next animation frame; with options.liveMinMs through Drishti.pace (at most one paint per that many ms, the newest) */
+  later() {
+    const ms = this.view.options.liveMinMs;
+    if (!ms) { this.view.raf(() => this.flush()); return; }
+    (this.pacer || (this.pacer = pace(() => this.view.raf(() => this.flush()), { minMs: ms }))).push(1);
   }
 
   /** @private whether the view's page is hidden (it has no animation frames) */
@@ -120,7 +128,7 @@ export class Patcher {
       if (d.hidden) { return; }
       d.removeEventListener('visibilitychange', this.waitingShow);
       this.waitingShow = null;
-      if (!this.scheduled && this.queue.length) { this.scheduled = true; this.view.raf(() => this.flush()); }
+      if (!this.scheduled && this.queue.length) { this.scheduled = true; this.later(); }
     };
     d.addEventListener('visibilitychange', this.waitingShow);
   }
@@ -131,6 +139,8 @@ export class Patcher {
    */
   stop() {
     if (this.waitingShow) { this.view.el.ownerDocument.removeEventListener('visibilitychange', this.waitingShow); this.waitingShow = null; }
+    this.pacer && this.pacer.cancel();
+    this.pacer = null;
     this.queue.length = 0;
   }
 

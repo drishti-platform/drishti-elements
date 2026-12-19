@@ -65,6 +65,7 @@ let counter = 0;
  * @property {boolean} [complete=false] fill the fields contract 1 requires and the producer left out (ref, provenance, timings, a title's pill ...)
  *   with null or the type's empty value before checking, on a copy: a view made by hand, or by a producer that sends the minimum, then draws without
  *   the console warning "has no ref" (the contract still requires them of a producer that claims to follow it)
+ * @property {number} [liveMinMs] the live redraw rule for frames pushed with handle.patch (live frames and the streaming ops): at most one paint per this many ms, always the newest values (Drishti.pace); unset: a paint in the next animation frame, as before
  * @property {boolean} [keys=false] the view's function keys answer the keyboard (inside the view)
  * @property {{href: function(Object): ?string, resolveView: function(Object): *, pivot: ?function(string): ?string, help: ?function(Object): ?string, sutra: ?function(string, string, ?Object): ?string}} [links] href: an address for a Link (else a link is a
  *   button that raises the link event); resolveView: a ViewModel, an address or a promise of either for a Link, painted in place with a back step
@@ -125,7 +126,7 @@ export class ViewHandle {
     this.history = [];
     this.frames = new Map();
     this.picks = new Map();                                       // a select: multi panel's selected row keys (contract 1.4)
-    this.ovl = null;                                              // the overlays' manager (contract 1.5), made when the first one opens
+    this.ovl = null;
     this.vm = null;
     this.state = new StateStore();
     const given = controlValues(this.options.controls);
@@ -167,12 +168,12 @@ export class ViewHandle {
       viewRef: () => (self.vm && self.vm.ref && typeof self.vm.ref === 'object' ? self.vm.ref : null),         // the record the view is of: the ref a host hook answers with when the panel names none
       sutraHref: (name, version, ref) => (o.links && typeof o.links.sutra === 'function' ? safeHref(o.links.sutra(name, version, ref)) : null),   // host hook: where a Sutra opens
       connectorHref: (name, ref) => (o.links && typeof o.links.connector === 'function' ? safeHref(o.links.connector(name, ref)) : null),     // host hook: where a connector (a provenance Source) opens
-      drillAt: (id) => (typeof o.drillAt === 'function' ? o.drillAt(id) : ''),                                                          // host hook: the address of the drill level to open first ("1.6")
+      drillAt: (id) => (typeof o.drillAt === 'function' ? o.drillAt(id) : ''),
       open: (link, how) => self.openLink(link, how),
       frame: (c, p) => new PanelFrame(c, p),                      // a panel's own frame in a context (a group draws its panels in frames of their own)
       routeHref: (ref) => (o.links && typeof o.links.route === 'function' ? safeHref(o.links.route(ref)) : null),      // contract 1.5: host hook: the address of a RouteRef; the painter never builds one
-      route: (ref) => self.emit('route', { route: ref }),                                                                // the cancelable route event: the host navigates; false when a listener cancelled it
-      linked: o.linked && typeof o.linked.panel === 'function' ? o.linked : null,              // options.linked: a painter from drishti-linked (it registers each panel with the coordinator and draws its marks); this library never imports it
+      route: (ref) => self.emit('route', { route: ref }),
+      linked: o.linked && typeof o.linked.panel === 'function' ? o.linked : null,
       styles: (name) => self.styles(name),
       emit: (name, detail) => self.emit(name, detail),
       selecting: (id) => !!(self.vm && Array.isArray(self.vm.selects) && self.vm.selects.some((x) => x && String(x.panel) === String(id) && x.by)),
@@ -371,6 +372,19 @@ export class ViewHandle {
     if (vm.historical === true && !this.past.on) { this.past.set(true, { value: vm.asOf, actionsDisabled: true }); } else { this.past.apply(); }
   }
 
+  /** @private the datasets of a view with new rows and nothing else new: each with its rows now; null when more changed (the view is built again) */
+  freshRows(old, vm) {
+    const a = old.datasets || {}, b = vm.datasets || {}, out = [];
+    for (const n of Object.keys(b)) {
+      const ds = this.datasets && this.datasets.get(n), x = a[n], y = b[n];
+      if (JSON.stringify(x) === JSON.stringify(y)) { continue; }
+      if (!ds || !x || !ds.held || !y.values || JSON.stringify(x.fields) !== JSON.stringify(y.fields)) { return null; }
+      const f = ds.fields.map((q) => q.name);
+      out.push({ ds, def: y, rows: y.values.map((v) => { const r = {}; f.forEach((q, i) => { r[q] = v[i]; }); return r; }) });
+    }
+    return out;
+  }
+
   /**
    * @private A new ViewModel of the shape already painted (the same panels of the same kinds in the same order, and everything else the same but the
    * panels' content, the strip, the provenance and the state) is drawn into the frames in place: the chart, the table and the controls the reader holds
@@ -382,9 +396,12 @@ export class ViewHandle {
     const old = this.vm;
     if (!old || !this.layout || !this.screen || this.disposed || old.pageState || vm.pageState) { return false; }
     const ids = (v) => (Array.isArray(v.panels) ? v.panels.map((p) => String(p && p.id) + ':' + String(p && p.kind)).join('\u0001') : '');
-    const shape = (v) => JSON.stringify(Object.assign({}, v, { panels: null, strip: null, provenance: null, state: null }));
+    const shape = (v) => JSON.stringify(Object.assign({}, v, { panels: null, strip: null, provenance: null, state: null, datasets: null }));          // the datasets are the panels' content (rows), not its shape
     if (ids(old) !== ids(vm) || shape(old) !== shape(vm)) { return false; }
+    const fresh = this.freshRows(old, vm);          // new rows: each dataset takes them as a reset, the panels that follow it draw them in place
+    if (!fresh) { return false; }
     this.vm = vm;
+    fresh.forEach((f) => { f.ds.def = f.def; f.ds.apply({ reset: f.rows }); });
     this.state.load(vm.state);
     if (vm.maskReasons && typeof vm.maskReasons === 'object' && !Array.isArray(vm.maskReasons)) { registerMaskReasons(vm.maskReasons); }
     (Array.isArray(vm.strip) ? vm.strip : []).forEach((c, i) => this.screen.setCell(i, c));
@@ -1070,7 +1087,7 @@ export class ViewHandle {
         this.panelCharts = new C.PanelCharts(this.host, { engine: () => this.engine(),
           tokensFrom: () => this.root, onLink: (l) => this.openLink(l), onPlaces: (el, places, note) => { if (typeof el.__dvPlaces === 'function') { el.__dvPlaces(places, note); } },
           interactOf: (el) => { const pn = el.closest('[data-panel]'), p = pn && this.panelOf(pn.getAttribute('data-panel')); return p ? p.interact : null; },
-          onPoint: (m, el) => { const pn = el.closest('[data-panel]'); this.emit('point', Object.assign({ panel: pn ? pn.getAttribute('data-panel') : null }, m)); }, geo: typeof o.geo === 'function' ? o.geo : () => this.geoHelper(), gl: typeof o.gl === 'function' ? o.gl : () => this.gl3d(), graph: () => this.library('drishti-graph-core') });
+          onPoint: (m, el) => { const pn = el.closest('[data-panel]'); this.emit('point', Object.assign({ panel: pn ? pn.getAttribute('data-panel') : null }, m)); }, geo: typeof o.geo === 'function' ? o.geo : () => this.geoHelper(), gl: typeof o.gl === 'function' ? o.gl : () => this.gl3d(), graph: () => this.library('drishti-graph-core'), report: () => this.library('drishti-chart-report') });
         return this.panelCharts;
       });
     }

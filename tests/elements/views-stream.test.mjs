@@ -162,3 +162,67 @@ test('error names its place in text; a panel object there is not a place', () =>
   const box = f.root.children[0];
   assert.equal(box.children[1].attrs.role, 'alert'); assert.equal(box.children[0].className, 'dv-panel dv-skeleton');
 });
+
+test('two panel-replace of one panel in one flush draw once, the newest; with datasets a replace is never conflated', () => {
+  const same = V.conflate([{ op: 'panel-replace', panel: { id: 'a', n: 1 } }, { op: 'panel-replace', panel: { id: 'a', n: 2 } }, { op: 'panel-replace', panel: { id: 'a', n: 3 } }]);
+  assert.equal(same.conflated, 2); assert.deepEqual(same.patches.map((p) => p.panel.n), [3]);
+  const other = V.conflate([{ op: 'panel-replace', panel: { id: 'a', n: 1 } }, { op: 'panel-replace', panel: { id: 'b', n: 1 } }, { op: 'panel-replace', panel: { id: 'a', n: 2 } }]);
+  assert.deepEqual(other.patches.map((p) => p.panel.id + p.panel.n), ['b1', 'a2']);
+  const f = fake();
+  apply(f, { op: 'skeleton', panels: [{ id: 'a', height: 10 }] });
+  apply(f, { op: 'panel-add', panel: { id: 'a', kind: 'text' } });
+  const frame = f.view.frames.get('a');
+  const before = frame.draws;
+  const later = [];
+  f.view.options = {}; f.view.raf = (fn) => later.push(fn); f.view.el = { ownerDocument: { hidden: false } };
+  f.s.push({ seq: 1, patches: [{ op: 'panel-replace', panel: { id: 'a', kind: 'text', n: 1 } }] });
+  f.s.push({ seq: 2, patches: [{ op: 'panel-replace', panel: { id: 'a', kind: 'text', n: 2 } }] });
+  later.splice(0).forEach((fn) => fn());
+  assert.equal(frame.draws - before, 1, 'two frames in one flush: the panel is drawn once');
+  assert.equal(frame.panel.n, 2, 'with the newest');
+});
+
+test('a panel-replace with datasets is never conflated', () => {
+  const r = V.conflate([{ op: 'panel-replace', panel: { id: 'a' }, datasets: { d: ROWS } }, { op: 'panel-replace', panel: { id: 'a' }, datasets: { e: ROWS } }]);
+  assert.equal(r.conflated, 0); assert.equal(r.patches.length, 2);
+});
+
+/** A view stand-in for the Patcher alone: a frame timer (16 ms), a clock the pace rule reads, a strip that counts its writes. */
+function paced(options) {
+  const w = { t: 0, q: [], writes: [], last: null };
+  globalThis.requestAnimationFrame = (fn) => { w.q.push(fn); return w.q.length; };
+  Date.now = () => w.t;
+  const doc = { hidden: false, addEventListener() {}, removeEventListener() {} };
+  const view = { options: options, el: { ownerDocument: doc }, stats: {}, vm: { strip: [] }, emit() {}, raf: (fn) => globalThis.requestAnimationFrame(fn),
+    screen: { setCell: (i, c) => { w.writes.push(c); w.last = c; return true; } } };
+  w.patcher = new V.Patcher(view);
+  w.advance = (ms, each) => { for (let end = w.t + ms; w.t < end;) { w.t += 16; if (each) { each(); } const q = w.q; w.q = []; q.forEach((fn) => fn()); } };
+  return w;
+}
+
+test('with liveMinMs a burst of 100 frames over 1 s paints at most 5 times and the last paint holds the newest values', () => {
+  const real = Date.now;
+  try {
+    const w = paced({ liveMinMs: 250 });
+    let i = 0;
+    w.advance(1000, () => { for (let k = 0; k < 2 && i < 100; k++) { w.patcher.push({ seq: ++i, patches: [{ op: 'strip', index: 0, cell: { v: i } }] }); } });
+    w.advance(500);
+    assert.ok(w.patcher.view.stats.paints <= 5, 'paints: ' + w.patcher.view.stats.paints);
+    assert.deepEqual(w.last, { v: 100 });
+    assert.ok(w.writes[0].v <= 2, 'the first frame paints at once');
+    w.patcher.stop();
+  } finally { Date.now = real; }
+});
+
+test('without liveMinMs a frame paints in the next animation frame (unchanged)', () => {
+  const real = Date.now;
+  try {
+    const w = paced({});
+    w.patcher.push({ seq: 1, patches: [{ op: 'strip', index: 0, cell: { v: 1 } }] });
+    w.patcher.push({ seq: 2, patches: [{ op: 'strip', index: 0, cell: { v: 2 } }] });
+    assert.equal(w.writes.length, 0, 'nothing is drawn before the animation frame');
+    w.advance(16);
+    assert.equal(w.patcher.view.stats.paints, 1);
+    assert.deepEqual(w.last, { v: 2 });
+  } finally { Date.now = real; }
+});

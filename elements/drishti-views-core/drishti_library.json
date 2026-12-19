@@ -35,6 +35,7 @@
     "drishti-chart-core",
     "drishti-chart-kinds",
     "drishti-chart-panels",
+    "drishti-chart-report",
     "drishti-maps",
     "drishti-graph-core"
   ],

@@ -119,6 +119,17 @@ def test_the_manifests_read_by_the_guards_are_the_ones_the_loader_follows():
             assert spec.get(key) == index["libraries"][name].get(key), (name, key)
 
 
+def test_the_kernel_manifest_carries_no_uses():
+    # `uses` is a build-time fact (the library manifests and drishti_elements.json, checked above); no code reads it at run time, so the
+    # kernel's generated run-time manifest, which every page loads, does not carry it
+    text = (ROOT / "elements" / "drishti-kernel" / "src" / "drishti_manifest.js").read_text(encoding="utf-8")
+    rows = [line for line in text.splitlines() if line.startswith('    "drishti-')]
+    assert rows, "no library rows found in drishti_manifest.js"
+    for line in rows:
+        name, _, body = line.strip().rstrip(",").partition(": ")
+        assert "uses" not in json.loads(body), name
+
+
 # ---- each guard catches a planted violation ---------------------------------------------------------------------------------------
 LICENCE = "/* Drishti Elements. Copyright (c) 2026 Ashutosh Sinha. */\n"
 

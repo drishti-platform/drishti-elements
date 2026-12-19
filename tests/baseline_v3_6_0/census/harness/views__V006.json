@@ -1,6 +1,6 @@
 {
  "harness:views:V006": {
-  "box": "7891c5c63932f00c267fba1fd86888b1500f8251be1ecb6dd3147d69da7af018",
+  "box": "46b7f6e5a9134c387608cc419570661726b12df9e9e2beb6d21d771d1b61b892",
   "classes": {
    "di": 1,
    "di-caret": 1,
@@ -107,9 +107,9 @@
    "hx-stage": 1,
    "hx-top": 1
   },
-  "dom": "c52436fda0a818502cebb5307a46a41fe7f3b261f1f3e4bd9af6f4bbe71be01c",
-  "nodes": 299,
-  "style": "df9d56594c2428d1523dc036e6326a433976049cc0e5857eb44b887dfbe74a3c",
+  "dom": "1a385aec141f3b1bda3ba99f88ae23d6afaa27ab6e240290908bf3c7404ecb30",
+  "nodes": 295,
+  "style": "a913ffee1e7ce12da92c0493c0124bd1aa1efc5fecf717795b97c3c184c950d6",
   "tags": {
    "a": 1,
    "b": 1,
@@ -119,7 +119,7 @@
    "dd": 6,
    "defs": 1,
    "details": 1,
-   "div": 68,
+   "div": 67,
    "dl": 2,
    "drishti-select": 1,
    "dt": 6,
@@ -135,7 +135,7 @@
    "nav": 1,
    "option": 24,
    "p": 2,
-   "path": 15,
+   "path": 12,
    "rect": 1,
    "section": 9,
    "select": 1,

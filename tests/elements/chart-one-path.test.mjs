@@ -32,7 +32,7 @@ const src = (p) => readFileSync(new URL('../../elements/' + p, import.meta.url),
 const part = (library, ending) => src(library + '/src/' + readdirSync(new URL('../../elements/' + library + '/src/', import.meta.url)).find((f) => f.endsWith(ending)));
 
 /** The kinds two drawers still draw (the report part and PanelCharts): shrink-only; the console's pages parity-test PanelCharts point for point. */
-const TWO_DRAWERS = ['area', 'donut', 'histogram', 'line', 'map', 'scatter', 'treemap', 'waterfall'];
+const TWO_DRAWERS = ['area', 'histogram', 'line', 'map', 'scatter', 'treemap', 'waterfall'];
 
 test('every DataChart type of the schema is drawn by the report part, and the maker calls nothing else', () => {
   const types = SCHEMA.$defs.DataChart.properties.type.enum;
@@ -47,7 +47,11 @@ test('every DataChart type of the schema is drawn by the report part, and the ma
 });
 
 test('the kinds two drawers draw are a shrink-only list; a kind only PanelCharts draws is one drawer already', () => {
-  const both = P.PANEL_KINDS.filter((k) => R.REPORT_CHART_KINDS.includes(k)).sort();
+  const both = P.PANEL_KINDS.filter((k) => R.REPORT_CHART_KINDS.includes(k) && !P.VIA_REPORT.includes(k)).sort();      // a kind of VIA_REPORT has no builder of PanelCharts' own
+  P.VIA_REPORT.forEach((k) => {
+    assert.ok(R.REPORT_CHART_KINDS.includes(k) && P.PANEL_KINDS.includes(k), k + ' is a panel kind the report part draws');
+    assert.throws(() => P.panelOption(k, {}, {}), /no panel chart/, k + ' has no second option builder');
+  });
   both.forEach((k) => assert.ok(TWO_DRAWERS.includes(k), k + ' is drawn twice and is not on the list: one chart path, one drawer per kind'));
   const only = P.PANEL_KINDS.filter((k) => !R.REPORT_CHART_KINDS.includes(k)).sort();
   assert.deepEqual(only, ['candlestick', 'graph', 'surface']);

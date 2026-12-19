@@ -1,6 +1,6 @@
 {
  "gallery:linked-chips:docs:a11y": {
-  "box": "e091edaed1b30ac9d54016d1680f4c8465d976d1b73aaa5e58ecc871450f837d",
+  "box": "dac8052113384c45d4acf55217c8556a043256820865c86afe9ce503fa1a9715",
   "classes": {
    "di": 1,
    "di-btn-bare": 119,
@@ -128,9 +128,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "3765cdb284fb39296725d8fe1b403600b189951e8e285425e49c77b4afcc5e9c",
-  "nodes": 850,
-  "style": "e42a3a4e58600ee6cf1985b771ca766b126f1800de26cf66b29dc0632aa4d030",
+  "dom": "0427dd8236cdaa807d5545a1ff1af4205572cafc257492d0f159bea077cc5006",
+  "nodes": 837,
+  "style": "76ca7f0fea46c565c32a85ae4e1e0963faf8f6ec24e9f47bf2a34294d429159f",
   "tags": {
    "aside": 1,
    "button": 143,
@@ -138,7 +138,7 @@
    "clippath": 1,
    "defs": 1,
    "details": 1,
-   "div": 53,
+   "div": 52,
    "dl": 1,
    "g": 2,
    "h1": 1,
@@ -150,7 +150,7 @@
    "main": 1,
    "nav": 1,
    "p": 5,
-   "path": 34,
+   "path": 22,
    "rect": 1,
    "section": 29,
    "span": 288,
@@ -288,7 +288,7 @@
   }
  },
  "gallery:linked-chips:docs:examples": {
-  "box": "180fe726cdcf7c0b91cdf0c63a062cf7e1b692e1b38c5790340964e8b7346e7d",
+  "box": "bc4e2216ced1f018a99ac19ab30e0635c7c67ef1d3f837ab671ef975eacbd273",
   "classes": {
    "di": 1,
    "di-btn-bare": 119,
@@ -419,9 +419,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "3d760694a0d3c16a0990f05be26e08a8879de7cfda2d136b5d61eba88fb54838",
-  "nodes": 1159,
-  "style": "6d656a3f8a9fb70d3c8d3190dc5be3132157670cab12dee8473dd30579843ece",
+  "dom": "d028eef2143d8e4ae7b95915462bc5946c2d21add8a4dbfe21ee418784f1a461",
+  "nodes": 1133,
+  "style": "e04f085bb33f1bc077b38663cafa7e40ec433fa6bedf7e2776fa3c935ca7e406",
   "tags": {
    "article": 2,
    "aside": 1,
@@ -430,7 +430,7 @@
    "clippath": 2,
    "defs": 2,
    "details": 2,
-   "div": 97,
+   "div": 95,
    "dl": 2,
    "footer": 2,
    "g": 4,
@@ -443,7 +443,7 @@
    "main": 1,
    "nav": 1,
    "p": 3,
-   "path": 68,
+   "path": 44,
    "pre": 2,
    "rect": 2,
    "section": 32,
@@ -523,7 +523,7 @@
   }
  },
  "gallery:linked-chips:playground": {
-  "box": "f4357e25485accb609523124bafa2db2bccd67f0b0103ea270a8d8ebef4ea3c8",
+  "box": "1a5b0dfbd852d36edff22973ac35f3ca08ab5c70546c4804eeff18e1bdf8fbea",
   "classes": {
    "di": 2,
    "di-btn-bare": 117,
@@ -672,9 +672,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "e25678d93c6e8c7e0b5a1eaf46ccfee97f8f1e9011fe3ac0ac9e685d1330c525",
-  "nodes": 886,
-  "style": "cfc1af48848bdae370ba9ac9f0a4dba2ea255f8ecb214e1548ee7533c09a1765",
+  "dom": "963b0718ebdf147aabb751330a9b4321553336483256885baa23b3ec6deb15b8",
+  "nodes": 873,
+  "style": "15792069e5f29c270c68510be50b395812454ca72842c74b5c894ea6d3b5909f",
   "tags": {
    "aside": 1,
    "b": 2,
@@ -684,7 +684,7 @@
    "code": 2,
    "defs": 1,
    "details": 1,
-   "div": 63,
+   "div": 62,
    "dl": 1,
    "drishti-select": 1,
    "g": 2,
@@ -699,7 +699,7 @@
    "nav": 1,
    "ol": 1,
    "p": 2,
-   "path": 34,
+   "path": 22,
    "pre": 1,
    "rect": 1,
    "section": 33,

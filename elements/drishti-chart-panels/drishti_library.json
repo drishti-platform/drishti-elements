@@ -11,7 +11,8 @@
   "css": [],
   "indexOrder": 6,
   "budget": {
-    "js": 35700
+    "js": 33500,
+    "reason": "A9a one chart path: owner OK 2026-12-17; panels budget lowered by the same order (32,757 now; must not regrow)"
   },
   "since": "3.7.0",
   "needs": [

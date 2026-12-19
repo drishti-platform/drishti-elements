@@ -1,6 +1,6 @@
 {
  "gallery:linked-page:docs:a11y": {
-  "box": "6876ca2a75cd13adea753d98d935312c0a8dd511b9e172b1268ac4117c417c6e",
+  "box": "87c8f85b7593c36641a709d8787a81899ff7cc4bb4f7743e82aed9eb6741a9bc",
   "classes": {
    "di": 1,
    "di-btn-bare": 119,
@@ -138,9 +138,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "dd0c04932c6a3ff30e3b663b89ce1a9013fbcf4d455fde428a3de3c215a990c9",
-  "nodes": 839,
-  "style": "9567ca61e80b4c6e809720e8da4b81df91e0d7f4eb7acaac2745ddc04b4f4ce4",
+  "dom": "30a529400a13162a8521e75b3178fca1628acfe4c1c7833a2cbe274d3aa050fa",
+  "nodes": 826,
+  "style": "5ced1fcad0925f802d6907fb8495ad7d7c1a75ba2649fb04e83b433f48148113",
   "tags": {
    "aside": 1,
    "button": 143,
@@ -149,7 +149,7 @@
    "datalist": 1,
    "defs": 1,
    "details": 1,
-   "div": 54,
+   "div": 53,
    "dl": 1,
    "g": 2,
    "h1": 1,
@@ -161,7 +161,7 @@
    "main": 1,
    "nav": 1,
    "p": 5,
-   "path": 34,
+   "path": 22,
    "rect": 1,
    "section": 29,
    "span": 273,
@@ -240,7 +240,7 @@
   }
  },
  "gallery:linked-page:docs:changelog": {
-  "box": "80e426435a4dcd0fa07dec1aebbbc8b95ad8b3edfe9f21f965de0e8d05a5c79c",
+  "box": "429923c45587e5c91d269456c1eb87da99d5d50432a86c3ecbc580a3794b9122",
   "classes": {
    "di": 1,
    "di-btn-bare": 119,
@@ -252,6 +252,7 @@
    "gx-badge-ok": 27,
    "gx-body": 1,
    "gx-brand": 1,
+   "gx-changelog": 1,
    "gx-docpanel": 1,
    "gx-doctabs": 1,
    "gx-hero": 1,
@@ -263,6 +264,8 @@
    "gx-nav-item": 112,
    "gx-nav-lib": 26,
    "gx-nav-list": 1,
+   "gx-note": 1,
+   "gx-prose": 1,
    "gx-root": 1,
    "gx-search": 1,
    "gx-seg": 1,
@@ -271,6 +274,7 @@
    "gx-sp": 1,
    "gx-summary": 1,
    "gx-tab": 5,
+   "gx-table": 1,
    "gx-tabs": 1,
    "gx-title": 1,
    "gx-top": 1,
@@ -278,9 +282,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "fe9f154c7ef681f61b6764a7691c4d087a676ee67abaf12057e72adf48e39b56",
-  "nodes": 521,
-  "style": "916cb2c03eaec88dabb7a107a24b92d363035147ee9f6ef89db00fb7e104c9f4",
+  "dom": "464e6bea98aec72256811b7fe2f4ee1be20fafa114822eb818502c0e20ef9c22",
+  "nodes": 533,
+  "style": "e3a9648c2b58326197bd4617fa018091635d594b28cbe9bcc619041948b6406b",
   "tags": {
    "aside": 1,
    "button": 120,
@@ -292,14 +296,20 @@
    "li": 112,
    "main": 1,
    "nav": 1,
-   "p": 2,
+   "p": 3,
    "section": 26,
    "span": 197,
+   "table": 1,
+   "tbody": 1,
+   "td": 3,
+   "th": 3,
+   "thead": 1,
+   "tr": 2,
    "ul": 26
   }
  },
  "gallery:linked-page:docs:examples": {
-  "box": "04857b2db4489fd5eea5750b7570bf2d46f28669ff45f57a56ff73a026baec3a",
+  "box": "e54169eb22a45abd01c52b4cad1eb7a28d87c5eba14770a426fdb67cd5197013",
   "classes": {
    "di": 1,
    "di-btn-bare": 119,
@@ -440,9 +450,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "f4c76be04f62452bf68c4cbc95c6f5d1ed233dc6b3ece43be96d8f61492bf1ba",
-  "nodes": 1148,
-  "style": "4a4e77df6a41b7603acdbc72cf2c689a1a8b874b61232a98f8b2e4421f9993e2",
+  "dom": "559524541804a350ca00dbb6620a92ef9ae5a6423eb8e2bee5711054d950c526",
+  "nodes": 1122,
+  "style": "5990e4bb8ccff5df1e78a86ab03b539fed9a6d54083e72ec006859de8350b2d0",
   "tags": {
    "article": 2,
    "aside": 1,
@@ -452,7 +462,7 @@
    "datalist": 1,
    "defs": 2,
    "details": 2,
-   "div": 98,
+   "div": 96,
    "dl": 2,
    "footer": 2,
    "g": 4,
@@ -465,7 +475,7 @@
    "main": 1,
    "nav": 1,
    "p": 3,
-   "path": 68,
+   "path": 44,
    "pre": 2,
    "rect": 2,
    "section": 32,
@@ -545,7 +555,7 @@
   }
  },
  "gallery:linked-page:playground": {
-  "box": "7459711ac3c2f77a4427430dd6132228cd21b5609eb0463fd41418528f6a2670",
+  "box": "b0484be60cb0326926b70ea8395782db5f0e68a83bf1d98a18059fcc1198cf92",
   "classes": {
    "di": 1,
    "di-btn-bare": 117,
@@ -698,9 +708,9 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "48b495d7ff759e2e47e9eace27e5b9a3f823491f93bc7d2bd94b6b12ad6dafe5",
-  "nodes": 869,
-  "style": "2c0ee79ba19802a37fbecc5667357d191a9c08bb27d108b99673b25edfe3ddc0",
+  "dom": "e0b5601bd36d325c73f5f69dcc0a08543a044154ac3c8a2245903f71914c358c",
+  "nodes": 856,
+  "style": "7a0497c89342f79a1b793be2648a1aea5d0e900d1c46b0b12e89dd0fdfe95c91",
   "tags": {
    "aside": 1,
    "b": 1,
@@ -711,7 +721,7 @@
    "datalist": 1,
    "defs": 1,
    "details": 1,
-   "div": 63,
+   "div": 62,
    "dl": 1,
    "g": 2,
    "h1": 1,
@@ -725,7 +735,7 @@
    "nav": 1,
    "ol": 1,
    "p": 2,
-   "path": 34,
+   "path": 22,
    "pre": 1,
    "rect": 1,
    "section": 33,
