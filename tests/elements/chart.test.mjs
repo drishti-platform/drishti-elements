@@ -350,8 +350,9 @@ test('a line panel of several series (contract 1.2): bars, points and areas by m
   const split = { x: ['1Y', '5Y'], series: [{ label: 'Today', values: [1, 2], ev: ['0', '1'] }, { label: 'Yesterday', values: [1, null], ev: ['2', null] }] };
   const vs = C.panelVisualOf('line', split).evs;
   assert.deepEqual(vs.find((m) => m.s === 1 && m.i === 0), { name: '1Y', at: 0, s: 1, i: 0, ev: '2', series: 'Yesterday' });
-  assert.equal(vs.find((m) => m.s === 1 && m.i === 1), undefined);
-  assert.equal(C.panelVisualOf('line', { x: ['a'], series: [{ values: [1] }] }).evs.length, 0);
+  assert.deepEqual(vs.find((m) => m.s === 1 && m.i === 1), { name: '5Y', at: 1, s: 1, i: 1, series: 'Yesterday' });   // every point is a mark by its place (as for the other kinds); no ev where the server gave none
+  assert.deepEqual(C.panelVisualOf('line', { x: ['a'], series: [{ values: [1] }] }).evs, [{ name: 'a', at: 0, s: 0, i: 0, series: undefined }]);
+  assert.ok(!('ev' in vs.find((m) => m.s === 1 && m.i === 1)));
   const surf = { x: ['90', '110'], y: ['1M', '1Y'], z: [[1, 2], [null, 3]], ev: [['0', '1'], [null, '3']], set: [[null, null], [null, { at: 'x' }]] };
   assert.deepEqual(C.pointOf('surface', surf, { data: [1, 1, 3] }), { ev: '3', set: { at: 'x' } });   // [column, row, value]
   assert.deepEqual(C.pointOf('surface', surf, { data: [1, 0, 2] }), { ev: '1' });
