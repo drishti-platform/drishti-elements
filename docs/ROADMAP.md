@@ -16,7 +16,7 @@
 # Roadmap
 
 Designed but **not built**. Nothing here is in the release; what is built is in [DESIGN.md](DESIGN.md), [VIEWS.md](VIEWS.md) and
-[the reference](API.md). The full earlier design text is in the repository's history (`docs/VIEWS_DESIGN.md` before 3.3.2-ide3).
+[the reference](API.md). The full earlier design text is in the repository's history.
 
 ## The painter: producing a ViewModel from a server
 

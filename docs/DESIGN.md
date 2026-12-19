@@ -309,6 +309,10 @@ Codes are ISO 3166 (alpha-3 for countries, 3166-2 for regions). Projections: Equ
 insets) and Canada, a conic fitted to the country otherwise. The grouping of countries into sub-regions and continents is one table,
 `data/world-regions.yaml`, which a host's server may read too.
 
+**One path for a painted view's charts.** A chart panel of a painted view is drawn by the report part's `reportOption`, from the visual the panel's adapter
+writes (`panelVisualOf(kind, data)` in drishti-chart-panels); no panel kind keeps a drawing of its own. A map panel is the exception: it is the lazy part
+drishti-chart-map, loaded when the first map panel is drawn.
+
 **Vega-Lite** is translated into the spec (`fromVegaLite`) and drawn by the chart; Vega itself is not drawn: one drawing engine.
 
 **More kinds and options**, each with its gallery page and Node tests; a domain library builds on them and draws nothing itself:
@@ -671,6 +675,11 @@ path-addressed "set anything".
 - Frames are applied in `seq` order; a frame not newer than the last applied is dropped. Every frame that arrived since the last paint is applied
   whole, in **one animation frame**, so the reader never sees half of one; frames that arrive faster than the page paints are conflated, and a hidden
   page catches up in one paint when shown.
+- **The live redraw rule.** A visual that follows a stream draws at most once per `minMs` (default 250 ms, four a second) and always the newest value:
+  `Drishti.pace(draw, {minMs})` of the kernel draws the first answer at once, drops older pending ones, always draws the last, and draws nothing in a
+  hidden tab until it is shown, then the newest once. A host opts a painted view in with the paint option `liveMinMs` (the console passes 250): frames
+  pushed with `handle.patch` then paint through `pace`, and several `panel-replace` patches of one panel in one flush draw it once, with the newest (one that
+  brings `datasets` is never dropped). Without `liveMinMs` a paint follows in the next animation frame.
 - A patch goes from the stream to the node that draws it through a map by identity: no validation, no deep copy and no re-layout of the view on that
   path. Validation, the builders and any mapping of a host's contract run when a view is loaded, never per patch.
 - The stream is drishti-events' (the view's topic, ordered, resumed and replayed by the events protocol); a gap it cannot fill, or a new epoch, makes
