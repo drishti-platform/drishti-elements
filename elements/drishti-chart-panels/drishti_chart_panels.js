@@ -157,8 +157,8 @@
   })();
   /* ---- src/drishti_chart-panels-visual.js ---- */
   __m["src/drishti_chart-panels-visual.js"] = (function () {
+    var num = __lib("drishti-kernel").isFiniteNumber;
     var panelCompact = __m["src/drishti_chart-panels.js"].panelCompact, panelLineCompact = __m["src/drishti_chart-panels.js"].panelLineCompact;
-    const num = (v) => typeof v === 'number' && isFinite(v);
     const table = (names, rows) => ({ columns: names.map((name) => ({ name })), rows, meta: {} });
     const ev = (r) => (r && r.ev !== undefined && r.ev !== null ? { ev: String(r.ev) } : {});
     const lineOf = (type) => (d) => {

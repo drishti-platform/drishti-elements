@@ -28,6 +28,7 @@ Each release lists what changed, by library. One version for every library: the 
 - **drishti-views-core: repeated `panel-replace` of one panel conflate.** Several `panel-replace` patches of one panel in one flush draw it once, with the newest; a `panel-replace` that brings `datasets` is never dropped (a later one may not repeat the rows).
 - **drishti-linked-brush: a histogram drawn as bands is brushed by its bins' positions.** The one chart path draws a histogram's bins on a category axis; the brush reads a bin's centre from its position when the axis is a category axis (a value axis still reads the bin's middle value), so a drag still lands on the bins it covers.
 - **drishti-inputs-core: the NavList keywords change is recorded for the identity proof.** `tests/baseline_v3_6_0/changes.d/i12-navlist-keywords.txt` lists `drishti_nav-list.js` (changed since 3.6.0 by the additive `keywords` of an item), the one record a package keeps of the 3.6.0 modules it changes.
+- **drishti-chart-panels: one finite-number test.** The visual adapter (`drishti_chart-panels-visual.js`) imports the kernel's `isFiniteNumber` instead of a copy of its body (the duplicate guard: one home per body); bundle 32,757 -> 32,750 bytes.
 
 ## 4.1.0 (2026-12-15)
 
