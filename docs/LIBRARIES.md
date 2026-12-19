@@ -103,7 +103,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-inputs-core`](api/drishti-inputs-core.md) | 2 | 114,584 | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `kernel`, `values` |
+| [`drishti-inputs-core`](api/drishti-inputs-core.md) | 2 | 114,616 | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `kernel`, `values` |
 | [`drishti-inputs-code`](api/drishti-inputs-code.md) | 3 | 52,608 | The code editor and diff over CodeMirror | `kernel`, `inputs-core` |
 | [`drishti-inputs-dates`](api/drishti-inputs-dates.md) | 3 | 52,100 | Date, date-range, time and date-time pickers with holiday calendars | `kernel`, `values`, `inputs-core` |
 | [`drishti-inputs-filters`](api/drishti-inputs-filters.md) | 4 | 28,504 | The filter bar, the query builder and the what-if controls | `kernel`, `values`, `inputs-core`, `inputs-dates` |
@@ -171,15 +171,15 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 102,095 bytes | 1 |
-| A grid | `grid-view` | 981,586 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,158,534 bytes | 13 |
-| A chart | `chart-core` | 449,497 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 397,584 bytes | 5 |
-| A network | `graph-core` | 466,626 bytes | 5 |
+| A grid | `grid-view` | 981,618 bytes | 10 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,158,566 bytes | 13 |
+| A chart | `chart-core` | 449,529 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 397,616 bytes | 5 |
+| A network | `graph-core` | 466,658 bytes | 5 |
 | A painted view of words and tables | `views-core`, `views-kinds` | 520,616 bytes | 6 |
 | A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 553,373 bytes + ECharts | 7 |
 | In-page events | `events-core` | 261,252 bytes | 3 |
-| The designer | `designer` | 777,537 bytes | 10 |
+| The designer | `designer` | 777,569 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 
