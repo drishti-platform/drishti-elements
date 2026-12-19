@@ -1,6 +1,6 @@
 {
  "harness:views:V001-phone": {
-  "box": "9ffb5de548f79a0dfe0958b8f360bacc76e2b19a3b4bd621f787e6b95c41f21e",
+  "box": "8c031fd1b1ec93c898b160a1a71bce4fe18c54fd0c042116554ea369cfbfb70b",
   "classes": {
    "drishti-notices": 9,
    "drishti-state": 3,
@@ -93,9 +93,9 @@
    "hx-stage": 1,
    "hx-top": 1
   },
-  "dom": "cbbd608827c92c0c2a8d239c692930d0247003405777ef0760596ebbcfe71ca8",
-  "nodes": 290,
-  "style": "04c43120093657cdd906ea89b6636e99eb2313f0743cb5f1e546d61fa0524153",
+  "dom": "0a70064bf0cd2f52079bb577435415537e91434c642d571642f8d4a5601f75de",
+  "nodes": 286,
+  "style": "e3c5a8d917699bce4acecd61023525738c08940257ecc213fa53a21ad05c046d",
   "tags": {
    "a": 1,
    "b": 1,
@@ -105,7 +105,7 @@
    "dd": 6,
    "defs": 1,
    "details": 1,
-   "div": 65,
+   "div": 64,
    "dl": 2,
    "dt": 6,
    "g": 2,
@@ -120,7 +120,7 @@
    "nav": 1,
    "option": 24,
    "p": 2,
-   "path": 15,
+   "path": 12,
    "rect": 1,
    "section": 9,
    "select": 1,

@@ -26,6 +26,7 @@ Each release lists what changed, by library. One version for every library: the 
 - **drishti-chart-map, drishti-chart-map-zoom: a map says what it cannot place.** The shaded places a map cannot place are named in the map's note (*Not on the map*), and a map zoomed to a country with no shaded region says that the location field holds countries.
 - **drishti-views-core: the live redraw rule for a painted view's patches (`paint` option `liveMinMs`).** Frames pushed to a view (`handle.patch`, a live view's frames, the GenUI `Streamer` ops they carry) paint in the next animation frame, as before, up to 60 times a second. With `liveMinMs` (ms; the console passes the page's 250) the handle paints through `Drishti.pace`: at most one paint per `liveMinMs`, the newest values, a hidden tab paints once on return. Unset: nothing changes. The bundle holds its budget (comments on code lines were shortened; no code changed).
 - **drishti-views-core: repeated `panel-replace` of one panel conflate.** Several `panel-replace` patches of one panel in one flush draw it once, with the newest; a `panel-replace` that brings `datasets` is never dropped (a later one may not repeat the rows).
+- **drishti-linked-brush: a histogram drawn as bands is brushed by its bins' positions.** The one chart path draws a histogram's bins on a category axis; the brush reads a bin's centre from its position when the axis is a category axis (a value axis still reads the bin's middle value), so a drag still lands on the bins it covers.
 
 ## 4.1.0 (2026-12-15)
 
