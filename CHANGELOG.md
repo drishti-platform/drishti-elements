@@ -31,6 +31,7 @@ Each release lists what changed, by library. One version for every library: the 
 - **drishti-chart-panels: one finite-number test.** The visual adapter (`drishti_chart-panels-visual.js`) imports the kernel's `isFiniteNumber` instead of a copy of its body (the duplicate guard: one home per body); bundle 32,757 -> 32,750 bytes.
 - **drishti-views-core, drishti-kernel: views-core names `drishti-chart-report` in its `uses`; the kernel's run-time manifest no longer carries `uses`.** The painter hands the panels the report part's loader (the one chart path), so views-core truly loads it and declares it. `uses` is a build-time fact (the index and each library's manifest keep it, read by the guard, the pack and the docs) and no code reads it at run time, so the generated `drishti_manifest.js` drops it: kernel 102,095 -> 101,540 bytes.
 - **drishti-chart-panels: a line or area panel's point is clicked by its place again.** On the one chart path the line adapter listed only the points that carry a server `ev`, so a views painter could not find the clicked point's place and a line point without an `ev` wrote no state (the browser test of a chart point's click). Every point is now a mark by its place, as for the other kinds; the `ev` stays only where the server gave one. Bundle 32,750 -> 32,820 bytes (budget 33,500).
+- **docs: the grid gap table (G-1).** `docs/GRID_GAP.md` lists AG Grid Enterprise features against the grid, with the Sutra key and the gap size; no code changed.
 
 ## 4.1.1 (2026-12-17)
 

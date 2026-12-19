@@ -190,6 +190,7 @@ Each document has one job. Every other fact has one home and is linked, not repe
 | [docs/DESIGN.md](docs/DESIGN.md) | the libraries, their layers and the rules every library keeps; how the events library keeps its promises; how the painter is built |
 | [docs/API.md](docs/API.md) | the index of the reference, and one page per library under [docs/api/](docs/api/) (functions, classes, options, events; beside each library's `.d.ts`), generated from the typed JSDoc (never edited by hand) |
 | [docs/BENCHMARK.md](docs/BENCHMARK.md) | the one benchmark document: the method, the machine and every run (the grid at 100,000 and 1,000,000 rows); guides summarise and link here |
+| [docs/GRID_GAP.md](docs/GRID_GAP.md) | the gap table: AG Grid Enterprise features against the Drishti grid, with the Sutra key and the gap size |
 | [docs/RECIPES.md](docs/RECIPES.md) | how a host (the Drishti console, Rūpaka, a GenUI page) gets the libraries and which it asks for |
 | [docs/guides/](docs/guides/README.md), [docs/tutorials/](docs/tutorials/) | one guide and one tutorial for each family of libraries, generated from the manifests and the gallery's examples |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | the designs for the painter that are not built |

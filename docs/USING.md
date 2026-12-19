@@ -567,3 +567,4 @@ An option the adapter does not know at all is reported as `unknown`. A string ex
 - [TUTORIALS.md](TUTORIALS.md): four hands-on tutorials with commands.
 - [../README.md](../README.md): the documentation map.
 - [Moving an AG Grid application](#moving-an-ag-grid-application): the adapter, step by step, and the table of every option it maps.
+- [GRID_GAP.md](GRID_GAP.md): the gap table of AG Grid Enterprise features against the grid, with the Sutra keys still open.
