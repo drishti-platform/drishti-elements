@@ -22,7 +22,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 102,095 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 101,540 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
 | [`drishti-icons`](api/drishti-icons.md) | 1 | 182,282 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | 1 | 12,218 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | 1 | 19,463 | Resize handles for panels and tables | `kernel` |
@@ -170,16 +170,16 @@ The libraries a page asks for, with everything they require (each once; the vend
 
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
-| Nothing but the kernel | `kernel` | 102,095 bytes | 1 |
-| A grid | `grid-view` | 981,618 bytes | 10 |
-| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,158,566 bytes | 13 |
-| A chart | `chart-core` | 449,529 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 397,616 bytes | 5 |
-| A network | `graph-core` | 466,658 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 520,616 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 553,366 bytes + ECharts | 7 |
-| In-page events | `events-core` | 261,252 bytes | 3 |
-| The designer | `designer` | 777,569 bytes | 10 |
+| Nothing but the kernel | `kernel` | 101,540 bytes | 1 |
+| A grid | `grid-view` | 981,063 bytes | 10 |
+| A grid with its AG Grid-style adapter and live rows | `grid-ag`, `grid-live` | 1,158,011 bytes | 13 |
+| A chart | `chart-core` | 448,974 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 397,061 bytes | 5 |
+| A network | `graph-core` | 466,103 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 520,061 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 552,811 bytes + ECharts | 7 |
+| In-page events | `events-core` | 260,697 bytes | 3 |
+| The designer | `designer` | 777,014 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 
@@ -217,6 +217,6 @@ A library may name a library of another family it loads on use (its `uses`); the
 | Library | May load |
 |---|---|
 | `drishti-events-inspector` | `drishti-grid-view` |
-| `drishti-views-core` | `drishti-inputs-core`, `drishti-inputs-dates`, `drishti-inputs-code`, `drishti-inputs-filters`, `drishti-inputs-forms`, `drishti-data-core`, `drishti-events-link`, `drishti-chart-core`, `drishti-chart-kinds`, `drishti-chart-panels`, `drishti-maps`, `drishti-graph-core` |
+| `drishti-views-core` | `drishti-inputs-core`, `drishti-inputs-dates`, `drishti-inputs-code`, `drishti-inputs-filters`, `drishti-inputs-forms`, `drishti-data-core`, `drishti-events-link`, `drishti-chart-core`, `drishti-chart-kinds`, `drishti-chart-panels`, `drishti-chart-report`, `drishti-maps`, `drishti-graph-core` |
 | `drishti-views-makers` | `drishti-grid-columnar`, `drishti-grid-view`, `drishti-grid-live`, `drishti-tree-core`, `drishti-tree-spans`, `drishti-chart-core`, `drishti-chart-kinds`, `drishti-chart-report`, `drishti-linked-live` |
 | `drishti-views-tabletools` | `drishti-tree-grid` |

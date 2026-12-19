@@ -23,7 +23,7 @@ Bundle `elements/drishti-views-core/drishti_views_core.js`, global `Drishti.elem
 | | |
 |---|---|
 | Requires | [`drishti-kernel`](drishti-kernel.md), [`drishti-values`](drishti-values.md), [`drishti-visual`](drishti-visual.md), [`drishti-views-spec`](drishti-views-spec.md) |
-| May load at run time (uses) | [`drishti-inputs-core`](drishti-inputs-core.md), [`drishti-inputs-dates`](drishti-inputs-dates.md), [`drishti-inputs-code`](drishti-inputs-code.md), [`drishti-inputs-filters`](drishti-inputs-filters.md), [`drishti-inputs-forms`](drishti-inputs-forms.md), [`drishti-data-core`](drishti-data-core.md), [`drishti-events-link`](drishti-events-link.md), [`drishti-chart-core`](drishti-chart-core.md), [`drishti-chart-kinds`](drishti-chart-kinds.md), [`drishti-chart-panels`](drishti-chart-panels.md), [`drishti-maps`](drishti-maps.md), [`drishti-graph-core`](drishti-graph-core.md) |
+| May load at run time (uses) | [`drishti-inputs-core`](drishti-inputs-core.md), [`drishti-inputs-dates`](drishti-inputs-dates.md), [`drishti-inputs-code`](drishti-inputs-code.md), [`drishti-inputs-filters`](drishti-inputs-filters.md), [`drishti-inputs-forms`](drishti-inputs-forms.md), [`drishti-data-core`](drishti-data-core.md), [`drishti-events-link`](drishti-events-link.md), [`drishti-chart-core`](drishti-chart-core.md), [`drishti-chart-kinds`](drishti-chart-kinds.md), [`drishti-chart-panels`](drishti-chart-panels.md), [`drishti-chart-report`](drishti-chart-report.md), [`drishti-maps`](drishti-maps.md), [`drishti-graph-core`](drishti-graph-core.md) |
 | Asks the registry for (needs) | `views.part`, `tree.part` |
 | Custom elements | `<elements-view>`, `<drishti-inert>` |
 

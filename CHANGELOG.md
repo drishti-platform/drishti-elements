@@ -29,6 +29,7 @@ Each release lists what changed, by library. One version for every library: the 
 - **drishti-linked-brush: a histogram drawn as bands is brushed by its bins' positions.** The one chart path draws a histogram's bins on a category axis; the brush reads a bin's centre from its position when the axis is a category axis (a value axis still reads the bin's middle value), so a drag still lands on the bins it covers.
 - **drishti-inputs-core: the NavList keywords change is recorded for the identity proof.** `tests/baseline_v3_6_0/changes.d/i12-navlist-keywords.txt` lists `drishti_nav-list.js` (changed since 3.6.0 by the additive `keywords` of an item), the one record a package keeps of the 3.6.0 modules it changes.
 - **drishti-chart-panels: one finite-number test.** The visual adapter (`drishti_chart-panels-visual.js`) imports the kernel's `isFiniteNumber` instead of a copy of its body (the duplicate guard: one home per body); bundle 32,757 -> 32,750 bytes.
+- **drishti-views-core, drishti-kernel: views-core names `drishti-chart-report` in its `uses`; the kernel's run-time manifest no longer carries `uses`.** The painter hands the panels the report part's loader (the one chart path), so views-core truly loads it and declares it. `uses` is a build-time fact (the index and each library's manifest keep it, read by the guard, the pack and the docs) and no code reads it at run time, so the generated `drishti_manifest.js` drops it: kernel 102,095 -> 101,540 bytes.
 
 ## 4.1.0 (2026-12-15)
 
