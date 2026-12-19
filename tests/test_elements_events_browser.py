@@ -33,6 +33,8 @@ from pathlib import Path
 
 import pytest
 
+from browser_harness import CALIBRATE_JS, CALIBRATION_BASE_MS
+
 pytestmark = pytest.mark.spread
 
 STATIC = Path(__file__).resolve().parents[1]
@@ -278,13 +280,18 @@ def test_ten_thousand_a_second_into_a_grid_once_a_frame(browsers, site):
 
     async def body(ctx):
         pg = await opened(ctx, f"{origin}{PAGE}?mode=ticker&rate=10000")
-        await pg.wait_for_timeout(500)   # wait-ok: the grid's first frames are drawing, not measured
+        # the work is counted, not the wall clock: the first 5,000 messages warm the grid (not measured), the next 30,000 (three seconds at 10,000 a second on the
+        # reference machine) are measured. A busy machine takes longer for the same work; it cannot make the producer's timer short of it.
+        await pg.wait_for_function("() => window.__harness.stats().sent >= 5000", timeout=120000)
         await pg.evaluate("window.__harness.meter.reset()")
-        await pg.wait_for_timeout(3000)  # wait-ok: three seconds of ticks measured
+        base = (await pg.evaluate("window.__harness.stats()"))["sent"]
+        await pg.wait_for_function("(b) => window.__harness.stats().sent >= b + 30000", arg=base, timeout=120000)
         s = await pg.evaluate("window.__harness.stats()")
-        assert s["sent"] > 15000, s
+        # the frame time is the machine's own: it multiplies by the calibration (never below 1), as the grid and views budgets do
+        ratio = max(1.0, await pg.evaluate(CALIBRATE_JS) / CALIBRATION_BASE_MS)
+        assert s["sent"] - base >= 30000 and s["arrived"] >= s["sent"] - 2000, (s, base)    # nothing is lost on the way (what is in flight is one frame's)
         assert s["applied"] > 1000, s
-        assert s["p95"] is not None and s["p95"] < 50, s                              # once a frame: the page stays smooth
+        assert s["p95"] is not None and s["p95"] < 50 * ratio, (s, ratio)             # once a frame: the page stays smooth
         await clean(pg)
     in_context(browsers, body)
 

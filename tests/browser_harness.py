@@ -43,6 +43,10 @@ def should_reload(network, reloaded: bool) -> bool:
     that cause: any other timeout is a real failure."""
     return (not reloaded) and any(NETWORK_CHANGED in str(n) for n in (network or []))
 
+CALIBRATION_BASE_MS = 30.0   # the calibration loop's time on the machine the speed budgets were set on (a budget is scaled by time / this, never below 1)
+CALIBRATE_JS = ("() => { const runs = []; for (let k = 0; k < 5; k++) { const t = performance.now(); let s = 0; for (let i = 1; i < 3e6; i++) { s += Math.sqrt(i) % 7; } "
+                "runs.push(performance.now() - t); if (s < 0) { throw new Error('x'); } } runs.sort((a, b) => a - b); return runs[Math.floor(runs.length / 2)]; }")
+"""The same loop as drishti_bench.js's calibrate (median of five): browser speed budgets that are rates or times scale by its time here / CALIBRATION_BASE_MS."""
 SETTLED_JS = Path(__file__).resolve().parent / "support" / "drishti_settled.js"
 CSP_JS = ("window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(e.violatedDirective + ' ' "
           "+ e.blockedURI + ' ' + (e.sample || '') + ' ' + e.sourceFile + ':' + e.lineNumber));")

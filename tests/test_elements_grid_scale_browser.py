@@ -26,6 +26,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from browser_harness import CALIBRATION_BASE_MS
 from test_elements_grid_browser import ORIGIN, route as file_route
 
 pytestmark = pytest.mark.spread
@@ -45,7 +46,6 @@ def stream_bytes(n, batch):
         out = Path(d) / "s.arrow"
         subprocess.run(["node", str(Path(__file__).parent / "support" / "make_stream.cjs"), str(n), str(batch), str(out)], check=True)
         return out.read_bytes()
-CALIBRATION_BASE_MS = 30.0           # the calibration loop's time on the machine the budgets were set on (the runner divides by it)
 
 
 async def opened(pg, query):
