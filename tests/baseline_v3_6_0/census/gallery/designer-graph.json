@@ -794,7 +794,7 @@
   }
  },
  "gallery:designer-graph:playground": {
-  "box": "26e6834d29c33b6b51a5a6fc82cdbac326663e88ea26878aef21dbc2dfffd8f1",
+  "box": "8e549b8fa4b40f207f685893c90a64e6e14d48712cf9715136f5c8b5416a8c0c",
   "classes": {
    "CodeMirror": 1,
    "CodeMirror-code": 1,
@@ -804,6 +804,7 @@
    "CodeMirror-gutters": 1,
    "CodeMirror-hscrollbar": 1,
    "CodeMirror-line": 1,
+   "CodeMirror-line-like": 1,
    "CodeMirror-linenumbers": 1,
    "CodeMirror-lines": 1,
    "CodeMirror-measure": 2,
@@ -1059,9 +1060,9 @@
    "rz-left": 1,
    "rz-panel": 2
   },
-  "dom": "374151200f5812b897a9871c0f825d5ccb22cef82fa5676ba8bda72416a25ebd",
-  "nodes": 940,
-  "style": "d3ec7b9441ff6480d82f3eab077ea14c6344b769e24ab8632de884c4e2c7c938",
+  "dom": "d0769fe9b1d5a0ae6f11c773f13d15b5d3a731a462ef3bf33e7374d590120b13",
+  "nodes": 942,
+  "style": "f8c79c5636514a49327719404eb29b56b4839bdbab2bfaca95327332e7d42611",
   "tags": {
    "aside": 6,
    "b": 7,
@@ -1085,11 +1086,11 @@
    "option": 12,
    "p": 7,
    "path": 10,
-   "pre": 2,
+   "pre": 3,
    "rect": 6,
    "section": 32,
    "select": 2,
-   "span": 335,
+   "span": 336,
    "summary": 1,
    "svg": 2,
    "textarea": 1,

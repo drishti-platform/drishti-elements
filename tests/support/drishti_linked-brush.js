@@ -26,7 +26,7 @@
   const frame = new L.PageFrame().declare('orders', { key: ['id'] }).declare('plans', { key: ['id'] });
   frame.ingest('orders', {}, { table: D.ColumnTable.fromRows(rows) });
   frame.ingest('plans', {}, { table: D.ColumnTable.fromRows([{ id: 'P-1', week: 'W1', cost: 3 }]) });
-  const co = H.co = new L.LinkCoordinator({ frame: frame, debounce: 20 });
+  const co = H.co = new L.LinkCoordinator({ frame: frame, debounce: Number(q.get('debounce') || 20) });
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const lp = H.lp = L.linkedPainter({ coordinator: co, announce: (t) => { H.said.push(t); E.kernel.announce(t); },
     ask: (p) => (p.id === 'by-country' || p.id === 'orders' || p.id === 'trend' || p.id === 'sc' || p.id === 'hist' ? async (req) => { H.asked.push({ id: p.id, filter: req.filter, highlight: req.highlight }); if (H.delay) { await wait(H.delay); } return { count: p.id === "orders" ? 7 : 26, version: { epoch: 1, seq: 1 } }; } : null) });

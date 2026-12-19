@@ -91,6 +91,7 @@ def test_a_range_is_brushed_from_the_keyboard_on_a_line_and_the_other_panels_say
         c = await ctxs(pg)
         assert c == {"trend": {"kind": "range", "field": "week", "from": "W3", "to": "W6"}}, c
         assert await ev(pg, "R.querySelector('[data-panel=trend] .dl-sr').textContent") == "Picked W3 to W6"
+        await pg.evaluate("window.__harness.co.flush()")                                  # the debounce is held (below): the figures are asked once, for the whole brush
         await pg.wait_for_function("() => window.__harness.said.length && window.__harness.said[window.__harness.said.length - 1].startsWith('Week W3–W6')", timeout=10000)
         said = await pg.evaluate("window.__harness.said")
         assert said[-1] == "Week W3–W6: 3 panels filtered, 7 rows" and all(x.startswith("Week W3–W") for x in said), said
@@ -103,7 +104,7 @@ def test_a_range_is_brushed_from_the_keyboard_on_a_line_and_the_other_panels_say
         await pg.keyboard.press("Escape")
         assert await ctxs(pg) == {}
         assert await ev(pg, "R.querySelector('[data-panel=orders] .dl-badge').hidden")
-    run(browsers, body)
+    run(browsers, body, "debounce=3600000")   # the coordinator's 20 ms debounce is held until the test flushes: on a loaded machine the keys came more than 20 ms apart and each was asked and announced alone
 
 
 def test_a_range_is_dragged_with_the_mouse_and_a_single_click_picks_a_step(browsers):

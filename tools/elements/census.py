@@ -211,6 +211,10 @@ LEFT_OUT["harness:events:hub"] = "needs a feed address"
 
 
 #: The library whose folder holds each harness (the nine old names were removed in 4.0.0; the page ids keep the name they were recorded under).
+# The inputs harness listens to a stand-in feed that never sends: after its heartbeat (400 ms by default) of silence the connection drops and opens
+# again, so the state the page shows ("open" or "reconnecting (again in 40 ms)") was the moment of the read. A page is read in its first state
+# (like HOLD_TICKERS_JS below): the heartbeat is an hour, the connection stays open.
+QUIET_FEED = "heartbeat=3600000"
 HARNESS_HOME = {"chart": "chart-core", "events": "events-core", "graph": "graph-core", "grid": "grid-view", "inputs": "inputs-core", "tree": "tree-core", "views": "views-core"}
 
 
@@ -241,9 +245,9 @@ def harness_pages() -> list[tuple[str, str, str, int]]:
     add("grid", "matrix", "drishti_harness.html", "matrix=1", R_GRID)
     for m in ("pivot", "server", "tree", "server-tree"):
         add("grid", f"ag-{m}", "drishti_ag-harness.html", f"mode={m}", R_AG)
-    add("inputs", "default", "drishti_harness.html", "", "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && document.querySelector('#hx-code .CodeMirror')")
-    add("inputs", "four-eyes", "drishti_harness.html", "fourEyes=1", "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && document.querySelector('#hx-code .CodeMirror')")
-    add("inputs", "light-compact", "drishti_harness.html", "theme=light&density=compact", "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && document.querySelector('#hx-code .CodeMirror')")
+    add("inputs", "default", "drishti_harness.html", QUIET_FEED, "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && document.querySelector('#hx-code .CodeMirror')")
+    add("inputs", "four-eyes", "drishti_harness.html", "fourEyes=1&" + QUIET_FEED, "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && document.querySelector('#hx-code .CodeMirror')")
+    add("inputs", "light-compact", "drishti_harness.html", "theme=light&density=compact&" + QUIET_FEED, "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && document.querySelector('#hx-code .CodeMirror')")
     for v in ("grid", "org", "sunburst", "icicle"):
         add("tree", v, "drishti_harness.html", f"view={v}", R_HARNESS)
         add("tree", f"{v}-lineage", "drishti_harness.html", f"view={v}&data=lineage", R_HARNESS)
@@ -270,8 +274,9 @@ def left_out(page_id: str) -> str | None:
 
 
 HOLD_TICKERS_JS = ("(() => { const set = window.setInterval; window.setInterval = function (fn, ms, ...rest) { "
-                   "return set.call(window, (ms >= 1000 ? () => {} : fn), ms, ...rest); }; })();")
-"""A page is read in its first state: a ticker of a second or slower (the live demos' patches, a clock) is held, so that the figure read does not
+                   "return set.call(window, (ms >= 500 ? () => {} : fn), ms, ...rest); }; })();")
+"""A page is read in its first state: a ticker of half a second or slower (the live demos' patches, a clock, a demo that plays a turn frame by frame
+every 600 ms: on a loaded machine the read came after one more frame) is held, so that the figure read does not
 depend on how many seconds a slow machine took to settle (the recorded 3.6.0 pages were read before the first tick; a record that depends on the
 race is no record)."""
 

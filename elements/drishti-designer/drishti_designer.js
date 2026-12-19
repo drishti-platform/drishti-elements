@@ -1313,11 +1313,7 @@
         this.model = model;
         if ((o && o.fromYaml) || this.echo) { return Promise.resolve(this.editor.getValue()); }
         const ask = this.asked = (this.asked || 0) + 1;
-        return Promise.resolve(this.o.toYaml(model)).then((text) => {
-          if (ask !== this.asked) { return text; }
-          this.setText(text);
-          return text;
-        });
+        return Promise.resolve(this.o.toYaml(model)).then((text) => this.editor.ready.then(() => (ask !== this.asked ? text : (this.setText(text), text))));
       }
       setText(text) {
         this.writing = true;

@@ -113,11 +113,9 @@ export class YamlPane {
     this.model = model;
     if ((o && o.fromYaml) || this.echo) { return Promise.resolve(this.editor.getValue()); }
     const ask = this.asked = (this.asked || 0) + 1;
-    return Promise.resolve(this.o.toYaml(model)).then((text) => {
-      if (ask !== this.asked) { return text; }
-      this.setText(text);
-      return text;
-    });
+    // The text is written once the editor is in (its engine loaded), never into the plain text area that the engine then replaces: whether the
+    // text or the engine came first was a race, and the editor's measured state (line-number width, character width, the lines drawn) differed by it.
+    return Promise.resolve(this.o.toYaml(model)).then((text) => this.editor.ready.then(() => (ask !== this.asked ? text : (this.setText(text), text))));
   }
 
   /**
