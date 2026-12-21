@@ -118,3 +118,29 @@ test('a windowed entry takes no row writes: the figures and the windowed reads a
   r.handlers.rows({ upserts: [row('a', 2, 10)], seq: 11, epoch: 1 }); r.pt.fire();
   assert.equal(r.frame.slotOf('t'), w0, 'the slot is left alone'); assert.equal(r.at.q.length, 1);
 });
+
+// A slow server never starves the page: a tick while a question is in flight does not cancel it; its answer is drawn, then one more question follows.
+for (const slow of ['slower than the interval', 'much slower than the interval']) {
+  test('a live tick never cancels a question in flight (' + slow + ')', async () => {
+    const r = rig(); const drawn = [], pending = [];
+    let asks = 0, aborted = 0;
+    r.co.register({ id: 'slow', kind: 'metric' }, { entry: 't', ask: () => { const n = ++asks; return new Promise((ok) => { pending.push(() => ok({ count: n, version: r.frame.snapshot().t, marks: {} })); }); }, onAnswer: (a) => drawn.push(a.count) });
+    const before = r.co.stats.aborted;
+    r.handlers.rows({ upserts: [row('a', 2, 10)], seq: 11, epoch: 1 }); r.at.fire(); r.tm.fire();       // ask 1 goes out (the "total" metric answers at once)
+    await Promise.resolve(); await Promise.resolve();
+    assert.equal(asks, 1);
+    r.handlers.rows({ upserts: [row('c', 1, 3)], seq: 12, epoch: 1 }); r.at.fire();            // the 1 s timer fires while the answer is still on its way
+    r.tm.fire();
+    assert.equal(asks, 1, 'no second question while one is in flight');
+    assert.equal(r.co.stats.aborted, before, 'nothing was aborted');
+    pending.shift()();                                                                         // the slow answer arrives (later than the tick)
+    for (let i = 0; i < 10; i++) { await Promise.resolve(); }
+    assert.deepEqual(drawn, [1], 'the answer is drawn');
+    r.tm.fire();
+    for (let i = 0; i < 10; i++) { await Promise.resolve(); }
+    assert.equal(asks, 2, 'then one more question with the newest state');
+    pending.shift()(); for (let i = 0; i < 10; i++) { await Promise.resolve(); }
+    assert.deepEqual(drawn, [1, 2]);
+    assert.equal(aborted, 0);
+  });
+}

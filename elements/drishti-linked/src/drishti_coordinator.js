@@ -461,9 +461,12 @@ export class LinkCoordinator {
    */
   reask(entry) {
     let n = 0;
-    this._seq++;
     this._panels.forEach((p, id) => { if (p.entry === entry && (p.ask || (p.view && p.view.mode === 'windowed'))) { this._pending.add(id); n++; } });
-    if (n) { this._arm(); }
+    if (!n) { return 0; }
+    // a question in flight is never cancelled by a live tick: its answer is drawn, then the figures are asked once more with the newest state
+    if (this._inflight.size) { this._reaskWait = true; return n; }
+    this._seq++;
+    this._arm();
     return n;
   }
 
@@ -515,6 +518,7 @@ export class LinkCoordinator {
     const done = job.catch((err) => { this._stats.failed = (this._stats.failed || 0) + 1; this.lastError = err; }).then(() => {
       this._inflight.delete(done);
       asked.forEach((id) => this._askFns.slice().forEach((fn) => fn(id, false)));
+      if (this._reaskWait && !this._inflight.size && !this._disposed) { this._reaskWait = false; this._seq++; this._arm(); return; }
       if (!this._inflight.size && this._timer === null && !this._pending.size) { this._settled(); }
     });
     this._inflight.add(done);
@@ -580,6 +584,7 @@ export class LinkCoordinator {
    * @returns {void}
    */
   dispose() {
+    this._disposed = true; this._reaskWait = false;
     this._abort();
     if (this._timer !== null) { this._cancel(this._timer); this._timer = null; }
     if (this._offClock) { this._offClock(); this._offClock = null; }
