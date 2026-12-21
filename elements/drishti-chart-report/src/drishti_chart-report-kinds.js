@@ -200,7 +200,7 @@ export function reportSeries(spec, res, other) {
   const ai = tb.at(axis);
   const cats = [], labels = [];
   const seen = new Map();
-  tb.rows.forEach((r) => { const k = String(r[ai]); if (!seen.has(k)) { seen.set(k, cats.length); cats.push(r[ai]); labels.push(r[ai] == null ? '–' : tb.isMasked(axis) ? tb.restricted(axis) : String(r[ai])); } });
+  tb.rows.forEach((r) => { const k = String(r[ai]); if (!seen.has(k)) { seen.set(k, cats.length); cats.push(r[ai]); labels.push(tb.isMasked(axis) ? tb.restricted(axis) : r[ai] == null ? '–' : String(r[ai])); } });
   const series = [];
   if (legend && tb.at(legend) >= 0) {
     const li = tb.at(legend), mi = tb.at(measures[0]);

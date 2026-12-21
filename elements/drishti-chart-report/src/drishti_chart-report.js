@@ -28,6 +28,7 @@
    or scatter selects a range) when the host takes the selection. The host gives the class names of the elements it styles (env.classes). */
 import { isFiniteNumber as finite } from '../../drishti-kernel/src/drishti_index.js';
 import { rangeBrush } from '../../drishti-chart-core/src/drishti_index.js';
+import { nearBar } from './drishti_chart-report-hit.js';
 import { reportOption, reportBrush, reportBase, reportTable, sparklineOption, REPORT_NO_DATA } from './drishti_chart-report-kinds.js';
 
 export { REPORT_CHART_KINDS, REPORT_NO_DATA, reportTable, reportSeries, reportMarks, reportOption, reportBase, reportAxis, reportBrush, sparklineOption,
@@ -214,6 +215,13 @@ export function mountReport(host, built, spec, env) {
     if (m && state.marks.pick && state.marks.pick(m, p)) { return; }              // a map that opens a country's regions on a click (pick: true when that was all)
     openMark(m, ev ? ev.clientX : 0, ev ? ev.clientY : 0);
   });
+  if (env.interactive && chart.engine && chart.engine.getZr) {                      // a bar thinner than a pixel: a click beside it counts (nothing drawn changes)
+    chart.engine.getZr().on('click', (e) => {
+      if (e.target || !state.marks.items.length) { return; }
+      const i = nearBar(chart.engine, option, e.offsetX, e.offsetY), m = i >= 0 ? state.marks.items[i] : null, ev = e.event;
+      if (m) { openMark(m, ev ? ev.clientX : 0, ev ? ev.clientY : 0); }
+    });
+  }
   box.addEventListener('keydown', (e) => {
     const items = state.marks.items;
     if (!env.interactive || !items.length) { return; }
