@@ -37,9 +37,9 @@
   var __m = {};
   /* ---- src/drishti_sequence-model.js ---- */
   __m["src/drishti_sequence-model.js"] = (function () {
-    var spanTime = __lib("drishti-tree-spans").spanTime, axisTicks = __lib("drishti-tree-spans").axisTicks, SPAN_TONES = __lib("drishti-tree-spans").SPAN_TONES;
-    var isMasked = __lib("drishti-values").isMasked, maskLabel = __lib("drishti-values").maskLabel;
-    var LINE_STYLES = __lib("drishti-kernel").LINE_STYLES, LINE_ENDS = __lib("drishti-kernel").LINE_ENDS;
+    var __i = __lib("drishti-tree-spans"), spanTime = __i.spanTime, axisTicks = __i.axisTicks, SPAN_TONES = __i.SPAN_TONES;
+    var __i = __lib("drishti-values"), isMasked = __i.isMasked, maskLabel = __i.maskLabel;
+    var __i = __lib("drishti-kernel"), LINE_STYLES = __i.LINE_STYLES, LINE_ENDS = __i.LINE_ENDS;
     const LINES = LINE_STYLES;
     const ENDS = LINE_ENDS;
     const GLYPHS = Object.freeze(['arrow', 'open', 'dot', 'square', 'none']);
@@ -233,12 +233,12 @@
         return (atText === undefined ? String(e.at) : atText) + ' ' + lab(this.parts.get(e.from).label) + ' to ' + lab(this.parts.get(e.to).label) + ': ' + lab(e.label) + (k.statusLabel ? ', ' + k.statusLabel : '') + (this.criticalSet.has(e.id) ? ', critical' : '');
       }
     }
-    return { "SequenceModel": SequenceModel };
+    return { SequenceModel };
   })();
   /* ---- src/drishti_sequence-view.js ---- */
   __m["src/drishti_sequence-view.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, announce = __lib("drishti-kernel").announce, EventBus = __lib("drishti-kernel").EventBus;
-    var isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip, maskText = __lib("drishti-values").maskText;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce, EventBus = __i.EventBus;
+    var __i = __lib("drishti-values"), isMasked = __i.isMasked, maskChip = __i.maskChip, maskText = __i.maskText;
     var DENSITIES = __lib("drishti-visual").DENSITIES;
     var svg = __lib("drishti-tree-core").svg;
     var SequenceModel = __m["src/drishti_sequence-model.js"].SequenceModel;
@@ -520,7 +520,7 @@
         this.host.textContent = '';
       }
     }
-    return { "Sequence": Sequence };
+    return { Sequence };
   })();
   /* ---- src/drishti_sequence-element.js ---- */
   __m["src/drishti_sequence-element.js"] = (function () {
@@ -559,11 +559,11 @@
       reg.define(SEQUENCE_ELEMENT, DrishtiSequenceElement);
       return true;
     }
-    return { "SEQUENCE_ELEMENT": SEQUENCE_ELEMENT, "defineSequenceElement": defineSequenceElement };
+    return { SEQUENCE_ELEMENT, defineSequenceElement };
   })();
   /* ---- src/drishti_sequence.js ---- */
   __m["src/drishti_sequence.js"] = (function () {
-    var LINE_STYLES = __lib("drishti-kernel").LINE_STYLES, LINE_ENDS = __lib("drishti-kernel").LINE_ENDS;
+    var __i = __lib("drishti-kernel"), LINE_STYLES = __i.LINE_STYLES, LINE_ENDS = __i.LINE_ENDS;
     var Sequence = __m["src/drishti_sequence-view.js"].Sequence;
     var SequenceModel = __m["src/drishti_sequence-model.js"].SequenceModel;
     var defineSequenceElement = __m["src/drishti_sequence-element.js"].defineSequenceElement;
@@ -575,7 +575,7 @@
     const SEQUENCE_ELEMENT = 'drishti-sequence';
     function install(root) { if (root && root.document && root.customElements) { defineSequenceElement(root.customElements, root); } }
     provide('tree.part', 'sequence', 'drishti-tree-sequence');
-    return { "SequenceModel": SequenceModel, "Sequence": Sequence, "defineSequenceElement": defineSequenceElement, "SEQUENCE_PART": SEQUENCE_PART, "SEQUENCE_EVENTS": SEQUENCE_EVENTS, "SEQUENCE_LINES": SEQUENCE_LINES, "SEQUENCE_ENDS": SEQUENCE_ENDS, "SEQUENCE_ELEMENT": SEQUENCE_ELEMENT, "install": install };
+    return { SequenceModel, Sequence, defineSequenceElement, SEQUENCE_PART, SEQUENCE_EVENTS, SEQUENCE_LINES, SEQUENCE_ENDS, SEQUENCE_ELEMENT, install };
   })();
   return Object.freeze(Object.assign({ library: "drishti-tree-sequence", version: "4.2.0" }, __m["src/drishti_sequence.js"]));
 });

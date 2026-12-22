@@ -37,8 +37,8 @@
   var __m = {};
   /* ---- src/drishti_chart-map.js ---- */
   __m["src/drishti_chart-map.js"] = (function () {
-    var registerKind = __lib("drishti-chart-core").registerKind, fieldOf = __lib("drishti-chart-core").fieldOf, num = __lib("drishti-chart-core").num, quantileBreaks = __lib("drishti-chart-core").quantileBreaks, classOf = __lib("drishti-chart-core").classOf, rampColour = __lib("drishti-chart-core").rampColour, alpha = __lib("drishti-chart-core").alpha, formatterFor = __lib("drishti-chart-core").formatterFor, textStyle = __lib("drishti-chart-core").textStyle, blend = __lib("drishti-chart-core").blend, rowId = __lib("drishti-chart-core").rowId;
-    var findPlace = __lib("drishti-maps").findPlace, fitView = __lib("drishti-maps").fitView, locate = __lib("drishti-maps").locate, bounds = __lib("drishti-maps").bounds;
+    var __i = __lib("drishti-chart-core"), registerKind = __i.registerKind, fieldOf = __i.fieldOf, num = __i.num, quantileBreaks = __i.quantileBreaks, classOf = __i.classOf, rampColour = __i.rampColour, alpha = __i.alpha, formatterFor = __i.formatterFor, textStyle = __i.textStyle, blend = __i.blend, rowId = __i.rowId;
+    var __i = __lib("drishti-maps"), findPlace = __i.findPlace, fitView = __i.fitView, locate = __i.locate, bounds = __i.bounds;
     function mapMetrics(spec) {
       const list = (spec.metrics || []).map((m) => (typeof m === 'string' ? { field: m, title: m } : Object.assign({}, m)));
       const v = spec.value || {};
@@ -147,15 +147,15 @@
     function registerMapKind() {
       registerKind('map', { label: 'map', family: 'map', build: () => { throw new Error('a map is drawn by its view: new Chart(el, {kind: "map", ...})'); } });
     }
-    return { "mapMetrics": mapMetrics, "placeValues": placeValues, "mapScale": mapScale, "ranking": ranking, "buildMap": buildMap, "registerMapKind": registerMapKind };
+    return { mapMetrics, placeValues, mapScale, ranking, buildMap, registerMapKind };
   })();
   /* ---- src/drishti_map-view.js ---- */
   __m["src/drishti_map-view.js"] = (function () {
-    var h = __lib("drishti-kernel").h, ToastTray = __lib("drishti-kernel").ToastTray, drishtiUrl = __lib("drishti-kernel").url, fetcher = __lib("drishti-kernel").fetcher;
+    var __i = __lib("drishti-kernel"), h = __i.h, ToastTray = __i.ToastTray, drishtiUrl = __i.url, fetcher = __i.fetcher;
     var showState = __lib("drishti-values").showState;
-    var isRegionLevel = __lib("drishti-maps").isRegionLevel, regionName = __lib("drishti-maps").regionName, createGeoLoader = __lib("drishti-maps").createGeoLoader, fitView = __lib("drishti-maps").fitView;
+    var __i = __lib("drishti-maps"), isRegionLevel = __i.isRegionLevel, regionName = __i.regionName, createGeoLoader = __i.createGeoLoader, fitView = __i.fitView;
     var buildMap = __m["src/drishti_chart-map.js"].buildMap;
-    var rowsOf = __lib("drishti-chart-core").rowsOf, tooltipElement = __lib("drishti-chart-core").tooltipElement;
+    var __i = __lib("drishti-chart-core"), rowsOf = __i.rowsOf, tooltipElement = __i.tooltipElement;
     var selectElement = __lib("drishti-inputs-core").selectElement;
     const MAP_MODES = Object.freeze(['ranking', 'table']);
     const loaders = new Map();
@@ -438,11 +438,11 @@
         return { geo: [Object.assign({}, o.geo, { itemStyle: Object.assign({}, o.geo.itemStyle, { areaColor: th.nodata }), regions: o.geo.regions.map((r) => (r.itemStyle && typeof r.itemStyle.areaColor === 'object' ? Object.assign({}, r, { itemStyle: Object.assign({}, r.itemStyle, { areaColor: th.nodata }) }) : r)) })] };
       }
     }
-    return { "MAP_MODES": MAP_MODES, "geoLoader": geoLoader, "MapView": MapView };
+    return { MAP_MODES, geoLoader, MapView };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var registerKind = __lib("drishti-chart-core").registerKind, kindOf = __lib("drishti-chart-core").kindOf;
+    var __i = __lib("drishti-chart-core"), registerKind = __i.registerKind, kindOf = __i.kindOf;
     var registerMapKind = __m["src/drishti_chart-map.js"].registerMapKind;
     var MapView = __m["src/drishti_map-view.js"].MapView;
     registerMapKind();

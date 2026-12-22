@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_approval-model.js ---- */
   __m["src/drishti_approval-model.js"] = (function () {
-    var getPath = __lib("drishti-inputs-forms").getPath, changes = __lib("drishti-inputs-forms").changes;
+    var __i = __lib("drishti-inputs-forms"), getPath = __i.getPath, changes = __i.changes;
     const APPROVAL_STATES = Object.freeze(['approved', 'void', 'rejected']);
     function deadlineMs(v) {
       if (v === undefined || v === null || v === '') { return null; }
@@ -76,17 +76,17 @@
     function amendment(before, after) {
       return { rows: changes(before, after), before: JSON.stringify(before, null, 2), after: JSON.stringify(after, null, 2) };
     }
-    return { "APPROVAL_STATES": APPROVAL_STATES, "deadlineMs": deadlineMs, "riskyFields": riskyFields, "payloadRows": payloadRows, "approvalRows": approvalRows, "actionKeys": actionKeys, "amendment": amendment };
+    return { APPROVAL_STATES, deadlineMs, riskyFields, payloadRows, approvalRows, actionKeys, amendment };
   })();
   /* ---- src/drishti_approval-view.js ---- */
   __m["src/drishti_approval-view.js"] = (function () {
     var announce = __lib("drishti-kernel").announce;
     var createKeys = __lib("drishti-keys").createKeys;
-    var isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip, maskText = __lib("drishti-values").maskText;
-    var InputBase = __lib("drishti-inputs-core").InputBase, button = __lib("drishti-inputs-core").button, uid = __lib("drishti-inputs-core").uid;
+    var __i = __lib("drishti-values"), isMasked = __i.isMasked, maskChip = __i.maskChip, maskText = __i.maskText;
+    var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, button = __i.button, uid = __i.uid;
     var Form = __lib("drishti-inputs-forms").Form;
     var CodeDiff = __lib("drishti-inputs-code").CodeDiff;
-    var riskyFields = __m["src/drishti_approval-model.js"].riskyFields, payloadRows = __m["src/drishti_approval-model.js"].payloadRows, approvalRows = __m["src/drishti_approval-model.js"].approvalRows, actionKeys = __m["src/drishti_approval-model.js"].actionKeys, amendment = __m["src/drishti_approval-model.js"].amendment, deadlineMs = __m["src/drishti_approval-model.js"].deadlineMs;
+    var __i = __m["src/drishti_approval-model.js"], riskyFields = __i.riskyFields, payloadRows = __i.payloadRows, approvalRows = __i.approvalRows, actionKeys = __i.actionKeys, amendment = __i.amendment, deadlineMs = __i.deadlineMs;
     const APPROVAL_EVENTS = Object.freeze(['decided', 'stale', 'edited', 'cancelled', 'next', 'previous']);
     const DEFAULT_ACTIONS = Object.freeze([{ id: 'approve', label: 'Approve' }, { id: 'reject', label: 'Reject', tone: 'bad', needsReason: true }]);
     class ApprovalPanel extends InputBase {
@@ -336,13 +336,13 @@
         super.destroy();
       }
     }
-    return { "APPROVAL_EVENTS": APPROVAL_EVENTS, "ApprovalPanel": ApprovalPanel };
+    return { APPROVAL_EVENTS, ApprovalPanel };
   })();
   /* ---- src/drishti_approval.js ---- */
   __m["src/drishti_approval.js"] = (function () {
-    var ApprovalPanel = __m["src/drishti_approval-view.js"].ApprovalPanel, APPROVAL_EVENTS = __m["src/drishti_approval-view.js"].APPROVAL_EVENTS;
+    var __i = __m["src/drishti_approval-view.js"], ApprovalPanel = __i.ApprovalPanel, APPROVAL_EVENTS = __i.APPROVAL_EVENTS;
     const APPROVAL_PART = 'approval';
-    return { "ApprovalPanel": ApprovalPanel, "APPROVAL_EVENTS": APPROVAL_EVENTS, "APPROVAL_PART": APPROVAL_PART, "APPROVAL_STATES": __m["src/drishti_approval-model.js"].APPROVAL_STATES, "riskyFields": __m["src/drishti_approval-model.js"].riskyFields, "payloadRows": __m["src/drishti_approval-model.js"].payloadRows, "approvalRows": __m["src/drishti_approval-model.js"].approvalRows, "actionKeys": __m["src/drishti_approval-model.js"].actionKeys, "amendment": __m["src/drishti_approval-model.js"].amendment, "deadlineMs": __m["src/drishti_approval-model.js"].deadlineMs };
+    return { ApprovalPanel, APPROVAL_EVENTS, APPROVAL_PART, "APPROVAL_STATES": __m["src/drishti_approval-model.js"].APPROVAL_STATES, "riskyFields": __m["src/drishti_approval-model.js"].riskyFields, "payloadRows": __m["src/drishti_approval-model.js"].payloadRows, "approvalRows": __m["src/drishti_approval-model.js"].approvalRows, "actionKeys": __m["src/drishti_approval-model.js"].actionKeys, "amendment": __m["src/drishti_approval-model.js"].amendment, "deadlineMs": __m["src/drishti_approval-model.js"].deadlineMs };
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-approval", version: "4.2.0" }, __m["src/drishti_approval.js"]));
 });

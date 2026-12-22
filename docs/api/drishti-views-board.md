@@ -18,7 +18,7 @@
 
 A board of cards in columns and lanes
 
-Bundle `elements/drishti-views-board/drishti_views_board.js`, global `Drishti.elements.views_board`, declarations `elements/drishti-views-board/drishti-views-board.d.ts`; layer 4, stability stable, since 3.7.0, bundle 27,596 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-board/drishti_views_board.js`, global `Drishti.elements.views_board`, declarations `elements/drishti-views-board/drishti-views-board.d.ts`; layer 4, stability stable, since 3.7.0, bundle 27,194 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

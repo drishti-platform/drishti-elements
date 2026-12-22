@@ -38,7 +38,7 @@
   /* ---- src/drishti_compare-model.js ---- */
   __m["src/drishti_compare-model.js"] = (function () {
     var isMasked = __lib("drishti-values").isMasked;
-    var SpansModel = __lib("drishti-tree-spans").SpansModel, spanTime = __lib("drishti-tree-spans").spanTime;
+    var __i = __lib("drishti-tree-spans"), SpansModel = __i.SpansModel, spanTime = __i.spanTime;
     const CHANGES = Object.freeze(['same', 'changed', 'moved', 'added', 'removed']);
     const CHANGE_TONES = Object.freeze({ same: 'muted', changed: 'warn', moved: 'info', added: 'good', removed: 'bad' });
     const CHANGE_WORDS = Object.freeze({ same: 'Same', changed: 'Changed', moved: 'Moved', added: 'Added', removed: 'Removed' });
@@ -148,16 +148,16 @@
         return { head: head, rows: rows };
       }
     }
-    return { "CHANGES": CHANGES, "CHANGE_TONES": CHANGE_TONES, "CHANGE_WORDS": CHANGE_WORDS, "CHANGE_MARKS": CHANGE_MARKS, "matchById": matchById, "CompareModel": CompareModel };
+    return { CHANGES, CHANGE_TONES, CHANGE_WORDS, CHANGE_MARKS, matchById, CompareModel };
   })();
   /* ---- src/drishti_compare-view.js ---- */
   __m["src/drishti_compare-view.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, announce = __lib("drishti-kernel").announce, EventBus = __lib("drishti-kernel").EventBus;
-    var formatDuration = __lib("drishti-values").formatDuration, isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip, maskText = __lib("drishti-values").maskText;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce, EventBus = __i.EventBus;
+    var __i = __lib("drishti-values"), formatDuration = __i.formatDuration, isMasked = __i.isMasked, maskChip = __i.maskChip, maskText = __i.maskText;
     var DENSITIES = __lib("drishti-visual").DENSITIES;
     var svg = __lib("drishti-tree-core").svg;
-    var axisTicks = __lib("drishti-tree-spans").axisTicks, drawSpanBar = __lib("drishti-tree-spans").drawSpanBar, SPAN_ROW_HEIGHTS = __lib("drishti-tree-spans").SPAN_ROW_HEIGHTS;
-    var CompareModel = __m["src/drishti_compare-model.js"].CompareModel, CHANGE_WORDS = __m["src/drishti_compare-model.js"].CHANGE_WORDS;
+    var __i = __lib("drishti-tree-spans"), axisTicks = __i.axisTicks, drawSpanBar = __i.drawSpanBar, SPAN_ROW_HEIGHTS = __i.SPAN_ROW_HEIGHTS;
+    var __i = __m["src/drishti_compare-model.js"], CompareModel = __i.CompareModel, CHANGE_WORDS = __i.CHANGE_WORDS;
     const COMPARE_EVENTS = Object.freeze(['select', 'changesOnlyChanged', 'windowChanged']);
     class SpansCompare {
       constructor(host, options) {
@@ -412,7 +412,7 @@
         this.host.textContent = '';
       }
     }
-    return { "COMPARE_EVENTS": COMPARE_EVENTS, "SpansCompare": SpansCompare };
+    return { COMPARE_EVENTS, SpansCompare };
   })();
   /* ---- src/drishti_compare-element.js ---- */
   __m["src/drishti_compare-element.js"] = (function () {
@@ -453,7 +453,7 @@
       reg.define(COMPARE_ELEMENT, DrishtiCompareElement);
       return true;
     }
-    return { "COMPARE_ELEMENT": COMPARE_ELEMENT, "defineCompareElement": defineCompareElement };
+    return { COMPARE_ELEMENT, defineCompareElement };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
@@ -462,7 +462,7 @@
     const COMPARE_PART = 'compare';
     function install(root) { if (root && root.document && root.customElements) { defineCompareElement(root.customElements, root); } }
     provide('tree.part', COMPARE_PART, 'drishti-tree-compare');
-    return { "COMPARE_PART": COMPARE_PART, "install": install, "CHANGES": __m["src/drishti_compare-model.js"].CHANGES, "CHANGE_TONES": __m["src/drishti_compare-model.js"].CHANGE_TONES, "CHANGE_WORDS": __m["src/drishti_compare-model.js"].CHANGE_WORDS, "CHANGE_MARKS": __m["src/drishti_compare-model.js"].CHANGE_MARKS, "CompareModel": __m["src/drishti_compare-model.js"].CompareModel, "matchById": __m["src/drishti_compare-model.js"].matchById, "COMPARE_EVENTS": __m["src/drishti_compare-view.js"].COMPARE_EVENTS, "SpansCompare": __m["src/drishti_compare-view.js"].SpansCompare, "COMPARE_ELEMENT": __m["src/drishti_compare-element.js"].COMPARE_ELEMENT, "defineCompareElement": __m["src/drishti_compare-element.js"].defineCompareElement };
+    return { COMPARE_PART, install, "CHANGES": __m["src/drishti_compare-model.js"].CHANGES, "CHANGE_TONES": __m["src/drishti_compare-model.js"].CHANGE_TONES, "CHANGE_WORDS": __m["src/drishti_compare-model.js"].CHANGE_WORDS, "CHANGE_MARKS": __m["src/drishti_compare-model.js"].CHANGE_MARKS, "CompareModel": __m["src/drishti_compare-model.js"].CompareModel, "matchById": __m["src/drishti_compare-model.js"].matchById, "COMPARE_EVENTS": __m["src/drishti_compare-view.js"].COMPARE_EVENTS, "SpansCompare": __m["src/drishti_compare-view.js"].SpansCompare, "COMPARE_ELEMENT": __m["src/drishti_compare-element.js"].COMPARE_ELEMENT, "defineCompareElement": __m["src/drishti_compare-element.js"].defineCompareElement };
   })();
   return Object.freeze(Object.assign({ library: "drishti-tree-compare", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

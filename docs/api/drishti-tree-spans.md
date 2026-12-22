@@ -18,7 +18,7 @@
 
 Spans: a trace, a Gantt chart and a timeline of one shared time axis
 
-Bundle `elements/drishti-tree-spans/drishti_tree_spans.js`, global `Drishti.elements.tree_spans`, declarations `elements/drishti-tree-spans/drishti-tree-spans.d.ts`; layer 4, stability stable, since 3.7.0, bundle 39,374 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-tree-spans/drishti_tree_spans.js`, global `Drishti.elements.tree_spans`, declarations `elements/drishti-tree-spans/drishti-tree-spans.d.ts`; layer 4, stability stable, since 3.7.0, bundle 39,050 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

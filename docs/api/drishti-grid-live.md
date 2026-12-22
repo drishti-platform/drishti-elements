@@ -18,7 +18,7 @@
 
 The live set: live rows over a server table (windows, patches, versions), the record panel, live editing with undo, write-back and four eyes, and the LiveSetGrid that shows them
 
-Bundle `elements/drishti-grid-live/drishti_grid_live.js`, global `Drishti.elements.grid_live`, declarations `elements/drishti-grid-live/drishti-grid-live.d.ts`; layer 6, stability stable, since 3.7.0, bundle 80,705 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-live/drishti_grid_live.js`, global `Drishti.elements.grid_live`, declarations `elements/drishti-grid-live/drishti-grid-live.d.ts`; layer 6, stability stable, since 3.7.0, bundle 79,363 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

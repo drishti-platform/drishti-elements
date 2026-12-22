@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_decomposition.js ---- */
   __m["src/drishti_decomposition.js"] = (function () {
-    var formatCompact = __lib("drishti-values").formatCompact, formatNumber = __lib("drishti-values").formatNumber;
+    var __i = __lib("drishti-values"), formatCompact = __i.formatCompact, formatNumber = __i.formatNumber;
     var NS = __lib("drishti-kernel").SVG_NS;
     class Decomposition {
       constructor(host, options) {
@@ -208,7 +208,7 @@
       resize() { this.draw(); }
       dispose() { this.seq++; while (this.host.firstChild) { this.host.removeChild(this.host.firstChild); } }
     }
-    return { "Decomposition": Decomposition };
+    return { Decomposition };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

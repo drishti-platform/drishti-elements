@@ -178,7 +178,7 @@
       if (u.auth_enabled && u.signed_in) { links.push(userMenu(sh, true)); }
       return h(doc, 'header', { cls: 'dsh-bar dsh-pub', attrs: { role: 'banner' } }, [h(doc, 'nav', { cls: 'dsh-row', attrs: { 'aria-label': sh.say('shPublic') } }, [brand(sh), h(doc, 'div', { cls: 'dsh-plinks' }, links)])]);
     }
-    return { "brand": brand, "themeMenu": themeMenu, "userMenu": userMenu, "topBar": topBar, "publicBar": publicBar };
+    return { brand, themeMenu, userMenu, topBar, publicBar };
   })();
   /* ---- src/drishti_shell-menus.js ---- */
   __m["src/drishti_shell-menus.js"] = (function () {
@@ -245,7 +245,7 @@
         doc.removeEventListener('focusin', this.focus);
       }
     }
-    return { "Menus": Menus };
+    return { Menus };
   })();
   /* ---- src/drishti_shell-icons.js ---- */
   __m["src/drishti_shell-icons.js"] = (function () {
@@ -292,11 +292,11 @@
         if (!n || !I.icon(slot, n)) { slot.remove(); }
       });
     }
-    return { "NEAR": NEAR, "nearIcon": nearIcon, "slotIcon": slotIcon, "fillIcons": fillIcons };
+    return { NEAR, nearIcon, slotIcon, fillIcons };
   })();
   /* ---- src/drishti_shell-parts.js ---- */
   __m["src/drishti_shell-parts.js"] = (function () {
-    var h = __lib("drishti-kernel").h, need = __lib("drishti-kernel").need, loaded = __lib("drishti-kernel").loaded;
+    var __i = __lib("drishti-kernel"), h = __i.h, need = __i.need, loaded = __i.loaded;
     var list = __lib("drishti-kernel").asList;
     function currentOf(items, section, path) {
       if (section) {
@@ -395,16 +395,16 @@
       return h(doc, 'header', { cls: 'dsh-print', attrs: { role: 'banner' } }, [h(doc, 'span', { cls: 'dsh-name' }, [h(doc, 'span', { text: b.product || '' })]),
         page.title ? h(doc, 'span', { cls: 'dsh-ptitle', text: page.title }) : null, date ? h(doc, 'span', { cls: 'dsh-mono', text: sh.say('shPrinted', { date: date }) }) : null]);
     }
-    return { "currentOf": currentOf, "notices": notices, "strip": strip, "head": head, "footer": footer, "printHead": printHead };
+    return { currentOf, notices, strip, head, footer, printHead };
   })();
   /* ---- src/drishti_shell-view.js ---- */
   __m["src/drishti_shell-view.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, safeUrl = __lib("drishti-kernel").safeUrl, url = __lib("drishti-kernel").url, setTheme = __lib("drishti-kernel").setTheme, chooseTheme = __lib("drishti-kernel").chooseTheme, themes = __lib("drishti-kernel").themes, openDialog = __lib("drishti-kernel").openDialog, closeDialog = __lib("drishti-kernel").closeDialog, need = __lib("drishti-kernel").need, loaded = __lib("drishti-kernel").loaded;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, safeUrl = __i.safeUrl, url = __i.url, setTheme = __i.setTheme, chooseTheme = __i.chooseTheme, themes = __i.themes, openDialog = __i.openDialog, closeDialog = __i.closeDialog, need = __i.need, loaded = __i.loaded;
     var say = __lib("drishti-views-core").say;
     var Menus = __m["src/drishti_shell-menus.js"].Menus;
-    var slotIcon = __m["src/drishti_shell-icons.js"].slotIcon, fillIcons = __m["src/drishti_shell-icons.js"].fillIcons;
-    var topBar = __m["src/drishti_shell-bar.js"].topBar, publicBar = __m["src/drishti_shell-bar.js"].publicBar;
-    var notices = __m["src/drishti_shell-parts.js"].notices, strip = __m["src/drishti_shell-parts.js"].strip, head = __m["src/drishti_shell-parts.js"].head, footer = __m["src/drishti_shell-parts.js"].footer, printHead = __m["src/drishti_shell-parts.js"].printHead;
+    var __i = __m["src/drishti_shell-icons.js"], slotIcon = __i.slotIcon, fillIcons = __i.fillIcons;
+    var __i = __m["src/drishti_shell-bar.js"], topBar = __i.topBar, publicBar = __i.publicBar;
+    var __i = __m["src/drishti_shell-parts.js"], notices = __i.notices, strip = __i.strip, head = __i.head, footer = __i.footer, printHead = __i.printHead;
     const SHELL_MODES = Object.freeze(['full', 'bare', 'embed', 'print']);
     const SHELL_EVENTS = Object.freeze(['link', 'command', 'fill', 'find', 'asof', 'live', 'theme', 'packs', 'server', 'tool', 'sign-out', 'keys', 'action', 'route', 'dismiss', 'menu']);
     const CANCELABLE = { link: 1, command: 1, fill: 1, asof: 1, live: 1, theme: 1, route: 1 };
@@ -566,7 +566,7 @@
         this.listeners.clear();
       }
     }
-    return { "SHELL_MODES": SHELL_MODES, "SHELL_EVENTS": SHELL_EVENTS, "Shell": Shell };
+    return { SHELL_MODES, SHELL_EVENTS, Shell };
   })();
   /* ---- src/drishti_shell-element.js ---- */
   __m["src/drishti_shell-element.js"] = (function () {
@@ -603,7 +603,7 @@
       reg.define(SHELL_ELEMENT, ElementsShell);
       return true;
     }
-    return { "SHELL_ELEMENT": SHELL_ELEMENT, "defineShell": defineShell };
+    return { SHELL_ELEMENT, defineShell };
   })();
   /* ---- src/drishti_shell-words.js ---- */
   __m["src/drishti_shell-words.js"] = (function () {
@@ -657,7 +657,7 @@
       shNo: 'No',
       shPrinted: 'Business date {date}'
     });
-    return { "SHELL_WORDS": SHELL_WORDS };
+    return { SHELL_WORDS };
   })();
   /* ---- src/drishti_shell.js ---- */
   __m["src/drishti_shell.js"] = (function () {
@@ -669,7 +669,7 @@
     function shell(el, options) { return new Shell(el, options); }
     install(typeof window !== 'undefined' ? window : null);
     provide('views.part', 'shell', 'drishti-views-shell');
-    return { "SHELL_PART": SHELL_PART, "install": install, "shell": shell, "SHELL_WORDS": __m["src/drishti_shell-words.js"].SHELL_WORDS, "Shell": __m["src/drishti_shell-view.js"].Shell, "SHELL_MODES": __m["src/drishti_shell-view.js"].SHELL_MODES, "SHELL_EVENTS": __m["src/drishti_shell-view.js"].SHELL_EVENTS, "SHELL_ELEMENT": __m["src/drishti_shell-element.js"].SHELL_ELEMENT, "defineShell": __m["src/drishti_shell-element.js"].defineShell, "NEAR": __m["src/drishti_shell-icons.js"].NEAR, "nearIcon": __m["src/drishti_shell-icons.js"].nearIcon, "currentOf": __m["src/drishti_shell-parts.js"].currentOf };
+    return { SHELL_PART, install, shell, "SHELL_WORDS": __m["src/drishti_shell-words.js"].SHELL_WORDS, "Shell": __m["src/drishti_shell-view.js"].Shell, "SHELL_MODES": __m["src/drishti_shell-view.js"].SHELL_MODES, "SHELL_EVENTS": __m["src/drishti_shell-view.js"].SHELL_EVENTS, "SHELL_ELEMENT": __m["src/drishti_shell-element.js"].SHELL_ELEMENT, "defineShell": __m["src/drishti_shell-element.js"].defineShell, "NEAR": __m["src/drishti_shell-icons.js"].NEAR, "nearIcon": __m["src/drishti_shell-icons.js"].nearIcon, "currentOf": __m["src/drishti_shell-parts.js"].currentOf };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-shell", version: "4.2.0" }, __m["src/drishti_shell.js"]));
 });

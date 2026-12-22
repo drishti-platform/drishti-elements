@@ -37,8 +37,8 @@
   var __m = {};
   /* ---- src/drishti_mock.js ---- */
   __m["src/drishti_mock.js"] = (function () {
-    var serveSharedWorker = __lib("drishti-events-link").serveSharedWorker, registerMock = __lib("drishti-events-link").registerMock;
-    var matches = __lib("drishti-events-core").matches, encodeFrames = __lib("drishti-events-core").encodeFrames, systemClock = __lib("drishti-events-core").systemClock, PROTOCOL_VERSION = __lib("drishti-events-core").PROTOCOL_VERSION, EventError = __lib("drishti-events-core").EventError;
+    var __i = __lib("drishti-events-link"), serveSharedWorker = __i.serveSharedWorker, registerMock = __i.registerMock;
+    var __i = __lib("drishti-events-core"), matches = __i.matches, encodeFrames = __i.encodeFrames, systemClock = __i.systemClock, PROTOCOL_VERSION = __i.PROTOCOL_VERSION, EventError = __i.EventError;
     class MockTabs {
       constructor(o) {
         this.o = Object.assign({ worker: true }, o);
@@ -418,7 +418,7 @@
         if (this.o.address) { registerMock(this.o.address, null, this); }
       }
     }
-    return { "MockTabs": MockTabs, "MOCK_CAN": MOCK_CAN, "MockServer": MockServer };
+    return { MockTabs, MOCK_CAN, MockServer };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

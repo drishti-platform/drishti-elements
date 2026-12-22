@@ -18,7 +18,7 @@
 
 Resize handles for a page's panels and tables
 
-Bundle `elements/drishti-resize/drishti_resize.js`, global `Drishti.elements.resize`, declarations `elements/drishti-resize/drishti-resize.d.ts`; layer 1, stability stable, since 3.7.0, bundle 19,463 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-resize/drishti_resize.js`, global `Drishti.elements.resize`, declarations `elements/drishti-resize/drishti-resize.d.ts`; layer 1, stability stable, since 3.7.0, bundle 19,390 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

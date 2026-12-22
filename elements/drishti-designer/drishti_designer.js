@@ -139,7 +139,7 @@
       canRedo() { return this.stack.canRedo(); }
       clear() { this.stack.clear(); }
     }
-    return { "CommandStack": CommandStack, "SnapshotHistory": SnapshotHistory };
+    return { CommandStack, SnapshotHistory };
   })();
   /* ---- src/drishti_keymap.js ---- */
   __m["src/drishti_keymap.js"] = (function () {
@@ -189,7 +189,7 @@
       Object.keys(b).forEach((k) => { const w = words[b[k].type]; (seen[w] = seen[w] || []).push(k); });
       return Object.keys(seen).map((w) => ({ keys: seen[w].join(', '), does: w }));
     }
-    return { "KEY_SCHEMES": KEY_SCHEMES, "designerBindings": designerBindings, "designerKeys": designerKeys, "keyHelp": keyHelp };
+    return { KEY_SCHEMES, designerBindings, designerKeys, keyHelp };
   })();
   /* ---- src/drishti_layout-rules.js ---- */
   __m["src/drishti_layout-rules.js"] = (function () {
@@ -250,7 +250,7 @@
       order.forEach((i) => { out[i][axis] = Math.round(at); at += out[i][size] + gap; });
       return out;
     }
-    return { "GRID": GRID, "MAX_H": MAX_H, "DEFAULT_MIN_SPAN": DEFAULT_MIN_SPAN, "clampSpan": clampSpan, "clampHeight": clampHeight, "hideRefused": hideRefused, "sizeText": sizeText, "rowsFromPixels": rowsFromPixels, "snap": snap, "clampRect": clampRect, "overlaps": overlaps, "settle": settle, "bounds": bounds, "ALIGN_EDGES": ALIGN_EDGES, "alignRects": alignRects, "distributeRects": distributeRects };
+    return { GRID, MAX_H, DEFAULT_MIN_SPAN, clampSpan, clampHeight, hideRefused, sizeText, rowsFromPixels, snap, clampRect, overlaps, settle, bounds, ALIGN_EDGES, alignRects, distributeRects };
   })();
   /* ---- src/drishti_layout-flow.js ---- */
   __m["src/drishti_layout-flow.js"] = (function () {
@@ -296,14 +296,14 @@
       if (m.classList.contains('dd-drop-line')) { m.remove(); } else { m.classList.remove('dd-drop-on'); }
       canvas.dropMark = null;
     }
-    return { "flowHit": flowHit, "showFlowDrop": showFlowDrop, "clearFlowDrop": clearFlowDrop };
+    return { flowHit, showFlowDrop, clearFlowDrop };
   })();
   /* ---- src/drishti_layout-canvas.js ---- */
   __m["src/drishti_layout-canvas.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus, announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h, trackPointer = __lib("drishti-kernel").trackPointer;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, h = __i.h, trackPointer = __i.trackPointer;
     var designerKeys = __m["src/drishti_keymap.js"].designerKeys;
     var snap = __m["src/drishti_layout-rules.js"].snap;
-    var flowHit = __m["src/drishti_layout-flow.js"].flowHit, showFlowDrop = __m["src/drishti_layout-flow.js"].showFlowDrop, clearFlowDrop = __m["src/drishti_layout-flow.js"].clearFlowDrop;
+    var __i = __m["src/drishti_layout-flow.js"], flowHit = __i.flowHit, showFlowDrop = __i.showFlowDrop, clearFlowDrop = __i.clearFlowDrop;
     class LayoutCanvas {
       constructor(el, o) {
         if (!o || !o.model || !o.selection) { throw new Error('a layout canvas needs a model and a selection'); }
@@ -593,11 +593,11 @@
       }
       destroy() { this.offs.forEach((f) => f()); this.offs = []; this.events.clear(); }
     }
-    return { "LayoutCanvas": LayoutCanvas };
+    return { LayoutCanvas };
   })();
   /* ---- src/drishti_palette.js ---- */
   __m["src/drishti_palette.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus, announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, h = __i.h;
     var searchWords = __lib("drishti-values").searchWords;
     function entryAttrs(attrs) {
       const out = {};
@@ -698,11 +698,11 @@
         this.events.emit('add', { entry: en, payload: this.payload(en) });
       }
     }
-    return { "entryAttrs": entryAttrs, "searchPalette": searchPalette, "paletteGroups": paletteGroups, "Palette": Palette };
+    return { entryAttrs, searchPalette, paletteGroups, Palette };
   })();
   /* ---- src/drishti_inspector.js ---- */
   __m["src/drishti_inspector.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus, h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, h = __i.h;
     var Form = __lib("drishti-inputs-forms").Form;
     function commonValues(objs) {
       const out = {}, mixed = [];
@@ -778,7 +778,7 @@
       }
       problems() { return this.form ? this.form.validate().errors : {}; }
     }
-    return { "commonValues": commonValues, "sharedSchema": sharedSchema, "Inspector": Inspector };
+    return { commonValues, sharedSchema, Inspector };
   })();
   /* ---- src/drishti_yaml-read.js ---- */
   __m["src/drishti_yaml-read.js"] = (function () {
@@ -1047,7 +1047,7 @@
       }
       return res;
     }
-    return { "yamlUnquote": yamlUnquote, "parseYamlTree": parseYamlTree, "yamlGet": yamlGet, "yamlPlain": yamlPlain, "yamlChain": yamlChain, "yamlContext": yamlContext };
+    return { yamlUnquote, parseYamlTree, yamlGet, yamlPlain, yamlChain, yamlContext };
   })();
   /* ---- src/drishti_yaml-write.js ---- */
   __m["src/drishti_yaml-write.js"] = (function () {
@@ -1262,15 +1262,15 @@
       if (to > from) { splice(d, target, 0, block); splice(d, a.from, a.to - a.from + 1, []); } else { splice(d, a.from, a.to - a.from + 1, []); splice(d, target, 0, block); }
       return { text: closeDoc(d) };
     }
-    return { "yamlScalar": yamlScalar, "dumpYaml": dumpYaml, "yamlRanges": yamlRanges, "pathAtLine": pathAtLine, "setKeyText": setKeyText, "setKey": setKey, "removeKey": removeKey, "insertItemText": insertItemText, "insertItem": insertItem, "removeItem": removeItem, "moveItem": moveItem };
+    return { yamlScalar, dumpYaml, yamlRanges, pathAtLine, setKeyText, setKey, removeKey, insertItemText, insertItem, removeItem, moveItem };
   })();
   /* ---- src/drishti_yaml-pane.js ---- */
   __m["src/drishti_yaml-pane.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus, announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, h = __i.h;
     var debounce = __lib("drishti-inputs-core").debounce;
     var CodeEditor = __lib("drishti-inputs-code").CodeEditor;
-    var parseYamlTree = __m["src/drishti_yaml-read.js"].parseYamlTree, yamlPlain = __m["src/drishti_yaml-read.js"].yamlPlain;
-    var dumpYaml = __m["src/drishti_yaml-write.js"].dumpYaml, yamlRanges = __m["src/drishti_yaml-write.js"].yamlRanges, pathAtLine = __m["src/drishti_yaml-write.js"].pathAtLine;
+    var __i = __m["src/drishti_yaml-read.js"], parseYamlTree = __i.parseYamlTree, yamlPlain = __i.yamlPlain;
+    var __i = __m["src/drishti_yaml-write.js"], dumpYaml = __i.dumpYaml, yamlRanges = __i.yamlRanges, pathAtLine = __i.pathAtLine;
     function readYaml(text) {
       const tree = parseYamlTree(text), problems = [];
       (tree.tabs || []).forEach((n) => problems.push({ line: n + 1, message: 'line ' + (n + 1) + ' is indented with a tab: YAML allows only spaces' }));
@@ -1369,11 +1369,11 @@
       refresh() { this.editor.refresh(); }
       destroy() { if (this.off) { this.off(); } this.readSoon.cancel(); this.editor.destroy(); this.events.clear(); }
     }
-    return { "readYaml": readYaml, "YamlPane": YamlPane };
+    return { readYaml, YamlPane };
   })();
   /* ---- src/drishti_shell-parts.js ---- */
   __m["src/drishti_shell-parts.js"] = (function () {
-    var h = __lib("drishti-kernel").h, drishtiUrl = __lib("drishti-kernel").url;
+    var __i = __lib("drishti-kernel"), h = __i.h, drishtiUrl = __i.url;
     var Select = __lib("drishti-inputs-core").Select;
     var entryAttrs = __m["src/drishti_palette.js"].entryAttrs;
     function actionElement(doc, a, emit) {
@@ -1468,12 +1468,12 @@
         t.count.classList.toggle('dd-bad', !!bad);
       }
     }
-    return { "actionElement": actionElement, "layoutPick": layoutPick, "drawObjectGroups": drawObjectGroups, "DocTabs": DocTabs, "Dock": Dock };
+    return { actionElement, layoutPick, drawObjectGroups, DocTabs, Dock };
   })();
   /* ---- src/drishti_shell.js ---- */
   __m["src/drishti_shell.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus, announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, openDialog = __lib("drishti-kernel").openDialog, closeDialog = __lib("drishti-kernel").closeDialog, drishtiUrl = __lib("drishti-kernel").url;
-    var actionElement = __m["src/drishti_shell-parts.js"].actionElement, drawObjectGroups = __m["src/drishti_shell-parts.js"].drawObjectGroups, layoutPick = __m["src/drishti_shell-parts.js"].layoutPick, DocTabs = __m["src/drishti_shell-parts.js"].DocTabs, Dock = __m["src/drishti_shell-parts.js"].Dock;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, h = __i.h, buttonEl = __i.buttonEl, openDialog = __i.openDialog, closeDialog = __i.closeDialog, drishtiUrl = __i.url;
+    var __i = __m["src/drishti_shell-parts.js"], actionElement = __i.actionElement, drawObjectGroups = __i.drawObjectGroups, layoutPick = __i.layoutPick, DocTabs = __i.DocTabs, Dock = __i.Dock;
     const SHELL_ACTIONS = Object.freeze([
       { id: 'validate', label: 'Validate', title: 'Check the definition now (Ctrl+Enter)' },
       { id: 'preview', label: 'Preview', title: 'Read the preview again' },
@@ -1765,7 +1765,7 @@
         this.dialog('Propose ' + name + ' for review', h(doc, 'div', { cls: 'dd-form' }, [h(doc, 'p', { cls: 'dd-small', text: 'A second person approves it before it goes live; you may not approve your own proposal.' }), note, h(doc, 'p', {}, [go])]));
       }
     }
-    return { "SHELL_ACTIONS": SHELL_ACTIONS, "SHELL_MODES": SHELL_MODES, "statusWords": statusWords, "SHELL_LAYOUTS": SHELL_LAYOUTS, "SHELL_FKEYS": SHELL_FKEYS, "DesignerShell": DesignerShell };
+    return { SHELL_ACTIONS, SHELL_MODES, statusWords, SHELL_LAYOUTS, SHELL_FKEYS, DesignerShell };
   })();
   /* ---- src/drishti_designer-element.js ---- */
   __m["src/drishti_designer-element.js"] = (function () {
@@ -1789,11 +1789,11 @@
         });
       });
     }
-    return { "DESIGNER_ELEMENTS": DESIGNER_ELEMENTS, "defineDesignerElements": defineDesignerElements };
+    return { DESIGNER_ELEMENTS, defineDesignerElements };
   })();
   /* ---- src/drishti_format-schema.js ---- */
   __m["src/drishti_format-schema.js"] = (function () {
-    var need = __lib("drishti-kernel").need, h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), need = __i.need, h = __i.h;
     var defineWidget = __lib("drishti-inputs-forms").defineWidget;
     const JSON_CONTROLS = ['json', 'vega-spec', 'series-colours'];
     const RULE_CONTROLS = ['rules', 'conditional'];
@@ -1897,7 +1897,7 @@
       return out;
     }
     defineWidget(RULES_WIDGET, rulesWidget);
-    return { "RULES_WIDGET": RULES_WIDGET, "formatSections": formatSections, "formatValues": formatValues, "formatChange": formatChange };
+    return { RULES_WIDGET, formatSections, formatValues, formatChange };
   })();
   /* ---- src/drishti_selection.js ---- */
   __m["src/drishti_selection.js"] = (function () {
@@ -1925,13 +1925,13 @@
       prune(exists) { const keep = this.ids.filter(exists); if (keep.length !== this.ids.length) { this.set(keep, 'prune'); } }
       clear() { this.set([]); }
     }
-    return { "Selection": Selection };
+    return { Selection };
   })();
   /* ---- src/drishti_layout-model.js ---- */
   __m["src/drishti_layout-model.js"] = (function () {
     var EventBus = __lib("drishti-kernel").EventBus;
     var CommandStack = __m["src/drishti_commands.js"].CommandStack;
-    var clampRect = __m["src/drishti_layout-rules.js"].clampRect, settleRects = __m["src/drishti_layout-rules.js"].settle, alignRects = __m["src/drishti_layout-rules.js"].alignRects, distributeRects = __m["src/drishti_layout-rules.js"].distributeRects, clampSpan = __m["src/drishti_layout-rules.js"].clampSpan, clampHeight = __m["src/drishti_layout-rules.js"].clampHeight, bounds = __m["src/drishti_layout-rules.js"].bounds;
+    var __i = __m["src/drishti_layout-rules.js"], clampRect = __i.clampRect, settleRects = __i.settle, alignRects = __i.alignRects, distributeRects = __i.distributeRects, clampSpan = __i.clampSpan, clampHeight = __i.clampHeight, bounds = __i.bounds;
     const copy = (x) => JSON.parse(JSON.stringify(x));
     class LayoutModel {
       constructor(o) {
@@ -2167,7 +2167,7 @@
       }
       toJSON() { return copy(this.state); }
     }
-    return { "LayoutModel": LayoutModel };
+    return { LayoutModel };
   })();
   /* ---- src/drishti_pointer.js ---- */
   __m["src/drishti_pointer.js"] = (function () {
@@ -2256,11 +2256,11 @@
       list.addEventListener('pointerdown', down);
       return () => list.removeEventListener('pointerdown', down);
     }
-    return { "DragHub": DragHub, "sortableList": sortableList };
+    return { DragHub, sortableList };
   })();
   /* ---- src/drishti_yaml-assist.js ---- */
   __m["src/drishti_yaml-assist.js"] = (function () {
-    var parseYamlTree = __m["src/drishti_yaml-read.js"].parseYamlTree, yamlContext = __m["src/drishti_yaml-read.js"].yamlContext, yamlChain = __m["src/drishti_yaml-read.js"].yamlChain, yamlGet = __m["src/drishti_yaml-read.js"].yamlGet;
+    var __i = __m["src/drishti_yaml-read.js"], parseYamlTree = __i.parseYamlTree, yamlContext = __i.yamlContext, yamlChain = __i.yamlChain, yamlGet = __i.yamlGet;
     const BASE_KEYS = ['id', 'kind', 'title', 'description', 'key', 'code', 'area', 'span', 'height', 'infer', 'columns', 'body'];
     const RACHANA_FUNCTION_ARGS = Object.freeze( {
       abs: ['number'], coalesce: ['a', 'b', '…'], contains: ['textOrList', 'value'], first: ['list'], fmt: ['value', "'format'"],
@@ -2480,7 +2480,7 @@
       if (c.mode === 'value' && c.key) { const vn = schema.child(c.node, c.key); return vn ? { title: name(c.key), text: schema.describe(vn, c.key, c.kind, schema.isSwitched(c.node)) || 'No description.' } : null; }
       return null;
     }
-    return { "RACHANA_FUNCTION_ARGS": RACHANA_FUNCTION_ARGS, "RACHANA_FUNCTION_HELP": RACHANA_FUNCTION_HELP, "YamlSchema": YamlSchema, "yamlPlace": yamlPlace, "yamlCompletions": yamlCompletions, "yamlCheck": yamlCheck, "yamlHelp": yamlHelp };
+    return { RACHANA_FUNCTION_ARGS, RACHANA_FUNCTION_HELP, YamlSchema, yamlPlace, yamlCompletions, yamlCheck, yamlHelp };
   })();
   /* ---- src/drishti_pane-layout.js ---- */
   __m["src/drishti_pane-layout.js"] = (function () {
@@ -2514,19 +2514,19 @@
       const i = ring.indexOf(current), d = dir < 0 ? -1 : 1;
       return ring[i < 0 ? (d > 0 ? 0 : ring.length - 1) : (i + d + ring.length) % ring.length];
     }
-    return { "PANE_IDS": PANE_IDS, "PANE_ARRANGEMENTS": PANE_ARRANGEMENTS, "PANE_DEFAULT": PANE_DEFAULT, "PANE_BREAKPOINTS": PANE_BREAKPOINTS, "PANE_PHONE_ORDER": PANE_PHONE_ORDER, "paneSize": paneSize, "layoutFor": layoutFor, "nextPane": nextPane };
+    return { PANE_IDS, PANE_ARRANGEMENTS, PANE_DEFAULT, PANE_BREAKPOINTS, PANE_PHONE_ORDER, paneSize, layoutFor, nextPane };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var defineDesignerElements = __m["src/drishti_designer-element.js"].defineDesignerElements;
-    var parseYamlTree = __m["src/drishti_yaml-read.js"].parseYamlTree, yamlGet = __m["src/drishti_yaml-read.js"].yamlGet, yamlPlain = __m["src/drishti_yaml-read.js"].yamlPlain, yamlChain = __m["src/drishti_yaml-read.js"].yamlChain, yamlContext = __m["src/drishti_yaml-read.js"].yamlContext, yamlUnquote = __m["src/drishti_yaml-read.js"].yamlUnquote;
+    var __i = __m["src/drishti_yaml-read.js"], parseYamlTree = __i.parseYamlTree, yamlGet = __i.yamlGet, yamlPlain = __i.yamlPlain, yamlChain = __i.yamlChain, yamlContext = __i.yamlContext, yamlUnquote = __i.yamlUnquote;
     function install(root) {
       if (!root) { return; }
       const D = root.Drishti = root.Drishti || {};
       D.yaml = { parse: parseYamlTree, context: yamlContext, chain: yamlChain, get: yamlGet, plain: yamlPlain, unquote: yamlUnquote };
       if (root.document && root.customElements) { defineDesignerElements(root.customElements, root); }
     }
-    return { "install": install, "CommandStack": __m["src/drishti_commands.js"].CommandStack, "SnapshotHistory": __m["src/drishti_commands.js"].SnapshotHistory, "Selection": __m["src/drishti_selection.js"].Selection, "GRID": __m["src/drishti_layout-rules.js"].GRID, "MAX_H": __m["src/drishti_layout-rules.js"].MAX_H, "DEFAULT_MIN_SPAN": __m["src/drishti_layout-rules.js"].DEFAULT_MIN_SPAN, "clampSpan": __m["src/drishti_layout-rules.js"].clampSpan, "clampHeight": __m["src/drishti_layout-rules.js"].clampHeight, "hideRefused": __m["src/drishti_layout-rules.js"].hideRefused, "sizeText": __m["src/drishti_layout-rules.js"].sizeText, "rowsFromPixels": __m["src/drishti_layout-rules.js"].rowsFromPixels, "snap": __m["src/drishti_layout-rules.js"].snap, "clampRect": __m["src/drishti_layout-rules.js"].clampRect, "overlaps": __m["src/drishti_layout-rules.js"].overlaps, "settle": __m["src/drishti_layout-rules.js"].settle, "bounds": __m["src/drishti_layout-rules.js"].bounds, "ALIGN_EDGES": __m["src/drishti_layout-rules.js"].ALIGN_EDGES, "alignRects": __m["src/drishti_layout-rules.js"].alignRects, "distributeRects": __m["src/drishti_layout-rules.js"].distributeRects, "LayoutModel": __m["src/drishti_layout-model.js"].LayoutModel, "KEY_SCHEMES": __m["src/drishti_keymap.js"].KEY_SCHEMES, "designerBindings": __m["src/drishti_keymap.js"].designerBindings, "designerKeys": __m["src/drishti_keymap.js"].designerKeys, "keyHelp": __m["src/drishti_keymap.js"].keyHelp, "DragHub": __m["src/drishti_pointer.js"].DragHub, "sortableList": __m["src/drishti_pointer.js"].sortableList, "flowHit": __m["src/drishti_layout-flow.js"].flowHit, "showFlowDrop": __m["src/drishti_layout-flow.js"].showFlowDrop, "clearFlowDrop": __m["src/drishti_layout-flow.js"].clearFlowDrop, "LayoutCanvas": __m["src/drishti_layout-canvas.js"].LayoutCanvas, "clamp": __lib("drishti-kernel").clamp, "searchPalette": __m["src/drishti_palette.js"].searchPalette, "paletteGroups": __m["src/drishti_palette.js"].paletteGroups, "entryAttrs": __m["src/drishti_palette.js"].entryAttrs, "Palette": __m["src/drishti_palette.js"].Palette, "commonValues": __m["src/drishti_inspector.js"].commonValues, "sharedSchema": __m["src/drishti_inspector.js"].sharedSchema, "Inspector": __m["src/drishti_inspector.js"].Inspector, "formatSections": __m["src/drishti_format-schema.js"].formatSections, "formatValues": __m["src/drishti_format-schema.js"].formatValues, "formatChange": __m["src/drishti_format-schema.js"].formatChange, "flattenTree": __lib("drishti-tree-core").flattenTree, "findNode": __lib("drishti-tree-core").findNode, "isWithin": __lib("drishti-tree-core").isWithin, "moveNode": __lib("drishti-tree-core").moveNode, "Outline": __lib("drishti-tree-core").TreeOutline, "yamlUnquote": __m["src/drishti_yaml-read.js"].yamlUnquote, "parseYamlTree": __m["src/drishti_yaml-read.js"].parseYamlTree, "yamlGet": __m["src/drishti_yaml-read.js"].yamlGet, "yamlPlain": __m["src/drishti_yaml-read.js"].yamlPlain, "yamlChain": __m["src/drishti_yaml-read.js"].yamlChain, "yamlContext": __m["src/drishti_yaml-read.js"].yamlContext, "yamlScalar": __m["src/drishti_yaml-write.js"].yamlScalar, "dumpYaml": __m["src/drishti_yaml-write.js"].dumpYaml, "yamlRanges": __m["src/drishti_yaml-write.js"].yamlRanges, "pathAtLine": __m["src/drishti_yaml-write.js"].pathAtLine, "setKey": __m["src/drishti_yaml-write.js"].setKey, "setKeyText": __m["src/drishti_yaml-write.js"].setKeyText, "removeKey": __m["src/drishti_yaml-write.js"].removeKey, "insertItem": __m["src/drishti_yaml-write.js"].insertItem, "insertItemText": __m["src/drishti_yaml-write.js"].insertItemText, "removeItem": __m["src/drishti_yaml-write.js"].removeItem, "moveItem": __m["src/drishti_yaml-write.js"].moveItem, "RACHANA_FUNCTION_ARGS": __m["src/drishti_yaml-assist.js"].RACHANA_FUNCTION_ARGS, "RACHANA_FUNCTION_HELP": __m["src/drishti_yaml-assist.js"].RACHANA_FUNCTION_HELP, "YamlSchema": __m["src/drishti_yaml-assist.js"].YamlSchema, "yamlPlace": __m["src/drishti_yaml-assist.js"].yamlPlace, "yamlCompletions": __m["src/drishti_yaml-assist.js"].yamlCompletions, "yamlCheck": __m["src/drishti_yaml-assist.js"].yamlCheck, "yamlHelp": __m["src/drishti_yaml-assist.js"].yamlHelp, "readYaml": __m["src/drishti_yaml-pane.js"].readYaml, "YamlPane": __m["src/drishti_yaml-pane.js"].YamlPane, "SHELL_ACTIONS": __m["src/drishti_shell.js"].SHELL_ACTIONS, "SHELL_MODES": __m["src/drishti_shell.js"].SHELL_MODES, "SHELL_LAYOUTS": __m["src/drishti_shell.js"].SHELL_LAYOUTS, "SHELL_FKEYS": __m["src/drishti_shell.js"].SHELL_FKEYS, "statusWords": __m["src/drishti_shell.js"].statusWords, "DesignerShell": __m["src/drishti_shell.js"].DesignerShell, "PANE_IDS": __m["src/drishti_pane-layout.js"].PANE_IDS, "PANE_ARRANGEMENTS": __m["src/drishti_pane-layout.js"].PANE_ARRANGEMENTS, "PANE_DEFAULT": __m["src/drishti_pane-layout.js"].PANE_DEFAULT, "PANE_BREAKPOINTS": __m["src/drishti_pane-layout.js"].PANE_BREAKPOINTS, "PANE_PHONE_ORDER": __m["src/drishti_pane-layout.js"].PANE_PHONE_ORDER, "paneSize": __m["src/drishti_pane-layout.js"].paneSize, "layoutFor": __m["src/drishti_pane-layout.js"].layoutFor, "nextPane": __m["src/drishti_pane-layout.js"].nextPane, "DESIGNER_ELEMENTS": __m["src/drishti_designer-element.js"].DESIGNER_ELEMENTS, "defineDesignerElements": __m["src/drishti_designer-element.js"].defineDesignerElements };
+    return { install, "CommandStack": __m["src/drishti_commands.js"].CommandStack, "SnapshotHistory": __m["src/drishti_commands.js"].SnapshotHistory, "Selection": __m["src/drishti_selection.js"].Selection, "GRID": __m["src/drishti_layout-rules.js"].GRID, "MAX_H": __m["src/drishti_layout-rules.js"].MAX_H, "DEFAULT_MIN_SPAN": __m["src/drishti_layout-rules.js"].DEFAULT_MIN_SPAN, "clampSpan": __m["src/drishti_layout-rules.js"].clampSpan, "clampHeight": __m["src/drishti_layout-rules.js"].clampHeight, "hideRefused": __m["src/drishti_layout-rules.js"].hideRefused, "sizeText": __m["src/drishti_layout-rules.js"].sizeText, "rowsFromPixels": __m["src/drishti_layout-rules.js"].rowsFromPixels, "snap": __m["src/drishti_layout-rules.js"].snap, "clampRect": __m["src/drishti_layout-rules.js"].clampRect, "overlaps": __m["src/drishti_layout-rules.js"].overlaps, "settle": __m["src/drishti_layout-rules.js"].settle, "bounds": __m["src/drishti_layout-rules.js"].bounds, "ALIGN_EDGES": __m["src/drishti_layout-rules.js"].ALIGN_EDGES, "alignRects": __m["src/drishti_layout-rules.js"].alignRects, "distributeRects": __m["src/drishti_layout-rules.js"].distributeRects, "LayoutModel": __m["src/drishti_layout-model.js"].LayoutModel, "KEY_SCHEMES": __m["src/drishti_keymap.js"].KEY_SCHEMES, "designerBindings": __m["src/drishti_keymap.js"].designerBindings, "designerKeys": __m["src/drishti_keymap.js"].designerKeys, "keyHelp": __m["src/drishti_keymap.js"].keyHelp, "DragHub": __m["src/drishti_pointer.js"].DragHub, "sortableList": __m["src/drishti_pointer.js"].sortableList, "flowHit": __m["src/drishti_layout-flow.js"].flowHit, "showFlowDrop": __m["src/drishti_layout-flow.js"].showFlowDrop, "clearFlowDrop": __m["src/drishti_layout-flow.js"].clearFlowDrop, "LayoutCanvas": __m["src/drishti_layout-canvas.js"].LayoutCanvas, "clamp": __lib("drishti-kernel").clamp, "searchPalette": __m["src/drishti_palette.js"].searchPalette, "paletteGroups": __m["src/drishti_palette.js"].paletteGroups, "entryAttrs": __m["src/drishti_palette.js"].entryAttrs, "Palette": __m["src/drishti_palette.js"].Palette, "commonValues": __m["src/drishti_inspector.js"].commonValues, "sharedSchema": __m["src/drishti_inspector.js"].sharedSchema, "Inspector": __m["src/drishti_inspector.js"].Inspector, "formatSections": __m["src/drishti_format-schema.js"].formatSections, "formatValues": __m["src/drishti_format-schema.js"].formatValues, "formatChange": __m["src/drishti_format-schema.js"].formatChange, "flattenTree": __lib("drishti-tree-core").flattenTree, "findNode": __lib("drishti-tree-core").findNode, "isWithin": __lib("drishti-tree-core").isWithin, "moveNode": __lib("drishti-tree-core").moveNode, "Outline": __lib("drishti-tree-core").TreeOutline, "yamlUnquote": __m["src/drishti_yaml-read.js"].yamlUnquote, "parseYamlTree": __m["src/drishti_yaml-read.js"].parseYamlTree, "yamlGet": __m["src/drishti_yaml-read.js"].yamlGet, "yamlPlain": __m["src/drishti_yaml-read.js"].yamlPlain, "yamlChain": __m["src/drishti_yaml-read.js"].yamlChain, "yamlContext": __m["src/drishti_yaml-read.js"].yamlContext, "yamlScalar": __m["src/drishti_yaml-write.js"].yamlScalar, "dumpYaml": __m["src/drishti_yaml-write.js"].dumpYaml, "yamlRanges": __m["src/drishti_yaml-write.js"].yamlRanges, "pathAtLine": __m["src/drishti_yaml-write.js"].pathAtLine, "setKey": __m["src/drishti_yaml-write.js"].setKey, "setKeyText": __m["src/drishti_yaml-write.js"].setKeyText, "removeKey": __m["src/drishti_yaml-write.js"].removeKey, "insertItem": __m["src/drishti_yaml-write.js"].insertItem, "insertItemText": __m["src/drishti_yaml-write.js"].insertItemText, "removeItem": __m["src/drishti_yaml-write.js"].removeItem, "moveItem": __m["src/drishti_yaml-write.js"].moveItem, "RACHANA_FUNCTION_ARGS": __m["src/drishti_yaml-assist.js"].RACHANA_FUNCTION_ARGS, "RACHANA_FUNCTION_HELP": __m["src/drishti_yaml-assist.js"].RACHANA_FUNCTION_HELP, "YamlSchema": __m["src/drishti_yaml-assist.js"].YamlSchema, "yamlPlace": __m["src/drishti_yaml-assist.js"].yamlPlace, "yamlCompletions": __m["src/drishti_yaml-assist.js"].yamlCompletions, "yamlCheck": __m["src/drishti_yaml-assist.js"].yamlCheck, "yamlHelp": __m["src/drishti_yaml-assist.js"].yamlHelp, "readYaml": __m["src/drishti_yaml-pane.js"].readYaml, "YamlPane": __m["src/drishti_yaml-pane.js"].YamlPane, "SHELL_ACTIONS": __m["src/drishti_shell.js"].SHELL_ACTIONS, "SHELL_MODES": __m["src/drishti_shell.js"].SHELL_MODES, "SHELL_LAYOUTS": __m["src/drishti_shell.js"].SHELL_LAYOUTS, "SHELL_FKEYS": __m["src/drishti_shell.js"].SHELL_FKEYS, "statusWords": __m["src/drishti_shell.js"].statusWords, "DesignerShell": __m["src/drishti_shell.js"].DesignerShell, "PANE_IDS": __m["src/drishti_pane-layout.js"].PANE_IDS, "PANE_ARRANGEMENTS": __m["src/drishti_pane-layout.js"].PANE_ARRANGEMENTS, "PANE_DEFAULT": __m["src/drishti_pane-layout.js"].PANE_DEFAULT, "PANE_BREAKPOINTS": __m["src/drishti_pane-layout.js"].PANE_BREAKPOINTS, "PANE_PHONE_ORDER": __m["src/drishti_pane-layout.js"].PANE_PHONE_ORDER, "paneSize": __m["src/drishti_pane-layout.js"].paneSize, "layoutFor": __m["src/drishti_pane-layout.js"].layoutFor, "nextPane": __m["src/drishti_pane-layout.js"].nextPane, "DESIGNER_ELEMENTS": __m["src/drishti_designer-element.js"].DESIGNER_ELEMENTS, "defineDesignerElements": __m["src/drishti_designer-element.js"].defineDesignerElements };
   })();
   return Object.freeze(Object.assign({ library: "drishti-designer", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

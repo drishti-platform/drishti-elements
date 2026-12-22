@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_series.js ---- */
   __m["src/drishti_series.js"] = (function () {
-    var isMasked = __lib("drishti-values").isMasked, ISO_DATE = __lib("drishti-values").ISO_DATE;
+    var __i = __lib("drishti-values"), isMasked = __i.isMasked, ISO_DATE = __i.ISO_DATE;
     const DAY = 86400000;
     const ISO = ISO_DATE;
     const masked = isMasked;   // the server's mask: a masked value is never copied
@@ -59,7 +59,7 @@
       for (let k = 0; k < count; k++) { const v = values[k % n]; out.push(masked(v) ? null : v); }
       return { kind: 'copy', values: out };
     }
-    return { "series": series };
+    return { series };
   })();
   /* ---- src/drishti_fill.js ---- */
   __m["src/drishti_fill.js"] = (function () {
@@ -109,11 +109,11 @@
       const w = writes(model, lines, 'copy');
       return commit(model, w.cells, w.skipped);
     }
-    return { "fillWords": fillWords, "fillRange": fillRange, "fillCopy": fillCopy };
+    return { fillWords, fillRange, fillCopy };
   })();
   /* ---- src/drishti_fill-ui.js ---- */
   __m["src/drishti_fill-ui.js"] = (function () {
-    var fillRange = __m["src/drishti_fill.js"].fillRange, fillCopy = __m["src/drishti_fill.js"].fillCopy, fillWords = __m["src/drishti_fill.js"].fillWords;
+    var __i = __m["src/drishti_fill.js"], fillRange = __i.fillRange, fillCopy = __i.fillCopy, fillWords = __i.fillWords;
     function rangeOf(m) {
       const g = m.selection.ranges[m.selection.ranges.length - 1], f = m.navigator.focus;
       if (g) { return { r1: Math.min(g.r1, g.r2), r2: Math.max(g.r1, g.r2), c1: Math.min(g.c1, g.c2), c2: Math.max(g.c1, g.c2) }; }
@@ -201,14 +201,14 @@
       later();
       return { place: place, handle: handle };
     }
-    return { "dragTarget": dragTarget, "attach": attach };
+    return { dragTarget, attach };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var provide = __lib("drishti-kernel").provide;
     var series = __m["src/drishti_series.js"].series;
-    var fillRange = __m["src/drishti_fill.js"].fillRange, fillCopy = __m["src/drishti_fill.js"].fillCopy;
-    var attach = __m["src/drishti_fill-ui.js"].attach, dragTarget = __m["src/drishti_fill-ui.js"].dragTarget;
+    var __i = __m["src/drishti_fill.js"], fillRange = __i.fillRange, fillCopy = __i.fillCopy;
+    var __i = __m["src/drishti_fill-ui.js"], attach = __i.attach, dragTarget = __i.dragTarget;
     provide('grid.fill', 'fill', Object.freeze({ series: series, fillRange: fillRange, fillCopy: fillCopy, attach: attach, dragTarget: dragTarget }));
     return { "series": __m["src/drishti_series.js"].series, "fillRange": __m["src/drishti_fill.js"].fillRange, "fillCopy": __m["src/drishti_fill.js"].fillCopy, "attach": __m["src/drishti_fill-ui.js"].attach, "dragTarget": __m["src/drishti_fill-ui.js"].dragTarget };
   })();

@@ -320,7 +320,7 @@
     function scanResize(root) { need().scan(root); }
     function resizeHandle(el, opts) { return need().handle(el, opts); }
     function resetResize(key) { need().reset(key); }
-    return { "installResize": installResize, "scanResize": scanResize, "resizeHandle": resizeHandle, "resetResize": resetResize };
+    return { installResize, scanResize, resizeHandle, resetResize };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
@@ -328,7 +328,7 @@
     function install(root) {
       if (root.document && root.requestAnimationFrame) { installResize(root); }
     }
-    return { "install": install, "installResize": __m["src/drishti_resize.js"].installResize, "scanResize": __m["src/drishti_resize.js"].scanResize, "resizeHandle": __m["src/drishti_resize.js"].resizeHandle, "resetResize": __m["src/drishti_resize.js"].resetResize };
+    return { install, "installResize": __m["src/drishti_resize.js"].installResize, "scanResize": __m["src/drishti_resize.js"].scanResize, "resizeHandle": __m["src/drishti_resize.js"].resizeHandle, "resetResize": __m["src/drishti_resize.js"].resetResize };
   })();
   return Object.freeze(Object.assign({ library: "drishti-resize", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

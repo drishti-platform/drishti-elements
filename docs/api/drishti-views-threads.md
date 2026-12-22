@@ -18,7 +18,7 @@
 
 Threaded discussion over a dataset
 
-Bundle `elements/drishti-views-threads/drishti_views_threads.js`, global `Drishti.elements.views_threads`, declarations `elements/drishti-views-threads/drishti-views-threads.d.ts`; layer 4, stability stable, since 3.7.0, bundle 29,876 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-threads/drishti_views_threads.js`, global `Drishti.elements.views_threads`, declarations `elements/drishti-views-threads/drishti-views-threads.d.ts`; layer 4, stability stable, since 3.7.0, bundle 29,308 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

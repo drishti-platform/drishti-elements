@@ -37,13 +37,13 @@
   var __m = {};
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var h = __lib("drishti-kernel").h, provide = __lib("drishti-kernel").provide;
+    var __i = __lib("drishti-kernel"), h = __i.h, provide = __i.provide;
     function statusPill(doc, text, tone) {
       const t = ['ok', 'warn', 'bad', 'info'].indexOf(tone) >= 0 ? tone : 'info';
       return h(doc, 'span', { cls: 'extra-pill extra-pill-' + t, attrs: { role: 'status' }, text: String(text) + ' (' + t + ')' });
     }
     provide('extra.badge', 'status-pill', statusPill);
-    return { "statusPill": statusPill };
+    return { statusPill };
   })();
   return Object.freeze(Object.assign({ library: "drishti-extra", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

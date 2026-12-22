@@ -18,7 +18,7 @@
 
 Geography with no chart: the projections (Equal Earth, Albers, a fitted conic), the world's continents and sub-regions, the loader of the vendored Natural Earth shapes (the world and every country's first-level regions, read on demand) and the map helper a view's map panels draw with
 
-Bundle `elements/drishti-maps/drishti_maps.js`, global `Drishti.elements.maps`, declarations `elements/drishti-maps/drishti-maps.d.ts`; layer 4, stability stable, since 3.7.0, bundle 50,659 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-maps/drishti_maps.js`, global `Drishti.elements.maps`, declarations `elements/drishti-maps/drishti-maps.d.ts`; layer 4, stability stable, since 3.7.0, bundle 50,149 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

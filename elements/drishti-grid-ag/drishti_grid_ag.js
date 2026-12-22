@@ -178,11 +178,11 @@
       });
       return out;
     }
-    return { "AG_MAPPING": AG_MAPPING, "AG_NOT_COVERED": AG_NOT_COVERED, "AG_GRID_OPTIONS": AG_GRID_OPTIONS, "AG_COLUMN_KEYS": AG_COLUMN_KEYS, "AG_UNSUPPORTED": AG_UNSUPPORTED, "AG_NO_OP": AG_NO_OP, "AG_EVENTS": AG_EVENTS, "agFilterToDrishti": agFilterToDrishti, "drishtiFilterToAg": drishtiFilterToAg, "translateFilterModel": translateFilterModel };
+    return { AG_MAPPING, AG_NOT_COVERED, AG_GRID_OPTIONS, AG_COLUMN_KEYS, AG_UNSUPPORTED, AG_NO_OP, AG_EVENTS, agFilterToDrishti, drishtiFilterToAg, translateFilterModel };
   })();
   /* ---- src/drishti_grid-ag-server.js ---- */
   __m["src/drishti_grid-ag-server.js"] = (function () {
-    var SEP = __lib("drishti-grid-model").SEP, PivotState = __lib("drishti-grid-model").PivotState;
+    var __i = __lib("drishti-grid-model"), SEP = __i.SEP, PivotState = __i.PivotState;
     var parseMeasure = __lib("drishti-grid-model").parseMeasure;
     var translateFilterModel = __m["src/drishti_grid-ag-map.js"].translateFilterModel;
     function colObj(ctx, id, aggFunc) {
@@ -359,13 +359,13 @@
       const measures = vals.map((v, i) => ({ index: i, id: view.values[i].measure, label: v.label, kind: v.server ? 'server' : 'mergeable', plainSum: false, exact: true, server: v.server }));
       return { measures: measures, rowDimensions: view.rows, columnDimensions: view.columns, rows: rows, columns: cols, cells: cells, pending: [], computedBy: 'server', notes: [] };
     }
-    return { "callGetRows": callGetRows, "agRequest": agRequest, "agDatasource": agDatasource, "parseResultField": parseResultField, "agServerPivot": agServerPivot };
+    return { callGetRows, agRequest, agDatasource, parseResultField, agServerPivot };
   })();
   /* ---- src/drishti_grid-ag.js ---- */
   __m["src/drishti_grid-ag.js"] = (function () {
     var registerAggFunc = __lib("drishti-grid-model").registerAggFunc;
-    var AG_GRID_OPTIONS = __m["src/drishti_grid-ag-map.js"].AG_GRID_OPTIONS, AG_COLUMN_KEYS = __m["src/drishti_grid-ag-map.js"].AG_COLUMN_KEYS, AG_UNSUPPORTED = __m["src/drishti_grid-ag-map.js"].AG_UNSUPPORTED, AG_NO_OP = __m["src/drishti_grid-ag-map.js"].AG_NO_OP, AG_EVENTS = __m["src/drishti_grid-ag-map.js"].AG_EVENTS, translateFilterModel = __m["src/drishti_grid-ag-map.js"].translateFilterModel;
-    var agDatasource = __m["src/drishti_grid-ag-server.js"].agDatasource, agServerPivot = __m["src/drishti_grid-ag-server.js"].agServerPivot;
+    var __i = __m["src/drishti_grid-ag-map.js"], AG_GRID_OPTIONS = __i.AG_GRID_OPTIONS, AG_COLUMN_KEYS = __i.AG_COLUMN_KEYS, AG_UNSUPPORTED = __i.AG_UNSUPPORTED, AG_NO_OP = __i.AG_NO_OP, AG_EVENTS = __i.AG_EVENTS, translateFilterModel = __i.translateFilterModel;
+    var __i = __m["src/drishti_grid-ag-server.js"], agDatasource = __i.agDatasource, agServerPivot = __i.agServerPivot;
     const AG_GROUP_COLUMN = '__group';
     const BUILT_IN = ['sum', 'min', 'max', 'count', 'avg', 'first', 'last'];
     let seq = 0;
@@ -589,7 +589,7 @@
         aggNames: ctx.aggNames, registered: Array.from(ctx.registered), report: report, pivotMode: !!go.pivotMode, quickFilter: go.quickFilterText || '', setApi: (api) => { ctx.api = api; },
         filterModel: (model, typeOf2) => translateFilterModel(model, true, typeOf2, (w) => report.add('filterModel', 'partial', w)) };
     }
-    return { "AG_GROUP_COLUMN": AG_GROUP_COLUMN, "AgReport": AgReport, "agAggFunc": agAggFunc, "translateAgOptions": translateAgOptions };
+    return { AG_GROUP_COLUMN, AgReport, agAggFunc, translateAgOptions };
   })();
   /* ---- src/drishti_grid-ag-events.js ---- */
   __m["src/drishti_grid-ag-events.js"] = (function () {
@@ -796,7 +796,7 @@
         a.remove();
       }
     }
-    return { "AgEvents": AgEvents };
+    return { AgEvents };
   })();
   /* ---- src/drishti_grid-ag-columns.js ---- */
   __m["src/drishti_grid-ag-columns.js"] = (function () {
@@ -859,7 +859,7 @@
       }
       purgeServerSideCache() { this.refreshServerSide({ purge: true }); }
     }
-    return { "AgColumnsApi": AgColumnsApi };
+    return { AgColumnsApi };
   })();
   /* ---- src/drishti_grid-ag-api.js ---- */
   __m["src/drishti_grid-ag-api.js"] = (function () {
@@ -867,7 +867,7 @@
     var Grid = __lib("drishti-grid-view").Grid;
     var XLSX_TYPE = __lib("drishti-grid-model").XLSX_TYPE;
     var unregisterAggFunc = __lib("drishti-grid-model").unregisterAggFunc;
-    var translateAgOptions = __m["src/drishti_grid-ag.js"].translateAgOptions, AgReport = __m["src/drishti_grid-ag.js"].AgReport;
+    var __i = __m["src/drishti_grid-ag.js"], translateAgOptions = __i.translateAgOptions, AgReport = __i.AgReport;
     var agDatasource = __m["src/drishti_grid-ag-server.js"].agDatasource;
     var AgEvents = __m["src/drishti_grid-ag-events.js"].AgEvents;
     var AgColumnsApi = __m["src/drishti_grid-ag-columns.js"].AgColumnsApi;
@@ -985,7 +985,7 @@
       isDestroyed() { return this.destroyed; }
     }
     function createGridFromAgOptions(el, gridOptions, o) { return new AgGridApi(el, gridOptions, o); }
-    return { "AgGridApi": AgGridApi, "createGridFromAgOptions": createGridFromAgOptions };
+    return { AgGridApi, createGridFromAgOptions };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

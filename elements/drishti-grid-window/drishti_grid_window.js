@@ -106,11 +106,11 @@
       create: (o, columns) => new WindowRowModel({ columns: columns, rows: o.rows || [], clientAggregation: o.clientAggregation, groupDefaultExpanded: o.groupDefaultExpanded, groupFooters: o.groupFooters, groupFooterLabel: o.groupFooterLabel,
         windowKey: o.windowKey, windowVersion: o.windowVersion, windowRow: o.windowRow, windowTotal: o.windowTotal, windowSeq: o.windowSeq })
     }, { replace: true });
-    return { "mergeWindow": mergeWindow, "windowIdsOf": windowIdsOf, "WindowRowModel": WindowRowModel };
+    return { mergeWindow, windowIdsOf, WindowRowModel };
   })();
   /* ---- src/drishti_paged-rows.js ---- */
   __m["src/drishti_paged-rows.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus, announce = __lib("drishti-kernel").announce, buttonEl = __lib("drishti-kernel").buttonEl, provide = __lib("drishti-kernel").provide;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, buttonEl = __i.buttonEl, provide = __i.provide;
     var formatCount = __lib("drishti-values").formatCount;
     var rowModelFor = __lib("drishti-grid-model").rowModelFor;
     const SIZES = [25, 50, 100, 250, 1000];
@@ -229,7 +229,7 @@
         return pagedModel(rowModelFor(rest, columns), o.pagination === true ? {} : o.pagination);
       }
     }, { replace: true });
-    return { "PagedRowModel": PagedRowModel, "pagedModel": pagedModel };
+    return { PagedRowModel, pagedModel };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

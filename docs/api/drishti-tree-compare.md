@@ -18,7 +18,7 @@
 
 Run compare: two span waterfalls aligned by a matching the host gives (or by id), on one shared axis and window, with change tones, a changes-only filter, previous and next change, the deltas of duration and figures, and the table of pairs (a part of the tree family, loaded when a page compares two runs)
 
-Bundle `elements/drishti-tree-compare/drishti_tree_compare.js`, global `Drishti.elements.tree_compare`, declarations `elements/drishti-tree-compare/drishti-tree-compare.d.ts`; layer 5, stability stable, since 4.0.0, bundle 34,318 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-tree-compare/drishti_tree_compare.js`, global `Drishti.elements.tree_compare`, declarations `elements/drishti-tree-compare/drishti-tree-compare.d.ts`; layer 5, stability stable, since 4.0.0, bundle 33,957 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

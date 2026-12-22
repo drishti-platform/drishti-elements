@@ -18,7 +18,7 @@
 
 The server-side row model, second form: blocks held as frame slices, full and partial level stores, select-all carried as all-except, block transactions and members() asked of the source
 
-Bundle `elements/drishti-grid-server/drishti_grid_server.js`, global `Drishti.elements.grid_server`, declarations `elements/drishti-grid-server/drishti-grid-server.d.ts`; layer 3, stability stable, since 3.8.0, bundle 16,950 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-server/drishti_grid_server.js`, global `Drishti.elements.grid_server`, declarations `elements/drishti-grid-server/drishti-grid-server.d.ts`; layer 3, stability stable, since 3.8.0, bundle 16,905 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

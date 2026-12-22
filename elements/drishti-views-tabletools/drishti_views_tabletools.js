@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_tabletools-menu.js ---- */
   __m["src/drishti_tabletools-menu.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
     var say = __lib("drishti-views-core").say;
     function headMenu(view, col, opener) {
       const ctx = view.ctx, doc = ctx.doc, m = ctx.messages;
@@ -85,13 +85,13 @@
       const lefts = pinned.map((c) => { const at = x; x += c.offsetWidth; return at; });
       rows.forEach((tr) => { Array.prototype.forEach.call(tr.cells, (c) => { if (!c.classList.contains('dv-pin')) { return; } const i = Array.prototype.indexOf.call(tr.querySelectorAll('.dv-pin'), c); c.style.left = (lefts[i] || 0) + 'px'; }); });
     }
-    return { "headMenu": headMenu, "freeze": freeze };
+    return { headMenu, freeze };
   })();
   /* ---- src/drishti_tabletools-pivot.js ---- */
   __m["src/drishti_tabletools-pivot.js"] = (function () {
     var h = __lib("drishti-kernel").h;
     var formatCount = __lib("drishti-values").formatCount;
-    var say = __lib("drishti-views-core").say, drawCell = __lib("drishti-views-core").drawCell, clickable = __lib("drishti-views-core").clickable, tbtn = __lib("drishti-views-core").tbtn;
+    var __i = __lib("drishti-views-core"), say = __i.say, drawCell = __i.drawCell, clickable = __i.clickable, tbtn = __i.tbtn;
     var list = __lib("drishti-kernel").asList;
     class PivotView {
       constructor(body, panel, ctx) {
@@ -249,12 +249,12 @@
       dispose() { this.box.remove(); }
     }
     const pivot = (body, panel, ctx) => new PivotView(body, panel, ctx);
-    return { "pivot": pivot };
+    return { pivot };
   })();
   /* ---- src/drishti_tabletools-tree.js ---- */
   __m["src/drishti_tabletools-tree.js"] = (function () {
     var h = __lib("drishti-kernel").h;
-    var drawCell = __lib("drishti-views-core").drawCell, toneClass = __lib("drishti-views-core").toneClass;
+    var __i = __lib("drishti-views-core"), drawCell = __i.drawCell, toneClass = __i.toneClass;
     var cellLabel = __lib("drishti-views-kinds").cellLabel;
     var list = __lib("drishti-kernel").asList;
     function readTree(panel, ctx) {
@@ -295,7 +295,7 @@
         return { update(p) { latest = p; draw(); }, dispose() { gone = true; if (tp) { tp.destroy(); } box.remove(); } };
       });
     }
-    return { "readTree": readTree, "treeTable": treeTable };
+    return { readTree, treeTable };
   })();
   /* ---- src/drishti_tabletools.js ---- */
   __m["src/drishti_tabletools.js"] = (function () {

@@ -37,9 +37,9 @@
   var __m = {};
   /* ---- src/drishti_server-blocks.js ---- */
   __m["src/drishti_server-blocks.js"] = (function () {
-    var ServerRowModel = __lib("drishti-grid-model").ServerRowModel, SEP = __lib("drishti-grid-model").SEP;
+    var __i = __lib("drishti-grid-model"), ServerRowModel = __i.ServerRowModel, SEP = __i.SEP;
     var fromJson = __lib("drishti-data-core").fromJson;
-    var rowFilter = __lib("drishti-values").rowFilter, compareRows = __lib("drishti-values").compareRows;
+    var __i = __lib("drishti-values"), rowFilter = __i.rowFilter, compareRows = __i.compareRows;
     var provide = __lib("drishti-kernel").provide;
     const MAX_BLOCK = 5000;
     const FRAMES = new WeakMap();           // a block's rows array to the frame it is the views of
@@ -263,7 +263,7 @@
       create: (o) => new BlockServerRowModel({ datasource: o.datasource, blockSize: o.blockSize, maxBlocks: o.maxBlocks, fullBelow: o.fullBelow, isServerSideGroup: o.isServerSideGroup,
         getServerSideGroupKey: o.getServerSideGroupKey, treeData: o.treeData, groupDefaultExpanded: o.groupDefaultExpanded, getRowId: o.getRowId })
     });
-    return { "BlockServerRowModel": BlockServerRowModel };
+    return { BlockServerRowModel };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

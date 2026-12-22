@@ -18,7 +18,7 @@
 
 The AG-UI codec for drishti-events and a turn view: AG-UI's events (run, step, text message, tool call, state snapshot and delta, custom, error) decoded from JSON or a server-sent-events stream, encoded again, and mapped to messages on a topic with no replay; a reducer that keeps one turn (text per message, tool calls, the state object with JSON Patch applied only to it, provisional until the host commits the journal step, resumed from the last committed step after a reconnect); a feed for the threads component's streaming API; and the turn view (a part of the events family, loaded when a page shows an agent's turn)
 
-Bundle `elements/drishti-events-agui/drishti_events_agui.js`, global `Drishti.elements.events_agui`, declarations `elements/drishti-events-agui/drishti-events-agui.d.ts`; layer 3, stability stable, since 4.0.0, bundle 42,829 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-events-agui/drishti_events_agui.js`, global `Drishti.elements.events_agui`, declarations `elements/drishti-events-agui/drishti-events-agui.d.ts`; layer 3, stability stable, since 4.0.0, bundle 42,355 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

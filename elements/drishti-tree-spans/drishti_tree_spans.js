@@ -223,14 +223,14 @@
         return { head: ['Span', 'Kind', 'Start', 'End', 'Duration', 'Status', 'After', 'Markers'].concat(this.measures.map((m) => m.label + (m.additive === false ? ' ◆' : ''))), rows: rows };
       }
     }
-    return { "SPAN_MODES": SPAN_MODES, "SPAN_TONES": SPAN_TONES, "spanTime": spanTime, "axisTicks": axisTicks, "SpansModel": SpansModel };
+    return { SPAN_MODES, SPAN_TONES, spanTime, axisTicks, SpansModel };
   })();
   /* ---- src/drishti_spans-view.js ---- */
   __m["src/drishti_spans-view.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, announce = __lib("drishti-kernel").announce, EventBus = __lib("drishti-kernel").EventBus;
-    var formatDuration = __lib("drishti-values").formatDuration, isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip, maskText = __lib("drishti-values").maskText;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce, EventBus = __i.EventBus;
+    var __i = __lib("drishti-values"), formatDuration = __i.formatDuration, isMasked = __i.isMasked, maskChip = __i.maskChip, maskText = __i.maskText;
     var DENSITIES = __lib("drishti-visual").DENSITIES;
-    var SpansModel = __m["src/drishti_spans-model.js"].SpansModel, SPAN_MODES = __m["src/drishti_spans-model.js"].SPAN_MODES, axisTicks = __m["src/drishti_spans-model.js"].axisTicks;
+    var __i = __m["src/drishti_spans-model.js"], SpansModel = __i.SpansModel, SPAN_MODES = __i.SPAN_MODES, axisTicks = __i.axisTicks;
     var svg = __lib("drishti-tree-core").svg;
     const SPANS_EVENTS = Object.freeze(['select', 'openChanged', 'modeChanged', 'windowChanged', 'cutChanged']);
     const MODE_NAMES = { tree: 'Trace', gantt: 'Gantt', timeline: 'Timeline' };
@@ -519,7 +519,7 @@
         this.host.textContent = '';
       }
     }
-    return { "SPANS_EVENTS": SPANS_EVENTS, "SPAN_ROW_HEIGHTS": SPAN_ROW_HEIGHTS, "drawSpanBar": drawSpanBar, "Spans": Spans };
+    return { SPANS_EVENTS, SPAN_ROW_HEIGHTS, drawSpanBar, Spans };
   })();
   /* ---- src/drishti_spans-element.js ---- */
   __m["src/drishti_spans-element.js"] = (function () {
@@ -555,13 +555,13 @@
       reg.define(SPANS_ELEMENT, DrishtiSpansElement);
       return true;
     }
-    return { "SPANS_ELEMENT": SPANS_ELEMENT, "defineSpansElement": defineSpansElement };
+    return { SPANS_ELEMENT, defineSpansElement };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var defineSpansElement = __m["src/drishti_spans-element.js"].defineSpansElement;
     function install(root) { if (root && root.document && root.customElements) { defineSpansElement(root.customElements, root); } }
-    return { "install": install, "SPAN_MODES": __m["src/drishti_spans-model.js"].SPAN_MODES, "SPAN_TONES": __m["src/drishti_spans-model.js"].SPAN_TONES, "SpansModel": __m["src/drishti_spans-model.js"].SpansModel, "spanTime": __m["src/drishti_spans-model.js"].spanTime, "axisTicks": __m["src/drishti_spans-model.js"].axisTicks, "SPANS_EVENTS": __m["src/drishti_spans-view.js"].SPANS_EVENTS, "Spans": __m["src/drishti_spans-view.js"].Spans, "drawSpanBar": __m["src/drishti_spans-view.js"].drawSpanBar, "SPAN_ROW_HEIGHTS": __m["src/drishti_spans-view.js"].SPAN_ROW_HEIGHTS, "SPANS_ELEMENT": __m["src/drishti_spans-element.js"].SPANS_ELEMENT, "defineSpansElement": __m["src/drishti_spans-element.js"].defineSpansElement };
+    return { install, "SPAN_MODES": __m["src/drishti_spans-model.js"].SPAN_MODES, "SPAN_TONES": __m["src/drishti_spans-model.js"].SPAN_TONES, "SpansModel": __m["src/drishti_spans-model.js"].SpansModel, "spanTime": __m["src/drishti_spans-model.js"].spanTime, "axisTicks": __m["src/drishti_spans-model.js"].axisTicks, "SPANS_EVENTS": __m["src/drishti_spans-view.js"].SPANS_EVENTS, "Spans": __m["src/drishti_spans-view.js"].Spans, "drawSpanBar": __m["src/drishti_spans-view.js"].drawSpanBar, "SPAN_ROW_HEIGHTS": __m["src/drishti_spans-view.js"].SPAN_ROW_HEIGHTS, "SPANS_ELEMENT": __m["src/drishti_spans-element.js"].SPANS_ELEMENT, "defineSpansElement": __m["src/drishti_spans-element.js"].defineSpansElement };
   })();
   return Object.freeze(Object.assign({ library: "drishti-tree-spans", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

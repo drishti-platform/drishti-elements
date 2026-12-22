@@ -37,8 +37,8 @@
   var __m = {};
   /* ---- src/drishti_chart-vega.js ---- */
   __m["src/drishti_chart-vega.js"] = (function () {
-    var compileCondition = __lib("drishti-chart-core").compileCondition, rowsOf = __lib("drishti-chart-core").rowsOf, num = __lib("drishti-chart-core").num, chartIn = __lib("drishti-chart-core").chartIn;
-    var reduceValues = __lib("drishti-values").aggregate, aggFunc = __lib("drishti-values").aggFunc;
+    var __i = __lib("drishti-chart-core"), compileCondition = __i.compileCondition, rowsOf = __i.rowsOf, num = __i.num, chartIn = __i.chartIn;
+    var __i = __lib("drishti-values"), reduceValues = __i.aggregate, aggFunc = __i.aggFunc;
     const AGG_NAME = { mean: 'avg', average: 'avg' };
     const median = (a) => { if (!a.length) { return null; } const s = a.slice().sort((x, y) => x - y), m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
     const agg = (name, values) => (name === 'median' ? median(values) : reduceValues(values, aggFunc(AGG_NAME[name] || name) ? AGG_NAME[name] || name : 'sum'));
@@ -289,7 +289,7 @@
       }
       return { chart: chartIn(host, t.spec, o), refused: null, unsupported: [], spec: t.spec };
     }
-    return { "vegaLiteAlternative": vegaLiteAlternative, "vegaLiteRefusal": vegaLiteRefusal, "colourTone": colourTone, "d3Format": d3Format, "fromVegaLite": fromVegaLite, "vegaLiteIn": vegaLiteIn };
+    return { vegaLiteAlternative, vegaLiteRefusal, colourTone, d3Format, fromVegaLite, vegaLiteIn };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

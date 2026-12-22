@@ -38,9 +38,9 @@
   /* ---- src/drishti_graph-tables.js ---- */
   __m["src/drishti_graph-tables.js"] = (function () {
     var h = __lib("drishti-kernel").h;
-    var Grid = __lib("drishti-grid-view").Grid, VIEW_EVENTS = __lib("drishti-grid-view").VIEW_EVENTS;
+    var __i = __lib("drishti-grid-view"), Grid = __i.Grid, VIEW_EVENTS = __i.VIEW_EVENTS;
     var GRID_EVENTS = __lib("drishti-grid-model").GRID_EVENTS;
-    var nodeColumns = __lib("drishti-graph-core").nodeColumns, adjacencyRows = __lib("drishti-graph-core").adjacencyRows;
+    var __i = __lib("drishti-graph-core"), nodeColumns = __i.nodeColumns, adjacencyRows = __i.adjacencyRows;
     const EDGE_COLUMNS = [{ field: 'from', header: 'From', width: 200 }, { field: 'to', header: 'To', width: 200 }, { field: 'label', header: 'Label', width: 140 },
       { field: 'type', header: 'Type', width: 130 }, { field: 'weight', header: 'Weight', type: 'number', format: 'compact', width: 100 }, { field: 'count', header: 'Links', type: 'number', format: 'integer', width: 70 }];
     const CHANGE_COLUMNS = [{ field: 'what', header: 'What', width: 70 }, { field: 'label', header: 'Item', width: 280 }, { field: 'id', header: 'Id', width: 160 }, { field: 'change', header: 'Change', width: 90 }, { field: 'fields', header: 'Fields', width: 220 }];
@@ -143,7 +143,7 @@
       setDensity(d) { this.grid.setDensity(d); if (this.adj) { this.adj.setDensity(d); } }
       destroy() { this.offs.forEach((f) => f()); this.grid.destroy(); if (this.adj) { this.adj.destroy(); } }
     }
-    return { "GraphTables": GraphTables };
+    return { GraphTables };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

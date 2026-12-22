@@ -86,7 +86,7 @@
       if (col && col.kind !== 'grand' && col.kind !== 'others' && col.coords) { Object.keys(col.coords).forEach((d) => { out[d] = col.coords[d]; }); }
       return out;
     }
-    return { "PIVOT_CHART_KINDS": PIVOT_CHART_KINDS, "pivotMembers": pivotMembers, "pivotChartSpec": pivotChartSpec, "markFilters": markFilters };
+    return { PIVOT_CHART_KINDS, pivotMembers, pivotChartSpec, markFilters };
   })();
   /* ---- src/drishti_range-chart.js ---- */
   __m["src/drishti_range-chart.js"] = (function () {
@@ -114,15 +114,15 @@
       table.title = 'Range ' + table.columns[0] + (table.columns.length > 1 ? ' to ' + table.columns[table.columns.length - 1] : '');
       return Object.assign(tableChartSpec(table, choice), { table: table });
     }
-    return { "RANGE_CHART_ROWS": RANGE_CHART_ROWS, "lastRange": lastRange, "rangeTable": rangeTable, "rangeChartSpec": rangeChartSpec };
+    return { RANGE_CHART_ROWS, lastRange, rangeTable, rangeChartSpec };
   })();
   /* ---- src/drishti_chart-dock.js ---- */
   __m["src/drishti_chart-dock.js"] = (function () {
     var h = __lib("drishti-kernel").h;
     var button = __lib("drishti-inputs-core").button;
-    var Chart = __lib("drishti-chart-core").Chart, TABLE_CHART_KINDS = __lib("drishti-chart-core").TABLE_CHART_KINDS;
-    var PIVOT_CHART_KINDS = __m["src/drishti_pivot-chart.js"].PIVOT_CHART_KINDS, pivotChartSpec = __m["src/drishti_pivot-chart.js"].pivotChartSpec, markFilters = __m["src/drishti_pivot-chart.js"].markFilters;
-    var lastRange = __m["src/drishti_range-chart.js"].lastRange, rangeChartSpec = __m["src/drishti_range-chart.js"].rangeChartSpec;
+    var __i = __lib("drishti-chart-core"), Chart = __i.Chart, TABLE_CHART_KINDS = __i.TABLE_CHART_KINDS;
+    var __i = __m["src/drishti_pivot-chart.js"], PIVOT_CHART_KINDS = __i.PIVOT_CHART_KINDS, pivotChartSpec = __i.pivotChartSpec, markFilters = __i.markFilters;
+    var __i = __m["src/drishti_range-chart.js"], lastRange = __i.lastRange, rangeChartSpec = __i.rangeChartSpec;
     let seq = 0;
     const WORDS = { bar: 'Bars', line: 'Line', area: 'Area', pie: 'Pie', scatter: 'Scatter' };
     class GridCharts {
@@ -276,14 +276,14 @@
         this.grid.host.dispatchEvent(new this.doc.defaultView.CustomEvent('dgc-closed', { bubbles: true }));
       }
     }
-    return { "GridCharts": GridCharts };
+    return { GridCharts };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var provide = __lib("drishti-kernel").provide;
     var GridCharts = __m["src/drishti_chart-dock.js"].GridCharts;
-    var PIVOT_CHART_KINDS = __m["src/drishti_pivot-chart.js"].PIVOT_CHART_KINDS, pivotMembers = __m["src/drishti_pivot-chart.js"].pivotMembers, pivotChartSpec = __m["src/drishti_pivot-chart.js"].pivotChartSpec, markFilters = __m["src/drishti_pivot-chart.js"].markFilters;
-    var RANGE_CHART_ROWS = __m["src/drishti_range-chart.js"].RANGE_CHART_ROWS, lastRange = __m["src/drishti_range-chart.js"].lastRange, rangeTable = __m["src/drishti_range-chart.js"].rangeTable, rangeChartSpec = __m["src/drishti_range-chart.js"].rangeChartSpec;
+    var __i = __m["src/drishti_pivot-chart.js"], PIVOT_CHART_KINDS = __i.PIVOT_CHART_KINDS, pivotMembers = __i.pivotMembers, pivotChartSpec = __i.pivotChartSpec, markFilters = __i.markFilters;
+    var __i = __m["src/drishti_range-chart.js"], RANGE_CHART_ROWS = __i.RANGE_CHART_ROWS, lastRange = __i.lastRange, rangeTable = __i.rangeTable, rangeChartSpec = __i.rangeChartSpec;
     function attach(grid, options) {
       const o = Object.assign({}, options === true ? {} : options);
       const c = grid.charts = new GridCharts(grid, o);
@@ -291,7 +291,7 @@
       return c;
     }
     provide('grid.charts', 'charts', Object.freeze({ attach: attach, GridCharts: GridCharts, pivotChartSpec: pivotChartSpec, rangeChartSpec: rangeChartSpec }));
-    return { "attach": attach, "GridCharts": __m["src/drishti_chart-dock.js"].GridCharts, "PIVOT_CHART_KINDS": __m["src/drishti_pivot-chart.js"].PIVOT_CHART_KINDS, "pivotMembers": __m["src/drishti_pivot-chart.js"].pivotMembers, "pivotChartSpec": __m["src/drishti_pivot-chart.js"].pivotChartSpec, "markFilters": __m["src/drishti_pivot-chart.js"].markFilters, "RANGE_CHART_ROWS": __m["src/drishti_range-chart.js"].RANGE_CHART_ROWS, "lastRange": __m["src/drishti_range-chart.js"].lastRange, "rangeTable": __m["src/drishti_range-chart.js"].rangeTable, "rangeChartSpec": __m["src/drishti_range-chart.js"].rangeChartSpec };
+    return { attach, "GridCharts": __m["src/drishti_chart-dock.js"].GridCharts, "PIVOT_CHART_KINDS": __m["src/drishti_pivot-chart.js"].PIVOT_CHART_KINDS, "pivotMembers": __m["src/drishti_pivot-chart.js"].pivotMembers, "pivotChartSpec": __m["src/drishti_pivot-chart.js"].pivotChartSpec, "markFilters": __m["src/drishti_pivot-chart.js"].markFilters, "RANGE_CHART_ROWS": __m["src/drishti_range-chart.js"].RANGE_CHART_ROWS, "lastRange": __m["src/drishti_range-chart.js"].lastRange, "rangeTable": __m["src/drishti_range-chart.js"].rangeTable, "rangeChartSpec": __m["src/drishti_range-chart.js"].rangeChartSpec };
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-charts", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

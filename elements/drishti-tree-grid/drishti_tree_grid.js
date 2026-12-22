@@ -40,7 +40,7 @@
     var h = __lib("drishti-kernel").h;
     var toneColour = __lib("drishti-visual").toneColour;
     var Grid = __lib("drishti-grid-view").Grid;
-    var statusTone = __lib("drishti-tree-core").statusTone, nodeStatus = __lib("drishti-tree-core").nodeStatus;
+    var __i = __lib("drishti-tree-core"), statusTone = __i.statusTone, nodeStatus = __i.nodeStatus;
     const LABEL = '__label';
     const WAIT = '\u0000wait:';
     function gridRows(model, o) {
@@ -191,15 +191,15 @@
       if (typeof k === 'function') { c.cellClass = (v, row) => (row && row.__wait ? null : k(v, row)); }
       return c;
     }
-    return { "gridRows": gridRows, "TreeGrid": TreeGrid };
+    return { gridRows, TreeGrid };
   })();
   /* ---- src/drishti_tree-panel.js ---- */
   __m["src/drishti_tree-panel.js"] = (function () {
-    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce;
     var visualTheme = __lib("drishti-visual").visualTheme;
-    var textSortKey = __lib("drishti-values").textSortKey, searchWords = __lib("drishti-values").searchWords;
+    var __i = __lib("drishti-values"), textSortKey = __i.textSortKey, searchWords = __i.searchWords;
     var Grid = __lib("drishti-grid-view").Grid;
-    var HierarchyModel = __lib("drishti-tree-core").HierarchyModel, drawOrg = __lib("drishti-tree-core").drawOrg, keyMove = __lib("drishti-tree-core").keyMove;
+    var __i = __lib("drishti-tree-core"), HierarchyModel = __i.HierarchyModel, drawOrg = __i.drawOrg, keyMove = __i.keyMove;
     const PANEL_MODES = Object.freeze(['grid', 'org']);
     const NAMES = { grid: 'Tree grid', org: 'Org chart' };
     const SEP = '\u001f';
@@ -421,7 +421,7 @@
       const q = address ? address.read(pid) : null;
       return q ? { q: q } : undefined;
     }
-    return { "PANEL_MODES": PANEL_MODES, "readTableTree": readTableTree, "isChain": isChain, "TreePanel": TreePanel, "treeTables": treeTables };
+    return { PANEL_MODES, readTableTree, isChain, TreePanel, treeTables };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

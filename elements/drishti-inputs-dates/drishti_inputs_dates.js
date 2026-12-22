@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_calendar.js ---- */
   __m["src/drishti_calendar.js"] = (function () {
-    var parseDate = __lib("drishti-values").parseDate, isoDate = __lib("drishti-values").isoDate, daysInMonth = __lib("drishti-values").daysInMonth, today = __lib("drishti-values").today;
+    var __i = __lib("drishti-values"), parseDate = __i.parseDate, isoDate = __i.isoDate, daysInMonth = __i.daysInMonth, today = __i.today;
     var pad = __lib("drishti-kernel").pad;
     const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
     const CALENDAR_RULES = Object.freeze({
@@ -246,15 +246,15 @@
       const months = unit === 'year' ? n * 12 : n, k = b.y * 12 + (b.m - 1) + months, y = Math.floor(k / 12), m = (k % 12) + 1;
       return iso(y, m, Math.min(b.d, daysInMonth(y, m)));
     }
-    return { "CALENDAR_RULES": CALENDAR_RULES, "easterSunday": easterSunday, "ruleDate": ruleDate, "HolidayCalendar": HolidayCalendar, "defineCalendar": defineCalendar, "calendar": calendar, "DATE_PRESETS": DATE_PRESETS, "resolvePreset": resolvePreset, "parseDateInput": parseDateInput, "monthGrid": monthGrid, "shiftDate": shiftDate };
+    return { CALENDAR_RULES, easterSunday, ruleDate, HolidayCalendar, defineCalendar, calendar, DATE_PRESETS, resolvePreset, parseDateInput, monthGrid, shiftDate };
   })();
   /* ---- src/drishti_date-picker.js ---- */
   __m["src/drishti_date-picker.js"] = (function () {
-    var formatDate = __lib("drishti-values").formatDate, isoDate = __lib("drishti-values").isoDate, parseDate = __lib("drishti-values").parseDate;
+    var __i = __lib("drishti-values"), formatDate = __i.formatDate, isoDate = __i.isoDate, parseDate = __i.parseDate;
     var announce = __lib("drishti-kernel").announce;
-    var calendar = __m["src/drishti_calendar.js"].calendar, monthGrid = __m["src/drishti_calendar.js"].monthGrid, parseDateInput = __m["src/drishti_calendar.js"].parseDateInput, shiftDate = __m["src/drishti_calendar.js"].shiftDate;
+    var __i = __m["src/drishti_calendar.js"], calendar = __i.calendar, monthGrid = __i.monthGrid, parseDateInput = __i.parseDateInput, shiftDate = __i.shiftDate;
     var provide = __lib("drishti-kernel").provide;
-    var InputBase = __lib("drishti-inputs-core").InputBase, Popover = __lib("drishti-inputs-core").Popover, uid = __lib("drishti-inputs-core").uid;
+    var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, Popover = __i.Popover, uid = __i.uid;
     var MONTH = __lib("drishti-values").MONTHS;
     const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
     class CalendarView {
@@ -469,15 +469,15 @@
       focus() { this.input.focus(); }
     }
     provide('inputs.widget', 'DatePicker', DatePicker);
-    return { "CalendarView": CalendarView, "DatePicker": DatePicker };
+    return { CalendarView, DatePicker };
   })();
   /* ---- src/drishti_date-range.js ---- */
   __m["src/drishti_date-range.js"] = (function () {
-    var formatDate = __lib("drishti-values").formatDate, formatDateRange = __lib("drishti-values").formatDateRange, isoDate = __lib("drishti-values").isoDate;
+    var __i = __lib("drishti-values"), formatDate = __i.formatDate, formatDateRange = __i.formatDateRange, isoDate = __i.isoDate;
     var announce = __lib("drishti-kernel").announce;
-    var calendar = __m["src/drishti_calendar.js"].calendar, DATE_PRESETS = __m["src/drishti_calendar.js"].DATE_PRESETS, resolvePreset = __m["src/drishti_calendar.js"].resolvePreset, parseDateInput = __m["src/drishti_calendar.js"].parseDateInput;
+    var __i = __m["src/drishti_calendar.js"], calendar = __i.calendar, DATE_PRESETS = __i.DATE_PRESETS, resolvePreset = __i.resolvePreset, parseDateInput = __i.parseDateInput;
     var CalendarView = __m["src/drishti_date-picker.js"].CalendarView;
-    var InputBase = __lib("drishti-inputs-core").InputBase, Popover = __lib("drishti-inputs-core").Popover;
+    var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, Popover = __i.Popover;
     class DateRangePicker extends InputBase {
       constructor(host, options) {
         super(host, options, 'di-range');
@@ -613,13 +613,13 @@
       }
       setAsOf(asOf) { this.asOf = isoDate(asOf); if (this.value.preset) { this.setValue({ preset: this.value.preset }, true); } }
     }
-    return { "DateRangePicker": DateRangePicker };
+    return { DateRangePicker };
   })();
   /* ---- src/drishti_time-picker.js ---- */
   __m["src/drishti_time-picker.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce, pad = __lib("drishti-kernel").pad;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, pad = __i.pad;
     var isoDate = __lib("drishti-values").isoDate;
-    var InputBase = __lib("drishti-inputs-core").InputBase, Listbox = __lib("drishti-inputs-core").Listbox, Popover = __lib("drishti-inputs-core").Popover, uid = __lib("drishti-inputs-core").uid;
+    var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, Listbox = __i.Listbox, Popover = __i.Popover, uid = __i.uid;
     var DatePicker = __m["src/drishti_date-picker.js"].DatePicker;
     function parseTime(text) {
       const t = String(text === undefined || text === null ? '' : text).trim().toLowerCase().replace(/\s+/g, ' ');
@@ -745,18 +745,18 @@
       focus() { this.date.focus(); }
       destroy() { this.date.destroy(); this.time.destroy(); super.destroy(); }
     }
-    return { "parseTime": parseTime, "parseDateTime": parseDateTime, "timeSlots": timeSlots, "TimePicker": TimePicker, "DateTimePicker": DateTimePicker };
+    return { parseTime, parseDateTime, timeSlots, TimePicker, DateTimePicker };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var registerInputElements = __lib("drishti-inputs-core").registerInputElements, installInputElements = __lib("drishti-inputs-core").installInputElements;
+    var __i = __lib("drishti-inputs-core"), registerInputElements = __i.registerInputElements, installInputElements = __i.installInputElements;
     var DatePicker = __m["src/drishti_date-picker.js"].DatePicker;
     var DateRangePicker = __m["src/drishti_date-range.js"].DateRangePicker;
-    var TimePicker = __m["src/drishti_time-picker.js"].TimePicker, DateTimePicker = __m["src/drishti_time-picker.js"].DateTimePicker;
+    var __i = __m["src/drishti_time-picker.js"], TimePicker = __i.TimePicker, DateTimePicker = __i.DateTimePicker;
     const OWN = registerInputElements({ 'drishti-date': DatePicker, 'drishti-date-range': DateRangePicker, 'drishti-time': TimePicker, 'drishti-datetime': DateTimePicker },
       { always: ['drishti-date'] });
     function install(root) { installInputElements(root, OWN); }
-    return { "install": install, "CALENDAR_RULES": __m["src/drishti_calendar.js"].CALENDAR_RULES, "easterSunday": __m["src/drishti_calendar.js"].easterSunday, "ruleDate": __m["src/drishti_calendar.js"].ruleDate, "HolidayCalendar": __m["src/drishti_calendar.js"].HolidayCalendar, "defineCalendar": __m["src/drishti_calendar.js"].defineCalendar, "calendar": __m["src/drishti_calendar.js"].calendar, "DATE_PRESETS": __m["src/drishti_calendar.js"].DATE_PRESETS, "resolvePreset": __m["src/drishti_calendar.js"].resolvePreset, "parseDateInput": __m["src/drishti_calendar.js"].parseDateInput, "monthGrid": __m["src/drishti_calendar.js"].monthGrid, "shiftDate": __m["src/drishti_calendar.js"].shiftDate, "CalendarView": __m["src/drishti_date-picker.js"].CalendarView, "DatePicker": __m["src/drishti_date-picker.js"].DatePicker, "DateRangePicker": __m["src/drishti_date-range.js"].DateRangePicker, "parseTime": __m["src/drishti_time-picker.js"].parseTime, "parseDateTime": __m["src/drishti_time-picker.js"].parseDateTime, "timeSlots": __m["src/drishti_time-picker.js"].timeSlots, "TimePicker": __m["src/drishti_time-picker.js"].TimePicker, "DateTimePicker": __m["src/drishti_time-picker.js"].DateTimePicker };
+    return { install, "CALENDAR_RULES": __m["src/drishti_calendar.js"].CALENDAR_RULES, "easterSunday": __m["src/drishti_calendar.js"].easterSunday, "ruleDate": __m["src/drishti_calendar.js"].ruleDate, "HolidayCalendar": __m["src/drishti_calendar.js"].HolidayCalendar, "defineCalendar": __m["src/drishti_calendar.js"].defineCalendar, "calendar": __m["src/drishti_calendar.js"].calendar, "DATE_PRESETS": __m["src/drishti_calendar.js"].DATE_PRESETS, "resolvePreset": __m["src/drishti_calendar.js"].resolvePreset, "parseDateInput": __m["src/drishti_calendar.js"].parseDateInput, "monthGrid": __m["src/drishti_calendar.js"].monthGrid, "shiftDate": __m["src/drishti_calendar.js"].shiftDate, "CalendarView": __m["src/drishti_date-picker.js"].CalendarView, "DatePicker": __m["src/drishti_date-picker.js"].DatePicker, "DateRangePicker": __m["src/drishti_date-range.js"].DateRangePicker, "parseTime": __m["src/drishti_time-picker.js"].parseTime, "parseDateTime": __m["src/drishti_time-picker.js"].parseDateTime, "timeSlots": __m["src/drishti_time-picker.js"].timeSlots, "TimePicker": __m["src/drishti_time-picker.js"].TimePicker, "DateTimePicker": __m["src/drishti_time-picker.js"].DateTimePicker };
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-dates", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

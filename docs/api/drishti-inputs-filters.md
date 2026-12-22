@@ -18,7 +18,7 @@
 
 The filter bar, the query builder and the what-if controls
 
-Bundle `elements/drishti-inputs-filters/drishti_inputs_filters.js`, global `Drishti.elements.inputs_filters`, declarations `elements/drishti-inputs-filters/drishti-inputs-filters.d.ts`; layer 4, stability stable, since 3.7.0, bundle 28,504 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-filters/drishti_inputs_filters.js`, global `Drishti.elements.inputs_filters`, declarations `elements/drishti-inputs-filters/drishti-inputs-filters.d.ts`; layer 4, stability stable, since 3.7.0, bundle 28,143 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

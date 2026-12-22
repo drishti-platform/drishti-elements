@@ -37,8 +37,8 @@
   var __m = {};
   /* ---- src/drishti_inputs-dom.js ---- */
   __m["src/drishti_inputs-dom.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus, h = __lib("drishti-kernel").h, placeUnder = __lib("drishti-kernel").placeUnder;
-    var stateBlock = __lib("drishti-values").stateBlock, searchWords = __lib("drishti-values").searchWords;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, h = __i.h, placeUnder = __i.placeUnder;
+    var __i = __lib("drishti-values"), stateBlock = __i.stateBlock, searchWords = __i.searchWords;
     let seq = 0;
     function uid(prefix) { return 'di-' + prefix + '-' + (++seq); }
     function debounce(fn, ms) {
@@ -195,7 +195,7 @@
       });
       return scored.sort((a, b) => b.score - a.score || a.i - b.i).map((x) => x.it);
     }
-    return { "uid": uid, "debounce": debounce, "InputBase": InputBase, "Popover": Popover, "Listbox": Listbox, "normalizeOptions": normalizeOptions, "searchOptions": searchOptions };
+    return { uid, debounce, InputBase, Popover, Listbox, normalizeOptions, searchOptions };
   })();
   /* ---- src/drishti_button.js ---- */
   __m["src/drishti_button.js"] = (function () {
@@ -276,12 +276,12 @@
         if (fire && changed) { this.emit('change', { value: this.value }); }
       }
     }
-    return { "Button": Button, "button": button, "ButtonGroup": ButtonGroup };
+    return { Button, button, ButtonGroup };
   })();
   /* ---- src/drishti_combobox.js ---- */
   __m["src/drishti_combobox.js"] = (function () {
     var announce = __lib("drishti-kernel").announce;
-    var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Listbox = __m["src/drishti_inputs-dom.js"].Listbox, Popover = __m["src/drishti_inputs-dom.js"].Popover, normalizeOptions = __m["src/drishti_inputs-dom.js"].normalizeOptions, searchOptions = __m["src/drishti_inputs-dom.js"].searchOptions, uid = __m["src/drishti_inputs-dom.js"].uid;
+    var __i = __m["src/drishti_inputs-dom.js"], InputBase = __i.InputBase, Listbox = __i.Listbox, Popover = __i.Popover, normalizeOptions = __i.normalizeOptions, searchOptions = __i.searchOptions, uid = __i.uid;
     class TypeAhead {
       constructor(o) {
         const local = Array.isArray(o.source);
@@ -402,13 +402,13 @@
       focus() { this.input.focus(); }
       destroy() { this.ta.cancel(); super.destroy(); }
     }
-    return { "TypeAhead": TypeAhead, "Combobox": Combobox };
+    return { TypeAhead, Combobox };
   })();
   /* ---- src/drishti_field-picker.js ---- */
   __m["src/drishti_field-picker.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h;
-    var stateBlock = __lib("drishti-values").stateBlock, searchWords = __lib("drishti-values").searchWords;
-    var Popover = __m["src/drishti_inputs-dom.js"].Popover, uid = __m["src/drishti_inputs-dom.js"].uid;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, h = __i.h;
+    var __i = __lib("drishti-values"), stateBlock = __i.stateBlock, searchWords = __i.searchWords;
+    var __i = __m["src/drishti_inputs-dom.js"], Popover = __i.Popover, uid = __i.uid;
     class FieldPicker {
       constructor(doc, o) {
         this.doc = doc;
@@ -568,7 +568,7 @@
       delete attrs.text;
       return h(doc, tag, { cls: cls, text: text, attrs: attrs }, children);
     }
-    return { "FieldPicker": FieldPicker };
+    return { FieldPicker };
   })();
   /* ---- src/drishti_file-drop.js ---- */
   __m["src/drishti_file-drop.js"] = (function () {
@@ -731,7 +731,7 @@
         this.host.textContent = '';
       }
     }
-    return { "acceptedName": acceptedName, "FileDrop": FileDrop };
+    return { acceptedName, FileDrop };
   })();
   /* ---- src/drishti_tree.js ---- */
   __m["src/drishti_tree.js"] = (function () {
@@ -886,14 +886,14 @@
         return names.length <= max ? names.join(', ') : names.slice(0, max).join(', ') + ' and ' + (names.length - max) + ' more';
       }
     }
-    return { "TreeModel": TreeModel };
+    return { TreeModel };
   })();
   /* ---- src/drishti_tree-picker.js ---- */
   __m["src/drishti_tree-picker.js"] = (function () {
     var announce = __lib("drishti-kernel").announce;
     var stateBlock = __lib("drishti-values").stateBlock;
     var TreeModel = __m["src/drishti_tree.js"].TreeModel;
-    var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Popover = __m["src/drishti_inputs-dom.js"].Popover, debounce = __m["src/drishti_inputs-dom.js"].debounce, uid = __m["src/drishti_inputs-dom.js"].uid;
+    var __i = __m["src/drishti_inputs-dom.js"], InputBase = __i.InputBase, Popover = __i.Popover, debounce = __i.debounce, uid = __i.uid;
     class TreePicker extends InputBase {
       constructor(host, options) {
         super(host, options, 'di-tree-picker');
@@ -1034,12 +1034,12 @@
       setValue(ids) { this.model.setValue(ids); this.render(); }
       setNodes(nodes) { this.model.setNodes(nodes); this.render(); }
     }
-    return { "TreePicker": TreePicker };
+    return { TreePicker };
   })();
   /* ---- src/drishti_multiselect.js ---- */
   __m["src/drishti_multiselect.js"] = (function () {
     var announce = __lib("drishti-kernel").announce;
-    var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Listbox = __m["src/drishti_inputs-dom.js"].Listbox, Popover = __m["src/drishti_inputs-dom.js"].Popover, normalizeOptions = __m["src/drishti_inputs-dom.js"].normalizeOptions, searchOptions = __m["src/drishti_inputs-dom.js"].searchOptions, uid = __m["src/drishti_inputs-dom.js"].uid;
+    var __i = __m["src/drishti_inputs-dom.js"], InputBase = __i.InputBase, Listbox = __i.Listbox, Popover = __i.Popover, normalizeOptions = __i.normalizeOptions, searchOptions = __i.searchOptions, uid = __i.uid;
     class MultiSelect extends InputBase {
       constructor(host, options) {
         super(host, options, 'di-multiselect');
@@ -1142,12 +1142,12 @@
       }
       focus() { this.input.focus(); }
     }
-    return { "MultiSelect": MultiSelect };
+    return { MultiSelect };
   })();
   /* ---- src/drishti_select.js ---- */
   __m["src/drishti_select.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce, provide = __lib("drishti-kernel").provide;
-    var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, Listbox = __m["src/drishti_inputs-dom.js"].Listbox, Popover = __m["src/drishti_inputs-dom.js"].Popover, normalizeOptions = __m["src/drishti_inputs-dom.js"].normalizeOptions, searchOptions = __m["src/drishti_inputs-dom.js"].searchOptions, uid = __m["src/drishti_inputs-dom.js"].uid;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, provide = __i.provide;
+    var __i = __m["src/drishti_inputs-dom.js"], InputBase = __i.InputBase, Listbox = __i.Listbox, Popover = __i.Popover, normalizeOptions = __i.normalizeOptions, searchOptions = __i.searchOptions, uid = __i.uid;
     const TYPE_AHEAD_MS = 500;
     const same = (a, b) => a === b || (a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b));
     function fromMarkup(host) {
@@ -1324,7 +1324,7 @@
       Object.defineProperty(box, 'disabled', { configurable: true, get() { return !!(this.component && this.component.o.disabled); }, set(v) { if (this.component) { this.component.setDisabled(!!v); } } });
     }
     provide('inputs.widget', 'Select', Select);
-    return { "Select": Select, "selectElement": selectElement, "selectProperties": selectProperties };
+    return { Select, selectElement, selectProperties };
   })();
   /* ---- src/drishti_switch.js ---- */
   __m["src/drishti_switch.js"] = (function () {
@@ -1362,7 +1362,7 @@
       }
       focus() { this.button.focus(); }
     }
-    return { "Switch": Switch };
+    return { Switch };
   })();
   /* ---- src/drishti_split-pane.js ---- */
   __m["src/drishti_split-pane.js"] = (function () {
@@ -1490,11 +1490,11 @@
       setValue(v) { this.setSizes(v || {}); }
       destroy() { if (this.watch) { this.watch.disconnect(); } super.destroy(); }
     }
-    return { "SplitPane": SplitPane };
+    return { SplitPane };
   })();
   /* ---- src/drishti_tabs.js ---- */
   __m["src/drishti_tabs.js"] = (function () {
-    var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, uid = __m["src/drishti_inputs-dom.js"].uid;
+    var __i = __m["src/drishti_inputs-dom.js"], InputBase = __i.InputBase, uid = __i.uid;
     class Tabs extends InputBase {
       constructor(host, options) {
         super(host, options, 'di-tabs');
@@ -1596,11 +1596,11 @@
         if (badge !== undefined && badge !== null && badge !== '') { t.btn.insertBefore(this.el('span', { cls: 'di-tab-badge', text: String(badge) }), t.btn.querySelector('.di-tab-x')); }
       }
     }
-    return { "Tabs": Tabs };
+    return { Tabs };
   })();
   /* ---- src/drishti_nav-list.js ---- */
   __m["src/drishti_nav-list.js"] = (function () {
-    var InputBase = __m["src/drishti_inputs-dom.js"].InputBase, normalizeOptions = __m["src/drishti_inputs-dom.js"].normalizeOptions, searchOptions = __m["src/drishti_inputs-dom.js"].searchOptions, uid = __m["src/drishti_inputs-dom.js"].uid;
+    var __i = __m["src/drishti_inputs-dom.js"], InputBase = __i.InputBase, normalizeOptions = __i.normalizeOptions, searchOptions = __i.searchOptions, uid = __i.uid;
     class NavList extends InputBase {
       constructor(host, options) {
         super(host, options, 'di-navlist');
@@ -1747,7 +1747,7 @@
       setQuery(q) { this.query.value = q || ''; this.paint(); }
       focus() { this.keyed.focus(); }
     }
-    return { "NavList": NavList };
+    return { NavList };
   })();
   /* ---- src/drishti_inputs-element.js ---- */
   __m["src/drishti_inputs-element.js"] = (function () {
@@ -1793,7 +1793,7 @@
     function defineInputElements(registry, win) {
       defineInputElementSet(registry, win, Object.keys(INPUT_ELEMENTS));
     }
-    return { "INPUT_ELEMENTS": INPUT_ELEMENTS, "registerInputElements": registerInputElements, "defineInputElementSet": defineInputElementSet, "installInputElements": installInputElements, "defineInputElements": defineInputElements };
+    return { INPUT_ELEMENTS, registerInputElements, defineInputElementSet, installInputElements, defineInputElements };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
@@ -1803,16 +1803,16 @@
     var Select = __m["src/drishti_select.js"].Select;
     var FileDrop = __m["src/drishti_file-drop.js"].FileDrop;
     var Switch = __m["src/drishti_switch.js"].Switch;
-    var Button = __m["src/drishti_button.js"].Button, ButtonGroup = __m["src/drishti_button.js"].ButtonGroup;
+    var __i = __m["src/drishti_button.js"], Button = __i.Button, ButtonGroup = __i.ButtonGroup;
     var SplitPane = __m["src/drishti_split-pane.js"].SplitPane;
     var Tabs = __m["src/drishti_tabs.js"].Tabs;
     var NavList = __m["src/drishti_nav-list.js"].NavList;
-    var registerInputElements = __m["src/drishti_inputs-element.js"].registerInputElements, installInputElements = __m["src/drishti_inputs-element.js"].installInputElements;
+    var __i = __m["src/drishti_inputs-element.js"], registerInputElements = __i.registerInputElements, installInputElements = __i.installInputElements;
     const OWN = registerInputElements({ 'drishti-tree-picker': TreePicker, 'drishti-multiselect': MultiSelect, 'drishti-combobox': Combobox, 'drishti-select': Select,
       'drishti-file-drop': FileDrop, 'drishti-switch': Switch, 'drishti-button': Button, 'drishti-button-group': ButtonGroup, 'drishti-split': SplitPane,
       'drishti-tabs': Tabs, 'drishti-nav-list': NavList }, { always: ['drishti-select', 'drishti-switch', 'drishti-button'], native: ['drishti-select'] });
     function install(root) { installInputElements(root, OWN); }
-    return { "install": install, "uid": __m["src/drishti_inputs-dom.js"].uid, "debounce": __m["src/drishti_inputs-dom.js"].debounce, "InputBase": __m["src/drishti_inputs-dom.js"].InputBase, "Popover": __m["src/drishti_inputs-dom.js"].Popover, "Listbox": __m["src/drishti_inputs-dom.js"].Listbox, "normalizeOptions": __m["src/drishti_inputs-dom.js"].normalizeOptions, "searchOptions": __m["src/drishti_inputs-dom.js"].searchOptions, "TreeModel": __m["src/drishti_tree.js"].TreeModel, "TreePicker": __m["src/drishti_tree-picker.js"].TreePicker, "FieldPicker": __m["src/drishti_field-picker.js"].FieldPicker, "MultiSelect": __m["src/drishti_multiselect.js"].MultiSelect, "TypeAhead": __m["src/drishti_combobox.js"].TypeAhead, "Combobox": __m["src/drishti_combobox.js"].Combobox, "Select": __m["src/drishti_select.js"].Select, "selectElement": __m["src/drishti_select.js"].selectElement, "selectProperties": __m["src/drishti_select.js"].selectProperties, "SplitPane": __m["src/drishti_split-pane.js"].SplitPane, "Tabs": __m["src/drishti_tabs.js"].Tabs, "NavList": __m["src/drishti_nav-list.js"].NavList, "FileDrop": __m["src/drishti_file-drop.js"].FileDrop, "acceptedName": __m["src/drishti_file-drop.js"].acceptedName, "Switch": __m["src/drishti_switch.js"].Switch, "Button": __m["src/drishti_button.js"].Button, "ButtonGroup": __m["src/drishti_button.js"].ButtonGroup, "button": __m["src/drishti_button.js"].button, "INPUT_ELEMENTS": __m["src/drishti_inputs-element.js"].INPUT_ELEMENTS, "registerInputElements": __m["src/drishti_inputs-element.js"].registerInputElements, "installInputElements": __m["src/drishti_inputs-element.js"].installInputElements, "defineInputElements": __m["src/drishti_inputs-element.js"].defineInputElements };
+    return { install, "uid": __m["src/drishti_inputs-dom.js"].uid, "debounce": __m["src/drishti_inputs-dom.js"].debounce, "InputBase": __m["src/drishti_inputs-dom.js"].InputBase, "Popover": __m["src/drishti_inputs-dom.js"].Popover, "Listbox": __m["src/drishti_inputs-dom.js"].Listbox, "normalizeOptions": __m["src/drishti_inputs-dom.js"].normalizeOptions, "searchOptions": __m["src/drishti_inputs-dom.js"].searchOptions, "TreeModel": __m["src/drishti_tree.js"].TreeModel, "TreePicker": __m["src/drishti_tree-picker.js"].TreePicker, "FieldPicker": __m["src/drishti_field-picker.js"].FieldPicker, "MultiSelect": __m["src/drishti_multiselect.js"].MultiSelect, "TypeAhead": __m["src/drishti_combobox.js"].TypeAhead, "Combobox": __m["src/drishti_combobox.js"].Combobox, "Select": __m["src/drishti_select.js"].Select, "selectElement": __m["src/drishti_select.js"].selectElement, "selectProperties": __m["src/drishti_select.js"].selectProperties, "SplitPane": __m["src/drishti_split-pane.js"].SplitPane, "Tabs": __m["src/drishti_tabs.js"].Tabs, "NavList": __m["src/drishti_nav-list.js"].NavList, "FileDrop": __m["src/drishti_file-drop.js"].FileDrop, "acceptedName": __m["src/drishti_file-drop.js"].acceptedName, "Switch": __m["src/drishti_switch.js"].Switch, "Button": __m["src/drishti_button.js"].Button, "ButtonGroup": __m["src/drishti_button.js"].ButtonGroup, "button": __m["src/drishti_button.js"].button, "INPUT_ELEMENTS": __m["src/drishti_inputs-element.js"].INPUT_ELEMENTS, "registerInputElements": __m["src/drishti_inputs-element.js"].registerInputElements, "installInputElements": __m["src/drishti_inputs-element.js"].installInputElements, "defineInputElements": __m["src/drishti_inputs-element.js"].defineInputElements };
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-core", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

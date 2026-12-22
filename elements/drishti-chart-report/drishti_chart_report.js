@@ -43,13 +43,12 @@
       const pad = slop === undefined ? 5 : slop;
       const horizontal = !Array.isArray(option.xAxis) && option.yAxis && !Array.isArray(option.yAxis) && option.yAxis.type === 'category';
       const cat = horizontal ? 'yAxisIndex' : 'xAxisIndex', val = horizontal ? 'xAxisIndex' : 'yAxisIndex', at = horizontal ? y : x, along = horizontal ? x : y;
-      const ci = engine.convertFromPixel({ [cat]: 0 }, at);
-      const i = Math.round(Array.isArray(ci) ? ci[0] : ci);
+      const one = (r) => (Array.isArray(r) ? r[0] : r);
+      const i = Math.round(one(engine.convertFromPixel({ [cat]: 0 }, at)));
       const n = Math.max.apply(null, bars.map((s) => (s.data || []).length));
       if (!(i >= 0 && i < n)) { return -1; }
-      const centre = engine.convertToPixel({ [cat]: 0 }, i);
-      if (Math.abs((Array.isArray(centre) ? centre[0] : centre) - at) > pad) { return -1; }
-      let lo = 0, hi = 0;                                                              // the bar's extent in data units (stacks add up)
+      if (Math.abs(one(engine.convertToPixel({ [cat]: 0 }, i)) - at) > pad) { return -1; }
+      let lo = 0, hi = 0;
       const stacked = {};
       bars.forEach((s) => {
         const d = s.data[i], v = Number(d && typeof d === 'object' && 'value' in d ? d.value : d);
@@ -59,15 +58,15 @@
         lo = Math.min(lo, stacked[k], v); hi = Math.max(hi, stacked[k], v);
       });
       if (lo === 0 && hi === 0) { return -1; }
-      const p = (v) => { const r = engine.convertToPixel({ [val]: 0 }, v); return Array.isArray(r) ? r[0] : r; };
+      const p = (v) => one(engine.convertToPixel({ [val]: 0 }, v));
       const a = p(lo), b = p(hi);
       return along >= Math.min(a, b) - pad && along <= Math.max(a, b) + pad ? i : -1;
     }
-    return { "nearBar": nearBar };
+    return { nearBar };
   })();
   /* ---- src/drishti_chart-report-kinds.js ---- */
   __m["src/drishti_chart-report-kinds.js"] = (function () {
-    var maskText = __lib("drishti-values").maskText, restrictedValue = __lib("drishti-values").restrictedValue;
+    var __i = __lib("drishti-values"), maskText = __i.maskText, restrictedValue = __i.restrictedValue;
     const HEX = /^#[0-9a-fA-F]{6}$/;
     const REPORT_NO_DATA = 'No data for this selection. If you expected rows: the filters may exclude them, or none of your roles has access to the rows here (ask the owner of the data).';
     function reportTable(res) {
@@ -75,7 +74,7 @@
       const masked = new Set((res.meta && res.meta.masked) || []);
       const reasons = (res.meta && res.meta.maskReasons) || {};
       return { names, rows: res.rows, masked, at: (n) => names.indexOf(n), isMasked: (n) => masked.has(n),
-        restricted: (n) => maskText(restrictedValue(reasons[n])) };       // "Restricted (<word>)": what a tooltip and the text alternative say
+        restricted: (n) => maskText(restrictedValue(reasons[n])) };
     }
     function valueAxisFormat(axis, f) {
       const va = (f && f.valueAxis) || {};
@@ -85,7 +84,7 @@
       if (va.gridlines === false) { axis.splitLine = Object.assign({}, axis.splitLine, { show: false }); }
       if (va.gridlines === true) { axis.splitLine = Object.assign({}, axis.splitLine, { show: true }); }
       if (va.show === false) { axis.show = false; }
-      if (va.scale) { axis.scale = true; }                                   // not forced to zero (a rate's line)
+      if (va.scale) { axis.scale = true; }
       return axis;
     }
     function categoryAxisFormat(axis, f) {
@@ -144,7 +143,7 @@
     function valueAxis(spec, env, measure) {
       const t = env.t, nf = env.numFmt(measure);
       return Object.assign({ type: 'value', name: (spec.format && spec.format.axisTitles && spec.format.axisTitles.y) || '' }, reportAxis(t),
-        { axisLabel: { color: t.muted, fontFamily: t.mono, fontSize: 10, formatter: (v) => (nf ? env.fmt(v, nf) : env.compact(v)) } });   // the ticks speak the format of this axis' first figure (Rachana 1.8, SPEC 2.16.1); none named: compact
+        { axisLabel: { color: t.muted, fontFamily: t.mono, fontSize: 10, formatter: (v) => (nf ? env.fmt(v, nf) : env.compact(v)) } });
     }
     function reportSeries(spec, res, other) {
       const tb = reportTable(res);
@@ -223,7 +222,7 @@
       const every = labelEvery(f, s.cats.length);
       const series = [];
       s.series.forEach((sr, si) => {
-        const sf = (f.series || {})[sr.name] || {}, right = sf.axis === 'right' || secondary.has(sr.measure);       // a panel's own look of one series (format.series): bars, points or an area, on the right axis
+        const sf = (f.series || {})[sr.name] || {}, right = sf.axis === 'right' || secondary.has(sr.measure);
         const isLine = (type === 'line' || type === 'area' || secondary.has(sr.measure)) && sf.mark !== 'bar' && sf.mark !== 'point';
         const own = env.numFmt(sr.measure);
         const base = seriesColour(f, sr.name, sr.measure, env) || (fixed && count === 1 ? fixed : env.palette[si % env.palette.length]);
@@ -238,16 +237,16 @@
           name: sr.name, type: sf.mark === 'point' ? 'scatter' : isLine ? 'line' : 'bar', data, yAxisIndex: right ? 1 : 0, smooth: !!f.smooth, symbol: 'circle', symbolSize: sf.mark === 'point' ? 7 : 5,
           areaStyle: isLine && (type === 'area' && !sf.mark || sf.mark === 'area') ? { opacity: hl ? 0.1 : 0.25 } : undefined, stack: (f.stacked || percent) && !isLine || percent && type === 'area' ? 'total' : undefined,
           lineStyle: { color: base, width: 2, opacity: hl && isLine ? 0.35 : 1 }, emphasis: { focus: 'none' },
-          label: { show: !!f.labels, position: labelPosition(f, horizontal), color: t.ink, fontSize: 10, formatter: (p) => (p.dataIndex % every ? '' : percent ? Math.round(p.value * 100) + '%' : own ? env.fmt(p.value, own) : env.compact(p.value)) },   // a label speaks its series' own format
+          label: { show: !!f.labels, position: labelPosition(f, horizontal), color: t.ink, fontSize: 10, formatter: (p) => (p.dataIndex % every ? '' : percent ? Math.round(p.value * 100) + '%' : own ? env.fmt(p.value, own) : env.compact(p.value)) },
           barMaxWidth: 36
         });
         const top = series[series.length - 1];
         if (f.step && isLine) { Object.assign(top, { step: 'end', symbol: 'none' }); }
-        if (f.markAt !== undefined && f.markAt !== null && si === 0 && s.cats.findIndex((c) => String(c) === String(f.markAt)) >= 0) {       // a mark at one x (a panel's `mark`)
+        if (f.markAt !== undefined && f.markAt !== null && si === 0 && s.cats.findIndex((c) => String(c) === String(f.markAt)) >= 0) {
           const mi = s.cats.findIndex((c) => String(c) === String(f.markAt));
           top.markPoint = { symbol: 'circle', symbolSize: 10, itemStyle: { color: (env.toneColour && env.toneColour('accent')) || t.link }, label: { show: false }, data: [{ coord: [mi, sr.values[mi]] }] };
         }
-        if (f.limit && typeof f.limit.value === 'number' && si === 0) {                                           // a limit line (a panel's `limit`), dashed in the loss colour, with its words
+        if (f.limit && typeof f.limit.value === 'number' && si === 0) {
           top.markLine = { symbol: 'none', silent: true, lineStyle: { type: 'dashed', color: t.neg }, label: { position: 'insideEndTop', formatter: (f.limit.label || 'limit') + ' ' + env.compact(f.limit.value), color: t.neg, fontSize: 10 }, data: [{ yAxis: f.limit.value }] };
         }
         if (hl) {
@@ -296,7 +295,7 @@
       parts.forEach((s) => s.series.forEach((sr) => sr.values.forEach((v) => { if (typeof v === 'number') { lo = Math.min(lo, v); hi = Math.max(hi, v); } })));
       const allCats = [];
       parts.forEach((s) => s.labels.forEach((l) => { if (allCats.indexOf(l) < 0) { allCats.push(l); } }));
-      const gapX = 3, gapY = 4, head = Math.min(9, 24 / rowsN);                       // percentages of the chart: the gaps and the line for each small chart's title
+      const gapX = 3, gapY = 4, head = Math.min(9, 24 / rowsN);
       const w = (100 - gapX * (cols + 1)) / cols, hgt = (100 - gapY * (rowsN + 1)) / rowsN;
       keys.forEach((k, i) => {
         const c = i % cols, r = Math.floor(i / cols);
@@ -348,7 +347,7 @@
         }
       });
       if (f.legend !== 'none') { legendAt(option, f); }
-      if (f.total) { option.title = { text: f.total, left: 'center', top: '40%', textStyle: { color: env.t.ink, fontSize: 13, fontWeight: 600 } }; }   // a donut's figure in its hole (a panel's: the server's words)
+      if (f.total) { option.title = { text: f.total, left: 'center', top: '40%', textStyle: { color: env.t.ink, fontSize: 13, fontWeight: 600 } }; }
       return { option, marks: reportMarks(s.axis, s, env) };
     }
     function waterfall(spec, res, env) {
@@ -396,7 +395,7 @@
         if (cols.length > 1) { node.children.push(Object.assign({ name: String(r[cols[1]]), raw: r[cols[1]], value: v }, colour(r))); } else { Object.assign(node, colour(r)); }
       });
       const data = [...roots.values()].map((n) => (cols.length > 1 ? n : { name: n.name, value: n.value, raw: n.raw, itemStyle: n.itemStyle }));
-      const f = fmtOf(env, tb, m), say = (n, v) => (f0.texts && f0.texts[n] !== undefined ? f0.texts[n] : f(v));       // a panel's own words of a figure (format.texts, by name)
+      const f = fmtOf(env, tb, m), say = (n, v) => (f0.texts && f0.texts[n] !== undefined ? f0.texts[n] : f(v));
       const items = data.map((n) => ({ value: n.raw !== undefined ? n.raw : n.name, label: n.name, text: n.name + ': ' + f(n.value) }));
       const option = reportBase(spec, env, {
         legend: false, extra: {
@@ -447,9 +446,9 @@
       const t = env.t;
       const fx = (v) => env.fmt(v, env.numFmt(xm)), fy = (v) => env.fmt(v, env.numFmt(ym));
       const nameOf = (r, n) => (di >= 0 ? String(r[di]) : gi >= 0 ? String(r[gi]) : String(n + 1));
-      const groups = [];                                                  // `by`: one series, one palette colour per member, in the order they come
+      const groups = [];
       if (gi >= 0) { tb.rows.forEach((r) => { if (groups.indexOf(String(r[gi])) < 0) { groups.push(String(r[gi])); } }); }
-      const f0 = spec.format || {}, tx = f0.texts || [];                    // a panel's own words of each point's two figures (format.texts, by row)
+      const f0 = spec.format || {}, tx = f0.texts || [];
       const point = (r, n) => ({ name: nameOf(r, n), value: [r[xi], r[yi]], tx: tx[n], symbolSize: si >= 0 ? 8 + 28 * Math.sqrt(Math.abs(Number(r[si]) || 0) / maxS) : 10 });
       const lab = { formatter: (v) => env.compact(v), color: t.muted, fontSize: 10 };
       const pl = f0.labels ? { label: { show: true, position: 'right', color: t.muted, fontSize: 9, formatter: (p) => p.name } } : {};
@@ -656,14 +655,14 @@
         return lo > hi ? null : { field: marks.field, values: [marks.items[lo].value, marks.items[hi].value], range: true, label: marks.items[lo].label + ' to ' + marks.items[hi].label };
       };
     }
-    return { "REPORT_NO_DATA": REPORT_NO_DATA, "reportTable": reportTable, "valueAxisFormat": valueAxisFormat, "categoryAxisFormat": categoryAxisFormat, "labelEvery": labelEvery, "labelPosition": labelPosition, "percentOf": percentOf, "seriesColour": seriesColour, "reportBase": reportBase, "reportAxis": reportAxis, "reportSeries": reportSeries, "reportMarks": reportMarks, "outlierValues": outlierValues, "REPORT_CHART_KINDS": REPORT_CHART_KINDS, "reportOption": reportOption, "sparklineOption": sparklineOption, "reportBrush": reportBrush };
+    return { REPORT_NO_DATA, reportTable, valueAxisFormat, categoryAxisFormat, labelEvery, labelPosition, percentOf, seriesColour, reportBase, reportAxis, reportSeries, reportMarks, outlierValues, REPORT_CHART_KINDS, reportOption, sparklineOption, reportBrush };
   })();
   /* ---- src/drishti_chart-report.js ---- */
   __m["src/drishti_chart-report.js"] = (function () {
     var finite = __lib("drishti-kernel").isFiniteNumber;
     var rangeBrush = __lib("drishti-chart-core").rangeBrush;
     var nearBar = __m["src/drishti_chart-report-hit.js"].nearBar;
-    var reportOption = __m["src/drishti_chart-report-kinds.js"].reportOption, reportBrush = __m["src/drishti_chart-report-kinds.js"].reportBrush, reportBase = __m["src/drishti_chart-report-kinds.js"].reportBase, reportTable = __m["src/drishti_chart-report-kinds.js"].reportTable, sparklineOption = __m["src/drishti_chart-report-kinds.js"].sparklineOption, REPORT_NO_DATA = __m["src/drishti_chart-report-kinds.js"].REPORT_NO_DATA;
+    var __i = __m["src/drishti_chart-report-kinds.js"], reportOption = __i.reportOption, reportBrush = __i.reportBrush, reportBase = __i.reportBase, reportTable = __i.reportTable, sparklineOption = __i.sparklineOption, REPORT_NO_DATA = __i.REPORT_NO_DATA;
     const CLASSES = { chart: 'dc-report', empty: 'dc-report-empty', live: 'dc-sr-only', crumb: 'dc-map-crumb', up: 'dc-map-up', here: 'dc-map-here', note: 'dc-map-note' };
     const engineOf = (o) => (o && o.echarts) || (typeof window !== 'undefined' ? window.echarts : null);
     const clsOf = (env, k) => (env && env.classes && env.classes[k]) || CLASSES[k];
@@ -760,10 +759,10 @@
       }
       chart.on('click', (p) => {
         const m = markOf(p), ev = p.event && p.event.event;
-        if (m && state.marks.pick && state.marks.pick(m, p)) { return; }              // a map that opens a country's regions on a click (pick: true when that was all)
+        if (m && state.marks.pick && state.marks.pick(m, p)) { return; }
         openMark(m, ev ? ev.clientX : 0, ev ? ev.clientY : 0);
       });
-      if (env.interactive && chart.engine && chart.engine.getZr) {                      // a bar thinner than a pixel: a click beside it counts (nothing drawn changes)
+      if (env.interactive && chart.engine && chart.engine.getZr) {
         chart.engine.getZr().on('click', (e) => {
           if (e.target || !state.marks.items.length) { return; }
           const i = nearBar(chart.engine, option, e.offsetX, e.offsetY), m = i >= 0 ? state.marks.items[i] : null, ev = e.event;
@@ -787,7 +786,7 @@
         } else if (e.key === 'Escape') { cursor = -1; }
       });
       const brushed = env.interactive && env.onBrush ? reportBrush(spec, option, marks, env) : null;
-      if (brushed) {                                                                     // linked brushing: what a drag selects is the report's
+      if (brushed) {
         box.__clearBrush = rangeBrush(chart.engine, () => true, env.t['accent-soft'] || 'rgba(127,127,127,0.18)', (a, b) => { const sel = brushed(a, b); if (sel) { env.onBrush(sel); } });
       }
       const handle = { dispose() { chart.dispose(); }, resize() { chart.resize(); } };
@@ -1065,7 +1064,7 @@
           : Object.assign({ type: 'category', name: model.xLabel, data: model.x }, ax, { axisLabel: Object.assign({}, ax.axisLabel, { hideOverlap: true }) });
       const yAxis = right ? [valueAxis('left'), valueAxis('right')] : [valueAxis('left')];
       if (model.horizontal) { base.xAxis = yAxis[0]; base.yAxis = Object.assign(xAxis, { inverse: true }); } else {
-        base.xAxis = Object.assign(xAxis, { nameLocation: 'middle', nameGap: 28 });          // the X's name under its labels, clear of a right axis
+        base.xAxis = Object.assign(xAxis, { nameLocation: 'middle', nameGap: 28 });
         base.yAxis = yAxis;
       }
       base.grid = { left: model.horizontal ? 140 : 56, right: right ? 56 : 20, top: model.series.length > 1 ? 40 : 28, bottom: model.horizontal ? 40 : 48, containLabel: true };
@@ -1092,7 +1091,7 @@
       });
       return base;
     }
-    return { "reportNote": reportNote, "OptionChart": OptionChart, "drawOption": drawOption, "mountReport": mountReport, "drawReport": drawReport, "drawBuilt": drawBuilt, "sparkline": sparkline, "reportMap": reportMap, "pythonOption": pythonOption, "measureBarsOption": measureBarsOption, "tableChartPalette": tableChartPalette, "tableChartOption": tableChartOption, "REPORT_CHART_KINDS": __m["src/drishti_chart-report-kinds.js"].REPORT_CHART_KINDS, "REPORT_NO_DATA": __m["src/drishti_chart-report-kinds.js"].REPORT_NO_DATA, "reportTable": __m["src/drishti_chart-report-kinds.js"].reportTable, "reportSeries": __m["src/drishti_chart-report-kinds.js"].reportSeries, "reportMarks": __m["src/drishti_chart-report-kinds.js"].reportMarks, "reportOption": __m["src/drishti_chart-report-kinds.js"].reportOption, "reportBase": __m["src/drishti_chart-report-kinds.js"].reportBase, "reportAxis": __m["src/drishti_chart-report-kinds.js"].reportAxis, "reportBrush": __m["src/drishti_chart-report-kinds.js"].reportBrush, "sparklineOption": __m["src/drishti_chart-report-kinds.js"].sparklineOption, "valueAxisFormat": __m["src/drishti_chart-report-kinds.js"].valueAxisFormat, "categoryAxisFormat": __m["src/drishti_chart-report-kinds.js"].categoryAxisFormat, "labelEvery": __m["src/drishti_chart-report-kinds.js"].labelEvery, "labelPosition": __m["src/drishti_chart-report-kinds.js"].labelPosition, "percentOf": __m["src/drishti_chart-report-kinds.js"].percentOf, "seriesColour": __m["src/drishti_chart-report-kinds.js"].seriesColour };
+    return { reportNote, OptionChart, drawOption, mountReport, drawReport, drawBuilt, sparkline, reportMap, pythonOption, measureBarsOption, tableChartPalette, tableChartOption, "REPORT_CHART_KINDS": __m["src/drishti_chart-report-kinds.js"].REPORT_CHART_KINDS, "REPORT_NO_DATA": __m["src/drishti_chart-report-kinds.js"].REPORT_NO_DATA, "reportTable": __m["src/drishti_chart-report-kinds.js"].reportTable, "reportSeries": __m["src/drishti_chart-report-kinds.js"].reportSeries, "reportMarks": __m["src/drishti_chart-report-kinds.js"].reportMarks, "reportOption": __m["src/drishti_chart-report-kinds.js"].reportOption, "reportBase": __m["src/drishti_chart-report-kinds.js"].reportBase, "reportAxis": __m["src/drishti_chart-report-kinds.js"].reportAxis, "reportBrush": __m["src/drishti_chart-report-kinds.js"].reportBrush, "sparklineOption": __m["src/drishti_chart-report-kinds.js"].sparklineOption, "valueAxisFormat": __m["src/drishti_chart-report-kinds.js"].valueAxisFormat, "categoryAxisFormat": __m["src/drishti_chart-report-kinds.js"].categoryAxisFormat, "labelEvery": __m["src/drishti_chart-report-kinds.js"].labelEvery, "labelPosition": __m["src/drishti_chart-report-kinds.js"].labelPosition, "percentOf": __m["src/drishti_chart-report-kinds.js"].percentOf, "seriesColour": __m["src/drishti_chart-report-kinds.js"].seriesColour };
   })();
   /* ---- src/drishti_chart-report-panel.js ---- */
   __m["src/drishti_chart-report-panel.js"] = (function () {
@@ -1129,14 +1128,14 @@
       const wells = { axis: d.x ? [d.x] : [], legend: d.by && type !== 'funnel' ? [d.by] : [], values, split: d.split ? [d.split] : [], secondary: type === 'combo' ? second : [] };
       if (type === 'box') { Object.assign(wells, d.count ? { count: [d.count] } : {}, d.outliers ? { outliers: [d.outliers] } : {}); }
       if (type === 'scatter') { Object.assign(wells, { x: d.x ? [d.x] : [], y: y.slice(0, 1), details: [], size: y[1] ? [y[1]] : [] }); }
-      const held = [];                                                    // a histogram's figure the viewer may not see: the note says so (the rows hold no number)
+      const held = [];
       if (type === 'histogram') { if (rows.length && rows.every((r) => isMasked(r[y[0]]))) { held.push(rows[0][y[0]]); } rows = histogramRows(rows, y[0], d.bins); }
       const names = [];
       const add = (n) => { if (n && names.indexOf(n) < 0) { names.push(n); } };
       [d.x, d.by, d.split].forEach(add);
       (type === 'box' ? y.slice(0, 5) : type === 'histogram' ? ['bin', 'count', 'from', 'to'].concat(values) : values.concat(wells.secondary)).forEach(add);
       if (type === 'scatter') { wells.size.forEach(add); }
-      if (type === 'box') { [d.count, d.outliers].forEach(add); }          // Rachana 1.8 (SPEC 2.16.3): the server's count and list of outliers, by field
+      if (type === 'box') { [d.count, d.outliers].forEach(add); }
       [d.highlight, d.toneBy, d.selected].forEach(add);
       const at = (n) => names.indexOf(n);
       const masked = new Set(), reasons = {};
@@ -1172,7 +1171,7 @@
       const built = reportOption(v.spec, v.res, e);
       return built ? drawBuilt(host, v.spec, built, e) : null;
     }
-    return { "PANEL_REPORT_TYPES": PANEL_REPORT_TYPES, "histogramRows": histogramRows, "viaReport": viaReport, "panelVisual": panelVisual, "panelOption": panelOption, "drawPanel": drawPanel };
+    return { PANEL_REPORT_TYPES, histogramRows, viaReport, panelVisual, panelOption, drawPanel };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

@@ -299,9 +299,13 @@ class Library:
                 if isinstance(what, str):
                     lines.append(f"    var {what} = {self.ref(target)};")
                 else:
-                    lines.append("    var " + ", ".join(f"{ours} = {self.ref(target)}.{theirs}" for theirs, ours in what) + ";")
+                    ref = self.ref(target)
+                    if len(what) > 1:                                          # one module's several names: its reference once
+                        lines.append("    var __i = " + ref + ", " + ", ".join(f"{ours} = __i.{theirs}" for theirs, ours in what) + ";")
+                    else:
+                        lines.append("    var " + ", ".join(f"{ours} = {ref}.{theirs}" for theirs, ours in what) + ";")
             lines.append("\n".join(("    " + ln) if ln.strip() else "" for ln in m.body.split("\n")))
-            ret = [f"{json.dumps(k)}: {v}" for k, v in m.exports.items()]
+            ret = [k if k == v else f"{json.dumps(k)}: {v}" for k, v in m.exports.items()]      # a name exported as itself: the shorthand
             for target, specs in m.reexports:
                 ret += [f"{json.dumps(exported)}: {self.ref(target)}.{theirs}" for theirs, exported in specs]
             obj = "{ " + ", ".join(ret) + " }"

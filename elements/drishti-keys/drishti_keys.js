@@ -199,7 +199,7 @@
       dispose() { this.removers.splice(0).forEach((f) => f()); this.items = []; this.on.clear(); this.reset(); }
     }
     function createKeys(o) { return new Keys(o); }
-    return { "WORKBENCH": WORKBENCH, "LAYOUT": LAYOUT, "interpretPanelKey": interpretPanelKey, "GridKeys": GridKeys, "keyName": keyName, "normalizeKey": normalizeKey, "keymap": keymap, "KEY_SCOPES": KEY_SCOPES, "Keys": Keys, "createKeys": createKeys };
+    return { WORKBENCH, LAYOUT, interpretPanelKey, GridKeys, keyName, normalizeKey, keymap, KEY_SCOPES, Keys, createKeys };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
@@ -208,7 +208,7 @@
       const D = root.Drishti = root.Drishti || {};
       D.GridKeys = GridKeys;
     }
-    return { "install": install, "WORKBENCH": __m["src/drishti_keys.js"].WORKBENCH, "LAYOUT": __m["src/drishti_keys.js"].LAYOUT, "interpretPanelKey": __m["src/drishti_keys.js"].interpretPanelKey, "GridKeys": __m["src/drishti_keys.js"].GridKeys, "keyName": __m["src/drishti_keys.js"].keyName, "normalizeKey": __m["src/drishti_keys.js"].normalizeKey, "keymap": __m["src/drishti_keys.js"].keymap, "KEY_SCOPES": __m["src/drishti_keys.js"].KEY_SCOPES, "Keys": __m["src/drishti_keys.js"].Keys, "createKeys": __m["src/drishti_keys.js"].createKeys };
+    return { install, "WORKBENCH": __m["src/drishti_keys.js"].WORKBENCH, "LAYOUT": __m["src/drishti_keys.js"].LAYOUT, "interpretPanelKey": __m["src/drishti_keys.js"].interpretPanelKey, "GridKeys": __m["src/drishti_keys.js"].GridKeys, "keyName": __m["src/drishti_keys.js"].keyName, "normalizeKey": __m["src/drishti_keys.js"].normalizeKey, "keymap": __m["src/drishti_keys.js"].keymap, "KEY_SCOPES": __m["src/drishti_keys.js"].KEY_SCOPES, "Keys": __m["src/drishti_keys.js"].Keys, "createKeys": __m["src/drishti_keys.js"].createKeys };
   })();
   return Object.freeze(Object.assign({ library: "drishti-keys", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

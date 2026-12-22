@@ -44,7 +44,7 @@ if (typeof importScripts === 'function' && typeof document === 'undefined') {
     var serveSharedWorker = __lib("drishti-events-link").serveSharedWorker;
     const IN_SHARED_WORKER = typeof document === 'undefined' && typeof self !== 'undefined' && 'onconnect' in self;
     if (IN_SHARED_WORKER) { serveSharedWorker(self); }
-    return { "IN_SHARED_WORKER": IN_SHARED_WORKER };
+    return { IN_SHARED_WORKER };
   })();
   return Object.freeze(Object.assign({ library: "drishti-events-link:worker", version: "4.2.0" }, __m["src/drishti_events-worker.js"]));
 });

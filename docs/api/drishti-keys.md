@@ -18,7 +18,7 @@
 
 The key registry, the key maps and the grid's keys
 
-Bundle `elements/drishti-keys/drishti_keys.js`, global `Drishti.elements.keys`, declarations `elements/drishti-keys/drishti-keys.d.ts`; layer 1, stability stable, since 3.7.0, bundle 12,218 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-keys/drishti_keys.js`, global `Drishti.elements.keys`, declarations `elements/drishti-keys/drishti-keys.d.ts`; layer 1, stability stable, since 3.7.0, bundle 12,078 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

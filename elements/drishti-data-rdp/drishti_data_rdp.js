@@ -229,14 +229,14 @@
       }).catch((e) => { if (!(ctl && ctl.signal.aborted) && o.onError) { o.onError(e); } });
       return () => { if (ctl) { ctl.abort(); } };
     }
-    return { "RdpError": RdpError, "rdpArrowPage": rdpArrowPage, "rdpNdjsonPage": rdpNdjsonPage, "RdpBridge": RdpBridge, "sseFrames": sseFrames, "rdpHubSubscribe": rdpHubSubscribe, "rdpFollow": rdpFollow };
+    return { RdpError, rdpArrowPage, rdpNdjsonPage, RdpBridge, sseFrames, rdpHubSubscribe, rdpFollow };
   })();
   /* ---- src/drishti_rdp.js ---- */
   __m["src/drishti_rdp.js"] = (function () {
-    var registerMaskReasons = __lib("drishti-values").registerMaskReasons, normalizeNotices = __lib("drishti-values").normalizeNotices, relativeDate = __lib("drishti-values").relativeDate;
-    var fetcher = __lib("drishti-kernel").fetcher, newUlid = __lib("drishti-kernel").ulid;
-    var rowRequest = __lib("drishti-data-core").rowRequest, arrowLib = __lib("drishti-data-core").arrowLib, ARROW_MEDIA = __lib("drishti-data-core").ARROW_MEDIA;
-    var RdpError = __m["src/drishti_rdp-wire.js"].RdpError, RdpBridge = __m["src/drishti_rdp-wire.js"].RdpBridge, rdpArrowPage = __m["src/drishti_rdp-wire.js"].rdpArrowPage, rdpNdjsonPage = __m["src/drishti_rdp-wire.js"].rdpNdjsonPage, rdpFollow = __m["src/drishti_rdp-wire.js"].rdpFollow, rdpHubSubscribe = __m["src/drishti_rdp-wire.js"].rdpHubSubscribe;
+    var __i = __lib("drishti-values"), registerMaskReasons = __i.registerMaskReasons, normalizeNotices = __i.normalizeNotices, relativeDate = __i.relativeDate;
+    var __i = __lib("drishti-kernel"), fetcher = __i.fetcher, newUlid = __i.ulid;
+    var __i = __lib("drishti-data-core"), rowRequest = __i.rowRequest, arrowLib = __i.arrowLib, ARROW_MEDIA = __i.ARROW_MEDIA;
+    var __i = __m["src/drishti_rdp-wire.js"], RdpError = __i.RdpError, RdpBridge = __i.RdpBridge, rdpArrowPage = __i.rdpArrowPage, rdpNdjsonPage = __i.rdpNdjsonPage, rdpFollow = __i.rdpFollow, rdpHubSubscribe = __i.rdpHubSubscribe;
     function rdpRows(page) {
       if (Array.isArray(page.rows)) { return page.rows; }
       const cols = page.columns || [], out = [];
@@ -597,11 +597,11 @@
       return self;
     }
     function isRdpSource(s) { return !!s && typeof s.baseDocument === 'function' && typeof s.notices === 'function'; }
-    return { "rdpRows": rdpRows, "toRdpFilter": toRdpFilter, "toRdpSort": toRdpSort, "ulid": ulid, "rdpKeyId": rdpKeyId, "rdpSource": rdpSource, "isRdpSource": isRdpSource };
+    return { rdpRows, toRdpFilter, toRdpSort, ulid, rdpKeyId, rdpSource, isRdpSource };
   })();
   /* ---- src/drishti_rdp-graph.js ---- */
   __m["src/drishti_rdp-graph.js"] = (function () {
-    var rdpSource = __m["src/drishti_rdp.js"].rdpSource, toRdpFilter = __m["src/drishti_rdp.js"].toRdpFilter;
+    var __i = __m["src/drishti_rdp.js"], rdpSource = __i.rdpSource, toRdpFilter = __i.toRdpFilter;
     const CHUNK = 500;
     const treeOf = (f) => (!f ? undefined : f.op !== undefined || f.col !== undefined || f.lit !== undefined ? f : toRdpFilter(f) || undefined);
     function rdpGraph(o) {
@@ -629,7 +629,7 @@
         }
       };
     }
-    return { "rdpGraph": rdpGraph };
+    return { rdpGraph };
   })();
   /* ---- src/drishti_rdp-live.js ---- */
   __m["src/drishti_rdp-live.js"] = (function () {
@@ -697,7 +697,7 @@
         return { spec: rdpSpec(schema, o), api: api, channel: channel, source: source };
       });
     }
-    return { "rdpSpec": rdpSpec, "rdpLiveSet": rdpLiveSet };
+    return { rdpSpec, rdpLiveSet };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

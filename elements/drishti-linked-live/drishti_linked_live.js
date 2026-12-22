@@ -169,7 +169,7 @@
         this._el = null;
       }
     }
-    return { "frameTimer": frameTimer, "LiveDeltaAdapter": LiveDeltaAdapter };
+    return { frameTimer, LiveDeltaAdapter };
   })();
   /* ---- src/drishti_frame-bind.js ---- */
   __m["src/drishti_frame-bind.js"] = (function () {
@@ -201,7 +201,7 @@
       const go = perPaint(put, o.paint), a = nodes.on('change', go), b = edges.on('change', go);
       return () => { a(); b(); };
     }
-    return { "bindChart": bindChart, "bindTree": bindTree, "bindGraph": bindGraph };
+    return { bindChart, bindTree, bindGraph };
   })();
   /* ---- src/drishti_link-state.js ---- */
   __m["src/drishti_link-state.js"] = (function () {
@@ -228,7 +228,7 @@
       const a = co.onChange(save), b = clock ? clock.onChange(save) : null, c = clock && clock.onPause ? clock.onPause(save) : null;
       return () => { muted = true; a(); if (b) { b(); } if (c) { c(); } };
     }
-    return { "captureLinkState": captureLinkState, "linkStateText": linkStateText, "restoreLinkState": restoreLinkState, "syncLinkState": syncLinkState };
+    return { captureLinkState, linkStateText, restoreLinkState, syncLinkState };
   })();
   /* ---- src/drishti_live-chart.js ---- */
   __m["src/drishti_live-chart.js"] = (function () {
@@ -300,7 +300,7 @@
       }
       dispose() { this._dead = true; this._q = []; }
     }
-    return { "LiveChart": LiveChart };
+    return { LiveChart };
   })();
   /* ---- src/drishti_live-entry.js ---- */
   __m["src/drishti_live-entry.js"] = (function () {

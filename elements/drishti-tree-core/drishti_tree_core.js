@@ -275,7 +275,7 @@
       }
     }
     const PATH_SEP = SEP;
-    return { "HierarchyModel": HierarchyModel, "PATH_SEP": PATH_SEP };
+    return { HierarchyModel, PATH_SEP };
   })();
   /* ---- src/drishti_tree-layout.js ---- */
   __m["src/drishti_tree-layout.js"] = (function () {
@@ -355,13 +355,13 @@
       const word = String(v), t = tones && Object.prototype.hasOwnProperty.call(tones, word) ? tones[word] : null;
       return { word: word, tone: t };
     }
-    return { "orgLayout": orgLayout, "partition": partition, "arcPath": arcPath, "statusTone": statusTone, "nodeStatus": nodeStatus };
+    return { orgLayout, partition, arcPath, statusTone, nodeStatus };
   })();
   /* ---- src/drishti_tree-draw.js ---- */
   __m["src/drishti_tree-draw.js"] = (function () {
     var h = __lib("drishti-kernel").h;
     var toneColour = __lib("drishti-visual").toneColour;
-    var orgLayout = __m["src/drishti_tree-layout.js"].orgLayout, partition = __m["src/drishti_tree-layout.js"].partition, arcPath = __m["src/drishti_tree-layout.js"].arcPath, statusTone = __m["src/drishti_tree-layout.js"].statusTone, nodeStatus = __m["src/drishti_tree-layout.js"].nodeStatus;
+    var __i = __m["src/drishti_tree-layout.js"], orgLayout = __i.orgLayout, partition = __i.partition, arcPath = __i.arcPath, statusTone = __i.statusTone, nodeStatus = __i.nodeStatus;
     var NS = __lib("drishti-kernel").SVG_NS;
     function svg(doc, tag, attrs, kids) {
       const el = doc.createElementNS(NS, tag);
@@ -471,7 +471,7 @@
       });
       return h(doc, 'table', { cls: 'dt-alt' }, [h(doc, 'caption', { text: 'The figures drawn, as a table' }), h(doc, 'thead', {}, [head]), h(doc, 'tbody', {}, rows)]);
     }
-    return { "svg": svg, "nodeColour": nodeColour, "drawOrg": drawOrg, "drawPartition": drawPartition, "partitionTable": partitionTable };
+    return { svg, nodeColour, drawOrg, drawPartition, partitionTable };
   })();
   /* ---- src/drishti_tree-side.js ---- */
   __m["src/drishti_tree-side.js"] = (function () {
@@ -563,11 +563,11 @@
       if (m.measures.some((x) => x.additive === false)) { parts.push(h(doc, 'span', { cls: 'dt-right', text: '◆ not additive · figures from the server' })); }
       return parts;
     }
-    return { "sideContent": sideContent, "statusParts": statusParts };
+    return { sideContent, statusParts };
   })();
   /* ---- src/drishti_tree-io.js ---- */
   __m["src/drishti_tree-io.js"] = (function () {
-    var toCsv = __lib("drishti-values").toCsv, download = __lib("drishti-values").download;
+    var __i = __lib("drishti-values"), toCsv = __i.toCsv, download = __i.download;
     const TREE_EXPORTS = Object.freeze(['png', 'svg', 'csv', 'json']);
     function svgText(el, o) {
       const c = el.cloneNode(true);
@@ -633,7 +633,7 @@
       if (kind === 'svg') { return Promise.resolve(save(name + '.svg', svgText(el, look), 'image/svg+xml')); }
       return pngOf(el, look).then((url) => save(name + '.png', url, 'image/png'));
     }
-    return { "TREE_EXPORTS": TREE_EXPORTS, "svgText": svgText, "pngOf": pngOf, "dataText": dataText, "keyMove": keyMove, "exportTree": exportTree };
+    return { TREE_EXPORTS, svgText, pngOf, dataText, keyMove, exportTree };
   })();
   /* ---- src/drishti_tree-hooks.js ---- */
   __m["src/drishti_tree-hooks.js"] = (function () {
@@ -653,17 +653,17 @@
       });
       return k;
     }
-    return { "loadOpenChildren": loadOpenChildren };
+    return { loadOpenChildren };
   })();
   /* ---- src/drishti_tree-view.js ---- */
   __m["src/drishti_tree-view.js"] = (function () {
-    var h = __lib("drishti-kernel").h, EventBus = __lib("drishti-kernel").EventBus, sharedBus = __lib("drishti-kernel").bus, selectionTopic = __lib("drishti-kernel").selectionTopic, announce = __lib("drishti-kernel").announce, provided = __lib("drishti-kernel").provided, need = __lib("drishti-kernel").need;
-    var stateBlock = __lib("drishti-values").stateBlock, noticeSlot = __lib("drishti-values").noticeSlot;
-    var visualTheme = __lib("drishti-visual").visualTheme, formatterFor = __lib("drishti-visual").formatterFor, renderExplain = __lib("drishti-visual").renderExplain, DENSITIES = __lib("drishti-visual").DENSITIES;
+    var __i = __lib("drishti-kernel"), h = __i.h, EventBus = __i.EventBus, sharedBus = __i.bus, selectionTopic = __i.selectionTopic, announce = __i.announce, provided = __i.provided, need = __i.need;
+    var __i = __lib("drishti-values"), stateBlock = __i.stateBlock, noticeSlot = __i.noticeSlot;
+    var __i = __lib("drishti-visual"), visualTheme = __i.visualTheme, formatterFor = __i.formatterFor, renderExplain = __i.renderExplain, DENSITIES = __i.DENSITIES;
     var HierarchyModel = __m["src/drishti_tree-model.js"].HierarchyModel;
-    var drawOrg = __m["src/drishti_tree-draw.js"].drawOrg, drawPartition = __m["src/drishti_tree-draw.js"].drawPartition, partitionTable = __m["src/drishti_tree-draw.js"].partitionTable;
-    var sideContent = __m["src/drishti_tree-side.js"].sideContent, statusParts = __m["src/drishti_tree-side.js"].statusParts;
-    var exportTree = __m["src/drishti_tree-io.js"].exportTree, keyMove = __m["src/drishti_tree-io.js"].keyMove;
+    var __i = __m["src/drishti_tree-draw.js"], drawOrg = __i.drawOrg, drawPartition = __i.drawPartition, partitionTable = __i.partitionTable;
+    var __i = __m["src/drishti_tree-side.js"], sideContent = __i.sideContent, statusParts = __i.statusParts;
+    var __i = __m["src/drishti_tree-io.js"], exportTree = __i.exportTree, keyMove = __i.keyMove;
     var loadOpenChildren = __m["src/drishti_tree-hooks.js"].loadOpenChildren;
     var selectElement = __lib("drishti-inputs-core").selectElement;
     const TREE_MODES = Object.freeze(['grid', 'org', 'sunburst', 'icicle']);
@@ -1006,7 +1006,7 @@
       }
     }
     function cssId(id) { return String(id).replace(/["\\]/g, '\\$&'); }
-    return { "TREE_MODES": TREE_MODES, "TREE_EVENTS": TREE_EVENTS, "Tree": Tree };
+    return { TREE_MODES, TREE_EVENTS, Tree };
   })();
   /* ---- src/drishti_tree-element.js ---- */
   __m["src/drishti_tree-element.js"] = (function () {
@@ -1042,7 +1042,7 @@
       reg.define(TREE_ELEMENT, DrishtiTreeElement);
       return true;
     }
-    return { "TREE_ELEMENT": TREE_ELEMENT, "defineTreeElement": defineTreeElement };
+    return { TREE_ELEMENT, defineTreeElement };
   })();
   /* ---- src/drishti_tree-rdp.js ---- */
   __m["src/drishti_tree-rdp.js"] = (function () {
@@ -1071,7 +1071,7 @@
       hook.root = () => ask({ type: 'blank' });
       return hook;
     }
-    return { "rdpChildren": rdpChildren };
+    return { rdpChildren };
   })();
   /* ---- src/drishti_tree-nodes.js ---- */
   __m["src/drishti_tree-nodes.js"] = (function () {
@@ -1129,17 +1129,17 @@
       });
       return out;
     }
-    return { "flattenTree": flattenTree, "findNode": findNode, "isWithin": isWithin, "moveNode": moveNode, "nodesSource": nodesSource, "rowDataset": rowDataset };
+    return { flattenTree, findNode, isWithin, moveNode, nodesSource, rowDataset };
   })();
   /* ---- src/drishti_tree-outline.js ---- */
   __m["src/drishti_tree-outline.js"] = (function () {
-    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce, EventBus = __lib("drishti-kernel").EventBus, trackPointer = __lib("drishti-kernel").trackPointer, drishtiUrl = __lib("drishti-kernel").url;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, EventBus = __i.EventBus, trackPointer = __i.trackPointer, drishtiUrl = __i.url;
     var searchWords = __lib("drishti-values").searchWords;
     var HierarchyModel = __m["src/drishti_tree-model.js"].HierarchyModel;
     var keyMove = __m["src/drishti_tree-io.js"].keyMove;
     var nodeStatus = __m["src/drishti_tree-layout.js"].nodeStatus;
     var Tree = __m["src/drishti_tree-view.js"].Tree;
-    var nodesSource = __m["src/drishti_tree-nodes.js"].nodesSource, rowDataset = __m["src/drishti_tree-nodes.js"].rowDataset;
+    var __i = __m["src/drishti_tree-nodes.js"], nodesSource = __i.nodesSource, rowDataset = __i.rowDataset;
     const OUTLINE_TONES = Object.freeze(['muted', 'accent', 'link', 'good', 'warn', 'bad']);
     const dataAttrs = (a) => { const out = {}; Object.keys(a || {}).forEach((k) => { if (/^data-(?!dt-)[a-z0-9-]+$/.test(k) && a[k] !== null && a[k] !== undefined) { out[k] = String(a[k]); } }); return out; };
     function outlineFilter(model, q, textOf) {
@@ -1415,13 +1415,13 @@
         this.host.classList.remove('dt-outline');
       }
     }
-    return { "OUTLINE_TONES": OUTLINE_TONES, "outlineFilter": outlineFilter, "outlineKey": outlineKey, "TreeOutline": TreeOutline };
+    return { OUTLINE_TONES, outlineFilter, outlineKey, TreeOutline };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var defineTreeElement = __m["src/drishti_tree-element.js"].defineTreeElement;
     function install(root) { if (root && root.document && root.customElements) { defineTreeElement(root.customElements, root); } }
-    return { "install": install, "PATH_SEP": __m["src/drishti_tree-model.js"].PATH_SEP, "HierarchyModel": __m["src/drishti_tree-model.js"].HierarchyModel, "orgLayout": __m["src/drishti_tree-layout.js"].orgLayout, "partition": __m["src/drishti_tree-layout.js"].partition, "arcPath": __m["src/drishti_tree-layout.js"].arcPath, "statusTone": __m["src/drishti_tree-layout.js"].statusTone, "nodeStatus": __m["src/drishti_tree-layout.js"].nodeStatus, "svg": __m["src/drishti_tree-draw.js"].svg, "nodeColour": __m["src/drishti_tree-draw.js"].nodeColour, "drawOrg": __m["src/drishti_tree-draw.js"].drawOrg, "drawPartition": __m["src/drishti_tree-draw.js"].drawPartition, "partitionTable": __m["src/drishti_tree-draw.js"].partitionTable, "loadOpenChildren": __m["src/drishti_tree-hooks.js"].loadOpenChildren, "rdpChildren": __m["src/drishti_tree-rdp.js"].rdpChildren, "sideContent": __m["src/drishti_tree-side.js"].sideContent, "statusParts": __m["src/drishti_tree-side.js"].statusParts, "TREE_EXPORTS": __m["src/drishti_tree-io.js"].TREE_EXPORTS, "svgText": __m["src/drishti_tree-io.js"].svgText, "pngOf": __m["src/drishti_tree-io.js"].pngOf, "dataText": __m["src/drishti_tree-io.js"].dataText, "keyMove": __m["src/drishti_tree-io.js"].keyMove, "exportTree": __m["src/drishti_tree-io.js"].exportTree, "TREE_MODES": __m["src/drishti_tree-view.js"].TREE_MODES, "TREE_EVENTS": __m["src/drishti_tree-view.js"].TREE_EVENTS, "Tree": __m["src/drishti_tree-view.js"].Tree, "flattenTree": __m["src/drishti_tree-nodes.js"].flattenTree, "findNode": __m["src/drishti_tree-nodes.js"].findNode, "isWithin": __m["src/drishti_tree-nodes.js"].isWithin, "moveNode": __m["src/drishti_tree-nodes.js"].moveNode, "nodesSource": __m["src/drishti_tree-nodes.js"].nodesSource, "OUTLINE_TONES": __m["src/drishti_tree-outline.js"].OUTLINE_TONES, "outlineFilter": __m["src/drishti_tree-outline.js"].outlineFilter, "outlineKey": __m["src/drishti_tree-outline.js"].outlineKey, "TreeOutline": __m["src/drishti_tree-outline.js"].TreeOutline, "TREE_ELEMENT": __m["src/drishti_tree-element.js"].TREE_ELEMENT, "defineTreeElement": __m["src/drishti_tree-element.js"].defineTreeElement };
+    return { install, "PATH_SEP": __m["src/drishti_tree-model.js"].PATH_SEP, "HierarchyModel": __m["src/drishti_tree-model.js"].HierarchyModel, "orgLayout": __m["src/drishti_tree-layout.js"].orgLayout, "partition": __m["src/drishti_tree-layout.js"].partition, "arcPath": __m["src/drishti_tree-layout.js"].arcPath, "statusTone": __m["src/drishti_tree-layout.js"].statusTone, "nodeStatus": __m["src/drishti_tree-layout.js"].nodeStatus, "svg": __m["src/drishti_tree-draw.js"].svg, "nodeColour": __m["src/drishti_tree-draw.js"].nodeColour, "drawOrg": __m["src/drishti_tree-draw.js"].drawOrg, "drawPartition": __m["src/drishti_tree-draw.js"].drawPartition, "partitionTable": __m["src/drishti_tree-draw.js"].partitionTable, "loadOpenChildren": __m["src/drishti_tree-hooks.js"].loadOpenChildren, "rdpChildren": __m["src/drishti_tree-rdp.js"].rdpChildren, "sideContent": __m["src/drishti_tree-side.js"].sideContent, "statusParts": __m["src/drishti_tree-side.js"].statusParts, "TREE_EXPORTS": __m["src/drishti_tree-io.js"].TREE_EXPORTS, "svgText": __m["src/drishti_tree-io.js"].svgText, "pngOf": __m["src/drishti_tree-io.js"].pngOf, "dataText": __m["src/drishti_tree-io.js"].dataText, "keyMove": __m["src/drishti_tree-io.js"].keyMove, "exportTree": __m["src/drishti_tree-io.js"].exportTree, "TREE_MODES": __m["src/drishti_tree-view.js"].TREE_MODES, "TREE_EVENTS": __m["src/drishti_tree-view.js"].TREE_EVENTS, "Tree": __m["src/drishti_tree-view.js"].Tree, "flattenTree": __m["src/drishti_tree-nodes.js"].flattenTree, "findNode": __m["src/drishti_tree-nodes.js"].findNode, "isWithin": __m["src/drishti_tree-nodes.js"].isWithin, "moveNode": __m["src/drishti_tree-nodes.js"].moveNode, "nodesSource": __m["src/drishti_tree-nodes.js"].nodesSource, "OUTLINE_TONES": __m["src/drishti_tree-outline.js"].OUTLINE_TONES, "outlineFilter": __m["src/drishti_tree-outline.js"].outlineFilter, "outlineKey": __m["src/drishti_tree-outline.js"].outlineKey, "TreeOutline": __m["src/drishti_tree-outline.js"].TreeOutline, "TREE_ELEMENT": __m["src/drishti_tree-element.js"].TREE_ELEMENT, "defineTreeElement": __m["src/drishti_tree-element.js"].defineTreeElement };
   })();
   return Object.freeze(Object.assign({ library: "drishti-tree-core", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

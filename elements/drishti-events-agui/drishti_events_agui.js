@@ -37,8 +37,8 @@
   var __m = {};
   /* ---- src/drishti_agui-codec.js ---- */
   __m["src/drishti_agui-codec.js"] = (function () {
-    var segment = __lib("drishti-kernel").segment, isTopic = __lib("drishti-kernel").isTopic;
-    var EventError = __lib("drishti-events-core").EventError, makeMessage = __lib("drishti-events-core").makeMessage;
+    var __i = __lib("drishti-kernel"), segment = __i.segment, isTopic = __i.isTopic;
+    var __i = __lib("drishti-events-core"), EventError = __i.EventError, makeMessage = __i.makeMessage;
     const AGUI_TYPES = Object.freeze(['RUN_STARTED', 'RUN_FINISHED', 'RUN_ERROR', 'STEP_STARTED', 'STEP_FINISHED', 'TEXT_MESSAGE_START', 'TEXT_MESSAGE_CONTENT', 'TEXT_MESSAGE_END',
       'TEXT_MESSAGE_CHUNK', 'TOOL_CALL_START', 'TOOL_CALL_ARGS', 'TOOL_CALL_END', 'TOOL_CALL_RESULT', 'STATE_SNAPSHOT', 'STATE_DELTA', 'MESSAGES_SNAPSHOT', 'RAW', 'CUSTOM']);
     const AGUI_TOPIC = 'agui';
@@ -117,7 +117,7 @@
       const r = decodeEvent(message.data);
       return r.error || r.event.unknown ? null : r.event;
     }
-    return { "AGUI_TYPES": AGUI_TYPES, "AGUI_TOPIC": AGUI_TOPIC, "AGUI_MAX_BYTES": AGUI_MAX_BYTES, "checkEvent": checkEvent, "decodeEvent": decodeEvent, "encodeEvent": encodeEvent, "AguiDecoder": AguiDecoder, "topicOf": topicOf, "toMessage": toMessage, "fromMessage": fromMessage };
+    return { AGUI_TYPES, AGUI_TOPIC, AGUI_MAX_BYTES, checkEvent, decodeEvent, encodeEvent, AguiDecoder, topicOf, toMessage, fromMessage };
   })();
   /* ---- src/drishti_agui-patch.js ---- */
   __m["src/drishti_agui-patch.js"] = (function () {
@@ -211,11 +211,11 @@
       });
       return doc;
     }
-    return { "PatchError": PatchError, "PATCH_MAX_OPS": PATCH_MAX_OPS, "plainCopy": plainCopy, "applyPatch": applyPatch };
+    return { PatchError, PATCH_MAX_OPS, plainCopy, applyPatch };
   })();
   /* ---- src/drishti_agui-turn.js ---- */
   __m["src/drishti_agui-turn.js"] = (function () {
-    var applyPatch = __m["src/drishti_agui-patch.js"].applyPatch, plainCopy = __m["src/drishti_agui-patch.js"].plainCopy, PatchError = __m["src/drishti_agui-patch.js"].PatchError;
+    var __i = __m["src/drishti_agui-patch.js"], applyPatch = __i.applyPatch, plainCopy = __i.plainCopy, PatchError = __i.PatchError;
     const TURN_LIMITS = Object.freeze({ text: 1000000, args: 200000, messages: 2000, toolCalls: 2000, steps: 500, custom: 200, state: 1000000, errors: 50 });
     function blank() {
       return { threadId: null, runId: null, status: 'idle', result: null, error: null, messages: [], toolCalls: [], steps: [], state: {}, custom: [], stepRef: null,
@@ -461,11 +461,11 @@
         }
       });
     }
-    return { "TURN_LIMITS": TURN_LIMITS, "TurnReducer": TurnReducer, "feedReducer": feedReducer, "bindThreads": bindThreads };
+    return { TURN_LIMITS, TurnReducer, feedReducer, bindThreads };
   })();
   /* ---- src/drishti_agui-view.js ---- */
   __m["src/drishti_agui-view.js"] = (function () {
-    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce, rovingTabindex = __lib("drishti-kernel").rovingTabindex;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, rovingTabindex = __i.rovingTabindex;
     var TurnReducer = __m["src/drishti_agui-turn.js"].TurnReducer;
     const TURN_EVENTS = Object.freeze(['select']);
     const TURN_WORDS = Object.freeze({ idle: 'Waiting', running: 'Running', finished: 'Finished', error: 'Failed', resuming: 'Resumed from the last committed step',
@@ -585,7 +585,7 @@
       }
       destroy() { this.gone = true; if (this.off) { this.off(); } if (this.rove) { this.rove.destroy(); } this.host.textContent = ''; }
     }
-    return { "TURN_EVENTS": TURN_EVENTS, "TURN_WORDS": TURN_WORDS, "flatten": flatten, "TurnView": TurnView };
+    return { TURN_EVENTS, TURN_WORDS, flatten, TurnView };
   })();
   /* ---- src/drishti_agui-element.js ---- */
   __m["src/drishti_agui-element.js"] = (function () {
@@ -614,7 +614,7 @@
       reg.define(TURN_ELEMENT, DrishtiTurnElement);
       return true;
     }
-    return { "TURN_ELEMENT": TURN_ELEMENT, "defineTurnElement": defineTurnElement };
+    return { TURN_ELEMENT, defineTurnElement };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
@@ -623,7 +623,7 @@
     const AGUI_PART = 'agui';
     function install(root) { if (root && root.document && root.customElements) { defineTurnElement(root.customElements, root); } }
     provide('events.part', AGUI_PART, 'drishti-events-agui');
-    return { "AGUI_PART": AGUI_PART, "install": install, "AGUI_TYPES": __m["src/drishti_agui-codec.js"].AGUI_TYPES, "AGUI_TOPIC": __m["src/drishti_agui-codec.js"].AGUI_TOPIC, "AGUI_MAX_BYTES": __m["src/drishti_agui-codec.js"].AGUI_MAX_BYTES, "checkEvent": __m["src/drishti_agui-codec.js"].checkEvent, "decodeEvent": __m["src/drishti_agui-codec.js"].decodeEvent, "encodeEvent": __m["src/drishti_agui-codec.js"].encodeEvent, "AguiDecoder": __m["src/drishti_agui-codec.js"].AguiDecoder, "topicOf": __m["src/drishti_agui-codec.js"].topicOf, "toMessage": __m["src/drishti_agui-codec.js"].toMessage, "fromMessage": __m["src/drishti_agui-codec.js"].fromMessage, "PatchError": __m["src/drishti_agui-patch.js"].PatchError, "PATCH_MAX_OPS": __m["src/drishti_agui-patch.js"].PATCH_MAX_OPS, "applyPatch": __m["src/drishti_agui-patch.js"].applyPatch, "plainCopy": __m["src/drishti_agui-patch.js"].plainCopy, "TURN_LIMITS": __m["src/drishti_agui-turn.js"].TURN_LIMITS, "TurnReducer": __m["src/drishti_agui-turn.js"].TurnReducer, "feedReducer": __m["src/drishti_agui-turn.js"].feedReducer, "bindThreads": __m["src/drishti_agui-turn.js"].bindThreads, "TURN_EVENTS": __m["src/drishti_agui-view.js"].TURN_EVENTS, "TURN_WORDS": __m["src/drishti_agui-view.js"].TURN_WORDS, "TurnView": __m["src/drishti_agui-view.js"].TurnView, "flatten": __m["src/drishti_agui-view.js"].flatten, "TURN_ELEMENT": __m["src/drishti_agui-element.js"].TURN_ELEMENT, "defineTurnElement": __m["src/drishti_agui-element.js"].defineTurnElement };
+    return { AGUI_PART, install, "AGUI_TYPES": __m["src/drishti_agui-codec.js"].AGUI_TYPES, "AGUI_TOPIC": __m["src/drishti_agui-codec.js"].AGUI_TOPIC, "AGUI_MAX_BYTES": __m["src/drishti_agui-codec.js"].AGUI_MAX_BYTES, "checkEvent": __m["src/drishti_agui-codec.js"].checkEvent, "decodeEvent": __m["src/drishti_agui-codec.js"].decodeEvent, "encodeEvent": __m["src/drishti_agui-codec.js"].encodeEvent, "AguiDecoder": __m["src/drishti_agui-codec.js"].AguiDecoder, "topicOf": __m["src/drishti_agui-codec.js"].topicOf, "toMessage": __m["src/drishti_agui-codec.js"].toMessage, "fromMessage": __m["src/drishti_agui-codec.js"].fromMessage, "PatchError": __m["src/drishti_agui-patch.js"].PatchError, "PATCH_MAX_OPS": __m["src/drishti_agui-patch.js"].PATCH_MAX_OPS, "applyPatch": __m["src/drishti_agui-patch.js"].applyPatch, "plainCopy": __m["src/drishti_agui-patch.js"].plainCopy, "TURN_LIMITS": __m["src/drishti_agui-turn.js"].TURN_LIMITS, "TurnReducer": __m["src/drishti_agui-turn.js"].TurnReducer, "feedReducer": __m["src/drishti_agui-turn.js"].feedReducer, "bindThreads": __m["src/drishti_agui-turn.js"].bindThreads, "TURN_EVENTS": __m["src/drishti_agui-view.js"].TURN_EVENTS, "TURN_WORDS": __m["src/drishti_agui-view.js"].TURN_WORDS, "TurnView": __m["src/drishti_agui-view.js"].TurnView, "flatten": __m["src/drishti_agui-view.js"].flatten, "TURN_ELEMENT": __m["src/drishti_agui-element.js"].TURN_ELEMENT, "defineTurnElement": __m["src/drishti_agui-element.js"].defineTurnElement };
   })();
   return Object.freeze(Object.assign({ library: "drishti-events-agui", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

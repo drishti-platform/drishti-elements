@@ -697,7 +697,7 @@
         "WSM": "SR-POLYNESIA"
       }
     });
-    return { "WORLD_REGIONS": WORLD_REGIONS };
+    return { WORLD_REGIONS };
   })();
   /* ---- src/drishti_chart-regions.js ---- */
   __m["src/drishti_chart-regions.js"] = (function () {
@@ -760,12 +760,12 @@
       return { level: level, iso3: null, projection: world.projection, project: world.project, shapes: shapes, points: points, by: by, list: list, fit: box, frames: [], all: box,
         regionKind: kind, title: title, trail: trail };
     }
-    return { "REGION_START_LEVELS": REGION_START_LEVELS, "isRegionLevel": isRegionLevel, "regionOf": regionOf, "regionName": regionName, "bounds": bounds, "prepareRegionLevel": prepareRegionLevel };
+    return { REGION_START_LEVELS, isRegionLevel, regionOf, regionName, bounds, prepareRegionLevel };
   })();
   /* ---- src/drishti_chart-geo.js ---- */
   __m["src/drishti_chart-geo.js"] = (function () {
     var drishtiUrl = __lib("drishti-kernel").url;
-    var prepareRegionLevel = __m["src/drishti_chart-regions.js"].prepareRegionLevel, bounds = __m["src/drishti_chart-regions.js"].bounds;
+    var __i = __m["src/drishti_chart-regions.js"], prepareRegionLevel = __i.prepareRegionLevel, bounds = __i.bounds;
     const RAD = Math.PI / 180;
     function equalEarth(lon, lat) {
       const A1 = 1.340264, A2 = -0.081106, A3 = 0.000893, A4 = 0.003796, M = Math.sqrt(3) / 2;
@@ -940,14 +940,14 @@
         hasRegions(iso3) { return !!cache.regions[String(iso3).toUpperCase()]; }
       };
     }
-    return { "equalEarth": equalEarth, "albers": albers, "plateCarree": plateCarree, "projectGeometry": projectGeometry, "holdAntimeridian": holdAntimeridian, "coreExtent": coreExtent, "countryProjection": countryProjection, "US_INSETS": US_INSETS, "prepareRegions": prepareRegions, "fitView": fitView, "prepareWorld": prepareWorld, "locate": locate, "findPlace": findPlace, "createGeoLoader": createGeoLoader };
+    return { equalEarth, albers, plateCarree, projectGeometry, holdAntimeridian, coreExtent, countryProjection, US_INSETS, prepareRegions, fitView, prepareWorld, locate, findPlace, createGeoLoader };
   })();
   /* ---- src/drishti_geohelper.js ---- */
   __m["src/drishti_geohelper.js"] = (function () {
-    var escapeHtml = __lib("drishti-kernel").escapeHtml, finite = __lib("drishti-kernel").isFiniteNumber, staticUrl = __lib("drishti-kernel").staticUrl;
-    var blend = __lib("drishti-visual").blend, alpha = __lib("drishti-visual").alpha;
+    var __i = __lib("drishti-kernel"), escapeHtml = __i.escapeHtml, finite = __i.isFiniteNumber, staticUrl = __i.staticUrl;
+    var __i = __lib("drishti-visual"), blend = __i.blend, alpha = __i.alpha;
     var panelCompact = __lib("drishti-chart-panels").panelCompact;
-    var createGeoLoader = __m["src/drishti_chart-geo.js"].createGeoLoader, findPlace = __m["src/drishti_chart-geo.js"].findPlace, fitView = __m["src/drishti_chart-geo.js"].fitView, locate = __m["src/drishti_chart-geo.js"].locate;
+    var __i = __m["src/drishti_chart-geo.js"], createGeoLoader = __i.createGeoLoader, findPlace = __i.findPlace, fitView = __i.fitView, locate = __i.locate;
     const helpers = new Map();
     const esc = escapeHtml;
     const DEFAULT_T = { ink: '#1b2430', muted: '#6b7785', border: '#c9d1da', surface: '#ffffff', link: '#1f5fbf', accent: '#d9822b', pos: '#2e8b57', mono: 'monospace' };
@@ -1107,7 +1107,7 @@
       }
       return o;
     }
-    return { "geoHelper": geoHelper, "createGeoHelper": createGeoHelper, "buildGeoOption": buildGeoOption };
+    return { geoHelper, createGeoHelper, buildGeoOption };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

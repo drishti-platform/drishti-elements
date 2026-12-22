@@ -131,7 +131,7 @@
         destroy: () => { container.removeEventListener('keydown', onKey); container.removeEventListener('focusin', onFocus); }
       };
     }
-    return { "FOCUSABLE": FOCUSABLE, "focusable": focusable, "trapFocus": trapFocus, "announce": announce, "rovingIndex": rovingIndex, "rovingTabindex": rovingTabindex };
+    return { FOCUSABLE, focusable, trapFocus, announce, rovingIndex, rovingTabindex };
   })();
   /* ---- src/drishti_base.js ---- */
   __m["src/drishti_base.js"] = (function () {
@@ -178,7 +178,7 @@
       ['pointerdown', 'click', 'auxclick', 'contextmenu', 'focusin'].forEach((t) => doc.addEventListener(t, onLink, true));
       doc.addEventListener('submit', (e) => { fix(e.target, 'action'); if (e.submitter) { fix(e.submitter, 'formaction'); } }, true);
     }
-    return { "basePath": basePath, "setBase": setBase, "url": url, "routePath": routePath, "installBase": installBase };
+    return { basePath, setBase, url, routePath, installBase };
   })();
   /* ---- src/drishti_dom.js ---- */
   __m["src/drishti_dom.js"] = (function () {
@@ -233,7 +233,7 @@
       const below = a.bottom + gap + r.height <= win.innerHeight - 4 || a.top - gap - r.height < 4;
       placeAt(el, a.left, below ? a.bottom + gap : a.top - gap - r.height);
     }
-    return { "escapeHtml": escapeHtml, "attrAllowed": attrAllowed, "safeUrl": safeUrl, "foreignAttrs": foreignAttrs, "h": h, "buttonEl": buttonEl, "placeAt": placeAt, "placeUnder": placeUnder };
+    return { escapeHtml, attrAllowed, safeUrl, foreignAttrs, h, buttonEl, placeAt, placeUnder };
   })();
   /* ---- src/drishti_topics.js ---- */
   __m["src/drishti_topics.js"] = (function () {
@@ -287,11 +287,11 @@
     const DEFAULT_FILTER_CHANNEL = 'default';
     function selectionTopic(channel) { return 'ui.selection.' + segment(channel); }
     function filterTopic(channel) { return 'ui.filter.' + segment(channel == null ? DEFAULT_FILTER_CHANNEL : channel); }
-    return { "MAX_TOPIC_SEGMENTS": MAX_TOPIC_SEGMENTS, "MAX_TOPIC_LENGTH": MAX_TOPIC_LENGTH, "isTopic": isTopic, "isPattern": isPattern, "hasWildcard": hasWildcard, "topicMatches": topicMatches, "segment": segment, "unsegment": unsegment, "DEFAULT_FILTER_CHANNEL": DEFAULT_FILTER_CHANNEL, "selectionTopic": selectionTopic, "filterTopic": filterTopic };
+    return { MAX_TOPIC_SEGMENTS, MAX_TOPIC_LENGTH, isTopic, isPattern, hasWildcard, topicMatches, segment, unsegment, DEFAULT_FILTER_CHANNEL, selectionTopic, filterTopic };
   })();
   /* ---- src/drishti_events.js ---- */
   __m["src/drishti_events.js"] = (function () {
-    var hasWildcard = __m["src/drishti_topics.js"].hasWildcard, topicMatches = __m["src/drishti_topics.js"].topicMatches;
+    var __i = __m["src/drishti_topics.js"], hasWildcard = __i.hasWildcard, topicMatches = __i.topicMatches;
     class EventBus {
       constructor(o) {
         /** @private */ this._on = new Map();
@@ -330,7 +330,7 @@
     }
     function createBus(o) { return new EventBus(o); }
     const bus = new EventBus();
-    return { "EventBus": EventBus, "createBus": createBus, "bus": bus };
+    return { EventBus, createBus, bus };
   })();
   /* ---- src/drishti_manifest.js ---- */
   __m["src/drishti_manifest.js"] = (function () {
@@ -422,7 +422,7 @@
       });
       return t;
     }
-    return { "MANIFEST": MANIFEST };
+    return { MANIFEST };
   })();
   /* ---- src/drishti_trusted.js ---- */
   __m["src/drishti_trusted.js"] = (function () {
@@ -447,7 +447,7 @@
       }
       return policy || null;
     }
-    return { "TRUSTED_POLICY": TRUSTED_POLICY, "useHtmlSanitizer": useHtmlSanitizer, "trustedHtml": trustedHtml, "trustedScriptUrl": trustedScriptUrl };
+    return { TRUSTED_POLICY, useHtmlSanitizer, trustedHtml, trustedScriptUrl };
   })();
   /* ---- src/drishti_loader.js ---- */
   __m["src/drishti_loader.js"] = (function () {
@@ -640,7 +640,7 @@
       const start = state.mode === 'module' ? importOne : startOne;
       return Promise.all(order.map(start)).then(() => Array.isArray(names) ? list.map(loaded) : loaded(names));
     }
-    return { "configure": configure, "endpoint": endpoint, "register": register, "providerLibraries": providerLibraries, "refused": refused, "manifest": manifest, "ELEMENTS_VERSION": ELEMENTS_VERSION, "libraryVersion": libraryVersion, "requirements": requirements, "loaded": loaded, "staticUrl": staticUrl, "loadScript": loadScript, "loadStyle": loadStyle, "loadPart": loadPart, "load": load };
+    return { configure, endpoint, register, providerLibraries, refused, manifest, ELEMENTS_VERSION, libraryVersion, requirements, loaded, staticUrl, loadScript, loadStyle, loadPart, load };
   })();
   /* ---- src/drishti_pace.js ---- */
   __m["src/drishti_pace.js"] = (function () {
@@ -656,7 +656,7 @@
         cancel() { has = false; if (d) { d.removeEventListener('visibilitychange', back); } }
       };
     }
-    return { "pace": pace };
+    return { pace };
   })();
   /* ---- src/drishti_theme-table.js ---- */
   __m["src/drishti_theme-table.js"] = (function () {
@@ -1265,7 +1265,7 @@
         }
       }
     });
-    return { "THEME_TABLE": THEME_TABLE };
+    return { THEME_TABLE };
   })();
   /* ---- src/drishti_theme.js ---- */
   __m["src/drishti_theme.js"] = (function () {
@@ -1383,7 +1383,7 @@
       }
       return out;
     }
-    return { "DEFAULT_THEME": DEFAULT_THEME, "THEME_STORAGE_KEY": THEME_STORAGE_KEY, "TEXT_TOKENS": TEXT_TOKENS, "GROUND_TOKENS": GROUND_TOKENS, "themes": themes, "scheme": scheme, "currentTheme": currentTheme, "onThemeSaved": onThemeSaved, "chooseTheme": chooseTheme, "setTheme": setTheme, "startTheme": startTheme, "token": token, "tokens": tokens, "parseColor": parseColor, "luminance": luminance, "contrastRatio": contrastRatio, "readableOn": readableOn, "contrastProblems": contrastProblems };
+    return { DEFAULT_THEME, THEME_STORAGE_KEY, TEXT_TOKENS, GROUND_TOKENS, themes, scheme, currentTheme, onThemeSaved, chooseTheme, setTheme, startTheme, token, tokens, parseColor, luminance, contrastRatio, readableOn, contrastProblems };
   })();
   /* ---- src/drishti_util.js ---- */
   __m["src/drishti_util.js"] = (function () {
@@ -1403,7 +1403,7 @@
       return typeof w.fetch === 'function' ? w.fetch.bind(w) : null;
     }
     function now() { return typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now(); }
-    return { "isObject": isObject, "clamp": clamp, "pad": pad, "copyText": copyText, "fetcher": fetcher, "now": now };
+    return { isObject, clamp, pad, copyText, fetcher, now };
   })();
   /* ---- src/drishti_link.js ---- */
   __m["src/drishti_link.js"] = (function () {
@@ -1428,7 +1428,7 @@
       return () => { off1(); off2(); };
     }
     function publishSelection(channel, ids, o) { ((o && o.bus) || sharedBus).emit(selectionTopic(channel), { channel: channel, ids: ids || [], source: (o && o.source) || null }); }
-    return { "linkGrid": linkGrid, "publishSelection": publishSelection };
+    return { linkGrid, publishSelection };
   })();
   /* ---- src/drishti_overlay.js ---- */
   __m["src/drishti_overlay.js"] = (function () {
@@ -1532,7 +1532,7 @@
       if (!shared || !shared.tray.isConnected) { shared = new ToastTray(); }
       return shared.show(typeof t === 'string' ? { text: t } : t);
     }
-    return { "openDialog": openDialog, "closeDialog": closeDialog, "openDrawer": openDrawer, "ToastTray": ToastTray, "toast": toast };
+    return { openDialog, closeDialog, openDrawer, ToastTray, toast };
   })();
   /* ---- src/drishti_pointer.js ---- */
   __m["src/drishti_pointer.js"] = (function () {
@@ -1575,11 +1575,11 @@
       if (threshold === 0) { moved = true; if (h.start && h.start(e) === false) { finish(e, false); } }
       return { cancel: () => finish({ clientX: sx, clientY: sy, pointerId: id }, false) };
     }
-    return { "trackPointer": trackPointer };
+    return { trackPointer };
   })();
   /* ---- src/drishti_registry.js ---- */
   __m["src/drishti_registry.js"] = (function () {
-    var load = __m["src/drishti_loader.js"].load, providerLibraries = __m["src/drishti_loader.js"].providerLibraries;
+    var __i = __m["src/drishti_loader.js"], load = __i.load, providerLibraries = __i.providerLibraries;
     function table() {
       const r = typeof window !== 'undefined' ? window : globalThis, D = r.Drishti = r.Drishti || {}, E = D.elements = D.elements || {};
       return (E.registry = E.registry || {});
@@ -1610,11 +1610,11 @@
       Object.keys(table()[point] || {}).forEach((n) => { if (out.indexOf(n) < 0) { out.push(n); } });
       return out;
     }
-    return { "provide": provide, "provided": provided, "need": need, "providers": providers };
+    return { provide, provided, need, providers };
   })();
   /* ---- src/drishti_words.js ---- */
   __m["src/drishti_words.js"] = (function () {
-    var provide = __m["src/drishti_registry.js"].provide, provided = __m["src/drishti_registry.js"].provided;
+    var __i = __m["src/drishti_registry.js"], provide = __i.provide, provided = __i.provided;
     const state = { language: 'en' };
     function defineWords(language, table) {
       provide('words', language, Object.create(null));
@@ -1630,7 +1630,7 @@
       if (text === undefined) { text = fallback !== undefined ? fallback : key; }
       return vars ? String(text).replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(vars, k) ? String(vars[k]) : m)) : String(text);
     }
-    return { "defineWords": defineWords, "language": language, "setLanguage": setLanguage, "words": words };
+    return { defineWords, language, setLanguage, words };
   })();
   /* ---- src/drishti_shared.js ---- */
   __m["src/drishti_shared.js"] = (function () {
@@ -1651,14 +1651,14 @@
       for (let i = 0; i < 16; i++) { out += CROCKFORD[bytes[i] % 32]; }
       return out;
     }
-    return { "SVG_NS": SVG_NS, "asList": asList, "asText": asText, "isFiniteNumber": isFiniteNumber, "LINE_STYLES": LINE_STYLES, "LINE_ENDS": LINE_ENDS, "asOption": asOption, "ulid": ulid };
+    return { SVG_NS, asList, asText, isFiniteNumber, LINE_STYLES, LINE_ENDS, asOption, ulid };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var load = __m["src/drishti_loader.js"].load;
     var pace = __m["src/drishti_pace.js"].pace;
     var installBase = __m["src/drishti_base.js"].installBase;
-    var setTheme = __m["src/drishti_theme.js"].setTheme, chooseTheme = __m["src/drishti_theme.js"].chooseTheme, onThemeSaved = __m["src/drishti_theme.js"].onThemeSaved, startTheme = __m["src/drishti_theme.js"].startTheme, themes = __m["src/drishti_theme.js"].themes, currentTheme = __m["src/drishti_theme.js"].currentTheme;
+    var __i = __m["src/drishti_theme.js"], setTheme = __i.setTheme, chooseTheme = __i.chooseTheme, onThemeSaved = __i.onThemeSaved, startTheme = __i.startTheme, themes = __i.themes, currentTheme = __i.currentTheme;
     function install(root) {
       const D = root.Drishti = root.Drishti || {};
       installBase(root);                  // window.drishti_url: the console's URL sub-path (drishti_base.js)
@@ -1668,7 +1668,7 @@
       D.theme = { set: setTheme, choose: chooseTheme, onThemeSaved: onThemeSaved, themes: themes, current: currentTheme };   // the ONE theme switch: hosts call this, never write data-theme
       if (root.document) { startTheme(root.document); }
     }
-    return { "install": install, "basePath": __m["src/drishti_base.js"].basePath, "setBase": __m["src/drishti_base.js"].setBase, "url": __m["src/drishti_base.js"].url, "routePath": __m["src/drishti_base.js"].routePath, "installBase": __m["src/drishti_base.js"].installBase, "isObject": __m["src/drishti_util.js"].isObject, "clamp": __m["src/drishti_util.js"].clamp, "pad": __m["src/drishti_util.js"].pad, "copyText": __m["src/drishti_util.js"].copyText, "fetcher": __m["src/drishti_util.js"].fetcher, "now": __m["src/drishti_util.js"].now, "pace": __m["src/drishti_pace.js"].pace, "h": __m["src/drishti_dom.js"].h, "buttonEl": __m["src/drishti_dom.js"].buttonEl, "escapeHtml": __m["src/drishti_dom.js"].escapeHtml, "placeAt": __m["src/drishti_dom.js"].placeAt, "placeUnder": __m["src/drishti_dom.js"].placeUnder, "attrAllowed": __m["src/drishti_dom.js"].attrAllowed, "safeUrl": __m["src/drishti_dom.js"].safeUrl, "foreignAttrs": __m["src/drishti_dom.js"].foreignAttrs, "FOCUSABLE": __m["src/drishti_a11y.js"].FOCUSABLE, "focusable": __m["src/drishti_a11y.js"].focusable, "trapFocus": __m["src/drishti_a11y.js"].trapFocus, "announce": __m["src/drishti_a11y.js"].announce, "rovingIndex": __m["src/drishti_a11y.js"].rovingIndex, "rovingTabindex": __m["src/drishti_a11y.js"].rovingTabindex, "EventBus": __m["src/drishti_events.js"].EventBus, "createBus": __m["src/drishti_events.js"].createBus, "bus": __m["src/drishti_events.js"].bus, "MAX_TOPIC_SEGMENTS": __m["src/drishti_topics.js"].MAX_TOPIC_SEGMENTS, "MAX_TOPIC_LENGTH": __m["src/drishti_topics.js"].MAX_TOPIC_LENGTH, "isTopic": __m["src/drishti_topics.js"].isTopic, "isPattern": __m["src/drishti_topics.js"].isPattern, "hasWildcard": __m["src/drishti_topics.js"].hasWildcard, "topicMatches": __m["src/drishti_topics.js"].topicMatches, "segment": __m["src/drishti_topics.js"].segment, "unsegment": __m["src/drishti_topics.js"].unsegment, "DEFAULT_FILTER_CHANNEL": __m["src/drishti_topics.js"].DEFAULT_FILTER_CHANNEL, "selectionTopic": __m["src/drishti_topics.js"].selectionTopic, "filterTopic": __m["src/drishti_topics.js"].filterTopic, "linkGrid": __m["src/drishti_link.js"].linkGrid, "publishSelection": __m["src/drishti_link.js"].publishSelection, "DEFAULT_THEME": __m["src/drishti_theme.js"].DEFAULT_THEME, "THEME_STORAGE_KEY": __m["src/drishti_theme.js"].THEME_STORAGE_KEY, "TEXT_TOKENS": __m["src/drishti_theme.js"].TEXT_TOKENS, "GROUND_TOKENS": __m["src/drishti_theme.js"].GROUND_TOKENS, "themes": __m["src/drishti_theme.js"].themes, "scheme": __m["src/drishti_theme.js"].scheme, "currentTheme": __m["src/drishti_theme.js"].currentTheme, "setTheme": __m["src/drishti_theme.js"].setTheme, "chooseTheme": __m["src/drishti_theme.js"].chooseTheme, "onThemeSaved": __m["src/drishti_theme.js"].onThemeSaved, "startTheme": __m["src/drishti_theme.js"].startTheme, "token": __m["src/drishti_theme.js"].token, "tokens": __m["src/drishti_theme.js"].tokens, "parseColor": __m["src/drishti_theme.js"].parseColor, "luminance": __m["src/drishti_theme.js"].luminance, "contrastRatio": __m["src/drishti_theme.js"].contrastRatio, "readableOn": __m["src/drishti_theme.js"].readableOn, "contrastProblems": __m["src/drishti_theme.js"].contrastProblems, "TRUSTED_POLICY": __m["src/drishti_trusted.js"].TRUSTED_POLICY, "useHtmlSanitizer": __m["src/drishti_trusted.js"].useHtmlSanitizer, "trustedHtml": __m["src/drishti_trusted.js"].trustedHtml, "trustedScriptUrl": __m["src/drishti_trusted.js"].trustedScriptUrl, "openDialog": __m["src/drishti_overlay.js"].openDialog, "closeDialog": __m["src/drishti_overlay.js"].closeDialog, "openDrawer": __m["src/drishti_overlay.js"].openDrawer, "ToastTray": __m["src/drishti_overlay.js"].ToastTray, "toast": __m["src/drishti_overlay.js"].toast, "trackPointer": __m["src/drishti_pointer.js"].trackPointer, "configure": __m["src/drishti_loader.js"].configure, "endpoint": __m["src/drishti_loader.js"].endpoint, "register": __m["src/drishti_loader.js"].register, "manifest": __m["src/drishti_loader.js"].manifest, "ELEMENTS_VERSION": __m["src/drishti_loader.js"].ELEMENTS_VERSION, "libraryVersion": __m["src/drishti_loader.js"].libraryVersion, "requirements": __m["src/drishti_loader.js"].requirements, "loaded": __m["src/drishti_loader.js"].loaded, "load": __m["src/drishti_loader.js"].load, "loadPart": __m["src/drishti_loader.js"].loadPart, "refused": __m["src/drishti_loader.js"].refused, "staticUrl": __m["src/drishti_loader.js"].staticUrl, "loadScript": __m["src/drishti_loader.js"].loadScript, "loadStyle": __m["src/drishti_loader.js"].loadStyle, "providerLibraries": __m["src/drishti_loader.js"].providerLibraries, "provide": __m["src/drishti_registry.js"].provide, "provided": __m["src/drishti_registry.js"].provided, "need": __m["src/drishti_registry.js"].need, "providers": __m["src/drishti_registry.js"].providers, "defineWords": __m["src/drishti_words.js"].defineWords, "language": __m["src/drishti_words.js"].language, "setLanguage": __m["src/drishti_words.js"].setLanguage, "words": __m["src/drishti_words.js"].words, "SVG_NS": __m["src/drishti_shared.js"].SVG_NS, "LINE_STYLES": __m["src/drishti_shared.js"].LINE_STYLES, "LINE_ENDS": __m["src/drishti_shared.js"].LINE_ENDS, "asList": __m["src/drishti_shared.js"].asList, "asText": __m["src/drishti_shared.js"].asText, "isFiniteNumber": __m["src/drishti_shared.js"].isFiniteNumber, "asOption": __m["src/drishti_shared.js"].asOption, "ulid": __m["src/drishti_shared.js"].ulid };
+    return { install, "basePath": __m["src/drishti_base.js"].basePath, "setBase": __m["src/drishti_base.js"].setBase, "url": __m["src/drishti_base.js"].url, "routePath": __m["src/drishti_base.js"].routePath, "installBase": __m["src/drishti_base.js"].installBase, "isObject": __m["src/drishti_util.js"].isObject, "clamp": __m["src/drishti_util.js"].clamp, "pad": __m["src/drishti_util.js"].pad, "copyText": __m["src/drishti_util.js"].copyText, "fetcher": __m["src/drishti_util.js"].fetcher, "now": __m["src/drishti_util.js"].now, "pace": __m["src/drishti_pace.js"].pace, "h": __m["src/drishti_dom.js"].h, "buttonEl": __m["src/drishti_dom.js"].buttonEl, "escapeHtml": __m["src/drishti_dom.js"].escapeHtml, "placeAt": __m["src/drishti_dom.js"].placeAt, "placeUnder": __m["src/drishti_dom.js"].placeUnder, "attrAllowed": __m["src/drishti_dom.js"].attrAllowed, "safeUrl": __m["src/drishti_dom.js"].safeUrl, "foreignAttrs": __m["src/drishti_dom.js"].foreignAttrs, "FOCUSABLE": __m["src/drishti_a11y.js"].FOCUSABLE, "focusable": __m["src/drishti_a11y.js"].focusable, "trapFocus": __m["src/drishti_a11y.js"].trapFocus, "announce": __m["src/drishti_a11y.js"].announce, "rovingIndex": __m["src/drishti_a11y.js"].rovingIndex, "rovingTabindex": __m["src/drishti_a11y.js"].rovingTabindex, "EventBus": __m["src/drishti_events.js"].EventBus, "createBus": __m["src/drishti_events.js"].createBus, "bus": __m["src/drishti_events.js"].bus, "MAX_TOPIC_SEGMENTS": __m["src/drishti_topics.js"].MAX_TOPIC_SEGMENTS, "MAX_TOPIC_LENGTH": __m["src/drishti_topics.js"].MAX_TOPIC_LENGTH, "isTopic": __m["src/drishti_topics.js"].isTopic, "isPattern": __m["src/drishti_topics.js"].isPattern, "hasWildcard": __m["src/drishti_topics.js"].hasWildcard, "topicMatches": __m["src/drishti_topics.js"].topicMatches, "segment": __m["src/drishti_topics.js"].segment, "unsegment": __m["src/drishti_topics.js"].unsegment, "DEFAULT_FILTER_CHANNEL": __m["src/drishti_topics.js"].DEFAULT_FILTER_CHANNEL, "selectionTopic": __m["src/drishti_topics.js"].selectionTopic, "filterTopic": __m["src/drishti_topics.js"].filterTopic, "linkGrid": __m["src/drishti_link.js"].linkGrid, "publishSelection": __m["src/drishti_link.js"].publishSelection, "DEFAULT_THEME": __m["src/drishti_theme.js"].DEFAULT_THEME, "THEME_STORAGE_KEY": __m["src/drishti_theme.js"].THEME_STORAGE_KEY, "TEXT_TOKENS": __m["src/drishti_theme.js"].TEXT_TOKENS, "GROUND_TOKENS": __m["src/drishti_theme.js"].GROUND_TOKENS, "themes": __m["src/drishti_theme.js"].themes, "scheme": __m["src/drishti_theme.js"].scheme, "currentTheme": __m["src/drishti_theme.js"].currentTheme, "setTheme": __m["src/drishti_theme.js"].setTheme, "chooseTheme": __m["src/drishti_theme.js"].chooseTheme, "onThemeSaved": __m["src/drishti_theme.js"].onThemeSaved, "startTheme": __m["src/drishti_theme.js"].startTheme, "token": __m["src/drishti_theme.js"].token, "tokens": __m["src/drishti_theme.js"].tokens, "parseColor": __m["src/drishti_theme.js"].parseColor, "luminance": __m["src/drishti_theme.js"].luminance, "contrastRatio": __m["src/drishti_theme.js"].contrastRatio, "readableOn": __m["src/drishti_theme.js"].readableOn, "contrastProblems": __m["src/drishti_theme.js"].contrastProblems, "TRUSTED_POLICY": __m["src/drishti_trusted.js"].TRUSTED_POLICY, "useHtmlSanitizer": __m["src/drishti_trusted.js"].useHtmlSanitizer, "trustedHtml": __m["src/drishti_trusted.js"].trustedHtml, "trustedScriptUrl": __m["src/drishti_trusted.js"].trustedScriptUrl, "openDialog": __m["src/drishti_overlay.js"].openDialog, "closeDialog": __m["src/drishti_overlay.js"].closeDialog, "openDrawer": __m["src/drishti_overlay.js"].openDrawer, "ToastTray": __m["src/drishti_overlay.js"].ToastTray, "toast": __m["src/drishti_overlay.js"].toast, "trackPointer": __m["src/drishti_pointer.js"].trackPointer, "configure": __m["src/drishti_loader.js"].configure, "endpoint": __m["src/drishti_loader.js"].endpoint, "register": __m["src/drishti_loader.js"].register, "manifest": __m["src/drishti_loader.js"].manifest, "ELEMENTS_VERSION": __m["src/drishti_loader.js"].ELEMENTS_VERSION, "libraryVersion": __m["src/drishti_loader.js"].libraryVersion, "requirements": __m["src/drishti_loader.js"].requirements, "loaded": __m["src/drishti_loader.js"].loaded, "load": __m["src/drishti_loader.js"].load, "loadPart": __m["src/drishti_loader.js"].loadPart, "refused": __m["src/drishti_loader.js"].refused, "staticUrl": __m["src/drishti_loader.js"].staticUrl, "loadScript": __m["src/drishti_loader.js"].loadScript, "loadStyle": __m["src/drishti_loader.js"].loadStyle, "providerLibraries": __m["src/drishti_loader.js"].providerLibraries, "provide": __m["src/drishti_registry.js"].provide, "provided": __m["src/drishti_registry.js"].provided, "need": __m["src/drishti_registry.js"].need, "providers": __m["src/drishti_registry.js"].providers, "defineWords": __m["src/drishti_words.js"].defineWords, "language": __m["src/drishti_words.js"].language, "setLanguage": __m["src/drishti_words.js"].setLanguage, "words": __m["src/drishti_words.js"].words, "SVG_NS": __m["src/drishti_shared.js"].SVG_NS, "LINE_STYLES": __m["src/drishti_shared.js"].LINE_STYLES, "LINE_ENDS": __m["src/drishti_shared.js"].LINE_ENDS, "asList": __m["src/drishti_shared.js"].asList, "asText": __m["src/drishti_shared.js"].asText, "isFiniteNumber": __m["src/drishti_shared.js"].isFiniteNumber, "asOption": __m["src/drishti_shared.js"].asOption, "ulid": __m["src/drishti_shared.js"].ulid };
   })();
   return Object.freeze(Object.assign({ library: "drishti-kernel", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

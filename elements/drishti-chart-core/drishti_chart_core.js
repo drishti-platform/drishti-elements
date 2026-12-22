@@ -174,7 +174,7 @@
       ts.forEach((t, k) => { if (t.t === 'str' && ts[k - 1] && ts[k - 1].v === '[' && ts[k - 2] && ts[k - 2].v === 'datum' && out.indexOf(t.v) < 0) { out.push(t.v); } });
       return out;
     }
-    return { "rowsOf": rowsOf, "fieldOf": fieldOf, "num": num, "members": members, "sumBy": sumBy, "bin": bin, "quantile": quantile, "boxStats": boxStats, "quantileBreaks": quantileBreaks, "classOf": classOf, "compileCondition": compileCondition, "conditionFields": conditionFields };
+    return { rowsOf, fieldOf, num, members, sumBy, bin, quantile, boxStats, quantileBreaks, classOf, compileCondition, conditionFields };
   })();
   /* ---- src/drishti_chart-spec.js ---- */
   __m["src/drishti_chart-spec.js"] = (function () {
@@ -263,7 +263,7 @@
       });
       return JSON.stringify(copy, null, 2);
     }
-    return { "registerKind": registerKind, "kindOf": kindOf, "kindList": kindList, "checkSpec": checkSpec, "normalizeSpec": normalizeSpec, "specText": specText };
+    return { registerKind, kindOf, kindList, checkSpec, normalizeSpec, specText };
   })();
   /* ---- src/drishti_chart-theme.js ---- */
   __m["src/drishti_chart-theme.js"] = (function () {
@@ -287,12 +287,12 @@
         nameTextStyle: textStyle(th, th.muted), nameGap: 26
       }, base);
     }
-    return { "CHART_DENSITIES": CHART_DENSITIES, "chartTheme": chartTheme, "textStyle": textStyle, "axisOf": axisOf, "blend": __lib("drishti-visual").blend, "alpha": __lib("drishti-visual").alpha, "toneColour": __lib("drishti-visual").toneColour, "rampColour": __lib("drishti-visual").rampColour, "formatterFor": __lib("drishti-visual").formatterFor };
+    return { CHART_DENSITIES, chartTheme, textStyle, axisOf, "blend": __lib("drishti-visual").blend, "alpha": __lib("drishti-visual").alpha, "toneColour": __lib("drishti-visual").toneColour, "rampColour": __lib("drishti-visual").rampColour, "formatterFor": __lib("drishti-visual").formatterFor };
   })();
   /* ---- src/drishti_chart-parts.js ---- */
   __m["src/drishti_chart-parts.js"] = (function () {
     var h = __lib("drishti-kernel").h;
-    var formatterFor = __m["src/drishti_chart-theme.js"].formatterFor, alpha = __m["src/drishti_chart-theme.js"].alpha, textStyle = __m["src/drishti_chart-theme.js"].textStyle;
+    var __i = __m["src/drishti_chart-theme.js"], formatterFor = __i.formatterFor, alpha = __i.alpha, textStyle = __i.textStyle;
     function valueText(p, fmt) {
       const v = p.value, t = p.seriesType;
       if (t === 'boxplot' && Array.isArray(v)) { const b = v.slice(-5); return 'low ' + fmt(b[0]) + ' · Q1 ' + fmt(b[1]) + ' · median ' + fmt(b[2]) + ' · Q3 ' + fmt(b[3]) + ' · high ' + fmt(b[4]); }
@@ -455,7 +455,7 @@
         engine.dispatchAction({ type: 'dataZoom', dataZoomIndex: 0, startValue: a, endValue: b });
       });
     }
-    return { "valueText": valueText, "tooltipElement": tooltipElement, "dataTable": dataTable, "legendElement": legendElement, "markSelection": markSelection, "addZoom": addZoom, "svgOf": svgOf, "rangeBrush": rangeBrush, "rectBrush": rectBrush, "idsInBox": idsInBox, "dragBrush": dragBrush };
+    return { valueText, tooltipElement, dataTable, legendElement, markSelection, addZoom, svgOf, rangeBrush, rectBrush, idsInBox, dragBrush };
   })();
   /* ---- src/drishti_chart-frames.js ---- */
   __m["src/drishti_chart-frames.js"] = (function () {
@@ -535,14 +535,14 @@
         this.playBtn.setAttribute('aria-pressed', 'false');
       }
     }
-    return { "frameValues": frameValues, "frameRows": frameRows, "reducedMotion": reducedMotion, "FrameBar": FrameBar };
+    return { frameValues, frameRows, reducedMotion, FrameBar };
   })();
   /* ---- src/drishti_chart-studio.js ---- */
   __m["src/drishti_chart-studio.js"] = (function () {
     var h = __lib("drishti-kernel").h;
-    var kindList = __m["src/drishti_chart-spec.js"].kindList, kindOf = __m["src/drishti_chart-spec.js"].kindOf, specText = __m["src/drishti_chart-spec.js"].specText;
+    var __i = __m["src/drishti_chart-spec.js"], kindList = __i.kindList, kindOf = __i.kindOf, specText = __i.specText;
     var dataTable = __m["src/drishti_chart-parts.js"].dataTable;
-    var selectElement = __lib("drishti-inputs-core").selectElement, button = __lib("drishti-inputs-core").button;
+    var __i = __lib("drishti-inputs-core"), selectElement = __i.selectElement, button = __i.button;
     function coloured(doc, text) {
       const out = doc.createDocumentFragment(), re = /("(?:[^"\\]|\\.)*")(\s*:)?|(-?\d[\d.e+-]*|true|false|null)/g;
       let at = 0, m;
@@ -622,12 +622,12 @@
       }
       destroy() { this.root.remove(); }
     }
-    return { "Studio": Studio };
+    return { Studio };
   })();
   /* ---- src/drishti_chart-tracks.js ---- */
   __m["src/drishti_chart-tracks.js"] = (function () {
-    var fieldOf = __m["src/drishti_chart-data.js"].fieldOf, num = __m["src/drishti_chart-data.js"].num, members = __m["src/drishti_chart-data.js"].members;
-    var toneColour = __m["src/drishti_chart-theme.js"].toneColour, rampColour = __m["src/drishti_chart-theme.js"].rampColour, axisOf = __m["src/drishti_chart-theme.js"].axisOf, textStyle = __m["src/drishti_chart-theme.js"].textStyle;
+    var __i = __m["src/drishti_chart-data.js"], fieldOf = __i.fieldOf, num = __i.num, members = __i.members;
+    var __i = __m["src/drishti_chart-theme.js"], toneColour = __i.toneColour, rampColour = __i.rampColour, axisOf = __i.axisOf, textStyle = __i.textStyle;
     function trackValues(t, rows, keyField, keys) {
       if (t.values && typeof t.values === 'object') { return keys.map((k) => (t.values[k] === undefined ? null : t.values[k])); }
       if (!t.field) { return keys.map(() => null); }
@@ -685,12 +685,12 @@
       xt.forEach((t, i) => strip(t, i, true));
       return keys;
     }
-    return { "trackValues": trackValues, "trackColour": trackColour, "categoryCells": categoryCells, "addTracks": addTracks };
+    return { trackValues, trackColour, categoryCells, addTracks };
   })();
   /* ---- src/drishti_chart-overlays.js ---- */
   __m["src/drishti_chart-overlays.js"] = (function () {
-    var num = __m["src/drishti_chart-data.js"].num, fieldOf = __m["src/drishti_chart-data.js"].fieldOf;
-    var toneColour = __m["src/drishti_chart-theme.js"].toneColour, rampColour = __m["src/drishti_chart-theme.js"].rampColour, alpha = __m["src/drishti_chart-theme.js"].alpha, textStyle = __m["src/drishti_chart-theme.js"].textStyle;
+    var __i = __m["src/drishti_chart-data.js"], num = __i.num, fieldOf = __i.fieldOf;
+    var __i = __m["src/drishti_chart-theme.js"], toneColour = __i.toneColour, rampColour = __i.rampColour, alpha = __i.alpha, textStyle = __i.textStyle;
     function segmentOf(segs, v) {
       let lo = 0, hi = segs.length - 1;
       while (lo <= hi) {
@@ -747,7 +747,7 @@
       }
       return [];
     }
-    return { "segmentOf": segmentOf, "scatterOverlays": scatterOverlays };
+    return { segmentOf, scatterOverlays };
   })();
   /* ---- src/drishti_chart-interval.js ---- */
   __m["src/drishti_chart-interval.js"] = (function () {
@@ -783,16 +783,16 @@
           return { type: 'group', children: kids };
         } };
     }
-    return { "INTERVAL_CAP": INTERVAL_CAP, "boundsOf": boundsOf, "boundsText": boundsText, "intervalSeries": intervalSeries };
+    return { INTERVAL_CAP, boundsOf, boundsText, intervalSeries };
   })();
   /* ---- src/drishti_chart-kinds.js ---- */
   __m["src/drishti_chart-kinds.js"] = (function () {
     var registerKind = __m["src/drishti_chart-spec.js"].registerKind;
-    var fieldOf = __m["src/drishti_chart-data.js"].fieldOf, num = __m["src/drishti_chart-data.js"].num, members = __m["src/drishti_chart-data.js"].members, bin = __m["src/drishti_chart-data.js"].bin, boxStats = __m["src/drishti_chart-data.js"].boxStats, compileCondition = __m["src/drishti_chart-data.js"].compileCondition;
-    var toneColour = __m["src/drishti_chart-theme.js"].toneColour, axisOf = __m["src/drishti_chart-theme.js"].axisOf, textStyle = __m["src/drishti_chart-theme.js"].textStyle, alpha = __m["src/drishti_chart-theme.js"].alpha, formatterFor = __m["src/drishti_chart-theme.js"].formatterFor;
-    var addTracks = __m["src/drishti_chart-tracks.js"].addTracks, categoryCells = __m["src/drishti_chart-tracks.js"].categoryCells;
+    var __i = __m["src/drishti_chart-data.js"], fieldOf = __i.fieldOf, num = __i.num, members = __i.members, bin = __i.bin, boxStats = __i.boxStats, compileCondition = __i.compileCondition;
+    var __i = __m["src/drishti_chart-theme.js"], toneColour = __i.toneColour, axisOf = __i.axisOf, textStyle = __i.textStyle, alpha = __i.alpha, formatterFor = __i.formatterFor;
+    var __i = __m["src/drishti_chart-tracks.js"], addTracks = __i.addTracks, categoryCells = __i.categoryCells;
     var scatterOverlays = __m["src/drishti_chart-overlays.js"].scatterOverlays;
-    var boundsOf = __m["src/drishti_chart-interval.js"].boundsOf, boundsText = __m["src/drishti_chart-interval.js"].boundsText, intervalSeries = __m["src/drishti_chart-interval.js"].intervalSeries;
+    var __i = __m["src/drishti_chart-interval.js"], boundsOf = __i.boundsOf, boundsText = __i.boundsText, intervalSeries = __i.intervalSeries;
     function rowId(spec, row, i) { const f = spec.id || (spec.live && spec.live.key); return f && row[f] !== undefined && row[f] !== null ? String(row[f]) : String(i); }
     function seriesDefs(spec, rows) {
       const yField = fieldOf(spec.y) || fieldOf(spec.value);
@@ -1168,12 +1168,12 @@
       registerKind('heatmap', { build: buildHeatmap, label: 'heatmap', cartesian: false });
       registerKind('candlestick', { build: buildCandlestick, label: 'candlestick', cartesian: true });
     }
-    return { "rowId": rowId, "seriesDefs": seriesDefs, "annotationMarks": annotationMarks, "frame": frame, "yAxisOf": yAxisOf, "xAxisOf": xAxisOf, "buildSeriesChart": buildSeriesChart, "buildScatter": buildScatter, "buildHistogram": buildHistogram, "buildWaterfall": buildWaterfall, "buildBoxplot": buildBoxplot, "buildHeatmap": buildHeatmap, "overviewStrip": overviewStrip, "heatScale": heatScale, "buildCandlestick": buildCandlestick, "buildLayers": buildLayers, "registerAxisKinds": registerAxisKinds };
+    return { rowId, seriesDefs, annotationMarks, frame, yAxisOf, xAxisOf, buildSeriesChart, buildScatter, buildHistogram, buildWaterfall, buildBoxplot, buildHeatmap, overviewStrip, heatScale, buildCandlestick, buildLayers, registerAxisKinds };
   })();
   /* ---- src/drishti_chart-io.js ---- */
   __m["src/drishti_chart-io.js"] = (function () {
-    var h = __lib("drishti-kernel").h, copyText = __lib("drishti-kernel").copyText;
-    var toCsv = __lib("drishti-values").toCsv, download = __lib("drishti-values").download;
+    var __i = __lib("drishti-kernel"), h = __i.h, copyText = __i.copyText;
+    var __i = __lib("drishti-values"), toCsv = __i.toCsv, download = __i.download;
     var specText = __m["src/drishti_chart-spec.js"].specText;
     var rowId = __m["src/drishti_chart-kinds.js"].rowId;
     var svgOf = __m["src/drishti_chart-parts.js"].svgOf;
@@ -1239,18 +1239,18 @@
         if (this.engine && index >= 0) { this.engine.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: index }); }
       }
     }
-    return { "ChartIO": ChartIO };
+    return { ChartIO };
   })();
   /* ---- src/drishti_chart-view.js ---- */
   __m["src/drishti_chart-view.js"] = (function () {
-    var h = __lib("drishti-kernel").h, EventBus = __lib("drishti-kernel").EventBus, sharedBus = __lib("drishti-kernel").bus, announce = __lib("drishti-kernel").announce, selectionTopic = __lib("drishti-kernel").selectionTopic, drishtiUrl = __lib("drishti-kernel").url, fetcher = __lib("drishti-kernel").fetcher;
-    var stateBlock = __lib("drishti-values").stateBlock, showState = __lib("drishti-values").showState, noticeSlot = __lib("drishti-values").noticeSlot;
+    var __i = __lib("drishti-kernel"), h = __i.h, EventBus = __i.EventBus, sharedBus = __i.bus, announce = __i.announce, selectionTopic = __i.selectionTopic, drishtiUrl = __i.url, fetcher = __i.fetcher;
+    var __i = __lib("drishti-values"), stateBlock = __i.stateBlock, showState = __i.showState, noticeSlot = __i.noticeSlot;
     var renderExplain = __lib("drishti-visual").renderExplain;
-    var normalizeSpec = __m["src/drishti_chart-spec.js"].normalizeSpec, kindOf = __m["src/drishti_chart-spec.js"].kindOf;
+    var __i = __m["src/drishti_chart-spec.js"], normalizeSpec = __i.normalizeSpec, kindOf = __i.kindOf;
     var rowsOf = __m["src/drishti_chart-data.js"].rowsOf;
-    var chartTheme = __m["src/drishti_chart-theme.js"].chartTheme, formatterFor = __m["src/drishti_chart-theme.js"].formatterFor;
-    var tooltipElement = __m["src/drishti_chart-parts.js"].tooltipElement, dataTable = __m["src/drishti_chart-parts.js"].dataTable, legendElement = __m["src/drishti_chart-parts.js"].legendElement, markSelection = __m["src/drishti_chart-parts.js"].markSelection, addZoom = __m["src/drishti_chart-parts.js"].addZoom, dragBrush = __m["src/drishti_chart-parts.js"].dragBrush, rectBrush = __m["src/drishti_chart-parts.js"].rectBrush, idsInBox = __m["src/drishti_chart-parts.js"].idsInBox, valueText = __m["src/drishti_chart-parts.js"].valueText;
-    var FrameBar = __m["src/drishti_chart-frames.js"].FrameBar, frameValues = __m["src/drishti_chart-frames.js"].frameValues, frameRows = __m["src/drishti_chart-frames.js"].frameRows, reducedMotion = __m["src/drishti_chart-frames.js"].reducedMotion;
+    var __i = __m["src/drishti_chart-theme.js"], chartTheme = __i.chartTheme, formatterFor = __i.formatterFor;
+    var __i = __m["src/drishti_chart-parts.js"], tooltipElement = __i.tooltipElement, dataTable = __i.dataTable, legendElement = __i.legendElement, markSelection = __i.markSelection, addZoom = __i.addZoom, dragBrush = __i.dragBrush, rectBrush = __i.rectBrush, idsInBox = __i.idsInBox, valueText = __i.valueText;
+    var __i = __m["src/drishti_chart-frames.js"], FrameBar = __i.FrameBar, frameValues = __i.frameValues, frameRows = __i.frameRows, reducedMotion = __i.reducedMotion;
     var Studio = __m["src/drishti_chart-studio.js"].Studio;
     var ChartIO = __m["src/drishti_chart-io.js"].ChartIO;
     let chartLinks = 0;
@@ -1581,7 +1581,7 @@
         this.el.textContent = '';
       }
     }
-    return { "CHART_EVENTS": CHART_EVENTS, "CHART_MODES": CHART_MODES, "Chart": Chart };
+    return { CHART_EVENTS, CHART_MODES, Chart };
   })();
   /* ---- src/drishti_chart-element.js ---- */
   __m["src/drishti_chart-element.js"] = (function () {
@@ -1637,12 +1637,12 @@
       el.spec = spec;
       return el.chart;
     }
-    return { "CHART_ELEMENT": CHART_ELEMENT, "defineChartElement": defineChartElement, "chartIn": chartIn };
+    return { CHART_ELEMENT, defineChartElement, chartIn };
   })();
   /* ---- src/drishti_chart-multiples.js ---- */
   __m["src/drishti_chart-multiples.js"] = (function () {
     var Chart = __m["src/drishti_chart-view.js"].Chart;
-    var members = __m["src/drishti_chart-data.js"].members, num = __m["src/drishti_chart-data.js"].num, rowsOf = __m["src/drishti_chart-data.js"].rowsOf, fieldOf = __m["src/drishti_chart-data.js"].fieldOf;
+    var __i = __m["src/drishti_chart-data.js"], members = __i.members, num = __i.num, rowsOf = __i.rowsOf, fieldOf = __i.fieldOf;
     let groups = 0;
     function linkCrosshair(charts, E) {
       const engine = E || (charts[0] && charts[0].E), name = 'drishti-xh-' + (++groups), live = charts.filter((c) => c.engine);
@@ -1674,7 +1674,7 @@
       let off = () => {};
       return { charts: charts, members: mem, ready: ready, destroy: () => { off(); charts.forEach((c) => c.destroy()); grid.remove(); } };
     }
-    return { "linkCrosshair": linkCrosshair, "facets": facets };
+    return { linkCrosshair, facets };
   })();
   /* ---- src/drishti_chart-scale.js ---- */
   __m["src/drishti_chart-scale.js"] = (function () {
@@ -1711,13 +1711,13 @@
       };
       return { type: div ? 'diverging' : 'sequential', lo: lo, hi: hi, mid: mid, colour: colour, legend: legend };
     }
-    return { "colourScale": colourScale };
+    return { colourScale };
   })();
   /* ---- src/drishti_chart-table.js ---- */
   __m["src/drishti_chart-table.js"] = (function () {
-    var h = __lib("drishti-kernel").h, openDialog = __lib("drishti-kernel").openDialog, closeDialog = __lib("drishti-kernel").closeDialog;
+    var __i = __lib("drishti-kernel"), h = __i.h, openDialog = __i.openDialog, closeDialog = __i.closeDialog;
     var textSortKey = __lib("drishti-values").textSortKey;
-    var selectElement = __lib("drishti-inputs-core").selectElement, button = __lib("drishti-inputs-core").button;
+    var __i = __lib("drishti-inputs-core"), selectElement = __i.selectElement, button = __i.button;
     var Chart = __m["src/drishti_chart-view.js"].Chart;
     var list = __lib("drishti-kernel").asList;
     const TABLE_CHART_KINDS = Object.freeze(['bar', 'line', 'area', 'pie', 'scatter']);
@@ -1849,18 +1849,18 @@
       }
     }
     function openTableChart(root, table, o) { const t = new TableChart(root, table, o); t.open(); return t; }
-    return { "TABLE_CHART_KINDS": TABLE_CHART_KINDS, "TABLE_CHART_SERIES": TABLE_CHART_SERIES, "tableChartData": tableChartData, "tableChartSpec": tableChartSpec, "TableChart": TableChart, "openTableChart": openTableChart };
+    return { TABLE_CHART_KINDS, TABLE_CHART_SERIES, tableChartData, tableChartSpec, TableChart, openTableChart };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var registerAxisKinds = __m["src/drishti_chart-kinds.js"].registerAxisKinds, buildLayers = __m["src/drishti_chart-kinds.js"].buildLayers;
-    var registerKind = __m["src/drishti_chart-spec.js"].registerKind, kindOf = __m["src/drishti_chart-spec.js"].kindOf;
+    var __i = __m["src/drishti_chart-kinds.js"], registerAxisKinds = __i.registerAxisKinds, buildLayers = __i.buildLayers;
+    var __i = __m["src/drishti_chart-spec.js"], registerKind = __i.registerKind, kindOf = __i.kindOf;
     var rowsOf = __m["src/drishti_chart-data.js"].rowsOf;
     var defineChartElement = __m["src/drishti_chart-element.js"].defineChartElement;
     registerAxisKinds();
     registerKind('layer', { label: 'layers', cartesian: true, build: (spec, rows, env) => buildLayers(spec, rows, env, kindOf, (l) => rowsOf(l.data)) });
     function install(root) { if (root && root.document && root.customElements) { defineChartElement(root.customElements, root); } }
-    return { "install": install, "registerKind": __m["src/drishti_chart-spec.js"].registerKind, "kindOf": __m["src/drishti_chart-spec.js"].kindOf, "kindList": __m["src/drishti_chart-spec.js"].kindList, "checkSpec": __m["src/drishti_chart-spec.js"].checkSpec, "normalizeSpec": __m["src/drishti_chart-spec.js"].normalizeSpec, "specText": __m["src/drishti_chart-spec.js"].specText, "rowsOf": __m["src/drishti_chart-data.js"].rowsOf, "fieldOf": __m["src/drishti_chart-data.js"].fieldOf, "num": __m["src/drishti_chart-data.js"].num, "members": __m["src/drishti_chart-data.js"].members, "sumBy": __m["src/drishti_chart-data.js"].sumBy, "bin": __m["src/drishti_chart-data.js"].bin, "quantile": __m["src/drishti_chart-data.js"].quantile, "boxStats": __m["src/drishti_chart-data.js"].boxStats, "quantileBreaks": __m["src/drishti_chart-data.js"].quantileBreaks, "classOf": __m["src/drishti_chart-data.js"].classOf, "compileCondition": __m["src/drishti_chart-data.js"].compileCondition, "conditionFields": __m["src/drishti_chart-data.js"].conditionFields, "CHART_DENSITIES": __m["src/drishti_chart-theme.js"].CHART_DENSITIES, "blend": __m["src/drishti_chart-theme.js"].blend, "alpha": __m["src/drishti_chart-theme.js"].alpha, "chartTheme": __m["src/drishti_chart-theme.js"].chartTheme, "toneColour": __m["src/drishti_chart-theme.js"].toneColour, "rampColour": __m["src/drishti_chart-theme.js"].rampColour, "formatterFor": __m["src/drishti_chart-theme.js"].formatterFor, "textStyle": __m["src/drishti_chart-theme.js"].textStyle, "axisOf": __m["src/drishti_chart-theme.js"].axisOf, "INTERVAL_CAP": __m["src/drishti_chart-interval.js"].INTERVAL_CAP, "boundsOf": __m["src/drishti_chart-interval.js"].boundsOf, "boundsText": __m["src/drishti_chart-interval.js"].boundsText, "intervalSeries": __m["src/drishti_chart-interval.js"].intervalSeries, "rowId": __m["src/drishti_chart-kinds.js"].rowId, "frame": __m["src/drishti_chart-kinds.js"].frame, "xAxisOf": __m["src/drishti_chart-kinds.js"].xAxisOf, "yAxisOf": __m["src/drishti_chart-kinds.js"].yAxisOf, "heatScale": __m["src/drishti_chart-kinds.js"].heatScale, "seriesDefs": __m["src/drishti_chart-kinds.js"].seriesDefs, "annotationMarks": __m["src/drishti_chart-kinds.js"].annotationMarks, "buildSeriesChart": __m["src/drishti_chart-kinds.js"].buildSeriesChart, "buildScatter": __m["src/drishti_chart-kinds.js"].buildScatter, "buildHistogram": __m["src/drishti_chart-kinds.js"].buildHistogram, "buildWaterfall": __m["src/drishti_chart-kinds.js"].buildWaterfall, "buildBoxplot": __m["src/drishti_chart-kinds.js"].buildBoxplot, "buildHeatmap": __m["src/drishti_chart-kinds.js"].buildHeatmap, "overviewStrip": __m["src/drishti_chart-kinds.js"].overviewStrip, "buildCandlestick": __m["src/drishti_chart-kinds.js"].buildCandlestick, "buildLayers": __m["src/drishti_chart-kinds.js"].buildLayers, "registerAxisKinds": __m["src/drishti_chart-kinds.js"].registerAxisKinds, "trackValues": __m["src/drishti_chart-tracks.js"].trackValues, "trackColour": __m["src/drishti_chart-tracks.js"].trackColour, "categoryCells": __m["src/drishti_chart-tracks.js"].categoryCells, "addTracks": __m["src/drishti_chart-tracks.js"].addTracks, "segmentOf": __m["src/drishti_chart-overlays.js"].segmentOf, "scatterOverlays": __m["src/drishti_chart-overlays.js"].scatterOverlays, "frameValues": __m["src/drishti_chart-frames.js"].frameValues, "frameRows": __m["src/drishti_chart-frames.js"].frameRows, "reducedMotion": __m["src/drishti_chart-frames.js"].reducedMotion, "FrameBar": __m["src/drishti_chart-frames.js"].FrameBar, "valueText": __m["src/drishti_chart-parts.js"].valueText, "tooltipElement": __m["src/drishti_chart-parts.js"].tooltipElement, "dataTable": __m["src/drishti_chart-parts.js"].dataTable, "legendElement": __m["src/drishti_chart-parts.js"].legendElement, "markSelection": __m["src/drishti_chart-parts.js"].markSelection, "addZoom": __m["src/drishti_chart-parts.js"].addZoom, "dragBrush": __m["src/drishti_chart-parts.js"].dragBrush, "rangeBrush": __m["src/drishti_chart-parts.js"].rangeBrush, "rectBrush": __m["src/drishti_chart-parts.js"].rectBrush, "idsInBox": __m["src/drishti_chart-parts.js"].idsInBox, "svgOf": __m["src/drishti_chart-parts.js"].svgOf, "Studio": __m["src/drishti_chart-studio.js"].Studio, "TABLE_CHART_KINDS": __m["src/drishti_chart-table.js"].TABLE_CHART_KINDS, "TABLE_CHART_SERIES": __m["src/drishti_chart-table.js"].TABLE_CHART_SERIES, "tableChartData": __m["src/drishti_chart-table.js"].tableChartData, "tableChartSpec": __m["src/drishti_chart-table.js"].tableChartSpec, "TableChart": __m["src/drishti_chart-table.js"].TableChart, "openTableChart": __m["src/drishti_chart-table.js"].openTableChart, "CHART_EVENTS": __m["src/drishti_chart-view.js"].CHART_EVENTS, "CHART_MODES": __m["src/drishti_chart-view.js"].CHART_MODES, "Chart": __m["src/drishti_chart-view.js"].Chart, "ChartIO": __m["src/drishti_chart-io.js"].ChartIO, "bullet": __lib("drishti-visual").bullet, "bulletScale": __lib("drishti-visual").bulletScale, "bulletSummary": __lib("drishti-visual").bulletSummary, "colourScale": __m["src/drishti_chart-scale.js"].colourScale, "linkCrosshair": __m["src/drishti_chart-multiples.js"].linkCrosshair, "facets": __m["src/drishti_chart-multiples.js"].facets, "selectionTopic": __lib("drishti-kernel").selectionTopic, "filterTopic": __lib("drishti-kernel").filterTopic, "linkGrid": __lib("drishti-kernel").linkGrid, "publishSelection": __lib("drishti-kernel").publishSelection, "CHART_ELEMENT": __m["src/drishti_chart-element.js"].CHART_ELEMENT, "defineChartElement": __m["src/drishti_chart-element.js"].defineChartElement, "chartIn": __m["src/drishti_chart-element.js"].chartIn };
+    return { install, "registerKind": __m["src/drishti_chart-spec.js"].registerKind, "kindOf": __m["src/drishti_chart-spec.js"].kindOf, "kindList": __m["src/drishti_chart-spec.js"].kindList, "checkSpec": __m["src/drishti_chart-spec.js"].checkSpec, "normalizeSpec": __m["src/drishti_chart-spec.js"].normalizeSpec, "specText": __m["src/drishti_chart-spec.js"].specText, "rowsOf": __m["src/drishti_chart-data.js"].rowsOf, "fieldOf": __m["src/drishti_chart-data.js"].fieldOf, "num": __m["src/drishti_chart-data.js"].num, "members": __m["src/drishti_chart-data.js"].members, "sumBy": __m["src/drishti_chart-data.js"].sumBy, "bin": __m["src/drishti_chart-data.js"].bin, "quantile": __m["src/drishti_chart-data.js"].quantile, "boxStats": __m["src/drishti_chart-data.js"].boxStats, "quantileBreaks": __m["src/drishti_chart-data.js"].quantileBreaks, "classOf": __m["src/drishti_chart-data.js"].classOf, "compileCondition": __m["src/drishti_chart-data.js"].compileCondition, "conditionFields": __m["src/drishti_chart-data.js"].conditionFields, "CHART_DENSITIES": __m["src/drishti_chart-theme.js"].CHART_DENSITIES, "blend": __m["src/drishti_chart-theme.js"].blend, "alpha": __m["src/drishti_chart-theme.js"].alpha, "chartTheme": __m["src/drishti_chart-theme.js"].chartTheme, "toneColour": __m["src/drishti_chart-theme.js"].toneColour, "rampColour": __m["src/drishti_chart-theme.js"].rampColour, "formatterFor": __m["src/drishti_chart-theme.js"].formatterFor, "textStyle": __m["src/drishti_chart-theme.js"].textStyle, "axisOf": __m["src/drishti_chart-theme.js"].axisOf, "INTERVAL_CAP": __m["src/drishti_chart-interval.js"].INTERVAL_CAP, "boundsOf": __m["src/drishti_chart-interval.js"].boundsOf, "boundsText": __m["src/drishti_chart-interval.js"].boundsText, "intervalSeries": __m["src/drishti_chart-interval.js"].intervalSeries, "rowId": __m["src/drishti_chart-kinds.js"].rowId, "frame": __m["src/drishti_chart-kinds.js"].frame, "xAxisOf": __m["src/drishti_chart-kinds.js"].xAxisOf, "yAxisOf": __m["src/drishti_chart-kinds.js"].yAxisOf, "heatScale": __m["src/drishti_chart-kinds.js"].heatScale, "seriesDefs": __m["src/drishti_chart-kinds.js"].seriesDefs, "annotationMarks": __m["src/drishti_chart-kinds.js"].annotationMarks, "buildSeriesChart": __m["src/drishti_chart-kinds.js"].buildSeriesChart, "buildScatter": __m["src/drishti_chart-kinds.js"].buildScatter, "buildHistogram": __m["src/drishti_chart-kinds.js"].buildHistogram, "buildWaterfall": __m["src/drishti_chart-kinds.js"].buildWaterfall, "buildBoxplot": __m["src/drishti_chart-kinds.js"].buildBoxplot, "buildHeatmap": __m["src/drishti_chart-kinds.js"].buildHeatmap, "overviewStrip": __m["src/drishti_chart-kinds.js"].overviewStrip, "buildCandlestick": __m["src/drishti_chart-kinds.js"].buildCandlestick, "buildLayers": __m["src/drishti_chart-kinds.js"].buildLayers, "registerAxisKinds": __m["src/drishti_chart-kinds.js"].registerAxisKinds, "trackValues": __m["src/drishti_chart-tracks.js"].trackValues, "trackColour": __m["src/drishti_chart-tracks.js"].trackColour, "categoryCells": __m["src/drishti_chart-tracks.js"].categoryCells, "addTracks": __m["src/drishti_chart-tracks.js"].addTracks, "segmentOf": __m["src/drishti_chart-overlays.js"].segmentOf, "scatterOverlays": __m["src/drishti_chart-overlays.js"].scatterOverlays, "frameValues": __m["src/drishti_chart-frames.js"].frameValues, "frameRows": __m["src/drishti_chart-frames.js"].frameRows, "reducedMotion": __m["src/drishti_chart-frames.js"].reducedMotion, "FrameBar": __m["src/drishti_chart-frames.js"].FrameBar, "valueText": __m["src/drishti_chart-parts.js"].valueText, "tooltipElement": __m["src/drishti_chart-parts.js"].tooltipElement, "dataTable": __m["src/drishti_chart-parts.js"].dataTable, "legendElement": __m["src/drishti_chart-parts.js"].legendElement, "markSelection": __m["src/drishti_chart-parts.js"].markSelection, "addZoom": __m["src/drishti_chart-parts.js"].addZoom, "dragBrush": __m["src/drishti_chart-parts.js"].dragBrush, "rangeBrush": __m["src/drishti_chart-parts.js"].rangeBrush, "rectBrush": __m["src/drishti_chart-parts.js"].rectBrush, "idsInBox": __m["src/drishti_chart-parts.js"].idsInBox, "svgOf": __m["src/drishti_chart-parts.js"].svgOf, "Studio": __m["src/drishti_chart-studio.js"].Studio, "TABLE_CHART_KINDS": __m["src/drishti_chart-table.js"].TABLE_CHART_KINDS, "TABLE_CHART_SERIES": __m["src/drishti_chart-table.js"].TABLE_CHART_SERIES, "tableChartData": __m["src/drishti_chart-table.js"].tableChartData, "tableChartSpec": __m["src/drishti_chart-table.js"].tableChartSpec, "TableChart": __m["src/drishti_chart-table.js"].TableChart, "openTableChart": __m["src/drishti_chart-table.js"].openTableChart, "CHART_EVENTS": __m["src/drishti_chart-view.js"].CHART_EVENTS, "CHART_MODES": __m["src/drishti_chart-view.js"].CHART_MODES, "Chart": __m["src/drishti_chart-view.js"].Chart, "ChartIO": __m["src/drishti_chart-io.js"].ChartIO, "bullet": __lib("drishti-visual").bullet, "bulletScale": __lib("drishti-visual").bulletScale, "bulletSummary": __lib("drishti-visual").bulletSummary, "colourScale": __m["src/drishti_chart-scale.js"].colourScale, "linkCrosshair": __m["src/drishti_chart-multiples.js"].linkCrosshair, "facets": __m["src/drishti_chart-multiples.js"].facets, "selectionTopic": __lib("drishti-kernel").selectionTopic, "filterTopic": __lib("drishti-kernel").filterTopic, "linkGrid": __lib("drishti-kernel").linkGrid, "publishSelection": __lib("drishti-kernel").publishSelection, "CHART_ELEMENT": __m["src/drishti_chart-element.js"].CHART_ELEMENT, "defineChartElement": __m["src/drishti_chart-element.js"].defineChartElement, "chartIn": __m["src/drishti_chart-element.js"].chartIn };
   })();
   return Object.freeze(Object.assign({ library: "drishti-chart-core", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

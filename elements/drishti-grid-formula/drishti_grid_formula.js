@@ -190,12 +190,12 @@
         }
       };
     }
-    return { "FormulaError": FormulaError, "parse": parse, "evaluate": evaluate, "compile": compile };
+    return { FormulaError, parse, evaluate, compile };
   })();
   /* ---- src/drishti_formula-grid.js ---- */
   __m["src/drishti_formula-grid.js"] = (function () {
     var getValue = __lib("drishti-grid-model").getValue;
-    var compile = __m["src/drishti_formula.js"].compile, FormulaError = __m["src/drishti_formula.js"].FormulaError;
+    var __i = __m["src/drishti_formula.js"], compile = __i.compile, FormulaError = __i.FormulaError;
     const ERR = /^#(DIV\/0|NAME\?|VALUE|CYCLE|REF|ERR)!?$/;
     const CACHE = new Map();
     function compiled(text) {
@@ -259,13 +259,13 @@
       model.events.emit('changed', { what: 'rows', reason: 'formulas' });
       return model.formulas;
     }
-    return { "attach": attach };
+    return { attach };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var provide = __lib("drishti-kernel").provide;
     var attach = __m["src/drishti_formula-grid.js"].attach;
-    var parse = __m["src/drishti_formula.js"].parse, evaluate = __m["src/drishti_formula.js"].evaluate, compile = __m["src/drishti_formula.js"].compile, FormulaError = __m["src/drishti_formula.js"].FormulaError;
+    var __i = __m["src/drishti_formula.js"], parse = __i.parse, evaluate = __i.evaluate, compile = __i.compile, FormulaError = __i.FormulaError;
     provide('grid.formula', 'formula', Object.freeze({ attach: attach, compile: compile, parse: parse, evaluate: evaluate }));
     return { "parse": __m["src/drishti_formula.js"].parse, "evaluate": __m["src/drishti_formula.js"].evaluate, "compile": __m["src/drishti_formula.js"].compile, "FormulaError": __m["src/drishti_formula.js"].FormulaError, "attach": __m["src/drishti_formula-grid.js"].attach };
   })();

@@ -120,12 +120,12 @@
       out.splice(to, 0, x);
       return out;
     }
-    return { "OPS": OPS, "OP_WORDS": OP_WORDS, "KINDS": KINDS, "KIND_WORDS": KIND_WORDS, "ICON_SETS": ICON_SETS, "ICON_GLYPHS": ICON_GLYPHS, "COLOUR": COLOUR, "kindWord": kindWord, "contrastInk": contrastInk, "given": given, "defaultRule": defaultRule, "tidy": tidy, "tidyAll": tidyAll, "changeKind": changeKind, "ruleProblem": ruleProblem, "listProblem": listProblem, "rowProblem": rowProblem, "defaultRow": defaultRow, "describe": describe, "move": move };
+    return { OPS, OP_WORDS, KINDS, KIND_WORDS, ICON_SETS, ICON_GLYPHS, COLOUR, kindWord, contrastInk, given, defaultRule, tidy, tidyAll, changeKind, ruleProblem, listProblem, rowProblem, defaultRow, describe, move };
   })();
   /* ---- src/drishti_rules-editor.js ---- */
   __m["src/drishti_rules-editor.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, announce = __lib("drishti-kernel").announce;
-    var OPS = __m["src/drishti_rules-model.js"].OPS, OP_WORDS = __m["src/drishti_rules-model.js"].OP_WORDS, KINDS = __m["src/drishti_rules-model.js"].KINDS, KIND_WORDS = __m["src/drishti_rules-model.js"].KIND_WORDS, ICON_SETS = __m["src/drishti_rules-model.js"].ICON_SETS, ICON_GLYPHS = __m["src/drishti_rules-model.js"].ICON_GLYPHS, defaultRule = __m["src/drishti_rules-model.js"].defaultRule, defaultRow = __m["src/drishti_rules-model.js"].defaultRow, changeKind = __m["src/drishti_rules-model.js"].changeKind, tidyAll = __m["src/drishti_rules-model.js"].tidyAll, ruleProblem = __m["src/drishti_rules-model.js"].ruleProblem, rowProblem = __m["src/drishti_rules-model.js"].rowProblem, describe = __m["src/drishti_rules-model.js"].describe, kindWord = __m["src/drishti_rules-model.js"].kindWord, move = __m["src/drishti_rules-model.js"].move, given = __m["src/drishti_rules-model.js"].given, contrastInk = __m["src/drishti_rules-model.js"].contrastInk;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce;
+    var __i = __m["src/drishti_rules-model.js"], OPS = __i.OPS, OP_WORDS = __i.OP_WORDS, KINDS = __i.KINDS, KIND_WORDS = __i.KIND_WORDS, ICON_SETS = __i.ICON_SETS, ICON_GLYPHS = __i.ICON_GLYPHS, defaultRule = __i.defaultRule, defaultRow = __i.defaultRow, changeKind = __i.changeKind, tidyAll = __i.tidyAll, ruleProblem = __i.ruleProblem, rowProblem = __i.rowProblem, describe = __i.describe, kindWord = __i.kindWord, move = __i.move, given = __i.given, contrastInk = __i.contrastInk;
     let SEQ = 0;
     const copyList = (v) => (Array.isArray(v) ? v.map((r) => (r && typeof r === 'object' ? Object.assign({}, r) : r)) : []);
     const OPEN = new Map();
@@ -432,7 +432,7 @@
         this.emit();
       }
     }
-    return { "RulesEditor": RulesEditor };
+    return { RulesEditor };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
@@ -441,7 +441,7 @@
     var model = __m["src/drishti_rules-model.js"];
     function mountRules(host, o) { return new RulesEditor(host, o); }
     provide('designer.control', 'rules', Object.freeze({ mount: mountRules, RulesEditor: RulesEditor, model: Object.freeze(Object.assign({}, model)) }));
-    return { "mountRules": mountRules, "RulesEditor": __m["src/drishti_rules-editor.js"].RulesEditor, "OPS": __m["src/drishti_rules-model.js"].OPS, "OP_WORDS": __m["src/drishti_rules-model.js"].OP_WORDS, "KINDS": __m["src/drishti_rules-model.js"].KINDS, "KIND_WORDS": __m["src/drishti_rules-model.js"].KIND_WORDS, "ICON_SETS": __m["src/drishti_rules-model.js"].ICON_SETS, "ICON_GLYPHS": __m["src/drishti_rules-model.js"].ICON_GLYPHS, "kindWord": __m["src/drishti_rules-model.js"].kindWord, "contrastInk": __m["src/drishti_rules-model.js"].contrastInk, "defaultRule": __m["src/drishti_rules-model.js"].defaultRule, "defaultRow": __m["src/drishti_rules-model.js"].defaultRow, "changeKind": __m["src/drishti_rules-model.js"].changeKind, "tidy": __m["src/drishti_rules-model.js"].tidy, "tidyAll": __m["src/drishti_rules-model.js"].tidyAll, "ruleProblem": __m["src/drishti_rules-model.js"].ruleProblem, "rowProblem": __m["src/drishti_rules-model.js"].rowProblem, "listProblem": __m["src/drishti_rules-model.js"].listProblem, "describe": __m["src/drishti_rules-model.js"].describe, "move": __m["src/drishti_rules-model.js"].move };
+    return { mountRules, "RulesEditor": __m["src/drishti_rules-editor.js"].RulesEditor, "OPS": __m["src/drishti_rules-model.js"].OPS, "OP_WORDS": __m["src/drishti_rules-model.js"].OP_WORDS, "KINDS": __m["src/drishti_rules-model.js"].KINDS, "KIND_WORDS": __m["src/drishti_rules-model.js"].KIND_WORDS, "ICON_SETS": __m["src/drishti_rules-model.js"].ICON_SETS, "ICON_GLYPHS": __m["src/drishti_rules-model.js"].ICON_GLYPHS, "kindWord": __m["src/drishti_rules-model.js"].kindWord, "contrastInk": __m["src/drishti_rules-model.js"].contrastInk, "defaultRule": __m["src/drishti_rules-model.js"].defaultRule, "defaultRow": __m["src/drishti_rules-model.js"].defaultRow, "changeKind": __m["src/drishti_rules-model.js"].changeKind, "tidy": __m["src/drishti_rules-model.js"].tidy, "tidyAll": __m["src/drishti_rules-model.js"].tidyAll, "ruleProblem": __m["src/drishti_rules-model.js"].ruleProblem, "rowProblem": __m["src/drishti_rules-model.js"].rowProblem, "listProblem": __m["src/drishti_rules-model.js"].listProblem, "describe": __m["src/drishti_rules-model.js"].describe, "move": __m["src/drishti_rules-model.js"].move };
   })();
   return Object.freeze(Object.assign({ library: "drishti-designer-rules", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

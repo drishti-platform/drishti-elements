@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_tools-find.js ---- */
   __m["src/drishti_tools-find.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
     function attachFind(v) {
       const doc = v.doc, m = v.model, sc = v.body.scroller;
       const input = h(doc, 'input', { cls: 'dg-find-in', attrs: { type: 'search', 'aria-label': 'Find in the grid', placeholder: 'Find', autocomplete: 'off' } });
@@ -84,11 +84,11 @@
       }, true);
       return api;
     }
-    return { "attachFind": attachFind };
+    return { attachFind };
   })();
   /* ---- src/drishti_tools-batch.js ---- */
   __m["src/drishti_tools-batch.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
     function batchWords(cells, rows) {
       if (!cells) { return ''; }
       return cells + (cells === 1 ? ' unsaved change' : ' unsaved changes') + ' in ' + rows + (rows === 1 ? ' row' : ' rows');
@@ -128,7 +128,7 @@
       refresh();
       return api;
     }
-    return { "batchWords": batchWords, "attachBatch": attachBatch };
+    return { batchWords, attachBatch };
   })();
   /* ---- src/drishti_tools-setfilter.js ---- */
   __m["src/drishti_tools-setfilter.js"] = (function () {
@@ -227,7 +227,7 @@
       if (built) { built.search.focus(); }
       return menu;
     }
-    return { "keptBy": keptBy, "setFilterOf": setFilterOf, "openSetFilter": openSetFilter };
+    return { keptBy, setFilterOf, openSetFilter };
   })();
   /* ---- src/drishti_tools-spans.js ---- */
   __m["src/drishti_tools-spans.js"] = (function () {
@@ -281,7 +281,7 @@
       mark();
       return { mark: mark };
     }
-    return { "rowSpanOf": rowSpanOf, "spanCovering": spanCovering, "attach": attach };
+    return { rowSpanOf, spanCovering, attach };
   })();
   /* ---- src/drishti_tools-align.js ---- */
   __m["src/drishti_tools-align.js"] = (function () {
@@ -311,7 +311,7 @@
       });
       return { views: list, release: () => { offs.splice(0).forEach((f) => { if (typeof f === 'function') { f(); } }); } };
     }
-    return { "alignGrids": alignGrids };
+    return { alignGrids };
   })();
   /* ---- src/drishti_tools-frameworks.js ---- */
   __m["src/drishti_tools-frameworks.js"] = (function () {
@@ -380,12 +380,12 @@
         release: b.release
       };
     }
-    return { "eventName": eventName, "propEvent": propEvent, "bindGrid": bindGrid, "reactGrid": reactGrid, "vueGrid": vueGrid, "angularGrid": angularGrid };
+    return { eventName, propEvent, bindGrid, reactGrid, vueGrid, angularGrid };
   })();
   /* ---- src/drishti_tools-advanced.js ---- */
   __m["src/drishti_tools-advanced.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, openDialog = __lib("drishti-kernel").openDialog;
-    var parseAdvanced = __lib("drishti-grid-model").parseAdvanced, formatAdvanced = __lib("drishti-grid-model").formatAdvanced;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, openDialog = __i.openDialog;
+    var __i = __lib("drishti-grid-model"), parseAdvanced = __i.parseAdvanced, formatAdvanced = __i.formatAdvanced;
     const NUM_OPS = [['equals', '='], ['notEquals', '!='], ['gt', '>'], ['gte', '>='], ['lt', '<'], ['lte', '<='], ['between', 'between'], ['in', 'in'], ['notIn', 'not in'], ['blank', 'is blank'], ['notBlank', 'is not blank']];
     const TXT_OPS = [['equals', '='], ['notEquals', '!='], ['contains', 'contains'], ['notContains', 'not contains'], ['startsWith', 'starts with'], ['endsWith', 'ends with'], ['in', 'in'], ['notIn', 'not in'], ['blank', 'is blank'], ['notBlank', 'is not blank']];
     function toDraft(n) {
@@ -481,17 +481,17 @@
       dlg.addEventListener('close', () => dlg.remove());
       return dlg;
     }
-    return { "openAdvancedFilter": openAdvancedFilter };
+    return { openAdvancedFilter };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var provide = __lib("drishti-kernel").provide;
     var attachFind = __m["src/drishti_tools-find.js"].attachFind;
-    var attachBatch = __m["src/drishti_tools-batch.js"].attachBatch, batchWords = __m["src/drishti_tools-batch.js"].batchWords;
-    var openSetFilter = __m["src/drishti_tools-setfilter.js"].openSetFilter, keptBy = __m["src/drishti_tools-setfilter.js"].keptBy, setFilterOf = __m["src/drishti_tools-setfilter.js"].setFilterOf;
-    var attachSpans = __m["src/drishti_tools-spans.js"].attach, rowSpanOf = __m["src/drishti_tools-spans.js"].rowSpanOf, spanCovering = __m["src/drishti_tools-spans.js"].spanCovering;
+    var __i = __m["src/drishti_tools-batch.js"], attachBatch = __i.attachBatch, batchWords = __i.batchWords;
+    var __i = __m["src/drishti_tools-setfilter.js"], openSetFilter = __i.openSetFilter, keptBy = __i.keptBy, setFilterOf = __i.setFilterOf;
+    var __i = __m["src/drishti_tools-spans.js"], attachSpans = __i.attach, rowSpanOf = __i.rowSpanOf, spanCovering = __i.spanCovering;
     var alignGrids = __m["src/drishti_tools-align.js"].alignGrids;
-    var eventName = __m["src/drishti_tools-frameworks.js"].eventName, propEvent = __m["src/drishti_tools-frameworks.js"].propEvent, bindGrid = __m["src/drishti_tools-frameworks.js"].bindGrid, reactGrid = __m["src/drishti_tools-frameworks.js"].reactGrid, vueGrid = __m["src/drishti_tools-frameworks.js"].vueGrid, angularGrid = __m["src/drishti_tools-frameworks.js"].angularGrid;
+    var __i = __m["src/drishti_tools-frameworks.js"], eventName = __i.eventName, propEvent = __i.propEvent, bindGrid = __i.bindGrid, reactGrid = __i.reactGrid, vueGrid = __i.vueGrid, angularGrid = __i.angularGrid;
     var openAdvancedFilter = __m["src/drishti_tools-advanced.js"].openAdvancedFilter;
     provide('grid.tools', 'find', Object.freeze({ attachFind: attachFind }));
     provide('grid.tools', 'batch', Object.freeze({ attachBatch: attachBatch, batchWords: batchWords }));

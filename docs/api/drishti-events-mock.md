@@ -18,7 +18,7 @@
 
 The mock server of drishti-events and MockTabs (several Events in one page joined as if they were tabs), for tests and demos with no server
 
-Bundle `elements/drishti-events-mock/drishti_events_mock.js`, global `Drishti.elements.events_mock`, declarations `elements/drishti-events-mock/drishti-events-mock.d.ts`; layer 4, stability stable, since 3.7.0, bundle 22,872 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-events-mock/drishti_events_mock.js`, global `Drishti.elements.events_mock`, declarations `elements/drishti-events-mock/drishti-events-mock.d.ts`; layer 4, stability stable, since 3.7.0, bundle 22,731 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

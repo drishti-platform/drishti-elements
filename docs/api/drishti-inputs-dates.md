@@ -18,7 +18,7 @@
 
 Business-date and range pickers with holiday calendars; time and date-and-time pickers
 
-Bundle `elements/drishti-inputs-dates/drishti_inputs_dates.js`, global `Drishti.elements.inputs_dates`, declarations `elements/drishti-inputs-dates/drishti-inputs-dates.d.ts`; layer 3, stability stable, since 3.7.0, bundle 52,100 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-dates/drishti_inputs_dates.js`, global `Drishti.elements.inputs_dates`, declarations `elements/drishti-inputs-dates/drishti-inputs-dates.d.ts`; layer 3, stability stable, since 3.7.0, bundle 51,387 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

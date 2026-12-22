@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_chart-calendar.js ---- */
   __m["src/drishti_chart-calendar.js"] = (function () {
-    var fieldOf = __lib("drishti-chart-core").fieldOf, num = __lib("drishti-chart-core").num, rowId = __lib("drishti-chart-core").rowId, heatScale = __lib("drishti-chart-core").heatScale, textStyle = __lib("drishti-chart-core").textStyle;
+    var __i = __lib("drishti-chart-core"), fieldOf = __i.fieldOf, num = __i.num, rowId = __i.rowId, heatScale = __i.heatScale, textStyle = __i.textStyle;
     const year = (d) => String(d).slice(0, 4);
     function buildCalendar(spec, rows, env) {
       const th = env.theme, xf = fieldOf(spec.x) || 'date', vf = fieldOf(spec.value);
@@ -62,11 +62,11 @@
         table: { columns: [{ header: xf }, { header: vf, format: spec.value && spec.value.format }], rows: data.map((d) => [d.name, d.value[1]]) },
         summary: 'Calendar' + (spec.title ? ' of ' + spec.title : '') + ', ' + data.length + ' days' + (vals.length ? ', from ' + env.fmt(lo) + ' to ' + env.fmt(hi) : '') };
     }
-    return { "buildCalendar": buildCalendar };
+    return { buildCalendar };
   })();
   /* ---- src/drishti_chart-kinds2.js ---- */
   __m["src/drishti_chart-kinds2.js"] = (function () {
-    var registerKind = __lib("drishti-chart-core").registerKind, fieldOf = __lib("drishti-chart-core").fieldOf, num = __lib("drishti-chart-core").num, members = __lib("drishti-chart-core").members, toneColour = __lib("drishti-chart-core").toneColour, textStyle = __lib("drishti-chart-core").textStyle, rowId = __lib("drishti-chart-core").rowId;
+    var __i = __lib("drishti-chart-core"), registerKind = __i.registerKind, fieldOf = __i.fieldOf, num = __i.num, members = __i.members, toneColour = __i.toneColour, textStyle = __i.textStyle, rowId = __i.rowId;
     function base(th) { return { animationDuration: 260, textStyle: textStyle(th), color: th.palette, tooltip: { trigger: 'item', confine: true } }; }
     function buildPie(spec, rows, env) {
       const th = env.theme, cf = fieldOf(spec.category) || fieldOf(spec.x), vf = fieldOf(spec.value) || fieldOf(spec.y);
@@ -166,11 +166,11 @@
       registerKind('treemap', { build: buildTreemap, label: 'treemap' });
       registerKind('sankey', { build: buildSankey, label: 'sankey' });
     }
-    return { "buildPie": buildPie, "buildGauge": buildGauge, "buildTreemap": buildTreemap, "buildSankey": buildSankey, "registerOtherKinds": registerOtherKinds };
+    return { buildPie, buildGauge, buildTreemap, buildSankey, registerOtherKinds };
   })();
   /* ---- src/drishti_chart-kinds3.js ---- */
   __m["src/drishti_chart-kinds3.js"] = (function () {
-    var registerKind = __lib("drishti-chart-core").registerKind, fieldOf = __lib("drishti-chart-core").fieldOf, num = __lib("drishti-chart-core").num, members = __lib("drishti-chart-core").members, textStyle = __lib("drishti-chart-core").textStyle, axisOf = __lib("drishti-chart-core").axisOf, rowId = __lib("drishti-chart-core").rowId, frame = __lib("drishti-chart-core").frame, xAxisOf = __lib("drishti-chart-core").xAxisOf, yAxisOf = __lib("drishti-chart-core").yAxisOf, buildSeriesChart = __lib("drishti-chart-core").buildSeriesChart, heatScale = __lib("drishti-chart-core").heatScale;
+    var __i = __lib("drishti-chart-core"), registerKind = __i.registerKind, fieldOf = __i.fieldOf, num = __i.num, members = __i.members, textStyle = __i.textStyle, axisOf = __i.axisOf, rowId = __i.rowId, frame = __i.frame, xAxisOf = __i.xAxisOf, yAxisOf = __i.yAxisOf, buildSeriesChart = __i.buildSeriesChart, heatScale = __i.heatScale;
     function kernelDensity(values, o) {
       o = o || {};
       const xs = values.map(num).filter((v) => v !== null).sort((a, b) => a - b), n = xs.length;
@@ -290,12 +290,12 @@
       registerKind('curve', { build: buildCurve, label: 'curve (term structure)', cartesian: true });
       registerKind('density', { build: buildDensity, label: 'density (square or hex bins)', cartesian: true });
     }
-    return { "kernelDensity": kernelDensity, "tenorDays": tenorDays, "buildRadar": buildRadar, "buildViolin": buildViolin, "buildRidgeline": buildRidgeline, "buildCurve": buildCurve, "buildDensity": buildDensity, "registerDistributionKinds": registerDistributionKinds };
+    return { kernelDensity, tenorDays, buildRadar, buildViolin, buildRidgeline, buildCurve, buildDensity, registerDistributionKinds };
   })();
   /* ---- src/drishti_chart-kinds4.js ---- */
   __m["src/drishti_chart-kinds4.js"] = (function () {
-    var fieldOf = __lib("drishti-chart-core").fieldOf, num = __lib("drishti-chart-core").num, toneColour = __lib("drishti-chart-core").toneColour, alpha = __lib("drishti-chart-core").alpha, textStyle = __lib("drishti-chart-core").textStyle, registerKind = __lib("drishti-chart-core").registerKind, rowId = __lib("drishti-chart-core").rowId, buildScatter = __lib("drishti-chart-core").buildScatter, buildHeatmap = __lib("drishti-chart-core").buildHeatmap, trackColour = __lib("drishti-chart-core").trackColour;
-    var loadScript = __lib("drishti-kernel").loadScript, staticUrl = __lib("drishti-kernel").staticUrl;
+    var __i = __lib("drishti-chart-core"), fieldOf = __i.fieldOf, num = __i.num, toneColour = __i.toneColour, alpha = __i.alpha, textStyle = __i.textStyle, registerKind = __i.registerKind, rowId = __i.rowId, buildScatter = __i.buildScatter, buildHeatmap = __i.buildHeatmap, trackColour = __i.trackColour;
+    var __i = __lib("drishti-kernel"), loadScript = __i.loadScript, staticUrl = __i.staticUrl;
     function colourScale(spec, rows, th) {
       const c = spec.colour || {}, f = fieldOf(c);
       if (!f) { return null; }
@@ -399,7 +399,7 @@
       registerKind('segmented', { build: buildSegmented, label: 'segmented scatter', cartesian: true });
       registerKind('matrix', { build: buildMatrix, label: 'category matrix', cartesian: false });
     }
-    return { "buildLollipop": buildLollipop, "canDraw3d": canDraw3d, "ensure3d": ensure3d, "buildTrace3d": buildTrace3d, "buildSegmented": buildSegmented, "buildMatrix": buildMatrix, "registerSequenceKinds": registerSequenceKinds };
+    return { buildLollipop, canDraw3d, ensure3d, buildTrace3d, buildSegmented, buildMatrix, registerSequenceKinds };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

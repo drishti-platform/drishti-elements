@@ -38,7 +38,7 @@
   /* ---- src/drishti_brush.js ---- */
   __m["src/drishti_brush.js"] = (function () {
     var list = __lib("drishti-kernel").asList;
-    var rangeContext = __lib("drishti-linked").rangeContext, pickContext = __lib("drishti-linked").pickContext, filterContext = __lib("drishti-linked").filterContext;
+    var __i = __lib("drishti-linked"), rangeContext = __i.rangeContext, pickContext = __i.pickContext, filterContext = __i.filterContext;
     const text = (x) => (x === null || x === undefined ? '' : String(x));
     const CANVAS_KINDS = Object.freeze(['line', 'area', 'scatter', 'waterfall', 'histogram', 'candlestick', 'treemap', 'map']);
     function specOf(panel, im) {
@@ -187,12 +187,12 @@
         }
       }
     }
-    return { "CANVAS_KINDS": CANVAS_KINDS, "specOf": specOf, "BrushModel": BrushModel };
+    return { CANVAS_KINDS, specOf, BrushModel };
   })();
   /* ---- src/drishti_brush-ui.js ---- */
   __m["src/drishti_brush-ui.js"] = (function () {
     var h = __lib("drishti-kernel").h;
-    var BrushModel = __m["src/drishti_brush.js"].BrushModel, specOf = __m["src/drishti_brush.js"].specOf;
+    var __i = __m["src/drishti_brush.js"], BrushModel = __i.BrushModel, specOf = __i.specOf;
     const HOLD = 450;       // ms of a long press
     const SLOP = 10;        // px a finger may move before it is a scroll
     const ITEMS = { hbar: '.dv-bars > li', table: 'tbody tr', ladder: 'tbody tr', pivot: 'tbody tr' };
@@ -473,7 +473,7 @@
         if (this.status) { this.status.remove(); }
       }
     }
-    return { "PanelBrush": PanelBrush };
+    return { PanelBrush };
   })();
   /* ---- src/drishti_brush-entry.js ---- */
   __m["src/drishti_brush-entry.js"] = (function () {

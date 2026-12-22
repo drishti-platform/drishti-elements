@@ -31,13 +31,13 @@ export function nearBar(engine, option, x, y, slop) {
   const pad = slop === undefined ? 5 : slop;
   const horizontal = !Array.isArray(option.xAxis) && option.yAxis && !Array.isArray(option.yAxis) && option.yAxis.type === 'category';
   const cat = horizontal ? 'yAxisIndex' : 'xAxisIndex', val = horizontal ? 'xAxisIndex' : 'yAxisIndex', at = horizontal ? y : x, along = horizontal ? x : y;
-  const ci = engine.convertFromPixel({ [cat]: 0 }, at);
-  const i = Math.round(Array.isArray(ci) ? ci[0] : ci);
+  const one = (r) => (Array.isArray(r) ? r[0] : r);
+  const i = Math.round(one(engine.convertFromPixel({ [cat]: 0 }, at)));
   const n = Math.max.apply(null, bars.map((s) => (s.data || []).length));
   if (!(i >= 0 && i < n)) { return -1; }
-  const centre = engine.convertToPixel({ [cat]: 0 }, i);
-  if (Math.abs((Array.isArray(centre) ? centre[0] : centre) - at) > pad) { return -1; }
-  let lo = 0, hi = 0;                                                              // the bar's extent in data units (stacks add up)
+  if (Math.abs(one(engine.convertToPixel({ [cat]: 0 }, i)) - at) > pad) { return -1; }
+  // the bar's extent in data units (stacks add up)
+  let lo = 0, hi = 0;
   const stacked = {};
   bars.forEach((s) => {
     const d = s.data[i], v = Number(d && typeof d === 'object' && 'value' in d ? d.value : d);
@@ -47,7 +47,7 @@ export function nearBar(engine, option, x, y, slop) {
     lo = Math.min(lo, stacked[k], v); hi = Math.max(hi, stacked[k], v);
   });
   if (lo === 0 && hi === 0) { return -1; }
-  const p = (v) => { const r = engine.convertToPixel({ [val]: 0 }, v); return Array.isArray(r) ? r[0] : r; };
+  const p = (v) => one(engine.convertToPixel({ [val]: 0 }, v));
   const a = p(lo), b = p(hi);
   return along >= Math.min(a, b) - pad && along <= Math.max(a, b) + pad ? i : -1;
 }

@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_xlsx.js ---- */
   __m["src/drishti_xlsx.js"] = (function () {
-    var namedFormat = __lib("drishti-values").namedFormat, isoDate = __lib("drishti-values").isoDate;
+    var __i = __lib("drishti-values"), namedFormat = __i.namedFormat, isoDate = __i.isoDate;
     var escapeHtml = __lib("drishti-kernel").escapeHtml;
     const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) { c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; } t[n] = c >>> 0; } return t; })();
     function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) { c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); } return (c ^ 0xFFFFFFFF) >>> 0; }
@@ -163,12 +163,12 @@
         { name: 'xl/styles.xml', data: styles }
       ]);
     }
-    return { "crc32": crc32, "zipStore": zipStore, "excelFormat": excelFormat, "toXlsx": toXlsx };
+    return { crc32, zipStore, excelFormat, toXlsx };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var provide = __lib("drishti-kernel").provide;
-    var crc32 = __m["src/drishti_xlsx.js"].crc32, zipStore = __m["src/drishti_xlsx.js"].zipStore, excelFormat = __m["src/drishti_xlsx.js"].excelFormat, toXlsx = __m["src/drishti_xlsx.js"].toXlsx;
+    var __i = __m["src/drishti_xlsx.js"], crc32 = __i.crc32, zipStore = __i.zipStore, excelFormat = __i.excelFormat, toXlsx = __i.toXlsx;
     provide('grid.xlsx', 'plain', Object.freeze({ toXlsx: toXlsx }));
     return { "crc32": __m["src/drishti_xlsx.js"].crc32, "zipStore": __m["src/drishti_xlsx.js"].zipStore, "excelFormat": __m["src/drishti_xlsx.js"].excelFormat, "toXlsx": __m["src/drishti_xlsx.js"].toXlsx };
   })();

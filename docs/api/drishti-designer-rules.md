@@ -18,7 +18,7 @@
 
 The rules editor of a designer's Format pane: the conditional formatting a format schema holds under x-control rules and conditional, as a card per rule (a rule on a measure, a colour scale, icons, a colour per value) with Add a rule, move, remove, a preview and the words of what is wrong, and the 2.1 short form as rows; the value in and out is the JSON the key already holds (loaded only by a Format pane that draws such a key)
 
-Bundle `elements/drishti-designer-rules/drishti_designer_rules.js`, global `Drishti.elements.designer_rules`, declarations `elements/drishti-designer-rules/drishti-designer-rules.d.ts`; layer 1, stability stable, since 4.0.0, bundle 34,068 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-designer-rules/drishti_designer_rules.js`, global `Drishti.elements.designer_rules`, declarations `elements/drishti-designer-rules/drishti-designer-rules.d.ts`; layer 1, stability stable, since 4.0.0, bundle 33,299 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

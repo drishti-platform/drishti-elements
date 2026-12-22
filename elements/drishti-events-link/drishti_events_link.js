@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_transport-ws.js ---- */
   __m["src/drishti_transport-ws.js"] = (function () {
-    var EventError = __lib("drishti-events-core").EventError, encodeFrames = __lib("drishti-events-core").encodeFrames;
+    var __i = __lib("drishti-events-core"), EventError = __i.EventError, encodeFrames = __i.encodeFrames;
     function websocketTransport(ctx) {
       const WS = ctx.env.WebSocket || globalThis.WebSocket;
       if (!WS) { throw new EventError('transport.missing', 'this page has no WebSocket'); }
@@ -64,11 +64,11 @@
         bufferedAmount: () => ws.bufferedAmount || 0
       };
     }
-    return { "websocketTransport": websocketTransport };
+    return { websocketTransport };
   })();
   /* ---- src/drishti_outbox.js ---- */
   __m["src/drishti_outbox.js"] = (function () {
-    var EventError = __lib("drishti-events-core").EventError, encodeFrames = __lib("drishti-events-core").encodeFrames;
+    var __i = __lib("drishti-events-core"), EventError = __i.EventError, encodeFrames = __i.encodeFrames;
     const OUTBOX_DEFAULTS = Object.freeze({ max: 1000, maxBytes: 1048576, maxAgeMs: 86400000, overflow: 'reject' });
     function memoryStore() {
       const rows = new Map();
@@ -257,7 +257,7 @@
         this.bytes = 0;
       }
     }
-    return { "OUTBOX_DEFAULTS": OUTBOX_DEFAULTS, "memoryStore": memoryStore, "indexedDbStore": indexedDbStore, "Outbox": Outbox };
+    return { OUTBOX_DEFAULTS, memoryStore, indexedDbStore, Outbox };
   })();
   /* ---- src/drishti_sequence.js ---- */
   __m["src/drishti_sequence.js"] = (function () {
@@ -444,11 +444,11 @@
       isStale(stream) { const w = this.watched.get(stream); return !!(w && w.stale); }
       held() { let n = 0; this.streams.forEach((s) => { n += s.held.size; }); return n; }
     }
-    return { "SEQUENCE_LIMITS": SEQUENCE_LIMITS, "Sequencer": Sequencer };
+    return { SEQUENCE_LIMITS, Sequencer };
   })();
   /* ---- src/drishti_transport-sse.js ---- */
   __m["src/drishti_transport-sse.js"] = (function () {
-    var EventError = __lib("drishti-events-core").EventError, SERVER_FRAMES = __lib("drishti-events-core").SERVER_FRAMES;
+    var __i = __lib("drishti-events-core"), EventError = __i.EventError, SERVER_FRAMES = __i.SERVER_FRAMES;
     var fetcher = __lib("drishti-kernel").fetcher;
     function parseSse(text) {
       const events = [];
@@ -574,16 +574,16 @@
         bufferedAmount: () => 0
       };
     }
-    return { "parseSse": parseSse, "readSse": readSse, "postFrames": postFrames, "eventSourceTransport": eventSourceTransport, "fetchTransport": fetchTransport };
+    return { parseSse, readSse, postFrames, eventSourceTransport, fetchTransport };
   })();
   /* ---- src/drishti_connection.js ---- */
   __m["src/drishti_connection.js"] = (function () {
-    var ELEMENTS_VERSION = __lib("drishti-kernel").ELEMENTS_VERSION, endpoint = __lib("drishti-kernel").endpoint, isTopic = __lib("drishti-kernel").isTopic;
-    var EventError = __lib("drishti-events-core").EventError, makeMessage = __lib("drishti-events-core").makeMessage, matches = __lib("drishti-events-core").matches, Backoff = __lib("drishti-events-core").Backoff, Heartbeat = __lib("drishti-events-core").Heartbeat, PROTOCOL_VERSION = __lib("drishti-events-core").PROTOCOL_VERSION, SUBPROTOCOL = __lib("drishti-events-core").SUBPROTOCOL, CLOSE_CODES = __lib("drishti-events-core").CLOSE_CODES, decodeFrames = __lib("drishti-events-core").decodeFrames, checkFrame = __lib("drishti-events-core").checkFrame, messageOf = __lib("drishti-events-core").messageOf, rawMessage = __lib("drishti-events-core").rawMessage, encodeFrames = __lib("drishti-events-core").encodeFrames;
+    var __i = __lib("drishti-kernel"), ELEMENTS_VERSION = __i.ELEMENTS_VERSION, endpoint = __i.endpoint, isTopic = __i.isTopic;
+    var __i = __lib("drishti-events-core"), EventError = __i.EventError, makeMessage = __i.makeMessage, matches = __i.matches, Backoff = __i.Backoff, Heartbeat = __i.Heartbeat, PROTOCOL_VERSION = __i.PROTOCOL_VERSION, SUBPROTOCOL = __i.SUBPROTOCOL, CLOSE_CODES = __i.CLOSE_CODES, decodeFrames = __i.decodeFrames, checkFrame = __i.checkFrame, messageOf = __i.messageOf, rawMessage = __i.rawMessage, encodeFrames = __i.encodeFrames;
     var websocketTransport = __m["src/drishti_transport-ws.js"].websocketTransport;
     var Outbox = __m["src/drishti_outbox.js"].Outbox;
     var Sequencer = __m["src/drishti_sequence.js"].Sequencer;
-    var eventSourceTransport = __m["src/drishti_transport-sse.js"].eventSourceTransport, fetchTransport = __m["src/drishti_transport-sse.js"].fetchTransport;
+    var __i = __m["src/drishti_transport-sse.js"], eventSourceTransport = __i.eventSourceTransport, fetchTransport = __i.fetchTransport;
     const CONNECTION_STATES = Object.freeze(['idle', 'connecting', 'open', 'reconnecting', 'offline', 'refused', 'closed']);
     const SECRET_PARAMS = Object.freeze(['token', 'access_token', 'jwt', 'key', 'apikey', 'secret', 'password', 'auth', 'signature']);
     const TRANSPORTS = { websocket: websocketTransport, sse: eventSourceTransport, fetch: fetchTransport };
@@ -1258,12 +1258,12 @@
       return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
     function eventsEndpoint() { return endpoint('events'); }
-    return { "CONNECTION_STATES": CONNECTION_STATES, "SECRET_PARAMS": SECRET_PARAMS, "BUFFERED_LIMIT": BUFFERED_LIMIT, "checkAddress": checkAddress, "Connection": Connection, "base64url": base64url, "eventsEndpoint": eventsEndpoint };
+    return { CONNECTION_STATES, SECRET_PARAMS, BUFFERED_LIMIT, checkAddress, Connection, base64url, eventsEndpoint };
   })();
   /* ---- src/drishti_shared-hub.js ---- */
   __m["src/drishti_shared-hub.js"] = (function () {
     var EventBus = __lib("drishti-kernel").EventBus;
-    var EventError = __lib("drishti-events-core").EventError, checkPattern = __lib("drishti-events-core").checkPattern, MAX_ID_LENGTH = __lib("drishti-events-core").MAX_ID_LENGTH, systemClock = __lib("drishti-events-core").systemClock, createEvents = __lib("drishti-events-core").createEvents, wireOf = __lib("drishti-events-core").wireOf, messageFromWire = __lib("drishti-events-core").messageFromWire, broadcastChannelOf = __lib("drishti-events-core").broadcastChannelOf, locksOf = __lib("drishti-events-core").locksOf, Leader = __lib("drishti-events-core").Leader;
+    var __i = __lib("drishti-events-core"), EventError = __i.EventError, checkPattern = __i.checkPattern, MAX_ID_LENGTH = __i.MAX_ID_LENGTH, systemClock = __i.systemClock, createEvents = __i.createEvents, wireOf = __i.wireOf, messageFromWire = __i.messageFromWire, broadcastChannelOf = __i.broadcastChannelOf, locksOf = __i.locksOf, Leader = __i.Leader;
     var Connection = __m["src/drishti_connection.js"].Connection;
     const HUB_TIMING = Object.freeze({ aliveMs: 5000, forgetMs: 15000, authMs: 10000 });
     const HUB_FRAMES = ['join', 'sub', 'unsub', 'pub', 'req', 'cancel', 'auth', 'alive', 'bye', 'reconnect', 'close', 'flush', 'clearOutbox', 'signout', 'metrics'];
@@ -1727,12 +1727,12 @@
       };
       return { host: () => host };
     }
-    return { "HUB_TIMING": HUB_TIMING, "HubHost": HubHost, "HubClient": HubClient, "workerAddress": workerAddress, "shareConnection": shareConnection, "serveSharedWorker": serveSharedWorker };
+    return { HUB_TIMING, HubHost, HubClient, workerAddress, shareConnection, serveSharedWorker };
   })();
   /* ---- src/drishti_status.js ---- */
   __m["src/drishti_status.js"] = (function () {
     var h = __lib("drishti-kernel").h;
-    var showState = __lib("drishti-values").showState, formatCount = __lib("drishti-values").formatCount;
+    var __i = __lib("drishti-values"), showState = __i.showState, formatCount = __i.formatCount;
     var hlcWall = __lib("drishti-events-core").hlcWall;
     const ANNOUNCE_EVERY_MS = 5000;
     const NOTE_SHOWN_MS = 8000;
@@ -1826,12 +1826,12 @@
         el.classList.remove('drishti-events-badge');
       };
     }
-    return { "ANNOUNCE_EVERY_MS": ANNOUNCE_EVERY_MS, "NOTE_SHOWN_MS": NOTE_SHOWN_MS, "timeWords": timeWords, "healedWords": healedWords, "caughtUpWords": caughtUpWords, "fidelityNotice": fidelityNotice, "badgeView": badgeView, "statusBadge": statusBadge };
+    return { ANNOUNCE_EVERY_MS, NOTE_SHOWN_MS, timeWords, healedWords, caughtUpWords, fidelityNotice, badgeView, statusBadge };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var EventError = __lib("drishti-events-core").EventError, create = __lib("drishti-events-core").createEvents;
-    var Connection = __m["src/drishti_connection.js"].Connection, eventsEndpoint = __m["src/drishti_connection.js"].eventsEndpoint;
+    var __i = __lib("drishti-events-core"), EventError = __i.EventError, create = __i.createEvents;
+    var __i = __m["src/drishti_connection.js"], Connection = __i.Connection, eventsEndpoint = __i.eventsEndpoint;
     var shareConnection = __m["src/drishti_shared-hub.js"].shareConnection;
     const MOCKS = new Map();
     function registerMock(address, server, only) {
@@ -1856,7 +1856,7 @@
       }
       return events;
     }
-    return { "registerMock": registerMock, "connect": connect, "CONNECTION_STATES": __m["src/drishti_connection.js"].CONNECTION_STATES, "SECRET_PARAMS": __m["src/drishti_connection.js"].SECRET_PARAMS, "Connection": __m["src/drishti_connection.js"].Connection, "checkAddress": __m["src/drishti_connection.js"].checkAddress, "base64url": __m["src/drishti_connection.js"].base64url, "SEQUENCE_LIMITS": __m["src/drishti_sequence.js"].SEQUENCE_LIMITS, "Sequencer": __m["src/drishti_sequence.js"].Sequencer, "parseSse": __m["src/drishti_transport-sse.js"].parseSse, "readSse": __m["src/drishti_transport-sse.js"].readSse, "OUTBOX_DEFAULTS": __m["src/drishti_outbox.js"].OUTBOX_DEFAULTS, "Outbox": __m["src/drishti_outbox.js"].Outbox, "memoryStore": __m["src/drishti_outbox.js"].memoryStore, "indexedDbStore": __m["src/drishti_outbox.js"].indexedDbStore, "HUB_TIMING": __m["src/drishti_shared-hub.js"].HUB_TIMING, "HubHost": __m["src/drishti_shared-hub.js"].HubHost, "HubClient": __m["src/drishti_shared-hub.js"].HubClient, "serveSharedWorker": __m["src/drishti_shared-hub.js"].serveSharedWorker, "workerAddress": __m["src/drishti_shared-hub.js"].workerAddress, "ANNOUNCE_EVERY_MS": __m["src/drishti_status.js"].ANNOUNCE_EVERY_MS, "NOTE_SHOWN_MS": __m["src/drishti_status.js"].NOTE_SHOWN_MS, "timeWords": __m["src/drishti_status.js"].timeWords, "healedWords": __m["src/drishti_status.js"].healedWords, "caughtUpWords": __m["src/drishti_status.js"].caughtUpWords, "fidelityNotice": __m["src/drishti_status.js"].fidelityNotice, "badgeView": __m["src/drishti_status.js"].badgeView, "statusBadge": __m["src/drishti_status.js"].statusBadge };
+    return { registerMock, connect, "CONNECTION_STATES": __m["src/drishti_connection.js"].CONNECTION_STATES, "SECRET_PARAMS": __m["src/drishti_connection.js"].SECRET_PARAMS, "Connection": __m["src/drishti_connection.js"].Connection, "checkAddress": __m["src/drishti_connection.js"].checkAddress, "base64url": __m["src/drishti_connection.js"].base64url, "SEQUENCE_LIMITS": __m["src/drishti_sequence.js"].SEQUENCE_LIMITS, "Sequencer": __m["src/drishti_sequence.js"].Sequencer, "parseSse": __m["src/drishti_transport-sse.js"].parseSse, "readSse": __m["src/drishti_transport-sse.js"].readSse, "OUTBOX_DEFAULTS": __m["src/drishti_outbox.js"].OUTBOX_DEFAULTS, "Outbox": __m["src/drishti_outbox.js"].Outbox, "memoryStore": __m["src/drishti_outbox.js"].memoryStore, "indexedDbStore": __m["src/drishti_outbox.js"].indexedDbStore, "HUB_TIMING": __m["src/drishti_shared-hub.js"].HUB_TIMING, "HubHost": __m["src/drishti_shared-hub.js"].HubHost, "HubClient": __m["src/drishti_shared-hub.js"].HubClient, "serveSharedWorker": __m["src/drishti_shared-hub.js"].serveSharedWorker, "workerAddress": __m["src/drishti_shared-hub.js"].workerAddress, "ANNOUNCE_EVERY_MS": __m["src/drishti_status.js"].ANNOUNCE_EVERY_MS, "NOTE_SHOWN_MS": __m["src/drishti_status.js"].NOTE_SHOWN_MS, "timeWords": __m["src/drishti_status.js"].timeWords, "healedWords": __m["src/drishti_status.js"].healedWords, "caughtUpWords": __m["src/drishti_status.js"].caughtUpWords, "fidelityNotice": __m["src/drishti_status.js"].fidelityNotice, "badgeView": __m["src/drishti_status.js"].badgeView, "statusBadge": __m["src/drishti_status.js"].statusBadge };
   })();
   return Object.freeze(Object.assign({ library: "drishti-events-link", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

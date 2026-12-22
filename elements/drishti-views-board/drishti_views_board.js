@@ -36,7 +36,7 @@
   var __m = {};
   /* ---- src/drishti_board-model.js ---- */
   __m["src/drishti_board-model.js"] = (function () {
-    var isMasked = __lib("drishti-values").isMasked, maskText = __lib("drishti-values").maskText;
+    var __i = __lib("drishti-values"), isMasked = __i.isMasked, maskText = __i.maskText;
     const OTHER = '\u0000other';
     const SEP = '\u001f';
     const text = (v) => (v === null || v === undefined ? '' : isMasked(v) ? maskText(v) : String(v));
@@ -117,15 +117,15 @@
         return out;
       }
     }
-    return { "OTHER": OTHER, "BoardModel": BoardModel };
+    return { OTHER, BoardModel };
   })();
   /* ---- src/drishti_board-view.js ---- */
   __m["src/drishti_board-view.js"] = (function () {
-    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce, EventBus = __lib("drishti-kernel").EventBus;
-    var isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip, maskText = __lib("drishti-values").maskText;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, EventBus = __i.EventBus;
+    var __i = __lib("drishti-values"), isMasked = __i.isMasked, maskChip = __i.maskChip, maskText = __i.maskText;
     var DENSITIES = __lib("drishti-visual").DENSITIES;
     var toneClass = __lib("drishti-views-core").toneClass;
-    var BoardModel = __m["src/drishti_board-model.js"].BoardModel, OTHER = __m["src/drishti_board-model.js"].OTHER;
+    var __i = __m["src/drishti_board-model.js"], BoardModel = __i.BoardModel, OTHER = __i.OTHER;
     const BOARD_EVENTS = Object.freeze(['select', 'move']);
     const BOARD_WORDS = Object.freeze({ cards: 'cards', loaded: 'loaded', shown: 'shown', other: 'Other', table: 'The cards as a table', empty: 'No cards', leftOut: 'not in a listed column', moved: '{title} moved to {column}',
       movedMany: '{n} cards moved', moveTo: 'Move {title} to {column}: Enter to move, Escape to cancel', cancelled: 'Move cancelled', raised: 'Move requested: {column}' });
@@ -362,7 +362,7 @@
       }
       destroy() { this.gone = true; if (this.timer) { clearTimeout(this.timer); } if (this.off) { this.off(); } this.host.textContent = ''; }
     }
-    return { "BOARD_EVENTS": BOARD_EVENTS, "BOARD_WORDS": BOARD_WORDS, "Board": Board };
+    return { BOARD_EVENTS, BOARD_WORDS, Board };
   })();
   /* ---- src/drishti_board-element.js ---- */
   __m["src/drishti_board-element.js"] = (function () {
@@ -393,18 +393,18 @@
       reg.define(BOARD_ELEMENT, DrishtiBoardElement);
       return true;
     }
-    return { "BOARD_ELEMENT": BOARD_ELEMENT, "defineBoardElement": defineBoardElement };
+    return { BOARD_ELEMENT, defineBoardElement };
   })();
   /* ---- src/drishti_board.js ---- */
   __m["src/drishti_board.js"] = (function () {
-    var Board = __m["src/drishti_board-view.js"].Board, BOARD_EVENTS = __m["src/drishti_board-view.js"].BOARD_EVENTS, BOARD_WORDS = __m["src/drishti_board-view.js"].BOARD_WORDS;
-    var BoardModel = __m["src/drishti_board-model.js"].BoardModel, OTHER = __m["src/drishti_board-model.js"].OTHER;
-    var BOARD_ELEMENT = __m["src/drishti_board-element.js"].BOARD_ELEMENT, defineBoardElement = __m["src/drishti_board-element.js"].defineBoardElement;
+    var __i = __m["src/drishti_board-view.js"], Board = __i.Board, BOARD_EVENTS = __i.BOARD_EVENTS, BOARD_WORDS = __i.BOARD_WORDS;
+    var __i = __m["src/drishti_board-model.js"], BoardModel = __i.BoardModel, OTHER = __i.OTHER;
+    var __i = __m["src/drishti_board-element.js"], BOARD_ELEMENT = __i.BOARD_ELEMENT, defineBoardElement = __i.defineBoardElement;
     var provide = __lib("drishti-kernel").provide;
     const BOARD_PART = 'board';
     function install(root) { if (root && root.customElements && root.HTMLElement) { defineBoardElement(root.customElements, root); } }
     provide('views.part', 'board', 'drishti-views-board');
-    return { "Board": Board, "BOARD_EVENTS": BOARD_EVENTS, "BOARD_WORDS": BOARD_WORDS, "BoardModel": BoardModel, "OTHER": OTHER, "BOARD_ELEMENT": BOARD_ELEMENT, "defineBoardElement": defineBoardElement, "BOARD_PART": BOARD_PART, "install": install };
+    return { Board, BOARD_EVENTS, BOARD_WORDS, BoardModel, OTHER, BOARD_ELEMENT, defineBoardElement, BOARD_PART, install };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-board", version: "4.2.0" }, __m["src/drishti_board.js"]));
 });

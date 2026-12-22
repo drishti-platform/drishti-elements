@@ -147,7 +147,7 @@
     function createClient(o) { return new ApiClient(o); }
     const api = new ApiClient();
     function call(method, url, body, c) { return api.request(method, url, body, c); }
-    return { "AS_OF_HEADER": AS_OF_HEADER, "ApiError": ApiError, "errorWords": errorWords, "ApiClient": ApiClient, "createClient": createClient, "api": api, "call": call };
+    return { AS_OF_HEADER, ApiError, errorWords, ApiClient, createClient, api, call };
   })();
   /* ---- src/drishti_route-state.js ---- */
   __m["src/drishti_route-state.js"] = (function () {
@@ -201,11 +201,11 @@
       destroy() { this.offs.splice(0).forEach((f) => f()); }
     }
     function routeState(win, o) { return new RouteState(win, o); }
-    return { "ROUTE_MAX": ROUTE_MAX, "serializeRoute": serializeRoute, "restoreRoute": restoreRoute, "RouteState": RouteState, "routeState": routeState };
+    return { ROUTE_MAX, serializeRoute, restoreRoute, RouteState, routeState };
   })();
   /* ---- src/drishti_command-line.js ---- */
   __m["src/drishti_command-line.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
     var announce = __lib("drishti-kernel").announce;
     let seq = 0;
     const WORD = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
@@ -349,14 +349,14 @@
       destroy() { this.token++; this.el.remove(); }
     }
     function commandLine(doc, o) { return new CommandLine(doc, o); }
-    return { "parseCommandLine": parseCommandLine, "CommandLine": CommandLine, "commandLine": commandLine };
+    return { parseCommandLine, CommandLine, commandLine };
   })();
   /* ---- src/drishti_asof.js ---- */
   __m["src/drishti_asof.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
     var announce = __lib("drishti-kernel").announce;
     var defaultBus = __lib("drishti-kernel").bus;
-    var ASOF_TOPIC = __lib("drishti-values").ASOF_TOPIC, LIVE = __lib("drishti-values").LIVE, normalizeAsOf = __lib("drishti-values").normalizeAsOf, asOfEquals = __lib("drishti-values").asOfEquals, asOfLabel = __lib("drishti-values").asOfLabel, asOfWords = __lib("drishti-values").asOfWords;
+    var __i = __lib("drishti-values"), ASOF_TOPIC = __i.ASOF_TOPIC, LIVE = __i.LIVE, normalizeAsOf = __i.normalizeAsOf, asOfEquals = __i.asOfEquals, asOfLabel = __i.asOfLabel, asOfWords = __i.asOfWords;
     const DAY = 86400000;
     function toInstant(ms) { return new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z'); }
     function fieldText(kind, v) { return kind === 'instant' ? v.instant.slice(0, 16) : v.date; }
@@ -541,11 +541,11 @@
       destroy() { this.pause(); this.offs.splice(0).forEach((f) => f()); this.el.remove(); }
     }
     function asOfControl(doc, o) { return new AsOf(doc, o); }
-    return { "AsOf": AsOf, "asOfControl": asOfControl };
+    return { AsOf, asOfControl };
   })();
   /* ---- src/drishti_app-shell.js ---- */
   __m["src/drishti_app-shell.js"] = (function () {
-    var h = __lib("drishti-kernel").h, safeUrl = __lib("drishti-kernel").safeUrl, buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, safeUrl = __i.safeUrl, buttonEl = __i.buttonEl;
     var announce = __lib("drishti-kernel").announce;
     var ToastTray = __lib("drishti-kernel").ToastTray;
     var RouteState = __m["src/drishti_route-state.js"].RouteState;
@@ -690,11 +690,11 @@
       destroy() { if (this.stop) { this.stop(); } if (this.commandLine) { this.commandLine.destroy(); } if (this.asOf) { this.asOf.destroy(); } this.el.remove(); }
     }
     function appShell(doc, o) { return new AppShell(doc, o); }
-    return { "AppShell": AppShell, "appShell": appShell };
+    return { AppShell, appShell };
   })();
   /* ---- src/drishti_command-palette.js ---- */
   __m["src/drishti_command-palette.js"] = (function () {
-    var h = __lib("drishti-kernel").h, safeUrl = __lib("drishti-kernel").safeUrl;
+    var __i = __lib("drishti-kernel"), h = __i.h, safeUrl = __i.safeUrl;
     var announce = __lib("drishti-kernel").announce;
     function fuzzyScore(query, text) {
       const q = String(query).toLowerCase().replace(/\s+/g, ''), t = String(text).toLowerCase();
@@ -834,12 +834,12 @@
       win.addEventListener('keydown', f, true);
       return () => win.removeEventListener('keydown', f, true);
     }
-    return { "fuzzyScore": fuzzyScore, "rankCommands": rankCommands, "keymapCommands": keymapCommands, "CommandPalette": CommandPalette, "bindPaletteKey": bindPaletteKey };
+    return { fuzzyScore, rankCommands, keymapCommands, CommandPalette, bindPaletteKey };
   })();
   /* ---- src/drishti_dock.js ---- */
   __m["src/drishti_dock.js"] = (function () {
     var h = __lib("drishti-kernel").h;
-    var rovingTabindex = __lib("drishti-kernel").rovingTabindex, announce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), rovingTabindex = __i.rovingTabindex, announce = __i.announce;
     var resizeHandle = __lib("drishti-resize").resizeHandle;
     var clamp = __lib("drishti-kernel").clamp;
     const share = (v) => clamp(v, 0.1, 0.9);
@@ -999,7 +999,7 @@
       }
       destroy() { this.off(); this.windows.forEach((w) => { try { w.close(); } catch (e) { /* gone */ } }); this.root.remove(); }
     }
-    return { "DockModel": DockModel, "workspaceStore": workspaceStore, "Dock": Dock };
+    return { DockModel, workspaceStore, Dock };
   })();
   /* ---- src/drishti_selection-chip.js ---- */
   __m["src/drishti_selection-chip.js"] = (function () {
@@ -1049,7 +1049,7 @@
       }
       destroy() { this.off(); this.el.remove(); }
     }
-    return { "SelectionHistory": SelectionHistory, "SelectionChip": SelectionChip };
+    return { SelectionHistory, SelectionChip };
   })();
   /* ---- src/drishti_tour.js ---- */
   __m["src/drishti_tour.js"] = (function () {
@@ -1090,7 +1090,7 @@
         this.root.removeAttribute('data-tour-at');
       }
     }
-    return { "Tour": Tour };
+    return { Tour };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

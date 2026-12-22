@@ -124,12 +124,12 @@
       e.panel.remove();
       body.detailPanels.delete(r);
     }
-    return { "detailHeight": detailHeight, "detailPanel": detailPanel, "dropDetail": dropDetail };
+    return { detailHeight, detailPanel, dropDetail };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var provide = __lib("drishti-kernel").provide;
-    var detailPanel = __m["src/drishti_grid-detail.js"].detailPanel, dropDetail = __m["src/drishti_grid-detail.js"].dropDetail, detailHeight = __m["src/drishti_grid-detail.js"].detailHeight;
+    var __i = __m["src/drishti_grid-detail.js"], detailPanel = __i.detailPanel, dropDetail = __i.dropDetail, detailHeight = __i.detailHeight;
     provide('grid.detail', 'detail', Object.freeze({ detailPanel: detailPanel, dropDetail: dropDetail, detailHeight: detailHeight }));
     return { "detailPanel": __m["src/drishti_grid-detail.js"].detailPanel, "dropDetail": __m["src/drishti_grid-detail.js"].dropDetail, "detailHeight": __m["src/drishti_grid-detail.js"].detailHeight };
   })();

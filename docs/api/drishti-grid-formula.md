@@ -18,7 +18,7 @@
 
 The grid's formulas: calculated columns and cell formulas, spreadsheet-style arithmetic over the values the grid was supplied (a parser and evaluator with no eval; no pricing), errors as values (#DIV/0!, #NAME?, #CYCLE!); a lazy part loaded when a column has a formula or cellFormulas is on
 
-Bundle `elements/drishti-grid-formula/drishti_grid_formula.js`, global `Drishti.elements.grid_formula`, declarations `elements/drishti-grid-formula/drishti-grid-formula.d.ts`; layer 3, stability stable, since 4.0.0, bundle 15,943 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-formula/drishti_grid_formula.js`, global `Drishti.elements.grid_formula`, declarations `elements/drishti-grid-formula/drishti-grid-formula.d.ts`; layer 3, stability stable, since 4.0.0, bundle 15,803 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

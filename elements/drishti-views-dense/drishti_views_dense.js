@@ -38,7 +38,7 @@
   /* ---- src/drishti_views-present.js ---- */
   __m["src/drishti_views-present.js"] = (function () {
     var h = __lib("drishti-kernel").h;
-    var drawCell = __lib("drishti-views-core").drawCell, cellMask = __lib("drishti-views-core").cellMask, say = __lib("drishti-views-core").say, drawnCell = __lib("drishti-views-core").drawnCell, drawsOf = __lib("drishti-views-core").drawsOf, marksOf = __lib("drishti-views-core").marksOf, hasEffects = __lib("drishti-views-core").hasEffects;
+    var __i = __lib("drishti-views-core"), drawCell = __i.drawCell, cellMask = __i.cellMask, say = __i.say, drawnCell = __i.drawnCell, drawsOf = __i.drawsOf, marksOf = __i.marksOf, hasEffects = __i.hasEffects;
     var list = __lib("drishti-kernel").asList;
     const textOf = (c) => (c && typeof c.text === 'string' ? c.text.trim() : '');
     const shown = (c) => !!cellMask(c) || !!textOf(c);
@@ -114,7 +114,7 @@
       }
       dispose() { this.box.remove(); }
     }
-    return { "PresentView": PresentView };
+    return { PresentView };
   })();
   /* ---- src/drishti_dense.js ---- */
   __m["src/drishti_dense.js"] = (function () {
@@ -123,7 +123,7 @@
     const DENSE_PART = 'dense';
     function present(body, panel, ctx) { return new PresentView(body, panel, ctx, ctx.place(panel.id).present); }
     provide('views.part', 'dense', 'drishti-views-dense');
-    return { "DENSE_PART": DENSE_PART, "present": present };
+    return { DENSE_PART, present };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-dense", version: "4.2.0" }, __m["src/drishti_dense.js"]));
 });

@@ -18,7 +18,7 @@
 
 The painters of contract 1.5's documents and states (group, prose, image, alert), the whole-page state and the actions of a table's rows
 
-Bundle `elements/drishti-views-pages/drishti_views_pages.js`, global `Drishti.elements.views_pages`, declarations `elements/drishti-views-pages/drishti-views-pages.d.ts`; layer 5, stability stable, since 3.7.0, bundle 23,312 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-pages/drishti_views_pages.js`, global `Drishti.elements.views_pages`, declarations `elements/drishti-views-pages/drishti-views-pages.d.ts`; layer 5, stability stable, since 3.7.0, bundle 22,855 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

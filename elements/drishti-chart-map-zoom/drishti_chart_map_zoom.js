@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_chart-map-zoom.js ---- */
   __m["src/drishti_chart-map-zoom.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, provide = __lib("drishti-kernel").provide;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, provide = __i.provide;
     function mapCrumb(el, zoom) {
       const doc = el.ownerDocument, old = el.__crumb;
       if (old && old.parentNode) { old.parentNode.removeChild(old); }
@@ -58,7 +58,7 @@
     }
     function noRegions(country) { return 'No figures at region level for ' + country.name + ': the location field holds countries, not their regions.'; }
     provide('chart.map', 'zoom', Object.freeze({ mapCrumb, regionShade, pickPlace, noRegions }));
-    return { "mapCrumb": mapCrumb, "regionShade": regionShade, "pickPlace": pickPlace, "noRegions": noRegions };
+    return { mapCrumb, regionShade, pickPlace, noRegions };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

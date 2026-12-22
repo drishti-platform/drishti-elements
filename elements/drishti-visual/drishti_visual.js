@@ -94,7 +94,7 @@
       }
       return svg;
     }
-    return { "bulletScale": bulletScale, "bulletSummary": bulletSummary, "bullet": bullet };
+    return { bulletScale, bulletSummary, bullet };
   })();
   /* ---- src/drishti_explain.js ---- */
   __m["src/drishti_explain.js"] = (function () {
@@ -167,13 +167,13 @@
       if (res.trend && res.trend.length) { trend.appendChild(sparkline(doc, res.trend, res.limit, P)); } else { trend.appendChild(h(doc, 'p', { cls: P + '-ex-hint', text: 'No history for this figure.' })); }
       el.append(h(doc, 'div', { cls: P + '-ex-pane' }, [main(doc, res, P)]), worst, trend);
     }
-    return { "sparkline": sparkline, "renderExplain": renderExplain };
+    return { sparkline, renderExplain };
   })();
   /* ---- src/drishti_figure.js ---- */
   __m["src/drishti_figure.js"] = (function () {
     var h = __lib("drishti-kernel").h;
     var isMasked = __lib("drishti-values").isMasked;
-    var maskChip = __lib("drishti-values").maskChip, noticeSlot = __lib("drishti-values").noticeSlot;
+    var __i = __lib("drishti-values"), maskChip = __i.maskChip, noticeSlot = __i.noticeSlot;
     var sparkline = __m["src/drishti_explain.js"].sparkline;
     const ARROW = { up: '▲', down: '▼', flat: '▬' };
     const WORD = { up: 'up', down: 'down', flat: 'unchanged' };
@@ -215,12 +215,12 @@
         on: o.onClick ? { click: o.onClick } : null }, kids);
       return el;
     }
-    return { "deltaTone": deltaTone, "figure": figure };
+    return { deltaTone, figure };
   })();
   /* ---- src/drishti_visual.js ---- */
   __m["src/drishti_visual.js"] = (function () {
-    var token = __lib("drishti-kernel").token, parseColor = __lib("drishti-kernel").parseColor;
-    var formatCompact = __lib("drishti-values").formatCompact, formatNumber = __lib("drishti-values").formatNumber, formatPercent = __lib("drishti-values").formatPercent, formatBasisPoints = __lib("drishti-values").formatBasisPoints, formatCurrency = __lib("drishti-values").formatCurrency, formatNamed = __lib("drishti-values").formatNamed, hasFormat = __lib("drishti-values").hasFormat;
+    var __i = __lib("drishti-kernel"), token = __i.token, parseColor = __i.parseColor;
+    var __i = __lib("drishti-values"), formatCompact = __i.formatCompact, formatNumber = __i.formatNumber, formatPercent = __i.formatPercent, formatBasisPoints = __i.formatBasisPoints, formatCurrency = __i.formatCurrency, formatNamed = __i.formatNamed, hasFormat = __i.hasFormat;
     var formatDate = __lib("drishti-values").formatDate;
     const NAMES = ['bg', 'bg-2', 'surface', 'surface-2', 'border', 'ink', 'muted', 'faint', 'accent', 'accent-strong', 'link', 'pos', 'neg', 'ok', 'warn', 'bad', 'font-sans', 'font-mono',
       'series-1', 'series-2', 'series-3', 'series-4', 'series-5', 'series-6', 'series-7', 'series-8'];
@@ -289,7 +289,7 @@
           };
       }
     }
-    return { "blend": blend, "alpha": alpha, "DENSITIES": DENSITIES, "visualTheme": visualTheme, "toneColour": toneColour, "rampColour": rampColour, "formatterFor": formatterFor };
+    return { blend, alpha, DENSITIES, visualTheme, toneColour, rampColour, formatterFor };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

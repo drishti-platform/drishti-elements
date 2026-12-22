@@ -18,7 +18,7 @@
 
 The grid's plain Excel writer, moved out of the grid model: one sheet, stored (numbers stay numbers with the column's format, dates are dates, a bold frozen heading row, outline levels), with the zip writer and the Excel number formats the workbook writer of drishti-grid-export builds on; a lazy part loaded by the first Excel export
 
-Bundle `elements/drishti-grid-xlsx/drishti_grid_xlsx.js`, global `Drishti.elements.grid_xlsx`, declarations `elements/drishti-grid-xlsx/drishti-grid-xlsx.d.ts`; layer 3, stability stable, since 4.0.2, bundle 14,364 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-xlsx/drishti_grid_xlsx.js`, global `Drishti.elements.grid_xlsx`, declarations `elements/drishti-grid-xlsx/drishti-grid-xlsx.d.ts`; layer 3, stability stable, since 4.0.2, bundle 14,251 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

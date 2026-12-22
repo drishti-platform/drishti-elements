@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_arrow.js ---- */
   __m["src/drishti_arrow.js"] = (function () {
-    var staticUrl = __lib("drishti-kernel").staticUrl, loadScript = __lib("drishti-kernel").loadScript, endpoint = __lib("drishti-kernel").endpoint, pad = __lib("drishti-kernel").pad, fetcher = __lib("drishti-kernel").fetcher;
+    var __i = __lib("drishti-kernel"), staticUrl = __i.staticUrl, loadScript = __i.loadScript, endpoint = __i.endpoint, pad = __i.pad, fetcher = __i.fetcher;
     const ARROW_MEDIA = 'application/vnd.apache.arrow.stream';
     const ARROW_VENDOR = 'vendor/apache-arrow/21.2.0/Arrow.es2015.min.js';
     const SAFE = typeof BigInt === 'function' ? BigInt(Number.MAX_SAFE_INTEGER) : null;
@@ -228,7 +228,7 @@
         });
       }
     }
-    return { "ARROW_MEDIA": ARROW_MEDIA, "ARROW_VENDOR": ARROW_VENDOR, "arrowLib": arrowLib, "readColumn": readColumn, "DataFrame": DataFrame, "fromArrow": fromArrow, "fromArrowTable": fromArrowTable, "fromJson": fromJson, "readResponse": readResponse, "fetchFrame": fetchFrame, "ArrowClient": ArrowClient };
+    return { ARROW_MEDIA, ARROW_VENDOR, arrowLib, readColumn, DataFrame, fromArrow, fromArrowTable, fromJson, readResponse, fetchFrame, ArrowClient };
   })();
   /* ---- src/drishti_data-compute.js ---- */
   __m["src/drishti_data-compute.js"] = (function () {
@@ -248,7 +248,7 @@
       }
       return { x0: lo, width: width, counts: counts, n: n };
     }
-    return { "binCounts": binCounts };
+    return { binCounts };
   })();
   /* ---- src/drishti_kernels.js ---- */
   __m["src/drishti_kernels.js"] = (function () {
@@ -338,12 +338,12 @@
         return a - b;
       });
     }
-    return { "BitSet": BitSet, "columnBits": columnBits, "sortKeyOf": sortKeyOf, "sortIndex": sortIndex };
+    return { BitSet, columnBits, sortKeyOf, sortIndex };
   })();
   /* ---- src/drishti_query.js ---- */
   __m["src/drishti_query.js"] = (function () {
-    var rowFilter = __lib("drishti-values").rowFilter, searchWords = __lib("drishti-values").searchWords, compareValues = __lib("drishti-values").compareValues, aggFunc = __lib("drishti-values").aggFunc;
-    var BitSet = __m["src/drishti_kernels.js"].BitSet, columnBits = __m["src/drishti_kernels.js"].columnBits, sortKeyOf = __m["src/drishti_kernels.js"].sortKeyOf, sortIndex = __m["src/drishti_kernels.js"].sortIndex;
+    var __i = __lib("drishti-values"), rowFilter = __i.rowFilter, searchWords = __i.searchWords, compareValues = __i.compareValues, aggFunc = __i.aggFunc;
+    var __i = __m["src/drishti_kernels.js"], BitSet = __i.BitSet, columnBits = __i.columnBits, sortKeyOf = __i.sortKeyOf, sortIndex = __i.sortIndex;
     function queryable(vec) { return !!vec && (vec.kind === 'number' || vec.kind === 'text' || vec.kind === 'boolean'); }
     function matching(table, spec) {
       const n = table.length;
@@ -464,7 +464,7 @@
       if (a.groups) { ['parent', 'level', 'counts', 'own', 'start', 'rows'].forEach((k) => out.push(a.groups[k].buffer)); }
       return out;
     }
-    return { "queryable": queryable, "runQuery": runQuery, "answerBuffers": answerBuffers };
+    return { queryable, runQuery, answerBuffers };
   })();
   /* ---- src/drishti_vectors.js ---- */
   __m["src/drishti_vectors.js"] = (function () {
@@ -585,20 +585,20 @@
         return new this.View(i);
       }
     }
-    return { "NumberVector": NumberVector, "DictVector": DictVector, "BoolVector": BoolVector, "ArrayVector": ArrayVector, "vectorOf": vectorOf, "vectorOfColumn": vectorOfColumn, "vectorParts": vectorParts, "vectorFromParts": vectorFromParts, "ColumnTable": ColumnTable };
+    return { NumberVector, DictVector, BoolVector, ArrayVector, vectorOf, vectorOfColumn, vectorParts, vectorFromParts, ColumnTable };
   })();
   /* ---- src/drishti_worker-ops.js ---- */
   __m["src/drishti_worker-ops.js"] = (function () {
     const OPS = new Map();
     function registerOp(name, fn) { OPS.set(name, fn); }
-    return { "OPS": OPS, "registerOp": registerOp };
+    return { OPS, registerOp };
   })();
   /* ---- src/drishti_data-worker-client.js ---- */
   __m["src/drishti_data-worker-client.js"] = (function () {
     var staticUrl = __lib("drishti-kernel").staticUrl;
-    var DataFrame = __m["src/drishti_arrow.js"].DataFrame, fromArrow = __m["src/drishti_arrow.js"].fromArrow, arrowLib = __m["src/drishti_arrow.js"].arrowLib, ARROW_VENDOR = __m["src/drishti_arrow.js"].ARROW_VENDOR;
+    var __i = __m["src/drishti_arrow.js"], DataFrame = __i.DataFrame, fromArrow = __i.fromArrow, arrowLib = __i.arrowLib, ARROW_VENDOR = __i.ARROW_VENDOR;
     var binCounts = __m["src/drishti_data-compute.js"].binCounts;
-    var runQuery = __m["src/drishti_query.js"].runQuery, queryable = __m["src/drishti_query.js"].queryable;
+    var __i = __m["src/drishti_query.js"], runQuery = __i.runQuery, queryable = __i.queryable;
     var vectorParts = __m["src/drishti_vectors.js"].vectorParts;
     var OPS = __m["src/drishti_worker-ops.js"].OPS;
     const DATA_WORKER = 'elements/drishti-data-core/drishti_data-worker.js';
@@ -673,15 +673,15 @@
       cancelQuery(p) { if (this.w && p && p.requestId) { this.w.postMessage({ op: 'cancel', target: p.requestId }); } }
       destroy() { this.fail(new Error('the data worker was destroyed')); }
     }
-    return { "DATA_WORKER": DATA_WORKER, "frameFromWorker": frameFromWorker, "DataWorker": DataWorker };
+    return { DATA_WORKER, frameFromWorker, DataWorker };
   })();
   /* ---- src/drishti_sources.js ---- */
   __m["src/drishti_sources.js"] = (function () {
-    var compareRows = __lib("drishti-values").compareRows, rowFilter = __lib("drishti-values").rowFilter, isBlank = __lib("drishti-values").isBlank;
+    var __i = __lib("drishti-values"), compareRows = __i.compareRows, rowFilter = __i.rowFilter, isBlank = __i.isBlank;
     var fetcher = __lib("drishti-kernel").fetcher;
-    var fetchFrame = __m["src/drishti_arrow.js"].fetchFrame, arrowLib = __m["src/drishti_arrow.js"].arrowLib, fromArrow = __m["src/drishti_arrow.js"].fromArrow, ARROW_MEDIA = __m["src/drishti_arrow.js"].ARROW_MEDIA;
+    var __i = __m["src/drishti_arrow.js"], fetchFrame = __i.fetchFrame, arrowLib = __i.arrowLib, fromArrow = __i.fromArrow, ARROW_MEDIA = __i.ARROW_MEDIA;
     var ColumnTable = __m["src/drishti_vectors.js"].ColumnTable;
-    var runQuery = __m["src/drishti_query.js"].runQuery, queryable = __m["src/drishti_query.js"].queryable;
+    var __i = __m["src/drishti_query.js"], runQuery = __i.runQuery, queryable = __i.queryable;
     function rowRequest(r) {
       return Object.assign({ startRow: 0, endRow: 100, sortModel: [], filterModel: {}, quickFilter: '', rowGroupCols: [], groupKeys: [], valueCols: [] }, r);
     }
@@ -850,12 +850,12 @@
       });
       return page(0);
     }
-    return { "rowRequest": rowRequest, "memorySource": memorySource, "restSource": restSource, "serverSideSource": serverSideSource, "arrowSource": arrowSource, "liveSource": liveSource, "readAll": readAll };
+    return { rowRequest, memorySource, restSource, serverSideSource, arrowSource, liveSource, readAll };
   })();
   /* ---- src/drishti_stream.js ---- */
   __m["src/drishti_stream.js"] = (function () {
     var readColumn = __m["src/drishti_arrow.js"].readColumn;
-    var vectorOfColumn = __m["src/drishti_vectors.js"].vectorOfColumn, vectorOf = __m["src/drishti_vectors.js"].vectorOf, NumberVector = __m["src/drishti_vectors.js"].NumberVector, DictVector = __m["src/drishti_vectors.js"].DictVector, BoolVector = __m["src/drishti_vectors.js"].BoolVector, ArrayVector = __m["src/drishti_vectors.js"].ArrayVector, ColumnTable = __m["src/drishti_vectors.js"].ColumnTable;
+    var __i = __m["src/drishti_vectors.js"], vectorOfColumn = __i.vectorOfColumn, vectorOf = __i.vectorOf, NumberVector = __i.NumberVector, DictVector = __i.DictVector, BoolVector = __i.BoolVector, ArrayVector = __i.ArrayVector, ColumnTable = __i.ColumnTable;
     class MaskedVector {
       constructor(inner, mask, reasons) { this.inner = inner; this.mask = mask; this.reasons = reasons; this.length = inner.length; this.kind = 'masked'; }
       get(i) {
@@ -954,7 +954,7 @@
       }
     }
     function streamTable(source, o) { return new TableStream(o).read(source); }
-    return { "MaskedVector": MaskedVector, "concatVectors": concatVectors, "TableStream": TableStream, "streamTable": streamTable };
+    return { MaskedVector, concatVectors, TableStream, streamTable };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

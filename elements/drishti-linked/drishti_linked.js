@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_clock.js ---- */
   __m["src/drishti_clock.js"] = (function () {
-    var ASOF_TOPIC = __lib("drishti-values").ASOF_TOPIC, LIVE = __lib("drishti-values").LIVE, normalizeAsOf = __lib("drishti-values").normalizeAsOf, asOfEquals = __lib("drishti-values").asOfEquals, isHistorical = __lib("drishti-values").isHistorical;
+    var __i = __lib("drishti-values"), ASOF_TOPIC = __i.ASOF_TOPIC, LIVE = __i.LIVE, normalizeAsOf = __i.normalizeAsOf, asOfEquals = __i.asOfEquals, isHistorical = __i.isHistorical;
     function isDay(word) { try { return typeof normalizeAsOf({ date: word }) === 'object'; } catch (e) { return false; } }
     class PageClock {
       constructor(o) {
@@ -88,11 +88,11 @@
       reset() { this._pins.clear(); }
       dispose() { if (this._off) { this._off(); this._off = null; } this._on = []; this._onPause = []; }
     }
-    return { "PageClock": PageClock };
+    return { PageClock };
   })();
   /* ---- src/drishti_contexts.js ---- */
   __m["src/drishti_contexts.js"] = (function () {
-    var BitSet = __lib("drishti-data-core").BitSet, columnBits = __lib("drishti-data-core").columnBits;
+    var __i = __lib("drishti-data-core"), BitSet = __i.BitSet, columnBits = __i.columnBits;
     const OPS = ['eq', 'ne', 'in', 'nin', 'lt', 'lte', 'gt', 'gte'];
     function keysContext(ids) { return { kind: 'keys', ids: ids.slice() }; }
     function filterContext(tree) { return { kind: 'filter', tree: tree }; }
@@ -194,7 +194,7 @@
       if (t) { if (t.and || t.or) { (t.and || t.or).forEach((x) => fieldsOf(x, s)); } else { s.add(t.field); } }
       return s;
     }
-    return { "keysContext": keysContext, "filterContext": filterContext, "rangeContext": rangeContext, "pickContext": pickContext, "isContext": isContext, "treeOf": treeOf, "andTrees": andTrees, "treeKey": treeKey, "FilterRefused": FilterRefused, "bitsOf": bitsOf, "pruneTree": pruneTree, "fieldsOf": fieldsOf };
+    return { keysContext, filterContext, rangeContext, pickContext, isContext, treeOf, andTrees, treeKey, FilterRefused, bitsOf, pruneTree, fieldsOf };
   })();
   /* ---- src/drishti_interact.js ---- */
   __m["src/drishti_interact.js"] = (function () {
@@ -225,7 +225,7 @@
     }
     function clockWordOf(panel) { const w = panel && panel[NAMES.asOf]; return typeof w === 'string' && w ? w : null; }
     const fieldLabel = (f) => { const s = String(f).replace(/[_.]+/g, ' ').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
-    return { "NAMES": NAMES, "PAGE_GROUP": PAGE_GROUP, "DEFAULT_BRUSH": DEFAULT_BRUSH, "LISTEN_ONLY": LISTEN_ONLY, "readInteract": readInteract, "entryOf": entryOf, "clockWordOf": clockWordOf, "fieldLabel": fieldLabel };
+    return { NAMES, PAGE_GROUP, DEFAULT_BRUSH, LISTEN_ONLY, readInteract, entryOf, clockWordOf, fieldLabel };
   })();
   /* ---- src/drishti_marks.js ---- */
   __m["src/drishti_marks.js"] = (function () {
@@ -283,14 +283,14 @@
       if (m.stale) { return 'the answer is stale: an official figure is not drawn from it'; }
       return null;
     }
-    return { "MARK_NAMES": MARK_NAMES, "marksOf": marksOf, "withMarks": withMarks, "sameVersion": sameVersion, "nf": nf, "markWords": markWords, "officialRefusal": officialRefusal };
+    return { MARK_NAMES, marksOf, withMarks, sameVersion, nf, markWords, officialRefusal };
   })();
   /* ---- src/drishti_coordinator.js ---- */
   __m["src/drishti_coordinator.js"] = (function () {
-    var readInteract = __m["src/drishti_interact.js"].readInteract, entryOf = __m["src/drishti_interact.js"].entryOf, clockWordOf = __m["src/drishti_interact.js"].clockWordOf, PAGE_GROUP = __m["src/drishti_interact.js"].PAGE_GROUP;
-    var isContext = __m["src/drishti_contexts.js"].isContext, treeOf = __m["src/drishti_contexts.js"].treeOf, andTrees = __m["src/drishti_contexts.js"].andTrees, treeKey = __m["src/drishti_contexts.js"].treeKey, fieldsOf = __m["src/drishti_contexts.js"].fieldsOf, pruneTree = __m["src/drishti_contexts.js"].pruneTree, keysContext = __m["src/drishti_contexts.js"].keysContext;
-    var sameVersion = __m["src/drishti_marks.js"].sameVersion, marksOf = __m["src/drishti_marks.js"].marksOf;
-    var selectionTopic = __lib("drishti-kernel").selectionTopic, filterTopic = __lib("drishti-kernel").filterTopic;
+    var __i = __m["src/drishti_interact.js"], readInteract = __i.readInteract, entryOf = __i.entryOf, clockWordOf = __i.clockWordOf, PAGE_GROUP = __i.PAGE_GROUP;
+    var __i = __m["src/drishti_contexts.js"], isContext = __i.isContext, treeOf = __i.treeOf, andTrees = __i.andTrees, treeKey = __i.treeKey, fieldsOf = __i.fieldsOf, pruneTree = __i.pruneTree, keysContext = __i.keysContext;
+    var __i = __m["src/drishti_marks.js"], sameVersion = __i.sameVersion, marksOf = __i.marksOf;
+    var __i = __lib("drishti-kernel"), selectionTopic = __i.selectionTopic, filterTopic = __i.filterTopic;
     const HISTORY = 50;
     class LinkCoordinator {
       constructor(o) {
@@ -615,13 +615,13 @@
         this._panels.clear(); this._ctx.clear(); this._pending.clear(); this._changeFns = []; this._askFns = []; this._answerFns = []; this._settleFns = [];
       }
     }
-    return { "LinkCoordinator": LinkCoordinator };
+    return { LinkCoordinator };
   })();
   /* ---- src/drishti_page-frame.js ---- */
   __m["src/drishti_page-frame.js"] = (function () {
     var ColumnTable = __lib("drishti-data-core").ColumnTable;
-    var marksOf = __m["src/drishti_marks.js"].marksOf, withMarks = __m["src/drishti_marks.js"].withMarks;
-    var bitsOf = __m["src/drishti_contexts.js"].bitsOf, treeKey = __m["src/drishti_contexts.js"].treeKey, pruneTree = __m["src/drishti_contexts.js"].pruneTree;
+    var __i = __m["src/drishti_marks.js"], marksOf = __i.marksOf, withMarks = __i.withMarks;
+    var __i = __m["src/drishti_contexts.js"], bitsOf = __i.bitsOf, treeKey = __i.treeKey, pruneTree = __i.pruneTree;
     const LIMITS = { entryRows: 1000000, entryBytes: 64 * 1048576, pageBytes: 256 * 1048576 };
     const MAX_SLOTS_PER_ENTRY = 2;
     function tableOf(a) {
@@ -781,11 +781,11 @@
       bytes() { return Array.from(this._slots.values()).reduce((n, s) => n + (s.table ? s.bytes : 0), 0); }
       dispose() { this._dead = true; this._slots.clear(); this._current.clear(); this._entries.clear(); this._views.forEach((v) => { v._dead = true; v._on = []; }); this._views.clear(); }
     }
-    return { "LIMITS": LIMITS, "slotKey": slotKey, "FrameView": FrameView, "PageFrame": PageFrame };
+    return { LIMITS, slotKey, FrameView, PageFrame };
   })();
   /* ---- src/drishti_mark-pills.js ---- */
   __m["src/drishti_mark-pills.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, kernelAnnounce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, kernelAnnounce = __i.announce;
     var nf = __m["src/drishti_marks.js"].nf;
     const PILL_ORDER = ['stale', 'partial', 'thinned', 'asOf', 'liveOnly'];
     const ROW_LISTING = ['grid', 'table', 'live', 'list', 'pivot'];
@@ -883,14 +883,14 @@
       }
       dispose() { this.close(false); this.el.remove(); this.note.remove(); }
     }
-    return { "PILL_ORDER": PILL_ORDER, "ROW_LISTING": ROW_LISTING, "MAX_PILLS": MAX_PILLS, "ageText": ageText, "pillsOf": pillsOf, "partialNote": partialNote, "MarkPills": MarkPills };
+    return { PILL_ORDER, ROW_LISTING, MAX_PILLS, ageText, pillsOf, partialNote, MarkPills };
   })();
   /* ---- src/drishti_painter.js ---- */
   __m["src/drishti_painter.js"] = (function () {
     var marksOf = __m["src/drishti_marks.js"].marksOf;
-    var staticUrl = __lib("drishti-kernel").staticUrl, loaded = __lib("drishti-kernel").loaded, load = __lib("drishti-kernel").load, h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
-    var asOfWords = __lib("drishti-values").asOfWords, LIVE = __lib("drishti-values").LIVE;
-    var MarkPills = __m["src/drishti_mark-pills.js"].MarkPills, ROW_LISTING = __m["src/drishti_mark-pills.js"].ROW_LISTING;
+    var __i = __lib("drishti-kernel"), staticUrl = __i.staticUrl, loaded = __i.loaded, load = __i.load, h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-values"), asOfWords = __i.asOfWords, LIVE = __i.LIVE;
+    var __i = __m["src/drishti_mark-pills.js"], MarkPills = __i.MarkPills, ROW_LISTING = __i.ROW_LISTING;
     const SHEET = 'elements/drishti-linked/drishti_linked.css';
     const PARTS = Object.freeze({ brush: { lib: 'drishti-linked-brush', sheet: 'elements/drishti-linked-brush/drishti_linked-brush.css' }, chips: { lib: 'drishti-linked-chips', sheet: 'elements/drishti-linked-chips/drishti_linked-chips.css' } });
     function linkedPainter(o) {
@@ -999,7 +999,7 @@
         dispose() { offs.forEach((f) => f()); Array.from(slots.keys()).forEach((id) => this.gone(id)); if (strip) { strip.dispose(); strip = null; } }
       };
     }
-    return { "SHEET": SHEET, "PARTS": PARTS, "linkedPainter": linkedPainter };
+    return { SHEET, PARTS, linkedPainter };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

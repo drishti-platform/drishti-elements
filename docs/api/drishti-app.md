@@ -18,7 +18,7 @@
 
 The application workbench: the API client, the route state, the command line, the as-of control, the application shell, the command palette, the dock, the selection chip and the tour
 
-Bundle `elements/drishti-app/drishti_app.js`, global `Drishti.elements.app`, declarations `elements/drishti-app/drishti-app.d.ts`; layer 2, stability stable, since 3.7.0, bundle 72,266 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-app/drishti_app.js`, global `Drishti.elements.app`, declarations `elements/drishti-app/drishti-app.d.ts`; layer 2, stability stable, since 3.7.0, bundle 71,686 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

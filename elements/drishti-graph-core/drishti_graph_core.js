@@ -162,12 +162,12 @@
     function topBy(nodes, measure, n) {
       return nodes.filter((x) => typeof x[measure] === 'number').sort((a, b) => b[measure] - a[measure]).slice(0, n);
     }
-    return { "adjacency": adjacency, "shortestPath": shortestPath, "rings": rings, "components": components, "layers": layers, "topBy": topBy };
+    return { adjacency, shortestPath, rings, components, layers, topBy };
   })();
   /* ---- src/drishti_graph-model.js ---- */
   __m["src/drishti_graph-model.js"] = (function () {
     var EventBus = __lib("drishti-kernel").EventBus;
-    var isMasked = __lib("drishti-values").isMasked, maskText = __lib("drishti-values").maskText;
+    var __i = __lib("drishti-values"), isMasked = __i.isMasked, maskText = __i.maskText;
     const OWN = new Set(['id', 'label', 'type', 'group', 'link', 'status', 'x', 'y', 'pinned', 'focus']);
     class GraphModel {
       constructor(data, o) {
@@ -285,12 +285,12 @@
         return { directed: this.directed, nodes: this.nodeList().map(strip), edges: this.edgeList().map(strip) };
       }
     }
-    return { "GraphModel": GraphModel };
+    return { GraphModel };
   })();
   /* ---- src/drishti_graph-scene.js ---- */
   __m["src/drishti_graph-scene.js"] = (function () {
-    var toneColour = __lib("drishti-visual").toneColour, rampColour = __lib("drishti-visual").rampColour;
-    var LINE_STYLES = __lib("drishti-kernel").LINE_STYLES, LINE_ENDS = __lib("drishti-kernel").LINE_ENDS;
+    var __i = __lib("drishti-visual"), toneColour = __i.toneColour, rampColour = __i.rampColour;
+    var __i = __lib("drishti-kernel"), LINE_STYLES = __i.LINE_STYLES, LINE_ENDS = __i.LINE_ENDS;
     const SHAPES = Object.freeze(['circle', 'square', 'diamond', 'triangle', 'hexagon']);
     const EDGE_LINES = LINE_STYLES;
     const EDGE_ENDS = LINE_ENDS;
@@ -399,7 +399,7 @@
       legend.edges = Array.from(used, ([key, v]) => ({ key, label: kinds[key].label || key, colour: v.colour, line: v.line, end: v.end, count: v.count }));
       return { nodes, edges, legend };
     }
-    return { "SHAPES": SHAPES, "EDGE_LINES": EDGE_LINES, "EDGE_ENDS": EDGE_ENDS, "groupId": groupId, "visibleGraph": visibleGraph, "encode": encode };
+    return { SHAPES, EDGE_LINES, EDGE_ENDS, groupId, visibleGraph, encode };
   })();
   /* ---- src/drishti_graph-force.js ---- */
   __m["src/drishti_graph-force.js"] = (function () {
@@ -541,11 +541,11 @@
       g.nodes.forEach((x, i) => pos.set(x.id, { x: X[i], y: Y[i] }));
       return pos;
     }
-    return { "seededRandom": seededRandom, "forceLayout": forceLayout, "forceSteps": forceSteps };
+    return { seededRandom, forceLayout, forceSteps };
   })();
   /* ---- src/drishti_graph-layout.js ---- */
   __m["src/drishti_graph-layout.js"] = (function () {
-    var layers = __m["src/drishti_graph-algo.js"].layers, rings = __m["src/drishti_graph-algo.js"].rings;
+    var __i = __m["src/drishti_graph-algo.js"], layers = __i.layers, rings = __i.rings;
     var forceLayout = __m["src/drishti_graph-force.js"].forceLayout;
     const LAYOUTS = Object.freeze(['force', 'layered', 'radial', 'circular', 'grouped', 'preset']);
     function layout(name, g, o) {
@@ -667,7 +667,7 @@
       for (const p of points) { if (p.x < x0) { x0 = p.x; } if (p.y < y0) { y0 = p.y; } if (p.x > x1) { x1 = p.x; } if (p.y > y1) { y1 = p.y; } }
       return isFinite(x0) ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : { x: 0, y: 0, w: 0, h: 0 };
     }
-    return { "LAYOUTS": LAYOUTS, "layout": layout, "layeredLayout": layeredLayout, "radialLayout": radialLayout, "circularLayout": circularLayout, "groupedLayout": groupedLayout, "presetLayout": presetLayout, "bounds": bounds };
+    return { LAYOUTS, layout, layeredLayout, radialLayout, circularLayout, groupedLayout, presetLayout, bounds };
   })();
   /* ---- src/drishti_graph-canvas.js ---- */
   __m["src/drishti_graph-canvas.js"] = (function () {
@@ -875,7 +875,7 @@
     function roundRect(ctx, x, y, w, h, r) {
       ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
     }
-    return { "pointInPolygon": pointInPolygon, "HitIndex": HitIndex, "shapePath": shapePath, "CanvasRenderer": CanvasRenderer };
+    return { pointInPolygon, HitIndex, shapePath, CanvasRenderer };
   })();
   /* ---- src/drishti_graph-terminal.js ---- */
   __m["src/drishti_graph-terminal.js"] = (function () {
@@ -972,12 +972,12 @@
       }
       return [];
     }
-    return { "COMMANDS": COMMANDS, "FUNCTION_KEYS": FUNCTION_KEYS, "words": words, "runCommand": runCommand, "complete": complete };
+    return { COMMANDS, FUNCTION_KEYS, words, runCommand, complete };
   })();
   /* ---- src/drishti_graph-chrome.js ---- */
   __m["src/drishti_graph-chrome.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
-    var stateBlock = __lib("drishti-values").stateBlock, formatNumber = __lib("drishti-values").formatNumber, maskChip = __lib("drishti-values").maskChip, noticeSlot = __lib("drishti-values").noticeSlot;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-values"), stateBlock = __i.stateBlock, formatNumber = __i.formatNumber, maskChip = __i.maskChip, noticeSlot = __i.noticeSlot;
     var FUNCTION_KEYS = __m["src/drishti_graph-terminal.js"].FUNCTION_KEYS;
     var selectElement = __lib("drishti-inputs-core").selectElement;
     const GRAPH_MODES = Object.freeze(['inspector', 'table', 'terminal']);
@@ -1161,7 +1161,7 @@
       if (line.node) { return h(doc, 'div', { cls: 'dn-ln dn-' + (line.tone || 'plain') }, [h(doc, 'button', { cls: 'dn-ln-a', text: line.text, attrs: { type: 'button', 'data-node': line.node }, on: { click: () => { G.select([line.node]); G.centerOn(line.node); } } })]); }
       return h(doc, 'div', { cls: 'dn-ln dn-' + (line.tone || 'plain'), text: line.text });
     }
-    return { "GRAPH_MODES": GRAPH_MODES, "pickers": pickers, "buildShell": buildShell, "renderCaption": renderCaption, "renderRail": renderRail, "typeList": typeList, "legendEl": legendEl, "inspectorContent": inspectorContent, "renderStatus": renderStatus, "answerLine": answerLine };
+    return { GRAPH_MODES, pickers, buildShell, renderCaption, renderRail, typeList, legendEl, inspectorContent, renderStatus, answerLine };
   })();
   /* ---- src/drishti_graph-diff.js ---- */
   __m["src/drishti_graph-diff.js"] = (function () {
@@ -1200,7 +1200,7 @@
       model.nodes.forEach((n, id) => { if (!marks.nodes.has(id) && !touched.has(id)) { out.push(id); } });
       return out;
     }
-    return { "DIFF_MARKS": DIFF_MARKS, "addedEdgeId": addedEdgeId, "diffMarks": diffMarks, "diffCounts": diffCounts, "quietNodes": quietNodes };
+    return { DIFF_MARKS, addedEdgeId, diffMarks, diffCounts, quietNodes };
   })();
   /* ---- src/drishti_graph-layout-solve.js ---- */
   __m["src/drishti_graph-layout-solve.js"] = (function () {
@@ -1274,12 +1274,12 @@
       list.forEach(([id, x, y]) => out.set(id, { x, y }));
       return out;
     }
-    return { "packLayoutRequest": packLayoutRequest, "wireRequest": wireRequest, "unwireRequest": unwireRequest, "solveLayout": solveLayout, "positionsFromWire": positionsFromWire, "positionsFromList": positionsFromList };
+    return { packLayoutRequest, wireRequest, unwireRequest, solveLayout, positionsFromWire, positionsFromList };
   })();
   /* ---- src/drishti_graph-layout-client.js ---- */
   __m["src/drishti_graph-layout-client.js"] = (function () {
     var staticUrl = __lib("drishti-kernel").staticUrl;
-    var packLayoutRequest = __m["src/drishti_graph-layout-solve.js"].packLayoutRequest, wireRequest = __m["src/drishti_graph-layout-solve.js"].wireRequest, positionsFromList = __m["src/drishti_graph-layout-solve.js"].positionsFromList, positionsFromWire = __m["src/drishti_graph-layout-solve.js"].positionsFromWire;
+    var __i = __m["src/drishti_graph-layout-solve.js"], packLayoutRequest = __i.packLayoutRequest, wireRequest = __i.wireRequest, positionsFromList = __i.positionsFromList, positionsFromWire = __i.positionsFromWire;
     const GRAPH_LAYOUT_WORKER = 'elements/drishti-graph-core/drishti_graph-layout-worker.js';
     const LAYOUT_WORKER_THRESHOLD = 3000;
     class LayoutClient {
@@ -1315,7 +1315,7 @@
       }
       destroy() { this.fail(new Error('the layout worker was destroyed')); }
     }
-    return { "GRAPH_LAYOUT_WORKER": GRAPH_LAYOUT_WORKER, "LAYOUT_WORKER_THRESHOLD": LAYOUT_WORKER_THRESHOLD, "LayoutClient": LayoutClient };
+    return { GRAPH_LAYOUT_WORKER, LAYOUT_WORKER_THRESHOLD, LayoutClient };
   })();
   /* ---- src/drishti_graph-pointer.js ---- */
   __m["src/drishti_graph-pointer.js"] = (function () {
@@ -1417,21 +1417,21 @@
       }[k];
       if (act) { e.preventDefault(); act(); }
     }
-    return { "neighbourInDirection": neighbourInDirection, "installPointer": installPointer };
+    return { neighbourInDirection, installPointer };
   })();
   /* ---- src/drishti_graph-base.js ---- */
   __m["src/drishti_graph-base.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus, provided = __lib("drishti-kernel").provided, need = __lib("drishti-kernel").need;
-    var visualTheme = __lib("drishti-visual").visualTheme, formatterFor = __lib("drishti-visual").formatterFor, DENSITIES = __lib("drishti-visual").DENSITIES;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, provided = __i.provided, need = __i.need;
+    var __i = __lib("drishti-visual"), visualTheme = __i.visualTheme, formatterFor = __i.formatterFor, DENSITIES = __i.DENSITIES;
     var maskChip = __lib("drishti-values").maskChip;
     var GraphModel = __m["src/drishti_graph-model.js"].GraphModel;
-    var visibleGraph = __m["src/drishti_graph-scene.js"].visibleGraph, encode = __m["src/drishti_graph-scene.js"].encode;
-    var LAYOUTS = __m["src/drishti_graph-layout.js"].LAYOUTS, runLayout = __m["src/drishti_graph-layout.js"].layout, bounds = __m["src/drishti_graph-layout.js"].bounds;
+    var __i = __m["src/drishti_graph-scene.js"], visibleGraph = __i.visibleGraph, encode = __i.encode;
+    var __i = __m["src/drishti_graph-layout.js"], LAYOUTS = __i.LAYOUTS, runLayout = __i.layout, bounds = __i.bounds;
     var forceSteps = __m["src/drishti_graph-force.js"].forceSteps;
-    var CanvasRenderer = __m["src/drishti_graph-canvas.js"].CanvasRenderer, HitIndex = __m["src/drishti_graph-canvas.js"].HitIndex;
-    var GRAPH_MODES = __m["src/drishti_graph-chrome.js"].GRAPH_MODES, buildShell = __m["src/drishti_graph-chrome.js"].buildShell, renderRail = __m["src/drishti_graph-chrome.js"].renderRail, renderStatus = __m["src/drishti_graph-chrome.js"].renderStatus, renderCaption = __m["src/drishti_graph-chrome.js"].renderCaption, inspectorContent = __m["src/drishti_graph-chrome.js"].inspectorContent, typeList = __m["src/drishti_graph-chrome.js"].typeList;
+    var __i = __m["src/drishti_graph-canvas.js"], CanvasRenderer = __i.CanvasRenderer, HitIndex = __i.HitIndex;
+    var __i = __m["src/drishti_graph-chrome.js"], GRAPH_MODES = __i.GRAPH_MODES, buildShell = __i.buildShell, renderRail = __i.renderRail, renderStatus = __i.renderStatus, renderCaption = __i.renderCaption, inspectorContent = __i.inspectorContent, typeList = __i.typeList;
     var diffCounts = __m["src/drishti_graph-diff.js"].diffCounts;
-    var LayoutClient = __m["src/drishti_graph-layout-client.js"].LayoutClient, LAYOUT_WORKER_THRESHOLD = __m["src/drishti_graph-layout-client.js"].LAYOUT_WORKER_THRESHOLD;
+    var __i = __m["src/drishti_graph-layout-client.js"], LayoutClient = __i.LayoutClient, LAYOUT_WORKER_THRESHOLD = __i.LAYOUT_WORKER_THRESHOLD;
     var installPointer = __m["src/drishti_graph-pointer.js"].installPointer;
     const GRAPH_EVENTS = Object.freeze(['nodeClicked', 'nodeDoubleClicked', 'selectionChanged', 'focusChanged', 'pathFound', 'pathCleared', 'layoutChanged', 'layoutDone',
       'modeChanged', 'densityChanged', 'groupChanged', 'encodingChanged', 'filterChanged', 'expanded', 'collapsed', 'pinned', 'unpinned', 'hidden', 'explainOpened',
@@ -1716,7 +1716,7 @@
         if (this.host && this.win && this.win.CustomEvent) { this.host.dispatchEvent(new this.win.CustomEvent('drishti:' + kebab(name), { detail, bubbles: true })); }
       }
     }
-    return { "GRAPH_EVENTS": GRAPH_EVENTS, "GraphBase": GraphBase };
+    return { GRAPH_EVENTS, GraphBase };
   })();
   /* ---- src/drishti_graph-columns.js ---- */
   __m["src/drishti_graph-columns.js"] = (function () {
@@ -1725,7 +1725,7 @@
         .concat(G.measureList().map((m) => ({ field: m.field, header: (m.additive === false ? '◆ ' : '') + (m.label || m.field), type: 'number', format: m.format || 'compact', width: 120, additive: m.additive !== false })))
         .concat([{ field: '_degree', header: 'Degree', type: 'number', format: 'integer', width: 80 }]);
     }
-    return { "nodeColumns": nodeColumns };
+    return { nodeColumns };
   })();
   /* ---- src/drishti_graph-export.js ---- */
   __m["src/drishti_graph-export.js"] = (function () {
@@ -1794,21 +1794,21 @@
       });
       return Array.from(byId.values()).sort((x, y) => x.label.localeCompare(y.label));
     }
-    return { "toSvg": toSvg, "nodesTable": nodesTable, "edgesTable": edgesTable, "graphCsv": graphCsv, "adjacencyRows": adjacencyRows };
+    return { toSvg, nodesTable, edgesTable, graphCsv, adjacencyRows };
   })();
   /* ---- src/drishti_graph-view.js ---- */
   __m["src/drishti_graph-view.js"] = (function () {
-    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce, selectionTopic = __lib("drishti-kernel").selectionTopic, sharedBus = __lib("drishti-kernel").bus;
-    var renderExplain = __lib("drishti-visual").renderExplain, DENSITIES = __lib("drishti-visual").DENSITIES;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, selectionTopic = __i.selectionTopic, sharedBus = __i.bus;
+    var __i = __lib("drishti-visual"), renderExplain = __i.renderExplain, DENSITIES = __i.DENSITIES;
     var saveFile = __lib("drishti-values").download;
     var GraphBase = __m["src/drishti_graph-base.js"].GraphBase;
-    var GRAPH_MODES = __m["src/drishti_graph-chrome.js"].GRAPH_MODES, answerLine = __m["src/drishti_graph-chrome.js"].answerLine, inspectorContent = __m["src/drishti_graph-chrome.js"].inspectorContent, renderCaption = __m["src/drishti_graph-chrome.js"].renderCaption;
+    var __i = __m["src/drishti_graph-chrome.js"], GRAPH_MODES = __i.GRAPH_MODES, answerLine = __i.answerLine, inspectorContent = __i.inspectorContent, renderCaption = __i.renderCaption;
     var shortestPath = __m["src/drishti_graph-algo.js"].shortestPath;
     var LAYOUTS = __m["src/drishti_graph-layout.js"].LAYOUTS;
-    var toSvg = __m["src/drishti_graph-export.js"].toSvg, graphCsv = __m["src/drishti_graph-export.js"].graphCsv;
-    var diffMarks = __m["src/drishti_graph-diff.js"].diffMarks, diffCounts = __m["src/drishti_graph-diff.js"].diffCounts, quietNodes = __m["src/drishti_graph-diff.js"].quietNodes, addedEdgeId = __m["src/drishti_graph-diff.js"].addedEdgeId;
+    var __i = __m["src/drishti_graph-export.js"], toSvg = __i.toSvg, graphCsv = __i.graphCsv;
+    var __i = __m["src/drishti_graph-diff.js"], diffMarks = __i.diffMarks, diffCounts = __i.diffCounts, quietNodes = __i.quietNodes, addedEdgeId = __i.addedEdgeId;
     var nodeColumns = __m["src/drishti_graph-columns.js"].nodeColumns;
-    var runCommand = __m["src/drishti_graph-terminal.js"].runCommand, complete = __m["src/drishti_graph-terminal.js"].complete, FUNCTION_KEYS = __m["src/drishti_graph-terminal.js"].FUNCTION_KEYS;
+    var __i = __m["src/drishti_graph-terminal.js"], runCommand = __i.runCommand, complete = __i.complete, FUNCTION_KEYS = __i.FUNCTION_KEYS;
     class Graph extends GraphBase {
       constructor(host, options) {
         super(host, options);
@@ -2141,7 +2141,7 @@
         this.renderer = null;
       }
     }
-    return { "Graph": Graph };
+    return { Graph };
   })();
   /* ---- src/drishti_graph-element.js ---- */
   __m["src/drishti_graph-element.js"] = (function () {
@@ -2177,7 +2177,7 @@
       reg.define(GRAPH_ELEMENT, DrishtiGraphElement);
       return true;
     }
-    return { "GRAPH_ELEMENT": GRAPH_ELEMENT, "defineGraphElement": defineGraphElement };
+    return { GRAPH_ELEMENT, defineGraphElement };
   })();
   /* ---- src/drishti_graph-lineage.js ---- */
   __m["src/drishti_graph-lineage.js"] = (function () {
@@ -2212,7 +2212,7 @@
       bad.forEach((id) => seen.delete(id));
       return { counts, affected: Array.from(seen) };
     }
-    return { "LINEAGE_STAGES": LINEAGE_STAGES, "lineageOptions": lineageOptions, "lineageHealth": lineageHealth };
+    return { LINEAGE_STAGES, lineageOptions, lineageHealth };
   })();
   /* ---- src/drishti_graph-panel.js ---- */
   __m["src/drishti_graph-panel.js"] = (function () {
@@ -2234,13 +2234,13 @@
       el.__drishtiGraph = g;
       return g;
     }
-    return { "panelGraphOptions": panelGraphOptions, "drawGraphPanel": drawGraphPanel };
+    return { panelGraphOptions, drawGraphPanel };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var defineGraphElement = __m["src/drishti_graph-element.js"].defineGraphElement;
     function install(root) { if (root && root.document && root.customElements) { defineGraphElement(root.customElements, root); } }
-    return { "install": install, "GraphModel": __m["src/drishti_graph-model.js"].GraphModel, "adjacency": __m["src/drishti_graph-algo.js"].adjacency, "shortestPath": __m["src/drishti_graph-algo.js"].shortestPath, "rings": __m["src/drishti_graph-algo.js"].rings, "components": __m["src/drishti_graph-algo.js"].components, "layers": __m["src/drishti_graph-algo.js"].layers, "topBy": __m["src/drishti_graph-algo.js"].topBy, "seededRandom": __m["src/drishti_graph-force.js"].seededRandom, "forceLayout": __m["src/drishti_graph-force.js"].forceLayout, "forceSteps": __m["src/drishti_graph-force.js"].forceSteps, "packLayoutRequest": __m["src/drishti_graph-layout-solve.js"].packLayoutRequest, "wireRequest": __m["src/drishti_graph-layout-solve.js"].wireRequest, "unwireRequest": __m["src/drishti_graph-layout-solve.js"].unwireRequest, "solveLayout": __m["src/drishti_graph-layout-solve.js"].solveLayout, "positionsFromList": __m["src/drishti_graph-layout-solve.js"].positionsFromList, "positionsFromWire": __m["src/drishti_graph-layout-solve.js"].positionsFromWire, "GRAPH_LAYOUT_WORKER": __m["src/drishti_graph-layout-client.js"].GRAPH_LAYOUT_WORKER, "LAYOUT_WORKER_THRESHOLD": __m["src/drishti_graph-layout-client.js"].LAYOUT_WORKER_THRESHOLD, "LayoutClient": __m["src/drishti_graph-layout-client.js"].LayoutClient, "LAYOUTS": __m["src/drishti_graph-layout.js"].LAYOUTS, "layout": __m["src/drishti_graph-layout.js"].layout, "layeredLayout": __m["src/drishti_graph-layout.js"].layeredLayout, "radialLayout": __m["src/drishti_graph-layout.js"].radialLayout, "circularLayout": __m["src/drishti_graph-layout.js"].circularLayout, "groupedLayout": __m["src/drishti_graph-layout.js"].groupedLayout, "presetLayout": __m["src/drishti_graph-layout.js"].presetLayout, "bounds": __m["src/drishti_graph-layout.js"].bounds, "SHAPES": __m["src/drishti_graph-scene.js"].SHAPES, "EDGE_LINES": __m["src/drishti_graph-scene.js"].EDGE_LINES, "EDGE_ENDS": __m["src/drishti_graph-scene.js"].EDGE_ENDS, "groupId": __m["src/drishti_graph-scene.js"].groupId, "visibleGraph": __m["src/drishti_graph-scene.js"].visibleGraph, "encode": __m["src/drishti_graph-scene.js"].encode, "pointInPolygon": __m["src/drishti_graph-canvas.js"].pointInPolygon, "HitIndex": __m["src/drishti_graph-canvas.js"].HitIndex, "shapePath": __m["src/drishti_graph-canvas.js"].shapePath, "CanvasRenderer": __m["src/drishti_graph-canvas.js"].CanvasRenderer, "toSvg": __m["src/drishti_graph-export.js"].toSvg, "nodesTable": __m["src/drishti_graph-export.js"].nodesTable, "edgesTable": __m["src/drishti_graph-export.js"].edgesTable, "graphCsv": __m["src/drishti_graph-export.js"].graphCsv, "adjacencyRows": __m["src/drishti_graph-export.js"].adjacencyRows, "COMMANDS": __m["src/drishti_graph-terminal.js"].COMMANDS, "FUNCTION_KEYS": __m["src/drishti_graph-terminal.js"].FUNCTION_KEYS, "words": __m["src/drishti_graph-terminal.js"].words, "runCommand": __m["src/drishti_graph-terminal.js"].runCommand, "complete": __m["src/drishti_graph-terminal.js"].complete, "DIFF_MARKS": __m["src/drishti_graph-diff.js"].DIFF_MARKS, "addedEdgeId": __m["src/drishti_graph-diff.js"].addedEdgeId, "diffMarks": __m["src/drishti_graph-diff.js"].diffMarks, "diffCounts": __m["src/drishti_graph-diff.js"].diffCounts, "quietNodes": __m["src/drishti_graph-diff.js"].quietNodes, "nodeColumns": __m["src/drishti_graph-columns.js"].nodeColumns, "GRAPH_MODES": __m["src/drishti_graph-chrome.js"].GRAPH_MODES, "GRAPH_EVENTS": __m["src/drishti_graph-base.js"].GRAPH_EVENTS, "GraphBase": __m["src/drishti_graph-base.js"].GraphBase, "neighbourInDirection": __m["src/drishti_graph-pointer.js"].neighbourInDirection, "Graph": __m["src/drishti_graph-view.js"].Graph, "LINEAGE_STAGES": __m["src/drishti_graph-lineage.js"].LINEAGE_STAGES, "lineageOptions": __m["src/drishti_graph-lineage.js"].lineageOptions, "lineageHealth": __m["src/drishti_graph-lineage.js"].lineageHealth, "panelGraphOptions": __m["src/drishti_graph-panel.js"].panelGraphOptions, "drawGraphPanel": __m["src/drishti_graph-panel.js"].drawGraphPanel, "GRAPH_ELEMENT": __m["src/drishti_graph-element.js"].GRAPH_ELEMENT, "defineGraphElement": __m["src/drishti_graph-element.js"].defineGraphElement };
+    return { install, "GraphModel": __m["src/drishti_graph-model.js"].GraphModel, "adjacency": __m["src/drishti_graph-algo.js"].adjacency, "shortestPath": __m["src/drishti_graph-algo.js"].shortestPath, "rings": __m["src/drishti_graph-algo.js"].rings, "components": __m["src/drishti_graph-algo.js"].components, "layers": __m["src/drishti_graph-algo.js"].layers, "topBy": __m["src/drishti_graph-algo.js"].topBy, "seededRandom": __m["src/drishti_graph-force.js"].seededRandom, "forceLayout": __m["src/drishti_graph-force.js"].forceLayout, "forceSteps": __m["src/drishti_graph-force.js"].forceSteps, "packLayoutRequest": __m["src/drishti_graph-layout-solve.js"].packLayoutRequest, "wireRequest": __m["src/drishti_graph-layout-solve.js"].wireRequest, "unwireRequest": __m["src/drishti_graph-layout-solve.js"].unwireRequest, "solveLayout": __m["src/drishti_graph-layout-solve.js"].solveLayout, "positionsFromList": __m["src/drishti_graph-layout-solve.js"].positionsFromList, "positionsFromWire": __m["src/drishti_graph-layout-solve.js"].positionsFromWire, "GRAPH_LAYOUT_WORKER": __m["src/drishti_graph-layout-client.js"].GRAPH_LAYOUT_WORKER, "LAYOUT_WORKER_THRESHOLD": __m["src/drishti_graph-layout-client.js"].LAYOUT_WORKER_THRESHOLD, "LayoutClient": __m["src/drishti_graph-layout-client.js"].LayoutClient, "LAYOUTS": __m["src/drishti_graph-layout.js"].LAYOUTS, "layout": __m["src/drishti_graph-layout.js"].layout, "layeredLayout": __m["src/drishti_graph-layout.js"].layeredLayout, "radialLayout": __m["src/drishti_graph-layout.js"].radialLayout, "circularLayout": __m["src/drishti_graph-layout.js"].circularLayout, "groupedLayout": __m["src/drishti_graph-layout.js"].groupedLayout, "presetLayout": __m["src/drishti_graph-layout.js"].presetLayout, "bounds": __m["src/drishti_graph-layout.js"].bounds, "SHAPES": __m["src/drishti_graph-scene.js"].SHAPES, "EDGE_LINES": __m["src/drishti_graph-scene.js"].EDGE_LINES, "EDGE_ENDS": __m["src/drishti_graph-scene.js"].EDGE_ENDS, "groupId": __m["src/drishti_graph-scene.js"].groupId, "visibleGraph": __m["src/drishti_graph-scene.js"].visibleGraph, "encode": __m["src/drishti_graph-scene.js"].encode, "pointInPolygon": __m["src/drishti_graph-canvas.js"].pointInPolygon, "HitIndex": __m["src/drishti_graph-canvas.js"].HitIndex, "shapePath": __m["src/drishti_graph-canvas.js"].shapePath, "CanvasRenderer": __m["src/drishti_graph-canvas.js"].CanvasRenderer, "toSvg": __m["src/drishti_graph-export.js"].toSvg, "nodesTable": __m["src/drishti_graph-export.js"].nodesTable, "edgesTable": __m["src/drishti_graph-export.js"].edgesTable, "graphCsv": __m["src/drishti_graph-export.js"].graphCsv, "adjacencyRows": __m["src/drishti_graph-export.js"].adjacencyRows, "COMMANDS": __m["src/drishti_graph-terminal.js"].COMMANDS, "FUNCTION_KEYS": __m["src/drishti_graph-terminal.js"].FUNCTION_KEYS, "words": __m["src/drishti_graph-terminal.js"].words, "runCommand": __m["src/drishti_graph-terminal.js"].runCommand, "complete": __m["src/drishti_graph-terminal.js"].complete, "DIFF_MARKS": __m["src/drishti_graph-diff.js"].DIFF_MARKS, "addedEdgeId": __m["src/drishti_graph-diff.js"].addedEdgeId, "diffMarks": __m["src/drishti_graph-diff.js"].diffMarks, "diffCounts": __m["src/drishti_graph-diff.js"].diffCounts, "quietNodes": __m["src/drishti_graph-diff.js"].quietNodes, "nodeColumns": __m["src/drishti_graph-columns.js"].nodeColumns, "GRAPH_MODES": __m["src/drishti_graph-chrome.js"].GRAPH_MODES, "GRAPH_EVENTS": __m["src/drishti_graph-base.js"].GRAPH_EVENTS, "GraphBase": __m["src/drishti_graph-base.js"].GraphBase, "neighbourInDirection": __m["src/drishti_graph-pointer.js"].neighbourInDirection, "Graph": __m["src/drishti_graph-view.js"].Graph, "LINEAGE_STAGES": __m["src/drishti_graph-lineage.js"].LINEAGE_STAGES, "lineageOptions": __m["src/drishti_graph-lineage.js"].lineageOptions, "lineageHealth": __m["src/drishti_graph-lineage.js"].lineageHealth, "panelGraphOptions": __m["src/drishti_graph-panel.js"].panelGraphOptions, "drawGraphPanel": __m["src/drishti_graph-panel.js"].drawGraphPanel, "GRAPH_ELEMENT": __m["src/drishti_graph-element.js"].GRAPH_ELEMENT, "defineGraphElement": __m["src/drishti_graph-element.js"].defineGraphElement };
   })();
   return Object.freeze(Object.assign({ library: "drishti-graph-core", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

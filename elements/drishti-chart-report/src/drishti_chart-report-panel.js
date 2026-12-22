@@ -83,14 +83,16 @@ export function panelVisual(d, rows, o) {
   const wells = { axis: d.x ? [d.x] : [], legend: d.by && type !== 'funnel' ? [d.by] : [], values, split: d.split ? [d.split] : [], secondary: type === 'combo' ? second : [] };
   if (type === 'box') { Object.assign(wells, d.count ? { count: [d.count] } : {}, d.outliers ? { outliers: [d.outliers] } : {}); }
   if (type === 'scatter') { Object.assign(wells, { x: d.x ? [d.x] : [], y: y.slice(0, 1), details: [], size: y[1] ? [y[1]] : [] }); }
-  const held = [];                                                    // a histogram's figure the viewer may not see: the note says so (the rows hold no number)
+  // a histogram's figure the viewer may not see: the note says so (the rows hold no number)
+  const held = [];
   if (type === 'histogram') { if (rows.length && rows.every((r) => isMasked(r[y[0]]))) { held.push(rows[0][y[0]]); } rows = histogramRows(rows, y[0], d.bins); }
   const names = [];
   const add = (n) => { if (n && names.indexOf(n) < 0) { names.push(n); } };
   [d.x, d.by, d.split].forEach(add);
   (type === 'box' ? y.slice(0, 5) : type === 'histogram' ? ['bin', 'count', 'from', 'to'].concat(values) : values.concat(wells.secondary)).forEach(add);
   if (type === 'scatter') { wells.size.forEach(add); }
-  if (type === 'box') { [d.count, d.outliers].forEach(add); }          // Rachana 1.8 (SPEC 2.16.3): the server's count and list of outliers, by field
+  // Rachana 1.8 (SPEC 2.16.3): the server's count and list of outliers, by field
+  if (type === 'box') { [d.count, d.outliers].forEach(add); }
   [d.highlight, d.toneBy, d.selected].forEach(add);
   const at = (n) => names.indexOf(n);
   const masked = new Set(), reasons = {};

@@ -235,14 +235,14 @@
           children: this.edges.filter((e) => splitEnd(e.from).node === n.id).map((e) => { const t = this.node(splitEnd(e.to).node); return { id: e.id, label: '→ ' + (t ? t.label : e.to), detail: e.from.slice(n.id.length + 1) + ' to ' + e.to.slice((t ? t.id : '').length + 1) }; }) }));
       }
     }
-    return { "NODE_W": NODE_W, "NODE_HEAD": NODE_HEAD, "PORT_ROW": PORT_ROW, "NODE_FOOT": NODE_FOOT, "GRID_PX": GRID_PX, "nodeSize": nodeSize, "portPoint": portPoint, "splitEnd": splitEnd, "applyOps": applyOps, "GraphDoc": GraphDoc };
+    return { NODE_W, NODE_HEAD, PORT_ROW, NODE_FOOT, GRID_PX, nodeSize, portPoint, splitEnd, applyOps, GraphDoc };
   })();
   /* ---- src/drishti_graph-canvas.js ---- */
   __m["src/drishti_graph-canvas.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus, SVG_NS = __lib("drishti-kernel").SVG_NS, announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, SVG_NS = __i.SVG_NS, announce = __i.announce, h = __i.h, buttonEl = __i.buttonEl;
     var designerKeys = __lib("drishti-designer").designerKeys;
     var neighbourInDirection = __lib("drishti-graph-core").neighbourInDirection;
-    var NODE_HEAD = __m["src/drishti_graph-doc.js"].NODE_HEAD, PORT_ROW = __m["src/drishti_graph-doc.js"].PORT_ROW, GRID_PX = __m["src/drishti_graph-doc.js"].GRID_PX, nodeSize = __m["src/drishti_graph-doc.js"].nodeSize, portPoint = __m["src/drishti_graph-doc.js"].portPoint, splitEnd = __m["src/drishti_graph-doc.js"].splitEnd;
+    var __i = __m["src/drishti_graph-doc.js"], NODE_HEAD = __i.NODE_HEAD, PORT_ROW = __i.PORT_ROW, GRID_PX = __i.GRID_PX, nodeSize = __i.nodeSize, portPoint = __i.portPoint, splitEnd = __i.splitEnd;
     const MINI_W = 168, MINI_H = 104;
     const GRAPH_KEYS = Object.freeze({
       'ArrowLeft': { type: 'nav', dir: 'left' }, 'ArrowRight': { type: 'nav', dir: 'right' }, 'ArrowUp': { type: 'nav', dir: 'up' }, 'ArrowDown': { type: 'nav', dir: 'down' },
@@ -756,7 +756,7 @@
       }
       destroy() { this.offs.forEach((f) => f()); this.offs = []; this.el.textContent = ''; this.el.classList.remove('dgn-canvas', 'dgn-connecting'); }
     }
-    return { "GRAPH_KEYS": GRAPH_KEYS, "GraphCanvas": GraphCanvas };
+    return { GRAPH_KEYS, GraphCanvas };
   })();
   /* ---- src/drishti_graph-entry.js ---- */
   __m["src/drishti_graph-entry.js"] = (function () {

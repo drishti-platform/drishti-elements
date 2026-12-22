@@ -53,7 +53,8 @@ export function reportTable(res) {
   const masked = new Set((res.meta && res.meta.masked) || []);
   const reasons = (res.meta && res.meta.maskReasons) || {};
   return { names, rows: res.rows, masked, at: (n) => names.indexOf(n), isMasked: (n) => masked.has(n),
-    restricted: (n) => maskText(restrictedValue(reasons[n])) };       // "Restricted (<word>)": what a tooltip and the text alternative say
+    // "Restricted (<word>)": what a tooltip and the text alternative say
+    restricted: (n) => maskText(restrictedValue(reasons[n])) };
 }
 
 /* ---- the format's chart parts --------------------------------------------------------------------------------------------- */
@@ -72,7 +73,8 @@ export function valueAxisFormat(axis, f) {
   if (va.gridlines === false) { axis.splitLine = Object.assign({}, axis.splitLine, { show: false }); }
   if (va.gridlines === true) { axis.splitLine = Object.assign({}, axis.splitLine, { show: true }); }
   if (va.show === false) { axis.show = false; }
-  if (va.scale) { axis.scale = true; }                                   // not forced to zero (a rate's line)
+  // not forced to zero (a rate's line)
+  if (va.scale) { axis.scale = true; }
   return axis;
 }
 /**
@@ -180,7 +182,8 @@ const fmtOf = (env, tb, measure) => (v) => env.fmt(v, env.numFmt(measure), tb.is
 function valueAxis(spec, env, measure) {
   const t = env.t, nf = env.numFmt(measure);
   return Object.assign({ type: 'value', name: (spec.format && spec.format.axisTitles && spec.format.axisTitles.y) || '' }, reportAxis(t),
-    { axisLabel: { color: t.muted, fontFamily: t.mono, fontSize: 10, formatter: (v) => (nf ? env.fmt(v, nf) : env.compact(v)) } });   // the ticks speak the format of this axis' first figure (Rachana 1.8, SPEC 2.16.1); none named: compact
+    // the ticks speak the format of this axis' first figure (Rachana 1.8, SPEC 2.16.1); none named: compact
+    { axisLabel: { color: t.muted, fontFamily: t.mono, fontSize: 10, formatter: (v) => (nf ? env.fmt(v, nf) : env.compact(v)) } });
 }
 
 /* ---- series and marks --------------------------------------------------------------------------------------------------------- */
@@ -288,7 +291,8 @@ function category(spec, res, env) {
   const every = labelEvery(f, s.cats.length);
   const series = [];
   s.series.forEach((sr, si) => {
-    const sf = (f.series || {})[sr.name] || {}, right = sf.axis === 'right' || secondary.has(sr.measure);       // a panel's own look of one series (format.series): bars, points or an area, on the right axis
+    // a panel's own look of one series (format.series): bars, points or an area, on the right axis
+    const sf = (f.series || {})[sr.name] || {}, right = sf.axis === 'right' || secondary.has(sr.measure);
     const isLine = (type === 'line' || type === 'area' || secondary.has(sr.measure)) && sf.mark !== 'bar' && sf.mark !== 'point';
     const own = env.numFmt(sr.measure);
     const base = seriesColour(f, sr.name, sr.measure, env) || (fixed && count === 1 ? fixed : env.palette[si % env.palette.length]);
@@ -303,16 +307,19 @@ function category(spec, res, env) {
       name: sr.name, type: sf.mark === 'point' ? 'scatter' : isLine ? 'line' : 'bar', data, yAxisIndex: right ? 1 : 0, smooth: !!f.smooth, symbol: 'circle', symbolSize: sf.mark === 'point' ? 7 : 5,
       areaStyle: isLine && (type === 'area' && !sf.mark || sf.mark === 'area') ? { opacity: hl ? 0.1 : 0.25 } : undefined, stack: (f.stacked || percent) && !isLine || percent && type === 'area' ? 'total' : undefined,
       lineStyle: { color: base, width: 2, opacity: hl && isLine ? 0.35 : 1 }, emphasis: { focus: 'none' },
-      label: { show: !!f.labels, position: labelPosition(f, horizontal), color: t.ink, fontSize: 10, formatter: (p) => (p.dataIndex % every ? '' : percent ? Math.round(p.value * 100) + '%' : own ? env.fmt(p.value, own) : env.compact(p.value)) },   // a label speaks its series' own format
+      // a label speaks its series' own format
+      label: { show: !!f.labels, position: labelPosition(f, horizontal), color: t.ink, fontSize: 10, formatter: (p) => (p.dataIndex % every ? '' : percent ? Math.round(p.value * 100) + '%' : own ? env.fmt(p.value, own) : env.compact(p.value)) },
       barMaxWidth: 36
     });
     const top = series[series.length - 1];
     if (f.step && isLine) { Object.assign(top, { step: 'end', symbol: 'none' }); }
-    if (f.markAt !== undefined && f.markAt !== null && si === 0 && s.cats.findIndex((c) => String(c) === String(f.markAt)) >= 0) {       // a mark at one x (a panel's `mark`)
+    // a mark at one x (a panel's `mark`)
+    if (f.markAt !== undefined && f.markAt !== null && si === 0 && s.cats.findIndex((c) => String(c) === String(f.markAt)) >= 0) {
       const mi = s.cats.findIndex((c) => String(c) === String(f.markAt));
       top.markPoint = { symbol: 'circle', symbolSize: 10, itemStyle: { color: (env.toneColour && env.toneColour('accent')) || t.link }, label: { show: false }, data: [{ coord: [mi, sr.values[mi]] }] };
     }
-    if (f.limit && typeof f.limit.value === 'number' && si === 0) {                                           // a limit line (a panel's `limit`), dashed in the loss colour, with its words
+    // a limit line (a panel's `limit`), dashed in the loss colour, with its words
+    if (f.limit && typeof f.limit.value === 'number' && si === 0) {
       top.markLine = { symbol: 'none', silent: true, lineStyle: { type: 'dashed', color: t.neg }, label: { position: 'insideEndTop', formatter: (f.limit.label || 'limit') + ' ' + env.compact(f.limit.value), color: t.neg, fontSize: 10 }, data: [{ yAxis: f.limit.value }] };
     }
     if (hl) {
@@ -362,7 +369,8 @@ function multiples(spec, res, env) {
   parts.forEach((s) => s.series.forEach((sr) => sr.values.forEach((v) => { if (typeof v === 'number') { lo = Math.min(lo, v); hi = Math.max(hi, v); } })));
   const allCats = [];
   parts.forEach((s) => s.labels.forEach((l) => { if (allCats.indexOf(l) < 0) { allCats.push(l); } }));
-  const gapX = 3, gapY = 4, head = Math.min(9, 24 / rowsN);                       // percentages of the chart: the gaps and the line for each small chart's title
+  // percentages of the chart: the gaps and the line for each small chart's title
+  const gapX = 3, gapY = 4, head = Math.min(9, 24 / rowsN);
   const w = (100 - gapX * (cols + 1)) / cols, hgt = (100 - gapY * (rowsN + 1)) / rowsN;
   keys.forEach((k, i) => {
     const c = i % cols, r = Math.floor(i / cols);
@@ -415,7 +423,8 @@ function pie(spec, res, env) {
     }
   });
   if (f.legend !== 'none') { legendAt(option, f); }
-  if (f.total) { option.title = { text: f.total, left: 'center', top: '40%', textStyle: { color: env.t.ink, fontSize: 13, fontWeight: 600 } }; }   // a donut's figure in its hole (a panel's: the server's words)
+  // a donut's figure in its hole (a panel's: the server's words)
+  if (f.total) { option.title = { text: f.total, left: 'center', top: '40%', textStyle: { color: env.t.ink, fontSize: 13, fontWeight: 600 } }; }
   return { option, marks: reportMarks(s.axis, s, env) };
 }
 
@@ -466,7 +475,8 @@ function treemap(spec, res, env) {
     if (cols.length > 1) { node.children.push(Object.assign({ name: String(r[cols[1]]), raw: r[cols[1]], value: v }, colour(r))); } else { Object.assign(node, colour(r)); }
   });
   const data = [...roots.values()].map((n) => (cols.length > 1 ? n : { name: n.name, value: n.value, raw: n.raw, itemStyle: n.itemStyle }));
-  const f = fmtOf(env, tb, m), say = (n, v) => (f0.texts && f0.texts[n] !== undefined ? f0.texts[n] : f(v));       // a panel's own words of a figure (format.texts, by name)
+  // a panel's own words of a figure (format.texts, by name)
+  const f = fmtOf(env, tb, m), say = (n, v) => (f0.texts && f0.texts[n] !== undefined ? f0.texts[n] : f(v));
   const items = data.map((n) => ({ value: n.raw !== undefined ? n.raw : n.name, label: n.name, text: n.name + ': ' + f(n.value) }));
   const option = reportBase(spec, env, {
     legend: false, extra: {
@@ -521,9 +531,11 @@ function scatter(spec, res, env) {
   const t = env.t;
   const fx = (v) => env.fmt(v, env.numFmt(xm)), fy = (v) => env.fmt(v, env.numFmt(ym));
   const nameOf = (r, n) => (di >= 0 ? String(r[di]) : gi >= 0 ? String(r[gi]) : String(n + 1));
-  const groups = [];                                                  // `by`: one series, one palette colour per member, in the order they come
+  // `by`: one series, one palette colour per member, in the order they come
+  const groups = [];
   if (gi >= 0) { tb.rows.forEach((r) => { if (groups.indexOf(String(r[gi])) < 0) { groups.push(String(r[gi])); } }); }
-  const f0 = spec.format || {}, tx = f0.texts || [];                    // a panel's own words of each point's two figures (format.texts, by row)
+  // a panel's own words of each point's two figures (format.texts, by row)
+  const f0 = spec.format || {}, tx = f0.texts || [];
   const point = (r, n) => ({ name: nameOf(r, n), value: [r[xi], r[yi]], tx: tx[n], symbolSize: si >= 0 ? 8 + 28 * Math.sqrt(Math.abs(Number(r[si]) || 0) / maxS) : 10 });
   const lab = { formatter: (v) => env.compact(v), color: t.muted, fontSize: 10 };
   const pl = f0.labels ? { label: { show: true, position: 'right', color: t.muted, fontSize: 9, formatter: (p) => p.name } } : {};

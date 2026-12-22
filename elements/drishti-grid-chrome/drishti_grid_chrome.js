@@ -216,7 +216,7 @@
       markNotes();
       return { setOverlay: setOverlay, setNote: setNote, getNotes: view.getNotes, get panels() { return panels; } };
     }
-    return { "panelText": panelText, "tooltipFor": tooltipFor, "notesStore": notesStore, "attach": attach };
+    return { panelText, tooltipFor, notesStore, attach };
   })();
   /* ---- src/drishti_fit.js ---- */
   __m["src/drishti_fit.js"] = (function () {
@@ -240,7 +240,7 @@
       view.say('Columns sized to fit');
       return { count: cols.length, width: room };
     }
-    return { "fitWidths": fitWidths, "sizeToFit": sizeToFit };
+    return { fitWidths, sizeToFit };
   })();
   /* ---- src/drishti_sidebar.js ---- */
   __m["src/drishti_sidebar.js"] = (function () {
@@ -370,7 +370,7 @@
       });
       return api;
     }
-    return { "attach": attach };
+    return { attach };
   })();
   /* ---- src/drishti_rowplan.js ---- */
   __m["src/drishti_rowplan.js"] = (function () {
@@ -410,11 +410,11 @@
       if (tree && f > 0.25 && f < 0.75) { return 'into'; }
       return f < 0.5 ? 'before' : 'after';
     }
-    return { "planRowMove": planRowMove, "withDescendants": withDescendants, "planReparent": planReparent, "dropWhere": dropWhere };
+    return { planRowMove, withDescendants, planReparent, dropWhere };
   })();
   /* ---- src/drishti_rowdrag.js ---- */
   __m["src/drishti_rowdrag.js"] = (function () {
-    var planRowMove = __m["src/drishti_rowplan.js"].planRowMove, planReparent = __m["src/drishti_rowplan.js"].planReparent, dropWhere = __m["src/drishti_rowplan.js"].dropWhere;
+    var __i = __m["src/drishti_rowplan.js"], planRowMove = __i.planRowMove, planReparent = __i.planReparent, dropWhere = __i.dropWhere;
     function sourceOf(m) { const rm = m.rowModel; return Array.isArray(rm.rows) ? rm.rows : null; }
     function attach(view) {
       const m = view.model, doc = view.doc, win = doc.defaultView, sc = view.body.scroller, rm = m.rowModel;
@@ -593,16 +593,16 @@
       grips();
       return api;
     }
-    return { "attach": attach };
+    return { attach };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var provide = __lib("drishti-kernel").provide;
-    var fitWidths = __m["src/drishti_fit.js"].fitWidths, sizeToFit = __m["src/drishti_fit.js"].sizeToFit;
+    var __i = __m["src/drishti_fit.js"], fitWidths = __i.fitWidths, sizeToFit = __i.sizeToFit;
     var attachSidebar = __m["src/drishti_sidebar.js"].attach;
     var attachRowDrag = __m["src/drishti_rowdrag.js"].attach;
-    var planRowMove = __m["src/drishti_rowplan.js"].planRowMove, planReparent = __m["src/drishti_rowplan.js"].planReparent, withDescendants = __m["src/drishti_rowplan.js"].withDescendants, dropWhere = __m["src/drishti_rowplan.js"].dropWhere;
-    var attachExtras = __m["src/drishti_extras.js"].attach, panelText = __m["src/drishti_extras.js"].panelText, tooltipFor = __m["src/drishti_extras.js"].tooltipFor, notesStore = __m["src/drishti_extras.js"].notesStore;
+    var __i = __m["src/drishti_rowplan.js"], planRowMove = __i.planRowMove, planReparent = __i.planReparent, withDescendants = __i.withDescendants, dropWhere = __i.dropWhere;
+    var __i = __m["src/drishti_extras.js"], attachExtras = __i.attach, panelText = __i.panelText, tooltipFor = __i.tooltipFor, notesStore = __i.notesStore;
     provide('grid.chrome', 'sidebar', Object.freeze({ attach: attachSidebar, fitWidths: fitWidths, sizeToFit: sizeToFit }));
     provide('grid.chrome', 'extras', Object.freeze({ attach: attachExtras, panelText: panelText, tooltipFor: tooltipFor, notesStore: notesStore }));
     provide('grid.chrome', 'rowdrag', Object.freeze({ attach: attachRowDrag, planRowMove: planRowMove, planReparent: planReparent, withDescendants: withDescendants, dropWhere: dropWhere }));

@@ -18,7 +18,7 @@
 
 Vega-Lite translated into the chart's spec: fromVegaLite, what it refuses, and the alternative it offers
 
-Bundle `elements/drishti-chart-vega/drishti_chart_vega.js`, global `Drishti.elements.chart_vega`, declarations `elements/drishti-chart-vega/drishti-chart-vega.d.ts`; layer 4, stability stable, since 3.7.0, bundle 20,281 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-chart-vega/drishti_chart_vega.js`, global `Drishti.elements.chart_vega`, declarations `elements/drishti-chart-vega/drishti-chart-vega.d.ts`; layer 4, stability stable, since 3.7.0, bundle 20,113 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

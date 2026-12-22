@@ -37,8 +37,8 @@
   var __m = {};
   /* ---- src/drishti_chart-map.js ---- */
   __m["src/drishti_chart-map.js"] = (function () {
-    var need = __lib("drishti-kernel").need, provide = __lib("drishti-kernel").provide;
-    var panelCompact = __lib("drishti-chart-panels").panelCompact, elementTooltips = __lib("drishti-chart-panels").elementTooltips;
+    var __i = __lib("drishti-kernel"), need = __i.need, provide = __i.provide;
+    var __i = __lib("drishti-chart-panels"), panelCompact = __i.panelCompact, elementTooltips = __i.elementTooltips;
     const TOKEN = /\{(iso3|iso2|code)\}/;
     const upper = (v) => String(v == null ? '' : v).trim().toUpperCase();
     function drawMap(E, G, el, d, t, onLink, chartsOut, pick) {
@@ -110,7 +110,7 @@
       });
     }
     provide('chart.map', 'draw', Object.freeze({ drawMap: drawMap }));
-    return { "drawMap": drawMap };
+    return { drawMap };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

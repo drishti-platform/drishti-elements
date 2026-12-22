@@ -158,7 +158,7 @@
       'Remove this filter'
     ]);
     const WORD_KEYS = Object.freeze(WORD_TABLE.map((t) => 'grid:' + t));
-    return { "WORD_TABLE": WORD_TABLE, "WORD_KEYS": WORD_KEYS };
+    return { WORD_TABLE, WORD_KEYS };
   })();
   /* ---- src/drishti_pseudo.js ---- */
   __m["src/drishti_pseudo.js"] = (function () {
@@ -170,7 +170,7 @@
       return '[!! ' + body + ' ' + pad + ' !!]';
     }
     function pseudoTable(table) { const out = {}; table.forEach((t) => { out['grid:' + t] = pseudo(t); }); return out; }
-    return { "pseudo": pseudo, "pseudoTable": pseudoTable };
+    return { pseudo, pseudoTable };
   })();
   /* ---- src/drishti_locales.js ---- */
   __m["src/drishti_locales.js"] = (function () {
@@ -226,14 +226,14 @@
       'grid:Show the rows behind it': 'عرض الصفوف الأساسية',
       'grid:Select a figure first': 'حدد رقماً أولاً'
     });
-    return { "FR": FR, "AR": AR };
+    return { FR, AR };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var provide = __lib("drishti-kernel").provide, defineWords = __lib("drishti-kernel").defineWords, setLanguage = __lib("drishti-kernel").setLanguage, language = __lib("drishti-kernel").language;
-    var WORD_TABLE = __m["src/drishti_word-table.js"].WORD_TABLE, WORD_KEYS = __m["src/drishti_word-table.js"].WORD_KEYS;
-    var pseudo = __m["src/drishti_pseudo.js"].pseudo, pseudoTable = __m["src/drishti_pseudo.js"].pseudoTable;
-    var FR = __m["src/drishti_locales.js"].FR, AR = __m["src/drishti_locales.js"].AR;
+    var __i = __lib("drishti-kernel"), provide = __i.provide, defineWords = __i.defineWords, setLanguage = __i.setLanguage, language = __i.language;
+    var __i = __m["src/drishti_word-table.js"], WORD_TABLE = __i.WORD_TABLE, WORD_KEYS = __i.WORD_KEYS;
+    var __i = __m["src/drishti_pseudo.js"], pseudo = __i.pseudo, pseudoTable = __i.pseudoTable;
+    var __i = __m["src/drishti_locales.js"], FR = __i.FR, AR = __i.AR;
     const LANGUAGES = Object.freeze(['pseudo', 'fr', 'ar']);
     function use(lang) {
       if (lang === 'pseudo') { defineWords('pseudo', pseudoTable(WORD_TABLE)); } else if (lang === 'fr') { defineWords('fr', FR); } else if (lang === 'ar') { defineWords('ar', AR); }
@@ -241,7 +241,7 @@
       return language();
     }
     provide('grid.words', 'words', Object.freeze({ use: use, table: WORD_TABLE, keys: WORD_KEYS, pseudo: pseudo, languages: LANGUAGES }));
-    return { "LANGUAGES": LANGUAGES, "use": use, "WORD_TABLE": __m["src/drishti_word-table.js"].WORD_TABLE, "WORD_KEYS": __m["src/drishti_word-table.js"].WORD_KEYS, "pseudo": __m["src/drishti_pseudo.js"].pseudo, "pseudoTable": __m["src/drishti_pseudo.js"].pseudoTable, "FR": __m["src/drishti_locales.js"].FR, "AR": __m["src/drishti_locales.js"].AR };
+    return { LANGUAGES, use, "WORD_TABLE": __m["src/drishti_word-table.js"].WORD_TABLE, "WORD_KEYS": __m["src/drishti_word-table.js"].WORD_KEYS, "pseudo": __m["src/drishti_pseudo.js"].pseudo, "pseudoTable": __m["src/drishti_pseudo.js"].pseudoTable, "FR": __m["src/drishti_locales.js"].FR, "AR": __m["src/drishti_locales.js"].AR };
   })();
   return Object.freeze(Object.assign({ library: "drishti-grid-words", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

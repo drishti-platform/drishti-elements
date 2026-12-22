@@ -44,14 +44,14 @@
         push(m) { subs.forEach((fn) => fn(m)); }
       };
     }
-    return { "manualFeed": manualFeed };
+    return { manualFeed };
   })();
   /* ---- src/drishti_live-model.js ---- */
   __m["src/drishti_live-model.js"] = (function () {
-    var MASK = __lib("drishti-values").MASK, hasFormat = __lib("drishti-values").hasFormat;
-    var endpoint = __lib("drishti-kernel").endpoint, drishtiUrl = __lib("drishti-kernel").url, fetcher = __lib("drishti-kernel").fetcher;
+    var __i = __lib("drishti-values"), MASK = __i.MASK, hasFormat = __i.hasFormat;
+    var __i = __lib("drishti-kernel"), endpoint = __i.endpoint, drishtiUrl = __i.url, fetcher = __i.fetcher;
     var nestedText = __lib("drishti-grid-model").nestedText;
-    var mergeWindow = __lib("drishti-grid-window").mergeWindow, windowIdsOf = __lib("drishti-grid-window").windowIdsOf;
+    var __i = __lib("drishti-grid-window"), mergeWindow = __i.mergeWindow, windowIdsOf = __i.windowIdsOf;
     const ROW_KEY = '__id';
     const ROW_VERSION = '__v';
     const WINDOW_ROWS = 400;
@@ -241,15 +241,15 @@
         mine: () => Promise.resolve({ changes: [] })
       };
     }
-    return { "ROW_KEY": ROW_KEY, "ROW_VERSION": ROW_VERSION, "WINDOW_ROWS": WINDOW_ROWS, "gridRow": gridRow, "gridColumns": gridColumns, "digValue": digValue, "LiveRows": LiveRows, "windowIds": windowIds, "editItems": editItems, "editSchema": editSchema, "pivotLayout": pivotLayout, "pivotHref": pivotHref, "linkFor": linkFor, "maskedPaths": maskedPaths, "changedFields": changedFields, "httpLiveApi": httpLiveApi, "inferType": inferType, "staticSpec": staticSpec, "staticApi": staticApi };
+    return { ROW_KEY, ROW_VERSION, WINDOW_ROWS, gridRow, gridColumns, digValue, LiveRows, windowIds, editItems, editSchema, pivotLayout, pivotHref, linkFor, maskedPaths, changedFields, httpLiveApi, inferType, staticSpec, staticApi };
   })();
   /* ---- src/drishti_live-panel.js ---- */
   __m["src/drishti_live-panel.js"] = (function () {
-    var h = __lib("drishti-kernel").h, drishtiUrl = __lib("drishti-kernel").url, foreignAttrs = __lib("drishti-kernel").foreignAttrs;
+    var __i = __lib("drishti-kernel"), h = __i.h, drishtiUrl = __i.url, foreignAttrs = __i.foreignAttrs;
     var MASK = __lib("drishti-values").MASK;
     var Form = __lib("drishti-inputs-forms").Form;
     var nestedText = __lib("drishti-grid-model").nestedText;
-    var ROW_KEY = __m["src/drishti_live-model.js"].ROW_KEY, ROW_VERSION = __m["src/drishti_live-model.js"].ROW_VERSION, editItems = __m["src/drishti_live-model.js"].editItems, editSchema = __m["src/drishti_live-model.js"].editSchema, linkFor = __m["src/drishti_live-model.js"].linkFor, maskedPaths = __m["src/drishti_live-model.js"].maskedPaths, changedFields = __m["src/drishti_live-model.js"].changedFields;
+    var __i = __m["src/drishti_live-model.js"], ROW_KEY = __i.ROW_KEY, ROW_VERSION = __i.ROW_VERSION, editItems = __i.editItems, editSchema = __i.editSchema, linkFor = __i.linkFor, maskedPaths = __i.maskedPaths, changedFields = __i.changedFields;
     const TERMINAL = ['applied', 'refused', 'conflicted', 'withdrawn', 'rejected', 'failed'];
     function stateWords(state, needed) {
       const s = String(state || '');
@@ -434,16 +434,16 @@
       }
       destroy() { if (this.form) { this.form.destroy(); this.form = null; } this.host.textContent = ''; this.host.removeAttribute('data-record'); }
     }
-    return { "stateWords": stateWords, "isPending": isPending, "itemsText": itemsText, "RecordPanel": RecordPanel };
+    return { stateWords, isPending, itemsText, RecordPanel };
   })();
   /* ---- src/drishti_live-set.js ---- */
   __m["src/drishti_live-set.js"] = (function () {
-    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce, drishtiUrl = __lib("drishti-kernel").url;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, drishtiUrl = __i.url;
     var formatCount = __lib("drishti-values").formatCount;
     var selectElement = __lib("drishti-inputs-core").selectElement;
     var Grid = __lib("drishti-grid-view").Grid;
-    var ROW_KEY = __m["src/drishti_live-model.js"].ROW_KEY, ROW_VERSION = __m["src/drishti_live-model.js"].ROW_VERSION, gridRow = __m["src/drishti_live-model.js"].gridRow, gridColumns = __m["src/drishti_live-model.js"].gridColumns, pivotLayout = __m["src/drishti_live-model.js"].pivotLayout, pivotHref = __m["src/drishti_live-model.js"].pivotHref, staticSpec = __m["src/drishti_live-model.js"].staticSpec, staticApi = __m["src/drishti_live-model.js"].staticApi;
-    var RecordPanel = __m["src/drishti_live-panel.js"].RecordPanel, isPending = __m["src/drishti_live-panel.js"].isPending, itemsText = __m["src/drishti_live-panel.js"].itemsText, stateWords = __m["src/drishti_live-panel.js"].stateWords;
+    var __i = __m["src/drishti_live-model.js"], ROW_KEY = __i.ROW_KEY, ROW_VERSION = __i.ROW_VERSION, gridRow = __i.gridRow, gridColumns = __i.gridColumns, pivotLayout = __i.pivotLayout, pivotHref = __i.pivotHref, staticSpec = __i.staticSpec, staticApi = __i.staticApi;
+    var __i = __m["src/drishti_live-panel.js"], RecordPanel = __i.RecordPanel, isPending = __i.isPending, itemsText = __i.itemsText, stateWords = __i.stateWords;
     const LIVE_STATES = Object.freeze(['connecting', 'live', 'reconnecting', 'paused', 'ended', 'failed']);
     const SNAPSHOT_ROWS = 5000;
     const staleAt = (ms) => new Date(ms).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
@@ -752,12 +752,12 @@
         this.host.classList.remove('dg-liveset');
       }
     }
-    return { "LIVE_STATES": LIVE_STATES, "LiveSetGrid": LiveSetGrid };
+    return { LIVE_STATES, LiveSetGrid };
   })();
   /* ---- src/drishti_live-edit-model.js ---- */
   __m["src/drishti_live-edit-model.js"] = (function () {
     var isMasked = __lib("drishti-values").isMasked;
-    var ulid = __lib("drishti-kernel").ulid, asOption = __lib("drishti-kernel").asOption;
+    var __i = __lib("drishti-kernel"), ulid = __i.ulid, asOption = __i.asOption;
     const option = asOption;
     function writeSpec(schema) {
       const w = schema && schema.write;
@@ -851,14 +851,14 @@
       arrived(rowId) { return this.rows.delete(rowId); }
       get size() { return this.rows.size; }
     }
-    return { "writeSpec": writeSpec, "editorFor": editorFor, "checkRule": checkRule, "reasonMode": reasonMode, "checkChange": checkChange, "buildChange": buildChange, "mayEdit": mayEdit, "outcome": outcome, "changedWords": changedWords, "PendingChanges": PendingChanges, "ulid": __lib("drishti-kernel").ulid };
+    return { writeSpec, editorFor, checkRule, reasonMode, checkChange, buildChange, mayEdit, outcome, changedWords, PendingChanges, "ulid": __lib("drishti-kernel").ulid };
   })();
   /* ---- src/drishti_live-edit.js ---- */
   __m["src/drishti_live-edit.js"] = (function () {
-    var h = __lib("drishti-kernel").h, announce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce;
     var noticeSlot = __lib("drishti-values").noticeSlot;
     var Form = __lib("drishti-inputs-forms").Form;
-    var editorFor = __m["src/drishti_live-edit-model.js"].editorFor, checkRule = __m["src/drishti_live-edit-model.js"].checkRule, checkChange = __m["src/drishti_live-edit-model.js"].checkChange, buildChange = __m["src/drishti_live-edit-model.js"].buildChange, mayEdit = __m["src/drishti_live-edit-model.js"].mayEdit, outcome = __m["src/drishti_live-edit-model.js"].outcome, changedWords = __m["src/drishti_live-edit-model.js"].changedWords, reasonMode = __m["src/drishti_live-edit-model.js"].reasonMode, PendingChanges = __m["src/drishti_live-edit-model.js"].PendingChanges;
+    var __i = __m["src/drishti_live-edit-model.js"], editorFor = __i.editorFor, checkRule = __i.checkRule, checkChange = __i.checkChange, buildChange = __i.buildChange, mayEdit = __i.mayEdit, outcome = __i.outcome, changedWords = __i.changedWords, reasonMode = __i.reasonMode, PendingChanges = __i.PendingChanges;
     const show = (v) => (v === null || v === undefined || v === '' ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v));
     class LiveEdit {
       constructor(host, o) {
@@ -1176,7 +1176,7 @@
       clear() { this.fresh = 0; this.news.hidden = true; this.news.textContent = ''; }
       destroy() { this.banner.remove(); this.news.remove(); }
     }
-    return { "LiveEdit": LiveEdit, "LiveNotices": LiveNotices };
+    return { LiveEdit, LiveNotices };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

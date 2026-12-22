@@ -455,11 +455,11 @@
       'x-lg': 'M2.13 2.88q-.16-.16-.16-.37q0-.22.16-.38q.16-.16.38-.16q.21 0 .37.16L8 7.31l5.12-5.18q.16-.16.37-.16q.22 0 .38.16q.16.16.16.38q0 .21-.16.37L8.69 8l5.18 5.12q.16.16.16.37q0 .22-.16.38q-.16.16-.38.16q-.21 0-.37-.16L8 8.69L2.88 13.87q-.16.16-.37.16q-.22 0-.38-.16q-.16-.16-.16-.38q0-.21.16-.37L7.31 8L2.13 2.88z',
       'x-octagon': 'M4.53.16Q4.69 0 4.91 0h6.18q.22 0 .38.16l4.37 4.37q.16.16.16.38v6.18q0 .22-.16.38l-4.37 4.37q-.16.16-.38.16H4.91q-.22 0-.38-.16L.16 11.47Q0 11.31 0 11.09V4.91q0-.22.16-.38L4.53.16zM5.12 1.01L1.01 5.12v5.76l4.11 4.11h5.76l4.11-4.11V5.12L10.88 1.01H5.12zM4.64 4.64q.16-.16.37-.16q.22 0 .32.16L8 7.31l2.67-2.67q.1-.16.32-.16q.21 0 .37.16q.16.16.16.37q0 .22-.16.32L8.69 8l2.67 2.67q.16.1.16.32q0 .21-.16.37q-.16.16-.37.16q-.22 0-.32-.16L8 8.69L5.33 11.36q-.1.16-.32.16q-.21 0-.37-.16q-.16-.16-.16-.37q0-.22.16-.32L7.31 8L4.64 5.33q-.16-.1-.16-.32q0-.21.16-.37z'
     });
-    return { "IDS": IDS, "PATHS": PATHS };
+    return { IDS, PATHS };
   })();
   /* ---- src/drishti_icons.js ---- */
   __m["src/drishti_icons.js"] = (function () {
-    var IDS = __m["src/drishti_icons-data.js"].IDS, PATHS = __m["src/drishti_icons-data.js"].PATHS;
+    var __i = __m["src/drishti_icons-data.js"], IDS = __i.IDS, PATHS = __i.PATHS;
     var provide = __lib("drishti-kernel").provide;
     const ICONS_PART = 'icons';
     const ICON_NAMES = Object.freeze(Object.keys(IDS));
@@ -496,7 +496,7 @@
       return true;
     }
     provide('views.part', 'icons', 'drishti-icons');
-    return { "ICONS_PART": ICONS_PART, "ICON_NAMES": ICON_NAMES, "ICON_IDS": ICON_IDS, "ICON_TABLE": ICON_TABLE, "iconId": iconId, "hasIcon": hasIcon, "iconEl": iconEl, "icon": icon };
+    return { ICONS_PART, ICON_NAMES, ICON_IDS, ICON_TABLE, iconId, hasIcon, iconEl, icon };
   })();
   return Object.freeze(Object.assign({ library: "drishti-icons", version: "4.2.0" }, __m["src/drishti_icons.js"]));
 });

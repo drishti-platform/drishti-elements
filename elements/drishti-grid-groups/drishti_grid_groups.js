@@ -50,7 +50,7 @@
       }
       return out.reverse();
     }
-    return { "LOOK_BACK": LOOK_BACK, "stickyChain": stickyChain };
+    return { LOOK_BACK, stickyChain };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

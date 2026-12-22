@@ -19,6 +19,9 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 4.2.1 (unreleased)
 
+- **Smaller bundles.** A bundle names each export and each imported module once, and the report charts' notes are no longer carried in the
+  running code: `drishti-chart-report` is back under its size budget with every chart and the thin-bar click it had.
+
 - **drishti-linked-live: a slow answer is never cancelled by the next live tick.** When the server needed longer than the live interval to answer, the page asked again and cancelled the question before, so nothing was ever drawn. A question in flight now runs to its end, its answer is drawn, and then the figures are asked once more with the newest state. The redraw cap is unchanged.
 
 - **drishti-chart-report: a masked name is drawn as the mask, not as a dash.** A chart's category that the reader may not see now reads "Restricted (<reason>)", the same as tables and exports do. A name that is simply empty keeps its dash.

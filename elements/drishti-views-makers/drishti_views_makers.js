@@ -37,8 +37,8 @@
   var __m = {};
   /* ---- src/drishti_makers-chart.js ---- */
   __m["src/drishti_makers-chart.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
-    var say = __lib("drishti-views-core").say, toneClass = __lib("drishti-views-core").toneClass, linkTo = __lib("drishti-views-core").linkTo;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-views-core"), say = __i.say, toneClass = __i.toneClass, linkTo = __i.linkTo;
     var str = __lib("drishti-kernel").asText;
     var list = __lib("drishti-kernel").asList;
     const SWATCHES = ['link', 'accent', 'ok', 'neg', 'warn', 'bad', 'muted', 'ink'];
@@ -155,11 +155,11 @@
         }
       };
     }
-    return { "chartExtras": chartExtras };
+    return { chartExtras };
   })();
   /* ---- src/drishti_makers-chartpanel.js ---- */
   __m["src/drishti_makers-chartpanel.js"] = (function () {
-    var h = __lib("drishti-kernel").h, list = __lib("drishti-kernel").asList;
+    var __i = __lib("drishti-kernel"), h = __i.h, list = __i.asList;
     var say = __lib("drishti-views-core").say;
     const CLASSES = { chart: 'dv-report-chart', empty: 'dv-vis-empty', live: 'dv-visually-hidden', crumb: 'dv-report-crumb', up: 'dv-report-up', here: 'dv-report-here', note: 'dv-report-note', cut: 'dv-report-cut' };
     function chartEnv(C, ctx, ds, d, on) {
@@ -190,12 +190,12 @@
       }
       return { component: { resize() { if (handle && handle.resize) { handle.resize(); } } }, change: draw, destroy() { gone = true; if (handle) { handle.dispose(); } } };
     }
-    return { "chartEnv": chartEnv, "paintChartPanel": paintChartPanel };
+    return { chartEnv, paintChartPanel };
   })();
   /* ---- src/drishti_makers-livechart.js ---- */
   __m["src/drishti_makers-livechart.js"] = (function () {
     var h = __lib("drishti-kernel").h;
-    var say = __lib("drishti-views-core").say, rowKey = __lib("drishti-views-core").rowKey, derive = __lib("drishti-views-core").derive, tbtn = __lib("drishti-views-core").tbtn;
+    var __i = __lib("drishti-views-core"), say = __i.say, rowKey = __i.rowKey, derive = __i.derive, tbtn = __i.tbtn;
     var chartSpec = __lib("drishti-views-kinds").chartSpec;
     var list = __lib("drishti-kernel").asList;
     const MOST = 5000;
@@ -359,12 +359,12 @@
         };
       });
     }
-    return { "timeOf": timeOf, "lastChoices": lastChoices, "bucketOf": bucketOf, "windowText": windowText, "LiveWindow": LiveWindow, "liveChart": liveChart };
+    return { timeOf, lastChoices, bucketOf, windowText, LiveWindow, liveChart };
   })();
   /* ---- src/drishti_makers-explorer.js ---- */
   __m["src/drishti_makers-explorer.js"] = (function () {
     var h = __lib("drishti-kernel").h;
-    var say = __lib("drishti-views-core").say, tbtn = __lib("drishti-views-core").tbtn;
+    var __i = __lib("drishti-views-core"), say = __i.say, tbtn = __i.tbtn;
     var list = __lib("drishti-kernel").asList;
     const EXPLORER_VIEWS = Object.freeze(['grid', 'chart', 'both']);
     const MOST_LEVELS = 4;
@@ -511,17 +511,17 @@
         }
       };
     }
-    return { "EXPLORER_VIEWS": EXPLORER_VIEWS, "asksExplorer": asksExplorer, "explorerFields": explorerFields, "pivotChart": pivotChart, "chartSpecOf": chartSpecOf, "explorer": explorer };
+    return { EXPLORER_VIEWS, asksExplorer, explorerFields, pivotChart, chartSpecOf, explorer };
   })();
   /* ---- src/drishti_makers-data.js ---- */
   __m["src/drishti_makers-data.js"] = (function () {
     var h = __lib("drishti-kernel").h;
     var formatCount = __lib("drishti-values").formatCount;
-    var say = __lib("drishti-views-core").say, valueText = __lib("drishti-views-core").valueText, rowKey = __lib("drishti-views-core").rowKey, derive = __lib("drishti-views-core").derive, engineAgg = __lib("drishti-views-core").engineAgg;
-    var gridColumns = __lib("drishti-views-kinds").gridColumns, gridChart = __lib("drishti-views-kinds").gridChart, chartSpec = __lib("drishti-views-kinds").chartSpec;
+    var __i = __lib("drishti-views-core"), say = __i.say, valueText = __i.valueText, rowKey = __i.rowKey, derive = __i.derive, engineAgg = __i.engineAgg;
+    var __i = __lib("drishti-views-kinds"), gridColumns = __i.gridColumns, gridChart = __i.gridChart, chartSpec = __i.chartSpec;
     var paintChartPanel = __m["src/drishti_makers-chartpanel.js"].paintChartPanel;
-    var liveChart = __m["src/drishti_makers-livechart.js"].liveChart, lastChoices = __m["src/drishti_makers-livechart.js"].lastChoices;
-    var explorer = __m["src/drishti_makers-explorer.js"].explorer, asksExplorer = __m["src/drishti_makers-explorer.js"].asksExplorer;
+    var __i = __m["src/drishti_makers-livechart.js"], liveChart = __i.liveChart, lastChoices = __i.lastChoices;
+    var __i = __m["src/drishti_makers-explorer.js"], explorer = __i.explorer, asksExplorer = __i.asksExplorer;
     var list = __lib("drishti-kernel").asList;
     const SEP = '\u001f';
     const maker = (lib, make) => ({ lib, make });
@@ -721,14 +721,14 @@
       }));
     }));
     const DATA_MAKERS = Object.freeze({ grid, live, tree, chart });
-    return { "maker": maker, "DATA_MAKERS": DATA_MAKERS };
+    return { maker, DATA_MAKERS };
   })();
   /* ---- src/drishti_makers-drill.js ---- */
   __m["src/drishti_makers-drill.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
     var formatCount = __lib("drishti-values").formatCount;
     var say = __lib("drishti-views-core").say;
-    var tableView = __lib("drishti-views-kinds").tableView, cellText = __lib("drishti-views-kinds").cellText;
+    var __i = __lib("drishti-views-kinds"), tableView = __i.tableView, cellText = __i.cellText;
     var list = __lib("drishti-kernel").asList;
     const isObj = (x) => !!x && typeof x === 'object';
     class DrillView {
@@ -808,7 +808,7 @@
       dispose() { if (this.inner) { this.inner.dispose(); } this.box.remove(); }
     }
     function drill(body, panel, ctx) { return new DrillView(body, panel, ctx); }
-    return { "drill": drill };
+    return { drill };
   })();
   /* ---- src/drishti_makers-flow.js ---- */
   __m["src/drishti_makers-flow.js"] = (function () {
@@ -910,14 +910,14 @@
       });
     });
     const FLOW_MAKERS = Object.freeze({ spans, sequence, thread, board });
-    return { "FLOW_MAKERS": FLOW_MAKERS };
+    return { FLOW_MAKERS };
   })();
   /* ---- src/drishti_makers-menu.js ---- */
   __m["src/drishti_makers-menu.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
-    var formatCount = __lib("drishti-values").formatCount, textSortKey = __lib("drishti-values").textSortKey, compareTextKeys = __lib("drishti-values").compareTextKeys;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-values"), formatCount = __i.formatCount, textSortKey = __i.textSortKey, compareTextKeys = __i.compareTextKeys;
     var say = __lib("drishti-views-core").say;
-    var parseCondition = __lib("drishti-views-kinds").parseCondition, cellPasses = __lib("drishti-views-kinds").cellPasses, labelOf = __lib("drishti-views-kinds").cellLabel, PAGE_ROWS = __lib("drishti-views-kinds").PAGE_ROWS;
+    var __i = __lib("drishti-views-kinds"), parseCondition = __i.parseCondition, cellPasses = __i.cellPasses, labelOf = __i.cellLabel, PAGE_ROWS = __i.PAGE_ROWS;
     var list = __lib("drishti-kernel").asList;
     const BLANK = '\u0000';
     const tbtn = buttonEl;
@@ -980,12 +980,12 @@
       self.popup = { close: () => close(false) };
       search.focus();
     }
-    return { "columnMenu": columnMenu };
+    return { columnMenu };
   })();
   /* ---- src/drishti_makers-states.js ---- */
   __m["src/drishti_makers-states.js"] = (function () {
     var h = __lib("drishti-kernel").h;
-    var say = __lib("drishti-views-core").say, toneClass = __lib("drishti-views-core").toneClass;
+    var __i = __lib("drishti-views-core"), say = __i.say, toneClass = __i.toneClass;
     function phoneBody(ctx, panel) {
       const doc = ctx.doc, ph = panel.phone, sp = ph.spark;
       if (!sp) {
@@ -1033,7 +1033,7 @@
       strip.appendChild(h(doc, 'span', { cls: 'dv-cmp-t', text: text }));
       strip.hidden = false;
     }
-    return { "phoneBody": phoneBody, "computeStrip": computeStrip };
+    return { phoneBody, computeStrip };
   })();
   /* ---- src/drishti_makers-words.js ---- */
   __m["src/drishti_makers-words.js"] = (function () {
@@ -1105,19 +1105,19 @@
       exNoteLive: 'Pivots the followed window (the newest rows the panel holds, at most 5,000), never the whole table. Regrouping is instant; the figures keep ticking.',
       exNoteGrid: 'Pivots the rows held in this view. Regrouping is instant.'
     });
-    return { "MAKER_WORDS": MAKER_WORDS };
+    return { MAKER_WORDS };
   })();
   /* ---- src/drishti_makers.js ---- */
   __m["src/drishti_makers.js"] = (function () {
     var DATA_MAKERS = __m["src/drishti_makers-data.js"].DATA_MAKERS;
     var FLOW_MAKERS = __m["src/drishti_makers-flow.js"].FLOW_MAKERS;
     var MAKER_WORDS = __m["src/drishti_makers-words.js"].MAKER_WORDS;
-    var liveChart = __m["src/drishti_makers-livechart.js"].liveChart, LiveWindow = __m["src/drishti_makers-livechart.js"].LiveWindow, lastChoices = __m["src/drishti_makers-livechart.js"].lastChoices, windowText = __m["src/drishti_makers-livechart.js"].windowText, bucketOf = __m["src/drishti_makers-livechart.js"].bucketOf;
-    var explorer = __m["src/drishti_makers-explorer.js"].explorer, asksExplorer = __m["src/drishti_makers-explorer.js"].asksExplorer, explorerFields = __m["src/drishti_makers-explorer.js"].explorerFields, pivotChart = __m["src/drishti_makers-explorer.js"].pivotChart, chartSpecOf = __m["src/drishti_makers-explorer.js"].chartSpecOf, EXPLORER_VIEWS = __m["src/drishti_makers-explorer.js"].EXPLORER_VIEWS;
+    var __i = __m["src/drishti_makers-livechart.js"], liveChart = __i.liveChart, LiveWindow = __i.LiveWindow, lastChoices = __i.lastChoices, windowText = __i.windowText, bucketOf = __i.bucketOf;
+    var __i = __m["src/drishti_makers-explorer.js"], explorer = __i.explorer, asksExplorer = __i.asksExplorer, explorerFields = __i.explorerFields, pivotChart = __i.pivotChart, chartSpecOf = __i.chartSpecOf, EXPLORER_VIEWS = __i.EXPLORER_VIEWS;
     var columnMenu = __m["src/drishti_makers-menu.js"].columnMenu;
     var drill = __m["src/drishti_makers-drill.js"].drill;
     var chartExtras = __m["src/drishti_makers-chart.js"].chartExtras;
-    var phoneBody = __m["src/drishti_makers-states.js"].phoneBody, computeStrip = __m["src/drishti_makers-states.js"].computeStrip;
+    var __i = __m["src/drishti_makers-states.js"], phoneBody = __i.phoneBody, computeStrip = __i.computeStrip;
     var provide = __lib("drishti-kernel").provide;
     const MAKERS_PART = 'makers';
     const MAKERS = Object.freeze(Object.assign({}, DATA_MAKERS, FLOW_MAKERS));
@@ -1127,7 +1127,7 @@
       return Promise.all([ctx.library(m.lib), ctx.styles(m.lib)]).then((both) => m.make(both[0], box, panel, ds, ctx));
     }
     provide('views.part', 'makers', 'drishti-views-makers');
-    return { "columnMenu": columnMenu, "MAKER_WORDS": MAKER_WORDS, "drill": drill, "chartExtras": chartExtras, "phoneBody": phoneBody, "computeStrip": computeStrip, "liveChart": liveChart, "LiveWindow": LiveWindow, "lastChoices": lastChoices, "windowText": windowText, "bucketOf": bucketOf, "explorer": explorer, "asksExplorer": asksExplorer, "explorerFields": explorerFields, "pivotChart": pivotChart, "chartSpecOf": chartSpecOf, "EXPLORER_VIEWS": EXPLORER_VIEWS, "MAKERS_PART": MAKERS_PART, "MAKERS": MAKERS, "make": make };
+    return { columnMenu, MAKER_WORDS, drill, chartExtras, phoneBody, computeStrip, liveChart, LiveWindow, lastChoices, windowText, bucketOf, explorer, asksExplorer, explorerFields, pivotChart, chartSpecOf, EXPLORER_VIEWS, MAKERS_PART, MAKERS, make };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-makers", version: "4.2.0" }, __m["src/drishti_makers.js"]));
 });

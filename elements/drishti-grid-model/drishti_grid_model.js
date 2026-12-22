@@ -180,7 +180,7 @@
       };
       return build(tree);
     }
-    return { "parseAdvanced": parseAdvanced, "formatAdvanced": formatAdvanced, "compileAdvanced": compileAdvanced };
+    return { parseAdvanced, formatAdvanced, compileAdvanced };
   })();
   /* ---- src/drishti_aggregate.js ---- */
   __m["src/drishti_aggregate.js"] = (function () {
@@ -195,12 +195,12 @@
       if (p.field && column) { const c = column(p.field); if (c && c.additive === false) { return true; } }
       return false;
     }
-    return { "parseMeasure": parseMeasure, "isServerMeasure": isServerMeasure, "AGG_FUNCS": __lib("drishti-values").AGG_FUNCS, "aggFunc": __lib("drishti-values").aggFunc, "registerAggFunc": __lib("drishti-values").registerAggFunc, "unregisterAggFunc": __lib("drishti-values").unregisterAggFunc, "aggregate": __lib("drishti-values").aggregate };
+    return { parseMeasure, isServerMeasure, "AGG_FUNCS": __lib("drishti-values").AGG_FUNCS, "aggFunc": __lib("drishti-values").aggFunc, "registerAggFunc": __lib("drishti-values").registerAggFunc, "unregisterAggFunc": __lib("drishti-values").unregisterAggFunc, "aggregate": __lib("drishti-values").aggregate };
   })();
   /* ---- src/drishti_columns.js ---- */
   __m["src/drishti_columns.js"] = (function () {
-    var formatNamed = __lib("drishti-values").formatNamed, hasFormat = __lib("drishti-values").hasFormat, formatNumber = __lib("drishti-values").formatNumber, formatDate = __lib("drishti-values").formatDate, searchWords = __lib("drishti-values").searchWords, isMasked = __lib("drishti-values").isMasked, maskText = __lib("drishti-values").maskText, maskWords = __lib("drishti-values").maskWords, restrictedValue = __lib("drishti-values").restrictedValue;
-    var EventBus = __lib("drishti-kernel").EventBus, h = __lib("drishti-kernel").h, safeUrl = __lib("drishti-kernel").safeUrl;
+    var __i = __lib("drishti-values"), formatNamed = __i.formatNamed, hasFormat = __i.hasFormat, formatNumber = __i.formatNumber, formatDate = __i.formatDate, searchWords = __i.searchWords, isMasked = __i.isMasked, maskText = __i.maskText, maskWords = __i.maskWords, restrictedValue = __i.restrictedValue;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, h = __i.h, safeUrl = __i.safeUrl;
     const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
     function linkRenderer(spec) {
       return (c) => {
@@ -370,12 +370,12 @@
         this.changed('state');
       }
     }
-    return { "ADDITIVE_FUNCS": ADDITIVE_FUNCS, "normalizeColumn": normalizeColumn, "flexWidths": flexWidths, "restrictedWords": restrictedWords, "getValue": getValue, "formatValue": formatValue, "nestedText": nestedText, "ColumnModel": ColumnModel };
+    return { ADDITIVE_FUNCS, normalizeColumn, flexWidths, restrictedWords, getValue, formatValue, nestedText, ColumnModel };
   })();
   /* ---- src/drishti_pivot.js ---- */
   __m["src/drishti_pivot.js"] = (function () {
-    var aggFunc = __m["src/drishti_aggregate.js"].aggFunc, parseMeasure = __m["src/drishti_aggregate.js"].parseMeasure, isServerMeasure = __m["src/drishti_aggregate.js"].isServerMeasure;
-    var passes = __lib("drishti-values").passes, isMasked = __lib("drishti-values").isMasked, maskText = __lib("drishti-values").maskText;
+    var __i = __m["src/drishti_aggregate.js"], aggFunc = __i.aggFunc, parseMeasure = __i.parseMeasure, isServerMeasure = __i.isServerMeasure;
+    var __i = __lib("drishti-values"), passes = __i.passes, isMasked = __i.isMasked, maskText = __i.maskText;
     const SEP = '\u001f';
     const BLANK = '(blank)';
     const PLAIN = typeof Intl !== 'undefined' ? new Intl.NumberFormat('en-US', { useGrouping: false, maximumSignificantDigits: 15 }) : null;
@@ -685,7 +685,7 @@
       } });
       return answer;
     }
-    return { "SEP": SEP, "BLANK": BLANK, "memberText": memberText, "valueLabel": valueLabel, "normalizeView": normalizeView, "serverRequest": serverRequest, "memberFilters": memberFilters, "PivotState": PivotState, "pivotLocal": pivotLocal };
+    return { SEP, BLANK, memberText, valueLabel, normalizeView, serverRequest, memberFilters, PivotState, pivotLocal };
   })();
   /* ---- src/drishti_tree-data.js ---- */
   __m["src/drishti_tree-data.js"] = (function () {
@@ -778,11 +778,11 @@
       return { kind: 'group', tree: true, treeKey: key, id: row ? model.getRowId(row, n.row) : 'group:' + n.path.join(SEP), depth: n.depth, row: row, index: n.row >= 0 ? n.row : undefined,
         field: null, value: key, path: n.path, expanded: model.isExpanded(n.path), aggregates: row && !model.treeRollup ? null : n.aggregates, pendingServer: row && !model.treeRollup ? [] : n.pendingServer };
     }
-    return { "parentPaths": parentPaths, "buildTree": buildTree, "flattenTree": flattenTree, "treeRow": treeRow };
+    return { parentPaths, buildTree, flattenTree, treeRow };
   })();
   /* ---- src/drishti_row-model.js ---- */
   __m["src/drishti_row-model.js"] = (function () {
-    var provide = __lib("drishti-kernel").provide, provided = __lib("drishti-kernel").provided, providers = __lib("drishti-kernel").providers;
+    var __i = __lib("drishti-kernel"), provide = __i.provide, provided = __i.provided, providers = __i.providers;
     const POINT = 'grid.rowModel';
     const ROW_MODEL_CAPABILITIES = Object.freeze(['sort', 'filter', 'group', 'aggregate', 'pivot', 'tree', 'live', 'selectAll', 'write']);
     const ROW_MODEL_METHODS = Object.freeze(['rowCount', 'rowAt', 'indexOfId', 'ensureRange', 'setSortModel', 'setFilterModel', 'setQuickFilter',
@@ -852,16 +852,16 @@
       try { Object.defineProperty(model, 'choice', { value: Object.freeze(choice), enumerable: false, configurable: true, writable: true }); } catch (e) { /* a frozen model keeps no label */ }
       return model;
     }
-    return { "ROW_MODEL_CAPABILITIES": ROW_MODEL_CAPABILITIES, "ROW_MODEL_METHODS": ROW_MODEL_METHODS, "rowModelProblems": rowModelProblems, "registerRowModel": registerRowModel, "unregisterRowModel": unregisterRowModel, "rowModelNames": rowModelNames, "AUTO_ROWS": AUTO_ROWS, "AUTO_UNIQUE": AUTO_UNIQUE, "autoRowModel": autoRowModel, "rowModelFor": rowModelFor };
+    return { ROW_MODEL_CAPABILITIES, ROW_MODEL_METHODS, rowModelProblems, registerRowModel, unregisterRowModel, rowModelNames, AUTO_ROWS, AUTO_UNIQUE, autoRowModel, rowModelFor };
   })();
   /* ---- src/drishti_client-rows.js ---- */
   __m["src/drishti_client-rows.js"] = (function () {
     var EventBus = __lib("drishti-kernel").EventBus;
     var getValue = __m["src/drishti_columns.js"].getValue;
-    var compareRows = __lib("drishti-values").compareRows, compareValues = __lib("drishti-values").compareValues, rowFilter = __lib("drishti-values").rowFilter, isBlank = __lib("drishti-values").isBlank;
+    var __i = __lib("drishti-values"), compareRows = __i.compareRows, compareValues = __i.compareValues, rowFilter = __i.rowFilter, isBlank = __i.isBlank;
     var aggFunc = __m["src/drishti_aggregate.js"].aggFunc;
-    var memberText = __m["src/drishti_pivot.js"].memberText, SEP = __m["src/drishti_pivot.js"].SEP;
-    var buildTree = __m["src/drishti_tree-data.js"].buildTree, flattenTree = __m["src/drishti_tree-data.js"].flattenTree, treeRow = __m["src/drishti_tree-data.js"].treeRow;
+    var __i = __m["src/drishti_pivot.js"], memberText = __i.memberText, SEP = __i.SEP;
+    var __i = __m["src/drishti_tree-data.js"], buildTree = __i.buildTree, flattenTree = __i.flattenTree, treeRow = __i.treeRow;
     var registerRowModel = __m["src/drishti_row-model.js"].registerRowModel;
     const FOOTER = 0x40000000;   // the display codes of the footers start here (a code below -FOOTER); fewer groups than this exist
     class ClientRowModel {
@@ -1229,7 +1229,7 @@
       create: (o, columns) => new ClientRowModel({ columns: columns, rows: o.rows || [], clientAggregation: o.clientAggregation, getDataPath: o.getDataPath, treeData: o.treeData, getParentId: o.getParentId, parentIdField: o.parentIdField, getTreeLabel: o.getTreeLabel, treeLabelField: o.treeLabelField,
         treeFilterMode: o.treeFilterMode, treeRollup: o.treeRollup, groupDefaultExpanded: o.groupDefaultExpanded, groupFooters: o.groupFooters, groupFooterLabel: o.groupFooterLabel, getRowId: o.getRowId })
     });
-    return { "ClientRowModel": ClientRowModel };
+    return { ClientRowModel };
   })();
   /* ---- src/drishti_grid-edit.js ---- */
   __m["src/drishti_grid-edit.js"] = (function () {
@@ -1546,7 +1546,7 @@
         return this.apply(plan.edits, source || 'clear').then((tx) => ({ transaction: tx.edits.length ? tx : null, problems: plan.problems }));
       }
     }
-    return { "EDITORS": EDITORS, "editorOf": editorOf, "parseCellText": parseCellText, "validateCell": validateCell, "parseTsv": parseTsv, "GridEditing": GridEditing };
+    return { EDITORS, editorOf, parseCellText, validateCell, parseTsv, GridEditing };
   })();
   /* ---- src/drishti_grid-live.js ---- */
   __m["src/drishti_grid-live.js"] = (function () {
@@ -1665,7 +1665,7 @@
         });
       }
     }
-    return { "GRID_EVENTS": GRID_EVENTS, "domEventName": domEventName, "GridLive": GridLive };
+    return { GRID_EVENTS, domEventName, GridLive };
   })();
   /* ---- src/drishti_grid-look.js ---- */
   __m["src/drishti_grid-look.js"] = (function () {
@@ -1747,12 +1747,12 @@
       });
       return out.join(' ');
     }
-    return { "THEME_PARAMETERS": THEME_PARAMETERS, "ROW_HEIGHT_MIN": ROW_HEIGHT_MIN, "ROW_HEIGHT_MAX": ROW_HEIGHT_MAX, "themeProblems": themeProblems, "themeStyle": themeStyle, "rowHeightOf": rowHeightOf, "CLASS_RULE_OPS": CLASS_RULE_OPS, "compileRule": compileRule, "classesFor": classesFor };
+    return { THEME_PARAMETERS, ROW_HEIGHT_MIN, ROW_HEIGHT_MAX, themeProblems, themeStyle, rowHeightOf, CLASS_RULE_OPS, compileRule, classesFor };
   })();
   /* ---- src/drishti_pivot-answer.js ---- */
   __m["src/drishti_pivot-answer.js"] = (function () {
-    var passes = __lib("drishti-values").passes, columnScale = __lib("drishti-values").columnScale, formatScaled = __lib("drishti-values").formatScaled;
-    var SEP = __m["src/drishti_pivot.js"].SEP, memberText = __m["src/drishti_pivot.js"].memberText;
+    var __i = __lib("drishti-values"), passes = __i.passes, columnScale = __i.columnScale, formatScaled = __i.formatScaled;
+    var __i = __m["src/drishti_pivot.js"], SEP = __i.SEP, memberText = __i.memberText;
     function pivotApplyUpdates(answer, updates) {
       const inc = answer && answer.incremental;
       if (!inc || !inc.invertible) { return { applied: false, cells: [] }; }
@@ -1878,7 +1878,7 @@
       });
       return out;
     }
-    return { "pivotApplyUpdates": pivotApplyUpdates, "mergeAnswer": mergeAnswer, "applyValueFilters": applyValueFilters, "resultColumns": resultColumns, "cellValue": cellValue, "measureText": measureText, "answerFormat": answerFormat, "answerScales": answerScales };
+    return { pivotApplyUpdates, mergeAnswer, applyValueFilters, resultColumns, cellValue, measureText, answerFormat, answerScales };
   })();
   /* ---- src/drishti_pivot-order.js ---- */
   __m["src/drishti_pivot-order.js"] = (function () {
@@ -1942,16 +1942,16 @@
       }
       return moved;
     }
-    return { "sortPivotRows": sortPivotRows, "placeColumnTotals": placeColumnTotals };
+    return { sortPivotRows, placeColumnTotals };
   })();
   /* ---- src/drishti_grid-model-base.js ---- */
   __m["src/drishti_grid-model-base.js"] = (function () {
-    var toCsv = __lib("drishti-values").toCsv, aggFunc = __lib("drishti-values").aggFunc;
+    var __i = __lib("drishti-values"), toCsv = __i.toCsv, aggFunc = __i.aggFunc;
     var getValue = __m["src/drishti_columns.js"].getValue;
-    var PivotState = __m["src/drishti_pivot.js"].PivotState, pivotLocal = __m["src/drishti_pivot.js"].pivotLocal, serverRequest = __m["src/drishti_pivot.js"].serverRequest;
-    var pivotApplyUpdates = __m["src/drishti_pivot-answer.js"].pivotApplyUpdates, mergeAnswer = __m["src/drishti_pivot-answer.js"].mergeAnswer, applyValueFilters = __m["src/drishti_pivot-answer.js"].applyValueFilters;
-    var sortPivotRows = __m["src/drishti_pivot-order.js"].sortPivotRows, placeColumnTotals = __m["src/drishti_pivot-order.js"].placeColumnTotals;
-    var rowHeightOf = __m["src/drishti_grid-look.js"].rowHeightOf, themeStyle = __m["src/drishti_grid-look.js"].themeStyle;
+    var __i = __m["src/drishti_pivot.js"], PivotState = __i.PivotState, pivotLocal = __i.pivotLocal, serverRequest = __i.serverRequest;
+    var __i = __m["src/drishti_pivot-answer.js"], pivotApplyUpdates = __i.pivotApplyUpdates, mergeAnswer = __i.mergeAnswer, applyValueFilters = __i.applyValueFilters;
+    var __i = __m["src/drishti_pivot-order.js"], sortPivotRows = __i.sortPivotRows, placeColumnTotals = __i.placeColumnTotals;
+    var __i = __m["src/drishti_grid-look.js"], rowHeightOf = __i.rowHeightOf, themeStyle = __i.themeStyle;
     var need = __lib("drishti-kernel").need;
     const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     const LAYOUTS = Object.freeze(['wells', 'panel', 'terminal']);
@@ -2160,7 +2160,7 @@
         return Math.min(460, Math.round(w));
       }
     }
-    return { "XLSX_TYPE": XLSX_TYPE, "LAYOUTS": LAYOUTS, "DENSITIES": DENSITIES, "placeGrandRow": placeGrandRow, "GridModelBase": GridModelBase };
+    return { XLSX_TYPE, LAYOUTS, DENSITIES, placeGrandRow, GridModelBase };
   })();
   /* ---- src/drishti_viewport.js ---- */
   __m["src/drishti_viewport.js"] = (function () {
@@ -2264,7 +2264,7 @@
         return { first: Math.max(0, a - this.overscanColumns), last: Math.min(n - 1, b + this.overscanColumns) };
       }
     }
-    return { "MAX_SCROLL_HEIGHT": MAX_SCROLL_HEIGHT, "columnAt": columnAt, "Viewport": Viewport };
+    return { MAX_SCROLL_HEIGHT, columnAt, Viewport };
   })();
   /* ---- src/drishti_selection.js ---- */
   __m["src/drishti_selection.js"] = (function () {
@@ -2357,7 +2357,7 @@
       });
       return out;
     }
-    return { "SelectionModel": SelectionModel, "rangeStats": rangeStats, "toTsv": toTsv, "rangeCells": rangeCells };
+    return { SelectionModel, rangeStats, toTsv, rangeCells };
   })();
   /* ---- src/drishti_keyboard.js ---- */
   __m["src/drishti_keyboard.js"] = (function () {
@@ -2437,7 +2437,7 @@
       }
     }
     function keyLabel(e) { return keyName(e); }
-    return { "GridNavigator": GridNavigator, "keyLabel": keyLabel };
+    return { GridNavigator, keyLabel };
   })();
   /* ---- src/drishti_wells.js ---- */
   __m["src/drishti_wells.js"] = (function () {
@@ -2676,24 +2676,24 @@
         }, extra || {});
       }
     }
-    return { "WELLS": WELLS, "VALUE_FUNCS": VALUE_FUNCS, "FUNC_LABELS": FUNC_LABELS, "FUNC_ARGS": FUNC_ARGS, "funcLabel": funcLabel, "WellsModel": WellsModel };
+    return { WELLS, VALUE_FUNCS, FUNC_LABELS, FUNC_ARGS, funcLabel, WellsModel };
   })();
   /* ---- src/drishti_grid.js ---- */
   __m["src/drishti_grid.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus, need = __lib("drishti-kernel").need;
-    var ColumnModel = __m["src/drishti_columns.js"].ColumnModel, getValue = __m["src/drishti_columns.js"].getValue, formatValue = __m["src/drishti_columns.js"].formatValue, restrictedWords = __m["src/drishti_columns.js"].restrictedWords;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, need = __i.need;
+    var __i = __m["src/drishti_columns.js"], ColumnModel = __i.ColumnModel, getValue = __i.getValue, formatValue = __i.formatValue, restrictedWords = __i.restrictedWords;
     var Viewport = __m["src/drishti_viewport.js"].Viewport;
-    var SelectionModel = __m["src/drishti_selection.js"].SelectionModel, rangeStats = __m["src/drishti_selection.js"].rangeStats, toTsv = __m["src/drishti_selection.js"].toTsv, rangeCells = __m["src/drishti_selection.js"].rangeCells;
+    var __i = __m["src/drishti_selection.js"], SelectionModel = __i.SelectionModel, rangeStats = __i.rangeStats, toTsv = __i.toTsv, rangeCells = __i.rangeCells;
     var GridNavigator = __m["src/drishti_keyboard.js"].GridNavigator;
     var WellsModel = __m["src/drishti_wells.js"].WellsModel;
     var PivotState = __m["src/drishti_pivot.js"].PivotState;
-    var resultColumns = __m["src/drishti_pivot-answer.js"].resultColumns, cellValue = __m["src/drishti_pivot-answer.js"].cellValue;
+    var __i = __m["src/drishti_pivot-answer.js"], resultColumns = __i.resultColumns, cellValue = __i.cellValue;
     var GridLive = __m["src/drishti_grid-live.js"].GridLive;
     var GridEditing = __m["src/drishti_grid-edit.js"].GridEditing;
-    var GridModelBase = __m["src/drishti_grid-model-base.js"].GridModelBase, LAYOUTS = __m["src/drishti_grid-model-base.js"].LAYOUTS, DENSITIES = __m["src/drishti_grid-model-base.js"].DENSITIES;
-    var parseAdvanced = __m["src/drishti_advanced-filter.js"].parseAdvanced, formatAdvanced = __m["src/drishti_advanced-filter.js"].formatAdvanced, compileAdvanced = __m["src/drishti_advanced-filter.js"].compileAdvanced;
+    var __i = __m["src/drishti_grid-model-base.js"], GridModelBase = __i.GridModelBase, LAYOUTS = __i.LAYOUTS, DENSITIES = __i.DENSITIES;
+    var __i = __m["src/drishti_advanced-filter.js"], parseAdvanced = __i.parseAdvanced, formatAdvanced = __i.formatAdvanced, compileAdvanced = __i.compileAdvanced;
     var rowModelFor = __m["src/drishti_row-model.js"].rowModelFor;
-    var rowHeightOf = __m["src/drishti_grid-look.js"].rowHeightOf, themeStyle = __m["src/drishti_grid-look.js"].themeStyle;
+    var __i = __m["src/drishti_grid-look.js"], rowHeightOf = __i.rowHeightOf, themeStyle = __i.themeStyle;
     var cycleSort = __lib("drishti-values").cycleSort;
     var filterTopic = __lib("drishti-kernel").filterTopic;
     function rowNumberColumn() {
@@ -3039,12 +3039,12 @@
       connectLive(feed) { return this.live.connect(feed); }
     }
     function createGridModel(o) { return new GridModel(o); }
-    return { "GridModel": GridModel, "createGridModel": createGridModel };
+    return { GridModel, createGridModel };
   })();
   /* ---- src/drishti_server-rows.js ---- */
   __m["src/drishti_server-rows.js"] = (function () {
     var EventBus = __lib("drishti-kernel").EventBus;
-    var rowFilter = __lib("drishti-values").rowFilter, compareRows = __lib("drishti-values").compareRows;
+    var __i = __lib("drishti-values"), rowFilter = __i.rowFilter, compareRows = __i.compareRows;
     var registerRowModel = __m["src/drishti_row-model.js"].registerRowModel;
     var SEP = __m["src/drishti_pivot.js"].SEP;
     function Level(keys) { this.keys = keys; this.blocks = new Map(); this.rowCount = null; this.knownEnd = 0; }
@@ -3340,7 +3340,7 @@
       create: (o) => new ServerRowModel({ datasource: o.datasource, blockSize: o.blockSize, isServerSideGroup: o.isServerSideGroup, getServerSideGroupKey: o.getServerSideGroupKey,
         treeData: o.treeData, groupDefaultExpanded: o.groupDefaultExpanded, getRowId: o.getRowId })
     });
-    return { "ServerRowModel": ServerRowModel, "memoryDatasource": memoryDatasource };
+    return { ServerRowModel, memoryDatasource };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

@@ -47,11 +47,11 @@
       return hook({ format: o.format || 'xlsx', sheetName: o.sheetName || 'Data', state: state, columns: model.shownColumns().map((c) => c.field || c.header),
         sort: state.sort, filters: state.filters, rowCount: model.rowCount() });
     }
-    return { "tableOf": tableOf, "toCsvWith": toCsvWith, "serverExport": serverExport };
+    return { tableOf, toCsvWith, serverExport };
   })();
   /* ---- src/drishti_zip.js ---- */
   __m["src/drishti_zip.js"] = (function () {
-    var crc32 = __lib("drishti-grid-xlsx").crc32, zipStore = __lib("drishti-grid-xlsx").zipStore;
+    var __i = __lib("drishti-grid-xlsx"), crc32 = __i.crc32, zipStore = __i.zipStore;
     async function deflateRaw(bytes) {
       if (typeof CompressionStream === 'undefined') { return null; }
       const out = await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
@@ -65,14 +65,14 @@
       }
       return zipStore(out);
     }
-    return { "deflateRaw": deflateRaw, "zipEntries": zipEntries };
+    return { deflateRaw, zipEntries };
   })();
   /* ---- src/drishti_workbook.js ---- */
   __m["src/drishti_workbook.js"] = (function () {
     var escapeHtml = __lib("drishti-kernel").escapeHtml;
     var isoDate = __lib("drishti-values").isoDate;
     var XLSX_TYPE = __lib("drishti-grid-model").XLSX_TYPE;
-    var excelFormat = __lib("drishti-grid-xlsx").excelFormat, zipStore = __lib("drishti-grid-xlsx").zipStore;
+    var __i = __lib("drishti-grid-xlsx"), excelFormat = __i.excelFormat, zipStore = __i.zipStore;
     var zipEntries = __m["src/drishti_zip.js"].zipEntries;
     const WORKBOOK_TYPE = XLSX_TYPE;
     const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
@@ -241,12 +241,12 @@
     }
     function toWorkbook(sheets, o) { return zipStore(workbookParts(sheets, o)); }
     function toWorkbookDeflated(sheets, o) { return zipEntries(workbookParts(sheets, o), { deflate: true }); }
-    return { "WORKBOOK_TYPE": WORKBOOK_TYPE, "workbookParts": workbookParts, "toWorkbook": toWorkbook, "toWorkbookDeflated": toWorkbookDeflated };
+    return { WORKBOOK_TYPE, workbookParts, toWorkbook, toWorkbookDeflated };
   })();
   /* ---- src/drishti_print.js ---- */
   __m["src/drishti_print.js"] = (function () {
     var escapeHtml = __lib("drishti-kernel").escapeHtml;
-    var formatNamed = __lib("drishti-values").formatNamed, hasFormat = __lib("drishti-values").hasFormat;
+    var __i = __lib("drishti-values"), formatNamed = __i.formatNamed, hasFormat = __i.hasFormat;
     const PAPER = Object.freeze({ a3: [841.89, 1190.55], a4: [595.28, 841.89], a5: [419.53, 595.28], letter: [612, 792], legal: [612, 1008], tabloid: [792, 1224] });
     const MM = 72 / 25.4;
     function pageSetup(o) {
@@ -444,14 +444,14 @@
         doc.body.appendChild(f);
       });
     }
-    return { "PAPER": PAPER, "pageSetup": pageSetup, "pageSize": pageSize, "textWidth": textWidth, "layout": layout, "toPdf": toPdf, "printHtml": printHtml, "printTable": printTable };
+    return { PAPER, pageSetup, pageSize, textWidth, layout, toPdf, printHtml, printTable };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
     var provide = __lib("drishti-kernel").provide;
-    var toWorkbook = __m["src/drishti_workbook.js"].toWorkbook, toWorkbookDeflated = __m["src/drishti_workbook.js"].toWorkbookDeflated, WORKBOOK_TYPE = __m["src/drishti_workbook.js"].WORKBOOK_TYPE;
-    var toCsvWith = __m["src/drishti_formats.js"].toCsvWith, serverExport = __m["src/drishti_formats.js"].serverExport, tableOf = __m["src/drishti_formats.js"].tableOf;
-    var toPdf = __m["src/drishti_print.js"].toPdf, printHtml = __m["src/drishti_print.js"].printHtml, printTable = __m["src/drishti_print.js"].printTable, layout = __m["src/drishti_print.js"].layout, pageSetup = __m["src/drishti_print.js"].pageSetup;
+    var __i = __m["src/drishti_workbook.js"], toWorkbook = __i.toWorkbook, toWorkbookDeflated = __i.toWorkbookDeflated, WORKBOOK_TYPE = __i.WORKBOOK_TYPE;
+    var __i = __m["src/drishti_formats.js"], toCsvWith = __i.toCsvWith, serverExport = __i.serverExport, tableOf = __i.tableOf;
+    var __i = __m["src/drishti_print.js"], toPdf = __i.toPdf, printHtml = __i.printHtml, printTable = __i.printTable, layout = __i.layout, pageSetup = __i.pageSetup;
     provide('grid.export', 'workbook', Object.freeze({ toWorkbook: toWorkbook, toWorkbookDeflated: toWorkbookDeflated, toCsvWith: toCsvWith, serverExport: serverExport, toPdf: toPdf, printHtml: printHtml, printTable: printTable, layout: layout, tableOf: tableOf, type: WORKBOOK_TYPE }));
     return { "toWorkbook": __m["src/drishti_workbook.js"].toWorkbook, "toWorkbookDeflated": __m["src/drishti_workbook.js"].toWorkbookDeflated, "WORKBOOK_TYPE": __m["src/drishti_workbook.js"].WORKBOOK_TYPE, "toCsvWith": __m["src/drishti_formats.js"].toCsvWith, "serverExport": __m["src/drishti_formats.js"].serverExport, "tableOf": __m["src/drishti_formats.js"].tableOf, "toPdf": __m["src/drishti_print.js"].toPdf, "printHtml": __m["src/drishti_print.js"].printHtml, "printTable": __m["src/drishti_print.js"].printTable, "layout": __m["src/drishti_print.js"].layout, "pageSetup": __m["src/drishti_print.js"].pageSetup, "textWidth": __m["src/drishti_print.js"].textWidth, "PAPER": __m["src/drishti_print.js"].PAPER, "deflateRaw": __m["src/drishti_zip.js"].deflateRaw, "zipEntries": __m["src/drishti_zip.js"].zipEntries };
   })();

@@ -59,12 +59,12 @@
       bookmarkSave: 'Save current view',
       bookmarkNew: 'View {n}'
     });
-    return { "OVERLAY_WORDS": OVERLAY_WORDS };
+    return { OVERLAY_WORDS };
   })();
   /* ---- src/drishti_overlays-manager.js ---- */
   __m["src/drishti_overlays-manager.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, isObject = __lib("drishti-kernel").isObject;
-    var say = __lib("drishti-views-core").say, iconInto = __lib("drishti-views-core").iconInto;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, isObject = __i.isObject;
+    var __i = __lib("drishti-views-core"), say = __i.say, iconInto = __i.iconInto;
     var OVERLAY_WORDS = __m["src/drishti_overlays-words.js"].OVERLAY_WORDS;
     var list = __lib("drishti-kernel").asList;
     void OVERLAY_WORDS;
@@ -216,12 +216,12 @@
       iconInto(ctx, s, 'x');
       return s;
     }
-    return { "TABBABLE": TABBABLE, "MAX_OPEN": MAX_OPEN, "OverlayManager": OverlayManager };
+    return { TABBABLE, MAX_OPEN, OverlayManager };
   })();
   /* ---- src/drishti_overlays-answer.js ---- */
   __m["src/drishti_overlays-answer.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, isObject = __lib("drishti-kernel").isObject;
-    var say = __lib("drishti-views-core").say, iconInto = __lib("drishti-views-core").iconInto, toneClass = __lib("drishti-views-core").toneClass, formFields = __lib("drishti-views-core").formFields;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, isObject = __i.isObject;
+    var __i = __lib("drishti-views-core"), say = __i.say, iconInto = __i.iconInto, toneClass = __i.toneClass, formFields = __i.formFields;
     var OverlayManager = __m["src/drishti_overlays-manager.js"].OverlayManager;
     var list = __lib("drishti-kernel").asList;
     function noticeEl(ctx, n, gone) {
@@ -278,11 +278,11 @@
       if (isObject(a.go)) { handle.emit('route', { route: a.go, from: 'answer' }); }
       return { effects: done.ran, problems: [], state: handle.state.values(), outcome: String(a.outcome || 'sent') };
     }
-    return { "noticeEl": noticeEl, "answer": answer, "apply": apply };
+    return { noticeEl, answer, apply };
   })();
   /* ---- src/drishti_overlays-card.js ---- */
   __m["src/drishti_overlays-card.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, isObject = __lib("drishti-kernel").isObject;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, isObject = __i.isObject;
     var say = __lib("drishti-views-core").say;
     var list = __lib("drishti-kernel").asList;
     var TABBABLE = __m["src/drishti_overlays-manager.js"].TABBABLE;
@@ -381,12 +381,12 @@
         return api;
       });
     }
-    return { "markCard": markCard };
+    return { markCard };
   })();
   /* ---- src/drishti_overlays-fields.js ---- */
   __m["src/drishti_overlays-fields.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, isObject = __lib("drishti-kernel").isObject;
-    var say = __lib("drishti-views-core").say, formSchema = __lib("drishti-views-core").formSchema, formValues = __lib("drishti-views-core").formValues, formFields = __lib("drishti-views-core").formFields;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, isObject = __i.isObject;
+    var __i = __lib("drishti-views-core"), say = __i.say, formSchema = __i.formSchema, formValues = __i.formValues, formFields = __i.formFields;
     var list = __lib("drishti-kernel").asList;
     function fileWidget(ctx, panelId) {
       return (wc) => {
@@ -438,12 +438,12 @@
       });
       return { schema: schema, value: value, widgets: widgets };
     }
-    return { "fileWidget": fileWidget, "prepare": prepare };
+    return { fileWidget, prepare };
   })();
   /* ---- src/drishti_overlays-menu.js ---- */
   __m["src/drishti_overlays-menu.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, isObject = __lib("drishti-kernel").isObject;
-    var say = __lib("drishti-views-core").say, iconInto = __lib("drishti-views-core").iconInto;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, isObject = __i.isObject;
+    var __i = __lib("drishti-views-core"), say = __i.say, iconInto = __i.iconInto;
     const OPEN = new WeakMap();
     function menu(handle, panelId, a, button) {
       if (OPEN.has(button)) { OPEN.get(button)('toggle'); return; }
@@ -487,11 +487,11 @@
       root.addEventListener('pointerdown', away, true);
       if (items.length) { items[0].focus(); }
     }
-    return { "menu": menu };
+    return { menu };
   })();
   /* ---- src/drishti_overlays-star.js ---- */
   __m["src/drishti_overlays-star.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, isObject = __lib("drishti-kernel").isObject;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, isObject = __i.isObject;
     var say = __lib("drishti-views-core").say;
     var list = __lib("drishti-kernel").asList;
     const OPEN = new WeakMap();
@@ -540,13 +540,13 @@
       root.addEventListener('pointerdown', away, true);
       if (items.length) { items[0].focus(); } else { ul.setAttribute('tabindex', '-1'); ul.focus(); }
     }
-    return { "starMenu": starMenu };
+    return { starMenu };
   })();
   /* ---- src/drishti_overlays.js ---- */
   __m["src/drishti_overlays.js"] = (function () {
     var OVERLAY_WORDS = __m["src/drishti_overlays-words.js"].OVERLAY_WORDS;
     var OverlayManager = __m["src/drishti_overlays-manager.js"].OverlayManager;
-    var answer = __m["src/drishti_overlays-answer.js"].answer, apply = __m["src/drishti_overlays-answer.js"].apply, noticeEl = __m["src/drishti_overlays-answer.js"].noticeEl;
+    var __i = __m["src/drishti_overlays-answer.js"], answer = __i.answer, apply = __i.apply, noticeEl = __i.noticeEl;
     var prepare = __m["src/drishti_overlays-fields.js"].prepare;
     var menu = __m["src/drishti_overlays-menu.js"].menu;
     var markCard = __m["src/drishti_overlays-card.js"].markCard;
@@ -555,7 +555,7 @@
     const OVERLAYS_PART = 'overlays';
     function overlays(handle) { return new OverlayManager(handle); }
     provide('views.part', 'overlays', 'drishti-views-overlays');
-    return { "OVERLAY_WORDS": OVERLAY_WORDS, "OverlayManager": OverlayManager, "answer": answer, "apply": apply, "noticeEl": noticeEl, "prepare": prepare, "menu": menu, "markCard": markCard, "starMenu": starMenu, "OVERLAYS_PART": OVERLAYS_PART, "overlays": overlays };
+    return { OVERLAY_WORDS, OverlayManager, answer, apply, noticeEl, prepare, menu, markCard, starMenu, OVERLAYS_PART, overlays };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-overlays", version: "4.2.0" }, __m["src/drishti_overlays.js"]));
 });

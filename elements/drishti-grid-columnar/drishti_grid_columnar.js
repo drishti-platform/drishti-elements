@@ -37,8 +37,8 @@
   var __m = {};
   /* ---- src/drishti_columnar-pivot.js ---- */
   __m["src/drishti_columnar-pivot.js"] = (function () {
-    var parseMeasure = __lib("drishti-grid-model").parseMeasure, pivotLocal = __lib("drishti-grid-model").pivotLocal, PivotState = __lib("drishti-grid-model").PivotState;
-    var registerOp = __lib("drishti-data-core").registerOp, runQuery = __lib("drishti-data-core").runQuery, queryable = __lib("drishti-data-core").queryable;
+    var __i = __lib("drishti-grid-model"), parseMeasure = __i.parseMeasure, pivotLocal = __i.pivotLocal, PivotState = __i.PivotState;
+    var __i = __lib("drishti-data-core"), registerOp = __i.registerOp, runQuery = __i.runQuery, queryable = __i.queryable;
     function pivotOp(m, ctx) {
       const table = ctx.tableOf(m.key);
       const rows = runQuery(table, { filters: m.filters || [], quick: m.quick || '', quickFields: m.quickFields || [], sort: [], group: null }).view;
@@ -68,14 +68,14 @@
       if (e.sent !== table) { e.sent = table; e.ready = dw.putTable(e.key, table); }
       return e.ready.then(() => dw.run('pivot', e.key, payload)).catch(() => here());      // a worker that cannot (no such operation, stopped): the page's thread answers
     }
-    return { "pivotOp": pivotOp, "pivotColumnar": pivotColumnar };
+    return { pivotOp, pivotColumnar };
   })();
   /* ---- src/drishti_columnar-rows.js ---- */
   __m["src/drishti_columnar-rows.js"] = (function () {
-    var ClientRowModel = __lib("drishti-grid-model").ClientRowModel, getValue = __lib("drishti-grid-model").getValue, memberText = __lib("drishti-grid-model").memberText, SEP = __lib("drishti-grid-model").SEP;
-    var provide = __lib("drishti-kernel").provide, staticUrl = __lib("drishti-kernel").staticUrl;
-    var compareValues = __lib("drishti-values").compareValues, rowFilter = __lib("drishti-values").rowFilter, searchWords = __lib("drishti-values").searchWords, aggFunc = __lib("drishti-values").aggFunc, isBlank = __lib("drishti-values").isBlank;
-    var ColumnTable = __lib("drishti-data-core").ColumnTable, columnBits = __lib("drishti-data-core").columnBits, sortKeyOf = __lib("drishti-data-core").sortKeyOf, BitSet = __lib("drishti-data-core").BitSet, queryable = __lib("drishti-data-core").queryable, runQuery = __lib("drishti-data-core").runQuery, DataWorker = __lib("drishti-data-core").DataWorker, TableStream = __lib("drishti-data-core").TableStream;
+    var __i = __lib("drishti-grid-model"), ClientRowModel = __i.ClientRowModel, getValue = __i.getValue, memberText = __i.memberText, SEP = __i.SEP;
+    var __i = __lib("drishti-kernel"), provide = __i.provide, staticUrl = __i.staticUrl;
+    var __i = __lib("drishti-values"), compareValues = __i.compareValues, rowFilter = __i.rowFilter, searchWords = __i.searchWords, aggFunc = __i.aggFunc, isBlank = __i.isBlank;
+    var __i = __lib("drishti-data-core"), ColumnTable = __i.ColumnTable, columnBits = __i.columnBits, sortKeyOf = __i.sortKeyOf, BitSet = __i.BitSet, queryable = __i.queryable, runQuery = __i.runQuery, DataWorker = __i.DataWorker, TableStream = __i.TableStream;
     var pivotColumnar = __m["src/drishti_columnar-pivot.js"].pivotColumnar;
     function vectorFor(table, col) {
       if (col.valueGetter || col.restricted) { return null; }
@@ -356,7 +356,7 @@
       create: (o, columns) => new ColumnarRowModel({ columns: columns, treeData: o.treeData, getDataPath: o.getDataPath, table: o.table, frame: o.frame, rows: o.rows, idField: o.idField, getRowId: o.getRowId,
         clientAggregation: o.clientAggregation, groupDefaultExpanded: o.groupDefaultExpanded, groupFooters: o.groupFooters, groupFooterLabel: o.groupFooterLabel, worker: o.worker, workerRows: o.workerRows })
     }, { replace: true });
-    return { "PIVOT_WORKER": PIVOT_WORKER, "ColumnarRowModel": ColumnarRowModel };
+    return { PIVOT_WORKER, ColumnarRowModel };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

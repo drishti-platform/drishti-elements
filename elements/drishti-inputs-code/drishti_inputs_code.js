@@ -214,7 +214,7 @@
       walk(schema, r.value, []);
       return out;
     }
-    return { "jsonMode": jsonMode, "jsonContext": jsonContext, "jsonComplete": jsonComplete, "jsonLint": jsonLint };
+    return { jsonMode, jsonContext, jsonComplete, jsonLint };
   })();
   /* ---- src/drishti_code-modes.js ---- */
   __m["src/drishti_code-modes.js"] = (function () {
@@ -356,7 +356,7 @@
         return out;
       });
     }
-    return { "rachanaMode": rachanaMode, "yamlMode": yamlMode, "scriptMode": scriptMode, "MODES": MODES, "registerMode": registerMode, "modes": modes, "defineModes": defineModes, "MiniStream": MiniStream, "tokens": tokens };
+    return { rachanaMode, yamlMode, scriptMode, MODES, registerMode, modes, defineModes, MiniStream, tokens };
   })();
   /* ---- src/drishti_code-text.js ---- */
   __m["src/drishti_code-text.js"] = (function () {
@@ -433,16 +433,16 @@
       ops.forEach((o) => { if (o.op === 'insert') { s.added++; } else if (o.op === 'delete') { s.removed++; } else { s.same++; } });
       return s;
     }
-    return { "wordAt": wordAt, "completions": completions, "insertText": insertText, "lineDiff": lineDiff, "sideBySide": sideBySide, "diffStats": diffStats };
+    return { wordAt, completions, insertText, lineDiff, sideBySide, diffStats };
   })();
   /* ---- src/drishti_code-editor.js ---- */
   __m["src/drishti_code-editor.js"] = (function () {
-    var staticUrl = __lib("drishti-kernel").staticUrl, loadScript = __lib("drishti-kernel").loadScript, loadStyle = __lib("drishti-kernel").loadStyle, announce = __lib("drishti-kernel").announce, h = __lib("drishti-kernel").h;
-    var modes = __m["src/drishti_code-modes.js"].modes, defineModes = __m["src/drishti_code-modes.js"].defineModes, tokens = __m["src/drishti_code-modes.js"].tokens;
+    var __i = __lib("drishti-kernel"), staticUrl = __i.staticUrl, loadScript = __i.loadScript, loadStyle = __i.loadStyle, announce = __i.announce, h = __i.h;
+    var __i = __m["src/drishti_code-modes.js"], modes = __i.modes, defineModes = __i.defineModes, tokens = __i.tokens;
     var provide = __lib("drishti-kernel").provide;
-    var jsonComplete = __m["src/drishti_code-json.js"].jsonComplete, jsonLint = __m["src/drishti_code-json.js"].jsonLint;
-    var wordAt = __m["src/drishti_code-text.js"].wordAt, completions = __m["src/drishti_code-text.js"].completions, insertText = __m["src/drishti_code-text.js"].insertText, lineDiff = __m["src/drishti_code-text.js"].lineDiff, sideBySide = __m["src/drishti_code-text.js"].sideBySide, diffStats = __m["src/drishti_code-text.js"].diffStats;
-    var InputBase = __lib("drishti-inputs-core").InputBase, Listbox = __lib("drishti-inputs-core").Listbox, Popover = __lib("drishti-inputs-core").Popover, debounce = __lib("drishti-inputs-core").debounce;
+    var __i = __m["src/drishti_code-json.js"], jsonComplete = __i.jsonComplete, jsonLint = __i.jsonLint;
+    var __i = __m["src/drishti_code-text.js"], wordAt = __i.wordAt, completions = __i.completions, insertText = __i.insertText, lineDiff = __i.lineDiff, sideBySide = __i.sideBySide, diffStats = __i.diffStats;
+    var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, Listbox = __i.Listbox, Popover = __i.Popover, debounce = __i.debounce;
     let cmReady = null;
     function oneLine(t) { return String(t || '').replace(/\r?\n/g, ' '); }
     function yamlIndentAfter(before) {
@@ -690,7 +690,7 @@
       stats() { return diffStats(this.ops); }
     }
     provide('inputs.widget', 'CodeEditor', CodeEditor);
-    return { "yamlIndentAfter": yamlIndentAfter, "ensureCodeMirror": ensureCodeMirror, "CodeEditor": CodeEditor, "CodeDiff": CodeDiff };
+    return { yamlIndentAfter, ensureCodeMirror, CodeEditor, CodeDiff };
   })();
   /* ---- src/drishti_code-upgrade.js ---- */
   __m["src/drishti_code-upgrade.js"] = (function () {
@@ -739,13 +739,13 @@
       return Array.prototype.map.call(root.querySelectorAll(SELECTOR), (ta) => upgradeCodeArea(ta));
     }
     const CODE_AREA_SELECTOR = SELECTOR;
-    return { "upgradeCodeArea": upgradeCodeArea, "upgradeCodeAreas": upgradeCodeAreas, "CODE_AREA_SELECTOR": CODE_AREA_SELECTOR };
+    return { upgradeCodeArea, upgradeCodeAreas, CODE_AREA_SELECTOR };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var upgradeCodeAreas = __m["src/drishti_code-upgrade.js"].upgradeCodeAreas, CODE_AREA_SELECTOR = __m["src/drishti_code-upgrade.js"].CODE_AREA_SELECTOR;
-    var registerInputElements = __lib("drishti-inputs-core").registerInputElements, installInputElements = __lib("drishti-inputs-core").installInputElements;
-    var CodeEditor = __m["src/drishti_code-editor.js"].CodeEditor, CodeDiff = __m["src/drishti_code-editor.js"].CodeDiff;
+    var __i = __m["src/drishti_code-upgrade.js"], upgradeCodeAreas = __i.upgradeCodeAreas, CODE_AREA_SELECTOR = __i.CODE_AREA_SELECTOR;
+    var __i = __lib("drishti-inputs-core"), registerInputElements = __i.registerInputElements, installInputElements = __i.installInputElements;
+    var __i = __m["src/drishti_code-editor.js"], CodeEditor = __i.CodeEditor, CodeDiff = __i.CodeDiff;
     const OWN = registerInputElements({ 'drishti-code': CodeEditor, 'drishti-code-diff': CodeDiff }, { always: ['drishti-code'] });
     const watched = new WeakSet();       // the documents whose code areas this library already watches (a pack runs install again for the libraries it holds)
     function install(root) {
@@ -758,7 +758,7 @@
       if (doc.readyState === 'loading') { doc.addEventListener('DOMContentLoaded', go); } else { go(); }
       if (root.MutationObserver) { new root.MutationObserver(() => { if (doc.querySelector(CODE_AREA_SELECTOR)) { go(); } }).observe(doc.documentElement, { childList: true, subtree: true }); }
     }
-    return { "install": install, "rachanaMode": __m["src/drishti_code-modes.js"].rachanaMode, "yamlMode": __m["src/drishti_code-modes.js"].yamlMode, "MODES": __m["src/drishti_code-modes.js"].MODES, "registerMode": __m["src/drishti_code-modes.js"].registerMode, "modes": __m["src/drishti_code-modes.js"].modes, "defineModes": __m["src/drishti_code-modes.js"].defineModes, "MiniStream": __m["src/drishti_code-modes.js"].MiniStream, "tokens": __m["src/drishti_code-modes.js"].tokens, "jsonMode": __m["src/drishti_code-json.js"].jsonMode, "jsonContext": __m["src/drishti_code-json.js"].jsonContext, "jsonComplete": __m["src/drishti_code-json.js"].jsonComplete, "jsonLint": __m["src/drishti_code-json.js"].jsonLint, "wordAt": __m["src/drishti_code-text.js"].wordAt, "completions": __m["src/drishti_code-text.js"].completions, "insertText": __m["src/drishti_code-text.js"].insertText, "lineDiff": __m["src/drishti_code-text.js"].lineDiff, "sideBySide": __m["src/drishti_code-text.js"].sideBySide, "diffStats": __m["src/drishti_code-text.js"].diffStats, "ensureCodeMirror": __m["src/drishti_code-editor.js"].ensureCodeMirror, "yamlIndentAfter": __m["src/drishti_code-editor.js"].yamlIndentAfter, "CodeEditor": __m["src/drishti_code-editor.js"].CodeEditor, "CodeDiff": __m["src/drishti_code-editor.js"].CodeDiff, "upgradeCodeArea": __m["src/drishti_code-upgrade.js"].upgradeCodeArea, "upgradeCodeAreas": __m["src/drishti_code-upgrade.js"].upgradeCodeAreas, "CODE_AREA_SELECTOR": __m["src/drishti_code-upgrade.js"].CODE_AREA_SELECTOR };
+    return { install, "rachanaMode": __m["src/drishti_code-modes.js"].rachanaMode, "yamlMode": __m["src/drishti_code-modes.js"].yamlMode, "MODES": __m["src/drishti_code-modes.js"].MODES, "registerMode": __m["src/drishti_code-modes.js"].registerMode, "modes": __m["src/drishti_code-modes.js"].modes, "defineModes": __m["src/drishti_code-modes.js"].defineModes, "MiniStream": __m["src/drishti_code-modes.js"].MiniStream, "tokens": __m["src/drishti_code-modes.js"].tokens, "jsonMode": __m["src/drishti_code-json.js"].jsonMode, "jsonContext": __m["src/drishti_code-json.js"].jsonContext, "jsonComplete": __m["src/drishti_code-json.js"].jsonComplete, "jsonLint": __m["src/drishti_code-json.js"].jsonLint, "wordAt": __m["src/drishti_code-text.js"].wordAt, "completions": __m["src/drishti_code-text.js"].completions, "insertText": __m["src/drishti_code-text.js"].insertText, "lineDiff": __m["src/drishti_code-text.js"].lineDiff, "sideBySide": __m["src/drishti_code-text.js"].sideBySide, "diffStats": __m["src/drishti_code-text.js"].diffStats, "ensureCodeMirror": __m["src/drishti_code-editor.js"].ensureCodeMirror, "yamlIndentAfter": __m["src/drishti_code-editor.js"].yamlIndentAfter, "CodeEditor": __m["src/drishti_code-editor.js"].CodeEditor, "CodeDiff": __m["src/drishti_code-editor.js"].CodeDiff, "upgradeCodeArea": __m["src/drishti_code-upgrade.js"].upgradeCodeArea, "upgradeCodeAreas": __m["src/drishti_code-upgrade.js"].upgradeCodeAreas, "CODE_AREA_SELECTOR": __m["src/drishti_code-upgrade.js"].CODE_AREA_SELECTOR };
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-code", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

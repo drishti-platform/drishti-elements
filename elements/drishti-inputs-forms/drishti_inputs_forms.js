@@ -72,13 +72,13 @@
       });
       return out;
     }
-    return { "asColumn": asColumn, "typesFit": typesFit, "identityMap": identityMap, "mapProblems": mapProblems };
+    return { asColumn, typesFit, identityMap, mapProblems };
   })();
   /* ---- src/drishti_column-map.js ---- */
   __m["src/drishti_column-map.js"] = (function () {
     var InputBase = __lib("drishti-inputs-core").InputBase;
     var Select = __lib("drishti-inputs-core").Select;
-    var identityMap = __m["src/drishti_column-map-rules.js"].identityMap, mapProblems = __m["src/drishti_column-map-rules.js"].mapProblems, asColumn = __m["src/drishti_column-map-rules.js"].asColumn;
+    var __i = __m["src/drishti_column-map-rules.js"], identityMap = __i.identityMap, mapProblems = __i.mapProblems, asColumn = __i.asColumn;
     class ColumnMap extends InputBase {
       constructor(host, options) {
         super(host, Object.assign({ autoMatch: true, emptyLabel: '(not mapped)' }, options), 'di-colmap');
@@ -150,14 +150,14 @@
       problems() { return mapProblems(this.o, this.value); }
       setColumns(columns) { this.o.columns = columns; this.cols = (columns || []).map(asColumn); this.draw(); }
     }
-    return { "ColumnMap": ColumnMap };
+    return { ColumnMap };
   })();
   /* ---- src/drishti_schema.js ---- */
   __m["src/drishti_schema.js"] = (function () {
-    var formatNumber = __lib("drishti-values").formatNumber, formatDate = __lib("drishti-values").formatDate, isoDate = __lib("drishti-values").isoDate, parseNumberText = __lib("drishti-values").parseNumberText, isMasked = __lib("drishti-values").isMasked;
+    var __i = __lib("drishti-values"), formatNumber = __i.formatNumber, formatDate = __i.formatDate, isoDate = __i.isoDate, parseNumberText = __i.parseNumberText, isMasked = __i.isMasked;
     var isObject = __lib("drishti-kernel").isObject;
-    var parseTime = __lib("drishti-inputs-dates").parseTime, parseDateTime = __lib("drishti-inputs-dates").parseDateTime;
-    var identityMap = __m["src/drishti_column-map-rules.js"].identityMap, mapProblems = __m["src/drishti_column-map-rules.js"].mapProblems;
+    var __i = __lib("drishti-inputs-dates"), parseTime = __i.parseTime, parseDateTime = __i.parseDateTime;
+    var __i = __m["src/drishti_column-map-rules.js"], identityMap = __i.identityMap, mapProblems = __i.mapProblems;
     function words(key) {
       const s = String(key).replace(/[_-]+/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').trim().toLowerCase();
       return s.charAt(0).toUpperCase() + s.slice(1);
@@ -401,15 +401,15 @@
       if (field.type === 'datetime') { const x = parseDateTime(t); return x ? { value: x, error: null } : { value: undefined, error: L + ' must be a date and a time such as 2026-12-31 17:00' }; }
       return { value: t, error: null };
     }
-    return { "words": words, "pathParts": pathParts, "getPath": getPath, "setPath": setPath, "conditionHolds": conditionHolds, "conditionProblems": conditionProblems, "fieldsOf": fieldsOf, "defaults": defaults, "fieldProblem": fieldProblem, "currencyOf": currencyOf, "offeredValues": offeredValues, "validate": validate, "visibleValue": visibleValue, "changes": changes, "parseField": parseField };
+    return { words, pathParts, getPath, setPath, conditionHolds, conditionProblems, fieldsOf, defaults, fieldProblem, currencyOf, offeredValues, validate, visibleValue, changes, parseField };
   })();
   /* ---- src/drishti_form-fields.js ---- */
   __m["src/drishti_form-fields.js"] = (function () {
-    var formatNumber = __lib("drishti-values").formatNumber, isMasked = __lib("drishti-values").isMasked, maskChip = __lib("drishti-values").maskChip;
-    var fieldsOf = __m["src/drishti_schema.js"].fieldsOf, getPath = __m["src/drishti_schema.js"].getPath, parseField = __m["src/drishti_schema.js"].parseField, words = __m["src/drishti_schema.js"].words, currencyOf = __m["src/drishti_schema.js"].currencyOf, offeredValues = __m["src/drishti_schema.js"].offeredValues;
+    var __i = __lib("drishti-values"), formatNumber = __i.formatNumber, isMasked = __i.isMasked, maskChip = __i.maskChip;
+    var __i = __m["src/drishti_schema.js"], fieldsOf = __i.fieldsOf, getPath = __i.getPath, parseField = __i.parseField, words = __i.words, currencyOf = __i.currencyOf, offeredValues = __i.offeredValues;
     var DatePicker = __lib("drishti-inputs-dates").DatePicker;
     var DateRangePicker = __lib("drishti-inputs-dates").DateRangePicker;
-    var TimePicker = __lib("drishti-inputs-dates").TimePicker, DateTimePicker = __lib("drishti-inputs-dates").DateTimePicker;
+    var __i = __lib("drishti-inputs-dates"), TimePicker = __i.TimePicker, DateTimePicker = __i.DateTimePicker;
     var MultiSelect = __lib("drishti-inputs-core").MultiSelect;
     var Combobox = __lib("drishti-inputs-core").Combobox;
     var TreePicker = __lib("drishti-inputs-core").TreePicker;
@@ -665,17 +665,17 @@
       const vals = Array.isArray(value) ? value : typeof value === 'object' ? [value.from ? value.from + '..' + (value.to || '') : ''] : [value === true ? (fs.nameValue !== undefined ? fs.nameValue : 'true') : value];
       vals.forEach((x) => { const i = doc.createElement('input'); i.type = 'hidden'; i.name = fs.name; i.value = String(x); part.names.appendChild(i); });
     }
-    return { "defineWidget": defineWidget, "defaultWidget": defaultWidget, "applyHook": applyHook, "drawField": drawField, "writeNames": writeNames };
+    return { defineWidget, defaultWidget, applyHook, drawField, writeNames };
   })();
   /* ---- src/drishti_form.js ---- */
   __m["src/drishti_form.js"] = (function () {
     var announce = __lib("drishti-kernel").announce;
     var isMasked = __lib("drishti-values").isMasked;
-    var fieldsOf = __m["src/drishti_schema.js"].fieldsOf, defaults = __m["src/drishti_schema.js"].defaults, getPath = __m["src/drishti_schema.js"].getPath, setPath = __m["src/drishti_schema.js"].setPath, conditionHolds = __m["src/drishti_schema.js"].conditionHolds, conditionProblems = __m["src/drishti_schema.js"].conditionProblems, validate = __m["src/drishti_schema.js"].validate, visibleValue = __m["src/drishti_schema.js"].visibleValue, changes = __m["src/drishti_schema.js"].changes, currencyOf = __m["src/drishti_schema.js"].currencyOf, offeredValues = __m["src/drishti_schema.js"].offeredValues;
-    var InputBase = __lib("drishti-inputs-core").InputBase, uid = __lib("drishti-inputs-core").uid;
+    var __i = __m["src/drishti_schema.js"], fieldsOf = __i.fieldsOf, defaults = __i.defaults, getPath = __i.getPath, setPath = __i.setPath, conditionHolds = __i.conditionHolds, conditionProblems = __i.conditionProblems, validate = __i.validate, visibleValue = __i.visibleValue, changes = __i.changes, currencyOf = __i.currencyOf, offeredValues = __i.offeredValues;
+    var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, uid = __i.uid;
     var Combobox = __lib("drishti-inputs-core").Combobox;
     var button = __lib("drishti-inputs-core").button;
-    var drawField = __m["src/drishti_form-fields.js"].drawField, defaultWidget = __m["src/drishti_form-fields.js"].defaultWidget, writeNames = __m["src/drishti_form-fields.js"].writeNames;
+    var __i = __m["src/drishti_form-fields.js"], drawField = __i.drawField, defaultWidget = __i.defaultWidget, writeNames = __i.writeNames;
     class Form extends InputBase {
       constructor(host, options) {
         super(host, options, 'di-form');
@@ -965,7 +965,7 @@
       showErrors(errors) { this.server = Object.assign({}, errors); Object.keys(errors).forEach((p) => this.touched.add(p)); this.refresh(); }
     }
     function CSS_ESCAPE(s) { return String(s).replace(/([^\w-])/g, '\\$1'); }
-    return { "Form": Form };
+    return { Form };
   })();
   /* ---- src/drishti_form-host.js ---- */
   __m["src/drishti_form-host.js"] = (function () {
@@ -996,7 +996,7 @@
       if (!root || !root.querySelectorAll) { return []; }
       return Array.from(root.querySelectorAll(FORM_HOST_SELECTOR)).map((h) => formOf(h)).filter(Boolean);
     }
-    return { "FORM_HOST_SELECTOR": FORM_HOST_SELECTOR, "formOf": formOf, "upgradeForms": upgradeForms };
+    return { FORM_HOST_SELECTOR, formOf, upgradeForms };
   })();
   /* ---- src/drishti_guarded-action.js ---- */
   __m["src/drishti_guarded-action.js"] = (function () {
@@ -1133,13 +1133,13 @@
       if (!o.host && typeof document !== 'undefined') { o.document = document; }
       return new GuardedAction(o).answer();
     }
-    return { "GuardedAction": GuardedAction, "guardedAction": guardedAction };
+    return { GuardedAction, guardedAction };
   })();
   /* ---- src/drishti_native.js ---- */
   __m["src/drishti_native.js"] = (function () {
     var HolidayCalendar = __lib("drishti-inputs-dates").HolidayCalendar;
     var DatePicker = __lib("drishti-inputs-dates").DatePicker;
-    var TimePicker = __lib("drishti-inputs-dates").TimePicker, DateTimePicker = __lib("drishti-inputs-dates").DateTimePicker;
+    var __i = __lib("drishti-inputs-dates"), TimePicker = __i.TimePicker, DateTimePicker = __i.DateTimePicker;
     var MultiSelect = __lib("drishti-inputs-core").MultiSelect;
     var upgradeForms = __m["src/drishti_form-host.js"].upgradeForms;
     function labelOf(input, fallback) {
@@ -1268,16 +1268,16 @@
       });
       return out;
     }
-    return { "upgradeDateInput": upgradeDateInput, "upgradeTimeInput": upgradeTimeInput, "upgradeDateTimeInput": upgradeDateTimeInput, "upgradeCheckboxes": upgradeCheckboxes, "upgradeFields": upgradeFields };
+    return { upgradeDateInput, upgradeTimeInput, upgradeDateTimeInput, upgradeCheckboxes, upgradeFields };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var registerInputElements = __lib("drishti-inputs-core").registerInputElements, installInputElements = __lib("drishti-inputs-core").installInputElements;
+    var __i = __lib("drishti-inputs-core"), registerInputElements = __i.registerInputElements, installInputElements = __i.installInputElements;
     var Form = __m["src/drishti_form.js"].Form;
     var ColumnMap = __m["src/drishti_column-map.js"].ColumnMap;
     const OWN = registerInputElements({ 'drishti-form': Form, 'drishti-column-map': ColumnMap });
     function install(root) { installInputElements(root, OWN); }
-    return { "install": install, "ColumnMap": __m["src/drishti_column-map.js"].ColumnMap, "identityMap": __m["src/drishti_column-map-rules.js"].identityMap, "mapProblems": __m["src/drishti_column-map-rules.js"].mapProblems, "typesFit": __m["src/drishti_column-map-rules.js"].typesFit, "words": __m["src/drishti_schema.js"].words, "pathParts": __m["src/drishti_schema.js"].pathParts, "getPath": __m["src/drishti_schema.js"].getPath, "setPath": __m["src/drishti_schema.js"].setPath, "conditionHolds": __m["src/drishti_schema.js"].conditionHolds, "conditionProblems": __m["src/drishti_schema.js"].conditionProblems, "fieldsOf": __m["src/drishti_schema.js"].fieldsOf, "defaults": __m["src/drishti_schema.js"].defaults, "fieldProblem": __m["src/drishti_schema.js"].fieldProblem, "validate": __m["src/drishti_schema.js"].validate, "visibleValue": __m["src/drishti_schema.js"].visibleValue, "changes": __m["src/drishti_schema.js"].changes, "parseField": __m["src/drishti_schema.js"].parseField, "currencyOf": __m["src/drishti_schema.js"].currencyOf, "offeredValues": __m["src/drishti_schema.js"].offeredValues, "Form": __m["src/drishti_form.js"].Form, "GuardedAction": __m["src/drishti_guarded-action.js"].GuardedAction, "guardedAction": __m["src/drishti_guarded-action.js"].guardedAction, "FORM_HOST_SELECTOR": __m["src/drishti_form-host.js"].FORM_HOST_SELECTOR, "formOf": __m["src/drishti_form-host.js"].formOf, "upgradeForms": __m["src/drishti_form-host.js"].upgradeForms, "defineWidget": __m["src/drishti_form-fields.js"].defineWidget, "defaultWidget": __m["src/drishti_form-fields.js"].defaultWidget, "applyHook": __m["src/drishti_form-fields.js"].applyHook, "upgradeDateInput": __m["src/drishti_native.js"].upgradeDateInput, "upgradeTimeInput": __m["src/drishti_native.js"].upgradeTimeInput, "upgradeDateTimeInput": __m["src/drishti_native.js"].upgradeDateTimeInput, "upgradeCheckboxes": __m["src/drishti_native.js"].upgradeCheckboxes, "upgradeFields": __m["src/drishti_native.js"].upgradeFields };
+    return { install, "ColumnMap": __m["src/drishti_column-map.js"].ColumnMap, "identityMap": __m["src/drishti_column-map-rules.js"].identityMap, "mapProblems": __m["src/drishti_column-map-rules.js"].mapProblems, "typesFit": __m["src/drishti_column-map-rules.js"].typesFit, "words": __m["src/drishti_schema.js"].words, "pathParts": __m["src/drishti_schema.js"].pathParts, "getPath": __m["src/drishti_schema.js"].getPath, "setPath": __m["src/drishti_schema.js"].setPath, "conditionHolds": __m["src/drishti_schema.js"].conditionHolds, "conditionProblems": __m["src/drishti_schema.js"].conditionProblems, "fieldsOf": __m["src/drishti_schema.js"].fieldsOf, "defaults": __m["src/drishti_schema.js"].defaults, "fieldProblem": __m["src/drishti_schema.js"].fieldProblem, "validate": __m["src/drishti_schema.js"].validate, "visibleValue": __m["src/drishti_schema.js"].visibleValue, "changes": __m["src/drishti_schema.js"].changes, "parseField": __m["src/drishti_schema.js"].parseField, "currencyOf": __m["src/drishti_schema.js"].currencyOf, "offeredValues": __m["src/drishti_schema.js"].offeredValues, "Form": __m["src/drishti_form.js"].Form, "GuardedAction": __m["src/drishti_guarded-action.js"].GuardedAction, "guardedAction": __m["src/drishti_guarded-action.js"].guardedAction, "FORM_HOST_SELECTOR": __m["src/drishti_form-host.js"].FORM_HOST_SELECTOR, "formOf": __m["src/drishti_form-host.js"].formOf, "upgradeForms": __m["src/drishti_form-host.js"].upgradeForms, "defineWidget": __m["src/drishti_form-fields.js"].defineWidget, "defaultWidget": __m["src/drishti_form-fields.js"].defaultWidget, "applyHook": __m["src/drishti_form-fields.js"].applyHook, "upgradeDateInput": __m["src/drishti_native.js"].upgradeDateInput, "upgradeTimeInput": __m["src/drishti_native.js"].upgradeTimeInput, "upgradeDateTimeInput": __m["src/drishti_native.js"].upgradeDateTimeInput, "upgradeCheckboxes": __m["src/drishti_native.js"].upgradeCheckboxes, "upgradeFields": __m["src/drishti_native.js"].upgradeFields };
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-forms", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

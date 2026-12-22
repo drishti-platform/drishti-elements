@@ -18,7 +18,7 @@
 
 The grid's optional tools, moved out of the view: find in the grid, the batch editing bar, the set filter panel and the advanced filter builder; a lazy part the grid asks for the first time each is used
 
-Bundle `elements/drishti-grid-tools/drishti_grid_tools.js`, global `Drishti.elements.grid_tools`, declarations `elements/drishti-grid-tools/drishti-grid-tools.d.ts`; layer 3, stability stable, since 4.0.0, bundle 36,299 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-tools/drishti_grid_tools.js`, global `Drishti.elements.grid_tools`, declarations `elements/drishti-grid-tools/drishti-grid-tools.d.ts`; layer 3, stability stable, since 4.0.0, bundle 35,713 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

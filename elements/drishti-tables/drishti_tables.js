@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_doc-behave.js ---- */
   __m["src/drishti_doc-behave.js"] = (function () {
-    var textSortKey = __lib("drishti-values").textSortKey, compareTextKeys = __lib("drishti-values").compareTextKeys;
+    var __i = __lib("drishti-values"), textSortKey = __i.textSortKey, compareTextKeys = __i.compareTextKeys;
     function pageInfo(total, page, size) {
       const pages = Math.max(1, Math.ceil(total / size)), p = Math.max(0, Math.min(page, pages - 1));
       const first = p * size, last = Math.min(total, first + size);
@@ -142,7 +142,7 @@
       scope.querySelectorAll('.drill').forEach(drillDown);
       if (o.tables !== false && o.sort !== false) { scope.querySelectorAll('table.tbl:not(.tbl-tree):not(.dr-tbl):not(.pivot)').forEach((t) => sortable(t, o)); }
     }
-    return { "pageInfo": pageInfo, "enhanceDocTables": enhanceDocTables };
+    return { pageInfo, enhanceDocTables };
   })();
   /* ---- src/drishti_doc-select.js ---- */
   __m["src/drishti_doc-select.js"] = (function () {
@@ -209,11 +209,11 @@
       sync(false);
       return api;
     }
-    return { "rowSelection": rowSelection };
+    return { rowSelection };
   })();
   /* ---- src/drishti_doc-console.js ---- */
   __m["src/drishti_doc-console.js"] = (function () {
-    var textSortKey = __lib("drishti-values").textSortKey, compareTextKeys = __lib("drishti-values").compareTextKeys;
+    var __i = __lib("drishti-values"), textSortKey = __i.textSortKey, compareTextKeys = __i.compareTextKeys;
     var rowSelection = __m["src/drishti_doc-select.js"].rowSelection;
     var selectElement = __lib("drishti-inputs-core").selectElement;
     var SIZES = [25, 50, 100, 250];
@@ -565,11 +565,11 @@
       mo.observe(root === document ? document.body : root, { childList: true, subtree: true });
       return { scan: scan, dispose: function () { mo.disconnect(); root.removeEventListener('drishti:table-fit', onFit); root.removeEventListener('keydown', onClearKey); CF.close(); unwatchFit(); if (fitTimer) { clearTimeout(fitTimer); } } };
     }
-    return { "consoleTables": consoleTables };
+    return { consoleTables };
   })();
   /* ---- src/drishti_doc-table.js ---- */
   __m["src/drishti_doc-table.js"] = (function () {
-    var h = __lib("drishti-kernel").h, endpoint = __lib("drishti-kernel").endpoint;
+    var __i = __lib("drishti-kernel"), h = __i.h, endpoint = __i.endpoint;
     var roundHalfUp = __lib("drishti-values").roundHalfUp;
     var str = __lib("drishti-kernel").asText;
     const defTone = (c) => (c && c.tone ? ' t-' + c.tone : '');
@@ -711,7 +711,7 @@
         e('tbody', null, rows.map((r, ri) => e('tr', null, r.map((c, i) => (i === 0 ? e('th', { scope: 'row' }, head0(c, ri)) : td(c))))))));
       return o.details === false ? wrap : e('details', { class: 'xchart-data' }, e('summary', null, o.summary || 'Data'), wrap);
     }
-    return { "docTable": docTable, "docPivotable": docPivotable, "docDrill": docDrill, "heatBucket": heatBucket, "docPivot": docPivot, "docPlainTable": docPlainTable };
+    return { docTable, docPivotable, docDrill, heatBucket, docPivot, docPlainTable };
   })();
   /* ---- src/drishti_plain-render.js ---- */
   __m["src/drishti_plain-render.js"] = (function () {
@@ -740,7 +740,7 @@
         '</tr></thead><tbody>' + w.cells.map((r, i) => '<tr aria-rowindex="' + (w.first + i + 2) + '">' + r.map((t) => '<td role="gridcell">' + esc(t) + '</td>').join('') + '</tr>').join('') +
         '</tbody></table>';
     }
-    return { "renderWindow": renderWindow, "renderText": renderText, "renderHtml": renderHtml };
+    return { renderWindow, renderText, renderHtml };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {

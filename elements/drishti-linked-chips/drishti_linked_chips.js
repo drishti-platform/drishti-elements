@@ -37,8 +37,8 @@
   var __m = {};
   /* ---- src/drishti_chips.js ---- */
   __m["src/drishti_chips.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, kernelAnnounce = __lib("drishti-kernel").announce;
-    var fieldLabel = __lib("drishti-linked").fieldLabel, fieldsOf = __lib("drishti-linked").fieldsOf;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, kernelAnnounce = __i.announce;
+    var __i = __lib("drishti-linked"), fieldLabel = __i.fieldLabel, fieldsOf = __i.fieldsOf;
     const GLYPH = { filter: '▽', highlight: '◈', mixed: '◧' };
     const WORD = { filter: 'filter', highlight: 'highlight', mixed: 'mixed' };
     const EFFECT = { filtered: ['▽', 'Filtered'], highlighted: ['◈', 'Highlighted'], 'not-filtered': ['∅', 'Not filtered (no such field)'], refused: ['⛔', 'Refused (restricted field)'], 'left-out': ['–', 'Left out'], own: ['●', 'This panel (shows its own band)'] };
@@ -233,11 +233,11 @@
         this.el.remove();
       }
     }
-    return { "describeContext": describeContext, "ChipStrip": ChipStrip };
+    return { describeContext, ChipStrip };
   })();
   /* ---- src/drishti_panel-state.js ---- */
   __m["src/drishti_panel-state.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
     var describeContext = __m["src/drishti_chips.js"].describeContext;
     var fieldLabel = __lib("drishti-linked").fieldLabel;
     class PanelState {
@@ -292,7 +292,7 @@
       }
       dispose() { this.badge.remove(); this.tag.remove(); this.zero.remove(); }
     }
-    return { "PanelState": PanelState };
+    return { PanelState };
   })();
   /* ---- src/drishti_chips-entry.js ---- */
   __m["src/drishti_chips-entry.js"] = (function () {

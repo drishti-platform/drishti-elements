@@ -37,15 +37,15 @@
   var __m = {};
   /* ---- src/drishti_pages-icons.js ---- */
   __m["src/drishti_pages-icons.js"] = (function () {
-    var need = __lib("drishti-kernel").need, loaded = __lib("drishti-kernel").loaded;
+    var __i = __lib("drishti-kernel"), need = __i.need, loaded = __i.loaded;
     function icon(slot, name, ctx) {
       (ctx && typeof ctx.library === 'function' ? ctx.part('icons') : need('views.part', 'icons').then((lib) => loaded(lib))).then((I) => I.icon(slot, name), () => slot.remove());
     }
-    return { "icon": icon };
+    return { icon };
   })();
   /* ---- src/drishti_pages-links.js ---- */
   __m["src/drishti_pages-links.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
     function routeLink(ctx, ref, content, o) {
       o = o || {};
       const doc = ctx.doc, href = ctx.routeHref(ref), attrs = { 'aria-label': o.label || null, 'data-route': ref && ref.route ? ref.route : null };
@@ -56,12 +56,12 @@
       }
       return buttonEl(doc, { cls: 'dv-link dv-link-button ' + (o.cls || ''), attrs: attrs, on: { click: () => ctx.route(ref) } }, [content]);
     }
-    return { "routeLink": routeLink };
+    return { routeLink };
   })();
   /* ---- src/drishti_pages-alert.js ---- */
   __m["src/drishti_pages-alert.js"] = (function () {
     var h = __lib("drishti-kernel").h;
-    var say = __lib("drishti-views-core").say, toneClass = __lib("drishti-views-core").toneClass, drawActions = __lib("drishti-views-core").drawActions;
+    var __i = __lib("drishti-views-core"), say = __i.say, toneClass = __i.toneClass, drawActions = __i.drawActions;
     var icon = __m["src/drishti_pages-icons.js"].icon;
     var routeLink = __m["src/drishti_pages-links.js"].routeLink;
     const TONE_ICON = { bad: 'alert-circle', warn: 'alert-triangle', accent: 'info', muted: 'clock', ok: 'check-circle' };
@@ -110,7 +110,7 @@
       el.setAttribute('data-drawn', '');
       return { dispose() { el.remove(); } };
     }
-    return { "alertEl": alertEl, "bannerEls": bannerEls, "alertKind": alertKind };
+    return { alertEl, bannerEls, alertKind };
   })();
   /* ---- src/drishti_pages-group.js ---- */
   __m["src/drishti_pages-group.js"] = (function () {
@@ -141,13 +141,13 @@
       body.appendChild(box);
       return { dispose() { frames.forEach((f) => f.dispose()); box.remove(); } };
     }
-    return { "groupKind": groupKind };
+    return { groupKind };
   })();
   /* ---- src/drishti_pages-prose.js ---- */
   __m["src/drishti_pages-prose.js"] = (function () {
     var h = __lib("drishti-kernel").h;
     var formatCount = __lib("drishti-values").formatCount;
-    var say = __lib("drishti-views-core").say, safeHref = __lib("drishti-views-core").safeHref;
+    var __i = __lib("drishti-views-core"), say = __i.say, safeHref = __i.safeHref;
     var routeLink = __m["src/drishti_pages-links.js"].routeLink;
     var list = __lib("drishti-kernel").asList;
     const LINK_OK = /^(?:https?:|mailto:|#)/i;
@@ -246,12 +246,12 @@
       body.appendChild(fig);
       return { dispose() { fig.remove(); } };
     }
-    return { "imageEl": imageEl, "proseKind": proseKind, "imageKind": imageKind };
+    return { imageEl, proseKind, imageKind };
   })();
   /* ---- src/drishti_pages-rows.js ---- */
   __m["src/drishti_pages-rows.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl;
-    var say = __lib("drishti-views-core").say, iconInto = __lib("drishti-views-core").iconInto, disabledWords = __lib("drishti-views-core").disabledWords;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-views-core"), say = __i.say, iconInto = __i.iconInto, disabledWords = __i.disabledWords;
     function rowActions(ctx, panelId, td, actions) {
       const doc = ctx.doc, past = !!(ctx.readOnly && ctx.readOnly());
       const wrap = h(doc, 'span', { cls: 'dv-ra-set', attrs: { role: 'group', 'aria-label': say(ctx.messages, 'rowActions') } });
@@ -269,7 +269,7 @@
       });
       if (wrap.firstChild) { td.appendChild(wrap); }
     }
-    return { "rowActions": rowActions };
+    return { rowActions };
   })();
   /* ---- src/drishti_pages-submit.js ---- */
   __m["src/drishti_pages-submit.js"] = (function () {
@@ -292,7 +292,7 @@
         ids.forEach((id) => ctl.ui.get(id).wrap.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.localName === 'input') { e.preventDefault(); applyPicks(ctl, b); } }));
       });
     }
-    return { "applyPicks": applyPicks, "submitBar": submitBar };
+    return { applyPicks, submitBar };
   })();
   /* ---- src/drishti_pages-words.js ---- */
   __m["src/drishti_pages-words.js"] = (function () {
@@ -308,15 +308,15 @@
       staleWithin: ', and it expects some within {within}',
       staleEnd: '. What you see may be out of date.'
     });
-    return { "PAGES_WORDS": PAGES_WORDS };
+    return { PAGES_WORDS };
   })();
   /* ---- src/drishti_pages.js ---- */
   __m["src/drishti_pages.js"] = (function () {
     var PAGES_WORDS = __m["src/drishti_pages-words.js"].PAGES_WORDS;
     var icon = __m["src/drishti_pages-icons.js"].icon;
-    var alertKind = __m["src/drishti_pages-alert.js"].alertKind, alertEl = __m["src/drishti_pages-alert.js"].alertEl, bannerEls = __m["src/drishti_pages-alert.js"].bannerEls;
+    var __i = __m["src/drishti_pages-alert.js"], alertKind = __i.alertKind, alertEl = __i.alertEl, bannerEls = __i.bannerEls;
     var groupKind = __m["src/drishti_pages-group.js"].groupKind;
-    var proseKind = __m["src/drishti_pages-prose.js"].proseKind, imageKind = __m["src/drishti_pages-prose.js"].imageKind;
+    var __i = __m["src/drishti_pages-prose.js"], proseKind = __i.proseKind, imageKind = __i.imageKind;
     var rowActions = __m["src/drishti_pages-rows.js"].rowActions;
     var submitBar = __m["src/drishti_pages-submit.js"].submitBar;
     var provide = __lib("drishti-kernel").provide;
@@ -329,7 +329,7 @@
       return f(body, panel, ctx);
     }
     provide('views.part', 'pages', 'drishti-views-pages');
-    return { "PAGES_WORDS": PAGES_WORDS, "icon": icon, "alertEl": alertEl, "bannerEls": bannerEls, "rowActions": rowActions, "submitBar": submitBar, "PAGES_PART": PAGES_PART, "PAGE_KINDS": PAGE_KINDS, "paint": paint };
+    return { PAGES_WORDS, icon, alertEl, bannerEls, rowActions, submitBar, PAGES_PART, PAGE_KINDS, paint };
   })();
   return Object.freeze(Object.assign({ library: "drishti-views-pages", version: "4.2.0" }, __m["src/drishti_pages.js"]));
 });

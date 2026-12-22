@@ -80,11 +80,11 @@
       });
       return out;
     }
-    return { "NOT_AVAILABLE": NOT_AVAILABLE, "OTHER_FAMILY": OTHER_FAMILY, "FIRST_FAMILIES": FIRST_FAMILIES, "familyOf": familyOf, "matchesText": matchesText, "groupByFamily": groupByFamily, "moduleWord": moduleWord, "switchRefusal": switchRefusal, "switcherSections": switcherSections };
+    return { NOT_AVAILABLE, OTHER_FAMILY, FIRST_FAMILIES, familyOf, matchesText, groupByFamily, moduleWord, switchRefusal, switcherSections };
   })();
   /* ---- src/drishti_first-run.js ---- */
   __m["src/drishti_first-run.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, safeUrl = __lib("drishti-kernel").safeUrl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, safeUrl = __i.safeUrl;
     var NOT_AVAILABLE = __m["src/drishti_module-model.js"].NOT_AVAILABLE;
     function guidedSetup(doc, o) {
       const items = o.steps.map((s, i) => {
@@ -120,12 +120,12 @@
         h(doc, 'h2', { text: o.title }), h(doc, 'p', { text: o.body }),
         h(doc, 'p', { cls: 'drishti-emptyshell-actions' }, (o.actions || []).filter((a) => safeUrl(a.href)).map((a) => h(doc, 'a', { cls: 'drishti-btn' + (a.primary ? ' drishti-primary' : ''), attrs: { href: a.href }, text: a.label })))]);
     }
-    return { "guidedSetup": guidedSetup, "firstRunChecklist": firstRunChecklist, "emptyShell": emptyShell };
+    return { guidedSetup, firstRunChecklist, emptyShell };
   })();
   /* ---- src/drishti_module-switcher.js ---- */
   __m["src/drishti_module-switcher.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, announce = __lib("drishti-kernel").announce;
-    var switcherSections = __m["src/drishti_module-model.js"].switcherSections, moduleWord = __m["src/drishti_module-model.js"].moduleWord;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce;
+    var __i = __m["src/drishti_module-model.js"], switcherSections = __i.switcherSections, moduleWord = __i.moduleWord;
     let serial = 0;
     const within = (root, node) => { for (let n = node; n; n = n.parentNode) { if (n === root) { return true; } } return false; };
     class ModuleSwitcher {
@@ -231,12 +231,12 @@
       doc.addEventListener('keydown', on);
       return () => doc.removeEventListener('keydown', on);
     }
-    return { "ModuleSwitcher": ModuleSwitcher, "bindSwitcherKey": bindSwitcherKey };
+    return { ModuleSwitcher, bindSwitcherKey };
   })();
   /* ---- src/drishti_module-cards.js ---- */
   __m["src/drishti_module-cards.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, safeUrl = __lib("drishti-kernel").safeUrl, announce = __lib("drishti-kernel").announce;
-    var groupByFamily = __m["src/drishti_module-model.js"].groupByFamily, moduleWord = __m["src/drishti_module-model.js"].moduleWord, switchRefusal = __m["src/drishti_module-model.js"].switchRefusal, familyOf = __m["src/drishti_module-model.js"].familyOf, matchesText = __m["src/drishti_module-model.js"].matchesText;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, safeUrl = __i.safeUrl, announce = __i.announce;
+    var __i = __m["src/drishti_module-model.js"], groupByFamily = __i.groupByFamily, moduleWord = __i.moduleWord, switchRefusal = __i.switchRefusal, familyOf = __i.familyOf, matchesText = __i.matchesText;
     class ModuleCards {
       constructor(doc, o) {
         this.doc = doc;
@@ -319,11 +319,11 @@
         }
       }
     }
-    return { "ModuleCards": ModuleCards };
+    return { ModuleCards };
   })();
   /* ---- src/drishti_module-admin.js ---- */
   __m["src/drishti_module-admin.js"] = (function () {
-    var h = __lib("drishti-kernel").h, buttonEl = __lib("drishti-kernel").buttonEl, rovingTabindex = __lib("drishti-kernel").rovingTabindex, announce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, rovingTabindex = __i.rovingTabindex, announce = __i.announce;
     var NOT_AVAILABLE = __m["src/drishti_module-model.js"].NOT_AVAILABLE;
     let serial = 0;
     function unavailableState(doc, o) {
@@ -439,21 +439,21 @@
         h(doc, 'span', { cls: 'drishti-nodestrip-sum', text: o.summary || (nodes.length ? agree + ' of ' + nodes.length + (nodes.length === 1 ? ' node agrees on the set' : ' nodes agree on the set') : 'No node reported') }),
         h(doc, 'ul', { cls: 'drishti-nodestrip-list', attrs: { 'aria-label': 'Nodes' } }, chips)]);
     }
-    return { "unavailableState": unavailableState, "ModuleTabs": ModuleTabs, "ModuleDrawer": ModuleDrawer, "nodeStrip": nodeStrip };
+    return { unavailableState, ModuleTabs, ModuleDrawer, nodeStrip };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var ModuleSwitcher = __m["src/drishti_module-switcher.js"].ModuleSwitcher, bindSwitcherKey = __m["src/drishti_module-switcher.js"].bindSwitcherKey;
+    var __i = __m["src/drishti_module-switcher.js"], ModuleSwitcher = __i.ModuleSwitcher, bindSwitcherKey = __i.bindSwitcherKey;
     var ModuleCards = __m["src/drishti_module-cards.js"].ModuleCards;
-    var ModuleTabs = __m["src/drishti_module-admin.js"].ModuleTabs, ModuleDrawer = __m["src/drishti_module-admin.js"].ModuleDrawer, nodeStrip = __m["src/drishti_module-admin.js"].nodeStrip, unavailableState = __m["src/drishti_module-admin.js"].unavailableState;
-    var guidedSetup = __m["src/drishti_first-run.js"].guidedSetup, firstRunChecklist = __m["src/drishti_first-run.js"].firstRunChecklist, emptyShell = __m["src/drishti_first-run.js"].emptyShell;
-    var NOT_AVAILABLE = __m["src/drishti_module-model.js"].NOT_AVAILABLE, familyOf = __m["src/drishti_module-model.js"].familyOf, matchesText = __m["src/drishti_module-model.js"].matchesText, groupByFamily = __m["src/drishti_module-model.js"].groupByFamily, moduleWord = __m["src/drishti_module-model.js"].moduleWord, switchRefusal = __m["src/drishti_module-model.js"].switchRefusal, switcherSections = __m["src/drishti_module-model.js"].switcherSections;
+    var __i = __m["src/drishti_module-admin.js"], ModuleTabs = __i.ModuleTabs, ModuleDrawer = __i.ModuleDrawer, nodeStrip = __i.nodeStrip, unavailableState = __i.unavailableState;
+    var __i = __m["src/drishti_first-run.js"], guidedSetup = __i.guidedSetup, firstRunChecklist = __i.firstRunChecklist, emptyShell = __i.emptyShell;
+    var __i = __m["src/drishti_module-model.js"], NOT_AVAILABLE = __i.NOT_AVAILABLE, familyOf = __i.familyOf, matchesText = __i.matchesText, groupByFamily = __i.groupByFamily, moduleWord = __i.moduleWord, switchRefusal = __i.switchRefusal, switcherSections = __i.switcherSections;
     function install(root) {
       const D = root.Drishti = root.Drishti || {};
       D.Modules = { NOT_AVAILABLE, familyOf, matchesText, groupByFamily, moduleWord, switchRefusal, switcherSections, ModuleSwitcher, bindSwitcherKey, ModuleCards,
         ModuleTabs, ModuleDrawer, nodeStrip, unavailableState, guidedSetup, firstRunChecklist, emptyShell };
     }
-    return { "install": install, "NOT_AVAILABLE": __m["src/drishti_module-model.js"].NOT_AVAILABLE, "familyOf": __m["src/drishti_module-model.js"].familyOf, "matchesText": __m["src/drishti_module-model.js"].matchesText, "groupByFamily": __m["src/drishti_module-model.js"].groupByFamily, "moduleWord": __m["src/drishti_module-model.js"].moduleWord, "switchRefusal": __m["src/drishti_module-model.js"].switchRefusal, "switcherSections": __m["src/drishti_module-model.js"].switcherSections, "ModuleSwitcher": __m["src/drishti_module-switcher.js"].ModuleSwitcher, "bindSwitcherKey": __m["src/drishti_module-switcher.js"].bindSwitcherKey, "ModuleCards": __m["src/drishti_module-cards.js"].ModuleCards, "ModuleTabs": __m["src/drishti_module-admin.js"].ModuleTabs, "ModuleDrawer": __m["src/drishti_module-admin.js"].ModuleDrawer, "nodeStrip": __m["src/drishti_module-admin.js"].nodeStrip, "unavailableState": __m["src/drishti_module-admin.js"].unavailableState, "guidedSetup": __m["src/drishti_first-run.js"].guidedSetup, "firstRunChecklist": __m["src/drishti_first-run.js"].firstRunChecklist, "emptyShell": __m["src/drishti_first-run.js"].emptyShell };
+    return { install, "NOT_AVAILABLE": __m["src/drishti_module-model.js"].NOT_AVAILABLE, "familyOf": __m["src/drishti_module-model.js"].familyOf, "matchesText": __m["src/drishti_module-model.js"].matchesText, "groupByFamily": __m["src/drishti_module-model.js"].groupByFamily, "moduleWord": __m["src/drishti_module-model.js"].moduleWord, "switchRefusal": __m["src/drishti_module-model.js"].switchRefusal, "switcherSections": __m["src/drishti_module-model.js"].switcherSections, "ModuleSwitcher": __m["src/drishti_module-switcher.js"].ModuleSwitcher, "bindSwitcherKey": __m["src/drishti_module-switcher.js"].bindSwitcherKey, "ModuleCards": __m["src/drishti_module-cards.js"].ModuleCards, "ModuleTabs": __m["src/drishti_module-admin.js"].ModuleTabs, "ModuleDrawer": __m["src/drishti_module-admin.js"].ModuleDrawer, "nodeStrip": __m["src/drishti_module-admin.js"].nodeStrip, "unavailableState": __m["src/drishti_module-admin.js"].unavailableState, "guidedSetup": __m["src/drishti_first-run.js"].guidedSetup, "firstRunChecklist": __m["src/drishti_first-run.js"].firstRunChecklist, "emptyShell": __m["src/drishti_first-run.js"].emptyShell };
   })();
   return Object.freeze(Object.assign({ library: "drishti-modules", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

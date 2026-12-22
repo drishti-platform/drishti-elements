@@ -37,10 +37,10 @@
   var __m = {};
   /* ---- src/drishti_filter-bar.js ---- */
   __m["src/drishti_filter-bar.js"] = (function () {
-    var sharedBus = __lib("drishti-kernel").bus, filterTopic = __lib("drishti-kernel").filterTopic, announce = __lib("drishti-kernel").announce;
-    var filterWords = __lib("drishti-values").filterWords, formatDateRange = __lib("drishti-values").formatDateRange, parseNumberText = __lib("drishti-values").parseNumberText;
-    var DATE_PRESETS = __lib("drishti-inputs-dates").DATE_PRESETS, resolvePreset = __lib("drishti-inputs-dates").resolvePreset, parseDateInput = __lib("drishti-inputs-dates").parseDateInput, calendar = __lib("drishti-inputs-dates").calendar;
-    var InputBase = __lib("drishti-inputs-core").InputBase, Popover = __lib("drishti-inputs-core").Popover, Listbox = __lib("drishti-inputs-core").Listbox, normalizeOptions = __lib("drishti-inputs-core").normalizeOptions, searchOptions = __lib("drishti-inputs-core").searchOptions, uid = __lib("drishti-inputs-core").uid;
+    var __i = __lib("drishti-kernel"), sharedBus = __i.bus, filterTopic = __i.filterTopic, announce = __i.announce;
+    var __i = __lib("drishti-values"), filterWords = __i.filterWords, formatDateRange = __i.formatDateRange, parseNumberText = __i.parseNumberText;
+    var __i = __lib("drishti-inputs-dates"), DATE_PRESETS = __i.DATE_PRESETS, resolvePreset = __i.resolvePreset, parseDateInput = __i.parseDateInput, calendar = __i.calendar;
+    var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, Popover = __i.Popover, Listbox = __i.Listbox, normalizeOptions = __i.normalizeOptions, searchOptions = __i.searchOptions, uid = __i.uid;
     var Select = __lib("drishti-inputs-core").Select;
     const OPS = { number: [['gt', '>'], ['gte', '≥'], ['lt', '<'], ['lte', '≤'], ['equals', '='], ['notEquals', '≠'], ['between', 'between']],
       text: [['contains', 'contains'], ['notContains', 'does not contain'], ['equals', 'is'], ['notEquals', 'is not'], ['startsWith', 'starts with'], ['endsWith', 'ends with']],
@@ -208,7 +208,7 @@
       getValue() { return this.state.payload(); }
       setValue(v) { this.state.model = Object.assign({}, v && v.model); this.state.quickFilter = (v && v.quickFilter) || ''; if (this.quickEl) { this.quickEl.value = this.state.quickFilter; } this.changed(); }
     }
-    return { "FilterModelBar": FilterModelBar, "FilterBar": FilterBar };
+    return { FilterModelBar, FilterBar };
   })();
   /* ---- src/drishti_what-if.js ---- */
   __m["src/drishti_what-if.js"] = (function () {
@@ -282,7 +282,7 @@
       setValue(v) { this.set(v, false); }
       destroy() { this.win.clearTimeout(this.timer); this.seq++; super.destroy(); }
     }
-    return { "WhatIf": WhatIf };
+    return { WhatIf };
   })();
   /* ---- src/drishti_query-builder.js ---- */
   __m["src/drishti_query-builder.js"] = (function () {
@@ -363,15 +363,15 @@
       getText() { return queryText(this.conds); }
       setValue(v) { this.conds = (typeof v === 'string' ? parseQuery(v, this.o.fields) : v).map((c) => Object.assign({}, c)); this.draw(); }
     }
-    return { "QUERY_OPS": QUERY_OPS, "queryText": queryText, "parseQuery": parseQuery, "QueryBuilder": QueryBuilder };
+    return { QUERY_OPS, queryText, parseQuery, QueryBuilder };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var registerInputElements = __lib("drishti-inputs-core").registerInputElements, installInputElements = __lib("drishti-inputs-core").installInputElements;
+    var __i = __lib("drishti-inputs-core"), registerInputElements = __i.registerInputElements, installInputElements = __i.installInputElements;
     var FilterBar = __m["src/drishti_filter-bar.js"].FilterBar;
     const OWN = registerInputElements({ 'drishti-filter-bar': FilterBar });
     function install(root) { installInputElements(root, OWN); }
-    return { "install": install, "WhatIf": __m["src/drishti_what-if.js"].WhatIf, "QUERY_OPS": __m["src/drishti_query-builder.js"].QUERY_OPS, "queryText": __m["src/drishti_query-builder.js"].queryText, "parseQuery": __m["src/drishti_query-builder.js"].parseQuery, "QueryBuilder": __m["src/drishti_query-builder.js"].QueryBuilder, "FilterModelBar": __m["src/drishti_filter-bar.js"].FilterModelBar, "FilterBar": __m["src/drishti_filter-bar.js"].FilterBar };
+    return { install, "WhatIf": __m["src/drishti_what-if.js"].WhatIf, "QUERY_OPS": __m["src/drishti_query-builder.js"].QUERY_OPS, "queryText": __m["src/drishti_query-builder.js"].queryText, "parseQuery": __m["src/drishti_query-builder.js"].parseQuery, "QueryBuilder": __m["src/drishti_query-builder.js"].QueryBuilder, "FilterModelBar": __m["src/drishti_filter-bar.js"].FilterModelBar, "FilterBar": __m["src/drishti_filter-bar.js"].FilterBar };
   })();
   return Object.freeze(Object.assign({ library: "drishti-inputs-filters", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });

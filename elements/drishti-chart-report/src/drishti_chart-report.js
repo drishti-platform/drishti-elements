@@ -212,10 +212,12 @@ export function mountReport(host, built, spec, env) {
   }
   chart.on('click', (p) => {
     const m = markOf(p), ev = p.event && p.event.event;
-    if (m && state.marks.pick && state.marks.pick(m, p)) { return; }              // a map that opens a country's regions on a click (pick: true when that was all)
+    // a map that opens a country's regions on a click (pick: true when that was all)
+    if (m && state.marks.pick && state.marks.pick(m, p)) { return; }
     openMark(m, ev ? ev.clientX : 0, ev ? ev.clientY : 0);
   });
-  if (env.interactive && chart.engine && chart.engine.getZr) {                      // a bar thinner than a pixel: a click beside it counts (nothing drawn changes)
+  // a bar thinner than a pixel: a click beside it counts (nothing drawn changes)
+  if (env.interactive && chart.engine && chart.engine.getZr) {
     chart.engine.getZr().on('click', (e) => {
       if (e.target || !state.marks.items.length) { return; }
       const i = nearBar(chart.engine, option, e.offsetX, e.offsetY), m = i >= 0 ? state.marks.items[i] : null, ev = e.event;
@@ -239,7 +241,8 @@ export function mountReport(host, built, spec, env) {
     } else if (e.key === 'Escape') { cursor = -1; }
   });
   const brushed = env.interactive && env.onBrush ? reportBrush(spec, option, marks, env) : null;
-  if (brushed) {                                                                     // linked brushing: what a drag selects is the report's
+  // linked brushing: what a drag selects is the report's
+  if (brushed) {
     box.__clearBrush = rangeBrush(chart.engine, () => true, env.t['accent-soft'] || 'rgba(127,127,127,0.18)', (a, b) => { const sel = brushed(a, b); if (sel) { env.onBrush(sel); } });
   }
   const handle = { dispose() { chart.dispose(); }, resize() { chart.resize(); } };
@@ -605,7 +608,8 @@ export function tableChartOption(model, settings, t, o) {
       : Object.assign({ type: 'category', name: model.xLabel, data: model.x }, ax, { axisLabel: Object.assign({}, ax.axisLabel, { hideOverlap: true }) });
   const yAxis = right ? [valueAxis('left'), valueAxis('right')] : [valueAxis('left')];
   if (model.horizontal) { base.xAxis = yAxis[0]; base.yAxis = Object.assign(xAxis, { inverse: true }); } else {
-    base.xAxis = Object.assign(xAxis, { nameLocation: 'middle', nameGap: 28 });          // the X's name under its labels, clear of a right axis
+    // the X's name under its labels, clear of a right axis
+    base.xAxis = Object.assign(xAxis, { nameLocation: 'middle', nameGap: 28 });
     base.yAxis = yAxis;
   }
   base.grid = { left: model.horizontal ? 140 : 56, right: right ? 56 : 20, top: model.series.length > 1 ? 40 : 28, bottom: model.horizontal ? 40 : 48, containLabel: true };

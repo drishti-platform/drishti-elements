@@ -37,9 +37,9 @@
   var __m = {};
   /* ---- src/drishti_inspector.js ---- */
   __m["src/drishti_inspector.js"] = (function () {
-    var h = __lib("drishti-kernel").h, rovingTabindex = __lib("drishti-kernel").rovingTabindex, load = __lib("drishti-kernel").load, openDrawer = __lib("drishti-kernel").openDrawer, isPattern = __lib("drishti-kernel").isPattern, provide = __lib("drishti-kernel").provide;
+    var __i = __lib("drishti-kernel"), h = __i.h, rovingTabindex = __i.rovingTabindex, load = __i.load, openDrawer = __i.openDrawer, isPattern = __i.isPattern, provide = __i.provide;
     var renderExplain = __lib("drishti-visual").renderExplain;
-    var matches = __lib("drishti-events-core").matches, safeMatch = __lib("drishti-events-core").safeMatch;
+    var __i = __lib("drishti-events-core"), matches = __i.matches, safeMatch = __i.safeMatch;
     const INSPECTOR_TABS = Object.freeze(['messages', 'subscriptions', 'connection', 'queue', 'why']);
     const TAB_TITLES = { messages: 'Messages', subscriptions: 'Subscriptions', connection: 'Connection', queue: 'Queue', why: 'Why' };
     function clock(ms) {
@@ -269,7 +269,7 @@
     }
     function inspectorCommand(events) { return { id: 'events.inspect', title: 'Open the events inspector', run: () => openInspector(events) }; }
     provide('events.part', 'inspector', 'drishti-events-inspector');
-    return { "INSPECTOR_TABS": INSPECTOR_TABS, "outcomeOf": outcomeOf, "messageRows": messageRows, "subscriptionRows": subscriptionRows, "queueRows": queueRows, "connectionView": connectionView, "Inspector": Inspector, "openInspector": openInspector, "inspectorCommand": inspectorCommand };
+    return { INSPECTOR_TABS, outcomeOf, messageRows, subscriptionRows, queueRows, connectionView, Inspector, openInspector, inspectorCommand };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
