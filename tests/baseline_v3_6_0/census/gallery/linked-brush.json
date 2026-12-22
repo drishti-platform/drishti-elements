@@ -224,7 +224,7 @@
   }
  },
  "gallery:linked-brush:docs:changelog": {
-  "box": "d2ae762f58a8cf8334b0d6d5a0d7ec0badaec1e8c7436dfdd82885e14164a161",
+  "box": "8536a375cb54d15ab115a54da48130898bb2804930384c560247969ca16e62d3",
   "classes": {
    "di": 1,
    "di-btn-bare": 119,
@@ -266,7 +266,7 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "911ce1c6fc2db09651fb95e9745350f6a446191d5fc9b0ca99c392b2e549ca6e",
+  "dom": "44689d7787bd9ed494a18a5ca839d1e8c72b922274fdb0406d88a748cee93867",
   "nodes": 533,
   "style": "183f4eef3101772de2b28f39a5d6709d6fb2de669754e8a2291132699a7e5087",
   "tags": {

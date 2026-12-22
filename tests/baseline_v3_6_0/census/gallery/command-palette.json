@@ -151,7 +151,7 @@
   }
  },
  "gallery:command-palette:docs:changelog": {
-  "box": "2490712c61f48d44f2cb2ce97f06068c221b07f177d31ce3640fcdc957f1a1a7",
+  "box": "dd4f7fdd22e28a00409e6f0dc383decfafc6634d33286e29ddf52ff1465335e8",
   "classes": {
    "di": 1,
    "di-btn-bare": 119,
@@ -194,7 +194,7 @@
    "gx-train": 1,
    "gx-ver": 26
   },
-  "dom": "40ff21ef0b2fe74d1a60decabebf7ae34d7f1d6fc6da8cd636943d286298b926",
+  "dom": "53dd320e1b7da19bf8b093c6d1df19c40ab0243f78264704de163a88a178782e",
   "nodes": 612,
   "style": "04f882a2ef18db261171a28ab714b904fd899b5fc402f8152e0db492abd3193c",
   "tags": {
