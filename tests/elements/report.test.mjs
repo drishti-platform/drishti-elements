@@ -21,6 +21,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../../elements/drishti-chart-report/src/drishti_index.js';
+import { nearBar } from '../../elements/drishti-chart-report/src/drishti_chart-report-hit.js';
 import { registerMaskReasons, clearMaskReasons } from '../../elements/drishti-values/src/drishti_index.js';
 
 const T = { ink: '#111111', muted: '#777777', border: '#dddddd', surface: '#ffffff', 'surface-2': '#f4f4f4', link: '#1f5fbf', pos: '#2e8b57', neg: '#c62828', mono: 'monospace',
@@ -196,4 +197,23 @@ test('a masked measure reads "Restricted (<word>)" in a mark\'s words and in the
   const tip = b.option.tooltip.formatter([{ name: 'FX', seriesName: 'pnl', value: null }, { name: 'FX', seriesName: 'var', value: 3 }]);
   assert.equal(tip, 'FX\npnl: Restricted (desk)\nvar: 3');
   clearMaskReasons();
+});
+
+test('a masked category name is drawn as the mask, as tables and exports show it, never as a dash', () => {
+  registerMaskReasons({ desk: 'your desk may not see this' });
+  const b = R.reportOption({ id: 'v', type: 'column', wells: { axis: ['name'], values: ['pnl'] } }, answer(['name', 'pnl'], [[null, 10]], { masked: ['name'], maskReasons: { name: 'desk' } }), env());
+  assert.deepEqual(b.option.xAxis.data, ['Restricted (desk)']);
+  const open = R.reportOption({ id: 'v', type: 'column', wells: { axis: ['name'], values: ['pnl'] } }, answer(['name', 'pnl'], [[null, 10]]), env());
+  assert.deepEqual(open.option.xAxis.data, ['–'], 'an empty name that is not masked keeps its dash');
+  clearMaskReasons();
+});
+
+test('a bar thinner than a pixel is hit by a click beside it; a click far from it is not; the drawn bar is unchanged', () => {
+  const option = { xAxis: { type: 'category', data: ['a', 'b', 'c'] }, yAxis: { type: 'value' }, series: [{ type: 'bar', data: [5, 0.001, -3] }] };
+  const engine = { convertFromPixel: (f, px) => px / 100 - 0.5, convertToPixel: (f, v) => ('xAxisIndex' in f ? 50 + v * 100 : 200 - v * 10) };      // category i is centred at 50 + 100 i
+  assert.equal(nearBar(engine, option, 152, 197), 1, 'two pixels beside the thin bar of b, at its height');
+  assert.equal(nearBar(engine, option, 152, 100), -1, 'far above a bar that is only 0.001 high');
+  assert.equal(nearBar(engine, option, 80, 197), -1, 'between two bars');
+  assert.equal(nearBar(engine, option, 50, 160), 0, 'the tall bar still answers');
+  assert.equal(option.series[0].barMinWidth, undefined, 'nothing drawn was changed');
 });
