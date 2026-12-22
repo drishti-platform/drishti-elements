@@ -39,7 +39,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-chart-panels`](api/drishti-chart-panels.md) | 3 | 32,820 | The painter's charts: panelOption and PanelCharts | `kernel`, `values`, `visual` |
 | [`drishti-chart-kinds`](api/drishti-chart-kinds.md) | 4 | 38,152 | Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar | `kernel`, `chart-core` |
 | [`drishti-chart-map`](api/drishti-chart-map.md) | 4 | 8,686 | The map panel of the painter's charts (a lazy part) | `kernel`, `chart-panels` |
-| [`drishti-chart-report`](api/drishti-chart-report.md) | 4 | 84,724 | A report page's charts, drawn from the server's answers (loaded on demand) | `kernel`, `values`, `chart-core` |
+| [`drishti-chart-report`](api/drishti-chart-report.md) | 4 | 87,238 | A report page's charts, drawn from the server's answers (loaded on demand) | `kernel`, `values`, `chart-core` |
 | [`drishti-chart-vega`](api/drishti-chart-vega.md) | 4 | 20,281 | Vega-Lite translated into the chart spec | `values`, `chart-core` |
 | [`drishti-chart-maps`](api/drishti-chart-maps.md) | 5 | 37,362 | The chart's map kind and MapView (ranking and table modes) | `kernel`, `values`, `inputs-core`, `chart-core`, `maps` |
 
@@ -114,7 +114,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-linked`](api/drishti-linked.md) | 3 | 67,843 | The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views) | `kernel`, `values`, `data-core` |
+| [`drishti-linked`](api/drishti-linked.md) | 3 | 68,126 | The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views) | `kernel`, `values`, `data-core` |
 | [`drishti-linked-brush`](api/drishti-linked-brush.md) | 4 | 31,919 | Brushing of linked panels (a lazy part of drishti-linked) | `kernel`, `linked` |
 | [`drishti-linked-chips`](api/drishti-linked-chips.md) | 4 | 22,534 | Chip strip and panel badges of linked pages (a lazy part of drishti-linked) | `kernel`, `linked` |
 | [`drishti-linked-live`](api/drishti-linked-live.md) | 4 | 20,245 | Live-delta adapter, incremental live chart, frame consumers and link state of linked pages (a lazy part of drishti-linked) | `kernel`, `linked` |

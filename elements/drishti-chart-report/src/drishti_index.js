@@ -18,3 +18,4 @@
    draws report visuals loads it beside drishti-chart-core; load('drishti-chart-report') still does. */
 export * from './drishti_chart-report.js';
 export { PANEL_REPORT_TYPES, viaReport, panelVisual, panelOption, drawPanel } from './drishti_chart-report-panel.js';
+export { nearBar } from './drishti_chart-report-hit.js';

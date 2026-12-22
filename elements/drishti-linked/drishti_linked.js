@@ -509,9 +509,11 @@
       }
       reask(entry) {
         let n = 0;
-        this._seq++;
         this._panels.forEach((p, id) => { if (p.entry === entry && (p.ask || (p.view && p.view.mode === 'windowed'))) { this._pending.add(id); n++; } });
-        if (n) { this._arm(); }
+        if (!n) { return 0; }
+        if (this._inflight.size) { this._reaskWait = true; return n; }
+        this._seq++;
+        this._arm();
         return n;
       }
       _abort() { if (this._ac) { this._ac.abort(); this._stats.aborted++; this._ac = null; } }
@@ -549,6 +551,7 @@
         const done = job.catch((err) => { this._stats.failed = (this._stats.failed || 0) + 1; this.lastError = err; }).then(() => {
           this._inflight.delete(done);
           asked.forEach((id) => this._askFns.slice().forEach((fn) => fn(id, false)));
+          if (this._reaskWait && !this._inflight.size && !this._disposed) { this._reaskWait = false; this._seq++; this._arm(); return; }
           if (!this._inflight.size && this._timer === null && !this._pending.size) { this._settled(); }
         });
         this._inflight.add(done);
@@ -605,6 +608,7 @@
         if (p.onAnswer) { p.onAnswer(a, { entry: p.entry, filter: f.filter, highlight: f.highlight, skipped: f.skipped, asOf: at, brush: seq }); }
       }
       dispose() {
+        this._disposed = true; this._reaskWait = false;
         this._abort();
         if (this._timer !== null) { this._cancel(this._timer); this._timer = null; }
         if (this._offClock) { this._offClock(); this._offClock = null; }

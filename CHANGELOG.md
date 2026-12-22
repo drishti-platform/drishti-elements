@@ -23,7 +23,7 @@ Each release lists what changed, by library. One version for every library: the 
 
 - **drishti-chart-report: a masked name is drawn as the mask, not as a dash.** A chart's category that the reader may not see now reads "Restricted (<reason>)", the same as tables and exports do. A name that is simply empty keeps its dash.
 
-- **drishti-chart-report: a bar thinner than a pixel can be clicked.** A click within 5 pixels of such a bar, at its height, opens the bar's menu as a click on it does. Nothing drawn changes.
+- **drishti-chart-report: a bar thinner than a pixel can be clicked.** A click within 5 pixels of such a bar, at its height, opens the bar's menu as a click on it does. Nothing drawn changes. The hit test is public as `nearBar(engine, option, x, y, slop)`, for a host that draws its own bar charts.
 
 ## 4.2.0 (2026-12-17)
 

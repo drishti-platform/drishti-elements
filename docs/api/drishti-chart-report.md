@@ -18,7 +18,7 @@
 
 A report page's visuals: the charts of a report drawn from the server's answers, the map visual, the sparkline under a card's figure, the option charts a host gives, and the option of Chart any table. Loaded on demand
 
-Bundle `elements/drishti-chart-report/drishti_chart_report.js`, global `Drishti.elements.chart_report`, declarations `elements/drishti-chart-report/drishti-chart-report.d.ts`; layer 4, stability stable, since 3.7.0, bundle 84,724 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-chart-report/drishti_chart_report.js`, global `Drishti.elements.chart_report`, declarations `elements/drishti-chart-report/drishti-chart-report.d.ts`; layer 4, stability stable, since 3.7.0, bundle 87,238 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -477,6 +477,22 @@ Draws a chart panel in the host (the chart, or its note): the same mount a repor
 | `[o]` | `{id: string, title: string}` |  |
 
 Returns `{dispose: function(): void, resize: function(): void}\|null`.
+
+## drishti_chart-report-hit.js
+
+### `nearBar(engine, option, x, y, slop)`
+
+The index of the bar (the category) within `slop` pixels of a point, or -1.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `engine` | `{convertFromPixel: function(Object, *): *, convertToPixel: function(Object, *): *}` |  |
+| `option` | `Object` | the drawn option (bar series on a category axis) |
+| `x` | `number` |  |
+| `y` | `number` |  |
+| `[slop]` | `number` | pixels each side of the bar |
+
+Returns `number`.
 
 ## Types of drishti-chart-report
 

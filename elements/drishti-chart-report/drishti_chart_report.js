@@ -35,6 +35,36 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (__lib) {
   'use strict';
   var __m = {};
+  /* ---- src/drishti_chart-report-hit.js ---- */
+  __m["src/drishti_chart-report-hit.js"] = (function () {
+    function nearBar(engine, option, x, y, slop) {
+      const bars = ((option && option.series) || []).filter((s) => s && s.type === 'bar');
+      if (!bars.length) { return -1; }
+      const pad = slop === undefined ? 5 : slop;
+      const horizontal = !Array.isArray(option.xAxis) && option.yAxis && !Array.isArray(option.yAxis) && option.yAxis.type === 'category';
+      const cat = horizontal ? 'yAxisIndex' : 'xAxisIndex', val = horizontal ? 'xAxisIndex' : 'yAxisIndex', at = horizontal ? y : x, along = horizontal ? x : y;
+      const ci = engine.convertFromPixel({ [cat]: 0 }, at);
+      const i = Math.round(Array.isArray(ci) ? ci[0] : ci);
+      const n = Math.max.apply(null, bars.map((s) => (s.data || []).length));
+      if (!(i >= 0 && i < n)) { return -1; }
+      const centre = engine.convertToPixel({ [cat]: 0 }, i);
+      if (Math.abs((Array.isArray(centre) ? centre[0] : centre) - at) > pad) { return -1; }
+      let lo = 0, hi = 0;                                                              // the bar's extent in data units (stacks add up)
+      const stacked = {};
+      bars.forEach((s) => {
+        const d = s.data[i], v = Number(d && typeof d === 'object' && 'value' in d ? d.value : d);
+        if (!Number.isFinite(v)) { return; }
+        const k = s.stack || ('#' + Math.random());
+        stacked[k] = (stacked[k] || 0) + v;
+        lo = Math.min(lo, stacked[k], v); hi = Math.max(hi, stacked[k], v);
+      });
+      if (lo === 0 && hi === 0) { return -1; }
+      const p = (v) => { const r = engine.convertToPixel({ [val]: 0 }, v); return Array.isArray(r) ? r[0] : r; };
+      const a = p(lo), b = p(hi);
+      return along >= Math.min(a, b) - pad && along <= Math.max(a, b) + pad ? i : -1;
+    }
+    return { "nearBar": nearBar };
+  })();
   /* ---- src/drishti_chart-report-kinds.js ---- */
   __m["src/drishti_chart-report-kinds.js"] = (function () {
     var maskText = __lib("drishti-values").maskText, restrictedValue = __lib("drishti-values").restrictedValue;
@@ -124,7 +154,7 @@
       const ai = tb.at(axis);
       const cats = [], labels = [];
       const seen = new Map();
-      tb.rows.forEach((r) => { const k = String(r[ai]); if (!seen.has(k)) { seen.set(k, cats.length); cats.push(r[ai]); labels.push(r[ai] == null ? '–' : tb.isMasked(axis) ? tb.restricted(axis) : String(r[ai])); } });
+      tb.rows.forEach((r) => { const k = String(r[ai]); if (!seen.has(k)) { seen.set(k, cats.length); cats.push(r[ai]); labels.push(tb.isMasked(axis) ? tb.restricted(axis) : r[ai] == null ? '–' : String(r[ai])); } });
       const series = [];
       if (legend && tb.at(legend) >= 0) {
         const li = tb.at(legend), mi = tb.at(measures[0]);
@@ -632,6 +662,7 @@
   __m["src/drishti_chart-report.js"] = (function () {
     var finite = __lib("drishti-kernel").isFiniteNumber;
     var rangeBrush = __lib("drishti-chart-core").rangeBrush;
+    var nearBar = __m["src/drishti_chart-report-hit.js"].nearBar;
     var reportOption = __m["src/drishti_chart-report-kinds.js"].reportOption, reportBrush = __m["src/drishti_chart-report-kinds.js"].reportBrush, reportBase = __m["src/drishti_chart-report-kinds.js"].reportBase, reportTable = __m["src/drishti_chart-report-kinds.js"].reportTable, sparklineOption = __m["src/drishti_chart-report-kinds.js"].sparklineOption, REPORT_NO_DATA = __m["src/drishti_chart-report-kinds.js"].REPORT_NO_DATA;
     const CLASSES = { chart: 'dc-report', empty: 'dc-report-empty', live: 'dc-sr-only', crumb: 'dc-map-crumb', up: 'dc-map-up', here: 'dc-map-here', note: 'dc-map-note' };
     const engineOf = (o) => (o && o.echarts) || (typeof window !== 'undefined' ? window.echarts : null);
@@ -732,6 +763,13 @@
         if (m && state.marks.pick && state.marks.pick(m, p)) { return; }              // a map that opens a country's regions on a click (pick: true when that was all)
         openMark(m, ev ? ev.clientX : 0, ev ? ev.clientY : 0);
       });
+      if (env.interactive && chart.engine && chart.engine.getZr) {                      // a bar thinner than a pixel: a click beside it counts (nothing drawn changes)
+        chart.engine.getZr().on('click', (e) => {
+          if (e.target || !state.marks.items.length) { return; }
+          const i = nearBar(chart.engine, option, e.offsetX, e.offsetY), m = i >= 0 ? state.marks.items[i] : null, ev = e.event;
+          if (m) { openMark(m, ev ? ev.clientX : 0, ev ? ev.clientY : 0); }
+        });
+      }
       box.addEventListener('keydown', (e) => {
         const items = state.marks.items;
         if (!env.interactive || !items.length) { return; }
@@ -1139,7 +1177,7 @@
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return Object.assign({}, __m["src/drishti_chart-report.js"], { "PANEL_REPORT_TYPES": __m["src/drishti_chart-report-panel.js"].PANEL_REPORT_TYPES, "viaReport": __m["src/drishti_chart-report-panel.js"].viaReport, "panelVisual": __m["src/drishti_chart-report-panel.js"].panelVisual, "panelOption": __m["src/drishti_chart-report-panel.js"].panelOption, "drawPanel": __m["src/drishti_chart-report-panel.js"].drawPanel });
+    return Object.assign({}, __m["src/drishti_chart-report.js"], { "PANEL_REPORT_TYPES": __m["src/drishti_chart-report-panel.js"].PANEL_REPORT_TYPES, "viaReport": __m["src/drishti_chart-report-panel.js"].viaReport, "panelVisual": __m["src/drishti_chart-report-panel.js"].panelVisual, "panelOption": __m["src/drishti_chart-report-panel.js"].panelOption, "drawPanel": __m["src/drishti_chart-report-panel.js"].drawPanel, "nearBar": __m["src/drishti_chart-report-hit.js"].nearBar });
   })();
   return Object.freeze(Object.assign({ library: "drishti-chart-report", version: "4.2.0" }, __m["src/drishti_index.js"]));
 });
