@@ -38,6 +38,9 @@ A major release because a library is removed; nothing else breaks.
   guard test fails on any product name listed in `config/names-not-used.txt`; released changelog sections keep their words, and the
   gallery's changelog tab leaves out a released entry that holds such a name.
 
+- **Every library imports without a browser.** Each entry module and part imports under Node with no window and no document, so a
+  server-side render, a bundler or a test runner may import Elements; a test keeps it so. `docs/USING.md` says what still needs the page.
+
 ## 4.2.1 (unreleased)
 
 - **Smaller bundles.** A bundle names each export and each imported module once, and the report charts' notes are no longer carried in the

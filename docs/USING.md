@@ -320,6 +320,12 @@ tests run under `default-src 'self'; script-src 'self'; style-src 'self'; img-sr
 
 **Trusted Types.** A page may add `require-trusted-types-for 'script'; trusted-types drishti-elements`. Every place the libraries turn text into markup (a toast's `html`, the "more" toast, a chart tooltip's string) goes through one policy, `drishti-elements` (`trustedHtml` in `drishti-kernel`); a host that wants its own sanitizer sets it with `useHtmlSanitizer(fn)`. A guard test reads the sources: no sink without the policy, and no `eval` or `new Function`.
 
+## Without a browser: server-side rendering and build tools
+
+Every library's entry module, and every part's, imports under Node with no `window` and no `document` and leaves neither behind
+(`tests/elements/import-without-browser.test.mjs`), so a server-side render, a bundler or a test runner may import them. Drawing needs a
+browser: a component is made in the page (after hydration in a server-rendered application), not on the server.
+
 ## More
 
 - [API.md](API.md): the reference of every library, generated from the typed JSDoc (and the `.d.ts` files).
