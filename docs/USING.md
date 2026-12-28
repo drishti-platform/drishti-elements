@@ -326,10 +326,17 @@ Every library's entry module, and every part's, imports under Node with no `wind
 (`tests/elements/import-without-browser.test.mjs`), so a server-side render, a bundler or a test runner may import them. Drawing needs a
 browser: a component is made in the page (after hydration in a server-rendered application), not on the server.
 
+## The web components
+
+[WEB_COMPONENTS.md](WEB_COMPONENTS.md) is the contract of every custom element (generated from the code): the attributes it watches and
+reads, its properties and events, whether it has a shadow root, slots, `::part` names or form association. The release tree carries the same
+list as `custom-elements.json` (a Custom Elements Manifest, schema 2.1.0) for editors and documentation tools.
+
 ## More
 
 - [API.md](API.md): the reference of every library, generated from the typed JSDoc (and the `.d.ts` files).
 - [DESIGN.md](DESIGN.md): how the libraries are built and the rules they keep.
+- [WEB_COMPONENTS.md](WEB_COMPONENTS.md): the contract of every custom element.
 - [CONTRACTS.md](CONTRACTS.md): the shapes a host's server answers in.
 - [TUTORIALS.md](TUTORIALS.md): four hands-on tutorials with commands.
 - [../README.md](../README.md): the documentation map.

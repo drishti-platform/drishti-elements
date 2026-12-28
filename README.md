@@ -185,6 +185,7 @@ Each document has one job. Every other fact has one home and is linked, not repe
 | [docs/USING.md](docs/USING.md) | installing the release tree, a first page, picking libraries, packing two files, module mode, renaming the libraries of an existing page, theming, connecting to a server, integrity and CSP |
 | [docs/VIEWS.md](docs/VIEWS.md) | the painter: paint a ViewModel, `<elements-view>`, live frames, datasets, the builders, the handle, options and events, states, what a view may do, maps, the page chrome (the Shell and the icon library), heading levels, table tools and the link hooks |
 | [docs/EVENTS.md](docs/EVENTS.md) | drishti-events: topics, publish and subscribe, a server, tabs, the inspector, a persistent queue |
+| [docs/WEB_COMPONENTS.md](docs/WEB_COMPONENTS.md) | the custom elements: watched and read attributes, properties, events, shadow root, slots, `::part`, form association (generated from the code; `custom-elements.json` in the release tree) |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | the shapes a host's server answers in: errors, live sets, data capabilities, Explain, pivots, the ViewModel and its live stream, the events protocol |
 | [docs/TUTORIALS.md](docs/TUTORIALS.md) | four hands-on tutorials with commands: the gallery, a grid and a whole screen, events, a two-file pack |
 | [docs/DESIGN.md](docs/DESIGN.md) | the libraries, their layers and the rules every library keeps; how the events library keeps its promises; how the painter is built |

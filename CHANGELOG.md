@@ -40,6 +40,7 @@ A major release because a library is removed; nothing else breaks.
 
 - **Every library imports without a browser.** Each entry module and part imports under Node with no window and no document, so a
   server-side render, a bundler or a test runner may import Elements; a test keeps it so. `docs/USING.md` says what still needs the page.
+- **The web-component contract.** `docs/WEB_COMPONENTS.md` states, for each of the 39 custom elements, the attributes it watches and reads, its properties, methods and events, its shadow root, slots, `::part` names and form association. It is generated from the code (`tools/elements/custom_elements.py`), and the release tree and the packs carry the same list as `custom-elements.json` (a Custom Elements Manifest, schema 2.1.0).
 
 ## 4.2.1 (unreleased)
 

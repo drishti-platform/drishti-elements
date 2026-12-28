@@ -414,3 +414,22 @@ def test_every_library_has_an_api_page():
     libs_page = (dist.ROOT / "docs" / "LIBRARIES.md").read_text(encoding="utf-8")
     for lib in ALL:
         assert f"](api/{lib}.md)" in index and f"](api/{lib}.md)" in libs_page, lib
+
+
+def test_the_release_carries_the_custom_elements_manifest_read_from_the_code(built):
+    """custom-elements.json at the root of the tree (schema 2.1.0): one module per library entry, one declaration per custom element the
+    libraries define, each with its tag, attributes, events and its export as a definition; docs/WEB_COMPONENTS.md lists the same tags."""
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    cem = json.loads(files["custom-elements.json"])
+    assert cem["schemaVersion"] == "2.1.0" and cem["package"]["version"] == TRAIN.version
+    decls = [d for m in cem["modules"] for d in m["declarations"]]
+    tags = {d["tagName"] for d in decls}
+    assert len(decls) == len(tags) >= 39
+    assert {"elements-view", "drishti-spans-compare", "drishti-turn", "drishti-select", "drishti-form", "drishti-inert"} <= tags
+    for m in cem["modules"]:
+        assert m["path"] in files, m["path"]
+        assert {e["name"] for e in m["exports"]} == {d["tagName"] for d in m["declarations"]}
+    compare = next(d for d in decls if d["tagName"] == "drishti-spans-compare")
+    assert {a["name"] for a in compare["attributes"]} >= {"changes-only", "density"} and {"name": "drishti:ready"} in compare["events"]
+    page = (dist.ROOT / "docs" / "WEB_COMPONENTS.md").read_text(encoding="utf-8")
+    assert all(f"#### `<{t}>`" in page for t in tags)

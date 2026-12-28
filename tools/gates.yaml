@@ -16,6 +16,8 @@ generators:
     run: python3 tools/views/gen.py --check
   - name: api-docs
     run: python3 tools/docs/elements_api.py --check
+  - name: web-components
+    run: python3 tools/elements/custom_elements.py --check
 commit:
   - name: guard-sutra-levels
     run: guard sutra-levels
