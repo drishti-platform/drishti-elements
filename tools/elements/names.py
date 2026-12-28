@@ -33,9 +33,9 @@ def rules_text(root: Path) -> str:
     return f.read_text(encoding="utf-8") if f.is_file() else ""
 
 
-def rules(text: str) -> tuple[re.Pattern | None, list[str], list[str]]:
-    """(the pattern of every name, the allowed path prefixes, the allowed line texts) of a list."""
-    pats, allow, allow_line = [], [], []
+def rules(text: str) -> tuple[re.Pattern | None, re.Pattern | None, list[str], list[str]]:
+    """(the pattern of every name, a quick lower-case bytes pattern for a first look at a file, the allowed path prefixes, the allowed line texts)."""
+    pats, quick, allow, allow_line = [], [], [], []
     for raw in text.splitlines():
         line = raw.split("  #")[0].strip()
         if not line or line.startswith("#"):
@@ -45,9 +45,13 @@ def rules(text: str) -> tuple[re.Pattern | None, list[str], list[str]]:
         elif line.startswith("allow-line:"):
             allow_line.append(line[len("allow-line:"):].strip())
         else:
-            body = r"[\s_-]?".join(re.escape(w) for w in re.split(r"[\s_-]+", line))
+            words = re.split(r"[\s_-]+", line)
+            quick.append(b"[ _-]?".join(re.escape(w.lower().encode("utf-8")) for w in words))
+            body = r"[\s_-]?".join(re.escape(w) for w in words)
             pats.append(r"(?:(?<![A-Za-z0-9])|(?<=[a-z0-9])(?=[A-Z]))(?i:" + body + r")(?![a-z0-9])")
-    return (re.compile("|".join(pats)) if pats else None), allow, allow_line
+    if not pats:
+        return None, None, allow, allow_line
+    return re.compile("|".join(pats)), re.compile(b"|".join(quick)), allow, allow_line   # quick: a first look at a whole file, lower-cased bytes
 
 
 def holds_a_name(text: str, rules_of: str) -> bool:
@@ -57,7 +61,7 @@ def holds_a_name(text: str, rules_of: str) -> bool:
 
 def found(files: dict[str, bytes], rules_of: str) -> list[str]:
     """``path:line: name`` for every listed name in the files' names and texts (files: path -> bytes)."""
-    pattern, allow, allow_line = rules(rules_of)
+    pattern, quick, allow, allow_line = rules(rules_of)
     out: list[str] = []
     if pattern is None:
         return out
@@ -68,7 +72,7 @@ def found(files: dict[str, bytes], rules_of: str) -> list[str]:
         if m:
             out.append(f"{path}: the file name holds {m.group(0)!r}")
         data = files[path]
-        if b"\0" in data[:8192]:
+        if b"\0" in data[:8192] or not quick.search(data.lower()):
             continue
         try:
             text = data.decode("utf-8")
@@ -77,6 +81,8 @@ def found(files: dict[str, bytes], rules_of: str) -> list[str]:
         if Path(path).name.upper().startswith("CHANGELOG"):
             d = DATED_HEADING.search(text)
             text = text[:d.start()] if d else text
+        if not pattern.search(text):
+            continue
         for n, line in enumerate(text.splitlines(), 1):
             m = pattern.search(line)
             if m and not any(a in line for a in allow_line):
