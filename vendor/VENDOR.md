@@ -38,6 +38,13 @@ published method, written independently: the **Equal Earth** projection's four p
 `elements/drishti-maps/src/drishti_chart-geo.js`, and the standard **CRC-32** (IEEE 802.3) table in the zip writer of
 `elements/drishti-grid-model/src/drishti_export.js`. Constants and algorithms are not code; they are credited here so the notices stay complete.
 
+## The notice file of a release
+
+`tools/elements/dist.py` writes `THIRD-PARTY-NOTICES.txt` at the root of the release tree from the table above: each library's name, version and
+licence, then every licence, NOTICE and PATCHED.md text under `vendor/`. A folder under `vendor/` that no row names stops the distribution.
+A product that vendors the release tree ships the file with it. A changed vendored file carries a notice at its top that it was changed
+(`echarts/PATCHED.md`, `echarts-gl/PATCHED.md`).
+
 ## Licence policy
 
 Only these licences are vendored: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, SIL OFL 1.1, MPL-2.0 (unmodified), public domain or CC0, PSF.

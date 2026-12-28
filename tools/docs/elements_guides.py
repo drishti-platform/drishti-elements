@@ -39,8 +39,8 @@ FAMILIES = {
                "Use it for anything a person types, picks or approves: buttons, selects, date and range pickers with holiday calendars, forms with four eyes, "
                "filters and the query builder, the code editor and the approval panel."),
     "grid": ("The grid", ("Grid", "Tables"), "drishti-grid-view",
-             "Use it for rows and columns: virtual scrolling, pivot, tree data, editing with undo, live sets, server-side and columnar row models, sticky group rows "
-             "and the AG Grid-style adapter. A page's own tables can be sorted and filtered without a grid (drishti-tables)."),
+             "Use it for rows and columns: virtual scrolling, pivot, tree data, editing with undo, live sets, server-side and columnar row models and sticky group rows. "
+             "A page's own tables can be sorted and filtered without a grid (drishti-tables)."),
     "tree": ("Trees and flows", ("Tree",), "drishti-tree-core",
              "Use it for hierarchies and sequences: an org chart, an indented tree with measures, a sunburst, an icicle, the decomposition tree, sequence diagrams, "
              "spans, a Gantt chart and a timeline."),

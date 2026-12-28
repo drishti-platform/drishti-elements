@@ -19,7 +19,7 @@
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   const demos = (GAL.demos = GAL.demos || []);
-  const fn = (spec) => Object.assign({ library: 'drishti-kernel', kind: 'function', events: [], keys: [], ag: false, sutra: () => null }, spec);
+  const fn = (spec) => Object.assign({ library: 'drishti-kernel', kind: 'function', events: [], keys: [], sutra: () => null }, spec);
   const done = (el) => ({ target: el, element: el, ready: Promise.resolve(), destroy: () => el.remove() });
 
   demos.push(fn({

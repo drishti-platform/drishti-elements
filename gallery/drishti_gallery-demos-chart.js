@@ -129,7 +129,7 @@
 
   function chartDemo(spec) {
     return Object.assign({
-      library: 'drishti-chart-core', kind: 'element', about: 'drishti_chart-view.js', types: ['ChartOptions'], events: ['CHART_EVENTS'], keys: ['drishti_chart-view.js'], ag: false,
+      library: 'drishti-chart-core', kind: 'element', about: 'drishti_chart-view.js', types: ['ChartOptions'], events: ['CHART_EVENTS'], keys: ['drishti_chart-view.js'],
       mount: function (host, values, ctx) { return mountElement(host, this.build(values, ctx)); }
     }, spec);
   }

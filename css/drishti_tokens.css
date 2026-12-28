@@ -187,7 +187,7 @@
   color-scheme: light;
 }
 
-/* Wall Street: colour scheme after the Bloomberg Terminal — black ground, amber data, yellow
+/* Wall Street: a trading-terminal colour scheme — black ground, amber data, yellow
    commands, green/red ticks, blue links. Colours only; fonts stay Drishti's. */
 /* @theme wallstreet "Wall Street" 4 */
 :root[data-theme="wallstreet"] {
@@ -209,7 +209,7 @@
   --d-warn: #ffd400;
   --d-bad: #ff433d;
   --d-highlight: rgba(251, 139, 30, .08);
-  --d-emph-bg: rgba(0, 104, 255, .45);   /* Bloomberg blue highlight bar */
+  --d-emph-bg: rgba(0, 104, 255, .45);   /* blue highlight bar */
   --d-glow: rgba(255, 212, 0, .35);
   --d-grad-from: #fb8b1e;
   --d-grad-to: #ffd400;

@@ -148,6 +148,35 @@ def test_dist_refuses_a_shipped_tool_whose_sibling_import_is_missing():
         dist.check_tools_standalone({"tools/elements/build.py": b"import json, manifest\n"})
 
 
+def test_the_release_carries_the_third_party_notices_of_every_vendored_library(built):
+    """THIRD-PARTY-NOTICES.txt at the root of the tree, generated from vendor/VENDOR.md: every vendored folder with its licence text and,
+    for a changed library, what was changed (PATCHED.md); the changed files say so at their top."""
+    files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
+    text = files[dist.NOTICES].decode("utf-8")
+    assert text.startswith(f"Drishti Elements {TRAIN.version}: third-party notices")
+    for folder in sorted(d.name for d in (dist.ROOT / "vendor").iterdir() if d.is_dir()):
+        assert f"Folder: vendor/{folder}/" in text, folder
+    for lic in ("echarts/LICENSE", "echarts/NOTICE", "echarts/LICENSE-d3", "echarts/PATCHED.md", "echarts-gl/LICENSE", "echarts-gl/PATCHED.md",
+                "codemirror/LICENSE", "bootstrap-icons/LICENSE", "apache-arrow/21.2.0/LICENSE", "apache-arrow/21.2.0/NOTICE"):
+        assert f"vendor/{lic}" in text, lic
+    assert "Apache-2.0" in text and "BSD-3-Clause" in text and "MIT" in text
+    for changed in ("vendor/echarts/echarts.min.js", "vendor/echarts-gl/echarts-gl.min.js"):
+        assert b"CHANGED FILE" in files[changed][:2000], changed
+
+
+@pytest.mark.static
+def test_dist_refuses_a_vendored_folder_that_vendor_md_does_not_name(tmp_path):
+    (tmp_path / "known").mkdir()
+    (tmp_path / "known" / "LICENSE").write_text("MIT licence text", encoding="utf-8")
+    (tmp_path / "stray").mkdir()
+    table = "| Library | Version | Licence | Where | In git | Loaded by |\n|---|---|---|---|---|---|\n| Known | 1.0 | MIT | `known/` | yes | x |\n"
+    with pytest.raises(dist.DistError, match="stray"):
+        dist.third_party_notices(tmp_path, table, "9.9.9")
+    (tmp_path / "stray").rmdir()
+    text = dist.third_party_notices(tmp_path, table, "9.9.9").decode("utf-8")
+    assert "Known" in text and "MIT licence text" in text and "Folder: vendor/known/" in text
+
+
 def test_the_tree_and_the_zip_are_the_same_bytes_and_reproducible(built, tmp_path):
     files = zip_files(built / f"drishti-elements-{TRAIN.version}.zip")
     tree = built / f"drishti-elements-{TRAIN.version}"

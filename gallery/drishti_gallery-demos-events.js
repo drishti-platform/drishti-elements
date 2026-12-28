@@ -24,7 +24,7 @@
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   const demos = (GAL.demos = GAL.demos || []);
-  const ev = (spec) => Object.assign({ library: 'drishti-events-core', kind: 'function', ag: false, keys: [], events: [], sutra: () => null, types: [] }, spec);
+  const ev = (spec) => Object.assign({ library: 'drishti-events-core', kind: 'function', keys: [], events: [], sutra: () => null, types: [] }, spec);
   const IMPORT = "import { connect } from '/elements/drishti-events-link/src/drishti_index.js';\n";
   const MOCK = "import { MockServer } from '/elements/drishti-events-mock/src/drishti_index.js';   // the mock part (drishti_events-mock.js)\n";
 

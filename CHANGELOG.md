@@ -17,6 +17,27 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 5.0.0 (unreleased)
+
+A major release because a library is removed; nothing else breaks.
+
+- **The grid's compatibility adapter and its migration guide are removed.** Applications use the grid's own options.
+  The library, its harness page, its gallery tab and code tab, its tests and its reference page are gone; `docs/USING.md` describes the grid's own
+  options only. A page that still loads the adapter's bundle gets a missing file: remove that script tag (nothing else on the page used it).
+
+- **The grid benchmark reports the grid's own figures only.** `tools/bench/grid_bench.py` and the benchmark page measure Elements alone;
+  `docs/BENCHMARK.md` keeps the method, the machine and every run of Elements, with no comparison column.
+
+- **The release tree carries its third-party notices.** `THIRD-PARTY-NOTICES.txt` at the root of the release tree lists every vendored library
+  with its version and licence, followed by the licence, notice and change texts. It is generated from `vendor/VENDOR.md`, and the
+  distribution stops when a vendored folder has no entry there. The two changed engine files (ECharts, ECharts GL) say at their top that
+  they were changed and where the changes are described.
+
+- **Descriptions name the thing, not another company's product.** Comments and descriptions that compared a part with another product
+  (the trading-terminal theme, the field list, the "(Blank)" member, the panes beside the grid) now describe what the part does. A
+  guard test fails on any product name listed in `config/names-not-used.txt`; released changelog sections keep their words, and the
+  gallery's changelog tab leaves out a released entry that holds such a name.
+
 ## 4.2.1 (unreleased)
 
 - **Smaller bundles.** A bundle names each export and each imported module once, and the report charts' notes are no longer carried in the

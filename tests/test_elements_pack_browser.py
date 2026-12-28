@@ -12,7 +12,7 @@
 #
 # See the LICENSE file in the root of this repository.
 
-"""Drishti Elements packed for another application (``drishti.py elements pack``; docs/USING.md (Moving an AG Grid application)): a tiny static
+"""Drishti Elements packed for another application (``drishti.py elements pack``; docs/USING.md (Pick libraries: two files)): a tiny static
 page that loads only the two packed files draws a grid and a chart, with no Drishti server, under a strict CSP (nothing inline), and
 asks for nothing but the packed files. The packing itself (dependencies, the banking exclusion, themes) is test_elements_dist.py."""
 import re
@@ -152,7 +152,6 @@ WORKER_PAGE = """<!doctype html>
 <script src="elements/drishti-grid-model/drishti_grid_model.js"></script>
 <script src="elements/drishti-grid-window/drishti_grid_window.js"></script>
 <script src="elements/drishti-grid-view/drishti_grid_view.js"></script>
-<script src="elements/drishti-grid-ag/drishti_grid_ag.js"></script>
 <script src="elements/drishti-grid-live/drishti_grid_live.js"></script>
 <script src="elements/drishti-graph-core/drishti_graph_core.js"></script>
 <script src="elements/drishti-graph-table/drishti_graph_table.js"></script>

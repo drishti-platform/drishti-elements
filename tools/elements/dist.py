@@ -18,7 +18,7 @@
 ``css/`` (the token sheet and the components' sheets), ``themes/`` (one complete token sheet per theme), ``vendor/`` (the engines the
 libraries load, each with its licence, and ``VENDOR.md``), ``gallery/`` (the live documentation: open ``gallery/drishti_gallery.html``),
 ``data/`` (the two shared tables), ``config/`` and the build tool (``tools/elements/build.py`` and ``manifest.py``, with ``elements/drishti_train.json``, to bundle a host's own libraries), ``brand/`` when the
-project has one, ``LICENSE``, ``README.md``, ``CHANGELOG.md`` and ``drishti-elements.json`` (the version, the libraries, and a SHA-384
+project has one, ``LICENSE``, ``README.md``, ``CHANGELOG.md``, ``THIRD-PARTY-NOTICES.txt`` (generated from ``vendor/VENDOR.md``) and ``drishti-elements.json`` (the version, the libraries, and a SHA-384
 integrity hash of every file). The loader of drishti-core works in it unchanged: the folder above ``elements/`` is its static root.
 Harness pages and tests are not in it. Offline, Python only: no npm, no network, nothing is uploaded anywhere. The build is reproducible:
 the same sources make the same bytes (fixed timestamps, sorted entries)."""
@@ -429,9 +429,66 @@ def full_tree(train: Train, since: dict | None = None) -> dict[str, bytes]:
             raise DistError(f"{f} is listed in SHIPPED_FILES and is not on disk")
         files[f] = (ROOT / f).read_bytes()
     files[IMPORTMAP] = import_map(train)
+    files[NOTICES] = third_party_notices(ROOT / "vendor", (ROOT / "vendor" / "VENDOR.md").read_text(encoding="utf-8"), train.version)
     check_tools_standalone(files)
     files["drishti-elements.json"] = dist_manifest(train, libs, files, since)
     return files
+
+
+NOTICES = "THIRD-PARTY-NOTICES.txt"
+VENDOR_ROW = re.compile(r"^\|(?!\s*Library\s*\|)(?!\s*-)(.+)$", re.M)
+LICENCE_FILE = re.compile(r"^(LICEN[CS]E[^/]*|NOTICE[^/]*|PATCHED\.md)$", re.I)
+
+
+def plain(cell: str) -> str:
+    """A table cell of VENDOR.md as plain words (no bold, no code marks, no links)."""
+    cell = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", cell)
+    return re.sub(r"\s+", " ", cell.replace("**", "").replace("`", "")).strip()
+
+
+def vendor_rows(vendor_md: str) -> list[dict]:
+    """The rows of VENDOR.md's table: library, version, licence and the vendored folder its Where column names (None: not under vendor/)."""
+    rows = []
+    for m in VENDOR_ROW.finditer(vendor_md):
+        cells = [c.strip() for c in m.group(1).rstrip().rstrip("|").split(" | ")]
+        if len(cells) < 4:
+            continue
+        where = re.search(r"`([A-Za-z0-9_.-]+)/", cells[3])
+        rows.append({"library": plain(cells[0]), "version": plain(cells[1]), "licence": plain(cells[2]), "folder": where.group(1) if where else None})
+    return rows
+
+
+def third_party_notices(vendor: Path, vendor_md: str, version: str) -> bytes:
+    """``THIRD-PARTY-NOTICES.txt`` of the release tree, from ``vendor/VENDOR.md``: for each vendored library its name, version and licence, then
+    the licence and notice texts beside it and what was changed (its ``PATCHED.md``). A folder under ``vendor/`` that no row of VENDOR.md names
+    refuses the distribution, so nothing is shipped without its notice."""
+    rows = vendor_rows(vendor_md)
+    for r in rows:
+        if r["folder"] and not (vendor / r["folder"]).is_dir():
+            r["folder"] = None                                                   # a row for data kept elsewhere in the tree (the world regions)
+    named = {r["folder"] for r in rows if r["folder"]}
+    folders = sorted(d.name for d in vendor.iterdir() if d.is_dir())
+    missing = [f for f in folders if f not in named]
+    if missing:
+        raise DistError("vendor/VENDOR.md has no row for the vendored folder(s) " + ", ".join(missing) + ": add one (library, version, licence, where) before a release")
+    out = [f"Drishti Elements {version}: third-party notices", "",
+           "Drishti Elements ships the third-party software below, each under its own licence. This file is generated from vendor/VENDOR.md",
+           "by tools/elements/dist.py; the licence files also sit beside each library under vendor/.", ""]
+    for r in rows:
+        out += ["=" * 100, r["library"], f"Version: {r['version']}", f"Licence: {r['licence']}"]
+        if r["folder"]:
+            out.append(f"Folder: vendor/{r['folder']}/")
+        out.append("")
+    done: set[str] = set()
+    for f in folders:
+        for lic in sorted(p for p in (vendor / f).rglob("*") if p.is_file() and LICENCE_FILE.match(p.name)):
+            rel = lic.relative_to(vendor).as_posix()
+            if rel in done:
+                continue
+            done.add(rel)
+            title = "Changes made to it (" if lic.name.upper() == "PATCHED.MD" else "Text of "
+            out += ["=" * 100, f"{title}vendor/{rel}" + (")" if title.startswith("Changes") else ""), "", lic.read_text(encoding="utf-8", errors="replace").rstrip(), ""]
+    return ("\n".join(out) + "\n").encode("utf-8")
 
 
 IMPORTMAP = "drishti-elements.importmap.json"

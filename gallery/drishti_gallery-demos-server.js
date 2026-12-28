@@ -22,7 +22,7 @@
   const demos = (GAL.demos = GAL.demos || []);
   const DESKS = ['Rates', 'FX', 'Credit', 'Equities'], CCYS = ['USD', 'EUR', 'GBP'];
   const ROWS = Array.from({ length: 240 }, (_, i) => ({ id: 'T-' + (1000 + i), desk: DESKS[i % 4], ccy: CCYS[Math.floor(i / 4) % 3], qty: (i * 37) % 500 }));
-  const fn = (spec) => Object.assign({ kind: 'function', ag: false, keys: [], events: [], sutra: () => null, types: [] }, spec);
+  const fn = (spec) => Object.assign({ kind: 'function', keys: [], events: [], sutra: () => null, types: [] }, spec);
 
   demos.push(fn({
     id: 'server-blocks', library: 'drishti-grid-server', title: 'Server-side rows as frame slices', about: 'drishti_server-blocks.js',

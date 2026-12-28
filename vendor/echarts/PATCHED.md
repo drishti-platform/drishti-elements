@@ -5,6 +5,9 @@
 -->
 # Apache ECharts 6.1.0: local changes
 
+`echarts.min.js` carries a notice under its licence header saying that it was changed and pointing here, as the Apache License 2.0
+(section 4(b)) asks of a changed file. The licence and NOTICE files beside it are upstream's, unchanged.
+
 `echarts.min.js` is Apache ECharts 6.1.0 (Apache-2.0, see LICENSE) with its markup assignments changed so that a page can enforce Trusted Types
 (`require-trusted-types-for 'script'`): an `innerHTML` assignment is a violation, even of an empty string, and the tooltip would not appear.
 

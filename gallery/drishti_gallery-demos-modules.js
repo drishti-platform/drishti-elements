@@ -29,7 +29,7 @@
 
   demos.push({
     id: 'module-switcher', library: 'drishti-modules', title: 'Module switcher', about: 'drishti_module-switcher.js', kind: 'function', types: ['SwitcherOptions'],
-    events: [], keys: [], ag: false, sutra: () => null,
+    events: [], keys: [], sutra: () => null,
     summary: 'One control for the lenses and the person\'s active modules by family: a trigger and a menu with a filter field that takes the typing, My modules at the end, a quiet note when the host cannot say which modules the person has.',
     extra: [{ name: 'modules', control: { kind: 'switch' }, desc: 'The host knows the person\'s modules (else the note says it does not).' }],
     values: { modules: true }, examples: [{ title: 'Lenses and modules', values: {} }, { title: 'No modules known', values: { modules: false } }],

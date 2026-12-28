@@ -24,7 +24,7 @@
   ['Rates', 'FX', 'Credit'].forEach((d, i) => { for (let b = 1; b <= 4; b++) { for (let t = 1; t <= 20; t++) { ROWS.push({ id: d + b + '-' + t, desk: d, book: d + ' book ' + b, mtm: (i + 1) * 100 + b * 10 + t }); } } });
   const COLUMNS = [{ field: 'desk', header: 'Desk', enableRowGroup: true, width: 110 }, { field: 'book', header: 'Book', enableRowGroup: true, width: 130 }, { field: 'id', header: 'Trade', width: 110 },
     { field: 'mtm', header: 'MTM', type: 'number', aggFunc: 'sum', enableValue: true, width: 100 }];
-  const fn = (spec) => Object.assign({ kind: 'function', ag: false, keys: [], events: [], sutra: () => null, types: [] }, spec);
+  const fn = (spec) => Object.assign({ kind: 'function', keys: [], events: [], sutra: () => null, types: [] }, spec);
 
   demos.push(fn({
     id: 'grid-groups', library: 'drishti-grid-groups', title: 'Sticky group rows and a pinned total', about: 'drishti_sticky.js',

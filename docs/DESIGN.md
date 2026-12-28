@@ -40,7 +40,7 @@ set) are libraries that load when a page asks for them.
 |---|---|
 | Foundation | the **kernel** (base path, element maker, events, theme tokens, dialogs and toasts, the Trusted Types policy for every HTML sink, the loader and the registry; it imports nothing), `values` (formats, parsing, the filter model, aggregation, restricted values, states, the as-of value), `visual` (tone and ramp colours, sparkline, Explain's drawing, the figure tile, the bullet bar), `keys`, `resize`, `app` (the shell, command line and palette, dock, as-of control, API client, route state, tour) and `icons` |
 | Inputs | `inputs-core` (the everyday controls and `Select`), `-dates`, `-forms`, `-filters`, `-code` (the code editor over the vendored CodeMirror), `-approval` |
-| Tables and grid | `tables` (a page's own tables without a grid), `grid-model` (the engine: columns, row models, pivot, selection, export; draws nothing, runs in Node and in a worker), `grid-view` (the look), `grid-columnar` and `grid-window` (row models for very large sets; the option `rowModel` picks the store, columnar by default for rows in the page, see USING "Where a grid's rows live"), `grid-ag` (the AG Grid-style adapter), `grid-live` (live sets) |
+| Tables and grid | `tables` (a page's own tables without a grid), `grid-model` (the engine: columns, row models, pivot, selection, export; draws nothing, runs in Node and in a worker), `grid-view` (the look), `grid-columnar` and `grid-window` (row models for very large sets; the option `rowModel` picks the store, columnar by default for rows in the page, see USING "Where a grid's rows live"), `grid-live` (live sets) |
 | Chart and maps | `chart-core`, `-kinds`, `-panels` (the painter's charts), `-vega`, `-report`, `maps` (projections, regions, the shape loader) and `chart-maps` |
 | Tree, graph | `tree-core`, `-grid`, `-spans`, `-sequence`, `-decomposition`; `graph-core`, `graph-table` |
 | Data, events | `data-core`, `data-rdp`; `events-core`, `-link`, `-inspector`, `-mock` |
@@ -269,12 +269,6 @@ and in the grid's status line. A restricted member in a pivot is one label, "Res
 **The live-set mode.** `LiveSetGrid` draws a live result set of a server (a blotter, a form or query result): the snapshot, then the changes the server
 streams, ticking cells, a record panel beside the grid and the person's tray. It decides nothing: rights, masks, versions and four eyes are the server's.
 `rdpLiveSet(source)` (drishti-data-rdp) gives it the snapshot, the keyed patches and the resync of a Data Protocol table from the one client below.
-
-**The AG Grid-style adapter.** `createGridFromAgOptions(el, gridOptions)` takes the option shapes of AG Grid Enterprise's row grouping, pivoting,
-server-side row model and tree data and builds a grid. Drishti Elements never uses AG Grid: no code, package, CSS or look; the adapter was written
-from AG Grid's public documentation of its option and API shapes only. Every option not taken in full is named once in the browser's console and by
-`reportUnsupported()`. The mapping's one home is the code (`AG_MAPPING` in `drishti_grid-ag-map.js`); the gallery's tab and
-the AG Grid section of [USING.md](USING.md#moving-an-ag-grid-application) are generated from it.
 
 **The Data Protocol client.** `rdpSource({base, table})` (drishti-data-rdp) is the one client of the Rachana Data Protocol v1 and a data source like the others:
 the grid's block request goes out as a query document (`toRdpFilter` writes the filter model as the protocol's filter tree, never text; sort, one level of
@@ -749,7 +743,7 @@ next patch version.
 
 - **The reference** ([API.md](API.md): the index, and a page per library under `api/`) and [LIBRARIES.md](LIBRARIES.md) are generated from the typed JSDoc and the manifests by
   `python3 tools/docs/elements_api.py`; a public symbol without a typed comment fails the check, and so does a stale file or a page no library owns. The same parse writes
-  the gallery's catalogue, the library table of the README, and the AG Grid option table and the old-to-new name table of USING.md. Each library's `.d.ts` is generated from the same JSDoc.
+  the gallery's catalogue, the library table of the README, and the old-to-new name table of USING.md. Each library's `.d.ts` is generated from the same JSDoc.
 - **The gallery** (`gallery/drishti_gallery.html`) shows every component live with its options, its events and the code to use it, in a playground and a
   documentation mode. It is static: it runs from the file system and needs no server; its stand-in data is made up. It ships in the release tree.
 - **The checks** (the gate): `python3 tools/elements/build.py --check`, `python3 tools/docs/elements_api.py --check`, `python3 tools/license_headers.py`,

@@ -148,7 +148,7 @@
 
   demos.push({
     id: 'view-datasets', library: 'drishti-views-kinds', kind: 'function', title: 'Datasets: grids, trees and charts', about: 'drishti_views-datakinds.js', types: ['PaintOptions'],
-    events: ['select', 'drawn', 'patch'], keys: [], ag: false, sutra: () => null,
+    events: ['select', 'drawn', 'patch'], keys: [], sutra: () => null,
     summary: 'Contract 1.1: a view carries its rows as named datasets (raw values, each field with its format) and grid, tree and chart panels read them. Panels share a dataset, and a rows patch (by key) reaches all of them. The grid draws only the rows in view, groups, sorts and pivots in the browser; the tree draws in four modes; a chart combines rows per category itself.',
     extra: [{ name: 'example', control: { kind: 'select', values: ['blotter', 'hierarchy', 'charts', 'pivot'] }, desc: 'Which made-up view: 10,000 trades, a risk hierarchy, a year of desk performance, a pivot of positions.' },
       { name: 'live', control: { kind: 'switch' }, desc: 'The blotter ticks: rows patches update 50 trades a second (the grid redraws only what changed).' }],

@@ -204,7 +204,6 @@ def router(root: Path):
 H = "/elements/"
 R_HARNESS = "() => window.__harness && window.__harness.ready"
 R_GRID = "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && !document.querySelector('.dg-pending')"
-R_AG = "() => window.__ag && window.__ag.ready && document.querySelector('.dg-row') && !document.querySelector('.dg-pending')"
 R_SHELL = "() => window.__shell && window.__shell.ready"
 LEFT_OUT["harness:events:ticker"] = "frames on a clock"
 LEFT_OUT["harness:events:hub"] = "needs a feed address"
@@ -239,8 +238,6 @@ def harness_pages() -> list[tuple[str, str, str, int]]:
     add("grid", "grid", "drishti_harness.html", "mode=grid", R_GRID)
     add("grid", "server", "drishti_harness.html", "mode=server&delay=0", R_GRID)
     add("grid", "matrix", "drishti_harness.html", "matrix=1", R_GRID)
-    for m in ("pivot", "server", "tree", "server-tree"):
-        add("grid", f"ag-{m}", "drishti_ag-harness.html", f"mode={m}", R_AG)
     add("inputs", "default", "drishti_harness.html", "", "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && document.querySelector('#hx-code .CodeMirror')")
     add("inputs", "four-eyes", "drishti_harness.html", "fourEyes=1", "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && document.querySelector('#hx-code .CodeMirror')")
     add("inputs", "light-compact", "drishti_harness.html", "theme=light&density=compact", "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && document.querySelector('#hx-code .CodeMirror')")

@@ -17,9 +17,7 @@
    adapter's ids and nodes, tree data's visible fallback) run on the plain rows and on the columnar rows and must answer the same. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G_0 from '../../elements/drishti-grid-ag/src/drishti_index.js';
-import * as G_1 from '../../elements/drishti-grid-model/src/drishti_index.js';
-const G = { ...G_0, ...G_1 };
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import '../../elements/drishti-grid-columnar/src/drishti_index.js';
 
 const DESKS = ['Rates', 'FX', 'Credit'], REGIONS = ['EMEA', 'APAC', 'Americas'], BOOKS = ['A', 'B'];
@@ -42,8 +40,8 @@ const pivoted = async (store, rows) => {
   await m.setPivotMode(true);
   return m;
 };
-const ag = (store, extra) => G.createGridFromAgOptions(null, Object.assign({ columnDefs: COLUMNS.map((c) => Object.assign({}, c)), rowData: DATA(), getRowId: (p) => p.data.id,
-  drishti: { rowModel: store } }, extra), { out: { warn() {}, info() {} } });
+const own = (store) => G.createGridModel({ columns: COLUMNS, rows: DATA(), rowModel: store, getRowId: (r) => r.id });
+const idsOf = (m) => Array.from({ length: m.rowCount() }, (x, i) => m.rowModel.rowAt(i).row.id);
 
 test('pivot: the answer on columnar rows equals the answer on plain rows', async () => {
   const [a, b] = await Promise.all(STORES.map((s) => pivoted(s)));
@@ -84,33 +82,30 @@ test('master-detail: the row a detail asks about is the same on both stores (isM
   }
 });
 
-test('AG adapter: nodes, ids, selection and rowData give the same answers on both stores', async () => {
+test('rows, ids, a replaced row set and a row by id give the same answers on both stores', () => {
   const out = {};
   for (const s of STORES) {
-    const api = ag(s);
-    await api.ready;
-    const ids = [];
-    api.forEachNode((n) => ids.push(n.id));
-    api.setGridOption('rowData', DATA().slice(0, 5));
-    const after = [];
-    api.forEachNode((n) => after.push(n.id));
-    api.setGridOption('rowData', DATA());
-    const node = api.getRowNode('T7');
-    api.model.selection.select ? api.model.selection.select(['T2']) : null;
-    out[s] = { ids: ids, after: after, t7: node && node.data && node.data.desk, rows: api.getDisplayedRowCount() };
+    const m = own(s);
+    const ids = idsOf(m);
+    m.rowModel.setRows(DATA().slice(0, 5));
+    const after = idsOf(m);
+    m.rowModel.setRows(DATA());
+    const row = m.rowModel.getRowById('T7');
+    out[s] = { ids: ids, after: after, t7: row && row.desk, rows: m.rowCount() };
   }
   assert.equal(out.client.ids.length, 18);
   assert.deepEqual(out.columnar, out.client);
 });
 
-test('AG adapter: a transaction by id gives the same counts on both stores', async () => {
+test('a transaction by id gives the same counts on both stores', () => {
   const res = {};
   for (const s of STORES) {
-    const api = ag(s);
-    await api.ready;
-    res[s] = plain(api.applyTransaction({ add: [{ id: 'N1', desk: 'Equities', region: 'EMEA', mtm: 5 }], update: [Object.assign(DATA()[0], { mtm: -1 })], remove: [DATA()[1]] }));
+    const m = own(s);
+    const r = m.applyTransaction({ add: [{ id: 'N1', desk: 'Equities', region: 'EMEA', mtm: 5 }], update: [Object.assign(DATA()[0], { mtm: -1 })], remove: [DATA()[1].id] });
+    res[s] = { added: r.added, updated: r.updated, removed: r.removed, rows: m.rowCount(), ids: idsOf(m) };
   }
   assert.deepEqual(res.columnar, res.client);
+  assert.deepEqual([res.client.added, res.client.updated, res.client.removed], [1, 1, 1]);
 });
 
 test('tree data keeps the client rows, and says so: the default never picks columnar for a tree, and naming columnar for one is refused in words', () => {

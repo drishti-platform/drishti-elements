@@ -55,7 +55,7 @@ ELEMENTS = HOME / "elements"
 OLD_MEMBERS = {
     "drishti-core": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app"],
     "drishti-inputs": ["drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code", "drishti-inputs-forms", "drishti-inputs-filters"],
-    "drishti-grid": ["drishti-tables", "drishti-grid-model", "drishti-grid-window", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live"],
+    "drishti-grid": ["drishti-tables", "drishti-grid-model", "drishti-grid-window", "drishti-grid-view", "drishti-grid-live"],
     "drishti-tree": ["drishti-tree-core", "drishti-tree-grid", "drishti-tree-spans", "drishti-tree-decomposition"],
     "drishti-data": ["drishti-data-core", "drishti-data-rdp"],
     "drishti-chart": ["drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-maps", "drishti-chart-maps"],

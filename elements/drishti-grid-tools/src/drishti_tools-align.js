@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-grid-tools, aligned grids (grid parity E40): grids that keep the same columns in step, as AG Grid's alignedGrids does. A column's width, its
+/* drishti-grid-tools, aligned grids (grid parity E40): grids that keep the same columns in step. A column's width, its
    place, its pin and its being shown or hidden are carried from the grid it was changed in to the others (by the column's id; a grid without that column
    skips it), and the horizontal scroll of the centre columns follows. Nothing is shared but those four things and the scroll: sort, filter and rows stay
    each grid's own. Returns a handle with release(). */

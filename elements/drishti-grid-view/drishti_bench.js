@@ -14,19 +14,18 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The grid benchmark page (drishti_bench.html). One grid at a time, on rows loaded from a generated Arrow file (tools/bench/gen_rows.mjs).
-   Drishti's grid is built through the public Grid API only; AG Grid Community (a local copy the runner serves, never part of Elements) is
-   built the same way for the comparison. window.__bench.step(name) runs one measured step and returns its numbers; every time the runner
+   The grid is built through the public Grid API only. window.__bench.step(name) runs one measured step and returns its numbers; every time the runner
    divides by the calibration loop's, so a slower machine does not move the ratios. */
 (function () {
   'use strict';
   const q = new URLSearchParams(location.search);
-  const KIND = q.get('grid') || 'drishti', N = +(q.get('n') || 100000), FORM = q.get('rows') || 'views';
+  const N = +(q.get('n') || 100000), FORM = q.get('rows') || 'views';
   const host = document.getElementById('bn-host');
   const T0 = performance.now();
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const median = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
-  const B = window.__bench = { kind: KIND, n: N, form: FORM, marks: {}, ready: false, error: null };
-  let grid = null, rows = null, ag = null, table = null;
+  const B = window.__bench = { n: N, form: FORM, marks: {}, ready: false, error: null };
+  let grid = null, rows = null, table = null;
 
   const NUMS = ['notional', 'mtm', 'delta', 'gamma', 'vega', 'theta', 'rate', 'spread', 'qty', 'price'];
   const TEXTS = ['desk', 'book', 'ccy', 'status', 'trade_id', 'cpty_id'], DATES = ['trade_date', 'maturity', 'settle'];
@@ -115,7 +114,7 @@
   const columns = () => TEXTS.concat(DATES, NUMS).map((f) => ({ field: f, header: f, type: DATES.indexOf(f) >= 0 ? 'date' : NUMS.indexOf(f) >= 0 ? 'number' : 'text',
     width: 110, aggFunc: NUMS.indexOf(f) >= 0 ? 'sum' : undefined }));
 
-  const drawn = () => !!host.querySelector(KIND === 'ag' ? '.ag-row' : '.dg-row') && !host.querySelector('[data-dg-drawing]');
+  const drawn = () => !!host.querySelector('.dg-row') && !host.querySelector('[data-dg-drawing]');
   /** A row model that answers later (the columnar model in the data worker) lands its newest request first. */
   const landed = () => (grid && grid.model && grid.model.rowModel && grid.model.rowModel.idle ? grid.model.rowModel.idle() : Promise.resolve());
   async function settle() { await landed(); await frames(); for (let i = 0; i < 600 && !drawn(); i++) { await frames(); } await frames(); }
@@ -124,17 +123,9 @@
   B.build = async function (opts) {
     host.textContent = '';
     const t = performance.now();
-    if (KIND === 'ag') {
-      await script('/__third/ag-grid-community.min.js');
-      const A = window.agGrid;
-      ag = A.createGrid(host, Object.assign({ columnDefs: TEXTS.concat(DATES, NUMS).map((f) => ({ field: f, filter: NUMS.indexOf(f) >= 0 ? 'agNumberColumnFilter' : 'agTextColumnFilter', width: 110 })),
-        rowData: rows, theme: A.themeQuartz, rowHeight: 28, headerHeight: 32 }, opts || {}));
-      B.api = ag;
-    } else {
-      const E = window.Drishti.elements.grid_view;
-      grid = new E.Grid(host, Object.assign({ columns: columns(), layout: 'terminal', density: 'compact' }, source(), opts || {}));
-      B.grid = grid;
-    }
+    const E = window.Drishti.elements.grid_view;
+    grid = new E.Grid(host, Object.assign({ columns: columns(), layout: 'terminal', density: 'compact' }, source(), opts || {}));
+    B.grid = grid;
     const t1 = performance.now();
     await settle();
     const t2 = performance.now();
@@ -144,8 +135,8 @@
 
   /** One step: the call to the rows redrawn (two frames after the work). */
   async function timed(work) { const t = performance.now(); await work(); await settle(); return performance.now() - t; }
-  const scroller = () => host.querySelector(KIND === 'ag' ? '.ag-body-vertical-scroll-viewport' : '.dg-scroll');
-  const hscroller = () => host.querySelector(KIND === 'ag' ? '.ag-body-horizontal-scroll-viewport' : '.dg-scroll');
+  const scroller = () => host.querySelector('.dg-scroll');
+  const hscroller = () => host.querySelector('.dg-scroll');
 
   /** A scripted scroll: down for 2.5 s at 24 rows a frame (or the rows a frame given), then across for 2.5 s; every frame's time, from requestAnimationFrame. */
   B.scroll = function (ms, rowsPerFrame) {
@@ -168,28 +159,24 @@
     return run('y').then((down) => { scroller().scrollTop = 0; return run('x').then((across) => ({ down: down, across: across })); });
   };
 
-  const sortBy = (colId, dir) => (KIND === 'ag' ? () => ag.applyColumnState({ state: [{ colId: colId, sort: dir }], defaultState: { sort: null } }) : () => grid.model.setSortModel(dir ? [{ colId: colId, sort: dir }] : []));
-  const filterBy = (m, quick) => (KIND === 'ag'
-    ? () => { ag.setFilterModel(m ? Object.keys(m).reduce((o, k) => { const f = m[k]; o[k] = f.type === 'number' ? { filterType: 'number', type: 'inRange', filter: f.value, filterTo: f.valueTo } : { filterType: 'text', type: 'contains', filter: f.value }; return o; }, {}) : null); ag.setGridOption('quickFilterText', quick || ''); }
-    : () => { grid.model.setFilterModel(m || {}); grid.model.setQuickFilter(quick || ''); });
+  const sortBy = (colId, dir) => () => grid.model.setSortModel(dir ? [{ colId: colId, sort: dir }] : []);
+  const filterBy = (m, quick) => () => { grid.model.setFilterModel(m || {}); grid.model.setQuickFilter(quick || ''); };
   const set50 = () => { if (FORM === 'columnar') { return table.vector('cpty_id').dict.slice(0, 50); } const seen = new Set(); for (let i = 0; i < rows.length && seen.size < 50; i++) { seen.add(rows[i].cpty_id); } return Array.from(seen); };
 
   const STEPS = {
-    sortNumber: () => timed(sortBy('mtm', 'asc')), sortText: () => timed(sortBy('book', 'asc')), sortThree: () => timed(KIND === 'ag'
-      ? () => ag.applyColumnState({ state: [{ colId: 'desk', sort: 'asc', sortIndex: 0 }, { colId: 'ccy', sort: 'desc', sortIndex: 1 }, { colId: 'mtm', sort: 'asc', sortIndex: 2 }], defaultState: { sort: null } })
-      : () => grid.model.setSortModel([{ colId: 'desk', sort: 'asc' }, { colId: 'ccy', sort: 'desc' }, { colId: 'mtm', sort: 'asc' }])),
+    sortNumber: () => timed(sortBy('mtm', 'asc')), sortText: () => timed(sortBy('book', 'asc')), sortThree: () => timed(
+      () => grid.model.setSortModel([{ colId: 'desk', sort: 'asc' }, { colId: 'ccy', sort: 'desc' }, { colId: 'mtm', sort: 'asc' }])),
     sortClear: () => timed(sortBy('mtm', null)),
     filterText: () => timed(filterBy({ book: { type: 'text', op: 'contains', value: 'B07' } })),
     filterNumber: () => timed(filterBy({ mtm: { type: 'number', op: 'between', value: -1e5, valueTo: 1e5 } })),
-    filterSet50: () => (KIND === 'ag' ? Promise.resolve(null) : timed(filterBy({ cpty_id: { type: 'set', values: set50() } }))),
+    filterSet50: () => timed(filterBy({ cpty_id: { type: 'set', values: set50() } })),
     filterQuick: () => timed(filterBy(null, 'USD pending')),
     filterClear: () => timed(filterBy(null, '')),
-    groupOne: () => (KIND === 'ag' ? Promise.resolve(null) : timed(() => grid.model.setRowGroups(['desk']))),
-    groupThree: () => (KIND === 'ag' ? Promise.resolve(null) : timed(() => grid.model.setRowGroups(['desk', 'book', 'ccy']))),
-    expandAll: () => (KIND === 'ag' ? Promise.resolve(null) : timed(() => grid.model.rowModel.expandToLevel(Infinity))),
-    groupClear: () => (KIND === 'ag' ? Promise.resolve(null) : timed(() => grid.model.setRowGroups([]))),
+    groupOne: () => timed(() => grid.model.setRowGroups(['desk'])),
+    groupThree: () => timed(() => grid.model.setRowGroups(['desk', 'book', 'ccy'])),
+    expandAll: () => timed(() => grid.model.rowModel.expandToLevel(Infinity)),
+    groupClear: () => timed(() => grid.model.setRowGroups([])),
     pivot: async () => {
-      if (KIND === 'ag') { return null; }
       const t = performance.now();
       host.textContent = '';
       const E = window.Drishti.elements.grid_view;

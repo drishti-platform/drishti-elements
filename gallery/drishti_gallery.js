@@ -16,7 +16,7 @@
 /* The gallery : the live documentation of every component, an Elements app drawn with drishti-core.
    Two modes of one component, A the default:
      mode 'playground' : three panes: the searchable list of libraries and components with version and badge; the live component
-       with its code tabs (web component, JavaScript, Sutra, AG Grid adapter) written from the object it was given, and the status line
+       with its code tabs (web component, JavaScript, Sutra) written from the object it was given, and the status line
        (size, tests, accessibility); the options generated from the typed JSDoc, the event log;
      mode 'docs' : a documentation page per component: runnable examples with "Open in playground", the API generated from the
        JSDoc, the accessibility contract (the keys and the ARIA smoke check) and the library's changelog.
@@ -265,7 +265,6 @@
 
     codeTabs(d) {
       const tabs = [['element', 'Web component'], ['js', 'JavaScript'], ['sutra', 'Sutra']];
-      if (d.ag) { tabs.push(['ag', this.cat.agGrid.built ? 'AG Grid adapter' : 'AG Grid adapter (planned)']); }
       return tabs;
     }
 
@@ -275,7 +274,6 @@
       const out = { element: c.element || '// a function of ' + d.library + ': see the JavaScript tab', js: c.js || '' };
       const s = d.sutra ? d.sutra(v, this.ctx) : null;
       out.sutra = s || '# No Sutra panel kind draws this yet: use the web component or the JavaScript in a page.';
-      if (d.ag) { const b = d.build(v, this.ctx); out.ag = this.code.agOptions(Object.assign({}, b.options, b.jsOptions), b.names, d.agExtra ? d.agExtra(v) : null); }
       return out;
     }
 
@@ -283,27 +281,16 @@
       const doc = this.doc, h = this.h, tabs = this.codeTabs(d), code = this.snippets(d, v);
       if (!tabs.some((t) => t[0] === this.codeTab)) { this.codeTab = 'element'; }
       const pre = h(doc, 'pre', { cls: 'gx-code', attrs: { tabindex: '0', role: 'tabpanel', id: 'gx-code-panel', 'aria-label': 'Code' } });
-      const extra = h(doc, 'div', { cls: 'gx-code-extra' });
       const show = () => {
         pre.textContent = code[this.codeTab];
-        extra.textContent = '';
-        if (this.codeTab === 'ag') { extra.appendChild(this.agTable()); }
         list.querySelectorAll('[role="tab"]').forEach((b) => { const on = b.dataset.tab === this.codeTab; b.setAttribute('aria-selected', String(on)); b.setAttribute('tabindex', on ? '0' : '-1'); });
       };
       const list = h(doc, 'div', { cls: 'gx-tabs', attrs: { role: 'tablist', 'aria-label': 'Code' } }, tabs.map((t) => this.E.inputs_core.button(doc, { label: t[1], variant: 'bare', cls: 'gx-tab', role: 'tab', data: { tab: t[0] }, attrs: { 'aria-controls': 'gx-code-panel' }, onClick: () => { this.codeTab = t[0]; show(); } })));
       this.E.kernel.rovingTabindex(list, { selector: '[role="tab"]', onMove: (b) => { this.codeTab = b.dataset.tab; show(); } });
       const copy = this.E.inputs_core.button(doc, { label: 'Copy', cls: 'gx-copy', action: 'copy', onClick: () => this.copy(code[this.codeTab]) });
-      const box = h(doc, 'section', { cls: 'gx-codebox', attrs: { 'aria-label': 'Code' } }, [h(doc, 'div', { cls: 'gx-codehead' }, [list, copy]), pre, extra]);
+      const box = h(doc, 'section', { cls: 'gx-codebox', attrs: { 'aria-label': 'Code' } }, [h(doc, 'div', { cls: 'gx-codehead' }, [list, copy]), pre]);
       show();
       return box;
-    }
-
-    agTable() {
-      const doc = this.doc, h = this.h, ag = this.cat.agGrid;
-      return h(doc, 'details', { cls: 'gx-ag', attrs: { open: true } }, [h(doc, 'summary', { text: (ag.built ? 'The adapter\'s mapping (drishti_grid-ag-map.js; the migration guide: docs/USING.md (Moving an AG Grid application))' : 'Planned: the adapter is not built yet. Its mapping') + ', version 1 scope: ' + ag.scope }),
-        h(doc, 'table', { cls: 'gx-table' }, [h(doc, 'thead', {}, [h(doc, 'tr', {}, [h(doc, 'th', { text: 'AG Grid Enterprise option (public API shape)', attrs: { scope: 'col' } }), h(doc, 'th', { text: 'State', attrs: { scope: 'col' } }), h(doc, 'th', { text: 'Drishti grid', attrs: { scope: 'col' } })])]),
-          h(doc, 'tbody', {}, ag.mapping.map((r) => h(doc, 'tr', {}, [h(doc, 'td', {}, [this.prose(r.ag)]), h(doc, 'td', { text: r.state || '' }), h(doc, 'td', {}, [this.prose(r.drishti)])])))]),
-        ag.notCovered ? h(doc, 'p', { cls: 'gx-note' }, ['Not covered in version 1 (named in the console when used): ', this.prose(ag.notCovered)]) : null]);
     }
 
     copy(text) {

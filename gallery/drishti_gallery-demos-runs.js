@@ -21,7 +21,7 @@
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   const demos = (GAL.demos = GAL.demos || []);
-  const fn = (spec) => Object.assign({ kind: 'function', ag: false, keys: [], events: [], sutra: () => null, types: [] }, spec);
+  const fn = (spec) => Object.assign({ kind: 'function', keys: [], events: [], sutra: () => null, types: [] }, spec);
   const lib = (name) => (root.Drishti && root.Drishti.elements && root.Drishti.elements.libs && root.Drishti.elements.libs[name]) || null;
 
   /** Two runs of a nightly load: the second after a fix (write is faster, a retry step is gone, an index step is new, the audit step is restricted, one figure is restricted). */

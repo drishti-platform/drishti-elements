@@ -23,7 +23,7 @@ they require, for a page that wants two files and no loader (docs/USING.md, Pick
 * beside them, from the manifest's one list (``dist.runtime_files``, the list ``dist`` ships too): each library's parts (``elements/<lib>/<file>``,
   loaded by ``loadPart``; their style sheets are in the one sheet), hand-written workers with the files they import, fixtures, and
   only when a packed library reads them at run time: ``vendor/codemirror/`` (drishti-inputs' code editor) and, with
-  ``--maps``, ``vendor/echarts/maps/`` (the chart's map shapes: every one, or the groups named); and ``drishti-elements-pack.json``: what is inside, with SRI hashes.
+  ``--maps``, ``vendor/echarts/maps/`` (the chart's map shapes: every one, or the groups named); ``THIRD-PARTY-NOTICES.txt`` (the same notices as the release tree); and ``drishti-elements-pack.json``: what is inside, with SRI hashes.
 """
 from __future__ import annotations
 
@@ -104,6 +104,7 @@ def pack(libs: list[str], out: Path, theme: str | None = None, engines: bool = T
     if data:
         for t in DATA_FILES:
             files[t] = (dist.ROOT / t).read_bytes()
+    files[dist.NOTICES] = dist.third_party_notices(dist.ROOT / "vendor", (dist.ROOT / "vendor" / "VENDOR.md").read_text(encoding="utf-8"), version)   # the same notices as the release tree
     out.mkdir(parents=True, exist_ok=True)
     dist.write_tree(files, out)
     record = {"elements": version, "libraries": {n: version for n in names},

@@ -21,6 +21,9 @@ import pytest
 
 from conftest import ROOT
 
+sys.path.insert(0, str(ROOT / "tools" / "elements"))
+import names  # noqa: E402
+
 pytestmark = pytest.mark.static   # a quick file check: the gate runs it
 
 COMMENT = re.compile(r"/\*.*?\*/|(?<![:\\'\"])//[^\n]*|\{#.*?#\}|<!--.*?-->", re.S)
@@ -32,7 +35,7 @@ COMMENT = re.compile(r"/\*.*?\*/|(?<![:\\'\"])//[^\n]*|\{#.*?#\}|<!--.*?-->", re
 # figure, a kind a domain library registers), never a domain's words in their code: a risk measure's name, a risk kind, a regulatory
 # rule. Comments and JSDoc are documentation and may use a domain's examples; so are the harness pages (the gallery's sample data). A
 # threshold (`limit`, a row cap or a line a caller draws) is a generic hook and is not listed.
-GENERIC = ("drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app", "drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-ag", "drishti-grid-live", "drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-chart-report", "drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code", "drishti-inputs-forms", "drishti-inputs-filters", "drishti-inputs-approval", "drishti-data-core", "drishti-data-rdp",
+GENERIC = ("drishti-kernel", "drishti-values", "drishti-visual", "drishti-keys", "drishti-resize", "drishti-app", "drishti-tables", "drishti-grid-model", "drishti-grid-view", "drishti-grid-live", "drishti-chart-core", "drishti-chart-kinds", "drishti-chart-panels", "drishti-chart-vega", "drishti-chart-report", "drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code", "drishti-inputs-forms", "drishti-inputs-filters", "drishti-inputs-approval", "drishti-data-core", "drishti-data-rdp",
            "drishti-graph-core", "drishti-graph-table", "drishti-tree-core", "drishti-tree-grid", "drishti-tree-spans", "drishti-tree-decomposition", "drishti-events-core",
            "drishti-events-link", "drishti-views-spec", "drishti-views-core", "drishti-views-kinds")
 DOMAIN_WORDS = re.compile(r"\b(?:VaR|VAR|var\d\d|ES|EEPE|EPE|PFE|MTM|DV01|FRTB|SIMM|P&L|[Ee]xposures?|[Bb]acktest\w*|Basel|[Tt]raffic light"
@@ -317,3 +320,32 @@ def test_no_old_library_name_is_left_anywhere():
             if f["kind"] in ("old-name", "part-entry") or (f["kind"] == "reach-in" and f["found"].split("/")[0] in migrate.OLD_MEMBERS):
                 bad.append(f"{rel}:{f['line']}: {f['found']}")
     assert not bad, "an old library name (removed in 4.0.0; python3 tools/elements/migrate.py --scan . says what to name instead):\n" + "\n".join(bad[:40])
+
+
+# ---- names not used: other companies' product names ---------------------------------------------------------------------------
+# config/names-not-used.txt lists them (the only place they appear). Every tracked text file, file name and folder name is read, except
+# vendor/, the released sections of a CHANGELOG (from the first section heading that carries a date) and the list's allow: and allow-line:
+# entries. A name matches case-insensitively, with or without a space, hyphen or underscore between its words, as a whole word.
+NAMES_FILE = names.NAMES_FILE
+names_found = names.found
+
+
+def tracked_files() -> dict[str, bytes]:
+    import subprocess
+    names = subprocess.run(["git", "-C", str(ROOT), "ls-files", "-z"], capture_output=True, check=True).stdout.decode("utf-8").split("\0")
+    return {p: (ROOT / p).read_bytes() for p in names if p and (ROOT / p).is_file()}
+
+
+def test_no_other_company_product_name_is_used():
+    found = names_found(tracked_files(), names.rules_text(ROOT))
+    assert not found, f"names listed in {NAMES_FILE} are used (describe the thing, not the product):\n  " + "\n  ".join(found[:40])
+
+
+def test_the_names_check_finds_a_planted_name_and_spares_vendor_released_history_and_lookalikes():
+    rules = "Ab Cd\nZq\nallow: old/\nallow-line: frozen copy"
+    files = {"a.md": b"uses the ab-cd grid", "b.js": b"const x = window.abCd;", "c.js": b"class MakeAbCdApi {}", "d.txt": b"ZQ",
+             "vendor/e.js": b"Ab Cd", "f/vendor/g.js": b"Ab Cd", "old/h.md": b"Ab Cd", "i.md": b"see the frozen copy of Ab Cd",
+             "abcd-folder/j.txt": b"", "k.md": b"grab cdrom zqx abcde", "CHANGELOG.md": b"## 2.0.0 (unreleased)\n\n- fine\n\n## 1.0.0 (2026-01-01)\n\n- Ab Cd\n",
+             "CHANGELOG2.md": b"## Unreleased\n\n- Ab Cd\n", "l.bin": b"\0Ab Cd"}
+    found = names_found(files, rules)
+    assert {f.split(":")[0] for f in found} == {"a.md", "b.js", "c.js", "d.txt", "abcd-folder/j.txt", "CHANGELOG2.md"}, found

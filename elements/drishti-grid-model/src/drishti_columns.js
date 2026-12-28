@@ -89,7 +89,7 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {boolean} [wrap=false] its text wraps and the row grows to fit it (measured as rows are drawn; a long table stays virtual)
  * @property {(boolean|string)} [restricted=false] the reader may not see this column (true, or the reason word the host registered): it is
  *   never sorted, filtered, grouped, pivoted or summed, and a try is refused in words (restrictedWords); its cells are the restricted chip
- * @property {boolean} [system=false] a column the grid adds (the AG Grid-style adapter's group column): never in the field list
+ * @property {boolean} [system=false] a column the grid adds itself (a group column): never in the field list
  * @property {function({value: *, text: string, row: Object, doc: Document}): (Node|string|null)} [cellRenderer] a leaf's cell content
  *   drawn by the host (a link, a button); null keeps the formatted text. Copy, export and sort still use the value and its text.
  */

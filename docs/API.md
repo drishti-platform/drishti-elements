@@ -14,7 +14,7 @@
   See the LICENSE file in the root of this repository.
 -->
 
-# Drishti Elements 4.2.1: the API reference
+# Drishti Elements 5.0.0: the API reference
 
 Generated from the libraries' typed JSDoc by `python3 tools/docs/elements_api.py` (do not edit; `--check` refuses a stale copy or a
 public symbol without a typed comment). One page per library under [`api/`](api/); what each library is, its layer, its size and what it
@@ -37,7 +37,6 @@ version above (not Drishti's own).
 | [drishti-inputs-dates](api/drishti-inputs-dates.md) | Business-date and range pickers with holiday calendars; time and date-and-time pickers |
 | [drishti-inputs-filters](api/drishti-inputs-filters.md) | The filter bar, the query builder and the what-if controls |
 | [drishti-inputs-forms](api/drishti-inputs-forms.md) | Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded |
-| [drishti-grid-ag](api/drishti-grid-ag.md) | The AG Grid-style adapter: AG's grid options, column definitions, events and API (createGridFromAgOptions) translated onto the grid |
 | [drishti-grid-live](api/drishti-grid-live.md) | The live set: live rows over a server table (windows, patches, versions), the record panel, live editing with undo, write-back and four eyes, and the LiveSetGrid that shows them |
 | [drishti-grid-model](api/drishti-grid-model.md) | The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker |
 | [drishti-grid-view](api/drishti-grid-view.md) | The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views |

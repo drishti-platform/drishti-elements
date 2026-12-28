@@ -313,7 +313,7 @@ Returns `?AggFunc`.
 
 ### `registerAggFunc(name, fn, o)`
 
-Registers a host's own aggregation for client-side rows (the AG Grid-style adapter's aggFuncs): it is given every member's value of a cell or total and answers the figure; the state is the list of values, so a total is still made from its own members, never from other cells' figures. A built-in name cannot be replaced. The name must be a plain word (it goes into a measure's text, name(FIELD)).
+Registers a host's own aggregation for client-side rows (a named aggregation a column asks for): it is given every member's value of a cell or total and answers the figure; the state is the list of values, so a total is still made from its own members, never from other cells' figures. A built-in name cannot be replaced. The name must be a plain word (it goes into a measure's text, name(FIELD)).
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -3038,7 +3038,7 @@ A row as the grid sees it at a display index.
 | `[flex]` | `number` | a share of the width the other columns leave (a column with flex 2 takes twice what flex 1 takes), within its minWidth and maxWidth; the grid's own width follows its element. A person who drags its edge gives it a width of its own. |
 | `[wrap=false]` | `boolean` | its text wraps and the row grows to fit it (measured as rows are drawn; a long table stays virtual) |
 | `[restricted=false]` | `(boolean\|string)` | the reader may not see this column (true, or the reason word the host registered): it is never sorted, filtered, grouped, pivoted or summed, and a try is refused in words (restrictedWords); its cells are the restricted chip |
-| `[system=false]` | `boolean` | a column the grid adds (the AG Grid-style adapter's group column): never in the field list |
+| `[system=false]` | `boolean` | a column the grid adds itself (a group column): never in the field list |
 | `[cellRenderer]` | `function({value: *, text: string, row: Object, doc: Document}): (Node\|string\|null)` | a leaf's cell content drawn by the host (a link, a button); null keeps the formatted text. Copy, export and sort still use the value and its text. |
 
 ### `CellEdit` : `Object`

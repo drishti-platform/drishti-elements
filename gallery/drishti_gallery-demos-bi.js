@@ -44,7 +44,7 @@
   const JS = "const load = " + SERVER + ";\n\nnew Drishti.elements.tree_decomposition.Decomposition(document.getElementById('visual'), {\n  title: '99% VaR',\n  splits: " + JSON.stringify(SPLITS) + ",\n  load\n});\n";
 
   demos.push({
-    id: 'decomposition', library: 'drishti-tree-decomposition', kind: 'function', title: 'Decomposition tree', about: 'drishti_decomposition.js', ag: false, types: ['DecompositionOptions'], events: [],
+    id: 'decomposition', library: 'drishti-tree-decomposition', kind: 'function', title: 'Decomposition tree', about: 'drishti_decomposition.js', types: ['DecompositionOptions'], events: [],
     summary: 'One measure split level by level, the dimension chosen by the reader at each column head. Every box is the server\'s figure for that slice; a split of a measure that does not add says "Σ standalone − diversification = node", with the component beside the standalone figure.',
     values: {}, examples: [{ title: '99% VaR, by desk then region', values: {} }],
     page: () => ({ html: '<div id="visual" style="height: 360px"></div>', js: JS }),

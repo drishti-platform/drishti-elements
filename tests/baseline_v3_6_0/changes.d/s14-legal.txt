@@ -1,0 +1,7 @@
+elements/drishti-chart/src/drishti_chart-geo.js   # 5.0.0: a comment names the area formula by its method, not by another product's name
+elements/drishti-grid/src/drishti_grid-ag-columns.js   # 5.0.0: the grid's compatibility adapter is removed
+elements/drishti-grid/src/drishti_grid-ag-server.js   # 5.0.0: the grid's compatibility adapter is removed
+elements/drishti-grid/src/drishti_grid-ag-api.js   # 5.0.0: the grid's compatibility adapter is removed
+elements/drishti-grid/src/drishti_grid-ag-events.js   # 5.0.0: the grid's compatibility adapter is removed
+elements/drishti-grid/src/drishti_grid-ag-map.js   # 5.0.0: the grid's compatibility adapter is removed
+elements/drishti-grid/src/drishti_grid-ag.js   # 5.0.0: the grid's compatibility adapter is removed

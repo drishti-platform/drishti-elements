@@ -24,7 +24,7 @@
   for (let i = 1; i <= 12; i++) { ROWS.push({ id: 'T' + i, desk: ['Rates', 'FX', 'Credit'][i % 3], qty: i * 10, day: '2026-01-' + String(i).padStart(2, '0'), note: 'trade ' + i }); }
   const COLUMNS = [{ field: 'id', header: 'Trade', width: 80 }, { field: 'desk', header: 'Desk', editable: true, width: 100 }, { field: 'qty', header: 'Qty', type: 'number', editable: true, width: 90 },
     { field: 'day', header: 'Day', editable: true, width: 110 }, { field: 'note', header: 'Note', editable: true, width: 120 }];
-  const fn = (spec) => Object.assign({ kind: 'function', ag: false, keys: [], events: [], sutra: () => null, types: [] }, spec);
+  const fn = (spec) => Object.assign({ kind: 'function', keys: [], events: [], sutra: () => null, types: [] }, spec);
   const mountGrid = (extra) => function (host, values) {
     const g = host.ownerDocument.createElement('drishti-grid');
     g.style.height = '300px';

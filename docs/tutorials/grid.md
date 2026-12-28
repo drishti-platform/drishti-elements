@@ -368,7 +368,7 @@ Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export a
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=1). It differs from the first by `layout` = `"terminal"`, `density` = `"terminal"`.
 
-### The side panel (apps moving from AG Grid)
+### The side panel
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=2). It differs from the first by `layout` = `"panel"`, `density` = `"comfortable"`.
 
@@ -404,25 +404,7 @@ The grid as a pivot: wells, member and value filters, top N, collapsible column 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=2). It differs from the first by `layout` = `"panel"`, `wells` = `"Desk \u00d7 region"`.
 
-## Step 14: AG Grid adapter
-
-A pivot made purely from AG Grid Enterprise-shaped options (columnDefs with rowGroup, pivot and aggFunc, pivotMode, the totals, sideBar) by createGridFromAgOptions: an application moves to drishti-grid by changing one call.
-
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=ag-adapter&tab=examples).
-
-### Desk × region, side bar
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=ag-adapter&tab=examples&ex=0).
-
-### Totals on top, footers below groups
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=ag-adapter&tab=examples&ex=1). It differs from the first by `grandTotalRow` = `"top"`, `groupTotalRow` = `"bottom"`.
-
-### Without a side bar (the wells)
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=ag-adapter&tab=examples&ex=2). It differs from the first by `sideBar` = `"false"`, `wells` = `"Desk, book \u00d7 region, currency"`.
-
-## Step 15: Layouts × densities
+## Step 14: Layouts × densities
 
 The three layouts (wells, panel, terminal) in the three densities (comfortable, compact, terminal): nine grids of one component.
 
@@ -436,7 +418,7 @@ The three layouts (wells, panel, terminal) in the three densities (comfortable, 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=1). It differs from the first by `mode` = `"flat"`.
 
-## Step 16: Server-side rows
+## Step 15: Server-side rows
 
 Rows asked a block at a time with sort, filter and groups (a datasource), virtual scrolling, loading placeholders, refresh and purge.
 
@@ -450,7 +432,7 @@ Rows asked a block at a time with sort, filter and groups (a datasource), virtua
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=examples&ex=1). It differs from the first by `delay` = `"800"`, `rows` = `"20000"`.
 
-## Step 17: Server-side tree data
+## Step 16: Server-side tree data
 
 A tree the server answers a level at a time: a node's children asked when it opens (groupKeys its path), reopened from the cache, every open level asked again on a sort.
 
@@ -464,7 +446,7 @@ A tree the server answers a level at a time: a node's children asked when it ope
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=1). It differs from the first by `delay` = `"800"`.
 
-## Step 18: Live updates
+## Step 17: Live updates
 
 Transactions by row id from a feed (here a manual feed: SSE and WebSocket feeds take the same messages), batched, with the up and down flash.
 
@@ -474,7 +456,7 @@ Transactions by row id from a feed (here a manual feed: SSE and WebSocket feeds 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples&ex=0).
 
-## Step 19: Editing
+## Step 18: Editing
 
 Editable columns: a value set by row id becomes a transaction and a cellValueChanged event; server-side and computed columns are never editable.
 
@@ -484,7 +466,7 @@ Editable columns: a value set by row id becomes a transaction and a cellValueCha
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=editing&tab=examples&ex=0).
 
-## Step 20: Export (CSV, Excel)
+## Step 19: Export (CSV, Excel)
 
 CSV and a real .xlsx (values, outline levels, number formats) written in the browser by drishti-grid's own writer: no dependency.
 

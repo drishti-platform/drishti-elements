@@ -109,7 +109,7 @@
     return { target: box, element: box, ready: Promise.resolve(), destroy: () => { if (timer) { clearInterval(timer); } ad.dispose(); box.remove(); } };
   }
 
-  const base = { kind: 'function', ag: false, keys: [], sutra: () => null, events: [] };
+  const base = { kind: 'function', keys: [], sutra: () => null, events: [] };
   const PAINT = "const frame = new PageFrame().declare('trades', { key: ['id'] });\nframe.ingest('trades', {}, { table: ColumnTable.fromRows(rows) });\nconst co = new LinkCoordinator({ frame, debounce: 20 });\nconst painter = linkedPainter({\n  coordinator: co,\n  ask: (panel) => (req) => fetchFigures(panel.id, req)   // the server answers: count, marks, asOf\n});\nconst page = paint(el, view, { linked: painter });";
 
   demos.push(Object.assign({}, base, {

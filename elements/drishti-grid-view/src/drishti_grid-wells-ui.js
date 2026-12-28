@@ -19,7 +19,7 @@
                               · Columns [Risk class ▾] + · Filters [Trade status ▾] + · Values: the lit measure toggles ARE the values (▾ for
                               each one's function and show-as), the unlit ones a click away, ⋯ for the rest · Customize ›. No field list on
                               screen: each well's name or + opens its picker (R, C, V, F). With a views hook the View picker sits in front (C).
-     panel (layout panel)     the panes beside the grid (A, Power BI's): Build (the four wells as lists, the switches) and Fields (search,
+     panel (layout panel)     the panes beside the grid (A): Build (the four wells as lists, the switches) and Fields (search,
                               Hierarchies, the fields by folder, the measures by folder, More fields), collapsible to a rail; drag between them.
      lane (layout terminal)   the lane under the terminal's command line.
 
