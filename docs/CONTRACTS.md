@@ -150,6 +150,8 @@ A neutral, written contract any server in any language can implement; drishti-ev
 The address is the one given to `connect(url)`, or the endpoint `events`. The mock server (`drishti_events-mock.js`) is the reference, and
 the conformance vectors are its test: `node tools/events/conformance.mjs --url <address>` runs `tests/events/protocol-v1.json` against a
 server with raw WebSocket clients (never the library's own), skipping a vector whose capability the server's `welcome.can` lacks.
+`--prefix <p>` puts `p` before every topic the vectors send and expect, for a server whose topics must begin with a channel (for example
+`--prefix me.`); `--origin <o>` sends that `Origin` header, for a server that admits registered origins only; `--token <t>` goes in `hello`.
 
 ### Rules
 

@@ -17,6 +17,11 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## Unreleased
+
+- **The events conformance runner tests servers that put a channel before every topic.** `--prefix me.` runs the same neutral vectors
+  with each topic under the server's channel, and `--origin` sends the `Origin` header a server that admits registered origins needs.
+
 ## 4.2.1 (unreleased)
 
 - **Smaller bundles.** A bundle names each export and each imported module once, and the report charts' notes are no longer carried in the

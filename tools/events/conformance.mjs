@@ -15,8 +15,12 @@
  */
 /* The events protocol's conformance runner: runs the vectors (tests/events/protocol-v1.json) against any server, or the mock.
 
-     node tools/events/conformance.mjs --url wss://example.org/events [--token T] [--vectors FILE] [--only NAME]
-     node tools/events/conformance.mjs --mock
+     node tools/events/conformance.mjs --url wss://example.org/events [--token T] [--origin O] [--prefix P] [--vectors FILE] [--only NAME]
+     node tools/events/conformance.mjs --mock [--prefix P]
+
+   --prefix puts P before every topic the vectors send and expect (a server whose topics must begin with a channel, such as `me.` for
+   the signed-in person's own, runs the neutral vectors unchanged); --origin sends that Origin header with each connection (a server that
+   admits registered origins only).
 
    Each vector's clients are raw WebSocket connections (Node 22 has WebSocket) speaking frames as the vectors say; nothing of
    drishti-events' client is used, so a pass says the server keeps the contract. Exit 0 when every vector passes (skipped ones say why). */
@@ -40,6 +44,17 @@ function fill(v, saved) {
   if (Array.isArray(v)) { return v.map((x) => fill(x, saved)); }
   if (v && typeof v === 'object') { const out = {}; Object.keys(v).forEach((k) => { out[fill(k, saved)] = fill(v[k], saved); }); return out; }
   return v;
+}
+
+/**
+ * A frame with the prefix before its topic (frames are flat: only a top-level string `topic` is a topic).
+ * @param {Object} frame
+ * @param {string} [prefix]
+ * @returns {Object}
+ */
+export function prefixTopic(frame, prefix) {
+  if (!prefix || !frame || typeof frame !== 'object' || Array.isArray(frame) || typeof frame.topic !== 'string') { return frame; }
+  return Object.assign({}, frame, { topic: prefix + frame.topic });
 }
 
 /**
@@ -73,7 +88,7 @@ export function frameMatches(want, got, saved, found) {
  * Runs the vectors. open(name) gives a raw client: { send(frame), frames: [] (filled as they arrive), onFrame, close() }.
  * @param {Object[]} vectors
  * @param {function(string): Promise<Object>} open
- * @param {{ms: number, log: function(string): void, only: string}} [o]
+ * @param {{ms: number, log: function(string): void, only: string, prefix: string}} [o] prefix: put before every topic sent and expected
  * @returns {Promise<{passed: string[], failed: Array<{name: string, why: string}>, skipped: Array<{name: string, why: string}>}>}
  */
 export async function runVectors(vectors, open, o) {
@@ -99,8 +114,8 @@ export async function runVectors(vectors, open, o) {
         const what = step[who];
         if (!clients[who]) { clients[who] = await open(who); }
         const c = clients[who];
-        if (what === 'send') { c.send(fill(step.frame, saved)); }
-        else if (what === 'expect') { await take(c, fill(step.frame, saved), saved, step.ms || opts.ms); }
+        if (what === 'send') { c.send(prefixTopic(fill(step.frame, saved), opts.prefix)); }
+        else if (what === 'expect') { await take(c, prefixTopic(fill(step.frame, saved), opts.prefix), saved, step.ms || opts.ms); }
         else if (what === 'silent') { await silent(c, step.t, step.ms || 300); }
         else if (what === 'close') { c.close(); }
       }
@@ -146,12 +161,12 @@ function silent(c, t, ms) {
 /**
  * A raw client over a WebSocket.
  * @param {string} url
- * @param {{token: string}} [o]
+ * @param {{token: string, origin: string}} [o] origin: the Origin header to send (Node's WebSocket sends none of its own)
  * @returns {Promise<Object>}
  */
 export function wsClient(url, o) {
   return new Promise((resolve, reject) => {
-    const ws = new WebSocket(url, ['events.v1']);
+    const ws = o && o.origin ? new WebSocket(url, { protocols: ['events.v1'], headers: { Origin: o.origin } }) : new WebSocket(url, ['events.v1']);
     const c = { frames: [], onFrame: null, send: (f) => ws.send(JSON.stringify(o && o.token && f.t === 'hello' ? Object.assign({ token: o.token }, f) : f)), close: () => ws.close(1000) };
     ws.addEventListener('message', (e) => { framesOf(String(e.data)).forEach((f) => c.frames.push(f)); if (c.onFrame) { c.onFrame(); } });
     ws.addEventListener('open', () => resolve(c));
@@ -183,12 +198,12 @@ async function main(argv) {
     const server = new MockServer({ address: null });
     open = () => mockClient(server);
   } else if (arg('--url')) {
-    open = () => wsClient(arg('--url'), { token: arg('--token') });
+    open = () => wsClient(arg('--url'), { token: arg('--token'), origin: arg('--origin') });
   } else {
-    console.error('usage: node tools/events/conformance.mjs --url <ws(s)://address> [--token T] [--only NAME] | --mock');
+    console.error('usage: node tools/events/conformance.mjs --url <ws(s)://address> [--token T] [--origin O] [--prefix P] [--only NAME] | --mock [--prefix P]');
     return 2;
   }
-  const r = await runVectors(vectors, open, { log: (s) => console.log(s), only: arg('--only') });
+  const r = await runVectors(vectors, open, { log: (s) => console.log(s), only: arg('--only'), prefix: arg('--prefix') });
   console.log(r.passed.length + ' passed, ' + r.failed.length + ' failed, ' + r.skipped.length + ' skipped');
   return r.failed.length ? 1 : 0;
 }

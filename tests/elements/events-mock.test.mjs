@@ -23,7 +23,7 @@ import * as E_0 from '../../elements/drishti-events-core/src/drishti_index.js';
 import * as E_1 from '../../elements/drishti-events-link/src/drishti_index.js';
 const E = { ...E_0, ...E_1 };
 import { MockServer } from '../../elements/drishti-events-mock/src/drishti_index.js';
-import { runVectors, mockClient, frameMatches } from '../../tools/events/conformance.mjs';
+import { runVectors, mockClient, frameMatches, prefixTopic } from '../../tools/events/conformance.mjs';
 import { EventBus } from '../../elements/drishti-kernel/src/drishti_index.js';
 
 const flush = async (n) => { for (let i = 0; i < (n || 10); i++) { await new Promise((r) => setImmediate(r)); } };
@@ -204,6 +204,31 @@ test('the conformance vectors pass against the mock server (the protocol\'s refe
   assert.deepEqual(r.failed, []);
   assert.equal(r.passed.length, vectors.length);
   assert.ok(frameMatches({ a: '<one-of:x,y>', b: '<save:k>' }, { a: 'y', b: 3 }, {}, {}));
+  server.close();
+});
+
+test('the conformance runner\'s prefix puts a channel before every topic sent and expected, and the vectors still pass', async () => {
+  const vectors = JSON.parse(readFileSync(new URL('../events/protocol-v1.json', import.meta.url), 'utf-8')).vectors;
+  const server = new MockServer({ address: null });
+  const sent = [], heard = [];
+  const open = async () => {
+    const c = await mockClient(server);
+    const send = c.send;
+    c.send = (f) => { sent.push(f); send(f); };
+    const frames = c.frames;
+    c.frames = new Proxy(frames, { set: (t, k, v) => { if (v && v.t === 'msg') { heard.push(v.topic); } t[k] = v; return true; } });
+    return c;
+  };
+  const r = await runVectors(vectors, open, { ms: 1000, prefix: 'me.' });
+  assert.deepEqual(r.failed, []);
+  assert.equal(r.passed.length, vectors.length);
+  const topics = sent.filter((f) => typeof f.topic === 'string').map((f) => f.topic);
+  assert.ok(topics.length > 10);
+  assert.ok(topics.every((t) => t.startsWith('me.conformance.')), topics.join(' '));
+  assert.ok(heard.length > 0 && heard.every((t) => t.startsWith('me.')), heard.join(' '));
+  assert.deepEqual(prefixTopic({ t: 'sub', id: 1, topic: 'a.b' }, 'me.'), { t: 'sub', id: 1, topic: 'me.a.b' });
+  assert.deepEqual(prefixTopic({ t: 'ping', ts: 1 }, 'me.'), { t: 'ping', ts: 1 });
+  assert.deepEqual(prefixTopic({ t: 'sub', topic: 'a' }, null), { t: 'sub', topic: 'a' });
   server.close();
 });
 
