@@ -1358,7 +1358,7 @@ Returns `void`.
 |---|---|---|
 | `[label]` | `string` | the words |
 | `[action]` | `string` | the action's name (data-action) |
-| `[variant='plain']` | `string` | plain, primary, link or bare |
+| `[variant='plain']` | `('plain'\|'primary'\|'link'\|'bare')` | plain, primary, link or bare |
 | `[pressed]` | `boolean` | a toggle's state (aria-pressed); absent: not a toggle |
 | `[toggle=false]` | `boolean` | a click flips pressed (otherwise the caller sets it) |
 | `[role]` | `string` | the button's role (tab, menuitem ...) |
@@ -1377,7 +1377,7 @@ Returns `void`.
 |---|---|---|
 | `[label]` | `string` | the group's name (aria-label) |
 | `buttons` | `ButtonOptions[]` | each with a value (data-value) in data or action |
-| `[mode='none']` | `string` | single: exactly one button is pressed and a click moves it; none: the buttons are left alone |
+| `[mode='none']` | `('none'\|'single')` | single: exactly one button is pressed and a click moves it; none: the buttons are left alone |
 | `[value]` | `string` | the pressed button's value in mode single (the value of a button is its data.value, else its action) |
 | `[cls]` | `string` | extra classes on the group |
 

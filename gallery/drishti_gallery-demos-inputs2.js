@@ -25,7 +25,7 @@
   const ALL = {
     'drishti-button': [{ label: 'Approve report', disabled: false }, []],
     'drishti-button-group': [{ label: 'Window', mode: 'single', value: '1y' }, []],
-    'drishti-switch': [{ label: 'Live prices', value: 'true', disabled: false }, []],
+    'drishti-switch': [{ label: 'Live prices', value: true, disabled: false }, []],
     'drishti-select': [{ label: 'Currency', name: 'currency', placeholder: 'Pick a currency', value: 'USD', native: false, disabled: false }, ['change', 'pick', 'open', 'close']],
     'drishti-combobox': [{ label: 'Counterparty', placeholder: 'Type a name', value: '' }, ['change', 'search', 'error']],
     'drishti-multiselect': [{ label: 'Desks', placeholder: 'All desks', value: '' }, ['change', 'open', 'close', 'invalid']],

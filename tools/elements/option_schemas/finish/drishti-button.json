@@ -1,0 +1,8 @@
+{
+ "$comment": "<drishti-button>: data is the page's own data-* attributes the Sutra sets (a literal map), not rows from the panel's data entry.",
+ "options": {
+  "data": {
+   "class": "value"
+  }
+ }
+}

@@ -74,7 +74,7 @@ All the attributes this element reads, and a handler for each event (see the con
 Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-switch');
   Drishti.elements.kits.bindElement(el, {
-    value: 'true',
+    value: true,
     disabled: false,
     onChange: function (detail) { console.log('live', detail.value); }
   });

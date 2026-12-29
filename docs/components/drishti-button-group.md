@@ -92,7 +92,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
 | `label` | `string` |  | once, when it joins the page | the group's name (aria-label) |
-| `mode` | `string` | `'none'` | once, when it joins the page | single: exactly one button is pressed and a click moves it; none: the buttons are left alone |
+| `mode` | `('none'\|'single')` | `'none'` | once, when it joins the page | single: exactly one button is pressed and a click moves it; none: the buttons are left alone |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `value` | `string` |  | once, when it joins the page | the pressed button's value in mode single (the value of a button is its data.value, else its action) |
 
@@ -114,7 +114,7 @@ The `options` property takes [`ButtonGroupOptions`](../api/drishti-inputs-core.m
 |---|---|---|---|
 | `label` | `string` |  | the group's name (aria-label) |
 | `buttons` | `ButtonOptions[]` |  | each with a value (data-value) in data or action |
-| `mode` | `string` | `'none'` | single: exactly one button is pressed and a click moves it; none: the buttons are left alone |
+| `mode` | `('none'\|'single')` | `'none'` | single: exactly one button is pressed and a click moves it; none: the buttons are left alone |
 | `value` | `string` |  | the pressed button's value in mode single (the value of a button is its data.value, else its action) |
 | `cls` | `string` |  | extra classes on the group |
 
