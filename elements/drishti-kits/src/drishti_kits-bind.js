@@ -29,7 +29,7 @@ import { KIT_ELEMENTS } from './drishti_kits-table.js';
  * @property {Array<string>} attributes the attributes it watches or reads, not counting those that are also properties
  * @property {Array<string>} properties the properties a kit sets
  * @property {Array<string>} methods its public methods
- * @property {Array<string>} events the DOM events it sends (a name ending in &lt;name&gt; is a family)
+ * @property {Array<string>} events the DOM events it sends (a name ending in a placeholder in angle brackets is a family)
  */
 
 /**
@@ -95,7 +95,7 @@ export function handlerName(event) {
 }
 
 /**
- * The DOM event a handler name stands for on an element: the element's own event of that handler name when it has one, else drishti:&lt;kebab&gt;
+ * The DOM event a handler name stands for on an element: the element's own event of that handler name when it has one, else drishti:kebab-name
  * (onCellClicked: drishti:cell-clicked). Null when the name is no handler name.
  * @param {string} handler
  * @param {?KitElement} [spec]
@@ -154,7 +154,7 @@ export function markupAttributes(values, spec) {
 }
 
 /**
- * Binds one Elements custom element to a flat set of values, the way every kit does: on&lt;Name&gt; functions listen to drishti:&lt;name&gt; and are
+ * Binds one Elements custom element to a flat set of values, the way every kit does: onName functions (onCellClicked) listen to drishti:kebab-name (drishti:cell-clicked) and are
  * called with (detail, event); properties are set only when they changed (by identity), after the element is defined, so a value given before
  * the library loaded is not hidden from the element's own setter; attributes are written only when their text changed, and one the binding
  * wrote is taken off again when its value goes away; className (space-separated) adds its classes and takes off only those it added before, so

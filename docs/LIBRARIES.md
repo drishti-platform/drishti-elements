@@ -16,7 +16,7 @@
 
 # The libraries of Drishti Elements 5.0.0
 
-Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **75 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
+Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. Elements is **76 libraries**. A library requires only libraries of a lower layer, so there are 7 layers (0 to 6). A page loads only what it names and what those require; the sizes are the bundles' bytes. How to pick libraries, pack them and move off the names removed in 4.0.0 is in [USING.md](USING.md); the rules every library keeps are in [DESIGN.md](DESIGN.md#2-the-libraries); each library's API is on its page under [`api/`](api/).
 
 ## Foundation
 
@@ -90,7 +90,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-columnar`](api/drishti-grid-columnar.md) | stable | 3 | 21,181 | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-formula`](api/drishti-grid-formula.md) | stable | 3 | 15,803 | Calculated columns and cell formulas of a grid (a lazy part) | `kernel`, `grid-model` |
 | [`drishti-grid-server`](api/drishti-grid-server.md) | stable | 3 | 16,851 | Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions | `kernel`, `values`, `grid-model`, `data-core` |
-| [`drishti-grid-tools`](api/drishti-grid-tools.md) | stable | 3 | 35,723 | Find, batch bar, set filter and advanced filter of a grid (a lazy part) | `kernel`, `grid-model` |
+| [`drishti-grid-tools`](api/drishti-grid-tools.md) | stable | 3 | 35,723 | Find, batch bar, set filter and advanced filter of a grid (a lazy part) | `kernel`, `grid-model`, `kits` |
 | [`drishti-grid-window`](api/drishti-grid-window.md) | stable | 3 | 13,406 | The window row model for live sets and the pager over any row model | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-xlsx`](api/drishti-grid-xlsx.md) | stable | 3 | 14,251 | Plain Excel export, the zip writer and Excel formats (a lazy part) | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-charts`](api/drishti-grid-charts.md) | stable | 4 | 19,130 | Range charts and pivot charts of a grid (a lazy part) | `kernel`, `values`, `inputs-core`, `grid-model`, `chart-core` |
@@ -108,6 +108,12 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-inputs-filters`](api/drishti-inputs-filters.md) | stable | 4 | 28,143 | The filter bar, the query builder and the what-if controls | `kernel`, `values`, `inputs-core`, `inputs-dates` |
 | [`drishti-inputs-forms`](api/drishti-inputs-forms.md) | stable | 4 | 92,843 | Forms from a schema, the guarded action, column mapping, a page's own fields upgraded | `kernel`, `values`, `inputs-core`, `inputs-dates`, `inputs-code` |
 | [`drishti-inputs-approval`](api/drishti-inputs-approval.md) | stable | 5 | 25,626 | The approval panel | `kernel`, `keys`, `values`, `inputs-core`, `inputs-code`, `inputs-forms` |
+
+## Kits
+
+| Library | Stability | Layer | Bundle | What it is | Requires |
+|---|---|---|---|---|---|
+| [`drishti-kits`](api/drishti-kits.md) | stable | 0 | 0 | Typed React, Vue, Angular and Svelte kits for every custom element (one binding) | nothing |
 
 ## Linked
 

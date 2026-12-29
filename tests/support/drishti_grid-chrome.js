@@ -39,7 +39,12 @@
     o.cellNotes = { 'Rates-1': { QTY: 'check this' } };
     o.pinRows = true;
     o.menuItems = { column: [{ label: 'Host column', items: [{ label: 'Say hello', run: function (c) { h.said = 'hello ' + c.column; } }, { label: 'Deeper', items: [{ label: 'Deepest', run: function (c) { h.said = 'deepest ' + c.column; } }] }] }],
-      cell: [{ label: 'Host cell', run: function (c) { h.said = 'cell ' + c.rowId + ' ' + c.column; } }] };
+      cell: [{ label: 'Host cell', run: function (c) { h.said = 'cell ' + c.rowId + ' ' + c.column; } },
+        { label: 'Desk only', icon: '★', visible: function (c) { return c.column === 'DESK'; }, run: function (c) { h.said = 'desk ' + c.rowId; } },
+        { label: 'Not yet', disabled: function () { return true; }, why: 'Turned off by the host', run: function () { h.said = 'not yet'; } }] };
+    cols[5].headerRenderer = function (c) {                                        // the host draws the Note heading's words (a kit's component does the same)
+      var s = document.createElement('span'); s.setAttribute('data-host-head', c.sort || 'none'); s.textContent = c.label + ' ✎'; return s;
+    };
     if (q.get('overlay')) { o.overlay = q.get('overlay'); }
   }
   if (feature === 'spans') { cols[1].rowSpan = function (r) { return (r.QTY / 10 - 1) % 3 === 0 ? 3 : 1; }; o.checkboxes = false; }

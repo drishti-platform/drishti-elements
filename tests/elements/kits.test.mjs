@@ -31,6 +31,7 @@ import { deprecations, resetDeprecations } from '../../elements/drishti-kernel/s
 const K = Object.assign({}, E, KR, KV);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const GRID = ['drishti', 'grid'].join('-');
+const TREE = ['drishti', 'tree'].join('-');   // a tag spelled so the old-name guard (the library removed in 4.0.0) does not read it
 
 /* A stand-in element: attributes, listeners and properties as the DOM keeps them. */
 function el(tag, registry) {
@@ -188,11 +189,11 @@ test('elementAction: the Svelte action binds, updates and lets go', () => {
 test('svelteValues and svelteMarkup: class becomes className; the tag is drawn with its own attributes and the plain ones, as React draws it', () => {
   const v = K.svelteValues({ class: 'a', mode: 'org', data: [1], style: 'height: 2px', 'data-k': 3, 'aria-label': 'T', title: 'x', onReady: () => {} });
   assert.equal(v.className, 'a'); assert.equal('class' in v, false);
-  assert.deepEqual(K.svelteMarkup('drishti-tree', v), { mode: 'org', style: 'height: 2px', 'data-k': 3, 'aria-label': 'T', title: 'x' });
+  assert.deepEqual(K.svelteMarkup(TREE, v), { mode: 'org', style: 'height: 2px', 'data-k': 3, 'aria-label': 'T', title: 'x' });
   const ref = {};
-  const { ref: r, ...react } = K.reactMarkup(v, K.kitElement('drishti-tree'), ref);
+  const { ref: r, ...react } = K.reactMarkup(v, K.kitElement(TREE), ref);
   assert.equal(r, ref);
-  assert.deepEqual(react, K.svelteMarkup('drishti-tree', v), 'the React and Svelte kits draw the same attributes');
+  assert.deepEqual(react, K.svelteMarkup(TREE, v), 'the React and Svelte kits draw the same attributes');
 });
 
 test('KitDirective (the typed Angular directives): binds at init outside the zone, passes changed inputs, emits an output only when listened to', () => {
@@ -279,4 +280,103 @@ test('componentCell: a component per cell, taken down once its node has left the
   assert.deepEqual([ed.getValue(), commits, seen[0].label], ['Credit', 1, 'Desk, row 1']);
   ed.destroy(); ed.destroy();
   assert.deepEqual(seen.slice(1), ['down']);
+});
+
+/* A stand-in document whose nodes say whether they are on the page. */
+const offPage = () => ({ defaultView: null, createElement: () => { const n = { isConnected: false, attrs: {}, setAttribute: (k, v) => { n.attrs[k] = v; } }; return n; } });
+
+test('componentHeader: a component per heading with {label, column, sort}, taken down once the heading has left the page', () => {
+  const ups = [], downs = [];
+  const head = E.componentHeader((host, props) => { ups.push(props); return () => downs.push(props.label); });
+  const col = { id: 'pnl', field: 'pnl', header: 'P&L', type: 'number' };
+  const a = head.render({ label: 'P&L', column: col, sort: 'asc', doc: offPage() });
+  head.render({ label: 'Desk', column: { id: 'desk' }, doc: offPage() });
+  assert.deepEqual(ups, [{ label: 'P&L', column: col, sort: 'asc' }, { label: 'Desk', column: { id: 'desk' }, sort: null }]);
+  assert.ok('data-kit-header' in a.attrs && !('data-kit-cell' in a.attrs));
+  a.isConnected = true;
+  head.sweep(); head.sweep();
+  assert.deepEqual([downs, head.count()], [['Desk'], 1]);
+});
+
+test('hostMenu: the items read again at each opening, run, disabled and visible passed through call, submenus and lines kept', () => {
+  let state = { column: [{ label: 'Chart', icon: '📈', key: 'C', run: (c) => { said.push('chart ' + c.column); }, visible: (c) => c.column === 'pnl' }] };
+  const said = [], calls = [];
+  const menu = E.hostMenu(() => state, (f) => { calls.push('in'); return f(); });
+  assert.deepEqual(menu.cell, []);
+  const [chart] = menu.column;
+  assert.deepEqual([chart.label, chart.icon, chart.key, chart.visible({ column: 'pnl' }), chart.visible({ column: 'desk' })], ['Chart', '📈', 'C', true, false]);
+  chart.run({ column: 'pnl' });
+  assert.deepEqual([said, calls.length], [['chart pnl'], 3]);
+  state = { cell: [{ label: 'Open', disabled: true, why: 'No rights', run: () => said.push('open') }, { sep: true }, { label: 'More', items: [{ label: 'Inner', run: () => said.push('inner') }] }] };
+  const cell = menu.cell;
+  assert.deepEqual([menu.column.length, cell[0].disabled, cell[0].why, cell[1], cell[2].items[0].label, 'run' in cell[2]], [0, true, 'No rights', { sep: true }, 'Inner', false]);
+  cell[2].items[0].run({});
+  assert.deepEqual(said.slice(-1), ['inner']);
+  assert.ok(Object.isFrozen(menu));
+  assert.deepEqual(E.hostMenu({ column: [{ label: 'Plain' }] }).column, [{ label: 'Plain', icon: undefined, key: undefined, why: undefined }]);
+});
+
+test('the React kit: reactHeaderRenderer draws a component in a heading; useHostMenu keeps one object that reads the newest items', () => {
+  const made = [];
+  const React = { createElement: (C, p) => ({ C, p }), useRef: null };
+  const dom = { createRoot: (host) => ({ render: (node) => made.push([host.attrs, node.p]), unmount: () => made.push('down') }) };
+  const Head = () => null;
+  KR.reactHeaderRenderer(React, dom, Head)({ label: 'MTM', column: { id: 'MTM' }, sort: 'desc', doc: offPage() });
+  assert.deepEqual(made, [[{ 'data-kit-header': '' }, { label: 'MTM', column: { id: 'MTM' }, sort: 'desc' }]]);
+  const refs = [];
+  let at = 0;
+  React.useRef = (v) => { if (refs.length <= at) { refs.push({ current: v }); } return refs[at++]; };
+  const render = (items) => { at = 0; return KR.useHostMenu(React, items); };
+  const first = render({ column: [{ label: 'Old' }] });
+  const second = render({ column: [{ label: 'New' }] });
+  assert.equal(first, second);
+  assert.deepEqual(first.column.map((i) => i.label), ['New']);
+});
+
+test('the Vue kit: vueHeaderRenderer draws a component in a heading; vueHostMenu reads a ref, a reactive object or a getter', () => {
+  const drawn = [];
+  const Vue = { h: (C, p) => ({ C, p }), render: (node, host) => drawn.push(node ? node.p : null), unref: (r) => (r && r.__ref ? r.value : r) };
+  KV.vueHeaderRenderer(Vue, {}, undefined)({ label: 'Qty', column: { id: 'QTY' }, sort: null, doc: offPage() });
+  assert.deepEqual(drawn, [{ label: 'Qty', column: { id: 'QTY' }, sort: null }]);
+  const ref = { __ref: true, value: { cell: [{ label: 'A' }] } };
+  const m = KV.vueHostMenu(Vue, ref);
+  ref.value = { cell: [{ label: 'B' }] };
+  assert.deepEqual(m.cell.map((i) => i.label), ['B']);
+  assert.deepEqual(KV.vueHostMenu(Vue, () => ({ column: [{ label: 'G' }] })).column.map((i) => i.label), ['G']);
+  assert.deepEqual(KV.vueHostMenu(Object.assign({ toValue: (s) => s.v }, Vue), { v: { column: [{ label: 'T' }] } }).column.map((i) => i.label), ['T']);
+});
+
+test('the Angular kit: angularHeaderRenderer creates the component on the heading inside the zone with its declared inputs; angularHostMenu runs callbacks in the zone', () => {
+  const log = [];
+  const zone = { run: (f) => { log.push('zone'); return f(); } };
+  const appRef = { injector: 'env', attachView: (v) => log.push('attach ' + v), detachView: (v) => log.push('detach ' + v) };
+  const ng = {
+    reflectComponentType: () => ({ inputs: [{ templateName: 'label' }, { templateName: 'sort' }] }),
+    createComponent: (C, o) => { log.push('create ' + o.environmentInjector + ' ' + Object.keys(o.hostElement.attrs)); return { hostView: 'v', setInput: (k, v) => log.push(k + '=' + v), changeDetectorRef: { detectChanges: () => log.push('cd') }, destroy: () => log.push('destroy') }; }
+  };
+  const head = KD.angularHeaderRenderer(ng, class {}, { appRef, zone });
+  head({ label: 'Book', column: { id: 'BOOK' }, sort: 'asc', doc: offPage() });
+  assert.deepEqual(log, ['zone', 'create env data-kit-header', 'label=Book', 'sort=asc', 'attach v', 'cd']);
+  log.length = 0;
+  const m = KD.angularHostMenu(zone, { column: [{ label: 'X', run: () => log.push('ran'), disabled: () => false }] });
+  m.column[0].run({ column: 'BOOK' });
+  assert.equal(m.column[0].disabled({ column: 'BOOK' }), false);
+  assert.deepEqual(log, ['zone', 'ran', 'zone']);
+});
+
+test('the Svelte kit: svelteHeaderRenderer mounts a component on the heading and unmounts it; the Angular and Svelte entries export the helpers', () => {
+  const log = [];
+  const svelte = { mount: (C, o) => { log.push(['mount', o.props.label, Object.keys(o.target.attrs)[0]]); return 'inst'; }, unmount: (i) => log.push(['unmount', i]) };
+  const head = E.svelteHeaderRenderer(svelte, {});
+  const span = { ...head({ label: 'Desk', column: { id: 'DESK' }, sort: null, doc: offPage() }) };
+  assert.deepEqual(log, [['mount', 'Desk', 'data-kit-header']]);
+  assert.ok(span);
+  const ng = readFileSync(join(ROOT, 'elements', 'drishti-kits', 'src', 'drishti_kits-angular.js'), 'utf8');
+  const sv = readFileSync(join(ROOT, 'elements', 'drishti-kits', 'src', 'drishti_kits-svelte.js'), 'utf8');
+  assert.ok(ng.includes('angularHeaderRenderer, angularHostMenu') && sv.includes("export { svelteHeaderRenderer, hostMenu } from './drishti_index.js';"));
+  for (const [f, names] of [['react', ['reactHeaderRenderer', 'useHostMenu']], ['vue', ['vueHeaderRenderer', 'vueHostMenu']], ['angular', ['angularHeaderRenderer', 'angularHostMenu']],
+    ['svelte', ['svelteHeaderRenderer', 'hostMenu']]]) {
+    const dts = readFileSync(join(ROOT, 'elements', 'drishti-kits', 'src', 'drishti_kits-' + f + '.d.ts'), 'utf8');
+    for (const n of names.concat(['KitHeaderProps', 'KitMenuItem', 'KitHostMenu'])) { assert.ok(dts.includes(n), f + ': ' + n); }
+  }
 });

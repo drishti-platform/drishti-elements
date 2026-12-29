@@ -13,11 +13,11 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-kits, components in grid cells: the grid's own hooks take a framework component through these two, with no second way in the grid. A
-   column's cellRenderer (a function from the cell to a node) and a host editor of the grid's editors option (a factory answering getValue and destroy)
-   are made from a mount function a kit gives: mount(host, props) draws the component into host and answers the function that takes it down.
-   A drawn cell has no end the grid announces, so a cell's component is taken down once its node has left the page (looked at after each draw, and
-   every two seconds while any is up). */
+/* drishti-kits, components in grid cells and headings: the grid's own hooks take a framework component through these three, with no second way
+   in the grid. A column's cellRenderer (a function from the cell to a node), its headerRenderer (a function from the heading to a node) and a host
+   editor of the grid's editors option (a factory answering getValue and destroy) are made from a mount function a kit gives: mount(host, props)
+   draws the component into host and answers the function that takes it down. A drawn cell or heading has no end the grid announces, so its
+   component is taken down once its node has left the page (looked at after each draw, and every two seconds while any is up). */
 
 /**
  * A mount function: draws a component into host with these props; answers the function that takes it down.
@@ -50,7 +50,16 @@
  * @property {function(): void} cancel closes the editor without saving
  */
 
-/** How often (ms) the cells' components are looked at while any is up. */
+/**
+ * The context the grid gives a column's headerRenderer.
+ * @typedef {Object} KitHeaderContext
+ * @property {Object} column the column (its id, field, header, type and the rest of its definition)
+ * @property {string} label the heading's words
+ * @property {(string|null)} sort 'asc', 'desc' or null
+ * @property {Document} doc the grid's document
+ */
+
+/** How often (ms) the cells' and headings' components are looked at while any is up. */
 export const CELL_SWEEP_MS = 2000;
 
 /**
@@ -60,6 +69,21 @@ export const CELL_SWEEP_MS = 2000;
  * @returns {{render: function(KitCellContext): Node, sweep: function(): number, count: function(): number}} render is the cellRenderer
  */
 export function componentCell(mount) {
+  return swept(mount, 'data-kit-cell', (c) => ({ value: c.value, text: c.text, row: c.row, pinned: c.pinned }));
+}
+
+/**
+ * A column's headerRenderer from a mount function: each call draws the component into a new span with props {label, column, sort}, in the place of
+ * the heading's words (the heading keeps its sort mark, menu button and resize edge); a span that has left the page has its component taken down.
+ * @param {KitMount} mount
+ * @returns {{render: function(KitHeaderContext): Node, sweep: function(): number, count: function(): number}} render is the headerRenderer
+ */
+export function componentHeader(mount) {
+  return swept(mount, 'data-kit-header', (c) => ({ label: c.label, column: c.column, sort: c.sort === undefined ? null : c.sort }));
+}
+
+/** @private draws a component per call into a new span marked with mark; takes down the ones whose span has left the page */
+function swept(mount, mark, propsOf) {
   const up = [];
   let timer = null, win = null;
   const sweep = () => {
@@ -83,9 +107,9 @@ export function componentCell(mount) {
     render: (ctx) => {
       const c = ctx || {}, doc = c.doc || (typeof document !== 'undefined' ? document : null);
       const host = doc.createElement('span');
-      host.setAttribute('data-kit-cell', '');
+      host.setAttribute(mark, '');
       win = win || doc.defaultView || (typeof window !== 'undefined' ? window : null);
-      up.push({ host: host, down: mount(host, { value: c.value, text: c.text, row: c.row, pinned: c.pinned }), seen: false, checks: 0 });
+      up.push({ host: host, down: mount(host, propsOf(c)), seen: false, checks: 0 });
       if (win && win.clearTimeout && timer !== null) { win.clearTimeout(timer); timer = null; }
       later(0);
       return host;

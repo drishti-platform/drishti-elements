@@ -27,7 +27,7 @@
 <body>
 <main class="lb-main">
 <h1>The libraries of Drishti Elements 5.0.0</h1>
-<p>75 libraries in 7 layers. A library requires only libraries of a lower layer; a page loads only what it asks for and what those require. Sizes are the bundles' bytes. Every library has one page in the API reference (<code>docs/api/&lt;library&gt;.md</code> in the repository), and <code>docs/LIBRARIES.md</code> says the same in words.</p>
+<p>76 libraries in 7 layers. A library requires only libraries of a lower layer; a page loads only what it asks for and what those require. Sizes are the bundles' bytes. Every library has one page in the API reference (<code>docs/api/&lt;library&gt;.md</code> in the repository), and <code>docs/LIBRARIES.md</code> says the same in words.</p>
 <h2>Foundation</h2>
 <table class="lb-table">
 <thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
@@ -106,7 +106,7 @@
 <tr><th scope="row"><code>drishti-grid-columnar</code></th><td>3</td><td class="lb-num">21,181</td><td class="lb-num">22,000</td><td>3.7.0</td><td>A grid row model with no object per row: typed-array columns, dictionary-encoded text</td><td>kernel, values, grid-model, data-core</td><td>provides grid.rowModel: columnar</td></tr>
 <tr><th scope="row"><code>drishti-grid-formula</code></th><td>3</td><td class="lb-num">15,803</td><td class="lb-num">18,000</td><td>4.0.0</td><td>Calculated columns and cell formulas of a grid (a lazy part)</td><td>kernel, grid-model</td><td>provides grid.formula: formula</td></tr>
 <tr><th scope="row"><code>drishti-grid-server</code></th><td>3</td><td class="lb-num">16,851</td><td class="lb-num">18,000</td><td>3.8.0</td><td>Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions</td><td>kernel, values, grid-model, data-core</td><td>provides grid.rowModel: server-blocks</td></tr>
-<tr><th scope="row"><code>drishti-grid-tools</code></th><td>3</td><td class="lb-num">35,723</td><td class="lb-num">36,800</td><td>4.0.0</td><td>Find, batch bar, set filter and advanced filter of a grid (a lazy part)</td><td>kernel, grid-model</td><td>provides grid.tools: find, batch, setfilter, advanced, spans, align, frameworks</td></tr>
+<tr><th scope="row"><code>drishti-grid-tools</code></th><td>3</td><td class="lb-num">35,723</td><td class="lb-num">36,800</td><td>4.0.0</td><td>Find, batch bar, set filter and advanced filter of a grid (a lazy part)</td><td>kernel, grid-model, kits</td><td>provides grid.tools: find, batch, setfilter, advanced, spans, align, frameworks</td></tr>
 <tr><th scope="row"><code>drishti-grid-window</code></th><td>3</td><td class="lb-num">13,406</td><td class="lb-num">24,000</td><td>3.7.0</td><td>The window row model for live sets and the pager over any row model</td><td>kernel, values, grid-model</td><td>provides grid.rowModel: paged, window</td></tr>
 <tr><th scope="row"><code>drishti-grid-xlsx</code></th><td>3</td><td class="lb-num">14,251</td><td class="lb-num">14,500</td><td>4.0.2</td><td>Plain Excel export, the zip writer and Excel formats (a lazy part)</td><td>kernel, values, grid-model</td><td>provides grid.xlsx: plain</td></tr>
 <tr><th scope="row"><code>drishti-grid-charts</code></th><td>4</td><td class="lb-num">19,130</td><td class="lb-num">24,000</td><td>4.0.0</td><td>Range charts and pivot charts of a grid (a lazy part)</td><td>kernel, values, inputs-core, grid-model, chart-core</td><td>provides grid.charts: charts</td></tr>
@@ -125,6 +125,13 @@
 <tr><th scope="row"><code>drishti-inputs-filters</code></th><td>4</td><td class="lb-num">28,143</td><td class="lb-num">29,000</td><td>3.7.0</td><td>The filter bar, the query builder and the what-if controls</td><td>kernel, values, inputs-core, inputs-dates</td><td></td></tr>
 <tr><th scope="row"><code>drishti-inputs-forms</code></th><td>4</td><td class="lb-num">92,843</td><td class="lb-num">96,000</td><td>3.7.0</td><td>Forms from a schema, the guarded action, column mapping, a page&#x27;s own fields upgraded</td><td>kernel, values, inputs-core, inputs-dates, inputs-code</td><td></td></tr>
 <tr><th scope="row"><code>drishti-inputs-approval</code></th><td>5</td><td class="lb-num">25,626</td><td class="lb-num">27,000</td><td>3.7.0</td><td>The approval panel</td><td>kernel, keys, values, inputs-core, inputs-code, inputs-forms</td><td></td></tr>
+</tbody>
+</table>
+<h2>Kits</h2>
+<table class="lb-table">
+<thead><tr><th scope="col">Library</th><th scope="col">Layer</th><th scope="col">Bundle</th><th scope="col">Budget</th><th scope="col">Since</th><th scope="col">What it is</th><th scope="col">Requires</th><th scope="col">Registry</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>drishti-kits</code></th><td>0</td><td class="lb-num">0</td><td class="lb-num">30,000</td><td>5.0.0</td><td>Typed React, Vue, Angular and Svelte kits for every custom element (one binding)</td><td>nothing</td><td></td></tr>
 </tbody>
 </table>
 <h2>Linked</h2>

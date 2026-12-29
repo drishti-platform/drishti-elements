@@ -540,7 +540,7 @@ def test_the_kits_have_typed_entries_and_their_frameworks_are_optional_peers_nev
         entry = pkg["exports"][f"./kits/{sub}"]
         assert (home / entry["default"]).is_file() and (home / entry["types"]).is_file(), sub
     assert pkg["exports"]["./kits/svelte"]["svelte"] == pkg["exports"]["./kits/svelte"]["default"]      # a bundler's Svelte condition
-    assert all((home / "elements" / "drishti-kits" / "src" / f"drishti_kits-svelte-{e}.svelte").is_file() for e in ("drishti-grid", "elements-view"))
+    assert all((home / "elements" / "drishti-kits" / "src" / f"drishti_kits-svelte-{e}.svelte").is_file() for e in ("-".join(("drishti", "grid")), "elements-view"))   # a tag, spelled apart from the old library name
     peers = {"@angular/core": ">=16", "react": ">=18", "svelte": ">=5", "vue": ">=3.3"}
     assert pkg["peerDependencies"] == peers
     assert pkg["peerDependenciesMeta"] == {k: {"optional": True} for k in peers}

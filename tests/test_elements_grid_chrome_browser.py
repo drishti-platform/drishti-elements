@@ -173,6 +173,22 @@ def test_status_panels_tooltips_notes_and_menu_items_in_both_themes(browsers):
                 await pg.locator(".dg-cell[data-r='2'][data-c='1']").click(button="right")
                 await pg.click(".dg-menu-item:has-text('Host cell')")
                 assert await pg.evaluate("() => window.__harness.said") == "cell Rates-3 DESK"
+                # visible and disabled callbacks: Desk only on the Desk column, Not yet drawn and turned off
+                await pg.locator(".dg-cell[data-r='2'][data-c='1']").click(button="right")
+                labels = await pg.evaluate("() => Array.from(document.querySelectorAll('.dg-menu-item .dg-menu-label')).map((e) => e.textContent)")
+                assert "Desk only" in labels and "Not yet" in labels, labels
+                assert await pg.evaluate("() => { const b = Array.from(document.querySelectorAll('.dg-menu-item')).find((e) => e.textContent.indexOf('Not yet') >= 0); return b.disabled || b.getAttribute('aria-disabled') === 'true'; }")
+                await pg.click(".dg-menu-item:has-text('Desk only')")
+                assert await pg.evaluate("() => window.__harness.said") == "desk Rates-3"
+                await pg.locator(".dg-cell[data-r='2'][data-c='3']").click(button="right")
+                labels = await pg.evaluate("() => Array.from(document.querySelectorAll('.dg-menu-item .dg-menu-label')).map((e) => e.textContent)")
+                assert "Desk only" not in labels and "Host cell" in labels, labels
+                await pg.keyboard.press("Escape")
+                # the host's heading: drawn in the place of the words, the menu button keeps the label, drawn again with the sort
+                assert await pg.evaluate("() => { const d = document.querySelector('.dg-hcell.dg-leaf .dg-hlabel.dg-hdrawn [data-host-head]'); return d && d.textContent; }") == "Note ✎"
+                assert await pg.locator(".dg-hmenu[aria-label='Column menu: Note']").count() == 1
+                await pg.evaluate("() => %s.setSortModel([{ colId: 'NOTE', sort: 'asc' }])" % M)
+                await pg.wait_for_function("() => { const d = document.querySelector('[data-host-head]'); return d && d.getAttribute('data-host-head') === 'asc'; }")
                 await pg.hover(head("Book"))
                 await pg.click(head("Book") + " .dg-hmenu")
                 await pg.click(".dg-menu-item:has-text('Host column')")

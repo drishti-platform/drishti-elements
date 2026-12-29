@@ -21,7 +21,7 @@
 import * as i0 from '@angular/core';
 import { KitDirective } from './drishti_kits-directive.js';
 
-export { KitDirective, angularOutputName } from './drishti_kits-directive.js';
+export { KitDirective, angularOutputName, angularHeaderRenderer, angularHostMenu } from './drishti_kits-directive.js';
 
 /** <drishti-board> of drishti-views-board as an Angular standalone directive (exportAs drishtiBoard). */
 export class DrishtiBoard extends KitDirective {

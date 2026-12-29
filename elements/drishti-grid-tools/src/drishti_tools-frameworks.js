@@ -56,8 +56,8 @@ function gridBinding(el, s, run) {
 }
 
 /**
- * Binds &lt;drishti-grid&gt; to options, attributes and event handlers. Earlier spelling of bindElement (drishti-kits); works until 6.0.0.
- * @param {HTMLElement} el the &lt;drishti-grid&gt; element
+ * Binds the drishti-grid element to options, attributes and event handlers. Earlier spelling of bindElement (drishti-kits); works until 6.0.0.
+ * @param {HTMLElement} el the drishti-grid element
  * @param {{options: Object, layout: string, density: string, on: Object<string, Function>}} [s] the state to show
  * @returns {{set: function(Object): void, release: function(): void}} set(state) applies a changed state (listeners are swapped, options are set only when they changed)
  */
@@ -67,7 +67,7 @@ export function bindGrid(el, s) {
 }
 
 /**
- * The React component of &lt;drishti-grid&gt;. Earlier spelling of reactKit(React).DrishtiGrid (drishti-kits); works until 6.0.0.
+ * The React component of the drishti-grid element. Earlier spelling of reactKit(React).DrishtiGrid (drishti-kits); works until 6.0.0.
  * @param {{createElement: Function, forwardRef: Function, useRef: Function, useEffect: Function, useImperativeHandle: Function}} React
  * @returns {Function}
  */
@@ -88,7 +88,7 @@ export function reactGrid(React) {
 }
 
 /**
- * The Vue 3 component of &lt;drishti-grid&gt;, re-emitting the given grid events under their kebab names (@cell-clicked) with the detail; it exposes
+ * The Vue 3 component of the drishti-grid element, re-emitting the given grid events under their kebab names (@cell-clicked) with the detail; it exposes
  * element() and grid(). Earlier spelling of vueComponent(Vue, tag, { events }) (drishti-kits); works until 6.0.0.
  * @param {{defineComponent: Function, h: Function, ref: Function, onMounted: Function, onBeforeUnmount: Function, watch: Function}} Vue
  * @param {string[]} events the grid event names to re-emit (GRID_EVENTS and VIEW_EVENTS are a good list)
@@ -119,7 +119,7 @@ export function vueGrid(Vue, events) {
 }
 
 /**
- * The Angular binding of &lt;drishti-grid&gt;: angularGrid(elementRef.nativeElement, zoneRun) returns {set(state), release()}; zoneRun wraps each handler
+ * The Angular binding of the drishti-grid element: angularGrid(elementRef.nativeElement, zoneRun) returns {set(state), release()}; zoneRun wraps each handler
  * (NgZone.run) when given. Earlier spelling of bindElement(el, values, { run }) (drishti-kits); works until 6.0.0.
  * @param {HTMLElement} el
  * @param {function(Function): *} [zoneRun]

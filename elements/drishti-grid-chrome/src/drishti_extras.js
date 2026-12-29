@@ -65,7 +65,10 @@ export function notesStore(start) {
 
 /** @private item ids for the host's items: host:<n>, each with the function that runs it */
 function hostItems(list, ctx, runs, kind) {
-  return (list || []).map((it) => {
+  return (list || []).filter((it) => {
+    if (!it || it.sep || it.visible === undefined) { return true; }
+    try { return typeof it.visible === 'function' ? !!it.visible(ctx) : !!it.visible; } catch (e) { return false; }
+  }).map((it) => {
     if (!it || it.sep) { return { sep: true }; }
     const id = 'host:' + (runs.size + 1);
     let disabled = false;

@@ -100,6 +100,14 @@ A major release because a library is removed and twenty-two grid names change; t
   components are `.svelte` files compiled by the application's own Svelte (the entry has the `svelte` export condition).
 - **Grid cells and editors from a React or Vue component.** `reactCellRenderer`, `reactCellEditor`, `vueCellRenderer` and `vueCellEditor` give
   the grid's own `cellRenderer` and `editors` a component; a cell's component is taken down when the cell leaves the page.
+- **Grid headings drawn by a React, Vue, Angular or Svelte component.** A column's new `headerRenderer` draws its heading's words, inside the
+  heading, which keeps its sort mark, menu button and resize edge and its accessible name. `reactHeaderRenderer`, `vueHeaderRenderer`,
+  `angularHeaderRenderer` and `svelteHeaderRenderer` make it from a component, which gets `{ label, column, sort }` and is taken down when its
+  heading leaves the page ([docs/KITS.md](docs/KITS.md#grid-headings-from-a-component)).
+- **The host's own items in the grid's menus, from any framework.** The column and cell menu items take a `visible` callback beside `disabled`, and
+  `useHostMenu` (React), `vueHostMenu`, `angularHostMenu` (callbacks in Angular's zone) and `hostMenu` (Svelte and plain pages) give the grid's
+  `menuItems` from a component's newest state: label, icon, key, action, disabled and visible callbacks and submenus, all typed
+  ([docs/KITS.md](docs/KITS.md#the-hosts-menu-items)).
 - **Starters** for React, Vue, Angular, Svelte and a plain page in `docs/kits/`, each with its framework's typed kit; the guide is `docs/KITS.md`.
 - **The grid's first framework bindings are earlier spellings of the kits.** `reactGrid`, `vueGrid`, `angularGrid` and `bindGrid` bind through
   the kits' one binding, warn once each and are removed in 6.0.0.

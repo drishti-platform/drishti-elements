@@ -55,3 +55,4 @@ export { default as DrishtiTurn } from './drishti_kits-svelte-drishti-turn.svelt
 export { default as DrishtiYamlPane } from './drishti_kits-svelte-drishti-yaml-pane.svelte';
 export { default as ElementsShell } from './drishti_kits-svelte-elements-shell.svelte';
 export { default as ElementsView } from './drishti_kits-svelte-elements-view.svelte';
+export { svelteHeaderRenderer, hostMenu } from './drishti_index.js';

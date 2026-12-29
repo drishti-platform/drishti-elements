@@ -689,3 +689,31 @@ export interface KitReactDom { createRoot(container: Element): { render(children
 export declare function reactCellRenderer(react: typeof React, dom: KitReactDom, component: React.ComponentType<KitCellProps>): KitCellRenderer;
 /** A grid host editor (for the grid's editors option) drawing a React component. */
 export declare function reactCellEditor(react: typeof React, dom: KitReactDom, component: React.ComponentType<KitEditorProps>): KitEditorFactory;
+
+/** The column a heading belongs to: its definition, as the grid holds it. */
+export interface KitHeaderColumn { id: string; field: string; header: string; type: string; [name: string]: unknown }
+/** The props a heading component gets: the heading's words, its column and the column's sort. */
+export interface KitHeaderProps { label: string; column: KitHeaderColumn; sort: 'asc' | 'desc' | null }
+/** What the grid gives a column's headerRenderer. */
+export interface KitHeaderContext { label: string; column: KitHeaderColumn; sort: 'asc' | 'desc' | null; doc: Document }
+/** A column's headerRenderer, as the grid's options take it. */
+export type KitHeaderRenderer = { bivarianceHack(ctx: KitHeaderContext): Node }['bivarianceHack'];
+/** What a menu item's callbacks get: the column menu's {column, header}, the cell menu's {row, rowId, column, at}. */
+export interface KitMenuContext { column: string; header?: string; row?: number; rowId?: unknown; at?: { x: number; y: number } }
+/** One of the host's menu items: run is the action; disabled and visible a value or a function of the menu's context; items a submenu. */
+export interface KitMenuItem {
+  label?: string; icon?: string; key?: string; why?: string; sep?: boolean;
+  run?(ctx: KitMenuContext): void;
+  disabled?: boolean | ((ctx: KitMenuContext) => boolean);
+  visible?: boolean | ((ctx: KitMenuContext) => boolean);
+  items?: KitMenuItem[];
+}
+/** The host's items of the column menu and the cell menu. */
+export interface KitMenuItems { column?: KitMenuItem[]; cell?: KitMenuItem[] }
+/** The grid's menuItems option: the items, read again each time a menu opens. */
+export interface KitHostMenu { readonly column: KitMenuItem[]; readonly cell: KitMenuItem[] }
+
+/** A grid column's headerRenderer drawing a React component in the place of the heading's words. */
+export declare function reactHeaderRenderer(react: typeof React, dom: Pick<KitReactDom, 'createRoot'>, component: React.ComponentType<KitHeaderProps>): KitHeaderRenderer;
+/** A hook: the grid's menuItems option from the component's items, read again each time a menu opens (the same object across renders). */
+export declare function useHostMenu(react: typeof React, items: KitMenuItems): KitHostMenu;
