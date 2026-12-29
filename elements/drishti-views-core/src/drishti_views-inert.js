@@ -108,10 +108,10 @@ export function defineInert(o) {
  * Untrusted text shown safely: no script, handler, image load or link.
  * @element drishti-inert
  * @fires drishti:inert-truncated {{ length: number, shown: number }} When the text is longer than the cap: its full length and the number of characters shown.
- * @attr text The text to show (the `text` property wins).
- * @attr label A label above the text, also its name for a screen reader.
- * @attr markup `basic` (headings, lists, code, emphasis) or `plain` (the words as they are).
- * @attr max The most characters drawn (default 20000).
- * @attr role The ARIA role (default `group`).
+ * @attr text {string} The text to show (the `text` property wins).
+ * @attr label {string} A label above the text, also its name for a screen reader.
+ * @attr markup {('basic'|'plain')} `basic` (headings, lists, code, emphasis) or `plain` (the words as they are).
+ * @attr max {number} The most characters drawn (default 20000).
+ * @attr role {string} The ARIA role (default `group`).
  * @prop text The untrusted text.
  */
