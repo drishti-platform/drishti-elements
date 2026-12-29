@@ -101,7 +101,8 @@ Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
         { field: 'fill', label: 'Posts filled', format: 'percent', additive: false }
       ]
     },
-    options: { openDepth: -1, title: 'Department' }
+    options: { openDepth: -1, title: 'Department' },
+    onReady: function () { console.log('ready'); }
   });
 });
 </script>
@@ -515,7 +516,8 @@ Drishti.elements.load(['drishti-tree-spans', 'drishti-kits']).then(() => {
       now: () => 9800,
       tones: { warn: 'warn' },
       measures: [{ field: 'rows', label: 'Rows' }, { field: 'p99', label: 'p99 ms', additive: false }]
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   Drishti.elements.values.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
 });
@@ -546,7 +548,8 @@ Drishti.elements.load(['drishti-tree-spans', 'drishti-kits']).then(() => {
       now: () => 9800,
       tones: { warn: 'warn' },
       measures: [{ field: 'rows', label: 'Rows' }, { field: 'p99', label: 'p99 ms', additive: false }]
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   Drishti.elements.values.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
 });
@@ -577,7 +580,8 @@ Drishti.elements.load(['drishti-tree-spans', 'drishti-kits']).then(() => {
       now: () => 9800,
       tones: { warn: 'warn' },
       measures: [{ field: 'rows', label: 'Rows' }, { field: 'p99', label: 'p99 ms', additive: false }]
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   Drishti.elements.values.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
 });
@@ -622,7 +626,8 @@ Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
         reply: { label: 'Reply', closes: true, glyph: 'open' },
         note: { label: 'Note', glyph: 'dot' }
       }
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   Drishti.elements.kernel.load('drishti-tree-sequence').then(() => { el.options = Object.assign({}, el.options); });
 });
@@ -662,16 +667,45 @@ Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
         note: { label: 'Note', glyph: 'dot' }
       },
       axis: 'time'
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   Drishti.elements.kernel.load('drishti-tree-sequence').then(() => { el.options = Object.assign({}, el.options); });
 });
 </script>
 ```
 
-### A group folded into one lifeline
+### The axis from the attribute
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=2).
+
+axis="time" on the element.
+
+```js
+<drishti-sequence axis="time" density="compact"></drishti-sequence>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.participants: the lifelines of a request, two of them in a group, synthetic (your participants)
+//   data.events: calls and replies of one request, a refused and a late one, synthetic (your events)
+Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-sequence');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      participants: data.participants,
+      events: data.events,
+      label: 'A report request',
+      height: 360,
+      unit: 'ms'
+    }
+  });
+});
+</script>
+```
+
+### A group folded into one lifeline
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=3).
 
 groups: "folded".
 
@@ -702,7 +736,8 @@ Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
         note: { label: 'Note', glyph: 'dot' }
       },
       groups: 'folded'
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   Drishti.elements.kernel.load('drishti-tree-sequence').then(() => { el.options = Object.assign({}, el.options); });
 });
@@ -740,7 +775,8 @@ Drishti.elements.load(['drishti-tree-compare', 'drishti-kits']).then(() => {
       { id: 'agg', label: 'Aggregate', start: 15400, end: 16700 },
       { id: 'check', label: 'Check limits', start: 16700, end: 17500 }
     ],
-    options: { labels: { a: 'Monday', b: 'Tuesday' }, tolerance: 250, label: 'Nightly run' }
+    options: { labels: { a: 'Monday', b: 'Tuesday' }, tolerance: 250, label: 'Nightly run' },
+    onReady: function () { console.log('ready'); }
   });
   el.addEventListener('drishti:compare-select', function (e) { console.log(e.detail.key, e.detail.change); });
 });

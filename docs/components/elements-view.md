@@ -21,6 +21,35 @@ Paint a page from data. A ViewModel (JSON) lists the header and the panels; the 
 
 library [`drishti-views-core`](../api/drishti-views-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 211,299 bytes · not form-associated · open shadow root
 
+```example risk-dashboard
+<elements-view complete label="Risk dashboard"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.riskView: a whole risk screen as a ViewModel, the figures as your server would give them (your server's ViewModel)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.riskView
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=showcase-risk-dashboard&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=showcase-risk-dashboard&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#risk-dashboard)
+
+## When to use
+
+- Use it when the server decides what a screen shows and the same description should draw everywhere.
+- When your own code builds the screen, place the components directly instead.
+- Keep `validate` at `warn` or `refuse` so a ViewModel that breaks the contract is noticed.
+
+## Examples
+
+### A blotter of 10,000 trades
+
+One dataset feeds the grid and both charts.
+
 ```example view-blotter
 <elements-view density="compact" label="A blotter of 10,000 trades" validate="off"></elements-view>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -37,14 +66,6 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 ```
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#view-blotter)
-
-## When to use
-
-- Use it when the server decides what a screen shows and the same description should draw everywhere.
-- When your own code builds the screen, place the components directly instead.
-- Keep `validate` at `warn` or `refuse` so a ViewModel that breaks the contract is noticed.
-
-## Examples
 
 ### A risk hierarchy
 
@@ -88,6 +109,28 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#view-performance)
 
+### One panel, chosen by attributes
+
+header, panels, locale and selected are attributes of the element.
+
+```example view-attributes
+<elements-view header="strip" panels="by-desk,by-ccy" locale="de-DE" selected="by-desk" density="compact" label="Blotter charts" validate="off"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.blotterView: 10,000 synthetic trades as a ViewModel: a grid and two charts over one dataset (your server's view)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.blotterView,
+    onPainted: function () { console.log('painted'); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#view-attributes)
+
 ### A pivot
 
 The grid pivots in the browser.
@@ -107,7 +150,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#view-pivot)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=4) · [Open on its own](../../gallery/drishti_example-frame.html#view-pivot)
 
 ### A live blotter
 
@@ -144,7 +187,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=4) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=4) · [Open on its own](../../gallery/drishti_example-frame.html#view-blotter-live)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=5) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=page&ex=5) · [Open on its own](../../gallery/drishti_example-frame.html#view-blotter-live)
 
 ### Waterfall, histogram and donut
 

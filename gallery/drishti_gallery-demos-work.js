@@ -25,7 +25,7 @@
     id: 'board', library: 'drishti-views-board', title: 'Board', about: 'drishti_board-view.js', types: ['BoardOptions'], keys: ['drishti_board-view.js'],
     summary: 'Cards in columns by status, with lanes, moved by drag or keyboard; a move is raised for your application to decide.', domEvents: ['drishti:ready', 'drishti:board-select', 'drishti:board-move'],
     examples: [{ id: 'board-breaks', title: 'Reconciliation breaks by stage', words: 'Press M on a card, choose the column with the arrows and press Enter; the board tells you, it does not move your data.', height: 440,
-      element: { tag: 'drishti-board', attrs: { density: 'compact' }, props: {
+      element: { tag: 'drishti-board', on: { ready: function () { console.log('ready'); } }, attrs: { density: 'compact' }, props: {
         options: { columns: { field: 'stage', order: ['new', 'investigating', 'waiting', 'closed'], labels: { new: 'New', investigating: 'Investigating', waiting: 'Waiting', closed: 'Closed' } },
           lanes: { field: 'region', order: ['Europe', 'Americas'] }, card: { title: 'ref', chips: ['owner', { field: 'age', tone: 'warn' }] }, move: true, label: 'Breaks' },
         rows: [{ id: 'b1', ref: 'BRK-1001', stage: 'new', region: 'Europe', owner: 'A. Novak', age: '2 days' }, { id: 'b2', ref: 'BRK-1002', stage: 'investigating', region: 'Europe', owner: 'L. Ferreira', age: '5 days' },
@@ -41,7 +41,7 @@
     id: 'threads', library: 'drishti-views-threads', title: 'Message threads', about: 'drishti_threads-view.js', types: ['ThreadsOptions'], keys: ['drishti_threads-view.js'], domEvents: ['drishti:ready', 'drishti:threads-select'],
     summary: 'Comments grouped in threads with your own state words. Bodies are shown inert, and J and K walk them.',
     examples: [{ id: 'threads-case', title: 'Comments on a claim', words: 'states gives each of your status words its label and colour.', height: 420,
-      element: { tag: 'drishti-threads', attrs: { density: 'compact' }, props: {
+      element: { tag: 'drishti-threads', on: { ready: function () { console.log('ready'); } }, attrs: { density: 'compact' }, props: {
         options: { states: { open: { label: 'Open', tone: 'warn' }, done: { label: 'Resolved', tone: 'good' } }, label: 'Claim CL-4103' },
         messages: [{ id: 'm1', thread: 'Cause of loss', author: 'R. Okafor', role: 'handler', at: '2026-11-18T09:12:00Z', body: 'The surveyor confirms **water damage** from the roof.', state: 'open' },
           { id: 'm2', thread: 'Cause of loss', author: 'A. Novak', role: 'reviewer', at: '2026-11-18T11:40:00Z', body: 'Please attach the photographs.', state: 'open' },
@@ -53,7 +53,7 @@
     id: 'turn', library: 'drishti-events-agui', title: 'Agent turn', about: 'drishti_agui-view.js', types: [], domEvents: ['drishti:ready'],
     summary: 'One run of an agent, streamed: its words and tool calls as they arrive. Feed the protocol events to the reducer.',
     examples: [{ id: 'turn-tool-call', title: 'A question answered with one tool call', words: 'apply takes one protocol event at a time; here the whole run is applied at once.', height: 320,
-      element: { tag: 'drishti-turn', attrs: { label: 'Stock check' } },
+      element: { tag: 'drishti-turn', on: { ready: function () { console.log('ready'); } }, attrs: { label: 'Stock check' } },
       after: function (el) {
         [{ type: 'RUN_STARTED', threadId: 't1', runId: 'r1' },
           { type: 'TOOL_CALL_START', toolCallId: 'c1', toolCallName: 'warehouse.stock' },
@@ -73,7 +73,7 @@
     domEvents: ['drishti:ready', 'drishti:compare-select'],
     summary: 'Two runs side by side: added, removed, slower and faster steps, with only the changes on request.',
     examples: [{ id: 'compare-nightly', title: 'Last night against the night before', words: 'Times are milliseconds from the start of each run.', height: 420,
-      element: { tag: 'drishti-spans-compare', attrs: { density: 'compact', 'changes-only': false }, props: {
+      element: { tag: 'drishti-spans-compare', on: { ready: function () { console.log('ready'); } }, attrs: { density: 'compact', 'changes-only': false }, props: {
         a: [{ id: 'load', label: 'Load positions', start: 0, end: 4200 }, { id: 'price', label: 'Value positions', start: 4200, end: 9800 }, { id: 'agg', label: 'Aggregate', start: 9800, end: 11200 }, { id: 'report', label: 'Publish report', start: 11200, end: 12000 }],
         b: [{ id: 'load', label: 'Load positions', start: 0, end: 4100 }, { id: 'price', label: 'Value positions', start: 4100, end: 15400 }, { id: 'agg', label: 'Aggregate', start: 15400, end: 16700 }, { id: 'check', label: 'Check limits', start: 16700, end: 17500 }],
         options: { labels: { a: 'Monday', b: 'Tuesday' }, tolerance: 250, label: 'Nightly run' } } },
@@ -84,7 +84,7 @@
     id: 'elements-shell', library: 'drishti-views-shell', title: 'Application shell', about: 'drishti_shell-view.js', types: [], domEvents: ['drishti:ready', 'drishti:shell-command', 'drishti:shell-route'],
     summary: 'The frame of an application: navigation, command line, as-of date, notices and the main region, described by data.',
     examples: [{ id: 'shell-frame', title: 'A warehouse application', words: 'Every action is an event you can cancel; the application decides where to go.', height: 520,
-      element: { tag: 'elements-shell', props: {
+      element: { tag: 'elements-shell', attrs: { mode: 'full' }, on: { ready: function () { console.log('ready'); } }, props: {
         model: { brand: { name: 'Northwind Logistics' }, user: { name: 'A. Novak' }, rail: { label: 'Sections', items: [{ id: 'stock', label: 'Stock', icon: 'box' }, { id: 'ship', label: 'Shipments', icon: 'truck' }] } },
         page: { title: 'Stock', notices: [{ id: 'n1', text: 'Counts in the Lyon depot are being checked.', tone: 'warn' }] } } },
       after: function (el) {

@@ -271,6 +271,9 @@ lineageOptions turns your spec into graph options.
 //   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
 Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    onReady: function () { console.log('ready'); }
+  });
   el.options = Drishti.elements.graph_core.lineageOptions(data.spec, { download: data.download, title: 'Lineage (synthetic)' });
 });
 </script>
@@ -530,7 +533,8 @@ Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
         { source: 'line', target: 'depot', label: 'units' }
       ]
     },
-    options: { measures: [{ field: 'spend', label: 'Spend', format: 'money' }], title: 'Supply chain' }
+    options: { measures: [{ field: 'spend', label: 'Spend', format: 'money' }], title: 'Supply chain' },
+    onReady: function () { console.log('ready'); }
   });
 });
 </script>

@@ -536,6 +536,9 @@ apply takes one protocol event at a time; here the whole run is applied at once.
 <script>
 Drishti.elements.load(['drishti-events-agui', 'drishti-kits']).then(() => {
   const el = document.querySelector('drishti-turn');
+  Drishti.elements.kits.bindElement(el, {
+    onReady: function () { console.log('ready'); }
+  });
   [{ type: 'RUN_STARTED', threadId: 't1', runId: 'r1' },
     { type: 'TOOL_CALL_START', toolCallId: 'c1', toolCallName: 'warehouse.stock' },
     { type: 'TOOL_CALL_ARGS', toolCallId: 'c1', delta: '{"sku":"AX-200"}' },

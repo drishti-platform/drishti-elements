@@ -39,7 +39,8 @@ Drishti.elements.load(['drishti-tree-spans', 'drishti-kits']).then(() => {
       now: () => 9800,
       tones: { warn: 'warn' },
       measures: [{ field: 'rows', label: 'Rows' }, { field: 'p99', label: 'p99 ms', additive: false }]
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   Drishti.elements.values.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
 });
@@ -78,7 +79,8 @@ Drishti.elements.load(['drishti-tree-spans', 'drishti-kits']).then(() => {
       now: () => 9800,
       tones: { warn: 'warn' },
       measures: [{ field: 'rows', label: 'Rows' }, { field: 'p99', label: 'p99 ms', additive: false }]
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   Drishti.elements.values.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
 });
@@ -109,7 +111,8 @@ Drishti.elements.load(['drishti-tree-spans', 'drishti-kits']).then(() => {
       now: () => 9800,
       tones: { warn: 'warn' },
       measures: [{ field: 'rows', label: 'Rows' }, { field: 'p99', label: 'p99 ms', additive: false }]
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   Drishti.elements.values.registerMaskReasons({ audit: 'the audit step is restricted to its owners' });
 });

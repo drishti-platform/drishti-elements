@@ -610,7 +610,35 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 2: Linked selection
+## Step 2: Studio mode
+
+mode="studio" adds the choosing of the kind and the fields over the chart.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=studio&tab=examples).
+
+### Choose the chart yourself
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=studio&tab=examples&ex=0).
+
+The ready event hands you the chart.
+
+```js
+<drishti-chart mode="studio" density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.book: 72 synthetic trades: ID, DESK, BOOK, REGION, MTM, VAR, NOTIONAL (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: { kind: 'bar', title: 'Net MTM by desk', data: { rows: data.book }, x: 'DESK', y: 'MTM' },
+    onReady: function () { console.log('ready'); }
+  });
+});
+</script>
+```
+
+## Step 3: Linked selection
 
 A grid and a chart that share a selection through a bus channel: click marks and the grid selects the rows; select rows and the chart outlines them.
 
@@ -652,7 +680,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 3: Live chart
+## Step 4: Live chart
 
 apply({add, update, remove}) changes rows by id and draws once per throttle window.
 
@@ -695,7 +723,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 4: Calendar heatmap
+## Step 5: Calendar heatmap
 
 A figure per business date on a month grid. A day with no row is hollow, so a day without business never reads as zero.
 
@@ -728,7 +756,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 5: Vega-Lite translated
+## Step 6: Vega-Lite translated
 
 fromVegaLite(vl, {rows}) gives a chart spec and names what it could not translate.
 
@@ -755,7 +783,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 6: Heatmap tracks
+## Step 7: Heatmap tracks
 
 Strips of cells aligned to a heatmap's columns or rows; category cells colour the heatmap by a category.
 
@@ -863,7 +891,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 7: Matrix
+## Step 8: Matrix
 
 Category cells in your order of rows and columns, every column kept, tracks over either axis.
 
@@ -902,7 +930,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 8: Segmented scatter and surface
+## Step 9: Segmented scatter and surface
 
 A value axis made of named segments with threshold lines, and a surface of values under a scatter.
 
@@ -974,7 +1002,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 9: Rectangle brush
+## Step 10: Rectangle brush
 
 brush: "rect" on a scatter: a drag selects the points inside and the chart emits brushed.
 
@@ -1011,7 +1039,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 10: Frames
+## Step 11: Frames
 
 frames: {field} steps a field of the rows with a slider and Play; there is no Play when reduced motion is asked for.
 
@@ -1049,7 +1077,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 11: Lollipop
+## Step 12: Lollipop
 
 A stem and a head along one long axis, the head coloured by a category or a number, stretches of the axis as bands.
 
@@ -1091,7 +1119,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 12: 3D trace
+## Step 13: 3D trace
 
 Points in three dimensions joined in order, coloured by a figure and turned by a drag; flat where WebGL is off.
 
@@ -1160,7 +1188,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 13: Map
+## Step 14: Map
 
 The world to every country's first-level regions (Natural Earth, vendored, loaded per country): a choropleth with quantile classes, bubbles, drill by double-click, the breadcrumb back, two modes.
 
@@ -1296,7 +1324,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 14: Shares, flows and gauges
+## Step 15: Shares, flows and gauges
 
 Treemap, donut, sankey and gauge kinds for how a total splits and where it goes.
 
@@ -1399,7 +1427,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 15: Figures on a world map
+## Step 16: Figures on a world map
 
 A choropleth by country code with quantile classes, drill to regions, and a ranking or a table beside it.
 
@@ -1438,7 +1466,7 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 16: Chart panels of a view
+## Step 17: Chart panels of a view
 
 The chart kinds a ViewModel carries: each panel holds its own small series and the view draws it.
 
@@ -1513,7 +1541,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 17: A map panel in a view
+## Step 18: A map panel in a view
 
 A ViewModel panel of kind map: countries shaded and points placed, with links.
 
@@ -1564,7 +1592,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 18: Vega-Lite specifications
+## Step 19: Vega-Lite specifications
 
 Draw a Vega-Lite bar, line or point specification with the chart library. A feature it does not support is refused in words, never drawn wrong.
 
@@ -1593,7 +1621,7 @@ Drishti.elements.load('drishti-chart-vega').then(() => {
 </script>
 ```
 
-## Step 19: Small charts for a report
+## Step 20: Small charts for a report
 
 A sparkline sized to a table cell or a tile, drawn by the report painter.
 
@@ -1622,7 +1650,7 @@ Drishti.elements.load('drishti-chart-report').then(() => {
 </script>
 ```
 
-## Step 20: The map helper: bubbles
+## Step 21: The map helper: bubbles
 
 The maps library loads the world and every country's first-level regions from vendored shapes, looks places up by ISO code or name, and builds an ECharts option: a choropleth and a layer of bubbles.
 
@@ -1706,7 +1734,7 @@ Drishti.elements.load('drishti-maps').then(() => {
 </script>
 ```
 
-## Step 21: Bullet (limit) bar
+## Step 22: Bullet (limit) bar
 
 A figure against its limit with the bands behind it, horizontal or vertical. Over the limit is drawn in the bad tone and said in words for a screen reader. The grid's bullet cells are this drawing.
 
@@ -1796,7 +1824,7 @@ Drishti.elements.load('drishti-chart-core').then(() => {
 </script>
 ```
 
-## Step 22: Colour scale
+## Step 23: Colour scale
 
 A sequential or diverging scale with a midpoint: the colour of a figure, and a legend as an element. The ramps are the theme's, so dark and light follow.
 
@@ -1860,7 +1888,7 @@ Drishti.elements.load('drishti-chart-core').then(() => {
 </script>
 ```
 
-## Step 23: Small multiples
+## Step 24: Small multiples
 
 One chart per member of a field on one shared y scale, with a linked crosshair: point at a day in one panel and every panel shows it.
 
@@ -1897,7 +1925,7 @@ Drishti.elements.load('drishti-chart-core').then(() => {
 </script>
 ```
 
-## Step 24: Map: world regions
+## Step 25: Map: world regions
 
 The world by continent, then sub-regions, countries and a country's first-level regions: double-click or use Drill to go down, the breadcrumb to go up. One grouping is read by the map and by the server, so a figure by region is the server's. The Data table is the alternative.
 

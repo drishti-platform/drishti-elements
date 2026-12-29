@@ -32,7 +32,91 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 </script>
 ```
 
-## Step 1: Module switcher
+## Step 1: What-if: resize the books
+
+Change the size of three books and see historical value at risk and expected shortfall follow, computed in the browser. Every figure is a preview: an official figure is the server's.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=showcase-what-if&tab=examples).
+
+### Value at risk of a resized portfolio
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=showcase-what-if&tab=examples&ex=0).
+
+Sliders scale each book; the P&L vector is summed again and measured with the server's definitions. markPreview writes the word Preview.
+
+```js
+<div id="example" style="height: 640px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.bookPnl: 500 synthetic scenario P&L figures, in thousands, of a rates, an equity and an FX book (your scenario vector)
+Drishti.elements.load('drishti-math-finance').then(() => {
+  const host = document.getElementById('example');
+  const options = { books: ['rates', 'equity', 'fx'], names: ['Rates', 'Equity', 'FX'], confidence: 0.99 };
+  const create = function (host, data, options) {
+    const M = Drishti.elements.math;
+    const F = Drishti.elements.math_finance;
+    const make = function (parent, tag, text) {
+      const el = parent.appendChild(document.createElement(tag));
+      if (text !== undefined) { el.textContent = text; }
+      return el;
+    };
+    const root = make(host, 'div');
+    const size = {};
+    options.books.forEach(function (book, i) {
+      size[book] = 100;
+      const label = make(root, 'label', options.names[i] + ' book size (percent) ');
+      const slider = make(label, 'input');
+      slider.type = 'range';
+      slider.min = '0';
+      slider.max = '200';
+      slider.value = '100';
+      const shown = make(label, 'output', ' 100');
+      label.style.display = 'block';
+      slider.addEventListener('input', function () {
+        size[book] = Number(slider.value);
+        shown.textContent = ' ' + slider.value;
+        update();
+      });
+    });
+    const table = make(root, 'table');
+    make(table, 'caption', 'Against the books as they are (thousands)');
+    const head = make(make(table, 'thead'), 'tr');
+    ['Measure', 'As they are', 'What if'].forEach(function (t) { make(head, 'th', t).scope = 'col'; });
+    const body = make(table, 'tbody');
+    const measures = [['Value at risk ' + options.confidence * 100 + '%', function (pnl) { return F.historicalVar(pnl, options.confidence, 'INTERPOLATED'); }],
+      ['Expected shortfall 97.5%', function (pnl) { return F.expectedShortfall(pnl, 0.975); }]];
+    const total = function (sizes) {
+      return Float64Array.from(data.bookPnl, function (s) { return options.books.reduce(function (t, b) { return t + s[b] * sizes[b] / 100; }, 0); });
+    };
+    const current = total({ rates: 100, equity: 100, fx: 100 });
+    const cells = measures.map(function (m) {
+      const row = make(body, 'tr');
+      make(row, 'th', m[0]).scope = 'row';
+      make(row, 'td', m[1](current).toFixed(0));
+      const cell = make(row, 'td');
+      const value = make(cell, 'span');
+      M.markPreview(cell);
+      return { measure: m[1], value: value };
+    });
+    const chart = make(root, 'drishti-chart');
+    chart.style.display = 'block';
+    chart.style.height = '320px';
+    const update = function () {
+      const pnl = total(size);
+      cells.forEach(function (c) { c.value.textContent = c.measure(pnl).toFixed(0); });
+      const bins = M.histogram(pnl, 30, -2500, 2500);
+      chart.spec = { kind: 'bar', title: 'What-if P&L across the scenarios', data: { rows: Array.from(bins.counts, function (n, i) { return { bin: Math.round(bins.edges[i]), days: n }; }) }, x: 'bin', y: 'days' };
+    };
+    const ready = Drishti.elements.load(['drishti-chart-core', 'drishti-chart-kinds']).then(update);
+    return { ready: ready, destroy: function () { root.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+## Step 2: Module switcher
 
 One control for the lenses and the person's active modules by family: a trigger and a menu with a filter field that takes the typing, My modules at the end, a quiet note when the host cannot say which modules the person has.
 
@@ -60,7 +144,7 @@ const sw = new ModuleSwitcher(document, { current: { title: 'Risk' }, lenses, mo
 host.appendChild(sw.element);
 ```
 
-## Step 2: States: empty, loading, error, stale
+## Step 3: States: empty, loading, error, stale
 
 The five states every component shows in place of its content, drawn one way: empty (and why), a loading skeleton, an error with a fix, stale figures with their age, restricted (the reader may not see it). Reduced motion stills the skeleton.
 
@@ -114,7 +198,7 @@ const block = Drishti.elements.values.stateBlock(document, 'error', {
 host.appendChild(block);
 ```
 
-## Step 3: Restricted values and notices
+## Step 4: Restricted values and notices
 
 A value the reader may not see is {"$masked": true, "reason": "..."}: the host registers the words of each reason, and every component draws the same chip (dots for the eye, "Restricted: &lt;words&gt;" for a screen reader, "Restricted (&lt;word&gt;)" in a copy). A panel shows the facts about its whole scope as notices: one status line, each announced once.
 
@@ -159,7 +243,7 @@ host.append(notices.el, chip);
 core.maskText({ $masked: true, reason: 'desk' });   // 'Restricted (desk)' in a copy
 ```
 
-## Step 4: Command palette
+## Step 5: Command palette
 
 Ctrl+K (Cmd+K) opens a fuzzy-searched list of the commands, pages and words a page registers. Keyboard first: Up, Down, Enter, Escape; an ARIA combobox over a listbox; a full-width sheet with 44 px rows on a phone.
 
@@ -176,7 +260,7 @@ palette.register({ id: 'go.var', title: 'Go to the VaR page', group: 'Pages', hr
 E.bindPaletteKey(window, palette, Drishti.keys);
 ```
 
-## Step 5: Dock layout
+## Step 6: Dock layout
 
 Panels in tab groups and splits, kept as a workspace: Split right and down, Pop out, Close, the splitters by pointer or arrows, Alt+Shift+arrows on a tab. The layout is data (DockModel.toJSON) and a saved one still opens when panels change.
 
@@ -195,7 +279,7 @@ model.onChange(() => keep.save(model));
 // next time: keep.load(['Positions', 'Limits', 'Notes']) || model
 ```
 
-## Step 6: Selection chip and history
+## Step 7: Selection chip and history
 
 What is selected across the cards of a page as one chip with a Clear, and a history to go back to an earlier selection. It follows the shared selection channel the grid, chart and tree publish on.
 
@@ -210,7 +294,7 @@ const chip = new Drishti.elements.app.SelectionChip(host, { channel: 'trades' })
 // grids, charts and trees linked to 'trades' publish; chip.clear() clears for every card
 ```
 
-## Step 7: Application shell, command line and keys
+## Step 8: Application shell, command line and keys
 
 The frame of a screen from options: a skip link, the top bar (brand, command line with the host's mnemonics, as-of slot, icon row with counts), a sub-bar of facts and actions, link tabs, a footer and notifications. The page's state travels in one query parameter. Keys come from one registry: a second claim of a chord in the same scope throws, naming both ids. Try: type VAR rates, press Tab, press Enter; press ? with the focus outside a field.
 
@@ -256,7 +340,7 @@ keys.install(document);   // a second claim of a chord in one scope throws, nami
 host.appendChild(shell.el);
 ```
 
-## Step 8: As-of control
+## Step 9: As-of control
 
 One as-of value ("live" or {date, instant, position}) and one control: a Live toggle, a field, a slider with markers, step buttons and keys, Play. Every change is one bus event, asof.changed, with actionsDisabled true for a past view; the host names the headers a call sends.
 
@@ -307,7 +391,7 @@ const api = new core.ApiClient({ asOf: () => asOf.get(), asOfHeaders: (v) => cor
 host.appendChild(asOf.el);
 ```
 
-## Step 9: Figure tile
+## Step 10: Figure tile
 
 A KPI tile: label, value, a delta told in an arrow and in words as well as a colour, and optionally a sparkline, a meter against a limit or a visual the host draws. A restricted value is the one chip.
 
@@ -339,7 +423,7 @@ host.appendChild(core.figure(document, {
 }));
 ```
 
-## Step 10: Formats
+## Step 11: Formats
 
 Numbers, money, percentages and basis points by the server's rules: half up on the decimal value, the true minus, the named formats of formats.yaml.
 
@@ -375,7 +459,7 @@ import { formatCurrency } from '/elements/drishti-values/src/drishti_index.js';
 formatCurrency(-30205543.218, 'JPY', { decimals: 2 });
 ```
 
-## Step 11: Theme tokens
+## Step 12: Theme tokens
 
 The theme as CSS custom properties generated from drishti_tokens.css: light and dark themes, the switch, and WCAG contrast arithmetic on every text token.
 
@@ -393,7 +477,7 @@ const t = tokens();
 contrastRatio(t['--d-ink'], t['--d-bg']);   // WCAG ratio
 ```
 
-## Step 12: Event bus
+## Step 13: Event bus
 
 A typed event bus: on, once, off, emit, counts; the grid, the chart and linked selection talk through it.
 
@@ -413,7 +497,7 @@ bus.emit('trade.booked', { id: 'T1' });
 off();
 ```
 
-## Step 13: Tour
+## Step 14: Tour
 
 A page walked in steps: the parts marked for a step shown (data-tour-steps, data-tour-say), Back, Next and the step in words; the guided mode of a board.
 
@@ -430,7 +514,7 @@ import { Tour } from '/elements/drishti-app/src/drishti_index.js';
 const tour = new Tour(document.querySelector('#board'), { steps: 4, onStep: (n) => console.log('step', n) });
 ```
 
-## Step 14: Dialogs, drawers and toasts
+## Step 15: Dialogs, drawers and toasts
 
 A modal dialog that gives focus back, a drawer that keeps Tab inside and closes on Escape, and toasts in one shared tray.
 
@@ -448,7 +532,7 @@ openDialog(document.querySelector('dialog'));
 const close = openDrawer(document.querySelector('aside'), { onClose: () => {} });
 ```
 
-## Step 15: Explain
+## Step 16: Explain
 
 How a figure was made, drawn the same for a grid cell, a chart mark and a map place: the scope, the steps, the parts, the worst scenarios and the trend.
 
@@ -512,7 +596,7 @@ renderExplain(el, { result: {
 } }, 'split');
 ```
 
-## Step 16: API client
+## Step 17: API client
 
 fetch with the person's token: problems in words with their DRS code and fix, GET retries, a time limit, abort, the as-of header. Here a stand-in server answers.
 
@@ -529,7 +613,7 @@ const api = createClient({ retries: 2, retryDelay: 100, timeout: 0 });
 const desks = await api.get('/api/v1/desks');   // an ApiError with words, code and fix when it fails
 ```
 
-## Step 17: Accessibility helpers
+## Step 18: Accessibility helpers
 
 A live region (announce), a roving tab index (one Tab stop, arrows inside), a focus trap: what every component uses for its keyboard.
 

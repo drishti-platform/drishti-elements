@@ -22,7 +22,7 @@ The frame of an application: top bar, rail, command line, as-of date, notices an
 library [`drishti-views-shell`](../api/drishti-views-shell.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 46,965 bytes · not form-associated · light DOM
 
 ```example shell-frame
-<elements-shell></elements-shell>
+<elements-shell mode="full"></elements-shell>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-views-shell', 'drishti-kits']).then(() => {
@@ -39,7 +39,8 @@ Drishti.elements.load(['drishti-views-shell', 'drishti-kits']).then(() => {
     page: {
       title: 'Stock',
       notices: [{ id: 'n1', text: 'Counts in the Lyon depot are being checked.', tone: 'warn' }]
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   el.addEventListener('drishti:shell-command', function (e) { console.log('command', e.detail.text); });
   el.addEventListener('drishti:shell-dismiss', function (e) { console.log('dismissed', e.detail.id); });

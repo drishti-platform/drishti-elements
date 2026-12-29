@@ -32,7 +32,34 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 </script>
 ```
 
-## Step 1: Datasets: grids, trees and charts
+## Step 1: Risk dashboard
+
+A whole market-risk screen from one ViewModel: the strip of figures, the VaR trend against its limit, VaR by desk, sensitivities, limits to watch and the positions.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=showcase-risk-dashboard&tab=examples).
+
+### Daily overview
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=showcase-risk-dashboard&tab=examples&ex=0).
+
+One element and one object: the server sends the figures, the page paints them.
+
+```js
+<elements-view complete label="Risk dashboard"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.riskView: a whole risk screen as a ViewModel, the figures as your server would give them (your server's ViewModel)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.riskView
+  });
+});
+</script>
+```
+
+## Step 2: Datasets: grids, trees and charts
 
 A view carries its rows as named datasets and grid, tree and chart panels read them. Panels share a dataset, and a rows patch by key reaches all of them. The grid draws only the rows in view and groups, sorts and pivots in the browser.
 
@@ -101,9 +128,31 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-### A pivot
+### One panel, chosen by attributes
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=3).
+
+header, panels, locale and selected are attributes of the element.
+
+```js
+<elements-view header="strip" panels="by-desk,by-ccy" locale="de-DE" selected="by-desk" density="compact" label="Blotter charts" validate="off"></elements-view>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.blotterView: 10,000 synthetic trades as a ViewModel: a grid and two charts over one dataset (your server's view)
+Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('elements-view');
+  Drishti.elements.kits.bindElement(el, {
+    viewModel: data.blotterView,
+    onPainted: function () { console.log('painted'); }
+  });
+});
+</script>
+```
+
+### A pivot
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=4).
 
 The grid pivots in the browser.
 
@@ -124,7 +173,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 
 ### A live blotter
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=4).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=view-datasets&tab=examples&ex=5).
 
 A rows patch changes rows by key; the grid redraws what changed.
 
@@ -159,7 +208,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 2: Maps in a view
+## Step 3: Maps in a view
 
 A map panel draws out of the box: the geo part and the vendored public-domain shapes load the first time a view has a map. The world by country, or a country by its states or provinces; a click on a place opens its link.
 
@@ -249,7 +298,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 3: Dense presentations
+## Step 4: Dense presentations
 
 A table drawn as figure tiles, a slim line or a row of chips, for screens where space is short. The place of the panel names the presentation.
 
@@ -321,7 +370,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 4: Page kinds
+## Step 5: Page kinds
 
 The pieces of a written page: prose with headings, lists and code, grouped panels and an alert that says why something is not there.
 
@@ -390,7 +439,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 5: Dataset panels
+## Step 6: Dataset panels
 
 Panels that read one dataset: a grid, a chart and a tree drawn from the same rows, so a screen is described once and stays consistent.
 
@@ -465,7 +514,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 6: Table tools
+## Step 7: Table tools
 
 Turns on a menu on each table heading (sort, hide, pin), a filter funnel per column and a chart of any table, through the paint options.
 
@@ -518,7 +567,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 7: Dialogs, drawers and row actions
+## Step 8: Dialogs, drawers and row actions
 
 Actions on the rows of a table ask first and say what happened; a view can open a modal dialog or a drawer over itself.
 
@@ -584,7 +633,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 8: The ViewModel builder
+## Step 9: The ViewModel builder
 
 Build a ViewModel in code: each call adds a panel and checks it against the specification, so a mistake fails where it is made.
 
@@ -620,7 +669,7 @@ Drishti.elements.load('drishti-views-spec').then(() => {
 </script>
 ```
 
-## Step 9: The view element
+## Step 10: The view element
 
 &lt;elements-view&gt; draws a whole screen from a ViewModel: the header strip, panels of many kinds and a layout.
 
@@ -685,7 +734,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 10: Untrusted text
+## Step 11: Untrusted text
 
 Text written by someone else, shown with no script, handler, image load or link.
 
@@ -711,7 +760,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 11: Shell (the page chrome)
+## Step 12: Shell (the page chrome)
 
 A page's chrome drawn from a model your server builds once per request: brand, command line, business date and Live, menus, tools, the person and theme menus, section tabs or rail, notices and footer. Modes: full, bare, embed and print, plus a phone layout.
 
@@ -884,7 +933,7 @@ Drishti.elements.load('drishti-views-shell').then(() => {
 </script>
 ```
 
-## Step 12: A view from a ViewModel
+## Step 13: A view from a ViewModel
 
 A whole screen a server describes as JSON: the title line, the strip of figures, how fresh it is, the function keys and every panel in its place and state. Frames of the live stream patch it in one animation frame.
 
@@ -954,7 +1003,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 13: A past view (as of)
+## Step 14: A past view (as of)
 
 A view that follows an as-of control. A past view is marked, its buttons and form submits are disabled when the past is read only, and a trigger that would write is refused. Notices on a panel are one status line.
 
@@ -1004,7 +1053,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 14: Select rows and act on many
+## Step 15: Select rows and act on many
 
 A panel with select: multi gets a checkbox column, a select-all box and a bulk bar that counts the rows selected and lists the bulk actions. Running one sends the selected keys once, after one confirm; your code decides what it does. A past view shows no checkboxes.
 
@@ -1062,7 +1111,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 15: Field parameters (the page parameter bar)
+## Step 16: Field parameters (the page parameter bar)
 
 A page control whose choice names the field or measure a visual draws. One pick asks your bind, the answer writes the chosen field into the chart's and the table's data, and both are drawn again while the rest of the page stays.
 
@@ -1116,7 +1165,7 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 16: Board
+## Step 17: Board
 
 Cards in columns by status, with lanes, moved by drag or keyboard; a move is raised for your application to decide.
 
@@ -1159,7 +1208,8 @@ Drishti.elements.load(['drishti-views-board', 'drishti-kits']).then(() => {
       { id: 'b3', ref: 'BRK-1003', stage: 'waiting', region: 'Americas', owner: 'M. Silva', age: '9 days' },
       { id: 'b4', ref: 'BRK-1004', stage: 'new', region: 'Americas', owner: 'J. Tanaka', age: '1 day' },
       { id: 'b5', ref: 'BRK-1005', stage: 'closed', region: 'Europe', owner: 'R. Okafor', age: '3 days' }
-    ]
+    ],
+    onReady: function () { console.log('ready'); }
   });
   el.addEventListener('drishti:board-move', function (e) { console.log(e.detail.id, 'to', e.detail.to.column); });
   el.addEventListener('drishti:board-select', function (e) { console.log('picked', e.detail.row.ref); });
@@ -1167,7 +1217,7 @@ Drishti.elements.load(['drishti-views-board', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 17: Message threads
+## Step 18: Message threads
 
 Comments grouped in threads with your own state words. Bodies are shown inert, and J and K walk them.
 
@@ -1219,14 +1269,15 @@ Drishti.elements.load(['drishti-views-threads', 'drishti-kits']).then(() => {
         state: 'done',
         labels: ['approved']
       }
-    ]
+    ],
+    onReady: function () { console.log('ready'); }
   });
   el.addEventListener('drishti:threads-select', function (e) { console.log(e.detail.id); });
 });
 </script>
 ```
 
-## Step 18: Application shell
+## Step 19: Application shell
 
 The frame of an application: navigation, command line, as-of date, notices and the main region, described by data.
 
@@ -1239,7 +1290,7 @@ The frame of an application: navigation, command line, as-of date, notices and t
 Every action is an event you can cancel; the application decides where to go.
 
 ```js
-<elements-shell></elements-shell>
+<elements-shell mode="full"></elements-shell>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
 <script>
 Drishti.elements.load(['drishti-views-shell', 'drishti-kits']).then(() => {
@@ -1256,7 +1307,8 @@ Drishti.elements.load(['drishti-views-shell', 'drishti-kits']).then(() => {
     page: {
       title: 'Stock',
       notices: [{ id: 'n1', text: 'Counts in the Lyon depot are being checked.', tone: 'warn' }]
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   el.addEventListener('drishti:shell-command', function (e) { console.log('command', e.detail.text); });
   el.addEventListener('drishti:shell-dismiss', function (e) { console.log('dismissed', e.detail.id); });

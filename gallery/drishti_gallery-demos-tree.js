@@ -171,7 +171,7 @@
   GAL.dataset('load-spans', { as: 'spans', words: 'a nightly load as a trace: a job, its steps and calls, one still running, synthetic (your spans)', make: () => loadRun() });
 
   const spansEx = (id, title, words, mode, more) => ({ id, title, words, height: 360,
-    element: { tag: 'drishti-spans', attrs: { mode, density: 'compact' }, props: { options: Object.assign({ rows: { $data: 'load-spans' }, label: 'A nightly load', height: 320, liveMs: 0, openDepth: 1, now: () => 9800, tones: { warn: 'warn' },
+    element: { tag: 'drishti-spans', attrs: { mode, density: 'compact' }, on: { ready: function () { console.log('ready'); } }, props: { options: Object.assign({ rows: { $data: 'load-spans' }, label: 'A nightly load', height: 320, liveMs: 0, openDepth: 1, now: () => 9800, tones: { warn: 'warn' },
       measures: [{ field: 'rows', label: 'Rows' }, { field: 'p99', label: 'p99 ms', additive: false }] }, more) } },
     after: () => { Drishti.elements.values.registerMaskReasons({ audit: 'the audit step is restricted to its owners' }); } });
 
@@ -197,7 +197,7 @@
   GAL.dataset('request-events', { as: 'events', words: 'calls and replies of one request, a refused and a late one, synthetic (your events)', make: () => requestRun().events });
 
   const seqEx = (id, title, words, more) => ({ id, title, words, height: 400,
-    element: { tag: 'drishti-sequence', attrs: { density: 'compact' }, props: { options: Object.assign({ participants: { $data: 'request-participants' }, events: { $data: 'request-events' }, label: 'A report request', height: 360, unit: 'ms', critical: ['e7', 'e9'],
+    element: { tag: 'drishti-sequence', attrs: { density: 'compact' }, on: { ready: function () { console.log('ready'); } }, props: { options: Object.assign({ participants: { $data: 'request-participants' }, events: { $data: 'request-events' }, label: 'A report request', height: 360, unit: 'ms', critical: ['e7', 'e9'],
       statuses: { late: { label: 'Late', tone: 'warn', line: 'dotted' }, denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' } },
       kinds: { call: { label: 'Call', opens: true }, reply: { label: 'Reply', closes: true, glyph: 'open' }, note: { label: 'Note', glyph: 'dot' } } }, more) } },
     after: (el) => { Drishti.elements.kernel.load('drishti-tree-sequence').then(() => { el.options = Object.assign({}, el.options); }); } });
@@ -206,5 +206,7 @@
     summary: 'Participants as lifelines, events as arrows. A status is drawn by its line style and end, never by colour alone; a group folds into one lifeline; the axis is steps or proportional time.',
     examples: [seqEx('sequence-steps', 'Steps', 'Equal steps in time order.'),
       seqEx('sequence-time', 'Proportional time', 'axis: "time".', { axis: 'time' }),
+      { id: 'sequence-axis-attribute', title: 'The axis from the attribute', words: 'axis="time" on the element.', height: 400,
+        element: { tag: 'drishti-sequence', attrs: { axis: 'time', density: 'compact' }, props: { options: { participants: { $data: 'request-participants' }, events: { $data: 'request-events' }, label: 'A report request', height: 360, unit: 'ms' } } } },
       seqEx('sequence-folded', 'A group folded into one lifeline', 'groups: "folded".', { groups: 'folded' })] });
 }(typeof window !== 'undefined' ? window : globalThis));

@@ -597,6 +597,28 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=examples&ex=18) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart&tab=page&ex=18) · [Open on its own](../../gallery/drishti_example-frame.html#chart-candlestick)
 
+### Choose the chart yourself
+
+The ready event hands you the chart.
+
+```example chart-studio
+<drishti-chart mode="studio" density="compact"></drishti-chart>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.book: 72 synthetic trades: ID, DESK, BOOK, REGION, MTM, VAR, NOTIONAL (your rows)
+Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-chart');
+  Drishti.elements.kits.bindElement(el, {
+    spec: { kind: 'bar', title: 'Net MTM by desk', data: { rows: data.book }, x: 'DESK', y: 'MTM' },
+    onReady: function () { console.log('ready'); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=studio&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=studio&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#chart-studio)
+
 ### A grid and a scatter
 
 Give both the same channel.

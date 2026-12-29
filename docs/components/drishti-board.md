@@ -52,7 +52,8 @@ Drishti.elements.load(['drishti-views-board', 'drishti-kits']).then(() => {
       { id: 'b3', ref: 'BRK-1003', stage: 'waiting', region: 'Americas', owner: 'M. Silva', age: '9 days' },
       { id: 'b4', ref: 'BRK-1004', stage: 'new', region: 'Americas', owner: 'J. Tanaka', age: '1 day' },
       { id: 'b5', ref: 'BRK-1005', stage: 'closed', region: 'Europe', owner: 'R. Okafor', age: '3 days' }
-    ]
+    ],
+    onReady: function () { console.log('ready'); }
   });
   el.addEventListener('drishti:board-move', function (e) { console.log(e.detail.id, 'to', e.detail.to.column); });
   el.addEventListener('drishti:board-select', function (e) { console.log('picked', e.detail.row.ref); });

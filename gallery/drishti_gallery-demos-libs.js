@@ -95,7 +95,7 @@
     id: 'graph-tables', library: 'drishti-graph-table', title: 'A graph with its tables', about: 'drishti_graph-table.js', types: ['GraphOptions'],
     summary: 'The graph in table mode: the same nodes and edges as sortable grids, linked to the canvas.',
     examples: [{ id: 'graph-table-mode', title: 'Suppliers and what they feed', words: 'mode: "table" puts the grids beside the canvas.', height: 520,
-      element: { tag: 'drishti-graph', attrs: { mode: 'table', layout: 'layered', density: 'compact' }, props: {
+      element: { tag: 'drishti-graph', attrs: { mode: 'table', layout: 'layered', density: 'compact' }, on: { ready: function () { console.log('ready'); } }, props: {
         data: { directed: true, nodes: [{ id: 'mill', label: 'Steel mill', type: 'supplier', spend: 410000 }, { id: 'glass', label: 'Glass works', type: 'supplier', spend: 190000 }, { id: 'press', label: 'Press shop', type: 'plant', spend: 0 },
           { id: 'line', label: 'Assembly line', type: 'plant', spend: 0 }, { id: 'depot', label: 'Lyon depot', type: 'depot', spend: 0 }],
           edges: [{ source: 'mill', target: 'press', label: 'coil' }, { source: 'press', target: 'line', label: 'panels' }, { source: 'glass', target: 'line', label: 'panes' }, { source: 'line', target: 'depot', label: 'units' }] },
@@ -106,7 +106,7 @@
     id: 'tree-grid', library: 'drishti-tree-grid', title: 'The tree grid', about: 'drishti_tree-grid.js', types: ['TreeOptions'],
     summary: 'A hierarchy as a grid: one row per node, with its figures, open and close by keyboard or pointer.',
     examples: [{ id: 'tree-grid-budget', title: 'A budget by department', words: 'rows name their parent; budget adds up, the fill rate does not.', height: 460,
-      element: { tag: 'drishti-tree', attrs: { mode: 'grid', density: 'compact' }, props: { data: {
+      element: { tag: 'drishti-tree', attrs: { mode: 'grid', density: 'compact' }, on: { ready: function () { console.log('ready'); } }, props: { data: {
         rows: [{ id: 'co', label: 'Northwind' }, { id: 'ops', parent: 'co', label: 'Operations' }, { id: 'log', parent: 'ops', label: 'Logistics', budget: 420000, fill: 0.92 }, { id: 'war', parent: 'ops', label: 'Warehouse', budget: 310000, fill: 0.87 },
           { id: 'fin', parent: 'co', label: 'Finance' }, { id: 'acc', parent: 'fin', label: 'Accounts', budget: 180000, fill: 0.95 }],
         measures: [{ field: 'budget', label: 'Budget', format: 'money' }, { field: 'fill', label: 'Posts filled', format: 'percent', additive: false }] },

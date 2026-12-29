@@ -47,7 +47,8 @@ Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
         reply: { label: 'Reply', closes: true, glyph: 'open' },
         note: { label: 'Note', glyph: 'dot' }
       }
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   Drishti.elements.kernel.load('drishti-tree-sequence').then(() => { el.options = Object.assign({}, el.options); });
 });
@@ -95,7 +96,8 @@ Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
         note: { label: 'Note', glyph: 'dot' }
       },
       axis: 'time'
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   Drishti.elements.kernel.load('drishti-tree-sequence').then(() => { el.options = Object.assign({}, el.options); });
 });
@@ -103,6 +105,34 @@ Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
 ```
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#sequence-time)
+
+### The axis from the attribute
+
+axis="time" on the element.
+
+```example sequence-axis-attribute
+<drishti-sequence axis="time" density="compact"></drishti-sequence>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.participants: the lifelines of a request, two of them in a group, synthetic (your participants)
+//   data.events: calls and replies of one request, a refused and a late one, synthetic (your events)
+Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-sequence');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      participants: data.participants,
+      events: data.events,
+      label: 'A report request',
+      height: 360,
+      unit: 'ms'
+    }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#sequence-axis-attribute)
 
 ### A group folded into one lifeline
 
@@ -135,14 +165,15 @@ Drishti.elements.load(['drishti-tree-sequence', 'drishti-kits']).then(() => {
         note: { label: 'Note', glyph: 'dot' }
       },
       groups: 'folded'
-    }
+    },
+    onReady: function () { console.log('ready'); }
   });
   Drishti.elements.kernel.load('drishti-tree-sequence').then(() => { el.options = Object.assign({}, el.options); });
 });
 </script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#sequence-folded)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=sequence&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#sequence-folded)
 
 ## API
 

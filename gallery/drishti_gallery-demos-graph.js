@@ -84,7 +84,7 @@
 
   demos.push(Object.assign({}, base, { id: 'graph-lineage', title: 'Graph: lineage', about: 'drishti_graph-lineage.js', summary: 'A preset of the layered layout: sources, tables, models and reports from left to right, with status badges on the nodes.',
     examples: [{ id: 'graph-lineage-flow', title: 'The lineage', words: 'lineageOptions turns your spec into graph options.', height: 420, data: ['lineage-spec', 'download'],
-      element: { tag: 'drishti-graph', attrs: { mode: 'inspector', density: 'compact' }, props: {} },
+      element: { tag: 'drishti-graph', attrs: { mode: 'inspector', density: 'compact' }, on: { ready: function () { console.log('ready'); } }, props: {} },
       after: (el, data) => { el.options = Drishti.elements.graph_core.lineageOptions(data.spec, { download: data.download, title: 'Lineage (synthetic)' }); } }] }));
 
   demos.push(Object.assign({}, base, { id: 'graph-review', title: 'Graph: edge words, a sample and a diff', about: 'drishti_graph-diff.js', summary: 'Edge status drawn with a dash and an end, never colour alone; a caption with your own count of the edges not sent; a diff against yesterday with its Changes table.',

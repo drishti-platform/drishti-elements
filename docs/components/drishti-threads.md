@@ -61,7 +61,8 @@ Drishti.elements.load(['drishti-views-threads', 'drishti-kits']).then(() => {
         state: 'done',
         labels: ['approved']
       }
-    ]
+    ],
+    onReady: function () { console.log('ready'); }
   });
   el.addEventListener('drishti:threads-select', function (e) { console.log(e.detail.id); });
 });

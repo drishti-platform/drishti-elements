@@ -42,7 +42,8 @@ Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
         { field: 'fill', label: 'Posts filled', format: 'percent', additive: false }
       ]
     },
-    options: { openDepth: -1, title: 'Department' }
+    options: { openDepth: -1, title: 'Department' },
+    onReady: function () { console.log('ready'); }
   });
 });
 </script>

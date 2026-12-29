@@ -147,6 +147,12 @@
     ex('chart-candlestick', 'Candlesticks', 'open, high, low and close name the columns.', { kind: 'candlestick', title: 'Index, 60 days', data: { rows: rows('chart-prices') }, x: 'date', open: 'open', close: 'close', low: 'low', high: 'high', y: { format: 'price2' } })
   ]));
 
+  demos.push(chartDemoOf('studio', 'Studio mode', 'mode="studio" adds the choosing of the kind and the fields over the chart.', [
+    { id: 'chart-studio', title: 'Choose the chart yourself', words: 'The ready event hands you the chart.', height: 460, data: ['chart-trades'],
+      element: { tag: 'drishti-chart', attrs: { mode: 'studio', density: 'compact' }, on: { ready: function () { console.log('ready'); } },
+        props: { spec: { kind: 'bar', title: 'Net MTM by desk', data: { rows: rows('chart-trades') }, x: 'DESK', y: 'MTM' } } } }
+  ], { about: 'drishti_chart-view.js', events: [] }));
+
   demos.push(chartDemoOf('linked', 'Linked selection', 'A grid and a chart that share a selection through a bus channel: click marks and the grid selects the rows; select rows and the chart outlines them.', [
     ex('chart-linked-grid', 'A grid and a scatter', 'Give both the same channel.', { kind: 'scatter', title: 'Trades: MTM against VaR', id: 'ID', data: { rows: rows('chart-trades') }, x: { field: 'VAR', format: 'money' }, y: { field: 'MTM', format: 'money' }, colour: 'DESK' }, {
       height: 700, data: ['chart-trades'], element: { tag: 'drishti-chart', attrs: { density: 'compact' }, props: { options: { link: { channel: 'gallery-trades' } }, spec: { kind: 'scatter', title: 'Trades: MTM against VaR', id: 'ID', data: { rows: rows('chart-trades') }, x: { field: 'VAR', format: 'money' }, y: { field: 'MTM', format: 'money' }, colour: 'DESK' } } },

@@ -50,8 +50,8 @@ Drishti.elements.load(['drishti-views-core', 'drishti-kits']).then(() => {
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
 | `label` | `string` |  | watched (a change draws again) | A label above the text, also its name for a screen reader. |
-| `markup` | `string` |  | watched (a change draws again) | `basic` (headings, lists, code, emphasis) or `plain` (the words as they are). |
-| `max` | `string` |  | watched (a change draws again) | The most characters drawn (default 20000). |
+| `markup` | `('basic'\|'plain')` |  | watched (a change draws again) | `basic` (headings, lists, code, emphasis) or `plain` (the words as they are). |
+| `max` | `number` |  | watched (a change draws again) | The most characters drawn (default 20000). |
 | `text` | `string` |  | watched (a change draws again) | The text to show (the `text` property wins). |
 | `role` | `string` |  | once, when it joins the page | The ARIA role (default `group`). |
 

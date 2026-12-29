@@ -40,7 +40,8 @@ Drishti.elements.load(['drishti-tree-compare', 'drishti-kits']).then(() => {
       { id: 'agg', label: 'Aggregate', start: 15400, end: 16700 },
       { id: 'check', label: 'Check limits', start: 16700, end: 17500 }
     ],
-    options: { labels: { a: 'Monday', b: 'Tuesday' }, tolerance: 250, label: 'Nightly run' }
+    options: { labels: { a: 'Monday', b: 'Tuesday' }, tolerance: 250, label: 'Nightly run' },
+    onReady: function () { console.log('ready'); }
   });
   el.addEventListener('drishti:compare-select', function (e) { console.log(e.detail.key, e.detail.change); });
 });
