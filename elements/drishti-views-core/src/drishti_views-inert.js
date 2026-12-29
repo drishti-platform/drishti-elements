@@ -103,3 +103,15 @@ export function defineInert(o) {
   w.customElements.define(tag, DrishtiInert);
   return true;
 }
+
+/**
+ * Untrusted text shown safely: no script, handler, image load or link.
+ * @element drishti-inert
+ * @fires drishti:inert-truncated {{ length: number, shown: number }} When the text is longer than the cap: its full length and the number of characters shown.
+ * @attr text The text to show (the `text` property wins).
+ * @attr label A label above the text, also its name for a screen reader.
+ * @attr markup `basic` (headings, lists, code, emphasis) or `plain` (the words as they are).
+ * @attr max The most characters drawn (default 20000).
+ * @attr role The ARIA role (default `group`).
+ * @prop text The untrusted text.
+ */

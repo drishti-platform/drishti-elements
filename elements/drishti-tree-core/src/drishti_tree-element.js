@@ -70,3 +70,14 @@ export function defineTreeElement(registry, win) {
   reg.define(TREE_ELEMENT, DrishtiTreeElement);
   return true;
 }
+
+/**
+ * A hierarchy as a tree grid, org chart, sunburst or icicle, with measures.
+ * @element drishti-tree
+ * @fires drishti:ready {{ tree: object }} After the element has drawn; `detail.tree` is the plain JavaScript Tree.
+ * @attr mode `grid`, `org`, `sunburst` or `icicle`; a change switches the view.
+ * @attr density `comfortable`, `compact` or `terminal`.
+ * @prop data The hierarchy and its measures (`HierarchySource`). Setting it draws the tree.
+ * @prop options The tree options (`TreeOptions`); setting them draws the tree again.
+ * @method mount Draws the tree again from the current data, options and attributes.
+ */

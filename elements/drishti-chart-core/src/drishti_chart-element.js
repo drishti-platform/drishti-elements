@@ -101,3 +101,14 @@ export function chartIn(host, spec, o) {
   return el.chart;
 }
 
+/**
+ * A chart drawn from one declarative spec: line, bar, scatter, heatmap, candlestick, map and more.
+ * @element drishti-chart
+ * @fires drishti:ready {{ chart: object }} After the element has drawn; `detail.chart` is the plain JavaScript Chart.
+ * @attr mode `card` (the chart alone) or `studio` (with the choosing of kind and fields); a change switches the chart.
+ * @attr density `comfortable`, `compact` or `terminal`; a change redraws at that density.
+ * @attr map-mode For map kinds: `ranking` or `table`; a change switches the mode.
+ * @prop spec What to draw: the kind, the data and the fields. Setting it draws, or redraws, the chart.
+ * @prop options How the chart lives in the page (`ChartOptions`); setting it draws the chart again.
+ * @method mount Draws the chart again from the current spec, options and attributes.
+ */

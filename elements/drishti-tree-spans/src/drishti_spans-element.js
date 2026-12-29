@@ -70,3 +70,14 @@ export function defineSpansElement(registry, win) {
   reg.define(SPANS_ELEMENT, DrishtiSpansElement);
   return true;
 }
+
+/**
+ * Spans of work over time: a trace tree, a Gantt chart or a timeline.
+ * @element drishti-spans
+ * @fires drishti:ready {{ spans: object }} After the element has drawn; `detail.spans` is the plain JavaScript Spans.
+ * @attr mode `tree`, `gantt` or `timeline`.
+ * @attr density `comfortable`, `compact` or `terminal`.
+ * @prop rows The spans (`Span` rows). Setting them draws the view.
+ * @prop options The spans options (`SpansOptions`).
+ * @method mount Draws the spans again.
+ */

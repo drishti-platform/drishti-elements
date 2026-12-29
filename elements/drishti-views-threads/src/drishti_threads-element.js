@@ -61,3 +61,13 @@ export function defineThreadsElement(registry, win) {
   reg.define(THREADS_ELEMENT, DrishtiThreadsElement);
   return true;
 }
+
+/**
+ * Threads of messages with authors, states and a composer of your own.
+ * @element drishti-threads
+ * @fires drishti:ready {{ threads: object }} After the element has drawn; `detail.threads` is the plain JavaScript Threads.
+ * @attr density `comfortable`, `compact` or `terminal`.
+ * @prop messages The messages (`ThreadMessage` rows). Setting them draws the threads.
+ * @prop options The threads options (`ThreadsOptions`).
+ * @method mount Draws the threads again.
+ */
