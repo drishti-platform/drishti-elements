@@ -13,12 +13,12 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-kits: the framework kits of Elements. One binding (bindElement) and the contract of every custom element (KIT_ELEMENTS, generated from the
-   code with docs/WEB_COMPONENTS.md), wrapped for React (reactKit), Vue 3 (vueKit) and Svelte (elementAction); Angular's directive and a plain page
-   call bindElement. No framework is imported or shipped: the application passes its own. The custom elements themselves come from their libraries
-   (each library's install, or the packed file); a kit only binds them. Typed entries for React and Vue: @drishti/elements/kits/react and /kits/vue. */
+/* drishti-kits: the framework kits of Elements. The entry holds what every kit shares and what a page with no framework uses: the one binding
+   (bindElement), the contract of every custom element (KIT_ELEMENTS, generated from the code with docs/WEB_COMPONENTS.md), the Svelte action and the
+   grid-cell helpers. The React and Vue kits are parts of the library, loaded only by a page that uses them (Drishti.elements.kits_react,
+   kits_vue; typed entries @drishti/elements/kits/react and /kits/vue). No framework is imported or shipped: the application passes its own. The
+   custom elements themselves come from their libraries; a kit only binds them. */
 export { KIT_ELEMENTS } from './drishti_kits-table.js';
 export { KIT_RESERVED, kitElement, camelName, kebabName, handlerName, handlerEvent, sortValues, attributeText, markupAttributes, bindElement } from './drishti_kits-bind.js';
-export { reactMarkup, reactComponent, reactKit } from './drishti_kits-react.js';
-export { vueEventName, vueComponent, vueKit } from './drishti_kits-vue.js';
 export { elementAction } from './drishti_kits-action.js';
+export { CELL_SWEEP_MS, componentCell, componentEditor } from './drishti_kits-cells.js';

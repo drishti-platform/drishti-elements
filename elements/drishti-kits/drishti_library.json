@@ -1,16 +1,14 @@
 {
   "name": "drishti-kits",
-  "title": "The framework kits: a typed component for every custom element in React and Vue 3, a Svelte action, and the one binding Angular and plain pages use (no framework imported or shipped)",
+  "title": "The framework kits: a typed component for every custom element in React and Vue 3 (each a part, loaded only when used), grid cells and editors from a React or Vue component, a Svelte action, and the one binding Angular and plain pages use (no framework imported or shipped)",
   "summary": "React, Vue, Svelte and Angular kits for every custom element (one binding)",
   "requires": [],
   "css": [],
-  "budget": {
-    "js": 34000, "min": 20000
-  },
+  "budget": {"js": 30000, "min": 20000},
   "stability": "preview",
   "entry": "src/drishti_index.js",
   "indexOrder": 0,
-  "since": "5.2.0",
+  "since": "5.0.0",
   "subpaths": {
     "react": "src/drishti_kits-react",
     "vue": "src/drishti_kits-vue"
@@ -18,5 +16,17 @@
   "peers": {
     "react": ">=18",
     "vue": ">=3.3"
+  },
+  "parts": {
+    "react": {
+      "file": "drishti_kits-react.js",
+      "entry": "src/drishti_kits-react.js",
+      "budget": {"js": 9000, "min": 5000}
+    },
+    "vue": {
+      "file": "drishti_kits-vue.js",
+      "entry": "src/drishti_kits-vue.js",
+      "budget": {"js": 9500, "min": 5500}
+    }
   }
 }

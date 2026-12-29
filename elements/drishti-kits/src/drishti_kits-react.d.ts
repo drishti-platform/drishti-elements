@@ -45,8 +45,8 @@ export type KitComponent<P, E extends HTMLElement> = React.ForwardRefExoticCompo
 /** The props of <drishti-board> (drishti-views-board). */
 export interface DrishtiBoardProps extends KitProps {
   density?: string | number | boolean | null;
-  options?: unknown;
-  rows?: unknown;
+  options?: DrishtiBoardElement['options'];
+  rows?: DrishtiBoardElement['rows'];
   onReady?: KitHandler;
 }
 
@@ -63,9 +63,9 @@ export interface DrishtiButtonProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiButtonElement['disabled'];
+  options?: DrishtiButtonElement['options'];
+  value?: DrishtiButtonElement['value'];
   onChange?: KitHandler;
   onClick?: KitHandler;
 }
@@ -83,9 +83,9 @@ export interface DrishtiButtonGroupProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiButtonGroupElement['disabled'];
+  options?: DrishtiButtonGroupElement['options'];
+  value?: DrishtiButtonGroupElement['value'];
   onChange?: KitHandler;
 }
 
@@ -94,8 +94,8 @@ export interface DrishtiChartProps extends KitProps {
   density?: string | number | boolean | null;
   mapMode?: string | number | boolean | null;
   mode?: string | number | boolean | null;
-  options?: unknown;
-  spec?: unknown;
+  options?: DrishtiChartElement['options'];
+  spec?: DrishtiChartElement['spec'];
   onReady?: KitHandler;
 }
 
@@ -112,9 +112,9 @@ export interface DrishtiCodeProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiCodeElement['disabled'];
+  options?: DrishtiCodeElement['options'];
+  value?: DrishtiCodeElement['value'];
   onChange?: KitHandler;
   onCompleted?: KitHandler;
   onCursor?: KitHandler;
@@ -135,9 +135,9 @@ export interface DrishtiCodeDiffProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiCodeDiffElement['disabled'];
+  options?: DrishtiCodeDiffElement['options'];
+  value?: DrishtiCodeDiffElement['value'];
 }
 
 /** The props of <drishti-column-map> (drishti-inputs-forms). */
@@ -153,9 +153,9 @@ export interface DrishtiColumnMapProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiColumnMapElement['disabled'];
+  options?: DrishtiColumnMapElement['options'];
+  value?: DrishtiColumnMapElement['value'];
   onChange?: KitHandler;
 }
 
@@ -172,9 +172,9 @@ export interface DrishtiComboboxProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiComboboxElement['disabled'];
+  options?: DrishtiComboboxElement['options'];
+  value?: DrishtiComboboxElement['value'];
   onChange?: KitHandler;
   onError?: KitHandler;
   onSearch?: KitHandler;
@@ -193,9 +193,9 @@ export interface DrishtiDateProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiDateElement['disabled'];
+  options?: DrishtiDateElement['options'];
+  value?: DrishtiDateElement['value'];
   onChange?: KitHandler;
   onClose?: KitHandler;
   onInvalid?: KitHandler;
@@ -215,9 +215,9 @@ export interface DrishtiDateRangeProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiDateRangeElement['disabled'];
+  options?: DrishtiDateRangeElement['options'];
+  value?: DrishtiDateRangeElement['value'];
   onChange?: KitHandler;
   onClose?: KitHandler;
   onInvalid?: KitHandler;
@@ -237,16 +237,16 @@ export interface DrishtiDatetimeProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiDatetimeElement['disabled'];
+  options?: DrishtiDatetimeElement['options'];
+  value?: DrishtiDatetimeElement['value'];
   onChange?: KitHandler;
   onInvalid?: KitHandler;
 }
 
 /** The props of <drishti-designer-shell> (drishti-designer). */
 export interface DrishtiDesignerShellProps extends KitProps {
-  options?: unknown;
+  options?: DrishtiDesignerShellElement['options'];
 }
 
 /** The props of <drishti-file-drop> (drishti-inputs-core). */
@@ -262,9 +262,9 @@ export interface DrishtiFileDropProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiFileDropElement['disabled'];
+  options?: DrishtiFileDropElement['options'];
+  value?: DrishtiFileDropElement['value'];
   onCancel?: KitHandler;
   onDone?: KitHandler;
   onFile?: KitHandler;
@@ -286,9 +286,9 @@ export interface DrishtiFilterBarProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiFilterBarElement['disabled'];
+  options?: DrishtiFilterBarElement['options'];
+  value?: DrishtiFilterBarElement['value'];
   onChange?: KitHandler;
 }
 
@@ -305,9 +305,9 @@ export interface DrishtiFormProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiFormElement['disabled'];
+  options?: DrishtiFormElement['options'];
+  value?: DrishtiFormElement['value'];
   onCancel?: KitHandler;
   onChange?: KitHandler;
   onInvalid?: KitHandler;
@@ -322,8 +322,8 @@ export interface DrishtiGraphProps extends KitProps {
   density?: string | number | boolean | null;
   layout?: string | number | boolean | null;
   mode?: string | number | boolean | null;
-  data?: unknown;
-  options?: unknown;
+  data?: DrishtiGraphElement['data'];
+  options?: DrishtiGraphElement['options'];
   onReady?: KitHandler;
 }
 
@@ -331,7 +331,7 @@ export interface DrishtiGraphProps extends KitProps {
 export interface DrishtiGridProps extends KitProps {
   density?: string | number | boolean | null;
   layout?: string | number | boolean | null;
-  options?: unknown;
+  options?: DrishtiGridElement['options'];
   onReady?: KitHandler;
 }
 
@@ -340,18 +340,18 @@ export interface DrishtiInertProps extends KitProps {
   label?: string | number | boolean | null;
   markup?: string | number | boolean | null;
   max?: string | number | boolean | null;
-  text?: unknown;
+  text?: DrishtiInertElement['text'];
   onInertTruncated?: KitHandler;
 }
 
 /** The props of <drishti-inspector> (drishti-designer). */
 export interface DrishtiInspectorProps extends KitProps {
-  options?: unknown;
+  options?: DrishtiInspectorElement['options'];
 }
 
 /** The props of <drishti-layout-canvas> (drishti-designer). */
 export interface DrishtiLayoutCanvasProps extends KitProps {
-  options?: unknown;
+  options?: DrishtiLayoutCanvasElement['options'];
 }
 
 /** The props of <drishti-multiselect> (drishti-inputs-core). */
@@ -367,9 +367,9 @@ export interface DrishtiMultiselectProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiMultiselectElement['disabled'];
+  options?: DrishtiMultiselectElement['options'];
+  value?: DrishtiMultiselectElement['value'];
   onChange?: KitHandler;
   onClose?: KitHandler;
   onInvalid?: KitHandler;
@@ -389,9 +389,9 @@ export interface DrishtiNavListProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiNavListElement['disabled'];
+  options?: DrishtiNavListElement['options'];
+  value?: DrishtiNavListElement['value'];
   onChange?: KitHandler;
   onExpand?: KitHandler;
   onSearch?: KitHandler;
@@ -399,12 +399,12 @@ export interface DrishtiNavListProps extends KitProps {
 
 /** The props of <drishti-outline> (drishti-designer). */
 export interface DrishtiOutlineProps extends KitProps {
-  options?: unknown;
+  options?: DrishtiOutlineElement['options'];
 }
 
 /** The props of <drishti-palette> (drishti-designer). */
 export interface DrishtiPaletteProps extends KitProps {
-  options?: unknown;
+  options?: DrishtiPaletteElement['options'];
 }
 
 /** The props of <drishti-select> (drishti-inputs-core). */
@@ -421,9 +421,9 @@ export interface DrishtiSelectProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiSelectElement['disabled'];
+  options?: DrishtiSelectElement['options'];
+  value?: DrishtiSelectElement['value'];
   onChange?: KitHandler;
   onClose?: KitHandler;
   onOpen?: KitHandler;
@@ -434,9 +434,9 @@ export interface DrishtiSelectProps extends KitProps {
 export interface DrishtiSequenceProps extends KitProps {
   axis?: string | number | boolean | null;
   density?: string | number | boolean | null;
-  events?: unknown;
-  options?: unknown;
-  participants?: unknown;
+  events?: DrishtiSequenceElement['events'];
+  options?: DrishtiSequenceElement['options'];
+  participants?: DrishtiSequenceElement['participants'];
   onReady?: KitHandler;
 }
 
@@ -444,8 +444,8 @@ export interface DrishtiSequenceProps extends KitProps {
 export interface DrishtiSpansProps extends KitProps {
   density?: string | number | boolean | null;
   mode?: string | number | boolean | null;
-  options?: unknown;
-  rows?: unknown;
+  options?: DrishtiSpansElement['options'];
+  rows?: DrishtiSpansElement['rows'];
   onReady?: KitHandler;
 }
 
@@ -453,10 +453,10 @@ export interface DrishtiSpansProps extends KitProps {
 export interface DrishtiSpansCompareProps extends KitProps {
   changesOnly?: string | number | boolean | null;
   density?: string | number | boolean | null;
-  a?: unknown;
-  b?: unknown;
-  options?: unknown;
-  pairs?: unknown;
+  a?: DrishtiSpansCompareElement['a'];
+  b?: DrishtiSpansCompareElement['b'];
+  options?: DrishtiSpansCompareElement['options'];
+  pairs?: DrishtiSpansCompareElement['pairs'];
   onReady?: KitHandler;
 }
 
@@ -473,9 +473,9 @@ export interface DrishtiSplitProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiSplitElement['disabled'];
+  options?: DrishtiSplitElement['options'];
+  value?: DrishtiSplitElement['value'];
   onResize?: KitHandler;
   onResized?: KitHandler;
 }
@@ -493,9 +493,9 @@ export interface DrishtiSwitchProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiSwitchElement['disabled'];
+  options?: DrishtiSwitchElement['options'];
+  value?: DrishtiSwitchElement['value'];
   onChange?: KitHandler;
 }
 
@@ -512,9 +512,9 @@ export interface DrishtiTabsProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiTabsElement['disabled'];
+  options?: DrishtiTabsElement['options'];
+  value?: DrishtiTabsElement['value'];
   onChange?: KitHandler;
   onClose?: KitHandler;
 }
@@ -522,8 +522,8 @@ export interface DrishtiTabsProps extends KitProps {
 /** The props of <drishti-threads> (drishti-views-threads). */
 export interface DrishtiThreadsProps extends KitProps {
   density?: string | number | boolean | null;
-  messages?: unknown;
-  options?: unknown;
+  messages?: DrishtiThreadsElement['messages'];
+  options?: DrishtiThreadsElement['options'];
   onReady?: KitHandler;
 }
 
@@ -540,9 +540,9 @@ export interface DrishtiTimeProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiTimeElement['disabled'];
+  options?: DrishtiTimeElement['options'];
+  value?: DrishtiTimeElement['value'];
   onChange?: KitHandler;
   onInvalid?: KitHandler;
 }
@@ -551,8 +551,8 @@ export interface DrishtiTimeProps extends KitProps {
 export interface DrishtiTreeProps extends KitProps {
   density?: string | number | boolean | null;
   mode?: string | number | boolean | null;
-  data?: unknown;
-  options?: unknown;
+  data?: DrishtiTreeElement['data'];
+  options?: DrishtiTreeElement['options'];
   onReady?: KitHandler;
 }
 
@@ -569,9 +569,9 @@ export interface DrishtiTreePickerProps extends KitProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiTreePickerElement['disabled'];
+  options?: DrishtiTreePickerElement['options'];
+  value?: DrishtiTreePickerElement['value'];
   onChange?: KitHandler;
   onClose?: KitHandler;
   onLoadFailed?: KitHandler;
@@ -581,22 +581,22 @@ export interface DrishtiTreePickerProps extends KitProps {
 /** The props of <drishti-turn> (drishti-events-agui). */
 export interface DrishtiTurnProps extends KitProps {
   label?: string | number | boolean | null;
-  options?: unknown;
-  reducer?: unknown;
+  options?: DrishtiTurnElement['options'];
+  reducer?: DrishtiTurnElement['reducer'];
   onReady?: KitHandler;
 }
 
 /** The props of <drishti-yaml-pane> (drishti-designer). */
 export interface DrishtiYamlPaneProps extends KitProps {
-  options?: unknown;
+  options?: DrishtiYamlPaneElement['options'];
 }
 
 /** The props of <elements-shell> (drishti-views-shell). */
 export interface ElementsShellProps extends KitProps {
   mode?: string | number | boolean | null;
-  model?: unknown;
-  options?: unknown;
-  page?: unknown;
+  model?: ElementsShellElement['model'];
+  options?: ElementsShellElement['options'];
+  page?: ElementsShellElement['page'];
   onReady?: KitHandler;
 }
 
@@ -612,9 +612,9 @@ export interface ElementsViewProps extends KitProps {
   selected?: string | number | boolean | null;
   src?: string | number | boolean | null;
   validate?: string | number | boolean | null;
-  controls?: unknown;
-  options?: unknown;
-  viewModel?: unknown;
+  controls?: ElementsViewElement['controls'];
+  options?: ElementsViewElement['options'];
+  viewModel?: ElementsViewElement['viewModel'];
   onPainted?: KitHandler;
 }
 
@@ -668,3 +668,24 @@ export declare function reactMarkup(props: { [name: string]: unknown }, spec: un
 export declare function reactComponent(react: typeof React, tag: string, contractOf?: string): KitComponent<KitProps & { [name: string]: unknown }, HTMLElement>;
 /** Every custom element as a React component; react is the application's own copy. */
 export declare function reactKit(react: typeof React): ReactKit;
+
+/** The props a cell component gets: the cell's value, its text as the grid shows it, the row's data and, on a pinned row, its place. */
+export interface KitCellProps { value: unknown; text: string; row: Record<string, unknown>; pinned?: unknown }
+/** The props an editor component gets: setValue(v) gives the value the grid saves; commit() saves and closes, cancel() closes. */
+export interface KitEditorProps { value: unknown; row?: Record<string, unknown>; column: unknown; label: string; initial?: string; commit(): void; cancel(): void; setValue(value: unknown): void }
+/** What the grid gives a column's cellRenderer. */
+export interface KitCellContext { value: unknown; text: string; row: Record<string, unknown>; doc: Document; pinned?: unknown }
+/** What the grid gives a host editor. */
+export interface KitEditorContext { host: Element; value: unknown; row?: Record<string, unknown>; column: unknown; label: string; initial?: string; commit(): void; cancel(): void }
+/** A host editor's answer to the grid. */
+export interface KitEditor { getValue(): unknown; destroy(): void }
+/** A column's cellRenderer and a host editor's factory, as the grid's options take them (a method's parameters, so the grid's own types fit). */
+export type KitCellRenderer = { bivarianceHack(ctx: KitCellContext): Node }['bivarianceHack'];
+export type KitEditorFactory = { bivarianceHack(ctx: KitEditorContext): KitEditor }['bivarianceHack'];
+
+/** createRoot of react-dom/client, and flushSync of react-dom (draws an editor before the grid gives it focus). */
+export interface KitReactDom { createRoot(container: Element): { render(children: React.ReactNode): void; unmount(): void }; flushSync?<R>(fn: () => R): R }
+/** A grid column's cellRenderer drawing a React component in each cell. */
+export declare function reactCellRenderer(react: typeof React, dom: KitReactDom, component: React.ComponentType<KitCellProps>): KitCellRenderer;
+/** A grid host editor (for the grid's editors option) drawing a React component. */
+export declare function reactCellEditor(react: typeof React, dom: KitReactDom, component: React.ComponentType<KitEditorProps>): KitEditorFactory;

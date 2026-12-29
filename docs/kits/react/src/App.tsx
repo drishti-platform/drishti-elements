@@ -13,12 +13,28 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The React starter's page: a desk picker and a grid of trades. Options are kept stable with useMemo, so the grid draws again only when the desk
-   changes; the ref is the <drishti-grid> element (its .grid once onReady fired). */
+/* The React starter's page: a desk picker and a grid of trades, its P&L cells drawn by a React component and its book edited by one. Options are
+   kept stable with useMemo, so the grid draws again only when the desk changes; the ref is the <drishti-grid> element (its .grid once onReady fired). */
 import * as React from 'react';
-import { reactKit } from '@drishti/elements/kits/react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { reactKit, reactCellRenderer, reactCellEditor, type KitCellProps, type KitEditorProps } from '@drishti/elements/kits/react';
+import type { GridViewOptions } from '@drishti/elements/grid-view';
 
 const { DrishtiGrid, DrishtiSelect } = reactKit(React);
+
+/* A cell drawn by a React component (the column's cellRenderer) and a cell edited by one (the grid's editors option, named by the column). */
+function PnlCell({ value, text }: KitCellProps): React.ReactElement {
+  return <span className={Number(value) < 0 ? 'loss' : 'gain'}>{text}</span>;
+}
+
+function BookEditor({ value, label, setValue, commit }: KitEditorProps): React.ReactElement {
+  return (
+    <select aria-label={label} defaultValue={String(value)} onChange={(e) => { setValue(e.target.value); commit(); }}>
+      {['Swaps', 'Bonds', 'Indices'].map((b) => <option key={b}>{b}</option>)}
+    </select>
+  );
+}
 
 interface Trade { desk: string; book: string; pnl: number }
 
@@ -28,17 +44,19 @@ const TRADES: Trade[] = [
   { desk: 'Credit', book: 'Indices', pnl: 420000 },
 ];
 
-const COLUMNS = [
+const COLUMNS: GridViewOptions['columns'] = [
   { field: 'desk', header: 'Desk' },
-  { field: 'book', header: 'Book' },
-  { field: 'pnl', header: 'P&L', type: 'number', format: 'amount0' },
+  { field: 'book', header: 'Book', editable: true, editor: 'book' },
+  { field: 'pnl', header: 'P&L', type: 'number', format: 'amount0', cellRenderer: reactCellRenderer(React, { createRoot }, PnlCell) },
 ];
+const EDITORS = { book: reactCellEditor(React, { createRoot, flushSync }, BookEditor) };
 
 export function App(): React.ReactElement {
   const [desk, setDesk] = React.useState('Rates');
   const [picked, setPicked] = React.useState('');
   const grid = React.useRef<HTMLElementTagNameMap['drishti-grid']>(null);
-  const options = React.useMemo(() => ({ columns: COLUMNS, rows: TRADES.filter((t) => t.desk === desk), getRowId: (r: Trade) => r.desk + '/' + r.book }), [desk]);
+  const options = React.useMemo((): GridViewOptions => ({ columns: COLUMNS, editors: EDITORS, rows: TRADES.filter((t) => t.desk === desk),
+                                                          getRowId: (r) => String(r.desk) + '/' + String(r.book) }), [desk]);
   return (
     <main className="desk">
       <DrishtiSelect label="Desk" options={{ options: ['Rates', 'Credit'] }} value={desk} onChange={(d: { value: string }) => setDesk(d.value)} />

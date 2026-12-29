@@ -34,3 +34,13 @@ def test_each_element_says_what_it_watches_reads_and_sends():
     assert "drishti:change" in els["drishti-date"]["events"] and "value" in els["drishti-date"]["properties"]
     assert "make" not in els["drishti-select"]["methods"]                     # the input elements' own step is not API
     assert not any(e["formAssociated"] or e["slots"] or e["parts"] for e in els.values())   # what the page states today
+
+
+def test_a_kit_property_is_unknown_only_where_its_library_has_no_typedef():
+    """The framework kits type each property from its library's own typedefs (tools/elements/kits.py); unknown is left only for the properties
+    UNTYPED names with the reason, so a new property cannot fall back to unknown unseen."""
+    import kits
+    rs = kits.rows(custom_elements.elements())
+    assert kits.untyped(rs) == sorted(kits.UNTYPED), "type the property in kits.py (OPTIONS, PROPERTY_TYPES) or say in UNTYPED why its library has no typedef"
+    types, imports = kits.property_types(rs)
+    assert types[("drishti-grid", "options")] == "GridViewOptions" and "GridViewOptions" in imports["drishti-grid-view"]   # keys: custom element tags

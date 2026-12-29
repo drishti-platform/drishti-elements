@@ -13,12 +13,12 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-grid-tools, the grid's first framework bindings (grid parity E40), kept as earlier spellings of the framework kits (drishti-kits), which
-   bind every Elements custom element the same way: reactGrid(React) is reactKit(React).DrishtiGrid, vueGrid(Vue, events) is vueComponent(Vue, tag,
-   { events }), angularGrid and bindGrid are bindElement. Each warns once through the kernel's one channel and works until 6.0.0. The state they take
-   is theirs: {options, layout, density, on: {cellClicked: fn}}; a layout, density or options left out keeps the one set before. */
+/* drishti-grid-tools, the grid's first framework bindings (grid parity E40), kept as earlier spellings of the framework kits (drishti-kits): each binds
+   the grid through the kits' one binding (bindElement), warns once through the kernel's one channel and works until 6.0.0. They take only the
+   binding from drishti-kits, never its React or Vue part, so a page that loads the grid's tools loads no kit. The state they take is theirs:
+   {options, layout, density, on: {cellClicked: fn}}; a layout, density or options left out keeps the one set before. */
 import { deprecated } from '../../drishti-kernel/src/drishti_index.js';
-import { bindElement, handlerName, reactComponent, vueComponent } from '../../drishti-kits/src/drishti_index.js';
+import { bindElement, handlerName } from '../../drishti-kits/src/drishti_index.js';
 
 /** The element's tag name, made so the old-library-name guard (which reads a quoted drishti-grid) sees an element, not a library. */
 const TAG = ['drishti', 'grid'].join('-');
@@ -73,7 +73,18 @@ export function bindGrid(el, s) {
  */
 export function reactGrid(React) {
   deprecated('reactGrid', 'reactKit(React).DrishtiGrid (drishti-kits)', UNTIL);
-  return reactComponent(React, TAG);
+  return React.forwardRef(function DrishtiGrid(props, ref) {
+    const el = React.useRef(null), binding = React.useRef(null);
+    React.useImperativeHandle(ref, () => el.current, []);
+    React.useEffect(() => { binding.current = gridBinding(el.current, {}); return () => { binding.current.release(); binding.current = null; }; }, []);
+    React.useEffect(() => {
+      if (!binding.current) { return; }
+      const on = {};
+      Object.keys(props).forEach((k) => { const n = propEvent(k); if (n) { on[n] = props[k]; } });
+      binding.current.set({ options: props.options, layout: props.layout, density: props.density, on: on });
+    });
+    return React.createElement(TAG, { ref: el, class: props.className, style: props.style });
+  });
 }
 
 /**
@@ -85,11 +96,24 @@ export function reactGrid(React) {
  */
 export function vueGrid(Vue, events) {
   deprecated('vueGrid', 'vueComponent(Vue, tag, { events }) (drishti-kits)', UNTIL);
-  const c = vueComponent(Vue, TAG, { events: (events || []).map(eventName) });
-  return Object.assign({}, c, {
+  const names = (events || []).slice(), kebab = (n) => n.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
+  return Vue.defineComponent({
+    name: 'DrishtiGrid',
+    props: { options: Object, layout: String, density: String },
+    emits: names.map(kebab),
     setup(props, ctx) {
-      const expose = (o) => ctx.expose(Object.assign({}, o, { grid: () => { const e = o.element(); return e ? e.grid : null; } }));
-      return c.setup(props, Object.assign({}, ctx, { expose: expose, emit: ctx.emit, attrs: ctx.attrs, slots: ctx.slots }));
+      const el = Vue.ref(null);
+      let binding = null;
+      const state = () => {
+        const on = {};
+        names.forEach((n) => { on[n] = (d) => ctx.emit(kebab(n), d); });
+        return { options: props.options, layout: props.layout, density: props.density, on: on };
+      };
+      Vue.onMounted(() => { binding = gridBinding(el.value, state()); });
+      Vue.onBeforeUnmount(() => { if (binding) { binding.release(); binding = null; } });
+      Vue.watch(() => [props.options, props.layout, props.density], () => { if (binding) { binding.set(state()); } });
+      ctx.expose({ element: () => el.value, grid: () => (el.value ? el.value.grid : null) });
+      return () => Vue.h(TAG, { ref: el });
     }
   });
 }

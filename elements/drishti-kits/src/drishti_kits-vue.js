@@ -17,9 +17,9 @@
    and imports none (a peer, never bundled). Props are the element's attributes (camelCase) and properties; each event the element sends is emitted
    under its name without the prefix (drishti:change: @change; elements-view:painted: @painted) with its detail; any other @kebab-name listener listens
    to drishti:<kebab-name> (@cell-clicked on a grid). class is added and taken off by the binding, so the classes the element gives itself stay.
-   The binding is the one of every kit: bindElement. */
-import { KIT_ELEMENTS } from './drishti_kits-table.js';
-import { bindElement, kitElement, markupAttributes, camelName, handlerName } from './drishti_kits-bind.js';
+   The binding is the one of every kit: bindElement. A part of drishti-kits (Drishti.elements.kits_vue): a page with no Vue never loads it.
+   vueCellRenderer and vueCellEditor give the grid's own hooks (a column's cellRenderer, the editors option) a Vue component. */
+import { KIT_ELEMENTS, bindElement, kitElement, markupAttributes, camelName, handlerName, componentCell, componentEditor } from './drishti_index.js';
 
 /**
  * The name a Vue component emits a DOM event under (drishti:cell-clicked: cell-clicked).
@@ -86,4 +86,41 @@ export function vueKit(Vue) {
   const kit = { component: (tag, opts) => vueComponent(Vue, tag, opts) };
   KIT_ELEMENTS.forEach((e) => { kit[e.name] = vueComponent(Vue, e.tag); });
   return Object.freeze(kit);
+}
+
+/* The mount of a Vue component into a host: Vue's render (no app per cell); with opts.app the component sees that application's context (its
+   plugins, provide, components). */
+function vueMount(Vue, Component, opts) {
+  const app = opts && opts.app;
+  return (host, props) => {
+    const node = Vue.h(Component, props);
+    if (app && app._context) { node.appContext = app._context; }
+    Vue.render(node, host);
+    return () => { Vue.render(null, host); };
+  };
+}
+
+/**
+ * A grid column's cellRenderer that draws a Vue component in each cell, with props {value, text, row, pinned}:
+ * { field: 'pnl', cellRenderer: vueCellRenderer(Vue, PnlCell, { app }) }. Keep the component small: it is drawn once per cell shown.
+ * @param {{h: Function, render: Function}} Vue
+ * @param {*} Component a Vue component
+ * @param {{app?: Object}} [opts] app: the application whose context the cells share
+ * @returns {function(KitCellContext): Node}
+ */
+export function vueCellRenderer(Vue, Component, opts) {
+  return componentCell(vueMount(Vue, Component, opts)).render;
+}
+
+/**
+ * A grid host editor that draws a Vue component, with props {value, row, column, label, initial, commit, cancel, setValue}: the grid's option
+ * editors: { desk: vueCellEditor(Vue, DeskEditor) } and the column's editor: 'desk'. The component calls setValue as the value changes and
+ * commit() to save.
+ * @param {{h: Function, render: Function}} Vue
+ * @param {*} Component a Vue component
+ * @param {{app?: Object}} [opts] app: the application whose context the editor shares
+ * @returns {function(KitEditorContext): {getValue: function(): *, destroy: function(): void}}
+ */
+export function vueCellEditor(Vue, Component, opts) {
+  return componentEditor(vueMount(Vue, Component, opts));
 }

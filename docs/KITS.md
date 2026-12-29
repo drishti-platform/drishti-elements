@@ -24,6 +24,9 @@ element in **React** and **Vue 3**, an action for **Svelte**, and one binding th
 - **One binding.** Every kit binds an element through `bindElement`, so the rules below hold everywhere.
 - **Read from the code.** The list of elements, their attributes, properties and events (`KIT_ELEMENTS`) is generated with
   [WEB_COMPONENTS.md](WEB_COMPONENTS.md) from the code (`python3 tools/elements/custom_elements.py --write`); `--check` fails when either is stale.
+- **A page pays for its framework's kit only.** The library's bundle holds the binding, the element table, the Svelte action and the grid-cell
+  helpers; the React kit and the Vue kit are parts of it (`Drishti.elements.kits_react`, `kits_vue` in a classic page), loaded only by a page
+  that uses them.
 - **A kit binds; it does not define.** The custom elements come from their libraries: the packed file (`cli.py pack`), each library's bundle,
   or each library's `install(window)` in an ES module build. A kit component drawn before its element is defined waits for the definition
   before it sets a property.
@@ -73,8 +76,9 @@ export function Desk({ rows }: { rows: object[] }) {
   `ElementsView`). `kit.component('my-grid', 'drishti-grid')` gives one for a custom element registered under another name with `define({ tag })`.
 - Types: `@drishti/elements/kits/react` declares each component's props (`DrishtiGridProps` ...) and its element type
   (`DrishtiGridElement`) with the application's own React types; `HTMLElementTagNameMap` knows every tag, so `querySelector('drishti-grid')`
-  is typed. Property values are `unknown` in the kit's types; each library's own declarations type them (`GridViewOptions` of
-  `@drishti/elements/grid-view`).
+  is typed. Property values have their library's own types (`options` of `DrishtiGrid` is `GridViewOptions` of
+  `@drishti/elements/grid-view`, `value` of `DrishtiSelect` is `SelectOptions['value']`); a few whose library has no typedef are `unknown`
+  (the list and the reasons are in `tools/elements/kits.py`, and a test keeps it from growing unseen).
 - Keep `options` stable (`useMemo`, state): a new object on every render draws the element again.
 - Server rendering: the element and its attributes are in the markup; properties arrive when the page runs.
 
@@ -99,6 +103,36 @@ Props are the element's attributes (camelCase) and properties. Each event the el
 (`drishti:change`: `@change`) with its detail; any other `@kebab-name` listens to `drishti:<kebab-name>`. `vueComponent(Vue, tag, { events })`
 emits another list. The component exposes `element()`. Because the kit's components draw the tags themselves, no `isCustomElement` setting is
 needed; it is needed only where a template writes `<drishti-grid>` directly.
+
+## Grid cells and editors from a component
+
+The grid draws a column's cells with its `cellRenderer` and edits them with a host editor of its `editors` option. The kits make both from a
+React or Vue component, so there is no second way into the grid:
+
+```tsx
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { reactCellRenderer, reactCellEditor, type KitCellProps, type KitEditorProps } from '@drishti/elements/kits/react';
+
+const PnlCell = ({ value, text }: KitCellProps) => <span className={Number(value) < 0 ? 'loss' : 'gain'}>{text}</span>;
+const BookEditor = ({ value, label, setValue, commit }: KitEditorProps) => (
+  <select aria-label={label} defaultValue={String(value)} onChange={(e) => { setValue(e.target.value); commit(); }}>...</select>);
+
+const options = {
+  columns: [{ field: 'pnl', type: 'number', cellRenderer: reactCellRenderer(React, { createRoot }, PnlCell) },
+            { field: 'book', editable: true, editor: 'book' }],
+  editors: { book: reactCellEditor(React, { createRoot, flushSync }, BookEditor) },
+};
+```
+
+- A cell component gets `{ value, text, row, pinned }`; each cell shown has its own, so keep it small. Its component is taken down once the
+  cell has left the page (the grid recycles cells as it scrolls).
+- An editor component gets `{ value, row, column, label, initial, commit, cancel, setValue }`: `setValue(v)` gives the value the grid saves,
+  `commit()` saves and closes, `cancel()` closes. With `flushSync` the editor is drawn before the grid gives it focus.
+- Vue: `vueCellRenderer(Vue, Component, { app })` and `vueCellEditor(Vue, Component, { app })`; with `app` the component shares that
+  application's plugins and `provide`.
+- A plain page or another framework: `componentCell(mount)` and `componentEditor(mount)` of the entry take any `mount(host, props)` that
+  answers the function taking the component down.
 
 ## Svelte
 
@@ -155,8 +189,11 @@ dependencies.
 `bindElement`, keep their own state shape (`{ options, layout, density, on: { cellClicked } }`), warn once each through the kernel's channel and
 work until the next major release. Write `reactKit(React).DrishtiGrid`, `vueComponent(Vue, 'drishti-grid', { events })` (the custom element's tag) and `bindElement` instead.
 
-## Not covered yet
+## Planned
 
-- Angular and Svelte have no typed component per element: Angular uses the directive with `CUSTOM_ELEMENTS_SCHEMA`, Svelte the action.
+- Typed components per element for Angular and Svelte (today: the directive with `CUSTOM_ELEMENTS_SCHEMA`, and the action).
+- A grid header drawn by a framework component, and the host's own menu items through the kits.
+
+## Not covered
+
 - No element is form-associated: a kit input is not submitted by a surrounding `<form>`; read `value` in `onChange`.
-- Property values are typed `unknown` in the kit's own declarations.

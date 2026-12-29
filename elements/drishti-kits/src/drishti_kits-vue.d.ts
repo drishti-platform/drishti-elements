@@ -17,12 +17,13 @@
 /* The Vue 3 kit: vueKit(Vue) gives a component per custom element. Vue is the application's own (a peer): these types read its types. */
 import type * as Vue from 'vue';
 import type { DefineComponent } from 'vue';
+import type { DrishtiBoardElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement } from './drishti_kits-elements.js';
 
 /** The props of <drishti-board> (drishti-views-board). */
 export interface DrishtiBoardVueProps {
   density?: string | number | boolean | null;
-  options?: unknown;
-  rows?: unknown;
+  options?: DrishtiBoardElement['options'];
+  rows?: DrishtiBoardElement['rows'];
 }
 
 /** The props of <drishti-button> (drishti-inputs-core). */
@@ -38,9 +39,9 @@ export interface DrishtiButtonVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiButtonElement['disabled'];
+  options?: DrishtiButtonElement['options'];
+  value?: DrishtiButtonElement['value'];
 }
 
 /** The props of <drishti-button-group> (drishti-inputs-core). */
@@ -56,9 +57,9 @@ export interface DrishtiButtonGroupVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiButtonGroupElement['disabled'];
+  options?: DrishtiButtonGroupElement['options'];
+  value?: DrishtiButtonGroupElement['value'];
 }
 
 /** The props of <drishti-chart> (drishti-chart-core). */
@@ -66,8 +67,8 @@ export interface DrishtiChartVueProps {
   density?: string | number | boolean | null;
   mapMode?: string | number | boolean | null;
   mode?: string | number | boolean | null;
-  options?: unknown;
-  spec?: unknown;
+  options?: DrishtiChartElement['options'];
+  spec?: DrishtiChartElement['spec'];
 }
 
 /** The props of <drishti-code> (drishti-inputs-code). */
@@ -83,9 +84,9 @@ export interface DrishtiCodeVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiCodeElement['disabled'];
+  options?: DrishtiCodeElement['options'];
+  value?: DrishtiCodeElement['value'];
 }
 
 /** The props of <drishti-code-diff> (drishti-inputs-code). */
@@ -101,9 +102,9 @@ export interface DrishtiCodeDiffVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiCodeDiffElement['disabled'];
+  options?: DrishtiCodeDiffElement['options'];
+  value?: DrishtiCodeDiffElement['value'];
 }
 
 /** The props of <drishti-column-map> (drishti-inputs-forms). */
@@ -119,9 +120,9 @@ export interface DrishtiColumnMapVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiColumnMapElement['disabled'];
+  options?: DrishtiColumnMapElement['options'];
+  value?: DrishtiColumnMapElement['value'];
 }
 
 /** The props of <drishti-combobox> (drishti-inputs-core). */
@@ -137,9 +138,9 @@ export interface DrishtiComboboxVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiComboboxElement['disabled'];
+  options?: DrishtiComboboxElement['options'];
+  value?: DrishtiComboboxElement['value'];
 }
 
 /** The props of <drishti-date> (drishti-inputs-dates). */
@@ -155,9 +156,9 @@ export interface DrishtiDateVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiDateElement['disabled'];
+  options?: DrishtiDateElement['options'];
+  value?: DrishtiDateElement['value'];
 }
 
 /** The props of <drishti-date-range> (drishti-inputs-dates). */
@@ -173,9 +174,9 @@ export interface DrishtiDateRangeVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiDateRangeElement['disabled'];
+  options?: DrishtiDateRangeElement['options'];
+  value?: DrishtiDateRangeElement['value'];
 }
 
 /** The props of <drishti-datetime> (drishti-inputs-dates). */
@@ -191,14 +192,14 @@ export interface DrishtiDatetimeVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiDatetimeElement['disabled'];
+  options?: DrishtiDatetimeElement['options'];
+  value?: DrishtiDatetimeElement['value'];
 }
 
 /** The props of <drishti-designer-shell> (drishti-designer). */
 export interface DrishtiDesignerShellVueProps {
-  options?: unknown;
+  options?: DrishtiDesignerShellElement['options'];
 }
 
 /** The props of <drishti-file-drop> (drishti-inputs-core). */
@@ -214,9 +215,9 @@ export interface DrishtiFileDropVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiFileDropElement['disabled'];
+  options?: DrishtiFileDropElement['options'];
+  value?: DrishtiFileDropElement['value'];
 }
 
 /** The props of <drishti-filter-bar> (drishti-inputs-filters). */
@@ -232,9 +233,9 @@ export interface DrishtiFilterBarVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiFilterBarElement['disabled'];
+  options?: DrishtiFilterBarElement['options'];
+  value?: DrishtiFilterBarElement['value'];
 }
 
 /** The props of <drishti-form> (drishti-inputs-forms). */
@@ -250,9 +251,9 @@ export interface DrishtiFormVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiFormElement['disabled'];
+  options?: DrishtiFormElement['options'];
+  value?: DrishtiFormElement['value'];
 }
 
 /** The props of <drishti-graph> (drishti-graph-core). */
@@ -260,15 +261,15 @@ export interface DrishtiGraphVueProps {
   density?: string | number | boolean | null;
   layout?: string | number | boolean | null;
   mode?: string | number | boolean | null;
-  data?: unknown;
-  options?: unknown;
+  data?: DrishtiGraphElement['data'];
+  options?: DrishtiGraphElement['options'];
 }
 
 /** The props of <drishti-grid> (drishti-grid-view). */
 export interface DrishtiGridVueProps {
   density?: string | number | boolean | null;
   layout?: string | number | boolean | null;
-  options?: unknown;
+  options?: DrishtiGridElement['options'];
 }
 
 /** The props of <drishti-inert> (drishti-views-core). */
@@ -277,17 +278,17 @@ export interface DrishtiInertVueProps {
   markup?: string | number | boolean | null;
   max?: string | number | boolean | null;
   role?: string | number | boolean | null;
-  text?: unknown;
+  text?: DrishtiInertElement['text'];
 }
 
 /** The props of <drishti-inspector> (drishti-designer). */
 export interface DrishtiInspectorVueProps {
-  options?: unknown;
+  options?: DrishtiInspectorElement['options'];
 }
 
 /** The props of <drishti-layout-canvas> (drishti-designer). */
 export interface DrishtiLayoutCanvasVueProps {
-  options?: unknown;
+  options?: DrishtiLayoutCanvasElement['options'];
 }
 
 /** The props of <drishti-multiselect> (drishti-inputs-core). */
@@ -303,9 +304,9 @@ export interface DrishtiMultiselectVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiMultiselectElement['disabled'];
+  options?: DrishtiMultiselectElement['options'];
+  value?: DrishtiMultiselectElement['value'];
 }
 
 /** The props of <drishti-nav-list> (drishti-inputs-core). */
@@ -321,19 +322,19 @@ export interface DrishtiNavListVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiNavListElement['disabled'];
+  options?: DrishtiNavListElement['options'];
+  value?: DrishtiNavListElement['value'];
 }
 
 /** The props of <drishti-outline> (drishti-designer). */
 export interface DrishtiOutlineVueProps {
-  options?: unknown;
+  options?: DrishtiOutlineElement['options'];
 }
 
 /** The props of <drishti-palette> (drishti-designer). */
 export interface DrishtiPaletteVueProps {
-  options?: unknown;
+  options?: DrishtiPaletteElement['options'];
 }
 
 /** The props of <drishti-select> (drishti-inputs-core). */
@@ -350,36 +351,36 @@ export interface DrishtiSelectVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiSelectElement['disabled'];
+  options?: DrishtiSelectElement['options'];
+  value?: DrishtiSelectElement['value'];
 }
 
 /** The props of <drishti-sequence> (drishti-tree-sequence). */
 export interface DrishtiSequenceVueProps {
   axis?: string | number | boolean | null;
   density?: string | number | boolean | null;
-  events?: unknown;
-  options?: unknown;
-  participants?: unknown;
+  events?: DrishtiSequenceElement['events'];
+  options?: DrishtiSequenceElement['options'];
+  participants?: DrishtiSequenceElement['participants'];
 }
 
 /** The props of <drishti-spans> (drishti-tree-spans). */
 export interface DrishtiSpansVueProps {
   density?: string | number | boolean | null;
   mode?: string | number | boolean | null;
-  options?: unknown;
-  rows?: unknown;
+  options?: DrishtiSpansElement['options'];
+  rows?: DrishtiSpansElement['rows'];
 }
 
 /** The props of <drishti-spans-compare> (drishti-tree-compare). */
 export interface DrishtiSpansCompareVueProps {
   changesOnly?: string | number | boolean | null;
   density?: string | number | boolean | null;
-  a?: unknown;
-  b?: unknown;
-  options?: unknown;
-  pairs?: unknown;
+  a?: DrishtiSpansCompareElement['a'];
+  b?: DrishtiSpansCompareElement['b'];
+  options?: DrishtiSpansCompareElement['options'];
+  pairs?: DrishtiSpansCompareElement['pairs'];
 }
 
 /** The props of <drishti-split> (drishti-inputs-core). */
@@ -395,9 +396,9 @@ export interface DrishtiSplitVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiSplitElement['disabled'];
+  options?: DrishtiSplitElement['options'];
+  value?: DrishtiSplitElement['value'];
 }
 
 /** The props of <drishti-switch> (drishti-inputs-core). */
@@ -413,9 +414,9 @@ export interface DrishtiSwitchVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiSwitchElement['disabled'];
+  options?: DrishtiSwitchElement['options'];
+  value?: DrishtiSwitchElement['value'];
 }
 
 /** The props of <drishti-tabs> (drishti-inputs-core). */
@@ -431,16 +432,16 @@ export interface DrishtiTabsVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiTabsElement['disabled'];
+  options?: DrishtiTabsElement['options'];
+  value?: DrishtiTabsElement['value'];
 }
 
 /** The props of <drishti-threads> (drishti-views-threads). */
 export interface DrishtiThreadsVueProps {
   density?: string | number | boolean | null;
-  messages?: unknown;
-  options?: unknown;
+  messages?: DrishtiThreadsElement['messages'];
+  options?: DrishtiThreadsElement['options'];
 }
 
 /** The props of <drishti-time> (drishti-inputs-dates). */
@@ -456,17 +457,17 @@ export interface DrishtiTimeVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiTimeElement['disabled'];
+  options?: DrishtiTimeElement['options'];
+  value?: DrishtiTimeElement['value'];
 }
 
 /** The props of <drishti-tree> (drishti-tree-core). */
 export interface DrishtiTreeVueProps {
   density?: string | number | boolean | null;
   mode?: string | number | boolean | null;
-  data?: unknown;
-  options?: unknown;
+  data?: DrishtiTreeElement['data'];
+  options?: DrishtiTreeElement['options'];
 }
 
 /** The props of <drishti-tree-picker> (drishti-inputs-core). */
@@ -482,29 +483,29 @@ export interface DrishtiTreePickerVueProps {
   placeholder?: string | number | boolean | null;
   readonly?: string | number | boolean | null;
   variant?: string | number | boolean | null;
-  disabled?: unknown;
-  options?: unknown;
-  value?: unknown;
+  disabled?: DrishtiTreePickerElement['disabled'];
+  options?: DrishtiTreePickerElement['options'];
+  value?: DrishtiTreePickerElement['value'];
 }
 
 /** The props of <drishti-turn> (drishti-events-agui). */
 export interface DrishtiTurnVueProps {
   label?: string | number | boolean | null;
-  options?: unknown;
-  reducer?: unknown;
+  options?: DrishtiTurnElement['options'];
+  reducer?: DrishtiTurnElement['reducer'];
 }
 
 /** The props of <drishti-yaml-pane> (drishti-designer). */
 export interface DrishtiYamlPaneVueProps {
-  options?: unknown;
+  options?: DrishtiYamlPaneElement['options'];
 }
 
 /** The props of <elements-shell> (drishti-views-shell). */
 export interface ElementsShellVueProps {
   mode?: string | number | boolean | null;
-  model?: unknown;
-  options?: unknown;
-  page?: unknown;
+  model?: ElementsShellElement['model'];
+  options?: ElementsShellElement['options'];
+  page?: ElementsShellElement['page'];
 }
 
 /** The props of <elements-view> (drishti-views-core). */
@@ -519,9 +520,9 @@ export interface ElementsViewVueProps {
   selected?: string | number | boolean | null;
   src?: string | number | boolean | null;
   validate?: string | number | boolean | null;
-  controls?: unknown;
-  options?: unknown;
-  viewModel?: unknown;
+  controls?: ElementsViewElement['controls'];
+  options?: ElementsViewElement['options'];
+  viewModel?: ElementsViewElement['viewModel'];
 }
 
 /** Options of component(tag, opts): the DOM events to emit, and the tag whose contract to use. */
@@ -577,3 +578,24 @@ export declare function vueEventName(event: string): string;
 export declare function vueComponent(vue: typeof Vue, tag: string, opts?: VueComponentOptions): DefineComponent<{ [name: string]: unknown }>;
 /** Every custom element as a Vue 3 component; vue is the application's own copy. */
 export declare function vueKit(vue: typeof Vue): VueKit;
+
+/** The props a cell component gets: the cell's value, its text as the grid shows it, the row's data and, on a pinned row, its place. */
+export interface KitCellProps { value: unknown; text: string; row: Record<string, unknown>; pinned?: unknown }
+/** The props an editor component gets: setValue(v) gives the value the grid saves; commit() saves and closes, cancel() closes. */
+export interface KitEditorProps { value: unknown; row?: Record<string, unknown>; column: unknown; label: string; initial?: string; commit(): void; cancel(): void; setValue(value: unknown): void }
+/** What the grid gives a column's cellRenderer. */
+export interface KitCellContext { value: unknown; text: string; row: Record<string, unknown>; doc: Document; pinned?: unknown }
+/** What the grid gives a host editor. */
+export interface KitEditorContext { host: Element; value: unknown; row?: Record<string, unknown>; column: unknown; label: string; initial?: string; commit(): void; cancel(): void }
+/** A host editor's answer to the grid. */
+export interface KitEditor { getValue(): unknown; destroy(): void }
+/** A column's cellRenderer and a host editor's factory, as the grid's options take them (a method's parameters, so the grid's own types fit). */
+export type KitCellRenderer = { bivarianceHack(ctx: KitCellContext): Node }['bivarianceHack'];
+export type KitEditorFactory = { bivarianceHack(ctx: KitEditorContext): KitEditor }['bivarianceHack'];
+
+/** app: the application whose context (plugins, provide, components) the cells share. */
+export interface KitVueCellOptions { app?: Vue.App }
+/** A grid column's cellRenderer drawing a Vue component in each cell. */
+export declare function vueCellRenderer(vue: typeof Vue, component: Vue.Component, opts?: KitVueCellOptions): KitCellRenderer;
+/** A grid host editor (for the grid's editors option) drawing a Vue component. */
+export declare function vueCellEditor(vue: typeof Vue, component: Vue.Component, opts?: KitVueCellOptions): KitEditorFactory;

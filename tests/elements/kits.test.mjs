@@ -14,16 +14,20 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-kits, no page: the kit table is the web-component contract, the one binding (attributes, properties, listeners, the wait for a
-   definition), the React and Vue kits against stand-in frameworks, the Svelte action, and the grid's earlier bindings as warned aliases. */
+   definition), the React and Vue kits (the library's parts) against stand-in frameworks, the Svelte action, components in grid cells, and the
+   grid's earlier bindings as warned aliases that take only the binding. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import * as K from '../../elements/drishti-kits/src/drishti_index.js';
+import * as E from '../../elements/drishti-kits/src/drishti_index.js';
+import * as KR from '../../elements/drishti-kits/src/drishti_kits-react.js';
+import * as KV from '../../elements/drishti-kits/src/drishti_kits-vue.js';
 import * as T from '../../elements/drishti-grid-tools/src/drishti_index.js';
 import { deprecations, resetDeprecations } from '../../elements/drishti-kernel/src/drishti_index.js';
 
+const K = Object.assign({}, E, KR, KV);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const GRID = ['drishti', 'grid'].join('-');
 
@@ -191,4 +195,36 @@ test('the grid\'s earlier framework bindings work through the kits and warn once
   const e = el(GRID), b = T.bindGrid(e, { layout: 'terminal', options: { o: 1 } });
   b.set({ on: { cellClicked: () => {} } });
   assert.deepEqual([e.a.layout, e.options], ['terminal', { o: 1 }], 'a layout or options left out keeps the one set before');
+});
+
+test('the entry holds the binding, the table, the action and the cell helpers; React and Vue are parts the grid tools never load', () => {
+  assert.deepEqual(['reactKit', 'vueKit', 'reactComponent', 'vueComponent'].filter((n) => n in E), []);
+  const lib = JSON.parse(readFileSync(join(ROOT, 'elements', 'drishti-kits', 'drishti_library.json'), 'utf8'));
+  assert.deepEqual(Object.keys(lib.parts), ['react', 'vue']);
+  const tools = readFileSync(join(ROOT, 'elements', 'drishti-grid-tools', 'src', 'drishti_tools-frameworks.js'), 'utf8');
+  assert.deepEqual(tools.match(/drishti-kits\/src\/[\w.-]+/g), ['drishti-kits/src/drishti_index.js']);
+});
+
+test('componentCell: a component per cell, taken down once its node has left the page; componentEditor answers the value set', () => {
+  const ups = [], downs = [];
+  const doc = { defaultView: null, createElement: () => { const n = { isConnected: false, attrs: {}, setAttribute: (k, v) => { n.attrs[k] = v; } }; return n; } };
+  const cell = E.componentCell((host, props) => { ups.push(props); return () => downs.push(props.text); });
+  const a = cell.render({ value: 1, text: 'one', row: { r: 1 }, doc: doc }), b = cell.render({ value: 2, text: 'two', row: { r: 2 }, doc: doc });
+  assert.deepEqual([ups.map((p) => p.text), 'data-kit-cell' in a.attrs], [['one', 'two'], true]);
+  a.isConnected = true; b.isConnected = true;
+  assert.equal(cell.sweep(), 0);
+  a.isConnected = false;
+  assert.equal(cell.sweep(), 1); assert.deepEqual(downs, ['one']); assert.equal(cell.count(), 1);
+  const c = cell.render({ value: 3, text: 'three', row: {}, doc: doc });
+  assert.equal(cell.sweep(), 0, 'a cell not yet on the page gets one more look');
+  assert.equal(cell.sweep(), 1); assert.deepEqual(downs, ['one', 'three']);
+  assert.equal(c.isConnected, false);
+  let commits = 0;
+  const seen = [], make = E.componentEditor((host, props) => { seen.push(props); return () => seen.push('down'); });
+  const ed = make({ host: {}, value: 'Rates', column: { id: 'desk' }, label: 'Desk, row 1', commit: () => { commits += 1; }, cancel: () => {} });
+  assert.equal(ed.getValue(), 'Rates');
+  seen[0].setValue('Credit'); seen[0].commit();
+  assert.deepEqual([ed.getValue(), commits, seen[0].label], ['Credit', 1, 'Desk, row 1']);
+  ed.destroy(); ed.destroy();
+  assert.deepEqual(seen.slice(1), ['down']);
 });
