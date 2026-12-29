@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "elements
 import names as names_list  # noqa: E402
 
 NAME = r"[A-Za-z_$][\w$]*"
-FROZEN = re.compile(r"^export\s+const\s+(" + NAME + r")\s*=\s*Object\.freeze\(\[((?:[^\[\]]|\n)*?)\]\)", re.M)
+FROZEN = re.compile(r"^export\s+const\s+(" + NAME + r")\s*=\s*Object\.freeze\(\[([^\[\]]*?)\]\)", re.M)
 STRING = re.compile(r"'((?:[^'\\]|\\.)*)'")
 HEADER_COMMENT = re.compile(r"/\*(?!\*)((?:(?!\*/).)*?)\*/", re.S)
 PROP_NAME = re.compile(r"^(\[)?([\w.$]+)(?:=(.*?))?(\])?$")
