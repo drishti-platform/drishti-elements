@@ -71,7 +71,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `calendar` | `(string\|Object)` |  | once, when it joins the page | The holiday calendar that marks non business days. |
+| `calendar` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` |  | once, when it joins the page | The holiday calendar that marks non business days. |
 | `label` | `string` |  | once, when it joins the page | The field's name, shown and read aloud. |
 | `max` | `string` |  | once, when it joins the page | "YYYY-MM-DDTHH:MM" |
 | `min` | `string` |  | once, when it joins the page | "YYYY-MM-DDTHH:MM" |
@@ -99,7 +99,7 @@ The `options` property takes [`DateTimePickerOptions`](../api/drishti-inputs-dat
 | `value` | `string` |  | "YYYY-MM-DDTHH:MM" |
 | `timeZone` | `string` |  | the zone the time is in, named beside it (America/New_York) |
 | `step` | `number` | `15` | the time list's step in minutes |
-| `calendar` | `(string\|Object)` |  |  |
+| `calendar` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` |  |  |
 | `businessOnly` | `boolean` | `false` |  |
 | `min` | `string` |  | "YYYY-MM-DDTHH:MM" |
 | `max` | `string` |  | "YYYY-MM-DDTHH:MM" |

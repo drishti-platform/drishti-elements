@@ -257,3 +257,11 @@ export class TagsInput extends InputBase {
    */
   focus() { this.input.focus(); }
 }
+
+/**
+ * Words typed as chips, with suggestions.
+ * @element drishti-tags
+ * @bind value change value
+ * @fires drishti:change {{ value: string[], added: string[], removed: string[] }} The tags changed.
+ * @fires drishti:invalid {{ text: string, reason: string }} A tag was refused.
+ */

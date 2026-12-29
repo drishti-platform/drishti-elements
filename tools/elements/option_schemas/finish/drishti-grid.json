@@ -489,25 +489,6 @@
   "menuItems": {
    "class": "code-only"
   },
-  "cellNotes": {
-   "schema": {
-    "anyOf": [
-     {
-      "type": "boolean"
-     },
-     {
-      "type": "object",
-      "description": "the notes {rowId: {colId: text}}",
-      "additionalProperties": {
-       "type": "object",
-       "additionalProperties": {
-        "type": "string"
-       }
-      }
-     }
-    ]
-   }
-  },
   "overlay": {
    "schema": {
     "anyOf": [
@@ -616,7 +597,6 @@
    }
   },
   "pagination": {
-   "add": true,
    "schema": {
     "anyOf": [
      {
@@ -644,17 +624,11 @@
       },
       "additionalProperties": false
      }
-    ],
-    "description": "rows by page (the lazy part drishti-grid-window): true, or {pageSize, sizes, page}; not in GridViewOptions' JSDoc yet"
+    ]
    }
   },
   "clipboard": {
-   "add": true,
-   "class": "code-only",
-   "schema": {
-    "x-code": "hooks",
-    "description": "processCellForClipboard and processCellFromClipboard: a page's functions; not in GridViewOptions' JSDoc yet"
-   }
+   "class": "code-only"
   }
  },
  "events": {

@@ -35,14 +35,14 @@ const DEFAULT_TONES = Object.freeze({ ok: 'good', done: 'good', success: 'good',
  * @typedef {Object} Span
  * @property {string} id a unique name for the span
  * @property {?string} [parent] the id of the span it is under (mode tree and gantt)
- * @property {(string|Object)} label its words (a restricted value draws the restricted chip)
+ * @property {(string|import('../../drishti-values/src/drishti_index.js').RestrictedValue)} label its words (a restricted value draws the restricted chip)
  * @property {string} [kind] what it is (a call, a load, a task); the kind is the host's word
  * @property {(number|string)} start a number in the host's unit or a date text
  * @property {?(number|string)} [end] when it ended; none: the span is open and grows to now
  * @property {string} [status] a word the host maps to a tone (options.tones)
  * @property {string[]} [after] the ids this span waits for (a dependency; drawn in mode gantt)
  * @property {Array<{at: (number|string), label: string, tone: string}>} [markers] points in time on the span (a log line, an error)
- * @property {Object<string, *>} [values] its figures by field name (a restricted value allowed)
+ * @property {Object<string, (string|number|boolean|null|import('../../drishti-values/src/drishti_index.js').RestrictedValue)>} [values] its figures by field name (a restricted value allowed)
  */
 
 /**

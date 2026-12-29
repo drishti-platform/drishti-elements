@@ -23,6 +23,13 @@ import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { isMasked } from './drishti_aggregate.js';
 import { MASK } from './drishti_format.js';
 
+/**
+ * A value the reader may not see, as it travels.
+ * @typedef {Object} RestrictedValue
+ * @property {boolean} $masked true
+ * @property {string} [reason] the reason's word
+ */
+
 const REASONS = new Map();
 
 /**

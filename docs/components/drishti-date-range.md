@@ -73,12 +73,12 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
 | `as-of` | `string` |  | once, when it joins the page | the business date the presets count from Sets the option `asOf`. |
-| `calendar` | `(string\|Object)` | `'weekends'` | once, when it joins the page | The holiday calendar that marks non business days. |
+| `calendar` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | `'weekends'` | once, when it joins the page | The holiday calendar that marks non business days. |
 | `label` | `string` |  | once, when it joins the page | The field's name, shown and read aloud. |
 | `max` | `string` |  | once, when it joins the page |  |
 | `min` | `string` |  | once, when it joins the page |  |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `value` | `DateRange` |  | once, when it joins the page | The range when the element joins the page. |
+| `value` | `(DateRange\|string)` |  | once, when it joins the page | The range when the element joins the page. |
 
 Every input element also reads `action`, `disabled`, `help`, `mask`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `variant` when it joins the page; this element has no option of those names and ignores them.
 
@@ -96,8 +96,8 @@ The `options` property takes [`DateRangeOptions`](../api/drishti-inputs-dates.md
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `value` | `DateRange` |  |  |
-| `calendar` | `(string\|Object)` | `'weekends'` |  |
+| `value` | `(DateRange\|string)` |  | a range, or a preset's id |
+| `calendar` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | `'weekends'` |  |
 | `asOf` | `string` |  | the business date the presets count from |
 | `presets` | `(boolean\|Array<(string\|{id: string, label: string, from: string, to: string})>)` | `true` | true: every preset; or the ids to offer; or ranges given whole (a server's own presets, already resolved: id, label, from, to), mixed with ids as wished |
 | `businessOnly` | `boolean` | `false` | the ends must be business days |

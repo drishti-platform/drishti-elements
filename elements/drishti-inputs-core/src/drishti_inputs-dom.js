@@ -277,6 +277,16 @@ export class Listbox {
 }
 
 /**
+ * One choice of a list, given whole.
+ * @typedef {Object} ChoiceOption
+ * @property {(string|number|boolean)} [value] what is picked (default: the label)
+ * @property {string} [label] the words shown (default: the value)
+ * @property {string} [detail] a second line of words, searched too
+ * @property {string} [group] the heading it sits under
+ * @property {boolean} [disabled] cannot be picked
+ */
+
+/**
  * Options as the components take them: strings, numbers, or {value, label, detail, disabled, group}.
  * @param {Array<(string|number|Object)>} list
  * @returns {Array<{value: *, label: string, detail: string, disabled: boolean, group: string}>}

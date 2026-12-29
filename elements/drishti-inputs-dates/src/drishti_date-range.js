@@ -26,15 +26,15 @@ import { InputBase, Popover } from '../../drishti-inputs-core/src/drishti_index.
 
 /**
  * @typedef {Object} DateRange
- * @property {?string} from ISO
- * @property {?string} to ISO
- * @property {?string} preset the preset's id when the range is one (it moves with the business date)
+ * @property {?string} [from] ISO
+ * @property {?string} [to] ISO
+ * @property {?string} [preset] the preset's id when the range is one (it moves with the business date)
  */
 
 /**
  * @typedef {Object} DateRangeOptions
- * @property {DateRange} [value]
- * @property {(string|Object)} [calendar='weekends']
+ * @property {(DateRange|string)} [value] a range, or a preset's id
+ * @property {(string|import('./drishti_calendar.js').HolidayCalendar)} [calendar='weekends']
  * @property {string} [asOf] the business date the presets count from
  * @property {(boolean|Array<(string|{id: string, label: string, from: string, to: string})>)} [presets=true] true: every preset; or the
  *   ids to offer; or ranges given whole (a server's own presets, already resolved: id, label, from, to), mixed with ids as wished

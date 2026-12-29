@@ -55,7 +55,7 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 | [`<drishti-file-drop>`](drishti-file-drop.md) | A place to drop or pick files, with progress while they upload. |
 | [`<drishti-filter-bar>`](drishti-filter-bar.md) | Filters as chips with a quick search. |
 | [`<drishti-form>`](drishti-form.md) | A form drawn from a schema, with checks, steps and proposals. |
-| [`<drishti-masked>`](drishti-masked.md) | Number input, slider, masked text, tags input, accordion and wizard |
+| [`<drishti-masked>`](drishti-masked.md) | A text field whose value follows a shape. |
 | [`<drishti-multiselect>`](drishti-multiselect.md) | Several choices from a list, shown as chips. |
 | [`<drishti-nav-list>`](drishti-nav-list.md) | A filterable list of pages or items. |
 | [`<drishti-number>`](drishti-number.md) | Number input, slider, masked text, tags input, accordion and wizard |
@@ -64,7 +64,7 @@ One page for each of the 45 custom elements: a live example with its code in fiv
 | [`<drishti-split>`](drishti-split.md) | Panes with a divider the reader can drag. |
 | [`<drishti-switch>`](drishti-switch.md) | An on and off setting that takes effect at once. |
 | [`<drishti-tabs>`](drishti-tabs.md) | Tabs over panels of your own content. |
-| [`<drishti-tags>`](drishti-tags.md) | Number input, slider, masked text, tags input, accordion and wizard |
+| [`<drishti-tags>`](drishti-tags.md) | Words typed as chips, with suggestions. |
 | [`<drishti-time>`](drishti-time.md) | A time of day read from what people type. |
 | [`<drishti-tree-picker>`](drishti-tree-picker.md) | Choices from a hierarchy, opened under a button. |
 | [`<drishti-wizard>`](drishti-wizard.md) | Number input, slider, masked text, tags input, accordion and wizard |

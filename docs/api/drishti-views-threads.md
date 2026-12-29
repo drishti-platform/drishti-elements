@@ -51,10 +51,10 @@ One message of a thread, as the component holds it.
 |---|---|---|
 | `id` | `string` | a unique name for the message |
 | `[thread]` | `string` | the thread it belongs to (absent: the one unnamed thread) |
-| `author` | `*` | text, or a restricted value |
+| `author` | `(string\|import('../../drishti-values/src/drishti_index.js').RestrictedValue)` | text, or a restricted value |
 | `[role]` | `string` | the author's role, in the host's words |
 | `at` | `(number\|string\|Date)` | when it was written |
-| `body` | `*` | text (untrusted), or a restricted value |
+| `body` | `(string\|import('../../drishti-values/src/drishti_index.js').RestrictedValue)` | text (untrusted), or a restricted value |
 | `[state]` | `string` | a host word, a key of `states` |
 | `[labels]` | `string[]` | short words shown on the message |
 | `[link]` | `string` | where the message leads |

@@ -163,7 +163,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` | `{ spans: object }` | After the element has drawn; `detail.spans` is the plain JavaScript Spans. |
+| `drishti:ready` | `{ spans: import('./drishti_spans-view.js').Spans }` | After the element has drawn; `detail.spans` is the plain JavaScript Spans. |
 
 ### Methods
 

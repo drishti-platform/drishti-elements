@@ -201,7 +201,7 @@ The `options` property takes [`SequenceOptions`](../api/drishti-tree-sequence.md
 | `participants` | `SequenceParticipant[]` |  | the lifelines, left to right |
 | `events` | `SequenceEvent[]` |  | the arrows |
 | `axis` | `'time'\|'ordinal'` |  | default 'ordinal' (equal steps in `at` order) |
-| `kinds` | `Object<string, {label: string, glyph?: 'arrow'\|'open'\|'dot'\|'square'\|'none'}>` |  | default one kind, arrow |
+| `kinds` | `Object<string, {label: string, glyph?: 'arrow'\|'open'\|'dot'\|'square'\|'none', opens?: boolean, closes?: boolean}>` |  | default one kind, arrow |
 | `statuses` | `Object<string, {label: string, tone?: string, line?: 'solid'\|'dashed'\|'dotted', end?: 'arrow'\|'cross'\|'none'}>` |  | each status word's look |
 | `critical` | `string[]` |  | event ids drawn emphasised and listed first in the table alternative |
 | `groups` | `'open'\|'folded'` |  | whether groups start folded |
@@ -219,7 +219,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:ready` | `{ sequence: object }` | After the element has drawn; `detail.sequence` is the plain JavaScript Sequence. |
+| `drishti:ready` | `{ sequence: import('./drishti_sequence-view.js').Sequence }` | After the element has drawn; `detail.sequence` is the plain JavaScript Sequence. |
 
 ### Methods
 

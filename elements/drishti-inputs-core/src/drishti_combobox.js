@@ -92,7 +92,7 @@ export class TypeAhead {
 /**
  * @typedef {Object} ComboboxOptions
  * @property {(Array|function(string, AbortSignal): Promise<Array>)} source the options, or a server search: (text, signal) to options
- * @property {{value: *, label: string}} [value]
+ * @property {({value: (string|number|boolean), label: string}|'')} [value]
  * @property {number} [debounceMs=200]
  * @property {number} [minChars=1]
  * @property {number} [cacheSize=50] recent answers kept by query (0: every search asks again)
@@ -245,7 +245,8 @@ export class Combobox extends InputBase {
 /**
  * A text field that searches as the reader types and offers matches.
  * @element drishti-combobox
- * @fires drishti:change {{ value: Object | null }} An option was picked or the field was cleared.
+ * @bind value change value
+ * @fires drishti:change {{ value: {value: (string|number|boolean), label: string} | null, option: import('./drishti_inputs-dom.js').ChoiceOption | null }} An option was picked or the field was cleared.
  * @fires drishti:search {{ query: string }} The reader typed; detail.query is the text.
  * @fires drishti:error {{ error: Error }} The search failed.
  * @attr label The field's name, shown and read aloud.

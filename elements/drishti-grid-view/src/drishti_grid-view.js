@@ -35,6 +35,149 @@ import { CellEditor } from './drishti_grid-editors.js';
 let seq = 0;
 
 /**
+ * A value of a pivot's wells.
+ * @typedef {Object} GridPivotValue
+ * @property {string} colId the column
+ * @property {string} [agg] how it is aggregated (default: the column's)
+ */
+
+/**
+ * A filter of a pivot's wells.
+ * @typedef {Object} GridPivotFilter
+ * @property {string} colId the column
+ * @property {?import('../../drishti-values/src/drishti_index.js').ColumnFilter} [filter] what it keeps (null: nothing yet)
+ */
+
+/**
+ * The wells a grid starts as a pivot with.
+ * @typedef {Object} GridPivotStart
+ * @property {string[]} [rows]
+ * @property {string[]} [columns]
+ * @property {GridPivotValue[]} [values]
+ * @property {GridPivotFilter[]} [filters]
+ */
+
+/**
+ * The order of a pivot dimension's members.
+ * @typedef {Object} GridPivotSort
+ * @property {string} by the value column they are ordered by
+ * @property {boolean} [desc]
+ */
+
+/**
+ * The first n members of a pivot dimension.
+ * @typedef {Object} GridPivotTop
+ * @property {number} n how many
+ * @property {string} [by] the value column they are ranked by
+ */
+
+/**
+ * A pivot's members kept by their figure.
+ * @typedef {Object} GridPivotValueFilter
+ * @property {string} dim the dimension
+ * @property {string} op the comparison
+ * @property {string} [by] the value column tested
+ * @property {(string|number|boolean|null)} [value]
+ * @property {(string|number|boolean|null)} [valueTo]
+ */
+
+/**
+ * How deep a pivot is open at the start.
+ * @typedef {Object} GridPivotExpand
+ * @property {number} [rows]
+ * @property {number} [columns]
+ */
+
+/**
+ * The pivot view's other parts at the start.
+ * @typedef {Object} GridPivotParts
+ * @property {Object<string, GridPivotSort>} [sort] by dimension
+ * @property {Object<string, GridPivotTop>} [top] by dimension
+ * @property {('below'|'above')} [subtotals]
+ * @property {GridPivotValueFilter[]} [valueFilters]
+ * @property {GridPivotExpand} [expandTo]
+ * @property {('top'|'bottom'|'none')} [grandTotalAt]
+ * @property {boolean} [columnTotals]
+ */
+
+/**
+ * Rows by page.
+ * @typedef {Object} GridPagination
+ * @property {number} [pageSize=100] rows on a page
+ * @property {number[]} [sizes] the page sizes offered
+ * @property {number} [page=0] the page shown at the start (0 is the first)
+ */
+
+/**
+ * A page's functions for what is copied and pasted.
+ * @typedef {Object} GridClipboard
+ * @property {function(Object): string} [processCellForClipboard] changes each copied text
+ * @property {function(Object): *} [processCellFromClipboard] changes each pasted value
+ */
+
+/**
+ * Cell editing.
+ * @typedef {Object} GridEditing
+ * @property {function(Object): Promise<Object>} [writeBack] writes a transaction
+ * @property {boolean} [fourEyes]
+ * @property {number} [undoLimit]
+ * @property {boolean} [batch] edits are kept as unsaved changes until saved
+ */
+
+/**
+ * A pane of the host's own in the side panel.
+ * @typedef {Object} GridHostPane
+ * @property {string} id
+ * @property {string} label
+ * @property {function(HTMLElement, Object): void} render
+ */
+
+/**
+ * The side panel.
+ * @typedef {Object} GridSidePanel
+ * @property {Array<('columns'|'filters'|GridHostPane)>} [panes] the panes, in order
+ * @property {string} [open] the pane open at the start
+ */
+
+/**
+ * A status line item of the host's own.
+ * @typedef {Object} GridStatusItem
+ * @property {string} id
+ * @property {('left'|'right')} [align]
+ * @property {function(Object): string} text
+ */
+
+/**
+ * A message over the rows.
+ * @typedef {Object} GridOverlay
+ * @property {('loading'|'error'|'custom')} [kind='custom']
+ * @property {string} [text] the words shown
+ * @property {function(HTMLElement): void} [render] draws the host's own content (kind 'custom')
+ */
+
+/**
+ * Rows dragged by a grip.
+ * @typedef {Object} GridRowDrag
+ * @property {string} [group] grids of one group take each other's rows
+ * @property {boolean} [multi=true] the selected rows go together
+ * @property {('move'|'copy')} [mode]
+ * @property {boolean} [managed=true] the part changes the grid's own rows
+ * @property {boolean} [accept] false: rows of another grid are refused
+ * @property {(HTMLElement|string)} [dropZone] the host's own drop target
+ * @property {function(Object): void} [onDrop]
+ * @property {function(Object): boolean} [canDrop]
+ */
+
+/**
+ * Charts of the grid.
+ * @typedef {Object} GridCharts
+ * @property {('range'|'pivot')} [open] what is charted at the start
+ * @property {('right'|'bottom')} [dock]
+ * @property {boolean} [crossFilter] a click on a mark of a pivot chart filters the grid
+ * @property {Object} [choice] the host's chart choice object
+ */
+
+/**
  * @typedef {Object} GridViewOptions
  * Everything GridModel takes (columns, rows or datasource, serverPivot, explain, clientAggregation, live ...), and:
  * @extends {import('../../drishti-grid-model/src/drishti_index.js').GridOptions}
@@ -43,8 +186,10 @@ let seq = 0;
  * @property {string} [title] the toolbar's title
  * @property {string} [subtitle] words after it (the source, the date)
  * @property {string} [label] the grid's name for a screen reader (default: the title)
- * @property {{rows: string[], columns: string[], values: Array<{colId: string, agg: string}>, filters: Array}} [pivot] start as a pivot of these wells
- * @property {Object} [pivotOptions] the view's other parts at the start (sort, top, valueFilters, subtotals)
+ * @property {GridPivotStart} [pivot] start as a pivot of these wells
+ * @property {GridPivotParts} [pivotOptions] the view's other parts at the start (sort, top, valueFilters, subtotals)
+ * @property {(boolean|GridPagination)} [pagination] rows by page (the lazy part drishti-grid-window): true, or the page's size, the sizes and the page
+ * @property {GridClipboard} [clipboard] the page's functions for copied and pasted cells
  * @property {boolean} [pinTotals=true] the pivot's grand total columns pinned on the right
  * @property {boolean} [grandColumn=true] the pivot's grand total column (the total of each row across the column members)
  * @property {boolean} [columnGroupTotals=true] the total column of each open pivot column group
@@ -75,7 +220,7 @@ let seq = 0;
  *   columns) or 'wide' (its member and count over the whole width, no figure cells: with groupFooters or a grand row the figures stay in view)
  * @property {('top'|'bottom')} [grandTotalAt] where the grand row sits, pinned above or below the rows; its figures come from grandTotal (the
  *   host's) or, with server rows, from the top level's answer, never from the grid's own sums
- * @property {Object} [grandTotal] the grand row's figures by column field (a missing first-column value is grandTotalLabel)
+ * @property {Object<string, (string|number|boolean|null)>} [grandTotal] the grand row's figures by column field (a missing first-column value is grandTotalLabel)
  * @property {string} [grandTotalLabel='Total'] the grand row's first cell when its figures leave it empty
  * @property {boolean} [fillHandle] a handle at the corner of the selected range drags the cells on as a series (numbers by their step, dates by days) or a
  *   copy, four ways, and Ctrl+D / Ctrl+R copy the first row or column through the range; one undo step; the part drishti-grid-fill is loaded on first use
@@ -89,18 +234,18 @@ let seq = 0;
  *   Alt+Shift+Left/Right moves the focused cell's column, Alt+Shift+Home / End pins it left / right, Alt+Shift+Down unpins it. A column keeps its place with
  *   `fixedPlace`, its pin with `fixedPin`, and `movable: false` makes its heading undraggable; the part drishti-grid-headings is loaded on first use
  * @property {boolean} [groupWell] a bar above the grid with a chip per row group: a heading dropped on it groups the rows by that column, a chip's button takes it off
- * @property {(boolean|{panes: Array, open: string})} [sidePanel] a panel along the grid's right edge with panes: Columns (show, hide and pin each column, search, Autosize all, Size to fit),
+ * @property {(boolean|GridSidePanel)} [sidePanel] a panel along the grid's right edge with panes: Columns (show, hide and pin each column, search, Autosize all, Size to fit),
  *   Filters (each active filter in words, cleared one by one) and the host's own (`panes: ['columns', 'filters', {id, label, render(el, ctx)}]`; `open` names the one open at the start);
  *   the part drishti-grid-chrome is loaded on first use
- * @property {Array<string|Object>} [statusItems] what the status line under the grid shows, in order: 'rows', 'selected', 'filtered', or an item of
+ * @property {Array<('rows'|'selected'|'filtered'|GridStatusItem)>} [statusItems] what the status line under the grid shows, in order: 'rows', 'selected', 'filtered', or an item of
  *   the host's own, `{id, align: 'left'|'right', text(ctx)}` (ctx: the grid and its model)
  * @property {{column: Array, cell: Array}} [menuItems] the host's own items of the column menu and the cell menu: `{label, icon, key, run(ctx), disabled(ctx), visible(ctx), why, items: [...]}` (disabled and visible: a value or a function of the menu's context; an item whose visible answers false is left out); an item with `items` opens a submenu
- * @property {(boolean|Object)} [cellNotes] notes on cells (true, or the notes `{rowId: {colId: text}}`): a corner mark, the note as the cell's tooltip, "Add or edit a note" in the cell menu; setNote, getNotes
+ * @property {(boolean|Object<string, Object<string, string>>)} [cellNotes] notes on cells (true, or the notes `{rowId: {colId: text}}`): a corner mark, the note as the cell's tooltip, "Add or edit a note" in the cell menu; setNote, getNotes
  * @property {boolean} [pinRows] "Pin the row to the top" and "Pin the row to the bottom" in the cell menu (the row's data joins pinnedTopRows or pinnedBottomRows), "Unpin the row" on a pinned row; pinRow(rowId, 'top'|'bottom'|null) does the same by code
- * @property {(string|Object)} [overlay] a message over the rows: 'loading', 'error' or 'custom' with `{text, render(el)}`; setOverlay(kind, o) changes it, setOverlay(null) takes it away
+ * @property {('loading'|'error'|'custom'|GridOverlay)} [overlay] a message over the rows: 'loading', 'error' or 'custom' with `{text, render(el)}`; setOverlay(kind, o) changes it, setOverlay(null) takes it away
  * @property {Object[]} [alignWith] other grids to keep in step with this one, both ways: column widths, places, pins and visibility, and the
  *   horizontal scroll (the lazy part drishti-grid-tools; alignGrids does the same after the grids exist)
- * @property {(boolean|Object)} [rowDrag] a grip at the left of each row: a row (or the selected rows) is dragged to another place in the grid, to another grid of the same
+ * @property {(boolean|GridRowDrag)} [rowDrag] a grip at the left of each row: a row (or the selected rows) is dragged to another place in the grid, to another grid of the same
  *   `group`, onto the host's `dropZone` (an element or selector) or, in a tree of rows that name their parent (`parentIdField`), onto the middle of a row to become its
  *   child; Ctrl+Alt+Up and Down move the focused row. Options: `group`, `multi` (default on), `mode` 'move'|'copy', `managed` (default on: the part changes the grid's own
  *   rows), `accept` false, `onDrop({rows, ids, zone})`, `canDrop({rows, target, where, to})`; the events rowsMoved and rowsDropped; the part drishti-grid-chrome is loaded on first use
@@ -111,7 +256,7 @@ let seq = 0;
  *   rule is {field, op, value}, a list (all hold), {any: [...]} or {not: rule}
  * @property {(function(Object, number): ?string|{when: (Object|Array|Function), text: string})} [fullWidthRow] a row drawn as one cell over the whole width
  *   (a note, a section line): a function giving its text (or nothing for an ordinary row), or {when: rule, text: field}; a list of records
- * @property {Object} [editing] cell editing: writeBack(transaction), fourEyes, undoLimit, and batch: true (E27) to keep edits as unsaved changes (dirty marks, a bar with
+ * @property {GridEditing} [editing] cell editing: writeBack(transaction), fourEyes, undoLimit, and batch: true (E27) to keep edits as unsaved changes (dirty marks, a bar with
  *   Save changes and Discard, what the rules refuse listed; GridModel.editing.commitBatch(rowIds), discardBatch(rowIds), batchEdits(), batchProblems() do the same by code)
  * @property {boolean} [filterRow] a row of filter inputs under the headings, one for each column: text is a contains filter ("=x" equals, "!x" not contains,
  *   "^x" starts, "x$" ends), a number or date ">5" "<=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a
@@ -136,7 +281,7 @@ let seq = 0;
  * @property {Array<{name: string, label: string}>} [customFunctions] the custom functions the server has enabled, offered as ƒ in the value menus
  * @property {function({formula: string, field: Object, value: Object, done: function(string, string): void}): void} [formulaEditor] the
  *   host's formula editor for Custom ƒ… (default: a text field; the server checks the formula when it answers)
- * @property {(boolean|{open: ('range'|'pivot'), dock: ('right'|'bottom'), crossFilter: boolean, choice: Object})} [charts] charts of the grid: a chart docked beside
+ * @property {(boolean|GridCharts)} [charts] charts of the grid: a chart docked beside
  *   (dock right) or under (bottom) the grid, of its last range or its pivot, with a settings pane; with crossFilter a click on a mark of a pivot chart
  *   filters the grid; open docks one at once, else grid.charts.open('range' | 'pivot') does; the part drishti-grid-charts is loaded on first use
  * @property {GridModel} [model] draw this model rather than make one

@@ -660,7 +660,7 @@ A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: t
 | Name | Type | Meaning |
 |---|---|---|
 | `[value]` | `string` | the date (ISO) |
-| `[calendar='weekends']` | `(string\|Object)` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
+| `[calendar='weekends']` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` | the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar |
 | `[asOf]` | `string` | the business date T (default today rolled back to a business day) |
 | `[businessOnly=true]` | `boolean` | only business days may be picked |
 | `[min]` | `string` |  |
@@ -676,16 +676,16 @@ A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: t
 
 | Name | Type | Meaning |
 |---|---|---|
-| `from` | `?string` | ISO |
-| `to` | `?string` | ISO |
-| `preset` | `?string` | the preset's id when the range is one (it moves with the business date) |
+| `[from]` | `?string` | ISO |
+| `[to]` | `?string` | ISO |
+| `[preset]` | `?string` | the preset's id when the range is one (it moves with the business date) |
 
 ### `DateRangeOptions` : `Object`
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[value]` | `DateRange` |  |
-| `[calendar='weekends']` | `(string\|Object)` |  |
+| `[value]` | `(DateRange\|string)` | a range, or a preset's id |
+| `[calendar='weekends']` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` |  |
 | `[asOf]` | `string` | the business date the presets count from |
 | `[presets=true]` | `(boolean\|Array&lt;(string\|{id: string, label: string, from: string, to: string})&gt;)` | true: every preset; or the ids to offer; or ranges given whole (a server's own presets, already resolved: id, label, from, to), mixed with ids as wished |
 | `[businessOnly=false]` | `boolean` | the ends must be business days |
@@ -715,7 +715,7 @@ A holiday rule. One of: {fixed: 'MM-DD', roll}, {nth, weekday, month} (nth -1: t
 | `[value]` | `string` | "YYYY-MM-DDTHH:MM" |
 | `[timeZone]` | `string` | the zone the time is in, named beside it (America/New_York) |
 | `[step=15]` | `number` | the time list's step in minutes |
-| `[calendar]` | `(string\|Object)` |  |
+| `[calendar]` | `(string\|import('./drishti_calendar.js').HolidayCalendar)` |  |
 | `[businessOnly=false]` | `boolean` |  |
 | `[min]` | `string` | "YYYY-MM-DDTHH:MM" |
 | `[max]` | `string` | "YYYY-MM-DDTHH:MM" |

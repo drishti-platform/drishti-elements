@@ -26,9 +26,9 @@ import { InputBase, Listbox, Popover, normalizeOptions, searchOptions, uid } fro
 
 /**
  * @typedef {Object} SelectOptions
- * @property {Array<(string|number|{value: *, label: string, detail: string, group: string, disabled: boolean})>} [options] default: the
+ * @property {Array<(string|number|import('./drishti_inputs-dom.js').ChoiceOption)>} [options] default: the
  *   host's <option> and <optgroup> children
- * @property {*} [value] the value picked (default: the option marked selected, else the first enabled option; null with placeholder)
+ * @property {?(string|number|boolean)} [value] the value picked (default: the option marked selected, else the first enabled option; null with placeholder)
  * @property {string} [label] the control's accessible name
  * @property {string} [placeholder] the words while nothing is picked (and nothing is picked at first)
  * @property {(boolean|string)} [search='auto'] the search field in the open list: true, false, or auto (more than searchMin options)
@@ -321,8 +321,9 @@ provide('inputs.widget', 'Select', Select);
 /**
  * One choice from a list, with a search box for long lists.
  * @element drishti-select
- * @fires drishti:change {{ value: string | null, option: Object | null }} Another option was picked.
- * @fires drishti:pick {{ value: string | null, option: Object | null }} Every pick, the same option again too.
+ * @bind value change value
+ * @fires drishti:change {{ value: string | number | boolean | null, option: import('./drishti_inputs-dom.js').ChoiceOption | null }} Another option was picked.
+ * @fires drishti:pick {{ value: string | number | boolean | null, option: import('./drishti_inputs-dom.js').ChoiceOption | null }} Every pick, the same option again too.
  * @fires drishti:open {null} The list opened.
  * @fires drishti:close {null} The list closed.
  * @attr disabled Present: the list cannot be opened.

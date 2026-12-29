@@ -1141,6 +1141,15 @@ A table to export.
 | `[prefix='']` | `string` | before the digits ("$") |
 | `[empty='—']` | `string` |  |
 
+### `RestrictedValue` : `Object`
+
+A value the reader may not see, as it travels.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `$masked` | `boolean` | true |
+| `[reason]` | `string` | the reason's word |
+
 ### `MaskChipOptions` : `Object`
 
 | Name | Type | Meaning |

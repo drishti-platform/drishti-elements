@@ -40,11 +40,11 @@ export const SEQUENCE_PART = 'sequence';
  * @property {string} [to] the receiving participant's id
  * @property {number} at time (epoch ms) or an ordinal; ties keep input order
  * @property {string} [kind] a host word, a key of `kinds`
- * @property {string} label may be a restricted value
+ * @property {(string|import('../../drishti-values/src/drishti_index.js').RestrictedValue)} label may be a restricted value
  * @property {string} [status] a host word, a key of `statuses`
  * @property {string} [tone] a SPAN_TONES member
  * @property {string} [link] where the event leads
- * @property {Object<string, *>} [values] other figures the host keeps with the event
+ * @property {Object<string, (string|number|boolean|null|import('../../drishti-values/src/drishti_index.js').RestrictedValue)>} [values] other figures the host keeps with the event
  */
 /**
  * The options of `new Sequence(host, options)` (contract C2 of the wave-2 specs; lane T builds it, drishti-views' `sequence` kind calls it).
@@ -53,7 +53,7 @@ export const SEQUENCE_PART = 'sequence';
  * @property {SequenceParticipant[]} [participants] the lifelines, left to right
  * @property {SequenceEvent[]} events the arrows
  * @property {'time'|'ordinal'} [axis] default 'ordinal' (equal steps in `at` order)
- * @property {Object<string, {label: string, glyph?: 'arrow'|'open'|'dot'|'square'|'none'}>} [kinds] default one kind, arrow
+ * @property {Object<string, {label: string, glyph?: 'arrow'|'open'|'dot'|'square'|'none', opens?: boolean, closes?: boolean}>} [kinds] default one kind, arrow
  * @property {Object<string, {label: string, tone?: string, line?: 'solid'|'dashed'|'dotted', end?: 'arrow'|'cross'|'none'}>} [statuses] each status word's look
  * @property {string[]} [critical] event ids drawn emphasised and listed first in the table alternative
  * @property {'open'|'folded'} [groups] whether groups start folded

@@ -1386,7 +1386,7 @@ Returns `void`.
 | Name | Type | Meaning |
 |---|---|---|
 | `source` | `(Array\|function(string, AbortSignal): Promise&lt;Array&gt;)` | the options, or a server search: (text, signal) to options |
-| `[value]` | `{value: *, label: string}` |  |
+| `[value]` | `({value: (string\|number\|boolean), label: string}\|'')` |  |
 | `[debounceMs=200]` | `number` |  |
 | `[minChars=1]` | `number` |  |
 | `[cacheSize=50]` | `number` | recent answers kept by query (0: every search asks again) |
@@ -1432,12 +1432,24 @@ Returns `void`.
 | `[disabled=false]` | `boolean` |  |
 | `[multiple=false]` | `boolean` | many files (and folders, dropped or chosen) in one go: pick carries {files: [{file, path}]}, sendMany() sends them one after another |
 
+### `ChoiceOption` : `Object`
+
+One choice of a list, given whole.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `[value]` | `(string\|number\|boolean)` | what is picked (default: the label) |
+| `[label]` | `string` | the words shown (default: the value) |
+| `[detail]` | `string` | a second line of words, searched too |
+| `[group]` | `string` | the heading it sits under |
+| `[disabled]` | `boolean` | cannot be picked |
+
 ### `MultiSelectOptions` : `Object`
 
 | Name | Type | Meaning |
 |---|---|---|
-| `options` | `Array&lt;(string\|number\|{value: *, label: string, detail: string, group: string, disabled: boolean})&gt;` |  |
-| `[value]` | `Array&lt;*&gt;` | the picked values |
+| `options` | `Array&lt;(string\|number\|import('./drishti_inputs-dom.js').ChoiceOption)&gt;` |  |
+| `[value]` | `(Array&lt;(string\|number\|boolean)&gt;\|'')` | the picked values |
 | `[maxChips=3]` | `number` | chips shown before "+N" |
 | `[max]` | `number` | the most that may be picked |
 | `[selectAll=true]` | `boolean` | the Select all and Clear buttons |
@@ -1472,8 +1484,8 @@ Returns `void`.
 
 | Name | Type | Meaning |
 |---|---|---|
-| `[options]` | `Array&lt;(string\|number\|{value: *, label: string, detail: string, group: string, disabled: boolean})&gt;` | default: the host's &lt;option&gt; and &lt;optgroup&gt; children |
-| `[value]` | `*` | the value picked (default: the option marked selected, else the first enabled option; null with placeholder) |
+| `[options]` | `Array&lt;(string\|number\|import('./drishti_inputs-dom.js').ChoiceOption)&gt;` | default: the host's &lt;option&gt; and &lt;optgroup&gt; children |
+| `[value]` | `?(string\|number\|boolean)` | the value picked (default: the option marked selected, else the first enabled option; null with placeholder) |
 | `[label]` | `string` | the control's accessible name |
 | `[placeholder]` | `string` | the words while nothing is picked (and nothing is picked at first) |
 | `[search='auto']` | `(boolean\|string)` | the search field in the open list: true, false, or auto (more than searchMin options) |

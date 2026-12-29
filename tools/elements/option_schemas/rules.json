@@ -2,39 +2,39 @@
  "$comment": "The rules of the option schemas (option_schemas.py). elements: the elements with a schema; pending: the stable elements whose schema is still to be written (may only shrink: the guard fails on a stable element in neither list). data_names: option names that are rows. never_offered, use (the Core construct to write instead), held (waiting for a gate): kinds not offered, and why. alt and alt_required: the text alternative, and the kinds that paint no text of their own. units: measured parts of an element. below_floor: an element whose generator-alone share is under 85 %, with the reason. finish_ceiling: the hand-written shapes of each finish file (may only fall). event_sources: where an element's dispatched event names are listed.",
  "elements": [
   "drishti-chart",
+  "drishti-code",
+  "drishti-combobox",
+  "drishti-date",
+  "drishti-date-range",
+  "drishti-datetime",
+  "drishti-file-drop",
   "drishti-form",
   "drishti-graph",
-  "drishti-grid"
+  "drishti-grid",
+  "drishti-masked",
+  "drishti-multiselect",
+  "drishti-nav-list",
+  "drishti-select",
+  "drishti-sequence",
+  "drishti-spans",
+  "drishti-tags",
+  "drishti-threads",
+  "drishti-time"
  ],
  "pending": [
   "drishti-accordion",
   "drishti-board",
   "drishti-button",
   "drishti-button-group",
-  "drishti-code",
   "drishti-code-diff",
   "drishti-column-map",
-  "drishti-combobox",
-  "drishti-date",
-  "drishti-date-range",
-  "drishti-datetime",
-  "drishti-file-drop",
   "drishti-filter-bar",
   "drishti-inert",
-  "drishti-masked",
-  "drishti-multiselect",
-  "drishti-nav-list",
   "drishti-number",
-  "drishti-select",
-  "drishti-sequence",
   "drishti-slider",
-  "drishti-spans",
   "drishti-split",
   "drishti-switch",
   "drishti-tabs",
-  "drishti-tags",
-  "drishti-threads",
-  "drishti-time",
   "drishti-tree",
   "drishti-tree-picker",
   "drishti-wizard",
@@ -68,10 +68,12 @@
   "drishti-graph"
  ],
  "use": {},
- "held": {},
+ "held": {
+  "drishti-file-drop": "its file and done events carry the server's reply (any JSON), which only a loose mark can type: waits for gate GA"
+ },
  "below_floor": {
   "drishti-chart": "the spec has no JSDoc typedef yet: ChartSpec, ChartAxis and ChartSeries move to drishti_chart-spec.js next",
-  "drishti-grid": "the data rules (rowRules, cellRules, spans), the pivot options and the chrome options (sidePanel, statusItems, overlay, rowDrag, charts, editing, detail) are open in GridViewOptions' JSDoc: they move to typedefs at source in step 2"
+  "drishti-file-drop": "value is always null and has no typedef: 5 of 6 options from the generator alone (finish classes it code-only)"
  },
  "event_sources": {
   "drishti-grid": {
@@ -83,6 +85,6 @@
   "drishti-chart": 7,
   "drishti-form": 14,
   "drishti-graph": 2,
-  "drishti-grid": 28
+  "drishti-grid": 26
  }
 }

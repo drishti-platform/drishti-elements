@@ -454,14 +454,14 @@ One span.
 |---|---|---|
 | `id` | `string` | a unique name for the span |
 | `[parent]` | `?string` | the id of the span it is under (mode tree and gantt) |
-| `label` | `(string\|Object)` | its words (a restricted value draws the restricted chip) |
+| `label` | `(string\|import('../../drishti-values/src/drishti_index.js').RestrictedValue)` | its words (a restricted value draws the restricted chip) |
 | `[kind]` | `string` | what it is (a call, a load, a task); the kind is the host's word |
 | `start` | `(number\|string)` | a number in the host's unit or a date text |
 | `[end]` | `?(number\|string)` | when it ended; none: the span is open and grows to now |
 | `[status]` | `string` | a word the host maps to a tone (options.tones) |
 | `[after]` | `string[]` | the ids this span waits for (a dependency; drawn in mode gantt) |
 | `[markers]` | `Array&lt;{at: (number\|string), label: string, tone: string}&gt;` | points in time on the span (a log line, an error) |
-| `[values]` | `Object&lt;string, *&gt;` | its figures by field name (a restricted value allowed) |
+| `[values]` | `Object&lt;string, (string\|number\|boolean\|null\|import('../../drishti-values/src/drishti_index.js').RestrictedValue)&gt;` | its figures by field name (a restricted value allowed) |
 
 ### `SpanMeasure` : `Object`
 
