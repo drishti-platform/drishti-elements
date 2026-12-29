@@ -35,6 +35,21 @@ Each release lists what changed, by library. One version for every library: the 
 - **More BI product names on the guard's list** (`config/names-not-used.txt`).
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 
+- **A page for every component.** Each of the 39 custom elements has its own page (`docs/components/<tag>.md`): a live example with its code,
+  when to use it, every attribute, property, option, event and method with its type, default and words, the theme tokens it reads, accessibility,
+  and its component in the React, Vue, Angular and Svelte kits. Each library that is used through functions and classes has a feature page
+  (`docs/features/<library>.md`). All are generated from the code by `python3 tools/docs/elements_api.py`, so they never drift from it.
+- **Live examples in the docs, with the code in five forms.** A docs page shows an example running in place, with its code as plain JavaScript,
+  React, Vue, Angular and Svelte on tabs, a Copy button and links to the playground and the gallery; the framework you pick is kept in the address
+  (`?fw=react`) for every example of the page.
+- **Search from every page.** A search box in each page's header (press `/`) finds pages, components, attributes, properties, options, events,
+  methods, theme tokens and examples by name and lists them as you type; Enter opens every match. The index loads only when the box is first used.
+- **A reference of the theme tokens.** `docs/TOKENS.md` lists every token with its value in each theme and the libraries that read it.
+- **Typed event details in the kits.** Where a library describes an event's `detail`, the React, Svelte and Angular kits type the handler with it
+  (`onChange` of `<drishti-select>` gets the select's change); other handlers keep `unknown`.
+- **Documentation coverage is checked.** `python3 tools/docs/elements_coverage.py --check` lists every element field without words or a type,
+  every element or event no example shows and every library without a demo, against a baseline that only shrinks.
+
 - **Data quality on a linked page.** An answer's `marks.quality` gives two pills ahead of the others, Held and "N checks failed", with a popover
   of the holds, the counts and the links to the issues and the data-quality page; `qualityDots` of drishti-grid-headings marks the columns concerned.
   Words through the words hook; a gallery example (A linked page: Data quality).

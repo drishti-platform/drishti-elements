@@ -22,7 +22,8 @@ import pytest
 pytestmark = pytest.mark.static   # a quick file check: the gate runs it
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = [ROOT / "README.md", ROOT / "CHANGELOG.md", *sorted((ROOT / "docs").glob("*.md")), *sorted((ROOT / "docs").glob("guides/*.md")), *sorted((ROOT / "docs").glob("tutorials/*.md"))]
+DOCS = [ROOT / "README.md", ROOT / "CHANGELOG.md", *sorted((ROOT / "docs").glob("*.md")), *sorted((ROOT / "docs").glob("guides/*.md")), *sorted((ROOT / "docs").glob("tutorials/*.md")),
+        *sorted((ROOT / "docs").glob("components/*.md")), *sorted((ROOT / "docs").glob("features/*.md"))]
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}")
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 
@@ -80,3 +81,26 @@ def test_every_family_has_a_guide_and_a_tutorial_made_from_the_gallery_and_the_r
     assert "http://" not in page.replace("http://www.w3.org", "") and "https://" not in page and "<style" not in page and " style=" not in page
     assert re.findall(r'<script src="([^"]+)"', page) == ["../elements/drishti-kernel/drishti_kernel.js", "drishti_catalogue.js", "drishti_reference.js"]
     assert (ROOT / "docs" / "RECIPES.md").is_file()
+
+
+def test_every_custom_element_has_its_page_and_every_library_without_one_a_feature_page():
+    """S14: docs/components/<tag>.md for each custom element and docs/features/<library>.md for each library with no element of its own
+    (tools/docs/elements_pages.py; elements_api.py --check holds their text). Each component page has the template's sections in order."""
+    import json
+    libs = json.loads((ROOT / "elements" / "drishti_elements.json").read_text(encoding="utf-8"))["libraries"]
+    contract = (ROOT / "docs" / "WEB_COMPONENTS.md").read_text(encoding="utf-8")
+    tags = re.findall(r"^#### `<([a-z0-9-]+)>`", contract, re.M)
+    assert len(tags) >= 39
+    order = ["## When to use", "## API", "### Attributes", "### Properties", "### Events", "### Methods", "### Slots and parts", "### Tokens it reads",
+             "## Accessibility", "## In a framework", "## Related"]
+    for t in tags:
+        text = (ROOT / "docs" / "components" / f"{t}.md").read_text(encoding="utf-8")
+        at = [text.find(h + "\n") for h in order]
+        assert -1 not in at and at == sorted(at), (t, dict(zip(order, at)))
+        assert text.count(f"# `<{t}>`") == 1
+    with_elements = set(re.findall(r"^### (drishti-[a-z0-9-]+)$", contract, re.M))
+    for name, spec in libs.items():
+        if name not in with_elements and not spec.get("legacy"):
+            assert (ROOT / "docs" / "features" / f"{name}.md").is_file(), name
+    tokens = (ROOT / "docs" / "TOKENS.md").read_text(encoding="utf-8")
+    assert "| `--d-bg` |" in tokens and "### light" in tokens

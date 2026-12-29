@@ -417,36 +417,52 @@ Sources, tables, models and reports drawn as an org chart; a node read from two 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=0).
 
-```js
-import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
+Sources, tables, models and reports drawn as an org chart; a node read from two parents is marked ⧉ and its second link is dashed.
 
-// rows, download: your data and hooks (the gallery passes its sample ones)
-const tree = new Tree(document.getElementById('tree'), {
-  data: { rows, measures: [{ field: 'rows', label: 'Rows', format: 'integer' }] },
-  download,
-  title: 'Lineage',
-  openDepth: -1,
-  mode: 'org',
-  density: 'compact'
+```js
+<drishti-tree mode="org" density="compact"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.treeLineageRows: the example data, rows, synthetic (your own)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.treeLineageRows, measures: [{ field: 'rows', label: 'Rows', format: 'integer' }] },
+      download: data.download,
+      title: 'Lineage',
+      openDepth: -1
+    }
+  });
 });
+</script>
 ```
 
 ### As a tree grid
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=1). It differs from the first by `mode` = `"grid"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-lineage&tab=examples&ex=1).
 
 ```js
-import { Tree } from '/elements/drishti-tree-core/src/drishti_index.js';
-
-// rows, download: your data and hooks (the gallery passes its sample ones)
-const tree = new Tree(document.getElementById('tree'), {
-  data: { rows, measures: [{ field: 'rows', label: 'Rows', format: 'integer' }] },
-  download,
-  title: 'Lineage',
-  openDepth: -1,
-  mode: 'grid',
-  density: 'compact'
+<drishti-tree mode="grid" density="compact"></drishti-tree>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.treeLineageRows: the example data, rows, synthetic (your own)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-tree-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: { rows: data.treeLineageRows, measures: [{ field: 'rows', label: 'Rows', format: 'integer' }] },
+      download: data.download,
+      title: 'Lineage',
+      openDepth: -1
+    }
+  });
 });
+</script>
 ```
 
 ## Step 8: Spans: trace, Gantt, timeline

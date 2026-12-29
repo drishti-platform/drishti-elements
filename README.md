@@ -208,7 +208,9 @@ launchers need no bash (name the programs with `-Dnode=` / `-Dpython=` when they
 The gallery (`gallery/drishti_gallery.html`) shows every component live. The release tree carries this README, the CHANGELOG, the policy, the
 security page, `THIRD-PARTY-NOTICES.txt` and the bill of materials `drishti-elements.cdx.json` (CycloneDX); the documents under `docs/` are in the
 source repository at the release's tag and on the docs site, which `tools/docs/render_site.py` builds from them with every asset its own (no CDN),
-an in-page search and a version picker (the latest and each earlier version kept, [docs/USING.md](docs/USING.md#the-docs-site)). Each release zip
+a page for every component with live examples ([docs/components/](docs/components/README.md)), a search box on every page that finds
+components, attributes, events and examples by name, and a version picker (the latest and each earlier version kept,
+[docs/USING.md](docs/USING.md#the-docs-site)). Each release zip
 comes with a detached signature and its public key: `python3 tools/elements/cli.py verify` checks a download
 ([docs/USING.md](docs/USING.md#a-signed-release-zip)).
 
