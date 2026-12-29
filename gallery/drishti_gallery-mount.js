@@ -74,6 +74,19 @@
   /** Whether a demo is written as descriptors (its examples carry element or component), not as the older build and mount. */
   function isDescribed(d) { return !!(d && Array.isArray(d.examples) && d.examples.length && d.examples.every((x) => x && (x.element || x.component))); }
 
+  /**
+   * Whether an example draws a view that fills the box it is given (a grid, a chart, a graph, a tree, a board: elements with mount()), or a
+   * class component: such a host gets a fixed height (the descriptor's, default 360) and the element fills it; an input keeps its own height.
+   * @param {Object} desc
+   * @param {Object} G
+   * @returns {boolean}
+   */
+  function fills(desc, G) {
+    if (desc.component) { return true; }
+    const row = G.kits.find((r) => r.tag === desc.element.tag);
+    return !!(row && row.methods.indexOf('mount') >= 0);
+  }
+
   /** The library that defines an example's element or class. */
   function libraryOf(desc, G) {
     if (desc.component) { return desc.component.split('#')[0]; }
@@ -164,5 +177,5 @@
   }
 
   GAL.mount = { context: context, example: example, examples: examples, isDescribed: isDescribed, libraryOf: libraryOf, librariesFor: librariesFor,
-    withValues: withValues, pageSource: pageSource, FAMILIES: FAMILIES, familyOf: familyOf };
+    withValues: withValues, pageSource: pageSource, fills: fills, FAMILIES: FAMILIES, familyOf: familyOf };
 }(typeof window !== 'undefined' ? window : globalThis));

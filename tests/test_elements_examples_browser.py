@@ -18,6 +18,7 @@ keyboard and ARIA smoke check clean, and each event its descriptor listens to re
 of every demo is drawn again at phone width, right to left, and in high contrast. The examples are the descriptors of the demo files; their
 five printed forms are proved in tests/elements/examples-code.test.mjs."""
 import json
+import os
 import subprocess
 
 import pytest
@@ -32,14 +33,17 @@ FRAME = "/gallery/drishti_example-frame.html"
 def examples():
     out = subprocess.run(["node", str(STATIC / "tools" / "docs" / "gallery_demos.mjs"), str(STATIC)], check=True, capture_output=True, text=True).stdout
     demos = [d for d in json.loads(out) if not d["legacy"]]
-    return [(d["id"], e["id"], i == 0) for d in demos for i, e in enumerate(d["examples"])]
+    only = [x for x in os.environ.get("DRISHTI_EXAMPLES", "").split(",") if x]      # a person's quick look at some examples; the gate runs them all
+    return [(d["id"], e["id"], i == 0) for d in demos for i, e in enumerate(d["examples"]) if not only or e["id"] in only]
 
 
 async def draw(browsers, eid, query="", width=1100, height=800):
     fetched = []
     async with browsers.page(width, height, route=router(fetched)) as pg:
         await pg.goto(ORIGIN + FRAME + query + "#" + eid)
+        print("  opened", eid, flush=True)
         await pg.wait_for_function("() => window.__example && window.__example.status !== 'loading'", timeout=30000)
+        print("  drawn", eid, flush=True)
         state = await pg.evaluate("() => { const s = window.__example; return { status: s.status, error: s.error, problems: s.problems, events: s.events, errors: s.errors }; }")
         assert state["status"] == "ready", (eid, query, state["error"], state["errors"])
         assert state["problems"] == [], (eid, query, state["problems"])
@@ -56,10 +60,11 @@ async def draw(browsers, eid, query="", width=1100, height=800):
 
 def test_every_example_draws_alone_in_its_frame(browsers):
     found = examples()
-    assert len(found) >= 40
+    assert len(found) >= (1 if os.environ.get("DRISHTI_EXAMPLES") else 40)
 
     async def body():
         for _, eid, _first in found:
+            print("example", eid, flush=True)
             await draw(browsers, eid)
     browsers.run(body(), timeout=900)
 
@@ -76,9 +81,10 @@ def test_the_first_example_of_every_demo_at_phone_width_right_to_left_and_in_hig
 
 
 def showcase_ids():
-    import re
-    text = (STATIC / "gallery" / "showcase" / "drishti_showcase-index.js").read_text(encoding="utf-8")
-    return re.findall(r"\{ id: '([a-z0-9-]+)'", text)
+    import sys
+    sys.path.insert(0, str(STATIC / "tools" / "docs"))
+    import gallery_thumbs
+    return list(gallery_thumbs.showcases())
 
 
 def test_every_showcase_draws_full_width_and_shows_its_source(browsers):

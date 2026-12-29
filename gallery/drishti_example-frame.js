@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The example frame's script: finds the example by the address's id among the demos, loads its family of libraries and the kits, draws it with
+/* The example frame's script: finds the example by the address's id among the demos, loads the libraries of the manifest, draws it with
    the one mounter, then reports. window.__example = { id, status: 'loading'|'ready'|'failed', error, problems (the keyboard and ARIA smoke
    check), calls (each on handler's calls by event), logs (what the example wrote to the console) }. The parent hears
    { type: 'drishti-example', id, status, height } (same origin only) to size the frame. */
@@ -63,18 +63,13 @@
       try { return desc.element.on[k].call(this, detail, event); } catch (e) { state.fired.push(k + ': ' + e.message); return undefined; }   // a test's empty detail
     }; });
   }
-  const G0 = { kits: [] };
-  const lib = desc.component ? desc.component.split('#')[0] : null;
-  const wanted = (lib ? GAL.mount.librariesFor(lib) : []).concat(['drishti-kits']);
-  core.load('drishti-kits').then(() => {
-    G0.kits = NS.elements.kits.KIT_ELEMENTS;
-    const own = lib || GAL.mount.libraryOf(desc, G0);
-    const all = GAL.mount.librariesFor(own).concat(wanted, found.demo.library ? [found.demo.library] : []).filter((n, i, a) => a.indexOf(n) === i && core.manifest().libraries[n]);
-    return all.reduce((at, n) => at.then(() => core.load(n).catch((e) => { state.errors.push(e.message); })), Promise.resolve());
-  }).then(() => {
+  /* every library of the manifest, as the gallery loads them (a row model, a panel or a kind is registered by a library the example does not
+     name: the server row model, the chart kinds), each once; one that cannot be loaded is reported, the rest still run */
+  const names = Object.keys(core.manifest().libraries).filter((n) => n !== 'drishti-kernel');
+  names.reduce((at, n) => at.then(() => core.load(n).catch((e) => { state.errors.push(e.message); })), Promise.resolve()).then(() => {
     host.textContent = '';
-    host.style.minHeight = (desc.height || 360) + 'px';
     const G = GAL.mount.context({ mapsBase: new URL('../vendor/echarts/maps/', location.href).href });
+    if (GAL.mount.fills(desc, G)) { host.classList.add('gx-example-view'); host.style.height = (desc.height || 360) + 'px'; }   // a view fills a box of a known height
     const m = GAL.mount.example(host, counted, G);
     state.mounted = m;
     return Promise.resolve(m.ready).then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))).then(() => {

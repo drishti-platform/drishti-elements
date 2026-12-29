@@ -31,7 +31,8 @@ html, body { margin: 0; background: var(--d-bg); color: var(--d-ink); font: 13px
 .sx-panel-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--d-border); background: var(--d-surface-2); }
 .sx-panel-head h2 { margin: 0; font-size: 14px; }
 .sx-link { color: var(--d-link); font-size: 12px; }
-.sx-host { min-width: 0; padding: 10px; flex: 1 1 auto; }
+.sx-host { min-width: 0; padding: 10px; flex: 1 1 auto; box-sizing: border-box; }
+.sx-view > * { display: block; height: 100%; box-sizing: border-box; }
 .sx-source, .sx-panel-code { padding: 0 clamp(12px, 3vw, 28px); }
 .sx-panel-code { padding: 8px 12px; border-bottom: 1px solid var(--d-border); }
 .sx-codehead { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; }

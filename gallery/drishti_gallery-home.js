@@ -63,9 +63,9 @@
       h(doc, 'div', { cls: 'gx-home-cta' }, [
         btn(doc, { label: 'Open the playground', action: 'home-playground', onClick: () => g.setMode('playground') }),
         btn(doc, { label: 'Documentation pages', variant: 'bare', action: 'home-docs', onClick: () => g.setMode('docs') }),
-        (GAL.showcases || []).length ? btn(doc, { label: 'Showcases', variant: 'bare', action: 'home-showcases', onClick: () => { const s = doc.getElementById('gx-home-showcases'); if (s) { s.scrollIntoView({ block: 'start' }); } } }) : null])]));
+        (GAL.allShowcases ? GAL.allShowcases() : []).length ? btn(doc, { label: 'Showcases', variant: 'bare', action: 'home-showcases', onClick: () => { const s = doc.getElementById('gx-home-showcases'); if (s) { s.scrollIntoView({ block: 'start' }); } } }) : null])]));
 
-    const shows = GAL.showcases || [];
+    const shows = GAL.allShowcases ? GAL.allShowcases() : [];
     if (shows.length) {
       main.appendChild(h(doc, 'section', { cls: 'gx-home-shows', attrs: { id: 'gx-home-showcases', 'aria-label': 'Showcases' } }, [h(doc, 'h2', { text: 'Showcases' }),
         h(doc, 'p', { cls: 'gx-note', text: 'Whole applications made of the same examples, over one shared set of synthetic data; each panel shows its source.' }),

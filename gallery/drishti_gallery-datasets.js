@@ -45,6 +45,8 @@
   ds('trades-2000', { words: '2,000 synthetic trades with the same fields (your rows)', make: (G) => G.data.trades(2000) });
   ds('trades-20000', { words: '20,000 synthetic trades with the same fields (your rows)', make: (G) => G.data.trades(20000) });
   ds('trade-columns', { as: 'columns', words: 'the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)', make: (G) => G.data.COLUMNS });
+  ds('trade-columns-editable', { as: 'editableColumns', words: 'the same columns with Trader and MTM editable (your column definitions, editable: true where a person may change a value)',
+    make: (G) => G.data.COLUMNS.map((c) => (c.field === 'TRADER' || c.field === 'MTM' ? Object.assign({}, c, { editable: true }) : c)) });
   ds('row-id', { as: 'getRowId', words: 'the row identity, (row) => row.ID (your key)', make: () => (r) => r.ID });
   ds('trades-explain', { as: 'explain', words: 'a stand-in for the server\'s Explain call over the 231 trades (your server\'s Explain)',
     make: (G) => G.data.gridExplain(grid(G.E), G.make('trades')) });

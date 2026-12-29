@@ -220,7 +220,16 @@
       return h(doc, 'div', { cls: 'gx-hero' }, [
         h(doc, 'h1', { cls: 'gx-title' }, [d.title, h(doc, 'span', { cls: 'gx-hero-lib', text: l.name + ' ' + this.cat.elements }), this.badge(l.server)]),
         h(doc, 'p', { cls: 'gx-summary', text: d.summary || '' }),
+        this.pageLinks(d),
         m && m.module.about ? h(doc, 'details', { cls: 'gx-about' }, [h(doc, 'summary', { text: 'From ' + m.module.file }), this.prose(m.module.about)]) : null]);
+    }
+
+    /** The demo's places on the docs site (the site keeps the gallery beside docs/): its component page or feature page, and its API reference. */
+    pageLinks(d) {
+      const doc = this.doc, h = this.h, x = this.described(d) ? d.examples[0] : null;
+      const page = x && x.element ? '../docs/components/' + x.element.tag + '.html' : '../docs/features/' + d.library + '.html';
+      return h(doc, 'p', { cls: 'gx-pagelinks' }, [h(doc, 'a', { attrs: { href: page, 'data-link': 'page' }, text: x && x.element ? 'Component page <' + x.element.tag + '>' : 'Feature page' }), ' · ',
+        h(doc, 'a', { attrs: { href: '../docs/api/' + d.library + '.html', 'data-link': 'api' }, text: 'API reference' })]);
     }
 
     prose(text) {
