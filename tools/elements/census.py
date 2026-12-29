@@ -55,7 +55,8 @@ HEADERS = {"content-security-policy": "default-src 'self'; script-src 'self'; st
 FRAME_HEADERS = {"content-security-policy": "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-ancestors 'self'"}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".json": "application/json"}
 GALLERY = "/gallery/drishti_gallery.html"
-GALLERY_READY = "() => window.__gallery && document.querySelector('.gx-stage') && !document.querySelector('.drishti-state-loading:not([hidden])')"
+#: the gallery is ready on a demo's stage or, with no demo named, on its home page (the browser test's READY)
+GALLERY_READY = "() => window.__gallery && (document.querySelector('.gx-stage') || document.querySelector('.gx-home-hero')) && !document.querySelector('.drishti-state-loading:not([hidden])')"
 DOC_TABS = ["examples", "api", "a11y", "changelog", "page"]
 
 # What a page legitimately differs in between two runs or two releases, masked in the page before hashing. Each: (selector or '' for every

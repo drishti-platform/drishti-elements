@@ -102,7 +102,8 @@ def test_the_sandbox_reaches_neither_the_cookie_nor_the_storage_nor_the_page_nor
 
 def test_every_visual_has_a_playground_page_that_draws(browsers):
     async def body(pg):
-        ids = await pg.evaluate("() => window.__gallery.demos.filter((d) => d.kind === 'element' || d.page).map((d) => d.id)")
+        # the visuals: a demo with a page of its own, or a described demo of a drawing library (charts, maps, trees, graphs, grids)
+        ids = await pg.evaluate("() => { const g = window.__gallery; return g.demos.filter((d) => d.page || (g.described(d) && /^drishti-(chart|maps|tree|graph|grid)/.test(d.library))).map((d) => d.id); }")
         assert {"calendar", "sunburst", "icicle", "decomposition", "chart", "grid", "graph"} <= set(ids)
         for cid in ids:
             await pg.click(f".gx-nav-item[data-c='{cid}']")
