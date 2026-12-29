@@ -76,6 +76,8 @@ A major release because a library is removed and twenty-two grid names change; t
 
 ### Kits
 
+- **The kits guide says how a kit input works in a form.** The value inputs of drishti-inputs-core are form-associated, so a named kit input
+  inside a `<form>` is submitted with it; the browsers are stated once, in POLICY.md.
 - **Framework kits for every custom element (drishti-kits, stable).** React and Vue 3 get a typed component per element (`reactKit(React)`,
   `vueKit(Vue)`: `DrishtiGrid`, `DrishtiSelect`, `ElementsView` ...), Angular a typed directive and Svelte 5 a typed component per element (see
   below), Svelte 4 an action (`use:elementAction`), and plain pages the one binding the kits share (`bindElement`). Attributes are in the markup (server rendering keeps them),

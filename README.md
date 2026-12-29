@@ -122,7 +122,7 @@ What changed, release by release, is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Browser support
 
-Tested on Chromium (current Chrome and Edge); Firefox and Safari are tested from 5.1. No build step and no framework are needed; React, Vue 3,
+Which browsers Elements is written for and tested on is stated in [docs/POLICY.md](docs/POLICY.md#browsers). No build step and no framework are needed; React, Vue 3,
 Svelte and Angular applications bind the elements through the framework kits ([docs/KITS.md](docs/KITS.md)), with their own copy of the framework. What may change
 in which release, deprecation and support are in [docs/POLICY.md](docs/POLICY.md); security reports go as [SECURITY.md](SECURITY.md) says.
 
