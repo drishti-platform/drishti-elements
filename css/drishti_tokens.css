@@ -16,13 +16,14 @@
 /* Drishti design tokens. Colours are defined here and nowhere else.
    Themes: terminal (default, navy + amber as in the reference mockups), light (parchment), wallstreet, blue,
    green, crimson and crimson-dark (the Maya palette), terminal-green, terminal-crimson and terminal-blue (the Terminal
-   look in one dominant hue), and simple and simple-dark (flat, one blue accent, hairlines; chart series --d-series-1..8).
+   look in one dominant hue), simple and simple-dark (flat, one blue accent, hairlines; chart series --d-series-1..8), and contrast
+   (high contrast: black, white and one yellow accent, text at 7:1 or more).
    Each theme block is preceded by `@theme <id> "<label>" <menu position>`: the build reads those lines into the one list of themes
    (elements/drishti-kernel/drishti_themes.json, shipped as themes/drishti-themes.json) that every host's menu, allow-list and tests read.
    Selected by data-theme on <html>; "terminal" also answers prefers-color-scheme: dark.
    Every colour used for text (ink, muted, faint, link, accent, accent-strong, pos, neg, ok, warn, bad) reads at 4.5:1 or
    more on every ground of its theme (bg, bg-2, surface, surface-2), and --d-on-accent on the accent fills (WCAG AA;
-   computed by tests/test_contrast.py). */
+   computed by tests/test_elements_contrast.py). */
 /* @theme terminal "Terminal" 1 */
 :root,
 :root[data-theme="terminal"] {
@@ -493,6 +494,67 @@
   color-scheme: dark;
 }
 
+/* High contrast: black grounds, white text and lines, one strong yellow accent and plain, saturated marks; no soft greys, no
+   gradients, no shadows; thick focus rings. Every text colour reads at 7:1 or more on every ground (WCAG AAA), lines at 3:1 or more
+   (tests/test_elements_contrast.py). Under the system's forced colours the browser's own colours win, as the components' sheets allow. */
+/* @theme contrast "High contrast" 13 */
+:root[data-theme="contrast"] {
+  --d-bg: #000000;
+  --d-bg-2: #000000;
+  --d-surface: #000000;
+  --d-surface-2: #0a0a0a;
+  --d-border: #ffffff;
+  --d-ink: #ffffff;
+  --d-muted: #f0f0f0;
+  --d-faint: #e0e0e0;
+  --d-accent: #ffd400;
+  --d-accent-strong: #ffe14d;
+  --d-accent-tint: rgba(255, 212, 0, .25);
+  --d-on-accent: #000000;
+  --d-fill: #ffd400;
+  --d-fill-strong: #ffe14d;
+  --d-on-fill: #000000;
+  --d-link: #66ccff;
+  --d-pos: #66ccff;
+  --d-neg: #ff9e3d;
+  --d-ok: #33ff33;
+  --d-warn: #ffd400;
+  --d-bad: #ff7070;
+  --d-ok-tint: rgba(51, 255, 51, .22);
+  --d-warn-tint: rgba(255, 212, 0, .22);
+  --d-bad-tint: rgba(255, 112, 112, .22);
+  --d-highlight: rgba(255, 255, 255, .18);
+  --d-emph-bg: rgba(255, 212, 0, .35);
+  --d-glow: #ffd400;
+  --d-grad-from: #ffd400;
+  --d-grad-to: #ffd400;
+  --d-gold-from: #ffd400;
+  --d-gold-to: #ffd400;
+  --d-nav: #000000;
+  --d-nav-from: #000000;
+  --d-nav-via: #000000;
+  --d-nav-to: #000000;
+  --d-shadow: none;
+  --d-radius: 8px;
+  --d-radius-control: 6px;
+  --d-market-violet: #d0b3ff;
+  --d-trading-green: #33ff33;
+  --d-world-teal: #33ffe0;
+  --d-cap-violet: #e0b3ff;
+  --d-cap-teal: #33ffe0;
+  --d-band-button-ink: #000000;
+  --d-series-1: #ffd400;
+  --d-series-2: #66ccff;
+  --d-series-3: #33ff33;
+  --d-series-4: #ff9e3d;
+  --d-series-5: #ff66ff;
+  --d-series-6: #ffffff;
+  --d-series-7: #ff7070;
+  --d-series-8: #33ffe0;
+  color-scheme: dark;
+}
+:root[data-theme="contrast"] :focus-visible { outline: 3px solid #ffd400 !important; outline-offset: 2px; }
+
 /* ---- Fixed colours: the same in every theme ----
    Colours that do not follow the theme: a white label on a coloured fill, the navigation band's whites, scrims under dialogs, the
    theme menu's swatches (each shows its own theme), print paper, and the few screens drawn in fixed colours. Each one is what its
@@ -526,6 +588,7 @@
   --d-swatch-terminal-blue-ground: #050f1e; --d-swatch-terminal-blue-mark: #3ab8ff;
   --d-swatch-simple-ground: #f4f6f9; --d-swatch-simple-mark: #1f5fbf;
   --d-swatch-simple-dark-ground: #12161c; --d-swatch-simple-dark-mark: #6aa3f5;
+  --d-swatch-contrast-ground: #000000; --d-swatch-contrast-mark: #ffd400;
   --d-cmd-bg: #0e131a;                /* the command strip: dark in every theme */
   --d-cmd-ink: #d6e2f0;
   --d-on-trading-green: #06210f;      /* the trading landing's button label and limit heat map */

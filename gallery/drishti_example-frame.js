@@ -28,7 +28,7 @@
   window.addEventListener('error', (e) => { const m = String(e.message || e); if (!/^ResizeObserver loop/.test(m)) { state.errors.push(m); } });
   window.addEventListener('unhandledrejection', (e) => { state.errors.push(String(e.reason && e.reason.message || e.reason)); });
   const theme = p.get('theme');
-  if (theme === 'contrast') { document.documentElement.setAttribute('data-gx-contrast', 'high'); core.setTheme('simple-dark', { persist: false }); } else if (theme) { try { core.setTheme(theme, { persist: false }); } catch (e) { /* an unknown theme: the page's own */ } }
+  if (theme) { try { core.setTheme(theme, { persist: false }); } catch (e) { /* an unknown theme: the page's own */ } }
   if (p.get('dir') === 'rtl') { document.documentElement.setAttribute('dir', 'rtl'); }
   const log = console.log.bind(console);
   console.log = function () { state.logs.push(Array.from(arguments).map((a) => { try { return typeof a === 'string' ? a : JSON.stringify(a); } catch (e) { return String(a); } }).join(' ').slice(0, 200)); log.apply(null, arguments); };

@@ -319,7 +319,7 @@ def test_the_landing_page_finds_every_demo_and_opens_it(browsers):
         await pg.uncheck("#gx-home-new")
         await pg.select_option(".gx-home-lib", "")
         await pg.click("[data-action=contrast]")                                               # high contrast and right to left: the page follows
-        assert await pg.evaluate("document.documentElement.getAttribute('data-gx-contrast')") == "high"
+        assert await pg.evaluate("document.documentElement.getAttribute('data-theme')") == "contrast"
         await pg.click("[data-action=dir]")
         assert await pg.evaluate("document.documentElement.getAttribute('dir')") == "rtl"
         await shot(pg, "drishti-gallery-home-contrast-rtl.png")

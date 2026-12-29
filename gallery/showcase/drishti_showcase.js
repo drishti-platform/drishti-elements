@@ -28,7 +28,7 @@
   /* the browser's ResizeObserver loop notice is not an error of the page (a box resized while observed is drawn on the next frame) */
   window.addEventListener('error', (e) => { const m = String(e.message || e); if (!/^ResizeObserver loop/.test(m)) { state.errors.push(m); } });
   const html = doc.documentElement;
-  if (p.get('theme') === 'contrast') { html.setAttribute('data-gx-contrast', 'high'); } else if (p.get('theme')) { try { core.setTheme(p.get('theme'), { persist: false }); } catch (e) { /* the page's own */ } }
+  if (p.get('theme')) { try { core.setTheme(p.get('theme'), { persist: false }); } catch (e) { /* the page's own */ } }
   if (p.get('dir') === 'rtl') { html.setAttribute('dir', 'rtl'); }
   const FORMS = [['plain', 'JavaScript'], ['react', 'React'], ['vue', 'Vue'], ['angular', 'Angular'], ['svelte', 'Svelte']];
   let form = FORMS.some((f) => f[0] === p.get('fw')) ? p.get('fw') : 'plain';
@@ -100,7 +100,7 @@
       h(doc, 'span', { cls: 'sx-sp' }),
       button('View source', 'view-source', (e) => { source.hidden = !source.hidden; e.target.setAttribute('aria-pressed', String(!source.hidden)); }, false),
       button('Light / dark', 'theme', () => core.setTheme(core.scheme(core.currentTheme(doc)) === 'light' ? 'terminal' : 'light', { persist: false })),
-      button('High contrast', 'contrast', (e) => { const on = html.getAttribute('data-gx-contrast') !== 'high'; if (on) { html.setAttribute('data-gx-contrast', 'high'); } else { html.removeAttribute('data-gx-contrast'); } e.target.setAttribute('aria-pressed', String(on)); }, html.getAttribute('data-gx-contrast') === 'high'),
+      button('High contrast', 'contrast', (e) => { const on = core.currentTheme(doc) !== 'contrast'; core.setTheme(on ? 'contrast' : 'terminal', { persist: false }); e.target.setAttribute('aria-pressed', String(on)); }, core.currentTheme(doc) === 'contrast'),
       button('Right to left', 'dir', (e) => { const on = html.getAttribute('dir') !== 'rtl'; if (on) { html.setAttribute('dir', 'rtl'); } else { html.removeAttribute('dir'); } e.target.setAttribute('aria-pressed', String(on)); }, html.getAttribute('dir') === 'rtl')]);
     const L = spec.layout || { columns: '1fr', areas: panels.map((x) => x.area) };
     const grid = h(doc, 'main', { cls: 'sx-grid', attrs: { 'aria-label': spec.title } });

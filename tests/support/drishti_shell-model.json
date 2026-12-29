@@ -2481,6 +2481,10 @@
    {
     "id": "simple-dark",
     "label": "Simple dark"
+   },
+   {
+    "id": "contrast",
+    "label": "High contrast"
    }
   ],
   "user": {

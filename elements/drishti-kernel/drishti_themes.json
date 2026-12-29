@@ -61,6 +61,11 @@
       "id": "simple-dark",
       "label": "Simple dark",
       "scheme": "dark"
+    },
+    {
+      "id": "contrast",
+      "label": "High contrast",
+      "scheme": "dark"
     }
   ]
 }
