@@ -23,6 +23,17 @@ Each release lists what changed, by library. One version for every library: the 
   whole screens: a risk dashboard and a what-if that resizes three books (its figures are marked Preview).
 - **New guides.** Languages and right-to-left, performance, server data, security policy, server-side drawing and maths in the browser; notes on
   when to use each element and how it works with a keyboard and a screen reader.
+- **Every gallery example shows its code in React, Vue, Angular and Svelte as well as plain JavaScript.** An example is written once, as a
+  descriptor (the element, its attributes, properties and handlers, or a class and its create), drawn by one mounter through the kits' binding
+  and printed in the five forms from that same descriptor, so the code shown is the code that runs. Each form has Copy, Open in playground
+  and Edit the code (docs/EXAMPLES.md).
+- **A landing page for the gallery.** A card per demo with its picture, grouped by family, filtered by family, library and what is new in this
+  release, with one search; showcases (whole applications made of the gallery's examples, each panel with its source) open full width.
+- **The gallery in high contrast, right to left and at phone width.** Buttons in the gallery's bar; the example frames and showcases take
+  `?theme=contrast` and `?dir=rtl`.
+- **An example alone in a frame** (`gallery/drishti_example-frame.html#<example id>`), for documentation pages: it draws one example with its own
+  libraries and reports when it is ready.
+
 - **More BI product names on the guard's list** (`config/names-not-used.txt`).
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 

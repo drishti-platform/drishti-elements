@@ -43,7 +43,7 @@ HEADERS = {"content-security-policy": "default-src 'self'; script-src 'self'; st
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "application/javascript", ".json": "application/json"}
 FRAME_HEADERS = {"content-security-policy": "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-ancestors 'self'"}
 SHOTS = os.environ.get("DRISHTI_GALLERY_SHOTS")
-READY = "() => window.__gallery && document.querySelector('.gx-stage') && !document.querySelector('.drishti-state-loading:not([hidden])')"
+READY = "() => window.__gallery && (document.querySelector('.gx-stage') || document.querySelector('.gx-home-hero')) && !document.querySelector('.drishti-state-loading:not([hidden])')"
 
 
 def router(fetched):
@@ -86,7 +86,7 @@ def run(browsers, body, address="", width=1500, height=1000, fetched=None):
 
     async def go():
         async with browsers.page(width, height, route=router(fetched)) as pg:
-            await pg.goto(ORIGIN + PAGE + address)
+            await pg.goto(ORIGIN + PAGE + (address or "#mode=playground"))   # the landing page is the default; these tests start in the playground
             await pg.wait_for_function(READY, timeout=30000)
             assert await pg.evaluate("window.__gallery.loadProblems") == []
             await body(pg)
@@ -98,8 +98,8 @@ def run(browsers, body, address="", width=1500, height=1000, fetched=None):
 
 def test_the_playground_draws_every_component_with_clean_aria_and_its_code(browsers):
     async def body(pg):
-        assert await pg.get_attribute(".gx", "data-mode") == "playground"                  # A is the default
-        demos = await pg.evaluate("() => window.__gallery.demos.map((d) => ({ id: d.id, library: d.library, kind: d.kind }))")
+        assert await pg.get_attribute(".gx", "data-mode") == "playground"
+        demos = await pg.evaluate("() => window.__gallery.demos.map((d) => ({ id: d.id, library: d.library, kind: d.kind, described: window.__gallery.described(d), sutra: window.__gallery.described(d) && !!d.examples[0].sutra }))")
         libs = await pg.evaluate("() => window.__gallery.cat.libraries.map((l) => l.name)")
         assert {d["library"] for d in demos} <= set(libs)                                  # a page belongs to a library of the manifest (the libraries without a page of their own are in the catalogue)
         assert len(demos) >= 20
@@ -116,26 +116,32 @@ def test_the_playground_draws_every_component_with_clean_aria_and_its_code(brows
             status = await pg.text_content(".gx-status")
             assert re.search(r"bundle [\d.]+ KB, [\d,]+ lines", status) and "tests: " in status and "no problems" in status, (d["id"], status)
             tabs = await pg.eval_on_selector_all(".gx-codebox [role=tab]", "els => els.map((e) => e.textContent)")
-            assert tabs == ["Web component", "JavaScript", "Sutra"], d["id"]
-            await pg.click(".gx-codebox [data-tab=js]")
+            if d["described"]:                                                                 # an example descriptor: its five forms (tests/elements/examples-code.test.mjs proves them)
+                assert tabs == ["JavaScript", "React", "Vue", "Angular", "Svelte"] + (["Sutra"] if d["sutra"] else []), (d["id"], tabs)
+                await pg.click(".gx-codebox [data-tab=react]")
+                assert "reactKit(React)" in await pg.text_content("#gx-code-panel"), d["id"]
+                await pg.click(".gx-codebox [data-tab=plain]")
+            else:
+                assert tabs == ["Web component", "JavaScript", "Sutra"], d["id"]
+                await pg.click(".gx-codebox [data-tab=js]")
             js = await pg.text_content("#gx-code-panel")
             assert "import {" in js or "Drishti.elements" in js, (d["id"], js[:200])
             tag = {"drishti-grid-view": "grid", "drishti-chart-core": "chart", "drishti-graph-core": "graph", "drishti-tree-core": "tree"}.get(d["library"])   # the custom element of the library
             tag = "drishti-" + tag if tag else None
             tag = "drishti-spans" if d["id"] == "spans" else tag
-            if tag and d["kind"] == "element":
+            if tag and (d["kind"] == "element" or d["described"]):
                 assert await pg.locator(".gx-stage " + tag).count() >= 1, d["id"]
             if d["id"] == "graph-marks":                                                       # the host's path, mark and restricted label are drawn
                 await pg.wait_for_function("() => document.querySelector('.gx-stage .dn-status').textContent.includes('Given path')", timeout=10000)
                 await pg.wait_for_function("() => document.querySelector('.gx-stage .dn-status').textContent.includes('Marked by the host: 2 marked')", timeout=10000)
-            await pg.click(".gx-codebox [data-tab=element]")
+            await pg.click(".gx-codebox [data-tab=plain]" if d["described"] else ".gx-codebox [data-tab=element]")
     run(browsers, body)
 
 
 def test_options_from_the_jsdoc_change_the_component_and_its_code_and_the_address_keeps_them(browsers):
     async def body(pg):
         names = await pg.eval_on_selector_all(".gx-options [data-opt]", "els => els.map((e) => e.dataset.opt)")
-        for n in ("rows", "layout", "density", "title", "pinTotals", "checkboxes", "phoneWidth", "clientAggregation", "rowSelection"):
+        for n in ("layout", "density", "title", "pinTotals", "checkboxes", "phoneWidth", "clientAggregation", "rowSelection"):
             assert n in names, n
         # the wells example draws two heading rows, the groups and, UNDER them, the column names, across the panel (the designer graph's
         # stylesheet once took the grid's .dg-head and laid the two rows side by side: the names fell off to the right)
@@ -193,7 +199,7 @@ def test_the_pivot_sutra_tab_and_live_feed(browsers):
         await pg.click("[data-tab=sutra]")
         assert "kind: pivot" in await pg.text_content("#gx-code-panel")
         await pg.keyboard.press("ArrowLeft")                                                # the tabs: one Tab stop, arrows inside
-        assert await pg.evaluate("document.activeElement.dataset.tab") == "js"
+        assert await pg.evaluate("document.activeElement.dataset.tab") == "svelte"
         # live: a manual feed's ticks flash and log
         await pg.click(".gx-nav-item[data-c=live]")
         await audited(pg, "live")
@@ -275,10 +281,53 @@ def test_the_documentation_pages_run_every_example(browsers):
         await pg.click(".gx-example:nth-of-type(2) [data-action=open-playground]")
         await pg.wait_for_selector(".gx[data-mode=playground] .gx-stage drishti-grid[layout=terminal]")
         h = json.loads(await pg.evaluate("() => JSON.stringify(Object.fromEntries(new URLSearchParams(location.hash.slice(1))))"))
-        assert h["mode"] == "playground" and h["c"] == "pivot" and "terminal" in h["o"]
+        assert h["mode"] == "playground" and h["c"] == "pivot" and h["ex"] == "1"                  # the example by its place; its options are its own
         # a library that is not built yet has its page
         planned = await pg.evaluate("() => (window.__gallery.cat.planned || []).map((p) => p.name)")
         if planned:
             await pg.click(f".gx-nav-item[data-c='{planned[0]}']")
             assert "Not in this build" in await pg.text_content(".gx-main")
     run(browsers, body, "#mode=docs&c=pivot")
+
+
+def test_the_landing_page_finds_every_demo_and_opens_it(browsers):
+    async def body(pg):
+        assert await pg.get_attribute(".gx", "data-mode") == "home"
+        n = await pg.evaluate("() => window.__gallery.demos.length")
+        assert await pg.locator(".gx-card").count() == n
+        assert await pg.locator(".gx-home-group").count() >= 6                                 # grouped by family
+        await shot(pg, "drishti-gallery-home.png")
+        await pg.fill(".gx-home-search", "pivot")
+        cards = await pg.eval_on_selector_all("[data-card]", "els => els.map((e) => e.dataset.card)")
+        assert "pivot" in cards and "chart" not in cards, cards
+        await pg.fill(".gx-home-search", "")
+        await pg.click(".gx-chip[data-family=inputs]")
+        libs = await pg.eval_on_selector_all("[data-card] code", "els => els.map((e) => e.textContent)")
+        assert libs and all(x.startswith("drishti-inputs-") for x in libs), libs
+        await pg.click(".gx-chip[data-family='']")
+        await pg.select_option(".gx-home-lib", "drishti-grid-view")
+        assert await pg.locator(".gx-card").count() >= 3
+        await pg.check("#gx-home-new")
+        assert await pg.locator(".gx-card").count() == await pg.locator(".gx-chip-new").count()
+        await pg.uncheck("#gx-home-new")
+        await pg.select_option(".gx-home-lib", "")
+        await pg.click("[data-action=contrast]")                                               # high contrast and right to left: the page follows
+        assert await pg.evaluate("document.documentElement.getAttribute('data-gx-contrast')") == "high"
+        await pg.click("[data-action=dir]")
+        assert await pg.evaluate("document.documentElement.getAttribute('dir')") == "rtl"
+        await shot(pg, "drishti-gallery-home-contrast-rtl.png")
+        await pg.click("[data-card=select]")
+        await pg.wait_for_selector(".gx[data-mode=playground] .gx-stage drishti-select")
+        assert (await audited(pg, "select"))["problems"] == []
+    run(browsers, body, "#mode=home")
+
+
+def test_the_landing_page_at_phone_width(browsers):
+    async def body(pg):
+        assert await pg.evaluate("document.scrollingElement.scrollWidth <= window.innerWidth + 1"), "the landing page scrolls sideways on a phone"
+        width = await pg.evaluate("document.querySelector('.gx-card').getBoundingClientRect().width")
+        assert width > 300, width                                                              # one card a row
+        await pg.click("[data-card=grid]")
+        await pg.wait_for_selector(".gx-stage drishti-grid")
+        assert (await audited(pg, "grid"))["problems"] == []
+    run(browsers, body, "#mode=home", width=390, height=800)
