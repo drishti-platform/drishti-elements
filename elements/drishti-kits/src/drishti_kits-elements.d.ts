@@ -39,6 +39,11 @@ import type { ThreadsOptions } from '@drishti/elements/views-threads';
 /** A kit handler: called with the event's detail and the event. */
 export type KitHandler<D = unknown> = { bivarianceHack(detail: D, event: CustomEvent<D>): void }['bivarianceHack'];
 
+/** The detail of each event of <drishti-accordion> that its library types. */
+export interface DrishtiAccordionEvents {
+  'drishti:change': { value: string[], id: string, open: boolean };
+}
+
 /** <drishti-accordion> of drishti-inputs-more. */
 export interface DrishtiAccordionElement extends HTMLElement {
   disabled: boolean;
@@ -68,7 +73,7 @@ export interface DrishtiButtonEvents {
 export interface DrishtiButtonElement extends HTMLElement {
   disabled: boolean;
   options: ButtonOptions;
-  value: unknown;
+  value: boolean;
 }
 
 /** The detail of each event of <drishti-button-group> that its library types. */
@@ -114,8 +119,8 @@ export interface DrishtiCodeElement extends HTMLElement {
 /** <drishti-code-diff> of drishti-inputs-code. */
 export interface DrishtiCodeDiffElement extends HTMLElement {
   disabled: boolean;
-  options: unknown;
-  value: unknown;
+  options: Record<string, unknown>;
+  value: string;
 }
 
 /** The detail of each event of <drishti-column-map> that its library types. */
@@ -206,7 +211,7 @@ export interface DrishtiFileDropEvents {
 export interface DrishtiFileDropElement extends HTMLElement {
   disabled: boolean;
   options: FileDropOptions;
-  value: unknown;
+  value: null;
 }
 
 /** The detail of each event of <drishti-filter-bar> that its library types. */
@@ -218,7 +223,7 @@ export interface DrishtiFilterBarEvents {
 export interface DrishtiFilterBarElement extends HTMLElement {
   disabled: boolean;
   options: FilterBarOptions;
-  value: unknown;
+  value: Record<string, unknown>;
 }
 
 /** The detail of each event of <drishti-form> that its library types. */
@@ -282,6 +287,13 @@ export interface DrishtiLayoutCanvasElement extends HTMLElement {
   options: LayoutCanvasOptions;
 }
 
+/** The detail of each event of <drishti-masked> that its library types. */
+export interface DrishtiMaskedEvents {
+  'drishti:change': { value: string, raw: string, complete: boolean };
+  'drishti:input': { value: string, raw: string, complete: boolean };
+  'drishti:invalid': { text: string, reason: string };
+}
+
 /** <drishti-masked> of drishti-inputs-more. */
 export interface DrishtiMaskedElement extends HTMLElement {
   disabled: boolean;
@@ -318,6 +330,12 @@ export interface DrishtiNavListElement extends HTMLElement {
   value: NavListOptions['value'];
 }
 
+/** The detail of each event of <drishti-number> that its library types. */
+export interface DrishtiNumberEvents {
+  'drishti:change': { value: number | null };
+  'drishti:invalid': { text: string, reason: string };
+}
+
 /** <drishti-number> of drishti-inputs-more. */
 export interface DrishtiNumberElement extends HTMLElement {
   disabled: boolean;
@@ -332,7 +350,7 @@ export interface DrishtiOutlineElement extends HTMLElement {
 
 /** <drishti-palette> of drishti-designer. */
 export interface DrishtiPaletteElement extends HTMLElement {
-  options: unknown;
+  options: Record<string, unknown>;
 }
 
 /** The detail of each event of <drishti-select> that its library types. */
@@ -361,6 +379,12 @@ export interface DrishtiSequenceElement extends HTMLElement {
   options: SequenceOptions;
   participants: SequenceOptions['participants'];
   mount(...args: unknown[]): unknown;
+}
+
+/** The detail of each event of <drishti-slider> that its library types. */
+export interface DrishtiSliderEvents {
+  'drishti:change': { value: number | number[] };
+  'drishti:input': { value: number | number[] };
 }
 
 /** <drishti-slider> of drishti-inputs-more. */
@@ -407,7 +431,7 @@ export interface DrishtiSplitEvents {
 export interface DrishtiSplitElement extends HTMLElement {
   disabled: boolean;
   options: SplitPaneOptions;
-  value: unknown;
+  value: number[];
 }
 
 /** The detail of each event of <drishti-switch> that its library types. */
@@ -433,6 +457,12 @@ export interface DrishtiTabsElement extends HTMLElement {
   disabled: boolean;
   options: TabsOptions;
   value: TabsOptions['value'];
+}
+
+/** The detail of each event of <drishti-tags> that its library types. */
+export interface DrishtiTagsEvents {
+  'drishti:change': { value: string[], added: string[], removed: string[] };
+  'drishti:invalid': { text: string, reason: string };
 }
 
 /** <drishti-tags> of drishti-inputs-more. */
@@ -506,6 +536,14 @@ export interface DrishtiTurnElement extends HTMLElement {
   mount(...args: unknown[]): unknown;
 }
 
+/** The detail of each event of <drishti-wizard> that its library types. */
+export interface DrishtiWizardEvents {
+  'drishti:cancel': { value: string };
+  'drishti:finish': { value: string };
+  'drishti:refused': { value: string, reason: string };
+  'drishti:step': { value: string, previous: string };
+}
+
 /** <drishti-wizard> of drishti-inputs-more. */
 export interface DrishtiWizardElement extends HTMLElement {
   disabled: boolean;
@@ -541,7 +579,7 @@ export interface ElementsViewEvents {
 export interface ElementsViewElement extends HTMLElement {
   controls: string | null;
   options: PaintOptions;
-  viewModel: unknown;
+  viewModel: Record<string, unknown>;
   markSelected(...args: unknown[]): unknown;
 }
 
