@@ -158,7 +158,7 @@ export function inlineNodes(doc, text, o) {
     else {
       const k = t.indexOf('](');
       const label = t.slice(1, k), href = safeHref(t.slice(k + 2, -1));
-      out.push(href ? h(doc, 'a', { cls: 'dv-link', attrs: { href: href, rel: 'noopener noreferrer' } }, inlineNodes(doc, label)) : doc.createTextNode(label));
+      out.push(href ? h(doc, 'a', { cls: 'dv-link dv-inline', attrs: { href: href, rel: 'noopener noreferrer' } }, inlineNodes(doc, label)) : doc.createTextNode(label));
     }
     rest = rest.slice(m.index + t.length);
   }

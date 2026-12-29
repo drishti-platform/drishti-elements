@@ -123,7 +123,7 @@ What changed, release by release, is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Browser support
 
-The current and previous major versions of Chrome, Edge, Firefox and Safari. No build step and no framework are needed. The browser tests run on Chromium; Firefox is run with `tools/run_tests.py --engines firefox`; Safari (WebKit) is not yet tested.
+The current and previous major versions of Chrome, Edge, Firefox and Safari. No build step and no framework are needed. The browser tests run on Chromium; they can be run on Firefox (`tools/run_tests.py --engines firefox`), where they are not yet all green; Safari (WebKit) is not yet tested.
 
 ## Where it fits the Drishti platform
 

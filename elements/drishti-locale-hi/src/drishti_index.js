@@ -15,13 +15,14 @@
  */
 /* drishti-locale-hi: Hindi for every fixed label the libraries and the grid say. A lazy library: importing it defines the words; use() also makes Hindi the
    language of the words said from now on (a component draws in it the next time it draws). English needs no library: each label carries its English text. */
-import { defineWords, setLanguage, language } from '../../drishti-kernel/src/drishti_index.js';
+import { provide, defineWords, setLanguage, language } from '../../drishti-kernel/src/drishti_index.js';
 import { HI_UI } from './drishti_hi-ui.js';
 import { HI_GRID } from './drishti_hi-grid.js';
 
 export { HI_UI } from './drishti_hi-ui.js';
 export { HI_GRID } from './drishti_hi-grid.js';
 
+provide('words', 'hi', Object.create(null));          // the language this library provides; defineWords fills its table
 defineWords('hi', HI_UI);
 defineWords('hi', HI_GRID);
 

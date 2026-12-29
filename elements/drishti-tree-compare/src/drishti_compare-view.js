@@ -99,7 +99,7 @@ export class SpansCompare {
       h(d, 'div', { cls: 'ds-hname dsc-hname', attrs: { role: 'row' } }, [h(d, 'span', { cls: 'ds-hn', text: tx('Span'), attrs: { role: 'columnheader' } }), h(d, 'span', { cls: 'ds-hm', text: tx('Change'), attrs: { role: 'columnheader' } })]),
       h(d, 'div', { cls: 'ds-haxis dsc-haxis' }, [h(d, 'span', { cls: 'dsc-runname', text: o.labels.a }), this.axisA]),
       h(d, 'div', { cls: 'ds-haxis dsc-haxis' }, [h(d, 'span', { cls: 'dsc-runname', text: o.labels.b }), this.axisB]),
-      this.deltaHead = h(d, 'div', { cls: 'dsc-hdelta' })]);
+      this.deltaHead = h(d, 'div', { cls: 'dsc-hdelta', attrs: { role: 'row' } })]);
     this.scroll = h(d, 'div', { cls: 'ds-scroll' });
     this.scroll.appendChild(this.head);
     this.scroll.appendChild(h(d, 'div', { cls: 'ds-rows dsc-rows' }, [this.names, this.boxA, this.boxB, this.deltas]));

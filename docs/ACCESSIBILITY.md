@@ -47,4 +47,12 @@ run against these libraries. It is not a VPAT. It says what the automated tests 
 
 ## Results
 
-RESULTS
+As run on this tree:
+
+- **Chromium:** the keyboard and screen-reader semantics, right-to-left and more-contrast tests pass. axe passes on the libraries, reference,
+  host example and minimal pages. On the playground demos it reports **one** open finding: in the `shell` demo the business-date field is partly
+  covered at the demo's width (target size, 2.5.8). The code editor's scroll box is excluded from the run (it is scrolled with the text cursor).
+- **Firefox:** the semantics tests pass. Open: the card view's bookmark button measures 22.8 px wide (24 px asked), and the more-contrast
+  colours did not change under Firefox's emulation. Other Firefox browser tests of the libraries are not yet all green (code editor, playground
+  sandbox, clipboard paste, brushing by drag, Arrow reading under a strict Content-Security-Policy, and tests that use Chromium-only tooling).
+- **WebKit:** not run.

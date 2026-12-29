@@ -1171,7 +1171,7 @@
   })();
   /* ---- src/drishti_grid-body.js ---- */
   __m["src/drishti_grid-body.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, need = __i.need, provided = __i.provided;
+    var __i = __lib("drishti-kernel"), h = __i.h, need = __i.need, provided = __i.provided, announce = __i.announce;
     var __i = __lib("drishti-values"), stateBlock = __i.stateBlock, showState = __i.showState, chipList = __i.chipList, isListValue = __i.isListValue, isMasked = __i.isMasked, maskChip = __i.maskChip;
     var GridPointer = __m["src/drishti_grid-pointer.js"].GridPointer;
     var floatingRow = __m["src/drishti_grid-floating.js"].floatingRow;
@@ -1199,7 +1199,7 @@
         this.head = h(doc, 'div', { cls: 'dg-head', attrs: { role: 'rowgroup' } });
         this.area = h(doc, 'div', { cls: 'dg-area', attrs: { role: 'presentation' } });
         this.rows = h(doc, 'div', { cls: 'dg-rows', attrs: { role: 'rowgroup' } });
-        this.empty = stateBlock(doc, 'empty', { overlay: true });
+        this.empty = stateBlock(doc, 'empty', { overlay: true, role: 'presentation' });          // inside the grid: no live role of its own
         this.empty.hidden = true;
         this.area.appendChild(this.rows);
         this.sticky = h(doc, 'div', { cls: 'dg-sticky', attrs: { 'aria-hidden': 'true' } });      // the group rows above the first row in view (stickyGroups), drawn over the body
@@ -1460,7 +1460,7 @@
         if (fid && this.view.cellEl(focus.row, focus.col)) { s.setAttribute('aria-activedescendant', fid); } else { s.removeAttribute('aria-activedescendant'); }
         const why = v.emptyText();
         this.empty.hidden = !why;
-        if (why) { showState(this.empty, 'empty', { text: why, overlay: true }); }
+        if (why) { if (this.empty.textContent !== why) { announce(why); } showState(this.empty, 'empty', { text: why, overlay: true, role: 'presentation' }); }
         if (v.editor) { v.editor.place(); }
         (v.paintHooks || []).forEach((f) => f());                      // a part's marks on the cells drawn (cell notes)
       }

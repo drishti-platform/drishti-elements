@@ -161,7 +161,7 @@ span.dc-lg { cursor: default; }
 .dc-h { margin: 10px 0 4px; font-size: 0.8em; letter-spacing: 0.12em; text-transform: uppercase; color: var(--d-faint); }
 .dc-h:first-child { margin-top: 2px; }
 .dc-lgq-list { display: flex; flex-direction: column; gap: 1px; }
-.dc-lgq { display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: center; background: none; border: 0; padding: 2px 4px; border-radius: var(--d-radius-4); text-align: start; cursor: pointer; color: var(--d-muted); font-variant-numeric: tabular-nums; }
+.dc-lgq { min-height: 24px; display: grid; grid-template-columns: 14px 1fr auto; gap: 8px; align-items: center; background: none; border: 0; padding: 2px 4px; border-radius: var(--d-radius-4); text-align: start; cursor: pointer; color: var(--d-muted); font-variant-numeric: tabular-nums; }
 div.dc-lgq { cursor: default; }
 .dc-lgq.dc-on, button.dc-lgq:hover { background: var(--d-accent-tint); color: var(--d-ink); }
 .dc-lgq .dc-sw { width: 14px; height: 10px; }
@@ -169,7 +169,7 @@ div.dc-lgq { cursor: default; }
 .dc-ramp { height: 10px; border-radius: var(--d-radius-2); margin: 4px 0 2px; }
 .dc-ramp-ticks { display: flex; justify-content: space-between; color: var(--d-faint); font-variant-numeric: tabular-nums; }
 .dc-rank { list-style: none; margin: 0; padding: 0; }
-.dc-rank-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 70px auto; gap: 6px; align-items: center; width: 100%; background: none; border: 0; padding: 2px 4px; border-radius: var(--d-radius-4); cursor: pointer; text-align: start; font-variant-numeric: tabular-nums; }
+.dc-rank-row { min-height: 24px; display: grid; grid-template-columns: 18px minmax(0, 1fr) 70px auto; gap: 6px; align-items: center; width: 100%; background: none; border: 0; padding: 2px 4px; border-radius: var(--d-radius-4); cursor: pointer; text-align: start; font-variant-numeric: tabular-nums; }
 .dc-rank-row:hover, .dc-rank-row.dc-on { background: var(--d-accent-tint); }
 .dc-rank-row i { font-style: normal; color: var(--d-faint); font-family: var(--d-font-mono); }
 .dc-rank-row span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -993,9 +993,10 @@
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
-    var __i = __lib("drishti-kernel"), defineWords = __i.defineWords, setLanguage = __i.setLanguage, language = __i.language;
+    var __i = __lib("drishti-kernel"), provide = __i.provide, defineWords = __i.defineWords, setLanguage = __i.setLanguage, language = __i.language;
     var HI_UI = __m["src/drishti_hi-ui.js"].HI_UI;
     var HI_GRID = __m["src/drishti_hi-grid.js"].HI_GRID;
+    provide('words', 'hi', Object.create(null));          // the language this library provides; defineWords fills its table
     defineWords('hi', HI_UI);
     defineWords('hi', HI_GRID);
     function use(lang = 'hi') { setLanguage(lang); return language(); }

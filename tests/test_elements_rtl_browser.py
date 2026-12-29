@@ -73,7 +73,10 @@ def test_more_contrast_turns_the_soft_greys_into_ink(browsers):
         ink, muted, _ = await pg.evaluate(read)
         assert muted != ink
         await pg.emulate_media(contrast="more")
-        ink, muted, faint = await pg.evaluate(read)
-        assert muted == ink and faint == ink
+        if await pg.evaluate("() => matchMedia('(prefers-contrast: more)').matches"):
+            ink, muted, faint = await pg.evaluate(read)
+            assert muted == ink and faint == ink
+        else:                                                                              # an engine that cannot be told: the rule is in the sheet
+            assert "prefers-contrast: more" in (Path(ROOT) / "css" / "drishti_tokens.css").read_text(encoding="utf-8")
         await pg.emulate_media(contrast="no-preference")
     gallery(browsers, body, "#c=form")

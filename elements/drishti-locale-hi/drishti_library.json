@@ -7,6 +7,11 @@
     "drishti-kernel"
   ],
   "css": [],
+  "provides": {
+    "words": [
+      "hi"
+    ]
+  },
   "indexOrder": 99,
   "budget": {
     "js": 90000

@@ -43,7 +43,7 @@ def keys(name: str, prefix: str) -> set:
 def test_no_library_outside_the_grid_writes_a_label_past_the_words_hook():
     bare = []
     for lib, f, text in sources():
-        if lib.startswith("drishti-grid"):            # the grid says its words through its own word table (checked below)
+        if lib.startswith("drishti-grid-"):            # the grid says its words through its own word table (checked below)
             continue
         for m in BARE.finditer(text):
             bare.append(f"{f.relative_to(ROOT)}: {next(g for g in m.groups() if g)}")

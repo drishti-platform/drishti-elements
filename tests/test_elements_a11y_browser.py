@@ -25,7 +25,7 @@ AXE = "/vendor/axe-core/axe.min.js"
 #: not reported: the code editor's own scroll box (keyboard users scroll it with the cursor in its text area, which axe does not see as inside it)
 EXCLUDE = ".CodeMirror-scroll"
 RUN = """async (skip) => (await axe.run({ exclude: [[skip]] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }))
-  .violations.map((v) => v.id + ' (' + v.impact + '): ' + v.nodes.slice(0, 2).map((n) => n.target.join(' ') + ' :: ' + ((n.any[0] || n.all[0] || n.none[0] || {}).message || '')).join(' | '))"""
+  .violations.map((v) => v.id + ' (' + v.impact + '): ' + v.nodes.slice(0, 2).map((n) => n.target.join(' ') + ' ' + n.html.slice(0, 110) + ' :: ' + ((n.any[0] || n.all[0] || n.none[0] || {}).message || '')).join(' | '))"""
 
 
 async def checked(pg, page_name, found):

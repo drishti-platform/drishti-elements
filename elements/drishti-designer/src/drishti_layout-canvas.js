@@ -145,7 +145,7 @@ export class LayoutCanvas {
 
   /** @private a plain frame: a heading (the handle) and a body */
   defaultItem(it) {
-    return h(this.doc, 'div', { cls: 'dd-item-frame' }, [h(this.doc, 'div', { cls: 'dd-item-head', text: this.label(it) }), h(this.doc, 'div', { cls: 'dd-item-body' })]);
+    return h(this.doc, 'div', { cls: 'dd-item-frame' }, [h(this.doc, 'div', { cls: 'dd-item-head', text: this.label(it) }), h(this.doc, 'div', { cls: 'dd-item-body', attrs: { tabindex: '0', role: 'group', 'aria-label': this.label(it) } })]);
   }
 
   /** @private grid placement through the CSSOM */

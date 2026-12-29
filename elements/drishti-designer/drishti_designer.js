@@ -358,7 +358,7 @@
         e.remove();
       }
       defaultItem(it) {
-        return h(this.doc, 'div', { cls: 'dd-item-frame' }, [h(this.doc, 'div', { cls: 'dd-item-head', text: this.label(it) }), h(this.doc, 'div', { cls: 'dd-item-body' })]);
+        return h(this.doc, 'div', { cls: 'dd-item-frame' }, [h(this.doc, 'div', { cls: 'dd-item-head', text: this.label(it) }), h(this.doc, 'div', { cls: 'dd-item-body', attrs: { tabindex: '0', role: 'group', 'aria-label': this.label(it) } })]);
       }
       place(e, at) {
         e.style.gridColumn = (at.x + 1) + ' / span ' + at.w;
