@@ -6,7 +6,7 @@
  "schemas": {
   "drishti-chart-core/options.schema.json": "52d044622b9acd82022c9c2a5abfad107e2a3f9101be5e14a5553a7327dbf8e2",
   "drishti-graph-core/options.schema.json": "7cefde4cf83878f7a50b480a0e3bbcab6c3c2c7e6bdfdb31499b4a81d9ccddad",
-  "drishti-grid-view/options.schema.json": "7e066535d2fc5abdf2cbe8e407d833198d8d4c5365005cabee8bfdd79d192d4d",
+  "drishti-grid-view/options.schema.json": "1475fba137d3fe99b03c482c64ddfd789e34776b8a1fb1fd6b09300f646a7451",
   "drishti-inputs-code/options.schema.json": "2cbc171fe09bdebab4f05347e5be5ab894aa4638554a64a5f65b0684d19db418",
   "drishti-inputs-core/options.schema.json": "32ae30a7110ef61e2ee059bd50ef5b33780917efecbc2994c3c4d809f56777c6",
   "drishti-inputs-filters/options.schema.json": "b141fe202f00099f188b7667852595d03bccc617c36a040f397d58e45f4b2e73",

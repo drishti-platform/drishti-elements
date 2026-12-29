@@ -97,13 +97,19 @@ const OPS = {
   filled: (a) => !(a === null || a === undefined || a === '')
 };
 
+/**
+ * A rule written as data (what compileRule reads): `{field, op, value}` (a row rule names a field; a cell rule leaves it out and tests the cell's
+ * own value; in takes a list, between two ends), a list of rules (all must hold), `{any: [rules]}` or `{not: rule}`.
+ * @typedef {({field?: string, op: ('eq'|'ne'|'gt'|'ge'|'lt'|'le'|'in'|'between'|'empty'|'filled'), value?: ((string|number|boolean|null)|Array<(string|number|boolean|null)>)}|DataRule[]|{any: DataRule[]}|{not: DataRule})} DataRule
+ */
+
 /** The comparisons a class rule written as data uses. */
 export const CLASS_RULE_OPS = Object.freeze(Object.keys(OPS));
 
 /**
  * One class rule written as data: `{field, op, value}` (a row rule names a field; a cell rule leaves it out and tests the cell's own value), a list of
  * them (all must hold), or `{any: [rules]}`; a function is kept as it is (value or row, and the row).
- * @param {Function|Object|Array} rule
+ * @param {(Function|DataRule)} rule
  * @param {boolean} cell true for a cell rule (the value is the cell's)
  * @returns {function(*, Object, number): boolean}
  */
@@ -123,7 +129,7 @@ const CLASS_NAME = /^[A-Za-z_][\w-]*$/;
  * The class names whose rule holds for a row or a cell. `rules` is a list of `{when, class}`, the form of a cell's `cellRules` and of a
  * grid's `rowRules` (a class name of letters, digits, - and _ only; the others are dropped); a map `{className: rule}` is read as the same
  * list. A rule that throws does not hold.
- * @param {(Array<{when: (Function|Object|Array), class: string}>|Object<string, (Function|Object|Array)>)} rules
+ * @param {(Array<{when: (Function|DataRule), class: string}>|Object<string, (Function|DataRule)>)} rules
  * @param {*} value the cell's value (a row rule: the row)
  * @param {Object} row
  * @param {number} index the row's place

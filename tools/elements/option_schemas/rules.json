@@ -76,9 +76,7 @@
   "drishti-board": "a board panel (rows, rowKey, column, card, stages): the Core kind of level 1.3 draws cards in columns and lanes"
  },
  "held": {},
- "below_floor": {
-  "drishti-grid": "the data rules (rowRules, cellRules, spans), the pivot options and the chrome options (sidePanel, statusItems, overlay, rowDrag, charts, editing, detail) are open in GridViewOptions' JSDoc: they move to typedefs at source in step 2"
- },
+ "below_floor": {},
  "event_sources": {
   "drishti-grid": {
    "file": "elements/drishti-grid-view/src/drishti_grid-ui.js",

@@ -2635,9 +2635,9 @@ A class rule map ({className: rule}) as the list form [{when: rule, class: class
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `map` | `Object&lt;string, (Function\|Object\|Array)&gt;` |  |
+| `map` | `Object&lt;string, (Function\|import('./drishti_grid-look.js').DataRule)&gt;` |  |
 
-Returns `Array&lt;{when: (Function\|Object\|Array), class: string}&gt;`.
+Returns `Array&lt;{when: (Function\|import('./drishti_grid-look.js').DataRule), class: string}&gt;`.
 
 ### `renamedColumn(def, quiet)`
 
@@ -3018,7 +3018,7 @@ One class rule written as data: `{field, op, value}` (a row rule names a field; 
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `rule` | `Function\|Object\|Array` |  |
+| `rule` | `(Function\|DataRule)` |  |
 | `cell` | `boolean` | true for a cell rule (the value is the cell's) |
 
 Returns `function(*, Object, number): boolean`.
@@ -3029,7 +3029,7 @@ The class names whose rule holds for a row or a cell. `rules` is a list of `{whe
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `rules` | `(Array&lt;{when: (Function\|Object\|Array), class: string}&gt;\|Object&lt;string, (Function\|Object\|Array)&gt;)` |  |
+| `rules` | `(Array&lt;{when: (Function\|DataRule), class: string}&gt;\|Object&lt;string, (Function\|DataRule)&gt;)` |  |
 | `value` | `*` | the cell's value (a row rule: the row) |
 | `row` | `Object` |  |
 | `index` | `number` | the row's place |
@@ -3093,14 +3093,14 @@ A row as the grid sees it at a display index.
 | `[canAggregate]` | `boolean` | the reader may put it in the values well and combine its figures (default: yes for numbers) |
 | `[group]` | `string` | a heading above several columns |
 | `[showWhen]` | `('open'\|'closed')` | for a column under a group heading: 'open' draws it only while the group is open, 'closed' only while the group is closed (a summary column); without it the column is always drawn. A group holding such a column has an open and close toggle |
-| `[colSpan]` | `(number\|Function\|{when: (Object\|Array\|Function), span: number})` | the columns a cell takes (itself and those after it in its pane, left or centre; the ones it covers are not drawn): a number, a function of the record and its place, or data {when: rule, span: n} |
+| `[colSpan]` | `(number\|Function\|{when: (import('./drishti_grid-look.js').DataRule\|Function), span: number})` | the columns a cell takes (itself and those after it in its pane, left or centre; the ones it covers are not drawn): a number, a function of the record and its place, or data {when: rule, span: n} |
 | `[movable=true]` | `boolean` | false: its heading cannot be dragged (headingDrag) |
 | `[fixedPlace=false]` | `boolean` | the column keeps its place: its heading cannot be dragged, pinned or unpinned, and no other heading can be dropped on the far side of it (headingDrag) |
 | `[fixedPin=false]` | `boolean` | the column keeps its pin (left, right or none) and can only be moved within its own pane (headingDrag) |
 | `[tooltip]` | `(string\|function(*, Object): ?string)` | the words a cell shows on hover or focus (a function of the value and the row), as a tooltip |
 | `[tooltipField]` | `string` | a field of the row whose value is the cell's tooltip |
 | `[headerTooltip]` | `string` | the words the heading shows on hover |
-| `[rowSpan]` | `(number\|Function\|{when: (Object\|Array\|Function), span: number})` | the rows a cell takes (itself and those after it in the same column; the cells it covers are hidden): a number, a function of the record and its place, or data {when: rule, span: n}; the rows keep one height (the lazy part drishti-grid-tools) |
+| `[rowSpan]` | `(number\|Function\|{when: (import('./drishti_grid-look.js').DataRule\|Function), span: number})` | the rows a cell takes (itself and those after it in the same column; the cells it covers are hidden): a number, a function of the record and its place, or data {when: rule, span: n}; the rows keep one height (the lazy part drishti-grid-tools) |
 | `[description]` | `string` | words for the field list |
 | `[role]` | `('field'\|'measure')` | the field pickers' group: a field to group or filter by, or a measure (default: a column with a server measure that cannot group rows is a measure) |
 | `[folder]` | `string` | its display folder in the pickers and the Fields pane (VaR, Contribution, Limits) |
@@ -3109,7 +3109,7 @@ A row as the grid sees it at a display index.
 | `[perCell]` | `boolean` | its figure is computed per cell by the server (VaR, ES): it takes no function |
 | `[unit]` | `string` | money, rate, pct, count: a rate or a percentage is never summed |
 | `[cellClass]` | `(string\|function(*, Object): (string\|string[]))` | classes on a row's cell (letters, digits, - and _ only; others are dropped): a name, or a function of the value and the row |
-| `[cellRules]` | `Array&lt;{when: (Function\|Object\|Array), class: string}&gt;` | classes a cell takes when its rule holds, in order: `when` is a function of the value and the row, or a data rule ({op, value}; {field, op, value} tests another field of the row; a list means all of them, {any: [...]} one of them, {not: rule} the opposite); `class` is the class name |
+| `[cellRules]` | `Array&lt;{when: (Function\|import('./drishti_grid-look.js').DataRule), class: string}&gt;` | classes a cell takes when its rule holds, in order: `when` is a function of the value and the row, or a data rule ({op, value}; {field, op, value} tests another field of the row; a list means all of them, {any: [...]} one of them, {not: rule} the opposite); `class` is the class name |
 | `[cellStyle]` | `(Object\|function(*, Object): Object)` | a row's cell's style, limited to colour, background, font weight and style, text alignment and decoration (anything else is dropped): an object, or a function of the value and the row |
 | `[link]` | `(string\|function(Object): string)` | a leaf's text as a link: an address with {FIELD} replaced by the row's value (encoded), or a function of the row (only http, https, mailto and relative addresses are drawn as links; others stay text); opens in the same page |
 | `[chips]` | `Object&lt;string, string&gt;` | a leaf's text as a chip, its tone by value ({OPEN: 'good', LATE: 'bad'}: good, warn, bad or info) |
@@ -3153,6 +3153,10 @@ A row's update as the grid tells it: the row's id and each changed cell's old an
 | `id` | `string` |  |
 | `cells` | `Object&lt;string, {old: *, value: *, dir: ?string}&gt;` |  |
 
+### `DataRule` : `({field?: string, op: ('eq'\|'ne'\|'gt'\|'ge'\|'lt'\|'le'\|'in'\|'between'\|'empty'\|'filled'), value?: ((string\|number\|boolean\|null)\|Array&lt;(string\|number\|boolean\|null)&gt;)}\|DataRule[]\|{any: DataRule[]}\|{not: DataRule})`
+
+A rule written as data (what compileRule reads): `{field, op, value}` (a row rule names a field; a cell rule leaves it out and tests the cell's own value; in takes a list, between two ends), a list of rules (all must hold), `{any: [rules]}` or `{not: rule}`.
+
 ### `GridOptions` : `Object`
 
 | Name | Type | Meaning |
@@ -3165,7 +3169,7 @@ A row's update as the grid tells it: the row's id and each changed cell's old an
 | `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
 | `[rowHeight]` | `number` | a row height of any size, 16 to 160 px, in place of the density's |
 | `[theme]` | `Object&lt;string, (string\|number)&gt;` | this grid's theme parameters (spacing, headSpacing, fontSize, rowLine, columnLine, stripe, hover, headBackground, accent): each sets one CSS custom property on this grid only; changed with setTheme, no reload |
-| `[rowRules]` | `Array&lt;{when: (Function\|Object\|Array), class: string}&gt;` | classes a leaf row takes when its rule holds, in order: `when` is a function of the row and its place, or a data rule ({field, op, value}, a list for all, {any: [...]}, {not: rule}); a column's cellRules does the same for its cells |
+| `[rowRules]` | `Array&lt;{when: (Function\|import('./drishti_grid-look.js').DataRule), class: string}&gt;` | classes a leaf row takes when its rule holds, in order: `when` is a function of the row and its place, or a data rule ({field, op, value}, a list for all, {any: [...]}, {not: rule}); a column's cellRules does the same for its cells |
 | `[serverPivot]` | `function({view: Object}, AbortSignal, Object[]): Promise&lt;Object&gt;` | asks a server pivot (the body of the host's pivot query; the third argument: the rows in the page, for an inline pivot); needed for a pivot of server-side rows, for the non-additive totals of a local pivot, and for every pivot when clientAggregation is false |
 | `[clientAggregation=true]` | `boolean` | false: the browser computes no figure (a server's policy): group figures and every pivot are the server's |
 | `[explain]` | `function(Object): Promise&lt;*&gt;` | the Explain hook: given a cell's context, the explanation (a layout shows it) |

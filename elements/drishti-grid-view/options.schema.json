@@ -1703,7 +1703,6 @@
    ]
   },
   "DataRule": {
-   "description": "a rule written as data (drishti-grid-model compileRule): {field, op, value} (a cell rule leaves field out and tests its own value), a list (all hold), {any: [rules]} or {not: rule}",
    "anyOf": [
     {
      "type": "object",
@@ -1728,20 +1727,39 @@
       "value": {
        "anyOf": [
         {
-         "$ref": "#/$defs/Scalar"
+         "type": "string"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
         },
         {
          "type": "array",
          "items": {
-          "$ref": "#/$defs/Scalar"
+          "anyOf": [
+           {
+            "type": "string"
+           },
+           {
+            "type": "number"
+           },
+           {
+            "type": "boolean"
+           },
+           {
+            "type": "null"
+           }
+          ]
          }
         }
        ]
       }
      },
-     "required": [
-      "op"
-     ],
      "additionalProperties": false
     },
     {
@@ -1760,9 +1778,6 @@
        }
       }
      },
-     "required": [
-      "any"
-     ],
      "additionalProperties": false
     },
     {
@@ -1772,12 +1787,10 @@
        "$ref": "#/$defs/DataRule"
       }
      },
-     "required": [
-      "not"
-     ],
      "additionalProperties": false
     }
-   ]
+   ],
+   "description": "A rule written as data (what compileRule reads): `{field, op, value}` (a row rule names a field; a cell rule leaves it out and tests the cell's own value; in takes a list, between two ends), a list of rules (all must hold), `{any: [rules]}` or `{not: rule}`."
   },
   "Datasource": {
    "x-code": "hooks",
