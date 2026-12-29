@@ -14,8 +14,8 @@
 """drishti-inputs-more in a real browser, against the inputs harness (its "More controls" card) under the strict CSP: the number input's
 spin button (keys, typed figures, bounds, words for a screen reader), the slider and the range slider (keys, the track, thumbs that never
 cross), the masked input (marks put in, Backspace over a mark, an incomplete value in words), the tags input (separators, duplicates, the
-tags by keyboard), the form association (a native form submits, refuses, resets them), the accordion and the wizard by keyboard, and the
-card at phone width."""
+tags by keyboard), the form association (a native form submits, refuses, resets them), the accordion and the wizard by keyboard, the
+slider on a right-to-left page, and the card at phone width."""
 import pytest
 
 from test_elements_inputs_browser import run, h
@@ -210,6 +210,22 @@ def test_the_more_controls_fit_a_phone(browsers):
                                  ".filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1).map((e) => e.className).slice(0, 5); }")
         assert over == []
     run(browsers, body, width=390, height=844)
+
+
+def test_the_more_controls_mirror_right_to_left(browsers):
+    async def body(pg):
+        await pg.evaluate("() => document.documentElement.setAttribute('dir', 'rtl')")
+        await h(pg, "window.__harness.slider.setValue(95)")
+        t = "#hx-slider .di-slider-thumb"
+        await pg.focus(t)
+        await pg.keyboard.press("ArrowLeft")
+        assert await pg.get_attribute(t, "aria-valuenow") == "95.1"                               # the track runs from the right: Left moves on
+        await pg.keyboard.press("ArrowRight")
+        assert await pg.get_attribute(t, "aria-valuenow") == "95"
+        lo, hi = (await pg.evaluate("() => Array.from(document.querySelectorAll('#hx-range2 .di-slider-thumb')).map((e) => e.getBoundingClientRect().left)"))[:2]
+        assert hi < lo, (lo, hi)                                                                  # the high thumb is the one further left
+        assert await h(pg, "document.documentElement.scrollWidth <= window.innerWidth + 1")
+    run(browsers, body)
 
 
 def test_the_everyday_inputs_are_submitted_checked_and_reset_by_a_native_form(browsers):

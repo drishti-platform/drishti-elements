@@ -42,8 +42,3 @@ Designed but **not built**. Nothing here is in the release; what is built is in 
 The idea of writing a few lines of Sutra to get a live, terminal-grade screen belongs to the Sutra language and is in Drishti Rachana's
 roadmap.
 
-## Inputs: one way per job
-
-- **The what-if controls on the shared slider and number input.** `WhatIf` (drishti-inputs-filters) draws its own range inputs and
-  stepper, and its private fit to a step repeats `fitNumber` (drishti-inputs-more). It moves onto `Slider` and `NumberInput` when
-  drishti-inputs-more becomes stable.

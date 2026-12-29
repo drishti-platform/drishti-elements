@@ -116,8 +116,18 @@ One release carries the legal and contract work, the proof, the kits, the compon
   multi-select, combobox, switch, tree picker, date, date range, time and date-and-time pickers are submitted under their name, reset,
   checked for validity (required, or the input's own refusal in words) and turned off by a disabled fieldset, like the form's own
   fields. A list is one entry per item, a range is `from/to`, a switch that is on is `on`.
-- The six are the new library `drishti-inputs-more` (a preview until one minor release passes with no interface change and green browser and axe runs), with gallery examples, Hindi words for their labels (machine-prepared) and
-  keyboard tests.
+- The six are the new library `drishti-inputs-more`, stable from this first release as decided for 5.0.0: its browser, accessibility (axe),
+  right-to-left and phone tests are in the stable tier's gate (`docs/POLICY.md`), which fails when one is missing; a stable library now
+  requires no preview library. With gallery examples, Hindi words for their labels (machine-prepared) and keyboard tests.
+- **The what-if controls use the shared slider and number input.** `WhatIf` (drishti-inputs-filters) draws drishti-inputs-more's `Slider` for
+  the slider and the range, and its `NumberInput` for the stepper, in place of controls of its own; its options, methods and events are as
+  they were, and `focus()` is new. What a person sees and can do differs: a range's two thumbs are on one track and never cross; the slider
+  takes a press or a drag on the track and mirrors on a right-to-left page; the stepper has a field to type a figure in (1.5m, 300k) between
+  minus and plus, and its value stays written above with `format`; the slider writes its value with `format` beside its label. A value is fitted
+  by `fitNumber` (no binary drift: 0.1 + 0.2 is 0.3), the starting value too; when `max` is not on the step counted from `min`, the largest
+  value is the last step under it (as a native range input does), and a range set with its ends the wrong way round is put in order.
+  drishti-inputs-filters now requires drishti-inputs-more: the loader and the packs bring it; a page that lists the bundles by hand loads
+  `drishti_inputs_more.js` (and its sheet) before `drishti_inputs_filters.js`, as the harness pages now do.
 
 ## 4.2.1 (unreleased)
 

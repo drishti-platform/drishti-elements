@@ -2,7 +2,7 @@
   "name": "drishti-inputs-more",
   "title": "More controls: a number input with a stepper, a slider of one value or a range, a masked text input, a tags input (the four form-associated), an accordion and a wizard",
   "summary": "Number input, slider, masked text, tags input, accordion and wizard",
-  "stability": "preview",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",

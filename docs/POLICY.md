@@ -40,8 +40,10 @@ the [reference](API.md), in [LIBRARIES.md](LIBRARIES.md) and in the release's `d
 | `preview` | Ready to use, still settling. It may change in a minor release; the CHANGELOG says what changed. Pin an exact version. |
 | `internal` | Loaded by another library, not for an application to name. It may change or go in any release. |
 
-**From preview to stable.** A preview library becomes stable after one minor release in which its interface did not change and its browser
-and accessibility (axe) tests ran green; the CHANGELOG of that release says so. `drishti-inputs-more` is preview on this rule.
+**From preview to stable.** A preview library becomes stable after one minor release in which its interface did not change and its browser,
+accessibility (axe), right-to-left and phone tests ran green; the CHANGELOG of that release says so. A library made stable names those four
+tests in the stable tier's gate (`tests/test_elements_policy.py`), which fails when one is missing, and a stable library requires no preview
+library. `drishti-inputs-more` and `drishti-kits` are stable from their first release, 5.0.0, on that gate.
 
 Not part of the interface in any tier: names that start with `_` or are marked private, the DOM a component draws and its class names (except
 the parts documented in [WEB_COMPONENTS.md](WEB_COMPONENTS.md)), the layout of `src/` below a library's entry, the text of messages, and the
