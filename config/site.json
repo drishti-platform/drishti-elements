@@ -1,0 +1,4 @@
+{
+  "about": "The docs site (tools/docs/render_site.py). domain: the product domain the site is served at, written to CNAME and to each page's canonical address; empty until the domain is chosen (the site is then served at the repository's own pages address).",
+  "domain": ""
+}
