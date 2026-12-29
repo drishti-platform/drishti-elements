@@ -34,158 +34,260 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 
 ## Step 1: Column vectors and kernels
 
-A table held by column: numbers as a typed array, words as one code per row into the list of distinct words. A filter is a bitmap (a word column is tested once per distinct word, not once per row) and a sort is an index over one typed key per column; the data is never moved. The page shows what each column holds and what a filter and a sort found.
+A table held by column: numbers as a typed array, words as one code per row into the list of distinct words. A filter is a bitmap and a sort is an index over one typed key per column; the data is never moved.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples).
 
-### 100,000 rows, the Rates desk
+### Filter and sort 100,000 rows
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=0).
-
-```js
-import { ColumnTable, columnBits, sortKeyOf, sortIndex } from '/elements/drishti-data-core/src/drishti_index.js';
-
-const table = ColumnTable.fromRows(rows);        // or ColumnTable.fromFrame(frame) for an Arrow frame
-const bits = columnBits(table.vector('desk'), (v) => v === 'Rates');
-const kept = bits.toIndex();                     // the numbers of the rows that pass
-const keys = sortKeyOf(table.vector('mtm'), (a, b) => a - b);
-const order = sortIndex(kept.slice(), [keys], [-1]);   // the rows, largest first; the data is not moved
-```
-
-### A million rows
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=1). It differs from the first by `rows` = `"1000000"`, `desk` = `"FX"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=0). columnBits makes the bitmap, sortIndex the order.
 
 ```js
-import { ColumnTable, columnBits, sortKeyOf, sortIndex } from '/elements/drishti-data-core/src/drishti_index.js';
-
-const table = ColumnTable.fromRows(rows);        // or ColumnTable.fromFrame(frame) for an Arrow frame
-const bits = columnBits(table.vector('desk'), (v) => v === 'FX');
-const kept = bits.toIndex();                     // the numbers of the rows that pass
-const keys = sortKeyOf(table.vector('mtm'), (a, b) => a - b);
-const order = sortIndex(kept.slice(), [keys], [-1]);   // the rows, largest first; the data is not moved
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.tradeRows: 100,000 synthetic trades as objects (your rows)
+Drishti.elements.load('drishti-data-core').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const box = host.appendChild(document.createElement('div'));
+    const ready = Drishti.elements.kernel.load('drishti-data-core').then(() => {
+      const D = Drishti.elements.data_core;
+      const table = D.ColumnTable.fromRows(data.tradeRows);
+      const bits = D.columnBits(table.vector('desk'), (v) => v === 'Rates');
+      const kept = bits.toIndex();
+      const keys = D.sortKeyOf(table.vector('mtm'), (a, b) => a - b);
+      const order = D.sortIndex(kept.slice(), [keys], [-1]);
+      const say = (text) => { box.appendChild(document.createElement('p')).textContent = text; };
+      say(table.length.toLocaleString('en') + ' rows held by column, ' + Math.round(table.bytes() / 1024) + ' KB.');
+      table.names.forEach((name) => { const v = table.vector(name); say(name + ': ' + v.kind + ', ' + Math.round(v.bytes() / 1024) + ' KB'); });
+      say('desk = Rates keeps ' + kept.length.toLocaleString('en') + ' rows.');
+      say('Largest MTM first: ' + table.value('id', order[0]) + ' (' + table.value('mtm', order[0]) + ').');
+    });
+    return { ready, destroy: () => { box.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Step 2: Data sources
 
-One data-source contract the grid and the chart share: rows in memory, REST pages, server-side rows, Arrow and live; here a memory source paged into a grid as a server would.
+One data-source contract the grid and the chart share: rows in memory, REST pages, server-side rows, Arrow and live. Here a memory source pages rows into a grid as a server would.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=examples).
 
 ### 20,000 rows from a memory source
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=examples&ex=0). The grid asks for blocks of 100; delay stands for the server.
 
 ```js
-import { memorySource } from '/elements/drishti-data-core/src/drishti_index.js';
-import { Grid } from '/elements/drishti-grid-view/src/drishti_index.js';
-
-const datasource = memorySource(rows, { delay: 30 });   // or restSource(url), serverSideSource(url), arrowSource(url)
-new Grid(document.getElementById('grid'), { columns, datasource, getRowId, blockSize: 100 });
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.sourceRows: 20,000 synthetic positions (your rows)
+Drishti.elements.load('drishti-data-core').then(() => {
+  const host = document.getElementById('example');
+  const options = { delay: 30 };
+  const create = function (host, data, options) {
+    const grid = host.appendChild(document.createElement('drishti-grid'));
+    grid.style.height = '400px';
+    let gone = false;
+    const ready = Drishti.elements.load(['drishti-data-core', 'drishti-grid-view']).then(() => {
+      if (gone) { return; }
+      grid.options = { columns: [{ field: 'id', header: 'Trade', width: 120 }, { field: 'desk', header: 'Desk', width: 120 }, { field: 'mtm', header: 'MTM', type: 'number', width: 120 }],
+        datasource: Drishti.elements.data_core.memorySource(data.sourceRows, { delay: options.delay }), getRowId: (r) => r.id, title: 'Trades', blockSize: 100 };
+    });
+    return { ready, destroy: () => { gone = true; if (grid.grid) { grid.grid.destroy(); } grid.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
 ## Step 3: Frames (Arrow and JSON)
 
-A frame: typed columns (numbers as Float64Array), rows as views over them, from Arrow (Flight over HTTP where offered) or JSON; toGrid() gives a grid its columns and rows.
+A frame holds typed columns, with rows as views over them, from Arrow or JSON; toGrid() gives a grid its columns and rows.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=examples).
 
 ### A JSON answer as a frame and a grid
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=examples&ex=0). fromJson(answer).toGrid({ id }) feeds the grid.
 
 ```js
-import { ArrowClient, fromJson } from '/elements/drishti-data-core/src/drishti_index.js';
-
-const frame = await new ArrowClient({}).read({ url: '/api/v1/rows.arrow' });   // or fromJson(answer)
-const { columns, rows, getRowId } = frame.toGrid({ id: 'ID' });
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.answer: a JSON answer of columns and rows, synthetic (your server's answer)
+Drishti.elements.load('drishti-data-core').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const note = host.appendChild(document.createElement('p'));
+    const grid = host.appendChild(document.createElement('drishti-grid'));
+    grid.style.height = '360px';
+    let gone = false;
+    const ready = Drishti.elements.load(['drishti-data-core', 'drishti-grid-view']).then(() => {
+      if (gone) { return; }
+      const frame = Drishti.elements.data_core.fromJson(data.answer);
+      const parts = frame.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
+      note.textContent = frame.length + ' rows: ' + frame.fields().map((f) => f.name + ' ' + f.type).join(', ');
+      grid.options = { columns: parts.columns, rows: parts.rows, getRowId: parts.getRowId, title: 'From a frame', checkboxes: false };
+    });
+    return { ready, destroy: () => { gone = true; if (grid.grid) { grid.grid.destroy(); } grid.remove(); note.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Step 4: Data Protocol source
 
-A table of a Rachana Data Protocol host read into the grid: sort and filter go out as a filter tree, never text; a column the reader may not see is the restricted chip with the host's words, and a sort on it is refused in words; each answer's notices show once above the grid; a reading as of a date says it is historical.
+A table of a Rachana Data Protocol host read into the grid. Sort and filter go out as a filter tree, never text; a column the reader may not see is the restricted chip with the host's words; notices show above the grid.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples).
 
-### Now
+### Read now
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=0). fetch stands for your host.
 
 ```js
-import { rdpSource } from '/elements/drishti-data-rdp/src/drishti_index.js';
-import { noticeSlot } from '/elements/drishti-values/src/drishti_index.js';
-
-const notices = noticeSlot(document, []);
-const source = rdpSource({
-  base: '/rdp', table: 'positions',
-  onNotices: (list) => notices.set(list)   // scope facts, once each
+<div id="example" style="height: 460px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.standInFetch: a function that answers as a Data Protocol host over 5,000 synthetic rows (your server)
+Drishti.elements.load('drishti-data-rdp').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host, data, options) {
+    const notices = host.appendChild(document.createElement('div'));
+    const grid = host.appendChild(document.createElement('drishti-grid'));
+    grid.style.height = '400px';
+    let gone = false;
+    const ready = Drishti.elements.load(['drishti-data-rdp', 'drishti-grid-view']).then(() => {
+      if (gone) { return null; }
+      const slot = Drishti.elements.values.noticeSlot(document, []);
+      notices.appendChild(slot.el);
+      const source = Drishti.elements.data_rdp.rdpSource({ base: '/rdp', table: 'positions', fetch: data.standInFetch, asOf: options.asOf, onNotices: (list) => slot.set(list) });
+      grid.options = { datasource: source, getRowId: (r) => r.id, title: 'Positions (Data Protocol)', blockSize: 100, checkboxes: false,
+        columns: [{ field: 'id', header: 'Trade', flex: 1 }, { field: 'desk', header: 'Desk', width: 110 }, { field: 'pnl', header: 'P&L', type: 'number', width: 110 }, { field: 'limit', header: 'Limit', type: 'number', width: 110, restricted: 'role' }] };
+      return source.schema().then(() => source.getRows({ startRow: 0, endRow: 1 }));
+    });
+    return { ready, destroy: () => { gone = true; if (grid.grid) { grid.grid.destroy(); } grid.remove(); notices.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-grid.options = {
-  datasource: source,                       // sort, filter, offset windows go to the host
-  getRowId: (r) => r.id,
-  columns: [{ field: 'id', flex: 1 }, { field: 'pnl', type: 'number' },
-    { field: 'limit', type: 'number', restricted: 'role' }]   // the host's reason words are registered from its base document
-};
+</script>
 ```
 
-### As of a date
+### Read as of a date
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=1). It differs from the first by `asOf` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-source&tab=examples&ex=1). asOf makes a historical reading: no live changes, no writes.
 
 ```js
-import { rdpSource } from '/elements/drishti-data-rdp/src/drishti_index.js';
-import { noticeSlot } from '/elements/drishti-values/src/drishti_index.js';
-
-const notices = noticeSlot(document, []);
-const source = rdpSource({
-  base: '/rdp', table: 'positions',
-  asOf: '2026-11-01',          // a historical reading
-  onNotices: (list) => notices.set(list)   // scope facts, once each
+<div id="example" style="height: 460px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.standInFetch: a function that answers as a Data Protocol host over 5,000 synthetic rows (your server)
+Drishti.elements.load('drishti-data-rdp').then(() => {
+  const host = document.getElementById('example');
+  const options = { asOf: '2026-11-01' };
+  const create = function (host, data, options) {
+    const notices = host.appendChild(document.createElement('div'));
+    const grid = host.appendChild(document.createElement('drishti-grid'));
+    grid.style.height = '400px';
+    let gone = false;
+    const ready = Drishti.elements.load(['drishti-data-rdp', 'drishti-grid-view']).then(() => {
+      if (gone) { return null; }
+      const slot = Drishti.elements.values.noticeSlot(document, []);
+      notices.appendChild(slot.el);
+      const source = Drishti.elements.data_rdp.rdpSource({ base: '/rdp', table: 'positions', fetch: data.standInFetch, asOf: options.asOf, onNotices: (list) => slot.set(list) });
+      grid.options = { datasource: source, getRowId: (r) => r.id, title: 'Positions (Data Protocol)', blockSize: 100, checkboxes: false,
+        columns: [{ field: 'id', header: 'Trade', flex: 1 }, { field: 'desk', header: 'Desk', width: 110 }, { field: 'pnl', header: 'P&L', type: 'number', width: 110 }, { field: 'limit', header: 'Limit', type: 'number', width: 110, restricted: 'role' }] };
+      return source.schema().then(() => source.getRows({ startRow: 0, endRow: 1 }));
+    });
+    return { ready, destroy: () => { gone = true; if (grid.grid) { grid.grid.destroy(); } grid.remove(); notices.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-grid.options = {
-  datasource: source,                       // sort, filter, offset windows go to the host
-  getRowId: (r) => r.id,
-  columns: [{ field: 'id', flex: 1 }, { field: 'pnl', type: 'number' },
-    { field: 'limit', type: 'number', restricted: 'role' }]   // the host's reason words are registered from its base document
-};
+</script>
 ```
 
 ## Step 5: Data Protocol graph
 
-A graph read through the protocol: the heaviest edges by sample, then their nodes by id; the caption says how many edges the host did not send (its number, never counted here); Expand around reads one node's neighbourhood by around.
+A graph read through the protocol: the heaviest edges by sample, then their nodes by id. The caption says how many edges the host did not send, and Expand around reads one node's neighbourhood.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples).
 
 ### The 120 heaviest edges
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=0). top is how many edges to ask for.
 
 ```js
-import { rdpGraph } from '/elements/drishti-data-rdp/src/drishti_index.js';
-
-const net = rdpGraph({ base: '/rdp', name: 'net' });   // net.nodes and net.edges
-const { nodes, edges, hidden } = await net.load({ top: 120, by: 'w' });
-graph.options = {
-  data: { nodes, edges },
-  caption: { hidden },                          // the host's own count of the edges it did not send
-  expand: (n) => net.expand({ id: n.id, top: 40, by: 'w' })   // Expand around
-};
+<div id="example" style="height: 480px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.graphFetch: a function that answers as a graph host: 400 synthetic accounts and about 1,100 weighted edges
+Drishti.elements.load('drishti-data-rdp').then(() => {
+  const host = document.getElementById('example');
+  const options = { top: 120 };
+  const create = function (host, data, options) {
+    const el = host.appendChild(document.createElement('drishti-graph'));
+    el.setAttribute('density', 'compact');
+    let gone = false;
+    const ready = Drishti.elements.load(['drishti-data-rdp', 'drishti-graph']).then(() => {
+      const net = Drishti.elements.data_rdp.rdpGraph({ base: '/rdp', name: 'net', fetch: data.graphFetch });
+      return net.load({ top: options.top, by: 'w' }).then((r) => {
+        if (gone) { return; }
+        el.options = { data: { directed: true, nodes: r.nodes, edges: r.edges }, title: 'Accounts (a sampled picture)', height: 440, caption: { hidden: r.hidden },
+          edgeTypes: { flagged: { label: 'Flagged', tone: 'bad', line: 'dashed', end: 'cross' }, ok: { label: 'Settled', line: 'solid' } },
+          expand: (n) => net.expand({ id: n.id, top: 40, by: 'w' }) };
+      });
+    });
+    return { ready, destroy: () => { gone = true; el.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
 ### The 240 heaviest
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=1). It differs from the first by `top` = `"240"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=rdp-graph&tab=examples&ex=1). The same host, more edges.
 
 ```js
-import { rdpGraph } from '/elements/drishti-data-rdp/src/drishti_index.js';
-
-const net = rdpGraph({ base: '/rdp', name: 'net' });   // net.nodes and net.edges
-const { nodes, edges, hidden } = await net.load({ top: 240, by: 'w' });
-graph.options = {
-  data: { nodes, edges },
-  caption: { hidden },                          // the host's own count of the edges it did not send
-  expand: (n) => net.expand({ id: n.id, top: 40, by: 'w' })   // Expand around
-};
+<div id="example" style="height: 480px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.graphFetch: a function that answers as a graph host: 400 synthetic accounts and about 1,100 weighted edges
+Drishti.elements.load('drishti-data-rdp').then(() => {
+  const host = document.getElementById('example');
+  const options = { top: 240 };
+  const create = function (host, data, options) {
+    const el = host.appendChild(document.createElement('drishti-graph'));
+    el.setAttribute('density', 'compact');
+    let gone = false;
+    const ready = Drishti.elements.load(['drishti-data-rdp', 'drishti-graph']).then(() => {
+      const net = Drishti.elements.data_rdp.rdpGraph({ base: '/rdp', name: 'net', fetch: data.graphFetch });
+      return net.load({ top: options.top, by: 'w' }).then((r) => {
+        if (gone) { return; }
+        el.options = { data: { directed: true, nodes: r.nodes, edges: r.edges }, title: 'Accounts (a sampled picture)', height: 440, caption: { hidden: r.hidden },
+          edgeTypes: { flagged: { label: 'Flagged', tone: 'bad', line: 'dashed', end: 'cross' }, ok: { label: 'Settled', line: 'solid' } },
+          expand: (n) => net.expand({ id: n.id, top: 40, by: 'w' }) };
+      });
+    });
+    return { ready, destroy: () => { gone = true; el.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
 ## Where to go on

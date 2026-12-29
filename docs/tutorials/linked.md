@@ -32,158 +32,320 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 </script>
 ```
 
-## Step 1: A linked page: marks and the time strip
+## Step 1: A linked page: marks and brushes
 
-One page of a line, bars and a table over one coordinator. A brush on any panel is a filter on the others: each is asked again for its figures (here by a function that stands for the server), and the answers' marks are drawn as pills with popovers: a table that shows only the first rows says so, a line says it was thinned. The time strip (Live \| Paused \| Date) sets the whole page's as-of; it starts on a past date here (the amber state), so Live is one click.
+A line, bars and a table over one coordinator. A brush on any panel filters the others: each is asked again for its figures, and the answers' marks are drawn as pills: a table showing only the first rows says so, a line says it was thinned.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples).
 
-### Marks and the time strip
+### Marks on the answers
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=0).
-
-```js
-import { PageFrame, LinkCoordinator, PageClock, linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-import { paint } from '/elements/drishti-views-core/src/drishti_index.js';
-
-const frame = new PageFrame().declare('trades', { key: ['id'] });
-frame.ingest('trades', {}, { table: ColumnTable.fromRows(rows) });
-const co = new LinkCoordinator({ frame, debounce: 20 });
-const painter = linkedPainter({
-  coordinator: co,
-  ask: (panel) => (req) => fetchFigures(panel.id, req)   // the server answers: count, marks, asOf
-});
-const page = paint(el, view, { linked: painter });
-// a pick on the bars: the table and the line are asked again, with the brush as a filter tree
-// the time strip: new PageClock({ bus }) beside asOfControl(document, { strip: true })
-```
-
-### Just the figures
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=1). It differs from the first by `marks` = `false`, `clock` = `false`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=0). ask returns the count and marks of each panel.
 
 ```js
-import { PageFrame, LinkCoordinator, PageClock, linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-import { paint } from '/elements/drishti-views-core/src/drishti_index.js';
-
-const frame = new PageFrame().declare('trades', { key: ['id'] });
-frame.ingest('trades', {}, { table: ColumnTable.fromRows(rows) });
-const co = new LinkCoordinator({ frame, debounce: 20 });
-const painter = linkedPainter({
-  coordinator: co,
-  ask: (panel) => (req) => fetchFigures(panel.id, req)   // the server answers: count, marks, asOf
+<div id="example" style="height: 760px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.linkedRows: 48 synthetic trades: id, country, week, amount (your rows)
+//   data.linkedView: a page of a line, bars and a table as a ViewModel (your server's view)
+//   data.askOf: a stand-in for your server's figures of a panel, with marks on a long table and a thinned line
+Drishti.elements.load('drishti-linked').then(() => {
+  const host = document.getElementById('example');
+  const options = { brush: true, chips: true };
+  const create = function (host, data, options) {
+    const E = Drishti.elements;
+    const L = E.linked;
+    const askOf = data.askOf || data.askQuality;
+    const frame = new L.PageFrame().declare('trades', { key: ['id'] });
+    const box = host.appendChild(document.createElement('div'));
+    let handle = null;
+    let painter = null;
+    let gone = false;
+    const ready = E.kernel.load(['drishti-data-core', 'drishti-views-core', 'drishti-linked-brush', 'drishti-linked-chips']).then(() => {
+      if (gone) { return null; }
+      frame.ingest('trades', {}, { table: E.data_core.ColumnTable.fromRows(data.linkedRows) });
+      const coordinator = new L.LinkCoordinator({ frame, debounce: 20 });
+      painter = L.linkedPainter({ coordinator, announce: E.kernel.announce, brush: options.brush, strip: options.chips ? undefined : false, ask: askOf });
+      handle = E.views_core.paint(box, data.linkedView, { density: 'compact', linked: painter, validate: 'off' });
+      return handle.ready;
+    });
+    return { ready, destroy: () => { gone = true; if (painter) { painter.dispose(); } if (handle) { handle.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-const page = paint(el, view, { linked: painter });
-// a pick on the bars: the table and the line are asked again, with the brush as a filter tree
-// the time strip: new PageClock({ bus }) beside asOfControl(document, { strip: true })
+</script>
 ```
 
-### Data quality: held data and failed checks
+### Held data and failed checks
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=2). It differs from the first by `quality` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-page&tab=examples&ex=1). quality marks show what is held or failed.
 
 ```js
-import { PageFrame, LinkCoordinator, PageClock, linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-import { paint } from '/elements/drishti-views-core/src/drishti_index.js';
-
-const frame = new PageFrame().declare('trades', { key: ['id'] });
-frame.ingest('trades', {}, { table: ColumnTable.fromRows(rows) });
-const co = new LinkCoordinator({ frame, debounce: 20 });
-const painter = linkedPainter({
-  coordinator: co,
-  ask: (panel) => (req) => fetchFigures(panel.id, req)   // the server answers: count, marks, asOf
+<div id="example" style="height: 760px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.linkedRows: 48 synthetic trades: id, country, week, amount (your rows)
+//   data.linkedView: a page of a line, bars and a table as a ViewModel (your server's view)
+//   data.askQuality: the same with a data-quality summary: the table held, the bars failed
+Drishti.elements.load('drishti-linked').then(() => {
+  const host = document.getElementById('example');
+  const options = { brush: true, chips: true };
+  const create = function (host, data, options) {
+    const E = Drishti.elements;
+    const L = E.linked;
+    const askOf = data.askOf || data.askQuality;
+    const frame = new L.PageFrame().declare('trades', { key: ['id'] });
+    const box = host.appendChild(document.createElement('div'));
+    let handle = null;
+    let painter = null;
+    let gone = false;
+    const ready = E.kernel.load(['drishti-data-core', 'drishti-views-core', 'drishti-linked-brush', 'drishti-linked-chips']).then(() => {
+      if (gone) { return null; }
+      frame.ingest('trades', {}, { table: E.data_core.ColumnTable.fromRows(data.linkedRows) });
+      const coordinator = new L.LinkCoordinator({ frame, debounce: 20 });
+      painter = L.linkedPainter({ coordinator, announce: E.kernel.announce, brush: options.brush, strip: options.chips ? undefined : false, ask: askOf });
+      handle = E.views_core.paint(box, data.linkedView, { density: 'compact', linked: painter, validate: 'off' });
+      return handle.ready;
+    });
+    return { ready, destroy: () => { gone = true; if (painter) { painter.dispose(); } if (handle) { handle.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-const page = paint(el, view, { linked: painter });
-// a pick on the bars: the table and the line are asked again, with the brush as a filter tree
-// the time strip: new PageClock({ bus }) beside asOfControl(document, { strip: true })
+</script>
 ```
 
-## Step 2: Brushing: a range, a pick, the badges
+## Step 2: Brushing: a range and a pick
 
-Drag a range on the line, click or press Space on a bar or a table row to pick it: the picked mark carries a bar and the rest dim, the other panels say "Filtered by Week W3 to W6" and the panel that holds the brush says "Picked". The keyboard does all of it (arrows, Shift+arrows, Space, Esc); on a touch screen a tap picks and a long press starts a range.
+Drag a range on the line, or click or press Space on a bar or a row to pick it. The keyboard does all of it: arrows, Shift and arrows, Space, Escape.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples).
 
-### Brush on
+### Brush a range or pick a bar
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=0). interact on a panel says it can be brushed.
 
 ```js
-import { linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-
-// the brush part is loaded by the painter when a panel says interact
-const painter = linkedPainter({ coordinator: co, brush: true, ask });
-// a panel that can be brushed says so in its Sutra: interact: { as: filter, brush: x, by: week }
+<div id="example" style="height: 760px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.linkedRows: 48 synthetic trades: id, country, week, amount (your rows)
+//   data.linkedView: a page of a line, bars and a table as a ViewModel (your server's view)
+//   data.askOf: a stand-in for your server's figures of a panel, with marks on a long table and a thinned line
+Drishti.elements.load('drishti-linked').then(() => {
+  const host = document.getElementById('example');
+  const options = { brush: true, chips: true };
+  const create = function (host, data, options) {
+    const E = Drishti.elements;
+    const L = E.linked;
+    const askOf = data.askOf || data.askQuality;
+    const frame = new L.PageFrame().declare('trades', { key: ['id'] });
+    const box = host.appendChild(document.createElement('div'));
+    let handle = null;
+    let painter = null;
+    let gone = false;
+    const ready = E.kernel.load(['drishti-data-core', 'drishti-views-core', 'drishti-linked-brush', 'drishti-linked-chips']).then(() => {
+      if (gone) { return null; }
+      frame.ingest('trades', {}, { table: E.data_core.ColumnTable.fromRows(data.linkedRows) });
+      const coordinator = new L.LinkCoordinator({ frame, debounce: 20 });
+      painter = L.linkedPainter({ coordinator, announce: E.kernel.announce, brush: options.brush, strip: options.chips ? undefined : false, ask: askOf });
+      handle = E.views_core.paint(box, data.linkedView, { density: 'compact', linked: painter, validate: 'off' });
+      return handle.ready;
+    });
+    return { ready, destroy: () => { gone = true; if (painter) { painter.dispose(); } if (handle) { handle.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-### Brush off
+### Brushing off
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=1). It differs from the first by `brush` = `false`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-brush&tab=examples&ex=1). brush: false shows only the others' filters.
 
 ```js
-import { linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-
-// the brush part is loaded by the painter when a panel says interact
-const painter = linkedPainter({ coordinator: co, brush: true, ask });
-// a panel that can be brushed says so in its Sutra: interact: { as: filter, brush: x, by: week }
+<div id="example" style="height: 760px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.linkedRows: 48 synthetic trades: id, country, week, amount (your rows)
+//   data.linkedView: a page of a line, bars and a table as a ViewModel (your server's view)
+//   data.askOf: a stand-in for your server's figures of a panel, with marks on a long table and a thinned line
+Drishti.elements.load('drishti-linked').then(() => {
+  const host = document.getElementById('example');
+  const options = { brush: false, chips: true };
+  const create = function (host, data, options) {
+    const E = Drishti.elements;
+    const L = E.linked;
+    const askOf = data.askOf || data.askQuality;
+    const frame = new L.PageFrame().declare('trades', { key: ['id'] });
+    const box = host.appendChild(document.createElement('div'));
+    let handle = null;
+    let painter = null;
+    let gone = false;
+    const ready = E.kernel.load(['drishti-data-core', 'drishti-views-core', 'drishti-linked-brush', 'drishti-linked-chips']).then(() => {
+      if (gone) { return null; }
+      frame.ingest('trades', {}, { table: E.data_core.ColumnTable.fromRows(data.linkedRows) });
+      const coordinator = new L.LinkCoordinator({ frame, debounce: 20 });
+      painter = L.linkedPainter({ coordinator, announce: E.kernel.announce, brush: options.brush, strip: options.chips ? undefined : false, ask: askOf });
+      handle = E.views_core.paint(box, data.linkedView, { density: 'compact', linked: painter, validate: 'off' });
+      return handle.ready;
+    });
+    return { ready, destroy: () => { gone = true; if (painter) { painter.dispose(); } if (handle) { handle.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
 ## Step 3: The chip strip
 
-The brushes of the page as one fixed row of chips: each says its mode (a filter or a highlight) as a glyph and a word, names the panel it came from and its menu says where it does not apply. A long row ends in "+N more", never wraps. Delete removes a chip, undo and redo walk the history.
+The brushes of the page as one row of chips, each saying its mode and the panel it came from. Delete removes one; undo and redo walk the history.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples).
 
-### A crowded strip
+### The strip of brushes
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=0).
-
-```js
-import { linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-
-const painter = linkedPainter({ coordinator: co, strip: { host: document.getElementById('chips') }, labels: (field) => labelOf(field), ask });
-```
-
-### A few chips
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=1). It differs from the first by `crowd` = `"0"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=0). strip: false leaves it out.
 
 ```js
-import { linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';
-
-const painter = linkedPainter({ coordinator: co, strip: { host: document.getElementById('chips') }, labels: (field) => labelOf(field), ask });
+<div id="example" style="height: 760px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.linkedRows: 48 synthetic trades: id, country, week, amount (your rows)
+//   data.linkedView: a page of a line, bars and a table as a ViewModel (your server's view)
+//   data.askOf: a stand-in for your server's figures of a panel, with marks on a long table and a thinned line
+Drishti.elements.load('drishti-linked').then(() => {
+  const host = document.getElementById('example');
+  const options = { brush: true, chips: true };
+  const create = function (host, data, options) {
+    const E = Drishti.elements;
+    const L = E.linked;
+    const askOf = data.askOf || data.askQuality;
+    const frame = new L.PageFrame().declare('trades', { key: ['id'] });
+    const box = host.appendChild(document.createElement('div'));
+    let handle = null;
+    let painter = null;
+    let gone = false;
+    const ready = E.kernel.load(['drishti-data-core', 'drishti-views-core', 'drishti-linked-brush', 'drishti-linked-chips']).then(() => {
+      if (gone) { return null; }
+      frame.ingest('trades', {}, { table: E.data_core.ColumnTable.fromRows(data.linkedRows) });
+      const coordinator = new L.LinkCoordinator({ frame, debounce: 20 });
+      painter = L.linkedPainter({ coordinator, announce: E.kernel.announce, brush: options.brush, strip: options.chips ? undefined : false, ask: askOf });
+      handle = E.views_core.paint(box, data.linkedView, { density: 'compact', linked: painter, validate: 'off' });
+      return handle.ready;
+    });
+    return { ready, destroy: () => { gone = true; if (painter) { painter.dispose(); } if (handle) { handle.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-## Step 4: Live rows: the adapter, Pause and Resume
+### Without the strip
 
-A stand-in stream upserts a row (here on each press of Send an update, or every moment with Auto). The adapter shows the rows as the server sent them and never adds them up: the total is asked of the server again, at most once in a while. Pause stops applying and asking and says how many updates wait; Resume catches up with one batch and one ask.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-chips&tab=examples&ex=1). The filters still apply.
+
+```js
+<div id="example" style="height: 760px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.linkedRows: 48 synthetic trades: id, country, week, amount (your rows)
+//   data.linkedView: a page of a line, bars and a table as a ViewModel (your server's view)
+//   data.askOf: a stand-in for your server's figures of a panel, with marks on a long table and a thinned line
+Drishti.elements.load('drishti-linked').then(() => {
+  const host = document.getElementById('example');
+  const options = { brush: true, chips: false };
+  const create = function (host, data, options) {
+    const E = Drishti.elements;
+    const L = E.linked;
+    const askOf = data.askOf || data.askQuality;
+    const frame = new L.PageFrame().declare('trades', { key: ['id'] });
+    const box = host.appendChild(document.createElement('div'));
+    let handle = null;
+    let painter = null;
+    let gone = false;
+    const ready = E.kernel.load(['drishti-data-core', 'drishti-views-core', 'drishti-linked-brush', 'drishti-linked-chips']).then(() => {
+      if (gone) { return null; }
+      frame.ingest('trades', {}, { table: E.data_core.ColumnTable.fromRows(data.linkedRows) });
+      const coordinator = new L.LinkCoordinator({ frame, debounce: 20 });
+      painter = L.linkedPainter({ coordinator, announce: E.kernel.announce, brush: options.brush, strip: options.chips ? undefined : false, ask: askOf });
+      handle = E.views_core.paint(box, data.linkedView, { density: 'compact', linked: painter, validate: 'off' });
+      return handle.ready;
+    });
+    return { ready, destroy: () => { gone = true; if (painter) { painter.dispose(); } if (handle) { handle.dispose(); } box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+## Step 4: Live rows: Pause and Resume
+
+A stand-in stream upserts rows. The adapter shows them as sent and never adds them up; the total is asked of the server again. Pause stops applying and says how many updates wait.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples).
 
-### By hand
+### Send an update
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples&ex=0).
-
-```js
-import { PageFrame, LinkCoordinator, PageClock } from '/elements/drishti-linked/src/drishti_index.js';
-import { LiveDeltaAdapter } from '/elements/drishti-linked-live/src/drishti_live-entry.js';
-
-const adapter = new LiveDeltaAdapter({ frame, coordinator: co, clock, entry: 'trades', askEvery: 1000,
-  channel: { subscribe: (handlers) => stream.on(handlers) } });   // handlers: snapshot, rows, resync, stale, gone
-clock.pause(true);   // 'N updates waiting' until clock.pause(false)
-```
-
-### A busy stream
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples&ex=1). It differs from the first by `auto` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=linked-live&tab=examples&ex=0). Pause the clock, send updates, then resume.
 
 ```js
-import { PageFrame, LinkCoordinator, PageClock } from '/elements/drishti-linked/src/drishti_index.js';
-import { LiveDeltaAdapter } from '/elements/drishti-linked-live/src/drishti_live-entry.js';
-
-const adapter = new LiveDeltaAdapter({ frame, coordinator: co, clock, entry: 'trades', askEvery: 1000,
-  channel: { subscribe: (handlers) => stream.on(handlers) } });   // handlers: snapshot, rows, resync, stale, gone
-clock.pause(true);   // 'N updates waiting' until clock.pause(false)
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-linked-live').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const E = Drishti.elements;
+    const L = E.linked;
+    const held = { a: 100, b: 200, c: 300 };
+    const add = (tag, text) => { const node = host.appendChild(document.createElement(tag)); node.textContent = text || ''; return node; };
+    const total = add('p');
+    const list = add('ul');
+    const bar = add('p');
+    const handlers = {};
+    let adapter = null;
+    let gone = false;
+    const ready = E.kernel.load(['drishti-linked', 'drishti-linked-live']).then(() => {
+      if (gone) { return; }
+      const frame = new E.linked.PageFrame().declare('t', { key: ['id'] });
+      const clock = new E.linked.PageClock();
+      const ids = () => Object.keys(held);
+      frame.ingest('t', { query: null, asOf: 'live' }, { rows: ids().map((k) => ({ id: k, amt: held[k] })), names: ['id', 'amt'], version: { epoch: 1, seq: 1 } });
+      const coordinator = new E.linked.LinkCoordinator({ frame, clock, debounce: 20 });
+      coordinator.register({ id: 'total', kind: 'metric' }, { entry: 't', ask: () => Promise.resolve({ count: ids().length, version: frame.snapshot().t, marks: {}, total: ids().reduce((s, k) => s + held[k], 0) }),
+        onAnswer: (a) => { total.textContent = 'The server says ' + a.count + ' rows, total ' + a.total; } });
+      adapter = new E.linked_live.LiveDeltaAdapter({ frame, coordinator, clock, entry: 't', askEvery: 400, channel: { subscribe: (hs) => { Object.assign(handlers, hs); return () => undefined; } } });
+      adapter.load({ rows: ids().map((k) => ({ id: k, version: 1, doc: { id: k, amt: held[k] } })), names: ['id', 'amt'], version: { epoch: 1, seq: 1 } });
+      const draw = () => {
+        const slot = frame.slotOf('t');
+        list.textContent = '';
+        for (let i = 0; i < slot.table.length; i += 1) { list.appendChild(document.createElement('li')).textContent = slot.table.value('id', i) + ' = ' + slot.table.value('amt', i); }
+      };
+      frame.view('t', { id: 'list' }).on('change', draw);
+      draw();
+      const button = (label, fn) => { const b = bar.appendChild(document.createElement('button')); b.type = 'button'; b.textContent = label; b.addEventListener('click', fn); return b; };
+      const pause = button('Pause', () => { clock.pause(!clock.paused); pause.textContent = clock.paused ? 'Resume' : 'Pause'; });
+      let seq = 1;
+      button('Send an update', () => {
+        seq += 1;
+        const id = 'abcdef'[seq % 6];
+        const amt = 100 * ((seq % 9) + 1);
+        held[id] = amt;
+        handlers.rows({ upserts: [{ id, version: seq, doc: { id, amt } }], removes: [], seq, epoch: 1 });
+      });
+      adapter.mount(bar);
+    });
+    return { ready, destroy: () => { gone = true; if (adapter) { adapter.dispose(); } host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Where to go on

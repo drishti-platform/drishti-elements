@@ -158,8 +158,10 @@ def tutorial(gid: str, mine: list[dict], hdr: str) -> str:
         n += 1
         out += [f"## Step {n}: {d['title']}", "", md(d["summary"]), "", f"[Open it in the gallery]({link(d['id'])}).", ""]
         for i, e in enumerate(d["examples"]):
-            out += [f"### {md(e['title'])}", "", f"[Run this example]({link(d['id'], i)})."
-                    + (" It differs from the first by " + ", ".join(f"`{k}` = `{json.dumps(v)}`" for k, v in e["values"].items()) + "." if i and e["values"] else "")]
+            values = e.get("values")   # an old-form demo's controls; a descriptor says what differs in its words
+            differs = " It differs from the first by " + ", ".join(f"`{k}` = `{json.dumps(v)}`" for k, v in values.items()) + "." if i and values else ""
+            words = " " + md(e["words"]) if e.get("words") else ""
+            out += [f"### {md(e['title'])}", "", f"[Run this example]({link(d['id'], i)}).{words}{differs}"]
             if e["js"]:
                 out += ["", "```js", e["js"].rstrip(), "```"]
             out.append("")

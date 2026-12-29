@@ -362,15 +362,96 @@ Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export a
 
 ### Trades, wells layout
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=0). Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export and the full keyboard; three layouts and three densities of one component.
+
+```js
+<drishti-grid layout="wells" density="compact"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      rows: data.trades,
+      getRowId: data.getRowId,
+      explain: data.explain,
+      download: data.download,
+      title: 'Trades',
+      subtitle: 'synthetic · as of 2026-11-06'
+    }
+  });
+});
+</script>
+```
 
 ### The terminal layout (VaR screens)
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=1). It differs from the first by `layout` = `"terminal"`, `density` = `"terminal"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=1).
+
+```js
+<drishti-grid layout="terminal" density="terminal"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      rows: data.trades,
+      getRowId: data.getRowId,
+      explain: data.explain,
+      download: data.download,
+      title: 'Trades',
+      subtitle: 'synthetic · as of 2026-11-06'
+    }
+  });
+});
+</script>
+```
 
 ### The side panel
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=2). It differs from the first by `layout` = `"panel"`, `density` = `"comfortable"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=2).
+
+```js
+<drishti-grid layout="panel" density="comfortable"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      rows: data.trades,
+      getRowId: data.getRowId,
+      explain: data.explain,
+      download: data.download,
+      title: 'Trades',
+      subtitle: 'synthetic · as of 2026-11-06'
+    }
+  });
+});
+</script>
+```
 
 ## Step 12: Row models
 
@@ -380,11 +461,65 @@ The rows of one grid held by a row model picked by name (the option rowModel; th
 
 ### Rows in the page
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=examples&ex=0). The rows of one grid held by a row model picked by name (the option rowModel; the registered models are listed by rowModelNames()): "client" keeps them in the page, "server" asks a datasource a block at a time. The grid draws the same either way.
+
+```js
+<drishti-grid layout="terminal" density="compact"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.trades2000: 2,000 synthetic trades with the same fields (your rows)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      rows: data.trades2000,
+      getRowId: data.getRowId,
+      explain: data.explain,
+      download: data.download,
+      title: 'Trades',
+      rowModel: 'client'
+    }
+  });
+});
+</script>
+```
 
 ### Rows asked of a datasource in blocks
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=examples&ex=1). It differs from the first by `model` = `"server"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=examples&ex=1).
+
+```js
+<drishti-grid layout="terminal" density="compact"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.datasource: a stand-in server over the 231 trades, a block at a time (your server's datasource; here Drishti.elements.grid_model.memoryDatasource(rows, { delay: 40 }))
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      datasource: data.datasource,
+      getRowId: data.getRowId,
+      explain: data.explain,
+      download: data.download,
+      title: 'Trades',
+      rowModel: 'server'
+    }
+  });
+});
+</script>
+```
 
 ## Step 13: Pivot
 
@@ -394,15 +529,120 @@ The grid as a pivot: wells, member and value filters, top N, collapsible column 
 
 ### Wells (the default)
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=0). The grid as a pivot: wells, member and value filters, top N, collapsible column groups, pinned totals; VaR and ES totals asked of the server (◆), never summed.
+
+```js
+<drishti-grid layout="wells" density="compact"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+//   data.serverPivot: a stand-in server that pivots the 231 trades, VaR diversified per cell (your server's pivot call)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      rows: data.trades,
+      getRowId: data.getRowId,
+      explain: data.explain,
+      download: data.download,
+      title: 'Desk P&L and risk by region',
+      pivot: {
+        rows: ['DESK', 'BOOK'],
+        columns: ['REGION', 'CCY'],
+        values: [{ colId: 'MTM', agg: 'sum' }, { colId: 'VAR', agg: 'sum' }],
+        filters: [{ colId: 'TRADER', filter: null }]
+      },
+      serverPivot: data.serverPivot,
+      conditionalFormats: [{ measure: 'VaR 99% 1d', type: 'colourScale' }, { measure: 'MTM', type: 'dataBar' }]
+    }
+  });
+});
+</script>
+```
 
 ### Terminal, as VaR screens open
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=1). It differs from the first by `layout` = `"terminal"`, `density` = `"terminal"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=1).
+
+```js
+<drishti-grid layout="terminal" density="terminal"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+//   data.serverPivot: a stand-in server that pivots the 231 trades, VaR diversified per cell (your server's pivot call)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      rows: data.trades,
+      getRowId: data.getRowId,
+      explain: data.explain,
+      download: data.download,
+      title: 'Desk P&L and risk by region',
+      pivot: {
+        rows: ['DESK', 'BOOK'],
+        columns: ['REGION', 'CCY'],
+        values: [{ colId: 'MTM', agg: 'sum' }, { colId: 'VAR', agg: 'sum' }],
+        filters: [{ colId: 'TRADER', filter: null }]
+      },
+      serverPivot: data.serverPivot,
+      conditionalFormats: [{ measure: 'VaR 99% 1d', type: 'colourScale' }, { measure: 'MTM', type: 'dataBar' }]
+    }
+  });
+});
+</script>
+```
 
 ### Side panel, desk × region
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=2). It differs from the first by `layout` = `"panel"`, `wells` = `"Desk \u00d7 region"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=2).
+
+```js
+<drishti-grid layout="panel" density="compact"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+//   data.serverPivot: a stand-in server that pivots the 231 trades, VaR diversified per cell (your server's pivot call)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      rows: data.trades,
+      getRowId: data.getRowId,
+      explain: data.explain,
+      download: data.download,
+      title: 'Desk P&L and risk by region',
+      pivot: {
+        rows: ['DESK'],
+        columns: ['REGION'],
+        values: [{ colId: 'MTM', agg: 'sum' }, { colId: 'VAR', agg: 'sum' }, { colId: 'ES', agg: 'sum' }],
+        filters: []
+      },
+      serverPivot: data.serverPivot,
+      conditionalFormats: [{ measure: 'VaR 99% 1d', type: 'colourScale' }, { measure: 'MTM', type: 'dataBar' }]
+    }
+  });
+});
+</script>
+```
 
 ## Step 14: Layouts × densities
 
@@ -426,11 +666,65 @@ Rows asked a block at a time with sort, filter and groups (a datasource), virtua
 
 ### 100,000 rows, a block at a time
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=examples&ex=0). Rows asked a block at a time with sort, filter and groups (a datasource), virtual scrolling, loading placeholders, refresh and purge.
+
+```js
+<drishti-grid layout="wells" density="compact"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.bigDatasource: a stand-in server over 100,000 trades, 40 ms an answer (your server's datasource)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      datasource: data.bigDatasource,
+      getRowId: data.getRowId,
+      explain: data.explain,
+      download: data.download,
+      title: 'Every trade (server-side)',
+      blockSize: 100
+    }
+  });
+});
+</script>
+```
 
 ### A slow server: the placeholders
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=examples&ex=1). It differs from the first by `delay` = `"800"`, `rows` = `"20000"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=examples&ex=1).
+
+```js
+<drishti-grid layout="wells" density="compact"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.slowDatasource: a slow stand-in server (800 ms) over 20,000 trades (your server's datasource)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      datasource: data.slowDatasource,
+      getRowId: data.getRowId,
+      explain: data.explain,
+      download: data.download,
+      title: 'Every trade (server-side)',
+      blockSize: 100
+    }
+  });
+});
+</script>
+```
 
 ## Step 16: Server-side tree data
 
@@ -440,11 +734,75 @@ A tree the server answers a level at a time: a node's children asked when it ope
 
 ### Bank, desks, books and trades
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=0). A tree the server answers a level at a time: a node's children asked when it opens (groupKeys its path), reopened from the cache, every open level asked again on a sort.
+
+```js
+<drishti-grid layout="wells" density="compact"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.treeDatasource: a stand-in server answering bank, desk, book and trade a level at a time over 2,000 trades (your server's datasource)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+//   data.hasChildren: a stand-in for your own hasChildren
+//   data.getTreeKey: a stand-in for your own getTreeKey
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      datasource: data.treeDatasource,
+      getRowId: (r, i, keys) => keys.concat([r.treeKey]).join('/'),
+      explain: data.explain,
+      download: data.download,
+      title: 'Bank › desk › book › trade (server-side tree)',
+      blockSize: 100,
+      treeData: true,
+      openLevels: 1,
+      hasChildren: data.hasChildren,
+      getTreeKey: data.getTreeKey
+    }
+  });
+});
+</script>
+```
 
 ### A slow server: each level's placeholders
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=1). It differs from the first by `delay` = `"800"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=1).
+
+```js
+<drishti-grid layout="wells" density="compact"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.slowTreeDatasource: the same tree from a slow stand-in server (800 ms an answer)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+//   data.hasChildren: a stand-in for your own hasChildren
+//   data.getTreeKey: a stand-in for your own getTreeKey
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      datasource: data.slowTreeDatasource,
+      getRowId: (r, i, keys) => keys.concat([r.treeKey]).join('/'),
+      explain: data.explain,
+      download: data.download,
+      title: 'Bank › desk › book › trade (server-side tree)',
+      blockSize: 100,
+      treeData: true,
+      openLevels: 1,
+      hasChildren: data.hasChildren,
+      getTreeKey: data.getTreeKey
+    }
+  });
+});
+</script>
+```
 
 ## Step 17: Live updates
 
@@ -464,7 +822,33 @@ Editable columns: a value set by row id becomes a transaction and a cellValueCha
 
 ### Trader and MTM editable
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=editing&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=editing&tab=examples&ex=0). Editable columns: a value set by row id becomes a transaction and a cellValueChanged event; server-side and computed columns are never editable.
+
+```js
+<drishti-grid layout="wells" density="compact"></drishti-grid>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+//   data.explain: a stand-in for the server's Explain call over the 231 trades (your server's Explain)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-grid');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      columns: data.columns,
+      rows: data.trades,
+      getRowId: data.getRowId,
+      explain: data.explain,
+      download: data.download,
+      title: 'Editable trades'
+    }
+  });
+});
+</script>
+```
 
 ## Step 19: Export (CSV, Excel)
 

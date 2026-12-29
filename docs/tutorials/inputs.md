@@ -40,22 +40,42 @@ A business date by a holiday calendar (US, UK, TARGET, CA, combined): T, T-1 and
 
 ### US calendar
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=0). A business date by a holiday calendar (US, UK, TARGET, CA, combined): T, T-1 and the previous month-end as shortcuts, typed dates read, weekends and holidays refused.
 
 ```js
-import { DatePicker } from '/elements/drishti-inputs-dates/src/drishti_index.js';
-
-const date = new DatePicker(document.getElementById('date'), { value: '2026-11-05', calendar: 'US', asOf: '2026-11-06', label: 'Business date' });
+<drishti-date></drishti-date>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-date');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '2026-11-05', calendar: 'US', asOf: '2026-11-06', label: 'Business date' }
+  });
+});
+</script>
 ```
 
 ### TARGET, any day
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=1). It differs from the first by `calendar` = `"TARGET"`, `businessOnly` = `false`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=1).
 
 ```js
-import { DatePicker } from '/elements/drishti-inputs-dates/src/drishti_index.js';
-
-const date = new DatePicker(document.getElementById('date'), { value: '2026-11-05', calendar: 'TARGET', asOf: '2026-11-06', businessOnly: false, label: 'Business date' });
+<drishti-date></drishti-date>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-date');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      value: '2026-11-05',
+      calendar: 'TARGET',
+      asOf: '2026-11-06',
+      businessOnly: false,
+      label: 'Business date'
+    }
+  });
+});
+</script>
 ```
 
 ## Step 2: Date range
@@ -66,12 +86,19 @@ A range with presets (month to date, last quarter, year to date …) counted fro
 
 ### Month to date
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-range&tab=examples&ex=0). A range with presets (month to date, last quarter, year to date …) counted from the business date, ends on business days when asked, a longest range.
 
 ```js
-import { DateRangePicker } from '/elements/drishti-inputs-dates/src/drishti_index.js';
-
-const dateRange = new DateRangePicker(document.getElementById('date-range'), { value: { preset: 'mtd' }, calendar: 'US', asOf: '2026-11-06', label: 'Period' });
+<drishti-date-range></drishti-date-range>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-date-range');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: { preset: 'mtd' }, calendar: 'US', asOf: '2026-11-06', label: 'Period' }
+  });
+});
+</script>
 ```
 
 ## Step 3: Tree picker
@@ -82,13 +109,22 @@ A hierarchy (desks, books, traders): search, partial selection, a node standing 
 
 ### Desks, books and traders (traders from a stand-in server)
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-picker&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tree-picker&tab=examples&ex=0). A hierarchy (desks, books, traders): search, partial selection, a node standing for everything under it, children asked of a server the first time a node opens.
 
 ```js
-import { TreePicker } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// nodes, loadChildren: your data and hooks (the gallery passes its sample ones)
-const treePicker = new TreePicker(document.getElementById('tree-picker'), { nodes, loadChildren, inline: true, label: 'Books' });
+<drishti-tree-picker></drishti-tree-picker>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.nodes: the example data, nodes, synthetic (your own)
+//   data.loadChildren: a stand-in for your own loadChildren
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tree-picker');
+  Drishti.elements.kits.bindElement(el, {
+    options: { nodes: data.nodes, loadChildren: data.loadChildren, inline: true, label: 'Books' }
+  });
+});
+</script>
 ```
 
 ## Step 4: Multi-select
@@ -99,24 +135,40 @@ Many values with search, groups, chips with "+N", Select all and Clear, a most-p
 
 ### Currencies, G10 and emerging
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=0). Many values with search, groups, chips with "+N", Select all and Clear, a most-picked limit; keyboard first.
 
 ```js
-import { MultiSelect } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// options: your data and hooks (the gallery passes its sample ones)
-const multiselect = new MultiSelect(document.getElementById('multiselect'), { options, value: ['USD', 'EUR'], maxChips: 3, label: 'Currencies' });
+<drishti-multiselect></drishti-multiselect>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.options: the example data, options, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-multiselect');
+  Drishti.elements.kits.bindElement(el, {
+    options: { options: data.options, value: ['USD', 'EUR'], maxChips: 3, label: 'Currencies' }
+  });
+});
+</script>
 ```
 
 ### At most three
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=1). It differs from the first by `max` = `3`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=1).
 
 ```js
-import { MultiSelect } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// options: your data and hooks (the gallery passes its sample ones)
-const multiselect = new MultiSelect(document.getElementById('multiselect'), { options, value: ['USD', 'EUR'], maxChips: 3, max: 3, label: 'Currencies' });
+<drishti-multiselect></drishti-multiselect>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.options: the example data, options, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-multiselect');
+  Drishti.elements.kits.bindElement(el, {
+    options: { options: data.options, value: ['USD', 'EUR'], maxChips: 3, max: 3, label: 'Currencies' }
+  });
+});
+</script>
 ```
 
 ## Step 5: Combobox
@@ -127,13 +179,21 @@ Type-ahead over a server search (debounced, cancelled when the text changes), or
 
 ### Counterparties from a stand-in search
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=combobox&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=combobox&tab=examples&ex=0). Type-ahead over a server search (debounced, cancelled when the text changes), or a list; free text when allowed.
 
 ```js
-import { Combobox } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// search: your data and hooks (the gallery passes its sample ones)
-const combobox = new Combobox(document.getElementById('combobox'), { source: search, debounceMs: 120, label: 'Counterparty', placeholder: 'Type a name' });
+<drishti-combobox></drishti-combobox>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.search: a stand-in for your own search
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-combobox');
+  Drishti.elements.kits.bindElement(el, {
+    options: { source: data.search, debounceMs: 120, label: 'Counterparty', placeholder: 'Type a name' }
+  });
+});
+</script>
 ```
 
 ## Step 6: Select
@@ -144,35 +204,71 @@ One value from a list (the ARIA select-only combobox): arrows, Home and End, Pag
 
 ### Currencies, G10 and emerging (searchable)
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=0). One value from a list (the ARIA select-only combobox): arrows, Home and End, Page keys, type-ahead, groups, disabled options; a search on top of a long list.
 
 ```js
-import { Select } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// options: your data and hooks (the gallery passes its sample ones)
-const select = new Select(document.getElementById('select'), { options, value: 'USD', label: 'Reporting currency', search: 'auto' });
+<drishti-select></drishti-select>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.selectOptions: the example data, options, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-select');
+  Drishti.elements.kits.bindElement(el, {
+    options: { options: data.selectOptions, value: 'USD', label: 'Reporting currency', search: 'auto' }
+  });
+});
+</script>
 ```
 
 ### Horizon, three choices
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=1). It differs from the first by `label` = `"Horizon"`, `short` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=1).
 
 ```js
-import { Select } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// options: your data and hooks (the gallery passes its sample ones)
-const select = new Select(document.getElementById('select'), { options, value: '1d', label: 'Horizon', search: 'auto' });
+<drishti-select></drishti-select>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-select');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      options: [
+        { value: '1d', label: '1-day' },
+        { value: '10d:sqrt10', label: '10-day (√10)' },
+        { value: '10d:sum', label: '10-day (sum)' }
+      ],
+      value: '1d',
+      label: 'Horizon',
+      search: 'auto'
+    }
+  });
+});
+</script>
 ```
 
 ### Nothing picked yet
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=2). It differs from the first by `placeholder` = `"Pick a currency"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=2).
 
 ```js
-import { Select } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// options: your data and hooks (the gallery passes its sample ones)
-const select = new Select(document.getElementById('select'), { options, label: 'Reporting currency', placeholder: 'Pick a currency', search: 'auto' });
+<drishti-select></drishti-select>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.selectOptions: the example data, options, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-select');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      options: data.selectOptions,
+      label: 'Reporting currency',
+      placeholder: 'Pick a currency',
+      search: 'auto'
+    }
+  });
+});
+</script>
 ```
 
 ## Step 7: Split pane
@@ -183,38 +279,52 @@ Two or more panes with a draggable separator: minimum and maximum sizes, the arr
 
 ### Side by side
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=0). Two or more panes with a draggable separator: minimum and maximum sizes, the arrows, Home, End and Enter on the separator, sizes kept as shares of the container and remembered when asked.
 
 ```js
-import { SplitPane } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-const split = new SplitPane(document.getElementById('split'), {
-  panes: [
-    { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
-    { id: 'preview', content: 'Preview', size: 2, min: 120 },
-    { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
-  ],
-  direction: 'horizontal',
-  label: 'Editor and preview'
+<drishti-split></drishti-split>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-split');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      panes: [
+        { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
+        { id: 'preview', content: 'Preview', size: 2, min: 120 },
+        { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
+      ],
+      direction: 'horizontal',
+      label: 'Editor and preview'
+    }
+  });
 });
+</script>
 ```
 
 ### One above another
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=1). It differs from the first by `direction` = `"vertical"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=1).
 
 ```js
-import { SplitPane } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-const split = new SplitPane(document.getElementById('split'), {
-  panes: [
-    { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
-    { id: 'preview', content: 'Preview', size: 2, min: 120 },
-    { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
-  ],
-  direction: 'vertical',
-  label: 'Editor and preview'
+<drishti-split></drishti-split>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-split');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      panes: [
+        { id: 'editor', content: 'Editor (minimum 120 px)', size: 1, min: 120 },
+        { id: 'preview', content: 'Preview', size: 2, min: 120 },
+        { id: 'help', content: 'Help (at most 320 px)', size: 1, min: 80, max: 320 }
+      ],
+      direction: 'vertical',
+      label: 'Editor and preview'
+    }
+  });
 });
+</script>
 ```
 
 ## Step 8: Tabs
@@ -225,41 +335,55 @@ A tablist over panels: arrows, Home and End, a disabled tab skipped, a badge, a 
 
 ### Horizontal
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=0). A tablist over panels: arrows, Home and End, a disabled tab skipped, a badge, a closable tab, a panel made the first time it opens; horizontal or vertical.
 
 ```js
-import { Tabs } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-const tabs = new Tabs(document.getElementById('tabs'), {
-  tabs: [
-    { id: 'overview', label: 'Overview', content: 'The overview panel.' },
-    { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
-    { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' },
-    { id: 'history', label: 'History', closable: true, content: 'The history panel.' }
-  ],
-  orientation: 'horizontal',
-  label: 'Sections'
+<drishti-tabs></drishti-tabs>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tabs');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      tabs: [
+        { id: 'overview', label: 'Overview', content: 'The overview panel.' },
+        { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
+        { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' },
+        { id: 'history', label: 'History', closable: true, content: 'The history panel.' }
+      ],
+      orientation: 'horizontal',
+      label: 'Sections'
+    }
+  });
 });
+</script>
 ```
 
 ### Vertical, Enter or Space opens
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=1). It differs from the first by `orientation` = `"vertical"`, `manual` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=1).
 
 ```js
-import { Tabs } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-const tabs = new Tabs(document.getElementById('tabs'), {
-  tabs: [
-    { id: 'overview', label: 'Overview', content: 'The overview panel.' },
-    { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
-    { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' },
-    { id: 'history', label: 'History', closable: true, content: 'The history panel.' }
-  ],
-  orientation: 'vertical',
-  manual: true,
-  label: 'Sections'
+<drishti-tabs></drishti-tabs>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-tabs');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      tabs: [
+        { id: 'overview', label: 'Overview', content: 'The overview panel.' },
+        { id: 'problems', label: 'Problems', badge: 3, content: 'Three problems.' },
+        { id: 'later', label: 'Later', disabled: true, content: 'Not yet.' },
+        { id: 'history', label: 'History', closable: true, content: 'The history panel.' }
+      ],
+      orientation: 'vertical',
+      manual: true,
+      label: 'Sections'
+    }
+  });
 });
+</script>
 ```
 
 ## Step 9: Navigator list
@@ -270,24 +394,40 @@ A searchable list under headings that may nest into a tree: the search matches l
 
 ### Blocks by group
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=0). A searchable list under headings that may nest into a tree: the search matches label, detail and group and keeps a match's parents; the arrows, Right and Left, Enter.
 
 ```js
-import { NavList } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// items: your data and hooks (the gallery passes its sample ones)
-const navList = new NavList(document.getElementById('nav-list'), { items, label: 'Blocks', placeholder: 'Search blocks' });
+<drishti-nav-list></drishti-nav-list>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.items: the example data, items, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-nav-list');
+  Drishti.elements.kits.bindElement(el, {
+    options: { items: data.items, label: 'Blocks', placeholder: 'Search blocks' }
+  });
+});
+</script>
 ```
 
 ### Branches open
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=1). It differs from the first by `expanded` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=1).
 
 ```js
-import { NavList } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-// items: your data and hooks (the gallery passes its sample ones)
-const navList = new NavList(document.getElementById('nav-list'), { items, label: 'Blocks', placeholder: 'Search blocks', expanded: true });
+<drishti-nav-list></drishti-nav-list>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.items: the example data, items, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-nav-list');
+  Drishti.elements.kits.bindElement(el, {
+    options: { items: data.items, label: 'Blocks', placeholder: 'Search blocks', expanded: true }
+  });
+});
+</script>
 ```
 
 ## Step 10: Column mapping
@@ -298,24 +438,60 @@ A table of a program's own columns, each with a select of your columns: the same
 
 ### Trade columns (NOTIONAL is a string in your file)
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=0). A table of a program's own columns, each with a select of your columns: the same names start mapped, a required column left out and a type that does not fit are said in words.
 
 ```js
-import { ColumnMap } from '/elements/drishti-inputs-forms/src/drishti_index.js';
-
-// targets, columns: your data and hooks (the gallery passes its sample ones)
-const columnMap = new ColumnMap(document.getElementById('column-map'), { targets, columns, label: 'Trade columns', unique: false });
+<drishti-column-map></drishti-column-map>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-column-map');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      targets: [
+        { name: 'TRADE_ID', type: 'string', required: true },
+        { name: 'NOTIONAL', type: 'number', required: true },
+        { name: 'DESK', type: 'string' },
+        { name: 'TRADE_DATE', type: 'date', required: true }
+      ],
+      columns: data.columns,
+      label: 'Trade columns',
+      unique: false
+    }
+  });
+});
+</script>
 ```
 
 ### Each column used once
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=1). It differs from the first by `unique` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=1).
 
 ```js
-import { ColumnMap } from '/elements/drishti-inputs-forms/src/drishti_index.js';
-
-// targets, columns: your data and hooks (the gallery passes its sample ones)
-const columnMap = new ColumnMap(document.getElementById('column-map'), { targets, columns, label: 'Trade columns', unique: true });
+<drishti-column-map></drishti-column-map>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-column-map');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      targets: [
+        { name: 'TRADE_ID', type: 'string', required: true },
+        { name: 'NOTIONAL', type: 'number', required: true },
+        { name: 'DESK', type: 'string' },
+        { name: 'TRADE_DATE', type: 'date', required: true }
+      ],
+      columns: data.columns,
+      label: 'Trade columns',
+      unique: true
+    }
+  });
+});
+</script>
 ```
 
 ## Step 11: File drop
@@ -326,12 +502,19 @@ A file to send: dropped or chosen, its type said and checked, then its name, a p
 
 ### JSON Lines and archives
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=file-drop&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=file-drop&tab=examples&ex=0). A file to send: dropped or chosen, its type said and checked, then its name, a progress bar and Cancel; send() streams it, nothing held in memory.
 
 ```js
-import { FileDrop } from '/elements/drishti-inputs-core/src/drishti_index.js';
-
-const fileDrop = new FileDrop(document.getElementById('file-drop'), { accept: ['.jsonl', '.gz', '.zip', '.tar', '.tar.gz'], label: 'Drop a data file here' });
+<drishti-file-drop></drishti-file-drop>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-file-drop');
+  Drishti.elements.kits.bindElement(el, {
+    options: { accept: ['.jsonl', '.gz', '.zip', '.tar', '.tar.gz'], label: 'Drop a data file here' }
+  });
+});
+</script>
 ```
 
 ## Step 12: Form
@@ -342,24 +525,75 @@ A form from a schema: validation in words, conditional fields, arrays, dates by 
 
 ### Amend a trade (four eyes)
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=form&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=form&tab=examples&ex=0). A form from a schema: validation in words, conditional fields, arrays, dates by a calendar, the server's checks, a four-eyes submit to a second person.
 
 ```js
-import { Form } from '/elements/drishti-inputs-forms/src/drishti_index.js';
-
-// schema, fourEyes, value: your data and hooks (the gallery passes its sample ones)
-const form = new Form(document.getElementById('form'), { schema, value, fourEyes, submitLabel: 'Propose', layout: 'columns' });
+<drishti-form></drishti-form>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.schema: the example data, schema, synthetic (your own)
+//   data.submit: a stand-in for your server's proposal call: answers { id, status } after 40 ms (your own submit)
+Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-form');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      schema: data.schema,
+      value: {
+        book: 'RT-101',
+        side: 'BUY',
+        product: 'SWAP',
+        notional: 25000000,
+        currency: 'USD',
+        tradeDate: '2026-11-02'
+      },
+      fourEyes: {
+        approvers: [{ value: 'M. Chen', label: 'M. Chen' }, { value: 'J. Smith', label: 'J. Smith' }],
+        submit: data.submit
+      },
+      submitLabel: 'Propose',
+      layout: 'columns'
+    }
+  });
+});
+</script>
 ```
 
 ### Read-only
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=form&tab=examples&ex=1). It differs from the first by `readOnly` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=form&tab=examples&ex=1).
 
 ```js
-import { Form } from '/elements/drishti-inputs-forms/src/drishti_index.js';
-
-// schema, fourEyes, value: your data and hooks (the gallery passes its sample ones)
-const form = new Form(document.getElementById('form'), { schema, value, fourEyes, submitLabel: 'Propose', readOnly: true, layout: 'columns' });
+<drishti-form></drishti-form>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.schema: the example data, schema, synthetic (your own)
+//   data.submit: a stand-in for your server's proposal call: answers { id, status } after 40 ms (your own submit)
+Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-form');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      schema: data.schema,
+      value: {
+        book: 'RT-101',
+        side: 'BUY',
+        product: 'SWAP',
+        notional: 25000000,
+        currency: 'USD',
+        tradeDate: '2026-11-02'
+      },
+      fourEyes: {
+        approvers: [{ value: 'M. Chen', label: 'M. Chen' }, { value: 'J. Smith', label: 'J. Smith' }],
+        submit: data.submit
+      },
+      submitLabel: 'Propose',
+      readOnly: true,
+      layout: 'columns'
+    }
+  });
+});
+</script>
 ```
 
 ## Step 13: Filter bar
@@ -380,72 +614,89 @@ The vendored CodeMirror with Rachana, YAML, JSON and Python modes, completion fr
 
 ### A Rachana rule with lint
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=0). The vendored CodeMirror with Rachana, YAML, JSON and Python modes, completion from the function catalogue (Ctrl+Space), lint in words, read-only. A JSON editor given a JSON Schema completes the property names valid at the cursor (and enum values after a colon) and lints type, required, enum and additionalProperties. A host's own language is added with registerMode.
 
 ```js
-import { CodeEditor } from '/elements/drishti-inputs-code/src/drishti_index.js';
-
-// catalogue, lint: your data and hooks (the gallery passes its sample ones)
-const code = new CodeEditor(document.getElementById('code'), {
-  value: 'if(var(99, 1d) > 1.5m, "breach", "ok")
-round(sum(NOTIONAL) / 1e6, 2)',
-  catalogue,
-  lint,
-  mode: 'rachana',
-  height: 140,
-  label: 'Limit rule'
+<drishti-code></drishti-code>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.catalogue: the example data, catalogue, synthetic (your own)
+//   data.lint: a stand-in for your own lint
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      value: 'if(var(99, 1d) > 1.5m, "breach", "ok")\nround(sum(NOTIONAL) / 1e6, 2)',
+      catalogue: data.catalogue,
+      lint: data.lint,
+      mode: 'rachana',
+      height: 140,
+      label: 'Limit rule'
+    }
+  });
 });
+</script>
 ```
 
 ### YAML, read-only
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=1). It differs from the first by `mode` = `"yaml"`, `readOnly` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=1).
 
 ```js
-import { CodeEditor } from '/elements/drishti-inputs-code/src/drishti_index.js';
-
-// catalogue, lint: your data and hooks (the gallery passes its sample ones)
-const code = new CodeEditor(document.getElementById('code'), {
-  value: 'kind: view
-title: Desk risk
-panels:
-  - grid: $positions
-',
-  catalogue,
-  lint,
-  mode: 'yaml',
-  readOnly: true,
-  height: 140,
-  label: 'Limit rule'
+<drishti-code></drishti-code>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.catalogue: the example data, catalogue, synthetic (your own)
+//   data.lint: a stand-in for your own lint
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      value: 'kind: view\ntitle: Desk risk\npanels:\n  - grid: $positions\n',
+      catalogue: data.catalogue,
+      lint: data.lint,
+      mode: 'yaml',
+      readOnly: true,
+      height: 140,
+      label: 'Limit rule'
+    }
+  });
 });
+</script>
 ```
 
 ### JSON with a schema: completion and lint
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=2). It differs from the first by `mode` = `"json"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=2).
 
 ```js
-import { CodeEditor } from '/elements/drishti-inputs-code/src/drishti_index.js';
-
-// jsonSchema: your data and hooks (the gallery passes its sample ones)
-const code = new CodeEditor(document.getElementById('code'), {
-  value: '{
-  "mode": "strict",
-  "amount": "big",
-  "extra": 1
-}',
-  catalogue: [
-    { name: 'sum', signature: 'sum(measure)', description: 'adds the members' },
-    { name: 'var', signature: 'var(confidence, horizon)', description: 'value at risk, not additive' },
-    { name: 'es', signature: 'es(confidence, horizon)' },
-    { name: 'round', signature: 'round(x, digits)' },
-    { name: 'if', signature: 'if(test, then, else)' }
-  ],
-  jsonSchema,
-  mode: 'json',
-  height: 140,
-  label: 'Limit rule'
+<drishti-code></drishti-code>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.jsonSchema: the example data, jsonSchema, synthetic (your own)
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      value: '{\n  "mode": "strict",\n  "amount": "big",\n  "extra": 1\n}',
+      catalogue: [
+        { name: 'sum', signature: 'sum(measure)', description: 'adds the members' },
+        { name: 'var', signature: 'var(confidence, horizon)', description: 'value at risk, not additive' },
+        { name: 'es', signature: 'es(confidence, horizon)' },
+        { name: 'round', signature: 'round(x, digits)' },
+        { name: 'if', signature: 'if(test, then, else)' }
+      ],
+      jsonSchema: data.jsonSchema,
+      mode: 'json',
+      height: 140,
+      label: 'Limit rule'
+    }
+  });
 });
+</script>
 ```
 
 ## Step 15: Code diff
@@ -456,28 +707,24 @@ Two versions side by side, lines added and removed marked, the counts in words (
 
 ### Published against draft
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=examples&ex=0). Two versions side by side, lines added and removed marked, the counts in words (a Sutra's published and draft versions).
 
 ```js
-import { CodeDiff } from '/elements/drishti-inputs-code/src/drishti_index.js';
-
-const codeDiff = new CodeDiff(document.getElementById('code-diff'), {
-  mode: 'yaml',
-  labels: ['Published', 'Draft'],
-  original: 'kind: view
-title: Desk risk
-panels:
-  - grid: $positions
-  - chart: $pnl
-',
-  value: 'kind: view
-title: Desk risk and limits
-panels:
-  - grid: $positions
-  - chart: $pnl
-  - grid: $limits
-'
+<drishti-code-diff></drishti-code-diff>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code-diff');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      mode: 'yaml',
+      labels: ['Published', 'Draft'],
+      original: 'kind: view\ntitle: Desk risk\npanels:\n  - grid: $positions\n  - chart: $pnl\n',
+      value: 'kind: view\ntitle: Desk risk and limits\npanels:\n  - grid: $positions\n  - chart: $pnl\n  - grid: $limits\n'
+    }
+  });
 });
+</script>
 ```
 
 ## Step 16: Guarded action

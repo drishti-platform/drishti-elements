@@ -34,473 +34,480 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 
 ## Step 1: Graph
 
-Networks, cyclic or acyclic, on a canvas for thousands of nodes: force (seeded), layered, radial, circular and grouped layouts; zoom, pan, minimap; expand on demand; the shortest path; groups by an attribute; size and colour by a measure; pin, lasso; Explain; three modes of one component .
+Networks on a canvas for thousands of nodes: force, layered, radial and grouped layouts; zoom, pan and minimap; expand on demand; the shortest path; groups, size and colour by a measure; pin and lasso; Explain.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples).
 
-### Canvas and inspector (the default)
+### Canvas and inspector
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=0). The default mode: select a node to inspect it.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic)',
-  sizeBy: 'rps',
-  height: 460,
-  mode: 'inspector',
-  density: 'compact',
-  layout: 'force'
+<drishti-graph mode="inspector" density="compact" layout="force"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.network: services of six teams calling each other, synthetic (your nodes and edges)
+//   data.nodeTypes: the shape and colour of each node type (your types)
+//   data.graphMeasures: the figures of a node; a rate does not add up (your measures)
+//   data.graphExplain: a stand-in for your server's Explain of a node
+//   data.expand: a stand-in server answering the neighbours of a node (your server's call)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: data.network,
+      types: data.nodeTypes,
+      measures: data.graphMeasures,
+      explain: data.graphExplain,
+      expand: data.expand,
+      download: data.download,
+      title: 'Services (synthetic)',
+      sizeBy: 'rps'
+    }
+  });
 });
+</script>
 ```
 
-### Canvas over the linked tables
+### Terminal mode
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=1). It differs from the first by `mode` = `"table"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=1). mode="terminal" adds a command line.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic)',
-  sizeBy: 'rps',
-  height: 460,
-  mode: 'table',
-  density: 'compact',
-  layout: 'force'
+<drishti-graph mode="terminal" density="terminal"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.network: services of six teams calling each other, synthetic (your nodes and edges)
+//   data.nodeTypes: the shape and colour of each node type (your types)
+//   data.graphMeasures: the figures of a node; a rate does not add up (your measures)
+//   data.graphExplain: a stand-in for your server's Explain of a node
+//   data.expand: a stand-in server answering the neighbours of a node (your server's call)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: data.network,
+      types: data.nodeTypes,
+      measures: data.graphMeasures,
+      explain: data.graphExplain,
+      expand: data.expand,
+      download: data.download,
+      title: 'Services (synthetic)',
+      sizeBy: 'rps'
+    }
+  });
 });
+</script>
 ```
 
-### Terminal with the GRAPH&gt; line
+### Layered layout
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=2). It differs from the first by `mode` = `"terminal"`, `density` = `"terminal"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=2). For flows with a direction.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic)',
-  sizeBy: 'rps',
-  height: 460,
-  mode: 'terminal',
-  density: 'terminal',
-  layout: 'force'
+<drishti-graph mode="inspector" density="compact" layout="layered"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.network: services of six teams calling each other, synthetic (your nodes and edges)
+//   data.nodeTypes: the shape and colour of each node type (your types)
+//   data.graphMeasures: the figures of a node; a rate does not add up (your measures)
+//   data.graphExplain: a stand-in for your server's Explain of a node
+//   data.expand: a stand-in server answering the neighbours of a node (your server's call)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: data.network,
+      types: data.nodeTypes,
+      measures: data.graphMeasures,
+      explain: data.graphExplain,
+      expand: data.expand,
+      download: data.download,
+      title: 'Services (synthetic)',
+      sizeBy: 'rps'
+    }
+  });
 });
+</script>
 ```
 
-### Layered (a DAG's layers, cycles broken)
+### Radial layout
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=3). It differs from the first by `layout` = `"layered"`.
-
-```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic)',
-  sizeBy: 'rps',
-  height: 460,
-  mode: 'inspector',
-  density: 'compact',
-  layout: 'layered'
-});
-```
-
-### Radial around the busiest node
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=4). It differs from the first by `layout` = `"radial"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=3). Around the busiest node.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic)',
-  sizeBy: 'rps',
-  height: 460,
-  mode: 'inspector',
-  density: 'compact',
-  layout: 'radial'
+<drishti-graph mode="inspector" density="compact" layout="radial"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.network: services of six teams calling each other, synthetic (your nodes and edges)
+//   data.nodeTypes: the shape and colour of each node type (your types)
+//   data.graphMeasures: the figures of a node; a rate does not add up (your measures)
+//   data.graphExplain: a stand-in for your server's Explain of a node
+//   data.expand: a stand-in server answering the neighbours of a node (your server's call)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: data.network,
+      types: data.nodeTypes,
+      measures: data.graphMeasures,
+      explain: data.graphExplain,
+      expand: data.expand,
+      download: data.download,
+      title: 'Services (synthetic)',
+      sizeBy: 'rps'
+    }
+  });
 });
-```
-
-### Grouped by team
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=5). It differs from the first by `layout` = `"grouped"`, `groupBy` = `""`.
-
-```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic)',
-  sizeBy: 'rps',
-  height: 460,
-  mode: 'inspector',
-  density: 'compact',
-  layout: 'grouped'
-});
+</script>
 ```
 
 ### Folded into teams
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=6). It differs from the first by `groupBy` = `"team"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=4). groupBy folds nodes into one per team.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic)',
-  groupBy: 'team',
-  sizeBy: 'rps',
-  height: 460,
-  mode: 'inspector',
-  density: 'compact',
-  layout: 'force'
+<drishti-graph mode="inspector" density="compact"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.network: services of six teams calling each other, synthetic (your nodes and edges)
+//   data.nodeTypes: the shape and colour of each node type (your types)
+//   data.graphMeasures: the figures of a node; a rate does not add up (your measures)
+//   data.graphExplain: a stand-in for your server's Explain of a node
+//   data.expand: a stand-in server answering the neighbours of a node (your server's call)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: data.network,
+      types: data.nodeTypes,
+      measures: data.graphMeasures,
+      explain: data.graphExplain,
+      expand: data.expand,
+      download: data.download,
+      title: 'Services (synthetic)',
+      sizeBy: 'rps',
+      groupBy: 'team'
+    }
+  });
 });
+</script>
 ```
 
 ### Coloured by error rate
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=7). It differs from the first by `colourBy` = `"errors"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph&tab=examples&ex=5). colourBy names a measure.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic)',
-  sizeBy: 'rps',
-  colourBy: 'errors',
-  height: 460,
-  mode: 'inspector',
-  density: 'compact',
-  layout: 'force'
+<drishti-graph mode="inspector" density="compact"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.network: services of six teams calling each other, synthetic (your nodes and edges)
+//   data.nodeTypes: the shape and colour of each node type (your types)
+//   data.graphMeasures: the figures of a node; a rate does not add up (your measures)
+//   data.graphExplain: a stand-in for your server's Explain of a node
+//   data.expand: a stand-in server answering the neighbours of a node (your server's call)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: data.network,
+      types: data.nodeTypes,
+      measures: data.graphMeasures,
+      explain: data.graphExplain,
+      expand: data.expand,
+      download: data.download,
+      title: 'Services (synthetic)',
+      sizeBy: 'rps',
+      colourBy: 'errors'
+    }
+  });
 });
+</script>
 ```
 
 ## Step 2: Graph: lineage
 
-The lineage DAG, a preset of the layered layout: sources → tables → models → reports, left to right, each stage a column, status badges on the nodes (ok, stale, failed, running).
+A preset of the layered layout: sources, tables, models and reports from left to right, with status badges on the nodes.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=examples).
 
 ### The lineage
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=examples&ex=0). lineageOptions turns your spec into graph options.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-import { lineageOptions } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// spec: your data
-const graph = new Graph(document.getElementById('graph'), lineageOptions(spec, {"mode":"inspector","density":"compact"}));
-```
-
-### Over its tables
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-lineage&tab=examples&ex=1). It differs from the first by `mode` = `"table"`.
-
-```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-import { lineageOptions } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// spec: your data
-const graph = new Graph(document.getElementById('graph'), lineageOptions(spec, {"mode":"table","density":"compact"}));
+<drishti-graph mode="inspector" density="compact"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.spec: sources, tables, models and reports with a status on some, synthetic (your lineage)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  el.options = Drishti.elements.graph_core.lineageOptions(data.spec, { download: data.download, title: 'Lineage (synthetic)' });
+});
+</script>
 ```
 
 ## Step 3: Graph: edge words, a sample and a diff
 
-Edge types and status words drawn with a dash and an end (never colour alone), a caption with the host's own count of the edges it did not send, Expand around, a diff against yesterday (added +, removed ghosted −, changed ~) with its Changes table, and the layout worker for large graphs.
+Edge status drawn with a dash and an end, never colour alone; a caption with your own count of the edges not sent; a diff against yesterday with its Changes table.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples).
 
 ### Edge words and a caption
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=0). edgeTypes names how each status is drawn; caption and notices are your words.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic), reviewed',
-  height: 460,
-  edgeTypes: {
-    denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' },
-    pending: { label: 'Pending', tone: 'warn', line: 'dotted', flow: true }
-  },
-  caption: { hidden: 120 },
-  notices: [{ id: 'sample', text: 'A sample: the busiest calls of the day', tone: 'warn' }],
-  tables: true,
-  mode: 'inspector',
-  density: 'compact',
-  layout: 'layered'
+<drishti-graph mode="inspector" density="compact" layout="layered"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.reviewNetwork: the same network with some calls denied or pending (your edges, each with a status)
+//   data.nodeTypes: the shape and colour of each node type (your types)
+//   data.graphMeasures: the figures of a node; a rate does not add up (your measures)
+//   data.graphExplain: a stand-in for your server's Explain of a node
+//   data.expand: a stand-in server answering the neighbours of a node (your server's call)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: data.reviewNetwork,
+      types: data.nodeTypes,
+      measures: data.graphMeasures,
+      explain: data.graphExplain,
+      expand: data.expand,
+      download: data.download,
+      title: 'Services (synthetic)',
+      sizeBy: 'rps',
+      tables: true,
+      caption: { hidden: 120 },
+      notices: [{ id: 'sample', text: 'A sample: the busiest calls of the day', tone: 'warn' }],
+      edgeTypes: {
+        denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' },
+        pending: { label: 'Pending', tone: 'warn', line: 'dotted', flow: true }
+      }
+    }
+  });
 });
+</script>
 ```
 
 ### A diff against yesterday
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=1). It differs from the first by `changes` = `true`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=1). diff() marks what was added, removed and changed.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic), reviewed',
-  height: 460,
-  edgeTypes: {
-    denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' },
-    pending: { label: 'Pending', tone: 'warn', line: 'dotted', flow: true }
-  },
-  caption: { hidden: 120 },
-  notices: [{ id: 'sample', text: 'A sample: the busiest calls of the day', tone: 'warn' }],
-  tables: true,
-  mode: 'inspector',
-  density: 'compact',
-  layout: 'layered'
+<drishti-graph mode="inspector" density="compact" layout="layered"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.network: services of six teams calling each other, synthetic (your nodes and edges)
+//   data.nodeTypes: the shape and colour of each node type (your types)
+//   data.graphMeasures: the figures of a node; a rate does not add up (your measures)
+//   data.graphExplain: a stand-in for your server's Explain of a node
+//   data.expand: a stand-in server answering the neighbours of a node (your server's call)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: data.network,
+      types: data.nodeTypes,
+      measures: data.graphMeasures,
+      explain: data.graphExplain,
+      expand: data.expand,
+      download: data.download,
+      title: 'Services (synthetic)',
+      sizeBy: 'rps',
+      tables: true
+    }
+  });
+  el.graph.diff({ added: { nodes: [{ id: 'svc-new', label: 'Search service 7 (new)', type: 'service', team: 'Search', rps: 640 }], edges: [{ source: 'gw-1', target: 'svc-new', weight: 4 }] },
+    removed: { nodes: ['svc-0-3'] }, changed: { nodes: [{ id: 'svc-0-5', fields: ['rps', 'errors'] }] } }, { label: 'against yesterday' });
 });
-```
-
-### Over the linked tables
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-review&tab=examples&ex=2). It differs from the first by `mode` = `"table"`, `changes` = `true`.
-
-```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic), reviewed',
-  height: 460,
-  edgeTypes: {
-    denied: { label: 'Denied', tone: 'bad', line: 'dashed', end: 'cross' },
-    pending: { label: 'Pending', tone: 'warn', line: 'dotted', flow: true }
-  },
-  caption: { hidden: 120 },
-  notices: [{ id: 'sample', text: 'A sample: the busiest calls of the day', tone: 'warn' }],
-  tables: true,
-  mode: 'table',
-  density: 'compact',
-  layout: 'layered'
-});
+</script>
 ```
 
 ## Step 4: Graph and grid, linked
 
-A drishti-grid and a graph on the same channel of drishti-core's bus: select nodes, the grid selects their rows; select rows, the graph selects the nodes.
+A grid and a graph on the same channel: select nodes and the grid selects their rows; select rows and the graph selects the nodes.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-linked&tab=examples).
 
-### Services: a grid and the graph
+### A grid and the graph
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-linked&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-linked&tab=examples&ex=0). link: { channel } on the graph, linkGrid on the grid.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  height: 420,
-  tables: false,
-  mode: 'inspector',
-  density: 'compact'
+<drishti-graph mode="inspector" density="compact"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.network: services of six teams calling each other, synthetic (your nodes and edges)
+//   data.nodeTypes: the shape and colour of each node type (your types)
+//   data.graphMeasures: the figures of a node; a rate does not add up (your measures)
+//   data.graphExplain: a stand-in for your server's Explain of a node
+//   data.expand: a stand-in server answering the neighbours of a node (your server's call)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: data.network,
+      types: data.nodeTypes,
+      measures: data.graphMeasures,
+      explain: data.graphExplain,
+      expand: data.expand,
+      download: data.download,
+      title: 'Services (synthetic)',
+      sizeBy: 'rps',
+      link: { channel: 'gallery-graph' }
+    }
+  });
+  const grid = el.parentNode.appendChild(document.createElement('drishti-grid'));
+  grid.setAttribute('density', 'compact');
+  grid.options = { columns: [{ field: 'label', header: 'Node', width: 190 }, { field: 'team', header: 'Team' }, { field: 'rps', header: 'Requests/s', type: 'number', format: 'integer' }],
+    rows: data.network.nodes.slice(), getRowId: (r) => r.id, rowSelection: 'multiple', title: 'Nodes' };
+  Drishti.elements.kernel.linkGrid(grid.grid, { channel: 'gallery-graph' });
 });
-
-// the grid (drishti-grid) joins the same channel (drishti-core)
-linkGrid(grid, { channel: 'gallery-graph' });
+</script>
 ```
 
 ## Step 5: Graph: counts, a given path, marks
 
-What a host knows and the graph does not: the size of each folded group when its members are not all loaded (groupCounts), a path the host computed (showPath), nodes to ring with or without dimming the rest (highlight), and a restricted label drawn as the shared chip.
+What your application knows and the graph does not: the size of folded groups, a path you computed, nodes to ring, and a restricted label drawn as a chip.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples).
 
-### Folded groups with the host's counts
+### Counts, a path and marks
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=0).
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=0). showPath, highlight and applyTransaction draw what you know.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic)',
-  groupBy: 'team',
-  toolbar: 'top',
-  height: 460,
-  groupCounts: { Accounts: 1200, Search: 5400, Payments: 860, Catalogue: 20300, Delivery: 410, Identity: 95 },
-  mode: 'inspector',
-  density: 'compact'
+<drishti-graph mode="inspector" density="compact"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.network: services of six teams calling each other, synthetic (your nodes and edges)
+//   data.nodeTypes: the shape and colour of each node type (your types)
+//   data.graphMeasures: the figures of a node; a rate does not add up (your measures)
+//   data.graphExplain: a stand-in for your server's Explain of a node
+//   data.expand: a stand-in server answering the neighbours of a node (your server's call)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: data.network,
+      types: data.nodeTypes,
+      measures: data.graphMeasures,
+      explain: data.graphExplain,
+      expand: data.expand,
+      download: data.download,
+      title: 'Services (synthetic)',
+      sizeBy: 'rps',
+      groupBy: 'team',
+      toolbar: 'top',
+      groupCounts: { Accounts: 1200, Search: 5400, Payments: 860, Catalogue: 20300, Delivery: 410, Identity: 95 }
+    }
+  });
+  const graph = el.graph;
+  graph.openGroup('group:team=Payments').then(() => {
+    graph.showPath({ nodes: ['gw-2', 'svc-2-0', 'db-2-0'], label: 'Given path' });
+    graph.highlight(['svc-2-1', 'svc-2-2'], { label: 'Marked by the application', dim: false });
+    graph.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, reason: 'entitlement' } }] });
+  });
 });
-
-// what the host knows
-graph.setGroupCounts({ Accounts: 1200, Search: 5400 });   // or the groupCounts option
-graph.showPath({ nodes: ['gw-2', 'svc-2-0', 'db-2-0'], label: 'Given path' });
-graph.highlight(['svc-2-1', 'svc-2-2'], { label: 'Marked by the host', dim: false });   // a ring, nothing dimmed
-graph.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, reason: 'entitlement' } }] });   // drawn as the restricted chip
+</script>
 ```
 
-### The toolbar over the canvas
+### Draw your own toolbar
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=1). It differs from the first by `toolbar` = `"overlay"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=1). toolbar: "none" hides it.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic)',
-  groupBy: 'team',
-  toolbar: 'overlay',
-  height: 460,
-  groupCounts: { Accounts: 1200, Search: 5400, Payments: 860, Catalogue: 20300, Delivery: 410, Identity: 95 },
-  mode: 'inspector',
-  density: 'compact'
+<drishti-graph mode="inspector" density="compact"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.network: services of six teams calling each other, synthetic (your nodes and edges)
+//   data.nodeTypes: the shape and colour of each node type (your types)
+//   data.graphMeasures: the figures of a node; a rate does not add up (your measures)
+//   data.graphExplain: a stand-in for your server's Explain of a node
+//   data.expand: a stand-in server answering the neighbours of a node (your server's call)
+//   data.download: a stand-in for saving a file, (name, content) => ... (your page saves or sends it)
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      data: data.network,
+      types: data.nodeTypes,
+      measures: data.graphMeasures,
+      explain: data.graphExplain,
+      expand: data.expand,
+      download: data.download,
+      title: 'Services (synthetic)',
+      sizeBy: 'rps',
+      toolbar: 'none'
+    }
+  });
 });
-
-// what the host knows
-graph.setGroupCounts({ Accounts: 1200, Search: 5400 });   // or the groupCounts option
-graph.showPath({ nodes: ['gw-2', 'svc-2-0', 'db-2-0'], label: 'Given path' });
-graph.highlight(['svc-2-1', 'svc-2-2'], { label: 'Marked by the host', dim: false });   // a ring, nothing dimmed
-graph.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, reason: 'entitlement' } }] });   // drawn as the restricted chip
+</script>
 ```
 
-### No toolbar: the host draws its own
+## Step 6: A graph with its tables
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-marks&tab=examples&ex=2). It differs from the first by `toolbar` = `"none"`.
+The graph in table mode: the same nodes and edges as sortable grids, linked to the canvas.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=graph-tables&tab=examples).
+
+### Suppliers and what they feed
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=graph-tables&tab=examples&ex=0). mode: "table" puts the grids beside the canvas.
 
 ```js
-import { Graph } from '/elements/drishti-graph-core/src/drishti_index.js';
-
-// data, types, measures, explain, expand, download: your data and hooks (the gallery passes its sample ones)
-const graph = new Graph(document.getElementById('graph'), {
-  data,
-  types,
-  measures,
-  explain,
-  expand,
-  download,
-  link: { channel: 'gallery-graph' },
-  title: 'Services (synthetic)',
-  groupBy: 'team',
-  toolbar: 'none',
-  height: 460,
-  groupCounts: { Accounts: 1200, Search: 5400, Payments: 860, Catalogue: 20300, Delivery: 410, Identity: 95 },
-  mode: 'inspector',
-  density: 'compact'
+<drishti-graph mode="table" layout="layered" density="compact"></drishti-graph>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-graph-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-graph');
+  Drishti.elements.kits.bindElement(el, {
+    data: {
+      directed: true,
+      nodes: [
+        { id: 'mill', label: 'Steel mill', type: 'supplier', spend: 410000 },
+        { id: 'glass', label: 'Glass works', type: 'supplier', spend: 190000 },
+        { id: 'press', label: 'Press shop', type: 'plant', spend: 0 },
+        { id: 'line', label: 'Assembly line', type: 'plant', spend: 0 },
+        { id: 'depot', label: 'Lyon depot', type: 'depot', spend: 0 }
+      ],
+      edges: [
+        { source: 'mill', target: 'press', label: 'coil' },
+        { source: 'press', target: 'line', label: 'panels' },
+        { source: 'glass', target: 'line', label: 'panes' },
+        { source: 'line', target: 'depot', label: 'units' }
+      ]
+    },
+    options: { measures: [{ field: 'spend', label: 'Spend', format: 'money' }], title: 'Supply chain' }
+  });
 });
-
-// what the host knows
-graph.setGroupCounts({ Accounts: 1200, Search: 5400 });   // or the groupCounts option
-graph.showPath({ nodes: ['gw-2', 'svc-2-0', 'db-2-0'], label: 'Given path' });
-graph.highlight(['svc-2-1', 'svc-2-2'], { label: 'Marked by the host', dim: false });   // a ring, nothing dimmed
-graph.applyTransaction({ updateNodes: [{ id: 'svc-2-3', label: { $masked: true, reason: 'entitlement' } }] });   // drawn as the restricted chip
+</script>
 ```
 
 ## Where to go on
