@@ -59,7 +59,7 @@
       {
         id: 'grid-the-terminal-layout-var-screens',
         title: 'The terminal layout (VaR screens)',
-        words: '',
+        words: 'layout: \'terminal\' with the terminal density: the arrangement used on VaR screens.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'terminal', density: 'terminal' },
@@ -80,7 +80,7 @@
       {
         id: 'grid-the-side-panel',
         title: 'The side panel',
-        words: '',
+        words: 'layout: \'panel\' puts the grouping, pivot and column tools in a panel at the side of the grid.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'panel', density: 'comfortable' },
@@ -135,7 +135,7 @@
       {
         id: 'row-models-rows-asked-of-a-datasource',
         title: 'Rows asked of a datasource in blocks',
-        words: '',
+        words: 'rowModel: \'server\' asks the datasource for the blocks in view, so only those rows are held.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'terminal', density: 'compact' },
@@ -197,7 +197,7 @@
       {
         id: 'pivot-terminal-as-var-screens-open',
         title: 'Terminal, as VaR screens open',
-        words: '',
+        words: 'The pivot opens in the terminal layout with desk and book down the side and region and currency across.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'terminal', density: 'terminal' },
@@ -225,7 +225,7 @@
       {
         id: 'pivot-side-panel-desk-region',
         title: 'Side panel, desk × region',
-        words: '',
+        words: 'Desks against regions, with the pivot\'s wells in the side panel.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'panel', density: 'compact' },
@@ -288,7 +288,7 @@
       {
         id: 'server-rows-a-slow-server-the-placeholders',
         title: 'A slow server: the placeholders',
-        words: '',
+        words: 'The server answers after 800 ms: rows not yet here are drawn as placeholders while you scroll.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'wells', density: 'compact' },
@@ -348,7 +348,7 @@
       {
         id: 'server-tree-a-slow-server-each-level',
         title: 'A slow server: each level\'s placeholders',
-        words: '',
+        words: 'Each level is asked when its parent opens; placeholders stand in until the slow server answers.',
         element: {
           tag: 'drishti-grid',
           attrs: { layout: 'wells', density: 'compact' },

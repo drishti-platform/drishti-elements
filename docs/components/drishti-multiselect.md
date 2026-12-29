@@ -46,6 +46,8 @@ Use it to pick several values from one list: currencies, books, statuses. Picks 
 
 ### At most three
 
+max stops a fourth pick and says why; chips past the third are counted as "+N".
+
 ```example multiselect-at-most-three
 <drishti-multiselect></drishti-multiselect>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>

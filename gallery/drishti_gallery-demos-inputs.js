@@ -52,7 +52,7 @@
       {
         id: 'date-picker-target-any-day',
         title: 'TARGET, any day',
-        words: '',
+        words: 'The TARGET calendar with businessOnly off: a weekend or a holiday can be picked, and is still marked.',
         element: {
           tag: 'drishti-date',
           props: {
@@ -211,7 +211,7 @@
       {
         id: 'multiselect-at-most-three',
         title: 'At most three',
-        words: '',
+        words: 'max stops a fourth pick and says why; chips past the third are counted as "+N".',
         element: {
           tag: 'drishti-multiselect',
           props: {
@@ -313,7 +313,7 @@
       {
         id: 'select-horizon-three-choices',
         title: 'Horizon, three choices',
-        words: '',
+        words: 'A short list: with search set to auto no search field is shown.',
         element: {
           tag: 'drishti-select',
           props: {
@@ -333,7 +333,7 @@
       {
         id: 'select-nothing-picked-yet',
         title: 'Nothing picked yet',
-        words: '',
+        words: 'A placeholder is shown and nothing is picked until the reader chooses.',
         element: {
           tag: 'drishti-select',
           props: {
@@ -381,7 +381,7 @@
       {
         id: 'split-pane-one-above-another',
         title: 'One above another',
-        words: '',
+        words: 'direction: \'vertical\' stacks three panes, each with its minimum and one with a maximum; drag or use the arrows on a separator.',
         element: {
           tag: 'drishti-split',
           props: {
@@ -433,7 +433,7 @@
       {
         id: 'tabs-vertical-enter-or-space-opens',
         title: 'Vertical, Enter or Space opens',
-        words: '',
+        words: 'Tabs in a column: with manual the arrows only move the focus, and Enter or Space opens the tab.',
         element: {
           tag: 'drishti-tabs',
           props: {
@@ -607,7 +607,7 @@
       {
         id: 'nav-list-branches-open',
         title: 'Branches open',
-        words: '',
+        words: 'expanded: true starts with every branch of the list open.',
         element: {
           tag: 'drishti-nav-list',
           props: {
@@ -657,7 +657,7 @@
       {
         id: 'column-map-each-column-used-once',
         title: 'Each column used once',
-        words: '',
+        words: 'With unique, each of your columns can serve only one of the target columns.',
         element: {
           tag: 'drishti-column-map',
           props: {
@@ -768,7 +768,7 @@
       {
         id: 'form-read-only',
         title: 'Read-only',
-        words: '',
+        words: 'readOnly shows the values in the column layout and lets none of them be changed.',
         element: {
           tag: 'drishti-form',
           props: {
@@ -847,7 +847,7 @@
       {
         id: 'code-editor-yaml-read-only',
         title: 'YAML, read-only',
-        words: '',
+        words: 'A YAML document shown with its checks but not editable.',
         element: {
           tag: 'drishti-code',
           props: {
@@ -866,7 +866,7 @@
       {
         id: 'code-editor-json-with-a-schema-completion',
         title: 'JSON with a schema: completion and lint',
-        words: '',
+        words: 'A JSON Schema drives both: completion offers the property names valid at the cursor, and lint names the wrong type and the unknown property.',
         element: {
           tag: 'drishti-code',
           props: {

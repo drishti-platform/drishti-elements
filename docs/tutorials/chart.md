@@ -1242,6 +1242,8 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=1).
 
+level: 'USA' opens the map on the states; map-mode="table" lists the same rows in a table below the map.
+
 ```js
 <drishti-chart density="compact" map-mode="table"></drishti-chart>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -1284,6 +1286,8 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 ### Canada: provinces and territories
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=2).
+
+level: 'CAN' opens on the provinces and territories; map-mode="ranking" ranks them beside the map.
 
 ```js
 <drishti-chart density="compact" map-mode="ranking"></drishti-chart>

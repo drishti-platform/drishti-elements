@@ -607,6 +607,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 ### The terminal layout (VaR screens)
 
+layout: 'terminal' with the terminal density: the arrangement used on VaR screens.
+
 ```example grid-the-terminal-layout-var-screens
 <drishti-grid layout="terminal" density="terminal"></drishti-grid>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -637,6 +639,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#grid-the-terminal-layout-var-screens)
 
 ### The side panel
+
+layout: 'panel' puts the grouping, pivot and column tools in a panel at the side of the grid.
 
 ```example grid-the-side-panel
 <drishti-grid layout="panel" density="comfortable"></drishti-grid>
@@ -701,6 +705,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=row-models&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#row-models)
 
 ### Rows asked of a datasource in blocks
+
+rowModel: 'server' asks the datasource for the blocks in view, so only those rows are held.
 
 ```example row-models-rows-asked-of-a-datasource
 <drishti-grid layout="terminal" density="compact"></drishti-grid>
@@ -774,6 +780,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 ### Terminal, as VaR screens open
 
+The pivot opens in the terminal layout with desk and book down the side and region and currency across.
+
 ```example pivot-terminal-as-var-screens-open
 <drishti-grid layout="terminal" density="terminal"></drishti-grid>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -812,6 +820,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#pivot-terminal-as-var-screens-open)
 
 ### Side panel, desk × region
+
+Desks against regions, with the pivot's wells in the side panel.
 
 ```example pivot-side-panel-desk-region
 <drishti-grid layout="panel" density="compact"></drishti-grid>
@@ -885,6 +895,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 
 ### A slow server: the placeholders
 
+The server answers after 800 ms: rows not yet here are drawn as placeholders while you scroll.
+
 ```example server-rows-a-slow-server-the-placeholders
 <drishti-grid layout="wells" density="compact"></drishti-grid>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -953,6 +965,8 @@ Drishti.elements.load(['drishti-grid-view', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#server-tree)
 
 ### A slow server: each level's placeholders
+
+Each level is asked when its parent opens; placeholders stand in until the slow server answers.
 
 ```example server-tree-a-slow-server-each-level
 <drishti-grid layout="wells" density="compact"></drishti-grid>

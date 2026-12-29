@@ -53,6 +53,8 @@ Use it to switch between a few views of the same subject. A panel given as a fun
 
 ### Vertical, Enter or Space opens
 
+Tabs in a column: with manual the arrows only move the focus, and Enter or Space opens the tab.
+
 ```example tabs-vertical-enter-or-space-opens
 <drishti-tabs></drishti-tabs>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>

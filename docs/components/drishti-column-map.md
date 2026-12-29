@@ -56,6 +56,8 @@ Use it when a reader brings a file with their own column names: each of your col
 
 ### Each column used once
 
+With unique, each of your columns can serve only one of the target columns.
+
 ```example column-map-each-column-used-once
 <drishti-column-map></drishti-column-map>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>

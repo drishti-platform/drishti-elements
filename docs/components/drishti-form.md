@@ -64,6 +64,8 @@ person who approves (four eyes). For one or two controls, use the inputs directl
 
 ### Read-only
 
+readOnly shows the values in the column layout and lets none of them be changed.
+
 ```example form-read-only
 <drishti-form></drishti-form>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>

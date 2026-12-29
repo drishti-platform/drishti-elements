@@ -344,6 +344,8 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=date-picker&tab=examples&ex=1).
 
+The TARGET calendar with businessOnly off: a weekend or a holiday can be picked, and is still marked.
+
 ```js
 <drishti-date></drishti-date>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -522,6 +524,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=multiselect&tab=examples&ex=1).
 
+max stops a fourth pick and says why; chips past the third are counted as "+N".
+
 ```js
 <drishti-multiselect></drishti-multiselect>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -646,6 +650,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=1).
 
+A short list: with search set to auto no search field is shown.
+
 ```js
 <drishti-select></drishti-select>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -671,6 +677,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 ### Nothing picked yet
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=2).
+
+A placeholder is shown and nothing is picked until the reader chooses.
 
 ```js
 <drishti-select></drishti-select>
@@ -755,6 +763,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 ### One above another
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=split-pane&tab=examples&ex=1).
+
+direction: 'vertical' stacks three panes, each with its minimum and one with a maximum; drag or use the arrows on a separator.
 
 ```js
 <drishti-split></drishti-split>
@@ -843,6 +853,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 ### Vertical, Enter or Space opens
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=tabs&tab=examples&ex=1).
+
+Tabs in a column: with manual the arrows only move the focus, and Enter or Space opens the tab.
 
 ```js
 <drishti-tabs></drishti-tabs>
@@ -1393,6 +1405,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=nav-list&tab=examples&ex=1).
 
+expanded: true starts with every branch of the list open.
+
 ```js
 <drishti-nav-list></drishti-nav-list>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -1473,6 +1487,8 @@ Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
 ### Each column used once
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=column-map&tab=examples&ex=1).
+
+With unique, each of your columns can serve only one of the target columns.
 
 ```js
 <drishti-column-map></drishti-column-map>
@@ -1632,6 +1648,8 @@ Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=form&tab=examples&ex=1).
 
+readOnly shows the values in the column layout and lets none of them be changed.
+
 ```js
 <drishti-form></drishti-form>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -1750,6 +1768,8 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=1).
 
+A YAML document shown with its checks but not editable.
+
 ```js
 <drishti-code></drishti-code>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -1777,6 +1797,8 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 ### JSON with a schema: completion and lint
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=2).
+
+A JSON Schema drives both: completion offers the property names valid at the cursor, and lint names the wrong type and the unknown property.
 
 ```js
 <drishti-code></drishti-code>

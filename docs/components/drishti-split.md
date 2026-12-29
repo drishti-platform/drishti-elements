@@ -52,6 +52,8 @@ Use it to let the reader size two or more panes: editor beside preview, list abo
 
 ### One above another
 
+direction: 'vertical' stacks three panes, each with its minimum and one with a maximum; drag or use the arrows on a separator.
+
 ```example split-pane-one-above-another
 <drishti-split></drishti-split>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>

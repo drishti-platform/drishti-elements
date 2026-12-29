@@ -45,6 +45,8 @@ refuses days that are not business days. For any calendar day set `businessOnly:
 
 ### TARGET, any day
 
+The TARGET calendar with businessOnly off: a weekend or a holiday can be picked, and is still marked.
+
 ```example date-picker-target-any-day
 <drishti-date></drishti-date>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>

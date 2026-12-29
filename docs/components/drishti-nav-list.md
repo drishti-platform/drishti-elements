@@ -46,6 +46,8 @@ Use it for a searchable side list of places or items, optionally nested: a catal
 
 ### Branches open
 
+expanded: true starts with every branch of the list open.
+
 ```example nav-list-branches-open
 <drishti-nav-list></drishti-nav-list>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>

@@ -47,6 +47,8 @@ For several values use a multi-select; for a list that lives on a server use a c
 
 ### Horizon, three choices
 
+A short list: with search set to auto no search field is shown.
+
 ```example select-horizon-three-choices
 <drishti-select></drishti-select>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -72,6 +74,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=select&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#select-horizon-three-choices)
 
 ### Nothing picked yet
+
+A placeholder is shown and nothing is picked until the reader chooses.
 
 ```example select-nothing-picked-yet
 <drishti-select></drishti-select>

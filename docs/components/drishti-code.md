@@ -54,6 +54,8 @@ Use it to edit a formula, YAML, JSON, Python or JavaScript in the page, with com
 
 ### YAML, read-only
 
+A YAML document shown with its checks but not editable.
+
 ```example code-editor-yaml-read-only
 <drishti-code></drishti-code>
 <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
@@ -81,6 +83,8 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=code-editor&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#code-editor-yaml-read-only)
 
 ### JSON with a schema: completion and lint
+
+A JSON Schema drives both: completion offers the property names valid at the cursor, and lint names the wrong type and the unknown property.
 
 ```example code-editor-json-with-a-schema-completion
 <drishti-code></drishti-code>
