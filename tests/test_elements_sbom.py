@@ -71,11 +71,11 @@ def test_every_library_is_listed_with_the_hash_of_its_bundle(bom, files):
 
 
 def test_it_matches_the_vendored_inventory_row_for_row(bom):
-    rows = dist.vendor_rows(VENDOR_MD)
+    rows = [r for r in dist.vendor_rows(VENDOR_MD) if r["folder"] not in dist.TEST_ONLY_VENDOR]      # a tests-only component is not released
     listed = [props(c)["drishti:vendorRow"] for c in vendored(bom)]
     assert listed == [r["library"] for r in rows]
     folders = {props(c).get("drishti:path", "").split("/")[1] for c in vendored(bom) if props(c).get("drishti:path", "").startswith("vendor/")}
-    assert {d.name for d in (ROOT / "vendor").iterdir() if d.is_dir()} <= folders
+    assert {d.name for d in (ROOT / "vendor").iterdir() if d.is_dir() and d.name not in dist.TEST_ONLY_VENDOR} <= folders
     for c in vendored(bom):
         p = props(c)
         if p.get("drishti:path"):

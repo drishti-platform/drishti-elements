@@ -9,7 +9,7 @@
     "elements/drishti-grid-headings/drishti_grid-headings.css"
   ],
   "budget": {
-    "js": 18000, "min": 11000
+    "js": 18000, "min": 11500
   },
   "stability": "stable",
   "entry": "src/drishti_index.js",

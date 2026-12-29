@@ -224,6 +224,32 @@ CELL_TYPES = [
     "",
 ]
 
+HEADER_MENU_TYPES = [
+    "/** The column a heading belongs to: its definition, as the grid holds it. */",
+    "export interface KitHeaderColumn { id: string; field: string; header: string; type: string; [name: string]: unknown }",
+    "/** The props a heading component gets: the heading's words, its column and the column's sort. */",
+    "export interface KitHeaderProps { label: string; column: KitHeaderColumn; sort: 'asc' | 'desc' | null }",
+    "/** What the grid gives a column's headerRenderer. */",
+    "export interface KitHeaderContext { label: string; column: KitHeaderColumn; sort: 'asc' | 'desc' | null; doc: Document }",
+    "/** A column's headerRenderer, as the grid's options take it. */",
+    "export type KitHeaderRenderer = { bivarianceHack(ctx: KitHeaderContext): Node }['bivarianceHack'];",
+    "/** What a menu item's callbacks get: the column menu's {column, header}, the cell menu's {row, rowId, column, at}. */",
+    "export interface KitMenuContext { column: string; header?: string; row?: number; rowId?: unknown; at?: { x: number; y: number } }",
+    "/** One of the host's menu items: run is the action; disabled and visible a value or a function of the menu's context; items a submenu. */",
+    "export interface KitMenuItem {",
+    "  label?: string; icon?: string; key?: string; why?: string; sep?: boolean;",
+    "  run?(ctx: KitMenuContext): void;",
+    "  disabled?: boolean | ((ctx: KitMenuContext) => boolean);",
+    "  visible?: boolean | ((ctx: KitMenuContext) => boolean);",
+    "  items?: KitMenuItem[];",
+    "}",
+    "/** The host's items of the column menu and the cell menu. */",
+    "export interface KitMenuItems { column?: KitMenuItem[]; cell?: KitMenuItem[] }",
+    "/** The grid's menuItems option: the items, read again each time a menu opens. */",
+    "export interface KitHostMenu { readonly column: KitMenuItem[]; readonly cell: KitMenuItem[] }",
+    "",
+]
+
 ATTR = "string | number | boolean | null"
 KIT_PROPS = {"className", "style", "id", "children", "role", "title", "hidden", "tabIndex", "lang", "dir", "slot"}
 
@@ -267,7 +293,11 @@ def react_types(rs: list[dict]) -> str:
             "/** A grid column's cellRenderer drawing a React component in each cell. */",
             "export declare function reactCellRenderer(react: typeof React, dom: KitReactDom, component: React.ComponentType<KitCellProps>): KitCellRenderer;",
             "/** A grid host editor (for the grid's editors option) drawing a React component. */",
-            "export declare function reactCellEditor(react: typeof React, dom: KitReactDom, component: React.ComponentType<KitEditorProps>): KitEditorFactory;", ""]
+            "export declare function reactCellEditor(react: typeof React, dom: KitReactDom, component: React.ComponentType<KitEditorProps>): KitEditorFactory;", ""] + HEADER_MENU_TYPES + [
+            "/** A grid column's headerRenderer drawing a React component in the place of the heading's words. */",
+            "export declare function reactHeaderRenderer(react: typeof React, dom: Pick<KitReactDom, 'createRoot'>, component: React.ComponentType<KitHeaderProps>): KitHeaderRenderer;",
+            "/** A hook: the grid's menuItems option from the component's items, read again each time a menu opens (the same object across renders). */",
+            "export declare function useHostMenu(react: typeof React, items: KitMenuItems): KitHostMenu;", ""]
     return "\n".join(out)
 
 
@@ -302,7 +332,11 @@ def vue_types(rs: list[dict]) -> str:
             "/** A grid column's cellRenderer drawing a Vue component in each cell. */",
             "export declare function vueCellRenderer(vue: typeof Vue, component: Vue.Component, opts?: KitVueCellOptions): KitCellRenderer;",
             "/** A grid host editor (for the grid's editors option) drawing a Vue component. */",
-            "export declare function vueCellEditor(vue: typeof Vue, component: Vue.Component, opts?: KitVueCellOptions): KitEditorFactory;", ""]
+            "export declare function vueCellEditor(vue: typeof Vue, component: Vue.Component, opts?: KitVueCellOptions): KitEditorFactory;", ""] + HEADER_MENU_TYPES + [
+            "/** A grid column's headerRenderer drawing a Vue component in the place of the heading's words. */",
+            "export declare function vueHeaderRenderer(vue: typeof Vue, component: Vue.Component, opts?: KitVueCellOptions): KitHeaderRenderer;",
+            "/** The grid's menuItems option from a ref, a reactive object or a getter of the items, read again each time a menu opens. */",
+            "export declare function vueHostMenu(vue: typeof Vue, source: Vue.MaybeRefOrGetter<KitMenuItems>): KitHostMenu;", ""]
     return "\n".join(out)
 
 
@@ -336,7 +370,7 @@ def angular_js(rs: list[dict]) -> str:
            "   Angular's partial-declaration form (the form Angular libraries ship), which the application's Angular build links with its own Angular:",
            "   Angular is a peer, never shipped. Each directive binds through KitDirective (the one binding, bindElement). */",
            "import * as i0 from '@angular/core';", "import { KitDirective } from './drishti_kits-directive.js';", "",
-           "export { KitDirective, angularOutputName } from './drishti_kits-directive.js';", ""]
+           "export { KitDirective, angularOutputName, angularHeaderRenderer, angularHostMenu } from './drishti_kits-directive.js';", ""]
     for r in rs:
         ins, outs = _inputs(r), _outputs(r)
         inputs = ", ".join(f'{i}: "{i}"' for i in ins + ["handlers"])
@@ -375,7 +409,14 @@ def angular_types(rs: list[dict]) -> str:
            "  /** Handlers of DOM events that are not the element's own, each run in Angular's zone. */", "  handlers?: KitHandlers;",
            "  ngOnInit(): void;", "  ngOnChanges(): void;", "  ngOnDestroy(): void;", "}", "",
            "/** The output name a directive gives a DOM event (drishti:change: drishtiChange). */",
-           "export declare function angularOutputName(event: string): string;", ""]
+           "export declare function angularOutputName(event: string): string;", ""] + HEADER_MENU_TYPES + [
+           "/** What angularHeaderRenderer needs of the application: its ApplicationRef (the injector, change detection) and its NgZone. */",
+           "export interface KitAngularHeaderOptions { appRef?: i0.ApplicationRef; environmentInjector?: i0.EnvironmentInjector; zone?: i0.NgZone }",
+           "/** A grid column's headerRenderer drawing a standalone component (its inputs label, column, sort) in the place of the heading's words. */",
+           "export declare function angularHeaderRenderer(ng: { createComponent: typeof i0.createComponent; reflectComponentType?: typeof i0.reflectComponentType },",
+           "  component: i0.Type<unknown>, opts: KitAngularHeaderOptions): KitHeaderRenderer;",
+           "/** The grid's menuItems option from the items, read again each time a menu opens, each callback run in Angular's zone. */",
+           "export declare function angularHostMenu(zone: Pick<i0.NgZone, 'run'>, source: KitMenuItems | (() => KitMenuItems)): KitHostMenu;", ""]
     for r in rs:
         ins, outs = _inputs(r), _outputs(r)
         attrs = {camel(a) for a in r["attributes"]}
@@ -414,6 +455,7 @@ def svelte_js(rs: list[dict]) -> str:
            "/* The Svelte kit: a Svelte 5 component per Elements custom element (drishti_kits-svelte-<tag>.svelte, compiled by the application's own",
            "   Svelte: a peer, never shipped). Svelte 4 binds a tag with elementAction of @drishti/elements/kits. */"]
     out += [f"export {{ default as {r['name']} }} from './{SVELTE_COMPONENT.format(tag=r['tag'])}';" for r in rs]
+    out.append("export { svelteHeaderRenderer, hostMenu } from './drishti_index.js';")
     return "\n".join(out) + "\n"
 
 
@@ -430,7 +472,12 @@ def svelte_types(rs: list[dict]) -> str:
            "  tabIndex?: number;", "  lang?: string;", "  dir?: string;", "  slot?: string;",
            f"  [data: `data-${{string}}`]: {ATTR} | undefined;", f"  [aria: `aria-${{string}}`]: {ATTR} | undefined;",
            "  /** Any other on<Name> handler listens to the DOM event drishti:<kebab-name> (onCellClicked: drishti:cell-clicked). */",
-           "  [handler: `on${Capitalize<string>}`]: KitHandler | undefined;", "}", ""]
+           "  [handler: `on${Capitalize<string>}`]: KitHandler | undefined;", "}", ""] + HEADER_MENU_TYPES + [
+           "/** A grid column's headerRenderer drawing a Svelte 5 component in the place of the heading's words. */",
+           "export declare function svelteHeaderRenderer(svelte: { mount: typeof import('svelte').mount; unmount: typeof import('svelte').unmount },",
+           "  component: Component<KitHeaderProps>): KitHeaderRenderer;",
+           "/** The grid's menuItems option from the items, read again each time a menu opens ($state read anew). */",
+           "export declare function hostMenu(source: KitMenuItems | (() => KitMenuItems), call?: <R>(fn: () => R) => R): KitHostMenu;", ""]
     for r in rs:
         out.append(f"/** The props of <{r['tag']}> ({r['library']}); bind:element gives the element. */")
         out.append(f"export interface {r['name']}SvelteProps extends KitSvelteProps {{")

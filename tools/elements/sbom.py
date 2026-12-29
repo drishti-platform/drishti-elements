@@ -131,6 +131,8 @@ def prop(name: str, value) -> dict:
 def vendored_components(root: Path, vendor_md: str, shipped_paths: set[str]) -> list[dict]:
     out, slugs = [], set()
     for row, where in zip(dist.vendor_rows(vendor_md), where_cells(vendor_md)):
+        if row["folder"] in dist.TEST_ONLY_VENDOR:
+            continue                                                           # used by the tests only, not part of a release
         name, version, path = short_name(row["library"]), version_of(row["version"]), where_of(where)
         if path and not path.startswith("tools/") and not (root / path).exists() and (root / path[len("vendor/"):]).exists():
             path = path[len("vendor/"):]                                       # data kept elsewhere in the tree, named from the root

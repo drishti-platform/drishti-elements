@@ -19,7 +19,7 @@
    button; on a remove button the arrows move between tags, Delete or Backspace removes the tag and the focus goes to its neighbour.
    Suggestions, when given, open under the field as a listbox (the combobox pattern: the arrows move, Enter picks). Every addition and
    removal is announced. */
-import { tx, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { tx, announce, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, Popover, Listbox, uid, normalizeOptions, searchOptions } from '../../drishti-inputs-core/src/drishti_index.js';
 import { splitTags, addTags } from './drishti_more-model.js';
 
@@ -84,7 +84,7 @@ export class TagsInput extends InputBase {
     this.listEl.textContent = '';
     const off = this.o.disabled || this.o.readOnly;
     this.tags.forEach((t, i) => {
-      const x = this.el('button', { cls: 'di-tag-x', text: '×', data: { i: String(i) }, attrs: { type: 'button', tabindex: '-1', 'aria-label': tx('Remove {name}', { name: t }), title: tx('Remove {name}', { name: t }), disabled: off || null } });
+      const x = buttonEl(this.doc, { cls: 'di-tag-x', text: '×', data: { i: String(i) }, attrs: { type: 'button', tabindex: '-1', 'aria-label': tx('Remove {name}', { name: t }), title: tx('Remove {name}', { name: t }), disabled: off || null } });
       x.addEventListener('click', () => this.remove(i, true));
       x.addEventListener('keydown', (e) => this.onTagKey(e, i));
       this.listEl.appendChild(this.el('li', { cls: 'di-tag' }, [this.el('span', { cls: 'di-tag-label', text: t }), x]));

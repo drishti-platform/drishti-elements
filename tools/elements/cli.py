@@ -20,7 +20,8 @@
     python3 tools/elements/cli.py verify --zip ZIP [--sig SIG] --pub drishti-elements-signing.pub
 
 pack writes one JavaScript file and one style sheet with the named libraries; dist writes the release tree and its zip; sign writes the zip's
-detached signature and public key at publish (tools/elements/sign.py); verify checks a zip against them.
+detached signature and public key for a build of your own (tools/elements/sign.py); verify checks a zip against them. Official releases are
+checked with SHA256SUMS.txt.
 Nothing is published anywhere: the outputs are files for an application's own folder or a release archive."""
 from __future__ import annotations
 
@@ -121,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
     d.set_defaults(func=cmd_dist)
     d.add_argument("--out", default=str(DEFAULT_OUT), help="the folder to write (default dist)")
     d.add_argument("--since", help="an earlier release (its drishti-elements.json, its folder or its zip): the new index then lists the libraries added, changed and removed since")
-    s = sub.add_parser("sign", help="at publish: the release zip's detached SSH signature <zip>.sig and the public key beside it")
+    s = sub.add_parser("sign", help="your own build: a zip's detached SSH signature <zip>.sig and the public key beside it (official releases: SHA256SUMS.txt)")
     s.set_defaults(func=cmd_sign)
     s.add_argument("--zip", required=True, help="the release zip dist wrote")
     s.add_argument("--key", help=f"the private SSH key (default ${signer.ENV}, else signing_key in config/release.json); never inside the repository")

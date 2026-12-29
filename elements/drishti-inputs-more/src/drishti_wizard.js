@@ -19,7 +19,7 @@
    stays. In linear mode (the default) a later step opens only when every step before it is done; any done step can be gone back to. On a
    new step the focus goes to its heading, so a screen reader reads where the person is. Panels are made the first time their step opens
    and kept, so what was typed in a step stays. */
-import { tx, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { tx, announce, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 import { WizardModel } from './drishti_more-model.js';
 
@@ -65,16 +65,16 @@ export class Wizard extends InputBase {
     this.nav = this.el('ol', { cls: 'di-wiz-steps', attrs: { 'aria-label': tx('Steps') } });
     this.body = this.el('div', { cls: 'di-wiz-body' });
     this.msg = this.el('div', { cls: 'di-msg di-wiz-msg', attrs: { role: 'alert' } });
-    this.backBtn = this.el('button', { cls: 'di-button di-btn-plain di-wiz-back', text: w.back || tx('Back'), attrs: { type: 'button' }, on: { click: () => this.back() } });
-    this.nextBtn = this.el('button', { cls: 'di-button di-btn-primary di-wiz-next', text: w.next || tx('Next'), attrs: { type: 'button' }, on: { click: () => this.next() } });
-    this.finishBtn = this.el('button', { cls: 'di-button di-btn-primary di-wiz-finish', text: w.finish || tx('Finish'), attrs: { type: 'button' }, on: { click: () => this.finish() } });
+    this.backBtn = buttonEl(this.doc, { cls: 'di-button di-btn-plain di-wiz-back', text: w.back || tx('Back'), attrs: { type: 'button' }, on: { click: () => this.back() } });
+    this.nextBtn = buttonEl(this.doc, { cls: 'di-button di-btn-primary di-wiz-next', text: w.next || tx('Next'), attrs: { type: 'button' }, on: { click: () => this.next() } });
+    this.finishBtn = buttonEl(this.doc, { cls: 'di-button di-btn-primary di-wiz-finish', text: w.finish || tx('Finish'), attrs: { type: 'button' }, on: { click: () => this.finish() } });
     const bar = this.el('div', { cls: 'di-wiz-bar' }, [this.backBtn, this.el('span', { cls: 'di-wiz-gap' }), this.nextBtn, this.finishBtn]);
-    if (o.cancel) { bar.insertBefore(this.el('button', { cls: 'di-button di-btn-link di-wiz-cancel', text: w.cancel || tx('Cancel'), attrs: { type: 'button' }, on: { click: () => this.emit('cancel', { value: this.getValue() }) } }), bar.firstChild); }
+    if (o.cancel) { bar.insertBefore(buttonEl(this.doc, { cls: 'di-button di-btn-link di-wiz-cancel', text: w.cancel || tx('Cancel'), attrs: { type: 'button' }, on: { click: () => this.emit('cancel', { value: this.getValue() }) } }), bar.firstChild); }
     host.append(this.nav, this.body, this.msg, bar);
     this.panels = {};
     this.links = {};
     this.defs.forEach((d, i) => {
-      const a = this.el('button', { cls: 'di-wiz-link', data: { step: d.id }, attrs: { type: 'button' } }, [
+      const a = buttonEl(this.doc, { cls: 'di-wiz-link', data: { step: d.id }, attrs: { type: 'button' } }, [
         this.el('span', { cls: 'di-wiz-num', text: String(i + 1), attrs: { 'aria-hidden': 'true' } }),
         this.el('span', { cls: 'di-wiz-name', text: d.label }),
         this.el('span', { cls: 'di-wiz-state' })]);

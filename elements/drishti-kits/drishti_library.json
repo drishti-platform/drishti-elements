@@ -4,7 +4,7 @@
   "summary": "Typed React, Vue, Angular and Svelte kits for every custom element (one binding)",
   "requires": [],
   "css": [],
-  "budget": {"js": 30000, "min": 20000},
+  "budget": {"js": 30000, "min": 22500},
   "stability": "stable",
   "entry": "src/drishti_index.js",
   "indexOrder": 0,

@@ -193,27 +193,16 @@
     }
     return { KIT_PASSED, passedAttributes, KIT_RESERVED, kitElement, camelName, kebabName, handlerName, handlerEvent, sortValues, attributeText, markupAttributes, bindElement };
   })();
-  /* ---- src/drishti_kits-action.js ---- */
-  __m["src/drishti_kits-action.js"] = (function () {
-    var __i = __m["src/drishti_kits-bind.js"], bindElement = __i.bindElement, kitElement = __i.kitElement, markupAttributes = __i.markupAttributes, passedAttributes = __i.passedAttributes;
-    function elementAction(node, values) {
-      const b = bindElement(node, values || {});
-      return { update: (next) => b.set(next || {}), destroy: () => b.release() };
-    }
-    function svelteValues(props) {
-      const out = {};
-      Object.keys(props || {}).forEach((k) => { out[k === 'class' ? 'className' : k] = props[k]; });
-      return out;
-    }
-    function svelteMarkup(tag, values) {
-      return Object.assign({}, markupAttributes(values, kitElement(tag)), passedAttributes(values));
-    }
-    return { elementAction, svelteValues, svelteMarkup };
-  })();
   /* ---- src/drishti_kits-cells.js ---- */
   __m["src/drishti_kits-cells.js"] = (function () {
     const CELL_SWEEP_MS = 2000;
     function componentCell(mount) {
+      return swept(mount, 'data-kit-cell', (c) => ({ value: c.value, text: c.text, row: c.row, pinned: c.pinned }));
+    }
+    function componentHeader(mount) {
+      return swept(mount, 'data-kit-header', (c) => ({ label: c.label, column: c.column, sort: c.sort === undefined ? null : c.sort }));
+    }
+    function swept(mount, mark, propsOf) {
       const up = [];
       let timer = null, win = null;
       const sweep = () => {
@@ -237,9 +226,9 @@
         render: (ctx) => {
           const c = ctx || {}, doc = c.doc || (typeof document !== 'undefined' ? document : null);
           const host = doc.createElement('span');
-          host.setAttribute('data-kit-cell', '');
+          host.setAttribute(mark, '');
           win = win || doc.defaultView || (typeof window !== 'undefined' ? window : null);
-          up.push({ host: host, down: mount(host, { value: c.value, text: c.text, row: c.row, pinned: c.pinned }), seen: false, checks: 0 });
+          up.push({ host: host, down: mount(host, propsOf(c)), seen: false, checks: 0 });
           if (win && win.clearTimeout && timer !== null) { win.clearTimeout(timer); timer = null; }
           later(0);
           return host;
@@ -256,12 +245,54 @@
         return { getValue: () => current, destroy: () => { if (down) { const d = down; down = null; d(); } } };
       };
     }
-    return { CELL_SWEEP_MS, componentCell, componentEditor };
+    return { CELL_SWEEP_MS, componentCell, componentHeader, componentEditor };
+  })();
+  /* ---- src/drishti_kits-action.js ---- */
+  __m["src/drishti_kits-action.js"] = (function () {
+    var __i = __m["src/drishti_kits-bind.js"], bindElement = __i.bindElement, kitElement = __i.kitElement, markupAttributes = __i.markupAttributes, passedAttributes = __i.passedAttributes;
+    var componentHeader = __m["src/drishti_kits-cells.js"].componentHeader;
+    function elementAction(node, values) {
+      const b = bindElement(node, values || {});
+      return { update: (next) => b.set(next || {}), destroy: () => b.release() };
+    }
+    function svelteValues(props) {
+      const out = {};
+      Object.keys(props || {}).forEach((k) => { out[k === 'class' ? 'className' : k] = props[k]; });
+      return out;
+    }
+    function svelteMarkup(tag, values) {
+      return Object.assign({}, markupAttributes(values, kitElement(tag)), passedAttributes(values));
+    }
+    function svelteHeaderRenderer(svelte, Component) {
+      return componentHeader((host, props) => {
+        const made = svelte.mount(Component, { target: host, props: props });
+        return () => { svelte.unmount(made); };
+      }).render;
+    }
+    return { elementAction, svelteValues, svelteMarkup, svelteHeaderRenderer };
+  })();
+  /* ---- src/drishti_kits-menu.js ---- */
+  __m["src/drishti_kits-menu.js"] = (function () {
+    function hostMenu(source, call) {
+      const through = typeof call === 'function' ? call : (f) => f();
+      const read = () => (typeof source === 'function' ? source() : source) || {};
+      const wrap = (fn) => (typeof fn === 'function' ? (ctx) => through(() => fn(ctx)) : fn);
+      const items = (list) => (Array.isArray(list) ? list : []).map((it) => {
+        if (!it || it.sep) { return { sep: true }; }
+        const out = { label: it.label, icon: it.icon, key: it.key, why: it.why };
+        if (it.disabled !== undefined) { out.disabled = wrap(it.disabled); }
+        if (it.visible !== undefined) { out.visible = wrap(it.visible); }
+        if (Array.isArray(it.items)) { out.items = items(it.items); } else if (typeof it.run === 'function') { out.run = wrap(it.run); }
+        return out;
+      });
+      return Object.freeze({ get column() { return items(read().column); }, get cell() { return items(read().cell); } });
+    }
+    return { hostMenu };
   })();
   /* ---- src/drishti_index.js ---- */
   __m["src/drishti_index.js"] = (function () {
 
-    return { "KIT_ELEMENTS": __m["src/drishti_kits-table.js"].KIT_ELEMENTS, "KIT_RESERVED": __m["src/drishti_kits-bind.js"].KIT_RESERVED, "KIT_PASSED": __m["src/drishti_kits-bind.js"].KIT_PASSED, "passedAttributes": __m["src/drishti_kits-bind.js"].passedAttributes, "kitElement": __m["src/drishti_kits-bind.js"].kitElement, "camelName": __m["src/drishti_kits-bind.js"].camelName, "kebabName": __m["src/drishti_kits-bind.js"].kebabName, "handlerName": __m["src/drishti_kits-bind.js"].handlerName, "handlerEvent": __m["src/drishti_kits-bind.js"].handlerEvent, "sortValues": __m["src/drishti_kits-bind.js"].sortValues, "attributeText": __m["src/drishti_kits-bind.js"].attributeText, "markupAttributes": __m["src/drishti_kits-bind.js"].markupAttributes, "bindElement": __m["src/drishti_kits-bind.js"].bindElement, "elementAction": __m["src/drishti_kits-action.js"].elementAction, "svelteValues": __m["src/drishti_kits-action.js"].svelteValues, "svelteMarkup": __m["src/drishti_kits-action.js"].svelteMarkup, "CELL_SWEEP_MS": __m["src/drishti_kits-cells.js"].CELL_SWEEP_MS, "componentCell": __m["src/drishti_kits-cells.js"].componentCell, "componentEditor": __m["src/drishti_kits-cells.js"].componentEditor };
+    return { "KIT_ELEMENTS": __m["src/drishti_kits-table.js"].KIT_ELEMENTS, "KIT_RESERVED": __m["src/drishti_kits-bind.js"].KIT_RESERVED, "KIT_PASSED": __m["src/drishti_kits-bind.js"].KIT_PASSED, "passedAttributes": __m["src/drishti_kits-bind.js"].passedAttributes, "kitElement": __m["src/drishti_kits-bind.js"].kitElement, "camelName": __m["src/drishti_kits-bind.js"].camelName, "kebabName": __m["src/drishti_kits-bind.js"].kebabName, "handlerName": __m["src/drishti_kits-bind.js"].handlerName, "handlerEvent": __m["src/drishti_kits-bind.js"].handlerEvent, "sortValues": __m["src/drishti_kits-bind.js"].sortValues, "attributeText": __m["src/drishti_kits-bind.js"].attributeText, "markupAttributes": __m["src/drishti_kits-bind.js"].markupAttributes, "bindElement": __m["src/drishti_kits-bind.js"].bindElement, "elementAction": __m["src/drishti_kits-action.js"].elementAction, "svelteValues": __m["src/drishti_kits-action.js"].svelteValues, "svelteMarkup": __m["src/drishti_kits-action.js"].svelteMarkup, "svelteHeaderRenderer": __m["src/drishti_kits-action.js"].svelteHeaderRenderer, "CELL_SWEEP_MS": __m["src/drishti_kits-cells.js"].CELL_SWEEP_MS, "componentCell": __m["src/drishti_kits-cells.js"].componentCell, "componentHeader": __m["src/drishti_kits-cells.js"].componentHeader, "componentEditor": __m["src/drishti_kits-cells.js"].componentEditor, "hostMenu": __m["src/drishti_kits-menu.js"].hostMenu };
   })();
   return Object.freeze(Object.assign({ library: "drishti-kits", version: "5.0.0" }, __m["src/drishti_index.js"]));
 });

@@ -39,6 +39,37 @@ export declare abstract class KitDirective<E extends HTMLElement = HTMLElement> 
 /** The output name a directive gives a DOM event (drishti:change: drishtiChange). */
 export declare function angularOutputName(event: string): string;
 
+/** The column a heading belongs to: its definition, as the grid holds it. */
+export interface KitHeaderColumn { id: string; field: string; header: string; type: string; [name: string]: unknown }
+/** The props a heading component gets: the heading's words, its column and the column's sort. */
+export interface KitHeaderProps { label: string; column: KitHeaderColumn; sort: 'asc' | 'desc' | null }
+/** What the grid gives a column's headerRenderer. */
+export interface KitHeaderContext { label: string; column: KitHeaderColumn; sort: 'asc' | 'desc' | null; doc: Document }
+/** A column's headerRenderer, as the grid's options take it. */
+export type KitHeaderRenderer = { bivarianceHack(ctx: KitHeaderContext): Node }['bivarianceHack'];
+/** What a menu item's callbacks get: the column menu's {column, header}, the cell menu's {row, rowId, column, at}. */
+export interface KitMenuContext { column: string; header?: string; row?: number; rowId?: unknown; at?: { x: number; y: number } }
+/** One of the host's menu items: run is the action; disabled and visible a value or a function of the menu's context; items a submenu. */
+export interface KitMenuItem {
+  label?: string; icon?: string; key?: string; why?: string; sep?: boolean;
+  run?(ctx: KitMenuContext): void;
+  disabled?: boolean | ((ctx: KitMenuContext) => boolean);
+  visible?: boolean | ((ctx: KitMenuContext) => boolean);
+  items?: KitMenuItem[];
+}
+/** The host's items of the column menu and the cell menu. */
+export interface KitMenuItems { column?: KitMenuItem[]; cell?: KitMenuItem[] }
+/** The grid's menuItems option: the items, read again each time a menu opens. */
+export interface KitHostMenu { readonly column: KitMenuItem[]; readonly cell: KitMenuItem[] }
+
+/** What angularHeaderRenderer needs of the application: its ApplicationRef (the injector, change detection) and its NgZone. */
+export interface KitAngularHeaderOptions { appRef?: i0.ApplicationRef; environmentInjector?: i0.EnvironmentInjector; zone?: i0.NgZone }
+/** A grid column's headerRenderer drawing a standalone component (its inputs label, column, sort) in the place of the heading's words. */
+export declare function angularHeaderRenderer(ng: { createComponent: typeof i0.createComponent; reflectComponentType?: typeof i0.reflectComponentType },
+  component: i0.Type<unknown>, opts: KitAngularHeaderOptions): KitHeaderRenderer;
+/** The grid's menuItems option from the items, read again each time a menu opens, each callback run in Angular's zone. */
+export declare function angularHostMenu(zone: Pick<i0.NgZone, 'run'>, source: KitMenuItems | (() => KitMenuItems)): KitHostMenu;
+
 /** <drishti-accordion> of drishti-inputs-more as an Angular standalone directive. */
 export declare class DrishtiAccordion extends KitDirective<DrishtiAccordionElement> {
   action?: string | number | boolean | null;

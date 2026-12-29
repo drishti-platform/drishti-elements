@@ -358,30 +358,31 @@ host that caches a library by its digest fetches it again only when one of its f
 release: its drishti-elements.json, its folder or its zip>` adds `changedSince`: the libraries `added`, `changed`, `unchanged` and `removed` since that
 release, worked out from the file hashes, so a host sees exactly which libraries moved.
 
-### A signed release zip
+### Checking a download and signing your own builds
 
-Each release zip is published with a detached SSH signature, `drishti-elements-<version>.zip.sig`, and the public key that made it,
-`drishti-elements-signing.pub`. To check a zip you downloaded, with nothing but OpenSSH 8.1 or later (Linux, macOS, Windows 10 and later):
+Verify a release zip you downloaded with `SHA256SUMS.txt`, published beside it on the release page: `sha256sum -c SHA256SUMS.txt`
+(Linux), `shasum -a 256 -c SHA256SUMS.txt` (macOS) or `Get-FileHash drishti-elements-<version>.zip -Algorithm SHA256` (Windows, compared by eye).
+A line other than `OK` means the zip is not the published one: do not use it.
+
+You can sign your own builds with `cli.py sign`, for example a zip you build for your own users: `python3 tools/elements/cli.py sign --zip
+dist/drishti-elements-<version>.zip` writes a detached SSH signature (`<zip>.sig`) and the public key beside the zip. The private key's path comes
+from `--key`, else the `DRISHTI_ELEMENTS_SIGNING_KEY` environment variable, else `signing_key` in `config/release.json`, which stays empty in the
+repository; a key inside the repository is refused. Make a key (Ed25519) with `ssh-keygen -t ed25519 -C <your name for it> -f <a path outside the
+repository>`. Whoever receives the zip checks it with nothing but OpenSSH 8.1 or later:
 
 ```bash
-python3 tools/elements/cli.py verify --zip drishti-elements-<version>.zip --pub drishti-elements-signing.pub
+python3 tools/elements/cli.py verify --zip drishti-elements-<version>.zip --pub <the public key>
 ```
 
 or by hand, which is what the command runs:
 
 ```bash
-printf 'drishti-elements namespaces="drishti-elements-release" %s\n' "$(cut -d' ' -f1,2 drishti-elements-signing.pub)" > allowed_signers
+printf 'drishti-elements namespaces="drishti-elements-release" %s\n' "$(cut -d' ' -f1,2 <the public key>)" > allowed_signers
 ssh-keygen -Y verify -f allowed_signers -I drishti-elements -n drishti-elements-release -s drishti-elements-<version>.zip.sig < drishti-elements-<version>.zip
 ```
 
 `Good "drishti-elements-release" signature for drishti-elements` means the zip is the one that was signed; any other answer, or a non-zero exit, means
-it is not: do not use it. The signature is made for the namespace `drishti-elements-release` only, so a signature the same key made for anything
-else does not pass. Compare the public key with the one on the release page and in earlier releases: a new key is announced in the CHANGELOG.
-
-The publisher signs at publish, not at build: `python3 tools/elements/cli.py sign --zip dist/drishti-elements-<version>.zip` writes the signature
-and the public key beside the zip. The private key's path comes from `--key`, else the `DRISHTI_ELEMENTS_SIGNING_KEY` environment variable, else
-`signing_key` in `config/release.json`, which stays empty in the repository; a key inside the repository is refused. A release key (Ed25519) is made
-with `ssh-keygen -t ed25519 -C drishti-elements-release -f <a path outside the repository>`.
+it is not. The signature is made for the namespace `drishti-elements-release` only, so a signature the same key made for anything else does not pass.
 
 ## Content-Security-Policy
 

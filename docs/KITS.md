@@ -26,8 +26,8 @@ action for Svelte 4), and one binding that a **plain page** calls.
 - **One binding.** Every kit binds an element through `bindElement`, so the rules below hold everywhere.
 - **Read from the code.** The list of elements, their attributes, properties and events (`KIT_ELEMENTS`) is generated with
   [WEB_COMPONENTS.md](WEB_COMPONENTS.md) from the code (`python3 tools/elements/custom_elements.py --write`); `--check` fails when either is stale.
-- **A page pays for its framework's kit only.** The library's bundle holds the binding, the element table, the Svelte action and the grid-cell
-  helpers; the React kit and the Vue kit are parts of it (`Drishti.elements.kits_react`, `kits_vue` in a classic page), loaded only by a page
+- **A page pays for its framework's kit only.** The library's bundle holds the binding, the element table, the Svelte action, the grid-cell and heading
+  helpers and the menu helper; the React kit and the Vue kit are parts of it (`Drishti.elements.kits_react`, `kits_vue` in a classic page), loaded only by a page
   that uses them. The Angular and Svelte kits are typed entries of the package only (`@drishti/elements/kits/angular`, `/kits/svelte`): an
   application's build compiles them, so they have no classic-script form.
 - **A kit binds; it does not define.** The custom elements come from their libraries: the packed file (`cli.py pack`), each library's bundle,
@@ -137,6 +137,67 @@ const options = {
 - A plain page or another framework: `componentCell(mount)` and `componentEditor(mount)` of the entry take any `mount(host, props)` that
   answers the function taking the component down.
 
+## Grid headings from a component
+
+A column's `headerRenderer` draws its heading's words; the kits make it from a component in each of the four frameworks. The heading keeps the
+grid's own parts around the drawing: the sort mark, the menu button and the resize edge.
+
+| Kit | The heading's component |
+|---|---|
+| React | `reactHeaderRenderer(React, { createRoot }, PnlHeader)` |
+| Vue 3 | `vueHeaderRenderer(Vue, PnlHeader, { app })` |
+| Angular | `angularHeaderRenderer({ createComponent, reflectComponentType }, PnlHeader, { appRef: inject(ApplicationRef), zone: inject(NgZone) })` |
+| Svelte 5 | `svelteHeaderRenderer({ mount, unmount }, PnlHeader)` (`mount` and `unmount` of `svelte`) |
+| a plain page | `componentHeader(mount).render` of `@drishti/elements/kits` |
+
+```tsx
+import { createRoot } from 'react-dom/client';
+import { reactHeaderRenderer, type KitHeaderProps } from '@drishti/elements/kits/react';
+
+const PnlHeader = ({ label, sort }: KitHeaderProps) => <span title="Profit and loss, today">💰 {label}{sort ? '' : ' ·'}</span>;
+const options = { columns: [{ field: 'pnl', header: 'P&L', type: 'number', headerRenderer: reactHeaderRenderer(React, { createRoot }, PnlHeader) }] };
+```
+
+- The component gets `{ label, column, sort }`: the heading's words, the column's definition (`id`, `field`, `header`, `type` ...) and `'asc'`,
+  `'desc'` or `null`. An Angular component receives the ones it declares as inputs (`label = input<string>()`), created with the application's
+  injector, attached to its change detection and run in its zone.
+- The grid draws a heading again when the columns, the sort or a width change; each drawing gets its own component, and one whose heading has
+  left the page is taken down, as a cell's is.
+- The heading's accessible name stays its words: the menu button is named `Column menu: <label>`, and copy, export and the field list use the
+  label. Put the same words in the drawing.
+- A click on the heading sorts the column, as without a component. A control inside the component that should do something else stops its click
+  (`event.stopPropagation()`).
+
+## The host's menu items
+
+The grid's column menu and cell menu take the host's own items (the grid's `menuItems` option, `{ column: [...], cell: [...] }`). Each kit gives
+that option from the framework's state, read again each time a menu opens, so a menu shows and runs the component's newest state and callbacks:
+
+| Kit | The grid's `menuItems` option |
+|---|---|
+| React | `const menuItems = useHostMenu(React, { column: [...], cell: [...] })` (a hook: the same object across renders) |
+| Vue 3 | `vueHostMenu(Vue, itemsRef)` (a ref, a reactive object or a getter) |
+| Angular | `angularHostMenu(inject(NgZone), () => this.menu)` (each callback runs in Angular's zone) |
+| Svelte 5 | `hostMenu(() => menu)` (a `$state` object, read anew) |
+| a plain page | `hostMenu(items)` of `@drishti/elements/kits`, or the items themselves |
+
+```ts
+const menuItems = useHostMenu(React, {
+  column: [{ label: 'Chart this column', icon: '📈', run: (ctx) => chart(ctx.column), visible: (ctx) => numeric(ctx.column) }],
+  cell: [{ label: 'Open the trade', key: 'Enter', run: (ctx) => open(ctx.rowId), disabled: () => !canOpen, why: 'Read-only desk' },
+         { sep: true },
+         { label: 'Send to', items: [{ label: 'Risk', run: (ctx) => send('risk', ctx.rowId) }, { label: 'Ops', run: (ctx) => send('ops', ctx.rowId) }] }],
+});
+```
+
+- An item (`KitMenuItem`) is `{ label, icon, key, run, disabled, visible, why, items }` or `{ sep: true }` (a line). `run` is the action.
+  `icon` is a short mark drawn before the words (a character or an emoji); `key` is shown beside them.
+- `disabled` and `visible` are a value or a function of the menu's context: `{ column, header }` in the column menu, `{ row, rowId, column, at }` in
+  the cell menu (`KitMenuContext`). An item whose `visible` answers false is left out; one whose `disabled` answers true is drawn turned off,
+  with `why` as its explanation. A callback that throws hides (visible) or turns off (disabled) its item.
+- An item with `items` opens a submenu; the grid's keyboard rules hold in it (arrows, Enter, Escape, the Back item).
+- The host's items come after the grid's own, below a line.
+
 ## Angular
 
 Each element is a standalone directive whose selector is its tag: import the ones a component uses (or `DRISHTI_ELEMENTS`, all of them), and
@@ -240,9 +301,6 @@ dependencies.
 work until the next major release. Write `reactKit(React).DrishtiGrid`, `vueComponent(Vue, 'drishti-grid', { events })` (the custom element's tag),
 the Angular kit's `DrishtiGrid` directive, and `bindElement` instead.
 
-## Planned
-
-- A grid header drawn by a framework component, and the host's own menu items through the kits.
 
 ## Forms
 

@@ -33,7 +33,7 @@
   var __m = {};
   /* ---- src/drishti_kits-react.js ---- */
   __m["src/drishti_kits-react.js"] = (function () {
-    var __i = __lib("drishti-kits"), KIT_ELEMENTS = __i.KIT_ELEMENTS, bindElement = __i.bindElement, kitElement = __i.kitElement, markupAttributes = __i.markupAttributes, passedAttributes = __i.passedAttributes, camelName = __i.camelName, componentCell = __i.componentCell, componentEditor = __i.componentEditor;
+    var __i = __lib("drishti-kits"), KIT_ELEMENTS = __i.KIT_ELEMENTS, bindElement = __i.bindElement, kitElement = __i.kitElement, markupAttributes = __i.markupAttributes, passedAttributes = __i.passedAttributes, camelName = __i.camelName, componentCell = __i.componentCell, componentHeader = __i.componentHeader, componentEditor = __i.componentEditor, hostMenu = __i.hostMenu;
     function reactMarkup(props, spec, ref) {
       const p = props || {};
       return Object.assign({ ref: ref }, markupAttributes(p, spec), passedAttributes(p));
@@ -71,7 +71,17 @@
     function reactCellEditor(React, dom, Component) {
       return componentEditor(reactMount(React, dom, Component, true));
     }
-    return { reactMarkup, reactComponent, reactKit, reactCellRenderer, reactCellEditor };
+    function reactHeaderRenderer(React, dom, Component) {
+      return componentHeader(reactMount(React, dom, Component, false)).render;
+    }
+    function useHostMenu(React, items) {
+      const latest = React.useRef(items);
+      latest.current = items;
+      const made = React.useRef(null);
+      if (made.current === null) { made.current = hostMenu(() => latest.current); }
+      return made.current;
+    }
+    return { reactMarkup, reactComponent, reactKit, reactCellRenderer, reactCellEditor, reactHeaderRenderer, useHostMenu };
   })();
   return Object.freeze(Object.assign({ library: "drishti-kits:react", version: "5.0.0" }, __m["src/drishti_kits-react.js"]));
 });

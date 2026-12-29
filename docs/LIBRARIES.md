@@ -85,8 +85,8 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-headings`](api/drishti-grid-headings.md) | stable | 1 | 17,455 | Heading drag, pin zones, group well, locks and keys of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-words`](api/drishti-grid-words.md) | stable | 1 | 20,654 | The grid's word table, pseudo-locale and sample locales (a lazy part) | `kernel` |
 | [`drishti-grid-fill`](api/drishti-grid-fill.md) | stable | 2 | 13,307 | Fill handle of a grid (a lazy part) | `kernel`, `values` |
-| [`drishti-grid-model`](api/drishti-grid-model.md) | stable | 2 | 215,297 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
-| [`drishti-grid-chrome`](api/drishti-grid-chrome.md) | stable | 3 | 40,643 | Side panel, status items, menu items, overlays, tooltips and cell notes of a grid (a lazy part) | `kernel`, `values`, `grid-model` |
+| [`drishti-grid-model`](api/drishti-grid-model.md) | stable | 2 | 215,319 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
+| [`drishti-grid-chrome`](api/drishti-grid-chrome.md) | stable | 3 | 40,861 | Side panel, status items, menu items, overlays, tooltips and cell notes of a grid (a lazy part) | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-columnar`](api/drishti-grid-columnar.md) | stable | 3 | 21,181 | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-formula`](api/drishti-grid-formula.md) | stable | 3 | 15,803 | Calculated columns and cell formulas of a grid (a lazy part) | `kernel`, `grid-model` |
 | [`drishti-grid-server`](api/drishti-grid-server.md) | stable | 3 | 16,851 | Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions | `kernel`, `values`, `grid-model`, `data-core` |
@@ -95,7 +95,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-grid-xlsx`](api/drishti-grid-xlsx.md) | stable | 3 | 14,251 | Plain Excel export, the zip writer and Excel formats (a lazy part) | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-charts`](api/drishti-grid-charts.md) | stable | 4 | 19,294 | Range charts and pivot charts of a grid (a lazy part) | `kernel`, `values`, `inputs-core`, `grid-model`, `chart-core` |
 | [`drishti-grid-export`](api/drishti-grid-export.md) | stable | 4 | 37,483 | Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part) | `kernel`, `values`, `grid-model`, `grid-xlsx` |
-| [`drishti-grid-view`](api/drishti-grid-view.md) | stable | 5 | 258,938 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
+| [`drishti-grid-view`](api/drishti-grid-view.md) | stable | 5 | 259,342 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
 | [`drishti-grid-live`](api/drishti-grid-live.md) | stable | 6 | 79,878 | A live table: live rows, the record panel and live editing | `kernel`, `values`, `inputs-core`, `inputs-forms`, `grid-model`, `grid-view`, `grid-window` |
 
 ## Inputs
@@ -105,7 +105,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-inputs-core`](api/drishti-inputs-core.md) | stable | 2 | 117,662 | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `kernel`, `values` |
 | [`drishti-inputs-code`](api/drishti-inputs-code.md) | stable | 3 | 52,615 | The code editor and diff over CodeMirror | `kernel`, `inputs-core` |
 | [`drishti-inputs-dates`](api/drishti-inputs-dates.md) | stable | 3 | 51,914 | Date, date-range, time and date-time pickers with holiday calendars | `kernel`, `values`, `inputs-core` |
-| [`drishti-inputs-more`](api/drishti-inputs-more.md) | stable | 3 | 57,677 | Number input, slider, masked text, tags input, accordion and wizard | `kernel`, `values`, `inputs-core` |
+| [`drishti-inputs-more`](api/drishti-inputs-more.md) | stable | 3 | 57,824 | Number input, slider, masked text, tags input, accordion and wizard | `kernel`, `values`, `inputs-core` |
 | [`drishti-inputs-filters`](api/drishti-inputs-filters.md) | stable | 4 | 28,141 | The filter bar, the query builder and the what-if controls | `kernel`, `values`, `inputs-core`, `inputs-dates`, `inputs-more` |
 | [`drishti-inputs-forms`](api/drishti-inputs-forms.md) | stable | 4 | 93,523 | Forms from a schema, the guarded action, column mapping, a page's own fields upgraded | `kernel`, `values`, `inputs-core`, `inputs-dates`, `inputs-code` |
 | [`drishti-inputs-approval`](api/drishti-inputs-approval.md) | stable | 5 | 25,838 | The approval panel | `kernel`, `keys`, `values`, `inputs-core`, `inputs-code`, `inputs-forms` |
@@ -114,7 +114,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-kits`](api/drishti-kits.md) | stable | 0 | 26,962 | Typed React, Vue, Angular and Svelte kits for every custom element (one binding) | nothing |
+| [`drishti-kits`](api/drishti-kits.md) | stable | 0 | 28,887 | Typed React, Vue, Angular and Svelte kits for every custom element (one binding) | nothing |
 
 ## Linked
 
@@ -183,8 +183,8 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 101,726 bytes | 1 |
-| A grid | `grid-view` | 988,201 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,081,485 bytes | 12 |
+| A grid | `grid-view` | 988,627 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,081,911 bytes | 12 |
 | A chart | `chart-core` | 448,880 bytes + ECharts | 5 |
 | An org chart | `tree-core` | 398,382 bytes | 5 |
 | A network | `graph-core` | 467,001 bytes | 5 |

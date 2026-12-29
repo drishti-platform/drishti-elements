@@ -21,7 +21,7 @@
 import * as i0 from '@angular/core';
 import { KitDirective } from './drishti_kits-directive.js';
 
-export { KitDirective, angularOutputName } from './drishti_kits-directive.js';
+export { KitDirective, angularOutputName, angularHeaderRenderer, angularHostMenu } from './drishti_kits-directive.js';
 
 /** <drishti-accordion> of drishti-inputs-more as an Angular standalone directive (exportAs drishtiAccordion). */
 export class DrishtiAccordion extends KitDirective {

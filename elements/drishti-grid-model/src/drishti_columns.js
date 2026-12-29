@@ -97,6 +97,10 @@ export const ADDITIVE_FUNCS = Object.freeze(['sum', 'count']);
  * @property {boolean} [system=false] a column the grid adds itself (a group column): never in the field list
  * @property {function({value: *, text: string, row: Object, doc: Document}): (Node|string|null)} [cellRenderer] a leaf's cell content
  *   drawn by the host (a link, a button); null keeps the formatted text. Copy, export and sort still use the value and its text.
+ * @property {function({column: Object, label: string, sort: (string|null), doc: Document}): (Node|string|null)} [headerRenderer] a leaf
+ *   heading's label drawn by the host (a component, an icon with the words): it is drawn in the place of the label, inside the heading, which keeps
+ *   its sort mark, menu button and resize edge; sort is 'asc', 'desc' or null; null keeps the label. The heading is drawn again when the columns,
+ *   the sort or the width change. Its accessible name stays the label (the menu button and exports use it), so give the drawing the same words.
  */
 
 /** @private a link cell: the text as an anchor when the address is a safe one */
@@ -135,7 +139,7 @@ export function normalizeColumn(def, index) {
     id: id, field: def.field || id, header: def.header || def.field || id, type: type, width: 120, minWidth: 40, maxWidth: null,
     pinned: null, hidden: false, sortable: true, filterable: true, resizable: true, editable: false, agg: num ? 'sum' : null,
     additive: num, canGroup: !num, canPivot: !num, canAggregate: num, group: null, description: '', format: null,
-    valueGetter: null, comparator: null, measure: null, cellClass: null, cellStyle: null, cellRenderer: null, system: false
+    valueGetter: null, comparator: null, measure: null, cellClass: null, cellStyle: null, cellRenderer: null, headerRenderer: null, system: false
   }, def, { id: id, type: type }, def.aggregate === 'server' ? { additive: false } : {}, drawn, shut);
 }
 

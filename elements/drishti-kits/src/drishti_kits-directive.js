@@ -19,6 +19,8 @@
    Angular's zone; the zone is entered only to emit to an output someone listens to, or to call a handler of `handlers`, so an event nobody
    listens to (a cursor moving in a code editor) starts no change detection. */
 import { bindElement, handlerName } from './drishti_kits-bind.js';
+import { componentHeader } from './drishti_kits-cells.js';
+import { hostMenu } from './drishti_kits-menu.js';
 
 const STATE = new WeakMap();
 
@@ -83,4 +85,48 @@ export class KitDirective {
     const s = STATE.get(this);
     if (s.binding) { s.binding.release(); s.binding = null; }
   }
+}
+
+/* The mount of an Angular component into a host: createComponent with the application's injector and the host as its element, the props set as
+   the inputs the component declares (reflectComponentType, when given; else every prop), attached to the application so it takes part in change
+   detection, all inside the zone when one is given; taken down the same way. */
+function angularMount(ng, Component, opts) {
+  const o = opts || {}, app = o.appRef;
+  const inside = (f) => (o.zone ? o.zone.run(f) : f());
+  const mirror = typeof ng.reflectComponentType === 'function' ? ng.reflectComponentType(Component) : null;
+  const declared = mirror ? new Set(mirror.inputs.map((i) => i.templateName)) : null;
+  return (host, props) => {
+    const ref = inside(() => {
+      const r = ng.createComponent(Component, { environmentInjector: o.environmentInjector || (app && app.injector), hostElement: host });
+      Object.keys(props).forEach((k) => { if (!declared || declared.has(k)) { r.setInput(k, props[k]); } });
+      if (app) { app.attachView(r.hostView); }
+      r.changeDetectorRef.detectChanges();
+      return r;
+    });
+    return () => inside(() => { if (app) { app.detachView(ref.hostView); } ref.destroy(); });
+  };
+}
+
+/**
+ * A grid column's headerRenderer that draws an Angular standalone component in the place of the heading's words, with the inputs label, column
+ * and sort (those it declares): { field: 'pnl', headerRenderer: angularHeaderRenderer({ createComponent, reflectComponentType }, PnlHeader,
+ * { appRef: inject(ApplicationRef), zone: inject(NgZone) }) }. The heading keeps its sort mark, menu button and resize edge.
+ * @param {{createComponent: Function, reflectComponentType?: Function}} ng createComponent (and reflectComponentType) of @angular/core
+ * @param {*} Component a standalone component
+ * @param {{appRef?: Object, environmentInjector?: Object, zone?: Object}} opts the ApplicationRef (its injector, and change detection) and NgZone
+ * @returns {function(KitHeaderContext): Node}
+ */
+export function angularHeaderRenderer(ng, Component, opts) {
+  return componentHeader(angularMount(ng, Component, opts)).render;
+}
+
+/**
+ * The grid's menuItems option from the component's items, read again each time a menu opens, each callback run in Angular's zone (the grid
+ * listens outside it): menuItems = angularHostMenu(inject(NgZone), () => this.menu).
+ * @param {{run: Function}} zone Angular's NgZone
+ * @param {*} source the items (KitMenuItems), or a function answering the newest
+ * @returns {{column: Array<KitMenuItem>, cell: Array<KitMenuItem>}}
+ */
+export function angularHostMenu(zone, source) {
+  return hostMenu(source, (f) => zone.run(f));
 }

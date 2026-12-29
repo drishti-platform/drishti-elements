@@ -18,6 +18,7 @@
    Up move between the headings, Home and End go to the first and last; disabled sections are skipped. Several sections may be open, or one
    at a time (single), which then may or may not close to none (collapsible). A panel is made the first time it opens when its content is a
    function, and a closed panel stays in the page, hidden, with its state. */
+import { buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 
 /**
@@ -68,7 +69,7 @@ export class Accordion extends InputBase {
   /** @private one section: its heading, button and panel */
   add(def) {
     const key = this.uid + '-' + String(def.id).replace(/[^\w-]/g, '_'), bid = key + '-b', pid = key + '-p';
-    const btn = this.el('button', { cls: 'di-acc-btn', data: { section: def.id }, attrs: { type: 'button', id: bid, 'aria-controls': pid, 'aria-expanded': 'false', disabled: def.disabled || null } }, [
+    const btn = buttonEl(this.doc, { cls: 'di-acc-btn', data: { section: def.id }, attrs: { type: 'button', id: bid, 'aria-controls': pid, 'aria-expanded': 'false', disabled: def.disabled || null } }, [
       this.el('span', { cls: 'di-acc-label', text: def.label }),
       def.detail ? this.el('span', { cls: 'di-acc-detail', text: String(def.detail) }) : null,
       this.el('span', { cls: 'di-acc-mark', attrs: { 'aria-hidden': 'true' } })]);

@@ -33,7 +33,7 @@
   var __m = {};
   /* ---- src/drishti_kits-vue.js ---- */
   __m["src/drishti_kits-vue.js"] = (function () {
-    var __i = __lib("drishti-kits"), KIT_ELEMENTS = __i.KIT_ELEMENTS, bindElement = __i.bindElement, kitElement = __i.kitElement, markupAttributes = __i.markupAttributes, camelName = __i.camelName, handlerName = __i.handlerName, componentCell = __i.componentCell, componentEditor = __i.componentEditor;
+    var __i = __lib("drishti-kits"), KIT_ELEMENTS = __i.KIT_ELEMENTS, bindElement = __i.bindElement, kitElement = __i.kitElement, markupAttributes = __i.markupAttributes, camelName = __i.camelName, handlerName = __i.handlerName, componentCell = __i.componentCell, componentHeader = __i.componentHeader, componentEditor = __i.componentEditor, hostMenu = __i.hostMenu;
     function vueEventName(event) { return String(event).replace(/^[a-z-]+:/, ''); }
     function vueComponent(Vue, tag, opts) {
       const o = opts || {}, spec = kitElement(o.contractOf || tag);
@@ -94,7 +94,13 @@
     function vueCellEditor(Vue, Component, opts) {
       return componentEditor(vueMount(Vue, Component, opts));
     }
-    return { vueEventName, vueComponent, vueKit, vueCellRenderer, vueCellEditor };
+    function vueHeaderRenderer(Vue, Component, opts) {
+      return componentHeader(vueMount(Vue, Component, opts)).render;
+    }
+    function vueHostMenu(Vue, source) {
+      return hostMenu(() => (typeof source === 'function' ? source() : (typeof Vue.toValue === 'function' ? Vue.toValue(source) : Vue.unref(source))));
+    }
+    return { vueEventName, vueComponent, vueKit, vueCellRenderer, vueCellEditor, vueHeaderRenderer, vueHostMenu };
   })();
   return Object.freeze(Object.assign({ library: "drishti-kits:vue", version: "5.0.0" }, __m["src/drishti_kits-vue.js"]));
 });

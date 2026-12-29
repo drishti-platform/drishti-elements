@@ -41,7 +41,7 @@ GLOBALS = {
     "Element", "HTMLElement", "HTMLDialogElement", "HTMLInputElement", "HTMLCanvasElement", "HTMLTableElement", "HTMLSelectElement",
     "HTMLTextAreaElement", "HTMLButtonElement", "HTMLDivElement", "SVGElement", "Node", "ParentNode", "DocumentFragment", "Document",
     "Window", "Event", "CustomEvent", "KeyboardEvent", "MouseEvent", "PointerEvent", "DragEvent", "FocusEvent", "WheelEvent",
-    "ClipboardEvent", "EventTarget", "AbortSignal", "AbortController", "Blob", "File", "Response", "Request", "Headers", "URL",
+    "ClipboardEvent", "EventTarget", "AbortSignal", "AbortController", "Blob", "File", "FormData", "Response", "Request", "Headers", "URL",
     "CustomElementRegistry", "MutationObserver", "ResizeObserver", "IntersectionObserver", "WebSocket", "EventSource", "Storage",
     "DOMRect", "CSSStyleDeclaration", "ShadowRoot", "MessageEvent", "TextEncoder", "TextDecoder", "ReadableStream",
     "true", "false", "Function", "Int8Array", "Uint16Array", "Int16Array", "Uint32Array", "ReadonlyArray", "ReadonlySet", "ReadonlyMap",

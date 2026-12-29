@@ -12,8 +12,8 @@
 # copyright holder.
 #
 # See the LICENSE file in the root of this repository.
-"""The release zip's detached signature: an SSH signature (``ssh-keygen -Y``), made at publish with the release key and checked by anyone with
-the published public key. No network, no package: OpenSSH 8.1 or later, which every current Linux, macOS and Windows 10+ has.
+"""A zip's detached signature for builds of your own: an SSH signature (``ssh-keygen -Y``), made with your key and checked by anyone with
+your public key (official releases are checked with SHA256SUMS.txt). No network, no package: OpenSSH 8.1 or later, which every current Linux, macOS and Windows 10+ has.
 
     python3 tools/elements/cli.py sign   --zip dist/drishti-elements-<version>.zip [--key PATH]
     python3 tools/elements/cli.py verify --zip drishti-elements-<version>.zip [--sig ZIP.sig] --pub drishti-elements-signing.pub
@@ -21,7 +21,7 @@ the published public key. No network, no package: OpenSSH 8.1 or later, which ev
 ``sign`` writes ``<zip>.sig`` and ``drishti-elements-signing.pub`` (the public half) beside the zip; both are published with it. The private key's
 path comes from ``--key``, else the ``DRISHTI_ELEMENTS_SIGNING_KEY`` environment variable, else ``signing_key`` in ``config/release.json`` (empty
 in the repository: a key and its path belong to the publisher's machine, never to the repository, and a key inside the repository is refused).
-``verify`` is ``ssh-keygen -Y verify`` with the namespace and identity below; docs/USING.md#a-signed-release-zip shows the same check by hand."""
+``verify`` is ``ssh-keygen -Y verify`` with the namespace and identity below; docs/USING.md#checking-a-download-and-signing-your-own-builds shows the same check by hand."""
 from __future__ import annotations
 
 import json

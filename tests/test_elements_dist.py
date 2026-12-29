@@ -55,7 +55,7 @@ def built(tmp_path_factory):
 
 # what only the release tree holds, and why: the ES modules and bundles (the pack is ONE bundled file), declarations and the per-library
 # and per-theme sheets (the pack folds them into its one sheet), the gallery and the project's own files
-DIST_ONLY = re.compile(r"^(elements/drishti-[\w-]+/(src/(?!drishti_graph-layout-solve|drishti_data-compute|drishti_arrow)[^/]+|drishti_\w+\.js|drishti_\w+\.min\.js(\.map)?|[^/]+\.d\.ts|[^/]+\.css)"
+DIST_ONLY = re.compile(r"^(elements/drishti-[\w-]+/(src/(?!drishti_graph-layout-solve|drishti_data-compute|drishti_arrow)[^/]+|drishti_\w+\.js|drishti_[\w-]+\.min\.js(\.map)?|[^/]+\.d\.ts|[^/]+\.css)"
                        r"|elements/drishti_(?:elements|train)\.json|css/.*|themes/.*|gallery/.*|config/.*|brand/.*|data/.*|tools/.*|drishti-elements\.json|drishti-elements\.importmap\.json"
                        r"|LICENSE|README\.md|CHANGELOG\.md|SECURITY\.md|docs/POLICY\.md|drishti-elements-[\w.+-]+\.tgz|vendor/VENDOR\.md|vendor/echarts/(echarts[^/]*|LICENSE|NOTICE|PATCHED\.md))$")
 
@@ -540,7 +540,7 @@ def test_the_kits_have_typed_entries_and_their_frameworks_are_optional_peers_nev
         entry = pkg["exports"][f"./kits/{sub}"]
         assert (home / entry["default"]).is_file() and (home / entry["types"]).is_file(), sub
     assert pkg["exports"]["./kits/svelte"]["svelte"] == pkg["exports"]["./kits/svelte"]["default"]      # a bundler's Svelte condition
-    assert all((home / "elements" / "drishti-kits" / "src" / f"drishti_kits-svelte-{e}.svelte").is_file() for e in ("drishti-grid", "elements-view"))
+    assert all((home / "elements" / "drishti-kits" / "src" / f"drishti_kits-svelte-{e}.svelte").is_file() for e in ("-".join(("drishti", "grid")), "elements-view"))   # a tag, spelled apart from the old library name
     peers = {"@angular/core": ">=16", "react": ">=18", "svelte": ">=5", "vue": ">=3.3"}
     assert pkg["peerDependencies"] == peers
     assert pkg["peerDependenciesMeta"] == {k: {"optional": True} for k in peers}

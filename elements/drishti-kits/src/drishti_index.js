@@ -14,11 +14,12 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-kits: the framework kits of Elements. The entry holds what every kit shares and what a page with no framework uses: the one binding
-   (bindElement), the contract of every custom element (KIT_ELEMENTS, generated from the code with docs/WEB_COMPONENTS.md), the Svelte action and the
-   grid-cell helpers. The React and Vue kits are parts of the library, loaded only by a page that uses them (Drishti.elements.kits_react,
+   (bindElement), the contract of every custom element (KIT_ELEMENTS, generated from the code with docs/WEB_COMPONENTS.md), the Svelte action, the
+   grid-cell and heading helpers and the host's menu items. The React and Vue kits are parts of the library, loaded only by a page that uses them (Drishti.elements.kits_react,
    kits_vue; typed entries @drishti/elements/kits/react and /kits/vue). No framework is imported or shipped: the application passes its own. The
    custom elements themselves come from their libraries; a kit only binds them. */
 export { KIT_ELEMENTS } from './drishti_kits-table.js';
 export { KIT_RESERVED, KIT_PASSED, passedAttributes, kitElement, camelName, kebabName, handlerName, handlerEvent, sortValues, attributeText, markupAttributes, bindElement } from './drishti_kits-bind.js';
-export { elementAction, svelteValues, svelteMarkup } from './drishti_kits-action.js';
-export { CELL_SWEEP_MS, componentCell, componentEditor } from './drishti_kits-cells.js';
+export { elementAction, svelteValues, svelteMarkup, svelteHeaderRenderer } from './drishti_kits-action.js';
+export { CELL_SWEEP_MS, componentCell, componentHeader, componentEditor } from './drishti_kits-cells.js';
+export { hostMenu } from './drishti_kits-menu.js';

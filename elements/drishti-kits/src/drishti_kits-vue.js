@@ -18,8 +18,9 @@
    under its name without the prefix (drishti:change: @change; elements-view:painted: @painted) with its detail; any other @kebab-name listener listens
    to drishti:<kebab-name> (@cell-clicked on a grid). class is added and taken off by the binding, so the classes the element gives itself stay.
    The binding is the one of every kit: bindElement. A part of drishti-kits (Drishti.elements.kits_vue): a page with no Vue never loads it.
-   vueCellRenderer and vueCellEditor give the grid's own hooks (a column's cellRenderer, the editors option) a Vue component. */
-import { KIT_ELEMENTS, bindElement, kitElement, markupAttributes, camelName, handlerName, componentCell, componentEditor } from './drishti_index.js';
+   vueCellRenderer, vueCellEditor and vueHeaderRenderer give the grid's own hooks (a column's cellRenderer and headerRenderer, the editors option)
+   a Vue component; vueHostMenu gives its menuItems option from a ref, a reactive object or a getter. */
+import { KIT_ELEMENTS, bindElement, kitElement, markupAttributes, camelName, handlerName, componentCell, componentHeader, componentEditor, hostMenu } from './drishti_index.js';
 
 /**
  * The name a Vue component emits a DOM event under (drishti:cell-clicked: cell-clicked).
@@ -123,4 +124,27 @@ export function vueCellRenderer(Vue, Component, opts) {
  */
 export function vueCellEditor(Vue, Component, opts) {
   return componentEditor(vueMount(Vue, Component, opts));
+}
+
+/**
+ * A grid column's headerRenderer that draws a Vue component in the place of the heading's words, with props {label, column, sort}:
+ * { field: 'pnl', headerRenderer: vueHeaderRenderer(Vue, PnlHeader, { app }) }. The heading keeps its sort mark, menu button and resize edge.
+ * @param {{h: Function, render: Function}} Vue
+ * @param {*} Component a Vue component
+ * @param {{app?: Object}} [opts] app: the application whose context the headings share
+ * @returns {function(KitHeaderContext): Node}
+ */
+export function vueHeaderRenderer(Vue, Component, opts) {
+  return componentHeader(vueMount(Vue, Component, opts)).render;
+}
+
+/**
+ * The grid's menuItems option from a ref, a reactive object or a getter of the items, read again each time a menu opens:
+ * menuItems: vueHostMenu(Vue, () => ({ cell: [{ label: 'Open the trade', run: (ctx) => open(ctx.rowId), disabled: () => !canOpen.value }] })).
+ * @param {{unref: Function, toValue?: Function}} Vue
+ * @param {*} source a ref, a reactive object or a function answering the items (KitMenuItems)
+ * @returns {{column: Array<KitMenuItem>, cell: Array<KitMenuItem>}}
+ */
+export function vueHostMenu(Vue, source) {
+  return hostMenu(() => (typeof source === 'function' ? source() : (typeof Vue.toValue === 'function' ? Vue.toValue(source) : Vue.unref(source))));
 }

@@ -98,6 +98,11 @@ One release carries the legal and contract work, the proof, the kits, the compon
   screen-reader semantics, right to left, more contrast and (with axe-core, vendored for tests only) every gallery page.
 - **An accessibility conformance report**, `docs/ACCESSIBILITY.md`, says what is tested and what is not.
 - **A benchmark re-run script** for a quiet machine: `tools/bench/quiet_rerun.py`.
+- **Budgets raised where the word table grew.** With every fixed label and composed sentence in the word table, four budgets rise:
+  drishti-grid-words readable 17,000 -> 22,000 and minified 10,000 -> 16,500 (the table itself, about 20,650 and 15,360 bytes);
+  drishti-locale-hi minified 100,000 -> 104,000 and readable 115,000 -> 118,000 (the Hindi for those entries); drishti-linked minified
+  45,000 -> 47,500; drishti-grid-headings minified 11,000 -> 11,500. With the column heading hook and the header components beside the word
+  table, drishti-grid-view readable 258,500 -> 260,500 and drishti-kits minified 20,000 -> 22,500. Every other budget is unchanged.
 
 ### Components
 
@@ -162,6 +167,14 @@ One release carries the legal and contract work, the proof, the kits, the compon
   components are `.svelte` files compiled by the application's own Svelte (the entry has the `svelte` export condition).
 - **Grid cells and editors from a React or Vue component.** `reactCellRenderer`, `reactCellEditor`, `vueCellRenderer` and `vueCellEditor` give
   the grid's own `cellRenderer` and `editors` a component; a cell's component is taken down when the cell leaves the page.
+- **Grid headings drawn by a React, Vue, Angular or Svelte component.** A column's new `headerRenderer` draws its heading's words, inside the
+  heading, which keeps its sort mark, menu button and resize edge and its accessible name. `reactHeaderRenderer`, `vueHeaderRenderer`,
+  `angularHeaderRenderer` and `svelteHeaderRenderer` make it from a component, which gets `{ label, column, sort }` and is taken down when its
+  heading leaves the page ([docs/KITS.md](docs/KITS.md#grid-headings-from-a-component)).
+- **The host's own items in the grid's menus, from any framework.** The column and cell menu items take a `visible` callback beside `disabled`, and
+  `useHostMenu` (React), `vueHostMenu`, `angularHostMenu` (callbacks in Angular's zone) and `hostMenu` (Svelte and plain pages) give the grid's
+  `menuItems` from a component's newest state: label, icon, key, action, disabled and visible callbacks and submenus, all typed
+  ([docs/KITS.md](docs/KITS.md#the-hosts-menu-items)).
 - **Starters** for React, Vue, Angular, Svelte and a plain page in `docs/kits/`, each with its framework's typed kit; the guide is `docs/KITS.md`.
 - **The grid's first framework bindings are earlier spellings of the kits.** `reactGrid`, `vueGrid`, `angularGrid` and `bindGrid` bind through
   the kits' one binding, warn once each and are removed in 6.0.0.
@@ -182,9 +195,9 @@ One release carries the legal and contract work, the proof, the kits, the compon
   from its tag and drawn the same way, and every page of an earlier version links to the latest.
 - **Each page of the docs site names its canonical address, and the site has a sitemap.** Both are under the site's GitHub Pages address, one
   value in `config/site.json`, so a search engine lists the latest copy of each page.
-- **A signed release zip.** Each release zip is published with a detached SSH signature and its public key; `python3 tools/elements/cli.py verify`
-  (or `ssh-keygen -Y verify`) checks a download with no network. The publisher signs at publish with `cli.py sign`, with a key kept outside the
-  repository ([docs/USING.md](docs/USING.md#a-signed-release-zip)).
+- **Sign your own builds.** `python3 tools/elements/cli.py sign --zip <zip>` writes a detached SSH signature and the public key beside a zip
+  you build, and `cli.py verify` (or `ssh-keygen -Y verify`) checks it with no network. Official release zips are verified with `SHA256SUMS.txt`
+  ([docs/USING.md](docs/USING.md#checking-a-download-and-signing-your-own-builds)).
 
 ## 4.2.1 (2026-12-29)
 

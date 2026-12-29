@@ -37,6 +37,7 @@
   var __m = {};
   /* ---- src/drishti_accordion.js ---- */
   __m["src/drishti_accordion.js"] = (function () {
+    var buttonEl = __lib("drishti-kernel").buttonEl;
     var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, uid = __i.uid;
     class Accordion extends InputBase {
       constructor(host, options) {
@@ -56,7 +57,7 @@
       has(id) { return this.sections.some((s) => s.def.id === id && !s.def.disabled); }
       add(def) {
         const key = this.uid + '-' + String(def.id).replace(/[^\w-]/g, '_'), bid = key + '-b', pid = key + '-p';
-        const btn = this.el('button', { cls: 'di-acc-btn', data: { section: def.id }, attrs: { type: 'button', id: bid, 'aria-controls': pid, 'aria-expanded': 'false', disabled: def.disabled || null } }, [
+        const btn = buttonEl(this.doc, { cls: 'di-acc-btn', data: { section: def.id }, attrs: { type: 'button', id: bid, 'aria-controls': pid, 'aria-expanded': 'false', disabled: def.disabled || null } }, [
           this.el('span', { cls: 'di-acc-label', text: def.label }),
           def.detail ? this.el('span', { cls: 'di-acc-detail', text: String(def.detail) }) : null,
           this.el('span', { cls: 'di-acc-mark', attrs: { 'aria-hidden': 'true' } })]);
@@ -269,7 +270,7 @@
   })();
   /* ---- src/drishti_number-input.js ---- */
   __m["src/drishti_number-input.js"] = (function () {
-    var tx = __lib("drishti-kernel").tx;
+    var __i = __lib("drishti-kernel"), tx = __i.tx, buttonEl = __i.buttonEl;
     var __i = __lib("drishti-values"), formatNumber = __i.formatNumber, parseNumberText = __i.parseNumberText;
     var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, uid = __i.uid;
     var __i = __m["src/drishti_more-model.js"], fitNumber = __i.fitNumber, stepNumber = __i.stepNumber, decimalsOf = __i.decimalsOf;
@@ -286,7 +287,7 @@
           'aria-required': o.required ? 'true' : null, 'aria-describedby': id + '-msg', 'aria-valuemin': o.min, 'aria-valuemax': o.max } });
         this.control = this.el('div', { cls: 'di-control di-number-control' });
         if (o.buttons !== false) {
-          const btn = (cls, text, label, n) => this.el('button', { cls: 'di-icon-btn di-number-step ' + cls, text: text,
+          const btn = (cls, text, label, n) => buttonEl(this.doc, { cls: 'di-icon-btn di-number-step ' + cls, text: text,
             attrs: { type: 'button', tabindex: '-1', 'aria-label': label, title: label }, on: { click: () => { this.step(n); this.input.focus(); } } });
           this.down = btn('di-number-down', '−', tx('Decrease'), -1);
           this.up = btn('di-number-up', '+', tx('Increase'), 1);
@@ -638,7 +639,7 @@
   })();
   /* ---- src/drishti_tags-input.js ---- */
   __m["src/drishti_tags-input.js"] = (function () {
-    var __i = __lib("drishti-kernel"), tx = __i.tx, announce = __i.announce;
+    var __i = __lib("drishti-kernel"), tx = __i.tx, announce = __i.announce, buttonEl = __i.buttonEl;
     var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, Popover = __i.Popover, Listbox = __i.Listbox, uid = __i.uid, normalizeOptions = __i.normalizeOptions, searchOptions = __i.searchOptions;
     var __i = __m["src/drishti_more-model.js"], splitTags = __i.splitTags, addTags = __i.addTags;
     class TagsInput extends InputBase {
@@ -674,7 +675,7 @@
         this.listEl.textContent = '';
         const off = this.o.disabled || this.o.readOnly;
         this.tags.forEach((t, i) => {
-          const x = this.el('button', { cls: 'di-tag-x', text: '×', data: { i: String(i) }, attrs: { type: 'button', tabindex: '-1', 'aria-label': tx('Remove {name}', { name: t }), title: tx('Remove {name}', { name: t }), disabled: off || null } });
+          const x = buttonEl(this.doc, { cls: 'di-tag-x', text: '×', data: { i: String(i) }, attrs: { type: 'button', tabindex: '-1', 'aria-label': tx('Remove {name}', { name: t }), title: tx('Remove {name}', { name: t }), disabled: off || null } });
           x.addEventListener('click', () => this.remove(i, true));
           x.addEventListener('keydown', (e) => this.onTagKey(e, i));
           this.listEl.appendChild(this.el('li', { cls: 'di-tag' }, [this.el('span', { cls: 'di-tag-label', text: t }), x]));
@@ -782,7 +783,7 @@
   })();
   /* ---- src/drishti_wizard.js ---- */
   __m["src/drishti_wizard.js"] = (function () {
-    var __i = __lib("drishti-kernel"), tx = __i.tx, announce = __i.announce;
+    var __i = __lib("drishti-kernel"), tx = __i.tx, announce = __i.announce, buttonEl = __i.buttonEl;
     var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, uid = __i.uid;
     var WizardModel = __m["src/drishti_more-model.js"].WizardModel;
     class Wizard extends InputBase {
@@ -798,16 +799,16 @@
         this.nav = this.el('ol', { cls: 'di-wiz-steps', attrs: { 'aria-label': tx('Steps') } });
         this.body = this.el('div', { cls: 'di-wiz-body' });
         this.msg = this.el('div', { cls: 'di-msg di-wiz-msg', attrs: { role: 'alert' } });
-        this.backBtn = this.el('button', { cls: 'di-button di-btn-plain di-wiz-back', text: w.back || tx('Back'), attrs: { type: 'button' }, on: { click: () => this.back() } });
-        this.nextBtn = this.el('button', { cls: 'di-button di-btn-primary di-wiz-next', text: w.next || tx('Next'), attrs: { type: 'button' }, on: { click: () => this.next() } });
-        this.finishBtn = this.el('button', { cls: 'di-button di-btn-primary di-wiz-finish', text: w.finish || tx('Finish'), attrs: { type: 'button' }, on: { click: () => this.finish() } });
+        this.backBtn = buttonEl(this.doc, { cls: 'di-button di-btn-plain di-wiz-back', text: w.back || tx('Back'), attrs: { type: 'button' }, on: { click: () => this.back() } });
+        this.nextBtn = buttonEl(this.doc, { cls: 'di-button di-btn-primary di-wiz-next', text: w.next || tx('Next'), attrs: { type: 'button' }, on: { click: () => this.next() } });
+        this.finishBtn = buttonEl(this.doc, { cls: 'di-button di-btn-primary di-wiz-finish', text: w.finish || tx('Finish'), attrs: { type: 'button' }, on: { click: () => this.finish() } });
         const bar = this.el('div', { cls: 'di-wiz-bar' }, [this.backBtn, this.el('span', { cls: 'di-wiz-gap' }), this.nextBtn, this.finishBtn]);
-        if (o.cancel) { bar.insertBefore(this.el('button', { cls: 'di-button di-btn-link di-wiz-cancel', text: w.cancel || tx('Cancel'), attrs: { type: 'button' }, on: { click: () => this.emit('cancel', { value: this.getValue() }) } }), bar.firstChild); }
+        if (o.cancel) { bar.insertBefore(buttonEl(this.doc, { cls: 'di-button di-btn-link di-wiz-cancel', text: w.cancel || tx('Cancel'), attrs: { type: 'button' }, on: { click: () => this.emit('cancel', { value: this.getValue() }) } }), bar.firstChild); }
         host.append(this.nav, this.body, this.msg, bar);
         this.panels = {};
         this.links = {};
         this.defs.forEach((d, i) => {
-          const a = this.el('button', { cls: 'di-wiz-link', data: { step: d.id }, attrs: { type: 'button' } }, [
+          const a = buttonEl(this.doc, { cls: 'di-wiz-link', data: { step: d.id }, attrs: { type: 'button' } }, [
             this.el('span', { cls: 'di-wiz-num', text: String(i + 1), attrs: { 'aria-hidden': 'true' } }),
             this.el('span', { cls: 'di-wiz-name', text: d.label }),
             this.el('span', { cls: 'di-wiz-state' })]);

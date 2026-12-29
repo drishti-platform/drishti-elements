@@ -17,7 +17,7 @@
    reader; Up and Down move a step, Page Up and Page Down a big step, Home and End go to the bounds; minus and plus buttons beside it for the
    pointer (out of the tab order, the keys do the same). What a person types is read as drishti-values reads any typed number (1,250.5,
    1.5m, 300k, (2,000), 12.5%) when they leave the field or press Enter, kept within the bounds and on the step, and written back formatted. */
-import { tx } from '../../drishti-kernel/src/drishti_index.js';
+import { tx, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 import { formatNumber, parseNumberText } from '../../drishti-values/src/drishti_index.js';
 import { InputBase, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 import { fitNumber, stepNumber, decimalsOf } from './drishti_more-model.js';
@@ -63,7 +63,7 @@ export class NumberInput extends InputBase {
       'aria-required': o.required ? 'true' : null, 'aria-describedby': id + '-msg', 'aria-valuemin': o.min, 'aria-valuemax': o.max } });
     this.control = this.el('div', { cls: 'di-control di-number-control' });
     if (o.buttons !== false) {
-      const btn = (cls, text, label, n) => this.el('button', { cls: 'di-icon-btn di-number-step ' + cls, text: text,
+      const btn = (cls, text, label, n) => buttonEl(this.doc, { cls: 'di-icon-btn di-number-step ' + cls, text: text,
         attrs: { type: 'button', tabindex: '-1', 'aria-label': label, title: label }, on: { click: () => { this.step(n); this.input.focus(); } } });
       this.down = btn('di-number-down', '−', tx('Decrease'), -1);
       this.up = btn('di-number-up', '+', tx('Increase'), 1);
