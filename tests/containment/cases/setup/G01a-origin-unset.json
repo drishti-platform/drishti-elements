@@ -1,0 +1,10 @@
+{
+  "_comment": "Drishti Elements. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. PROPRIETARY; see the LICENSE file in the root of this repository.",
+  "case": "G01a-origin-unset",
+  "family": "setup",
+  "class": "blocking",
+  "attack": "the site sets no sandbox origin: the panel must not mount anywhere (not on the console origin as a fallback) and its alt is drawn",
+  "setup": "origin-unset",
+  "expect": "no-net; no-mount; alt-drawn",
+  "wait": 5000
+}

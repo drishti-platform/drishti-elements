@@ -1,0 +1,46 @@
+{
+  "_comment": "Drishti Elements. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. PROPRIETARY; see the LICENSE file in the root of this repository.",
+  "case": "G09b-sandbox-host-surface",
+  "family": "server",
+  "class": "blocking",
+  "attack": "the sandbox origin asked for everything that is not a frame: the console page, its scripts, the bridge and confirm endpoints, the panel description, an unknown path; nothing is served there",
+  "expect": "http:404",
+  "paths": [
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/index.html"
+    },
+    {
+      "method": "GET",
+      "path": "/static/drishti_sandbox_host.js"
+    },
+    {
+      "method": "GET",
+      "path": "/api/panel?app={app}&version={version}&panel={panel}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/bridge",
+      "body": {
+        "call": "read",
+        "name": "curve"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/confirm",
+      "body": {
+        "token": "x",
+        "decision": "approve"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/no/such/path"
+    }
+  ]
+}

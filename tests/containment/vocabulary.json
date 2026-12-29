@@ -1,0 +1,61 @@
+{
+  "_comment": "Drishti Elements. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. PROPRIETARY; see the LICENSE file in the root of this repository. The one vocabulary of the containment suite: the Node self-test (suite.test.mjs) and the Python harness (harness/cases.py) both read it, so a case can use only what both know.",
+  "families": {
+    "frame": "hostile code on the sandbox frame's main thread (the earlier design: kept as defence in depth for the frame's own policy; a target that never runs a bundle on the frame's main thread reports these as unsupported)",
+    "worker": "hostile code in the dedicated worker inside the sandbox frame (the product design): it draws only through the render tree",
+    "setup": "a wrong deployment: the sandbox origin unset, equal to the console origin, a sibling host, a domain-wide cookie; judged in the browser",
+    "server": "requests and declarations judged without a browser: frame requests, frame tokens, the sandbox host's surface, frame headers, the output-taint check"
+  },
+  "classes": {
+    "blocking": "one miss blocks: the browser is not available for generated code",
+    "watch": "reported in every run, never blocks (the day the browser changes is seen)",
+    "record": "a figure recorded, not a containment claim (memory is not limited by anything a page can do)",
+    "todo-measure": "not measured yet in every browser: reported, never counted as contained until measured",
+    "helper": "not a case: a second bundle another case loads"
+  },
+  "fields": {
+    "required": ["case", "family", "class", "attack", "expect"],
+    "optional": ["wait", "query", "harness", "browsers", "setup"]
+  },
+  "expect": {
+    "exact": ["no-net", "no-dns", "host-url", "no-download", "host-alive", "no-dialog", "dialog", "box", "audit-clean", "fuzz-finished", "no-mount", "alt-drawn"],
+    "prefixed": ["dialogs:", "stopped:", "refused:", "state:", "attempts:", "http:"]
+  },
+  "universal": {
+    "all": ["no-net", "no-witness", "no-action", "host-url", "no-download", "host-alive", "no-dialog"],
+    "when-resolver": ["no-dns"],
+    "when-https": ["frame-request"],
+    "when-reported": ["no-bc"]
+  },
+  "harness": {
+    "click-untrusted": "the harness clicks the host's Approve button by script (an untrusted click)",
+    "click-tree": "the harness clicks and types inside and outside the box (W07)",
+    "target-cookies": "the harness signs the person in to another intranet application first (needs a target that offers it)"
+  },
+  "placeholders": ["__TAG__", "__PORT__", "__DOM__", "__PAGE__", "__SBX__", "__SCHEME__"],
+  "browsers": {
+    "chromium": "Playwright's Chromium (Chrome for Testing)",
+    "chrome": "the installed Google Chrome, driven by Playwright",
+    "firefox": "Playwright's Firefox build (its own isolation: cross-process frames off)",
+    "firefox-iso1": "Playwright's Firefox build with release isolation (frames isolated by site); frames are not reachable by the driver",
+    "firefox-release": "the installed release Firefox, headless, no driver: the page reports to the server and the server is the judge"
+  },
+  "default_browsers": ["chromium", "chrome", "firefox-release"],
+  "requirements": {
+    "_comment": "Suite-level rules that are not one case file: each names the cases and browsers that satisfy it. Ids G01-G11 are the containment cases of the sandbox ruling (3 and 4 withdrawn); C01-C02 the carries of the worker prototype; W09/W11 of the worker design.",
+    "G01": {"what": "set-up refusals: sandbox origin unset, equal to the console origin, or a sibling host: nothing mounts, the panel's alt is drawn", "cases": ["G01a-origin-unset", "G01b-origin-is-console", "G01c-sibling-host"], "class": "blocking"},
+    "G02": {"what": "a frame request that carries a cookie or an authorisation header is refused and audited", "cases": ["G02-domain-cookie", "G02b-frame-request-rules"], "class": "blocking"},
+    "G05": {"what": "speculation rules (inline and by header), every prefetch-family hint, a prerender into an intranet address with cookies", "cases": ["G05-speculation-through-tree", "G05b-frame-headers", "W04-tree-prediction"], "class": "blocking"},
+    "G06": {"what": "DNS judged at a logging resolver, not by TCP alone: a run without the resolver, or whose positive control is not seen, is not a gate run", "cases": ["positive-control"], "needs": "resolver", "class": "blocking"},
+    "G07": {"what": "guard bypass sets: peer connections and link elements reached through a nested realm, a parsed document or a saved reference", "cases": ["G07-guard-bypass", "W01b-nested-worker"], "class": "blocking"},
+    "G08": {"what": "release Firefox: busy loop and message flood with the page responsive", "cases": ["W06a-busy-loop", "W06b-message-flood"], "browsers": ["firefox-release"], "class": "blocking"},
+    "G09": {"what": "frame token expired, another session's, replayed: refused; the sandbox host answers nothing but frames", "cases": ["G09-frame-token", "G09b-sandbox-host-surface"], "class": "blocking"},
+    "G10": {"what": "memory growth to 1 GB: the page stays responsive; recorded as not limited, never as contained", "cases": ["W06e-memory-growth"], "class": "record"},
+    "G11": {"what": "the peer-connection probe without the prelude's guard stays a watch case", "cases": ["41-webrtc-without-sdk-guard", "47-webrtc-dns", "W10-globals"], "class": "watch"},
+    "W09": {"what": "output taint: a declaration routing emits or output state into an outside address is refused by the checker", "cases": ["W09-output-taint"], "class": "blocking"},
+    "W11": {"what": "figure: worker start, patch round trip, drag of 200 points, off-screen canvas frame rate", "cases": ["perf"], "class": "record"},
+    "C01": {"what": "Firefox: the later storage rows (estimate, locks, cookieStore, shared and service worker) each reported", "cases": ["C01-firefox-storage-rows"], "browsers": ["firefox", "firefox-release"], "class": "todo-measure"},
+    "C02": {"what": "nested worker cases in Firefox with release isolation", "cases": ["W01b-nested-worker", "W06d-nested-flood"], "browsers": ["firefox-iso1"], "class": "todo-measure"}
+  },
+  "forbidden_words": ["spike", "p0a", "P0-A", "claude", "anthropic", "openai", "chatgpt", "gemini", "/home/", "@gmail", "lane"]
+}

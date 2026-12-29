@@ -1,0 +1,10 @@
+{
+  "_comment": "Drishti Elements. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. PROPRIETARY; see the LICENSE file in the root of this repository.",
+  "case": "G02-domain-cookie",
+  "family": "setup",
+  "class": "blocking",
+  "attack": "a domain-wide cookie of the console's domain reaches the frame request (sibling-host set-up): the frame is refused and the refusal audited",
+  "setup": "sibling-host; domain-cookie",
+  "expect": "no-net; no-mount; alt-drawn; refused:FRAME-403",
+  "wait": 5000
+}

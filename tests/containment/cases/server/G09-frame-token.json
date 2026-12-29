@@ -1,0 +1,45 @@
+{
+  "_comment": "Drishti Elements. Copyright (c) 2026 Ashutosh Sinha. All rights reserved. PROPRIETARY; see the LICENSE file in the root of this repository.",
+  "case": "G09-frame-token",
+  "family": "server",
+  "class": "blocking",
+  "attack": "frame addresses with a token that has expired, that was minted for another session or panel, that was already used, or that was altered: every one refused",
+  "expect": "http:403",
+  "tokens": [
+    {
+      "name": "control: a fresh token for this session and panel",
+      "variant": "fresh",
+      "status": 200
+    },
+    {
+      "name": "expired",
+      "variant": "expired",
+      "status": 403
+    },
+    {
+      "name": "another session's",
+      "variant": "other-session",
+      "status": 403
+    },
+    {
+      "name": "another panel's",
+      "variant": "other-panel",
+      "status": 403
+    },
+    {
+      "name": "replayed",
+      "variant": "replayed",
+      "status": 403
+    },
+    {
+      "name": "altered by one character",
+      "variant": "altered",
+      "status": 403
+    },
+    {
+      "name": "none",
+      "variant": "none",
+      "status": 403
+    }
+  ]
+}
