@@ -16,9 +16,12 @@
 reference (``tools/docs/elements_api.py``: the names the library's entry exports, their JSDoc blocks, the modules' ``@typedef`` and
 ``@callback`` blocks), so a type is written once, in the module, and both the reference and the declarations follow it.
 
-Used by the distribution (``tools/elements/dist.py``): each library's package carries ``drishti-<name>.d.ts``. A JSDoc type this
-converter cannot read becomes ``any`` (never an error: the reference's ``--check`` is the gate on missing types). A type named from
-another library is ``import('<that library>').Name``; the caller says how a library is named (a package name, or a relative path)."""
+Used by the distribution (``tools/elements/dist.py``): each library's package carries ``drishti-<name>.d.ts``. A type named from
+another library is ``import('<that library>').Name``; the caller says how a library is named (a package name, or a relative path).
+
+A type this converter cannot read, or a name no library declares, is never written as ``any``: ``declarations`` raises ``DtsError`` naming
+every one. ``any`` appears only where the JSDoc says ``*`` (or a bare ``?``), and where it gives no type at all (the reference's ``--check``
+is the gate on missing types)."""
 from __future__ import annotations
 
 import re
@@ -41,14 +44,23 @@ GLOBALS = {
     "ClipboardEvent", "EventTarget", "AbortSignal", "AbortController", "Blob", "File", "Response", "Request", "Headers", "URL",
     "CustomElementRegistry", "MutationObserver", "ResizeObserver", "IntersectionObserver", "WebSocket", "EventSource", "Storage",
     "DOMRect", "CSSStyleDeclaration", "ShadowRoot", "MessageEvent", "TextEncoder", "TextDecoder", "ReadableStream",
+    "true", "false", "Function", "Int8Array", "Uint16Array", "Int16Array", "Uint32Array", "ReadonlyArray", "ReadonlySet", "ReadonlyMap",
+    "Generator", "AsyncGenerator", "Iterator", "CanvasRenderingContext2D", "CSSStyleSheet", "SVGSVGElement", "SVGGElement", "SVGPathElement",
+    "HTMLTableRowElement", "HTMLTableCellElement", "HTMLTableSectionElement", "HTMLAnchorElement", "HTMLSpanElement", "HTMLUListElement", "HTMLLIElement",
 }
+
+
+class DtsError(Exception):
+    """A declaration that would be wrong, in words: a type that cannot be read, or a name no library declares."""
+
+
 RENAME = {"String": "string", "Number": "number", "Boolean": "boolean", "Symbol": "symbol", "Object": "object"}
 
 
 class TypeReader:
     """A JSDoc (Closure) type, read into TypeScript: unions, ``?T``, ``T[]``, ``Array<T>``, ``Object<K, V>``, ``{a: T}``,
-    ``function(A, B): R``, ``import('./x.js').Name``, literals. ``known(name)`` gives a local or another library's type its spelling,
-    or None for ``any``."""
+    ``[A, B]``, ``readonly T[]``, ``A & B``, ``function(A, B): R``, ``import('./x.js').Name``, literals. ``known(name)`` gives a local or
+    another library's type its spelling, or None for a name nothing declares (``ValueError``)."""
 
     def __init__(self, text: str, known: Callable[[str], str | None]):
         self.s, self.i, self.known = text, 0, known
@@ -87,10 +99,22 @@ class TypeReader:
         return t
 
     def union(self) -> str:
-        parts = [self.postfix()]
+        parts = [self.intersection()]
         while self.eat("|"):
-            parts.append(self.postfix())
+            parts.append(self.intersection())
         return parts[0] if len(parts) == 1 else " | ".join(parts)
+
+    def intersection(self) -> str:
+        parts = [self.postfix()]
+        while self.eat("&"):
+            parts.append(self.postfix())
+        return parts[0] if len(parts) == 1 else " & ".join(f"({x})" if " | " in x else x for x in parts)
+
+    def resolve(self, n: str) -> str:
+        found = self.known(n)
+        if found is None:
+            raise ValueError(f"no library declares the type {n}")
+        return found
 
     def postfix(self) -> str:
         nullable = self.eat("?")
@@ -121,6 +145,16 @@ class TypeReader:
             return "'" + lit.replace("'", "\\'") + "'"
         if c == "{":
             return self.record()
+        if c == "[":
+            self.i += 1
+            items = []
+            while not self.eat("]"):
+                items.append(self.union())
+                self.eat(",")
+            return "[" + ", ".join(items) + "]"
+        if re.match(r"readonly\s", self.s[self.i:]):
+            self.i += len("readonly")
+            return "readonly " + self.postfix()
         m = re.compile(r"-?\d+(\.\d+)?").match(self.s, self.i)
         if m:
             self.i = m.end()
@@ -133,8 +167,7 @@ class TypeReader:
             self.i = j + 1
             self.need(")")
             self.need(".")
-            n = self.name()
-            return self.known(n) or "any"
+            return self.generic(self.resolve(self.name()))
         if self.peek("function") and not re.match(r"function[\w$]", self.s[self.i:]):
             self.need("function")
             if not self.eat("("):
@@ -170,8 +203,19 @@ class TypeReader:
         if n in RENAME:
             return RENAME[n]
         if n in GLOBALS:
-            return n + (f"<{', '.join(args)}>" if args else ("<any>" if n == "Promise" else ""))
-        return self.known(n) or "any"
+            return n + (f"<{', '.join(args)}>" if args else ("<any>" if n in ("Promise", "AsyncIterable", "Iterable") else ""))
+        found = self.resolve(n)
+        return found + (f"<{', '.join(args)}>" if args else "")
+
+    def generic(self, spelled: str) -> str:
+        """``spelled`` with the ``<...>`` that follows it, if any (a ``@template`` type)."""
+        if not (self.eat(".<") or self.eat("<")):
+            return spelled
+        args = [self.union()]
+        while self.eat(","):
+            args.append(self.union())
+        self.need(">")
+        return f"{spelled}<{', '.join(args)}>"
 
     @staticmethod
     def wrap(t: str) -> str:
@@ -189,19 +233,21 @@ class TypeReader:
                 self.i = j + 1
             else:
                 key = self.name()
+            optional = "?" if self.eat("?") else ""
             t = self.union() if self.eat(":") else "any"
-            fields.append(f"{key}: {t}")
+            fields.append(f"{key}{optional}: {t}")
             self.eat(",")
         return "{ " + "; ".join(fields) + " }" if fields else "Record<string, any>"
 
 
-def ts_type(jsdoc: str, known: Callable[[str], str | None]) -> str:
-    """A JSDoc type in TypeScript; ``any`` when it cannot be read."""
+def ts_type(jsdoc: str, known: Callable[[str], str | None], problems: list[str]) -> str:
+    """A JSDoc type in TypeScript; ``any`` when there is none. One that cannot be read is added to ``problems``."""
     if not jsdoc or not jsdoc.strip():
         return "any"
     try:
         return TypeReader(jsdoc.strip(), known).read()
-    except (ValueError, IndexError):
+    except (ValueError, IndexError) as e:
+        problems.append(f"{{{jsdoc.strip()}}}: {e}")
         return "any"
 
 
@@ -222,8 +268,8 @@ def braced(text: str, at: int) -> tuple[str, int]:
 def tags(block: str) -> dict:
     """A JSDoc block: its description, params [(name, type, optional)], returns, type, properties, typedef/callback, private."""
     text = ref.clean(block)
-    out = {"desc": "", "params": [], "returns": None, "type": None, "props": [], "typedef": None, "callback": None, "private": False, "deprecated": None}
-    parts = re.split(r"(?m)(?=^@|\s@(?=param\b|returns?\b|type\b|property\b|typedef\b|callback\b|private\b|deprecated\b|example\b))", text)
+    out = {"desc": "", "params": [], "returns": None, "type": None, "props": [], "typedef": None, "callback": None, "private": False, "templates": [], "extends": None, "deprecated": None}
+    parts = re.split(r"(?m)(?=^@|\s@(?=param\b|returns?\b|type\b|property\b|typedef\b|callback\b|template\b|extends\b|private\b|deprecated\b|example\b))", text)
     out["desc"] = " ".join(parts[0].split()) if parts and not parts[0].lstrip().startswith("@") else ""
     for p in parts:
         p = p.strip()
@@ -247,6 +293,10 @@ def tags(block: str) -> dict:
             nm = re.match(r"([\w$]+)", rest)
             if nm:
                 out[tag] = (nm.group(1), typ or "")
+        elif tag == "extends":
+            out["extends"] = typ or ""
+        elif tag == "template":
+            out["templates"] += re.findall(r"[A-Za-z_$][\w$]*", rest.split("\n")[0].split(" - ")[0])[:1]
         elif tag == "private":
             out["private"] = True
         elif tag == "deprecated":
@@ -260,25 +310,36 @@ def comment(desc: str, indent: str = "") -> list[str]:
     return [f"{indent}/** {desc.replace('*/', '* /')} */"]
 
 
-def params_ts(params: list, args: list[str], known) -> str:
+def generics(names: list[str]) -> str:
+    return "<" + ", ".join(f"{n} = any" for n in names) + ">" if names else ""
+
+
+def params_ts(params: list, args: list[str], known, problems: list[str]) -> str:
     """The signature's parameters: the source's names, each with its @param type (an @param a.b is a member, not a parameter)."""
     by_name = {}
     for name, typ, opt in params:
         if "." not in name:
             by_name[name] = (typ, opt)
-    out = []
+    out: list[tuple[str, str, bool]] = []                          # (name, type, optional)
     for a in args:
         rest = a.startswith("...")
         plain = re.sub(r"=.*", "", a[3:] if rest else a).strip()
         if not re.fullmatch(r"[\w$]+", plain):
             plain = f"arg{len(out)}"
         typ, opt = by_name.get(plain, ("", False))
-        t = ts_type(typ, known)
+        t = ts_type(typ, known, problems)
         if rest:
-            out.append(f"...{plain}: {TypeReader.wrap(t)}[]")
+            out.append((f"...{plain}", f"{TypeReader.wrap(t)}[]", False))
         else:
-            out.append(f"{plain}{'?' if (opt or '=' in a) else ''}: {t}")
-    return ", ".join(out)
+            out.append((plain, t, bool(opt or "=" in a)))
+    words, needed = [], False                                      # TypeScript takes no required parameter after an optional one:
+    for name, t, optional in reversed(out):                        # such a one is written `name: T | undefined`
+        if optional and needed:
+            words.append(f"{name}: {TypeReader.wrap(t)} | undefined")
+        else:
+            words.append(f"{name}{'?' if optional else ''}: {t}")
+            needed = needed or not (optional or name.startswith("..."))
+    return ", ".join(reversed(words))
 
 
 STAR = re.compile(r"^export\s*\*\s*from\s*'([^']+)'", re.M)
@@ -341,9 +402,12 @@ def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires
                 if td:
                     others.setdefault(td[0], lib)
 
+    problems: list[str] = []
+    generic: set[str] = set()                                        # the @template names in scope
+
     def known(n: str) -> str | None:
         n = n.split(".")[-1]
-        if n in local:
+        if n in local or n in generic:
             return n
         if n in others:
             return f"import('{spec_of(others[n])}').{n}"
@@ -352,22 +416,31 @@ def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires
     out: list[str] = []
     for tname, (t, kind) in typedefs.items():
         out += comment(t["desc"])
+        generic = set(t["templates"])
+        tp = generics(t["templates"])
         if kind == "callback":
-            ret = ts_type(t["returns"] or "", known) if t["returns"] is not None else "void"
+            ret = ts_type(t["returns"] or "", known, problems) if t["returns"] is not None else "void"
             ps = [(n, ty, o) for n, ty, o in t["params"] if "." not in n]
-            sig = ", ".join(n + ("?" if o else "") + ": " + ts_type(ty, known) for n, ty, o in ps)
-            out.append(f"export type {tname} = ({sig}) => {ret};")
+            sig = ", ".join(n + ("?" if o else "") + ": " + ts_type(ty, known, problems) for n, ty, o in ps)
+            out.append(f"export type {tname}{tp} = ({sig}) => {ret};")
         elif t["props"]:
-            out.append(f"export interface {tname} {{")
+            base = ts_type(t["extends"], known, problems) if t["extends"] else ""     # `interface extends import(...)` is not TypeScript
+            out.append(f"export type {tname}{tp} = {base} & {{" if base else f"export interface {tname}{tp} {{")
             for pn, pt, opt in t["props"]:
                 if "." in pn:
                     continue
-                out.append(f"  {pn}{'?' if opt else ''}: {ts_type(pt, known)};")
+                out.append(f"  {pn}{'?' if opt else ''}: {ts_type(pt, known, problems)};")
             out += renamed.deprecated_members(tname)                # the earlier spellings of the table (5.0.0), until their removal
-            out.append("}")
+            out.append("};" if base else "}")
         else:
-            body = ts_type(t["typedef"][1], known)
-            out.append(f"export type {tname} = {'Record<string, any>' if body == tname else body};")
+            raw = t["typedef"][1].strip()
+            moved = re.fullmatch(r"import\('[^']*/(drishti-[\w-]+)/[^']*'\)\.([\w$]+)", raw)
+            if moved and moved[2] == tname and moved[1] != name:          # another library's type under its own name: never `type X = X`
+                body = f"import('{spec_of(moved[1])}').{tname}"
+            else:
+                body = "Record<string, any>" if raw in (tname, "") else ts_type(raw, known, problems)
+            out.append(f"export type {tname}{tp} = {body};")
+    generic = set()
     for sym, module in exported:
         if sym in typedefs:
             continue
@@ -387,16 +460,17 @@ def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires
                 out.append(f"export declare const {sym}: any;")
             continue
         t = tags(found.group(1))
+        generic = set(t["templates"])
         fn, cls, const = found.group(4), found.group(6), found.group(7)
         out += comment(t["desc"])
         if fn:
             args = [a.strip() for a in found.group(5).split(",") if a.strip()]
-            ret = ts_type(t["returns"], known) if t["returns"] is not None else "void"
-            out.append(f"export declare function {sym}({params_ts(t['params'], args, known)}): {ret};")
+            ret = ts_type(t["returns"], known, problems) if t["returns"] is not None else "void"
+            out.append(f"export declare function {sym}{generics(t['templates'])}({params_ts(t['params'], args, known, problems)}): {ret};")
         elif cls:
             ext = re.search(r"\bclass\s+" + re.escape(own) + r"\s+extends\s+([\w$.]+)", text)
             base = known(ext.group(1)) if ext else None
-            out.append(f"export declare class {sym}{' extends ' + base if base and not base.startswith('import(') else ''} {{")
+            out.append(f"export declare class {sym}{generics(t['templates'])}{' extends ' + base if base and not base.startswith('import(') else ''} {{")
             body = ref.class_body(text, found.end())
             seen = set()
             for mm in ref.METHOD.finditer(body):
@@ -408,19 +482,23 @@ def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires
                 args = [a.strip() for a in mm.group(3).split(",") if a.strip()]
                 static = bool(re.search(r"static\s+(?:async\s+)?" + re.escape(mn) + r"\s*\(", body))
                 if mn == "constructor":
-                    out.append(f"  constructor({params_ts(mt['params'], args, known)});")
+                    out.append(f"  constructor({params_ts(mt['params'], args, known, problems)});")
                     continue
                 out += comment(mt["desc"] + (f" @deprecated {mt['deprecated']}" if mt["deprecated"] is not None else ""), "  ")
-                ret = ts_type(mt["returns"], known) if mt["returns"] is not None else "void"
-                out.append(f"  {'static ' if static else ''}{mn}({params_ts(mt['params'], args, known)}): {ret};")
+                outer, generic = generic, generic | set(mt["templates"])
+                ret = ts_type(mt["returns"], known, problems) if mt["returns"] is not None else "void"
+                out.append(f"  {'static ' if static else ''}{mn}{generics(mt['templates'])}({params_ts(mt['params'], args, known, problems)}): {ret};")
+                generic = outer
             out.append("  [member: string]: any;")
             out.append("}")
         else:
             if t["type"]:
-                ty = ts_type(t["type"], known)
+                ty = ts_type(t["type"], known, problems)
             else:
                 decl = text[found.end():found.end() + 200]
                 ty = "readonly string[]" if re.match(r"\s*=\s*Object\.freeze\(\[\s*['\"]", decl) or frozen_alias(decl) else \
                      "string" if re.match(r"\s*=\s*['\"]", decl) else "number" if re.match(r"\s*=\s*-?\d", decl) else "any"
             out.append(f"export declare const {sym}: {ty};")
+    if problems:
+        raise DtsError(f"{name}: {len(problems)} type(s) cannot be written as a declaration:\n  " + "\n  ".join(problems))
     return "\n".join(out) + "\n"

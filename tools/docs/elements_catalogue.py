@@ -177,7 +177,7 @@ def catalogue(root: Path, manifest: dict, libs: list[tuple[str, dict, list[dict]
         server = "licence" if spec.get("module") else ("server" if spec.get("server") else "none")
         out.append({
             "name": name, "title": spec.get("title", ""), "summary": spec.get("summary", ""), "requires": spec.get("requires", []),
-            "layer": layer.get(name, 0), "since": (written.get(name) or {}).get("since", ""), "stability": (written.get(name) or {}).get("stability", "stable"),
+            "layer": layer.get(name, 0), "since": (written.get(name) or {}).get("since", ""), "stability": (written.get(name) or {}).get("stability", ""),
             "uses": spec.get("uses", []), "needs": spec.get("needs", []), "provides": spec.get("provides", {}),
             "budget": (written.get(name) or {}).get("budget", {}),
             "module": spec.get("module"), "server": server, "global": f"Drishti.elements.{short}",

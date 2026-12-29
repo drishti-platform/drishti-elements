@@ -466,7 +466,7 @@
     var MANIFEST = __m["src/drishti_manifest.js"].MANIFEST;
     var url = __m["src/drishti_base.js"].url;
     var trustedScriptUrl = __m["src/drishti_trusted.js"].trustedScriptUrl;
-    const state = { base: null, staticBase: null, pending: {}, modules: null, endpoints: {}, extra: {}, mode: 'classic', styles: 'link', mods: {} };
+    const state = { base: null, staticBase: null, pending: {}, modules: null, endpoints: {}, extra: {}, mode: 'classic', styles: 'link', mods: {}, minified: false };
     function root() { return typeof window !== 'undefined' ? window : globalThis; }
     function registry() {
       const r = root(), D = r.Drishti = r.Drishti || {}, E = D.elements = D.elements || {};
@@ -482,6 +482,7 @@
         if (o.styles !== 'link' && o.styles !== 'none') { throw new Error("configure: styles is 'link' or 'none', not " + o.styles); }
         state.styles = o.styles;
       }
+      if (o.minified !== undefined) { state.minified = !!o.minified; }
       if (o.base) { state.base = o.base.replace(/\/?$/, '/'); }
       if (o.staticBase) { state.staticBase = o.staticBase.replace(/\/?$/, '/'); }
       if (o.endpoints) { Object.assign(state.endpoints, o.endpoints); }
@@ -557,6 +558,7 @@
       if (state.styles !== 'none' && doc && doc.head) { l.css.forEach((c) => addCss(doc, staticBase() + c + '?v=' + MANIFEST.elements)); }
     }
     function folder(l) { return l.own ? l.own.replace(/\/?$/, '/') : base(); }
+    function scriptFile(name, file) { return state.minified && MANIFEST.libraries[name] ? file.replace(/\.js$/, '.min.js') : file; }
     function startOne(name) {
       const l = lib(name), r = root();
       const doc = r.document;
@@ -569,7 +571,7 @@
       const engine = (l.scripts || []).map((src) => loadScript(staticBase() + src));
       const own = new Promise((resolve, reject) => {
         const s = doc.createElement('script');
-        s.src = trustedScriptUrl(folder(l) + l.bundle + '?v=' + MANIFEST.elements);
+        s.src = trustedScriptUrl(folder(l) + scriptFile(name, l.bundle) + '?v=' + MANIFEST.elements);
         s.async = false;
         s.setAttribute('data-drishti-library', name);
         s.onload = () => { const api = loaded(name); if (api) { resolve(api); } else { reject(new Error(name + ' loaded but did not register itself')); } };
@@ -629,7 +631,7 @@
       return load(name).then(() => {
         const doc = root().document;
         if (doc && doc.head) { (p.css || []).forEach((c) => addCss(doc, staticBase() + c + '?v=' + MANIFEST.elements)); }
-        return loadScript((l.own ? l.own.replace(/\/?$/, '/') + p.file.slice(name.length + 1) : base() + p.file) + '?v=' + MANIFEST.elements);
+        return loadScript((l.own ? l.own.replace(/\/?$/, '/') + p.file.slice(name.length + 1) : base() + scriptFile(name, p.file)) + '?v=' + MANIFEST.elements);
       }).then(() => {
         if (!loaded(key)) { throw new Error(key + ' loaded but did not register itself'); }
         return loaded(key);

@@ -18,7 +18,7 @@
 
 Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker
 
-Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability stable, since 3.7.0, bundle 60,282 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-data-core/drishti_data_core.js`, global `Drishti.elements.data_core`, declarations `elements/drishti-data-core/drishti-data-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 60,282 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -179,7 +179,7 @@ A server's data, read the best way it offers: Flight over HTTP (a ticket POSTed 
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `[o]` | `{capabilitiesUrl: string (default: the configured endpoint `capabilities`; none: Arrow over HTTP only), flight: (boolean\|{doGet: string}), fetch: Function, Arrow: Object, headers: Object}` | capabilitiesUrl: where the server says what it offers ({flightHttp: {doGet: url}}); flight: false never asks, an object names it |
+| `[o]` | `{capabilitiesUrl: string, flight: (boolean\|{doGet: string}), fetch: Function, Arrow: Object, headers: Object}` | capabilitiesUrl: where the server says what it offers ({flightHttp: {doGet: url}}), default the configured endpoint `capabilities` (with none, Arrow over HTTP only); flight: false never asks, an object names it |
 
 #### `ArrowClient.capabilities()`
 

@@ -34,6 +34,8 @@ INDEX_FILE = "drishti_elements.json"
 #: Keys of a library manifest that belong to the manifest alone: the generated index (which the runtime and the release ship) never carries them.
 MANIFEST_ONLY = ("name", "indexOrder", "budget", "since", "stability")
 PART_MANIFEST_ONLY = ("budget",)
+#: The stability tiers a library's manifest names one of (docs/POLICY.md says what each promises).
+STABILITY = ("stable", "preview", "internal")
 
 
 def library_files(elements: Path) -> list[Path]:
@@ -104,18 +106,23 @@ def load(elements: Path, index: Path | None = None, train_from: Path | None = No
 
 def budgets(elements: Path) -> dict:
     """Every budget the manifests state, in bytes: ``bundles`` {library: js}, ``sheets`` {sheet name: bytes} (a library's ``budget.css`` map of
-    the shared sheets under css/), ``parts`` {"<library>/<file>": bytes} for each part's file and sheets."""
-    out = {"bundles": {}, "sheets": {}, "parts": {}}
+    the shared sheets under css/), ``parts`` {"<library>/<file>": bytes} for each part's file and sheets; ``min`` {"<library>/<file>": bytes} the
+    budget of each bundle's and part's minified form (``budget.min`` beside ``budget.js``)."""
+    out = {"bundles": {}, "sheets": {}, "parts": {}, "min": {}}
     for n, s in raw_libraries(elements).items():
         b = s.get("budget") or {}
         if "js" in b:
             out["bundles"][n] = b["js"]
+        if "min" in b:
+            out["min"][f"{n}/drishti_{n.removeprefix('drishti-').replace('-', '_')}.js"] = b["min"]
         if isinstance(b.get("css"), dict):
             out["sheets"].update(b["css"])
         for p in (s.get("parts") or {}).values():
             pb = p.get("budget") or {}
             if "js" in pb:
                 out["parts"][f"{n}/{p['file']}"] = pb["js"]
+            if "min" in pb:
+                out["min"][f"{n}/{p['file']}"] = pb["min"]
             if "css" in pb:
                 (css,) = [c[len("elements/"):] for c in p.get("css") or []]
                 out["parts"][css] = pb["css"]

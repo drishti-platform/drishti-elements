@@ -278,7 +278,7 @@ def lib_page(name: str, spec: dict, syms: list[dict], types: list[dict], written
     """One library's page of the reference (docs/api/<library>.md): what it is, its place in the graph, then every public symbol and type."""
     short = name[len("drishti-"):]
     bundle = ELEMENTS / name / f"drishti_{short.replace('-', '_')}.js"
-    facts = [f"layer {layer}", f"stability {written.get('stability', 'stable')}", f"since {written.get('since', 'before 3.7.0')}"]
+    facts = [f"layer {layer}", f"stability [{written.get('stability')}](../POLICY.md#stability-tiers)", f"since {written.get('since', 'before 3.7.0')}"]
     if bundle.is_file():
         facts.append(f"bundle {bundle.stat().st_size:,} bytes")
     out = ["<!--", *[f"  {ln}".rstrip() for ln in HEADER.splitlines()], "-->", "", f"# {name}", "", md_escape(spec.get("title", "")), "",
@@ -337,8 +337,9 @@ def render(libs: list[tuple[str, dict, list[dict], list[dict]]]) -> dict[str, st
            "public symbol without a typed comment). One page per library under [`api/`](api/); what each library is, its layer, its size and what it",
            "requires are in [LIBRARIES.md](LIBRARIES.md). Every library is ES modules under `elements/<library>/src/` and one bundled file next to",
            "them, with a `.d.ts` beside it; a page loads the kernel and then `Drishti.elements.load('<library>')`. Every library has the one Elements",
-           "version above (not Drishti's own).", "", "| Library | What it is |", "|---|---|"]
-    out += [f"| [{name}](api/{name}.md) | {md_escape(spec.get('title', ''))} |" for name, spec, _, _ in libs]
+           "version above (not Drishti's own). The second column is the library's stability tier ([POLICY.md](POLICY.md#stability-tiers)).", "",
+           "| Library | Stability | What it is |", "|---|---|---|"]
+    out += [f"| [{name}](api/{name}.md) | {(written.get(name) or {}).get('stability')} | {md_escape(spec.get('title', ''))} |" for name, spec, _, _ in libs]
     files = {"docs/API.md": "\n".join(out).rstrip() + "\n"}
     for name, spec, syms, types in libs:
         files[f"docs/api/{name}.md"] = lib_page(name, spec, syms, types, written.get(name) or {}, layer.get(name, 0))
@@ -409,6 +410,7 @@ def libraries_page(manifest: dict) -> str:
     libs, layer = manifest["libraries"], manifest_reader.layers(manifest["libraries"])
     c = counts(manifest)
     train = dist_module.Train()
+    written = manifest_reader.raw_libraries(ELEMENTS)
     out = ["<!--", *[f"  {ln}".rstrip() for ln in HEADER.splitlines()], "-->", "",
            f"# The libraries of Drishti Elements {manifest['elements']}", "",
            f"Generated from the libraries' manifests (`elements/<library>/drishti_library.json`) by `python3 tools/docs/elements_api.py`; do not edit. "
@@ -419,11 +421,11 @@ def libraries_page(manifest: dict) -> str:
     for name, spec in libs.items():
         families.setdefault(family_of(name, spec), []).append(name)
     for fam in sorted(families, key=lambda f: (f != "Foundation", f)):
-        out += [f"## {fam}", "", "| Library | Layer | Bundle | What it is | Requires |", "|---|---|---|---|---|"]
+        out += [f"## {fam}", "", "| Library | Stability | Layer | Bundle | What it is | Requires |", "|---|---|---|---|---|---|"]
         for n in sorted(families[fam], key=lambda n: (layer[n], n)):
             spec = libs[n]
             req = ", ".join(f"`{r[len('drishti-'):]}`" for r in spec.get("requires") or []) or "nothing"
-            out.append(f"| [`{n}`](api/{n}.md) | {layer[n]} | {bundle_bytes(n):,} | {md_escape(spec.get('summary', ''))} | {req} |")
+            out.append(f"| [`{n}`](api/{n}.md) | {(written.get(n) or {}).get('stability')} | {layer[n]} | {bundle_bytes(n):,} | {md_escape(spec.get('summary', ''))} | {req} |")
         out.append("")
     out += ["## What a page pays", "", "The libraries a page asks for, with everything they require (each once; the vendored engine is named, not counted). "
             "Measured from the bundles in this tree.", "", "| A page that wants | Ask for | JavaScript | Libraries |", "|---|---|---|---|"]
@@ -494,6 +496,10 @@ def build() -> tuple[dict[str, str], list[str], str, str, str]:
     manifest = manifest_reader.load(ELEMENTS)
     problems: list[str] = []
     libs = []
+    for name, written in manifest_reader.raw_libraries(ELEMENTS).items():
+        if written.get("stability") not in manifest_reader.STABILITY:
+            problems.append(f"elements/{name}/drishti_library.json: say the library's \"stability\": one of {', '.join(manifest_reader.STABILITY)} "
+                            f"(it says {written.get('stability')!r}; docs/POLICY.md)")
     for name, spec in manifest["libraries"].items():
         entry = (ELEMENTS / name / spec["entry"]).resolve()
         syms = []

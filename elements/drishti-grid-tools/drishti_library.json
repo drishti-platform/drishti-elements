@@ -10,8 +10,9 @@
     "elements/drishti-grid-tools/drishti_grid-tools.css"
   ],
   "budget": {
-    "js": 36800
+    "js": 36800, "min": 24000
   },
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "indexOrder": 8,
   "provides": {

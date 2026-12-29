@@ -2,6 +2,7 @@
   "name": "drishti-graph-table",
   "title": "The graph's tables, each a drishti-grid: the selection under the canvas, the Nodes, Edges and Path tabs of the table mode, and the adjacency table (the text alternative)",
   "summary": "The graph's tables on drishti-grid, added to the graph through graph.panel",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",
@@ -17,7 +18,7 @@
   "css": [],
   "indexOrder": 7,
   "budget": {
-    "js": 12000
+    "js": 12000, "min": 8000
   },
   "since": "3.7.0"
 }

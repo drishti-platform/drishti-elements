@@ -40,7 +40,7 @@ export const PAGE_KINDS = Object.freeze(Object.keys(PAINTERS));
  * @param {HTMLElement} body
  * @param {Object} panel
  * @param {Object} ctx the painter's context
- * @returns {{dispose(): void}}
+ * @returns {{dispose: function(): void}}
  */
 export function paint(kind, body, panel, ctx) {
   const f = PAINTERS[kind];

@@ -45,6 +45,22 @@ A major release because a library is removed and twenty-two grid names change; t
   distribution stops when a vendored folder has no entry there. The two changed engine files (ECharts, ECharts GL) say at their top that
   they were changed and where the changes are described.
 
+- **A written upgrade promise, and a stability tier on every library.** `docs/POLICY.md` says what may change in which release (at most one major
+  a year, two minor releases of deprecation before a removal, 12 months of fixes on the previous major), how a name is deprecated and what is
+  supported; `SECURITY.md` says how to report a problem and how vendored engines get security updates. Each library's manifest says `stable`,
+  `preview` or `internal`, shown in the reference, in `LIBRARIES.md` and in `drishti-elements.json`. Tested on Chromium; Firefox and Safari are
+  tested from 5.1.
+
+- **Minified bundles with source maps.** The release tree holds `drishti_<name>.min.js` and its map beside every bundle, about a third smaller;
+  `pack --min` packs them, and `configure({ minified: true })` makes the loader fetch them. Each has a byte budget.
+
+- **Install from a file as a package.** The release zip holds `drishti-elements-<version>.tgz`: `npm install ./drishti-elements-<version>.tgz`
+  gives `@drishti/elements` with an export per library. Nothing is published to a registry.
+
+- **The TypeScript declarations compile under `strict`.** A type that cannot be written as a declaration now stops the release, where it was
+  silently `any` before. Corrected: optional parameters before required ones, self-referring and duplicate declarations, generic message and
+  topic types, and `GridViewOptions`, which now includes every option of `GridOptions` (`columns`, `rows`, `getRowId`).
+
 - **Descriptions name the thing, not another company's product.** Comments and descriptions that compared a part with another product
   (the trading-terminal theme, the field list, the "(Blank)" member, the panes beside the grid) now describe what the part does. A
   guard test fails on any product name listed in `config/names-not-used.txt`; released changelog sections keep their words, and the

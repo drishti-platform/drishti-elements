@@ -2,6 +2,7 @@
   "name": "drishti-inputs-dates",
   "title": "Business-date and range pickers with holiday calendars; time and date-and-time pickers",
   "summary": "Date, date-range, time and date-time pickers with holiday calendars",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",
@@ -19,7 +20,7 @@
     "drishti-time"
   ],
   "budget": {
-    "js": 54000
+    "js": 54000, "min": 36000
   },
   "indexOrder": 1,
   "provides": {

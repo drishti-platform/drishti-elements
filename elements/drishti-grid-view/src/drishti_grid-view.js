@@ -38,6 +38,7 @@ let seq = 0;
 /**
  * @typedef {Object} GridViewOptions
  * Everything GridModel takes (columns, rows or datasource, serverPivot, explain, clientAggregation, live ...), and:
+ * @extends {import('../../drishti-grid-model/src/drishti_grid.js').GridOptions}
  * @property {('wells'|'panel'|'terminal')} [layout='wells'] the arrangement (VaR screens: terminal)
  * @property {('comfortable'|'compact'|'terminal')} [density='compact']
  * @property {string} [title] the toolbar's title
@@ -121,8 +122,6 @@ let seq = 0;
  * @property {boolean} [findInGrid] Ctrl+F in the grid opens a find bar over the rows shown: matches marked, Enter and Shift+Enter walk them
  * @property {function(Object): ?string} [getRowClass] more classes for a leaf's row from its data
  * @property {function(Object): ?Object<string, *>} [getRowData] data-* attributes for a leaf's row ({key: 'A-1'}: data-key)
- * @property {boolean} [chrome=true] false: the grid without its layout's chrome (no command line, toolbar, wells or function keys; the
- *   status bar and Explain stay), for a small table inside a screen that has its own command line and keys
  * @property {Array<{id: string, title: string, levels: Array<{field: string, label: string}>}>} [hierarchies] the source's hierarchies (the
  *   server's catalogue): one item of the pickers each, its levels side by side in Rows or Columns with a level stepper
  * @property {Array<{id: string, label: string, needs: ?string}>} [showAs] the show-as forms the server computes (none: no Show value as)
@@ -142,8 +141,8 @@ let seq = 0;
  *   (dock right) or under (bottom) the grid, of its last range or its pivot, with a settings pane; with crossFilter a click on a mark of a pivot chart
  *   filters the grid; open docks one at once, else grid.charts.open('range' | 'pivot') does; the part drishti-grid-charts is loaded on first use
  * @property {GridModel} [model] draw this model rather than make one
- * @property {boolean} [chrome=true] false: the grid alone, without toolbar, wells, status bar or Explain drawer (a panel inside a page
- *   that has its own; the keys, menus and Explain hook still work)
+ * @property {boolean} [chrome=true] false: the grid alone, without its layout's chrome (no command line, toolbar, wells, function keys,
+ *   status bar or Explain drawer): a panel inside a page that has its own (the keys, menus and Explain hook still work)
  */
 
 /**

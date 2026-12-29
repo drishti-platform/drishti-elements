@@ -33,7 +33,7 @@ export const OVERLAYS_PART = 'overlays';
 /**
  * The overlay manager of a view handle.
  * @param {Object} handle the ViewHandle
- * @returns {OverlayManager}
+ * @returns {Object} the page's overlay manager
  */
 export function overlays(handle) { return new OverlayManager(handle); }
 

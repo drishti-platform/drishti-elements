@@ -2,6 +2,7 @@
   "name": "drishti-chart-panels",
   "title": "The painter's charts: what a ViewModel chart panel draws with (the option of each panel kind, its tokens, compact formats and tooltips, and PanelCharts over the page's or the host's ECharts)",
   "summary": "The painter's charts: panelOption and PanelCharts",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",
@@ -11,7 +12,7 @@
   "css": [],
   "indexOrder": 6,
   "budget": {
-    "js": 33500,
+    "js": 33500, "min": 22000,
     "reason": "A9a one chart path: owner OK 2026-12-17; panels budget lowered by the same order (32,757 now; must not regrow)"
   },
   "since": "3.7.0",

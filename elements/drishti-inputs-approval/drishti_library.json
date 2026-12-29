@@ -2,6 +2,7 @@
   "name": "drishti-inputs-approval",
   "title": "The approval panel for a proposed change",
   "summary": "The approval panel",
+  "stability": "stable",
   "entry": "src/drishti_approval.js",
   "requires": [
     "drishti-kernel",
@@ -15,7 +16,7 @@
     "elements/drishti-inputs-approval/drishti_inputs-approval.css"
   ],
   "budget": {
-    "js": 27000,
+    "js": 27000, "min": 19000,
     "css": 6000
   },
   "indexOrder": 1,

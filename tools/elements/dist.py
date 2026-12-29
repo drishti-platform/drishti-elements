@@ -25,12 +25,16 @@ the same sources make the same bytes (fixed timestamps, sorted entries)."""
 from __future__ import annotations
 
 import base64
+import gzip
 import hashlib
+import io
 import json
 import re
+import tarfile
 import zipfile
 from pathlib import Path
 
+import build as builder
 import custom_elements
 import dts
 import manifest as manifest_reader
@@ -42,7 +46,7 @@ TOKENS = "css/drishti_tokens.css"
 HEADER_TEXT = (ROOT / "config" / "license-header.txt").read_text(encoding="utf-8").strip()
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 SHIPPED = ("gallery", "data", "config", "brand")                   # folders of the repository copied into the tree as they are
-SHIPPED_FILES = ("LICENSE", "README.md", "CHANGELOG.md", "vendor/VENDOR.md", "vendor/echarts/PATCHED.md", "elements/drishti_train.json",
+SHIPPED_FILES = ("LICENSE", "README.md", "CHANGELOG.md", "SECURITY.md", "docs/POLICY.md", "vendor/VENDOR.md", "vendor/echarts/PATCHED.md", "elements/drishti_train.json",
                  "tools/elements/build.py", "tools/elements/manifest.py")   # build.py imports manifest.py: both ship, or the vendored tool cannot run
 
 
@@ -369,6 +373,19 @@ def runtime_files(train: Train, lib: str, maps: bool | frozenset = True) -> dict
 
 
 
+def minified(train: Train, lib: str) -> dict[str, bytes]:
+    """A library's minified bundle and parts, each with its source map, at their places in the tree (``build.minify``)."""
+    out: dict[str, bytes] = {}
+    try:
+        made = builder.minify_all(builder.minified_sources(lib, train.libs[lib], ELEMENTS / lib))
+    except builder.BuildError as e:
+        raise DistError(str(e)) from e
+    for f, (code, source_map) in made.items():
+        out[f"elements/{lib}/{builder.min_name(f.name)}"] = code
+        out[f"elements/{lib}/{builder.min_name(f.name)}.map"] = source_map
+    return out
+
+
 def library_tree(train: Train, lib: str) -> dict[str, bytes]:
     """One library's files: its ES modules, bundle, style sheets (its own), vendored engine and assets with their licences and its
     declarations; drishti-core also the token sheet and every theme."""
@@ -376,6 +393,7 @@ def library_tree(train: Train, lib: str) -> dict[str, bytes]:
     out: dict[str, bytes] = {}
     out.update(folder_files(f"elements/{lib}/src"))
     out[f"elements/{lib}/{bundle_name(lib)}"] = (ELEMENTS / lib / bundle_name(lib)).read_bytes()
+    out.update(minified(train, lib))
     out.update(runtime_files(train, lib))                               # workers, parts, fixtures, assets: the ONE list, shared with pack
     for c in spec.get("css") or []:
         if owner(c) in (None, lib):
@@ -415,6 +433,50 @@ def integrity(files: dict[str, bytes]) -> dict[str, dict]:
     return {p: {"bytes": len(b), "integrity": sri(b)} for p, b in sorted(files.items())}
 
 
+PACKAGE_NAME = "@drishti/elements"
+PACKAGE_LEFT_OUT = ("gallery/", "brand/", "tools/", "config/")          # for people and for builds of a host's own libraries: the zip has them
+
+
+def package_json(train: Train) -> bytes:
+    """The ``package.json`` of the npm-shaped tarball: an ``exports`` entry per library (its ES modules with their declarations, ``/bundle`` the
+    readable classic script, ``/min`` the minified one) and the folders of the tree by their own names. ``private``: it is never published."""
+    exports: dict = {}
+    for n, spec in sorted(train.libs.items()):
+        types = f"./elements/{n}/drishti-{short(n)}.d.ts"
+        bundle = bundle_name(n)
+        exports[f"./{short(n)}"] = {"types": types, "default": f"./elements/{n}/{spec['entry']}"}
+        exports[f"./{short(n)}/bundle"] = {"types": types, "default": f"./elements/{n}/{bundle}"}
+        exports[f"./{short(n)}/min"] = {"types": types, "default": f"./elements/{n}/{builder.min_name(bundle)}"}
+    for folder in ("elements", "css", "themes", "vendor", "data"):
+        exports[f"./{folder}/*"] = f"./{folder}/*"
+    exports["./package.json"] = "./package.json"
+    body = {"name": PACKAGE_NAME, "version": train.version, "description": "Drishti Elements: reusable JavaScript libraries", "private": True,
+            "license": "SEE LICENSE IN LICENSE", "exports": exports}
+    return (json.dumps(body, indent=2) + "\n").encode("utf-8")
+
+
+def package_name(version: str) -> str:
+    return f"drishti-elements-{version}.tgz"
+
+
+def package_tarball(train: Train, files: dict[str, bytes]) -> bytes:
+    """The tree as a package a front-end project installs from a file path (``npm install ./drishti-elements-<version>.tgz``): every path under
+    ``package/``, a ``package.json`` at its root and one in each ``src/`` folder saying those are ES modules (the bundles are classic scripts).
+    Reproducible: fixed times and owners, sorted entries."""
+    body = {p: b for p, b in files.items() if not p.startswith(PACKAGE_LEFT_OUT)}
+    body["package.json"] = package_json(train)
+    for n in train.libs:
+        if any(p.startswith(f"elements/{n}/src/") for p in body):
+            body[f"elements/{n}/src/package.json"] = b'{"type": "module"}\n'
+    raw = io.BytesIO()
+    with tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as tar:
+        for p in sorted(body):
+            info = tarfile.TarInfo(f"package/{p}")
+            info.size, info.mode, info.mtime = len(body[p]), 0o644, 0
+            tar.addfile(info, io.BytesIO(body[p]))
+    return gzip.compress(raw.getvalue(), 9, mtime=0)
+
+
 def full_tree(train: Train, since: dict | None = None) -> dict[str, bytes]:
     """Every library, the themes, the gallery, the data tables, the project's own files, and ``drishti-elements.json``."""
     libs = train.resolve(["all"])
@@ -433,6 +495,7 @@ def full_tree(train: Train, since: dict | None = None) -> dict[str, bytes]:
     files[NOTICES] = third_party_notices(ROOT / "vendor", (ROOT / "vendor" / "VENDOR.md").read_text(encoding="utf-8"), train.version)
     files[custom_elements.MANIFEST_NAME] = custom_elements.manifest_bytes(train.version)   # the web components, read from the code (Node)
     check_tools_standalone(files)
+    files[package_name(train.version)] = package_tarball(train, files)
     files["drishti-elements.json"] = dist_manifest(train, libs, files, since)
     return files
 
@@ -572,7 +635,7 @@ def dist_manifest(train: Train, libs: list[str], files: dict[str, bytes], since:
     for n in libs:
         spec, written = train.libs[n], train.written.get(n) or {}
         e = {"title": spec.get("title", ""), "summary": spec.get("summary", ""), "layer": layer[n],
-             "stability": written.get("stability", "stable")}
+             "stability": written.get("stability", "stable")}                      # a host's library may say none
         if written.get("since"):
             e["since"] = written["since"]
         bundle = files[f"elements/{n}/{bundle_name(n)}"]
@@ -583,7 +646,8 @@ def dist_manifest(train: Train, libs: list[str], files: dict[str, bytes], since:
         if spec.get("legacy"):
             e["legacy"] = spec["legacy"]
         entries[n] = e
-    body = {"name": "drishti-elements", "version": train.version, "libraries": entries,
+    body = {"name": "drishti-elements", "version": train.version, "minifier": f"terser {builder.terser_version()}",
+            "package": package_name(train.version), "libraries": entries,
             "themes": [p[len("themes/drishti-theme-"):-4] for p in sorted(files) if p.startswith("themes/drishti-theme-") and p.endswith(".css")]}
     if since is not None:
         body["changedSince"] = changed_since(since, files, libs)

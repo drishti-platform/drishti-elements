@@ -3,3 +3,5 @@ node_modules/
 __pycache__/
 *.pyc
 target/
+elements/**/*.min.js
+elements/**/*.min.js.map

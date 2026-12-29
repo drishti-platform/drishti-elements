@@ -122,7 +122,8 @@ What changed, release by release, is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Browser support
 
-The current and previous major versions of Chrome, Edge, Firefox and Safari. No build step and no framework are needed. CI tests Chromium.
+Tested on Chromium (current Chrome and Edge); Firefox and Safari are tested from 5.1. No build step and no framework are needed. What may change
+in which release, deprecation and support are in [docs/POLICY.md](docs/POLICY.md); security reports go as [SECURITY.md](SECURITY.md) says.
 
 ## Where it fits the Drishti platform
 
@@ -139,6 +140,8 @@ recipes for each host are in [docs/RECIPES.md](docs/RECIPES.md).
 | Python | 3.13 | the build, the checks, the test runner (Linux and macOS `python3`, Windows `py -3.13`) |
 | Node | 20 or later | the Node tests |
 | Playwright with Chromium | pinned in `tests/requirements.txt` | the browser tests |
+| terser | the system package `terser` (or `DRISHTI_TERSER`) | the minified bundles of `dist` and `pack --min` |
+| TypeScript | the system package `node-typescript` (or `DRISHTI_TYPESCRIPT`) | the test that compiles the declarations |
 
 Drishti never makes a virtual environment: install the test requirements into the Python you choose, once:
 

@@ -13,7 +13,63 @@
 
   See the LICENSE file in the root of this repository.
 -->
-# Policy
+# Versions, stability, deprecation and support
+
+This page is the promise an application that uses Drishti Elements can plan on. It applies from 5.0.0. It says nothing about the right to
+use Elements: that is in [LICENSE](../LICENSE).
+
+## One version
+
+Every library has the same version, `major.minor.patch` (semantic versioning): the `elements` key of
+[elements/drishti_train.json](../elements/drishti_train.json). A released version never changes: the same version is the same bytes.
+
+| Release | May contain | An application on a stable name |
+|---|---|---|
+| patch (5.0.x) | fixes, security updates of a vendored engine | upgrades without a change |
+| minor (5.x) | additions, new deprecations | upgrades without a change |
+| major (6.0) | removal of names deprecated long enough, other breaking changes, each listed in the CHANGELOG with what to do | reads the CHANGELOG first |
+
+## Stability tiers
+
+Each library's manifest (`elements/<library>/drishti_library.json`, key `stability`) says one tier. The tier is printed on the library's page of
+the [reference](API.md), in [LIBRARIES.md](LIBRARIES.md) and in the release's `drishti-elements.json`.
+
+| Tier | What it means |
+|---|---|
+| `stable` | The public interface is covered by this promise: exported names, the options and events documented in the reference, custom element tags and their attributes, the library's name and bundle file. |
+| `preview` | Ready to use, still settling. It may change in a minor release; the CHANGELOG says what changed. Pin an exact version. |
+| `internal` | Loaded by another library, not for an application to name. It may change or go in any release. |
+
+Not part of the interface in any tier: names that start with `_` or are marked private, the DOM a component draws and its class names (except
+the parts documented in [WEB_COMPONENTS.md](WEB_COMPONENTS.md)), the layout of `src/` below a library's entry, the text of messages, and the
+bytes of the bundles. Design tokens (`--d-*`) that [USING.md](USING.md#theming) names are public.
+
+## Upgrade promise
+
+- **At most one major release a year.**
+- **A name is deprecated for at least two minor releases before a major removes it.** In that time it keeps working.
+- **The previous major gets fixes for 12 months** after the next major: security updates and fixes of defects that stop an application working.
+  New features go into the current major only.
+
+A security problem that cannot be fixed without a breaking change is the one exception: it is fixed at once, and the CHANGELOG says what broke.
+
+## How a name is deprecated
+
+1. The CHANGELOG entry of the minor release names it, what replaces it and the earliest major that removes it.
+2. The reference page of the library says the same beside the name; where the name is an option or a call a page makes, it warns once in the
+   browser console.
+3. `tools/elements/migrate.py --scan <folder>` lists the places in an application that still use a name in its table.
+4. A major release removes it, at least two minor releases later. The names deprecated now are in [Earlier spellings](#earlier-spellings).
+
+## Support
+
+- **What is supported:** the newest release of the current major, and of the previous major for 12 months.
+- **Questions and defects:** the repository's issue tracker. Say the version, the browser and the smallest page that shows the problem.
+- **Security problems:** privately, as [SECURITY.md](../SECURITY.md) says.
+
+## Browsers
+
+Elements is tested on Chromium (current Chrome and Edge). Firefox and Safari are tested from 5.1.
 
 ## Earlier spellings
 
