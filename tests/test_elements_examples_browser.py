@@ -93,10 +93,12 @@ def test_every_showcase_draws_full_width_and_shows_its_source(browsers):
             s = await pg.evaluate("() => ({ status: window.__showcase.status, error: window.__showcase.error, problems: window.__showcase.problems, errors: window.__showcase.errors })")
             assert s["status"] == "ready" and s["problems"] == [] and s["errors"] == [], (sid, query, s)
             await pg.click("[data-action=view-source]")
-            assert "Drishti.elements.kits.bindElement" in await pg.text_content(".sx-source .sx-code"), sid
+            whole = await pg.text_content(".sx-source .sx-code")
+            # a showcase of elements binds them with the kits; one made of classes constructs them
+            assert "Drishti.elements.kits.bindElement" in whole or "new Drishti.elements." in whole, sid
             await pg.click(".sx-panel [data-action=panel-source] >> nth=0")
             await pg.click(".sx-panel .sx-tab[data-tab=react] >> nth=0")
-            assert "reactKit(React)" in await pg.text_content(".sx-panel .sx-code >> nth=0"), sid
+            assert ("reactKit(React)" if "bindElement" in whole else "React") in await pg.text_content(".sx-panel .sx-code >> nth=0"), sid
             assert await pg.locator(".sx-panel [data-action=open-playground]").count() == await pg.locator(".sx-panel").count()
             assert await pg.evaluate("document.scrollingElement.scrollWidth <= window.innerWidth + 1"), (sid, query, "scrolls sideways")
             assert pg.errors == [] and await pg.evaluate("window.__csp") == [], (sid, pg.errors)
