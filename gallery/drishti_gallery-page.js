@@ -30,7 +30,7 @@
     tree: ['drishti-tree-core', 'drishti-tree-grid', 'drishti-tree-spans', 'drishti-tree-decomposition'],
     graph: ['drishti-graph-core', 'drishti-graph-table'],
     grid: ['drishti-tables', 'drishti-grid-model', 'drishti-grid-window', 'drishti-grid-view', 'drishti-grid-live'],
-    inputs: ['drishti-inputs-core', 'drishti-inputs-dates', 'drishti-inputs-code', 'drishti-inputs-forms', 'drishti-inputs-filters']
+    inputs: ['drishti-inputs-core', 'drishti-inputs-dates', 'drishti-inputs-code', 'drishti-inputs-forms', 'drishti-inputs-filters', 'drishti-inputs-more']
   };
   const familyOf = (lib) => { const m = /^drishti-(chart|tree|graph|grid|inputs)(?:-|$)/.exec(lib || ''); return m ? m[1] : null; };
 

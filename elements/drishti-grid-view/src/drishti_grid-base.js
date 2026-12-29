@@ -177,12 +177,12 @@ export class GridBase {
    * @param {?string} what the change in words
    * @returns {void}
    */
-  wellsChanged(what) {
+  wellsChanged(what, vars) {
     if (this.draft) { this.draftDirty = true; }
     else if (!this.model.pivotMode && this.model.wells.state.values.length) { this.model.setPivotMode(true); }
     this.ex = null;
     this.renderChrome();
-    if (what) { this.say(what); }
+    if (what) { this.say(what, vars); }
   }
 
   /**

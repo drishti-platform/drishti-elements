@@ -17,30 +17,15 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
-## 5.1.0 (unreleased)
-
-- **Fixes found on Firefox.** A code editor waits for its style sheet, so a line number is no longer measured as wide as the page; the
-  bookmarks star is at least 24 px; the shell's top row wraps in a narrow column, so the menus no longer cover the business date.
-- **Every library says its fixed labels in the page's language.** Buttons, headings, hints, announcements and accessible names go through the
-  words hook (`tx` in the kernel); with no language set they read as before. The new lazy library `drishti-locale-hi` is a complete Hindi
-  sample for the libraries and the grid's word table. The Hindi words are machine-prepared, not reviewed by a native
-  speaker. The grid's fixed labels are all in its word table; sentences it composes from values (counts, sort and filter announcements,
-  some error messages) are still English.
-- **Stylesheets write logical sides.** Margins, padding, borders, corner radii, insets and text alignment follow the page's direction, so
-  inputs, forms, dialogs, drawers and menus mirror under `dir="rtl"`. Resize handles, drag surfaces and the designer's graph canvas stay
-  where the pointer expects them.
-- **"More contrast" is honoured.** With the system setting on, muted and faint text takes the ink colour, lines darken and focus rings thicken
-  in every theme.
-- **The browser tests can run on Firefox and WebKit** (`tools/run_tests.py --engines firefox,webkit`), and new tests check keyboard and
-  screen-reader semantics, right to left, more contrast and (with axe-core, vendored for tests only) every gallery page.
-- **An accessibility conformance report**, `docs/ACCESSIBILITY.md`, says what is tested and what is not.
-- **A benchmark re-run script** for a quiet machine: `tools/bench/quiet_rerun.py`.
-
 ## 5.0.0 (unreleased)
 
-- **More BI product names on the guard's list** (`config/names-not-used.txt`).
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 
+One release carries the legal and contract work, the proof, the kits, the components and the launch; each has its own heading below.
+
+### Legal and contract
+
+- **More BI product names on the guard's list** (`config/names-not-used.txt`).
 - **Data quality on a linked page.** An answer's `marks.quality` gives two pills ahead of the others, Held and "N checks failed", with a popover
   of the holds, the counts and the links to the issues and the data-quality page; `qualityDots` of drishti-grid-headings marks the columns concerned.
   Words through the words hook; a gallery example (A linked page: Data quality).
@@ -92,6 +77,62 @@ A major release because a library is removed and twenty-two grid names change; t
 - **Every library imports without a browser.** Each entry module and part imports under Node with no window and no document, so a
   server-side render, a bundler or a test runner may import Elements; a test keeps it so. `docs/USING.md` says what still needs the page.
 - **The web-component contract.** `docs/WEB_COMPONENTS.md` states, for each of the 39 custom elements, the attributes it watches and reads, its properties, methods and events, its shadow root, slots, `::part` names and form association. It is generated from the code (`tools/elements/custom_elements.py`), and the release tree and the packs carry the same list as `custom-elements.json` (a Custom Elements Manifest, schema 2.1.0).
+
+### Proof
+
+- **Fixes found on Firefox.** A code editor waits for its style sheet, so a line number is no longer measured as wide as the page; the
+  bookmarks star is at least 24 px; the shell's top row wraps in a narrow column, so the menus no longer cover the business date.
+- **Every library says its fixed labels in the page's language.** Buttons, headings, hints, announcements and accessible names go through the
+  words hook (`tx` in the kernel); with no language set they read as before. The new lazy library `drishti-locale-hi` is a complete Hindi
+  sample for the libraries and the grid's word table. The Hindi words are machine-prepared, not reviewed by a native
+  speaker. The grid's fixed labels are all in its word table; sentences it composes from values (counts, sort and filter announcements,
+  some error messages) are still English.
+- **Stylesheets write logical sides.** Margins, padding, borders, corner radii, insets and text alignment follow the page's direction, so
+  inputs, forms, dialogs, drawers and menus mirror under `dir="rtl"`. Resize handles, drag surfaces and the designer's graph canvas stay
+  where the pointer expects them.
+- **"More contrast" is honoured.** With the system setting on, muted and faint text takes the ink colour, lines darken and focus rings thicken
+  in every theme.
+- **The browser tests can run on Firefox and WebKit** (`tools/run_tests.py --engines firefox,webkit`), and new tests check keyboard and
+  screen-reader semantics, right to left, more contrast and (with axe-core, vendored for tests only) every gallery page.
+- **An accessibility conformance report**, `docs/ACCESSIBILITY.md`, says what is tested and what is not.
+- **A benchmark re-run script** for a quiet machine: `tools/bench/quiet_rerun.py`.
+
+### Components
+
+- **One browser statement.** Which browsers Elements is written for and tested on is said once, in POLICY.md (Browsers), with no release
+  promised; the README, the design and the accessibility page link to it. The web components page says which input elements are form-associated.
+- **The grid's sentences read in the reader's language.** Counts, sort and filter announcements and error sentences the grid builds from values
+  are entries of its word table with places (`tg(text, vars)`, `view.say(text, vars)`), and drishti-locale-hi has their Hindi (machine-prepared,
+  not reviewed by a native speaker). A label such as "Filter {name}" is one entry, so a language orders the words its own way.
+- **A number input with a stepper.** `<drishti-number>` (`NumberInput`): Up and Down move a step, Page Up and Page Down a big step, Home and
+  End go to the bounds; a figure typed as 1.5m, 300k or (2,000) is read, kept within its bounds and on its step, and shown grouped with its
+  prefix or suffix. A screen reader hears it as a spin button with its value.
+- **A slider for one value or a range.** `<drishti-slider>` (`Slider`): keys, a press or a drag on the track, ticks with their words; the two
+  thumbs of a range never cross, and a right-to-left page mirrors it.
+- **A text input with a mask.** `<drishti-masked>` (`MaskedInput`) keeps a fixed shape such as an account code or a phone number: the marks
+  are put in as a person types or pastes, the caret stays in place, and an incomplete value is named in words.
+- **A tags input.** `<drishti-tags>` (`TagsInput`): Enter or a comma adds a tag, a paste of several adds each, duplicates and tags past the
+  most allowed are refused in words, suggestions open as a list, and every tag can be reached and removed by keyboard.
+- **An accordion.** `<drishti-accordion>` (`Accordion`): sections under headings of the page's level, several open or one at a time, panels
+  made the first time they open.
+- **A wizard.** `<drishti-wizard>` (`Wizard`): steps in order, each checked before Next (the check may answer later), done steps gone back to,
+  the focus on each new step's heading, Finish only when every required step is done.
+- **Every value input works inside a plain HTML form.** The number input, slider, masked input and tags input, and the select,
+  multi-select, combobox, switch, tree picker, date, date range, time and date-and-time pickers are submitted under their name, reset,
+  checked for validity (required, or the input's own refusal in words) and turned off by a disabled fieldset, like the form's own
+  fields. A list is one entry per item, a range is `from/to`, a switch that is on is `on`.
+- The six are the new library `drishti-inputs-more`, stable from this first release as decided for 5.0.0: its browser, accessibility (axe),
+  right-to-left and phone tests are in the stable tier's gate (`docs/POLICY.md`), which fails when one is missing; a stable library now
+  requires no preview library. With gallery examples, Hindi words for their labels (machine-prepared) and keyboard tests.
+- **The what-if controls use the shared slider and number input.** `WhatIf` (drishti-inputs-filters) draws drishti-inputs-more's `Slider` for
+  the slider and the range, and its `NumberInput` for the stepper, in place of controls of its own; its options, methods and events are as
+  they were, and `focus()` is new. What a person sees and can do differs: a range's two thumbs are on one track and never cross; the slider
+  takes a press or a drag on the track and mirrors on a right-to-left page; the stepper has a field to type a figure in (1.5m, 300k) between
+  minus and plus, and its value stays written above with `format`; the slider writes its value with `format` beside its label. A value is fitted
+  by `fitNumber` (no binary drift: 0.1 + 0.2 is 0.3), the starting value too; when `max` is not on the step counted from `min`, the largest
+  value is the last step under it (as a native range input does), and a range set with its ends the wrong way round is put in order.
+  drishti-inputs-filters now requires drishti-inputs-more: the loader and the packs bring it; a page that lists the bundles by hand loads
+  `drishti_inputs_more.js` (and its sheet) before `drishti_inputs_filters.js`, as the harness pages now do.
 
 ### Kits
 

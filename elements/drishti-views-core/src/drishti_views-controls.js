@@ -253,7 +253,7 @@ export class Controls {
       const now = () => { const p = cur().split('..'), a = parseFloat(p[0]), b = parseFloat(p[1]); return d.range ? [isFinite(a) ? a : lo, isFinite(b) ? b : hi] : (isFinite(a) ? a : lo); };
       comp = new I.WhatIf(el, { mode: d.range ? 'range' : 'slider', label: label, min: lo, max: hi, step: step, value: now(), debounce: TYPING_PAUSE_MS });
       comp.on('change', (e) => put(Array.isArray(e.value) ? e.value[0] + '..' + e.value[1] : String(e.value)));
-      focusEl = (comp.inputs || [])[0] || null;
+      focusEl = comp;
       set = () => comp.setValue(now());
       u.slot.appendChild(el);
     } else if (kind === 'number-range' || kind === 'slider') {

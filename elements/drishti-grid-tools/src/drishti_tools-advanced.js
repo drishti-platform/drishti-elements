@@ -110,7 +110,7 @@ export function openAdvancedFilter(v) {
   const apply = () => {
     const tree = treeNow(), r = m.setAdvancedFilter(tree);
     if (!r.ok) { err.textContent = r.error; return; }
-    v.say(tree ? 'Advanced filter: ' + m.rowCount() + ' rows' : 'Advanced filter cleared');
+    v.say(tree ? 'Advanced filter: {n} rows' : 'Advanced filter cleared', tree ? { n: m.rowCount() } : undefined);
     dlg.close();
   };
   dlg.append(h(doc, 'div', { cls: 'dg-dialog-head' }, [h(doc, 'b', { text: tg('Advanced filter') }),

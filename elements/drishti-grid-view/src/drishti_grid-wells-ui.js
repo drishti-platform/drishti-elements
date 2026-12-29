@@ -105,7 +105,7 @@ export class WellsView {
     const used = new Set(st.values.map((v) => v.colId));
     const cands = w.fieldList('').filter((f) => !used.has(f.id) && !f.more && (f.role === 'measure' || (f.value && f.type === 'number')))
       .sort((a, b) => (a.role === 'measure' ? 0 : 1) - (b.role === 'measure' ? 0 : 1));   // the measures first, then the number fields
-    cands.slice(0, TOGGLES).forEach((f) => items.push(h(doc, 'button', { cls: 'dg-vtoggle', text: f.header, attrs: { type: 'button', 'aria-pressed': 'false', title: tg('Add ') + f.header + ' to Values' }, data: { field: f.id } })));
+    cands.slice(0, TOGGLES).forEach((f) => items.push(h(doc, 'button', { cls: 'dg-vtoggle', text: f.header, attrs: { type: 'button', 'aria-pressed': 'false', title: tg('Add {name} to Values', { name: f.header }) }, data: { field: f.id } })));
     items.push(h(doc, 'button', { cls: 'dg-add', text: cands.length > TOGGLES ? '⋯' : '+', attrs: { type: 'button', 'aria-label': tg('Values: every measure and field (V)'), title: tg('Values (V)') }, data: { pick: 'values' } }));
     return h(doc, 'div', { cls: 'dg-zone dg-zone-values', attrs: { role: 'group', 'aria-label': tg('Values') }, data: { well: 'values' } },
       [h(doc, 'button', { cls: 'dg-zl dg-pick', text: tg('Values'), attrs: { type: 'button', 'aria-keyshortcuts': 'V', title: tg('Values (V)') }, data: { pick: 'values' } })].concat(items));
@@ -161,7 +161,7 @@ export class WellsView {
   fieldRow(it, level) {
     const doc = this.doc, w = this.w(), f = this.view.model.columns.get(it.id) || {};
     const inAny = ['rows', 'columns', 'values', 'filters'].some((x) => w.has(x, it.id));
-    const box = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': tg('Use ') + it.label }, data: { use: it.id } });
+    const box = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': tg('Use {name}', { name: it.label }) }, data: { use: it.id } });
     box.checked = inAny;
     return h(doc, 'div', { cls: 'dg-field' + (level ? ' dg-level' : ''), attrs: { role: 'treeitem', draggable: 'true', title: f.description || null }, data: { field: it.id, well: '', index: '-1' } },
       [box, it.icon ? h(doc, 'span', { cls: 'dg-ficon', text: it.icon }) : null, h(doc, 'span', { text: it.label }), f.additive === false && f.type === 'number' ? h(doc, 'span', { cls: 'dg-na', text: '◆' }) : null,
@@ -194,7 +194,7 @@ export class WellsView {
       if (st.values.length && st.rows.length) { items.push(h(doc, 'button', { cls: 'dg-add-vf', text: tg('+ value filter'), attrs: { type: 'button', 'aria-label': tg('Add a value filter') }, data: { act: 'add-vf' } })); }
     }
     if (how === 'line' || how === 'panel') {
-      items.push(h(doc, 'button', { cls: 'dg-add', text: '+', attrs: { type: 'button', 'aria-label': tg('Add to ') + NAMES[well] + ' (' + KEYS[well] + ')', title: NAMES[well] + ' (' + KEYS[well] + ')' }, data: { pick: well } }));
+      items.push(h(doc, 'button', { cls: 'dg-add', text: '+', attrs: { type: 'button', 'aria-label': tg('Add to {well} ({key})', { well: NAMES[well], key: KEYS[well] }), title: NAMES[well] + ' (' + KEYS[well] + ')' }, data: { pick: well } }));
     } else if (!items.length) { items.push(h(doc, 'span', { cls: 'dg-zone-hint', text: how === 'lane' ? '—' : tg('Drop fields here') })); }
     const label = how === 'lane' ? h(doc, 'span', { cls: 'dg-zl', text: LANE[well] })
       : h(doc, 'button', { cls: 'dg-zl dg-pick', text: NAMES[well], attrs: { type: 'button', 'aria-keyshortcuts': KEYS[well], title: NAMES[well] + ' (' + KEYS[well] + ')' }, data: { pick: well } });
@@ -214,12 +214,12 @@ export class WellsView {
     return h(doc, 'span', { cls: 'dg-chip dg-hchip', attrs: { role: 'group', tabindex: '0', draggable: 'true', 'aria-label': text + ' in ' + NAMES[well] + '. Alt+Up and Alt+Down: a level up or down; Enter: its levels; Delete: remove', title: hh.title + ': ' + labels.join(' › ') },
       data: { hier: hh.id, well: well, field: s.ids[0], index: String(s.index) } }, [
       h(doc, 'span', { cls: 'dg-ficon', text: '⋔', attrs: { 'aria-hidden': 'true' } }), h(doc, 'b', { text: hh.id }),
-      h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('The levels of ') + hh.id }, data: { pick: well } }),
+      h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('The levels of {name}', { name: hh.id }) }, data: { pick: well } }),
       h(doc, 'span', { cls: 'dg-chip-label', text: labels.join(' › ') }),
       h(doc, 'span', { cls: 'dg-stepper' }, [
         h(doc, 'button', { cls: 'dg-step', text: '▲', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Up a level (Alt+Up)'), title: tg('Up a level (Alt+↑)'), disabled: s.ids.length < 2 ? true : null }, data: { step: '-1' } }),
         h(doc, 'button', { cls: 'dg-step', text: '▼', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('The next level (Alt+Down)'), title: tg('The next level (Alt+↓)'), disabled: deepest >= hh.levels.length - 1 ? true : null }, data: { step: '1' } })]),
-      h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Remove ') + hh.id + ' from ' + NAMES[well] } })]);
+      h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Remove {name} from {well}', { name: hh.id, well: NAMES[well] }) } })]);
   }
 
   /** @private a field's chip (in a well, or in the lane's field list when well is '') */
@@ -239,8 +239,8 @@ export class WellsView {
     }
     const kids = [h(doc, 'span', { cls: 'dg-chip-label', text: text })];
     if (c.additive === false && c.type === 'number') { kids.push(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { 'aria-label': tg('computed per cell') } })); }
-    kids.push(h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Options of ') + text } }));
-    if (well) { kids.push(h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Remove ') + text + ' from ' + NAMES[well] } })); }
+    kids.push(h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Options of {name}', { name: text }) } }));
+    if (well) { kids.push(h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Remove {name} from {well}', { name: text, well: NAMES[well] }) } })); }
     return h(doc, 'span', { cls: 'dg-chip' + (c.type === 'number' ? ' dg-measure' : '') + (well === 'values' ? ' dg-vchip' : '') + (c.additive === false ? ' dg-chip-nadd' : ''),
       attrs: { role: 'group', tabindex: '0', draggable: 'true', title: c.description || null, 'aria-label': text + (well ? ' in ' + NAMES[well] : ', a field') + '. Enter for options, Delete to remove' },
       data: { field: colId, well: well, index: String(index) } }, kids);
@@ -249,7 +249,7 @@ export class WellsView {
   /** @private a value filter's chip */
   vfChip(f, i) {
     const doc = this.doc, text = conditionText(f, (x) => this.view.fmtMeasure(f.by, x));
-    return h(doc, 'span', { cls: 'dg-chip dg-vf', attrs: { role: 'group', tabindex: '0', 'aria-label': tg('Value filter ') + text }, data: { vf: String(i) } },
+    return h(doc, 'span', { cls: 'dg-chip dg-vf', attrs: { role: 'group', tabindex: '0', 'aria-label': tg('Value filter {name}', { name: text }) }, data: { vf: String(i) } },
       [h(doc, 'span', { cls: 'dg-chip-label', text: text }), h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Edit the value filter') } }),
         h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Remove the value filter') } })]);
   }
@@ -310,7 +310,7 @@ export class WellsView {
       return;
     }
     if (to === 'filters') { levels.forEach((l) => { if (!w.has('filters', l)) { w.drop(l, 'filters'); } }); v.wellsChanged(id + ' to Filters'); return; }
-    v.say(hh.title + ' cannot be a value: its levels group the rows');
+    v.say('{name} cannot be a value: its levels group the rows', { name: hh.title });
   }
 
   /**
@@ -422,7 +422,7 @@ export class WellsView {
     const grp = t.closest('.dg-fgroup');
     if (grp) { const id = grp.dataset.group; if (this.closedGroups.has(id)) { this.closedGroups.delete(id); } else { this.closedGroups.add(id); } v.renderChrome(); return; }
     const step = t.closest('[data-step]');
-    if (step) { const chip = step.closest('[data-hier]'); const r = w.stepHierarchy(chip.dataset.well, chip.dataset.hier, +step.dataset.step); if (!r.ok) { v.say(r.why); } else { v.wellsChanged(chip.dataset.hier + ' ' + (+step.dataset.step > 0 ? 'down a level' : 'up a level')); } return; }
+    if (step) { const chip = step.closest('[data-hier]'); const r = w.stepHierarchy(chip.dataset.well, chip.dataset.hier, +step.dataset.step); if (!r.ok) { v.say(r.why); } else { v.wellsChanged(+step.dataset.step > 0 ? '{name} down a level' : '{name} up a level', { name: chip.dataset.hier }); } return; }
     const hchip = t.closest('.dg-hchip');
     if (hchip) {
       if (t.closest('.dg-chip-x')) { w.setHierarchyLevels(hchip.dataset.well, hchip.dataset.hier, []); v.wellsChanged(hchip.dataset.hier + ' taken out of ' + NAMES[hchip.dataset.well]); return; }

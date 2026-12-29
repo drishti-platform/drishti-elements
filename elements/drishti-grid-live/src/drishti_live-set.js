@@ -444,7 +444,7 @@ export class LiveSetGrid {
   /** @private the tray's rows */
   drawTray() {
     const d = this.doc;
-    this.trayBtn.textContent = tg('My changes (') + this.pending.length + ')';
+    this.trayBtn.textContent = tg('My changes ({n})', { n: this.pending.length });
     this.trayHost.textContent = '';
     if (!this.pending.length) { this.trayHost.append(h(d, 'p', { cls: 'dg-live-note', text: tg('Nothing of yours is waiting.') })); return; }
     this.pending.forEach((c) => this.trayHost.append(h(d, 'p', { cls: 'dg-live-hrow', data: { change: c.id, state: c.state } }, [

@@ -177,7 +177,7 @@ export function attach(view) {
       o[key] = o[key].concat([Object.assign({}, row)]);
     }
     view.body.invalidate(); view.body.schedule();
-    view.say(where ? 'Row pinned to the ' + where : 'Row unpinned');
+    view.say(where === 'top' ? 'Row pinned to the top' : where === 'bottom' ? 'Row pinned to the bottom' : 'Row unpinned');
     return true;
   };
   view.pinRow = pinRow;
@@ -202,7 +202,7 @@ export function attach(view) {
       const id = 'host:note';
       mine.push({ id: id, label: have ? tg('Edit the note') : tg('Add a note'), icon: '📝' });
       runs.set(id, () => {
-        view.menu.open([{ heading: tg('Note on ') + (m.columns.get(ctx.column) || {}).header }, { id: 'note', label: tg('Note'), input: { value: have || '', placeholder: tg('Write a note (empty removes it)') } }],
+        view.menu.open([{ heading: tg('Note on {name}', { name: (m.columns.get(ctx.column) || {}).header }) }, { id: 'note', label: tg('Note'), input: { value: have || '', placeholder: tg('Write a note (empty removes it)') } }],
           { x: ctx.at.x, y: ctx.at.y, label: tg('Cell note'), theme: view.host, run: (x, text) => setNote(ctx.rowId, ctx.column, String(text || '').slice(0, 500)) });
       });
     }

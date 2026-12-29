@@ -72,3 +72,27 @@ def test_the_data_quality_words_have_their_hindi():
     said = {m.group(1) for _, _, text in sources() for m in re.finditer(r"\bwords\(\s*'((?:linked|grid)\.quality\.\w+)'", text)}
     text = (ROOT / "elements" / "drishti-locale-hi" / "src" / "drishti_hi-ui.js").read_text(encoding="utf-8")
     assert [k for k in sorted(said) if "'%s':" % k not in text] == []
+
+
+# a sentence built from values by joining English pieces: said, announced, or written into a label position
+COMPOSED = re.compile(r"\b(?:say|announce)\((?:[^;]*?)'[A-Za-z][^'\n]*[A-Za-z ]' \+|\b(?:say|announce)\([^;']*\+ '[^']*[A-Za-z]{3}|\btg\('[^']*'\) \+|\+ tg\("
+                      r"|(?:why|label|heading|note|title|'aria-label'): (?:'[^'\n]*[A-Za-z]{3}[^'\n]*' \+|[\w.]+ \+ '[^'\n]*[A-Za-z]{3})")
+
+
+def test_every_sentence_the_grid_composes_from_values_goes_through_the_words_hook():
+    """Counts, sort and filter announcements and error sentences are one word-table entry with places (tg('Saved {n} changes', {n})), never English pieces
+    joined around a value, so a language can order the words its own way."""
+    joined = []
+    for lib, f, text in sources():
+        if not lib.startswith("drishti-grid-"):
+            continue
+        for n, line in enumerate(text.splitlines(), 1):
+            if COMPOSED.search(re.sub(r"//.*$", "", line)):
+                joined.append(f"{f.relative_to(ROOT)}:{n}: {line.strip()[:120]}")
+    assert joined == [], "say these as one entry with {places} through tg(text, vars) or view.say(text, vars):\n" + "\n".join(joined)
+
+
+def test_the_hindi_library_no_longer_lists_composed_sentences_as_english():
+    readme = (ROOT / "elements" / "drishti-locale-hi" / "drishti_README.md").read_text(encoding="utf-8")
+    assert "machine-prepared" in readme and "sentences the grid composes" not in readme
+

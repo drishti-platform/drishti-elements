@@ -381,7 +381,8 @@ browser: a component is made in the page (after hydration in a server-rendered a
 ## Languages and right to left
 
 Every fixed label is said through the kernel's words hook: `tx(text)` looks up `"ui:" + text` (the grid: `"grid:" + text`) in the language set
-with `setLanguage`, and falls back to the English text itself. A locale is a table given to `defineWords(language, table)`;
+with `setLanguage`, and falls back to the English text itself. A sentence built from values is one entry with places, filled from its second
+argument: `tx('Move {name} up', { name })`, `tg('Saved {n} changes', { n })`, so a language orders the words its own way. A locale is a table given to `defineWords(language, table)`;
 `drishti-locale-hi` is the complete sample (`Drishti.elements.locale_hi.use('hi')`). Set the language before a component is made: one already
 on the page draws its new words the next time it draws. Text a host passes in (a `label`, a title, row data) is shown as given.
 

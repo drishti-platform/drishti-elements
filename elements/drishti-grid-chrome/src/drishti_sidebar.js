@@ -50,7 +50,7 @@ export function attach(view) {
       const words = search.toLowerCase().split(/\s+/).filter(Boolean);
       m.columns.all().filter((c) => !c.system && !c.rowNumber && words.every((w) => (c.header + ' ' + c.id).toLowerCase().indexOf(w) >= 0)).forEach((c) => {
         const li = doc.createElement('li'); li.className = 'dg-sb-item'; li.setAttribute('data-col', c.id);
-        const lab = doc.createElement('label'), cb = doc.createElement('input'); cb.type = 'checkbox'; cb.checked = !c.hidden; cb.setAttribute('aria-label', tg('Show ') + c.header);
+        const lab = doc.createElement('label'), cb = doc.createElement('input'); cb.type = 'checkbox'; cb.checked = !c.hidden; cb.setAttribute('aria-label', tg('Show {name}', { name: c.header }));
         cb.addEventListener('change', () => m.columns.setVisible(c.id, cb.checked));
         const t = doc.createElement('span'); t.textContent = c.header;
         lab.append(cb, t);
@@ -81,7 +81,7 @@ export function attach(view) {
         const li = doc.createElement('li'); li.className = 'dg-sb-item'; li.setAttribute('data-col', id);
         const t = doc.createElement('span'); t.textContent = filterWords({ [id]: m.filterModel[id] }, head);
         const next = Object.assign({}, m.filterModel); delete next[id];
-        li.append(t, buttonEl(doc, { cls: 'dg-sb-x', text: '×', attrs: { 'aria-label': tg('Clear the filter on ') + head(id) }, on: { click: () => { m.setFilterModel(next); } } }));
+        li.append(t, buttonEl(doc, { cls: 'dg-sb-x', text: '×', attrs: { 'aria-label': tg('Clear the filter on {name}', { name: head(id) }) }, on: { click: () => { m.setFilterModel(next); } } }));
         list.appendChild(li);
       });
     };

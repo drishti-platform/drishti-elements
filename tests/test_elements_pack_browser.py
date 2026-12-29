@@ -141,6 +141,7 @@ WORKER_PAGE = """<!doctype html>
 <script src="elements/drishti-inputs-dates/drishti_inputs_dates.js"></script>
 <script src="elements/drishti-inputs-code/drishti_inputs_code.js"></script>
 <script src="elements/drishti-inputs-forms/drishti_inputs_forms.js"></script>
+<script src="elements/drishti-inputs-more/drishti_inputs_more.js"></script>
 <script src="elements/drishti-inputs-filters/drishti_inputs_filters.js"></script>
 <script src="elements/drishti-chart-core/drishti_chart_core.js"></script>
 <script src="elements/drishti-chart-kinds/drishti_chart_kinds.js"></script>
