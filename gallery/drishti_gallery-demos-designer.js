@@ -69,7 +69,7 @@
   }
 
   demos.push({
-    id: 'designer-kit', library: 'drishti-designer', kind: 'function', ag: false, keys: [], events: [], sutra: () => null,
+    id: 'designer-kit', library: 'drishti-designer', kind: 'function', keys: [], events: [], sutra: () => null,
     title: 'A designer from the kit', about: 'drishti_shell.js', types: ['ShellOptions', 'LayoutCanvasOptions', 'YamlPaneOptions'],
     summary: 'The designer shell (Visual, YAML or both; versions, Validate, Preview, History, Impact, Propose for review) in its three layouts, with the palette, the layout canvas, the inspector, the outline and the YAML pane kept in step both ways.',
     extra: [{ name: 'layout', control: { kind: 'select', values: ['studio', 'side-by-side', 'terminal'] }, desc: 'The shell\'s layout (A, B or C), remembered per person by the host.' }],
@@ -83,7 +83,7 @@
   });
 
   demos.push({
-    id: 'flow-canvas', library: 'drishti-designer', kind: 'function', ag: false, keys: [], events: [], sutra: () => null,
+    id: 'flow-canvas', library: 'drishti-designer', kind: 'function', keys: [], events: [], sutra: () => null,
     title: 'A flow canvas', about: 'drishti_layout-flow.js', types: ['LayoutOptions'],
     summary: 'A screen laid out in two columns: panels in order with a span in columns; drag one by its heading to a place in either column, Alt+arrows move it, Shift+arrows size it, Ctrl+Z takes it back.',
     values: {}, examples: [{ title: 'Main and side columns', values: {} }],
@@ -165,7 +165,7 @@
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 
   demos.push({
-    id: 'designer-graph', library: 'drishti-designer-graph', kind: 'function', ag: false, keys: [], events: [], sutra: () => null,
+    id: 'designer-graph', library: 'drishti-designer-graph', kind: 'function', keys: [], events: [], sutra: () => null,
     title: 'A formation on the graph canvas', about: 'drishti_graph-canvas.js', types: ['GraphCanvas', 'GraphDoc', 'NodeKind'],
     summary: 'Roles, a board and a topic as nodes with typed ports; messages as directed edges. Drag a node by its head, drag from a port to another port, drag an end of the selected connection, drag a kind from the palette. By keyboard: arrows pick the next node, C connects (source port, target node, target port), E walks a node\'s connections, R and Shift+R move an end, Alt+arrows move, Ctrl+Shift+arrows align, L arranges, Delete deletes, Ctrl+Z and Ctrl+Y undo and redo. A host lint marks nodes and connections by id. Every change tells the host the operation (see the log).',
     extra: [{ name: 'layout', control: { kind: 'select', values: ['studio', 'side-by-side', 'terminal'] }, desc: 'The shell\'s layout.' }],

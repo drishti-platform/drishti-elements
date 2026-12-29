@@ -17,9 +17,7 @@
    adapter's ids and nodes, tree data's visible fallback) run on the plain rows and on the columnar rows and must answer the same. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as G_0 from '../../elements/drishti-grid-ag/src/drishti_index.js';
-import * as G_1 from '../../elements/drishti-grid-model/src/drishti_index.js';
-const G = { ...G_0, ...G_1 };
+import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import '../../elements/drishti-grid-columnar/src/drishti_index.js';
 
 const DESKS = ['Rates', 'FX', 'Credit'], REGIONS = ['EMEA', 'APAC', 'Americas'], BOOKS = ['A', 'B'];
@@ -37,13 +35,13 @@ const STORES = ['client', 'columnar'];
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const pivoted = async (store, rows) => {
   const m = G.createGridModel({ columns: COLUMNS, rows: rows || DATA(), rowModel: store, getRowId: (r) => r.id });
-  m.wells.setState({ rows: ['desk', 'book'], columns: ['region'], values: [{ colId: 'mtm', aggFunc: 'sum' }, { colId: 'qty', aggFunc: 'avg' }], filters: [] });
+  m.wells.setState({ rows: ['desk', 'book'], columns: ['region'], values: [{ colId: 'mtm', agg: 'sum' }, { colId: 'qty', agg: 'avg' }], filters: [] });
   m.pivotState.expandToLevel('rows', 2);
   await m.setPivotMode(true);
   return m;
 };
-const ag = (store, extra) => G.createGridFromAgOptions(null, Object.assign({ columnDefs: COLUMNS.map((c) => Object.assign({}, c)), rowData: DATA(), getRowId: (p) => p.data.id,
-  drishti: { rowModel: store } }, extra), { out: { warn() {}, info() {} } });
+const own = (store) => G.createGridModel({ columns: COLUMNS, rows: DATA(), rowModel: store, getRowId: (r) => r.id });
+const idsOf = (m) => Array.from({ length: m.rowCount() }, (x, i) => m.rowModel.rowAt(i).row.id);
 
 test('pivot: the answer on columnar rows equals the answer on plain rows', async () => {
   const [a, b] = await Promise.all(STORES.map((s) => pivoted(s)));
@@ -61,11 +59,11 @@ test('pivot: a filter narrows both stores the same way', async () => {
 
 test('live pivot: an update by transaction is folded in the same way on both stores', async () => {
   const [a, b] = await Promise.all(STORES.map((s) => pivoted(s)));
-  const edit = (m) => m.applyTransaction({ update: [Object.assign(DATA()[4], { mtm: 12345 })], add: [{ id: 'N1', desk: 'FX', region: 'EMEA', book: 'A', mtm: 5, qty: 1 }] });
+  const edit = (m) => m.applyChanges({ update: [Object.assign(DATA()[4], { mtm: 12345 })], add: [{ id: 'N1', desk: 'FX', region: 'EMEA', book: 'A', mtm: 5, qty: 1 }] });
   edit(a); edit(b);
   await Promise.all([a.rowModel.idle ? a.rowModel.idle() : 0, b.rowModel.idle ? b.rowModel.idle() : 0]);
   assert.deepEqual(plain(b.answer.cells), plain(a.answer.cells));
-  const u = (m) => m.applyTransaction({ update: [Object.assign(DATA()[0], { mtm: -77 })] });
+  const u = (m) => m.applyChanges({ update: [Object.assign(DATA()[0], { mtm: -77 })] });
   u(a); u(b);
   assert.deepEqual(plain(b.answer.cells), plain(a.answer.cells));
 });
@@ -84,38 +82,35 @@ test('master-detail: the row a detail asks about is the same on both stores (isM
   }
 });
 
-test('AG adapter: nodes, ids, selection and rowData give the same answers on both stores', async () => {
+test('rows, ids, a replaced row set and a row by id give the same answers on both stores', () => {
   const out = {};
   for (const s of STORES) {
-    const api = ag(s);
-    await api.ready;
-    const ids = [];
-    api.forEachNode((n) => ids.push(n.id));
-    api.setGridOption('rowData', DATA().slice(0, 5));
-    const after = [];
-    api.forEachNode((n) => after.push(n.id));
-    api.setGridOption('rowData', DATA());
-    const node = api.getRowNode('T7');
-    api.model.selection.select ? api.model.selection.select(['T2']) : null;
-    out[s] = { ids: ids, after: after, t7: node && node.data && node.data.desk, rows: api.getDisplayedRowCount() };
+    const m = own(s);
+    const ids = idsOf(m);
+    m.rowModel.setRows(DATA().slice(0, 5));
+    const after = idsOf(m);
+    m.rowModel.setRows(DATA());
+    const row = m.rowModel.getRowById('T7');
+    out[s] = { ids: ids, after: after, t7: row && row.desk, rows: m.rowCount() };
   }
   assert.equal(out.client.ids.length, 18);
   assert.deepEqual(out.columnar, out.client);
 });
 
-test('AG adapter: a transaction by id gives the same counts on both stores', async () => {
+test('a transaction by id gives the same counts on both stores', () => {
   const res = {};
   for (const s of STORES) {
-    const api = ag(s);
-    await api.ready;
-    res[s] = plain(api.applyTransaction({ add: [{ id: 'N1', desk: 'Equities', region: 'EMEA', mtm: 5 }], update: [Object.assign(DATA()[0], { mtm: -1 })], remove: [DATA()[1]] }));
+    const m = own(s);
+    const r = m.applyChanges({ add: [{ id: 'N1', desk: 'Equities', region: 'EMEA', mtm: 5 }], update: [Object.assign(DATA()[0], { mtm: -1 })], remove: [DATA()[1].id] });
+    res[s] = { added: r.added, updated: r.updated, removed: r.removed, rows: m.rowCount(), ids: idsOf(m) };
   }
   assert.deepEqual(res.columnar, res.client);
+  assert.deepEqual([res.client.added, res.client.updated, res.client.removed], [1, 1, 1]);
 });
 
 test('tree data keeps the client rows, and says so: the default never picks columnar for a tree, and naming columnar for one is refused in words', () => {
   const cols = new G.ColumnModel(COLUMNS);
-  const tree = { rows: DATA(), treeData: true, getDataPath: (r) => [r.desk, r.id] };
+  const tree = { rows: DATA(), treeData: true, getTreePath: (r) => [r.desk, r.id] };
   const m = G.rowModelFor(tree, cols);
   assert.equal(m.constructor, G.ClientRowModel);
   assert.deepEqual(m.choice, { requested: 'default', name: 'client', reason: 'the default for these options' });
@@ -137,7 +132,7 @@ test('a dataset\'s held row carries $i: a transaction with it makes no column of
   const m = G.createGridModel({ columns: COLUMNS, rows: DATA(), rowModel: 'columnar', getRowId: (r) => r.id });
   const copy = Object.assign({}, DATA()[0], { $i: 0, mtm: 12345 });      // a dataset's held row: its own fields and its place
   assert.ok('$i' in copy);
-  m.applyTransaction({ update: [copy], add: [Object.assign({}, DATA()[1], { $i: 1, id: 'NEW' })], remove: [] });
+  m.applyChanges({ update: [copy], add: [Object.assign({}, DATA()[1], { $i: 1, id: 'NEW' })], remove: [] });
   assert.equal(m.rowModel.table.names.includes('$i'), false);
   for (let r = 0; r < m.rowCount(); r++) { m.cellText(r, 0); }
   assert.equal(m.cellText(0, 4), '12,345');

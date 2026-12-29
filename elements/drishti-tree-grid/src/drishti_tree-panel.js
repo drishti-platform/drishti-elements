@@ -182,8 +182,8 @@ export class TreePanel {
     const cols = t.headers.map((head, i) => ({ id: 'c' + i, header: head || ' ', type: t.numeric[i] && i > 0 ? 'number' : 'text', width: i === 0 ? 260 : 130, additive: false,
       valueGetter: (r) => (t.numeric[i] && i > 0 ? figure(r.texts[i]) : r.texts[i]), format: (v, r) => (r && r.texts ? r.texts[i] || '' : (v == null ? '' : String(v))),
       cellClass: (v, r) => (r && r.tones && r.tones[i]) || null, cellRenderer: (p) => content(p.row, i) }));
-    this.grid = new Grid(box, { columns: cols, rows: t.rows, getRowId: (r) => r.id, treeData: true, getDataPath: (r) => this.paths.get(r.id), clientAggregation: false,
-      groupDefaultExpanded: 0, layout: 'wells', density: this.o.density, chrome: false, checkboxes: false, rowSelection: 'none', fitRows: this.o.fitRows,
+    this.grid = new Grid(box, { columns: cols, rows: t.rows, getRowId: (r) => r.id, treeData: true, getTreePath: (r) => this.paths.get(r.id), clientAggregation: false,
+      openLevels: 0, layout: 'wells', density: this.o.density, chrome: false, checkboxes: false, rowSelection: 'none', fitRows: this.o.fitRows,
       label: this.o.label || t.headers[0] || 'Rows', getRowClass: (r) => (r.highlight ? 'dt-tp-hl' : null) });
     this.offs = [this.grid.model.on('rowExpanded', (p) => this.opened(p.path, true)), this.grid.model.on('rowCollapsed', (p) => this.opened(p.path, false))];
     this.syncGrid();

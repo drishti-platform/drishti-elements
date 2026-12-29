@@ -15,13 +15,11 @@
 """The grid benchmark runner (docs/BENCHMARK.md, section "Grid"):
 
     python3 tools/bench/grid_bench.py --sizes 100000,1000000 --out ~/drishti-bench-scratch/elements-grid-bench/results/<label>.json \
-        [--against ~/drishti-bench-scratch/elements-grid-bench/third-party/ag-grid-community-36.3.0] [--rows views|objects|columnar] [--repeats 5]
+        [--rows views|objects|columnar] [--repeats 5] [--root <older tree>]
 
 Playwright with the pinned Chromium, one page at a time, the page elements/drishti-grid-view/drishti_bench.html (the grid built through the public
 Grid API only). Data: the files of tools/bench/gen_rows.mjs (default ~/drishti-bench-scratch/elements-grid-bench/data); nothing is written
-into the repository. --against names a folder holding an AG Grid Community build (ag-grid-community.min.js + its package.json), which the
-runner serves to the page from disk: it is never part of this repository or of a test that gates, and its version and licence are written
-into the results. Each step runs --repeats times and reports the median in ms and as a ratio to the page's calibration loop. Refuses to run
+into the repository. Each step runs --repeats times and reports the median in ms and as a ratio to the page's calibration loop. Refuses to run
 while an i9d drill or rehearsal is active (systemctl --user). One 1M run at a time: start it through ~/.cache/drishti-lanes/heavy.sh."""
 import argparse
 import json
@@ -58,15 +56,15 @@ def machine() -> dict:
 
 
 class Run:
-    def __init__(self, pw, against: Path | None):
-        self.pw, self.against = pw, against
+    def __init__(self, pw):
+        self.pw = pw
         self.browser = pw.chromium.launch(args=["--enable-precise-memory-info", "--js-flags=--max-old-space-size=8192"])
         self.data = Path(os.environ.get("DRISHTI_BENCH_DATA", SCRATCH / "data"))
         self.serve()
 
     def serve(self):
-        """A local HTTP server on a free port of 127.0.0.1 (the 136 MB Arrow file is too big for a browser route's body): the repository (or --root),
-        /__data/ the generated files, /__third/ the folder given to --against."""
+        """A local HTTP server on a free port of 127.0.0.1 (the 136 MB Arrow file is too big for a browser route's body): the repository (or --root)
+        and /__data/ the generated files."""
         run = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -77,8 +75,6 @@ class Run:
                 path = self.path.split("?")[0]
                 if path.startswith("/__data/"):
                     f = run.data / path[len("/__data/"):]
-                elif path.startswith("/__third/") and run.against:
-                    f = run.against / path[len("/__third/"):]
                 else:
                     f = ROOT / path.lstrip("/")
                 if ".." in path or not f.is_file():
@@ -97,14 +93,14 @@ class Run:
         self.origin = "http://127.0.0.1:%d" % self.httpd.server_address[1]
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
 
-    def page(self, grid: str, n: int, form: str):
+    def page(self, n: int, form: str):
         ctx = self.browser.new_context(viewport={"width": 1280, "height": 720})
         pg = ctx.new_page()
         pg.set_default_timeout(900_000)
         cdp = ctx.new_cdp_session(pg)
         cdp.send("Performance.enable")
         cdp.send("Memory.getDOMCounters")
-        pg.goto(f"{self.origin}{PAGE}?grid={grid}&n={n}&rows={form}")
+        pg.goto(f"{self.origin}{PAGE}?n={n}&rows={form}")
         pg.wait_for_function("() => window.__bench && window.__bench.ready")
         return ctx, pg, cdp
 
@@ -116,11 +112,11 @@ class Run:
         return {"jsHeapMB": round(m["JSHeapUsedSize"] / 2**20, 1), "domNodes": d["nodes"], "listeners": d["jsEventListeners"]}
 
 
-def measure(run: Run, grid: str, n: int, form: str, repeats: int) -> dict:
-    out: dict = {"grid": grid, "n": n, "rows": form, "steps": {}, "memory": {}}
+def measure(run: Run, n: int, form: str, repeats: int) -> dict:
+    out: dict = {"n": n, "rows": form, "steps": {}, "memory": {}}
     firsts = []
     for k in range(3):                                     # first paint: a fresh page each time
-        ctx, pg, cdp = run.page(grid, n, form)
+        ctx, pg, cdp = run.page(n, form)
         load = pg.evaluate("() => window.__bench.load()")
         built = pg.evaluate("() => window.__bench.build()")
         firsts.append({"load": load, "build": built, "calib": pg.evaluate("() => window.__bench.calibrate()")})
@@ -131,7 +127,7 @@ def measure(run: Run, grid: str, n: int, form: str, repeats: int) -> dict:
     out["firstPaint"] = {"fetchMs": statistics.median(f["load"]["fetchMs"] for f in firsts), "decodeMs": statistics.median(f["load"]["decodeMs"] for f in firsts),
                          "constructToFirstRowMs": statistics.median(f["build"]["firstRowMs"] for f in firsts),
                          "pageToFirstRowMs": statistics.median(f["build"]["firstPaintPageMs"] for f in firsts)}
-    ctx, pg, cdp = run.page(grid, n, form)
+    ctx, pg, cdp = run.page(n, form)
     pg.evaluate("() => window.__bench.load()")
     pg.evaluate("() => window.__bench.build()")
     out["calibMs"] = statistics.median([out["calibMs"], pg.evaluate("() => window.__bench.calibrate()")])
@@ -141,7 +137,7 @@ def measure(run: Run, grid: str, n: int, form: str, repeats: int) -> dict:
         out["scroll_" + axis] = {key: statistics.median(s[axis][key] for s in scrolls) for key in ("p50", "p95", "max", "over16", "longTasks", "dom")}
     fast = [pg.evaluate("() => window.__bench.scroll(2500, 150)") for _ in range(min(3, repeats))]    # 150 rows a frame: a fast fling
     out["scroll_fast"] = {key: statistics.median(s["down"][key] for s in fast) for key in ("p50", "p95", "max", "over16", "longTasks", "dom")}
-    pg.evaluate("() => { const el = document.querySelector('.dg-scroll, .ag-body-vertical-scroll-viewport'); if (el) { el.scrollTop = 0; } }")
+    pg.evaluate("() => { const el = document.querySelector('.dg-scroll'); if (el) { el.scrollTop = 0; } }")
     out["memory"]["afterScroll"] = run.memory(cdp)
     for name in STEPS:
         if name in ("sortClear", "filterClear", "groupClear"):
@@ -161,14 +157,13 @@ def measure(run: Run, grid: str, n: int, form: str, repeats: int) -> dict:
         cal = statistics.mean([cal0, pg.evaluate("() => window.__bench.calibrate()")])      # the machine's speed around this step
         out["steps"][name] = {"ms": round(med, 1), "ratio": round(med / cal, 2), "calibMs": round(cal, 1), "all": [round(t, 1) for t in times]}
         out["memory"]["after_" + name] = run.memory(cdp)
-    if grid == "drishti":
-        times = []
-        for _ in range(min(3, repeats)):
-            times.append(pg.evaluate("() => window.__bench.step('pivot')"))
-        med = statistics.median(times)
-        cal = pg.evaluate("() => window.__bench.calibrate()")
-        out["steps"]["pivot"] = {"ms": round(med, 1), "ratio": round(med / cal, 2), "calibMs": round(cal, 1), "all": [round(t, 1) for t in times]}
-        out["memory"]["after_pivot"] = run.memory(cdp)
+    times = []
+    for _ in range(min(3, repeats)):
+        times.append(pg.evaluate("() => window.__bench.step('pivot')"))
+    med = statistics.median(times)
+    cal = pg.evaluate("() => window.__bench.calibrate()")
+    out["steps"]["pivot"] = {"ms": round(med, 1), "ratio": round(med / cal, 2), "calibMs": round(cal, 1), "all": [round(t, 1) for t in times]}
+    out["memory"]["after_pivot"] = run.memory(cdp)
     ctx.close()
     return out
 
@@ -177,7 +172,6 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--sizes", default="100000")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--against", help="a folder with an AG Grid Community build (outside every repository)")
     ap.add_argument("--rows", default="views", choices=["views", "objects", "columnar"])
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--label", default="")
@@ -188,23 +182,18 @@ def main() -> int:
         print("refused: " + ", ".join(b) + " is active (no benchmark during a drill)", file=sys.stderr)
         return 3
     from playwright.sync_api import sync_playwright
-    against = Path(a.against).expanduser() if a.against else None
     global ROOT
     if a.root:
         ROOT = Path(a.root).expanduser().resolve()
     res = {"label": a.label, "when": time.strftime("%Y-%m-%d %H:%M:%S"), "machine": machine(), "repeats": a.repeats,
            "elements": a.label or subprocess.run(["git", "describe", "--tags", "--always", "--dirty"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
            "root": str(ROOT), "runs": []}
-    if against:
-        pk = json.loads((against / "package.json").read_text(encoding="utf-8"))
-        res["againstGrid"] = {"name": pk["name"], "version": pk["version"], "license": pk.get("license"), "path": str(against)}
     with sync_playwright() as pw:
-        run = Run(pw, against)
+        run = Run(pw)
         res["chromium"] = run.browser.version
         for n in [int(x) for x in a.sizes.split(",")]:
-            for grid in ["drishti"] + (["ag"] if against else []):
-                print(f"-- {grid} {n} {a.rows}", flush=True)
-                res["runs"].append(measure(run, grid, n, a.rows, a.repeats))
+            print(f"-- {n} {a.rows}", flush=True)
+            res["runs"].append(measure(run, n, a.rows, a.repeats))
         run.browser.close()
         run.httpd.shutdown()
     Path(a.out).expanduser().parent.mkdir(parents=True, exist_ok=True)

@@ -27,6 +27,8 @@ Everything Drishti Elements loads is served from the release tree: no CDN, no ex
 | CodeMirror 5 (npm `codemirror@5.65.21`, tarball sha1 `cacf320606c5450ad3b3da34bb9c666afec21068`; `codemirror.js` sha256 `e98aac5ffa07bae58acd4ff07c4293059f8921c0ae0eba506929d8c6f41c9288`; the last 5.x) | 5.65.21 | MIT | `codemirror/` | yes | Studio, Build |
 | **Bootstrap Icons** (the ONE icon library of Elements: Rachana's icon names and every id Drishti's shell and console draw; the font file is the source, the outlines are read from it by `tools/icons/build_icons.py` with the standard library and written as SVG path data on a 16 by 16 grid; nothing from it is loaded by a page) | Bootstrap Icons 1.13.2 (npm `bootstrap-icons`, tarball sha1 `5f77e89f4bc80940185a3f1dab1b4878b9119b9c`; `bootstrap-icons.woff` sha256 `24929e8a44da027588f833d4e82240ee734bd65bf962b08b0545af58a9ce80fa`, the same font file as Drishti's console): 2,078 icon names | MIT (`LICENSE`, Copyright The Bootstrap Authors) | `bootstrap-icons/` (the font `bootstrap-icons.woff`, its name table `bootstrap-icons.css`, the licence; 123,384 bytes of font, not shipped) | yes | drishti-views' icons part (`drishti_views-icons.js`: 237 outlines, loaded the first time something draws an icon: the painter's panels, actions, tabs and alerts, the Shell, a host page's `iconEl(name)`); data in `elements/drishti-icons/src/drishti_icons-data.js` |
 | **Apache Arrow JS 21.2.0** (read big tables as Arrow where a host serves them) | 21.2.0 (npm `apache-arrow`, published 2026-07-21; tarball sha1 `3adc16eb816202687782065836cda6092ff7db51`; file sha256 `4d60150a8a5ab2f62322fb5aeb4e867039ef5be674cb65e687c68a30fab070bb`) | Apache-2.0 (`LICENSE`, `NOTICE` beside it; the licence text lists the code bundled into it) | `apache-arrow/21.2.0/Arrow.es2015.min.js` (the package's ES2015 UMD build, `window.Arrow`; its `# sourceMappingURL` comment removed) | yes, 192,519 bytes (51,442 gzip -9) | drishti-data-core (`ARROW_VENDOR`), loaded only when a page reads Arrow |
+| terser (the minifier of the build; `tools/vendor/terser/terser.cjs`, sha256 `4fff1001598642bc5019957a5f31bb4da972508a74d213d9ec64371efa802b97`; from the system package `node-terser` 5.46.1-4, unchanged) | 5.46.1 | BSD-2-Clause (`LICENSE`) | `tools/vendor/terser/` | yes | the build (`build.py`, `dist`, `pack --min`); no page |
+| @jridgewell source-map 0.3.2, gen-mapping 0.3.2, trace-mapping 0.3.17, sourcemap-codec 1.4.14, resolve-uri 3.1.0, set-array 1.1.2 (terser's source maps; from the system package `node-ampproject-remapping`, unchanged) | as listed | MIT (`jridgewell/LICENSE`) | `tools/vendor/terser/jridgewell/` | yes | the build; no page |
 
 **Apache Arrow JS: updating and checking.** `npm i --ignore-scripts apache-arrow@<v>` in an empty folder outside the repository, copy `Arrow.es2015.min.js` without its last line (`//# sourceMappingURL=...`), `LICENSE.txt` as `LICENSE` and `NOTICE.txt` as `NOTICE` into `apache-arrow/<v>/`, and change `ARROW_VENDOR` in `drishti-data-core`. `grep -E 'https?://'` over the folder must find only the licence URL in the file's header comment (no source map, no worker, no remote fetch).
 
@@ -37,6 +39,13 @@ published method, written independently: the **Equal Earth** projection's four p
 *International Journal of Geographical Information Science*; d3-geo-projection, BSD-3, publishes the same constants) in
 `elements/drishti-maps/src/drishti_chart-geo.js`, and the standard **CRC-32** (IEEE 802.3) table in the zip writer of
 `elements/drishti-grid-model/src/drishti_export.js`. Constants and algorithms are not code; they are credited here so the notices stay complete.
+
+## The notice file of a release
+
+`tools/elements/dist.py` writes `THIRD-PARTY-NOTICES.txt` at the root of the release tree from the table above: each library's name, version and
+licence, then every licence, NOTICE and PATCHED.md text under `vendor/`. A folder under `vendor/` that no row names stops the distribution.
+A product that vendors the release tree ships the file with it. A changed vendored file carries a notice at its top that it was changed
+(`echarts/PATCHED.md`, `echarts-gl/PATCHED.md`).
 
 ## Licence policy
 

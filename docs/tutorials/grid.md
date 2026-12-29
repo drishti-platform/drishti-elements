@@ -199,7 +199,7 @@ const bytes = await grid.grid.model.exportWorkbook({ header: true, totals: true 
 
 ## Step 6: Headings: drag, pin zones, group well, locks
 
-Drag a heading to another place; drag it to an edge to pin it left or right; drop it on the bar above the grid to group the rows by it. Trade stays where it is (lockPosition), Desk keeps its pin (lockPinned). Alt+Shift+Left or Right moves the focused cell's column, Alt+Shift+Home and End pin it, Alt+Shift+Down unpins it. Shift+click a second heading to see the sort order numbers.
+Drag a heading to another place; drag it to an edge to pin it left or right; drop it on the bar above the grid to group the rows by it. Trade stays where it is (fixedPlace), Desk keeps its pin (fixedPin). Alt+Shift+Left or Right moves the focused cell's column, Alt+Shift+Home and End pin it, Alt+Shift+Down unpins it. Shift+click a second heading to see the sort order numbers.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples).
 
@@ -216,7 +216,7 @@ grid.options = {
   columns, rows,
   headingDrag: true,                               // loads drishti-grid-headings on first use
   groupWell: true,                                 // the bar above the grid
-  // a column: { field: 'id', lockPosition: true }, { field: 'desk', lockPinned: true }, { field: 'note', movable: false }
+  // a column: { field: 'id', fixedPlace: true }, { field: 'desk', fixedPin: true }, { field: 'note', movable: false }
 };
 ```
 
@@ -233,17 +233,17 @@ grid.options = {
   columns, rows,
   headingDrag: true,                               // loads drishti-grid-headings on first use
   groupWell: true,                                 // the bar above the grid
-  // a column: { field: 'id', lockPosition: true }, { field: 'desk', lockPinned: true }, { field: 'note', movable: false }
+  // a column: { field: 'id', fixedPlace: true }, { field: 'desk', fixedPin: true }, { field: 'note', movable: false }
 };
 ```
 
-## Step 7: Side bar, status panels, menus, overlays, tooltips and notes
+## Step 7: Side panel, status items, menus, overlays, tooltips and notes
 
-The tabs at the right edge open Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (each active filter in words) and a host pane. Under the grid are status panels. Drag a row by its grip to put it elsewhere (Ctrl+Alt+Up and Down move the focused row). Hover Qty over 150 for its tooltip; right-click a cell for the host's item and "Add a note" (a corner mark shows a note); the column menu has a submenu of the host's own items.
+The tabs at the right edge open Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (each active filter in words) and a host pane. Under the grid are status items. Drag a row by its grip to put it elsewhere (Ctrl+Alt+Up and Down move the focused row). Hover Qty over 150 for its tooltip; right-click a cell for the host's item and "Add a note" (a corner mark shows a note); the column menu has a submenu of the host's own items.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples).
 
-### With the side bar
+### With the side panel
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=0).
 
@@ -254,8 +254,8 @@ const grid = document.createElement('drishti-grid');
 document.body.appendChild(grid);
 grid.options = {
   columns, rows,
-  sideBar: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use
-  statusPanels: ['rows', 'selected', 'filtered'],
+  sidePanel: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use
+  statusItems: ['rows', 'selected', 'filtered'],
   cellNotes: true,
   rowDrag: true,                                   // a grip on each row: reorder, between grids, a drop zone
   menuItems: { column: [{ label: 'More', items: [{ label: 'Do it', run: (ctx) => {} }] }] },
@@ -265,7 +265,7 @@ grid.options = {
 
 ### Without it
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=1). It differs from the first by `sideBar` = `"off"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=1). It differs from the first by `sidePanel` = `"off"`.
 
 ```js
 import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
@@ -274,8 +274,8 @@ const grid = document.createElement('drishti-grid');
 document.body.appendChild(grid);
 grid.options = {
   columns, rows,
-  sideBar: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use
-  statusPanels: ['rows', 'selected', 'filtered'],
+  sidePanel: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use
+  statusItems: ['rows', 'selected', 'filtered'],
   cellNotes: true,
   rowDrag: true,                                   // a grip on each row: reorder, between grids, a drop zone
   menuItems: { column: [{ label: 'More', items: [{ label: 'Do it', run: (ctx) => {} }] }] },
@@ -368,7 +368,7 @@ Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export a
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=1). It differs from the first by `layout` = `"terminal"`, `density` = `"terminal"`.
 
-### The side panel (apps moving from AG Grid)
+### The side panel
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid&tab=examples&ex=2). It differs from the first by `layout` = `"panel"`, `density` = `"comfortable"`.
 
@@ -404,25 +404,7 @@ The grid as a pivot: wells, member and value filters, top N, collapsible column 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=pivot&tab=examples&ex=2). It differs from the first by `layout` = `"panel"`, `wells` = `"Desk \u00d7 region"`.
 
-## Step 14: AG Grid adapter
-
-A pivot made purely from AG Grid Enterprise-shaped options (columnDefs with rowGroup, pivot and aggFunc, pivotMode, the totals, sideBar) by createGridFromAgOptions: an application moves to drishti-grid by changing one call.
-
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=ag-adapter&tab=examples).
-
-### Desk × region, side bar
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=ag-adapter&tab=examples&ex=0).
-
-### Totals on top, footers below groups
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=ag-adapter&tab=examples&ex=1). It differs from the first by `grandTotalRow` = `"top"`, `groupTotalRow` = `"bottom"`.
-
-### Without a side bar (the wells)
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=ag-adapter&tab=examples&ex=2). It differs from the first by `sideBar` = `"false"`, `wells` = `"Desk, book \u00d7 region, currency"`.
-
-## Step 15: Layouts × densities
+## Step 14: Layouts × densities
 
 The three layouts (wells, panel, terminal) in the three densities (comfortable, compact, terminal): nine grids of one component.
 
@@ -436,7 +418,7 @@ The three layouts (wells, panel, terminal) in the three densities (comfortable, 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=1). It differs from the first by `mode` = `"flat"`.
 
-## Step 16: Server-side rows
+## Step 15: Server-side rows
 
 Rows asked a block at a time with sort, filter and groups (a datasource), virtual scrolling, loading placeholders, refresh and purge.
 
@@ -450,7 +432,7 @@ Rows asked a block at a time with sort, filter and groups (a datasource), virtua
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-rows&tab=examples&ex=1). It differs from the first by `delay` = `"800"`, `rows` = `"20000"`.
 
-## Step 17: Server-side tree data
+## Step 16: Server-side tree data
 
 A tree the server answers a level at a time: a node's children asked when it opens (groupKeys its path), reopened from the cache, every open level asked again on a sort.
 
@@ -464,7 +446,7 @@ A tree the server answers a level at a time: a node's children asked when it ope
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=server-tree&tab=examples&ex=1). It differs from the first by `delay` = `"800"`.
 
-## Step 18: Live updates
+## Step 17: Live updates
 
 Transactions by row id from a feed (here a manual feed: SSE and WebSocket feeds take the same messages), batched, with the up and down flash.
 
@@ -474,7 +456,7 @@ Transactions by row id from a feed (here a manual feed: SSE and WebSocket feeds 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples&ex=0).
 
-## Step 19: Editing
+## Step 18: Editing
 
 Editable columns: a value set by row id becomes a transaction and a cellValueChanged event; server-side and computed columns are never editable.
 
@@ -484,7 +466,7 @@ Editable columns: a value set by row id becomes a transaction and a cellValueCha
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=editing&tab=examples&ex=0).
 
-## Step 20: Export (CSV, Excel)
+## Step 19: Export (CSV, Excel)
 
 CSV and a real .xlsx (values, outline levels, number formats) written in the browser by drishti-grid's own writer: no dependency.
 

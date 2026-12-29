@@ -45,7 +45,7 @@
   }
 
   const COLUMNS = [
-    { field: 'ID', header: 'Trade', enableRowGroup: false, enablePivot: false, width: 90 },
+    { field: 'ID', header: 'Trade', canGroup: false, canPivot: false, width: 90 },
     { field: 'DESK', header: 'Desk', group: 'Hierarchy' }, { field: 'BOOK', header: 'Book', group: 'Hierarchy' }, { field: 'TRADER', header: 'Trader', group: 'Hierarchy' },
     { field: 'REGION', header: 'Region', group: 'Market' }, { field: 'CCY', header: 'Currency', group: 'Market', width: 96 },
     { field: 'MTM', header: 'MTM', type: 'number', format: 'compact', group: 'Measures', description: 'mark to market, additive' },
@@ -114,7 +114,7 @@
     if (mode === 'server') { o.datasource = G.memoryDatasource(data, { delay: DELAY }); }
     else { o.rows = data.slice(); }
     if (mode !== 'grid' && mode !== 'server') {
-      o.pivot = { rows: ['DESK', 'BOOK'], columns: ['REGION', 'CCY'], values: [{ colId: 'MTM', aggFunc: 'sum' }, { colId: 'VAR', aggFunc: 'sum' }], filters: [{ colId: 'TRADER', filter: null }] };
+      o.pivot = { rows: ['DESK', 'BOOK'], columns: ['REGION', 'CCY'], values: [{ colId: 'MTM', agg: 'sum' }, { colId: 'VAR', agg: 'sum' }], filters: [{ colId: 'TRADER', filter: null }] };
     }
     return o;
   }
@@ -150,8 +150,8 @@
     stage.appendChild(box);
     const el = H.element = mount(box, layout, density);
     H.grid = el.grid;
-    Object.keys({ cellClicked: 1, rangeChanged: 1, sortChanged: 1, filterChanged: 1, pivotChanged: 1, rowExpanded: 1, rowCollapsed: 1, explainOpened: 1, rowDataUpdated: 1,
-      columnPinned: 1, columnVisible: 1, columnResized: 1, layoutChanged: 1, densityChanged: 1, menuOpened: 1, menuAction: 1, chartRequested: 1, drillThrough: 1, viewSaved: 1,
+    Object.keys({ cellClicked: 1, rangeChanged: 1, sortChanged: 1, filterChanged: 1, pivotChanged: 1, rowExpanded: 1, rowCollapsed: 1, explainOpened: 1, rowsChanged: 1,
+      columnPinned: 1, columnVisibilityChanged: 1, columnResized: 1, layoutChanged: 1, densityChanged: 1, menuOpened: 1, menuAction: 1, chartRequested: 1, drillThrough: 1, viewSaved: 1,
       measureSwitched: 1, explainShown: 1, copied: 1, exported: 1, phoneChanged: 1 }).forEach((name) => {
       el.addEventListener('drishti:' + name.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), () => { H.events.push(name); log.textContent = H.events.length + ' events · last ' + name; });
     });
@@ -167,7 +167,7 @@
       t.MTM = Math.round(t.MTM + (rnd() - 0.45) * 4e5);
       up.push(Object.assign({}, t));
     }
-    return g.applyTransaction({ update: up });
+    return g.applyChanges({ update: up });
   };
   document.getElementById('hx-tick').addEventListener('click', () => H.tick());
   let timer = 0;

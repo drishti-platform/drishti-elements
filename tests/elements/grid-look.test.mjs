@@ -18,7 +18,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../../elements/drishti-grid-model/src/drishti_index.js';
 
-const cols = [{ id: 'a', field: 'a', type: 'number', cellClassRules: { big: { op: 'gt', value: 10 }, flagged: { field: 'tag', op: 'eq', value: 'x' } } }, { id: 'tag', field: 'tag' }];
+const cols = [{ id: 'a', field: 'a', type: 'number', cellRules: [{ when: { op: 'gt', value: 10 }, class: 'big' }, { when: { field: 'tag', op: 'eq', value: 'x' }, class: 'flagged' }] }, { id: 'tag', field: 'tag' }];
 const rows = [{ a: 5, tag: 'x' }, { a: 50, tag: 'y' }];
 
 test('a theme is custom properties for the named parameters only', () => {

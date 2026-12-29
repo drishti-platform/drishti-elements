@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 import * as H from '../../elements/drishti-grid-headings/src/drishti_index.js';
 
-const COLS = [{ field: 'id', lockPosition: true }, { field: 'desk', enableRowGroup: true }, { field: 'book' }, { field: 'qty', type: 'number' }, { field: 'mtm', type: 'number', pinned: 'right' }, { field: 'note', movable: false }];
+const COLS = [{ field: 'id', fixedPlace: true }, { field: 'desk', canGroup: true }, { field: 'book' }, { field: 'qty', type: 'number' }, { field: 'mtm', type: 'number', pinned: 'right' }, { field: 'note', movable: false }];
 const model = () => G.createGridModel({ columns: COLS, rows: [{ id: 'a', desk: 'X', book: 'b', qty: 1, mtm: 2, note: '' }], getRowId: (r) => r.id });
 const ids = (m) => m.columns.all().map((c) => c.id);
 
@@ -46,15 +46,15 @@ test('a pin zone pins at the edge: left goes to the front (behind a locked first
   assert.deepEqual([u.ok, u.pin], [true, null]);
 });
 
-test('locks: movable false, lockPosition and lockPinned each refuse in words', () => {
+test('locks: movable false, fixedPlace and fixedPin each refuse in words', () => {
   const all = model().columns.all();
   assert.equal(H.canPick(all[5]).why, 'note cannot be moved');
   assert.equal(H.canPick(all[0]).why, 'id stays where it is');
   assert.equal(H.canPick(all[1]).ok, true);
-  const pinned = all.map((c) => (c.id === 'desk' ? Object.assign({}, c, { lockPinned: true }) : c));
+  const pinned = all.map((c) => (c.id === 'desk' ? Object.assign({}, c, { fixedPin: true }) : c));
   assert.equal(H.planMove(pinned, 'desk', null, 'left').why, 'desk stays unpinned');
   assert.equal(H.planMove(pinned, 'desk', { id: 'qty', after: true }, null).ok, true, 'a lock-pinned column still moves inside its pane');
-  assert.equal(H.planMove(pinned.map((c) => (c.id === 'mtm' ? Object.assign({}, c, { lockPinned: true }) : c)), 'mtm', { id: 'qty', after: true }, null).why, 'mtm stays pinned right');
+  assert.equal(H.planMove(pinned.map((c) => (c.id === 'mtm' ? Object.assign({}, c, { fixedPin: true }) : c)), 'mtm', { id: 'qty', after: true }, null).why, 'mtm stays pinned right');
 });
 
 test('stepTarget: the neighbour in the same pane; the end of a pane gives nothing', () => {
@@ -84,7 +84,7 @@ test('the group well: only a groupable, unrestricted column outside a pivot, onc
   m.setRowGroups(['desk']);
   assert.deepEqual(H.groupsOf(m), ['desk']);
   assert.match(H.canGroup(m, 'desk').why, /already grouped by desk/);
-  const r = G.createGridModel({ columns: [{ field: 'id' }, { field: 'sec', restricted: true, enableRowGroup: true }], rows: [{ id: 'a', sec: 1 }], getRowId: (x) => x.id });
+  const r = G.createGridModel({ columns: [{ field: 'id' }, { field: 'sec', restricted: true, canGroup: true }], rows: [{ id: 'a', sec: 1 }], getRowId: (x) => x.id });
   assert.match(H.canGroup(r, 'sec').why, /restricted for you/);
   assert.equal(H.canGroup(m, 'zzz').ok, false);
 });

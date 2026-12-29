@@ -17,8 +17,23 @@
    the group well (a row group); Alt+Shift+Left/Right moves the focused cell's column, Alt+Shift+Home / End pins it left / right, Alt+Shift+Down unpins it.
    Locks and the words of a refusal come from drishti_plan.js; a refusal is said on the grid's own status line. A touch screen does not drag
    (its scroll is the page's): the column menu and the keys do the same work. */
-import { buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { buttonEl, words } from '../../drishti-kernel/src/drishti_index.js';
 import { planMove, applyPlan, stepTarget, canPick } from './drishti_plan.js';
+
+/**
+ * Marks the headings of the columns whose data-quality checks failed with a dot; its tooltip and accessible name are the server's words for the
+ * column (`columnWords[col]`), else "Checks failed on this column". A summary without columns takes the dots away.
+ * @param {Object} view the Grid (drishti-grid-view)
+ * @param {?{columns: string[], columnWords: Object<string, string>}} quality the data-quality summary of the answer (marks.quality)
+ * @returns {Object<string, string>} column id -> the words of its dot
+ */
+export function qualityDots(view, quality) {
+  const q = quality || {}, cols = Array.isArray(q.columns) ? q.columns : [], said = q.columnWords && typeof q.columnWords === 'object' ? q.columnWords : {}, notes = {};
+  cols.forEach((c) => { notes[c] = typeof said[c] === 'string' && said[c] ? said[c] : words('grid.quality.column', 'Checks failed on this column'); });
+  view.headNotes = notes;
+  view.refresh();
+  return notes;
+}
 
 /** @private styles that must be set by script (no inline style in the markup): a fixed layer that never takes the pointer */
 function layer(el, st) { Object.keys(st).forEach((k) => { el.style.setProperty(k, st[k]); }); }
@@ -40,7 +55,7 @@ export function canGroup(m, id) {
   if (!c) { return { ok: false, why: 'no column ' + id }; }
   if (m.pivotMode) { return { ok: false, why: 'A pivot groups by its Rows well' }; }
   if (c.restricted) { return { ok: false, why: 'Cannot group by ' + (c.header || c.id) + ': it is restricted for you' }; }
-  if (!c.enableRowGroup) { return { ok: false, why: (c.header || c.id) + ' cannot group rows' }; }
+  if (!c.canGroup) { return { ok: false, why: (c.header || c.id) + ' cannot group rows' }; }
   if (groupsOf(m).indexOf(id) >= 0) { return { ok: false, why: 'Rows are already grouped by ' + (c.header || c.id) }; }
   return { ok: true, why: null };
 }

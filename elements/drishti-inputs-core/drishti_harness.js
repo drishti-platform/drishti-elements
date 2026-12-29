@@ -19,7 +19,7 @@
    browser test drives. */
 (function () {
   'use strict';
-  const E = window.Drishti.elements, core = Object.assign({}, E.kernel, E.values, E.visual, E.keys, E.resize, E.app), G = Object.assign({}, E.tables, E.grid_model, E.grid_window, E.grid_view, E.grid_ag, E.grid_live), I = Object.assign({}, E.inputs_core, E.inputs_dates, E.inputs_code, E.inputs_forms, E.inputs_filters), D = E.data_core, EV = E.events_link;
+  const E = window.Drishti.elements, core = Object.assign({}, E.kernel, E.values, E.visual, E.keys, E.resize, E.app), G = Object.assign({}, E.tables, E.grid_model, E.grid_window, E.grid_view, E.grid_live), I = Object.assign({}, E.inputs_core, E.inputs_dates, E.inputs_code, E.inputs_forms, E.inputs_filters), D = E.data_core, EV = E.events_link;
   const q = new URLSearchParams(location.search);
   const H = window.__harness = { events: [], asked: 0, treeAsked: 0, writes: [], proposals: [], submitted: [], live: {} };
   const log = document.getElementById('hx-log');

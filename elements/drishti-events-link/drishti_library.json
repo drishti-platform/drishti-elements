@@ -2,6 +2,7 @@
   "name": "drishti-events-link",
   "title": "Events with a server: the connection (WebSocket or Server-Sent Events), reconnect with backoff and heartbeat, the outbox, the sequence, the status words and badge, the shared hub (a SharedWorker, else the leader tab) and connect()",
   "summary": "Events with a server: connection, outbox, sequence, transports, status, the shared hub",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",
@@ -22,7 +23,7 @@
   },
   "indexOrder": 8,
   "budget": {
-    "js": 110000
+    "js": 110000, "min": 70000
   },
   "since": "3.7.0"
 }

@@ -13,11 +13,11 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Tree data for the client-side row model: each row names its place with a path (getDataPath(row): ['BANK', 'RATES', 'IRS-1']), and
+/* Tree data for the client-side row model: each row names its place with a path (getTreePath(row): ['BANK', 'RATES', 'IRS-1']), and
    the tree is made from the paths. A node a row names carries that row; a node no row names (an intermediate level) is made from the
    paths below it and carries figures as a group does: from its rows by the column's aggregation, or left for the server (a
    non-additive column, or every column when clientAggregation is off: the console's policy). Siblings keep the sort order; a filter
-   keeps a matching row with every node above it. Nodes open by path (setExpanded) or by level (groupDefaultExpanded). */
+   keeps a matching row with every node above it. Nodes open by path (setExpanded) or by level (openLevels). */
 import { aggFunc } from './drishti_aggregate.js';
 import { SEP } from './drishti_pivot.js';
 
@@ -59,7 +59,7 @@ export function parentPaths(model) {
 
 /**
  * Builds the tree over the rows in sort order, keeping the rows that pass the filter and every node above them.
- * @param {Object} model the ClientRowModel (rows, columns, getDataPath, clientAggregation, value)
+ * @param {Object} model the ClientRowModel (rows, columns, getTreePath, clientAggregation, value)
  * @param {Uint32Array} order every row number, sorted
  * @param {?function(Object): boolean} test the filter (null: every row)
  * @returns {{nodes: TreeNode[], root: TreeNode, byKey: Map<string, TreeNode>, view: Uint32Array}} view: the rows kept, in tree order
@@ -79,8 +79,8 @@ export function buildTree(model, order, test) {
     return n;
   };
   for (let i = 0; i < order.length; i++) {
-    const r = order[i], p = paths ? paths[r] : model.getDataPath(model.rows[r]);
-    if (!Array.isArray(p) || !p.length) { throw new Error('tree data: getDataPath gave no path for row ' + r); }
+    const r = order[i], p = paths ? paths[r] : model.getTreePath(model.rows[r]);
+    if (!Array.isArray(p) || !p.length) { throw new Error('tree data: getTreePath gave no path for row ' + r); }
     const n = node(p.map(String));
     if (n.row >= 0) { throw new Error('tree data: two rows have the path ' + p.join(' / ')); }
     n.row = r;
@@ -110,14 +110,14 @@ export function buildTree(model, order, test) {
 
 /** A node without a row: its figures from the rows under it (kept ones), by each value column's aggregation, or the server's. */
 function figures(model, nodes) {
-  const valueCols = model.columns.all().filter((c) => c.aggFunc && c.type === 'number');
+  const valueCols = model.columns.all().filter((c) => c.agg && c.type === 'number');
   const rowsUnder = (n, out) => { if (n.row >= 0) { out.push(n.row); } n.children.forEach((c) => rowsUnder(c, out)); return out; };
   nodes.forEach((n) => {
     if ((n.row >= 0 && !model.treeRollup) || !n.children.length) { return; }
     const rows = n.row >= 0 ? [n.row] : [];                 // a node with a row of its own counts it too when the figures roll up
     n.children.forEach((c) => rowsUnder(c, rows));
     valueCols.forEach((c) => {
-      const f = aggFunc(c.aggFunc);
+      const f = aggFunc(c.agg);
       if (c.additive === false || !f || !model.clientAggregation) { n.aggregates[c.id] = null; n.serverCols.push(c.id); return; }
       let st = f.init();
       for (let j = 0; j < rows.length; j++) { st = f.add(st, model.value(model.rows[rows[j]], c)); }

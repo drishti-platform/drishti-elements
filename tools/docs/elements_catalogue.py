@@ -17,13 +17,17 @@ same typed JSDoc as ELEMENTS_API.md: one home per fact, the gallery's options pa
 What it holds, per library of the manifest: its version, title, requirements and licence, whether it needs a server, its bundle's size,
 its Node tests and browser file, each module's opening words, every public symbol (functions, classes with their methods, constants),
 every typedef with its properties (an option's name, type, default, whether optional, its words: the options panel is made from them),
-the string lists the code exports frozen (events, layouts, modes) and the library's lines of the product CHANGELOG. Besides: the AG Grid-style adapter's mapping (its home: drishti_grid-ag-map.js) with whether the
-adapter is built. The file is a classic script (it runs from file:// too) and a CommonJS module under Node."""
+the string lists the code exports frozen (events, layouts, modes) and the library's lines of the product CHANGELOG.
+The file is a classic script (it runs from file:// too) and a CommonJS module under Node."""
 from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "elements"))
+import names as names_list  # noqa: E402
 
 NAME = r"[A-Za-z_$][\w$]*"
 FROZEN = re.compile(r"^export\s+const\s+(" + NAME + r")\s*=\s*Object\.freeze\(\[((?:[^\[\]]|\n)*?)\]\)", re.M)
@@ -113,13 +117,17 @@ OLD_HOMES = {"drishti-core": "drishti-kernel", "drishti-inputs": "drishti-inputs
 
 def changelog(root: Path, names: list[str]) -> dict[str, list[dict]]:
     """Each library's entries of the product CHANGELOG: a release's bullets whose bold lead names the library (one home: the CHANGELOG).
-    A release lists its entries under its own heading (``## 2.4.0``); an entry belongs to the release whose heading it is under."""
+    A release lists its entries under its own heading (``## 2.4.0``); an entry belongs to the release whose heading it is under. An entry that
+    names another company's product (``config/names-not-used.txt``) is not shown: the CHANGELOG keeps it in its released section."""
     out: dict[str, list[dict]] = {n: [] for n in names}
     release, base, bullet = None, None, None
+    not_used = names_list.rules_text(root)
 
     def flush():
         if release and bullet:
             text = " ".join(x.strip() for x in bullet)
+            if names_list.holds_a_name(text, not_used):
+                return                                       # an entry naming another company's product (config/names-not-used.txt) stays in the CHANGELOG only
             lead = BOLD.search(text)
             if lead:
                 for n in names:
@@ -151,36 +159,6 @@ def changelog(root: Path, names: list[str]) -> dict[str, list[dict]]:
     return out
 
 
-AG_ROW = re.compile(r"^\s*row\('((?:[^'\\]|\\.)*)',\s*'([\w-]+)',\s*'((?:[^'\\]|\\.)*)'\)", re.M)
-AG_LEFT = re.compile(r"^export\s+const\s+AG_NOT_COVERED\s*=\s*(.*?);\s*$", re.M | re.S)
-
-
-def unquote(s: str) -> str:
-    """A single-quoted JavaScript string's text."""
-    return re.sub(r"\\(.)", r"\1", s)
-
-
-def ag_mapping(grid_src: Path) -> dict:
-    """The AG Grid-style adapter's mapping: its one home is the code (drishti_grid-ag-map.js: AG_MAPPING and AG_NOT_COVERED), read here
-    for the gallery and the migration guide's generated table; built when the grid's entry exports createGridFromAgOptions."""
-    index, code = grid_src / "drishti_index.js", grid_src / "drishti_grid-ag-map.js"   # the adapter library's src
-    built = index.is_file() and re.search(r"\bcreateGridFromAgOptions\b", index.read_text(encoding="utf-8")) is not None
-    text = code.read_text(encoding="utf-8") if code.is_file() else ""
-    rows = [{"ag": unquote(m.group(1)), "state": m.group(2), "drishti": unquote(m.group(3))} for m in AG_ROW.finditer(text)]
-    left = AG_LEFT.search(text)
-    return {"built": built, "scope": "pivot, row grouping, the server-side row model and tree data", "mapping": rows,
-            "notCovered": "".join(unquote(s) for s in STRING.findall(left.group(1))) if left else ""}
-
-
-def ag_guide_table(ag: dict) -> str:
-    """The migration guide's option table (generated, never written by hand) from the adapter's mapping."""
-    def esc(s: str) -> str:
-        return s.replace("|", "\\|")
-    out = ["| AG Grid Enterprise option (public API shape) | State | The Drishti grid |", "|---|---|---|"]
-    out += [f"| {esc(r['ag'])} | {r['state']} | {esc(r['drishti'])} |" for r in ag["mapping"]]
-    return "\n".join(out) + "\n\nNot covered in version 1: " + ag["notCovered"] + "\n"
-
-
 def catalogue(root: Path, manifest: dict, libs: list[tuple[str, dict, list[dict], list[dict]]]) -> dict:
     elements = root / "elements"
     tests = tests_of(root)
@@ -199,7 +177,7 @@ def catalogue(root: Path, manifest: dict, libs: list[tuple[str, dict, list[dict]
         server = "licence" if spec.get("module") else ("server" if spec.get("server") else "none")
         out.append({
             "name": name, "title": spec.get("title", ""), "summary": spec.get("summary", ""), "requires": spec.get("requires", []),
-            "layer": layer.get(name, 0), "since": (written.get(name) or {}).get("since", ""), "stability": (written.get(name) or {}).get("stability", "stable"),
+            "layer": layer.get(name, 0), "since": (written.get(name) or {}).get("since", ""), "stability": (written.get(name) or {}).get("stability", ""),
             "uses": spec.get("uses", []), "needs": spec.get("needs", []), "provides": spec.get("provides", {}),
             "budget": (written.get(name) or {}).get("budget", {}),
             "module": spec.get("module"), "server": server, "global": f"Drishti.elements.{short}",
@@ -212,8 +190,7 @@ def catalogue(root: Path, manifest: dict, libs: list[tuple[str, dict, list[dict]
             "constants": constants_of(srcs),
             "changelog": logs.get(name, []),
         })
-    return {"elements": manifest.get("elements"), "libraries": out,
-            "agGrid": ag_mapping(elements / "drishti-grid-ag" / "src")}
+    return {"elements": manifest.get("elements"), "libraries": out}
 
 
 def script(cat: dict, header: str) -> str:

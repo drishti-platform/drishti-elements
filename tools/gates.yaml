@@ -16,6 +16,10 @@ generators:
     run: python3 tools/views/gen.py --check
   - name: api-docs
     run: python3 tools/docs/elements_api.py --check
+  - name: web-components
+    run: python3 tools/elements/custom_elements.py --check
+  - name: earlier-spellings
+    run: python3 tools/elements/renamed.py --check
 commit:
   - name: guard-sutra-levels
     run: guard sutra-levels
@@ -31,6 +35,8 @@ commit:
     run: guard leg-commands
   - name: guard-parse
     run: guard parse
+  - name: guard-names-not-used
+    run: guard names-not-used
   - name: license-headers
     run: python3 tools/license_headers.py
   - name: static-tests

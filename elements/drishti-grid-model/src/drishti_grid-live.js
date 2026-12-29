@@ -15,14 +15,15 @@
  */
 /* The grid's typed events and its live data. Events: one name each (GRID_EVENTS), emitted on the grid's drishti-core bus and, when the
    grid has an element (the web component), as DOM CustomEvents "drishti:<name in kebab case>" that bubble out of a shadow root.
-   Live data: transactions by row id, applied at once or batched (applyTransactionAsync: a high-frequency feed's updates gathered for a
+   Live data: transactions by row id, applied at once or batched (queueChanges: a high-frequency feed's updates gathered for a
    few milliseconds, the last of a row's updates winning), each changed cell's direction kept for a flash, the figures of groups and of
    a local pivot changed by difference, and the non-additive ones (VaR, ES) asked of the server again, debounced. */
+import { earlierEvent } from './drishti_renamed.js';
 
 /** Every event a grid emits, by name. */
 export const GRID_EVENTS = Object.freeze(['cellClicked', 'cellDoubleClicked', 'cellValueChanged', 'focusChanged', 'selectionChanged', 'rangeChanged',
   'sortChanged', 'filterChanged', 'pivotChanged', 'groupChanged', 'rowExpanded', 'rowCollapsed', 'columnMoved', 'columnResized', 'columnPinned',
-  'columnVisible', 'rowDataUpdated', 'blockLoaded', 'blockFailed', 'explainOpened', 'serverTotalsUpdated', 'serverTotalsFailed', 'cellEditStarted',
+  'columnVisibilityChanged', 'rowsChanged', 'blockLoaded', 'blockFailed', 'explainOpened', 'serverTotalsUpdated', 'serverTotalsFailed', 'cellEditStarted',
   'cellEditStopped', 'editTransaction', 'editUndone', 'editRedone', 'batchDiscarded', 'proposalResolved', 'pinnedCellClicked', 'refused']);
 
 /**
@@ -73,11 +74,13 @@ export class GridLive {
     this.grid.events.emit(name, detail || {});
     if (this.target && typeof CustomEvent === 'function') {
       this.target.dispatchEvent(new CustomEvent(domEventName(name), { detail: detail || {}, bubbles: true, composed: true }));
+      const old = earlierEvent(name);                                 // the event's earlier DOM name too, until 6.0.0 (a DOM listener cannot be seen)
+      if (old) { this.target.dispatchEvent(new CustomEvent(domEventName(old), { detail: detail || {}, bubbles: true, composed: true })); }
     }
   }
 
   /**
-   * Applies a transaction now and tells everyone (rowDataUpdated, with every changed cell).
+   * Applies a transaction now and tells everyone (rowsChanged, with every changed cell).
    * @param {{add: Object[], update: Object[], remove: string[]}} tx
    * @returns {{added: number, updated: number, removed: number, changes: RowChange[]}}
    */
@@ -94,7 +97,7 @@ export class GridLive {
     this.stats.updates += res.updated;
     if (g.pivotMode) { this.pivotAfter(before, res); }
     if (res.staleGroups.length) { res.staleGroups.forEach((p) => this.staleGroups.set(p.join('\u001f'), p)); this.askServerSoon(); }
-    this.emit('rowDataUpdated', { added: res.added, updated: res.updated, removed: res.removed, changes: res.changes });
+    this.emit('rowsChanged', { added: res.added, updated: res.updated, removed: res.removed, changes: res.changes });
     return { added: res.added, updated: res.updated, removed: res.removed, changes: res.changes };
   }
 
@@ -202,7 +205,7 @@ export class GridLive {
       if (!m || !m.type) { return; }
       if (m.type === 'transaction') { if (g.serverSide) { g.dataChanged({ rows: (m.update || []).map((r) => g.rowModel.getRowId(r, -1)) }); } else { this.applyAsync(m); } }
       else if (m.type === 'dataChanged') { g.dataChanged(m); }
-      else if (m.type === 'rows' && !g.serverSide) { g.rowModel.setRows(m.rows || []); this.emit('rowDataUpdated', { replaced: true, added: (m.rows || []).length, updated: 0, removed: 0, changes: [] }); }
+      else if (m.type === 'rows' && !g.serverSide) { g.rowModel.setRows(m.rows || []); this.emit('rowsChanged', { replaced: true, added: (m.rows || []).length, updated: 0, removed: 0, changes: [] }); }
     });
   }
 }

@@ -13,8 +13,9 @@
     "elements/drishti-grid-charts/drishti_grid-charts.css"
   ],
   "budget": {
-    "js": 24000
+    "js": 24000, "min": 13000
   },
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "indexOrder": 6,
   "provides": {

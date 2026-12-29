@@ -10,8 +10,9 @@
     "css/drishti_modules.css"
   ],
   "budget": {
-    "js": 33600
+    "js": 33600, "min": 23000
   },
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "indexOrder": 0,
   "since": "3.7.0"

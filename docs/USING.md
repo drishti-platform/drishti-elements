@@ -30,9 +30,12 @@ the engines from the folder its own bundle was loaded from, so nothing has to be
 drishti-elements-<version>/
   drishti-elements.json        every library (layer, requirements, size, digest) and every file's bytes and SHA-384 integrity hash
   drishti-elements.importmap.json   the standard import map of the libraries' entry modules, for a host that writes its own ES modules
-  LICENSE  README.md  CHANGELOG.md     (the guides under docs/ stay in the repository; the gallery is the tree's live documentation)
+  drishti-elements-<version>.tgz    the same libraries as a package a front-end project installs from the file (below)
+  LICENSE  README.md  CHANGELOG.md  SECURITY.md  docs/POLICY.md   (the guides stay in the repository; the gallery is the tree's live documentation)
+  THIRD-PARTY-NOTICES.txt      every vendored library with its version, licence and notice texts, and what was changed in it: ship it with your application
   elements/<library>/src/*.js  ES modules (tree-shakable)
   elements/<library>/drishti_<name>.js   the bundle: a classic script, registers Drishti.elements.<name>
+  elements/<library>/drishti_<name>.min.js (+ .map)   the same, minified, with its source map
   elements/<library>/drishti_<name>.css  the component's sheet
   elements/<library>/drishti-<name>.d.ts TypeScript declarations, generated from the typed JSDoc
   css/        the design tokens (every theme) and the components' shared sheets
@@ -42,6 +45,48 @@ drishti-elements-<version>/
   data/  config/  brand/
   tools/elements/  build.py and manifest.py (the build tool), with elements/drishti_train.json
 ```
+
+A two-file pack (below) carries the same `THIRD-PARTY-NOTICES.txt` beside its files.
+
+## Install from the package file
+
+A project built with Vite, webpack or another bundler installs the tarball of the release zip from its path; nothing comes from a registry:
+
+```bash
+npm install ./drishti-elements-<version>.tgz
+```
+
+```js
+import { Grid } from '@drishti/elements/grid-view';          // the ES modules, with TypeScript declarations; also the library's /bundle and /min
+```
+
+The package is `@drishti/elements` with one export per library (`<name>`, `<name>/bundle`, `<name>/min`), and `css/`, `themes/`, `vendor/` and
+`data/` by path (`@drishti/elements/css/drishti_tokens.css`). The style sheets and the vendored engines are not imported by the modules: link the
+sheets, and serve `vendor/` where the loader is told the static root is (`configure({ staticBase })`). The gallery and the build tool are in the
+zip only. The package is marked private: it is not published anywhere.
+
+## Minified files
+
+Every bundle and part has a minified form beside it, `drishti_<name>.min.js`, with a source map naming the readable file next to it. Load it by
+its own script tag, or tell the loader once and everything it fetches afterwards is minified too (a host's own registered libraries load as
+registered):
+
+```html
+<script src="/vendor/drishti/elements/drishti-kernel/drishti_kernel.min.js"></script>
+<script src="/app/start.js"></script>   <!-- Drishti.elements.kernel.configure({ minified: true }); then load(...) -->
+```
+
+`pack --min` puts the minified libraries in `drishti-elements.js` and writes `drishti-elements.js.map`. The vendored engines are shipped as their
+projects built them. The hashes in `drishti-elements.json` cover the minified files and the maps like every other file. The minifier is
+terser, vendored under `tools/vendor/terser` and run by Node, so the same sources make the same bytes on any machine; its version is recorded in
+`drishti-elements.json` (`minifier`, `reproducible`). `DRISHTI_TERSER` (another terser command) is for experiments: such a build records
+`reproducible: false`.
+
+## TypeScript
+
+Each library has `drishti-<name>.d.ts`, generated from its typed comments. They compile under `strict`. `any` appears where a value is open by
+design (a row, a host's own data); the release stops when a type cannot be written. Row types are not generic yet: an option such as
+`getRowId` receives a `Record<string, any>`.
 
 ## A page with a grid
 
@@ -81,7 +126,7 @@ A page asks for the libraries of the screen it draws; each brings what it requir
 | You want | Libraries to ask for |
 |---|---|
 | a table of a page's own data, sorted and filtered, with no grid | `tables` |
-| a grid, a pivot, export, editing | `grid-view` (its engine is `grid-model`; the adapter is `grid-ag`, live rows `grid-live`) |
+| a grid, a pivot, export, editing | `grid-view` (its engine is `grid-model`; live rows `grid-live`) |
 | a million rows: columns held as typed arrays (the default store for rows in the page once loaded), a window the server keeps current, a pager | `grid-columnar`, `grid-window` (`rowModel`: `'columnar'`, `'client'`, `'auto'`, `'window'`; option `pagination`; measured in [BENCHMARK.md](BENCHMARK.md)) |
 | charts | `chart-core` (the other kinds: `chart-kinds`; Vega-Lite: `chart-vega`; a report's charts: `chart-report`) |
 | maps | `chart-maps` (and the shapes, see `--maps` below) |
@@ -110,6 +155,7 @@ writes `drishti-elements.js` and `drishti-elements.css` with exactly those libra
 | `--maps GROUPS` | copies the map shapes beside the files: the groups `world` (countries and points) and one per country by its three-letter code (`--maps world,USA,CAN`; `--maps list` prints every group); no value or `all` is every shape (7.7 MB) |
 | `--theme NAME` | one theme on `:root` (`dark`, `light` or a theme's name); default every theme |
 | `--no-engines` | leaves ECharts out when the page loads its own first |
+| `--min` | the minified libraries in the script, with a source map |
 | `--data` | the two shared tables a server formats with, under `data/` |
 
 The code editor reads CodeMirror from `vendor/codemirror/` beside the packed files, which the pack writes when `inputs-code` is packed. A page that mixes a pack and a fine bundle of the same
@@ -127,7 +173,7 @@ One grid, one API; the rows' store is one option, `rowModel`. Sorting, filtering
 | `'auto'` | decided from the data: plain rows under `autoRows` rows (default 5,000), when more than half the text columns are mostly unique (over half distinct in the first 1,000 rows), or for a tree; columnar otherwise | you do not know the data in advance |
 | `'server'`, `'window'` | the server's blocks; the window of a set the server keeps current | a datasource; a live set |
 
-Pivot (also its live update by transaction), master-detail, the AG adapter's nodes and ids, and filters, sorts and groups answer the same on columnar and plain rows (one parity test runs them on both). Tree data is held by plain rows only: the default picks `'client'` for a tree and `rowModel: 'columnar'` with tree data is refused in words.
+Pivot (also its live update by transaction), master-detail, rows by id, transactions, and filters, sorts and groups answer the same on columnar and plain rows (one parity test runs them on both). Tree data is held by plain rows only: the default picks `'client'` for a tree and `rowModel: 'columnar'` with tree data is refused in words.
 
 The choice is visible: `gridModel.rowModelChoice` is `{requested, name, reason}` and the grid's about shows it. A transaction on columnar rows makes the columns again from the rows after it (a cost of the row count): a feed of many small changes belongs to `'window'` or to `'client'`.
 
@@ -156,7 +202,7 @@ The names, from the table the kit carries (`OLD_MEMBERS` and `OLD_PART_LIBS` in 
 |---|---|
 | `drishti-core` | `drishti-kernel`, `drishti-values`, `drishti-visual`, `drishti-keys`, `drishti-resize`, `drishti-app` |
 | `drishti-inputs` | `drishti-inputs-core`, `drishti-inputs-dates`, `drishti-inputs-code`, `drishti-inputs-forms`, `drishti-inputs-filters` |
-| `drishti-grid` | `drishti-tables`, `drishti-grid-model`, `drishti-grid-window`, `drishti-grid-view`, `drishti-grid-ag`, `drishti-grid-live` |
+| `drishti-grid` | `drishti-tables`, `drishti-grid-model`, `drishti-grid-window`, `drishti-grid-view`, `drishti-grid-live` |
 | `drishti-tree` | `drishti-tree-core`, `drishti-tree-grid`, `drishti-tree-spans`, `drishti-tree-decomposition` |
 | `drishti-data` | `drishti-data-core`, `drishti-data-rdp` |
 | `drishti-chart` | `drishti-chart-core`, `drishti-chart-kinds`, `drishti-chart-panels`, `drishti-chart-vega`, `drishti-maps`, `drishti-chart-maps` |
@@ -296,7 +342,8 @@ Two libraries have a guide of their own:
 
 ## Versions and integrity
 
-One semantic version for every library (`elements` in `elements/drishti_train.json`, carried by the generated `elements/drishti_elements.json`); what changed
+What may change in which release, how long a deprecated name keeps working, the stability tier of each library and the browsers are in
+[POLICY.md](POLICY.md); how to report a security problem is in [SECURITY.md](../SECURITY.md). One semantic version for every library (`elements` in `elements/drishti_train.json`, carried by the generated `elements/drishti_elements.json`); what changed
 is in [../CHANGELOG.md](../CHANGELOG.md). The same sources make the same bytes, so a hash changes only with the code. `drishti-elements.json` holds each
 file's integrity hash for subresource integrity:
 
@@ -317,253 +364,57 @@ tests run under `default-src 'self'; script-src 'self'; style-src 'self'; img-sr
 
 **Trusted Types.** A page may add `require-trusted-types-for 'script'; trusted-types drishti-elements`. Every place the libraries turn text into markup (a toast's `html`, the "more" toast, a chart tooltip's string) goes through one policy, `drishti-elements` (`trustedHtml` in `drishti-kernel`); a host that wants its own sanitizer sets it with `useHtmlSanitizer(fn)`. A guard test reads the sources: no sink without the policy, and no `eval` or `new Function`.
 
-## Moving an AG Grid application
+## Without a browser: server-side rendering and build tools
 
-An application written for AG Grid Enterprise's pivoting, row grouping, server-side row model or tree data moves to the grid by
-changing the call that makes its grid. The **AG Grid-style adapter** (`drishti-grid-ag`) takes the application's grid options in AG Grid's option
-shapes, gives it a grid, and answers the grid API calls and events the application already makes. The grid the person sees is
-the Drishti grid (`drishti-grid-view`): its own look, layouts, densities, keyboard, Explain and non-additive totals.
+Every library's entry module, and every part's, imports under Node with no `window` and no `document` and leaves neither behind
+(`tests/elements/import-without-browser.test.mjs`), so a server-side render, a bundler or a test runner may import them. Drawing needs a
+browser: a component is made in the page (after hydration in a server-rendered application), not on the server.
 
-**Drishti Elements never uses AG Grid.** The adapter is a translation layer beside the grid, written from AG Grid's public documentation of
-its option and API shapes only: no AG Grid code, package, type files, CSS, class names or look. Your application stops loading AG Grid.
-The adapter's API (`createGridFromAgOptions`, `AgGridApi`, the filter translation, the server helpers) is in
-[its reference page](api/drishti-grid-ag.md); the grid's design is in [DESIGN.md](DESIGN.md#6-the-grid).
+## Earlier spellings
 
-### Step by step
+Twenty-two grid options, methods and events have clearer names in 5.0.0. The earlier ones work, and warn once per page, until
+6.0.0; [POLICY.md](POLICY.md) says how earlier spellings are kept, and `tools/elements/migrate.py --scan` finds them in an application.
 
-1. **Load the Drishti grid instead of AG Grid.** Remove the AG Grid package, its script and its style sheets. Add Drishti's theme tokens, the
-   kernel and ask the loader for the adapter, which brings the grid and what it requires, with their style sheets (no npm, no CDN: the files are
-   served from a copy of the release tree, or copied with your application):
+<!-- earlier-spellings: generated by tools/elements/renamed.py --write -->
+| Earlier spelling | Write instead | Kind | Works until |
+|---|---|---|---|
+| `aggFunc` | `agg` | column definition | 6.0.0 |
+| `enableRowGroup` | `canGroup` | column definition | 6.0.0 |
+| `enablePivot` | `canPivot` | column definition | 6.0.0 |
+| `enableValue` | `canAggregate` | column definition | 6.0.0 |
+| `columnGroupShow` | `showWhen` | column definition | 6.0.0 |
+| `lockPosition` | `fixedPlace` | column definition | 6.0.0 |
+| `lockPinned` | `fixedPin` | column definition | 6.0.0 |
+| `cellClassRules` | `cellRules` (a list of `{when, class}`; the map is converted) | column definition | 6.0.0 |
+| `rowClassRules` | `rowRules` (a list of `{when, class}`; the map is converted) | grid option (model) | 6.0.0 |
+| `getDataPath` | `getTreePath` | grid option (model) | 6.0.0 |
+| `isServerSideGroup` | `hasChildren` | grid option (model) | 6.0.0 |
+| `getServerSideGroupKey` | `getTreeKey` | grid option (model) | 6.0.0 |
+| `groupDefaultExpanded` | `openLevels` | grid option (model) | 6.0.0 |
+| `alignedGrids` | `alignWith` | grid option (view) | 6.0.0 |
+| `sideBar` | `sidePanel` | grid option (view) | 6.0.0 |
+| `statusPanels` | `statusItems` | grid option (view) | 6.0.0 |
+| `floatingFilters` | `filterRow` | grid option (view) | 6.0.0 |
+| `grandTotalRow` | `grandTotalAt` | grid option (view) | 6.0.0 |
+| `applyTransaction` | `applyChanges` | GridModel and Grid method | 6.0.0 |
+| `applyTransactionAsync` | `queueChanges` | GridModel and Grid method | 6.0.0 |
+| `rowDataUpdated` | `rowsChanged` (DOM `drishti:rows-changed`) | grid event | 6.0.0 |
+| `columnVisible` | `columnVisibilityChanged` (DOM `drishti:column-visibility-changed`) | grid event | 6.0.0 |
+| `aggFunc` | `agg` | key of the datasource request (both are sent until the removal) | 6.0.0 |
+<!-- /earlier-spellings -->
 
-   ```html
-   <link rel="stylesheet" href="/css/drishti_tokens.css">
-   <script src="/elements/drishti-kernel/drishti_kernel.js"></script>
-   <script>Drishti.elements.load('drishti-grid-ag').then((ag) => { /* ag.createGridFromAgOptions(...) */ });</script>
-   ```
+## The web components
 
-   or, as ES modules: `import { createGridFromAgOptions } from '/elements/drishti-grid-ag/src/drishti_index.js';`, or two packed files
-   (`pack --libs grid-ag`).
-
-2. **Change the one call that makes the grid.** Keep `gridOptions` as it is:
-
-   ```js
-   // before: const api = agGrid.createGrid(document.getElementById('grid'), gridOptions);
-   const api = Drishti.elements.grid_ag.createGridFromAgOptions(document.getElementById('grid'), gridOptions);
-   ```
-
-   `api` answers the calls your code makes (`api.setGridOption`, `api.applyTransaction`, `api.exportDataAsExcel` ...). the grid's own
-   objects are `api.grid` (the drawn grid) and `api.model` (its engine), for anything beyond AG Grid's shapes.
-
-3. **Read the report.** Every option the adapter does not take in full is named once in the browser's console with the grid's way,
-   and `api.reportUnsupported()` lists them (`{option, state, words}`; state `partial`, `unsupported`, `no-op` or `unknown`). Work
-   through the list; nothing is ignored silently.
-
-4. **Give the element a height.** the grid scrolls its rows virtually inside its element (a million rows cost nothing), so the
-   element needs a height, as AG Grid's did. `domLayout: 'autoHeight'` sizes it from the row count when the grid is drawn.
-
-5. **Mark non-additive measures.** A measure whose total is not the sum of its rows (VaR, expected shortfall, a ratio, a distinct
-   count) takes `aggFunc: 'drishti:server'` (or `'drishti:server:var(99, 1d)'` to name the server's measure). Its totals are never
-   added up in the browser: with client-side rows give `drishti: { serverPivot }`, with the server-side row model your datasource
-   answers them.
-
-6. **Choose the look** with the `drishti` option, the one key the adapter adds: `drishti: { layout: 'panel' | 'wells' | 'terminal',
-   density: 'comfortable' | 'compact' | 'terminal', title, explain, serverPivot, download, conditionalFormats }`. Any grid option
-   may go there ([API.md](API.md), `GridOptions` and `GridViewOptions`). A `sideBar` gives the `panel` layout, the nearest to AG Grid's
-   tool panel.
-
-### Before and after
-
-**A client-side pivot.** The options do not change; only the call does.
-
-```js
-const gridOptions = {
-  columnDefs: [
-    { field: 'desk', rowGroup: true, enableRowGroup: true },
-    { field: 'book', rowGroup: true, rowGroupIndex: 1, enableRowGroup: true },
-    { field: 'region', pivot: true, enablePivot: true },
-    { field: 'mtm', headerName: 'MTM', aggFunc: 'sum', enableValue: true, valueFormatter: (p) => fmt(p.value) },
-    { field: 'var', headerName: 'VaR 99% 1d', aggFunc: 'drishti:server', enableValue: true },
-  ],
-  rowData: trades,
-  getRowId: (p) => p.data.id,
-  pivotMode: true,
-  groupDefaultExpanded: 1,
-  grandTotalRow: 'bottom',
-  pivotRowTotals: 'after',
-  sideBar: true,
-  onCellClicked: (e) => show(e.data, e.column.colId),
-  drishti: { serverPivot: (body, signal, rows) => fetch('/api/pivot/query', { method: 'POST', body: JSON.stringify(body), signal }).then((r) => r.json()) },
-};
-// before: agGrid.createGrid(el, gridOptions)
-const api = Drishti.elements.grid_ag.createGridFromAgOptions(el, gridOptions);
-```
-
-**The server-side row model.** The datasource is the one your server already answers.
-
-```js
-const gridOptions = {
-  rowModelType: 'serverSide',
-  serverSideDatasource: {
-    getRows: (params) => fetch('/trades/rows', { method: 'POST', body: JSON.stringify(params.request) })
-      .then((r) => r.json())
-      .then((a) => params.success({ rowData: a.rows, rowCount: a.lastRow, pivotResultFields: a.pivotFields }))
-      .catch(() => params.fail()),
-  },
-  cacheBlockSize: 200,
-  columnDefs: [{ field: 'desk', rowGroup: true }, { field: 'region', pivot: true }, { field: 'mtm', aggFunc: 'sum' }],
-  pivotMode: true,
-};
-const api = Drishti.elements.grid_ag.createGridFromAgOptions(el, gridOptions);   // was agGrid.createGrid(el, gridOptions)
-api.refreshServerSide({ purge: true });                                          // as before
-```
-
-**Tree data.**
-
-```js
-const api = Drishti.elements.grid_ag.createGridFromAgOptions(el, {
-  treeData: true,
-  getDataPath: (data) => data.orgPath,
-  autoGroupColumnDef: { headerName: 'Organisation' },
-  groupDefaultExpanded: -1,
-  columnDefs: [{ field: 'headcount', aggFunc: 'sum' }],
-  rowData: people,
-});
-```
-
-### What maps
-
-The table is generated from the adapter's own mapping (`AG_MAPPING` in `drishti_grid-ag-map.js`), so it is what the code does. States:
-**mapped** (same meaning), **partial** (mapped, with a difference the browser's console names), **unsupported** (named in the console, with
-the grid's way), **no-op** (nothing to set: the grid does it always).
-
-<!-- ag-mapping: generated by tools/docs/elements_api.py from drishti_grid-ag-map.js; do not edit -->
-
-| AG Grid Enterprise option (public API shape) | State | The Drishti grid |
-|---|---|---|
-| `columnDefs`: `field`, `colId`, `headerName`, `headerTooltip`, `children` (column groups) | mapped | the column definition: `field`, `id`, `header`, `description`; a group's heading is `group` (nested groups joined with ›) |
-| `defaultColDef`, `columnTypes`, colDef `type` (`numericColumn`, your own types), `cellDataType` | mapped | merged under each column; `numericColumn` or a number in the first row makes `type: 'number'` |
-| `width`, `minWidth`, `maxWidth`, `resizable`, `hide`, `pinned`, `sortable`, `sort`, `sortIndex` | mapped | `width`, `minWidth`, `maxWidth`, `resizable`, `hidden`, `pinned`, `sortable`, the sort model |
-| `flex` | partial | a width shared from the element's width when the grid is drawn (and by `sizeColumnsToFit`); it does not follow later resizes |
-| `filter` (`true`, the text, number, date, set and multi filters), `filterModel` shapes | mapped | `filterable` and the shared filter model (text, number, date, set, blank); a filter with two conditions keeps the first and says so |
-| `valueGetter`, `valueFormatter`, `comparator` (functions) | mapped | `valueGetter(row)`, `format(value, row)`, `comparator(a, b)`; string expressions are refused with a warning |
-| `cellClass`, `cellClassRules`, `cellStyle` (functions or values) | partial | `cellClass` and `cellStyle` of the column: class names of letters and digits, colour, background, font, alignment only |
-| `editable` | mapped | `editable` (a function becomes `true`, with a warning); drishti-grid's editors by type |
-| `pivotMode: true` | mapped | the grid starts as a pivot (`pivot` wells) |
-| colDef `rowGroup`, `rowGroupIndex`, `enableRowGroup` | mapped | `pivot.rows` (order) or grouped rows when not a pivot; the field allowed in Rows |
-| colDef `pivot`, `pivotIndex`, `enablePivot` | mapped | `pivot.columns` (order); the field allowed in Columns |
-| colDef `aggFunc` (`sum`, `min`, `max`, `count`, `avg`, `first`, `last`, a function, a name of `aggFuncs`), `enableValue`, `defaultAggFunc` | mapped | `pivot.values[].aggFunc`; a function or an `aggFuncs` name is registered (`registerAggFunc`); `'drishti:server'` (or `'drishti:server:var(99, 1d)'`) marks a non-additive measure asked of the server |
-| `allowedAggFuncs` | partial | drishti-grid's aggregation picker offers its own functions (`VALUE_FUNCS`) |
-| `aggFuncs` (custom functions) | mapped | `registerAggFunc(name, fn)`: the function is given the members' values of each cell and total |
-| `groupDisplayType: 'singleColumn'`, `autoGroupColumnDef` (`headerName`, `width`, `minWidth`, `pinned`) | mapped | a group column the adapter adds (`system`), headed by `headerName` |
-| `groupDisplayType: 'multipleColumns'` or `'groupRows'` | partial | drawn as one group column |
-| `groupDefaultExpanded`, `pivotDefaultExpanded` | mapped | `groupDefaultExpanded`; the pivot's open levels (`expandToLevel`) |
-| `grandTotalRow` (`top`, `bottom`; `pinnedTop`, `pinnedBottom` drawn unpinned), `groupIncludeTotalFooter` | mapped | the pivot's `grandTotalRow` (`top`, `bottom`, `none`) |
-| `groupTotalRow`, `groupIncludeFooter` | mapped | the pivot's subtotals: `bottom` below the members, else on the group row (`subtotals: 'above'`) |
-| `pivotRowTotals`, `pivotColumnGroupTotals` | mapped | `grandColumn`, `columnGroupTotals` (drawn after the members; `before` is drawn after, with a warning) |
-| `suppressAggFuncInHeader` | mapped | the value's label is its column's heading alone |
-| `sideBar` (columns and filters tool panels), `rowGroupPanelShow`, `pivotPanelShow` | mapped | `layout: 'panel'` ; the panels without a `sideBar` are the `wells` layout's ribbon |
-| `rowModelType: 'serverSide'`, `serverSideDatasource.getRows(params)`, `cacheBlockSize` | mapped | drishti-grid's server-side row model (`ServerRowModel`) over the host's function; `blockSize` |
-| `params.request`: `startRow`, `endRow`, `rowGroupCols`, `valueCols`, `pivotCols`, `pivotMode`, `groupKeys`, `filterModel`, `sortModel` | mapped | translated from the block request (columns as `{id, displayName, field, aggFunc}`, the filter model in AG's shape) |
-| `params.success({ rowData, rowCount, pivotResultFields })`, `params.fail()`, `successCallback`, `failCallback` | mapped | the block answer; in pivot mode the rows and `pivotResultFields` become the pivot's answer (rows, result columns, cells) |
-| `serverSidePivotResultFieldSeparator` | mapped | the separator of a pivot result field's keys (default `_`) |
-| `refreshServerSide({ route, purge })`, `purge` | mapped | `ServerRowModel.refresh({keys, purge})`; a server pivot is asked again |
-| `rowModelType: 'infinite'` with `datasource.getRows` | partial | the server-side row model without groups |
-| `treeData`, `getDataPath` | mapped | `treeData`, `getDataPath` (client-side rows) |
-| `treeData` with `rowModelType: 'serverSide'`, `isServerSideGroup`, `getServerSideGroupKey` (server-side tree data) | mapped | tree data on the server-side row model: each node's level asked when it opens, `groupKeys` its path |
-| `rowData`, `getRowId`, `rowSelection` (`singleRow`, `multiRow`, `single`, `multiple`, `checkboxes`), `quickFilterText` | mapped | `rows`, `getRowId`, `rowSelection` and `checkboxes`, the quick filter |
-| `rowHeight` | partial | the nearest density: up to 24 px terminal, up to 31 px compact, else comfortable |
-| `domLayout: 'autoHeight'` | partial | the element's height follows the row count when drawn; give large data a fixed height |
-| `animateRows`, `enableCellChangeFlash`, `cellSelection`, `enableRangeSelection`, `statusBar`, `suppressMenuHide` | no-op | nothing to set: drishti-grid flashes live changes, has cell ranges and its status bar always |
-| Grid API: `setGridOption`, `updateGridOptions`, `getGridOption`, `applyTransaction(Async)`, `getSelectedRows`, `forEachNode`, `getDisplayedRowAtIndex` | mapped | the same calls on the adapter's handle, forwarded to the grid's API |
-| Grid API: `exportDataAsCsv`, `exportDataAsExcel`, `getDataAsCsv`, `setFilterModel`, `getFilterModel`, `applyColumnState`, `getColumnState` | mapped | CSV and the standalone Excel writer, the filter model, the column state |
-| Grid API: `sizeColumnsToFit`, `autoSizeAllColumns`, `expandAll`, `collapseAll`, `refreshCells`, `setRowGroupColumns`, `setPivotColumns`, `setValueColumns`, `getPivotResultColumns` | mapped | the grid's widths, autosize, open levels, redraw and wells |
-| Events: `onGridReady`, `onFirstDataRendered`, `onCellClicked`, `onSelectionChanged`, `onSortChanged`, `onFilterChanged`, `onColumnPivotChanged` and the rest of AG_EVENTS | mapped | drishti-grid's typed events (GRID_EVENTS), with AG-shaped parameters |
-| `processPivotResultColDef`, `processPivotResultColGroupDef` | unsupported | the pivot's columns are drawn by drishti-grid; format a measure with its column's `valueFormatter` |
-| `getContextMenuItems`, `getMainMenuItems`, `cellRenderer`, `cellEditor`, `headerComponent`, overlays | unsupported | drishti-grid's own menus, cells and editors (by type) |
-| `getRowStyle`, `getRowClass`, `rowClassRules`, `headerHeight`, `localeText`, `suppressRowClickSelection` | unsupported | the column's `cellStyle` and `cellClass`, the density, drishti-grid's words, `rowSelection.enableClickSelection` |
-| `suppressMovable`, `lockPosition`, `lockPinned`, `tooltipField` | mapped | `movable: false`, `lockPosition`, `lockPinned` (the headings part) and the column's `tooltipField` (the chrome part) |
-| `rowSpan` (a function of `{data, node}`), `rowDrag: true` on a column, `rowDragManaged` | mapped | the column's `rowSpan` (the grid-tools part), and the grid's `rowDrag` grips (the chrome part); rows are reordered in the grid's own rows |
-| `pagination`, `paginationPageSize` | unsupported | virtual scrolling: every row is reachable without pages |
-| `enableCharts` (integrated charts), `masterDetail`, `theme`, `rowModelType: 'viewport'` | unsupported | drishti-chart on a range; Drishti's theme tokens; the rest is not covered in version 1 |
-
-Not covered in version 1: integrated charts (use drishti-chart on a range), AG Grid's master-detail options (use the grid's detail option), AG Grid's sparkline option (use sparklineCell, barCell and bulletCell as a column's cellRenderer), row dragging between grids, AG Grid's theming API and CSS classes (Drishti's theme applies), the viewport row model, pagination, custom cell renderers, editors and header components.
-
-<!-- /ag-mapping -->
-
-### What differs
-
-The adapter keeps AG Grid's meaning where it can. These are the differences a person or a test will notice:
-
-| Area | AG Grid | The Drishti grid through the adapter |
-|---|---|---|
-| Look | AG Grid's themes | Drishti's theme tokens, three layouts (`wells` by default, `panel` with a `sideBar`, `terminal`) and three densities; light and dark |
-| The wells | the row group and pivot panels appear when asked (`rowGroupPanelShow`) | the `wells` layout always shows the four wells above the grid; `drishti: { layout: 'panel' }` puts them in a side panel |
-| Non-additive totals | a custom aggregation sums or recomputes in the browser | `aggFunc: 'drishti:server'`: every total is asked of the server and marked ◆; a sum of a range of such cells is refused in the status bar |
-| Custom aggregations | `aggFuncs` and `aggFunc` functions get `params.values` | the same, registered for the grid (`registerAggFunc`); every cell and total is made from its own members' values, never from other totals |
-| Group order | the data's order unless sorted | the same for grouped rows; a pivot's members are in natural order (T2 before T10) until sorted |
-| Pivot totals | no row or column group totals unless asked | the same: `pivotRowTotals` shows the grand total column, `pivotColumnGroupTotals` each open column group's total, both after the members |
-| Group footers | `groupTotalRow` adds a footer row | in pivot mode `groupTotalRow: 'bottom'` gives a total row below the members; otherwise the group row carries the figures |
-| Headings of values | `sum(MTM)` | `MTM` for a sum, `MTM (average)` for the others; `suppressAggFuncInHeader` keeps the column's heading alone |
-| Column flex | follows the grid's width | shares the width once when drawn and on `sizeColumnsToFit()` |
-| Row height | any pixel height | the nearest density (22, 28 or 36 px) |
-| Filters | a filter component per column | the grid's filter by the column's type (text, number, date, set, blank), one condition a column (or between); the model is translated both ways |
-| Row nodes | the full RowNode | `{id, data, rowIndex, group, key, level, expanded, isSelected(), setSelected()}` |
-| Events | AG Grid's event objects | the AG names with `type`, `api`, `context` and the fields applications read (`data`, `node`, `value`, `column`, `colDef`, `rowIndex`, `oldValue`, `newValue`, `expanded`) |
-| Export | CSV and Excel with styles | CSV, and an Excel workbook with values, number formats and outline levels (`exportDataAsExcel`); a server's own export can add formulas and provenance |
-
-### The server-side datasource
-
-Your `serverSideDatasource.getRows(params)` is called as before. `params.request` carries `startRow`, `endRow`, `rowGroupCols`,
-`valueCols` (each `{id, displayName, field, aggFunc}`, the `aggFunc` as your column definition named it, `'drishti:server'`
-included), `pivotCols`, `pivotMode`, `groupKeys`, `filterModel` (AG Grid's shape: `{filterType: 'set', values}`, `{filterType:
-'number', type: 'greaterThan', filter}` ...) and `sortModel`; `params.success({rowData, rowCount, pivotResultFields})` and
-`params.fail()` answer it (the older `successCallback(rows, lastRow)` and `failCallback()` too). `params.api` is the adapter's handle and
-`params.context` your `context`. A group level's rows carry the group column's value and their figures; `childCount` is shown beside
-the member.
-
-Rows come in blocks of `cacheBlockSize` (default 100) as they scroll into view; a sort or filter change aborts what is in flight. Open
-groups ask their own level (`groupKeys`). `api.refreshServerSide({route, purge})` asks again (one level and those under it, or all).
-
-**Pivot mode.** the grid draws a pivot from one answer per open level, so in pivot mode the adapter asks your datasource for each
-level whole (`startRow` 0, `endRow` 100,000): the top level, then each open member's level (`groupKeys`), as the grid's pivot
-opens them. Each answer's rows carry the pivot result fields; `pivotResultFields` names them, keys joined by
-`serverSidePivotResultFieldSeparator` (default `_`) and the value column's id last (`EMEA_EUR_mtm`). The grand total row
-(`grandTotalRow`) is one more request with no `rowGroupCols`; the row totals (`pivotRowTotals`) one more per level with no `pivotCols`.
-Every figure, every total included, is your server's: nothing is added up in the browser, so a non-additive measure is right at every
-level.
-
-### Options not covered
-
-Every option below is named in the console when an application gives it, with the grid's way, and listed by
-`api.reportUnsupported()`. The table of [What maps](#what-maps) lists them by state; the ways in short:
-
-- **Integrated charts** (`enableCharts`): select a range and use the context menu's Chart the range (the chart).
-- **Master-detail** (`masterDetail`): a second grid beside the first, or `drishti: { drillThrough }` for the rows behind a cell.
-- **Cell renderers, editors, header components, overlays**: the grid draws its cells (format with `valueFormatter`, colour with
-  `cellClass`, `cellStyle` or conditional formats) and edits by type.
-- **Pagination**: virtual scrolling reaches every row without pages.
-- **Theming** (`theme`, AG Grid's CSS classes): Drishti's theme tokens and densities.
-- **The viewport row model**: the server-side row model.
-- **`processPivotResultColDef`**: format a measure with its column's `valueFormatter`.
-- **Context and column menus of your own** (`getContextMenuItems`, `getMainMenuItems`): the grid's menus.
-
-An option the adapter does not know at all is reported as `unknown`. A string expression in `valueGetter`, `valueFormatter` or
-`cellClassRules` is refused (give a function).
-
-### Checking a migration
-
-- Open the page with the browser console showing; read every adapter line, then `api.reportUnsupported()`.
-- Compare a pivot's figures with the old grid's on the same data: sums, counts, averages, mins, maxes and custom aggregations are
-  computed the same way from the same members; a non-additive measure now comes from the server at every total.
-- Your event handlers run with the same names; check the fields they read against [What differs](#what-differs).
-- The gallery (`gallery/drishti_gallery.html` in the release tree) shows any grid's options in AG Grid's shapes on its AG Grid adapter tab, and the
-  adapter's demo draws a pivot made from them.
+[WEB_COMPONENTS.md](WEB_COMPONENTS.md) is the contract of every custom element (generated from the code): the attributes it watches and
+reads, its properties and events, whether it has a shadow root, slots, `::part` names or form association. The release tree carries the same
+list as `custom-elements.json` (a Custom Elements Manifest, schema 2.1.0) for editors and documentation tools.
 
 ## More
 
 - [API.md](API.md): the reference of every library, generated from the typed JSDoc (and the `.d.ts` files).
 - [DESIGN.md](DESIGN.md): how the libraries are built and the rules they keep.
+- [WEB_COMPONENTS.md](WEB_COMPONENTS.md): the contract of every custom element.
+- [POLICY.md](POLICY.md): earlier spellings and how the documents are written.
 - [CONTRACTS.md](CONTRACTS.md): the shapes a host's server answers in.
 - [TUTORIALS.md](TUTORIALS.md): four hands-on tutorials with commands.
 - [../README.md](../README.md): the documentation map.
-- [Moving an AG Grid application](#moving-an-ag-grid-application): the adapter, step by step, and the table of every option it maps.

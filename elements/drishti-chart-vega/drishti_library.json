@@ -2,6 +2,7 @@
   "name": "drishti-chart-vega",
   "title": "Vega-Lite translated into the chart's spec: fromVegaLite, what it refuses, and the alternative it offers",
   "summary": "Vega-Lite translated into the chart spec",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-values",
@@ -10,7 +11,7 @@
   "css": [],
   "indexOrder": 6,
   "budget": {
-    "js": 21000
+    "js": 21000, "min": 14000
   },
   "since": "3.7.0"
 }

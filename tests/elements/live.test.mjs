@@ -33,7 +33,7 @@ function trades(n) {
   for (let i = 0; i < n; i++) { out.push({ id: 'T' + i, DESK: ['RATES', 'FX', 'EQUITY'][i % 3], CCY: ['USD', 'EUR'][i % 2], PX: 100 + i, QTY: i % 7, VAR: 5 + i }); }
   return out;
 }
-const COLS = [{ field: 'id' }, { field: 'DESK' }, { field: 'CCY' }, { field: 'PX', type: 'number', editable: true }, { field: 'QTY', type: 'number', aggFunc: 'max' },
+const COLS = [{ field: 'id' }, { field: 'DESK' }, { field: 'CCY' }, { field: 'PX', type: 'number', editable: true }, { field: 'QTY', type: 'number', agg: 'max' },
   { field: 'VAR', type: 'number', additive: false }];
 
 test('typed events: on the bus and as DOM events on the grid element, for sort, filter, groups, columns, selection, ranges, focus, cells, Explain', async () => {
@@ -55,7 +55,7 @@ test('typed events: on the bus and as DOM events on the grid element, for sort, 
   await g.explain(0, 0);
   g.setRowGroups(['DESK']);
   await g.toggleRow(0);
-  assert.deepEqual(['sortChanged', 'filterChanged', 'columnResized', 'columnMoved', 'columnPinned', 'columnVisible', 'cellClicked', 'focusChanged', 'cellDoubleClicked',
+  assert.deepEqual(['sortChanged', 'filterChanged', 'columnResized', 'columnMoved', 'columnPinned', 'columnVisibilityChanged', 'cellClicked', 'focusChanged', 'cellDoubleClicked',
     'explainOpened', 'groupChanged', 'rowExpanded'].filter((n) => !seen.includes(n)), []);
   assert.ok(seen.includes('selectionChanged') && seen.includes('rangeChanged'));
   assert.equal(G.domEventName('cellClicked'), 'drishti:cell-clicked');
@@ -70,7 +70,7 @@ test('transactions by id: a sorted, filtered view keeps its order (ties stable),
   g.setFilterModel({ DESK: { type: 'set', excluded: ['EQUITY'] } });
   const ids = () => { const out = []; for (let i = 0; i < g.rowCount(); i++) { out.push(g.rowAt(i).id); } return out; };
   const before = ids();
-  const res = g.applyTransaction({ update: [Object.assign({}, trades(10)[0], { PX: 999 }), Object.assign({}, trades(10)[1], { DESK: 'EQUITY' })] });
+  const res = g.applyChanges({ update: [Object.assign({}, trades(10)[0], { PX: 999 }), Object.assign({}, trades(10)[1], { DESK: 'EQUITY' })] });
   const after = ids();
   assert.equal(after[after.length - 1], 'T0');
   assert.ok(!after.includes('T1'));
@@ -79,12 +79,12 @@ test('transactions by id: a sorted, filtered view keeps its order (ties stable),
   assert.equal(g.flashOf('T0', 'PX'), 'up');
   now += 600;
   assert.equal(g.flashOf('T0', 'PX'), null);
-  const r = g.applyTransaction({ add: [{ id: 'N', DESK: 'FX', PX: 1 }], remove: ['T2'] });
+  const r = g.applyChanges({ add: [{ id: 'N', DESK: 'FX', PX: 1 }], remove: ['T2'] });
   assert.deepEqual([r.added, r.removed], [1, 1]);
   assert.equal(ids()[0], 'N');
   g.setSortModel([]);
   const plain = ids();
-  g.applyTransaction({ update: [Object.assign({}, g.rowModel.getRowById('T3'), { PX: -5 })] });
+  g.applyChanges({ update: [Object.assign({}, g.rowModel.getRowById('T3'), { PX: -5 })] });
   assert.deepEqual(ids(), plain);                                         // no sort on PX: nothing moves
 });
 
@@ -103,9 +103,9 @@ test('budget: batching: many transactions within the wait are one refresh, a row
   const g = G.createGridModel({ columns: COLS, rows: rows, live: { asyncWaitMs: 5 } });
   g.setSortModel([{ colId: 'PX', sort: 'desc' }]);
   let refreshes = 0;
-  g.on('rowDataUpdated', () => refreshes++);
+  g.on('rowsChanged', () => refreshes++);
   const ps = [];
-  for (let i = 0; i < 2000; i++) { ps.push(g.applyTransactionAsync({ update: [Object.assign({}, rows[i % 500], { PX: 1e6 + i })] })); }
+  for (let i = 0; i < 2000; i++) { ps.push(g.queueChanges({ update: [Object.assign({}, rows[i % 500], { PX: 1e6 + i })] })); }
   const res = await Promise.all(ps);
   assert.equal(refreshes, 1);
   assert.equal(res[0].updated, 500);
@@ -116,7 +116,7 @@ test('budget: batching: many transactions within the wait are one refresh, a row
   for (let b = 0; b < 20; b++) {
     const upd = [];
     for (let i = 0; i < 500; i++) { upd.push(Object.assign({}, rows[(b * 500 + i * 37) % 20000], { PX: Math.random() * 1e6 })); }
-    g.applyTransactionAsync({ update: upd });
+    g.queueChanges({ update: upd });
     g.flushTransactions();
     n += upd.length;
   }
@@ -135,8 +135,8 @@ test('group figures follow updates: sums by difference, max from the members, no
   const fx = () => { for (let i = 0; i < g.rowCount(); i++) { const r = g.rowAt(i); if (r.kind === 'group' && r.value === 'FX') { return r; } } return null; };
   assert.equal(fx().aggregates.VAR, 7);
   const sum0 = fx().aggregates.PX;
-  g.applyTransaction({ update: [Object.assign({}, g.rowModel.getRowById('T1'), { PX: 1101, QTY: 99, VAR: 1 })] });
-  g.applyTransaction({ update: [Object.assign({}, g.rowModel.getRowById('T4'), { VAR: 2 })] });
+  g.applyChanges({ update: [Object.assign({}, g.rowModel.getRowById('T1'), { PX: 1101, QTY: 99, VAR: 1 })] });
+  g.applyChanges({ update: [Object.assign({}, g.rowModel.getRowById('T4'), { VAR: 2 })] });
   assert.equal(fx().aggregates.PX, sum0 + 1000);
   assert.equal(fx().aggregates.QTY, 99);
   await tick(30);
@@ -156,14 +156,14 @@ test('a local pivot follows updates by difference (the same figures as computing
   await g.setPivotMode(true);
   asked.length = 0;
   const a = g.answer;
-  g.applyTransaction({ update: [Object.assign({}, data[0], { PX: 5000, VAR: 50 }), Object.assign({}, data[1], { PX: 1 })] });
+  g.applyChanges({ update: [Object.assign({}, data[0], { PX: 5000, VAR: 50 }), Object.assign({}, data[1], { PX: 1 })] });
   assert.equal(g.answer, a);                                              // by difference: the same answer, changed in place
   const fresh = G.pivotLocal(g.rowModel.filteredRows(), { rows: ['DESK'], columns: ['CCY'], values: [{ measure: 'sum(PX)', as: 'PX' }] });
   Object.keys(fresh.cells).forEach((k) => assert.equal(a.cells[k].values.PX, fresh.cells[k].values.PX, k));
   await tick(30);
   assert.deepEqual(asked, [['VAR']]);
   assert.equal(a.cells['|'].values.VAR, g.rowModel.filteredRows().reduce((s, r) => s + r.VAR, 0));
-  g.applyTransaction({ update: [Object.assign({}, g.rowModel.getRowById('T2'), { DESK: 'FX' })] });
+  g.applyChanges({ update: [Object.assign({}, g.rowModel.getRowById('T2'), { DESK: 'FX' })] });
   assert.notEqual(g.answer, a);                                           // a row changed member: computed again
 });
 

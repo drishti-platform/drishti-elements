@@ -16,7 +16,7 @@ the static files served under a strict CSP, the per-worker browser only. Each ga
 
 * the playground (mode A, the default): every component of every library in the manifest drawn with no page error and a clean
   keyboard/ARIA smoke check, its code tabs written from the object it was given, its status line, its event log; options from the JSDoc
-  change the component and its code together; the grid in both themes and three densities; the AG Grid tab (planned) with its mapping;
+  change the component and its code together; the grid in both themes and three densities;
   the search; the address keeps the state;
 * the documentation page (mode B): every example of every component runs, "Open in playground", the API generated from the JSDoc, the
   accessibility contract with the keys, the changelog;
@@ -99,7 +99,7 @@ def run(browsers, body, address="", width=1500, height=1000, fetched=None):
 def test_the_playground_draws_every_component_with_clean_aria_and_its_code(browsers):
     async def body(pg):
         assert await pg.get_attribute(".gx", "data-mode") == "playground"                  # A is the default
-        demos = await pg.evaluate("() => window.__gallery.demos.map((d) => ({ id: d.id, library: d.library, kind: d.kind, ag: !!d.ag }))")
+        demos = await pg.evaluate("() => window.__gallery.demos.map((d) => ({ id: d.id, library: d.library, kind: d.kind }))")
         libs = await pg.evaluate("() => window.__gallery.cat.libraries.map((l) => l.name)")
         assert {d["library"] for d in demos} <= set(libs)                                  # a page belongs to a library of the manifest (the libraries without a page of their own are in the catalogue)
         assert len(demos) >= 20
@@ -116,14 +116,13 @@ def test_the_playground_draws_every_component_with_clean_aria_and_its_code(brows
             status = await pg.text_content(".gx-status")
             assert re.search(r"bundle [\d.]+ KB, [\d,]+ lines", status) and "tests: " in status and "no problems" in status, (d["id"], status)
             tabs = await pg.eval_on_selector_all(".gx-codebox [role=tab]", "els => els.map((e) => e.textContent)")
-            assert tabs[:3] == ["Web component", "JavaScript", "Sutra"], d["id"]
-            assert ("AG Grid adapter" in tabs) == d["ag"], d["id"]
+            assert tabs == ["Web component", "JavaScript", "Sutra"], d["id"]
             await pg.click(".gx-codebox [data-tab=js]")
             js = await pg.text_content("#gx-code-panel")
             assert "import {" in js or "Drishti.elements" in js, (d["id"], js[:200])
             tag = {"drishti-grid-view": "grid", "drishti-chart-core": "chart", "drishti-graph-core": "graph", "drishti-tree-core": "tree"}.get(d["library"])   # the custom element of the library
             tag = "drishti-" + tag if tag else None
-            tag = ".gx-ag-grid.dg" if d["id"] == "ag-adapter" else "drishti-spans" if d["id"] == "spans" else tag                       # the adapter draws into a plain element
+            tag = "drishti-spans" if d["id"] == "spans" else tag
             if tag and d["kind"] == "element":
                 assert await pg.locator(".gx-stage " + tag).count() >= 1, d["id"]
             if d["id"] == "graph-marks":                                                       # the host's path, mark and restricted label are drawn
@@ -188,37 +187,19 @@ def test_options_from_the_jsdoc_change_the_component_and_its_code_and_the_addres
     run(browsers, body, "#c=grid")
 
 
-def test_the_pivot_ag_grid_tab_sutra_and_live_feed(browsers):
+def test_the_pivot_sutra_tab_and_live_feed(browsers):
     async def body(pg):
-        await pg.click("[data-tab=ag]")
-        ag = await pg.text_content("#gx-code-panel")
-        assert "pivotMode: true" in ag and "rowGroup: true" in ag and "aggFunc: 'drishti:server" in ag and "createGridFromAgOptions(" in ag
-        assert "planned" not in ag
-        rows = await pg.locator(".gx-ag tbody tr").count()
-        assert rows == await pg.evaluate("window.__gallery.cat.agGrid.mapping.length") and rows >= 15
-        assert "The adapter's mapping" in await pg.text_content(".gx-ag summary")
-        assert await pg.locator(".gx-ag thead th").count() == 3                                   # the option, its state, drishti-grid's way
-        # the adapter's own demo: the pivot on the stage made from the AG-shaped options it prints
-        await pg.click(".gx-nav-item[data-c=ag-adapter]")
-        await audited(pg, "ag-adapter")
-        assert await pg.locator(".gx-stage .gx-ag-grid.dg .dg-side").count() == 1               # sideBar: the panel layout
-        assert "createGridFromAgOptions(" in await pg.text_content("#gx-code-panel")
-        assert await pg.evaluate("() => document.querySelector('.gx-ag-grid').agApi.isPivotMode()")
-        await pg.click(".gx-nav-item[data-c=pivot]")
-        await audited(pg, "pivot")
-        await pg.click("[data-tab=ag]")
-        await shot(pg, "drishti-gallery-pivot-ag.png")
+        await shot(pg, "drishti-gallery-pivot.png")
         await pg.click("[data-tab=sutra]")
         assert "kind: pivot" in await pg.text_content("#gx-code-panel")
-        await pg.click("[data-tab=ag]")
         await pg.keyboard.press("ArrowLeft")                                                # the tabs: one Tab stop, arrows inside
-        assert await pg.evaluate("document.activeElement.dataset.tab") == "sutra"
+        assert await pg.evaluate("document.activeElement.dataset.tab") == "js"
         # live: a manual feed's ticks flash and log
         await pg.click(".gx-nav-item[data-c=live]")
         await audited(pg, "live")
         await pg.click(".gx-stage [data-action=tick]")
         await pg.wait_for_function("() => document.querySelector('.gx-evlog').textContent.includes('feed.push')")
-        await pg.wait_for_function("() => document.querySelector('.gx-evlog').textContent.includes('rowDataUpdated')")
+        await pg.wait_for_function("() => document.querySelector('.gx-evlog').textContent.includes('rowsChanged')")
         # editing through the API: a focused editable cell set
         await pg.click(".gx-nav-item[data-c=editing]")
         await audited(pg, "editing")

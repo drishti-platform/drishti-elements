@@ -18,7 +18,7 @@
 
 Events in the page and across tabs: topics with wildcards, publish and subscribe, request and reply, streams as async iterators, typed topics and checked kinds, routes between the page and its tabs, the frame protocol, flow control into a grid, metrics, the trace and one clock for every timer
 
-Bundle `elements/drishti-events-core/drishti_events_core.js`, global `Drishti.elements.events_core`, declarations `elements/drishti-events-core/drishti-events-core.d.ts`; layer 2, stability stable, since 3.7.0, bundle 92,696 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-events-core/drishti_events_core.js`, global `Drishti.elements.events_core`, declarations `elements/drishti-events-core/drishti-events-core.d.ts`; layer 2, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 92,669 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -525,11 +525,11 @@ Returns `function(): void`: stops them.
 
 #### `Subscription.toGrid(grid, o)`
 
-Feeds a grid with backpressure: the flow ends in the grid's applyTransactionAsync with at most one batch in flight, everything that arrives meanwhile folded by row id (each message's data: a transaction, every row, or a data-changed notice).
+Feeds a grid with backpressure: the flow ends in the grid's queueChanges with at most one batch in flight, everything that arrives meanwhile folded by row id (each message's data: a transaction, every row, or a data-changed notice).
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `grid` | `Object` | a drishti-grid Grid or GridModel (anything with applyTransactionAsync) |
+| `grid` | `Object` | a drishti-grid Grid or GridModel (anything with queueChanges) |
 | `[o]` | `import('./drishti_flow.js').GridSinkOptions` | getRowId, maxInFlight, highWater, onStats |
 
 Returns `{sink: GridSink, stop: function(): void}`: stop: the grid hears no more.
@@ -880,7 +880,7 @@ A grid fed with backpressure: at most maxInFlight batches in the grid, everythin
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `target` | `{applyTransactionAsync: function(Object): Promise, setRows: function(Object[]): void, dataChanged: function(Object): void}` | a drishti-grid Grid or GridModel (or anything with those methods) |
+| `target` | `{queueChanges: function(Object): Promise, setRows: function(Object[]): void, dataChanged: function(Object): void}` | a drishti-grid Grid or GridModel (or anything with those methods) |
 | `[o]` | `GridSinkOptions` |  |
 
 #### `GridSink.push(msg)`
@@ -1302,7 +1302,7 @@ The options of a grid sink.
 | Name | Type | Meaning |
 |---|---|---|
 | `[getRowId]` | `function(Object): string` | default row.id |
-| `[maxInFlight=1]` | `number` | batches in the grid's applyTransactionAsync at once |
+| `[maxInFlight=1]` | `number` | batches in the grid's queueChanges at once |
 | `[highWater=10000]` | `number` | pending rows past which the sink says it is behind |
 | `[onStats]` | `function(Object): void` | the counts after each batch (received, applied, coalesced, batches, maxQueue, behind, pending) |
 

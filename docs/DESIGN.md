@@ -40,7 +40,7 @@ set) are libraries that load when a page asks for them.
 |---|---|
 | Foundation | the **kernel** (base path, element maker, events, theme tokens, dialogs and toasts, the Trusted Types policy for every HTML sink, the loader and the registry; it imports nothing), `values` (formats, parsing, the filter model, aggregation, restricted values, states, the as-of value), `visual` (tone and ramp colours, sparkline, Explain's drawing, the figure tile, the bullet bar), `keys`, `resize`, `app` (the shell, command line and palette, dock, as-of control, API client, route state, tour) and `icons` |
 | Inputs | `inputs-core` (the everyday controls and `Select`), `-dates`, `-forms`, `-filters`, `-code` (the code editor over the vendored CodeMirror), `-approval` |
-| Tables and grid | `tables` (a page's own tables without a grid), `grid-model` (the engine: columns, row models, pivot, selection, export; draws nothing, runs in Node and in a worker), `grid-view` (the look), `grid-columnar` and `grid-window` (row models for very large sets; the option `rowModel` picks the store, columnar by default for rows in the page, see USING "Where a grid's rows live"), `grid-ag` (the AG Grid-style adapter), `grid-live` (live sets) |
+| Tables and grid | `tables` (a page's own tables without a grid), `grid-model` (the engine: columns, row models, pivot, selection, export; draws nothing, runs in Node and in a worker), `grid-view` (the look), `grid-columnar` and `grid-window` (row models for very large sets; the option `rowModel` picks the store, columnar by default for rows in the page, see USING "Where a grid's rows live"), `grid-live` (live sets) |
 | Chart and maps | `chart-core`, `-kinds`, `-panels` (the painter's charts), `-vega`, `-report`, `maps` (projections, regions, the shape loader) and `chart-maps` |
 | Tree, graph | `tree-core`, `-grid`, `-spans`, `-sequence`, `-decomposition`; `graph-core`, `graph-table` |
 | Data, events | `data-core`, `data-rdp`; `events-core`, `-link`, `-inspector`, `-mock` |
@@ -270,12 +270,6 @@ and in the grid's status line. A restricted member in a pivot is one label, "Res
 streams, ticking cells, a record panel beside the grid and the person's tray. It decides nothing: rights, masks, versions and four eyes are the server's.
 `rdpLiveSet(source)` (drishti-data-rdp) gives it the snapshot, the keyed patches and the resync of a Data Protocol table from the one client below.
 
-**The AG Grid-style adapter.** `createGridFromAgOptions(el, gridOptions)` takes the option shapes of AG Grid Enterprise's row grouping, pivoting,
-server-side row model and tree data and builds a grid. Drishti Elements never uses AG Grid: no code, package, CSS or look; the adapter was written
-from AG Grid's public documentation of its option and API shapes only. Every option not taken in full is named once in the browser's console and by
-`reportUnsupported()`. The mapping's one home is the code (`AG_MAPPING` in `drishti_grid-ag-map.js`); the gallery's tab and
-the AG Grid section of [USING.md](USING.md#moving-an-ag-grid-application) are generated from it.
-
 **The Data Protocol client.** `rdpSource({base, table})` (drishti-data-rdp) is the one client of the Rachana Data Protocol v1 and a data source like the others:
 the grid's block request goes out as a query document (`toRdpFilter` writes the filter model as the protocol's filter tree, never text; sort, one level of
 grouping and offset windows are pushed down where the table's `can` says so, a table without offset is paged by its cursors), and the answer's rows come
@@ -408,7 +402,7 @@ Messages can arrive faster than a page can draw. Between arrival and the listene
 3. **Deliver** now, once per animation frame, or at most every `everyMs`, optionally as one array. A hidden tab has no animation frames: the
    pipeline then delivers on a one-second timer and keeps conflating, so memory stays bounded and the page is right when shown again.
 
-`subscription.toGrid(grid)` is this pipeline ending in `applyTransactionAsync`, with at most one batch in flight.
+`subscription.toGrid(grid)` is this pipeline ending in `queueChanges`, with at most one batch in flight.
 
 Toward the server: a subscription may ask the server to conflate before the wire (`conflate` in `sub`, where the server can), publishing
 pauses while the socket's `bufferedAmount` is above 1 MB, and a server that had to drop for a slow client says so with `gap`.
@@ -573,7 +567,7 @@ and when nothing failed: "Delivered at 10:42:07.118 to 2 listeners, 14 ms after 
 
 ### Browsers
 
-The current and previous major versions of Chrome, Edge, Firefox and Safari, desktop and mobile.
+Written for the current and previous major versions of Chrome, Edge, Firefox and Safari, desktop and mobile. Tested on Chromium; Firefox and Safari are tested from 5.1.
 
 | Needs | Without it |
 |---|---|
@@ -724,6 +718,8 @@ gallery's made-up sample data is the only place instruments and countries are na
 
 The painter (S1): `linkedPainter` is handed to a view as `options.linked`; the view calls `panel(frame, panel)` for each panel it draws and `gone(id)` when it leaves. `MarkPills` draws a panel's marks (`pillsOf` gives the pills; `drishti_linked.css` styles them with tokens, so every theme reads); the coordinator's `onMarks` feeds it from each answer.
 
+Data quality (S14): an answer's `marks.quality` = {state, warn, fail, notRun, held, runAt, holds: [{id, reason, placedBy, placedAt, rule}], issues, links: {issues, page}, columns, columnWords} is read as given (`qualityOf`). Two pills come first in the order: **Held** (tone danger) when `held` is true, else **N checks failed** (tone warn, N = fail + warn) when the state is warned or failed; each is a glyph and a word, never colour alone. Their popover (a bottom sheet on a phone) lists each hold's reason with who placed it and when, the counts in words and the links Open issues and Data quality (a web or page address only). `qualityDots(view, quality)` of drishti-grid-headings puts a dot on the headings of `columns`, named and titled by `columnWords[col]`. Every word goes through the words hook: `linked.quality.held`, `linked.quality.oneFailed`, `linked.quality.nFailed` ({n}), `linked.quality.counts` ({fail}, {warn}, {notRun}), `linked.quality.placed` ({who}, {when}), `linked.quality.someone`, `linked.quality.unknownTime`, `linked.quality.noReason`, `linked.quality.openIssues`, `linked.quality.page`, `grid.quality.column`.
+
 The brush and the chip strip (S2): `specOf(panel, interact)` reads what a panel can pick from its ViewModel data as given (a `range` of steps, a `rect` over two fields, or `items`); `BrushModel` holds the cursor and the selection and turns the keys into a context (`rangeContext`, `pickContext` or a box filter); `PanelBrush` draws it (an overlay over a chart drawing, the body of an element kind as the focus host; mouse, touch with a long press for a range, handles after a touch); `PanelState` is a panel's badge, its "re-asking…" state and "No rows match"; `ChipStrip` is the one fixed row of chips with undo and redo (the coordinator keeps the history). The mode of a chip is the Sutra's (`as`, `to`): the reader has no switch. The server's answer may carry `count` (rows left) and `highlighted` (labels of the panel's own marks); the page never adds a figure.
 
 **Three libraries, two lazy parts (S3).** The core `drishti-linked` stays headless plus the marks and the painter's shell; the brush (`drishti-linked-brush`: `specOf`, `BrushModel`, `PanelBrush`) and the chip strip with the badges (`drishti-linked-chips`: `ChipStrip`, `describeContext`, `PanelState`) are libraries of their own that register as `linked.part` `brush` and `chips`. The painter loads them (loader, or `options.parts` when the host holds them) only when a panel says `interact`, and reaches them by name; a part reaches the core only through its entry, and the core never imports a part. Each has its own budget and style sheet.
@@ -743,13 +739,15 @@ kind loaded from either finds its worker, its fixture and its shapes. **One vers
 headers, the loader's `ELEMENTS_VERSION`, the release tree's index, the catalogue and the reference are generated from it. Libraries reach each other through wide
 entries (the grid's exports about two hundred names), so an independent version per library would need a compatibility matrix across the whole set; in lockstep every
 combination a page can load was built and tested together, and the index's hashes say which libraries moved. A released version never changes; a fault is fixed by the
-next patch version.
+next patch version. Each library's manifest names a stability tier (`stable`, `preview`, `internal`); [POLICY.md](POLICY.md) says what each promises. The release also
+holds a minified form of every bundle and part with its source map (`build.py`'s `minify`, the vendored terser; never committed) and an npm-shaped tarball with an
+`exports` entry per library.
 
 ## 11. Documentation, the gallery and the checks
 
 - **The reference** ([API.md](API.md): the index, and a page per library under `api/`) and [LIBRARIES.md](LIBRARIES.md) are generated from the typed JSDoc and the manifests by
   `python3 tools/docs/elements_api.py`; a public symbol without a typed comment fails the check, and so does a stale file or a page no library owns. The same parse writes
-  the gallery's catalogue, the library table of the README, and the AG Grid option table and the old-to-new name table of USING.md. Each library's `.d.ts` is generated from the same JSDoc.
+  the gallery's catalogue, the library table of the README, and the old-to-new name table of USING.md. Each library's `.d.ts` is generated from the same JSDoc.
 - **The gallery** (`gallery/drishti_gallery.html`) shows every component live with its options, its events and the code to use it, in a playground and a
   documentation mode. It is static: it runs from the file system and needs no server; its stand-in data is made up. It ships in the release tree.
 - **The checks** (the gate): `python3 tools/elements/build.py --check`, `python3 tools/docs/elements_api.py --check`, `python3 tools/license_headers.py`,

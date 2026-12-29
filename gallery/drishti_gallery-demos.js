@@ -55,14 +55,14 @@
   const GRID_TYPES = ['GridViewOptions', 'GridOptions'];
   const GRID_SCALARS = ['layout', 'density', 'title', 'subtitle', 'label', 'pinTotals', 'checkboxes', 'phoneWidth', 'clientAggregation', 'rowSelection', 'blockSize'];
   const PIVOTS = {
-    'Desk, book × region, currency': { rows: ['DESK', 'BOOK'], columns: ['REGION', 'CCY'], values: [{ colId: 'MTM', aggFunc: 'sum' }, { colId: 'VAR', aggFunc: 'sum' }], filters: [{ colId: 'TRADER', filter: null }] },
-    'Desk × region': { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', aggFunc: 'sum' }, { colId: 'VAR', aggFunc: 'sum' }, { colId: 'ES', aggFunc: 'sum' }], filters: [] },
-    'Trader × currency': { rows: ['TRADER'], columns: ['CCY'], values: [{ colId: 'MTM', aggFunc: 'sum' }], filters: [] }
+    'Desk, book × region, currency': { rows: ['DESK', 'BOOK'], columns: ['REGION', 'CCY'], values: [{ colId: 'MTM', agg: 'sum' }, { colId: 'VAR', agg: 'sum' }], filters: [{ colId: 'TRADER', filter: null }] },
+    'Desk × region': { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', agg: 'sum' }, { colId: 'VAR', agg: 'sum' }, { colId: 'ES', agg: 'sum' }], filters: [] },
+    'Trader × currency': { rows: ['TRADER'], columns: ['CCY'], values: [{ colId: 'MTM', agg: 'sum' }], filters: [] }
   };
 
   /** The grid's options from the panel's values: the sample trades, the stand-in server's hooks, and every typed option set. */
   function gridBuild(values, ctx, extra) {
-    const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_ag, ctx.E.grid_live);
+    const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_live);
     const rows = ctx.memo('trades:' + values.rows, () => D.trades(+values.rows || 231));
     const explain = ctx.memo('explain:' + values.rows, () => D.gridExplain(G, rows));
     const o = Object.assign({ columns: D.COLUMNS }, extra && extra.datasource ? { datasource: extra.datasource } : { rows: rows },
@@ -76,7 +76,7 @@
   function gridSutra(values, pivot) {
     if (pivot) {
       return 'panels:\n  - id: risk\n    kind: pivot\n    title: Desk P&L and risk\n    rows: $.TRADES\n    by: [' + pivot.rows.join(', ') + ']\n    across: ' + (pivot.columns[0] || '') +
-        '\n    value: ' + pivot.values[0].colId + '\n    agg: ' + (pivot.values[0].aggFunc || 'sum') + '\n    fmt: compact\n    expand: 1\n# A Sutra pivot draws drishti-grid; its non-additive measures (VaR, ES) are the server\'s.';
+        '\n    value: ' + pivot.values[0].colId + '\n    agg: ' + (pivot.values[0].agg || 'sum') + '\n    fmt: compact\n    expand: 1\n# A Sutra pivot draws drishti-grid; its non-additive measures (VaR, ES) are the server\'s.';
     }
     return 'panels:\n  - id: trades\n    kind: table\n    title: ' + (values.title || 'Trades') + '\n    rows: $.TRADES\n    columns:\n' +
       '      - { label: Trade, bind: "@.ID", link: true }\n      - { label: Desk, bind: "@.DESK" }\n      - { label: Book, bind: "@.BOOK" }\n' +
@@ -86,7 +86,7 @@
   function gridDemo(spec) {
     return Object.assign({
       library: 'drishti-grid-view', kind: 'element', about: 'drishti_grid-view.js', types: GRID_TYPES, events: ['GRID_EVENTS', 'VIEW_EVENTS'],
-      keys: ['drishti_keyboard.js'], ag: true, functionKeys: true,
+      keys: ['drishti_keyboard.js'], functionKeys: true,
       mount: function (host, values, ctx) {
         const m = mountElement(host, this.build(values, ctx));
         if (this.after) { this.after(m.element, values, ctx); }
@@ -100,7 +100,7 @@
     extra: [{ name: 'rows', control: { kind: 'select', values: ['231', '2000', '20000'] }, desc: 'Sample trades in the page (synthetic).' }],
     values: { rows: '231', layout: 'wells', density: 'compact', title: 'Trades', subtitle: 'synthetic · as of 2026-11-06' },
     examples: [{ title: 'Trades, wells layout', values: {} }, { title: 'The terminal layout (VaR screens)', values: { layout: 'terminal', density: 'terminal' } },
-      { title: 'The side panel (apps moving from AG Grid)', values: { layout: 'panel', density: 'comfortable' } }],
+      { title: 'The side panel', values: { layout: 'panel', density: 'comfortable' } }],
     build: function (values, ctx) { return gridBuild(values, ctx); },
     sutra: (values) => gridSutra(values)
   }));
@@ -130,7 +130,7 @@
     examples: [{ title: 'Wells (the default)', values: {} }, { title: 'Terminal, as VaR screens open', values: { layout: 'terminal', density: 'terminal' } },
       { title: 'Side panel, desk × region', values: { layout: 'panel', wells: 'Desk × region' } }],
     build: function (values, ctx) {
-      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_ag, ctx.E.grid_live);
+      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_live);
       const rows = ctx.memo('trades:' + values.rows, () => D.trades(+values.rows || 231));
       const serverPivot = ctx.memo('pivot:' + values.rows, () => D.serverPivot(G, rows, 40));
       const pivot = PIVOTS[values.wells] || PIVOTS[Object.keys(PIVOTS)[0]];
@@ -142,45 +142,9 @@
   }));
 
   demos.push(gridDemo({
-    id: 'ag-adapter', title: 'AG Grid adapter', about: 'drishti_grid-ag.js', types: [], events: ['GRID_EVENTS'],
-    summary: 'A pivot made purely from AG Grid Enterprise-shaped options (columnDefs with rowGroup, pivot and aggFunc, pivotMode, the totals, sideBar) by createGridFromAgOptions: an application moves to drishti-grid by changing one call.',
-    extra: [{ name: 'wells', control: { kind: 'select', values: Object.keys(PIVOTS) }, desc: 'The rowGroup, pivot and aggFunc columns the options name.' },
-      { name: 'grandTotalRow', control: { kind: 'select', values: ['bottom', 'top', 'none'] }, desc: 'AG Grid\'s grandTotalRow.' },
-      { name: 'groupTotalRow', control: { kind: 'select', values: ['none', 'bottom'] }, desc: 'AG Grid\'s groupTotalRow (a total row below each open group).' },
-      { name: 'sideBar', control: { kind: 'select', values: ['true', 'false'] }, desc: 'AG Grid\'s sideBar: true gives the panel layout.' }],
-    values: { wells: Object.keys(PIVOTS)[1], grandTotalRow: 'bottom', groupTotalRow: 'none', sideBar: 'true' },
-    examples: [{ title: 'Desk × region, side bar', values: {} }, { title: 'Totals on top, footers below groups', values: { grandTotalRow: 'top', groupTotalRow: 'bottom' } },
-      { title: 'Without a side bar (the wells)', values: { sideBar: 'false', wells: Object.keys(PIVOTS)[0] } }],
-    agExtra: (values) => {
-      const x = { grandTotalRow: values.grandTotalRow === 'none' ? undefined : values.grandTotalRow, groupTotalRow: values.groupTotalRow === 'bottom' ? 'bottom' : undefined };
-      if (values.sideBar === 'false') { x.sideBar = undefined; }
-      return x;
-    },
-    build: function (values, ctx) {
-      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_ag, ctx.E.grid_live);
-      const rows = ctx.memo('trades:231', () => D.trades(231));
-      const serverPivot = ctx.memo('pivot:231', () => D.serverPivot(G, rows, 40));
-      return gridBuild({ rows: '231', layout: values.sideBar === 'false' ? 'wells' : 'panel', density: 'compact', title: 'Desk P&L and risk (from AG-shaped options)' }, ctx,
-        { options: { pivot: PIVOTS[values.wells] || PIVOTS['Desk × region'], serverPivot: serverPivot, rowSelection: 'multiple' }, names: new Map([[serverPivot, 'serverPivot']]) });
-    },
-    mount: function (host, values, ctx) {
-      const b = this.build(values, ctx), s = ctx.code.agShape(Object.assign({}, b.options, b.jsOptions), b.names, this.agExtra(values));
-      const el = ctx.h(host.ownerDocument, 'div', { cls: 'gx-ag-grid', attrs: { 'data-adapter': 'ag' } });
-      host.appendChild(el);
-      const api = ctx.E.grid_ag.createGridFromAgOptions(el, s.options);
-      api.addEventListener('cellClicked', (e) => ctx.log('onCellClicked', { value: e.value, column: e.column && e.column.colId, rowIndex: e.rowIndex }));
-      api.addEventListener('columnPivotChanged', () => ctx.log('onColumnPivotChanged', { pivot: api.getPivotColumns().map((c) => c.colId) }));
-      el.agApi = api;
-      return { target: el, element: el, api: api, ready: api.ready, destroy: () => { api.destroy(); el.remove(); } };
-    },
-    code: function (values, ctx) { const b = this.build(values, ctx); return { js: ctx.code.agOptions(Object.assign({}, b.options, b.jsOptions), b.names, this.agExtra(values)) }; },
-    sutra: () => null
-  }));
-
-  demos.push(gridDemo({
     id: 'layouts', title: 'Layouts × densities', summary: 'The three layouts (wells, panel, terminal) in the three densities (comfortable, compact, terminal): nine grids of one component.',
     types: [], extra: [{ name: 'mode', control: { kind: 'select', values: ['pivot', 'flat'] }, desc: 'Each grid as a pivot or flat rows.' }],
-    values: { mode: 'pivot' }, ag: false,
+    values: { mode: 'pivot' },
     examples: [{ title: 'Nine pivots', values: {} }, { title: 'Nine flat grids', values: { mode: 'flat' } }],
     build: function (values, ctx) {
       const b = gridBuild({ rows: '231', layout: 'wells', density: 'compact' }, ctx, values.mode === 'flat' ? null : { options: { pivot: PIVOTS['Desk × region'] } });
@@ -214,7 +178,7 @@
     values: { rows: '100000', delay: '40', layout: 'wells', density: 'compact', title: 'Every trade (server-side)', blockSize: 100 },
     examples: [{ title: '100,000 rows, a block at a time', values: {} }, { title: 'A slow server: the placeholders', values: { delay: '800', rows: '20000' } }],
     build: function (values, ctx) {
-      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_ag, ctx.E.grid_live);
+      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_live);
       const rows = ctx.memo('trades:' + values.rows, () => D.trades(+values.rows));
       const ds = ctx.memo('ds:' + values.rows + ':' + values.delay, () => G.memoryDatasource(rows, { delay: +values.delay }));
       return gridBuild(Object.assign({}, values, { rows: values.rows }), ctx, { datasource: ds, names: new Map([[ds, 'datasource']]) });
@@ -233,18 +197,18 @@
     values: { rows: '2000', delay: '250', layout: 'wells', density: 'compact', title: 'Bank › desk › book › trade (server-side tree)', blockSize: 100 },
     examples: [{ title: 'Bank, desks, books and trades', values: {} }, { title: 'A slow server: each level\'s placeholders', values: { delay: '800' } }],
     build: function (values, ctx) {
-      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_ag, ctx.E.grid_live);
+      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_live);
       const rows = ctx.memo('trades:' + values.rows, () => D.trades(+values.rows));
-      const ds = ctx.memo('tree-ds:' + values.rows + ':' + values.delay, () => G.memoryDatasource(rows, { delay: +values.delay, keyField: 'ID', getDataPath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] }));
+      const ds = ctx.memo('tree-ds:' + values.rows + ':' + values.delay, () => G.memoryDatasource(rows, { delay: +values.delay, keyField: 'ID', getTreePath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] }));
       const isGroup = (r) => r.treeGroup, key = (r) => r.treeKey;
-      return gridBuild(values, ctx, { datasource: ds, options: { treeData: true, groupDefaultExpanded: 1, isServerSideGroup: isGroup, getServerSideGroupKey: key, getRowId: (r, i, keys) => keys.concat([r.treeKey]).join('/') },
-        names: new Map([[ds, 'datasource'], [isGroup, 'isServerSideGroup'], [key, 'getServerSideGroupKey']]) });
+      return gridBuild(values, ctx, { datasource: ds, options: { treeData: true, openLevels: 1, hasChildren: isGroup, getTreeKey: key, getRowId: (r, i, keys) => keys.concat([r.treeKey]).join('/') },
+        names: new Map([[ds, 'datasource'], [isGroup, 'hasChildren'], [key, 'getTreeKey']]) });
     },
-    agNote: 'rowModelType serverSide with treeData, isServerSideGroup and getServerSideGroupKey',
+    agNote: 'rowModelType serverSide with treeData, hasChildren and getTreeKey',
     page: function (values, ctx) {
       return GAL.writePage(this.build(values, ctx), { rows: ctx.data.trades(+values.rows),
-        code: { datasource: 'datasource', isServerSideGroup: '(r) => r.treeGroup', getServerSideGroupKey: '(r) => r.treeKey', getRowId: "(r, i, keys) => keys.concat([r.treeKey]).join('/')" },
-        before: 'const datasource = Drishti.elements.grid_model.memoryDatasource(rows, { delay: ' + (+values.delay) + ", keyField: 'ID', getDataPath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] });" });
+        code: { datasource: 'datasource', hasChildren: '(r) => r.treeGroup', getTreeKey: '(r) => r.treeKey', getRowId: "(r, i, keys) => keys.concat([r.treeKey]).join('/')" },
+        before: 'const datasource = Drishti.elements.grid_model.memoryDatasource(rows, { delay: ' + (+values.delay) + ", keyField: 'ID', getTreePath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] });" });
     },
     sutra: () => null
   }));
@@ -256,7 +220,7 @@
     examples: [{ title: 'A manual feed', values: {} }],
     build: function (values, ctx) { return gridBuild(Object.assign({ rows: '231' }, values), ctx, { options: { live: { flashMs: 1200, serverDebounceMs: 60, asyncWaitMs: 50 } } }); },
     mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_ag, ctx.E.grid_live), feed = G.manualFeed();
+      const doc = host.ownerDocument, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_live), feed = G.manualFeed();
       const rows = ctx.memo('trades:231', () => ctx.data.trades(231)), rnd = ctx.data.random(5).rnd;
       let timer = 0;
       const tick = () => {
@@ -318,7 +282,7 @@
 
   demos.push(gridDemo({
     id: 'export', title: 'Export (CSV, Excel)', summary: 'CSV and a real .xlsx (values, outline levels, number formats) written in the browser by drishti-grid\'s own writer: no dependency.',
-    values: { layout: 'wells', density: 'compact', title: 'Export' }, ag: false,
+    values: { layout: 'wells', density: 'compact', title: 'Export' },
     examples: [{ title: 'Export a pivot', values: {} }],
     build: function (values, ctx) { return gridBuild(Object.assign({ rows: '231' }, values), ctx, { options: { pivot: PIVOTS['Desk × region'] } }); },
     mount: function (host, values, ctx) {
@@ -344,7 +308,7 @@
 
   /* ---------------- drishti-core: functions, each with a small page of its own ---------------- */
   function fnDemo(spec) {
-    return Object.assign({ library: 'drishti-kernel', kind: 'function', events: [], keys: [], ag: false, sutra: () => null }, spec);
+    return Object.assign({ library: 'drishti-kernel', kind: 'function', events: [], keys: [], sutra: () => null }, spec);
   }
   function table(doc, h, head, rows) {
     return h(doc, 'table', { cls: 'gx-table' }, [h(doc, 'thead', {}, [h(doc, 'tr', {}, head.map((x) => h(doc, 'th', { text: x, attrs: { scope: 'col' } })))]),

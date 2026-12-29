@@ -17,6 +17,63 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 5.0.0 (unreleased)
+
+- **More BI product names on the guard's list** (`config/names-not-used.txt`).
+A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
+
+- **Data quality on a linked page.** An answer's `marks.quality` gives two pills ahead of the others, Held and "N checks failed", with a popover
+  of the holds, the counts and the links to the issues and the data-quality page; `qualityDots` of drishti-grid-headings marks the columns concerned.
+  Words through the words hook; a gallery example (A linked page: Data quality).
+- **Twenty-two grid options, methods and events have clearer names; the earlier ones work and warn until 6.0.**
+  `agg`, `canGroup`, `canPivot`, `canAggregate`, `showWhen`, `fixedPlace`, `fixedPin`, `cellRules`, `rowRules`, `getTreePath`, `hasChildren`,
+  `getTreeKey`, `openLevels`, `alignWith`, `sidePanel`, `statusItems`, `filterRow`, `grandTotalAt`, `applyChanges`, `queueChanges`,
+  `rowsChanged` and `columnVisibilityChanged`. An earlier spelling still works, says so once per page in the browser console (the kernel's new
+  `deprecated()` channel), and loses to the new name where both are written. `cellRules` and `rowRules` are lists of `{when, class}`; a map in
+  the earlier form is converted. A saved grid state written by 4.x reads the same and is saved with the new names. The DOM events are sent
+  under both names until 6.0.0. The one table (`RENAMED` in drishti-grid-model) also drives `tools/elements/migrate.py --scan` (finding
+  `old-option`, counted by `--strict`), the `@deprecated` members of the `.d.ts` files, the "Earlier spellings" tables of `docs/USING.md`
+  and the new `docs/POLICY.md`, and a guard that keeps the earlier names out of the rest of the tree. The datasource request sends a group figure as
+  `valueCols: [{colId, agg}]`, with the earlier key beside it until 6.0.0; Elements' own datasource readers read `agg`.
+
+- **The grid's compatibility adapter and its migration guide are removed.** Applications use the grid's own options.
+  The library, its harness page, its gallery tab and code tab, its tests and its reference page are gone; `docs/USING.md` describes the grid's own
+  options only. A page that still loads the adapter's bundle gets a missing file: remove that script tag (nothing else on the page used it).
+
+- **The grid benchmark reports the grid's own figures only.** `tools/bench/grid_bench.py` and the benchmark page measure Elements alone;
+  `docs/BENCHMARK.md` keeps the method, the machine and every run of Elements, with no comparison column.
+
+- **The release tree carries its third-party notices.** `THIRD-PARTY-NOTICES.txt` at the root of the release tree lists every vendored library
+  with its version and licence, followed by the licence, notice and change texts. It is generated from `vendor/VENDOR.md`, and the
+  distribution stops when a vendored folder has no entry there. The two changed engine files (ECharts, ECharts GL) say at their top that
+  they were changed and where the changes are described.
+
+- **A written upgrade promise, and a stability tier on every library.** `docs/POLICY.md` says what may change in which release (at most one major
+  a year, two minor releases of deprecation before a removal, 12 months of fixes on the previous major), how a name is deprecated and what is
+  supported; `SECURITY.md` says how to report a problem and how vendored engines get security updates. Each library's manifest says `stable`,
+  `preview` or `internal`, shown in the reference, in `LIBRARIES.md` and in `drishti-elements.json`. Tested on Chromium; Firefox and Safari are
+  tested from 5.1.
+
+- **Minified bundles with source maps.** The release tree holds `drishti_<name>.min.js` and its map beside every bundle, about a third smaller;
+  `pack --min` packs them, and `configure({ minified: true })` makes the loader fetch them. Each has a byte budget. The minifier (terser) is
+  vendored under `tools/vendor/terser`, so the bytes do not depend on the machine.
+
+- **Install from a file as a package.** The release zip holds `drishti-elements-<version>.tgz`: `npm install ./drishti-elements-<version>.tgz`
+  gives `@drishti/elements` with an export per library. Nothing is published to a registry.
+
+- **The TypeScript declarations compile under `strict`.** A type that cannot be written as a declaration now stops the release, where it was
+  silently `any` before. Corrected: optional parameters before required ones, self-referring and duplicate declarations, generic message and
+  topic types, and `GridViewOptions`, which now includes every option of `GridOptions` (`columns`, `rows`, `getRowId`).
+
+- **Descriptions name the thing, not another company's product.** Comments and descriptions that compared a part with another product
+  (the trading-terminal theme, the field list, the "(Blank)" member, the panes beside the grid) now describe what the part does. A
+  guard test fails on any product name listed in `config/names-not-used.txt`; released changelog sections keep their words, and the
+  gallery's changelog tab leaves out a released entry that holds such a name.
+
+- **Every library imports without a browser.** Each entry module and part imports under Node with no window and no document, so a
+  server-side render, a bundler or a test runner may import Elements; a test keeps it so. `docs/USING.md` says what still needs the page.
+- **The web-component contract.** `docs/WEB_COMPONENTS.md` states, for each of the 39 custom elements, the attributes it watches and reads, its properties, methods and events, its shadow root, slots, `::part` names and form association. It is generated from the code (`tools/elements/custom_elements.py`), and the release tree and the packs carry the same list as `custom-elements.json` (a Custom Elements Manifest, schema 2.1.0).
+
 ## 4.2.1 (unreleased)
 
 - **Smaller bundles.** A bundle names each export and each imported module once, and the report charts' notes are no longer carried in the

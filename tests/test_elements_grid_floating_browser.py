@@ -9,7 +9,7 @@ pytestmark = pytest.mark.spread
 
 MOUNT = """() => {
   const el = document.createElement('drishti-grid'); el.id = 'fl'; el.style.height = '320px'; el.style.width = '900px'; document.body.prepend(el);
-  el.options = { layout: 'wells', density: 'compact', floatingFilters: true, getRowId: (r) => r.ID, columns: [{ field: 'ID' }, { field: 'QTY', type: 'number' }, { field: 'DESK' }],
+  el.options = { layout: 'wells', density: 'compact', filterRow: true, getRowId: (r) => r.ID, columns: [{ field: 'ID' }, { field: 'QTY', type: 'number' }, { field: 'DESK' }],
     rows: Array.from({ length: 12 }, (_, i) => ({ ID: 'R' + i, QTY: i, DESK: i % 2 ? 'FX' : 'RATES' })) };
   return true;
 }"""

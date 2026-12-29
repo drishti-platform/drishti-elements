@@ -10,12 +10,13 @@
     "css/drishti_states.css"
   ],
   "budget": {
-    "js": 66000,
+    "js": 66000, "min": 43000,
     "css": {
       "drishti_states.css": 6000,
       "drishti_chips.css": 5000
     }
   },
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "indexOrder": 0,
   "since": "3.7.0"

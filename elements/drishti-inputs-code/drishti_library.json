@@ -2,6 +2,7 @@
   "name": "drishti-inputs-code",
   "title": "The code editor over the vendored CodeMirror (modes, completion, lint, diff) and a page's code areas made editors",
   "summary": "The code editor and diff over CodeMirror",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",
@@ -18,7 +19,7 @@
     "drishti-code-diff"
   ],
   "budget": {
-    "js": 54000
+    "js": 54000, "min": 34000
   },
   "indexOrder": 1,
   "provides": {

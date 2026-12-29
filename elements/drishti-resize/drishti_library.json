@@ -9,8 +9,9 @@
     "css/drishti_resize.css"
   ],
   "budget": {
-    "js": 20000
+    "js": 20000, "min": 13000
   },
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "indexOrder": 0,
   "since": "3.7.0"

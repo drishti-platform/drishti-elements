@@ -35,7 +35,7 @@
 
   demos.push({
     id: 'view', library: 'drishti-views-core', kind: 'function', title: 'A view from a ViewModel', about: 'drishti_views-paint.js', types: ['PaintOptions'],
-    events: ['ready', 'error', 'issues', 'link', 'key', 'patch'], keys: [], ag: false, sutra: () => null,
+    events: ['ready', 'error', 'issues', 'link', 'key', 'patch'], keys: [], sutra: () => null,
     summary: 'paint(el, viewModel) draws a whole screen a server describes as JSON: the title line, the strip of figures, how fresh it is, the function keys and every panel in its place and state. Frames of the live stream patch it in one animation frame.',
     extra: [{ name: 'density', control: { kind: 'select', values: ['comfortable', 'compact', 'terminal'] }, desc: 'The density of the view.' },
       { name: 'stale', control: { kind: 'switch' }, desc: 'The source is older than its threshold.' }],
@@ -59,7 +59,7 @@
   };
   demos.push({
     id: 'inert', library: 'drishti-views-core', kind: 'function', title: 'Inert content (untrusted words)', about: 'drishti_views-inert.js', types: ['InertOptions'],
-    events: [], keys: [], ag: false, sutra: () => null,
+    events: [], keys: [], sutra: () => null,
     summary: 'Words from a source nobody here trusts (an AI answer, a comment, a news body, streamed output) drawn so that nothing in them can act: no script, no handler, no image load, no link to follow. A link is its words and its target as text, an image a placeholder, a bidi or zero-width character a visible token, and a length cap says what it left out.',
     extra: [{ name: 'content', control: { kind: 'select', values: ['answer', 'markup', 'bidi', 'long'] }, desc: 'The untrusted words.' },
       { name: 'markup', control: { kind: 'select', values: ['basic', 'plain'] }, desc: 'basic: headings, lists, emphasis, code; plain: the words as they are.' },
@@ -89,7 +89,7 @@
     keys: [], provenance: Object.assign({}, prov), timings: {} });
   demos.push({
     id: 'historical', library: 'drishti-views-core', kind: 'function', title: 'A past view (as of)', about: 'drishti_views-historical.js', types: [],
-    events: [], keys: [], ag: false, sutra: () => null,
+    events: [], keys: [], sutra: () => null,
     summary: 'A view that follows an as-of control: the value of the past marks it (a line in the banner, the class dv-historical), its buttons and form submits are disabled when the past is read only, and a trigger that would write is refused with a blocked event. Notices on a panel are one status line.',
     extra: [{ name: 'past', control: { kind: 'switch' }, desc: 'The as-of value is a past date (live: off).' }],
     values: { past: true },
@@ -115,7 +115,7 @@
   });
   demos.push({
     id: 'bulk', library: 'drishti-views-kinds', kind: 'function', title: 'Select several rows (bulk actions)', about: 'drishti_views-tables.js', types: [],
-    events: [], keys: [], ag: false, sutra: () => null,
+    events: [], keys: [], sutra: () => null,
     summary: 'A panel with select: multi (a table, a grid or a live table) gets a checkbox column, a "select all loaded" box and a bulk bar that counts the rows selected and lists the actions marked bulk. Running one sends the selected keys once, after one confirm; the host decides what it does. A past view shows no checkboxes.',
     extra: [{ name: 'past', control: { kind: 'switch' }, desc: 'The as-of value is a past date: no checkboxes, no bar.' }],
     values: { past: false },
@@ -141,7 +141,7 @@
   ];
   const THREAD_STATES = { open: { label: 'Open', tone: 'accent', glyph: '●' }, hold: { label: 'On hold', tone: 'warn', glyph: '⏸' }, done: { label: 'Done', tone: 'ok', glyph: '✓' } };
   demos.push({
-    id: 'threads', library: 'drishti-views-core', kind: 'function', title: 'Threads (a discussion)', about: 'drishti_threads-view.js', types: ['ThreadsOptions', 'ThreadMessage'], events: ['THREADS_EVENTS'], keys: [], ag: false, sutra: () => null,
+    id: 'threads', library: 'drishti-views-core', kind: 'function', title: 'Threads (a discussion)', about: 'drishti_threads-view.js', types: ['ThreadsOptions', 'ThreadMessage'], events: ['THREADS_EVENTS'], keys: [], sutra: () => null,
     summary: 'Messages grouped by thread, in order, each body drawn by the inert renderer (nothing in it can act). A thread opens and closes; the count is the host\'s when given, else the messages held and the word "loaded". A message being written (a streamed answer) says "Draft", is never in a live region and is announced "is writing" at most every five seconds. A restricted author or body is the one restricted chip; the table below lists every message. The component posts nothing: a composer is the host\'s own element in a slot.',
     extra: [{ name: 'density', control: { kind: 'select', values: ['comfortable', 'compact', 'terminal'] }, desc: 'Row height and type size.' },
       { name: 'open', control: { kind: 'select', values: ['all', 'last'] }, desc: 'Which threads are open at the start.' },
@@ -174,7 +174,7 @@
     ['c5', 'Publish the report', 'done', 'rates', 'P2', 2], ['c6', 'Restricted item', 'todo', 'risk', 'P1', 8], ['c7', 'Old ticket', 'parked', 'rates', 'P3', 1]]
     .map((r) => ({ id: r[0], title: r[1], status: r[2], team: r[3], prio: r[4], pts: r[5] }));
   demos.push({
-    id: 'board', library: 'drishti-views-core', kind: 'function', title: 'Board (cards in columns)', about: 'drishti_board-view.js', types: ['BoardOptions', 'BoardColumns'], events: ['BOARD_EVENTS'], keys: [], ag: false, sutra: () => null,
+    id: 'board', library: 'drishti-views-core', kind: 'function', title: 'Board (cards in columns)', about: 'drishti_board-view.js', types: ['BoardOptions', 'BoardColumns'], events: ['BOARD_EVENTS'], keys: [], sutra: () => null,
     summary: 'Cards in columns, optionally in lanes, each column a scroll window (10,000 cards are a dozen nodes). A header count is the host\'s when it gave one; a value that is not a listed column goes to "Other". The board changes nothing itself: a move (M, the arrows, Enter, or a drag) raises `move` and the card stays until the host\'s transaction. A restricted title is the one restricted chip; the table below lists every card.',
     extra: [{ name: 'density', control: { kind: 'select', values: ['comfortable', 'compact', 'terminal'] }, desc: 'Card height and type size.' },
       { name: 'lanes', control: { kind: 'switch' }, desc: 'Horizontal bands by team.' },
@@ -220,7 +220,7 @@
   };
   demos.push({
     id: 'field-parameters', library: 'drishti-views-core', kind: 'function', title: 'Field parameters (the page parameter bar)', about: 'drishti_views-controls.js', types: [],
-    events: ['ready', 'control-change', 'bound'], keys: [], ag: false, sutra: () => null,
+    events: ['ready', 'control-change', 'bound'], keys: [], sutra: () => null,
     summary: 'A field parameter is a page control whose choice names the field or measure a visual draws. The bar is the page\'s controls row (Measure, Axis, Sort); one pick asks the host\'s bind, the answer writes the chosen field into the chart\'s and the table\'s data, and both are drawn again while the rest of the page stays. On a phone the bar wraps.',
     extra: [{ name: 'measure', control: { kind: 'select', values: ['PnL', 'Delta', 'VaR'] }, desc: 'The measure the chart and the table draw first.' },
       { name: 'axis', control: { kind: 'select', values: ['desk', 'region', 'ccy'] }, desc: 'The field of the axis.' }],

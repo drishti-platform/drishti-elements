@@ -2,6 +2,7 @@
   "name": "drishti-data-core",
   "title": "Data: one data-source contract (in memory, REST pages, server-side rows, Arrow, live: any feed, a drishti-events subscription among them), the Arrow client with rows as views over the columns, the compute kernels and the data worker",
   "summary": "One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",
@@ -16,7 +17,7 @@
   ],
   "indexOrder": 5,
   "budget": {
-    "js": 66000
+    "js": 66000, "min": 39000
   },
   "since": "3.7.0"
 }

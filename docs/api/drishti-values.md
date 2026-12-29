@@ -18,7 +18,7 @@
 
 Values and their meaning: the server's number and date formats, business dates, parsing typed numbers, the CSV writer, the filter and sort model, chips for list attributes, aggregation functions, restricted values and their notices, component states, and the as-of value
 
-Bundle `elements/drishti-values/drishti_values.js`, global `Drishti.elements.values`, declarations `elements/drishti-values/drishti-values.d.ts`; layer 1, stability stable, since 3.7.0, bundle 63,390 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-values/drishti_values.js`, global `Drishti.elements.values`, declarations `elements/drishti-values/drishti-values.d.ts`; layer 1, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 63,390 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -662,7 +662,7 @@ Returns `?AggFunc`.
 
 ### `registerAggFunc(name, fn, o)`
 
-Registers a host's own aggregation for client-side rows (the AG Grid-style adapter's aggFuncs): it is given every member's value of a cell or total and answers the figure; the state is the list of values, so a total is still made from its own members, never from other cells' figures. A built-in name cannot be replaced. The name must be a plain word (it goes into a measure's text, name(FIELD)).
+Registers a host's own aggregation for client-side rows (a named aggregation a column asks for): it is given every member's value of a cell or total and answers the figure; the state is the list of values, so a total is still made from its own members, never from other cells' figures. A built-in name cannot be replaced. The name must be a plain word (it goes into a measure's text, name(FIELD)).
 
 | Parameter | Type | Meaning |
 |---|---|---|

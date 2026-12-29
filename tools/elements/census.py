@@ -204,7 +204,6 @@ def router(root: Path):
 H = "/elements/"
 R_HARNESS = "() => window.__harness && window.__harness.ready"
 R_GRID = "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && !document.querySelector('.dg-pending')"
-R_AG = "() => window.__ag && window.__ag.ready && document.querySelector('.dg-row') && !document.querySelector('.dg-pending')"
 R_SHELL = "() => window.__shell && window.__shell.ready"
 LEFT_OUT["harness:events:ticker"] = "frames on a clock"
 LEFT_OUT["harness:events:hub"] = "needs a feed address"
@@ -239,8 +238,6 @@ def harness_pages() -> list[tuple[str, str, str, int]]:
     add("grid", "grid", "drishti_harness.html", "mode=grid", R_GRID)
     add("grid", "server", "drishti_harness.html", "mode=server&delay=0", R_GRID)
     add("grid", "matrix", "drishti_harness.html", "matrix=1", R_GRID)
-    for m in ("pivot", "server", "tree", "server-tree"):
-        add("grid", f"ag-{m}", "drishti_ag-harness.html", f"mode={m}", R_AG)
     add("inputs", "default", "drishti_harness.html", "", "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && document.querySelector('#hx-code .CodeMirror')")
     add("inputs", "four-eyes", "drishti_harness.html", "fourEyes=1", "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && document.querySelector('#hx-code .CodeMirror')")
     add("inputs", "light-compact", "drishti_harness.html", "theme=light&density=compact", "() => window.__harness && window.__harness.ready && document.querySelector('.dg-row') && document.querySelector('#hx-code .CodeMirror')")
@@ -274,6 +271,12 @@ HOLD_TICKERS_JS = ("(() => { const set = window.setInterval; window.setInterval 
 """A page is read in its first state: a ticker of a second or slower (the live demos' patches, a clock) is held, so that the figure read does not
 depend on how many seconds a slow machine took to settle (the recorded 3.6.0 pages were read before the first tick; a record that depends on the
 race is no record)."""
+
+
+DEPRECATIONS_JS = """() => { const k = window.Drishti && window.Drishti.elements && window.Drishti.elements.kernel;
+  return k && typeof k.deprecations === 'function' ? k.deprecations().map((d) => (d && d.name) || String(d)) : []; }"""
+"""The earlier spellings (RENAMED of drishti-grid-model) the page used: the gallery and the harness pages use the new names only, so a page
+that ends with one is a finding of its own, beside the drawing."""
 
 
 async def stable(frame, args: dict, agree: int = 2, tries: int = 14) -> dict:
@@ -311,6 +314,12 @@ async def read(page, root: Path, label: str, into: dict, agree: int = 2) -> None
                 (DUMP / (re.sub(r"[^\w.-]+", "_", key) + "." + part)).write_text(sig[part] + "\n", encoding="utf-8")
         into[key] = {"nodes": sig["nodes"], "dom": sha(sig["dom"]), "style": sha(sig["style"]), "box": sha(sig["box"]),
                      "tags": dict(sorted(sig["tags"].items())), "classes": dict(sorted(sig["classes"].items()))}
+        try:
+            used = await fr.evaluate(DEPRECATIONS_JS)
+        except Exception:                                          # noqa: BLE001 - a frame gone after its read: nothing to say
+            used = []
+        if used:
+            into[key]["deprecations"] = sorted(set(used))
 
 
 async def draw_harness(browsers, root: Path, spec, into: dict) -> None:
@@ -424,6 +433,8 @@ def compare(then: dict, now: dict, only: str = "") -> list[str]:
         if g is None:
             problems.append(f"{k}: not drawn")
             continue
+        if g.get("deprecations"):
+            problems.append(f"{k}: the page used earlier spellings {g['deprecations']} (write the new names)")
         if "error" in g or "error" in w or g.get("page_errors") != w.get("page_errors"):
             if g != w:
                 problems.append(f"{k}: {g.get('error') or g.get('page_errors')} against {w.get('error') or w.get('page_errors')}")

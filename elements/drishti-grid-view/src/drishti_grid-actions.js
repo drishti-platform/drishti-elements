@@ -150,7 +150,7 @@ export function openColumnMenu(v, c, anchor) {
   const piv = m.pivotMode, vi = piv ? valueIndex(v, col.measure) : -1;
   const aggs = piv ? (vi >= 0 ? v.activeWells().funcs() : null) : v.grouped() && col.type === 'number' ? VALUE_FUNCS.map((f) => ({ name: f, label: aggFunc(f).label })) : null;
   const items = columnMenuItems({ header: col.headerPath ? col.headerPath.filter(Boolean).join(' · ') : col.header, pivot: piv, sort: v.sortOf({ col: col }),
-    numeric: col.type === 'number', additive: col.additive, aggs: aggs, aggFunc: piv ? (vi >= 0 ? v.activeWells().state.values[vi].aggFunc : null) : col.aggFunc,
+    numeric: col.type === 'number', additive: col.additive, aggs: aggs, agg: piv ? (vi >= 0 ? v.activeWells().state.values[vi].agg : null) : col.agg,
     pinned: col.pinned, pinTotals: v.ui.pinTotals, explain: !!v.o.explain, rowHeader: !!col.rowHeader, list: col.type === 'list' });
   if (piv && col.additive === false) { items.forEach((it) => { if (it.id === 'agg:server') { it.label = col.measure; } }); }
   (v.menuHooks || []).forEach((f) => f('column', { column: col.id, header: col.header }, items));      // the host's items and a part's (E35)
@@ -209,7 +209,7 @@ function columnAction(v, c, id, val, anchor) {
   if (id.indexOf('agg:') === 0) {
     const f = id.slice(4);
     if (piv) { const r = v.activeWells().setAggregation(valueIndex(v, col.measure), f); if (!r.ok) { v.say(r.why); } else { v.wellsChanged(col.measure + ': ' + v.activeWells().funcLabel(f)); } return; }
-    col.aggFunc = f;
+    col.agg = f;
     m.setRowGroups(m.rowModel.groupBy ? m.rowModel.groupBy.slice() : []);
     return;
   }
@@ -217,7 +217,7 @@ function columnAction(v, c, id, val, anchor) {
   if (id === 'show-all') { if (piv) { v.ui.hidden.clear(); v.refresh(); } else { m.columns.all().forEach((x) => { if (x.hidden) { m.columns.setVisible(x.id, true); } }); } return; }
   if (id === 'autosize') { v.autosize(c); return; }
   if (id === 'autosize-all') { v.autosize(-1); return; }
-  if (id === 'pin-left' || id === 'pin-right' || id === 'unpin') { if (col.lockPinned || col.lockPosition) { v.say(col.header + ' stays ' + (col.pinned ? 'pinned ' + col.pinned : 'unpinned')); return; } m.columns.pin(col.id, id === 'unpin' ? null : id === 'pin-left' ? 'left' : 'right'); return; }
+  if (id === 'pin-left' || id === 'pin-right' || id === 'unpin') { if (col.fixedPin || col.fixedPlace) { v.say(col.header + ' stays ' + (col.pinned ? 'pinned ' + col.pinned : 'unpinned')); return; } m.columns.pin(col.id, id === 'unpin' ? null : id === 'pin-left' ? 'left' : 'right'); return; }
   if (id === 'pin-totals') { runAction(v, 'pin-totals'); return; }
   if (id === 'explain-column') {
     let r = 0;
@@ -278,7 +278,7 @@ function groupField(v, col) {
   const m = v.model;
   if (m.pivotMode) { const cols = v.activeWells().state.columns; return cols.length ? v.headerOf(cols[cols.length - 1]) : null; }
   const groups = m.rowModel.groupBy || m.rowModel.rowGroupCols || [];
-  return col.enableRowGroup && groups.indexOf(col.id) < 0 ? col.header : null;
+  return col.canGroup && groups.indexOf(col.id) < 0 ? col.header : null;
 }
 
 /**
@@ -375,7 +375,7 @@ export function runAction(v, id, at) {
     case 'group': {
       if (m.pivotMode) { const w = v.activeWells(), cs = w.state.columns; if (cs.length) { const d = cs[cs.length - 1]; w.drop(d, 'rows'); v.wellsChanged('Rows grouped by ' + v.headerOf(d)); } return null; }
       if (col && col.restricted) { m.refuse('group', col); return null; }
-      if (col && col.enableRowGroup) { const g = (m.rowModel.groupBy || []).concat([col.id]); m.setRowGroups(g); v.say('Rows grouped by ' + col.header); }
+      if (col && col.canGroup) { const g = (m.rowModel.groupBy || []).concat([col.id]); m.setRowGroups(g); v.say('Rows grouped by ' + col.header); }
       return null;
     }
     case 'pin-totals': v.ui.pinTotals = !v.ui.pinTotals; v.refresh(); return v.say((v.ui.pinTotals ? 'Totals pinned' : 'Totals unpinned'));
@@ -389,9 +389,9 @@ export function runAction(v, id, at) {
     case 'toggle-pivot': {
       const w = m.wells;
       if (!m.pivotMode && !w.state.values.length && !w.state.rows.length) {
-        const all = m.columns.all(), dim = all.find((c) => c.enableRowGroup), val = all.find((c) => c.enableValue);
+        const all = m.columns.all(), dim = all.find((c) => c.canGroup), val = all.find((c) => c.canAggregate);
         if (dim) { w.state.rows.push(dim.id); }
-        if (val) { w.state.values.push({ colId: val.id, aggFunc: val.aggFunc || 'sum' }); }
+        if (val) { w.state.values.push({ colId: val.id, agg: val.agg || 'sum' }); }
       }
       return v.setPivotMode(!m.pivotMode);
     }

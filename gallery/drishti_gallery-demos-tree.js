@@ -88,7 +88,7 @@
 
   function treeDemo(spec) {
     return Object.assign({
-      library: 'drishti-tree-core', kind: 'element', about: 'drishti_tree-view.js', types: ['TreeOptions'], events: ['TREE_EVENTS'], keys: ['drishti_tree-io.js'], ag: false,
+      library: 'drishti-tree-core', kind: 'element', about: 'drishti_tree-view.js', types: ['TreeOptions'], events: ['TREE_EVENTS'], keys: ['drishti_tree-io.js'],
       mount: function (host, values, ctx) { return mountTree(host, this.build(values, ctx)); },
       sutra: () => null
     }, spec);

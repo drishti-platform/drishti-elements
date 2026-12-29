@@ -2,6 +2,7 @@
   "name": "drishti-tree-spans",
   "title": "Spans: a trace, a Gantt chart and a timeline of one shared time axis",
   "summary": "Spans: a trace, a Gantt chart and a timeline of one shared time axis",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",
@@ -16,7 +17,7 @@
     "drishti-spans"
   ],
   "budget": {
-    "js": 40000
+    "js": 40000, "min": 28000
   },
   "indexOrder": 3,
   "since": "3.7.0"

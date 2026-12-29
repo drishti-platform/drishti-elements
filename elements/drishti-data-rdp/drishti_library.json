@@ -2,6 +2,7 @@
   "name": "drishti-data-rdp",
   "title": "The Drishti Data Protocol client: a grid's rows from a server that speaks it (pages, filters, sorts, Arrow or NDJSON, a followed change feed), the graph and live-set helpers, and the wire",
   "summary": "The Data Protocol client: rdpSource and its wire",
+  "stability": "preview",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",
@@ -11,7 +12,7 @@
   "css": [],
   "indexOrder": 5,
   "budget": {
-    "js": 53000
+    "js": 53000, "min": 33000
   },
   "since": "3.7.0"
 }

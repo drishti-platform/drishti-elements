@@ -60,8 +60,8 @@ html, body { margin: 0; background: var(--d-bg); color: var(--d-ink); font: 13px
 .gx-prose code { background: var(--d-surface-2); padding: 0 3px; border-radius: var(--d-radius-3); }
 
 .gx-stage { border: 1px solid var(--d-border); border-radius: var(--d-radius-10); background: var(--d-surface); padding: 10px; min-height: 120px; }
-.gx-stage drishti-grid, .gx-stage .gx-ag-grid { display: block; height: 470px; }
-.gx-stage-ex drishti-grid, .gx-stage-ex .gx-ag-grid { height: 440px; }
+.gx-stage drishti-grid { display: block; height: 470px; }
+.gx-stage-ex drishti-grid { height: 440px; }
 .gx-matrix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .gx-matrix-cell h3 { margin: 0 0 4px; font-size: 12px; color: var(--d-muted); font-weight: 600; }
 .gx-matrix-cell drishti-grid { height: 300px; }
@@ -86,9 +86,6 @@ html, body { margin: 0; background: var(--d-bg); color: var(--d-ink); font: 13px
 .gx-tab { border-bottom: 2px solid transparent; padding: 7px 12px; }
 .gx-tab[aria-selected="true"] { color: var(--d-accent); border-bottom-color: var(--d-accent); }
 .gx-code { margin: 0; padding: 12px 14px; overflow: auto; max-height: 380px; font-size: 12px; line-height: 1.5; white-space: pre; color: var(--d-ink); background: var(--d-bg-2); }
-.gx-code-extra:empty { display: none; }
-.gx-code-extra { padding: 0 14px 10px; }
-.gx-ag summary { cursor: pointer; color: var(--d-warn); padding: 6px 0; }
 .gx-status { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 12px; color: var(--d-muted); }
 .gx-status b { color: var(--d-ink); }
 

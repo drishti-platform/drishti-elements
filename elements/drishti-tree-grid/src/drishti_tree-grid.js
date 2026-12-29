@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The tree grid (the default mode): the hierarchy drawn by drishti-grid's own tree data (treeData and getDataPath: the grid's
+/* The tree grid (the default mode): the hierarchy drawn by drishti-grid's own tree data (treeData and getTreePath: the grid's
    treegrid roles, open and close, keys, virtual rows, sorting within siblings), not a second tree grid. Every node is a row of its
    own, so the grid shows each node's figures as the hierarchy model holds them (an additive roll-up, or a non-additive figure the host
    gave) and never aggregates (clientAggregation off); a non-additive figure still waiting shows "…". The columns: the node, one per
@@ -89,7 +89,7 @@ export class TreeGrid {
     (hk.columns || []).forEach((c) => cols.push(waitless(Object.assign({}, c))));
     if (hk.widths) { cols.forEach((c) => { const w = hk.widths[c.id || c.field]; if (w > 0) { c.width = w; } }); }
     this.grid = new Grid(host, {
-      columns: cols, rows: this.data.rows, treeData: true, getDataPath: (r) => r.__keys, getRowId: (r) => (r.__wait ? WAIT + r.__wait : r.__id), clientAggregation: false,
+      columns: cols, rows: this.data.rows, treeData: true, getTreePath: (r) => r.__keys, getRowId: (r) => (r.__wait ? WAIT + r.__wait : r.__id), clientAggregation: false,
       layout: o.gridLayout || 'wells', density: tree.density, chrome: false, checkboxes: false, rowSelection: 'single', label: o.label || o.title || 'Hierarchy',
       explain: o.explain || o.chrome !== false ? (ctx) => tree.explainNode(this.idOfRow(ctx.row), ctx.columnId && ctx.columnId !== LABEL ? ctx.columnId.replace(/^__sum_/, '') : null, true) : undefined,
       decorateCell: (ctx) => this.decorate(ctx), fitRows: hk.fitRows, phoneWidth: hk.phoneWidth,

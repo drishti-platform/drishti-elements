@@ -2,13 +2,14 @@
   "name": "drishti-views-dense",
   "title": "A table panel drawn as tiles, a line or chips (layout.place[panel].present)",
   "summary": "Dense screens: tiles, a line or chips",
+  "stability": "stable",
   "entry": "src/drishti_dense.js",
   "requires": [
     "drishti-kernel",
     "drishti-views-core"
   ],
   "budget": {
-    "js": 8000
+    "js": 8000, "min": 5000
   },
   "indexOrder": 10,
   "provides": {

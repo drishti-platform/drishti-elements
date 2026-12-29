@@ -56,7 +56,7 @@
   }
 
   demos.push({
-    id: 'rdp-source', library: 'drishti-data-rdp', kind: 'function', ag: false, keys: [], events: [], sutra: () => null, title: 'Data Protocol source', about: 'drishti_rdp.js', types: [],
+    id: 'rdp-source', library: 'drishti-data-rdp', kind: 'function', keys: [], events: [], sutra: () => null, title: 'Data Protocol source', about: 'drishti_rdp.js', types: [],
     summary: 'A table of a Rachana Data Protocol host read into the grid: sort and filter go out as a filter tree, never text; a column the reader may not see is the restricted chip with the host\'s words, and a sort on it is refused in words; each answer\'s notices show once above the grid; a reading as of a date says it is historical.',
     extra: [{ name: 'asOf', control: { kind: 'switch' }, desc: 'Read the table as of 2026-11-01 (a historical answer: no live changes, no writes).' }],
     values: { asOf: false }, examples: [{ title: 'Now', values: {} }, { title: 'As of a date', values: { asOf: true } }],
@@ -96,7 +96,7 @@
   }
 
   demos.push({
-    id: 'rdp-graph', library: 'drishti-data-rdp', kind: 'function', ag: false, keys: [], events: [], sutra: () => null, title: 'Data Protocol graph', about: 'drishti_rdp-graph.js', types: [],
+    id: 'rdp-graph', library: 'drishti-data-rdp', kind: 'function', keys: [], events: [], sutra: () => null, title: 'Data Protocol graph', about: 'drishti_rdp-graph.js', types: [],
     summary: 'A graph read through the protocol: the heaviest edges by sample, then their nodes by id; the caption says how many edges the host did not send (its number, never counted here); Expand around reads one node\'s neighbourhood by around.',
     extra: [{ name: 'top', control: { kind: 'select', values: ['60', '120', '240'] }, desc: 'How many of the heaviest edges to ask for.' }],
     values: { top: '120' }, examples: [{ title: 'The 120 heaviest edges', values: {} }, { title: 'The 240 heaviest', values: { top: '240' } }],

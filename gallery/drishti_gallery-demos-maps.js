@@ -38,7 +38,7 @@
 
   demos.push({
     id: 'view-maps', library: 'drishti-views-kinds', kind: 'function', title: 'Maps in a view', about: 'drishti_views-charts.js', types: ['PaintOptions'],
-    events: ['link', 'key'], keys: [], ag: false, sutra: () => null,
+    events: ['link', 'key'], keys: [], sutra: () => null,
     summary: 'A map panel draws out of the box: drishti-views loads drishti-chart\'s geo part and the vendored Natural Earth shapes (public domain) the first time a view has a map, and only the files that map needs. The world by country, a country by its first-level regions (states, provinces); a click on a place opens its link.',
     extra: [{ name: 'map', control: { kind: 'select', values: ['all', 'world', 'us', 'ca', 'hubs'] }, desc: 'Which map panels the view has: the world, the United States, Canada, all three, or trading hubs as points (contract 1.1).' }],
     values: { map: 'all' },
@@ -66,7 +66,7 @@
 
   demos.push({
     id: 'geo-helper', library: 'drishti-maps', kind: 'function', title: 'The map helper: bubbles', about: 'drishti_geohelper.js', types: ['GeoMapConfig'],
-    events: [], keys: [], ag: false, sutra: () => null,
+    events: [], keys: [], sutra: () => null,
     summary: 'the drishti-maps library, loaded with load(\'drishti-maps\'): the world and every country\'s first-level regions from the vendored shapes, lookups by ISO code or name, the projection and an ECharts option: a choropleth and a layer of bubbles at places or at a longitude and latitude (Alaska and Hawaii in their insets).',
     extra: [{ name: 'level', control: { kind: 'select', values: ['world', 'us'] }, desc: 'The world, or the United States by state.' }],
     values: { level: 'world' },

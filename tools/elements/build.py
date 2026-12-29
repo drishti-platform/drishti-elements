@@ -16,6 +16,11 @@
 
     python3 tools/elements/build.py            # write every library's bundle and the generated modules
     python3 tools/elements/build.py --check    # exit 1 when anything written by the build is out of date (a static test asks the same)
+    python3 tools/elements/build.py --minify   # beside each bundle and part, drishti_<name>.min.js and its source map (needs Node)
+
+The readable bundles are the ones committed; the minified ones are never committed: the distribution and ``pack --min`` make them with the
+same function (``minify``). The minifier is the vendored terser (``tools/vendor/terser``, run by Node through ``minify.cjs``), so the bytes
+do not depend on the machine. ``DRISHTI_TERSER`` (a terser command) replaces it for an experiment; such a build says it is not reproducible.
 
 The libraries live under ``elements/<library>/`` and are listed, each with its version, in the manifest
 ``elements/<library>/drishti_library.json`` (the index ``elements/drishti_elements.json`` is generated from them by this tool). The same tool bundles libraries that live elsewhere (a host's own, built against a copy of this tree):
@@ -53,10 +58,15 @@ A part registers as ``Drishti.elements.<library>_<part>`` (and ``libs['<library>
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
@@ -788,6 +798,83 @@ def build(check: bool) -> int:
     return 0
 
 
+# -- the minified bundles -------------------------------------------------------------------------------------------------------------
+VENDORED_TERSER = HOME / "tools" / "vendor" / "terser"
+MINIFY_DRIVER = Path(__file__).resolve().parent / "minify.cjs"
+# what minify.cjs passes to the vendored terser, as the options of a terser command (the DRISHTI_TERSER override)
+TERSER_OPTIONS = ("--compress", "--mangle", "--keep-classnames", "--keep-fnames", "--ecma", "2020", "--comments", "/PROPRIETARY/")
+_minified: dict[str, tuple[bytes, bytes]] = {}
+
+
+def override() -> str | None:
+    """The terser command named by ``DRISHTI_TERSER``, or None: a build made with one is not reproducible."""
+    return os.environ.get("DRISHTI_TERSER") or None
+
+
+def terser_version() -> str:
+    """The version of the minifier in use, marked when it is not the vendored one."""
+    if not override():
+        return json.loads((VENDORED_TERSER / "package.json").read_text(encoding="utf-8"))["version"]
+    try:
+        said = subprocess.run([override(), "--version"], capture_output=True, text=True, check=True).stdout.split()[-1]
+    except (OSError, subprocess.CalledProcessError, IndexError) as e:
+        raise BuildError(f"DRISHTI_TERSER ({override()}) is not a terser that runs: {e}") from e
+    return said + " (DRISHTI_TERSER: not reproducible)"
+
+
+def min_name(name: str) -> str:
+    return name[:-len(".js")] + ".min.js"
+
+
+def minify(path: Path) -> tuple[bytes, bytes]:
+    """One classic script minified: (the ``.min.js`` bytes, its source map). The map names the readable file beside it and holds no copy of it."""
+    text = path.read_bytes()
+    key = hashlib.sha256((override() or "").encode() + b"\0" + path.name.encode() + b"\0" + text).hexdigest()
+    if key not in _minified:
+        out = min_name(path.name)
+        if override():
+            command = [override(), path.name, *TERSER_OPTIONS, "--source-map", f"url='{out}.map'", "--output", out]
+        else:
+            node = shutil.which("node")
+            if not node:
+                raise BuildError("the minifier needs Node, and there is no node on PATH")
+            if not (VENDORED_TERSER / "terser.cjs").is_file():
+                raise BuildError(f"the vendored minifier is missing: {VENDORED_TERSER}")
+            command = [node, str(MINIFY_DRIVER), str(VENDORED_TERSER), path.name]
+        with tempfile.TemporaryDirectory() as work:
+            (Path(work) / path.name).write_bytes(text)
+            try:
+                r = subprocess.run(command, cwd=work, capture_output=True, text=True)
+            except OSError as e:
+                raise BuildError(f"the minifier {command[0]} does not run: {e}") from e
+            if r.returncode:
+                raise BuildError(f"terser could not minify {path.name}: {r.stderr.strip()[:600]}")
+            _minified[key] = ((Path(work) / out).read_bytes(), (Path(work) / (out + ".map")).read_bytes())
+    return _minified[key]
+
+
+def minified_sources(lib: str, spec: dict, folder: Path) -> list[Path]:
+    """The files of a library that have a minified form: its bundle and its parts (a part that is a worker or became a library has none)."""
+    parts = [p["file"] for p in (spec.get("parts") or {}).values() if not p.get("worker") and not p.get("alias")]
+    return [folder / f for f in [bundle_name(lib), *parts]]
+
+
+def minify_all(paths: list[Path]) -> dict[Path, tuple[bytes, bytes]]:
+    with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
+        return dict(zip(paths, pool.map(minify, paths)))
+
+
+def write_minified() -> int:
+    if override():
+        print(f"elements: minifying with DRISHTI_TERSER ({override()}): these bytes are not reproducible", file=sys.stderr)
+    paths = [f for lib, spec in manifest()["libraries"].items() for f in minified_sources(lib, spec, ELEMENTS / lib)]
+    for f, (code, source_map) in minify_all(paths).items():
+        f.with_name(min_name(f.name)).write_bytes(code)
+        f.with_name(min_name(f.name) + ".map").write_bytes(source_map)
+    print(f"elements: {len(paths)} minified files written")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--root", help="the root the build reads from (default: this project's root)")
@@ -795,7 +882,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--manifest", help="the manifest of the libraries to build (default: elements/drishti_elements.json under --root)")
     ap.add_argument("--header", help="the licence header file (default: config/license-header.txt under --root)")
     ap.add_argument("--check", action="store_true", help="exit 1 when a bundle or a generated module is out of date; write nothing")
+    ap.add_argument("--minify", action="store_true", help="after the build, write drishti_<name>.min.js and its source map beside each bundle and part")
     a = ap.parse_args(argv)
+    if a.check and a.minify:
+        ap.error("--check writes nothing, so it does not take --minify")
     global ROOT, ELEMENTS, OWN_ELEMENTS, MANIFEST, HEADER_FILE
     if a.root:
         ROOT = Path(a.root).resolve()
@@ -812,7 +902,8 @@ def main(argv: list[str] | None = None) -> int:
     elif a.root:
         HEADER_FILE = ROOT / "config" / "license-header.txt"
     try:
-        return build(a.check)
+        code = build(a.check)
+        return write_minified() if a.minify and code == 0 else code
     except BuildError as e:
         print(f"elements: {e}", file=sys.stderr)
         return 2

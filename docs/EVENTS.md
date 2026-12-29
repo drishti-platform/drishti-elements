@@ -42,7 +42,7 @@ off();
 ```js
 const events = connect('/events');                           // ws: or wss: gives a WebSocket
 events.on('$events.state', (m) => { badge.textContent = m.data.state; });   // connecting, open, reconnecting, ...
-events.subscribe('prices.>', (m) => grid.applyTransaction({ update: [m.data] }));
+events.subscribe('prices.>', (m) => grid.applyChanges({ update: [m.data] }));
 ```
 
 Subscriptions made before the connection opens are sent when it does; a reconnect restores them and asks for what was missed.

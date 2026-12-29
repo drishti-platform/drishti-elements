@@ -66,8 +66,8 @@ test('the page window names the rows in view and a margin, or everything when th
 test('the declaration becomes the grid columns: the key pinned, a list joined, subtotals summed, an unnamed format by its decimals', () => {
   const cols = G.gridColumns(spec), by = Object.fromEntries(cols.map((c) => [c.id, c]));
   assert.equal(by.TRADE_ID.pinned, 'left');
-  assert.equal(by.QUANTITY.aggFunc, 'sum');
-  assert.equal(by.PRICE.aggFunc, undefined);
+  assert.equal(by.QUANTITY.agg, 'sum');
+  assert.equal(by.PRICE.agg, undefined);
   assert.equal(by.QUANTITY.format, 'amount0');
   assert.deepEqual(by.PRICE.format, { decimals: 4 });
   assert.equal(by.TAGS.valueGetter({ TAGS: ['A', 'B'] }), 'A, B');

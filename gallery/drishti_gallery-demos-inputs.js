@@ -48,7 +48,7 @@
 
   function inputDemo(spec) {
     return Object.assign({
-      library: 'drishti-inputs-core', kind: 'element', ag: false, keys: [], domEvents: INPUT_EVENTS, sutra: () => null,
+      library: 'drishti-inputs-core', kind: 'element', keys: [], domEvents: INPUT_EVENTS, sutra: () => null,
       mount: function (host, values, ctx) { return mountInput(host, this.build(values, ctx)); }
     }, spec);
   }
@@ -242,7 +242,7 @@
   }));
 
   /* ---------------- drishti-data ---------------- */
-  function dataDemo(spec) { return Object.assign({ library: 'drishti-data-core', kind: 'function', ag: false, keys: [], events: [], sutra: () => null }, spec); }
+  function dataDemo(spec) { return Object.assign({ library: 'drishti-data-core', kind: 'function', keys: [], events: [], sutra: () => null }, spec); }
 
   demos.push(dataDemo({
     id: 'data-source', title: 'Data sources', about: 'drishti_sources.js', types: [],
@@ -280,7 +280,7 @@
 
   demos.push({
     id: 'guarded-action', library: 'drishti-inputs-forms', kind: 'function', title: 'Guarded action', about: 'drishti_guarded-action.js', types: ['GuardedActionOptions', 'PreviewItem'],
-    events: [], keys: [], ag: false, sutra: () => null,
+    events: [], keys: [], sutra: () => null,
     summary: 'The careful way to change something that matters: a dialog shows what will happen and what each change blocks, takes the fields the action needs, asks for a reason, can ask for a typed word, expires, and hands the host one answer with the hash it gave. The host owns the words and the hook that applies it.',
     extra: [{ name: 'reason', control: { kind: 'select', values: ['required', 'optional', 'none'] }, desc: 'Whether a reason is asked.' },
       { name: 'typed', control: { kind: 'switch' }, desc: 'Ask the person to type APPLY before the main action.' },
@@ -322,7 +322,7 @@
   }
 
   demos.push({
-    id: 'approval', library: 'drishti-inputs-core', kind: 'function', title: 'Approval panel', about: 'drishti_approval.js', types: ['ApprovalOptions', 'ApprovalRequest', 'ApprovalEntry'], events: ['APPROVAL_EVENTS'], keys: [], ag: false, sutra: () => null,
+    id: 'approval', library: 'drishti-inputs-core', kind: 'function', title: 'Approval panel', about: 'drishti_approval.js', types: ['ApprovalOptions', 'ApprovalRequest', 'ApprovalEntry'], events: ['APPROVAL_EVENTS'], keys: [], sutra: () => null,
     summary: 'The page a person reads before deciding on a proposed change: the fields to check first (marked by the word, not only the colour), the whole request as a read-only tree, the hash in full with a Copy button, the earlier approvals (a void one struck through and said), a reason, and the decisions. The hash sent back is the hash shown. An edit is a form; the host re-hashes it, earlier approvals read void on screen, and another person must approve. A change under the person is caught (a stale answer asks for a reload). A part of drishti-inputs, loaded when a page draws it.',
     extra: [{ name: 'reason', control: { kind: 'select', values: ['required', 'optional', 'none'] }, desc: 'Whether a reason is asked.' },
       { name: 'deadline', control: { kind: 'select', values: ['none', 'in 5 minutes', 'passed'] }, desc: 'When the request stops being open.' },

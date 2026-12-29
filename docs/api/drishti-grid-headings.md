@@ -16,9 +16,9 @@
 
 # drishti-grid-headings
 
-The grid's headings dragged and locked: a heading dragged to another place, into a pin zone at an edge (pin left, pin right) or onto the group well, locks (movable, lockPosition, lockPinned), the keyboard (Alt+Shift+arrows, Home, End) and the group well above the grid; a lazy part loaded by a grid whose headingDrag or groupWell option is on
+The grid's headings dragged and locked: a heading dragged to another place, into a pin zone at an edge (pin left, pin right) or onto the group well, locks (movable, fixedPlace, fixedPin), the keyboard (Alt+Shift+arrows, Home, End) and the group well above the grid; a lazy part loaded by a grid whose headingDrag or groupWell option is on
 
-Bundle `elements/drishti-grid-headings/drishti_grid_headings.js`, global `Drishti.elements.grid_headings`, declarations `elements/drishti-grid-headings/drishti-grid-headings.d.ts`; layer 1, stability stable, since 4.0.0, bundle 16,551 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-headings/drishti_grid_headings.js`, global `Drishti.elements.grid_headings`, declarations `elements/drishti-grid-headings/drishti-grid-headings.d.ts`; layer 1, stability [stable](../POLICY.md#stability-tiers), since 4.0.0, bundle 17,150 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -107,3 +107,14 @@ Whether a column may be dropped on the group well, and if not, why in words.
 | `id` | `string` |  |
 
 Returns `{ok: boolean, why: ?string}`.
+
+### `qualityDots(view, quality)`
+
+Marks the headings of the columns whose data-quality checks failed with a dot; its tooltip and accessible name are the server's words for the column (`columnWords[col]`), else "Checks failed on this column". A summary without columns takes the dots away.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `view` | `Object` | the Grid (drishti-grid-view) |
+| `quality` | `?{columns: string[], columnWords: Object&lt;string, string&gt;}` | the data-quality summary of the answer (marks.quality) |
+
+Returns `Object&lt;string, string&gt;`: column id -&gt; the words of its dot.

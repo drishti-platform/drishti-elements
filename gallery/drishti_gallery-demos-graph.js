@@ -71,7 +71,7 @@
 
   function graphDemo(spec) {
     return Object.assign({
-      library: 'drishti-graph-core', kind: 'element', about: 'drishti_graph-view.js', types: ['GraphOptions'], events: ['GRAPH_EVENTS'], keys: ['drishti_graph-pointer.js'], ag: false,
+      library: 'drishti-graph-core', kind: 'element', about: 'drishti_graph-view.js', types: ['GraphOptions'], events: ['GRAPH_EVENTS'], keys: ['drishti_graph-pointer.js'],
       mount: function (host, values, ctx) { return mountGraph(host, this.build(values, ctx)); },
       sutra: () => null
     }, spec);

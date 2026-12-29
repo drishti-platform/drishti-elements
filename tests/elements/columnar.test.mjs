@@ -31,7 +31,7 @@ test('the columnar model is registered by name, picked by a table or a frame, an
   const cols = new G.ColumnModel(COLS);
   assert.ok(G.rowModelFor({ rows: [] }, cols) instanceof ColumnarRowModel);
   assert.ok(G.rowModelFor({ rowModel: 'client', rows: [] }, cols).constructor === G.ClientRowModel);
-  assert.ok(G.rowModelFor({ rows: [], treeData: true, getDataPath: (r) => [r.id] }, cols).constructor === G.ClientRowModel);
+  assert.ok(G.rowModelFor({ rows: [], treeData: true, getTreePath: (r) => [r.id] }, cols).constructor === G.ClientRowModel);
   assert.ok(G.rowModelFor({ rowModel: 'columnar', rows: [] }, cols) instanceof ColumnarRowModel);
   assert.ok(G.rowModelFor({ table: D.ColumnTable.fromRows(ROWS()) }, cols) instanceof ColumnarRowModel);
   assert.deepEqual(G.rowModelProblems(G.rowModelFor({ table: D.ColumnTable.fromRows(ROWS()) }, cols)), []);
@@ -103,7 +103,7 @@ function generated(n, seed) {
   const words = ['Rates', 'Credit', 'fx', 'Equities', 'Commodities', 'rates', 'Zeta', 'alpha 10', 'alpha 9'];
   const rows = Array.from({ length: n }, (_, i) => ({ id: 'id' + i, desk: rnd() < 0.05 ? null : words[Math.floor(rnd() * words.length)], book: 'B' + Math.floor(rnd() * 40),
     qty: rnd() < 0.1 ? null : Math.floor(rnd() * 20) - 5, px: rnd() < 0.05 ? null : Math.round(rnd() * 100000) / 100, live: rnd() < 0.5, note: rnd() < 0.3 ? '' : 'n' + Math.floor(rnd() * 9) }));
-  const columns = [{ field: 'id' }, { field: 'desk' }, { field: 'book' }, { field: 'qty', type: 'number', aggFunc: 'sum' }, { field: 'px', type: 'number', aggFunc: 'avg' },
+  const columns = [{ field: 'id' }, { field: 'desk' }, { field: 'book' }, { field: 'qty', type: 'number', agg: 'sum' }, { field: 'px', type: 'number', agg: 'avg' },
     { field: 'live' }, { field: 'note' }];
   return { rows: rows, columns: columns };
 }
@@ -141,7 +141,7 @@ test('the columnar model holds no object per row: its rows are the numbers, a ro
   assert.ok(m.idsBuilt instanceof Map);
   assert.equal(m.capabilities.write, 'here');                                  // a transaction makes the columns again from the rows as they are after it
   assert.equal(typeof m.applyTransaction, 'function');
-  assert.throws(() => new ColumnarRowModel({ columns: new G.ColumnModel(columns), rows: rows, treeData: true, getDataPath: () => [] }), /no tree data/);
+  assert.throws(() => new ColumnarRowModel({ columns: new G.ColumnModel(columns), rows: rows, treeData: true, getTreePath: () => [] }), /no tree data/);
   assert.ok(m.bytes() < 3000 * 7 * 9);
 });
 
@@ -169,7 +169,7 @@ test('rowModel auto: plain rows under the limit, columnar for many rows with rep
   assert.equal(m.choice.name, 'client'); assert.match(m.choice.reason, /mostly unique/);
   m = pick({ rows: many(6000, (i) => 'w' + (i % 5)), autoRows: 10 });
   assert.equal(m.choice.name, 'columnar');
-  m = pick({ rows: many(6000, () => 'a'), treeData: true, getDataPath: (r) => [r.id] });
+  m = pick({ rows: many(6000, () => 'a'), treeData: true, getTreePath: (r) => [r.id] });
   assert.equal(m.choice.name, 'client');
   m = pick({ datasource: G.memoryDatasource([]) });
   assert.equal(m.choice.name, 'server');
@@ -189,7 +189,7 @@ for (const [name, extra] of [['client rows', { rowModel: 'client' }], ['columnar
     const got = (await shown(rm)).filter((x) => x.kind === 'leaf').map((x) => x.id);
     const ref = ROWS().filter((r) => r.desk === 'FX').sort((a, b) => b.qty - a.qty || a.id.localeCompare(b.id)).map((r) => r.id);
     assert.deepEqual(got, ref);
-    const r = g.applyTransaction({ update: [Object.assign({}, ROWS()[2], { qty: 99999 })], add: [{ id: 'z9', desk: 'FX', ccy: 'USD', name: 'Z', qty: 1, price: 1, note: null }] });
+    const r = g.applyChanges({ update: [Object.assign({}, ROWS()[2], { qty: 99999 })], add: [{ id: 'z9', desk: 'FX', ccy: 'USD', name: 'Z', qty: 1, price: 1, note: null }] });
     assert.equal(r.updated, 1); assert.equal(r.added, 1);
     const after = (await shown(rm)).filter((x) => x.kind === 'leaf').map((x) => x.id);
     assert.equal(after[0], 'r02'); assert.equal(after[after.length - 1], 'z9');

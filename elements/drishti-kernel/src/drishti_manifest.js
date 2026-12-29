@@ -21,7 +21,7 @@
  *  A library's parts (files beside its bundle, loaded by loadPart) are named with their file and style sheets.
  *  @type {{elements: string, libraries: Object<string, {bundle: string, entry: string, global: string, requires: string[], css: string[], scripts: string[], module: string, parts: Object<string, {file: string, css: string[]}>}>}} */
 export const MANIFEST = Object.freeze(expand({
-  "elements": "4.2.1",
+  "elements": "5.0.0",
   "libraries": {
     "drishti-app": {"requires": ["drishti-kernel", "drishti-values", "drishti-keys", "drishti-resize"], "css": ["css/drishti_command-palette.css", "css/drishti_dock.css", "css/drishti_shell.css", "css/drishti_asof.css", "css/drishti_asof-strip.css"]},
     "drishti-kernel": {"css": ["css/drishti_tokens.css", "css/drishti_toast.css"]},
@@ -36,7 +36,6 @@ export const MANIFEST = Object.freeze(expand({
     "drishti-inputs-dates": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core"], "css": ["elements/drishti-inputs-dates/drishti_inputs-dates.css", "elements/drishti-inputs-dates/drishti_inputs-dates-time.css"], "provides": {"inputs.widget": ["DatePicker"]}},
     "drishti-inputs-filters": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core", "drishti-inputs-dates"], "css": ["elements/drishti-inputs-filters/drishti_inputs-filters.css", "elements/drishti-inputs-filters/drishti_inputs-filters-query.css"]},
     "drishti-inputs-forms": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core", "drishti-inputs-dates", "drishti-inputs-code"], "css": ["elements/drishti-inputs-forms/drishti_inputs-forms.css", "elements/drishti-inputs-forms/drishti_inputs-forms-fields.css", "elements/drishti-inputs-forms/drishti_inputs-forms-live.css", "elements/drishti-inputs-forms/drishti_inputs-forms-map.css"]},
-    "drishti-grid-ag": {"requires": ["drishti-kernel", "drishti-grid-model", "drishti-grid-view"]},
     "drishti-grid-live": {"requires": ["drishti-kernel", "drishti-values", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-grid-view", "drishti-grid-window"], "css": ["elements/drishti-grid-live/drishti_grid-live.css"]},
     "drishti-grid-model": {"requires": ["drishti-kernel", "drishti-keys", "drishti-values"], "needs": ["grid.export", "grid.formula", "grid.xlsx"], "provides": {"grid.rowModel": ["client", "server"]}},
     "drishti-grid-view": {"requires": ["drishti-kernel", "drishti-values", "drishti-visual", "drishti-inputs-core", "drishti-inputs-forms", "drishti-grid-model", "drishti-inputs-dates", "drishti-inputs-code"], "css": ["elements/drishti-grid-view/drishti_grid-view.css", "elements/drishti-grid-view/drishti_grid-cells.css", "elements/drishti-visual/drishti_bullet.css", "elements/drishti-visual/drishti_bullet-forced.css"], "needs": ["grid.band", "grid.charts", "grid.clipboard", "grid.detail", "grid.fill", "grid.headings", "grid.chrome", "grid.tools"]},

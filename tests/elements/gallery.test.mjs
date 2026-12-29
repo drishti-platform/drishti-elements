@@ -14,8 +14,8 @@
  * See the LICENSE file in the root of this repository.
  */
 /* The gallery under Node, without a page: the generated catalogue (every library of the manifest with its version, options, events and
-   changelog; the frozen lists equal to what the code exports; the planned libraries; the AG Grid mapping), the pure parts (option
-   controls from JSDoc types, the code written from the mounted object, the AG Grid shapes) and the demo registry (every demo names a
+   changelog; the frozen lists equal to what the code exports; the planned libraries), the pure parts (option
+   controls from JSDoc types, the code written from the mounted object) and the demo registry (every demo names a
    library, typedefs, events and modules the catalogue holds). The drawn gallery is tested in test_elements_gallery_browser.py.
    The libraries are reached by joined paths, so this file does not count as one of their own tests in the catalogue. */
 import test from 'node:test';
@@ -71,14 +71,9 @@ test('the frozen lists are what the code exports (events, layouts, modes)', () =
   assert.deepEqual(lib('drishti-chart-maps').constants.MAP_MODES, ['ranking', 'table']);
 });
 
-test('the AG Grid mapping and the changelog come from the adapter and the CHANGELOG', () => {
+test('the changelog comes from the CHANGELOG; the catalogue holds every library', () => {
   const built = new Set(cat.libraries.map((l) => l.name));
-  assert.equal(built.size, 76);         // i11 chart-map-zoom (the map's drill crumb, region shading and place pick, out of chart-map) one more, i11 chart-map (the map panel, out of the chart panels) one more, i11 grid-xlsx (the plain Excel writer, out of the grid model) one more, i10b canvas row 5 one more (designer-rules), i10b grid7 r2 two more (grid-formula, grid-words), i10b grid6 r2 one more (grid-tools), i10b grid6 one more (grid-chrome), i10b grid7 two (grid-charts, grid-detail), i10b grid6 one (grid-headings), M03 five libraries, M04 six, M05 six, M08 five, M06 five, M07 two, M09 eight, M10 twelve, grid parity two (columnar, window), i9f one (modules), grid parity E07 one (grid-server), i10b S3 two (linked-brush, linked-chips), i10b one (linked), i10b live-delta one (linked-live), i10b grid slice one (grid-groups)
-  assert.equal(typeof cat.agGrid.built, 'boolean');
-  assert.ok(cat.agGrid.mapping.length >= 15);
-  assert.ok(cat.agGrid.mapping.some((r) => /pivotMode/.test(r.ag)));
-  assert.ok(cat.agGrid.mapping.some((r) => /serverSide/.test(r.ag)) && cat.agGrid.mapping.some((r) => /treeData/.test(r.ag)));
-  assert.ok(/master-detail/.test(cat.agGrid.notCovered));
+  assert.equal(built.size, 75);         // 5.0.0 the grid's compatibility adapter removed (one fewer), i11 chart-map-zoom (the map's drill crumb, region shading and place pick, out of chart-map) one more, i11 chart-map (the map panel, out of the chart panels) one more, i11 grid-xlsx (the plain Excel writer, out of the grid model) one more, i10b canvas row 5 one more (designer-rules), i10b grid7 r2 two more (grid-formula, grid-words), i10b grid6 r2 one more (grid-tools), i10b grid6 one more (grid-chrome), i10b grid7 two (grid-charts, grid-detail), i10b grid6 one (grid-headings), M03 five libraries, M04 six, M05 six, M08 five, M06 five, M07 two, M09 eight, M10 twelve, grid parity two (columnar, window), i9f one (modules), grid parity E07 one (grid-server), i10b S3 two (linked-brush, linked-chips), i10b one (linked), i10b live-delta one (linked-live), i10b grid slice one (grid-groups)
   const log = [].concat(...cat.libraries.map((l) => l.changelog));
   assert.ok(log.length > 0 && log.every((c) => c.release));
   assert.ok(log.every((c) => c.text.indexOf('**') < 0 && !/\]\(/.test(c.text)), 'plain words: no bold, no links');
@@ -115,41 +110,6 @@ test('the code is the mounted object: shared values by name, shorthand, both for
   assert.match(c.js, /new Grid\(document\.getElementById\('grid'\), \{ rows, title: 'T', layout: 'terminal' \}\);/);
   const chart = code.elementCode({ tag: 'drishti-chart', ctor: 'Chart', library: 'drishti-chart-core', spec: { kind: 'bar' }, options: {}, names: new Map(), given: [] });
   assert.match(chart.js, /new Chart\(document\.getElementById\('chart'\), \{ kind: 'bar' \}, \{\}\);/);
-});
-
-test('the AG Grid shapes of a pivot: row groups, pivot columns, aggregations, the server for non-additive measures', () => {
-  const o = { columns: [{ field: 'DESK', header: 'Desk' }, { field: 'REGION', header: 'Region' }, { field: 'MTM', type: 'number' }, { field: 'VAR', type: 'number', additive: false }],
-    pivot: { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', aggFunc: 'sum' }, { colId: 'VAR', aggFunc: 'sum' }] }, layout: 'panel' };
-  const ag = code.agOptions(o, new Map());
-  assert.match(ag, /field: 'DESK'[^}]*rowGroup: true[^}]*rowGroupIndex: 0/);
-  assert.match(ag, /field: 'REGION'[^}]*pivot: true/);
-  assert.match(ag, /field: 'MTM'[^}]*aggFunc: 'sum'/);
-  assert.match(ag, /field: 'VAR'[^}]*aggFunc: 'drishti:server'/);
-  assert.match(ag, /pivotMode: true/);
-  assert.match(ag, /sideBar: \['columns', 'filters'\]/);
-  assert.match(code.agOptions({ columns: [], datasource: {} }), /rowModelType: 'serverSide'/);
-  assert.match(ag, /createGridFromAgOptions\(document\.getElementById\('grid'\)/);
-  assert.ok(ag.indexOf('planned') < 0);
-  assert.equal(cat.agGrid.built, true);
-  assert.ok(cat.agGrid.mapping.every((r) => ['mapped', 'partial', 'unsupported', 'no-op'].includes(r.state)));
-});
-
-test('the AG Grid tab is live: the shapes it prints, given to the adapter, make the same pivot as the grid on the stage', async () => {
-  const G = Object.assign({}, require(join(STATIC, 'elements', 'drishti-grid-model', 'drishti_grid_model.js')), require(join(STATIC, 'elements', 'drishti-grid-ag', 'drishti_grid_ag.js')));
-  const rows = [{ ID: 'T1', DESK: 'Rates', REGION: 'EMEA', MTM: 5 }, { ID: 'T2', DESK: 'Rates', REGION: 'APAC', MTM: 7 }, { ID: 'T3', DESK: 'FX', REGION: 'EMEA', MTM: -2 }];
-  const o = { columns: [{ field: 'ID' }, { field: 'DESK', header: 'Desk' }, { field: 'REGION', header: 'Region' }, { field: 'MTM', header: 'MTM', type: 'number' }], rows: rows,
-    getRowId: (r) => r.ID, pivot: { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', aggFunc: 'sum' }] }, layout: 'panel' };
-  const s = code.agShape(o, new Map(), { grandTotalRow: 'bottom' });
-  const api = G.createGridFromAgOptions(null, s.options, { out: { warn: () => {}, info: () => {} } });
-  await api.ready;
-  const own = G.createGridModel(o);
-  own.wells.setState(Object.assign({ filters: [] }, o.pivot));
-  own.pivotState.expandToLevel('rows', 2);
-  await own.setPivotMode(true);
-  assert.deepEqual(JSON.parse(JSON.stringify(api.model.answer.cells)), JSON.parse(JSON.stringify(own.answer.cells)));
-  assert.equal(api.model.layout, 'panel');
-  assert.equal(api.model.rowModel.getRowId(rows[1], 1), 'T2');
-  assert.deepEqual(api.reportUnsupported(), []);
 });
 
 test('every demo names what the catalogue holds: its library, typedefs, events and modules', () => {

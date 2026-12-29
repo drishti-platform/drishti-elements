@@ -54,6 +54,12 @@
       const a = { count: count, version: { epoch: 1, seq: 1 } };
       if (opts.marks && panel.id === 'orders') { a.marks = { partial: true, cap: 8, rowsSeen: count, cut: 'only the first 8 of ' + count + ' rows are shown', why: 'a request returns at most 8 rows here' }; }
       if (opts.marks && panel.id === 'trend') { a.marks = { thinned: true, thinnedIn: 7449, thinnedOut: 1500, method: 'lttb', rule: 'keeps peaks and dips, at most 1500 points a series' }; }
+      if (opts.quality && panel.id === 'orders') {
+        a.marks = Object.assign({}, a.marks, { quality: { state: 'failed', warn: 1, fail: 2, notRun: 0, held: true, runAt: '2026-11-19T09:00:00Z', issues: 2,
+          holds: [{ id: 'H-1', reason: 'Amounts of the FRA trades are twice the source system\'s', placedBy: 'Data steward', placedAt: '2026-11-19 09:05', rule: 'amount-matches-source' }],
+          links: { issues: '#issues', page: '#data-quality' }, columns: ['Amount'], columnWords: { Amount: '2 rows over the source system\'s amount' } } });
+      }
+      if (opts.quality && panel.id === 'by-country') { a.marks = Object.assign({}, a.marks, { quality: { state: 'warned', warn: 1, fail: 0, notRun: 1, held: false, holds: [], links: { issues: '#issues' }, columns: [] } }); }
       if (req.asOf && req.asOf !== 'live') { a.historical = true; a.asOf = String(typeof req.asOf === 'string' ? req.asOf : JSON.stringify(req.asOf)); }
       return a;
     };
@@ -77,7 +83,7 @@
     const mount = ctx.h(doc, 'div', { cls: 'gx-fn' });
     box.appendChild(mount);
     const say = (t) => { ctx.log('said', t); E.kernel.announce(t); };
-    const askOf = server({ marks: !!values.marks });
+    const askOf = server({ marks: !!values.marks, quality: !!values.quality });
     const lp = L.linkedPainter({ coordinator: co, announce: say, strip: values.chips === false ? false : undefined, brush: values.brush !== false, live: asOf ? () => asOf.goLive() : undefined, ask: askOf });
     const handle = V.paint(mount, view, { density: 'compact', shadow: false, linked: lp, validate: 'off' });
     if (o.crowd) { handle.ready.then(() => { for (let i = 0; i < o.crowd; i++) { co.register({ id: 'x' + i, kind: 'hbar', title: 'Extra panel ' + i, entry: 'trades', interact: { as: i % 2 ? 'highlight' : 'filter', brush: 'pick', by: 'country' } }); co.publish('x' + i, L.pickContext(['country'], [['Country ' + i]])); } }); }
@@ -109,15 +115,17 @@
     return { target: box, element: box, ready: Promise.resolve(), destroy: () => { if (timer) { clearInterval(timer); } ad.dispose(); box.remove(); } };
   }
 
-  const base = { kind: 'function', ag: false, keys: [], sutra: () => null, events: [] };
+  const base = { kind: 'function', keys: [], sutra: () => null, events: [] };
   const PAINT = "const frame = new PageFrame().declare('trades', { key: ['id'] });\nframe.ingest('trades', {}, { table: ColumnTable.fromRows(rows) });\nconst co = new LinkCoordinator({ frame, debounce: 20 });\nconst painter = linkedPainter({\n  coordinator: co,\n  ask: (panel) => (req) => fetchFigures(panel.id, req)   // the server answers: count, marks, asOf\n});\nconst page = paint(el, view, { linked: painter });";
 
   demos.push(Object.assign({}, base, {
     id: 'linked-page', library: 'drishti-linked', title: 'A linked page: marks and the time strip', about: 'drishti_linked.js', types: ['LinkedPainterOptions'],
     summary: 'One page of a line, bars and a table over one coordinator. A brush on any panel is a filter on the others: each is asked again for its figures (here by a function that stands for the server), and the answers\' marks are drawn as pills with popovers: a table that shows only the first rows says so, a line says it was thinned. The time strip (Live | Paused | Date) sets the whole page\'s as-of; it starts on a past date here (the amber state), so Live is one click.',
     extra: [{ name: 'marks', control: { kind: 'switch' }, desc: 'The server\'s answers carry marks (partial, thinned).' },
-      { name: 'clock', control: { kind: 'switch' }, desc: 'The time strip above the page.' }],
-    values: { marks: true, clock: true }, examples: [{ title: 'Marks and the time strip', values: {} }, { title: 'Just the figures', values: { marks: false, clock: false } }],
+      { name: 'clock', control: { kind: 'switch' }, desc: 'The time strip above the page.' },
+      { name: 'quality', control: { kind: 'switch' }, desc: 'The answers carry a data-quality summary: the table\'s data is held, the bars have a failed check.' }],
+    values: { marks: true, clock: true, quality: false }, examples: [{ title: 'Marks and the time strip', values: {} }, { title: 'Just the figures', values: { marks: false, clock: false } },
+      { title: 'Data quality: held data and failed checks', values: { quality: true } }],
     mount: (host, values, ctx) => page(host, values, ctx, { title: 'marks and time', clock: !!values.clock }),
     code: () => ({ js: "import { PageFrame, LinkCoordinator, PageClock, linkedPainter } from '/elements/drishti-linked/src/drishti_index.js';\nimport { paint } from '/elements/drishti-views-core/src/drishti_index.js';\n\n" + PAINT + "\n// a pick on the bars: the table and the line are asked again, with the brush as a filter tree\n// the time strip: new PageClock({ bus }) beside asOfControl(document, { strip: true })", element: '<div id="page"></div>' })
   }));

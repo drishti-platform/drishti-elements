@@ -101,7 +101,7 @@ test('the column menu: sort, filters, aggregation (a non-additive one says the s
   assert.equal(grid.find((x) => x.id === 'sort-asc').checked, true);
   assert.equal(grid.find((x) => x.id === 'unpin').disabled, true);
   const aggs = G.VALUE_FUNCS.map((f) => ({ name: f, label: G.aggFunc(f).label }));
-  const varItems = G.columnMenuItems({ header: 'VaR', pivot: true, sort: null, numeric: true, additive: false, aggs: aggs, aggFunc: 'var(99, 1d)', pinTotals: true, explain: false });
+  const varItems = G.columnMenuItems({ header: 'VaR', pivot: true, sort: null, numeric: true, additive: false, aggs: aggs, agg: 'var(99, 1d)', pinTotals: true, explain: false });
   const server = varItems.find((x) => x.id === 'agg:server');
   assert.equal(server.disabled, true);
   assert.match(server.why, /not additive/);
@@ -109,7 +109,7 @@ test('the column menu: sort, filters, aggregation (a non-additive one says the s
   assert.equal(varItems.find((x) => x.id === 'pin-totals').checked, true);
   assert.equal(varItems.find((x) => x.id === 'explain-column').disabled, true);
   assert.ok(ids(varItems).indexOf('top-5') >= 0 && ids(varItems).indexOf('value-filter') >= 0);
-  const mtm = G.columnMenuItems({ header: 'MTM', pivot: true, numeric: true, additive: true, aggs: aggs, aggFunc: 'avg' });
+  const mtm = G.columnMenuItems({ header: 'MTM', pivot: true, numeric: true, additive: true, aggs: aggs, agg: 'avg' });
   assert.equal(mtm.find((x) => x.id === 'agg:avg').checked, true);
 });
 
@@ -126,12 +126,12 @@ test('the context menu: Explain, copy, copy with headers, CSV and Excel, chart t
 
 test('the terminal\'s command line: the wells written as a command and read back; unknown fields and no value said in words', () => {
   const fields = [{ id: 'DESK', header: 'Desk' }, { id: 'REGION', header: 'Region' }, { id: 'MTM', header: 'MTM' }, { id: 'VAR', header: 'VaR 99% 1d' }, { id: 'TRADE_DATE', header: 'Trade date' }];
-  const wells = { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', aggFunc: 'avg' }, { colId: 'VAR', aggFunc: 'sum' }], filters: [{ colId: 'TRADE_DATE', filter: null }] };
+  const wells = { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', agg: 'avg' }, { colId: 'VAR', agg: 'sum' }], filters: [{ colId: 'TRADE_DATE', filter: null }] };
   const text = G.commandText(wells);
   assert.equal(text, 'PIVOT ROWS DESK BY REGION VALUES MTM:avg VAR FILTER TRADE_DATE');
   assert.deepEqual(G.parseCommand(text, fields).wells, wells);
   assert.deepEqual(G.parseCommand('desk region by "trade date" values "VaR 99% 1d" <GO>', fields).wells,
-    { rows: ['DESK', 'REGION'], columns: ['TRADE_DATE'], values: [{ colId: 'VAR', aggFunc: 'sum' }], filters: [] });
+    { rows: ['DESK', 'REGION'], columns: ['TRADE_DATE'], values: [{ colId: 'VAR', agg: 'sum' }], filters: [] });
   assert.equal(G.parseCommand('ROWS BOOK VALUES MTM', fields).error, 'no field BOOK');
   assert.match(G.parseCommand('ROWS DESK', fields).error, /at least one value/);
 });
