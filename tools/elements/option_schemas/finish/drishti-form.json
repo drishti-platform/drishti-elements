@@ -1,0 +1,18 @@
+{
+ "$comment": "<drishti-form>: what FieldSchema and FourEyes leave open, from drishti_schema.js (conditionHolds, the widgets) and drishti_form.js.",
+ "def_patch": {
+  "FieldSchema": {
+   "default": {"x-jsdoc": "JsonValue"},
+   "enum": {"type": "array", "items": {"x-jsdoc": "Scalar"}},
+   "when": {"x-jsdoc": "Condition"},
+   "options": {"type": "object", "description": "the widget's options (a combobox's source, a tree's nodes, a code editor's mode; a columnmap's targets, columns and unique): plain JSON, the widget reads its own keys", "x-loose": true, "additionalProperties": {"x-jsdoc": "JsonValue"}},
+   "nameValue": {"x-jsdoc": "Scalar"}
+  },
+  "FourEyes": {
+   "approvers": {"type": "array", "description": "who may approve (the list; a server search is a page's script)", "items": {"anyOf": [{"type": "string"}, {"type": "object", "properties": {"value": {"x-jsdoc": "Scalar"}, "label": {"type": "string"}, "detail": {"type": "string"}, "group": {"type": "string"}, "disabled": {"type": "boolean"}}, "required": ["value"], "additionalProperties": false}]}}
+  }
+ },
+ "options": {
+  "value": {"schema": {"type": "object", "description": "the form's value: one entry per field of the schema", "additionalProperties": {"x-jsdoc": "JsonValue"}}}
+ }
+}

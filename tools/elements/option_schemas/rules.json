@@ -1,0 +1,66 @@
+{
+ "$comment": "The rules of the option schemas (option_schemas.py): which elements have a schema, which option names are data, which elements are never offered to a generated Sutra and why, each kind's text alternative, and the measured units inside an element. 'pending' lists the stable elements whose schema is still to be written: it may only shrink (the guard test fails on a stable element in neither list).",
+ "elements": [
+  "drishti-chart",
+  "drishti-form",
+  "drishti-graph",
+  "drishti-grid"
+ ],
+ "pending": [
+  "drishti-accordion",
+  "drishti-board",
+  "drishti-button",
+  "drishti-button-group",
+  "drishti-code",
+  "drishti-code-diff",
+  "drishti-column-map",
+  "drishti-combobox",
+  "drishti-date",
+  "drishti-date-range",
+  "drishti-datetime",
+  "drishti-file-drop",
+  "drishti-filter-bar",
+  "drishti-inert",
+  "drishti-masked",
+  "drishti-multiselect",
+  "drishti-nav-list",
+  "drishti-number",
+  "drishti-select",
+  "drishti-sequence",
+  "drishti-slider",
+  "drishti-spans",
+  "drishti-split",
+  "drishti-switch",
+  "drishti-tabs",
+  "drishti-tags",
+  "drishti-threads",
+  "drishti-time",
+  "drishti-tree",
+  "drishti-tree-picker",
+  "drishti-wizard",
+  "elements-shell",
+  "elements-view"
+ ],
+ "data_names": [
+  "rows",
+  "data"
+ ],
+ "not_data_names": [],
+ "never_offered": {
+  "elements-view": "it paints a ViewModel itself: a Sutra inside a Sutra is a fragment or a page, not a kind",
+  "elements-shell": "the page's own frame: an application's shell is the host's, never a panel",
+  "drishti-inert": "a wrapper that switches a part of the page off: the painter's own business"
+ },
+ "alt": {
+  "drishti-grid": "A table of figures",
+  "drishti-chart": "A chart",
+  "drishti-graph": "A network of nodes and links",
+  "drishti-form": "A form"
+ },
+ "units": {
+  "pivot": {
+   "element": "drishti-grid",
+   "options": "(?i)pivot|grand|showAs|hierarch|valueFuncs|serverFuncs|customFunctions|columnGroupTotals|pinTotals|formulaEditor|valueOptions"
+  }
+ }
+}
