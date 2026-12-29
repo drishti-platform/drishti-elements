@@ -59,7 +59,7 @@ const LEGACY = [
   'explain',
   'export', 'figure', 'filter-bar', 'formats', 'frames', 'geo-helper', 'grid-cells', 'grid-chrome', 'grid-clipboard', 'grid-export', 'grid-fill', 'grid-groups', 'grid-headings',
   'grid-rules', 'guarded-action', 'layouts', 'live', 'map-world-regions', 'module-switcher', 'overlays', 'query-builder', 'rdp-graph', 'rdp-source', 'restricted', 'run-compare',
-  'selection-chip', 'server-blocks', 'shell', 'small-multiples', 'states', 'theme', 'tour', 'view-datasets', 'view-maps', 'what-if'
+  'selection-chip', 'server-blocks', 'shell', 'small-multiples', 'states', 'theme', 'tour', 'view-maps', 'what-if'
 ];
 
 test('the older demos are a shrinking list: none added, each converted one taken off', () => {
