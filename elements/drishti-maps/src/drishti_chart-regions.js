@@ -18,6 +18,7 @@
    a figure by region is computed on the server by the same grouping and the map only draws it. A region's shape is its countries'
    polygons drawn as one place (merged by listing them together, not by computing a union: no new geometry file). Codes are CT-<ABC> for a
    continent and SR-<NAME> for a sub-region; a row names a region by that code or by its name. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { WORLD_REGIONS } from './drishti_world-regions.js';
 
 /** The level names the map starts at: the world's countries, or its continents. */
@@ -97,12 +98,12 @@ export function prepareRegionLevel(world, level) {
     Object.keys(R.continents).forEach((ct) => place(ct, R.continents[ct], [].concat.apply([], Object.keys(R.subregions).filter((s) => R.subregions[s].continent === ct).map((s) => R.subregions[s].countries))));
   } else if (/^CT-/.test(level)) {
     if (!R.continents[level]) { throw new Error('no continent ' + level); }
-    kind = 'subregions'; title = R.continents[level]; trail = [{ level: 'continents', label: 'World regions' }];
+    kind = 'subregions'; title = R.continents[level]; trail = [{ level: 'continents', label: tx('World regions') }];
     Object.keys(R.subregions).filter((s) => R.subregions[s].continent === level).forEach((s) => place(s, R.subregions[s].name, R.subregions[s].countries));
   } else if (/^SR-/.test(level)) {
     const sr = R.subregions[level];
     if (!sr) { throw new Error('no sub-region ' + level); }
-    kind = 'countries'; title = sr.name; trail = [{ level: 'continents', label: 'World regions' }, { level: sr.continent, label: R.continents[sr.continent] }];
+    kind = 'countries'; title = sr.name; trail = [{ level: 'continents', label: tx('World regions') }, { level: sr.continent, label: R.continents[sr.continent] }];
     sr.countries.forEach((c) => {
       const item = world.by.code[c];
       if (!item) { return; }

@@ -21,7 +21,7 @@
    without picking. A long list (more than searchMin options, or search: true) has a search field at the top of the open list, which
    then holds the focus: typing filters (drishti-inputs' searchOptions), the arrows still move. In a page's markup the options may be
    <option> and <optgroup> children of <drishti-select> (selected marks the value); name makes a hidden input for a plain form. */
-import { announce, provide } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, provide, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, Listbox, Popover, normalizeOptions, searchOptions, uid } from './drishti_inputs-dom.js';
 
 /**
@@ -77,10 +77,10 @@ export class Select extends InputBase {
     this.value = null;
     this.typed = '';
     this.typedAt = 0;
-    this.list = new Listbox(this.doc, { label: o.label || 'Options', render: o.renderOption, onPick: (it) => this.pick(it) });
+    this.list = new Listbox(this.doc, { label: o.label || tx('Options'), render: o.renderOption, onPick: (it) => this.pick(it) });
     this.pop = new Popover(this.doc, { cls: 'di-select-pop', role: 'presentation', theme: host, onClose: () => this.closed() });
     this.query = this.el('input', { cls: 'di-field di-select-search', attrs: { type: 'text', role: 'combobox', 'aria-expanded': 'true', 'aria-autocomplete': 'list',
-      'aria-label': 'Search ' + (o.label || 'the options'), placeholder: 'Type to search', autocomplete: 'off', spellcheck: 'false', id: uid('sel-q') } });
+      'aria-label': tx('Search {x}', { x: (o.label || 'the options') }), placeholder: tx('Type to search'), autocomplete: 'off', spellcheck: 'false', id: uid('sel-q') } });
     this.query.addEventListener('input', () => this.filter(true));
     this.query.addEventListener('keydown', (e) => this.onListKey(e, this.query));
     this.status = this.el('div', { cls: 'di-select-status', attrs: { role: 'status', 'aria-live': 'polite' } });

@@ -785,7 +785,7 @@
   })();
   /* ---- src/drishti_mark-pills.js ---- */
   __m["src/drishti_mark-pills.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, kernelAnnounce = __i.announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, kernelAnnounce = __i.announce, tx = __i.tx;
     var nf = __m["src/drishti_marks.js"].nf;
     const PILL_ORDER = ['stale', 'partial', 'thinned', 'asOf', 'liveOnly'];
     const ROW_LISTING = ['grid', 'table', 'live', 'list', 'pivot'];
@@ -815,7 +815,7 @@
         o = o || {};
         this.doc = doc; this.title = o.title || ''; this.max = o.max || MAX_PILLS; this.now = o.now || (() => Date.now());
         this.say = o.announce || ((t) => kernelAnnounce(t, { politeness: 'polite', document: doc }));
-        this.el = h(doc, 'span', { cls: 'dl-marks', attrs: { role: 'group', 'aria-label': 'Panel marks', hidden: '' } });
+        this.el = h(doc, 'span', { cls: 'dl-marks', attrs: { role: 'group', 'aria-label': tx('Panel marks'), hidden: '' } });
         this.note = h(doc, 'div', { cls: 'dl-note', attrs: { hidden: '' } });
         this.pop = null; this.opener = null; this.keys = []; this._out = null;
         this._onKey = (e) => { if (e.key === 'Escape' && this.pop) { e.preventDefault(); e.stopPropagation(); this.close(true); } };
@@ -831,7 +831,7 @@
         this.close(false);
         while (this.el.firstChild) { this.el.removeChild(this.el.firstChild); }
         shown.forEach((p) => this.el.appendChild(this.pill(p, [p])));
-        if (rest.length) { const more = buttonEl(doc, { cls: 'dl-pill dl-more', text: '+' + rest.length, attrs: { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': rest.length + ' more mark' + (rest.length > 1 ? 's' : '') + ': ' + rest.map((p) => p.text).join(', ') }, on: { click: () => this.open(more, rest) } }); this.el.appendChild(more); }
+        if (rest.length) { const more = buttonEl(doc, { cls: 'dl-pill dl-more', text: '+' + rest.length, attrs: { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': rest.length + tx(' more mark') + (rest.length > 1 ? 's' : '') + ': ' + rest.map((p) => p.text).join(', ') }, on: { click: () => this.open(more, rest) } }); this.el.appendChild(more); }
         this.el.hidden = !pills.length;
         const note = m.partial && o.rowListing ? pills.filter((p) => p.key === 'partial')[0] : null;
         while (this.note.firstChild) { this.note.removeChild(this.note.firstChild); }
@@ -863,7 +863,7 @@
           p.why.forEach((w) => body.push(h(doc, 'p', { text: w })));
           if (p.fields.length) { body.push(h(doc, 'dl', {}, [].concat.apply([], p.fields.map((f) => [h(doc, 'dt', { text: f[0] }), h(doc, 'dd', { text: String(f[1]) })])))); }
         });
-        const close = buttonEl(doc, { cls: 'dl-close', text: 'Close', on: { click: () => this.close(true) } });
+        const close = buttonEl(doc, { cls: 'dl-close', text: tx('Close'), on: { click: () => this.close(true) } });
         const pop = h(doc, 'div', { cls: 'dl-pop', attrs: { role: 'dialog', id: id, tabindex: '-1', 'aria-label': (this.title ? this.title + ': ' : '') + list.map((p) => p.word).join(', ') } }, body.concat([close]));
         pop.addEventListener('keydown', (e) => { if (e.key === 'Tab') { e.preventDefault(); close.focus(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.close(true); } });
         this.pop = pop; this.opener = opener;
@@ -888,7 +888,7 @@
   /* ---- src/drishti_painter.js ---- */
   __m["src/drishti_painter.js"] = (function () {
     var marksOf = __m["src/drishti_marks.js"].marksOf;
-    var __i = __lib("drishti-kernel"), staticUrl = __i.staticUrl, loaded = __i.loaded, load = __i.load, h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-kernel"), staticUrl = __i.staticUrl, loaded = __i.loaded, load = __i.load, h = __i.h, buttonEl = __i.buttonEl, tx = __i.tx;
     var __i = __lib("drishti-values"), asOfWords = __i.asOfWords, LIVE = __i.LIVE;
     var __i = __m["src/drishti_mark-pills.js"], MarkPills = __i.MarkPills, ROW_LISTING = __i.ROW_LISTING;
     const SHEET = 'elements/drishti-linked/drishti_linked.css';
@@ -948,12 +948,12 @@
         const on = !!(m && m.liveOnly) && !!s.frame.body, clock = co.clock;
         if (on && !s.lo) {
           const doc = s.frame.element.ownerDocument;
-          s.lo = h(doc, 'div', { cls: 'dl-liveonly', attrs: { role: 'status', hidden: '' } }, [h(doc, 'b', { text: 'Live only' }), h(doc, 'p', { cls: 'dl-lo-why' }),
-            buttonEl(doc, { cls: 'dl-lo-live', text: 'Back to live', attrs: { type: 'button' }, on: { click: () => { if (o.live) { o.live(); } else if (clock) { clock.set(LIVE); } } } })]);
+          s.lo = h(doc, 'div', { cls: 'dl-liveonly', attrs: { role: 'status', hidden: '' } }, [h(doc, 'b', { text: tx('Live only') }), h(doc, 'p', { cls: 'dl-lo-why' }),
+            buttonEl(doc, { cls: 'dl-lo-live', text: tx('Back to live'), attrs: { type: 'button' }, on: { click: () => { if (o.live) { o.live(); } else if (clock) { clock.set(LIVE); } } } })]);
           s.frame.body.parentNode.insertBefore(s.lo, s.frame.body.nextSibling);
         }
         if (!s.lo) { return; }
-        if (on) { s.lo.querySelector('.dl-lo-why').textContent = 'This table keeps no history, so it cannot show ' + (clock ? asOfWords(clock.value) : 'the past') + '. Nothing is drawn rather than today\'s rows.'; }
+        if (on) { s.lo.querySelector('.dl-lo-why').textContent = tx('This table keeps no history, so it cannot show {x}. Nothing is drawn rather than today\'s rows.', { x: (clock ? asOfWords(clock.value) : 'the past') }); }
         s.lo.hidden = !on; s.frame.body.hidden = on;
       };
       const busy = (s, on) => {
@@ -972,7 +972,7 @@
           const n = say; say = null;
           if (!n || !o.announce || !(n.read.size + n.live.size)) { return; }
           const pl = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
-          o.announce((n.at === LIVE ? 'Page live' : 'Page as of ' + asOfWords(n.at)) + ': ' + pl(n.read.size, 'panel') + ' re-read' + (n.live.size ? ', ' + n.live.size + ' live only' : ''));
+          o.announce((n.at === LIVE ? tx('Page live') : tx('Page as of ') + asOfWords(n.at)) + ': ' + pl(n.read.size, 'panel') + tx(' re-read') + (n.live.size ? ', ' + n.live.size + ' live only' : ''));
         }),
         co.onChange(() => slots.forEach((s) => { if (s.state) { s.state.refresh(); } })),
         co.onAsk((id, on) => { const s = slots.get(id); if (s && s.state) { s.state.asking(on); } }),

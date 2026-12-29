@@ -152,7 +152,7 @@
   })();
   /* ---- src/drishti_compare-view.js ---- */
   __m["src/drishti_compare-view.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce, EventBus = __i.EventBus;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce, EventBus = __i.EventBus, tx = __i.tx;
     var __i = __lib("drishti-values"), formatDuration = __i.formatDuration, isMasked = __i.isMasked, maskChip = __i.maskChip, maskText = __i.maskText;
     var DENSITIES = __lib("drishti-visual").DENSITIES;
     var svg = __lib("drishti-tree-core").svg;
@@ -162,7 +162,7 @@
     class SpansCompare {
       constructor(host, options) {
         if (!host || !host.ownerDocument) { throw new Error('compare needs an element to fill'); }
-        const o = this.o = Object.assign({ height: 360, label: 'Run compare', labels: { a: 'Run A', b: 'Run B' } }, options);
+        const o = this.o = Object.assign({ height: 360, label: tx('Run compare'), labels: { a: 'Run A', b: 'Run B' } }, options);
         this.host = host; this.doc = host.ownerDocument; this.win = this.doc.defaultView;
         this.events = new EventBus();
         this.model = new CompareModel({ a: o.a, b: o.b, pairs: o.pairs, measures: o.measures, now: o.now, tones: o.tones, changeTones: o.changeTones, tolerance: o.tolerance, changesOnly: o.changesOnly });
@@ -196,7 +196,7 @@
         this.boxA = h(d, 'div', { cls: 'ds-plotbox dsc-box' }, [this.plotA]);
         this.boxB = h(d, 'div', { cls: 'ds-plotbox dsc-box' }, [this.plotB]);
         this.head = h(d, 'div', { cls: 'ds-head dsc-head' }, [
-          h(d, 'div', { cls: 'ds-hname dsc-hname' }, [h(d, 'span', { cls: 'ds-hn', text: 'Span', attrs: { role: 'columnheader' } }), h(d, 'span', { cls: 'ds-hm', text: 'Change', attrs: { role: 'columnheader' } })]),
+          h(d, 'div', { cls: 'ds-hname dsc-hname' }, [h(d, 'span', { cls: 'ds-hn', text: tx('Span'), attrs: { role: 'columnheader' } }), h(d, 'span', { cls: 'ds-hm', text: tx('Change'), attrs: { role: 'columnheader' } })]),
           h(d, 'div', { cls: 'ds-haxis dsc-haxis' }, [h(d, 'span', { cls: 'dsc-runname', text: o.labels.a }), this.axisA]),
           h(d, 'div', { cls: 'ds-haxis dsc-haxis' }, [h(d, 'span', { cls: 'dsc-runname', text: o.labels.b }), this.axisB]),
           this.deltaHead = h(d, 'div', { cls: 'dsc-hdelta' })]);
@@ -207,7 +207,7 @@
         this.root.appendChild(this.grid);
         this.status = h(d, 'p', { cls: 'ds-status', attrs: { 'aria-live': 'polite' } });
         this.root.appendChild(this.status);
-        this.alt = h(d, 'details', { cls: 'ds-alt' }, [h(d, 'summary', { text: 'The pairs as a table' })]);
+        this.alt = h(d, 'details', { cls: 'ds-alt' }, [h(d, 'summary', { text: tx('The pairs as a table') })]);
         this.alt.addEventListener('toggle', () => { this.altOpen = this.alt.open; this.drawAlt(); });
         this.root.appendChild(this.alt);
         this.host.appendChild(this.root);
@@ -221,8 +221,8 @@
       }
       toolbar() {
         const d = this.doc, m = this.model;
-        const bar = h(d, 'div', { cls: 'ds-tb', attrs: { role: 'toolbar', 'aria-label': 'Run compare controls' } });
-        this.btnOnly = buttonEl(d, { cls: 'dt-btn', text: 'Changes only', attrs: { 'data-act': 'changes-only', 'aria-pressed': String(m.changesOnly), title: 'Show only the pairs that changed' }, on: { click: () => this.setChangesOnly() } });
+        const bar = h(d, 'div', { cls: 'ds-tb', attrs: { role: 'toolbar', 'aria-label': tx('Run compare controls') } });
+        this.btnOnly = buttonEl(d, { cls: 'dt-btn', text: tx('Changes only'), attrs: { 'data-act': 'changes-only', 'aria-pressed': String(m.changesOnly), title: tx('Show only the pairs that changed') }, on: { click: () => this.setChangesOnly() } });
         bar.appendChild(this.btnOnly);
         const btn = (act, text, title, fn) => bar.appendChild(buttonEl(d, { cls: 'dt-btn', text: text, attrs: { 'data-act': act, title: title, 'aria-label': title }, on: { click: fn } }));
         btn('prev-change', '‹ Change', 'Previous change', () => this.goChange(-1));
@@ -230,7 +230,7 @@
         btn('zoom-in', '+', 'Zoom in', () => this.zoom(1.5));
         btn('zoom-out', '−', 'Zoom out', () => this.zoom(1 / 1.5));
         btn('reset', 'All', 'Show all of the time', () => this.reset());
-        this.legend = h(d, 'span', { cls: 'dsc-legend', attrs: { role: 'group', 'aria-label': 'Changes' } });
+        this.legend = h(d, 'span', { cls: 'dsc-legend', attrs: { role: 'group', 'aria-label': tx('Changes') } });
         bar.appendChild(h(d, 'span', { cls: 'dt-sp' }));
         bar.appendChild(this.legend);
         this.lbl = h(d, 'span', { cls: 'dt-lbl' });
@@ -259,7 +259,7 @@
         this.drawRows();
         this.drawAlt();
         if (this.btnOnly) { this.btnOnly.setAttribute('aria-pressed', String(m.changesOnly)); }
-        if (this.lbl) { this.lbl.textContent = this.rows.length + ' of ' + m.rows.length + ' pairs'; }
+        if (this.lbl) { this.lbl.textContent = this.rows.length + tx(' of ') + m.rows.length + tx(' pairs'); }
         this.drawLegend();
       }
       drawLegend() {
@@ -271,8 +271,8 @@
       drawHead() {
         const d = this.doc, m = this.model;
         this.deltaHead.textContent = '';
-        this.deltaHead.appendChild(h(d, 'span', { cls: 'ds-hm', text: 'Duration change', attrs: { role: 'columnheader' } }));
-        m.measures.forEach((x) => this.deltaHead.appendChild(h(d, 'span', { cls: 'ds-hm', text: x.label + ' change' + (x.additive === false ? ' ◆' : ''), attrs: { role: 'columnheader' } })));
+        this.deltaHead.appendChild(h(d, 'span', { cls: 'ds-hm', text: tx('Duration change'), attrs: { role: 'columnheader' } }));
+        m.measures.forEach((x) => this.deltaHead.appendChild(h(d, 'span', { cls: 'ds-hm', text: x.label + tx(' change') + (x.additive === false ? ' ◆' : ''), attrs: { role: 'columnheader' } })));
       }
       drawRows() {
         const d = this.doc, rows = this.rows || this.model.visible(), H = this.rowH;
@@ -346,12 +346,12 @@
       }
       setChangesOnly(on) {
         const was = this.model.changesOnly, now = this.model.setChangesOnly(on);
-        if (now !== was) { this.emit('changesOnlyChanged', { changesOnly: now }); announce(now ? 'Showing only the ' + this.model.changes().length + ' pairs that changed' : 'Showing all ' + this.model.rows.length + ' pairs', { document: this.doc }); }
+        if (now !== was) { this.emit('changesOnlyChanged', { changesOnly: now }); announce(now ? tx('Showing only the ') + this.model.changes().length + ' pairs that changed' : tx('Showing all ') + this.model.rows.length + tx(' pairs'), { document: this.doc }); }
         return now;
       }
       goChange(dir) {
         const r = this.model.step(this.focused, dir);
-        if (!r) { announce(dir > 0 ? 'No later change' : 'No earlier change', { document: this.doc }); this.status.textContent = dir > 0 ? 'No later change.' : 'No earlier change.'; return null; }
+        if (!r) { announce(dir > 0 ? tx('No later change') : tx('No earlier change'), { document: this.doc }); this.status.textContent = dir > 0 ? tx('No later change.') : tx('No earlier change.'); return null; }
         this.status.textContent = this.say(r);
         this.focusRow(r.key);
         return r;
@@ -389,7 +389,7 @@
         if (el) { el.focus(); }
       }
       windowDetail() { const w = this.model.window(); return { start: w[0], end: w[1], all: !this.model.axis.win }; }
-      zoom(factor, about) { this.model.zoom(factor, about); this.emit('windowChanged', this.windowDetail()); announce('Showing ' + this.timeText(this.model.window()[0]) + ' to ' + this.timeText(this.model.window()[1]), { document: this.doc }); }
+      zoom(factor, about) { this.model.zoom(factor, about); this.emit('windowChanged', this.windowDetail()); announce(tx('Showing {x} to {x2}', { x: this.timeText(this.model.window()[0]), x2: this.timeText(this.model.window()[1]) }), { document: this.doc }); }
       pan(fraction) { const w = this.model.window(); if (!this.model.axis.win) { this.model.zoom(1.0001); } this.model.pan((w[1] - w[0]) * fraction); this.emit('windowChanged', this.windowDetail()); }
       reset() { this.model.setWindow(); this.emit('windowChanged', this.windowDetail()); }
       drawAlt() {
@@ -403,7 +403,7 @@
           h(d, 'td', { text: r[8] }), h(d, 'td', { text: r[9] })].concat(r.slice(10).map((v) => h(d, 'td', { cls: 'dt-n', text: text(v) })))));
         const old = this.alt.querySelector('table');
         if (old) { old.remove(); }
-        this.alt.appendChild(h(d, 'table', { cls: 'dt-alt ds-table' }, [h(d, 'caption', { text: 'Every pair: the span in each run, its change, times as offsets from the run\'s first start' }),
+        this.alt.appendChild(h(d, 'table', { cls: 'dt-alt ds-table' }, [h(d, 'caption', { text: tx('Every pair: the span in each run, its change, times as offsets from the run\'s first start') }),
           h(d, 'thead', {}, [h(d, 'tr', {}, t.head.map((x) => h(d, 'th', { text: x, attrs: { scope: 'col' } })))]), h(d, 'tbody', {}, body)]));
       }
       destroy() {

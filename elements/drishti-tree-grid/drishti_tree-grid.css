@@ -17,7 +17,7 @@
 .dt .dg-cell.dt-hit { box-shadow: inset 3px 0 var(--d-link); }
 .dt .dg-cell.dt-moved { font-style: italic; }
 .dt .dg-cell.dt-rowsel { box-shadow: inset 3px 0 var(--d-accent); }
-.dt-tag { margin-left: 6px; font-size: 0.85em; color: var(--d-link); }
+.dt-tag { margin-inline-start: 6px; font-size: 0.85em; color: var(--d-link); }
 .dt-tag.dt-shared { color: var(--d-accent); }
 .dt-wait { color: var(--d-faint); }
 .dt-wait.dt-failed { color: var(--d-bad); }

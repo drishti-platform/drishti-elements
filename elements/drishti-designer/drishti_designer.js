@@ -300,7 +300,7 @@
   })();
   /* ---- src/drishti_layout-canvas.js ---- */
   __m["src/drishti_layout-canvas.js"] = (function () {
-    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, h = __i.h, trackPointer = __i.trackPointer;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, h = __i.h, trackPointer = __i.trackPointer, tx = __i.tx;
     var designerKeys = __m["src/drishti_keymap.js"].designerKeys;
     var snap = __m["src/drishti_layout-rules.js"].snap;
     var __i = __m["src/drishti_layout-flow.js"], flowHit = __i.flowHit, showFlowDrop = __i.showFlowDrop, clearFlowDrop = __i.clearFlowDrop;
@@ -319,7 +319,7 @@
         this.offs = [];
         el.classList.add('dd-canvas', this.flow ? 'dd-flow' : 'dd-grid');
         el.setAttribute('role', el.getAttribute('role') || 'application');
-        if (!el.hasAttribute('aria-label')) { el.setAttribute('aria-label', 'Layout canvas'); }
+        if (!el.hasAttribute('aria-label')) { el.setAttribute('aria-label', tx('Layout canvas')); }
         if (!this.flow) { el.style.setProperty('--dd-cols', String(this.model.o.cols)); el.style.setProperty('--dd-row', this.o.rowPx + 'px'); el.style.setProperty('--dd-gap', this.o.gap + 'px'); }
         this.offs.push(this.model.on('change', () => this.render()));
         this.offs.push(this.sel.on('change', (s) => { this.mark(); this.events.emit('select', s); }));
@@ -480,7 +480,7 @@
           end: (ev, committed) => {
             this.els.forEach((x) => x.classList.remove('dd-dragging'));
             if (committed && (dx || dy)) {
-              if (edge) { this.model.resizeBy([id], dx, dy, { label: 'Resize ' + this.label(start[0]) }); } else { this.model.moveBy(ids, dx, dy); }
+              if (edge) { this.model.resizeBy([id], dx, dy, { label: tx('Resize {x}', { x: this.label(start[0]) }) }); } else { this.model.moveBy(ids, dx, dy); }
               this.say(ids);
               this.events.emit('moved', { ids });
             } else { start.forEach((s) => { const x = this.els.get(s.id); if (x) { this.place(x, s); } }); }
@@ -515,7 +515,7 @@
             clearFlowDrop(this);
             if (!committed) { return; }
             const t = flowHit(this, ev.clientX, ev.clientY);
-            if (!t || t.id === id) { if (!t) { announce('Dropped outside the columns: nothing moved.'); } return; }
+            if (!t || t.id === id) { if (!t) { announce(tx('Dropped outside the columns: nothing moved.')); } return; }
             this.events.emit('drop', { payload: { item: id }, item: null, cell: null, target: t, x: ev.clientX, y: ev.clientY });
           }
         });
@@ -523,7 +523,7 @@
       say(ids) {
         const it = this.model.get(ids[0]);
         if (!it) { return; }
-        announce(ids.length > 1 ? ids.length + ' items moved' : this.flow ? this.label(it) + ': ' + (it.span || this.model.o.cols) + ' of ' + this.model.o.cols + ' columns' + (it.h ? ', ' + it.h + ' rows' : '')
+        announce(ids.length > 1 ? ids.length + ' items moved' : this.flow ? this.label(it) + ': ' + (it.span || this.model.o.cols) + tx(' of ') + this.model.o.cols + tx(' columns') + (it.h ? ', ' + it.h + ' rows' : '')
           : this.label(it) + ' at column ' + (it.x + 1) + ', row ' + (it.y + 1) + ', ' + it.w + ' by ' + it.h);
       }
       onKey(e) {
@@ -538,13 +538,13 @@
         if (took === false) { return; }                                         // the host leaves this key to the page
         const ids = this.sel.list(), one = this.sel.primary(), m = this.model;
         const needs = ['move', 'size', 'delete', 'copy', 'cut', 'duplicate', 'group', 'ungroup', 'zorder', 'open', 'natural', 'column'];
-        if (needs.indexOf(a.type) >= 0 && !ids.length) { if (a.type !== 'open') { announce('Select an item first.'); } return; }
+        if (needs.indexOf(a.type) >= 0 && !ids.length) { if (a.type !== 'open') { announce(tx('Select an item first.')); } return; }
         e.preventDefault(); e.stopPropagation();
         const ro = this.o.readOnly && ['select', 'copy', 'escape', 'open', 'selectAll'].indexOf(a.type) < 0;
-        if (ro) { announce('This design is read-only.'); return; }
+        if (ro) { announce(tx('This design is read-only.')); return; }
         switch (a.type) {
           case 'move':
-            if (this.flow) { if (!m.step(one, a.dy || a.dx)) { announce(this.label(m.get(one)) + ' is already ' + ((a.dy || a.dx) < 0 ? 'first' : 'last') + ' in its column.'); } }
+            if (this.flow) { if (!m.step(one, a.dy || a.dx)) { announce(this.label(m.get(one)) + tx(' is already ') + ((a.dy || a.dx) < 0 ? 'first' : 'last') + tx(' in its column.')); } }
             else { m.moveBy(ids, a.dx, a.dy, { mergeKey: 'key-move' }); }
             this.say(ids); this.events.emit('moved', { ids }); break;
           case 'size':
@@ -552,19 +552,19 @@
             else { m.resizeBy(ids, a.dx, a.dy, { mergeKey: 'key-size' }); }
             this.say(ids); break;
           case 'natural': if (this.flow) { m.setSize(one, { height: 0 }); this.say([one]); } break;
-          case 'column': if (this.flow) { const it = m.get(one), to = m.inArea(a.area); if ((it.area || m.o.areas[0]) === a.area) { announce(this.label(it) + ' is already in that column.'); } else { m.moveTo(one, { area: a.area, before: to[0] ? to[0].id : null }); } } break;
+          case 'column': if (this.flow) { const it = m.get(one), to = m.inArea(a.area); if ((it.area || m.o.areas[0]) === a.area) { announce(this.label(it) + tx(' is already in that column.')); } else { m.moveTo(one, { area: a.area, before: to[0] ? to[0].id : null }); } } break;
           case 'select': this.selectDir(a.dir); break;
-          case 'delete': { const all = m.expand(ids), list = m.ids(), rest = list.filter((x) => all.indexOf(x) < 0), next = rest[Math.min(list.indexOf(ids[0]), rest.length - 1)] || null; m.remove(ids); this.sel.set(next, 'canvas'); announce('Deleted. Undo brings it back.'); this.focus(); break; }
-          case 'copy': m.copy(ids); announce('Copied'); break;
-          case 'cut': m.copy(ids); m.remove(ids, 'Cut'); announce('Cut'); break;
-          case 'paste': { const made = m.paste(); if (made.length) { this.sel.set(made, 'canvas'); announce('Pasted'); this.focus(); } break; }
+          case 'delete': { const all = m.expand(ids), list = m.ids(), rest = list.filter((x) => all.indexOf(x) < 0), next = rest[Math.min(list.indexOf(ids[0]), rest.length - 1)] || null; m.remove(ids); this.sel.set(next, 'canvas'); announce(tx('Deleted. Undo brings it back.')); this.focus(); break; }
+          case 'copy': m.copy(ids); announce(tx('Copied')); break;
+          case 'cut': m.copy(ids); m.remove(ids, 'Cut'); announce(tx('Cut')); break;
+          case 'paste': { const made = m.paste(); if (made.length) { this.sel.set(made, 'canvas'); announce(tx('Pasted')); this.focus(); } break; }
           case 'duplicate': { const made = m.duplicate(ids); this.sel.set(made, 'canvas'); this.focus(); break; }
           case 'selectAll': this.sel.set(m.ids(), 'canvas'); break;
-          case 'group': if (m.group(ids)) { announce('Grouped ' + ids.length + ' items'); } break;
-          case 'ungroup': m.ungroup(ids); announce('Ungrouped'); break;
+          case 'group': if (m.group(ids)) { announce(tx('Grouped {n} items', { n: ids.length })); } break;
+          case 'ungroup': m.ungroup(ids); announce(tx('Ungrouped')); break;
           case 'zorder': m.zOrder(ids, a.how); break;
           case 'undo': case 'redo':
-            if (m.stack) { const c = m.stack[a.type](); announce(c ? (a.type === 'undo' ? 'Undone: ' : 'Done again: ') + c.label : 'Nothing to ' + a.type); } else { this.events.emit('action', a); }
+            if (m.stack) { const c = m.stack[a.type](); announce(c ? (a.type === 'undo' ? tx('Undone: ') : tx('Done again: ')) + c.label : tx('Nothing to ') + a.type); } else { this.events.emit('action', a); }
             break;
           case 'open': this.events.emit('open', { id: one }); break;
           case 'escape': this.sel.clear(); break;
@@ -581,7 +581,7 @@
         let j = dir === 'first' ? 0 : dir === 'last' ? list.length - 1 : dir === 'next' ? Math.min(list.length - 1, i + 1) : dir === 'prev' ? Math.max(0, i - 1) : i;
         if (dir === 'main' || dir === 'side') {
           const areas = this.model.o.areas, area = dir === 'side' ? areas[areas.length - 1] : areas[0], inArea = this.model.inArea(area);
-          if (!inArea.length) { announce('No items in the ' + (dir === 'side' ? 'side' : 'main') + ' column.'); return; }
+          if (!inArea.length) { announce(tx('No items in the {x} column.', { x: (dir === 'side' ? 'side' : 'main') })); return; }
           const cur = this.model.get(this.sel.primary()), from = cur ? this.model.inArea(cur.area || areas[0]).indexOf(cur) : 0;
           j = list.indexOf(inArea[Math.min(Math.max(0, from), inArea.length - 1)].id);
         }
@@ -597,7 +597,7 @@
   })();
   /* ---- src/drishti_palette.js ---- */
   __m["src/drishti_palette.js"] = (function () {
-    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, h = __i.h;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, h = __i.h, tx = __i.tx;
     var searchWords = __lib("drishti-values").searchWords;
     function entryAttrs(attrs) {
       const out = {};
@@ -626,15 +626,15 @@
       constructor(el, o) {
         this.el = el;
         this.doc = el.ownerDocument;
-        this.o = Object.assign({ entries: [], search: true, label: 'Add to the design', placeholder: 'Search' }, o);
+        this.o = Object.assign({ entries: [], search: true, label: tx('Add to the design'), placeholder: tx('Search') }, o);
         this.events = new EventBus();
         this.query = '';
         el.classList.add('dd-palette');
         const doc = this.doc;
-        this.input = this.o.search ? h(doc, 'input', { cls: 'dd-palette-search', attrs: { type: 'search', placeholder: this.o.placeholder, 'aria-label': 'Search ' + this.o.label.toLowerCase(), 'data-dd-palette-search': '' } }) : null;
+        this.input = this.o.search ? h(doc, 'input', { cls: 'dd-palette-search', attrs: { type: 'search', placeholder: this.o.placeholder, 'aria-label': tx('Search {x}', { x: this.o.label.toLowerCase() }), 'data-dd-palette-search': '' } }) : null;
         if (this.input) { Object.entries(entryAttrs(this.o.searchAttrs)).forEach(([k, v]) => this.input.setAttribute(k, v)); }
         this.list = h(doc, 'div', { cls: 'dd-palette-list', attrs: { role: 'listbox', 'aria-label': this.o.label, tabindex: '0' } });
-        this.empty = h(doc, 'p', { cls: 'dd-palette-empty', text: 'Nothing matches.', attrs: { hidden: true } });
+        this.empty = h(doc, 'p', { cls: 'dd-palette-empty', text: tx('Nothing matches.'), attrs: { hidden: true } });
         el.append(...[this.input, this.list, this.empty].filter(Boolean));
         if (this.input) {
           this.input.addEventListener('input', () => this.filter(this.input.value));
@@ -694,7 +694,7 @@
       }
       add(en) {
         if (!en) { return; }
-        if (en.disabled) { announce(en.why || en.label + ' cannot be added here.'); return; }
+        if (en.disabled) { announce(en.why || en.label + tx(' cannot be added here.')); return; }
         this.events.emit('add', { entry: en, payload: this.payload(en) });
       }
     }
@@ -702,7 +702,7 @@
   })();
   /* ---- src/drishti_inspector.js ---- */
   __m["src/drishti_inspector.js"] = (function () {
-    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, h = __i.h;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, h = __i.h, tx = __i.tx;
     var Form = __lib("drishti-inputs-forms").Form;
     function commonValues(objs) {
       const out = {}, mixed = [];
@@ -731,7 +731,7 @@
         if (!o || typeof o.schemaFor !== 'function' || typeof o.valuesFor !== 'function') { throw new Error('an inspector needs schemaFor and valuesFor'); }
         this.el = el;
         this.doc = el.ownerDocument;
-        this.o = Object.assign({ empty: 'Select an item to see its properties.' }, o);
+        this.o = Object.assign({ empty: tx('Select an item to see its properties.') }, o);
         this.events = new EventBus();
         this.ids = [];
         this.form = null;
@@ -753,13 +753,13 @@
         const schema = this.ids.length ? this.o.schemaFor(this.ids) : null;
         if (!schema) {
           this.head.textContent = '';
-          this.body.appendChild(h(this.doc, 'p', { cls: 'dd-inspector-empty', text: this.ids.length ? 'Nothing to set on this selection.' : this.o.empty }));
+          this.body.appendChild(h(this.doc, 'p', { cls: 'dd-inspector-empty', text: this.ids.length ? tx('Nothing to set on this selection.') : this.o.empty }));
           return;
         }
         const values = this.o.valuesFor(this.ids) || {};
         this.mixed = values.__mixed || [];
         delete values.__mixed;
-        this.head.textContent = this.ids.length > 1 ? this.ids.length + ' items selected' + (this.mixed.length ? ' · mixed: ' + this.mixed.join(', ') : '') : (schema.title || '');
+        this.head.textContent = this.ids.length > 1 ? this.ids.length + tx(' items selected') + (this.mixed.length ? tx(' · mixed: ') + this.mixed.join(', ') : '') : (schema.title || '');
         const own = this.o.head ? this.o.head(this.ids.slice(), schema) : null;
         if (own) { this.head.textContent = ''; this.head.append(...[].concat(own).filter(Boolean)); }
         const host = h(this.doc, 'div', { cls: 'dd-inspector-form' });
@@ -1266,19 +1266,19 @@
   })();
   /* ---- src/drishti_yaml-pane.js ---- */
   __m["src/drishti_yaml-pane.js"] = (function () {
-    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, h = __i.h;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, h = __i.h, tx = __i.tx;
     var debounce = __lib("drishti-inputs-core").debounce;
     var CodeEditor = __lib("drishti-inputs-code").CodeEditor;
     var __i = __m["src/drishti_yaml-read.js"], parseYamlTree = __i.parseYamlTree, yamlPlain = __i.yamlPlain;
     var __i = __m["src/drishti_yaml-write.js"], dumpYaml = __i.dumpYaml, yamlRanges = __i.yamlRanges, pathAtLine = __i.pathAtLine;
     function readYaml(text) {
       const tree = parseYamlTree(text), problems = [];
-      (tree.tabs || []).forEach((n) => problems.push({ line: n + 1, message: 'line ' + (n + 1) + ' is indented with a tab: YAML allows only spaces' }));
+      (tree.tabs || []).forEach((n) => problems.push({ line: n + 1, message: tx('line {x} is indented with a tab: YAML allows only spaces', { x: (n + 1) }) }));
       const visit = (n) => {
         if (!n) { return; }
-        if (n.t === 'map') { n.entries.forEach((e) => { if (e.partial && (tree.tabs || []).indexOf(e.line) < 0) { problems.push({ line: e.line + 1, message: '"' + e.key + '" needs a colon: key: value' }); } visit(e.value); }); }
+        if (n.t === 'map') { n.entries.forEach((e) => { if (e.partial && (tree.tabs || []).indexOf(e.line) < 0) { problems.push({ line: e.line + 1, message: tx('"{key}" needs a colon: key: value', { key: e.key }) }); } visit(e.value); }); }
         if (n.t === 'seq') { n.items.forEach(visit); }
-        if (n.open) { problems.push({ line: n.line + 1, message: 'a { or [ is not closed' }); }
+        if (n.open) { problems.push({ line: n.line + 1, message: tx('a { or [ is not closed') }); }
       };
       visit(tree);
       return { value: yamlPlain(tree), problems };
@@ -1287,7 +1287,7 @@
       constructor(el, o) {
         this.el = el;
         this.doc = el.ownerDocument;
-        this.o = Object.assign({ delay: 500, height: 320, label: 'YAML', toYaml: dumpYaml, fromYaml: (t) => { const r = readYaml(t); if (r.problems.length) { throw r.problems[0]; } return r.value; } }, o);
+        this.o = Object.assign({ delay: 500, height: 320, label: tx('YAML'), toYaml: dumpYaml, fromYaml: (t) => { const r = readYaml(t); if (r.problems.length) { throw r.problems[0]; } return r.value; } }, o);
         this.events = new EventBus();
         this.writing = false;
         this.ranges = new Map();
@@ -1349,9 +1349,9 @@
         });
       }
       showProblem(p) {
-        this.status.textContent = p ? 'Line ' + p.line + ': ' + p.message + ' (the design keeps its last good version)' : '';
+        this.status.textContent = p ? tx('Line ') + p.line + ': ' + p.message + ' (the design keeps its last good version)' : '';
         this.el.toggleAttribute('data-dd-problem', !!p);
-        if (p) { announce('The YAML does not read: line ' + p.line + ': ' + p.message); }
+        if (p) { announce(tx('The YAML does not read: line {line}: {error}', { line: p.line, error: p.message })); }
       }
       highlight(id, scroll) {
         const path = id && this.o.pathOf ? this.o.pathOf(id) : null, r = path ? this.ranges.get(path) : null;
@@ -1373,7 +1373,7 @@
   })();
   /* ---- src/drishti_shell-parts.js ---- */
   __m["src/drishti_shell-parts.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, drishtiUrl = __i.url;
+    var __i = __lib("drishti-kernel"), h = __i.h, drishtiUrl = __i.url, tx = __i.tx;
     var Select = __lib("drishti-inputs-core").Select;
     var entryAttrs = __m["src/drishti_palette.js"].entryAttrs;
     function actionElement(doc, a, emit) {
@@ -1400,7 +1400,7 @@
     function layoutPick(doc, layouts, onPick) {
       const box = h(doc, 'drishti-select', { cls: 'dd-layout-pick', attrs: { 'data-dd-layout-pick': '' } });
       const words = { studio: 'Studio', 'side-by-side': 'Side by side', terminal: 'Terminal' };
-      box.component = new Select(box, { label: 'Layout', search: false, value: layouts[0], options: layouts.map((l) => ({ value: l, label: words[l] || l })) });
+      box.component = new Select(box, { label: tx('Layout'), search: false, value: layouts[0], options: layouts.map((l) => ({ value: l, label: words[l] || l })) });
       box.component.on('change', (d) => onPick(d.value));
       return box;
     }
@@ -1415,21 +1415,21 @@
           on: x.href ? {} : { click: () => shell.events.emit('open', { group: g.id, item: x }) } }, [h(doc, 'span', { cls: 'dd-obj-n', text: x.label },
           x.badge ? [h(doc, 'span', { cls: 'dd-obj-badge', text: x.badge })] : []), h(doc, 'small', { text: x.detail || '' })])])));
         shell.objects.appendChild(h(doc, 'section', { cls: 'dd-group', attrs: { 'data-group': g.id } }, [h(doc, 'h2', {}, [g.label + ' ', h(doc, 'small', { text: String(list.length) })]),
-          list.length ? ul : h(doc, 'p', { cls: 'dd-muted dd-small', text: term ? 'none match' : 'none yet' })]));
+          list.length ? ul : h(doc, 'p', { cls: 'dd-muted dd-small', text: term ? tx('none match') : tx('none yet') })]));
       });
     }
     class DocTabs {
       constructor(doc, emit) {
         this.doc = doc;
         this.emit = emit;
-        this.el = h(doc, 'nav', { cls: 'dd-docs', attrs: { role: 'tablist', 'aria-label': 'Open items', 'data-dd-docs': '' } });
+        this.el = h(doc, 'nav', { cls: 'dd-docs', attrs: { role: 'tablist', 'aria-label': tx('Open items'), 'data-dd-docs': '' } });
       }
       set(list) {
         const doc = this.doc;
         this.el.textContent = '';
         (list || []).forEach((d) => {
           const tab = h(doc, 'a', { cls: 'dd-doc-tab', text: d.label, attrs: { href: drishtiUrl(d.href), role: 'tab', 'data-dd-doc': d.id, 'aria-selected': String(!!d.current), title: d.title || d.label } });
-          const x = h(doc, 'button', { cls: 'dd-doc-x', text: '×', attrs: { type: 'button', 'data-dd-doc-close': d.id, 'aria-label': 'Close ' + d.label } });
+          const x = h(doc, 'button', { cls: 'dd-doc-x', text: '×', attrs: { type: 'button', 'data-dd-doc-close': d.id, 'aria-label': tx('Close {label}', { label: d.label }) } });
           x.addEventListener('click', (e) => { e.preventDefault(); this.emit('close', { id: d.id }); });
           this.el.appendChild(h(doc, 'span', { cls: 'dd-doc' + (d.current ? ' dd-on' : '') }, [tab, x]));
         });
@@ -1442,7 +1442,7 @@
         this.emit = emit;
         this.tabs = {};
         this.open = null;
-        const list = h(doc, 'div', { cls: 'dd-dock-tabs', attrs: { role: 'tablist', 'aria-label': 'Dock' } });
+        const list = h(doc, 'div', { cls: 'dd-dock-tabs', attrs: { role: 'tablist', 'aria-label': tx('Dock') } });
         this.body = h(doc, 'div', { cls: 'dd-dock-body', attrs: { hidden: true } });
         tabs.forEach((t) => {
           const count = h(doc, 'span', { cls: 'dd-dock-count', attrs: { 'data-dd-dock-count': t.id } });
@@ -1453,7 +1453,7 @@
           this.body.appendChild(pane);
           this.tabs[t.id] = { tab, pane, count };
         });
-        this.el = h(doc, 'section', { cls: 'dd-dock', attrs: { 'aria-label': 'Dock', 'data-dd-dock': '' } }, [list, this.body]);
+        this.el = h(doc, 'section', { cls: 'dd-dock', attrs: { 'aria-label': tx('Dock'), 'data-dd-dock': '' } }, [list, this.body]);
       }
       show(id) {
         this.open = id && this.tabs[id] ? id : null;
@@ -1472,15 +1472,15 @@
   })();
   /* ---- src/drishti_shell.js ---- */
   __m["src/drishti_shell.js"] = (function () {
-    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, h = __i.h, buttonEl = __i.buttonEl, openDialog = __i.openDialog, closeDialog = __i.closeDialog, drishtiUrl = __i.url;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, announce = __i.announce, h = __i.h, buttonEl = __i.buttonEl, openDialog = __i.openDialog, closeDialog = __i.closeDialog, drishtiUrl = __i.url, tx = __i.tx;
     var __i = __m["src/drishti_shell-parts.js"], actionElement = __i.actionElement, drawObjectGroups = __i.drawObjectGroups, layoutPick = __i.layoutPick, DocTabs = __i.DocTabs, Dock = __i.Dock;
     const SHELL_ACTIONS = Object.freeze([
-      { id: 'validate', label: 'Validate', title: 'Check the definition now (Ctrl+Enter)' },
-      { id: 'preview', label: 'Preview', title: 'Read the preview again' },
-      { id: 'history', label: 'History', title: 'The saved versions and reviews' },
-      { id: 'impact', label: 'Impact', title: 'What uses this object' },
-      { id: 'save', label: 'Save draft', title: 'Save a draft (Ctrl+S): nothing goes live until it is approved' },
-      { id: 'propose', label: 'Propose for review', title: 'Ask another person to approve it (four eyes)', primary: true }
+      { id: 'validate', get label() { return tx('Validate'); }, get title() { return tx('Check the definition now (Ctrl+Enter)'); } },
+      { id: 'preview', get label() { return tx('Preview'); }, get title() { return tx('Read the preview again'); } },
+      { id: 'history', get label() { return tx('History'); }, get title() { return tx('The saved versions and reviews'); } },
+      { id: 'impact', get label() { return tx('Impact'); }, get title() { return tx('What uses this object'); } },
+      { id: 'save', get label() { return tx('Save draft'); }, get title() { return tx('Save a draft (Ctrl+S): nothing goes live until it is approved'); } },
+      { id: 'propose', get label() { return tx('Propose for review'); }, get title() { return tx('Ask another person to approve it (four eyes)'); }, primary: true }
     ]);
     const SHELL_MODES = Object.freeze(['visual', 'yaml', 'both']);
     function statusWords(s) {
@@ -1496,7 +1496,7 @@
       constructor(el, o) {
         this.el = el;
         this.doc = el.ownerDocument;
-        this.o = Object.assign({ actions: SHELL_ACTIONS, modes: true, mode: 'both', preview: true, label: 'Designer', crumbs: [], rail: [], layout: 'studio' }, o);
+        this.o = Object.assign({ actions: SHELL_ACTIONS, modes: true, mode: 'both', preview: true, get label() { return tx('Designer'); }, crumbs: [], rail: [], layout: 'studio' }, o);
         this.tabs = {};
         this.events = new EventBus();
         this.mode = this.o.mode;
@@ -1508,13 +1508,13 @@
         const doc = this.doc, o = this.o, x = (tag, p, kids) => h(doc, tag, p, kids);
         this.el.classList.add('dd-shell');
         this.el.setAttribute('data-dd-shell', '');
-        this.crumbEl = x('nav', { cls: 'dd-crumb', attrs: { 'aria-label': 'Where you are' } });
+        this.crumbEl = x('nav', { cls: 'dd-crumb', attrs: { 'aria-label': tx('Where you are') } });
         this.titleEl = x('h1', { cls: 'dd-title', attrs: { 'data-title': '' }, text: o.title || '' });
         this.pill = x('span', { cls: 'dd-pill', attrs: { 'data-status': '', hidden: true } });
         this.versions = x('span', { cls: 'dd-versions', attrs: { 'data-versions': '' } });
-        const head = x('header', { cls: 'dd-head', attrs: { 'aria-label': 'The object being edited' } }, [x('div', { cls: 'dd-head-title' }, [this.crumbEl, this.titleEl, this.pill, this.versions])]);
+        const head = x('header', { cls: 'dd-head', attrs: { 'aria-label': tx('The object being edited') } }, [x('div', { cls: 'dd-head-title' }, [this.crumbEl, this.titleEl, this.pill, this.versions])]);
         if (o.modes) {
-          this.modeBox = x('div', { cls: 'dd-modes', attrs: { role: 'group', 'aria-label': 'Show the visual editor, the YAML or both' } }, SHELL_MODES.map((m) =>
+          this.modeBox = x('div', { cls: 'dd-modes', attrs: { role: 'group', 'aria-label': tx('Show the visual editor, the YAML or both') } }, SHELL_MODES.map((m) =>
             x('button', { cls: 'dd-mode', text: m === 'yaml' ? 'YAML' : m[0].toUpperCase() + m.slice(1), attrs: { type: 'button', 'data-mode': m, 'aria-pressed': 'false' }, on: { click: () => this.setMode(m, true) } })));
           head.appendChild(this.modeBox);
         }
@@ -1527,7 +1527,7 @@
           acts.appendChild(b);
         });
         if (o.newItems && o.newItems.length) {
-          const nb = x('button', { cls: 'dd-btn dd-new', text: '+ New', attrs: { type: 'button', 'data-act': 'new', 'aria-haspopup': 'menu', 'aria-expanded': 'false' } });
+          const nb = x('button', { cls: 'dd-btn dd-new', text: tx('+ New'), attrs: { type: 'button', 'data-act': 'new', 'aria-haspopup': 'menu', 'aria-expanded': 'false' } });
           const menu = x('div', { cls: 'dd-newmenu', attrs: { role: 'menu', 'data-newmenu': '', hidden: true } }, o.newItems.map((n) =>
             x('button', { text: n.label, attrs: { type: 'button', role: 'menuitem', 'data-new-kind': n.id }, on: { click: () => { menu.hidden = true; nb.setAttribute('aria-expanded', 'false'); this.events.emit('new', { id: n.id }); } } })));
           nb.addEventListener('click', () => { menu.hidden = !menu.hidden; nb.setAttribute('aria-expanded', String(!menu.hidden)); if (!menu.hidden) { menu.querySelector('button').focus(); } });
@@ -1536,16 +1536,16 @@
         }
         head.appendChild(acts);
         if (o.collapsible) {
-          this.railToggle = x('button', { cls: 'dd-btn dd-rail-toggle', text: '◧', attrs: { type: 'button', 'data-dd-rail-toggle': '', 'aria-expanded': 'true', 'aria-label': 'Hide the left rail' },
+          this.railToggle = x('button', { cls: 'dd-btn dd-rail-toggle', text: '◧', attrs: { type: 'button', 'data-dd-rail-toggle': '', 'aria-expanded': 'true', 'aria-label': tx('Hide the left rail') },
             on: { click: () => { this.setRail(this.el.classList.contains('dd-rail-off')); this.events.emit('rail', { open: !this.el.classList.contains('dd-rail-off') }); } } });
           head.insertBefore(this.railToggle, head.firstChild);
         }
         this.msg = x('p', { cls: 'dd-msg', attrs: { 'data-msg': '', role: 'status', 'aria-live': 'polite' } });
         const grid = x('div', { cls: 'dd-shell-grid', attrs: { 'data-grid': '' } });
-        const railTabs = (o.search ? [{ id: 'objects', label: 'Objects' }] : []).concat(o.rail || []);
+        const railTabs = (o.search ? [{ id: 'objects', label: tx('Objects') }] : []).concat(o.rail || []);
         if (railTabs.length) {
-          const list = x('div', { cls: 'dd-ptabs', attrs: { role: 'tablist', 'aria-label': 'The left rail' } });
-          const rail = x('aside', { cls: 'dd-objects dd-rail', attrs: { 'aria-label': 'Objects' } }, [list]);
+          const list = x('div', { cls: 'dd-ptabs', attrs: { role: 'tablist', 'aria-label': tx('The left rail') } });
+          const rail = x('aside', { cls: 'dd-objects dd-rail', attrs: { 'aria-label': tx('Objects') } }, [list]);
           railTabs.forEach((t, i) => {
             const tab = x('button', { cls: 'dd-ptab', text: t.label, attrs: { type: 'button', role: 'tab', id: 'dd-tab-' + t.id + '-' + this.uid(), 'aria-selected': String(i === 0), tabindex: i === 0 ? '0' : '-1', 'data-dd-tab': t.id } });
             const panel = x('div', { cls: 'dd-rail-panel', attrs: { role: 'tabpanel', 'aria-labelledby': tab.id, 'data-dd-panel': t.id, hidden: i !== 0 } });
@@ -1569,38 +1569,38 @@
             this.objects = x('div', { attrs: { 'data-objects': '' } });
             this.tabs.objects.panel.append(this.searchEl, this.objects);
           }
-          rail.appendChild(x('div', { attrs: { 'data-resize': 'panel', 'data-resize-key': 'designer.objects', 'data-resize-var': '--dd-left', 'data-resize-min': '180', 'data-resize-max': '480', 'aria-label': 'Resize the left rail' } }));
+          rail.appendChild(x('div', { attrs: { 'data-resize': 'panel', 'data-resize-key': 'designer.objects', 'data-resize-var': '--dd-left', 'data-resize-min': '180', 'data-resize-max': '480', 'aria-label': tx('Resize the left rail') } }));
           grid.appendChild(rail);
         } else { this.el.classList.add('dd-no-objects'); }
         this.readOnlyBar = x('div', { cls: 'dd-ro', attrs: { 'data-readonly': '', hidden: true } });
         this.visual = x('div', { cls: 'dd-visual', attrs: { 'data-visual': '' } });
         this.yamlState = x('span', { cls: 'dd-ystate', attrs: { 'data-yaml-state': '' } });
-        this.yamlToggle = x('button', { cls: 'dd-ytoggle', text: '▾ YAML', attrs: { type: 'button', 'data-yaml-toggle': '', 'aria-expanded': 'true' }, on: { click: () => this.toggleYaml() } });
+        this.yamlToggle = x('button', { cls: 'dd-ytoggle', text: tx('▾ YAML'), attrs: { type: 'button', 'data-yaml-toggle': '', 'aria-expanded': 'true' }, on: { click: () => this.toggleYaml() } });
         this.yamlBody = x('div', { cls: 'dd-ybody', attrs: { 'data-yaml-body': '' } });
-        this.yaml = x('section', { cls: 'dd-yaml-panel', attrs: { 'data-yaml-panel': '', 'aria-label': 'The definition as YAML', hidden: true } }, [
-          x('div', { cls: 'dd-yh' }, [this.yamlToggle, this.yamlState, x('span', { cls: 'dd-ynote', text: 'edits on either side show on the other' })]), this.yamlBody]);
+        this.yaml = x('section', { cls: 'dd-yaml-panel', attrs: { 'data-yaml-panel': '', 'aria-label': tx('The definition as YAML'), hidden: true } }, [
+          x('div', { cls: 'dd-yh' }, [this.yamlToggle, this.yamlState, x('span', { cls: 'dd-ynote', text: tx('edits on either side show on the other') })]), this.yamlBody]);
         if (o.docs) { this.docs = new DocTabs(doc, (n, ev) => this.events.emit(n, ev)); this.docs.set([]); }
         if (o.dock && o.dock.length) { this.dock = new Dock(doc, o.dock, (n, ev) => this.events.emit(n, ev)); this.dock.show(null); }
-        grid.appendChild(x('section', { cls: 'dd-main', attrs: { 'aria-label': 'Editor' } }, [this.docs ? this.docs.el : null, this.readOnlyBar, this.visual, this.yaml, this.dock ? this.dock.el : null]));
+        grid.appendChild(x('section', { cls: 'dd-main', attrs: { 'aria-label': tx('Editor') } }, [this.docs ? this.docs.el : null, this.readOnlyBar, this.visual, this.yaml, this.dock ? this.dock.el : null]));
         if (o.inspector) {
           this.inspector = x('div', { cls: 'dd-inspector-pane', attrs: { 'data-dd-inspector': '' } });
-          this.inspectorBox = x('aside', { cls: 'dd-insp-side', attrs: { 'aria-label': 'Inspector' } }, [x('h3', { cls: 'dd-sec', text: 'Inspector' }), this.inspector]);
+          this.inspectorBox = x('aside', { cls: 'dd-insp-side', attrs: { 'aria-label': tx('Inspector') } }, [x('h3', { cls: 'dd-sec', text: tx('Inspector') }), this.inspector]);
           grid.appendChild(this.inspectorBox);
         } else { this.el.classList.add('dd-no-inspector'); }
         if (o.preview) {
           this.preview = x('div', { cls: 'dd-preview', attrs: { 'data-preview': '', 'aria-busy': 'false' } });
-          grid.appendChild(x('aside', { cls: 'dd-side', attrs: { 'aria-label': 'Preview and checks', 'data-side': '' } }, [
-            x('div', { attrs: { 'data-resize': 'panel', 'data-resize-key': 'designer.preview', 'data-resize-var': '--dd-right', 'data-resize-edge': 'left', 'data-resize-min': '240', 'data-resize-max': '720', 'aria-label': 'Resize the preview pane' } }), this.preview]));
+          grid.appendChild(x('aside', { cls: 'dd-side', attrs: { 'aria-label': tx('Preview and checks'), 'data-side': '' } }, [
+            x('div', { attrs: { 'data-resize': 'panel', 'data-resize-key': 'designer.preview', 'data-resize-var': '--dd-right', 'data-resize-edge': 'left', 'data-resize-min': '240', 'data-resize-max': '720', 'aria-label': tx('Resize the preview pane') } }), this.preview]));
         } else { this.el.classList.add('dd-no-preview'); }
         this.dlgTitle = x('h2', { attrs: { 'data-dialog-title': '', id: 'ddDlgH' + Math.random().toString(36).slice(2, 8) } });
         this.dlgBody = x('div', { attrs: { 'data-dialog-body': '' } });
         this.dlg = x('dialog', { cls: 'dd-dialog', attrs: { 'data-dialog': '', 'aria-labelledby': this.dlgTitle.id } }, [this.dlgTitle, this.dlgBody,
-          x('p', { cls: 'dd-dlg-actions' }, [x('button', { cls: 'dd-btn', text: 'Close', attrs: { type: 'button', 'data-dialog-close': '' }, on: { click: () => this.closeDialog() } })])]);
-        this.cmd = x('input', { cls: 'dd-cmd', attrs: { type: 'text', 'data-dd-cmd': '', placeholder: 'Ctrl+K · add bar · select v2 · align left · validate · propose', 'aria-label': 'Command', autocomplete: 'off', spellcheck: 'false' } });
+          x('p', { cls: 'dd-dlg-actions' }, [x('button', { cls: 'dd-btn', text: tx('Close'), attrs: { type: 'button', 'data-dialog-close': '' }, on: { click: () => this.closeDialog() } })])]);
+        this.cmd = x('input', { cls: 'dd-cmd', attrs: { type: 'text', 'data-dd-cmd': '', placeholder: tx('Ctrl+K · add bar · select v2 · align left · validate · propose'), 'aria-label': tx('Command'), autocomplete: 'off', spellcheck: 'false' } });
         this.cmd.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && this.cmd.value.trim()) { e.preventDefault(); this.command(this.cmd.value.trim()); this.cmd.value = ''; } else if (e.key === 'Escape') { this.cmd.blur(); }
         });
-        this.cmdBar = x('div', { cls: 'dd-cmdbar', attrs: { hidden: true } }, [x('span', { cls: 'dd-cmd-p', text: 'DESIGN>' }), this.cmd]);
+        this.cmdBar = x('div', { cls: 'dd-cmdbar', attrs: { hidden: true } }, [x('span', { cls: 'dd-cmd-p', text: tx('DESIGN>') }), this.cmd]);
         this.fkeys = x('div', { cls: 'dd-fkeys', attrs: { hidden: true, 'aria-hidden': 'true' } }, Object.keys(SHELL_FKEYS).map((k) => x('span', {}, [x('b', { text: k }), ' ' + SHELL_FKEYS[k]])));
         this.statusBar = x('div', { cls: 'dd-statusbar', attrs: { 'data-dd-statusbar': '', role: 'status' } });
         this.layoutSel = layoutPick(doc, SHELL_LAYOUTS, (l) => this.setLayout(l, true));
@@ -1701,7 +1701,7 @@
       setDockCount(id, n, bad) { if (this.dock) { this.dock.count(id, n, bad); } }
       setRail(open) {
         this.el.classList.toggle('dd-rail-off', !open);
-        if (this.railToggle) { this.railToggle.setAttribute('aria-expanded', String(!!open)); this.railToggle.setAttribute('aria-label', open ? 'Hide the left rail' : 'Show the left rail'); }
+        if (this.railToggle) { this.railToggle.setAttribute('aria-expanded', String(!!open)); this.railToggle.setAttribute('aria-label', open ? tx('Hide the left rail') : tx('Show the left rail')); }
       }
       setMode(mode, user) {
         if (SHELL_MODES.indexOf(mode) < 0) { return; }
@@ -1724,7 +1724,7 @@
         this.yamlToggle.textContent = (open ? '▾' : '▸') + ' YAML';
         this.el.setAttribute('data-dd-mode', m);
       }
-      setYamlState(text, tone) { this.yamlState.textContent = text || ''; this.yamlState.className = 'dd-ystate' + (tone ? ' dd-' + tone : ''); }
+      setYamlState(text, tone) { this.yamlState.textContent = text || ''; this.yamlState.className = 'dd-ystate' + (tone ? tx(' dd-') + tone : ''); }
       setObjects(groups) { this.groups = groups || []; this.drawObjects(); }
       drawObjects() { drawObjectGroups(this); }
       say(text, bad) { this.msg.textContent = text || ''; this.msg.classList.toggle('dd-bad', !!bad); if (text) { announce(text); } }
@@ -1756,13 +1756,13 @@
       closeDialog() { closeDialog(this.dlg); }
       propose(name, submit) {
         const doc = this.doc;
-        const note = h(doc, 'textarea', { cls: 'dd-in', attrs: { rows: '3', 'data-propose-note': '', 'aria-label': 'A note for the reviewer', placeholder: 'What to look at' } });
-        const go = h(doc, 'button', { cls: 'dd-btn dd-primary', text: 'Propose for review', attrs: { type: 'button', 'data-propose-go': '' } });
+        const note = h(doc, 'textarea', { cls: 'dd-in', attrs: { rows: '3', 'data-propose-note': '', 'aria-label': tx('A note for the reviewer'), placeholder: tx('What to look at') } });
+        const go = h(doc, 'button', { cls: 'dd-btn dd-primary', text: tx('Propose for review'), attrs: { type: 'button', 'data-propose-go': '' } });
         go.addEventListener('click', () => {
           go.disabled = true;
           Promise.resolve(submit(note.value)).then(() => { this.closeDialog(); }, (e) => { this.say(e && e.message ? e.message : String(e), true); }).then(() => { go.disabled = false; });
         });
-        this.dialog('Propose ' + name + ' for review', h(doc, 'div', { cls: 'dd-form' }, [h(doc, 'p', { cls: 'dd-small', text: 'A second person approves it before it goes live; you may not approve your own proposal.' }), note, h(doc, 'p', {}, [go])]));
+        this.dialog('Propose ' + name + ' for review', h(doc, 'div', { cls: 'dd-form' }, [h(doc, 'p', { cls: 'dd-small', text: tx('A second person approves it before it goes live; you may not approve your own proposal.') }), note, h(doc, 'p', {}, [go])]));
       }
     }
     return { SHELL_ACTIONS, SHELL_MODES, statusWords, SHELL_LAYOUTS, SHELL_FKEYS, DesignerShell };
@@ -1793,7 +1793,7 @@
   })();
   /* ---- src/drishti_format-schema.js ---- */
   __m["src/drishti_format-schema.js"] = (function () {
-    var __i = __lib("drishti-kernel"), need = __i.need, h = __i.h;
+    var __i = __lib("drishti-kernel"), need = __i.need, h = __i.h, tx = __i.tx;
     var defineWidget = __lib("drishti-inputs-forms").defineWidget;
     const JSON_CONTROLS = ['json', 'vega-spec', 'series-colours'];
     const RULE_CONTROLS = ['rules', 'conditional'];
@@ -1879,7 +1879,7 @@
       const doc = ctx.form.doc, o = ctx.field.options || {}, el = h(doc, 'div', { cls: 'dr-holder', data: { rulesHolder: '' } });
       let editor = null, value = Array.isArray(ctx.value) ? ctx.value : [], gone = false;
       const out = { el: el, input: null, setValue: (v) => { value = Array.isArray(v) ? v : []; if (editor) { editor.setValue(value); } }, focus: () => { if (editor) { editor.focus(); } }, destroy: () => { gone = true; if (editor) { editor.destroy(); } } };
-      el.textContent = 'Loading the rules editor...';
+      el.textContent = tx('Loading the rules editor...');
       need('designer.control', 'rules').then((part) => {
         if (gone) { return; }
         el.textContent = '';
@@ -1888,10 +1888,10 @@
       }, () => {
         if (gone) { return; }
         el.textContent = '';
-        const t = h(doc, 'textarea', { cls: 'di-code', attrs: { rows: 5, 'aria-label': (o.label || 'Rules') + ' as JSON', disabled: ctx.readOnly || null } });
+        const t = h(doc, 'textarea', { cls: 'di-code', attrs: { rows: 5, 'aria-label': (o.label || tx('Rules')) + tx(' as JSON'), disabled: ctx.readOnly || null } });
         t.value = JSON.stringify(value, null, 1);
         t.addEventListener('change', () => { try { const v = JSON.parse(t.value || '[]'); if (Array.isArray(v)) { value = v; ctx.set(v); } } catch (e) { /* not JSON yet: nothing written */ } });
-        el.appendChild(h(doc, 'p', { text: 'The rules editor could not load; the rules are shown as JSON.' }));
+        el.appendChild(h(doc, 'p', { text: tx('The rules editor could not load; the rules are shown as JSON.') }));
         el.appendChild(t);
       });
       return out;
@@ -1929,7 +1929,7 @@
   })();
   /* ---- src/drishti_layout-model.js ---- */
   __m["src/drishti_layout-model.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, tx = __i.tx;
     var CommandStack = __m["src/drishti_commands.js"].CommandStack;
     var __i = __m["src/drishti_layout-rules.js"], clampRect = __i.clampRect, settleRects = __i.settle, alignRects = __i.alignRects, distributeRects = __i.distributeRects, clampSpan = __i.clampSpan, clampHeight = __i.clampHeight, bounds = __i.bounds;
     const copy = (x) => JSON.parse(JSON.stringify(x));
@@ -2102,7 +2102,7 @@
           }
           return it;
         });
-        return this.add(made, { label: made.length === 1 ? 'Paste' : 'Paste ' + made.length + ' items' });
+        return this.add(made, { label: made.length === 1 ? tx('Paste') : tx('Paste ') + made.length + tx(' items') });
       }
       duplicate(ids) {
         const keep = this.clipboard;
@@ -2260,6 +2260,7 @@
   })();
   /* ---- src/drishti_yaml-assist.js ---- */
   __m["src/drishti_yaml-assist.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var __i = __m["src/drishti_yaml-read.js"], parseYamlTree = __i.parseYamlTree, yamlContext = __i.yamlContext, yamlChain = __i.yamlChain, yamlGet = __i.yamlGet;
     const BASE_KEYS = ['id', 'kind', 'title', 'description', 'key', 'code', 'area', 'span', 'height', 'infer', 'columns', 'body'];
     const RACHANA_FUNCTION_ARGS = Object.freeze( {
@@ -2461,7 +2462,7 @@
         if (key === 'body') { req = req.filter((r) => r !== 'id'); }
         req.forEach((r) => { if (!present[r]) { add(node, 1, (label || 'the document') + ' needs "' + r + '"' + (kind && schema.byKind[kind].required.indexOf(r) >= 0 ? ' (' + kind + ' panels)' : '')); } });
       }
-      (tree.tabs || []).forEach((n) => out.push({ line: n + 1, from: 0, to: 1, severity: 'error', message: 'line ' + (n + 1) + ' is indented with a tab: YAML allows only spaces' }));
+      (tree.tabs || []).forEach((n) => out.push({ line: n + 1, from: 0, to: 1, severity: 'error', message: tx('line {x} is indented with a tab: YAML allows only spaces', { x: (n + 1) }) }));
       visit(tree, schema.raw, '', '');
       return out;
     }
@@ -2484,11 +2485,12 @@
   })();
   /* ---- src/drishti_pane-layout.js ---- */
   __m["src/drishti_pane-layout.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     const PANE_IDS = Object.freeze(['fields', 'passage', 'page', 'properties', 'advanced', 'status']);
     const PANE_ARRANGEMENTS = Object.freeze({
-      A: Object.freeze({ id: 'A', label: 'Tabs', shell: 'studio', panes: Object.freeze({ fields: { place: 'column', fr: 1 }, passage: { place: 'tab', fr: 4 }, page: { place: 'tab', fr: 4 }, properties: { place: 'column', fr: 1.2 }, advanced: { place: 'dock', fr: 0 }, status: { place: 'bar', fr: 0 } }) }),
-      B: Object.freeze({ id: 'B', label: 'Passage beside', shell: 'side-by-side', panes: Object.freeze({ fields: { place: 'column', fr: 1 }, passage: { place: 'column', fr: 1.8 }, page: { place: 'column', fr: 3 }, properties: { place: 'column', fr: 1.2 }, advanced: { place: 'dock', fr: 0 }, status: { place: 'bar', fr: 0 } }) }),
-      C: Object.freeze({ id: 'C', label: 'Command line', shell: 'terminal', panes: Object.freeze({ fields: { place: 'column', fr: 1 }, passage: { place: 'dock', fr: 0 }, page: { place: 'column', fr: 5 }, properties: { place: 'column', fr: 1.2 }, advanced: { place: 'dock', fr: 0 }, status: { place: 'bar', fr: 0 } }) })
+      A: Object.freeze({ id: 'A', get label() { return tx('Tabs'); }, shell: 'studio', panes: Object.freeze({ fields: { place: 'column', fr: 1 }, passage: { place: 'tab', fr: 4 }, page: { place: 'tab', fr: 4 }, properties: { place: 'column', fr: 1.2 }, advanced: { place: 'dock', fr: 0 }, status: { place: 'bar', fr: 0 } }) }),
+      B: Object.freeze({ id: 'B', get label() { return tx('Passage beside'); }, shell: 'side-by-side', panes: Object.freeze({ fields: { place: 'column', fr: 1 }, passage: { place: 'column', fr: 1.8 }, page: { place: 'column', fr: 3 }, properties: { place: 'column', fr: 1.2 }, advanced: { place: 'dock', fr: 0 }, status: { place: 'bar', fr: 0 } }) }),
+      C: Object.freeze({ id: 'C', get label() { return tx('Command line'); }, shell: 'terminal', panes: Object.freeze({ fields: { place: 'column', fr: 1 }, passage: { place: 'dock', fr: 0 }, page: { place: 'column', fr: 5 }, properties: { place: 'column', fr: 1.2 }, advanced: { place: 'dock', fr: 0 }, status: { place: 'bar', fr: 0 } }) })
     });
     const PANE_DEFAULT = 'B';
     const PANE_BREAKPOINTS = Object.freeze({ phone: 700, tablet: 1100 });

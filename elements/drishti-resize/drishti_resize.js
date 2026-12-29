@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_resize.js ---- */
   __m["src/drishti_resize.js"] = (function () {
-    var clamp = __lib("drishti-kernel").clamp;
+    var __i = __lib("drishti-kernel"), clamp = __i.clamp, tx = __i.tx;
     let live = null;
     function installResize(window) {
       if (live) { return live; }
@@ -83,7 +83,7 @@
         el.setAttribute('aria-orientation', y ? 'horizontal' : 'vertical');
         if (!el.hasAttribute('tabindex') && el.tagName !== 'BUTTON') { el.tabIndex = 0; }
         if (o.label && !el.hasAttribute('aria-label')) { el.setAttribute('aria-label', o.label); }
-        if (!el.title) { el.title = 'Drag to resize, or use the arrow keys; double-click or Home resets'; }
+        if (!el.title) { el.title = tx('Drag to resize, or use the arrow keys; double-click or Home resets'); }
         aria(el, o);
         el.addEventListener('pointerdown', function (e) {
           var h = el.__rz;
@@ -157,7 +157,7 @@
         function set(w) { w = Math.round(clamp(w, min, maxNow())); apply(w); store(key, hd, w); }
         hd.__rzApply = function () { apply(phone() ? null : load(key, hd)); };
         handle(hd, {
-          axis: 'x', label: 'Resize this panel',
+          axis: 'x', label: tx('Resize this panel'),
           start: function () { return width(); },
           move: function (w0, dx) { apply(w0 + (left ? -dx : dx)); },
           end: function () { set(width()); },
@@ -259,7 +259,7 @@
           c.appendChild(hd);
           var name = (c.textContent || '').trim() || ('column ' + (i + 1));
           handle(hd, {
-            axis: 'x', label: 'Resize the ' + name + ' column',
+            axis: 'x', label: tx('Resize the {name} column', { name }),
             start: function () { return widths(); },
             move: function (ws0, dx) { apply(resized(ws0, i, dx)); },
             end: function () { keep(widths()); },

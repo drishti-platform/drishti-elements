@@ -24,7 +24,7 @@
 .dv-bd-head { display: flex; justify-content: space-between; gap: var(--d-sp-6); font-weight: 600; }
 .dv-bd-count { color: var(--d-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 .dv-bd-lane { padding-bottom: var(--d-sp-6); border-bottom: 1px solid var(--d-border); }
-.dv-bd-lanehead { position: sticky; left: 0; z-index: 1; padding: var(--d-sp-4) var(--d-sp-8); font-weight: 600; color: var(--d-muted); background: var(--d-surface); }
+.dv-bd-lanehead { position: sticky; inset-inline-start: 0; z-index: 1; padding: var(--d-sp-4) var(--d-sp-8); font-weight: 600; color: var(--d-muted); background: var(--d-surface); }
 .dv-bd-cell { min-width: 0; border-radius: var(--d-radius-4); background: var(--d-surface-2, var(--d-surface)); }
 .dv-bd-list { max-height: var(--dv-bd-h, 360px); overflow-y: auto; }
 .dv-bd-ul { list-style: none; margin: 0; box-sizing: border-box; }
@@ -43,5 +43,5 @@
 .dv-bd-empty { padding: var(--d-sp-10); }
 .dv-bd-alt summary { cursor: pointer; color: var(--d-muted); font-size: var(--d-fs-11_5); }
 .dv-bd-table { border-collapse: collapse; width: 100%; font-size: var(--d-fs-11_5); }
-.dv-bd-table th, .dv-bd-table td { border: 1px solid var(--d-border); padding: var(--d-sp-2) var(--d-sp-6); text-align: left; vertical-align: top; }
+.dv-bd-table th, .dv-bd-table td { border: 1px solid var(--d-border); padding: var(--d-sp-2) var(--d-sp-6); text-align: start; vertical-align: top; }
 @media (forced-colors: active) { .dv-bd-target, .dv-bd-card.is-selected { outline: 2px solid Highlight; } .dv-bd-card { border-color: CanvasText; } }

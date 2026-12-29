@@ -26,6 +26,7 @@
    - Keys: ↑ ↓ move (turning pages), PgUp/PgDn page, Home/End jump, Enter opens, K charts (options.openChart).
    - Pick rows: a table with data-select="multiple" (drishti_doc-select.js): a checkbox per row, Select all in the heading.
    A table with data-plain is left as it is (a form laid out as a table). */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { textSortKey, compareTextKeys } from '../../drishti-values/src/drishti_index.js';
 import { rowSelection } from './drishti_doc-select.js';
 import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
@@ -170,7 +171,7 @@ export function consoleTables(root, options) {
       heads.forEach(function (h, i) {
         var td = el('th'), inp = el('input', 'tbl-filter-in mono');
         inp.type = 'search'; inp.placeholder = 'filter'; inp.value = st.cols[i] || '';
-        inp.setAttribute('aria-label', 'Filter ' + (h.textContent || 'column ' + (i + 1)).trim());
+        inp.setAttribute('aria-label', tx('Filter {x}', { x: (h.textContent || 'column ' + (i + 1)).trim() }));
         inp.addEventListener('input', function () { st.cols[i] = inp.value.trim(); st.page = 0; st.sel = -1; filter(); render(true); });
         inp.addEventListener('click', function (e) { e.stopPropagation(); });
         td.appendChild(inp); filterRow.appendChild(td);
@@ -181,11 +182,11 @@ export function consoleTables(root, options) {
     // ---- paging, selection and the bar -------------------------------------------------------------------------
     var bar = el('div', 'tbl-pg'), info = el('span', 'tbl-pg-info mono');
     var quick = el('input', 'tbl-pg-q mono');
-    quick.type = 'search'; quick.placeholder = 'Filter rows'; quick.value = st.q;
-    quick.setAttribute('aria-label', 'Filter the rows of this table');
+    quick.type = 'search'; quick.placeholder = tx('Filter rows'); quick.value = st.q;
+    quick.setAttribute('aria-label', tx('Filter the rows of this table'));
     var funnel = button('⧩', 'Type a filter under each column heading (text, or >1m)', function () { columnFilters(!st.open); funnel.classList.toggle('on', st.open); });
     var sizeOptions = SIZES.map(function (n) { return { value: String(n), label: n + ' rows' }; });   // drishti-inputs' Select
-    var sizeSel = selectElement(document, { options: sizeOptions, value: String(size()), label: 'Rows per page', search: false }, { class: 'tbl-pg-size' });
+    var sizeSel = selectElement(document, { options: sizeOptions, value: String(size()), label: tx('Rows per page'), search: false }, { class: 'tbl-pg-size' });
 
     // A zoomed panel fits its table to the height (fitOn): the page size is then a temporary one, `fitN` (measured) or the
     // reader's own pick while zoomed (`picked`); neither is remembered, and restoring puts the saved size back.
@@ -203,7 +204,7 @@ export function consoleTables(root, options) {
       });
       var total = all().length, from = vis.length ? st.page * per + 1 : 0, to = Math.min(vis.length, (st.page + 1) * per);
       var isF = filtered();
-      info.textContent = (isF ? vis.length + ' of ' + total + ' rows (filtered)' : from + '–' + to + ' of ' + vis.length)
+      info.textContent = (isF ? vis.length + tx(' of ') + total + ' rows (filtered)' : from + '–' + to + tx(' of ') + vis.length)
         + (n > 1 ? ' · page ' + (st.page + 1) + ' of ' + n : '');
       if (clearBtn) { clearBtn.hidden = !isF; }
       var live = isF ? vis.length + ' of ' + total + ' rows (filtered)' : total + ' rows';
@@ -240,7 +241,7 @@ export function consoleTables(root, options) {
     var nav = el('span', 'tbl-pg-nav');
     [first, prev, info, next, last].forEach(function (x) { nav.appendChild(x); });
     clearBtn = button('Clear filters', 'Clear all filters on this table (Alt+Shift+X)', function () { t.__tblClear(); });
-    clearBtn.classList.add('tbl-clear'); clearBtn.textContent = '✕ Clear filters'; clearBtn.hidden = true;
+    clearBtn.classList.add('tbl-clear'); clearBtn.textContent = tx('✕ Clear filters'); clearBtn.hidden = true;
     if (searchable) { bar.appendChild(quick); bar.appendChild(funnel); bar.appendChild(clearBtn); }
     [nav, up, down, sizeSel].forEach(function (x) { bar.appendChild(x); });
     var chartable = !!options.openChart && (inDoc || !!options.chart) && !t.hasAttribute('data-no-chart') && !t.closest('[data-no-chart], dialog, .pv-host') && heads.length > 0;   // the Pivot tab has its own chart
@@ -295,7 +296,7 @@ export function consoleTables(root, options) {
     function syncSel() {
       var pick = sizeSel.component;
       if (fitOn && fitN) {
-        pick.setOptions([{ value: 'fit', label: 'Fit (' + fitN + ')' }].concat(sizeOptions), String(picked ? picked : 'fit'));
+        pick.setOptions([{ value: 'fit', label: tx('Fit ({fitN})', { fitN }) }].concat(sizeOptions), String(picked ? picked : 'fit'));
       } else {
         pick.setOptions(sizeOptions, String(size()));
       }
@@ -332,7 +333,7 @@ export function consoleTables(root, options) {
     if (zoomFit) { scheduleFit(); }
 
     t.tabIndex = 0;
-    t.setAttribute('aria-label', (t.getAttribute('aria-label') || 'Table') + ': ↑ ↓ to move, Enter to open' + (chartable ? ', K to chart' : '') + '; click a heading to sort');
+    t.setAttribute('aria-label', (t.getAttribute('aria-label') || tx('Table')) + tx(': ↑ ↓ to move, Enter to open') + (chartable ? tx(', K to chart') : '') + tx('; click a heading to sort'));
     t.addEventListener('click', function (e) {
       var tr = e.target.closest('tbody tr');
       if (tr) { st.sel = visible().indexOf(tr); render(); }

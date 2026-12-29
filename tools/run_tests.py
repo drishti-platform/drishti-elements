@@ -21,6 +21,7 @@ A budget test measures a rate or a time on this machine, so it never runs beside
 FAILS when any test was skipped: a skip is a missing prerequisite (Playwright and its pinned Chromium, Node, a drishti-rachana checkout
 for the pins), never a pass. Exit 0 only when every pass is green with nothing skipped."""
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -51,6 +52,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("-n", default="8", help="pytest workers for the parallel pass (default 8)")
     ap.add_argument("-k", help="a pytest -k expression for both passes")
+    ap.add_argument("--engines", default="", help="also run the browser tests on these engines, comma separated (firefox,webkit); chromium always runs")
     a = ap.parse_args()
     k = ["-k", a.k] if a.k else []
     base = [sys.executable, "-m", "pytest", "-q", "-rs", "tests"] + k
@@ -58,6 +60,10 @@ def main() -> int:
              (base + ["-n", a.n, "-m", "not budget"], True),
              (base + ["-n", "0", "-m", "budget"], True)]
     failed = [" ".join(c[:3]) for c, skips in steps if run(c, skips)]
+    for engine in [e for e in a.engines.split(",") if e and e != "chromium"]:
+        os.environ["DRISHTI_BROWSER_ENGINE"] = engine
+        if run(base + ["-n", a.n, "-m", "browser and not budget"], True):
+            failed.append(f"browser tests on {engine}")
     print("run_tests: " + ("FAILED: " + "; ".join(failed) if failed else "every pass green, nothing skipped"))
     return 1 if failed else 0
 

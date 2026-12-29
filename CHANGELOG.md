@@ -17,6 +17,21 @@
 
 Each release lists what changed, by library. One version for every library: the `elements` key of `elements/drishti_elements.json`.
 
+## 5.1.0 (unreleased)
+
+- **Every library says its fixed labels in the page's language.** Buttons, headings, hints, announcements and accessible names go through the
+  words hook (`tx` in the kernel); with no language set they read as before. The new lazy library `drishti-locale-hi` is a complete Hindi
+  sample for the libraries and the grid's word table. A grid label that is not in the grid's word table is still English.
+- **Stylesheets write logical sides.** Margins, padding, borders, corner radii, insets and text alignment follow the page's direction, so
+  inputs, forms, dialogs, drawers and menus mirror under `dir="rtl"`. Resize handles, drag surfaces and the designer's graph canvas stay
+  where the pointer expects them.
+- **"More contrast" is honoured.** With the system setting on, muted and faint text takes the ink colour, lines darken and focus rings thicken
+  in every theme.
+- **The browser tests can run on Firefox and WebKit** (`tools/run_tests.py --engines firefox,webkit`), and new tests check keyboard and
+  screen-reader semantics, right to left, more contrast and (with axe-core, vendored for tests only) every gallery page.
+- **An accessibility conformance report**, `docs/ACCESSIBILITY.md`, says what is tested and what is not.
+- **A benchmark re-run script** for a quiet machine: `tools/bench/quiet_rerun.py`.
+
 ## 5.0.0 (unreleased)
 
 A major release because a library is removed; nothing else breaks.

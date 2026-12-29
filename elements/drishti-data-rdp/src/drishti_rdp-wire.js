@@ -17,7 +17,7 @@
    bridge, and the change stream (filtered, conflated, windowed). rdpSource (drishti_rdp.js) is the one client; Rachana's own transport
    (data_client.js) is retired onto this file, so there is one implementation of each of these. No parser, operator or formatter here:
    every meaning (plan, filter tree, binding) is the host's and the caller's. */
-import { segment as coreSegment } from '../../drishti-kernel/src/drishti_index.js';
+import { segment as coreSegment, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /** A Data Protocol error: the code (rdp.*), the HTTP status and the host's error object. */
 export class RdpError extends Error {
@@ -189,7 +189,7 @@ export class RdpBridge {
    */
   request(method, path, body, accept) {
     const m = /^\/tables(?:\/([^/]+)(?:\/(rows|query))?)?$/.exec(path);
-    if (!m) { return Promise.reject(new RdpError(0, { code: 'rdp.query.invalid', message: 'no bridge request for ' + path })); }
+    if (!m) { return Promise.reject(new RdpError(0, { code: 'rdp.query.invalid', message: tx('no bridge request for {path}', { path }) })); }
     const table = m[1] ? decodeURIComponent(m[1]) : undefined, t = !m[1] ? 'tables' : m[2] || 'schema';
     return this.send(() => ({ t: t, table: table, body: body, accept: accept }));
   }

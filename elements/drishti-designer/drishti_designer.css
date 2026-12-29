@@ -37,9 +37,9 @@
 .dd-btn:disabled { opacity: .5; cursor: not-allowed; }
 .dd-btn.dd-primary { background: var(--d-fill); border-color: var(--d-fill); color: var(--d-on-fill); font-weight: 700; }
 .dd-btn:focus-visible, .dd-mode:focus-visible, .dd-obj:focus-visible, .dd-in:focus-visible { outline: 2px solid var(--d-link); outline-offset: 1px; }
-.dd-newmenu { position: absolute; right: 0; top: 100%; z-index: 30; display: flex; flex-direction: column; background: var(--d-surface); border: 1px solid var(--d-border); border-radius: var(--d-radius-4); box-shadow: var(--d-shadow); min-width: 220px; }
+.dd-newmenu { position: absolute; inset-inline-end: 0; top: 100%; z-index: 30; display: flex; flex-direction: column; background: var(--d-surface); border: 1px solid var(--d-border); border-radius: var(--d-radius-4); box-shadow: var(--d-shadow); min-width: 220px; }
 .dd-newmenu[hidden] { display: none; }
-.dd-newmenu button { background: none; border: 0; text-align: left; padding: 8px 12px; color: var(--d-ink); cursor: pointer; }
+.dd-newmenu button { background: none; border: 0; text-align: start; padding: 8px 12px; color: var(--d-ink); cursor: pointer; }
 .dd-newmenu button:hover, .dd-newmenu button:focus { background: var(--d-surface-2); }
 .dd-msg { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--d-muted); }
 .dd-msg.dd-bad, .dd-bad { color: var(--d-bad); }
@@ -58,10 +58,10 @@
 .dd-search { margin-bottom: 8px; }
 .dd-group h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--d-muted); margin: 10px 0 4px; }
 .dd-list { list-style: none; margin: 0; padding: 0; }
-.dd-obj { display: block; width: 100%; text-align: left; background: none; border: 0; border-left: 3px solid transparent; color: var(--d-ink); padding: 5px 7px; border-radius: var(--d-radius-3); cursor: pointer; }
+.dd-obj { display: block; width: 100%; text-align: start; background: none; border: 0; border-inline-start: 3px solid transparent; color: var(--d-ink); padding: 5px 7px; border-radius: var(--d-radius-3); cursor: pointer; }
 .dd-obj small { display: block; color: var(--d-muted); font-size: 11px; }
 .dd-obj-n { font-size: 12px; overflow-wrap: anywhere; }
-.dd-obj.dd-on, .dd-obj:hover { background: var(--d-surface-2); border-left-color: var(--d-accent); }
+.dd-obj.dd-on, .dd-obj:hover { background: var(--d-surface-2); border-inline-start-color: var(--d-accent); }
 .dd-ro { padding: 6px 10px; border: 1px dashed var(--d-border); border-radius: var(--d-radius-4); font-size: 13px; color: var(--d-muted); }
 .dd-ro[hidden], .dd-yaml-panel[hidden], .dd-visual[hidden], .dd-ybody[hidden] { display: none; }
 .dd-yaml-panel { background: var(--d-bg-2, var(--d-bg)); border: 1px solid var(--d-border); border-radius: var(--d-radius, var(--d-radius-6)); padding: 6px 10px; }
@@ -89,7 +89,7 @@
 .dd-cmd-p { color: var(--d-accent); font-weight: 700; }
 .dd-cmd { flex: 1; background: transparent; border: 0; color: var(--d-ink); font: inherit; outline: none; }
 .dd-fkeys { display: flex; flex-wrap: wrap; gap: 12px; font-family: var(--d-font-mono); font-size: 11px; color: var(--d-muted); }
-.dd-fkeys b { color: var(--d-ink); margin-right: 3px; }
+.dd-fkeys b { color: var(--d-ink); margin-inline-end: 3px; }
 
 /* a studio's parts: the open documents above the editor, the dock under it, the header's links and choices, the rail folded away */
 .dd-docs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--d-border); min-height: 28px; }
@@ -112,9 +112,9 @@ a.dd-btn { text-decoration: none; display: inline-block; }
 .dd-btn[aria-pressed="true"] { background: var(--d-accent-tint); border-color: var(--d-accent); color: var(--d-accent-strong, var(--d-ink)); }
 .dd-btn[hidden], .dd-choice[hidden] { display: none; }
 .dd-choice { width: auto; max-width: 16rem; }
-.dd-obj-badge { margin-left: 6px; font-size: 10px; padding: 0 5px; border: 1px solid var(--d-border); border-radius: var(--d-radius-8); color: var(--d-muted); }
+.dd-obj-badge { margin-inline-start: 6px; font-size: 10px; padding: 0 5px; border: 1px solid var(--d-border); border-radius: var(--d-radius-8); color: var(--d-muted); }
 a.dd-obj { text-decoration: none; }
-.dd-obj[aria-current="page"] { background: var(--d-surface-2); border-left-color: var(--d-accent); font-weight: 600; }
+.dd-obj[aria-current="page"] { background: var(--d-surface-2); border-inline-start-color: var(--d-accent); font-weight: 600; }
 .dd-rail-off .dd-rail { display: none; }
 
 /* the layouts: studio (A: rail | main with the YAML docked under it | inspector | preview), side by side (B), terminal (C) */
@@ -124,7 +124,7 @@ a.dd-obj { text-decoration: none; }
 .dd-layout-side-by-side .dd-visual:has(+ .dd-yaml-panel[hidden]) { grid-column: 1 / -1; }                       /* no YAML beside it: the editor takes the width */
 .dd-layout-side-by-side .dd-rail-panel + .dd-rail-panel { border-top: 1px solid var(--d-border); margin-top: 8px; padding-top: 8px; }
 .dd-layout-side-by-side .dd-ptabs { display: none; }
-.dd-insp-side.dd-card { position: fixed; z-index: 40; left: var(--dd-card-l, auto); top: var(--dd-card-t, auto); right: auto; width: 300px; max-height: 70vh; box-shadow: var(--d-shadow); display: none; }
+.dd-insp-side.dd-card { position: fixed; z-index: 40; left: var(--dd-card-l, auto); top: var(--dd-card-t, auto); inset-inline-end: auto; width: 300px; max-height: 70vh; box-shadow: var(--d-shadow); display: none; }
 .dd-insp-side.dd-card[data-dd-floating] { display: block; }
 .dd-layout-terminal { font-family: var(--d-font-mono); font-size: 12px; }
 .dd-layout-terminal .dd-head, .dd-layout-terminal .dd-objects, .dd-layout-terminal .dd-side, .dd-layout-terminal .dd-insp-side, .dd-layout-terminal .dd-yaml-panel { border-radius: 0; padding: 4px 6px; }

@@ -19,7 +19,7 @@
    out. More chips than fit: "+N more" opens the rest. Undo, Redo and Clear all are buttons beside them. The strip is one tab stop (role toolbar): arrows
    move, Delete or Backspace removes a chip and focus goes to the next, Enter opens the menu, Ctrl+Z and Ctrl+Y outside an editor, Shift+Esc clears all.
    One polite announcement per change with the server's count; the browser makes no count. */
-import { h, buttonEl, announce as kernelAnnounce } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, announce as kernelAnnounce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { fieldLabel, fieldsOf } from '../../drishti-linked/src/drishti_index.js';
 
 const GLYPH = { filter: '▽', highlight: '◈', mixed: '◧' };
@@ -66,14 +66,14 @@ export class ChipStrip {
     this.doc = doc; this.co = co; this.group = o.group || 'page'; this.labels = o.labels || fieldLabel;
     this.say = o.announce || ((t) => kernelAnnounce(t, { politeness: 'polite', document: doc }));
     const btn = (cls, glyph, word, fn) => buttonEl(doc, { cls: 'dl-act ' + cls, attrs: { 'aria-label': word, title: word }, on: { click: fn } }, [h(doc, 'span', { cls: 'dl-glyph', text: glyph, attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dl-lbl', text: word })]);
-    this.hint = h(doc, 'span', { cls: 'dl-hint', text: 'Nothing picked. Pick a mark or drag a range in a panel.' });
+    this.hint = h(doc, 'span', { cls: 'dl-hint', text: tx('Nothing picked. Pick a mark or drag a range in a panel.') });
     this.chips = h(doc, 'span', { cls: 'dl-chips' });
     this.moreBtn = buttonEl(doc, { cls: 'dl-more-btn', attrs: { hidden: '', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, on: { click: () => this.openMore() } });
     this.undoBtn = btn('dl-undo', '↶', 'Undo', () => this.co.undo());
     this.redoBtn = btn('dl-redo', '↷', 'Redo', () => this.co.redo());
     this.clearBtn = btn('dl-clearall', '✕', 'Clear all', () => this.co.clearGroup(this.group));
     this.acts = h(doc, 'span', { cls: 'dl-strip-acts' }, [this.undoBtn, this.redoBtn, this.clearBtn]);
-    this.el = h(doc, 'div', { cls: 'dl-strip', attrs: { role: 'toolbar', 'aria-label': 'Selections on this page', 'aria-orientation': 'horizontal', 'data-drishti-strip': '' } }, [this.chips, this.hint, this.moreBtn, this.acts]);
+    this.el = h(doc, 'div', { cls: 'dl-strip', attrs: { role: 'toolbar', 'aria-label': tx('Selections on this page'), 'aria-orientation': 'horizontal', 'data-drishti-strip': '' } }, [this.chips, this.hint, this.moreBtn, this.acts]);
     this.pop = null; this.opener = null; this._rows = []; this._active = null;
     this.el.addEventListener('keydown', (e) => this.key(e));
     this._docKey = (e) => this.docKey(e);
@@ -120,7 +120,7 @@ export class ChipStrip {
   /** @private one chip: a real button with the mode as glyph and word */
   chip(r) {
     const doc = this.doc, b = buttonEl(doc, { cls: 'dl-chip dl-mode-' + r.mode, data: { pub: r.id, mode: r.mode }, attrs: { 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, on: { click: () => this.openChip(b, r) } },
-      [h(doc, 'span', { cls: 'dl-glyph', text: GLYPH[r.mode], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dl-mode', text: WORD[r.mode] }), h(doc, 'span', { cls: 'dl-chip-text', text: r.text + ' · from ' + r.from })]);
+      [h(doc, 'span', { cls: 'dl-glyph', text: GLYPH[r.mode], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dl-mode', text: WORD[r.mode] }), h(doc, 'span', { cls: 'dl-chip-text', text: r.text + tx(' · from ') + r.from })]);
     return b;
   }
 
@@ -141,7 +141,7 @@ export class ChipStrip {
     this.chips.classList.remove('dl-measure');
     this.hidden = this._rows.slice(shown);
     kids.forEach((c, i) => { c.hidden = i >= shown; });
-    if (this.hidden.length) { this.moreBtn.hidden = false; this.moreBtn.textContent = '+' + this.hidden.length + ' more'; this.moreBtn.setAttribute('aria-label', this.hidden.length + ' more selection' + (this.hidden.length > 1 ? 's' : '')); }
+    if (this.hidden.length) { this.moreBtn.hidden = false; this.moreBtn.textContent = tx('+{n} more', { n: this.hidden.length }); this.moreBtn.setAttribute('aria-label', this.hidden.length + ' more selection' + (this.hidden.length > 1 ? 's' : '')); }
   }
 
   /** @private the tab stops of the toolbar: one */
@@ -203,14 +203,14 @@ export class ChipStrip {
   /** @private the chip's menu: what the brush does to each panel */
   openChip(opener, r) {
     if (this.pop && this.opener === opener) { this.closeMenu(true); return; }
-    const doc = this.doc, body = [h(doc, 'h5', {}, [h(doc, 'span', { cls: 'dl-pill dl-chip-mode' }, [h(doc, 'span', { cls: 'dl-glyph', text: GLYPH[r.mode], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { text: WORD[r.mode] })]), h(doc, 'span', { text: r.text })]), h(doc, 'p', { cls: 'dl-from', text: 'From ' + r.from })];
-    const ul = h(doc, 'ul', { cls: 'dl-effects', attrs: { 'aria-label': 'What this does to each panel' } });
+    const doc = this.doc, body = [h(doc, 'h5', {}, [h(doc, 'span', { cls: 'dl-pill dl-chip-mode' }, [h(doc, 'span', { cls: 'dl-glyph', text: GLYPH[r.mode], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { text: WORD[r.mode] })]), h(doc, 'span', { text: r.text })]), h(doc, 'p', { cls: 'dl-from', text: tx('From {from}', { from: r.from }) })];
+    const ul = h(doc, 'ul', { cls: 'dl-effects', attrs: { 'aria-label': tx('What this does to each panel') } });
     this.co.effectsOf(r.id).forEach((e) => {
       const w = EFFECT[e.effect] || ['', e.effect], fields = e.skipped.filter((s) => s.field).map((s) => this.labels(s.field)).join(', ');
       ul.appendChild(h(doc, 'li', { cls: 'dl-eff dl-eff-' + e.effect, data: { effect: e.effect } }, [h(doc, 'span', { cls: 'dl-glyph', text: w[0], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dl-eff-panel', text: e.title }), h(doc, 'span', { cls: 'dl-eff-word', text: w[1].toLowerCase() === w[1] ? w[1] : w[1].charAt(0).toLowerCase() + w[1].slice(1) + (fields && e.effect !== 'filtered' && e.effect !== 'highlighted' ? ': ' + fields : '') })]));
     });
     body.push(ul);
-    const rm = buttonEl(doc, { cls: 'dl-close dl-remove', text: 'Remove this selection', on: { click: () => { const id = r.id; this.closeMenu(false); this.remove(id); } } });
+    const rm = buttonEl(doc, { cls: 'dl-close dl-remove', text: tx('Remove this selection'), on: { click: () => { const id = r.id; this.closeMenu(false); this.remove(id); } } });
     body.push(rm);
     this.open(opener, body, r.text + ' · from ' + r.from);
   }
@@ -221,10 +221,10 @@ export class ChipStrip {
     const doc = this.doc, ul = h(doc, 'ul', { cls: 'dl-effects dl-hiddenchips' });
     (this.hidden || []).forEach((r) => {
       const eff = this.co.effectsOf(r.id).filter((e) => e.effect === 'filtered' || e.effect === 'highlighted').length;
-      ul.appendChild(h(doc, 'li', { cls: 'dl-eff', data: { pub: r.id } }, [h(doc, 'span', { cls: 'dl-glyph', text: GLYPH[r.mode], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dl-eff-panel', text: r.text + ' · from ' + r.from }), h(doc, 'span', { cls: 'dl-eff-word', text: WORD[r.mode] + ', ' + eff + (eff === 1 ? ' panel' : ' panels') }),
-        buttonEl(doc, { cls: 'dl-close', text: 'Remove', attrs: { 'aria-label': 'Remove ' + r.text }, on: { click: () => { this.closeMenu(false); this.co.clear(r.id); } } })]));
+      ul.appendChild(h(doc, 'li', { cls: 'dl-eff', data: { pub: r.id } }, [h(doc, 'span', { cls: 'dl-glyph', text: GLYPH[r.mode], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dl-eff-panel', text: r.text + tx(' · from ') + r.from }), h(doc, 'span', { cls: 'dl-eff-word', text: WORD[r.mode] + ', ' + eff + (eff === 1 ? tx(' panel') : tx(' panels')) }),
+        buttonEl(doc, { cls: 'dl-close', text: tx('Remove'), attrs: { 'aria-label': tx('Remove {text}', { text: r.text }) }, on: { click: () => { this.closeMenu(false); this.co.clear(r.id); } } })]));
     });
-    this.open(this.moreBtn, [h(doc, 'h5', { text: 'More selections' }), ul, buttonEl(doc, { cls: 'dl-close', text: 'Close', on: { click: () => this.closeMenu(true) } })], 'More selections');
+    this.open(this.moreBtn, [h(doc, 'h5', { text: tx('More selections') }), ul, buttonEl(doc, { cls: 'dl-close', text: tx('Close'), on: { click: () => this.closeMenu(true) } })], 'More selections');
   }
 
   /** @private */

@@ -14,7 +14,7 @@
 
 """The per-worker browser of the browser tests.
 
-``Browsers`` is one Chromium for one pytest worker, started the first time a test asks and closed when the worker ends (the ``browsers``
+``Browsers`` is one browser (Chromium unless DRISHTI_BROWSER_ENGINE says firefox or webkit) for one pytest worker, started the first time a test asks and closed when the worker ends (the ``browsers``
 fixture in conftest.py). It runs Playwright's async API on a thread of its own, so a test can drive several pages at once
 (``browsers.run(coro)``, ``asyncio.gather`` inside) while files that use the sync API keep theirs on the main thread. Its browser
 contexts are kept per viewport width and reused: a context is reset (cookies cleared, the page's storage cleared) when a test hands it
@@ -47,6 +47,8 @@ SETTLED_JS = Path(__file__).resolve().parent / "support" / "drishti_settled.js"
 CSP_JS = ("window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(e.violatedDirective + ' ' "
           "+ e.blockedURI + ' ' + (e.sample || '') + ' ' + e.sourceFile + ':' + e.lineNumber));")
 SHOW_EVERYTHING: list = []                      # a host that hides parts of its screens could set a cookie here; Elements has none
+#: the engine the tests drive: chromium (default), firefox or webkit (tools/run_tests.py --engines)
+ENGINE = os.environ.get("DRISHTI_BROWSER_ENGINE", "chromium")
 # how many pages one worker drives at once: measured, more only adds CPU contention
 PAGES_AT_ONCE = int(os.environ.get("DRISHTI_BROWSER_PAGES_AT_ONCE", "4"))
 
@@ -73,7 +75,7 @@ class Phases:
 
 
 class Browsers:
-    """One Chromium for this worker, on a thread of its own, with its contexts kept per width."""
+    """One browser (ENGINE) for this worker, on a thread of its own, with its contexts kept per width."""
 
     def __init__(self):
         self.loop = asyncio.new_event_loop()
@@ -93,7 +95,7 @@ class Browsers:
             from playwright.async_api import async_playwright
             self.pw = await async_playwright().start()
             # the tests serve their pages from a made-up origin through a request interceptor (route.fulfill), so nothing leaves the machine
-            self.browser = await self.pw.chromium.launch()
+            self.browser = await getattr(self.pw, ENGINE).launch()
             self.gate = asyncio.Semaphore(PAGES_AT_ONCE)
         self.run(go())
         return self

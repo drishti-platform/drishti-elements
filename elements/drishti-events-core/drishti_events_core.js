@@ -998,7 +998,7 @@
   __m["src/drishti_trace.js"] = (function () {
     var matches = __m["src/drishti_envelope.js"].matches;
     var formatCount = __lib("drishti-values").formatCount;
-    var pad = __lib("drishti-kernel").pad;
+    var __i = __lib("drishti-kernel"), pad = __i.pad, tx = __i.tx;
     class Recorder {
       constructor(clock, o) {
         this.clock = clock;
@@ -1073,7 +1073,7 @@
         if (!ok && !failed) { failed = s; }
         return ok;
       };
-      const done = (value) => ({ title: 'Why: ' + (topic || query.id || 'a message'), value: value, steps: steps, failed: failed,
+      const done = (value) => ({ title: tx('Why: {x}', { x: (topic || query.id || 'a message') }), value: value, steps: steps, failed: failed,
         note: r.o.max ? 'From the last ' + formatCount(r.list.length) + ' messages recorded.' : undefined });
       const subs = Array.from(events._subs).filter((s) => topic && safeMatch(s.pattern, topic));
       if (topic && !step('A listener matched', subs.length > 0, subs.length ? subs.map((s) => '`' + s.pattern + '`').join(', ') + ' match `' + topic + '`.'

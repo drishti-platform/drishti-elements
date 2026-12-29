@@ -18,7 +18,7 @@
    nothing. A split of a measure that does not add says "Σ standalone − diversification = node" with the server's figures; a component measure
    is shown beside the standalone one. */
 import { formatCompact, formatNumber } from '../../drishti-values/src/drishti_index.js';
-import { SVG_NS as NS } from '../../drishti-kernel/src/drishti_index.js';
+import { SVG_NS as NS, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 
 /**
@@ -59,7 +59,7 @@ export class Decomposition {
     this.seq = 0;
     this.host.classList.add('dt-decomp');
     this.host.setAttribute('role', 'group');
-    this.host.setAttribute('aria-label', 'Decomposition of ' + options.title);
+    this.host.setAttribute('aria-label', tx('Decomposition of {title}', { title: options.title }));
     this.load(0, null, []);
   }
 
@@ -197,7 +197,7 @@ export class Decomposition {
     if (l.error) { const p = this.el('p', 'dt-col-note dt-col-error', l.error); p.setAttribute('role', 'alert'); col.appendChild(p); return col; }
     const a = l.answer;
     if (depth === 0) {
-      const root = this.box(-1, 0, { label: 'Total', value: a.node && a.node.value, component: null }, a.unit, Math.abs((a.node && a.node.value) || 0), true, a.componentLabel);
+      const root = this.box(-1, 0, { label: tx('Total'), value: a.node && a.node.value, component: null }, a.unit, Math.abs((a.node && a.node.value) || 0), true, a.componentLabel);
       root.classList.add('dt-box-root');
       col.appendChild(root);
     }

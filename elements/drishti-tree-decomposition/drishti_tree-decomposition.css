@@ -20,7 +20,7 @@
 .dt-col-head { display: flex; align-items: center; gap: 6px; min-height: 26px; color: var(--d-muted); text-transform: uppercase; letter-spacing: 0.04em; font-size: var(--d-fs-11); }
 .dt-col-title { color: var(--d-ink); text-transform: none; font-weight: 600; }
 .dt-split { background: var(--d-surface); color: var(--d-ink); border: 1px solid var(--d-border); border-radius: var(--d-radius-4); padding: 2px 4px; font-size: var(--d-fs-11); }
-.dt-box { display: block; width: 100%; text-align: left; background: var(--d-surface); color: var(--d-ink); border: 1px solid var(--d-border); border-radius: var(--d-radius-4); padding: 6px 8px; cursor: pointer; font: inherit; }
+.dt-box { display: block; width: 100%; text-align: start; background: var(--d-surface); color: var(--d-ink); border: 1px solid var(--d-border); border-radius: var(--d-radius-4); padding: 6px 8px; cursor: pointer; font: inherit; }
 .dt-box:hover { border-color: var(--d-accent); }
 .dt-box-on, .dt-box-root { border-color: var(--d-accent); box-shadow: 0 0 0 1px var(--d-accent); }
 .dt-box-others { font-style: italic; cursor: default; }

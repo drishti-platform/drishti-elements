@@ -17,7 +17,7 @@
    its mnemonics ({word, arg, title, go}) and may suggest more as the person types (a search of its own); the line keeps the words last run.
    An ARIA combobox (an input that owns a listbox, aria-activedescendant on the active option) with a text status for a screen reader.
    Colours and spacing are css/drishti_shell.css (tokens only). The line names no mnemonic and no search of its own. */
-import { h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { announce } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
@@ -67,7 +67,7 @@ export class CommandLine {
    */
   constructor(doc, o) {
     this.doc = doc;
-    this.o = Object.assign({ historyLimit: 20, limit: 8, label: 'Command line', placeholder: 'Type a command', goLabel: 'Go' }, o);
+    this.o = Object.assign({ historyLimit: 20, limit: 8, label: tx('Command line'), placeholder: tx('Type a command'), goLabel: tx('Go') }, o);
     this.words = new Map();
     this.hist = (this.o.history || []).slice(0, this.o.historyLimit);
     this.shown = [];
@@ -129,11 +129,11 @@ export class CommandLine {
     if (!t) { return Promise.resolve({ ok: false, kind: 'empty', message: null }); }
     const p = parseCommandLine(t), m = this.words.get(p.word.toUpperCase());
     if (m) {
-      if (m.arg && m.arg.required && !p.arg) { return this.say('missing', m.word.toUpperCase() + ' needs ' + m.arg.name + ': ' + m.word.toUpperCase() + ' <' + m.arg.name + '>'); }
+      if (m.arg && m.arg.required && !p.arg) { return this.say('missing', m.word.toUpperCase() + tx(' needs ') + m.arg.name + ': ' + m.word.toUpperCase() + ' <' + m.arg.name + '>'); }
       return this.done(t, 'mnemonic', () => m.go(p.arg, { mnemonic: m.word, text: t }));
     }
     if (this.o.fallback) { return this.done(t, 'fallback', () => this.o.fallback(t)); }
-    return this.say('unknown', typeof this.o.unknown === 'function' ? this.o.unknown(p.word) : this.o.unknown || ('No command ' + p.word.toUpperCase() + '.'));
+    return this.say('unknown', typeof this.o.unknown === 'function' ? this.o.unknown(p.word) : this.o.unknown || (tx('No command ') + p.word.toUpperCase() + '.'));
   }
 
   /** @private */

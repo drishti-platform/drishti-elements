@@ -20,15 +20,16 @@
    (the page alone, the passage a dock opened from the command line). The same pane ids are in every arrangement; the width of the
    window changes only the place: on a tablet fields and properties are drawers, on a phone every pane is stacked. layoutFor answers
    what to draw; nextPane answers where the pane-cycling key (F6) goes. No DOM here. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The panes, in reading order. */
 export const PANE_IDS = Object.freeze(['fields', 'passage', 'page', 'properties', 'advanced', 'status']);
 
 /** The arrangements: each pane's place and share of the width (fr) when the window is wide. Places: column, tab, dock, bar. */
 export const PANE_ARRANGEMENTS = Object.freeze({
-  A: Object.freeze({ id: 'A', label: 'Tabs', shell: 'studio', panes: Object.freeze({ fields: { place: 'column', fr: 1 }, passage: { place: 'tab', fr: 4 }, page: { place: 'tab', fr: 4 }, properties: { place: 'column', fr: 1.2 }, advanced: { place: 'dock', fr: 0 }, status: { place: 'bar', fr: 0 } }) }),
-  B: Object.freeze({ id: 'B', label: 'Passage beside', shell: 'side-by-side', panes: Object.freeze({ fields: { place: 'column', fr: 1 }, passage: { place: 'column', fr: 1.8 }, page: { place: 'column', fr: 3 }, properties: { place: 'column', fr: 1.2 }, advanced: { place: 'dock', fr: 0 }, status: { place: 'bar', fr: 0 } }) }),
-  C: Object.freeze({ id: 'C', label: 'Command line', shell: 'terminal', panes: Object.freeze({ fields: { place: 'column', fr: 1 }, passage: { place: 'dock', fr: 0 }, page: { place: 'column', fr: 5 }, properties: { place: 'column', fr: 1.2 }, advanced: { place: 'dock', fr: 0 }, status: { place: 'bar', fr: 0 } }) })
+  A: Object.freeze({ id: 'A', get label() { return tx('Tabs'); }, shell: 'studio', panes: Object.freeze({ fields: { place: 'column', fr: 1 }, passage: { place: 'tab', fr: 4 }, page: { place: 'tab', fr: 4 }, properties: { place: 'column', fr: 1.2 }, advanced: { place: 'dock', fr: 0 }, status: { place: 'bar', fr: 0 } }) }),
+  B: Object.freeze({ id: 'B', get label() { return tx('Passage beside'); }, shell: 'side-by-side', panes: Object.freeze({ fields: { place: 'column', fr: 1 }, passage: { place: 'column', fr: 1.8 }, page: { place: 'column', fr: 3 }, properties: { place: 'column', fr: 1.2 }, advanced: { place: 'dock', fr: 0 }, status: { place: 'bar', fr: 0 } }) }),
+  C: Object.freeze({ id: 'C', get label() { return tx('Command line'); }, shell: 'terminal', panes: Object.freeze({ fields: { place: 'column', fr: 1 }, passage: { place: 'dock', fr: 0 }, page: { place: 'column', fr: 5 }, properties: { place: 'column', fr: 1.2 }, advanced: { place: 'dock', fr: 0 }, status: { place: 'bar', fr: 0 } }) })
 });
 
 /** The default arrangement. */

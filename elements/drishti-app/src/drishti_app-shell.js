@@ -18,7 +18,7 @@
    notifications; the page's own state travels in one query parameter (route state). Parts are options, each optional; a host changes
    them later with setBar, setSubBar, setTabs, setFooter. It names no product, page or mnemonic: the host's hooks do. Colours and spacing
    are css/drishti_shell.css (tokens only, no style attribute). */
-import { h, safeUrl, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { h, safeUrl, buttonEl, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { announce } from '../../drishti-kernel/src/drishti_index.js';
 import { ToastTray } from '../../drishti-kernel/src/drishti_index.js';
 import { RouteState } from './drishti_route-state.js';
@@ -84,7 +84,7 @@ export class AppShell {
     this.nav = h(doc, 'nav', { cls: 'drishti-shell-nav', attrs: { 'aria-label': this.o.navLabel } }, [this.iconRow]);
     this.top = h(doc, 'header', { cls: 'drishti-shell-bar', attrs: { role: 'banner' } }, [this.brand, this.cmd, this.asOfSlot, this.nav]);
     this.sub = h(doc, 'div', { cls: 'drishti-shell-sub', attrs: { role: 'region', hidden: '' } });
-    this.tabBar = h(doc, 'nav', { cls: 'drishti-shell-tabs', attrs: { 'aria-label': 'Sections', hidden: '' } });
+    this.tabBar = h(doc, 'nav', { cls: 'drishti-shell-tabs', attrs: { 'aria-label': tx('Sections'), hidden: '' } });
     this.main = h(doc, 'main', { cls: 'drishti-shell-main', attrs: { id: this.id + '-main', tabindex: '-1' } }, [this.o.main]);
     this.foot = h(doc, 'footer', { cls: 'drishti-shell-foot', attrs: { role: 'contentinfo', hidden: '' } });
     this.toasts = new ToastTray({ document: doc, className: 'drishti-shell-toasts', timeout: this.o.toastMs, max: 4, parent: null });
@@ -175,7 +175,7 @@ export class AppShell {
       sub.facts.forEach((f) => { dl.appendChild(h(d, 'div', { cls: 'drishti-shell-fact' + (f.tone ? ' drishti-shell-fact-' + f.tone : '') }, [h(d, 'dt', { text: f.label }), h(d, 'dd', { text: f.value })])); });
       this.sub.appendChild(dl);
     }
-    const acts = h(d, 'div', { cls: 'drishti-shell-actions', attrs: { role: 'toolbar', 'aria-label': (sub.title || 'Page') + ' actions' } });
+    const acts = h(d, 'div', { cls: 'drishti-shell-actions', attrs: { role: 'toolbar', 'aria-label': (sub.title || tx('Page')) + tx(' actions') } });
     (sub.actions || []).forEach((a) => {
       const href = a.href ? safeUrl(a.href) : null;
       const el = href && !a.disabled ? h(d, 'a', { cls: 'drishti-shell-action', text: a.label, attrs: { href: href }, data: { id: a.id }, on: { click: () => this.emit('action', { id: a.id }) } })

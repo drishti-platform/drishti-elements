@@ -326,6 +326,16 @@ Every library's entry module, and every part's, imports under Node with no `wind
 (`tests/elements/import-without-browser.test.mjs`), so a server-side render, a bundler or a test runner may import them. Drawing needs a
 browser: a component is made in the page (after hydration in a server-rendered application), not on the server.
 
+## Languages and right to left
+
+Every fixed label is said through the kernel's words hook: `tx(text)` looks up `"ui:" + text` (the grid: `"grid:" + text`) in the language set
+with `setLanguage`, and falls back to the English text itself. A locale is a table given to `defineWords(language, table)`;
+`drishti-locale-hi` is the complete sample (`Drishti.elements.locale_hi.use('hi')`). Set the language before a component is made: one already
+on the page draws its new words the next time it draws. Text a host passes in (a `label`, a title, row data) is shown as given.
+
+Set `dir="rtl"` on the page or an ancestor. The stylesheets use logical sides; the grid also takes a `dir` option. Resize handles, drag
+surfaces, charts and the designer's graph canvas are not mirrored.
+
 ## The web components
 
 [WEB_COMPONENTS.md](WEB_COMPONENTS.md) is the contract of every custom element (generated from the code): the attributes it watches and

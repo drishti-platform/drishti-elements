@@ -17,6 +17,7 @@
    (a term structure: the points ordered by tenor, curves compared by date) and density (counts in bins, square or hexagonal, usually binned
    by the server: the chart draws the bins it is given and never bins a million points itself). Each builds the engine's option, the data
    table and a one-line description like every kind. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { registerKind, fieldOf, num, members, textStyle, axisOf, rowId, frame, xAxisOf, yAxisOf, buildSeriesChart, heatScale } from '../../drishti-chart-core/src/drishti_index.js';
 
 /**
@@ -196,6 +197,6 @@ export function registerDistributionKinds() {
   registerKind('radar', { build: buildRadar, label: 'radar' });
   registerKind('violin', { build: buildViolin, label: 'violin', cartesian: true });
   registerKind('ridgeline', { build: buildRidgeline, label: 'ridgeline', cartesian: true });
-  registerKind('curve', { build: buildCurve, label: 'curve (term structure)', cartesian: true });
-  registerKind('density', { build: buildDensity, label: 'density (square or hex bins)', cartesian: true });
+  registerKind('curve', { build: buildCurve, label: tx('curve (term structure)'), cartesian: true });
+  registerKind('density', { build: buildDensity, label: tx('density (square or hex bins)'), cartesian: true });
 }

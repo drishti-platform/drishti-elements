@@ -21,7 +21,7 @@
    is what was shown. The actions are named (Apply, Reject, Save draft): the first is the main one. With fourEyes the main action files a
    proposal as the Form does. Nothing here knows what is being changed: the host owns the words and the hook that applies it.
    Strict CSP: the classes are css/drishti_inputs.css. */
-import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Form } from './drishti_form.js';
 import { button } from '../../drishti-inputs-core/src/drishti_index.js';
@@ -79,7 +79,7 @@ export class GuardedAction extends InputBase {
     super(holder, options, 'di-guarded');
     if (!this.o.title) { throw new Error('a guarded action needs a title'); }
     this.now = this.o.now || (() => Date.now());
-    this.acts = (Array.isArray(this.o.actions) && this.o.actions.length ? this.o.actions : [{ id: 'apply', label: 'Apply' }]).filter((a) => a && a.id && a.label);
+    this.acts = (Array.isArray(this.o.actions) && this.o.actions.length ? this.o.actions : [{ id: 'apply', label: tx('Apply') }]).filter((a) => a && a.id && a.label);
     this.expired = false;
     this.settle = null;
     this.done = new Promise((resolve) => { this.settle = resolve; });
@@ -106,18 +106,18 @@ export class GuardedAction extends InputBase {
     const rid = this.id = 'di-guarded-' + Math.random().toString(36).slice(2, 8);
     if (o.reason !== 'none') {
       this.reasonBox = this.el('textarea', { cls: 'di-field', attrs: { rows: '3', id: rid + '-reason', 'aria-describedby': rid + '-msg' }, data: { guarded: 'reason' } });
-      kids.push(this.el('label', { cls: 'di-label', text: (o.reasonLabel || 'Reason') + (o.reason === 'required' ? ' (required)' : ''), attrs: { for: rid + '-reason' } }), this.reasonBox);
+      kids.push(this.el('label', { cls: 'di-label', text: (o.reasonLabel || tx('Reason')) + (o.reason === 'required' ? tx(' (required)') : ''), attrs: { for: rid + '-reason' } }), this.reasonBox);
     }
     if (o.typedConfirm) {
       this.typed = this.el('input', { cls: 'di-field', attrs: { type: 'text', id: rid + '-typed', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': rid + '-msg' }, data: { guarded: 'typed' },
         on: { input: () => this.refresh() } });
-      kids.push(this.el('label', { cls: 'di-label', text: 'Type ' + o.typedConfirm + ' to go on', attrs: { for: rid + '-typed' } }), this.typed);
+      kids.push(this.el('label', { cls: 'di-label', text: tx('Type {typedConfirm} to go on', { typedConfirm: o.typedConfirm }), attrs: { for: rid + '-typed' } }), this.typed);
     }
     this.msg = this.el('div', { cls: 'di-msg', attrs: { id: rid + '-msg', 'aria-live': 'polite' } });
     kids.push(this.msg);
     this.buttons = this.acts.map((a, i) => button(this.doc, { variant: 'bare', cls: 'di-btn' + (i === 0 ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), label: a.label, data: { act: 'guarded', action: a.id },
       onClick: () => this.choose(a, i === 0) }));
-    this.cancelBtn = button(this.doc, { variant: 'bare', cls: 'di-btn', label: o.cancelLabel || 'Cancel', data: { act: 'cancel' }, onClick: () => this.cancel() });
+    this.cancelBtn = button(this.doc, { variant: 'bare', cls: 'di-btn', label: o.cancelLabel || tx('Cancel'), data: { act: 'cancel' }, onClick: () => this.cancel() });
     kids.push(this.el('div', { cls: 'di-form-actions' }, this.buttons.concat([this.cancelBtn])));
     kids.forEach((k) => { if (k) { this.dlg.appendChild(k); } });
     this.dlg.addEventListener('cancel', (e) => { e.preventDefault(); this.cancel(); });
@@ -129,19 +129,19 @@ export class GuardedAction extends InputBase {
     const at = this.expiry();
     if (at !== null) {
       const left = at - this.now();
-      if (left <= 0) { this.expire(); } else { this.timer = this.win.setTimeout(() => this.expire(), Math.min(left, 2147483647)); this.expiryEl.hidden = false; this.expiryEl.textContent = 'This review is good until ' + new Date(at).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'; }
+      if (left <= 0) { this.expire(); } else { this.timer = this.win.setTimeout(() => this.expire(), Math.min(left, 2147483647)); this.expiryEl.hidden = false; this.expiryEl.textContent = tx('This review is good until {x} UTC', { x: new Date(at).toISOString().replace('T', ' ').slice(0, 19) }); }
     }
   }
 
   /** @private the preview list */
   preview(p) {
     if (p && p.nodeType) { return this.el('div', { cls: 'di-guarded-preview' }, [p]); }
-    const ul = this.el('ul', { cls: 'di-guarded-preview', attrs: { 'aria-label': 'What will change' } });
+    const ul = this.el('ul', { cls: 'di-guarded-preview', attrs: { 'aria-label': tx('What will change') } });
     (Array.isArray(p) ? p : []).forEach((it) => {
       if (!it || !it.text) { return; }
       const kids = [this.el('span', { cls: 'di-guarded-text', text: String(it.text) })];
       if (it.detail) { kids.push(this.el('span', { cls: 'di-help', text: ' ' + it.detail })); }
-      (Array.isArray(it.blocks) ? it.blocks : []).forEach((b) => kids.push(this.el('span', { cls: 'di-guarded-blocks', text: 'Blocks: ' + b })));
+      (Array.isArray(it.blocks) ? it.blocks : []).forEach((b) => kids.push(this.el('span', { cls: 'di-guarded-blocks', text: tx('Blocks: {x}', { x: b }) })));
       ul.appendChild(this.el('li', { cls: 'di-guarded-item' + (it.tone ? ' di-t-' + it.tone : ''), data: { item: String(it.id === undefined ? '' : it.id) } }, kids));
     });
     return ul;
@@ -158,9 +158,9 @@ export class GuardedAction extends InputBase {
     if (this.expired || this.closed) { return; }
     this.expired = true;
     this.expiryEl.hidden = false;
-    this.expiryEl.textContent = 'This review expired: close it and open it again to see what changed.';
+    this.expiryEl.textContent = tx('This review expired: close it and open it again to see what changed.');
     this.refresh();
-    announce('This review expired');
+    announce(tx('This review expired'));
     this.emit('expired', { hash: this.o.hash });
   }
 
@@ -180,15 +180,15 @@ export class GuardedAction extends InputBase {
     if (this.typed) { this.typed.removeAttribute('aria-invalid'); }
     const needReason = o.reason === 'required' && (main !== false || a.needsReason);
     const reason = this.reasonBox ? this.reasonBox.value.trim() : '';
-    if (main !== false && this.form) { const r = this.form.validate(); if (!r.ok) { this.msg.textContent = ''; this.form.focusField(Object.keys(r.errors)[0]); announce(Object.keys(r.errors).length + ' problems'); return this.done; } }
-    if (needReason && !reason) { this.problem('Say why: it is kept with the action', this.reasonBox); return this.done; }
-    if (main && o.typedConfirm && (!this.typed || this.typed.value !== o.typedConfirm)) { this.problem('Type ' + o.typedConfirm + ' to go on', this.typed); return this.done; }
+    if (main !== false && this.form) { const r = this.form.validate(); if (!r.ok) { this.msg.textContent = ''; this.form.focusField(Object.keys(r.errors)[0]); announce(Object.keys(r.errors).length + tx(' problems')); return this.done; } }
+    if (needReason && !reason) { this.problem(tx('Say why: it is kept with the action'), this.reasonBox); return this.done; }
+    if (main && o.typedConfirm && (!this.typed || this.typed.value !== o.typedConfirm)) { this.problem(tx('Type {typedConfirm} to go on', { typedConfirm: o.typedConfirm }), this.typed); return this.done; }
     const answer = { ok: true, action: a.id, values: this.form ? this.form.getValue() : {}, reason: reason, hash: o.hash };
     this.buttons.forEach((b) => { b.disabled = true; });
-    this.msg.textContent = 'Working…';
+    this.msg.textContent = tx('Working…');
     const fe = o.fourEyes && main !== false ? o.fourEyes : null;
     const run = fe ? Promise.resolve(fe.submit({ values: answer.values, changes: [], comment: reason, approver: null, action: a.id, hash: o.hash })) : Promise.resolve(o.run ? o.run(answer) : null);
-    run.then((result) => { answer.result = result; this.finish(answer); }, (err) => { this.msg.textContent = 'Could not do it: ' + (err && err.message ? err.message : err); this.refresh(); });
+    run.then((result) => { answer.result = result; this.finish(answer); }, (err) => { this.msg.textContent = tx('Could not do it: {err}', { err: (err && err.message ? err.message : err) }); this.refresh(); });
     return this.done;
   }
 

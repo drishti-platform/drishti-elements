@@ -26,17 +26,17 @@
    may not approve their own proposal. The panes' contents are the host's (a LayoutCanvas, an Inspector, a YamlPane, a preview).
    A studio that edits several objects in turn adds the open documents above the editor (docs), a dock of panes under it (dock: problems,
    a query) and a left rail that folds away (collapsible); its header's actions may be links, toggles and choices too (drishti_shell-parts.js). */
-import { EventBus, announce, h, buttonEl, openDialog, closeDialog, url as drishtiUrl } from '../../drishti-kernel/src/drishti_index.js';
+import { EventBus, announce, h, buttonEl, openDialog, closeDialog, url as drishtiUrl, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { actionElement, drawObjectGroups, layoutPick, DocTabs, Dock } from './drishti_shell-parts.js';
 
 /** The header's actions, in order, with their words. */
 export const SHELL_ACTIONS = Object.freeze([
-  { id: 'validate', label: 'Validate', title: 'Check the definition now (Ctrl+Enter)' },
-  { id: 'preview', label: 'Preview', title: 'Read the preview again' },
-  { id: 'history', label: 'History', title: 'The saved versions and reviews' },
-  { id: 'impact', label: 'Impact', title: 'What uses this object' },
-  { id: 'save', label: 'Save draft', title: 'Save a draft (Ctrl+S): nothing goes live until it is approved' },
-  { id: 'propose', label: 'Propose for review', title: 'Ask another person to approve it (four eyes)', primary: true }
+  { id: 'validate', get label() { return tx('Validate'); }, get title() { return tx('Check the definition now (Ctrl+Enter)'); } },
+  { id: 'preview', get label() { return tx('Preview'); }, get title() { return tx('Read the preview again'); } },
+  { id: 'history', get label() { return tx('History'); }, get title() { return tx('The saved versions and reviews'); } },
+  { id: 'impact', get label() { return tx('Impact'); }, get title() { return tx('What uses this object'); } },
+  { id: 'save', get label() { return tx('Save draft'); }, get title() { return tx('Save a draft (Ctrl+S): nothing goes live until it is approved'); } },
+  { id: 'propose', get label() { return tx('Propose for review'); }, get title() { return tx('Ask another person to approve it (four eyes)'); }, primary: true }
 ]);
 
 /** The modes of the middle pane. */
@@ -96,7 +96,7 @@ export class DesignerShell {
   constructor(el, o) {
     this.el = el;
     this.doc = el.ownerDocument;
-    this.o = Object.assign({ actions: SHELL_ACTIONS, modes: true, mode: 'both', preview: true, label: 'Designer', crumbs: [], rail: [], layout: 'studio' }, o);
+    this.o = Object.assign({ actions: SHELL_ACTIONS, modes: true, mode: 'both', preview: true, get label() { return tx('Designer'); }, crumbs: [], rail: [], layout: 'studio' }, o);
     this.tabs = {};
     this.events = new EventBus();
     this.mode = this.o.mode;
@@ -117,13 +117,13 @@ export class DesignerShell {
     const doc = this.doc, o = this.o, x = (tag, p, kids) => h(doc, tag, p, kids);
     this.el.classList.add('dd-shell');
     this.el.setAttribute('data-dd-shell', '');
-    this.crumbEl = x('nav', { cls: 'dd-crumb', attrs: { 'aria-label': 'Where you are' } });
+    this.crumbEl = x('nav', { cls: 'dd-crumb', attrs: { 'aria-label': tx('Where you are') } });
     this.titleEl = x('h1', { cls: 'dd-title', attrs: { 'data-title': '' }, text: o.title || '' });
     this.pill = x('span', { cls: 'dd-pill', attrs: { 'data-status': '', hidden: true } });
     this.versions = x('span', { cls: 'dd-versions', attrs: { 'data-versions': '' } });
-    const head = x('header', { cls: 'dd-head', attrs: { 'aria-label': 'The object being edited' } }, [x('div', { cls: 'dd-head-title' }, [this.crumbEl, this.titleEl, this.pill, this.versions])]);
+    const head = x('header', { cls: 'dd-head', attrs: { 'aria-label': tx('The object being edited') } }, [x('div', { cls: 'dd-head-title' }, [this.crumbEl, this.titleEl, this.pill, this.versions])]);
     if (o.modes) {
-      this.modeBox = x('div', { cls: 'dd-modes', attrs: { role: 'group', 'aria-label': 'Show the visual editor, the YAML or both' } }, SHELL_MODES.map((m) =>
+      this.modeBox = x('div', { cls: 'dd-modes', attrs: { role: 'group', 'aria-label': tx('Show the visual editor, the YAML or both') } }, SHELL_MODES.map((m) =>
         x('button', { cls: 'dd-mode', text: m === 'yaml' ? 'YAML' : m[0].toUpperCase() + m.slice(1), attrs: { type: 'button', 'data-mode': m, 'aria-pressed': 'false' }, on: { click: () => this.setMode(m, true) } })));
       head.appendChild(this.modeBox);
     }
@@ -136,7 +136,7 @@ export class DesignerShell {
       acts.appendChild(b);
     });
     if (o.newItems && o.newItems.length) {
-      const nb = x('button', { cls: 'dd-btn dd-new', text: '+ New', attrs: { type: 'button', 'data-act': 'new', 'aria-haspopup': 'menu', 'aria-expanded': 'false' } });
+      const nb = x('button', { cls: 'dd-btn dd-new', text: tx('+ New'), attrs: { type: 'button', 'data-act': 'new', 'aria-haspopup': 'menu', 'aria-expanded': 'false' } });
       const menu = x('div', { cls: 'dd-newmenu', attrs: { role: 'menu', 'data-newmenu': '', hidden: true } }, o.newItems.map((n) =>
         x('button', { text: n.label, attrs: { type: 'button', role: 'menuitem', 'data-new-kind': n.id }, on: { click: () => { menu.hidden = true; nb.setAttribute('aria-expanded', 'false'); this.events.emit('new', { id: n.id }); } } })));
       nb.addEventListener('click', () => { menu.hidden = !menu.hidden; nb.setAttribute('aria-expanded', String(!menu.hidden)); if (!menu.hidden) { menu.querySelector('button').focus(); } });
@@ -145,16 +145,16 @@ export class DesignerShell {
     }
     head.appendChild(acts);
     if (o.collapsible) {
-      this.railToggle = x('button', { cls: 'dd-btn dd-rail-toggle', text: '◧', attrs: { type: 'button', 'data-dd-rail-toggle': '', 'aria-expanded': 'true', 'aria-label': 'Hide the left rail' },
+      this.railToggle = x('button', { cls: 'dd-btn dd-rail-toggle', text: '◧', attrs: { type: 'button', 'data-dd-rail-toggle': '', 'aria-expanded': 'true', 'aria-label': tx('Hide the left rail') },
         on: { click: () => { this.setRail(this.el.classList.contains('dd-rail-off')); this.events.emit('rail', { open: !this.el.classList.contains('dd-rail-off') }); } } });
       head.insertBefore(this.railToggle, head.firstChild);
     }
     this.msg = x('p', { cls: 'dd-msg', attrs: { 'data-msg': '', role: 'status', 'aria-live': 'polite' } });
     const grid = x('div', { cls: 'dd-shell-grid', attrs: { 'data-grid': '' } });
-    const railTabs = (o.search ? [{ id: 'objects', label: 'Objects' }] : []).concat(o.rail || []);
+    const railTabs = (o.search ? [{ id: 'objects', label: tx('Objects') }] : []).concat(o.rail || []);
     if (railTabs.length) {
-      const list = x('div', { cls: 'dd-ptabs', attrs: { role: 'tablist', 'aria-label': 'The left rail' } });
-      const rail = x('aside', { cls: 'dd-objects dd-rail', attrs: { 'aria-label': 'Objects' } }, [list]);
+      const list = x('div', { cls: 'dd-ptabs', attrs: { role: 'tablist', 'aria-label': tx('The left rail') } });
+      const rail = x('aside', { cls: 'dd-objects dd-rail', attrs: { 'aria-label': tx('Objects') } }, [list]);
       railTabs.forEach((t, i) => {
         const tab = x('button', { cls: 'dd-ptab', text: t.label, attrs: { type: 'button', role: 'tab', id: 'dd-tab-' + t.id + '-' + this.uid(), 'aria-selected': String(i === 0), tabindex: i === 0 ? '0' : '-1', 'data-dd-tab': t.id } });
         const panel = x('div', { cls: 'dd-rail-panel', attrs: { role: 'tabpanel', 'aria-labelledby': tab.id, 'data-dd-panel': t.id, hidden: i !== 0 } });
@@ -178,38 +178,38 @@ export class DesignerShell {
         this.objects = x('div', { attrs: { 'data-objects': '' } });
         this.tabs.objects.panel.append(this.searchEl, this.objects);
       }
-      rail.appendChild(x('div', { attrs: { 'data-resize': 'panel', 'data-resize-key': 'designer.objects', 'data-resize-var': '--dd-left', 'data-resize-min': '180', 'data-resize-max': '480', 'aria-label': 'Resize the left rail' } }));
+      rail.appendChild(x('div', { attrs: { 'data-resize': 'panel', 'data-resize-key': 'designer.objects', 'data-resize-var': '--dd-left', 'data-resize-min': '180', 'data-resize-max': '480', 'aria-label': tx('Resize the left rail') } }));
       grid.appendChild(rail);
     } else { this.el.classList.add('dd-no-objects'); }
     this.readOnlyBar = x('div', { cls: 'dd-ro', attrs: { 'data-readonly': '', hidden: true } });
     this.visual = x('div', { cls: 'dd-visual', attrs: { 'data-visual': '' } });
     this.yamlState = x('span', { cls: 'dd-ystate', attrs: { 'data-yaml-state': '' } });
-    this.yamlToggle = x('button', { cls: 'dd-ytoggle', text: '▾ YAML', attrs: { type: 'button', 'data-yaml-toggle': '', 'aria-expanded': 'true' }, on: { click: () => this.toggleYaml() } });
+    this.yamlToggle = x('button', { cls: 'dd-ytoggle', text: tx('▾ YAML'), attrs: { type: 'button', 'data-yaml-toggle': '', 'aria-expanded': 'true' }, on: { click: () => this.toggleYaml() } });
     this.yamlBody = x('div', { cls: 'dd-ybody', attrs: { 'data-yaml-body': '' } });
-    this.yaml = x('section', { cls: 'dd-yaml-panel', attrs: { 'data-yaml-panel': '', 'aria-label': 'The definition as YAML', hidden: true } }, [
-      x('div', { cls: 'dd-yh' }, [this.yamlToggle, this.yamlState, x('span', { cls: 'dd-ynote', text: 'edits on either side show on the other' })]), this.yamlBody]);
+    this.yaml = x('section', { cls: 'dd-yaml-panel', attrs: { 'data-yaml-panel': '', 'aria-label': tx('The definition as YAML'), hidden: true } }, [
+      x('div', { cls: 'dd-yh' }, [this.yamlToggle, this.yamlState, x('span', { cls: 'dd-ynote', text: tx('edits on either side show on the other') })]), this.yamlBody]);
     if (o.docs) { this.docs = new DocTabs(doc, (n, ev) => this.events.emit(n, ev)); this.docs.set([]); }
     if (o.dock && o.dock.length) { this.dock = new Dock(doc, o.dock, (n, ev) => this.events.emit(n, ev)); this.dock.show(null); }
-    grid.appendChild(x('section', { cls: 'dd-main', attrs: { 'aria-label': 'Editor' } }, [this.docs ? this.docs.el : null, this.readOnlyBar, this.visual, this.yaml, this.dock ? this.dock.el : null]));
+    grid.appendChild(x('section', { cls: 'dd-main', attrs: { 'aria-label': tx('Editor') } }, [this.docs ? this.docs.el : null, this.readOnlyBar, this.visual, this.yaml, this.dock ? this.dock.el : null]));
     if (o.inspector) {
       this.inspector = x('div', { cls: 'dd-inspector-pane', attrs: { 'data-dd-inspector': '' } });
-      this.inspectorBox = x('aside', { cls: 'dd-insp-side', attrs: { 'aria-label': 'Inspector' } }, [x('h3', { cls: 'dd-sec', text: 'Inspector' }), this.inspector]);
+      this.inspectorBox = x('aside', { cls: 'dd-insp-side', attrs: { 'aria-label': tx('Inspector') } }, [x('h3', { cls: 'dd-sec', text: tx('Inspector') }), this.inspector]);
       grid.appendChild(this.inspectorBox);
     } else { this.el.classList.add('dd-no-inspector'); }
     if (o.preview) {
       this.preview = x('div', { cls: 'dd-preview', attrs: { 'data-preview': '', 'aria-busy': 'false' } });
-      grid.appendChild(x('aside', { cls: 'dd-side', attrs: { 'aria-label': 'Preview and checks', 'data-side': '' } }, [
-        x('div', { attrs: { 'data-resize': 'panel', 'data-resize-key': 'designer.preview', 'data-resize-var': '--dd-right', 'data-resize-edge': 'left', 'data-resize-min': '240', 'data-resize-max': '720', 'aria-label': 'Resize the preview pane' } }), this.preview]));
+      grid.appendChild(x('aside', { cls: 'dd-side', attrs: { 'aria-label': tx('Preview and checks'), 'data-side': '' } }, [
+        x('div', { attrs: { 'data-resize': 'panel', 'data-resize-key': 'designer.preview', 'data-resize-var': '--dd-right', 'data-resize-edge': 'left', 'data-resize-min': '240', 'data-resize-max': '720', 'aria-label': tx('Resize the preview pane') } }), this.preview]));
     } else { this.el.classList.add('dd-no-preview'); }
     this.dlgTitle = x('h2', { attrs: { 'data-dialog-title': '', id: 'ddDlgH' + Math.random().toString(36).slice(2, 8) } });
     this.dlgBody = x('div', { attrs: { 'data-dialog-body': '' } });
     this.dlg = x('dialog', { cls: 'dd-dialog', attrs: { 'data-dialog': '', 'aria-labelledby': this.dlgTitle.id } }, [this.dlgTitle, this.dlgBody,
-      x('p', { cls: 'dd-dlg-actions' }, [x('button', { cls: 'dd-btn', text: 'Close', attrs: { type: 'button', 'data-dialog-close': '' }, on: { click: () => this.closeDialog() } })])]);
-    this.cmd = x('input', { cls: 'dd-cmd', attrs: { type: 'text', 'data-dd-cmd': '', placeholder: 'Ctrl+K · add bar · select v2 · align left · validate · propose', 'aria-label': 'Command', autocomplete: 'off', spellcheck: 'false' } });
+      x('p', { cls: 'dd-dlg-actions' }, [x('button', { cls: 'dd-btn', text: tx('Close'), attrs: { type: 'button', 'data-dialog-close': '' }, on: { click: () => this.closeDialog() } })])]);
+    this.cmd = x('input', { cls: 'dd-cmd', attrs: { type: 'text', 'data-dd-cmd': '', placeholder: tx('Ctrl+K · add bar · select v2 · align left · validate · propose'), 'aria-label': tx('Command'), autocomplete: 'off', spellcheck: 'false' } });
     this.cmd.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && this.cmd.value.trim()) { e.preventDefault(); this.command(this.cmd.value.trim()); this.cmd.value = ''; } else if (e.key === 'Escape') { this.cmd.blur(); }
     });
-    this.cmdBar = x('div', { cls: 'dd-cmdbar', attrs: { hidden: true } }, [x('span', { cls: 'dd-cmd-p', text: 'DESIGN>' }), this.cmd]);
+    this.cmdBar = x('div', { cls: 'dd-cmdbar', attrs: { hidden: true } }, [x('span', { cls: 'dd-cmd-p', text: tx('DESIGN>') }), this.cmd]);
     this.fkeys = x('div', { cls: 'dd-fkeys', attrs: { hidden: true, 'aria-hidden': 'true' } }, Object.keys(SHELL_FKEYS).map((k) => x('span', {}, [x('b', { text: k }), ' ' + SHELL_FKEYS[k]])));
     this.statusBar = x('div', { cls: 'dd-statusbar', attrs: { 'data-dd-statusbar': '', role: 'status' } });
     this.layoutSel = layoutPick(doc, SHELL_LAYOUTS, (l) => this.setLayout(l, true));
@@ -396,7 +396,7 @@ export class DesignerShell {
   /** Shows or folds the left rail (collapsible). @param {boolean} open @returns {void} */
   setRail(open) {
     this.el.classList.toggle('dd-rail-off', !open);
-    if (this.railToggle) { this.railToggle.setAttribute('aria-expanded', String(!!open)); this.railToggle.setAttribute('aria-label', open ? 'Hide the left rail' : 'Show the left rail'); }
+    if (this.railToggle) { this.railToggle.setAttribute('aria-expanded', String(!!open)); this.railToggle.setAttribute('aria-label', open ? tx('Hide the left rail') : tx('Show the left rail')); }
   }
 
   /**
@@ -447,7 +447,7 @@ export class DesignerShell {
    * @param {('good'|'warn'|'bad'|'')} tone
    * @returns {void}
    */
-  setYamlState(text, tone) { this.yamlState.textContent = text || ''; this.yamlState.className = 'dd-ystate' + (tone ? ' dd-' + tone : ''); }
+  setYamlState(text, tone) { this.yamlState.textContent = text || ''; this.yamlState.className = 'dd-ystate' + (tone ? tx(' dd-') + tone : ''); }
 
   /**
    * The objects on the left, in groups.
@@ -537,12 +537,12 @@ export class DesignerShell {
    */
   propose(name, submit) {
     const doc = this.doc;
-    const note = h(doc, 'textarea', { cls: 'dd-in', attrs: { rows: '3', 'data-propose-note': '', 'aria-label': 'A note for the reviewer', placeholder: 'What to look at' } });
-    const go = h(doc, 'button', { cls: 'dd-btn dd-primary', text: 'Propose for review', attrs: { type: 'button', 'data-propose-go': '' } });
+    const note = h(doc, 'textarea', { cls: 'dd-in', attrs: { rows: '3', 'data-propose-note': '', 'aria-label': tx('A note for the reviewer'), placeholder: tx('What to look at') } });
+    const go = h(doc, 'button', { cls: 'dd-btn dd-primary', text: tx('Propose for review'), attrs: { type: 'button', 'data-propose-go': '' } });
     go.addEventListener('click', () => {
       go.disabled = true;
       Promise.resolve(submit(note.value)).then(() => { this.closeDialog(); }, (e) => { this.say(e && e.message ? e.message : String(e), true); }).then(() => { go.disabled = false; });
     });
-    this.dialog('Propose ' + name + ' for review', h(doc, 'div', { cls: 'dd-form' }, [h(doc, 'p', { cls: 'dd-small', text: 'A second person approves it before it goes live; you may not approve your own proposal.' }), note, h(doc, 'p', {}, [go])]));
+    this.dialog('Propose ' + name + ' for review', h(doc, 'div', { cls: 'dd-form' }, [h(doc, 'p', { cls: 'dd-small', text: tx('A second person approves it before it goes live; you may not approve your own proposal.') }), note, h(doc, 'p', {}, [go])]));
   }
 }

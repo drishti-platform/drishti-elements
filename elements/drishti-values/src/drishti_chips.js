@@ -17,7 +17,7 @@
    cells). Collapsed it shows the first few chips and "+N more ▾"; a click (or Enter / Space) expands it vertically in place to every value,
    and "▴ less" collapses it again; the toggle carries aria-expanded. In a grid cell (compact) it shows the first chip and a count badge,
    and expanding grows the row downward over the rows below. Theme tokens only (drishti_chips.css), so dark and light both work. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * @typedef {Object} ChipsOptions
@@ -106,7 +106,7 @@ export class Chips {
       const toggle = h(doc, 'button', {
         cls: 'drishti-chips-toggle' + (o.compact && !this.expanded ? ' drishti-chips-count' : ''), text: words,
         attrs: { type: 'button', 'aria-expanded': this.expanded ? 'true' : 'false',
-          'aria-label': this.expanded ? 'Show fewer' : 'Show all ' + this.values.length + ' values' },
+          'aria-label': this.expanded ? tx('Show fewer') : tx('Show all ') + this.values.length + tx(' values') },
         on: {
           click: (e) => { e.stopPropagation(); this.toggle(); },
           keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); this.toggle(); } },

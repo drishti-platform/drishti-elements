@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_tree-grid.js ---- */
   __m["src/drishti_tree-grid.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var toneColour = __lib("drishti-visual").toneColour;
     var Grid = __lib("drishti-grid-view").Grid;
     var __i = __lib("drishti-tree-core"), statusTone = __i.statusTone, nodeStatus = __i.nodeStatus;
@@ -88,7 +88,7 @@
         if (hk.widths) { cols.forEach((c) => { const w = hk.widths[c.id || c.field]; if (w > 0) { c.width = w; } }); }
         this.grid = new Grid(host, {
           columns: cols, rows: this.data.rows, treeData: true, getDataPath: (r) => r.__keys, getRowId: (r) => (r.__wait ? WAIT + r.__wait : r.__id), clientAggregation: false,
-          layout: o.gridLayout || 'wells', density: tree.density, chrome: false, checkboxes: false, rowSelection: 'single', label: o.label || o.title || 'Hierarchy',
+          layout: o.gridLayout || 'wells', density: tree.density, chrome: false, checkboxes: false, rowSelection: 'single', label: o.label || o.title || tx('Hierarchy'),
           explain: o.explain || o.chrome !== false ? (ctx) => tree.explainNode(this.idOfRow(ctx.row), ctx.columnId && ctx.columnId !== LABEL ? ctx.columnId.replace(/^__sum_/, '') : null, true) : undefined,
           decorateCell: (ctx) => this.decorate(ctx), fitRows: hk.fitRows, phoneWidth: hk.phoneWidth,
           getRowClass: hk.rowClass ? (r) => (r.__wait ? null : hk.rowClass(r)) : undefined, getRowData: hk.rowData ? (r) => (r.__wait ? null : hk.rowData(r)) : undefined
@@ -110,11 +110,11 @@
         const n = p.row && p.row.__id ? tree.model.node(p.row.__id) : null, st = n ? nodeStatus(n, tree.o.statusField, tree.o.statusTones) : null;
         if (!st) { return null; }
         return h(p.doc, 'span', { cls: 'dg-text dt-statusline' }, [h(p.doc, 'span', { cls: 'dt-oname dt-plain', text: n.label }),
-          h(p.doc, 'span', { cls: 'dt-mark dt-badge dt-tone-' + (st.tone || 'muted'), text: st.word, attrs: { title: 'Status: ' + st.word } })]);
+          h(p.doc, 'span', { cls: 'dt-mark dt-badge dt-tone-' + (st.tone || 'muted'), text: st.word, attrs: { title: tx('Status: {word}', { word: st.word }) } })]);
       }
       cell(m, p) {
         const doc = p.doc, row = p.row;
-        if ((p.value === null || p.value === undefined) && m.additive === false && row && this.tree.model.isPending(row.__id, m.field)) { return h(doc, 'span', { cls: 'dg-text dt-wait', text: '…', attrs: { title: 'asked of the server' } }); }
+        if ((p.value === null || p.value === undefined) && m.additive === false && row && this.tree.model.isPending(row.__id, m.field)) { return h(doc, 'span', { cls: 'dg-text dt-wait', text: '…', attrs: { title: tx('asked of the server') } }); }
         if (!m.bar || typeof p.value !== 'number') { return null; }
         const max = m.bar.max || 1, tone = statusTone(row && this.tree.model.node(row.__id), m.bar);
         const fill = h(doc, 'i', { style: { width: Math.round(Math.max(0, Math.min(1, p.value / max)) * 100) + '%', 'background-color': toneColour(this.tree.theme, tone || 'faint') } });
@@ -126,7 +126,7 @@
         if (!id) { return null; }
         const n = this.tree.model.node(id), t = this.tree;
         const cls = (t.hits.has(id) ? 'dt-hit ' : '') + (n && n.moved ? 'dt-moved ' : '') + (t.selected === id ? 'dt-rowsel' : '');
-        return { cls: cls.trim() || null, after: n && n.moved ? h(this.doc, 'span', { cls: 'dt-tag', text: 'proposed' }) : n && n.also.length ? h(this.doc, 'span', { cls: 'dt-tag dt-shared', text: '⧉ ' + (n.also.length + 1) + ' parents' }) : null };
+        return { cls: cls.trim() || null, after: n && n.moved ? h(this.doc, 'span', { cls: 'dt-tag', text: 'proposed' }) : n && n.also.length ? h(this.doc, 'span', { cls: 'dt-tag dt-shared', text: tx('⧉ {x} parents', { x: (n.also.length + 1) }) }) : null };
       }
       idOfRow(r) { const x = this.grid ? this.grid.model.rowAt(r) : null; return x && x.row ? x.row.__id : null; }
       opened(keys, open) {
@@ -195,7 +195,7 @@
   })();
   /* ---- src/drishti_tree-panel.js ---- */
   __m["src/drishti_tree-panel.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, announce = __i.announce, tx = __i.tx;
     var visualTheme = __lib("drishti-visual").visualTheme;
     var __i = __lib("drishti-values"), textSortKey = __i.textSortKey, searchWords = __i.searchWords;
     var Grid = __lib("drishti-grid-view").Grid;
@@ -256,10 +256,10 @@
         this.host.classList.add('dt', 'dt-tp');
         this.host.setAttribute('data-density', o.density);
         this.host.textContent = '';
-        this.box = o.search ? h(doc, 'input', { cls: 'dt-input dt-search dt-tp-q', attrs: { type: 'search', placeholder: 'Filter rows', 'aria-label': 'Filter rows' } }) : null;
+        this.box = o.search ? h(doc, 'input', { cls: 'dt-input dt-search dt-tp-q', attrs: { type: 'search', placeholder: tx('Filter rows'), 'aria-label': tx('Filter rows') } }) : null;
         if (this.box) { this.box.value = this.q; this.box.addEventListener('input', () => this.filter(this.box.value)); }
         this.count = h(doc, 'span', { cls: 'dt-lbl', attrs: { 'aria-live': 'polite' } });
-        this.seg = h(doc, 'span', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': 'Show as' } }, PANEL_MODES.map((m) => h(doc, 'button', { text: NAMES[m], attrs: { type: 'button', 'aria-pressed': 'false' }, data: { mode: m } })));
+        this.seg = h(doc, 'span', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': tx('Show as') } }, PANEL_MODES.map((m) => h(doc, 'button', { text: NAMES[m], attrs: { type: 'button', 'aria-pressed': 'false' }, data: { mode: m } })));
         this.seg.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-mode]'); if (b) { this.setMode(b.getAttribute('data-mode')); } });
         this.view = h(doc, 'div', { cls: 'dt-tp-view' });
         this.view.addEventListener('click', (e) => this.clicked(e));
@@ -293,7 +293,7 @@
           cellClass: (v, r) => (r && r.tones && r.tones[i]) || null, cellRenderer: (p) => content(p.row, i) }));
         this.grid = new Grid(box, { columns: cols, rows: t.rows, getRowId: (r) => r.id, treeData: true, getDataPath: (r) => this.paths.get(r.id), clientAggregation: false,
           groupDefaultExpanded: 0, layout: 'wells', density: this.o.density, chrome: false, checkboxes: false, rowSelection: 'none', fitRows: this.o.fitRows,
-          label: this.o.label || t.headers[0] || 'Rows', getRowClass: (r) => (r.highlight ? 'dt-tp-hl' : null) });
+          label: this.o.label || t.headers[0] || tx('Rows'), getRowClass: (r) => (r.highlight ? 'dt-tp-hl' : null) });
         this.offs = [this.grid.model.on('rowExpanded', (p) => this.opened(p.path, true)), this.grid.model.on('rowCollapsed', (p) => this.opened(p.path, false))];
         this.syncGrid();
         if (this.q) { this.grid.model.setQuickFilter(this.q); }
@@ -330,7 +330,7 @@
         const zoom = Math.max(0.5, Math.min(1, (vw - 8) / d.width));
         d.svg.setAttribute('width', String(Math.round(d.width * zoom)));
         d.svg.setAttribute('height', String(Math.round(d.height * zoom)));
-        d.svg.setAttribute('aria-label', (this.o.label || t.headers[0] || 'Rows') + ' as an org chart');
+        d.svg.setAttribute('aria-label', (this.o.label || t.headers[0] || tx('Rows')) + tx(' as an org chart'));
         this.view.textContent = '';
         this.view.appendChild(h(doc, 'div', { cls: 'dt-canvas dt-tp-org' }, [d.svg]));
         const at = this.view.querySelector('[data-id="' + (this.active || '') + '"]') || this.view.querySelector('[data-id]');
@@ -342,13 +342,13 @@
         if (!this.q) { this.count.textContent = ''; return; }
         const words = searchWords(this.q);                  // as the grid's filter: every word in some cell of the row
         const n = this.mode === 'org' ? (this.hits ? this.hits.size : 0) : this.tree.rows.filter((r) => words.every((w) => r.texts.some((t) => t.toLowerCase().indexOf(w) >= 0))).length;
-        this.count.textContent = n + ' of ' + this.tree.rows.length + ' rows (filtered)';
+        this.count.textContent = n + tx(' of ') + this.tree.rows.length + tx(' rows (filtered)');
       }
       setMode(mode) {
         if (PANEL_MODES.indexOf(mode) < 0 || mode === this.mode) { return; }
         this.mode = mode;
         this.draw();
-        announce('Shown as ' + NAMES[mode].toLowerCase());
+        announce(tx('Shown as {x}', { x: NAMES[mode].toLowerCase() }));
         this.saveState();
       }
       filter(q) {

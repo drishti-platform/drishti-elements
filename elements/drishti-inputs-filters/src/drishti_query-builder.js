@@ -19,7 +19,7 @@
    ({field, op, value}) the host turns into a server filter; the builder never evaluates anything. */
 import { InputBase } from '../../drishti-inputs-core/src/drishti_index.js';
 import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
-import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The operators by field type, with their words. */
 export const QUERY_OPS = Object.freeze({ eq: '=', ne: '!=', gt: '>', ge: '>=', lt: '<', le: '<=', in: 'in', contains: 'contains' });
@@ -89,18 +89,18 @@ export class QueryBuilder extends InputBase {
    * @param {QueryBuilderOptions} options
    */
   constructor(host, options) {
-    super(host, Object.assign({ label: 'Filter', value: [] }, options), 'di-query');
+    super(host, Object.assign({ label: tx('Filter'), value: [] }, options), 'di-query');
     if (!this.o.fields || !this.o.fields.length) { throw new Error('a query builder needs fields'); }
     this.conds = this.o.value.map((c) => Object.assign({}, c));
     this.chips = this.el('ul', { cls: 'di-query-chips', attrs: { 'aria-label': this.o.label + ': conditions' } });
     const f = this.o.fields;
-    this.field = selectElement(this.doc, { label: 'Field', options: f.map((x) => [x.id, x.label || x.id]) });
+    this.field = selectElement(this.doc, { label: tx('Field'), options: f.map((x) => [x.id, x.label || x.id]) });
     this.field.addEventListener('change', () => this.fieldChanged());
-    this.op = selectElement(this.doc, { label: 'Operator', options: [] });
-    this.val = this.el('input', { cls: 'di-field', attrs: { type: 'text', 'aria-label': 'Value', placeholder: 'value' }, on: { keydown: (e) => this.valueKey(e) } });
-    this.add = this.el('button', { cls: 'di-btn', text: 'Add', attrs: { type: 'button' }, on: { click: () => this.addFromRow() } });
+    this.op = selectElement(this.doc, { label: tx('Operator'), options: [] });
+    this.val = this.el('input', { cls: 'di-field', attrs: { type: 'text', 'aria-label': tx('Value'), placeholder: 'value' }, on: { keydown: (e) => this.valueKey(e) } });
+    this.add = this.el('button', { cls: 'di-btn', text: tx('Add'), attrs: { type: 'button' }, on: { click: () => this.addFromRow() } });
     this.err = this.el('div', { cls: 'di-query-error', attrs: { role: 'alert' } });
-    host.append(this.el('div', { cls: 'di-query-label', text: this.o.label }), this.chips, this.el('div', { cls: 'di-query-row', attrs: { role: 'group', 'aria-label': 'Add a condition' } }, [this.field, this.op, this.val, this.add]), this.err);
+    host.append(this.el('div', { cls: 'di-query-label', text: this.o.label }), this.chips, this.el('div', { cls: 'di-query-row', attrs: { role: 'group', 'aria-label': tx('Add a condition') } }, [this.field, this.op, this.val, this.add]), this.err);
     this.fieldChanged();
     this.draw();
   }
@@ -138,7 +138,7 @@ export class QueryBuilder extends InputBase {
    * @param {number} i
    * @returns {void}
    */
-  remove(i) { const c = this.conds.splice(i, 1)[0]; if (c) { announce('Removed ' + queryText([c]), { document: this.doc }); this.changed(); } }
+  remove(i) { const c = this.conds.splice(i, 1)[0]; if (c) { announce(tx('Removed {x}', { x: queryText([c]) }), { document: this.doc }); this.changed(); } }
 
   /** @private */
   changed() { this.draw(); this.emit('change', { value: this.getValue(), text: this.getText() }); }
@@ -147,7 +147,7 @@ export class QueryBuilder extends InputBase {
   draw() {
     while (this.chips.firstChild) { this.chips.removeChild(this.chips.firstChild); }
     this.conds.forEach((c, i) => this.chips.appendChild(this.el('li', { cls: 'di-query-chip' }, [this.el('span', { text: queryText([c]) }),
-      this.el('button', { cls: 'di-query-x', text: '×', attrs: { type: 'button', 'aria-label': 'Remove ' + queryText([c]) }, on: { click: () => this.remove(i) } })])));
+      this.el('button', { cls: 'di-query-x', text: '×', attrs: { type: 'button', 'aria-label': tx('Remove {x}', { x: queryText([c]) }) }, on: { click: () => this.remove(i) } })])));
   }
 
   /**

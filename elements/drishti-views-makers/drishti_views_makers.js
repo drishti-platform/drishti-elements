@@ -725,7 +725,7 @@
   })();
   /* ---- src/drishti_makers-drill.js ---- */
   __m["src/drishti_makers-drill.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, tx = __i.tx;
     var formatCount = __lib("drishti-values").formatCount;
     var say = __lib("drishti-views-core").say;
     var __i = __lib("drishti-views-kinds"), tableView = __i.tableView, cellText = __i.cellText;
@@ -774,7 +774,7 @@
         const crumbs = [{ text: root, path: [] }].concat(trail.map((r, i) => ({ text: String((r && r.crumb) || cellText(list(r && r.cells)[0])), path: this.path.slice(0, i + 1) })));
         const ol = h(doc, 'ol', {}, crumbs.map((c, i) => h(doc, 'li', { attrs: { 'aria-current': i === crumbs.length - 1 ? 'location' : null } },
           [i === crumbs.length - 1 ? c.text : buttonEl(doc, { cls: 'dv-dr-crumb', text: c.text, attrs: { type: 'button' }, on: { click: () => this.go(c.path) } })])));
-        const upBtn = buttonEl(doc, { cls: 'dv-dr-up', attrs: { type: 'button', title: say(m, 'drillUpTitle'), 'aria-label': say(m, 'drillUpTitle'), hidden: depth ? null : '' }, on: { click: () => this.up() } }, [h(doc, 'b', { text: 'Esc' }), ' ' + say(m, 'drillUp')]);
+        const upBtn = buttonEl(doc, { cls: 'dv-dr-up', attrs: { type: 'button', title: say(m, 'drillUpTitle'), 'aria-label': say(m, 'drillUpTitle'), hidden: depth ? null : '' }, on: { click: () => this.up() } }, [h(doc, 'b', { text: tx('Esc') }), ' ' + say(m, 'drillUp')]);
         this.box.appendChild(h(doc, 'nav', { cls: 'dv-dr-crumbs', attrs: { 'aria-label': say(m, 'drillWhere', { title: this.panel.title || this.panel.id }) } }, [ol, upBtn]));
         const lv = depth ? levels[depth - 1] || {} : null;                                // the rows of a level are described by levels[depth - 1] (the top by columns)
         const heads = depth ? list(lv.columns) : list(d.columns), numeric = depth ? list(lv.numeric) : list(d.numeric);

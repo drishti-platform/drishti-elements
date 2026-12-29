@@ -13,6 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 /* The lineage DAG, a preset of the layered layout: stages left to right (by default sources → tables → models → reports; a host names
    its own), each node in its stage's column whatever its longest path, a shape and a colour per stage, status badges (ok, warn or stale,
    bad or failed, running) on the nodes, arrows the way the data flows. lineageOptions gives the graph's options; a host adds its hooks
@@ -53,7 +54,7 @@ export function lineageOptions(spec, more) {
   });
   const nodes = (spec.nodes || []).map((n) => Object.assign({}, n, { type: n.stage || n.type || stages[0] }));
   return Object.assign({
-    title: spec.title || 'Lineage',
+    title: spec.title || tx('Lineage'),
     data: { directed: true, nodes, edges: (spec.edges || []).map((e) => Object.assign({}, e)) },
     layout: 'layered',
     layoutOptions: { direction: 'LR', rank: (n) => { const k = stages.indexOf(n.type); return k >= 0 ? k : null; } },

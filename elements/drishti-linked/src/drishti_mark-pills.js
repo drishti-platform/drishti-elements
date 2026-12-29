@@ -18,7 +18,7 @@
    ("Stale 4 min", "Partial 200,000 of 1,412,330"); the glyph is aria-hidden, the word is the name, so colour is never alone. At most two pills sit
    beside the title, then "+N"; the past's pill is the "as of" tag. A partial answer on a row-listing panel also gets an inline note saying what it does
    not affect. A panel becoming stale or partial is announced once, politely. The page only draws what the answer says: no mark is inferred. */
-import { h, buttonEl, announce as kernelAnnounce } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, announce as kernelAnnounce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { nf } from './drishti_marks.js';
 
 /** The fixed order of the pills. */
@@ -83,7 +83,7 @@ export class MarkPills {
     o = o || {};
     this.doc = doc; this.title = o.title || ''; this.max = o.max || MAX_PILLS; this.now = o.now || (() => Date.now());
     this.say = o.announce || ((t) => kernelAnnounce(t, { politeness: 'polite', document: doc }));
-    this.el = h(doc, 'span', { cls: 'dl-marks', attrs: { role: 'group', 'aria-label': 'Panel marks', hidden: '' } });
+    this.el = h(doc, 'span', { cls: 'dl-marks', attrs: { role: 'group', 'aria-label': tx('Panel marks'), hidden: '' } });
     this.note = h(doc, 'div', { cls: 'dl-note', attrs: { hidden: '' } });
     this.pop = null; this.opener = null; this.keys = []; this._out = null;
     this._onKey = (e) => { if (e.key === 'Escape' && this.pop) { e.preventDefault(); e.stopPropagation(); this.close(true); } };
@@ -106,7 +106,7 @@ export class MarkPills {
     this.close(false);
     while (this.el.firstChild) { this.el.removeChild(this.el.firstChild); }
     shown.forEach((p) => this.el.appendChild(this.pill(p, [p])));
-    if (rest.length) { const more = buttonEl(doc, { cls: 'dl-pill dl-more', text: '+' + rest.length, attrs: { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': rest.length + ' more mark' + (rest.length > 1 ? 's' : '') + ': ' + rest.map((p) => p.text).join(', ') }, on: { click: () => this.open(more, rest) } }); this.el.appendChild(more); }
+    if (rest.length) { const more = buttonEl(doc, { cls: 'dl-pill dl-more', text: '+' + rest.length, attrs: { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': rest.length + tx(' more mark') + (rest.length > 1 ? 's' : '') + ': ' + rest.map((p) => p.text).join(', ') }, on: { click: () => this.open(more, rest) } }); this.el.appendChild(more); }
     this.el.hidden = !pills.length;
     const note = m.partial && o.rowListing ? pills.filter((p) => p.key === 'partial')[0] : null;
     while (this.note.firstChild) { this.note.removeChild(this.note.firstChild); }
@@ -147,7 +147,7 @@ export class MarkPills {
       p.why.forEach((w) => body.push(h(doc, 'p', { text: w })));
       if (p.fields.length) { body.push(h(doc, 'dl', {}, [].concat.apply([], p.fields.map((f) => [h(doc, 'dt', { text: f[0] }), h(doc, 'dd', { text: String(f[1]) })])))); }
     });
-    const close = buttonEl(doc, { cls: 'dl-close', text: 'Close', on: { click: () => this.close(true) } });
+    const close = buttonEl(doc, { cls: 'dl-close', text: tx('Close'), on: { click: () => this.close(true) } });
     const pop = h(doc, 'div', { cls: 'dl-pop', attrs: { role: 'dialog', id: id, tabindex: '-1', 'aria-label': (this.title ? this.title + ': ' : '') + list.map((p) => p.word).join(', ') } }, body.concat([close]));
     pop.addEventListener('keydown', (e) => { if (e.key === 'Tab') { e.preventDefault(); close.focus(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.close(true); } });
     this.pop = pop; this.opener = opener;

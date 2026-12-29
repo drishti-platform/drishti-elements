@@ -17,6 +17,7 @@
    asking the server a question when the person stops: the call is debounced, an answer to an older value is dropped, a failure is shown
    with its Retry (drishti-core's state kit). The control is native underneath (range inputs and buttons: the arrow keys, Home, End,
    PageUp and PageDown work, a screen reader names the value), and the answer is words in a live region, so nothing is only in a drawing. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase } from '../../drishti-inputs-core/src/drishti_index.js';
 import { showState } from '../../drishti-values/src/drishti_index.js';
 
@@ -60,7 +61,7 @@ export class WhatIf extends InputBase {
   /** @private one range input, or two */
   sliders(two) {
     const o = this.o;
-    const make = (i) => this.el('input', { cls: 'di-whatif-range', attrs: { type: 'range', min: String(o.min), max: String(o.max), step: String(o.step), 'aria-label': (o.label || 'Value') + (two ? (i === 0 ? ', low' : ', high') : ''),
+    const make = (i) => this.el('input', { cls: 'di-whatif-range', attrs: { type: 'range', min: String(o.min), max: String(o.max), step: String(o.step), 'aria-label': (o.label || tx('Value')) + (two ? (i === 0 ? tx(', low') : tx(', high')) : ''),
       id: i === 0 ? this.id : this.id + '-hi' } });
     this.inputs = [make(0)].concat(two ? [make(1)] : []);
     this.inputs.forEach((el, i) => {
@@ -117,7 +118,7 @@ export class WhatIf extends InputBase {
     }, (error) => {
       if (mine !== this.seq) { return; }
       this.host.removeAttribute('aria-busy');
-      showState(this.out, 'error', { text: (error && error.message) || String(error), compact: true, fix: { label: 'Retry', run: () => this.ask() } });
+      showState(this.out, 'error', { text: (error && error.message) || String(error), compact: true, fix: { label: tx('Retry'), run: () => this.ask() } });
       this.emit('error', { error: error });
     });
   }

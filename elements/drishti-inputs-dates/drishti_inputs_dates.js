@@ -38,7 +38,7 @@
   /* ---- src/drishti_calendar.js ---- */
   __m["src/drishti_calendar.js"] = (function () {
     var __i = __lib("drishti-values"), parseDate = __i.parseDate, isoDate = __i.isoDate, daysInMonth = __i.daysInMonth, today = __i.today;
-    var pad = __lib("drishti-kernel").pad;
+    var __i = __lib("drishti-kernel"), pad = __i.pad, tx = __i.tx;
     const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
     const CALENDAR_RULES = Object.freeze({
       US: [{ name: 'New Year\'s Day', fixed: '01-01', roll: 'nearest' }, { name: 'Martin Luther King Jr. Day', nth: 3, weekday: 1, month: 1 },
@@ -180,10 +180,10 @@
       throw new Error('there is no calendar ' + key + ' (bundled: ' + Object.keys(CALENDAR_RULES).join(', ') + '; or defineCalendar)');
     }
     const DATE_PRESETS = Object.freeze([
-      { id: 'today', label: 'Today' }, { id: 't-1', label: 'T-1' }, { id: 'wtd', label: 'Week to date' }, { id: 'mtd', label: 'Month to date' },
-      { id: 'qtd', label: 'Quarter to date' }, { id: 'ytd', label: 'Year to date' }, { id: 'last-5bd', label: 'Last 5 business days' },
-      { id: 'last-20bd', label: 'Last 20 business days' }, { id: 'prev-month', label: 'Previous month' }, { id: 'prev-quarter', label: 'Previous quarter' },
-      { id: 'prev-year', label: 'Previous year' }, { id: 'last-12m', label: 'Last 12 months' }]);
+      { id: 'today', get label() { return tx('Today'); } }, { id: 't-1', label: 'T-1' }, { id: 'wtd', get label() { return tx('Week to date'); } }, { id: 'mtd', get label() { return tx('Month to date'); } },
+      { id: 'qtd', get label() { return tx('Quarter to date'); } }, { id: 'ytd', get label() { return tx('Year to date'); } }, { id: 'last-5bd', get label() { return tx('Last 5 business days'); } },
+      { id: 'last-20bd', get label() { return tx('Last 20 business days'); } }, { id: 'prev-month', get label() { return tx('Previous month'); } }, { id: 'prev-quarter', get label() { return tx('Previous quarter'); } },
+      { id: 'prev-year', get label() { return tx('Previous year'); } }, { id: 'last-12m', get label() { return tx('Last 12 months'); } }]);
     function resolvePreset(id, o) {
       o = o || {};
       const cal = calendar(o.calendar), asOf = cal.onOrBefore(o.asOf || today()), b = parseDate(asOf);
@@ -251,7 +251,7 @@
   /* ---- src/drishti_date-picker.js ---- */
   __m["src/drishti_date-picker.js"] = (function () {
     var __i = __lib("drishti-values"), formatDate = __i.formatDate, isoDate = __i.isoDate, parseDate = __i.parseDate;
-    var announce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, tx = __i.tx;
     var __i = __m["src/drishti_calendar.js"], calendar = __i.calendar, monthGrid = __i.monthGrid, parseDateInput = __i.parseDateInput, shiftDate = __i.shiftDate;
     var provide = __lib("drishti-kernel").provide;
     var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, Popover = __i.Popover, uid = __i.uid;
@@ -336,7 +336,7 @@
               }
               if (day.iso === isoDate(new Date())) { cls += ' di-today'; }
               d.className = cls;
-              d.setAttribute('aria-label', formatDate(day.iso, 'EEEE d MMMM yyyy') + (hol ? ', ' + hol : '') + (why ? ', not available: ' + why : ''));
+              d.setAttribute('aria-label', formatDate(day.iso, 'EEEE d MMMM yyyy') + (hol ? ', ' + hol : '') + (why ? tx(', not available: ') + why : ''));
               cell.appendChild(d);
               row.appendChild(cell);
             });
@@ -375,7 +375,7 @@
         if (k === 'Enter' || k === ' ') {
           e.preventDefault();
           const why = this.refusal(this.focus);
-          if (why) { announce(formatDate(this.focus, 'd MMM yyyy') + ' is not available: ' + why); return; }
+          if (why) { announce(formatDate(this.focus, 'd MMM yyyy') + tx(' is not available: ') + why); return; }
           this.o.onPick(this.focus);
         }
       }
@@ -387,11 +387,11 @@
         this.cal = calendar(o.calendar);
         this.asOf = o.asOf || this.cal.onOrBefore(isoDate(new Date()));
         this.value = o.value ? isoDate(o.value) : null;
-        this.pop = new Popover(this.doc, { cls: 'di-date-pop', label: 'Choose a date', theme: host, onClose: () => { this.input.setAttribute('aria-expanded', 'false'); this.emit('close'); } });
+        this.pop = new Popover(this.doc, { cls: 'di-date-pop', label: tx('Choose a date'), theme: host, onClose: () => { this.input.setAttribute('aria-expanded', 'false'); this.emit('close'); } });
         const id = uid('date');
         this.input = this.el('input', { cls: 'di-field', attrs: { type: 'text', id: id, role: 'combobox', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', autocomplete: 'off',
-          spellcheck: 'false', 'aria-label': o.label || 'Date', placeholder: o.placeholder || 'T-1, ME or 6 Nov 2026', 'aria-required': o.required ? 'true' : null, 'aria-describedby': id + '-msg' } });
-        this.button = this.el('button', { cls: 'di-icon-btn', text: '▦', attrs: { type: 'button', 'aria-label': 'Open the calendar', tabindex: '-1' } });
+          spellcheck: 'false', 'aria-label': o.label || tx('Date'), placeholder: o.placeholder || 'T-1, ME or 6 Nov 2026', 'aria-required': o.required ? 'true' : null, 'aria-describedby': id + '-msg' } });
+        this.button = this.el('button', { cls: 'di-icon-btn', text: '▦', attrs: { type: 'button', 'aria-label': tx('Open the calendar'), tabindex: '-1' } });
         this.msg = this.el('div', { cls: 'di-msg', attrs: { id: id + '-msg', 'aria-live': 'polite' } });
         host.append(this.el('div', { cls: 'di-control' }, [this.input, this.button]), this.msg);
         this.input.addEventListener('keydown', (e) => {
@@ -416,13 +416,13 @@
       commitText() {
         const text = this.input.value.trim();
         if (!text) {
-          if (this.o.required) { this.fail(text, 'A date is required'); return; }
+          if (this.o.required) { this.fail(text, tx('A date is required')); return; }
           if (this.value !== null) { this.setValue(null, true); }
           this.clearMsg();
           return;
         }
         const d = parseDateInput(text, { asOf: this.asOf, calendar: this.cal });
-        if (!d) { this.fail(text, 'Not a date: write 2026-11-06, 6 Nov 2026, T-1 or ME'); return; }
+        if (!d) { this.fail(text, tx('Not a date: write 2026-11-06, 6 Nov 2026, T-1 or ME')); return; }
         const why = this.refusal(d);
         if (why) { this.fail(text, formatDate(d, this.o.format) + ' cannot be picked: ' + why); return; }
         this.clearMsg();
@@ -442,13 +442,13 @@
         box.appendChild(this.view.el);
         if (this.o.shortcuts) {
           const cuts = [['T', 'Business date', this.asOf], ['T-1', 'T-1', this.cal.tMinus(this.asOf, 1)], ['ME', 'Month-end', this.cal.previousMonthEnd(this.asOf)]];
-          const row = this.el('div', { cls: 'di-shortcuts', attrs: { role: 'group', 'aria-label': 'Shortcuts' } });
+          const row = this.el('div', { cls: 'di-shortcuts', attrs: { role: 'group', 'aria-label': tx('Shortcuts') } });
           cuts.forEach(([key, label, d]) => {
             const why = this.refusal(d);
             row.appendChild(this.el('button', { cls: 'di-chip-btn', text: label, attrs: { type: 'button', title: formatDate(d, this.o.format), 'aria-label': label + ': ' + formatDate(d, this.o.format), disabled: why ? true : null },
               data: { shortcut: key }, on: { click: () => { this.clearMsg(); this.setValue(d, true); this.pop.close(true); } } }));
           });
-          row.appendChild(this.el('span', { cls: 'di-cal-name', text: this.cal.name === 'weekends' ? 'Weekends only' : this.cal.name + ' calendar' }));
+          row.appendChild(this.el('span', { cls: 'di-cal-name', text: this.cal.name === 'weekends' ? tx('Weekends only') : this.cal.name + tx(' calendar') }));
           box.appendChild(row);
         }
         this.pop.open(this.input.closest('.di-control'), box, { focus: false });
@@ -463,7 +463,7 @@
         const changed = d !== this.value;
         this.value = d;
         this.show();
-        if (changed && emit) { this.emit('change', { value: d }); announce(d ? 'Date ' + formatDate(d, 'EEEE d MMMM yyyy') : 'Date cleared'); }
+        if (changed && emit) { this.emit('change', { value: d }); announce(d ? tx('Date ') + formatDate(d, 'EEEE d MMMM yyyy') : tx('Date cleared')); }
       }
       validate() { this.commitText(); return !this.input.hasAttribute('aria-invalid'); }
       focus() { this.input.focus(); }
@@ -474,7 +474,7 @@
   /* ---- src/drishti_date-range.js ---- */
   __m["src/drishti_date-range.js"] = (function () {
     var __i = __lib("drishti-values"), formatDate = __i.formatDate, formatDateRange = __i.formatDateRange, isoDate = __i.isoDate;
-    var announce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, tx = __i.tx;
     var __i = __m["src/drishti_calendar.js"], calendar = __i.calendar, DATE_PRESETS = __i.DATE_PRESETS, resolvePreset = __i.resolvePreset, parseDateInput = __i.parseDateInput;
     var CalendarView = __m["src/drishti_date-picker.js"].CalendarView;
     var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, Popover = __i.Popover;
@@ -485,8 +485,8 @@
         this.cal = calendar(o.calendar);
         this.asOf = o.asOf || this.cal.onOrBefore(isoDate(new Date()));
         this.value = { from: null, to: null, preset: null };
-        this.pop = new Popover(this.doc, { cls: 'di-range-pop', label: o.label || 'Choose a date range', theme: host, onClose: () => { this.button.setAttribute('aria-expanded', 'false'); this.emit('close'); } });
-        this.button = this.el('button', { cls: 'di-field di-range-btn', attrs: { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': (o.label || 'Date range') } },
+        this.pop = new Popover(this.doc, { cls: 'di-range-pop', label: o.label || tx('Choose a date range'), theme: host, onClose: () => { this.button.setAttribute('aria-expanded', 'false'); this.emit('close'); } });
+        this.button = this.el('button', { cls: 'di-field di-range-btn', attrs: { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-label': (o.label || tx('Date range')) } },
           [this.el('span', { cls: 'di-range-text' }), this.el('span', { cls: 'di-caret', text: '▾', attrs: { 'aria-hidden': 'true' } })]);
         host.appendChild(this.button);
         this.button.addEventListener('click', () => (this.pop.isOpen() ? this.pop.close(true) : this.open()));
@@ -530,7 +530,7 @@
       open() {
         const draft = this.draft = Object.assign({}, this.value, { hover: null });
         const box = this.el('div', { cls: 'di-range-box' });
-        const side = this.el('div', { cls: 'di-presets', attrs: { role: 'listbox', 'aria-label': 'Presets' } });
+        const side = this.el('div', { cls: 'di-presets', attrs: { role: 'listbox', 'aria-label': tx('Presets') } });
         this.presets().forEach((p) => {
           const r = this.presetRange(p.id);
           side.appendChild(this.el('button', { cls: 'di-preset' + (draft.preset === p.id ? ' on' : ''), attrs: { type: 'button', role: 'option', 'aria-selected': String(draft.preset === p.id),
@@ -552,9 +552,9 @@
           } });
         this.msg = this.el('div', { cls: 'di-msg', attrs: { 'aria-live': 'polite' } });
         const foot = this.el('div', { cls: 'di-range-foot' }, [this.msg, this.el('span', { cls: 'di-sp' }),
-          this.el('button', { cls: 'di-btn', text: 'Clear', attrs: { type: 'button' }, data: { act: 'clear' }, on: { click: () => { Object.assign(draft, { from: null, to: null, preset: null }); this.redraw(); } } }),
-          this.el('button', { cls: 'di-btn', text: 'Cancel', attrs: { type: 'button' }, data: { act: 'cancel' }, on: { click: () => this.pop.close(true) } }),
-          this.el('button', { cls: 'di-btn di-primary', text: 'Apply', attrs: { type: 'button' }, data: { act: 'apply' }, on: { click: () => this.apply() } })]);
+          this.el('button', { cls: 'di-btn', text: tx('Clear'), attrs: { type: 'button' }, data: { act: 'clear' }, on: { click: () => { Object.assign(draft, { from: null, to: null, preset: null }); this.redraw(); } } }),
+          this.el('button', { cls: 'di-btn', text: tx('Cancel'), attrs: { type: 'button' }, data: { act: 'cancel' }, on: { click: () => this.pop.close(true) } }),
+          this.el('button', { cls: 'di-btn di-primary', text: tx('Apply'), attrs: { type: 'button' }, data: { act: 'apply' }, on: { click: () => this.apply() } })]);
         main.append(this.el('div', { cls: 'di-range-ends' }, [this.fromIn.wrap, this.el('span', { text: '→', attrs: { 'aria-hidden': 'true' } }), this.toIn.wrap]), this.view.el, foot);
         if (this.presets().length) { box.appendChild(side); }
         box.appendChild(main);
@@ -569,7 +569,7 @@
           const t = input.value.trim();
           if (!t) { this.draft[which] = null; this.draft.preset = null; this.redraw(); return; }
           const d = parseDateInput(t, { asOf: this.asOf, calendar: this.cal });
-          if (!d) { input.setAttribute('aria-invalid', 'true'); this.say('Not a date: write 2026-11-06, 6 Nov 2026, T-5 or ME'); return; }
+          if (!d) { input.setAttribute('aria-invalid', 'true'); this.say(tx('Not a date: write 2026-11-06, 6 Nov 2026, T-5 or ME')); return; }
           input.removeAttribute('aria-invalid');
           this.draft[which] = d;
           this.draft.preset = null;
@@ -586,7 +586,7 @@
         if (this.fromIn) { this.fromIn.input.value = d.from ? formatDate(d.from, 'd MMM yyyy') : ''; this.toIn.input.value = d.to ? formatDate(d.to, 'd MMM yyyy') : ''; }
         Array.prototype.forEach.call(this.pop.el ? this.pop.el.querySelectorAll('.di-preset') : [], (b) => { const on = b.dataset.preset === d.preset; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
         if (this.view) { if (d.from && !keepFocus) { this.view.focus = d.from; } this.view.render(); if (keepFocus) { this.view.focusDay(); } }
-        this.say(d.from && !d.to ? 'Now pick the end' : d.from && d.to ? formatDateRange(d.from, d.to) + ' · ' + (this.cal.businessDaysBetween(d.from, d.to) + (this.cal.isBusinessDay(d.from) ? 1 : 0)) + ' business days' : '');
+        this.say(d.from && !d.to ? tx('Now pick the end') : d.from && d.to ? formatDateRange(d.from, d.to) + ' · ' + (this.cal.businessDaysBetween(d.from, d.to) + (this.cal.isBusinessDay(d.from) ? 1 : 0)) + ' business days' : '');
       }
       say(t) { if (this.msg) { this.msg.textContent = t; } }
       apply() {
@@ -609,7 +609,7 @@
         const changed = next.from !== this.value.from || next.to !== this.value.to || next.preset !== this.value.preset;
         this.value = next;
         this.show();
-        if (changed && emit) { this.emit('change', this.getValue()); announce('Date range ' + this.text()); }
+        if (changed && emit) { this.emit('change', this.getValue()); announce(tx('Date range {x}', { x: this.text() })); }
       }
       setAsOf(asOf) { this.asOf = isoDate(asOf); if (this.value.preset) { this.setValue({ preset: this.value.preset }, true); } }
     }
@@ -617,7 +617,7 @@
   })();
   /* ---- src/drishti_time-picker.js ---- */
   __m["src/drishti_time-picker.js"] = (function () {
-    var __i = __lib("drishti-kernel"), announce = __i.announce, pad = __i.pad;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, pad = __i.pad, tx = __i.tx;
     var isoDate = __lib("drishti-values").isoDate;
     var __i = __lib("drishti-inputs-core"), InputBase = __i.InputBase, Listbox = __i.Listbox, Popover = __i.Popover, uid = __i.uid;
     var DatePicker = __m["src/drishti_date-picker.js"].DatePicker;
@@ -654,11 +654,11 @@
         const o = this.o = Object.assign({ step: 15 }, this.o);
         this.value = parseTime(o.value) || null;
         const id = uid('time');
-        this.list = new Listbox(this.doc, { label: (o.label || 'Time') + ': times', onPick: (it) => { this.clearMsg(); this.setValue(it.value, true); this.pop.close(); this.input.focus(); } });
+        this.list = new Listbox(this.doc, { label: (o.label || tx('Time')) + tx(': times'), onPick: (it) => { this.clearMsg(); this.setValue(it.value, true); this.pop.close(); this.input.focus(); } });
         this.pop = new Popover(this.doc, { cls: 'di-time-pop', role: 'presentation', theme: host, onClose: () => { this.input.setAttribute('aria-expanded', 'false'); this.input.removeAttribute('aria-activedescendant'); } });
         this.input = this.el('input', { cls: 'di-field di-time-field', attrs: { type: 'text', id: id, role: 'combobox', 'aria-expanded': 'false', 'aria-autocomplete': 'list', autocomplete: 'off',
-          spellcheck: 'false', inputmode: 'numeric', 'aria-label': o.label || 'Time', placeholder: o.placeholder || '14:05 or 2pm', 'aria-required': o.required ? 'true' : null, 'aria-describedby': id + '-msg' } });
-        this.button = this.el('button', { cls: 'di-icon-btn', text: '◷', attrs: { type: 'button', 'aria-label': 'Choose a time', tabindex: '-1' } });
+          spellcheck: 'false', inputmode: 'numeric', 'aria-label': o.label || tx('Time'), placeholder: o.placeholder || '14:05 or 2pm', 'aria-required': o.required ? 'true' : null, 'aria-describedby': id + '-msg' } });
+        this.button = this.el('button', { cls: 'di-icon-btn', text: '◷', attrs: { type: 'button', 'aria-label': tx('Choose a time'), tabindex: '-1' } });
         this.msg = this.el('div', { cls: 'di-msg', attrs: { id: id + '-msg', 'aria-live': 'polite' } });
         this.control = this.el('div', { cls: 'di-control' }, [this.input, this.button]);
         host.append(this.control, this.msg);
@@ -676,9 +676,9 @@
       show(asText) { const t = this.value || ''; if (!asText) { this.input.value = t; } return t; }
       commitText() {
         const text = this.input.value.trim();
-        if (!text) { if (this.o.required) { this.fail(text, 'A time is required'); return; } this.clearMsg(); if (this.value !== null) { this.setValue(null, true); } return; }
+        if (!text) { if (this.o.required) { this.fail(text, tx('A time is required')); return; } this.clearMsg(); if (this.value !== null) { this.setValue(null, true); } return; }
         const t = parseTime(text);
-        if (!t) { this.fail(text, 'Not a time: write 14:05, 1405 or 2pm'); return; }
+        if (!t) { this.fail(text, tx('Not a time: write 14:05, 1405 or 2pm')); return; }
         if ((this.o.min && t < this.o.min) || (this.o.max && t > this.o.max)) { this.fail(text, t + ' is outside ' + (this.o.min || '00:00') + '–' + (this.o.max || '23:59')); return; }
         this.clearMsg();
         this.setValue(t, true);
@@ -703,7 +703,7 @@
         const changed = t !== this.value;
         this.value = t;
         this.show();
-        if (changed && emit) { this.emit('change', { value: t }); announce(t ? 'Time ' + t : 'Time cleared'); }
+        if (changed && emit) { this.emit('change', { value: t }); announce(t ? tx('Time ') + t : tx('Time cleared')); }
       }
       validate() { this.commitText(); return !this.input.hasAttribute('aria-invalid'); }
       focus() { this.input.focus(); }
@@ -716,7 +716,7 @@
         this.value = parseDateTime(o.value) || null;
         const L = o.label || 'Date and time', d = this.value ? this.value.slice(0, 10) : null, t = this.value ? this.value.slice(11) : null;
         const dh = this.el('div', { cls: 'di-datetime-date' }), th = this.el('div', { cls: 'di-datetime-time' });
-        this.zone = this.el('span', { cls: 'di-zone', text: o.timeZone || '', attrs: { title: 'Time zone' } });
+        this.zone = this.el('span', { cls: 'di-zone', text: o.timeZone || '', attrs: { title: tx('Time zone') } });
         this.zone.hidden = !o.timeZone;
         host.appendChild(this.el('div', { cls: 'di-datetime-row', attrs: { role: 'group', 'aria-label': L } }, [dh, th, this.zone]));
         this.date = new DatePicker(dh, { value: d, label: L + ': date', calendar: o.calendar, businessOnly: o.businessOnly, shortcuts: false, required: o.required,

@@ -18,7 +18,7 @@
    Five tabs: Messages (time, direction, scope, topic, kind, seq, latency and what happened; a filter by topic pattern or words; pause),
    Subscriptions, Connection (the state timeline and the figures), Queue (what waits, since when) and Why. Keys: / filters, Space pauses,
    Enter opens the message under focus, Escape closes. Text only: nothing received is put into the page as HTML. */
-import { h, rovingTabindex, load, openDrawer, isPattern, provide } from '../../drishti-kernel/src/drishti_index.js';
+import { h, rovingTabindex, load, openDrawer, isPattern, provide, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { renderExplain } from '../../drishti-visual/src/drishti_index.js';
 import { matches, safeMatch } from '../../drishti-events-core/src/drishti_index.js';
 
@@ -158,18 +158,18 @@ export class Inspector {
     const d = this.doc;
     this.el.classList.add('drishti-events-inspector');
     this.el.setAttribute('role', 'region');
-    this.el.setAttribute('aria-label', 'Events inspector');
+    this.el.setAttribute('aria-label', tx('Events inspector'));
     const bar = h(d, 'div', { cls: 'dei-bar' });
-    this.tabs = h(d, 'div', { cls: 'dei-tabs', attrs: { role: 'tablist', 'aria-label': 'Inspector views' } });
+    this.tabs = h(d, 'div', { cls: 'dei-tabs', attrs: { role: 'tablist', 'aria-label': tx('Inspector views') } });
     INSPECTOR_TABS.forEach((t) => {
       this.tabs.appendChild(h(d, 'button', { cls: 'dei-tab', text: TAB_TITLES[t], attrs: { type: 'button', role: 'tab', id: 'dei-tab-' + t, 'aria-controls': 'dei-pane-' + t,
         'aria-selected': t === this.tab ? 'true' : 'false', 'data-tab': t }, on: { click: () => this.show(t) } }));
     });
     this.roving = rovingTabindex(this.tabs, { selector: '[role="tab"]' });
-    this.find = h(d, 'input', { cls: 'dei-filter', attrs: { type: 'search', placeholder: 'Filter: a topic pattern (prices.>) or words', 'aria-label': 'Filter the messages' },
+    this.find = h(d, 'input', { cls: 'dei-filter', attrs: { type: 'search', placeholder: tx('Filter: a topic pattern (prices.>) or words'), 'aria-label': tx('Filter the messages') },
       on: { input: () => { this.filter.text = this.find.value; this.refresh(); } } });
-    this.pause = h(d, 'button', { cls: 'dei-pause', text: 'Pause', attrs: { type: 'button', 'aria-pressed': 'false' }, on: { click: () => this.togglePause() } });
-    const close = h(d, 'button', { cls: 'dei-close', text: 'Close', attrs: { type: 'button', 'aria-label': 'Close the events inspector' }, on: { click: () => this.close() } });
+    this.pause = h(d, 'button', { cls: 'dei-pause', text: tx('Pause'), attrs: { type: 'button', 'aria-pressed': 'false' }, on: { click: () => this.togglePause() } });
+    const close = h(d, 'button', { cls: 'dei-close', text: tx('Close'), attrs: { type: 'button', 'aria-label': tx('Close the events inspector') }, on: { click: () => this.close() } });
     this.status = h(d, 'span', { cls: 'dei-status', attrs: { 'aria-live': 'polite' } });
     bar.append(this.tabs, this.find, this.pause, this.status, close);
     this.panes = {};
@@ -180,7 +180,7 @@ export class Inspector {
       this.panes[t] = p;
       body.appendChild(p);
     });
-    this.detail = h(d, 'pre', { cls: 'dei-detail', attrs: { 'aria-label': 'The message' } });
+    this.detail = h(d, 'pre', { cls: 'dei-detail', attrs: { 'aria-label': tx('The message') } });
     this.detail.hidden = true;
     this.panes.messages.appendChild(this.detail);
     this.buildWhy();
@@ -192,16 +192,16 @@ export class Inspector {
   /** @private the Why tab: a topic, an optional key, Explain */
   buildWhy() {
     const d = this.doc, p = this.panes.why;
-    const topic = h(d, 'input', { cls: 'dei-why-topic', attrs: { type: 'text', placeholder: 'prices.fx.USDCAD', 'aria-label': 'Topic' } });
-    const key = h(d, 'input', { cls: 'dei-why-key', attrs: { type: 'text', placeholder: 'key (optional)', 'aria-label': 'Key' } });
+    const topic = h(d, 'input', { cls: 'dei-why-topic', attrs: { type: 'text', placeholder: 'prices.fx.USDCAD', 'aria-label': tx('Topic') } });
+    const key = h(d, 'input', { cls: 'dei-why-key', attrs: { type: 'text', placeholder: tx('key (optional)'), 'aria-label': tx('Key') } });
     const out = h(d, 'div', { cls: 'dei-why-answer' });
     const ask = () => {
-      if (!topic.value.trim()) { out.textContent = 'Name a topic first.'; return; }
+      if (!topic.value.trim()) { out.textContent = tx('Name a topic first.'); return; }
       const r = this.events.explain({ topic: topic.value.trim(), key: key.value.trim() || undefined });
       renderExplain(out, { row: 0, col: 0, loading: false, result: r, error: null }, 'card', { prefix: 'dg' });
       out.setAttribute('data-failed', r.failed ? r.failed.label : '');
     };
-    const go = h(d, 'button', { cls: 'dei-why-go', text: 'Explain', attrs: { type: 'button' }, on: { click: ask } });
+    const go = h(d, 'button', { cls: 'dei-why-go', text: tx('Explain'), attrs: { type: 'button' }, on: { click: ask } });
     topic.addEventListener('keydown', (e) => { if (e.key === 'Enter') { ask(); } });
     p.append(h(d, 'div', { cls: 'dei-why-form' }, [topic, key, go]), out);
     this.why = { topic: topic, key: key, out: out, ask: ask };
@@ -246,12 +246,12 @@ export class Inspector {
     if (t === 'messages') {
       this.rows = messageRows(ev, this.filter);
       this.gridIn('messages', this.rows);
-      this.status.textContent = (this.paused ? 'Paused: ' : '') + this.rows.length + ' messages';
+      this.status.textContent = (this.paused ? tx('Paused: ') : '') + this.rows.length + tx(' messages');
     } else if (t === 'subscriptions') { this.gridIn('subscriptions', subscriptionRows(ev)); this.status.textContent = ''; }
     else if (t === 'queue') {
       const rows = queueRows(ev);
       this.gridIn('queue', rows);
-      this.status.textContent = rows.length ? rows.length + ' waiting' : 'Nothing waits';
+      this.status.textContent = rows.length ? rows.length + ' waiting' : tx('Nothing waits');
     } else if (t === 'connection') { this.drawConnection(); this.status.textContent = ''; }
   }
 
@@ -261,7 +261,7 @@ export class Inspector {
     while (p.firstChild) { p.removeChild(p.firstChild); }
     const dl = h(d, 'dl', { cls: 'dei-figures' });
     v.figures.forEach((f) => { dl.append(h(d, 'dt', { text: f.label }), h(d, 'dd', { text: f.value })); });
-    const ol = h(d, 'ol', { cls: 'dei-timeline', attrs: { 'aria-label': 'The connection\'s states, newest last' } });
+    const ol = h(d, 'ol', { cls: 'dei-timeline', attrs: { 'aria-label': tx('The connection\'s states, newest last') } });
     v.states.slice(-50).forEach((s) => ol.appendChild(h(d, 'li', { text: s.time + '  ' + s.state + (s.reason ? ': ' + s.reason : '') })));
     p.append(dl, ol);
   }
@@ -285,7 +285,7 @@ export class Inspector {
   /** @private pause and resume (the list stops moving; nothing is lost) */
   togglePause() {
     this.paused = !this.paused;
-    this.pause.textContent = this.paused ? 'Resume' : 'Pause';
+    this.pause.textContent = this.paused ? tx('Resume') : tx('Pause');
     this.pause.setAttribute('aria-pressed', this.paused ? 'true' : 'false');
     this.refresh();
   }
@@ -334,7 +334,7 @@ export function openInspector(events, el, o) {
     opts.gridLib = opts.gridLib || grid;
     if (el) { return new Inspector(el, events, opts); }
     const doc = (typeof document !== 'undefined' && document) || null;
-    const drawer = h(doc, 'aside', { cls: 'dei-drawer', attrs: { 'aria-label': 'Events inspector' } });
+    const drawer = h(doc, 'aside', { cls: 'dei-drawer', attrs: { 'aria-label': tx('Events inspector') } });
     doc.body.appendChild(drawer);
     let closeDrawer = null;
     const ins = new Inspector(drawer, events, Object.assign({}, opts, { onClose: () => { if (closeDrawer) { closeDrawer(); } drawer.remove(); } }));
@@ -348,7 +348,7 @@ export function openInspector(events, el, o) {
  * @param {Object} events
  * @returns {{id: string, title: string, run: function(): Promise<Inspector>}}
  */
-export function inspectorCommand(events) { return { id: 'events.inspect', title: 'Open the events inspector', run: () => openInspector(events) }; }
+export function inspectorCommand(events) { return { id: 'events.inspect', title: tx('Open the events inspector'), run: () => openInspector(events) }; }
 
 /* The registry: the painter and the shell ask for this part by its name, whatever library holds it. */
 provide('events.part', 'inspector', 'drishti-events-inspector');

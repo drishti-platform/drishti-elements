@@ -18,6 +18,7 @@
    grammar's functions with their signatures, field paths of a sample document after "$." and "@."), the light check of a document
    (unknown keys, missing required keys, options its kind does not take, values outside an enum, a whole number, a tab), and the help
    of the key under the cursor. The YamlPane hands these to drishti-inputs' CodeEditor as its completion and lint hooks. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { parseYamlTree, yamlContext, yamlChain, yamlGet } from './drishti_yaml-read.js';
 
 /** The keys every object of a kind-switched schema has before its kind's options (Rachana's panels). */
@@ -315,7 +316,7 @@ export function yamlCheck(schema, text, validKinds) {
     if (key === 'body') { req = req.filter((r) => r !== 'id'); }
     req.forEach((r) => { if (!present[r]) { add(node, 1, (label || 'the document') + ' needs "' + r + '"' + (kind && schema.byKind[kind].required.indexOf(r) >= 0 ? ' (' + kind + ' panels)' : '')); } });
   }
-  (tree.tabs || []).forEach((n) => out.push({ line: n + 1, from: 0, to: 1, severity: 'error', message: 'line ' + (n + 1) + ' is indented with a tab: YAML allows only spaces' }));
+  (tree.tabs || []).forEach((n) => out.push({ line: n + 1, from: 0, to: 1, severity: 'error', message: tx('line {x} is indented with a tab: YAML allows only spaces', { x: (n + 1) }) }));
   visit(tree, schema.raw, '', '');
   return out;
 }

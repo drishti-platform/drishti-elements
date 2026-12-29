@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_inputs-dom.js ---- */
   __m["src/drishti_inputs-dom.js"] = (function () {
-    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, h = __i.h, placeUnder = __i.placeUnder;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, h = __i.h, placeUnder = __i.placeUnder, tx = __i.tx;
     var __i = __lib("drishti-values"), stateBlock = __i.stateBlock, searchWords = __i.searchWords;
     let seq = 0;
     function uid(prefix) { return 'di-' + prefix + '-' + (++seq); }
@@ -112,7 +112,7 @@
         this.doc = doc;
         this.o = Object.assign({ cap: 300 }, o);
         this.id = uid('lb');
-        this.el = h(doc, 'div', { cls: 'di-listbox', attrs: { role: 'listbox', id: this.id, 'aria-label': this.o.label || 'Options', 'aria-multiselectable': this.o.multiple ? 'true' : null } });
+        this.el = h(doc, 'div', { cls: 'di-listbox', attrs: { role: 'listbox', id: this.id, 'aria-label': this.o.label || tx('Options'), 'aria-multiselectable': this.o.multiple ? 'true' : null } });
         this.items = [];
         this.active = -1;
         this.selected = () => false;
@@ -143,8 +143,8 @@
           el.appendChild(opt);
         });
         const more = (o.more || 0) + Math.max(0, items.length - this.items.length);
-        if (!items.length) { el.appendChild(stateBlock(this.doc, 'empty', { text: o.empty || 'Nothing matches', compact: true, role: 'presentation' })); }
-        if (more > 0) { el.appendChild(h(this.doc, 'div', { cls: 'di-more', text: more + ' more: refine the search', attrs: { role: 'presentation' } })); }
+        if (!items.length) { el.appendChild(stateBlock(this.doc, 'empty', { text: o.empty || tx('Nothing matches'), compact: true, role: 'presentation' })); }
+        if (more > 0) { el.appendChild(h(this.doc, 'div', { cls: 'di-more', text: more + tx(' more: refine the search'), attrs: { role: 'presentation' } })); }
         if (this.active >= this.items.length) { this.active = this.items.length - 1; }
       }
       setActive(i, owner) {
@@ -280,7 +280,7 @@
   })();
   /* ---- src/drishti_combobox.js ---- */
   __m["src/drishti_combobox.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, tx = __i.tx;
     var __i = __m["src/drishti_inputs-dom.js"], InputBase = __i.InputBase, Listbox = __i.Listbox, Popover = __i.Popover, normalizeOptions = __i.normalizeOptions, searchOptions = __i.searchOptions, uid = __i.uid;
     class TypeAhead {
       constructor(o) {
@@ -326,7 +326,7 @@
         super(host, options, 'di-combobox');
         const o = this.o;
         this.value = o.value ? { value: o.value.value, label: String(o.value.label !== undefined ? o.value.label : o.value.value) } : null;
-        this.list = new Listbox(this.doc, { label: o.label || 'Suggestions', render: o.renderOption, onPick: (it) => this.pick(it) });
+        this.list = new Listbox(this.doc, { label: o.label || tx('Suggestions'), render: o.renderOption, onPick: (it) => this.pick(it) });
         this.pop = new Popover(this.doc, { cls: 'di-combo-pop', role: 'presentation', theme: host, onClose: () => { this.input.setAttribute('aria-expanded', 'false'); this.input.removeAttribute('aria-activedescendant'); this.input.removeAttribute('aria-controls'); } });
         this.status = this.el('div', { cls: 'di-combo-status', attrs: { role: 'status', 'aria-live': 'polite' } });
         this.panel = this.el('div', { cls: 'di-combo-panel' }, [this.list.el, this.status]);
@@ -335,13 +335,13 @@
           const a = { role: 'combobox', 'aria-expanded': 'false', 'aria-autocomplete': 'list', autocomplete: 'off', spellcheck: 'false' };
           Object.keys(a).forEach((k) => this.input.setAttribute(k, a[k]));
           if (!this.input.id) { this.input.id = uid('combo'); }
-          if (!this.input.getAttribute('aria-label') && !(this.input.labels && this.input.labels.length)) { this.input.setAttribute('aria-label', o.label || 'Search'); }
+          if (!this.input.getAttribute('aria-label') && !(this.input.labels && this.input.labels.length)) { this.input.setAttribute('aria-label', o.label || tx('Search')); }
           this.input.removeAttribute('aria-controls');
           this.control = this.input;
           if (!host.contains(this.input)) { this.input.insertAdjacentElement('beforebegin', host); host.appendChild(this.input); }
         } else {
           this.input = this.el('input', { cls: 'di-field', attrs: { type: 'text', role: 'combobox', 'aria-expanded': 'false', 'aria-autocomplete': 'list',
-            'aria-label': o.label || 'Search', placeholder: o.placeholder || 'Type to search', autocomplete: 'off', spellcheck: 'false', id: uid('combo') } });
+            'aria-label': o.label || tx('Search'), placeholder: o.placeholder || tx('Type to search'), autocomplete: 'off', spellcheck: 'false', id: uid('combo') } });
           this.control = this.el('div', { cls: 'di-control' }, [this.input]);
           host.appendChild(this.control);
         }
@@ -357,9 +357,9 @@
       close() { this.ta.cancel(); this.pop.close(); }
       result(r) {
         if (this.doc.activeElement !== this.input) { return; }
-        if (r.loading) { this.status.textContent = 'Searching…'; this.host.classList.add('di-busy'); this.openPanel(); return; }
+        if (r.loading) { this.status.textContent = tx('Searching…'); this.host.classList.add('di-busy'); this.openPanel(); return; }
         this.host.classList.remove('di-busy');
-        if (r.error) { this.status.textContent = 'The search failed: ' + r.error.message; this.list.render([], () => false, { empty: ' ' }); this.emit('error', { error: r.error }); this.openPanel(); return; }
+        if (r.error) { this.status.textContent = tx('The search failed: {error}', { error: r.error.message }); this.list.render([], () => false, { empty: ' ' }); this.emit('error', { error: r.error }); this.openPanel(); return; }
         if (r.short) { this.pop.close(); this.status.textContent = ''; return; }
         this.list.render(r.options, (it) => !!this.value && it.value === this.value.value, { empty: r.query ? 'Nothing matches "' + r.query + '"' : 'Nothing to pick' });
         this.list.setActive(r.options.length ? 0 : -1, this.input);
@@ -406,7 +406,7 @@
   })();
   /* ---- src/drishti_field-picker.js ---- */
   __m["src/drishti_field-picker.js"] = (function () {
-    var __i = __lib("drishti-kernel"), announce = __i.announce, h = __i.h;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, h = __i.h, tx = __i.tx;
     var __i = __lib("drishti-values"), stateBlock = __i.stateBlock, searchWords = __i.searchWords;
     var __i = __m["src/drishti_inputs-dom.js"], Popover = __i.Popover, uid = __i.uid;
     class FieldPicker {
@@ -414,7 +414,7 @@
         this.doc = doc;
         this.o = Object.assign({}, o);
         this.id = uid('fp');
-        this.pop = new Popover(doc, { cls: 'di-field-picker', label: this.o.label || 'Fields', theme: this.o.theme, onClose: () => { if (this.o.onClose) { this.o.onClose(); } } });
+        this.pop = new Popover(doc, { cls: 'di-field-picker', label: this.o.label || tx('Fields'), theme: this.o.theme, onClose: () => { if (this.o.onClose) { this.o.onClose(); } } });
         this.query = '';
         this.active = null;
         this.opened = new Set();
@@ -432,10 +432,10 @@
           if (g.collapsed) { this.closedGroups.add(g.id); }
           g.items.forEach((it) => { if (it.open) { this.opened.add(it.id); } });
         });
-        this.search = h2(doc, 'input', { cls: 'di-field di-search', type: 'search', placeholder: 'Search fields…', 'aria-label': 'Search fields', 'aria-controls': this.id, autocomplete: 'off' });
-        this.list = h2(doc, 'div', { cls: 'di-fp-list', role: 'tree', id: this.id, 'aria-label': this.o.label || 'Fields' });
-        const head = h2(doc, 'div', { cls: 'di-fp-head' }, [h2(doc, 'b', { text: this.o.title || 'Fields' }), this.o.hint ? h2(doc, 'span', { cls: 'di-fp-hint', text: this.o.hint }) : null]);
-        const foot = h2(doc, 'div', { cls: 'di-fp-foot' }, [h2(doc, 'span', { cls: 'di-fp-keys', text: this.o.keys || '↑↓ move · Space check · Enter use · Esc close' })]);
+        this.search = h2(doc, 'input', { cls: 'di-field di-search', type: 'search', placeholder: tx('Search fields…'), 'aria-label': tx('Search fields'), 'aria-controls': this.id, autocomplete: 'off' });
+        this.list = h2(doc, 'div', { cls: 'di-fp-list', role: 'tree', id: this.id, 'aria-label': this.o.label || tx('Fields') });
+        const head = h2(doc, 'div', { cls: 'di-fp-head' }, [h2(doc, 'b', { text: this.o.title || tx('Fields') }), this.o.hint ? h2(doc, 'span', { cls: 'di-fp-hint', text: this.o.hint }) : null]);
+        const foot = h2(doc, 'div', { cls: 'di-fp-foot' }, [h2(doc, 'span', { cls: 'di-fp-keys', text: this.o.keys || tx('↑↓ move · Space check · Enter use · Esc close') })]);
         if (this.o.link) {
           foot.append(h2(doc, 'button', { cls: 'di-btn di-fp-link', type: 'button', text: this.o.link.label, 'data-act': 'link' }));
         }
@@ -487,7 +487,7 @@
           });
           this.list.appendChild(box);
         });
-        if (!shown && !this.rows.length) { this.list.appendChild(stateBlock(doc, 'empty', { text: 'No field matches "' + this.query + '"', compact: true })); }
+        if (!shown && !this.rows.length) { this.list.appendChild(stateBlock(doc, 'empty', { text: tx('No field matches "{query}"', { query: this.query }), compact: true })); }
         if (this.active === null || !this.rows.some((r) => r.key === this.active)) { const first = this.rows.find((r) => !r.disabled); this.active = first ? first.key : null; }
         this.mark();
       }
@@ -572,6 +572,7 @@
   })();
   /* ---- src/drishti_file-drop.js ---- */
   __m["src/drishti_file-drop.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase;
     function acceptedName(name, accept) {
       if (!accept || !accept.length) { return true; }
@@ -601,21 +602,21 @@
         if (o.multiple) {                                               // a folder too: its files with their relative paths
           this.folder = this.el('input', { attrs: { type: 'file', tabindex: '-1', 'aria-hidden': 'true', webkitdirectory: '', multiple: '' } });
           this.folder.hidden = true;
-          this.folderBtn = this.el('button', { cls: 'di-btn di-drop-folder', text: 'Choose a folder', attrs: { type: 'button' } });
+          this.folderBtn = this.el('button', { cls: 'di-btn di-drop-folder', text: tx('Choose a folder'), attrs: { type: 'button' } });
           this.folderBtn.addEventListener('click', () => { if (!this.o.disabled) { this.folder.click(); } });
           this.folder.addEventListener('change', () => { this.takeMany(Array.from(this.folder.files || []).map((f) => ({ file: f, path: f.webkitRelativePath || f.name }))); this.folder.value = ''; });
         }
-        this.zone = this.el('div', { cls: 'di-drop-zone', attrs: { role: 'button', tabindex: '0', 'aria-label': o.label || 'Drop a file here' } });
-        this.title = this.el('b', { text: o.label || 'Drop a file here' });
-        this.note = this.el('div', { cls: 'di-drop-note', text: o.hint || (o.accept && o.accept.length ? 'or click to choose: ' + o.accept.join(' ') : 'or click to choose') });
+        this.zone = this.el('div', { cls: 'di-drop-zone', attrs: { role: 'button', tabindex: '0', 'aria-label': o.label || tx('Drop a file here') } });
+        this.title = this.el('b', { text: o.label || tx('Drop a file here') });
+        this.note = this.el('div', { cls: 'di-drop-note', text: o.hint || (o.accept && o.accept.length ? tx('or click to choose: ') + o.accept.join(' ') : tx('or click to choose')) });
         this.zone.appendChild(this.title);
         this.zone.appendChild(this.note);
         this.line = this.el('div', { cls: 'di-drop-file' });
         this.line.hidden = true;
         this.name = this.el('span', { cls: 'di-drop-name' });
         this.said = this.el('span', { cls: 'di-drop-said' });
-        this.cancelBtn = this.el('button', { cls: 'di-btn', text: 'Cancel', attrs: { type: 'button' } });
-        this.bar = this.el('div', { cls: 'di-drop-bar', attrs: { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', 'aria-label': 'Upload' } });
+        this.cancelBtn = this.el('button', { cls: 'di-btn', text: tx('Cancel'), attrs: { type: 'button' } });
+        this.bar = this.el('div', { cls: 'di-drop-bar', attrs: { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', 'aria-label': tx('Upload') } });
         this.fill = this.el('i', {});
         this.bar.appendChild(this.fill);
         [this.name, this.said, this.cancelBtn, this.bar].forEach((e) => this.line.appendChild(e));
@@ -890,7 +891,7 @@
   })();
   /* ---- src/drishti_tree-picker.js ---- */
   __m["src/drishti_tree-picker.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, tx = __i.tx;
     var stateBlock = __lib("drishti-values").stateBlock;
     var TreeModel = __m["src/drishti_tree.js"].TreeModel;
     var __i = __m["src/drishti_inputs-dom.js"], InputBase = __i.InputBase, Popover = __i.Popover, debounce = __i.debounce, uid = __i.uid;
@@ -902,13 +903,13 @@
         this.active = null;
         this.id = uid('tree');
         this.box = this.el('div', { cls: 'di-tree-box' });
-        this.search = this.el('input', { cls: 'di-field di-search', attrs: { type: 'search', placeholder: 'Search', 'aria-label': 'Search ' + (o.label || 'the hierarchy'), 'aria-controls': this.id } });
-        this.tree = this.el('div', { cls: 'di-tree', attrs: { role: 'tree', id: this.id, tabindex: '0', 'aria-label': o.label || 'Hierarchy', 'aria-multiselectable': this.model.multiple ? 'true' : null } });
+        this.search = this.el('input', { cls: 'di-field di-search', attrs: { type: 'search', placeholder: tx('Search'), 'aria-label': tx('Search {x}', { x: (o.label || 'the hierarchy') }), 'aria-controls': this.id } });
+        this.tree = this.el('div', { cls: 'di-tree', attrs: { role: 'tree', id: this.id, tabindex: '0', 'aria-label': o.label || tx('Hierarchy'), 'aria-multiselectable': this.model.multiple ? 'true' : null } });
         this.count = this.el('span', { cls: 'di-count', attrs: { 'aria-live': 'polite' } });
         const foot = this.el('div', { cls: 'di-tree-foot' }, [this.count, this.el('span', { cls: 'di-sp' })]);
         if (this.model.multiple) {
-          foot.append(this.el('button', { cls: 'di-btn', text: 'All', attrs: { type: 'button' }, data: { act: 'all' }, on: { click: () => this.checkAll(true) } }),
-            this.el('button', { cls: 'di-btn', text: 'None', attrs: { type: 'button' }, data: { act: 'none' }, on: { click: () => this.checkAll(false) } }));
+          foot.append(this.el('button', { cls: 'di-btn', text: tx('All'), attrs: { type: 'button' }, data: { act: 'all' }, on: { click: () => this.checkAll(true) } }),
+            this.el('button', { cls: 'di-btn', text: tx('None'), attrs: { type: 'button' }, data: { act: 'none' }, on: { click: () => this.checkAll(false) } }));
         }
         this.box.append(this.search, this.tree, foot);
         const run = debounce((q) => this.model.search(q, o.search).then(() => { this.active = null; this.render(); }), o.search ? 250 : 60);
@@ -920,8 +921,8 @@
         this.tree.addEventListener('focus', () => { if (!this.active && !this.pointer) { this.move(0, true); } });   /* by the keyboard: the first node; a click picks its own */
         if (o.inline) { host.appendChild(this.box); host.classList.add('di-inline'); }
         else {
-          this.pop = new Popover(this.doc, { cls: 'di-tree-pop', label: o.label || 'Choose', theme: host, onClose: () => { this.button.setAttribute('aria-expanded', 'false'); this.emit('close'); } });
-          this.button = this.el('button', { cls: 'di-field di-tree-btn', attrs: { type: 'button', 'aria-haspopup': 'tree', 'aria-expanded': 'false', 'aria-label': o.label || 'Choose' } },
+          this.pop = new Popover(this.doc, { cls: 'di-tree-pop', label: o.label || tx('Choose'), theme: host, onClose: () => { this.button.setAttribute('aria-expanded', 'false'); this.emit('close'); } });
+          this.button = this.el('button', { cls: 'di-field di-tree-btn', attrs: { type: 'button', 'aria-haspopup': 'tree', 'aria-expanded': 'false', 'aria-label': o.label || tx('Choose') } },
             [this.el('span', { cls: 'di-tree-text' }), this.el('span', { cls: 'di-caret', text: '▾', attrs: { 'aria-hidden': 'true' } })]);
           this.button.addEventListener('click', () => (this.pop.isOpen() ? this.pop.close(true) : this.open()));
           this.button.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); this.open(); } });
@@ -955,17 +956,17 @@
           t.appendChild(item);
           if (r.status === 'loading') { t.appendChild(stateBlock(this.doc, 'loading', { compact: true, role: 'presentation' })); }
           else if (r.status) {
-            const bad = stateBlock(this.doc, 'error', { text: r.status, compact: true, role: 'presentation', fix: { label: 'Retry', run: () => {} } });
+            const bad = stateBlock(this.doc, 'error', { text: r.status, compact: true, role: 'presentation', fix: { label: tx('Retry'), run: () => {} } });
             bad.querySelector('button').setAttribute('data-retry', n.id);
             t.appendChild(bad);
           }
         });
-        if (!rows.length) { t.appendChild(stateBlock(this.doc, 'empty', { text: this.model.query ? 'Nothing matches "' + this.model.query + '"' : 'Nothing to choose from', compact: true })); }
+        if (!rows.length) { t.appendChild(stateBlock(this.doc, 'empty', { text: this.model.query ? tx('Nothing matches "') + this.model.query + '"' : tx('Nothing to choose from'), compact: true })); }
         const ai = rows.findIndex((r) => r.node.id === this.active);
         if (ai >= 0) { t.setAttribute('aria-activedescendant', this.id + '-n' + ai); } else { t.removeAttribute('aria-activedescendant'); }
         const n = this.model.getValue().length;
-        this.count.textContent = this.model.multiple ? (n ? n + ' selected' : 'None selected') : '';
-        if (this.button) { const s = this.model.summary({ none: this.o.placeholder || 'Everything' }); this.button.querySelector('.di-tree-text').textContent = s; this.button.title = s; }
+        this.count.textContent = this.model.multiple ? (n ? n + ' selected' : tx('None selected')) : '';
+        if (this.button) { const s = this.model.summary({ none: this.o.placeholder || tx('Everything') }); this.button.querySelector('.di-tree-text').textContent = s; this.button.title = s; }
         if (this.pop && this.pop.isOpen()) { this.pop.place(); }
       }
       click(e) {
@@ -993,7 +994,7 @@
         this.model.check(id);
         this.render();
         const st = this.model.stateOf(id);
-        announce(n.label + (st === 'checked' ? ' selected' : st === 'mixed' ? ' partly selected' : ' not selected'));
+        announce(n.label + (st === 'checked' ? tx(' selected') : st === 'mixed' ? tx(' partly selected') : tx(' not selected')));
         this.changed();
         if (!this.model.multiple && this.pop) { this.pop.close(true); }
       }
@@ -1038,21 +1039,21 @@
   })();
   /* ---- src/drishti_multiselect.js ---- */
   __m["src/drishti_multiselect.js"] = (function () {
-    var announce = __lib("drishti-kernel").announce;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, tx = __i.tx;
     var __i = __m["src/drishti_inputs-dom.js"], InputBase = __i.InputBase, Listbox = __i.Listbox, Popover = __i.Popover, normalizeOptions = __i.normalizeOptions, searchOptions = __i.searchOptions, uid = __i.uid;
     class MultiSelect extends InputBase {
       constructor(host, options) {
         super(host, options, 'di-multiselect');
-        const o = this.o = Object.assign({ maxChips: 3, selectAll: true, placeholder: 'Any' }, this.o);
+        const o = this.o = Object.assign({ maxChips: 3, selectAll: true, placeholder: tx('Any') }, this.o);
         this.options = normalizeOptions(o.options);
         this.picked = new Set();
         (o.value || []).forEach((v) => this.picked.add(this.key(v)));
         this.matches = this.options;
-        this.list = new Listbox(this.doc, { multiple: true, label: o.label || 'Options', onPick: (it) => this.toggle(it.value) });
+        this.list = new Listbox(this.doc, { multiple: true, label: o.label || tx('Options'), onPick: (it) => this.toggle(it.value) });
         this.pop = new Popover(this.doc, { cls: 'di-ms-pop', role: 'presentation', theme: host, onClose: () => { this.input.setAttribute('aria-expanded', 'false'); this.input.removeAttribute('aria-activedescendant'); this.input.removeAttribute('aria-controls'); this.emit('close'); } });
         this.chips = this.el('span', { cls: 'di-chips' });
         this.input = this.el('input', { cls: 'di-inline-field', attrs: { type: 'text', role: 'combobox', 'aria-expanded': 'false', 'aria-autocomplete': 'list',
-          'aria-label': o.label || 'Choose', autocomplete: 'off', spellcheck: 'false', id: uid('ms') } });
+          'aria-label': o.label || tx('Choose'), autocomplete: 'off', spellcheck: 'false', id: uid('ms') } });
         this.control = this.el('div', { cls: 'di-control di-ms-control' }, [this.chips, this.input, this.el('span', { cls: 'di-caret', text: '▾', attrs: { 'aria-hidden': 'true' } })]);
         host.appendChild(this.control);
         this.head = this.el('div', { cls: 'di-ms-head' });
@@ -1085,14 +1086,14 @@
       close() { this.pop.close(); }
       filter() {
         this.matches = searchOptions(this.options, this.input.value);
-        this.list.render(this.matches, (it) => this.picked.has(this.key(it.value)), { empty: 'Nothing matches "' + this.input.value + '"' });
+        this.list.render(this.matches, (it) => this.picked.has(this.key(it.value)), { empty: tx('Nothing matches "{value}"', { value: this.input.value }) });
         if (this.list.active < 0 && this.matches.length) { this.list.setActive(0, this.input); }
         this.head.textContent = '';
         if (this.o.selectAll) {
           const q = this.input.value.trim();
-          this.head.append(this.el('button', { cls: 'di-btn', text: q ? 'Select the ' + this.matches.length + ' matching' : 'Select all', attrs: { type: 'button', tabindex: '-1' }, data: { act: 'all' },
+          this.head.append(this.el('button', { cls: 'di-btn', text: q ? tx('Select the ') + this.matches.length + ' matching' : tx('Select all'), attrs: { type: 'button', tabindex: '-1' }, data: { act: 'all' },
             on: { mousedown: (e) => e.preventDefault(), click: () => this.selectAll(true) } }),
-          this.el('button', { cls: 'di-btn', text: 'Clear', attrs: { type: 'button', tabindex: '-1' }, data: { act: 'clear' }, on: { mousedown: (e) => e.preventDefault(), click: () => this.selectAll(false) } }));
+          this.el('button', { cls: 'di-btn', text: tx('Clear'), attrs: { type: 'button', tabindex: '-1' }, data: { act: 'clear' }, on: { mousedown: (e) => e.preventDefault(), click: () => this.selectAll(false) } }));
         }
         this.head.appendChild(this.el('span', { cls: 'di-count', text: this.picked.size + ' of ' + this.options.length }));
         if (this.pop.isOpen()) { this.pop.place(); }
@@ -1103,10 +1104,10 @@
         const added = [], removed = [];
         if (this.picked.has(k)) { this.picked.delete(k); removed.push(v); }
         else {
-          if (this.o.max && this.picked.size >= this.o.max) { announce('At most ' + this.o.max + ' may be picked'); this.emit('invalid', { reason: 'At most ' + this.o.max + ' may be picked' }); return; }
+          if (this.o.max && this.picked.size >= this.o.max) { announce(tx('At most {max} may be picked', { max: this.o.max })); this.emit('invalid', { reason: 'At most ' + this.o.max + ' may be picked' }); return; }
           this.picked.add(k); added.push(v);
         }
-        announce(it.label + (added.length ? ' picked' : ' removed') + ', ' + this.picked.size + ' picked');
+        announce(it.label + (added.length ? tx(' picked') : tx(' removed')) + ', ' + this.picked.size + tx(' picked'));
         this.render();
         if (this.pop.isOpen()) { this.filter(); }
         this.emit('change', { value: this.getValue(), added: added, removed: removed });
@@ -1126,7 +1127,7 @@
         this.chips.textContent = '';
         const picked = this.options.filter((it) => this.picked.has(this.key(it.value)));
         picked.slice(0, this.o.maxChips).forEach((it) => this.chips.appendChild(this.el('span', { cls: 'di-chip' }, [this.el('span', { cls: 'di-chip-label', text: it.label }),
-          this.el('button', { cls: 'di-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Remove ' + it.label }, data: { key: this.key(it.value) } })])));
+          this.el('button', { cls: 'di-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': tx('Remove {label}', { label: it.label }) }, data: { key: this.key(it.value) } })])));
         if (picked.length > this.o.maxChips) { this.chips.appendChild(this.el('span', { cls: 'di-chip di-chip-more', text: '+' + (picked.length - this.o.maxChips), attrs: { title: picked.slice(this.o.maxChips).map((x) => x.label).join(', ') } })); }
         this.input.placeholder = picked.length ? '' : this.o.placeholder;
         this.host.title = picked.map((x) => x.label).join(', ');
@@ -1146,7 +1147,7 @@
   })();
   /* ---- src/drishti_select.js ---- */
   __m["src/drishti_select.js"] = (function () {
-    var __i = __lib("drishti-kernel"), announce = __i.announce, provide = __i.provide;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, provide = __i.provide, tx = __i.tx;
     var __i = __m["src/drishti_inputs-dom.js"], InputBase = __i.InputBase, Listbox = __i.Listbox, Popover = __i.Popover, normalizeOptions = __i.normalizeOptions, searchOptions = __i.searchOptions, uid = __i.uid;
     const TYPE_AHEAD_MS = 500;
     const same = (a, b) => a === b || (a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b));
@@ -1173,10 +1174,10 @@
         this.value = null;
         this.typed = '';
         this.typedAt = 0;
-        this.list = new Listbox(this.doc, { label: o.label || 'Options', render: o.renderOption, onPick: (it) => this.pick(it) });
+        this.list = new Listbox(this.doc, { label: o.label || tx('Options'), render: o.renderOption, onPick: (it) => this.pick(it) });
         this.pop = new Popover(this.doc, { cls: 'di-select-pop', role: 'presentation', theme: host, onClose: () => this.closed() });
         this.query = this.el('input', { cls: 'di-field di-select-search', attrs: { type: 'text', role: 'combobox', 'aria-expanded': 'true', 'aria-autocomplete': 'list',
-          'aria-label': 'Search ' + (o.label || 'the options'), placeholder: 'Type to search', autocomplete: 'off', spellcheck: 'false', id: uid('sel-q') } });
+          'aria-label': tx('Search {x}', { x: (o.label || 'the options') }), placeholder: tx('Type to search'), autocomplete: 'off', spellcheck: 'false', id: uid('sel-q') } });
         this.query.addEventListener('input', () => this.filter(true));
         this.query.addEventListener('keydown', (e) => this.onListKey(e, this.query));
         this.status = this.el('div', { cls: 'di-select-status', attrs: { role: 'status', 'aria-live': 'polite' } });
@@ -1367,7 +1368,7 @@
   /* ---- src/drishti_split-pane.js ---- */
   __m["src/drishti_split-pane.js"] = (function () {
     var InputBase = __m["src/drishti_inputs-dom.js"].InputBase;
-    var clamp = __lib("drishti-kernel").clamp;
+    var __i = __lib("drishti-kernel"), clamp = __i.clamp, tx = __i.tx;
     function recall(win, key) {
       try { const v = JSON.parse(win.localStorage.getItem('drishti.split.' + key)); return Array.isArray(v) ? v : null; } catch (e) { return null; }
     }
@@ -1394,7 +1395,7 @@
           host.appendChild(pane);
           if (i < this.defs.length - 1) {
             const bar = this.el('div', { cls: 'di-split-bar', data: { bar: String(i) }, attrs: { role: 'separator', tabindex: '0', 'aria-orientation': this.vertical ? 'horizontal' : 'vertical',
-              'aria-controls': pane.id, 'aria-label': d.label || o.panes[i + 1].label || 'Resize ' + d.id + ' and ' + this.defs[i + 1].id } });
+              'aria-controls': pane.id, 'aria-label': d.label || o.panes[i + 1].label || tx('Resize ') + d.id + tx(' and ') + this.defs[i + 1].id } });
             bar.addEventListener('keydown', (e) => this.onKey(e, i));
             bar.addEventListener('dblclick', () => this.reset(i));
             bar.addEventListener('pointerdown', (e) => this.drag(e, i));
@@ -1494,6 +1495,7 @@
   })();
   /* ---- src/drishti_tabs.js ---- */
   __m["src/drishti_tabs.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var __i = __m["src/drishti_inputs-dom.js"], InputBase = __i.InputBase, uid = __i.uid;
     class Tabs extends InputBase {
       constructor(host, options) {
@@ -1517,7 +1519,7 @@
         const btn = this.el('button', { cls: 'di-tab', data: { tab: def.id }, attrs: { type: 'button', role: 'tab', id: tid, 'aria-controls': pid, tabindex: '-1', disabled: def.disabled || null } });
         btn.appendChild(this.el('span', { cls: 'di-tab-label', text: def.label }));
         if (def.badge !== undefined && def.badge !== null && def.badge !== '') { btn.appendChild(this.el('span', { cls: 'di-tab-badge', text: String(def.badge) })); }
-        if (def.closable) { btn.appendChild(this.el('span', { cls: 'di-tab-x', text: '×', attrs: { role: 'button', 'aria-label': 'Close ' + def.label, title: 'Close ' + def.label } })); }
+        if (def.closable) { btn.appendChild(this.el('span', { cls: 'di-tab-x', text: '×', attrs: { role: 'button', 'aria-label': tx('Close {label}', { label: def.label }), title: tx('Close {label}', { label: def.label }) } })); }
         const panel = this.el('div', { cls: 'di-tabpanel', data: { panel: def.id }, attrs: { role: 'tabpanel', id: pid, 'aria-labelledby': tid, tabindex: '0', hidden: true } });
         btn.addEventListener('click', (e) => {
           if (e.target.closest('.di-tab-x')) { this.close(def.id); return; }
@@ -1600,6 +1602,7 @@
   })();
   /* ---- src/drishti_nav-list.js ---- */
   __m["src/drishti_nav-list.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var __i = __m["src/drishti_inputs-dom.js"], InputBase = __i.InputBase, normalizeOptions = __i.normalizeOptions, searchOptions = __i.searchOptions, uid = __i.uid;
     class NavList extends InputBase {
       constructor(host, options) {
@@ -1614,9 +1617,9 @@
         if (o.expanded) { this.flat.forEach((n) => { if (n.item.children && n.item.children.length) { this.open.add(n.item.id); } }); }
         this.active = -1;
         this.rows = [];
-        this.query = this.el('input', { cls: 'di-field di-nav-search', attrs: { type: 'search', placeholder: o.placeholder || 'Search', 'aria-label': (o.label || 'List') + ': search',
+        this.query = this.el('input', { cls: 'di-field di-nav-search', attrs: { type: 'search', placeholder: o.placeholder || tx('Search'), 'aria-label': (o.label || tx('List')) + tx(': search'),
           role: 'searchbox', autocomplete: 'off', spellcheck: 'false', 'aria-controls': this.id } });
-        this.tree = this.el('div', { cls: 'di-nav-tree', attrs: { role: 'tree', id: this.id, tabindex: o.search === false ? '0' : '-1', 'aria-label': o.label || 'List' } });
+        this.tree = this.el('div', { cls: 'di-nav-tree', attrs: { role: 'tree', id: this.id, tabindex: o.search === false ? '0' : '-1', 'aria-label': o.label || tx('List') } });
         if (o.search !== false) { host.appendChild(this.query); }
         host.appendChild(this.tree);
         this.keyed = o.search === false ? this.tree : this.query;
@@ -1674,7 +1677,7 @@
           }
           walk(n);
         });
-        if (!this.rows.length) { t.appendChild(this.el('div', { cls: 'di-nav-empty', text: this.o.empty || 'Nothing matches', attrs: { role: 'presentation' } })); }
+        if (!this.rows.length) { t.appendChild(this.el('div', { cls: 'di-nav-empty', text: this.o.empty || tx('Nothing matches'), attrs: { role: 'presentation' } })); }
         const keepActive = this.rows.findIndex((r) => r.n.item.id === this.value);
         this.active = this.rows.length ? Math.max(0, Math.min(this.active < 0 ? (keepActive >= 0 ? keepActive : 0) : this.active, this.rows.length - 1)) : -1;
         this.markActive(false);

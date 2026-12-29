@@ -37,6 +37,7 @@
   var __m = {};
   /* ---- src/drishti_module-model.js ---- */
   __m["src/drishti_module-model.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     const NOT_AVAILABLE = 'Not available on this server yet';
     const OTHER_FAMILY = 'other';
     const FIRST_FAMILIES = ['cross-domain'];
@@ -74,7 +75,7 @@
       const out = [];
       const ls = (lenses || []).filter((l) => matchesText({ id: l.id, title: l.title }, filter))
         .map((l) => ({ kind: 'lens', id: l.id, title: l.title, href: l.href || null, current: !!l.current, pinned: false }));
-      if (ls.length) { out.push({ heading: 'Lenses', items: ls }); }
+      if (ls.length) { out.push({ heading: tx('Lenses'), items: ls }); }
       groupByFamily((modules || []).filter((m) => m.active), filter).forEach((g) => {
         out.push({ heading: g.family, items: g.modules.map((m) => ({ kind: 'module', id: m.id, title: m.title, href: m.landing || null, current: false, pinned: !!m.pinned })) });
       });
@@ -84,7 +85,7 @@
   })();
   /* ---- src/drishti_first-run.js ---- */
   __m["src/drishti_first-run.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, safeUrl = __i.safeUrl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, safeUrl = __i.safeUrl, tx = __i.tx;
     var NOT_AVAILABLE = __m["src/drishti_module-model.js"].NOT_AVAILABLE;
     function guidedSetup(doc, o) {
       const items = o.steps.map((s, i) => {
@@ -96,7 +97,7 @@
         if (o.onStep && s.state !== 'unavailable') { el.addEventListener('click', () => o.onStep(s.id)); }
         return el;
       });
-      return h(doc, 'ol', { cls: 'drishti-setup', attrs: { 'aria-label': 'Setup steps' }, data: { guidedSetup: '1' } }, items);
+      return h(doc, 'ol', { cls: 'drishti-setup', attrs: { 'aria-label': tx('Setup steps') }, data: { guidedSetup: '1' } }, items);
     }
     function firstRunChecklist(doc, o) {
       const done = o.items.filter((i) => i.done).length;
@@ -113,7 +114,7 @@
       });
       return h(doc, 'section', { cls: 'drishti-checklist', attrs: { 'aria-label': o.title }, data: { firstRunChecklist: '1' } }, [
         h(doc, 'h2', { text: o.title }), o.intro ? h(doc, 'p', { cls: 'drishti-checklist-intro', text: o.intro }) : null,
-        h(doc, 'p', { cls: 'drishti-checklist-count', text: done + ' of ' + o.items.length + ' done' }), h(doc, 'ol', {}, lis)]);
+        h(doc, 'p', { cls: 'drishti-checklist-count', text: done + tx(' of ') + o.items.length + tx(' done') }), h(doc, 'ol', {}, lis)]);
     }
     function emptyShell(doc, o) {
       return h(doc, 'section', { cls: 'drishti-emptyshell', data: { emptyShell: '1' } }, [
@@ -124,7 +125,7 @@
   })();
   /* ---- src/drishti_module-switcher.js ---- */
   __m["src/drishti_module-switcher.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce, tx = __i.tx;
     var __i = __m["src/drishti_module-model.js"], switcherSections = __i.switcherSections, moduleWord = __i.moduleWord;
     let serial = 0;
     const within = (root, node) => { for (let n = node; n; n = n.parentNode) { if (n === root) { return true; } } return false; };
@@ -138,10 +139,10 @@
         this.rows = [];
         this.filterText = '';
         this.trigger = buttonEl(doc, { cls: 'drishti-modsw-trigger', attrs: { 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': this.id + '-menu' }, on: { click: () => this.toggle() } });
-        this.field = h(doc, 'input', { cls: 'drishti-modsw-filter', attrs: { type: 'text', role: 'combobox', 'aria-controls': this.id + '-list', 'aria-expanded': 'true', 'aria-autocomplete': 'list', placeholder: 'Find a module…  (type to filter)', 'aria-label': 'Find a module', autocomplete: 'off', spellcheck: 'false' } });
+        this.field = h(doc, 'input', { cls: 'drishti-modsw-filter', attrs: { type: 'text', role: 'combobox', 'aria-controls': this.id + '-list', 'aria-expanded': 'true', 'aria-autocomplete': 'list', placeholder: tx('Find a module…  (type to filter)'), 'aria-label': tx('Find a module'), autocomplete: 'off', spellcheck: 'false' } });
         this.field.addEventListener('input', () => { this.filterText = this.field.value; this.draw(); });
         this.field.addEventListener('keydown', (e) => this.key(e));
-        this.list = h(doc, 'div', { cls: 'drishti-modsw-list', attrs: { id: this.id + '-list', role: 'listbox', 'aria-label': 'Modules' } });
+        this.list = h(doc, 'div', { cls: 'drishti-modsw-list', attrs: { id: this.id + '-list', role: 'listbox', 'aria-label': tx('Modules') } });
         this.foot = buttonEl(doc, { cls: 'drishti-modsw-mine', data: { switcherMine: '1' }, on: { click: () => this.mine() } });
         this.menu = h(doc, 'div', { cls: 'drishti-modsw-menu', attrs: { id: this.id + '-menu', hidden: true } }, [h(doc, 'div', { cls: 'drishti-modsw-search' }, [this.field]), this.list, this.foot]);
         this.element = h(doc, 'div', { cls: 'drishti-modsw', data: { moduleSwitcher: '1' } }, [this.trigger, this.menu]);
@@ -156,7 +157,7 @@
         this.trigger.appendChild(h(this.doc, 'span', { cls: 'drishti-modsw-mark', attrs: { 'aria-hidden': 'true' }, text: '◆' }));
         this.trigger.appendChild(h(this.doc, 'span', { cls: 'drishti-modsw-current', text: cur }));
         this.trigger.appendChild(h(this.doc, 'span', { cls: 'drishti-modsw-caret', attrs: { 'aria-hidden': 'true' }, text: '▾' }));
-        this.trigger.setAttribute('aria-label', 'Module: ' + cur + '. Open the module switcher');
+        this.trigger.setAttribute('aria-label', tx('Module: {cur}. Open the module switcher', { cur }));
         this.foot.textContent = '';
         this.foot.appendChild(h(this.doc, 'span', { text: (this.o.mineLabel || 'My modules') + '…' }));
         this.foot.appendChild(h(this.doc, 'kbd', { cls: 'drishti-modsw-kbd', text: moduleWord('') .trim() }));
@@ -179,7 +180,7 @@
             this.list.appendChild(row);
           });
         });
-        if (!this.rows.length) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-empty', attrs: { role: 'presentation' }, text: this.filterText ? 'Nothing matches "' + this.filterText + '"' : 'No module is in your Drishti yet' })); }
+        if (!this.rows.length) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-empty', attrs: { role: 'presentation' }, text: this.filterText ? tx('Nothing matches "') + this.filterText + '"' : tx('No module is in your Drishti yet') })); }
         if (this.o.note) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-note', attrs: { role: 'presentation' }, text: this.o.note })); }
         this.activate(this.rows.length ? 0 : -1);
         announce(this.rows.length + (this.rows.length === 1 ? ' module' : ' modules'), { politeness: 'polite', document: doc });
@@ -235,7 +236,7 @@
   })();
   /* ---- src/drishti_module-cards.js ---- */
   __m["src/drishti_module-cards.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, safeUrl = __i.safeUrl, announce = __i.announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, safeUrl = __i.safeUrl, announce = __i.announce, tx = __i.tx;
     var __i = __m["src/drishti_module-model.js"], groupByFamily = __i.groupByFamily, moduleWord = __i.moduleWord, switchRefusal = __i.switchRefusal, familyOf = __i.familyOf, matchesText = __i.matchesText;
     class ModuleCards {
       constructor(doc, o) {
@@ -243,7 +244,7 @@
         this.o = Object.assign({ modules: [], selfService: true }, o);
         this.filterText = '';
         this.said = h(doc, 'p', { cls: 'drishti-modcards-said', attrs: { role: 'status', 'aria-live': 'polite' }, data: { cardsSaid: '1' } });
-        this.filter = h(doc, 'input', { cls: 'drishti-modcards-filter', attrs: { type: 'search', 'aria-label': 'Filter your modules', placeholder: 'Filter your modules', autocomplete: 'off' } });
+        this.filter = h(doc, 'input', { cls: 'drishti-modcards-filter', attrs: { type: 'search', 'aria-label': tx('Filter your modules'), placeholder: tx('Filter your modules'), autocomplete: 'off' } });
         this.filter.addEventListener('input', () => { this.filterText = this.filter.value; this.draw(); });
         this.body = h(doc, 'div', { cls: 'drishti-modcards-body' });
         this.element = h(doc, 'section', { cls: 'drishti-modcards', data: { moduleCards: '1' } }, [h(doc, 'div', { cls: 'drishti-modcards-bar' }, [this.filter, this.said]), this.body]);
@@ -267,11 +268,11 @@
         this.cards = new Map();
         const shown = this.o.modules.filter((m) => matchesText(m, this.filterText));
         if (!this.o.modules.length) {
-          this.body.appendChild(h(doc, 'p', { cls: 'drishti-modcards-none', attrs: { role: 'status' }, data: { cardsNone: '1' }, text: 'Nothing is available to you yet.' }));
-          if (this.o.adminHref && safeUrl(this.o.adminHref)) { this.body.appendChild(h(doc, 'a', { cls: 'drishti-modcards-admin', attrs: { href: this.o.adminHref }, text: 'Manage modules' })); }
+          this.body.appendChild(h(doc, 'p', { cls: 'drishti-modcards-none', attrs: { role: 'status' }, data: { cardsNone: '1' }, text: tx('Nothing is available to you yet.') }));
+          if (this.o.adminHref && safeUrl(this.o.adminHref)) { this.body.appendChild(h(doc, 'a', { cls: 'drishti-modcards-admin', attrs: { href: this.o.adminHref }, text: tx('Manage modules') })); }
           return;
         }
-        if (!shown.length) { this.body.appendChild(h(doc, 'p', { cls: 'drishti-modcards-none', attrs: { role: 'status' }, text: 'No module matches "' + this.filterText + '".' })); }
+        if (!shown.length) { this.body.appendChild(h(doc, 'p', { cls: 'drishti-modcards-none', attrs: { role: 'status' }, text: tx('No module matches "{filterText}".', { filterText: this.filterText }) })); }
         groupByFamily(shown).forEach((g) => {
           this.body.appendChild(h(doc, 'h2', { cls: 'drishti-modcards-family', text: g.family }));
           const grid = h(doc, 'div', { cls: 'drishti-modcards-grid' });
@@ -281,21 +282,21 @@
       }
       card(m) {
         const doc = this.doc, why = switchRefusal(m, this.o.selfService, this.o.switchNote), focus = this.o.focus === m.id;
-        const sw = buttonEl(doc, { cls: 'drishti-modsw-switch' + (m.active ? ' drishti-on' : ''), attrs: { role: 'switch', 'aria-checked': m.active ? 'true' : 'false', 'aria-label': (m.active ? 'Turn off ' : 'Turn on ') + m.title, title: why || '', disabled: !!why, 'data-toggle': m.id } });
+        const sw = buttonEl(doc, { cls: 'drishti-modsw-switch' + (m.active ? ' drishti-on' : ''), attrs: { role: 'switch', 'aria-checked': m.active ? 'true' : 'false', 'aria-label': (m.active ? tx('Turn off ') : tx('Turn on ')) + m.title, title: why || '', disabled: !!why, 'data-toggle': m.id } });
         sw.disabled = !!why;
         sw.addEventListener('click', () => this.toggle(m, !m.active, sw));
         const needs = (m.requires || []).length ? 'needs ' + m.requires.join(', ') : 'needs nothing';
         const open = m.landing && safeUrl(m.landing)
-          ? h(doc, 'a', { cls: 'drishti-modcards-open', attrs: { href: m.landing }, text: 'Open', on: { click: (e) => { if (this.o.onOpen) { e.preventDefault(); this.o.onOpen(m); } } } })
-          : h(doc, 'span', { cls: 'drishti-modcards-open drishti-off', text: 'No landing' });
+          ? h(doc, 'a', { cls: 'drishti-modcards-open', attrs: { href: m.landing }, text: tx('Open'), on: { click: (e) => { if (this.o.onOpen) { e.preventDefault(); this.o.onOpen(m); } } } })
+          : h(doc, 'span', { cls: 'drishti-modcards-open drishti-off', text: tx('No landing') });
         const parts = [
           h(doc, 'div', { cls: 'drishti-modcards-head' }, [h(doc, 'div', {}, [h(doc, 'div', { cls: 'drishti-modcards-fam', text: familyOf(m) }), h(doc, 'h3', { cls: 'drishti-modcards-title', text: m.title + (m.pinned ? ' ★' : '') })]), sw]),
           h(doc, 'div', { cls: 'drishti-modcards-about', text: m.about || '' }),
-          h(doc, 'div', { cls: 'drishti-modcards-meta' }, [h(doc, 'span', { text: 'Landing ' }), h(doc, 'code', { text: m.landing || 'none' }), h(doc, 'span', { text: ' · ' + needs })]),
+          h(doc, 'div', { cls: 'drishti-modcards-meta' }, [h(doc, 'span', { text: tx('Landing ') }), h(doc, 'code', { text: m.landing || 'none' }), h(doc, 'span', { text: ' · ' + needs })]),
           h(doc, 'div', { cls: 'drishti-modcards-foot' }, [open, h(doc, 'code', { cls: 'drishti-modcards-word', text: moduleWord(m.id) }), h(doc, 'span', { cls: 'drishti-chip' + (m.active ? ' drishti-ok' : ''), text: m.active ? 'active' : 'available' })])
         ];
         if (focus && !m.active && !this.o.switchNote) {
-          parts.push(h(doc, 'div', { cls: 'drishti-modcards-bar-activate', data: { activateBar: m.id } }, [h(doc, 'span', { text: m.title + ' is yours to use but not in your Drishti.' }), buttonEl(doc, { cls: 'drishti-btn drishti-primary', text: 'Activate and open', attrs: { 'data-activate-open': m.id }, on: { click: () => this.toggle(m, true, sw, true) } })]));
+          parts.push(h(doc, 'div', { cls: 'drishti-modcards-bar-activate', data: { activateBar: m.id } }, [h(doc, 'span', { text: m.title + ' is yours to use but not in your Drishti.' }), buttonEl(doc, { cls: 'drishti-btn drishti-primary', text: tx('Activate and open'), attrs: { 'data-activate-open': m.id }, on: { click: () => this.toggle(m, true, sw, true) } })]));
         }
         const el = h(doc, 'article', { cls: 'drishti-modcard' + (focus ? ' drishti-modcard-focus' : '') + (m.active ? '' : ' drishti-modcard-off'), data: { module: m.id, active: m.active ? 'true' : 'false' }, attrs: { 'aria-label': m.title } }, parts);
         this.cards.set(m.id, { el, sw });
@@ -309,7 +310,7 @@
           const r = await this.o.onToggle(m, on);
           const text = r && typeof r === 'object' ? r.text : r;
           m.active = on;
-          this.say(String(text || (m.title + (on ? ' is now in your Drishti' : ' is out of your Drishti'))), false);
+          this.say(String(text || (m.title + (on ? tx(' is now in your Drishti') : tx(' is out of your Drishti')))), false);
           this.draw();
           if (thenOpen && this.o.onOpen) { this.o.onOpen(m); }
         } catch (e) {
@@ -323,7 +324,7 @@
   })();
   /* ---- src/drishti_module-admin.js ---- */
   __m["src/drishti_module-admin.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, rovingTabindex = __i.rovingTabindex, announce = __i.announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, rovingTabindex = __i.rovingTabindex, announce = __i.announce, tx = __i.tx;
     var NOT_AVAILABLE = __m["src/drishti_module-model.js"].NOT_AVAILABLE;
     let serial = 0;
     function unavailableState(doc, o) {
@@ -331,7 +332,7 @@
         h(doc, 'strong', { cls: 'drishti-modunavail-title', text: o.title }),
         h(doc, 'p', { cls: 'drishti-modunavail-said', text: NOT_AVAILABLE + (o.work ? ' (' + o.work + ')' : '') + '.' }),
         o.needs ? h(doc, 'p', { cls: 'drishti-modunavail-needs', text: o.needs }) : null,
-        o.endpoint ? h(doc, 'p', { cls: 'drishti-modunavail-endpoint' }, [h(doc, 'span', { text: 'It will read ' }), h(doc, 'code', { text: o.endpoint })]) : null
+        o.endpoint ? h(doc, 'p', { cls: 'drishti-modunavail-endpoint' }, [h(doc, 'span', { text: tx('It will read ') }), h(doc, 'code', { text: o.endpoint })]) : null
       ]);
     }
     class ModuleTabs {
@@ -339,7 +340,7 @@
         this.doc = doc;
         this.o = o;
         const base = 'drishti-modtabs-' + (++serial);
-        this.strip = h(doc, 'div', { cls: 'drishti-modtabs-strip', attrs: { role: 'tablist', 'aria-label': o.label || 'Modules' } });
+        this.strip = h(doc, 'div', { cls: 'drishti-modtabs-strip', attrs: { role: 'tablist', 'aria-label': o.label || tx('Modules') } });
         this.tabs = o.tabs.map((t) => {
           const btn = buttonEl(doc, { cls: 'drishti-modtab', attrs: { role: 'tab', id: base + '-t-' + t.id, 'aria-controls': base + '-p-' + t.id, 'aria-selected': 'false', tabindex: '-1' }, data: { tab: t.id }, on: { click: () => this.select(t.id) } }, [
             h(doc, 'span', { text: t.label }), t.count !== undefined && t.count !== null ? h(doc, 'span', { cls: 'drishti-chip drishti-modtab-count', text: String(t.count) }) : null]);
@@ -375,7 +376,7 @@
         this.title = h(doc, 'h2', { cls: 'drishti-moddrawer-title', attrs: { id: 'drishti-moddrawer-title-' + (++serial) } });
         this.body = h(doc, 'div', { cls: 'drishti-moddrawer-body' });
         this.said = h(doc, 'p', { cls: 'drishti-moddrawer-said', attrs: { role: 'status', 'aria-live': 'polite' } });
-        this.close = buttonEl(doc, { cls: 'drishti-moddrawer-close', attrs: { 'aria-label': 'Close the module details' }, text: '×', on: { click: () => this.hide() } });
+        this.close = buttonEl(doc, { cls: 'drishti-moddrawer-close', attrs: { 'aria-label': tx('Close the module details') }, text: '×', on: { click: () => this.hide() } });
         this.element = h(doc, 'aside', { cls: 'drishti-moddrawer', attrs: { role: 'complementary', 'aria-labelledby': this.title.id, hidden: true }, data: { moduleDrawer: '1' } }, [h(doc, 'div', { cls: 'drishti-moddrawer-head' }, [this.title, this.close]), this.body, this.said]);
         this.element.addEventListener('keydown', (e) => { if (e.key === 'Escape') { this.hide(); } });
       }
@@ -402,11 +403,11 @@
       }
       switchForm(m) {
         const doc = this.doc, next = !m.enabled;
-        const why = h(doc, 'input', { cls: 'drishti-moddrawer-reason', attrs: { type: 'text', maxlength: '500', placeholder: 'Reason (required, kept in the audit log)', 'aria-label': 'Reason for the change', required: true } });
-        const go = buttonEl(doc, { cls: 'drishti-btn' + (next ? ' drishti-primary' : ''), text: next ? 'Switch on' : 'Switch off', attrs: { 'data-switch-to': next ? 'on' : 'off' } });
+        const why = h(doc, 'input', { cls: 'drishti-moddrawer-reason', attrs: { type: 'text', maxlength: '500', placeholder: tx('Reason (required, kept in the audit log)'), 'aria-label': tx('Reason for the change'), required: true } });
+        const go = buttonEl(doc, { cls: 'drishti-btn' + (next ? ' drishti-primary' : ''), text: next ? tx('Switch on') : tx('Switch off'), attrs: { 'data-switch-to': next ? 'on' : 'off' } });
         go.addEventListener('click', async () => {
           const reason = String(why.value || '').trim();
-          if (!reason) { this.say('A reason is needed.', true); why.focus(); return; }
+          if (!reason) { this.say(tx('A reason is needed.'), true); why.focus(); return; }
           go.disabled = true;
           try {
             const text = await this.o.onSwitch(m.id, next, reason);
@@ -415,7 +416,7 @@
             this.say(text || (m.title + (next ? ' is on.' : ' is off.')), false);
           } catch (e) { this.say(String(e && e.message ? e.message : e), true); go.disabled = false; }
         });
-        return h(doc, 'form', { cls: 'drishti-moddrawer-switch', attrs: { novalidate: true, 'data-switch-form': '1' }, on: { submit: (e) => e.preventDefault() } }, [h(doc, 'label', {}, [h(doc, 'span', { text: next ? 'Switch ' + m.title + ' on for everyone' : 'Switch ' + m.title + ' off for everyone' }), why]), go]);
+        return h(doc, 'form', { cls: 'drishti-moddrawer-switch', attrs: { novalidate: true, 'data-switch-form': '1' }, on: { submit: (e) => e.preventDefault() } }, [h(doc, 'label', {}, [h(doc, 'span', { text: next ? tx('Switch ') + m.title + ' on for everyone' : tx('Switch ') + m.title + tx(' off for everyone') }), why]), go]);
       }
       say(text, bad) {
         this.said.textContent = text;
@@ -431,13 +432,13 @@
     function nodeStrip(doc, o) {
       const nodes = o.nodes || [];
       const chips = nodes.map((n) => h(doc, 'li', { cls: 'drishti-nodechip' + (n.agrees === false ? ' drishti-bad' : n.routable === false ? ' drishti-warn' : ' drishti-ok'), data: { node: n.id, agrees: n.agrees === false ? 'false' : 'true' } }, [
-        h(doc, 'b', { text: n.id + (n.self ? ' (this node)' : '') }),
+        h(doc, 'b', { text: n.id + (n.self ? tx(' (this node)') : '') }),
         h(doc, 'code', { text: n.fingerprint ? String(n.fingerprint).slice(0, 8) : 'no fingerprint' }),
-        h(doc, 'span', { text: n.routable === false ? 'not reachable' : n.agrees === false ? 'differs' : 'agrees' })]));
+        h(doc, 'span', { text: n.routable === false ? tx('not reachable') : n.agrees === false ? 'differs' : 'agrees' })]));
       const agree = nodes.filter((n) => n.agrees !== false).length;
       return h(doc, 'div', { cls: 'drishti-nodestrip', data: { nodeStrip: '1' } }, [
-        h(doc, 'span', { cls: 'drishti-nodestrip-sum', text: o.summary || (nodes.length ? agree + ' of ' + nodes.length + (nodes.length === 1 ? ' node agrees on the set' : ' nodes agree on the set') : 'No node reported') }),
-        h(doc, 'ul', { cls: 'drishti-nodestrip-list', attrs: { 'aria-label': 'Nodes' } }, chips)]);
+        h(doc, 'span', { cls: 'drishti-nodestrip-sum', text: o.summary || (nodes.length ? agree + tx(' of ') + nodes.length + (nodes.length === 1 ? tx(' node agrees on the set') : tx(' nodes agree on the set')) : tx('No node reported')) }),
+        h(doc, 'ul', { cls: 'drishti-nodestrip-list', attrs: { 'aria-label': tx('Nodes') } }, chips)]);
     }
     return { unavailableState, ModuleTabs, ModuleDrawer, nodeStrip };
   })();

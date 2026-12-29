@@ -15,7 +15,7 @@
  */
 /* A chart's export (PNG, SVG, CSV, the spec) and its live data (transactions by row id, throttled); Chart (drishti_chart-view.js)
    extends this and keeps the rest (the card, the tools, Explain, selection, keys, modes). */
-import { h, copyText } from '../../drishti-kernel/src/drishti_index.js';
+import { h, copyText, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { toCsv, download } from '../../drishti-values/src/drishti_index.js';
 import { specText } from './drishti_chart-spec.js';
 import { rowId } from './drishti_chart-kinds.js';
@@ -30,7 +30,7 @@ export class ChartIO {
     const words = { png: 'PNG image (2x)', svg: 'SVG drawing', csv: 'CSV of the data', spec: 'Copy the spec' };
     const close = () => { if (this.menu) { this.menu.remove(); this.menu = null; this.doc.removeEventListener('keydown', onKey, true); } };
     const onKey = (e) => { if (e.key === 'Escape') { close(); btn.focus(); } };
-    this.menu = h(this.doc, 'div', { cls: 'dc-menu', attrs: { role: 'menu', 'aria-label': 'Export' } }, this.spec.export.map((x) => h(this.doc, 'button', { cls: 'dc-menu-item', text: words[x],
+    this.menu = h(this.doc, 'div', { cls: 'dc-menu', attrs: { role: 'menu', 'aria-label': tx('Export') } }, this.spec.export.map((x) => h(this.doc, 'button', { cls: 'dc-menu-item', text: words[x],
       attrs: { type: 'button', role: 'menuitem', 'data-export': x }, on: { click: () => { close(); this.export(x); } } })));
     this.card.appendChild(this.menu);
     this.doc.addEventListener('keydown', onKey, true);

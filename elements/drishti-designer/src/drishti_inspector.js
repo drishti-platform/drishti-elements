@@ -19,7 +19,7 @@
    its undo. With several items selected the inspector shows the fields they share, a field whose values differ left blank and marked
    "mixed"; an edit sets it on every one. A host gives the form more of Form's options (its own widgets, a layout) and its own header
    (what the selection is, its actions) beside the title. */
-import { EventBus, h } from '../../drishti-kernel/src/drishti_index.js';
+import { EventBus, h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { Form } from '../../drishti-inputs-forms/src/drishti_index.js';
 
 /**
@@ -80,7 +80,7 @@ export class Inspector {
     if (!o || typeof o.schemaFor !== 'function' || typeof o.valuesFor !== 'function') { throw new Error('an inspector needs schemaFor and valuesFor'); }
     this.el = el;
     this.doc = el.ownerDocument;
-    this.o = Object.assign({ empty: 'Select an item to see its properties.' }, o);
+    this.o = Object.assign({ empty: tx('Select an item to see its properties.') }, o);
     this.events = new EventBus();
     this.ids = [];
     this.form = null;
@@ -121,13 +121,13 @@ export class Inspector {
     const schema = this.ids.length ? this.o.schemaFor(this.ids) : null;
     if (!schema) {
       this.head.textContent = '';
-      this.body.appendChild(h(this.doc, 'p', { cls: 'dd-inspector-empty', text: this.ids.length ? 'Nothing to set on this selection.' : this.o.empty }));
+      this.body.appendChild(h(this.doc, 'p', { cls: 'dd-inspector-empty', text: this.ids.length ? tx('Nothing to set on this selection.') : this.o.empty }));
       return;
     }
     const values = this.o.valuesFor(this.ids) || {};
     this.mixed = values.__mixed || [];
     delete values.__mixed;
-    this.head.textContent = this.ids.length > 1 ? this.ids.length + ' items selected' + (this.mixed.length ? ' · mixed: ' + this.mixed.join(', ') : '') : (schema.title || '');
+    this.head.textContent = this.ids.length > 1 ? this.ids.length + tx(' items selected') + (this.mixed.length ? tx(' · mixed: ') + this.mixed.join(', ') : '') : (schema.title || '');
     const own = this.o.head ? this.o.head(this.ids.slice(), schema) : null;
     if (own) { this.head.textContent = ''; this.head.append(...[].concat(own).filter(Boolean)); }
     const host = h(this.doc, 'div', { cls: 'dd-inspector-form' });

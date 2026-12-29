@@ -19,7 +19,7 @@
    disclosure, made when opened). One drawing for a trace, a Gantt and a timeline: the mode only changes which rows are shown and whether
    links are drawn. Colours are tokens (classes in drishti_tree.css), heights and positions go through CSSOM, nothing is inline. A
    restricted label or figure is the one restricted chip, and "Restricted (<word>)" in the table. */
-import { h, buttonEl, announce, EventBus } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, announce, EventBus, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { formatDuration, isMasked, maskChip, maskText } from '../../drishti-values/src/drishti_index.js';
 import { DENSITIES } from '../../drishti-visual/src/drishti_index.js';
 import { SpansModel, SPAN_MODES, axisTicks } from './drishti_spans-model.js';
@@ -87,7 +87,7 @@ export class Spans {
    */
   constructor(host, options) {
     if (!host || !host.ownerDocument) { throw new Error('spans needs an element to fill'); }
-    const o = this.o = Object.assign({ height: 360, liveMs: 1000, openDepth: 1, label: 'Spans' }, options);
+    const o = this.o = Object.assign({ height: 360, liveMs: 1000, openDepth: 1, label: tx('Spans') }, options);
     this.host = host; this.doc = host.ownerDocument; this.win = this.doc.defaultView;
     this.events = new EventBus();
     this.model = new SpansModel({ rows: o.rows, mode: o.mode, measures: o.measures, now: o.now, tones: o.tones, openDepth: o.openDepth });
@@ -134,7 +134,7 @@ export class Spans {
     this.root.appendChild(this.grid);
     this.status = h(d, 'p', { cls: 'ds-status', attrs: { 'aria-live': 'polite' } });
     this.root.appendChild(this.status);
-    this.alt = h(d, 'details', { cls: 'ds-alt' }, [h(d, 'summary', { text: 'The spans as a table' })]);
+    this.alt = h(d, 'details', { cls: 'ds-alt' }, [h(d, 'summary', { text: tx('The spans as a table') })]);
     this.alt.addEventListener('toggle', () => { this.altOpen = this.alt.open; this.drawAlt(); });
     this.root.appendChild(this.alt);
     this.host.appendChild(this.root);
@@ -149,9 +149,9 @@ export class Spans {
   toolbar() {
     const d = this.doc, modes = (this.o.modes || SPAN_MODES).filter((m) => SPAN_MODES.indexOf(m) >= 0);
     const btn = (act, text, title) => buttonEl(d, { cls: 'dt-btn', text: text, attrs: { 'data-act': act, title: title, 'aria-label': title } });
-    const bar = h(d, 'div', { cls: 'ds-tb', attrs: { role: 'toolbar', 'aria-label': 'Spans controls' } });
+    const bar = h(d, 'div', { cls: 'ds-tb', attrs: { role: 'toolbar', 'aria-label': tx('Spans controls') } });
     if (modes.length > 1) {
-      const seg = h(d, 'div', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': 'View' } });
+      const seg = h(d, 'div', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': tx('View') } });
       modes.forEach((m) => seg.appendChild(buttonEl(d, { text: MODE_NAMES[m], attrs: { 'data-mode': m, 'aria-pressed': String(m === this.model.mode) },
         on: { click: () => this.setMode(m) } })));
       bar.appendChild(seg);
@@ -195,7 +195,7 @@ export class Spans {
     this.drawHead();
     this.drawRows();
     this.drawAlt();
-    if (this.lbl) { this.lbl.textContent = this.rows.length + ' of ' + m.spans.size + ' spans'; }
+    if (this.lbl) { this.lbl.textContent = this.rows.length + tx(' of ') + m.spans.size + tx(' spans'); }
     this.statusLine();
   }
 
@@ -203,7 +203,7 @@ export class Spans {
   drawHead() {
     const d = this.doc, m = this.model;
     this.headNames.textContent = '';
-    this.headNames.appendChild(h(d, 'span', { cls: 'ds-hn', text: 'Span', attrs: { role: 'columnheader' } }));
+    this.headNames.appendChild(h(d, 'span', { cls: 'ds-hn', text: tx('Span'), attrs: { role: 'columnheader' } }));
     m.measures.forEach((x) => this.headNames.appendChild(h(d, 'span', { cls: 'ds-hm', text: x.label + (x.additive === false ? ' ◆' : ''),
       attrs: { role: 'columnheader', title: x.additive === false ? x.label + ': not additive, never summed' : x.label } })));
     this.names.style.setProperty('--ds-cols', String(m.measures.length));
@@ -369,7 +369,7 @@ export class Spans {
   windowDetail() { const w = this.model.window(); return { start: w[0], end: w[1], all: !this.model.win }; }
 
   /** Zooms about the middle or a time. @param {number} factor @param {number} [about] @returns {void} */
-  zoom(factor, about) { this.model.zoom(factor, about); this.emit('windowChanged', this.windowDetail()); announce('Showing ' + this.timeText(this.model.window()[0]) + ' to ' + this.timeText(this.model.window()[1]), { document: this.doc }); }
+  zoom(factor, about) { this.model.zoom(factor, about); this.emit('windowChanged', this.windowDetail()); announce(tx('Showing {x} to {x2}', { x: this.timeText(this.model.window()[0]), x2: this.timeText(this.model.window()[1]) }), { document: this.doc }); }
 
   /** Pans by a fraction of the window (negative: earlier). @param {number} fraction @returns {void} */
   pan(fraction) { const w = this.model.window(); if (!this.model.win) { this.model.zoom(1.0001); } this.model.pan((w[1] - w[0]) * fraction); this.emit('windowChanged', this.windowDetail()); }
@@ -388,7 +388,7 @@ export class Spans {
   /** @private */
   statusLine() {
     const m = this.model;
-    this.status.textContent = m.cut === null ? '' : 'At ' + this.timeText(m.cut) + ' ' + m.atCut().length + ' span' + (m.atCut().length === 1 ? ' was' : 's were') + ' running.';
+    this.status.textContent = m.cut === null ? '' : tx('At ') + this.timeText(m.cut) + ' ' + m.atCut().length + tx(' span') + (m.atCut().length === 1 ? tx(' was') : 's were') + tx(' running.');
   }
 
   /** @private the table alternative, made when opened and kept in step */
@@ -402,7 +402,7 @@ export class Spans {
       .concat(r.slice(8).map((v) => h(d, 'td', { cls: 'dt-n', text: cellText(v) }))))); 
     const old = this.alt.querySelector('table');
     if (old) { old.remove(); }
-    this.alt.appendChild(h(d, 'table', { cls: 'dt-alt ds-table' }, [h(d, 'caption', { text: 'Every span, its times as offsets from the first start' }),
+    this.alt.appendChild(h(d, 'table', { cls: 'dt-alt ds-table' }, [h(d, 'caption', { text: tx('Every span, its times as offsets from the first start') }),
       h(d, 'thead', {}, [h(d, 'tr', {}, t.head.map((x) => h(d, 'th', { text: x, attrs: { scope: 'col' } })))]), h(d, 'tbody', {}, body)]));
   }
 

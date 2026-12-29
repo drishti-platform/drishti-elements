@@ -12,7 +12,7 @@
 #
 # See the LICENSE file in the root of this repository.
 
-"""The browser fixture the Elements tests share: one Chromium per pytest worker, made the first time a test asks (browser_harness.Browsers)."""
+"""The browser fixture the Elements tests share: one browser per pytest worker, made the first time a test asks (browser_harness.Browsers)."""
 from __future__ import annotations
 
 import sys
@@ -33,13 +33,14 @@ def browsers():
         import playwright.async_api  # noqa: F401
     except ImportError as e:
         pytest.fail(f"Playwright is not installed ({e}); the browser tests are required. Install: {install}", pytrace=False)
-    from browser_harness import Browsers
+    from browser_harness import ENGINE, Browsers
     b = Browsers()
     try:
         b.start()
     except Exception as e:  # noqa: BLE001 - the pinned Chromium is missing: fail, with the command
         b.close()
-        pytest.fail(f"the pinned Chromium is not installed or does not start ({str(e).splitlines()[0]}); the browser tests are required. Install: {install}", pytrace=False)
+        pytest.fail(f"the pinned {ENGINE} is not installed or does not start ({str(e).splitlines()[0]}); the browser tests are required. Install: "
+                    f"{install.replace('chromium', ENGINE)} (and its system libraries: python3 -m playwright install-deps {ENGINE})", pytrace=False)
     yield b
     b.close()
 

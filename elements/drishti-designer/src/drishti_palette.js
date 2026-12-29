@@ -17,7 +17,7 @@
    search. An entry is dragged onto the canvas (through the page's DragHub, or as an HTML5 drag of the host's type for a canvas that
    takes those) or added with a click or Enter (the "add" event: the host puts it where the selection is). The list is a listbox:
    the arrows, Home and End move, typing searches. */
-import { EventBus, announce, h } from '../../drishti-kernel/src/drishti_index.js';
+import { EventBus, announce, h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { searchWords } from '../../drishti-values/src/drishti_index.js';
 
 /**
@@ -90,15 +90,15 @@ export class Palette {
   constructor(el, o) {
     this.el = el;
     this.doc = el.ownerDocument;
-    this.o = Object.assign({ entries: [], search: true, label: 'Add to the design', placeholder: 'Search' }, o);
+    this.o = Object.assign({ entries: [], search: true, label: tx('Add to the design'), placeholder: tx('Search') }, o);
     this.events = new EventBus();
     this.query = '';
     el.classList.add('dd-palette');
     const doc = this.doc;
-    this.input = this.o.search ? h(doc, 'input', { cls: 'dd-palette-search', attrs: { type: 'search', placeholder: this.o.placeholder, 'aria-label': 'Search ' + this.o.label.toLowerCase(), 'data-dd-palette-search': '' } }) : null;
+    this.input = this.o.search ? h(doc, 'input', { cls: 'dd-palette-search', attrs: { type: 'search', placeholder: this.o.placeholder, 'aria-label': tx('Search {x}', { x: this.o.label.toLowerCase() }), 'data-dd-palette-search': '' } }) : null;
     if (this.input) { Object.entries(entryAttrs(this.o.searchAttrs)).forEach(([k, v]) => this.input.setAttribute(k, v)); }
     this.list = h(doc, 'div', { cls: 'dd-palette-list', attrs: { role: 'listbox', 'aria-label': this.o.label, tabindex: '0' } });
-    this.empty = h(doc, 'p', { cls: 'dd-palette-empty', text: 'Nothing matches.', attrs: { hidden: true } });
+    this.empty = h(doc, 'p', { cls: 'dd-palette-empty', text: tx('Nothing matches.'), attrs: { hidden: true } });
     el.append(...[this.input, this.list, this.empty].filter(Boolean));
     if (this.input) {
       this.input.addEventListener('input', () => this.filter(this.input.value));
@@ -200,7 +200,7 @@ export class Palette {
    */
   add(en) {
     if (!en) { return; }
-    if (en.disabled) { announce(en.why || en.label + ' cannot be added here.'); return; }
+    if (en.disabled) { announce(en.why || en.label + tx(' cannot be added here.')); return; }
     this.events.emit('add', { entry: en, payload: this.payload(en) });
   }
 }

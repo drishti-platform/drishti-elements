@@ -19,7 +19,7 @@
    it to its smallest and largest, Enter or a double-click puts it back where it began. Sizes may be remembered (options.persistKey,
    in the browser's local storage, never required: without storage the sizes simply start from the options). */
 import { InputBase } from './drishti_inputs-dom.js';
-import { clamp } from '../../drishti-kernel/src/drishti_index.js';
+import { clamp, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /**
  * @typedef {Object} SplitPaneDef
@@ -76,7 +76,7 @@ export class SplitPane extends InputBase {
       host.appendChild(pane);
       if (i < this.defs.length - 1) {
         const bar = this.el('div', { cls: 'di-split-bar', data: { bar: String(i) }, attrs: { role: 'separator', tabindex: '0', 'aria-orientation': this.vertical ? 'horizontal' : 'vertical',
-          'aria-controls': pane.id, 'aria-label': d.label || o.panes[i + 1].label || 'Resize ' + d.id + ' and ' + this.defs[i + 1].id } });
+          'aria-controls': pane.id, 'aria-label': d.label || o.panes[i + 1].label || tx('Resize ') + d.id + tx(' and ') + this.defs[i + 1].id } });
         bar.addEventListener('keydown', (e) => this.onKey(e, i));
         bar.addEventListener('dblclick', () => this.reset(i));
         bar.addEventListener('pointerdown', (e) => this.drag(e, i));

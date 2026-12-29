@@ -18,7 +18,7 @@
    filled to the ratio of a limit with the percentage; strip: tone words or 0/1 as a row of marks (a backtest's days, a table's days);
    chip: "<text> [tone]" as a chip; toned: "<text> [tone]" as text in that tone. The text is the server's: it is read defensively, never
    throws, and a text that does not read is printed as it is. Nothing here computes a figure beyond the drawing's geometry. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { sparkline } from '../../drishti-visual/src/drishti_index.js';
 import { drawCell, cellMask, linkTo, toneClass, DASH } from './drishti_views-cells.js';
 
@@ -103,7 +103,7 @@ function spark(doc, values, raw, where) {
   const svg = sparkline(doc, values, undefined, 'dv');
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('class', 'dv-spark ' + (SVG_SIZE[where] || SVG_SIZE.table));
-  svg.setAttribute('aria-label', 'from ' + raw[0] + ' to ' + raw[raw.length - 1]);
+  svg.setAttribute('aria-label', tx('from {x} to {x2}', { x: raw[0], x2: raw[raw.length - 1] }));
   return svg;
 }
 
@@ -130,7 +130,7 @@ export function drawnCell(ctx, cell, how, where) {
         tone = b.tone || cell.tone || 'accent';
         const pct = Math.round(b.ratio * 100) + '%';
         inner = h(doc, 'span', { cls: 'dv-cbul-box' }, [
-          h(doc, 'span', { cls: 'dv-cbul', attrs: { role: 'img', 'aria-label': pct + ' of the limit' } }, [
+          h(doc, 'span', { cls: 'dv-cbul', attrs: { role: 'img', 'aria-label': pct + tx(' of the limit') } }, [
             h(doc, 'span', { cls: 'dv-cbul-fill', style: { '--dv-share': String(Math.min(b.ratio, 1)) } }),
             b.ratio > 1 ? h(doc, 'span', { cls: 'dv-cbul-over' }) : null]),
           h(doc, 'span', { cls: 'dv-cbul-pct', text: pct })]);

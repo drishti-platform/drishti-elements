@@ -19,7 +19,7 @@
    must be after the trade date"). A field that is hidden is neither validated nor part of the value. Changes between two values (the
    four-eyes proposal's diff) are listed by path. Paths read "legs[1].notional". */
 import { formatNumber, formatDate, isoDate, parseNumberText, isMasked } from '../../drishti-values/src/drishti_index.js';
-import { isObject } from '../../drishti-kernel/src/drishti_index.js';
+import { isObject, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { parseTime, parseDateTime } from '../../drishti-inputs-dates/src/drishti_index.js';
 import { identityMap, mapProblems } from './drishti_column-map-rules.js';
 
@@ -182,17 +182,17 @@ export function conditionProblems(schema) {
   const flat = (p) => String(p).replace(/\[\d+\]/g, '[]');
   const check = (c, f) => {
     const say = (m) => out.push({ path: f.path, field: f.label, message: f.label + ': ' + m });
-    if (!c || typeof c !== 'object' || Array.isArray(c)) { say('its "when" must be an object such as {field, equals}'); return; }
+    if (!c || typeof c !== 'object' || Array.isArray(c)) { say(tx('its "when" must be an object such as {field, equals}')); return; }
     if (c.all !== undefined || c.any !== undefined) {
-      ['all', 'any'].forEach((k) => { if (c[k] !== undefined) { if (Array.isArray(c[k])) { c[k].forEach((x) => check(x, f)); } else { say('"' + k + '" in its "when" must be a list of conditions'); } } });
+      ['all', 'any'].forEach((k) => { if (c[k] !== undefined) { if (Array.isArray(c[k])) { c[k].forEach((x) => check(x, f)); } else { say(tx('"{x}" in its "when" must be a list of conditions', { x: k })); } } });
       return;
     }
     if (c.not !== undefined) { check(c.not, f); return; }
     const word = CONDITION_WORDS.filter((w) => w in c);
-    if (!word.length) { const bad = Object.keys(c).filter((k) => k !== 'field'); say('its "when" has ' + (bad.length ? 'no known test ("' + bad.join('", "') + '" is not one)' : 'no test') + '; use ' + CONDITION_WORDS.join(', ')); }
-    if (typeof c.field !== 'string' || !c.field) { say('its "when" names no field to look at'); return; }
+    if (!word.length) { const bad = Object.keys(c).filter((k) => k !== 'field'); say(tx('its "when" has {x}; use {x2}', { x: (bad.length ? 'no known test ("' + bad.join('", "') + '" is not one)' : 'no test'), x2: CONDITION_WORDS.join(', ') })); }
+    if (typeof c.field !== 'string' || !c.field) { say(tx('its "when" names no field to look at')); return; }
     const target = flat(c.field.charAt(0) === '/' ? c.field.slice(1) : sibling(f.path, c.field));
-    if (!known.has(target)) { say('its "when" looks at "' + c.field + '", which is not a field of this form'); }
+    if (!known.has(target)) { say(tx('its "when" looks at "{field}", which is not a field of this form', { field: c.field })); }
   };
   asked.forEach((f) => check(f.field.when, f));
   return out;

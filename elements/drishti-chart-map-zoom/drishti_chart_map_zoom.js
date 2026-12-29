@@ -37,14 +37,14 @@
   var __m = {};
   /* ---- src/drishti_chart-map-zoom.js ---- */
   __m["src/drishti_chart-map-zoom.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, provide = __i.provide;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, provide = __i.provide, tx = __i.tx;
     function mapCrumb(el, zoom) {
       const doc = el.ownerDocument, old = el.__crumb;
       if (old && old.parentNode) { old.parentNode.removeChild(old); }
       el.__crumb = null;
       if (!zoom || !zoom.back || !el.parentNode) { return; }
-      const up = buttonEl(doc, { cls: 'dv-map-up', text: 'World', attrs: { 'aria-label': 'Back to the world' }, on: { click: zoom.back } });
-      const nav = h(doc, 'nav', { cls: 'dv-map-crumb', attrs: { 'aria-label': 'Map level' } }, [up, h(doc, 'span', { cls: 'dv-map-here', text: ' › ' + zoom.name, attrs: { 'aria-current': 'page' } })]);
+      const up = buttonEl(doc, { cls: 'dv-map-up', text: tx('World'), attrs: { 'aria-label': tx('Back to the world') }, on: { click: zoom.back } });
+      const nav = h(doc, 'nav', { cls: 'dv-map-crumb', attrs: { 'aria-label': tx('Map level') } }, [up, h(doc, 'span', { cls: 'dv-map-here', text: ' › ' + zoom.name, attrs: { 'aria-current': 'page' } })]);
       el.parentNode.insertBefore(nav, el);
       el.__crumb = nav;
     }

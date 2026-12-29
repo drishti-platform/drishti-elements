@@ -17,7 +17,7 @@
    visual a host draws. The value is text or a restricted value (the one chip); a delta is told in words as well as an arrow and a colour
    ("up 2.1 against the prior day"), so no meaning rests on colour alone. Notices and a state go under the figure through the shared kits.
    Colours and spacing are css/drishti_figure.css (tokens only). */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { isMasked } from '../../drishti-values/src/drishti_index.js';
 import { maskChip, noticeSlot } from '../../drishti-values/src/drishti_index.js';
 import { sparkline } from './drishti_explain.js';
@@ -83,7 +83,7 @@ export function figure(doc, o) {
     kids.push(h(doc, 'span', { cls: 'drishti-figure-delta drishti-figure-' + t.tone, data: { direction: t.direction } }, [
       h(doc, 'span', { cls: 'drishti-figure-arrow', text: ARROW[t.direction], attrs: { 'aria-hidden': 'true' } }),
       h(doc, 'span', { text: shown }),
-      h(doc, 'span', { cls: 'drishti-visually-hidden', text: ' (' + WORD[t.direction] + (o.delta.label ? ' against ' + o.delta.label : '') + ')' }),
+      h(doc, 'span', { cls: 'drishti-visually-hidden', text: ' (' + WORD[t.direction] + (o.delta.label ? tx(' against ') + o.delta.label : '') + ')' }),
       o.delta.label ? h(doc, 'span', { cls: 'drishti-figure-against', text: ' ' + o.delta.label, attrs: { 'aria-hidden': 'true' } }) : null]));
   }
   if (!masked) {
@@ -91,7 +91,7 @@ export function figure(doc, o) {
     if (o.meter) {
       const m = o.meter;
       kids.push(h(doc, 'span', { cls: 'drishti-figure-visual' }, [h(doc, 'meter', { cls: 'drishti-figure-meter', attrs: { min: 0, max: m.limit, high: m.limit * 0.9, optimum: 0, value: m.value,
-        'aria-label': m.label || (o.label + ' against its limit'), title: m.value + ' of ' + m.limit } })]));
+        'aria-label': m.label || (o.label + tx(' against its limit')), title: m.value + tx(' of ') + m.limit } })]));
     }
     if (o.visual) { kids.push(h(doc, 'span', { cls: 'drishti-figure-visual' }, [typeof o.visual === 'function' ? o.visual(doc) : o.visual])); }
   }

@@ -16,7 +16,7 @@
 /* The Shell's first run: the guided setup for an administrator (Place, Add, Grant, Check as four steps, the current one marked, each saying what it
    asks) and the checklist on the empty Home (what is done, what is next, each item a link or a button; an item whose server part is not built is
    said so). The parts draw state they are given; the host decides what is done. */
-import { h, buttonEl, safeUrl } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, safeUrl, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { NOT_AVAILABLE } from './drishti_module-model.js';
 
 /**
@@ -43,7 +43,7 @@ export function guidedSetup(doc, o) {
     if (o.onStep && s.state !== 'unavailable') { el.addEventListener('click', () => o.onStep(s.id)); }
     return el;
   });
-  return h(doc, 'ol', { cls: 'drishti-setup', attrs: { 'aria-label': 'Setup steps' }, data: { guidedSetup: '1' } }, items);
+  return h(doc, 'ol', { cls: 'drishti-setup', attrs: { 'aria-label': tx('Setup steps') }, data: { guidedSetup: '1' } }, items);
 }
 
 /**
@@ -77,7 +77,7 @@ export function firstRunChecklist(doc, o) {
   });
   return h(doc, 'section', { cls: 'drishti-checklist', attrs: { 'aria-label': o.title }, data: { firstRunChecklist: '1' } }, [
     h(doc, 'h2', { text: o.title }), o.intro ? h(doc, 'p', { cls: 'drishti-checklist-intro', text: o.intro }) : null,
-    h(doc, 'p', { cls: 'drishti-checklist-count', text: done + ' of ' + o.items.length + ' done' }), h(doc, 'ol', {}, lis)]);
+    h(doc, 'p', { cls: 'drishti-checklist-count', text: done + tx(' of ') + o.items.length + tx(' done') }), h(doc, 'ol', {}, lis)]);
 }
 
 /**

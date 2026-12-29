@@ -37,6 +37,7 @@
   var __m = {};
   /* ---- src/drishti_code-json.js ---- */
   __m["src/drishti_code-json.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     function jsonMode() {
       return {
         startState: () => ({}),
@@ -200,14 +201,14 @@
         const actual = typeOf(v);
         if (s.type !== undefined) {
           const want = [].concat(s.type);
-          if (want.indexOf(actual) < 0 && !(actual === 'integer' && want.indexOf('number') >= 0)) { say(parts, name(parts) + ' must be ' + want.join(' or ') + ', not ' + actual); return; }
+          if (want.indexOf(actual) < 0 && !(actual === 'integer' && want.indexOf('number') >= 0)) { say(parts, name(parts) + tx(' must be ') + want.join(tx(' or ')) + tx(', not ') + actual); return; }
         }
-        if (Array.isArray(s.enum) && !s.enum.some((e) => JSON.stringify(e) === JSON.stringify(v))) { say(parts, name(parts) + ' must be one of ' + s.enum.map((e) => JSON.stringify(e)).join(', ')); }
+        if (Array.isArray(s.enum) && !s.enum.some((e) => JSON.stringify(e) === JSON.stringify(v))) { say(parts, name(parts) + tx(' must be one of ') + s.enum.map((e) => JSON.stringify(e)).join(', ')); }
         if (actual === 'object') {
-          (Array.isArray(s.required) ? s.required : []).forEach((k) => { if (!Object.prototype.hasOwnProperty.call(v, k)) { say(parts, name(parts) + ' needs "' + k + '"'); } });
+          (Array.isArray(s.required) ? s.required : []).forEach((k) => { if (!Object.prototype.hasOwnProperty.call(v, k)) { say(parts, name(parts) + tx(' needs "') + k + '"'); } });
           Object.keys(v).forEach((k) => {
             const own = s.properties && Object.prototype.hasOwnProperty.call(s.properties, k);
-            if (own) { walk(s.properties[k], v[k], parts.concat([k])); } else if (s.additionalProperties === false) { say(parts.concat([k]), '"' + k + '" is not allowed in ' + name(parts), '#key'); } else if (s.additionalProperties && typeof s.additionalProperties === 'object') { walk(s.additionalProperties, v[k], parts.concat([k])); }
+            if (own) { walk(s.properties[k], v[k], parts.concat([k])); } else if (s.additionalProperties === false) { say(parts.concat([k]), '"' + k + tx('" is not allowed in ') + name(parts), '#key'); } else if (s.additionalProperties && typeof s.additionalProperties === 'object') { walk(s.additionalProperties, v[k], parts.concat([k])); }
           });
         } else if (actual === 'array' && s.items) { v.forEach((x, n) => walk(Array.isArray(s.items) ? s.items[n] : s.items, x, parts.concat([n]))); }
       };
@@ -437,7 +438,7 @@
   })();
   /* ---- src/drishti_code-editor.js ---- */
   __m["src/drishti_code-editor.js"] = (function () {
-    var __i = __lib("drishti-kernel"), staticUrl = __i.staticUrl, loadScript = __i.loadScript, loadStyle = __i.loadStyle, announce = __i.announce, h = __i.h;
+    var __i = __lib("drishti-kernel"), staticUrl = __i.staticUrl, loadScript = __i.loadScript, loadStyle = __i.loadStyle, announce = __i.announce, h = __i.h, tx = __i.tx;
     var __i = __m["src/drishti_code-modes.js"], modes = __i.modes, defineModes = __i.defineModes, tokens = __i.tokens;
     var provide = __lib("drishti-kernel").provide;
     var __i = __m["src/drishti_code-json.js"], jsonComplete = __i.jsonComplete, jsonLint = __i.jsonLint;
@@ -476,7 +477,7 @@
         this.value = String(o.value || '');
         this.problems = [];
         this.marks = [];
-        this.area = this.el('textarea', { cls: 'di-field di-code-fallback', attrs: { 'aria-label': o.label || 'Code', spellcheck: 'false', readonly: o.readOnly || null } });
+        this.area = this.el('textarea', { cls: 'di-field di-code-fallback', attrs: { 'aria-label': o.label || tx('Code'), spellcheck: 'false', readonly: o.readOnly || null } });
         this.area.value = this.value;
         if (o.height === 'auto') { this.area.rows = 1; this.area.style.minHeight = (o.minHeight || 0) + 'px'; } else { this.area.style.height = o.height + 'px'; }
         this.area.addEventListener('input', () => { this.value = this.area.value; this.changed(); });
@@ -486,18 +487,18 @@
           if (fn) { e.preventDefault(); fn(); }
         });
         this.box = this.el('div', { cls: 'di-code-box' }, [this.area]);
-        this.list = this.el('ul', { cls: 'di-problems', attrs: { 'aria-label': 'Problems', hidden: true } });
+        this.list = this.el('ul', { cls: 'di-problems', attrs: { 'aria-label': tx('Problems'), hidden: true } });
         host.append(this.box, this.list);
         host.toggleAttribute('data-readonly', !!o.readOnly);
         this.pop = new Popover(this.doc, { cls: 'di-complete-pop', role: 'presentation', theme: host, onClose: () => { this.completing = null; } });
-        this.listbox = new Listbox(this.doc, { label: 'Completions', cap: 50, onPick: (it) => this.accept(it.entry),
+        this.listbox = new Listbox(this.doc, { label: tx('Completions'), cap: 50, onPick: (it) => this.accept(it.entry),
           render: (it, el) => { el.append(h(this.doc, 'span', { cls: 'di-option-label', text: it.label }), h(this.doc, 'span', { cls: 'di-option-detail', text: it.detail })); } });
         const B = this.busy = [1, 0, 0], mark = () => host.toggleAttribute('data-ce-busy', B.some(Boolean));          // engine, lint waited, lints running: Drishti.settled waits
         const lint = debounce(() => { B[1] = 0; B[2] += 1; const d = () => { B[2] -= 1; mark(); }; this.runLint().then(d, d); }, o.lintDelay);
         this.lintSoon = () => { B[1] = 1; mark(); lint(); };
         this.lintSoon.cancel = () => { lint.cancel(); B[1] = 0; mark(); };
         mark();
-        this.ready = ensureCodeMirror(o.CodeMirror).then((CM) => this.mount(CM), () => { this.say('The code editor could not load; the text is edited as plain text'); return null; }).then((r) => { B[0] = 0; mark(); return r; });
+        this.ready = ensureCodeMirror(o.CodeMirror).then((CM) => this.mount(CM), () => { this.say(tx('The code editor could not load; the text is edited as plain text')); return null; }).then((r) => { B[0] = 0; mark(); return r; });
       }
       mount(CM) {
         if (!this.host.isConnected && !this.box.isConnected) { return null; }
@@ -516,7 +517,7 @@
           }
           if (this.invalid) { this.setInvalid(true); }
           const ta = cm.getInputField();
-          if (ta) { ta.setAttribute('aria-label', (o.label || 'Code') + (o.readOnly ? ' (read-only)' : '')); }
+          if (ta) { ta.setAttribute('aria-label', (o.label || tx('Code')) + (o.readOnly ? tx(' (read-only)') : '')); }
           if (o.singleLine) { cm.on('beforeChange', (x, ch) => { if (ch.update && ch.text.length > 1) { ch.update(ch.from, ch.to, [ch.text.join(' ')]); } }); }
           cm.on('change', (x, ch) => {
             this.value = cm.getValue();
@@ -598,7 +599,7 @@
           if (text !== this.value) { return this.problems; }
           this.setProblems(problems || []);
           return this.problems;
-        }, (err) => { this.setProblems([{ line: 1, severity: 'info', message: 'The check could not run: ' + (err && err.message ? err.message : err) }]); return this.problems; });
+        }, (err) => { this.setProblems([{ line: 1, severity: 'info', message: tx('The check could not run: {err}', { err: (err && err.message ? err.message : err) }) }]); return this.problems; });
       }
       setProblems(problems) {
         this.problems = problems.slice().sort((a, b) => a.line - b.line || (a.from || 0) - (b.from || 0));
@@ -615,7 +616,7 @@
         }
         this.list.textContent = '';
         this.list.hidden = !this.problems.length;
-        this.problems.forEach((p) => this.list.appendChild(h(this.doc, 'li', { cls: 'di-problem di-lint-' + (p.severity || 'error') }, [h(this.doc, 'button', { cls: 'di-link', text: 'Line ' + p.line + ': ' + p.message,
+        this.problems.forEach((p) => this.list.appendChild(h(this.doc, 'li', { cls: 'di-problem di-lint-' + (p.severity || 'error') }, [h(this.doc, 'button', { cls: 'di-link', text: tx('Line {line}: {error}', { line: p.line, error: p.message }),
           attrs: { type: 'button' }, on: { click: () => this.goTo(p.line, p.from || 0) } })])));
         this.host.classList.toggle('di-invalid', this.problems.some((p) => (p.severity || 'error') === 'error'));
         this.emit('lint', { problems: this.problems.slice() });
@@ -674,8 +675,8 @@
         const hl = (text) => { const span = this.el('span', { cls: 'di-code-line' }); tokens(o.mode, text)[0].forEach((t) => span.appendChild(this.el('span', { cls: t.style ? 'cm-' + t.style.split(' ').join(' cm-') : null, text: t.text }))); return span; };
         this.host.appendChild(this.el('div', { cls: 'di-diff-head' }, [this.el('b', { text: o.labels[0] + ' → ' + o.labels[1] }), ' ', this.el('span', { cls: 'di-diff-add', text: '+' + st.added }), ' ',
           this.el('span', { cls: 'di-diff-del', text: '−' + st.removed }), this.el('span', { cls: 'di-sp' }),
-          this.el('button', { cls: 'di-btn', text: o.layout === 'side' ? 'Unified' : 'Side by side', attrs: { type: 'button' }, data: { act: 'layout' }, on: { click: () => { o.layout = o.layout === 'side' ? 'unified' : 'side'; this.render(); } } })]));
-        const table = this.el('div', { cls: 'di-diff di-diff-' + o.layout, attrs: { role: 'table', 'aria-label': 'Changes: ' + st.added + ' lines added, ' + st.removed + ' removed' } });
+          this.el('button', { cls: 'di-btn', text: o.layout === 'side' ? tx('Unified') : tx('Side by side'), attrs: { type: 'button' }, data: { act: 'layout' }, on: { click: () => { o.layout = o.layout === 'side' ? 'unified' : 'side'; this.render(); } } })]));
+        const table = this.el('div', { cls: 'di-diff di-diff-' + o.layout, attrs: { role: 'table', 'aria-label': tx('Changes: {added} lines added, {removed} removed', { added: st.added, removed: st.removed }) } });
         const cell = (side, mark) => side ? [this.el('span', { cls: 'di-ln', text: String(side.n), attrs: { role: 'cell' } }), this.el('span', { cls: 'di-mark', text: mark, attrs: { role: 'cell', 'aria-label': mark === '+' ? 'added' : mark === '−' ? 'removed' : null } }), this.el('span', { cls: 'di-code-cell', attrs: { role: 'cell' } }, [hl(side.text)])]
           : [this.el('span', { cls: 'di-ln', attrs: { role: 'cell' } }), this.el('span', { cls: 'di-mark', attrs: { role: 'cell' } }), this.el('span', { cls: 'di-code-cell di-empty-side', attrs: { role: 'cell' } })];
         if (o.layout === 'side') {
@@ -694,6 +695,7 @@
   })();
   /* ---- src/drishti_code-upgrade.js ---- */
   __m["src/drishti_code-upgrade.js"] = (function () {
+    var tx = __lib("drishti-kernel").tx;
     var CodeEditor = __m["src/drishti_code-editor.js"].CodeEditor;
     const SELECTOR = 'textarea[data-di-code]:not([data-di-code-upgraded]), input[data-di-code]:not([data-di-code-upgraded])';
     function nativeValue(ta) {
@@ -707,7 +709,7 @@
       host.className = 'di-code-host' + (one ? ' di-code-line' : '');
       (ta.closest('label') || ta).after(host);                    // out of a label: a click in the editor is the editor's, not the label's
       const native = nativeValue(ta);
-      const editor = new CodeEditor(host, { mode: o.mode || ta.getAttribute('data-di-code') || 'text', value: native.get.call(ta), label: ta.getAttribute('aria-label') || o.label || ta.getAttribute('placeholder') || 'Code',
+      const editor = new CodeEditor(host, { mode: o.mode || ta.getAttribute('data-di-code') || 'text', value: native.get.call(ta), label: ta.getAttribute('aria-label') || o.label || ta.getAttribute('placeholder') || tx('Code'),
         height: one ? 'auto' : o.height || Number(ta.getAttribute('data-di-code-height')) || Math.max(120, (Number(ta.getAttribute('rows')) || 8) * 19), readOnly: ta.readOnly, lineWrapping: true,
         singleLine: one, lineNumbers: !one, tabLeaves: one || !!o.tabLeaves, complete: o.complete, completeAfter: o.completeAfter, catalogue: o.catalogue, lint: o.lint, keys: o.keys });
       ta.hidden = true;

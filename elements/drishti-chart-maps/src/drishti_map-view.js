@@ -19,7 +19,7 @@
    : 'ranking' (A, the default: a side column with the legend, the top ten with bars and the selected place with Explain and the
    drill) and 'table' (B: a floating legend, a world inset once drilled, the selected place in a floating card, a sortable table under
    the map). A click selects a place (its rows go to a linked grid) and explains it. */
-import { h, ToastTray, url as drishtiUrl, fetcher } from '../../drishti-kernel/src/drishti_index.js';
+import { h, ToastTray, url as drishtiUrl, fetcher, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { showState } from '../../drishti-values/src/drishti_index.js';
 import { isRegionLevel, regionName, createGeoLoader, fitView } from '../../drishti-maps/src/drishti_index.js';
 import { buildMap } from './drishti_chart-map.js';
@@ -70,8 +70,8 @@ export class MapView {
    */
   remount() {
     const c = this.c, doc = c.doc;
-    this.crumb = h(doc, 'nav', { cls: 'dc-crumb', attrs: { 'aria-label': 'Map level' } });
-    this.picker = selectElement(doc, { label: 'Metric', options: [], search: false }, { class: 'dc-metric' });     // drishti-inputs' Select: the metrics by their index
+    this.crumb = h(doc, 'nav', { cls: 'dc-crumb', attrs: { 'aria-label': tx('Map level') } });
+    this.picker = selectElement(doc, { label: tx('Metric'), options: [], search: false }, { class: 'dc-metric' });     // drishti-inputs' Select: the metrics by their index
     this.picker.component.on('change', (d) => { this.metricIndex = Number(d.value) || 0; this.highlight = null; this.draw(); c.emit('metricChanged', { metric: this.metric() }); });
     c.headExtra.textContent = '';
     c.headExtra.append(this.crumb, this.picker);
@@ -116,7 +116,7 @@ export class MapView {
   go(level) {
     const c = this.c;
     c.loadingEl.hidden = false;
-    showState(c.loadingEl, 'loading', { text: level === 'world' ? 'Loading the world…' : isRegionLevel(level) ? 'Loading ' + (level === 'continents' ? 'the continents' : regionName(level)) + '…' : 'Loading regions/' + level + '.json…', overlay: true });
+    showState(c.loadingEl, 'loading', { text: level === 'world' ? tx('Loading the world…') : isRegionLevel(level) ? tx('Loading ') + (level === 'continents' ? tx('the continents') : regionName(level)) + '…' : tx('Loading regions/') + level + '.json…', overlay: true });
     const shapes = level === 'world' ? this.loader.world() : isRegionLevel(level) ? this.loader.regionLevel(level) : this.loader.regions(level);
     const rows = level !== 'world' && c.o.placeData && !this.levelRows[level] ? Promise.resolve(c.o.placeData(level)).then((r) => { this.levelRows[level] = rowsOf(r); }) : Promise.resolve();
     const names = level === 'world' ? null : this.loader.world().then((w) => { this.worldGeo = w; }, () => null);   // a country's name and the inset need the world
@@ -129,7 +129,7 @@ export class MapView {
       }
       if (!geo.regionKind && geo.level !== 'world') {          // a country's first-level regions: the trail is the path that led here (a sub-region's countries) or the world
         const up = this.geo && this.geo.regionKind === 'countries' ? this.geo : null;
-        geo.trail = up ? up.trail.concat([{ level: up.level, label: up.title }]) : [{ level: 'world', label: 'World' }];
+        geo.trail = up ? up.trail.concat([{ level: up.level, label: up.title }]) : [{ level: 'world', label: tx('World') }];
       }
       this.geo = geo;
       this.sel = null;
@@ -139,7 +139,7 @@ export class MapView {
       c.emit('levelChanged', { level: geo.level, places: geo.list.length });
     }, (e) => {
       c.loadingEl.hidden = true;
-      this.say(level === 'world' ? 'The world map did not load: ' + e.message : 'No regions for ' + level + ' (' + e.message + ')');
+      this.say(level === 'world' ? tx('The world map did not load: ') + e.message : tx('No regions for ') + level + ' (' + e.message + ')');
       if (!this.geo) { c.fail(e); }
     });
   }
@@ -154,7 +154,7 @@ export class MapView {
     return this.go(String(iso3).toUpperCase()).then(() => {
       if (this.geo && this.geo.level === String(iso3).toUpperCase() && first) {
         const pts = this.geo.points.length;
-        this.say(this.placeName(iso3, true) + ': ' + this.geo.list.length + ' regions loaded' + (pts ? ' (' + pts + ' as points)' : ''));
+        this.say(this.placeName(iso3, true) + ': ' + this.geo.list.length + tx(' regions loaded') + (pts ? ' (' + pts + ' as points)' : ''));
       }
     });
   }
@@ -247,7 +247,7 @@ export class MapView {
       formatter: (p) => {
         const pl = byCode.get(p.name), el = tooltipElement(c.doc, Object.assign({}, p, { seriesName: built.metric.title || built.metric.field, value: pl ? pl.v : null, seriesType: 'map' }), { fmt: fmt, xfmt: fmt, names: () => (pl ? pl.name + ' · ' + pl.code : p.name) });
         if (pl && pl.v !== null && tot) { el.appendChild(h(c.doc, 'div', { cls: 'dc-tip-r' }, [h(c.doc, 'span', { text: 'share' }), h(c.doc, 'b', { text: (100 * pl.v / tot).toFixed(1) + '%' })])); }
-        if (pl && !pl.point && this.canDrill()) { el.appendChild(h(c.doc, 'div', { cls: 'dc-tip-h', text: 'double-click for its ' + this.below1() })); }
+        if (pl && !pl.point && this.canDrill()) { el.appendChild(h(c.doc, 'div', { cls: 'dc-tip-h', text: tx('double-click for its {x}', { x: this.below1() }) })); }
         return el;
       } });
     c.built = { option: built.option, table: built.table, legend: [], summary: built.summary };
@@ -265,9 +265,9 @@ export class MapView {
   chrome(built, fmt) {
     const c = this.c, doc = c.doc, lvl = this.geo.level;
     this.crumb.textContent = '';
-    const trail = this.geo.trail || (lvl === 'world' ? [] : [{ level: 'world', label: 'World' }]);
+    const trail = this.geo.trail || (lvl === 'world' ? [] : [{ level: 'world', label: tx('World') }]);
     trail.forEach((t) => { this.crumb.append(h(doc, 'button', { cls: 'dc-link', text: t.label, attrs: { type: 'button', 'data-go': t.level }, on: { click: () => this.go(t.level) } }), ' › '); });
-    this.crumb.appendChild(h(doc, 'b', { text: this.geo.title || (lvl === 'world' ? 'World' : this.placeName(lvl, true)) }));
+    this.crumb.appendChild(h(doc, 'b', { text: this.geo.title || (lvl === 'world' ? tx('World') : this.placeName(lvl, true)) }));
     const ms = this.metrics();
     const pick = this.picker.component;
     if (pick.options.length !== ms.length) { pick.setOptions(ms.map((m, i) => ({ value: String(i), label: m.title || m.field }))); }
@@ -279,24 +279,24 @@ export class MapView {
     this.below.textContent = '';
     c.side.hidden = this.mode !== 'ranking';
     if (this.mode === 'ranking') {
-      c.side.append(h(doc, 'h4', { cls: 'dc-h', text: 'Legend · ' + (built.scale.type === 'quantile' ? 'quantiles' : 'continuous') }), legend, h(doc, 'h4', { cls: 'dc-h', text: 'Top 10' }), this.rankEl(built, fmt),
-        h(doc, 'h4', { cls: 'dc-h', text: 'Selected' }), detail || h(doc, 'p', { cls: 'dc-hint', text: 'Click a ' + this.noun() + ' for its figure and how it was made.' }));
+      c.side.append(h(doc, 'h4', { cls: 'dc-h', text: tx('Legend · {x}', { x: (built.scale.type === 'quantile' ? 'quantiles' : 'continuous') }) }), legend, h(doc, 'h4', { cls: 'dc-h', text: tx('Top 10') }), this.rankEl(built, fmt),
+        h(doc, 'h4', { cls: 'dc-h', text: tx('Selected') }), detail || h(doc, 'p', { cls: 'dc-hint', text: tx('Click a {x} for its figure and how it was made.', { x: this.noun() }) }));
     } else {
       this.float.append(h(doc, 'div', { cls: 'dc-float-legend' }, [h(doc, 'div', { text: built.metric.title || built.metric.field }), legend]));
       if (lvl !== 'world' && this.worldGeo) {
-        const up = trail.length ? trail[trail.length - 1] : { level: 'world', label: 'World' };
-        this.float.appendChild(h(doc, 'button', { cls: 'dc-inset', text: '‹ ' + up.label + ' · ' + (this.geo.title || this.placeName(lvl, true)), attrs: { type: 'button', 'data-go': up.level, title: 'Back to ' + up.label }, on: { click: () => this.go(up.level) } }));
+        const up = trail.length ? trail[trail.length - 1] : { level: 'world', label: tx('World') };
+        this.float.appendChild(h(doc, 'button', { cls: 'dc-inset', text: '‹ ' + up.label + ' · ' + (this.geo.title || this.placeName(lvl, true)), attrs: { type: 'button', 'data-go': up.level, title: tx('Back to {label}', { label: up.label }) }, on: { click: () => this.go(up.level) } }));
       }
       if (detail) { detail.classList.add('dc-float-card'); this.float.appendChild(detail); }
       if (!c.tableOpen) { this.below.appendChild(this.tableEl(built, fmt, 'dc-sortable')); }
     }
     const nd = built.places.filter((p) => p.v === null).length;
     c.status.textContent = '';
-    [h(doc, 'b', { text: lvl === 'world' ? 'world-countries.json' : this.geo.regionKind ? 'world-regions.yaml' : 'regions/' + lvl + '.json' }), h(doc, 'span', { text: 'Natural Earth ' + (lvl === 'world' || this.geo.regionKind ? '1:110m' : '1:10m admin-1') + ' · ' + this.geo.projection }),
-      h(doc, 'span', { cls: 'dc-rows', text: built.places.length + ' ' + (built.places.length === 1 ? this.noun() : this.noun() === 'country' ? 'countries' : this.noun() + 's') }), h(doc, 'span', { text: nd + ' without data' }),
-      built.unmatched ? h(doc, 'span', { text: built.unmatched + ' rows match no place' }) : null,
-      c.spec.disclaimer ? h(doc, 'span', { cls: 'dc-hint dc-disclaimer', text: typeof c.spec.disclaimer === 'string' ? c.spec.disclaimer : 'Boundaries are Natural Earth\'s (de facto); disputed areas are drawn as it draws them, and no position is taken.' }) : null,
-      h(doc, 'span', { cls: 'dc-hint', text: this.canDrill() ? 'double-click a ' + this.noun() + ' to open its ' + this.below1() : 'loaded on demand, cached for the session' })].forEach((x) => { if (x) { c.status.appendChild(x); } });
+    [h(doc, 'b', { text: lvl === 'world' ? 'world-countries.json' : this.geo.regionKind ? 'world-regions.yaml' : 'regions/' + lvl + '.json' }), h(doc, 'span', { text: tx('Natural Earth {x} · {projection}', { x: (lvl === 'world' || this.geo.regionKind ? '1:110m' : '1:10m admin-1'), projection: this.geo.projection }) }),
+      h(doc, 'span', { cls: 'dc-rows', text: built.places.length + ' ' + (built.places.length === 1 ? this.noun() : this.noun() === 'country' ? 'countries' : this.noun() + 's') }), h(doc, 'span', { text: nd + tx(' without data') }),
+      built.unmatched ? h(doc, 'span', { text: built.unmatched + tx(' rows match no place') }) : null,
+      c.spec.disclaimer ? h(doc, 'span', { cls: 'dc-hint dc-disclaimer', text: typeof c.spec.disclaimer === 'string' ? c.spec.disclaimer : tx('Boundaries are Natural Earth\'s (de facto); disputed areas are drawn as it draws them, and no position is taken.') }) : null,
+      h(doc, 'span', { cls: 'dc-hint', text: this.canDrill() ? 'double-click a ' + this.noun() + tx(' to open its ') + this.below1() : tx('loaded on demand, cached for the session') })].forEach((x) => { if (x) { c.status.appendChild(x); } });
   }
 
   /** @private the legend: quantile classes with counts (a click keeps one class bright) or the continuous ramp; no data hatched */
@@ -312,7 +312,7 @@ export class MapView {
       ramp.style.setProperty('background', 'linear-gradient(to right, ' + this.c.envNow.theme.sequential.join(', ') + ')');
       rows.push(ramp, h(doc, 'div', { cls: 'dc-ramp-ticks' }, [h(doc, 'span', { text: fmt(sc.min) }), h(doc, 'span', { text: fmt(sc.max) })]));
     }
-    rows.push(h(doc, 'div', { cls: 'dc-lgq dc-nodata-row' }, [sw(null, 'dc-hatch'), h(doc, 'span', { text: 'No data' }), h(doc, 'span', { cls: 'dc-n', text: String(sc.nodata) })]));
+    rows.push(h(doc, 'div', { cls: 'dc-lgq dc-nodata-row' }, [sw(null, 'dc-hatch'), h(doc, 'span', { text: tx('No data') }), h(doc, 'span', { cls: 'dc-n', text: String(sc.nodata) })]));
     return h(doc, 'div', { cls: 'dc-lgq-list' }, rows);
   }
 
@@ -332,11 +332,11 @@ export class MapView {
     const doc = this.c.doc, p = this.sel && built.places.find((x) => x.code === this.sel);
     if (!p) { return null; }
     const withV = built.places.filter((x) => x.v !== null), tot = withV.reduce((s, x) => s + x.v, 0), rank = withV.filter((x) => x.v > (p.v || 0)).length + 1;
-    const links = [h(doc, 'button', { cls: 'dc-btn', text: 'Explain', attrs: { type: 'button', 'data-act': 'explain' }, on: { click: () => this.c.explain(this.context(p, built)) } })];
-    if (this.canDrill() && !p.point) { links.unshift(h(doc, 'button', { cls: 'dc-btn dc-go', text: 'Drill into ' + this.below1() + ' ›', attrs: { type: 'button', 'data-drill': p.code }, on: { click: () => this.activate(p.code) } })); }
+    const links = [h(doc, 'button', { cls: 'dc-btn', text: tx('Explain'), attrs: { type: 'button', 'data-act': 'explain' }, on: { click: () => this.c.explain(this.context(p, built)) } })];
+    if (this.canDrill() && !p.point) { links.unshift(h(doc, 'button', { cls: 'dc-btn dc-go', text: tx('Drill into {x} ›', { x: this.below1() }), attrs: { type: 'button', 'data-drill': p.code }, on: { click: () => this.activate(p.code) } })); }
     return h(doc, 'div', { cls: 'dc-detail', attrs: { 'data-place': p.code } }, [h(doc, 'div', { cls: 'dc-detail-k', text: (built.metric.title || built.metric.field) + ' · ' + p.name }),
       h(doc, 'div', { cls: 'dc-detail-v', text: fmt(p.v) }),
-      h(doc, 'div', { cls: 'dc-detail-k', text: p.v === null ? 'No figure here' : 'rank ' + rank + ' of ' + withV.length + ' · ' + (tot ? (100 * p.v / tot).toFixed(1) : '0') + '% of the total' }),
+      h(doc, 'div', { cls: 'dc-detail-k', text: p.v === null ? tx('No figure here') : 'rank ' + rank + tx(' of ') + withV.length + ' · ' + (tot ? (100 * p.v / tot).toFixed(1) : '0') + tx('% of the total') }),
       h(doc, 'div', { cls: 'dc-detail-links' }, links)]);
   }
 
@@ -348,7 +348,7 @@ export class MapView {
     const head = (key, text) => h(doc, 'th', { attrs: { scope: 'col', 'aria-sort': k === key ? (d < 0 ? 'descending' : 'ascending') : 'none' } }, [h(doc, 'button', { cls: 'dc-sort', text: text + (k === key ? (d < 0 ? ' ▼' : ' ▲') : ''),
       attrs: { type: 'button', 'data-sort': key }, on: { click: () => { this.sort = { k: key, d: this.sort.k === key ? -this.sort.d : -1 }; this.draw(); } } })]);
     return h(doc, 'table', { cls: cls }, [h(doc, 'caption', { text: built.summary }),
-      h(doc, 'thead', {}, [h(doc, 'tr', {}, [head('c', 'Code'), head('n', this.noun().charAt(0).toUpperCase() + this.noun().slice(1)), head('v', built.metric.title || built.metric.field), h(doc, 'th', { text: 'Share', attrs: { scope: 'col' } })])]),
+      h(doc, 'thead', {}, [h(doc, 'tr', {}, [head('c', 'Code'), head('n', this.noun().charAt(0).toUpperCase() + this.noun().slice(1)), head('v', built.metric.title || built.metric.field), h(doc, 'th', { text: tx('Share'), attrs: { scope: 'col' } })])]),
       h(doc, 'tbody', {}, rows.map((p) => {
         const bar = h(doc, 'span', { cls: 'dc-cellbar' });
         bar.style.setProperty('width', Math.round(60 * Math.abs(p.v || 0) / mx) + 'px');

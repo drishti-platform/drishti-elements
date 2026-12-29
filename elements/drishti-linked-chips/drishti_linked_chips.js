@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_chips.js ---- */
   __m["src/drishti_chips.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, kernelAnnounce = __i.announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, kernelAnnounce = __i.announce, tx = __i.tx;
     var __i = __lib("drishti-linked"), fieldLabel = __i.fieldLabel, fieldsOf = __i.fieldsOf;
     const GLYPH = { filter: '▽', highlight: '◈', mixed: '◧' };
     const WORD = { filter: 'filter', highlight: 'highlight', mixed: 'mixed' };
@@ -65,14 +65,14 @@
         this.doc = doc; this.co = co; this.group = o.group || 'page'; this.labels = o.labels || fieldLabel;
         this.say = o.announce || ((t) => kernelAnnounce(t, { politeness: 'polite', document: doc }));
         const btn = (cls, glyph, word, fn) => buttonEl(doc, { cls: 'dl-act ' + cls, attrs: { 'aria-label': word, title: word }, on: { click: fn } }, [h(doc, 'span', { cls: 'dl-glyph', text: glyph, attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dl-lbl', text: word })]);
-        this.hint = h(doc, 'span', { cls: 'dl-hint', text: 'Nothing picked. Pick a mark or drag a range in a panel.' });
+        this.hint = h(doc, 'span', { cls: 'dl-hint', text: tx('Nothing picked. Pick a mark or drag a range in a panel.') });
         this.chips = h(doc, 'span', { cls: 'dl-chips' });
         this.moreBtn = buttonEl(doc, { cls: 'dl-more-btn', attrs: { hidden: '', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, on: { click: () => this.openMore() } });
         this.undoBtn = btn('dl-undo', '↶', 'Undo', () => this.co.undo());
         this.redoBtn = btn('dl-redo', '↷', 'Redo', () => this.co.redo());
         this.clearBtn = btn('dl-clearall', '✕', 'Clear all', () => this.co.clearGroup(this.group));
         this.acts = h(doc, 'span', { cls: 'dl-strip-acts' }, [this.undoBtn, this.redoBtn, this.clearBtn]);
-        this.el = h(doc, 'div', { cls: 'dl-strip', attrs: { role: 'toolbar', 'aria-label': 'Selections on this page', 'aria-orientation': 'horizontal', 'data-drishti-strip': '' } }, [this.chips, this.hint, this.moreBtn, this.acts]);
+        this.el = h(doc, 'div', { cls: 'dl-strip', attrs: { role: 'toolbar', 'aria-label': tx('Selections on this page'), 'aria-orientation': 'horizontal', 'data-drishti-strip': '' } }, [this.chips, this.hint, this.moreBtn, this.acts]);
         this.pop = null; this.opener = null; this._rows = []; this._active = null;
         this.el.addEventListener('keydown', (e) => this.key(e));
         this._docKey = (e) => this.docKey(e);
@@ -107,7 +107,7 @@
       }
       chip(r) {
         const doc = this.doc, b = buttonEl(doc, { cls: 'dl-chip dl-mode-' + r.mode, data: { pub: r.id, mode: r.mode }, attrs: { 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, on: { click: () => this.openChip(b, r) } },
-          [h(doc, 'span', { cls: 'dl-glyph', text: GLYPH[r.mode], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dl-mode', text: WORD[r.mode] }), h(doc, 'span', { cls: 'dl-chip-text', text: r.text + ' · from ' + r.from })]);
+          [h(doc, 'span', { cls: 'dl-glyph', text: GLYPH[r.mode], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dl-mode', text: WORD[r.mode] }), h(doc, 'span', { cls: 'dl-chip-text', text: r.text + tx(' · from ') + r.from })]);
         return b;
       }
       layout() {
@@ -126,7 +126,7 @@
         this.chips.classList.remove('dl-measure');
         this.hidden = this._rows.slice(shown);
         kids.forEach((c, i) => { c.hidden = i >= shown; });
-        if (this.hidden.length) { this.moreBtn.hidden = false; this.moreBtn.textContent = '+' + this.hidden.length + ' more'; this.moreBtn.setAttribute('aria-label', this.hidden.length + ' more selection' + (this.hidden.length > 1 ? 's' : '')); }
+        if (this.hidden.length) { this.moreBtn.hidden = false; this.moreBtn.textContent = tx('+{n} more', { n: this.hidden.length }); this.moreBtn.setAttribute('aria-label', this.hidden.length + ' more selection' + (this.hidden.length > 1 ? 's' : '')); }
       }
       items() { return Array.from(this.el.querySelectorAll('button')).filter((b) => !b.hidden && !b.closest('.dl-pop')); }
       roving(keep) {
@@ -170,14 +170,14 @@
       }
       openChip(opener, r) {
         if (this.pop && this.opener === opener) { this.closeMenu(true); return; }
-        const doc = this.doc, body = [h(doc, 'h5', {}, [h(doc, 'span', { cls: 'dl-pill dl-chip-mode' }, [h(doc, 'span', { cls: 'dl-glyph', text: GLYPH[r.mode], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { text: WORD[r.mode] })]), h(doc, 'span', { text: r.text })]), h(doc, 'p', { cls: 'dl-from', text: 'From ' + r.from })];
-        const ul = h(doc, 'ul', { cls: 'dl-effects', attrs: { 'aria-label': 'What this does to each panel' } });
+        const doc = this.doc, body = [h(doc, 'h5', {}, [h(doc, 'span', { cls: 'dl-pill dl-chip-mode' }, [h(doc, 'span', { cls: 'dl-glyph', text: GLYPH[r.mode], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { text: WORD[r.mode] })]), h(doc, 'span', { text: r.text })]), h(doc, 'p', { cls: 'dl-from', text: tx('From {from}', { from: r.from }) })];
+        const ul = h(doc, 'ul', { cls: 'dl-effects', attrs: { 'aria-label': tx('What this does to each panel') } });
         this.co.effectsOf(r.id).forEach((e) => {
           const w = EFFECT[e.effect] || ['', e.effect], fields = e.skipped.filter((s) => s.field).map((s) => this.labels(s.field)).join(', ');
           ul.appendChild(h(doc, 'li', { cls: 'dl-eff dl-eff-' + e.effect, data: { effect: e.effect } }, [h(doc, 'span', { cls: 'dl-glyph', text: w[0], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dl-eff-panel', text: e.title }), h(doc, 'span', { cls: 'dl-eff-word', text: w[1].toLowerCase() === w[1] ? w[1] : w[1].charAt(0).toLowerCase() + w[1].slice(1) + (fields && e.effect !== 'filtered' && e.effect !== 'highlighted' ? ': ' + fields : '') })]));
         });
         body.push(ul);
-        const rm = buttonEl(doc, { cls: 'dl-close dl-remove', text: 'Remove this selection', on: { click: () => { const id = r.id; this.closeMenu(false); this.remove(id); } } });
+        const rm = buttonEl(doc, { cls: 'dl-close dl-remove', text: tx('Remove this selection'), on: { click: () => { const id = r.id; this.closeMenu(false); this.remove(id); } } });
         body.push(rm);
         this.open(opener, body, r.text + ' · from ' + r.from);
       }
@@ -186,10 +186,10 @@
         const doc = this.doc, ul = h(doc, 'ul', { cls: 'dl-effects dl-hiddenchips' });
         (this.hidden || []).forEach((r) => {
           const eff = this.co.effectsOf(r.id).filter((e) => e.effect === 'filtered' || e.effect === 'highlighted').length;
-          ul.appendChild(h(doc, 'li', { cls: 'dl-eff', data: { pub: r.id } }, [h(doc, 'span', { cls: 'dl-glyph', text: GLYPH[r.mode], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dl-eff-panel', text: r.text + ' · from ' + r.from }), h(doc, 'span', { cls: 'dl-eff-word', text: WORD[r.mode] + ', ' + eff + (eff === 1 ? ' panel' : ' panels') }),
-            buttonEl(doc, { cls: 'dl-close', text: 'Remove', attrs: { 'aria-label': 'Remove ' + r.text }, on: { click: () => { this.closeMenu(false); this.co.clear(r.id); } } })]));
+          ul.appendChild(h(doc, 'li', { cls: 'dl-eff', data: { pub: r.id } }, [h(doc, 'span', { cls: 'dl-glyph', text: GLYPH[r.mode], attrs: { 'aria-hidden': 'true' } }), h(doc, 'span', { cls: 'dl-eff-panel', text: r.text + tx(' · from ') + r.from }), h(doc, 'span', { cls: 'dl-eff-word', text: WORD[r.mode] + ', ' + eff + (eff === 1 ? tx(' panel') : tx(' panels')) }),
+            buttonEl(doc, { cls: 'dl-close', text: tx('Remove'), attrs: { 'aria-label': tx('Remove {text}', { text: r.text }) }, on: { click: () => { this.closeMenu(false); this.co.clear(r.id); } } })]));
         });
-        this.open(this.moreBtn, [h(doc, 'h5', { text: 'More selections' }), ul, buttonEl(doc, { cls: 'dl-close', text: 'Close', on: { click: () => this.closeMenu(true) } })], 'More selections');
+        this.open(this.moreBtn, [h(doc, 'h5', { text: tx('More selections') }), ul, buttonEl(doc, { cls: 'dl-close', text: tx('Close'), on: { click: () => this.closeMenu(true) } })], 'More selections');
       }
       open(opener, body, label) {
         this.closeMenu(false);
@@ -237,7 +237,7 @@
   })();
   /* ---- src/drishti_panel-state.js ---- */
   __m["src/drishti_panel-state.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, tx = __i.tx;
     var describeContext = __m["src/drishti_chips.js"].describeContext;
     var fieldLabel = __lib("drishti-linked").fieldLabel;
     class PanelState {
@@ -246,7 +246,7 @@
         this.frame = frame; this.co = co; this.o = o; this.doc = frame.element.ownerDocument; this.group = o.group || 'page'; this.pubs = [];
         this.badge = buttonEl(this.doc, { cls: 'dl-badge', attrs: { hidden: '' }, on: { click: () => this.go() } });
         this.tag = h(this.doc, 'span', { cls: 'dl-asking-tag', attrs: { hidden: '', 'aria-hidden': 'true' }, text: 're-asking…' });
-        this.zero = h(this.doc, 'div', { cls: 'dl-zero', attrs: { hidden: '', role: 'status' } }, [h(this.doc, 'span', { text: 'No rows match' }), buttonEl(this.doc, { cls: 'dl-zero-clear', text: 'Clear', attrs: { 'aria-label': 'Clear the selections that hide every row' }, on: { click: () => { this.co.clearMany(this.pubs); } } })]);
+        this.zero = h(this.doc, 'div', { cls: 'dl-zero', attrs: { hidden: '', role: 'status' } }, [h(this.doc, 'span', { text: tx('No rows match') }), buttonEl(this.doc, { cls: 'dl-zero-clear', text: tx('Clear'), attrs: { 'aria-label': tx('Clear the selections that hide every row') }, on: { click: () => { this.co.clearMany(this.pubs); } } })]);
         const first = frame.head.querySelector ? frame.head.querySelector('.dl-marks') : null;
         frame.head.insertBefore(this.badge, first || frame.acts || null);
         frame.element.appendChild(this.tag);
@@ -277,7 +277,7 @@
         this.badge.textContent = text;
         this.badge.classList.toggle('dl-own', !!ctxs[id] && !pubs.length);
         this.badge.classList.toggle('dl-warn-badge', by['not-filtered'].length + by.refused.length > 0);
-        if (text) { this.badge.setAttribute('aria-label', text + '. Go to the selection.'); this.badge.setAttribute('title', text); } else { this.badge.removeAttribute('aria-label'); this.badge.removeAttribute('title'); }
+        if (text) { this.badge.setAttribute('aria-label', text + tx('. Go to the selection.')); this.badge.setAttribute('title', text); } else { this.badge.removeAttribute('aria-label'); this.badge.removeAttribute('title'); }
         if (!this.pubs.length) { this.zero.hidden = true; }
       }
       asking(on) {

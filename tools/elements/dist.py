@@ -448,6 +448,10 @@ def plain(cell: str) -> str:
     return re.sub(r"\s+", " ", cell.replace("**", "").replace("`", "")).strip()
 
 
+#: vendored for the tests alone: never part of a release, so no notice is owed by one
+TEST_ONLY_VENDOR = frozenset({"axe-core"})
+
+
 def vendor_rows(vendor_md: str) -> list[dict]:
     """The rows of VENDOR.md's table: library, version, licence and the vendored folder its Where column names (None: not under vendor/)."""
     rows = []
@@ -468,8 +472,9 @@ def third_party_notices(vendor: Path, vendor_md: str, version: str) -> bytes:
     for r in rows:
         if r["folder"] and not (vendor / r["folder"]).is_dir():
             r["folder"] = None                                                   # a row for data kept elsewhere in the tree (the world regions)
+    rows = [r for r in rows if r["folder"] not in TEST_ONLY_VENDOR]
     named = {r["folder"] for r in rows if r["folder"]}
-    folders = sorted(d.name for d in vendor.iterdir() if d.is_dir())
+    folders = sorted(d.name for d in vendor.iterdir() if d.is_dir() and d.name not in TEST_ONLY_VENDOR)
     missing = [f for f in folders if f not in named]
     if missing:
         raise DistError("vendor/VENDOR.md has no row for the vendored folder(s) " + ", ".join(missing) + ": add one (library, version, licence, where) before a release")

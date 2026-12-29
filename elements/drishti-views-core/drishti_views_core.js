@@ -49,7 +49,7 @@
   })();
   /* ---- src/drishti_views-cells.js ---- */
   __m["src/drishti_views-cells.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, safeUrl = __i.safeUrl, foreignAttrs = __i.foreignAttrs;
+    var __i = __lib("drishti-kernel"), h = __i.h, safeUrl = __i.safeUrl, foreignAttrs = __i.foreignAttrs, tx = __i.tx;
     var __i = __lib("drishti-values"), isMasked = __i.isMasked, maskChip = __i.maskChip, maskLabel = __i.maskLabel;
     const LAZY_MESSAGES = {};
     const MESSAGES = Object.freeze({
@@ -435,7 +435,7 @@
   })();
   /* ---- src/drishti_views-inert-text.js ---- */
   __m["src/drishti_views-inert-text.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     const HIDDEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F­؜᠎​-‏‪-‮⁠-⁤⁦-⁯﻿￹-￻]/;
     const HIDDEN_ALL = new RegExp(HIDDEN.source, 'g');
     const NAMES = { '202A': 'LRE', '202B': 'RLE', '202C': 'PDF', '202D': 'LRO', '202E': 'RLO', '2066': 'LRI', '2067': 'RLI', '2068': 'FSI', '2069': 'PDI', '200E': 'LRM', '200F': 'RLM',
@@ -449,7 +449,7 @@
       let at = 0;
       s.replace(HIDDEN_ALL, (ch, i) => {
         if (i > at) { out.push(doc.createTextNode(s.slice(at, i))); }
-        out.push(h(doc, 'span', { cls: 'dv-inert-mark', text: '‹' + hiddenToken(ch) + '›', attrs: { title: 'Hidden character ' + hiddenToken(ch) } }));
+        out.push(h(doc, 'span', { cls: 'dv-inert-mark', text: '‹' + hiddenToken(ch) + '›', attrs: { title: tx('Hidden character {ch}', { ch: hiddenToken(ch) }) } }));
         at = i + ch.length;
         return ch;
       });
@@ -468,7 +468,7 @@
   })();
   /* ---- src/drishti_views-words.js ---- */
   __m["src/drishti_views-words.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var formatCount = __lib("drishti-values").formatCount;
     var sparkline = __lib("drishti-visual").sparkline;
     var defineKind = __m["src/drishti_views-kinds.js"].defineKind;
@@ -544,7 +544,7 @@
             svg.setAttribute('preserveAspectRatio', 'none');
             svg.setAttribute('class', 'dv-spark dv-spark-m dv-metric-spark');
             svg.setAttribute('role', 'img');
-            svg.setAttribute('aria-label', 'from ' + series[0] + ' to ' + series[series.length - 1]);
+            svg.setAttribute('aria-label', tx('from {x} to {x2}', { x: series[0], x2: series[series.length - 1] }));
             box.append(svg);
           }
           if (typeof m.caption === 'string' && m.caption) { box.append(h(doc, 'div', { cls: 'dv-metric-caption', text: m.caption })); }
@@ -673,7 +673,7 @@
   })();
   /* ---- src/drishti_views-inert.js ---- */
   __m["src/drishti_views-inert.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var markupNodes = __m["src/drishti_views-words.js"].markupNodes;
     var inertText = __m["src/drishti_views-inert-text.js"].inertText;
     const INERT_ELEMENT = 'drishti-inert';
@@ -684,7 +684,7 @@
       const cut = s.length > max, shown = cut ? s.slice(0, max) : s;
       const frag = doc.createDocumentFragment();
       if (o.markup === 'plain') { frag.appendChild(h(doc, 'p', { cls: 'dv-inert-plain' }, inertText(doc, shown))); } else { frag.appendChild(markupNodes(doc, shown, { inert: true })); }
-      if (cut) { frag.appendChild(h(doc, 'p', { cls: 'dv-inert-cut', text: '… ' + (s.length - max) + ' more characters not shown' })); }
+      if (cut) { frag.appendChild(h(doc, 'p', { cls: 'dv-inert-cut', text: tx('… {max} more characters not shown', { max: (s.length - max) }) })); }
       return { nodes: frag, truncated: cut, length: s.length, shown: shown.length };
     }
     function defineInert(o) {
@@ -714,7 +714,7 @@
           const doc = this.ownerDocument, label = this.getAttribute('label');
           if (label !== null && !this.labelEl.children.length) { this.labelEl.textContent = label; }
           this.labelEl.hidden = !this.labelEl.firstChild;
-          this.setAttribute('aria-label', label || 'Untrusted content');
+          this.setAttribute('aria-label', label || tx('Untrusted content'));
           const max = parseInt(this.getAttribute('max') || '', 10), r = inertContent(doc, this.text, { markup: this.getAttribute('markup') === 'plain' ? 'plain' : 'basic', max: max > 0 ? max : INERT_MAX });
           this.bodyEl.textContent = '';
           this.bodyEl.appendChild(r.nodes);
@@ -869,7 +869,7 @@
   })();
   /* ---- src/drishti_views-drawn.js ---- */
   __m["src/drishti_views-drawn.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tx = __i.tx;
     var sparkline = __lib("drishti-visual").sparkline;
     var __i = __m["src/drishti_views-cells.js"], drawCell = __i.drawCell, cellMask = __i.cellMask, linkTo = __i.linkTo, toneClass = __i.toneClass, DASH = __i.DASH;
     const PRESENTS = Object.freeze(['tiles', 'line', 'chips']);
@@ -914,7 +914,7 @@
       const svg = sparkline(doc, values, undefined, 'dv');
       svg.setAttribute('preserveAspectRatio', 'none');
       svg.setAttribute('class', 'dv-spark ' + (SVG_SIZE[where] || SVG_SIZE.table));
-      svg.setAttribute('aria-label', 'from ' + raw[0] + ' to ' + raw[raw.length - 1]);
+      svg.setAttribute('aria-label', tx('from {x} to {x2}', { x: raw[0], x2: raw[raw.length - 1] }));
       return svg;
     }
     function drawnCell(ctx, cell, how, where) {
@@ -932,7 +932,7 @@
             tone = b.tone || cell.tone || 'accent';
             const pct = Math.round(b.ratio * 100) + '%';
             inner = h(doc, 'span', { cls: 'dv-cbul-box' }, [
-              h(doc, 'span', { cls: 'dv-cbul', attrs: { role: 'img', 'aria-label': pct + ' of the limit' } }, [
+              h(doc, 'span', { cls: 'dv-cbul', attrs: { role: 'img', 'aria-label': pct + tx(' of the limit') } }, [
                 h(doc, 'span', { cls: 'dv-cbul-fill', style: { '--dv-share': String(Math.min(b.ratio, 1)) } }),
                 b.ratio > 1 ? h(doc, 'span', { cls: 'dv-cbul-over' }) : null]),
               h(doc, 'span', { cls: 'dv-cbul-pct', text: pct })]);
@@ -2368,7 +2368,7 @@
   })();
   /* ---- src/drishti_views-paint.js ---- */
   __m["src/drishti_views-paint.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, isObject = __i.isObject, manifest = __i.manifest, staticUrl = __i.staticUrl, loadStyle = __i.loadStyle, loadScript = __i.loadScript, load = __i.load, loaded = __i.loaded, need = __i.need, now = __i.now, fetcher = __i.fetcher;
+    var __i = __lib("drishti-kernel"), h = __i.h, isObject = __i.isObject, manifest = __i.manifest, staticUrl = __i.staticUrl, loadStyle = __i.loadStyle, loadScript = __i.loadScript, load = __i.load, loaded = __i.loaded, need = __i.need, now = __i.now, fetcher = __i.fetcher, tx = __i.tx;
     var registerMaskReasons = __lib("drishti-values").registerMaskReasons;
     var CONTRACT = __lib("drishti-views-spec").CONTRACT;
     var __i = __lib("drishti-views-spec"), validate = __i.validate, formatIssue = __i.formatIssue;
@@ -2557,7 +2557,7 @@
       show(vm, t0) {
         const m = this.ctx.messages;
         if (!isView(vm)) {
-          this.card({ title: say(m, 'viewInvalid'), detail: 'the view is not a JSON object' });
+          this.card({ title: say(m, 'viewInvalid'), detail: tx('the view is not a JSON object') });
           this.emit('error', { code: 'view.invalid', issues: [] });
           return this.settle();
         }

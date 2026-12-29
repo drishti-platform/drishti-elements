@@ -19,7 +19,7 @@
    adds, Esc clears this panel, Shift+Esc clears all). The look is dim plus a left bar on picked marks, never opacity alone. Nothing is asked while a drag
    is in progress: the brush is published on release (a key press at once), and the coordinator asks the server for every figure again (150 ms debounce).
    The page adds nothing up; a panel's figures are the server's answer. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { BrushModel, specOf } from './drishti_brush.js';
 
 const HOLD = 450;       // ms of a long press
@@ -200,8 +200,8 @@ export class PanelBrush {
     if (ctx) {
       const r = this.co.publish(this.id, ctx);
       if (!r.ok) { m.clear(); this.say(this.title() + ': ' + r.reason); this.tell(r.reason); }
-      else { this.tell(what === 'picked' ? 'Picked ' + m.words() : 'Cleared'); }
-    } else { this.co.clear(this.id); this.tell('Cleared'); }
+      else { this.tell(what === 'picked' ? tx('Picked ') + m.words() : tx('Cleared')); }
+    } else { this.co.clear(this.id); this.tell(tx('Cleared')); }
     this.paint();
   }
 
@@ -210,7 +210,7 @@ export class PanelBrush {
     const m = this.model;
     if (!m) { return; }
     const ctx = this.co.contexts(this.im.group)[this.id] || null, mine = m.context();
-    if (JSON.stringify(ctx) !== JSON.stringify(mine)) { m.adopt(ctx); this.tell(ctx ? 'Picked ' + m.words() : 'Cleared'); }
+    if (JSON.stringify(ctx) !== JSON.stringify(mine)) { m.adopt(ctx); this.tell(ctx ? tx('Picked ') + m.words() : tx('Cleared')); }
     this.paint();
   }
 

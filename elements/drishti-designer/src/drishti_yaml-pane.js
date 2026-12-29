@@ -18,7 +18,7 @@
    (fromYaml: the host's reader, the server's or the one here) and handed back as the model ("model" event), or its problem is shown at
    its line and the model keeps what it had. The selected item's lines are highlighted and scrolled to; a click in the YAML selects the
    item the line belongs to. Completion and the lint come from hooks (the YAML completion helper over a JSON Schema, a validator). */
-import { EventBus, announce, h } from '../../drishti-kernel/src/drishti_index.js';
+import { EventBus, announce, h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { debounce } from '../../drishti-inputs-core/src/drishti_index.js';
 import { CodeEditor } from '../../drishti-inputs-code/src/drishti_index.js';
 import { parseYamlTree, yamlPlain } from './drishti_yaml-read.js';
@@ -31,12 +31,12 @@ import { dumpYaml, yamlRanges, pathAtLine } from './drishti_yaml-write.js';
  */
 export function readYaml(text) {
   const tree = parseYamlTree(text), problems = [];
-  (tree.tabs || []).forEach((n) => problems.push({ line: n + 1, message: 'line ' + (n + 1) + ' is indented with a tab: YAML allows only spaces' }));
+  (tree.tabs || []).forEach((n) => problems.push({ line: n + 1, message: tx('line {x} is indented with a tab: YAML allows only spaces', { x: (n + 1) }) }));
   const visit = (n) => {
     if (!n) { return; }
-    if (n.t === 'map') { n.entries.forEach((e) => { if (e.partial && (tree.tabs || []).indexOf(e.line) < 0) { problems.push({ line: e.line + 1, message: '"' + e.key + '" needs a colon: key: value' }); } visit(e.value); }); }
+    if (n.t === 'map') { n.entries.forEach((e) => { if (e.partial && (tree.tabs || []).indexOf(e.line) < 0) { problems.push({ line: e.line + 1, message: tx('"{key}" needs a colon: key: value', { key: e.key }) }); } visit(e.value); }); }
     if (n.t === 'seq') { n.items.forEach(visit); }
-    if (n.open) { problems.push({ line: n.line + 1, message: 'a { or [ is not closed' }); }
+    if (n.open) { problems.push({ line: n.line + 1, message: tx('a { or [ is not closed') }); }
   };
   visit(tree);
   return { value: yamlPlain(tree), problems };
@@ -72,7 +72,7 @@ export class YamlPane {
   constructor(el, o) {
     this.el = el;
     this.doc = el.ownerDocument;
-    this.o = Object.assign({ delay: 500, height: 320, label: 'YAML', toYaml: dumpYaml, fromYaml: (t) => { const r = readYaml(t); if (r.problems.length) { throw r.problems[0]; } return r.value; } }, o);
+    this.o = Object.assign({ delay: 500, height: 320, label: tx('YAML'), toYaml: dumpYaml, fromYaml: (t) => { const r = readYaml(t); if (r.problems.length) { throw r.problems[0]; } return r.value; } }, o);
     this.events = new EventBus();
     this.writing = false;
     this.ranges = new Map();
@@ -167,9 +167,9 @@ export class YamlPane {
 
   /** @private the reading's problem under the editor (the visual side keeps what it had) */
   showProblem(p) {
-    this.status.textContent = p ? 'Line ' + p.line + ': ' + p.message + ' (the design keeps its last good version)' : '';
+    this.status.textContent = p ? tx('Line ') + p.line + ': ' + p.message + ' (the design keeps its last good version)' : '';
     this.el.toggleAttribute('data-dd-problem', !!p);
-    if (p) { announce('The YAML does not read: line ' + p.line + ': ' + p.message); }
+    if (p) { announce(tx('The YAML does not read: line {line}: {error}', { line: p.line, error: p.message })); }
   }
 
   /**

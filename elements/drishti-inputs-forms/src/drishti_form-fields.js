@@ -20,6 +20,7 @@
    objects) or by a custom widget a page defines (defineWidget, or the form's widgets option). A field with a name is submitted by a
    surrounding server form: a native control carries the name, a picker writes hidden inputs. A field's hook puts data attributes on its
    control, so tutorials and tests find it. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { formatNumber, isMasked, maskChip } from '../../drishti-values/src/drishti_index.js';
 import { fieldsOf, getPath, parseField, words, currencyOf, offeredValues } from './drishti_schema.js';
 import { DatePicker } from '../../drishti-inputs-dates/src/drishti_index.js';
@@ -187,10 +188,10 @@ export function drawField(form, f) {
       // empty choice first when the field allows one; a pick also fires change and input on the element, as a native select did
       const box = form.doc.createElement('drishti-select'), empty = fs.allowEmpty !== false;
       box.className = 'di-form-widget';
-      const choices = (empty ? [{ value: '', label: fs.emptyLabel || (f.required ? 'Pick one' : '(none)') }] : []).concat(list.map((o) => ({ value: String(o.value), label: o.label })));
+      const choices = (empty ? [{ value: '', label: fs.emptyLabel || (f.required ? tx('Pick one') : tx('(none)')) }] : []).concat(list.map((o) => ({ value: String(o.value), label: o.label })));
       const has = v !== undefined && v !== null && list.some((o) => String(o.value) === String(v));
       const sel = part.widget = new Select(box, { options: choices, value: has ? String(v) : empty ? '' : undefined, label: f.label, disabled: ro,
-        placeholder: !has && !empty && f.required ? 'Pick one' : undefined });
+        placeholder: !has && !empty && f.required ? tx('Pick one') : undefined });
       box.component = sel;                                     // made here: the element does not make a second one when it joins the page
       part.names = fs.name ? form.el('span', { cls: 'di-names', attrs: { hidden: true } }) : null;
       sel.control.id = id;
@@ -278,7 +279,7 @@ export function drawField(form, f) {
       inp.addEventListener('blur', () => { if (!part.parseError && numeric) { inp.value = show(getPath(form.values, f.path)); } touch(); });
       control = inp;
       if (money) {                                            // the currency beside the amount: fixed, or what another field holds
-        part.ccy = form.el('span', { cls: 'di-unit', text: currencyOf(fs, form.values, f.path) || '—', attrs: { id: id + '-ccy', title: 'Currency', 'data-ccy-of': f.path } });
+        part.ccy = form.el('span', { cls: 'di-unit', text: currencyOf(fs, form.values, f.path) || '—', attrs: { id: id + '-ccy', title: tx('Currency'), 'data-ccy-of': f.path } });
         inp.setAttribute('aria-describedby', described + ' ' + id + '-ccy');
         control = form.el('div', { cls: 'di-control di-adorned' }, [inp, part.ccy]);
       }
@@ -301,21 +302,21 @@ export function drawField(form, f) {
 /** @private an array of objects: repeatable groups */
 function drawRepeat(form, f, wrap, msg, help, ro) {
   const fs = f.field, list = getPath(form.values, f.path) || [];
-  const box = form.el('fieldset', { cls: 'di-fieldset di-repeat' }, [form.el('legend', { text: f.label }), form.el('span', { cls: 'di-count', text: list.length + (list.length === 1 ? ' item' : ' items') })]);
+  const box = form.el('fieldset', { cls: 'di-fieldset di-repeat' }, [form.el('legend', { text: f.label }), form.el('span', { cls: 'di-count', text: list.length + (list.length === 1 ? tx(' item') : tx(' items')) })]);
   if (help) { box.appendChild(help); }
   list.forEach((item, i) => {
     const p = f.path + '[' + i + ']', name = (fs.items.title || words(f.key).replace(/s$/, '')) + ' ' + (i + 1);
     const group = form.el('div', { cls: 'di-repeat-item', attrs: { role: 'group', 'aria-label': name }, data: { index: String(i) } }, [form.el('div', { cls: 'di-repeat-head' }, [form.el('b', { text: name }), form.el('span', { cls: 'di-sp' }),
-      ro ? null : form.el('button', { cls: 'di-btn', text: '↑', attrs: { type: 'button', 'aria-label': 'Move ' + name + ' up', disabled: i === 0 || null }, on: { click: () => form.moveItem(f.path, i, -1) } }),
-      ro ? null : form.el('button', { cls: 'di-btn', text: '↓', attrs: { type: 'button', 'aria-label': 'Move ' + name + ' down', disabled: i === list.length - 1 || null }, on: { click: () => form.moveItem(f.path, i, 1) } }),
-      ro ? null : form.el('button', { cls: 'di-btn', text: 'Remove', attrs: { type: 'button', 'aria-label': 'Remove ' + name, disabled: (fs.minItems && list.length <= fs.minItems) || null }, data: { act: 'remove' }, on: { click: () => form.removeItem(f.path, i) } })])]);
+      ro ? null : form.el('button', { cls: 'di-btn', text: '↑', attrs: { type: 'button', 'aria-label': tx('Move {name} up', { name }), disabled: i === 0 || null }, on: { click: () => form.moveItem(f.path, i, -1) } }),
+      ro ? null : form.el('button', { cls: 'di-btn', text: '↓', attrs: { type: 'button', 'aria-label': tx('Move {name} down', { name }), disabled: i === list.length - 1 || null }, on: { click: () => form.moveItem(f.path, i, 1) } }),
+      ro ? null : form.el('button', { cls: 'di-btn', text: tx('Remove'), attrs: { type: 'button', 'aria-label': tx('Remove {name}', { name }), disabled: (fs.minItems && list.length <= fs.minItems) || null }, data: { act: 'remove' }, on: { click: () => form.removeItem(f.path, i) } })])]);
     applyHook(group, fs.itemHook);
     const subs = fieldsOf(fs.items, p);
     subs.forEach((sub) => group.appendChild(drawField(form, subs.length === 1 ? Object.assign({}, sub, { label: name }) : sub)));   // one field an item: it is named as the item
     box.appendChild(group);
   });
   if (!ro) {
-    const add = form.el('button', { cls: 'di-btn', text: fs.addLabel || 'Add ' + (fs.items.title || words(f.key).replace(/s$/, '')).toLowerCase(), attrs: { type: 'button', disabled: (fs.maxItems && list.length >= fs.maxItems) || null }, data: { act: 'add' }, on: { click: () => form.addItem(f.path) } });
+    const add = form.el('button', { cls: 'di-btn', text: fs.addLabel || tx('Add ') + (fs.items.title || words(f.key).replace(/s$/, '')).toLowerCase(), attrs: { type: 'button', disabled: (fs.maxItems && list.length >= fs.maxItems) || null }, data: { act: 'add' }, on: { click: () => form.addItem(f.path) } });
     applyHook(add, fs.addHook);
     box.appendChild(add);
   }

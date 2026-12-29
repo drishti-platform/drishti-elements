@@ -20,6 +20,7 @@
    an edit a "change", and the editor's focus and blur are its focus, focusin, blur and focusout. Optional attributes: data-di-code-height
    (px), readonly, aria-label, placeholder; options the page's script puts on the element (drishtiCodeOptions: complete, completeAfter, lint, keys)
    join the call's. An element not yet in the page is made an editor when it arrives (install's observer). */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { CodeEditor } from './drishti_code-editor.js';
 
 const SELECTOR = 'textarea[data-di-code]:not([data-di-code-upgraded]), input[data-di-code]:not([data-di-code-upgraded])';
@@ -44,7 +45,7 @@ export function upgradeCodeArea(ta, o) {
   host.className = 'di-code-host' + (one ? ' di-code-line' : '');
   (ta.closest('label') || ta).after(host);                    // out of a label: a click in the editor is the editor's, not the label's
   const native = nativeValue(ta);
-  const editor = new CodeEditor(host, { mode: o.mode || ta.getAttribute('data-di-code') || 'text', value: native.get.call(ta), label: ta.getAttribute('aria-label') || o.label || ta.getAttribute('placeholder') || 'Code',
+  const editor = new CodeEditor(host, { mode: o.mode || ta.getAttribute('data-di-code') || 'text', value: native.get.call(ta), label: ta.getAttribute('aria-label') || o.label || ta.getAttribute('placeholder') || tx('Code'),
     height: one ? 'auto' : o.height || Number(ta.getAttribute('data-di-code-height')) || Math.max(120, (Number(ta.getAttribute('rows')) || 8) * 19), readOnly: ta.readOnly, lineWrapping: true,
     singleLine: one, lineNumbers: !one, tabLeaves: one || !!o.tabLeaves, complete: o.complete, completeAfter: o.completeAfter, catalogue: o.catalogue, lint: o.lint, keys: o.keys });
   ta.hidden = true;

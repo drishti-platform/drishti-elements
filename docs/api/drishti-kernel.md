@@ -18,7 +18,7 @@
 
 What every library stands on: the base path, the element maker and escape, accessibility helpers, the event bus and topics, selection links, the theme and its tokens, dialogs, drawers and toasts, the pointer tracker, the loader and the table of libraries, the registry and the words hook
 
-Bundle `elements/drishti-kernel/drishti_kernel.js`, global `Drishti.elements.kernel`, declarations `elements/drishti-kernel/drishti-kernel.d.ts`; layer 0, stability stable, since 3.7.0, bundle 99,885 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-kernel/drishti_kernel.js`, global `Drishti.elements.kernel`, declarations `elements/drishti-kernel/drishti-kernel.d.ts`; layer 0, stability stable, since 3.7.0, bundle 100,062 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 ## drishti_base.js
 
@@ -1010,6 +1010,17 @@ Sets the language of the words said from now on.
 | `language` | `string` |  |
 
 Returns `void`.
+
+### `tx(text, vars)`
+
+A fixed label of a library in the current language: the key is "ui:" + the English text, which is also the fallback; {name} places filled from `vars`. (The grid's own labels are keyed "grid:".)
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `text` | `string` | the English text, for example "Move {name} up" |
+| `[vars]` | `Object&lt;string, *&gt;` |  |
+
+Returns `string`.
 
 ### `words(key, fallback, vars)`
 

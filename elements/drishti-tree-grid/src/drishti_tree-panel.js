@@ -21,7 +21,7 @@
    rows that match and their ancestors (the grid's tree filter; the org chart marks the matches and opens their branches). The server's
    table stays in the page, hidden, for print and for pages without scripts; its footer (a total, "n more") is shown under the panel.
    The mode, the open rows and the filter are kept by key, so a live patch that draws the table again keeps them. Generic: any domain. */
-import { h, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { h, announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { visualTheme } from '../../drishti-visual/src/drishti_index.js';
 import { textSortKey, searchWords } from '../../drishti-values/src/drishti_index.js';
 import { Grid } from '../../drishti-grid-view/src/drishti_index.js';
@@ -143,10 +143,10 @@ export class TreePanel {
     this.host.classList.add('dt', 'dt-tp');
     this.host.setAttribute('data-density', o.density);
     this.host.textContent = '';
-    this.box = o.search ? h(doc, 'input', { cls: 'dt-input dt-search dt-tp-q', attrs: { type: 'search', placeholder: 'Filter rows', 'aria-label': 'Filter rows' } }) : null;
+    this.box = o.search ? h(doc, 'input', { cls: 'dt-input dt-search dt-tp-q', attrs: { type: 'search', placeholder: tx('Filter rows'), 'aria-label': tx('Filter rows') } }) : null;
     if (this.box) { this.box.value = this.q; this.box.addEventListener('input', () => this.filter(this.box.value)); }
     this.count = h(doc, 'span', { cls: 'dt-lbl', attrs: { 'aria-live': 'polite' } });
-    this.seg = h(doc, 'span', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': 'Show as' } }, PANEL_MODES.map((m) => h(doc, 'button', { text: NAMES[m], attrs: { type: 'button', 'aria-pressed': 'false' }, data: { mode: m } })));
+    this.seg = h(doc, 'span', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': tx('Show as') } }, PANEL_MODES.map((m) => h(doc, 'button', { text: NAMES[m], attrs: { type: 'button', 'aria-pressed': 'false' }, data: { mode: m } })));
     this.seg.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-mode]'); if (b) { this.setMode(b.getAttribute('data-mode')); } });
     this.view = h(doc, 'div', { cls: 'dt-tp-view' });
     this.view.addEventListener('click', (e) => this.clicked(e));
@@ -184,7 +184,7 @@ export class TreePanel {
       cellClass: (v, r) => (r && r.tones && r.tones[i]) || null, cellRenderer: (p) => content(p.row, i) }));
     this.grid = new Grid(box, { columns: cols, rows: t.rows, getRowId: (r) => r.id, treeData: true, getDataPath: (r) => this.paths.get(r.id), clientAggregation: false,
       groupDefaultExpanded: 0, layout: 'wells', density: this.o.density, chrome: false, checkboxes: false, rowSelection: 'none', fitRows: this.o.fitRows,
-      label: this.o.label || t.headers[0] || 'Rows', getRowClass: (r) => (r.highlight ? 'dt-tp-hl' : null) });
+      label: this.o.label || t.headers[0] || tx('Rows'), getRowClass: (r) => (r.highlight ? 'dt-tp-hl' : null) });
     this.offs = [this.grid.model.on('rowExpanded', (p) => this.opened(p.path, true)), this.grid.model.on('rowCollapsed', (p) => this.opened(p.path, false))];
     this.syncGrid();
     if (this.q) { this.grid.model.setQuickFilter(this.q); }
@@ -227,7 +227,7 @@ export class TreePanel {
     const zoom = Math.max(0.5, Math.min(1, (vw - 8) / d.width));
     d.svg.setAttribute('width', String(Math.round(d.width * zoom)));
     d.svg.setAttribute('height', String(Math.round(d.height * zoom)));
-    d.svg.setAttribute('aria-label', (this.o.label || t.headers[0] || 'Rows') + ' as an org chart');
+    d.svg.setAttribute('aria-label', (this.o.label || t.headers[0] || tx('Rows')) + tx(' as an org chart'));
     this.view.textContent = '';
     this.view.appendChild(h(doc, 'div', { cls: 'dt-canvas dt-tp-org' }, [d.svg]));
     const at = this.view.querySelector('[data-id="' + (this.active || '') + '"]') || this.view.querySelector('[data-id]');
@@ -241,7 +241,7 @@ export class TreePanel {
     if (!this.q) { this.count.textContent = ''; return; }
     const words = searchWords(this.q);                  // as the grid's filter: every word in some cell of the row
     const n = this.mode === 'org' ? (this.hits ? this.hits.size : 0) : this.tree.rows.filter((r) => words.every((w) => r.texts.some((t) => t.toLowerCase().indexOf(w) >= 0))).length;
-    this.count.textContent = n + ' of ' + this.tree.rows.length + ' rows (filtered)';
+    this.count.textContent = n + tx(' of ') + this.tree.rows.length + tx(' rows (filtered)');
   }
 
   /**
@@ -253,7 +253,7 @@ export class TreePanel {
     if (PANEL_MODES.indexOf(mode) < 0 || mode === this.mode) { return; }
     this.mode = mode;
     this.draw();
-    announce('Shown as ' + NAMES[mode].toLowerCase());
+    announce(tx('Shown as {x}', { x: NAMES[mode].toLowerCase() }));
     this.saveState();
   }
 

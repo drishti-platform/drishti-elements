@@ -21,7 +21,7 @@
    and the card's chrome and status line. Two modes of one component : 'card' (A, the default) and 'studio' (B: the kinds in a rail,
    the chart with its table, the spec beside it with options that change both). A map (kind: 'map') is drawn by its view
    (drishti_map-view.js) inside the same card. */
-import { h, EventBus, bus as sharedBus, announce, selectionTopic, url as drishtiUrl, fetcher } from '../../drishti-kernel/src/drishti_index.js';
+import { h, EventBus, bus as sharedBus, announce, selectionTopic, url as drishtiUrl, fetcher, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { stateBlock, showState, noticeSlot } from '../../drishti-values/src/drishti_index.js';
 import { renderExplain } from '../../drishti-visual/src/drishti_index.js';
 import { normalizeSpec, kindOf } from './drishti_chart-spec.js';
@@ -119,7 +119,7 @@ export class Chart extends ChartIO {
     this.tableBtn = tool('table', '▦', 'Data table');
     this.tableBtn.setAttribute('aria-pressed', 'false');
     this.head = h(doc, 'div', { cls: 'dc-head' }, [this.titleEl, this.kindEl, this.badgeEl, this.headExtra, h(doc, 'span', { cls: 'dc-sp' }),
-      h(doc, 'span', { cls: 'dc-tools', attrs: { role: 'toolbar', 'aria-label': 'Chart tools' } }, [this.zoomReset, this.tableBtn, tool('export', '⤓', 'Export'), tool('explain', '?', 'Explain'), tool('full', '⛶', 'Full screen')])]);
+      h(doc, 'span', { cls: 'dc-tools', attrs: { role: 'toolbar', 'aria-label': tx('Chart tools') } }, [this.zoomReset, this.tableBtn, tool('export', '⤓', 'Export'), tool('explain', '?', 'Explain'), tool('full', '⛶', 'Full screen')])]);
     this.subEl = h(doc, 'div', { cls: 'dc-sub' });
     this.canvas = h(doc, 'div', { cls: 'dc-canvas', attrs: { role: 'img', tabindex: '0' }, on: { keydown: (e) => this.key(e) } });
     this.tableEl = h(doc, 'div', { cls: 'dc-table', attrs: { hidden: true } });
@@ -130,7 +130,7 @@ export class Chart extends ChartIO {
     this.main = h(doc, 'div', { cls: 'dc-main' }, [this.body, this.side]);
     this.legendHost = h(doc, 'div', { cls: 'dc-legend-host' });
     this.status = h(doc, 'div', { cls: 'dc-status' });
-    this.sheet = h(doc, 'aside', { cls: 'dc-explain', attrs: { hidden: true, 'aria-label': 'Explain' } });
+    this.sheet = h(doc, 'aside', { cls: 'dc-explain', attrs: { hidden: true, 'aria-label': tx('Explain') } });
     if (this.frameBar) { this.frameBar.stop(); }
     this.frameBar = new FrameBar(doc, (i, o) => this.onFrame(i, o));
     this.frameKey = null;
@@ -269,15 +269,15 @@ export class Chart extends ChartIO {
     if (this.tableOpen) { this.tableEl.textContent = ''; this.tableEl.appendChild(dataTable(this.doc, built.table, built.summary || '')); }
     const src = (s.data && s.data.source) || (s.from === 'vega-lite' ? 'Vega-Lite, translated' : 'inline rows');
     this.status.textContent = '';
-    [h(this.doc, 'b', { text: src }), this.o.asOf || s.asOf ? h(this.doc, 'span', { text: 'as of ' + (this.o.asOf || s.asOf) }) : null, h(this.doc, 'span', { cls: 'dc-rows', text: this.rows.length + ' rows' }),
-      h(this.doc, 'span', { cls: 'dc-ms', text: ms + ' ms' }), h(this.doc, 'span', { cls: 'dc-hint', text: s.onClick === 'none' ? '' : 'click a mark to explain it' })].forEach((x) => { if (x) { this.status.appendChild(x); } });
+    [h(this.doc, 'b', { text: src }), this.o.asOf || s.asOf ? h(this.doc, 'span', { text: tx('as of {asOf}', { asOf: (this.o.asOf || s.asOf) }) }) : null, h(this.doc, 'span', { cls: 'dc-rows', text: this.rows.length + ' rows' }),
+      h(this.doc, 'span', { cls: 'dc-ms', text: ms + tx(' ms') }), h(this.doc, 'span', { cls: 'dc-hint', text: s.onClick === 'none' ? '' : tx('click a mark to explain it') })].forEach((x) => { if (x) { this.status.appendChild(x); } });
     if (this.studio) { this.studio.update(built); }
   }
 
   /** @private a failure, in words, in the card */
   fail(e) {
     this.loadingEl.hidden = false;
-    showState(this.loadingEl, 'error', { text: 'This chart could not be drawn: ' + (e && e.message ? e.message : e), overlay: true });
+    showState(this.loadingEl, 'error', { text: tx('This chart could not be drawn: {x}', { x: (e && e.message ? e.message : e) }), overlay: true });
     this.emit('error', { error: e });
   }
 

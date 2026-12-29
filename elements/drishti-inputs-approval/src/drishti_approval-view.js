@@ -22,7 +22,7 @@
    the editor's own main action stays disabled unless the request allows it. A decide() that fails as stale disables the actions and asks
    for a reload. Keys (scope panel, so never while typing): the first letter of an action, E to edit, J and K for the next and previous
    request of a host's list. */
-import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { createKeys } from '../../drishti-keys/src/drishti_index.js';
 import { isMasked, maskChip, maskText } from '../../drishti-values/src/drishti_index.js';
 import { InputBase, button, uid } from '../../drishti-inputs-core/src/drishti_index.js';
@@ -33,7 +33,7 @@ import { riskyFields, payloadRows, approvalRows, actionKeys, amendment, deadline
 /** Every event the approval panel emits (on panel.on, and as drishti:<name> on its host). */
 export const APPROVAL_EVENTS = Object.freeze(['decided', 'stale', 'edited', 'cancelled', 'next', 'previous']);
 
-const DEFAULT_ACTIONS = Object.freeze([{ id: 'approve', label: 'Approve' }, { id: 'reject', label: 'Reject', tone: 'bad', needsReason: true }]);
+const DEFAULT_ACTIONS = Object.freeze([{ id: 'approve', get label() { return tx('Approve'); } }, { id: 'reject', get label() { return tx('Reject'); }, tone: 'bad', needsReason: true }]);
 
 /**
  * The options of the approval panel.
@@ -132,7 +132,7 @@ export class ApprovalPanel extends InputBase {
     }
     // 5 the hash, in full
     this.hashEl = e('code', 'di-approval-hash', null, { 'data-hash': '' });
-    this.copyBtn = button(d, { variant: 'bare', cls: 'di-btn', label: 'Copy', title: 'Copy the hash', data: { act: 'copy' }, onClick: () => this.copy() });
+    this.copyBtn = button(d, { variant: 'bare', cls: 'di-btn', label: tx('Copy'), title: tx('Copy the hash'), data: { act: 'copy' }, onClick: () => this.copy() });
     const row = e('div', 'di-approval-hashrow');
     row.appendChild(this.hashEl); row.appendChild(this.copyBtn);
     this.host.appendChild(sec('Hash', [row]));
@@ -151,12 +151,12 @@ export class ApprovalPanel extends InputBase {
     } else { this.reasonBox = null; }
     // 8 the actions
     this.msg = e('div', 'di-msg', null, { id: this.id + '-msg', role: 'status', 'aria-live': 'polite' });
-    this.reload = button(d, { variant: 'bare', cls: 'di-btn', label: 'Reload', data: { act: 'reload' }, onClick: () => { this.emit('stale', {}); } });
+    this.reload = button(d, { variant: 'bare', cls: 'di-btn', label: tx('Reload'), data: { act: 'reload' }, onClick: () => { this.emit('stale', {}); } });
     this.reload.hidden = true;
     const bar = e('div', 'di-form-actions di-approval-actions');
     this.buttons = this.acts.map((a, i) => button(d, { variant: 'bare', cls: 'di-btn' + (i === 0 ? ' di-primary' : '') + (a.tone ? ' di-t-' + a.tone : ''), label: a.label, data: { act: 'decide', action: a.id },
       onClick: () => this.choose(a) }));
-    this.editBtn = this.o.check && r.schema ? button(d, { variant: 'bare', cls: 'di-btn', label: 'Edit', data: { act: 'edit' }, onClick: () => this.startEdit() }) : null;
+    this.editBtn = this.o.check && r.schema ? button(d, { variant: 'bare', cls: 'di-btn', label: tx('Edit'), data: { act: 'edit' }, onClick: () => this.startEdit() }) : null;
     this.buttons.forEach((b) => bar.appendChild(b));
     if (this.editBtn) { bar.appendChild(this.editBtn); }
     this.host.appendChild(this.msg); this.host.appendChild(this.reload); this.host.appendChild(bar);
@@ -166,7 +166,7 @@ export class ApprovalPanel extends InputBase {
   /** @private the payload tree */
   drawPayload() {
     const d = this.doc, rows = payloadRows(this.edited ? this.amended : this.req.payload, this.req.risky), e = (tag, cls, text, attrs) => this.el(tag, { cls: cls, text: text, attrs: attrs });
-    const tree = e('div', 'di-approval-tree', null, { role: 'tree', 'aria-label': 'The whole request, read only', 'aria-readonly': 'true' });
+    const tree = e('div', 'di-approval-tree', null, { role: 'tree', 'aria-label': tx('The whole request, read only'), 'aria-readonly': 'true' });
     let hide = Infinity;
     const items = [];
     rows.forEach((row) => {
@@ -219,7 +219,7 @@ export class ApprovalPanel extends InputBase {
   drawApprovals() {
     const rows = approvalRows(this.req.approvals, this.edited);
     this.approvalsHost.textContent = '';
-    if (!rows.length) { this.approvalsHost.appendChild(this.el('li', { cls: 'di-help', text: 'No approvals yet' })); return; }
+    if (!rows.length) { this.approvalsHost.appendChild(this.el('li', { cls: 'di-help', text: tx('No approvals yet') })); return; }
     rows.forEach((a) => this.approvalsHost.appendChild(this.el('li', { cls: 'di-approval-entry' + (a.void ? ' di-approval-void' : ''), attrs: { 'data-state': a.state } }, [this.el('span', { cls: 'di-approval-who', text: a.who }),
       this.el('span', { cls: 'di-approval-state', text: ' ' + a.text }), a.at !== undefined && a.at !== null ? this.el('span', { cls: 'di-help', text: ' ' + (typeof a.at === 'number' ? new Date(a.at).toISOString() : a.at) }) : null])));
   }
@@ -227,19 +227,19 @@ export class ApprovalPanel extends InputBase {
   /** @private deadline words and which actions may be used */
   refresh() {
     const at = deadlineMs(this.req.deadline), late = this.late();
-    this.deadlineEl.textContent = at === null ? '' : late ? 'Past its deadline (' + new Date(at).toISOString() + ')' : 'Respond by ' + new Date(at).toISOString();
+    this.deadlineEl.textContent = at === null ? '' : late ? tx('Past its deadline (') + new Date(at).toISOString() + ')' : tx('Respond by ') + new Date(at).toISOString();
     this.deadlineEl.classList.toggle('di-t-bad', late);
     const off = late || this.stale || this.done || this.busy;
     this.buttons.forEach((b, i) => { b.disabled = off || (i === 0 && this.edited && this.req.mayApproveOwnEdit !== true); });
     if (this.editBtn) { this.editBtn.disabled = off || !!this.form; }
-    if (late && !this.msg.textContent) { this.msg.textContent = 'Past its deadline: nothing can be decided.'; }
+    if (late && !this.msg.textContent) { this.msg.textContent = tx('Past its deadline: nothing can be decided.'); }
   }
 
   /** @private */
   copy() {
     const nav = this.win.navigator;
-    Promise.resolve(nav && nav.clipboard ? nav.clipboard.writeText(this.shownHash) : Promise.reject(new Error('no clipboard'))).then(() => { announce('Hash copied', { document: this.doc }); this.msg.textContent = 'Hash copied'; },
-      () => { this.msg.textContent = 'Could not copy: select the hash and copy it'; });
+    Promise.resolve(nav && nav.clipboard ? nav.clipboard.writeText(this.shownHash) : Promise.reject(new Error('no clipboard'))).then(() => { announce(tx('Hash copied'), { document: this.doc }); this.msg.textContent = tx('Hash copied'); },
+      () => { this.msg.textContent = tx('Could not copy: select the hash and copy it'); });
   }
 
   /** @private says why not, and focuses the field */
@@ -256,8 +256,8 @@ export class ApprovalPanel extends InputBase {
     if (i === 0 && this.edited && this.req.mayApproveOwnEdit !== true) { return Promise.resolve(false); }
     if (this.reasonBox) { this.reasonBox.removeAttribute('aria-invalid'); }
     const reason = this.reasonBox ? this.reasonBox.value.trim() : '';
-    if ((this.o.reason === 'required' || a.needsReason) && this.reasonBox && !reason) { this.problem('Say why: it is kept with the decision', this.reasonBox); return Promise.resolve(false); }
-    this.busy = true; this.msg.textContent = 'Working…'; this.refresh();
+    if ((this.o.reason === 'required' || a.needsReason) && this.reasonBox && !reason) { this.problem(tx('Say why: it is kept with the decision'), this.reasonBox); return Promise.resolve(false); }
+    this.busy = true; this.msg.textContent = tx('Working…'); this.refresh();
     const call = { decision: a.id, hash: this.shownHash, reason: reason };
     if (this.edited) { call.amended = this.amended; }
     return Promise.resolve().then(() => this.o.decide(call)).then(() => {
@@ -268,7 +268,7 @@ export class ApprovalPanel extends InputBase {
     }, (err) => {
       this.busy = false;
       const stale = this.o.staleCode ? err && err.code === this.o.staleCode : !!(err && err.stale === true);
-      if (stale) { this.stale = true; this.msg.textContent = 'This request changed: reload'; this.reload.hidden = false; announce('This request changed: reload', { document: this.doc }); } else { this.msg.textContent = 'Could not do it: ' + (err && err.message ? err.message : err); }
+      if (stale) { this.stale = true; this.msg.textContent = tx('This request changed: reload'); this.reload.hidden = false; announce(tx('This request changed: reload'), { document: this.doc }); } else { this.msg.textContent = tx('Could not do it: {err}', { err: (err && err.message ? err.message : err) }); }
       this.refresh();
       return false;
     });
@@ -279,11 +279,11 @@ export class ApprovalPanel extends InputBase {
     if (!this.editBtn || this.form || this.stale || this.done) { return; }
     const d = this.doc, wrap = this.el('div', { cls: 'di-approval-editor' });
     const formHost = this.el('div', { cls: 'di-approval-form' });
-    this.form = new Form(formHost, { schema: this.req.schema, value: JSON.parse(JSON.stringify(this.edited ? this.amended : this.req.payload)), actions: false, label: 'Edit the request' });
+    this.form = new Form(formHost, { schema: this.req.schema, value: JSON.parse(JSON.stringify(this.edited ? this.amended : this.req.payload)), actions: false, label: tx('Edit the request') });
     this.problems = this.el('ul', { cls: 'di-approval-problems', attrs: { role: 'alert' } });
     wrap.appendChild(formHost); wrap.appendChild(this.problems);
-    wrap.appendChild(this.el('div', { cls: 'di-form-actions' }, [button(d, { variant: 'bare', cls: 'di-btn di-primary', label: 'Check my changes', data: { act: 'check' }, onClick: () => this.checkEdit() }),
-      button(d, { variant: 'bare', cls: 'di-btn', label: 'Cancel edit', data: { act: 'cancel-edit' }, onClick: () => this.cancelEdit() })]));
+    wrap.appendChild(this.el('div', { cls: 'di-form-actions' }, [button(d, { variant: 'bare', cls: 'di-btn di-primary', label: tx('Check my changes'), data: { act: 'check' }, onClick: () => this.checkEdit() }),
+      button(d, { variant: 'bare', cls: 'di-btn', label: tx('Cancel edit'), data: { act: 'cancel-edit' }, onClick: () => this.cancelEdit() })]));
     this.payloadHost.textContent = ''; this.payloadHost.appendChild(wrap);
     this.editWrap = wrap;
     this.refresh();
@@ -305,8 +305,8 @@ export class ApprovalPanel extends InputBase {
     this.problems.textContent = '';
     return Promise.resolve(this.o.check(amended)).then((r) => {
       const bad = r && Array.isArray(r.problems) ? r.problems : [];
-      if (bad.length) { bad.forEach((p) => this.problems.appendChild(this.el('li', { text: (p.path ? p.path + ': ' : '') + p.message }))); announce(bad.length + ' problems', { document: this.doc }); return false; }
-      if (!r || typeof r.hash !== 'string') { this.problems.appendChild(this.el('li', { text: 'The check gave no hash: nothing was changed' })); return false; }
+      if (bad.length) { bad.forEach((p) => this.problems.appendChild(this.el('li', { text: (p.path ? p.path + ': ' : '') + p.message }))); announce(bad.length + tx(' problems'), { document: this.doc }); return false; }
+      if (!r || typeof r.hash !== 'string') { this.problems.appendChild(this.el('li', { text: tx('The check gave no hash: nothing was changed') })); return false; }
       const diff = amendment(this.edited ? this.amended : this.req.payload, amended);
       if (this.form) { this.form.destroy(); this.form = null; }
       this.edited = true; this.amended = amended;
@@ -315,16 +315,16 @@ export class ApprovalPanel extends InputBase {
       this.refresh();
       this.emit('edited', { hash: this.shownHash });
       return true;
-    }, (err) => { this.problems.appendChild(this.el('li', { text: 'Could not check: ' + (err && err.message ? err.message : err) })); return false; });
+    }, (err) => { this.problems.appendChild(this.el('li', { text: tx('Could not check: {err}', { err: (err && err.message ? err.message : err) }) })); return false; });
   }
 
   /** @private the amendment as change rows and a diff of the JSON, with the words that another person must approve */
   showAmendment(diff) {
     const h = this.amendHost;
     h.textContent = ''; h.removeAttribute('hidden');
-    h.appendChild(this.el('p', { cls: 'di-approval-note', text: 'You edited this request: another person must approve it', attrs: { role: 'status' } }));
+    h.appendChild(this.el('p', { cls: 'di-approval-note', text: tx('You edited this request: another person must approve it'), attrs: { role: 'status' } }));
     const cell = (v) => (isMasked(v) ? maskText(v) : v === undefined ? 'none' : typeof v === 'object' ? JSON.stringify(v) : String(v));
-    h.appendChild(this.el('table', { cls: 'di-approval-changes' }, [this.el('caption', { text: 'What you changed' }), this.el('thead', {}, [this.el('tr', {}, ['Field', 'Before', 'After'].map((x) => this.el('th', { text: x, attrs: { scope: 'col' } })))]),
+    h.appendChild(this.el('table', { cls: 'di-approval-changes' }, [this.el('caption', { text: tx('What you changed') }), this.el('thead', {}, [this.el('tr', {}, ['Field', 'Before', 'After'].map((x) => this.el('th', { text: x, attrs: { scope: 'col' } })))]),
       this.el('tbody', {}, diff.rows.map((r) => this.el('tr', {}, [this.el('th', { text: r.path, attrs: { scope: 'row' } }), this.el('td', { text: cell(r.old) }), this.el('td', { text: cell(r.value) })])))]));
     const dh = this.el('div', { cls: 'di-approval-diff' });
     h.appendChild(dh);

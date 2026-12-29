@@ -16,6 +16,7 @@
 /* drishti-chart-kinds: the other kinds of the chart, each registered with drishti-chart-core's registry: part-to-whole and flow (pie, donut,
    gauge, treemap, sankey), distribution (radar, violin, ridgeline, curve, density), sequence and generic (lollipop, the 3D trace, segmented,
    matrix) and the calendar heatmap. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { registerOtherKinds } from './drishti_chart-kinds2.js';
 import { registerDistributionKinds } from './drishti_chart-kinds3.js';
 import { registerSequenceKinds } from './drishti_chart-kinds4.js';
@@ -30,4 +31,4 @@ export { buildCalendar } from './drishti_chart-calendar.js';
 registerOtherKinds();
 registerDistributionKinds();
 registerSequenceKinds();
-registerKind('calendar', { build: buildCalendar, label: 'calendar heatmap', cartesian: false });
+registerKind('calendar', { build: buildCalendar, label: tx('calendar heatmap'), cartesian: false });

@@ -17,6 +17,7 @@
    tabs (Left/Right, or Up/Down when vertical), Home and End go to the first and last, a tab opens on focus (options.manual: on Enter or
    Space); disabled tabs are skipped. A tab may carry a badge (a count), be closable (Delete or the x) and a panel may be made the first
    time its tab opens (content as a function). Only the open panel is shown; the others stay in the page, hidden, with their state. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase, uid } from './drishti_inputs-dom.js';
 
 /**
@@ -71,7 +72,7 @@ export class Tabs extends InputBase {
     const btn = this.el('button', { cls: 'di-tab', data: { tab: def.id }, attrs: { type: 'button', role: 'tab', id: tid, 'aria-controls': pid, tabindex: '-1', disabled: def.disabled || null } });
     btn.appendChild(this.el('span', { cls: 'di-tab-label', text: def.label }));
     if (def.badge !== undefined && def.badge !== null && def.badge !== '') { btn.appendChild(this.el('span', { cls: 'di-tab-badge', text: String(def.badge) })); }
-    if (def.closable) { btn.appendChild(this.el('span', { cls: 'di-tab-x', text: '×', attrs: { role: 'button', 'aria-label': 'Close ' + def.label, title: 'Close ' + def.label } })); }
+    if (def.closable) { btn.appendChild(this.el('span', { cls: 'di-tab-x', text: '×', attrs: { role: 'button', 'aria-label': tx('Close {label}', { label: def.label }), title: tx('Close {label}', { label: def.label }) } })); }
     const panel = this.el('div', { cls: 'di-tabpanel', data: { panel: def.id }, attrs: { role: 'tabpanel', id: pid, 'aria-labelledby': tid, tabindex: '0', hidden: true } });
     btn.addEventListener('click', (e) => {
       if (e.target.closest('.di-tab-x')) { this.close(def.id); return; }

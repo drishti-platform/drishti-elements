@@ -237,7 +237,7 @@
   })();
   /* ---- src/drishti_sequence-view.js ---- */
   __m["src/drishti_sequence-view.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce, EventBus = __i.EventBus;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, announce = __i.announce, EventBus = __i.EventBus, tx = __i.tx;
     var __i = __lib("drishti-values"), isMasked = __i.isMasked, maskChip = __i.maskChip, maskText = __i.maskText;
     var DENSITIES = __lib("drishti-visual").DENSITIES;
     var svg = __lib("drishti-tree-core").svg;
@@ -248,7 +248,7 @@
     class Sequence {
       constructor(host, options) {
         if (!host || !host.ownerDocument) { throw new Error('sequence needs an element to fill'); }
-        const o = this.o = Object.assign({ height: 420, label: 'Sequence diagram' }, options), live = Object.assign({ throttleMs: 200 }, o.live || {});
+        const o = this.o = Object.assign({ height: 420, label: tx('Sequence diagram') }, options), live = Object.assign({ throttleMs: 200 }, o.live || {});
         this.host = host; this.doc = host.ownerDocument; this.win = this.doc.defaultView;
         this.events = new EventBus();
         this.model = new SequenceModel(o);
@@ -296,16 +296,16 @@
       }
       toolbar() {
         const d = this.doc, m = this.model;
-        const bar = h(d, 'div', { cls: 'dq-tb', attrs: { role: 'toolbar', 'aria-label': 'Sequence controls' } });
-        const seg = h(d, 'div', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': 'Axis' } });
+        const bar = h(d, 'div', { cls: 'dq-tb', attrs: { role: 'toolbar', 'aria-label': tx('Sequence controls') } });
+        const seg = h(d, 'div', { cls: 'dt-seg', attrs: { role: 'group', 'aria-label': tx('Axis') } });
         [['ordinal', 'Steps'], ['time', 'Time']].forEach((a) => seg.appendChild(buttonEl(d, { text: a[1], attrs: { 'data-axis': a[0], 'aria-pressed': String(m.axis === a[0]) }, on: { click: () => this.setAxis(a[0]) } })));
         bar.appendChild(seg);
         if (m.groups().length) {
-          bar.appendChild(buttonEl(d, { cls: 'dt-btn', text: 'Fold groups', attrs: { 'data-act': 'fold' }, on: { click: () => { const all = m.groups().every((g) => m.isFolded(g)); m.groups().forEach((g) => this.foldGroup(g, !all)); } } }));
+          bar.appendChild(buttonEl(d, { cls: 'dt-btn', text: tx('Fold groups'), attrs: { 'data-act': 'fold' }, on: { click: () => { const all = m.groups().every((g) => m.isFolded(g)); m.groups().forEach((g) => this.foldGroup(g, !all)); } } }));
         }
         const act = (key, text, title, fn) => bar.appendChild(buttonEl(d, { cls: 'dt-btn', text: text, attrs: { 'data-act': key, title: title, 'aria-label': title }, on: { click: fn } }));
         act('zoom-in', '+', 'Zoom in', () => this.zoom(1.5)); act('zoom-out', '−', 'Zoom out', () => this.zoom(1 / 1.5)); act('reset', 'All', 'Show the first scale again', () => this.reset());
-        this.tableBtn = buttonEl(d, { cls: 'dt-btn', text: 'Table', attrs: { 'data-act': 'table', 'aria-pressed': 'false', title: 'The events as a table' }, on: { click: () => this.toggleTable() } });
+        this.tableBtn = buttonEl(d, { cls: 'dt-btn', text: tx('Table'), attrs: { 'data-act': 'table', 'aria-pressed': 'false', title: tx('The events as a table') }, on: { click: () => this.toggleTable() } });
         bar.appendChild(h(d, 'span', { cls: 'dt-sp' })); bar.appendChild(this.tableBtn);
         return bar;
       }
@@ -325,7 +325,7 @@
         this.drawRows();
         this.drawAlt();
         const crit = m.criticalSet.size, bad = m.problems.length;
-        this.status.textContent = m.sorted.length + ' events, ' + m.lives.length + ' lifelines' + (crit ? ', ' + crit + ' critical' : '') + (bad ? ', ' + bad + ' with a problem' : '') + '.';
+        this.status.textContent = m.sorted.length + tx(' events, ') + m.lives.length + tx(' lifelines') + (crit ? ', ' + crit + ' critical' : '') + (bad ? ', ' + bad + ' with a problem' : '') + '.';
       }
       drawRows() {
         const d = this.doc, m = this.model, H = this.rowH * m.scale;
@@ -346,7 +346,7 @@
         const items = [];
         L.rows.forEach((r) => {
           if (r.selected) { this.plot.appendChild(svg(d, 'rect', { class: 'dq-selbar', x: 0, y: r.y, width: W, height: H })); }
-          if (r.broken) { this.gutter.appendChild(h(d, 'span', { cls: 'dq-brk', text: '≈', attrs: { title: 'The time axis is stretched here so two events never overlap' }, style: { top: r.y + 'px' } })); }
+          if (r.broken) { this.gutter.appendChild(h(d, 'span', { cls: 'dq-brk', text: '≈', attrs: { title: tx('The time axis is stretched here so two events never overlap') }, style: { top: r.y + 'px' } })); }
           this.plot.appendChild(this.arrow(r, H));
           items.push(this.item(r, H, W));
         });
@@ -365,12 +365,12 @@
         if (l.group) { text.appendChild(d.createTextNode(l.folded ? '▸ ' : '▾ ')); }
         this.put(text, l.label, { compact: true });
         kids.push(text);
-        if (l.folded && l.badge) { kids.push(h(d, 'span', { cls: 'dq-badge', text: String(l.badge), attrs: { title: l.badge + ' events inside the group' } })); }
+        if (l.folded && l.badge) { kids.push(h(d, 'span', { cls: 'dq-badge', text: String(l.badge), attrs: { title: l.badge + tx(' events inside the group') } })); }
         const labelText = isMasked(l.label) ? maskText(l.label) : String(l.label);
         const style = { left: left + 'px', width: (this.colW - 4) + 'px' };
         if (l.group) {
-          return buttonEl(d, { cls: 'dt-btn dq-head-b', attrs: { 'data-life': l.id, 'aria-expanded': String(!l.folded), title: (l.folded ? 'Unfold ' : 'Fold ') + (isMasked(l.group) ? 'the group' : l.group),
-            'aria-label': labelText + (l.folded ? ', folded group of ' + this.model.lifeById.get(l.id).members.length : ', in group ' + l.group) + ', ' + (l.folded ? 'unfold' : 'fold') }, style: style,
+          return buttonEl(d, { cls: 'dt-btn dq-head-b', attrs: { 'data-life': l.id, 'aria-expanded': String(!l.folded), title: (l.folded ? tx('Unfold ') : tx('Fold ')) + (isMasked(l.group) ? tx('the group') : l.group),
+            'aria-label': labelText + (l.folded ? tx(', folded group of ') + this.model.lifeById.get(l.id).members.length : tx(', in group ') + l.group) + ', ' + (l.folded ? 'unfold' : 'fold') }, style: style,
             on: { click: () => this.foldGroup(l.group, !l.folded) } }, kids);
         }
         return h(d, 'div', { cls: 'dq-head-p', attrs: { 'data-life': l.id, tabindex: '-1', role: 'presentation' }, style: style }, kids);
@@ -469,7 +469,7 @@
         }
       }
       setAxis(a) { if (this.model.setAxis(a) === a) { this.emit('axisChanged', { axis: a }); } }
-      foldGroup(group, folded) { if (this.model.foldGroup(group, folded)) { this.emit('groupChanged', { group: group, folded: !!folded }); announce((folded ? 'Folded ' : 'Unfolded ') + group, { document: this.doc }); } }
+      foldGroup(group, folded) { if (this.model.foldGroup(group, folded)) { this.emit('groupChanged', { group: group, folded: !!folded }); announce((folded ? tx('Folded ') : tx('Unfolded ')) + group, { document: this.doc }); } }
       zoom(f, about) {
         const old = this.model.scale, mid = about !== undefined ? about : this.scroll.scrollTop + this.o.height / 2;
         this.model.zoom(f);
@@ -510,7 +510,7 @@
         const d = this.doc, t = this.model.table();
         const cell = (v) => (isMasked(v) ? maskText(v) : v === null || v === undefined ? '' : String(v));
         const body = t.rows.map((r, i) => h(d, 'tr', { cls: t.critical[i] ? 'dq-crit' : '' }, [h(d, 'td', { cls: 'dt-n', text: Number.isFinite(r[0]) ? this.timeText(r[0]) : '' })].concat(r.slice(1).map((v) => h(d, 'td', { text: cell(v) })))));
-        this.alt.appendChild(h(d, 'table', { cls: 'dt-alt dq-table' }, [h(d, 'caption', { text: 'Every event' + (this.model.criticalSet.size ? ', the critical ones first' : '') }),
+        this.alt.appendChild(h(d, 'table', { cls: 'dt-alt dq-table' }, [h(d, 'caption', { text: tx('Every event{x}', { x: (this.model.criticalSet.size ? ', the critical ones first' : '') }) }),
           h(d, 'thead', {}, [h(d, 'tr', {}, t.head.map((x) => h(d, 'th', { text: x, attrs: { scope: 'col' } })))]), h(d, 'tbody', {}, body)]));
       }
       destroy() {

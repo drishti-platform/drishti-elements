@@ -18,7 +18,7 @@
    aria-checked true, mixed or false); or, with inline, the tree sits in the page. Children come from the server the first time a node
    opens (a loading row, an error row with Retry). The keys are the tree view's: Up and Down move, Right opens or goes in, Left closes or
    goes up, Home and End, Space checks, Enter checks (or, single, picks and closes), a letter jumps to the next node starting with it. */
-import { announce } from '../../drishti-kernel/src/drishti_index.js';
+import { announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { stateBlock } from '../../drishti-values/src/drishti_index.js';
 import { TreeModel } from './drishti_tree.js';
 import { InputBase, Popover, debounce, uid } from './drishti_inputs-dom.js';
@@ -50,13 +50,13 @@ export class TreePicker extends InputBase {
     this.active = null;
     this.id = uid('tree');
     this.box = this.el('div', { cls: 'di-tree-box' });
-    this.search = this.el('input', { cls: 'di-field di-search', attrs: { type: 'search', placeholder: 'Search', 'aria-label': 'Search ' + (o.label || 'the hierarchy'), 'aria-controls': this.id } });
-    this.tree = this.el('div', { cls: 'di-tree', attrs: { role: 'tree', id: this.id, tabindex: '0', 'aria-label': o.label || 'Hierarchy', 'aria-multiselectable': this.model.multiple ? 'true' : null } });
+    this.search = this.el('input', { cls: 'di-field di-search', attrs: { type: 'search', placeholder: tx('Search'), 'aria-label': tx('Search {x}', { x: (o.label || 'the hierarchy') }), 'aria-controls': this.id } });
+    this.tree = this.el('div', { cls: 'di-tree', attrs: { role: 'tree', id: this.id, tabindex: '0', 'aria-label': o.label || tx('Hierarchy'), 'aria-multiselectable': this.model.multiple ? 'true' : null } });
     this.count = this.el('span', { cls: 'di-count', attrs: { 'aria-live': 'polite' } });
     const foot = this.el('div', { cls: 'di-tree-foot' }, [this.count, this.el('span', { cls: 'di-sp' })]);
     if (this.model.multiple) {
-      foot.append(this.el('button', { cls: 'di-btn', text: 'All', attrs: { type: 'button' }, data: { act: 'all' }, on: { click: () => this.checkAll(true) } }),
-        this.el('button', { cls: 'di-btn', text: 'None', attrs: { type: 'button' }, data: { act: 'none' }, on: { click: () => this.checkAll(false) } }));
+      foot.append(this.el('button', { cls: 'di-btn', text: tx('All'), attrs: { type: 'button' }, data: { act: 'all' }, on: { click: () => this.checkAll(true) } }),
+        this.el('button', { cls: 'di-btn', text: tx('None'), attrs: { type: 'button' }, data: { act: 'none' }, on: { click: () => this.checkAll(false) } }));
     }
     this.box.append(this.search, this.tree, foot);
     const run = debounce((q) => this.model.search(q, o.search).then(() => { this.active = null; this.render(); }), o.search ? 250 : 60);
@@ -68,8 +68,8 @@ export class TreePicker extends InputBase {
     this.tree.addEventListener('focus', () => { if (!this.active && !this.pointer) { this.move(0, true); } });   /* by the keyboard: the first node; a click picks its own */
     if (o.inline) { host.appendChild(this.box); host.classList.add('di-inline'); }
     else {
-      this.pop = new Popover(this.doc, { cls: 'di-tree-pop', label: o.label || 'Choose', theme: host, onClose: () => { this.button.setAttribute('aria-expanded', 'false'); this.emit('close'); } });
-      this.button = this.el('button', { cls: 'di-field di-tree-btn', attrs: { type: 'button', 'aria-haspopup': 'tree', 'aria-expanded': 'false', 'aria-label': o.label || 'Choose' } },
+      this.pop = new Popover(this.doc, { cls: 'di-tree-pop', label: o.label || tx('Choose'), theme: host, onClose: () => { this.button.setAttribute('aria-expanded', 'false'); this.emit('close'); } });
+      this.button = this.el('button', { cls: 'di-field di-tree-btn', attrs: { type: 'button', 'aria-haspopup': 'tree', 'aria-expanded': 'false', 'aria-label': o.label || tx('Choose') } },
         [this.el('span', { cls: 'di-tree-text' }), this.el('span', { cls: 'di-caret', text: '▾', attrs: { 'aria-hidden': 'true' } })]);
       this.button.addEventListener('click', () => (this.pop.isOpen() ? this.pop.close(true) : this.open()));
       this.button.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); this.open(); } });
@@ -118,17 +118,17 @@ export class TreePicker extends InputBase {
       t.appendChild(item);
       if (r.status === 'loading') { t.appendChild(stateBlock(this.doc, 'loading', { compact: true, role: 'presentation' })); }
       else if (r.status) {
-        const bad = stateBlock(this.doc, 'error', { text: r.status, compact: true, role: 'presentation', fix: { label: 'Retry', run: () => {} } });
+        const bad = stateBlock(this.doc, 'error', { text: r.status, compact: true, role: 'presentation', fix: { label: tx('Retry'), run: () => {} } });
         bad.querySelector('button').setAttribute('data-retry', n.id);
         t.appendChild(bad);
       }
     });
-    if (!rows.length) { t.appendChild(stateBlock(this.doc, 'empty', { text: this.model.query ? 'Nothing matches "' + this.model.query + '"' : 'Nothing to choose from', compact: true })); }
+    if (!rows.length) { t.appendChild(stateBlock(this.doc, 'empty', { text: this.model.query ? tx('Nothing matches "') + this.model.query + '"' : tx('Nothing to choose from'), compact: true })); }
     const ai = rows.findIndex((r) => r.node.id === this.active);
     if (ai >= 0) { t.setAttribute('aria-activedescendant', this.id + '-n' + ai); } else { t.removeAttribute('aria-activedescendant'); }
     const n = this.model.getValue().length;
-    this.count.textContent = this.model.multiple ? (n ? n + ' selected' : 'None selected') : '';
-    if (this.button) { const s = this.model.summary({ none: this.o.placeholder || 'Everything' }); this.button.querySelector('.di-tree-text').textContent = s; this.button.title = s; }
+    this.count.textContent = this.model.multiple ? (n ? n + ' selected' : tx('None selected')) : '';
+    if (this.button) { const s = this.model.summary({ none: this.o.placeholder || tx('Everything') }); this.button.querySelector('.di-tree-text').textContent = s; this.button.title = s; }
     if (this.pop && this.pop.isOpen()) { this.pop.place(); }
   }
 
@@ -167,7 +167,7 @@ export class TreePicker extends InputBase {
     this.model.check(id);
     this.render();
     const st = this.model.stateOf(id);
-    announce(n.label + (st === 'checked' ? ' selected' : st === 'mixed' ? ' partly selected' : ' not selected'));
+    announce(n.label + (st === 'checked' ? tx(' selected') : st === 'mixed' ? tx(' partly selected') : tx(' not selected')));
     this.changed();
     if (!this.model.multiple && this.pop) { this.pop.close(true); }
   }

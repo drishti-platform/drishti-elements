@@ -26,7 +26,7 @@
 .dv-th-count { color: var(--d-muted); font-weight: 400; font-size: var(--d-fs-11_5); }
 .dv-th-msg { padding: var(--d-sp-6) var(--d-sp-10); border-bottom: 1px solid var(--d-border); }
 .dv-th-msg.is-selected { background: var(--d-accent-tint); }
-.dv-thread-provisional { border-left: 3px dashed var(--d-warn); }
+.dv-thread-provisional { border-inline-start: 3px dashed var(--d-warn); }
 .dv-th-mh { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-4) var(--d-sp-8); }
 .dv-th-time { color: var(--d-muted); font-size: var(--d-fs-11_5); font-variant-numeric: tabular-nums; }
 .dv-th-body { margin-top: var(--d-sp-2); overflow-wrap: anywhere; }
@@ -37,5 +37,5 @@
 .dv-th-empty { padding: var(--d-sp-10); }
 .dv-th-alt summary { cursor: pointer; color: var(--d-muted); font-size: var(--d-fs-11_5); }
 .dv-th-table { border-collapse: collapse; width: 100%; font-size: var(--d-fs-11_5); }
-.dv-th-table th, .dv-th-table td { border: 1px solid var(--d-border); padding: var(--d-sp-2) var(--d-sp-6); text-align: left; vertical-align: top; }
-@media (forced-colors: active) { .dv-thread-provisional { border-left-color: Highlight; } .dv-th-msg.is-selected { outline: 2px solid Highlight; } }
+.dv-th-table th, .dv-th-table td { border: 1px solid var(--d-border); padding: var(--d-sp-2) var(--d-sp-6); text-align: start; vertical-align: top; }
+@media (forced-colors: active) { .dv-thread-provisional { border-inline-start-color: Highlight; } .dv-th-msg.is-selected { outline: 2px solid Highlight; } }

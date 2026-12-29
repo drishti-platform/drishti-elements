@@ -79,7 +79,7 @@ def test_the_move_proof_accepts_a_move_and_new_import_lines(tmp_path):
 @pytest.mark.static
 def test_the_move_proof_catches_a_changed_a_lost_and_a_comment_edited_module(tmp_path):
     tree = planted(tmp_path)
-    changed, lost, commented = ("elements/drishti-core/src/drishti_figure.js", "elements/drishti-core/src/drishti_dom.js", "elements/drishti-core/src/drishti_parse.js")
+    changed, lost, commented = ("elements/drishti-core/src/drishti_a11y.js", "elements/drishti-core/src/drishti_dom.js", "elements/drishti-core/src/drishti_parse.js")
     now = lambda ref: next((tree / "elements").glob("*/src/" + Path(ref).name))       # noqa: E731  (where a 3.6.0 module is now: its library may have changed)
     now(changed).write_text(now(changed).read_text(encoding="utf-8") + "\nconst planted = 1;\n", encoding="utf-8")
     now(lost).unlink()

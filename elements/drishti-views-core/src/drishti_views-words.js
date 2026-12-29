@@ -17,7 +17,7 @@
    figure, its change, its unit and caption), markdown (text in a basic markup: headings, emphasis, code, lists, links; built as DOM
    nodes, never HTML), links (related things, each with its badge and status) and timeline (dated events, in the producer's order). Every figure is
    the producer's text; nothing is formatted or computed here. A kind whose cells keep their count updates them in place (the live path). */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { formatCount } from '../../drishti-values/src/drishti_index.js';
 import { sparkline } from '../../drishti-visual/src/drishti_index.js';
 import { defineKind } from './drishti_views-kinds.js';
@@ -106,7 +106,7 @@ const metric = {
         svg.setAttribute('preserveAspectRatio', 'none');
         svg.setAttribute('class', 'dv-spark dv-spark-m dv-metric-spark');
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', 'from ' + series[0] + ' to ' + series[series.length - 1]);
+        svg.setAttribute('aria-label', tx('from {x} to {x2}', { x: series[0], x2: series[series.length - 1] }));
         box.append(svg);
       }
       if (typeof m.caption === 'string' && m.caption) { box.append(h(doc, 'div', { cls: 'dv-metric-caption', text: m.caption })); }

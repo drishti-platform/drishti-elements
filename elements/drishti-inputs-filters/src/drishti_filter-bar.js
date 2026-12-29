@@ -18,14 +18,14 @@
    number or text; presets and two ends for a date), × takes it away. What it emits is drishti-core's filter model (the grid's own:
    {column: {type: set|number|text|date, ...}}) with the quick filter, on a bus under the topic 'ui.filter.<channel>': every grid and chart on that bus
    follows it (drishti-grid: grid.followFilters(bus); a chart: filterRows(rows, model)). FilterModelBar is the model, tested in Node. */
-import { bus as sharedBus, filterTopic, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { bus as sharedBus, filterTopic, announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { filterWords, formatDateRange, parseNumberText } from '../../drishti-values/src/drishti_index.js';
 import { DATE_PRESETS, resolvePreset, parseDateInput, calendar } from '../../drishti-inputs-dates/src/drishti_index.js';
 import { InputBase, Popover, Listbox, normalizeOptions, searchOptions, uid } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Select } from '../../drishti-inputs-core/src/drishti_index.js';
 
 const OPS = { number: [['gt', '>'], ['gte', '≥'], ['lt', '<'], ['lte', '≤'], ['equals', '='], ['notEquals', '≠'], ['between', 'between']],
-  text: [['contains', 'contains'], ['notContains', 'does not contain'], ['equals', 'is'], ['notEquals', 'is not'], ['startsWith', 'starts with'], ['endsWith', 'ends with']],
+  text: [['contains', 'contains'], ['notContains', tx('does not contain')], ['equals', 'is'], ['notEquals', tx('is not')], ['startsWith', tx('starts with')], ['endsWith', tx('ends with')]],
   list: [['has', 'contains'], ['anyOf', 'any of'], ['allOf', 'all of']] };
 
 /**
@@ -169,17 +169,17 @@ export class FilterBar extends InputBase {
    */
   constructor(host, options) {
     super(host, options, 'di-filter-bar');
-    const o = this.o = Object.assign({ quick: true, label: 'Filters', channel: 'default' }, this.o);
+    const o = this.o = Object.assign({ quick: true, label: tx('Filters'), channel: 'default' }, this.o);
     this.bus = o.bus || sharedBus;
     this.id = uid('fb');
     this.state = new FilterModelBar({ fields: o.fields, model: o.model });
-    this.pop = new Popover(this.doc, { cls: 'di-fb-pop', label: 'Filter', theme: host });
+    this.pop = new Popover(this.doc, { cls: 'di-fb-pop', label: tx('Filter'), theme: host });
     this.chipsEl = this.el('div', { cls: 'di-fb-chips', attrs: { role: 'list', 'aria-label': o.label } });
-    this.addBtn = this.el('button', { cls: 'di-btn di-fb-add', text: '+ Filter', attrs: { type: 'button', 'aria-haspopup': 'listbox' }, on: { click: () => this.addMenu() } });
-    this.clearBtn = this.el('button', { cls: 'di-btn di-fb-clear', text: 'Clear all', attrs: { type: 'button' }, on: { click: () => { this.state.clear(); if (this.quickEl) { this.quickEl.value = ''; } this.changed('Every filter cleared'); } } });
+    this.addBtn = this.el('button', { cls: 'di-btn di-fb-add', text: tx('+ Filter'), attrs: { type: 'button', 'aria-haspopup': 'listbox' }, on: { click: () => this.addMenu() } });
+    this.clearBtn = this.el('button', { cls: 'di-btn di-fb-clear', text: tx('Clear all'), attrs: { type: 'button' }, on: { click: () => { this.state.clear(); if (this.quickEl) { this.quickEl.value = ''; } this.changed('Every filter cleared'); } } });
     const parts = [this.el('span', { cls: 'di-fb-label', text: o.label, attrs: { id: this.id + '-label' } }), this.chipsEl, this.addBtn];
     if (o.quick) {
-      this.quickEl = this.el('input', { cls: 'di-field di-fb-quick', attrs: { type: 'search', placeholder: 'Search every column', 'aria-label': 'Search every column' } });
+      this.quickEl = this.el('input', { cls: 'di-field di-fb-quick', attrs: { type: 'search', placeholder: tx('Search every column'), 'aria-label': tx('Search every column') } });
       let t = 0;
       this.quickEl.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { this.state.quickFilter = this.quickEl.value.trim(); this.changed(); }, 200); });
       parts.push(this.quickEl);
@@ -196,8 +196,8 @@ export class FilterBar extends InputBase {
   render() {
     this.chipsEl.textContent = '';
     this.state.chips().forEach((c) => this.chipsEl.appendChild(this.el('span', { cls: 'di-chip di-fb-chip', attrs: { role: 'listitem' }, data: { field: c.id } }, [
-      this.el('button', { cls: 'di-chip-label di-fb-edit', text: c.text, attrs: { type: 'button', 'aria-haspopup': 'dialog', title: 'Change: ' + c.text }, on: { click: (e) => this.edit(c.id, e.currentTarget) } }),
-      this.el('button', { cls: 'di-chip-x', text: '×', attrs: { type: 'button', 'aria-label': 'Remove the filter ' + c.text }, on: { click: () => { this.state.set(c.id, null); this.changed('Removed: ' + c.text); } } })])));
+      this.el('button', { cls: 'di-chip-label di-fb-edit', text: c.text, attrs: { type: 'button', 'aria-haspopup': 'dialog', title: tx('Change: {text}', { text: c.text }) }, on: { click: (e) => this.edit(c.id, e.currentTarget) } }),
+      this.el('button', { cls: 'di-chip-x', text: '×', attrs: { type: 'button', 'aria-label': tx('Remove the filter {text}', { text: c.text }) }, on: { click: () => { this.state.set(c.id, null); this.changed('Removed: ' + c.text); } } })])));
     this.clearBtn.disabled = !this.state.chips().length && !this.state.quickFilter;
   }
 
@@ -214,8 +214,8 @@ export class FilterBar extends InputBase {
   /** @private + Filter: the fields to pick from */
   addMenu() {
     const box = this.el('div', { cls: 'di-fb-menu' });
-    const list = new Listbox(this.doc, { label: 'Fields', onPick: (it) => { this.pop.close(); this.edit(it.value, this.addBtn); } });
-    const search = this.el('input', { cls: 'di-field di-search', attrs: { type: 'search', placeholder: 'Find a field', 'aria-label': 'Find a field', 'aria-controls': list.id } });
+    const list = new Listbox(this.doc, { label: tx('Fields'), onPick: (it) => { this.pop.close(); this.edit(it.value, this.addBtn); } });
+    const search = this.el('input', { cls: 'di-field di-search', attrs: { type: 'search', placeholder: tx('Find a field'), 'aria-label': tx('Find a field'), 'aria-controls': list.id } });
     const all = this.state.fields.map((f) => ({ value: f.id, label: f.label, detail: this.state.model[f.id] ? 'filtered' : f.type }));
     const draw = () => { list.render(searchOptions(normalizeOptions(all), search.value), () => false); list.setActive(0, search); };
     search.addEventListener('input', draw);
@@ -238,27 +238,27 @@ export class FilterBar extends InputBase {
     let first = null;
     const msg = this.el('div', { cls: 'di-msg', attrs: { 'aria-live': 'polite' } });
     const head = this.el('div', { cls: 'di-fb-editor-head', text: f.label });
-    const done = this.el('button', { cls: 'di-btn di-primary', text: 'Apply', attrs: { type: 'button' }, data: { act: 'apply' } });
+    const done = this.el('button', { cls: 'di-btn di-primary', text: tx('Apply'), attrs: { type: 'button' }, data: { act: 'apply' } });
     const foot = this.el('div', { cls: 'di-form-actions' }, [msg, this.el('span', { cls: 'di-sp' }), done]);
     box.append(head);
     if (f.type === 'set') {
       const picked = new Set(cur && cur.values ? cur.values.map(String) : []);
       const list = new Listbox(this.doc, { multiple: true, label: f.label, onPick: (it) => { const k = String(it.value); if (picked.has(k)) { picked.delete(k); } else { picked.add(k); } draw(); } });
-      const search = this.el('input', { cls: 'di-field di-search', attrs: { type: 'search', placeholder: 'Search ' + f.label, 'aria-label': 'Search ' + f.label, 'aria-controls': list.id } });
+      const search = this.el('input', { cls: 'di-field di-search', attrs: { type: 'search', placeholder: tx('Search {label}', { label: f.label }), 'aria-label': tx('Search {label}', { label: f.label }), 'aria-controls': list.id } });
       let members = normalizeOptions(f.options || []);
       const draw = () => { const shown = searchOptions(members, search.value); list.render(shown, (it) => picked.has(String(it.value))); if (list.active < 0) { list.setActive(0, search); } count.textContent = picked.size + ' picked'; };
       const count = this.el('span', { cls: 'di-count' });
-      const all = this.el('button', { cls: 'di-btn', text: 'Select all', attrs: { type: 'button' }, data: { act: 'all' }, on: { click: () => { searchOptions(members, search.value).forEach((it) => picked.add(String(it.value))); draw(); } } });
-      const none = this.el('button', { cls: 'di-btn', text: 'None', attrs: { type: 'button' }, data: { act: 'none' }, on: { click: () => { picked.clear(); draw(); } } });
+      const all = this.el('button', { cls: 'di-btn', text: tx('Select all'), attrs: { type: 'button' }, data: { act: 'all' }, on: { click: () => { searchOptions(members, search.value).forEach((it) => picked.add(String(it.value))); draw(); } } });
+      const none = this.el('button', { cls: 'di-btn', text: tx('None'), attrs: { type: 'button' }, data: { act: 'none' }, on: { click: () => { picked.clear(); draw(); } } });
       search.addEventListener('input', () => { if (f.members) { Promise.resolve(f.members(search.value)).then((m) => { members = normalizeOptions(m); draw(); }); } else { draw(); } });
       search.addEventListener('keydown', (e) => list.key(e, search));
       box.append(search, this.el('div', { cls: 'di-ms-head' }, [all, none, count]), list.el);
       done.addEventListener('click', () => { this.state.setMembers(id, members.filter((m) => picked.has(String(m.value))).map((m) => m.value).concat(Array.from(picked).filter((k) => !members.some((m) => String(m.value) === k)))); this.pop.close(true); this.changed(); });
       if (f.members) { Promise.resolve(f.members('')).then((m) => { members = normalizeOptions(m); draw(); }); } else { draw(); }
     } else if (f.type === 'date') {
-      const cal = calendar(this.o.calendar), preset = this.pick('Preset', [{ value: '', label: 'Custom range' }].concat(DATE_PRESETS.map((p) => ({ value: p.id, label: p.label }))), cur && cur.preset ? cur.preset : '');
-      const from = this.el('input', { cls: 'di-field', attrs: { type: 'text', 'aria-label': 'From', placeholder: 'From: T-5, 1 Nov 2026' } });
-      const to = this.el('input', { cls: 'di-field', attrs: { type: 'text', 'aria-label': 'To', placeholder: 'To: T, ME' } });
+      const cal = calendar(this.o.calendar), preset = this.pick('Preset', [{ value: '', label: tx('Custom range') }].concat(DATE_PRESETS.map((p) => ({ value: p.id, label: p.label }))), cur && cur.preset ? cur.preset : '');
+      const from = this.el('input', { cls: 'di-field', attrs: { type: 'text', 'aria-label': tx('From'), placeholder: tx('From: T-5, 1 Nov 2026') } });
+      const to = this.el('input', { cls: 'di-field', attrs: { type: 'text', 'aria-label': tx('To'), placeholder: tx('To: T, ME') } });
       if (cur && !cur.preset) { from.value = cur.value; to.value = cur.valueTo; }
       box.append(preset, this.el('div', { cls: 'di-range-ends' }, [from, this.el('span', { text: '→' }), to]));
       first = from;
@@ -270,8 +270,8 @@ export class FilterBar extends InputBase {
       });
     } else {
       const ops = OPS[f.type === 'number' ? 'number' : f.type === 'list' ? 'list' : 'text'], op = this.pick('Condition', ops.map(([k, w]) => ({ value: k, label: w })), cur && cur.op ? cur.op : ops[0][0]);
-      const val = this.el('input', { cls: 'di-field', attrs: { type: 'text', 'aria-label': 'Value', placeholder: f.type === 'number' ? '1m, 250k, −5,000' : f.type === 'list' ? 'fx, rates' : 'Text' } });
-      const val2 = this.el('input', { cls: 'di-field', attrs: { type: 'text', 'aria-label': 'Up to', placeholder: 'and' } });
+      const val = this.el('input', { cls: 'di-field', attrs: { type: 'text', 'aria-label': tx('Value'), placeholder: f.type === 'number' ? '1m, 250k, −5,000' : f.type === 'list' ? 'fx, rates' : 'Text' } });
+      const val2 = this.el('input', { cls: 'di-field', attrs: { type: 'text', 'aria-label': tx('Up to'), placeholder: 'and' } });
       if (cur) { val.value = cur.values && f.type === 'list' ? cur.values.join(', ') : cur.value === undefined ? '' : String(cur.value); val2.value = cur.valueTo === undefined ? '' : String(cur.valueTo); }
       const showTo = () => { val2.hidden = op.component.getValue() !== 'between'; };
       op.component.on('change', showTo);

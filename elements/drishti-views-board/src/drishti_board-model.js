@@ -15,6 +15,7 @@
  */
 /* The board's model: rows bucketed into columns (and lanes), the order the host gave, the "Other" column, the host's counts (never a sum of a
    partial set presented as the total), the cards a transaction moved, the table alternative. Pure: no document. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { isMasked, maskText } from '../../drishti-values/src/drishti_index.js';
 
 /** The key of the "Other" column (a column value that is not in the host's order). */
@@ -79,7 +80,7 @@ export class BoardModel {
     });
     const lbl = (map, v) => (map && map[v] !== undefined ? map[v] : v);
     const columns = c.order.map((v) => ({ value: text(v), label: lbl(c.labels, text(v)), other: false }));
-    if (anyOther) { columns.push({ value: OTHER, label: this.o.otherLabel || 'Other', other: true }); }
+    if (anyOther) { columns.push({ value: OTHER, label: this.o.otherLabel || tx('Other'), other: true }); }
     let lanes = [{ value: '', label: '' }];
     if (laneOpt) {
       const first = (laneOpt.order || []).map(text);

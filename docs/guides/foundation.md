@@ -32,6 +32,7 @@ Every page uses it: the kernel loads first and then each library a page asks for
 | [`drishti-values`](../api/drishti-values.md) | Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value |
 | [`drishti-visual`](../api/drishti-visual.md) | Tone and ramp colours, sparkline, Explain's drawing, the figure tile |
 | [`drishti-icons`](../api/drishti-icons.md) | The icon library |
+| [`drishti-locale-hi`](../api/drishti-locale-hi.md) | Hindi words for the libraries and the grid (a lazy library) |
 
 Each library's layer, size and requirements are in [LIBRARIES.md](../LIBRARIES.md); every public name, with its words, is on the library's page and in the [searchable reference](../../gallery/drishti_reference.html).
 

@@ -23,7 +23,7 @@
    The bundled calendars (US, UK, TARGET, CA) are the usual market rules and are illustrative: a site gives its official calendars with
    defineCalendar (the server's holiday calendars, as dates), and those win. */
 import { parseDate, isoDate, daysInMonth, today } from '../../drishti-values/src/drishti_index.js';
-import { pad } from '../../drishti-kernel/src/drishti_index.js';
+import { pad, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
@@ -315,10 +315,10 @@ export function calendar(name) {
  * @type {Array<{id: string, label: string}>}
  */
 export const DATE_PRESETS = Object.freeze([
-  { id: 'today', label: 'Today' }, { id: 't-1', label: 'T-1' }, { id: 'wtd', label: 'Week to date' }, { id: 'mtd', label: 'Month to date' },
-  { id: 'qtd', label: 'Quarter to date' }, { id: 'ytd', label: 'Year to date' }, { id: 'last-5bd', label: 'Last 5 business days' },
-  { id: 'last-20bd', label: 'Last 20 business days' }, { id: 'prev-month', label: 'Previous month' }, { id: 'prev-quarter', label: 'Previous quarter' },
-  { id: 'prev-year', label: 'Previous year' }, { id: 'last-12m', label: 'Last 12 months' }]);
+  { id: 'today', get label() { return tx('Today'); } }, { id: 't-1', label: 'T-1' }, { id: 'wtd', get label() { return tx('Week to date'); } }, { id: 'mtd', get label() { return tx('Month to date'); } },
+  { id: 'qtd', get label() { return tx('Quarter to date'); } }, { id: 'ytd', get label() { return tx('Year to date'); } }, { id: 'last-5bd', get label() { return tx('Last 5 business days'); } },
+  { id: 'last-20bd', get label() { return tx('Last 20 business days'); } }, { id: 'prev-month', get label() { return tx('Previous month'); } }, { id: 'prev-quarter', get label() { return tx('Previous quarter'); } },
+  { id: 'prev-year', get label() { return tx('Previous year'); } }, { id: 'last-12m', get label() { return tx('Last 12 months'); } }]);
 
 /**
  * A preset as dates, from a business date and a calendar: {from, to, label}.

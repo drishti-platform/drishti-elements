@@ -18,7 +18,7 @@
    pattern (the field owns the listbox, aria-activedescendant names the active option); Up, Down, Home, End, Enter and Escape; Ctrl+K (Cmd+K)
    opens it with the filter focused (bindSwitcherKey). The part draws and reports a choice; where the choice goes (an address, a command) is the
    host's. Tokens only: css/drishti_modules.css. */
-import { h, buttonEl, announce } from '../../drishti-kernel/src/drishti_index.js';
+import { h, buttonEl, announce, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { switcherSections, moduleWord } from './drishti_module-model.js';
 
 let serial = 0;
@@ -50,10 +50,10 @@ export class ModuleSwitcher {
     this.rows = [];
     this.filterText = '';
     this.trigger = buttonEl(doc, { cls: 'drishti-modsw-trigger', attrs: { 'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': this.id + '-menu' }, on: { click: () => this.toggle() } });
-    this.field = h(doc, 'input', { cls: 'drishti-modsw-filter', attrs: { type: 'text', role: 'combobox', 'aria-controls': this.id + '-list', 'aria-expanded': 'true', 'aria-autocomplete': 'list', placeholder: 'Find a module…  (type to filter)', 'aria-label': 'Find a module', autocomplete: 'off', spellcheck: 'false' } });
+    this.field = h(doc, 'input', { cls: 'drishti-modsw-filter', attrs: { type: 'text', role: 'combobox', 'aria-controls': this.id + '-list', 'aria-expanded': 'true', 'aria-autocomplete': 'list', placeholder: tx('Find a module…  (type to filter)'), 'aria-label': tx('Find a module'), autocomplete: 'off', spellcheck: 'false' } });
     this.field.addEventListener('input', () => { this.filterText = this.field.value; this.draw(); });
     this.field.addEventListener('keydown', (e) => this.key(e));
-    this.list = h(doc, 'div', { cls: 'drishti-modsw-list', attrs: { id: this.id + '-list', role: 'listbox', 'aria-label': 'Modules' } });
+    this.list = h(doc, 'div', { cls: 'drishti-modsw-list', attrs: { id: this.id + '-list', role: 'listbox', 'aria-label': tx('Modules') } });
     this.foot = buttonEl(doc, { cls: 'drishti-modsw-mine', data: { switcherMine: '1' }, on: { click: () => this.mine() } });
     this.menu = h(doc, 'div', { cls: 'drishti-modsw-menu', attrs: { id: this.id + '-menu', hidden: true } }, [h(doc, 'div', { cls: 'drishti-modsw-search' }, [this.field]), this.list, this.foot]);
     this.element = h(doc, 'div', { cls: 'drishti-modsw', data: { moduleSwitcher: '1' } }, [this.trigger, this.menu]);
@@ -74,7 +74,7 @@ export class ModuleSwitcher {
     this.trigger.appendChild(h(this.doc, 'span', { cls: 'drishti-modsw-mark', attrs: { 'aria-hidden': 'true' }, text: '◆' }));
     this.trigger.appendChild(h(this.doc, 'span', { cls: 'drishti-modsw-current', text: cur }));
     this.trigger.appendChild(h(this.doc, 'span', { cls: 'drishti-modsw-caret', attrs: { 'aria-hidden': 'true' }, text: '▾' }));
-    this.trigger.setAttribute('aria-label', 'Module: ' + cur + '. Open the module switcher');
+    this.trigger.setAttribute('aria-label', tx('Module: {cur}. Open the module switcher', { cur }));
     this.foot.textContent = '';
     this.foot.appendChild(h(this.doc, 'span', { text: (this.o.mineLabel || 'My modules') + '…' }));
     this.foot.appendChild(h(this.doc, 'kbd', { cls: 'drishti-modsw-kbd', text: moduleWord('') .trim() }));
@@ -99,7 +99,7 @@ export class ModuleSwitcher {
         this.list.appendChild(row);
       });
     });
-    if (!this.rows.length) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-empty', attrs: { role: 'presentation' }, text: this.filterText ? 'Nothing matches "' + this.filterText + '"' : 'No module is in your Drishti yet' })); }
+    if (!this.rows.length) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-empty', attrs: { role: 'presentation' }, text: this.filterText ? tx('Nothing matches "') + this.filterText + '"' : tx('No module is in your Drishti yet') })); }
     if (this.o.note) { this.list.appendChild(h(doc, 'div', { cls: 'drishti-modsw-note', attrs: { role: 'presentation' }, text: this.o.note })); }
     this.activate(this.rows.length ? 0 : -1);
     announce(this.rows.length + (this.rows.length === 1 ? ' module' : ' modules'), { politeness: 'polite', document: doc });

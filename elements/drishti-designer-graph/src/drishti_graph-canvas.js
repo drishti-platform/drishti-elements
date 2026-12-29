@@ -20,7 +20,7 @@
    neighbour, Alt+arrows move, C connects (pick a source port, a target node, a target port), R and Shift+R reconnect an edge, E walks a
    node's edges, Delete deletes, Ctrl+Shift+arrows align, L arranges, Ctrl+Z and Ctrl+Y undo and redo. On a phone a tap on a port starts
    a connection and a tap on a node or port ends it. Nothing inline: positions go through the CSSOM, edges are SVG attributes. */
-import { EventBus, SVG_NS, announce, h, buttonEl } from '../../drishti-kernel/src/drishti_index.js';
+import { EventBus, SVG_NS, announce, h, buttonEl, tx } from '../../drishti-kernel/src/drishti_index.js';
 import { designerKeys } from '../../drishti-designer/src/drishti_index.js';
 import { neighbourInDirection } from '../../drishti-graph-core/src/drishti_index.js';
 import { NODE_HEAD, PORT_ROW, GRID_PX, nodeSize, portPoint, splitEnd } from './drishti_graph-doc.js';
@@ -54,7 +54,7 @@ export class GraphCanvas {
     if (!o || !o.doc || !o.selection || !o.hub) { throw new Error('a graph canvas needs a document, the designer\'s selection and its drag hub'); }
     this.el = el;
     this.doc = el.ownerDocument;
-    this.o = Object.assign({ label: 'Graph canvas', readOnly: false, toolbar: true, minimap: true }, o);
+    this.o = Object.assign({ label: tx('Graph canvas'), readOnly: false, toolbar: true, minimap: true }, o);
     this.g = o.doc;
     this.sel = o.selection;
     this.hub = o.hub;
@@ -96,7 +96,7 @@ export class GraphCanvas {
     this.svg.append(this.edgeLayer, this.tempEdge);
     this.marquee = h(d, 'div', { cls: 'dgn-marquee', attrs: { hidden: true, 'aria-hidden': 'true' } });
     this.world.append(this.svg, this.marquee);
-    this.scroll = h(d, 'div', { cls: 'dgn-scroll', attrs: { role: 'application', 'aria-label': this.o.label, 'aria-roledescription': 'graph canvas', tabindex: '0' } }, [this.world]);
+    this.scroll = h(d, 'div', { cls: 'dgn-scroll', attrs: { role: 'application', 'aria-label': this.o.label, 'aria-roledescription': tx('graph canvas'), tabindex: '0' } }, [this.world]);
     this.choose = h(d, 'div', { cls: 'dgn-choose', attrs: { role: 'listbox', tabindex: '-1', hidden: true } });
     this.mini = this.o.minimap ? this.buildMini() : null;
     el.append(...[this.toolbar, this.statusEl, this.scroll, this.mini, this.choose].filter(Boolean));
@@ -140,7 +140,7 @@ export class GraphCanvas {
     const s = this.g.stack.state(), ids = this.sel.list(), nodes = ids.filter((i) => this.g.node(i));
     const ro = this.o.readOnly;
     this.btn.undo.disabled = ro || !s.canUndo; this.btn.redo.disabled = ro || !s.canRedo;
-    this.btn.undo.title = s.canUndo ? 'Undo ' + s.undoLabel + ' (Ctrl+Z)' : 'Nothing to undo'; this.btn.redo.title = s.canRedo ? 'Redo ' + s.redoLabel + ' (Ctrl+Y)' : 'Nothing to redo';
+    this.btn.undo.title = s.canUndo ? tx('Undo ') + s.undoLabel + ' (Ctrl+Z)' : tx('Nothing to undo'); this.btn.redo.title = s.canRedo ? tx('Redo ') + s.redoLabel + ' (Ctrl+Y)' : tx('Nothing to redo');
     this.btn.connect.disabled = ro || nodes.length !== 1; this.btn.del.disabled = ro || !ids.length;
     this.alignSel.disabled = ro || nodes.length < 2; this.arrangeSel.disabled = ro || !this.g.nodes.length;
   }
@@ -201,11 +201,11 @@ export class GraphCanvas {
     const worst = ms.some((m) => m.level === 'error') ? 'error' : ms.length ? 'warning' : '';
     e.classList.toggle('dgn-error', worst === 'error'); e.classList.toggle('dgn-warning', worst === 'warning');
     const badge = e.querySelector('.dgn-badge');
-    badge.hidden = !worst; badge.textContent = worst ? (worst === 'error' ? 'Error' : 'Warning') + (ms.length > 1 ? ' ×' + ms.length : '') : '';
+    badge.hidden = !worst; badge.textContent = worst ? (worst === 'error' ? tx('Error') : tx('Warning')) + (ms.length > 1 ? ' ×' + ms.length : '') : '';
     badge.title = ms.map((m) => m.text).join('\n');
     e.querySelectorAll('.dgn-port').forEach((b) => {
       const end = b.getAttribute('data-end'), p = k.ports.find((x) => x.id === splitEnd(end).port), used = g.edges.filter((x) => x.from === end || x.to === end).length;
-      b.setAttribute('aria-label', n.label + ', ' + (p.dir === 'out' ? 'output ' : 'input ') + p.label + ', ' + p.type + (used ? ', ' + plural(used, 'connection') : ', not connected') + '. Press to start a connection.');
+      b.setAttribute('aria-label', n.label + ', ' + (p.dir === 'out' ? 'output ' : 'input ') + p.label + ', ' + p.type + (used ? ', ' + plural(used, 'connection') : tx(', not connected')) + tx('. Press to start a connection.'));
       b.classList.toggle('dgn-used', used > 0);
     });
     e.setAttribute('aria-label', this.describe(n));
@@ -253,7 +253,7 @@ export class GraphCanvas {
       mk.textContent = '';
       if (worst) {
         mk.appendChild(this.svgEl('rect', { x: String((a.x + b.x) / 2 - 22), y: String((a.y + b.y) / 2 - 9), width: '44', height: '18', rx: '9' }));
-        const t = this.svgEl('text', { x: String((a.x + b.x) / 2), y: String((a.y + b.y) / 2 + 4), 'text-anchor': 'middle' }); t.textContent = worst === 'error' ? 'Error' : 'Warn';
+        const t = this.svgEl('text', { x: String((a.x + b.x) / 2), y: String((a.y + b.y) / 2 + 4), 'text-anchor': 'middle' }); t.textContent = worst === 'error' ? tx('Error') : tx('Warn');
         const ti = this.svgEl('title', {}); ti.textContent = ms.map((m) => m.text).join('\n'); mk.append(t, ti);
       }
     });
@@ -319,7 +319,7 @@ export class GraphCanvas {
     this.render();
     const list = [];
     Object.keys(this.g.markers).forEach((id) => { const n = this.g.node(id), what = n ? n.label : 'a connection'; this.g.markers[id].forEach((m) => list.push((m.level === 'error' ? 'Error' : 'Warning') + ' on ' + what + ': ' + m.text)); });
-    this.say(c.errors + c.warnings ? plural(c.errors, 'error') + ' and ' + plural(c.warnings, 'warning') + '. ' + list.slice(0, 3).join('. ') + (list.length > 3 ? '. And ' + (list.length - 3) + ' more.' : '') : 'No problems found.');
+    this.say(c.errors + c.warnings ? plural(c.errors, 'error') + tx(' and ') + plural(c.warnings, 'warning') + '. ' + list.slice(0, 3).join('. ') + (list.length > 3 ? tx('. And ') + (list.length - 3) + ' more.' : '') : tx('No problems found.'));
   }
 
   // ---- the pointer: every action is a drag of the page's DragHub ------------------------------------------------------------------
@@ -335,8 +335,8 @@ export class GraphCanvas {
     this.offs.push(hub.draggable(this.world, { handle: '.dgn-head, .dgn-port, .dgn-handle', payload: (e) => {
       if (ro() || this.mode) { return null; }
       const port = e.target.closest('.dgn-port'), hd = e.target.closest('.dgn-handle'), node = e.target.closest('.dgn-node');
-      if (hd) { return { graph: 'reconnect', edge: hd.getAttribute('data-edge'), end: hd.getAttribute('data-end'), label: 'Connection' }; }
-      if (port) { return { graph: 'connect', end: port.getAttribute('data-end'), dir: port.getAttribute('data-dir'), x0: e.clientX, y0: e.clientY, label: 'Connect from ' + port.getAttribute('data-end') }; }
+      if (hd) { return { graph: 'reconnect', edge: hd.getAttribute('data-edge'), end: hd.getAttribute('data-end'), label: tx('Connection') }; }
+      if (port) { return { graph: 'connect', end: port.getAttribute('data-end'), dir: port.getAttribute('data-dir'), x0: e.clientX, y0: e.clientY, label: tx('Connect from {x}', { x: port.getAttribute('data-end') }) }; }
       if (!node) { return null; }
       const id = node.getAttribute('data-dg-node');
       if (!this.sel.has(id)) { this.sel.pick(id, e.shiftKey || e.ctrlKey || e.metaKey, 'canvas'); }
@@ -346,7 +346,7 @@ export class GraphCanvas {
     this.offs.push(hub.draggable(this.scroll, { payload: (e) => {
       if (e.pointerType === 'touch' || this.mode || (e.target !== this.scroll && e.target !== this.world && e.target !== this.svg)) { return null; }
       const p = this.local(e.clientX, e.clientY);
-      return { graph: 'marquee', x0: p.x, y0: p.y, add: e.shiftKey || e.ctrlKey || e.metaKey, base: this.sel.list(), label: 'Select' };
+      return { graph: 'marquee', x0: p.x, y0: p.y, add: e.shiftKey || e.ctrlKey || e.metaKey, base: this.sel.list(), label: tx('Select') };
     }, label: () => 'Select' }));
     this.scroll.style.setProperty('touch-action', 'pan-x pan-y');                       // draggable() made it none: a finger scrolls the world
     this.world.style.setProperty('touch-action', 'pan-x pan-y');
@@ -418,7 +418,7 @@ export class GraphCanvas {
     const pt = this.local(x, y), g = this.g;
     if (p.graph === 'move') {
       const dx = Math.round(x - p.x0), dy = Math.round(y - p.y0);
-      if (dx || dy) { g.move(p.ids, dx, dy); this.say(p.ids.length > 1 ? plural(p.ids.length, 'node') + ' moved.' : (g.node(p.ids[0]) || {}).label + ' moved.'); }
+      if (dx || dy) { g.move(p.ids, dx, dy); this.say(p.ids.length > 1 ? plural(p.ids.length, 'node') + ' moved.' : (g.node(p.ids[0]) || {}).label + tx(' moved.')); }
     } else if (p.graph === 'connect' || p.graph === 'reconnect') {
       const port = this.portUnder(x, y), end = port && port.getAttribute('data-end');
       if (!end) {
@@ -435,23 +435,23 @@ export class GraphCanvas {
   /** @private */
   joinEnds(from, to) {
     const r = this.g.connect(from, to);
-    if (r.ok) { this.sel.set(r.id, 'canvas'); this.say('Connected ' + this.g.portOf(from).node.label + ' to ' + this.g.portOf(to).node.label + '.'); } else { this.say(r.why); }
+    if (r.ok) { this.sel.set(r.id, 'canvas'); this.say(tx('Connected {label} to {label2}.', { label: this.g.portOf(from).node.label, label2: this.g.portOf(to).node.label })); } else { this.say(r.why); }
     return r.ok;
   }
 
   /** @private */
   joinReconnect(edgeId, end, target) {
     const r = this.g.reconnect(edgeId, end, target);
-    this.say(r.ok ? 'Connection moved to ' + this.g.portOf(target).node.label + '.' : r.why);
+    this.say(r.ok ? tx('Connection moved to ') + this.g.portOf(target).node.label + '.' : r.why);
     return r.ok;
   }
 
   /** @private a drag or tap that ended on a node, not a port: the only fitting port is taken, else the person chooses */
   finishOnNode(end, nodeId) {
     const c = this.g.candidates(end, nodeId);
-    if (!c.length) { this.say('Nothing on ' + this.g.node(nodeId).label + ' can connect to that port.'); return; }
+    if (!c.length) { this.say(tx('Nothing on {label} can connect to that port.', { label: this.g.node(nodeId).label })); return; }
     if (c.length === 1) { this.pairOf(end, c[0].end); return; }
-    this.openChoose(c.map((x) => ({ id: x.end, label: x.port.label + ' (' + x.port.type + ')' })), 'Port of ' + this.g.node(nodeId).label, nodeId, (pick) => this.pairOf(end, pick));
+    this.openChoose(c.map((x) => ({ id: x.end, label: x.port.label + ' (' + x.port.type + ')' })), tx('Port of ') + this.g.node(nodeId).label, nodeId, (pick) => this.pairOf(end, pick));
   }
 
   /** @private end is the fixed one; the pair is made out to in whichever way round it is */
@@ -478,7 +478,7 @@ export class GraphCanvas {
       while (g.nodes.some((n) => Math.abs(n.at.x - p.x) < 40 && Math.abs(n.at.y - p.y) < 40)) { p = { x: p.x, y: p.y + 96 }; }
     }
     const id = g.addNode(kind, { x: Math.round(p.x / 8) * 8, y: Math.round(p.y / 8) * 8 });
-    if (id) { this.sel.set(id, 'key'); this.say('Added ' + g.node(id).label + '.'); }
+    if (id) { this.sel.set(id, 'key'); this.say(tx('Added {label}.', { label: g.node(id).label })); }
     return id;
   }
 
@@ -500,7 +500,7 @@ export class GraphCanvas {
   /** @private */
   sayEdge(id) {
     const e = this.g.edge(id), a = e && this.g.portOf(e.from), b = e && this.g.portOf(e.to);
-    if (a && b) { this.say('Connection from ' + a.node.label + ' ' + a.port.label + ' to ' + b.node.label + ' ' + b.port.label + ' selected.'); }
+    if (a && b) { this.say(tx('Connection from {label} {label2} to {label3} {label4} selected.', { label: a.node.label, label2: a.port.label, label3: b.node.label, label4: b.port.label })); }
   }
 
   // ---- the keyboard -----------------------------------------------------------------------------------------------------------------------
@@ -529,22 +529,22 @@ export class GraphCanvas {
       case 'nav': return this.nav(a.dir);
       case 'select': { const l = g.nodes; if (!l.length) { return false; } this.sel.set((a.dir === 'last' ? l[l.length - 1] : l[0]).id, 'key'); return true; }
       case 'toggle': { const c = this.currentNode(); if (c) { this.sel.pick(c, true, 'key'); } return !!c; }
-      case 'selectAll': this.sel.set(g.nodes.map((n) => n.id), 'key'); this.say('All ' + plural(g.nodes.length, 'node') + ' selected.'); return true;
+      case 'selectAll': this.sel.set(g.nodes.map((n) => n.id), 'key'); this.say(tx('All {x} selected.', { x: plural(g.nodes.length, 'node') })); return true;
       case 'escape': if (this.sel.size()) { this.sel.clear(); return true; } return false;
       case 'open': { const p = this.sel.primary(); if (p) { this.events.emit('open', { id: p }); } return !!p; }
-      case 'undo': { if (ro) { return true; } const c = g.stack.undo(); this.say(c ? 'Undid ' + c.label + '.' : 'Nothing to undo.'); return true; }
-      case 'redo': { if (ro) { return true; } const c = g.stack.redo(); this.say(c ? 'Redid ' + c.label + '.' : 'Nothing to redo.'); return true; }
-      case 'delete': { if (ro || !ids.length) { return !!ids.length; } const n = g.remove(ids); this.say('Deleted ' + plural(n, 'item') + '.'); this.focusPrimary(); return true; }
+      case 'undo': { if (ro) { return true; } const c = g.stack.undo(); this.say(c ? tx('Undid ') + c.label + '.' : tx('Nothing to undo.')); return true; }
+      case 'redo': { if (ro) { return true; } const c = g.stack.redo(); this.say(c ? tx('Redid ') + c.label + '.' : tx('Nothing to redo.')); return true; }
+      case 'delete': { if (ro || !ids.length) { return !!ids.length; } const n = g.remove(ids); this.say(tx('Deleted {x}.', { x: plural(n, 'item') })); this.focusPrimary(); return true; }
       case 'move': {
         if (ro || !nodes.length) { return true; }
         g.move(nodes, a.dx * GRID_PX, a.dy * GRID_PX, { merge: true });
-        this.say(nodes.length > 1 ? plural(nodes.length, 'node') + ' moved.' : g.node(nodes[0]).label + ' at ' + g.node(nodes[0]).at.x + ', ' + g.node(nodes[0]).at.y + '.');
+        this.say(nodes.length > 1 ? plural(nodes.length, 'node') + ' moved.' : g.node(nodes[0]).label + tx(' at ') + g.node(nodes[0]).at.x + ', ' + g.node(nodes[0]).at.y + '.');
         return true;
       }
-      case 'align': { if (ro) { return true; } if (nodes.length < 2) { this.say('Select two or more nodes to align them.'); return true; } g.align(nodes, a.edge); this.say(plural(nodes.length, 'node') + ' aligned: ' + ALIGN_WORDS[a.edge].toLowerCase() + '.'); return true; }
+      case 'align': { if (ro) { return true; } if (nodes.length < 2) { this.say(tx('Select two or more nodes to align them.')); return true; } g.align(nodes, a.edge); this.say(plural(nodes.length, 'node') + ' aligned: ' + ALIGN_WORDS[a.edge].toLowerCase() + '.'); return true; }
       case 'arrange': if (!ro) { this.arrange(ARRANGE[0]); } return true;
-      case 'connect': { if (ro) { return true; } if (nodes.length !== 1) { this.say('Select one node, then press C to connect it.'); return true; } this.beginNode(nodes[0]); return true; }
-      case 'reconnect': { if (ro) { return true; } const p = this.sel.primary(); if (!p || !g.edge(p)) { this.say('Select a connection first (E walks the connections of a node).'); return true; } this.beginReconnect(p, a.end); return true; }
+      case 'connect': { if (ro) { return true; } if (nodes.length !== 1) { this.say(tx('Select one node, then press C to connect it.')); return true; } this.beginNode(nodes[0]); return true; }
+      case 'reconnect': { if (ro) { return true; } const p = this.sel.primary(); if (!p || !g.edge(p)) { this.say(tx('Select a connection first (E walks the connections of a node).')); return true; } this.beginReconnect(p, a.end); return true; }
       case 'edges': return this.walkEdges();
       default: return false;
     }
@@ -565,7 +565,7 @@ export class GraphCanvas {
     const cur = this.currentNode(), g = this.g;
     if (!cur) { return false; }
     const list = g.edges.filter((e) => splitEnd(e.to).node === cur).concat(g.edges.filter((e) => splitEnd(e.from).node === cur));
-    if (!list.length) { this.say(g.node(cur).label + ' has no connections.'); return true; }
+    if (!list.length) { this.say(g.node(cur).label + tx(' has no connections.')); return true; }
     const p = this.sel.primary(), i = list.findIndex((e) => e.id === p);
     if (i === list.length - 1) { this.sel.set(cur, 'key'); return true; }
     this.sel.set(list[i + 1].id, 'canvas'); this.sayEdge(list[i + 1].id);
@@ -575,7 +575,7 @@ export class GraphCanvas {
   /** @private */
   arrange(a) {
     const nodes = this.sel.list().filter((i) => this.g.node(i));
-    if (this.g.autoLayout(a[0], { direction: a[1], only: nodes.length > 1 ? nodes : null })) { this.say('Arranged ' + (nodes.length > 1 ? plural(nodes.length, 'node') : 'the graph') + ': ' + a[2].toLowerCase() + '.'); }
+    if (this.g.autoLayout(a[0], { direction: a[1], only: nodes.length > 1 ? nodes : null })) { this.say(tx('Arranged {x}: {x2}.', { x: (nodes.length > 1 ? plural(nodes.length, 'node') : 'the graph'), x2: a[2].toLowerCase() })); }
   }
 
   // ---- the keyboard connect: source port, target node, target port --------------------------------------------------------------------
@@ -584,30 +584,30 @@ export class GraphCanvas {
   beginNode(nodeId) {
     const g = this.g, n = g.node(nodeId), k = g.kinds[n.kind];
     const ports = k.ports.filter((p) => g.nodes.some((o) => o.id !== nodeId && g.candidates(nodeId + '.' + p.id, o.id).length));
-    if (!ports.length) { this.say(n.label + ' has no port that can connect to another node.'); return; }
+    if (!ports.length) { this.say(n.label + tx(' has no port that can connect to another node.')); return; }
     if (ports.length === 1) { this.beginAt(nodeId + '.' + ports[0].id); return; }
-    this.openChoose(ports.map((p) => ({ id: nodeId + '.' + p.id, label: (p.dir === 'out' ? 'Output ' : 'Input ') + p.label + ' (' + p.type + ')' })), 'Connect from a port of ' + n.label, nodeId, (end) => this.beginAt(end));
+    this.openChoose(ports.map((p) => ({ id: nodeId + '.' + p.id, label: (p.dir === 'out' ? tx('Output ') : tx('Input ')) + p.label + ' (' + p.type + ')' })), tx('Connect from a port of ') + n.label, nodeId, (end) => this.beginAt(end));
   }
 
   /** @private the source end is known: the targets are the other nodes with a port that fits */
   beginAt(end) {
     const g = this.g, from = splitEnd(end).node, targets = g.nodes.filter((n) => n.id !== from && g.candidates(end, n.id).length);
-    if (!targets.length) { this.say('Nothing can connect to ' + g.portOf(end).port.label + ' of ' + g.node(from).label + '.'); return; }
+    if (!targets.length) { this.say(tx('Nothing can connect to {label} of {label2}.', { label: g.portOf(end).port.label, label2: g.node(from).label })); return; }
     this.mode = { kind: 'connect', end, targets: targets.map((n) => n.id) };
     this.setTarget(this.nearest(from, this.mode.targets));
     this.el.classList.add('dgn-connecting');
-    this.say('Connecting ' + g.node(from).label + ' ' + g.portOf(end).port.label + '. Choose a target: arrows move, Enter connects, Escape cancels. ' + this.describeTarget());
+    this.say(tx('Connecting {label} {label2}. Choose a target: arrows move, Enter connects, Escape cancels. {x}', { label: g.node(from).label, label2: g.portOf(end).port.label, x: this.describeTarget() }));
   }
 
   /** @private R and Shift+R: the end of an edge is moved; the targets are nodes with a port that fits the other end */
   beginReconnect(edgeId, endName) {
     const g = this.g, e = g.edge(edgeId), fixed = endName === 'to' ? e.from : e.to;
     const targets = g.nodes.filter((n) => n.id !== splitEnd(fixed).node && g.candidates(fixed, n.id).some((c) => !g.refuse(endName === 'to' ? fixed : c.end, endName === 'to' ? c.end : fixed, edgeId)));
-    if (!targets.length) { this.say('No other port fits that connection.'); return; }
+    if (!targets.length) { this.say(tx('No other port fits that connection.')); return; }
     this.mode = { kind: 'reconnect', edge: edgeId, end: endName, fixed, targets: targets.map((n) => n.id) };
     this.setTarget(this.nearest(splitEnd(endName === 'to' ? e.to : e.from).node, this.mode.targets));
     this.el.classList.add('dgn-connecting');
-    this.say('Moving the ' + (endName === 'to' ? 'receiving' : 'sending') + ' end. Choose a node: arrows move, Enter chooses, Escape cancels. ' + this.describeTarget());
+    this.say(tx('Moving the {x} end. Choose a node: arrows move, Enter chooses, Escape cancels. {x2}', { x: (endName === 'to' ? 'receiving' : 'sending'), x2: this.describeTarget() }));
   }
 
   /** @private */
@@ -643,10 +643,10 @@ export class GraphCanvas {
   /** @private Enter or a tap on a node while a connection is being made */
   finishOnNodeMode(nodeId) {
     const m = this.mode, g = this.g;
-    if (!m || m.targets.indexOf(nodeId) < 0) { this.say('That node cannot take this connection.'); return; }
+    if (!m || m.targets.indexOf(nodeId) < 0) { this.say(tx('That node cannot take this connection.')); return; }
     const c = m.kind === 'connect' ? g.candidates(m.end, nodeId) : g.candidates(m.fixed, nodeId).filter((x) => !g.refuse(m.end === 'to' ? m.fixed : x.end, m.end === 'to' ? x.end : m.fixed, m.edge));
     if (c.length === 1) { this.finishMode(c[0].end); return; }
-    this.openChoose(c.map((x) => ({ id: x.end, label: x.port.label + ' (' + x.port.type + ')' })), 'Port of ' + g.node(nodeId).label, nodeId, (end) => this.finishMode(end));
+    this.openChoose(c.map((x) => ({ id: x.end, label: x.port.label + ' (' + x.port.type + ')' })), tx('Port of ') + g.node(nodeId).label, nodeId, (end) => this.finishMode(end));
   }
 
   /** @private the target port is known */
@@ -672,7 +672,7 @@ export class GraphCanvas {
     c.setAttribute('aria-activedescendant', 'dgn-ch-0');
     c.focus();
     c.onclick = (ev) => { const o = ev.target.closest('[data-i]'); if (o) { this.chooseState.i = +o.getAttribute('data-i'); this.chooseDone(true); } };
-    this.say(label + ': ' + plural(items.length, 'choice') + '. Arrows choose, Enter takes it, Escape cancels.');
+    this.say(label + ': ' + plural(items.length, 'choice') + tx('. Arrows choose, Enter takes it, Escape cancels.'));
   }
 
   /** @private */
@@ -704,7 +704,7 @@ export class GraphCanvas {
     [['from', e.from], ['to', e.to]].forEach((x) => {
       const p = this.point(x[1]);
       if (!p) { return; }
-      const b = h(this.doc, 'span', { cls: 'dgn-handle', attrs: { 'data-edge': id, 'data-end': x[0], 'aria-hidden': 'true', title: 'Drag to another port' } });
+      const b = h(this.doc, 'span', { cls: 'dgn-handle', attrs: { 'data-edge': id, 'data-end': x[0], 'aria-hidden': 'true', title: tx('Drag to another port') } });
       b.style.setProperty('left', p.x + 'px'); b.style.setProperty('top', p.y + 'px');
       this.world.appendChild(b);
     });

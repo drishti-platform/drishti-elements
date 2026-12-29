@@ -19,6 +19,7 @@
    column not mapped, a type that does not fit, a column used twice when options.unique). In a form: a field of type columnmap
    (options.targets, options.columns, options.unique); its value is {localName: callerColumn}. The rules are in
    drishti_column-map-rules.js. */
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
 import { InputBase } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Select } from '../../drishti-inputs-core/src/drishti_index.js';
 import { identityMap, mapProblems, asColumn } from './drishti_column-map-rules.js';
@@ -49,12 +50,12 @@ export class ColumnMap extends InputBase {
     this.targets = (o.targets || []).map((t) => (typeof t === 'string' ? { name: t } : t));
     this.cols = (o.columns || []).map(asColumn);
     this.value = Object.assign({}, o.autoMatch ? identityMap(this.targets, this.cols) : {}, o.value || {});
-    this.table = this.el('table', { cls: 'di-colmap-table', attrs: { 'aria-label': o.label || 'Column mapping' } });
+    this.table = this.el('table', { cls: 'di-colmap-table', attrs: { 'aria-label': o.label || tx('Column mapping') } });
     this.table.appendChild(this.el('thead', {}, [this.el('tr', {}, ['Column', 'Type', 'Your column'].map((t) => this.el('th', { text: t, attrs: { scope: 'col' } })))]));
     this.body = this.el('tbody');
     this.table.appendChild(this.body);
     this.summary = this.el('div', { cls: 'di-msg di-colmap-summary', attrs: { 'aria-live': 'polite' } });
-    this.match = this.el('button', { cls: 'di-btn di-colmap-match', text: 'Match by name', attrs: { type: 'button' }, data: { act: 'match' }, on: { click: () => this.matchByName() } });
+    this.match = this.el('button', { cls: 'di-btn di-colmap-match', text: tx('Match by name'), attrs: { type: 'button' }, data: { act: 'match' }, on: { click: () => this.matchByName() } });
     host.append(this.el('div', { cls: 'di-colmap-tools' }, [this.match]), this.table, this.summary);
     this.selects = new Map();
     this.draw();
@@ -71,14 +72,14 @@ export class ColumnMap extends InputBase {
     this.selects.clear();
     this.targets.forEach((t, i) => {
       const hostCell = this.el('div', { cls: 'di-colmap-select' });
-      const sel = new Select(hostCell, { options: this.choices(), value: this.value[t.name] === undefined ? '' : this.value[t.name], label: (t.label || t.name) + ': your column', disabled: !!this.o.disabled });
+      const sel = new Select(hostCell, { options: this.choices(), value: this.value[t.name] === undefined ? '' : this.value[t.name], label: (t.label || t.name) + tx(': your column'), disabled: !!this.o.disabled });
       sel.control.id = this.uidOf(i);
       sel.on('change', (d) => { this.setOne(t.name, d.value); });
       this.selects.set(t.name, sel);
       const msg = this.el('div', { cls: 'di-msg', attrs: { id: this.uidOf(i) + '-msg', 'aria-live': 'polite' } });
       sel.control.setAttribute('aria-describedby', msg.id);
       const name = this.el('td', { cls: 'di-colmap-name' }, [this.el('label', { text: t.label || t.name, attrs: { for: sel.control.id } }),
-        t.required ? this.el('span', { cls: 'di-req', text: ' *', attrs: { title: 'Required', 'aria-label': 'required' } }) : null]);
+        t.required ? this.el('span', { cls: 'di-req', text: ' *', attrs: { title: tx('Required'), 'aria-label': 'required' } }) : null]);
       if (t.description) { name.appendChild(this.el('div', { cls: 'di-help', text: t.description })); }
       this.body.appendChild(this.el('tr', { data: { local: t.name } }, [name, this.el('td', { cls: 'di-colmap-type', text: t.type || '' }), this.el('td', {}, [hostCell, msg])]));
     });
@@ -99,7 +100,7 @@ export class ColumnMap extends InputBase {
       if (sel) { sel.control.setAttribute('aria-invalid', by.has(t.name) ? 'true' : 'false'); }
     });
     const mapped = this.targets.filter((t) => this.value[t.name]).length;
-    this.summary.textContent = bad.length ? bad.length + (bad.length === 1 ? ' problem' : ' problems') + ' in the mapping' : mapped + ' of ' + this.targets.length + ' mapped';
+    this.summary.textContent = bad.length ? bad.length + (bad.length === 1 ? tx(' problem') : tx(' problems')) + ' in the mapping' : mapped + tx(' of ') + this.targets.length + tx(' mapped');
     this.summary.classList.toggle('di-colmap-ok', !bad.length);
     return bad;
   }

@@ -20,7 +20,7 @@
    measure is the sum of its members' only for a measure that adds up; a measure marked additive: false is left for the host's hook
    (never summed here). Pure: the view draws the scene, the tests read it under Node. */
 import { toneColour, rampColour } from '../../drishti-visual/src/drishti_index.js';
-import { LINE_STYLES, LINE_ENDS } from '../../drishti-kernel/src/drishti_index.js';
+import { LINE_STYLES, LINE_ENDS, tx } from '../../drishti-kernel/src/drishti_index.js';
 
 /** The node shapes, in the order types take them. */
 export const SHAPES = Object.freeze(['circle', 'square', 'diamond', 'triangle', 'hexagon']);
@@ -190,7 +190,7 @@ export function encode(vis, st, o) {
     const col = (v) => (by === 'type' ? typeColour(v, seen.indexOf(v)) : th.palette[seen.indexOf(v) % th.palette.length]);
     colourOf = (n) => col(n[by] === undefined || n[by] === null ? '' : String(n[by]));
     legend.colour = { kind: 'categorical', field: by, label: by, items: seen.filter((v) => vis.nodes.some((n) => String(n[by] === undefined || n[by] === null ? '' : n[by]) === v))
-      .map((v) => ({ value: v, label: by === 'type' && types[v] && types[v].label ? types[v].label : v || '(none)', colour: col(v), shape: by === 'type' ? shapeOf(v) : 'circle' })) };
+      .map((v) => ({ value: v, label: by === 'type' && types[v] && types[v].label ? types[v].label : v || tx('(none)'), colour: col(v), shape: by === 'type' ? shapeOf(v) : 'circle' })) };
   }
   vis.nodes.forEach((n) => nodes.set(n.id, { r: radius(n), colour: colourOf(n), shape: n._group ? 'hexagon' : shapeOf(n.type || '') }));
   // edges
