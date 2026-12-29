@@ -29,7 +29,18 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as M from '../../elements/drishti-math/src/drishti_index.js';
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import * as MATH from '../../elements/drishti-math/src/drishti_index.js';
+
+/** The entries under test: drishti-math, and drishti-math-finance when it is present; a case's fn is looked up in either. */
+const FINANCE = new URL('../../elements/drishti-math-finance/src/drishti_index.js', import.meta.url);
+const ENTRIES = { 'drishti-math': MATH };
+if (existsSync(FINANCE)) { ENTRIES['drishti-math-finance'] = await import(FINANCE.href); }
+const M = Object.assign({}, ...Object.values(ENTRIES));
+M.MathError = MATH.MathError; M.Matrix = MATH.Matrix;
+/** Exports that are not called as a function of values: the error and result classes and the lists of allowed words. */
+const NOT_CALLED = new Set(['MathError', 'Matrix', 'Curve']);
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'math-vectors');
 const SPECIAL = { NaN: NaN, Infinity: Infinity, '-Infinity': -Infinity };
@@ -68,18 +79,41 @@ function close(got, want, tol, path) {
   }
 }
 
-const files = readdirSync(DIR).filter((n) => n.endsWith('.json')).sort();
+const files = readdirSync(DIR).filter((n) => n.endsWith('.json') && n !== 'MANIFEST.json').sort();
+
+test('the vector files are the ones the generator wrote (SHA-256 of each, MANIFEST.json)', () => {
+  const manifest = JSON.parse(readFileSync(join(DIR, 'MANIFEST.json'), 'utf8'));
+  assert.deepEqual(Object.keys(manifest.files).sort(), files, 'every vector file is listed, and only those');
+  for (const f of files) { assert.equal(createHash('sha256').update(readFileSync(join(DIR, f))).digest('hex'), manifest.files[f], f + ' changed since the manifest was written'); }
+});
+
+test('every export of every entry has at least one vector case', () => {
+  const used = new Set();
+  for (const f of files) { for (const c of JSON.parse(readFileSync(join(DIR, f), 'utf8')).cases) { used.add(c.fn); } }
+  const missing = [];
+  for (const [lib, mod] of Object.entries(ENTRIES)) {
+    for (const [name, v] of Object.entries(mod)) {
+      if (NOT_CALLED.has(name) || typeof v !== 'function') { continue; }
+      if (!used.has(name)) { missing.push(lib + ': ' + name); }
+    }
+  }
+  assert.deepEqual(missing, [], 'exports with no vector case');
+});
 test('there are vector files', () => { assert.ok(files.length > 0); });
 for (const f of files) {
   const doc = JSON.parse(readFileSync(join(DIR, f), 'utf8'));
   test('vectors ' + f + ' (' + doc.cases.length + ' cases; ' + doc.source + ')', () => {
     assert.ok(doc.source && doc.tolerance, f + ': source and tolerance');
+    const bad = [];
     doc.cases.forEach((c, i) => {
       const where = f + '#' + i + ' ' + (c.name || c.fn);
-      assert.equal(typeof M[c.fn], 'function', where + ': no function ' + c.fn);
-      const run = () => { let r = M[c.fn](...(c.args || []).map(decode)); if (c.then) { r = r[c.then.method](...(c.then.args || []).map(decode)); } return r; };
-      if (c.throws) { assert.throws(run, M.MathError, where + ': should refuse'); return; }
-      close(run(), c.expect, Object.assign({}, doc.tolerance, c.tol || {}), where);
+      try {
+        assert.equal(typeof M[c.fn], 'function', where + ': no function ' + c.fn);
+        const run = () => { let r = M[c.fn](...(c.args || []).map(decode)); if (c.then) { r = r[c.then.method](...(c.then.args || []).map(decode)); } return r; };
+        if (c.throws) { assert.throws(run, M.MathError, where + ': should refuse'); return; }
+        close(run(), c.expect, Object.assign({}, doc.tolerance, c.tol || {}), where);
+      } catch (e) { bad.push(e.message.split('\n')[0]); }
     });
+    assert.equal(bad.length, 0, bad.length + ' of ' + doc.cases.length + ' cases differ:\n' + bad.slice(0, 25).join('\n'));
   });
 }

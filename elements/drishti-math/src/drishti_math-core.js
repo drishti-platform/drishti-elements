@@ -24,17 +24,33 @@ export class MathError extends Error {
 }
 
 /**
- * The values as a Float64Array: a Float64Array is returned as it is (never copied, never changed); any other array-like is copied.
+ * The values as a Float64Array: a Float64Array is returned as it is (read in place, never changed); any other array-like of numbers is copied.
+ * A null or undefined element becomes NaN (a hole, then each function's NaN rule applies); any other element that is not a number is a MathError.
  * @param {ArrayLike<number>} x
  * @param {string} [name] the argument's name for the error message
  * @returns {Float64Array}
  */
 export function f64(x, name) {
   if (x instanceof Float64Array) { return x; }
-  if (x == null || typeof x.length !== 'number' || typeof x === 'string') { throw new MathError((name || 'the values') + ' must be an array of numbers'); }
+  if (x == null || typeof x !== 'object' || typeof x.length !== 'number') { throw new MathError((name || 'the values') + ' must be an array of numbers'); }
   const out = new Float64Array(x.length);
-  for (let i = 0; i < x.length; i++) { out[i] = Number(x[i]); }
+  for (let i = 0; i < x.length; i++) {
+    const v = x[i];
+    if (typeof v === 'number') { out[i] = v; } else if (v == null) { out[i] = NaN; } else { throw new MathError((name || 'the values') + ' must hold numbers: index ' + i + ' is ' + typeof v); }
+  }
   return out;
+}
+
+/**
+ * @private checks that a required word is one of the allowed ones (the server's constant names)
+ * @param {*} v
+ * @param {ReadonlyArray<string>} allowed
+ * @param {string} name
+ * @returns {string}
+ */
+export function required(v, allowed, name) {
+  if (!allowed.includes(v)) { throw new MathError(name + ' must be one of ' + allowed.join(', ') + ': ' + v); }
+  return v;
 }
 
 /**
@@ -64,7 +80,7 @@ export function sameLength(x, y) {
 
 /** @private checks an integer argument */
 export function integer(v, name, min) {
-  if (!Number.isInteger(v) || v < min) { throw new MathError(name + ' must be an integer of at least ' + min + ': ' + v); }
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < min) { throw new MathError(name + ' must be an integer of at least ' + min + ': ' + v); }
   return v;
 }
 
@@ -136,7 +152,8 @@ export class Matrix {
     const m = new Matrix(r, c);
     for (let i = 0; i < r; i++) {
       if (rows[i].length !== c) { throw new MathError('row ' + i + ' has ' + rows[i].length + ' values, not ' + c); }
-      for (let j = 0; j < c; j++) { m.data[i * c + j] = Number(rows[i][j]); }
+      const row = f64(rows[i], 'row ' + i);
+      for (let j = 0; j < c; j++) { m.data[i * c + j] = row[j]; }
     }
     return m;
   }

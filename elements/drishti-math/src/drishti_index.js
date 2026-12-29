@@ -20,6 +20,15 @@
    copied into one), has no dependency and gives the same answer every run. */
 export { MathError, f64, hasNaN, sum, Matrix, asMatrix, sorted } from './drishti_math-core.js';
 export {
-  QUANTILE_RULES, summary, mean, variance, stdDev, skewness, excessKurtosis, min, max, quantile, quantiles, quantileSorted, median,
-  covariance, correlation, covarianceMatrix, correlationMatrix, rank, spearman, histogram, historicalVar, expectedShortfall
+  QUANTILE_RULES, BIAS, TIES, WEIGHT_KINDS, summary, mean, variance, stdDev, skewness, excessKurtosis, min, max, quantile, quantiles,
+  quantileSorted, median, covariance, correlation, covarianceMatrix, correlationMatrix, rank, spearman, weightedMean, weightedVariance, histogram
 } from './drishti_math-stats.js';
+export { ols } from './drishti_math-regression.js';
+export {
+  lnGamma, gamma, lnBeta, erf, erfc, normalCdf, normalQuantile, regularizedGammaP, regularizedGammaQ, regularizedBeta,
+  normal, lognormal, studentT, chiSquared, exponential
+} from './drishti_math-distributions.js';
+export {
+  ewma, ewmaVariance, difference, rollingMean, rollingVariance, rollingMax, rollingMin, INTERPOLATION_KINDS, EXTRAPOLATIONS, Curve, curve,
+  simpleReturns, logReturns, cumulativeSum, cumulativeReturns, drawdown, resample
+} from './drishti_math-series.js';
