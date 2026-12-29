@@ -17,10 +17,14 @@
 
     python3 tools/docs/render_site.py --tree dist --out _site [--strict]
 
-``--tree`` is the folder ``tools/elements/cli.py dist`` wrote (it holds ``drishti-elements-<version>/``); ``--out`` is the site folder. It holds that
-tree's files, ``docs/<path>.html`` for each document (``README.md``, ``CHANGELOG.md``, ``SECURITY.md`` and everything under ``docs/``), the search
-page and its index, ``versions.json``, an ``index.html`` (the README as the home page), and ``CNAME`` when ``config/site.json`` names the product
-domain.
+``--tree`` is the folder ``tools/elements/cli.py dist`` wrote (it holds ``drishti-elements-<version>/``); ``--out`` is the site folder. The site keeps
+one folder per version, named by its major.minor (``5.0/``), and ``latest/``, a copy of the newest. The newest folder holds the release tree's files,
+``docs/<path>.html`` for each document (``README.md``, ``CHANGELOG.md``, ``SECURITY.md`` and everything under ``docs/``), the search page and its index,
+and an ``index.html`` (the README as the home page). Each earlier release that ``config/site.json`` lists in ``earlier_versions`` (its tag, ``v4.2.1``)
+gets a folder with its own documents, read from the tag with ``git archive`` and drawn by this renderer, and a banner on every page that points to
+the latest. Every page has a version picker. The site's root holds ``versions.json`` (the versions and their folders), an ``index.html`` that
+sends a reader to ``latest/``, and, when ``config/site.json`` names the product domain, ``CNAME``, ``robots.txt`` and ``sitemap.xml``; every page
+then names its canonical address on that domain. A domain that is not a valid host name stops the build.
 
 Offline and Python only: a small Markdown reader (headings, paragraphs, lists, tables, fenced code, quotes, links, images, emphasis, inline code),
 written here so that the build needs no package. Every asset the pages load is a file of the site (``tools/docs/site/``, the brand marks): no CDN,
@@ -35,8 +39,13 @@ import html
 import json
 import os
 import re
+import io
 import shutil
+import subprocess
+import tarfile
+import tempfile
 from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "tools" / "docs" / "site"
@@ -237,11 +246,34 @@ def nav_html(sections, titles: dict[str, str], pages: dict[str, str], here: str)
     return "".join(out)
 
 
-def page_html(title: str, body: str, here: str, version: str, nav: str, logo: str | None, domain: str, scripts: tuple[str, ...] = ()) -> str:
-    """One page of the site at ``here`` (a path from the site's root)."""
+def picker_html(versions: list[dict], label: str, here: str) -> str:
+    """The version picker of a page at ``here`` in the folder of version ``label``: a disclosure with a link to each version's home page (no script)."""
+    if not versions:
+        return ""
+    latest = versions[0]["version"]
+    items = []
+    for v in versions:
+        name = v["version"] + (" (latest)" if v["version"] == latest else "")
+        cur = ' aria-current="page"' if v["version"] == label else ""
+        items.append(f'<li><a href="{rel("../" + v["path"] + "docs/index.html", here)}"{cur}>{html.escape(name)}</a></li>')
+    return (f'<details class="versions"><summary>Version {html.escape(label)}</summary>'
+            f'<ul aria-label="Versions of the documentation">{"".join(items)}</ul></details>')
+
+
+def banner_html(label: str, latest: str, here: str) -> str:
+    """The note on every page of an earlier version: which version this is, and a link to the latest."""
+    return (f'<p class="old-version" role="note">This is the documentation of {PRODUCT} {html.escape(label)}. '
+            f'<a href="{rel("../latest/docs/index.html", here)}">Read the latest ({html.escape(latest)})</a>.</p>')
+
+
+def page_html(title: str, body: str, here: str, version: str, nav: str, logo: str | None, domain: str, scripts: tuple[str, ...] = (),
+              prefix: str = "", picker: str = "", banner: str = "") -> str:
+    """One page of the site at ``here`` (a path from its version folder's root; ``prefix``: that folder in the site, ``latest/``, for the canonical
+    address). ``picker`` and ``banner``: the version picker and the earlier-version note, drawn by ``picker_html`` and ``banner_html``."""
     to = lambda p: rel(p, here)                                                                    # noqa: E731
     img = f'<img src="{to(logo)}" alt="" width="32" height="32">' if logo else ""
-    canonical = f'<link rel="canonical" href="https://{domain}/{here}">' if domain else ""
+    canonical = f'<link rel="canonical" href="https://{domain}/{prefix}{here}">' if domain else ""
+    ver = picker or f'<span class="version">{html.escape(version)}</span>'
     js = "".join(f'<script src="{to("docs/" + s)}" defer></script>' for s in scripts)
     return ("<!doctype html>\n"
             f'<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -250,26 +282,53 @@ def page_html(title: str, body: str, here: str, version: str, nav: str, logo: st
             f'<link rel="stylesheet" href="{to("docs/" + CSS_FILE)}">{js}</head><body>'
             f'<a class="skip" href="#main">Skip to the text</a>'
             f'<header class="top"><a class="brand" href="{to("index.html")}">{img}<strong>{PRODUCT}</strong></a>'
-            f'<span class="version">{html.escape(version)}</span>'
+            f'{ver}'
             f'<nav class="links" aria-label="Site"><a href="{to("docs/index.html")}">Docs</a><a href="{to("gallery/drishti_gallery.html")}">Gallery</a>'
             f'<a href="{to("docs/TASKS.html")}">Tasks</a><a href="{to("docs/POLICY.html")}">Policy</a></nav>'
             f'<form class="find" role="search" action="{to("docs/search.html")}" method="get"><label for="q">Search the docs</label>'
             f'<input id="q" name="q" type="search" autocomplete="off"></form></header>'
-            f'<div class="frame">{nav}<main id="main" tabindex="-1">{body}</main></div>'
+            f'<div class="frame">{nav}<main id="main" tabindex="-1">{banner}{body}</main></div>'
             f'<footer class="foot">{html.escape(FOOTER)} <a href="{to("LICENSE")}">LICENSE</a> · '
             f'<a href="{to("THIRD-PARTY-NOTICES.txt")}">Third-party notices</a> · <a href="{to("drishti-elements.cdx.json")}">Bill of materials</a></footer>'
             "</body></html>\n")
 
 
+HOST_LABEL = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
+TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+
+
+def valid_domain(domain: str) -> bool:
+    """Whether ``domain`` is a host name a site can be served at: lower-case letters, digits and hyphens in dot-separated labels of 1 to 63
+    characters that neither start nor end with a hyphen, at least two labels, a top-level label that is not all digits, 253 characters at most.
+    No scheme, port, path or trailing dot."""
+    labels = domain.split(".")
+    return (0 < len(domain) <= 253 and len(labels) >= 2 and all(HOST_LABEL.match(x) for x in labels) and not labels[-1].isdigit())
+
+
 def site_config(path: Path = SITE_CONFIG) -> dict:
-    """``config/site.json``: ``domain`` (the product domain the site is served at; empty: the repository's own pages address, no CNAME)."""
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    """``config/site.json``: ``domain`` (the product domain the site is served at; empty: the repository's own pages address, no CNAME) and
+    ``earlier_versions`` (the tags of earlier releases kept on the site, ``v4.2.1``). Stops on a domain that is not a host name or a tag that is not
+    ``v<major>.<minor>.<patch>``."""
+    cfg = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    domain = cfg.get("domain", "")
+    if domain and not valid_domain(domain):
+        raise SystemExit(f"render_site: {path.name}: domain {domain!r} is not a host name (write it as docs.example.com: no https://, port, path or trailing dot)")
+    bad = [t for t in cfg.get("earlier_versions", []) if not TAG.match(t)]
+    if bad:
+        raise SystemExit(f"render_site: {path.name}: earlier_versions takes release tags (v4.2.1), not {', '.join(map(repr, bad))}")
+    return cfg
 
 
-def render_docs(out: Path, version: str, tree_has=None, root: Path = ROOT, domain: str = "") -> dict:
-    """Every document's page, the home page, the search page and index, the assets and ``versions.json`` into ``out`` (the site folder).
-    ``tree_has(path)``: whether the release tree holds a repository path (default: every file of the repository counts). Returns
-    ``{pages, broken}`` (broken: document -> the links that name no file)."""
+def label_of(version: str) -> str:
+    """A version's folder on the site: its major.minor (``5.0.3`` -> ``5.0``)."""
+    return ".".join(version.split(".")[:2])
+
+
+def render_docs(out: Path, version: str, tree_has=None, root: Path = ROOT, domain: str = "", prefix: str = "", versions: list[dict] | None = None) -> dict:
+    """Every document's page, the home page, the search page and index and the assets into ``out`` (one version's folder of the site).
+    ``tree_has(path)``: whether the release tree holds a repository path (default: every file of the repository counts). ``prefix``: the folder the
+    pages are served from on the domain (their canonical address). ``versions``: the site's versions, newest first (``versions.json``), for the
+    picker; a version that is not the newest gets the banner. Returns ``{pages, broken}`` (broken: document -> the links that name no file)."""
     tree_has = tree_has or (lambda p: (root / p).is_file())
     sections = documents(root)
     docs = [d for _, ds in sections for d in ds]
@@ -282,13 +341,16 @@ def render_docs(out: Path, version: str, tree_has=None, root: Path = ROOT, domai
         shutil.copyfile(ASSETS / a, out / "docs" / a)
     index, broken = [], {}
     section_of = {d: s for s, ds in sections for d in ds}
+    label, latest = label_of(version), (versions[0]["version"] if versions else label_of(version))
+    extras = lambda here: {"prefix": prefix, "picker": picker_html(versions or [], label, here),                       # noqa: E731
+                           "banner": banner_html(label, latest, here) if label != latest else ""}
 
     def draw(d: str, here: str) -> Renderer:
         r = Renderer(d, here, pages, tree_has, version, root)
         body = r.markdown(texts[d])
         f = out / here
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(page_html(titles[d], body, here, version, nav_html(sections, titles, pages, here), logo, domain), encoding="utf-8")
+        f.write_text(page_html(titles[d], body, here, version, nav_html(sections, titles, pages, here), logo, domain, **extras(here)), encoding="utf-8")
         return r
 
     for d in docs:
@@ -304,11 +366,58 @@ def render_docs(out: Path, version: str, tree_has=None, root: Path = ROOT, domai
     body = ('<h1>Search</h1><p id="search-state" role="status">Type words in the search box above.</p><ol id="search-results" class="results"></ol>'
             '<noscript><p>The search runs in the page and needs scripts; every page is also listed in the contents bar.</p></noscript>')
     (out / "docs" / "search.html").write_text(page_html("Search", body, "docs/search.html", version, nav_html(sections, titles, pages, "docs/search.html"), logo, domain,
-                                                        (INDEX_JS, SEARCH_JS)), encoding="utf-8")
-    (out / "versions.json").write_text(json.dumps({"current": version, "versions": [{"version": version, "path": "docs/index.html"}]}, indent=2) + "\n", encoding="utf-8")
+                                                        (INDEX_JS, SEARCH_JS), **extras("docs/search.html")), encoding="utf-8")
+    return {"pages": pages, "broken": broken}
+
+
+# -- the versioned site -------------------------------------------------------------------------------------------------------------
+def documents_at(tag: str, dest: Path, repo: Path = ROOT) -> Path:
+    """The documents of release ``tag`` (README, CHANGELOG, SECURITY, ``docs/`` and ``brand/``) read with ``git archive`` into ``dest``."""
+    names = subprocess.run(["git", "-C", str(repo), "ls-tree", "-r", "--name-only", tag], check=True, capture_output=True, text=True).stdout.split()
+    keep = [n for n in names if n in ("README.md", "CHANGELOG.md", "SECURITY.md") or n.startswith(("docs/", "brand/"))]
+    if not keep:
+        raise SystemExit(f"render_site: {tag} holds no documents")
+    raw = subprocess.run(["git", "-C", str(repo), "archive", "--format=tar", tag, "--", *keep], check=True, capture_output=True).stdout
+    dest.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(fileobj=io.BytesIO(raw)) as t:
+        t.extractall(dest, filter="data")
+    return dest
+
+
+def render_site(out: Path, version: str, tree: Path | None = None, earlier: list[str] = (), domain: str = "", root: Path = ROOT) -> dict:
+    """The whole site into ``out``: the version ``version`` (the release tree ``tree`` and the documents of ``root``) in its folder and in
+    ``latest/``, each earlier release tag in its own folder, and the root files (``versions.json``, ``index.html``; ``CNAME``, ``robots.txt`` and
+    ``sitemap.xml`` with a domain). Returns ``{pages, broken, versions}`` (pages and broken: the newest version's)."""
+    current = label_of(version)
+    olders = sorted({label_of(t[1:]): t for t in earlier if label_of(t[1:]) != current}.items(), key=lambda kv: tuple(map(int, kv[0].split("."))), reverse=True)
+    versions = [{"version": current, "release": version, "path": current + "/"}] + [{"version": lb, "release": t[1:], "path": lb + "/"} for lb, t in olders]
+    out.mkdir(parents=True, exist_ok=True)
+    folder = out / current
+    if tree is not None:
+        shutil.copytree(tree, folder, dirs_exist_ok=True)
+    made = render_docs(folder, version, (lambda p: (tree / p).is_file()) if tree is not None else None, root, domain, "latest/", versions)
+    shutil.copytree(folder, out / "latest", dirs_exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="render-site-") as tmp:
+        for lb, tag in olders:
+            src = documents_at(tag, Path(tmp) / lb, root)
+            dest = out / lb
+            for f in src.rglob("*"):                                      # the pictures and marks its documents show
+                if f.is_file() and f.suffix != ".md":
+                    (dest / f.relative_to(src)).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(f, dest / f.relative_to(src))
+            render_docs(dest, tag[1:], lambda p, d=dest: (d / p).is_file(), src, domain, lb + "/", versions)
+    (out / "versions.json").write_text(json.dumps({"latest": current, "versions": versions}, indent=2) + "\n", encoding="utf-8")
+    (out / "index.html").write_text("<!doctype html>\n" f'<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{CSP}">'
+                                    '<meta http-equiv="refresh" content="0; url=latest/">'
+                                    + (f'<link rel="canonical" href="https://{domain}/latest/">' if domain else "")
+                                    + f'<title>{PRODUCT}</title></head><body><p><a href="latest/">{PRODUCT}: the documentation</a></p></body></html>\n', encoding="utf-8")
     if domain:
         (out / "CNAME").write_text(domain + "\n", encoding="utf-8")
-    return {"pages": pages, "broken": broken}
+        (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: https://{domain}/sitemap.xml\n", encoding="utf-8")
+        urls = ["latest/"] + ["latest/" + p for p in sorted(set(made["pages"].values()) | {"docs/index.html", "docs/search.html"})]
+        (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                         + "".join(f"  <url><loc>{xml_escape(f'https://{domain}/{u}')}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
+    return {**made, "versions": versions}
 
 
 def foreign_assets(site: Path) -> list[str]:
@@ -341,9 +450,9 @@ def main(argv=None) -> int:
         raise SystemExit("render_site: no drishti-elements-<version> folder under " + a.tree)
     tree, out = trees[-1], Path(a.out)
     version = tree.name[len("drishti-elements-"):]
+    cfg = site_config()
     shutil.rmtree(out, ignore_errors=True)
-    shutil.copytree(tree, out)
-    made = render_docs(out, version, lambda p: (tree / p).is_file(), domain=site_config().get("domain", ""))
+    made = render_site(out, version, tree, cfg.get("earlier_versions", []), cfg.get("domain", ""))
     for d, links in sorted(made["broken"].items()):
         print(f"render_site: {d}: no such file: {', '.join(links)}")
     bad = foreign_assets(out)
@@ -351,7 +460,7 @@ def main(argv=None) -> int:
         raise SystemExit("render_site: the site would load from another address:\n" + "\n".join(bad))
     if a.strict and made["broken"]:
         return 1
-    print(f"wrote {out} ({len(made['pages'])} documents, version {version})")
+    print(f"wrote {out} ({len(made['pages'])} documents, versions {', '.join(v['version'] for v in made['versions'])})")
     return 0
 
 

@@ -116,6 +116,15 @@ A major release because a library is removed and twenty-two grid names change; t
 - **A task guide for building a data screen.** `docs/TASKS.md` shows, task by task, how to show rows, sort, group and total, pin and size columns,
   edit cells, filter, export, take live updates, follow a theme and work from the keyboard with Elements.
 - **Commercial and evaluation licences are available on request.** `LICENSE` stays the licence text of the repository.
+- **The docs site keeps earlier versions, with a version picker.** Each version has its folder (`/5.0/`, `/4.2/`) and `/latest/` is the newest;
+  `versions.json` lists them and every page has a picker. The releases kept are the tags in `earlier_versions` of `config/site.json`; each is read
+  from its tag and drawn the same way, and every page of an earlier version links to the latest.
+- **The docs site is ready for its own domain.** Set `domain` in `config/site.json` and the build writes `CNAME`, `robots.txt`, `sitemap.xml` and
+  each page's canonical address; a value that is not a valid host name stops the build. [docs/USING.md](docs/USING.md#the-product-domain) lists
+  the DNS records. The domain stays empty until it is chosen.
+- **A signed release zip.** Each release zip is published with a detached SSH signature and its public key; `python3 tools/elements/cli.py verify`
+  (or `ssh-keygen -Y verify`) checks a download with no network. The publisher signs at publish with `cli.py sign`, with a key kept outside the
+  repository ([docs/USING.md](docs/USING.md#a-signed-release-zip)).
 
 ## 4.2.1 (unreleased)
 

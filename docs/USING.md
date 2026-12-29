@@ -358,6 +358,31 @@ host that caches a library by its digest fetches it again only when one of its f
 release: its drishti-elements.json, its folder or its zip>` adds `changedSince`: the libraries `added`, `changed`, `unchanged` and `removed` since that
 release, worked out from the file hashes, so a host sees exactly which libraries moved.
 
+### A signed release zip
+
+Each release zip is published with a detached SSH signature, `drishti-elements-<version>.zip.sig`, and the public key that made it,
+`drishti-elements-signing.pub`. To check a zip you downloaded, with nothing but OpenSSH 8.1 or later (Linux, macOS, Windows 10 and later):
+
+```bash
+python3 tools/elements/cli.py verify --zip drishti-elements-<version>.zip --pub drishti-elements-signing.pub
+```
+
+or by hand, which is what the command runs:
+
+```bash
+printf 'drishti-elements namespaces="drishti-elements-release" %s\n' "$(cut -d' ' -f1,2 drishti-elements-signing.pub)" > allowed_signers
+ssh-keygen -Y verify -f allowed_signers -I drishti-elements -n drishti-elements-release -s drishti-elements-<version>.zip.sig < drishti-elements-<version>.zip
+```
+
+`Good "drishti-elements-release" signature for drishti-elements` means the zip is the one that was signed; any other answer, or a non-zero exit, means
+it is not: do not use it. The signature is made for the namespace `drishti-elements-release` only, so a signature the same key made for anything
+else does not pass. Compare the public key with the one on the release page and in earlier releases: a new key is announced in the CHANGELOG.
+
+The publisher signs at publish, not at build: `python3 tools/elements/cli.py sign --zip dist/drishti-elements-<version>.zip` writes the signature
+and the public key beside the zip. The private key's path comes from `--key`, else the `DRISHTI_ELEMENTS_SIGNING_KEY` environment variable, else
+`signing_key` in `config/release.json`, which stays empty in the repository; a key inside the repository is refused. A release key (Ed25519) is made
+with `ssh-keygen -t ed25519 -C drishti-elements-release -f <a path outside the repository>`.
+
 ## Content-Security-Policy
 
 The components draw through the DOM and the CSSOM: no inline script and no inline style are needed, and no `unsafe-eval`. The harness pages and the
@@ -413,6 +438,47 @@ list as `custom-elements.json` (a Custom Elements Manifest, schema 2.1.0) for ed
 In React, Vue 3, Angular and Svelte the kits of `drishti-kits` bind the same contract ([KITS.md](KITS.md)): a typed component per element in
 React and Vue (`reactKit(React)`, `vueKit(Vue)`, the application's own copy), a typed standalone directive per element in Angular, a typed
 component per element in Svelte 5 (an action in Svelte 4), and one binding for plain pages.
+
+## The docs site
+
+`tools/docs/render_site.py --tree dist --out _site --strict` builds the docs site from the release tree and every document; the pages workflow runs
+it at each release tag. Every asset is the site's own and the pages carry a strict Content-Security-Policy.
+
+### Versions
+
+The site keeps one folder per version, named by major.minor: `/5.0/`, `/4.2/`, and `/latest/`, a copy of the newest. The site's root sends a
+reader to `/latest/` and holds `versions.json`:
+
+```json
+{"latest": "5.0", "versions": [{"version": "5.0", "release": "5.0.0", "path": "5.0/"}, {"version": "4.2", "release": "4.2.1", "path": "4.2/"}]}
+```
+
+Every page has a version picker in its header (a plain disclosure with a link to each version, no script). Which earlier releases stay on the site is
+`earlier_versions` in `config/site.json`, a list of release tags (`v4.2.1`); one folder per major.minor, so list the last patch of each. The build reads
+each tag's documents with `git archive` (the checkout needs the tags) and draws them with the current renderer, so every version looks the same and
+loads nothing from elsewhere. Every page of an earlier version opens with a note that names its version and links to the latest. The newest
+version alone carries the release tree (the gallery, the libraries); an earlier version's links to files go to the repository at its tag.
+
+### The product domain
+
+The site is served at the repository's pages address until `domain` in `config/site.json` names the product domain. Set it to the bare host name,
+`docs.example.com` (no `https://`, port, path or trailing dot; anything that is not a valid host name stops the build), and the next build writes:
+
+- `CNAME` with the host name, which GitHub Pages reads to serve the site there;
+- a canonical address on every page: `https://<domain>/latest/...` for the newest version (both its folder and `/latest/`), `https://<domain>/<version>/...`
+  for an earlier one;
+- `robots.txt`, allowing every page and naming the sitemap, and `sitemap.xml`, listing every page under `/latest/`.
+
+The DNS records, at the domain's DNS provider:
+
+| The domain | Record | Value |
+|---|---|---|
+| a subdomain (`docs.example.com`, recommended) | `CNAME` | `<owner>.github.io` (the organisation that owns the repository) |
+| an apex domain (`example.com`) | `A` | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
+| an apex domain | `AAAA` | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153` |
+
+Then, in the repository's settings under Pages, enter the same domain, wait for the certificate and turn on "Enforce HTTPS". Verifying the domain
+for the organisation (a `TXT` record GitHub shows under the organisation's Pages settings) keeps anyone else from serving a site at it.
 
 ## More
 
