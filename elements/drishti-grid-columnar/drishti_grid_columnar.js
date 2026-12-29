@@ -72,7 +72,7 @@
   })();
   /* ---- src/drishti_columnar-rows.js ---- */
   __m["src/drishti_columnar-rows.js"] = (function () {
-    var __i = __lib("drishti-grid-model"), ClientRowModel = __i.ClientRowModel, getValue = __i.getValue, memberText = __i.memberText, SEP = __i.SEP;
+    var __i = __lib("drishti-grid-model"), ClientRowModel = __i.ClientRowModel, getValue = __i.getValue, memberText = __i.memberText, SEP = __i.SEP, renamedOptions = __i.renamedOptions;
     var __i = __lib("drishti-kernel"), provide = __i.provide, staticUrl = __i.staticUrl;
     var __i = __lib("drishti-values"), compareValues = __i.compareValues, rowFilter = __i.rowFilter, searchWords = __i.searchWords, aggFunc = __i.aggFunc, isBlank = __i.isBlank;
     var __i = __lib("drishti-data-core"), ColumnTable = __i.ColumnTable, columnBits = __i.columnBits, sortKeyOf = __i.sortKeyOf, BitSet = __i.BitSet, queryable = __i.queryable, runQuery = __i.runQuery, DataWorker = __i.DataWorker, TableStream = __i.TableStream;
@@ -86,6 +86,7 @@
     let TABLES = 0;
     class ColumnarRowModel extends ClientRowModel {
       constructor(o) {
+        o = renamedOptions(o || {});                                       // the earlier spellings of the grid's options, said once
         if (o.treeData) { throw new Error('the columnar row model has no tree data: use the client row model'); }
         const table = o.table || (o.frame ? ColumnTable.fromFrame(o.frame) : ColumnTable.fromRows(o.rows || []));
         const ident = new Uint32Array(table.length);
@@ -184,10 +185,10 @@
           const by = [];
           for (const id of this.groupBy) { const col = this.columns.get(id); if (!col) { throw new Error('no column ' + id + ' to group by'); } if (!vec(col)) { return null; } by.push({ id: id, field: col.field }); }
           const values = [];
-          for (const col of this.columns.all().filter((c) => c.aggFunc && c.type === 'number' && this.groupBy.indexOf(c.id) < 0)) {
-            if (col.additive === false || !aggFunc(col.aggFunc) || !this.clientAggregation) { continue; }          // the server's figure: none here
-            if (!vec(col) || aggFunc(col.aggFunc).members) { return null; }          // (a median, a percentile, a weighted average: from the members, in the client's own groups)
-            values.push({ id: col.id, field: col.field, func: col.aggFunc });
+          for (const col of this.columns.all().filter((c) => c.agg && c.type === 'number' && this.groupBy.indexOf(c.id) < 0)) {
+            if (col.additive === false || !aggFunc(col.agg) || !this.clientAggregation) { continue; }          // the server's figure: none here
+            if (!vec(col) || aggFunc(col.agg).members) { return null; }          // (a median, a percentile, a weighted average: from the members, in the client's own groups)
+            values.push({ id: col.id, field: col.field, func: col.agg });
           }
           spec.group = { by: by, values: values };
         }
@@ -246,7 +247,7 @@
       }
       groupsFrom(a, group) {
         const cols = this.groupBy.map((id) => this.columns.get(id)), nodes = this.groupNodes, root = { path: [], children: [], byKey: new Map(), rows: [] };
-        const valueCols = this.columns.all().filter((c) => c.aggFunc && c.type === 'number' && this.groupBy.indexOf(c.id) < 0);
+        const valueCols = this.columns.all().filter((c) => c.agg && c.type === 'number' && this.groupBy.indexOf(c.id) < 0);
         for (let k = 0; k < a.count; k++) {
           const up = a.parent[k] < 0 ? root : nodes[a.parent[k]], v = a.value[k], t = memberText(v);
           const g = { id: k, path: up.path.concat([t]), depth: a.level[k], field: cols[a.level[k]].id, value: isBlank(v) ? null : v, children: [], byKey: new Map(),
@@ -353,8 +354,8 @@
       title: 'The rows held by column (typed arrays, dictionary-encoded words)',
       priority: 20,
       match: (o) => !!(o.table || o.frame) || (!o.datasource && !o.treeData && !o.rowModel),    // the default for rows in the page (owner 12-06); rowModel: 'client' keeps plain rows
-      create: (o, columns) => new ColumnarRowModel({ columns: columns, treeData: o.treeData, getDataPath: o.getDataPath, table: o.table, frame: o.frame, rows: o.rows, idField: o.idField, getRowId: o.getRowId,
-        clientAggregation: o.clientAggregation, groupDefaultExpanded: o.groupDefaultExpanded, groupFooters: o.groupFooters, groupFooterLabel: o.groupFooterLabel, worker: o.worker, workerRows: o.workerRows })
+      create: (o, columns) => new ColumnarRowModel({ columns: columns, treeData: o.treeData, getTreePath: o.getTreePath, table: o.table, frame: o.frame, rows: o.rows, idField: o.idField, getRowId: o.getRowId,
+        clientAggregation: o.clientAggregation, openLevels: o.openLevels, groupFooters: o.groupFooters, groupFooterLabel: o.groupFooterLabel, worker: o.worker, workerRows: o.workerRows })
     }, { replace: true });
     return { PIVOT_WORKER, ColumnarRowModel };
   })();

@@ -11,13 +11,13 @@
 # is not permitted except with the express prior written permission of the
 # copyright holder.
 #
-"""The side bar, status panels, host menu items with submenus, overlays, tooltips and cell notes (grid parity E20, E35) in a real browser, in both Simple
+"""The side panel, status items, host menu items with submenus, overlays, tooltips and cell notes (grid parity E20, E35) in a real browser, in both Simple
 themes and at a phone width:
 
-* the side bar opens Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (clear one) and a host pane whose cleanup runs on close; Escape closes;
-* status panels (rows, selected, filtered, a host panel), a cell tooltip and a heading tooltip, notes with their mark, tooltip and cell-menu item;
+* the side panel opens Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (clear one) and a host pane whose cleanup runs on close; Escape closes;
+* status items (rows, selected, filtered, a host panel), a cell tooltip and a heading tooltip, notes with their mark, tooltip and cell-menu item;
 * the host's column and cell menu items, a submenu two deep and Back by the keys;
-* an overlay (loading, error, custom) covers the rows and goes away; a phone has the side bar under the grid."""
+* an overlay (loading, error, custom) covers the rows and goes away; a phone has the side panel under the grid."""
 from pathlib import Path
 
 import pytest

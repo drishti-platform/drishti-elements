@@ -55,9 +55,9 @@
   const GRID_TYPES = ['GridViewOptions', 'GridOptions'];
   const GRID_SCALARS = ['layout', 'density', 'title', 'subtitle', 'label', 'pinTotals', 'checkboxes', 'phoneWidth', 'clientAggregation', 'rowSelection', 'blockSize'];
   const PIVOTS = {
-    'Desk, book × region, currency': { rows: ['DESK', 'BOOK'], columns: ['REGION', 'CCY'], values: [{ colId: 'MTM', aggFunc: 'sum' }, { colId: 'VAR', aggFunc: 'sum' }], filters: [{ colId: 'TRADER', filter: null }] },
-    'Desk × region': { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', aggFunc: 'sum' }, { colId: 'VAR', aggFunc: 'sum' }, { colId: 'ES', aggFunc: 'sum' }], filters: [] },
-    'Trader × currency': { rows: ['TRADER'], columns: ['CCY'], values: [{ colId: 'MTM', aggFunc: 'sum' }], filters: [] }
+    'Desk, book × region, currency': { rows: ['DESK', 'BOOK'], columns: ['REGION', 'CCY'], values: [{ colId: 'MTM', agg: 'sum' }, { colId: 'VAR', agg: 'sum' }], filters: [{ colId: 'TRADER', filter: null }] },
+    'Desk × region': { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', agg: 'sum' }, { colId: 'VAR', agg: 'sum' }, { colId: 'ES', agg: 'sum' }], filters: [] },
+    'Trader × currency': { rows: ['TRADER'], columns: ['CCY'], values: [{ colId: 'MTM', agg: 'sum' }], filters: [] }
   };
 
   /** The grid's options from the panel's values: the sample trades, the stand-in server's hooks, and every typed option set. */
@@ -76,7 +76,7 @@
   function gridSutra(values, pivot) {
     if (pivot) {
       return 'panels:\n  - id: risk\n    kind: pivot\n    title: Desk P&L and risk\n    rows: $.TRADES\n    by: [' + pivot.rows.join(', ') + ']\n    across: ' + (pivot.columns[0] || '') +
-        '\n    value: ' + pivot.values[0].colId + '\n    agg: ' + (pivot.values[0].aggFunc || 'sum') + '\n    fmt: compact\n    expand: 1\n# A Sutra pivot draws drishti-grid; its non-additive measures (VaR, ES) are the server\'s.';
+        '\n    value: ' + pivot.values[0].colId + '\n    agg: ' + (pivot.values[0].agg || 'sum') + '\n    fmt: compact\n    expand: 1\n# A Sutra pivot draws drishti-grid; its non-additive measures (VaR, ES) are the server\'s.';
     }
     return 'panels:\n  - id: trades\n    kind: table\n    title: ' + (values.title || 'Trades') + '\n    rows: $.TRADES\n    columns:\n' +
       '      - { label: Trade, bind: "@.ID", link: true }\n      - { label: Desk, bind: "@.DESK" }\n      - { label: Book, bind: "@.BOOK" }\n' +
@@ -199,16 +199,16 @@
     build: function (values, ctx) {
       const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_live);
       const rows = ctx.memo('trades:' + values.rows, () => D.trades(+values.rows));
-      const ds = ctx.memo('tree-ds:' + values.rows + ':' + values.delay, () => G.memoryDatasource(rows, { delay: +values.delay, keyField: 'ID', getDataPath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] }));
+      const ds = ctx.memo('tree-ds:' + values.rows + ':' + values.delay, () => G.memoryDatasource(rows, { delay: +values.delay, keyField: 'ID', getTreePath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] }));
       const isGroup = (r) => r.treeGroup, key = (r) => r.treeKey;
-      return gridBuild(values, ctx, { datasource: ds, options: { treeData: true, groupDefaultExpanded: 1, isServerSideGroup: isGroup, getServerSideGroupKey: key, getRowId: (r, i, keys) => keys.concat([r.treeKey]).join('/') },
-        names: new Map([[ds, 'datasource'], [isGroup, 'isServerSideGroup'], [key, 'getServerSideGroupKey']]) });
+      return gridBuild(values, ctx, { datasource: ds, options: { treeData: true, openLevels: 1, hasChildren: isGroup, getTreeKey: key, getRowId: (r, i, keys) => keys.concat([r.treeKey]).join('/') },
+        names: new Map([[ds, 'datasource'], [isGroup, 'hasChildren'], [key, 'getTreeKey']]) });
     },
-    agNote: 'rowModelType serverSide with treeData, isServerSideGroup and getServerSideGroupKey',
+    agNote: 'rowModelType serverSide with treeData, hasChildren and getTreeKey',
     page: function (values, ctx) {
       return GAL.writePage(this.build(values, ctx), { rows: ctx.data.trades(+values.rows),
-        code: { datasource: 'datasource', isServerSideGroup: '(r) => r.treeGroup', getServerSideGroupKey: '(r) => r.treeKey', getRowId: "(r, i, keys) => keys.concat([r.treeKey]).join('/')" },
-        before: 'const datasource = Drishti.elements.grid_model.memoryDatasource(rows, { delay: ' + (+values.delay) + ", keyField: 'ID', getDataPath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] });" });
+        code: { datasource: 'datasource', hasChildren: '(r) => r.treeGroup', getTreeKey: '(r) => r.treeKey', getRowId: "(r, i, keys) => keys.concat([r.treeKey]).join('/')" },
+        before: 'const datasource = Drishti.elements.grid_model.memoryDatasource(rows, { delay: ' + (+values.delay) + ", keyField: 'ID', getTreePath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] });" });
     },
     sutra: () => null
   }));

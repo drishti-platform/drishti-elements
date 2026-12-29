@@ -402,7 +402,7 @@ Messages can arrive faster than a page can draw. Between arrival and the listene
 3. **Deliver** now, once per animation frame, or at most every `everyMs`, optionally as one array. A hidden tab has no animation frames: the
    pipeline then delivers on a one-second timer and keeps conflating, so memory stays bounded and the page is right when shown again.
 
-`subscription.toGrid(grid)` is this pipeline ending in `applyTransactionAsync`, with at most one batch in flight.
+`subscription.toGrid(grid)` is this pipeline ending in `queueChanges`, with at most one batch in flight.
 
 Toward the server: a subscription may ask the server to conflate before the wire (`conflate` in `sub`, where the server can), publishing
 pauses while the socket's `bufferedAmount` is above 1 MB, and a server that had to drop for a slow client says so with `gap`.
@@ -567,7 +567,7 @@ and when nothing failed: "Delivered at 10:42:07.118 to 2 listeners, 14 ms after 
 
 ### Browsers
 
-The current and previous major versions of Chrome, Edge, Firefox and Safari, desktop and mobile.
+Written for the current and previous major versions of Chrome, Edge, Firefox and Safari, desktop and mobile. Tested on Chromium; Firefox and Safari are tested from 5.1.
 
 | Needs | Without it |
 |---|---|
@@ -737,7 +737,9 @@ kind loaded from either finds its worker, its fixture and its shapes. **One vers
 headers, the loader's `ELEMENTS_VERSION`, the release tree's index, the catalogue and the reference are generated from it. Libraries reach each other through wide
 entries (the grid's exports about two hundred names), so an independent version per library would need a compatibility matrix across the whole set; in lockstep every
 combination a page can load was built and tested together, and the index's hashes say which libraries moved. A released version never changes; a fault is fixed by the
-next patch version.
+next patch version. Each library's manifest names a stability tier (`stable`, `preview`, `internal`); [POLICY.md](POLICY.md) says what each promises. The release also
+holds a minified form of every bundle and part with its source map (`build.py`'s `minify`, the vendored terser; never committed) and an npm-shaped tarball with an
+`exports` entry per library.
 
 ## 11. Documentation, the gallery and the checks
 

@@ -18,7 +18,7 @@
 
 What every library stands on: the base path, the element maker and escape, accessibility helpers, the event bus and topics, selection links, the theme and its tokens, dialogs, drawers and toasts, the pointer tracker, the loader and the table of libraries, the registry and the words hook
 
-Bundle `elements/drishti-kernel/drishti_kernel.js`, global `Drishti.elements.kernel`, declarations `elements/drishti-kernel/drishti-kernel.d.ts`; layer 0, stability stable, since 3.7.0, bundle 100,197 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-kernel/drishti_kernel.js`, global `Drishti.elements.kernel`, declarations `elements/drishti-kernel/drishti-kernel.d.ts`; layer 0, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 101,335 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 ## drishti_base.js
 
@@ -791,11 +791,11 @@ Returns `{cancel: function(): void}`.
 
 ### `configure(o)`
 
-Where the libraries are: base, the elements folder ("/elements/"); staticBase, the static root the style sheets are named from (default: the folder above base); modules, the domain modules on for the person (a library of any other module is refused; null: the page's own meta, or nothing said). endpoints names the addresses of the host's server for the components that talk to one: live (the live-set API), changes (the change history), pivotPage (the page a pivot opens in), capabilities (what the data server offers). A component with no address for what it needs says so in words and does the rest of its work without it.
+Where the libraries are: base, the elements folder ("/elements/"); staticBase, the static root the style sheets are named from (default: the folder above base); modules, the domain modules on for the person (a library of any other module is refused; null: the page's own meta, or nothing said). endpoints names the addresses of the host's server for the components that talk to one: live (the live-set API), changes (the change history), pivotPage (the page a pivot opens in), capabilities (what the data server offers). A component with no address for what it needs says so in words and does the rest of its work without it. minified true: the bundles and parts of Elements' own libraries load as their minified files (the release tree and `pack --min` hold them).
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `o` | `{base: string, staticBase: string, modules: ?string[], endpoints: Object&lt;string, string&gt;}` |  |
+| `o` | `{base: string, staticBase: string, modules: ?string[], endpoints: Object&lt;string, string&gt;, minified: boolean}` |  |
 
 Returns `void`.
 
@@ -981,6 +981,32 @@ The names known under a point, loaded or not (the manifest's and the page's), in
 | `point` | `string` |  |
 
 Returns `string[]`.
+
+## drishti_deprecated.js
+
+### `deprecated(name, instead, removedIn)`
+
+Says once per page that an earlier spelling was used, and what to write instead.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | the earlier spelling |
+| `instead` | `string` | the name to write |
+| `removedIn` | `string` | the version that no longer accepts it |
+
+Returns `boolean`: whether this call warned (false: said before on this page).
+
+### `deprecations()`
+
+The earlier spellings met on this page so far, in order.
+
+Returns `Array&lt;{name: string, instead: string, removedIn: string}&gt;`.
+
+### `resetDeprecations()`
+
+Forgets what was met (a test's fresh start).
+
+Returns `void`.
 
 ## drishti_words.js
 

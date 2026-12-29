@@ -47,12 +47,11 @@ run against these libraries. It is not a VPAT. It says what the automated tests 
 
 ## Results
 
-As run on this tree:
+As last run:
 
-- **Chromium:** the keyboard and screen-reader semantics, right-to-left and more-contrast tests pass. axe passes on the libraries, reference,
-  host example and minimal pages. On the playground demos it reports **one** open finding: in the `shell` demo the business-date field is partly
-  covered at the demo's width (target size, 2.5.8). The code editor's scroll box is excluded from the run (it is scrolled with the text cursor).
-- **Firefox:** the semantics tests pass. Open: the card view's bookmark button measures 22.8 px wide (24 px asked), and the more-contrast
-  colours did not change under Firefox's emulation. Other Firefox browser tests of the libraries are not yet all green (code editor, playground
-  sandbox, clipboard paste, brushing by drag, Arrow reading under a strict Content-Security-Policy, and tests that use Chromium-only tooling).
+- **Chromium:** the keyboard and screen-reader semantics, right-to-left, more-contrast and axe tests pass; axe has no open finding. The code
+  editor's scroll box is excluded from the run (it is scrolled with the text cursor).
+- **Firefox:** the same tests pass. Open: the playground's error message does not yet name the line (the code still runs and the error is
+  shown). Not run on Firefox: one touch-screen test of the tree grid, which needs a browser feature only Chromium offers (emulating a touch
+  screen on a live page); the test is marked with that reason.
 - **WebKit:** not run.

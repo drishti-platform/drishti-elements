@@ -31,7 +31,7 @@ runKit('pager over the client model (one page holds everything)', (rows, cols) =
 
 const server = (id, version, doc) => ({ id: id, version: version, doc: Object.assign({ name: id }, doc || {}) });
 const asRow = (r) => Object.assign({}, r.doc, { id: String(r.id), v: r.version });
-const cols = () => new G.ColumnModel([{ field: 'id' }, { field: 'name' }, { field: 'qty', type: 'number', aggFunc: 'sum' }]);
+const cols = () => new G.ColumnModel([{ field: 'id' }, { field: 'name' }, { field: 'qty', type: 'number', agg: 'sum' }]);
 const make = (extra) => G.rowModelFor(Object.assign({ rowModel: 'window', rows: [], windowKey: 'id', windowVersion: 'v', windowRow: asRow }, extra), cols());
 
 test('the window model holds rows by key and merges by version, as LiveRows does', () => {

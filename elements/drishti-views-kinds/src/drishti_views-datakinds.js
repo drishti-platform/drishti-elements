@@ -50,9 +50,9 @@ export function gridColumns(d, ds) {
     if (c.width > 0) { col.width = c.width; }
     if (c.pinned === 'left' || c.pinned === 'right') { col.pinned = c.pinned; }
     if (c.hidden === true) { col.hidden = true; }
-    if (c.agg) { col.aggFunc = engineAgg(c.agg); col.enableValue = true; }
+    if (c.agg) { col.agg = engineAgg(c.agg); col.canAggregate = true; }
     if (c.tone === 'sign') { col.cellClass = (v) => (typeof v === 'number' ? (v > 0 ? 'dv-t-pos' : v < 0 ? 'dv-t-neg' : '') : ''); } else if (c.tone) { const t = toneClass(c.tone); col.cellClass = () => t; }
-    if (col.type !== 'number') { col.enableRowGroup = true; col.enablePivot = true; }
+    if (col.type !== 'number') { col.canGroup = true; col.canPivot = true; }
     return col;
   });
 }

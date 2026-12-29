@@ -23,7 +23,7 @@ import * as P from '../../elements/drishti-grid-groups/src/drishti_index.js';
 
 const rows = [];
 ['A', 'B'].forEach((d) => ['x', 'y'].forEach((b) => { for (let t = 1; t <= 3; t++) { rows.push({ id: d + b + t, desk: d, book: d + b, qty: t }); } }));
-const cols = () => new G.ColumnModel([{ field: 'id' }, { field: 'desk' }, { field: 'book' }, { field: 'qty', type: 'number', aggFunc: 'sum' }]);
+const cols = () => new G.ColumnModel([{ field: 'id' }, { field: 'desk' }, { field: 'book' }, { field: 'qty', type: 'number', agg: 'sum' }]);
 const model = () => { const m = G.rowModelFor({ rows: rows, getRowId: (r) => r.id }, cols()); m.setGroupBy(['desk', 'book']); m.expandToLevel(2); return m; };
 
 test('the part registers itself under grid.band', () => {
@@ -87,7 +87,7 @@ test('no option: no footer', () => {
 });
 
 test('state II (E21): the groups and which are open, the selection and the ranges are kept and given back', async () => {
-  const mk = () => new G.GridModel({ columns: [{ field: 'id' }, { field: 'desk' }, { field: 'book' }, { field: 'qty', type: 'number', aggFunc: 'sum' }], rows: rows, getRowId: (r) => r.id, rowModel: 'client' });
+  const mk = () => new G.GridModel({ columns: [{ field: 'id' }, { field: 'desk' }, { field: 'book' }, { field: 'qty', type: 'number', agg: 'sum' }], rows: rows, getRowId: (r) => r.id, rowModel: 'client' });
   const a = mk(); a.setRowGroups(['desk', 'book']); a.rowModel.expandToLevel(1); a.rowModel.setExpanded(['A', 'Ax'], true);
   a.selection.selectAll(['Ax1']); a.selection.startRange(1, 1);
   const st = JSON.parse(JSON.stringify(a.getState()));

@@ -251,7 +251,7 @@ export function cellLook(col, value, row) {
     c = Array.isArray(c) ? c : String(c || '').split(/\s+/);
     out.cls = c.filter((x) => /^[A-Za-z_][\w-]*$/.test(String(x))).join(' ');
   }
-  if (col.cellClassRules) { const rc = classesFor(col.cellClassRules, value, row, -1, true); if (rc) { out.cls += (out.cls ? ' ' : '') + rc; } }
+  if (col.cellRules) { const rc = classesFor(col.cellRules, value, row, -1, true); if (rc) { out.cls += (out.cls ? ' ' : '') + rc; } }
   if (col.cellStyle) {
     const s = typeof col.cellStyle === 'function' ? col.cellStyle(value, row) : col.cellStyle;
     Object.keys(s || {}).forEach((k) => {
@@ -318,7 +318,7 @@ export function pivotMeasures(cols) {
  * @param {boolean} c.numeric
  * @param {boolean} c.additive
  * @param {Array<{name: string, label: string}>} [c.aggs] the aggregations it may take
- * @param {string} [c.aggFunc] its aggregation now
+ * @param {string} [c.agg] its aggregation now
  * @param {?string} [c.pinned] left, right or null
  * @param {boolean} [c.pinTotals] the pivot's totals are pinned
  * @param {boolean} [c.explain] the grid has an Explain hook
@@ -340,8 +340,8 @@ export function columnMenuItems(c) {
   items.push({ id: 'clear-filter', label: 'Clear filters' }, { sep: true });
   if (c.aggs && c.aggs.length && !c.rowHeader) {
     items.push({ heading: c.additive === false ? 'Aggregation · computed by the server' : 'Aggregation' });
-    if (c.additive === false) { items.push({ id: 'agg:server', label: c.aggFunc || 'the server\'s measure', checked: true, disabled: true, why: c.header + ' is not additive: every total is the server\'s figure for its group' }); }
-    else { c.aggs.forEach((a) => items.push({ id: 'agg:' + a.name, label: a.label, checked: c.aggFunc === a.name })); }
+    if (c.additive === false) { items.push({ id: 'agg:server', label: c.agg || 'the server\'s measure', checked: true, disabled: true, why: c.header + ' is not additive: every total is the server\'s figure for its group' }); }
+    else { c.aggs.forEach((a) => items.push({ id: 'agg:' + a.name, label: a.label, checked: c.agg === a.name })); }
     items.push({ sep: true });
   }
   items.push({ id: 'hide', label: 'Hide this column', icon: '⊘', disabled: !!c.rowHeader }, { id: 'show-all', label: 'Show all columns' },
@@ -386,7 +386,7 @@ const KEYWORDS = { ROWS: 'rows', ROW: 'rows', BY: 'columns', COLS: 'columns', CO
 
 /**
  * The terminal's command line for wells: PIVOT ROWS a b BY c VALUES d:avg FILTER e.
- * @param {{rows: string[], columns: string[], values: Array<{colId: string, aggFunc: string}>, filters: Array<{colId: string}>}} wells
+ * @param {{rows: string[], columns: string[], values: Array<{colId: string, agg: string}>, filters: Array<{colId: string}>}} wells
  * @returns {string}
  */
 export function commandText(wells) {
@@ -394,7 +394,7 @@ export function commandText(wells) {
   const parts = ['PIVOT'];
   if (wells.rows.length) { parts.push('ROWS', wells.rows.map(up).join(' ')); }
   if (wells.columns.length) { parts.push('BY', wells.columns.map(up).join(' ')); }
-  if (wells.values.length) { parts.push('VALUES', wells.values.map((v) => up(v.colId) + (v.aggFunc && v.aggFunc !== 'sum' ? ':' + v.aggFunc : '')).join(' ')); }
+  if (wells.values.length) { parts.push('VALUES', wells.values.map((v) => up(v.colId) + (v.agg && v.agg !== 'sum' ? ':' + v.agg : '')).join(' ')); }
   if (wells.filters.length) { parts.push('FILTER', wells.filters.map((f) => up(f.colId)).join(' ')); }
   return parts.join(' ');
 }
@@ -419,7 +419,7 @@ export function parseCommand(text, fields) {
     const [name, agg] = w.split(':');
     const f = find(name);
     if (!f) { return { wells: null, error: 'no field ' + name }; }
-    if (section === 'values') { wells.values.push({ colId: f.id, aggFunc: agg || 'sum' }); }
+    if (section === 'values') { wells.values.push({ colId: f.id, agg: agg || 'sum' }); }
     else if (section === 'filters') { wells.filters.push({ colId: f.id, filter: null }); }
     else { wells[section].push(f.id); }
   }

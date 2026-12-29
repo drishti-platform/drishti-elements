@@ -16,9 +16,9 @@
 
 # drishti-grid-chrome
 
-The grid's chrome beyond the rows: a side bar (Columns with search, show, hide and pin, Filters in words, the host's own panes, autosize all, size to fit), status panels, the host's items in the column and cell menus with submenus, overlays (loading, error, custom), tooltips of cells and headings and notes on cells, and the row drag (reorder, several rows, between grids, a drop zone, re-parent in a tree); a lazy part loaded by a grid whose sideBar, statusPanels, menuItems, cellNotes, overlay, rowDrag or a column tooltip is set
+The grid's chrome beyond the rows: a side panel (Columns with search, show, hide and pin, Filters in words, the host's own panes, autosize all, size to fit), status items, the host's items in the column and cell menus with submenus, overlays (loading, error, custom), tooltips of cells and headings and notes on cells, and the row drag (reorder, several rows, between grids, a drop zone, re-parent in a tree); a lazy part loaded by a grid whose sidePanel, statusItems, menuItems, cellNotes, overlay, rowDrag or a column tooltip is set
 
-Bundle `elements/drishti-grid-chrome/drishti_grid_chrome.js`, global `Drishti.elements.grid_chrome`, declarations `elements/drishti-grid-chrome/drishti-grid-chrome.d.ts`; layer 3, stability stable, since 4.0.0, bundle 40,467 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-chrome/drishti_grid_chrome.js`, global `Drishti.elements.grid_chrome`, declarations `elements/drishti-grid-chrome/drishti-grid-chrome.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 4.0.0, bundle 40,467 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -52,7 +52,7 @@ Returns `{count: number, width: number}`: how many columns were set and the room
 
 ### `attachSidebar(view)`
 
-Puts the side bar on a grid.
+Puts the side panel on a grid.
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -130,7 +130,7 @@ Returns `('before'\|'after'\|'into')`.
 
 ### `attachExtras(view)`
 
-Puts the status panels, the host's menu items, the overlay, the tooltips and the notes on a grid.
+Puts the status items, the host's menu items, the overlay, the tooltips and the notes on a grid.
 
 | Parameter | Type | Meaning |
 |---|---|---|

@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-grid-chrome, the side bar (grid parity E20): a strip of tabs at the grid's right edge that opens a pane: Columns (a search, a check box and two pin
+/* drishti-grid-chrome, the side panel (grid parity E20): a strip of tabs at the grid's right edge that opens a pane: Columns (a search, a check box and two pin
    buttons for each column, Show all, Autosize all, Size to fit), Filters (each active filter in words, cleared one by one) and the host's own panes
    (`render(el, ctx)` draws into the pane each time it opens and may give back a function that cleans up). One pane is open at a time; a tab opens and closes
    it; Escape in a pane closes it and the focus goes back to its tab. A phone gets the strip under the grid and the pane over the rows. */
@@ -31,12 +31,12 @@ function panesOf(o, builtins) {
 let paneSeq = 0;
 
 /**
- * Puts the side bar on a grid.
+ * Puts the side panel on a grid.
  * @param {Object} view the Grid
  * @returns {{open: function(string): boolean, close: function(): void, toggle: function(string): void, isOpen: function(): ?string, el: ?Element, panes: string[]}}
  */
 export function attach(view) {
-  const m = view.model, doc = view.doc, opt = view.o.sideBar;
+  const m = view.model, doc = view.doc, opt = view.o.sidePanel;
   let el = null, tabs = null, pane = null, openId = null, cleanup = null, search = '';
   const head = (id) => (m.columns.get(id) || {}).header || id;
 
@@ -54,7 +54,7 @@ export function attach(view) {
         cb.addEventListener('change', () => m.columns.setVisible(c.id, cb.checked));
         const t = doc.createElement('span'); t.textContent = c.header;
         lab.append(cb, t);
-        const locked = !!(c.lockPinned || c.lockPosition);
+        const locked = !!(c.fixedPin || c.fixedPlace);
         const pin = (side, glyph) => buttonEl(doc, { cls: 'dg-sb-pin' + (c.pinned === side ? ' on' : ''), text: glyph, attrs: { 'aria-pressed': String(c.pinned === side), 'aria-label': (c.pinned === side ? tg('Unpin ') : tg('Pin ')) + c.header + (c.pinned === side ? '' : ' ' + side), disabled: locked || null, title: locked ? c.header + ' stays ' + (c.pinned ? 'pinned ' + c.pinned : 'unpinned') : null },
           on: { click: () => m.columns.pin(c.id, c.pinned === side ? null : side) } });
         li.append(lab, pin('left', '⇤'), pin('right', '⇥'));
@@ -123,12 +123,12 @@ export function attach(view) {
     get el() { return el; },
     panes: panes.map((p) => p.id)
   };
-  view.sideBarApi = api;
+  view.sidePanelApi = api;
   view.sizeToFit = () => sizeToFit(view);
   const start = opt && typeof opt === 'object' && opt.open ? opt.open : null;
   view.onShell((v, R) => {
     if (cleanup) { cleanup(); cleanup = null; }
-    el = doc.createElement('aside'); el.className = 'dg-sidebar'; el.setAttribute('aria-label', tg('Side bar'));
+    el = doc.createElement('aside'); el.className = 'dg-sidebar'; el.setAttribute('aria-label', tg('Side panel'));
     tabs = doc.createElement('div'); tabs.className = 'dg-sb-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-orientation', 'vertical');
     panes.forEach((p) => {
       const b = buttonEl(doc, { cls: 'dg-sb-tab', attrs: { role: 'tab', 'aria-selected': 'false', 'aria-label': p.label, title: p.label }, data: { pane: p.id }, on: { click: () => api.toggle(p.id) } });

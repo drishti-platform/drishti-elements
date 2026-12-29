@@ -19,7 +19,7 @@
    the same functions a worker runs: the filter (a bitmap per column, a word column tested once per distinct word, the bitmaps anded), the sort keys
    (a number's own value, a word's rank) and the ids (found only when asked). Groups, aggregates, open state, ids and events are the client model's,
    so the answers equal its answers on the same data. The row the grid draws is a view: a small object over the columns, made for the rows in view. */
-import { ClientRowModel, getValue, memberText, SEP } from '../../drishti-grid-model/src/drishti_index.js';
+import { ClientRowModel, getValue, memberText, SEP, renamedOptions } from '../../drishti-grid-model/src/drishti_index.js';
 import { provide, staticUrl } from '../../drishti-kernel/src/drishti_index.js';
 import { compareValues, rowFilter, searchWords, aggFunc, isBlank } from '../../drishti-values/src/drishti_index.js';
 import { ColumnTable, columnBits, sortKeyOf, BitSet, queryable, runQuery, DataWorker, TableStream } from '../../drishti-data-core/src/drishti_index.js';
@@ -50,10 +50,11 @@ let TABLES = 0;
 export class ColumnarRowModel extends ClientRowModel {
   /**
    * @param {{columns: Object, table: ColumnTable, frame: Object, rows: Object[], getRowId: function(Object, number): string, idField: string,
-   *   groupDefaultExpanded: number, clientAggregation: boolean}} o the data as a ColumnTable, as a frame of drishti-data (typed arrays kept, words
+   *   openLevels: number, clientAggregation: boolean}} o the data as a ColumnTable, as a frame of drishti-data (typed arrays kept, words
    *   encoded), or as row objects (copied by column, then dropped); idField names the column that identifies a row
    */
   constructor(o) {
+    o = renamedOptions(o || {});                                       // the earlier spellings of the grid's options, said once
     if (o.treeData) { throw new Error('the columnar row model has no tree data: use the client row model'); }
     const table = o.table || (o.frame ? ColumnTable.fromFrame(o.frame) : ColumnTable.fromRows(o.rows || []));
     const ident = new Uint32Array(table.length);
@@ -207,10 +208,10 @@ export class ColumnarRowModel extends ClientRowModel {
       const by = [];
       for (const id of this.groupBy) { const col = this.columns.get(id); if (!col) { throw new Error('no column ' + id + ' to group by'); } if (!vec(col)) { return null; } by.push({ id: id, field: col.field }); }
       const values = [];
-      for (const col of this.columns.all().filter((c) => c.aggFunc && c.type === 'number' && this.groupBy.indexOf(c.id) < 0)) {
-        if (col.additive === false || !aggFunc(col.aggFunc) || !this.clientAggregation) { continue; }          // the server's figure: none here
-        if (!vec(col) || aggFunc(col.aggFunc).members) { return null; }          // (a median, a percentile, a weighted average: from the members, in the client's own groups)
-        values.push({ id: col.id, field: col.field, func: col.aggFunc });
+      for (const col of this.columns.all().filter((c) => c.agg && c.type === 'number' && this.groupBy.indexOf(c.id) < 0)) {
+        if (col.additive === false || !aggFunc(col.agg) || !this.clientAggregation) { continue; }          // the server's figure: none here
+        if (!vec(col) || aggFunc(col.agg).members) { return null; }          // (a median, a percentile, a weighted average: from the members, in the client's own groups)
+        values.push({ id: col.id, field: col.field, func: col.agg });
       }
       spec.group = { by: by, values: values };
     }
@@ -303,7 +304,7 @@ export class ColumnarRowModel extends ClientRowModel {
   /** @private the group nodes of the client model's shape, made from the kernel's arrays (no row is read) */
   groupsFrom(a, group) {
     const cols = this.groupBy.map((id) => this.columns.get(id)), nodes = this.groupNodes, root = { path: [], children: [], byKey: new Map(), rows: [] };
-    const valueCols = this.columns.all().filter((c) => c.aggFunc && c.type === 'number' && this.groupBy.indexOf(c.id) < 0);
+    const valueCols = this.columns.all().filter((c) => c.agg && c.type === 'number' && this.groupBy.indexOf(c.id) < 0);
     for (let k = 0; k < a.count; k++) {
       const up = a.parent[k] < 0 ? root : nodes[a.parent[k]], v = a.value[k], t = memberText(v);
       const g = { id: k, path: up.path.concat([t]), depth: a.level[k], field: cols[a.level[k]].id, value: isBlank(v) ? null : v, children: [], byKey: new Map(),
@@ -463,6 +464,6 @@ provide('grid.rowModel', 'columnar', {
   title: 'The rows held by column (typed arrays, dictionary-encoded words)',
   priority: 20,
   match: (o) => !!(o.table || o.frame) || (!o.datasource && !o.treeData && !o.rowModel),    // the default for rows in the page (owner 12-06); rowModel: 'client' keeps plain rows
-  create: (o, columns) => new ColumnarRowModel({ columns: columns, treeData: o.treeData, getDataPath: o.getDataPath, table: o.table, frame: o.frame, rows: o.rows, idField: o.idField, getRowId: o.getRowId,
-    clientAggregation: o.clientAggregation, groupDefaultExpanded: o.groupDefaultExpanded, groupFooters: o.groupFooters, groupFooterLabel: o.groupFooterLabel, worker: o.worker, workerRows: o.workerRows })
+  create: (o, columns) => new ColumnarRowModel({ columns: columns, treeData: o.treeData, getTreePath: o.getTreePath, table: o.table, frame: o.frame, rows: o.rows, idField: o.idField, getRowId: o.getRowId,
+    clientAggregation: o.clientAggregation, openLevels: o.openLevels, groupFooters: o.groupFooters, groupFooterLabel: o.groupFooterLabel, worker: o.worker, workerRows: o.workerRows })
 }, { replace: true });

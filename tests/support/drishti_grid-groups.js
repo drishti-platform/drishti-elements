@@ -20,15 +20,15 @@
   var theme = q.get('theme'); if (theme) { document.documentElement.setAttribute('data-theme', theme); }
   var rows = [];
   ['Rates', 'FX', 'Credit'].forEach(function (d, i) { for (var b = 1; b <= 4; b++) { for (var t = 1; t <= 20; t++) { rows.push({ ID: d + b + '-' + t, DESK: d, BOOK: d + ' book ' + b, MTM: (i + 1) * 100 + b * 10 + t }); } } });
-  var cols = [{ field: 'DESK', header: 'Desk', enableRowGroup: true }, { field: 'BOOK', header: 'Book', enableRowGroup: true }, { field: 'ID', header: 'Trade' },
-    { field: 'MTM', header: 'MTM', type: 'number', aggFunc: 'sum', enableValue: true }];
+  var cols = [{ field: 'DESK', header: 'Desk', canGroup: true }, { field: 'BOOK', header: 'Book', canGroup: true }, { field: 'ID', header: 'Trade' },
+    { field: 'MTM', header: 'MTM', type: 'number', agg: 'sum', canAggregate: true }];
   var el = document.createElement('drishti-grid');
   el.setAttribute('layout', 'terminal'); el.setAttribute('density', q.get('density') || 'compact');
   document.getElementById('stage').appendChild(el);
   el.options = { columns: cols, rows: rows, getRowId: function (r) { return r.ID; }, layout: 'terminal', density: q.get('density') || 'compact', label: 'Trades by desk and book',
     stickyGroups: q.get('sticky') !== '0', pinnedBottomRows: q.get('bottom') === '0' || q.get('grand') ? [] : [h.bottom],
     groupFooters: q.get('footers') === '1', groupDisplay: q.get('display') || 'first',
-    grandTotalRow: q.get('grand') || undefined, grandTotal: q.get('grand') ? { MTM: 424242 } : undefined };
+    grandTotalAt: q.get('grand') || undefined, grandTotal: q.get('grand') ? { MTM: 424242 } : undefined };
   h.grid = el.grid;
   el.grid.model.setRowGroups(['DESK', 'BOOK']);
   el.grid.model.rowModel.expandToLevel(2);

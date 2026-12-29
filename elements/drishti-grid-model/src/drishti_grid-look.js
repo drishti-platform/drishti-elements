@@ -120,9 +120,10 @@ export function compileRule(rule, cell) {
 const CLASS_NAME = /^[A-Za-z_][\w-]*$/;
 
 /**
- * The class names whose rule holds for a row or a cell: `rules` is `{className: rule}` (a name of letters, digits, - and _ only; the others are dropped).
- * A rule that throws is a rule that does not hold.
- * @param {Object<string, Function|Object|Array>} rules
+ * The class names whose rule holds for a row or a cell. `rules` is a list of `{when, class}`, the form of a cell's `cellRules` and of a
+ * grid's `rowRules` (a class name of letters, digits, - and _ only; the others are dropped); a map `{className: rule}` is read as the same
+ * list. A rule that throws does not hold.
+ * @param {(Array<{when: (Function|Object|Array), class: string}>|Object<string, (Function|Object|Array)>)} rules
  * @param {*} value the cell's value (a row rule: the row)
  * @param {Object} row
  * @param {number} index the row's place
@@ -131,11 +132,13 @@ const CLASS_NAME = /^[A-Za-z_][\w-]*$/;
  */
 export function classesFor(rules, value, row, index, cell) {
   if (!rules) { return ''; }
+  const list = Array.isArray(rules) ? rules : Object.keys(rules).map((k) => ({ when: rules[k], class: k }));
   const out = [];
-  Object.keys(rules).forEach((name) => {
-    if (!CLASS_NAME.test(name)) { return; }
+  list.forEach((r) => {
+    const name = r && r.class;
+    if (typeof name !== 'string' || !CLASS_NAME.test(name)) { return; }
     try {
-      const rule = rules[name];
+      const rule = r.when;
       if (typeof rule === 'function' ? (cell ? rule(value, row) : rule(row, index)) : compileRule(rule, !!cell)(cell ? value : row, row, index)) { out.push(name); }
     } catch (e) { /* a rule that fails does not hold */ }
   });

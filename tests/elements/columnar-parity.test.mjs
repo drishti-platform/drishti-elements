@@ -35,7 +35,7 @@ const STORES = ['client', 'columnar'];
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const pivoted = async (store, rows) => {
   const m = G.createGridModel({ columns: COLUMNS, rows: rows || DATA(), rowModel: store, getRowId: (r) => r.id });
-  m.wells.setState({ rows: ['desk', 'book'], columns: ['region'], values: [{ colId: 'mtm', aggFunc: 'sum' }, { colId: 'qty', aggFunc: 'avg' }], filters: [] });
+  m.wells.setState({ rows: ['desk', 'book'], columns: ['region'], values: [{ colId: 'mtm', agg: 'sum' }, { colId: 'qty', agg: 'avg' }], filters: [] });
   m.pivotState.expandToLevel('rows', 2);
   await m.setPivotMode(true);
   return m;
@@ -59,11 +59,11 @@ test('pivot: a filter narrows both stores the same way', async () => {
 
 test('live pivot: an update by transaction is folded in the same way on both stores', async () => {
   const [a, b] = await Promise.all(STORES.map((s) => pivoted(s)));
-  const edit = (m) => m.applyTransaction({ update: [Object.assign(DATA()[4], { mtm: 12345 })], add: [{ id: 'N1', desk: 'FX', region: 'EMEA', book: 'A', mtm: 5, qty: 1 }] });
+  const edit = (m) => m.applyChanges({ update: [Object.assign(DATA()[4], { mtm: 12345 })], add: [{ id: 'N1', desk: 'FX', region: 'EMEA', book: 'A', mtm: 5, qty: 1 }] });
   edit(a); edit(b);
   await Promise.all([a.rowModel.idle ? a.rowModel.idle() : 0, b.rowModel.idle ? b.rowModel.idle() : 0]);
   assert.deepEqual(plain(b.answer.cells), plain(a.answer.cells));
-  const u = (m) => m.applyTransaction({ update: [Object.assign(DATA()[0], { mtm: -77 })] });
+  const u = (m) => m.applyChanges({ update: [Object.assign(DATA()[0], { mtm: -77 })] });
   u(a); u(b);
   assert.deepEqual(plain(b.answer.cells), plain(a.answer.cells));
 });
@@ -101,7 +101,7 @@ test('a transaction by id gives the same counts on both stores', () => {
   const res = {};
   for (const s of STORES) {
     const m = own(s);
-    const r = m.applyTransaction({ add: [{ id: 'N1', desk: 'Equities', region: 'EMEA', mtm: 5 }], update: [Object.assign(DATA()[0], { mtm: -1 })], remove: [DATA()[1].id] });
+    const r = m.applyChanges({ add: [{ id: 'N1', desk: 'Equities', region: 'EMEA', mtm: 5 }], update: [Object.assign(DATA()[0], { mtm: -1 })], remove: [DATA()[1].id] });
     res[s] = { added: r.added, updated: r.updated, removed: r.removed, rows: m.rowCount(), ids: idsOf(m) };
   }
   assert.deepEqual(res.columnar, res.client);
@@ -110,7 +110,7 @@ test('a transaction by id gives the same counts on both stores', () => {
 
 test('tree data keeps the client rows, and says so: the default never picks columnar for a tree, and naming columnar for one is refused in words', () => {
   const cols = new G.ColumnModel(COLUMNS);
-  const tree = { rows: DATA(), treeData: true, getDataPath: (r) => [r.desk, r.id] };
+  const tree = { rows: DATA(), treeData: true, getTreePath: (r) => [r.desk, r.id] };
   const m = G.rowModelFor(tree, cols);
   assert.equal(m.constructor, G.ClientRowModel);
   assert.deepEqual(m.choice, { requested: 'default', name: 'client', reason: 'the default for these options' });
@@ -132,7 +132,7 @@ test('a dataset\'s held row carries $i: a transaction with it makes no column of
   const m = G.createGridModel({ columns: COLUMNS, rows: DATA(), rowModel: 'columnar', getRowId: (r) => r.id });
   const copy = Object.assign({}, DATA()[0], { $i: 0, mtm: 12345 });      // a dataset's held row: its own fields and its place
   assert.ok('$i' in copy);
-  m.applyTransaction({ update: [copy], add: [Object.assign({}, DATA()[1], { $i: 1, id: 'NEW' })], remove: [] });
+  m.applyChanges({ update: [copy], add: [Object.assign({}, DATA()[1], { $i: 1, id: 'NEW' })], remove: [] });
   assert.equal(m.rowModel.table.names.includes('$i'), false);
   for (let r = 0; r < m.rowCount(); r++) { m.cellText(r, 0); }
   assert.equal(m.cellText(0, 4), '12,345');

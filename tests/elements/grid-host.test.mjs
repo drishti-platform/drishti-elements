@@ -21,7 +21,7 @@ import assert from 'node:assert/strict';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
 const COLS = [{ field: 'DESK', header: 'Desk' }, { field: 'NOTIONAL', type: 'number', header: 'Notional' },
-  { id: 'm:var', field: 'var', header: 'VaR', type: 'number', measure: 'var()', additive: false, enableRowGroup: false, enablePivot: false }];
+  { id: 'm:var', field: 'var', header: 'VaR', type: 'number', measure: 'var()', additive: false, canGroup: false, canPivot: false }];
 
 function answer(v) {
   const node = (d) => ({ kind: 'node', key: 'DESK=' + d, label: d, value: d, depth: 1, path: [['DESK', d]], expandable: false, expanded: false });
@@ -39,7 +39,7 @@ test('the server\'s aggregations are offered beside the browser\'s, limited to t
     serverFuncs: [{ name: 'median', label: 'Median' }], valueFuncs: ['sum', 'count', 'avg'] });
   assert.deepEqual(m.wells.funcs().map((f) => f.name), ['sum', 'count', 'avg', 'median']);
   assert.equal(m.wells.funcLabel('median'), 'Median');
-  m.wells.setState({ rows: ['DESK'], columns: [], values: [{ colId: 'NOTIONAL', aggFunc: 'sum', as: 'sum(NOTIONAL)' }, { colId: 'NOTIONAL', aggFunc: 'sum', as: 'Kept', showAs: 'rank' }], filters: [] });
+  m.wells.setState({ rows: ['DESK'], columns: [], values: [{ colId: 'NOTIONAL', agg: 'sum', as: 'sum(NOTIONAL)' }, { colId: 'NOTIONAL', agg: 'sum', as: 'Kept', showAs: 'rank' }], filters: [] });
   m.wells.setAggregation(0, 'median');
   m.wells.setAggregation(1, 'avg');
   const v = m.wells.toView();

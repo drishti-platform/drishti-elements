@@ -19,15 +19,16 @@
    a sort or filter change aborts what is in flight and starts again. Blocks are cached (least recently used are dropped past
    maxBlocks); refresh() drops them all (or one level) and asks again. A row not loaded yet is a placeholder (loading: true).
 
-   Tree data on server-side rows (treeData with isServerSideGroup(row) and getServerSideGroupKey(row)): the server answers one level of
-   the tree at a time. The top level is asked with groupKeys []; a row the server marks as a group (isServerSideGroup) is a node that
-   opens, and opening it asks its level with groupKeys = the node's path (its ancestors' keys and its own, getServerSideGroupKey). A node
+   Tree data on server-side rows (treeData with hasChildren(row) and getTreeKey(row)): the server answers one level of
+   the tree at a time. The top level is asked with groupKeys []; a row the server marks as a group (hasChildren) is a node that
+   opens, and opening it asks its level with groupKeys = the node's path (its ancestors' keys and its own, getTreeKey). A node
    is a row too (it carries its own figures, the server's); a closed and reopened node uses its cached blocks; a sort or a filter asks
    every open level again, sorted and filtered there; refresh({keys}) asks one node's level (and those under it) again. */
 import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
 import { rowFilter, compareRows } from '../../drishti-values/src/drishti_index.js';
 import { registerRowModel } from './drishti_row-model.js';
 import { SEP } from './drishti_pivot.js';
+import { renamedOptions } from './drishti_renamed.js';
 
 /**
  * @typedef {Object} BlockRequest
@@ -38,7 +39,7 @@ import { SEP } from './drishti_pivot.js';
  * @property {string} quickFilter
  * @property {string[]} rowGroupCols the row group columns, outermost first
  * @property {string[]} groupKeys the members of the level asked for (its parents' values); [] for the top
- * @property {Array<{colId: string, aggFunc: string}>} valueCols
+ * @property {Array<{colId: string, agg: string}>} valueCols the figures of a group (`agg`; the earlier key `aggFunc` is sent beside it until 6.0.0)
  * @property {string[]} pivotCols
  * @property {boolean} pivotMode
  * @property {boolean} [treeData] tree data: groupKeys is the path of the node whose children are asked ([] for the top)
@@ -50,7 +51,7 @@ import { SEP } from './drishti_pivot.js';
  * @property {Object[]} rows the rows of the block (a group level's rows are its members: {[groupCol]: value, childCount, ...figures})
  * @property {number} [rowCount] how many rows the level has, when known (else the model grows as blocks come back short)
  * @property {Object} [grandTotal] the top level's answer may carry the figures for every row ({column field: figure}): the grid shows them as its grand row
- *   (option grandTotalRow) and sums nothing
+ *   (option grandTotalAt) and sums nothing
  */
 
 /**
@@ -67,23 +68,24 @@ function Level(keys) { this.keys = keys; this.blocks = new Map(); this.rowCount 
 export class ServerRowModel {
   /**
    * @param {{datasource: Datasource, blockSize: number, maxBlocks: number, getRowId: function(Object, number, string[]): string,
-   *   treeData: boolean, isServerSideGroup: function(Object): boolean, getServerSideGroupKey: function(Object): string, groupDefaultExpanded: number}} o
+   *   treeData: boolean, hasChildren: function(Object): boolean, getTreeKey: function(Object): string, openLevels: number}} o
    *   blockSize default 100; maxBlocks default 50 (5,000 rows held); treeData: the server answers a tree one level at a time,
-   *   isServerSideGroup(row) says a row is a node that opens, getServerSideGroupKey(row) its key at its level (the tree column shows it);
-   *   groupDefaultExpanded: nodes (or row groups) open down to this level as they load (-1: all; default 0)
+   *   hasChildren(row) says a row is a node that opens, getTreeKey(row) its key at its level (the tree column shows it);
+   *   openLevels: nodes (or row groups) open down to this level as they load (-1: all; default 0)
    */
   constructor(o) {
+    o = renamedOptions(o);                                             // the earlier spellings of the tree options, said once
     if (!o || !o.datasource || typeof o.datasource.getRows !== 'function') { throw new Error('a server-side row model needs a datasource with getRows(request)'); }
     this.datasource = o.datasource;
     this.blockSize = o.blockSize || 100;
     this.maxBlocks = o.maxBlocks || 50;
     this.treeData = !!o.treeData;
-    if (this.treeData && (typeof o.isServerSideGroup !== 'function' || typeof o.getServerSideGroupKey !== 'function')) {
-      throw new Error('tree data on server-side rows needs isServerSideGroup(row) and getServerSideGroupKey(row)');
+    if (this.treeData && (typeof o.hasChildren !== 'function' || typeof o.getTreeKey !== 'function')) {
+      throw new Error('tree data on server-side rows needs hasChildren(row) and getTreeKey(row)');
     }
-    this.isServerSideGroup = o.isServerSideGroup || null;
-    this.getServerSideGroupKey = o.getServerSideGroupKey || null;
-    this.openTo = o.groupDefaultExpanded === -1 ? Infinity : Math.max(0, o.groupDefaultExpanded || 0);
+    this.hasChildren = o.hasChildren || null;
+    this.getTreeKey = o.getTreeKey || null;
+    this.openTo = o.openLevels === -1 ? Infinity : Math.max(0, o.openLevels || 0);
     this.collapsed = new Set();
     this.getRowId = o.getRowId || ((r, i, keys) => (r && r.id !== undefined ? String(r.id) : keys.concat([String(i)]).join(SEP)));
     /** @type {EventBus} rowsChanged {reason}, blockLoaded {keys, block}, loadFailed {error, keys, block} */
@@ -244,7 +246,7 @@ export class ServerRowModel {
     return 'level';
   }
 
-  /** @private whether the node or group of these joined keys (at this depth) is open: opened, or within groupDefaultExpanded and not closed */
+  /** @private whether the node or group of these joined keys (at this depth) is open: opened, or within openLevels and not closed */
   isOpen(key, depth) { return this.expanded.has(key) || (depth < this.openTo && !this.collapsed.has(key)); }
 
   /** @private whether the display may be more than the top level (an open group or node, or levels open by default) */
@@ -252,12 +254,12 @@ export class ServerRowModel {
 
   /**
    * The keys of the node or group a loaded row opens, or null when it opens nothing (a leaf).
-   * @param {Level} lv the row's level
+   * @param {Object} lv the row's level
    * @param {Object} r the row
    * @returns {?string[]}
    */
   childKeys(lv, r) {
-    if (this.treeData) { return this.isServerSideGroup(r) ? lv.keys.concat([String(this.getServerSideGroupKey(r))]) : null; }
+    if (this.treeData) { return this.hasChildren(r) ? lv.keys.concat([String(this.getTreeKey(r))]) : null; }
     const depth = lv.keys.length;
     return depth < this.rowGroupCols.length ? lv.keys.concat([String(r[this.rowGroupCols[depth]])]) : null;
   }
@@ -317,7 +319,7 @@ export class ServerRowModel {
     if (!r) { this.ensureBlock(key, Math.floor(n / this.blockSize)); return { kind: 'loading', id: 'loading:' + key + ':' + n, depth: depth, row: null, loading: true }; }
     if (this.treeData) {
       const keys = this.childKeys(lv, r), id = this.getRowId(r, n, lv.keys);
-      if (!keys) { return { kind: 'leaf', tree: true, treeKey: String(this.getServerSideGroupKey(r)), id: id, depth: depth, row: r, keys: lv.keys }; }
+      if (!keys) { return { kind: 'leaf', tree: true, treeKey: String(this.getTreeKey(r)), id: id, depth: depth, row: r, keys: lv.keys }; }
       return { kind: 'group', tree: true, treeKey: keys[keys.length - 1], id: id, depth: depth, row: r, keys: keys, path: keys, field: null, value: keys[keys.length - 1],
         expanded: this.isOpen(keys.join(SEP), depth) };                       // the tree column shows the key alone, as the client tree does
     }
@@ -410,16 +412,16 @@ export class ServerRowModel {
 
 /**
  * A data source over rows held in memory (tests, demos, and a page that wants the server-side model's paging over local data): sorts,
- * filters and groups as a server would, with an optional delay. With getDataPath it answers tree data a level at a time, as a server
+ * filters and groups as a server would, with an optional delay. With getTreePath it answers tree data a level at a time, as a server
  * would: a request with treeData and groupKeys [k1..kn] gets the children of that node, each the row whose path ends there (or, for a
  * node no row names, {[keyField]: key}) with treeGroup (it has children), treeKey (its key) and childCount; use
- * isServerSideGroup: (r) => r.treeGroup and getServerSideGroupKey: (r) => r.treeKey.
+ * hasChildren: (r) => r.treeGroup and getTreeKey: (r) => r.treeKey.
  * @param {Object[]} rows
- * @param {{delay: number, columns: import('./drishti_columns.js').ColumnModel, getDataPath: function(Object): string[], keyField: string}} [o]
+ * @param {{delay: number, columns: import('./drishti_columns.js').ColumnModel, getTreePath: function(Object): string[], keyField: string}} [o]
  * @returns {Datasource & {calls: BlockRequest[]}}
  */
 export function memoryDatasource(rows, o) {
-  o = o || {};
+  o = renamedOptions(o || {});
   const calls = [];
   return {
     calls: calls,
@@ -429,8 +431,8 @@ export function memoryDatasource(rows, o) {
         const run = () => {
           if (req.signal && req.signal.aborted) { const e = new Error('aborted'); e.aborted = true; reject(e); return; }
           if (req.treeData) {
-            if (typeof o.getDataPath !== 'function') { reject(new Error('a tree data request needs the memory datasource\'s getDataPath')); return; }
-            let level = treeLevel(rows, o.getDataPath, req.groupKeys, o.keyField || 'key');
+            if (typeof o.getTreePath !== 'function') { reject(new Error('a tree data request needs the memory datasource\'s getTreePath')); return; }
+            let level = treeLevel(rows, o.getTreePath, req.groupKeys, o.keyField || 'key');
             if (req.sortModel && req.sortModel.length) { level = sortRows(level, req.sortModel); }
             resolve({ rows: level.slice(req.startRow, req.endRow), rowCount: level.length });
             return;
@@ -476,10 +478,10 @@ function sortRows(list, model) {
 }
 
 /** @private the children of the node at keys: one row per next key, in the rows' order, marked treeGroup, treeKey and childCount */
-function treeLevel(rows, getDataPath, keys, keyField) {
+function treeLevel(rows, getTreePath, keys, keyField) {
   const out = new Map(), d = keys.length;
   rows.forEach((r) => {
-    const p = getDataPath(r).map(String);
+    const p = getTreePath(r).map(String);
     if (p.length <= d || keys.some((k, i) => p[i] !== k)) { return; }
     const k = p[d];
     let x = out.get(k);
@@ -493,6 +495,6 @@ registerRowModel('server', {
   title: 'Rows asked of a datasource, a block at a time',
   priority: 10,
   match: (o) => !!o.datasource,
-  create: (o) => new ServerRowModel({ datasource: o.datasource, blockSize: o.blockSize, isServerSideGroup: o.isServerSideGroup, getServerSideGroupKey: o.getServerSideGroupKey,
-    treeData: o.treeData, groupDefaultExpanded: o.groupDefaultExpanded, getRowId: o.getRowId })
+  create: (o) => new ServerRowModel({ datasource: o.datasource, blockSize: o.blockSize, hasChildren: o.hasChildren, getTreeKey: o.getTreeKey,
+    treeData: o.treeData, openLevels: o.openLevels, getRowId: o.getRowId })
 });

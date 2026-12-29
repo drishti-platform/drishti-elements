@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The floating filter row (grid parity E24, option floatingFilters): under the headings, one small input per column. What is typed is a filter by the
+/* The filter row (grid parity E24, option filterRow): under the headings, one small input per column. What is typed is a filter by the
    column's type: text "x" contains, "=x" equals, "!x" does not contain, "^x" starts with, "x$" ends with; a number or a date ">5", ">=5", "<5", "<=5",
    "=5", "!=5", "5..10" (between; a date as 2026-01-01..today); "blank" and "!blank" for any type. A filter set elsewhere shows as a mark and its words
    as the cell's title. A clear-all button leaves the row when no filter is set. */

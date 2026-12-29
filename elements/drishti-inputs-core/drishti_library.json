@@ -2,6 +2,7 @@
   "name": "drishti-inputs-core",
   "title": "The everyday controls: buttons, switch, select, multi-select, combobox, tree picker, field picker, file drop, tabs, split pane, lists; InputBase, Popover, Listbox",
   "summary": "Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",
@@ -28,7 +29,7 @@
     "drishti-tree-picker"
   ],
   "budget": {
-    "js": 117000
+    "js": 117000, "min": 79000
   },
   "indexOrder": 1,
   "provides": {

@@ -30,6 +30,7 @@ test('Hindi says the libraries\' and the grid\'s labels, keeps their places, and
   assert.equal(words('grid:Export', 'Export'), HI_GRID['grid:Export']);
   assert.ok(tx('Move {name} up', { name: 'X9' }).includes('X9'));
   Object.entries(Object.assign({}, HI_UI, HI_GRID)).forEach(([key, text]) => {
+    if (!/^(ui|grid):/.test(key)) { return; }            // a named key (linked.quality.*): its English, with any places, is in the library that says it
     const places = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
     assert.equal(places(text), places(key), key);
   });

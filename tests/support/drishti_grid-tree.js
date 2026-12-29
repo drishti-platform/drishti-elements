@@ -23,8 +23,8 @@
     var rows = [{ id: 'bank', parent: null, name: 'Bank', qty: 1 }, { id: 'rates', parent: 'bank', name: 'Rates', qty: 2 }, { id: 'irs1', parent: 'rates', name: 'IRS-1', qty: 10 },
       { id: 'irs2', parent: 'rates', name: 'IRS-2', qty: 20 }, { id: 'fx', parent: 'bank', name: 'FX', qty: 4 }, { id: 'fwd', parent: 'fx', name: 'Fwd', qty: 40 },
       { id: 'orphan', parent: 'gone', name: 'Orphan', qty: 7 }];
-    opts = { columns: [{ field: 'name', header: 'Name' }, { field: 'qty', header: 'Qty', type: 'number', aggFunc: 'sum' }], rows: rows, getRowId: function (r) { return r.id; },
-      treeData: true, parentIdField: 'parent', treeLabelField: 'name', groupDefaultExpanded: -1, treeFilterMode: q.get('filter') || undefined, treeRollup: q.get('rollup') === '1' };
+    opts = { columns: [{ field: 'name', header: 'Name' }, { field: 'qty', header: 'Qty', type: 'number', agg: 'sum' }], rows: rows, getRowId: function (r) { return r.id; },
+      treeData: true, parentIdField: 'parent', treeLabelField: 'name', openLevels: -1, treeFilterMode: q.get('filter') || undefined, treeRollup: q.get('rollup') === '1' };
   } else if (mode === 'edit') {
     var desks = []; for (var k = 1; k <= 12; k++) { desks.push('Desk ' + k); }
     var erows = [{ id: 'a', note: 'one', when: '2026-11-06T14:30', desk: 'Desk 1', stars: 2, live: true }, { id: 'b', note: 'two', when: null, desk: 'Desk 2', stars: 1, live: false }];

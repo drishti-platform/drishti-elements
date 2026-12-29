@@ -199,7 +199,7 @@ const bytes = await grid.grid.model.exportWorkbook({ header: true, totals: true 
 
 ## Step 6: Headings: drag, pin zones, group well, locks
 
-Drag a heading to another place; drag it to an edge to pin it left or right; drop it on the bar above the grid to group the rows by it. Trade stays where it is (lockPosition), Desk keeps its pin (lockPinned). Alt+Shift+Left or Right moves the focused cell's column, Alt+Shift+Home and End pin it, Alt+Shift+Down unpins it. Shift+click a second heading to see the sort order numbers.
+Drag a heading to another place; drag it to an edge to pin it left or right; drop it on the bar above the grid to group the rows by it. Trade stays where it is (fixedPlace), Desk keeps its pin (fixedPin). Alt+Shift+Left or Right moves the focused cell's column, Alt+Shift+Home and End pin it, Alt+Shift+Down unpins it. Shift+click a second heading to see the sort order numbers.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-headings&tab=examples).
 
@@ -216,7 +216,7 @@ grid.options = {
   columns, rows,
   headingDrag: true,                               // loads drishti-grid-headings on first use
   groupWell: true,                                 // the bar above the grid
-  // a column: { field: 'id', lockPosition: true }, { field: 'desk', lockPinned: true }, { field: 'note', movable: false }
+  // a column: { field: 'id', fixedPlace: true }, { field: 'desk', fixedPin: true }, { field: 'note', movable: false }
 };
 ```
 
@@ -233,17 +233,17 @@ grid.options = {
   columns, rows,
   headingDrag: true,                               // loads drishti-grid-headings on first use
   groupWell: true,                                 // the bar above the grid
-  // a column: { field: 'id', lockPosition: true }, { field: 'desk', lockPinned: true }, { field: 'note', movable: false }
+  // a column: { field: 'id', fixedPlace: true }, { field: 'desk', fixedPin: true }, { field: 'note', movable: false }
 };
 ```
 
-## Step 7: Side bar, status panels, menus, overlays, tooltips and notes
+## Step 7: Side panel, status items, menus, overlays, tooltips and notes
 
-The tabs at the right edge open Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (each active filter in words) and a host pane. Under the grid are status panels. Drag a row by its grip to put it elsewhere (Ctrl+Alt+Up and Down move the focused row). Hover Qty over 150 for its tooltip; right-click a cell for the host's item and "Add a note" (a corner mark shows a note); the column menu has a submenu of the host's own items.
+The tabs at the right edge open Columns (search, show or hide, pin, Size to fit, Autosize all), Filters (each active filter in words) and a host pane. Under the grid are status items. Drag a row by its grip to put it elsewhere (Ctrl+Alt+Up and Down move the focused row). Hover Qty over 150 for its tooltip; right-click a cell for the host's item and "Add a note" (a corner mark shows a note); the column menu has a submenu of the host's own items.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples).
 
-### With the side bar
+### With the side panel
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=0).
 
@@ -254,8 +254,8 @@ const grid = document.createElement('drishti-grid');
 document.body.appendChild(grid);
 grid.options = {
   columns, rows,
-  sideBar: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use
-  statusPanels: ['rows', 'selected', 'filtered'],
+  sidePanel: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use
+  statusItems: ['rows', 'selected', 'filtered'],
   cellNotes: true,
   rowDrag: true,                                   // a grip on each row: reorder, between grids, a drop zone
   menuItems: { column: [{ label: 'More', items: [{ label: 'Do it', run: (ctx) => {} }] }] },
@@ -265,7 +265,7 @@ grid.options = {
 
 ### Without it
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=1). It differs from the first by `sideBar` = `"off"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=grid-chrome&tab=examples&ex=1). It differs from the first by `sidePanel` = `"off"`.
 
 ```js
 import { defineGridElement } from '/elements/drishti-grid-view/src/drishti_index.js';   // defines <drishti-grid> (called once)
@@ -274,8 +274,8 @@ const grid = document.createElement('drishti-grid');
 document.body.appendChild(grid);
 grid.options = {
   columns, rows,
-  sideBar: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use
-  statusPanels: ['rows', 'selected', 'filtered'],
+  sidePanel: true,                                   // Columns, Filters and the host's panes; loads drishti-grid-chrome on first use
+  statusItems: ['rows', 'selected', 'filtered'],
   cellNotes: true,
   rowDrag: true,                                   // a grip on each row: reorder, between grids, a drop zone
   menuItems: { column: [{ label: 'More', items: [{ label: 'Do it', run: (ctx) => {} }] }] },

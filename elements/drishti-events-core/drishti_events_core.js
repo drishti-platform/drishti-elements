@@ -398,7 +398,7 @@
     }
     class GridSink {
       constructor(target, o) {
-        if (!target || typeof target.applyTransactionAsync !== 'function') { throw new EventError('grid.invalid', 'a grid sink needs a target with applyTransactionAsync (a drishti-grid Grid)'); }
+        if (!target || typeof target.queueChanges !== 'function') { throw new EventError('grid.invalid', 'a grid sink needs a target with queueChanges (a drishti-grid Grid)'); }
         this.target = target;
         this.o = Object.assign({ getRowId: (r) => String(r.id), maxInFlight: 1, highWater: 10000 }, o);
         this.pending = new Pending((r) => String(this.o.getRowId(r)));
@@ -439,7 +439,7 @@
           const tx = this.pending.take(), rows = tx.add.length + tx.update.length + tx.remove.length;
           this.inFlight++;
           this.stats.batches++;
-          Promise.resolve(this.target.applyTransactionAsync(tx)).then(() => {
+          Promise.resolve(this.target.queueChanges(tx)).then(() => {
             this.inFlight--;
             this.stats.applied += rows;
             this.stats.behind = this.pending.size > this.o.highWater;

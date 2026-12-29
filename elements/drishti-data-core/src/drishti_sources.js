@@ -42,7 +42,7 @@ import { runQuery, queryable } from './drishti_query.js';
  * @property {string} [quickFilter]
  * @property {string[]} [rowGroupCols]
  * @property {string[]} [groupKeys]
- * @property {Array<{colId: string, aggFunc: string}>} [valueCols]
+ * @property {Array<{colId: string, agg: string}>} [valueCols] the figures of a group (`agg`; the earlier key `aggFunc` is sent beside it until 6.0.0)
  * @property {AbortSignal} [signal]
  */
 
@@ -101,7 +101,7 @@ export function memorySource(rows, o) {
             const key = isBlank(r[g]) ? '' : String(r[g]);
             const e = m.get(key) || { [g]: r[g], childCount: 0 };
             e.childCount++;
-            req.valueCols.forEach((v) => { if (v.aggFunc === 'sum' || !v.aggFunc) { e[v.colId] = (e[v.colId] || 0) + (typeof r[v.colId] === 'number' ? r[v.colId] : 0); } });
+            req.valueCols.forEach((v) => { const a = v.agg || v.aggFunc; if (a === 'sum' || !a) { e[v.colId] = (e[v.colId] || 0) + (typeof r[v.colId] === 'number' ? r[v.colId] : 0); } });
             m.set(key, e);
           });
           list = Array.from(m.values());

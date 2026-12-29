@@ -12,8 +12,9 @@
     "elements/drishti-visual/drishti_bullet-forced.css"
   ],
   "budget": {
-    "js": 22000
+    "js": 22000, "min": 15000
   },
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "indexOrder": 0,
   "since": "3.7.0"

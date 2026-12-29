@@ -68,3 +68,7 @@ elements/drishti-views/src/drishti_threads-view.js  # 5.1.0: fixed labels said t
 elements/drishti-views/src/drishti_views-drawn.js  # 5.1.0: fixed labels said through the words hook (tx)
 elements/drishti-views/src/drishti_views-inert-text.js  # 5.1.0: fixed labels said through the words hook (tx)
 elements/drishti-views/src/drishti_views-inert.js  # 5.1.0: fixed labels said through the words hook (tx)
+elements/drishti-grid/src/drishti_grid-rules.js  # 5.1.0: fixed labels said through the words hook (tg)
+elements/drishti-grid/src/drishti_grid-views.js  # 5.1.0: fixed labels said through the words hook (tg)
+elements/drishti-grid/src/drishti_live-edit.js  # 5.1.0: fixed labels said through the words hook (tg)
+elements/drishti-grid/src/drishti_live-panel.js  # 5.1.0: fixed labels said through the words hook (tg)

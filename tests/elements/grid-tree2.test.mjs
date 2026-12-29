@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* Grid parity E29: tree data II on the client model. Rows that name their parent (no path), the label of a node, a filter that keeps what is below a hit,
-   and figures that roll up the rows of a node and everything below it. (Lazy children are the server model's: isServerSideGroup.) */
+   and figures that roll up the rows of a node and everything below it. (Lazy children are the server model's: hasChildren.) */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
@@ -28,8 +28,8 @@ const rows = () => [
   { id: 'fwd', parent: 'fx', name: 'Fwd', qty: 40 },
   { id: 'orphan', parent: 'gone', name: 'Orphan', qty: 7 }
 ];
-const mk = (o) => G.createGridModel(Object.assign({ columns: [{ field: 'name' }, { field: 'qty', type: 'number', aggFunc: 'sum' }], rows: rows(), getRowId: (r) => r.id, treeData: true,
-  parentIdField: 'parent', treeLabelField: 'name', groupDefaultExpanded: -1 }, o || {}));
+const mk = (o) => G.createGridModel(Object.assign({ columns: [{ field: 'name' }, { field: 'qty', type: 'number', agg: 'sum' }], rows: rows(), getRowId: (r) => r.id, treeData: true,
+  parentIdField: 'parent', treeLabelField: 'name', openLevels: -1 }, o || {}));
 const names = (g) => { const o = []; for (let i = 0; i < g.rowCount(); i++) { const r = g.rowAt(i); o.push('-'.repeat(r.depth) + (r.treeKey || '?')); } return o; };
 
 test('rows that name their parent make the tree (a missing parent: a top row), labelled by a field', () => {

@@ -2,6 +2,7 @@
   "name": "drishti-inputs-filters",
   "title": "The filter bar, the query builder and the what-if controls",
   "summary": "The filter bar, the query builder and the what-if controls",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "requires": [
     "drishti-kernel",
@@ -17,7 +18,7 @@
     "drishti-filter-bar"
   ],
   "budget": {
-    "js": 29000
+    "js": 29000, "min": 20000
   },
   "indexOrder": 1,
   "since": "3.7.0"

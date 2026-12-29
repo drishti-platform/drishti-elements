@@ -227,7 +227,7 @@ export class LiveSetGrid {
     this.stats.batches++;
     this.stats.upserts += tx.add.length + tx.update.length;
     this.stats.stale += tx.stale;
-    if (tx.add.length || tx.update.length || tx.remove.length) { this.grid.applyTransactionAsync(tx); }
+    if (tx.add.length || tx.update.length || tx.remove.length) { this.grid.queueChanges(tx); }
     tx.update.concat(tx.add).forEach((r) => { if (this.panel && this.panel.key === r[ROW_KEY]) { this.panel.update(r); } });
     tx.remove.forEach((id) => { if (this.panel && this.panel.key === id) { this.panel.update(Object.assign({}, this.panel.row, { [ROW_VERSION]: -2 })); } });
     this.setState('live');
@@ -247,7 +247,7 @@ export class LiveSetGrid {
       Object.assign(held, c.fields);
       update.push(held);
     });
-    if (update.length) { this.grid.applyTransactionAsync({ add: [], update: update, remove: [] }); }
+    if (update.length) { this.grid.queueChanges({ add: [], update: update, remove: [] }); }
     update.forEach((r) => { if (this.panel && this.panel.key === r[ROW_KEY]) { this.panel.update(r); } });
     return update.length;
   }

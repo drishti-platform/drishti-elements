@@ -454,13 +454,19 @@
       if (/^\s*(?:-\s+)*[^\s#][^:#]*:\s*([|>][-+0-9]*)?\s*$/.test(before) && !/[{[]/.test(before)) { n += 2; }
       return n;
     }
+    function styled(doc) {
+      const l = doc && doc.querySelector ? doc.querySelector('link[href*="vendor/codemirror/codemirror.css"]') : null;
+      if (!l || !l.addEventListener) { return Promise.resolve(); }
+      try { if (l.sheet && l.sheet.cssRules.length) { return Promise.resolve(); } } catch (e) { /* not loaded yet */ }
+      return new Promise((resolve) => { l.addEventListener('load', () => resolve(), { once: true }); l.addEventListener('error', () => resolve(), { once: true }); });
+    }
     function ensureCodeMirror(given) {
       const root = typeof window !== 'undefined' ? window : globalThis;
       if (given) { defineModes(given); return Promise.resolve(given); }
       if (root.CodeMirror) { defineModes(root.CodeMirror); return Promise.resolve(root.CodeMirror); }
       if (!cmReady) {
         loadStyle(staticUrl('vendor/codemirror/codemirror.css'));
-        cmReady = loadScript(staticUrl('vendor/codemirror/codemirror.js')).then(() => { defineModes(root.CodeMirror); return root.CodeMirror; }, (e) => { cmReady = null; throw e; });
+        cmReady = Promise.all([loadScript(staticUrl('vendor/codemirror/codemirror.js')), styled(root.document)]).then(() => { defineModes(root.CodeMirror); return root.CodeMirror; }, (e) => { cmReady = null; throw e; });
       }
       return cmReady;
     }

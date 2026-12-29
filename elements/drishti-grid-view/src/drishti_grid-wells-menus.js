@@ -82,12 +82,12 @@ export function valueMenu(wv, anchor, index) {
     } else {
       out.push({ heading: tg('Summarize ') + header + ' by' });
       w.funcsFor(cur.colId).forEach((f) => {
-        const on = cur.aggFunc === f.name;
+        const on = cur.agg === f.name;
         const label = on && cur.args && cur.args.length ? funcLabel(f.name).replace('…', '') + ' (' + (FUNC_ARGS[f.name].kind === 'field' ? 'by ' + wv.header(String(cur.args[0])) : cur.args.join(', ')) + ')' : f.label;
         out.push({ id: 'agg:' + f.name, label: label + (f.server && !FUNC_ARGS[f.name] && v.o.clientAggregation !== false && !v.o.serverPivot ? ' (server)' : ''), checked: on, disabled: f.disabled, why: f.why, showWhy: true });
       });
       if (out.length === 1) { out.push({ note: header + ' is its own measure (' + w.measureOf(cur) + '): Custom ƒ… writes another' }); }
-      if (v.o.customFormulas !== false) { out.push({ id: 'custom', label: funcLabel('custom'), checked: cur.aggFunc === 'custom' }); }
+      if (v.o.customFormulas !== false) { out.push({ id: 'custom', label: funcLabel('custom'), checked: cur.agg === 'custom' }); }
       (v.o.customFunctions || []).forEach((f) => out.push({ id: 'fn:' + f.name, label: 'ƒ ' + (f.label || f.name), checked: !!cur.formula && cur.formula.indexOf(f.name + '(') === 0 }));
     }
     const forms = v.model.showAs || [];
@@ -124,8 +124,8 @@ function valueAction(wv, anchor, index, id, value) {
   if (id.indexOf('show:') === 0) { w.setShowAs(index, id.slice(5) || null); v.wellsChanged(header + (id.length > 5 ? ' shown as ' + id.slice(5) : ' as its figure')); return; }
   if (id.indexOf('opt:') === 0) { if (wv.opts && wv.opts.run) { wv.opts.run(id.slice(4), c, val); } return; }
   if (id === 'again') {
-    const other = w.funcsFor(val.colId).filter((f) => !f.disabled && !FUNC_ARGS[f.name] && f.name !== val.aggFunc)[0];
-    w.drop(val.colId, 'values', index + 1, { aggFunc: other ? other.name : val.aggFunc });
+    const other = w.funcsFor(val.colId).filter((f) => !f.disabled && !FUNC_ARGS[f.name] && f.name !== val.agg)[0];
+    w.drop(val.colId, 'values', index + 1, { agg: other ? other.name : val.agg });
     v.wellsChanged('Another value of ' + header);
     return;
   }
@@ -139,11 +139,11 @@ function argsMenu(wv, anchor, index, fn) {
   const items = () => {
     if (a.kind === 'field') {
       const out = [{ heading: funcLabel(fn).replace('…', '') + ' of ' + header + ': the weight' }];
-      w.columns.fields('').filter((f) => f.type === 'number' && !f.measure && f.id !== val.colId).forEach((f) => out.push({ id: 'arg:' + f.id, label: f.header, checked: fn === val.aggFunc && val.args && val.args[0] === f.id }));
+      w.columns.fields('').filter((f) => f.type === 'number' && !f.measure && f.id !== val.colId).forEach((f) => out.push({ id: 'arg:' + f.id, label: f.header, checked: fn === val.agg && val.args && val.args[0] === f.id }));
       if (out.length === 1) { out.push({ note: 'No other number field to weigh by' }); }
       return out;
     }
-    const q = fn === val.aggFunc && val.args ? val.args[0] : a.default;
+    const q = fn === val.agg && val.args ? val.args[0] : a.default;
     return [{ heading: funcLabel(fn).replace('…', '') + ' of ' + header }].concat([0.5, 0.9, 0.95, 0.99].map((x) => ({ id: 'arg:' + x, label: 'p' + Math.round(x * 100) + (x === 0.5 ? ' (the median)' : ''), checked: +q === x })),
       [{ id: 'arg-typed', label: a.label, input: { placeholder: String(a.default), value: String(q) } }]);
   };

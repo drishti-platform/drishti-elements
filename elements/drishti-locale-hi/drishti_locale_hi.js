@@ -305,10 +305,10 @@
       'grid:Series': 'शृंखला',
       'grid:Share with': 'इनके साथ साझा करें',
       'grid:Shared': 'साझा',
-      'grid:Side bar': 'साइड पट्टी',
+      'grid:Side panel': 'साइड फलक',
       'grid:Sort order ': 'क्रम ',
       'grid:Status': 'स्थिति',
-      'grid:Status panels': 'स्थिति पैनल',
+      'grid:Status items': 'स्थिति मदें',
       'grid:Stop grouping by ': 'इसके अनुसार समूह बनाना बंद करें: ',
       'grid:The Fields and Build panes (\\)': 'फ़ील्ड और निर्माण फलक (\\)',
       'grid:The details could not be loaded.': 'विवरण लोड नहीं हो सका।',
@@ -1182,7 +1182,18 @@
       'ui:Not a time: write 14:05, 1405 or 2pm': 'समय नहीं है: 14:05, 1405 या 2pm लिखें',
       'ui:Say why: it is kept with the decision': 'कारण बताएँ: यह निर्णय के साथ रखा जाता है',
       'ui:A date is required': 'तारीख़ ज़रूरी है',
-      'ui:A time is required': 'समय ज़रूरी है'
+      'ui:A time is required': 'समय ज़रूरी है',
+      'linked.quality.held': 'रोका गया',
+      'linked.quality.oneFailed': '1 जाँच विफल',
+      'linked.quality.nFailed': '{n} जाँचें विफल',
+      'linked.quality.counts': '{fail} विफल, {warn} चेतावनी, {notRun} नहीं चलीं',
+      'linked.quality.placed': '{who} ने रखा, {when}',
+      'linked.quality.someone': 'किसी',
+      'linked.quality.unknownTime': 'समय नहीं दिया गया',
+      'linked.quality.noReason': 'कोई कारण नहीं दिया गया',
+      'linked.quality.openIssues': 'खुले मुद्दे',
+      'linked.quality.page': 'डेटा गुणवत्ता',
+      'grid.quality.column': 'इस स्तंभ की जाँचें विफल',
     });
     return { HI_UI };
   })();

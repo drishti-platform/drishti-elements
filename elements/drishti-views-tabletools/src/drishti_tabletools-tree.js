@@ -57,7 +57,7 @@ export function readTree(panel, ctx) {
  * @param {HTMLElement} body the panel body
  * @param {Object} panel a table PanelView
  * @param {Object} ctx the painter's context
- * @returns {Promise<{update(panel): void, dispose(): void}>} settled when the first drawing is done
+ * @returns {Promise<{update: function(Object): void, dispose: function(): void}>} settled when the first drawing is done
  */
 export function treeTable(body, panel, ctx) {
   const box = h(ctx.doc, 'div', { cls: 'dv-tree-table' });

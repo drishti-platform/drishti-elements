@@ -51,7 +51,7 @@ const COLS = [{ field: 'DESK', header: 'Desk' }, { field: 'CCY', header: 'Curren
 
 test('columns: defaults, pinned order, layout edges, the field list searched, state kept and given back', () => {
   const c = new G.ColumnModel(COLS);
-  assert.equal(c.get('NOTIONAL').aggFunc, 'sum');
+  assert.equal(c.get('NOTIONAL').agg, 'sum');
   assert.equal(c.get('VAR').additive, false);
   c.pin('PNL', 'left');
   assert.equal(c.visible()[0].id, 'PNL');

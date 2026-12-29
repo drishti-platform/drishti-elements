@@ -25,17 +25,17 @@ import { fieldGroups } from '../../elements/drishti-grid-view/src/drishti_grid-f
 
 const ALL = ['sum', 'count', 'count_distinct', 'avg', 'wavg', 'min', 'max', 'median', 'percentile', 'var_samp', 'stddev_samp'];
 const COLS = [
-  { field: 'MGMT.DIVISION', header: 'MGMT › division', enableRowGroup: true, enablePivot: true, enableValue: false, funcs: [], listHidden: true },
-  { field: 'MGMT.DESK', header: 'MGMT › desk', enableRowGroup: true, enablePivot: true, enableValue: false, funcs: [], listHidden: true },
-  { field: 'MGMT.BOOK', header: 'MGMT › book', enableRowGroup: true, enablePivot: true, enableValue: false, funcs: [], listHidden: true },
-  { field: 'DESK', header: 'desk', enableRowGroup: true, enablePivot: true, funcs: ['count', 'count_distinct'], listHidden: true },
-  { field: 'CURRENCY', header: 'currency', enableRowGroup: true, enablePivot: true, enableValue: true, funcs: ['count', 'count_distinct'] },
-  { field: 'RISK_CLASS', header: 'Risk class', enableRowGroup: true, enablePivot: true, funcs: ['count', 'count_distinct'] },
-  { field: 'PV', header: 'PV', type: 'number', funcs: ALL, unit: 'money', enableRowGroup: true, enablePivot: true },
-  { field: 'NOTIONAL', header: 'Notional', type: 'number', funcs: ALL, unit: 'money', enableRowGroup: true, enablePivot: true },
-  { field: 'RATE', header: 'Rate', type: 'number', funcs: ALL.filter((f) => f !== 'sum'), unit: 'rate', enableRowGroup: true, enablePivot: true },
-  { id: 'm:var', field: 'var', header: 'VaR', type: 'number', measure: 'var()', additive: false, enableRowGroup: false, enablePivot: false, role: 'measure', folder: 'VaR', perCell: true },
-  { id: 'm:comp_var', field: 'comp_var', header: 'Comp VaR', type: 'number', measure: 'comp_var()', additive: false, enableRowGroup: false, enablePivot: false, role: 'measure', folder: 'Contribution', perCell: true }];
+  { field: 'MGMT.DIVISION', header: 'MGMT › division', canGroup: true, canPivot: true, canAggregate: false, funcs: [], listHidden: true },
+  { field: 'MGMT.DESK', header: 'MGMT › desk', canGroup: true, canPivot: true, canAggregate: false, funcs: [], listHidden: true },
+  { field: 'MGMT.BOOK', header: 'MGMT › book', canGroup: true, canPivot: true, canAggregate: false, funcs: [], listHidden: true },
+  { field: 'DESK', header: 'desk', canGroup: true, canPivot: true, funcs: ['count', 'count_distinct'], listHidden: true },
+  { field: 'CURRENCY', header: 'currency', canGroup: true, canPivot: true, canAggregate: true, funcs: ['count', 'count_distinct'] },
+  { field: 'RISK_CLASS', header: 'Risk class', canGroup: true, canPivot: true, funcs: ['count', 'count_distinct'] },
+  { field: 'PV', header: 'PV', type: 'number', funcs: ALL, unit: 'money', canGroup: true, canPivot: true },
+  { field: 'NOTIONAL', header: 'Notional', type: 'number', funcs: ALL, unit: 'money', canGroup: true, canPivot: true },
+  { field: 'RATE', header: 'Rate', type: 'number', funcs: ALL.filter((f) => f !== 'sum'), unit: 'rate', canGroup: true, canPivot: true },
+  { id: 'm:var', field: 'var', header: 'VaR', type: 'number', measure: 'var()', additive: false, canGroup: false, canPivot: false, role: 'measure', folder: 'VaR', perCell: true },
+  { id: 'm:comp_var', field: 'comp_var', header: 'Comp VaR', type: 'number', measure: 'comp_var()', additive: false, canGroup: false, canPivot: false, role: 'measure', folder: 'Contribution', perCell: true }];
 const HIER = [{ id: 'MGMT', title: 'Management', levels: [{ field: 'MGMT.DIVISION', label: 'Division' }, { field: 'MGMT.DESK', label: 'Desk' }, { field: 'MGMT.BOOK', label: 'Book' }] }];
 
 function model() { return new G.GridModel({ columns: COLS, rows: [], clientAggregation: false, serverPivot: () => Promise.resolve({}), hierarchies: HIER }); }
@@ -79,7 +79,7 @@ test('the functions valid for a field: a rate is never summed, a text is counted
   assert.deepEqual(ccy.filter((f) => !f.disabled).map((f) => f.label), ['Count', 'Distinct count']);
   assert.match(ccy.find((f) => f.name === 'sum').why, /not a number/);
   assert.deepEqual(w.funcsFor('m:var'), []);
-  w.setState({ rows: ['CURRENCY'], columns: [], values: [{ colId: 'm:var', as: 'VaR' }, { colId: 'RATE', aggFunc: 'avg' }], filters: [] });
+  w.setState({ rows: ['CURRENCY'], columns: [], values: [{ colId: 'm:var', as: 'VaR' }, { colId: 'RATE', agg: 'avg' }], filters: [] });
   assert.match(w.setAggregation(0, 'sum').why, /computed per cell/);
   assert.match(w.setAggregation(1, 'sum').why, /never summed/);
   assert.equal(w.toView().values[1].measure, 'avg(RATE)');
@@ -88,8 +88,8 @@ test('the functions valid for a field: a rate is never summed, a text is counted
 
 test('a function with an argument, a custom formula, show-as and several values of one field', () => {
   const w = model().wells;
-  w.setState({ rows: ['CURRENCY'], columns: [], values: [{ colId: 'PV', aggFunc: 'sum' }], filters: [] });
-  w.drop('PV', 'values', undefined, { aggFunc: 'count' });                  // Sum of PV and Count of PV side by side
+  w.setState({ rows: ['CURRENCY'], columns: [], values: [{ colId: 'PV', agg: 'sum' }], filters: [] });
+  w.drop('PV', 'values', undefined, { agg: 'count' });                  // Sum of PV and Count of PV side by side
   assert.equal(w.setAggregation(0, 'wavg').ok, false);                       // a weight is needed
   assert.equal(w.setAggregation(0, 'wavg', ['NOTIONAL']).ok, true);
   assert.equal(w.setAggregation(1, 'percentile', [1.5]).ok, false);

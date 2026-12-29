@@ -13,8 +13,9 @@
     "drishti_pivot-worker.js"
   ],
   "budget": {
-    "js": 22000
+    "js": 22000, "min": 13000
   },
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "indexOrder": 3,
   "provides": {

@@ -28,6 +28,7 @@ import { resultColumns, cellValue } from './drishti_pivot-answer.js';
 import { GridLive } from './drishti_grid-live.js';
 import { GridEditing } from './drishti_grid-edit.js';
 import { GridModelBase, LAYOUTS, DENSITIES } from './drishti_grid-model-base.js';
+import { renamedOptions, renamedColumn, renamedEvent, renamedMethod } from './drishti_renamed.js';
 import { parseAdvanced, formatAdvanced, compileAdvanced } from './drishti_advanced-filter.js';
 import { rowModelFor } from './drishti_row-model.js';
 import { rowHeightOf, themeStyle } from './drishti_grid-look.js';
@@ -44,7 +45,9 @@ import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
  * @property {('comfortable'|'compact'|'terminal')} [density='compact']
  * @property {number} [rowHeight] a row height of any size, 16 to 160 px, in place of the density's
  * @property {Object<string, (string|number)>} [theme] this grid's theme parameters (spacing, headSpacing, fontSize, rowLine, columnLine, stripe, hover, headBackground, accent): each sets one CSS custom property on this grid only; changed with setTheme, no reload
- * @property {Object<string, (Function|Object|Array)>} [rowClassRules] a class name to the rule that puts it on a leaf row: a function of the row and its place (a cell rule: of the value and the row), or data ({field, op, value}, a list for all, {any: [...]}, {not: rule}); a column's cellClassRules does the same for its cells
+ * @property {Array<{when: (Function|Object|Array), class: string}>} [rowRules] classes a leaf row takes when its rule holds, in order: `when` is
+ *   a function of the row and its place, or a data rule ({field, op, value}, a list for all, {any: [...]}, {not: rule}); a column's cellRules
+ *   does the same for its cells
  * @property {function({view: Object}, AbortSignal, Object[]): Promise<Object>} [serverPivot] asks a server pivot (the body of the host's pivot query; the third argument: the rows in the page, for an inline pivot); needed for a pivot of server-side rows, for the non-additive
  *   totals of a local pivot, and for every pivot when clientAggregation is false
  * @property {boolean} [clientAggregation=true] false: the browser computes no figure (a server's policy): group
@@ -76,25 +79,25 @@ import { filterTopic } from '../../drishti-kernel/src/drishti_index.js';
  *   a host's marks on a cell, given its context (cellContext with value and text): classes (a comment, a change since a date), a hover
  *   note, colours (color, background-color, font-weight, font-style: a conditional format), a node before the figure (an icon), a node
  *   in its place (a link holding the same text), and a node or words after it (a sparkline, a delta); it shows, it never changes a figure
- * @property {boolean} [treeData=false] the rows make a tree by their paths (getDataPath): nodes open and close, a node no row names carries
+ * @property {boolean} [treeData=false] the rows make a tree by their paths (getTreePath): nodes open and close, a node no row names carries
  *   its figures as a group (the server's when clientAggregation is false); the first shown column holds the node's key. With a
- *   datasource, the server answers the tree a level at a time (isServerSideGroup, getServerSideGroupKey)
- * @property {function(Object): string[]} [getDataPath] a row's path from the top (tree data)
+ *   datasource, the server answers the tree a level at a time (hasChildren, getTreeKey)
+ * @property {function(Object): string[]} [getTreePath] tree data: the keys from the top of the tree down to the row, as a list
  * @property {(function(Object): *)|string} [getParentId] tree data: rows that name their parent (the parent's row id; none for a top row) instead of a path: a function of the row, or `parentIdField` the field
  * @property {(function(Object): string)|string} [getTreeLabel] tree data with getParentId: the words the tree column shows for a node (default: its id); `treeLabelField` the field
  * @property {('ancestors'|'descendants')} [treeFilterMode='ancestors'] tree data: a row that passes the filters keeps the nodes above it; 'descendants' keeps what is below it as well
  * @property {boolean} [treeRollup=false] tree data: a node that has a row and children shows the figures of its own row and everything below it (default: its own row's)
- * @property {function(Object): boolean} [isServerSideGroup] tree data on server-side rows (treeData with a datasource): whether a row
- *   the server sent is a node that opens; opening it asks the server for its level with groupKeys = the node's path
- * @property {function(Object): string} [getServerSideGroupKey] tree data on server-side rows: a row's key at its level (the tree column
- *   shows it; a node's path is its ancestors' keys and this one)
- * @property {number} [groupDefaultExpanded=0] groups and tree nodes open down to this level (-1: all)
+ * @property {function(Object): boolean} [hasChildren] tree data read from a datasource: true when a row the server sent has rows under it; the
+ *   tree column shows it as a node, and opening it asks the datasource for the next level (groupKeys: the node's path)
+ * @property {function(Object): string} [getTreeKey] tree data read from a datasource: the row's own key at its level, shown in the tree
+ *   column; a node's path is the keys of the nodes above it followed by this one
+ * @property {number} [openLevels=0] how many levels of groups and tree nodes start open (0: none; -1: every level)
  */
 
 /** @private E12: the row-number column (option rowNumbers): pinned left, the view position of each row, a handle that selects the row's cells */
 function rowNumberColumn() {
   return { id: '__rownum', field: '__rownum', header: '#', rowNumber: true, system: true, pinned: 'left', width: 48, minWidth: 36, sortable: false, filterable: false,
-    resizable: false, enableRowGroup: false, enablePivot: false, enableValue: false, aggFunc: null, additive: false, type: 'text' };
+    resizable: false, canGroup: false, canPivot: false, canAggregate: false, agg: null, additive: false, type: 'text' };
 }
 
 /**
@@ -105,9 +108,12 @@ export class GridModel extends GridModelBase {
   constructor(o) {
     super();
     if (!o || !o.columns) { throw new Error('a grid needs columns'); }
+    o = renamedOptions(o);                                                 // earlier spellings (5.0.0) moved to their new names
+    if (o.columns.some((c) => renamedColumn(c) !== c)) { o = Object.assign({}, o, { columns: o.columns.map(renamedColumn) }); }
     this.o = o;
     /** @type {EventBus} changed {what}: rows, columns, selection, focus, pivot, state; pivotError {error} */
     this.events = new EventBus();
+    ['on', 'once', 'off'].forEach((k) => { const f = this.events[k].bind(this.events); this.events[k] = (name, fn) => f(renamedEvent(name), fn); });   // an event's earlier name
     this.columns = new ColumnModel(o.rowNumbers ? [rowNumberColumn()].concat(o.columns) : o.columns);
     if (Array.isArray(o.columnGroupsClosed)) { this.columns.setClosedGroups(o.columnGroupsClosed); }
     this.layout = LAYOUTS.indexOf(o.layout) >= 0 ? o.layout : 'wells';
@@ -147,7 +153,7 @@ export class GridModel extends GridModelBase {
     this.rowModel.events.on('rowsChanged', (p) => { this.viewport.setRowCount(this.rowCount()); this.events.emit('changed', { what: 'rows', reason: p.reason }); });
     this.rowModel.events.on('blockLoaded', (p) => this.live.emit('blockLoaded', p));
     this.rowModel.events.on('loadFailed', (p) => this.live.emit('blockFailed', p));
-    const colEvent = { order: 'columnMoved', width: 'columnResized', pinned: 'columnPinned', visible: 'columnVisible' };
+    const colEvent = { order: 'columnMoved', width: 'columnResized', pinned: 'columnPinned', visible: 'columnVisibilityChanged' };
     this.columns.events.on('changed', (p) => {
       if (p.what === 'columns' && !this.formulaAsk && this.wantsFormulas()) { this.askFormulas(); }
       this.events.emit('changed', { what: 'columns' });
@@ -418,7 +424,7 @@ export class GridModel extends GridModelBase {
    */
   setRowGroups(colIds) {
     colIds = this.allowed('group', colIds || [], (id) => id);
-    if (this.serverSide) { this.rowModel.setGrouping({ rowGroupCols: colIds, valueCols: this.columns.all().filter((c) => c.enableValue).map((c) => ({ colId: c.id, aggFunc: c.aggFunc })) }); }
+    if (this.serverSide) { this.rowModel.setGrouping({ rowGroupCols: colIds, valueCols: this.columns.all().filter((c) => c.canAggregate).map((c) => ({ colId: c.id, agg: c.agg, aggFunc: c.agg })) }); }   // the datasource request keeps its own key
     else {
       this.rowModel.setGroupBy(colIds);
       const want = this.rowModel.serverGroupColumns();
@@ -710,21 +716,38 @@ export class GridModel extends GridModelBase {
   }
 
   /**
-   * Adds, updates and removes rows by id now (rows in the page); rowDataUpdated tells what changed.
+   * Adds, changes and removes rows by id at once (rows held in the page); the rowsChanged event says what changed, cell by cell.
+   * @param {{add: Object[], update: Object[], remove: string[]}} changes
+   * @returns {{added: number, updated: number, removed: number, changes: Array}}
+   */
+  applyChanges(changes) { return this.live.apply(changes); }
+
+  /**
+   * Gathers changes with the others of the next few milliseconds and applies them together: a live feed's thousands of updates a second
+   * become one refresh.
+   * @param {{add: Object[], update: Object[], remove: string[]}} changes
+   * @returns {Promise<Object>} what the batch changed
+   */
+  queueChanges(changes) { return this.live.applyAsync(changes); }
+
+  /**
+   * The earlier spelling of applyChanges (until 6.0.0).
+   * @deprecated use applyChanges
    * @param {{add: Object[], update: Object[], remove: string[]}} tx
    * @returns {{added: number, updated: number, removed: number, changes: Array}}
    */
-  applyTransaction(tx) { return this.live.apply(tx); }
+  applyTransaction(tx) { return this[renamedMethod('applyTransaction')](tx); }
 
   /**
-   * Queues a transaction with the others of the next few milliseconds (a live feed's thousands of updates a second, one refresh).
+   * The earlier spelling of queueChanges (until 6.0.0).
+   * @deprecated use queueChanges
    * @param {{add: Object[], update: Object[], remove: string[]}} tx
-   * @returns {Promise<Object>} the batch's result
+   * @returns {Promise<Object>}
    */
-  applyTransactionAsync(tx) { return this.live.applyAsync(tx); }
+  applyTransactionAsync(tx) { return this[renamedMethod('applyTransactionAsync')](tx); }
 
   /**
-   * Applies the queued transactions now.
+   * Applies the gathered changes now.
    * @returns {?Object}
    */
   flushTransactions() { return this.live.flush(); }

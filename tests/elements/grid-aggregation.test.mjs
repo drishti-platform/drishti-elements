@@ -27,7 +27,7 @@ const rows = [
   { id: 'b1', desk: 'B', px: 100, qty: 5 }, { id: 'b2', desk: 'B', px: 200, qty: 1 },
   { id: 'c1', desk: 'C', px: 1, qty: 1 }
 ];
-const cols = (extra) => [{ field: 'id' }, { field: 'desk' }, Object.assign({ field: 'px', type: 'number', aggFunc: 'median' }, extra || {}), { field: 'qty', type: 'number', aggFunc: 'sum' }];
+const cols = (extra) => [{ field: 'id' }, { field: 'desk' }, Object.assign({ field: 'px', type: 'number', agg: 'median' }, extra || {}), { field: 'qty', type: 'number', agg: 'sum' }];
 const mk = (model, extra, o) => { const g = G.createGridModel(Object.assign({ columns: cols(extra), rows: rows.map((r) => Object.assign({}, r)), getRowId: (r) => r.id, rowModel: model }, o || {})); g.setRowGroups(['desk']); return g; };
 
 test('median and percentiles: by linear ranks, from the members', () => {
@@ -46,10 +46,10 @@ for (const model of ['client', 'columnar']) {
     const g = mk(model, null, null);
     const by = (k) => g.rowModel.groupByKey.get(k).aggregates.px;
     assert.equal(by('A'), 20); assert.equal(by('B'), 150); assert.equal(by('C'), 1);
-    const w = mk(model, { aggFunc: 'wavg', aggWeight: 'qty' });
+    const w = mk(model, { agg: 'wavg', aggWeight: 'qty' });
     const wb = (k) => w.rowModel.groupByKey.get(k).aggregates.px;
     assert.equal(wb('A'), (10 + 20 + 80) / 4); assert.equal(wb('B'), (500 + 200) / 6);
-    const nw = mk(model, { aggFunc: 'wavg' });                                                 // no weight column named: the server's figure
+    const nw = mk(model, { agg: 'wavg' });                                                 // no weight column named: the server's figure
     assert.equal(nw.rowModel.groupByKey.get('A').serverCols.indexOf('px') >= 0, true);
   });
 

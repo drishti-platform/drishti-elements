@@ -2,6 +2,7 @@
   "name": "drishti-views-core",
   "title": "The painter of views: paint and its handle, the title line, the strip, the freshness line and the function keys, the panels' frames and their states, the layout (two columns, named areas, tabs, folds, sections, a sticky area, the divider, the container's narrow and medium forms in the phone order), the cells, the state and the patches, the controls and the forms, the datasets, the frames of the live stream applied by identity in one animation frame, conflated, and a live stream over drishti-events; the <elements-view> element; the registry of panel kinds (the kinds of words and the form are its own)",
   "summary": "The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, <elements-view>, the registry of kinds",
+  "stability": "stable",
   "entry": "src/drishti_index.js",
   "fixtures": {
     "fixtures/fire_cases.json": "tests/support/fire_cases.json"
@@ -21,7 +22,7 @@
     "drishti-inert"
   ],
   "budget": {
-    "js": 214000
+    "js": 214000, "min": 139000
   },
   "indexOrder": 9,
   "uses": [

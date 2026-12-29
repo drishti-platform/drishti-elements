@@ -104,6 +104,17 @@ def test_a_clean_consumer_passes_strict(tmp_path):
     assert run(tmp_path / "nowhere").returncode == 2
 
 
+def test_an_earlier_spelling_of_a_grid_option_is_an_old_option_finding_and_strict_counts_it(tmp_path):
+    write(tmp_path / "app.js", "const g = createGrid(el, { columns: [{ field: 'x', aggFunc: 'max', enableRowGroup: true }], sideBar: true });\n"
+                               "g.applyTransaction({ add: [] });\nrequest.valueCols.map((v) => v.aggFunc);\nconst f = aggFunc('sum');\n")
+    write(tmp_path / "graph.js", "graph.applyTransaction({ add: [] });\n")   # a graph's own method: not the grid's
+    res = migrate.scan(tmp_path)
+    got = sorted((f["file"], f["line"], f["found"]) for f in res["findings"] if f["kind"] == "old-option")
+    assert got == [("app.js", 1, "aggFunc"), ("app.js", 1, "enableRowGroup"), ("app.js", 1, "sideBar"), ("app.js", 2, "applyTransaction")], got
+    assert run(tmp_path, "--strict").returncode == 1
+    assert "| `sideBar` | `sidePanel` |" in subprocess.run([sys.executable, str(TOOL), "--table"], capture_output=True, text=True).stdout
+
+
 @pytest.mark.static
 def test_the_name_table_is_the_manifests_and_the_guide_carries_it():
     tree = migrate.Tree(ROOT / "elements")

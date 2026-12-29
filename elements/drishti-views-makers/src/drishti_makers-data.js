@@ -87,11 +87,11 @@ const withRowModels = (ctx, wanted) => (wanted === 'client' ? Promise.resolve() 
 function pivotOf(d, ds) {
   const p = d.pivot;
   if (!p || typeof p !== 'object') { return null; }
-  let values = list(p.values).filter((m) => m && m.field).map((m) => Object.assign({ colId: m.field, aggFunc: engineAgg(m.agg || 'sum') }, m.label ? { as: m.label } : {}));
+  let values = list(p.values).filter((m) => m && m.field).map((m) => Object.assign({ colId: m.field, agg: engineAgg(m.agg || 'sum') }, m.label ? { as: m.label } : {}));
   if (!values.length) {
     const cols = list(d.columns).map((c) => c && c.field).filter(Boolean), fs = cols.length ? cols : list(ds.fields).map((f) => f.name);
     const num = fs.find((n) => (ds.field(n) || {}).type === 'number');
-    values = num ? [{ colId: num, aggFunc: 'sum' }] : fs.length ? [{ colId: fs[0], aggFunc: 'count' }] : [];
+    values = num ? [{ colId: num, agg: 'sum' }] : fs.length ? [{ colId: fs[0], agg: 'count' }] : [];
     if (!values.length) { return null; }
   }
   return { rows: list(p.rows), columns: list(p.columns), filters: [], values: values };
@@ -119,7 +119,7 @@ const grid = maker('drishti-grid-view', (G, box, panel, ds, ctx) => ds.source().
   return {
     component: g,
     change(c) {
-      if (c.reset) { g.setRows(ds.held); } else { g.applyTransaction({ add: c.add, update: c.update, remove: c.remove }); }
+      if (c.reset) { g.setRows(ds.held); } else { g.applyChanges({ add: c.add, update: c.update, remove: c.remove }); }
       keepSelected(g, ctx, panel, ds);
     },
     destroy() { if (ex) { ex.destroy(); } if (panel.select === 'multi') { ctx.setSelection(panel.id, []); } g.destroy(); }
@@ -216,7 +216,7 @@ const live = maker('drishti-grid-live', (L, box, panel, ds, ctx) => ctx.library(
     if (edit) { if (Array.isArray(p.reset)) { edit.reset(); } else { edit.patched(idsOf(p)); } }     // the table's patch: what was pending is settled
     if (typeof p.total === 'number') { total = p.total; }
     while (held.size > size) { held.delete(Array.from(held.keys())[held.size - 1]); }   // past the window: the bottom rows leave
-    if (moved) { g.setRows(Array.from(held.values())); } else if (update.length) { g.applyTransaction({ update: update }); }   // ticks flash
+    if (moved) { g.setRows(Array.from(held.values())); } else if (update.length) { g.applyChanges({ update: update }); }   // ticks flash
     if (moved && f) { f.window(keysOf(), !!ref.top); }
     if (notices && fresh) { notices.arrived(fresh, scrolled); }
     count();

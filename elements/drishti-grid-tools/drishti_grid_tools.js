@@ -298,7 +298,7 @@
           on('columnMoved', (p) => { const at = m.columns.cols.findIndex((c) => c.id === p.colId); carry(v, (cols) => { if (has(cols, p.colId) && at >= 0 && cols.cols.findIndex((c) => c.id === p.colId) !== at) { cols.move(p.colId, at); } }); });
         }
         if (what.indexOf('pinned') >= 0) { on('columnPinned', (p) => carry(v, (cols) => { if (has(cols, p.colId) && (cols.get(p.colId).pinned || null) !== (p.pinned || null)) { cols.pin(p.colId, p.pinned || null); } })); }
-        if (what.indexOf('visible') >= 0) { on('columnVisible', (p) => carry(v, (cols) => { if (has(cols, p.colId) && !cols.get(p.colId).hidden !== !!p.visible) { cols.setVisible(p.colId, !!p.visible); } })); }
+        if (what.indexOf('visible') >= 0) { on('columnVisibilityChanged', (p) => carry(v, (cols) => { if (has(cols, p.colId) && !cols.get(p.colId).hidden !== !!p.visible) { cols.setVisible(p.colId, !!p.visible); } })); }
         if (opt.scroll !== false && v.body && v.body.scroller) {
           const sc = v.body.scroller, fn = () => {
             if (busy) { return; }

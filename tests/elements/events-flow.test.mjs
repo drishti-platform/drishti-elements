@@ -138,7 +138,7 @@ test('bounded buffers: drop-oldest, drop-newest and error count every drop with 
 test('the grid sink: one batch in the grid at a time, the rest folded by row id; adds, updates and removes fold right; rows replace', async () => {
   const applied = [];
   let release = null;
-  const target = { applyTransactionAsync: (tx) => { applied.push(JSON.parse(JSON.stringify(tx))); return new Promise((r) => { release = r; }); }, setRows: (rows) => applied.push({ rows: rows.length }), dataChanged: (n) => applied.push({ notice: n.purge }) };
+  const target = { queueChanges: (tx) => { applied.push(JSON.parse(JSON.stringify(tx))); return new Promise((r) => { release = r; }); }, setRows: (rows) => applied.push({ rows: rows.length }), dataChanged: (n) => applied.push({ notice: n.purge }) };
   const sink = new E.GridSink(target, { getRowId: (r) => r.id });
   sink.push({ type: 'transaction', update: [{ id: 'A', v: 1 }] });
   assert.equal(applied.length, 1);
@@ -159,7 +159,7 @@ test('the grid sink: one batch in the grid at a time, the rest folded by row id;
   assert.equal(sink.stats.batches, 2);
   sink.push({ type: 'rows', rows: [{ id: 'Z' }] });
   assert.deepEqual(applied[3], { rows: 1 });
-  assert.throws(() => new E.GridSink({}), /applyTransactionAsync/);
+  assert.throws(() => new E.GridSink({}), /queueChanges/);
 });
 
 test('subscription.toGrid into a real grid model: a burst of ticks arrives as the last value of each row, in few batches', async () => {

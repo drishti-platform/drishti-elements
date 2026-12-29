@@ -342,6 +342,6 @@ provide('grid.rowModel', 'server-blocks', {
   title: 'Server-side rows held as frame slices: full or partial level stores, select-all as all-except, transactions, members',
   priority: 20,
   match: (o) => !!o.datasource && (o.frames === true || o.fullBelow !== undefined),
-  create: (o) => new BlockServerRowModel({ datasource: o.datasource, blockSize: o.blockSize, maxBlocks: o.maxBlocks, fullBelow: o.fullBelow, isServerSideGroup: o.isServerSideGroup,
-    getServerSideGroupKey: o.getServerSideGroupKey, treeData: o.treeData, groupDefaultExpanded: o.groupDefaultExpanded, getRowId: o.getRowId })
+  create: (o) => new BlockServerRowModel({ datasource: o.datasource, blockSize: o.blockSize, maxBlocks: o.maxBlocks, fullBelow: o.fullBelow, hasChildren: o.hasChildren,
+    getTreeKey: o.getTreeKey, treeData: o.treeData, openLevels: o.openLevels, getRowId: o.getRowId })
 });

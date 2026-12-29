@@ -30,10 +30,12 @@ the engines from the folder its own bundle was loaded from, so nothing has to be
 drishti-elements-<version>/
   drishti-elements.json        every library (layer, requirements, size, digest) and every file's bytes and SHA-384 integrity hash
   drishti-elements.importmap.json   the standard import map of the libraries' entry modules, for a host that writes its own ES modules
-  LICENSE  README.md  CHANGELOG.md     (the guides under docs/ stay in the repository; the gallery is the tree's live documentation)
+  drishti-elements-<version>.tgz    the same libraries as a package a front-end project installs from the file (below)
+  LICENSE  README.md  CHANGELOG.md  SECURITY.md  docs/POLICY.md   (the guides stay in the repository; the gallery is the tree's live documentation)
   THIRD-PARTY-NOTICES.txt      every vendored library with its version, licence and notice texts, and what was changed in it: ship it with your application
   elements/<library>/src/*.js  ES modules (tree-shakable)
   elements/<library>/drishti_<name>.js   the bundle: a classic script, registers Drishti.elements.<name>
+  elements/<library>/drishti_<name>.min.js (+ .map)   the same, minified, with its source map
   elements/<library>/drishti_<name>.css  the component's sheet
   elements/<library>/drishti-<name>.d.ts TypeScript declarations, generated from the typed JSDoc
   css/        the design tokens (every theme) and the components' shared sheets
@@ -45,6 +47,46 @@ drishti-elements-<version>/
 ```
 
 A two-file pack (below) carries the same `THIRD-PARTY-NOTICES.txt` beside its files.
+
+## Install from the package file
+
+A project built with Vite, webpack or another bundler installs the tarball of the release zip from its path; nothing comes from a registry:
+
+```bash
+npm install ./drishti-elements-<version>.tgz
+```
+
+```js
+import { Grid } from '@drishti/elements/grid-view';          // the ES modules, with TypeScript declarations; also the library's /bundle and /min
+```
+
+The package is `@drishti/elements` with one export per library (`<name>`, `<name>/bundle`, `<name>/min`), and `css/`, `themes/`, `vendor/` and
+`data/` by path (`@drishti/elements/css/drishti_tokens.css`). The style sheets and the vendored engines are not imported by the modules: link the
+sheets, and serve `vendor/` where the loader is told the static root is (`configure({ staticBase })`). The gallery and the build tool are in the
+zip only. The package is marked private: it is not published anywhere.
+
+## Minified files
+
+Every bundle and part has a minified form beside it, `drishti_<name>.min.js`, with a source map naming the readable file next to it. Load it by
+its own script tag, or tell the loader once and everything it fetches afterwards is minified too (a host's own registered libraries load as
+registered):
+
+```html
+<script src="/vendor/drishti/elements/drishti-kernel/drishti_kernel.min.js"></script>
+<script src="/app/start.js"></script>   <!-- Drishti.elements.kernel.configure({ minified: true }); then load(...) -->
+```
+
+`pack --min` puts the minified libraries in `drishti-elements.js` and writes `drishti-elements.js.map`. The vendored engines are shipped as their
+projects built them. The hashes in `drishti-elements.json` cover the minified files and the maps like every other file. The minifier is
+terser, vendored under `tools/vendor/terser` and run by Node, so the same sources make the same bytes on any machine; its version is recorded in
+`drishti-elements.json` (`minifier`, `reproducible`). `DRISHTI_TERSER` (another terser command) is for experiments: such a build records
+`reproducible: false`.
+
+## TypeScript
+
+Each library has `drishti-<name>.d.ts`, generated from its typed comments. They compile under `strict`. `any` appears where a value is open by
+design (a row, a host's own data); the release stops when a type cannot be written. Row types are not generic yet: an option such as
+`getRowId` receives a `Record<string, any>`.
 
 ## A page with a grid
 
@@ -113,6 +155,7 @@ writes `drishti-elements.js` and `drishti-elements.css` with exactly those libra
 | `--maps GROUPS` | copies the map shapes beside the files: the groups `world` (countries and points) and one per country by its three-letter code (`--maps world,USA,CAN`; `--maps list` prints every group); no value or `all` is every shape (7.7 MB) |
 | `--theme NAME` | one theme on `:root` (`dark`, `light` or a theme's name); default every theme |
 | `--no-engines` | leaves ECharts out when the page loads its own first |
+| `--min` | the minified libraries in the script, with a source map |
 | `--data` | the two shared tables a server formats with, under `data/` |
 
 The code editor reads CodeMirror from `vendor/codemirror/` beside the packed files, which the pack writes when `inputs-code` is packed. A page that mixes a pack and a fine bundle of the same
@@ -299,7 +342,8 @@ Two libraries have a guide of their own:
 
 ## Versions and integrity
 
-One semantic version for every library (`elements` in `elements/drishti_train.json`, carried by the generated `elements/drishti_elements.json`); what changed
+What may change in which release, how long a deprecated name keeps working, the stability tier of each library and the browsers are in
+[POLICY.md](POLICY.md); how to report a security problem is in [SECURITY.md](../SECURITY.md). One semantic version for every library (`elements` in `elements/drishti_train.json`, carried by the generated `elements/drishti_elements.json`); what changed
 is in [../CHANGELOG.md](../CHANGELOG.md). The same sources make the same bytes, so a hash changes only with the code. `drishti-elements.json` holds each
 file's integrity hash for subresource integrity:
 
@@ -326,6 +370,14 @@ Every library's entry module, and every part's, imports under Node with no `wind
 (`tests/elements/import-without-browser.test.mjs`), so a server-side render, a bundler or a test runner may import them. Drawing needs a
 browser: a component is made in the page (after hydration in a server-rendered application), not on the server.
 
+## Browser notes
+
+- **Strict Content-Security-Policy:** reading Arrow needs no `'unsafe-eval'`. The vendored Arrow library compiles code only when an
+  application *builds* Arrow data with null sentinels (`vectorFromArray` and the builders); no Drishti library does. A page under a strict
+  policy that builds Arrow data itself passes `nullValues: []` to `makeBuilder`.
+- **Firefox and "more contrast":** the setting is read when the page loads.
+- **Firefox and pasting in your own tests:** a `ClipboardEvent` made by a script carries no clipboard data in Firefox.
+
 ## Languages and right to left
 
 Every fixed label is said through the kernel's words hook: `tx(text)` looks up `"ui:" + text` (the grid: `"grid:" + text`) in the language set
@@ -335,6 +387,39 @@ on the page draws its new words the next time it draws. Text a host passes in (a
 
 Set `dir="rtl"` on the page or an ancestor. The stylesheets use logical sides; the grid also takes a `dir` option. Resize handles, drag
 surfaces, charts and the designer's graph canvas are not mirrored.
+
+## Earlier spellings
+
+Twenty-two grid options, methods and events have clearer names in 5.0.0. The earlier ones work, and warn once per page, until
+6.0.0; [POLICY.md](POLICY.md) says how earlier spellings are kept, and `tools/elements/migrate.py --scan` finds them in an application.
+
+<!-- earlier-spellings: generated by tools/elements/renamed.py --write -->
+| Earlier spelling | Write instead | Kind | Works until |
+|---|---|---|---|
+| `aggFunc` | `agg` | column definition | 6.0.0 |
+| `enableRowGroup` | `canGroup` | column definition | 6.0.0 |
+| `enablePivot` | `canPivot` | column definition | 6.0.0 |
+| `enableValue` | `canAggregate` | column definition | 6.0.0 |
+| `columnGroupShow` | `showWhen` | column definition | 6.0.0 |
+| `lockPosition` | `fixedPlace` | column definition | 6.0.0 |
+| `lockPinned` | `fixedPin` | column definition | 6.0.0 |
+| `cellClassRules` | `cellRules` (a list of `{when, class}`; the map is converted) | column definition | 6.0.0 |
+| `rowClassRules` | `rowRules` (a list of `{when, class}`; the map is converted) | grid option (model) | 6.0.0 |
+| `getDataPath` | `getTreePath` | grid option (model) | 6.0.0 |
+| `isServerSideGroup` | `hasChildren` | grid option (model) | 6.0.0 |
+| `getServerSideGroupKey` | `getTreeKey` | grid option (model) | 6.0.0 |
+| `groupDefaultExpanded` | `openLevels` | grid option (model) | 6.0.0 |
+| `alignedGrids` | `alignWith` | grid option (view) | 6.0.0 |
+| `sideBar` | `sidePanel` | grid option (view) | 6.0.0 |
+| `statusPanels` | `statusItems` | grid option (view) | 6.0.0 |
+| `floatingFilters` | `filterRow` | grid option (view) | 6.0.0 |
+| `grandTotalRow` | `grandTotalAt` | grid option (view) | 6.0.0 |
+| `applyTransaction` | `applyChanges` | GridModel and Grid method | 6.0.0 |
+| `applyTransactionAsync` | `queueChanges` | GridModel and Grid method | 6.0.0 |
+| `rowDataUpdated` | `rowsChanged` (DOM `drishti:rows-changed`) | grid event | 6.0.0 |
+| `columnVisible` | `columnVisibilityChanged` (DOM `drishti:column-visibility-changed`) | grid event | 6.0.0 |
+| `aggFunc` | `agg` | key of the datasource request (both are sent until the removal) | 6.0.0 |
+<!-- /earlier-spellings -->
 
 ## The web components
 
@@ -347,6 +432,7 @@ list as `custom-elements.json` (a Custom Elements Manifest, schema 2.1.0) for ed
 - [API.md](API.md): the reference of every library, generated from the typed JSDoc (and the `.d.ts` files).
 - [DESIGN.md](DESIGN.md): how the libraries are built and the rules they keep.
 - [WEB_COMPONENTS.md](WEB_COMPONENTS.md): the contract of every custom element.
+- [POLICY.md](POLICY.md): earlier spellings and how the documents are written.
 - [CONTRACTS.md](CONTRACTS.md): the shapes a host's server answers in.
 - [TUTORIALS.md](TUTORIALS.md): four hands-on tutorials with commands.
 - [../README.md](../README.md): the documentation map.

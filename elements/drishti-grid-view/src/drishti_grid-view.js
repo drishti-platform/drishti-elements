@@ -21,7 +21,7 @@
    status bar, command line, keys) is drishti_grid-shell.js; menus, keys and actions drishti_grid-actions.js. */
 import { announce, need, provided, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { GridModel, parseTsv } from '../../drishti-grid-model/src/drishti_index.js';
-import { LAYOUTS, DENSITIES, themeStyle } from '../../drishti-grid-model/src/drishti_index.js';
+import { LAYOUTS, DENSITIES, themeStyle, renamedOptions, renamedColumn, renamedMethod } from '../../drishti-grid-model/src/drishti_index.js';
 import { GridBody } from './drishti_grid-body.js';
 import { WellsView } from './drishti_grid-wells-ui.js';
 import { Menu, Notes } from './drishti_grid-dom.js';
@@ -37,12 +37,13 @@ let seq = 0;
 /**
  * @typedef {Object} GridViewOptions
  * Everything GridModel takes (columns, rows or datasource, serverPivot, explain, clientAggregation, live ...), and:
+ * @extends {import('../../drishti-grid-model/src/drishti_index.js').GridOptions}
  * @property {('wells'|'panel'|'terminal')} [layout='wells'] the arrangement (VaR screens: terminal)
  * @property {('comfortable'|'compact'|'terminal')} [density='compact']
  * @property {string} [title] the toolbar's title
  * @property {string} [subtitle] words after it (the source, the date)
  * @property {string} [label] the grid's name for a screen reader (default: the title)
- * @property {{rows: string[], columns: string[], values: Array<{colId: string, aggFunc: string}>, filters: Array}} [pivot] start as a pivot of these wells
+ * @property {{rows: string[], columns: string[], values: Array<{colId: string, agg: string}>, filters: Array}} [pivot] start as a pivot of these wells
  * @property {Object} [pivotOptions] the view's other parts at the start (sort, top, valueFilters, subtotals)
  * @property {boolean} [pinTotals=true] the pivot's grand total columns pinned on the right
  * @property {boolean} [grandColumn=true] the pivot's grand total column (the total of each row across the column members)
@@ -72,8 +73,8 @@ let seq = 0;
  * @property {string} [groupFooterLabel='Total'] the word before the member in a footer's first cell
  * @property {('first'|'wide')} [groupDisplay='first'] how a group row is drawn: 'first' (its member and count in the first column, the figures in their
  *   columns) or 'wide' (its member and count over the whole width, no figure cells: with groupFooters or a grand row the figures stay in view)
- * @property {('top'|'bottom')} [grandTotalRow] a grand row pinned over or under the rows: its figures are grandTotal (the host's) or, for server rows,
- *   the grandTotal of the top level's answer; the grid sums none of it
+ * @property {('top'|'bottom')} [grandTotalAt] where the grand row sits, pinned above or below the rows; its figures come from grandTotal (the
+ *   host's) or, with server rows, from the top level's answer, never from the grid's own sums
  * @property {Object} [grandTotal] the grand row's figures by column field (a missing first-column value is grandTotalLabel)
  * @property {string} [grandTotalLabel='Total'] the grand row's first cell when its figures leave it empty
  * @property {boolean} [fillHandle] a handle at the corner of the selected range drags the cells on as a series (numbers by their step, dates by days) or a
@@ -82,21 +83,23 @@ let seq = 0;
  *   takes the rows down to it, a drag down takes the rows between; a group row shows none
  * @property {boolean} [rangeHandle] a handle at the corner of the selected range, dragged over cells to stretch the range there (no cell is changed);
  *   with fillHandle the one handle fills instead; the part drishti-grid-fill is loaded on first use
- * @property {string[]} [columnGroupsClosed] the column groups that start closed (a column's `group` with columnGroupShow columns; the heading has a toggle; the
+ * @property {string[]} [columnGroupsClosed] the column groups that start closed (a column's `group` with showWhen columns; the heading has a toggle; the
  *   model's columns.setGroupOpen(name, open) does the same by code; kept in the state)
  * @property {boolean} [headingDrag] a column heading is dragged (mouse, pen) to another place, into a pin zone at an edge (pin left, pin right) or onto the group well;
  *   Alt+Shift+Left/Right moves the focused cell's column, Alt+Shift+Home / End pins it left / right, Alt+Shift+Down unpins it. A column keeps its place with
- *   `lockPosition`, its pin with `lockPinned`, and `movable: false` makes its heading undraggable; the part drishti-grid-headings is loaded on first use
+ *   `fixedPlace`, its pin with `fixedPin`, and `movable: false` makes its heading undraggable; the part drishti-grid-headings is loaded on first use
  * @property {boolean} [groupWell] a bar above the grid with a chip per row group: a heading dropped on it groups the rows by that column, a chip's button takes it off
- * @property {(boolean|{panes: Array, open: string})} [sideBar] a bar at the grid's right edge with panes: Columns (show, hide and pin each column, search, Autosize all, Size to fit),
+ * @property {(boolean|{panes: Array, open: string})} [sidePanel] a panel along the grid's right edge with panes: Columns (show, hide and pin each column, search, Autosize all, Size to fit),
  *   Filters (each active filter in words, cleared one by one) and the host's own (`panes: ['columns', 'filters', {id, label, render(el, ctx)}]`; `open` names the one open at the start);
  *   the part drishti-grid-chrome is loaded on first use
- * @property {Array<string|Object>} [statusPanels] panels in a line under the grid: 'rows', 'selected', 'filtered' or `{id, align: 'left'|'right', text(ctx)}` (ctx: the grid and its model)
+ * @property {Array<string|Object>} [statusItems] what the status line under the grid shows, in order: 'rows', 'selected', 'filtered', or an item of
+ *   the host's own, `{id, align: 'left'|'right', text(ctx)}` (ctx: the grid and its model)
  * @property {{column: Array, cell: Array}} [menuItems] the host's own items of the column menu and the cell menu: `{label, icon, key, run(ctx), disabled(ctx), items: [...]}`; an item with `items` opens a submenu
  * @property {(boolean|Object)} [cellNotes] notes on cells (true, or the notes `{rowId: {colId: text}}`): a corner mark, the note as the cell's tooltip, "Add or edit a note" in the cell menu; setNote, getNotes
  * @property {boolean} [pinRows] "Pin the row to the top" and "Pin the row to the bottom" in the cell menu (the row's data joins pinnedTopRows or pinnedBottomRows), "Unpin the row" on a pinned row; pinRow(rowId, 'top'|'bottom'|null) does the same by code
  * @property {(string|Object)} [overlay] a message over the rows: 'loading', 'error' or 'custom' with `{text, render(el)}`; setOverlay(kind, o) changes it, setOverlay(null) takes it away
- * @property {Object[]} [alignedGrids] other Grids that keep this grid's columns in step (width, place, pin, shown or hidden) and its horizontal scroll, both ways (the lazy part drishti-grid-tools; see alignGrids)
+ * @property {Object[]} [alignWith] other grids to keep in step with this one, both ways: column widths, places, pins and visibility, and the
+ *   horizontal scroll (the lazy part drishti-grid-tools; alignGrids does the same after the grids exist)
  * @property {(boolean|Object)} [rowDrag] a grip at the left of each row: a row (or the selected rows) is dragged to another place in the grid, to another grid of the same
  *   `group`, onto the host's `dropZone` (an element or selector) or, in a tree of rows that name their parent (`parentIdField`), onto the middle of a row to become its
  *   child; Ctrl+Alt+Up and Down move the focused row. Options: `group`, `multi` (default on), `mode` 'move'|'copy', `managed` (default on: the part changes the grid's own
@@ -110,7 +113,7 @@ let seq = 0;
  *   (a note, a section line): a function giving its text (or nothing for an ordinary row), or {when: rule, text: field}; a list of records
  * @property {Object} [editing] cell editing: writeBack(transaction), fourEyes, undoLimit, and batch: true (E27) to keep edits as unsaved changes (dirty marks, a bar with
  *   Save changes and Discard, what the rules refuse listed; GridModel.editing.commitBatch(rowIds), discardBatch(rowIds), batchEdits(), batchProblems() do the same by code)
- * @property {boolean} [floatingFilters] a row of small inputs under the headings, one per column: text is a contains filter ("=x" equals, "!x" not contains,
+ * @property {boolean} [filterRow] a row of filter inputs under the headings, one for each column: text is a contains filter ("=x" equals, "!x" not contains,
  *   "^x" starts, "x$" ends), a number or date ">5" "<=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a
  *   × clears all; a list of records only (not a pivot)
  * @property {boolean} [advancedFilter] a toolbar button for the advanced filter: a condition over several columns with AND, OR and NOT, built from rows or
@@ -118,8 +121,6 @@ let seq = 0;
  * @property {boolean} [findInGrid] Ctrl+F in the grid opens a find bar over the rows shown: matches marked, Enter and Shift+Enter walk them
  * @property {function(Object): ?string} [getRowClass] more classes for a leaf's row from its data
  * @property {function(Object): ?Object<string, *>} [getRowData] data-* attributes for a leaf's row ({key: 'A-1'}: data-key)
- * @property {boolean} [chrome=true] false: the grid without its layout's chrome (no command line, toolbar, wells or function keys; the
- *   status bar and Explain stay), for a small table inside a screen that has its own command line and keys
  * @property {Array<{id: string, title: string, levels: Array<{field: string, label: string}>}>} [hierarchies] the source's hierarchies (the
  *   server's catalogue): one item of the pickers each, its levels side by side in Rows or Columns with a level stepper
  * @property {Array<{id: string, label: string, needs: ?string}>} [showAs] the show-as forms the server computes (none: no Show value as)
@@ -139,8 +140,8 @@ let seq = 0;
  *   (dock right) or under (bottom) the grid, of its last range or its pivot, with a settings pane; with crossFilter a click on a mark of a pivot chart
  *   filters the grid; open docks one at once, else grid.charts.open('range' | 'pivot') does; the part drishti-grid-charts is loaded on first use
  * @property {GridModel} [model] draw this model rather than make one
- * @property {boolean} [chrome=true] false: the grid alone, without toolbar, wells, status bar or Explain drawer (a panel inside a page
- *   that has its own; the keys, menus and Explain hook still work)
+ * @property {boolean} [chrome=true] false: the grid alone, without its layout's chrome (no command line, toolbar, wells, function keys,
+ *   status bar or Explain drawer): a panel inside a page that has its own (the keys, menus and Explain hook still work)
  */
 
 /**
@@ -154,7 +155,8 @@ export class Grid extends GridBase {
   constructor(host, options) {
     super();
     if (!host || !host.ownerDocument) { throw new Error('a grid needs an element to fill'); }
-    const o = this.o = Object.assign({}, options);
+    const o = this.o = renamedOptions(Object.assign({}, options));        // earlier spellings (5.0.0) moved to their new names
+    if (Array.isArray(o.columns)) { o.columns = o.columns.map(renamedColumn); }
     this.host = host;
     this.doc = host.ownerDocument;
     /** @type {boolean} the grid reads right to left (E37): the option dir 'rtl', or 'auto' (the default) when the page or an ancestor says dir=rtl; columns, pins, scroll and the resize handle mirror */
@@ -189,12 +191,12 @@ export class Grid extends GridBase {
     if (o.fillHandle || o.rangeHandle) { need('grid.fill', 'fill').then((p) => p.attach(this), () => {}); /* silent: a page without the part keeps the grid as it was */ }
     if (o.charts) { need('grid.charts', 'charts').then((p) => p.attach(this, o.charts), () => {}); }          // E30, E31: a chart docked beside or under the grid
     if (o.headingDrag || o.groupWell) { need('grid.headings', 'headings').then((p) => p.attach(this), () => {}); }
-    if (o.sideBar) { need('grid.chrome', 'sidebar').then((p) => p.attach(this), () => {}); }
+    if (o.sidePanel) { need('grid.chrome', 'sidebar').then((p) => p.attach(this), () => {}); }
     if ((o.columns || []).some((c) => c.rowSpan !== undefined && c.rowSpan !== null)) { this.tool('spans', (p) => p.attach(this)); }
-    if (o.alignedGrids && o.alignedGrids.length) { this.tool('align', (p) => p.alignGrids([this].concat(o.alignedGrids))); }
+    if (o.alignWith && o.alignWith.length) { this.tool('align', (p) => p.alignGrids([this].concat(o.alignWith))); }
     if (o.rowDrag) { need('grid.chrome', 'rowdrag').then((p) => p.attach(this), () => {}); }
-    if (o.statusPanels || o.menuItems || o.cellNotes || o.pinRows || o.overlay || (o.columns || []).some((c) => c.tooltip || c.tooltipField || c.headerTooltip)) { need('grid.chrome', 'extras').then((p) => p.attach(this), () => {}); }
-    if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, o.pivotOptions); }
+    if (o.statusItems || o.menuItems || o.cellNotes || o.pinRows || o.overlay || (o.columns || []).some((c) => c.tooltip || c.tooltipField || c.headerTooltip)) { need('grid.chrome', 'extras').then((p) => p.attach(this), () => {}); }
+    if (o.pivotOptions) { this.model.pivotExtra = Object.assign({}, renamedOptions(o.pivotOptions)); }
     if (o.pivot) { this.model.wells.setState(o.pivot); this.model.setPivotMode(true); }
     host.addEventListener('keydown', (e) => this.wells.hostKey(e));      // R C V F, Shift+V, \, Alt+arrows: the wells' keys
     this.watchSize();
@@ -235,7 +237,7 @@ export class Grid extends GridBase {
       this.body.schedule();
       this.statusSoon();
     });
-    on('rowDataUpdated', () => { this.flash.arm(); this.body.invalidate(); this.body.schedule(); });
+    on('rowsChanged', () => { this.flash.arm(); this.body.invalidate(); this.body.schedule(); });
     on('serverTotalsUpdated', () => { this.flash.arm(); this.body.invalidate(); this.body.schedule(); });
     on('refused', (p) => this.say(p.words));
     on('pivotError', (p) => this.say('The pivot could not be computed: ' + (p.error && p.error.message ? p.error.message : p.error)));
@@ -546,7 +548,7 @@ export class Grid extends GridBase {
 
   /**
    * Sets the wells and turns the pivot on.
-   * @param {{rows: string[], columns: string[], values: Array<{colId: string, aggFunc: string}>, filters: Array}} wells
+   * @param {{rows: string[], columns: string[], values: Array<{colId: string, agg: string}>, filters: Array}} wells
    * @returns {Promise<void>}
    */
   setPivot(wells) { this.model.wells.setState(wells); return this.setPivotMode(true); }
@@ -566,18 +568,34 @@ export class Grid extends GridBase {
   setRows(rows) { this.model.rowModel.setRows(rows); if (this.model.pivotMode) { this.model.runPivot(); } this.flash.reset(); }
 
   /**
-   * Adds, updates and removes rows by id now; changed figures flash.
+   * Adds, changes and removes rows by id at once; the figures that changed flash.
+   * @param {{add: Object[], update: Object[], remove: string[]}} changes
+   * @returns {Object} what changed
+   */
+  applyChanges(changes) { return this.model.applyChanges(changes); }
+
+  /**
+   * Gathers changes with the others of the next few milliseconds and applies them together (a live feed).
+   * @param {{add: Object[], update: Object[], remove: string[]}} changes
+   * @returns {Promise<Object>} what the batch changed
+   */
+  queueChanges(changes) { return this.model.queueChanges(changes); }
+
+  /**
+   * The earlier spelling of applyChanges (until 6.0.0).
+   * @deprecated use applyChanges
    * @param {{add: Object[], update: Object[], remove: string[]}} tx
    * @returns {Object}
    */
-  applyTransaction(tx) { return this.model.applyTransaction(tx); }
+  applyTransaction(tx) { return this[renamedMethod('applyTransaction')](tx); }
 
   /**
-   * Queues a transaction with the others of the next few milliseconds (a live feed).
+   * The earlier spelling of queueChanges (until 6.0.0).
+   * @deprecated use queueChanges
    * @param {{add: Object[], update: Object[], remove: string[]}} tx
    * @returns {Promise<Object>}
    */
-  applyTransactionAsync(tx) { return this.model.applyTransactionAsync(tx); }
+  applyTransactionAsync(tx) { return this[renamedMethod('applyTransactionAsync')](tx); }
 
   /**
    * Connects a live feed (drishti_live.js).

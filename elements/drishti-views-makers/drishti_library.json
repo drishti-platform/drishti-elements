@@ -2,6 +2,7 @@
   "name": "drishti-views-makers",
   "title": "The drill table and the painters of the dataset kinds (grid, live, tree, chart) and of the flow kinds (spans, sequence, thread, board)",
   "summary": "Makers: drill and the painters of the dataset and flow kinds",
+  "stability": "stable",
   "entry": "src/drishti_makers.js",
   "requires": [
     "drishti-kernel",
@@ -21,7 +22,7 @@
     "drishti-linked-live"
   ],
   "budget": {
-    "js": 84000
+    "js": 84000, "min": 53000
   },
   "indexOrder": 10,
   "provides": {

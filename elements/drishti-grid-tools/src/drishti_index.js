@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-grid-tools: the grid's optional tools, moved out of drishti-grid-view so the view stays small: find in the grid (option findInGrid), batch editing's
-   bar (editing.batch), the set filter panel and the advanced filter builder (their menu items), row spanning (a column's rowSpan), aligned grids (alignGrids) and the React, Vue and Angular bindings. A lazy part: the grid asks for each by the point grid.tools the
+   bar (editing.batch), the set filter panel and the advanced filter builder (their menu items), row spanning (a column's rowSpan), synced grids (alignGrids) and the React, Vue and Angular bindings. A lazy part: the grid asks for each by the point grid.tools the
    first time it is used; what each does is as it was. */
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 import { attachFind } from './drishti_tools-find.js';

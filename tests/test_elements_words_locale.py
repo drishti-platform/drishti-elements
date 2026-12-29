@@ -66,3 +66,9 @@ def test_every_fixed_label_of_the_grid_is_in_its_word_table():
     table = (ROOT / "elements" / "drishti-grid-words" / "src" / "drishti_word-table.js").read_text(encoding="utf-8").split("WORD_TABLE = ")[1]
     words = set(re.findall(r"(?m)^  '((?:[^'\\\n]|\\.)*)',?$", table))
     assert len(said) > 150 and sorted(said - words) == []
+
+
+def test_the_data_quality_words_have_their_hindi():
+    said = {m.group(1) for _, _, text in sources() for m in re.finditer(r"\bwords\(\s*'((?:linked|grid)\.quality\.\w+)'", text)}
+    text = (ROOT / "elements" / "drishti-locale-hi" / "src" / "drishti_hi-ui.js").read_text(encoding="utf-8")
+    assert [k for k in sorted(said) if "'%s':" % k not in text] == []

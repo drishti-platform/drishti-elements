@@ -18,7 +18,7 @@
 
 The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densities, the menus and the status bar, the wells UI, cell editors and cell drawings, Explain, the rule builder and saved views
 
-Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability stable, since 3.7.0, bundle 256,377 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-view/drishti_grid_view.js`, global `Drishti.elements.grid_view`, declarations `elements/drishti-grid-view/drishti-grid-view.d.ts`; layer 5, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 256,674 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -361,7 +361,7 @@ The column menu's items: sort, filter (members, top N, a value filter), aggregat
 | `c.numeric` | `boolean` |  |
 | `c.additive` | `boolean` |  |
 | `[c.aggs]` | `Array&lt;{name: string, label: string}&gt;` | the aggregations it may take |
-| `[c.aggFunc]` | `string` | its aggregation now |
+| `[c.agg]` | `string` | its aggregation now |
 | `[c.pinned]` | `?string` | left, right or null |
 | `[c.pinTotals]` | `boolean` | the pivot's totals are pinned |
 | `[c.explain]` | `boolean` | the grid has an Explain hook |
@@ -393,7 +393,7 @@ The terminal's command line for wells: PIVOT ROWS a b BY c VALUES d:avg FILTER e
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `wells` | `{rows: string[], columns: string[], values: Array&lt;{colId: string, aggFunc: string}&gt;, filters: Array&lt;{colId: string}&gt;}` |  |
+| `wells` | `{rows: string[], columns: string[], values: Array&lt;{colId: string, agg: string}&gt;, filters: Array&lt;{colId: string}&gt;}` |  |
 
 Returns `string`.
 
@@ -1343,7 +1343,7 @@ Sets the wells and turns the pivot on.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `wells` | `{rows: string[], columns: string[], values: Array&lt;{colId: string, aggFunc: string}&gt;, filters: Array}` |  |
+| `wells` | `{rows: string[], columns: string[], values: Array&lt;{colId: string, agg: string}&gt;, filters: Array}` |  |
 
 Returns `Promise&lt;void&gt;`.
 
@@ -1367,25 +1367,25 @@ Replaces the rows (client-side).
 
 Returns `void`.
 
-#### `Grid.applyTransaction(tx)`
+#### `Grid.applyChanges(changes)`
 
-Adds, updates and removes rows by id now; changed figures flash.
-
-| Parameter | Type | Meaning |
-|---|---|---|
-| `tx` | `{add: Object[], update: Object[], remove: string[]}` |  |
-
-Returns `Object`.
-
-#### `Grid.applyTransactionAsync(tx)`
-
-Queues a transaction with the others of the next few milliseconds (a live feed).
+Adds, changes and removes rows by id at once; the figures that changed flash.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `tx` | `{add: Object[], update: Object[], remove: string[]}` |  |
+| `changes` | `{add: Object[], update: Object[], remove: string[]}` |  |
 
-Returns `Promise&lt;Object&gt;`.
+Returns `Object`: what changed.
+
+#### `Grid.queueChanges(changes)`
+
+Gathers changes with the others of the next few milliseconds and applies them together (a live feed).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `changes` | `{add: Object[], update: Object[], remove: string[]}` |  |
+
+Returns `Promise&lt;Object&gt;`: what the batch changed.
 
 #### `Grid.connectLive(feed)`
 
@@ -1593,7 +1593,7 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[title]` | `string` | the toolbar's title |
 | `[subtitle]` | `string` | words after it (the source, the date) |
 | `[label]` | `string` | the grid's name for a screen reader (default: the title) |
-| `[pivot]` | `{rows: string[], columns: string[], values: Array&lt;{colId: string, aggFunc: string}&gt;, filters: Array}` | start as a pivot of these wells |
+| `[pivot]` | `{rows: string[], columns: string[], values: Array&lt;{colId: string, agg: string}&gt;, filters: Array}` | start as a pivot of these wells |
 | `[pivotOptions]` | `Object` | the view's other parts at the start (sort, top, valueFilters, subtotals) |
 | `[pinTotals=true]` | `boolean` | the pivot's grand total columns pinned on the right |
 | `[grandColumn=true]` | `boolean` | the pivot's grand total column (the total of each row across the column members) |
@@ -1614,34 +1614,33 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[groupFooters]` | `boolean` | a footer row closes each open group (client rows): the group's own figures under its rows, its first cell "Total" and the member; nothing is summed again (the figures are the group row's). A footer is not selectable |
 | `[groupFooterLabel='Total']` | `string` | the word before the member in a footer's first cell |
 | `[groupDisplay='first']` | `('first'\|'wide')` | how a group row is drawn: 'first' (its member and count in the first column, the figures in their columns) or 'wide' (its member and count over the whole width, no figure cells: with groupFooters or a grand row the figures stay in view) |
-| `[grandTotalRow]` | `('top'\|'bottom')` | a grand row pinned over or under the rows: its figures are grandTotal (the host's) or, for server rows, the grandTotal of the top level's answer; the grid sums none of it |
+| `[grandTotalAt]` | `('top'\|'bottom')` | where the grand row sits, pinned above or below the rows; its figures come from grandTotal (the host's) or, with server rows, from the top level's answer, never from the grid's own sums |
 | `[grandTotal]` | `Object` | the grand row's figures by column field (a missing first-column value is grandTotalLabel) |
 | `[grandTotalLabel='Total']` | `string` | the grand row's first cell when its figures leave it empty |
 | `[fillHandle]` | `boolean` | a handle at the corner of the selected range drags the cells on as a series (numbers by their step, dates by days) or a copy, four ways, and Ctrl+D / Ctrl+R copy the first row or column through the range; one undo step; the part drishti-grid-fill is loaded on first use |
 | `[rowNumbers]` | `boolean` | a narrow pinned column of row numbers (the place of each row in the view): a click selects the row's cells, Shift+click takes the rows down to it, a drag down takes the rows between; a group row shows none |
 | `[rangeHandle]` | `boolean` | a handle at the corner of the selected range, dragged over cells to stretch the range there (no cell is changed); with fillHandle the one handle fills instead; the part drishti-grid-fill is loaded on first use |
-| `[columnGroupsClosed]` | `string[]` | the column groups that start closed (a column's `group` with columnGroupShow columns; the heading has a toggle; the model's columns.setGroupOpen(name, open) does the same by code; kept in the state) |
-| `[headingDrag]` | `boolean` | a column heading is dragged (mouse, pen) to another place, into a pin zone at an edge (pin left, pin right) or onto the group well; Alt+Shift+Left/Right moves the focused cell's column, Alt+Shift+Home / End pins it left / right, Alt+Shift+Down unpins it. A column keeps its place with `lockPosition`, its pin with `lockPinned`, and `movable: false` makes its heading undraggable; the part drishti-grid-headings is loaded on first use |
+| `[columnGroupsClosed]` | `string[]` | the column groups that start closed (a column's `group` with showWhen columns; the heading has a toggle; the model's columns.setGroupOpen(name, open) does the same by code; kept in the state) |
+| `[headingDrag]` | `boolean` | a column heading is dragged (mouse, pen) to another place, into a pin zone at an edge (pin left, pin right) or onto the group well; Alt+Shift+Left/Right moves the focused cell's column, Alt+Shift+Home / End pins it left / right, Alt+Shift+Down unpins it. A column keeps its place with `fixedPlace`, its pin with `fixedPin`, and `movable: false` makes its heading undraggable; the part drishti-grid-headings is loaded on first use |
 | `[groupWell]` | `boolean` | a bar above the grid with a chip per row group: a heading dropped on it groups the rows by that column, a chip's button takes it off |
-| `[sideBar]` | `(boolean\|{panes: Array, open: string})` | a bar at the grid's right edge with panes: Columns (show, hide and pin each column, search, Autosize all, Size to fit), Filters (each active filter in words, cleared one by one) and the host's own (`panes: ['columns', 'filters', {id, label, render(el, ctx)}]`; `open` names the one open at the start); the part drishti-grid-chrome is loaded on first use |
-| `[statusPanels]` | `Array&lt;string\|Object&gt;` | panels in a line under the grid: 'rows', 'selected', 'filtered' or `{id, align: 'left'\|'right', text(ctx)}` (ctx: the grid and its model) |
+| `[sidePanel]` | `(boolean\|{panes: Array, open: string})` | a panel along the grid's right edge with panes: Columns (show, hide and pin each column, search, Autosize all, Size to fit), Filters (each active filter in words, cleared one by one) and the host's own (`panes: ['columns', 'filters', {id, label, render(el, ctx)}]`; `open` names the one open at the start); the part drishti-grid-chrome is loaded on first use |
+| `[statusItems]` | `Array&lt;string\|Object&gt;` | what the status line under the grid shows, in order: 'rows', 'selected', 'filtered', or an item of the host's own, `{id, align: 'left'\|'right', text(ctx)}` (ctx: the grid and its model) |
 | `[menuItems]` | `{column: Array, cell: Array}` | the host's own items of the column menu and the cell menu: `{label, icon, key, run(ctx), disabled(ctx), items: [...]}`; an item with `items` opens a submenu |
 | `[cellNotes]` | `(boolean\|Object)` | notes on cells (true, or the notes `{rowId: {colId: text}}`): a corner mark, the note as the cell's tooltip, "Add or edit a note" in the cell menu; setNote, getNotes |
 | `[pinRows]` | `boolean` | "Pin the row to the top" and "Pin the row to the bottom" in the cell menu (the row's data joins pinnedTopRows or pinnedBottomRows), "Unpin the row" on a pinned row; pinRow(rowId, 'top'\|'bottom'\|null) does the same by code |
 | `[overlay]` | `(string\|Object)` | a message over the rows: 'loading', 'error' or 'custom' with `{text, render(el)}`; setOverlay(kind, o) changes it, setOverlay(null) takes it away |
-| `[alignedGrids]` | `Object[]` | other Grids that keep this grid's columns in step (width, place, pin, shown or hidden) and its horizontal scroll, both ways (the lazy part drishti-grid-tools; see alignGrids) |
+| `[alignWith]` | `Object[]` | other grids to keep in step with this one, both ways: column widths, places, pins and visibility, and the horizontal scroll (the lazy part drishti-grid-tools; alignGrids does the same after the grids exist) |
 | `[rowDrag]` | `(boolean\|Object)` | a grip at the left of each row: a row (or the selected rows) is dragged to another place in the grid, to another grid of the same `group`, onto the host's `dropZone` (an element or selector) or, in a tree of rows that name their parent (`parentIdField`), onto the middle of a row to become its child; Ctrl+Alt+Up and Down move the focused row. Options: `group`, `multi` (default on), `mode` 'move'\|'copy', `managed` (default on: the part changes the grid's own rows), `accept` false, `onDrop({rows, ids, zone})`, `canDrop({rows, target, where, to})`; the events rowsMoved and rowsDropped; the part drishti-grid-chrome is loaded on first use |
 | `[headingLines=1]` | `number` | the lines (1 to 4) a column heading's text may take: longer text wraps instead of being cut with an ellipsis |
 | `[getRowHeight]` | `function(Object, number): ?number` | the height (px, 16 to 160) of a list row by its record and place; nothing: the density's. The scroll stays exact (client rows, up to 100,000) |
 | `[rowHeightRules]` | `Array&lt;{when: (Object\|Array\|Function), height: number}&gt;` | the same as data: the first rule that holds gives the row's height; a rule is {field, op, value}, a list (all hold), {any: [...]} or {not: rule} |
 | `[fullWidthRow]` | `(function(Object, number): ?string\|{when: (Object\|Array\|Function), text: string})` | a row drawn as one cell over the whole width (a note, a section line): a function giving its text (or nothing for an ordinary row), or {when: rule, text: field}; a list of records |
 | `[editing]` | `Object` | cell editing: writeBack(transaction), fourEyes, undoLimit, and batch: true (E27) to keep edits as unsaved changes (dirty marks, a bar with Save changes and Discard, what the rules refuse listed; GridModel.editing.commitBatch(rowIds), discardBatch(rowIds), batchEdits(), batchProblems() do the same by code) |
-| `[floatingFilters]` | `boolean` | a row of small inputs under the headings, one per column: text is a contains filter ("=x" equals, "!x" not contains, "^x" starts, "x$" ends), a number or date "&gt;5" "&lt;=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a × clears all; a list of records only (not a pivot) |
+| `[filterRow]` | `boolean` | a row of filter inputs under the headings, one for each column: text is a contains filter ("=x" equals, "!x" not contains, "^x" starts, "x$" ends), a number or date "&gt;5" "&lt;=5" "=5" "!=5" "5..10", "blank" and "!blank"; a column with a filter shows a mark in its heading, a × clears all; a list of records only (not a pivot) |
 | `[advancedFilter]` | `boolean` | a toolbar button for the advanced filter: a condition over several columns with AND, OR and NOT, built from rows or written as text (Desk = 'RATES' AND (Qty &gt; 5 OR Qty &lt; -5)); GridModel.setAdvancedFilter does the same by code; for the rows in the page |
 | `[findInGrid]` | `boolean` | Ctrl+F in the grid opens a find bar over the rows shown: matches marked, Enter and Shift+Enter walk them |
 | `[getRowClass]` | `function(Object): ?string` | more classes for a leaf's row from its data |
 | `[getRowData]` | `function(Object): ?Object&lt;string, *&gt;` | data-* attributes for a leaf's row ({key: 'A-1'}: data-key) |
-| `[chrome=true]` | `boolean` | false: the grid without its layout's chrome (no command line, toolbar, wells or function keys; the status bar and Explain stay), for a small table inside a screen that has its own command line and keys |
 | `[hierarchies]` | `Array&lt;{id: string, title: string, levels: Array&lt;{field: string, label: string}&gt;}&gt;` | the source's hierarchies (the server's catalogue): one item of the pickers each, its levels side by side in Rows or Columns with a level stepper |
 | `[showAs]` | `Array&lt;{id: string, label: string, needs: ?string}&gt;` | the show-as forms the server computes (none: no Show value as) |
 | `[views]` | `import('./drishti_grid-views.js').ViewsHook` | the View picker in front of the compact line (C): ready-made, my and shared views, Save view as… |
@@ -1655,7 +1654,7 @@ Everything GridModel takes (columns, rows or datasource, serverPivot, explain, c
 | `[formulaEditor]` | `function({formula: string, field: Object, value: Object, done: function(string, string): void}): void` | the host's formula editor for Custom ƒ… (default: a text field; the server checks the formula when it answers) |
 | `[charts]` | `(boolean\|{open: ('range'\|'pivot'), dock: ('right'\|'bottom'), crossFilter: boolean, choice: Object})` | charts of the grid: a chart docked beside (dock right) or under (bottom) the grid, of its last range or its pivot, with a settings pane; with crossFilter a click on a mark of a pivot chart filters the grid; open docks one at once, else grid.charts.open('range' \| 'pivot') does; the part drishti-grid-charts is loaded on first use |
 | `[model]` | `GridModel` | draw this model rather than make one |
-| `[chrome=true]` | `boolean` | false: the grid alone, without toolbar, wells, status bar or Explain drawer (a panel inside a page that has its own; the keys, menus and Explain hook still work) |
+| `[chrome=true]` | `boolean` | false: the grid alone, without its layout's chrome (no command line, toolbar, wells, function keys, status bar or Explain drawer): a panel inside a page that has its own (the keys, menus and Explain hook still work) |
 
 ### `ViewsHook` : `Object`
 

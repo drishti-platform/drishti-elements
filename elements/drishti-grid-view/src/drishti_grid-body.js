@@ -320,7 +320,7 @@ export class GridBody extends GridPointer {
     const grand = this.grandRow(disp);
     const pinned = grand && grand.where === 'top' ? (v.o.pinnedTopRows || []).concat([grand.data]) : v.o.pinnedTopRows || [];
     const bottom = grand && grand.where === 'bottom' ? (v.o.pinnedBottomRows || []).concat([grand.data]) : v.o.pinnedBottomRows || [];
-    const floating = !!v.o.floatingFilters && !m.pivotMode;                    // E24: the row of filter inputs under the headings
+    const floating = !!v.o.filterRow && !m.pivotMode;                    // E24: the row of filter inputs under the headings
     const lines = Math.max(1, Math.min(4, Math.floor(+v.o.headingLines) || 1));   // E19: a heading's text may take this many lines
     const leafH = hrh * lines;
     this.head.classList.toggle('dg-hwrap', lines > 1);
@@ -548,12 +548,12 @@ export class GridBody extends GridPointer {
   }
 
   /**
-   * @private the grand row (the option grandTotalRow: 'top' or 'bottom'): the figures are the host's (option grandTotal) or the server's (the top
+   * @private the grand row (the option grandTotalAt: 'top' or 'bottom'): the figures are the host's (option grandTotal) or the server's (the top
    * level's answer carries grandTotal), drawn as a pinned row with the label in the first column; nothing is summed here
    * @returns {?{where: string, data: Object, key: string}}
    */
   grandRow(disp) {
-    const o = this.view.o, where = o.grandTotalRow;
+    const o = this.view.o, where = o.grandTotalAt;
     if (where !== 'top' && where !== 'bottom') { return null; }
     const fig = o.grandTotal || (this.model.rowModel && this.model.rowModel.grandTotal);
     if (!fig || typeof fig !== 'object') { return null; }
@@ -615,7 +615,7 @@ export class GridBody extends GridPointer {
       if (rc) { row.className += ' ' + rc; }
       if (rd) { Object.keys(rd).forEach((k) => { if (rd[k] !== null && rd[k] !== undefined) { row.dataset[k] = String(rd[k]); } }); }
     }
-    if (o.rowClassRules && x.row && (x.kind === 'leaf' || x.tree)) { const rc = classesFor(o.rowClassRules, x.row, x.row, r); if (rc) { row.className += ' ' + rc; } }
+    if (o.rowRules && x.row && (x.kind === 'leaf' || x.tree)) { const rc = classesFor(o.rowRules, x.row, x.row, r); if (rc) { row.className += ' ' + rc; } }
     const rowKey = e ? 'p:' + e.key : x.kind === 'group' ? 'g:' + (x.path || x.keys || []).join('\u001f') : 'l:' + (x.id !== undefined ? x.id : r);
     const first = disp.all.find((d) => !d.col.rowNumber) || disp.all[0];     // the row-number column is not the one that carries the twisty and the check
     if (x.kind === 'group' && !e && o.groupDisplay === 'wide' && first) {
@@ -738,7 +738,7 @@ export class GridBody extends GridPointer {
     if (blank) { cls += ' dg-blank'; }
     const focused = k.focus && k.focus.row === r && k.focus.col === c;
     if (focused) { cls += ' dg-focus'; }
-    if ((col.cellClass || col.cellStyle || col.cellClassRules) && !loading && (x.kind === 'leaf' || x.kind === 'group' || x.tree)) {
+    if ((col.cellClass || col.cellStyle || col.cellRules) && !loading && (x.kind === 'leaf' || x.kind === 'group' || x.tree)) {
       const look = cellLook(col, value, x.row || {});
       if (look.cls) { cls += ' ' + look.cls; }
       Object.assign(style, look.style);

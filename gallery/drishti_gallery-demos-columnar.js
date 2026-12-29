@@ -37,7 +37,7 @@
   }
   const kb = (b) => (b / 1024 >= 1024 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB');
   const COLUMNS = [{ field: 'id', header: 'Trade', width: 110 }, { field: 'desk', header: 'Desk', width: 110 }, { field: 'ccy', header: 'Ccy', width: 70 }, { field: 'status', header: 'Status', width: 90 },
-    { field: 'mtm', header: 'MTM', type: 'number', width: 110, aggFunc: 'sum' }, { field: 'qty', header: 'Qty', type: 'number', width: 90, aggFunc: 'sum' }];
+    { field: 'mtm', header: 'MTM', type: 'number', width: 110, agg: 'sum' }, { field: 'qty', header: 'Qty', type: 'number', width: 90, agg: 'sum' }];
 
   const fn = (spec) => Object.assign({ kind: 'function', keys: [], events: [], sutra: () => null, types: [] }, spec);
 

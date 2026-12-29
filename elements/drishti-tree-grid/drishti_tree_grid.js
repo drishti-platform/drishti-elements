@@ -87,7 +87,7 @@
         (hk.columns || []).forEach((c) => cols.push(waitless(Object.assign({}, c))));
         if (hk.widths) { cols.forEach((c) => { const w = hk.widths[c.id || c.field]; if (w > 0) { c.width = w; } }); }
         this.grid = new Grid(host, {
-          columns: cols, rows: this.data.rows, treeData: true, getDataPath: (r) => r.__keys, getRowId: (r) => (r.__wait ? WAIT + r.__wait : r.__id), clientAggregation: false,
+          columns: cols, rows: this.data.rows, treeData: true, getTreePath: (r) => r.__keys, getRowId: (r) => (r.__wait ? WAIT + r.__wait : r.__id), clientAggregation: false,
           layout: o.gridLayout || 'wells', density: tree.density, chrome: false, checkboxes: false, rowSelection: 'single', label: o.label || o.title || tx('Hierarchy'),
           explain: o.explain || o.chrome !== false ? (ctx) => tree.explainNode(this.idOfRow(ctx.row), ctx.columnId && ctx.columnId !== LABEL ? ctx.columnId.replace(/^__sum_/, '') : null, true) : undefined,
           decorateCell: (ctx) => this.decorate(ctx), fitRows: hk.fitRows, phoneWidth: hk.phoneWidth,
@@ -291,8 +291,8 @@
         const cols = t.headers.map((head, i) => ({ id: 'c' + i, header: head || ' ', type: t.numeric[i] && i > 0 ? 'number' : 'text', width: i === 0 ? 260 : 130, additive: false,
           valueGetter: (r) => (t.numeric[i] && i > 0 ? figure(r.texts[i]) : r.texts[i]), format: (v, r) => (r && r.texts ? r.texts[i] || '' : (v == null ? '' : String(v))),
           cellClass: (v, r) => (r && r.tones && r.tones[i]) || null, cellRenderer: (p) => content(p.row, i) }));
-        this.grid = new Grid(box, { columns: cols, rows: t.rows, getRowId: (r) => r.id, treeData: true, getDataPath: (r) => this.paths.get(r.id), clientAggregation: false,
-          groupDefaultExpanded: 0, layout: 'wells', density: this.o.density, chrome: false, checkboxes: false, rowSelection: 'none', fitRows: this.o.fitRows,
+        this.grid = new Grid(box, { columns: cols, rows: t.rows, getRowId: (r) => r.id, treeData: true, getTreePath: (r) => this.paths.get(r.id), clientAggregation: false,
+          openLevels: 0, layout: 'wells', density: this.o.density, chrome: false, checkboxes: false, rowSelection: 'none', fitRows: this.o.fitRows,
           label: this.o.label || t.headers[0] || tx('Rows'), getRowClass: (r) => (r.highlight ? 'dt-tp-hl' : null) });
         this.offs = [this.grid.model.on('rowExpanded', (p) => this.opened(p.path, true)), this.grid.model.on('rowCollapsed', (p) => this.opened(p.path, false))];
         this.syncGrid();

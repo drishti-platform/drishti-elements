@@ -102,7 +102,7 @@ test('an edit is a transaction: which cells may change, validation refuses the w
   assert.equal(g.setCellValue(0, 0, 'x'), false);
   assert.equal(g.setCellValue(0, 2, 7), true);
   const pivot = grid();
-  pivot.wells.setState({ rows: ['desk'], columns: [], values: [{ colId: 'qty', aggFunc: 'sum' }], filters: [] });
+  pivot.wells.setState({ rows: ['desk'], columns: [], values: [{ colId: 'qty', agg: 'sum' }], filters: [] });
   await pivot.setPivotMode(true);
   assert.equal(pivot.editing.canEdit(1, 1), false);                           // a pivot's figures are computed
 });

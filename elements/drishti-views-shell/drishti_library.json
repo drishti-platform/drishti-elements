@@ -2,6 +2,7 @@
   "name": "drishti-views-shell",
   "title": "The page chrome (the Shell and <elements-shell>) drawn from a host's shell model and a view's page asks",
   "summary": "The page chrome: the Shell and <elements-shell>",
+  "stability": "stable",
   "entry": "src/drishti_shell.js",
   "requires": [
     "drishti-kernel",
@@ -14,7 +15,7 @@
     "elements-shell"
   ],
   "budget": {
-    "js": 49000
+    "js": 49000, "min": 33000
   },
   "indexOrder": 9,
   "needs": [

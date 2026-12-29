@@ -20,14 +20,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
-const COLS = [{ field: 'name', header: 'Name' }, { field: 'mtm', header: 'MTM', type: 'number', aggFunc: 'sum' }, { field: 'var', header: 'VaR', type: 'number', aggFunc: 'sum', additive: false }];
+const COLS = [{ field: 'name', header: 'Name' }, { field: 'mtm', header: 'MTM', type: 'number', agg: 'sum' }, { field: 'var', header: 'VaR', type: 'number', agg: 'sum', additive: false }];
 const ROWS = () => [
   { id: 'r', path: ['BANK', 'RATES'], name: 'Rates desk', mtm: 1, var: 9 },
   { id: 't1', path: ['BANK', 'RATES', 'IRS-1'], name: 'IRS-1', mtm: 10, var: 5 },
   { id: 't2', path: ['BANK', 'RATES', 'IRS-2'], name: 'IRS-2', mtm: 30, var: 6 },
   { id: 'f1', path: ['BANK', 'FX', 'FXF-1'], name: 'FXF-1', mtm: 20, var: 4 }
 ];
-const model = (o) => G.createGridModel(Object.assign({ columns: COLS, rows: ROWS(), treeData: true, getDataPath: (r) => r.path }, o));
+const model = (o) => G.createGridModel(Object.assign({ columns: COLS, rows: ROWS(), treeData: true, getTreePath: (r) => r.path }, o));
 const shown = (m) => { const out = []; for (let i = 0; i < m.rowCount(); i++) { const x = m.rowAt(i); out.push('  '.repeat(x.depth) + x.treeKey + (x.kind === 'group' ? (x.expanded ? ' -' : ' +') : '')); } return out; };
 
 test('the tree is made from the paths: intermediate nodes, a row that is a node, closed by default', () => {
@@ -45,11 +45,11 @@ test('the tree is made from the paths: intermediate nodes, a row that is a node,
 });
 
 test('nodes open by level, and siblings keep the sort order', () => {
-  const m = model({ groupDefaultExpanded: -1 });
+  const m = model({ openLevels: -1 });
   assert.deepEqual(shown(m), ['BANK -', '  RATES -', '    IRS-1', '    IRS-2', '  FX -', '    FXF-1']);
   m.setSortModel([{ colId: 'mtm', sort: 'desc' }]);
   assert.deepEqual(shown(m), ['BANK -', '  FX -', '    FXF-1', '  RATES -', '    IRS-2', '    IRS-1']);   // RATES has its own row (MTM 1): it is placed by it, FX (no row) by its first row under it
-  const two = model({ groupDefaultExpanded: 1 });
+  const two = model({ openLevels: 1 });
   assert.deepEqual(shown(two), ['BANK -', '  RATES +', '  FX +']);
   assert.equal(two.rowModel.indexOfId('t1'), -1);
   two.toggleRow(1, true);
@@ -57,7 +57,7 @@ test('nodes open by level, and siblings keep the sort order', () => {
 });
 
 test('a filter keeps a match and every node above it', () => {
-  const m = model({ groupDefaultExpanded: -1 });
+  const m = model({ openLevels: -1 });
   m.rowModel.setQuickFilter('FXF');
   assert.deepEqual(shown(m), ['BANK -', '  FX -', '    FXF-1']);
   assert.equal(m.cellValue(0, 1), 20);                   // the figures follow the rows kept
@@ -65,7 +65,7 @@ test('a filter keeps a match and every node above it', () => {
 });
 
 test('with clientAggregation off every node figure is the server\'s, put in by path', () => {
-  const m = model({ clientAggregation: false, groupDefaultExpanded: -1 });
+  const m = model({ clientAggregation: false, openLevels: -1 });
   assert.equal(m.cellText(0, 1), '…');
   assert.deepEqual(m.rowModel.serverGroupColumns(), [{ path: ['BANK'], columns: ['mtm', 'var'] }, { path: ['BANK', 'FX'], columns: ['mtm', 'var'] }]);
   assert.equal(m.rowModel.setGroupServerValues(['BANK', 'FX'], { mtm: 20, var: 4 }), true);
@@ -74,14 +74,14 @@ test('with clientAggregation off every node figure is the server\'s, put in by p
 });
 
 test('transactions rebuild the tree; a path twice or none is refused in words', () => {
-  const m = model({ groupDefaultExpanded: -1 });
+  const m = model({ openLevels: -1 });
   m.rowModel.applyTransaction({ add: [{ id: 'c1', path: ['BANK', 'CREDIT', 'CDS-1'], name: 'CDS-1', mtm: 5 }], update: [{ id: 't1', path: ['BANK', 'RATES', 'IRS-1'], name: 'IRS-1', mtm: 11, var: 5 }] });
   assert.deepEqual(shown(m), ['BANK -', '  RATES -', '    IRS-1', '    IRS-2', '  FX -', '    FXF-1', '  CREDIT -', '    CDS-1']);
   assert.equal(m.cellValue(0, 1), 67);
   m.rowModel.applyTransaction({ update: [{ id: 't2', path: ['BANK', 'RATES', 'IRS-2'], name: 'IRS-2', mtm: 31, var: 6 }] });
   assert.equal(m.cellValue(0, 1), 68);
   assert.throws(() => model({ rows: ROWS().concat([{ id: 'x', path: ['BANK', 'FX', 'FXF-1'] }]) }), /two rows have the path BANK \/ FX \/ FXF-1/);
-  assert.throws(() => G.createGridModel({ columns: COLS, rows: [], treeData: true }), /getDataPath/);
+  assert.throws(() => G.createGridModel({ columns: COLS, rows: [], treeData: true }), /getTreePath/);
 });
 
 // ---- tree data on server-side rows ---------------------------------------------------------------------------------------------------
@@ -94,8 +94,8 @@ const SROWS = () => [
   { id: 'f1', path: ['BANK', 'FX', 'FXF-1'], name: 'FXF-1', mtm: 20 }
 ];
 const serverTree = (o) => {
-  const ds = G.memoryDatasource(SROWS(), { getDataPath: (r) => r.path });
-  const m = G.createGridModel(Object.assign({ columns: COLS, datasource: ds, treeData: true, isServerSideGroup: (r) => r.treeGroup, getServerSideGroupKey: (r) => r.treeKey }, o));
+  const ds = G.memoryDatasource(SROWS(), { getTreePath: (r) => r.path });
+  const m = G.createGridModel(Object.assign({ columns: COLS, datasource: ds, treeData: true, hasChildren: (r) => r.treeGroup, getTreeKey: (r) => r.treeKey }, o));
   return { m: m, ds: ds };
 };
 const settle = async (m) => { for (let i = 0; i < 6; i++) { await m.rowModel.ensureRange(0, m.rowCount() + 5); } };
@@ -150,7 +150,7 @@ test('server-side tree data: a closed node reopens from the cache; refresh asks 
 });
 
 test('server-side tree data: nodes open by level as they load; expand all and collapse all; the callbacks are required', async () => {
-  const { m } = serverTree({ groupDefaultExpanded: -1 });
+  const { m } = serverTree({ openLevels: -1 });
   await settle(m);
   assert.deepEqual(shown(m), ['BANK -', '  RATES -', '    IRS-1', '    IRS-2', '  FX -', '    FXF-1']);
   m.toggleRow(1, false);
@@ -161,8 +161,8 @@ test('server-side tree data: nodes open by level as they load; expand all and co
   m.rowModel.expandToLevel(99);
   await settle(m);
   assert.equal(m.rowCount(), 6);
-  const one = serverTree({ groupDefaultExpanded: 1 }).m;
+  const one = serverTree({ openLevels: 1 }).m;
   await settle(one);
   assert.deepEqual(shown(one), ['BANK -', '  RATES +', '  FX +']);
-  assert.throws(() => G.createGridModel({ columns: COLS, datasource: G.memoryDatasource([]), treeData: true }), /isServerSideGroup/);
+  assert.throws(() => G.createGridModel({ columns: COLS, datasource: G.memoryDatasource([]), treeData: true }), /hasChildren/);
 });

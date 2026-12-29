@@ -2,6 +2,7 @@
   "name": "drishti-views-threads",
   "title": "Threaded discussion over a dataset",
   "summary": "Threads: a discussion over a dataset",
+  "stability": "stable",
   "entry": "src/drishti_threads.js",
   "requires": [
     "drishti-kernel",
@@ -14,7 +15,7 @@
   ],
   "autoInstall": false,
   "budget": {
-    "js": 31000
+    "js": 31000, "min": 20000
   },
   "indexOrder": 10,
   "provides": {

@@ -115,6 +115,6 @@ class DrillView {
  * @param {HTMLElement} body the panel's body
  * @param {Object} panel
  * @param {Object} ctx the painter's context
- * @returns {{update(panel): void, dispose(): void}}
+ * @returns {{update: function(Object): void, dispose: function(): void}}
  */
 export function drill(body, panel, ctx) { return new DrillView(body, panel, ctx); }

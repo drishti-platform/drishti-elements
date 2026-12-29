@@ -31,7 +31,7 @@ test.beforeEach(() => { C.clearMaskReasons(); C.registerMaskReasons({ entitlemen
 
 test('a restricted column: every cell is the restricted value, it is never a group, a pivot field or a value', () => {
   const col = G.normalizeColumn(COLS[3]);
-  assert.deepEqual([col.sortable, col.filterable, col.enableRowGroup, col.enablePivot, col.enableValue, col.aggFunc], [false, false, false, false, false, null]);
+  assert.deepEqual([col.sortable, col.filterable, col.canGroup, col.canPivot, col.canAggregate, col.agg], [false, false, false, false, false, null]);
   assert.deepEqual(G.getValue({ secret: 5 }, col), { $masked: true, reason: 'entitlement' });
   assert.equal(G.formatValue(G.getValue({ secret: 5 }, col), col), 'Restricted (entitlement)');
   assert.equal(G.restrictedWords(col, 'sort'), 'Cannot sort by Secret: it is restricted for you (no entitlement to this desk).');

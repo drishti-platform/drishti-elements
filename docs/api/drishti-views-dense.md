@@ -18,7 +18,7 @@
 
 A table panel drawn as tiles, a line or chips (layout.place[panel].present)
 
-Bundle `elements/drishti-views-dense/drishti_views_dense.js`, global `Drishti.elements.views_dense`, declarations `elements/drishti-views-dense/drishti-views-dense.d.ts`; layer 4, stability stable, since 3.7.0, bundle 7,559 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-views-dense/drishti_views_dense.js`, global `Drishti.elements.views_dense`, declarations `elements/drishti-views-dense/drishti-views-dense.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 7,559 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -41,4 +41,4 @@ Draws a table panel as tiles, a line or chips.
 | `panel` | `Object` |  |
 | `ctx` | `Object` | the painter's context (its place names the presentation) |
 
-Returns `PresentView`: update(panel), dispose().
+Returns `{update: function(Object): void, dispose: function(): void}`: update(panel), dispose().
