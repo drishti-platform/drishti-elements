@@ -19,6 +19,10 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 5.0.0 (unreleased)
 
+- **Examples for every library.** The gallery has a demo for the chart, graph, tree, view, events and designer libraries that had none, and two
+  whole screens: a risk dashboard and a what-if that resizes three books (its figures are marked Preview).
+- **New guides.** Languages and right-to-left, performance, server data, security policy, server-side drawing and maths in the browser; notes on
+  when to use each element and how it works with a keyboard and a screen reader.
 - **More BI product names on the guard's list** (`config/names-not-used.txt`).
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 
