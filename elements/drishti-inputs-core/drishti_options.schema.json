@@ -85,12 +85,9 @@
      "x-class": "expression"
     },
     "data": {
-     "type": "object",
-     "additionalProperties": {
-      "type": "string"
-     },
+     "x-code": "set by a page's script",
      "description": "data-* attributes (without the prefix; letters, digits and - only, else left out)",
-     "x-class": "value"
+     "x-class": "code-only"
     },
     "attrs": {
      "x-code": "set by a page's script",
@@ -794,18 +791,10 @@
      "description": "extra classes"
     },
     "data": {
-     "type": "object",
-     "additionalProperties": {
-      "type": "string"
-     },
-     "description": "data-* attributes (without the prefix; letters, digits and - only, else left out)"
+     "x-code": "set by a page's script"
     },
     "attrs": {
-     "type": "object",
-     "additionalProperties": {
-      "type": "string"
-     },
-     "description": "other attributes (aria-controls, tabindex ...); null or undefined values are left out, and so is any name the kernel's attrAllowed refuses (on* handlers, style, src, srcdoc, formaction, names outside its allow-list)"
+     "x-code": "set by a page's script"
     }
    },
    "additionalProperties": false,

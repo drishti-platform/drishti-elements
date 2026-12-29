@@ -113,7 +113,7 @@
   },
   "attributes": {
    "drishti-button.attrs": "code-only (a page's script); each name goes through the kernel's attrAllowed: on* handlers, style, src, srcdoc, formaction and names outside the allow-list are left out",
-   "drishti-button.data": "data-<key> through attrAllowed: keys of letters, digits and - only, else left out; the value is text"
+   "drishti-button.data": "code-only (a page's script); data-<key> through attrAllowed: keys of letters, digits and - only, else left out; the value is text"
   }
  }
 }
