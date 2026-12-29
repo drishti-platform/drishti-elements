@@ -140,7 +140,7 @@ export function gemv(alpha, a, x, beta, y) {
  * @property {number} order the order n of the matrix
  * @property {Matrix} l the lower-triangular factor L, A = L L^T (the strict upper triangle is zero)
  * @property {number} logDeterminant the natural logarithm of the determinant of A, 2 sum log L[i][i]
- * @property {(b: ArrayLike<number>) => Float64Array} solve solves A x = b by a forward and a backward substitution
+ * @property {function(ArrayLike<number>): Float64Array} solve solves A x = b by a forward and a backward substitution
  */
 
 /**
@@ -192,7 +192,7 @@ export function cholesky(a) {
  * @property {Int32Array} permutation row i of P A is row permutation[i] of A
  * @property {boolean} singular true when a pivot was exactly zero (solve then refuses)
  * @property {number} determinant the sign of the permutation times the product of the diagonal of U (0 when singular)
- * @property {(b: ArrayLike<number>) => Float64Array} solve solves A x = b; refuses when singular
+ * @property {function(ArrayLike<number>): Float64Array} solve solves A x = b; refuses when singular
  */
 
 /**
@@ -295,8 +295,8 @@ function norm2(x, o, s, n) {
  * @property {number} cols n
  * @property {Matrix} q the thin Q, m by min(m, n), orthonormal columns
  * @property {Matrix} r the upper-triangular R, min(m, n) by n
- * @property {(b: ArrayLike<number>) => Float64Array} applyQt Q^T b (all m values)
- * @property {(b: ArrayLike<number>) => LeastSquares} leastSquares the least-squares solution (m >= n; refuses a rank-deficient matrix)
+ * @property {function(ArrayLike<number>): Float64Array} applyQt Q^T b (all m values)
+ * @property {function(ArrayLike<number>): LeastSquares} leastSquares the least-squares solution (m >= n; refuses a rank-deficient matrix)
  */
 
 /**

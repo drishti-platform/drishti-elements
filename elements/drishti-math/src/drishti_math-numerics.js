@@ -86,7 +86,7 @@ function fn(f) {
  * A root of f in [a, b] by Brent's method (bisection, secant and inverse quadratic interpolation; never worse than bisection). f(a) and f(b)
  * must differ in sign, or one of them be zero; otherwise, and for a NaN at either end, a MathError. The root is within
  * 2 eps |x| + tolerance / 2 of an exact root of the bracket; at most 300 iterations (converged false after them, or when f gives NaN inside).
- * @param {(x: number) => number} f
+ * @param {function(number): number} f
  * @param {number} a
  * @param {number} b
  * @param {number} tolerance positive (required, as on the server)
@@ -137,7 +137,7 @@ export function findRoot(f, a, b, tolerance) {
  * The minimiser of f in [a, b] by Brent's method (golden section with parabolic interpolation): a local minimum of a unimodal function,
  * the position accurate to about 1.5e-8 |x| + tolerance / 3 (the limit of any method that compares values). At most 500 iterations.
  * Refuses a > b or a tolerance that is not positive.
- * @param {(x: number) => number} f
+ * @param {function(number): number} f
  * @param {number} a
  * @param {number} b
  * @param {number} tolerance positive (required, as on the server)
@@ -240,7 +240,7 @@ function simplex(f, start, step, o, counts) {
  * Minimises f from start by the Nelder-Mead simplex (reflection 1, expansion 2, contraction 1/2, shrink 1/2), restarted from the best point
  * while a restart still improves the value. Needs no derivatives; use it up to about ten variables. The objective receives a Float64Array
  * it must not keep. Refuses an empty start or a start holding NaN.
- * @param {(x: Float64Array) => number} f
+ * @param {function(Float64Array): number} f
  * @param {ArrayLike<number>} start
  * @param {NelderMeadOptions} options all six options (required, as on the server); start from NELDER_MEAD_DEFAULTS
  * @returns {MinResult}
@@ -288,7 +288,7 @@ export function nelderMead(f, start, options) {
  * The composite Simpson rule on n equal intervals (n even, at least 2): (h / 3) (f0 + 4 f1 + 2 f2 + ... + 4 f(n-1) + fn). The error is
  * -(b - a) h^4 f''''(xi) / 180, so cubics are exact. a > b gives the negative of the integral over [b, a]; a = b gives 0. Finite bounds
  * only; a NaN from f gives NaN. No server twin.
- * @param {(x: number) => number} f
+ * @param {function(number): number} f
  * @param {number} a
  * @param {number} b
  * @param {number} n the number of intervals, even
@@ -348,7 +348,7 @@ function total(parts, key) {
  * false). Either bound may be infinite: [a, inf) is mapped by x = a + t / (1 - t), (-inf, b] by x = b - (1 - t) / t, (-inf, inf) by
  * x = t / (1 - t^2). The rule never evaluates an end point, so an integrable end-point singularity is handled by the bisection. A NaN
  * from f gives value NaN and converged false. a > b gives the negative of the integral over [b, a]. Deterministic. No server twin.
- * @param {(x: number) => number} f
+ * @param {function(number): number} f
  * @param {number} a
  * @param {number} b
  * @param {IntegrateOptions} options
