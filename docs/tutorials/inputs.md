@@ -32,7 +32,177 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 </script>
 ```
 
-## Step 1: Date picker
+## Step 1: Buttons
+
+The one way a screen draws a button: plain, primary, link and bare, toggles that stay pressed, and a segmented group.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples).
+
+### A primary action
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=0).
+
+The one main action of a screen. The click event carries the browser's own event.
+
+```js
+<drishti-button label="Approve report" variant="primary" action="approve"></drishti-button>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-button');
+  Drishti.elements.kits.bindElement(el, {
+    onClick: function () { console.log('approve pressed'); }
+  });
+});
+</script>
+```
+
+### A toggle that stays pressed
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=1).
+
+toggle flips pressed on each click; change says the new state.
+
+```js
+<drishti-button label="Show matured trades"></drishti-button>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-button');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Show matured trades', toggle: true, pressed: false },
+    onChange: function (detail) { console.log('pressed is now', detail.pressed); }
+  });
+});
+</script>
+```
+
+### A segmented control
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=2).
+
+One button of the row is pressed at a time; use it for a few views or time windows.
+
+```js
+<drishti-button-group></drishti-button-group>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-button-group');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'Window',
+      mode: 'single',
+      value: '1y',
+      buttons: [
+        { action: '1m', label: '1 month' },
+        { action: '3m', label: '3 months' },
+        { action: '1y', label: '1 year' },
+        { action: '5y', label: '5 years' }
+      ]
+    },
+    onChange: function (detail) { console.log('window', detail.value); }
+  });
+});
+</script>
+```
+
+## Step 2: Switch
+
+An on/off setting that takes effect at once, with words beside it and an optional explanation on ?.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples).
+
+### Live prices
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=0).
+
+change carries the new value, true or false.
+
+```js
+<drishti-switch label="Live prices" help="Update the table as quotes arrive"></drishti-switch>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-switch');
+  Drishti.elements.kits.bindElement(el, {
+    onChange: function (detail) { console.log('live', detail.value); }
+  });
+});
+</script>
+```
+
+### Lock a setting
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=1).
+
+A disabled switch keeps its value and cannot be turned; set the options again to lock or unlock it.
+
+```js
+<drishti-switch></drishti-switch>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-switch');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Include intraday positions', help: 'Locked while the day is closing' }
+  });
+  const lock = document.createElement('button');
+  lock.type = 'button';
+  lock.textContent = 'Lock';
+  lock.addEventListener('click', function () { el.options = { label: 'Include intraday positions', disabled: true }; });
+  el.parentNode.appendChild(lock);
+});
+</script>
+```
+
+## Step 3: Time and date-time
+
+A time of day read from what people type (1405, 2pm) and a date with a time in a named zone.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples).
+
+### A cut-off time
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples&ex=0).
+
+Offers the day in 30-minute steps between min and max.
+
+```js
+<drishti-time label="Order cut-off"></drishti-time>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-time');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '16:00', step: 30, min: '09:00', max: '18:00' },
+    onChange: function (detail) { console.log(detail.value); }
+  });
+});
+</script>
+```
+
+### A cut-off with its zone
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples&ex=1).
+
+The zone is named beside the fields; the value is local date and time in it.
+
+```js
+<drishti-datetime label="Valuation cut-off"></drishti-datetime>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-datetime');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '2026-11-06T16:00', timeZone: 'America/New_York', calendar: 'US', businessOnly: true },
+    onChange: function (detail) { console.log(detail.value); }
+  });
+});
+</script>
+```
+
+## Step 4: Date picker
 
 A business date by a holiday calendar (US, UK, TARGET, CA, combined): T, T-1 and the previous month-end as shortcuts, typed dates read, weekends and holidays refused.
 
@@ -80,7 +250,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 2: Date range
+## Step 5: Date range
 
 A range with presets (month to date, last quarter, year to date …) counted from the business date, ends on business days when asked, a longest range.
 
@@ -105,7 +275,7 @@ Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 3: Tree picker
+## Step 6: Tree picker
 
 A hierarchy (desks, books, traders): search, partial selection, a node standing for everything under it, children asked of a server the first time a node opens.
 
@@ -133,7 +303,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 4: Multi-select
+## Step 7: Multi-select
 
 Many values with search, groups, chips with "+N", Select all and Clear, a most-picked limit; keyboard first.
 
@@ -179,7 +349,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 5: Combobox
+## Step 8: Combobox
 
 Type-ahead over a server search (debounced, cancelled when the text changes), or a list; free text when allowed.
 
@@ -206,7 +376,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 6: Select
+## Step 9: Select
 
 One value from a list (the ARIA select-only combobox): arrows, Home and End, Page keys, type-ahead, groups, disabled options; a search on top of a long list.
 
@@ -283,7 +453,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 7: Split pane
+## Step 10: Split pane
 
 Two or more panes with a draggable separator: minimum and maximum sizes, the arrows, Home, End and Enter on the separator, sizes kept as shares of the container and remembered when asked.
 
@@ -341,7 +511,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 8: Tabs
+## Step 11: Tabs
 
 A tablist over panels: arrows, Home and End, a disabled tab skipped, a badge, a closable tab, a panel made the first time it opens; horizontal or vertical.
 
@@ -402,7 +572,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 9: Navigator list
+## Step 12: Navigator list
 
 A searchable list under headings that may nest into a tree: the search matches label, detail and group and keeps a match's parents; the arrows, Right and Left, Enter.
 
@@ -448,7 +618,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 10: Column mapping
+## Step 13: Column mapping
 
 A table of a program's own columns, each with a select of your columns: the same names start mapped, a required column left out and a type that does not fit are said in words.
 
@@ -514,7 +684,7 @@ Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 11: File drop
+## Step 14: File drop
 
 A file to send: dropped or chosen, its type said and checked, then its name, a progress bar and Cancel; send() streams it, nothing held in memory.
 
@@ -539,7 +709,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 12: Form
+## Step 15: Form
 
 A form from a schema: validation in words, conditional fields, arrays, dates by a calendar, the server's checks, a four-eyes submit to a second person.
 
@@ -620,17 +790,7 @@ Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 13: Filter bar
-
-Filters as chips (sets, numbers, text, dates with presets) and a quick search; its filter model goes out on a bus, and a grid follows it.
-
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=examples).
-
-### A grid following the bar
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=examples&ex=0).
-
-## Step 14: Code editor
+## Step 16: Code editor
 
 The vendored CodeMirror with Rachana, YAML, JSON and Python modes, completion from the function catalogue (Ctrl+Space), lint in words, read-only. A JSON editor given a JSON Schema completes the property names valid at the cursor (and enum values after a colon) and lints type, required, enum and additionalProperties. A host's own language is added with registerMode.
 
@@ -725,7 +885,7 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 15: Code diff
+## Step 17: Code diff
 
 Two versions side by side, lines added and removed marked, the counts in words (a Sutra's published and draft versions).
 
@@ -755,9 +915,55 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 </script>
 ```
 
-## Step 16: Guarded action
+## Step 18: Filter bar
 
-The careful way to change something that matters: a dialog shows what will happen and what each change blocks, takes the fields the action needs, asks for a reason, can ask for a typed word, expires, and hands the host one answer with the hash it gave. The host owns the words and the hook that applies it.
+Filters as chips (sets, numbers, text, dates with presets) and a quick search; its filter model goes out on a bus, and a grid follows it.
+
+[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=examples).
+
+### A grid following the bar
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=examples&ex=0).
+
+Give both the same bus: the bar emits, the grid follows.
+
+```js
+<div id="example" style="height: 520px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.filterFields: the fields a reader can filter by (your columns and their members)
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+Drishti.elements.load('drishti-inputs-filters').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    let made = null;
+    const ready = Drishti.elements.load('drishti-grid-view').then(function () {
+      made = (function () {
+        const bus = Drishti.elements.kernel.createBus();
+        const barHost = document.createElement('div');
+        const gridHost = document.createElement('div');
+        gridHost.style.height = '420px';
+        host.appendChild(barHost);
+        host.appendChild(gridHost);
+        const bar = new Drishti.elements.inputs_filters.FilterBar(barHost, { label: 'Filters', fields: data.filterFields, bus: bus, asOf: '2026-11-06', calendar: 'US' });
+        const grid = new Drishti.elements.grid_view.Grid(gridHost, { rows: data.trades, columns: data.columns, getRowId: data.getRowId, title: 'Trades, following the filters' });
+        const off = grid.followFilters(bus);
+        return { destroy: function () { off(); grid.destroy(); bar.destroy(); barHost.remove(); gridHost.remove(); } };
+      }());
+    });
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+## Step 19: Guarded action
+
+The careful way to change something that matters: a dialog shows what will happen and what each change blocks, takes the fields the action needs, asks for a reason, can ask for a typed word, expires, and hands you one answer with the hash you gave.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples).
 
@@ -765,160 +971,211 @@ The careful way to change something that matters: a dialog shows what will happe
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=0).
 
-```js
-const answer = await Drishti.elements.inputs_forms.guardedAction({
-  title: 'Switch off 2 engines',
-  preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],
-  form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },
-  reason: 'required', typedConfirm: 'APPLY', expiresAt: preview.expiresAt, hash: preview.hash,
-  actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],
-  run: (a) => api.post('/switches', { ...a.values, reason: a.reason, hash: a.hash })   // the hash goes back unchanged
-});
-if (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }
-```
-
-### Typed word
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=1). It differs from the first by `typed` = `true`.
+run receives the action, the reason and your hash; your server applies it.
 
 ```js
-const answer = await Drishti.elements.inputs_forms.guardedAction({
-  title: 'Switch off 2 engines',
-  preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],
-  form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },
-  reason: 'required', typedConfirm: 'APPLY', expiresAt: preview.expiresAt, hash: preview.hash,
-  actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],
-  run: (a) => api.post('/switches', { ...a.values, reason: a.reason, hash: a.hash })   // the hash goes back unchanged
+<div id="example" style="height: 560px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-inputs-forms').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host, data, options) {
+    const out = document.createElement('p');
+    const open = Drishti.elements.inputs_core.button(document, { label: 'Review 2 changes…', onClick: function () {
+      Drishti.elements.inputs_forms.guardedAction(Object.assign({
+        title: 'Switch off 2 engines', intro: 'Each stops running everywhere at the next minute.',
+        preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run', 'the credit dashboard'], tone: 'warn' }, { id: 'esg', text: 'Switch off the ESG engine' }],
+        form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads', default: true } } },
+        reason: 'required', hash: 'sha256:9f2c', actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],
+        run: function (a) { console.log(a.action, a.reason, a.hash, a.values); }
+      }, options)).then(function (r) { out.textContent = r.ok ? 'Answered: ' + r.action : 'Walked away: ' + r.why; });
+    } });
+    host.appendChild(open);
+    host.appendChild(out);
+    return { destroy: function () { open.remove(); out.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-if (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }
+</script>
 ```
 
-### An expired preview
+### Type APPLY to confirm
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=2). It differs from the first by `expires` = `"already"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=1).
+
+run receives the action, the reason and your hash; your server applies it.
 
 ```js
-const answer = await Drishti.elements.inputs_forms.guardedAction({
-  title: 'Switch off 2 engines',
-  preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],
-  form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },
-  reason: 'required', typedConfirm: 'APPLY', expiresAt: preview.expiresAt, hash: preview.hash,
-  actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],
-  run: (a) => api.post('/switches', { ...a.values, reason: a.reason, hash: a.hash })   // the hash goes back unchanged
+<div id="example" style="height: 560px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-inputs-forms').then(() => {
+  const host = document.getElementById('example');
+  const options = { typedConfirm: 'APPLY' };
+  const create = function (host, data, options) {
+    const out = document.createElement('p');
+    const open = Drishti.elements.inputs_core.button(document, { label: 'Review 2 changes…', onClick: function () {
+      Drishti.elements.inputs_forms.guardedAction(Object.assign({
+        title: 'Switch off 2 engines', intro: 'Each stops running everywhere at the next minute.',
+        preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run', 'the credit dashboard'], tone: 'warn' }, { id: 'esg', text: 'Switch off the ESG engine' }],
+        form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads', default: true } } },
+        reason: 'required', hash: 'sha256:9f2c', actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],
+        run: function (a) { console.log(a.action, a.reason, a.hash, a.values); }
+      }, options)).then(function (r) { out.textContent = r.ok ? 'Answered: ' + r.action : 'Walked away: ' + r.why; });
+    } });
+    host.appendChild(open);
+    host.appendChild(out);
+    return { destroy: function () { open.remove(); out.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-if (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }
+</script>
 ```
 
-## Step 17: Approval panel
+## Step 20: Approval panel
 
-The page a person reads before deciding on a proposed change: the fields to check first (marked by the word, not only the colour), the whole request as a read-only tree, the hash in full with a Copy button, the earlier approvals (a void one struck through and said), a reason, and the decisions. The hash sent back is the hash shown. An edit is a form; the host re-hashes it, earlier approvals read void on screen, and another person must approve. A change under the person is caught (a stale answer asks for a reload). A part of drishti-inputs, loaded when a page draws it.
+What a person reads before deciding a proposed change: the fields to check first, the whole request, the hash with Copy, earlier approvals, a reason and the decisions. The hash sent back is the hash shown; an edit is re-hashed by your server and needs another approver.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples).
 
-### Optional reason
+### Read and decide
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=0).
 
+decide receives the decision and the hash; check lets the reader edit and re-hash.
+
 ```js
-const AP = await Drishti.elements.kernel.load('drishti-inputs-approval');
-const panel = new AP.ApprovalPanel(host, {
-  request: { subject, payload, schema, hash, risky: ['limit.amount'], approvals },
-  decide: ({ decision, hash, reason, amended }) => api.post('/decisions', { decision, hash, reason, amended }),   // the hash goes back unchanged
-  check: (amended) => api.post('/rehash', amended)                                                              // the server re-hashes an amendment
+<div id="example" style="height: 640px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.limitChange: a proposed limit change with its earlier approvals, as your server would give it (invented)
+Drishti.elements.load('drishti-inputs-approval').then(() => {
+  const host = document.getElementById('example');
+  const options = { reason: 'optional' };
+  const create = function (host, data, options) {
+    const box = document.createElement('div');
+    host.appendChild(box);
+    const panel = new Drishti.elements.inputs_approval.ApprovalPanel(box, { request: data.limitChange, reason: options.reason, keys: true,
+      decide: function (d) { console.log(d.decision, d.hash, d.reason); return Promise.resolve(); },
+      check: function (amended) { return Promise.resolve({ hash: 'sha256:amended-' + JSON.stringify(amended).length }); } });
+    return { destroy: function () { panel.destroy(); box.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-panel.on('decided', (d) => next());
+</script>
 ```
 
 ### A reason is required
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=1). It differs from the first by `reason` = `"required"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=1).
+
+decide receives the decision and the hash; check lets the reader edit and re-hash.
 
 ```js
-const AP = await Drishti.elements.kernel.load('drishti-inputs-approval');
-const panel = new AP.ApprovalPanel(host, {
-  request: { subject, payload, schema, hash, risky: ['limit.amount'], approvals },
-  decide: ({ decision, hash, reason, amended }) => api.post('/decisions', { decision, hash, reason, amended }),   // the hash goes back unchanged
-  check: (amended) => api.post('/rehash', amended)                                                              // the server re-hashes an amendment
+<div id="example" style="height: 640px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.limitChange: a proposed limit change with its earlier approvals, as your server would give it (invented)
+Drishti.elements.load('drishti-inputs-approval').then(() => {
+  const host = document.getElementById('example');
+  const options = { reason: 'required' };
+  const create = function (host, data, options) {
+    const box = document.createElement('div');
+    host.appendChild(box);
+    const panel = new Drishti.elements.inputs_approval.ApprovalPanel(box, { request: data.limitChange, reason: options.reason, keys: true,
+      decide: function (d) { console.log(d.decision, d.hash, d.reason); return Promise.resolve(); },
+      check: function (amended) { return Promise.resolve({ hash: 'sha256:amended-' + JSON.stringify(amended).length }); } });
+    return { destroy: function () { panel.destroy(); box.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-panel.on('decided', (d) => next());
+</script>
 ```
 
-### Past its deadline
+## Step 21: What-if controls
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=2). It differs from the first by `deadline` = `"passed"`.
-
-```js
-const AP = await Drishti.elements.kernel.load('drishti-inputs-approval');
-const panel = new AP.ApprovalPanel(host, {
-  request: { subject, payload, schema, hash, risky: ['limit.amount'], approvals },
-  decide: ({ decision, hash, reason, amended }) => api.post('/decisions', { decision, hash, reason, amended }),   // the hash goes back unchanged
-  check: (amended) => api.post('/rehash', amended)                                                              // the server re-hashes an amendment
-});
-panel.on('decided', (d) => next());
-```
-
-### The request changed under the person
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=3). It differs from the first by `stale` = `true`.
-
-```js
-const AP = await Drishti.elements.kernel.load('drishti-inputs-approval');
-const panel = new AP.ApprovalPanel(host, {
-  request: { subject, payload, schema, hash, risky: ['limit.amount'], approvals },
-  decide: ({ decision, hash, reason, amended }) => api.post('/decisions', { decision, hash, reason, amended }),   // the hash goes back unchanged
-  check: (amended) => api.post('/rehash', amended)                                                              // the server re-hashes an amendment
-});
-panel.on('decided', (d) => next());
-```
-
-## Step 18: What-if controls
-
-A slider, a stepper or a range for an assumption: the value is asked of the server once it rests (debounced), an answer to an older value is dropped, and a failure shows a Retry.
+A slider, a stepper or a range for an assumption: your server is asked once the value rests, an answer to an older value is dropped, and a failure shows a Retry.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples).
 
-### Slider
+### A parallel shock by slider
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=0).
 
-```js
-new Drishti.elements.inputs_filters.WhatIf(host, {
-  mode: 'slider', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25,
-  format: (v) => v + ' bp',
-  call: (v) => fetch('/api/var?shock=' + v).then((r) => r.json()),
-  describe: (r) => 'VaR: ' + r.var
-});
-```
-
-### Stepper
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=1). It differs from the first by `mode` = `"stepper"`.
+call asks your server; describe words the answer.
 
 ```js
-new Drishti.elements.inputs_filters.WhatIf(host, {
-  mode: 'slider', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25,
-  format: (v) => v + ' bp',
-  call: (v) => fetch('/api/var?shock=' + v).then((r) => r.json()),
-  describe: (r) => 'VaR: ' + r.var
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-inputs-filters').then(() => {
+  const host = document.getElementById('example');
+  const options = { mode: 'slider', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25, debounce: 250 };
+  const create = function (host, data, options) {
+    return new Drishti.elements.inputs_filters.WhatIf(host, Object.assign({
+      format: function (v) { return (v > 0 ? '+' : '') + v + ' bp'; },
+      call: function (v) { return new Promise(function (ok) { setTimeout(function () { ok(Array.isArray(v) ? v[1] - v[0] : v); }, 150); }); },
+      describe: function (r) { return 'VaR 99% 1d at this shock: ' + (12 + Math.abs(r) * 0.05).toFixed(1) + 'm (stand-in)'; } }, options));
+  };
+  const made = create(host, data, options);
 });
+</script>
 ```
 
-### Range
+### By stepper
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=2). It differs from the first by `mode` = `"range"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=1).
+
+call asks your server; describe words the answer.
 
 ```js
-new Drishti.elements.inputs_filters.WhatIf(host, {
-  mode: 'slider', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25,
-  format: (v) => v + ' bp',
-  call: (v) => fetch('/api/var?shock=' + v).then((r) => r.json()),
-  describe: (r) => 'VaR: ' + r.var
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-inputs-filters').then(() => {
+  const host = document.getElementById('example');
+  const options = { mode: 'stepper', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25, debounce: 250 };
+  const create = function (host, data, options) {
+    return new Drishti.elements.inputs_filters.WhatIf(host, Object.assign({
+      format: function (v) { return (v > 0 ? '+' : '') + v + ' bp'; },
+      call: function (v) { return new Promise(function (ok) { setTimeout(function () { ok(Array.isArray(v) ? v[1] - v[0] : v); }, 150); }); },
+      describe: function (r) { return 'VaR 99% 1d at this shock: ' + (12 + Math.abs(r) * 0.05).toFixed(1) + 'm (stand-in)'; } }, options));
+  };
+  const made = create(host, data, options);
 });
+</script>
 ```
 
-## Step 19: Query builder
+### A range
 
-Conditions as chips joined by AND: pick a field, an operator and a value (Enter adds), remove with x or Backspace in the empty value. The same query is text that can be typed or pasted.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=2).
+
+call asks your server; describe words the answer.
+
+```js
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-inputs-filters').then(() => {
+  const host = document.getElementById('example');
+  const options = { mode: 'range', label: 'Parallel shock', min: -100, max: 100, step: 5, value: [-25, 25], debounce: 250 };
+  const create = function (host, data, options) {
+    return new Drishti.elements.inputs_filters.WhatIf(host, Object.assign({
+      format: function (v) { return (v > 0 ? '+' : '') + v + ' bp'; },
+      call: function (v) { return new Promise(function (ok) { setTimeout(function () { ok(Array.isArray(v) ? v[1] - v[0] : v); }, 150); }); },
+      describe: function (r) { return 'VaR 99% 1d at this shock: ' + (12 + Math.abs(r) * 0.05).toFixed(1) + 'm (stand-in)'; } }, options));
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+## Step 22: Query builder
+
+Conditions as chips joined by AND: pick a field, an operator and a value (Enter adds), remove with x or Backspace. The same query is text that can be typed or pasted.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=query-builder&tab=examples).
 
@@ -926,10 +1183,24 @@ Conditions as chips joined by AND: pick a field, an operator and a value (Enter 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=query-builder&tab=examples&ex=0).
 
+change carries the conditions and their text.
+
 ```js
-const q = new Drishti.elements.inputs_filters.QueryBuilder(host, { fields: [{ id: 'desk', type: 'enum' }, { id: 'var', type: 'number' }] });
-q.on('change', ({ value, text }) => grid.setFilterModel(toFilter(value)));
-q.setValue('desk = Rates AND var > 100');
+<div id="example" style="height: 260px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-inputs-filters').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const q = new Drishti.elements.inputs_filters.QueryBuilder(host, { label: 'Filter trades',
+      fields: [{ id: 'desk', label: 'Desk', type: 'enum', values: ['Rates', 'Credit', 'FX'] }, { id: 'var', label: 'VaR', type: 'number' }, { id: 'name', label: 'Name' }],
+      value: [{ field: 'desk', op: 'in', value: ['Rates', 'FX'] }, { field: 'var', op: 'ge', value: 100 }] });
+    q.on('change', function (d) { console.log(d.text); });
+    return { destroy: function () { q.destroy(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Where to go on

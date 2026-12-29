@@ -51,6 +51,35 @@ core.load('drishti-maps').then(async (P) => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=geo-helper&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#geo-helper-1)
 
+### Exposure by continent
+
+placeData asks your server for the rows of each level.
+
+```example map-regions
+<div id="example" style="height: 480px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.regionExposure: a stand-in for your server: exposure by continent, sub-region or country for a drill level
+Drishti.elements.load('drishti-maps').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const el = document.createElement('drishti-chart');
+    host.appendChild(el);
+    data.regionExposure('continents').then(function (rows) {
+      el.spec = { kind: 'map', title: 'Exposure (EAD) by region', level: 'continents', data: { rows: rows }, place: 'code', id: 'code',
+        metrics: [{ field: 'ead', title: 'Exposure (EAD)', format: 'money' }], scale: { type: 'quantile', classes: 4 }, drill: 'regions', disclaimer: true };
+      el.options = { mapsBase: Drishti.elements.kernel.url('vendor/echarts/maps/'), placeData: data.regionExposure, height: 440 };
+    });
+    return { destroy: function () { if (el.chart) { el.chart.destroy(); } el.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#map-regions)
+
 ## API
 
 Every name below is on [the library's reference](../api/drishti-maps.md) with its parameters, types and words.

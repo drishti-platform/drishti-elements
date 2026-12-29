@@ -21,6 +21,32 @@ The framework kits: a typed component for every custom element in React and Vue 
 
 library [`drishti-kits`](../api/drishti-kits.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 25,675 bytes
 
+```example kits-bind-element
+<div id="example" style="height: 300px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-kits').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const select = document.createElement('drishti-select');
+    const log = document.createElement('p');
+    log.setAttribute('role', 'status');
+    host.appendChild(select);
+    host.appendChild(log);
+    const binding = Drishti.elements.kits.bindElement(select, {
+      label: 'Reporting currency',
+      options: { options: ['USD', 'EUR', 'GBP', 'JPY'], value: 'USD' },
+      onChange: function (detail) { log.textContent = 'Picked ' + detail.value; }
+    });
+    return { destroy: function () { binding.release(); select.remove(); log.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=kit-binding&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=kit-binding&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#kits-bind-element)
+
 ## When to use
 
 See the [family guide](../guides/foundation.md) for what the family is for.

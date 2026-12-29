@@ -21,14 +21,27 @@ The module model's parts: the module switcher, My modules cards, the Admin tabs,
 
 library [`drishti-modules`](../api/drishti-modules.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 32,103 bytes
 
-```example module-switcher-0
-import { ModuleSwitcher } from '/elements/drishti-modules/src/drishti_index.js';
-
-const sw = new ModuleSwitcher(document, { current: { title: 'Risk' }, lenses, modules, onPick: (p) => open(p.href), onMine: () => openMine() });
-host.appendChild(sw.element);
+```example switcher-modules
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.lenses: the lenses the person can switch between
+//   data.personModules: the modules your server says the person has, by family (invented)
+Drishti.elements.load('drishti-modules').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const sw = new Drishti.elements.modules.ModuleSwitcher(document, { current: { title: 'Risk' }, lenses: data.lenses, modules: data.personModules,
+      onPick: function (p) { console.log(p.kind, p.id); }, onMine: function () { console.log('mine'); } });
+    host.appendChild(sw.element);
+    return { destroy: function () { sw.destroy(); sw.element.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=module-switcher&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=module-switcher&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#module-switcher-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=module-switcher&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=module-switcher&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#switcher-modules)
 
 ## When to use
 
@@ -36,16 +49,29 @@ See the [family guide](../guides/foundation.md) for what the family is for.
 
 ## Examples
 
-### No modules known
+### When the modules are not known
 
-```example module-switcher-1
-import { ModuleSwitcher } from '/elements/drishti-modules/src/drishti_index.js';
+Say why in a note instead of showing an empty list.
 
-const sw = new ModuleSwitcher(document, { current: { title: 'Risk' }, lenses, modules, onPick: (p) => open(p.href), onMine: () => openMine() });
-host.appendChild(sw.element);
+```example switcher-unknown
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.lenses: the lenses the person can switch between
+Drishti.elements.load('drishti-modules').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const sw = new Drishti.elements.modules.ModuleSwitcher(document, { current: { title: 'Risk' }, lenses: data.lenses, modules: [], note: 'Modules are not available on this server yet' });
+    host.appendChild(sw.element);
+    return { destroy: function () { sw.destroy(); sw.element.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=module-switcher&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=module-switcher&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#module-switcher-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=module-switcher&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=module-switcher&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#switcher-unknown)
 
 ## API
 

@@ -34,36 +34,38 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 
 ## Step 1: Column vectors and kernels
 
-A table held by column: numbers as a typed array, words as one code per row into the list of distinct words. A filter is a bitmap (a word column is tested once per distinct word, not once per row) and a sort is an index over one typed key per column; the data is never moved. The page shows what each column holds and what a filter and a sort found.
+A table held by column: numbers as a typed array, words as one code per row. A filter is a bitmap and a sort is an index over one typed key per column; the data is never moved.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples).
 
-### 100,000 rows, the Rates desk
+### Filter and sort 100,000 rows
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=0).
 
-```js
-import { ColumnTable, columnBits, sortKeyOf, sortIndex } from '/elements/drishti-data-core/src/drishti_index.js';
-
-const table = ColumnTable.fromRows(rows);        // or ColumnTable.fromFrame(frame) for an Arrow frame
-const bits = columnBits(table.vector('desk'), (v) => v === 'Rates');
-const kept = bits.toIndex();                     // the numbers of the rows that pass
-const keys = sortKeyOf(table.vector('mtm'), (a, b) => a - b);
-const order = sortIndex(kept.slice(), [keys], [-1]);   // the rows, largest first; the data is not moved
-```
-
-### A million rows
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=columnar-data&tab=examples&ex=1). It differs from the first by `rows` = `"1000000"`, `desk` = `"FX"`.
+Keep one desk, sort it by MTM and read the best row.
 
 ```js
-import { ColumnTable, columnBits, sortKeyOf, sortIndex } from '/elements/drishti-data-core/src/drishti_index.js';
-
-const table = ColumnTable.fromRows(rows);        // or ColumnTable.fromFrame(frame) for an Arrow frame
-const bits = columnBits(table.vector('desk'), (v) => v === 'FX');
-const kept = bits.toIndex();                     // the numbers of the rows that pass
-const keys = sortKeyOf(table.vector('mtm'), (a, b) => a - b);
-const order = sortIndex(kept.slice(), [keys], [-1]);   // the rows, largest first; the data is not moved
+<div id="example" style="height: 240px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columnarTrades: 100,000 invented trades held by column (your own ColumnTable or an Arrow frame)
+Drishti.elements.load('drishti-data-core').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const D = Drishti.elements.data_core;
+    const table = data.columnarTrades;
+    const kept = D.columnBits(table.vector('desk'), function (v) { return v === 'Rates'; }).toIndex();
+    const keys = D.sortKeyOf(table.vector('mtm'), function (a, b) { return a - b; });
+    const order = D.sortIndex(kept.slice(), [keys], [-1]);
+    const out = document.createElement('p');
+    out.textContent = kept.length.toLocaleString('en') + ' Rates trades; the largest MTM is ' + table.value('mtm', order[0]) + ' on ' + table.value('id', order[0]);
+    host.appendChild(out);
+    return { destroy: function () { out.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Step 2: Data sources
@@ -72,16 +74,36 @@ One data-source contract the grid and the chart share: rows in memory, REST page
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=examples).
 
-### 20,000 rows from a memory source
+### 20,000 rows paged from a source
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=data-source&tab=examples&ex=0).
 
-```js
-import { memorySource } from '/elements/drishti-data-core/src/drishti_index.js';
-import { Grid } from '/elements/drishti-grid-view/src/drishti_index.js';
+memorySource stands in for restSource(url), serverSideSource(url) or arrowSource(url).
 
-const datasource = memorySource(rows, { delay: 30 });   // or restSource(url), serverSideSource(url), arrowSource(url)
-new Grid(document.getElementById('grid'), { columns, datasource, getRowId, blockSize: 100 });
+```js
+<div id="example" style="height: 440px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.trades20000: 20,000 synthetic trades with the same fields (your rows)
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+Drishti.elements.load('drishti-data-core').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    let made = null;
+    const ready = Drishti.elements.load('drishti-grid-view').then(function () {
+      made = (function () {
+        const source = Drishti.elements.data_core.memorySource(data.trades20000, { delay: 30 });
+        const grid = new Drishti.elements.grid_view.Grid(host, { columns: data.columns, datasource: source, getRowId: data.getRowId, title: 'Trades (memorySource)', blockSize: 100 });
+        return { destroy: function () { grid.destroy(); } };
+      }());
+    });
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Step 3: Frames (Arrow and JSON)
@@ -94,11 +116,31 @@ A frame: typed columns (numbers as Float64Array), rows as views over them, from 
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=frames&tab=examples&ex=0).
 
-```js
-import { ArrowClient, fromJson } from '/elements/drishti-data-core/src/drishti_index.js';
+fromJson takes your server's columns and rows; ArrowClient reads Arrow the same way.
 
-const frame = await new ArrowClient({}).read({ url: '/api/v1/rows.arrow' });   // or fromJson(answer)
-const { columns, rows, getRowId } = frame.toGrid({ id: 'ID' });
+```js
+<div id="example" style="height: 440px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-data-core').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    let made = null;
+    const ready = Drishti.elements.load('drishti-grid-view').then(function () {
+      made = (function () {
+        const rows = [];
+        for (let i = 0; i < 40; i++) { rows.push(['T' + (i + 1), ['Rates', 'Credit', 'FX'][i % 3], (i - 18) * 125000, '2026-10-' + String(1 + (i % 28)).padStart(2, '0')]); }
+        const frame = Drishti.elements.data_core.fromJson({ columns: ['ID', 'DESK', 'MTM', 'TRADE_DATE'], rows: rows });
+        const table = frame.toGrid({ id: 'ID', formats: { MTM: 'amount0' } });
+        const grid = new Drishti.elements.grid_view.Grid(host, { columns: table.columns, rows: table.rows, getRowId: table.getRowId, title: 'From a frame' });
+        return { destroy: function () { grid.destroy(); } };
+      }());
+    });
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Step 4: Data Protocol source

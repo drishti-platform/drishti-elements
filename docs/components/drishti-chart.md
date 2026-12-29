@@ -153,21 +153,6 @@ Drishti.elements.load(['drishti-chart-core', 'drishti-kits']).then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#map-canada-provinces-and-territories)
 
-### Exposure by continent
-
-The world by continent, then a continent's sub-regions, then a sub-region's countries, then a country's first-level regions: double-click (or the Drill button) to go down, the breadcrumb to go up. One grouping (world-regions.yaml) is read by the map and by the server, so a figure by region is the server's; the map only draws it. The Data table is the alternative.
-
-```example map-world-regions-0
-import { Chart } from '/elements/drishti-chart-core/src/drishti_index.js';   // the library (new Chart(el, spec)); it registers <drishti-chart> too
-const chart = document.getElementById('chart');
-const spec = { kind: 'map', level: 'continents', place: 'code', data: { rows: byContinent },   // rows from the server, grouped by the same world-regions.yaml
-  metrics: [{ field: 'ead', format: 'money' }] };
-chart.spec = spec;
-chart.options = { placeData: (level) => fetch('/api/exposure?by=' + level).then((r) => r.json()) };
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#map-world-regions-0)
-
 ## API
 
 ### Attributes

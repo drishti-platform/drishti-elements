@@ -223,72 +223,84 @@ Points in three dimensions joined in order, coloured by a figure, turned by a dr
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=chart-trace3d&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#chart-trace3d-1)
 
-### Within the limit
+### Diverging about zero
 
-A figure against its limit and the bands behind it: horizontal or vertical, over-limit drawn in the bad tone, with its words in the label for a screen reader. The grid's bullet and bar cells are this drawing.
+Use colourScale for the cell and legend for the key.
 
-```example bullet-0
-host.appendChild(Drishti.elements.chart_core.bullet(document, {
-  value: 82, limit: 100, label: 'VaR 99% 1d',
-  bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
-}));
+```example colour-diverging
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-chart-core').then(() => {
+  const host = document.getElementById('example');
+  const options = { type: 'diverging', domain: [-40, 100], midpoint: 0 };
+  const create = function (host, data, options) {
+    const charts = Drishti.elements.chart_core;
+    const theme = charts.chartTheme({ element: host });
+    const scale = charts.colourScale(Object.assign({ ramp: options.type === 'diverging' ? theme.diverging : theme.sequential, format: function (v) { return String(Math.round(v)); } }, options));
+    const note = document.createElement('p');
+    note.textContent = 'colour(70) = ' + scale.colour(70) + ', colour(-20) = ' + scale.colour(-20);
+    const legend = scale.legend(document);
+    host.appendChild(legend); host.appendChild(note);
+    return { destroy: function () { legend.remove(); note.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-0)
-
-### Over the limit
-
-```example bullet-1
-host.appendChild(Drishti.elements.chart_core.bullet(document, {
-  value: 82, limit: 100, label: 'VaR 99% 1d',
-  bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
-}));
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-1)
-
-### Vertical
-
-```example bullet-2
-host.appendChild(Drishti.elements.chart_core.bullet(document, {
-  value: 82, limit: 100, label: 'VaR 99% 1d',
-  bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
-}));
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#bullet-2)
-
-### Diverging about 0
-
-A sequential or diverging scale with a midpoint: the colour of a figure and a legend as an element (low, middle, high). The ramps are the theme's, so dark and light follow.
-
-```example colour-scale-0
-const scale = Drishti.elements.chart_core.colourScale({ type: 'diverging', domain: [-40, 100], midpoint: 0, ramp: theme.diverging });
-scale.colour(70);
-host.appendChild(scale.legend(document));
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#colour-scale-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#colour-diverging)
 
 ### Sequential
 
-```example colour-scale-1
-const scale = Drishti.elements.chart_core.colourScale({ type: 'diverging', domain: [-40, 100], midpoint: 0, ramp: theme.diverging });
-scale.colour(70);
-host.appendChild(scale.legend(document));
+Use colourScale for the cell and legend for the key.
+
+```example colour-sequential
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-chart-core').then(() => {
+  const host = document.getElementById('example');
+  const options = { type: 'sequential', domain: [-40, 100], midpoint: 0 };
+  const create = function (host, data, options) {
+    const charts = Drishti.elements.chart_core;
+    const theme = charts.chartTheme({ element: host });
+    const scale = charts.colourScale(Object.assign({ ramp: options.type === 'diverging' ? theme.diverging : theme.sequential, format: function (v) { return String(Math.round(v)); } }, options));
+    const note = document.createElement('p');
+    note.textContent = 'colour(70) = ' + scale.colour(70) + ', colour(-20) = ' + scale.colour(-20);
+    const legend = scale.legend(document);
+    host.appendChild(legend); host.appendChild(note);
+    return { destroy: function () { legend.remove(); note.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#colour-scale-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#colour-sequential)
 
 ### VaR by desk
 
-One chart per member of a field on one shared y scale, with the crosshair linked: point at a day in one panel and every panel shows it.
+facets splits the rows by a field.
 
-```example small-multiples-0
-Drishti.elements.chart_core.facets(host, { kind: 'line', x: { field: 'day' }, y: { field: 'var' }, data: { rows } }, 'desk', { columns: 2 });
+```example multiples-desks
+<div id="example" style="height: 520px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskDays: 30 days of a figure for four desks (your rows: desk, day, var)
+Drishti.elements.load('drishti-chart-core').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const made = Drishti.elements.chart_core.facets(host, { kind: 'line', x: { field: 'day', type: 'category' }, y: { field: 'var' }, series: [{ field: 'var' }], data: { rows: data.deskDays } }, 'desk', { columns: 2 });
+    return { destroy: function () { made.destroy(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#small-multiples-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#multiples-desks)
 
 ## Its elements
 

@@ -21,6 +21,31 @@ The one icon library of Drishti Elements: one set (Bootstrap Icons, MIT), drawn 
 
 library [`drishti-icons`](../api/drishti-icons.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 182,914 bytes
 
+```example icons-meanings
+<div id="example" style="height: 260px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-icons').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const list = document.createElement('ul');
+    ['limit', 'breach', 'counterparty', 'download', 'plus', 'gear-wide-connected'].forEach(function (name) {
+      const item = document.createElement('li');
+      const svg = Drishti.elements.icons.iconEl(name, document);
+      if (svg) { item.appendChild(svg); }
+      item.appendChild(document.createTextNode(' ' + name));
+      list.appendChild(item);
+    });
+    host.appendChild(list);
+    return { destroy: function () { list.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=icons&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=icons&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#icons-meanings)
+
 ## When to use
 
 See the [family guide](../guides/foundation.md) for what the family is for.

@@ -17,15 +17,54 @@
 
 # `<drishti-switch>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+An on and off setting that takes effect at once.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example switch-live
+<drishti-switch label="Live prices" help="Update the table as quotes arrive"></drishti-switch>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-switch');
+  Drishti.elements.kits.bindElement(el, {
+    onChange: function (detail) { console.log('live', detail.value); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#switch-live)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a setting that takes effect at once: show live prices, include matured trades. If the change waits for a Save button, use a check box in a form.
+
+## Examples
+
+### Lock a setting
+
+A disabled switch keeps its value and cannot be turned; set the options again to lock or unlock it.
+
+```example switch-off
+<drishti-switch></drishti-switch>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-switch');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Include intraday positions', help: 'Locked while the day is closing' }
+  });
+  const lock = document.createElement('button');
+  lock.type = 'button';
+  lock.textContent = 'Lock';
+  lock.addEventListener('click', function () { el.options = { label: 'Include intraday positions', disabled: true }; });
+  el.parentNode.appendChild(lock);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=switch&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#switch-off)
 
 ## API
 
@@ -33,7 +72,7 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `disabled` | `boolean` | `false` | once, when it joins the page |  |
+| `disabled` | `boolean` | `false` | once, when it joins the page | Present: the switch cannot be turned. |
 | `help` | `string` |  | once, when it joins the page | what the switch does, on its ? (title and aria-description) |
 | `label` | `string` |  | once, when it joins the page | the words beside the track |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
@@ -45,7 +84,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `mode`, `name`, `p
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Turns the control off and on; reads true while it is off. |
 | `options` | `SwitchOptions` | read and write | Every option at once (`SwitchOptions`); setting it draws the element again. |
 | `value` | `SwitchOptions['value']` | read and write | on or off |
 
@@ -66,7 +105,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
+| `drishti:change` | `{ value: boolean }` | The reader turned the switch; detail.value is the new state. |
 
 ### Methods
 
@@ -116,6 +155,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+It is a button with `role="switch"` and `aria-checked`; Space and Enter turn it. `help` adds a `?` whose words are also the control's description.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

@@ -21,16 +21,28 @@ The grid's look: Grid and &lt;drishti-grid&gt; in three layouts and three densit
 
 library [`drishti-grid-view`](../api/drishti-grid-view.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 256,394 bytes
 
-```example grid-cells-0
-const G = Drishti.elements.grid_view;
-grid.options = { rows, columns: [
-  { field: 'var99', cellRenderer: G.bulletCell({ limit: 'limit', bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 160, tone: 'bad' }] }) },
-  { field: 'notional', cellRenderer: G.barCell({ max: 1000 }) },
-  { field: 'last', cellRenderer: G.sparklineCell({ values: 'trend' }) }
-] };
+```example columnar-grid
+<div id="example" style="height: 460px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.columnarTrades: 100,000 invented trades held by column (your own ColumnTable or an Arrow frame)
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const box = document.createElement('div');
+    box.style.height = '440px';
+    host.appendChild(box);
+    const grid = new Drishti.elements.grid_view.Grid(box, { rowModel: 'columnar', table: data.columnarTrades, idField: 'id', title: 'Trades (held by column)', layout: 'terminal', density: 'compact',
+      columns: [{ field: 'id', header: 'Trade', width: 120 }, { field: 'desk', header: 'Desk' }, { field: 'ccy', header: 'Ccy' }, { field: 'mtm', header: 'MTM', type: 'number', agg: 'sum' }] });
+    return { destroy: function () { grid.destroy(); box.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-cells-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#columnar-grid)
 
 ## When to use
 
@@ -38,57 +50,258 @@ See the [family guide](../guides/grid.md) for what the family is for.
 
 ## Examples
 
-### Heat pivot of VaR
+### The grid with the sample French table
 
-The conditional-format rule builder (a form from a schema: compare with a figure, top share, scale, bars), a link that carries a saved view in its fragment, and the heat-cell pivot preset with its marginal totals.
+use() sets the language of the whole page; set it back with use('en').
 
-```example grid-rules-0
-const G = Drishti.elements.grid_view;
-grid.options = Object.assign({ rows, columns }, G.heatPivotPreset(['var99', 'mtm']));
-G.openRuleBuilder(grid.grid);
-const link = G.shareLink(location.href, grid.grid.getState());
-const view = G.readSharedView(location.href);
+```example grid-words-french
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+//   data.tradeId: a stable row id: edits, live updates and selection follow it
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    let grid = null, gone = false;
+    Drishti.elements.load('drishti-grid-words').then(function () {
+      if (gone) { return; }
+      Drishti.elements.grid_words.use('fr');
+      grid = new Drishti.elements.grid_view.Grid(host, { rows: data.swapTrades, getRowId: data.tradeId, sidePanel: true,
+        columns: [{ field: 'id', header: 'Opération', width: 130 }, { field: 'desk', header: 'Bureau' }, { field: 'notional', header: 'Nominal', type: 'number', format: 'amount0' }] });
+    });
+    return { destroy: function () { gone = true; if (grid) { grid.destroy(); } Drishti.elements.grid_words.use('en'); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-rules&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-rules&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-rules-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-words&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-words&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-words-french)
 
-### Nine pivots
+### Trade blotter
 
-The three layouts (wells, panel, terminal) in the three densities (comfortable, compact, terminal): nine grids of one component.
+Edit a status or a notional, filter with the chips, group by dragging a heading. Your server gets each edit in writeBack.
 
-```example layouts-0
-
+```example showcase-blotter-live
+<div id="example" style="height: 720px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.blotterTrades: 1,200 invented trades with desk, product, counterparty, status, notional, MTM and day P&L (your trade feed)
+//   data.blotterColumns: the blotter columns: money columns add up, the status is a toned chip, price fields are editable (your column definitions)
+//   data.blotterFields: what a reader can filter the blotter by (your columns and their members)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    let made = null;
+    const ready = Drishti.elements.load(['drishti-inputs-filters', 'drishti-grid-live']).then(function () {
+      made = (function () {
+        const rows = data.blotterTrades.map(function (r) { return Object.assign({}, r); });
+        const bus = Drishti.elements.kernel.createBus();
+        const barHost = document.createElement('div');
+        const gridHost = document.createElement('div');
+        const note = document.createElement('p');
+        note.setAttribute('role', 'status');
+        gridHost.style.height = '620px';
+        host.appendChild(barHost);
+        host.appendChild(gridHost);
+        host.appendChild(note);
+        const bar = new Drishti.elements.inputs_filters.FilterBar(barHost, { label: 'Blotter filters', fields: data.blotterFields, bus: bus });
+        const grid = new Drishti.elements.grid_view.Grid(gridHost, { columns: data.blotterColumns, rows: rows, getRowId: data.getRowId, title: 'Trade blotter', density: 'compact', layout: 'wells',
+          groupWell: true, headingDrag: true, openLevels: -1, groupFooters: false, grandTotalAt: 'bottom', checkboxes: true,
+          live: { flashMs: 900, asyncWaitMs: 80 },
+          editing: { undoLimit: 50, writeBack: function (tx) { note.textContent = 'Sent to your server: ' + JSON.stringify(tx).slice(0, 120); return Promise.resolve({ status: 'applied' }); } } });
+        const off = grid.followFilters(bus);
+        grid.model.setRowGroups(['DESK']);
+        const feed = Drishti.elements.grid_live.manualFeed();
+        grid.connectLive(feed);
+        let turn = 0;
+        const timer = setInterval(function () {
+          const update = [];
+          for (let i = 0; i < 4; i++) {
+            const row = rows[(turn * 37 + i * 211) % rows.length];
+            row.PNL += (turn + i) % 3 === 0 ? -9000 : 7000;
+            row.MTM += (turn + i) % 3 === 0 ? -15000 : 11000;
+            update.push(Object.assign({}, row));
+          }
+          turn += 1;
+          feed.push({ type: 'transaction', update: update });
+        }, 800);
+        return { destroy: function () { clearInterval(timer); off(); grid.destroy(); bar.destroy(); barHost.remove(); gridHost.remove(); note.remove(); } };
+      }());
+    });
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#layouts-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=showcase-blotter&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=showcase-blotter&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#showcase-blotter-live)
 
-### Nine flat grids
+### Desk and product by currency
 
-```example layouts-1
+Change the rows, columns and values with the chips above the grid; export the result to Excel.
 
+```example showcase-pivot-mtm
+<div id="example" style="height: 700px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.blotterTrades: 1,200 invented trades with desk, product, counterparty, status, notional, MTM and day P&L (your trade feed)
+//   data.blotterColumns: the blotter columns: money columns add up, the status is a toned chip, price fields are editable (your column definitions)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const gridHost = document.createElement('div');
+    gridHost.style.height = '660px';
+    host.appendChild(gridHost);
+    const grid = new Drishti.elements.grid_view.Grid(gridHost, { columns: data.blotterColumns, rows: data.blotterTrades, getRowId: data.getRowId, title: 'MTM and day P&L by currency', density: 'compact',
+      openLevels: -1, pivot: { rows: ['DESK', 'PRODUCT'], columns: ['CCY'], values: [{ colId: 'MTM', agg: 'sum' }, { colId: 'PNL', agg: 'sum' }] },
+      conditionalFormats: [{ column: 'MTM', measure: 'MTM', type: 'colourScale' }, { column: 'PNL', measure: 'Day P&L', type: 'dataBar' }] });
+    grid.runAction('expand-all');
+    return { destroy: function () { grid.destroy(); gridHost.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#layouts-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=showcase-pivot&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=showcase-pivot&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#showcase-pivot-mtm)
 
-### A manual feed
+### Desks with their last 30 days
 
-Transactions by row id from a feed (here a manual feed: SSE and WebSocket feeds take the same messages), batched, with the up and down flash.
+The renderers come from the grid library.
 
-```example live-0
-
+```example grid-cells-desks
+<div id="example" style="height: 380px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskSeries: six desks with a VaR limit, 30 days of figures and a notional (invented, seeded)
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const G = Drishti.elements.grid_view;
+    return new G.Grid(host, { rows: data.deskSeries, getRowId: function (r) { return r.id; }, columns: [{ field: 'desk', header: 'Desk', width: 130 },
+      { field: 'var99', header: 'VaR 99% 1d', type: 'number', width: 100 },
+      { field: 'var99', id: 'bullet', header: 'Against the limit', width: 180, cellRenderer: G.bulletCell({ limit: 'limit', showValue: false, bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 160, tone: 'bad' }] }) },
+      { field: 'notional', header: 'Notional', type: 'number', width: 160, cellRenderer: G.barCell({ max: 1000 }) },
+      { field: 'last', header: '30 days', type: 'number', width: 150, cellRenderer: G.sparklineCell({ values: 'trend' }) },
+      { field: 'last', id: 'winloss', header: 'Up or down', type: 'number', width: 150, cellRenderer: G.sparklineCell({ values: 'moves', kind: 'winloss' }) }] });
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#live-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-cells&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-cells-desks)
 
-### Export a pivot
+### A heat pivot of VaR
 
-CSV and a real .xlsx (values, outline levels, number formats) written in the browser by drishti-grid's own writer: no dependency.
+Add a rule, or copy a link to the view you set up.
 
-```example export-0
-
+```example rules-heat-pivot
+<div id="example" style="height: 440px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskRegions: VaR and MTM of four desks in three regions (invented)
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const G = Drishti.elements.grid_view;
+    const bar = document.createElement('div');
+    const box = document.createElement('div');
+    box.style.height = '340px';
+    host.appendChild(bar); host.appendChild(box);
+    const grid = new G.Grid(box, Object.assign({ rows: data.deskRegions, getRowId: function (r) { return r.desk + r.region; },
+      columns: [{ field: 'desk', header: 'Desk' }, { field: 'region', header: 'Region' }, { field: 'var99', header: 'VaR 99% 1d', type: 'number' }, { field: 'mtm', header: 'MTM', type: 'number' }] }, G.heatPivotPreset(['var99', 'mtm'])));
+    bar.appendChild(Drishti.elements.inputs_core.button(document, { label: 'Add a rule…', onClick: function () { G.openRuleBuilder(grid); } }));
+    bar.appendChild(Drishti.elements.inputs_core.button(document, { label: 'Copy a link to this view', onClick: function () { console.log(G.shareLink(location.href, grid.getState())); } }));
+    return { destroy: function () { grid.destroy(); bar.remove(); box.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=export&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=export&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#export-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-rules&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-rules&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#rules-heat-pivot)
+
+### Nine grids of one pivot
+
+layout and density are options (and attributes of the element).
+
+```example layouts-matrix
+<div id="example" style="height: 1200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const made = [];
+    ['wells', 'panel', 'terminal'].forEach(function (layout) {
+      ['comfortable', 'compact', 'terminal'].forEach(function (density) {
+        const title = document.createElement('h3');
+        title.textContent = layout + ' · ' + density;
+        const box = document.createElement('div');
+        box.style.height = '300px';
+        host.appendChild(title);
+        host.appendChild(box);
+        made.push(new Drishti.elements.grid_view.Grid(box, { rows: data.trades, columns: data.columns, getRowId: data.getRowId, layout: layout, density: density,
+          pivot: { rows: ['DESK'], columns: ['REGION'], values: [{ colId: 'MTM', agg: 'sum' }] } }));
+      });
+    });
+    return { destroy: function () { made.forEach(function (g) { g.destroy(); }); host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#layouts-matrix)
+
+### A feed that ticks the MTM
+
+connectLive takes any feed; push a transaction and the changed cells flash.
+
+```example live-feed
+<div id="example" style="height: 440px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+Drishti.elements.load('drishti-grid-view').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const rows = data.trades.map(function (r) { return Object.assign({}, r); });
+    const grid = new Drishti.elements.grid_view.Grid(host, { rows: rows, columns: data.columns, getRowId: data.getRowId, layout: 'wells', density: 'compact', title: 'Live MTM', live: { flashMs: 1200, asyncWaitMs: 50 } });
+    const feed = Drishti.elements.grid_live.manualFeed();
+    grid.connectLive(feed);
+    let turn = 0;
+    const timer = setInterval(function () {
+      const row = rows[(turn++ * 7) % 40];
+      row.MTM = Math.round(row.MTM + (turn % 2 ? 250000 : -180000));
+      feed.push({ type: 'transaction', update: [Object.assign({}, row)] });
+    }, 500);
+    return { destroy: function () { clearInterval(timer); grid.destroy(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#live-feed)
 
 ## Its elements
 

@@ -17,15 +17,40 @@
 
 # `<drishti-button-group>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+A row of buttons where one, or several actions, can be pressed.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example button-group-window
+<drishti-button-group></drishti-button-group>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-button-group');
+  Drishti.elements.kits.bindElement(el, {
+    options: {
+      label: 'Window',
+      mode: 'single',
+      value: '1y',
+      buttons: [
+        { action: '1m', label: '1 month' },
+        { action: '3m', label: '3 months' },
+        { action: '1y', label: '1 year' },
+        { action: '5y', label: '5 years' }
+      ]
+    },
+    onChange: function (detail) { console.log('window', detail.value); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#button-group-window)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for two to five choices that are all worth showing at once: a time window, a view switch. In the default `single` mode exactly one stays
+pressed. For longer lists use a select.
 
 ## API
 
@@ -44,7 +69,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Turns the control off and on; reads true while it is off. |
 | `options` | `ButtonGroupOptions` | read and write | Every option at once (`ButtonGroupOptions`); setting it draws the element again. |
 | `value` | `ButtonGroupOptions['value']` | read and write | the pressed button's value in mode single (the value of a button is its data.value, else its action) |
 
@@ -66,13 +91,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
+| `drishti:change` | `{ value: string }` | The reader pressed another button (mode single); detail.value names it. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Moves the keyboard focus into the control. |
 
 ### Slots and parts
 
@@ -116,6 +141,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+The row has a name (`label`), and each button is a real button in the tab order with `aria-pressed` on the chosen one.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

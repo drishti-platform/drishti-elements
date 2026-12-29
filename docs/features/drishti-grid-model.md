@@ -21,6 +21,32 @@ The grid without a look: columns, the client-side and server-side row models, tr
 
 library [`drishti-grid-model`](../api/drishti-grid-model.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 214,988 bytes
 
+```example grid-model-totals
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+//   data.tradeId: a stable row id: edits, live updates and selection follow it
+Drishti.elements.load('drishti-grid-model').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const model = Drishti.elements.grid_model.createGridModel({ rows: data.swapTrades, getRowId: data.tradeId,
+      columns: [{ field: 'desk', header: 'Desk' }, { field: 'notional', header: 'Notional', type: 'number', agg: 'sum' }, { field: 'mtm', header: 'MTM', type: 'number', agg: 'sum' }] });
+    model.setRowGroups(['desk']);
+    model.setFilterModel({ notional: { type: 'number', op: 'gte', value: 20000000 } });
+    const pre = document.createElement('pre');
+    pre.textContent = model.exportCsv({ formatted: true });
+    host.appendChild(pre);
+    return { destroy: function () { pre.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-model&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-model&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-model-totals)
+
 ## When to use
 
 See the [family guide](../guides/grid.md) for what the family is for.

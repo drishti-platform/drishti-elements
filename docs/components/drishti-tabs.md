@@ -17,7 +17,7 @@
 
 # `<drishti-tabs>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+Tabs over panels of your own content.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
@@ -47,7 +47,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to switch between a few views of the same subject. A panel given as a function is built the first time it opens. For a long list of places use a navigator list.
 
 ## Examples
 
@@ -94,7 +94,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `TabsOptions` | read and write | Every option at once (`TabsOptions`); setting it draws the element again. |
 | `value` | `TabsOptions['value']` | read and write | the open tab's id (default the first enabled one) |
 
@@ -116,14 +116,14 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:close` |  |  |
+| `drishti:change` | `{ value: string, previous: string \| null }` | Another tab is shown. |
+| `drishti:close` | `{ value: string }` | The reader closed a tab. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Calls the control's own focus where it has one, else the browser's focus of the element. |
 
 ### Slots and parts
 
@@ -167,6 +167,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+It is a tablist: arrows move between tabs (Up and Down when vertical), Home and End jump, a disabled tab is skipped, and a tab opens on focus.
+With `manual: true` Enter or Space opens it. Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

@@ -17,7 +17,7 @@
 /* The Svelte kit's types: each component's props (the element's attributes and properties, with its library's own types) and its handlers.
    Svelte is the application's own (a peer): these types read its types. */
 import type { Component, Snippet } from 'svelte';
-import type { KitHandler, DrishtiBoardElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement } from './drishti_kits-elements.js';
+import type { KitHandler, DrishtiBoardElement, DrishtiButtonElement, DrishtiButtonGroupElement, DrishtiChartElement, DrishtiCodeElement, DrishtiCodeDiffElement, DrishtiColumnMapElement, DrishtiComboboxElement, DrishtiDateElement, DrishtiDateRangeElement, DrishtiDatetimeElement, DrishtiDesignerShellElement, DrishtiFileDropElement, DrishtiFilterBarElement, DrishtiFormElement, DrishtiGraphElement, DrishtiGridElement, DrishtiInertElement, DrishtiInspectorElement, DrishtiLayoutCanvasElement, DrishtiMultiselectElement, DrishtiNavListElement, DrishtiOutlineElement, DrishtiPaletteElement, DrishtiSelectElement, DrishtiSequenceElement, DrishtiSpansElement, DrishtiSpansCompareElement, DrishtiSplitElement, DrishtiSwitchElement, DrishtiTabsElement, DrishtiThreadsElement, DrishtiTimeElement, DrishtiTreeElement, DrishtiTreePickerElement, DrishtiTurnElement, DrishtiYamlPaneElement, ElementsShellElement, ElementsViewElement, DrishtiButtonEvents, DrishtiButtonGroupEvents, DrishtiCodeEvents, DrishtiColumnMapEvents, DrishtiComboboxEvents, DrishtiDateEvents, DrishtiDateRangeEvents, DrishtiDatetimeEvents, DrishtiFileDropEvents, DrishtiFilterBarEvents, DrishtiFormEvents, DrishtiGridEvents, DrishtiMultiselectEvents, DrishtiNavListEvents, DrishtiSelectEvents, DrishtiSplitEvents, DrishtiSwitchEvents, DrishtiTabsEvents, DrishtiTimeEvents, DrishtiTreePickerEvents } from './drishti_kits-elements.js';
 
 export type { KitHandler } from './drishti_kits-elements.js';
 
@@ -96,8 +96,8 @@ export interface DrishtiButtonSvelteProps extends KitSvelteProps {
   disabled?: DrishtiButtonElement['disabled'];
   options?: DrishtiButtonElement['options'];
   value?: DrishtiButtonElement['value'];
-  onChange?: KitHandler;
-  onClick?: KitHandler;
+  onChange?: KitHandler<DrishtiButtonEvents['drishti:change']>;
+  onClick?: KitHandler<DrishtiButtonEvents['drishti:click']>;
 }
 export declare const DrishtiButton: Component<DrishtiButtonSvelteProps, {}, 'element'>;
 
@@ -118,7 +118,7 @@ export interface DrishtiButtonGroupSvelteProps extends KitSvelteProps {
   disabled?: DrishtiButtonGroupElement['disabled'];
   options?: DrishtiButtonGroupElement['options'];
   value?: DrishtiButtonGroupElement['value'];
-  onChange?: KitHandler;
+  onChange?: KitHandler<DrishtiButtonGroupEvents['drishti:change']>;
 }
 export declare const DrishtiButtonGroup: Component<DrishtiButtonGroupSvelteProps, {}, 'element'>;
 
@@ -151,11 +151,11 @@ export interface DrishtiCodeSvelteProps extends KitSvelteProps {
   disabled?: DrishtiCodeElement['disabled'];
   options?: DrishtiCodeElement['options'];
   value?: DrishtiCodeElement['value'];
-  onChange?: KitHandler;
-  onCompleted?: KitHandler;
-  onCursor?: KitHandler;
-  onLint?: KitHandler;
-  onReady?: KitHandler;
+  onChange?: KitHandler<DrishtiCodeEvents['drishti:change']>;
+  onCompleted?: KitHandler<DrishtiCodeEvents['drishti:completed']>;
+  onCursor?: KitHandler<DrishtiCodeEvents['drishti:cursor']>;
+  onLint?: KitHandler<DrishtiCodeEvents['drishti:lint']>;
+  onReady?: KitHandler<DrishtiCodeEvents['drishti:ready']>;
 }
 export declare const DrishtiCode: Component<DrishtiCodeSvelteProps, {}, 'element'>;
 
@@ -196,7 +196,7 @@ export interface DrishtiColumnMapSvelteProps extends KitSvelteProps {
   disabled?: DrishtiColumnMapElement['disabled'];
   options?: DrishtiColumnMapElement['options'];
   value?: DrishtiColumnMapElement['value'];
-  onChange?: KitHandler;
+  onChange?: KitHandler<DrishtiColumnMapEvents['drishti:change']>;
 }
 export declare const DrishtiColumnMap: Component<DrishtiColumnMapSvelteProps, {}, 'element'>;
 
@@ -217,9 +217,9 @@ export interface DrishtiComboboxSvelteProps extends KitSvelteProps {
   disabled?: DrishtiComboboxElement['disabled'];
   options?: DrishtiComboboxElement['options'];
   value?: DrishtiComboboxElement['value'];
-  onChange?: KitHandler;
-  onError?: KitHandler;
-  onSearch?: KitHandler;
+  onChange?: KitHandler<DrishtiComboboxEvents['drishti:change']>;
+  onError?: KitHandler<DrishtiComboboxEvents['drishti:error']>;
+  onSearch?: KitHandler<DrishtiComboboxEvents['drishti:search']>;
 }
 export declare const DrishtiCombobox: Component<DrishtiComboboxSvelteProps, {}, 'element'>;
 
@@ -240,10 +240,10 @@ export interface DrishtiDateSvelteProps extends KitSvelteProps {
   disabled?: DrishtiDateElement['disabled'];
   options?: DrishtiDateElement['options'];
   value?: DrishtiDateElement['value'];
-  onChange?: KitHandler;
-  onClose?: KitHandler;
-  onInvalid?: KitHandler;
-  onOpen?: KitHandler;
+  onChange?: KitHandler<DrishtiDateEvents['drishti:change']>;
+  onClose?: KitHandler<DrishtiDateEvents['drishti:close']>;
+  onInvalid?: KitHandler<DrishtiDateEvents['drishti:invalid']>;
+  onOpen?: KitHandler<DrishtiDateEvents['drishti:open']>;
 }
 export declare const DrishtiDate: Component<DrishtiDateSvelteProps, {}, 'element'>;
 
@@ -264,10 +264,10 @@ export interface DrishtiDateRangeSvelteProps extends KitSvelteProps {
   disabled?: DrishtiDateRangeElement['disabled'];
   options?: DrishtiDateRangeElement['options'];
   value?: DrishtiDateRangeElement['value'];
-  onChange?: KitHandler;
-  onClose?: KitHandler;
-  onInvalid?: KitHandler;
-  onOpen?: KitHandler;
+  onChange?: KitHandler<DrishtiDateRangeEvents['drishti:change']>;
+  onClose?: KitHandler<DrishtiDateRangeEvents['drishti:close']>;
+  onInvalid?: KitHandler<DrishtiDateRangeEvents['drishti:invalid']>;
+  onOpen?: KitHandler<DrishtiDateRangeEvents['drishti:open']>;
 }
 export declare const DrishtiDateRange: Component<DrishtiDateRangeSvelteProps, {}, 'element'>;
 
@@ -288,8 +288,8 @@ export interface DrishtiDatetimeSvelteProps extends KitSvelteProps {
   disabled?: DrishtiDatetimeElement['disabled'];
   options?: DrishtiDatetimeElement['options'];
   value?: DrishtiDatetimeElement['value'];
-  onChange?: KitHandler;
-  onInvalid?: KitHandler;
+  onChange?: KitHandler<DrishtiDatetimeEvents['drishti:change']>;
+  onInvalid?: KitHandler<DrishtiDatetimeEvents['drishti:invalid']>;
 }
 export declare const DrishtiDatetime: Component<DrishtiDatetimeSvelteProps, {}, 'element'>;
 
@@ -317,12 +317,12 @@ export interface DrishtiFileDropSvelteProps extends KitSvelteProps {
   disabled?: DrishtiFileDropElement['disabled'];
   options?: DrishtiFileDropElement['options'];
   value?: DrishtiFileDropElement['value'];
-  onCancel?: KitHandler;
-  onDone?: KitHandler;
-  onFile?: KitHandler;
-  onPick?: KitHandler;
-  onProgress?: KitHandler;
-  onRefused?: KitHandler;
+  onCancel?: KitHandler<DrishtiFileDropEvents['drishti:cancel']>;
+  onDone?: KitHandler<DrishtiFileDropEvents['drishti:done']>;
+  onFile?: KitHandler<DrishtiFileDropEvents['drishti:file']>;
+  onPick?: KitHandler<DrishtiFileDropEvents['drishti:pick']>;
+  onProgress?: KitHandler<DrishtiFileDropEvents['drishti:progress']>;
+  onRefused?: KitHandler<DrishtiFileDropEvents['drishti:refused']>;
 }
 export declare const DrishtiFileDrop: Component<DrishtiFileDropSvelteProps, {}, 'element'>;
 
@@ -343,7 +343,7 @@ export interface DrishtiFilterBarSvelteProps extends KitSvelteProps {
   disabled?: DrishtiFilterBarElement['disabled'];
   options?: DrishtiFilterBarElement['options'];
   value?: DrishtiFilterBarElement['value'];
-  onChange?: KitHandler;
+  onChange?: KitHandler<DrishtiFilterBarEvents['drishti:change']>;
 }
 export declare const DrishtiFilterBar: Component<DrishtiFilterBarSvelteProps, {}, 'element'>;
 
@@ -364,13 +364,13 @@ export interface DrishtiFormSvelteProps extends KitSvelteProps {
   disabled?: DrishtiFormElement['disabled'];
   options?: DrishtiFormElement['options'];
   value?: DrishtiFormElement['value'];
-  onCancel?: KitHandler;
-  onChange?: KitHandler;
-  onInvalid?: KitHandler;
-  onProposed?: KitHandler;
-  onReset?: KitHandler;
-  onStep?: KitHandler;
-  onSubmitted?: KitHandler;
+  onCancel?: KitHandler<DrishtiFormEvents['drishti:cancel']>;
+  onChange?: KitHandler<DrishtiFormEvents['drishti:change']>;
+  onInvalid?: KitHandler<DrishtiFormEvents['drishti:invalid']>;
+  onProposed?: KitHandler<DrishtiFormEvents['drishti:proposed']>;
+  onReset?: KitHandler<DrishtiFormEvents['drishti:reset']>;
+  onStep?: KitHandler<DrishtiFormEvents['drishti:step']>;
+  onSubmitted?: KitHandler<DrishtiFormEvents['drishti:submitted']>;
 }
 export declare const DrishtiForm: Component<DrishtiFormSvelteProps, {}, 'element'>;
 
@@ -392,7 +392,7 @@ export interface DrishtiGridSvelteProps extends KitSvelteProps {
   density?: string | number | boolean | null;
   layout?: string | number | boolean | null;
   options?: DrishtiGridElement['options'];
-  onReady?: KitHandler;
+  onReady?: KitHandler<DrishtiGridEvents['drishti:ready']>;
 }
 export declare const DrishtiGrid: Component<DrishtiGridSvelteProps, {}, 'element'>;
 
@@ -438,10 +438,10 @@ export interface DrishtiMultiselectSvelteProps extends KitSvelteProps {
   disabled?: DrishtiMultiselectElement['disabled'];
   options?: DrishtiMultiselectElement['options'];
   value?: DrishtiMultiselectElement['value'];
-  onChange?: KitHandler;
-  onClose?: KitHandler;
-  onInvalid?: KitHandler;
-  onOpen?: KitHandler;
+  onChange?: KitHandler<DrishtiMultiselectEvents['drishti:change']>;
+  onClose?: KitHandler<DrishtiMultiselectEvents['drishti:close']>;
+  onInvalid?: KitHandler<DrishtiMultiselectEvents['drishti:invalid']>;
+  onOpen?: KitHandler<DrishtiMultiselectEvents['drishti:open']>;
 }
 export declare const DrishtiMultiselect: Component<DrishtiMultiselectSvelteProps, {}, 'element'>;
 
@@ -462,9 +462,9 @@ export interface DrishtiNavListSvelteProps extends KitSvelteProps {
   disabled?: DrishtiNavListElement['disabled'];
   options?: DrishtiNavListElement['options'];
   value?: DrishtiNavListElement['value'];
-  onChange?: KitHandler;
-  onExpand?: KitHandler;
-  onSearch?: KitHandler;
+  onChange?: KitHandler<DrishtiNavListEvents['drishti:change']>;
+  onExpand?: KitHandler<DrishtiNavListEvents['drishti:expand']>;
+  onSearch?: KitHandler<DrishtiNavListEvents['drishti:search']>;
 }
 export declare const DrishtiNavList: Component<DrishtiNavListSvelteProps, {}, 'element'>;
 
@@ -500,10 +500,10 @@ export interface DrishtiSelectSvelteProps extends KitSvelteProps {
   disabled?: DrishtiSelectElement['disabled'];
   options?: DrishtiSelectElement['options'];
   value?: DrishtiSelectElement['value'];
-  onChange?: KitHandler;
-  onClose?: KitHandler;
-  onOpen?: KitHandler;
-  onPick?: KitHandler;
+  onChange?: KitHandler<DrishtiSelectEvents['drishti:change']>;
+  onClose?: KitHandler<DrishtiSelectEvents['drishti:close']>;
+  onOpen?: KitHandler<DrishtiSelectEvents['drishti:open']>;
+  onPick?: KitHandler<DrishtiSelectEvents['drishti:pick']>;
 }
 export declare const DrishtiSelect: Component<DrishtiSelectSvelteProps, {}, 'element'>;
 
@@ -560,8 +560,8 @@ export interface DrishtiSplitSvelteProps extends KitSvelteProps {
   disabled?: DrishtiSplitElement['disabled'];
   options?: DrishtiSplitElement['options'];
   value?: DrishtiSplitElement['value'];
-  onResize?: KitHandler;
-  onResized?: KitHandler;
+  onResize?: KitHandler<DrishtiSplitEvents['drishti:resize']>;
+  onResized?: KitHandler<DrishtiSplitEvents['drishti:resized']>;
 }
 export declare const DrishtiSplit: Component<DrishtiSplitSvelteProps, {}, 'element'>;
 
@@ -582,7 +582,7 @@ export interface DrishtiSwitchSvelteProps extends KitSvelteProps {
   disabled?: DrishtiSwitchElement['disabled'];
   options?: DrishtiSwitchElement['options'];
   value?: DrishtiSwitchElement['value'];
-  onChange?: KitHandler;
+  onChange?: KitHandler<DrishtiSwitchEvents['drishti:change']>;
 }
 export declare const DrishtiSwitch: Component<DrishtiSwitchSvelteProps, {}, 'element'>;
 
@@ -603,8 +603,8 @@ export interface DrishtiTabsSvelteProps extends KitSvelteProps {
   disabled?: DrishtiTabsElement['disabled'];
   options?: DrishtiTabsElement['options'];
   value?: DrishtiTabsElement['value'];
-  onChange?: KitHandler;
-  onClose?: KitHandler;
+  onChange?: KitHandler<DrishtiTabsEvents['drishti:change']>;
+  onClose?: KitHandler<DrishtiTabsEvents['drishti:close']>;
 }
 export declare const DrishtiTabs: Component<DrishtiTabsSvelteProps, {}, 'element'>;
 
@@ -635,8 +635,8 @@ export interface DrishtiTimeSvelteProps extends KitSvelteProps {
   disabled?: DrishtiTimeElement['disabled'];
   options?: DrishtiTimeElement['options'];
   value?: DrishtiTimeElement['value'];
-  onChange?: KitHandler;
-  onInvalid?: KitHandler;
+  onChange?: KitHandler<DrishtiTimeEvents['drishti:change']>;
+  onInvalid?: KitHandler<DrishtiTimeEvents['drishti:invalid']>;
 }
 export declare const DrishtiTime: Component<DrishtiTimeSvelteProps, {}, 'element'>;
 
@@ -668,10 +668,10 @@ export interface DrishtiTreePickerSvelteProps extends KitSvelteProps {
   disabled?: DrishtiTreePickerElement['disabled'];
   options?: DrishtiTreePickerElement['options'];
   value?: DrishtiTreePickerElement['value'];
-  onChange?: KitHandler;
-  onClose?: KitHandler;
-  onLoadFailed?: KitHandler;
-  onOpen?: KitHandler;
+  onChange?: KitHandler<DrishtiTreePickerEvents['drishti:change']>;
+  onClose?: KitHandler<DrishtiTreePickerEvents['drishti:close']>;
+  onLoadFailed?: KitHandler<DrishtiTreePickerEvents['drishti:load-failed']>;
+  onOpen?: KitHandler<DrishtiTreePickerEvents['drishti:open']>;
 }
 export declare const DrishtiTreePicker: Component<DrishtiTreePickerSvelteProps, {}, 'element'>;
 

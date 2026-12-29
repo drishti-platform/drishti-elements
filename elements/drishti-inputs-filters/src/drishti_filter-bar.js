@@ -312,7 +312,7 @@ export class FilterBar extends InputBase {
 /**
  * Filters as chips with a quick search.
  * @element drishti-filter-bar
- * @fires drishti:change {Object} The filters changed; detail is the filter model that also goes on the bus.
+ * @fires drishti:change {{ [field: string]: unknown }} The filters changed; detail is the filter model that also goes on the bus.
  * @attr label The bar's name, read aloud.
  * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
  * @prop value The filters as the bar reports them.

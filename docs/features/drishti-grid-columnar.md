@@ -21,33 +21,9 @@ The columnar row model: rows held by column (typed arrays, dictionary-encoded wo
 
 library [`drishti-grid-columnar`](../api/drishti-grid-columnar.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 21,181 bytes
 
-```example columnar-rows-0
-import { ColumnTable } from '/elements/drishti-data-core/src/drishti_index.js';
-import '/elements/drishti-grid-columnar/src/drishti_index.js';   // registers the row model "columnar"
-
-const table = ColumnTable.fromRows(rows);   // or ColumnTable.fromFrame(frame) for an Arrow frame
-grid.options = { columns, rowModel: 'columnar', table, idField: 'id' };
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#columnar-rows-0)
-
 ## When to use
 
 See the [family guide](../guides/grid.md) for what the family is for.
-
-## Examples
-
-### A million rows
-
-```example columnar-rows-1
-import { ColumnTable } from '/elements/drishti-data-core/src/drishti_index.js';
-import '/elements/drishti-grid-columnar/src/drishti_index.js';   // registers the row model "columnar"
-
-const table = ColumnTable.fromRows(rows);   // or ColumnTable.fromFrame(frame) for an Arrow frame
-grid.options = { columns, rowModel: 'columnar', table, idField: 'id' };
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=columnar-rows&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#columnar-rows-1)
 
 ## API
 

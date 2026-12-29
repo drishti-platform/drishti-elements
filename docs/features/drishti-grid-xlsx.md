@@ -21,6 +21,34 @@ The grid's plain Excel writer, moved out of the grid model: one sheet, stored (n
 
 library [`drishti-grid-xlsx`](../api/drishti-grid-xlsx.md) · stability [stable](../POLICY.md#stability-tiers) · since 4.0.2 · bundle 14,251 bytes
 
+```example grid-xlsx-download
+<div id="example" style="height: 240px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+Drishti.elements.load('drishti-grid-xlsx').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const button = document.createElement('drishti-button');
+    button.setAttribute('label', 'Download trades.xlsx');
+    button.setAttribute('variant', 'primary');
+    button.addEventListener('drishti:click', function () {
+      const columns = [{ header: 'Trade', type: 'text' }, { header: 'Desk', type: 'text' }, { header: 'Notional', type: 'number', format: 'amount0' }];
+      const rows = data.swapTrades.map(function (t) { return [t.id, t.desk, t.notional]; });
+      const bytes = Drishti.elements.grid_xlsx.toXlsx({ columns: columns, rows: rows }, { sheetName: 'Trades' });
+      Drishti.elements.values.download(document, 'trades.xlsx', bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    });
+    host.appendChild(button);
+    return { destroy: function () { button.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-xlsx&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-xlsx&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-xlsx-download)
+
 ## When to use
 
 See the [family guide](../guides/grid.md) for what the family is for.

@@ -21,6 +21,27 @@ Document tables: a page's own tables sorted, filtered, selected and paged withou
 
 library [`drishti-tables`](../api/drishti-tables.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 49,881 bytes
 
+```example doc-table-limits
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.limitTable: the document table a server sends: columns, numeric flags, rows with cells and a total (synthetic)
+Drishti.elements.load('drishti-tables').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const table = Drishti.elements.tables.docTable(document, data.limitTable);
+    host.appendChild(table);
+    Drishti.elements.tables.enhanceDocTables(host);
+    return { destroy: function () { table.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=doc-table&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=doc-table&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#doc-table-limits)
+
 ## When to use
 
 See the [family guide](../guides/grid.md) for what the family is for.

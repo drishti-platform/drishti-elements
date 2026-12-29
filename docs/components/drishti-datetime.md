@@ -17,15 +17,29 @@
 
 # `<drishti-datetime>`
 
-Date, date-range, time and date-time pickers with holiday calendars
+A date and a time in a named zone.
 
 library [`drishti-inputs-dates`](../api/drishti-inputs-dates.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 51,387 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example datetime-cutoff
+<drishti-datetime label="Valuation cut-off"></drishti-datetime>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-datetime');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '2026-11-06T16:00', timeZone: 'America/New_York', calendar: 'US', businessOnly: true },
+    onChange: function (detail) { console.log(detail.value); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#datetime-cutoff)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a date and a time together, such as a cut-off. It names the time zone beside the fields. The value is `YYYY-MM-DDTHH:MM`; it does not convert between zones.
 
 ## API
 
@@ -33,8 +47,8 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `calendar` | `(string\|Object)` |  | once, when it joins the page |  |
-| `label` | `string` |  | once, when it joins the page |  |
+| `calendar` | `(string\|Object)` |  | once, when it joins the page | The holiday calendar that marks non business days. |
+| `label` | `string` |  | once, when it joins the page | The field's name, shown and read aloud. |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `value` | `string` |  | once, when it joins the page | "YYYY-MM-DDTHH:MM" |
 
@@ -44,7 +58,7 @@ Every input element also reads `action`, `as-of`, `disabled`, `help`, `mode`, `n
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `DateTimePickerOptions` | read and write | Every option at once (`DateTimePickerOptions`); setting it draws the element again. |
 | `value` | `DateTimePickerOptions['value']` | read and write | "YYYY-MM-DDTHH:MM" |
 
@@ -70,8 +84,8 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:invalid` |  |  |
+| `drishti:change` | `{ value: string \| null }` | The date and time changed (local, in the zone). |
+| `drishti:invalid` | `{ text?: string, reason: string }` | The value is not allowed. |
 
 ### Methods
 
@@ -101,6 +115,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+It is the date picker and the time picker side by side, each with its own keys. Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

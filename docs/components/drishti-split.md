@@ -17,7 +17,7 @@
 
 # `<drishti-split>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+Panes with a divider the reader can drag.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 113,474 bytes · not form-associated · light DOM
 
@@ -46,7 +46,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to let the reader size two or more panes: editor beside preview, list above detail. `persistKey` remembers the sizes in the browser.
 
 ## Examples
 
@@ -90,9 +90,9 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `SplitPaneOptions` | read and write | Every option at once (`SplitPaneOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write |  |
+| `value` | `unknown` | read and write | Not used: read the sizes with component.getSizes(). |
 
 ### Options
 
@@ -112,14 +112,14 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:resize` |  |  |
-| `drishti:resized` |  |  |
+| `drishti:resize` | `{ sizes: number[], px: number[] }` | While the divider moves. |
+| `drishti:resized` | `{ sizes: number[], px: number[] }` | When the reader lets go. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Calls the control's own focus where it has one, else the browser's focus of the element. |
 
 ### Slots and parts
 
@@ -163,6 +163,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+Each separator takes focus: arrows move it by `step` pixels, Home and End take it to the smallest and largest size, and Enter or a double-click puts it back.
+Give each separator a `label` through the pane after it.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

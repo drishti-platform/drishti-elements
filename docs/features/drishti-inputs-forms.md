@@ -21,19 +21,34 @@ Forms from a schema with four eyes, the guarded action, column mapping, a page's
 
 library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 92,843 bytes
 
-```example guarded-action-0
-const answer = await Drishti.elements.inputs_forms.guardedAction({
-  title: 'Switch off 2 engines',
-  preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],
-  form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },
-  reason: 'required', typedConfirm: 'APPLY', expiresAt: preview.expiresAt, hash: preview.hash,
-  actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],
-  run: (a) => api.post('/switches', { ...a.values, reason: a.reason, hash: a.hash })   // the hash goes back unchanged
+```example guard-reason
+<div id="example" style="height: 560px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-inputs-forms').then(() => {
+  const host = document.getElementById('example');
+  const options = {};
+  const create = function (host, data, options) {
+    const out = document.createElement('p');
+    const open = Drishti.elements.inputs_core.button(document, { label: 'Review 2 changes…', onClick: function () {
+      Drishti.elements.inputs_forms.guardedAction(Object.assign({
+        title: 'Switch off 2 engines', intro: 'Each stops running everywhere at the next minute.',
+        preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run', 'the credit dashboard'], tone: 'warn' }, { id: 'esg', text: 'Switch off the ESG engine' }],
+        form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads', default: true } } },
+        reason: 'required', hash: 'sha256:9f2c', actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],
+        run: function (a) { console.log(a.action, a.reason, a.hash, a.values); }
+      }, options)).then(function (r) { out.textContent = r.ok ? 'Answered: ' + r.action : 'Walked away: ' + r.why; });
+    } });
+    host.appendChild(open);
+    host.appendChild(out);
+    return { destroy: function () { open.remove(); out.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-if (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#guarded-action-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#guard-reason)
 
 ## When to use
 
@@ -41,37 +56,38 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 ## Examples
 
-### Typed word
+### Type APPLY to confirm
 
-```example guarded-action-1
-const answer = await Drishti.elements.inputs_forms.guardedAction({
-  title: 'Switch off 2 engines',
-  preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],
-  form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },
-  reason: 'required', typedConfirm: 'APPLY', expiresAt: preview.expiresAt, hash: preview.hash,
-  actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],
-  run: (a) => api.post('/switches', { ...a.values, reason: a.reason, hash: a.hash })   // the hash goes back unchanged
+run receives the action, the reason and your hash; your server applies it.
+
+```example guard-typed
+<div id="example" style="height: 560px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-inputs-forms').then(() => {
+  const host = document.getElementById('example');
+  const options = { typedConfirm: 'APPLY' };
+  const create = function (host, data, options) {
+    const out = document.createElement('p');
+    const open = Drishti.elements.inputs_core.button(document, { label: 'Review 2 changes…', onClick: function () {
+      Drishti.elements.inputs_forms.guardedAction(Object.assign({
+        title: 'Switch off 2 engines', intro: 'Each stops running everywhere at the next minute.',
+        preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run', 'the credit dashboard'], tone: 'warn' }, { id: 'esg', text: 'Switch off the ESG engine' }],
+        form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads', default: true } } },
+        reason: 'required', hash: 'sha256:9f2c', actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],
+        run: function (a) { console.log(a.action, a.reason, a.hash, a.values); }
+      }, options)).then(function (r) { out.textContent = r.ok ? 'Answered: ' + r.action : 'Walked away: ' + r.why; });
+    } });
+    host.appendChild(open);
+    host.appendChild(out);
+    return { destroy: function () { open.remove(); out.remove(); } };
+  };
+  const made = create(host, data, options);
 });
-if (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#guarded-action-1)
-
-### An expired preview
-
-```example guarded-action-2
-const answer = await Drishti.elements.inputs_forms.guardedAction({
-  title: 'Switch off 2 engines',
-  preview: [{ id: 'cva', text: 'Switch off the CVA engine', blocks: ['the nightly CVA run'] }],
-  form: { type: 'object', properties: { notify: { type: 'boolean', title: 'Tell the desk heads' } } },
-  reason: 'required', typedConfirm: 'APPLY', expiresAt: preview.expiresAt, hash: preview.hash,
-  actions: [{ id: 'apply', label: 'Apply' }, { id: 'reject', label: 'Reject', tone: 'bad' }],
-  run: (a) => api.post('/switches', { ...a.values, reason: a.reason, hash: a.hash })   // the hash goes back unchanged
-});
-if (!answer.ok) { /* answer.why: 'cancelled' or 'expired' */ }
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#guarded-action-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=guarded-action&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#guard-typed)
 
 ## Its elements
 

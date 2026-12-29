@@ -21,6 +21,28 @@ The live set: live rows over a server table (windows, patches, versions), the re
 
 library [`drishti-grid-live`](../api/drishti-grid-live.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 79,342 bytes
 
+```example grid-live-static
+<div id="example" style="height: 460px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.swapTrades: 400 invented interest-rate swaps (trade, desk, book, counterparty, currency, notional, rate, MTM, legs)
+Drishti.elements.load('drishti-grid-live').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const live = new Drishti.elements.grid_live.LiveSetGrid(host, { rows: data.swapTrades.slice(0, 120), keyField: 'id',
+      spec: { title: 'Swaps', columns: [{ field: 'id', label: 'Trade' }, { field: 'desk', label: 'Desk' }, { field: 'counterparty', label: 'Counterparty' },
+        { field: 'notional', label: 'Notional', type: 'number' }, { field: 'mtm', label: 'MTM', type: 'number' }] } });
+    live.start();
+    return { destroy: function () { live.destroy(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=grid-live&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=grid-live&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#grid-live-static)
+
 ## When to use
 
 See the [family guide](../guides/grid.md) for what the family is for.

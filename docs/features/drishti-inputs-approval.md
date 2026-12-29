@@ -21,9 +21,63 @@ The approval panel for a proposed change
 
 library [`drishti-inputs-approval`](../api/drishti-inputs-approval.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 25,626 bytes
 
+```example approval-decide
+<div id="example" style="height: 640px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.limitChange: a proposed limit change with its earlier approvals, as your server would give it (invented)
+Drishti.elements.load('drishti-inputs-approval').then(() => {
+  const host = document.getElementById('example');
+  const options = { reason: 'optional' };
+  const create = function (host, data, options) {
+    const box = document.createElement('div');
+    host.appendChild(box);
+    const panel = new Drishti.elements.inputs_approval.ApprovalPanel(box, { request: data.limitChange, reason: options.reason, keys: true,
+      decide: function (d) { console.log(d.decision, d.hash, d.reason); return Promise.resolve(); },
+      check: function (amended) { return Promise.resolve({ hash: 'sha256:amended-' + JSON.stringify(amended).length }); } });
+    return { destroy: function () { panel.destroy(); box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#approval-decide)
+
 ## When to use
 
 See the [family guide](../guides/inputs.md) for what the family is for.
+
+## Examples
+
+### A reason is required
+
+decide receives the decision and the hash; check lets the reader edit and re-hash.
+
+```example approval-reason
+<div id="example" style="height: 640px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.limitChange: a proposed limit change with its earlier approvals, as your server would give it (invented)
+Drishti.elements.load('drishti-inputs-approval').then(() => {
+  const host = document.getElementById('example');
+  const options = { reason: 'required' };
+  const create = function (host, data, options) {
+    const box = document.createElement('div');
+    host.appendChild(box);
+    const panel = new Drishti.elements.inputs_approval.ApprovalPanel(box, { request: data.limitChange, reason: options.reason, keys: true,
+      decide: function (d) { console.log(d.decision, d.hash, d.reason); return Promise.resolve(); },
+      check: function (amended) { return Promise.resolve({ hash: 'sha256:amended-' + JSON.stringify(amended).length }); } });
+    return { destroy: function () { panel.destroy(); box.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=approval&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#approval-reason)
 
 ## API
 

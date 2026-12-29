@@ -17,15 +17,29 @@
 
 # `<drishti-time>`
 
-Date, date-range, time and date-time pickers with holiday calendars
+A time of day read from what people type.
 
 library [`drishti-inputs-dates`](../api/drishti-inputs-dates.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 51,387 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example time-cutoff
+<drishti-time label="Order cut-off"></drishti-time>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-dates', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-time');
+  Drishti.elements.kits.bindElement(el, {
+    options: { value: '16:00', step: 30, min: '09:00', max: '18:00' },
+    onChange: function (detail) { console.log(detail.value); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=time-fields&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#time-cutoff)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a time of day. It reads `14:05`, `1405`, `2pm` and similar, and offers times every `step` minutes. The value is 24-hour `HH:MM`.
 
 ## API
 
@@ -33,9 +47,9 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `label` | `string` |  | once, when it joins the page |  |
+| `label` | `string` |  | once, when it joins the page | The field's name, shown and read aloud. |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
-| `placeholder` | `string` |  | once, when it joins the page |  |
+| `placeholder` | `string` |  | once, when it joins the page | Words shown while the field is empty. |
 | `value` | `string` |  | once, when it joins the page | "HH:MM" |
 
 Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`, `mode`, `name`, `readonly`, `variant` when it joins the page; this element has no option of those names and ignores them.
@@ -44,7 +58,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `TimePickerOptions` | read and write | Every option at once (`TimePickerOptions`); setting it draws the element again. |
 | `value` | `TimePickerOptions['value']` | read and write | "HH:MM" |
 
@@ -68,8 +82,8 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:invalid` |  |  |
+| `drishti:change` | `{ value: string \| null }` | A time was chosen or cleared (HH:mm). |
+| `drishti:invalid` | `{ text?: string, reason: string }` | What was typed is not an allowed time. |
 
 ### Methods
 
@@ -99,6 +113,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+Arrows move through the offered times, Enter picks and Escape closes. A time it cannot read raises `invalid` with the reason. Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 
