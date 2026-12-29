@@ -22,7 +22,6 @@
   const demos = (GAL.demos = GAL.demos || []);
 
   const SPLITS = [{ field: 'desk', label: 'Desk' }, { field: 'region', label: 'Region' }, { field: 'risk', label: 'Risk class' }];
-  /* eslint-disable */
   function standIn() {
   const figures = {
     '': [29.6, { Rates: 13.4, Commodities: 8.9, Equities: 8.1, Credit: 7.6, FX: 7.2 }],
@@ -39,22 +38,20 @@
       sumStandalone: kids.length ? sum * 1e6 : undefined, diversification: kids.length ? (sum - node[0]) * 1e6 : undefined });
   };
   }
-  const SERVER = '(' + standIn.toString() + '())';
+  GAL.dataset('decomposition-load', { as: 'load', words: 'a stand-in for your server\'s figure of a slice: ({split, path}) => Promise', make: () => standIn() });
+  GAL.dataset('decomposition-splits', { as: 'splits', words: 'the dimensions a reader may split by', make: () => SPLITS });
 
-  const JS = "const load = " + SERVER + ";\n\nnew Drishti.elements.tree_decomposition.Decomposition(document.getElementById('visual'), {\n  title: '99% VaR',\n  splits: " + JSON.stringify(SPLITS) + ",\n  load\n});\n";
-
-  demos.push({
-    id: 'decomposition', library: 'drishti-tree-decomposition', kind: 'function', title: 'Decomposition tree', about: 'drishti_decomposition.js', types: ['DecompositionOptions'], events: [],
-    summary: 'One measure split level by level, the dimension chosen by the reader at each column head. Every box is the server\'s figure for that slice; a split of a measure that does not add says "Σ standalone − diversification = node", with the component beside the standalone figure.',
-    values: {}, examples: [{ title: '99% VaR, by desk then region', values: {} }],
-    page: () => ({ html: '<div id="visual" style="height: 360px"></div>', js: JS }),
-    mount: function (host, values, ctx) {
-      const box = ctx.h(host.ownerDocument, 'div', { cls: 'bi-decomp' }); box.style.height = '360px';
-      host.appendChild(box);
-      const d = new ctx.E.tree_decomposition.Decomposition(box, { title: '99% VaR', splits: SPLITS, load: standIn() });
-      return { element: box, target: box, destroy: () => { d.dispose(); box.remove(); } };
-    },
-    code: () => ({ element: '<!-- a plain JavaScript element -->', js: JS }),
-    sutra: () => null
-  });
+  demos.push({ id: 'decomposition', library: 'drishti-tree-decomposition', title: 'Decomposition tree', about: 'drishti_decomposition.js', types: ['DecompositionOptions'], events: [], keys: [],
+    summary: 'One measure split level by level, the dimension chosen by the reader at each column head. Every box is the server\'s figure for that slice; a measure that does not add shows the sum of the parts less the diversification.',
+    examples: [{ id: 'decomposition-var', title: '99% VaR, by desk then region', words: 'load answers each split; the tree never adds figures up.', height: 380, data: ['decomposition-load', 'decomposition-splits'], component: 'drishti-tree-decomposition#Decomposition',
+      create: function (host, data) {
+        const box = host.appendChild(document.createElement('div'));
+        box.style.height = '360px';
+        let made = null;
+        let gone = false;
+        const ready = Drishti.elements.load('drishti-tree-decomposition').then(() => {
+          if (!gone) { made = new Drishti.elements.tree_decomposition.Decomposition(box, { title: '99% VaR', splits: data.splits, load: data.load }); }
+        });
+        return { ready, destroy: () => { gone = true; if (made) { made.dispose(); } box.remove(); } };
+      } }] });
 }(typeof window !== 'undefined' ? window : null));

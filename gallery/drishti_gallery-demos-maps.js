@@ -36,26 +36,15 @@
       title: { world: 'Exposure by country', us: 'Orders by state', ca: 'Orders by province', hubs: 'Trading hubs, sized by daily volume' }[id], data: { world: WORLD, us: US, ca: CA, hubs: HUBS }[id] })),
     keys: [{ key: 'F9', label: 'Raw JSON', action: 'raw' }] });
 
-  demos.push({
-    id: 'view-maps', library: 'drishti-views-kinds', kind: 'function', title: 'Maps in a view', about: 'drishti_views-charts.js', types: ['PaintOptions'],
-    events: ['link', 'key'], keys: [], sutra: () => null,
-    summary: 'A map panel draws out of the box: drishti-views loads drishti-chart\'s geo part and the vendored Natural Earth shapes (public domain) the first time a view has a map, and only the files that map needs. The world by country, a country by its first-level regions (states, provinces); a click on a place opens its link.',
-    extra: [{ name: 'map', control: { kind: 'select', values: ['all', 'world', 'us', 'ca', 'hubs'] }, desc: 'Which map panels the view has: the world, the United States, Canada, all three, or trading hubs as points (contract 1.1).' }],
-    values: { map: 'all' },
-    examples: [{ title: 'The world', values: { map: 'world' } }, { title: 'United States', values: { map: 'us' } }, { title: 'Canada', values: { map: 'ca' } }, { title: 'Points as bubbles', values: { map: 'hubs' } }],
-    mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, box = ctx.h(doc, 'div', { cls: 'gx-fn' });
-      host.appendChild(box);
-      const handle = ctx.E.views_core.paint(box, view(values.map || 'all'), { density: 'compact', shadow: false });
-      ['link', 'key'].forEach((n) => handle.on(n, (e) => ctx.log(n, JSON.stringify(e.detail))));
-      const drawn = () => new Promise((done) => {                    // ready when every map panel has its shapes (the geo part loads on demand), so the smoke check reads a finished picture
-        const t0 = Date.now(), look = () => { const open = Array.from(box.querySelectorAll('[data-panel] .dv-chart')).some((e) => !e.querySelector('svg path, canvas')); if (!open || Date.now() - t0 > 20000) { done(); } else { setTimeout(look, 30); } };
-        look();
-      });
-      return { target: box, element: box, ready: Promise.resolve(handle.ready).then(drawn), destroy: () => { handle.dispose(); box.remove(); } };
-    },
-    code: () => ({ js: "Drishti.elements.views_core.paint(document.getElementById('book'), {\n  contract: '1.0', ref: { kind: 'book', id: 'GLOBAL-1' }, title: { id: 'GLOBAL-1' },\n  panels: [{ id: 'us', kind: 'map', title: 'Orders by state', data: { mode: 'region', region: 'USA',\n    shade: { label: 'Orders', items: [{ code: 'US-CA', value: 910 }, { code: 'TX', value: 720 }] } } }]\n});", element: '<div id="book"></div>' })
+  ['world', 'us', 'ca', 'hubs'].forEach((which) => {
+    GAL.dataset('map-view-' + which, { as: which + 'MapView', words: 'a map panel ViewModel (' + which + '), made-up figures (your server\'s view)', make: () => view(which) });
   });
+  const mapEx = (id, title, words, which) => ({ id, title, words, height: 480, element: { tag: 'elements-view', attrs: { density: 'compact', label: title }, props: { viewModel: { $data: 'map-view-' + which } } } });
+
+  demos.push({ id: 'view-maps', library: 'drishti-views-kinds', title: 'Maps in a view', about: 'drishti_views-charts.js', types: ['PaintOptions'], events: ['link', 'key'], keys: [],
+    summary: 'A map panel draws out of the box: the geo part and the vendored public-domain shapes load the first time a view has a map. The world by country, or a country by its states or provinces; a click on a place opens its link.',
+    examples: [mapEx('view-map-world', 'The world', 'shade lists a value per country code.', 'world'), mapEx('view-map-us', 'The United States by state', 'mode: "region" with the country code.', 'us'),
+      mapEx('view-map-canada', 'Canada by province', 'The same for provinces and territories.', 'ca'), mapEx('view-map-hubs', 'Points as bubbles', 'points give a longitude, latitude and value.', 'hubs')] });
 
   const BUBBLES = {
     world: [{ lon: -74.0, lat: 40.7, value: 420, name: 'New York' }, { lon: -0.1, lat: 51.5, value: 300, name: 'London' }, { lon: 139.7, lat: 35.7, value: 180, name: 'Tokyo' },
@@ -64,29 +53,30 @@
       { lon: -95.4, lat: 29.8, value: 210, name: 'Houston' }, { lon: -122.3, lat: 47.6, value: 150, name: 'Seattle' }, { lon: -149.9, lat: 61.2, value: 40, name: 'Anchorage' }, { lon: -157.9, lat: 21.3, value: 30, name: 'Honolulu' }]
   };
 
-  demos.push({
-    id: 'geo-helper', library: 'drishti-maps', kind: 'function', title: 'The map helper: bubbles', about: 'drishti_geohelper.js', types: ['GeoMapConfig'],
-    events: [], keys: [], sutra: () => null,
-    summary: 'the drishti-maps library, loaded with load(\'drishti-maps\'): the world and every country\'s first-level regions from the vendored shapes, lookups by ISO code or name, the projection and an ECharts option: a choropleth and a layer of bubbles at places or at a longitude and latitude (Alaska and Hawaii in their insets).',
-    extra: [{ name: 'level', control: { kind: 'select', values: ['world', 'us'] }, desc: 'The world, or the United States by state.' }],
-    values: { level: 'world' },
-    examples: [{ title: 'Financial centres', values: { level: 'world' } }, { title: 'US offices', values: { level: 'us' } }],
-    mount: function (host, values, ctx) {
-      const doc = host.ownerDocument, us = values.level === 'us';
-      const el = ctx.h(doc, 'div', { cls: 'gx-fn', attrs: { role: 'img', 'aria-label': us ? 'Offices in the United States, sized by headcount' : 'Financial centres, sized by trades' } });
-      el.style.height = '420px';
-      host.appendChild(el);
+  GAL.dataset('map-bubbles', { as: 'places', words: 'places with a longitude, latitude and value, made up (your places)', make: () => BUBBLES });
+
+  const geoEx = (id, title, words, level, unit) => ({ id, title, words, height: 420, data: ['map-bubbles'], component: 'drishti-maps#geoHelper', options: { level, unit },
+    create: function (host, data, options) {
+      const core = Drishti.elements.kernel;
+      const box = host.appendChild(document.createElement('div'));
+      box.setAttribute('role', 'img');
+      box.setAttribute('aria-label', 'Places on a map, sized by value');
+      box.style.height = '400px';
       let chart = null;
-      const core = ctx.E.kernel, ready = core.load('drishti-maps').then((P) => {
-        const G = P.geoHelper({ base: core.staticUrl('vendor/echarts/maps/') });
-        return (us ? G.region('USA') : G.world()).then((geo) => {
-          chart = doc.defaultView.echarts.init(el, null, { renderer: 'svg' });
-          chart.setOption(G.option({ level: us ? 'region' : 'world', geo: geo, t: ctx.E.chart_panels.panelTokens(el), bubbles: BUBBLES[us ? 'us' : 'world'], unit: us ? 'people' : 'trades',
-            width: el.clientWidth || 800, height: 420 }));
+      let gone = false;
+      const ready = core.load(['drishti-maps', 'drishti-chart-core', 'drishti-chart-panels']).then(() => {
+        const geo = Drishti.elements.maps.geoHelper({ base: core.staticUrl('vendor/echarts/maps/') });
+        return (options.level === 'us' ? geo.region('USA') : geo.world()).then((shapes) => {
+          if (gone) { return; }
+          chart = window.echarts.init(box, null, { renderer: 'svg' });
+          chart.setOption(geo.option({ level: options.level === 'us' ? 'region' : 'world', geo: shapes, t: Drishti.elements.chart_panels.panelTokens(box),
+            bubbles: data.places[options.level], unit: options.unit, width: box.clientWidth || 800, height: 400 }));
         });
       });
-      return { target: el, element: el, ready: ready, destroy: () => { if (chart) { chart.dispose(); } el.remove(); } };
-    },
-    code: () => ({ js: "const core = Drishti.elements.kernel;\ncore.load('drishti-maps').then(async (P) => {\n  const G = P.geoHelper(), us = await G.region('USA');\n  echarts.init(document.getElementById('offices'), null, { renderer: 'svg' }).setOption(G.option({ level: 'region', geo: us,\n    bubbles: [{ lon: -74.0, lat: 40.7, value: 650, name: 'New York' }, { lon: -149.9, lat: 61.2, value: 40, name: 'Anchorage' }] }));\n});", element: '<div id="offices" style="height: 420px"></div>' })
-  });
+      return { ready, destroy: () => { gone = true; if (chart) { chart.dispose(); } box.remove(); } };
+    } });
+
+  demos.push({ id: 'geo-helper', library: 'drishti-maps', title: 'The map helper: bubbles', about: 'drishti_geohelper.js', types: ['GeoMapConfig'], events: [], keys: [],
+    summary: 'The maps library loads the world and every country\'s first-level regions from vendored shapes, looks places up by ISO code or name, and builds an ECharts option: a choropleth and a layer of bubbles.',
+    examples: [geoEx('map-bubbles-world', 'Financial centres', 'geoHelper().world() gives the shapes.', 'world', 'trades'), geoEx('map-bubbles-us', 'Offices by state', 'geoHelper().region("USA") gives the states.', 'us', 'people')] });
 }(typeof window !== 'undefined' ? window : null));
