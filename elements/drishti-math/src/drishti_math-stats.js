@@ -13,10 +13,10 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-math, statistics: moments, quantiles under the nine rules of Hyndman and Fan, ranks, covariance and correlation, histograms and
-   the tail measures of a P&L vector. The definitions are drishti-math's (the server's maths): the same names, the same divisors, the same
+/* drishti-math, statistics: moments, quantiles under the nine rules of Hyndman and Fan, ranks, covariance and correlation, weighted
+   moments and histograms. The definitions are drishti-math's (the server's maths): the same names, the same divisors, the same
    NaN and empty-input rules; the shared test vectors are written from its implementation. */
-import { MathError, f64, refuseNaN, refuseEmpty, sameLength, integer, sum, Kahan, Matrix, asMatrix, sorted } from './drishti_math-core.js';
+import { MathError, f64, refuseNaN, refuseEmpty, sameLength, integer, required, sum, Kahan, Matrix, asMatrix, sorted } from './drishti_math-core.js';
 
 /** The quantile rules, R1 to R9 (Hyndman and Fan 1996, as R's `quantile(type = )`): `[a, b, discrete]`. */
 const RULES = {
@@ -27,16 +27,19 @@ const FUZZ = 4 * Number.EPSILON;
 /** The names of the quantile rules. */
 export const QUANTILE_RULES = Object.freeze(Object.keys(RULES));
 
-/** @private the central sums of the values: count, mean, m2, m3, m4 (two passes, compensated) */
+/** @private the central sums of the values: count, mean, m2, m3, m4 (about the first value, so a large mean costs no digits; compensated) */
 function central(x) {
-  const n = x.length;
-  let m = sum(x) / n;
+  const n = x.length, shift = Number.isFinite(x[0]) ? x[0] : 0;
+  const k0 = new Kahan();
+  for (let i = 0; i < n; i++) { k0.add(x[i] - shift); }
+  let m = k0.value() / n;
+  if (!Number.isFinite(m)) { return { n, mean: m + shift, m2: NaN, m3: NaN, m4: NaN }; }
   const k1 = new Kahan();
-  for (let i = 0; i < n; i++) { k1.add(x[i] - m); }
+  for (let i = 0; i < n; i++) { k1.add(x[i] - shift - m); }
   m += k1.value() / n;
   const s2 = new Kahan(), s3 = new Kahan(), s4 = new Kahan();
-  for (let i = 0; i < n; i++) { const d = x[i] - m, d2 = d * d; s2.add(d2); s3.add(d2 * d); s4.add(d2 * d2); }
-  return { n, mean: m, m2: s2.value(), m3: s3.value(), m4: s4.value() };
+  for (let i = 0; i < n; i++) { const d = x[i] - shift - m, d2 = d * d; s2.add(d2); s3.add(d2 * d); s4.add(d2 * d2); }
+  return { n, mean: m + shift, m2: s2.value(), m3: s3.value(), m4: s4.value() };
 }
 
 /**
@@ -73,12 +76,12 @@ export function summary(x) {
 export function mean(x) { return summary(x).mean; }
 
 /**
- * The variance with divisor `n - ddof` (1, the default, is the sample variance; 0 the population variance); NaN when `n <= ddof` or a value is NaN.
+ * The variance with divisor `n - ddof` (1 the sample variance, 0 the population variance); NaN when `n <= ddof` or a value is NaN.
  * @param {ArrayLike<number>} x
- * @param {number} [ddof=1]
+ * @param {number} ddof
  * @returns {number}
  */
-export function variance(x, ddof = 1) {
+export function variance(x, ddof) {
   integer(ddof, 'ddof', 0);
   const s = summary(x);
   if (s.count <= ddof) { return NaN; }
@@ -89,32 +92,32 @@ export function variance(x, ddof = 1) {
 /**
  * The standard deviation, the square root of `variance`.
  * @param {ArrayLike<number>} x
- * @param {number} [ddof=1]
+ * @param {number} ddof
  * @returns {number}
  */
-export function stdDev(x, ddof = 1) { return Math.sqrt(variance(x, ddof)); }
+export function stdDev(x, ddof) { return Math.sqrt(variance(x, ddof)); }
 
-/** @private 'sample' or 'population' */
-function bias(b) {
-  if (b !== 'sample' && b !== 'population') { throw new MathError("bias must be 'sample' or 'population': " + b); }
-  return b === 'sample';
-}
+/** The bias forms of the shape statistics (the server's Bias). */
+export const BIAS = Object.freeze(['SAMPLE', 'POPULATION']);
 
-/**
- * The skewness: 'sample' (the default) is the adjusted G1 (NaN below three values), 'population' the moment form g1; NaN for zero variance.
- * @param {ArrayLike<number>} x
- * @param {'sample'|'population'} [b='sample']
- * @returns {number}
- */
-export function skewness(x, b = 'sample') { const s = summary(x); return bias(b) ? s.sampleSkewness : s.populationSkewness; }
+/** @private true for SAMPLE */
+function bias(b) { return required(b, BIAS, 'bias') === 'SAMPLE'; }
 
 /**
- * The excess kurtosis (0 for a normal distribution): 'sample' (the default) is G2 (NaN below four values), 'population' g2; NaN for zero variance.
+ * The skewness: 'SAMPLE' is the adjusted G1 (NaN below three values), 'POPULATION' the moment form g1; NaN for zero variance.
  * @param {ArrayLike<number>} x
- * @param {'sample'|'population'} [b='sample']
+ * @param {'SAMPLE'|'POPULATION'} b
  * @returns {number}
  */
-export function excessKurtosis(x, b = 'sample') { const s = summary(x); return bias(b) ? s.sampleExcessKurtosis : s.populationExcessKurtosis; }
+export function skewness(x, b) { const s = summary(x); return bias(b) ? s.sampleSkewness : s.populationSkewness; }
+
+/**
+ * The excess kurtosis (0 for a normal distribution): 'SAMPLE' is G2 (NaN below four values), 'POPULATION' g2; NaN for zero variance.
+ * @param {ArrayLike<number>} x
+ * @param {'SAMPLE'|'POPULATION'} b
+ * @returns {number}
+ */
+export function excessKurtosis(x, b) { const s = summary(x); return bias(b) ? s.sampleExcessKurtosis : s.populationExcessKurtosis; }
 
 /**
  * The smallest value; NaN if any value is NaN. No values: a MathError.
@@ -171,15 +174,15 @@ function blend(pl, s) {
 }
 
 /**
- * The quantile of `p` (0..1) under a rule of Hyndman and Fan: 'R7' (the default; R, NumPy and PERCENTILE.INC), 'R1' (the inverse of the
+ * The quantile of `p` (0..1) under a rule of Hyndman and Fan (named, no default): 'R7' (R, NumPy and PERCENTILE.INC), 'R1' (the inverse of the
  * empirical distribution: the k-th worst scenario), 'R6' (PERCENTILE.EXC), 'R8' (median-unbiased) and the others. No values, a probability outside
  * [0, 1] or any NaN: a MathError.
  * @param {ArrayLike<number>} x
  * @param {number} p
- * @param {string} [rule='R7']
+ * @param {string} rule
  * @returns {number}
  */
-export function quantile(x, p, rule = 'R7') {
+export function quantile(x, p, rule) {
   x = f64(x, 'x');
   const pl = plan(x.length, p, rule);
   refuseNaN(x, 'a quantile');
@@ -190,10 +193,10 @@ export function quantile(x, p, rule = 'R7') {
  * Several quantiles of the same values, from one sort.
  * @param {ArrayLike<number>} x
  * @param {ArrayLike<number>} ps
- * @param {string} [rule='R7']
+ * @param {string} rule
  * @returns {Float64Array}
  */
-export function quantiles(x, ps, rule = 'R7') {
+export function quantiles(x, ps, rule) {
   x = f64(x, 'x'); ps = f64(ps, 'ps');
   refuseNaN(x, 'a quantile');
   const s = sorted(x), out = new Float64Array(ps.length);
@@ -205,10 +208,10 @@ export function quantiles(x, ps, rule = 'R7') {
  * The quantile of values already sorted ascending (the order is trusted, not checked): O(1).
  * @param {ArrayLike<number>} s
  * @param {number} p
- * @param {string} [rule='R7']
+ * @param {string} rule
  * @returns {number}
  */
-export function quantileSorted(s, p, rule = 'R7') { return blend(plan(s.length, p, rule), s); }
+export function quantileSorted(s, p, rule) { return blend(plan(s.length, p, rule), s); }
 
 /**
  * The median: the quantile of 0.5 under R7 (the mean of the two middle values for an even count).
@@ -230,10 +233,10 @@ function centred(x, y) {
  * The covariance with divisor `n - ddof`; NaN when the divisor is not positive.
  * @param {ArrayLike<number>} x
  * @param {ArrayLike<number>} y
- * @param {number} [ddof=1]
+ * @param {number} ddof
  * @returns {number}
  */
-export function covariance(x, y, ddof = 1) {
+export function covariance(x, y, ddof) {
   integer(ddof, 'ddof', 0);
   const t = centred(x, y), div = t[0] - ddof;
   return div > 0 ? t[1] / div : NaN;
@@ -254,10 +257,10 @@ export function correlation(x, y) {
 /**
  * The covariance matrix of the columns of `data` (rows are observations), divisor `rows - ddof`; symmetric by construction.
  * @param {Matrix|ArrayLike<ArrayLike<number>>} data
- * @param {number} [ddof=1]
+ * @param {number} ddof
  * @returns {Matrix}
  */
-export function covarianceMatrix(data, ddof = 1) {
+export function covarianceMatrix(data, ddof) {
   const d = asMatrix(data, 'data'), k = d.cols, out = new Matrix(k, k), cols = [];
   for (let j = 0; j < k; j++) { cols.push(d.column(j)); }
   for (let i = 0; i < k; i++) { for (let j = i; j < k; j++) { const c = covariance(cols[i], cols[j], ddof); out.set(i, j, c); out.set(j, i, c); } }
@@ -279,15 +282,18 @@ export function correlationMatrix(data) {
   return out;
 }
 
+/** The tie rules of rank (the server's TieRule). */
+export const TIES = Object.freeze(['AVERAGE', 'MIN', 'MAX']);
+
 /**
- * The rank of each value, 1 for the smallest; ties by the rule: 'average' (the default), 'min' or 'max'. NaN: a MathError.
+ * The rank of each value, 1 for the smallest; ties by the rule: 'AVERAGE', 'MIN' or 'MAX'. NaN: a MathError.
  * @param {ArrayLike<number>} x
- * @param {'average'|'min'|'max'} [ties='average']
+ * @param {'AVERAGE'|'MIN'|'MAX'} ties
  * @returns {Float64Array}
  */
-export function rank(x, ties = 'average') {
+export function rank(x, ties) {
+  required(ties, TIES, 'ties');
   x = f64(x, 'x'); refuseNaN(x, 'a rank');
-  if (ties !== 'average' && ties !== 'min' && ties !== 'max') { throw new MathError("ties must be 'average', 'min' or 'max': " + ties); }
   const n = x.length, idx = new Array(n);
   for (let i = 0; i < n; i++) { idx[i] = i; }
   idx.sort((a, b) => x[a] - x[b] || a - b);
@@ -295,7 +301,7 @@ export function rank(x, ties = 'average') {
   for (let i = 0; i < n;) {
     let j = i + 1;
     while (j < n && x[idx[j]] === x[idx[i]]) { j++; }
-    const v = ties === 'min' ? i + 1 : ties === 'max' ? j : (i + 1 + j) / 2;
+    const v = ties === 'MIN' ? i + 1 : ties === 'MAX' ? j : (i + 1 + j) / 2;
     for (let k = i; k < j; k++) { r[idx[k]] = v; }
     i = j;
   }
@@ -308,84 +314,75 @@ export function rank(x, ties = 'average') {
  * @param {ArrayLike<number>} y
  * @returns {number}
  */
-export function spearman(x, y) { return correlation(rank(x), rank(y)); }
+export function spearman(x, y) { return correlation(rank(x, 'AVERAGE'), rank(y, 'AVERAGE')); }
 
 /**
- * A histogram of equal-width bins over [min, max] (default the values' own range): `counts[i]` holds the values in [edges[i], edges[i + 1]),
- * the last bin also holding max; values outside the range are not counted (`outside` says how many). NaN: a MathError. A single repeated value
- * gets the range [v - 0.5, v + 0.5].
+ * A histogram of `bins` equal-width bins over [lo, hi] (NaN for either takes the values' own minimum or maximum): counts[i] holds the values in
+ * [edges[i], edges[i + 1]), the last bin also holding hi; values outside the range are not counted (outside says how many). NaN in the values: a
+ * MathError. A single repeated value with no range given gets [v - 0.5, v + 0.5]. No server twin.
  * @param {ArrayLike<number>} x
- * @param {{bins?: number, min?: number, max?: number}} [o] bins: 10 by default
+ * @param {number} bins at least 1
+ * @param {number} lo NaN for the minimum
+ * @param {number} hi NaN for the maximum
  * @returns {{edges: Float64Array, counts: Float64Array, outside: number}}
  */
-export function histogram(x, o) {
-  x = f64(x, 'x'); o = o || {}; refuseNaN(x, 'a histogram');
-  const bins = integer(o.bins == null ? 10 : o.bins, 'bins', 1);
-  let lo = o.min, hi = o.max;
-  if (lo == null || hi == null) {
-    if (x.length === 0 && (lo == null || hi == null)) { throw new MathError('a histogram of no values needs min and max'); }
-    if (lo == null) { lo = min(x); }
-    if (hi == null) { hi = max(x); }
-  }
-  if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi < lo) { throw new MathError('the histogram range must be finite with min <= max: ' + lo + ', ' + hi); }
-  if (lo === hi) { lo -= 0.5; hi += 0.5; }
+export function histogram(x, bins, lo, hi) {
+  x = f64(x, 'x'); refuseNaN(x, 'a histogram'); integer(bins, 'bins', 1);
+  if (typeof lo !== 'number' || typeof hi !== 'number') { throw new MathError('lo and hi must be numbers (NaN for the data range): ' + lo + ', ' + hi); }
+  const own = lo !== lo || hi !== hi;
+  if (own && x.length === 0) { throw new MathError('a histogram of no values needs lo and hi'); }
+  if (lo !== lo) { lo = min(x); }
+  if (hi !== hi) { hi = max(x); }
+  if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi < lo) { throw new MathError('the histogram range must be finite with lo <= hi: ' + lo + ', ' + hi); }
+  if (lo === hi) { if (!own) { throw new MathError('the histogram range is empty: ' + lo); } lo -= 0.5; hi += 0.5; }
   const edges = new Float64Array(bins + 1), counts = new Float64Array(bins), w = (hi - lo) / bins;
   for (let i = 0; i <= bins; i++) { edges[i] = i === bins ? hi : lo + i * w; }
   let outside = 0;
   for (let i = 0; i < x.length; i++) {
     const v = x[i];
     if (v < lo || v > hi) { outside++; continue; }
-    let b = v === hi ? bins - 1 : Math.floor((v - lo) / w);
-    if (b >= bins) { b = bins - 1; }
+    let b = v === hi ? bins - 1 : Math.min(bins - 1, Math.floor((v - lo) / w));
     while (b > 0 && v < edges[b]) { b--; }
     while (b < bins - 1 && v >= edges[b + 1]) { b++; }
     counts[b]++;
   }
-  return { edges, counts, outside };
+  return Object.freeze({ edges, counts, outside });
 }
 
-/** @private k = ceil(N (1 - a)), between 1 and N (the server's rank of a tail measure) */
-function tailRank(n, alpha) { return Math.max(1, Math.min(n, Math.ceil(n * (1 - alpha) - 1e-9))); }
+/** The weight kinds of weightedVariance (the server's WeightKind). */
+export const WEIGHT_KINDS = Object.freeze(['FREQUENCY', 'RELIABILITY']);
 
-/** @private checks a P&L vector and a confidence */
-function tailInput(pnl, alpha) {
-  const v = f64(pnl, 'pnl');
-  if (!(alpha > 0 && alpha < 1)) { throw new MathError('the confidence must lie in (0, 1): ' + alpha); }
-  refuseNaN(v, 'a tail measure');
-  return v;
-}
-
-/**
- * Historical-simulation value at risk of a P&L vector (gains positive), returned as a positive loss, the server's definition: 'kth-worst' (the
- * default) takes the k-th worst value with k = ceil(N (1 - alpha)) (the 6th worst of 509 at 99%); 'interpolated' interpolates linearly between the
- * order statistics around N (1 - alpha). No values: 0, as on the server. NaN: a MathError. A preview: the official figure is the server's.
- * @param {ArrayLike<number>} pnl
- * @param {number} alpha the confidence, e.g. 0.99
- * @param {'kth-worst'|'interpolated'} [rule='kth-worst']
- * @returns {number}
- */
-export function historicalVar(pnl, alpha, rule = 'kth-worst') {
-  const v = tailInput(pnl, alpha), n = v.length;
-  if (rule !== 'kth-worst' && rule !== 'interpolated') { throw new MathError("rule must be 'kth-worst' or 'interpolated': " + rule); }
-  if (n === 0) { return 0; }
-  const s = sorted(v);
-  if (rule === 'interpolated') {
-    const pos = n * (1 - alpha), lo = Math.max(1, Math.floor(pos)), hi = Math.min(n, lo + 1), w = Math.min(1, Math.max(0, pos - lo));
-    return -((1 - w) * s[lo - 1] + w * s[hi - 1]);
+/** @private sums of w, w x, w^2 and w (x - c)^2 */
+function weighted(x, w, c) {
+  x = f64(x, 'x'); w = f64(w, 'w'); sameLength(x, w);
+  const sw = new Kahan(), swx = new Kahan(), sww = new Kahan(), swd = new Kahan();
+  for (let i = 0; i < x.length; i++) {
+    if (w[i] < 0) { throw new MathError('a weight must not be negative (index ' + i + ' is ' + w[i] + ')'); }
+    const d = x[i] - c; sw.add(w[i]); swx.add(w[i] * x[i]); sww.add(w[i] * w[i]); swd.add(w[i] * d * d);
   }
-  return -s[tailRank(n, alpha) - 1];
+  return [sw.value(), swx.value(), sww.value(), swd.value()];
 }
 
 /**
- * Expected shortfall of a P&L vector (gains positive), returned as a positive loss: minus the mean of the k worst values, k = ceil(N (1 - alpha))
- * (the 13 worst of 509 at 97.5%). No values: 0, as on the server. NaN: a MathError. A preview: the official figure is the server's.
- * @param {ArrayLike<number>} pnl
- * @param {number} alpha
+ * The weighted mean sum(w x) / sum(w); NaN when the weights sum to zero. Weights must not be negative.
+ * @param {ArrayLike<number>} x
+ * @param {ArrayLike<number>} w
  * @returns {number}
  */
-export function expectedShortfall(pnl, alpha) {
-  const v = tailInput(pnl, alpha), n = v.length;
-  if (n === 0) { return 0; }
-  const s = sorted(v), k = tailRank(n, alpha);
-  return -sum(s.subarray(0, k)) / k;
+export function weightedMean(x, w) { const t = weighted(x, w, 0); return t[1] / t[0]; }
+
+/**
+ * The weighted variance about the weighted mean: 'FREQUENCY' divides by sum(w) - ddof, 'RELIABILITY' by sum(w) - sum(w^2) / sum(w) (ddof
+ * ignored); NaN when the divisor is not positive.
+ * @param {ArrayLike<number>} x
+ * @param {ArrayLike<number>} w
+ * @param {'FREQUENCY'|'RELIABILITY'} kind
+ * @param {number} ddof
+ * @returns {number}
+ */
+export function weightedVariance(x, w, kind, ddof) {
+  required(kind, WEIGHT_KINDS, 'kind'); integer(ddof, 'ddof', 0);
+  const t = weighted(x, w, 0), m = t[1] / t[0], u = weighted(x, w, m);
+  const div = kind === 'FREQUENCY' ? t[0] - ddof : t[0] - t[2] / t[0];
+  return div > 0 ? u[3] / div : NaN;
 }

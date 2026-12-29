@@ -1,0 +1,14 @@
+{
+  "about": "SHA-256 of each vector file as its generator wrote it (tools/elements/math-vectors)",
+  "files": {
+    "distributions-reference.json": "b44b03c8efb740e2dafd2a3343235f59141a42f6170d4fe76a9e1412cc61ef4f",
+    "distributions.json": "43248e996489cf1fc26bcf371f88047fe0f0383502f11174e4839737e899cf85",
+    "linalg.json": "059aea74be872024fdce12c9049ac7339ef1cd6c47fe77a809df912e94df0fac",
+    "series.json": "ef15c8828aa6bef180c78f1d99f8892d4e872cc1dd1f69e7b6b0ef4e2e45c409",
+    "special.json": "eb9ce5d43fbb329ccd12e8b4e95df7aa53a0b8b38666845c7ee611130438bdbb",
+    "stats.json": "9f416b25f3bc7e83e73d745d02c32715822992b3da736dc7a81e93c4b4d9fd02",
+    "twinless.json": "0087ae19418010bc25e27039b48f2dfa9a03e057a97823ae88e24de1b382a69a",
+    "callbacks/integrate.json": "51c9cdebddfc1cf9ee1046263c17d65b179c45f2fa306dd380d2834e838dad81",
+    "callbacks/numerics.json": "5db94c3c93e94dd09b4fe0b91166d416ca471874fb27d2c5925c549a3834bef0"
+  }
+}
