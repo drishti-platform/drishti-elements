@@ -23,6 +23,7 @@ import { pivotApplyUpdates, mergeAnswer, applyValueFilters } from './drishti_piv
 import { sortPivotRows, placeColumnTotals } from './drishti_pivot-order.js';
 import { rowHeightOf, themeStyle } from './drishti_grid-look.js';
 import { need } from '../../drishti-kernel/src/drishti_index.js';
+import { renamedValue } from './drishti_renamed.js';
 
 /** The media type of an Excel workbook (the file the grid's exports hand out). */
 export const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -33,7 +34,7 @@ export const LAYOUTS = Object.freeze(['wells', 'panel', 'terminal']);
 export const DENSITIES = Object.freeze({ comfortable: 36, compact: 28, terminal: 22 });
 
 /**
- * Puts a pivot answer's grand total row where a view asks (its pivotOptions' grandTotalRow): 'top', 'bottom', or 'none' (left out);
+ * Puts a pivot answer's grand total row where a view asks (its pivotOptions' grandTotalAt): 'top', 'bottom', or 'none' (left out);
  * anything else keeps the answer's own place (with the subtotals: below them at the bottom, above them at the top).
  * @param {?Object} answer a pivot answer (its rows changed in place)
  * @param {('top'|'bottom'|'none')} [where]
@@ -95,7 +96,7 @@ export class GridModelBase {
     this.pivotAbort = ctl;
     const done = (a) => {
       if (ctl && ctl.signal.aborted) { return; }
-      placeGrandRow(a, this.pivotExtra.grandTotalRow);
+      placeGrandRow(a, this.pivotExtra.grandTotalAt);
       placeColumnTotals(a, this.pivotExtra.columnTotals);
       sortPivotRows(a, view.sort);                                 // the order by one column of the pivot (a heading's click), on any answer
       this.answer = a;
@@ -365,12 +366,12 @@ export class GridModelBase {
    * One figure of a column over some of the rows the grid holds, computed from those rows' own values (never from other figures): the rows that pass the
    * filters (the default) or the selected rows. A weighted average takes the column's aggWeight. Rows the browser does not hold (a server model) give null.
    * @param {string} colId
-   * @param {string} [func] a function of drishti-values (default: the column's own aggFunc)
+   * @param {string} [func] a function of drishti-values (default: the column's own agg)
    * @param {('filtered'|'selected')} [scope]
    * @returns {*} the figure, or null when the browser holds no rows or does not compute the function
    */
   aggregateOver(colId, func, scope) {
-    const c = this.columns.get(colId), rm = this.rowModel, f = aggFunc(func || (c && c.aggFunc));
+    const c = this.columns.get(colId), rm = this.rowModel, f = aggFunc(func || (c && c.agg));
     if (!c || !f) { return null; }
     const rows = scope === 'selected' ? this.selection.selectedIds().map((id) => rm.getRowById && rm.getRowById(id)).filter((r) => r) : rm.filteredRows && rm.filteredRows();
     if (!rows) { return null; }
@@ -411,7 +412,7 @@ export class GridModelBase {
     if (Array.isArray(s.selected)) { this.selection.selectAll(s.selected); }
     if (Array.isArray(s.ranges)) { this.selection.ranges = s.ranges.map((r) => ({ r1: r.r1, c1: r.c1, r2: r.r2, c2: r.c2 })); }
     if (s.filters) { this.filterModel = Object.assign({}, s.filters); this.rowModel.setFilterModel(this.filterModel); }
-    if (s.wells) { this.wells.state = JSON.parse(JSON.stringify(s.wells)); }
+    if (s.wells) { const w = JSON.parse(JSON.stringify(s.wells)); w.values = (w.values || []).map(renamedValue); this.wells.state = w; }   // a view saved before 5.0.0 reads the same
     if (s.pivotOptions) { this.pivotExtra = Object.assign({}, s.pivotOptions); }
     if (s.pivotView) { this.pivotState = new PivotState(s.pivotView); }
     const paging = s.paging && this.rowModel.setPaging ? s.paging : null;

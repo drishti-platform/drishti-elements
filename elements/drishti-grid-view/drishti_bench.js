@@ -112,7 +112,7 @@
   const page = () => (q.get('pagination') ? { pagination: { pageSize: +q.get('pagination') } } : {});
   const source = () => Object.assign(page(), FORM === 'columnar' ? Object.assign(q.get('worker') === '0' ? { worker: false } : q.get('worker') === '1' ? { worker: true } : {},  { rowModel: 'columnar', table: table, idField: 'trade_id' }) : { rows: rows, getRowId: (r) => r.trade_id });
   const columns = () => TEXTS.concat(DATES, NUMS).map((f) => ({ field: f, header: f, type: DATES.indexOf(f) >= 0 ? 'date' : NUMS.indexOf(f) >= 0 ? 'number' : 'text',
-    width: 110, aggFunc: NUMS.indexOf(f) >= 0 ? 'sum' : undefined }));
+    width: 110, agg: NUMS.indexOf(f) >= 0 ? 'sum' : undefined }));
 
   const drawn = () => !!host.querySelector('.dg-row') && !host.querySelector('[data-dg-drawing]');
   /** A row model that answers later (the columnar model in the data worker) lands its newest request first. */
@@ -181,7 +181,7 @@
       host.textContent = '';
       const E = window.Drishti.elements.grid_view;
       grid = new E.Grid(host, Object.assign({ columns: columns(), layout: 'terminal', density: 'compact' }, source(), {
-        pivot: { rows: ['desk', 'book'], columns: ['ccy'], values: [{ colId: 'mtm', aggFunc: 'sum' }, { colId: 'notional', aggFunc: 'sum' }], filters: [] } }));
+        pivot: { rows: ['desk', 'book'], columns: ['ccy'], values: [{ colId: 'mtm', agg: 'sum' }, { colId: 'notional', agg: 'sum' }], filters: [] } }));
       await grid.model.runPivot();
       await settle();
       return performance.now() - t;

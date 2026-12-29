@@ -40,7 +40,7 @@ export function canGroup(m, id) {
   if (!c) { return { ok: false, why: 'no column ' + id }; }
   if (m.pivotMode) { return { ok: false, why: 'A pivot groups by its Rows well' }; }
   if (c.restricted) { return { ok: false, why: 'Cannot group by ' + (c.header || c.id) + ': it is restricted for you' }; }
-  if (!c.enableRowGroup) { return { ok: false, why: (c.header || c.id) + ' cannot group rows' }; }
+  if (!c.canGroup) { return { ok: false, why: (c.header || c.id) + ' cannot group rows' }; }
   if (groupsOf(m).indexOf(id) >= 0) { return { ok: false, why: 'Rows are already grouped by ' + (c.header || c.id) }; }
   return { ok: true, why: null };
 }

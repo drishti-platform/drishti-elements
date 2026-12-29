@@ -41,7 +41,7 @@
     function canPick(col) {
       if (!col) { return { ok: false, why: 'no such column' }; }
       if (col.movable === false) { return { ok: false, why: (col.header || col.id) + ' cannot be moved' }; }
-      if (col.lockPosition) { return { ok: false, why: (col.header || col.id) + ' stays where it is' }; }
+      if (col.fixedPlace) { return { ok: false, why: (col.header || col.id) + ' stays where it is' }; }
       return { ok: true, why: null };
     }
     function planMove(cols, id, target, zone) {
@@ -50,7 +50,7 @@
       const pick = canPick(col);
       if (!pick.ok) { return no(pick.why); }
       const pin = zone === undefined ? pinOf(col) : zone;
-      if (pin !== pinOf(col) && col.lockPinned) { return no(head(col) + ' stays ' + (pinOf(col) ? 'pinned ' + pinOf(col) : 'unpinned')); }
+      if (pin !== pinOf(col) && col.fixedPin) { return no(head(col) + ' stays ' + (pinOf(col) ? 'pinned ' + pinOf(col) : 'unpinned')); }
       const before = cols.map((c) => c.id), rest = before.filter((x) => x !== id);
       let at = rest.length;
       if (target) {
@@ -61,7 +61,7 @@
       else if (pin !== 'right') { at = before.indexOf(id); }
       const order = rest.slice(0, at).concat(id, rest.slice(at));
       for (const c of cols) {
-        if (c.id !== id && c.lockPosition && order.indexOf(c.id) !== before.indexOf(c.id)) { return no('Not there: ' + head(c) + ' stays where it is'); }
+        if (c.id !== id && c.fixedPlace && order.indexOf(c.id) !== before.indexOf(c.id)) { return no('Not there: ' + head(c) + ' stays where it is'); }
       }
       const changed = pin !== pinOf(col) || order.some((x, i) => x !== before[i]);
       return { ok: true, why: null, order: order, pin: pin, changed: changed };
@@ -100,7 +100,7 @@
       if (!c) { return { ok: false, why: 'no column ' + id }; }
       if (m.pivotMode) { return { ok: false, why: 'A pivot groups by its Rows well' }; }
       if (c.restricted) { return { ok: false, why: 'Cannot group by ' + (c.header || c.id) + ': it is restricted for you' }; }
-      if (!c.enableRowGroup) { return { ok: false, why: (c.header || c.id) + ' cannot group rows' }; }
+      if (!c.canGroup) { return { ok: false, why: (c.header || c.id) + ' cannot group rows' }; }
       if (groupsOf(m).indexOf(id) >= 0) { return { ok: false, why: 'Rows are already grouped by ' + (c.header || c.id) }; }
       return { ok: true, why: null };
     }

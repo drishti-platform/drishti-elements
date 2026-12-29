@@ -18,7 +18,7 @@
 
 The grid without a look: columns, the client-side and server-side row models, tree data, the pivot and its answer, the wells model, selection, virtual scrolling, keyboard navigation, the editing model, CSV and Excel export. It draws nothing and runs in Node and in a worker
 
-Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 208,016 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-grid-model/drishti_grid_model.js`, global `Drishti.elements.grid_model`, declarations `elements/drishti-grid-model/drishti-grid-model.d.ts`; layer 2, stability stable, since 3.7.0, bundle 213,907 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -195,7 +195,7 @@ Returns `number`: the width set.
 
 #### `ColumnModel.collapsibleGroups()`
 
-The groups that can open and close: those with a column that says columnGroupShow.
+The groups that can open and close: those with a column that says showWhen.
 
 Returns `string[]`: the group names, in column order.
 
@@ -798,7 +798,7 @@ Drops a field in a well at a place (moving it from Rows to Columns or back; a fi
 | `colId` | `string` |  |
 | `well` | `string` |  |
 | `[index]` | `number` | the place (default: the end) |
-| `[value]` | `{aggFunc: string, args: Array}` | a value's function and arguments (default: the column's) |
+| `[value]` | `{agg: string, args: Array}` | a value's function and arguments (default: the column's) |
 
 Returns `void`.
 
@@ -1003,7 +1003,7 @@ The client-side row model.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `o` | `{columns: import('./drishti_columns.js').ColumnModel, rows: Object[], getRowId: function(Object, number): string, clientAggregation: boolean, treeData: boolean, getDataPath: function(Object): string[], groupDefaultExpanded: number}` | clientAggregation false: no group figure is computed here, every one is left for the server (the console's policy); treeData: the rows make a tree by their paths (drishti_tree-data.js); groupDefaultExpanded: open groups and tree nodes down to this level |
+| `o` | `{columns: import('./drishti_columns.js').ColumnModel, rows: Object[], getRowId: function(Object, number): string, clientAggregation: boolean, treeData: boolean, getTreePath: function(Object): string[], openLevels: number}` | clientAggregation false: no group figure is computed here, every one is left for the server (the console's policy); treeData: the rows make a tree by their paths (drishti_tree-data.js); openLevels: open groups and tree nodes down to this level |
 
 #### `ClientRowModel.init()`
 
@@ -1293,7 +1293,7 @@ The server-side row model.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `o` | `{datasource: Datasource, blockSize: number, maxBlocks: number, getRowId: function(Object, number, string[]): string, treeData: boolean, isServerSideGroup: function(Object): boolean, getServerSideGroupKey: function(Object): string, groupDefaultExpanded: number}` | blockSize default 100; maxBlocks default 50 (5,000 rows held); treeData: the server answers a tree one level at a time, isServerSideGroup(row) says a row is a node that opens, getServerSideGroupKey(row) its key at its level (the tree column shows it); groupDefaultExpanded: nodes (or row groups) open down to this level as they load (-1: all; default 0) |
+| `o` | `{datasource: Datasource, blockSize: number, maxBlocks: number, getRowId: function(Object, number, string[]): string, treeData: boolean, hasChildren: function(Object): boolean, getTreeKey: function(Object): string, openLevels: number}` | blockSize default 100; maxBlocks default 50 (5,000 rows held); treeData: the server answers a tree one level at a time, hasChildren(row) says a row is a node that opens, getTreeKey(row) its key at its level (the tree column shows it); openLevels: nodes (or row groups) open down to this level as they load (-1: all; default 0) |
 
 #### `ServerRowModel.indexOfId(id)`
 
@@ -1460,12 +1460,12 @@ Returns `{blocks: number, inFlight: number}`.
 
 ### `memoryDatasource(rows, o)`
 
-A data source over rows held in memory (tests, demos, and a page that wants the server-side model's paging over local data): sorts, filters and groups as a server would, with an optional delay. With getDataPath it answers tree data a level at a time, as a server would: a request with treeData and groupKeys [k1..kn] gets the children of that node, each the row whose path ends there (or, for a node no row names, {[keyField]: key}) with treeGroup (it has children), treeKey (its key) and childCount; use isServerSideGroup: (r) =&gt; r.treeGroup and getServerSideGroupKey: (r) =&gt; r.treeKey.
+A data source over rows held in memory (tests, demos, and a page that wants the server-side model's paging over local data): sorts, filters and groups as a server would, with an optional delay. With getTreePath it answers tree data a level at a time, as a server would: a request with treeData and groupKeys [k1..kn] gets the children of that node, each the row whose path ends there (or, for a node no row names, {[keyField]: key}) with treeGroup (it has children), treeKey (its key) and childCount; use hasChildren: (r) =&gt; r.treeGroup and getTreeKey: (r) =&gt; r.treeKey.
 
 | Parameter | Type | Meaning |
 |---|---|---|
 | `rows` | `Object[]` |  |
-| `[o]` | `{delay: number, columns: import('./drishti_columns.js').ColumnModel, getDataPath: function(Object): string[], keyField: string}` |  |
+| `[o]` | `{delay: number, columns: import('./drishti_columns.js').ColumnModel, getTreePath: function(Object): string[], keyField: string}` |  |
 
 Returns `Datasource & {calls: BlockRequest[]}`.
 
@@ -2179,29 +2179,29 @@ An edit: a leaf's value of an editable column set, validated, as an edit transac
 
 Returns `boolean`: whether the value was set (false: the cell may not be edited, or the value is not valid).
 
-#### `GridModel.applyTransaction(tx)`
+#### `GridModel.applyChanges(changes)`
 
-Adds, updates and removes rows by id now (rows in the page); rowDataUpdated tells what changed.
+Adds, changes and removes rows by id at once (rows held in the page); the rowsChanged event says what changed, cell by cell.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `tx` | `{add: Object[], update: Object[], remove: string[]}` |  |
+| `changes` | `{add: Object[], update: Object[], remove: string[]}` |  |
 
 Returns `{added: number, updated: number, removed: number, changes: Array}`.
 
-#### `GridModel.applyTransactionAsync(tx)`
+#### `GridModel.queueChanges(changes)`
 
-Queues a transaction with the others of the next few milliseconds (a live feed's thousands of updates a second, one refresh).
+Gathers changes with the others of the next few milliseconds and applies them together: a live feed's thousands of updates a second become one refresh.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `tx` | `{add: Object[], update: Object[], remove: string[]}` |  |
+| `changes` | `{add: Object[], update: Object[], remove: string[]}` |  |
 
-Returns `Promise&lt;Object&gt;`: the batch's result.
+Returns `Promise&lt;Object&gt;`: what the batch changed.
 
 #### `GridModel.flushTransactions()`
 
-Applies the queued transactions now.
+Applies the gathered changes now.
 
 Returns `?Object`.
 
@@ -2256,7 +2256,7 @@ The media type of an Excel workbook (the file the grid's exports hand out).
 
 ### `placeGrandRow(answer, where)`
 
-Puts a pivot answer's grand total row where a view asks (its pivotOptions' grandTotalRow): 'top', 'bottom', or 'none' (left out); anything else keeps the answer's own place (with the subtotals: below them at the bottom, above them at the top).
+Puts a pivot answer's grand total row where a view asks (its pivotOptions' grandTotalAt): 'top', 'bottom', or 'none' (left out); anything else keeps the answer's own place (with the subtotals: below them at the bottom, above them at the top).
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -2505,7 +2505,7 @@ One figure of a column over some of the rows the grid holds, computed from those
 | Parameter | Type | Meaning |
 |---|---|---|
 | `colId` | `string` |  |
-| `[func]` | `string` | a function of drishti-values (default: the column's own aggFunc) |
+| `[func]` | `string` | a function of drishti-values (default: the column's own agg) |
 | `[scope]` | `('filtered'\|'selected')` |  |
 
 Returns `*`: the figure, or null when the browser holds no rows or does not compute the function.
@@ -2572,7 +2572,7 @@ Returns `void`.
 
 #### `GridLive.apply(tx)`
 
-Applies a transaction now and tells everyone (rowDataUpdated, with every changed cell).
+Applies a transaction now and tells everyone (rowsChanged, with every changed cell).
 
 | Parameter | Type | Meaning |
 |---|---|---|
@@ -2622,6 +2622,72 @@ Connects a live feed (drishti_live.js): transactions are batched into the rows i
 | `feed` | `{subscribe: function(function(Object): void): function(): void}` |  |
 
 Returns `function(): void`: disconnects.
+
+## drishti_renamed.js
+
+### `RENAMED`
+
+Every earlier spelling: old, new, kind, since, removed and (for a changed shape) convert.
+
+### `rulesFromMap(map)`
+
+A class rule map ({className: rule}) as the list form [{when: rule, class: className}].
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `map` | `Object&lt;string, (Function\|Object\|Array)&gt;` |  |
+
+Returns `Array&lt;{when: (Function\|Object\|Array), class: string}&gt;`.
+
+### `renamedColumn(def)`
+
+A column definition with its earlier spellings moved to the new names (the same object when it has none).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `def` | `Object` |  |
+
+Returns `Object`.
+
+### `renamedOptions(o)`
+
+The grid's options (the model's and the view's) with their earlier spellings moved to the new names (the same object when it has none).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `o` | `Object` |  |
+
+Returns `Object`.
+
+### `renamedValue(v)`
+
+A wells value ({colId, agg}) with its earlier spelling of the function moved (a saved view written before 5.0.0).
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `v` | `Object` |  |
+
+Returns `Object`.
+
+### `renamedEvent(name)`
+
+The event's name now: an earlier spelling is said once and answered with its new name.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` |  |
+
+Returns `string`.
+
+### `earlierEvent(name)`
+
+The earlier name of an event (its DOM event is sent under that name too until the removal), or null.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | the new name |
+
+Returns `?string`.
 
 ## drishti_grid-edit.js
 
@@ -2947,11 +3013,11 @@ Returns `function(*, Object, number): boolean`.
 
 ### `classesFor(rules, value, row, index, cell)`
 
-The class names whose rule holds for a row or a cell: `rules` is `{className: rule}` (a name of letters, digits, - and _ only; the others are dropped). A rule that throws is a rule that does not hold.
+The class names whose rule holds for a row or a cell. `rules` is a list of `{when, class}`, the form of a cell's `cellRules` and of a grid's `rowRules` (a class name of letters, digits, - and _ only; the others are dropped); a map `{className: rule}` is read as the same list. A rule that throws does not hold.
 
 | Parameter | Type | Meaning |
 |---|---|---|
-| `rules` | `Object&lt;string, Function\|Object\|Array&gt;` |  |
+| `rules` | `(Array&lt;{when: (Function\|Object\|Array), class: string}&gt;\|Object&lt;string, (Function\|Object\|Array)&gt;)` |  |
 | `value` | `*` | the cell's value (a row rule: the row) |
 | `row` | `Object` |  |
 | `index` | `number` | the row's place |
@@ -3005,20 +3071,20 @@ A row as the grid sees it at a display index.
 | `[loadOptions]` | `function(Object): (Array\|Promise&lt;Array&gt;)` | a select's options asked of the host when the editor opens (the row is given): the search then runs over what came back |
 | `[codeMode='rachana']` | `string` | the code editor's mode (rachana, yaml, python, text) for editor 'code' |
 | `[complete]` | `function(Object): (Array\|Promise&lt;Array&gt;)` | the code editor's completion hook for editor 'code' (drishti-inputs' CodeEditor) |
-| `[aggFunc]` | `string` | the aggregation of a value column (sum, count, min, max, avg, first, last, distinct, median, p0..p100, wavg, or a server measure) |
-| `[aggWeight]` | `string` | the column of the weights when aggFunc is wavg (a weighted average: without it the figure is the server's) |
+| `[agg]` | `string` | how the column's figures combine in a group or a total: sum, count, min, max, avg, first, last, distinct, median, p0..p100, wavg, or the name of a server measure |
+| `[aggWeight]` | `string` | the column of the weights when agg is wavg (a weighted average: without it the figure is the server's) |
 | `[additive]` | `boolean` | whether its figures may be summed: false for VaR, ES, ratios (a total is asked of the server); default: true for numbers |
 | `[aggregate]` | `string` | 'server': the same as additive false |
 | `[measure]` | `string` | the server's measure text when it is not func(field) (var(99, 1d)) |
-| `[enableRowGroup]` | `boolean` | may be a row group (default: text and date columns) |
-| `[enablePivot]` | `boolean` | may be a column pivot (default: text and date columns) |
-| `[enableValue]` | `boolean` | may be a value (default: numbers) |
+| `[canGroup]` | `boolean` | the reader may group the rows by it (default: yes for text and date columns) |
+| `[canPivot]` | `boolean` | the reader may spread it across the columns of a pivot (default: yes for text and date columns) |
+| `[canAggregate]` | `boolean` | the reader may put it in the values well and combine its figures (default: yes for numbers) |
 | `[group]` | `string` | a heading above several columns |
-| `[columnGroupShow]` | `('open'\|'closed')` | with a group: 'open' = shown only while its group is open, 'closed' = only while it is closed (a summary column); unset = always shown. A group with such a column gets a toggle in its heading |
+| `[showWhen]` | `('open'\|'closed')` | for a column under a group heading: 'open' draws it only while the group is open, 'closed' only while the group is closed (a summary column); without it the column is always drawn. A group holding such a column has an open and close toggle |
 | `[colSpan]` | `(number\|Function\|{when: (Object\|Array\|Function), span: number})` | the columns a cell takes (itself and those after it in its pane, left or centre; the ones it covers are not drawn): a number, a function of the record and its place, or data {when: rule, span: n} |
 | `[movable=true]` | `boolean` | false: its heading cannot be dragged (headingDrag) |
-| `[lockPosition=false]` | `boolean` | it stays where it is: not dragged, not pinned or unpinned, and no heading is dropped across it (headingDrag) |
-| `[lockPinned=false]` | `boolean` | its pin (left, right or none) stays as it is; it may still move inside its pane (headingDrag) |
+| `[fixedPlace=false]` | `boolean` | the column keeps its place: its heading cannot be dragged, pinned or unpinned, and no other heading can be dropped on the far side of it (headingDrag) |
+| `[fixedPin=false]` | `boolean` | the column keeps its pin (left, right or none) and can only be moved within its own pane (headingDrag) |
 | `[tooltip]` | `(string\|function(*, Object): ?string)` | the words a cell shows on hover or focus (a function of the value and the row), as a tooltip |
 | `[tooltipField]` | `string` | a field of the row whose value is the cell's tooltip |
 | `[headerTooltip]` | `string` | the words the heading shows on hover |
@@ -3031,7 +3097,7 @@ A row as the grid sees it at a display index.
 | `[perCell]` | `boolean` | its figure is computed per cell by the server (VaR, ES): it takes no function |
 | `[unit]` | `string` | money, rate, pct, count: a rate or a percentage is never summed |
 | `[cellClass]` | `(string\|function(*, Object): (string\|string[]))` | classes on a row's cell (letters, digits, - and _ only; others are dropped): a name, or a function of the value and the row |
-| `[cellClassRules]` | `Object&lt;string, (Function\|Object\|Array)&gt;` | class names to the rule that puts each on a row's cell: a function of the value and the row, or data ({op, value}, or {field, op, value} for another field of the row; a list for all, {any: [...]}, {not: rule}) |
+| `[cellRules]` | `Array&lt;{when: (Function\|Object\|Array), class: string}&gt;` | classes a cell takes when its rule holds, in order: `when` is a function of the value and the row, or a data rule ({op, value}; {field, op, value} tests another field of the row; a list means all of them, {any: [...]} one of them, {not: rule} the opposite); `class` is the class name |
 | `[cellStyle]` | `(Object\|function(*, Object): Object)` | a row's cell's style, limited to colour, background, font weight and style, text alignment and decoration (anything else is dropped): an object, or a function of the value and the row |
 | `[link]` | `(string\|function(Object): string)` | a leaf's text as a link: an address with {FIELD} replaced by the row's value (encoded), or a function of the row (only http, https, mailto and relative addresses are drawn as links; others stay text); opens in the same page |
 | `[chips]` | `Object&lt;string, string&gt;` | a leaf's text as a chip, its tone by value ({OPEN: 'good', LATE: 'bad'}: good, warn, bad or info) |
@@ -3086,7 +3152,7 @@ A row's update as the grid tells it: the row's id and each changed cell's old an
 | `[density='compact']` | `('comfortable'\|'compact'\|'terminal')` |  |
 | `[rowHeight]` | `number` | a row height of any size, 16 to 160 px, in place of the density's |
 | `[theme]` | `Object&lt;string, (string\|number)&gt;` | this grid's theme parameters (spacing, headSpacing, fontSize, rowLine, columnLine, stripe, hover, headBackground, accent): each sets one CSS custom property on this grid only; changed with setTheme, no reload |
-| `[rowClassRules]` | `Object&lt;string, (Function\|Object\|Array)&gt;` | a class name to the rule that puts it on a leaf row: a function of the row and its place (a cell rule: of the value and the row), or data ({field, op, value}, a list for all, {any: [...]}, {not: rule}); a column's cellClassRules does the same for its cells |
+| `[rowRules]` | `Array&lt;{when: (Function\|Object\|Array), class: string}&gt;` | classes a leaf row takes when its rule holds, in order: `when` is a function of the row and its place, or a data rule ({field, op, value}, a list for all, {any: [...]}, {not: rule}); a column's cellRules does the same for its cells |
 | `[serverPivot]` | `function({view: Object}, AbortSignal, Object[]): Promise&lt;Object&gt;` | asks a server pivot (the body of the host's pivot query; the third argument: the rows in the page, for an inline pivot); needed for a pivot of server-side rows, for the non-additive totals of a local pivot, and for every pivot when clientAggregation is false |
 | `[clientAggregation=true]` | `boolean` | false: the browser computes no figure (a server's policy): group figures and every pivot are the server's |
 | `[explain]` | `function(Object): Promise&lt;*&gt;` | the Explain hook: given a cell's context, the explanation (a layout shows it) |
@@ -3102,15 +3168,15 @@ A row's update as the grid tells it: the row's id and each changed cell's old an
 | `[cellFormulas]` | `boolean` | a cell whose supplied value is text that begins with "=" is a formula of its row (E39: spreadsheet-style arithmetic over the row's other columns, NOTIONAL@T7 for another row's; #DIV/0! and the like are values); the part drishti-grid-formula is loaded on first use. A column with `formula` is calculated |
 | `[detail]` | `{render: function(Object, Document): (Node\|string\|Promise), load: function(Object, Document): Promise, grid: (Object\|function(Object): Object), height: (number\|string), maxHeight: number, isMaster: function(Object): boolean}` | master-detail rows: a leaf row opens a detail panel under it. The content is render (the row and the document to a Node or text, or a promise of them), load (a promise of a Node or text: the panel says Loading until it lands), or grid (a nested grid, {columns, rows: a function of the row \| field: the row's own array, default "children", maxHeight, options}, its rows at once or by promise); height in pixels (default 160) or "auto" (the content's height, up to maxHeight, 480); isMaster: which rows have one, default all. The twisty in the first cell, Alt+Down opens (again: moves into the panel) and Alt+Up closes the focused row's (inside the panel, Escape or Alt+Up goes back to the row); a sort, a filter or a new answer closes them |
 | `[decorateCell]` | `function(Object): ?{cls: string, title: string, style: Object&lt;string, string&gt;, before: Node, content: Node, after: (string\|Node)}` | a host's marks on a cell, given its context (cellContext with value and text): classes (a comment, a change since a date), a hover note, colours (color, background-color, font-weight, font-style: a conditional format), a node before the figure (an icon), a node in its place (a link holding the same text), and a node or words after it (a sparkline, a delta); it shows, it never changes a figure |
-| `[treeData=false]` | `boolean` | the rows make a tree by their paths (getDataPath): nodes open and close, a node no row names carries its figures as a group (the server's when clientAggregation is false); the first shown column holds the node's key. With a datasource, the server answers the tree a level at a time (isServerSideGroup, getServerSideGroupKey) |
-| `[getDataPath]` | `function(Object): string[]` | a row's path from the top (tree data) |
+| `[treeData=false]` | `boolean` | the rows make a tree by their paths (getTreePath): nodes open and close, a node no row names carries its figures as a group (the server's when clientAggregation is false); the first shown column holds the node's key. With a datasource, the server answers the tree a level at a time (hasChildren, getTreeKey) |
+| `[getTreePath]` | `function(Object): string[]` | tree data: the keys from the top of the tree down to the row, as a list |
 | `[getParentId]` | `(function(Object): *)\|string` | tree data: rows that name their parent (the parent's row id; none for a top row) instead of a path: a function of the row, or `parentIdField` the field |
 | `[getTreeLabel]` | `(function(Object): string)\|string` | tree data with getParentId: the words the tree column shows for a node (default: its id); `treeLabelField` the field |
 | `[treeFilterMode='ancestors']` | `('ancestors'\|'descendants')` | tree data: a row that passes the filters keeps the nodes above it; 'descendants' keeps what is below it as well |
 | `[treeRollup=false]` | `boolean` | tree data: a node that has a row and children shows the figures of its own row and everything below it (default: its own row's) |
-| `[isServerSideGroup]` | `function(Object): boolean` | tree data on server-side rows (treeData with a datasource): whether a row the server sent is a node that opens; opening it asks the server for its level with groupKeys = the node's path |
-| `[getServerSideGroupKey]` | `function(Object): string` | tree data on server-side rows: a row's key at its level (the tree column shows it; a node's path is its ancestors' keys and this one) |
-| `[groupDefaultExpanded=0]` | `number` | groups and tree nodes open down to this level (-1: all) |
+| `[hasChildren]` | `function(Object): boolean` | tree data read from a datasource: true when a row the server sent has rows under it; the tree column shows it as a node, and opening it asks the datasource for the next level (groupKeys: the node's path) |
+| `[getTreeKey]` | `function(Object): string` | tree data read from a datasource: the row's own key at its level, shown in the tree column; a node's path is the keys of the nodes above it followed by this one |
+| `[openLevels=0]` | `number` | how many levels of groups and tree nodes start open (0: none; -1: every level) |
 
 ### `KeyResult` : `Object`
 
@@ -3176,7 +3242,7 @@ A row's update as the grid tells it: the row's id and each changed cell's old an
 |---|---|---|
 | `rows` | `Object[]` | the rows of the block (a group level's rows are its members: {[groupCol]: value, childCount, ...figures}) |
 | `[rowCount]` | `number` | how many rows the level has, when known (else the model grows as blocks come back short) |
-| `[grandTotal]` | `Object` | the top level's answer may carry the figures for every row ({column field: figure}): the grid shows them as its grand row (option grandTotalRow) and sums nothing |
+| `[grandTotal]` | `Object` | the top level's answer may carry the figures for every row ({column field: figure}): the grid shows them as its grand row (option grandTotalAt) and sums nothing |
 
 ### `Datasource` : `Object`
 
@@ -3206,7 +3272,7 @@ A tree node.
 | Name | Type | Meaning |
 |---|---|---|
 | `colId` | `string` |  |
-| `aggFunc` | `string` | its function (custom: a formula) |
+| `agg` | `string` | its function (custom: a formula) |
 | `[args]` | `Array&lt;(string\|number)&gt;` | the function's arguments after the field (wavg: the weight field's id; percentile: q) |
 | `[formula]` | `string` | a custom formula (Rachana, or a custom function's call), the measure's text as written |
 | `[as]` | `string` | its label |

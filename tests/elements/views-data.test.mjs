@@ -100,7 +100,7 @@ test('inline rows are bounded; a view of contract 1.1 is valid; the builders sta
 test('a grid\'s columns and a chart\'s spec are made from the dataset\'s fields', () => {
   const ds = new V.Dataset('t', { key: ['id'], fields: FIELDS, values: ROWS }, {});
   const cols = V.gridColumns({ columns: [{ field: 'desk' }, { field: 'n', tone: 'sign', agg: 'sum', pinned: 'left' }] }, ds);
-  assert.deepEqual(cols.map((c) => [c.field, c.header, c.type, c.pinned || null, c.aggFunc || null]), [['desk', 'Desk', 'text', null, null], ['n', 'n', 'number', 'left', 'sum']]);
+  assert.deepEqual(cols.map((c) => [c.field, c.header, c.type, c.pinned || null, c.agg || null]), [['desk', 'Desk', 'text', null, null], ['n', 'n', 'number', 'left', 'sum']]);
   assert.equal(cols[1].format(1234.5), '1,235');
   assert.equal(cols[1].cellClass(-1), 'dv-t-neg');
   assert.equal(V.gridColumns({}, ds).length, 3);

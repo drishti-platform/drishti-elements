@@ -28,6 +28,7 @@ from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "docs"))
 import elements_api as ref  # noqa: E402
+import renamed  # noqa: E402
 
 # TypeScript's own and the DOM's types a JSDoc type may name as they are
 GLOBALS = {
@@ -221,8 +222,8 @@ def braced(text: str, at: int) -> tuple[str, int]:
 def tags(block: str) -> dict:
     """A JSDoc block: its description, params [(name, type, optional)], returns, type, properties, typedef/callback, private."""
     text = ref.clean(block)
-    out = {"desc": "", "params": [], "returns": None, "type": None, "props": [], "typedef": None, "callback": None, "private": False}
-    parts = re.split(r"(?m)(?=^@|\s@(?=param\b|returns?\b|type\b|property\b|typedef\b|callback\b|private\b|example\b))", text)
+    out = {"desc": "", "params": [], "returns": None, "type": None, "props": [], "typedef": None, "callback": None, "private": False, "deprecated": None}
+    parts = re.split(r"(?m)(?=^@|\s@(?=param\b|returns?\b|type\b|property\b|typedef\b|callback\b|private\b|deprecated\b|example\b))", text)
     out["desc"] = " ".join(parts[0].split()) if parts and not parts[0].lstrip().startswith("@") else ""
     for p in parts:
         p = p.strip()
@@ -248,6 +249,8 @@ def tags(block: str) -> dict:
                 out[tag] = (nm.group(1), typ or "")
         elif tag == "private":
             out["private"] = True
+        elif tag == "deprecated":
+            out["deprecated"] = " ".join(rest.split())
     return out
 
 
@@ -360,6 +363,7 @@ def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires
                 if "." in pn:
                     continue
                 out.append(f"  {pn}{'?' if opt else ''}: {ts_type(pt, known)};")
+            out += renamed.deprecated_members(tname)                # the earlier spellings of the table (5.0.0), until their removal
             out.append("}")
         else:
             body = ts_type(t["typedef"][1], known)
@@ -406,7 +410,7 @@ def declarations(name: str, entry: Path, spec_of: Callable[[str], str], requires
                 if mn == "constructor":
                     out.append(f"  constructor({params_ts(mt['params'], args, known)});")
                     continue
-                out += comment(mt["desc"], "  ")
+                out += comment(mt["desc"] + (f" @deprecated {mt['deprecated']}" if mt["deprecated"] is not None else ""), "  ")
                 ret = ts_type(mt["returns"], known) if mt["returns"] is not None else "void"
                 out.append(f"  {'static ' if static else ''}{mn}({params_ts(mt['params'], args, known)}): {ret};")
             out.append("  [member: string]: any;")

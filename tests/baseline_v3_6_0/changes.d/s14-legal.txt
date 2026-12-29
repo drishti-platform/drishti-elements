@@ -5,3 +5,7 @@ elements/drishti-grid/src/drishti_grid-ag-api.js   # 5.0.0: the grid's compatibi
 elements/drishti-grid/src/drishti_grid-ag-events.js   # 5.0.0: the grid's compatibility adapter is removed
 elements/drishti-grid/src/drishti_grid-ag-map.js   # 5.0.0: the grid's compatibility adapter is removed
 elements/drishti-grid/src/drishti_grid-ag.js   # 5.0.0: the grid's compatibility adapter is removed
+elements/drishti-events/src/drishti_flow.js   # 5.0.0: the grid sink calls the grid's queueChanges (the earlier spelling of the method is renamed)
+elements/drishti-grid/src/drishti_grid-wells-menus.js   # 5.0.0: a wells value's function is agg (earlier spellings renamed)
+elements/drishti-tree/src/drishti_tree-grid.js   # 5.0.0: the tree grid's options use the renamed grid options
+elements/drishti-tree/src/drishti_tree-panel.js   # 5.0.0: the tree grid's options use the renamed grid options

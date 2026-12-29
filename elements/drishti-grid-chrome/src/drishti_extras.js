@@ -13,12 +13,12 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-grid-chrome, the extras (grid parity E35): status panels under the grid, the host's own items in the column and cell menus (with submenus), an
+/* drishti-grid-chrome, the extras (grid parity E35): status items under the grid, the host's own items in the column and cell menus (with submenus), an
    overlay over the rows (loading, an error, the host's own), tooltips of cells and headings, and notes on cells (a corner mark, the note as the tooltip,
    "Add or edit a note" in the cell menu). Nothing here computes a figure: a panel's words are the host's or the model's counts. */
 import { buttonEl } from '../../drishti-kernel/src/drishti_index.js';
 
-/** @private the text of a built-in status panel */
+/** @private the text of a built-in status item */
 export function panelText(key, m) {
   if (key === 'rows') { const n = m.rowCount(); return n + (n === 1 ? ' row' : ' rows'); }
   if (key === 'selected') { const n = m.selection.selectedIds().length; return n ? n + ' selected' : ''; }
@@ -77,7 +77,7 @@ function hostItems(list, ctx, runs, kind) {
 }
 
 /**
- * Puts the status panels, the host's menu items, the overlay, the tooltips and the notes on a grid.
+ * Puts the status items, the host's menu items, the overlay, the tooltips and the notes on a grid.
  * @param {Object} view the Grid
  * @returns {{setOverlay: function((?string), Object=): void, setNote: function(string, string, ?string): void, getNotes: function(): Object, panels: ?Element}}
  */
@@ -86,8 +86,8 @@ export function attach(view) {
   let panels = null, overlay = null, tip = null, tipTimer = 0, runs = new Map();
   const notes = notesStore(o.cellNotes && typeof o.cellNotes === 'object' ? o.cellNotes : null);
 
-  // ---- status panels
-  const specs = (o.statusPanels || []).map((p) => (typeof p === 'string' ? { id: p, key: p } : p)).filter((p) => p && (p.key || typeof p.text === 'function'));
+  // ---- status items
+  const specs = (o.statusItems || []).map((p) => (typeof p === 'string' ? { id: p, key: p } : p)).filter((p) => p && (p.key || typeof p.text === 'function'));
   const drawPanels = () => {
     if (!panels) { return; }
     panels.textContent = '';
@@ -220,7 +220,7 @@ export function attach(view) {
   view.getNotes = () => notes.all();
   view.onShell((v, R) => {
     if (specs.length) {
-      panels = doc.createElement('div'); panels.className = 'dg-statuspanels'; panels.setAttribute('aria-label', 'Status panels');
+      panels = doc.createElement('div'); panels.className = 'dg-statuspanels'; panels.setAttribute('aria-label', 'Status items');
       R.center.insertBefore(panels, R.status.nextSibling);
       drawPanels();
     }

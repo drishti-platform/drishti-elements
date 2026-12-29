@@ -452,8 +452,8 @@ export class WellsView {
     const t = e.target, v = this.view, w = this.w();
     if (t.dataset.use) {
       const id = t.dataset.use, c = w.columns.get(id);
-      const measure = c.role === 'measure' || (c.measure && !c.enableRowGroup) || (c.enableValue && !c.enableRowGroup);
-      if (t.checked) { w.drop(id, measure ? 'values' : c.enableRowGroup ? 'rows' : 'filters'); }
+      const measure = c.role === 'measure' || (c.measure && !c.canGroup) || (c.canAggregate && !c.canGroup);
+      if (t.checked) { w.drop(id, measure ? 'values' : c.canGroup ? 'rows' : 'filters'); }
       else {
         const st = w.getState();
         w.setState({ rows: st.rows.filter((x) => x !== id), columns: st.columns.filter((x) => x !== id), values: st.values.filter((x) => x.colId !== id), filters: st.filters.filter((x) => x.colId !== id) });

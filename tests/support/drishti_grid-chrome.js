@@ -21,21 +21,21 @@
   var feature = q.get('feature') || 'headings';
   var rows = [];
   ['Rates', 'FX', 'Credit'].forEach(function (d, i) { for (var t = 1; t <= 20; t++) { rows.push({ ID: d + '-' + t, DESK: d, BOOK: 'B' + (t % 4), QTY: t * 10, MTM: (i + 1) * 100 + t, NOTE: 'n' + t }); } });
-  var cols = [{ field: 'ID', header: 'Trade', width: 110, lockPosition: true }, { field: 'DESK', header: 'Desk', width: 100, lockPinned: true, enableRowGroup: true },
-    { field: 'BOOK', header: 'Book', width: 90, enableRowGroup: true }, { field: 'QTY', header: 'Qty', type: 'number', width: 90 },
+  var cols = [{ field: 'ID', header: 'Trade', width: 110, fixedPlace: true }, { field: 'DESK', header: 'Desk', width: 100, fixedPin: true, canGroup: true },
+    { field: 'BOOK', header: 'Book', width: 90, canGroup: true }, { field: 'QTY', header: 'Qty', type: 'number', width: 90 },
     { field: 'MTM', header: 'MTM', type: 'number', format: 'amount0', width: 100 }, { field: 'NOTE', header: 'Note', width: 90, movable: false }];
   var el = document.createElement('drishti-grid');
   document.getElementById('stage').appendChild(el);
   var o = { columns: cols, rows: rows, getRowId: function (r) { return r.ID; }, layout: 'terminal', density: 'compact', label: 'Trades', title: 'Trades', checkboxes: false };
   if (feature === 'headings') { o.headingDrag = true; o.groupWell = true; }
   if (feature === 'sidebar') {
-    o.sideBar = { panes: ['columns', 'filters', { id: 'host', label: 'Notes', icon: '✎', render: function (el) { el.setAttribute('data-host-pane', '1'); var p = document.createElement('p'); p.id = 'host-text'; p.textContent = 'Host pane for ' + rows.length + ' trades'; el.appendChild(p); return function () { h.hostClosed = (h.hostClosed || 0) + 1; }; } }] };
-    if (q.get('open')) { o.sideBar.open = q.get('open'); }
+    o.sidePanel = { panes: ['columns', 'filters', { id: 'host', label: 'Notes', icon: '✎', render: function (el) { el.setAttribute('data-host-pane', '1'); var p = document.createElement('p'); p.id = 'host-text'; p.textContent = 'Host pane for ' + rows.length + ' trades'; el.appendChild(p); return function () { h.hostClosed = (h.hostClosed || 0) + 1; }; } }] };
+    if (q.get('open')) { o.sidePanel.open = q.get('open'); }
   }
   if (feature === 'extras') {
     cols[3].tooltip = function (v, r) { return v > 150 ? 'Large: ' + r.ID : null; };
     cols[4].headerTooltip = 'Mark to market';
-    o.statusPanels = ['rows', 'selected', 'filtered', { id: 'desk', align: 'right', text: function (c) { return 'Grid ' + c.model.rowCount(); } }];
+    o.statusItems = ['rows', 'selected', 'filtered', { id: 'desk', align: 'right', text: function (c) { return 'Grid ' + c.model.rowCount(); } }];
     o.cellNotes = { 'Rates-1': { QTY: 'check this' } };
     o.pinRows = true;
     o.menuItems = { column: [{ label: 'Host column', items: [{ label: 'Say hello', run: function (c) { h.said = 'hello ' + c.column; } }, { label: 'Deeper', items: [{ label: 'Deepest', run: function (c) { h.said = 'deepest ' + c.column; } }] }] }],
@@ -59,15 +59,15 @@
       var tree = [{ id: 'r1', name: 'Root one', parent: null, QTY: 1 }, { id: 'c1', name: 'Child one', parent: 'r1', QTY: 2 }, { id: 'c2', name: 'Child two', parent: 'r1', QTY: 3 }, { id: 'r2', name: 'Root two', parent: null, QTY: 4 }, { id: 'c3', name: 'Child three', parent: 'r2', QTY: 5 }];
       var t = document.createElement('drishti-grid'); t.id = 'tree'; document.getElementById('stage').appendChild(t);
       t.options = { columns: [{ field: 'name', header: 'Name' }, { field: 'QTY', header: 'Qty', type: 'number' }], rows: tree, getRowId: function (r) { return r.id; }, layout: 'terminal', density: 'compact', label: 'Tree', checkboxes: false,
-        treeData: true, parentIdField: 'parent', treeLabelField: 'name', groupDefaultExpanded: -1, rowDrag: {} };
+        treeData: true, parentIdField: 'parent', treeLabelField: 'name', openLevels: -1, rowDrag: {} };
       h.tree = t.grid;
     }
   }
   if (feature === 'align') {
     var low = document.createElement('drishti-grid'); low.id = 'low'; document.getElementById('stage').appendChild(low);
-    low.options = { columns: cols.map(function (c) { return Object.assign({}, c, { lockPosition: false, lockPinned: false, movable: true }); }), rows: rows.slice(0, 6), getRowId: function (r) { return r.ID; }, layout: 'terminal', density: 'compact', label: 'Totals', checkboxes: false };
+    low.options = { columns: cols.map(function (c) { return Object.assign({}, c, { fixedPlace: false, fixedPin: false, movable: true }); }), rows: rows.slice(0, 6), getRowId: function (r) { return r.ID; }, layout: 'terminal', density: 'compact', label: 'Totals', checkboxes: false };
     h.other = low.grid;
-    o.alignedGrids = [low.grid];
+    o.alignWith = [low.grid];
   }
   el.options = o;
   h.grid = el.grid;

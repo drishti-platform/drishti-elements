@@ -10,8 +10,8 @@ pytestmark = pytest.mark.spread
 MOUNT = """() => {
   const el = document.createElement('drishti-grid'); el.id = 'cg'; el.style.height = '320px'; el.style.width = '900px'; document.body.prepend(el);
   el.options = { layout: 'wells', density: 'compact', headingLines: 2, getRowId: (r) => r.ID, columns: [{ field: 'ID' },
-    { field: 'QTY', header: 'Quantity in the book today', type: 'number', group: 'Size', columnGroupShow: 'closed' },
-    { field: 'LOW', type: 'number', group: 'Size', columnGroupShow: 'open' }, { field: 'HIGH', type: 'number', group: 'Size', columnGroupShow: 'open' }],
+    { field: 'QTY', header: 'Quantity in the book today', type: 'number', group: 'Size', showWhen: 'closed' },
+    { field: 'LOW', type: 'number', group: 'Size', showWhen: 'open' }, { field: 'HIGH', type: 'number', group: 'Size', showWhen: 'open' }],
     rows: Array.from({ length: 5 }, (_, i) => ({ ID: 'R' + i, QTY: i, LOW: i - 1, HIGH: i + 1 })) };
   return true;
 }"""

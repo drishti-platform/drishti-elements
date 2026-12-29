@@ -16,13 +16,14 @@
 /* The wells: where a person puts fields to build a pivot. One model drawn three ways: the compact line above the
    grid (the trader view, B, with the View picker in front, C), the panes beside it (Fields and Build, A) and the terminal's lane. Four
    wells: Rows, Columns, Values (each value with its function, the function's arguments, a custom formula or a show-as) and Filters (each
-   with its member filter); any number of fields in each. What may go where comes from the columns (enableRowGroup, enablePivot,
-   enableValue) and the functions valid for a field from the column (funcs, from the server's catalogue); a drop or a choice that cannot be
+   with its member filter); any number of fields in each. What may go where comes from the columns (canGroup, canPivot,
+   canAggregate) and the functions valid for a field from the column (funcs, from the server's catalogue); a drop or a choice that cannot be
    made says why. A hierarchy (MGMT: Division › Desk › Book) is one item: its levels sit side by side in Rows or Columns and a stepper adds
    or takes away its next level. The wells make the pivot view. */
 import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
 import { aggFunc } from './drishti_aggregate.js';
 import { restrictedWords } from './drishti_columns.js';
+import { renamedValue } from './drishti_renamed.js';
 
 /** The wells, in the ribbon's order. */
 export const WELLS = Object.freeze(['rows', 'columns', 'values', 'filters']);
@@ -49,7 +50,7 @@ export function funcLabel(name) {
 /**
  * @typedef {Object} WellValue
  * @property {string} colId
- * @property {string} aggFunc its function (custom: a formula)
+ * @property {string} agg its function (custom: a formula)
  * @property {Array<(string|number)>} [args] the function's arguments after the field (wavg: the weight field's id; percentile: q)
  * @property {string} [formula] a custom formula (Rachana, or a custom function's call), the measure's text as written
  * @property {string} [as] its label
@@ -237,9 +238,9 @@ export class WellsModel {
     if (!c) { return { ok: false, why: 'there is no field ' + colId }; }
     if (WELLS.indexOf(well) < 0) { return { ok: false, why: 'there is no well ' + well }; }
     if (c.restricted) { return { ok: false, why: restrictedWords(c, well === 'values' ? 'value' : well === 'filters' ? 'filter' : 'pivot') }; }
-    if (well === 'rows' && !c.enableRowGroup) { return { ok: false, why: c.header + ' cannot group rows (a figure goes in Values)' }; }
-    if (well === 'columns' && !c.enablePivot) { return { ok: false, why: c.header + ' cannot make columns (a figure goes in Values)' }; }
-    if (well === 'values' && !c.enableValue && c.type !== 'number' && !c.enableRowGroup) { return { ok: false, why: c.header + ' is not a figure' }; }
+    if (well === 'rows' && !c.canGroup) { return { ok: false, why: c.header + ' cannot group rows (a figure goes in Values)' }; }
+    if (well === 'columns' && !c.canPivot) { return { ok: false, why: c.header + ' cannot make columns (a figure goes in Values)' }; }
+    if (well === 'values' && !c.canAggregate && c.type !== 'number' && !c.canGroup) { return { ok: false, why: c.header + ' is not a figure' }; }
     if (well === 'values' && !c.measure && Array.isArray(c.funcs) && !c.funcs.length) { return { ok: false, why: c.header + ' has no function here: the source\'s values are its own measures' }; }
     if ((well === 'rows' && this.has('columns', colId)) || (well === 'columns' && this.has('rows', colId))) {
       return { ok: true, why: c.header + ' moves from ' + (well === 'rows' ? 'Columns' : 'Rows') };
@@ -253,7 +254,7 @@ export class WellsModel {
    * @param {string} colId
    * @param {string} well
    * @param {number} [index] the place (default: the end)
-   * @param {{aggFunc: string, args: Array}} [value] a value's function and arguments (default: the column's)
+   * @param {{agg: string, args: Array}} [value] a value's function and arguments (default: the column's)
    * @returns {void}
    */
   drop(colId, well, index, value) {
@@ -268,8 +269,8 @@ export class WellsModel {
     } else if (well === 'values') {
       const l = this.state.values;
       const fs = this.funcsFor(colId).filter((f) => !f.disabled), first = fs.length ? fs[0].name : null;
-      const dflt = c.aggFunc && (!Array.isArray(c.funcs) || c.funcs.indexOf(c.aggFunc) >= 0) ? c.aggFunc : first || (c.type === 'number' ? 'sum' : 'count');
-      const v = { colId: colId, aggFunc: value && value.aggFunc ? value.aggFunc : dflt };
+      const dflt = c.agg && (!Array.isArray(c.funcs) || c.funcs.indexOf(c.agg) >= 0) ? c.agg : first || (c.type === 'number' ? 'sum' : 'count');
+      const v = { colId: colId, agg: value && value.agg ? value.agg : dflt };
       if (value && value.args) { v.args = value.args.slice(); }
       l.splice(index === undefined ? l.length : index, 0, v);
     } else {
@@ -329,7 +330,7 @@ export class WellsModel {
       args = [q];
     }
     if (v.as && (v.as === this.measureOf(v) || v.as === this.labelOf(v))) { delete v.as; }   // a label that was only the measure's text follows the new function
-    v.aggFunc = func;
+    v.agg = func;
     delete v.formula;
     if (args && args.length) { v.args = args.slice(); } else { delete v.args; }
     this.events.emit('changed', { well: 'values' });
@@ -348,7 +349,7 @@ export class WellsModel {
     if (!v) { throw new Error('no value ' + index); }
     const text = String(formula || '').trim();
     if (!text) { return { ok: false, why: 'write a formula: sum(PV) / sum(NOTIONAL)' }; }
-    v.aggFunc = 'custom';
+    v.agg = 'custom';
     v.formula = text;
     delete v.args;
     if (label) { v.as = label; } else if (!v.as) { v.as = text; }
@@ -395,7 +396,7 @@ export class WellsModel {
    * @returns {void}
    */
   setState(s) {
-    this.state = { rows: (s.rows || []).slice(), columns: (s.columns || []).slice(), values: (s.values || []).map((x) => Object.assign({}, x)),
+    this.state = { rows: (s.rows || []).slice(), columns: (s.columns || []).slice(), values: (s.values || []).map((x) => Object.assign({}, renamedValue(x))),
       filters: (s.filters || []).map((x) => Object.assign({}, x)) };
     this.events.emit('changed', { well: '*' });
   }
@@ -409,9 +410,9 @@ export class WellsModel {
     const c = this.columns.get(v.colId);
     if (c && c.measure) { return c.measure; }
     if (v.formula) { return v.formula; }
-    if (v.aggFunc === 'count' && !c) { return 'count()'; }
+    if (v.agg === 'count' && !c) { return 'count()'; }
     const args = (v.args || []).map((a) => { const ac = typeof a === 'string' ? this.columns.get(a) : null; return ac ? ac.field : String(a); });
-    return (v.aggFunc || 'sum') + '(' + [c ? c.field : v.colId].concat(args).join(', ') + ')';
+    return (v.agg || 'sum') + '(' + [c ? c.field : v.colId].concat(args).join(', ') + ')';
   }
 
   /**
@@ -425,9 +426,9 @@ export class WellsModel {
     if (c && c.measure) { return c.header; }
     if (v.formula) { return v.formula; }
     const base = c ? c.header : v.colId;
-    if (!v.aggFunc || v.aggFunc === 'sum') { return base; }
-    const fn = aggFunc(v.aggFunc) ? aggFunc(v.aggFunc).label.toLowerCase() : FUNC_LABELS[v.aggFunc] ? FUNC_LABELS[v.aggFunc].replace('…', '').toLowerCase() : v.aggFunc;
-    const a = v.args && v.args.length ? (FUNC_ARGS[v.aggFunc] && FUNC_ARGS[v.aggFunc].kind === 'field' ? ' by ' + this.headerOf(String(v.args[0])) : ' ' + v.args.join(', ')) : '';
+    if (!v.agg || v.agg === 'sum') { return base; }
+    const fn = aggFunc(v.agg) ? aggFunc(v.agg).label.toLowerCase() : FUNC_LABELS[v.agg] ? FUNC_LABELS[v.agg].replace('…', '').toLowerCase() : v.agg;
+    const a = v.args && v.args.length ? (FUNC_ARGS[v.agg] && FUNC_ARGS[v.agg].kind === 'field' ? ' by ' + this.headerOf(String(v.args[0])) : ' ' + v.args.join(', ')) : '';
     return base + ' (' + fn + a + ')';
   }
 

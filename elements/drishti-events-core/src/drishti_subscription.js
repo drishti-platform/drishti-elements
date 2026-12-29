@@ -246,9 +246,9 @@ export class Subscription {
   }
 
   /**
-   * Feeds a grid with backpressure: the flow ends in the grid's applyTransactionAsync with at most one batch in flight, everything that
+   * Feeds a grid with backpressure: the flow ends in the grid's queueChanges with at most one batch in flight, everything that
    * arrives meanwhile folded by row id (each message's data: a transaction, every row, or a data-changed notice).
-   * @param {Object} grid a drishti-grid Grid or GridModel (anything with applyTransactionAsync)
+   * @param {Object} grid a drishti-grid Grid or GridModel (anything with queueChanges)
    * @param {import('./drishti_flow.js').GridSinkOptions} [o] getRowId, maxInFlight, highWater, onStats
    * @returns {{sink: GridSink, stop: function(): void}} stop: the grid hears no more
    */

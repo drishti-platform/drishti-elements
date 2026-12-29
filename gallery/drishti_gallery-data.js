@@ -61,7 +61,7 @@
 
   /** The grid's columns over the trades (the harness's): MTM additive, VaR and ES not. */
   const COLUMNS = [
-    { field: 'ID', header: 'Trade', enableRowGroup: false, enablePivot: false, width: 90 },
+    { field: 'ID', header: 'Trade', canGroup: false, canPivot: false, width: 90 },
     { field: 'DESK', header: 'Desk', group: 'Hierarchy' }, { field: 'BOOK', header: 'Book', group: 'Hierarchy' }, { field: 'TRADER', header: 'Trader', group: 'Hierarchy' },
     { field: 'REGION', header: 'Region', group: 'Market' }, { field: 'CCY', header: 'Currency', group: 'Market', width: 96 },
     { field: 'MTM', header: 'MTM', type: 'number', format: 'compact', group: 'Measures', description: 'mark to market, additive' },

@@ -22,8 +22,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../../elements/drishti-grid-model/src/drishti_index.js';
 
-export const COLS = [{ field: 'id' }, { field: 'desk' }, { field: 'ccy' }, { field: 'name' }, { field: 'qty', type: 'number', aggFunc: 'sum' },
-  { field: 'price', type: 'number', aggFunc: 'sum' }, { field: 'note' }];
+export const COLS = [{ field: 'id' }, { field: 'desk' }, { field: 'ccy' }, { field: 'name' }, { field: 'qty', type: 'number', agg: 'sum' },
+  { field: 'price', type: 'number', agg: 'sum' }, { field: 'note' }];
 const DESKS = ['Rates', 'Credit', 'FX', 'Equities'], CCYS = ['USD', 'EUR', 'JPY'];
 /** 36 rows: 4 desks by 3 currencies by 3; a blank note on every third row, a quantity that repeats (ties), a price that does not. */
 export const ROWS = () => Array.from({ length: 36 }, (_, i) => ({ id: 'r' + String(i).padStart(2, '0'), desk: DESKS[i % 4], ccy: CCYS[Math.floor(i / 4) % 3],

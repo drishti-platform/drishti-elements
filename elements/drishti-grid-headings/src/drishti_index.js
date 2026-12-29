@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-grid-headings: the grid's headings dragged and locked (grid parity E18): a heading dragged to another place, into a pin zone at an edge or
-   onto the group well, locks (movable, lockPosition, lockPinned), the keyboard (Alt+Shift+arrows, Home, End) and the group well. A lazy part: a grid
+   onto the group well, locks (movable, fixedPlace, fixedPin), the keyboard (Alt+Shift+arrows, Home, End) and the group well. A lazy part: a grid
    whose option headingDrag or groupWell is on asks for it by the point grid.headings. */
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 import { planMove, applyPlan, stepTarget, canPick, sortRank } from './drishti_plan.js';

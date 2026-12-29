@@ -254,7 +254,7 @@ def test_every_menu_item_runs(browsers):
         # chip menus: an aggregation, a member filter, the order and top 5 of a row field
         await pg.click(".dg-zone[data-well='values'] .dg-chip[data-field='MTM'] .dg-chip-menu")
         await click_item(pg, "agg:max")
-        assert (await wells(pg))["values"][0]["aggFunc"] == "max"
+        assert (await wells(pg))["values"][0]["agg"] == "max"
         await pg.click(".dg-zone[data-well='filters'] .dg-chip[data-field='TRADER'] .dg-chip-menu")
         await click_item(pg, "member:A. Rao")                                              # kept open: a member's check
         assert await pg.get_attribute(".dg-menu [data-action='member:A. Rao']", "aria-checked") == "false"

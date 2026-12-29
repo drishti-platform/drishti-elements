@@ -402,7 +402,7 @@ Messages can arrive faster than a page can draw. Between arrival and the listene
 3. **Deliver** now, once per animation frame, or at most every `everyMs`, optionally as one array. A hidden tab has no animation frames: the
    pipeline then delivers on a one-second timer and keeps conflating, so memory stays bounded and the page is right when shown again.
 
-`subscription.toGrid(grid)` is this pipeline ending in `applyTransactionAsync`, with at most one batch in flight.
+`subscription.toGrid(grid)` is this pipeline ending in `queueChanges`, with at most one batch in flight.
 
 Toward the server: a subscription may ask the server to conflate before the wire (`conflate` in `sub`, where the server can), publishing
 pauses while the socket's `bufferedAmount` is above 1 MB, and a server that had to drop for a slow client says so with `gap`.

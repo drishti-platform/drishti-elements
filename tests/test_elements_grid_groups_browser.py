@@ -197,7 +197,7 @@ def test_groups_follow_their_figure_and_a_median_is_drawn_in_both_themes_and_on_
                     await pg.evaluate(SETTLE)
                     got = await pg.evaluate("() => Array.from(document.querySelectorAll('.dg-row.dg-k-group')).map((e) => e.querySelector('.dg-text').textContent)")
                     assert [x.split(' (')[0] for x in got[:3]] == want, (theme, width, sort, got)
-                await pg.evaluate("() => { const m = window.__harness.grid.model; m.setSortModel([]); m.columns.get('MTM').aggFunc = 'median'; m.setRowGroups(['DESK']); m.rowModel.expandToLevel(0); }")
+                await pg.evaluate("() => { const m = window.__harness.grid.model; m.setSortModel([]); m.columns.get('MTM').agg = 'median'; m.setRowGroups(['DESK']); m.rowModel.expandToLevel(0); }")
                 await pg.evaluate(SETTLE)
                 med = await pg.evaluate("() => window.__harness.grid.model.rowAt(0).aggregates.MTM")
                 assert med == 135.5, med                                                   # Rates: 100 + book * 10 + trade, 80 trades: the middle two are 135 and 136

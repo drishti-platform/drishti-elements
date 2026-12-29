@@ -23,6 +23,7 @@ from conftest import ROOT
 
 sys.path.insert(0, str(ROOT / "tools" / "elements"))
 import names  # noqa: E402
+import renamed  # noqa: E402
 
 pytestmark = pytest.mark.static   # a quick file check: the gate runs it
 
@@ -349,3 +350,18 @@ def test_the_names_check_finds_a_planted_name_and_spares_vendor_released_history
              "CHANGELOG2.md": b"## Unreleased\n\n- Ab Cd\n", "l.bin": b"\0Ab Cd"}
     found = names_found(files, rules)
     assert {f.split(":")[0] for f in found} == {"a.md", "b.js", "c.js", "d.txt", "abcd-folder/j.txt", "CHANGELOG2.md"}, found
+
+
+def test_an_earlier_spelling_stands_only_in_the_table_the_alias_code_and_its_tests():
+    found = renamed.old_spellings_found(tracked_files())
+    assert not found, ("an earlier spelling of a grid option, method or event (RENAMED in drishti-grid-model; write the new name):\n  "
+                       + "\n  ".join(found[:40]))
+
+
+def test_the_earlier_spellings_check_finds_a_planted_one_and_spares_the_allowed_places():
+    rs = [{"old": "oldName", "new": "newName", "kind": "column", "removed": "6.0.0"}, {"old": "applyTransaction", "new": "applyChanges", "kind": "method", "removed": "6.0.0"}]
+    files = {"a.js": b"const c = { oldName: 1 };", "b.md": b"use `oldName`", "c.js": b"m.oldNameX(); x.applyTransaction(t);",
+             "vendor/d.js": b"oldName", "tests/elements/renamed.test.mjs": b"oldName", "e.js": b"oldName(tx) { deprecated('oldName', 'newName', '6.0.0'); }",
+             "CHANGELOG.md": b"## 5.0.0 (unreleased)\n\n- fine\n\n## 4.0.0 (2026-01-01)\n\n- oldName\n",
+             "f.md": b"x\n" + renamed.BEGIN.encode() + b"\n| `oldName` | `newName` |\n" + renamed.END.encode() + b"\n"}
+    assert {f.split(":")[0] for f in renamed.old_spellings_found(files, rs)} == {"a.js", "b.md"}

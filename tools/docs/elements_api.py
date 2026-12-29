@@ -60,7 +60,7 @@ def clean(block: str) -> str:
 
 
 def parse_doc(block: str) -> dict:
-    text = re.sub(r"\s+(@(?:param|returns?|type|example|private|property)\b)", r"\n\1", clean(block))
+    text = re.sub(r"\s+(@(?:param|returns?|type|example|private|deprecated|property)\b)", r"\n\1", clean(block))
     desc, tags = [], []
     for ln in text.splitlines():
         if ln.startswith("@"):
@@ -85,6 +85,8 @@ def parse_doc(block: str) -> dict:
             d["examples"].append(t[len("@example"):].strip())
         elif t.startswith("@private"):
             d["private"] = True
+        elif t.startswith("@deprecated"):                     # an earlier spelling kept until its removal: not in the reference (the earlier-spellings table lists it)
+            d["deprecated"] = True
         elif t.startswith("@property"):
             m = re.match(r"@property\s+\{(.*?)\}\s*(\[?[\w.$]+(?:=[^\]]*)?\]?)\s*(.*)", t)
             if m:
@@ -214,7 +216,7 @@ def methods(text: str, start: int, owner: str, problems: list[str]) -> list[dict
     for m in METHOD.finditer(body):
         name = m.group(2)
         d = parse_doc(m.group(1))
-        if d["private"] or name.startswith("_") or name in ("if", "for", "while", "switch", "catch", "function"):
+        if d["private"] or d.get("deprecated") or name.startswith("_") or name in ("if", "for", "while", "switch", "catch", "function"):
             continue
         args = [a.strip() for a in m.group(3).split(",") if a.strip()]
         if name == "constructor":

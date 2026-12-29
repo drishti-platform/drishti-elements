@@ -18,7 +18,7 @@
 
 What every library stands on: the base path, the element maker and escape, accessibility helpers, the event bus and topics, selection links, the theme and its tokens, dialogs, drawers and toasts, the pointer tracker, the loader and the table of libraries, the registry and the words hook
 
-Bundle `elements/drishti-kernel/drishti_kernel.js`, global `Drishti.elements.kernel`, declarations `elements/drishti-kernel/drishti-kernel.d.ts`; layer 0, stability stable, since 3.7.0, bundle 99,885 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-kernel/drishti_kernel.js`, global `Drishti.elements.kernel`, declarations `elements/drishti-kernel/drishti-kernel.d.ts`; layer 0, stability stable, since 3.7.0, bundle 100,766 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 ## drishti_base.js
 
@@ -981,6 +981,32 @@ The names known under a point, loaded or not (the manifest's and the page's), in
 | `point` | `string` |  |
 
 Returns `string[]`.
+
+## drishti_deprecated.js
+
+### `deprecated(name, instead, removedIn)`
+
+Says once per page that an earlier spelling was used, and what to write instead.
+
+| Parameter | Type | Meaning |
+|---|---|---|
+| `name` | `string` | the earlier spelling |
+| `instead` | `string` | the name to write |
+| `removedIn` | `string` | the version that no longer accepts it |
+
+Returns `boolean`: whether this call warned (false: said before on this page).
+
+### `deprecations()`
+
+The earlier spellings met on this page so far, in order.
+
+Returns `Array&lt;{name: string, instead: string, removedIn: string}&gt;`.
+
+### `resetDeprecations()`
+
+Forgets what was met (a test's fresh start).
+
+Returns `void`.
 
 ## drishti_words.js
 

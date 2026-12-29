@@ -13,9 +13,9 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-grid-chrome: the grid's own chrome beyond the rows (grid parity E20, E35): the side bar (Columns, Filters and the host's panes, autosize, size to
-   fit), status panels, the host's items in the menus with submenus, overlays, tooltips and notes on cells. A lazy part: a grid whose option sideBar (the point
-   grid.chrome, name sidebar; rowDrag, name rowdrag) or statusPanels, menuItems, cellNotes, overlay or a column's tooltip (name extras) is on asks for it. */
+/* drishti-grid-chrome: the grid's own chrome beyond the rows (grid parity E20, E35): the side panel (Columns, Filters and the host's panes, autosize, size to
+   fit), status items, the host's items in the menus with submenus, overlays, tooltips and notes on cells. A lazy part: a grid whose option sidePanel (the point
+   grid.chrome, name sidebar; rowDrag, name rowdrag) or statusItems, menuItems, cellNotes, overlay or a column's tooltip (name extras) is on asks for it. */
 import { provide } from '../../drishti-kernel/src/drishti_index.js';
 import { fitWidths, sizeToFit } from './drishti_fit.js';
 import { attach as attachSidebar } from './drishti_sidebar.js';

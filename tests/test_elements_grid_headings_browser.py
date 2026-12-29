@@ -112,12 +112,12 @@ def test_the_locks_refuse_in_words(browsers):
         async with browsers.page(1000, 600, route=router()) as pg:
             await opened(pg)
             b = await box(pg, head("Book"))
-            await drag(pg, head("Trade"), b["x"] + b["width"] - 6, b["y"] + 10)             # lockPosition
+            await drag(pg, head("Trade"), b["x"] + b["width"] - 6, b["y"] + 10)             # fixedPlace
             assert await pg.evaluate(ORDER) == ["ID", "DESK", "BOOK", "QTY", "MTM", "NOTE"]
             await drag(pg, head("Note"), b["x"] + 6, b["y"] + 10)                            # movable: false
             assert await pg.evaluate(ORDER) == ["ID", "DESK", "BOOK", "QTY", "MTM", "NOTE"]
             s = await box(pg, ".dg-scroll")
-            await drag(pg, head("Desk"), s["x"] + s["width"] - 10, s["y"] + 12)              # lockPinned: not into a zone
+            await drag(pg, head("Desk"), s["x"] + s["width"] - 10, s["y"] + 12)              # fixedPin: not into a zone
             assert await pg.evaluate("() => %s.columns.get('DESK').pinned || null" % M) is None
             assert "Desk stays unpinned" in await status(pg)
             await drag(pg, head("Qty"), s["x"] + s["width"] - 10, s["y"] + 12)

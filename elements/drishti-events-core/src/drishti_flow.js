@@ -21,7 +21,7 @@
      3. deliver now, once per animation frame, or at most every everyMs, optionally as one list. A hidden page has no animation frames:
         the pipeline then delivers on a one-second timer and keeps conflating, so memory stays bounded and the page is right when shown.
 
-   The grid sink (subscription.toGrid) is this pipeline ending in a grid's applyTransactionAsync with at most one batch in flight; its own
+   The grid sink (subscription.toGrid) is this pipeline ending in a grid's queueChanges with at most one batch in flight; its own
    folding is the grid's (an add then an update is an add of the new row, an add then a remove is nothing, an update then a remove is a
    remove; a 'rows' message replaces every row; a 'dataChanged' notice follows the rows before it). */
 import { EventError } from './drishti_envelope.js';
@@ -239,7 +239,7 @@ class Pending {
  * The options of a grid sink.
  * @typedef {Object} GridSinkOptions
  * @property {function(Object): string} [getRowId] default row.id
- * @property {number} [maxInFlight=1] batches in the grid's applyTransactionAsync at once
+ * @property {number} [maxInFlight=1] batches in the grid's queueChanges at once
  * @property {number} [highWater=10000] pending rows past which the sink says it is behind
  * @property {function(Object): void} [onStats] the counts after each batch (received, applied, coalesced, batches, maxQueue, behind, pending)
  */
@@ -250,12 +250,12 @@ class Pending {
  */
 export class GridSink {
   /**
-   * @param {{applyTransactionAsync: function(Object): Promise, setRows: function(Object[]): void, dataChanged: function(Object): void}} target
+   * @param {{queueChanges: function(Object): Promise, setRows: function(Object[]): void, dataChanged: function(Object): void}} target
    *   a drishti-grid Grid or GridModel (or anything with those methods)
    * @param {GridSinkOptions} [o]
    */
   constructor(target, o) {
-    if (!target || typeof target.applyTransactionAsync !== 'function') { throw new EventError('grid.invalid', 'a grid sink needs a target with applyTransactionAsync (a drishti-grid Grid)'); }
+    if (!target || typeof target.queueChanges !== 'function') { throw new EventError('grid.invalid', 'a grid sink needs a target with queueChanges (a drishti-grid Grid)'); }
     this.target = target;
     this.o = Object.assign({ getRowId: (r) => String(r.id), maxInFlight: 1, highWater: 10000 }, o);
     this.pending = new Pending((r) => String(this.o.getRowId(r)));
@@ -305,7 +305,7 @@ export class GridSink {
       const tx = this.pending.take(), rows = tx.add.length + tx.update.length + tx.remove.length;
       this.inFlight++;
       this.stats.batches++;
-      Promise.resolve(this.target.applyTransactionAsync(tx)).then(() => {
+      Promise.resolve(this.target.queueChanges(tx)).then(() => {
         this.inFlight--;
         this.stats.applied += rows;
         this.stats.behind = this.pending.size > this.o.highWater;

@@ -16,8 +16,8 @@
 /* drishti-grid-headings, the plan of a heading's move: where a dragged heading may go, what it does to the pin, and why a lock refuses it. Pure
    functions of the column list (no page): the drag, the keyboard and the tests ask the same ones. Locks are column options:
      movable: false      the heading cannot be dragged at all
-     lockPosition: true  it stays where it is (not moved, not pinned or unpinned, nothing dropped across it)
-     lockPinned: true    its pin (left, right, none) stays; it may still be moved inside its pane */
+     fixedPlace: true  it stays where it is (not moved, not pinned or unpinned, nothing dropped across it)
+     fixedPin: true    its pin (left, right, none) stays; it may still be moved inside its pane */
 
 /** @private */
 const pinOf = (c) => c.pinned || null;
@@ -30,7 +30,7 @@ const pinOf = (c) => c.pinned || null;
 export function canPick(col) {
   if (!col) { return { ok: false, why: 'no such column' }; }
   if (col.movable === false) { return { ok: false, why: (col.header || col.id) + ' cannot be moved' }; }
-  if (col.lockPosition) { return { ok: false, why: (col.header || col.id) + ' stays where it is' }; }
+  if (col.fixedPlace) { return { ok: false, why: (col.header || col.id) + ' stays where it is' }; }
   return { ok: true, why: null };
 }
 
@@ -48,7 +48,7 @@ export function planMove(cols, id, target, zone) {
   const pick = canPick(col);
   if (!pick.ok) { return no(pick.why); }
   const pin = zone === undefined ? pinOf(col) : zone;
-  if (pin !== pinOf(col) && col.lockPinned) { return no(head(col) + ' stays ' + (pinOf(col) ? 'pinned ' + pinOf(col) : 'unpinned')); }
+  if (pin !== pinOf(col) && col.fixedPin) { return no(head(col) + ' stays ' + (pinOf(col) ? 'pinned ' + pinOf(col) : 'unpinned')); }
   const before = cols.map((c) => c.id), rest = before.filter((x) => x !== id);
   let at = rest.length;
   if (target) {
@@ -59,7 +59,7 @@ export function planMove(cols, id, target, zone) {
   else if (pin !== 'right') { at = before.indexOf(id); }
   const order = rest.slice(0, at).concat(id, rest.slice(at));
   for (const c of cols) {
-    if (c.id !== id && c.lockPosition && order.indexOf(c.id) !== before.indexOf(c.id)) { return no('Not there: ' + head(c) + ' stays where it is'); }
+    if (c.id !== id && c.fixedPlace && order.indexOf(c.id) !== before.indexOf(c.id)) { return no('Not there: ' + head(c) + ' stays where it is'); }
   }
   const changed = pin !== pinOf(col) || order.some((x, i) => x !== before[i]);
   return { ok: true, why: null, order: order, pin: pin, changed: changed };

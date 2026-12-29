@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The side bar's and the extras' pure parts (grid parity E20, E35), no page: the widths of size to fit, the built-in status panels, a column's tooltip
+/* The side panel's and the extras' pure parts (grid parity E20, E35), no page: the widths of size to fit, the built-in status items, a column's tooltip
    words and the notes store. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,7 +35,7 @@ test('size to fit shares the room in proportion, within each limit, and the widt
   assert.deepEqual(C.fitWidths([{ id: 'a', width: 50 }], 0), {});
 });
 
-test('status panels: rows, selected and filtered say nothing when there is nothing to say', () => {
+test('status items: rows, selected and filtered say nothing when there is nothing to say', () => {
   const m = model();
   assert.equal(C.panelText('rows', m), '3 rows');
   assert.equal(C.panelText('selected', m), '');

@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* drishti-grid-tools, aligned grids (grid parity E40): grids that keep the same columns in step. A column's width, its
+/* drishti-grid-tools, synced grids (grid parity E40): grids that keep the same columns in step. A column's width, its
    place, its pin and its being shown or hidden are carried from the grid it was changed in to the others (by the column's id; a grid without that column
    skips it), and the horizontal scroll of the centre columns follows. Nothing is shared but those four things and the scroll: sort, filter and rows stay
    each grid's own. Returns a handle with release(). */
@@ -38,7 +38,7 @@ export function alignGrids(views, o) {
       on('columnMoved', (p) => { const at = m.columns.cols.findIndex((c) => c.id === p.colId); carry(v, (cols) => { if (has(cols, p.colId) && at >= 0 && cols.cols.findIndex((c) => c.id === p.colId) !== at) { cols.move(p.colId, at); } }); });
     }
     if (what.indexOf('pinned') >= 0) { on('columnPinned', (p) => carry(v, (cols) => { if (has(cols, p.colId) && (cols.get(p.colId).pinned || null) !== (p.pinned || null)) { cols.pin(p.colId, p.pinned || null); } })); }
-    if (what.indexOf('visible') >= 0) { on('columnVisible', (p) => carry(v, (cols) => { if (has(cols, p.colId) && !cols.get(p.colId).hidden !== !!p.visible) { cols.setVisible(p.colId, !!p.visible); } })); }
+    if (what.indexOf('visible') >= 0) { on('columnVisibilityChanged', (p) => carry(v, (cols) => { if (has(cols, p.colId) && !cols.get(p.colId).hidden !== !!p.visible) { cols.setVisible(p.colId, !!p.visible); } })); }
     if (opt.scroll !== false && v.body && v.body.scroller) {
       const sc = v.body.scroller, fn = () => {
         if (busy) { return; }

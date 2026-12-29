@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository.
  */
 /* drishti-grid-chrome, size to fit: the widths that make the columns fill the room, in proportion to what each has, within its least and most. Pure
-   (no page): the side bar's button asks it, and a host may too. */
+   (no page): the side panel's button asks it, and a host may too. */
 import { flexWidths } from '../../drishti-grid-model/src/drishti_index.js';
 
 /**

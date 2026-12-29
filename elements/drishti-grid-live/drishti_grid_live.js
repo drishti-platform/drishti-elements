@@ -76,8 +76,8 @@
         if (String(c.field).indexOf('.') > 0) { col.valueGetter = (row) => digValue(row, c.field); }   // a nested field (counterparty.name) of the record
         if (c.type === 'list') { col.valueGetter = (row) => (Array.isArray(row[c.field]) ? nestedText(row[c.field]) : row[c.field]); }
         if (c.type === 'status') { col.cellClass = (v) => 'dg-live-st dg-live-st-' + String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
-        if (type === 'number' && sums.has(c.field)) { col.aggFunc = 'sum'; }
-        if (type === 'number') { col.enableValue = true; }
+        if (type === 'number' && sums.has(c.field)) { col.agg = 'sum'; }
+        if (type === 'number') { col.canAggregate = true; }
         if (Array.isArray(c.cases)) {
           col.valueGetter = (row) => { const hit = c.cases.find((k) => !k.when || Object.keys(k.when).every((f) => { const w = k.when[f]; const v = row && row[f]; if (Array.isArray(w)) { return w.indexOf(v) >= 0; } const t = String(v === undefined || v === null ? '' : v), x = String(w); return x.slice(-1) === '*' ? t.indexOf(x.slice(0, -1)) === 0 : t === x; })); return hit ? hit.text : (c.otherwise === undefined ? null : c.otherwise); };
         }
@@ -576,7 +576,7 @@
         this.stats.batches++;
         this.stats.upserts += tx.add.length + tx.update.length;
         this.stats.stale += tx.stale;
-        if (tx.add.length || tx.update.length || tx.remove.length) { this.grid.applyTransactionAsync(tx); }
+        if (tx.add.length || tx.update.length || tx.remove.length) { this.grid.queueChanges(tx); }
         tx.update.concat(tx.add).forEach((r) => { if (this.panel && this.panel.key === r[ROW_KEY]) { this.panel.update(r); } });
         tx.remove.forEach((id) => { if (this.panel && this.panel.key === id) { this.panel.update(Object.assign({}, this.panel.row, { [ROW_VERSION]: -2 })); } });
         this.setState('live');
@@ -589,7 +589,7 @@
           Object.assign(held, c.fields);
           update.push(held);
         });
-        if (update.length) { this.grid.applyTransactionAsync({ add: [], update: update, remove: [] }); }
+        if (update.length) { this.grid.queueChanges({ add: [], update: update, remove: [] }); }
         update.forEach((r) => { if (this.panel && this.panel.key === r[ROW_KEY]) { this.panel.update(r); } });
         return update.length;
       }

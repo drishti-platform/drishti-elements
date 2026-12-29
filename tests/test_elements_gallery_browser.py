@@ -199,7 +199,7 @@ def test_the_pivot_sutra_tab_and_live_feed(browsers):
         await audited(pg, "live")
         await pg.click(".gx-stage [data-action=tick]")
         await pg.wait_for_function("() => document.querySelector('.gx-evlog').textContent.includes('feed.push')")
-        await pg.wait_for_function("() => document.querySelector('.gx-evlog').textContent.includes('rowDataUpdated')")
+        await pg.wait_for_function("() => document.querySelector('.gx-evlog').textContent.includes('rowsChanged')")
         # editing through the API: a focused editable cell set
         await pg.click(".gx-nav-item[data-c=editing]")
         await audited(pg, "editing")
