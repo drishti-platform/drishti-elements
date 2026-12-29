@@ -102,10 +102,10 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-inputs-core`](api/drishti-inputs-core.md) | stable | 2 | 117,662 | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `kernel`, `values` |
+| [`drishti-inputs-core`](api/drishti-inputs-core.md) | stable | 2 | 117,859 | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `kernel`, `values` |
 | [`drishti-inputs-code`](api/drishti-inputs-code.md) | stable | 3 | 52,615 | The code editor and diff over CodeMirror | `kernel`, `inputs-core` |
 | [`drishti-inputs-dates`](api/drishti-inputs-dates.md) | stable | 3 | 51,914 | Date, date-range, time and date-time pickers with holiday calendars | `kernel`, `values`, `inputs-core` |
-| [`drishti-inputs-more`](api/drishti-inputs-more.md) | stable | 3 | 57,894 | Number input, slider, masked text, tags input, accordion and wizard | `kernel`, `values`, `inputs-core` |
+| [`drishti-inputs-more`](api/drishti-inputs-more.md) | stable | 3 | 58,131 | Number input, slider, masked text, tags input, accordion and wizard | `kernel`, `values`, `inputs-core` |
 | [`drishti-inputs-filters`](api/drishti-inputs-filters.md) | stable | 4 | 28,141 | The filter bar, the query builder and the what-if controls | `kernel`, `values`, `inputs-core`, `inputs-dates`, `inputs-more` |
 | [`drishti-inputs-forms`](api/drishti-inputs-forms.md) | stable | 4 | 93,523 | Forms from a schema, the guarded action, column mapping, a page's own fields upgraded | `kernel`, `values`, `inputs-core`, `inputs-dates`, `inputs-code` |
 | [`drishti-inputs-approval`](api/drishti-inputs-approval.md) | stable | 5 | 25,838 | The approval panel | `kernel`, `keys`, `values`, `inputs-core`, `inputs-code`, `inputs-forms` |
@@ -190,15 +190,15 @@ The libraries a page asks for, with everything they require (each once; the vend
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
 | Nothing but the kernel | `kernel` | 101,889 bytes | 1 |
-| A grid | `grid-view` | 988,790 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,082,074 bytes | 12 |
-| A chart | `chart-core` | 449,043 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 398,545 bytes | 5 |
-| A network | `graph-core` | 467,296 bytes | 5 |
+| A grid | `grid-view` | 988,987 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,082,271 bytes | 12 |
+| A chart | `chart-core` | 449,240 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 398,742 bytes | 5 |
+| A network | `graph-core` | 467,493 bytes | 5 |
 | A painted view of words and tables | `views-core`, `views-kinds` | 516,042 bytes | 6 |
 | A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 548,556 bytes + ECharts | 7 |
 | In-page events | `events-core` | 258,315 bytes | 3 |
-| The designer | `designer` | 776,488 bytes | 10 |
+| The designer | `designer` | 776,685 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

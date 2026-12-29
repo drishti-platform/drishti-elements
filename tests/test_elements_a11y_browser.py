@@ -17,7 +17,7 @@ libraries, reference, host example and minimal pages. It checks the rules tagged
 decide (axe's "incomplete") and everything that needs a person are not covered (docs/ACCESSIBILITY.md)."""
 import pytest
 
-from test_elements_gallery_browser import ORIGIN, audited, run as gallery
+from test_elements_gallery_browser import ORIGIN, SHARDS, audited, part, run as gallery
 
 pytestmark = pytest.mark.spread
 
@@ -34,12 +34,13 @@ async def checked(pg, page_name, found):
     found.extend(f"{page_name}: {v}" for v in await pg.evaluate(RUN, EXCLUDE))
 
 
+@pytest.mark.parametrize("k", range(SHARDS))
 @pytest.mark.parametrize("theme", ["terminal", "simple"])
-def test_every_playground_demo_passes_axe(browsers, theme):
+def test_every_playground_demo_passes_axe(browsers, theme, k):
     async def body(pg):
         found = []
         await pg.evaluate("(t) => document.documentElement.setAttribute('data-theme', t)", theme)
-        for demo in await pg.evaluate("() => window.__gallery.demos.map((d) => d.id)"):
+        for demo in part(await pg.evaluate("() => window.__gallery.demos.map((d) => d.id)"), k):
             await pg.click(f".gx-nav-item[data-c='{demo}']")
             await audited(pg, demo)
             await checked(pg, demo, found)

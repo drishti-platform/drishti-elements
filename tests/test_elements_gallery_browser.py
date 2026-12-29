@@ -44,6 +44,13 @@ TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "applic
 FRAME_HEADERS = {"content-security-policy": "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-ancestors 'self'"}
 SHOTS = os.environ.get("DRISHTI_GALLERY_SHOTS")
 READY = "() => window.__gallery && (document.querySelector('.gx-stage') || document.querySelector('.gx-home-hero')) && !document.querySelector('.drishti-state-loading:not([hidden])')"
+# The walks over every demo (168 and growing) run in SHARDS parts, each in its own page, so each part stays within run()'s time and pytest -n
+# spreads them; part k takes the demos k, k + SHARDS, k + 2 * SHARDS ... (every demo is walked by exactly one part).
+SHARDS = 6
+
+
+def part(items, k):
+    return items[k::SHARDS]
 
 
 def router(fetched):
@@ -96,17 +103,19 @@ def run(browsers, body, address="", width=1500, height=1000, fetched=None):
     browsers.run(go(), timeout=150)
 
 
-def test_the_playground_draws_every_component_with_clean_aria_and_its_code(browsers):
+@pytest.mark.parametrize("k", range(SHARDS))
+def test_the_playground_draws_every_component_with_clean_aria_and_its_code(browsers, k):
     async def body(pg):
         assert await pg.get_attribute(".gx", "data-mode") == "playground"
-        demos = await pg.evaluate("() => window.__gallery.demos.map((d) => ({ id: d.id, library: d.library, kind: d.kind, described: window.__gallery.described(d), sutra: window.__gallery.described(d) && !!d.examples[0].sutra }))")
+        demos = await pg.evaluate("() => window.__gallery.demos.map((d) => ({ id: d.id, library: d.library, kind: d.kind, described: window.__gallery.described(d), sutra: window.__gallery.described(d) && !!d.examples[0].sutra, element: window.__gallery.described(d) && !!d.examples[0].element }))")
         libs = await pg.evaluate("() => window.__gallery.cat.libraries.map((l) => l.name)")
         assert {d["library"] for d in demos} <= set(libs)                                  # a page belongs to a library of the manifest (the libraries without a page of their own are in the catalogue)
         assert len(demos) >= 20
         nav = await pg.eval_on_selector_all(".gx-nav-item[data-c]", "els => els.map((e) => e.dataset.c)")
         assert [d["id"] for d in demos] == [n for n in nav if n in {d["id"] for d in demos}]
-        await shot(pg, "drishti-gallery-playground.png")
-        for d in demos:
+        if k == 0:
+            await shot(pg, "drishti-gallery-playground.png")
+        for d in part(demos, k):
             if await pg.get_attribute(f".gx-nav-item[data-c='{d['id']}']", "aria-current") != "page":
                 await pg.click(f".gx-nav-item[data-c='{d['id']}']")
             assert await pg.get_attribute(f".gx-nav-item[data-c='{d['id']}']", "aria-current") == "page"
@@ -130,8 +139,10 @@ def test_the_playground_draws_every_component_with_clean_aria_and_its_code(brows
             tag = {"drishti-grid-view": "grid", "drishti-chart-core": "chart", "drishti-graph-core": "graph", "drishti-tree-core": "tree"}.get(d["library"])   # the custom element of the library
             tag = "drishti-" + tag if tag else None
             tag = "drishti-spans" if d["id"] == "spans" else tag
-            if tag and (d["kind"] == "element" or d["described"]):
+            if tag and (d["kind"] == "element" or d["element"]):                                # an element example draws the library's element
                 assert await pg.locator(".gx-stage " + tag).count() >= 1, d["id"]
+            elif tag and d["described"]:                                                       # a class example (component: '<library>#<Class>') draws the class in the stage
+                assert await pg.locator(".gx-stage [role=grid], .gx-stage [role=treegrid], .gx-stage canvas, .gx-stage svg").count() >= 1, d["id"]
             if d["id"] == "graph-marks":                                                       # the host's path, mark and restricted label are drawn
                 await pg.wait_for_function("() => document.querySelector('.gx-stage .dn-status').textContent.includes('Given path')", timeout=10000)
                 await pg.wait_for_function("() => document.querySelector('.gx-stage .dn-status').textContent.includes('Marked by the host: 2 marked')", timeout=10000)
@@ -205,7 +216,6 @@ def test_the_pivot_sutra_tab_and_live_feed(browsers):
         await pg.click(".gx-nav-item[data-c=live]")
         await audited(pg, "live")
         await pg.click(".gx-stage [data-action=tick]")
-        await pg.wait_for_function("() => document.querySelector('.gx-evlog').textContent.includes('feed.push')")
         await pg.wait_for_function("() => document.querySelector('.gx-evlog').textContent.includes('rowsChanged')")
         # editing through the API: a focused editable cell set
         await pg.click(".gx-nav-item[data-c=editing]")
@@ -251,20 +261,21 @@ def test_the_keys_reach_the_grid_and_the_chart(browsers):
     run(browsers, body, "#c=grid")
 
 
-def test_the_documentation_pages_run_every_example(browsers):
+@pytest.mark.parametrize("k", range(SHARDS))
+def test_the_documentation_pages_run_every_example(browsers, k):
     async def body(pg):
         assert await pg.get_attribute(".gx", "data-mode") == "docs"
         demos = await pg.evaluate("() => window.__gallery.demos.map((d) => ({ id: d.id, n: (d.examples || [1]).length }))")
-        total = 0
-        for d in demos:
+        assert sum(d["n"] for d in demos) >= 35
+        for d in part(demos, k):
             if await pg.get_attribute(f".gx-nav-item[data-c='{d['id']}']", "aria-current") != "page":
                 await pg.click(f".gx-nav-item[data-c='{d['id']}']")
             await pg.wait_for_selector(".gx-example")
             assert await pg.locator(".gx-example").count() == d["n"], d["id"]
             assert await pg.locator(".gx-example .gx-stage").count() == d["n"]
             assert await pg.locator(".gx-error").count() == 0, (d["id"], await pg.locator(".gx-error").all_text_contents())
-            total += d["n"]
-        assert total >= 35
+        if k:                                                                                  # the tabs below: once, in part 0
+            return
         await pg.click(".gx-nav-item[data-c=pivot]")
         await shot(pg, "drishti-gallery-docs.png")
         # API: the options tables are the catalogue's typedefs, and the events

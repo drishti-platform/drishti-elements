@@ -269,40 +269,6 @@ Drishti.elements.load('drishti-grid-view').then(() => {
 
 [Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=layouts&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#layouts-matrix)
 
-### A feed that ticks the MTM
-
-connectLive takes any feed; push a transaction and the changed cells flash.
-
-```example live-feed
-<div id="example" style="height: 440px"></div>
-<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
-<script>
-// data: your own values; this example uses the gallery's synthetic samples:
-//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
-//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
-//   data.getRowId: the row identity, (row) => row.ID (your key)
-Drishti.elements.load('drishti-grid-view').then(() => {
-  const host = document.getElementById('example');
-  const create = function (host, data) {
-    const rows = data.trades.map(function (r) { return Object.assign({}, r); });
-    const grid = new Drishti.elements.grid_view.Grid(host, { rows: rows, columns: data.columns, getRowId: data.getRowId, layout: 'wells', density: 'compact', title: 'Live MTM', live: { flashMs: 1200, asyncWaitMs: 50 } });
-    const feed = Drishti.elements.grid_live.manualFeed();
-    grid.connectLive(feed);
-    let turn = 0;
-    const timer = setInterval(function () {
-      const row = rows[(turn++ * 7) % 40];
-      row.MTM = Math.round(row.MTM + (turn % 2 ? 250000 : -180000));
-      feed.push({ type: 'transaction', update: [Object.assign({}, row)] });
-    }, 500);
-    return { destroy: function () { clearInterval(timer); grid.destroy(); } };
-  };
-  const made = create(host, data);
-});
-</script>
-```
-
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=live&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#live-feed)
-
 ## Its elements
 
 [`<drishti-grid>`](../components/drishti-grid.md)

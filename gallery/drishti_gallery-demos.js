@@ -447,21 +447,28 @@
         return { destroy: function () { made.forEach(function (g) { g.destroy(); }); host.textContent = ''; } };
       } }] });
 
-  demos.push({ id: 'live', library: 'drishti-grid-view', title: 'Live updates', about: 'drishti_grid-view.js', types: [],
+  demos.push({ id: 'live', library: 'drishti-grid-view', title: 'Live updates', about: 'drishti_grid-view.js', types: [], events: ['GRID_EVENTS', 'VIEW_EVENTS'],
     summary: 'Changes by row id from a feed (a manual feed here: server-sent events and WebSocket feeds take the same messages), batched, with the up and down flash.',
-    examples: [{ id: 'live-feed', title: 'A feed that ticks the MTM', words: 'connectLive takes any feed; push a transaction and the changed cells flash.', height: 440, data: trades, component: 'drishti-grid-view#Grid',
-      create: function (host, data) {
-        const rows = data.trades.map(function (r) { return Object.assign({}, r); });
-        const grid = new Drishti.elements.grid_view.Grid(host, { rows: rows, columns: data.columns, getRowId: data.getRowId, layout: 'wells', density: 'compact', title: 'Live MTM', live: { flashMs: 1200, asyncWaitMs: 50 } });
+    examples: [{ id: 'live-feed', title: 'A feed that ticks the MTM', words: 'connectLive takes any feed; push a transaction and the changed cells flash.', height: 440,
+      element: { tag: 'drishti-grid', attrs: { layout: 'wells', density: 'compact' },
+        props: { options: { rows: { $data: 'trades' }, columns: { $data: 'trade-columns' }, getRowId: { $data: 'row-id' }, title: 'Live MTM', live: { flashMs: 1200, asyncWaitMs: 50 } } } },
+      after: function (el, data) {
+        // a feed: a server-sent-events or WebSocket feed in a real page; a manual one here, pushed by Tick (one change) or Stream (one every 500 ms)
         const feed = Drishti.elements.grid_live.manualFeed();
-        grid.connectLive(feed);
-        let turn = 0;
-        const timer = setInterval(function () {
-          const row = rows[(turn++ * 7) % 40];
-          row.MTM = Math.round(row.MTM + (turn % 2 ? 250000 : -180000));
-          feed.push({ type: 'transaction', update: [Object.assign({}, row)] });
-        }, 500);
-        return { destroy: function () { clearInterval(timer); grid.destroy(); } };
+        el.grid.connectLive(feed);
+        let turn = 0, timer = 0;
+        const tick = function () {
+          if (!el.isConnected) { clearInterval(timer); return; }   // the grid left the page: the stream stops
+          const at = (turn++ * 7) % 40, row = Object.assign({}, data.trades[at], { MTM: Math.round(data.trades[at].MTM + (turn % 2 ? 250000 : -180000)) });
+          data.trades[at] = row;
+          feed.push({ type: 'transaction', update: [row] });
+        };
+        const B = Drishti.elements.inputs_core;
+        const stream = B.button(document, { label: 'Stream', action: 'stream', pressed: false, toggle: true, onClick: function () {
+          clearInterval(timer);
+          if (stream.getAttribute('aria-pressed') === 'true') { timer = setInterval(tick, 500); }
+        } });
+        el.before(B.button(document, { label: 'Tick', action: 'tick', onClick: tick }), stream);
       } }] });
 
   demos.push({ id: 'export', library: 'drishti-grid-view', title: 'Export (CSV, Excel)', about: 'drishti_grid-view.js', types: [],

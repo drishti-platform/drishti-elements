@@ -118,7 +118,7 @@ export class NumberInput extends InputBase {
     else if (e.key === 'PageDown') { e.preventDefault(); this.step(-big); }
     else if (e.key === 'Home' && typeof o.min === 'number') { e.preventDefault(); this.commit(o.min); }
     else if (e.key === 'End' && typeof o.max === 'number') { e.preventDefault(); this.commit(o.max); }
-    else if (e.key === 'Enter') { this.settle(); }
+    else if (e.key === 'Enter' && this.input.value !== this.editText()) { e.preventDefault(); this.settle(); }   // Enter that reads typed text is the field's own (as the tags input's): the surrounding form is not submitted with it; Enter on a kept value submits as a native field's does
     else if (e.key === 'Escape' && this.input.value !== this.editText()) { e.preventDefault(); this.clearMsg(); this.paint(); }
   }
 

@@ -947,8 +947,11 @@
         const ready = Drishti.elements.load('drishti-grid-view').then(function () {
           made = (function () {
             const source = Drishti.elements.data_core.memorySource(data.trades20000, { delay: 30 });
-            const grid = new Drishti.elements.grid_view.Grid(host, { columns: data.columns, datasource: source, getRowId: data.getRowId, title: 'Trades (memorySource)', blockSize: 100 });
-            return { destroy: function () { grid.destroy(); } };
+            const box = document.createElement('div');   // a box of a set height: the grid asks the source only for the blocks it shows
+            box.style.height = '420px';
+            host.appendChild(box);
+            const grid = new Drishti.elements.grid_view.Grid(box, { columns: data.columns, datasource: source, getRowId: data.getRowId, title: 'Trades (memorySource)', blockSize: 100 });
+            return { destroy: function () { grid.destroy(); box.remove(); } };
           }());
         });
         return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };

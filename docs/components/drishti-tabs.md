@@ -19,7 +19,7 @@
 
 Tabs over panels of your own content.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · not form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,859 bytes · not form-associated · light DOM
 
 ```example tabs
 <drishti-tabs></drishti-tabs>
