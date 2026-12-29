@@ -54,14 +54,14 @@ const EXAMPLES = [].concat(...DEMOS.map((d) => d.examples.map((x) => ({ demo: d,
 
 /* The demos still written the older way (build and mount; some with a hand-written code field). Shrinks to none: C and D convert theirs. */
 const LEGACY = [
-  'a11y', 'agui-turn', 'api-client', 'app-shell', 'approval', 'as-of', 'board', 'bulk', 'bullet', 'calendar', 'chart', 'chart-brush', 'chart-frames',
+  'a11y', 'agui-turn', 'api-client', 'app-shell', 'approval', 'as-of', 'bullet', 'calendar', 'chart', 'chart-brush', 'chart-frames',
   'chart-live', 'chart-lollipop', 'chart-matrix', 'chart-segments', 'chart-trace3d', 'chart-tracks', 'colour-scale', 'columnar-data',
-  'columnar-rows', 'command-palette', 'connection', 'data-source', 'decomposition', 'designer-graph', 'designer-kit', 'dock', 'events',
-  'events-chat', 'events-faults', 'events-inspector', 'events-live-state', 'events-offline', 'events-tabs', 'events-ticker', 'events-why', 'explain',
-  'export', 'field-parameters', 'figure', 'filter-bar', 'flow-canvas', 'formats', 'frames', 'geo-helper', 'grid-cells', 'grid-chrome', 'grid-clipboard', 'grid-export', 'grid-fill', 'grid-groups', 'grid-headings',
-  'grid-rules', 'guarded-action', 'historical', 'inert', 'layouts', 'linked', 'linked-brush', 'linked-chips', 'linked-live', 'linked-page',
+  'columnar-rows', 'command-palette', 'data-source', 'decomposition', 'designer-graph', 'designer-kit', 'dock', 'events',
+  'explain',
+  'export', 'figure', 'filter-bar', 'flow-canvas', 'formats', 'frames', 'geo-helper', 'grid-cells', 'grid-chrome', 'grid-clipboard', 'grid-export', 'grid-fill', 'grid-groups', 'grid-headings',
+  'grid-rules', 'guarded-action', 'layouts', 'linked', 'linked-brush', 'linked-chips', 'linked-live', 'linked-page',
   'live', 'map-world-regions', 'module-switcher', 'overlays', 'query-builder', 'rdp-graph', 'rdp-source', 'restricted', 'run-compare',
-  'selection-chip', 'server-blocks', 'shell', 'small-multiples', 'states', 'theme', 'threads', 'tour', 'vega-lite', 'view', 'view-datasets', 'view-maps', 'what-if'
+  'selection-chip', 'server-blocks', 'shell', 'small-multiples', 'states', 'theme', 'tour', 'vega-lite', 'view-datasets', 'view-maps', 'what-if'
 ];
 
 test('the older demos are a shrinking list: none added, each converted one taken off', () => {

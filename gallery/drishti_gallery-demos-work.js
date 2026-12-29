@@ -67,20 +67,6 @@
       } }]
   });
 
-  demos.push({
-    id: 'sequence', library: 'drishti-tree-sequence', title: 'Sequence diagram', about: 'drishti_sequence-view.js', types: ['SequenceOptions'], keys: ['drishti_sequence-view.js'],
-    domEvents: ['drishti:ready', 'drishti:sequence-select'],
-    summary: 'Who called whom, in what order: lifelines and arrows, on a time axis or evenly spaced, with a table of the same events.',
-    examples: [{ id: 'sequence-payment', title: 'A payment through its parties', words: 'kinds and statuses give each of your words its arrow and colour; critical events are listed first in the table.', height: 440,
-      element: { tag: 'drishti-sequence', attrs: { axis: 'ordinal', density: 'compact' }, props: {
-        participants: [{ id: 'shop', label: 'Shop' }, { id: 'gw', label: 'Payment gateway' }, { id: 'bank', label: 'Card bank' }, { id: 'ledger', label: 'Ledger' }],
-        events: [{ id: 'e1', from: 'shop', to: 'gw', at: 1, label: 'charge 84.20', kind: 'call' }, { id: 'e2', from: 'gw', to: 'bank', at: 2, label: 'authorise', kind: 'call' },
-          { id: 'e3', from: 'bank', to: 'gw', at: 3, label: 'approved', status: 'ok' }, { id: 'e4', from: 'gw', to: 'ledger', at: 4, label: 'post entry', kind: 'call' },
-          { id: 'e5', from: 'ledger', to: 'gw', at: 5, label: 'timeout', status: 'failed' }, { id: 'e6', from: 'gw', to: 'ledger', at: 6, label: 'post entry again', kind: 'call' },
-          { id: 'e7', from: 'gw', to: 'shop', at: 7, label: 'paid', status: 'ok' }],
-        options: { kinds: { call: { label: 'Call', glyph: 'arrow' } }, statuses: { ok: { label: 'Done', tone: 'good' }, failed: { label: 'Failed', tone: 'bad', line: 'dashed', end: 'cross' } }, critical: ['e5'], label: 'Card payment' } } },
-      after: function (el) { el.addEventListener('drishti:sequence-select', function (e) { console.log(e.detail.id); }); } }]
-  });
 
   demos.push({
     id: 'spans-compare', library: 'drishti-tree-compare', title: 'Run comparison', about: 'drishti_compare-view.js', types: ['CompareOptions'], keys: ['drishti_compare-view.js'],
@@ -95,7 +81,7 @@
   });
 
   demos.push({
-    id: 'app-shell', library: 'drishti-views-shell', title: 'Application shell', about: 'drishti_shell-view.js', types: [], domEvents: ['drishti:ready', 'drishti:shell-command', 'drishti:shell-route'],
+    id: 'elements-shell', library: 'drishti-views-shell', title: 'Application shell', about: 'drishti_shell-view.js', types: [], domEvents: ['drishti:ready', 'drishti:shell-command', 'drishti:shell-route'],
     summary: 'The frame of an application: navigation, command line, as-of date, notices and the main region, described by data.',
     examples: [{ id: 'shell-frame', title: 'A warehouse application', words: 'Every action is an event you can cancel; the application decides where to go.', height: 520,
       element: { tag: 'elements-shell', props: {
