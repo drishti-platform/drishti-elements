@@ -22,7 +22,7 @@ from test_elements_gallery_browser import run as gallery
 
 pytestmark = pytest.mark.spread
 
-STAGE = ".gx-stage .di-whatif"
+STAGE = ".gx-stage.di-whatif"       # the stage itself is the WhatIf host
 
 
 def address(mode):

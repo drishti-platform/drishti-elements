@@ -2162,7 +2162,7 @@ call asks your server; describe words the answer.
 <script>
 Drishti.elements.load('drishti-inputs-filters').then(() => {
   const host = document.getElementById('example');
-  const options = { mode: 'range', label: 'Parallel shock', min: -100, max: 100, step: 5, value: [-25, 25], debounce: 250 };
+  const options = { mode: 'range', label: 'Shock range', min: -100, max: 100, step: 5, value: [-25, 25], debounce: 250 };
   const create = function (host, data, options) {
     return new Drishti.elements.inputs_filters.WhatIf(host, Object.assign({
       format: function (v) { return (v > 0 ? '+' : '') + v + ' bp'; },

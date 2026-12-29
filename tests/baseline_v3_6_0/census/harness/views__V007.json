@@ -1,6 +1,6 @@
 {
  "harness:views:V007": {
-  "box": "bf388d824f01fb8674e897b211c78eff497161b1a76aac9a635bdf138cec04b6",
+  "box": "3f00b0d68d3db5658e394fd5b72d4ead12656f6c240938a4568e39a2fe45fb80",
   "classes": {
    "drishti-notices": 9,
    "drishti-state": 4,
@@ -99,7 +99,7 @@
   },
   "dom": "7895872ebb9ad3690eac506a48509c59c35d65a7acde29fd6f472833e694cb82",
   "nodes": 287,
-  "style": "9ec80500bbd44592979a469539a55e3172ef09a416daf29eae111dc7edf04c1a",
+  "style": "8ecf319a38361ee63327d0b97c342262b117109e197d83ec8bf23f4a5ed1927e",
   "tags": {
    "a": 1,
    "b": 1,
