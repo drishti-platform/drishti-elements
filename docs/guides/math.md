@@ -80,6 +80,24 @@ positive in, losses positive out; k = max(1, min(n, ceil(n (1 - alpha) - 1e-9)))
 VaR 0, expected shortfall refused. 10-day by the square-root-of-time rule is the 1-day figure times `Math.sqrt(10)`. No other day count and no
 built-in 252. Every figure is a preview: label it Preview, never store, export or check a limit with it.
 
+## Examples
+
+```js
+const M = Drishti.elements.math;                     // or: import * as M from '/elements/drishti-math/src/drishti_index.js'
+const s = M.summary(pnl);                            // count, mean, min, max, both variances, both skewness and kurtosis forms
+const q = M.quantile(pnl, 0.01, 'R7');               // the rule is always named
+const sd = M.stdDev(pnl, 1);
+const z = M.normal(0, 1).quantile(0.99);             // 2.32635 (to 1e-11 of the server)
+const h = M.ewmaVariance(returns, 0.94, NaN);        // n + 1 values, started from the first 30 squares
+const yc = M.curve(tenors, rates, 'MONOTONE_CUBIC', 'FLAT').values([0.5, 1.5, 7]);
+const fit = M.ols(rows, y, true);                    // coefficients, standardErrors, tStatistics, pValues, rSquared, ...
+cell.textContent = q.toFixed(2);
+M.markPreview(cell);                                 // the word Preview beside a browser figure
+
+const runner = new M.MathRunner();                   // a module worker; the page's thread when there is none
+const big = await runner.run('quantiles', [scenarios, [0.01, 0.025], 'R7']);
+```
+
 ## Load it
 
 A page loads the kernel, then asks for what it uses; the loader brings what each library requires, once.
