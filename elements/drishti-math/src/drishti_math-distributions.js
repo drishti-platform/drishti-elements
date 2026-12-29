@@ -417,10 +417,10 @@ export function exponential(rate) {
  * @typedef {Object} Distribution
  * @property {string} name
  * @property {Object} params
- * @property {(x: number) => number} pdf the density
- * @property {(x: number) => number} cdf P(X <= x)
- * @property {(x: number) => number} survival P(X > x), accurate in the right tail
- * @property {(p: number) => number} quantile the inverse of cdf; NaN outside [0, 1]
- * @property {() => number} mean
- * @property {() => number} variance
+ * @property {function(number): number} pdf the density
+ * @property {function(number): number} cdf P(X <= x)
+ * @property {function(number): number} survival P(X > x), accurate in the right tail
+ * @property {function(number): number} quantile the inverse of cdf; NaN outside [0, 1]
+ * @property {function(): number} mean
+ * @property {function(): number} variance
  */

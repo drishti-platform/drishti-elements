@@ -37,7 +37,7 @@ import renamed  # noqa: E402
 GLOBALS = {
     "string", "number", "boolean", "void", "undefined", "null", "never", "unknown", "any", "object", "symbol", "bigint",
     "Promise", "Map", "Set", "WeakMap", "WeakSet", "Date", "Error", "RegExp", "ArrayBuffer", "Uint8Array", "Int32Array", "Float64Array",
-    "Float32Array", "DataView", "Iterable", "AsyncIterable", "Record", "Partial", "Readonly",
+    "Float32Array", "DataView", "Iterable", "AsyncIterable", "Record", "Partial", "Readonly", "ArrayLike", "ReadonlyArray",
     "Element", "HTMLElement", "HTMLDialogElement", "HTMLInputElement", "HTMLCanvasElement", "HTMLTableElement", "HTMLSelectElement",
     "HTMLTextAreaElement", "HTMLButtonElement", "HTMLDivElement", "SVGElement", "Node", "ParentNode", "DocumentFragment", "Document",
     "Window", "Event", "CustomEvent", "KeyboardEvent", "MouseEvent", "PointerEvent", "DragEvent", "FocusEvent", "WheelEvent",

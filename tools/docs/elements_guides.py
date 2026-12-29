@@ -60,6 +60,9 @@ FAMILIES = {
     "events": ("Events", ("Events",), "drishti-events-core",
                "Use it to publish and subscribe in a page, across tabs and with a server: topics with wildcards, request and reply, streams, the connection with "
                "reconnect and an outbox, and the inspector."),
+    "math": ("Maths in the browser", ("Math",), "drishti-math",
+             "Use it when a page must compute in the browser, for a preview, a what-if or a figure drawn for presentation: statistics, distributions and time "
+             "series with the server maths' names and definitions, and a worker for large arrays. An official figure is always the server's."),
     "views": ("Views from a ViewModel", ("Views",), "drishti-views-core",
               "Use it to paint a whole screen from a ViewModel that a server wrote: the painter and its kinds, the page chrome, boards, dense tables, threads, dialogs "
               "and the specification with its validator."),

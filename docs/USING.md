@@ -383,6 +383,15 @@ and the public key beside the zip. The private key's path comes from `--key`, el
 `signing_key` in `config/release.json`, which stays empty in the repository; a key inside the repository is refused. A release key (Ed25519) is made
 with `ssh-keygen -t ed25519 -C drishti-elements-release -f <a path outside the repository>`.
 
+## Maths in the browser
+
+`load('drishti-math')` (or `import` its entry) gives statistics, distributions and time series with the names and definitions of the server's
+Drishti Math, checked against shared test vectors generated from it. A figure computed in the browser is a **preview**: anything stored, exported,
+reported or used for a limit comes from the server, and a page labels a browser figure with `markPreview(el)` (the word Preview). Every argument
+is named (`quantile(x, 0.99, 'R7')`, `variance(x, 1)`); NaN and empty input follow the server function by function. Large arrays run off the
+page's thread with `new MathRunner().run(name, args)`, which needs `worker-src 'self'` and falls back to the page's thread with the same
+function. The rules, the tolerances and the examples are in the [maths guide](guides/math.md).
+
 ## Content-Security-Policy
 
 The components draw through the DOM and the CSSOM: no inline script and no inline style are needed, and no `unsafe-eval`. The harness pages and the

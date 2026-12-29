@@ -130,17 +130,42 @@ export class Matrix {
     this.data = data ? f64(data, 'data') : new Float64Array(rows * cols);
     if (this.data.length !== rows * cols) { throw new MathError('a ' + rows + ' by ' + cols + ' matrix needs ' + rows * cols + ' values, not ' + this.data.length); }
   }
-  /** @param {number} i @param {number} j @returns {number} */
+  /**
+   * The element (i, j).
+   * @param {number} i
+   * @param {number} j
+   * @returns {number}
+   */
   get(i, j) { return this.data[i * this.cols + j]; }
-  /** @param {number} i @param {number} j @param {number} v @returns {void} */
+  /**
+   * Sets the element (i, j).
+   * @param {number} i
+   * @param {number} j
+   * @param {number} v
+   * @returns {void}
+   */
   set(i, j, v) { this.data[i * this.cols + j] = v; }
-  /** @param {number} i @returns {Float64Array} a copy of row i */
+  /**
+   * A copy of row i.
+   * @param {number} i
+   * @returns {Float64Array}
+   */
   row(i) { return this.data.slice(i * this.cols, (i + 1) * this.cols); }
-  /** @param {number} j @returns {Float64Array} a copy of column j */
+  /**
+   * A copy of column j.
+   * @param {number} j
+   * @returns {Float64Array}
+   */
   column(j) { const c = new Float64Array(this.rows); for (let i = 0; i < this.rows; i++) { c[i] = this.data[i * this.cols + j]; } return c; }
-  /** @returns {number[][]} the rows as plain arrays (for display and JSON) */
+  /**
+   * The rows as plain arrays (for display and JSON).
+   * @returns {number[][]}
+   */
   toRows() { const out = []; for (let i = 0; i < this.rows; i++) { out.push(Array.from(this.row(i))); } return out; }
-  /** @returns {Matrix} a copy */
+  /**
+   * A copy.
+   * @returns {Matrix}
+   */
   clone() { return new Matrix(this.rows, this.cols, this.data.slice()); }
   /**
    * A matrix from an array of equal-length rows.
