@@ -226,3 +226,10 @@ def test_a_named_type_property_that_is_only_a_code_mark_is_not_a_shape(tmp_path,
     (tmp_path / "x.json").write_text(json.dumps({"def_patch": {"T": {"a": {"x-code": "why"}, "b": {"type": "string"}}},
                                                  "options": {"o": {"class": "code-only"}, "p": {"schema": {"type": "string"}}}}), encoding="utf-8")
     assert OS.finish_overrides("x") == 2
+
+
+@pytest.mark.static
+def test_no_expression_option_is_loose():
+    """Gate GA B6 (first half): an option a Rachana expression may fill is a scalar with a schema, never a loose place."""
+    bad = [f"{k['kind']}.{n}" for k in _kinds().values() for n, o in k["options"].items() if o["class"] == "expression" and o.get("loose")]
+    assert not bad, bad
