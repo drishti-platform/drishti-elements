@@ -23,7 +23,7 @@
    still asked of the server, the value filters, the selection's count, sum, average, min and max with the non-additive warning), the
    command line and the function keys are drawn here; what they run is drishti_grid-actions.js. */
 import { tr } from './drishti_grid-words.js';
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { formatCount, noticeSlot } from '../../drishti-values/src/drishti_index.js';
 import { formatValue } from '../../drishti-grid-model/src/drishti_index.js';
 import { rangeStats } from '../../drishti-grid-model/src/drishti_index.js';
@@ -43,27 +43,27 @@ export function buildShell(v) {
   const root = v.root = h(doc, 'div', { cls: 'dg-root dg-layout-' + L + (v.o.chrome === false ? ' dg-bare' : '') + (v.rtl ? ' dg-rtl' : ''), attrs: { dir: v.rtl ? 'rtl' : 'ltr' } });
   R.toolbar = h(doc, 'div', { cls: 'dg-toolbar', attrs: { role: 'toolbar', 'aria-label': (v.o.title || 'Grid') + ' tools' } });
   R.wells = h(doc, 'div', { cls: 'dg-wells' });
-  R.status = h(doc, 'div', { cls: 'dg-status', attrs: { 'aria-label': 'Status' } });
+  R.status = h(doc, 'div', { cls: 'dg-status', attrs: { 'aria-label': tg('Status') } });
   R.note = h(doc, 'div', { cls: 'dg-note', attrs: { role: 'note', hidden: true } });       // the answer's notes (a list field exploded: totals count a row once per value)
   R.notices = noticeSlot(doc, v.noticeList || v.o.notices || []);        // facts about the whole grid ("partial data"): one status line, announced once each
   v.noticeList = R.notices.list();
   v.setNotices = (list) => setGridNotices(v, list);
   R.center = h(doc, 'div', { cls: 'dg-gridarea' }, [R.notices.el, R.note, v.body.scroller, R.status]);
   if (L === 'panel') {
-    R.side = h(doc, 'aside', { cls: 'dg-side', attrs: { 'aria-label': 'Pivot panes: Build and Fields' } }, [R.wells]);
-    R.card = h(doc, 'div', { cls: 'dg-card', attrs: { role: 'dialog', 'aria-label': 'Explain', hidden: true } });
+    R.side = h(doc, 'aside', { cls: 'dg-side', attrs: { 'aria-label': tg('Pivot panes: Build and Fields') } }, [R.wells]);
+    R.card = h(doc, 'div', { cls: 'dg-card', attrs: { role: 'dialog', 'aria-label': tg('Explain'), hidden: true } });
     R.center.insertBefore(R.toolbar, R.center.firstChild);
     R.main = h(doc, 'div', { cls: 'dg-main' + (v.ui.panesClosed ? ' dg-panes-closed' : '') }, [R.center, R.side, R.card]);
     root.append(R.main);
   } else if (L === 'terminal') {
     R.cmd = h(doc, 'div', { cls: 'dg-cmd' });
-    R.split = h(doc, 'section', { cls: 'dg-split', attrs: { tabindex: '0', 'aria-label': 'Explain' } });
-    R.fkeys = h(doc, 'div', { cls: 'dg-fkeys', attrs: { role: 'toolbar', 'aria-label': 'Function keys' } });
+    R.split = h(doc, 'section', { cls: 'dg-split', attrs: { tabindex: '0', 'aria-label': tg('Explain') } });
+    R.fkeys = h(doc, 'div', { cls: 'dg-fkeys', attrs: { role: 'toolbar', 'aria-label': tg('Function keys') } });
     R.main = h(doc, 'div', { cls: 'dg-main' }, [R.center]);
     root.append(R.cmd, R.wells, R.toolbar, R.main, R.split, R.fkeys);
     buildCommand(v);
   } else {
-    R.drawer = h(doc, 'aside', { cls: 'dg-drawer', attrs: { 'aria-label': 'Explain', hidden: true } });
+    R.drawer = h(doc, 'aside', { cls: 'dg-drawer', attrs: { 'aria-label': tg('Explain'), hidden: true } });
     R.main = h(doc, 'div', { cls: 'dg-main' }, [R.center, R.drawer]);
     root.append(R.toolbar, R.wells, R.main);
   }
@@ -94,7 +94,7 @@ export function setGridNotices(v, list) {
 /** @private the terminal's command line: the wells as a command, read back on Enter */
 function buildCommand(v) {
   const doc = v.doc, R = v.regions;
-  const input = R.cmdInput = h(doc, 'input', { cls: 'dg-cmd-in', attrs: { type: 'text', 'aria-label': 'Pivot command: ROWS fields BY fields VALUES fields FILTER fields', spellcheck: 'false' } });
+  const input = R.cmdInput = h(doc, 'input', { cls: 'dg-cmd-in', attrs: { type: 'text', 'aria-label': tg('Pivot command: ROWS fields BY fields VALUES fields FILTER fields'), spellcheck: 'false' } });
   const go = () => {
     const fields = v.model.columns.all().map((c) => ({ id: c.id, header: c.header }));
     const r = parseCommand(input.value, fields);
@@ -105,7 +105,7 @@ function buildCommand(v) {
   };
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
   R.cmdMeta = h(doc, 'span', { cls: 'dg-cmd-meta' });
-  R.cmd.append(h(doc, 'span', { cls: 'dg-cmd-label', text: 'PIVOT' }), input, h(doc, 'button', { cls: 'dg-btn dg-go', text: 'GO', attrs: { type: 'button', 'aria-label': 'Run the command' }, on: { click: go } }), R.cmdMeta);
+  R.cmd.append(h(doc, 'span', { cls: 'dg-cmd-label', text: 'PIVOT' }), input, h(doc, 'button', { cls: 'dg-btn dg-go', text: 'GO', attrs: { type: 'button', 'aria-label': tg('Run the command') }, on: { click: go } }), R.cmdMeta);
 }
 
 /** @private a toolbar button */
@@ -135,26 +135,26 @@ export function renderChrome(v) {
   tb.append(h(doc, 'span', { cls: 'dg-sp' }));
   if (v.phone && piv) {
     const ms = v.measures(), sel = selectElement(doc, { options: ms, value: v.ui.phoneMeasure && ms.indexOf(v.ui.phoneMeasure) >= 0 ? v.ui.phoneMeasure : undefined,
-      label: 'Measure shown', search: false }, { class: 'dg-measure-pick' });                    // drishti-inputs' Select
+      label: tg('Measure shown'), search: false }, { class: 'dg-measure-pick' });                    // drishti-inputs' Select
     sel.component.on('change', (d) => v.switchMeasure(d.value));
     tb.append(sel);
   }
   if (v.phone) { tb.append(button(doc, 'toggle-fields', 'Fields', { expanded: v.ui.fieldsOpen })); }
   if (!piv) {
-    const q = h(doc, 'input', { cls: 'dg-quick', attrs: { type: 'search', placeholder: 'Filter rows', 'aria-label': 'Filter rows', value: m.rowModel.quickFilter || '' } });
+    const q = h(doc, 'input', { cls: 'dg-quick', attrs: { type: 'search', placeholder: tg('Filter rows'), 'aria-label': tg('Filter rows'), value: m.rowModel.quickFilter || '' } });
     q.addEventListener('input', () => m.setQuickFilter(q.value));
     tb.append(q);
     if (quickFocused) { q.focus(); }
     if (v.o.advancedFilter) { tb.append(button(doc, 'advanced-filter', 'Advanced ▾', { pressed: !!m.advanced, title: m.advanced ? m.advancedText() : 'Advanced filter' })); }
-    if (v.o.findInGrid) { tb.append(button(doc, 'find', 'Find', { title: 'Find in the grid (Ctrl+F)' })); }
+    if (v.o.findInGrid) { tb.append(button(doc, 'find', 'Find', { title: tg('Find in the grid (Ctrl+F)') })); }
   }
-  if (v.o.pivotToggle !== false) { tb.append(button(doc, 'toggle-pivot', 'Pivot', { pressed: piv, title: 'Pivot ⇄ flat (F5)' })); }
+  if (v.o.pivotToggle !== false) { tb.append(button(doc, 'toggle-pivot', 'Pivot', { pressed: piv, title: tg('Pivot ⇄ flat (F5)') })); }
   if (piv) {
     tb.append(button(doc, 'expand-all', 'Expand all'), button(doc, 'collapse-all', 'Collapse all'), button(doc, 'pin-totals', 'Pin totals', { pressed: v.ui.pinTotals }));
   }
   tb.append(button(doc, 'menu-format', 'Formatting ▾', { menu: true }), button(doc, 'menu-export', 'Export ▾', { menu: true }), button(doc, 'menu-view', 'View ▾', { menu: true }));
   const ribbonOff = v.o.ribbon === false && L !== 'terminal';             // the wells ribbon is kept behind Customize ›
-  if (ribbonOff && v.o.customize !== false) { tb.append(button(doc, 'customize', L === 'panel' ? 'Close the panes ›' : 'Customize ›', { title: 'The Fields and Build panes (\\)', expanded: L === 'panel' })); }
+  if (ribbonOff && v.o.customize !== false) { tb.append(button(doc, 'customize', L === 'panel' ? 'Close the panes ›' : 'Customize ›', { title: tg('The Fields and Build panes (\\)'), expanded: L === 'panel' })); }
   // wells
   const how = L === 'panel' ? 'panel' : L === 'terminal' ? 'lane' : 'ribbon';
   if (v.o.chrome === false) { R.wells.textContent = ''; } else { v.wells.render(R.wells, how); }      // a bare grid draws no wells: none of their fields and wells in the host's page

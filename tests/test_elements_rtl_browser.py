@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from test_elements_gallery_browser import run as gallery
+from test_elements_gallery_browser import READY, run as gallery
 
 pytestmark = pytest.mark.spread
 
@@ -73,10 +73,9 @@ def test_more_contrast_turns_the_soft_greys_into_ink(browsers):
         ink, muted, _ = await pg.evaluate(read)
         assert muted != ink
         await pg.emulate_media(contrast="more")
-        if await pg.evaluate("() => matchMedia('(prefers-contrast: more)').matches"):
-            ink, muted, faint = await pg.evaluate(read)
-            assert muted == ink and faint == ink
-        else:                                                                              # an engine that cannot be told: the rule is in the sheet
-            assert "prefers-contrast: more" in (Path(ROOT) / "css" / "drishti_tokens.css").read_text(encoding="utf-8")
+        await pg.reload()                                  # Firefox restyles for an emulated setting on load only (a person's setting is there at load)
+        await pg.wait_for_function(READY)
+        ink, muted, faint = await pg.evaluate(read)
+        assert muted == ink and faint == ink
         await pg.emulate_media(contrast="no-preference")
     gallery(browsers, body, "#c=form")

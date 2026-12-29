@@ -38,7 +38,7 @@
   /* ---- src/drishti_cells.js ---- */
   __m["src/drishti_cells.js"] = (function () {
     var sparkline = __lib("drishti-visual").sparkline;
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tg = __i.tg;
     var bullet = __lib("drishti-visual").bullet;
     var SVG_NS = __lib("drishti-kernel").SVG_NS;
     const pick = (spec, row, fallback) => (typeof spec === 'function' ? spec(row) : (typeof spec === 'string' ? (row ? row[spec] : undefined) : (spec === undefined ? fallback : spec)));
@@ -52,7 +52,7 @@
     };
     function drawSpark(doc, nums, o, lim, fmt) {
       const w = 280, ht = 90, pad = 8, n = nums.length, kind = o.kind || 'line';
-      const svg = svgEl(doc, 'svg', { viewBox: '0 0 ' + w + ' ' + ht, class: 'dg-cell-spark dg-cell-spark-' + kind, role: 'img', 'aria-label': 'trend of ' + n + ' points, last ' + fmt(nums[n - 1]) });
+      const svg = svgEl(doc, 'svg', { viewBox: '0 0 ' + w + ' ' + ht, class: 'dg-cell-spark dg-cell-spark-' + kind, role: 'img', 'aria-label': tg('trend of ') + n + ' points, last ' + fmt(nums[n - 1]) });
       const lo0 = Math.min.apply(null, nums), hi0 = Math.max.apply(null, nums);
       const zeroBased = kind === 'column' || kind === 'winloss' || kind === 'area';
       const all = nums.concat(typeof lim === 'number' ? [lim] : [], zeroBased ? [0] : []);
@@ -128,6 +128,7 @@
   })();
   /* ---- src/drishti_grid-ui.js ---- */
   __m["src/drishti_grid-ui.js"] = (function () {
+    var tg = __lib("drishti-kernel").tg;
     var classesFor = __lib("drishti-grid-model").classesFor;
     const VIEW_EVENTS = Object.freeze(['layoutChanged', 'densityChanged', 'menuOpened', 'menuAction', 'chartRequested', 'drillThrough',
       'viewSaved', 'measureSwitched', 'phoneChanged', 'explainShown', 'copied', 'cut', 'filled', 'exported', 'customizeChanged', 'detailFailed', 'rowsMoved', 'rowsDropped']);
@@ -299,7 +300,7 @@
       return [
         { id: 'explain', label: 'Explain this figure', key: 'E', icon: '?', disabled: !c.explain, why: c.explain ? null : 'this grid has no Explain hook' },
         { sep: true },
-        { id: 'copy', label: 'Copy ' + cells, key: 'Ctrl+C', icon: '⧉' }, { id: 'copy-headers', label: 'Copy with headers', key: 'Ctrl+Shift+C' },
+        { id: 'copy', label: tg('Copy ') + cells, key: 'Ctrl+C', icon: '⧉' }, { id: 'copy-headers', label: 'Copy with headers', key: 'Ctrl+Shift+C' },
         { id: 'export-csv', label: 'Export CSV (as shown)', icon: '⤓' }, { id: 'export-xlsx', label: 'Export Excel (values and outline)', key: 'F8' }, { id: 'export-report', label: 'Export Excel (styled workbook)' }, { id: 'export-pdf', label: 'Export PDF (as shown)' }, { id: 'print', label: 'Print' },
         { sep: true },
         { id: 'chart', label: 'Chart this range', key: 'F7', icon: '▤' },
@@ -418,7 +419,7 @@
     var XLSX_TYPE = __lib("drishti-grid-model").XLSX_TYPE;
     var __i = __m["src/drishti_grid-ui.js"], columnMenuItems = __i.columnMenuItems, cellMenuItems = __i.cellMenuItems, FUNCTION_KEYS = __i.FUNCTION_KEYS, parseCondition = __i.parseCondition, parseValueList = __i.parseValueList, pivotMeasures = __i.pivotMeasures;
     var __i = __lib("drishti-grid-model"), LAYOUTS = __i.LAYOUTS, DENSITIES = __i.DENSITIES;
-    var __i = __lib("drishti-kernel"), openDialog = __i.openDialog, h = __i.h, drishtiUrl = __i.url, copyText = __i.copyText, need = __i.need, provided = __i.provided;
+    var __i = __lib("drishti-kernel"), openDialog = __i.openDialog, h = __i.h, drishtiUrl = __i.url, copyText = __i.copyText, need = __i.need, provided = __i.provided, tg = __i.tg;
     var editorOf = __lib("drishti-grid-model").editorOf;
     function onKey(v, e) {
       const m = v.model, k = e.key, mod = e.ctrlKey || e.metaKey;
@@ -520,7 +521,7 @@
         pinned: col.pinned, pinTotals: v.ui.pinTotals, explain: !!v.o.explain, rowHeader: !!col.rowHeader, list: col.type === 'list' });
       if (piv && col.additive === false) { items.forEach((it) => { if (it.id === 'agg:server') { it.label = col.measure; } }); }
       (v.menuHooks || []).forEach((f) => f('column', { column: col.id, header: col.header }, items));      // the host's items and a part's (E35)
-      v.menu.open(items, { anchor: anchor, label: 'Column menu: ' + col.header, theme: v.host, run: (id, val) => { if (!(v.hostRun && v.hostRun(id))) { columnAction(v, c, id, val, anchor); } } });
+      v.menu.open(items, { anchor: anchor, label: tg('Column menu: ') + col.header, theme: v.host, run: (id, val) => { if (!(v.hostRun && v.hostRun(id))) { columnAction(v, c, id, val, anchor); } } });
       v.emitView('menuOpened', { menu: 'column', column: col.id });
     }
     function valueIndex(v, label) { return v.activeWells().toView().values.map((x) => x.as).indexOf(label); }
@@ -548,7 +549,7 @@
       }
       if (id === 'value-filter') {
         if (piv) { v.wells.valueFilterMenu(-1, anchor); return; }
-        v.menu.open([{ heading: 'Filter ' + col.header }, { id: 'cond', label: col.header, input: { placeholder: '> 400k' } }], { anchor: anchor, label: 'Value filter', theme: v.host, run: (x, text) => {
+        v.menu.open([{ heading: tg('Filter ') + col.header }, { id: 'cond', label: col.header, input: { placeholder: '> 400k' } }], { anchor: anchor, label: 'Value filter', theme: v.host, run: (x, text) => {
           const cnd = parseCondition(text);
           if (!cnd) { v.say('Write a condition such as > 400k or < 0'); return; }
           m.setFilterModel(Object.assign({}, m.filterModel, { [col.id]: { type: 'number', op: cnd.op, value: cnd.value } }));
@@ -611,7 +612,7 @@
         items.push({ sep: true }, { id: 'edit', label: 'Edit the cell', key: 'F2', icon: '✎', disabled: !can, why: can ? null : 'this cell cannot be edited' },
           { id: 'undo', label: 'Undo the last edit', key: 'Ctrl+Z', disabled: !hist.undo, why: hist.undo ? null : 'nothing to undo' },
           { id: 'redo', label: 'Redo', key: 'Ctrl+Y', disabled: !hist.redo, why: hist.redo ? null : 'nothing to redo' },
-          { id: 'clear-cells', label: 'Clear ' + (cells > 1 ? 'the ' + cells + ' cells' : 'the cell'), key: 'Delete' });
+          { id: 'clear-cells', label: tg('Clear ') + (cells > 1 ? 'the ' + cells + ' cells' : 'the cell'), key: 'Delete' });
       }
       (v.menuHooks || []).forEach((f) => f('cell', { row: r, rowId: m.idAt(r), column: col.id, at: at }, items));
       v.menu.open(items, { x: at.x, y: at.y, label: 'Cell menu', theme: v.host, run: (id) => { if (v.hostRun && v.hostRun(id)) { return; } v.emitView('menuAction', { menu: 'cell', action: id, row: r, column: col.id }); runAction(v, id, { row: r, col: c }); } });
@@ -649,12 +650,12 @@
         v.emitView('drillThrough', { context: ctx, rows: rows.length });
         const doc = v.doc, place = h(doc, 'div', { cls: 'dg-dialog-grid' });
         const scope = ctx.coords ? Object.keys(ctx.coords).map((k) => k + ' = ' + ctx.coords[k]).join(', ') : ctx.path ? ctx.path.join(' › ') : ctx.header;
-        const dlg = h(doc, 'dialog', { cls: 'dg-dialog', attrs: { 'aria-label': 'Rows behind ' + scope } }, [
-          h(doc, 'div', { cls: 'dg-dialog-head' }, [h(doc, 'b', { text: rows.length + (rows.length === 1 ? ' row' : ' rows') }), ' behind ' + (scope || 'the cell'),
-            h(doc, 'button', { cls: 'dg-btn dg-dialog-close', text: 'Close', attrs: { type: 'button' }, on: { click: () => dlg.close() } })]), place]);
+        const dlg = h(doc, 'dialog', { cls: 'dg-dialog', attrs: { 'aria-label': tg('Rows behind ') + scope } }, [
+          h(doc, 'div', { cls: 'dg-dialog-head' }, [h(doc, 'b', { text: rows.length + (rows.length === 1 ? tg(' row') : tg(' rows')) }), ' behind ' + (scope || 'the cell'),
+            h(doc, 'button', { cls: 'dg-btn dg-dialog-close', text: tg('Close'), attrs: { type: 'button' }, on: { click: () => dlg.close() } })]), place]);
         doc.body.appendChild(dlg);
         openDialog(dlg, { focus: '.dg-dialog-close' });
-        const inner = new v.constructor(place, { columns: v.o.columns, rows: rows, layout: 'wells', density: m.density, title: 'Rows', checkboxes: false, getRowId: v.o.getRowId });
+        const inner = new v.constructor(place, { columns: v.o.columns, rows: rows, layout: 'wells', density: m.density, title: tg('Rows'), checkboxes: false, getRowId: v.o.getRowId });
         dlg.addEventListener('close', () => { inner.destroy(); dlg.remove(); });
         v.lastDrill = { rows: rows.length, dialog: dlg };
         return dlg;
@@ -746,7 +747,7 @@
           const out = [{ heading: 'Conditional formatting' }];
           targets(v).forEach((t) => {
             const has = (type) => v.formats.some((r) => r.type === type && (r.column === t.column || (t.measure && r.measure === t.measure)));
-            out.push({ id: 'cf:colourScale:' + t.key, label: 'Colour scale on ' + t.label, checked: has('colourScale'), keep: true }, { id: 'cf:dataBar:' + t.key, label: 'Data bars on ' + t.label, checked: has('dataBar'), keep: true });
+            out.push({ id: 'cf:colourScale:' + t.key, label: tg('Colour scale on ') + t.label, checked: has('colourScale'), keep: true }, { id: 'cf:dataBar:' + t.key, label: tg('Data bars on ') + t.label, checked: has('dataBar'), keep: true });
           });
           out.push({ sep: true }, { id: 'cf-clear', label: 'Clear all formatting' });
           return out;
@@ -1055,7 +1056,7 @@
   })();
   /* ---- src/drishti_grid-floating.js ---- */
   __m["src/drishti_grid-floating.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, tg = __i.tg;
     var filterWords = __lib("drishti-values").filterWords;
     const OPS = [['>=', 'gte'], ['<=', 'lte'], ['!=', 'notEquals'], ['>', 'gt'], ['<', 'lt'], ['=', 'equals']];
     function parseFloating(col, text) {
@@ -1101,13 +1102,13 @@
         const own = text[col.id] !== undefined && set;                          // the text the person typed, while its filter is the model's
         const el = h(doc, 'div', { cls: 'dg-fcell dg-' + d.pane + (set ? ' dg-fset' : ''), attrs: { role: 'gridcell', 'aria-colindex': String(d.i + 1) }, data: { c: String(d.i) }, style: style });
         if (d === first && (any || col.rowNumber)) {
-          const b = buttonEl(doc, { cls: 'dg-fclear', text: '×', attrs: { type: 'button', 'aria-label': 'Clear all filters', title: any ? words : 'No filter' } });
+          const b = buttonEl(doc, { cls: 'dg-fclear', text: '×', attrs: { type: 'button', 'aria-label': tg('Clear all filters'), title: any ? words : 'No filter' } });
           b.disabled = !any;
           b.addEventListener('click', (e) => { e.stopPropagation(); view.floatText = {}; m.setFilterModel({}); });
           el.appendChild(b);
         }
         if (col.rowNumber || col.filterable === false) { return el; }
-        const input = h(doc, 'input', { cls: 'dg-finput', attrs: { type: 'text', 'aria-label': 'Filter ' + col.header, autocomplete: 'off', spellcheck: 'false',
+        const input = h(doc, 'input', { cls: 'dg-finput', attrs: { type: 'text', 'aria-label': tg('Filter ') + col.header, autocomplete: 'off', spellcheck: 'false',
           placeholder: col.type === 'number' || col.type === 'date' ? '> < = ..' : '' }, data: { col: col.id } });
         input.value = own ? text[col.id] : set && text[col.id] === undefined ? '' : text[col.id] || '';
         if (set && !own) { el.title = filterWords({ [col.id]: set }, (id) => (m.columns.get(id) || {}).header || id); input.placeholder = '●'; }
@@ -1171,7 +1172,7 @@
   })();
   /* ---- src/drishti_grid-body.js ---- */
   __m["src/drishti_grid-body.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, need = __i.need, provided = __i.provided, announce = __i.announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, need = __i.need, provided = __i.provided, announce = __i.announce, tg = __i.tg;
     var __i = __lib("drishti-values"), stateBlock = __i.stateBlock, showState = __i.showState, chipList = __i.chipList, isListValue = __i.isListValue, isMasked = __i.isMasked, maskChip = __i.maskChip;
     var GridPointer = __m["src/drishti_grid-pointer.js"].GridPointer;
     var floatingRow = __m["src/drishti_grid-floating.js"].floatingRow;
@@ -1546,17 +1547,17 @@
             if (sort) { cell.setAttribute('aria-sort', sort === 'asc' ? 'ascending' : 'descending'); }
             if (col.rowHeader || (!m.pivotMode && s.start === (all.find((q) => !q.col.rowNumber) || all[0]).i)) { this.allCheck(cell); }
             cell.appendChild(h(doc, 'span', { cls: 'dg-hlabel', text: s.label }));
-            if (col.additive === false && col.type === 'number') { cell.appendChild(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { title: 'Not additive: every total is the server\'s own figure for its group', 'aria-label': 'not additive' } })); }
+            if (col.additive === false && col.type === 'number') { cell.appendChild(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { title: tg('Not additive: every total is the server\'s own figure for its group'), 'aria-label': tg('not additive') } })); }
             if (sort) { cell.appendChild(h(doc, 'span', { cls: 'dg-sort', text: sort === 'asc' ? '▲' : '▼', attrs: { 'aria-hidden': 'true' } })); }
             const rank = !m.pivotMode && m.sortModel.length > 1 ? m.sortModel.findIndex((x) => x.colId === col.id) + 1 : 0;      // E18: a sort of several columns numbers them
-            if (rank > 0) { cell.appendChild(h(doc, 'span', { cls: 'dg-sortn', text: String(rank), attrs: { 'aria-hidden': 'true', title: 'Sort order ' + rank } })); }
-            cell.appendChild(h(doc, 'button', { cls: 'dg-hmenu', text: '☰', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Column menu: ' + s.label }, data: { c: String(s.start) } }));
-            const rz = h(doc, 'div', { cls: 'dg-resize', attrs: { role: 'presentation', title: 'Drag to resize; double-click to fit' }, data: { c: String(s.start) } });
+            if (rank > 0) { cell.appendChild(h(doc, 'span', { cls: 'dg-sortn', text: String(rank), attrs: { 'aria-hidden': 'true', title: tg('Sort order ') + rank } })); }
+            cell.appendChild(h(doc, 'button', { cls: 'dg-hmenu', text: '☰', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Column menu: ') + s.label }, data: { c: String(s.start) } }));
+            const rz = h(doc, 'div', { cls: 'dg-resize', attrs: { role: 'presentation', title: tg('Drag to resize; double-click to fit') }, data: { c: String(s.start) } });
             rz.addEventListener('pointerdown', (e) => this.resizeStart(e, d));
             cell.appendChild(rz);
           } else {
             if (s.group) {
-              cell.appendChild(h(doc, 'button', { cls: 'dg-ctoggle', text: s.group.open ? '▾' : '▸', attrs: { type: 'button', tabindex: '-1', 'aria-expanded': String(s.group.open), 'aria-label': (s.group.open ? 'Collapse ' : 'Expand ') + s.label }, data: { level: String(lv), key: s.key } }));
+              cell.appendChild(h(doc, 'button', { cls: 'dg-ctoggle', text: s.group.open ? '▾' : '▸', attrs: { type: 'button', tabindex: '-1', 'aria-expanded': String(s.group.open), 'aria-label': (s.group.open ? tg('Collapse ') : tg('Expand ')) + s.label }, data: { level: String(lv), key: s.key } }));
             }
             cell.appendChild(h(doc, 'span', { cls: 'dg-hlabel', text: s.label }));
           }
@@ -1569,7 +1570,7 @@
         if (!this.view.checkboxes()) { return; }
         const m = this.model;
         const n = m.selection.selectedIds().length;
-        const box = h(this.doc, 'input', { cls: 'dg-check', attrs: { type: 'checkbox', tabindex: '-1', 'aria-label': 'Select all rows' }, data: { all: '1', r: '-1' } });
+        const box = h(this.doc, 'input', { cls: 'dg-check', attrs: { type: 'checkbox', tabindex: '-1', 'aria-label': tg('Select all rows') }, data: { all: '1', r: '-1' } });
         let all = m.rowModel.filteredCount ? m.rowModel.filteredCount() : m.rowCount();
         if (m.pivotMode) { all = 0; for (let i = 0; i < m.rowCount(); i++) { if (m.idAt(i) !== null) { all++; } } }
         box.checked = n > 0 && n >= all;
@@ -1776,7 +1777,7 @@
           const depth = x.depth || 0;
           if (depth) { cell.style.paddingLeft = (8 + depth * 16) + 'px'; }
           if (this.view.checkboxes() && (m.idAt(r) !== null)) {
-            const box = h(doc, 'input', { cls: 'dg-check', attrs: { type: 'checkbox', tabindex: '-1', 'aria-label': 'Select row' }, data: { r: String(r) } });
+            const box = h(doc, 'input', { cls: 'dg-check', attrs: { type: 'checkbox', tabindex: '-1', 'aria-label': tg('Select row') }, data: { r: String(r) } });
             box.checked = !!k.selected;
             cell.appendChild(box);
           }
@@ -1784,7 +1785,7 @@
           if (dt && x.row && (x.kind === 'leaf' || x.tree) && !(dt.isMaster && !dt.isMaster(x.row))) {
             const open = this.openDetails.has(r);
             cell.appendChild(h(doc, 'button', { cls: 'dg-dt', text: open ? '▾' : '▸', data: { r: String(r) },
-              attrs: { type: 'button', tabindex: '-1', 'aria-expanded': String(open), 'aria-label': (open ? 'Close' : 'Open') + ' the details of this row' },
+              attrs: { type: 'button', tabindex: '-1', 'aria-expanded': String(open), 'aria-label': (open ? tg('Close') : tg('Open')) + ' the details of this row' },
               on: { click: (ev) => { ev.stopPropagation(); this.setDetail(r); } } }));
           }
           if (k.expandable) { cell.appendChild(h(doc, 'span', { cls: 'dg-tw', text: k.expanded ? '−' : '+', attrs: { 'aria-hidden': 'true' }, data: { r: String(r) } })); }
@@ -1807,7 +1808,7 @@
         } else { cell.appendChild(h(doc, 'span', { cls: 'dg-text', text: text })); }
         if (blank) {
           const dim = x.entry.path && x.entry.path.length ? x.entry.path[x.entry.path.length - 1][0] : 'this level';
-          cell.appendChild(h(doc, 'span', { cls: 'dg-blank-q', text: '?', attrs: { role: 'note', title: '(Blank): the rows with no ' + dim + ' value are kept here, so every total above stays complete' } }));
+          cell.appendChild(h(doc, 'span', { cls: 'dg-blank-q', text: '?', attrs: { role: 'note', title: tg('(Blank): the rows with no ') + dim + ' value are kept here, so every total above stays complete' } }));
         }
         if (deco && deco.after !== undefined && deco.after !== null && deco.after !== '') {
           cell.appendChild(typeof deco.after === 'object' && deco.after.nodeType ? deco.after : h(doc, 'span', { cls: 'dg-after', text: String(deco.after) }));
@@ -1891,7 +1892,7 @@
   })();
   /* ---- src/drishti_grid-dom.js ---- */
   __m["src/drishti_grid-dom.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, placeAt = __i.placeAt;
+    var __i = __lib("drishti-kernel"), h = __i.h, placeAt = __i.placeAt, tg = __i.tg;
     var trItem = __m["src/drishti_grid-words.js"].trItem;
     let menuSeq = 0;
     class Menu {
@@ -1950,7 +1951,7 @@
               });
             }
             el.appendChild(h(doc, 'div', { cls: 'dg-menu-form', data: { action: it.id } }, [h(doc, 'span', { text: it.label }), field,
-              h(doc, 'button', { cls: 'dg-btn', text: 'Apply', attrs: { type: 'button', 'data-apply': it.id }, on: { click: go } })]));
+              h(doc, 'button', { cls: 'dg-btn', text: tg('Apply'), attrs: { type: 'button', 'data-apply': it.id }, on: { click: go } })]));
             return;
           }
           const check = it.checked !== undefined;
@@ -2044,7 +2045,7 @@
   })();
   /* ---- src/drishti_grid-editors.js ---- */
   __m["src/drishti_grid-editors.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, provided = __i.provided, announce = __i.announce;
+    var __i = __lib("drishti-kernel"), h = __i.h, provided = __i.provided, announce = __i.announce, tg = __i.tg;
     var __i = __lib("drishti-values"), numberEditText = __i.numberEditText, isoDate = __i.isoDate;
     var __i = __lib("drishti-grid-model"), editorOf = __i.editorOf, parseCellText = __i.parseCellText;
     class CellEditor {
@@ -2129,7 +2130,7 @@
           this.doc.defaultView.setTimeout(() => { if (this.at && this.choice === sel) { sel.focus(); sel.open(); } }, 0);
         }
         m.live.emit('cellEditStarted', { row: r, col: c, colId: col.id, rowId: m.idAt(r), value: cur, editor: ed });
-        announce('Editing ' + label + '. Enter saves, Escape cancels');
+        announce(tg('Editing ') + label + '. Enter saves, Escape cancels');
         return true;
       }
       place() {
@@ -2233,6 +2234,7 @@
   })();
   /* ---- src/drishti_grid-wells-menus.js ---- */
   __m["src/drishti_grid-wells-menus.js"] = (function () {
+    var tg = __lib("drishti-kernel").tg;
     var __i = __lib("drishti-grid-model"), FUNC_ARGS = __i.FUNC_ARGS, funcLabel = __i.funcLabel;
     var parseCondition = __m["src/drishti_grid-ui.js"].parseCondition;
     const NAMES = { filters: 'Filters', rows: 'Rows', columns: 'Columns', values: 'Values' };
@@ -2245,19 +2247,19 @@
         const out = [];
         if (well === 'filters') {
           const f = w.state.filters[index].filter, ex = new Set(f && f.excluded ? f.excluded.map(String) : []);
-          out.push({ heading: 'Show ' + c.header });
+          out.push({ heading: tg('Show ') + c.header });
           v.membersOf(field).slice(0, 200).forEach((mm) => out.push({ id: 'member:' + mm.text, label: mm.text + (mm.count !== undefined ? '  (' + mm.count + ')' : ''), checked: !ex.has(mm.text), keep: true }));
           out.push({ id: 'members-all', label: 'Select all' }, { id: 'members-none', label: 'Clear all' }, { sep: true });
         }
         if ((well === 'rows' || well === 'columns') && v.model.pivotMode) {
           const s = (v.model.pivotExtra.sort || {})[c.field], first = w.toView().values[0];
-          out.push({ heading: 'Order of ' + c.header }, { id: 'order-label', label: 'By name', checked: !s || s.by === 'label' });
-          if (first) { out.push({ id: 'order-measure', label: 'By ' + first.as + ', largest first', checked: !!s && s.by === first.as }, { id: 'top-5', label: 'Top 5 by ' + first.as + ' (the rest in Others)', checked: !!(v.model.pivotExtra.top || {})[c.field] }); }
+          out.push({ heading: tg('Order of ') + c.header }, { id: 'order-label', label: 'By name', checked: !s || s.by === 'label' });
+          if (first) { out.push({ id: 'order-measure', label: 'By ' + first.as + ', largest first', checked: !!s && s.by === first.as }, { id: 'top-5', label: tg('Top 5 by ') + first.as + ' (the rest in Others)', checked: !!(v.model.pivotExtra.top || {})[c.field] }); }
           out.push({ sep: true });
         }
-        if (!well) { ['rows', 'columns', 'values', 'filters'].forEach((t) => out.push({ id: 'to:' + t, label: 'Add to ' + NAMES[t], disabled: !w.canDrop(field, t).ok, why: w.canDrop(field, t).why })); }
+        if (!well) { ['rows', 'columns', 'values', 'filters'].forEach((t) => out.push({ id: 'to:' + t, label: tg('Add to ') + NAMES[t], disabled: !w.canDrop(field, t).ok, why: w.canDrop(field, t).why })); }
         else {
-          ['rows', 'columns', 'values', 'filters'].filter((t) => t !== well).forEach((t) => out.push({ id: 'to:' + t, label: 'Move to ' + NAMES[t], disabled: !w.canDrop(field, t).ok, why: w.canDrop(field, t).why }));
+          ['rows', 'columns', 'values', 'filters'].filter((t) => t !== well).forEach((t) => out.push({ id: 'to:' + t, label: tg('Move to ') + NAMES[t], disabled: !w.canDrop(field, t).ok, why: w.canDrop(field, t).why }));
           out.push({ id: 'left', label: 'Move left', key: 'Ctrl+←', disabled: index === 0 }, { id: 'right', label: 'Move right', key: 'Ctrl+→' }, { sep: true }, { id: 'remove', label: 'Remove', key: 'Delete', icon: '×' });
         }
         return out;
@@ -2275,7 +2277,7 @@
           const opts = wv.opts = v.o.valueOptions ? v.o.valueOptions(c, cur) || {} : {};
           (opts.items || []).forEach((it) => out.push(it.id ? Object.assign({}, it, { id: 'opt:' + it.id }) : it));
         } else {
-          out.push({ heading: 'Summarize ' + header + ' by' });
+          out.push({ heading: tg('Summarize ') + header + ' by' });
           w.funcsFor(cur.colId).forEach((f) => {
             const on = cur.aggFunc === f.name;
             const label = on && cur.args && cur.args.length ? funcLabel(f.name).replace('…', '') + ' (' + (FUNC_ARGS[f.name].kind === 'field' ? 'by ' + wv.header(String(cur.args[0])) : cur.args.join(', ')) + ')' : f.label;
@@ -2298,7 +2300,7 @@
           });
         }
         out.push({ sep: true });
-        if (!perCell(c)) { out.push({ id: 'again', label: 'Add another value of ' + header }); }
+        if (!perCell(c)) { out.push({ id: 'again', label: tg('Add another value of ') + header }); }
         out.push({ id: 'left', label: 'Move left', key: 'Ctrl+←', disabled: index === 0 }, { id: 'right', label: 'Move right', key: 'Ctrl+→' }, { id: 'remove', label: 'Remove', key: 'Delete', icon: '×' });
         return out;
       };
@@ -2391,8 +2393,8 @@
       const save = (f) => { if (index >= 0) { list[index] = f; } else { list.push(f); } v.setValueFilters(list); };
       const items = () => {
         const med = v.levelFigures(cur.dim, cur.by);
-        const out = [{ heading: 'Value filter on ' + wv.header(cur.dim) }];
-        dims.forEach((d) => out.push({ id: 'dim:' + d, label: 'Level: ' + wv.header(d), checked: cur.dim === d, keep: true }));
+        const out = [{ heading: tg('Value filter on ') + wv.header(cur.dim) }];
+        dims.forEach((d) => out.push({ id: 'dim:' + d, label: tg('Level: ') + wv.header(d), checked: cur.dim === d, keep: true }));
         out.push({ sep: true }, { heading: 'Measure' });
         measures.forEach((m) => out.push({ id: 'by:' + m, label: m, checked: cur.by === m, keep: true }));
         out.push({ sep: true }, { heading: 'Condition' }, { id: 'c:gt:0', label: cur.by + ' > 0' }, { id: 'c:lt:0', label: cur.by + ' < 0' });
@@ -2413,6 +2415,7 @@
   })();
   /* ---- src/drishti_grid-fields.js ---- */
   __m["src/drishti_grid-fields.js"] = (function () {
+    var tg = __lib("drishti-kernel").tg;
     var FieldPicker = __lib("drishti-inputs-core").FieldPicker;
     const NAMES = { filters: 'Filters', rows: 'Rows', columns: 'Columns', values: 'Values' };
     const HINTS = { rows: 'pick a hierarchy, then its levels; or a field', columns: 'what goes across', filters: 'what the view keeps',
@@ -2428,7 +2431,7 @@
       const groups = [], levelIds = new Set();
       const axis = well === 'rows' || well === 'columns';
       if (well !== 'values' && w.hierarchies.length) {
-        groups.push({ id: 'hierarchies', label: 'Hierarchies', items: w.hierarchies.map((hh) => {
+        groups.push({ id: 'hierarchies', label: tg('Hierarchies'), items: w.hierarchies.map((hh) => {
           hh.levels.forEach((l) => levelIds.add(l.id));
           const inWell = hh.levels.filter((l) => w.has(well, l.id));
           return { id: 'h:' + hh.id, label: hh.id, detail: hh.levels.map((l) => l.label).join(' › '), icon: '⋔', checked: inWell.length > 0,
@@ -2459,7 +2462,7 @@
       });
       folders.forEach((items, g) => groups.push({ id: 'f:' + g, label: g, items: items, columns: items.length > 6 }));
       measures.forEach((items, g) => groups.push({ id: 'm:' + g, label: well === 'values' ? g : 'Measures · ' + g, items: items, columns: items.length > 6 }));
-      if (more.length) { groups.push({ id: 'more', label: 'More fields', items: more, collapsed: true }); }
+      if (more.length) { groups.push({ id: 'more', label: tg('More fields'), items: more, collapsed: true }); }
       return groups;
     }
     function countIn(w, id) { const n = w.state.values.filter((v) => v.colId === id).length; return 'in Values' + (n > 1 ? ' ×' + n : ''); }
@@ -2499,7 +2502,7 @@
         groups: () => fieldGroups(v.activeWells(), well),
         onPick: (item, child) => pickField(v, well, item, child),
         keys: '↑↓ move · → levels · Space on/off · Enter use · Esc close',
-        link: v.o.customize === false ? null : { label: v.model.layout === 'panel' ? 'Close the panes ›' : 'Customize ›', run: () => v.toggleCustomize() } });
+        link: v.o.customize === false ? null : { label: v.model.layout === 'panel' ? tg('Close the panes ›') : tg('Customize ›'), run: () => v.toggleCustomize() } });
       p.open(anchor);
       return p;
     }
@@ -2507,13 +2510,13 @@
   })();
   /* ---- src/drishti_grid-views.js ---- */
   __m["src/drishti_grid-views.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tg = __i.tg;
     var __i = __lib("drishti-inputs-core"), Popover = __i.Popover, Listbox = __i.Listbox;
     class ViewPicker {
       constructor(v) {
         this.v = v;
         this.doc = v.doc;
-        this.pop = new Popover(this.doc, { cls: 'dg-views-pop', label: 'Views', theme: v.host });
+        this.pop = new Popover(this.doc, { cls: 'dg-views-pop', label: tg('Views'), theme: v.host });
         this.entries = { ready: [], mine: [], shared: [] };
         this.scope = 'personal';
       }
@@ -2521,32 +2524,32 @@
       button() {
         const cur = this.hook().current ? this.hook().current() : null;
         return h(this.doc, 'button', { cls: 'dg-viewbtn' + (cur && cur.dirty ? ' dg-dirty' : ''), attrs: { type: 'button', 'aria-haspopup': 'dialog',
-          'aria-label': 'View: ' + (cur ? cur.name : 'none') + (cur && cur.dirty ? ' (changed)' : '') + '. Shift+V', title: 'Views (Shift+V)' }, data: { act: 'views' } },
-        [h(this.doc, 'span', { cls: 'dg-zl', text: 'View' }), h(this.doc, 'b', { text: cur ? cur.name : 'Choose…' }), cur && cur.dirty ? h(this.doc, 'span', { cls: 'dg-dot', text: '●', attrs: { 'aria-hidden': 'true' } }) : null,
+          'aria-label': tg('View: ') + (cur ? cur.name : 'none') + (cur && cur.dirty ? ' (changed)' : '') + '. Shift+V', title: tg('Views (Shift+V)') }, data: { act: 'views' } },
+        [h(this.doc, 'span', { cls: 'dg-zl', text: tg('View') }), h(this.doc, 'b', { text: cur ? cur.name : 'Choose…' }), cur && cur.dirty ? h(this.doc, 'span', { cls: 'dg-dot', text: '●', attrs: { 'aria-hidden': 'true' } }) : null,
           h(this.doc, 'span', { cls: 'dg-caret', text: '▾', attrs: { 'aria-hidden': 'true' } })]);
       }
       isOpen() { return this.pop.isOpen(); }
       open(anchor) {
         const doc = this.doc, hk = this.hook();
-        const search = this.search = h(doc, 'input', { cls: 'di-field di-search', attrs: { type: 'search', placeholder: 'Find a view', 'aria-label': 'Find a view', autocomplete: 'off' } });
-        const list = this.list = new Listbox(doc, { label: 'Views', followActive: true, onPick: (it) => this.pick(it.value),
+        const search = this.search = h(doc, 'input', { cls: 'di-field di-search', attrs: { type: 'search', placeholder: tg('Find a view'), 'aria-label': tg('Find a view'), autocomplete: 'off' } });
+        const list = this.list = new Listbox(doc, { label: tg('Views'), followActive: true, onPick: (it) => this.pick(it.value),
           render: (it, el) => {
             el.append(h(doc, 'span', { cls: 'dg-vp-name' }, [h(doc, 'b', { text: it.label }), it.detail ? h(doc, 'span', { cls: 'dg-vp-detail', text: it.detail }) : null]));
             if (it.badge) { el.append(h(doc, 'span', { cls: 'dg-vp-badge', text: it.badge })); }
             if (it.key) { el.append(h(doc, 'kbd', { cls: 'dg-vp-key', text: it.key })); }
           } });
-        const name = this.name = h(doc, 'input', { cls: 'di-field dg-vp-save-name', attrs: { type: 'text', placeholder: 'Name of the view', 'aria-label': 'Save the view as' } });
-        const who = this.who = h(doc, 'input', { cls: 'di-field dg-vp-share', attrs: { type: 'text', placeholder: 'people or role:risk', 'aria-label': 'Share with', hidden: true } });
-        const seg = h(doc, 'span', { cls: 'dg-seg', attrs: { role: 'radiogroup', 'aria-label': 'Who sees it' } }, ['personal', 'shared'].map((s) =>
-          h(doc, 'button', { cls: 'dg-seg-b' + (this.scope === s ? ' on' : ''), text: s === 'personal' ? 'Personal' : 'Shared', attrs: { type: 'button', role: 'radio', 'aria-checked': String(this.scope === s) }, data: { scope: s } })));
+        const name = this.name = h(doc, 'input', { cls: 'di-field dg-vp-save-name', attrs: { type: 'text', placeholder: tg('Name of the view'), 'aria-label': tg('Save the view as') } });
+        const who = this.who = h(doc, 'input', { cls: 'di-field dg-vp-share', attrs: { type: 'text', placeholder: tg('people or role:risk'), 'aria-label': tg('Share with'), hidden: true } });
+        const seg = h(doc, 'span', { cls: 'dg-seg', attrs: { role: 'radiogroup', 'aria-label': tg('Who sees it') } }, ['personal', 'shared'].map((s) =>
+          h(doc, 'button', { cls: 'dg-seg-b' + (this.scope === s ? ' on' : ''), text: s === 'personal' ? tg('Personal') : tg('Shared'), attrs: { type: 'button', role: 'radio', 'aria-checked': String(this.scope === s) }, data: { scope: s } })));
         const cur = hk.current ? hk.current() : null;
         const box = h(doc, 'div', { cls: 'dg-vp' }, [
-          h(doc, 'div', { cls: 'dg-vp-head' }, [h(doc, 'b', { text: 'Views' }), h(doc, 'span', { cls: 'dg-vp-detail', text: hk.title || 'the layouts for this pivot' })]),
+          h(doc, 'div', { cls: 'dg-vp-head' }, [h(doc, 'b', { text: tg('Views') }), h(doc, 'span', { cls: 'dg-vp-detail', text: hk.title || 'the layouts for this pivot' })]),
           search, list.el,
-          cur && cur.dirty && hk.revert ? h(doc, 'button', { cls: 'di-btn dg-vp-revert', text: 'Revert to ' + cur.name, attrs: { type: 'button' }, data: { act: 'revert' } }) : null,
-          h(doc, 'div', { cls: 'dg-vp-save' }, [h(doc, 'span', { text: 'Save view as…' }), name, seg, who,
+          cur && cur.dirty && hk.revert ? h(doc, 'button', { cls: 'di-btn dg-vp-revert', text: tg('Revert to ') + cur.name, attrs: { type: 'button' }, data: { act: 'revert' } }) : null,
+          h(doc, 'div', { cls: 'dg-vp-save' }, [h(doc, 'span', { text: tg('Save view as…') }), name, seg, who,
             h(doc, 'button', { cls: 'di-btn dg-vp-save-btn', attrs: { type: 'button', 'aria-keyshortcuts': 'Control+S' }, data: { act: 'save' } }, ['Save ', h(doc, 'kbd', { text: 'Ctrl+S' })])]),
-          h(doc, 'div', { cls: 'dg-vp-foot', text: '1–9 a ready-made view · Enter open · Esc close' })]);
+          h(doc, 'div', { cls: 'dg-vp-foot', text: tg('1–9 a ready-made view · Enter open · Esc close') })]);
         box.addEventListener('click', (e) => {
           const s = e.target.closest('[data-scope]');
           if (s) { this.scope = s.dataset.scope; box.querySelectorAll('[data-scope]').forEach((b) => { const on = b.dataset.scope === this.scope; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); who.hidden = this.scope !== 'shared'; return; }
@@ -2603,7 +2606,7 @@
   })();
   /* ---- src/drishti_grid-wells-ui.js ---- */
   __m["src/drishti_grid-wells-ui.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tg = __i.tg;
     var conditionText = __m["src/drishti_grid-ui.js"].conditionText;
     var __i = __m["src/drishti_grid-wells-menus.js"], chipMenu = __i.chipMenu, valueMenu = __i.valueMenu, valueFilterMenu = __i.valueFilterMenu;
     var __i = __m["src/drishti_grid-fields.js"], fieldGroups = __i.fieldGroups, openPicker = __i.openPicker;
@@ -2633,13 +2636,13 @@
         else if (how === 'lane') {
           const search = this.searchBox();
           el.append(h(doc, 'div', { cls: 'dg-zones' }, ['rows', 'columns', 'values', 'filters'].map((w) => this.zone(w, how))),
-            h(doc, 'div', { cls: 'dg-lane-fields' }, [h(doc, 'span', { cls: 'dg-zl', text: '+ FIELD' }), search].concat(this.unusedChips())));
+            h(doc, 'div', { cls: 'dg-lane-fields' }, [h(doc, 'span', { cls: 'dg-zl', text: tg('+ FIELD') }), search].concat(this.unusedChips())));
         } else { this.line(el); }
         if (!el.dataset.dgWired) { el.dataset.dgWired = '1'; this.listen(el); }
         if (keepFocus) { const s = el.querySelector('.dg-field-search'); if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); } }
       }
       searchBox() {
-        const search = h(this.doc, 'input', { cls: 'dg-field-search', attrs: { type: 'search', placeholder: 'Search fields  /', 'aria-label': 'Search fields', value: this.search } });
+        const search = h(this.doc, 'input', { cls: 'dg-field-search', attrs: { type: 'search', placeholder: tg('Search fields  /'), 'aria-label': tg('Search fields'), value: this.search } });
         search.addEventListener('input', () => { this.search = search.value; this.view.renderChrome(); });
         return search;
       }
@@ -2648,7 +2651,7 @@
         if (this.views) { el.append(this.views.button(), h(doc, 'span', { cls: 'dg-bar', attrs: { 'aria-hidden': 'true' } })); }
         el.append(this.zone('rows', 'line'), dot(), this.zone('columns', 'line'), dot(), this.zone('filters', 'line'), dot(), this.valuesLine(), h(doc, 'span', { cls: 'dg-sp' }));
         if (this.view.o.customize !== false) {
-          el.append(h(doc, 'button', { cls: 'dg-customize', text: 'Customize ›', attrs: { type: 'button', title: 'The Fields and Build panes (\\)', 'aria-keyshortcuts': '\\' }, data: { act: 'customize' } }));
+          el.append(h(doc, 'button', { cls: 'dg-customize', text: tg('Customize ›'), attrs: { type: 'button', title: tg('The Fields and Build panes (\\)'), 'aria-keyshortcuts': '\\' }, data: { act: 'customize' } }));
         }
       }
       valuesLine() {
@@ -2657,26 +2660,26 @@
         const used = new Set(st.values.map((v) => v.colId));
         const cands = w.fieldList('').filter((f) => !used.has(f.id) && !f.more && (f.role === 'measure' || (f.value && f.type === 'number')))
           .sort((a, b) => (a.role === 'measure' ? 0 : 1) - (b.role === 'measure' ? 0 : 1));   // the measures first, then the number fields
-        cands.slice(0, TOGGLES).forEach((f) => items.push(h(doc, 'button', { cls: 'dg-vtoggle', text: f.header, attrs: { type: 'button', 'aria-pressed': 'false', title: 'Add ' + f.header + ' to Values' }, data: { field: f.id } })));
-        items.push(h(doc, 'button', { cls: 'dg-add', text: cands.length > TOGGLES ? '⋯' : '+', attrs: { type: 'button', 'aria-label': 'Values: every measure and field (V)', title: 'Values (V)' }, data: { pick: 'values' } }));
-        return h(doc, 'div', { cls: 'dg-zone dg-zone-values', attrs: { role: 'group', 'aria-label': 'Values' }, data: { well: 'values' } },
-          [h(doc, 'button', { cls: 'dg-zl dg-pick', text: 'Values', attrs: { type: 'button', 'aria-keyshortcuts': 'V', title: 'Values (V)' }, data: { pick: 'values' } })].concat(items));
+        cands.slice(0, TOGGLES).forEach((f) => items.push(h(doc, 'button', { cls: 'dg-vtoggle', text: f.header, attrs: { type: 'button', 'aria-pressed': 'false', title: tg('Add ') + f.header + ' to Values' }, data: { field: f.id } })));
+        items.push(h(doc, 'button', { cls: 'dg-add', text: cands.length > TOGGLES ? '⋯' : '+', attrs: { type: 'button', 'aria-label': tg('Values: every measure and field (V)'), title: tg('Values (V)') }, data: { pick: 'values' } }));
+        return h(doc, 'div', { cls: 'dg-zone dg-zone-values', attrs: { role: 'group', 'aria-label': tg('Values') }, data: { well: 'values' } },
+          [h(doc, 'button', { cls: 'dg-zl dg-pick', text: tg('Values'), attrs: { type: 'button', 'aria-keyshortcuts': 'V', title: tg('Values (V)') }, data: { pick: 'values' } })].concat(items));
       }
       panes(el) {
         const doc = this.doc, v = this.view;
         if (v.ui.panesClosed) {
           el.classList.add('dg-rail');
-          el.append(h(doc, 'button', { cls: 'dg-rail-btn', text: '«', attrs: { type: 'button', 'aria-label': 'Open the Build and Fields panes', title: 'Open the panes' }, data: { act: 'panes' } }),
-            h(doc, 'span', { cls: 'dg-rail-label', text: 'Build · Fields' }));
+          el.append(h(doc, 'button', { cls: 'dg-rail-btn', text: '«', attrs: { type: 'button', 'aria-label': tg('Open the Build and Fields panes'), title: tg('Open the panes') }, data: { act: 'panes' } }),
+            h(doc, 'span', { cls: 'dg-rail-label', text: tg('Build · Fields') }));
           return;
         }
-        const head = (text, act) => h(doc, 'div', { cls: 'dg-pane-head' }, [h(doc, 'span', { text: text }), act ? h(doc, 'button', { cls: 'dg-pane-close', text: '»', attrs: { type: 'button', 'aria-label': 'Close the panes to a rail', title: 'Close the panes' }, data: { act: act } }) : null]);
-        const build = h(doc, 'section', { cls: 'dg-build', attrs: { 'aria-label': 'Build' } }, [head('Build', 'panes')]);
+        const head = (text, act) => h(doc, 'div', { cls: 'dg-pane-head' }, [h(doc, 'span', { text: text }), act ? h(doc, 'button', { cls: 'dg-pane-close', text: '»', attrs: { type: 'button', 'aria-label': tg('Close the panes to a rail'), title: tg('Close the panes') }, data: { act: act } }) : null]);
+        const build = h(doc, 'section', { cls: 'dg-build', attrs: { 'aria-label': tg('Build') } }, [head('Build', 'panes')]);
         if (this.views) { build.append(h(doc, 'div', { cls: 'dg-pane-views' }, [this.views.button()])); }
         build.append(h(doc, 'div', { cls: 'dg-zones' }, ['rows', 'columns', 'values', 'filters'].map((w) => this.zone(w, 'panel'))), this.switches());
-        if (v.o.customize !== false) { build.append(h(doc, 'button', { cls: 'dg-customize', text: '‹ Close the panes', attrs: { type: 'button', title: 'Back to the compact line (\\)' }, data: { act: 'customize' } })); }
-        const list = h(doc, 'div', { cls: 'dg-field-list', attrs: { role: 'tree', 'aria-label': 'Fields' } }, this.fieldTree());
-        const fields = h(doc, 'section', { cls: 'dg-fieldpane', attrs: { 'aria-label': 'Fields' } }, [head('Fields', null), this.searchBox(), list]);
+        if (v.o.customize !== false) { build.append(h(doc, 'button', { cls: 'dg-customize', text: tg('‹ Close the panes'), attrs: { type: 'button', title: tg('Back to the compact line (\\)') }, data: { act: 'customize' } })); }
+        const list = h(doc, 'div', { cls: 'dg-field-list', attrs: { role: 'tree', 'aria-label': tg('Fields') } }, this.fieldTree());
+        const fields = h(doc, 'section', { cls: 'dg-fieldpane', attrs: { 'aria-label': tg('Fields') } }, [head('Fields', null), this.searchBox(), list]);
         el.append(build, fields);
       }
       fieldTree() {
@@ -2705,7 +2708,7 @@
       fieldRow(it, level) {
         const doc = this.doc, w = this.w(), f = this.view.model.columns.get(it.id) || {};
         const inAny = ['rows', 'columns', 'values', 'filters'].some((x) => w.has(x, it.id));
-        const box = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': 'Use ' + it.label }, data: { use: it.id } });
+        const box = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': tg('Use ') + it.label }, data: { use: it.id } });
         box.checked = inAny;
         return h(doc, 'div', { cls: 'dg-field' + (level ? ' dg-level' : ''), attrs: { role: 'treeitem', draggable: 'true', title: f.description || null }, data: { field: it.id, well: '', index: '-1' } },
           [box, it.icon ? h(doc, 'span', { cls: 'dg-ficon', text: it.icon }) : null, h(doc, 'span', { text: it.label }), f.additive === false && f.type === 'number' ? h(doc, 'span', { cls: 'dg-na', text: '◆' }) : null,
@@ -2716,7 +2719,7 @@
         const sw = (id, label, on) => { const b = h(doc, 'input', { attrs: { type: 'checkbox' }, data: { sw: id } }); b.checked = !!on; return h(doc, 'label', { cls: 'dg-switch' }, [b, ' ' + label]); };
         return h(doc, 'div', { cls: 'dg-switches' }, [sw('pivot', 'Pivot mode', m.pivotMode), sw('grand', 'Grand total column', v.ui.grandColumn),
           sw('above', 'Subtotals above', m.pivotExtra.subtotals === 'above'), sw('colbefore', 'Column totals before', m.pivotExtra.columnTotals === 'before'), sw('defer', 'Defer update', !!v.draft),
-          h(doc, 'button', { cls: 'dg-btn', text: 'Update', attrs: { type: 'button', disabled: !v.draft || !v.draftDirty }, data: { act: 'apply-draft' } })]);
+          h(doc, 'button', { cls: 'dg-btn', text: tg('Update'), attrs: { type: 'button', disabled: !v.draft || !v.draftDirty }, data: { act: 'apply-draft' } })]);
       }
       unusedChips() { return this.w().fieldList(this.search).filter((f) => !f.in.length && !f.more && !f.hierarchy).map((f) => this.chip(f.id, '', -1)); }
       zone(well, how) {
@@ -2727,11 +2730,11 @@
         else { items = how === 'lane' ? st[well].map((id, i) => this.chip(id, well, i)) : this.segmentChips(well); }
         if (well === 'filters') {
           (this.view.model.pivotExtra.valueFilters || []).forEach((f, i) => items.push(this.vfChip(f, i)));
-          if (st.values.length && st.rows.length) { items.push(h(doc, 'button', { cls: 'dg-add-vf', text: '+ value filter', attrs: { type: 'button', 'aria-label': 'Add a value filter' }, data: { act: 'add-vf' } })); }
+          if (st.values.length && st.rows.length) { items.push(h(doc, 'button', { cls: 'dg-add-vf', text: tg('+ value filter'), attrs: { type: 'button', 'aria-label': tg('Add a value filter') }, data: { act: 'add-vf' } })); }
         }
         if (how === 'line' || how === 'panel') {
-          items.push(h(doc, 'button', { cls: 'dg-add', text: '+', attrs: { type: 'button', 'aria-label': 'Add to ' + NAMES[well] + ' (' + KEYS[well] + ')', title: NAMES[well] + ' (' + KEYS[well] + ')' }, data: { pick: well } }));
-        } else if (!items.length) { items.push(h(doc, 'span', { cls: 'dg-zone-hint', text: how === 'lane' ? '—' : 'Drop fields here' })); }
+          items.push(h(doc, 'button', { cls: 'dg-add', text: '+', attrs: { type: 'button', 'aria-label': tg('Add to ') + NAMES[well] + ' (' + KEYS[well] + ')', title: NAMES[well] + ' (' + KEYS[well] + ')' }, data: { pick: well } }));
+        } else if (!items.length) { items.push(h(doc, 'span', { cls: 'dg-zone-hint', text: how === 'lane' ? '—' : tg('Drop fields here') })); }
         const label = how === 'lane' ? h(doc, 'span', { cls: 'dg-zl', text: LANE[well] })
           : h(doc, 'button', { cls: 'dg-zl dg-pick', text: NAMES[well], attrs: { type: 'button', 'aria-keyshortcuts': KEYS[well], title: NAMES[well] + ' (' + KEYS[well] + ')' }, data: { pick: well } });
         return h(doc, 'div', { cls: 'dg-zone', attrs: { role: 'group', 'aria-label': NAMES[well] }, data: { well: well } }, [label].concat(items));
@@ -2746,12 +2749,12 @@
         return h(doc, 'span', { cls: 'dg-chip dg-hchip', attrs: { role: 'group', tabindex: '0', draggable: 'true', 'aria-label': text + ' in ' + NAMES[well] + '. Alt+Up and Alt+Down: a level up or down; Enter: its levels; Delete: remove', title: hh.title + ': ' + labels.join(' › ') },
           data: { hier: hh.id, well: well, field: s.ids[0], index: String(s.index) } }, [
           h(doc, 'span', { cls: 'dg-ficon', text: '⋔', attrs: { 'aria-hidden': 'true' } }), h(doc, 'b', { text: hh.id }),
-          h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'The levels of ' + hh.id }, data: { pick: well } }),
+          h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('The levels of ') + hh.id }, data: { pick: well } }),
           h(doc, 'span', { cls: 'dg-chip-label', text: labels.join(' › ') }),
           h(doc, 'span', { cls: 'dg-stepper' }, [
-            h(doc, 'button', { cls: 'dg-step', text: '▲', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Up a level (Alt+Up)', title: 'Up a level (Alt+↑)', disabled: s.ids.length < 2 ? true : null }, data: { step: '-1' } }),
-            h(doc, 'button', { cls: 'dg-step', text: '▼', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'The next level (Alt+Down)', title: 'The next level (Alt+↓)', disabled: deepest >= hh.levels.length - 1 ? true : null }, data: { step: '1' } })]),
-          h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Remove ' + hh.id + ' from ' + NAMES[well] } })]);
+            h(doc, 'button', { cls: 'dg-step', text: '▲', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Up a level (Alt+Up)'), title: tg('Up a level (Alt+↑)'), disabled: s.ids.length < 2 ? true : null }, data: { step: '-1' } }),
+            h(doc, 'button', { cls: 'dg-step', text: '▼', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('The next level (Alt+Down)'), title: tg('The next level (Alt+↓)'), disabled: deepest >= hh.levels.length - 1 ? true : null }, data: { step: '1' } })]),
+          h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Remove ') + hh.id + ' from ' + NAMES[well] } })]);
       }
       chip(colId, well, index) {
         const doc = this.doc, w = this.w(), c = w.columns.get(colId);
@@ -2768,18 +2771,18 @@
           if (n > 0) { text += ' (−' + n + ')'; } else if (n < 0) { text += ' (' + (-n) + ')'; }
         }
         const kids = [h(doc, 'span', { cls: 'dg-chip-label', text: text })];
-        if (c.additive === false && c.type === 'number') { kids.push(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { 'aria-label': 'computed per cell' } })); }
-        kids.push(h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Options of ' + text } }));
-        if (well) { kids.push(h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Remove ' + text + ' from ' + NAMES[well] } })); }
+        if (c.additive === false && c.type === 'number') { kids.push(h(doc, 'span', { cls: 'dg-na', text: '◆', attrs: { 'aria-label': tg('computed per cell') } })); }
+        kids.push(h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Options of ') + text } }));
+        if (well) { kids.push(h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Remove ') + text + ' from ' + NAMES[well] } })); }
         return h(doc, 'span', { cls: 'dg-chip' + (c.type === 'number' ? ' dg-measure' : '') + (well === 'values' ? ' dg-vchip' : '') + (c.additive === false ? ' dg-chip-nadd' : ''),
           attrs: { role: 'group', tabindex: '0', draggable: 'true', title: c.description || null, 'aria-label': text + (well ? ' in ' + NAMES[well] : ', a field') + '. Enter for options, Delete to remove' },
           data: { field: colId, well: well, index: String(index) } }, kids);
       }
       vfChip(f, i) {
         const doc = this.doc, text = conditionText(f, (x) => this.view.fmtMeasure(f.by, x));
-        return h(doc, 'span', { cls: 'dg-chip dg-vf', attrs: { role: 'group', tabindex: '0', 'aria-label': 'Value filter ' + text }, data: { vf: String(i) } },
-          [h(doc, 'span', { cls: 'dg-chip-label', text: text }), h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Edit the value filter' } }),
-            h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': 'Remove the value filter' } })]);
+        return h(doc, 'span', { cls: 'dg-chip dg-vf', attrs: { role: 'group', tabindex: '0', 'aria-label': tg('Value filter ') + text }, data: { vf: String(i) } },
+          [h(doc, 'span', { cls: 'dg-chip-label', text: text }), h(doc, 'button', { cls: 'dg-chip-menu', text: '▾', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Edit the value filter') } }),
+            h(doc, 'button', { cls: 'dg-chip-x', text: '×', attrs: { type: 'button', tabindex: '-1', 'aria-label': tg('Remove the value filter') } })]);
       }
       listen(el) {
         el.addEventListener('click', (e) => this.click(e));
@@ -2981,7 +2984,7 @@
   /* ---- src/drishti_grid-shell.js ---- */
   __m["src/drishti_grid-shell.js"] = (function () {
     var tr = __m["src/drishti_grid-words.js"].tr;
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tg = __i.tg;
     var __i = __lib("drishti-values"), formatCount = __i.formatCount, noticeSlot = __i.noticeSlot;
     var formatValue = __lib("drishti-grid-model").formatValue;
     var rangeStats = __lib("drishti-grid-model").rangeStats;
@@ -2995,27 +2998,27 @@
       const root = v.root = h(doc, 'div', { cls: 'dg-root dg-layout-' + L + (v.o.chrome === false ? ' dg-bare' : '') + (v.rtl ? ' dg-rtl' : ''), attrs: { dir: v.rtl ? 'rtl' : 'ltr' } });
       R.toolbar = h(doc, 'div', { cls: 'dg-toolbar', attrs: { role: 'toolbar', 'aria-label': (v.o.title || 'Grid') + ' tools' } });
       R.wells = h(doc, 'div', { cls: 'dg-wells' });
-      R.status = h(doc, 'div', { cls: 'dg-status', attrs: { 'aria-label': 'Status' } });
+      R.status = h(doc, 'div', { cls: 'dg-status', attrs: { 'aria-label': tg('Status') } });
       R.note = h(doc, 'div', { cls: 'dg-note', attrs: { role: 'note', hidden: true } });       // the answer's notes (a list field exploded: totals count a row once per value)
       R.notices = noticeSlot(doc, v.noticeList || v.o.notices || []);        // facts about the whole grid ("partial data"): one status line, announced once each
       v.noticeList = R.notices.list();
       v.setNotices = (list) => setGridNotices(v, list);
       R.center = h(doc, 'div', { cls: 'dg-gridarea' }, [R.notices.el, R.note, v.body.scroller, R.status]);
       if (L === 'panel') {
-        R.side = h(doc, 'aside', { cls: 'dg-side', attrs: { 'aria-label': 'Pivot panes: Build and Fields' } }, [R.wells]);
-        R.card = h(doc, 'div', { cls: 'dg-card', attrs: { role: 'dialog', 'aria-label': 'Explain', hidden: true } });
+        R.side = h(doc, 'aside', { cls: 'dg-side', attrs: { 'aria-label': tg('Pivot panes: Build and Fields') } }, [R.wells]);
+        R.card = h(doc, 'div', { cls: 'dg-card', attrs: { role: 'dialog', 'aria-label': tg('Explain'), hidden: true } });
         R.center.insertBefore(R.toolbar, R.center.firstChild);
         R.main = h(doc, 'div', { cls: 'dg-main' + (v.ui.panesClosed ? ' dg-panes-closed' : '') }, [R.center, R.side, R.card]);
         root.append(R.main);
       } else if (L === 'terminal') {
         R.cmd = h(doc, 'div', { cls: 'dg-cmd' });
-        R.split = h(doc, 'section', { cls: 'dg-split', attrs: { tabindex: '0', 'aria-label': 'Explain' } });
-        R.fkeys = h(doc, 'div', { cls: 'dg-fkeys', attrs: { role: 'toolbar', 'aria-label': 'Function keys' } });
+        R.split = h(doc, 'section', { cls: 'dg-split', attrs: { tabindex: '0', 'aria-label': tg('Explain') } });
+        R.fkeys = h(doc, 'div', { cls: 'dg-fkeys', attrs: { role: 'toolbar', 'aria-label': tg('Function keys') } });
         R.main = h(doc, 'div', { cls: 'dg-main' }, [R.center]);
         root.append(R.cmd, R.wells, R.toolbar, R.main, R.split, R.fkeys);
         buildCommand(v);
       } else {
-        R.drawer = h(doc, 'aside', { cls: 'dg-drawer', attrs: { 'aria-label': 'Explain', hidden: true } });
+        R.drawer = h(doc, 'aside', { cls: 'dg-drawer', attrs: { 'aria-label': tg('Explain'), hidden: true } });
         R.main = h(doc, 'div', { cls: 'dg-main' }, [R.center, R.drawer]);
         root.append(R.toolbar, R.wells, R.main);
       }
@@ -3035,7 +3038,7 @@
     }
     function buildCommand(v) {
       const doc = v.doc, R = v.regions;
-      const input = R.cmdInput = h(doc, 'input', { cls: 'dg-cmd-in', attrs: { type: 'text', 'aria-label': 'Pivot command: ROWS fields BY fields VALUES fields FILTER fields', spellcheck: 'false' } });
+      const input = R.cmdInput = h(doc, 'input', { cls: 'dg-cmd-in', attrs: { type: 'text', 'aria-label': tg('Pivot command: ROWS fields BY fields VALUES fields FILTER fields'), spellcheck: 'false' } });
       const go = () => {
         const fields = v.model.columns.all().map((c) => ({ id: c.id, header: c.header }));
         const r = parseCommand(input.value, fields);
@@ -3046,7 +3049,7 @@
       };
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
       R.cmdMeta = h(doc, 'span', { cls: 'dg-cmd-meta' });
-      R.cmd.append(h(doc, 'span', { cls: 'dg-cmd-label', text: 'PIVOT' }), input, h(doc, 'button', { cls: 'dg-btn dg-go', text: 'GO', attrs: { type: 'button', 'aria-label': 'Run the command' }, on: { click: go } }), R.cmdMeta);
+      R.cmd.append(h(doc, 'span', { cls: 'dg-cmd-label', text: 'PIVOT' }), input, h(doc, 'button', { cls: 'dg-btn dg-go', text: 'GO', attrs: { type: 'button', 'aria-label': tg('Run the command') }, on: { click: go } }), R.cmdMeta);
     }
     function button(doc, act, text, o) {
       o = o || {};
@@ -3067,26 +3070,26 @@
       tb.append(h(doc, 'span', { cls: 'dg-sp' }));
       if (v.phone && piv) {
         const ms = v.measures(), sel = selectElement(doc, { options: ms, value: v.ui.phoneMeasure && ms.indexOf(v.ui.phoneMeasure) >= 0 ? v.ui.phoneMeasure : undefined,
-          label: 'Measure shown', search: false }, { class: 'dg-measure-pick' });                    // drishti-inputs' Select
+          label: tg('Measure shown'), search: false }, { class: 'dg-measure-pick' });                    // drishti-inputs' Select
         sel.component.on('change', (d) => v.switchMeasure(d.value));
         tb.append(sel);
       }
       if (v.phone) { tb.append(button(doc, 'toggle-fields', 'Fields', { expanded: v.ui.fieldsOpen })); }
       if (!piv) {
-        const q = h(doc, 'input', { cls: 'dg-quick', attrs: { type: 'search', placeholder: 'Filter rows', 'aria-label': 'Filter rows', value: m.rowModel.quickFilter || '' } });
+        const q = h(doc, 'input', { cls: 'dg-quick', attrs: { type: 'search', placeholder: tg('Filter rows'), 'aria-label': tg('Filter rows'), value: m.rowModel.quickFilter || '' } });
         q.addEventListener('input', () => m.setQuickFilter(q.value));
         tb.append(q);
         if (quickFocused) { q.focus(); }
         if (v.o.advancedFilter) { tb.append(button(doc, 'advanced-filter', 'Advanced ▾', { pressed: !!m.advanced, title: m.advanced ? m.advancedText() : 'Advanced filter' })); }
-        if (v.o.findInGrid) { tb.append(button(doc, 'find', 'Find', { title: 'Find in the grid (Ctrl+F)' })); }
+        if (v.o.findInGrid) { tb.append(button(doc, 'find', 'Find', { title: tg('Find in the grid (Ctrl+F)') })); }
       }
-      if (v.o.pivotToggle !== false) { tb.append(button(doc, 'toggle-pivot', 'Pivot', { pressed: piv, title: 'Pivot ⇄ flat (F5)' })); }
+      if (v.o.pivotToggle !== false) { tb.append(button(doc, 'toggle-pivot', 'Pivot', { pressed: piv, title: tg('Pivot ⇄ flat (F5)') })); }
       if (piv) {
         tb.append(button(doc, 'expand-all', 'Expand all'), button(doc, 'collapse-all', 'Collapse all'), button(doc, 'pin-totals', 'Pin totals', { pressed: v.ui.pinTotals }));
       }
       tb.append(button(doc, 'menu-format', 'Formatting ▾', { menu: true }), button(doc, 'menu-export', 'Export ▾', { menu: true }), button(doc, 'menu-view', 'View ▾', { menu: true }));
       const ribbonOff = v.o.ribbon === false && L !== 'terminal';             // the wells ribbon is kept behind Customize ›
-      if (ribbonOff && v.o.customize !== false) { tb.append(button(doc, 'customize', L === 'panel' ? 'Close the panes ›' : 'Customize ›', { title: 'The Fields and Build panes (\\)', expanded: L === 'panel' })); }
+      if (ribbonOff && v.o.customize !== false) { tb.append(button(doc, 'customize', L === 'panel' ? 'Close the panes ›' : 'Customize ›', { title: tg('The Fields and Build panes (\\)'), expanded: L === 'panel' })); }
       const how = L === 'panel' ? 'panel' : L === 'terminal' ? 'lane' : 'ribbon';
       if (v.o.chrome === false) { R.wells.textContent = ''; } else { v.wells.render(R.wells, how); }      // a bare grid draws no wells: none of their fields and wells in the host's page
       const hideWells = v.phone && !v.ui.fieldsOpen;
@@ -3163,7 +3166,7 @@
   })();
   /* ---- src/drishti_grid-view.js ---- */
   __m["src/drishti_grid-view.js"] = (function () {
-    var __i = __lib("drishti-kernel"), announce = __i.announce, need = __i.need, provided = __i.provided;
+    var __i = __lib("drishti-kernel"), announce = __i.announce, need = __i.need, provided = __i.provided, tg = __i.tg;
     var __i = __lib("drishti-grid-model"), GridModel = __i.GridModel, parseTsv = __i.parseTsv;
     var __i = __lib("drishti-grid-model"), LAYOUTS = __i.LAYOUTS, DENSITIES = __i.DENSITIES, themeStyle = __i.themeStyle;
     var GridBody = __m["src/drishti_grid-body.js"].GridBody;
@@ -3250,8 +3253,8 @@
         on('refused', (p) => this.say(p.words));
         on('pivotError', (p) => this.say('The pivot could not be computed: ' + (p.error && p.error.message ? p.error.message : p.error)));
         on('sortChanged', (p) => announce(p.sortModel.length ? 'Sorted by ' + p.sortModel.map((s) => this.headerOf(s.colId) + ' ' + (s.sort === 'asc' ? 'ascending' : 'descending')).join(', ') : 'Sort cleared'));
-        on('filterChanged', () => announce('Filter changed: ' + m.rowCount() + ' rows'));
-        on('pivotChanged', (p) => { announce('Pivot: ' + p.rows + ' rows'); this.flash.reset(); });
+        on('filterChanged', () => announce(tg('Filter changed: ') + m.rowCount() + ' rows'));
+        on('pivotChanged', (p) => { announce(tg('Pivot: ') + p.rows + ' rows'); this.flash.reset(); });
         this.body.scroller.addEventListener('keydown', (e) => onKey(this, e));
         this.body.scroller.addEventListener('paste', (e) => {
           if (e.target.closest && e.target.closest('.dg-editor')) { return; }
@@ -3329,7 +3332,7 @@
           renderExplainArea(this);
           const ctx = this.model.cellContext(r, c);
           this.emitView('explainShown', { context: ctx, result: res });
-          announce('Explain: ' + (res && res.title ? res.title + ' ' + (res.value || '') : (ctx ? ctx.header + ' ' + ctx.text : '')));
+          announce(tg('Explain: ') + (res && res.title ? res.title + ' ' + (res.value || '') : (ctx ? ctx.header + ' ' + ctx.text : '')));
           return res;
         }, (err) => { if (this.ex === ex) { ex.loading = false; ex.error = err; renderExplainArea(this); } return null; });
       }
@@ -3472,7 +3475,7 @@
   })();
   /* ---- src/drishti_grid-rules.js ---- */
   __m["src/drishti_grid-rules.js"] = (function () {
-    var __i = __lib("drishti-kernel"), openDialog = __i.openDialog, closeDialog = __i.closeDialog;
+    var __i = __lib("drishti-kernel"), openDialog = __i.openDialog, closeDialog = __i.closeDialog, tg = __i.tg;
     var Form = __lib("drishti-inputs-forms").Form;
     var CF_TYPES = __m["src/drishti_grid-ui.js"].CF_TYPES;
     const OPS = { gt: 'is more than', ge: 'is at least', lt: 'is less than', le: 'is at most', eq: 'equals', between: 'is between' };
@@ -3497,19 +3500,19 @@
       return out;
     }
     function ruleFormSchema(columns) {
-      return { type: 'object', title: 'Conditional format', required: ['column', 'type'], properties: {
-        column: { type: 'string', title: 'Column', enum: columns.map((c) => c.id), enumLabels: columns.map((c) => c.header || c.id) },
-        type: { type: 'string', title: 'Kind', enum: CF_TYPES.slice(), enumLabels: ['Colour scale', 'Data bars', 'Compare with a figure', 'Top share of the range'], default: 'threshold' },
-        op: { type: 'string', title: 'Comparison', enum: Object.keys(OPS), enumLabels: Object.keys(OPS).map((k) => OPS[k]), default: 'gt', when: { field: 'type', equals: 'threshold' } },
-        value: { type: 'number', title: 'Figure', when: { field: 'type', equals: 'threshold' } },
+      return { type: 'object', title: tg('Conditional format'), required: ['column', 'type'], properties: {
+        column: { type: 'string', title: tg('Column'), enum: columns.map((c) => c.id), enumLabels: columns.map((c) => c.header || c.id) },
+        type: { type: 'string', title: tg('Kind'), enum: CF_TYPES.slice(), enumLabels: ['Colour scale', 'Data bars', 'Compare with a figure', 'Top share of the range'], default: 'threshold' },
+        op: { type: 'string', title: tg('Comparison'), enum: Object.keys(OPS), enumLabels: Object.keys(OPS).map((k) => OPS[k]), default: 'gt', when: { field: 'type', equals: 'threshold' } },
+        value: { type: 'number', title: tg('Figure'), when: { field: 'type', equals: 'threshold' } },
         value2: { type: 'number', title: 'and', when: { field: 'op', equals: 'between' } },
-        percent: { type: 'number', title: 'Top percent', default: 10, when: { field: 'type', equals: 'top' } },
-        tone: { type: 'string', title: 'Tone', enum: TONES.slice(), enumLabels: ['Bad (red)', 'Warning (amber)', 'Good (green)'], default: 'bad' } } };
+        percent: { type: 'number', title: tg('Top percent'), default: 10, when: { field: 'type', equals: 'top' } },
+        tone: { type: 'string', title: tg('Tone'), enum: TONES.slice(), enumLabels: ['Bad (red)', 'Warning (amber)', 'Good (green)'], default: 'bad' } } };
     }
     function openRuleBuilder(grid, o) {
       const doc = grid.doc, dlg = doc.createElement('dialog');
       dlg.className = 'dg-rule-builder';
-      dlg.setAttribute('aria-label', 'Conditional format');
+      dlg.setAttribute('aria-label', tg('Conditional format'));
       doc.body.appendChild(dlg);
       const cols = grid.model.shownColumns().filter((c) => c.type === 'number');
       const form = new Form(dlg, { schema: ruleFormSchema(cols), submitLabel: 'Add rule', doneText: '', onSubmit: (v) => {

@@ -19,6 +19,7 @@
      lockPosition: true  it stays where it is (not moved, not pinned or unpinned, nothing dropped across it)
      lockPinned: true    its pin (left, right, none) stays; it may still be moved inside its pane */
 
+import { tg } from '../../drishti-kernel/src/drishti_index.js';
 /** @private */
 const pinOf = (c) => c.pinned || null;
 
@@ -28,7 +29,7 @@ const pinOf = (c) => c.pinned || null;
  * @returns {{ok: boolean, why: ?string}}
  */
 export function canPick(col) {
-  if (!col) { return { ok: false, why: 'no such column' }; }
+  if (!col) { return { ok: false, why: tg('no such column') }; }
   if (col.movable === false) { return { ok: false, why: (col.header || col.id) + ' cannot be moved' }; }
   if (col.lockPosition) { return { ok: false, why: (col.header || col.id) + ' stays where it is' }; }
   return { ok: true, why: null };

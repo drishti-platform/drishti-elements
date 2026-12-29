@@ -22,7 +22,7 @@
    source) and Pivot ›, which hands the same kind, filters, grouping and numbers to the Pivot, refreshing live when the kind is live.
    The page supplies two things and nothing else: api (httpLiveApi, or any object with rows, row, edit, window, history and mine) and channel
    (any object with subscribe(handlers) that answers an unsubscribe function; the console's Drishti.Channel keyed live:<id> is one). */
-import { h, announce, url as drishtiUrl } from '../../drishti-kernel/src/drishti_index.js';
+import { h, announce, url as drishtiUrl, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { formatCount } from '../../drishti-values/src/drishti_index.js';
 import { selectElement } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Grid } from '../../drishti-grid-view/src/drishti_index.js';
@@ -100,16 +100,16 @@ export class LiveSetGrid {
     this.host.setAttribute('data-live-set', spec.id);
     this.status = h(d, 'span', { cls: 'dg-live-chip', attrs: { role: 'status', 'aria-live': 'polite' }, data: { state: this.state } });
     this.newRows = 0;
-    this.newBtn = this.static ? null : h(d, 'button', { cls: 'dg-live-btn dg-live-new', text: '0 new', data: { act: 'new' },
-      attrs: { type: 'button', hidden: true, title: 'Rows that arrived outside this page: go to the newest' }, on: { click: () => this.toNew() } });
-    this.pauseBtn = this.static ? null : h(d, 'button', { cls: 'dg-live-btn', text: 'Pause', data: { act: 'pause' }, attrs: { type: 'button' }, on: { click: () => this.pause(!this.paused) } });
-    this.pivotBtn = this.static ? null : h(d, 'button', { cls: 'dg-live-btn', text: 'Pivot ›', data: { act: 'pivot' }, attrs: { type: 'button', title: 'The same rows, filters and grouping in the Pivot' }, on: { click: () => this.toPivot() } });
-    this.chartBtn = this.o.onChart ? h(d, 'button', { cls: 'dg-live-btn', text: 'Chart', data: { act: 'chart' }, attrs: { type: 'button', title: 'Chart these rows' },
+    this.newBtn = this.static ? null : h(d, 'button', { cls: 'dg-live-btn dg-live-new', text: tg('0 new'), data: { act: 'new' },
+      attrs: { type: 'button', hidden: true, title: tg('Rows that arrived outside this page: go to the newest') }, on: { click: () => this.toNew() } });
+    this.pauseBtn = this.static ? null : h(d, 'button', { cls: 'dg-live-btn', text: tg('Pause'), data: { act: 'pause' }, attrs: { type: 'button' }, on: { click: () => this.pause(!this.paused) } });
+    this.pivotBtn = this.static ? null : h(d, 'button', { cls: 'dg-live-btn', text: tg('Pivot ›'), data: { act: 'pivot' }, attrs: { type: 'button', title: tg('The same rows, filters and grouping in the Pivot') }, on: { click: () => this.toPivot() } });
+    this.chartBtn = this.o.onChart ? h(d, 'button', { cls: 'dg-live-btn', text: tg('Chart'), data: { act: 'chart' }, attrs: { type: 'button', title: tg('Chart these rows') },
       on: { click: () => this.o.onChart({ title: spec.title || spec.id, columns: spec.columns || [], rows: Array.from(this.rows.byId.values()) }) } }) : null;
-    this.trayBtn = spec.tray ? h(d, 'button', { cls: 'dg-live-btn', text: 'My changes (0)', data: { act: 'tray' }, attrs: { type: 'button', 'aria-expanded': 'false' }, on: { click: () => this.toggleTray() } }) : null;
+    this.trayBtn = spec.tray ? h(d, 'button', { cls: 'dg-live-btn', text: tg('My changes (0)'), data: { act: 'tray' }, attrs: { type: 'button', 'aria-expanded': 'false' }, on: { click: () => this.toggleTray() } }) : null;
     const groupable = (spec.columns || []).filter((c) => c.type !== 'number' && c.type !== 'amount' && c.type !== 'list' && c.type !== 'datetime');
-    this.groupSel = selectElement(d, { options: [{ value: '', label: 'No grouping' }].concat(groupable.map((c) => ({ value: c.field, label: c.label || c.field }))), value: (spec.groupBy || [])[0] || '',
-      label: 'Group by', search: false }, { class: 'dg-live-group' });
+    this.groupSel = selectElement(d, { options: [{ value: '', label: tg('No grouping') }].concat(groupable.map((c) => ({ value: c.field, label: c.label || c.field }))), value: (spec.groupBy || [])[0] || '',
+      label: tg('Group by'), search: false }, { class: 'dg-live-group' });
     this.groupSel.component.on('change', (e) => this.group(e.value));
     // the controls of the set (the one count, grouping, Chart, Pause, Pivot ›, the tray) are drawn in the grid's own toolbar once the grid exists (one toolbar);
     // until the snapshot has arrived they wait in a bar of their own
@@ -117,8 +117,8 @@ export class LiveSetGrid {
     this.bar = h(d, 'div', { cls: 'dg-live-bar', attrs: { role: 'toolbar', 'aria-label': (spec.title || spec.id) + ' controls' } },
       [h(d, 'strong', { cls: 'dg-live-title', text: spec.title || spec.id }), h(d, 'span', { cls: 'dg-sp' })].concat(this.items));
     this.gridHost = h(d, 'div', { cls: 'dg-live-grid' });
-    this.panelHost = h(d, 'aside', { cls: 'dg-live-panel', attrs: { hidden: true, 'aria-label': 'Record' } });
-    this.trayHost = h(d, 'section', { cls: 'dg-live-tray', attrs: { hidden: true, 'aria-label': 'My pending changes' }, data: { tray: 'true' } });
+    this.panelHost = h(d, 'aside', { cls: 'dg-live-panel', attrs: { hidden: true, 'aria-label': tg('Record') } });
+    this.trayHost = h(d, 'section', { cls: 'dg-live-tray', attrs: { hidden: true, 'aria-label': tg('My pending changes') }, data: { tray: 'true' } });
     // a source system switched off: the page says what it leaves out ("excludes ENDUR (switched off)")
     this.banner = spec.banner ? h(d, 'div', { cls: 'dg-live-banner', attrs: { role: 'status' }, data: { excludes: (spec.excludes || []).join(',') }, text: spec.banner }) : null;
     this.host.append(...[this.bar, this.banner, h(d, 'div', { cls: 'dg-live-split' }, [this.gridHost, this.panelHost]), this.trayHost].filter(Boolean));
@@ -259,9 +259,9 @@ export class LiveSetGrid {
    */
   pause(on) {
     this.paused = !!on;
-    this.pauseBtn.textContent = on ? 'Resume' : 'Pause';
+    this.pauseBtn.textContent = on ? tg('Resume') : tg('Pause');
     this.pauseBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (on) { this.setState('paused'); announce('Live updates paused'); } else { this.resync(); announce('Live updates resumed'); }
+    if (on) { this.setState('paused'); announce(tg('Live updates paused')); } else { this.resync(); announce(tg('Live updates resumed')); }
   }
 
   // ---- the page window ------------------------------------------------------------------------------------------------------------------------
@@ -444,9 +444,9 @@ export class LiveSetGrid {
   /** @private the tray's rows */
   drawTray() {
     const d = this.doc;
-    this.trayBtn.textContent = 'My changes (' + this.pending.length + ')';
+    this.trayBtn.textContent = tg('My changes (') + this.pending.length + ')';
     this.trayHost.textContent = '';
-    if (!this.pending.length) { this.trayHost.append(h(d, 'p', { cls: 'dg-live-note', text: 'Nothing of yours is waiting.' })); return; }
+    if (!this.pending.length) { this.trayHost.append(h(d, 'p', { cls: 'dg-live-note', text: tg('Nothing of yours is waiting.') })); return; }
     this.pending.forEach((c) => this.trayHost.append(h(d, 'p', { cls: 'dg-live-hrow', data: { change: c.id, state: c.state } }, [
       h(d, 'button', { cls: 'dg-live-link', text: c.entity, attrs: { type: 'button' }, on: { click: () => { const r = this.rows.byId.get(String(c.entity)); if (r) { this.open(r); } } } }),
       ' · ', itemsText(c), h(d, 'span', { cls: 'dg-live-state', text: ' (' + stateWords(c.state, c.needed) + ')' })])));

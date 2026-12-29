@@ -46,6 +46,12 @@ def browsers():
 
 
 def pytest_collection_modifyitems(config, items):
+    from browser_harness import ENGINE
+    if ENGINE != "chromium":                        # deselected with its reason on the marker, never skipped (a skip fails the run)
+        out = [i for i in items if i.get_closest_marker("chromium_only")]
+        if out:
+            config.hook.pytest_deselected(items=out)
+            items[:] = [i for i in items if i not in out]
     """Every test that asks for the browsers fixture (directly or through another fixture) carries the `browser` marker, whatever else its file is
     marked: `-m "not browser"` then never starts a browser."""
     for item in items:

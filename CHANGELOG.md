@@ -21,7 +21,9 @@ Each release lists what changed, by library. One version for every library: the 
 
 - **Every library says its fixed labels in the page's language.** Buttons, headings, hints, announcements and accessible names go through the
   words hook (`tx` in the kernel); with no language set they read as before. The new lazy library `drishti-locale-hi` is a complete Hindi
-  sample for the libraries and the grid's word table. A grid label that is not in the grid's word table is still English.
+  sample for the libraries and the grid's word table. The Hindi words are machine-prepared, not reviewed by a native
+  speaker. The grid's fixed labels are all in its word table; sentences it composes from values (counts, sort and filter announcements,
+  some error messages) are still English.
 - **Stylesheets write logical sides.** Margins, padding, borders, corner radii, insets and text alignment follow the page's direction, so
   inputs, forms, dialogs, drawers and menus mirror under `dir="rtl"`. Resize handles, drag surfaces and the designer's graph canvas stay
   where the pointer expects them.

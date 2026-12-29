@@ -442,3 +442,6 @@ th[aria-sort="ascending"] .dv-sort::after { content: " ▲"; } th[aria-sort="des
 .dv-help { font-size: var(--d-fs-11); color: var(--d-muted); text-decoration: none; border: 1px solid var(--d-border); border-radius: 50%; width: 1.6em; height: 1.6em; display: inline-flex; align-items: center; justify-content: center; }
 .dv-help:hover, .dv-help:focus-visible { color: var(--d-ink); }
 @media print { .dv-help { display: none; } }
+
+/* the bookmarks star, drawn by this library: at least 24 px each way whatever the engine's font metrics (WCAG 2.5.8) */
+.dv-titlebar [aria-haspopup="menu"] { min-width: 24px; min-height: 24px; }

@@ -45,7 +45,7 @@ export {
   loadScript, loadStyle, providerLibraries
 } from './drishti_loader.js';
 export { provide, provided, need, providers } from './drishti_registry.js';
-export { defineWords, language, setLanguage, tx, words } from './drishti_words.js';
+export { defineWords, language, setLanguage, tg, tx, words } from './drishti_words.js';
 export { SVG_NS, LINE_STYLES, LINE_ENDS, asList, asText, isFiniteNumber, asOption, ulid } from './drishti_shared.js';
 
 /**

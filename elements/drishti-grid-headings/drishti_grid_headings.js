@@ -37,9 +37,10 @@
   var __m = {};
   /* ---- src/drishti_plan.js ---- */
   __m["src/drishti_plan.js"] = (function () {
+    var tg = __lib("drishti-kernel").tg;
     const pinOf = (c) => c.pinned || null;
     function canPick(col) {
-      if (!col) { return { ok: false, why: 'no such column' }; }
+      if (!col) { return { ok: false, why: tg('no such column') }; }
       if (col.movable === false) { return { ok: false, why: (col.header || col.id) + ' cannot be moved' }; }
       if (col.lockPosition) { return { ok: false, why: (col.header || col.id) + ' stays where it is' }; }
       return { ok: true, why: null };
@@ -88,7 +89,7 @@
   })();
   /* ---- src/drishti_headings-ui.js ---- */
   __m["src/drishti_headings-ui.js"] = (function () {
-    var buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), buttonEl = __i.buttonEl, tg = __i.tg;
     var __i = __m["src/drishti_plan.js"], planMove = __i.planMove, applyPlan = __i.applyPlan, stepTarget = __i.stepTarget, canPick = __i.canPick;
     function layer(el, st) { Object.keys(st).forEach((k) => { el.style.setProperty(k, st[k]); }); }
     function groupsOf(m) {
@@ -97,11 +98,11 @@
     }
     function canGroup(m, id) {
       const c = m.columns.get(id);
-      if (!c) { return { ok: false, why: 'no column ' + id }; }
-      if (m.pivotMode) { return { ok: false, why: 'A pivot groups by its Rows well' }; }
-      if (c.restricted) { return { ok: false, why: 'Cannot group by ' + (c.header || c.id) + ': it is restricted for you' }; }
+      if (!c) { return { ok: false, why: tg('no column ') + id }; }
+      if (m.pivotMode) { return { ok: false, why: tg('A pivot groups by its Rows well') }; }
+      if (c.restricted) { return { ok: false, why: tg('Cannot group by ') + (c.header || c.id) + ': it is restricted for you' }; }
       if (!c.enableRowGroup) { return { ok: false, why: (c.header || c.id) + ' cannot group rows' }; }
-      if (groupsOf(m).indexOf(id) >= 0) { return { ok: false, why: 'Rows are already grouped by ' + (c.header || c.id) }; }
+      if (groupsOf(m).indexOf(id) >= 0) { return { ok: false, why: tg('Rows are already grouped by ') + (c.header || c.id) }; }
       return { ok: true, why: null };
     }
     function groupWell(view) {
@@ -109,17 +110,17 @@
       const el = doc.createElement('div');
       el.className = 'dg-groupwell';
       el.setAttribute('role', 'group');
-      el.setAttribute('aria-label', 'Row groups: drag a heading here to group the rows by it');
+      el.setAttribute('aria-label', tg('Row groups: drag a heading here to group the rows by it'));
       const draw = () => {
         el.textContent = '';
         const list = groupsOf(m);
-        if (!list.length) { const t = doc.createElement('span'); t.className = 'dg-gw-hint'; t.textContent = 'Drag a heading here to group the rows'; el.appendChild(t); return; }
+        if (!list.length) { const t = doc.createElement('span'); t.className = 'dg-gw-hint'; t.textContent = tg('Drag a heading here to group the rows'); el.appendChild(t); return; }
         list.forEach((id, i) => {
           const c = m.columns.get(id), chip = doc.createElement('span');
           chip.className = 'drishti-chip dg-gw-chip';
           chip.setAttribute('data-col', id);
           const t = doc.createElement('span'); t.textContent = (i ? '› ' : '') + (c ? c.header : id);
-          const b = buttonEl(doc, { cls: 'dg-gw-x', text: '×', attrs: { type: 'button', 'aria-label': 'Stop grouping by ' + (c ? c.header : id) },
+          const b = buttonEl(doc, { cls: 'dg-gw-x', text: '×', attrs: { type: 'button', 'aria-label': tg('Stop grouping by ') + (c ? c.header : id) },
             on: { click: () => { m.setRowGroups(list.filter((x) => x !== id)); view.say('Rows no longer grouped by ' + (c ? c.header : id)); } } });
           chip.append(t, b);
           el.appendChild(chip);

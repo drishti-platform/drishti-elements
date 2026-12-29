@@ -19,6 +19,7 @@
    instead; Show value as (only the forms the server computes); another value of the same field; moves and removal. A field's ▾ in Rows,
    Columns or Filters: its members, its order and top N, moves. The value filter menu. Nothing is computed here: the wells change and the
    server answers. */
+import { tg } from '../../drishti-kernel/src/drishti_index.js';
 import { FUNC_ARGS, funcLabel } from '../../drishti-grid-model/src/drishti_index.js';
 import { parseCondition } from './drishti_grid-ui.js';
 
@@ -41,19 +42,19 @@ export function chipMenu(wv, chip) {
     const out = [];
     if (well === 'filters') {
       const f = w.state.filters[index].filter, ex = new Set(f && f.excluded ? f.excluded.map(String) : []);
-      out.push({ heading: 'Show ' + c.header });
+      out.push({ heading: tg('Show ') + c.header });
       v.membersOf(field).slice(0, 200).forEach((mm) => out.push({ id: 'member:' + mm.text, label: mm.text + (mm.count !== undefined ? '  (' + mm.count + ')' : ''), checked: !ex.has(mm.text), keep: true }));
       out.push({ id: 'members-all', label: 'Select all' }, { id: 'members-none', label: 'Clear all' }, { sep: true });
     }
     if ((well === 'rows' || well === 'columns') && v.model.pivotMode) {
       const s = (v.model.pivotExtra.sort || {})[c.field], first = w.toView().values[0];
-      out.push({ heading: 'Order of ' + c.header }, { id: 'order-label', label: 'By name', checked: !s || s.by === 'label' });
-      if (first) { out.push({ id: 'order-measure', label: 'By ' + first.as + ', largest first', checked: !!s && s.by === first.as }, { id: 'top-5', label: 'Top 5 by ' + first.as + ' (the rest in Others)', checked: !!(v.model.pivotExtra.top || {})[c.field] }); }
+      out.push({ heading: tg('Order of ') + c.header }, { id: 'order-label', label: 'By name', checked: !s || s.by === 'label' });
+      if (first) { out.push({ id: 'order-measure', label: 'By ' + first.as + ', largest first', checked: !!s && s.by === first.as }, { id: 'top-5', label: tg('Top 5 by ') + first.as + ' (the rest in Others)', checked: !!(v.model.pivotExtra.top || {})[c.field] }); }
       out.push({ sep: true });
     }
-    if (!well) { ['rows', 'columns', 'values', 'filters'].forEach((t) => out.push({ id: 'to:' + t, label: 'Add to ' + NAMES[t], disabled: !w.canDrop(field, t).ok, why: w.canDrop(field, t).why })); }
+    if (!well) { ['rows', 'columns', 'values', 'filters'].forEach((t) => out.push({ id: 'to:' + t, label: tg('Add to ') + NAMES[t], disabled: !w.canDrop(field, t).ok, why: w.canDrop(field, t).why })); }
     else {
-      ['rows', 'columns', 'values', 'filters'].filter((t) => t !== well).forEach((t) => out.push({ id: 'to:' + t, label: 'Move to ' + NAMES[t], disabled: !w.canDrop(field, t).ok, why: w.canDrop(field, t).why }));
+      ['rows', 'columns', 'values', 'filters'].filter((t) => t !== well).forEach((t) => out.push({ id: 'to:' + t, label: tg('Move to ') + NAMES[t], disabled: !w.canDrop(field, t).ok, why: w.canDrop(field, t).why }));
       out.push({ id: 'left', label: 'Move left', key: 'Ctrl+←', disabled: index === 0 }, { id: 'right', label: 'Move right', key: 'Ctrl+→' }, { sep: true }, { id: 'remove', label: 'Remove', key: 'Delete', icon: '×' });
     }
     return out;
@@ -79,7 +80,7 @@ export function valueMenu(wv, anchor, index) {
       const opts = wv.opts = v.o.valueOptions ? v.o.valueOptions(c, cur) || {} : {};
       (opts.items || []).forEach((it) => out.push(it.id ? Object.assign({}, it, { id: 'opt:' + it.id }) : it));
     } else {
-      out.push({ heading: 'Summarize ' + header + ' by' });
+      out.push({ heading: tg('Summarize ') + header + ' by' });
       w.funcsFor(cur.colId).forEach((f) => {
         const on = cur.aggFunc === f.name;
         const label = on && cur.args && cur.args.length ? funcLabel(f.name).replace('…', '') + ' (' + (FUNC_ARGS[f.name].kind === 'field' ? 'by ' + wv.header(String(cur.args[0])) : cur.args.join(', ')) + ')' : f.label;
@@ -102,7 +103,7 @@ export function valueMenu(wv, anchor, index) {
       });
     }
     out.push({ sep: true });
-    if (!perCell(c)) { out.push({ id: 'again', label: 'Add another value of ' + header }); }
+    if (!perCell(c)) { out.push({ id: 'again', label: tg('Add another value of ') + header }); }
     out.push({ id: 'left', label: 'Move left', key: 'Ctrl+←', disabled: index === 0 }, { id: 'right', label: 'Move right', key: 'Ctrl+→' }, { id: 'remove', label: 'Remove', key: 'Delete', icon: '×' });
     return out;
   };
@@ -227,8 +228,8 @@ export function valueFilterMenu(wv, index, anchor) {
   const save = (f) => { if (index >= 0) { list[index] = f; } else { list.push(f); } v.setValueFilters(list); };
   const items = () => {
     const med = v.levelFigures(cur.dim, cur.by);
-    const out = [{ heading: 'Value filter on ' + wv.header(cur.dim) }];
-    dims.forEach((d) => out.push({ id: 'dim:' + d, label: 'Level: ' + wv.header(d), checked: cur.dim === d, keep: true }));
+    const out = [{ heading: tg('Value filter on ') + wv.header(cur.dim) }];
+    dims.forEach((d) => out.push({ id: 'dim:' + d, label: tg('Level: ') + wv.header(d), checked: cur.dim === d, keep: true }));
     out.push({ sep: true }, { heading: 'Measure' });
     measures.forEach((m) => out.push({ id: 'by:' + m, label: m, checked: cur.by === m, keep: true }));
     out.push({ sep: true }, { heading: 'Condition' }, { id: 'c:gt:0', label: cur.by + ' > 0' }, { id: 'c:lt:0', label: cur.by + ' < 0' });

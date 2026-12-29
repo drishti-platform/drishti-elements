@@ -37,15 +37,15 @@
   var __m = {};
   /* ---- src/drishti_tools-find.js ---- */
   __m["src/drishti_tools-find.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, tg = __i.tg;
     function attachFind(v) {
       const doc = v.doc, m = v.model, sc = v.body.scroller;
-      const input = h(doc, 'input', { cls: 'dg-find-in', attrs: { type: 'search', 'aria-label': 'Find in the grid', placeholder: 'Find', autocomplete: 'off' } });
+      const input = h(doc, 'input', { cls: 'dg-find-in', attrs: { type: 'search', 'aria-label': tg('Find in the grid'), placeholder: tg('Find'), autocomplete: 'off' } });
       const count = h(doc, 'span', { cls: 'dg-find-count', attrs: { role: 'status' } });
-      const prev = buttonEl(doc, { cls: 'dg-btn', text: '↑', attrs: { type: 'button', 'aria-label': 'Previous match' } });
-      const next = buttonEl(doc, { cls: 'dg-btn', text: '↓', attrs: { type: 'button', 'aria-label': 'Next match' } });
-      const shut = buttonEl(doc, { cls: 'dg-btn', text: '×', attrs: { type: 'button', 'aria-label': 'Close find' } });
-      const bar = h(doc, 'div', { cls: 'dg-find', attrs: { role: 'search', 'aria-label': 'Find in the grid' } }, [input, prev, next, count, shut]);
+      const prev = buttonEl(doc, { cls: 'dg-btn', text: '↑', attrs: { type: 'button', 'aria-label': tg('Previous match') } });
+      const next = buttonEl(doc, { cls: 'dg-btn', text: '↓', attrs: { type: 'button', 'aria-label': tg('Next match') } });
+      const shut = buttonEl(doc, { cls: 'dg-btn', text: '×', attrs: { type: 'button', 'aria-label': tg('Close find') } });
+      const bar = h(doc, 'div', { cls: 'dg-find', attrs: { role: 'search', 'aria-label': tg('Find in the grid') } }, [input, prev, next, count, shut]);
       bar.hidden = true;
       v.host.appendChild(bar);
       let found = [], at = -1;
@@ -88,7 +88,7 @@
   })();
   /* ---- src/drishti_tools-batch.js ---- */
   __m["src/drishti_tools-batch.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, tg = __i.tg;
     function batchWords(cells, rows) {
       if (!cells) { return ''; }
       return cells + (cells === 1 ? ' unsaved change' : ' unsaved changes') + ' in ' + rows + (rows === 1 ? ' row' : ' rows');
@@ -96,10 +96,10 @@
     function attachBatch(v) {
       const doc = v.doc, m = v.model, ed = m.editing;
       const words = h(doc, 'span', { cls: 'dg-batch-words', attrs: { role: 'status' } });
-      const save = buttonEl(doc, { cls: 'dg-btn dg-batch-save', text: 'Save changes', attrs: { type: 'button' } });
-      const drop = buttonEl(doc, { cls: 'dg-btn dg-batch-discard', text: 'Discard', attrs: { type: 'button' } });
-      const list = h(doc, 'ul', { cls: 'dg-batch-problems', attrs: { 'aria-label': 'What stops the save' } });
-      const bar = h(doc, 'div', { cls: 'dg-batch', attrs: { role: 'region', 'aria-label': 'Unsaved changes' } }, [h(doc, 'div', { cls: 'dg-batch-row' }, [words, save, drop]), list]);
+      const save = buttonEl(doc, { cls: 'dg-btn dg-batch-save', text: tg('Save changes'), attrs: { type: 'button' } });
+      const drop = buttonEl(doc, { cls: 'dg-btn dg-batch-discard', text: tg('Discard'), attrs: { type: 'button' } });
+      const list = h(doc, 'ul', { cls: 'dg-batch-problems', attrs: { 'aria-label': tg('What stops the save') } });
+      const bar = h(doc, 'div', { cls: 'dg-batch', attrs: { role: 'region', 'aria-label': tg('Unsaved changes') } }, [h(doc, 'div', { cls: 'dg-batch-row' }, [words, save, drop]), list]);
       bar.hidden = true;
       v.host.appendChild(bar);
       const label = (p) => (p.field || p.colId) + ' of ' + p.rowId + ': ' + p.message;
@@ -132,7 +132,7 @@
   })();
   /* ---- src/drishti_tools-setfilter.js ---- */
   __m["src/drishti_tools-setfilter.js"] = (function () {
-    var h = __lib("drishti-kernel").h;
+    var __i = __lib("drishti-kernel"), h = __i.h, tg = __i.tg;
     const ROW = 24, VIEW = 9;                                                       // a row's height, the rows in view
     const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     function keptBy(f, members) {
@@ -153,14 +153,14 @@
       let members = [], shown = [], kept = new Set(), top = 0, active = 0, built = null;
       const q = { text: '' };
       const make = () => {
-        const search = h(doc, 'input', { cls: 'dg-sf-search', attrs: { type: 'search', placeholder: 'Search…', 'aria-label': 'Search ' + col.header, autocomplete: 'off' } });
+        const search = h(doc, 'input', { cls: 'dg-sf-search', attrs: { type: 'search', placeholder: tg('Search…'), 'aria-label': tg('Search ') + col.header, autocomplete: 'off' } });
         const all = h(doc, 'input', { cls: 'dg-sf-all', attrs: { type: 'checkbox', id: 'dg-sf-all-' + col.id } });
-        const allLabel = h(doc, 'label', { cls: 'dg-sf-allrow', attrs: { for: 'dg-sf-all-' + col.id } }, [all, h(doc, 'span', { cls: 'dg-sf-alltext', text: '(Select all)' })]);
+        const allLabel = h(doc, 'label', { cls: 'dg-sf-allrow', attrs: { for: 'dg-sf-all-' + col.id } }, [all, h(doc, 'span', { cls: 'dg-sf-alltext', text: tg('(Select all)') })]);
         const spacer = h(doc, 'div', { cls: 'dg-sf-spacer' });
         const rows = h(doc, 'div', { cls: 'dg-sf-rows' });
         const list = h(doc, 'div', { cls: 'dg-sf-list', attrs: { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': col.header + ' members', tabindex: '0' } }, [spacer, rows]);
         const note = h(doc, 'div', { cls: 'dg-sf-note', attrs: { role: 'status' } });
-        const root = h(doc, 'div', { cls: 'dg-sf', attrs: { role: 'group', 'aria-label': 'Filter ' + col.header } }, [search, allLabel, list, note]);
+        const root = h(doc, 'div', { cls: 'dg-sf', attrs: { role: 'group', 'aria-label': tg('Filter ') + col.header } }, [search, allLabel, list, note]);
         const apply = () => {
           const fm = Object.assign({}, m.filterModel), f = setFilterOf(kept, members);
           if (f) { fm[col.id] = f; } else { delete fm[col.id]; }
@@ -182,7 +182,7 @@
           const n = shown.filter((x) => kept.has(x.text)).length;
           all.checked = shown.length > 0 && n === shown.length;
           all.indeterminate = n > 0 && n < shown.length;
-          allLabel.querySelector('.dg-sf-alltext').textContent = q.text ? '(Select all results)' : '(Select all)';
+          allLabel.querySelector('.dg-sf-alltext').textContent = q.text ? tg('(Select all results)') : tg('(Select all)');
           note.textContent = kept.size + ' of ' + members.length + ' selected' + (q.text ? ', ' + shown.length + ' shown' : '');
         };
         const refilter = () => {
@@ -223,7 +223,7 @@
         if (now !== members && (now.length !== members.length || !members.length)) { built.set(now); }
         return built.root;
       };
-      const menu = v.menu.open([{ heading: 'Show ' + col.header }, { panel: panel }], { anchor: anchor, label: 'Filter ' + col.header, theme: v.host, run: () => {} });
+      const menu = v.menu.open([{ heading: tg('Show ') + col.header }, { panel: panel }], { anchor: anchor, label: tg('Filter ') + col.header, theme: v.host, run: () => {} });
       if (built) { built.search.focus(); }
       return menu;
     }
@@ -384,7 +384,7 @@
   })();
   /* ---- src/drishti_tools-advanced.js ---- */
   __m["src/drishti_tools-advanced.js"] = (function () {
-    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, openDialog = __i.openDialog;
+    var __i = __lib("drishti-kernel"), h = __i.h, buttonEl = __i.buttonEl, openDialog = __i.openDialog, tg = __i.tg;
     var __i = __lib("drishti-grid-model"), parseAdvanced = __i.parseAdvanced, formatAdvanced = __i.formatAdvanced;
     const NUM_OPS = [['equals', '='], ['notEquals', '!='], ['gt', '>'], ['gte', '>='], ['lt', '<'], ['lte', '<='], ['between', 'between'], ['in', 'in'], ['notIn', 'not in'], ['blank', 'is blank'], ['notBlank', 'is not blank']];
     const TXT_OPS = [['equals', '='], ['notEquals', '!='], ['contains', 'contains'], ['notContains', 'not contains'], ['startsWith', 'starts with'], ['endsWith', 'ends with'], ['in', 'in'], ['notIn', 'not in'], ['blank', 'is blank'], ['notBlank', 'is not blank']];
@@ -411,10 +411,10 @@
     function openAdvancedFilter(v) {
       const m = v.model, doc = v.doc, cols = m.columns.all().filter((c) => !c.system && !c.hidden);
       let draft = toDraft(m.getAdvancedFilter());
-      const text = h(doc, 'textarea', { cls: 'dg-adv-text', attrs: { rows: '3', spellcheck: 'false', 'aria-label': 'The filter as text', placeholder: "Desk = 'RATES' AND (Qty > 5 OR Qty < -5)" } });
+      const text = h(doc, 'textarea', { cls: 'dg-adv-text', attrs: { rows: '3', spellcheck: 'false', 'aria-label': tg('The filter as text'), placeholder: "Desk = 'RATES' AND (Qty > 5 OR Qty < -5)" } });
       const err = h(doc, 'div', { cls: 'dg-adv-error', attrs: { role: 'alert' } });
       const body = h(doc, 'div', { cls: 'dg-adv-body' });
-      const dlg = h(doc, 'dialog', { cls: 'dg-dialog dg-adv', attrs: { 'aria-label': 'Advanced filter' } });
+      const dlg = h(doc, 'dialog', { cls: 'dg-dialog dg-adv', attrs: { 'aria-label': tg('Advanced filter') } });
       const treeNow = () => fromDraft(draft);
       const syncText = () => { text.value = formatAdvanced(treeNow(), m.columns); err.textContent = ''; };
       const opsOf = (c) => (c && c.type === 'number' ? NUM_OPS : TXT_OPS);
@@ -430,22 +430,22 @@
         return i;
       };
       const group = (g, parent, at) => {
-        const box = h(doc, 'div', { cls: 'dg-adv-group' + (g.negate ? ' not' : ''), attrs: { role: 'group', 'aria-label': (g.negate ? 'NOT ' : '') + g.join.toUpperCase() + ' group' } });
+        const box = h(doc, 'div', { cls: 'dg-adv-group' + (g.negate ? ' not' : ''), attrs: { role: 'group', 'aria-label': (g.negate ? tg('NOT ') : '') + g.join.toUpperCase() + ' group' } });
         const head = h(doc, 'div', { cls: 'dg-adv-head' });
         const neg = h(doc, 'label', { cls: 'dg-adv-neg' }, [h(doc, 'input', { attrs: { type: 'checkbox' } }), ' NOT']);
         neg.firstChild.checked = !!g.negate;
         neg.firstChild.addEventListener('change', () => { g.negate = neg.firstChild.checked; draw(); });
         head.append(neg, select([['and', 'all of (AND)'], ['or', 'any of (OR)']], g.join, 'Join', (x) => { g.join = x; draw(); }),
-          buttonEl(doc, { cls: 'dg-btn', text: '+ Condition', attrs: { type: 'button' }, on: { click: () => { g.items.push({ column: cols[0] ? cols[0].id : '', op: opsOf(cols[0])[0][0], value: '' }); draw(); } } }),
-          buttonEl(doc, { cls: 'dg-btn', text: '+ Group', attrs: { type: 'button' }, on: { click: () => { g.items.push({ join: 'and', items: [] }); draw(); } } }));
-        if (parent) { head.append(buttonEl(doc, { cls: 'dg-btn', text: 'Remove group', attrs: { type: 'button' }, on: { click: () => { parent.items.splice(at, 1); draw(); } } })); }
+          buttonEl(doc, { cls: 'dg-btn', text: tg('+ Condition'), attrs: { type: 'button' }, on: { click: () => { g.items.push({ column: cols[0] ? cols[0].id : '', op: opsOf(cols[0])[0][0], value: '' }); draw(); } } }),
+          buttonEl(doc, { cls: 'dg-btn', text: tg('+ Group'), attrs: { type: 'button' }, on: { click: () => { g.items.push({ join: 'and', items: [] }); draw(); } } }));
+        if (parent) { head.append(buttonEl(doc, { cls: 'dg-btn', text: tg('Remove group'), attrs: { type: 'button' }, on: { click: () => { parent.items.splice(at, 1); draw(); } } })); }
         box.appendChild(head);
         g.items.forEach((n, i) => box.appendChild(n.join ? group(n, g, i) : leaf(n, g, i)));
         return box;
       };
       const leaf = (n, parent, at) => {
         const c = m.columns.get(n.column), row = h(doc, 'div', { cls: 'dg-adv-leaf' });
-        const neg = h(doc, 'label', { cls: 'dg-adv-neg' }, [h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': 'NOT' } }), ' NOT']);
+        const neg = h(doc, 'label', { cls: 'dg-adv-neg' }, [h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': tg('NOT') } }), ' NOT']);
         neg.firstChild.checked = !!n.negate;
         neg.firstChild.addEventListener('change', () => { n.negate = neg.firstChild.checked; syncText(); });
         const blank = n.op === 'blank' || n.op === 'notBlank';
@@ -456,7 +456,7 @@
           row.append(input(n.value, 'Value', (x) => { n.value = x; syncText(); }));
           if (n.op === 'between') { row.append(' and ', input(n.valueTo, 'Up to', (x) => { n.valueTo = x; syncText(); })); }
         }
-        row.append(buttonEl(doc, { cls: 'dg-btn', text: '×', attrs: { type: 'button', 'aria-label': 'Remove the condition' }, on: { click: () => { parent.items.splice(at, 1); draw(); } } }));
+        row.append(buttonEl(doc, { cls: 'dg-btn', text: '×', attrs: { type: 'button', 'aria-label': tg('Remove the condition') }, on: { click: () => { parent.items.splice(at, 1); draw(); } } }));
         return row;
       };
       const draw = () => { body.textContent = ''; body.appendChild(group(draft, null, 0)); syncText(); };
@@ -470,11 +470,11 @@
         v.say(tree ? 'Advanced filter: ' + m.rowCount() + ' rows' : 'Advanced filter cleared');
         dlg.close();
       };
-      dlg.append(h(doc, 'div', { cls: 'dg-dialog-head' }, [h(doc, 'b', { text: 'Advanced filter' }),
-        buttonEl(doc, { cls: 'dg-btn dg-dialog-close', text: 'Close', attrs: { type: 'button' }, on: { click: () => dlg.close() } })]),
+      dlg.append(h(doc, 'div', { cls: 'dg-dialog-head' }, [h(doc, 'b', { text: tg('Advanced filter') }),
+        buttonEl(doc, { cls: 'dg-btn dg-dialog-close', text: tg('Close'), attrs: { type: 'button' }, on: { click: () => dlg.close() } })]),
       body, text, err, h(doc, 'div', { cls: 'dg-adv-foot' }, [
-        buttonEl(doc, { cls: 'dg-btn dg-adv-apply', text: 'Apply', attrs: { type: 'button' }, on: { click: apply } }),
-        buttonEl(doc, { cls: 'dg-btn dg-adv-clear', text: 'Clear', attrs: { type: 'button' }, on: { click: () => { draft = toDraft(null); draw(); apply(); } } })]));
+        buttonEl(doc, { cls: 'dg-btn dg-adv-apply', text: tg('Apply'), attrs: { type: 'button' }, on: { click: apply } }),
+        buttonEl(doc, { cls: 'dg-btn dg-adv-clear', text: tg('Clear'), attrs: { type: 'button' }, on: { click: () => { draft = toDraft(null); draw(); apply(); } } })]));
       (v.host.getRootNode && v.host.getRootNode().nodeType === 11 ? v.host.getRootNode() : doc.body).appendChild(dlg);
       draw();
       openDialog(dlg, { focus: '.dg-adv-apply' });

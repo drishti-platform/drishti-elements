@@ -22,7 +22,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 100,093 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
+| [`drishti-kernel`](api/drishti-kernel.md) | 0 | 100,197 | The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library | nothing |
 | [`drishti-icons`](api/drishti-icons.md) | 1 | 182,914 | The icon library | `kernel` |
 | [`drishti-keys`](api/drishti-keys.md) | 1 | 12,078 | The key registry and key maps (Drishti.GridKeys) | `kernel` |
 | [`drishti-resize`](api/drishti-resize.md) | 1 | 19,430 | Resize handles for panels and tables | `kernel` |
@@ -80,23 +80,23 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
 | [`drishti-grid-clipboard`](api/drishti-grid-clipboard.md) | 1 | 4,753 | HTML table copy and paste of a grid (a lazy part) | `kernel` |
-| [`drishti-grid-detail`](api/drishti-grid-detail.md) | 1 | 7,685 | Master-detail panels of a grid (a lazy part) | `kernel` |
+| [`drishti-grid-detail`](api/drishti-grid-detail.md) | 1 | 7,721 | Master-detail panels of a grid (a lazy part) | `kernel` |
 | [`drishti-grid-groups`](api/drishti-grid-groups.md) | 1 | 3,224 | Sticky group rows of a grouped grid (a lazy part) | `kernel` |
-| [`drishti-grid-headings`](api/drishti-grid-headings.md) | 1 | 16,551 | Heading drag, pin zones, group well, locks and keys of a grid (a lazy part) | `kernel` |
-| [`drishti-grid-words`](api/drishti-grid-words.md) | 1 | 10,574 | The grid's word table, pseudo-locale and sample locales (a lazy part) | `kernel` |
+| [`drishti-grid-headings`](api/drishti-grid-headings.md) | 1 | 16,648 | Heading drag, pin zones, group well, locks and keys of a grid (a lazy part) | `kernel` |
+| [`drishti-grid-words`](api/drishti-grid-words.md) | 1 | 15,573 | The grid's word table, pseudo-locale and sample locales (a lazy part) | `kernel` |
 | [`drishti-grid-fill`](api/drishti-grid-fill.md) | 2 | 13,268 | Fill handle of a grid (a lazy part) | `kernel`, `values` |
-| [`drishti-grid-model`](api/drishti-grid-model.md) | 2 | 208,016 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
-| [`drishti-grid-chrome`](api/drishti-grid-chrome.md) | 3 | 40,233 | Side bar, status panels, menu items, overlays, tooltips and cell notes of a grid (a lazy part) | `kernel`, `values`, `grid-model` |
+| [`drishti-grid-model`](api/drishti-grid-model.md) | 2 | 208,102 | The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export | `kernel`, `keys`, `values` |
+| [`drishti-grid-chrome`](api/drishti-grid-chrome.md) | 3 | 40,467 | Side bar, status panels, menu items, overlays, tooltips and cell notes of a grid (a lazy part) | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-columnar`](api/drishti-grid-columnar.md) | 3 | 21,051 | A grid row model with no object per row: typed-array columns, dictionary-encoded text | `kernel`, `values`, `grid-model`, `data-core` |
 | [`drishti-grid-formula`](api/drishti-grid-formula.md) | 3 | 15,803 | Calculated columns and cell formulas of a grid (a lazy part) | `kernel`, `grid-model` |
 | [`drishti-grid-server`](api/drishti-grid-server.md) | 3 | 16,905 | Server-side rows as frame slices with full or partial levels, select-all as all-except, transactions | `kernel`, `values`, `grid-model`, `data-core` |
-| [`drishti-grid-tools`](api/drishti-grid-tools.md) | 3 | 35,713 | Find, batch bar, set filter and advanced filter of a grid (a lazy part) | `kernel`, `grid-model` |
+| [`drishti-grid-tools`](api/drishti-grid-tools.md) | 3 | 35,896 | Find, batch bar, set filter and advanced filter of a grid (a lazy part) | `kernel`, `grid-model` |
 | [`drishti-grid-window`](api/drishti-grid-window.md) | 3 | 13,426 | The window row model for live sets and the pager over any row model | `kernel`, `values`, `grid-model` |
 | [`drishti-grid-xlsx`](api/drishti-grid-xlsx.md) | 3 | 14,251 | Plain Excel export, the zip writer and Excel formats (a lazy part) | `kernel`, `values`, `grid-model` |
-| [`drishti-grid-charts`](api/drishti-grid-charts.md) | 4 | 19,130 | Range charts and pivot charts of a grid (a lazy part) | `kernel`, `values`, `inputs-core`, `grid-model`, `chart-core` |
+| [`drishti-grid-charts`](api/drishti-grid-charts.md) | 4 | 19,227 | Range charts and pivot charts of a grid (a lazy part) | `kernel`, `values`, `inputs-core`, `grid-model`, `chart-core` |
 | [`drishti-grid-export`](api/drishti-grid-export.md) | 4 | 37,483 | Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part) | `kernel`, `values`, `grid-model`, `grid-xlsx` |
-| [`drishti-grid-view`](api/drishti-grid-view.md) | 5 | 255,575 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
-| [`drishti-grid-live`](api/drishti-grid-live.md) | 6 | 79,363 | A live table: live rows, the record panel and live editing | `kernel`, `values`, `inputs-core`, `inputs-forms`, `grid-model`, `grid-view`, `grid-window` |
+| [`drishti-grid-view`](api/drishti-grid-view.md) | 5 | 256,377 | Grid and &lt;drishti-grid&gt;: layouts, densities, menus, wells UI, editors, cell drawings | `kernel`, `values`, `visual`, `inputs-core`, `inputs-forms`, `grid-model`, `inputs-dates`, `inputs-code` |
+| [`drishti-grid-live`](api/drishti-grid-live.md) | 6 | 79,607 | A live table: live rows, the record panel and live editing | `kernel`, `values`, `inputs-core`, `inputs-forms`, `grid-model`, `grid-view`, `grid-window` |
 
 ## Inputs
 
@@ -122,7 +122,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|
-| [`drishti-locale-hi`](api/drishti-locale-hi.md) | 1 | 79,446 | Hindi words for the libraries and the grid (a lazy library) | `kernel` |
+| [`drishti-locale-hi`](api/drishti-locale-hi.md) | 1 | 94,581 | Hindi words for the libraries and the grid (a lazy library) | `kernel` |
 
 ## Maps
 
@@ -175,16 +175,16 @@ The libraries a page asks for, with everything they require (each once; the vend
 
 | A page that wants | Ask for | JavaScript | Libraries |
 |---|---|---|---|
-| Nothing but the kernel | `kernel` | 100,093 bytes | 1 |
-| A grid | `grid-view` | 971,735 bytes | 10 |
-| A grid with live rows | `grid-live` | 1,064,524 bytes | 12 |
-| A chart | `chart-core` | 443,683 bytes + ECharts | 5 |
-| An org chart | `tree-core` | 393,185 bytes | 5 |
-| A network | `graph-core` | 461,804 bytes | 5 |
-| A painted view of words and tables | `views-core`, `views-kinds` | 514,126 bytes | 6 |
-| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 546,640 bytes + ECharts | 7 |
-| In-page events | `events-core` | 256,546 bytes | 3 |
-| The designer | `designer` | 770,503 bytes | 10 |
+| Nothing but the kernel | `kernel` | 100,197 bytes | 1 |
+| A grid | `grid-view` | 972,727 bytes | 10 |
+| A grid with live rows | `grid-live` | 1,065,760 bytes | 12 |
+| A chart | `chart-core` | 443,787 bytes + ECharts | 5 |
+| An org chart | `tree-core` | 393,289 bytes | 5 |
+| A network | `graph-core` | 461,908 bytes | 5 |
+| A painted view of words and tables | `views-core`, `views-kinds` | 514,230 bytes | 6 |
+| A painted view with chart panels | `views-core`, `views-kinds`, `chart-panels` | 546,744 bytes + ECharts | 7 |
+| In-page events | `events-core` | 256,650 bytes | 3 |
+| The designer | `designer` | 770,607 bytes | 10 |
 
 ## The registry: how a library reaches a feature it does not name
 

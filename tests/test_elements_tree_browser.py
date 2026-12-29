@@ -236,6 +236,7 @@ def test_the_partitions_sized_by_an_additive_measure_with_their_table_and_zoom(b
     run(browsers, body, f"view={mode}")
 
 
+@pytest.mark.chromium_only(reason="touch-screen emulation on a live page is a Chromium debugging-protocol feature")
 def test_on_a_touch_screen_the_twisty_is_a_finger_sized_target(browsers):
     """drishti-grid on a touch screen (a phone): the rows that open and close are 44 px high and the + / − is 44 px wide."""
     async def body(pg):

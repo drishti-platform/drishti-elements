@@ -32,14 +32,15 @@
 /* the bar */
 .dsh-bar { position: sticky; top: 0; z-index: var(--d-z-bar); background: var(--d-bg); border-bottom: 1px solid var(--d-border); }
 .dsh-pub { background: var(--d-nav); backdrop-filter: blur(10px); }
-.dsh-row { display: flex; align-items: center; gap: var(--d-sp-14_4); padding: var(--d-sp-6_4) var(--d-sp-16); min-height: 56px; box-sizing: border-box; }
+/* the row wraps where its own box is narrow (a shell embedded in a column), not only on a narrow screen: the menus never cover the date */
+.dsh-row { display: flex; flex-wrap: wrap; row-gap: var(--d-sp-6_4); align-items: center; gap: var(--d-sp-14_4); padding: var(--d-sp-6_4) var(--d-sp-16); min-height: 56px; box-sizing: border-box; }
 .dsh-brand { display: inline-flex; align-items: center; gap: var(--d-sp-8_8); flex: 0 0 auto; margin-inline-end: var(--d-sp-3_2); color: var(--d-ink); font-weight: 700; }
 .dsh a.dsh-brand { color: var(--d-ink); }
 .dsh a.dsh-brand:hover { text-decoration: none; }
 .dsh-brand > svg, .dsh-logo { width: 44px; height: 27px; color: var(--d-accent); object-fit: contain; }
 .dsh-name { display: flex; flex-direction: column; line-height: 1.05; }
 .dsh-name > span { font-family: "Product Wordmark", Georgia, "Times New Roman", serif; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: var(--d-fs-22_4); }
-.dsh-find { display: flex; align-items: center; gap: var(--d-sp-9_6); flex: 1 1 auto; min-width: 0; }
+.dsh-find { display: flex; align-items: center; gap: var(--d-sp-9_6); flex: 1 1 340px; min-width: 0; }
 .dsh-cmd { display: flex; align-items: center; flex: 1 1 auto; min-width: 160px; max-width: 680px; margin: 0; }
 .dsh-cmd-box { position: relative; display: flex; align-items: center; flex: 1; }
 .dsh-prompt { position: absolute; inset-inline-start: .7rem; color: var(--d-accent); font-weight: 700; pointer-events: none; }

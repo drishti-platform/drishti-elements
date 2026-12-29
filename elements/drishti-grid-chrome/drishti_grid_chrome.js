@@ -37,7 +37,7 @@
   var __m = {};
   /* ---- src/drishti_extras.js ---- */
   __m["src/drishti_extras.js"] = (function () {
-    var buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), buttonEl = __i.buttonEl, tg = __i.tg;
     function panelText(key, m) {
       if (key === 'rows') { const n = m.rowCount(); return n + (n === 1 ? ' row' : ' rows'); }
       if (key === 'selected') { const n = m.selection.selectedIds().length; return n ? n + ' selected' : ''; }
@@ -176,7 +176,7 @@
           if (!data) { return; }
           e.preventDefault(); e.stopPropagation();
           const id = m.rowModel.getRowId(data, -1);
-          view.menu.open([{ id: 'unpin', label: 'Unpin the row', icon: '⇲' }], { x: e.clientX, y: e.clientY, label: 'Pinned row menu', theme: view.host, run: () => pinRow(id, null) });
+          view.menu.open([{ id: 'unpin', label: tg('Unpin the row'), icon: '⇲' }], { x: e.clientX, y: e.clientY, label: tg('Pinned row menu'), theme: view.host, run: () => pinRow(id, null) });
         }, true);
       }
       const hook = (kind, ctx, items) => {
@@ -185,15 +185,15 @@
         if (kind === 'cell' && o.cellNotes && ctx.rowId !== null && ctx.rowId !== undefined) {
           const have = notes.get(String(ctx.rowId), ctx.column);
           const id = 'host:note';
-          mine.push({ id: id, label: have ? 'Edit the note' : 'Add a note', icon: '📝' });
+          mine.push({ id: id, label: have ? tg('Edit the note') : tg('Add a note'), icon: '📝' });
           runs.set(id, () => {
-            view.menu.open([{ heading: 'Note on ' + (m.columns.get(ctx.column) || {}).header }, { id: 'note', label: 'Note', input: { value: have || '', placeholder: 'Write a note (empty removes it)' } }],
-              { x: ctx.at.x, y: ctx.at.y, label: 'Cell note', theme: view.host, run: (x, text) => setNote(ctx.rowId, ctx.column, String(text || '').slice(0, 500)) });
+            view.menu.open([{ heading: tg('Note on ') + (m.columns.get(ctx.column) || {}).header }, { id: 'note', label: tg('Note'), input: { value: have || '', placeholder: tg('Write a note (empty removes it)') } }],
+              { x: ctx.at.x, y: ctx.at.y, label: tg('Cell note'), theme: view.host, run: (x, text) => setNote(ctx.rowId, ctx.column, String(text || '').slice(0, 500)) });
           });
         }
         if (kind === 'cell' && o.pinRows && ctx.rowId !== null && ctx.rowId !== undefined && m.rowModel.idIndex && m.rowModel.idIndex.has(String(ctx.rowId))) {
           runs.set('host:pin-top', () => pinRow(ctx.rowId, 'top')); runs.set('host:pin-bottom', () => pinRow(ctx.rowId, 'bottom'));
-          mine.push({ id: 'host:pin-top', label: 'Pin the row to the top', icon: '⇱' }, { id: 'host:pin-bottom', label: 'Pin the row to the bottom', icon: '⇲' });
+          mine.push({ id: 'host:pin-top', label: tg('Pin the row to the top'), icon: '⇱' }, { id: 'host:pin-bottom', label: tg('Pin the row to the bottom'), icon: '⇲' });
         }
         if (mine.length) { items.push({ sep: true }); mine.forEach((x) => items.push(x)); }
       };
@@ -205,7 +205,7 @@
       view.getNotes = () => notes.all();
       view.onShell((v, R) => {
         if (specs.length) {
-          panels = doc.createElement('div'); panels.className = 'dg-statuspanels'; panels.setAttribute('aria-label', 'Status panels');
+          panels = doc.createElement('div'); panels.className = 'dg-statuspanels'; panels.setAttribute('aria-label', tg('Status panels'));
           R.center.insertBefore(panels, R.status.nextSibling);
           drawPanels();
         }
@@ -244,7 +244,7 @@
   })();
   /* ---- src/drishti_sidebar.js ---- */
   __m["src/drishti_sidebar.js"] = (function () {
-    var buttonEl = __lib("drishti-kernel").buttonEl;
+    var __i = __lib("drishti-kernel"), buttonEl = __i.buttonEl, tg = __i.tg;
     var filterWords = __lib("drishti-values").filterWords;
     var sizeToFit = __m["src/drishti_fit.js"].sizeToFit;
     function panesOf(o, builtins) {
@@ -258,20 +258,20 @@
       const head = (id) => (m.columns.get(id) || {}).header || id;
       const columnsPane = (box) => {
         const bar = doc.createElement('div'); bar.className = 'dg-sb-row';
-        const q = doc.createElement('input'); q.type = 'search'; q.className = 'dg-sb-search'; q.placeholder = 'Search columns'; q.value = search; q.setAttribute('aria-label', 'Search columns');
+        const q = doc.createElement('input'); q.type = 'search'; q.className = 'dg-sb-search'; q.placeholder = tg('Search columns'); q.value = search; q.setAttribute('aria-label', tg('Search columns'));
         bar.appendChild(q);
-        const list = doc.createElement('ul'); list.className = 'dg-sb-list'; list.setAttribute('aria-label', 'Columns');
+        const list = doc.createElement('ul'); list.className = 'dg-sb-list'; list.setAttribute('aria-label', tg('Columns'));
         const draw = () => {
           list.textContent = '';
           const words = search.toLowerCase().split(/\s+/).filter(Boolean);
           m.columns.all().filter((c) => !c.system && !c.rowNumber && words.every((w) => (c.header + ' ' + c.id).toLowerCase().indexOf(w) >= 0)).forEach((c) => {
             const li = doc.createElement('li'); li.className = 'dg-sb-item'; li.setAttribute('data-col', c.id);
-            const lab = doc.createElement('label'), cb = doc.createElement('input'); cb.type = 'checkbox'; cb.checked = !c.hidden; cb.setAttribute('aria-label', 'Show ' + c.header);
+            const lab = doc.createElement('label'), cb = doc.createElement('input'); cb.type = 'checkbox'; cb.checked = !c.hidden; cb.setAttribute('aria-label', tg('Show ') + c.header);
             cb.addEventListener('change', () => m.columns.setVisible(c.id, cb.checked));
             const t = doc.createElement('span'); t.textContent = c.header;
             lab.append(cb, t);
             const locked = !!(c.lockPinned || c.lockPosition);
-            const pin = (side, glyph) => buttonEl(doc, { cls: 'dg-sb-pin' + (c.pinned === side ? ' on' : ''), text: glyph, attrs: { 'aria-pressed': String(c.pinned === side), 'aria-label': (c.pinned === side ? 'Unpin ' : 'Pin ') + c.header + (c.pinned === side ? '' : ' ' + side), disabled: locked || null, title: locked ? c.header + ' stays ' + (c.pinned ? 'pinned ' + c.pinned : 'unpinned') : null },
+            const pin = (side, glyph) => buttonEl(doc, { cls: 'dg-sb-pin' + (c.pinned === side ? ' on' : ''), text: glyph, attrs: { 'aria-pressed': String(c.pinned === side), 'aria-label': (c.pinned === side ? tg('Unpin ') : tg('Pin ')) + c.header + (c.pinned === side ? '' : ' ' + side), disabled: locked || null, title: locked ? c.header + ' stays ' + (c.pinned ? 'pinned ' + c.pinned : 'unpinned') : null },
               on: { click: () => m.columns.pin(c.id, c.pinned === side ? null : side) } });
             li.append(lab, pin('left', '⇤'), pin('right', '⇥'));
             list.appendChild(li);
@@ -287,27 +287,27 @@
         return () => { if (typeof off === 'function') { off(); } };
       };
       const filtersPane = (box) => {
-        const list = doc.createElement('ul'); list.className = 'dg-sb-list'; list.setAttribute('aria-label', 'Active filters');
+        const list = doc.createElement('ul'); list.className = 'dg-sb-list'; list.setAttribute('aria-label', tg('Active filters'));
         const draw = () => {
           list.textContent = '';
           const ids = Object.keys(m.filterModel || {});
-          if (!ids.length && !(m.rowModel.quickFilter)) { const li = doc.createElement('li'); li.className = 'dg-sb-empty'; li.textContent = 'No filters'; list.appendChild(li); }
+          if (!ids.length && !(m.rowModel.quickFilter)) { const li = doc.createElement('li'); li.className = 'dg-sb-empty'; li.textContent = tg('No filters'); list.appendChild(li); }
           ids.forEach((id) => {
             const li = doc.createElement('li'); li.className = 'dg-sb-item'; li.setAttribute('data-col', id);
             const t = doc.createElement('span'); t.textContent = filterWords({ [id]: m.filterModel[id] }, head);
             const next = Object.assign({}, m.filterModel); delete next[id];
-            li.append(t, buttonEl(doc, { cls: 'dg-sb-x', text: '×', attrs: { 'aria-label': 'Clear the filter on ' + head(id) }, on: { click: () => { m.setFilterModel(next); } } }));
+            li.append(t, buttonEl(doc, { cls: 'dg-sb-x', text: '×', attrs: { 'aria-label': tg('Clear the filter on ') + head(id) }, on: { click: () => { m.setFilterModel(next); } } }));
             list.appendChild(li);
           });
         };
         const acts = doc.createElement('div'); acts.className = 'dg-sb-row';
-        acts.appendChild(buttonEl(doc, { cls: 'dg-btn', text: 'Clear all filters', on: { click: () => { m.setFilterModel({}); } } }));
+        acts.appendChild(buttonEl(doc, { cls: 'dg-btn', text: tg('Clear all filters'), on: { click: () => { m.setFilterModel({}); } } }));
         box.append(list, acts);
         draw();
         const off = m.on('filterChanged', draw);
         return () => { if (typeof off === 'function') { off(); } };
       };
-      const builtins = { columns: { id: 'columns', label: 'Columns', icon: '▥', render: columnsPane }, filters: { id: 'filters', label: 'Filters', icon: '⏷', render: filtersPane } };
+      const builtins = { columns: { id: 'columns', label: tg('Columns'), icon: '▥', render: columnsPane }, filters: { id: 'filters', label: tg('Filters'), icon: '⏷', render: filtersPane } };
       const panes = panesOf(opt, builtins);
       const rove = (id) => {
         const list = Array.from(tabs.children), at = list.findIndex((b) => b.getAttribute('data-pane') === id);
@@ -340,7 +340,7 @@
       const start = opt && typeof opt === 'object' && opt.open ? opt.open : null;
       view.onShell((v, R) => {
         if (cleanup) { cleanup(); cleanup = null; }
-        el = doc.createElement('aside'); el.className = 'dg-sidebar'; el.setAttribute('aria-label', 'Side bar');
+        el = doc.createElement('aside'); el.className = 'dg-sidebar'; el.setAttribute('aria-label', tg('Side bar'));
         tabs = doc.createElement('div'); tabs.className = 'dg-sb-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-orientation', 'vertical');
         panes.forEach((p) => {
           const b = buttonEl(doc, { cls: 'dg-sb-tab', attrs: { role: 'tab', 'aria-selected': 'false', 'aria-label': p.label, title: p.label }, data: { pane: p.id }, on: { click: () => api.toggle(p.id) } });
@@ -374,6 +374,7 @@
   })();
   /* ---- src/drishti_rowplan.js ---- */
   __m["src/drishti_rowplan.js"] = (function () {
+    var tg = __lib("drishti-kernel").tg;
     function planRowMove(order, moving, target, where) {
       const set = new Set(moving.map(String));
       if (!set.size || set.has(String(target)) || order.indexOf(String(target)) < 0) { return null; }
@@ -393,7 +394,7 @@
     function planReparent(rows, getId, field, moving, target) {
       const parentOf = (r) => r[field];
       const below = withDescendants(rows, getId, parentOf, moving);
-      if (target !== null && target !== undefined && target !== '' && below.has(String(target))) { return { ok: false, why: 'A row cannot become its own child or a child of its own children', rows: null, changed: 0 }; }
+      if (target !== null && target !== undefined && target !== '' && below.has(String(target))) { return { ok: false, why: tg('A row cannot become its own child or a child of its own children'), rows: null, changed: 0 }; }
       const set = new Set(moving.map(String));
       let changed = 0;
       const out = rows.map((r) => {
@@ -414,6 +415,7 @@
   })();
   /* ---- src/drishti_rowdrag.js ---- */
   __m["src/drishti_rowdrag.js"] = (function () {
+    var tg = __lib("drishti-kernel").tg;
     var __i = __m["src/drishti_rowplan.js"], planRowMove = __i.planRowMove, planReparent = __i.planReparent, dropWhere = __i.dropWhere;
     function sourceOf(m) { const rm = m.rowModel; return Array.isArray(rm.rows) ? rm.rows : null; }
     function attach(view) {
@@ -483,7 +485,7 @@
           if (!x || !x.row || m.pivotMode) { if (has) { has.remove(); } return; }
           if (has) { return; }
           const g = doc.createElement('span');
-          g.className = 'dg-grip'; g.setAttribute('aria-hidden', 'true'); g.setAttribute('data-r', String(r)); g.title = 'Drag to move the row'; g.textContent = '⋮⋮';
+          g.className = 'dg-grip'; g.setAttribute('aria-hidden', 'true'); g.setAttribute('data-r', String(r)); g.title = tg('Drag to move the row'); g.textContent = '⋮⋮';
           row.insertBefore(g, row.firstChild);
         });
       };

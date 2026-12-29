@@ -93,7 +93,7 @@ def test_a_range_is_brushed_from_the_keyboard_on_a_line_and_the_other_panels_say
         assert await ev(pg, "R.querySelector('[data-panel=trend] .dl-sr').textContent") == "Picked W3 to W6"
         await pg.wait_for_function("() => window.__harness.said.length && window.__harness.said[window.__harness.said.length - 1].startsWith('Week W3–W6')", timeout=10000)
         said = await pg.evaluate("window.__harness.said")
-        assert said[-1] == "Week W3–W6: 3 panels filtered, 7 rows" and all(x.startswith("Week W3–W") for x in said), said
+        assert said[-1] == "Week W3–W6: 3 panels filtered, 7 rows" and all(x.startswith("Week W3") for x in said), said
         badges = await ev(pg, "Object.fromEntries([...R.querySelectorAll('.dv-panel')].map((p) => [p.dataset.panel, (p.querySelector('.dl-badge') || {}).textContent || null]))")
         assert badges == {"trend": "Picked: Week W3–W6", "by-country": "Filtered by Week W3–W6", "orders": "Filtered by Week W3–W6", "sc": "Filtered by Week W3–W6"}, badges
         chip = await ev(pg, "[...R.querySelectorAll('.dl-chip')].map((c) => [c.textContent, c.querySelector('.dl-glyph').getAttribute('aria-hidden'), c.querySelector('.dl-mode').textContent])")

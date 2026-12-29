@@ -59,3 +59,10 @@ def test_every_word_of_the_grids_table_has_its_hindi():
     table = (ROOT / "elements" / "drishti-grid-words" / "src" / "drishti_word-table.js").read_text(encoding="utf-8").split("WORD_TABLE = ")[1]
     words = set(re.findall(r"(?m)^  '((?:[^'\\\n]|\\.)*)',?$", table))
     assert len(words) > 100 and sorted(words - keys("drishti_hi-grid.js", "grid")) == []
+
+
+def test_every_fixed_label_of_the_grid_is_in_its_word_table():
+    said = {m.group(1) for _, _, text in sources() for m in re.finditer(r"\btg\(\s*'((?:[^'\\\n]|\\.)*)'", text)}
+    table = (ROOT / "elements" / "drishti-grid-words" / "src" / "drishti_word-table.js").read_text(encoding="utf-8").split("WORD_TABLE = ")[1]
+    words = set(re.findall(r"(?m)^  '((?:[^'\\\n]|\\.)*)',?$", table))
+    assert len(said) > 150 and sorted(said - words) == []

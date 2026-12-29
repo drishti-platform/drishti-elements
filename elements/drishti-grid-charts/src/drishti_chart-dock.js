@@ -18,7 +18,7 @@
    a mark filters the grid to that mark's members (the same member filters the pivot panel sets; a second click on it, Escape in the chart or "Clear"
    takes them away). The picture comes down as a PNG or an SVG (image(), the Image button), the chart's own export. The chart is drishti-chart's card, so its
    data table, Explain and full screen are there too. */
-import { h } from '../../drishti-kernel/src/drishti_index.js';
+import { h, tg } from '../../drishti-kernel/src/drishti_index.js';
 import { button } from '../../drishti-inputs-core/src/drishti_index.js';
 import { Chart, TABLE_CHART_KINDS } from '../../drishti-chart-core/src/drishti_index.js';
 import { PIVOT_CHART_KINDS, pivotChartSpec, markFilters } from './drishti_pivot-chart.js';
@@ -76,13 +76,13 @@ export class GridCharts {
     host.parentNode.insertBefore(this.wrap, host);
     this.wrap.appendChild(host);
     host.classList.add('dgc-grid');
-    this.title = h(doc, 'h3', { cls: 'dgc-title', text: 'Chart' });
+    this.title = h(doc, 'h3', { cls: 'dgc-title', text: tg('Chart') });
     this.status = h(doc, 'div', { cls: 'dgc-status', attrs: { role: 'status', 'aria-live': 'polite' } });
-    this.settings = h(doc, 'div', { cls: 'dgc-settings', attrs: { role: 'group', 'aria-label': 'Chart settings' } });
+    this.settings = h(doc, 'div', { cls: 'dgc-settings', attrs: { role: 'group', 'aria-label': tg('Chart settings') } });
     const bar = (label, act, fn) => button(doc, { label: label, variant: 'bare', cls: 'dgc-btn', data: { act: act }, onClick: fn });
     this.where = bar('Move', 'move', () => this.dockAt(this.o.dock === 'right' ? 'bottom' : 'right'));
     this.chartHost = h(doc, 'div', { cls: 'dgc-chart' });
-    this.root = h(doc, 'section', { cls: 'dgc-panel', attrs: { 'aria-label': 'Grid chart', id: this.id, tabindex: '-1' } }, [
+    this.root = h(doc, 'section', { cls: 'dgc-panel', attrs: { 'aria-label': tg('Grid chart'), id: this.id, tabindex: '-1' } }, [
       h(doc, 'div', { cls: 'dgc-head' }, [this.title, bar('Image', 'image', () => this.chart && this.chart.export('png')), this.where, bar('Close', 'close', () => this.close())]),
       this.settings, this.status, this.chartHost]);
     this.wrap.appendChild(this.root);
@@ -117,15 +117,15 @@ export class GridCharts {
       s.appendChild(this.field('Kind', PIVOT_CHART_KINDS.slice(), c.kind, (v) => this.set({ kind: v }), (v) => WORDS[v]));
       s.appendChild(this.field('Value', built.measures, c.measure, (v) => this.set({ measure: v })));
       s.appendChild(this.field('Level', Array.from({ length: built.levels }, (_, i) => String(i + 1)), String(c.level), (v) => this.set({ level: +v })));
-      const box = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': 'A mark filters the grid' } });
+      const box = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': tg('A mark filters the grid') } });
       box.checked = !!this.o.crossFilter;
       box.addEventListener('change', () => { this.o.crossFilter = box.checked; if (!box.checked) { this.clearFilter(); } });
-      s.appendChild(h(doc, 'label', { cls: 'dgc-field dgc-check' }, [box, h(doc, 'span', { text: 'A mark filters the grid' })]));
+      s.appendChild(h(doc, 'label', { cls: 'dgc-field dgc-check' }, [box, h(doc, 'span', { text: tg('A mark filters the grid') })]));
     } else {
       s.appendChild(this.field('Kind', TABLE_CHART_KINDS.slice(), c.kind, (v) => this.set({ kind: v }), (v) => WORDS[v]));
       const names = built.fields.map((f) => f.name);
       s.appendChild(this.field('Across', names, c.x, (v) => this.set({ x: v, series: undefined })));
-      const box = h(doc, 'div', { cls: 'dgc-series', attrs: { role: 'group', 'aria-label': 'Series' } });
+      const box = h(doc, 'div', { cls: 'dgc-series', attrs: { role: 'group', 'aria-label': tg('Series') } });
       built.fields.filter((f) => f.type === 'number' && f.name !== c.x).forEach((f) => {
         const cb = h(doc, 'input', { attrs: { type: 'checkbox', 'aria-label': f.name } });
         cb.checked = c.series.indexOf(f.name) >= 0;
@@ -158,7 +158,7 @@ export class GridCharts {
       if (!built.spec) { note = m.pivotMode ? 'The pivot has nothing to draw yet.' : 'Turn pivot mode on to chart the pivot.'; }
     } else {
       const r = lastRange(m);
-      if (!r) { built = null; note = 'Select a range of cells to chart it.'; this.title.textContent = 'Range chart'; } else {
+      if (!r) { built = null; note = 'Select a range of cells to chart it.'; this.title.textContent = tg('Range chart'); } else {
         built = rangeChartSpec(m, r, this.choice);
         this.title.textContent = built.spec.title;
         if (built.table.truncated) { note = 'The first ' + built.table.rows.length + ' rows are drawn; ' + built.table.truncated + ' more are in the range.'; }
