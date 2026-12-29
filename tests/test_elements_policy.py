@@ -51,7 +51,7 @@ def test_the_browsers_are_stated_once_without_a_version_promise():
 
 def test_the_security_page_reports_privately_to_a_role_and_says_how_engines_are_updated():
     text = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
-    assert "[SECURITY CONTACT]" in text or "security@" in text
+    assert "[SECURITY CONTACT]" in text or "security@" in text or "private vulnerability reporting" in text     # a role or the forge's private channel, never a person
     reporting = text.split("## Reporting a problem")[1]
     assert "gmail" not in reporting and "## Vendored engines" in text
 

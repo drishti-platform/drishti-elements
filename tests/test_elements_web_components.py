@@ -33,7 +33,8 @@ def test_each_element_says_what_it_watches_reads_and_sends():
     assert "native" in els["drishti-select"]["read"] and "native" not in els["drishti-button"]["read"]
     assert "drishti:change" in els["drishti-date"]["events"] and "value" in els["drishti-date"]["properties"]
     assert "make" not in els["drishti-select"]["methods"]                     # the input elements' own step is not API
-    assert not any(e["formAssociated"] or e["slots"] or e["parts"] for e in els.values())   # what the page states today
+    assert not any(e["slots"] or e["parts"] for e in els.values())                         # what the page states today
+    assert els["drishti-date"]["formAssociated"] and not els["drishti-button"]["formAssociated"]   # 5.0.0: the value inputs join a native form
 
 
 def test_a_kit_property_is_unknown_only_where_its_library_has_no_typedef():

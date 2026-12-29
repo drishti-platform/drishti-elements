@@ -1570,13 +1570,13 @@
   })();
   /* ---- src/drishti_math-preview.js ---- */
   __m["src/drishti_math-preview.js"] = (function () {
-    const PREVIEW_TEXT = Object.freeze({
-      label: 'Preview',
-      description: 'Computed in the browser as a preview; the official figure comes from the server.'
-    });
+    var tx = __lib("drishti-kernel").tx;
+    const PREVIEW_LABEL = 'Preview';
+    const PREVIEW_DESCRIPTION = 'Computed in the browser as a preview; the official figure comes from the server.';
+    const PREVIEW_TEXT = Object.freeze({ label: PREVIEW_LABEL, description: PREVIEW_DESCRIPTION });
     function markPreview(el, o) {
       if (!el || typeof el.appendChild !== 'function') { throw new TypeError('markPreview needs an element'); }
-      const words = Object.assign({}, PREVIEW_TEXT, o || {});
+      const words = Object.assign({ label: tx(PREVIEW_TEXT.label), description: tx(PREVIEW_TEXT.description) }, o || {});
       el.setAttribute('data-drishti-preview', 'true');
       let mark = null;
       for (const c of el.children || []) { if (c.classList && c.classList.contains('drishti-preview-mark')) { mark = c; } }

@@ -71,8 +71,8 @@ export class TagsInput extends InputBase {
     if (o.suggestions) {
       this.options = normalizeOptions(o.suggestions);
       this.list = new Listbox(this.doc, { label: tx('Suggestions'), onPick: (it) => { this.add(String(it.value)); this.input.focus(); } });
-      this.pop = new Popover(this.doc, { cls: 'di-combo-pop', role: 'presentation', theme: host, onClose: () => { this.input.setAttribute('aria-expanded', 'false'); this.input.removeAttribute('aria-activedescendant'); } });
-      Object.entries({ role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false', 'aria-controls': this.list.id }).forEach(([k, v]) => this.input.setAttribute(k, v));
+      this.pop = new Popover(this.doc, { cls: 'di-combo-pop', role: 'presentation', theme: host, onClose: () => { this.input.setAttribute('aria-expanded', 'false'); this.input.removeAttribute('aria-activedescendant'); this.input.removeAttribute('aria-controls'); } });
+      Object.entries({ role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'false' }).forEach(([k, v]) => this.input.setAttribute(k, v));
     }
     this.setValue(Array.isArray(o.value) ? o.value : typeof o.value === 'string' ? splitTags(o.value, o.separators) : []);
     this.setReadOnly(!!o.readOnly);
@@ -149,7 +149,7 @@ export class TagsInput extends InputBase {
     if (!items.length && !this.input.value.trim()) { this.pop.close(); return; }
     this.list.render(items, () => false, { empty: tx('No suggestion') });
     this.list.setActive(items.length ? 0 : -1, this.input);
-    if (!this.pop.isOpen()) { this.pop.open(this.box, this.list.el, { focus: false }); this.input.setAttribute('aria-expanded', 'true'); } else { this.pop.place(); }
+    if (!this.pop.isOpen()) { this.pop.open(this.box, this.list.el, { focus: false }); this.input.setAttribute('aria-controls', this.list.id); this.input.setAttribute('aria-expanded', 'true'); } else { this.pop.place(); }
   }
 
   /** @private the page's check, the pattern and only-the-suggestions, as one check */

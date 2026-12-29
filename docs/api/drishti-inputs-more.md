@@ -18,7 +18,7 @@
 
 More controls: a number input with a stepper, a slider of one value or a range, a masked text input, a tags input (the four form-associated), an accordion and a wizard
 
-Bundle `elements/drishti-inputs-more/drishti_inputs_more.js`, global `Drishti.elements.inputs_more`, declarations `elements/drishti-inputs-more/drishti-inputs-more.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 5.0.0, bundle 57,824 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-more/drishti_inputs_more.js`, global `Drishti.elements.inputs_more`, declarations `elements/drishti-inputs-more/drishti-inputs-more.d.ts`; layer 3, stability [stable](../POLICY.md#stability-tiers), since 5.0.0, bundle 57,894 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

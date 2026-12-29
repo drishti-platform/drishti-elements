@@ -160,6 +160,10 @@
    "drishti-inputs-dates",
    "drishti-inputs-forms"
   ],
+  "di-number-control": [
+   "drishti-inputs-filters",
+   "drishti-inputs-more"
+  ],
   "di-option": [
    "drishti-inputs-core",
    "drishti-inputs-forms"
@@ -179,6 +183,14 @@
   "di-select-control": [
    "drishti-inputs-core",
    "drishti-inputs-forms"
+  ],
+  "di-slider-ticks": [
+   "drishti-inputs-filters",
+   "drishti-inputs-more"
+  ],
+  "di-slider-track": [
+   "drishti-inputs-filters",
+   "drishti-inputs-more"
   ],
   "di-t-bad": [
    "drishti-inputs-approval",

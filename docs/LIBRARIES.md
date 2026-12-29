@@ -105,7 +105,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 | [`drishti-inputs-core`](api/drishti-inputs-core.md) | stable | 2 | 117,662 | Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls | `kernel`, `values` |
 | [`drishti-inputs-code`](api/drishti-inputs-code.md) | stable | 3 | 52,615 | The code editor and diff over CodeMirror | `kernel`, `inputs-core` |
 | [`drishti-inputs-dates`](api/drishti-inputs-dates.md) | stable | 3 | 51,914 | Date, date-range, time and date-time pickers with holiday calendars | `kernel`, `values`, `inputs-core` |
-| [`drishti-inputs-more`](api/drishti-inputs-more.md) | stable | 3 | 57,824 | Number input, slider, masked text, tags input, accordion and wizard | `kernel`, `values`, `inputs-core` |
+| [`drishti-inputs-more`](api/drishti-inputs-more.md) | stable | 3 | 57,894 | Number input, slider, masked text, tags input, accordion and wizard | `kernel`, `values`, `inputs-core` |
 | [`drishti-inputs-filters`](api/drishti-inputs-filters.md) | stable | 4 | 28,141 | The filter bar, the query builder and the what-if controls | `kernel`, `values`, `inputs-core`, `inputs-dates`, `inputs-more` |
 | [`drishti-inputs-forms`](api/drishti-inputs-forms.md) | stable | 4 | 93,523 | Forms from a schema, the guarded action, column mapping, a page's own fields upgraded | `kernel`, `values`, `inputs-core`, `inputs-dates`, `inputs-code` |
 | [`drishti-inputs-approval`](api/drishti-inputs-approval.md) | stable | 5 | 25,838 | The approval panel | `kernel`, `keys`, `values`, `inputs-core`, `inputs-code`, `inputs-forms` |
@@ -141,7 +141,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-math`](api/drishti-math.md) | preview | 1 | 87,832 | Browser maths that mirrors the server's: statistics, distributions, time series, a worker runner and the preview marker | `kernel` |
+| [`drishti-math`](api/drishti-math.md) | preview | 1 | 88,011 | Browser maths that mirrors the server's: statistics, distributions, time series, a worker runner and the preview marker | `kernel` |
 | [`drishti-math-finance`](api/drishti-math-finance.md) | preview | 2 | 10,388 | Preview VaR and expected shortfall, parametric forms and the year fraction, as the server defines them | `math` |
 
 ## Modules

@@ -109,8 +109,8 @@ def test_the_masked_input_puts_in_its_marks_and_names_an_incomplete_value(browse
         await pg.keyboard.type("456")
         assert await pg.input_value(f) == "ab-123456" and await h(pg, "document.getElementById('hx-masked').component.isComplete()")
         await pg.evaluate("() => { const el = document.querySelector('#hx-masked .di-masked-field'); el.setSelectionRange(3, 3); }")
-        await pg.keyboard.press("Backspace")                                                      # just after the mark: the b goes
-        assert await pg.input_value(f) == "a1-23456"
+        await pg.keyboard.press("Backspace")                                                      # just after the mark: the b goes, and the
+        assert await pg.input_value(f) == "a"                                                     # digits cannot take a letter's slot (applyMask)
     run(browsers, body)
 
 

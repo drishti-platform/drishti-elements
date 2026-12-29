@@ -17,11 +17,13 @@
    official figure (stored, exported, reported, used for a limit) is the server's. The marker is the word "Preview" in text (not colour alone),
    with a longer description for assistive technology, and a data attribute a page or a test can find. */
 
-/** The marker's words. */
-export const PREVIEW_TEXT = Object.freeze({
-  label: 'Preview',
-  description: 'Computed in the browser as a preview; the official figure comes from the server.'
-});
+import { tx } from '../../drishti-kernel/src/drishti_index.js';
+
+const PREVIEW_LABEL = 'Preview';
+const PREVIEW_DESCRIPTION = 'Computed in the browser as a preview; the official figure comes from the server.';
+
+/** The marker's words in English: the keys of the page's word table (the words hook, tx), which says them in the page's language. */
+export const PREVIEW_TEXT = Object.freeze({ label: PREVIEW_LABEL, description: PREVIEW_DESCRIPTION });
 
 /**
  * Marks an element as showing a browser-computed preview: sets data-drishti-preview="true" on it and adds (once) a "Preview" mark after its
@@ -32,7 +34,7 @@ export const PREVIEW_TEXT = Object.freeze({
  */
 export function markPreview(el, o) {
   if (!el || typeof el.appendChild !== 'function') { throw new TypeError('markPreview needs an element'); }
-  const words = Object.assign({}, PREVIEW_TEXT, o || {});
+  const words = Object.assign({ label: tx(PREVIEW_TEXT.label), description: tx(PREVIEW_TEXT.description) }, o || {});
   el.setAttribute('data-drishti-preview', 'true');
   let mark = null;
   for (const c of el.children || []) { if (c.classList && c.classList.contains('drishti-preview-mark')) { mark = c; } }

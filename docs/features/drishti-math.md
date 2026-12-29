@@ -19,7 +19,7 @@
 
 Maths in the browser for previews and presentation, with the server maths' names and definitions: statistics (compensated sums, moments, quantiles under the nine rules, ranks, covariance and correlation, weighted moments, least squares, histograms), special functions and distributions, time series (EWMA, rolling windows, differences, curves, returns, drawdown, resampling), a worker runner for large arrays and the preview marker
 
-library [`drishti-math`](../api/drishti-math.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 87,832 bytes
+library [`drishti-math`](../api/drishti-math.md) · stability [preview](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 88,011 bytes
 
 > Preview: this library may change in a minor release. Figures computed in a browser are previews; the server's figures are the reference.
 
@@ -166,7 +166,7 @@ Every name below is on [the library's reference](../api/drishti-math.md) with it
 | [`integrate`](../api/drishti-math.md#integratef-a-b-options) | function | The integral of f over [a, b] by the adaptive Gauss-Kronrod 7-15 rule: |
 | [`MATH_WORKER`](../api/drishti-math.md#math_worker) | constant | The worker's file, relative to the static root. |
 | [`MathRunner`](../api/drishti-math.md#class-mathrunner) | class | Runs maths off the page's thread. |
-| [`PREVIEW_TEXT`](../api/drishti-math.md#preview_text) | constant | The marker's words. |
+| [`PREVIEW_TEXT`](../api/drishti-math.md#preview_text) | constant | The marker's words in English: |
 | [`markPreview`](../api/drishti-math.md#markpreviewel-o) | function | Marks an element as showing a browser-computed preview: |
 | [`unmarkPreview`](../api/drishti-math.md#unmarkpreviewel) | function | Takes the preview mark away (the element now shows the server's figure). |
 

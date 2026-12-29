@@ -19,7 +19,7 @@
 
 Number input, slider, masked text, tags input, accordion and wizard
 
-library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 57,824 bytes · not form-associated · light DOM
+library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 57,894 bytes · not form-associated · light DOM
 
 ```example wizard-0
 import { Wizard } from '/elements/drishti-inputs-more/src/drishti_index.js';
