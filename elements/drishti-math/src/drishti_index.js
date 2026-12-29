@@ -23,3 +23,5 @@ export {
   QUANTILE_RULES, summary, mean, variance, stdDev, skewness, excessKurtosis, min, max, quantile, quantiles, quantileSorted, median,
   covariance, correlation, covarianceMatrix, correlationMatrix, rank, spearman, histogram, historicalVar, expectedShortfall
 } from './drishti_math-stats.js';
+export { dot, gemm, gemv, cholesky, lu, solve, qr, leastSquares, symmetricEigen } from './drishti_math-linalg.js';
+export { NELDER_MEAD_DEFAULTS, findRoot, minimiseScalar, nelderMead, simpson, integrate } from './drishti_math-numerics.js';
