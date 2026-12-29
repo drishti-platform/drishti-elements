@@ -425,13 +425,22 @@ export class CodeEditor extends InputBase {
 }
 
 /**
+ * The options of a CodeDiff.
+ * @typedef {Object} CodeDiffOptions
+ * @property {string} original the older text
+ * @property {string} value the newer text
+ * @property {string} [mode] the language that highlights both (as a CodeEditor's mode)
+ * @property {('side'|'unified')} [layout='side'] side: the two texts in two columns; unified: one column, removed lines above added ones
+ * @property {string[]} [labels] the two sides' names (default Before, After)
+ */
+
+/**
  * A diff of two texts, side by side or unified, highlighted by the language; no CodeMirror needed. Events: none (read-only).
  */
 export class CodeDiff extends InputBase {
   /**
    * @param {HTMLElement} host
-   * @param {{original: string, value: string, mode: string, layout: ('side'|'unified'), labels: string[]}} o labels: the two sides'
-   *   names (default Before, After)
+   * @param {CodeDiffOptions} o
    */
   constructor(host, o) {
     super(host, o, 'di-diff-view');
@@ -469,6 +478,19 @@ export class CodeDiff extends InputBase {
    * @returns {void}
    */
   setTexts(original, value) { this.o.original = original; this.o.value = value; this.render(); }
+
+  /**
+   * The newer text (what the element's value reads).
+   * @returns {string}
+   */
+  getValue() { return this.o.value; }
+
+  /**
+   * Shows another newer text against the same older one (what setting the element's value does).
+   * @param {string} value
+   * @returns {void}
+   */
+  setValue(value) { this.setTexts(this.o.original, String(value == null ? '' : value)); }
 
   /**
    * How many lines were added, removed and kept.

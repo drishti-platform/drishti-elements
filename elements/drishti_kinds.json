@@ -6,10 +6,196 @@
  "schemas": {
   "drishti-chart-core/options.schema.json": "52d044622b9acd82022c9c2a5abfad107e2a3f9101be5e14a5553a7327dbf8e2",
   "drishti-graph-core/options.schema.json": "7cefde4cf83878f7a50b480a0e3bbcab6c3c2c7e6bdfdb31499b4a81d9ccddad",
-  "drishti-grid-view/options.schema.json": "04127b051a8f761696291f20533915c2d544e78ca5d6021243dc7372bc0794bf",
-  "drishti-inputs-forms/options.schema.json": "e8bb916b16808added58c4db00579f73f1a700a5184e4e4d332c9a259b74e005"
+  "drishti-grid-view/options.schema.json": "7e066535d2fc5abdf2cbe8e407d833198d8d4c5365005cabee8bfdd79d192d4d",
+  "drishti-inputs-code/options.schema.json": "2cbc171fe09bdebab4f05347e5be5ab894aa4638554a64a5f65b0684d19db418",
+  "drishti-inputs-core/options.schema.json": "32ae30a7110ef61e2ee059bd50ef5b33780917efecbc2994c3c4d809f56777c6",
+  "drishti-inputs-filters/options.schema.json": "b141fe202f00099f188b7667852595d03bccc617c36a040f397d58e45f4b2e73",
+  "drishti-inputs-forms/options.schema.json": "8d527b9f51d6ebd8b2947eaacd988b8ddd1ef764b03a77e9c56b501ad1d297db",
+  "drishti-inputs-more/options.schema.json": "8cc02d8989b4bd38d4b6f5d68e18f9c2a9ceac52c8ab75c1abd506a6e16c7769",
+  "drishti-tree-core/options.schema.json": "cd7f08fa1ee628d4fd0c2845f9c99967523ca2268d53138fc57e744194c3b2d8",
+  "drishti-views-board/options.schema.json": "7efe17d7aa517f412e981cbb0360e7d3c842859ab49f7aa27a1aa8bcbd5b5884"
  },
  "kinds": [
+  {
+   "kind": "el.accordion",
+   "label": "Accordion",
+   "tag": "drishti-accordion",
+   "library": "drishti-inputs-more",
+   "stability": "stable",
+   "genui": "not-offered",
+   "genuiWhy": "the Core language does this job: write layout.sections with collapsible on a panel: Core folds sections of the screen",
+   "use": "layout.sections with collapsible on a panel: Core folds sections of the screen",
+   "doc": "",
+   "schema": "drishti-inputs-more/options.schema.json#/$defs/drishti-accordion",
+   "options": {
+    "sections": {
+     "class": "value",
+     "type": "json",
+     "required": true
+    },
+    "value": {
+     "class": "value",
+     "type": "list",
+     "doc": "the ids of the sections open at the start"
+    },
+    "single": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "one section open at a time"
+    },
+    "collapsible": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "with single: the open section may be closed, leaving none open"
+    },
+    "level": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the heading level (2 to 6) the sections take in the page's outline"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "what the sections are, for a screen reader (the group's name)"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression"
+    }
+   },
+   "events": [
+    "change"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "null"
+     }
+    }
+   },
+   "bind": {},
+   "data": [],
+   "slots": [],
+   "alt": "A accordion"
+  },
+  {
+   "kind": "el.board",
+   "label": "Board",
+   "tag": "drishti-board",
+   "library": "drishti-views-board",
+   "stability": "stable",
+   "genui": "not-offered",
+   "genuiWhy": "the Core language does this job: write a board panel (rows, rowKey, column, card, stages): the Core kind of level 1.3 draws cards in columns and lanes",
+   "use": "a board panel (rows, rowKey, column, card, stages): the Core kind of level 1.3 draws cards in columns and lanes",
+   "doc": "Cards in columns (and lanes) by status, moved by drag or keyboard.",
+   "schema": "drishti-views-board/options.schema.json#/$defs/drishti-board",
+   "options": {
+    "rows": {
+     "class": "data",
+     "type": "json",
+     "required": true,
+     "doc": "the cards' rows"
+    },
+    "key": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the field that identifies a row"
+    },
+    "columns": {
+     "class": "value",
+     "type": "json",
+     "required": true,
+     "doc": "which row field says the column, and the columns in order"
+    },
+    "lanes": {
+     "class": "value",
+     "type": "json",
+     "doc": "horizontal bands"
+    },
+    "card": {
+     "class": "value",
+     "type": "json",
+     "required": true,
+     "doc": "which fields draw a card"
+    },
+    "counts": {
+     "class": "value",
+     "type": "json",
+     "doc": "the host's counts per column (or per lane then column)"
+    },
+    "paged": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the rows arrive in pages: a count the host did not give is said to be \"loaded\""
+    },
+    "move": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the keyboard and a drag raise `move`"
+    },
+    "density": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "comfortable",
+      "compact",
+      "terminal"
+     ],
+     "doc": "how tight the cards are"
+    },
+    "height": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the height of a column's scroll window in pixels"
+    },
+    "words": {
+     "class": "value",
+     "type": "json",
+     "doc": "the board's words over BOARD_WORDS"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the name for a screen reader (default \"Board\")"
+    },
+    "now": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the clock (the announcements' pace)"
+    }
+   },
+   "events": [
+    "ready"
+   ],
+   "eventDetail": {
+    "ready": {
+     "dom": "drishti:ready",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "board": {
+        "type": "object"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "After the element has drawn; `detail.board` is the plain JavaScript Board.",
+     "untyped": [
+      "board: $: open (says nothing about what it holds)"
+     ]
+    }
+   },
+   "bind": {},
+   "data": [
+    {
+     "path": "rows",
+     "shape": "rows"
+    }
+   ],
+   "slots": [],
+   "alt": "A board"
+  },
   {
    "kind": "el.chart",
    "label": "Chart",
@@ -143,6 +329,240 @@
    "slots": [],
    "alt": "A chart",
    "altRequired": true
+  },
+  {
+   "kind": "el.code-diff",
+   "label": "Code diff",
+   "tag": "drishti-code-diff",
+   "library": "drishti-inputs-code",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "Two texts side by side with their differences.",
+   "schema": "drishti-inputs-code/options.schema.json#/$defs/drishti-code-diff",
+   "options": {
+    "original": {
+     "class": "expression",
+     "type": "expression",
+     "required": true,
+     "doc": "the older text"
+    },
+    "value": {
+     "class": "expression",
+     "type": "expression",
+     "required": true,
+     "doc": "the newer text"
+    },
+    "mode": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the language that highlights both (as a CodeEditor's mode)"
+    },
+    "layout": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "side",
+      "unified"
+     ],
+     "doc": "side: the two texts in two columns; unified: one column, removed lines above added ones"
+    },
+    "labels": {
+     "class": "value",
+     "type": "list",
+     "doc": "the two sides' names (default Before, After)"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    }
+   },
+   "events": [],
+   "eventDetail": {},
+   "bind": {},
+   "data": [],
+   "slots": [],
+   "alt": "A code diff"
+  },
+  {
+   "kind": "el.column-map",
+   "label": "Column map",
+   "tag": "drishti-column-map",
+   "library": "drishti-inputs-forms",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "Match the columns of a file to the fields you need.",
+   "schema": "drishti-inputs-forms/options.schema.json#/$defs/drishti-column-map",
+   "options": {
+    "targets": {
+     "class": "value",
+     "type": "json",
+     "required": true,
+     "doc": "the local columns, in order"
+    },
+    "columns": {
+     "class": "value",
+     "type": "json",
+     "required": true,
+     "doc": "the caller's columns"
+    },
+    "value": {
+     "class": "value",
+     "type": "json",
+     "doc": "the mapping to start from; local columns left out start on a column of their name when there is one"
+    },
+    "autoMatch": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "start unmapped local columns on the column of the same name"
+    },
+    "unique": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "a caller's column may be used for one local column only"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "names the table"
+    },
+    "emptyLabel": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the select's words for no column"
+    }
+   },
+   "events": [
+    "change"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "string"
+        }
+       },
+       "problems": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         },
+         "additionalProperties": false
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The mapping changed; detail.problems is what is still wrong."
+    }
+   },
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
+   "data": [],
+   "slots": [],
+   "alt": "A column map"
+  },
+  {
+   "kind": "el.filter-bar",
+   "label": "Filter bar",
+   "tag": "drishti-filter-bar",
+   "library": "drishti-inputs-filters",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "Filters as chips with a quick search.",
+   "schema": "drishti-inputs-filters/options.schema.json#/$defs/drishti-filter-bar",
+   "options": {
+    "fields": {
+     "class": "value",
+     "type": "json",
+     "required": true
+    },
+    "model": {
+     "class": "value",
+     "type": "json",
+     "doc": "the filters at the start (a column id to its filter)"
+    },
+    "bus": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the drishti-core EventBus it emits on (default: the page's shared bus)"
+    },
+    "coordinator": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "a drishti-linked LinkCoordinator (its setFilterModel, channel = group, instead of the bus)"
+    },
+    "channel": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the filter channel's name (default 'default'); the topic is 'ui.filter.<channel>' (filterTopic)"
+    },
+    "quick": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the quick-search field"
+    },
+    "asOf": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the business date date presets count from"
+    },
+    "calendar": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the business calendar of date fields"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    },
+    "value": {
+     "class": "value",
+     "type": "json",
+     "doc": "The filters as the bar reports them."
+    }
+   },
+   "events": [
+    "change"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "$ref": "#/$defs/FilterBarValue"
+     },
+     "doc": "The filters changed; detail is the filter model and the quick filter, as they also go on the bus."
+    }
+   },
+   "bind": {},
+   "data": [],
+   "slots": [],
+   "alt": "A filter bar"
   },
   {
    "kind": "el.form",
@@ -1607,6 +2027,615 @@
    ],
    "slots": [],
    "alt": "A table of figures"
+  },
+  {
+   "kind": "el.split",
+   "label": "Split",
+   "tag": "drishti-split",
+   "library": "drishti-inputs-core",
+   "stability": "stable",
+   "genui": "not-offered",
+   "genuiWhy": "the Core language does this job: write layout.split on the screen: Core splits the screen into resizable areas",
+   "use": "layout.split on the screen: Core splits the screen into resizable areas",
+   "doc": "Panes with a divider the reader can drag.",
+   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-split",
+   "options": {
+    "direction": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "horizontal",
+      "vertical"
+     ],
+     "doc": "horizontal puts the panes side by side"
+    },
+    "panes": {
+     "class": "value",
+     "type": "json",
+     "required": true,
+     "doc": "at least two"
+    },
+    "persistKey": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "remember the sizes in local storage under this key"
+    },
+    "step": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "px one arrow key moves a separator"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "names the group (aria-label)"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    },
+    "value": {
+     "class": "value",
+     "type": "json",
+     "doc": "Not used: read the sizes with component.getSizes().",
+     "untyped": true
+    }
+   },
+   "events": [
+    "resize",
+    "resized"
+   ],
+   "eventDetail": {
+    "resize": {
+     "dom": "drishti:resize",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "sizes": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       "px": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "While the divider moves."
+    },
+    "resized": {
+     "dom": "drishti:resized",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "sizes": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       },
+       "px": {
+        "type": "array",
+        "items": {
+         "type": "number"
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "When the reader lets go."
+    }
+   },
+   "bind": {},
+   "data": [],
+   "slots": [],
+   "alt": "A split"
+  },
+  {
+   "kind": "el.tabs",
+   "label": "Tabs",
+   "tag": "drishti-tabs",
+   "library": "drishti-inputs-core",
+   "stability": "stable",
+   "genui": "not-offered",
+   "genuiWhy": "the Core language does this job: write layout.tabs on the screen, or a tabs panel (each, tabTitle, panels): Core lays panels out in tabs",
+   "use": "layout.tabs on the screen, or a tabs panel (each, tabTitle, panels): Core lays panels out in tabs",
+   "doc": "Tabs over panels of your own content.",
+   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-tabs",
+   "options": {
+    "tabs": {
+     "class": "value",
+     "type": "json",
+     "required": true
+    },
+    "value": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the open tab's id (default the first enabled one)"
+    },
+    "orientation": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "horizontal",
+      "vertical"
+     ]
+    },
+    "manual": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "arrows only move the focus; Enter or Space opens"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "names the tablist"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    }
+   },
+   "events": [
+    "change",
+    "close"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "string"
+       },
+       "previous": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "Another tab is shown."
+    },
+    "close": {
+     "dom": "drishti:close",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The reader closed a tab."
+    }
+   },
+   "bind": {},
+   "data": [],
+   "slots": [],
+   "alt": "A tabs"
+  },
+  {
+   "kind": "el.tree",
+   "label": "Tree",
+   "tag": "drishti-tree",
+   "library": "drishti-tree-core",
+   "stability": "stable",
+   "genui": "not-offered",
+   "genuiWhy": "the Core language does this job: write a tree panel (rows, node, parent or path, mode): the Core kind draws a tree from a data entry",
+   "use": "a tree panel (rows, node, parent or path, mode): the Core kind draws a tree from a data entry",
+   "doc": "A hierarchy as a tree grid, org chart, sunburst or icicle, with measures.",
+   "schema": "drishti-tree-core/options.schema.json#/$defs/drishti-tree",
+   "options": {
+    "data": {
+     "class": "data",
+     "type": "json",
+     "required": true,
+     "doc": "the hierarchy (rows with parents, a nested root, or paths) and its measures"
+    },
+    "mode": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "grid",
+      "org",
+      "sunburst",
+      "icicle"
+     ],
+     "doc": "how the hierarchy is drawn: tree grid, org chart, sunburst or icicle"
+    },
+    "density": {
+     "class": "expression",
+     "type": "expression",
+     "values": [
+      "comfortable",
+      "compact",
+      "terminal"
+     ],
+     "doc": "how tight the rows are"
+    },
+    "title": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the tree's name (the grid's first heading, the status line)"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "its name for a screen reader (default: the title)"
+    },
+    "modes": {
+     "class": "value",
+     "type": "list",
+     "doc": "the modes the toolbar offers (default all four; one: no switch)"
+    },
+    "serverMeasures": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the non-additive figures of the nodes that lack them, asked of the host (debounced), never computed here"
+    },
+    "serverDebounceMs": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "how long to wait before asking the host for figures, in milliseconds"
+    },
+    "explain": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "the Explain hook: given a node's context ({id, label, kind, path, field, measure, value, text, additive, values, childSum}), the explanation (drishti-core's ExplainResult, words or a node)"
+    },
+    "link": {
+     "class": "value",
+     "type": "json",
+     "doc": "share the selection on drishti-core's bus (a grid, a chart, a graph on the channel)",
+     "untyped": true
+    },
+    "editable": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "offer the edit mode (✎ Edit (propose)): moves become one proposal for four eyes"
+    },
+    "proposalNote": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "words under the proposal (who approves, the impact)"
+    },
+    "sizeBy": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the additive measure that sizes a partition (default: the first additive one)"
+    },
+    "colourBy": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the measure whose bar's status colours the nodes (default: the first bar with a status)"
+    },
+    "shown": {
+     "class": "value",
+     "type": "list",
+     "doc": "the measures an org chart box shows (default: the first two)"
+    },
+    "openDepth": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "nodes open down to this depth at the start (-1: all)"
+    },
+    "status": {
+     "class": "value",
+     "type": "list",
+     "doc": "more words for the status line (the business date)"
+    },
+    "toneField": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the node's field holding its tone word (ok, warn, bad, ...): it colours the node's mark (sunburst, icicle) in place of its kind; a node without a known word keeps the default colour"
+    },
+    "statusField": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the node's field holding its status word, drawn as a chip beside the label in the grid, the org chart and the outline (the word is always shown)"
+    },
+    "statusTones": {
+     "class": "value",
+     "type": "json",
+     "doc": "the host's status words to tones (good, warn, bad, info, muted): a word not named is drawn muted"
+    },
+    "notices": {
+     "class": "value",
+     "type": "json",
+     "doc": "facts about the whole tree (\"partial data\", \"as of 10:04\"), one status line in the card chrome, announced once (setNotices changes them)"
+    },
+    "emptyText": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the side panel's words when nothing is selected"
+    },
+    "download": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "saves an export (default: drishti-core's download)"
+    },
+    "chrome": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "false: the view alone (no toolbar, breadcrumbs, side panel or status line), for a screen with its own"
+    },
+    "grid": {
+     "class": "value",
+     "type": "json",
+     "doc": "the host's look in the tree grid (its columns, a row's class, widths)",
+     "untyped": true
+    },
+    "loadChildren": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "a lazy node's children (rows, read as the data's), asked the first time it is open"
+    },
+    "lazyText": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the waiting row's words while a lazy node's children are asked"
+    }
+   },
+   "events": [
+    "ready"
+   ],
+   "eventDetail": {
+    "ready": {
+     "dom": "drishti:ready",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "tree": {
+        "type": "object"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "After the element has drawn; `detail.tree` is the plain JavaScript Tree.",
+     "untyped": [
+      "tree: $: open (says nothing about what it holds)"
+     ]
+    }
+   },
+   "bind": {},
+   "data": [
+    {
+     "path": "data",
+     "shape": "HierarchySource"
+    }
+   ],
+   "slots": [],
+   "alt": "A tree"
+  },
+  {
+   "kind": "el.tree-picker",
+   "label": "Tree picker",
+   "tag": "drishti-tree-picker",
+   "library": "drishti-inputs-core",
+   "stability": "stable",
+   "genui": "offered",
+   "doc": "Choices from a hierarchy, opened under a button.",
+   "schema": "drishti-inputs-core/options.schema.json#/$defs/drishti-tree-picker",
+   "options": {
+    "nodes": {
+     "class": "value",
+     "type": "json",
+     "required": true,
+     "doc": "the roots (with children, or hasChildren for the loader)"
+    },
+    "loadChildren": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "a node's children from the server, the first time it opens"
+    },
+    "search": {
+     "class": "code-only",
+     "type": "code",
+     "doc": "search on the server (else the loaded levels)"
+    },
+    "multiple": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "value": {
+     "class": "value",
+     "type": "list",
+     "doc": "the checked ids (compact: a node stands for everything under it)"
+    },
+    "inline": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the tree in the page rather than in a panel"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression"
+    },
+    "placeholder": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the words when nothing is checked"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "Reads the `disabled` option; setting it has no effect on this element (it has no switch for it)."
+    }
+   },
+   "events": [
+    "change",
+    "close",
+    "load-failed",
+    "open"
+   ],
+   "eventDetail": {
+    "change": {
+     "dom": "drishti:change",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "value": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "leaves": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "The ticks changed: detail.value as the picker reports it, detail.leaves the leaf ids."
+    },
+    "close": {
+     "dom": "drishti:close",
+     "detail": {
+      "type": "null"
+     },
+     "doc": "The tree closed."
+    },
+    "load-failed": {
+     "dom": "drishti:load-failed",
+     "detail": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "error": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "doc": "Loading a branch failed."
+    },
+    "open": {
+     "dom": "drishti:open",
+     "detail": {
+      "type": "null"
+     },
+     "doc": "The tree opened."
+    }
+   },
+   "bind": {
+    "value": {
+     "event": "change",
+     "detail": "value"
+    }
+   },
+   "data": [],
+   "slots": [],
+   "alt": "A tree picker"
+  },
+  {
+   "kind": "el.wizard",
+   "label": "Wizard",
+   "tag": "drishti-wizard",
+   "library": "drishti-inputs-more",
+   "stability": "stable",
+   "genui": "not-offered",
+   "genuiWhy": "the Core language does this job: write form: with steps: a Core form takes its fields in steps, with rules and drafts",
+   "use": "form: with steps: a Core form takes its fields in steps, with rules and drafts",
+   "doc": "",
+   "schema": "drishti-inputs-more/options.schema.json#/$defs/drishti-wizard",
+   "options": {
+    "steps": {
+     "class": "value",
+     "type": "json",
+     "required": true
+    },
+    "value": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the step to start on"
+    },
+    "linear": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "a later step opens only when the steps before it are done"
+    },
+    "label": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "what the wizard does, for a screen reader (\"New trade\")"
+    },
+    "level": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "the heading level of a step's name in the page's outline"
+    },
+    "words": {
+     "class": "value",
+     "type": "json",
+     "doc": "the buttons' words"
+    },
+    "cancel": {
+     "class": "expression",
+     "type": "expression",
+     "doc": "a Cancel button (event cancel)"
+    },
+    "disabled": {
+     "class": "expression",
+     "type": "expression"
+    }
+   },
+   "events": [
+    "cancel",
+    "finish",
+    "refused",
+    "step"
+   ],
+   "eventDetail": {
+    "cancel": {
+     "dom": "drishti:cancel",
+     "detail": {
+      "type": "null"
+     }
+    },
+    "finish": {
+     "dom": "drishti:finish",
+     "detail": {
+      "type": "null"
+     }
+    },
+    "refused": {
+     "dom": "drishti:refused",
+     "detail": {
+      "type": "null"
+     }
+    },
+    "step": {
+     "dom": "drishti:step",
+     "detail": {
+      "type": "null"
+     }
+    }
+   },
+   "bind": {},
+   "data": [],
+   "slots": [],
+   "alt": "A wizard"
   }
  ]
 }

@@ -5,7 +5,7 @@
   "attr-words": 18,
   "attr-example": 52,
   "prop-words": 6,
-  "prop-type": 8,
+  "prop-type": 5,
   "event-words": 15,
   "event-detail": 15,
   "event-example": 15,
@@ -106,10 +106,7 @@
   ],
   "prop-type": [
    "drishti-button:value",
-   "drishti-code-diff:options",
-   "drishti-code-diff:value",
    "drishti-file-drop:value",
-   "drishti-filter-bar:value",
    "drishti-palette:options",
    "drishti-split:value",
    "elements-view:viewModel"

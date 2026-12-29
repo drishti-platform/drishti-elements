@@ -159,7 +159,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` | `{ value: Object, problems: Object[] }` | The mapping changed; detail.problems is what is still wrong. |
+| `drishti:change` | `{ value: Object<string, string>, problems: Array<{name: string, message: string}> }` | The mapping changed; detail.problems is what is still wrong. |
 
 ### Methods
 

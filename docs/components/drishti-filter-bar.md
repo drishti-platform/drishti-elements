@@ -63,7 +63,7 @@ Every input element also reads `action`, `disabled`, `help`, `mask`, `max`, `min
 |---|---|---|---|
 | `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `FilterBarOptions` | read and write | Every option at once (`FilterBarOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write | The filters as the bar reports them. |
+| `value` | `FilterBarValue` | read and write | The filters as the bar reports them. |
 
 ### Options
 
@@ -72,8 +72,8 @@ The `options` property takes [`FilterBarOptions`](../api/drishti-inputs-filters.
 | Option | Type | Default | Description |
 |---|---|---|---|
 | `fields` | `FilterField[]` |  |  |
-| `model` | `Object` |  | the filters at the start |
-| `bus` | `Object` |  | the drishti-core EventBus it emits on (default: the page's shared bus) |
+| `model` | `Object<string, import('../../drishti-values/src/drishti_filters.js').ColumnFilter>` |  | the filters at the start (a column id to its filter) |
+| `bus` | `import('../../drishti-kernel/src/drishti_events.js').EventBus` |  | the drishti-core EventBus it emits on (default: the page's shared bus) |
 | `coordinator` | `Object` |  | a drishti-linked LinkCoordinator (its setFilterModel, channel = group, instead of the bus) |
 | `channel` | `string` |  | the filter channel's name (default 'default'); the topic is 'ui.filter.&lt;channel&gt;' (filterTopic) |
 | `quick` | `boolean` | `true` | the quick-search field |
@@ -87,7 +87,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` | `{ [field: string]: unknown }` | The filters changed; detail is the filter model that also goes on the bus. |
+| `drishti:change` | `FilterBarValue` | The filters changed; detail is the filter model and the quick filter, as they also go on the bus. |
 
 ### Methods
 

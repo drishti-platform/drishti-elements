@@ -34,7 +34,7 @@ const OPS = { number: [['gt', '>'], ['gte', '≥'], ['lt', '<'], ['lte', '≤'],
  * @property {string} id the column id the model uses
  * @property {string} [label]
  * @property {('set'|'number'|'text'|'date'|'list')} [type='set'] list: a list attribute (contains / any of / all of)
- * @property {Array} [options] a set's members (strings or {value, label})
+ * @property {Array<(string|{value: string, label: string})>} [options] a set's members (strings or {value, label})
  * @property {function(string): (Promise<Array>|Array)} [members] a set's members from a server, by search text
  */
 
@@ -147,10 +147,17 @@ export class FilterModelBar {
 }
 
 /**
+ * What the bar holds and emits: the filter model (a column id to its filter) and the quick search text.
+ * @typedef {Object} FilterBarValue
+ * @property {Object<string, import('../../drishti-values/src/drishti_filters.js').ColumnFilter>} model
+ * @property {string} quickFilter
+ */
+
+/**
  * @typedef {Object} FilterBarOptions
  * @property {FilterField[]} fields
- * @property {Object} [model] the filters at the start
- * @property {Object} [bus] the drishti-core EventBus it emits on (default: the page's shared bus)
+ * @property {Object<string, import('../../drishti-values/src/drishti_filters.js').ColumnFilter>} [model] the filters at the start (a column id to its filter)
+ * @property {import('../../drishti-kernel/src/drishti_events.js').EventBus} [bus] the drishti-core EventBus it emits on (default: the page's shared bus)
  * @property {Object} [coordinator] a drishti-linked LinkCoordinator (its setFilterModel, channel = group, instead of the bus)
  * @property {string} [channel] the filter channel's name (default 'default'); the topic is 'ui.filter.<channel>' (filterTopic)
  * @property {boolean} [quick=true] the quick-search field
@@ -312,7 +319,7 @@ export class FilterBar extends InputBase {
 /**
  * Filters as chips with a quick search.
  * @element drishti-filter-bar
- * @fires drishti:change {{ [field: string]: unknown }} The filters changed; detail is the filter model that also goes on the bus.
+ * @fires drishti:change {FilterBarValue} The filters changed; detail is the filter model and the quick filter, as they also go on the bus.
  * @attr label The bar's name, read aloud.
  * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
  * @prop value The filters as the bar reports them.

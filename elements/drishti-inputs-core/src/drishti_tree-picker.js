@@ -242,7 +242,8 @@ export class TreePicker extends InputBase {
 /**
  * Choices from a hierarchy, opened under a button.
  * @element drishti-tree-picker
- * @fires drishti:change {{ value: Object, leaves: Object }} The ticks changed: detail.value as the picker reports it, detail.leaves the leaf ids.
+ * @bind value drishti:change value
+ * @fires drishti:change {{ value: string[], leaves: string[] }} The ticks changed: detail.value as the picker reports it, detail.leaves the leaf ids.
  * @fires drishti:open {null} The tree opened.
  * @fires drishti:close {null} The tree closed.
  * @fires drishti:load-failed {{ id: string, error: string }} Loading a branch failed.

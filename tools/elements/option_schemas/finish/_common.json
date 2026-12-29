@@ -1,30 +1,248 @@
 {
  "$comment": "Named types shared by every element's schema, written by hand where the JSDoc says Object or *. A finish file names one as {\"x-jsdoc\": \"Name\"}.",
  "defs": {
-  "Scalar": {"description": "one plain value: text, a number, true or false, or nothing", "anyOf": [{"type": "string"}, {"type": "number"}, {"type": "boolean"}, {"type": "null"}]},
-  "JsonValue": {"description": "any JSON value (no function, no element): what a form's value or a default holds; its shape is set by the element's own schema option", "x-loose": true,
-                "anyOf": [{"x-jsdoc": "Scalar"}, {"type": "array", "items": {"x-jsdoc": "JsonValue"}}, {"type": "object", "additionalProperties": {"x-jsdoc": "JsonValue"}}]},
-  "DataRule": {"description": "a rule written as data (drishti-grid-model compileRule): {field, op, value} (a cell rule leaves field out and tests its own value), a list (all hold), {any: [rules]} or {not: rule}",
-               "anyOf": [
-                {"type": "object", "properties": {"field": {"type": "string"}, "op": {"enum": ["eq", "ne", "gt", "ge", "lt", "le", "in", "between", "empty", "filled"]},
-                                                  "value": {"anyOf": [{"x-jsdoc": "Scalar"}, {"type": "array", "items": {"x-jsdoc": "Scalar"}}]}}, "required": ["op"], "additionalProperties": false},
-                {"type": "array", "items": {"x-jsdoc": "DataRule"}},
-                {"type": "object", "properties": {"any": {"type": "array", "items": {"x-jsdoc": "DataRule"}}}, "required": ["any"], "additionalProperties": false},
-                {"type": "object", "properties": {"not": {"x-jsdoc": "DataRule"}}, "required": ["not"], "additionalProperties": false}]},
-  "Format": {"description": "a named format (amount0, pct2, compact, dmy, money ...) or number options", "anyOf": [{"type": "string"}, {"x-jsdoc": "NumberOptions"}]},
-  "Condition": {"description": "a form field's condition (drishti-inputs-forms conditionHolds): {field, equals | notEquals | in | notIn | gt | gte | lt | lte | truthy | falsy | empty}, {all}, {any}, {not}; field is a sibling's key or /path",
-                "anyOf": [
-                 {"type": "object", "properties": {"field": {"type": "string"}, "equals": {"x-jsdoc": "Scalar"}, "notEquals": {"x-jsdoc": "Scalar"},
-                                                   "in": {"type": "array", "items": {"x-jsdoc": "Scalar"}}, "notIn": {"type": "array", "items": {"x-jsdoc": "Scalar"}},
-                                                   "gt": {"type": ["number", "string"]}, "gte": {"type": ["number", "string"]}, "lt": {"type": ["number", "string"]}, "lte": {"type": ["number", "string"]},
-                                                   "truthy": {"type": "boolean"}, "falsy": {"type": "boolean"}, "empty": {"type": "boolean"}}, "required": ["field"], "additionalProperties": false},
-                 {"type": "object", "properties": {"all": {"type": "array", "items": {"x-jsdoc": "Condition"}}}, "required": ["all"], "additionalProperties": false},
-                 {"type": "object", "properties": {"any": {"type": "array", "items": {"x-jsdoc": "Condition"}}}, "required": ["any"], "additionalProperties": false},
-                 {"type": "object", "properties": {"not": {"x-jsdoc": "Condition"}}, "required": ["not"], "additionalProperties": false}]}
+  "Scalar": {
+   "description": "one plain value: text, a number, true or false, or nothing",
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "number"
+    },
+    {
+     "type": "boolean"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "JsonValue": {
+   "description": "any JSON value (no function, no element): what a form's value or a default holds; its shape is set by the element's own schema option",
+   "x-loose": true,
+   "anyOf": [
+    {
+     "x-jsdoc": "Scalar"
+    },
+    {
+     "type": "array",
+     "items": {
+      "x-jsdoc": "JsonValue"
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": {
+      "x-jsdoc": "JsonValue"
+     }
+    }
+   ]
+  },
+  "DataRule": {
+   "description": "a rule written as data (drishti-grid-model compileRule): {field, op, value} (a cell rule leaves field out and tests its own value), a list (all hold), {any: [rules]} or {not: rule}",
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "field": {
+       "type": "string"
+      },
+      "op": {
+       "enum": [
+        "eq",
+        "ne",
+        "gt",
+        "ge",
+        "lt",
+        "le",
+        "in",
+        "between",
+        "empty",
+        "filled"
+       ]
+      },
+      "value": {
+       "anyOf": [
+        {
+         "x-jsdoc": "Scalar"
+        },
+        {
+         "type": "array",
+         "items": {
+          "x-jsdoc": "Scalar"
+         }
+        }
+       ]
+      }
+     },
+     "required": [
+      "op"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "array",
+     "items": {
+      "x-jsdoc": "DataRule"
+     }
+    },
+    {
+     "type": "object",
+     "properties": {
+      "any": {
+       "type": "array",
+       "items": {
+        "x-jsdoc": "DataRule"
+       }
+      }
+     },
+     "required": [
+      "any"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "not": {
+       "x-jsdoc": "DataRule"
+      }
+     },
+     "required": [
+      "not"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "Format": {
+   "description": "a named format (amount0, pct2, compact, dmy, money ...) or number options",
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "x-jsdoc": "NumberOptions"
+    }
+   ]
+  },
+  "Condition": {
+   "description": "a form field's condition (drishti-inputs-forms conditionHolds): {field, equals | notEquals | in | notIn | gt | gte | lt | lte | truthy | falsy | empty}, {all}, {any}, {not}; field is a sibling's key or /path",
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "field": {
+       "type": "string"
+      },
+      "equals": {
+       "x-jsdoc": "Scalar"
+      },
+      "notEquals": {
+       "x-jsdoc": "Scalar"
+      },
+      "in": {
+       "type": "array",
+       "items": {
+        "x-jsdoc": "Scalar"
+       }
+      },
+      "notIn": {
+       "type": "array",
+       "items": {
+        "x-jsdoc": "Scalar"
+       }
+      },
+      "gt": {
+       "type": [
+        "number",
+        "string"
+       ]
+      },
+      "gte": {
+       "type": [
+        "number",
+        "string"
+       ]
+      },
+      "lt": {
+       "type": [
+        "number",
+        "string"
+       ]
+      },
+      "lte": {
+       "type": [
+        "number",
+        "string"
+       ]
+      },
+      "truthy": {
+       "type": "boolean"
+      },
+      "falsy": {
+       "type": "boolean"
+      },
+      "empty": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "field"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "all": {
+       "type": "array",
+       "items": {
+        "x-jsdoc": "Condition"
+       }
+      }
+     },
+     "required": [
+      "all"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "any": {
+       "type": "array",
+       "items": {
+        "x-jsdoc": "Condition"
+       }
+      }
+     },
+     "required": [
+      "any"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "not": {
+       "x-jsdoc": "Condition"
+      }
+     },
+     "required": [
+      "not"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  }
  },
  "def_patch": {
-  "ColumnFilter": {"value": {"x-jsdoc": "Scalar"}, "valueTo": {"x-jsdoc": "Scalar"}, "values": {"type": "array", "items": {"x-jsdoc": "Scalar"}},
-                   "excluded": {"type": "array", "items": {"x-jsdoc": "Scalar"}}},
-  "GraphMeasure": {"format": {"x-jsdoc": "Format"}}
+  "GraphMeasure": {
+   "format": {
+    "x-jsdoc": "Format"
+   }
+  }
  }
 }

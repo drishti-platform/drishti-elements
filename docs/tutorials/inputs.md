@@ -1640,6 +1640,26 @@ Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
 </script>
 ```
 
+### One changed setting, unified
+
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=code-diff&tab=examples&ex=1).
+
+The two sides in one column: the removed line above the added one. The language is an attribute, the older text an option and the newer text the element's value.
+
+```js
+<drishti-code-diff mode="yaml"></drishti-code-diff>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-code', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-code-diff');
+  Drishti.elements.kits.bindElement(el, {
+    options: { layout: 'unified', labels: ['Approved', 'Asked'], original: 'limit: 20000000' },
+    value: 'limit: 25000000'
+  });
+});
+</script>
+```
+
 ## Step 24: Filter bar
 
 Filters as chips (sets, numbers, text, dates with presets) and a quick search; its filter model goes out on a bus, and a grid follows it.

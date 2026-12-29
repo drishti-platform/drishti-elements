@@ -21,10 +21,10 @@ import type { InspectorOptions, LayoutCanvasOptions, ShellOptions, YamlPaneOptio
 import type { TurnOptions } from '@drishti/elements/events-agui';
 import type { GraphData, GraphOptions } from '@drishti/elements/graph-core';
 import type { GridViewOptions } from '@drishti/elements/grid-view';
-import type { CodeEditorOptions } from '@drishti/elements/inputs-code';
+import type { CodeDiffOptions, CodeEditorOptions } from '@drishti/elements/inputs-code';
 import type { ButtonGroupOptions, ButtonOptions, ComboboxOptions, FileDropOptions, MultiSelectOptions, NavListOptions, SelectOptions, SplitPaneOptions, SwitchOptions, TabsOptions, TreePickerOptions } from '@drishti/elements/inputs-core';
 import type { DatePickerOptions, DateRangeOptions, DateTimePickerOptions, TimePickerOptions } from '@drishti/elements/inputs-dates';
-import type { FilterBarOptions } from '@drishti/elements/inputs-filters';
+import type { FilterBarOptions, FilterBarValue } from '@drishti/elements/inputs-filters';
 import type { ColumnMapOptions, FormOptions } from '@drishti/elements/inputs-forms';
 import type { AccordionOptions, MaskedInputOptions, NumberInputOptions, SliderOptions, TagsInputOptions, WizardOptions } from '@drishti/elements/inputs-more';
 import type { CompareOptions } from '@drishti/elements/tree-compare';
@@ -114,13 +114,13 @@ export interface DrishtiCodeElement extends HTMLElement {
 /** <drishti-code-diff> of drishti-inputs-code. */
 export interface DrishtiCodeDiffElement extends HTMLElement {
   disabled: boolean;
-  options: unknown;
-  value: unknown;
+  options: CodeDiffOptions;
+  value: CodeDiffOptions['value'];
 }
 
 /** The detail of each event of <drishti-column-map> that its library types. */
 export interface DrishtiColumnMapEvents {
-  'drishti:change': { value: Object, problems: Object[] };
+  'drishti:change': { value: Object<string, string>, problems: Array<{name: string, message: string}> };
 }
 
 /** <drishti-column-map> of drishti-inputs-forms. */
@@ -211,14 +211,14 @@ export interface DrishtiFileDropElement extends HTMLElement {
 
 /** The detail of each event of <drishti-filter-bar> that its library types. */
 export interface DrishtiFilterBarEvents {
-  'drishti:change': { [field: string]: unknown };
+  'drishti:change': FilterBarValue;
 }
 
 /** <drishti-filter-bar> of drishti-inputs-filters. */
 export interface DrishtiFilterBarElement extends HTMLElement {
   disabled: boolean;
   options: FilterBarOptions;
-  value: unknown;
+  value: FilterBarValue;
 }
 
 /** The detail of each event of <drishti-form> that its library types. */
@@ -481,7 +481,7 @@ export interface DrishtiTreeElement extends HTMLElement {
 
 /** The detail of each event of <drishti-tree-picker> that its library types. */
 export interface DrishtiTreePickerEvents {
-  'drishti:change': { value: Object, leaves: Object };
+  'drishti:change': { value: string[], leaves: string[] };
   'drishti:close': null;
   'drishti:load-failed': { id: string, error: string };
   'drishti:open': null;

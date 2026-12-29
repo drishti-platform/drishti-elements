@@ -1102,10 +1102,10 @@ A table to export.
 |---|---|---|
 | `type` | `('text'\|'number'\|'date'\|'set'\|'blank'\|'list')` |  |
 | `[op]` | `string` | list: has, anyOf, allOf (a list attribute, as Rachana's has / any_of / all_of); text: contains, notContains, equals, notEquals, startsWith, endsWith; number and date: equals, notEquals, lt, lte, gt, gte, between; blank: blank, notBlank |
-| `[value]` | `*` |  |
-| `[valueTo]` | `*` | the upper end of between (inclusive) |
-| `[values]` | `Array&lt;*&gt;` | set: the members kept; list: the values asked for (op has: one; anyOf, allOf: several) |
-| `[excluded]` | `Array&lt;*&gt;` | set: the members left out |
+| `[value]` | `(string\|number\|boolean\|null)` |  |
+| `[valueTo]` | `(string\|number\|boolean\|null)` | the upper end of between (inclusive) |
+| `[values]` | `Array&lt;(string\|number\|boolean\|null)&gt;` | set: the members kept; list: the values asked for (op has: one; anyOf, allOf: several) |
+| `[excluded]` | `Array&lt;(string\|number\|boolean\|null)&gt;` | set: the members left out |
 | `[caseSensitive]` | `boolean` | text: compare as typed (default: case ignored) |
 | `[ignoreAccents]` | `boolean` | text: compare without accents (é as e; default: accents count) |
 | `[join]` | `('and'\|'or')` | compound: how the conditions combine (default and) |

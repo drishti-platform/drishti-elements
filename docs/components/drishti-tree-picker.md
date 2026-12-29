@@ -115,7 +115,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` | `{ value: Object, leaves: Object }` | The ticks changed: detail.value as the picker reports it, detail.leaves the leaf ids. |
+| `drishti:change` | `{ value: string[], leaves: string[] }` | The ticks changed: detail.value as the picker reports it, detail.leaves the leaf ids. |
 | `drishti:close` | `null` | The tree closed. |
 | `drishti:load-failed` | `{ id: string, error: string }` | Loading a branch failed. |
 | `drishti:open` | `null` | The tree opened. |

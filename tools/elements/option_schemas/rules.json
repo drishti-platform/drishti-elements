@@ -1,25 +1,30 @@
 {
  "$comment": "The rules of the option schemas (option_schemas.py). elements: the elements with a schema; pending: the stable elements whose schema is still to be written (may only shrink: the guard fails on a stable element in neither list). data_names: option names that are rows. never_offered, use (the Core construct to write instead), held (waiting for a gate): kinds not offered, and why. alt and alt_required: the text alternative, and the kinds that paint no text of their own. units: measured parts of an element. below_floor: an element whose generator-alone share is under 85 %, with the reason. finish_ceiling: the hand-written shapes of each finish file (may only fall). event_sources: where an element's dispatched event names are listed.",
  "elements": [
-  "drishti-chart",
-  "drishti-form",
-  "drishti-graph",
-  "drishti-grid"
- ],
- "pending": [
   "drishti-accordion",
   "drishti-board",
+  "drishti-chart",
+  "drishti-code-diff",
+  "drishti-column-map",
+  "drishti-filter-bar",
+  "drishti-form",
+  "drishti-graph",
+  "drishti-grid",
+  "drishti-split",
+  "drishti-tabs",
+  "drishti-tree",
+  "drishti-tree-picker",
+  "drishti-wizard"
+ ],
+ "pending": [
   "drishti-button",
   "drishti-button-group",
   "drishti-code",
-  "drishti-code-diff",
-  "drishti-column-map",
   "drishti-combobox",
   "drishti-date",
   "drishti-date-range",
   "drishti-datetime",
   "drishti-file-drop",
-  "drishti-filter-bar",
   "drishti-inert",
   "drishti-masked",
   "drishti-multiselect",
@@ -29,15 +34,10 @@
   "drishti-sequence",
   "drishti-slider",
   "drishti-spans",
-  "drishti-split",
   "drishti-switch",
-  "drishti-tabs",
   "drishti-tags",
   "drishti-threads",
   "drishti-time",
-  "drishti-tree",
-  "drishti-tree-picker",
-  "drishti-wizard",
   "elements-shell",
   "elements-view"
  ],
@@ -67,7 +67,14 @@
   "drishti-chart",
   "drishti-graph"
  ],
- "use": {},
+ "use": {
+  "drishti-tabs": "layout.tabs on the screen, or a tabs panel (each, tabTitle, panels): Core lays panels out in tabs",
+  "drishti-split": "layout.split on the screen: Core splits the screen into resizable areas",
+  "drishti-accordion": "layout.sections with collapsible on a panel: Core folds sections of the screen",
+  "drishti-wizard": "form: with steps: a Core form takes its fields in steps, with rules and drafts",
+  "drishti-tree": "a tree panel (rows, node, parent or path, mode): the Core kind draws a tree from a data entry",
+  "drishti-board": "a board panel (rows, rowKey, column, card, stages): the Core kind of level 1.3 draws cards in columns and lanes"
+ },
  "held": {},
  "below_floor": {
   "drishti-grid": "the data rules (rowRules, cellRules, spans), the pivot options and the chrome options (sidePanel, statusItems, overlay, rowDrag, charts, editing, detail) are open in GridViewOptions' JSDoc: they move to typedefs at source in step 2"

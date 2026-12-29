@@ -118,7 +118,8 @@ test('the grid offers every event its view dispatches', () => {
 test('the gallery\'s examples are accepted once their page-script parts and sample rows are out', () => {
   const by = galleryProps();
   // a gallery example's option the schema refuses on purpose: none at present
-  const known = new Set(['drishti-form value']);      // the gallery's options panel starts the form's value as '' (an empty text field), not an object
+  // the gallery's options panel starts a value as '' (an empty text field), not the object or list the element takes
+  const known = new Set(['drishti-form value', 'drishti-column-map value', 'drishti-tree-picker value']);
   const problems = [];
   let seen = 0;
   for (const k of KINDS) {

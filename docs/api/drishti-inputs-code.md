@@ -438,7 +438,7 @@ A diff of two texts, side by side or unified, highlighted by the language; no Co
 | Parameter | Type | Meaning |
 |---|---|---|
 | `host` | `HTMLElement` |  |
-| `o` | `{original: string, value: string, mode: string, layout: ('side'\|'unified'), labels: string[]}` | labels: the two sides' names (default Before, After) |
+| `o` | `CodeDiffOptions` |  |
 
 #### `CodeDiff.render()`
 
@@ -453,6 +453,22 @@ Shows two other texts.
 | Parameter | Type | Meaning |
 |---|---|---|
 | `original` | `string` |  |
+| `value` | `string` |  |
+
+Returns `void`.
+
+#### `CodeDiff.getValue()`
+
+The newer text (what the element's value reads).
+
+Returns `string`.
+
+#### `CodeDiff.setValue(value)`
+
+Shows another newer text against the same older one (what setting the element's value does).
+
+| Parameter | Type | Meaning |
+|---|---|---|
 | `value` | `string` |  |
 
 Returns `void`.
@@ -540,6 +556,18 @@ A lint problem.
 | `[lineWrapping=false]` | `boolean` |  |
 | `[tabLeaves=false]` | `boolean` | Tab and Shift+Tab move the focus out of the editor (a small box in a form) instead of indenting |
 | `[singleLine=false]` | `boolean` | one line, as a form's text field (a formula, a filter): Enter adds no line (the page's Enter key still runs), a line break pasted or set becomes a space; with height 'auto' it grows as the line wraps |
+
+### `CodeDiffOptions` : `Object`
+
+The options of a CodeDiff.
+
+| Name | Type | Meaning |
+|---|---|---|
+| `original` | `string` | the older text |
+| `value` | `string` | the newer text |
+| `[mode]` | `string` | the language that highlights both (as a CodeEditor's mode) |
+| `[layout='side']` | `('side'\|'unified')` | side: the two texts in two columns; unified: one column, removed lines above added ones |
+| `[labels]` | `string[]` | the two sides' names (default Before, After) |
 
 ### `CatalogueEntry` : `Object`
 

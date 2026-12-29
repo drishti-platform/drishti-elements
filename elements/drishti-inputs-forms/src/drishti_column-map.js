@@ -155,7 +155,8 @@ export class ColumnMap extends InputBase {
 /**
  * Match the columns of a file to the fields you need.
  * @element drishti-column-map
- * @fires drishti:change {{ value: Object, problems: Object[] }} The mapping changed; detail.problems is what is still wrong.
+ * @bind value drishti:change value
+ * @fires drishti:change {{ value: Object<string, string>, problems: Array<{name: string, message: string}> }} The mapping changed; detail.problems is what is still wrong.
  * @attr disabled Present: kept for the shared attributes; the mapping stays editable.
  * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
  * @method focus Calls the control's own focus where it has one, else the browser's focus of the element.

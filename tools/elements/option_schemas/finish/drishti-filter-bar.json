@@ -1,0 +1,8 @@
+{
+ "$comment": "<drishti-filter-bar>: the shapes are the JSDoc of drishti_filter-bar.js and drishti-values' ColumnFilter; the coordinator is a live object of the page.",
+ "options": {
+  "coordinator": {
+   "class": "code-only"
+  }
+ }
+}
