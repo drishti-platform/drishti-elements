@@ -19,6 +19,8 @@ Each release lists what changed, by library. One version for every library: the 
 
 ## 5.0.0 (unreleased)
 
+- **New guides and gallery showcases for the grid, the inputs and the foundation.** Getting started, theming, accessibility and testing guides;
+  notes on when to use each component; examples for every library of these families; an editable trade blotter and a pivot analysis to copy from.
 - **More BI product names on the guard's list** (`config/names-not-used.txt`).
 A major release because a library is removed and twenty-two grid names change; the earlier names keep working until 6.0.0.
 
