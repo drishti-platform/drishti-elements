@@ -308,13 +308,44 @@ def test_a_sutra_writes_no_data_or_named_attribute_on_a_button_or_a_form_control
     """A console page's handlers key on data-*: el.button data and attrs, the same on each button of a group and a form field's hook
     are a page's script's (code-only), so a Sutra names no attribute of the page through them."""
     kinds = _kinds()
-    for name in ("data", "attrs"):
+    for name in ("action", "data", "attrs"):
         assert kinds["el.button"]["options"][name]["class"] == "code-only", name
     inputs = json.loads((ROOT / "elements" / "drishti-inputs-core" / "drishti_options.schema.json").read_text(encoding="utf-8"))
     button = inputs["$defs"]["ButtonOptions"]
-    assert not {"data", "attrs"} & set(button["properties"]), "a button of a group takes no data or attrs from a Sutra"
+    assert not {"action", "data", "attrs"} & set(button["properties"]), "a button of a group takes no action, data or attrs from a Sutra"
     assert button["additionalProperties"] is False
     forms = json.loads((ROOT / "elements" / "drishti-inputs-forms" / "drishti_options.schema.json").read_text(encoding="utf-8"))
     field = forms["$defs"]["FieldSchema"]
     assert "hook" not in field["properties"] and field["additionalProperties"] is False
 
+
+ADDRESS = re.compile(r"^(src|url|href|routes|link)$|(Src|Url|URL|Href|Base)$")
+
+
+@pytest.mark.static
+def test_no_address_like_option_is_one_a_sutra_writes():
+    """A Sutra names no address an element fetches, connects to or links to: such an option or member is code (stripped), code-only or
+    the host's (x-host). Rows of a data entry are not an address the Sutra writes."""
+    bad = []
+    names_a_field = {"drishti-board.card.link"}                        # the row's field a selection reports, not an address
+    def walk(n, where, defs, seen):
+        if not isinstance(n, dict) or n.get("x-code") or n.get("x-host") or n.get("x-class") in ("code-only", "data"):
+            return
+        ref = n.get("$ref", "").split("/")[-1]
+        if ref and ref not in seen:
+            walk(defs.get(ref, {}), where, defs, seen | {ref})
+        for name, v in (n.get("properties") or {}).items():
+            writable = not (v.get("x-code") or v.get("x-host") or v.get("x-class") in ("code-only", "data"))
+            # an object is not an address (a chart's link is a selection bus, a view's links hold only hooks); routes is a map of them
+            if writable and ADDRESS.search(name) and (v.get("type") == "string" or name == "routes"):
+                bad.append(f"{where}.{name}")
+            walk(v, f"{where}.{name}", defs, seen)
+        for key in ("items", "additionalProperties"):
+            walk(n.get(key), where + "[]", defs, seen)
+        for v in n.get("anyOf") or []:
+            walk(v, where, defs, seen)
+    for kind in _kinds().values():
+        lib = json.loads((ROOT / "elements" / kind["library"] / "drishti_options.schema.json").read_text(encoding="utf-8"))
+        walk(lib["$defs"][kind["tag"]], kind["tag"], lib["$defs"], frozenset())
+    bad = sorted(set(bad) - names_a_field)
+    assert not bad, f"an address a Sutra may write: {bad}"

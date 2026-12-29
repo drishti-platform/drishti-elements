@@ -1,6 +1,12 @@
 {
- "$comment": "<elements-view>: the ViewModel and the host's sources are objects a page's script supplies (a live bus, the libraries, the ViewModel itself): a Sutra never sets them.",
+ "$comment": "<elements-view>: the ViewModel and the host's sources are objects a page's script supplies (a live bus, the libraries, the ViewModel itself): a Sutra never sets them; nor any address the view fetches or connects to (src, mapsBase, live.url).",
  "options": {
+  "src": {
+   "class": "code-only"
+  },
+  "mapsBase": {
+   "class": "code-only"
+  },
   "libraries": {
    "class": "code-only"
   },
@@ -9,6 +15,11 @@
   },
   "viewModel": {
    "class": "code-only"
+  }
+ },
+ "def_patch": {
+  "LiveOptions": {
+   "url": { "x-code": "set by a page's script" }
   }
  }
 }

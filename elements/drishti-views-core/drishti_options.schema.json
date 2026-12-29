@@ -211,9 +211,9 @@
      ]
     },
     "mapsBase": {
-     "type": "string",
+     "x-code": "set by a page's script",
      "description": "the folder of the map shapes for the default helper (default: the static root's vendor/echarts/maps/)",
-     "x-class": "expression"
+     "x-class": "code-only"
     },
     "gl": {
      "x-code": "function",
@@ -296,9 +296,9 @@
      "x-class": "expression"
     },
     "src": {
-     "type": "string",
+     "x-code": "set by a page's script",
      "description": "The address of the ViewModel JSON.",
-     "x-class": "expression"
+     "x-class": "code-only"
     }
    },
    "additionalProperties": false
@@ -311,8 +311,7 @@
      "description": "the page's Events (drishti-events) to subscribe through"
     },
     "url": {
-     "type": "string",
-     "description": "the server's events address, connected for this view when no events is given"
+     "x-code": "set by a page's script"
     },
     "topic": {
      "type": "string",

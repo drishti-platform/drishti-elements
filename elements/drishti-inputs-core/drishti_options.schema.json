@@ -28,9 +28,9 @@
      "x-class": "expression"
     },
     "action": {
-     "type": "string",
+     "x-code": "set by a page's script",
      "description": "the action's name (data-action)",
-     "x-class": "expression"
+     "x-class": "code-only"
     },
     "variant": {
      "enum": [
@@ -744,8 +744,7 @@
      "description": "the words"
     },
     "action": {
-     "type": "string",
-     "description": "the action's name (data-action)"
+     "x-code": "set by a page's script"
     },
     "variant": {
      "enum": [

@@ -28,12 +28,9 @@
      "x-class": "expression"
     },
     "routes": {
-     "type": "object",
-     "additionalProperties": {
-      "type": "string"
-     },
+     "x-code": "set by a page's script",
      "description": "the host's addresses of the chrome's own tools, each a template of {name} words filled and encoded: home, command ({q}), asof ({date}, {known}, {path}), live and pause ({current}, {path}), approvals, bell, server ({id}), servers, signIn, signInHelp, enter; a tool with none is a button that raises its event",
-     "x-class": "value"
+     "x-class": "code-only"
     },
     "fromParam": {
      "type": "string",
