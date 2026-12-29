@@ -18,7 +18,7 @@
 
 Forms from a schema with four eyes, the guarded action, column mapping, a page's own fields upgraded
 
-Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`, declarations `elements/drishti-inputs-forms/drishti-inputs-forms.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 93,523 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-inputs-forms/drishti_inputs_forms.js`, global `Drishti.elements.inputs_forms`, declarations `elements/drishti-inputs-forms/drishti-inputs-forms.d.ts`; layer 4, stability [stable](../POLICY.md#stability-tiers), since 3.7.0, bundle 93,622 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|
@@ -833,7 +833,7 @@ A field of a form schema.
 | `[stepMinutes]` | `number` | time, datetime: the minutes between the times offered (default 15) |
 | `[name]` | `string` | the name a surrounding server form submits the value under (hidden inputs; a native control carries it) |
 | `[nameValue]` | `*` | boolean with a name: what is submitted when it is on (default "true") |
-| `[hook]` | `(string\|Object&lt;string, string&gt;)` | data attributes on the field's control: "format-title" is data-format-title=""; an object sets each attribute as given (the hooks tutorials and tests find a field by) |
+| `[hook]` | `(string\|Object&lt;string, string&gt;)` | data attributes on the field's control: "format-title" is data-format-title=""; an object sets each attribute the kernel's attrAllowed accepts (never an on* handler or a style; the hooks tutorials and tests find a field by) |
 | `[step]` | `string` | the step (of the form's steps) the field belongs to |
 | `[dependsOn]` | `string` | enum lists: the field whose chosen values narrow the values offered (see parents) |
 | `[parents]` | `Object&lt;string, string[]&gt;` | enum lists: for each value, the values of dependsOn it goes with |

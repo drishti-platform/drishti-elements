@@ -320,3 +320,25 @@ test('the number input and the slider send change with the value their manifests
   assert.deepEqual(said(c.host, 'drishti:change'), [{ value: [2, 11] }]);
   assert.deepEqual(r.getValue(), [2, 11]);
 });
+
+test('a button\'s attrs and data and a form field\'s hook pass the kernel\'s attrAllowed: on* handlers and style are refused', async () => {
+  const { Button } = await import('../../elements/drishti-inputs-core/src/drishti_index.js');
+  const { applyHook } = await import('../../elements/drishti-inputs-forms/src/drishti_index.js');
+  const { host } = page();
+  const b = new Button(host, { label: 'Go', attrs: { onclick: 'steal()', style: 'color:red', 'aria-controls': 'p1', tabindex: '0', OnMouseOver: 'x()' },
+    data: { ok: '1', 'bad key': '2', 'x"onclick': '3' } });
+  const el = b.button;
+  assert.equal(el.getAttribute('onclick'), null);
+  assert.equal(el.getAttribute('style'), null);
+  assert.equal(el.getAttribute('OnMouseOver') || el.getAttribute('onmouseover'), null);
+  assert.equal(el.getAttribute('aria-controls'), 'p1');
+  assert.equal(el.getAttribute('tabindex'), '0');
+  assert.equal(el.getAttribute('data-ok'), '1');
+  assert.equal(el.getAttribute('data-bad key'), null);
+  const f = page().doc.createElement('input');
+  applyHook(f, { onfocus: 'x()', style: 'display:none', 'data-field': 'limit', 'aria-label': 'Limit' });
+  assert.equal(f.getAttribute('onfocus'), null);
+  assert.equal(f.getAttribute('style'), null);
+  assert.equal(f.getAttribute('data-field'), 'limit');
+  assert.equal(f.getAttribute('aria-label'), 'Limit');
+});

@@ -1223,7 +1223,7 @@
      "$ref": "#/$defs/Scalar"
     },
     "hook": {
-     "description": "data attributes on the field's control: \"format-title\" is data-format-title=\"\"; an object sets each attribute as given (the hooks tutorials and tests find a field by)",
+     "description": "data attributes on the field's control: \"format-title\" is data-format-title=\"\"; an object sets each attribute the kernel's attrAllowed accepts (never an on* handler or a style; the hooks tutorials and tests find a field by)",
      "anyOf": [
       {
        "type": "string"

@@ -20,7 +20,7 @@
    objects) or by a custom widget a page defines (defineWidget, or the form's widgets option). A field with a name is submitted by a
    surrounding server form: a native control carries the name, a picker writes hidden inputs. A field's hook puts data attributes on its
    control, so tutorials and tests find it. */
-import { tx } from '../../drishti-kernel/src/drishti_index.js';
+import { tx, attrAllowed } from '../../drishti-kernel/src/drishti_index.js';
 import { formatNumber, isMasked, maskChip } from '../../drishti-values/src/drishti_index.js';
 import { fieldsOf, getPath, parseField, words, currencyOf, offeredValues } from './drishti_schema.js';
 import { DatePicker } from '../../drishti-inputs-dates/src/drishti_index.js';
@@ -90,8 +90,9 @@ export function defaultWidget(fs) {
  */
 export function applyHook(el, hook) {
   if (!el || !hook) { return; }
-  if (typeof hook === 'string') { el.setAttribute(hook.indexOf('data-') === 0 ? hook : 'data-' + hook, ''); return; }
-  Object.keys(hook).forEach((k) => { if (k === 'class') { String(hook[k]).split(/\s+/).filter(Boolean).forEach((c) => el.classList.add(c)); } else { el.setAttribute(k, hook[k] === true ? '' : String(hook[k])); } });
+  if (typeof hook === 'string') { const n = hook.indexOf('data-') === 0 ? hook : 'data-' + hook; if (attrAllowed(n)) { el.setAttribute(n, ''); } return; }
+  // the kernel's one attribute check: a hook never sets an on* handler, a style or a name outside the allow-list
+  Object.keys(hook).forEach((k) => { if (k === 'class') { String(hook[k]).split(/\s+/).filter(Boolean).forEach((c) => el.classList.add(c)); } else if (attrAllowed(k)) { el.setAttribute(k, hook[k] === true ? '' : String(hook[k])); } });
 }
 
 /**

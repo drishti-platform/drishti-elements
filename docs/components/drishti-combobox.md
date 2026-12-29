@@ -19,7 +19,7 @@
 
 A text field that searches as the reader types and offers matches.
 
-library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · form-associated · light DOM
+library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,778 bytes · form-associated · light DOM
 
 ```example combobox
 <drishti-combobox></drishti-combobox>

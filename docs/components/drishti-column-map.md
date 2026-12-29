@@ -19,7 +19,7 @@
 
 Match the columns of a file to the fields you need.
 
-library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 93,523 bytes · not form-associated · light DOM
+library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 93,622 bytes · not form-associated · light DOM
 
 ```example column-map
 <drishti-column-map></drishti-column-map>

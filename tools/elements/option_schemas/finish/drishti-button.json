@@ -1,8 +1,11 @@
 {
- "$comment": "<drishti-button>: data is the page's own data-* attributes the Sutra sets (a literal map), not rows from the panel's data entry.",
+ "$comment": "<drishti-button>: data is the page's own data-* attributes the Sutra sets (a literal map), not rows from the panel's data entry; attrs names attributes of the page: a page's script sets it, never a Sutra.",
  "options": {
   "data": {
    "class": "value"
+  },
+  "attrs": {
+   "class": "code-only"
   }
  }
 }

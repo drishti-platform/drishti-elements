@@ -89,16 +89,13 @@
      "additionalProperties": {
       "type": "string"
      },
-     "description": "data-* attributes (without the prefix)",
+     "description": "data-* attributes (without the prefix; letters, digits and - only, else left out)",
      "x-class": "value"
     },
     "attrs": {
-     "type": "object",
-     "additionalProperties": {
-      "type": "string"
-     },
-     "description": "other attributes (aria-controls, tabindex ...); null or undefined values are left out",
-     "x-class": "value"
+     "x-code": "set by a page's script",
+     "description": "other attributes (aria-controls, tabindex ...); null or undefined values are left out, and so is any name the kernel's attrAllowed refuses (on* handlers, style, src, srcdoc, formaction, names outside its allow-list)",
+     "x-class": "code-only"
     },
     "onClick": {
      "x-code": "function",
@@ -801,14 +798,14 @@
      "additionalProperties": {
       "type": "string"
      },
-     "description": "data-* attributes (without the prefix)"
+     "description": "data-* attributes (without the prefix; letters, digits and - only, else left out)"
     },
     "attrs": {
      "type": "object",
      "additionalProperties": {
       "type": "string"
      },
-     "description": "other attributes (aria-controls, tabindex ...); null or undefined values are left out"
+     "description": "other attributes (aria-controls, tabindex ...); null or undefined values are left out, and so is any name the kernel's attrAllowed refuses (on* handlers, style, src, srcdoc, formaction, names outside its allow-list)"
     }
    },
    "additionalProperties": false,

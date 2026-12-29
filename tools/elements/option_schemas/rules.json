@@ -112,8 +112,8 @@
    "drishti-threads.messages": "the bodies are rows of the data entry, drawn inert (markup basic or plain); a Sutra never writes them"
   },
   "attributes": {
-   "drishti-button.attrs": "any attribute name, set with setAttribute as given: an on* handler, style or href is not refused here (the kernel's attribute allow-list in drishti_dom.js is not used); for GC: allow-list or code-only",
-   "drishti-button.data": "data-<key> attributes: the name is always data-*, the value text; for GC: keys of letters, digits and -"
+   "drishti-button.attrs": "code-only (a page's script); each name goes through the kernel's attrAllowed: on* handlers, style, src, srcdoc, formaction and names outside the allow-list are left out",
+   "drishti-button.data": "data-<key> through attrAllowed: keys of letters, digits and - only, else left out; the value is text"
   }
  }
 }
