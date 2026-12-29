@@ -132,3 +132,34 @@ What the tests (not the runner) show on the benchmark page's synthetic data, whi
 * **First rows before the last batch.** A throttled stream of 30,000 rows in 60 chunks draws its first rows after a handful of chunks and the grid scrolls to row 200 while it loads.
 
 
+
+## Python in the browser (drishti-python)
+
+**Method.** `tests/test_elements_python_browser.py` opens `elements/drishti-python/drishti_harness.html` from a routed origin with the
+page policy (no `'wasm-unsafe-eval'`) and the worker policy on the worker alone, on the pinned runtime (Pyodide 314.0.7, profile `maths`:
+NumPy and SciPy, 30.5 MB on disk) installed by `python3 tools/elements/python_runtime.py`. The harness times five things: the worker
+started and the runtime ready (cold), the first call that loads NumPy, the first call that loads SciPy (the gamma fit), a fresh worker
+after a timeout ended the last one (restart), and a call to a function already loaded (cached). One page, one run per engine, files served
+from disk with no network.
+
+**Machine.** 24 CPUs, 61 GB, Playwright 1.64.1 (Chromium, Firefox, WebKit), a shared machine with a 1-minute load near 30: read the
+figures as an upper bound.
+
+**Scope.** Elements' own figures only.
+
+### Elements 5.1.0 (preview)
+
+| Measure | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| Cold: worker to runtime ready | 7.3 s | 7.3 s | 8.5 s |
+| First call that loads NumPy | 2.8 s | 2.7 s | 2.6 s |
+| First call that loads SciPy | 14.0 s | 17.6 s | 19.8 s |
+| Restart after a timeout | 8.4 s | 8.2 s | 8.8 s |
+| A cached call (quantiles of 2,000 numbers) | 7 ms | 5 ms | 15 ms |
+
+* **Pay once per page, not per call.** The worker stays for five idle minutes; every call after the first to a function is a cached call.
+  A page should `warm()` the runner when the user opens the panel that needs it, and show its JavaScript figure until the answer comes.
+* **SciPy is the slow part.** Load it only when a function declares it; a NumPy-only function never pays for it. A call's own limit
+  (`timeoutMs`) starts after its packages are loaded, so the first call is not refused for the download.
+* **A timeout costs a restart.** Ending the worker is the only way to stop Python; the next call starts a fresh worker (about the cold time
+  without the browser's first download, which it keeps in its cache).

@@ -29,7 +29,8 @@ const FUNCS = [
     out: { a: 'float64[]', b: 'float32[]', c: 'int32[]', d: 'uint8[]', m: 'matrix', n: 'number', s: 'string', f: 'boolean' }, timeoutMs: 1000 },
   { name: 'demo.slow', url: '/static/modules/demo/slow.py', sha256: SHA, in: { x: 'float64[]' }, out: 'number', timeoutMs: 5000 },
   { name: 'demo.fail', url: '/static/modules/demo/fail.py', sha256: SHA, in: {}, out: 'number' },
-  { name: 'demo.crash', url: '/static/modules/demo/crash.py', sha256: SHA, in: { x: 'float64[]' }, out: 'number' }
+  { name: 'demo.crash', url: '/static/modules/demo/crash.py', sha256: SHA, in: { x: 'float64[]' }, out: 'number' },
+  { name: 'demo.unprepared', url: '/static/modules/demo/unprepared.py', sha256: SHA, in: {}, out: 'number', timeoutMs: 10 }
 ];
 
 /** A stand-in for the Python worker: answers init and the demo functions the way the real worker's protocol does. */
@@ -51,6 +52,7 @@ function fakeWorkers(o) {
         answer({ id: copy.id, ok: true, value: { runtime: '314.0.7' }, ms: 0 }, 3);
         return;
       }
+      if (copy.name !== 'demo.unprepared') { answer({ id: copy.id, started: true }); }       // prepared at once (demo.unprepared never is)
       if (copy.name === 'demo.echo') { answer({ id: copy.id, ok: true, value: copy.args, ms: 2 }); return; }
       if (copy.name === 'demo.fail') {
         answer({ id: copy.id, ok: false, error: { name: 'PythonError', message: 'division by zero', pythonType: 'ZeroDivisionError', line: 7, detail: 'Traceback (most recent call last):\n  ...' } });
@@ -150,6 +152,13 @@ test('a timeout ends the worker; the next call goes to a fresh one; a caller may
   const slow = py2.call('demo.slow', { x: new Float64Array(1) }, { timeoutMs: 600000 });
   await py2.warm();
   assert.equal(py2.current.timeoutMs, 5000);
+  // preparing (the file, the packages) has the start-up limit, not the call's: a 10 ms function still preparing after 60 ms is not ended
+  const w3 = fakeWorkers(), py3 = runner({ startMs: 120 }, w3);
+  await py3.warm();
+  const t1 = Date.now();
+  await assert.rejects(py3.call('demo.unprepared', {}), (e) => { assert.equal(e.code, 'timeout'); assert.match(e.message, /not prepared within/); return true; });
+  assert.ok(Date.now() - t1 >= 100, 'ended by the start-up limit');
+  py3.dispose();
   py2.dispose();
   await assert.rejects(slow, code('cancelled'));
   py.dispose();
@@ -190,6 +199,8 @@ test('unavailable: no runtime set, a runtime the browser refuses, a worker file 
   await assert.rejects(none.call('demo.echo', echoArgs()), code('unavailable'));
   assert.equal(none.state, 'unavailable'); assert.match(none.why, /no runtime/);
   for (const init of ['fail', 'crash']) {
+    const first = fakeWorkers({ init }), warmFirst = runner({}, first);
+    await assert.rejects(warmFirst.warm(), code('unavailable'), 'warm() itself settles when the runtime cannot start');
     const w = fakeWorkers({ init }), py = runner({}, w);
     const states = [];
     py.on('state', (s) => states.push(s.state));

@@ -137,6 +137,7 @@
     "number-input": "f06b5acad479ff5d",
     "overlays": "a1304373bbbba821",
     "pivot": "d5cdb90bebeae362",
+    "python-fallback": "33259bb72813236a",
     "query-builder": "887667807bf60723",
     "rdp-graph": "efe2df8c3f9524d5",
     "rdp-source": "0a747cf78136f022",

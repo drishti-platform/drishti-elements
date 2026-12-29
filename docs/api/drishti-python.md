@@ -18,7 +18,7 @@
 
 Python in the browser, as a preview: a runner that calls host-declared, reviewed Python functions (NumPy, SciPy) by name in a Pyodide worker, with typed arrays in and out, one call at a time, timeouts and cancellation that end the worker, and every answer marked as a preview
 
-Bundle `elements/drishti-python/drishti_python.js`, global `Drishti.elements.python`, declarations `elements/drishti-python/drishti-python.d.ts`; layer 1, stability [preview](../POLICY.md#stability-tiers), since 5.1.0, bundle 20,037 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
+Bundle `elements/drishti-python/drishti_python.js`, global `Drishti.elements.python`, declarations `elements/drishti-python/drishti-python.d.ts`; layer 1, stability [preview](../POLICY.md#stability-tiers), since 5.1.0, bundle 20,430 bytes. All libraries and what a page pays for each are in [LIBRARIES.md](../LIBRARIES.md).
 
 | | |
 |---|---|

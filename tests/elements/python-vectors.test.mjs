@@ -36,7 +36,7 @@ async function startWorker(tag) {
   const replies = new Map();
   globalThis.self = globalThis;
   globalThis.location = new URL('file:///');
-  globalThis.postMessage = (m) => { if (m.progress === undefined) { const r = replies.get(m.id); if (r) { replies.delete(m.id); r(m); } } };
+  globalThis.postMessage = (m) => { if (m.progress === undefined && !m.started) { const r = replies.get(m.id); if (r) { replies.delete(m.id); r(m); } } };
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (u, o) => {
     const s = String(u);

@@ -70,7 +70,8 @@ Drishti.elements.math.markPreview(cell);
 - **Values**: number, boolean, string, null; `Float64Array`, `Float32Array`, `Int32Array`, `Uint8Array`; a matrix as `{data, shape}`; a
   flat object of those. Arguments are checked against the declaration on the page; results in the worker. More than `maxBytes` (default
   32 MiB) is refused. `transfer: true` moves the typed arrays instead of copying them (do not use them after).
-- **One call at a time.** Cancelling (an `AbortSignal`) or timing out the running call **ends the worker** (Pyodide cannot be interrupted
+- **One call at a time.** A call's `timeoutMs` counts from the moment the worker has prepared the function (its file fetched and checked,
+  its packages loaded: that part has the start-up limit, as SciPy alone is 14 MB). Cancelling (an `AbortSignal`) or timing out the running call **ends the worker** (Pyodide cannot be interrupted
   without cross-origin isolation); a cancelled queued call only leaves the queue; the other calls go to a fresh worker. Start-up has its own
   limit (60 s). The worker ends after `idleMs` without a call (default 5 minutes), so the tab gets its memory back.
 - **States**: `off`, `loading`, `ready`, `busy`, `unavailable` (sticky: the caller chooses `drishti-math` or the server).

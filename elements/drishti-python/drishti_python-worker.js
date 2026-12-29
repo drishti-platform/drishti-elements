@@ -21,8 +21,8 @@
 
    Messages in, and only these keys: {id, name, args}. The first is name 'drishti.init' with args {runtime, functions} (the host-set runtime
    address and function table); every later one calls a function of that table. A message with any other key (code, source, ...) is refused.
-   Out: {id, ok: true, value, ms} (typed arrays transferred) | {id, ok: false, error: {name, message, pythonType, line, detail}} |
-   {id, progress: text}.
+   Out: {id, started: true} (the function is prepared: the call's limit starts) then {id, ok: true, value, ms} (typed arrays transferred) |
+   {id, ok: false, error: {name, message, pythonType, line, detail}}; and {id, progress: text}.
 
    The response that serves this file carries the host's worker policy: script-src 'self' 'wasm-unsafe-eval' (and connect-src naming only the
    host's static files and the runtime). That exception is on this file's response alone; no page ever has it. Started by PythonRunner
@@ -160,6 +160,7 @@ async function call(id, name, args) {
   if (!f) { throw new Error('no Python function ' + name + ' in the host table'); }
   checkValue(args, f.in, 'the arguments of ' + name);
   const fn = await fnOf(name);
+  post({ id, started: true });           // prepared: the page's limit for the call starts now
   const t0 = performance.now();
   const kw = {}, made = [];
   for (const k of Object.keys(f.in || {})) {

@@ -75,12 +75,16 @@ def test_the_python_runner_in_a_real_browser_under_a_strict_page_policy(browsers
     async def go():
         async with browsers.page(1000, 700, route=router(fetched, outside, served)) as pg:
             await pg.goto(ORIGIN + PAGE)
-            await pg.wait_for_function(READY, timeout=180000, polling=250)
+            try:
+                await pg.wait_for_function(READY, timeout=300000, polling=500)
+            except Exception as e:  # noqa: BLE001 - say how far the harness came, then fail
+                partial = await pg.evaluate("() => window.__harness")
+                raise AssertionError(f"the harness did not finish: {json.dumps(partial)[:3000]}; last requests {fetched[-8:]}; errors {pg.errors}") from e
             h = await pg.evaluate("() => window.__harness")
             csp = await pg.evaluate("() => window.__csp")
             return h, csp, pg.errors
 
-    h, csp, errors = browsers.run(go(), timeout=240)
+    h, csp, errors = browsers.run(go(), timeout=360)
     print("drishti-python harness (" + os.environ.get("DRISHTI_BROWSER_ENGINE", "chromium") + "): " + json.dumps(h["times"]))
     assert h["error"] is None, h["error"]
     failed = {k: v for k, v in h["checks"].items() if v is not True}

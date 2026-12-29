@@ -17,7 +17,8 @@
    off the page's thread. The host sets the runtime's address, the function table and the worker's address; a page or a Sutra cannot name a
    file. Every answer is a preview ({preview: true}): the official figure is the server's.
 
-   Cancelling or timing out the RUNNING call ends the worker (Pyodide's interrupt needs SharedArrayBuffer, hence cross-origin isolation, which
+   A call's limit (timeoutMs) counts from the moment the worker has prepared the function (its file fetched and checked, its packages loaded:
+   that part has the start-up limit). Cancelling or timing out the RUNNING call ends the worker (Pyodide's interrupt needs SharedArrayBuffer, hence cross-origin isolation, which
    a host page does not have); a cancelled queued call leaves the queue; the other calls go to a fresh worker. Start-up has its own limit.
    The worker ends after idleMs without a call (the tab gets its memory back). No fallback inside: when the runtime cannot start the runner
    says 'unavailable' and the caller chooses drishti-math or the server. */
@@ -145,8 +146,8 @@ export class PythonRunner {
     const b = this.booting;
     if (b && m.id === b.id) {
       clearTimeout(b.timer);
+      if (!m.ok) { this.giveUp('the runtime could not start (' + ((m.error && m.error.message) || 'unknown') + ')'); return; }   // giveUp rejects b
       this.booting = null;
-      if (!m.ok) { this.giveUp('the runtime could not start (' + ((m.error && m.error.message) || 'unknown') + ')'); return; }
       this.runtime = (m.value && m.value.runtime) || null;
       this.setState('ready');
       b.resolve();
@@ -156,6 +157,10 @@ export class PythonRunner {
     const j = this.current;
     if (!j || m.id !== j.id) { return; }
     clearTimeout(j.timer);
+    if (m.started) {                       // prepared (file fetched and checked, packages loaded): the call's own limit starts now
+      j.timer = setTimeout(() => this.stopCurrent(new PythonError(j.name + ': no answer within ' + j.timeoutMs + ' ms (the worker was ended)', { code: 'timeout' })), j.timeoutMs);
+      return;
+    }
     this.current = null;
     if (j.signal && j.onAbort) { j.signal.removeEventListener('abort', j.onAbort); }
     if (m.ok) {
@@ -201,7 +206,8 @@ export class PythonRunner {
     this.setState('busy');
     const transfer = j.transfer ? buffersOf(j.args) : [];
     j.moved = transfer.length > 0;
-    j.timer = setTimeout(() => this.stopCurrent(new PythonError(j.name + ': no answer within ' + j.timeoutMs + ' ms (the worker was ended)', { code: 'timeout' })), j.timeoutMs);
+    // preparing a function (its file, its packages: SciPy is 14 MB) has the start-up limit; the call's limit starts when the worker says started
+    j.timer = setTimeout(() => this.stopCurrent(new PythonError(j.name + ': not prepared within ' + Math.round(this.startMs / 1000) + ' s (the worker was ended)', { code: 'timeout' })), this.startMs);
     try { this.w.postMessage({ id: j.id, name: j.name, args: j.args }, transfer); } catch (e) {
       clearTimeout(j.timer); this.current = null; j.reject(new PythonError(String((e && e.message) || e), { code: 'error' })); this.setState('ready'); this.pump();
     }
