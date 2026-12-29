@@ -295,3 +295,28 @@ test('a mixed mask: a character removed in the middle moves the rest up, and one
   assert.equal(m.getRaw(), 'a');
   assert.equal(M.applyMask('AA-999999', 'a123456').text, 'a');
 });
+
+test('the number input and the slider send change with the value their manifests bind (el.number, el.slider: @bind value change value)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const kinds = JSON.parse(readFileSync(new URL('../../elements/drishti_kinds.json', import.meta.url), 'utf8')).kinds;
+  const kind = (k) => kinds.find((x) => x.kind === k);
+  for (const k of ['el.number', 'el.slider']) {
+    assert.deepEqual(kind(k).bind, { value: { event: 'change', detail: 'value' } }, k);
+    assert.deepEqual(Object.keys(kind(k).eventDetail.change.detail.properties), ['value'], k);
+  }
+  const a = page();
+  const n = new M.NumberInput(a.host, { label: 'Limit', value: 5, step: 1 });
+  a.host.querySelector('.di-number-field').dispatch('keydown', { key: 'ArrowUp' });
+  const f = a.host.querySelector('.di-number-field'); f.value = ''; f.dispatch('keydown', { key: 'Enter' });
+  assert.deepEqual(said(a.host, 'drishti:change'), [{ value: 6 }, { value: n.getValue() }]);
+  assert.equal(n.getValue(), null);                                         // an emptied field sends null: the manifest's number | null
+  const b = page();
+  const s = new M.Slider(b.host, { label: 'Level', min: 0, max: 10, value: 4 });
+  b.host.querySelector('.di-slider-thumb').dispatch('keydown', { key: 'ArrowRight' });
+  assert.deepEqual(said(b.host, 'drishti:change'), [{ value: 5 }]);
+  const c = page();
+  const r = new M.Slider(c.host, { label: 'Tenor', min: 0, max: 30, value: [2, 10] });
+  c.host.querySelectorAll('.di-slider-thumb')[1].dispatch('keydown', { key: 'ArrowRight' });
+  assert.deepEqual(said(c.host, 'drishti:change'), [{ value: [2, 11] }]);
+  assert.deepEqual(r.getValue(), [2, 11]);
+});

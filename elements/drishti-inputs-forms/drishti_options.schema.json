@@ -277,6 +277,343 @@
     "schema"
    ]
   },
+  "CatalogueEntry": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "signature": {
+     "type": "string",
+     "description": "\"var(confidence, horizon)\""
+    },
+    "description": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string",
+     "description": "function, field, keyword, measure"
+    },
+    "insert": {
+     "type": "string",
+     "description": "the text put in (default: the name, with \"(\" for a function)"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "name"
+   ],
+   "description": "An entry of the function catalogue (the server's: GET /api/v1/functions, or a page's own)."
+  },
+  "ChoiceOption": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "description": "what is picked (default: the label)",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "number"
+      },
+      {
+       "type": "boolean"
+      }
+     ]
+    },
+    "label": {
+     "type": "string",
+     "description": "the words shown (default: the value)"
+    },
+    "detail": {
+     "type": "string",
+     "description": "a second line of words, searched too"
+    },
+    "group": {
+     "type": "string",
+     "description": "the heading it sits under"
+    },
+    "disabled": {
+     "type": "boolean",
+     "description": "cannot be picked"
+    }
+   },
+   "additionalProperties": false,
+   "description": "One choice of a list, given whole."
+  },
+  "CodeEditorOptions": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": "string"
+    },
+    "mode": {
+     "enum": [
+      "rachana",
+      "yaml",
+      "json",
+      "python",
+      "javascript",
+      "html",
+      "text"
+     ],
+     "description": "a built-in language, or the name of one the host added with registerMode",
+     "default": "rachana"
+    },
+    "readOnly": {
+     "type": "boolean",
+     "default": false
+    },
+    "lineNumbers": {
+     "type": "boolean",
+     "default": true
+    },
+    "height": {
+     "description": "px, or 'auto': the editor grows with its text (a formula bar), between minHeight and maxHeight",
+     "default": 200,
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "const": "auto"
+      }
+     ]
+    },
+    "minHeight": {
+     "type": "number",
+     "description": "px, with height 'auto'"
+    },
+    "maxHeight": {
+     "type": "number",
+     "description": "px, with height 'auto' (past it the editor scrolls)"
+    },
+    "catalogue": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/CatalogueEntry"
+     },
+     "description": "the functions completion offers"
+    },
+    "jsonSchema": {
+     "$ref": "#/$defs/EditorSchema",
+     "description": "a JSON Schema for mode json: completion offers the property names valid at the cursor's path (with the schema's description) and, with Ctrl+Space after a colon, the enum values; lint reports type, required, enum and additionalProperties: false, with line numbers. Read: type, properties, required, enum, items, additionalProperties, description and a local $ref (#/$defs/name); every other word is ignored and a remote $ref is never fetched"
+    },
+    "lintDelay": {
+     "type": "number",
+     "description": "ms after typing stops",
+     "default": 400
+    },
+    "label": {
+     "type": "string"
+    },
+    "indentUnit": {
+     "type": "number",
+     "description": "spaces an indent is (Python: 4)",
+     "default": 2
+    },
+    "lineWrapping": {
+     "type": "boolean",
+     "default": false
+    },
+    "tabLeaves": {
+     "type": "boolean",
+     "description": "Tab and Shift+Tab move the focus out of the editor (a small box in a form) instead of indenting",
+     "default": false
+    },
+    "singleLine": {
+     "type": "boolean",
+     "description": "one line, as a form's text field (a formula, a filter): Enter adds no line (the page's Enter key still runs), a line break pasted or set becomes a space; with height 'auto' it grows as the line wraps",
+     "default": false
+    }
+   },
+   "additionalProperties": false,
+   "x-code-dropped": [
+    "$.CodeMirror",
+    "$.complete",
+    "$.completeAfter",
+    "$.keys",
+    "$.lint"
+   ]
+  },
+  "ColumnMapOptions": {
+   "type": "object",
+   "properties": {
+    "targets": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "type": {
+        "type": "string"
+       },
+       "required": {
+        "type": "boolean"
+       },
+       "label": {
+        "type": "string"
+       },
+       "description": {
+        "type": "string"
+       }
+      },
+      "additionalProperties": false
+     },
+     "description": "the local columns, in order"
+    },
+    "columns": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "type": {
+          "type": "string"
+         }
+        },
+        "additionalProperties": false
+       }
+      ]
+     },
+     "description": "the caller's columns"
+    },
+    "value": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "the mapping to start from; local columns left out start on a column of their name when there is one"
+    },
+    "autoMatch": {
+     "type": "boolean",
+     "description": "start unmapped local columns on the column of the same name",
+     "default": true
+    },
+    "unique": {
+     "type": "boolean",
+     "description": "a caller's column may be used for one local column only",
+     "default": false
+    },
+    "disabled": {
+     "type": "boolean",
+     "default": false
+    },
+    "label": {
+     "type": "string",
+     "description": "names the table"
+    },
+    "emptyLabel": {
+     "type": "string",
+     "description": "the select's words for no column",
+     "default": "(not mapped)"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "targets",
+    "columns"
+   ]
+  },
+  "ComboboxOptions": {
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "$ref": "#/$defs/ChoiceOption"
+       }
+      ]
+     },
+     "description": "the options (strings, numbers or choices), or a server search: (text, signal) to options"
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "object",
+       "properties": {
+        "value": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "number"
+          },
+          {
+           "type": "boolean"
+          }
+         ]
+        },
+        "label": {
+         "type": "string"
+        }
+       },
+       "additionalProperties": false
+      },
+      {
+       "const": ""
+      }
+     ]
+    },
+    "debounceMs": {
+     "type": "number",
+     "default": 200
+    },
+    "minChars": {
+     "type": "number",
+     "default": 1
+    },
+    "cacheSize": {
+     "type": "number",
+     "description": "recent answers kept by query (0: every search asks again)",
+     "default": 50
+    },
+    "allowFree": {
+     "type": "boolean",
+     "description": "typed text that is not an option is a value of its own",
+     "default": false
+    },
+    "label": {
+     "type": "string"
+    },
+    "placeholder": {
+     "type": "string"
+    },
+    "suggest": {
+     "type": "boolean",
+     "description": "suggestions only: the field's text is the page's; Enter and Escape with the list closed are not taken",
+     "default": false
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "source"
+   ],
+   "x-code-dropped": [
+    "$.input",
+    "$.renderOption",
+    "$.source|function"
+   ]
+  },
   "Condition": {
    "description": "a form field's condition (drishti-inputs-forms conditionHolds): {field, equals | notEquals | in | notIn | gt | gte | lt | lte | truthy | falsy | empty}, {all}, {any}, {not}; field is a sibling's key or /path",
    "anyOf": [
@@ -386,6 +723,321 @@
      "additionalProperties": false
     }
    ]
+  },
+  "DatePickerOptions": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "$ref": "#/$defs/IsoDate",
+     "description": "the date"
+    },
+    "calendar": {
+     "type": "string",
+     "description": "the business calendar: US, UK, TARGET, CA, US+UK, a defined one, or a HolidayCalendar",
+     "default": "weekends"
+    },
+    "asOf": {
+     "type": "string",
+     "description": "the business date T (default today rolled back to a business day)"
+    },
+    "businessOnly": {
+     "type": "boolean",
+     "description": "only business days may be picked",
+     "default": true
+    },
+    "min": {
+     "type": "string"
+    },
+    "max": {
+     "type": "string"
+    },
+    "format": {
+     "type": "string",
+     "description": "how the field shows the date",
+     "default": "d MMM yyyy"
+    },
+    "weekStart": {
+     "type": "number",
+     "description": "0 Sunday, 1 Monday",
+     "default": 1
+    },
+    "shortcuts": {
+     "type": "boolean",
+     "description": "the business date, T-1 and the previous month-end under the calendar",
+     "default": true
+    },
+    "required": {
+     "type": "boolean",
+     "default": false
+    },
+    "label": {
+     "type": "string",
+     "description": "the field's name for a reader"
+    },
+    "placeholder": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "x-code-dropped": [
+    "$.calendar|HolidayCalendar"
+   ]
+  },
+  "DateRange": {
+   "type": "object",
+   "properties": {
+    "from": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/IsoDate"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "to": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/IsoDate"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "preset": {
+     "description": "the preset's id when the range is one (it moves with the business date)",
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "DateRangeOptions": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "description": "a range, or a preset's id",
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DateRange"
+      },
+      {
+       "type": "string"
+      }
+     ]
+    },
+    "calendar": {
+     "type": "string",
+     "default": "weekends"
+    },
+    "asOf": {
+     "type": "string",
+     "description": "the business date the presets count from"
+    },
+    "presets": {
+     "description": "true: every preset; or the ids to offer; or ranges given whole (a server's own presets, already resolved: id, label, from, to), mixed with ids as wished",
+     "default": true,
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "array",
+       "items": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "object",
+          "properties": {
+           "id": {
+            "type": "string"
+           },
+           "label": {
+            "type": "string"
+           },
+           "from": {
+            "type": "string"
+           },
+           "to": {
+            "type": "string"
+           }
+          },
+          "additionalProperties": false
+         }
+        ]
+       }
+      }
+     ]
+    },
+    "businessOnly": {
+     "type": "boolean",
+     "description": "the ends must be business days",
+     "default": false
+    },
+    "min": {
+     "type": "string"
+    },
+    "max": {
+     "type": "string"
+    },
+    "maxDays": {
+     "type": "number",
+     "description": "the longest range in calendar days"
+    },
+    "openEnded": {
+     "type": "boolean",
+     "description": "one end may stay open (from a day on, or up to a day)",
+     "default": false
+    },
+    "weekStart": {
+     "type": "number",
+     "default": 1
+    },
+    "label": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "x-code-dropped": [
+    "$.calendar|HolidayCalendar"
+   ]
+  },
+  "DateTimePickerOptions": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": "string",
+     "description": "\"YYYY-MM-DDTHH:MM\""
+    },
+    "timeZone": {
+     "type": "string",
+     "description": "the zone the time is in, named beside it (America/New_York)"
+    },
+    "step": {
+     "type": "number",
+     "description": "the time list's step in minutes",
+     "default": 15
+    },
+    "calendar": {
+     "type": "string"
+    },
+    "businessOnly": {
+     "type": "boolean",
+     "default": false
+    },
+    "min": {
+     "type": "string",
+     "description": "\"YYYY-MM-DDTHH:MM\""
+    },
+    "max": {
+     "type": "string",
+     "description": "\"YYYY-MM-DDTHH:MM\""
+    },
+    "required": {
+     "type": "boolean",
+     "default": false
+    },
+    "label": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false,
+   "x-code-dropped": [
+    "$.calendar|HolidayCalendar"
+   ]
+  },
+  "EditorSchema": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     ]
+    },
+    "properties": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/EditorSchema"
+     }
+    },
+    "required": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "enum": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "items": {
+     "$ref": "#/$defs/EditorSchema"
+    },
+    "additionalProperties": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "$ref": "#/$defs/EditorSchema"
+      }
+     ]
+    },
+    "description": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "$schema": {
+     "type": "string"
+    },
+    "$ref": {
+     "type": "string",
+     "description": "a local reference (#/$defs/name)"
+    },
+    "$defs": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/EditorSchema"
+     }
+    }
+   },
+   "additionalProperties": false,
+   "description": "The part of a JSON Schema the editor reads for mode json."
   },
   "FieldSchema": {
    "type": "object",
@@ -508,12 +1160,42 @@
      "description": "how it is drawn: text, textarea, select, radio, checkbox, switch, multiselect, combobox, tree, date, daterange, code, formula (one line, options.mode and options.complete), columnmap. An enum with up to three values is radios and with more a select; widget: 'select' (or 'radio') forces the one you want whatever the count"
     },
     "options": {
-     "type": "object",
-     "description": "the widget's options (a combobox's source, a tree's nodes, a code editor's mode; a columnmap's targets, columns and unique): plain JSON, the widget reads its own keys",
-     "x-loose": true,
-     "additionalProperties": {
-      "$ref": "#/$defs/JsonValue"
-     }
+     "description": "the widget's own options, by widget: combobox ComboboxOptions (its source), tree TreePickerOptions (its nodes), multiselect MultiSelectOptions, date DatePickerOptions, time TimePickerOptions, datetime DateTimePickerOptions, daterange DateRangeOptions, code CodeEditorOptions, columnmap ColumnMapOptions (targets, columns, unique), formula FormulaFieldOptions, textarea TextareaFieldOptions. What the form sets itself (the value, the label, disabled, readOnly) wins over the same key here. A page's own widget (defineWidget, options.widgets) reads its options by code: a Sutra writes none for it",
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ComboboxOptions"
+      },
+      {
+       "$ref": "#/$defs/TreePickerOptions"
+      },
+      {
+       "$ref": "#/$defs/MultiSelectOptions"
+      },
+      {
+       "$ref": "#/$defs/DatePickerOptions"
+      },
+      {
+       "$ref": "#/$defs/TimePickerOptions"
+      },
+      {
+       "$ref": "#/$defs/DateTimePickerOptions"
+      },
+      {
+       "$ref": "#/$defs/DateRangeOptions"
+      },
+      {
+       "$ref": "#/$defs/CodeEditorOptions"
+      },
+      {
+       "$ref": "#/$defs/ColumnMapOptions"
+      },
+      {
+       "$ref": "#/$defs/FormulaFieldOptions"
+      },
+      {
+       "$ref": "#/$defs/TextareaFieldOptions"
+      }
+     ]
     },
     "readOnly": {
      "type": "boolean"
@@ -635,6 +1317,29 @@
    ],
    "description": "A field of a form schema."
   },
+  "FormulaFieldOptions": {
+   "type": "object",
+   "properties": {
+    "mode": {
+     "enum": [
+      "rachana",
+      "yaml",
+      "json",
+      "python",
+      "javascript",
+      "html",
+      "text"
+     ],
+     "description": "the language",
+     "default": "rachana"
+    }
+   },
+   "additionalProperties": false,
+   "description": "The options of a formula field (widget: 'formula'): a one-line code editor in the field.",
+   "x-code-dropped": [
+    "$.complete"
+   ]
+  },
   "FourEyes": {
    "type": "object",
    "properties": {
@@ -684,6 +1389,11 @@
     "$.submit"
    ]
   },
+  "IsoDate": {
+   "description": "a calendar date written yyyy-mm-dd (ISO 8601): what a date state holds",
+   "type": "string",
+   "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+  },
   "JsonValue": {
    "description": "any JSON value (no function, no element): what a form's value or a default holds; its shape is set by the element's own schema option",
    "x-loose": true,
@@ -705,6 +1415,111 @@
     }
    ]
   },
+  "LintProblem": {
+   "type": "object",
+   "properties": {
+    "line": {
+     "type": "number",
+     "description": "1-based"
+    },
+    "from": {
+     "type": "number",
+     "description": "the first column (0-based; default the line's start)"
+    },
+    "to": {
+     "type": "number",
+     "description": "after the last column (default the line's end)"
+    },
+    "severity": {
+     "enum": [
+      "error",
+      "warning",
+      "info"
+     ],
+     "default": "error"
+    },
+    "message": {
+     "type": "string",
+     "description": "in words"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "line",
+    "message"
+   ],
+   "description": "A lint problem."
+  },
+  "MultiSelectOptions": {
+   "type": "object",
+   "properties": {
+    "options": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "$ref": "#/$defs/ChoiceOption"
+       }
+      ]
+     }
+    },
+    "value": {
+     "description": "the picked values",
+     "anyOf": [
+      {
+       "type": "array",
+       "items": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "boolean"
+         }
+        ]
+       }
+      },
+      {
+       "const": ""
+      }
+     ]
+    },
+    "maxChips": {
+     "type": "number",
+     "description": "chips shown before \"+N\"",
+     "default": 3
+    },
+    "max": {
+     "type": "number",
+     "description": "the most that may be picked"
+    },
+    "selectAll": {
+     "type": "boolean",
+     "description": "the Select all and Clear buttons",
+     "default": true
+    },
+    "label": {
+     "type": "string"
+    },
+    "placeholder": {
+     "type": "string",
+     "default": "Any"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "options"
+   ]
+  },
   "Scalar": {
    "description": "one plain value: text, a number, true or false, or nothing",
    "anyOf": [
@@ -720,6 +1535,128 @@
     {
      "type": "null"
     }
+   ]
+  },
+  "TextareaFieldOptions": {
+   "type": "object",
+   "properties": {
+    "rows": {
+     "type": "number",
+     "description": "the lines shown",
+     "default": 3
+    }
+   },
+   "additionalProperties": false,
+   "description": "The options of a textarea field (widget: 'textarea', or format: 'textarea')."
+  },
+  "TimePickerOptions": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "type": "string",
+     "description": "\"HH:MM\""
+    },
+    "step": {
+     "type": "number",
+     "description": "minutes between the times offered",
+     "default": 15
+    },
+    "min": {
+     "type": "string"
+    },
+    "max": {
+     "type": "string"
+    },
+    "required": {
+     "type": "boolean",
+     "default": false
+    },
+    "label": {
+     "type": "string"
+    },
+    "placeholder": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "TreeNode": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "unique across the tree"
+    },
+    "label": {
+     "type": "string"
+    },
+    "detail": {
+     "type": "string",
+     "description": "words after the label (a count, a code)"
+    },
+    "children": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/TreeNode"
+     },
+     "description": "the children when known"
+    },
+    "hasChildren": {
+     "type": "boolean",
+     "description": "the node has children the loader brings (lazy)"
+    },
+    "disabled": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label"
+   ]
+  },
+  "TreePickerOptions": {
+   "type": "object",
+   "properties": {
+    "nodes": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/TreeNode"
+     },
+     "description": "the roots (with children, or hasChildren for the loader)"
+    },
+    "multiple": {
+     "type": "boolean",
+     "default": true
+    },
+    "value": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "the checked ids (compact: a node stands for everything under it)"
+    },
+    "inline": {
+     "type": "boolean",
+     "description": "the tree in the page rather than in a panel",
+     "default": false
+    },
+    "label": {
+     "type": "string"
+    },
+    "placeholder": {
+     "type": "string",
+     "description": "the words when nothing is checked",
+     "default": "Everything"
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "nodes"
+   ],
+   "x-code-dropped": [
+    "$.loadChildren",
+    "$.search"
    ]
   },
   "WidgetFactory": {

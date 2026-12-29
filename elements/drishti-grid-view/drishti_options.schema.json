@@ -150,25 +150,9 @@
      "x-class": "value"
     },
     "editing": {
-     "type": "object",
-     "description": "cell editing; the write itself is the host's (a level 1.10 form.action contract), never the Sutra's",
-     "properties": {
-      "fourEyes": {
-       "type": "boolean"
-      },
-      "undoLimit": {
-       "type": "integer",
-       "minimum": 0
-      },
-      "batch": {
-       "type": "boolean"
-      }
-     },
-     "additionalProperties": false,
-     "x-code-dropped": [
-      "$.writeBack"
-     ],
-     "x-class": "value"
+     "x-code": "set by a page's script",
+     "description": "cell editing: writeBack(transaction), fourEyes, undoLimit, and batch: true (E27) to keep edits as unsaved changes (dirty marks, a bar with Save changes and Discard, what the rules refuse listed; GridModel.editing.commitBatch(rowIds), discardBatch(rowIds), batchEdits(), batchProblems() do the same by code)",
+     "x-class": "code-only"
     },
     "locale": {
      "type": "string",
@@ -1226,29 +1210,10 @@
      "default": true
     },
     "editable": {
-     "type": "boolean",
-     "description": "a person may change its values (setCellValue); a function is the rule per row (and says which cell)",
-     "default": false
+     "x-code": "cell editing waits for a typed edit event of the grid: a page's script turns it on, never a Sutra"
     },
     "editor": {
-     "description": "the cell editor (default: by type); 'code' is a one-line formula, 'largeText' several lines, 'datetime' a date and a time; any other name is a host editor, registered in the grid's `editors` option",
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "enum": [
-        "text",
-        "number",
-        "date",
-        "select",
-        "checkbox",
-        "code",
-        "largeText",
-        "datetime"
-       ]
-      }
-     ]
+     "x-code": "cell editing waits for a typed edit event of the grid: a page's script chooses the editor, never a Sutra"
     },
     "codeMode": {
      "type": "string",

@@ -17,7 +17,7 @@
 
 # `<drishti-number>`
 
-Number input, slider, masked text, tags input, accordion and wizard
+A number field with a stepper.
 
 library [`drishti-inputs-more`](../api/drishti-inputs-more.md) · stability [stable](../POLICY.md#stability-tiers) · since 5.0.0 · bundle 57,894 bytes · form-associated · light DOM
 
@@ -112,8 +112,8 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:invalid` |  |  |
+| `drishti:change` | `{ value: number \| null }` | The value changed (typed and committed, or stepped); null when the field was emptied. |
+| `drishti:invalid` | `{ text: string, reason: string }` | The typed text is not a number, or is outside min and max. |
 
 ### Methods
 

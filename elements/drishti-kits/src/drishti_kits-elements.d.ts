@@ -23,7 +23,7 @@ import type { GraphData, GraphOptions } from '@drishti/elements/graph-core';
 import type { GridViewOptions } from '@drishti/elements/grid-view';
 import type { CodeDiffOptions, CodeEditorOptions } from '@drishti/elements/inputs-code';
 import type { ButtonGroupOptions, ButtonOptions, ComboboxOptions, FileDropOptions, MultiSelectOptions, NavListOptions, SelectOptions, SplitPaneOptions, SwitchOptions, TabsOptions, TreePickerOptions } from '@drishti/elements/inputs-core';
-import type { DatePickerOptions, DateRangeOptions, DateTimePickerOptions, TimePickerOptions } from '@drishti/elements/inputs-dates';
+import type { DateChange, DatePickerOptions, DateRangeChange, DateRangeOptions, DateTimePickerOptions, TimePickerOptions } from '@drishti/elements/inputs-dates';
 import type { FilterBarOptions, FilterBarValue } from '@drishti/elements/inputs-filters';
 import type { ColumnMapOptions, FormOptions } from '@drishti/elements/inputs-forms';
 import type { AccordionOptions, MaskedInputOptions, NumberInputOptions, SliderOptions, TagsInputOptions, WizardOptions } from '@drishti/elements/inputs-more';
@@ -146,7 +146,7 @@ export interface DrishtiComboboxElement extends HTMLElement {
 
 /** The detail of each event of <drishti-date> that its library types. */
 export interface DrishtiDateEvents {
-  'drishti:change': { value: string | null };
+  'drishti:change': DateChange;
   'drishti:close': null;
   'drishti:invalid': { text: string, reason: string };
   'drishti:open': null;
@@ -161,7 +161,7 @@ export interface DrishtiDateElement extends HTMLElement {
 
 /** The detail of each event of <drishti-date-range> that its library types. */
 export interface DrishtiDateRangeEvents {
-  'drishti:change': { from: string, to: string } | null;
+  'drishti:change': DateRangeChange;
   'drishti:close': null;
   'drishti:invalid': { reason: string };
   'drishti:open': null;
@@ -325,6 +325,12 @@ export interface DrishtiNavListElement extends HTMLElement {
   value: NavListOptions['value'];
 }
 
+/** The detail of each event of <drishti-number> that its library types. */
+export interface DrishtiNumberEvents {
+  'drishti:change': { value: number | null };
+  'drishti:invalid': { text: string, reason: string };
+}
+
 /** <drishti-number> of drishti-inputs-more. */
 export interface DrishtiNumberElement extends HTMLElement {
   disabled: boolean;
@@ -368,6 +374,12 @@ export interface DrishtiSequenceElement extends HTMLElement {
   options: SequenceOptions;
   participants: SequenceOptions['participants'];
   mount(...args: unknown[]): unknown;
+}
+
+/** The detail of each event of <drishti-slider> that its library types. */
+export interface DrishtiSliderEvents {
+  'drishti:change': { value: (number|number[]) };
+  'drishti:input': { value: (number|number[]) };
 }
 
 /** <drishti-slider> of drishti-inputs-more. */
@@ -533,7 +545,7 @@ export interface DrishtiYamlPaneElement extends HTMLElement {
 
 /** The detail of each event of <elements-shell> that its library types. */
 export interface ElementsShellEvents {
-  'drishti:ready': { shell: object };
+  'drishti:ready': { shell: import('./drishti_shell-view.js').Shell };
 }
 
 /** <elements-shell> of drishti-views-shell. */

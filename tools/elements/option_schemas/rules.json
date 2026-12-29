@@ -42,7 +42,8 @@
  "pending": [],
  "data_names": [
   "rows",
-  "data"
+  "data",
+  "source"
  ],
  "not_data_names": [],
  "never_offered": {
@@ -80,7 +81,10 @@
   "drishti-accordion": "layout.sections with collapsible on a panel: Core folds sections of the screen",
   "drishti-wizard": "form: with steps: a Core form takes its fields in steps, with rules and drafts",
   "drishti-tree": "a tree panel (rows, node, parent or path, mode): the Core kind draws a tree from a data entry",
-  "drishti-board": "a board panel (rows, rowKey, column, card, stages): the Core kind of level 1.3 draws cards in columns and lanes"
+  "drishti-board": "a board panel (rows, rowKey, column, card, stages): the Core kind of level 1.3 draws cards in columns and lanes",
+  "elements-view": "a fragment or a page: a Sutra inside a Sutra is a fragment (fragments:) or a page of the application, never a panel",
+  "elements-shell": "the application's shell: the host draws the frame of the page; a Sutra writes its pages, never the shell",
+  "drishti-inert": "when / requires on the panel: Core shows, hides and switches off a part of the screen by a rule or a permission"
  },
  "held": {
   "drishti-file-drop": "its file and done events carry the server's reply (any JSON), which only a loose mark can type: waits for gate GA"
@@ -97,8 +101,8 @@
  },
  "finish_ceiling": {
   "drishti-chart": 5,
-  "drishti-form": 14,
+  "drishti-form": 13,
   "drishti-graph": 2,
-  "drishti-grid": 27
+  "drishti-grid": 26
  }
 }

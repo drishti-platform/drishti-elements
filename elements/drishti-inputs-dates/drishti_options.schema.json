@@ -16,8 +16,8 @@
    "description": "A date typed or picked from a calendar.",
    "properties": {
     "value": {
-     "type": "string",
-     "description": "the date (ISO)",
+     "$ref": "#/$defs/IsoDate",
+     "description": "the date",
      "x-class": "expression"
     },
     "calendar": {
@@ -303,14 +303,34 @@
    },
    "additionalProperties": false
   },
+  "DateChange": {
+   "type": "object",
+   "properties": {
+    "value": {
+     "description": "the date chosen, or null when it was cleared",
+     "anyOf": [
+      {
+       "$ref": "#/$defs/IsoDate"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "additionalProperties": false,
+   "required": [
+    "value"
+   ],
+   "description": "What a date field sends when its date changes."
+  },
   "DateRange": {
    "type": "object",
    "properties": {
     "from": {
-     "description": "ISO",
      "anyOf": [
       {
-       "type": "string"
+       "$ref": "#/$defs/IsoDate"
       },
       {
        "type": "null"
@@ -318,10 +338,9 @@
      ]
     },
     "to": {
-     "description": "ISO",
      "anyOf": [
       {
-       "type": "string"
+       "$ref": "#/$defs/IsoDate"
       },
       {
        "type": "null"
@@ -341,6 +360,31 @@
     }
    },
    "additionalProperties": false
+  },
+  "DateRangeChange": {
+   "anyOf": [
+    {
+     "type": "object",
+     "properties": {
+      "from": {
+       "$ref": "#/$defs/IsoDate"
+      },
+      "to": {
+       "$ref": "#/$defs/IsoDate"
+      }
+     },
+     "additionalProperties": false
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "What a date range field sends when its range changes: both ends, or null when it was cleared."
+  },
+  "IsoDate": {
+   "description": "a calendar date written yyyy-mm-dd (ISO 8601): what a date state holds",
+   "type": "string",
+   "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
   }
  }
 }

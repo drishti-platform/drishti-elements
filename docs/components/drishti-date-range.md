@@ -114,7 +114,7 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` | `{ from: string, to: string } \| null` | A range was chosen or cleared. |
+| `drishti:change` | `DateRangeChange` | A range was chosen or cleared. |
 | `drishti:close` | `null` | The calendars closed. |
 | `drishti:invalid` | `{ reason: string }` | The range is not allowed. |
 | `drishti:open` | `null` | The calendars opened. |

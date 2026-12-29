@@ -242,3 +242,11 @@ export class Slider extends InputBase {
    */
   focus() { this.thumbs[0].focus(); }
 }
+
+/**
+ * A slider of one value or of a range.
+ * @element drishti-slider
+ * @bind value change value
+ * @fires drishti:change {{ value: (number|number[]) }} The value came to rest (a key, or the pointer let go); a range sends [low, high].
+ * @fires drishti:input {{ value: (number|number[]) }} The value while it moves.
+ */

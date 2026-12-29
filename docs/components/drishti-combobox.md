@@ -97,7 +97,7 @@ The `options` property takes [`ComboboxOptions`](../api/drishti-inputs-core.md#c
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `source` | `(Array\|function(string, AbortSignal): Promise<Array>)` |  | the options, or a server search: (text, signal) to options |
+| `source` | `(Array<(string\|number\|import('./drishti_inputs-dom.js').ChoiceOption)>\|function(string, AbortSignal): Promise<Array>)` |  | the options (strings, numbers or choices), or a server search: (text, signal) to options |
 | `value` | `({value: (string\|number\|boolean), label: string}\|'')` |  |  |
 | `debounceMs` | `number` | `200` |  |
 | `minChars` | `number` | `1` |  |

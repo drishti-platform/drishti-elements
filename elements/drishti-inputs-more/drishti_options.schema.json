@@ -135,7 +135,7 @@
   "drishti-number": {
    "type": "object",
    "title": "<drishti-number> options",
-   "description": "",
+   "description": "A number field with a stepper.",
    "properties": {
     "label": {
      "type": "string",
@@ -239,7 +239,7 @@
   "drishti-slider": {
    "type": "object",
    "title": "<drishti-slider> options",
-   "description": "",
+   "description": "A slider of one value or of a range.",
    "properties": {
     "label": {
      "type": "string",

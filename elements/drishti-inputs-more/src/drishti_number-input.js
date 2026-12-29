@@ -236,3 +236,11 @@ export class NumberInput extends InputBase {
    */
   focus() { this.input.focus(); }
 }
+
+/**
+ * A number field with a stepper.
+ * @element drishti-number
+ * @bind value change value
+ * @fires drishti:change {{ value: number | null }} The value changed (typed and committed, or stepped); null when the field was emptied.
+ * @fires drishti:invalid {{ text: string, reason: string }} The typed text is not a number, or is outside min and max.
+ */

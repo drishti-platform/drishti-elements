@@ -146,3 +146,83 @@ def test_finish_files_name_real_elements():
         if f.stem.startswith("_"):
             continue
         assert f.stem in OS.RULES["elements"], f"{f.name}: no element of rules.json has this finish file"
+
+
+def _kinds() -> dict:
+    return {k["kind"]: k for k in json.loads(OS.KINDS_FILE.read_text(encoding="utf-8"))["kinds"]}
+
+
+def _schema(kind: dict) -> dict:
+    return json.loads((OS.KINDS_FILE.parent / kind["schema"].split("#")[0]).read_text(encoding="utf-8"))
+
+
+@pytest.mark.static
+def test_every_kind_never_offered_names_what_to_write_instead():
+    """Gate GA B1: el.view, el.shell and el.inert carry `use`, so a hand-written Sutra that places one is refused with the Core way."""
+    kinds = _kinds()
+    for tag in OS.RULES["never_offered"]:
+        k = next(v for v in kinds.values() if v["tag"] == tag)
+        assert k["genui"] == "not-offered" and k.get("use"), tag
+
+
+@pytest.mark.static
+def test_the_inputs_bind_their_value():
+    """Gate GA B3 and B4: number, slider, switch and button give their value through a typed change and @bind; date-range and filter-bar
+    bind the whole detail (`.`)."""
+    kinds = _kinds()
+    want = {"el.number": ("value", "value"), "el.slider": ("value", "value"), "el.switch": ("value", "value"), "el.button": ("pressed", "pressed"),
+            "el.date-range": ("value", "."), "el.filter-bar": ("value", ".")}
+    for kind, (prop, detail) in want.items():
+        k = kinds[kind]
+        assert k["bind"].get(prop) == {"event": "change", "detail": detail}, kind
+        d = k["eventDetail"]["change"]["detail"]
+        assert d != {"type": "null"} and not k["eventDetail"]["change"].get("untyped"), kind
+        if detail != ".":
+            assert detail in d["properties"], kind
+
+
+@pytest.mark.static
+def test_date_values_are_iso_dates():
+    """Gate GA B3: the value of el.date and the ends of el.date-range carry the yyyy-mm-dd pattern, so they fit a `date` state."""
+    kinds = _kinds()
+    pat = re.compile(json.loads((OS.FINISH / "_common.json").read_text(encoding="utf-8"))["defs"]["IsoDate"]["pattern"])
+    assert pat.match("2026-11-06") and not pat.match("6 Nov 2026") and not pat.match("2026-13-01")
+    date = kinds["el.date"]
+    doc = _schema(date)
+    assert doc["$defs"]["drishti-date"]["properties"]["value"]["$ref"] == "#/$defs/IsoDate"
+    assert doc["$defs"]["DateChange"]["properties"]["value"]["anyOf"][0] == {"$ref": "#/$defs/IsoDate"}
+    rng = kinds["el.date-range"]["eventDetail"]["change"]["detail"]
+    assert rng["anyOf"][0]["properties"] == {"from": {"$ref": "#/$defs/IsoDate"}, "to": {"$ref": "#/$defs/IsoDate"}}
+    assert doc["$defs"]["IsoDate"]["pattern"] == pat.pattern
+
+
+@pytest.mark.static
+def test_grid_editing_is_code_only_until_a_typed_edit_event():
+    """Gate GA B5: `editing` and a column's `editable` and `editor` are a page's script; a Sutra cannot turn cell editing on."""
+    grid = _kinds()["el.grid"]
+    assert grid["options"]["editing"]["class"] == "code-only"
+    col = _schema(grid)["$defs"]["ColumnDef"]["properties"]
+    assert "x-code" in col["editable"] and "x-code" in col["editor"]
+
+
+@pytest.mark.static
+def test_a_form_fields_options_are_the_union_of_its_widgets_options():
+    """b5 of the P0-B read: FieldSchema.options is typed by widget (the input elements' option typedefs and the form's own), not loose."""
+    form = _kinds()["el.form"]
+    doc = _schema(form)
+    opts = doc["$defs"]["FieldSchema"]["properties"]["options"]
+    names = [a["$ref"].split("/")[-1] for a in opts["anyOf"]]
+    assert {"ComboboxOptions", "TreePickerOptions", "DatePickerOptions", "CodeEditorOptions", "ColumnMapOptions", "FormulaFieldOptions",
+            "TextareaFieldOptions"} <= set(names)
+    assert not OS.loose(opts, doc["$defs"]), "the widget options reach no loose place"
+    for n in names:
+        assert doc["$defs"][n].get("additionalProperties") is False, n
+    assert "options" not in OS.load_finish("drishti-form").get("def_patch", {}).get("FieldSchema", {})
+
+
+@pytest.mark.static
+def test_a_named_type_property_that_is_only_a_code_mark_is_not_a_shape(tmp_path, monkeypatch):
+    monkeypatch.setattr(OS, "FINISH", tmp_path)
+    (tmp_path / "x.json").write_text(json.dumps({"def_patch": {"T": {"a": {"x-code": "why"}, "b": {"type": "string"}}},
+                                                 "options": {"o": {"class": "code-only"}, "p": {"schema": {"type": "string"}}}}), encoding="utf-8")
+    assert OS.finish_overrides("x") == 2

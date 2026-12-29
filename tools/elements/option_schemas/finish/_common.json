@@ -159,6 +159,11 @@
      "additionalProperties": false
     }
    ]
+  },
+  "IsoDate": {
+   "description": "a calendar date written yyyy-mm-dd (ISO 8601): what a date state holds",
+   "type": "string",
+   "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
   }
  },
  "def_patch": {

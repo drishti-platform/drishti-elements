@@ -201,6 +201,7 @@ export class ButtonGroup extends InputBase {
 /**
  * A button with a variant, an optional toggle and an action name.
  * @element drishti-button
+ * @bind pressed change pressed
  * @fires drishti:click {{ event: Event }} Pressed; detail.event is the browser's event.
  * @fires drishti:change {{ pressed: boolean }} A toggle button flipped; detail.pressed is the new state.
  * @attr disabled Present: the button cannot be pressed.
