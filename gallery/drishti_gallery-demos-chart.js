@@ -147,17 +147,119 @@
     sutra: (values, ctx) => sutraOf(values.sample, specs(ctx)[values.sample] || {})
   }));
 
-  demos.push(chartDemo({
-    id: 'map', title: 'Map', about: 'drishti_map-view.js', summary: 'The world to every country\'s first-level regions (Natural Earth, vendored, loaded per country): a choropleth with quantile classes, bubbles, drill by double-click, the breadcrumb back, two modes.',
-    extra: [{ name: 'level', control: { kind: 'select', values: ['world', 'USA', 'CAN', 'FRA', 'IND', 'BRA', 'DEU', 'AUS'] }, desc: 'The level it opens at (a country\'s ISO alpha-3 opens its regions).' }],
-    values: { level: 'world', mapMode: 'ranking', density: 'compact', height: 440 },
-    examples: [{ title: 'The world, ranking ', values: {} }, { title: 'The United States over its table ', values: { level: 'USA', mapMode: 'table' } }, { title: 'Canada: provinces and territories', values: { level: 'CAN' } }],
-    build: function (values, ctx) {
-      const base = specs(ctx).map, spec = values.level && values.level !== 'world' ? Object.assign({}, base, { level: values.level }) : base;
-      return chartBuild(spec, values, ctx, { placeData: hooks(ctx).placeData });
-    },
-    sutra: () => sutraOf('map')
-  }));
+  demos.push({
+    id: 'map',
+    library: 'drishti-chart-core',
+    title: 'Map',
+    summary: 'The world to every country\'s first-level regions (Natural Earth, vendored, loaded per country): a choropleth with quantile classes, bubbles, drill by double-click, the breadcrumb back, two modes.',
+    about: 'drishti_map-view.js',
+    keys: ['drishti_chart-view.js'],
+    types: ['ChartOptions'],
+    events: ['CHART_EVENTS'],
+    examples: [
+      {
+        id: 'map',
+        title: 'The world, ranking ',
+        words: 'The world to every country\'s first-level regions (Natural Earth, vendored, loaded per country): a choropleth with quantile classes, bubbles, drill by double-click, the breadcrumb back, two modes.',
+        element: {
+          tag: 'drishti-chart',
+          attrs: { density: 'compact', 'map-mode': 'ranking' },
+          props: {
+            spec: {
+              kind: 'map',
+              title: 'Exposure by country of risk',
+              data: { rows: { $data: 'world-exposure' } },
+              place: 'code',
+              id: 'code',
+              metrics: [
+                { field: 'ead', title: 'Exposure (EAD)', format: 'money' },
+                { field: 'pfe', title: 'Peak PFE 95%', format: 'money' },
+                { field: 'cpty', title: 'Counterparties', format: 'integer' }
+              ],
+              scale: { type: 'quantile', classes: 5 },
+              drill: 'regions'
+            },
+            options: {
+              explain: { $data: 'chart-explain' },
+              download: { $data: 'download' },
+              mapsBase: '/vendor/echarts/maps/',
+              height: 440,
+              placeData: { $data: 'world-place-data' }
+            }
+          }
+        },
+        sutra: 'panels:\n  - id: countries\n    kind: map\n    title: Exposure by country of risk\n    region: $.COUNTRY\n    shade: { field: EAD, by: $.COUNTRIES, fmt: compact, label: Exposure }\n# A Sutra panel draws drishti-chart.'
+      },
+      {
+        id: 'map-the-united-states-over-its',
+        title: 'The United States over its table ',
+        words: '',
+        element: {
+          tag: 'drishti-chart',
+          attrs: { density: 'compact', 'map-mode': 'table' },
+          props: {
+            spec: {
+              kind: 'map',
+              title: 'Exposure by country of risk',
+              data: { rows: { $data: 'world-exposure' } },
+              place: 'code',
+              id: 'code',
+              metrics: [
+                { field: 'ead', title: 'Exposure (EAD)', format: 'money' },
+                { field: 'pfe', title: 'Peak PFE 95%', format: 'money' },
+                { field: 'cpty', title: 'Counterparties', format: 'integer' }
+              ],
+              scale: { type: 'quantile', classes: 5 },
+              drill: 'regions',
+              level: 'USA'
+            },
+            options: {
+              explain: { $data: 'chart-explain' },
+              download: { $data: 'download' },
+              mapsBase: '/vendor/echarts/maps/',
+              height: 440,
+              placeData: { $data: 'world-place-data' }
+            }
+          }
+        },
+        sutra: 'panels:\n  - id: countries\n    kind: map\n    title: Exposure by country of risk\n    region: $.COUNTRY\n    shade: { field: EAD, by: $.COUNTRIES, fmt: compact, label: Exposure }\n# A Sutra panel draws drishti-chart.'
+      },
+      {
+        id: 'map-canada-provinces-and-territories',
+        title: 'Canada: provinces and territories',
+        words: '',
+        element: {
+          tag: 'drishti-chart',
+          attrs: { density: 'compact', 'map-mode': 'ranking' },
+          props: {
+            spec: {
+              kind: 'map',
+              title: 'Exposure by country of risk',
+              data: { rows: { $data: 'world-exposure' } },
+              place: 'code',
+              id: 'code',
+              metrics: [
+                { field: 'ead', title: 'Exposure (EAD)', format: 'money' },
+                { field: 'pfe', title: 'Peak PFE 95%', format: 'money' },
+                { field: 'cpty', title: 'Counterparties', format: 'integer' }
+              ],
+              scale: { type: 'quantile', classes: 5 },
+              drill: 'regions',
+              level: 'CAN'
+            },
+            options: {
+              explain: { $data: 'chart-explain' },
+              download: { $data: 'download' },
+              mapsBase: '/vendor/echarts/maps/',
+              height: 440,
+              placeData: { $data: 'world-place-data' }
+            }
+          }
+        },
+        sutra: 'panels:\n  - id: countries\n    kind: map\n    title: Exposure by country of risk\n    region: $.COUNTRY\n    shade: { field: EAD, by: $.COUNTRIES, fmt: compact, label: Exposure }\n# A Sutra panel draws drishti-chart.'
+      }
+    ]
+  });
 
   demos.push(chartDemo({
     id: 'linked', title: 'Linked selection', about: 'drishti_link.js', summary: 'A grid and a chart that share a selection through drishti-core\'s bus: click marks, the grid selects the rows; select rows, the chart outlines them.',

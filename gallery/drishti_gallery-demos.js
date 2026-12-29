@@ -95,51 +95,234 @@
     }, spec);
   }
 
-  demos.push(gridDemo({
-    id: 'grid', title: 'Grid', summary: 'Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export and the full keyboard; three layouts and three densities of one component.',
-    extra: [{ name: 'rows', control: { kind: 'select', values: ['231', '2000', '20000'] }, desc: 'Sample trades in the page (synthetic).' }],
-    values: { rows: '231', layout: 'wells', density: 'compact', title: 'Trades', subtitle: 'synthetic · as of 2026-11-06' },
-    examples: [{ title: 'Trades, wells layout', values: {} }, { title: 'The terminal layout (VaR screens)', values: { layout: 'terminal', density: 'terminal' } },
-      { title: 'The side panel', values: { layout: 'panel', density: 'comfortable' } }],
-    build: function (values, ctx) { return gridBuild(values, ctx); },
-    sutra: (values) => gridSutra(values)
-  }));
+  demos.push({
+    id: 'grid',
+    library: 'drishti-grid-view',
+    title: 'Grid',
+    summary: 'Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export and the full keyboard; three layouts and three densities of one component.',
+    about: 'drishti_grid-view.js',
+    keys: ['drishti_keyboard.js'],
+    types: ['GridViewOptions', 'GridOptions'],
+    events: ['GRID_EVENTS', 'VIEW_EVENTS'],
+    functionKeys: true,
+    examples: [
+      {
+        id: 'grid',
+        title: 'Trades, wells layout',
+        words: 'Rows, sorting, filtering, pinning, ranges with the status bar, Explain, export and the full keyboard; three layouts and three densities of one component.',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'wells', density: 'compact' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              rows: { $data: 'trades' },
+              getRowId: { $data: 'row-id' },
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Trades',
+              subtitle: 'synthetic · as of 2026-11-06'
+            }
+          }
+        },
+        sutra: 'panels:\n  - id: trades\n    kind: table\n    title: Trades\n    rows: $.TRADES\n    columns:\n      - { label: Trade, bind: "@.ID", link: true }\n      - { label: Desk, bind: "@.DESK" }\n      - { label: Book, bind: "@.BOOK" }\n      - { label: MTM, bind: "@.MTM", fmt: compact, total: true }\n      - { label: VaR 99% 1d, bind: "@.VAR", fmt: compact }   # not additive: never totalled'
+      },
+      {
+        id: 'grid-the-terminal-layout-var-screens',
+        title: 'The terminal layout (VaR screens)',
+        words: '',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'terminal', density: 'terminal' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              rows: { $data: 'trades' },
+              getRowId: { $data: 'row-id' },
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Trades',
+              subtitle: 'synthetic · as of 2026-11-06'
+            }
+          }
+        },
+        sutra: 'panels:\n  - id: trades\n    kind: table\n    title: Trades\n    rows: $.TRADES\n    columns:\n      - { label: Trade, bind: "@.ID", link: true }\n      - { label: Desk, bind: "@.DESK" }\n      - { label: Book, bind: "@.BOOK" }\n      - { label: MTM, bind: "@.MTM", fmt: compact, total: true }\n      - { label: VaR 99% 1d, bind: "@.VAR", fmt: compact }   # not additive: never totalled'
+      },
+      {
+        id: 'grid-the-side-panel',
+        title: 'The side panel',
+        words: '',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'panel', density: 'comfortable' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              rows: { $data: 'trades' },
+              getRowId: { $data: 'row-id' },
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Trades',
+              subtitle: 'synthetic · as of 2026-11-06'
+            }
+          }
+        },
+        sutra: 'panels:\n  - id: trades\n    kind: table\n    title: Trades\n    rows: $.TRADES\n    columns:\n      - { label: Trade, bind: "@.ID", link: true }\n      - { label: Desk, bind: "@.DESK" }\n      - { label: Book, bind: "@.BOOK" }\n      - { label: MTM, bind: "@.MTM", fmt: compact, total: true }\n      - { label: VaR 99% 1d, bind: "@.VAR", fmt: compact }   # not additive: never totalled'
+      }
+    ]
+  });
 
-  demos.push(gridDemo({
-    id: 'row-models', title: 'Row models', about: 'drishti_row-model.js',
+  demos.push({
+    id: 'row-models',
+    library: 'drishti-grid-view',
+    title: 'Row models',
     summary: 'The rows of one grid held by a row model picked by name (the option rowModel; the registered models are listed by rowModelNames()): "client" keeps them in the page, "server" asks a datasource a block at a time. The grid draws the same either way.',
-    extra: [{ name: 'model', control: { kind: 'select', values: ['client', 'server'] }, desc: 'The registered row model that holds the rows.' },
-      { name: 'rows', control: { kind: 'select', values: ['231', '2000', '20000'] }, desc: 'Sample trades (synthetic).' }],
-    values: { model: 'client', rows: '2000', layout: 'terminal', density: 'compact', title: 'Trades' },
-    examples: [{ title: 'Rows in the page', values: {} }, { title: 'Rows asked of a datasource in blocks', values: { model: 'server' } }],
-    build: function (values, ctx) {
-      const G = Object.assign({}, ctx.E.grid_model, ctx.E.grid_live);
-      if (values.model !== 'server') { return gridBuild(values, ctx, { options: { rowModel: 'client' } }); }
-      const rows = ctx.memo('trades:' + values.rows, () => ctx.data.trades(+values.rows || 231));
-      const ds = ctx.memo('ds:' + values.rows, () => G.memoryDatasource(rows, { delay: 40 }));
-      return gridBuild(values, ctx, { datasource: ds, options: { rowModel: 'server' }, names: new Map([[ds, 'datasource']]) });
-    },
-    sutra: () => null
-  }));
+    about: 'drishti_row-model.js',
+    keys: ['drishti_keyboard.js'],
+    types: ['GridViewOptions', 'GridOptions'],
+    events: ['GRID_EVENTS', 'VIEW_EVENTS'],
+    functionKeys: true,
+    examples: [
+      {
+        id: 'row-models',
+        title: 'Rows in the page',
+        words: 'The rows of one grid held by a row model picked by name (the option rowModel; the registered models are listed by rowModelNames()): "client" keeps them in the page, "server" asks a datasource a block at a time. The grid draws the same either way.',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'terminal', density: 'compact' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              rows: { $data: 'trades-2000' },
+              getRowId: { $data: 'row-id' },
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Trades',
+              rowModel: 'client'
+            }
+          }
+        }
+      },
+      {
+        id: 'row-models-rows-asked-of-a-datasource',
+        title: 'Rows asked of a datasource in blocks',
+        words: '',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'terminal', density: 'compact' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              datasource: { $data: 'trades-source' },
+              getRowId: { $data: 'row-id' },
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Trades',
+              rowModel: 'server'
+            }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(gridDemo({
-    id: 'pivot', title: 'Pivot', summary: 'The grid as a pivot: wells, member and value filters, top N, collapsible column groups, pinned totals; VaR and ES totals asked of the server (◆), never summed.',
-    extra: [{ name: 'rows', control: { kind: 'select', values: ['231', '2000'] }, desc: 'Sample trades in the page (synthetic).' },
-      { name: 'wells', control: { kind: 'select', values: Object.keys(PIVOTS) }, desc: 'The rows, columns and values the pivot starts with.' }],
-    values: { rows: '231', wells: Object.keys(PIVOTS)[0], layout: 'wells', density: 'compact', title: 'Desk P&L and risk by region' },
-    examples: [{ title: 'Wells (the default)', values: {} }, { title: 'Terminal, as VaR screens open', values: { layout: 'terminal', density: 'terminal' } },
-      { title: 'Side panel, desk × region', values: { layout: 'panel', wells: 'Desk × region' } }],
-    build: function (values, ctx) {
-      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_live);
-      const rows = ctx.memo('trades:' + values.rows, () => D.trades(+values.rows || 231));
-      const serverPivot = ctx.memo('pivot:' + values.rows, () => D.serverPivot(G, rows, 40));
-      const pivot = PIVOTS[values.wells] || PIVOTS[Object.keys(PIVOTS)[0]];
-      const formats = [{ measure: 'VaR 99% 1d', type: 'colourScale' }, { measure: 'MTM', type: 'dataBar' }];
-      return gridBuild(values, ctx, { options: { pivot: pivot, serverPivot: serverPivot, conditionalFormats: formats }, names: new Map([[serverPivot, 'serverPivot']]) });
-    },
-    after: (el) => { const m = el.grid.model; if (m.pivotMode) { m.pivotState.expandToLevel('columns', 2); m.pivotState.expandToLevel('rows', 2); m.runPivot(); } },
-    sutra: (values) => gridSutra(values, PIVOTS[values.wells] || PIVOTS[Object.keys(PIVOTS)[0]])
-  }));
+  demos.push({
+    id: 'pivot',
+    library: 'drishti-grid-view',
+    title: 'Pivot',
+    summary: 'The grid as a pivot: wells, member and value filters, top N, collapsible column groups, pinned totals; VaR and ES totals asked of the server (◆), never summed.',
+    about: 'drishti_grid-view.js',
+    keys: ['drishti_keyboard.js'],
+    types: ['GridViewOptions', 'GridOptions'],
+    events: ['GRID_EVENTS', 'VIEW_EVENTS'],
+    functionKeys: true,
+    examples: [
+      {
+        id: 'pivot',
+        title: 'Wells (the default)',
+        words: 'The grid as a pivot: wells, member and value filters, top N, collapsible column groups, pinned totals; VaR and ES totals asked of the server (◆), never summed.',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'wells', density: 'compact' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              rows: { $data: 'trades' },
+              getRowId: { $data: 'row-id' },
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Desk P&L and risk by region',
+              pivot: {
+                rows: ['DESK', 'BOOK'],
+                columns: ['REGION', 'CCY'],
+                values: [{ colId: 'MTM', agg: 'sum' }, { colId: 'VAR', agg: 'sum' }],
+                filters: [{ colId: 'TRADER', filter: null }]
+              },
+              serverPivot: { $data: 'trades-pivot-server' },
+              conditionalFormats: [{ measure: 'VaR 99% 1d', type: 'colourScale' }, { measure: 'MTM', type: 'dataBar' }]
+            }
+          }
+        },
+        sutra: 'panels:\n  - id: risk\n    kind: pivot\n    title: Desk P&L and risk\n    rows: $.TRADES\n    by: [DESK, BOOK]\n    across: REGION\n    value: MTM\n    agg: sum\n    fmt: compact\n    expand: 1\n# A Sutra pivot draws drishti-grid; its non-additive measures (VaR, ES) are the server\'s.'
+      },
+      {
+        id: 'pivot-terminal-as-var-screens-open',
+        title: 'Terminal, as VaR screens open',
+        words: '',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'terminal', density: 'terminal' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              rows: { $data: 'trades' },
+              getRowId: { $data: 'row-id' },
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Desk P&L and risk by region',
+              pivot: {
+                rows: ['DESK', 'BOOK'],
+                columns: ['REGION', 'CCY'],
+                values: [{ colId: 'MTM', agg: 'sum' }, { colId: 'VAR', agg: 'sum' }],
+                filters: [{ colId: 'TRADER', filter: null }]
+              },
+              serverPivot: { $data: 'trades-pivot-server' },
+              conditionalFormats: [{ measure: 'VaR 99% 1d', type: 'colourScale' }, { measure: 'MTM', type: 'dataBar' }]
+            }
+          }
+        },
+        sutra: 'panels:\n  - id: risk\n    kind: pivot\n    title: Desk P&L and risk\n    rows: $.TRADES\n    by: [DESK, BOOK]\n    across: REGION\n    value: MTM\n    agg: sum\n    fmt: compact\n    expand: 1\n# A Sutra pivot draws drishti-grid; its non-additive measures (VaR, ES) are the server\'s.'
+      },
+      {
+        id: 'pivot-side-panel-desk-region',
+        title: 'Side panel, desk × region',
+        words: '',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'panel', density: 'compact' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              rows: { $data: 'trades' },
+              getRowId: { $data: 'row-id' },
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Desk P&L and risk by region',
+              pivot: {
+                rows: ['DESK'],
+                columns: ['REGION'],
+                values: [{ colId: 'MTM', agg: 'sum' }, { colId: 'VAR', agg: 'sum' }, { colId: 'ES', agg: 'sum' }],
+                filters: []
+              },
+              serverPivot: { $data: 'trades-pivot-server' },
+              conditionalFormats: [{ measure: 'VaR 99% 1d', type: 'colourScale' }, { measure: 'MTM', type: 'dataBar' }]
+            }
+          }
+        },
+        sutra: 'panels:\n  - id: risk\n    kind: pivot\n    title: Desk P&L and risk\n    rows: $.TRADES\n    by: [DESK]\n    across: REGION\n    value: MTM\n    agg: sum\n    fmt: compact\n    expand: 1\n# A Sutra pivot draws drishti-grid; its non-additive measures (VaR, ES) are the server\'s.'
+      }
+    ]
+  });
 
   demos.push(gridDemo({
     id: 'layouts', title: 'Layouts × densities', summary: 'The three layouts (wells, panel, terminal) in the three densities (comfortable, compact, terminal): nine grids of one component.',
@@ -171,47 +354,123 @@
     sutra: () => null
   }));
 
-  demos.push(gridDemo({
-    id: 'server-rows', title: 'Server-side rows', summary: 'Rows asked a block at a time with sort, filter and groups (a datasource), virtual scrolling, loading placeholders, refresh and purge.',
-    extra: [{ name: 'rows', control: { kind: 'select', values: ['20000', '100000'] }, desc: 'Rows the stand-in datasource holds.' },
-      { name: 'delay', control: { kind: 'select', values: ['40', '250', '800'] }, desc: 'The stand-in server\'s answer time, in milliseconds.' }],
-    values: { rows: '100000', delay: '40', layout: 'wells', density: 'compact', title: 'Every trade (server-side)', blockSize: 100 },
-    examples: [{ title: '100,000 rows, a block at a time', values: {} }, { title: 'A slow server: the placeholders', values: { delay: '800', rows: '20000' } }],
-    build: function (values, ctx) {
-      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_live);
-      const rows = ctx.memo('trades:' + values.rows, () => D.trades(+values.rows));
-      const ds = ctx.memo('ds:' + values.rows + ':' + values.delay, () => G.memoryDatasource(rows, { delay: +values.delay }));
-      return gridBuild(Object.assign({}, values, { rows: values.rows }), ctx, { datasource: ds, names: new Map([[ds, 'datasource']]) });
-    },
-    agNote: 'rowModelType serverSide',
-    page: function (values, ctx) {                                    // the page's datasource: a stand-in server over 2,000 rows written in it
-      return GAL.writePage(this.build(values, ctx), { rows: ctx.data.trades(2000), code: { datasource: 'datasource' },
-        before: 'const datasource = Drishti.elements.grid_model.memoryDatasource(rows, { delay: ' + (+values.delay) + ' });' });
-    },
-    sutra: () => null
-  }));
+  demos.push({
+    id: 'server-rows',
+    library: 'drishti-grid-view',
+    title: 'Server-side rows',
+    summary: 'Rows asked a block at a time with sort, filter and groups (a datasource), virtual scrolling, loading placeholders, refresh and purge.',
+    about: 'drishti_grid-view.js',
+    keys: ['drishti_keyboard.js'],
+    types: ['GridViewOptions', 'GridOptions'],
+    events: ['GRID_EVENTS', 'VIEW_EVENTS'],
+    functionKeys: true,
+    examples: [
+      {
+        id: 'server-rows',
+        title: '100,000 rows, a block at a time',
+        words: 'Rows asked a block at a time with sort, filter and groups (a datasource), virtual scrolling, loading placeholders, refresh and purge.',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'wells', density: 'compact' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              datasource: { $data: 'trades-100000-source' },
+              getRowId: { $data: 'row-id' },
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Every trade (server-side)',
+              blockSize: 100
+            }
+          }
+        }
+      },
+      {
+        id: 'server-rows-a-slow-server-the-placeholders',
+        title: 'A slow server: the placeholders',
+        words: '',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'wells', density: 'compact' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              datasource: { $data: 'trades-20000-slow-source' },
+              getRowId: { $data: 'row-id' },
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Every trade (server-side)',
+              blockSize: 100
+            }
+          }
+        }
+      }
+    ]
+  });
 
-  demos.push(gridDemo({
-    id: 'server-tree', title: 'Server-side tree data', summary: 'A tree the server answers a level at a time: a node\'s children asked when it opens (groupKeys its path), reopened from the cache, every open level asked again on a sort.',
-    extra: [{ name: 'delay', control: { kind: 'select', values: ['40', '250', '800'] }, desc: 'The stand-in server\'s answer time, in milliseconds.' }],
-    values: { rows: '2000', delay: '250', layout: 'wells', density: 'compact', title: 'Bank › desk › book › trade (server-side tree)', blockSize: 100 },
-    examples: [{ title: 'Bank, desks, books and trades', values: {} }, { title: 'A slow server: each level\'s placeholders', values: { delay: '800' } }],
-    build: function (values, ctx) {
-      const D = ctx.data, G = Object.assign({}, ctx.E.tables, ctx.E.grid_model, ctx.E.grid_window, ctx.E.grid_view, ctx.E.grid_live);
-      const rows = ctx.memo('trades:' + values.rows, () => D.trades(+values.rows));
-      const ds = ctx.memo('tree-ds:' + values.rows + ':' + values.delay, () => G.memoryDatasource(rows, { delay: +values.delay, keyField: 'ID', getTreePath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] }));
-      const isGroup = (r) => r.treeGroup, key = (r) => r.treeKey;
-      return gridBuild(values, ctx, { datasource: ds, options: { treeData: true, openLevels: 1, hasChildren: isGroup, getTreeKey: key, getRowId: (r, i, keys) => keys.concat([r.treeKey]).join('/') },
-        names: new Map([[ds, 'datasource'], [isGroup, 'hasChildren'], [key, 'getTreeKey']]) });
-    },
-    agNote: 'rowModelType serverSide with treeData, hasChildren and getTreeKey',
-    page: function (values, ctx) {
-      return GAL.writePage(this.build(values, ctx), { rows: ctx.data.trades(+values.rows),
-        code: { datasource: 'datasource', hasChildren: '(r) => r.treeGroup', getTreeKey: '(r) => r.treeKey', getRowId: "(r, i, keys) => keys.concat([r.treeKey]).join('/')" },
-        before: 'const datasource = Drishti.elements.grid_model.memoryDatasource(rows, { delay: ' + (+values.delay) + ", keyField: 'ID', getTreePath: (r) => ['Bank', r.DESK, r.BOOK, r.ID] });" });
-    },
-    sutra: () => null
-  }));
+  GAL.dataset('server-tree-has-children', { as: 'hasChildren', words: 'a stand-in for your own hasChildren', make: (G) => (r) => r.treeGroup });
+  GAL.dataset('server-tree-get-tree-key', { as: 'getTreeKey', words: 'a stand-in for your own getTreeKey', make: (G) => (r) => r.treeKey });
+  demos.push({
+    id: 'server-tree',
+    library: 'drishti-grid-view',
+    title: 'Server-side tree data',
+    summary: 'A tree the server answers a level at a time: a node\'s children asked when it opens (groupKeys its path), reopened from the cache, every open level asked again on a sort.',
+    about: 'drishti_grid-view.js',
+    keys: ['drishti_keyboard.js'],
+    types: ['GridViewOptions', 'GridOptions'],
+    events: ['GRID_EVENTS', 'VIEW_EVENTS'],
+    functionKeys: true,
+    examples: [
+      {
+        id: 'server-tree',
+        title: 'Bank, desks, books and trades',
+        words: 'A tree the server answers a level at a time: a node\'s children asked when it opens (groupKeys its path), reopened from the cache, every open level asked again on a sort.',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'wells', density: 'compact' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              datasource: { $data: 'trades-tree-source' },
+              getRowId: (r, i, keys) => keys.concat([r.treeKey]).join('/'),
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Bank › desk › book › trade (server-side tree)',
+              blockSize: 100,
+              treeData: true,
+              openLevels: 1,
+              hasChildren: { $data: 'server-tree-has-children' },
+              getTreeKey: { $data: 'server-tree-get-tree-key' }
+            }
+          }
+        }
+      },
+      {
+        id: 'server-tree-a-slow-server-each-level',
+        title: 'A slow server: each level\'s placeholders',
+        words: '',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'wells', density: 'compact' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              datasource: { $data: 'trades-tree-slow-source' },
+              getRowId: (r, i, keys) => keys.concat([r.treeKey]).join('/'),
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Bank › desk › book › trade (server-side tree)',
+              blockSize: 100,
+              treeData: true,
+              openLevels: 1,
+              hasChildren: { $data: 'server-tree-has-children' },
+              getTreeKey: { $data: 'server-tree-get-tree-key' }
+            }
+          }
+        }
+      }
+    ]
+  });
 
   demos.push(gridDemo({
     id: 'live', title: 'Live updates', summary: 'Transactions by row id from a feed (here a manual feed: SSE and WebSocket feeds take the same messages), batched, with the up and down flash.',
@@ -248,37 +507,38 @@
     sutra: () => null
   }));
 
-  demos.push(gridDemo({
-    id: 'editing', title: 'Editing', summary: 'Editable columns: a value set by row id becomes a transaction and a cellValueChanged event; server-side and computed columns are never editable.',
-    extra: [{ name: 'value', control: { kind: 'text', values: [] }, desc: 'The value "Set" writes into the focused editable cell (Trader, or MTM as a number).' }],
-    values: { value: '1250000', layout: 'wells', density: 'compact', title: 'Editable trades' },
-    examples: [{ title: 'Trader and MTM editable', values: {} }],
-    build: function (values, ctx) {
-      const cols = ctx.memo('editcols', () => ctx.data.COLUMNS.map((c) => (c.field === 'TRADER' || c.field === 'MTM' ? Object.assign({}, c, { editable: true }) : c)));
-      const b = gridBuild(Object.assign({ rows: '231' }, values), ctx);
-      b.options.columns = cols;
-      b.names.set(cols, 'columns');
-      return b;
-    },
-    mount: function (host, values, ctx) {
-      const doc = host.ownerDocument;
-      let m = null;
-      const set = () => {
-        const g = m.element.grid, f = g.model.navigator.focus;
-        if (!f) { ctx.log('note', 'Click an editable cell (Trader or MTM) first.'); return; }
-        const col = g.model.shownColumns()[f.col];
-        const v = col && col.type === 'number' ? +values.value : values.value;
-        ctx.log('setCellValue', { row: f.row, column: col ? col.id : f.col, value: v, applied: g.model.setCellValue(f.row, f.col, v) });
-      };
-      const bar = toolbar(doc, ctx, 'Edit', [{ id: 'set', text: 'Set the focused cell to "' + values.value + '"', run: set }]);
-      host.appendChild(bar);
-      m = mountElement(host, this.build(values, ctx));
-      const destroy = m.destroy;
-      m.destroy = () => { destroy(); bar.remove(); };
-      return m;
-    },
-    sutra: () => null
-  }));
+  demos.push({
+    id: 'editing',
+    library: 'drishti-grid-view',
+    title: 'Editing',
+    summary: 'Editable columns: a value set by row id becomes a transaction and a cellValueChanged event; server-side and computed columns are never editable.',
+    about: 'drishti_grid-view.js',
+    keys: ['drishti_keyboard.js'],
+    types: ['GridViewOptions', 'GridOptions'],
+    events: ['GRID_EVENTS', 'VIEW_EVENTS'],
+    functionKeys: true,
+    examples: [
+      {
+        id: 'editing',
+        title: 'Trader and MTM editable',
+        words: 'Editable columns: a value set by row id becomes a transaction and a cellValueChanged event; server-side and computed columns are never editable.',
+        element: {
+          tag: 'drishti-grid',
+          attrs: { layout: 'wells', density: 'compact' },
+          props: {
+            options: {
+              columns: { $data: 'trade-columns' },
+              rows: { $data: 'trades' },
+              getRowId: { $data: 'row-id' },
+              explain: { $data: 'trades-explain' },
+              download: { $data: 'download' },
+              title: 'Editable trades'
+            }
+          }
+        }
+      }
+    ]
+  });
 
   demos.push(gridDemo({
     id: 'export', title: 'Export (CSV, Excel)', summary: 'CSV and a real .xlsx (values, outline levels, number formats) written in the browser by drishti-grid\'s own writer: no dependency.',
