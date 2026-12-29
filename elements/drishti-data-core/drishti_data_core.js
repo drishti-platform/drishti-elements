@@ -595,7 +595,7 @@
   })();
   /* ---- src/drishti_data-worker-client.js ---- */
   __m["src/drishti_data-worker-client.js"] = (function () {
-    var staticUrl = __lib("drishti-kernel").staticUrl;
+    var __i = __lib("drishti-kernel"), staticUrl = __i.staticUrl, trustedScriptUrl = __i.trustedScriptUrl;
     var __i = __m["src/drishti_arrow.js"], DataFrame = __i.DataFrame, fromArrow = __i.fromArrow, arrowLib = __i.arrowLib, ARROW_VENDOR = __i.ARROW_VENDOR;
     var binCounts = __m["src/drishti_data-compute.js"].binCounts;
     var __i = __m["src/drishti_query.js"], runQuery = __i.runQuery, queryable = __i.queryable;
@@ -617,7 +617,7 @@
         const W = this.o.Worker || (typeof Worker !== 'undefined' ? Worker : null);
         if (W && this.o.worker !== false) {
           try {
-            this.w = new W(this.o.url || staticUrl(DATA_WORKER), { type: 'module' });
+            this.w = new W(trustedScriptUrl(this.o.url || staticUrl(DATA_WORKER)), { type: 'module' });   // a TrustedScriptURL where the page requires Trusted Types
             this.w.onmessage = (e) => { const p = this.waiting.get(e.data.id); if (p) { this.waiting.delete(e.data.id); if (e.data.ok) { p.resolve(e.data.result); } else { p.reject(new Error(e.data.error)); } } };
             this.w.onerror = () => { this.fail(new Error('the data worker stopped')); };
           } catch (e) { this.w = null; }

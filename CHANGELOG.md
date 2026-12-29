@@ -179,6 +179,24 @@ One release carries the legal and contract work, the proof, the kits, the compon
 - **The grid's first framework bindings are earlier spellings of the kits.** `reactGrid`, `vueGrid`, `angularGrid` and `bindGrid` bind through
   the kits' one binding, warn once each and are removed in 6.0.0.
 
+### Maths
+
+- **Maths in the browser, with the server's names and definitions (drishti-math, preview).** A new library for pages that must compute in
+  the browser: compensated sums, moments, the nine quantile rules, ranks, covariance and correlation (and their matrices), weighted moments,
+  least squares with standard errors and p values, histograms; the error function, the gamma and beta functions and the normal, Student t,
+  chi-square, lognormal and exponential distributions; EWMA and the EWMA variance, rolling windows, differences, interpolating curves (linear,
+  log-linear, natural, not-a-knot and monotone cubic), returns, drawdown and resampling. Everything works on Float64Array, has no dependency and
+  gives the same answer every run. Each function has the name, arguments and definition of the server's Drishti Math (no defaults: the rule,
+  the divisor and the bias are always named), and shared test vectors generated from Drishti Math check every export to a stated tolerance.
+- **Figures computed in the browser are previews.** Official figures (stored, exported, reported, used for a limit) come from the server.
+  `markPreview` puts the word Preview beside a browser figure, with a longer description for screen readers.
+- **Large arrays off the page's thread.** `MathRunner` runs a function by name in a module worker that needs only `worker-src 'self'`, and on the
+  page's thread with the same function when a page has no worker or its policy forbids one.
+- **Linear algebra and numerics in the browser.** Dot and matrix products, Cholesky, LU, solve, QR least squares and symmetric eigenvalues;
+  Brent's root and minimum, Nelder-Mead, Simpson and adaptive integration, with the server maths' names and test vectors.
+- **Risk previews (drishti-math-finance, preview).** Historical VaR and expected shortfall under the server's rank rules, the parametric forms
+  and the year fraction, checked against the server's risk maths; every figure is labelled a preview.
+
 ### Launch
 
 - **A docs site with every document and a search.** `tools/docs/render_site.py` turns every document of the repository (the guides, tutorials,

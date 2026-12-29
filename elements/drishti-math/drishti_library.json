@@ -1,0 +1,25 @@
+{
+  "name": "drishti-math",
+  "title": "Maths in the browser for previews and presentation, with the server maths' names and definitions: statistics (compensated sums, moments, quantiles under the nine rules, ranks, covariance and correlation, weighted moments, least squares, histograms), special functions and distributions, time series (EWMA, rolling windows, differences, curves, returns, drawdown, resampling), a worker runner for large arrays and the preview marker",
+  "summary": "Browser maths that mirrors the server's: statistics, distributions, time series, a worker runner and the preview marker",
+  "stability": "preview",
+  "entry": "src/drishti_index.js",
+  "requires": [
+    "drishti-kernel"
+  ],
+  "workers": [
+    "drishti_math-worker.js"
+  ],
+  "css": [
+    "css/drishti_math-preview.css"
+  ],
+  "indexOrder": 1,
+  "budget": {
+    "js": 90000,
+    "min": 56000,
+    "css": {
+      "drishti_math-preview.css": 2000
+    }
+  },
+  "since": "5.0.0"
+}

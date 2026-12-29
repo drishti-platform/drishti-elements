@@ -25,7 +25,7 @@
    tab keeps its own pipeline (conflation, frames, buffers), its own publishes until acknowledged (sent again, same ids, after the hub
    changes) and its own requests. auth is asked of a tab (a SharedWorker has no page to ask). Frames between tabs and the hub are plain
    objects, checked before use. */
-import { EventBus } from '../../drishti-kernel/src/drishti_index.js';
+import { EventBus, trustedScriptUrl } from '../../drishti-kernel/src/drishti_index.js';
 import { EventError, checkPattern, MAX_ID_LENGTH, systemClock, createEvents, wireOf, messageFromWire, broadcastChannelOf, locksOf, Leader } from '../../drishti-events-core/src/drishti_index.js';
 import { Connection } from './drishti_connection.js';
 
@@ -584,7 +584,7 @@ export function shareConnection(events, address, o) {
   const Worker = env.SharedWorker || (typeof window !== 'undefined' && window.SharedWorker) || null;
   const url = workerAddress(o);
   if (Worker && url && typeof address === 'string' && travels(o)) {
-    const w = new Worker(url, { name: 'drishti-events.' + key });
+    const w = new Worker(trustedScriptUrl(url), { name: 'drishti-events.' + key });   // a TrustedScriptURL where the page requires Trusted Types
     const port = w.port;
     const options = Object.assign(hostOptions(o), { hasAuth: typeof o.auth === 'function' });
     if (o.headers && typeof o.headers !== 'function') { options.headerValues = o.headers; }

@@ -16,7 +16,7 @@
 /* The page's side of the layout worker: lays a large graph out in a worker when the browser has one and the worker file loads, else
    the caller lays it out on the page's thread with the same functions (never both, never a different picture). A newer request supersedes
    an older one (the older answer is dropped by its id); a worker that fails (an error, a policy that forbids it) is given up once, for good. */
-import { staticUrl } from '../../drishti-kernel/src/drishti_index.js';
+import { staticUrl, trustedScriptUrl } from '../../drishti-kernel/src/drishti_index.js';
 import { packLayoutRequest, wireRequest, positionsFromList, positionsFromWire } from './drishti_graph-layout-solve.js';
 
 /** The worker's file, relative to the static root. */
@@ -41,7 +41,7 @@ export class LayoutClient {
     const W = this.o.Worker || (typeof Worker !== 'undefined' ? Worker : null);
     if (!W) { this.failed = true; return null; }
     try {
-      this.w = new W(this.o.url || staticUrl(GRAPH_LAYOUT_WORKER), { type: 'module' });
+      this.w = new W(trustedScriptUrl(this.o.url || staticUrl(GRAPH_LAYOUT_WORKER)), { type: 'module' });   // a TrustedScriptURL where the page requires Trusted Types
       this.w.onmessage = (e) => {
         const p = this.waiting.get(e.data.id);
         if (!p) { return; }

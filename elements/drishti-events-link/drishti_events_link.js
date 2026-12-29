@@ -1262,7 +1262,7 @@
   })();
   /* ---- src/drishti_shared-hub.js ---- */
   __m["src/drishti_shared-hub.js"] = (function () {
-    var EventBus = __lib("drishti-kernel").EventBus;
+    var __i = __lib("drishti-kernel"), EventBus = __i.EventBus, trustedScriptUrl = __i.trustedScriptUrl;
     var __i = __lib("drishti-events-core"), EventError = __i.EventError, checkPattern = __i.checkPattern, MAX_ID_LENGTH = __i.MAX_ID_LENGTH, systemClock = __i.systemClock, createEvents = __i.createEvents, wireOf = __i.wireOf, messageFromWire = __i.messageFromWire, broadcastChannelOf = __i.broadcastChannelOf, locksOf = __i.locksOf, Leader = __i.Leader;
     var Connection = __m["src/drishti_connection.js"].Connection;
     const HUB_TIMING = Object.freeze({ aliveMs: 5000, forgetMs: 15000, authMs: 10000 });
@@ -1658,7 +1658,7 @@
       const Worker = env.SharedWorker || (typeof window !== 'undefined' && window.SharedWorker) || null;
       const url = workerAddress(o);
       if (Worker && url && typeof address === 'string' && travels(o)) {
-        const w = new Worker(url, { name: 'drishti-events.' + key });
+        const w = new Worker(trustedScriptUrl(url), { name: 'drishti-events.' + key });   // a TrustedScriptURL where the page requires Trusted Types
         const port = w.port;
         const options = Object.assign(hostOptions(o), { hasAuth: typeof o.auth === 'function' });
         if (o.headers && typeof o.headers !== 'function') { options.headerValues = o.headers; }

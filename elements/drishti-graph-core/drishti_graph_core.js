@@ -1279,7 +1279,7 @@
   })();
   /* ---- src/drishti_graph-layout-client.js ---- */
   __m["src/drishti_graph-layout-client.js"] = (function () {
-    var staticUrl = __lib("drishti-kernel").staticUrl;
+    var __i = __lib("drishti-kernel"), staticUrl = __i.staticUrl, trustedScriptUrl = __i.trustedScriptUrl;
     var __i = __m["src/drishti_graph-layout-solve.js"], packLayoutRequest = __i.packLayoutRequest, wireRequest = __i.wireRequest, positionsFromList = __i.positionsFromList, positionsFromWire = __i.positionsFromWire;
     const GRAPH_LAYOUT_WORKER = 'elements/drishti-graph-core/drishti_graph-layout-worker.js';
     const LAYOUT_WORKER_THRESHOLD = 3000;
@@ -1293,7 +1293,7 @@
         const W = this.o.Worker || (typeof Worker !== 'undefined' ? Worker : null);
         if (!W) { this.failed = true; return null; }
         try {
-          this.w = new W(this.o.url || staticUrl(GRAPH_LAYOUT_WORKER), { type: 'module' });
+          this.w = new W(trustedScriptUrl(this.o.url || staticUrl(GRAPH_LAYOUT_WORKER)), { type: 'module' });   // a TrustedScriptURL where the page requires Trusted Types
           this.w.onmessage = (e) => {
             const p = this.waiting.get(e.data.id);
             if (!p) { return; }
