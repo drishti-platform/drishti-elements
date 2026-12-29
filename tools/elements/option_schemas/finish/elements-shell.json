@@ -1,0 +1,11 @@
+{
+ "$comment": "<elements-shell>: the shell model and the page's chrome (ViewModel.page) are objects the host's server and page supply: a Sutra never sets them.",
+ "options": {
+  "model": {
+   "class": "code-only"
+  },
+  "page": {
+   "class": "code-only"
+  }
+ }
+}

@@ -25,7 +25,7 @@ import { InputBase } from './drishti_inputs-dom.js';
  * @typedef {Object} ButtonOptions
  * @property {string} [label] the words
  * @property {string} [action] the action's name (data-action)
- * @property {string} [variant='plain'] plain, primary, link or bare
+ * @property {('plain'|'primary'|'link'|'bare')} [variant='plain'] plain, primary, link or bare
  * @property {boolean} [pressed] a toggle's state (aria-pressed); absent: not a toggle
  * @property {boolean} [toggle=false] a click flips pressed (otherwise the caller sets it)
  * @property {string} [role] the button's role (tab, menuitem ...)
@@ -144,7 +144,7 @@ export function button(doc, options) {
  * @typedef {Object} ButtonGroupOptions
  * @property {string} [label] the group's name (aria-label)
  * @property {ButtonOptions[]} buttons each with a value (data-value) in data or action
- * @property {string} [mode='none'] single: exactly one button is pressed and a click moves it; none: the buttons are left alone
+ * @property {('none'|'single')} [mode='none'] single: exactly one button is pressed and a click moves it; none: the buttons are left alone
  * @property {string} [value] the pressed button's value in mode single (the value of a button is its data.value, else its action)
  * @property {string} [cls] extra classes on the group
  */

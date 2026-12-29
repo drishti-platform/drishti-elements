@@ -3,6 +3,8 @@
  "elements": [
   "drishti-accordion",
   "drishti-board",
+  "drishti-button",
+  "drishti-button-group",
   "drishti-chart",
   "drishti-code",
   "drishti-code-diff",
@@ -16,31 +18,28 @@
   "drishti-form",
   "drishti-graph",
   "drishti-grid",
+  "drishti-inert",
   "drishti-masked",
   "drishti-multiselect",
   "drishti-nav-list",
+  "drishti-number",
   "drishti-select",
   "drishti-sequence",
+  "drishti-slider",
   "drishti-spans",
   "drishti-split",
+  "drishti-switch",
   "drishti-tabs",
   "drishti-tags",
   "drishti-threads",
   "drishti-time",
   "drishti-tree",
   "drishti-tree-picker",
-  "drishti-wizard"
- ],
- "pending": [
-  "drishti-button",
-  "drishti-button-group",
-  "drishti-inert",
-  "drishti-number",
-  "drishti-slider",
-  "drishti-switch",
+  "drishti-wizard",
   "elements-shell",
   "elements-view"
  ],
+ "pending": [],
  "data_names": [
   "rows",
   "data"
@@ -52,6 +51,14 @@
   "drishti-inert": "a wrapper that switches a part of the page off: the painter's own business"
  },
  "alt": {
+  "drishti-button": "A button",
+  "drishti-button-group": "A group of buttons",
+  "drishti-switch": "An on-off switch",
+  "drishti-slider": "A slider",
+  "drishti-number": "A number field",
+  "elements-shell": "An application frame",
+  "elements-view": "A page view",
+  "drishti-inert": "An inactive section",
   "drishti-grid": "A table of figures",
   "drishti-chart": "A chart",
   "drishti-graph": "A network of nodes and links",
@@ -79,7 +86,8 @@
   "drishti-file-drop": "its file and done events carry the server's reply (any JSON), which only a loose mark can type: waits for gate GA"
  },
  "below_floor": {
-  "drishti-file-drop": "value is always null and has no typedef: 5 of 6 options from the generator alone (finish classes it code-only)"
+  "drishti-file-drop": "value is always null and has no typedef: 5 of 6 options from the generator alone (finish classes it code-only)",
+  "elements-view": "never offered (the page's own view); the generator alone reads 84 %: libraries, asOf and viewModel are the host's live objects, classed code-only in finish/elements-view.json (decided, not typed)"
  },
  "event_sources": {
   "drishti-grid": {
