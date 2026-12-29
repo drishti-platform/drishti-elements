@@ -155,7 +155,7 @@ Generated from the libraries' manifests (`elements/<library>/drishti_library.jso
 
 | Library | Stability | Layer | Bundle | What it is | Requires |
 |---|---|---|---|---|---|
-| [`drishti-python`](api/drishti-python.md) | preview | 1 | 20,037 | Calls host-declared Python functions in a Pyodide worker: typed arrays, timeouts, cancellation, preview answers | `kernel` |
+| [`drishti-python`](api/drishti-python.md) | preview | 1 | 20,430 | Calls host-declared Python functions in a Pyodide worker: typed arrays, timeouts, cancellation, preview answers | `kernel` |
 
 ## Sandbox
 

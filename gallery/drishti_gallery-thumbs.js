@@ -139,6 +139,7 @@
     "overlays": "a1304373bbbba821",
     "pivot": "d5cdb90bebeae362",
     "progress": "c9ca554b509906ee",
+    "python-fallback": "33259bb72813236a",
     "query-builder": "887667807bf60723",
     "rdp-graph": "efe2df8c3f9524d5",
     "rdp-source": "0a747cf78136f022",

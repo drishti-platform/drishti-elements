@@ -23,7 +23,7 @@
   const runtimeBase = q.get('runtime') || '/pyodide/314.0.7/';
   const tableUrl = q.get('table') || '/tests/elements/python-functions/functions.json';
   const workerUrl = q.get('worker') || '../drishti-python/drishti_python-worker.js';
-  const ok = (name, cond, why) => { h.checks[name] = cond ? true : (why || 'failed'); };
+  const ok = (name, cond, why) => { h.checks[name] = cond ? true : (why || 'failed'); h.step = name; };
   const x = new Float64Array(20000);
   let s = 3;
   for (let i = 0; i < x.length; i++) { s = (s * 16807) % 2147483647; x[i] = (s / 2147483647 - 0.5) * 40 + Math.sin(i / 50) * 5; }

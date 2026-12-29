@@ -226,8 +226,8 @@
         const b = this.booting;
         if (b && m.id === b.id) {
           clearTimeout(b.timer);
+          if (!m.ok) { this.giveUp('the runtime could not start (' + ((m.error && m.error.message) || 'unknown') + ')'); return; }   // giveUp rejects b
           this.booting = null;
-          if (!m.ok) { this.giveUp('the runtime could not start (' + ((m.error && m.error.message) || 'unknown') + ')'); return; }
           this.runtime = (m.value && m.value.runtime) || null;
           this.setState('ready');
           b.resolve();
@@ -237,6 +237,10 @@
         const j = this.current;
         if (!j || m.id !== j.id) { return; }
         clearTimeout(j.timer);
+        if (m.started) {                       // prepared (file fetched and checked, packages loaded): the call's own limit starts now
+          j.timer = setTimeout(() => this.stopCurrent(new PythonError(j.name + ': no answer within ' + j.timeoutMs + ' ms (the worker was ended)', { code: 'timeout' })), j.timeoutMs);
+          return;
+        }
         this.current = null;
         if (j.signal && j.onAbort) { j.signal.removeEventListener('abort', j.onAbort); }
         if (m.ok) {
@@ -278,7 +282,7 @@
         this.setState('busy');
         const transfer = j.transfer ? buffersOf(j.args) : [];
         j.moved = transfer.length > 0;
-        j.timer = setTimeout(() => this.stopCurrent(new PythonError(j.name + ': no answer within ' + j.timeoutMs + ' ms (the worker was ended)', { code: 'timeout' })), j.timeoutMs);
+        j.timer = setTimeout(() => this.stopCurrent(new PythonError(j.name + ': not prepared within ' + Math.round(this.startMs / 1000) + ' s (the worker was ended)', { code: 'timeout' })), this.startMs);
         try { this.w.postMessage({ id: j.id, name: j.name, args: j.args }, transfer); } catch (e) {
           clearTimeout(j.timer); this.current = null; j.reject(new PythonError(String((e && e.message) || e), { code: 'error' })); this.setState('ready'); this.pump();
         }
