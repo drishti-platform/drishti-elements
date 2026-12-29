@@ -26,7 +26,7 @@
   --d-highlight: rgba(127, 178, 255, .08);
   --d-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --d-font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
-  --d-radius: 10px;
+  --d-radius: 10px; --d-radius-6: 6px;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
@@ -49,10 +49,10 @@ html, body { margin: 0; padding: 0; background: var(--d-bg); color: var(--d-ink)
 .dr-strong { font-weight: 600; }
 .dr-small { font-size: 11px; }
 .dr-num { font-family: var(--d-font-mono); font-variant-numeric: tabular-nums; text-align: right; }
-.dr-btn { font: inherit; color: var(--d-ink); background: var(--d-surface-2); border: 1px solid var(--d-border); border-radius: 6px; padding: 3px 10px; cursor: pointer; }
+.dr-btn { font: inherit; color: var(--d-ink); background: var(--d-surface-2); border: 1px solid var(--d-border); border-radius: var(--d-radius-6); padding: 3px 10px; cursor: pointer; }
 .dr-btn-primary { color: var(--d-on-accent); background: var(--d-accent); border-color: var(--d-accent); }
 .dr-btn:focus-visible, .dr-input:focus-visible, .dr-focus { outline: 2px solid var(--d-link); outline-offset: 1px; }
-.dr-input { font: inherit; color: var(--d-ink); background: var(--d-bg); border: 1px solid var(--d-border); border-radius: 6px; padding: 3px 6px; }
+.dr-input { font: inherit; color: var(--d-ink); background: var(--d-bg); border: 1px solid var(--d-border); border-radius: var(--d-radius-6); padding: 3px 6px; }
 .dr-table { border-collapse: collapse; width: 100%; }
 .dr-table th, .dr-table td { padding: 3px 8px; border-bottom: 1px solid var(--d-border); text-align: left; }
 .dr-table th { color: var(--d-muted); font-weight: 600; }

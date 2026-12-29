@@ -44,10 +44,10 @@ function boot(o) {
   let clock = 1000, worker = null;
   class FakeWorker {
     constructor(url, opts) { if (o.workerThrows) { throw new Error('refused'); } this.url = url; this.opts = opts; this.got = []; this.transfers = []; this.terminated = false; worker = this; log.push('worker-start'); }
-    postMessage(m, transfer) { this.got.push(m); this.transfers.push(transfer); }
+    postMessage(m, transfer) { this.got.push(m.t === 'canvas' ? m : structuredClone(m)); this.transfers.push(transfer); }
     terminate() { this.terminated = true; log.push('terminate'); }
   }
-  const parent = { postMessage(m, origin) { toHost.push({ m: m, origin: origin }); log.push('host:' + m.t); } };
+  const parent = { postMessage(m, origin) { toHost.push({ m: structuredClone(m), origin: origin }); log.push('host:' + m.t); } };
   const win = {
     document: doc, parent: parent, performance: { now: () => clock }, Worker: FakeWorker, Blob: class { constructor(parts) { this.parts = parts; } },
     URL: { createObjectURL: () => 'blob:frame/1', revokeObjectURL: () => log.push('revoke') }, TextEncoder: TextEncoder,
@@ -71,7 +71,12 @@ function boot(o) {
   return t;
 }
 const settle = () => new Promise((r) => setTimeout(r, 5));
-async function started(o) { const t = boot(o); await settle(); return t; }
+async function started(o) {           // the hash is checked by WebCrypto, asynchronously: wait for the hello (or a fault)
+  const t = boot(o);
+  for (let i = 0; i < 200 && !t.toHost.some((x) => x.m.t === 'hello' || x.m.t === 'fault'); i++) { await settle(); }
+  await settle();
+  return t;
+}
 
 test('hello comes first, before the worker starts; the blob address is revoked; every post goes to the host origin only (I5)', async () => {
   const t = await started();

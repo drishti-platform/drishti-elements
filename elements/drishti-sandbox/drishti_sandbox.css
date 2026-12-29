@@ -19,7 +19,7 @@
 .drishti-sbx-bar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--d-border); font-size: var(--d-fs-12, 12px); }
 .drishti-sbx-badge { font-weight: 600; color: var(--d-warn); }
 .drishti-sbx-state { color: var(--d-muted); }
-.drishti-sbx-details, .drishti-sbx-stop { font: inherit; color: var(--d-ink); background: transparent; border: 1px solid var(--d-border); border-radius: 6px; padding: 1px 8px; cursor: pointer; }
+.drishti-sbx-details, .drishti-sbx-stop { font: inherit; color: var(--d-ink); background: transparent; border: 1px solid var(--d-border); border-radius: var(--d-radius-6); padding: 1px 8px; cursor: pointer; }
 .drishti-sbx-details { margin-left: auto; }
 .drishti-sbx-details:focus-visible, .drishti-sbx-stop:focus-visible { outline: 2px solid var(--d-link); outline-offset: 1px; }
 .drishti-sbx-may { padding: 4px 8px; color: var(--d-muted); font-size: var(--d-fs-12, 12px); border-bottom: 1px solid var(--d-border); }
@@ -34,5 +34,5 @@
 .drishti-sbx-confirm-label { margin: 0 0 4px; color: var(--d-accent); }
 .drishti-sbx-confirm-summary { margin: 0 0 12px; white-space: pre-wrap; }
 .drishti-sbx-confirm-buttons { display: flex; justify-content: flex-end; gap: 8px; }
-.drishti-sbx-cancel, .drishti-sbx-approve { font: inherit; padding: 3px 12px; border-radius: 6px; border: 1px solid var(--d-border); background: var(--d-surface-2); color: var(--d-ink); cursor: pointer; }
+.drishti-sbx-cancel, .drishti-sbx-approve { font: inherit; padding: 3px 12px; border-radius: var(--d-radius-6); border: 1px solid var(--d-border); background: var(--d-surface-2); color: var(--d-ink); cursor: pointer; }
 .drishti-sbx-approve { background: var(--d-accent); color: var(--d-on-accent); border-color: var(--d-accent); }

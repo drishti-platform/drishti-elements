@@ -2,8 +2,8 @@
   "contract": "1.0",
   "files": {
     "drishti_sandbox_frame.js": "317328f9c431ea66f00db3397f7d916fed3ddedac337a29cbc361fc5cffc1fc9",
-    "drishti_sandbox_frame.css": "d4413652d4db1145374c1d89a0562a6c9036d62d1e826f0ca9c191fb83d4d5e8",
-    "drishti_sandbox_worker.js": "d6a7f4a230e284da21b60e2b82788ce668c918120d65060e5a9224b5745545b7",
+    "drishti_sandbox_frame.css": "f744ca99a57f0aad16ab100af32a72fda8098c4b5e8274eb2cdee228ca0fbe3d",
+    "drishti_sandbox_worker.js": "c7aa5eabac5d6b42a3fcd9e4b3585632cc82bdd44a878fcd7334371b5f66baf3",
     "drishti_render-vocabulary-1.json": "9453ddd60a46c4772724bc3aa566b7f52a4f7961fea3b971388d21fa32229fe9"
   }
 }

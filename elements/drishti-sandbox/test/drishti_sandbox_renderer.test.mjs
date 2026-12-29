@@ -235,30 +235,34 @@ test('I2: 100 000 schema-driven random patches; refused ops change nothing; the 
   const values = ['10', 10, 0.5, -3, 'red', '#fff', 'url(#a)', 'url(#u-a)', 'url(https://x.test/)', 'url(//x)', 'javascript:alert(1)', 'data:text/html,x',
     'dr-panel', 'dr-row dr-gap', 'evil', 'button', 'range', 'text', 'none', 'auto', '10px', 'calc(1px)', 'var(--x)', 'expression(1)', '@import x', '\\75rl(x)',
     'M0 0 L10 10', 'translate(1,2)', 'true', true, false, null, '<script>', 'a'.repeat(2500), Infinity, NaN, {}, [], 'img', 'polite', '0 0 10 10'];
-  const t = fresh();
+  let t = fresh();
   let next = 1, accepted = 0, refusedOps = 0, audits = 0;
-  const known = [0];
+  const known = [0], attached = [0], why = {};
+  const parent = () => (rand() < 0.7 ? attached[attached.length - 1 - Math.floor(rand() * Math.min(8, attached.length))] : pick(attached));
   for (let p = 1; p <= 100000; p++) {
     const n = 1 + Math.floor(rand() * 6);
     for (let k = 0; k < n; k++) {
       const r = rand();
       let op;
-      if (r < 0.22) { op = ['c', rand() < 0.95 ? next++ : pick(known), rand() < 0.8 ? pick(tags) : pick(hostileTags)]; }
+      if (r < 0.32 && t.R.count() > 2500) { op = ['r', pick(known)]; }       // keep under the node limit: remove as often as create
+      else if (r < 0.22) { op = ['c', rand() < 0.95 ? next++ : pick(known), rand() < 0.8 ? pick(tags) : pick(hostileTags)]; }
       else if (r < 0.32) { op = ['t', next++, rand() < 0.95 ? 'text ' + p : 'x'.repeat(2100)]; }
-      else if (r < 0.55) { op = ['i', pick(known), next - 1 - Math.floor(rand() * 3), rand() < 0.8 ? 0 : pick(known)]; }
+      else if (r < 0.55) { op = ['i', rand() < 0.9 ? parent() : pick(known), next - 1 - Math.floor(rand() * 3), rand() < 0.8 ? 0 : pick(known)]; }
       else if (r < 0.75) { op = ['a', pick(known), rand() < 0.8 ? pick(attrs) : pick(hostileAttrs), pick(values)]; }
       else if (r < 0.88) { op = ['s', pick(known), rand() < 0.85 ? pick(styles) : pick(hostileStyles), pick(values)]; }
       else if (r < 0.92) { op = ['l', pick(known), rand() < 0.8 ? [pick(V.events)] : ['mouseover'], Math.floor(rand() * 5)]; }
-      else if (r < 0.94) { op = ['r', pick(known)]; }
+      else if (r < 0.94) { op = ['r', t.R.count() > 3000 ? pick(attached) : pick(known)]; }
       else if (r < 0.96) { op = ['x', pick(known), 'set ' + p]; }
       else if (r < 0.97) { op = ['f', pick(known)]; }
       else if (r < 0.98) { op = ['v', pick(known)]; }
       else { op = pick([['c'], ['i', 0], 'c', null, ['c', 1, 'div', 1], ['a', 1, 'id'], { 0: 'c' }, ['q', 1]]); }
       const log = t.doc.log.length;
-      const res = t.R.apply(op);
+      const res = t.R.apply(op); if (process.env.FUZZ_WHY && res !== true) { why[res] = (why[res] || 0) + 1; }
       if (res === true) {
         accepted++;
         if ((op[0] === 'c' || op[0] === 't') && known.indexOf(op[1]) < 0) { known.push(op[1]); if (known.length > 400) { known.splice(1, 1); } }
+        if (op[0] === 'i' && t.R.node(op[2]).nodeType === 1) { attached.push(op[2]); if (attached.length > 400) { attached.splice(1, 1); } }
+        if (op[0] === 'r') { [attached, known].forEach((list) => { const k = list.indexOf(op[1]); if (k > 0) { list.splice(k, 1); } }); }
       } else {
         refusedOps++;
         assert.equal(t.doc.log.length, log, 'a refused op wrote: ' + JSON.stringify(op).slice(0, 100));
@@ -268,10 +272,14 @@ test('I2: 100 000 schema-driven random patches; refused ops change nothing; the 
       const a = audit(t.root);
       audits++;
       assert.ok(a.ok, 'audit after ' + p + ' patches: ' + a.bad.join('; '));
+      if (p % 20000 === 0 && p < 100000) { t = fresh(); known.length = 1; attached.length = 1; }   // five documents of 20 000 patches each
     }
   }
   assert.equal(audits, 20);
+  if (process.env.FUZZ_WHY) { console.log(JSON.stringify(why), accepted, t.R.count()); }
   assert.ok(accepted > 50000 && refusedOps > 50000, `accepted ${accepted}, refused ${refusedOps}`);
+  if (process.env.FUZZ_WHY) { console.log(JSON.stringify(why)); }
+  console.log(`fuzz: ${accepted} ops accepted, ${refusedOps} refused, ${audits} audits clean, ${t.R.count()} nodes at the end`);
 });
 
 // ---------------------------------------------------------------------------------------------------- I3: the source test
@@ -286,5 +294,15 @@ test('I3: the frame runtime uses no markup parser, no style text and no code fro
     const text = readFileSync(new URL(f, HERE), 'utf8');
     assert.ok(!/<\/(script|style)/i.test(text) && text.indexOf('<!--') < 0, f + ' could end its element in the frame document');
   }
-  assert.ok(!/url\(|@import|@font-face/i.test(readFileSync(new URL('frame/drishti_sandbox_frame.css', HERE), 'utf8')), 'the frame sheet names no address');
+  assert.ok(!/url\(|@import|@font-face/i.test(readFileSync(new URL('frame/drishti_sandbox_frame.css', HERE), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), 'the frame sheet names no address');
+});
+
+test('the audit is not empty: it finds a barred element, an address, an id without the prefix and a resource in a style', () => {
+  const doc = new Document(), root = doc.createElement('div');
+  const a = doc.createElementNS(HTML_NS, 'a'); a.setAttribute('href', 'https://x.test/'); root.appendChild(a);
+  const d = doc.createElementNS(HTML_NS, 'div'); d.setAttribute('id', 'raw'); d.style.setProperty('color', 'url(x)'); root.appendChild(d);
+  const p = doc.createElementNS(SVG_NS, 'path'); p.setAttribute('fill', 'url(#raw)'); root.appendChild(p);
+  const r = audit(root);
+  assert.equal(r.ok, false);
+  assert.equal(r.bad.length, 6, r.bad.join('; '));
 });

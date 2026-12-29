@@ -127,7 +127,7 @@
     if (sentTimes.length >= LIMITS.patchesPerSecond - 5) { flushAsked = true; setTimeout(flush, 1000 - (now - sentTimes[0]) + 1); return; }   // under the frame's rate
     var ops = [];
     if (pending) { var v = pending; pending = null; tree = tree ? update(tree, v, 0, ops) : mount(v, 0, 0, ops); }
-    focusNext.forEach(function (id) { ops.push(['f', id]); }); focusNext = [];
+    focusNext.forEach(function (ref) { if (typeof refs[ref] === 'number') { ops.push(['f', refs[ref]]); } }); focusNext = [];   // refs of this render
     if (ops.length) { sentTimes.push(now); send(ops); }
   }
   function render(v) {
@@ -162,7 +162,7 @@
       if (typeof id !== 'number') { return Promise.resolve(null); }
       var r = ++mreq; return new Promise(function (res) { measures.set(r, res); post({ t: 'measure', req: r, id: id }); });
     },
-    focus: function (ref) { var id = refs[ref]; if (typeof id === 'number') { focusNext.push(id); if (!flushAsked) { flushAsked = true; Promise.resolve().then(flush); } } },
+    focus: function (ref) { if (typeof ref === 'string') { focusNext.push(ref); if (!flushAsked) { flushAsked = true; Promise.resolve().then(flush); } } },
     ready: function () { if (!isReady) { isReady = true; post({ t: 'ready' }); } },
     size: function (height) { var n = Number(height); if (isFinite(n) && n >= 0 && n <= 100000) { post({ t: 'size', height: n }); } },
     read: function (name, w) {

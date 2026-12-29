@@ -50,7 +50,8 @@ test('the frame sheet\'s token copies equal the Elements theme tokens (default t
   const dark = values(block(sheet, ':root {')), light = values(block(sheet, '@media (prefers-color-scheme: light) {\n  :root {'));
   const terminal = values(block(tokens, ':root[data-theme="terminal"] {')), parchment = values(block(tokens, ':root[data-theme="light"] {'));
   assert.ok(Object.keys(dark).length >= 18 && Object.keys(light).length >= 15);
-  for (const [k, v] of Object.entries(dark)) { assert.equal(v, terminal[k], 'default theme ' + k); }
+  const shared = values(tokens);                     // the theme-free steps (--d-radius-<n>) are defined once, outside the theme blocks
+  for (const [k, v] of Object.entries(dark)) { assert.equal(v, /^--d-radius-\d/.test(k) ? shared[k] : terminal[k], 'default theme ' + k); }
   for (const [k, v] of Object.entries(light)) { assert.equal(v, parchment[k], 'Parchment ' + k); }
 });
 
