@@ -35,10 +35,10 @@ import { splitTags, addTags } from './drishti_more-model.js';
  * @property {function(string): ?string} [check] a reason in words to refuse a tag, or nothing to accept it
  * @property {string} [pattern] a regular expression every tag must match (a check of its own, said as "Not allowed: <tag>")
  * @property {string[]} [separators] what ends a tag as it is typed or pasted (default comma, semicolon and a new line)
- * @property {string} [placeholder]
+ * @property {string} [placeholder] the words shown in the empty text field
  * @property {string} [help] what the tags are for, said after the field's name
  * @property {boolean} [required=false] no tags is not valid
- * @property {boolean} [disabled=false]
+ * @property {boolean} [disabled=false] the field and the tags' remove buttons are off
  * @property {boolean} [readOnly=false] the tags are shown, none added or removed
  */
 
@@ -257,3 +257,11 @@ export class TagsInput extends InputBase {
    */
   focus() { this.input.focus(); }
 }
+
+/**
+ * Free words kept as a list of tags.
+ * @element drishti-tags
+ * @fires drishti:change {{ value: string[], added: string[], removed: string[] }} Tags were added or removed; detail.value is the list as it now stands.
+ * @fires drishti:invalid {{ text: string, reason: string }} A tag was refused (a duplicate, past the most, or not matching); detail.reason says why.
+ * @prop disabled Turns the field and the remove buttons off and on; reads true while they are off.
+ */
