@@ -38,6 +38,31 @@ panel's own `on.<event>` list. The host runs no effect itself.
 `style`, `on`, `key`, `ref`, `capture`, `prevent`, `onCanvas` (canvas only, `alt` required). A call outside the contract's shapes is
 refused in the worker (a rejected promise with `code`), so a slip does not end the panel.
 
+## The one node builder (`DrishtiNodes`)
+
+Every DOM node of a generated screen is made by one builder: the frame renderer's own (`createNodeBuilder` in
+`frame/drishti_sandbox_frame.js`). The page side loads the same file through `src/drishti_nodes.js`, so the Rachana painter and the
+frame renderer share one copy of the code that creates elements, text, attributes and style properties. It builds nodes only:
+`createElementNS`, `createTextNode`, `setAttribute`, `style.setProperty`, never markup.
+
+```js
+const b = DrishtiNodes.host(document);      // the painter's chrome: the vocabulary widened by HOST
+b.build('div', { class: 'rv-flow', 'data-flow': id, role: 'alert', hidden: true, text: words, on: { click: go } }, [child, 'text'])
+b.element(tag) / b.text(s)                   // a node, or the reason it was refused
+b.attr(node, name, value) / b.style(node, prop, value) / b.listen(node, type, fn)   // true, or the reason; a refusal changes nothing
+DrishtiNodes.strict(document)                // exactly the render vocabulary: what the frame accepts from a worker
+```
+
+| Policy | Elements | Attributes | Classes | Listeners |
+|---|---|---|---|---|
+| `strict` | the vocabulary's 23 HTML and 15 SVG elements | the vocabulary's, each with its one type | the vocabulary's 30 | none (the renderer's `l` op) |
+| `host` | those, plus `HOST.html` (sections, lists of terms, details, …) and custom elements | those, plus `data-*`, more `aria-*`, `lang`, `dir`, … | any plain class name | functions of trusted code |
+
+`build` throws a `TypeError` on any refusal. No policy can name a barred element (`script`, `style`, `iframe`, `a`, `img`, `form`, …) or
+attribute (`on*`, `style`, `href`, `src`, `srcdoc`, `formaction`, …): `compile` throws, and the builder refuses them again at each call.
+The frame compiles the vocabulary alone; only page code passes a widening. `src/drishti_sandbox_vocabulary.js` is generated from the
+contract file (`tools/drishti_sandbox_vocabulary.mjs`, `--check`), the same data the frame document carries.
+
 ## Theme
 
 The frame is another document on another site: the console theme cannot reach it, and its sheet is pinned by hash. The sheet copies
@@ -64,7 +89,7 @@ The other ten themes are not shown inside a frame; following the console's theme
 
 ## Tests
 
-`test/*.test.mjs` (Node, no browser): the checker (every refusal row, every barred name in every spelling, 100 000 random patches
+`test/*.test.mjs` (Node, no browser): the one node builder (strict covers the vocabulary exactly; host refuses every barred name), the checker (every refusal row, every barred name in every spelling, 100 000 random patches
 audited by an auditor written apart), the runtime started from its real file in a fresh context, the prelude's patches applied by the
 real renderer, the host's rules, and the guards (contract copies, manifest, tokens, classes). `test/browser/drishti_sandbox_proof.py`:
 the browser proof on two https sites (ports 19630–19634).
