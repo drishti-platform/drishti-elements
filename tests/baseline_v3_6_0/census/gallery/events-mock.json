@@ -207,7 +207,7 @@
   }
  },
  "gallery:events-mock:docs:examples": {
-  "box": "e21047565f2e676f7d6fc5f6ee312609344ba0330ca47e0210fb7dce028c57f4",
+  "box": "a3338b393df5bf0381218248c2914d9839422d59f413eb7535177ab0ca3daabd",
   "classes": {
    "di": 1,
    "di-btn-bare": 176,
@@ -257,7 +257,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "72de5ce081c0a3b0b52e42f6229d7e18dfddd08bb29c4baec3eb144498de13fd",
+  "dom": "f1a243e23735bd6a18a9407fb91a25652c68ccbc82ca4791eb5ebf1f64329a0d",
   "nodes": 997,
   "style": "67ed2c8d00a322445efc5ad5228d82593d7b74e78ef520cb5df88d20dc5b5ad4",
   "tags": {

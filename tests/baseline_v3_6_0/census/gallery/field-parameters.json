@@ -522,7 +522,7 @@
   }
  },
  "gallery:field-parameters:docs:page": {
-  "box": "faa724430bbf014caf707c1d4cf27638a5feb69eabe82f3e61c4fa0f6ff83176",
+  "box": "fa776d2b394779d1f5ad17ba46abf608408297846c24b962cb6270dbdd225f01",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -544,7 +544,7 @@
    "CodeMirror-scrollbar-filler": 2,
    "CodeMirror-sizer": 2,
    "CodeMirror-vscrollbar": 2,
-   "cm-bracket": 173,
+   "cm-bracket": 174,
    "cm-comment": 3,
    "cm-keyword": 14,
    "cm-number": 21,
@@ -601,9 +601,9 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "8254c0c24b71de3e9f2ab9f7935317192d50288b6831474c2bdee1fad9087f29",
-  "nodes": 1546,
-  "style": "640b7340b768787527bb19f900c885251cd2be857d2d1f3f1bb03e3b17bdfceb",
+  "dom": "9623cfaf374fb817cc300dacac886f977bb9856a7849b14e376f3435fac850d1",
+  "nodes": 1547,
+  "style": "22051465df477ac77fe5ca5205cc8ba546bb09d4690aa380ca410223b9023302",
   "tags": {
    "a": 2,
    "aside": 1,
@@ -620,7 +620,7 @@
    "p": 4,
    "pre": 18,
    "section": 77,
-   "span": 834,
+   "span": 835,
    "summary": 1,
    "textarea": 2,
    "ul": 77
@@ -791,7 +791,7 @@
   "dom": "0daff338654e874a953234ec160bb7fcd6393528e3c57ae8bfdfce5434f90a13",
   "nodes": 1155,
   "page_errors": [
-   "Failed to execute 'write' on 'Document': Unexpected identifier 'fieldView'"
+   "load: the folder of the libraries is not known (the core bundle was not loaded by a script tag, e.g. a JavaScript module import): call configure({ base: \"/path/to/elements/\" })"
   ],
   "style": "7a7bb1648b9b9257cad1cfdf914f83988495cb49954062a69cd515bbb3816e1a",
   "tags": {

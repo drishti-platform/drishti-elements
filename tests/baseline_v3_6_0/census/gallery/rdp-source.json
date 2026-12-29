@@ -398,7 +398,7 @@
   }
  },
  "gallery:rdp-source:docs:page": {
-  "box": "f224bab8cbcf37af5cd2b70c19d7aa8782ef4ba8d04f28816aee876eaa042896",
+  "box": "98d60534da98ebf9324cccbe4315da5865ae13aed26d45bd563cf7bf5b1d3d14",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -477,7 +477,7 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "cb0ba430c474937828320b9d3a27258de1a1f6ffecff942e9602594bea0b258f",
+  "dom": "cbc32384424ad3c9830e3786f3f7b38271e75585b7d5116bd8bb15e75dc4fbd4",
   "nodes": 1344,
   "style": "850c893bd8eeafb2ed15c996088c5aced106177f3a14285e500446dbd77eec0b",
   "tags": {
@@ -615,7 +615,7 @@
   "dom": "b3858ccf91d00fd29304d211ddef71ec49321b7aeec37c5a536a647df3b38b7d",
   "nodes": 1214,
   "page_errors": [
-   "load: the folder of the libraries is not known (the core bundle was not loaded by a script tag, e.g. a JavaScript module import): call configure({ base: \"/path/to/elements/\" })"
+   "Failed to fetch"
   ],
   "style": "ec36acb9809dc1d4caf2e43f0de8dd73b06b576e7125d010932bbd4d2ffe6d40",
   "tags": {

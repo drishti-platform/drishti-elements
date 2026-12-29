@@ -297,7 +297,7 @@
   }
  },
  "gallery:selection-chip:docs:page": {
-  "box": "6cdb4f4c799ab01451a636d5ce00195ba64ba947364b53289ab57faea0034ebf",
+  "box": "505346a841abcefd78da845dad90ff8b820e7b62a1686cad4d9edba98f861338",
   "classes": {
    "CodeMirror": 2,
    "CodeMirror-code": 2,
@@ -328,8 +328,8 @@
    "cm-tag": 2,
    "di": 3,
    "di-btn-bare": 171,
-   "di-btn-plain": 5,
-   "di-button": 176,
+   "di-btn-plain": 4,
+   "di-button": 175,
    "di-button-group": 1,
    "di-code": 2,
    "di-code-box": 2,
@@ -362,6 +362,7 @@
    "gx-options": 1,
    "gx-page": 1,
    "gx-page-error": 1,
+   "gx-page-frame": 1,
    "gx-page-status": 1,
    "gx-page-visual": 1,
    "gx-pagelinks": 1,
@@ -384,19 +385,20 @@
    "gx-train": 1,
    "gx-ver": 75
   },
-  "dom": "ec5dde5892a6e739b040b9a9cd3686e70cae1230942352537c0fb0d2837a226e",
-  "nodes": 1342,
-  "style": "79ea9c261d2726d8bbfc1a89701e69d5b75b26ed4926c6fd4451e4e504ee0b87",
+  "dom": "076ebfed2b831e8b64047a42615000273dcbe728b2d967c1876034c0923508fc",
+  "nodes": 1341,
+  "style": "da316b4aaf4640e8e037edbad7da06fb5d0575a738f0481f46e92d170811aedf",
   "tags": {
    "a": 2,
    "aside": 1,
-   "button": 176,
+   "button": 175,
    "details": 1,
    "div": 154,
    "h1": 1,
    "h2": 79,
    "h3": 1,
    "header": 1,
+   "iframe": 1,
    "input": 3,
    "label": 2,
    "li": 163,
@@ -405,10 +407,27 @@
    "p": 5,
    "pre": 29,
    "section": 77,
-   "span": 565,
+   "span": 564,
    "summary": 1,
    "textarea": 2,
    "ul": 77
+  }
+ },
+ "gallery:selection-chip:docs:page:frame1": {
+  "box": "6a0d38da15d0a5aabfa282e000dc328fb0aa35575e205b747542ad7ade4d2fe0",
+  "classes": {
+   "di-btn-plain": 3,
+   "di-button": 3,
+   "drishti-selchip": 1,
+   "drishti-selchip-text": 1
+  },
+  "dom": "13b79e9188913b628258b3ea9216cc02903acb2e2165dc5f770719eb17289f9f",
+  "nodes": 6,
+  "style": "b2ca7add35b11856c4bc37c375da5d99754308e52a985de30c38e3b17a8c65f4",
+  "tags": {
+   "button": 3,
+   "div": 1,
+   "span": 2
   }
  },
  "gallery:selection-chip:playground": {
@@ -476,9 +495,6 @@
   },
   "dom": "0aa88174e74b3d7a4f97e163a1a153b00119ac2886ec8307f588d051b97f4589",
   "nodes": 1029,
-  "page_errors": [
-   "load: the folder of the libraries is not known (the core bundle was not loaded by a script tag, e.g. a JavaScript module import): call configure({ base: \"/path/to/elements/\" })"
-  ],
   "style": "f26c47d282f2b2c81a1964eefbb3e7d1beffb53128b7fb5cbe0d7531bb0effb9",
   "tags": {
    "a": 2,
