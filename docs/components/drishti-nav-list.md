@@ -17,7 +17,7 @@
 
 # `<drishti-nav-list>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+A filterable list of pages or items.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · not form-associated · light DOM
 
@@ -40,7 +40,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for a searchable side list of places or items, optionally nested: a catalogue of blocks, a list of reports.
 
 ## Examples
 
@@ -80,7 +80,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `disabled`, `help`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `NavListOptions` | read and write | Every option at once (`NavListOptions`); setting it draws the element again. |
 | `value` | `NavListOptions['value']` | read and write | the picked item's id |
 
@@ -104,9 +104,9 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:expand` |  |  |
-| `drishti:search` |  |  |
+| `drishti:change` | `{ value: string, item: Object }` | The reader chose an item. |
+| `drishti:expand` | `{ id: string, open: boolean }` | A group opened or closed. |
+| `drishti:search` | `{ query: string, count: number }` | The filter text changed; detail.count is the items left. |
 
 ### Methods
 
@@ -156,6 +156,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+The list has the tree roles. Arrows move the active row, Right and Left open and close a branch, Enter picks, Home and End jump,
+and typing on the list goes to the search field. Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

@@ -21,7 +21,9 @@
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   GAL.showcases = [
-    { id: 'desk', title: 'A desk at a glance', summary: 'Pick a desk: its trades in the grid and their VaR by book follow, over one set of synthetic trades.' }
+    { id: 'desk', title: 'A desk at a glance', summary: 'Pick a desk: its trades in the grid and their VaR by book follow, over one set of synthetic trades.' },
+    { id: 'blotter', title: 'Editable trade blotter', summary: 'Filter chips, desk groups with totals, editable cells and live day P&L.' },
+    { id: 'pivot', title: 'Pivot analysis', summary: 'MTM and day P&L by desk, product and currency, with colour scales.' }
   ];
   const specs = (GAL.showcaseSpecs = GAL.showcaseSpecs || {});
 

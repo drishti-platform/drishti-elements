@@ -89,9 +89,9 @@ def test_the_search_index_lists_every_page_with_its_words(made):
 
 
 def test_links_resolve_to_pages_the_tree_and_the_repository_at_the_tag():
-    pages = {d: site.page_of(d) for d in ("docs/USING.md", "docs/guides/grid.md", "docs/API.md", "docs/LIBRARIES.md")}
+    pages = {d: site.page_of(d) for d in ("docs/topics/installing.md", "docs/guides/grid.md", "docs/API.md", "docs/LIBRARIES.md")}
     r = site.Renderer("docs/guides/grid.md", pages["docs/guides/grid.md"], pages, lambda p: p.startswith("gallery/"), "5.4.0")
-    assert r.link("../USING.md#install-the-release-tree") == "../USING.html#install-the-release-tree"
+    assert r.link("../topics/installing.md#install-the-release-tree") == "../topics/installing.html#install-the-release-tree"
     assert r.link("../../gallery/drishti_gallery.html#mode=docs") == "../../gallery/drishti_gallery.html#mode=docs"
     assert r.link("../../tools/elements/dist.py") == f"{site.REPO_URL}/blob/v5.4.0/tools/elements/dist.py"
     assert r.link("https://example.org/") == "https://example.org/" and r.link("#here") == "#here"
@@ -249,12 +249,12 @@ def test_the_site_builds_well_within_a_minute(made):
 def test_a_moved_document_keeps_its_old_address_as_a_stub(tmp_path):
     root = small_repo(tmp_path)
     (root / "docs" / "topics").mkdir()
-    (root / "docs" / "topics" / "getting-started.md").write_text("# Getting started\n\nWords.\n", encoding="utf-8")
+    (root / "docs" / "topics" / "installing.md").write_text("# Installing\n\nWords.\n", encoding="utf-8")
     (root / "docs" / "POLICY.md").write_text("# Policy\n\nRead [using](USING.md#install).\n", encoding="utf-8")
     out = tmp_path / "out"
     made = site.render_docs(out, "5.0.0", root=root, examples={})
     assert not made["broken"]
-    assert 'href="topics/getting-started.html#install"' in (out / "docs" / "POLICY.html").read_text(encoding="utf-8")
+    assert 'href="topics/installing.html#install"' in (out / "docs" / "POLICY.html").read_text(encoding="utf-8")
     stub = (out / "docs" / "USING.html").read_text(encoding="utf-8")
-    assert "This page moved" in stub and 'href="topics/getting-started.html"' in stub
+    assert "This page moved" in stub and 'href="topics/installing.html"' in stub
     assert not (out / "docs" / "TASKS.html").exists()                       # its new home does not exist in this tree

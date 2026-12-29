@@ -253,3 +253,18 @@ export class DateRangePicker extends InputBase {
    */
   setAsOf(asOf) { this.asOf = isoDate(asOf); if (this.value.preset) { this.setValue({ preset: this.value.preset }, true); } }
 }
+
+/**
+ * A from and to date, with presets.
+ * @element drishti-date-range
+ * @fires drishti:change {{ from: string, to: string } | null} A range was chosen or cleared.
+ * @fires drishti:invalid {{ reason: string }} The range is not allowed.
+ * @fires drishti:open {null} The calendars opened.
+ * @fires drishti:close {null} The calendars closed.
+ * @attr label The field's name, shown and read aloud.
+ * @attr value The range when the element joins the page.
+ * @attr calendar The holiday calendar that marks non business days.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ * @prop value The range chosen, or null.
+ * @method focus Calls the control's own focus where it has one, else the browser's focus of the element.
+ */

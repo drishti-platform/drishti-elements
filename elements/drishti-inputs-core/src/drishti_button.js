@@ -197,3 +197,21 @@ export class ButtonGroup extends InputBase {
     if (fire && changed) { this.emit('change', { value: this.value }); }
   }
 }
+
+/**
+ * A button with a variant, an optional toggle and an action name.
+ * @element drishti-button
+ * @fires drishti:click {{ event: Event }} Pressed; detail.event is the browser's event.
+ * @fires drishti:change {{ pressed: boolean }} A toggle button flipped; detail.pressed is the new state.
+ * @attr disabled Present: the button cannot be pressed.
+ * @prop disabled Turns the control off and on; reads true while it is off.
+ * @prop value The pressed state of a toggle button (false for other buttons); set it without an event.
+ */
+
+/**
+ * A row of buttons where one, or several actions, can be pressed.
+ * @element drishti-button-group
+ * @fires drishti:change {{ value: string }} The reader pressed another button (mode single); detail.value names it.
+ * @prop disabled Turns the control off and on; reads true while it is off.
+ * @method focus Moves the keyboard focus into the control.
+ */

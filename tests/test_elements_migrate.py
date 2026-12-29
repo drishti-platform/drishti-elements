@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository.
 
 """The migration kit (3.7.0, M17): `tools/elements/migrate.py --scan FOLDER` reports every reach into a library's source, every part entry and every
-old name, and edits nothing; the old-to-new name table of docs/USING.md is generated from the manifests. The consumer here is built in a scratch folder
+old name, and edits nothing; the old-to-new name table of docs/topics/installing.md is generated from the manifests. The consumer here is built in a scratch folder
 in the shape of section 1.4 of the plan: Drishti's four reach-ins and six part entries, a sample with none."""
 import hashlib
 import json
@@ -137,8 +137,8 @@ def test_the_name_table_is_the_manifests_and_the_guide_carries_it():
                 assert f"| `{old}:{part}` | `{alias}`" in table
     for planned in ("drishti-graph", "drishti-data", "drishti-events", "drishti-views"):
         assert f"| `{planned}` |" in table
-    guide = (ROOT / "docs" / "USING.md").read_text(encoding="utf-8")
-    assert table in guide, "docs/USING.md is stale: run python3 tools/docs/elements_api.py"
+    guide = (ROOT / "docs" / "topics" / "installing.md").read_text(encoding="utf-8")
+    assert table in guide, "docs/topics/installing.md is stale: run python3 tools/docs/elements_api.py"
 
 
 @pytest.mark.static

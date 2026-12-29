@@ -246,3 +246,12 @@ export class NavList extends InputBase {
    */
   focus() { this.keyed.focus(); }
 }
+
+/**
+ * A filterable list of pages or items.
+ * @element drishti-nav-list
+ * @fires drishti:change {{ value: string, item: Object }} The reader chose an item.
+ * @fires drishti:expand {{ id: string, open: boolean }} A group opened or closed.
+ * @fires drishti:search {{ query: string, count: number }} The filter text changed; detail.count is the items left.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ */

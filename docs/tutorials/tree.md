@@ -34,37 +34,35 @@ Save this as a page in the release tree, next to its `css/` and `elements/` fold
 
 ## Step 1: Decomposition tree
 
-One measure split level by level, the dimension chosen by the reader at each column head. Every box is the server's figure for that slice; a split of a measure that does not add says "Σ standalone − diversification = node", with the component beside the standalone figure.
+One measure split level by level, the reader choosing the dimension at each column head. Every box is the server's figure; a split of a measure that does not add says "Σ standalone − diversification = node".
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=decomposition&tab=examples).
 
-### 99% VaR, by desk then region
+### 99% VaR by desk, then region
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=decomposition&tab=examples&ex=0).
 
-```js
-const load = (function standIn() {
-  const figures = {
-    '': [29.6, { Rates: 13.4, Commodities: 8.9, Equities: 8.1, Credit: 7.6, FX: 7.2 }],
-    Rates: [13.4, { Americas: 6.7, APAC: 6.2, EMEA: 6.0 }],
-    Commodities: [8.9, { Americas: 5.0, APAC: 3.4, EMEA: 3.2 }]
-  };
-  return function load({ split, path }) {
-    const key = path.map((p) => p.value).join('/');
-    const node = figures[key] || figures[path[path.length - 1]?.value] || [1.5, { One: 1.0, Two: 0.8 }];
-    const kids = split ? Object.entries(node[1]) : [];
-    const sum = kids.reduce((a, k) => a + k[1], 0);
-    return Promise.resolve({ node: { value: node[0] * 1e6 }, additive: false, unit: 'money', componentLabel: 'Component',
-      children: kids.map(([label, v]) => ({ label, member: label, value: v * 1e6, component: v * 1e6 * node[0] / sum, others: false })),
-      sumStandalone: kids.length ? sum * 1e6 : undefined, diversification: kids.length ? (sum - node[0]) * 1e6 : undefined });
-  };
-  }());
+Choose Desk at the first column head, then open Rates.
 
-new Drishti.elements.tree_decomposition.Decomposition(document.getElementById('visual'), {
-  title: '99% VaR',
-  splits: [{"field":"desk","label":"Desk"},{"field":"region","label":"Region"},{"field":"risk","label":"Risk class"}],
-  load
+```js
+<div id="example" style="height: 400px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.decompositionLoad: a stand-in for your server: it answers each split with its figures (your server's call)
+Drishti.elements.load('drishti-tree-decomposition').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const box = document.createElement('div');
+    box.style.height = '360px';
+    host.appendChild(box);
+    const tree = new Drishti.elements.tree_decomposition.Decomposition(box, { title: '99% VaR',
+      splits: [{ field: 'desk', label: 'Desk' }, { field: 'region', label: 'Region' }, { field: 'risk', label: 'Risk class' }], load: data.decompositionLoad });
+    return { destroy: function () { tree.dispose(); box.remove(); } };
+  };
+  const made = create(host, data);
 });
+</script>
 ```
 
 ## Step 2: Run compare: two waterfalls aligned

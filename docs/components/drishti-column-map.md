@@ -17,7 +17,7 @@
 
 # `<drishti-column-map>`
 
-Forms from a schema, the guarded action, column mapping, a page's own fields upgraded
+Match the columns of a file to the fields you need.
 
 library [`drishti-inputs-forms`](../api/drishti-inputs-forms.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 93,523 bytes · not form-associated · light DOM
 
@@ -50,7 +50,7 @@ Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it when a reader brings a file with their own column names: each of your columns gets a list of theirs, and the same names start mapped.
 
 ## Examples
 
@@ -89,7 +89,7 @@ Drishti.elements.load(['drishti-inputs-forms', 'drishti-kits']).then(() => {
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `disabled` | `boolean` | `false` | once, when it joins the page |  |
+| `disabled` | `boolean` | `false` | once, when it joins the page | Present: kept for the shared attributes; the mapping stays editable. |
 | `label` | `string` |  | once, when it joins the page | names the table |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `value` | `Object<string, string>` |  | once, when it joins the page | the mapping to start from; local columns left out start on a column of their name when there is one |
@@ -100,7 +100,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `help`, `mask`, `m
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `ColumnMapOptions` | read and write | Every option at once (`ColumnMapOptions`); setting it draws the element again. |
 | `value` | `ColumnMapOptions['value']` | read and write | the mapping to start from; local columns left out start on a column of their name when there is one |
 
@@ -125,13 +125,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
+| `drishti:change` | `{ value: Object, problems: Object[] }` | The mapping changed; detail.problems is what is still wrong. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Calls the control's own focus where it has one, else the browser's focus of the element. |
 
 ### Slots and parts
 
@@ -164,6 +164,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-warn` | `#f2c14e` | DEV: mock-up --warn #b26a00 is 3.9:1 on --d-bg |
 
 ## Accessibility
+
+It is a table with a named select per row; problems (a required column left out, a type that does not fit) are written in the row. Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

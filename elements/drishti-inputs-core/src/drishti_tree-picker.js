@@ -238,3 +238,15 @@ export class TreePicker extends InputBase {
    */
   setNodes(nodes) { this.model.setNodes(nodes); this.render(); }
 }
+
+/**
+ * Choices from a hierarchy, opened under a button.
+ * @element drishti-tree-picker
+ * @fires drishti:change {{ value: Object, leaves: Object }} The ticks changed: detail.value as the picker reports it, detail.leaves the leaf ids.
+ * @fires drishti:open {null} The tree opened.
+ * @fires drishti:close {null} The tree closed.
+ * @fires drishti:load-failed {{ id: string, error: string }} Loading a branch failed.
+ * @attr label The field's name, shown and read aloud.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ * @method focus Calls the control's own focus where it has one, else the browser's focus of the element.
+ */

@@ -21,9 +21,291 @@ The application workbench: the API client, the route state, the command line, th
 
 library [`drishti-app`](../api/drishti-app.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 71,934 bytes
 
+```example palette-open
+<div id="example" style="height: 420px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.commandList: the pages, commands and words your application registers
+Drishti.elements.load('drishti-app').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    let made = null;
+    const ready = Drishti.elements.load('drishti-inputs-core').then(function () {
+      made = (function () {
+        const app = Drishti.elements.app;
+        const palette = new app.CommandPalette(document);
+        palette.register(data.commandList.map(function (c) { return Object.assign({ run: function () { console.log('run', c.id); } }, c); }));
+        const off = app.bindPaletteKey(window, palette);
+        const button = Drishti.elements.inputs_core.button(document, { label: 'Open the palette (Ctrl+K)', onClick: function () { palette.open(); } });
+        host.appendChild(button);
+        return { destroy: function () { off(); palette.destroy(); button.remove(); } };
+      }());
+    });
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=command-palette&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=command-palette&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#palette-open)
+
 ## When to use
 
 See the [family guide](../guides/foundation.md) for what the family is for.
+
+## Examples
+
+### Three panels
+
+Drag a splitter or use the arrows on it.
+
+```example dock-three
+<div id="example" style="height: 360px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-app').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const app = Drishti.elements.app;
+    const box = document.createElement('div');
+    box.style.height = '320px';
+    host.appendChild(box);
+    const model = app.DockModel.of(['Positions', 'Limits', 'Notes']);
+    model.split('Notes', 'row');
+    const dock = new app.Dock(box, { model: model, popOut: false, title: function (id) { return id; }, render: function (id) {
+      const p = document.createElement('p');
+      p.textContent = id + ': the panel\'s own content.';
+      return p;
+    } });
+    model.onChange(function () { console.log(model.toJSON()); });
+    return { destroy: function () { dock.destroy(); box.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=dock&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=dock&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#dock-three)
+
+### Pick three selections
+
+Any grid, chart or tree on the same channel publishes here too.
+
+```example selection-three
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-app').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    let made = null;
+    const ready = Drishti.elements.load('drishti-inputs-core').then(function () {
+      made = (function () {
+        const app = Drishti.elements.app;
+        const chip = new app.SelectionChip(host, { channel: 'example-chip', describe: function (ids) { return ids.length + ' trades: ' + ids.join(', '); } });
+        const buttons = [['IRS-1', 'IRS-2', 'FX-9'], ['BND-4'], ['IRS-7', 'IRS-8']].map(function (ids, i) {
+          const b = Drishti.elements.inputs_core.button(document, { label: 'Select set ' + (i + 1), onClick: function () { Drishti.elements.kernel.publishSelection('example-chip', ids); } });
+          host.appendChild(b);
+          return b;
+        });
+        return { destroy: function () { chip.destroy(); buttons.forEach(function (b) { b.remove(); }); } };
+      }());
+    });
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=selection-chip&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=selection-chip&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#selection-three)
+
+### A desk screen
+
+Press / to reach the command line.
+
+```example shell-desk
+<div id="example" style="height: 460px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-app').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const app = Drishti.elements.app, keys = Drishti.elements.keys.createKeys();
+    const main = document.createElement('p');
+    main.textContent = 'The page goes here.';
+    const shell = app.appShell(document, { brand: { text: 'Example', href: '#' },
+      commandLine: { mnemonics: [{ word: 'VAR', arg: 'desk', title: 'Open the VaR of a desk', go: function (desk) { shell.notify({ text: 'Opening the VaR of ' + (desk || 'all desks'), tone: 'good' }); } }] },
+      asOf: { kind: 'date', min: '2026-11-23', max: '2026-11-27' },
+      bar: [{ id: 'alerts', label: 'Alerts', icon: '●', count: 3, tone: 'bad', run: function () { console.log('alerts'); } }],
+      subBar: { title: 'Rates desk', facts: [{ label: 'Trades', value: '1,204' }, { label: 'Status', value: 'Late', tone: 'warn' }] },
+      tabs: [{ id: 'summary', label: 'Summary', href: '#summary' }, { id: 'risk', label: 'Risk', href: '#risk' }], current: 'risk',
+      footer: { text: 'Example' }, main: main });
+    shell.on('tab', function (e) { shell.setCurrent(e.id); });
+    keys.register({ id: 'cmd.focus', keys: ['/'], group: 'Go', description: 'Focus the command line', run: function (e) { e.preventDefault(); shell.commandLine.focus(); } });
+    const off = keys.install(document);
+    host.appendChild(shell.el);
+    return { destroy: function () { off(); keys.dispose(); shell.destroy(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=app-shell&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=app-shell&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#shell-desk)
+
+### Business dates
+
+actionsDisabled is true for a past view: switch your writes off.
+
+```example as-of-dates
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-app').then(() => {
+  const host = document.getElementById('example');
+  const options = { kind: 'date', min: '2026-11-23', max: '2026-11-27', markers: [{ at: '2026-11-25', label: 'Month end' }] };
+  const create = function (host, data, options) {
+    const app = Drishti.elements.app, values = Drishti.elements.values;
+    const bus = Drishti.elements.kernel.createBus();
+    const control = app.asOfControl(document, Object.assign({ bus: bus }, options));
+    const out = document.createElement('p');
+    bus.on(values.ASOF_TOPIC, function (p) { out.textContent = values.asOfLabel(p.value) + (p.actionsDisabled ? ' (read only)' : ''); });
+    host.appendChild(control.el); host.appendChild(out);
+    return { destroy: function () { control.destroy(); out.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#as-of-dates)
+
+### Instants by the hour
+
+actionsDisabled is true for a past view: switch your writes off.
+
+```example as-of-instants
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-app').then(() => {
+  const host = document.getElementById('example');
+  const options = { kind: 'instant', min: '2026-11-27T08:00:00Z', max: '2026-11-27T17:00:00Z', step: 'hour' };
+  const create = function (host, data, options) {
+    const app = Drishti.elements.app, values = Drishti.elements.values;
+    const bus = Drishti.elements.kernel.createBus();
+    const control = app.asOfControl(document, Object.assign({ bus: bus }, options));
+    const out = document.createElement('p');
+    bus.on(values.ASOF_TOPIC, function (p) { out.textContent = values.asOfLabel(p.value) + (p.actionsDisabled ? ' (read only)' : ''); });
+    host.appendChild(control.el); host.appendChild(out);
+    return { destroy: function () { control.destroy(); out.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#as-of-instants)
+
+### Your own positions
+
+actionsDisabled is true for a past view: switch your writes off.
+
+```example as-of-positions
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-app').then(() => {
+  const host = document.getElementById('example');
+  const options = {
+    kind: 'position',
+    positions: [{ id: 'p1', label: 'Open' }, { id: 'p2', label: 'Noon' }, { id: 'p3', label: 'Close' }]
+  };
+  const create = function (host, data, options) {
+    const app = Drishti.elements.app, values = Drishti.elements.values;
+    const bus = Drishti.elements.kernel.createBus();
+    const control = app.asOfControl(document, Object.assign({ bus: bus }, options));
+    const out = document.createElement('p');
+    bus.on(values.ASOF_TOPIC, function (p) { out.textContent = values.asOfLabel(p.value) + (p.actionsDisabled ? ' (read only)' : ''); });
+    host.appendChild(control.el); host.appendChild(out);
+    return { destroy: function () { control.destroy(); out.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=as-of&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#as-of-positions)
+
+### Three steps
+
+Mark parts with data-tour-say and data-tour-steps and give the controls data-tour.
+
+```example tour-three
+<div id="example" style="height: 260px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-app').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const box = document.createElement('div');
+    [['data-tour-say', '1', 'First, the desks and their limits.'], ['data-tour-say', '2', 'Then the desk that breached.'], ['data-tour-say', '3', 'Finally, what we do about it.'],
+      ['data-tour-steps', '1 2', 'Card A: shown at steps 1 and 2'], ['data-tour-steps', '2 3', 'Card B: shown at steps 2 and 3']].forEach(function (part) {
+      const p = document.createElement('p');
+      p.setAttribute(part[0], part[1]);
+      p.textContent = part[2];
+      box.appendChild(p);
+    });
+    const at = document.createElement('span');
+    at.setAttribute('data-tour', 'at');
+    box.appendChild(Drishti.elements.inputs_core.button(document, { label: '← Back', data: { tour: 'back' } }));
+    box.appendChild(at);
+    box.appendChild(Drishti.elements.inputs_core.button(document, { label: 'Next →', data: { tour: 'next' } }));
+    host.appendChild(box);
+    const tour = new Drishti.elements.app.Tour(box, { onStep: function (n) { console.log('step', n); } });
+    return { destroy: function () { tour.destroy(); box.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=tour&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=tour&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#tour-three)
+
+### Answers, problems and retries
+
+Press each button; the third answers only on the third try.
+
+```example api-problems
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.standInFetch: a stand-in for your server: leave fetch out in a real page
+Drishti.elements.load('drishti-app').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const api = Drishti.elements.app.createClient({ fetch: data.standInFetch, retries: 2, retryDelay: 100 });
+    const out = document.createElement('pre');
+    const bar = document.createElement('div');
+    [['GET ok', '/desks/ok'], ['GET problem', '/desks/problem'], ['GET flaky', '/desks/flaky']].forEach(function (b) {
+      bar.appendChild(Drishti.elements.inputs_core.button(document, { label: b[0], onClick: function () {
+        api.get(b[1]).then(function (r) { out.textContent = JSON.stringify(r); }, function (e) { out.textContent = e.message + (e.code ? ' [' + e.code + ']' : ''); });
+      } }));
+    });
+    host.appendChild(bar);
+    host.appendChild(out);
+    return { destroy: function () { bar.remove(); out.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=api-client&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=api-client&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#api-problems)
 
 ## API
 

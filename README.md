@@ -58,7 +58,7 @@ Each library is ES modules under `elements/<library>/src/`, one entry, one bundl
 size budget and its own page in the [API reference](docs/API.md). A library requires only libraries of a lower layer, and nothing reaches into another
 library's `src/`: a guard in the gate holds both. [docs/LIBRARIES.md](docs/LIBRARIES.md) lists every library with its layer, size and requirements, what a page
 pays for the common screens and the registry points; [docs/DESIGN.md](docs/DESIGN.md#2-the-libraries) says how they fit together. A page names the fine libraries it uses (`drishti-grid-view`, not a
-coarse `drishti-grid`); [docs/USING.md](docs/USING.md#moving-to-the-fine-libraries) shows how to rename the libraries in an existing page (a scan finds every coarse name in a folder).
+coarse `drishti-grid`); [docs/topics/installing.md](docs/topics/installing.md#moving-to-the-fine-libraries) shows how to rename the libraries in an existing page (a scan finds every coarse name in a folder).
 
 ## What a painted view does
 
@@ -89,7 +89,7 @@ Serve a copy of the release tree (`python3 tools/elements/cli.py dist`) from you
 </script>
 ```
 
-More in [docs/USING.md](docs/USING.md) (the widgets), [docs/VIEWS.md](docs/VIEWS.md) (the painter), [docs/EVENTS.md](docs/EVENTS.md) and four runnable [tutorials](docs/TUTORIALS.md); the whole map is under [Documentation](#documentation).
+More in [docs/topics/installing.md](docs/topics/installing.md) (the widgets), [docs/VIEWS.md](docs/VIEWS.md) (the painter), [docs/EVENTS.md](docs/EVENTS.md) and four runnable [tutorials](docs/TUTORIALS.md); the whole map is under [Documentation](#documentation).
 
 ## The release tree
 
@@ -103,7 +103,7 @@ python3 tools/elements/cli.py pack --libs grid-view,chart-core --maps world,USA 
 It holds `elements/<library>/` (the ES modules, the bundle, the style sheet and the `.d.ts`), `css/` and `themes/`, `vendor/` (the engines and map shapes, each
 with its licence), `gallery/`, `data/`, `config/`, `brand/`, `LICENSE`, `README.md`, `CHANGELOG.md`, `drishti-elements.importmap.json` and `drishti-elements.json`
 (every library's layer, requirements, size and digest, and every file's bytes and SHA-384 hash; `dist --since <earlier release>` adds what changed).
-The guides under `docs/` stay in the repository. [docs/USING.md](docs/USING.md#install-the-release-tree) shows the layout and how to serve it.
+The guides under `docs/` stay in the repository. [docs/topics/installing.md](docs/topics/installing.md#install-the-release-tree) shows the layout and how to serve it.
 
 ## The gallery
 
@@ -188,8 +188,8 @@ Each document has one job. Every other fact has one home and is linked, not repe
 | [README.md](README.md) | this page: what Elements is, the libraries, the release tree, building and testing, the documentation map |
 | [CHANGELOG.md](CHANGELOG.md) | what changed when, release by release; the only home of history (breaking changes and their replacements included) |
 | [docs/LIBRARIES.md](docs/LIBRARIES.md) | every library with its layer, size and requirements; what a page pays for the common screens; the registry (generated) |
-| [docs/USING.md](docs/USING.md) | installing the release tree, a first page, picking libraries, packing two files, module mode, renaming the libraries of an existing page, theming, connecting to a server, integrity and CSP |
-| [docs/TASKS.md](docs/TASKS.md) | building a data screen task by task: show rows, sort, group and total, pin and size columns, edit, filter, export, live updates, themes, keyboard and accessibility, saving a view |
+| [docs/topics/installing.md](docs/topics/installing.md) | installing the release tree, a first page, picking libraries, packing two files, module mode, renaming the libraries of an existing page, theming, connecting to a server, integrity and CSP |
+| [docs/cookbook/](docs/cookbook/README.md) | building a data screen task by task: show rows, sort, group and total, pin and size columns, edit, filter, export, live updates, themes, keyboard and accessibility, saving a view |
 | [docs/POLICY.md](docs/POLICY.md), [SECURITY.md](SECURITY.md) | versions, stability tiers, the upgrade promise and support; how to report a security problem |
 | [docs/VIEWS.md](docs/VIEWS.md) | the painter: paint a ViewModel, `<elements-view>`, live frames, datasets, the builders, the handle, options and events, states, what a view may do, maps, the page chrome (the Shell and the icon library), heading levels, table tools and the link hooks |
 | [docs/EVENTS.md](docs/EVENTS.md) | drishti-events: topics, publish and subscribe, a server, tabs, the inspector, a persistent queue |
@@ -212,8 +212,8 @@ security page, `THIRD-PARTY-NOTICES.txt` and the bill of materials `drishti-elem
 source repository at the release's tag and on the docs site, which `tools/docs/render_site.py` builds from them with every asset its own (no CDN),
 a page for every component with live examples ([docs/components/](docs/components/README.md)), a search box on every page that finds
 components, attributes, events and examples by name, and a version picker (the latest and each earlier version kept,
-[docs/USING.md](docs/USING.md#the-docs-site)). Verify a downloaded release zip with `SHA256SUMS.txt`; you can sign your own builds with
-`cli.py sign` ([docs/USING.md](docs/USING.md#checking-a-download-and-signing-your-own-builds)).
+[docs/topics/installing.md](docs/topics/installing.md#the-docs-site)). Verify a downloaded release zip with `SHA256SUMS.txt`; you can sign your own
+builds with `cli.py sign` ([docs/topics/installing.md](docs/topics/installing.md#checking-a-download-and-signing-your-own-builds)).
 
 ## Licence
 

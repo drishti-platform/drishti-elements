@@ -61,7 +61,7 @@ Then the page, `app/index.html`:
 </script>
 ```
 
-Open `http://127.0.0.1:8765/app/index.html`. The view is the painter ([VIEWS.md](VIEWS.md)), the grid a widget ([USING.md](USING.md)). A view with a hand-made `orders.json` that misses a required field is refused with the path and the fix: run `validate` on it.
+Open `http://127.0.0.1:8765/app/index.html`. The view is the painter ([VIEWS.md](VIEWS.md)), the grid a widget ([Installing and using](topics/installing.md)). A view with a hand-made `orders.json` that misses a required field is refused with the path and the fix: run `validate` on it.
 
 ## 3. Events in a script, then in a page
 
@@ -88,4 +88,4 @@ It writes `drishti-elements.js`, `drishti-elements.css` and `drishti-elements-pa
 <script src="/vendor/drishti/drishti-elements.js"></script>
 ```
 
-Check the hash against `drishti-elements-pack.json` for subresource integrity ([USING.md](USING.md#versions-and-integrity)).
+Check the hash against `drishti-elements-pack.json` for subresource integrity ([Installing and using](topics/installing.md#versions-and-integrity)).

@@ -15,7 +15,7 @@
 -->
 # Design
 
-How Drishti Elements is built and the rules it keeps. How to use it is [USING.md](USING.md); every option and call is in the generated
+How Drishti Elements is built and the rules it keeps. How to use it is [Installing and using](topics/installing.md); every option and call is in the generated
 [reference](API.md); the libraries and their sizes are in [LIBRARIES.md](LIBRARIES.md); every component is live in the gallery.
 
 ## 1. One implementation of each thing
@@ -66,7 +66,7 @@ its `stability`. There is **no version field**: one Elements version covers ever
 manifests (a hand edit is a stale file); the build, the distribution, the pack, the declarations, the reference and the budget test read through one reader
 (`tools/elements/manifest.py`).
 
-**The old names.** The nine old library names were generated packs of the libraries that replaced them. They were removed in 4.0.0: a page names the fine libraries. [USING.md](USING.md#moving-to-the-fine-libraries) shows the scan that finds what to change.
+**The old names.** The nine old library names were generated packs of the libraries that replaced them. They were removed in 4.0.0: a page names the fine libraries. [Installing and using](topics/installing.md#moving-to-the-fine-libraries) shows the scan that finds what to change.
 
 **Loading.** A page names the kernel's bundle; `load('<library>')` adds every script of the closure at once (fetched together, run in dependency order) and the
 sheets once each. A host of ES modules asks for module mode (`configure({ mode: 'module', styles: 'none' })`): `load` is then `import()` of the library's entry.
@@ -128,7 +128,7 @@ level (`.root()`) the rows whose parent column is blank; the source is passed in
 - **Vendored, never a CDN.** Engines (ECharts, CodeMirror, Arrow JS) and map shapes live under `vendor/` with their licences, listed in
   `vendor/VENDOR.md`.
 - **Files under 2,000 lines**; object-oriented, configuration-driven, one namespace on `window` (`Drishti.elements`).
-- **The theme is CSS custom properties** from drishti-kernel's tokens ([the Theming section of USING.md](USING.md#theming)); light and dark, three **densities** (comfortable,
+- **The theme is CSS custom properties** from drishti-kernel's tokens ([Theming](topics/theming.md)); light and dark, three **densities** (comfortable,
   compact, terminal) shared by every component. Colours come from tokens only.
 - **Accessibility is part of the component**: roles, names, keyboard, focus, announcements, contrast (WCAG 2.2 AA); every drawing has a table or text
   alternative; `prefers-reduced-motion` is honoured.
@@ -765,7 +765,7 @@ holds a minified form of every bundle and part with its source map (`build.py`'s
 
 - **The reference** ([API.md](API.md): the index, and a page per library under `api/`) and [LIBRARIES.md](LIBRARIES.md) are generated from the typed JSDoc and the manifests by
   `python3 tools/docs/elements_api.py`; a public symbol without a typed comment fails the check, and so does a stale file or a page no library owns. The same parse writes
-  the gallery's catalogue, the library table of the README, and the old-to-new name table of USING.md. Each library's `.d.ts` is generated from the same JSDoc.
+  the gallery's catalogue, the library table of the README, and the old-to-new name table of topics/installing.md. Each library's `.d.ts` is generated from the same JSDoc.
 - **The gallery** (`gallery/drishti_gallery.html`) shows every component live with its options, its events and the code to use it, in a playground and a
   documentation mode. It is static: it runs from the file system and needs no server; its stand-in data is made up. It ships in the release tree.
 - **The checks** (the gate): `python3 tools/elements/build.py --check`, `python3 tools/docs/elements_api.py --check`, `python3 tools/license_headers.py`,

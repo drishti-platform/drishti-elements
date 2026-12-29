@@ -13,35 +13,35 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* The gallery's demo of the module model's parts (drishti-modules): the module switcher, one control for the lenses and the person's active modules
-   by family, with a filter that takes the typing. The modules are made up. */
+/* The gallery's demo of the module switcher (drishti-modules). */
 (function (root) {
   'use strict';
   const NS = (root.Drishti = root.Drishti || {});
   const GAL = (NS.gallery = NS.gallery || {});
   const demos = (GAL.demos = GAL.demos || []);
+  const dataset = (name, spec) => GAL.dataset && GAL.dataset(name, spec);
 
-  const MODULES = [
-    { id: 'market-risk', title: 'Market risk', family: 'Risk', active: true }, { id: 'credit-risk', title: 'Credit risk', family: 'Risk', active: true },
-    { id: 'liquidity', title: 'Liquidity', family: 'Risk', active: true }, { id: 'world-bank', title: 'World Bank', family: 'Public sector', active: true },
-    { id: 'genomics', title: 'Genomics', family: 'Life sciences', active: false }];
-  const LENSES = [{ id: 'risk', title: 'Risk', href: '#risk', current: true }, { id: 'world', title: 'World', href: '#world' }];
+  dataset('person-modules', { words: 'the modules your server says the person has, by family (invented)',
+    make: () => [{ id: 'market-risk', title: 'Market risk', family: 'Risk', active: true }, { id: 'credit-risk', title: 'Credit risk', family: 'Risk', active: true },
+      { id: 'liquidity', title: 'Liquidity', family: 'Risk', active: true }, { id: 'world-bank', title: 'World Bank', family: 'Public sector', active: true },
+      { id: 'genomics', title: 'Genomics', family: 'Life sciences', active: false }] });
+  dataset('lenses', { words: 'the lenses the person can switch between', make: () => [{ id: 'risk', title: 'Risk', href: '#risk', current: true }, { id: 'world', title: 'World', href: '#world' }] });
 
-  demos.push({
-    id: 'module-switcher', library: 'drishti-modules', title: 'Module switcher', about: 'drishti_module-switcher.js', kind: 'function', types: ['SwitcherOptions'],
-    events: [], keys: [], sutra: () => null,
-    summary: 'One control for the lenses and the person\'s active modules by family: a trigger and a menu with a filter field that takes the typing, My modules at the end, a quiet note when the host cannot say which modules the person has.',
-    extra: [{ name: 'modules', control: { kind: 'switch' }, desc: 'The host knows the person\'s modules (else the note says it does not).' }],
-    values: { modules: true }, examples: [{ title: 'Lenses and modules', values: {} }, { title: 'No modules known', values: { modules: false } }],
-    mount: function (host, values, ctx) {
-      const M = ctx.E.modules, doc = host.ownerDocument, h = ctx.h;
-      const box = h(doc, 'div', { cls: 'gx-fn', attrs: { role: 'group', 'aria-label': 'Module switcher' } });
-      host.appendChild(box);
-      const sw = new M.ModuleSwitcher(doc, Object.assign({ current: { title: 'Risk' }, lenses: LENSES, onPick: (p) => ctx.log('pick', p.kind + ' ' + p.id), onMine: () => ctx.log('mine', '') },
-        values.modules ? { modules: MODULES } : { modules: [], note: 'Modules are not available on this server yet' }));
-      box.appendChild(sw.element);
-      return { target: box, element: box, ready: Promise.resolve(), destroy: () => { sw.destroy(); box.remove(); } };
-    },
-    code: () => ({ js: "import { ModuleSwitcher } from '/elements/drishti-modules/src/drishti_index.js';\n\nconst sw = new ModuleSwitcher(document, { current: { title: 'Risk' }, lenses, modules, onPick: (p) => open(p.href), onMine: () => openMine() });\nhost.appendChild(sw.element);" })
-  });
+  demos.push({ id: 'module-switcher', library: 'drishti-modules', title: 'Module switcher', about: 'drishti_module-switcher.js', types: ['SwitcherOptions'], events: [], keys: [],
+    summary: 'One control for the lenses and the person\'s modules by family: a trigger and a menu with a filter field that takes the typing, My modules at the end, and a note when the host cannot say which modules the person has.',
+    examples: [
+      { id: 'switcher-modules', title: 'Lenses and modules', words: 'Open the control and type to filter; onPick says what was chosen.', height: 420, data: ['lenses', 'person-modules'], component: 'drishti-modules#ModuleSwitcher',
+        create: function (host, data) {
+          const sw = new Drishti.elements.modules.ModuleSwitcher(document, { current: { title: 'Risk' }, lenses: data.lenses, modules: data.personModules,
+            onPick: function (p) { console.log(p.kind, p.id); }, onMine: function () { console.log('mine'); } });
+          host.appendChild(sw.element);
+          return { destroy: function () { sw.destroy(); sw.element.remove(); } };
+        } },
+      { id: 'switcher-unknown', title: 'When the modules are not known', words: 'Say why in a note instead of showing an empty list.', height: 320, data: ['lenses'], component: 'drishti-modules#ModuleSwitcher',
+        create: function (host, data) {
+          const sw = new Drishti.elements.modules.ModuleSwitcher(document, { current: { title: 'Risk' }, lenses: data.lenses, modules: [], note: 'Modules are not available on this server yet' });
+          host.appendChild(sw.element);
+          return { destroy: function () { sw.destroy(); sw.element.remove(); } };
+        } }
+    ] });
 }(typeof window !== 'undefined' ? window : globalThis));

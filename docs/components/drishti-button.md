@@ -17,15 +17,51 @@
 
 # `<drishti-button>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+A button with a variant, an optional toggle and an action name.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · not form-associated · light DOM
 
-No example shows this element yet: the [gallery](../../gallery/drishti_gallery.html) lists every example.
+```example button-primary
+<drishti-button label="Approve report" variant="primary" action="approve"></drishti-button>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-button');
+  Drishti.elements.kits.bindElement(el, {
+    onClick: function () { console.log('approve pressed'); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#button-primary)
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for one action on a screen. Choose `variant: 'primary'` for the single main action, `link` for one that reads as a link, and `toggle: true`
+for a button that stays pressed. Use a switch for a setting that is on or off, and a button group to choose one of a few views.
+
+## Examples
+
+### A toggle that stays pressed
+
+toggle flips pressed on each click; change says the new state.
+
+```example button-toggle
+<drishti-button label="Show matured trades"></drishti-button>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
+  const el = document.querySelector('drishti-button');
+  Drishti.elements.kits.bindElement(el, {
+    options: { label: 'Show matured trades', toggle: true, pressed: false },
+    onChange: function (detail) { console.log('pressed is now', detail.pressed); }
+  });
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=button&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#button-toggle)
 
 ## API
 
@@ -34,7 +70,7 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
 | `action` | `string` |  | once, when it joins the page | the action's name (data-action) |
-| `disabled` | `boolean` | `false` | once, when it joins the page |  |
+| `disabled` | `boolean` | `false` | once, when it joins the page | Present: the button cannot be pressed. |
 | `label` | `string` |  | once, when it joins the page | the words |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 | `variant` | `string` | `'plain'` | once, when it joins the page | plain, primary, link or bare |
@@ -45,9 +81,9 @@ Every input element also reads `as-of`, `calendar`, `help`, `mask`, `max`, `min`
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Turns the control off and on; reads true while it is off. |
 | `options` | `ButtonOptions` | read and write | Every option at once (`ButtonOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write |  |
+| `value` | `unknown` | read and write | The pressed state of a toggle button (false for other buttons); set it without an event. |
 
 ### Options
 
@@ -76,8 +112,8 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:click` |  |  |
+| `drishti:change` | `{ pressed: boolean }` | A toggle button flipped; detail.pressed is the new state. |
+| `drishti:click` | `{ event: Event }` | Pressed; detail.event is the browser's event. |
 
 ### Methods
 
@@ -127,6 +163,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+It is a real `<button type="button">`, so Enter and Space press it and it is in the tab order. A toggle reports its state with `aria-pressed`.
+Give it words; if you draw only an icon, add an `aria-label` through `attrs`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

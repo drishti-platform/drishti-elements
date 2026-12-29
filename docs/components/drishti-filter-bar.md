@@ -17,7 +17,7 @@
 
 # `<drishti-filter-bar>`
 
-The filter bar, the query builder and the what-if controls
+Filters as chips with a quick search.
 
 library [`drishti-inputs-filters`](../api/drishti-inputs-filters.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 28,141 bytes · not form-associated · light DOM
 
@@ -25,7 +25,8 @@ No example shows this element yet: the [gallery](../../gallery/drishti_gallery.h
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it for the filters of a whole screen: chips for the set filters, a menu to add one, and a quick search. It sends the grid's own filter model
+on a bus, so grids and charts follow it without extra code.
 
 ## API
 
@@ -35,7 +36,7 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 |---|---|---|---|---|
 | `as-of` | `string` |  | once, when it joins the page | the business date date presets count from Sets the option `asOf`. |
 | `calendar` | `string` |  | once, when it joins the page | the business calendar of date fields |
-| `label` | `string` | `'Filters'` | once, when it joins the page |  |
+| `label` | `string` | `'Filters'` | once, when it joins the page | The bar's name, read aloud. |
 | `options-json` | `JSON` |  | once, when it joins the page | Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). |
 
 Every input element also reads `action`, `disabled`, `help`, `mask`, `max`, `min`, `mode`, `name`, `placeholder`, `readonly`, `required`, `step`, `value`, `variant` when it joins the page; this element has no option of those names and ignores them.
@@ -44,9 +45,9 @@ Every input element also reads `action`, `disabled`, `help`, `mask`, `max`, `min
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Reads the `disabled` option; setting it has no effect on this element (it has no switch for it). |
 | `options` | `FilterBarOptions` | read and write | Every option at once (`FilterBarOptions`); setting it draws the element again. |
-| `value` | `unknown` | read and write |  |
+| `value` | `unknown` | read and write | The filters as the bar reports them. |
 
 ### Options
 
@@ -70,13 +71,13 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
+| `drishti:change` | `{ [field: string]: unknown }` | The filters changed; detail is the filter model that also goes on the bus. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `focus()` |  |
+| `focus()` | Calls the control's own focus where it has one, else the browser's focus of the element. |
 
 ### Slots and parts
 
@@ -106,6 +107,8 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-surface-2` | `#1b2744` | the mock-up draws header bands and the selected tab in --bg |
 
 ## Accessibility
+
+Each chip is a button that opens its editor, and its remove button has its own name. Changes to the filter are announced.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

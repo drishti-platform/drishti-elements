@@ -21,9 +21,228 @@ Values and their meaning: the server's number and date formats, business dates, 
 
 library [`drishti-values`](../api/drishti-values.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 63,720 bytes
 
+```example state-error
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-values').then(() => {
+  const host = document.getElementById('example');
+  const options = {
+    name: 'error',
+    text: 'The VaR could not be computed.',
+    detail: 'E-5003',
+    fix: { label: 'Retry', run: function () { console.log('retry'); } }
+  };
+  const create = function (host, data, options) {
+    const el = Drishti.elements.values.stateBlock(document, options.name, options);
+    host.appendChild(el);
+    return { destroy: function () { el.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#state-error)
+
 ## When to use
 
 See the [family guide](../guides/foundation.md) for what the family is for.
+
+## Examples
+
+### A loading skeleton
+
+Reduced motion keeps it still.
+
+```example state-loading
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-values').then(() => {
+  const host = document.getElementById('example');
+  const options = { name: 'loading' };
+  const create = function (host, data, options) {
+    const el = Drishti.elements.values.stateBlock(document, options.name, options);
+    host.appendChild(el);
+    return { destroy: function () { el.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#state-loading)
+
+### Stale figures
+
+Say since when.
+
+```example state-stale
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-values').then(() => {
+  const host = document.getElementById('example');
+  const options = {
+    name: 'stale',
+    text: 'These figures are old.',
+    since: '12:04',
+    fix: { label: 'Refresh', run: function () { console.log('refresh'); } }
+  };
+  const create = function (host, data, options) {
+    const el = Drishti.elements.values.stateBlock(document, options.name, options);
+    host.appendChild(el);
+    return { destroy: function () { el.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#state-stale)
+
+### Nothing to show, and why
+
+Empty is not an error: say what to change.
+
+```example state-empty
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-values').then(() => {
+  const host = document.getElementById('example');
+  const options = { name: 'empty', text: 'No trades match this filter.' };
+  const create = function (host, data, options) {
+    const el = Drishti.elements.values.stateBlock(document, options.name, options);
+    host.appendChild(el);
+    return { destroy: function () { el.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=examples&ex=3) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=states&tab=page&ex=3) · [Open on its own](../../gallery/drishti_example-frame.html#state-empty)
+
+### A restricted amount and a partial-data notice
+
+In a copy or an export the cell says "Restricted (desk)", never the value.
+
+```example restricted-chip
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-values').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const values = Drishti.elements.values;
+    values.registerMaskReasons({ desk: 'your desk may not see this' });
+    const notices = values.noticeSlot(document, [{ id: 'partial', text: 'Partial data: 2 of 5 desks answered', tone: 'warn' }]);
+    const line = document.createElement('p');
+    line.textContent = 'Amount: ';
+    line.appendChild(values.maskChip(document, values.restrictedValue('desk'), { words: true }));
+    const copy = document.createElement('p');
+    copy.textContent = 'In a copy: ' + values.maskText(values.restrictedValue('desk'));
+    host.appendChild(notices.el); host.appendChild(line); host.appendChild(copy);
+    return { destroy: function () { host.textContent = ''; } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=restricted&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#restricted-chip)
+
+### Two decimals
+
+formatNumber takes decimals, grouping, sign and more.
+
+```example format-number
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-values').then(() => {
+  const host = document.getElementById('example');
+  const options = { call: 'number' };
+  const create = function (host, data, options) {
+    const values = Drishti.elements.values;
+    const out = document.createElement('ul');
+    [1234567.891, -30205543.218, 0.0125].forEach(function (v) {
+      const li = document.createElement('li');
+      const text = options.call === 'money' ? values.formatCurrency(v, 'USD') : options.call === 'compact' ? values.formatCompact(v) : values.formatNumber(v, { decimals: 2 });
+      li.textContent = v + ' shows as ' + text;
+      out.appendChild(li);
+    });
+    host.appendChild(out);
+    return { destroy: function () { out.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#format-number)
+
+### Compact (1.2m)
+
+For tiles and chart labels.
+
+```example format-compact
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-values').then(() => {
+  const host = document.getElementById('example');
+  const options = { call: 'compact' };
+  const create = function (host, data, options) {
+    const values = Drishti.elements.values;
+    const out = document.createElement('ul');
+    [1234567.891, -30205543.218, 0.0125].forEach(function (v) {
+      const li = document.createElement('li');
+      const text = options.call === 'money' ? values.formatCurrency(v, 'USD') : options.call === 'compact' ? values.formatCompact(v) : values.formatNumber(v, { decimals: 2 });
+      li.textContent = v + ' shows as ' + text;
+      out.appendChild(li);
+    });
+    host.appendChild(out);
+    return { destroy: function () { out.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#format-compact)
+
+### Money
+
+formatCurrency knows each currency's decimals.
+
+```example format-money
+<div id="example" style="height: 220px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-values').then(() => {
+  const host = document.getElementById('example');
+  const options = { call: 'money' };
+  const create = function (host, data, options) {
+    const values = Drishti.elements.values;
+    const out = document.createElement('ul');
+    [1234567.891, -30205543.218, 0.0125].forEach(function (v) {
+      const li = document.createElement('li');
+      const text = options.call === 'money' ? values.formatCurrency(v, 'USD') : options.call === 'compact' ? values.formatCompact(v) : values.formatNumber(v, { decimals: 2 });
+      li.textContent = v + ' shows as ' + text;
+      out.appendChild(li);
+    });
+    host.appendChild(out);
+    return { destroy: function () { out.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=formats&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#format-money)
 
 ## API
 

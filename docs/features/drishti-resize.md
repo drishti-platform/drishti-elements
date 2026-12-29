@@ -21,6 +21,43 @@ Resize handles for a page's panels and tables
 
 library [`drishti-resize`](../api/drishti-resize.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 19,430 bytes
 
+```example resize-side-panel
+<div id="example" style="height: 320px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-resize').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const box = document.createElement('div');
+    box.style.display = 'flex';
+    box.style.height = '260px';
+    const side = document.createElement('aside');
+    side.style.position = 'relative';
+    side.style.width = 'var(--d-panel-w, 240px)';
+    side.style.borderRight = '1px solid var(--d-border)';
+    side.textContent = 'Saved views';
+    const handle = document.createElement('div');
+    handle.setAttribute('data-resize', 'panel');
+    handle.setAttribute('data-resize-key', 'example.views');
+    handle.setAttribute('data-resize-min', '180');
+    handle.setAttribute('data-resize-max', '420');
+    handle.setAttribute('aria-label', 'Resize the saved views panel');
+    side.appendChild(handle);
+    const main = document.createElement('div');
+    main.textContent = 'Main area';
+    box.appendChild(side);
+    box.appendChild(main);
+    host.appendChild(box);
+    Drishti.elements.resize.scanResize(box);
+    return { destroy: function () { box.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=resize-panels&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=resize-panels&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#resize-side-panel)
+
 ## When to use
 
 See the [family guide](../guides/foundation.md) for what the family is for.

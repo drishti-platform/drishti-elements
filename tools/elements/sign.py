@@ -21,7 +21,7 @@ your public key (official releases are checked with SHA256SUMS.txt). No network,
 ``sign`` writes ``<zip>.sig`` and ``drishti-elements-signing.pub`` (the public half) beside the zip; both are published with it. The private key's
 path comes from ``--key``, else the ``DRISHTI_ELEMENTS_SIGNING_KEY`` environment variable, else ``signing_key`` in ``config/release.json`` (empty
 in the repository: a key and its path belong to the publisher's machine, never to the repository, and a key inside the repository is refused).
-``verify`` is ``ssh-keygen -Y verify`` with the namespace and identity below; docs/USING.md#checking-a-download-and-signing-your-own-builds shows the same check by hand."""
+``verify`` is ``ssh-keygen -Y verify`` with the namespace and identity below; docs/topics/installing.md#checking-a-download-and-signing-your-own-builds shows the same check by hand."""
 from __future__ import annotations
 
 import json

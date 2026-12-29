@@ -360,72 +360,69 @@ core.load('drishti-maps').then(async (P) => {
 });
 ```
 
-## Step 15: Bullet (limit) bar
+## Step 15: Colour scale
 
-A figure against its limit and the bands behind it: horizontal or vertical, over-limit drawn in the bad tone, with its words in the label for a screen reader. The grid's bullet and bar cells are this drawing.
-
-[Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples).
-
-### Within the limit
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=0).
-
-```js
-host.appendChild(Drishti.elements.chart_core.bullet(document, {
-  value: 82, limit: 100, label: 'VaR 99% 1d',
-  bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
-}));
-```
-
-### Over the limit
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=1). It differs from the first by `value` = `118`.
-
-```js
-host.appendChild(Drishti.elements.chart_core.bullet(document, {
-  value: 82, limit: 100, label: 'VaR 99% 1d',
-  bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
-}));
-```
-
-### Vertical
-
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=bullet&tab=examples&ex=2). It differs from the first by `orientation` = `"vertical"`.
-
-```js
-host.appendChild(Drishti.elements.chart_core.bullet(document, {
-  value: 82, limit: 100, label: 'VaR 99% 1d',
-  bands: [{ to: 70, tone: 'ok' }, { to: 90, tone: 'warn' }, { to: 130, tone: 'bad' }]
-}));
-```
-
-## Step 16: Colour scale
-
-A sequential or diverging scale with a midpoint: the colour of a figure and a legend as an element (low, middle, high). The ramps are the theme's, so dark and light follow.
+A sequential or diverging scale with a midpoint: the colour of a figure and a legend. The ramps are the theme's, so dark and light follow.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples).
 
-### Diverging about 0
+### Diverging about zero
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=0).
 
+Use colourScale for the cell and legend for the key.
+
 ```js
-const scale = Drishti.elements.chart_core.colourScale({ type: 'diverging', domain: [-40, 100], midpoint: 0, ramp: theme.diverging });
-scale.colour(70);
-host.appendChild(scale.legend(document));
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-chart-core').then(() => {
+  const host = document.getElementById('example');
+  const options = { type: 'diverging', domain: [-40, 100], midpoint: 0 };
+  const create = function (host, data, options) {
+    const charts = Drishti.elements.chart_core;
+    const theme = charts.chartTheme({ element: host });
+    const scale = charts.colourScale(Object.assign({ ramp: options.type === 'diverging' ? theme.diverging : theme.sequential, format: function (v) { return String(Math.round(v)); } }, options));
+    const note = document.createElement('p');
+    note.textContent = 'colour(70) = ' + scale.colour(70) + ', colour(-20) = ' + scale.colour(-20);
+    const legend = scale.legend(document);
+    host.appendChild(legend); host.appendChild(note);
+    return { destroy: function () { legend.remove(); note.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
 ### Sequential
 
-[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=1). It differs from the first by `type` = `"sequential"`.
+[Run this example](../../gallery/drishti_gallery.html#mode=docs&c=colour-scale&tab=examples&ex=1).
+
+Use colourScale for the cell and legend for the key.
 
 ```js
-const scale = Drishti.elements.chart_core.colourScale({ type: 'diverging', domain: [-40, 100], midpoint: 0, ramp: theme.diverging });
-scale.colour(70);
-host.appendChild(scale.legend(document));
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-chart-core').then(() => {
+  const host = document.getElementById('example');
+  const options = { type: 'sequential', domain: [-40, 100], midpoint: 0 };
+  const create = function (host, data, options) {
+    const charts = Drishti.elements.chart_core;
+    const theme = charts.chartTheme({ element: host });
+    const scale = charts.colourScale(Object.assign({ ramp: options.type === 'diverging' ? theme.diverging : theme.sequential, format: function (v) { return String(Math.round(v)); } }, options));
+    const note = document.createElement('p');
+    note.textContent = 'colour(70) = ' + scale.colour(70) + ', colour(-20) = ' + scale.colour(-20);
+    const legend = scale.legend(document);
+    host.appendChild(legend); host.appendChild(note);
+    return { destroy: function () { legend.remove(); note.remove(); } };
+  };
+  const made = create(host, data, options);
+});
+</script>
 ```
 
-## Step 17: Small multiples
+## Step 16: Small multiples
 
 One chart per member of a field on one shared y scale, with the crosshair linked: point at a day in one panel and every panel shows it.
 
@@ -435,13 +432,28 @@ One chart per member of a field on one shared y scale, with the crosshair linked
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=small-multiples&tab=examples&ex=0).
 
+facets splits the rows by a field.
+
 ```js
-Drishti.elements.chart_core.facets(host, { kind: 'line', x: { field: 'day' }, y: { field: 'var' }, data: { rows } }, 'desk', { columns: 2 });
+<div id="example" style="height: 520px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.deskDays: 30 days of a figure for four desks (your rows: desk, day, var)
+Drishti.elements.load('drishti-chart-core').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const made = Drishti.elements.chart_core.facets(host, { kind: 'line', x: { field: 'day', type: 'category' }, y: { field: 'var' }, series: [{ field: 'var' }], data: { rows: data.deskDays } }, 'desk', { columns: 2 });
+    return { destroy: function () { made.destroy(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-## Step 18: Map: world regions
+## Step 17: Map: world regions
 
-The world by continent, then a continent's sub-regions, then a sub-region's countries, then a country's first-level regions: double-click (or the Drill button) to go down, the breadcrumb to go up. One grouping (world-regions.yaml) is read by the map and by the server, so a figure by region is the server's; the map only draws it. The Data table is the alternative.
+The world by continent, then sub-regions, countries and a country's first-level regions: double-click (or Drill) to go down, the breadcrumb to go up. The figures come from your server.
 
 [Open it in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=examples).
 
@@ -449,13 +461,29 @@ The world by continent, then a continent's sub-regions, then a sub-region's coun
 
 [Run this example](../../gallery/drishti_gallery.html#mode=docs&c=map-world-regions&tab=examples&ex=0).
 
+placeData asks your server for the rows of each level.
+
 ```js
-import { Chart } from '/elements/drishti-chart-core/src/drishti_index.js';   // the library (new Chart(el, spec)); it registers <drishti-chart> too
-const chart = document.getElementById('chart');
-const spec = { kind: 'map', level: 'continents', place: 'code', data: { rows: byContinent },   // rows from the server, grouped by the same world-regions.yaml
-  metrics: [{ field: 'ead', format: 'money' }] };
-chart.spec = spec;
-chart.options = { placeData: (level) => fetch('/api/exposure?by=' + level).then((r) => r.json()) };
+<div id="example" style="height: 480px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.regionExposure: a stand-in for your server: exposure by continent, sub-region or country for a drill level
+Drishti.elements.load('drishti-maps').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    const el = document.createElement('drishti-chart');
+    host.appendChild(el);
+    data.regionExposure('continents').then(function (rows) {
+      el.spec = { kind: 'map', title: 'Exposure (EAD) by region', level: 'continents', data: { rows: rows }, place: 'code', id: 'code',
+        metrics: [{ field: 'ead', title: 'Exposure (EAD)', format: 'money' }], scale: { type: 'quantile', classes: 4 }, drill: 'regions', disclaimer: true };
+      el.options = { mapsBase: Drishti.elements.kernel.url('vendor/echarts/maps/'), placeData: data.regionExposure, height: 440 };
+    });
+    return { destroy: function () { if (el.chart) { el.chart.destroy(); } el.remove(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
 ## Where to go on

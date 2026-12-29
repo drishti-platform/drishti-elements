@@ -17,7 +17,7 @@
 
 # `<drishti-select>`
 
-Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls
+One choice from a list, with a search box for long lists.
 
 library [`drishti-inputs-core`](../api/drishti-inputs-core.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 117,662 bytes · form-associated · light DOM
 
@@ -40,7 +40,8 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 ## When to use
 
-See the [family guide](../guides/inputs.md) for what the family is for.
+Use it to pick one value from a list of more than a few: a currency, a horizon, a desk. It shows a search box when the list is long (`search: 'auto'`).
+For several values use a multi-select; for a list that lives on a server use a combobox.
 
 ## Examples
 
@@ -100,7 +101,7 @@ Drishti.elements.load(['drishti-inputs-core', 'drishti-kits']).then(() => {
 
 | Attribute | Type | Default | Read | Description |
 |---|---|---|---|---|
-| `disabled` | `boolean` | `false` | once, when it joins the page |  |
+| `disabled` | `boolean` | `false` | once, when it joins the page | Present: the list cannot be opened. |
 | `label` | `string` |  | once, when it joins the page | the control's accessible name |
 | `name` | `string` |  | once, when it joins the page | a hidden input of this name carries the value in a plain form |
 | `native` | `boolean` | `false` | once, when it joins the page | a change also fires input and change on the host, as a native select's did (a page's own listeners and delegated handlers keep working); selectElement turns it on, and so does the attribute native on a page's &lt;drishti-select&gt; |
@@ -114,7 +115,7 @@ Every input element also reads `action`, `as-of`, `calendar`, `help`, `mask`, `m
 
 | Property | Type | Access | Description |
 |---|---|---|---|
-| `disabled` | `boolean` | read and write |  |
+| `disabled` | `boolean` | read and write | Turns the control off and on; reads true while it is off. |
 | `options` | `SelectOptions` | read and write | Every option at once (`SelectOptions`); setting it draws the element again. |
 | `value` | `SelectOptions['value']` | read and write | the value picked (default: the option marked selected, else the first enabled option; null with placeholder) |
 
@@ -141,10 +142,10 @@ Each bubbles and carries its data in `detail`.
 
 | Event | `detail` | When it fires |
 |---|---|---|
-| `drishti:change` |  |  |
-| `drishti:close` |  |  |
-| `drishti:open` |  |  |
-| `drishti:pick` |  |  |
+| `drishti:change` | `{ value: string \| null, option: Object \| null }` | Another option was picked. |
+| `drishti:close` | `null` | The list closed. |
+| `drishti:open` | `null` | The list opened. |
+| `drishti:pick` | `{ value: string \| null, option: Object \| null }` | Every pick, the same option again too. |
 
 ### Methods
 
@@ -194,6 +195,9 @@ The theme tokens its library's sheets read (every theme sets them; [TOKENS.md](.
 | `--d-z-overlay` | `2000` |  |
 
 ## Accessibility
+
+It follows the select-only combobox pattern: Down, Up, Enter or Space open it, a printable key jumps to the first option that starts with it,
+Enter picks and Escape closes. Give it a `label`.
 
 Every example on this page passes the gallery's accessibility smoke check (names, roles, focus order and contrast of what it draws).
 

@@ -45,11 +45,11 @@ Each release also carries `drishti-elements.cdx.json`, a software bill of materi
 version, licence and hashes, so a scanner can match them against published advisories.
 
 Verify a downloaded release zip with `SHA256SUMS.txt`, published beside it, before using it; you can sign your own builds with `cli.py sign`
-([docs/USING.md](docs/USING.md#checking-a-download-and-signing-your-own-builds)).
+([docs/topics/installing.md](docs/topics/installing.md#checking-a-download-and-signing-your-own-builds)).
 
 Do not swap a file under `vendor/` in place: the release lists every file's SHA-384, and the libraries are tested with the versions listed.
 
 ## What Elements does in the page
 
 No network request to anywhere but the application's own server, no `eval`, a strict Content-Security-Policy and Trusted Types are supported:
-see [docs/USING.md](docs/USING.md#content-security-policy).
+see [docs/topics/installing.md](docs/topics/installing.md#content-security-policy).

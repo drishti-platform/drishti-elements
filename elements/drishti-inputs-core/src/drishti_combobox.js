@@ -241,3 +241,16 @@ export class Combobox extends InputBase {
    */
   destroy() { this.ta.cancel(); super.destroy(); }
 }
+
+/**
+ * A text field that searches as the reader types and offers matches.
+ * @element drishti-combobox
+ * @fires drishti:change {{ value: Object | null }} An option was picked or the field was cleared.
+ * @fires drishti:search {{ query: string }} The reader typed; detail.query is the text.
+ * @fires drishti:error {{ error: Error }} The search failed.
+ * @attr label The field's name, shown and read aloud.
+ * @attr placeholder Words shown while the field is empty.
+ * @attr value The value picked when the element joins the page.
+ * @prop disabled Reads the `disabled` option; setting it has no effect on this element (it has no switch for it).
+ * @prop value The picked option's value, or null; setting it picks without an event.
+ */

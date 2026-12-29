@@ -21,16 +21,41 @@ The filter bar, the query builder and the what-if controls
 
 library [`drishti-inputs-filters`](../api/drishti-inputs-filters.md) · stability [stable](../POLICY.md#stability-tiers) · since 3.7.0 · bundle 28,141 bytes
 
-```example what-if-0
-new Drishti.elements.inputs_filters.WhatIf(host, {
-  mode: 'slider', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25,
-  format: (v) => v + ' bp',
-  call: (v) => fetch('/api/var?shock=' + v).then((r) => r.json()),
-  describe: (r) => 'VaR: ' + r.var
+```example filter-bar-grid
+<div id="example" style="height: 520px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+// data: your own values; this example uses the gallery's synthetic samples:
+//   data.filterFields: the fields a reader can filter by (your columns and their members)
+//   data.trades: 231 synthetic trades: ID, DESK, BOOK, TRADER, REGION, CCY, MTM, VAR, ES, TRADES (your rows)
+//   data.columns: the grid columns of the trades: MTM additive, VaR and ES not (your column definitions)
+//   data.getRowId: the row identity, (row) => row.ID (your key)
+Drishti.elements.load('drishti-inputs-filters').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host, data) {
+    let made = null;
+    const ready = Drishti.elements.load('drishti-grid-view').then(function () {
+      made = (function () {
+        const bus = Drishti.elements.kernel.createBus();
+        const barHost = document.createElement('div');
+        const gridHost = document.createElement('div');
+        gridHost.style.height = '420px';
+        host.appendChild(barHost);
+        host.appendChild(gridHost);
+        const bar = new Drishti.elements.inputs_filters.FilterBar(barHost, { label: 'Filters', fields: data.filterFields, bus: bus, asOf: '2026-11-06', calendar: 'US' });
+        const grid = new Drishti.elements.grid_view.Grid(gridHost, { rows: data.trades, columns: data.columns, getRowId: data.getRowId, title: 'Trades, following the filters' });
+        const off = grid.followFilters(bus);
+        return { destroy: function () { off(); grid.destroy(); bar.destroy(); barHost.remove(); gridHost.remove(); } };
+      }());
+    });
+    return { ready: ready, destroy: function () { if (made) { made.destroy(); } } };
+  };
+  const made = create(host, data);
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#what-if-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=filter-bar&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#filter-bar-grid)
 
 ## When to use
 
@@ -38,43 +63,101 @@ See the [family guide](../guides/inputs.md) for what the family is for.
 
 ## Examples
 
-### Stepper
+### A parallel shock by slider
 
-```example what-if-1
-new Drishti.elements.inputs_filters.WhatIf(host, {
-  mode: 'slider', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25,
-  format: (v) => v + ' bp',
-  call: (v) => fetch('/api/var?shock=' + v).then((r) => r.json()),
-  describe: (r) => 'VaR: ' + r.var
+call asks your server; describe words the answer.
+
+```example what-if-slider
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-inputs-filters').then(() => {
+  const host = document.getElementById('example');
+  const options = { mode: 'slider', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25, debounce: 250 };
+  const create = function (host, data, options) {
+    return new Drishti.elements.inputs_filters.WhatIf(host, Object.assign({
+      format: function (v) { return (v > 0 ? '+' : '') + v + ' bp'; },
+      call: function (v) { return new Promise(function (ok) { setTimeout(function () { ok(Array.isArray(v) ? v[1] - v[0] : v); }, 150); }); },
+      describe: function (r) { return 'VaR 99% 1d at this shock: ' + (12 + Math.abs(r) * 0.05).toFixed(1) + 'm (stand-in)'; } }, options));
+  };
+  const made = create(host, data, options);
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#what-if-1)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#what-if-slider)
 
-### Range
+### By stepper
 
-```example what-if-2
-new Drishti.elements.inputs_filters.WhatIf(host, {
-  mode: 'slider', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25,
-  format: (v) => v + ' bp',
-  call: (v) => fetch('/api/var?shock=' + v).then((r) => r.json()),
-  describe: (r) => 'VaR: ' + r.var
+call asks your server; describe words the answer.
+
+```example what-if-stepper
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-inputs-filters').then(() => {
+  const host = document.getElementById('example');
+  const options = { mode: 'stepper', label: 'Parallel shock', min: -100, max: 100, step: 5, value: 25, debounce: 250 };
+  const create = function (host, data, options) {
+    return new Drishti.elements.inputs_filters.WhatIf(host, Object.assign({
+      format: function (v) { return (v > 0 ? '+' : '') + v + ' bp'; },
+      call: function (v) { return new Promise(function (ok) { setTimeout(function () { ok(Array.isArray(v) ? v[1] - v[0] : v); }, 150); }); },
+      describe: function (r) { return 'VaR 99% 1d at this shock: ' + (12 + Math.abs(r) * 0.05).toFixed(1) + 'm (stand-in)'; } }, options));
+  };
+  const made = create(host, data, options);
 });
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#what-if-2)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=1) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=page&ex=1) · [Open on its own](../../gallery/drishti_example-frame.html#what-if-stepper)
+
+### A range
+
+call asks your server; describe words the answer.
+
+```example what-if-range
+<div id="example" style="height: 200px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-inputs-filters').then(() => {
+  const host = document.getElementById('example');
+  const options = { mode: 'range', label: 'Parallel shock', min: -100, max: 100, step: 5, value: [-25, 25], debounce: 250 };
+  const create = function (host, data, options) {
+    return new Drishti.elements.inputs_filters.WhatIf(host, Object.assign({
+      format: function (v) { return (v > 0 ? '+' : '') + v + ' bp'; },
+      call: function (v) { return new Promise(function (ok) { setTimeout(function () { ok(Array.isArray(v) ? v[1] - v[0] : v); }, 150); }); },
+      describe: function (r) { return 'VaR 99% 1d at this shock: ' + (12 + Math.abs(r) * 0.05).toFixed(1) + 'm (stand-in)'; } }, options));
+  };
+  const made = create(host, data, options);
+});
+</script>
+```
+
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=examples&ex=2) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=what-if&tab=page&ex=2) · [Open on its own](../../gallery/drishti_example-frame.html#what-if-range)
 
 ### Desk and VaR
 
-Conditions as chips joined by AND: pick a field, an operator and a value (Enter adds), remove with x or Backspace in the empty value. The same query is text that can be typed or pasted.
+change carries the conditions and their text.
 
-```example query-builder-0
-const q = new Drishti.elements.inputs_filters.QueryBuilder(host, { fields: [{ id: 'desk', type: 'enum' }, { id: 'var', type: 'number' }] });
-q.on('change', ({ value, text }) => grid.setFilterModel(toFilter(value)));
-q.setValue('desk = Rates AND var > 100');
+```example query-desk-var
+<div id="example" style="height: 260px"></div>
+<script src="/elements/drishti-kernel/drishti_kernel.js"></script>
+<script>
+Drishti.elements.load('drishti-inputs-filters').then(() => {
+  const host = document.getElementById('example');
+  const create = function (host) {
+    const q = new Drishti.elements.inputs_filters.QueryBuilder(host, { label: 'Filter trades',
+      fields: [{ id: 'desk', label: 'Desk', type: 'enum', values: ['Rates', 'Credit', 'FX'] }, { id: 'var', label: 'VaR', type: 'number' }, { id: 'name', label: 'Name' }],
+      value: [{ field: 'desk', op: 'in', value: ['Rates', 'FX'] }, { field: 'var', op: 'ge', value: 100 }] });
+    q.on('change', function (d) { console.log(d.text); });
+    return { destroy: function () { q.destroy(); } };
+  };
+  const made = create(host, data);
+});
+</script>
 ```
 
-[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=query-builder&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=query-builder&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#query-builder-0)
+[Open in the gallery](../../gallery/drishti_gallery.html#mode=docs&c=query-builder&tab=examples&ex=0) · [Open in the playground](../../gallery/drishti_gallery.html#mode=docs&c=query-builder&tab=page&ex=0) · [Open on its own](../../gallery/drishti_example-frame.html#query-desk-var)
 
 ## Its elements
 
