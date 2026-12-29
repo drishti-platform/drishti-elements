@@ -18,7 +18,10 @@ Drishti.gallery.showcase({
   id: 'what-if',
   title: 'What-if: resize the books',
   summary: 'Scale three books and read the value at risk of the result. The maths figures are a preview.',
-  words: 'The gallery example what-if-books at full width. The maths library is Preview: the server is the authority on a risk figure.',
-  layout: { columns: 'minmax(0, 1fr)', areas: ['main'] },
-  panels: [{ area: 'main', title: 'Resize the books (Preview)', example: 'what-if-books', height: 640 }]
+  words: 'Two gallery examples: the live VaR by desk and what-if-books. The maths library is Preview: the server is the authority on a risk figure.',
+  layout: { columns: 'minmax(0, 1fr)', areas: ['desks', 'main'] },
+  panels: [
+    { area: 'desks', title: 'VaR by desk today', example: 'chart-live-bars', height: 320 },
+    { area: 'main', title: 'Resize the books (Preview)', example: 'what-if-books', height: 640 }
+  ]
 });
